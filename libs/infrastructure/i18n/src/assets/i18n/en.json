@@ -1199,10 +1199,6 @@
         "one": "{{count}} cut",
         "other": "{{count}} cuts"
       },
-      "offToday": {
-        "one": "Off today: {{names}}",
-        "other": "Off today: {{names}}"
-      },
       "hasNote": "Has a note",
       "moreActions": "More actions",
       "blockTime": "Block time",
@@ -1345,10 +1341,6 @@
       "spanHours": "{{hours}} h",
       "spanHoursMinutes": "{{hours}} h {{minutes}} min",
       "partyOf": "Party of {{count}}",
-      "offAnyDay": {
-        "one": "Off: {{names}}",
-        "other": "Off: {{names}}"
-      },
       "nextUp": "Next",
       "agendaRemaining": "{{span}} left",
       "daySummaryFree": "{{span}} free",

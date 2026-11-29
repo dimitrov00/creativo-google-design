@@ -123,6 +123,11 @@ const ROUTES: Readonly<Record<string, Scan>> = {
   'staff/schedule': {
     as: As.Owner,
     visit: '/staff/schedule',
+    // The day's own answer, not a heading: the page's only heading at rest
+    // names a group of visits, and a day with none (the seed leaves a
+    // Sunday empty) draws no heading at all — every run failed on
+    // 2026-11-29.
+    ready: 'main[data-load="READY"]',
     known: [
       {
         rule: 'color-contrast',
