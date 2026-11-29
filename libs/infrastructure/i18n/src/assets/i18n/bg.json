@@ -1183,10 +1183,6 @@
         "one": "{{count}} посещение",
         "other": "{{count}} посещения"
       },
-      "offToday": {
-        "one": "Почива днес: {{names}}",
-        "other": "Почиват днес: {{names}}"
-      },
       "hasNote": "Има бележка",
       "moreActions": "Още действия",
       "blockTime": "Блокирай време",
@@ -1329,10 +1325,6 @@
       "spanHours": "{{hours}} ч",
       "spanHoursMinutes": "{{hours}} ч {{minutes}} мин",
       "partyOf": "Група от {{count}}",
-      "offAnyDay": {
-        "one": "Почива: {{names}}",
-        "other": "Почиват: {{names}}"
-      },
       "nextUp": "Следващ",
       "agendaRemaining": "още {{span}}",
       "daySummaryFree": "{{span}} свободни",
