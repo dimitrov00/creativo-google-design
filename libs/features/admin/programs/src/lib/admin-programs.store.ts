@@ -16,11 +16,16 @@ import {
   toggleCourseEnrollment,
   togglePositionStatus,
   writeCourse,
+  writeCourseBody,
   writePosition,
   writePositionBody,
   writeShopEvent,
+  writeShopEventBody,
 } from '@core/pipelines';
+import type { ProgramId } from '@core/components';
 import {
+  CourseId,
+  EventId,
   PositionId,
   Result,
   type LocationId,
@@ -83,11 +88,16 @@ export class AdminProgramsStore {
   private readonly account = inject(AccountStateService);
 
   /**
-   * The id a NEW role will take, drawn the moment it needs one — its first
-   * picture goes into a folder named after it before the role is saved —
-   * and used by that save; `null` while no new role has asked.
+   * The id a NEW role, course or event will take, drawn the moment it
+   * needs one — its first picture goes into a folder named after it before
+   * the thing is saved — and used by that save; `null` while no new thing
+   * has asked. One, since one sheet is open at a time.
    */
-  private draftId: PositionId | null = null;
+  private draftKey: string | null = null;
+  /** A new thing takes the id its pictures' folder already carries. */
+  private readonly draftIds = {
+    nextId: (): string => this.draftKey ?? this.ids.nextId(),
+  };
 
   /** Every picture address this page has learned, by the picture's id. */
   private readonly addresses = signal<ReadonlyMap<string, string>>(new Map());
@@ -106,20 +116,23 @@ export class AdminProgramsStore {
   /** The three saves, one per kind — each the browser pipeline itself. */
   readonly submitPosition = writePosition({
     ...this.programs,
-    // A new role whose pictures already have a folder takes that folder's id.
-    nextId: () => this.draftId ?? this.ids.nextId(),
+    ...this.draftIds,
   });
-  /** A role's description, judged and saved whole — or removed when blank. */
-  readonly submitPositionBody = writePositionBody(this.programs);
-  /** A role's description, read once when its sheet opens. */
-  readonly loadPositionBody = this.programs.loadPositionBody;
-  readonly submitCourse = writeCourse({ ...this.programs, ...this.ids });
+  readonly submitCourse = writeCourse({ ...this.programs, ...this.draftIds });
   readonly submitEvent = writeShopEvent({
     ...this.programs,
     ...this.locations,
     ...this.defaultLocation,
-    ...this.ids,
+    ...this.draftIds,
   });
+  /** A thing's description, judged and saved whole — or removed when blank. */
+  readonly submitPositionBody = writePositionBody(this.programs);
+  readonly submitCourseBody = writeCourseBody(this.programs);
+  readonly submitEventBody = writeShopEventBody(this.programs);
+  /** A thing's description, read once when its sheet opens. */
+  readonly loadPositionBody = this.programs.loadPositionBody;
+  readonly loadCourseBody = this.programs.loadCourseBody;
+  readonly loadEventBody = this.programs.loadEventBody;
 
   /** A picture's address by its id, for the editor; `null` until it is known. */
   readonly imageSource = computed(() => {
@@ -129,23 +142,37 @@ export class AdminProgramsStore {
 
   /** The id a new role will be saved under — the same one until {@link forgetDraft}. */
   draftPositionId(): PositionId {
-    this.draftId ??= PositionId.of(this.ids.nextId());
-    return this.draftId;
+    return PositionId.of(this.drafted());
   }
 
-  /** Another form opened: the next new role draws an id of its own. */
+  /** The id a new course will be saved under, as {@link draftPositionId}. */
+  draftCourseId(): CourseId {
+    return CourseId.of(this.drafted());
+  }
+
+  /** The id a new event will be saved under, as {@link draftPositionId}. */
+  draftEventId(): EventId {
+    return EventId.of(this.drafted());
+  }
+
+  private drafted(): string {
+    this.draftKey ??= this.ids.nextId();
+    return this.draftKey;
+  }
+
+  /** Another form opened: the next new thing draws an id of its own. */
   forgetDraft(): void {
-    this.draftId = null;
+    this.draftKey = null;
   }
 
   /**
-   * A picture for a role's description: sized for the page here
+   * A picture for a description: sized for the page here
    * (`ProgramImageSystem.LONG_EDGE`), then `attachProgramImage` — checked,
    * staged under the signed-in account and handed to the server. Once it
    * lands the editor shows it from the bytes already in hand.
    */
-  async uploadPositionImage(
-    positionId: PositionId,
+  async uploadProgramImage(
+    programId: ProgramId,
     file: Blob,
   ): Promise<Result<ProgramImageId, PipelineError | null>> {
     const userId = this.account.userId();
@@ -157,7 +184,7 @@ export class AdminProgramsStore {
       ...this.ids,
     })({
       userId,
-      programId: positionId,
+      programId,
       image: sized.image,
       mediaWidth: sized.width,
       mediaHeight: sized.height,
@@ -170,8 +197,8 @@ export class AdminProgramsStore {
   }
 
   /** The addresses of a stored description's pictures, each asked once. */
-  async resolvePositionImages(
-    positionId: PositionId,
+  async resolveProgramImages(
+    programId: ProgramId,
     imageIds: readonly ProgramImageId[],
   ): Promise<void> {
     await Promise.all(
@@ -179,7 +206,7 @@ export class AdminProgramsStore {
         .filter((imageId) => !this.addresses().has(imageId))
         .map(async (imageId) => {
           const address = await this.imageReads.resolveProgramImage(
-            positionId,
+            programId,
             imageId,
           );
           if (address.ok) this.learn(imageId, address.value);

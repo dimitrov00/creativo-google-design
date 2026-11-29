@@ -32,7 +32,9 @@ import type {
   LoyaltyCatalogReadPorts,
   MediaResolvePorts,
   OtpChallengePorts,
+  CourseBodyReadPorts,
   PositionBodyReadPorts,
+  ShopEventBodyReadPorts,
   PositionReadPorts,
   ProfilePorts,
   ProgramImageCallPorts,
@@ -195,6 +197,15 @@ export const POSITION_BODY_READ_PORTS =
 export const COURSE_READ_PORTS = new InjectionToken<CourseReadPorts>(
   'COURSE_READ_PORTS',
 );
+
+/** A course's description, read when the course is opened (`CourseBodyReadPorts`). */
+export const COURSE_BODY_READ_PORTS = new InjectionToken<CourseBodyReadPorts>(
+  'COURSE_BODY_READ_PORTS',
+);
+
+/** An event's description, read when the event is opened (`ShopEventBodyReadPorts`). */
+export const SHOP_EVENT_BODY_READ_PORTS =
+  new InjectionToken<ShopEventBodyReadPorts>('SHOP_EVENT_BODY_READ_PORTS');
 
 /** The events page's events on one side of now, live (`ShopEventReadPorts`). */
 export const SHOP_EVENT_READ_PORTS = new InjectionToken<ShopEventReadPorts>(

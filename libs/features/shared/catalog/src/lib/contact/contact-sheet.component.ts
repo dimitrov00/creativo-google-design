@@ -28,9 +28,8 @@ import { CONTACT_ICON, type ContactSheetVm } from './program-contact.vm';
  * words in full and its description (`ui-rich-text`) when the page hands
  * them over, then the ways to answer
  * it — each a row that opens a call, a mail, the Instagram profile or the
- * link. `/careers` opens it for every role (the row is the door to the
- * role); `/courses` and `/events` open it for a thing answered several
- * ways, and link a thing answered one way straight from its row.
+ * link. Every row of `/careers`, `/courses` and `/events` opens it: the
+ * row is the door to the thing, however many ways it is answered.
  *
  * It closes itself: a dismissal plays the sheet's exit, then `uiClosed`
  * tells the page to let go of the row.
@@ -74,6 +73,18 @@ import { CONTACT_ICON, type ContactSheetVm } from './program-contact.vm';
               >
                 {{ contact.title }}
               </h2>
+              @if (contact.whenLine; as when) {
+                <p
+                  uiText
+                  uiFont="subheadline"
+                  uiForegroundStyle="secondary"
+                  class="cr-contact-sheet__where"
+                  data-testid="contact-sheet-when"
+                >
+                  <ui-icon uiName="view.calendar" aria-hidden="true" />
+                  <span>{{ when }}</span>
+                </p>
+              }
               @if (contact.workplaceTag || contact.shopsLine) {
                 <p
                   uiText

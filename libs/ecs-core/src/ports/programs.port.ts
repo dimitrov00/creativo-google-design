@@ -239,8 +239,12 @@ export type ProgramsPorts = PositionReadPorts &
   PositionBodyWritePorts &
   CourseReadPorts &
   CourseWritePorts &
+  CourseBodyReadPorts &
+  CourseBodyWritePorts &
   ShopEventReadPorts &
-  ShopEventWritePorts;
+  ShopEventWritePorts &
+  ShopEventBodyReadPorts &
+  ShopEventBodyWritePorts;
 
 /** A description's picture upload — `PROGRAM_IMAGE_CALL_PORTS` (web). */
 export type ProgramImageCallPorts = {

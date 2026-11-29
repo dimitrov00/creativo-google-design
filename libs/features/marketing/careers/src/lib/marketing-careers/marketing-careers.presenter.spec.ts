@@ -6,7 +6,7 @@ import {
   RichText,
   WorkplaceMode,
 } from '@core/components';
-import type { PositionBody, ShopLocation } from '@core/entities';
+import type { ShopLocation } from '@core/entities';
 import { RepositoryError } from '@core/errors';
 import { LocationId, Result } from '@core/primitives';
 import {
@@ -159,9 +159,9 @@ describe('positionRowsVm', () => {
 
   it('words an opened role’s sheet: the row’s words, and its description parsed in the active language', () => {
     const [row] = positionRowsVm(input()) as [PositionRowVm];
-    const body: PositionBody = {
-      id: row.id,
-      body: { en: '# What you do\n\nCut **hair**.', bg: '# Какво правиш' },
+    const body = {
+      en: '# What you do\n\nCut **hair**.',
+      bg: '# Какво правиш',
     };
 
     expect(positionSheetVm({ row, body, lang: 'en' })).toEqual({

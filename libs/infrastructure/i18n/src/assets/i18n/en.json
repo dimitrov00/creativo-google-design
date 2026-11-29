@@ -3045,7 +3045,8 @@
       "saveFailed": "Couldn't save. Check the required fields and try again.",
       "field": {
         "title": "Title",
-        "description": "Description",
+        "summary": "Summary",
+        "body": "Description",
         "status": "Status"
       },
       "contact": {
@@ -3082,8 +3083,6 @@
         "open": "Active",
         "openHint": "An inactive role is not shown on the careers page.",
         "workplace": "Workplace",
-        "summary": "Summary",
-        "body": "Description",
         "bodyHint": "Tell the role's story: what the person will do, what you look for, what you give.",
         "shops": "Shops",
         "shopsAll": "All shops",
@@ -3091,12 +3090,14 @@
         "shopsHint": "Choose at least one shop."
       },
       "course": {
-        "startsLabel": "When it starts — e.g. “Spring 2026”"
+        "startsLabel": "When it starts — e.g. “Spring 2026”",
+        "bodyHint": "Tell the course's story: what is taught, who it is for, how long it runs, what a person leaves with."
       },
       "event": {
         "startsAt": "Starts — shop's local time",
         "shop": "Shop",
-        "shopNone": "No specific shop"
+        "shopNone": "No specific shop",
+        "bodyHint": "Tell the event's story: what will happen, who is invited, what to bring."
       },
       "shopHidden": "{{name}} (hidden)",
       "shopMissing": "Deleted shop"

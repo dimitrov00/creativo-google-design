@@ -2,7 +2,7 @@
 
 > **Status: DECIDED by Claude under the owner's standing delegation
 > (2026-10-26), awaiting the owner's read. Steps 1–4 built for roles
-> (2026-11-28); courses and events are not.** The owner asked on
+> (2026-11-28) and for courses and events (2026-11-29).** The owner asked on
 > 2026-11-27 for a role's page to hold a real description — headings, lists,
 > pictures — written by staff in a rich text editor, and for the same thing
 > to carry blog posts later; and asked whether Firebase can hold it or
@@ -126,7 +126,8 @@ Each step is its own pull request. Steps 1 and 2 need no new dependency.
   its one way of answering, and a list cannot know whether a sibling body
   exists, so showing a course's or an event's description needs those rows
   to open the sheet first. That is its own change; the ports, adapters and
-  rules for both are in place.
+  rules for both are in place. (Built 2026-11-29 — see the last
+  section.)
 - **Not yet checked under the deployed security header.** The dev server
   sends no `require-trusted-types-for`; the three sinks the library has
   were closed by reading its source. `verify:csp` should visit the editor
@@ -181,3 +182,27 @@ Each step is its own pull request. Steps 1 and 2 need no new dependency.
 - **Not built:** the first picture as the sheet's header (step 2's last
   clause), and pictures for courses and events (their descriptions are not
   shown yet).
+
+## As built (courses and events, 2026-11-29)
+
+- **A course's and an event's row opens its sheet, as a role's does.** Until
+  now a course or an event answered one way was a plain link from its row,
+  and the sheet opened only for several ways. Every row is a door now: the
+  sheet shows the title, when it is (an event's date and shop, a course's
+  «starts» label), the short description, the long description when one is
+  stored, then the ways to answer. One tap more for a thing answered one
+  way; in exchange every thing has a page of its own.
+- **Two descriptions, named apart.** A course and an event already had a
+  required plain `description`. It stays, and the form now labels it
+  «Кратко описание», as a role's summary is; the new, optional long one is
+  «Описание» — the rich text editor, with pictures.
+- **One reader, one presenter.** The three public pages read a description
+  and its pictures' addresses through `programDescription` and word it
+  through `programBodyVm` (`@creativo/features/shared/catalog`); the admin
+  form holds one description for whichever thing its sheet has open.
+- **A duplicated event starts with no description.** Its pictures sit in
+  the first event's folder, so a copied text would name pictures the copy
+  cannot reach.
+- **Still open from step 4:** a new course's or event's pictures have no
+  stored thing to be checked against, and are never swept if the thing is
+  never saved; the first picture is not the sheet's header.

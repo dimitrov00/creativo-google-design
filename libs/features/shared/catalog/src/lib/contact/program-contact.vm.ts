@@ -30,6 +30,8 @@ export type ContactSheetVm = {
   readonly title: string;
   /** The thing's description, whole; absent or `null` prints none. */
   readonly summary?: string | null;
+  /** «пн, 5.10, 19:00 · Център», «Пролет 2026» — when the thing is, already worded. */
+  readonly whenLine?: string | null;
   /** The workplace tag the sheet words (`programs.workplace.<tag>`). */
   readonly workplaceTag?: WorkplaceMode | null;
   /** «Център · Младост» — the shops, already worded. */

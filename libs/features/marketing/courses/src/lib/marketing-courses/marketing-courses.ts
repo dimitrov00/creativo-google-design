@@ -1,11 +1,5 @@
-import { NgTemplateOutlet } from '@angular/common';
-import {
-  ContactSheetComponent,
-  type ContactRowVm,
-  type ContactSheetVm,
-  contactRowVm,
-  opensNewTab,
-} from '@creativo/features/shared/catalog';
+import { ContactSheetComponent } from '@creativo/features/shared/catalog';
+import { programDescription } from '@creativo/features/shared/catalog/description';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -20,7 +14,10 @@ import { EnrollmentStatus, LocalizedText } from '@core/components';
 import type { Course } from '@core/entities';
 import { Tag } from '@core/primitives';
 import { ProgramsSystem } from '@core/systems';
-import { COURSE_READ_PORTS } from '@creativo/infrastructure/firebase-app';
+import {
+  COURSE_BODY_READ_PORTS,
+  COURSE_READ_PORTS,
+} from '@creativo/infrastructure/firebase-app';
 import {
   SiteFooterComponent,
   SiteHeaderComponent,
@@ -43,6 +40,7 @@ import {
 import { UiFrameDirective, UiTextDirective } from '@creativo/ui/modifiers';
 import { LoadSlice, LoadState } from '@creativo/shared/view-state';
 import { localeFor } from '@creativo/infrastructure/i18n';
+import { courseSheetVm } from './marketing-courses.presenter';
 
 type CoursesTab =
   typeof EnrollmentStatus.Open | typeof EnrollmentStatus.Upcoming;
@@ -70,14 +68,15 @@ const STATUS_TONES = {
  *  upcoming courses) plus a client-side tab split (Open/Upcoming),
  *  hand-rolled with `ui-chip` exactly like `client-appointments`'
  *  list/calendar toggle — no dedicated tabs primitive exists in the design
- *  system yet. Chrome is the real site header/footer, solid
- *  (`uiOverHero=false`). */
+ *  system yet. A tapped course opens its sheet — its words, when it
+ *  starts and the ways to answer — and reads its description then
+ *  (`COURSE_BODY_READ_PORTS`, one document), drawn under them. Chrome is
+ *  the real site header/footer, solid (`uiOverHero=false`). */
 @Component({
   selector: 'cr-marketing-courses',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ContactSheetComponent,
-    NgTemplateOutlet,
     SiteFooterComponent,
     SiteHeaderComponent,
     TranslocoDirective,
@@ -104,9 +103,16 @@ export class MarketingCourses {
   private readonly title = inject(Title);
 
   protected readonly instagramUrl = INSTAGRAM_URL;
-  /** The row whose ways to answer the sheet lists; `null` while it is shut. */
-  protected readonly contactFor = signal<ContactSheetVm | null>(null);
-  protected readonly opensNewTab = opensNewTab;
+  /** The course the sheet is open for; `null` while it is shut. */
+  private readonly opened = signal<Course | null>(null);
+  /** The open course's description and its pictures' addresses. */
+  protected readonly description = programDescription(
+    inject(COURSE_BODY_READ_PORTS).loadCourseBody,
+  );
+  /** The active UI language — the sheet re-words on a switch. */
+  private readonly lang = toSignal(this.transloco.langChanges$, {
+    initialValue: this.transloco.getActiveLang(),
+  });
   /** The dictionary, for the template's tab chips (never bare literals). */
   protected readonly EnrollmentStatus = EnrollmentStatus;
   /** The dictionary, for the template's `@case`s (never bare literals). */
@@ -149,20 +155,32 @@ export class MarketingCourses {
     );
   }
 
-  /** How each course in view is answered — worded once per list, read by its row. */
-  private readonly contacts = computed(() => {
-    const rows = new Map<Course['id'], ContactRowVm>();
-    for (const course of this.visibleCourses()) {
-      rows.set(course.id, contactRowVm(course.contacts, this.instagramUrl));
-    }
-    return rows;
+  /** The open course as its sheet prints it; `null` while it is shut. */
+  protected readonly contactFor = computed(() => {
+    const course = this.opened();
+    return course === null
+      ? null
+      : courseSheetVm({
+          course,
+          body: this.description.body(),
+          lang: this.lang(),
+          fallbackHref: this.instagramUrl,
+        });
   });
 
-  protected contactOf(course: Course): ContactRowVm {
-    return (
-      this.contacts().get(course.id) ??
-      contactRowVm(course.contacts, this.instagramUrl)
-    );
+  /**
+   * A course tapped: its sheet opens at once on its words and the ways to
+   * answer, and its description is read — one document, only now.
+   */
+  protected open(course: Course): void {
+    this.opened.set(course);
+    this.description.open(course.id);
+  }
+
+  /** The sheet has left. */
+  protected close(): void {
+    this.opened.set(null);
+    this.description.close();
   }
 
   protected statusTone(enrollmentStatus: EnrollmentStatus): UiBadgeTone {

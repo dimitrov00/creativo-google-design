@@ -1,9 +1,5 @@
-import { NgTemplateOutlet } from '@angular/common';
-import {
-  ContactSheetComponent,
-  type ContactSheetVm,
-  opensNewTab,
-} from '@creativo/features/shared/catalog';
+import { ContactSheetComponent } from '@creativo/features/shared/catalog';
+import { programDescription } from '@creativo/features/shared/catalog/description';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -18,6 +14,7 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import {
   CATALOG_PORTS,
   CLOCK_PORTS,
+  SHOP_EVENT_BODY_READ_PORTS,
   SHOP_EVENT_READ_PORTS,
 } from '@creativo/infrastructure/firebase-app';
 import {
@@ -34,7 +31,7 @@ import {
 } from '@creativo/ui/patterns';
 import { UiFrameDirective, UiTextDirective } from '@creativo/ui/modifiers';
 import { LoadSlice, LoadState } from '@creativo/shared/view-state';
-import { eventRowsVm } from './marketing-events.presenter';
+import { eventRowsVm, eventSheetVm } from './marketing-events.presenter';
 import type { EventRowVm } from './marketing-events.vm';
 
 /**
@@ -63,14 +60,16 @@ const INSTAGRAM_URL = 'https://instagram.com/creativo.barbershop';
  *  presenter's (`eventRowsVm`, OR-37): its date on the shop's wall clock as
  *  stored (flip-4 F4-11), then — at a multi-shop tenant — the shop it is
  *  at, from the catalogue's ACTIVE shops read once beside the events
- *  (`observeLocations`); unread or failed, the date alone. Chrome is the
- *  real site header/footer, solid (`uiOverHero=false`). */
+ *  (`observeLocations`); unread or failed, the date alone. A tapped event
+ *  opens its sheet — its words, when and where it is and the ways to
+ *  answer — and reads its description then (`SHOP_EVENT_BODY_READ_PORTS`,
+ *  one document), drawn under them. Chrome is the real site header/footer,
+ *  solid (`uiOverHero=false`). */
 @Component({
   selector: 'cr-marketing-events',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ContactSheetComponent,
-    NgTemplateOutlet,
     SiteFooterComponent,
     SiteHeaderComponent,
     TranslocoDirective,
@@ -98,9 +97,12 @@ export class MarketingEvents {
   private readonly title = inject(Title);
 
   protected readonly instagramUrl = INSTAGRAM_URL;
-  /** The row whose ways to answer the sheet lists; `null` while it is shut. */
-  protected readonly contactFor = signal<ContactSheetVm | null>(null);
-  protected readonly opensNewTab = opensNewTab;
+  /** The row the sheet is open for; `null` while it is shut. */
+  private readonly opened = signal<EventRowVm | null>(null);
+  /** The open event's description and its pictures' addresses. */
+  protected readonly description = programDescription(
+    inject(SHOP_EVENT_BODY_READ_PORTS).loadEventBody,
+  );
   /** The dictionary, for the template's `@case`s (never bare literals). */
   protected readonly LoadState = LoadState;
   /** The tabs, for the template's chips (never bare literals). */
@@ -142,6 +144,33 @@ export class MarketingEvents {
       }),
     );
   });
+
+  /** The open event as its sheet prints it; `null` while it is shut. */
+  protected readonly contactFor = computed(() => {
+    const row = this.opened();
+    return row === null
+      ? null
+      : eventSheetVm({
+          row,
+          body: this.description.body(),
+          lang: this.lang(),
+        });
+  });
+
+  /**
+   * An event tapped: its sheet opens at once on its words and the ways to
+   * answer, and its description is read — one document, only now.
+   */
+  protected open(row: EventRowVm): void {
+    this.opened.set(row);
+    this.description.open(row.id);
+  }
+
+  /** The sheet has left. */
+  protected close(): void {
+    this.opened.set(null);
+    this.description.close();
+  }
 
   constructor() {
     this.title.setTitle('Events · Creativo');

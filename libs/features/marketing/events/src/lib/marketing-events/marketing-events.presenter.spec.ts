@@ -1,4 +1,4 @@
-import type { ContactMethod } from '@core/components';
+import { type ContactMethod, RichText } from '@core/components';
 import type { ContactRowVm } from '@creativo/features/shared/catalog';
 import type { ShopLocation } from '@core/entities';
 import { RepositoryError } from '@core/errors';
@@ -10,7 +10,11 @@ import {
   shopEventOf,
   textFixture,
 } from '@core/testing';
-import { eventRowsVm, type EventRowsInput } from './marketing-events.presenter';
+import {
+  eventRowsVm,
+  eventSheetVm,
+  type EventRowsInput,
+} from './marketing-events.presenter';
 
 /*
  * The `/events` rows' words (OR-37, Law 10): pinned from fixed inputs —
@@ -69,6 +73,7 @@ describe('eventRowsVm', () => {
         id: AT_MLADOST.id,
         title: 'Open studio day',
         whenLine: 'Mon, Oct 5, 07:00 PM · Creativo · Mladost',
+        description: AT_MLADOST.description.en,
         contact: only('LINK', 'https://example.com/rsvp'),
       },
       // At no shop, and at a shop no listed one answers: the date alone.
@@ -76,12 +81,14 @@ describe('eventRowsVm', () => {
         id: AT_NO_SHOP.id,
         title: 'Open Chair Day',
         whenLine: 'Mon, Oct 5, 07:00 PM',
+        description: AT_NO_SHOP.description.en,
         contact: only('INSTAGRAM', INSTAGRAM),
       },
       {
         id: AT_GONE_SHOP.id,
         title: 'Open Chair Day',
         whenLine: 'Mon, Oct 5, 07:00 PM',
+        description: AT_NO_SHOP.description.en,
         contact: only('INSTAGRAM', INSTAGRAM),
       },
     ]);
@@ -142,5 +149,30 @@ describe('eventRowsVm', () => {
     const frozen = deepFreeze(input());
 
     expect(eventRowsVm(frozen)).toEqual(eventRowsVm(frozen));
+  });
+});
+
+describe('eventSheetVm', () => {
+  const [row] = eventRowsVm(input());
+  if (row === undefined) throw new Error('fixture: no row');
+
+  it('words an opened event from its row: the title, when and where, the short description, the ways to answer', () => {
+    expect(eventSheetVm({ row, body: null, lang: 'en' })).toEqual({
+      title: 'Open studio day',
+      whenLine: 'Mon, Oct 5, 07:00 PM · Creativo · Mladost',
+      summary: AT_MLADOST.description.en,
+      body: null,
+      contacts: row.contact.contacts,
+    });
+  });
+
+  it('hands on the description as blocks, in the active language', () => {
+    const body = textFixture('# What happens', '# Какво ще има');
+    expect(eventSheetVm({ row, body, lang: 'en' }).body).toEqual([
+      RichText.heading(1, [RichText.span('What happens')]),
+    ]);
+    expect(eventSheetVm({ row, body, lang: 'bg' }).body).toEqual([
+      RichText.heading(1, [RichText.span('Какво ще има')]),
+    ]);
   });
 });

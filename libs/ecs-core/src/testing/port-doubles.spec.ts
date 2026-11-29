@@ -1805,20 +1805,26 @@ describe('memoryProgramsWorld — the one state the programs doubles share', () 
     ).toEqual([positionOf('p')]);
   });
 
-  it('binds the admin suite over the one world — every member of the eight bundles', () => {
+  it('binds the admin suite over the one world — every member of the twelve bundles', () => {
     expect(
       Object.keys(memoryProgramsPorts(memoryProgramsWorld())).sort(),
     ).toEqual([
+      'clearCourseBody',
+      'clearEventBody',
       'clearPositionBody',
       'loadCourse',
+      'loadCourseBody',
       'loadEvent',
+      'loadEventBody',
       'loadPosition',
       'loadPositionBody',
       'observeCourses',
       'observeEvents',
       'observePositions',
       'saveCourse',
+      'saveCourseBody',
       'saveEvent',
+      'saveEventBody',
       'savePosition',
       'savePositionBody',
     ]);

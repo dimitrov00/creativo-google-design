@@ -652,7 +652,7 @@ describe('AdminPrograms', () => {
     // One language at a time: each translated field is on the sheet once.
     expect(labels).toEqual([
       'Заглавие',
-      'Описание',
+      'Кратко описание',
       'Начало — по часа на салона',
     ]);
     // The ways to answer start as the button that adds one.
@@ -1832,6 +1832,168 @@ describe('AdminPrograms — a role’s description (rich text)', () => {
   });
 });
 
+describe('AdminPrograms — a course’s and an event’s description', () => {
+  const course = courseOf('course_1');
+  const event = shopEventOf('ev_1');
+  const text = textFixture('# What you learn', '# Какво учиш');
+
+  const editorOf = (fixture: ComponentFixture<AdminPrograms>) =>
+    fixture.debugElement.query(By.directive(UiRichTextEditor));
+
+  function typeBody(
+    fixture: ComponentFixture<AdminPrograms>,
+    markdown: string,
+  ): void {
+    editorOf(fixture).triggerEventHandler('uiMarkdownChange', markdown);
+    fixture.detectChanges();
+  }
+
+  /** Types a description in both languages, the sheet left on English. */
+  function typeBoth(
+    fixture: ComponentFixture<AdminPrograms>,
+    host: HTMLElement,
+  ): void {
+    typeBody(fixture, '## Ново');
+    click(host, 'admin-language-en');
+    fixture.detectChanges();
+    typeBody(fixture, '## New');
+  }
+
+  async function openFirst(
+    tab: string,
+    list: string,
+    seed: ProgramsWorldSeed,
+    scripted?: (double: ProgramsPorts) => Partial<ProgramsPorts>,
+  ) {
+    const page = await configure(seed, scripted);
+    click(page.host, tab);
+    page.fixture.detectChanges();
+    rowsOf(page.host, list)[0]?.click();
+    await settle(page.fixture);
+    return page;
+  }
+
+  it('hands a course’s stored description to the editor, and saves it whole beside the course', async () => {
+    const { fixture, host, world } = await openFirst(
+      'admin-tab-courses',
+      'admin-courses-list',
+      { courses: [course], courseBodies: [{ id: course.id, body: text }] },
+    );
+    expect(editorOf(fixture).componentInstance.uiMarkdown()).toBe(text.bg);
+    expect(editorOf(fixture).componentInstance.uiDisabled()).toBe(false);
+
+    typeBoth(fixture, host);
+    click(host, 'admin-save');
+    await settle(fixture);
+
+    expect(world.courseBodies.get(course.id)).toEqual({
+      id: course.id,
+      body: { bg: '## Ново', en: '## New' },
+    });
+    expect(formOpen(fixture)).toBe(false);
+  });
+
+  it('saves a new course’s description under the id the course took', async () => {
+    const { fixture, host, world } = await configure();
+    click(host, 'admin-tab-courses');
+    fixture.detectChanges();
+    click(host, 'admin-new');
+    fixture.detectChanges();
+    fillInput(host, 'admin-course-title-en', 'Fading');
+    fillInput(host, 'admin-course-title-bg', 'Фейд');
+    fillInput(host, 'admin-course-description-en', 'Six weeks');
+    fillInput(host, 'admin-course-description-bg', 'Шест седмици');
+    typeBoth(fixture, host);
+    click(host, 'admin-save');
+    await settle(fixture);
+
+    const [saved] = [...world.courses.keys()];
+    expect([...world.courseBodies.keys()]).toEqual([saved]);
+  });
+
+  it('removes a course’s stored description when it is cleared in every language', async () => {
+    const { fixture, host, world } = await openFirst(
+      'admin-tab-courses',
+      'admin-courses-list',
+      { courses: [course], courseBodies: [{ id: course.id, body: text }] },
+    );
+
+    typeBody(fixture, '');
+    click(host, 'admin-language-en');
+    fixture.detectChanges();
+    typeBody(fixture, '');
+    click(host, 'admin-save');
+    await settle(fixture);
+
+    expect(world.courseBodies.size).toBe(0);
+  });
+
+  it('leaves a course’s description it could not read alone', async () => {
+    const { fixture, host, world } = await openFirst(
+      'admin-tab-courses',
+      'admin-courses-list',
+      { courses: [course], courseBodies: [{ id: course.id, body: text }] },
+      () => ({
+        loadCourseBody: async () => Result.err(RepositoryError.unavailable()),
+      }),
+    );
+    expect(editorOf(fixture).componentInstance.uiDisabled()).toBe(true);
+
+    click(host, 'admin-save');
+    await settle(fixture);
+
+    expect(world.courseBodies.get(course.id)?.body).toEqual(text);
+    expect(formOpen(fixture)).toBe(false);
+  });
+
+  it('hands an event’s stored description to the editor, and saves it whole beside the event', async () => {
+    const { fixture, host, world } = await openFirst(
+      'admin-tab-events',
+      'admin-events-list',
+      { events: [event], eventBodies: [{ id: event.id, body: text }] },
+    );
+    expect(editorOf(fixture).componentInstance.uiMarkdown()).toBe(text.bg);
+
+    typeBoth(fixture, host);
+    click(host, 'admin-save');
+    await settle(fixture);
+
+    expect(world.eventBodies.get(event.id)).toEqual({
+      id: event.id,
+      body: { bg: '## Ново', en: '## New' },
+    });
+    expect(formOpen(fixture)).toBe(false);
+  });
+
+  it('keeps the sheet on the stored event when its description fails to save, so a second save does not create it twice', async () => {
+    const { fixture, host, world } = await configure(undefined, () => ({
+      saveEventBody: async () => Result.err(RepositoryError.unavailable()),
+    }));
+    await openNewEventForm(fixture, host, '2026-11-05T19:00');
+    typeBoth(fixture, host);
+    click(host, 'admin-save');
+    await settle(fixture);
+    expect(formOpen(fixture)).toBe(true);
+
+    click(host, 'admin-save');
+    await settle(fixture);
+    expect(world.events.size).toBe(1);
+  });
+
+  it('opens each sheet on a blank description, never the one typed for the thing before', async () => {
+    const { fixture, host } = await openFirst(
+      'admin-tab-courses',
+      'admin-courses-list',
+      { courses: [course], courseBodies: [{ id: course.id, body: text }] },
+    );
+    click(host, 'admin-new');
+    await settle(fixture);
+
+    expect(editorOf(fixture).componentInstance.uiMarkdown()).toBe('');
+    expect(editorOf(fixture).componentInstance.uiDisabled()).toBe(false);
+  });
+});
+
 describe('AdminPrograms — a description’s pictures', () => {
   const stored = positionOf('pos_1');
   const JPEG = new File(['x'], 'chair.jpg', { type: 'image/jpeg' });
@@ -1914,6 +2076,20 @@ describe('AdminPrograms — a description’s pictures', () => {
     await settle(fixture);
 
     expect([...world.positions.keys()]).toEqual([folder]);
+  });
+
+  it('gives a new event’s pictures the folder of the id its save then takes', async () => {
+    const { fixture, host, world } = await configure();
+    await openNewEventForm(fixture, host, '2026-11-05T19:00');
+
+    await upload(fixture, JPEG);
+    const folder = pictures.calls[0]?.programId;
+    expect(folder).toBe('generated-picture-id-1');
+
+    click(host, 'admin-save');
+    await settle(fixture);
+
+    expect([...world.events.keys()]).toEqual([folder]);
   });
 
   it('asks the addresses of a stored description’s pictures once it is read', async () => {
