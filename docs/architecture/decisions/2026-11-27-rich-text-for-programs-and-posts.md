@@ -128,10 +128,13 @@ Each step is its own pull request. Steps 1 and 2 need no new dependency.
   to open the sheet first. That is its own change; the ports, adapters and
   rules for both are in place. (Built 2026-11-29 — see the last
   section.)
-- **Not yet checked under the deployed security header.** The dev server
-  sends no `require-trusted-types-for`; the three sinks the library has
-  were closed by reading its source. `verify:csp` should visit the editor
-  before a release.
+- **Checked under the deployed security header (2026-11-29).** The dev
+  server sends no `require-trusted-types-for`, and the three sinks the
+  library has were first closed by reading its source. `verify:csp` now
+  walks the editor on the production build behind the real headers, on a
+  desktop and a phone: formatting, a link, a paste carrying HTML, a picture
+  uploaded and drawn, a save, the description reopened, and the role read
+  on `/careers` — with no violation of either policy.
 
 ## As built (step 4, pictures, 2026-11-28)
 
