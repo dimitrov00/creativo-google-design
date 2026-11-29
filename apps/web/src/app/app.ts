@@ -1,4 +1,5 @@
-import { Component, inject } from '@angular/core';
+import { Component, Injector, afterNextRender, inject } from '@angular/core';
+import { SwUpdate } from '@angular/service-worker';
 import { RouterOutlet } from '@angular/router';
 import { ReadAsBannerComponent } from '@creativo/features/shared/shell/read-as';
 import { E2eSignInHookService } from '@creativo/infrastructure/firebase-auth';
@@ -20,6 +21,18 @@ export class App {
   constructor() {
     inject(AppChromeService);
     inject(SessionExpiryService);
+    // The move to a new release (`AppUpdateService`) is watched only where
+    // a service worker runs, and from a chunk of its own fetched once the
+    // first screen is drawn: nothing about it belongs in a route's first
+    // download.
+    if (inject(SwUpdate, { optional: true })?.isEnabled === true) {
+      const injector = inject(Injector);
+      afterNextRender(() => {
+        void import('./shell/app-update.service').then((loaded) =>
+          injector.get(loaded.AppUpdateService),
+        );
+      });
+    }
     // Never wired in production builds — this exposes a
     // `window.__e2eSignIn` hook the Playwright suites sign in through.
     // Keyed on the emulators, not on dev mode: the CSP smoke runs an
