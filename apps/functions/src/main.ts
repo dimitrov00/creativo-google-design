@@ -59,6 +59,7 @@ import {
   continuePolicyRecompute,
   deleteDraftBarber as deleteDraftBarberPipeline,
   setBarberPhoto as setBarberPhotoPipeline,
+  sweepOrphanProgramImages,
   sweepProgramImages,
   editAppointment,
   editBarber as editBarberPipeline,
@@ -115,6 +116,7 @@ import {
 } from './adapters/crypto.adapter';
 import { firestoreAuditReadPorts } from './adapters/firestore-audit-read.adapter';
 import { firestorePorts } from './adapters/firestore-ports';
+import { firestoreProgramBodiesPorts } from './adapters/firestore-program-bodies.adapter';
 import { firestorePrivacyPorts } from './adapters/firestore-privacy.adapter';
 import { logRefusal } from './adapters/firestore-tx.adapter';
 import { paramFlagsPorts } from './adapters/flags.adapter';
@@ -693,6 +695,15 @@ const programImagePorts = once(() => ({
 }));
 
 /**
+ * The nightly sweep of the pictures folders (`sweepProgramImagesDaily`):
+ * the pictures' ports, and every description stored under a folder's id.
+ */
+const programImageSweepPorts = once(() => ({
+  ...programImagePorts(),
+  ...firestoreProgramBodiesPorts(adminFirestore()),
+}));
+
+/**
  * The admin roles change's ports: the server ports, Admin Auth's session
  * revocation, and the photo's object ports — a link is followed by its
  * photo (one photo per barber). Built on first use.
@@ -745,6 +756,7 @@ const root = {
   analytics: analyticsPorts,
   photo: photoPorts,
   programImages: programImagePorts,
+  programImageSweep: programImageSweepPorts,
   period: periodPorts,
 } as const;
 
@@ -1516,6 +1528,23 @@ export const closeEndedPeriodsDaily = onSchedule(
   { schedule: 'every day 02:30', timeZone: CRON_TIME_ZONE, retryCount: 3 },
   async () => {
     failOnRefusal(await closeEndedPeriods(root.period())());
+  },
+);
+
+/**
+ * 05:00 — after the other nightly jobs: the pictures no stored
+ * description names, a day old or more,
+ * removed from every description's folder: those of a role, a course or an
+ * event that was never saved, and of an edit that was abandoned (a
+ * description's own write sweeps the rest at once). A folder that could
+ * not be read or an object that could not be deleted is logged and tried
+ * again by the next run; the run itself fails only when the folders cannot
+ * be listed.
+ */
+export const sweepProgramImagesDaily = onSchedule(
+  { schedule: 'every day 05:00', timeZone: CRON_TIME_ZONE, retryCount: 3 },
+  async () => {
+    failOnRefusal(await sweepOrphanProgramImages(root.programImageSweep())());
   },
 );
 

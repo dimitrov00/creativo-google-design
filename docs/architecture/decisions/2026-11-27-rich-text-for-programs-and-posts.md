@@ -2,7 +2,8 @@
 
 > **Status: DECIDED by Claude under the owner's standing delegation
 > (2026-10-26), awaiting the owner's read. Steps 1–4 built for roles
-> (2026-11-28) and for courses and events (2026-11-29).** The owner asked on
+> (2026-11-28) and for courses and events (2026-11-29), with the nightly
+> sweep and the header picture.** The owner asked on
 > 2026-11-27 for a role's page to hold a real description — headings, lists,
 > pictures — written by staff in a rich text editor, and for the same thing
 > to carry blog posts later; and asked whether Firebase can hold it or
@@ -177,14 +178,16 @@ Each step is its own pull request. Steps 1 and 2 need no new dependency.
   hour after its upload stays until the next save after that hour. Pictures
   uploaded for a new role that is then never saved stay for good: nothing
   writes a description for that id, so no sweep runs. Both are bounded by
-  the folder's cap and by who may upload.
+  the folder's cap and by who may upload. (Both are caught by the
+  nightly sweep since 2026-11-29 — see the last section.)
 - **In the editor.** A picture button, and picture files pasted or dropped
   in; a selected picture shows a row for its description (the alt text) and
   a button that takes it out. A picture just uploaded is shown from the
   bytes already in the browser.
 - **Not built:** the first picture as the sheet's header (step 2's last
   clause), and pictures for courses and events (their descriptions are not
-  shown yet).
+  shown yet). (Both built 2026-11-29 — see the last two
+  sections.)
 
 ## As built (courses and events, 2026-11-29)
 
@@ -201,11 +204,32 @@ Each step is its own pull request. Steps 1 and 2 need no new dependency.
   «Описание» — the rich text editor, with pictures.
 - **One reader, one presenter.** The three public pages read a description
   and its pictures' addresses through `programDescription` and word it
-  through `programBodyVm` (`@creativo/features/shared/catalog`); the admin
+  through `programDescriptionVm`
+  (`@creativo/features/shared/catalog/description`); the admin
   form holds one description for whichever thing its sheet has open.
 - **A duplicated event starts with no description.** Its pictures sit in
   the first event's folder, so a copied text would name pictures the copy
   cannot reach.
-- **Still open from step 4:** a new course's or event's pictures have no
-  stored thing to be checked against, and are never swept if the thing is
-  never saved; the first picture is not the sheet's header.
+- **Still open from step 4:** the callable does not check that the thing a
+  picture is uploaded for exists (a new one is not stored yet).
+
+## As built (the leftovers, 2026-11-29)
+
+- **Pictures nobody names are swept nightly.** `sweepProgramImagesDaily`
+  (05:00, after the other nightly jobs) lists `media/programs/`, reads
+  every description stored under each folder's id — a role's, a course's,
+  an event's — and deletes the pictures none of them names that are a day
+  old or more. That catches what a description's own write never sees: the
+  pictures of a thing that was never saved, and of an edit that was
+  abandoned. A day, not the hour the write-time sweep allows, because this
+  one visits folders nobody has just saved: an editor left open over an
+  evening keeps its unsaved pictures. A folder whose descriptions cannot be
+  read is left alone and logged.
+- **The picture a description opens with is the sheet's header.** Only the
+  first block counts (`RichTextSystem.lead`): the author chooses a header
+  by putting a picture first, and a picture further down stays where it
+  was put. The header is drawn above the title, its place held from the
+  size its id carries, cropped to the middle when it is taller than the
+  sheet has room for; it is not drawn again in the text. The decision's
+  wording was «the first picture»; lifting a picture out of the middle of
+  a text would have moved it away from the words around it.

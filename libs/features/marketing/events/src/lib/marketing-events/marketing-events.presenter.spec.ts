@@ -161,6 +161,7 @@ describe('eventSheetVm', () => {
       title: 'Open studio day',
       whenLine: 'Mon, Oct 5, 07:00 PM · Creativo · Mladost',
       summary: AT_MLADOST.description.en,
+      cover: null,
       body: null,
       contacts: row.contact.contacts,
     });

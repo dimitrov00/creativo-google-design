@@ -1,7 +1,9 @@
 import type { Observable } from 'rxjs';
 import type {
   EnrollmentStatus,
+  LocalizedText,
   PositionStatus,
+  ProgramId,
   ProgramImageCall,
 } from '@core/components';
 import type {
@@ -164,6 +166,17 @@ export type AddProgramImage = Callable<
   ProgramImageCall.Added
 >;
 
+/**
+ * Every description stored under one id — the role's, the course's and the
+ * event's sibling documents, whichever exist (none: `[]`). The nightly
+ * sweep of a pictures folder reads it: a folder is named after the id
+ * alone, so it asks all three. A stored text that cannot be read is a
+ * failure, never an empty answer — its pictures are then left alone.
+ */
+export type LoadProgramBodies = (
+  programId: ProgramId,
+) => Promise<Result<readonly LocalizedText[], RepositoryError>>;
+
 // ── Focused bundles (Law 9 — composed with `&`, never sliced) ─────────────
 
 /** The careers page's roles, live — `POSITION_READ_PORTS`. */
@@ -245,6 +258,11 @@ export type ProgramsPorts = PositionReadPorts &
   ShopEventWritePorts &
   ShopEventBodyReadPorts &
   ShopEventBodyWritePorts;
+
+/** The descriptions under one id — `firestoreProgramBodiesPorts` (functions). */
+export type ProgramBodiesLoadPorts = {
+  readonly loadProgramBodies: LoadProgramBodies;
+};
 
 /** A description's picture upload — `PROGRAM_IMAGE_CALL_PORTS` (web). */
 export type ProgramImageCallPorts = {

@@ -4,7 +4,7 @@ import {
   type ContactSheetVm,
   contactRowVm,
 } from '@creativo/features/shared/catalog';
-import { programBodyVm } from '@creativo/features/shared/catalog/description';
+import { programDescriptionVm } from '@creativo/features/shared/catalog/description';
 import { localeFor } from '@creativo/infrastructure/i18n';
 
 /*
@@ -12,7 +12,7 @@ import { localeFor } from '@creativo/infrastructure/i18n';
  * `/courses` opens for it out. It decides nothing: the ways to answer and
  * the stand-in for a course with none are `ProgramsSystem.contactLinks`'
  * (through `contactRowVm`), and what the description's Markdown means is
- * `RichTextSystem.parse`'s (through `programBodyVm`). It words the title,
+ * `RichTextSystem.parse`'s (through `programDescriptionVm`). It words the title,
  * the short description and when the course starts in the active language.
  */
 
@@ -39,7 +39,7 @@ export function courseSheetVm(input: CourseSheetInput): ContactSheetVm {
         ? null
         : LocalizedText.pick(course.startsLabel, locale),
     summary: LocalizedText.pick(course.description, locale),
-    body: programBodyVm(input.body, input.lang),
+    ...programDescriptionVm(input.body, input.lang),
     contacts: contactRowVm(course.contacts, input.fallbackHref).contacts,
   };
 }

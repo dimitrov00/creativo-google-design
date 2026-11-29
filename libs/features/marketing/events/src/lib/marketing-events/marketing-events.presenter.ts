@@ -8,7 +8,7 @@ import {
   contactRowVm,
   namedShopsOf,
 } from '@creativo/features/shared/catalog';
-import { programBodyVm } from '@creativo/features/shared/catalog/description';
+import { programDescriptionVm } from '@creativo/features/shared/catalog/description';
 import { formatWallClock } from '@creativo/ui/wall-clock';
 import type { EventRowVm } from './marketing-events.vm';
 import { localeFor } from '@creativo/infrastructure/i18n';
@@ -89,7 +89,7 @@ export type EventSheetInput = {
 /**
  * An opened event as its sheet prints it: the row's own words, and its
  * description in the active language as the blocks the sheet draws
- * (`programBodyVm`) — `null` for an event with none.
+ * (`programDescriptionVm`) — `null` for an event with none.
  */
 export function eventSheetVm(input: EventSheetInput): ContactSheetVm {
   const { row } = input;
@@ -97,7 +97,7 @@ export function eventSheetVm(input: EventSheetInput): ContactSheetVm {
     title: row.title,
     whenLine: row.whenLine,
     summary: row.description,
-    body: programBodyVm(input.body, input.lang),
+    ...programDescriptionVm(input.body, input.lang),
     contacts: row.contact.contacts,
   };
 }

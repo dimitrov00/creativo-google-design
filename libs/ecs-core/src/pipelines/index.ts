@@ -69,6 +69,7 @@ export * from './activate-barber.pipeline';
 export * from './delete-draft-barber.pipeline';
 export * from './set-barber-offerings.pipeline';
 export * from './set-barber-photo.pipeline';
+export * from './sweep-orphan-program-images.pipeline';
 export * from './sweep-program-images.pipeline';
 export * from './set-day-exceptions.pipeline';
 export * from './list-bookings-ahead.pipeline';

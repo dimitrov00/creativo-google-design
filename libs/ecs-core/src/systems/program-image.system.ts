@@ -46,6 +46,39 @@ const FOLDER_MAX = 48;
 /** How long a picture no description names is kept: an editor may hold it, unsaved. */
 const GRACE_HOURS = 1;
 
+/**
+ * How long the nightly sweep keeps one: it visits folders nobody has just
+ * saved, so an editor left open over an evening keeps its unsaved pictures.
+ */
+const ORPHAN_GRACE_HOURS = 24;
+
+/** Where every description's folder sits. */
+const ROOT = 'media/programs/';
+
+/**
+ * The objects of `folder` not among `kept`, written more than `graceHours`
+ * ago — one with no date is kept, and one outside the folder is never
+ * answered.
+ */
+function unnamedOlderThan(
+  folder: string,
+  listed: readonly StoredObjectEntry[],
+  named: readonly ProgramImageId[],
+  nowUtcMs: UtcEpochMs,
+  graceHours: number,
+): readonly string[] {
+  const kept = new Set<string>();
+  for (const imageId of named) kept.add(`${folder}${imageId}`);
+  const out: string[] = [];
+  for (const entry of listed) {
+    if (!entry.path.startsWith(folder) || kept.has(entry.path)) continue;
+    if (entry.createdUtcMs === null) continue;
+    const settled = UtcEpochMs.plusHours(entry.createdUtcMs, graceHours);
+    if (UtcEpochMs.compare(settled, nowUtcMs) <= 0) out.push(entry.path);
+  }
+  return out;
+}
+
 /** A staged file's name, and the act's: one plain path segment. */
 const STAGED_NAME = /^[A-Za-z0-9_-]{8,64}$/;
 const ACT_NAME = /^[A-Za-z0-9_-]{16,48}$/;
@@ -99,10 +132,12 @@ export const ProgramImageSystem = {
   CONTENT_TYPES,
   LONG_EDGE,
   FOLDER_MAX,
+  /** `media/programs/` — the prefix the nightly sweep lists. */
+  ROOT,
 
   /** The folder one description's pictures are kept in. */
   folderOf(programId: ProgramId): string {
-    return `media/programs/${programId}/`;
+    return `${ROOT}${programId}/`;
   },
 
   /** The object a description's picture is. */
@@ -250,16 +285,56 @@ export const ProgramImageSystem = {
     named: readonly ProgramImageId[],
     nowUtcMs: UtcEpochMs,
   ): readonly string[] {
-    const folder = ProgramImageSystem.folderOf(programId);
-    const kept = new Set<string>();
-    for (const imageId of named) kept.add(`${folder}${imageId}`);
-    const out: string[] = [];
+    return unnamedOlderThan(
+      ProgramImageSystem.folderOf(programId),
+      listed,
+      named,
+      nowUtcMs,
+      GRACE_HOURS,
+    );
+  },
+
+  /**
+   * The folders a listing of {@link ROOT} holds, each once, in the order
+   * first met: the path segment after the root, when it is a stored id. An
+   * object straight under the root, or under a name that is no id, belongs
+   * to no folder.
+   */
+  foldersOf(listed: readonly StoredObjectEntry[]): readonly ProgramId[] {
+    const seen = new Set<string>();
+    const out: ProgramId[] = [];
     for (const entry of listed) {
-      if (!entry.path.startsWith(folder) || kept.has(entry.path)) continue;
-      if (entry.createdUtcMs === null) continue;
-      const settled = UtcEpochMs.plusHours(entry.createdUtcMs, GRACE_HOURS);
-      if (UtcEpochMs.compare(settled, nowUtcMs) <= 0) out.push(entry.path);
+      if (!entry.path.startsWith(ROOT)) continue;
+      const end = entry.path.indexOf('/', ROOT.length);
+      if (end < 0) continue;
+      const name = entry.path.slice(ROOT.length, end);
+      if (seen.has(name)) continue;
+      seen.add(name);
+      const programId = ProgramImageSystem.programIdOf(name);
+      if (programId !== null) out.push(programId);
     }
     return out;
+  },
+
+  /**
+   * The objects of one folder the nightly sweep deletes: those no stored
+   * description under the folder's id names — `named` is every one of
+   * them, across the kinds of thing — written more than a day ago. This is
+   * what catches the pictures of a thing that was never saved, and of an
+   * edit that was abandoned: no description's write ever sweeps those.
+   */
+  orphansOf(
+    programId: ProgramId,
+    listed: readonly StoredObjectEntry[],
+    named: readonly ProgramImageId[],
+    nowUtcMs: UtcEpochMs,
+  ): readonly string[] {
+    return unnamedOlderThan(
+      ProgramImageSystem.folderOf(programId),
+      listed,
+      named,
+      nowUtcMs,
+      ORPHAN_GRACE_HOURS,
+    );
   },
 } as const;

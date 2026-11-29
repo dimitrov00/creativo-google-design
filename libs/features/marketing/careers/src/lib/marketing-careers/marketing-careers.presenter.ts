@@ -9,7 +9,7 @@ import {
   type NamedShop,
   namedShopsOf,
 } from '@creativo/features/shared/catalog';
-import { programBodyVm } from '@creativo/features/shared/catalog/description';
+import { programDescriptionVm } from '@creativo/features/shared/catalog/description';
 import type { PositionRowVm } from './marketing-careers.vm';
 import { localeFor } from '@creativo/infrastructure/i18n';
 
@@ -90,7 +90,7 @@ export type PositionSheetInput = {
 /**
  * An opened role as its sheet prints it: the row's own words, and its
  * description in the active language as the blocks the sheet draws
- * (`programBodyVm`) — `null` for a role with none.
+ * (`programDescriptionVm`) — `null` for a role with none.
  */
 export function positionSheetVm(input: PositionSheetInput): ContactSheetVm {
   const { row, body } = input;
@@ -99,7 +99,7 @@ export function positionSheetVm(input: PositionSheetInput): ContactSheetVm {
     summary: row.summary,
     workplaceTag: row.workplaceTag,
     shopsLine: row.shopsLine,
-    body: programBodyVm(body, input.lang),
+    ...programDescriptionVm(body, input.lang),
     contacts: row.contact.contacts,
   };
 }

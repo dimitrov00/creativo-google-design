@@ -394,6 +394,48 @@ describe('MarketingCareers', () => {
     expect(image?.getAttribute('alt')).toBe('The chair');
   });
 
+  it('draws the picture a description opens with as the sheet’s header, above the title, and not again in the text', async () => {
+    const role = positionOf('pos_1');
+    const fixture = await configure(
+      [role],
+      [],
+      [locationFixture()],
+      [
+        {
+          id: role.id,
+          body: textFixture(
+            '![The chair](act-0123_1600x900)\n\nWords',
+            '![Столът](act-0123_1600x900)\n\nДуми',
+          ),
+        },
+      ],
+    );
+    const host = await openFirstRole(fixture);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const cover = host.querySelector<HTMLElement>(
+      '[data-testid="contact-sheet-cover"]',
+    );
+    expect(cover?.style.aspectRatio).toBe('1600 / 900');
+    const image = cover?.querySelector('img');
+    expect(image?.getAttribute('src')).toBe(
+      `https://media.test/${role.id}/act-0123_1600x900`,
+    );
+    expect(image?.getAttribute('alt')).toBe('The chair');
+    // Before the title, and gone from the text under it.
+    expect(
+      cover?.compareDocumentPosition(
+        host.querySelector('#contact-sheet-title') as Node,
+      ),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    const body = host.querySelector('[data-testid="contact-sheet-body"]');
+    expect(body?.textContent?.trim()).toBe('Words');
+    expect(body?.querySelector('img')).toBeNull();
+  });
+
   it('opens a role with no description as it always did: no body is drawn', async () => {
     const fixture = await configure([positionOf('pos_1')]);
     const host = await openFirstRole(fixture);

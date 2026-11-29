@@ -24,7 +24,8 @@ import { opensNewTab } from './program-contact.presenter';
 import { CONTACT_ICON, type ContactSheetVm } from './program-contact.vm';
 
 /**
- * A role, a course or an event, opened: its name, where it is worked, its
+ * A role, a course or an event, opened: the picture its description opens
+ * with as the header, its name, where it is worked, its
  * words in full and its description (`ui-rich-text`) when the page hands
  * them over, then the ways to answer
  * it — each a row that opens a call, a mail, the Instagram profile or the
@@ -64,6 +65,19 @@ import { CONTACT_ICON, type ContactSheetVm } from './program-contact.vm';
         >
           <span sheet-title>{{ contact.title }}</span>
           <div class="cr-contact-sheet">
+            @if (contact.cover; as cover) {
+              <!-- THE HEADER PICTURE: the one the description opens with.
+                   Its place is held from the size its id carries. -->
+              <figure
+                class="cr-contact-sheet__cover"
+                [style.aspect-ratio]="cover.aspectRatio"
+                data-testid="contact-sheet-cover"
+              >
+                @if (uiImageSource()?.(cover.imageId); as address) {
+                  <img decoding="async" [src]="address" [alt]="cover.alt" />
+                }
+              </figure>
+            }
             <ui-sheet-headline>
               <h2
                 id="contact-sheet-title"
@@ -159,6 +173,23 @@ import { CONTACT_ICON, type ContactSheetVm } from './program-contact.vm';
       min-inline-size: 0;
       padding-inline: var(--modal-sheet-safe);
       padding-block: var(--sys-space-comfortable) var(--sys-space-loose);
+    }
+
+    /* The header picture: whole when it is wide, cropped to the middle
+       when it is tall — a portrait never pushes the title off the sheet. */
+    .cr-contact-sheet__cover {
+      margin: 0;
+      overflow: hidden;
+      max-block-size: 22rem;
+      border-radius: var(--control-radius-regular);
+      background: var(--sys-color-fill);
+    }
+
+    .cr-contact-sheet__cover > img {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
     }
 
     .cr-contact-sheet__where {

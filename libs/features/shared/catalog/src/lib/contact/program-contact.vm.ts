@@ -4,6 +4,7 @@ import {
   type RichText,
   type WorkplaceMode,
 } from '@core/components';
+import type { ProgramImageId } from '@core/primitives';
 import type { UiIconName } from '@creativo/ui/controls';
 
 /*
@@ -21,6 +22,15 @@ export type ContactRowVm = {
   readonly only: ContactLink | null;
 };
 
+/** The picture a thing's sheet opens on — the one its description opens with. */
+export type ContactCoverVm = {
+  readonly imageId: ProgramImageId;
+  /** What the picture shows, as its author described it. */
+  readonly alt: string;
+  /** «1600 / 900» — the place it holds before it arrives; `null` when its id carries no size. */
+  readonly aspectRatio: string | null;
+};
+
 /**
  * What the contact sheet is opened for: the thing's name and the ways to
  * answer it — and, when the page has them, its words in full and where it
@@ -36,6 +46,8 @@ export type ContactSheetVm = {
   readonly workplaceTag?: WorkplaceMode | null;
   /** «Център · Младост» — the shops, already worded. */
   readonly shopsLine?: string | null;
+  /** The sheet's header picture; absent or `null` draws none. */
+  readonly cover?: ContactCoverVm | null;
   /** The thing's description, parsed; absent, `null` or empty draws none. */
   readonly body?: RichText | null;
   readonly contacts: readonly ContactLink[];

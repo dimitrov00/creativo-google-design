@@ -554,3 +554,38 @@ describe('RichTextSystem.linkHref', () => {
     expect(RichTextSystem.linkHref(typed)).toBeNull();
   });
 });
+
+describe('RichTextSystem.lead', () => {
+  const picture = RichText.image(ProgramImageId.of('pic-1_1600x900'), 'Chair');
+  const words = RichText.paragraph([RichText.span('Words')]);
+
+  it('takes the picture a body opens with as its cover, and leaves the rest', () => {
+    expect(RichTextSystem.lead([picture, words])).toEqual({
+      cover: picture,
+      rest: [words],
+    });
+  });
+
+  it('leaves a picture further down where the author put it', () => {
+    expect(RichTextSystem.lead([words, picture])).toEqual({
+      cover: null,
+      rest: [words, picture],
+    });
+  });
+
+  it('takes only the first of two opening pictures', () => {
+    expect(RichTextSystem.lead([picture, picture])).toEqual({
+      cover: picture,
+      rest: [picture],
+    });
+  });
+
+  it('answers no cover for an empty body', () => {
+    expect(RichTextSystem.lead([])).toEqual({ cover: null, rest: [] });
+  });
+
+  it('is pure: same input → same output, inputs untouched', () => {
+    const blocks = deepFreeze([picture, words]);
+    expect(RichTextSystem.lead(blocks)).toEqual(RichTextSystem.lead(blocks));
+  });
+});
