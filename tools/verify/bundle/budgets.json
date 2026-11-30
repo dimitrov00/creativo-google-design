@@ -21,18 +21,17 @@
   "// routes 2026-11-27, contacts": "Staff analytics to 1.97 MB, client appointments to 1.72 MB and client onboarding to 1.67 MB, each about 2% above its build and each a few kB over a ceiling it already stood just under. The cause is the programs' ways to answer (phone, e-mail, Instagram, link): the contact parsing and links in `ProgramsSystem`, which rides the systems chunk every route loads, and the sheet's first-focus mark — a few kB together.",
   "// routes 2026-11-27, role sheet": "The team member page to 1.63 MB, about 2% above its build (1.5902, a few hundred bytes over the 1.59): the shared contact sheet now also prints a role's words and where it is worked, and it rides the shared catalogue chunk this route loads.",
   "// routes 2026-11-30": "Client booking to 1.88 MB (built 1.8401, 99 bytes over the 1.84 it stood about 0.4 kB under): the code field's press rule (a press on an empty slot lands on the first empty one, a typed digit is replaced in place — about 0.5 kB) lands in the shared design-system chunk every feature route loads, because the builder keeps the `@creativo/ui/controls` barrel whole; booking had the least room. The route itself grew 34 kB since 2026-11-27 (built 1.8056 then), from the programs' rich text and contact work riding the shared chunks. About 2% above the build.",
-  "defaultRouteBytes": 1550000,
+  "// routes 2026-11-30, side effects": "Every ceiling lowered to about 5% above that day's build, after every library under libs/ui, libs/features and libs/shared/view-state was marked free of side effects (a `src/package.json`, as ecs-core and the infrastructure libraries already had): the builder no longer keeps a whole barrel for a route that uses part of it. Client booking fell from 1.840 MB to 1.510 (the programs' contact sheet, the rich text renderer, the programs rules and the engagement errors it never used are gone from it, with the site menu, the gauge, the medal, the coupon card and more), the staff schedule from 2.176 to 1.679, the smallest page from 1.29 MB to 0.78. The default is 1.22 MB (the largest route under it, admin programs, built 1.153); client account and the team member page fall under it and lose their own ceilings. The notes above this one describe barrels kept whole — that no longer happens.",
+  "defaultRouteBytes": 1220000,
   "routes": {
-    "libs/features/staff/dashboard/src/index.ts": 2180000,
-    "libs/features/client/booking/src/index.ts": 1880000,
-    "libs/features/admin/loyalty/src/index.ts": 1790000,
-    "libs/features/staff/analytics/src/index.ts": 1970000,
-    "libs/features/client/appointments/src/index.ts": 1720000,
-    "libs/features/client/onboarding/src/index.ts": 1670000,
-    "libs/features/client/account/src/index.ts": 1630000,
-    "libs/features/admin/team/src/member.route.ts": 1630000,
-    "libs/features/client/profile/src/index.ts": 1580000,
-    "libs/features/admin/team/src/support.route.ts": 1610000
+    "libs/features/staff/dashboard/src/index.ts": 1770000,
+    "libs/features/client/booking/src/index.ts": 1590000,
+    "libs/features/admin/loyalty/src/index.ts": 1340000,
+    "libs/features/staff/analytics/src/index.ts": 1490000,
+    "libs/features/client/appointments/src/index.ts": 1250000,
+    "libs/features/client/onboarding/src/index.ts": 1330000,
+    "libs/features/client/profile/src/index.ts": 1250000,
+    "libs/features/admin/team/src/support.route.ts": 1280000
   },
   "// publicAssetBytes": "Any one file under apps/web/public. Today's largest is welcome.mp4, 4.37 MB; lower this when the videos are recompressed.",
   "publicAssetBytes": 4500000
