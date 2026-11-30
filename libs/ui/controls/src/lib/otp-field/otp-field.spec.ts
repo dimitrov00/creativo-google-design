@@ -161,6 +161,61 @@ describe('UiOtpField', () => {
     expect(slot(1).value).toBe('9');
   });
 
+  it('a press on an empty slot lands on the first empty one', () => {
+    fixture.componentInstance.value = '12';
+    fixture.detectChanges();
+    const press = new MouseEvent('mousedown', {
+      bubbles: true,
+      cancelable: true,
+    });
+    slot(3).dispatchEvent(press);
+    expect(press.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(slot(2));
+  });
+
+  it('a press on a typed digit, or on the first empty slot, is left where it is', () => {
+    fixture.componentInstance.value = '12';
+    fixture.detectChanges();
+    for (const index of [0, 1, 2]) {
+      const press = new MouseEvent('mousedown', {
+        bubbles: true,
+        cancelable: true,
+      });
+      slot(index).dispatchEvent(press);
+      expect(press.defaultPrevented).toBe(false);
+    }
+  });
+
+  it('a press on an empty field lands on the first slot', () => {
+    fixture.detectChanges();
+    slot(2).dispatchEvent(
+      new MouseEvent('mousedown', { bubbles: true, cancelable: true }),
+    );
+    expect(document.activeElement).toBe(slot(0));
+  });
+
+  it('a focused digit is selected, and one key replaces it without touching the next slot', () => {
+    fixture.componentInstance.value = '1234';
+    fixture.detectChanges();
+    const second = slot(1);
+    second.focus();
+    expect(second.selectionStart).toBe(0);
+    expect(second.selectionEnd).toBe(1);
+    // The caret stood after the digit: the slot's text is «old + new».
+    second.value = '27';
+    second.dispatchEvent(
+      new InputEvent('input', {
+        bubbles: true,
+        inputType: 'insertText',
+        data: '7',
+      }),
+    );
+    fixture.detectChanges();
+    expect(fixture.componentInstance.value).toBe('1734');
+    expect(second.value).toBe('7');
+    expect(document.activeElement).toBe(slot(2));
+  });
+
   it('backspace on an empty slot moves focus back to the previous slot', () => {
     fixture.detectChanges();
     const first = slot(0);
