@@ -13,6 +13,7 @@
     class="staff-day"
     [attr.data-view-kind]="isGrid() ? 'grid' : 'agenda'"
     [attr.data-view]="store.view()"
+    [attr.data-load]="store.loading() ? 'LOADING' : 'READY'"
   >
     <!-- The header is the page's TOP TOOLBAR — sticky, so the date, the week
          strip and the pickers stay reachable while a long run scrolls under
@@ -473,6 +474,10 @@
         <ng-container [ngTemplateOutlet]="dayHealthRows" />
         @for (barber of resting(); track barber.id) {
         <li>
+          <!-- NAMED BY WHAT IT DRAWS: the name and «Почивен ден». A label
+               of other words («Почива днес: …») left a person speaking the
+               card's own text with nothing to press (WCAG 2.5.3; the scan
+               first read a day with someone off on 2026-11-30). -->
           <!-- A BUTTON, at 44px. It opens the same block sheet the rest of
                the screen edits days off through — a card-shaped thing at a
                full touch target that does nothing when pressed would be a
@@ -482,14 +487,6 @@
             uiInteractive
             class="agenda-card agenda-card--allday"
             [attr.data-barber-tone]="barber.tone"
-            [attr.aria-label]="
-              t(
-                (store.isToday()
-                  ? 'staff.day.offToday.'
-                  : 'staff.day.offAnyDay.') + pluralOf(1),
-                { names: barber.name }
-              )
-            "
             data-testid="staff-off-today"
             (click)="openRestDay(barber.id)"
           >
