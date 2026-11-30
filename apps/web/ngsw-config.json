@@ -17,6 +17,13 @@
       }
     },
     {
+      "name": "words",
+      "installMode": "prefetch",
+      "resources": {
+        "files": ["/assets/i18n/*.json"]
+      }
+    },
+    {
       "name": "assets",
       "installMode": "lazy",
       "updateMode": "prefetch",
