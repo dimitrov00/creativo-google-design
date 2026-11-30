@@ -1618,7 +1618,7 @@ export function memoryShopEventBodyWritePorts(
   };
 }
 
-/** `PROGRAMS_PORTS` — the admin page's suite: the eight bundles (a role's description among them) over one world. */
+/** `PROGRAMS_PORTS` — the admin page's suite: every bundle (each kind's description among them) over one world. */
 export function memoryProgramsPorts(world: ProgramsWorld): ProgramsPorts {
   return {
     ...memoryPositionReadPorts(world),
@@ -1627,8 +1627,12 @@ export function memoryProgramsPorts(world: ProgramsWorld): ProgramsPorts {
     ...memoryPositionBodyWritePorts(world),
     ...memoryCourseReadPorts(world),
     ...memoryCourseWritePorts(world),
+    ...memoryCourseBodyReadPorts(world),
+    ...memoryCourseBodyWritePorts(world),
     ...memoryShopEventReadPorts(world),
     ...memoryShopEventWritePorts(world),
+    ...memoryShopEventBodyReadPorts(world),
+    ...memoryShopEventBodyWritePorts(world),
   };
 }
 

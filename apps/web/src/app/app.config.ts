@@ -38,6 +38,7 @@ import {
   CLIENT_STATS_READ_PORTS,
   CLOCK_PORTS,
   COUPON_VOUCHER_PORTS,
+  COURSE_BODY_READ_PORTS,
   COURSE_READ_PORTS,
   CUSTOMER_PORTS,
   CUSTOMER_SEARCH_PORTS,
@@ -71,6 +72,7 @@ import {
   ANALYTICS_CACHE_PORTS,
   ANALYTICS_CALL_PORTS,
   SCHEDULING_READ_PORTS,
+  SHOP_EVENT_BODY_READ_PORTS,
   SHOP_EVENT_READ_PORTS,
   STAFF_PERMISSIONS_PORTS,
   STREAK_DEFINITION_PORTS,
@@ -760,9 +762,15 @@ export const appConfig: ApplicationConfig = {
         observeCourses: LazyMethod.Observable,
         loadCourse: LazyMethod.Promise,
         saveCourse: LazyMethod.Promise,
+        loadCourseBody: LazyMethod.Promise,
+        saveCourseBody: LazyMethod.Promise,
+        clearCourseBody: LazyMethod.Promise,
         observeEvents: LazyMethod.Observable,
         loadEvent: LazyMethod.Promise,
         saveEvent: LazyMethod.Promise,
+        loadEventBody: LazyMethod.Promise,
+        saveEventBody: LazyMethod.Promise,
+        clearEventBody: LazyMethod.Promise,
       },
       onLoadError: dataUnavailable,
     }),
@@ -776,6 +784,18 @@ export const appConfig: ApplicationConfig = {
       factory: (m) => (inj) =>
         m.firestore.positionBodyReadPorts(inj.get(FIREBASE_FIRESTORE)),
       methods: { loadPositionBody: LazyMethod.Promise },
+      onLoadError: dataUnavailable,
+    }),
+    provideLazyPort(COURSE_BODY_READ_PORTS, firebaseData, {
+      factory: (m) => (inj) =>
+        m.firestore.courseBodyReadPorts(inj.get(FIREBASE_FIRESTORE)),
+      methods: { loadCourseBody: LazyMethod.Promise },
+      onLoadError: dataUnavailable,
+    }),
+    provideLazyPort(SHOP_EVENT_BODY_READ_PORTS, firebaseData, {
+      factory: (m) => (inj) =>
+        m.firestore.shopEventBodyReadPorts(inj.get(FIREBASE_FIRESTORE)),
+      methods: { loadEventBody: LazyMethod.Promise },
       onLoadError: dataUnavailable,
     }),
     provideLazyPort(COURSE_READ_PORTS, firebaseData, {

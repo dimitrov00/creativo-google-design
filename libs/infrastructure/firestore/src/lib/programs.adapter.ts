@@ -192,7 +192,7 @@ export const positionBodyWritePorts = (
   clearPositionBody: (id) => clearBody(db, Collections.PositionBodies, id),
 });
 
-/** A course's description (`null` when it has none). */
+/** A course's description (`null` when it has none) — `COURSE_BODY_READ_PORTS`. */
 export const courseBodyReadPorts = (db: Firestore): CourseBodyReadPorts => ({
   loadCourseBody: (id) =>
     readDoc<CourseBody>(doc(db, Collections.CourseBodies, id)),
@@ -204,7 +204,7 @@ export const courseBodyWritePorts = (db: Firestore): CourseBodyWritePorts => ({
   clearCourseBody: (id) => clearBody(db, Collections.CourseBodies, id),
 });
 
-/** An event's description (`null` when it has none). */
+/** An event's description (`null` when it has none) — `SHOP_EVENT_BODY_READ_PORTS`. */
 export const shopEventBodyReadPorts = (
   db: Firestore,
 ): ShopEventBodyReadPorts => ({
@@ -220,7 +220,7 @@ export const shopEventBodyWritePorts = (
   clearEventBody: (id) => clearBody(db, Collections.EventBodies, id),
 });
 
-/** `PROGRAMS_PORTS` — the admin page's suite: the eight bundles (a role's description among them) over one instance. */
+/** `PROGRAMS_PORTS` — the admin page's suite: every bundle (each kind's description among them) over one instance. */
 export const programsPorts = (db: Firestore): ProgramsPorts => ({
   ...positionReadPorts(db),
   ...positionWritePorts(db),
@@ -228,6 +228,10 @@ export const programsPorts = (db: Firestore): ProgramsPorts => ({
   ...positionBodyWritePorts(db),
   ...courseReadPorts(db),
   ...courseWritePorts(db),
+  ...courseBodyReadPorts(db),
+  ...courseBodyWritePorts(db),
   ...shopEventReadPorts(db),
   ...shopEventWritePorts(db),
+  ...shopEventBodyReadPorts(db),
+  ...shopEventBodyWritePorts(db),
 });

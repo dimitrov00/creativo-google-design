@@ -18,11 +18,13 @@ import {
   INBOX_PORTS,
   LOCATION_LOAD_PORTS,
   PROFILE_PORTS,
+  PROGRAM_IMAGE_RESOLVE_PORTS,
+  SHOP_EVENT_BODY_READ_PORTS,
   SHOP_EVENT_READ_PORTS,
 } from '@creativo/infrastructure/firebase-app';
-import type { ShopEvent, ShopLocation } from '@core/entities';
+import type { ShopEvent, ShopEventBody, ShopLocation } from '@core/entities';
 import type { EventsQuery, ShopEventReadPorts } from '@core/ports';
-import { LocalDate, LocationId } from '@core/primitives';
+import { LocalDate, LocationId, Result } from '@core/primitives';
 import {
   at,
   FIXTURE_EVENT_DAY,
@@ -39,6 +41,7 @@ import {
   memoryLocationLoadPorts,
   memoryProfilePorts,
   memoryProgramsWorld,
+  memoryShopEventBodyReadPorts,
   memoryShopEventReadPorts,
   shopEventOf,
   textFixture,
@@ -118,6 +121,7 @@ async function configure(
   past: readonly ShopEvent[] = [],
   asked: EventsQuery[] = [],
   shops: readonly ShopLocation[] = [locationFixture()],
+  eventBodies: readonly ShopEventBody[] = [],
 ): Promise<ComponentFixture<MarketingEvents>> {
   await TestBed.configureTestingModule({
     imports: [MarketingEvents],
@@ -127,6 +131,21 @@ async function configure(
       {
         provide: SHOP_EVENT_READ_PORTS,
         useValue: recordedEventReads([...upcoming, ...past], asked),
+      },
+      // The descriptions, read when an event is opened.
+      {
+        provide: SHOP_EVENT_BODY_READ_PORTS,
+        useValue: memoryShopEventBodyReadPorts(
+          memoryProgramsWorld({ eventBodies }),
+        ),
+      },
+      // A description's pictures, by id.
+      {
+        provide: PROGRAM_IMAGE_RESOLVE_PORTS,
+        useValue: {
+          resolveProgramImage: async (programId: string, imageId: string) =>
+            Result.ok(`https://media.test/${programId}/${imageId}`),
+        },
       },
       // The catalogue's ACTIVE shops, which a row names at a multi-shop tenant.
       {
@@ -190,7 +209,7 @@ describe('MarketingEvents', () => {
 
     const host: HTMLElement = fixture.nativeElement;
     const list = host.querySelector('[data-testid="events-list"]');
-    expect(list?.querySelectorAll('a[uilistrow]').length).toBe(1);
+    expect(list?.querySelectorAll('button[uilistrow]').length).toBe(1);
   });
 
   it('switches to the Past tab and re-queries, with no Instagram fallback in its empty state', async () => {
@@ -290,6 +309,83 @@ describe('MarketingEvents', () => {
 
     expect(rowDates(host)).toEqual(['Mon, Oct 5, 07:00 PM']);
   });
+
+  /** The page with its first event tapped, and its description answered. */
+  async function openFirstEvent(
+    fixture: ComponentFixture<MarketingEvents>,
+  ): Promise<HTMLElement> {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const host: HTMLElement = fixture.nativeElement;
+    host.querySelector<HTMLElement>('[data-testid="events-event"]')?.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    return host;
+  }
+
+  it('opens an event’s sheet on its words, when it is and the ways to answer', async () => {
+    const fixture = await configure([
+      {
+        ...event('event_1'),
+        title: textFixture('Open Chair Day', 'Ден на отворените столове'),
+        description: textFixture('Walk-in trims', 'Подстригвания'),
+      },
+    ]);
+    const host = await openFirstEvent(fixture);
+
+    const sheet = host.querySelector('[data-testid="contact-sheet"]');
+    expect(sheet?.querySelector('h2')?.textContent?.trim()).toBe(
+      'Open Chair Day',
+    );
+    // The row's own date line, whole.
+    expect(
+      sheet
+        ?.querySelector('[data-testid="contact-sheet-when"]')
+        ?.textContent?.trim(),
+    ).toBe(
+      host
+        .querySelector('[data-testid="events-event"] [uifont="footnote"]')
+        ?.textContent?.trim(),
+    );
+    expect(
+      sheet
+        ?.querySelector('[data-testid="contact-sheet-summary"]')
+        ?.textContent?.trim(),
+    ).toBe('Walk-in trims');
+    expect(host.querySelector('[data-testid="contact-sheet-body"]')).toBeNull();
+  });
+
+  it('draws the opened event’s description, read then, with its pictures', async () => {
+    const stored = event('event_1');
+    const fixture = await configure(
+      [stored],
+      [],
+      [],
+      [locationFixture()],
+      [
+        {
+          id: stored.id,
+          body: textFixture(
+            '# What happens\n\n![The chair](act-0123_1600x900)',
+            '# Какво ще има\n\n![Столът](act-0123_1600x900)',
+          ),
+        },
+      ],
+    );
+    const host = await openFirstEvent(fixture);
+
+    const body = host.querySelector('[data-testid="contact-sheet-body"]');
+    expect(body?.querySelector('[role="heading"]')?.textContent?.trim()).toBe(
+      'What happens',
+    );
+    expect(body?.querySelector('img')?.getAttribute('src')).toBe(
+      `https://media.test/${stored.id}/act-0123_1600x900`,
+    );
+  });
 });
 
 /**
@@ -314,7 +410,7 @@ async function render(
 function rowDates(host: HTMLElement): string[] {
   return Array.from(
     host.querySelectorAll(
-      '[data-testid="events-list"] a[uilistrow] [uifont="footnote"]',
+      '[data-testid="events-list"] button[uilistrow] [uifont="footnote"]',
     ),
     (cell) => cell.textContent?.trim() ?? '',
   );

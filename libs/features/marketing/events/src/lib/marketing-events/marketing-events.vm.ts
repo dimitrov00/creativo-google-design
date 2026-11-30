@@ -19,6 +19,8 @@ export type EventRowVm = {
    * are unread.
    */
   readonly whenLine: string;
+  /** The short description in the active language — the opened event's sheet prints it. */
+  readonly description: string;
   /** How the event is answered: one way is the row's link, several open the sheet. */
   readonly contact: ContactRowVm;
 };

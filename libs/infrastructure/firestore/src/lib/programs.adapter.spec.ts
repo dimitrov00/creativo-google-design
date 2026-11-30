@@ -525,20 +525,26 @@ describe('shopEventReadPorts / shopEventWritePorts — events/{id}', () => {
 });
 
 describe('programsPorts — PROGRAMS_PORTS, the admin page’s suite', () => {
-  it('is exactly the eight bundles over one instance: twelve members', () => {
+  it('is exactly the twelve bundles over one instance: eighteen members', () => {
     expect(
       Object.keys(programsPorts(asDb(new FakeFirestore()))).sort(),
     ).toEqual([
+      'clearCourseBody',
+      'clearEventBody',
       'clearPositionBody',
       'loadCourse',
+      'loadCourseBody',
       'loadEvent',
+      'loadEventBody',
       'loadPosition',
       'loadPositionBody',
       'observeCourses',
       'observeEvents',
       'observePositions',
       'saveCourse',
+      'saveCourseBody',
       'saveEvent',
+      'saveEventBody',
       'savePosition',
       'savePositionBody',
     ]);

@@ -27,9 +27,9 @@ import { signInAs } from './support/sign-in';
  * by every run on one emulator, and a row is found by its own words.
  */
 
-/** A row of a public list: the link whose words hold `title`. */
+/** A row of a public list: the row whose words hold `title`. */
 function rowOf(list: Locator, title: string): Locator {
-  return list.locator('a[uilistrow]', { hasText: title });
+  return list.locator('[uilistrow]', { hasText: title });
 }
 
 /** The status capsule of a public row (`span[uiBadge]`). */

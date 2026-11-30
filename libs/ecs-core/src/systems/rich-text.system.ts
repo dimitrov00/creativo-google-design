@@ -562,7 +562,28 @@ function writeSpans(
   return lines.join('\n');
 }
 
+/** A body told apart into the picture it opens with and the rest of it. */
+export type RichTextLead = {
+  /** The picture the body opens with — `null` when it opens with anything else, or is empty. */
+  readonly cover: RichText.Image | null;
+  /** The blocks under the cover; the whole body when it has none. */
+  readonly rest: RichText;
+};
+
 export const RichTextSystem = {
+  /**
+   * A body's cover: the picture it OPENS with, taken out of the text so a
+   * page can draw it as the thing's header. Only the first block counts —
+   * a picture further down stays where the author put it — so the author
+   * chooses a header by putting a picture first, and none by not doing so.
+   */
+  lead(blocks: RichText): RichTextLead {
+    const [first] = blocks;
+    return first !== undefined && first.richBlockKind === RichBlockKind.Image
+      ? { cover: first, rest: blocks.slice(1) }
+      : { cover: null, rest: blocks };
+  },
+
   /**
    * The body's blocks, top to bottom. Every character of `markdown` is in
    * the answer but the marks that were understood and the spaces around a

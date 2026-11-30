@@ -234,3 +234,63 @@ describe('ProgramImageSystem.staleOf', () => {
     );
   });
 });
+
+describe('ProgramImageSystem.foldersOf', () => {
+  const at = (path: string) => ({ path, createdUtcMs: NOW });
+
+  it('names each folder under the root once, in the order first met', () => {
+    expect(
+      ProgramImageSystem.foldersOf([
+        at('media/programs/role-1/pic-a'),
+        at('media/programs/course-1/pic-b'),
+        at('media/programs/role-1/pic-c'),
+      ]),
+    ).toEqual(['role-1', 'course-1']);
+  });
+
+  it('names no folder for an object straight under the root, or outside it', () => {
+    expect(
+      ProgramImageSystem.foldersOf([
+        at('media/programs/loose'),
+        at('media/barbers/ivan/photo'),
+        at('media/programs//pic'),
+      ]),
+    ).toEqual([]);
+  });
+
+  it('is pure: same input → same output, inputs untouched', () => {
+    const listed = deepFreeze([at('media/programs/role-1/pic-a')]);
+    expect(ProgramImageSystem.foldersOf(listed)).toEqual(
+      ProgramImageSystem.foldersOf(listed),
+    );
+  });
+});
+
+describe('ProgramImageSystem.orphansOf', () => {
+  it('answers what no description names and is older than a day', () => {
+    expect(
+      ProgramImageSystem.orphansOf(
+        ROLE,
+        [
+          entry('kept', 90 * HOUR),
+          entry('old', 30 * HOUR),
+          entry('exactly', 24 * HOUR),
+          entry('evening', 23 * HOUR),
+          entry('undated', null),
+        ],
+        [ProgramImageId.of('kept')],
+        NOW,
+      ),
+    ).toEqual([
+      'media/programs/role-barber/old',
+      'media/programs/role-barber/exactly',
+    ]);
+  });
+
+  it('is pure: same input → same output, inputs untouched', () => {
+    const listed = deepFreeze([entry('old', 30 * HOUR)]);
+    expect(ProgramImageSystem.orphansOf(ROLE, listed, [], NOW)).toEqual(
+      ProgramImageSystem.orphansOf(ROLE, listed, [], NOW),
+    );
+  });
+});
