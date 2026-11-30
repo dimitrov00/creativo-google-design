@@ -67,3 +67,5 @@ __screenshots__/
 vitest.config.*.timestamp*
 # The shop body tools/ops/shop-location.mjs writes from (docs/production-deploy.md §2)
 /shop.json
+# The first admin's details tools/ops/first-admin.mjs writes from (docs/production-deploy.md §2)
+/first-admin.json
