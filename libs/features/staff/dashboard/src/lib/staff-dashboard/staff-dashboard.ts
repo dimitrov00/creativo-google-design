@@ -139,7 +139,6 @@ import {
   bookingStatusWords,
   cancellationReasonWords,
   operationReferenceWords,
-  pluralForm,
   translateCodedError,
 } from '@creativo/infrastructure/i18n';
 import {
@@ -508,18 +507,6 @@ export class StaffDashboard {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
-
-  /**
-   * CLDR plural category for a count, in the language on screen.
-   *
-   * The app had no plural machinery at all, so every count read "1
-   * посещения" / "1 cuts". Templates now key off this: `t(base + '.' +
-   * pluralOf(n), { count: n })`. See `pluralForm` for why `Intl.PluralRules`
-   * rather than the MessageFormat plugin.
-   */
-  protected pluralOf(count: number): string {
-    return pluralForm(count, this.transloco.getActiveLang());
-  }
 
   /**
    * Hold focus through a row's state change.
