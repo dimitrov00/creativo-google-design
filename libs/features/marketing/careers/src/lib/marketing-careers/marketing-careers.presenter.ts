@@ -70,7 +70,6 @@ export function positionRowsVm(
           ? null
           : position.workplaceMode,
       contact: contactRowVm(position.contacts, input.fallbackHref),
-      positionStatus: position.positionStatus,
     });
   }
   return rows;

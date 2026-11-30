@@ -1,4 +1,4 @@
-import type { PositionStatus, WorkplaceMode } from '@core/components';
+import type { WorkplaceMode } from '@core/components';
 import type { PositionId } from '@core/primitives';
 import type { ContactRowVm } from '@creativo/features/shared/catalog';
 
@@ -29,6 +29,4 @@ export type PositionRowVm = {
   readonly workplaceTag: WorkplaceMode | null;
   /** How the role is answered: one way is the row's link, several open the sheet. */
   readonly contact: ContactRowVm;
-  /** The stored status — the badge's word (`programs.status.position.<tag>`) and tone. */
-  readonly positionStatus: PositionStatus;
 };

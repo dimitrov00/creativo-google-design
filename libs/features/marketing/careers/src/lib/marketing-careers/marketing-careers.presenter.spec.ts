@@ -78,7 +78,6 @@ describe('positionRowsVm', () => {
         shopsLine: 'Center · Creativo · Mladost',
         workplaceTag: null,
         contact: only('LINK', 'https://example.com/apply'),
-        positionStatus: PositionStatus.Open,
       },
       // Open at every shop, and scoped only to a shop no listed one
       // answers: no shops line.
@@ -89,7 +88,6 @@ describe('positionRowsVm', () => {
         shopsLine: null,
         workplaceTag: null,
         contact: only('INSTAGRAM', INSTAGRAM),
-        positionStatus: PositionStatus.Closed,
       },
       {
         id: AT_GONE_SHOP.id,
@@ -98,7 +96,6 @@ describe('positionRowsVm', () => {
         shopsLine: null,
         workplaceTag: null,
         contact: only('INSTAGRAM', INSTAGRAM),
-        positionStatus: PositionStatus.Open,
       },
     ]);
   });
