@@ -21,6 +21,11 @@ type UiOtpSlotState = 'active' | 'filled' | 'idle';
  * one onward (no `maxlength` attribute: browsers would truncate the paste
  * to one character before we ever saw it).
  *
+ * Where a press lands: on a digit already typed, that digit is selected and
+ * the next key replaces it; on an empty slot, the caret goes to the first
+ * empty one — a code is written left to right, never with a gap. The Tab
+ * key still walks every slot.
+ *
  * @uiPurpose The one-time code: a fixed run of single-digit slots that takes a
  *   paste or the keyboard's code suggestion.
  * @uiSwiftUI `TextField` with `.textContentType(.oneTimeCode)`
@@ -43,7 +48,9 @@ type UiOtpSlotState = 'active' | 'filled' | 'idle';
         (input)="onInput(i, $event)"
         (paste)="onPaste(i, $event)"
         (keydown)="onKeydown(i, $event)"
-        (focus)="focusedIndex.set(i)"
+        (mousedown)="onPress(i, $event)"
+        (click)="selectSlot($event)"
+        (focus)="onFocus(i, $event)"
         (blur)="onBlur(i)"
         [attr.aria-label]="'Digit ' + (i + 1)"
       />
@@ -94,13 +101,20 @@ export class UiOtpField {
 
   protected onInput(i: number, event: Event): void {
     const inputEl = event.target as HTMLInputElement;
-    const raw = inputEl.value;
+    const typed = (event as InputEvent).data;
+    const single =
+      (event as InputEvent).inputType === 'insertText' && typed?.length === 1;
+    // One key pressed in a slot that holds a digit REPLACES it, wherever the
+    // caret stood: the slot's own text is «old + new» then, which the
+    // autofill branch below would spill into the next slot.
+    const raw = single ? (typed as string) : inputEl.value;
     if (raw.length > 1) {
       // Autofill / programmatic multi-char entry — distribute like a paste.
       this.fillFrom(i, raw, inputEl);
       return;
     }
     const char = raw.slice(-1);
+    if (single) inputEl.value = char;
     if (char && !/[0-9]/.test(char)) {
       // Digits only — `inputmode`/`pattern` shape the mobile keyboard but
       // do NOT block hardware-keyboard letters; the paste path already
@@ -163,6 +177,32 @@ export class UiOtpField {
     if (event.key === 'Backspace' && this.charAt(i) === '' && i > 0) {
       this.focusSlot(event.target as HTMLInputElement, i - 1);
     }
+  }
+
+  /**
+   * A press on an empty slot past the first empty one lands on the first
+   * empty one instead (owner, 2026-11-30): the press's own focus is refused
+   * and given to that slot. A press on a typed digit, or on the first empty
+   * slot itself, is left alone.
+   */
+  protected onPress(i: number, event: MouseEvent): void {
+    const firstEmpty = Math.min(this.value().length, this.uiLength() - 1);
+    if (i <= firstEmpty) return;
+    event.preventDefault();
+    this.focusSlot(event.target as HTMLInputElement, firstEmpty);
+  }
+
+  protected onFocus(i: number, event: FocusEvent): void {
+    this.focusedIndex.set(i);
+    this.selectSlot(event);
+  }
+
+  /** The slot's digit is selected, so the next key replaces it. */
+  protected selectSlot(event: Event): void {
+    const slot = event.target as HTMLInputElement;
+    // Only the slot that holds the caret: selecting another one would take
+    // the focus a press has just been refused.
+    if (document.activeElement === slot) slot.select();
   }
 
   protected onBlur(i: number): void {
