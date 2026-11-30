@@ -46,6 +46,13 @@
  *   bootstrap (`tools/ops/shop-location.mjs`), which holds a body to the
  *   same check and its week to `DayHours.parseWeek`, the stored week's
  *   edge guard.
+ * - THE FIRST ADMIN'S DOMAIN (`tools/ops/first-admin.mjs`), which builds the
+ *   account a new project's first admin signs into with the server's own
+ *   registration code, never a second copy: `ProfileEditSystem`
+ *   (`registrationProfile`, the one rule for a registered profile),
+ *   `RegistrationSystem` (`provision` and `register`, the stub and the
+ *   registered body over it), `ParsedIdentifier` (the sign-in destination)
+ *   and `Role` (the known tags).
  *
  * `load-domain.spec.mjs` holds each name equal to the ordinary import.
  *
@@ -102,10 +109,18 @@ export { firestoreCatalogPorts } from './${SEED_SERVER_MODULES.catalog}';
 ${Object.entries(SEED_PLAN_MODULES)
   .map(([name, path]) => `export * as ${name} from './${path}';`)
   .join('\n')}
-export { DayHours, StreakRule, TenantConfig } from '@core/components';
+export {
+  DayHours,
+  ParsedIdentifier,
+  Role,
+  StreakRule,
+  TenantConfig,
+} from '@core/components';
 export { Collections } from '@core/entities';
 export {
   LoyaltyCatalogSystem,
+  ProfileEditSystem,
+  RegistrationSystem,
   StoredDocumentSystem,
   StreakRuleSystem,
   StreakSystem,
