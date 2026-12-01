@@ -355,15 +355,67 @@ test.describe('the CSP smoke — the real artifact behind the real headers', () 
     const text = editor.locator('[contenteditable="true"]');
     await expect(text).toBeVisible({ timeout: 20_000 });
     await text.click();
-    await editor.getByTestId('rich-tool-heading1').click();
+    // Notion's way: the «/» menu makes a block, the tools over the chosen
+    // words set them.
+    await page.keyboard.type('/заг');
+    await editor.getByTestId('rich-slash-heading1').click();
     await page.keyboard.type('Какво правиш');
     await page.keyboard.press('Enter');
-    await editor.getByTestId('rich-tool-bold').click();
-    await page.keyboard.type('Удебелено');
-    await editor.getByTestId('rich-tool-bold').click();
+    await page.keyboard.type('Удебелено и курсив');
+    /** Steps over a run of letters with `key`, held with Shift to choose them. */
+    const step = async (run: string, key: string): Promise<void> => {
+      for (let letter = 0; letter < run.length; letter += 1) {
+        await page.keyboard.press(key);
+      }
+    };
+    /**
+     * What the editor itself holds — the words chosen, or the caret at its
+     * line's end. It learns a keyboard selection from the browser a moment
+     * after the key (on `selectionchange`), and a tool or Return acts on
+     * what it holds: on a phone the tools are always up, so a press could
+     * land before it learns (CI, 2026-12-01).
+     */
+    const held = (): Promise<string> =>
+      text.evaluate((node) => {
+        type Held = {
+          readonly empty: boolean;
+          readonly from: number;
+          readonly to: number;
+          readonly $head: {
+            readonly parentOffset: number;
+            readonly parent: { readonly content: { readonly size: number } };
+          };
+        };
+        const editor = (
+          node as unknown as {
+            editor?: {
+              state: {
+                selection: Held;
+                doc: { textBetween(from: number, to: number): string };
+              };
+            };
+          }
+        ).editor;
+        if (editor === undefined) return '';
+        const { selection, doc } = editor.state;
+        if (!selection.empty)
+          return doc.textBetween(selection.from, selection.to);
+        const { $head } = selection;
+        return $head.parentOffset === $head.parent.content.size ? '⏎' : '';
+      });
+    // Backwards from the end, so no key that differs by platform (Home and
+    // End do not move a Mac's caret) is needed.
+    await step('курсив', 'Shift+ArrowLeft');
+    await expect.poll(held).toBe('курсив');
     await editor.getByTestId('rich-tool-italic').click();
-    await page.keyboard.type(' и курсив');
-    await editor.getByTestId('rich-tool-italic').click();
+    await page.keyboard.press('ArrowLeft');
+    await step(' и ', 'ArrowLeft');
+    await step('Удебелено', 'Shift+ArrowLeft');
+    await expect.poll(held).toBe('Удебелено');
+    await editor.getByTestId('rich-tool-bold').click();
+    await page.keyboard.press('ArrowRight');
+    await step(' и курсив', 'ArrowRight');
+    await expect.poll(held).toBe('⏎');
     await page.keyboard.press('Enter');
     // A paste from outside, carrying HTML: taken as its plain text.
     await text.evaluate((node) => {
@@ -380,13 +432,15 @@ test.describe('the CSP smoke — the real artifact behind the real headers', () 
     });
     await expect(text).toContainText('Поставено отвън');
     await page.keyboard.press('Enter');
-    await editor.getByTestId('rich-tool-bullet-list').click();
+    await page.keyboard.type('/спи');
+    await page.keyboard.press('Enter');
     await page.keyboard.type('Първо');
     await page.keyboard.press('Enter');
     await page.keyboard.type('Второ');
     await page.keyboard.press('Enter');
     await page.keyboard.press('Enter');
-    await editor.getByTestId('rich-tool-quote').click();
+    await page.keyboard.type('/цит');
+    await page.keyboard.press('Enter');
     await page.keyboard.type('Цитат');
     // A link over the quote's one word (a double press selects it).
     await text.getByText('Цитат').dblclick();
@@ -408,8 +462,8 @@ test.describe('the CSP smoke — the real artifact behind the real headers', () 
       editor.locator('.ui-rich-text-editor__image:not([data-pending]) img'),
     ).toBeVisible({ timeout: 30_000 });
     await editor.getByTestId('rich-image-alt').fill('Столът');
-    await editor.getByTestId('rich-tool-undo').click();
-    await editor.getByTestId('rich-tool-redo').click();
+    await text.press('ControlOrMeta+Z');
+    await text.press('ControlOrMeta+Shift+Z');
 
     // The other language, then the save.
     await form.getByTestId('admin-language-en').click();

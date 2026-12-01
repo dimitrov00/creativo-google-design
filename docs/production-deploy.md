@@ -1195,12 +1195,17 @@ the index deploy is never forced, so it never drops an index. What follows
 is what it runs and why, and what you do by hand only when it stops. CI (`.github/workflows/ci.yml`) itself has
 no deploy job and names no secret but `GITHUB_TOKEN`. Its jobs run in parallel: `main` runs format, affected
 lint/test/build/typecheck, the static CSP hash check, the icon checks,
-`pnpm audit` and gitleaks (the audit ignores ONE advisory,
-`GHSA-fc5q-39xc-vjpf`, picomatch's ReDoS, through `pnpm.auditConfig` in
-`package.json`, since 2026-11-17: no fixed picomatch is published, and it
-reaches only the build tools, never the web bundle or the functions'
-runtime dependencies, so `pnpm audit --prod` is clean. Drop the entry when
-a fixed picomatch ships); `static` the sync check, the layering check, the
+`pnpm audit` and gitleaks (the audit ignores TWO advisories through
+`pnpm.auditConfig` in `package.json`. `GHSA-fc5q-39xc-vjpf`, picomatch's
+ReDoS, since 2026-11-17: no fixed picomatch is published, and it reaches
+only the build tools, never the web bundle or the functions' runtime
+dependencies, so `pnpm audit --prod` is clean. Drop the entry when a fixed
+picomatch ships. `GHSA-ghv9-86vm-4v8m`, cross-spawn's command injection
+when spawning batch files on Windows, since 2026-12-01: it too reaches only
+the build tools (Nx, ESLint, Jest; `pnpm audit --prod` stays clean), CI
+runs on Linux, and the fixed cross-spawn 7.1 was published on 2026-11-28,
+younger than the week every dependency waits. From 2026-12-05, replace the
+entry with a scoped override to the newest week-old cross-spawn 7.1); `static` the sync check, the layering check, the
 seed-tools typecheck, the lint-rules tests, the style lint, the
 initial-bundle guard and the functions build with its dependency check;
 `runbook-gates` the runbook's §4 grep gates; `coverage` the ecs-core

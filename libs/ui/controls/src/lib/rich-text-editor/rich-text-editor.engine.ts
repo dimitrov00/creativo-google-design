@@ -1,4 +1,10 @@
-import { Editor, Node, mergeAttributes, type JSONContent } from '@tiptap/core';
+import {
+  Editor,
+  Extension,
+  Node,
+  mergeAttributes,
+  type JSONContent,
+} from '@tiptap/core';
 import { Blockquote } from '@tiptap/extension-blockquote';
 import { Bold } from '@tiptap/extension-bold';
 import { Document } from '@tiptap/extension-document';
@@ -16,8 +22,15 @@ import { Paragraph } from '@tiptap/extension-paragraph';
 import { Text } from '@tiptap/extension-text';
 import { Dropcursor, Placeholder, UndoRedo } from '@tiptap/extensions';
 import type { Slice } from '@tiptap/pm/model';
-import { EditorState, NodeSelection } from '@tiptap/pm/state';
-import type { EditorView } from '@tiptap/pm/view';
+import {
+  EditorState,
+  NodeSelection,
+  Plugin,
+  PluginKey,
+  TextSelection,
+  type Transaction,
+} from '@tiptap/pm/state';
+import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view';
 import { RichText } from '@core/components';
 import { ProgramImageId } from '@core/primitives';
 import { RichTextSystem } from '@core/systems';
@@ -30,11 +43,13 @@ import {
 } from './rich-text-document';
 import {
   UiRichCommand,
+  UiRichSlashKey,
   type UiRichEditorState,
   type UiRichEngine,
   type UiRichEngineOptions,
   type UiRichImageSource,
 } from './rich-text-editor.model';
+import { slashMayOpen } from './rich-text-slash';
 
 /*
  * THE ENGINE — Tiptap (ProseMirror) set up for exactly the subset a
@@ -51,6 +66,17 @@ import {
  * - a paste or a drop from outside is taken as PLAIN TEXT before the
  *   library reads the clipboard's HTML. What was copied inside this editor
  *   is remembered here, so pasting it back keeps its formatting.
+ *
+ * THE «/» MENU is followed here and drawn by the element. A `/` TYPED at
+ * the start of a line or after a space (`slashMayOpen`) is marked; the
+ * mark follows the text while the caret stays after it in its line, and
+ * every change of the words after it is reported (`onSlash`). While it is
+ * open the menu's keys are the element's (`onSlashKey`). A paste, a drop,
+ * a line break, the caret leaving or the `/` going closes it; Esc leaves
+ * the words as text (`slashDismiss`). No suggestion library and none of
+ * its HTML: the mark is one small plugin of this file. Until something is
+ * typed after the `/`, a quiet «Търси…» stands after it (Notion's), an
+ * element made here, never markup.
  */
 
 /** What was last copied or cut in this editor: the piece itself, and the text the clipboard got. */
@@ -155,6 +181,164 @@ function richImage(source: UiRichImageSource, drawn: Set<DrawnImage>) {
   };
 }
 
+/** A `/` the menu was opened from: where it is, and whether Esc (or a space) closed the menu. */
+type SlashMark = { readonly from: number; readonly dismissed: boolean };
+
+/** What a transaction tells the mark: a `/` was typed here, or the menu is closed. */
+type SlashMeta =
+  | { readonly open: number }
+  | { readonly dismiss: true }
+  | { readonly close: true };
+
+const SLASH = new PluginKey<SlashMark | null>('uiRichSlash');
+
+/**
+ * The mark after a transaction: kept while its `/` is still there and the
+ * caret is after it in the same line with no break between them.
+ */
+function slashAfter(mark: SlashMark | null, tr: Transaction): SlashMark | null {
+  const meta = tr.getMeta(SLASH) as SlashMeta | undefined;
+  if (meta !== undefined && 'open' in meta) {
+    return { from: meta.open, dismissed: false };
+  }
+  if (mark === null || (meta !== undefined && 'close' in meta)) return null;
+  // Words that came in whole are no command being typed.
+  const event = tr.getMeta('uiEvent');
+  if (event === 'paste' || event === 'drop') return null;
+  const from = tr.mapping.map(mark.from);
+  const { doc, selection } = tr;
+  if (from + 1 > doc.content.size || doc.textBetween(from, from + 1) !== '/') {
+    return null;
+  }
+  if (!(selection instanceof TextSelection) || !selection.empty) return null;
+  const { $head } = selection;
+  if ($head.parent !== doc.resolve(from).parent || $head.pos <= from) {
+    return null;
+  }
+  if (doc.textBetween(from, $head.pos, '\n', '\n').includes('\n')) {
+    return null;
+  }
+  const dismissed = mark.dismissed || (meta !== undefined && 'dismiss' in meta);
+  return from === mark.from && dismissed === mark.dismissed
+    ? mark
+    : { from, dismissed };
+}
+
+/** The mark whose menu is open — `null` when there is none, or Esc closed it. */
+function openSlash(state: EditorState): SlashMark | null {
+  const mark = SLASH.getState(state) ?? null;
+  return mark === null || mark.dismissed ? null : mark;
+}
+
+/** The words typed after the `/` of an open menu; `null` while it is closed. */
+function slashQuery(state: EditorState): string | null {
+  const mark = openSlash(state);
+  return mark === null
+    ? null
+    : state.doc.textBetween(mark.from + 1, state.selection.head, '\n', '\n');
+}
+
+/** The menu's key for a key press, or `null` when the text keeps the key. */
+function slashKeyOf(event: KeyboardEvent): UiRichSlashKey | null {
+  // A modifier makes the key the text's own (Shift+Return breaks a line);
+  // so does a key that is still composing a character.
+  if (
+    event.isComposing ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey
+  ) {
+    return null;
+  }
+  switch (event.key) {
+    case 'ArrowDown':
+      return UiRichSlashKey.Next;
+    case 'ArrowUp':
+      return UiRichSlashKey.Previous;
+    case 'Home':
+      return UiRichSlashKey.First;
+    case 'End':
+      return UiRichSlashKey.Last;
+    case 'Enter':
+    case 'Tab':
+      return UiRichSlashKey.Pick;
+    case 'Escape':
+      return UiRichSlashKey.Close;
+    default:
+      return null;
+  }
+}
+
+/**
+ * The mark, as a plugin of the editor — and the quiet «Търси…» after its
+ * `/` while nothing is typed yet, in words asked of the host.
+ */
+function slashMenu(search: () => string) {
+  return Extension.create({
+    name: 'uiRichSlash',
+    addProseMirrorPlugins() {
+      return [
+        new Plugin<SlashMark | null>({
+          key: SLASH,
+          state: {
+            init: () => null,
+            apply: (tr, mark) => slashAfter(mark, tr),
+          },
+          props: {
+            decorations(state) {
+              const mark = openSlash(state);
+              if (mark === null || slashQuery(state) !== '') return null;
+              const words = search();
+              return DecorationSet.create(state.doc, [
+                Decoration.widget(
+                  mark.from + 1,
+                  () => {
+                    // Drawn as every hint of the editor is: a placeholder.
+                    const ghost = document.createElement('span');
+                    ghost.className = 'ui-rich-text-editor__slash-ghost';
+                    ghost.setAttribute('aria-hidden', 'true');
+                    ghost.setAttribute('data-placeholder', words);
+                    return ghost;
+                  },
+                  // The caret stays before it; new words replace it.
+                  { side: 1, key: `slash-ghost:${words}` },
+                ),
+              ]);
+            },
+          },
+        }),
+      ];
+    },
+  });
+}
+
+/**
+ * How far from its scroller's edges the caret is kept as it is typed: clear
+ * of a sheet's bar above and its docked bar below — the sheet's own
+ * clearance for whatever it scrolls to (`--modal-sheet-origin-margin`),
+ * measured once; outside a sheet, the library's few pixels.
+ */
+function caretClearance(element: HTMLElement): {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+} {
+  const AIR = 8;
+  const probe = document.createElement('div');
+  probe.style.setProperty(
+    'scroll-margin-block',
+    'var(--modal-sheet-origin-margin, 0px)',
+  );
+  element.append(probe);
+  const style = getComputedStyle(probe);
+  const top = Number.parseFloat(style.scrollMarginTop) || 0;
+  const bottom = Number.parseFloat(style.scrollMarginBottom) || 0;
+  probe.remove();
+  return { top: top + AIR, right: AIR, bottom: bottom + AIR, left: AIR };
+}
+
 /** The blocks as the JSON the library takes (its own type is the same shape, writable). */
 function jsonOf(blocks: RichText): JSONContent {
   return documentOf(blocks) as JSONContent;
@@ -195,6 +379,16 @@ export function createRichTextEngine(
 ): UiRichEngine {
   let copied: Copied | null = null;
   const pictures = richImage(options.imageSource, new Set());
+  /** The words last reported to the «/» menu; `null` while it is closed. */
+  let reportedSlash: string | null = null;
+  const clearance = caretClearance(options.element);
+
+  const reportSlash = (current: Editor): void => {
+    const query = slashQuery(current.state);
+    if (query === reportedSlash) return;
+    reportedSlash = query;
+    options.onSlash(query === null ? null : { query });
+  };
 
   const remember = (view: EditorView): boolean => {
     const { selection } = view.state;
@@ -257,16 +451,68 @@ export function createRichTextEngine(
         isAllowedUri: (url) => RichTextSystem.linkHref(url) === url,
       }),
       pictures.node,
+      slashMenu(() => options.words().slashSearch),
       UndoRedo,
       Dropcursor,
-      Placeholder.configure({ placeholder: options.placeholder }),
+      // Notion's hints: the host's in an empty text, the block's name in an
+      // empty heading, and how to reach the «/» menu on the empty line the
+      // caret is on (drawn only while the text is focused — the CSS).
+      Placeholder.configure({
+        placeholder: ({ editor: current, node }) => {
+          const words = options.words();
+          if (current.isEmpty) return words.placeholder;
+          if (node.type.name === UiRichNodeName.Heading) {
+            return node.attrs['level'] === 1 ? words.heading1 : words.heading2;
+          }
+          return words.lineHint;
+        },
+      }),
     ],
     editorProps: {
+      // The caret never runs on under a sheet's bar or its «Запази»: it
+      // scrolls when it comes that near an edge, and that far back.
+      scrollThreshold: clearance,
+      scrollMargin: clearance,
       attributes: {
         class: 'ui-rich-text ui-rich-text-editor__content',
         role: 'textbox',
         'aria-multiline': 'true',
         'aria-label': options.label,
+      },
+      // A `/` typed where a command may start opens the menu — typed, never
+      // pasted, and never over a selection or a picture.
+      handleTextInput(view, from, to, text) {
+        if (text !== '/' || from !== to || !view.editable) return false;
+        const { selection } = view.state;
+        if (!(selection instanceof TextSelection) || !selection.empty) {
+          return false;
+        }
+        const $from = view.state.doc.resolve(from);
+        if (!$from.parent.isTextblock) return false;
+        const before = $from.parent.textBetween(
+          0,
+          $from.parentOffset,
+          '\n',
+          '\n',
+        );
+        if (!slashMayOpen(before)) return false;
+        view.dispatch(
+          view.state.tr
+            .insertText(text, from, to)
+            .setMeta(SLASH, { open: from } satisfies SlashMeta)
+            .scrollIntoView(),
+        );
+        return true;
+      },
+      // While the menu is open its keys go to it before the text's own
+      // (Return would break the line, Tab would indent a list item).
+      handleKeyDown(view, event) {
+        if (openSlash(view.state) === null) return false;
+        const key = slashKeyOf(event);
+        if (key === null || !options.onSlashKey(key)) return false;
+        // Esc closes the menu, and not the sheet the editor sits in.
+        if (key === UiRichSlashKey.Close) event.stopPropagation();
+        return true;
       },
       handleDOMEvents: {
         copy: remember,
@@ -282,7 +528,10 @@ export function createRichTextEngine(
           if (text.length === 0) return true;
           if (copied !== null && copied.text === text) {
             view.dispatch(
-              view.state.tr.replaceSelection(copied.slice).scrollIntoView(),
+              view.state.tr
+                .replaceSelection(copied.slice)
+                .setMeta('uiEvent', 'paste')
+                .scrollIntoView(),
             );
           } else {
             view.pasteText(text, event);
@@ -308,7 +557,10 @@ export function createRichTextEngine(
       },
     },
     onUpdate: () => options.onChange(),
-    onTransaction: ({ editor: current }) => options.onState(stateOf(current)),
+    onTransaction: ({ editor: current }) => {
+      options.onState(stateOf(current));
+      reportSlash(current);
+    },
     onFocus: () => options.onFocus(true),
     onBlur: () => options.onFocus(false),
   });
@@ -327,6 +579,7 @@ export function createRichTextEngine(
         }),
       );
       options.onState(stateOf(editor));
+      reportSlash(editor);
     },
     run(command) {
       const chain = editor.chain().focus();
@@ -417,7 +670,129 @@ export function createRichTextEngine(
       editor.view.focus();
     },
     refreshImages: pictures.redraw,
-    setEditable: (editable) => editor.setEditable(editable),
+    refreshWords() {
+      // A step that changes nothing: every hint is drawn again from the words.
+      editor.view.dispatch(editor.state.tr.setMeta('addToHistory', false));
+    },
+    selectionBox() {
+      const { view, state } = editor;
+      const { selection } = state;
+      try {
+        if (selection instanceof NodeSelection) {
+          const drawn = view.nodeDOM(selection.from);
+          if (!(drawn instanceof HTMLElement)) return null;
+          const box = drawn.getBoundingClientRect();
+          return {
+            top: box.top,
+            left: box.left,
+            width: box.width,
+            height: box.height,
+          };
+        }
+        const start = view.coordsAtPos(selection.from);
+        const end = view.coordsAtPos(selection.to, -1);
+        const oneLine = Math.abs(end.top - start.top) < 1;
+        return {
+          top: start.top,
+          left: start.left,
+          width: oneLine ? Math.max(0, end.right - start.left) : 0,
+          height: Math.max(0, end.bottom - start.top),
+        };
+      } catch {
+        // Not laid out (a test's document): the tools hang from their host.
+        return null;
+      }
+    },
+    slashBox() {
+      const mark = openSlash(editor.state);
+      if (mark === null) return null;
+      try {
+        const at = editor.view.coordsAtPos(mark.from);
+        return {
+          top: at.top,
+          left: at.left,
+          width: 0,
+          height: Math.max(0, at.bottom - at.top),
+        };
+      } catch {
+        // Not laid out (a test's document): the menu hangs from its host.
+        return null;
+      }
+    },
+    slashPick(command) {
+      const mark = openSlash(editor.state);
+      if (mark === null) return;
+      // One step: an undo brings the `/` and its words back.
+      const chain = editor
+        .chain()
+        .focus()
+        .deleteRange({ from: mark.from, to: editor.state.selection.head });
+      // The menu MAKES a block: a block that already is one stays so,
+      // where the toolbar's button would toggle it back.
+      switch (command) {
+        case UiRichCommand.Paragraph:
+          chain.clearNodes();
+          break;
+        case UiRichCommand.Heading1:
+          chain.clearNodes().setHeading({ level: 1 });
+          break;
+        case UiRichCommand.Heading2:
+          chain.clearNodes().setHeading({ level: 2 });
+          break;
+        case UiRichCommand.BulletList:
+          if (!editor.isActive(UiRichNodeName.BulletList)) {
+            chain.toggleBulletList();
+          }
+          break;
+        case UiRichCommand.OrderedList:
+          if (!editor.isActive(UiRichNodeName.OrderedList)) {
+            chain.toggleOrderedList();
+          }
+          break;
+        case UiRichCommand.Quote:
+          if (!editor.isActive(UiRichNodeName.Blockquote)) {
+            chain.clearNodes().setBlockquote();
+          }
+          break;
+        default:
+          // A link or a picture (`null`): the element asks for it itself.
+          break;
+      }
+      chain.run();
+    },
+    slashDismiss() {
+      if (openSlash(editor.state) === null) return;
+      editor.view.dispatch(
+        editor.state.tr.setMeta(SLASH, { dismiss: true } satisfies SlashMeta),
+      );
+    },
+    describeSlash(aria) {
+      const text = editor.view.dom;
+      if (aria === null) {
+        text.removeAttribute('aria-controls');
+        text.removeAttribute('aria-autocomplete');
+        text.removeAttribute('aria-activedescendant');
+        return;
+      }
+      // The textbox role takes no `aria-expanded` (axe: aria-allowed-attr);
+      // naming the list it controls and the option in hand is what it may say.
+      text.setAttribute('aria-controls', aria.listbox);
+      text.setAttribute('aria-autocomplete', 'list');
+      if (aria.option === null) {
+        text.removeAttribute('aria-activedescendant');
+      } else {
+        text.setAttribute('aria-activedescendant', aria.option);
+      }
+    },
+    setEditable(editable) {
+      editor.setEditable(editable);
+      // A locked text offers no commands.
+      if (!editable && SLASH.getState(editor.state) != null) {
+        editor.view.dispatch(
+          editor.state.tr.setMeta(SLASH, { close: true } satisfies SlashMeta),
+        );
+      }
+    },
     focus: () => {
       editor.commands.focus();
     },
