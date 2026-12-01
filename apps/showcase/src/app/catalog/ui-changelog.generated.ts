@@ -127,6 +127,15 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   'libs/ui/controls/src/lib/choice-menu/choice-menu.ts': [
     {
       date: '2026-12-01',
+      subject: 'chore: merge main into feat/careers-redesign',
+    },
+    {
+      date: '2026-12-01',
+      subject:
+        "feat(ui): the rich text editor takes Notion's look — a bare page, tools over the selection and a «/» menu of blocks (#167)",
+    },
+    {
+      date: '2026-12-01',
       subject:
         'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
     },
@@ -154,16 +163,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-09',
       subject:
         'feat(analytics): page dots, larger pills, sectioned scope menu, list-fill cards',
-    },
-    {
-      date: '2026-11-09',
-      subject:
-        'feat(analytics): the scope pill leads with a disc, and several shops read «Всички салони»',
-    },
-    {
-      date: '2026-09-24',
-      subject:
-        'feat(ui): the icon and logo registry — inline SVG from a pinned Material revision, a manifest seam, lint guards; the ligature font is gone',
     },
   ],
   'libs/ui/controls/src/lib/choice-tiles/choice-tiles.ts': [
@@ -619,6 +618,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/controls/src/lib/rich-text-editor/rich-text-editor.ts': [
+    {
+      date: '2026-12-01',
+      subject:
+        "feat(ui): the rich text editor takes Notion's look — a bare page, tools over the selection and a «/» menu of blocks (#167)",
+    },
     {
       date: '2026-11-30',
       subject:
@@ -1662,6 +1666,15 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   'libs/ui/patterns/src/lib/menu/menu.ts': [
     {
       date: '2026-12-01',
+      subject: 'chore: merge main into feat/careers-redesign',
+    },
+    {
+      date: '2026-12-01',
+      subject:
+        "feat(ui): the rich text editor takes Notion's look — a bare page, tools over the selection and a «/» menu of blocks (#167)",
+    },
+    {
+      date: '2026-12-01',
       subject:
         'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
     },
@@ -1688,16 +1701,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-09-24',
       subject:
         "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
-    },
-    {
-      date: '2026-09-11',
-      subject:
-        "feat(staff): the bill ladder, the settled head and dock, the frame's focus; menus and toasts rebuilt",
-    },
-    {
-      date: '2026-09-10',
-      subject:
-        'feat(ui): fields with units, choice menus with details, menus in the top layer, tabular figures',
     },
   ],
   'libs/ui/patterns/src/lib/metric/metric.ts': [
