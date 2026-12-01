@@ -18,16 +18,21 @@ import {
 import { RichText } from '@core/components';
 import { RichTextSystem } from '@core/systems';
 import { UiIcon, type UiIconName } from '@creativo/ui/icons';
+import { UiMenu, UiMenuItem } from '@creativo/ui/patterns';
 import { UiButton } from '../button/button';
 import { UiTextField } from '../text-field/text-field';
 import {
   UI_RICH_EDITOR_IDLE,
   UiRichCommand,
+  UiRichSlashKey,
+  type UiRichBox,
   type UiRichEditorState,
   type UiRichEngine,
   type UiRichImageSource,
   type UiRichImageUpload,
+  type UiRichSlash,
 } from './rich-text-editor.model';
+import { slashCloses, slashMatches } from './rich-text-slash';
 
 /** The picture types a description takes — what the file picker offers. */
 const IMAGE_TYPES = 'image/jpeg,image/png,image/webp';
@@ -36,6 +41,7 @@ const IMAGE_TYPES = 'image/jpeg,image/png,image/webp';
 export type UiRichTextEditorWords = {
   /** The toolbar's accessible name: «Форматиране». */
   readonly toolbar: string;
+  /** The «/» menu's row that makes plain text: «Текст». */
   readonly paragraph: string;
   readonly heading1: string;
   readonly heading2: string;
@@ -62,6 +68,10 @@ export type UiRichTextEditorWords = {
   readonly imageAltPlaceholder: string;
   /** «Премахни снимката». */
   readonly imageRemove: string;
+  /** The «/» menu's accessible name: «Вмъкни». */
+  readonly slashMenu: string;
+  /** Said in the «/» menu when the words typed after the `/` find nothing: «Няма съвпадения.» */
+  readonly slashEmpty: string;
 };
 
 /** One toolbar button: what it asks, what it shows, and when it is on. */
@@ -133,6 +143,100 @@ const TOOL_GROUPS: readonly (readonly Tool[])[] = [
   ],
 ];
 
+/** What a «/» row does besides making a block: open the link row, or the picture picker. */
+const SlashOpens = { Link: 'LINK', Image: 'IMAGE' } as const;
+type SlashOpens = (typeof SlashOpens)[keyof typeof SlashOpens];
+
+/** One row of the «/» menu: what it does, how it looks, what it is found by. */
+type SlashRow = {
+  /** Names the row in ids and test ids: `rich-slash-<id>`. */
+  readonly id: string;
+  readonly does: UiRichCommand | SlashOpens;
+  readonly icon: UiIconName;
+  readonly word: keyof UiRichTextEditorWords;
+  /** The Markdown that makes the same block as it is typed — shown at the row's end. */
+  readonly markdown: string | null;
+  /** What else it is found by: its Markdown, and the short names editors know it by. */
+  readonly aliases: readonly string[];
+};
+
+/** A row as the menu offers it: in the host's words, with the id a reader is pointed to. */
+type SlashOption = SlashRow & {
+  readonly label: string;
+  readonly optionId: string;
+};
+
+/** The «/» menu, in the toolbar's order: the blocks, then the link and the picture. */
+const SLASH_ROWS: readonly SlashRow[] = [
+  {
+    id: 'paragraph',
+    does: UiRichCommand.Paragraph,
+    icon: 'richText.paragraph',
+    word: 'paragraph',
+    markdown: null,
+    aliases: ['p'],
+  },
+  {
+    id: 'heading1',
+    does: UiRichCommand.Heading1,
+    icon: 'richText.heading1',
+    word: 'heading1',
+    markdown: '#',
+    aliases: ['h1', '#'],
+  },
+  {
+    id: 'heading2',
+    does: UiRichCommand.Heading2,
+    icon: 'richText.heading2',
+    word: 'heading2',
+    markdown: '##',
+    aliases: ['h2', '##'],
+  },
+  {
+    id: 'bullet-list',
+    does: UiRichCommand.BulletList,
+    icon: 'richText.bulletList',
+    word: 'bulletList',
+    markdown: '-',
+    aliases: ['ul', '-', '*'],
+  },
+  {
+    id: 'ordered-list',
+    does: UiRichCommand.OrderedList,
+    icon: 'richText.orderedList',
+    word: 'orderedList',
+    markdown: '1.',
+    aliases: ['ol', '1.'],
+  },
+  {
+    id: 'quote',
+    does: UiRichCommand.Quote,
+    icon: 'richText.quote',
+    word: 'quote',
+    markdown: '>',
+    aliases: ['>'],
+  },
+  {
+    id: 'link',
+    does: SlashOpens.Link,
+    icon: 'richText.link',
+    word: 'link',
+    markdown: null,
+    aliases: ['url'],
+  },
+  {
+    id: 'image',
+    does: SlashOpens.Image,
+    icon: 'richText.image',
+    word: 'image',
+    markdown: null,
+    aliases: ['img'],
+  },
+];
+
+/** Tells one editor's option ids from another's on the same page. */
+let nextEditorId = 0;
+
 const HISTORY: readonly Tool[] = [
   {
     command: UiRichCommand.Undo,
@@ -164,6 +268,19 @@ const HISTORY: readonly Tool[] = [
  * (`# `, `- `, `1. `, `> `, `**bold**`). A paste from outside comes in as
  * plain text; what was copied inside the editor keeps its formatting.
  *
+ * The «/» menu (Notion's, Craft's, Linear's): a `/` typed at the start of
+ * a line or after a space opens a menu at the caret that lists what the
+ * editor makes — text, heading, subheading, the two lists, quote, link
+ * and, with `uiImageUpload`, picture — each with the Markdown that makes
+ * it at its end. Typing on filters it (by its words, or by that Markdown:
+ * `/#`, `/-`, `/h2`); ↑ ↓ Home End move, Return or Tab picks, Esc closes
+ * and leaves what was typed. A pick takes the `/` and the words out and
+ * makes the block. A space straight after the `/`, or once nothing
+ * matches, closes it; it never opens inside a word or an address, from a
+ * paste, over a selection or in a locked editor. The text stays focused
+ * throughout: it is a combobox over a listbox (`ui-menu`'s `listbox`
+ * role, hung from the caret).
+ *
  * Pictures: with `uiImageUpload` the toolbar has a picture button, and a
  * picture file pasted or dropped in is taken too. The host uploads the
  * file and answers the id the text names it by; `uiImageSource` turns an
@@ -185,18 +302,19 @@ const HISTORY: readonly Tool[] = [
  * />
  * ```
  *
- * @uiPurpose The editor a description is written in: headings, bold,
- *   italic, lists, quotes and links from a toolbar, read and answered as
- *   Markdown.
+ * @uiPurpose The editor a description is written in: headings, lists,
+ *   quotes, links and pictures from a toolbar or a «/» menu, read and
+ *   answered as Markdown.
  * @uiSwiftUI `TextEditor` over an `AttributedString`, with a formatting toolbar
  * @uiAliases rich text editor, wysiwyg, markdown editor, text editor,
- *   formatting toolbar, content editor, tiptap, prosemirror
+ *   formatting toolbar, content editor, tiptap, prosemirror, slash command,
+ *   slash menu, command menu, insert block menu
  * @uiNotThis A few plain lines are `textarea[uiTextField]`; a description
  *   only shown is `ui-rich-text`.
  */
 @Component({
   selector: 'ui-rich-text-editor',
-  imports: [UiButton, UiIcon, UiTextField],
+  imports: [UiButton, UiIcon, UiMenu, UiMenuItem, UiTextField],
   template: `
     <div class="ui-rich-text-editor__head">
       <div
@@ -397,6 +515,51 @@ const HISTORY: readonly Tool[] = [
       class="ui-rich-text-editor__surface"
       data-testid="rich-surface"
     ></div>
+    <!-- THE «/» MENU: a listbox hung from the \`/\`, the text keeping the
+         focus. It keeps the rows it showed while it fades out. -->
+    <ui-menu
+      #slashMenu
+      class="ui-rich-text-editor__slash"
+      uiRole="listbox"
+      [uiPresented]="slashOpen()"
+      [uiAnchor]="slashAnchor"
+      [uiLabel]="uiWords().slashMenu"
+      data-testid="rich-slash"
+      (uiDismissed)="dismissSlash()"
+    >
+      @for (option of slashOptions(); track option.id; let index = $index) {
+        <button
+          uiMenuItem
+          type="button"
+          [id]="option.optionId"
+          [uiSelected]="index === slashActive()"
+          [attr.data-testid]="'rich-slash-' + option.id"
+          (pointermove)="pointSlash(index, $event)"
+          (pointerdown)="slashActive.set(index)"
+          (click)="pickSlash(option)"
+        >
+          <ui-icon [uiName]="option.icon" aria-hidden="true" />
+          <span class="ui-rich-text-editor__slash-label">{{
+            option.label
+          }}</span>
+          @if (option.markdown !== null) {
+            <span
+              class="ui-rich-text-editor__slash-markdown"
+              aria-hidden="true"
+              >{{ option.markdown }}</span
+            >
+          }
+        </button>
+      } @empty {
+        <p
+          class="ui-rich-text-editor__slash-empty"
+          role="presentation"
+          data-testid="rich-slash-empty"
+        >
+          {{ uiWords().slashEmpty }}
+        </p>
+      }
+    </ui-menu>
     <div class="ui-rich-text-editor__foot">
       <span
         class="ui-rich-text-editor__count"
@@ -471,12 +634,45 @@ export class UiRichTextEditor {
   /** The Markdown's length, as last written or handed in. */
   protected readonly count = signal(0);
   protected readonly over = computed(() => this.count() > this.uiMaxChars());
+  /** Whether the «/» menu is up. */
+  protected readonly slashOpen = signal(false);
+  /** The words typed after the `/` — kept as they were while the menu fades out. */
+  private readonly slashQuery = signal('');
+  /** Which of the menu's rows is in hand: lit, and what Return picks. */
+  protected readonly slashActive = signal(0);
+  /** Every row the menu may offer, in the host's words: the picture only with an upload. */
+  private readonly slashOffered = computed((): readonly SlashOption[] => {
+    const words = this.uiWords();
+    const pictures = this.uiImageUpload() !== null;
+    const offered: SlashOption[] = [];
+    for (const row of SLASH_ROWS) {
+      if (row.does === SlashOpens.Image && !pictures) continue;
+      offered.push({
+        ...row,
+        label: words[row.word],
+        optionId: `${this.idPrefix}-slash-${row.id}`,
+      });
+    }
+    return offered;
+  });
+  /** The rows the words after the `/` find, best first. */
+  protected readonly slashOptions = computed(() =>
+    slashMatches(this.slashOffered(), this.slashQuery()),
+  );
+  /** Where the menu hangs: the `/`, as the editor finds it on the page. */
+  protected readonly slashAnchor = (): UiRichBox | null =>
+    this.engine?.slashBox() ?? null;
 
   private readonly surface =
     viewChild.required<ElementRef<HTMLElement>>('surface');
   private readonly linkField = viewChild('linkField', {
     read: ElementRef<HTMLInputElement>,
   });
+  private readonly filePicker =
+    viewChild<ElementRef<HTMLInputElement>>('filePicker');
+  private readonly slashMenu = viewChild<UiMenu>('slashMenu');
+  /** This editor's own prefix for the ids a reader is pointed to. */
+  private readonly idPrefix = `ui-rich-text-editor-${nextEditorId++}`;
   private readonly injector = inject(Injector);
   private engine: UiRichEngine | null = null;
   /** What the editor last answered — handed back in, it is not a new text. */
@@ -515,6 +711,20 @@ export class UiRichTextEditor {
       const disabled = this.uiDisabled();
       untracked(() => this.engine?.setEditable(!disabled));
     });
+
+    // The text names the menu's list and the row in hand, for a reader.
+    effect(() => {
+      const open = this.slashOpen();
+      const option = this.slashOptions().at(this.slashActive()) ?? null;
+      const listbox = this.slashMenu()?.surfaceId ?? null;
+      untracked(() =>
+        this.engine?.describeSlash(
+          open && listbox !== null
+            ? { listbox, option: option?.optionId ?? null }
+            : null,
+        ),
+      );
+    });
   }
 
   /** Puts the caret in the text. */
@@ -540,6 +750,8 @@ export class UiRichTextEditor {
       imageSource: (imageId) =>
         untracked(this.uiImageSource)?.(imageId) ?? null,
       onFiles: (files) => void this.takeFiles(files),
+      onSlash: (slash) => this.takeSlash(slash),
+      onSlashKey: (key) => this.slashKey(key),
     });
     this.ready.set(true);
   }
@@ -579,6 +791,10 @@ export class UiRichTextEditor {
       this.closeLink();
       return;
     }
+    this.openLink();
+  }
+
+  private openLink(): void {
     this.linkDraft.set(this.state().link ?? '');
     this.linkRefused.set(false);
     this.linkOpen.set(true);
@@ -645,5 +861,107 @@ export class UiRichTextEditor {
   protected closeLink(): void {
     this.linkOpen.set(false);
     this.engine?.focus();
+  }
+
+  /**
+   * The «/» menu opened, its words changed, or it closed. Words that find
+   * nothing and go on past a space — or a space straight after the `/` —
+   * are no command: the menu closes and leaves them as text.
+   */
+  private takeSlash(slash: UiRichSlash | null): void {
+    if (slash === null) {
+      this.slashOpen.set(false);
+      return;
+    }
+    const found = slashMatches(untracked(this.slashOffered), slash.query);
+    if (slashCloses(slash.query, found.length)) {
+      this.engine?.slashDismiss();
+      return;
+    }
+    this.slashQuery.set(slash.query);
+    this.slashActive.set(0);
+    this.slashOpen.set(true);
+  }
+
+  /** A key pressed while the menu is up: `true` when the menu took it. */
+  private slashKey(key: UiRichSlashKey): boolean {
+    if (key === UiRichSlashKey.Close) {
+      this.engine?.slashDismiss();
+      return true;
+    }
+    const options = untracked(this.slashOptions);
+    // Nothing matches: the keys are the text's again.
+    if (options.length === 0) return false;
+    const last = options.length - 1;
+    const active = Math.min(untracked(this.slashActive), last);
+    switch (key) {
+      case UiRichSlashKey.Next:
+        this.slashActive.set(active === last ? 0 : active + 1);
+        break;
+      case UiRichSlashKey.Previous:
+        this.slashActive.set(active === 0 ? last : active - 1);
+        break;
+      case UiRichSlashKey.First:
+        this.slashActive.set(0);
+        break;
+      case UiRichSlashKey.Last:
+        this.slashActive.set(last);
+        break;
+      case UiRichSlashKey.Pick: {
+        const option = options.at(active);
+        if (option !== undefined) this.pickSlash(option);
+        return true;
+      }
+    }
+    // A long list scrolls inside the menu: the row in hand stays in view.
+    const id = options.at(untracked(this.slashActive))?.optionId;
+    afterNextRender(
+      () => {
+        const row = id === undefined ? null : document.getElementById(id);
+        if (typeof row?.scrollIntoView === 'function') {
+          row.scrollIntoView({ block: 'nearest' });
+        }
+      },
+      { injector: this.injector },
+    );
+    return true;
+  }
+
+  /**
+   * The pointer moved over a row: it is the one in hand. A move that went
+   * nowhere — what a browser sends when the menu appears under a resting
+   * pointer — leaves the keys' choice alone.
+   */
+  protected pointSlash(index: number, event: PointerEvent): void {
+    if (
+      event.pointerType === 'mouse' &&
+      event.movementX === 0 &&
+      event.movementY === 0
+    ) {
+      return;
+    }
+    this.slashActive.set(index);
+  }
+
+  /** A row picked: the `/` and its words go, and the block is made — or the link row or the picker opens. */
+  protected pickSlash(option: SlashOption): void {
+    switch (option.does) {
+      case SlashOpens.Link:
+        this.engine?.slashPick(null);
+        this.openLink();
+        return;
+      case SlashOpens.Image:
+        this.engine?.slashPick(null);
+        // Still inside the press or the key: the browser lets it open.
+        this.filePicker()?.nativeElement.click();
+        return;
+      default:
+        this.engine?.slashPick(option.does);
+    }
+  }
+
+  /** A press outside the menu: it closes, and leaves what was typed. */
+  protected dismissSlash(): void {
+    this.engine?.slashDismiss();
   }
 }

@@ -4,6 +4,7 @@ import {
   UiRichTextEditor,
   type UiRichTextEditorWords,
 } from './rich-text-editor';
+import type { Editor } from '@tiptap/core';
 import { ProgramImageId } from '@core/primitives';
 import type { UiRichImageUpload } from './rich-text-editor.model';
 
@@ -29,6 +30,8 @@ const WORDS: UiRichTextEditorWords = {
   imageAlt: 'Picture description',
   imageAltPlaceholder: 'What the picture shows',
   imageRemove: 'Remove the picture',
+  slashMenu: 'Insert',
+  slashEmpty: 'Nothing matches.',
 };
 
 @Component({
@@ -428,6 +431,335 @@ describe('UiRichTextEditor', () => {
       );
       expect(lastAnswer()).toBe('Words');
       expect(host.querySelector('[data-testid="rich-image-alt"]')).toBeNull();
+    });
+  });
+
+  describe('the «/» menu', () => {
+    // jsdom lays nothing out: a focused editor scrolling its caret into
+    // view asks a range for boxes it does not have.
+    const rangeRects = Range.prototype.getClientRects;
+    const rangeBox = Range.prototype.getBoundingClientRect;
+    beforeAll(() => {
+      Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
+      Range.prototype.getBoundingClientRect = () => new DOMRect();
+    });
+    afterAll(() => {
+      Range.prototype.getClientRects = rangeRects;
+      Range.prototype.getBoundingClientRect = rangeBox;
+    });
+
+    /** The editor library behind the surface (it hangs itself on its DOM). */
+    const library = (): Editor =>
+      (content() as unknown as { editor: Editor }).editor;
+
+    /** Puts the caret at a position of the text. */
+    function caretAt(position: number): void {
+      library().commands.setTextSelection(position);
+      fixture.detectChanges();
+    }
+
+    /** Types each character as the browser hands typed text to the editor. */
+    function type(text: string): void {
+      const { view } = library();
+      for (const char of text) {
+        const { from, to } = view.state.selection;
+        const typed = () => view.state.tr.insertText(char, from, to);
+        const handled = view.someProp('handleTextInput', (handle) =>
+          handle(view, from, to, char, typed),
+        );
+        if (!handled) view.dispatch(typed());
+      }
+      fixture.detectChanges();
+    }
+
+    function key(name: string, init: KeyboardEventInit = {}): KeyboardEvent {
+      const event = new KeyboardEvent('keydown', {
+        key: name,
+        bubbles: true,
+        cancelable: true,
+        ...init,
+      });
+      content().dispatchEvent(event);
+      fixture.detectChanges();
+      return event;
+    }
+
+    const menu = (): HTMLElement =>
+      host.querySelector('[data-testid="rich-slash"]') as HTMLElement;
+    const isOpen = (): boolean => menu().hasAttribute('data-open');
+    const offered = (): string[] =>
+      Array.from(
+        menu().querySelectorAll(
+          '[role="option"] .ui-rich-text-editor__slash-label',
+        ),
+        (label) => label.textContent?.trim() ?? '',
+      );
+    const option = (id: string): HTMLElement =>
+      menu().querySelector(`[data-testid="rich-slash-${id}"]`) as HTMLElement;
+    const text = (): string => library().getText();
+
+    it('opens at the caret when a / starts a line, offering what the editor makes, the text keeping the focus', async () => {
+      await ready('');
+      content().focus();
+
+      type('/');
+
+      expect(isOpen()).toBe(true);
+      expect(offered()).toEqual([
+        'Text',
+        'Heading',
+        'Subheading',
+        'Bulleted list',
+        'Numbered list',
+        'Quote',
+        'Link',
+      ]);
+      expect(option('heading1').textContent).toContain('#');
+      const list = menu().querySelector('[role="listbox"]') as HTMLElement;
+      expect(list.getAttribute('aria-label')).toBe('Insert');
+      // The combobox pattern, on the text itself.
+      expect(content().getAttribute('role')).toBe('textbox');
+      expect(content().getAttribute('aria-controls')).toBe(list.id);
+      expect(content().getAttribute('aria-autocomplete')).toBe('list');
+      expect(content().getAttribute('aria-activedescendant')).toBe(
+        option('paragraph').id,
+      );
+      expect(option('paragraph').getAttribute('aria-selected')).toBe('true');
+      expect(document.activeElement).toBe(content());
+    });
+
+    it('filters as words are typed after it, by their words or by the Markdown', async () => {
+      await ready('');
+
+      type('/SUB');
+      expect(offered()).toEqual(['Subheading']);
+
+      key('Backspace');
+      library().commands.deleteRange({ from: 2, to: 5 });
+      type('l');
+      expect(offered()).toEqual(['Link', 'Bulleted list', 'Numbered list']);
+
+      library().commands.deleteRange({ from: 2, to: 3 });
+      type('#');
+      expect(offered()).toEqual(['Heading', 'Subheading']);
+    });
+
+    it('moves with the arrow keys and picks with Return: the / and its words go, and the block is made', async () => {
+      await ready('Fades');
+      caretAt(1);
+      type('/');
+
+      expect(key('ArrowDown').defaultPrevented).toBe(true);
+      expect(content().getAttribute('aria-activedescendant')).toBe(
+        option('heading1').id,
+      );
+      key('End');
+      expect(option('link').getAttribute('aria-selected')).toBe('true');
+      key('ArrowDown');
+      expect(option('paragraph').getAttribute('aria-selected')).toBe('true');
+      key('ArrowUp');
+      key('Home');
+      key('ArrowDown');
+      expect(key('Enter').defaultPrevented).toBe(true);
+
+      expect(lastAnswer()).toBe('# Fades');
+      expect(isOpen()).toBe(false);
+      expect(content().hasAttribute('aria-activedescendant')).toBe(false);
+      expect(content().hasAttribute('aria-controls')).toBe(false);
+    });
+
+    it('picks with Tab as well — and «Text» takes a line out of its list', async () => {
+      await ready('- Fades\n- Beards');
+      caretAt(3);
+      type('/text');
+
+      key('Tab');
+
+      expect(lastAnswer()).toBe('Fades\n\n- Beards');
+    });
+
+    it('picks with a press, keeping the focus in the text', async () => {
+      await ready('Fades');
+      content().focus();
+      caretAt(1);
+      type('/');
+      const press = new MouseEvent('mousedown', {
+        bubbles: true,
+        cancelable: true,
+      });
+
+      option('quote').dispatchEvent(press);
+      option('quote').click();
+      fixture.detectChanges();
+
+      expect(press.defaultPrevented).toBe(true);
+      expect(lastAnswer()).toBe('> Fades');
+      expect(isOpen()).toBe(false);
+      expect(document.activeElement).toBe(content());
+    });
+
+    it('makes a block that already is one stay so', async () => {
+      await ready('- Fades');
+      caretAt(3);
+      type('/bul');
+
+      key('Enter');
+
+      expect(lastAnswer()).toBe('- Fades');
+    });
+
+    it('closes on Esc, leaves what was typed, and keeps the key from the sheet around it', async () => {
+      await ready('');
+      let reachedSheet = 0;
+      const sheet = (event: KeyboardEvent) => {
+        if (event.key === 'Escape') reachedSheet += 1;
+      };
+      host.addEventListener('keydown', sheet);
+      type('/he');
+
+      const escape = key('Escape');
+      host.removeEventListener('keydown', sheet);
+
+      expect(escape.defaultPrevented).toBe(true);
+      expect(reachedSheet).toBe(0);
+      expect(isOpen()).toBe(false);
+      expect(lastAnswer()).toBe('/he');
+      // That / opens it no more; Return is the text's own again.
+      type('a');
+      expect(isOpen()).toBe(false);
+      key('Enter');
+      expect(library().state.doc.childCount).toBe(2);
+    });
+
+    it('closes on a space straight after the /, and on a space once nothing matches', async () => {
+      await ready('');
+
+      type('/ ');
+      expect(isOpen()).toBe(false);
+      expect(text()).toBe('/ ');
+
+      type('/xyz');
+      expect(isOpen()).toBe(true);
+      expect(offered()).toEqual([]);
+      expect(
+        menu().querySelector('[data-testid="rich-slash-empty"]')?.textContent,
+      ).toContain('Nothing matches.');
+      expect(content().hasAttribute('aria-activedescendant')).toBe(false);
+      // Nothing to pick: Return is the text's, and the line it breaks
+      // leaves the words.
+      key('Enter');
+      expect(library().state.doc.childCount).toBe(2);
+      expect(isOpen()).toBe(false);
+    });
+
+    it('closes once words that find nothing go on past a space', async () => {
+      await ready('');
+      type('/xyz');
+
+      type(' ');
+
+      expect(isOpen()).toBe(false);
+      expect(text()).toBe('/xyz ');
+    });
+
+    it('stays open past a space while the words still find a row', async () => {
+      await ready('');
+
+      type('/bulleted l');
+
+      expect(isOpen()).toBe(true);
+      expect(offered()).toEqual(['Bulleted list']);
+    });
+
+    it('never opens inside a word or an address', async () => {
+      await ready('');
+
+      type('and/or https://creativo.example');
+
+      expect(isOpen()).toBe(false);
+    });
+
+    it('never opens from a paste, and a paste closes it', async () => {
+      await ready('');
+      const paste = (words: string) => {
+        const event = new Event('paste', { bubbles: true, cancelable: true });
+        Object.defineProperty(event, 'clipboardData', {
+          value: { getData: () => words },
+        });
+        content().dispatchEvent(event);
+        fixture.detectChanges();
+      };
+
+      paste('/');
+      expect(isOpen()).toBe(false);
+
+      type(' /');
+      expect(isOpen()).toBe(true);
+      paste('head');
+      expect(isOpen()).toBe(false);
+    });
+
+    it('closes when the caret leaves the words, opens no more on coming back, and closes on a press outside', async () => {
+      await ready('Fades');
+      caretAt(6);
+      type(' /');
+      expect(isOpen()).toBe(true);
+
+      caretAt(1);
+      expect(isOpen()).toBe(false);
+      caretAt(8);
+      expect(isOpen()).toBe(false);
+
+      type(' /');
+      expect(isOpen()).toBe(true);
+      document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+      fixture.detectChanges();
+      expect(isOpen()).toBe(false);
+      expect(text()).toBe('Fades / /');
+    });
+
+    it('stays shut in a locked editor', async () => {
+      await ready('');
+      fixture.componentInstance.disabled.set(true);
+      fixture.detectChanges();
+
+      type('/');
+
+      expect(isOpen()).toBe(false);
+    });
+
+    it('takes the words out and opens the address row for a link', async () => {
+      await ready('');
+      type('/link');
+
+      key('Enter');
+
+      expect(text()).toBe('');
+      expect(host.querySelector('[data-testid="rich-link"]')).not.toBeNull();
+    });
+
+    it('offers a picture only when the host can take one, and a pick opens the picker', async () => {
+      await ready('');
+      type('/pic');
+      expect(offered()).toEqual([]);
+      key('Escape');
+      library().commands.clearContent();
+
+      fixture.componentInstance.takeUploads();
+      fixture.detectChanges();
+      const picker = host.querySelector(
+        '[data-testid="rich-image-file"]',
+      ) as HTMLInputElement;
+      const opened = vi
+        .spyOn(picker, 'click')
+        .mockImplementation(() => undefined);
+      type('/pic');
+      expect(offered()).toEqual(['Picture']);
+
+      key('Enter');
+
+      expect(opened).toHaveBeenCalledTimes(1);
+      expect(text()).toBe('');
     });
   });
 

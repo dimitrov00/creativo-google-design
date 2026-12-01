@@ -54,6 +54,45 @@ export type UiRichImageUpload = {
   readonly refusal: string | null;
 };
 
+/** The «/» menu while it is open: the words typed after the `/`. */
+export type UiRichSlash = { readonly query: string };
+
+/** A box on the page, in viewport coordinates. */
+export type UiRichBox = {
+  readonly top: number;
+  readonly left: number;
+  readonly width: number;
+  readonly height: number;
+};
+
+/**
+ * What the text says of the «/» menu to a reader while it is open: the id
+ * of the list it controls, and the id of the option in hand (`null` when
+ * nothing matches).
+ */
+export type UiRichSlashAria = {
+  readonly listbox: string;
+  readonly option: string | null;
+};
+
+/** A key the «/» menu takes from the text while it is open. */
+export const UiRichSlashKey = {
+  /** ↓ */
+  Next: 'NEXT',
+  /** ↑ */
+  Previous: 'PREVIOUS',
+  /** Home */
+  First: 'FIRST',
+  /** End */
+  Last: 'LAST',
+  /** Return or Tab */
+  Pick: 'PICK',
+  /** Esc */
+  Close: 'CLOSE',
+} as const;
+export type UiRichSlashKey =
+  (typeof UiRichSlashKey)[keyof typeof UiRichSlashKey];
+
 /** The toolbar before the editor has answered: nothing on, nothing to undo. */
 export const UI_RICH_EDITOR_IDLE: UiRichEditorState = {
   paragraph: false,
@@ -91,6 +130,13 @@ export type UiRichEngineOptions = {
   readonly imageSource: UiRichImageSource;
   /** Picture files were pasted or dropped in; the caret is where they go. */
   readonly onFiles: (files: readonly File[]) => void;
+  /**
+   * A `/` typed at the start of a line or after a space opened the «/»
+   * menu, the words after it changed, or it closed (`null`).
+   */
+  readonly onSlash: (slash: UiRichSlash | null) => void;
+  /** A key pressed while the «/» menu is open: `true` when the menu took it. */
+  readonly onSlashKey: (key: UiRichSlashKey) => boolean;
 };
 
 /** The running editor, as the element drives it. */
@@ -109,6 +155,21 @@ export type UiRichEngine = {
   removeImage(): void;
   /** The addresses changed: every picture drawn asks for its own again. */
   refreshImages(): void;
+  /**
+   * Where the `/` of the open «/» menu is — `null` while it is closed. Read
+   * every frame the menu is up, so the menu follows the text as it moves.
+   */
+  slashBox(): UiRichBox | null;
+  /**
+   * Takes the `/` and the words after it out of the text and makes the
+   * block the command names — and only takes them out for `null` (a link
+   * or a picture, which the element asks for itself).
+   */
+  slashPick(command: UiRichCommand | null): void;
+  /** Closes the «/» menu and leaves its `/` and words as text; that `/` opens it no more. */
+  slashDismiss(): void;
+  /** Ties the text to the «/» menu's list for a reader; `null` unties it. */
+  describeSlash(aria: UiRichSlashAria | null): void;
   setEditable(editable: boolean): void;
   focus(): void;
   destroy(): void;

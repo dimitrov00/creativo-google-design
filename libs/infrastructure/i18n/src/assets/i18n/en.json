@@ -3069,7 +3069,9 @@
         "imageAlt": "Picture description",
         "imageAltPlaceholder": "What the picture shows",
         "imageRemove": "Remove the picture",
-        "imageFailed": "The picture was not uploaded. Try again."
+        "imageFailed": "The picture was not uploaded. Try again.",
+        "slashMenu": "Insert",
+        "slashEmpty": "Nothing matches."
       },
       "position": {
         "open": "Active",

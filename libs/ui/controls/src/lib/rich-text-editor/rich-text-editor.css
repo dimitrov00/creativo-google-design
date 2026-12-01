@@ -209,4 +209,29 @@
   .ui-rich-text-editor__count[data-over] {
     color: var(--sys-color-destructive-label);
   }
+
+  /* THE «/» MENU — `ui-menu`'s command rows: the glyph, the word, and at
+     the row's end the Markdown that makes the same block, quiet, in the
+     mono face a shortcut is set in (incident.io's and Notion's). */
+  .ui-rich-text-editor__slash-label {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ui-rich-text-editor__slash-markdown {
+    flex: none;
+    color: var(--sys-color-secondary-label);
+    font: var(--sys-font-footnote);
+    font-family: var(--sys-font-family-mono);
+  }
+
+  /* Nothing matches: one quiet line where the rows were. */
+  .ui-rich-text-editor__slash-empty {
+    margin: 0;
+    padding: var(--sys-space-compact) var(--sys-space-regular);
+    color: var(--sys-color-secondary-label);
+    font: var(--sys-font-footnote);
+  }
 }
