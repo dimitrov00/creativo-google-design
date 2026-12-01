@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import {
+  DestroyRef,
   Injectable,
   computed,
   effect,
@@ -51,6 +52,12 @@ type Kept = { original: string; written: string };
  * What it cannot reach is a value an element computes from its inputs (a
  * date an element formats, initials cut from a name): a page binds those
  * with `locale()` and `say()`.
+ *
+ * It stops watching when its injector is destroyed. Two of them watching
+ * one document in two languages would each read the other's writing as new
+ * words and answer it, without end: a test bed makes a fresh root injector
+ * for every test, and the observers of the tests before it froze the
+ * showcase's unit tests in CI, where the files run in another order.
  */
 @Injectable({ providedIn: 'root' })
 export class SampleLanguage {
@@ -64,9 +71,15 @@ export class SampleLanguage {
   private readonly words = signal<SampleWordTable | null>(null);
   private readonly texts = new WeakMap<Node, Kept>();
   private readonly attributes = new WeakMap<Element, Map<string, Kept>>();
-  private watching = false;
+  private observer: MutationObserver | null = null;
+  private destroyed = false;
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => {
+      this.destroyed = true;
+      this.observer?.disconnect();
+      this.observer = null;
+    });
     effect(() => {
       const language = this.language();
       const table = this.words();
@@ -99,14 +112,15 @@ export class SampleLanguage {
   /** Loads the pairs and starts watching the page. Called once, at start. */
   async start(): Promise<void> {
     const { SAMPLE_WORD_PAIRS } = await import('./sample-words.table');
+    // Destroyed while the words were on their way: nothing to watch for.
+    if (this.destroyed) return;
     this.words.set(SampleWords.table(SAMPLE_WORD_PAIRS));
     this.watch();
   }
 
   private watch(): void {
     const Observer = this.window?.MutationObserver;
-    if (this.watching || Observer === undefined) return;
-    this.watching = true;
+    if (this.observer !== null || Observer === undefined) return;
     const observer = new Observer((records) => {
       for (const record of records) {
         if (record.type === 'characterData') {
@@ -120,6 +134,7 @@ export class SampleLanguage {
         }
       }
     });
+    this.observer = observer;
     observer.observe(this.document.body, {
       subtree: true,
       childList: true,

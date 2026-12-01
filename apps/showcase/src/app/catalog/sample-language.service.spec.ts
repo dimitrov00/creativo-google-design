@@ -84,6 +84,19 @@ describe('SampleLanguage', () => {
     expect(added.textContent).toBe('Done');
   });
 
+  it('stops watching when its injector is destroyed', async () => {
+    // Every test bed starts a service: one left watching beside the next,
+    // in the other language, would rewrite its words forever.
+    TestBed.resetTestingModule();
+    const added = document.createElement('span');
+    added.textContent = 'Done';
+    region.append(added);
+    label.setAttribute('aria-label', 'Save');
+    await settled();
+    expect(added.textContent).toBe('Done');
+    expect(label.getAttribute('aria-label')).toBe('Save');
+  });
+
   it('says a demo’s markup in the samples’ language, and picks between two', () => {
     expect(samples.inCode('<span>Book now</span>')).toBe(
       '<span>Запази час</span>',
