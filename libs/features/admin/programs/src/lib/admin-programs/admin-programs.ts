@@ -900,8 +900,13 @@ export class AdminPrograms {
       imageAlt: word('imageAlt'),
       imageAltPlaceholder: word('imageAltPlaceholder'),
       imageRemove: word('imageRemove'),
+      lineHint: word('lineHint'),
       slashMenu: word('slashMenu'),
+      slashBlocks: word('slashBlocks'),
+      slashInsert: word('slashInsert'),
+      slashSearch: word('slashSearch'),
       slashEmpty: word('slashEmpty'),
+      slashClose: word('slashClose'),
     };
   });
 

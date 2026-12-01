@@ -110,12 +110,26 @@ export const UI_RICH_EDITOR_IDLE: UiRichEditorState = {
   imageAlt: null,
 };
 
+/** The words the editor draws inside the text itself, as hints. */
+export type UiRichEngineWords = {
+  /** In an empty text: the host's own hint. */
+  readonly placeholder: string;
+  /** On the empty line the caret is on: «Пиши или натисни „/“ за команди…». */
+  readonly lineHint: string;
+  /** In an empty heading and subheading: their names. */
+  readonly heading1: string;
+  readonly heading2: string;
+  /** After a `/` with nothing typed yet: «Търси…». */
+  readonly slashSearch: string;
+};
+
 /** What the engine is made from. */
 export type UiRichEngineOptions = {
   /** The element the editor mounts in. */
   readonly element: HTMLElement;
   readonly blocks: RichText;
-  readonly placeholder: string;
+  /** The hints drawn in the text — asked whenever one is drawn. */
+  readonly words: () => UiRichEngineWords;
   /** The editing surface's accessible name. */
   readonly label: string;
   /** The heading level the body's first level takes (as `ui-rich-text`). */
@@ -155,6 +169,14 @@ export type UiRichEngine = {
   removeImage(): void;
   /** The addresses changed: every picture drawn asks for its own again. */
   refreshImages(): void;
+  /** The words changed: every hint drawn in the text is drawn again. */
+  refreshWords(): void;
+  /**
+   * The box of what is selected — the words (from where they start), or
+   * the picture — or of the caret; `null` where the text is not laid out.
+   * The tools of a selection hang from it.
+   */
+  selectionBox(): UiRichBox | null;
   /**
    * Where the `/` of the open «/» menu is — `null` while it is closed. Read
    * every frame the menu is up, so the menu follows the text as it moves.

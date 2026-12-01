@@ -3070,8 +3070,13 @@
         "imageAltPlaceholder": "What the picture shows",
         "imageRemove": "Remove the picture",
         "imageFailed": "The picture was not uploaded. Try again.",
-        "slashMenu": "Insert",
-        "slashEmpty": "Nothing matches."
+        "lineHint": "Write, or press ‘/’ for commands…",
+        "slashMenu": "Commands",
+        "slashBlocks": "Basic blocks",
+        "slashInsert": "Insert",
+        "slashSearch": "Type to search…",
+        "slashEmpty": "Nothing matches.",
+        "slashClose": "Close menu"
       },
       "position": {
         "open": "Active",

@@ -30,7 +30,7 @@ import {
   TextSelection,
   type Transaction,
 } from '@tiptap/pm/state';
-import type { EditorView } from '@tiptap/pm/view';
+import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view';
 import { RichText } from '@core/components';
 import { ProgramImageId } from '@core/primitives';
 import { RichTextSystem } from '@core/systems';
@@ -74,7 +74,9 @@ import { slashMayOpen } from './rich-text-slash';
  * open the menu's keys are the element's (`onSlashKey`). A paste, a drop,
  * a line break, the caret leaving or the `/` going closes it; Esc leaves
  * the words as text (`slashDismiss`). No suggestion library and none of
- * its HTML: the mark is one small plugin of this file.
+ * its HTML: the mark is one small plugin of this file. Until something is
+ * typed after the `/`, a quiet «Търси…» stands after it (Notion's), an
+ * element made here, never markup.
  */
 
 /** What was last copied or cut in this editor: the piece itself, and the text the clipboard got. */
@@ -268,18 +270,74 @@ function slashKeyOf(event: KeyboardEvent): UiRichSlashKey | null {
   }
 }
 
-/** The mark, as a plugin of the editor. */
-const SlashMenu = Extension.create({
-  name: 'uiRichSlash',
-  addProseMirrorPlugins() {
-    return [
-      new Plugin<SlashMark | null>({
-        key: SLASH,
-        state: { init: () => null, apply: (tr, mark) => slashAfter(mark, tr) },
-      }),
-    ];
-  },
-});
+/**
+ * The mark, as a plugin of the editor — and the quiet «Търси…» after its
+ * `/` while nothing is typed yet, in words asked of the host.
+ */
+function slashMenu(search: () => string) {
+  return Extension.create({
+    name: 'uiRichSlash',
+    addProseMirrorPlugins() {
+      return [
+        new Plugin<SlashMark | null>({
+          key: SLASH,
+          state: {
+            init: () => null,
+            apply: (tr, mark) => slashAfter(mark, tr),
+          },
+          props: {
+            decorations(state) {
+              const mark = openSlash(state);
+              if (mark === null || slashQuery(state) !== '') return null;
+              const words = search();
+              return DecorationSet.create(state.doc, [
+                Decoration.widget(
+                  mark.from + 1,
+                  () => {
+                    // Drawn as every hint of the editor is: a placeholder.
+                    const ghost = document.createElement('span');
+                    ghost.className = 'ui-rich-text-editor__slash-ghost';
+                    ghost.setAttribute('aria-hidden', 'true');
+                    ghost.setAttribute('data-placeholder', words);
+                    return ghost;
+                  },
+                  // The caret stays before it; new words replace it.
+                  { side: 1, key: `slash-ghost:${words}` },
+                ),
+              ]);
+            },
+          },
+        }),
+      ];
+    },
+  });
+}
+
+/**
+ * How far from its scroller's edges the caret is kept as it is typed: clear
+ * of a sheet's bar above and its docked bar below — the sheet's own
+ * clearance for whatever it scrolls to (`--modal-sheet-origin-margin`),
+ * measured once; outside a sheet, the library's few pixels.
+ */
+function caretClearance(element: HTMLElement): {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+} {
+  const AIR = 8;
+  const probe = document.createElement('div');
+  probe.style.setProperty(
+    'scroll-margin-block',
+    'var(--modal-sheet-origin-margin, 0px)',
+  );
+  element.append(probe);
+  const style = getComputedStyle(probe);
+  const top = Number.parseFloat(style.scrollMarginTop) || 0;
+  const bottom = Number.parseFloat(style.scrollMarginBottom) || 0;
+  probe.remove();
+  return { top: top + AIR, right: AIR, bottom: bottom + AIR, left: AIR };
+}
 
 /** The blocks as the JSON the library takes (its own type is the same shape, writable). */
 function jsonOf(blocks: RichText): JSONContent {
@@ -323,6 +381,7 @@ export function createRichTextEngine(
   const pictures = richImage(options.imageSource, new Set());
   /** The words last reported to the «/» menu; `null` while it is closed. */
   let reportedSlash: string | null = null;
+  const clearance = caretClearance(options.element);
 
   const reportSlash = (current: Editor): void => {
     const query = slashQuery(current.state);
@@ -392,12 +451,28 @@ export function createRichTextEngine(
         isAllowedUri: (url) => RichTextSystem.linkHref(url) === url,
       }),
       pictures.node,
-      SlashMenu,
+      slashMenu(() => options.words().slashSearch),
       UndoRedo,
       Dropcursor,
-      Placeholder.configure({ placeholder: options.placeholder }),
+      // Notion's hints: the host's in an empty text, the block's name in an
+      // empty heading, and how to reach the «/» menu on the empty line the
+      // caret is on (drawn only while the text is focused — the CSS).
+      Placeholder.configure({
+        placeholder: ({ editor: current, node }) => {
+          const words = options.words();
+          if (current.isEmpty) return words.placeholder;
+          if (node.type.name === UiRichNodeName.Heading) {
+            return node.attrs['level'] === 1 ? words.heading1 : words.heading2;
+          }
+          return words.lineHint;
+        },
+      }),
     ],
     editorProps: {
+      // The caret never runs on under a sheet's bar or its «Запази»: it
+      // scrolls when it comes that near an edge, and that far back.
+      scrollThreshold: clearance,
+      scrollMargin: clearance,
       attributes: {
         class: 'ui-rich-text ui-rich-text-editor__content',
         role: 'textbox',
@@ -595,6 +670,39 @@ export function createRichTextEngine(
       editor.view.focus();
     },
     refreshImages: pictures.redraw,
+    refreshWords() {
+      // A step that changes nothing: every hint is drawn again from the words.
+      editor.view.dispatch(editor.state.tr.setMeta('addToHistory', false));
+    },
+    selectionBox() {
+      const { view, state } = editor;
+      const { selection } = state;
+      try {
+        if (selection instanceof NodeSelection) {
+          const drawn = view.nodeDOM(selection.from);
+          if (!(drawn instanceof HTMLElement)) return null;
+          const box = drawn.getBoundingClientRect();
+          return {
+            top: box.top,
+            left: box.left,
+            width: box.width,
+            height: box.height,
+          };
+        }
+        const start = view.coordsAtPos(selection.from);
+        const end = view.coordsAtPos(selection.to, -1);
+        const oneLine = Math.abs(end.top - start.top) < 1;
+        return {
+          top: start.top,
+          left: start.left,
+          width: oneLine ? Math.max(0, end.right - start.left) : 0,
+          height: Math.max(0, end.bottom - start.top),
+        };
+      } catch {
+        // Not laid out (a test's document): the tools hang from their host.
+        return null;
+      }
+    },
     slashBox() {
       const mark = openSlash(editor.state);
       if (mark === null) return null;

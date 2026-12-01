@@ -61,6 +61,7 @@ styles a native control or builds its own; a new element is added to
 | brand                   | `ui-logo`                                                          |
 | brand mark              | `ui-logo`                                                          |
 | breadcrumbs of a flow   | `ui-stepper`                                                       |
+| bubble menu             | `ui-rich-text-editor`                                              |
 | burst                   | `ui-confetti`                                                      |
 | button                  | `uiButton`                                                         |
 | button group            | `ui-segmented-control`                                             |
@@ -179,6 +180,7 @@ styles a native control or builds its own; a new element is added to
 | flex grow               | `ui-spacer`                                                        |
 | flex-wrap               | `ui-flow`                                                          |
 | flexbox                 | `ui-stack`                                                         |
+| floating toolbar        | `ui-rich-text-editor`                                              |
 | flow layout             | `ui-flow`                                                          |
 | focus trap              | `uiSheetBehavior`                                                  |
 | font                    | `uiFont`                                                           |
@@ -244,6 +246,7 @@ styles a native control or builds its own; a new element is added to
 | intersection observer   | `uiReveal`                                                         |
 | journey progress        | `ui-stepper`                                                       |
 | justify                 | `uiMultilineTextAlignment`                                         |
+| keyboard toolbar        | `ui-rich-text-editor`                                              |
 | kpi                     | `ui-metric`                                                        |
 | label                   | `uiBadge`, `uiText`                                                |
 | large title             | `ui-sheet-headline`                                                |
@@ -304,6 +307,7 @@ styles a native control or builds its own; a new element is added to
 | navigation bar          | `ui-sheet-header`                                                  |
 | no results              | `ui-empty-state`                                                   |
 | notification            | `ui-toast`                                                         |
+| notion editor           | `ui-rich-text-editor`                                              |
 | number input            | `ui-unit-field`                                                    |
 | number spinner          | `ui-count-stepper`                                                 |
 | number tile             | `ui-metric`                                                        |
@@ -426,6 +430,7 @@ styles a native control or builds its own; a new element is added to
 | segmented               | `ui-segmented-control`                                             |
 | select                  | `ui-choice-menu`                                                   |
 | select all              | `ui-check-list`                                                    |
+| selection toolbar       | `ui-rich-text-editor`                                              |
 | semibold                | `uiWeight`                                                         |
 | sending indicator       | `ui-progress-disc`                                                 |
 | separator               | `ui-divider`                                                       |
@@ -599,7 +604,7 @@ Import from `@creativo/ui/controls`.
 | `ui-phone-field`                                | A phone number field with a country picker, formatting as you type and an E.164 value.                                                                  | App pattern                                                                       | Plain text is `uiTextField`.                                                                                                                                   |
 | `ui-progress-ring`                              | A ring that draws how much of a whole is done, with projected content at its centre.                                                                    | `ProgressView(value:)` with `.progressViewStyle(.circular)`                       | A spinner or a linear bar is `ui-progress-view`; a standing level such as loyalty points is `ui-gauge`.                                                        |
 | `ui-progress-view`                              | The loading indicator: a spinner while the length is unknown, a linear bar once a value is bound.                                                       | `ProgressView` and `ProgressView(value:)`                                         | A circular share of a whole is `ui-progress-ring`; a placeholder for content still loading is `ui-skeleton`; a busy button draws its own spinner (`uiButton`). |
-| `ui-rich-text-editor`                           | The editor a description is written in: headings, lists, quotes, links and pictures from a toolbar or a «/» menu, read and answered as Markdown.        | `TextEditor` over an `AttributedString`, with a formatting toolbar                | A few plain lines are `textarea[uiTextField]`; a description only shown is `ui-rich-text`.                                                                     |
+| `ui-rich-text-editor`                           | The editor a description is written in, Notion's way: a bare page, tools over the selection, a «/» menu of blocks, as Markdown.                         | `TextEditor` over an `AttributedString`, with a formatting toolbar                | A few plain lines are `textarea[uiTextField]`; a description only shown is `ui-rich-text`.                                                                     |
 | `ui-search-field`                               | The search field: leading glyph, clear button, busy ring, optional filter tokens and a suggestions dropdown.                                            | `.searchable(text:)`, with `.searchable(text:tokens:)` for the tokens             | Free text that is not a search is `uiTextField`.                                                                                                               |
 | `ui-segmented-control`                          | Two to five short, exclusive answers side by side on one track: a view toggle or a scope.                                                               | `Picker` with `.pickerStyle(.segmented)`                                          | Options with a second line are `ui-choice-tiles`; a long list is `ui-choice-menu`.                                                                             |
 | `ui-skeleton`                                   | A shimmering placeholder block standing where content will appear once it has loaded.                                                                   | `.redacted(reason: .placeholder)`                                                 | A spinner or progress bar is `ui-progress-view`.                                                                                                               |

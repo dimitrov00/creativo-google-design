@@ -580,6 +580,121 @@ describe('UiMenu as the listbox of a field', () => {
 });
 
 /*
+ * ── TOOLS OVER A FIELD (2026-12-01) ───────────────────────────────────
+ * The rich text editor's tools of a selection: a row of buttons the field
+ * keeps the focus under, shown and hidden by its owner alone.
+ */
+@Component({
+  imports: [UiMenu],
+  template: `
+    <div id="field" tabindex="0" role="textbox" aria-label="Text"></div>
+    <ui-menu
+      uiRole="toolbar"
+      uiLabel="Formatting"
+      uiControlSize="small"
+      [uiPresented]="open()"
+      [uiAnchor]="anchor"
+      (uiDismissed)="dismissed = dismissed + 1"
+    >
+      <button id="bold" type="button" (click)="pressed = pressed + 1">
+        Bold
+      </button>
+      <input id="address" aria-label="Address" />
+    </ui-menu>
+  `,
+})
+class ToolbarHost {
+  readonly open = signal(false);
+  dismissed = 0;
+  pressed = 0;
+  readonly anchor = () => ({ top: 300, left: 140, width: 80, height: 20 });
+}
+
+describe('UiMenu as the tools of a field', () => {
+  async function renderToolbar() {
+    await TestBed.configureTestingModule({
+      imports: [ToolbarHost],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(ToolbarHost);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    document.body.append(host);
+    const field = host.querySelector<HTMLElement>('#field');
+    if (!field) throw new Error('the toolbar host has no field');
+    field.focus();
+    fixture.componentInstance.open.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    return { fixture, host, field };
+  }
+
+  it('is a toolbar the field keeps the focus under', async () => {
+    const { host, field } = await renderToolbar();
+
+    expect(surface(host).getAttribute('role')).toBe('toolbar');
+    expect(surface(host).getAttribute('aria-label')).toBe('Formatting');
+    expect(surface(host).getAttribute('data-control-size')).toBe('small');
+    expect(surface(host).hasAttribute('data-open')).toBe(true);
+    expect(document.activeElement).toBe(field);
+  });
+
+  it('keeps the focus on a press on a tool, and gives it to a field inside', async () => {
+    const { fixture, host, field } = await renderToolbar();
+    const press = (target: Element | null) => {
+      const event = new MouseEvent('mousedown', {
+        bubbles: true,
+        cancelable: true,
+      });
+      target?.dispatchEvent(event);
+      return event;
+    };
+
+    expect(press(host.querySelector('#bold')).defaultPrevented).toBe(true);
+    host.querySelector<HTMLElement>('#bold')?.click();
+    expect(fixture.componentInstance.pressed).toBe(1);
+    expect(document.activeElement).toBe(field);
+
+    expect(press(host.querySelector('#address')).defaultPrevented).toBe(false);
+  });
+
+  it('is neither modal nor light-dismissed: the page behind it stays live', async () => {
+    const { fixture, host } = await renderToolbar();
+
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    const wheel = new WheelEvent('wheel', { bubbles: true, cancelable: true });
+    document.body.dispatchEvent(wheel);
+    const touch = new Event('touchstart', { bubbles: true, cancelable: true });
+    document.body.dispatchEvent(touch);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.dismissed).toBe(0);
+    expect(wheel.defaultPrevented).toBe(false);
+    expect(touch.defaultPrevented).toBe(false);
+    expect(surface(host).hasAttribute('data-open')).toBe(true);
+  });
+
+  it('still reports Esc pressed inside it, and keeps the key from the sheet', async () => {
+    const { fixture, host } = await renderToolbar();
+    let reachedSheet = 0;
+    const sheet = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') reachedSheet += 1;
+    };
+    host.addEventListener('keydown', sheet);
+
+    host
+      .querySelector('#address')
+      ?.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+      );
+    host.removeEventListener('keydown', sheet);
+
+    expect(fixture.componentInstance.dismissed).toBe(1);
+    expect(reachedSheet).toBe(0);
+  });
+});
+
+/*
  * ── THE DOCK (2026-10-06) ─────────────────────────────────────────────
  * A sheet's action bar floats over the body's last rows and the window
  * knows nothing of it: the block sheet's month fitted "below" its pill and

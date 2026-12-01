@@ -30,9 +30,32 @@ const WORDS: UiRichTextEditorWords = {
   imageAlt: 'Picture description',
   imageAltPlaceholder: 'What the picture shows',
   imageRemove: 'Remove the picture',
-  slashMenu: 'Insert',
+  lineHint: 'Write, or press ‘/’ for commands…',
+  slashMenu: 'Commands',
+  slashBlocks: 'Basic blocks',
+  slashInsert: 'Insert',
+  slashSearch: 'Type to search…',
   slashEmpty: 'Nothing matches.',
+  slashClose: 'Close menu',
 };
+
+/** A screen touched rather than pointed at, as `matchMedia` reports it. */
+function touchScreen(): () => void {
+  const before = window.matchMedia;
+  window.matchMedia = ((query: string) => ({
+    matches: query === '(hover: none) and (pointer: coarse)',
+    media: query,
+    onchange: null,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+    addListener: () => undefined,
+    removeListener: () => undefined,
+    dispatchEvent: () => false,
+  })) as typeof window.matchMedia;
+  return () => {
+    window.matchMedia = before;
+  };
+}
 
 @Component({
   imports: [UiRichTextEditor],
@@ -75,6 +98,19 @@ describe('UiRichTextEditor', () => {
   let fixture: ComponentFixture<HostComponent>;
   let host: HTMLElement;
 
+  // jsdom lays nothing out: a focused editor scrolling its caret into
+  // view asks a range for boxes it does not have.
+  const rangeRects = Range.prototype.getClientRects;
+  const rangeBox = Range.prototype.getBoundingClientRect;
+  beforeAll(() => {
+    Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
+    Range.prototype.getBoundingClientRect = () => new DOMRect();
+  });
+  afterAll(() => {
+    Range.prototype.getClientRects = rangeRects;
+    Range.prototype.getBoundingClientRect = rangeBox;
+  });
+
   /** The editor library is fetched on demand: wait until the surface holds it. */
   async function ready(markdown = ''): Promise<void> {
     await TestBed.configureTestingModule({
@@ -94,11 +130,19 @@ describe('UiRichTextEditor', () => {
     host.querySelector('.ui-rich-text-editor__content') as HTMLElement;
   const tool = (id: string): HTMLButtonElement =>
     host.querySelector(`[data-testid="rich-tool-${id}"]`) as HTMLButtonElement;
+  /** The tools: `ui-menu`'s toolbar, over the selection or the keyboard. */
+  const tools = (): HTMLElement =>
+    host.querySelector('[data-testid="rich-tools"]') as HTMLElement;
+  const toolsUp = (): boolean => tools().hasAttribute('data-open');
   const lastAnswer = (): string | undefined =>
     fixture.componentInstance.answers.at(-1);
+  /** The editor library behind the surface (it hangs itself on its DOM). */
+  const library = (): Editor =>
+    (content() as unknown as { editor: Editor }).editor;
 
-  /** Selects every word of the text: Ctrl+A in the editor. */
+  /** Selects every word of the text: Ctrl+A in the focused editor. */
   function selectAll(): void {
+    content().focus();
     content().dispatchEvent(
       new KeyboardEvent('keydown', {
         key: 'a',
@@ -138,10 +182,25 @@ describe('UiRichTextEditor', () => {
     expect(fixture.componentInstance.answers).toEqual([]);
   });
 
-  it('names every tool for a reader, in a toolbar', async () => {
-    await ready();
+  it('is a bare page: no tools stand over the text until words are chosen', async () => {
+    await ready('Fades');
+    content().focus();
+    fixture.detectChanges();
 
-    const bar = host.querySelector('[role="toolbar"]');
+    // The toolbar stays mounted, hidden, as every `ui-menu` surface does.
+    expect(toolsUp()).toBe(false);
+
+    selectAll();
+
+    expect(toolsUp()).toBe(true);
+    expect(tools().querySelector('[role="toolbar"]')).not.toBeNull();
+  });
+
+  it('names every tool over the chosen words for a reader, in a toolbar', async () => {
+    await ready('Fades');
+    selectAll();
+
+    const bar = tools().querySelector('[role="toolbar"]');
     expect(bar?.getAttribute('aria-label')).toBe('Formatting');
     expect(
       Array.from(bar?.querySelectorAll('button') ?? [], (button) =>
@@ -156,9 +215,57 @@ describe('UiRichTextEditor', () => {
       'Numbered list',
       'Quote',
       'Link',
-      'Undo',
-      'Redo',
     ]);
+  });
+
+  it('puts its tools away when the focus leaves the editor', async () => {
+    await ready('Fades');
+    selectAll();
+    expect(toolsUp()).toBe(true);
+
+    content().dispatchEvent(
+      new FocusEvent('focusout', { bubbles: true, relatedTarget: null }),
+    );
+    fixture.detectChanges();
+
+    expect(toolsUp()).toBe(false);
+  });
+
+  it('draws its hints in the text: the host’s while empty, the «/» on an empty line', async () => {
+    await ready('');
+    expect(
+      content()
+        .querySelector('.is-editor-empty')
+        ?.getAttribute('data-placeholder'),
+    ).toBe('Tell the story');
+
+    content().focus();
+    library().commands.insertContent('Fades');
+    library().commands.enter();
+    fixture.detectChanges();
+
+    expect(host.hasAttribute('data-focused')).toBe(true);
+    expect(
+      content().querySelector('.is-empty')?.getAttribute('data-placeholder'),
+    ).toBe('Write, or press ‘/’ for commands…');
+  });
+
+  it('opens the address row over the caret on ⌘K', async () => {
+    await ready('Fades');
+    content().focus();
+
+    const shortcut = new KeyboardEvent('keydown', {
+      key: 'k',
+      metaKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    content().dispatchEvent(shortcut);
+    fixture.detectChanges();
+
+    expect(shortcut.defaultPrevented).toBe(true);
+    expect(toolsUp()).toBe(true);
+    expect(host.querySelector('[data-testid="rich-link"]')).not.toBeNull();
   });
 
   it('answers Markdown when a tool sets the chosen words, and lights the tool', async () => {
@@ -178,19 +285,27 @@ describe('UiRichTextEditor', () => {
     expect(lastAnswer()).toBe('- **Fades and beards**');
   });
 
-  it('undoes and redoes, and offers neither before anything was done', async () => {
+  it('undoes and redoes from the keyboard', async () => {
     await ready('Fades');
-    expect(tool('undo').disabled).toBe(true);
-    expect(tool('redo').disabled).toBe(true);
     selectAll();
     press(tool('italic'));
     expect(lastAnswer()).toBe('*Fades*');
 
-    press(tool('undo'));
+    const key = (init: KeyboardEventInit) =>
+      content().dispatchEvent(
+        new KeyboardEvent('keydown', {
+          bubbles: true,
+          cancelable: true,
+          ctrlKey: true,
+          ...init,
+        }),
+      );
+    key({ key: 'z', code: 'KeyZ' });
+    fixture.detectChanges();
     expect(lastAnswer()).toBe('Fades');
-    expect(tool('redo').disabled).toBe(false);
 
-    press(tool('redo'));
+    key({ key: 'z', code: 'KeyZ', shiftKey: true });
+    fixture.detectChanges();
     expect(lastAnswer()).toBe('*Fades*');
   });
 
@@ -303,15 +418,6 @@ describe('UiRichTextEditor', () => {
         check();
       });
     }
-
-    it('has no picture button until the host can take a picture', async () => {
-      await ready('');
-      expect(tool('image')).toBeNull();
-
-      fixture.componentInstance.takeUploads();
-      fixture.detectChanges();
-      expect(tool('image').getAttribute('aria-label')).toBe('Picture');
-    });
 
     it('uploads a picked file and names the picture in the text', async () => {
       await ready('Words');
@@ -435,23 +541,6 @@ describe('UiRichTextEditor', () => {
   });
 
   describe('the «/» menu', () => {
-    // jsdom lays nothing out: a focused editor scrolling its caret into
-    // view asks a range for boxes it does not have.
-    const rangeRects = Range.prototype.getClientRects;
-    const rangeBox = Range.prototype.getBoundingClientRect;
-    beforeAll(() => {
-      Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
-      Range.prototype.getBoundingClientRect = () => new DOMRect();
-    });
-    afterAll(() => {
-      Range.prototype.getClientRects = rangeRects;
-      Range.prototype.getBoundingClientRect = rangeBox;
-    });
-
-    /** The editor library behind the surface (it hangs itself on its DOM). */
-    const library = (): Editor =>
-      (content() as unknown as { editor: Editor }).editor;
-
     /** Puts the caret at a position of the text. */
     function caretAt(position: number): void {
       library().commands.setTextSelection(position);
@@ -490,7 +579,7 @@ describe('UiRichTextEditor', () => {
     const offered = (): string[] =>
       Array.from(
         menu().querySelectorAll(
-          '[role="option"] .ui-rich-text-editor__slash-label',
+          '[role="option"]:not([data-testid="rich-slash-close"]) .ui-rich-text-editor__slash-label',
         ),
         (label) => label.textContent?.trim() ?? '',
       );
@@ -516,7 +605,27 @@ describe('UiRichTextEditor', () => {
       ]);
       expect(option('heading1').textContent).toContain('#');
       const list = menu().querySelector('[role="listbox"]') as HTMLElement;
-      expect(list.getAttribute('aria-label')).toBe('Insert');
+      expect(list.getAttribute('aria-label')).toBe('Commands');
+      // Notion's sections, captioned, each naming its group of rows.
+      expect(
+        Array.from(list.querySelectorAll('[role="group"]'), (group) => [
+          list.querySelector(`#${group.getAttribute('aria-labelledby')}`)
+            ?.textContent,
+          group.querySelectorAll('[role="option"]').length,
+        ]),
+      ).toEqual([
+        ['Basic blocks', 6],
+        ['Insert', 1],
+      ]);
+      // And a last row that closes it.
+      expect(option('close').getAttribute('role')).toBe('option');
+      expect(option('close').textContent).toContain('Close menu');
+      // A quiet «Type to search…» after the /, until something is typed.
+      expect(
+        content()
+          .querySelector('.ui-rich-text-editor__slash-ghost')
+          ?.getAttribute('data-placeholder'),
+      ).toBe('Type to search…');
       // The combobox pattern, on the text itself.
       expect(content().getAttribute('role')).toBe('textbox');
       expect(content().getAttribute('aria-controls')).toBe(list.id);
@@ -533,6 +642,11 @@ describe('UiRichTextEditor', () => {
 
       type('/SUB');
       expect(offered()).toEqual(['Subheading']);
+      // The rows found stand on their own, uncaptioned; no ghost any more.
+      expect(menu().querySelector('[role="group"]')).toBeNull();
+      expect(
+        content().querySelector('.ui-rich-text-editor__slash-ghost'),
+      ).toBeNull();
 
       key('Backspace');
       library().commands.deleteRange({ from: 2, to: 5 });
@@ -554,7 +668,13 @@ describe('UiRichTextEditor', () => {
         option('heading1').id,
       );
       key('End');
+      expect(option('close').getAttribute('aria-selected')).toBe('true');
+      expect(content().getAttribute('aria-activedescendant')).toBe(
+        option('close').id,
+      );
+      key('ArrowUp');
       expect(option('link').getAttribute('aria-selected')).toBe('true');
+      key('ArrowDown');
       key('ArrowDown');
       expect(option('paragraph').getAttribute('aria-selected')).toBe('true');
       key('ArrowUp');
@@ -718,6 +838,30 @@ describe('UiRichTextEditor', () => {
       expect(text()).toBe('Fades / /');
     });
 
+    it('closes from its last row, leaving what was typed', async () => {
+      await ready('');
+      type('/he');
+
+      option('close').click();
+      fixture.detectChanges();
+
+      expect(isOpen()).toBe(false);
+      expect(text()).toBe('/he');
+      type('a');
+      expect(isOpen()).toBe(false);
+    });
+
+    it('closes from its last row with Return too', async () => {
+      await ready('');
+      type('/');
+      key('End');
+
+      key('Enter');
+
+      expect(isOpen()).toBe(false);
+      expect(text()).toBe('/');
+    });
+
     it('stays shut in a locked editor', async () => {
       await ready('');
       fixture.componentInstance.disabled.set(true);
@@ -763,13 +907,83 @@ describe('UiRichTextEditor', () => {
     });
   });
 
-  it('locks the tools and the text while disabled', async () => {
+  it('locks the text and offers no tools while disabled', async () => {
     await ready('Fades');
+    selectAll();
+    expect(toolsUp()).toBe(true);
 
     fixture.componentInstance.disabled.set(true);
     fixture.detectChanges();
 
-    expect(tool('bold').disabled).toBe(true);
+    expect(toolsUp()).toBe(false);
     expect(content().getAttribute('contenteditable')).toBe('false');
+  });
+
+  describe('on a touch screen', () => {
+    let restore: () => void = () => undefined;
+    beforeEach(() => {
+      restore = touchScreen();
+    });
+    afterEach(() => restore());
+
+    it('rides the keyboard with every tool while the text is focused', async () => {
+      await ready('Fades');
+      fixture.componentInstance.takeUploads();
+      fixture.detectChanges();
+      expect(toolsUp()).toBe(false);
+
+      content().focus();
+      fixture.detectChanges();
+
+      expect(toolsUp()).toBe(true);
+      expect(tools().hasAttribute('data-keyboard')).toBe(true);
+      expect(
+        Array.from(
+          tools().querySelectorAll('[role="toolbar"] button'),
+          (button) => button.getAttribute('aria-label'),
+        ),
+      ).toEqual([
+        'Heading',
+        'Subheading',
+        'Bold',
+        'Italic',
+        'Bulleted list',
+        'Numbered list',
+        'Quote',
+        'Link',
+        'Picture',
+        'Undo',
+        'Redo',
+      ]);
+    });
+
+    it('has no picture button until the host can take a picture', async () => {
+      await ready('');
+      content().focus();
+      fixture.detectChanges();
+      expect(tool('image')).toBeNull();
+
+      fixture.componentInstance.takeUploads();
+      fixture.detectChanges();
+      expect(tool('image').getAttribute('aria-label')).toBe('Picture');
+    });
+
+    it('undoes and redoes from the bar, and offers neither before anything was done', async () => {
+      await ready('Fades');
+      content().focus();
+      fixture.detectChanges();
+      expect(tool('undo').disabled).toBe(true);
+      expect(tool('redo').disabled).toBe(true);
+      selectAll();
+      press(tool('italic'));
+      expect(lastAnswer()).toBe('*Fades*');
+
+      press(tool('undo'));
+      expect(lastAnswer()).toBe('Fades');
+      expect(tool('redo').disabled).toBe(false);
+
+      press(tool('redo'));
+      expect(lastAnswer()).toBe('*Fades*');
+    });
   });
 });
