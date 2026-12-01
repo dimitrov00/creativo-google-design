@@ -14,7 +14,15 @@ import {
 } from '@creativo/ui/modifiers';
 import { UiCouponCard, UiOccasionBand } from '@creativo/ui/patterns';
 import { ScDemo } from '@showcase/shared/demo';
+import {
+  ScAnatomy,
+  type ScAnatomyMeasure,
+  type ScAnatomyPart,
+} from '@showcase/shared/anatomy';
+import { ScCaption } from '@showcase/shared/caption';
 import { ScPage } from '@showcase/shared/page';
+import { ScPractice } from '@showcase/shared/practice';
+import { ScSection } from '@showcase/shared/section';
 
 /**
  * THE TICKET AND THE BAND (client card, revision 3 §3.4). Every sample
@@ -26,8 +34,12 @@ import { ScPage } from '@showcase/shared/page';
   selector: 'cr-coupon-card-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScCaption,
+    ScAnatomy,
     ScDemo,
     ScPage,
+    ScPractice,
+    ScSection,
     UiBadge,
     UiButton,
     UiCouponCard,
@@ -41,6 +53,37 @@ import { ScPage } from '@showcase/shared/page';
   styleUrl: './coupon-card.page.css',
 })
 export class CouponCardPage {
+  /** The element's pieces, found on the live element by selector. */
+  protected readonly anatomyParts: readonly ScAnatomyPart[] = [
+    {
+      target: '.ui-coupon-card__glyph',
+      label: 'Glyph',
+      note: 'The offer’s glyph on an accent-wash disc.',
+    },
+    {
+      target: '.ui-coupon-card__value',
+      label: 'Value',
+      note: 'The one orange figure.',
+      at: 0.5,
+    },
+    { target: '.ui-coupon-card__title', label: 'Title', at: 0.3 },
+    { target: '.ui-coupon-card__code', label: 'Code', at: 0.7 },
+    {
+      target: '.ui-coupon-card__detail',
+      label: 'Detail',
+      note: 'The conditions.',
+      side: 'bottom',
+      at: 0.3,
+    },
+    {
+      target: '.ui-coupon-card__foot .ui-button',
+      label: 'Action',
+      note: 'A dressed span: the whole ticket is the control.',
+      side: 'bottom',
+    },
+  ];
+  protected readonly anatomyMeasures: readonly ScAnatomyMeasure[] = [];
+
   /** What the last press did, said under the sample it belongs to. */
   protected readonly last = signal<string | null>(null);
 

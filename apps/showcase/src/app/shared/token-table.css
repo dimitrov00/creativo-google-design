@@ -1,0 +1,149 @@
+:host {
+  display: block;
+}
+
+/* A specification table, after the HIG's: no box, a rule under the head,
+   hairlines between the rows. Wide tables scroll in their own region. */
+.sc-tokens {
+  position: relative;
+  overflow-x: auto;
+}
+
+.sc-tokens__table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font: var(--sys-font-callout);
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: var(--sys-space-compact) var(--sys-space-regular)
+    var(--sys-space-compact) 0;
+  text-align: start;
+  vertical-align: middle;
+  border-block-end: 1px solid var(--sys-color-separator);
+}
+
+thead th {
+  font: var(--sys-font-footnote);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  border-block-end-color: var(--sys-color-foreground);
+}
+
+tbody th {
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+code {
+  font-family: var(--sys-font-family-mono);
+  /* 13 on the table's 14. */
+  font-size: 0.9286em;
+  color: var(--sys-color-secondary-label);
+  /* Breaks a long word only when it has to, and never counts as a place to
+     shrink: a narrow page scrolls the table, it does not stack a value one
+     letter to the line. */
+  overflow-wrap: break-word;
+}
+
+.sc-tokens__name {
+  font-weight: 700;
+  color: var(--sys-color-foreground);
+}
+
+.sc-tokens__long {
+  display: inline-block;
+  max-inline-size: 24rem;
+}
+
+/* A colour in one theme: the cell sets that theme's values on itself, so
+   the swatch reads the token exactly as that theme resolves it. */
+.sc-tokens__theme {
+  display: flex;
+  align-items: center;
+  gap: var(--sys-space-compact);
+  min-inline-size: 11rem;
+}
+
+.sc-tokens__swatch {
+  flex: none;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border-radius: 0.625rem;
+  /* A hairline in the page's own ink, so a swatch the colour of the page
+     still has an edge. */
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--sys-color-foreground) 16%, transparent);
+}
+
+.sc-tokens__text {
+  color: var(--sys-color-foreground);
+  white-space: nowrap;
+}
+
+.sc-tokens__bar {
+  display: block;
+  max-inline-size: 16rem;
+  block-size: 0.875rem;
+  border-radius: 0.1875rem;
+  background: var(--sys-color-accent);
+}
+
+.sc-tokens__corner {
+  display: block;
+  inline-size: 3.5rem;
+  block-size: 2.75rem;
+  border: var(--sys-stroke-emphasis) solid var(--sys-color-foreground);
+  background: var(--sys-color-fill);
+}
+
+.sc-tokens__lift {
+  display: block;
+  inline-size: 3.5rem;
+  block-size: 2.75rem;
+  margin: var(--sys-space-compact) var(--sys-space-regular)
+    var(--sys-space-regular) 0;
+  border-radius: var(--control-radius-regular);
+  background: var(--sys-color-surface-elevated);
+}
+
+.sc-tokens__play {
+  display: flex;
+  align-items: center;
+  gap: var(--sys-space-regular);
+}
+
+.sc-tokens__track {
+  position: relative;
+  inline-size: 9rem;
+  block-size: 1rem;
+  border-radius: var(--control-radius-capsule);
+  background: var(--sys-color-fill);
+}
+
+.sc-tokens__dot {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: 1rem;
+  block-size: 1rem;
+  border-radius: 50%;
+  background: var(--sys-color-accent);
+}
+
+.sc-tokens__dot[data-played] {
+  translate: 8rem 0;
+}
+
+.sc-tokens__probe {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  block-size: 0;
+  inline-size: 0;
+  visibility: hidden;
+  pointer-events: none;
+}

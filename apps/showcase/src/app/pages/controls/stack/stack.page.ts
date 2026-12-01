@@ -1,14 +1,26 @@
+import { TitleCasePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import type { UiAlignment, UiSpacing, UiStackAxis } from '@creativo/ui/layout';
-import { UiFlow, UiStack } from '@creativo/ui/layout';
-import { UiTextDirective } from '@creativo/ui/modifiers';
+import { UiStack } from '@creativo/ui/layout';
 import { ScDemo } from '@showcase/shared/demo';
+import { ScFigure, ScFigures } from '@showcase/shared/figure';
 import { ScPage } from '@showcase/shared/page';
+import { ScPractice } from '@showcase/shared/practice';
+import { ScSection } from '@showcase/shared/section';
 
 @Component({
   selector: 'cr-stack-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ScDemo, ScPage, UiFlow, UiStack, UiTextDirective],
+  imports: [
+    ScDemo,
+    ScFigure,
+    ScFigures,
+    ScPage,
+    ScPractice,
+    ScSection,
+    TitleCasePipe,
+    UiStack,
+  ],
   templateUrl: './stack.page.html',
   styleUrl: './stack.page.css',
 })

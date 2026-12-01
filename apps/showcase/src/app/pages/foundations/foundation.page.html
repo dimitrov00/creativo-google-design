@@ -1,0 +1,68 @@
+<sc-page [scTitle]="entry?.name ?? 'Foundation'">
+  @if (entry?.icon; as mark) {
+  <div scHero class="foundation__hero sc-plate" aria-hidden="true">
+    <ui-icon [uiName]="mark" class="foundation__mark" />
+  </div>
+  } @if (foundation; as page) {
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      @for (practice of page.practices; track practice.lead) {
+      <p class="foundation__practice">
+        <strong>{{ practice.lead }}</strong>
+        <sc-inline [scText]="' ' + practice.text" />
+      </p>
+      }
+    </ui-stack>
+  </sc-section>
+
+  @if (page.id === 'icons') {
+  <sc-section scTitle="Vocabulary">
+    <ng-container scAbout>
+      Every name the registry knows. A name reads
+      <code>domain.intent</code>.
+    </ng-container>
+    <ui-stack uiSpacing="regular">
+      <div class="foundation__filter">
+        <ui-search-field
+          uiPlaceholder="Filter the icon names"
+          uiLabel="Filter the icon names"
+          uiClearLabel="Clear the filter"
+          uiIcon="action.filter"
+          [uiValue]="query()"
+          (uiInput)="query.set($event)"
+        />
+        <p class="foundation__count" aria-live="polite">
+          {{ icons().length }} of {{ iconCount }} names
+        </p>
+      </div>
+      <ul class="foundation__icons">
+        @for (name of icons(); track name) {
+        <li class="foundation__icon">
+          <ui-icon [uiName]="name" class="foundation__glyph" />
+          <code>{{ name }}</code>
+        </li>
+        }
+      </ul>
+    </ui-stack>
+  </sc-section>
+  } @if (page.tables.length > 0) {
+  <sc-section scTitle="Specifications">
+    <ui-stack uiSpacing="loose">
+      @for (table of page.tables; track table.title) {
+      <div class="foundation__table">
+        <h3 class="foundation__subhead">{{ table.title }}</h3>
+        <p class="foundation__about">
+          <sc-inline [scText]="table.about" />
+        </p>
+        <sc-token-table
+          [scGroup]="table.group"
+          [scPreview]="table.preview"
+          [scOnly]="table.only ?? null"
+          [scLabel]="table.title"
+        />
+      </div>
+      }
+    </ui-stack>
+  </sc-section>
+  } }
+</sc-page>

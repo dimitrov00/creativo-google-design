@@ -1,17 +1,56 @@
 <sc-page scTitle="Segmented Control">
   <ng-container scLede>
-    <code>ui-segmented-control</code> — SwiftUI's <code>Picker</code> in
-    <code>.segmented</code> style, UISegmentedControl. A filled track of equal
-    segments on a capsule track; the chosen one is a raised pill that glides
-    between slots. One shape everywhere, as iOS 26 draws it. For two to five
-    short, mutually exclusive answers worth seeing at once. A
-    <code>role="radiogroup"</code>: one tab stop, the arrows move the choice.
+    <code>ui-segmented-control</code> matches SwiftUI's <code>Picker</code> in
+    <code>.segmented</code> style, and UISegmentedControl. Equal segments sit on
+    a filled capsule track, and the chosen one is a raised pill that glides
+    between slots: one shape everywhere, as iOS 26 draws it. It is a
+    <code>role="radiogroup"</code> with one tab stop, and the arrows move the
+    choice.
   </ng-container>
+
+  <sc-anatomy
+    scHero
+    [scParts]="anatomyParts"
+    [scMeasures]="anatomyMeasures"
+    [scZoom]="2"
+    scWidth="17rem"
+  >
+    <ui-segmented-control
+      [uiSegments]="scopes"
+      [uiSelectedId]="scope()"
+      uiLabel="Scope"
+    />
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Offer two to five short answers.">
+        The control is for short, mutually exclusive answers that are all worth
+        seeing at once.
+      </sc-practice>
+      <sc-practice scLead="Keep icon-only segments for views.">
+        Icon-only segments are the pill that toggles a view, with the words kept
+        as each segment's accessible name. Things that need naming, like shops,
+        are rows or tiles.
+      </sc-practice>
+      <sc-practice scLead="Frost the control over a map or a picture.">
+        <code>uiMaterial="thick"</code> on the host reads solid over busy tiles.
+        The track keeps only its quiet film over the material.
+      </sc-practice>
+      <sc-practice
+        scLead="Reach for ui-choice-tiles when an option has a second line."
+      >
+        Options with a second line are <code>ui-choice-tiles</code>, and a long
+        list is <code>ui-choice-menu</code>.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
 
   <sc-demo scTitle="Anatomy">
     <ng-container scAbout>
       Three scopes, the chosen one raised. Tap or arrow through them and watch
-      the pill glide. The control hugs its segments; a consumer stretches it.
+      the pill glide. The control hugs its segments, and a consumer stretches
+      it.
     </ng-container>
     <ui-stack uiSpacing="comfortable" uiAlignment="center">
       <ui-segmented-control
@@ -21,7 +60,7 @@
         class="segmented__wide"
         (uiPicked)="scope.set($event)"
       />
-      <p uiText uiFont="caption" class="segmented__mono">
+      <p scCaption scLive>
         uiSegments · uiSelectedId="{{ scope() }}" · uiControlSize="small"
       </p>
     </ui-stack>
@@ -29,8 +68,9 @@
 
   <sc-demo scTitle="Sizes">
     <ng-container scAbout>
-      <code>small</code> is the 36px control, <code>regular</code> the 44px one
-      — the same two rungs every DS control stands on.
+      <code>small</code> is the 36px control and <code>regular</code> the 44px
+      one: two of the three rungs every control shares. There is no large
+      segmented control.
     </ng-container>
     <ui-stack uiSpacing="comfortable" uiAlignment="center">
       <ui-segmented-control
@@ -55,9 +95,9 @@
   <sc-demo scTitle="Over a map or a picture">
     <ng-container scAbout>
       <code>uiMaterial="thick"</code> on the host frosts the control for riding
-      over busy tiles (thick reads solid; the owner's ruling for maps). The
-      track keeps only its quiet film over the material — the glass button's
-      recipe. This is the visit sheet's shop chooser, floating on the map.
+      over busy tiles: thick reads solid, and it is the material for maps. The
+      track keeps only its quiet film over the material, the glass button's
+      recipe. Here it chooses among a map's shops, floating on the map.
     </ng-container>
     <div class="segmented__media">
       <ui-segmented-control
@@ -73,9 +113,10 @@
 
   <sc-demo scTitle="The view pill">
     <ng-container scAbout>
-      Icon-only segments — the toolbar PILL that toggles a view (map, list,
-      grid). The words stay as each segment's accessible name. For views only —
-      never for things that need naming, like shops: those are rows or tiles.
+      Icon-only segments make the toolbar pill that toggles a view (map, list,
+      grid). The words stay as each segment's accessible name. Drop the words
+      only for views, whose glyphs everyone knows; anything that needs naming,
+      like the shops above, keeps its words.
     </ng-container>
     <ui-stack uiSpacing="comfortable" uiAlignment="center">
       <ui-segmented-control
@@ -84,9 +125,7 @@
         uiLabel="View"
         (uiPicked)="view.set($event)"
       />
-      <p uiText uiFont="caption" class="segmented__mono">
-        iconOnly · view="{{ view() }}"
-      </p>
+      <p scCaption scLive>iconOnly · view="{{ view() }}"</p>
     </ui-stack>
   </sc-demo>
 

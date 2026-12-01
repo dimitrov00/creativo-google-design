@@ -1,0 +1,266 @@
+<sc-page scTitle="Toast">
+  <ng-container scLede>
+    <code>ui-toast</code> is a transient receipt docked at the bottom of the
+    screen: one sentence that says what just happened, at most one action (the
+    way back) and a timed dismiss. Assistive technology announces it and it
+    never takes focus. It is the iOS Undo banner and Material's snackbar,
+    narrowed to what this app needs. A message that stays in the page is
+    <code>ui-notice</code>, and a question that must be answered before anything
+    else is <code>ui-alert</code>.
+  </ng-container>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Keep the toast mounted and flip uiPresented.">
+        The host is the live region. It is on the page from the first render,
+        empty, and the sentence arrives into it. A toast inside an
+        <code>&#64;if</code> is a region born full, and screen readers announce
+        those unreliably.
+      </sc-practice>
+      <sc-practice scLead="Show one toast per page.">
+        A second message replaces the first and restarts the clock. Stacked undo
+        banners are how someone undoes the wrong thing.
+      </sc-practice>
+      <sc-practice scLead="Say it in one sentence, with one action at most.">
+        The label holds two lines: a toast is a sentence, and a paragraph is a
+        sheet. The one action is the way back. Its weight sets it apart from the
+        sentence and from the quiet dismiss control.
+      </sc-practice>
+      <sc-practice scLead="Give a toast with an action its full eight seconds.">
+        The default <code>uiDuration</code> is the WCAG enough-time floor for a
+        one-word action. The clock pauses while a pointer is over the toast or
+        focus is inside it, and runs on with what was left.
+      </sc-practice>
+      <sc-practice scLead="Keep the assertive voice for a refusal.">
+        The default, <code>polite</code>, is a receipt: a reader hears it after
+        what it is saying. <code>assertive</code> is a refusal that has to
+        interrupt.
+      </sc-practice>
+      <sc-practice scLead="Reach for a notice when the message stays.">
+        A toast is gone in seconds. A message that stays in the page is
+        <code>ui-notice</code>, and a question that must be answered before
+        anything else is <code>ui-alert</code>.
+      </sc-practice>
+      <sc-practice scLead="Print a failed call's reference in full.">
+        <code>ui-reference</code> is the one line a failed call leaves for a
+        report. <code>uiLabel</code> is the line as printed, the consumer's
+        words with the id in them, and <code>uiValue</code> is the id alone,
+        which is what a tap copies. The id may wrap anywhere: a reference cut to
+        an ellipsis is one nobody can quote.
+      </sc-practice>
+      <sc-practice scLead="Stand the reference beside the sentence, not in it.">
+        The line is a sibling of the refusal's sentence, and the consumer
+        decides whether there is a line at all: with no id there is none. It is
+        drawn quiet, in secondary ink and the mono cut, because it is for the
+        report and not the next step.
+      </sc-practice>
+      <sc-practice scLead="Let the reference say that the copy landed.">
+        Once the id is on the clipboard the line says so in a polite status
+        region, in the words of <code>uiCopiedText</code>. The region is there
+        from the first render, so assistive technology hears the confirmation
+        when it arrives. Where the platform has no clipboard nothing is said,
+        and the line stays there to read.
+      </sc-practice>
+      <sc-practice
+        scLead="Turn uiAnnounce off inside a host that is a live region."
+      >
+        A status region nested in another is read inconsistently: twice, or as
+        the outer one only. The toast is a live region already, so it turns the
+        line's own region off and announces the confirmation itself.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
+
+  <sc-demo scTitle="Usage">
+    <ng-container scAbout>
+      A receipt. The consumer flips <code>uiPresented</code> and listens for
+      <code>(uiDismissed)</code>, which fires when the clock runs out and when
+      the dismiss control is pressed. The ring round that control is the clock:
+      it drains over <code>uiDuration</code> and holds while a pointer is over
+      the toast or focus is inside it. <code>uiDismissLabel</code> names the
+      control and is required. The toast docks at the bottom centre; a page with
+      a docked bar of its own lifts it with <code>--ui-toast-clearance</code>.
+    </ng-container>
+    <button
+      type="button"
+      uiButton
+      uiButtonStyle="bordered"
+      uiTint="neutral"
+      (click)="shown.set('saved')"
+    >
+      Save
+    </button>
+    <ui-toast
+      [uiPresented]="shown() === 'saved'"
+      uiLabel="Working hours saved"
+      uiDismissLabel="Close"
+      (uiDismissed)="shown.set(null)"
+    />
+  </sc-demo>
+
+  <sc-demo scTitle="With an action">
+    <ng-container scAbout>
+      <code>uiActionLabel</code> adds the one action, the way back from what
+      just happened, and <code>(uiAction)</code> reports it. The toast only
+      asks: the consumer undoes the change and drops <code>uiPresented</code>.
+    </ng-container>
+    <ui-stack uiSpacing="comfortable" uiAlignment="leading">
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="bordered"
+        uiTint="neutral"
+        (click)="arrived.set(true); shown.set('arrived')"
+      >
+        Arrived
+      </button>
+      <p scCaption scLive>arrived: {{ arrived() }}</p>
+    </ui-stack>
+    <ui-toast
+      [uiPresented]="shown() === 'arrived'"
+      uiLabel="Marked as arrived"
+      uiActionLabel="Undo"
+      uiDismissLabel="Close"
+      (uiAction)="arrived.set(false); shown.set(null)"
+      (uiDismissed)="shown.set(null)"
+    />
+  </sc-demo>
+
+  <sc-demo scTitle="A replaced message">
+    <ng-container scAbout>
+      A page mounts one toast and gives it every message. Press one stamp, then
+      another inside its eight seconds: the new sentence takes the place of the
+      old one and the clock starts again. Nothing stacks. This page mounts a
+      toast in each demo so that each shows its own markup, and presents one at
+      a time.
+    </ng-container>
+    <ui-stack uiAxis="horizontal" uiSpacing="compact" uiAlignment="center">
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="bordered"
+        uiTint="neutral"
+        (click)="stamp.set('Marked as arrived'); shown.set('stamp')"
+      >
+        Arrived
+      </button>
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="bordered"
+        uiTint="neutral"
+        (click)="stamp.set('Marked as done'); shown.set('stamp')"
+      >
+        Done
+      </button>
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="bordered"
+        uiTint="neutral"
+        (click)="stamp.set('Marked as no-show'); shown.set('stamp')"
+      >
+        No-show
+      </button>
+    </ui-stack>
+    <ui-toast
+      [uiPresented]="shown() === 'stamp'"
+      [uiLabel]="stamp()"
+      uiActionLabel="Undo"
+      uiDismissLabel="Close"
+      (uiAction)="shown.set(null)"
+      (uiDismissed)="shown.set(null)"
+    />
+  </sc-demo>
+
+  <sc-demo scTitle="No clock">
+    <ng-container scAbout>
+      <code>uiDuration</code> is in milliseconds, 8000 by default. At
+      <code>0</code> the toast runs no clock: it stays until it is dismissed or
+      its action is taken, and the ring draws no arc. It is for a sentence that
+      must not leave by itself.
+    </ng-container>
+    <button
+      type="button"
+      uiButton
+      uiButtonStyle="bordered"
+      uiTint="neutral"
+      (click)="shown.set('roles')"
+    >
+      Save roles
+    </button>
+    <ui-toast
+      [uiPresented]="shown() === 'roles'"
+      uiLabel="Roles saved. They apply from the next sign-in."
+      uiDismissLabel="Close"
+      [uiDuration]="0"
+      (uiDismissed)="shown.set(null)"
+    />
+  </sc-demo>
+
+  <sc-demo scTitle="A refusal and its reference">
+    <ng-container scAbout>
+      <code>uiAnnounce="assertive"</code> makes the host a
+      <code>role="alert"</code>, for a refusal that has to interrupt. A toast
+      that carries a failed call's sentence may carry its id too:
+      <code>uiReferenceValue</code> is the id, <code>uiReferenceText</code> the
+      line as printed and <code>uiReferenceCopiedText</code> what is announced
+      once a tap has copied it. With no value there is no line.
+    </ng-container>
+    <button
+      type="button"
+      uiButton
+      uiButtonStyle="bordered"
+      uiTint="neutral"
+      (click)="shown.set('refused')"
+    >
+      Book 10:30
+    </button>
+    <ui-toast
+      [uiPresented]="shown() === 'refused'"
+      uiLabel="That time is already taken."
+      uiDismissLabel="Close"
+      uiAnnounce="assertive"
+      uiReferenceValue="Q7K2M9X4T8R3W6Y1"
+      uiReferenceText="Reference: Q7K2M9X4T8R3W6Y1"
+      uiReferenceCopiedText="Reference copied."
+      (uiDismissed)="shown.set(null)"
+    />
+  </sc-demo>
+
+  <sc-demo scTitle="A reference on its own">
+    <ng-container scAbout>
+      Outside a toast the line is <code>ui-reference</code> itself, under the
+      sentence of a call that failed in the page: a booking the server refused,
+      a cancellation that did not go through. <code>uiLabel</code> is the line
+      as printed and <code>uiValue</code> the id a tap copies. Once the id is on
+      the clipboard, <code>uiCopiedText</code> is said under the line, and a new
+      value starts unconfirmed. The line is drawn 24 tall and pressed at 44: an
+      invisible area round it makes up the difference. A host that stacks it
+      close under something moves where that area starts with
+      <code>--ui-reference-target-start</code>, as the toast does.
+    </ng-container>
+    <ui-stack uiSpacing="compact" uiAlignment="leading">
+      <p uiText uiFont="footnote" uiForegroundStyle="destructive" role="alert">
+        That time is already taken.
+      </p>
+      <ui-reference
+        uiLabel="Reference: Q7K2M9X4T8R3W6Y1"
+        uiValue="Q7K2M9X4T8R3W6Y1"
+        uiCopiedText="Reference copied."
+      />
+    </ui-stack>
+  </sc-demo>
+
+  <sc-section scTitle="Keyboard">
+    <ng-container scAbout>
+      The toast never takes focus: a toast that grabbed it would interrupt the
+      tap sequence it is confirming. By Tab its buttons are the whole page away,
+      so the action also answers the platform's undo key, and says so to
+      assistive technology with <code>aria-keyshortcuts</code>. Focus that does
+      walk into the toast holds the clock, and after the action or the dismiss
+      it goes back to where it came from.
+    </ng-container>
+    <sc-keys [scKeys]="keys" scLabel="Toast keys" />
+  </sc-section>
+</sc-page>

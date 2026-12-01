@@ -1,0 +1,8 @@
+:host {
+  display: block;
+}
+
+/* A phone's content column (390 − 2 × 16): the width the shop list has. */
+.status-indicator__column {
+  max-inline-size: calc(var(--sys-space-unit) * 90);
+}

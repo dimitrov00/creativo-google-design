@@ -1,19 +1,60 @@
 <sc-page scTitle="Pass card">
   <ng-container scLede>
-    <code>ui-pass-card</code>: what a client holds with the shop, drawn as the
-    card in their wallet. A solid accent field with the balance as its one
-    display figure, over a white foot with the holder in ordinary ink, inside
-    one radius. One per page, and the page's one orange slab. Static: a
-    <code>group</code> with one name (<code>uiLabel</code>). Slots:
-    <code>[uiPassMark]</code>, <code>[uiPassBadge]</code>.
+    The solid accent field of <code>ui-pass-card</code> carries the balance as
+    its one display figure, over a white foot with the holder in ordinary ink,
+    inside one radius. Use one per page: it is the page's one orange slab. It is
+    static: its field is one image with one name (<code>uiLabel</code>), and its
+    slots are <code>[uiPassMark]</code> and <code>[uiPassBadge]</code>.
   </ng-container>
+
+  <sc-anatomy
+    scHero
+    [scParts]="anatomyParts"
+    [scMeasures]="anatomyMeasures"
+    [scZoom]="1.1"
+    scWidth="22rem"
+  >
+    <ui-pass-card
+      uiFigure="371"
+      uiUnit="points"
+      uiHolder="Georgi Petrov"
+      uiDetail="Client since March 2025"
+      uiLabel="Loyalty card: Georgi Petrov, Gold, 371 points"
+    >
+      <ui-logo uiPassMark />
+      <span uiPassBadge uiBadge [uiOnMedia]="true" uiIcon="loyalty.tier"
+        >Gold</span
+      >
+    </ui-pass-card>
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Show one pass on a page.">
+        The card is the page's one orange slab.
+      </sc-practice>
+      <sc-practice scLead="Give the card a column to stand in.">
+        The card measures itself and is as wide as its column: a block, a stack,
+        a grid cell. It is never sized by its own content, and a consumer with a
+        wide column caps it.
+      </sc-practice>
+      <sc-practice scLead="Give the whole card one accessible name.">
+        <code>uiLabel</code> is the one accessible name, in the consumer's
+        words. The field and the holder's lines are presentational inside it.
+      </sc-practice>
+      <sc-practice scLead="Pass a state line only when it says something.">
+        <code>uiState</code> is for points that expire, a debt or a freeze. The
+        name does not carry it, so a screen reader hears it after the name.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
 
   <sc-demo scTitle="The pass">
     <ng-container scAbout>
       On a 390 pt phone the card is 355 wide and an ISO card tall (1.586): the
       field takes 62 % of the height, the foot 38 %. Only display sizes stand on
       the orange: the figure at 36/800 and its unit at 20/700, on one baseline.
-      The mark is the shop's <code>ui-logo</code>; the ONE plate is a
+      The mark is the shop's <code>ui-logo</code>; the one plate is a
       <code>span[uiBadge]</code> with <code>uiOnMedia</code>, the tier.
     </ng-container>
     <ui-stack uiSpacing="compact" uiAlignment="stretch">
@@ -32,7 +73,7 @@
           >
         </ui-pass-card>
       </div>
-      <p uiText [uiFont]="'caption'" class="pass-card__mono">
+      <p scCaption>
         on a 390 pt sheet: 355 × 224 · field 139 · foot 85 · radius prominent ·
         figure largeTitle · unit title3 700 · holder callout 600 · detail
         footnote
@@ -43,11 +84,10 @@
   <sc-demo scTitle="With a state line">
     <ng-container scAbout>
       <code>uiState</code> trails on the holder's baseline, in primary ink at
-      12/500. It is there only when it says something: points that expire, a
-      debt, a freeze. It is the one part of the card a screen reader hears after
-      the name, because the name does not carry it. Only the holder decides
-      whether the two share a line: the quiet line runs under both, however long
-      its month.
+      12/500, only when it says something: points that expire, a debt, a freeze.
+      It is the one part of the card a screen reader hears after the name,
+      because the name does not carry it. Only the holder decides whether the
+      two share a line: the quiet line runs under both, however long its month.
     </ng-container>
     <ui-stack uiSpacing="compact" uiAlignment="stretch">
       <div class="pass-card__sheet">
@@ -78,16 +118,14 @@
           >
         </ui-pass-card>
       </div>
-      <p uiText [uiFont]="'caption'" class="pass-card__mono">
-        state footnote 500 · primary ink · on the holder's line
-      </p>
+      <p scCaption>state footnote 500 · primary ink · on the holder's line</p>
     </ui-stack>
   </sc-demo>
 
   <sc-demo scTitle="Frozen">
     <ng-container scAbout>
-      A paused client. <code>uiFrozen</code> desaturates the FIELD and changes
-      nothing else: the values are never zeroed, the foot is ink on white
+      For a paused client, <code>uiFrozen</code> desaturates the field and
+      changes nothing else: values are never zeroed, the foot is ink on white
       already, and the consumer's state line says why.
     </ng-container>
     <ui-stack uiSpacing="compact" uiAlignment="stretch">
@@ -118,7 +156,7 @@
         >
           {{ frozen() ? 'Thaw' : 'Freeze' }}
         </button>
-        <p uiText [uiFont]="'caption'" class="pass-card__mono">
+        <p scCaption scLive>
           uiFrozen={{ frozen() }} · filter: saturate(0.35) on the field
         </p>
       </ui-stack>
@@ -147,7 +185,7 @@
           >
         </ui-pass-card>
       </div>
-      <p uiText [uiFont]="'caption'" class="pass-card__mono">
+      <p scCaption>
         field 139, as ever · the foot grows · the state under the quiet line
       </p>
     </ui-stack>
@@ -155,8 +193,8 @@
 
   <sc-demo scTitle="Owing points">
     <ng-container scAbout>
-      A balance under zero keeps its sign on the figure (the typographic minus),
-      and the state line says what is owed. Primary ink, never red: the sign
+      A balance under zero keeps its sign on the figure (the typographic minus).
+      The state line says what is owed. Ink is primary, never red: the sign
       carries the direction.
     </ng-container>
     <ui-stack uiSpacing="compact" uiAlignment="stretch">
@@ -180,9 +218,9 @@
 
   <sc-demo scTitle="At 330">
     <ng-container scAbout>
-      The narrowest phone: the card is 295 wide, the field 115, the foot 71 at
-      the least. The drawing is the same drawing (the discs are measured in the
-      card's own width), the balance keeps the leading 60 %, and the foot is one
+      On the narrowest phone the card is 295 wide, the field 115, the foot 71 at
+      the least. The drawing is the same (the discs are measured in the card's
+      own width), the balance keeps the leading 60 %, and the foot is one
       column: the state always sits under the quiet line.
     </ng-container>
     <ui-stack uiSpacing="compact" uiAlignment="stretch">
@@ -225,7 +263,7 @@
           >
         </ui-pass-card>
       </div>
-      <p uiText [uiFont]="'caption'" class="pass-card__mono">
+      <p scCaption>
         on a 330 pt sheet: 295 × 186 · a state line grows the foot · a balance
         past the leading 60 % puts its unit under the figure
       </p>
@@ -234,9 +272,9 @@
 
   <sc-demo scTitle="What a flag takes off">
     <ng-container scAbout>
-      A part that has nothing to say is absent, and the card keeps its form:
-      without a plate the figure stays where every other card has it; with the
-      points off the tier's count is the figure; a client with no worked visit
+      A part that has nothing to say is absent, and the card keeps its form.
+      Without a plate the figure stays where every other card has it; with the
+      points off the tier's count is the figure. A client with no worked visit
       has no quiet line yet.
     </ng-container>
     <div class="pass-card__sheet">
@@ -257,9 +295,7 @@
           >
           }
         </ui-pass-card>
-        <p uiText [uiFont]="'caption'" class="pass-card__mono">
-          {{ pass.caption }}
-        </p>
+        <p scCaption>{{ pass.caption }}</p>
       </ui-stack>
       }
     </div>
@@ -268,11 +304,11 @@
   <sc-demo scTitle="In a wide column, and the hooks">
     <ng-container scAbout>
       The card is as wide as its column; a consumer with a wide one caps it (the
-      dialog keeps 355). Four custom properties, each read with its default
-      where it is used, so they may be set on the card or above it:
+      dialog keeps 355). Four custom properties are read with their defaults
+      where used, so they may be set on the card or above it:
       <code>--ui-pass-card-surface</code>, <code>--ui-pass-card-ink</code>,
-      <code>--ui-pass-card-foot</code>, <code>--ui-pass-card-motif</code>.
-      Below, the same card on an ink field.
+      <code>--ui-pass-card-foot</code>, <code>--ui-pass-card-motif</code>. Below
+      is the same card on an ink field.
     </ng-container>
     <ui-stack uiSpacing="compact" uiAlignment="stretch">
       <div class="pass-card__wide">
@@ -303,7 +339,7 @@
           >
         </ui-pass-card>
       </div>
-      <p uiText [uiFont]="'caption'" class="pass-card__mono">
+      <p scCaption>
         max-inline-size 355, the consumer's · --ui-pass-card-surface:
         media-canvas · --ui-pass-card-motif: the accent at 40 %
       </p>

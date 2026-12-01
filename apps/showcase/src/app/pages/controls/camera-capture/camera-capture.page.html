@@ -1,0 +1,247 @@
+<sc-page scTitle="Camera capture">
+  <ng-container scLede>
+    <code>ui-camera-capture</code> is a viewfinder that takes one picture. What
+    the frame shows is what the shutter takes: the picture is cropped to the
+    frame's own shape and handed over as a JPEG. The camera is asked for when
+    the view is up, never before, and a refusal is said in words. The shutter is
+    the host's own button, so the viewfinder carries no control. Reading a QR
+    code or a barcode is <code>ui-code-scanner</code>.
+  </ng-container>
+
+  <sc-anatomy
+    scHero
+    [scParts]="anatomyParts"
+    [scMeasures]="anatomyMeasures"
+    [scZoom]="1"
+    scWidth="14rem"
+  >
+    <ui-camera-capture
+      crCameraStandIn="picture"
+      uiStarting="Starting the camera…"
+      uiReady="Frame it and shoot."
+      uiDenied="No access to the camera. Allow it in the settings, or upload from the phone."
+      uiUnsupported="No camera here — upload from the phone."
+    />
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice
+        scLead="Render the viewfinder when the person asks for the camera."
+      >
+        The element asks for the camera as soon as its view is up, never before:
+        at the moment of use, in context. A host renders it in answer to a
+        press, not ahead of one.
+      </sc-practice>
+      <sc-practice scLead="Keep the shutter in the host.">
+        The viewfinder carries no control of its own under the thumb. A button
+        in the host's dock calls <code>shoot()</code>, and
+        <code>ready()</code> says whether the shutter would take a picture now.
+      </sc-practice>
+      <sc-practice scLead="Say every state in the host's words.">
+        <code>uiStarting</code>, <code>uiReady</code>, <code>uiDenied</code> and
+        <code>uiUnsupported</code> are the lines printed under the frame. The
+        video is hidden from a screen reader: it has no words, and the line
+        under it is a polite status region that says what the viewfinder is
+        doing.
+      </sc-practice>
+      <sc-practice scLead="Keep another way in.">
+        A refusal is said in words, and the host keeps its other way in: a
+        button that uploads a picture from the device can take the shutter's
+        place while the camera cannot be had.
+      </sc-practice>
+      <sc-practice scLead="Expect one picture.">
+        <code>uiCaptured</code> hands the JPEG over once, and the camera is
+        released with it. <code>shoot()</code> answers <code>false</code> when
+        there is nothing to take yet.
+      </sc-practice>
+      <sc-practice scLead="Tell a missing camera from a refusal.">
+        <code>denied</code> is a person or the page's policy saying no. A camera
+        that is not there to ask, or one that goes away under the view, is
+        <code>unsupported</code>: <code>denied</code> would blame a person who
+        refused nothing. The frozen last frame is taken down with it.
+      </sc-practice>
+      <sc-practice scLead="Drive it with a double in tests.">
+        The camera comes through one token, <code>CAMERA_MEDIA</code>, which
+        <code>ui-code-scanner</code> shares. A test drives either viewfinder
+        with a double, and a host swaps the source once for both.
+      </sc-practice>
+      <sc-practice scLead="Reach for ui-code-scanner to read a code.">
+        This element takes a picture. Reading a QR code or a barcode is
+        <code>ui-code-scanner</code>.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
+
+  <sc-demo scTitle="Usage">
+    <ng-container scAbout>
+      The host renders the element when the person asks for the camera, gives it
+      the four lines and listens to two outputs. The view starts in
+      <code>starting</code>, and <code>(uiStateChange)</code> reports
+      <code>ready</code>, <code>denied</code>, <code>unsupported</code> and
+      <code>done</code>: that is how the host's shutter knows when it can fire.
+      The shutter calls <code>shoot()</code> on the element, and
+      <code>(uiCaptured)</code> hands the picture over as a JPEG
+      <code>Blob</code>, once. This site asks no reader for a camera: the
+      samples on this page hand the element a stand-in through
+      <code>CAMERA_MEDIA</code>, the way its own specs drive it with a double.
+      The <code>crCameraStandIn</code> attribute is that stand-in and is not
+      part of the element.
+    </ng-container>
+    <ui-stack
+      uiSpacing="comfortable"
+      uiAlignment="center"
+      class="camera-capture__column"
+    >
+      @if (taking()) {
+      <ui-camera-capture
+        #camera
+        crCameraStandIn="picture"
+        class="camera-capture__frame"
+        uiStarting="Starting the camera…"
+        uiReady="Frame it and shoot."
+        uiDenied="No access to the camera. Allow it in the settings, or upload from the phone."
+        uiUnsupported="No camera here — upload from the phone."
+        (uiStateChange)="state.set($event)"
+        (uiCaptured)="keep($event)"
+      />
+      @if (state() === 'denied' || state() === 'unsupported') {
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="bordered"
+        uiTint="neutral"
+        uiControlSize="large"
+        (click)="taking.set(false)"
+      >
+        <ui-icon uiName="media.library" />
+        <span>From this device</span>
+      </button>
+      } @else {
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="borderedProminent"
+        uiControlSize="large"
+        [uiIconOnly]="true"
+        [disabled]="state() !== 'ready'"
+        aria-label="Take the photo"
+        (click)="camera.shoot()"
+      >
+        <ui-icon uiName="media.camera" />
+      </button>
+      } } @else { @if (picture(); as src) {
+      <ui-async-image
+        class="camera-capture__frame"
+        [uiSrc]="src"
+        uiAlt="Photo"
+        uiRatio="3 / 4"
+      />
+      }
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="bordered"
+        uiTint="neutral"
+        (click)="open()"
+      >
+        <ui-icon uiName="media.camera" />
+        <span>Add a photo</span>
+      </button>
+      }
+      <p scCaption scLive>
+        state: {{ state() ?? 'not open' }} · uiCaptured: {{ taken() }}
+      </p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="States">
+    <ng-container scAbout>
+      One line per state, each the host's own. While the camera has not
+      answered, the view is <code>starting</code> and the frame is black, so the
+      block reads as a camera and not as a hole. <code>ready</code> shows the
+      live picture. <code>denied</code> and <code>unsupported</code> print their
+      line in the primary ink, where the other two are secondary. The element
+      stamps the state on its host as <code>data-state</code>. Once the picture
+      is taken the state is <code>done</code> and the line stays the ready one.
+    </ng-container>
+    <sc-figures class="camera-capture__figures">
+      <sc-figure scCaption="Starting" scCode='data-state="starting"'>
+        <ui-camera-capture
+          crCameraStandIn="waiting"
+          class="camera-capture__small"
+          uiStarting="Starting the camera…"
+          uiReady="Frame it and shoot."
+          uiDenied="No access to the camera. Allow it in the settings, or upload from the phone."
+          uiUnsupported="No camera here — upload from the phone."
+        />
+      </sc-figure>
+      <sc-figure scCaption="Ready" scCode='data-state="ready"'>
+        <ui-camera-capture
+          crCameraStandIn="picture"
+          class="camera-capture__small"
+          uiStarting="Starting the camera…"
+          uiReady="Frame it and shoot."
+          uiDenied="No access to the camera. Allow it in the settings, or upload from the phone."
+          uiUnsupported="No camera here — upload from the phone."
+        />
+      </sc-figure>
+      <sc-figure scCaption="Denied" scCode='data-state="denied"'>
+        <ui-camera-capture
+          crCameraStandIn="refused"
+          class="camera-capture__small"
+          uiStarting="Starting the camera…"
+          uiReady="Frame it and shoot."
+          uiDenied="No access to the camera. Allow it in the settings, or upload from the phone."
+          uiUnsupported="No camera here — upload from the phone."
+        />
+      </sc-figure>
+      <sc-figure scCaption="Unsupported" scCode='data-state="unsupported"'>
+        <ui-camera-capture
+          crCameraStandIn="missing"
+          class="camera-capture__small"
+          uiStarting="Starting the camera…"
+          uiReady="Frame it and shoot."
+          uiDenied="No access to the camera. Allow it in the settings, or upload from the phone."
+          uiUnsupported="No camera here — upload from the phone."
+        />
+      </sc-figure>
+    </sc-figures>
+  </sc-demo>
+
+  <sc-demo scTitle="The picture's shape">
+    <ng-container scAbout>
+      <code>uiRatio</code> is the picture's shape as width over height, 3 to 4
+      by default. The viewfinder takes that shape, and the shutter takes the
+      largest box of that shape inside the camera's frame, centred, at the
+      camera's own resolution: what the frame shows is what is taken.
+      <code>uiQuality</code> is the JPEG quality of the picture, 0.92 by
+      default.
+    </ng-container>
+    <sc-figures class="camera-capture__figures">
+      <sc-figure scCaption="3 to 4, the default" scCode='[uiRatio]="3 / 4"'>
+        <ui-camera-capture
+          crCameraStandIn="picture"
+          class="camera-capture__small"
+          uiReady="Frame it and shoot."
+        />
+      </sc-figure>
+      <sc-figure scCaption="Square" scCode='[uiRatio]="1"'>
+        <ui-camera-capture
+          crCameraStandIn="picture"
+          class="camera-capture__small"
+          [uiRatio]="1"
+          uiReady="Frame it and shoot."
+        />
+      </sc-figure>
+      <sc-figure scCaption="4 to 3" scCode='[uiRatio]="4 / 3"'>
+        <ui-camera-capture
+          crCameraStandIn="picture"
+          class="camera-capture__small"
+          [uiRatio]="4 / 3"
+          uiReady="Frame it and shoot."
+        />
+      </sc-figure>
+    </sc-figures>
+  </sc-demo>
+</sc-page>

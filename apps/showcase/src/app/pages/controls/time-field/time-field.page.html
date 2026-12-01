@@ -1,0 +1,204 @@
+<sc-page scTitle="Time field">
+  <ng-container scLede>
+    <code>ui-time-field</code> is a time of day as <code>HH:mm</code>, picked
+    with the platform's own time picker behind a face the design system draws.
+    It matches SwiftUI's <code>DatePicker</code> with
+    <code>displayedComponents: .hourAndMinute</code>. The native
+    <code>input[type=time]</code> stays, for the wheel on iOS and the dial on
+    Android, but it is transparent and lies over the face: the value in tabular
+    figures and the clock glyph, the same on every engine. Like the unit field,
+    it paints no surface of its own. A length of time in minutes is
+    <code>ui-unit-field</code>.
+  </ng-container>
+
+  <sc-anatomy
+    scHero
+    [scParts]="anatomyParts"
+    [scMeasures]="anatomyMeasures"
+    [scZoom]="3"
+  >
+    <span class="time-field__pill">
+      <ui-time-field uiValue="09:30" uiLabel="Start" />
+    </span>
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Use it for a time of day that is picked.">
+        The picker is the platform's, so a phone gets its wheel or its dial. A
+        length of time is a typed figure: <code>ui-unit-field</code> with a unit
+        of minutes.
+      </sc-practice>
+      <sc-practice scLead="Reach for this element, not a styled native input.">
+        A native time input renders as each engine pleases, and none of them can
+        be told what a value looks like in this design system. The element keeps
+        the native control for its picker and owns the face.
+      </sc-practice>
+      <sc-practice scLead="Hold the value as HH:mm.">
+        <code>uiValue</code> is the owner's, as <code>HH:mm</code> or empty. An
+        empty field draws <code>––:––</code>.
+      </sc-practice>
+      <sc-practice scLead="Take the value on every report.">
+        The field reports what the picker produced on every
+        <code>input</code> as well as on <code>change</code>. A field that
+        commits only when it is left makes the tap that reaches for the save
+        button the tap that creates the value.
+      </sc-practice>
+      <sc-practice scLead="Set the picker's grain with uiStep.">
+        <code>uiStep</code> is in seconds, and five minutes unless the owner
+        says otherwise.
+      </sc-practice>
+      <sc-practice scLead="Draw the surface, and the ring, around the field.">
+        The field's owner is the surface. Focus lands on a control nobody can
+        see, so the ring is drawn on the face. A pill that wraps the field sets
+        <code>--ui-field-ring: none</code> and rings itself, so the ring follows
+        the capsule the eye sees.
+      </sc-practice>
+      <sc-practice scLead="Name the field.">
+        A <code>&lt;label for&gt;</code> that points at <code>uiId</code> names
+        it, or <code>uiLabel</code> does where no label is printed. The face is
+        hidden from assistive technology: the native control says the value.
+      </sc-practice>
+      <sc-practice scLead="Leave the box at the small rung.">
+        Both values of <code>uiControlSize</code> keep the small rung's box, and
+        the native control reaches past the face to the 44 floor and across the
+        pill's padding, so the capsule's ends open the picker too.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
+
+  <sc-demo scTitle="Usage">
+    <ng-container scAbout>
+      The two ends of a block in a barber's day. Each row's words are a native
+      <code>&lt;label for&gt;</code> that names the field through
+      <code>uiId</code>, and the pill is the row's own. A tap anywhere on the
+      pill opens the platform's picker, and the page has the new time as soon as
+      the picker produces it.
+    </ng-container>
+    <ui-stack
+      uiSpacing="comfortable"
+      uiAlignment="stretch"
+      class="time-field__column"
+    >
+      <ui-list-group>
+        <ui-list-row uiSize="regular">
+          <label for="sc-time-field-from">From</label>
+          <span uiTrailing uiForegroundStyle="primary" class="time-field__pill">
+            <ui-time-field
+              uiId="sc-time-field-from"
+              [uiValue]="from()"
+              (uiValueChange)="from.set($event)"
+            />
+          </span>
+        </ui-list-row>
+        <ui-list-row uiSize="regular">
+          <label for="sc-time-field-to">To</label>
+          <span uiTrailing uiForegroundStyle="primary" class="time-field__pill">
+            <ui-time-field
+              uiId="sc-time-field-to"
+              [uiValue]="to()"
+              (uiValueChange)="to.set($event)"
+            />
+          </span>
+        </ui-list-row>
+      </ui-list-group>
+      <p scCaption scLive>from="{{ from() }}" · to="{{ to() }}"</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="A range in one row">
+    <ng-container scAbout>
+      A day's working hours are two fields in one row with a dash between them.
+      No label is printed, so each field is named by
+      <code>uiLabel</code>.
+    </ng-container>
+    <ui-stack
+      uiSpacing="comfortable"
+      uiAlignment="stretch"
+      class="time-field__column"
+    >
+      <ui-list-group>
+        <ui-list-row uiSize="regular">
+          <span class="time-field__range">
+            <span class="time-field__pill">
+              <ui-time-field
+                uiLabel="From"
+                [uiValue]="opens()"
+                (uiValueChange)="opens.set($event)"
+              />
+            </span>
+            <span aria-hidden="true">–</span>
+            <span class="time-field__pill">
+              <ui-time-field
+                uiLabel="To"
+                [uiValue]="closes()"
+                (uiValueChange)="closes.set($event)"
+              />
+            </span>
+          </span>
+        </ui-list-row>
+      </ui-list-group>
+      <p scCaption scLive>{{ opens() }} – {{ closes() }}</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="Empty">
+    <ng-container scAbout>
+      With no value the face draws <code>––:––</code>. Picking a time fills it.
+    </ng-container>
+    <sc-figures>
+      <sc-figure scCaption="Empty" scCode='uiValue=""'>
+        <span class="time-field__pill">
+          <ui-time-field
+            uiLabel="Start"
+            [uiValue]="unset()"
+            (uiValueChange)="unset.set($event)"
+          />
+        </span>
+      </sc-figure>
+      <sc-figure scCaption="A time" scCode='uiValue="14:30"'>
+        <span class="time-field__pill">
+          <ui-time-field
+            uiLabel="End"
+            [uiValue]="picked()"
+            (uiValueChange)="picked.set($event)"
+          />
+        </span>
+      </sc-figure>
+    </sc-figures>
+  </sc-demo>
+
+  <sc-demo scTitle="Grain and bounds">
+    <ng-container scAbout>
+      <code>uiStep</code> is the picker's grain in seconds: 300, five minutes,
+      by default, and here a quarter of an hour. <code>uiMin</code> and
+      <code>uiMax</code> are written to the native control as
+      <code>min</code> and <code>max</code>, as <code>HH:mm</code>.
+    </ng-container>
+    <ui-stack uiSpacing="comfortable" uiAlignment="center">
+      <span class="time-field__pill">
+        <ui-time-field
+          uiLabel="Start"
+          uiMin="09:00"
+          uiMax="20:00"
+          [uiStep]="900"
+          [uiValue]="bounded()"
+          (uiValueChange)="bounded.set($event)"
+        />
+      </span>
+      <p scCaption scLive>
+        uiValue="{{ bounded() }}" · uiStep=900 · uiMin="09:00" · uiMax="20:00"
+      </p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-section scTitle="Keyboard">
+    <ng-container scAbout>
+      The element handles no keys. The native time control takes focus in the
+      tab order and keeps the keys its engine gives a time input. Where the
+      engine has <code>showPicker()</code>, a click on the field opens the
+      picker outright. Focus is drawn on the face, or on the owner's pill when
+      the pill takes the ring over.
+    </ng-container>
+  </sc-section>
+</sc-page>

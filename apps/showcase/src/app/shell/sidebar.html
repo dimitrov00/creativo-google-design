@@ -1,0 +1,120 @@
+<div class="sc-side__filter">
+  <ui-search-field
+    uiPlaceholder="Filter"
+    uiLabel="Filter the navigation"
+    uiClearLabel="Clear the filter"
+    uiIcon="action.filter"
+    [uiValue]="query()"
+    (uiInput)="query.set($event)"
+  />
+</div>
+
+<nav class="sc-side__nav" aria-label="Design system">
+  @if (nodes().length > 0) {
+  <ul class="sc-side__list">
+    <ng-container
+      *ngTemplateOutlet="branch; context: { $implicit: nodes(), depth: 0 }"
+    />
+  </ul>
+  } @else {
+  <p
+    uiText
+    uiFont="footnote"
+    uiForegroundStyle="secondary"
+    class="sc-side__none"
+  >
+    No page answers to «{{ query() }}». Try the search, which also covers
+    elements without a page.
+  </p>
+  }
+</nav>
+
+<ng-template #branch let-rows let-depth="depth">
+  @for (node of rows; track node.id) {
+  <li>
+    <div
+      class="sc-side__row"
+      [style.--sc-depth]="depth"
+      [attr.data-current]="isCurrent(node) ? '' : null"
+      [attr.data-trail]="isOnTrail(node) ? '' : null"
+    >
+      @if (node.children.length === 0) {
+      <a
+        [routerLink]="node.path"
+        class="sc-side__link sc-side__link--page"
+        [attr.aria-current]="isCurrent(node) ? 'page' : null"
+        (click)="scNavigate.emit()"
+      >
+        <!-- The page's mark stands in the chevron's column, so it lines
+                 up under its chapter's own mark. -->
+        <span class="sc-side__lead" aria-hidden="true">
+          @if (node.icon; as mark) {
+          <ui-icon [uiName]="mark" class="sc-side__page-mark" />
+          }
+        </span>
+        <span class="sc-side__label">{{ node.label }}</span>
+      </a>
+      } @else if (node.path) {
+      <!-- A chapter with a page of its own: the chevron opens it, the
+               name goes to the page. -->
+      <button
+        type="button"
+        class="sc-side__lead sc-side__chevron"
+        [attr.aria-expanded]="isOpen(node)"
+        [attr.aria-controls]="'sc-side-' + node.id"
+        [attr.aria-label]="
+              (isOpen(node) ? 'Collapse ' : 'Expand ') + node.label
+            "
+        (click)="toggle(node)"
+      >
+        <ui-icon uiName="nav.disclosure" />
+      </button>
+      <a
+        [routerLink]="node.path"
+        class="sc-side__link sc-side__link--chapter"
+        [attr.aria-current]="isCurrent(node) ? 'page' : null"
+        (click)="scNavigate.emit()"
+      >
+        @if (node.icon; as mark) {
+        <ui-icon [uiName]="mark" class="sc-side__mark" />
+        }
+        <span class="sc-side__label">{{ node.label }}</span>
+      </a>
+      } @else {
+      <button
+        type="button"
+        class="sc-side__chapter"
+        [attr.aria-expanded]="isOpen(node)"
+        [attr.aria-controls]="'sc-side-' + node.id"
+        (click)="toggle(node)"
+      >
+        <span class="sc-side__lead sc-side__chevron" aria-hidden="true">
+          <ui-icon uiName="nav.disclosure" />
+        </span>
+        @if (node.icon; as mark) {
+        <ui-icon [uiName]="mark" class="sc-side__mark" />
+        }
+        <span class="sc-side__label">{{ node.label }}</span>
+      </button>
+      }
+    </div>
+    @if (node.children.length > 0) {
+    <div
+      class="sc-side__fold"
+      [id]="'sc-side-' + node.id"
+      [attr.data-open]="isOpen(node) ? '' : null"
+      [attr.inert]="isOpen(node) ? null : ''"
+    >
+      <ul class="sc-side__list">
+        <ng-container
+          *ngTemplateOutlet="
+                branch;
+                context: { $implicit: node.children, depth: depth + 1 }
+              "
+        />
+      </ul>
+    </div>
+    }
+  </li>
+  }
+</ng-template>

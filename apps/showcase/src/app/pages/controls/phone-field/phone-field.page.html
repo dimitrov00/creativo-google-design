@@ -1,23 +1,63 @@
 <sc-page scTitle="Phone Field">
   <ng-container scLede>
-    <code>ui-phone-field</code> — the one genuinely composite field: country
-    trigger (emoji flag + dial code) + tel input inside a single bordered frame,
-    with as-you-type national formatting (<code>PhoneSystem.formatDraft</code>,
-    snap-to-canonical on blur), a searchable country picker — anchored popover
-    on regular widths, bottom sheet on compact — and an E.164-only
-    <code>value</code> model that is non-null only while the draft is valid.
+    <code>ui-phone-field</code> is the one genuinely composite field: a country
+    trigger (emoji flag and dial code) and a tel input in a single bordered
+    frame. <code>PhoneSystem.formatDraft</code> formats the national number as
+    you type and snaps to canonical on blur. The searchable country picker is an
+    anchored popover on regular widths or a bottom sheet on compact, and the
+    E.164-only <code>value</code> model is non-null only while the draft is
+    valid.
   </ng-container>
+
+  <sc-anatomy
+    scHero
+    [scParts]="anatomyParts"
+    [scMeasures]="anatomyMeasures"
+    [scZoom]="1.5"
+    scWidth="20rem"
+  >
+    <ui-phone-field
+      [locale]="samples.locale()"
+      label="Phone number"
+      [defaultCountry]="defaultCountry"
+    />
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Validate in the consumer.">
+        <code>error</code> is an input. Validate on blur and on submit through
+        <code>PhoneSystem.parse</code>, and clear the error once
+        <code>value</code> goes non-null.
+      </sc-practice>
+      <sc-practice scLead="Take the number from value.">
+        <code>value</code> is canonical E.164 or <code>null</code>, and it is
+        non-null only while the draft is a valid number. The national grouping
+        on screen is presentation: the model never holds spaces or punctuation.
+      </sc-practice>
+      <sc-practice scLead="Localize the picker through the label inputs.">
+        The picker chrome ships with English defaults, because the design system
+        layer has no i18n runtime. Consumers pass their own copy through the
+        <code>*Label</code> inputs.
+      </sc-practice>
+      <sc-practice scLead="Reach for uiTextField when the text is plain.">
+        <code>ui-phone-field</code> is for a phone number: a country picker,
+        formatting as you type and an E.164 value.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
 
   <sc-demo scCanvasOverflow="visible" scTitle="Sizes">
     <ng-container scAbout>
-      ≙ <code>.controlSize(_:)</code> — the same 36 / 44 / 52 ladder as every
-      other control; label, hint and error ride the footnote convention.
-      Placeholder is the selected country's real example number.
+      Matches <code>.controlSize(_:)</code>, the 36 / 44 / 52 ladder all
+      controls share. Label, hint and error ride the footnote convention. The
+      placeholder is the selected country's real example number.
     </ng-container>
     <ui-flow uiSpacing="comfortable" uiAlignment="trailing">
       @for (entry of ladder; track entry.size) {
       <ui-stack uiSpacing="tight" uiAlignment="leading">
         <ui-phone-field
+          [locale]="samples.locale()"
           class="phone-field__control"
           [uiControlSize]="entry.size"
           [defaultCountry]="defaultCountry"
@@ -25,7 +65,7 @@
           [(value)]="entry.value"
           label="Phone number"
         />
-        <p uiText [uiFont]="'caption'" class="phone-field__mono">
+        <p scCaption scLive>
           controlSize={{ entry.size }} · value={{ entry.value() ?? 'null' }}
         </p>
       </ui-stack>
@@ -35,13 +75,14 @@
 
   <sc-demo scCanvasOverflow="visible" scTitle="Invalid & disabled">
     <ng-container scAbout>
-      Validation belongs to the CONSUMER — <code>error</code> is an input
-      (validate on blur/submit via <code>PhoneSystem.parse</code>, clear once
-      <code>value</code> goes non-null). Disabled dims the whole frame.
+      The consumer validates: <code>error</code> is an input. Validate on blur
+      and submit via <code>PhoneSystem.parse</code>, and clear it once
+      <code>value</code> goes non-null. Disabled dims the whole frame.
     </ng-container>
     <ui-flow uiSpacing="comfortable" uiAlignment="trailing">
       <ui-stack uiSpacing="tight" uiAlignment="leading">
         <ui-phone-field
+          [locale]="samples.locale()"
           class="phone-field__control"
           [defaultCountry]="defaultCountry"
           [(country)]="invalidCountry"
@@ -49,12 +90,11 @@
           label="Phone number"
           error="This number looks too short — for example, 048 812 3456."
         />
-        <p uiText [uiFont]="'caption'" class="phone-field__mono">
-          error=… · aria-invalid + role=alert
-        </p>
+        <p scCaption>error=… · aria-invalid + role=alert</p>
       </ui-stack>
       <ui-stack uiSpacing="tight" uiAlignment="leading">
         <ui-phone-field
+          [locale]="samples.locale()"
           class="phone-field__control"
           [defaultCountry]="defaultCountry"
           [(country)]="disabledCountry"
@@ -62,9 +102,7 @@
           label="Phone number"
           [disabled]="true"
         />
-        <p uiText [uiFont]="'caption'" class="phone-field__mono">
-          disabled=true
-        </p>
+        <p scCaption>disabled=true</p>
       </ui-stack>
     </ui-flow>
   </sc-demo>
@@ -72,12 +110,13 @@
   <sc-demo scCanvasOverflow="visible" scTitle="Prefilled E.164">
     <ng-container scAbout>
       An external <code>value</code> write (prefill, browser autofill via
-      <code>autocomplete="tel"</code>) is treated like a pasted international
-      number: the country re-detects from the dial code and the text formats —
-      never rejected.
+      <code>autocomplete="tel"</code>) is never rejected. It acts like a pasted
+      international number: the country re-detects from the dial code and the
+      text formats.
     </ng-container>
     <ui-stack uiSpacing="tight" uiAlignment="leading">
       <ui-phone-field
+        [locale]="samples.locale()"
         class="phone-field__control"
         [defaultCountry]="defaultCountry"
         [(country)]="prefilledCountry"
@@ -85,7 +124,7 @@
         label="Phone number"
         hint="Prefilled from value='+359888123456'."
       />
-      <p uiText [uiFont]="'caption'" class="phone-field__mono">
+      <p scCaption scLive>
         country={{ prefilledCountry() ?? 'auto' }} · value={{ prefilledValue()
         ?? 'null' }}
       </p>
@@ -98,19 +137,21 @@
   >
     <ng-container scAbout>
       The trigger is an APG <code>combobox</code> showing the emoji flag
-      (regional-indicator pairs, <code>aria-hidden</code> — Windows falls back
-      to the ISO letters) before the dial code. The picker body — search box + a
-      genuine <code>listbox</code> of flag-bearing
-      <code>role="option"</code> rows traversed with
-      <code>aria-activedescendant</code> (Down / Up / Home / End, type-ahead,
-      Enter) — presents per viewport, resolved at open time: on regular widths
-      (&gt;760px) an anchored popover dropdown under the trigger (Escape closes
-      and returns focus to the trigger; outside press and Tab-away close too),
-      on compact widths the DS bottom sheet. Resize and reopen to see both — no
-      reload needed. Changing country keeps the entered digits.
+      (regional-indicator pairs, <code>aria-hidden</code>; Windows falls back to
+      the ISO letters) before the dial code. The picker body is a search box and
+      a genuine <code>listbox</code> of flag-bearing
+      <code>role="option"</code> rows, traversed with
+      <code>aria-activedescendant</code> (Down, Up, Home, End, type-ahead,
+      Enter). It presents per viewport, resolved at open time: on regular widths
+      (&gt;760px) an anchored popover dropdown under the trigger, on compact
+      widths the design system's bottom sheet. The popover closes on Escape
+      (focus returns to the trigger), an outside press or Tab-away. Resize and
+      reopen to see both, with no reload. Changing country keeps the entered
+      digits.
     </ng-container>
     <ui-stack uiSpacing="tight" uiAlignment="leading">
       <ui-phone-field
+        [locale]="samples.locale()"
         class="phone-field__control"
         [defaultCountry]="defaultCountry"
         [(country)]="pickerCountry"
@@ -118,7 +159,7 @@
         label="Phone number"
         hint="Open the 🇧🇬 +359 trigger, search, pick — digits survive."
       />
-      <p uiText [uiFont]="'caption'" class="phone-field__mono">
+      <p scCaption scLive>
         country={{ pickerCountry() ?? defaultCountry }} · value={{ pickerValue()
         ?? 'null' }}
       </p>
@@ -127,13 +168,14 @@
 
   <sc-demo scCanvasOverflow="visible" scTitle="Normalized display">
     <ng-container scAbout>
-      Paste something messy — <code>08 88-12 34 56</code> — and the text
+      Paste something messy like <code>08 88-12 34 56</code> and the text
       re-renders as the canonical national grouping (<code>088 812 3456</code>),
       live and again on blur. The <code>value</code> model stays pure E.164: no
-      spaces, no punctuation, ever.
+      spaces, no punctuation.
     </ng-container>
     <ui-stack uiSpacing="tight" uiAlignment="leading">
       <ui-phone-field
+        [locale]="samples.locale()"
         class="phone-field__control"
         [defaultCountry]="defaultCountry"
         [(country)]="normalizedCountry"
@@ -141,9 +183,7 @@
         label="Phone number"
         hint="Try pasting: 08 88-12 34 56"
       />
-      <p uiText [uiFont]="'caption'" class="phone-field__mono">
-        value={{ normalizedValue() ?? 'null' }}
-      </p>
+      <p scCaption scLive>value={{ normalizedValue() ?? 'null' }}</p>
     </ui-stack>
   </sc-demo>
 </sc-page>

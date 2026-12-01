@@ -1,177 +1,267 @@
 <sc-page scTitle="Button">
   <ng-container scLede>
-    ≙ SwiftUI <code>Button</code> with <code>.buttonStyle(_:)</code>,
-    <code>.controlSize(_:)</code> and <code>.buttonBorderShape(_:)</code> —
-    rendered on native <code>button[uiButton] / a[uiButton]</code> elements, so
+    Matches SwiftUI's <code>Button</code> with <code>.buttonStyle(_:)</code>,
+    <code>.controlSize(_:)</code> and <code>.buttonBorderShape(_:)</code>. It
+    renders on native <code>button[uiButton] / a[uiButton]</code> elements, so
     focus, keyboard and disabled semantics come for free.
   </ng-container>
 
-  <sc-demo scTitle="Style × Size">
+  <sc-anatomy scHero [scParts]="parts" [scMeasures]="measures">
+    <button uiButton uiButtonStyle="borderedProminent" type="button">
+      <ui-icon uiName="appointment.book" />
+      <span class="button__label">Book now</span>
+    </button>
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Let the button draw its own spinner.">
+        <code>uiLoading</code> turns the button's own ring in the label's place,
+        in the button's ink and at the label's width, and announces it through
+        <code>aria-busy</code>. There is nothing to compose.
+      </sc-practice>
+      <sc-practice scLead="Ask for a size, never a height.">
+        <code>uiControlSize</code> is the 36 / 44 / 52 ladder every control
+        shares.
+      </sc-practice>
+      <sc-practice scLead="Leave the capsule alone.">
+        Capsule is the default border shape;
+        <code>roundedRectangle</code> is the one you ask for.
+      </sc-practice>
+      <sc-practice scLead="Disable with the native attribute.">
+        A <code>button[uiButton]</code> is a native button, so
+        <code>disabled</code>, focus and the keyboard come with it.
+      </sc-practice>
+      <sc-do-dont
+        scDo="Bind uiLoading and keep the label."
+        scDont="Compose a progress view into the label."
+      >
+        <ng-container scDoSample>
+          <button
+            uiButton
+            uiButtonStyle="borderedProminent"
+            [uiLoading]="true"
+            type="button"
+          >
+            Booking…
+          </button>
+        </ng-container>
+        <ng-container scDontSample>
+          <button uiButton uiButtonStyle="borderedProminent" type="button">
+            <ui-progress-view uiControlSize="small" />
+            <span>Booking…</span>
+          </button>
+        </ng-container>
+      </sc-do-dont>
+    </ui-stack>
+  </sc-section>
+
+  <sc-demo scTitle="Usage">
     <ng-container scAbout>
-      Every <code>uiButtonStyle</code> across the 36 / 44 / 52 ladder — the last
+      A native <code>button</code> or <code>a</code> wearing
+      <code>uiButton</code>.
+    </ng-container>
+    <button uiButton uiButtonStyle="borderedProminent" type="button">
+      <ui-icon uiName="appointment.book" />
+      <span>Book now</span>
+    </button>
+  </sc-demo>
+
+  <sc-demo scTitle="Styles and sizes">
+    <ng-container scAbout>
+      Every <code>uiButtonStyle</code> across the 36 / 44 / 52 ladder. The last
       row composes <code>uiRole="destructive"</code> exactly like
       <code>Button(role: .destructive)</code>. <code>glass</code> lives on the
       media canvas below.
     </ng-container>
-    <ui-stack uiSpacing="comfortable" uiAlignment="leading">
-      @for (row of styleRows; track $index) {
-      <ui-flow uiSpacing="comfortable" uiAlignment="trailing">
+    <ui-stack uiSpacing="loose">
+      @for (row of styleRows; track row.name) {
+      <sc-figures>
         @for (size of sizes; track size) {
-        <ui-stack uiSpacing="tight" uiAlignment="leading">
+        <sc-figure
+          [scCaption]="row.name + ', ' + size"
+          [scCode]="codeOf(row, size)"
+        >
           <button
             uiButton
             [uiButtonStyle]="row.style"
             [uiRole]="row.role"
             [uiControlSize]="size"
+            type="button"
           >
             Book now
           </button>
-          <p uiText [uiFont]="'caption'" class="button__mono">
-            buttonStyle={{ row.style }}{{ row.role ? ' · role=' + row.role : ''
-            }} · controlSize={{ size }}
-          </p>
-        </ui-stack>
+        </sc-figure>
         }
-      </ui-flow>
+      </sc-figures>
       }
     </ui-stack>
   </sc-demo>
 
-  <sc-demo scTitle="Glass & on-media" scTone="media">
+  <sc-demo scTitle="Glass and on media" scTone="media">
     <ng-container scAbout>
-      iOS 26 Liquid Glass chrome over media
-      (<code>uiButtonStyle="glass"</code>), the white-on-media prominent pill
-      (<code>uiOnMedia</code>), and glass composed on a
-      <code>uiMaterial</code> panel.
+      <code>uiButtonStyle="glass"</code> is iOS 26 Liquid Glass chrome over
+      media. <code>uiOnMedia</code> is the white-on-media prominent pill. Glass
+      also composes on a <code>uiMaterial</code> panel.
     </ng-container>
-    <ui-flow uiSpacing="comfortable" uiAlignment="trailing">
+    <sc-figures>
       @for (size of sizes; track size) {
-      <ui-stack uiSpacing="tight" uiAlignment="leading">
-        <button uiButton uiButtonStyle="glass" [uiControlSize]="size">
+      <sc-figure
+        scTone="media"
+        [scCaption]="'Glass, ' + size"
+        [scCode]="'uiButtonStyle=&quot;glass&quot; uiControlSize=&quot;' + size + '&quot;'"
+      >
+        <button
+          uiButton
+          uiButtonStyle="glass"
+          [uiControlSize]="size"
+          type="button"
+        >
           Watch reel
         </button>
-        <p uiText [uiFont]="'caption'" class="button__mono button__mono--media">
-          buttonStyle=glass · controlSize={{ size }}
-        </p>
-      </ui-stack>
+      </sc-figure>
       }
-      <ui-stack uiSpacing="tight" uiAlignment="leading">
-        <button uiButton uiButtonStyle="borderedProminent" [uiOnMedia]="true">
+      <sc-figure
+        scTone="media"
+        scCaption="Prominent on media"
+        scCode='[uiOnMedia]="true"'
+      >
+        <button
+          uiButton
+          uiButtonStyle="borderedProminent"
+          [uiOnMedia]="true"
+          type="button"
+        >
           Book now
         </button>
-        <p uiText [uiFont]="'caption'" class="button__mono button__mono--media">
-          buttonStyle=borderedProminent · onMedia
-        </p>
-      </ui-stack>
-      <ui-stack uiSpacing="tight" uiAlignment="leading">
+      </sc-figure>
+      <sc-figure
+        scTone="media"
+        scCaption="Glass on a material"
+        scCode='uiMaterial="thick"'
+      >
         <div uiMaterial="thick" uiRadius="prominent" uiPadding="compact">
           <ui-stack
             uiAxis="horizontal"
             uiSpacing="compact"
             uiAlignment="center"
           >
-            <button uiButton uiButtonStyle="glass" uiControlSize="small">
+            <button
+              uiButton
+              uiButtonStyle="glass"
+              uiControlSize="small"
+              type="button"
+            >
               Share
             </button>
-            <button uiButton uiButtonStyle="glass" uiControlSize="small">
+            <button
+              uiButton
+              uiButtonStyle="glass"
+              uiControlSize="small"
+              type="button"
+            >
               Save
             </button>
           </ui-stack>
         </div>
-        <p uiText [uiFont]="'caption'" class="button__mono button__mono--media">
-          uiMaterial=thick + buttonStyle=glass
-        </p>
-      </ui-stack>
-    </ui-flow>
+      </sc-figure>
+    </sc-figures>
   </sc-demo>
 
-  <sc-demo scTitle="Loading · disabled · border shape">
+  <sc-demo scTitle="States and shape">
     <ng-container scAbout>
       <code>uiLoading</code> turns the button's own ring in the label's place,
-      in the button's ink, at the label's width — and announces via
-      <code>aria-busy</code>; nothing to compose. Disabled is the NATIVE
-      attribute. <code>uiButtonBorderShape</code> ≙
-      <code>.buttonBorderShape(_:)</code> — <b>capsule is the default</b>
-      (owner ruling 2026-07-30: capsules and circles everywhere), so
-      <code>roundedRectangle</code> is the one you now ask for.
+      in the button's ink and at the label's width, and announces it through
+      <code>aria-busy</code>, so there is nothing to compose. Disabled is the
+      native attribute. <code>uiButtonBorderShape</code> matches
+      <code>.buttonBorderShape(_:)</code>: capsule is the default, so
+      <code>roundedRectangle</code> is the one you ask for.
     </ng-container>
-    <ui-flow uiSpacing="comfortable" uiAlignment="trailing">
-      <ui-stack uiSpacing="tight" uiAlignment="leading">
-        <button uiButton uiButtonStyle="borderedProminent" [uiLoading]="true">
+    <sc-figures>
+      <sc-figure scCaption="Loading" scCode='[uiLoading]="true"'>
+        <button
+          uiButton
+          uiButtonStyle="borderedProminent"
+          [uiLoading]="true"
+          type="button"
+        >
           Booking…
         </button>
-        <p uiText [uiFont]="'caption'" class="button__mono">uiLoading=true</p>
-      </ui-stack>
-      <ui-stack uiSpacing="tight" uiAlignment="leading">
+      </sc-figure>
+      <sc-figure scCaption="Disabled" scCode="disabled">
         <button uiButton uiButtonStyle="borderedProminent" disabled>
           Book now
         </button>
-        <p uiText [uiFont]="'caption'" class="button__mono">disabled</p>
-      </ui-stack>
-      <ui-stack uiSpacing="tight" uiAlignment="leading">
+      </sc-figure>
+      <sc-figure
+        scCaption="Rounded rectangle"
+        scCode='uiButtonBorderShape="roundedRectangle"'
+      >
         <button
           uiButton
           uiButtonStyle="borderedProminent"
           uiButtonBorderShape="roundedRectangle"
+          type="button"
         >
           Book now
         </button>
-        <p uiText [uiFont]="'caption'" class="button__mono">
-          buttonBorderShape=roundedRectangle
-        </p>
-      </ui-stack>
-      <ui-stack uiSpacing="tight" uiAlignment="leading">
-        <button uiButton uiButtonStyle="strokedBorder">Book now</button>
-        <p uiText [uiFont]="'caption'" class="button__mono">
-          buttonStyle=strokedBorder · buttonBorderShape=capsule
-        </p>
-      </ui-stack>
-    </ui-flow>
+      </sc-figure>
+      <sc-figure scCaption="Stroked" scCode='uiButtonStyle="strokedBorder"'>
+        <button uiButton uiButtonStyle="strokedBorder" type="button">
+          Book now
+        </button>
+      </sc-figure>
+    </sc-figures>
   </sc-demo>
 
-  <sc-demo scTitle="Icon-only & spread">
+  <sc-demo scTitle="Icon only and spread">
     <ng-container scAbout>
-      <code>uiIconOnly</code> ≙ <code>.labelStyle(.iconOnly)</code> — a square
-      glyph box at the exact size tier. <code>uiSpread</code> is the sheet-CTA
-      row grammar: leading content clustered, trailing glyph at the far edge;
-      width comes from composing <code>uiFrameMaxWidth="infinity"</code>.
+      <code>uiIconOnly</code> matches <code>.labelStyle(.iconOnly)</code>: a
+      square glyph box at the exact size tier. <code>uiSpread</code> is the
+      sheet call-to-action row: leading content clustered, trailing glyph at the
+      far edge. Its width comes from composing
+      <code>uiFrameMaxWidth="infinity"</code>.
     </ng-container>
-    <ui-stack uiSpacing="comfortable" uiAlignment="leading">
-      <ui-flow uiSpacing="comfortable" uiAlignment="trailing">
+    <ui-stack uiSpacing="loose">
+      <sc-figures>
         @for (size of sizes; track size) {
-        <ui-stack uiSpacing="tight" uiAlignment="leading">
+        <sc-figure
+          [scCaption]="'Icon only, ' + size"
+          [scCode]="'[uiIconOnly]=&quot;true&quot; uiControlSize=&quot;' + size + '&quot;'"
+        >
           <button
             uiButton
             uiButtonStyle="bordered"
             [uiIconOnly]="true"
             [uiControlSize]="size"
+            type="button"
             aria-label="Close"
           >
             <ui-icon uiName="sheet.close" />
           </button>
-          <p uiText [uiFont]="'caption'" class="button__mono">
-            iconOnly · controlSize={{ size }}
-          </p>
-        </ui-stack>
+        </sc-figure>
         }
-      </ui-flow>
-      <ui-stack uiSpacing="tight" uiAlignment="leading" class="button__rail">
-        <button
-          uiButton
-          uiButtonStyle="borderedProminent"
-          uiControlSize="large"
-          [uiSpread]="true"
-          uiFrame
-          uiFrameMaxWidth="infinity"
-        >
-          <ui-icon uiName="appointment.book" />
-          <span>Book appointment</span>
-          <ui-icon uiName="appointment.launch" />
-        </button>
-        <p uiText [uiFont]="'caption'" class="button__mono">
-          uiSpread · uiFrameMaxWidth=infinity · controlSize=large
-        </p>
-      </ui-stack>
+      </sc-figures>
+      <sc-figure
+        scCaption="Spread"
+        scCode='[uiSpread]="true" uiFrameMaxWidth="infinity"'
+      >
+        <div class="button__rail">
+          <button
+            uiButton
+            uiButtonStyle="borderedProminent"
+            uiControlSize="large"
+            [uiSpread]="true"
+            uiFrame
+            uiFrameMaxWidth="infinity"
+            type="button"
+          >
+            <ui-icon uiName="appointment.book" />
+            <span>Book appointment</span>
+            <ui-icon uiName="appointment.launch" />
+          </button>
+        </div>
+      </sc-figure>
     </ui-stack>
   </sc-demo>
 </sc-page>

@@ -1,0 +1,214 @@
+<sc-page scTitle="Reward moment">
+  <ng-container scLede>
+    <code>ui-reward-moment</code> is the success mark at the end of a flow: an
+    accent disc that settles in, a check that draws itself and one burst of
+    confetti from behind the disc. The disc and its check are
+    <code>ui-progress-disc</code> in its <code>complete</code> phase at the
+    <code>large</code> size. The burst is <code>ui-confetti</code>, which also
+    stands on an anchor of its own. Both play once, when they are mounted.
+  </ng-container>
+
+  <sc-anatomy
+    scHero
+    [scParts]="anatomyParts"
+    [scMeasures]="anatomyMeasures"
+    [scZoom]="2"
+  >
+    <ui-reward-moment />
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="End a flow with it.">
+        It is the completion moment: a big symbol and a beat of motion, followed
+        by what the person needs next. Every success screen shares this one
+        mark, so the animation is written once.
+      </sc-practice>
+      <sc-practice scLead="Mount it when the moment arrives.">
+        The disc settles and the confetti fires on the first render, and neither
+        plays a second time. The moment replays only when the element is mounted
+        again.
+      </sc-practice>
+      <sc-practice scLead="Say the success in words beside it.">
+        The disc and the confetti are both <code>aria-hidden</code>. The
+        headline under the mark says what happened.
+      </sc-practice>
+      <sc-practice scLead="Leave the delay at its default.">
+        <code>uiConfettiDelay</code> is counted from the mount, and its default
+        lands the burst as the check finishes.
+      </sc-practice>
+      <sc-practice scLead="Build no calm version for reduced motion.">
+        With reduced motion there are no particles, no scale and no stroke draw:
+        the finished mark settles in with opacity, and that is the whole moment.
+        <code>ui-confetti</code> on its own spawns nothing then, and the calm
+        alternative is its owner's.
+      </sc-practice>
+      <sc-practice scLead="Wrap the anchor when confetti stands alone.">
+        <code>ui-confetti</code> is an overlay pinned to a
+        <code>position: relative</code> wrapper, and the burst starts from the
+        wrapper's centre. It takes no pointer events and removes every particle
+        when the burst has settled, so the controls under it stay usable.
+      </sc-practice>
+      <sc-practice scLead="Keep confetti a garnish.">
+        The burst is decoration for a reward moment. It is never load-bearing
+        chrome.
+      </sc-practice>
+      <sc-practice
+        scLead="Fetch the burst ahead in a flow that ends in a celebration."
+      >
+        The animation library behind the burst is fetched on demand, not
+        bundled. A flow that ends in a celebration calls
+        <code>preloadConfetti()</code> as it opens, so the burst never waits on
+        the network. Without the call the library is fetched when the burst
+        mounts, inside its own delay, and a fetch that fails leaves the moment
+        without its garnish.
+      </sc-practice>
+      <sc-practice scLead="Reach for ui-progress-disc before the success.">
+        A step whose errand is still in flight shows the disc alone, with its
+        ring and its badge. The reward moment is that disc's last phase with the
+        burst added.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
+
+  <sc-demo scTitle="Usage" [scCode]="usageCode">
+    <ng-container scAbout>
+      The mark stands over the headline of a success screen and needs no input:
+      it is complete the moment it is mounted. It is an inline box that centres
+      itself in a stack. The sample mounts it when it scrolls into view, and the
+      button mounts it again, which is the only way it replays.
+    </ng-container>
+    <div #usageStage class="reward-moment-page__stage">
+      <ui-stack uiSpacing="comfortable" uiAlignment="center">
+        <span class="reward-moment-page__mark">
+          @if (usage()) {
+          <ui-reward-moment />
+          }
+        </span>
+        <ui-stack
+          uiSpacing="tight"
+          uiAlignment="center"
+          uiMultilineTextAlignment="center"
+        >
+          <h3 uiText uiFont="largeTitle">You're booked!</h3>
+          <p uiText uiFont="body" uiForegroundStyle="secondary">
+            Your chair is saved. We'll remind you before it's time.
+          </p>
+        </ui-stack>
+        <button
+          type="button"
+          uiButton
+          uiButtonStyle="bordered"
+          uiTint="neutral"
+          (click)="replay(usage)"
+        >
+          Replay
+        </button>
+      </ui-stack>
+    </div>
+  </sc-demo>
+
+  <sc-demo scTitle="Count and delay" [scCode]="variantsCode">
+    <ng-container scAbout>
+      <code>uiConfettiCount</code> is how many particles the burst holds, and
+      <code>uiConfettiDelay</code> how long after the mount it fires, in
+      milliseconds. The defaults are 160 particles after 650 ms. With a delay of
+      0 the burst fires at the mount, before the check has finished.
+    </ng-container>
+    <div #variantsStage class="reward-moment-page__stage">
+      <ui-stack uiSpacing="comfortable" uiAlignment="stretch">
+        <sc-figures>
+          <sc-figure
+            scCaption="Default"
+            scCode='uiConfettiCount="160" uiConfettiDelay="650"'
+          >
+            <span class="reward-moment-page__mark">
+              @if (variants()) {
+              <ui-reward-moment />
+              }
+            </span>
+          </sc-figure>
+          <sc-figure scCaption="Fewer particles" scCode='uiConfettiCount="40"'>
+            <span class="reward-moment-page__mark">
+              @if (variants()) {
+              <ui-reward-moment uiConfettiCount="40" />
+              }
+            </span>
+          </sc-figure>
+          <sc-figure scCaption="No delay" scCode='uiConfettiDelay="0"'>
+            <span class="reward-moment-page__mark">
+              @if (variants()) {
+              <ui-reward-moment uiConfettiDelay="0" />
+              }
+            </span>
+          </sc-figure>
+        </sc-figures>
+        <ui-stack uiAlignment="center">
+          <button
+            type="button"
+            uiButton
+            uiButtonStyle="bordered"
+            uiTint="neutral"
+            (click)="replay(variants)"
+          >
+            Replay
+          </button>
+        </ui-stack>
+      </ui-stack>
+    </div>
+  </sc-demo>
+
+  <sc-demo scTitle="Confetti on its own" [scCode]="aloneCode">
+    <ng-container scAbout>
+      <code>ui-confetti</code> is the burst alone, for a moment that has a mark
+      of its own. Mount it inside a <code>position: relative</code> wrapper
+      around the anchor: it is an overlay with no footprint, erupts once from
+      the wrapper's centre and then removes itself.
+      <code>uiCount</code> defaults to 90 and <code>uiDelay</code> to 0. A short
+      delay lets the anchor arrive first, so the burst reads as caused by it.
+      The particles are dots and slips in the accent at three strengths and in
+      two quiet inks, all from the tokens, so they hold in both themes.
+    </ng-container>
+    <div #aloneStage class="reward-moment-page__stage">
+      <ui-stack uiSpacing="comfortable" uiAlignment="stretch">
+        <sc-figures>
+          <sc-figure scCaption="On an anchor" scCode='[uiDelay]="260"'>
+            <span class="reward-moment-page__anchor">
+              <ui-icon
+                uiName="checklist.done"
+                uiScale="large"
+                uiForegroundStyle="accent"
+              />
+              @if (alone()) {
+              <ui-confetti [uiDelay]="260" />
+              }
+            </span>
+          </sc-figure>
+          <sc-figure scCaption="A small burst" scCode='[uiCount]="30"'>
+            <span class="reward-moment-page__anchor">
+              <ui-icon
+                uiName="checklist.done"
+                uiScale="large"
+                uiForegroundStyle="accent"
+              />
+              @if (alone()) {
+              <ui-confetti [uiCount]="30" />
+              }
+            </span>
+          </sc-figure>
+        </sc-figures>
+        <ui-stack uiAlignment="center">
+          <button
+            type="button"
+            uiButton
+            uiButtonStyle="bordered"
+            uiTint="neutral"
+            (click)="replay(alone)"
+          >
+            Replay
+          </button>
+        </ui-stack>
+      </ui-stack>
+    </div>
+  </sc-demo>
+</sc-page>

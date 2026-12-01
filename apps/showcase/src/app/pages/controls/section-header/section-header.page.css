@@ -2,17 +2,8 @@
   display: block;
 }
 
-.section-header__mono {
-  font-family: var(--sys-font-family-mono);
-}
-
 .section-header__mono--center {
   text-align: center;
-}
-
-/* Caption legibility on the dark media canvas. */
-.section-header__mono--on-media {
-  color: var(--sys-color-on-media-muted);
 }
 
 /* A stand-in for a sheet's page: the sheet's surface, a phone wide at the

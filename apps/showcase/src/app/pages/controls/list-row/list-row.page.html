@@ -1,17 +1,101 @@
 <sc-page scTitle="List Row">
   <ng-container scLede>
-    <code>ui-list-row</code> — the leading-glyph / label / trailing-detail
-    shape. ≙ a SwiftUI <code>List</code> row with a
+    <code>ui-list-row</code> matches a SwiftUI <code>List</code> row with a
     <code>LabeledContent</code>-style trailing detail. Prefer the
-    <code>a[uiListRow]</code> / <code>button[uiListRow]</code> forms for
-    navigable or actionable rows — free native semantics, zero hand-rolled ARIA.
+    <code>a[uiListRow]</code> and <code>button[uiListRow]</code> forms for
+    navigable or actionable rows: they bring native semantics for free, with no
+    hand-rolled ARIA.
   </ng-container>
+
+  <sc-anatomy
+    scHero
+    [scParts]="anatomyParts"
+    [scMeasures]="anatomyMeasures"
+    [scZoom]="1.5"
+    scWidth="20rem"
+  >
+    <ui-list-row>
+      <ui-icon uiLeading uiName="nav.services" />
+      Haircut
+      <span uiTrailing>30 min</span>
+    </ui-list-row>
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice
+        scLead="Use the anchor or button form for a row that navigates or acts."
+      >
+        <code>a[uiListRow]</code> and <code>button[uiListRow]</code> bring
+        native semantics with no hand-rolled ARIA. The
+        <code>ui-list-row</code> element is for static rows.
+      </sc-practice>
+      <sc-practice scLead="Let uiInteractive carry the hover and the press.">
+        It stamps the one sanctioned grammar: the state layer, the press scale
+        and the focus ring. Rows never invent their own hover treatment.
+      </sc-practice>
+      <sc-practice scLead="Keep one prominent row in a stack.">
+        Two adjacent <code>prominent</code> rows are two competing primaries.
+        <code>uiVariant="neutral"</code> is for the second standalone row, a
+        real destination that is not a second primary.
+      </sc-practice>
+      <sc-practice
+        scLead="Reach for uiMenuItem when the action sits inside a ui-menu."
+      >
+        An action inside a <code>ui-menu</code> is a <code>uiMenuItem</code>,
+        not a list row.
+      </sc-practice>
+      <sc-do-dont
+        scDo="Align to leading when the label stacks."
+        scDont="Leave a glyph centred between two lines."
+      >
+        <ng-container scDoSample>
+          <ui-card uiPadding="none" uiTone="elevated" class="list-row__plate">
+            <button
+              uiListRow
+              type="button"
+              uiAlignment="leading"
+              [uiInteractive]="true"
+            >
+              <ui-icon uiLeading uiName="account.profile" uiScale="medium" />
+              <ui-stack uiSpacing="tight" class="list-row__stacked">
+                <span>Finish setup</span>
+                <span uiText [uiFont]="'footnote'" uiForegroundStyle="secondary"
+                  >2 items left</span
+                >
+              </ui-stack>
+              <span uiTrailing uiText [uiFont]="'footnote'">2/4</span>
+            </button>
+          </ui-card>
+        </ng-container>
+        <ng-container scDontSample>
+          <ui-card uiPadding="none" uiTone="elevated" class="list-row__plate">
+            <button
+              uiListRow
+              type="button"
+              uiAlignment="center"
+              [uiInteractive]="true"
+            >
+              <ui-icon uiLeading uiName="account.profile" uiScale="medium" />
+              <ui-stack uiSpacing="tight" class="list-row__stacked">
+                <span>Finish setup</span>
+                <span uiText [uiFont]="'footnote'" uiForegroundStyle="secondary"
+                  >2 items left</span
+                >
+              </ui-stack>
+              <span uiTrailing uiText [uiFont]="'footnote'">2/4</span>
+            </button>
+          </ui-card>
+        </ng-container>
+      </sc-do-dont>
+    </ui-stack>
+  </sc-section>
 
   <sc-demo scTitle="Element forms">
     <ng-container scAbout>
-      Static element, anchor, and button — <code>uiInteractive</code> stamps the
-      ONE sanctioned hover/press grammar (state layer, press scale, focus ring);
-      rows never invent their own hover treatment.
+      Static element, anchor and button. <code>uiInteractive</code> stamps the
+      one sanctioned hover/press grammar: state layer, press scale, focus ring.
+      Rows never invent their own hover treatment.
     </ng-container>
     <ui-stack uiSpacing="comfortable" uiAlignment="leading">
       <ui-stack uiSpacing="tight" uiAlignment="leading">
@@ -27,9 +111,7 @@
             <span uiTrailing>2h 30m</span>
           </ui-list-row>
         </ui-card>
-        <p uiText [uiFont]="'caption'" class="list-row__mono">
-          ui-list-row · static
-        </p>
+        <p scCaption>ui-list-row · static</p>
       </ui-stack>
       <ui-stack uiSpacing="tight" uiAlignment="leading">
         <ui-card
@@ -44,9 +126,7 @@
             <ui-icon uiTrailing uiName="nav.explore" uiScale="small" />
           </a>
         </ui-card>
-        <p uiText [uiFont]="'caption'" class="list-row__mono">
-          a[uiListRow] · uiInteractive
-        </p>
+        <p scCaption>a[uiListRow] · uiInteractive</p>
       </ui-stack>
       <ui-stack uiSpacing="tight" uiAlignment="leading">
         <ui-card
@@ -61,17 +141,15 @@
             <span uiTrailing>Off</span>
           </button>
         </ui-card>
-        <p uiText [uiFont]="'caption'" class="list-row__mono">
-          button[uiListRow] · uiInteractive
-        </p>
+        <p scCaption>button[uiListRow] · uiInteractive</p>
       </ui-stack>
     </ui-stack>
   </sc-demo>
 
   <sc-demo scTitle="Grouped list">
     <ng-container scAbout>
-      Rows inside a <code>ui-card uiPadding="none"</code>, separated by inset
-      dividers — the iOS grouped-list recipe for account/settings surfaces.
+      Rows in a <code>ui-card uiPadding="none"</code>, separated by inset
+      dividers: the iOS grouped-list recipe for account and settings surfaces.
     </ng-container>
     <ui-stack uiSpacing="tight" uiAlignment="leading">
       <ui-card
@@ -98,16 +176,14 @@
           <span uiTrailing>EN</span>
         </button>
       </ui-card>
-      <p uiText [uiFont]="'caption'" class="list-row__mono">
-        ui-card uiPadding=none · ui-divider uiInset
-      </p>
+      <p scCaption>ui-card uiPadding=none · ui-divider uiInset</p>
     </ui-stack>
   </sc-demo>
 
   <sc-demo scTitle="uiSize">
     <ng-container scAbout>
-      Row heights ride the control-size ladder (≙
-      <code>.controlSize</code> naming) — <code>large</code> is the default.
+      Row heights ride the control-size ladder, named like
+      <code>.controlSize</code>. <code>large</code> is the default.
     </ng-container>
     <ui-stack uiSpacing="comfortable" uiAlignment="leading">
       <ui-stack uiSpacing="tight" uiAlignment="leading">
@@ -123,7 +199,7 @@
             <span uiTrailing>1.2 km</span>
           </ui-list-row>
         </ui-card>
-        <p uiText [uiFont]="'caption'" class="list-row__mono">uiSize=regular</p>
+        <p scCaption>uiSize=regular</p>
       </ui-stack>
       <ui-stack uiSpacing="tight" uiAlignment="leading">
         <ui-card
@@ -138,17 +214,15 @@
             <span uiTrailing>1.2 km</span>
           </ui-list-row>
         </ui-card>
-        <p uiText [uiFont]="'caption'" class="list-row__mono">
-          uiSize=large (default)
-        </p>
+        <p scCaption>uiSize=large (default)</p>
       </ui-stack>
     </ui-stack>
     <ng-container scAbout>
-      On a STACKED label (<code>uiAlignment="leading"</code>) the size also
-      picks the block padding: <code>large</code> is the settings row — 16 round
-      a 44 disc, 76 tall — and <code>regular</code> the picker row — 12 round a
-      <code>small</code> disc, ≈60 tall. A list read down, a person a row, fits
-      seven where the settings row fits five.
+      On a stacked label (<code>uiAlignment="leading"</code>) the size also
+      picks the block padding. <code>large</code> is the settings row (16 round
+      a 44 disc, 76 tall) and <code>regular</code> the picker row (12 round a
+      <code>small</code> disc, about 60 tall). A list read down, a person a row,
+      fits seven where the settings row fits five.
     </ng-container>
     <ui-stack uiSpacing="comfortable" uiAlignment="leading">
       @for (size of sizes; track size) {
@@ -180,7 +254,7 @@
             </ui-stack>
           </button>
         </ui-card>
-        <p uiText [uiFont]="'caption'" class="list-row__mono">
+        <p scCaption>
           uiSize={{ size }} + uiAlignment=leading{{ size === 'regular' ? ' — the
           picker row' : ' — the settings row' }}
         </p>
@@ -192,9 +266,9 @@
   <sc-demo scTitle="uiVariant">
     <ng-container scAbout>
       <code>prominent</code> fills the row with
-      <code>--sys-color-primary</code> and flips label AND glyph ink — the
-      "primary CTA that reads as a list row" shape (≙
-      <code>.listRowBackground(Color.accentColor)</code>).
+      <code>--sys-color-primary</code> and flips label and glyph ink: the
+      primary CTA that reads as a list row, like
+      <code>.listRowBackground(Color.accentColor)</code>.
     </ng-container>
     <ui-stack uiSpacing="comfortable" uiAlignment="leading">
       <ui-stack uiSpacing="tight" uiAlignment="leading">
@@ -215,9 +289,7 @@
             <ui-icon uiTrailing uiName="appointment.launch" uiScale="small" />
           </button>
         </ui-card>
-        <p uiText [uiFont]="'caption'" class="list-row__mono">
-          uiVariant=plain (default)
-        </p>
+        <p scCaption>uiVariant=plain (default)</p>
       </ui-stack>
       <ui-stack uiSpacing="tight" uiAlignment="leading">
         <ui-card
@@ -237,18 +309,16 @@
             <ui-icon uiTrailing uiName="appointment.launch" uiScale="small" />
           </button>
         </ui-card>
-        <p uiText [uiFont]="'caption'" class="list-row__mono">
-          uiVariant=prominent
-        </p>
+        <p scCaption>uiVariant=prominent</p>
       </ui-stack>
     </ui-stack>
   </sc-demo>
 
   <sc-demo scTitle="uiAlignment">
     <ng-container scAbout>
-      ≙ SwiftUI <code>HStack(alignment:)</code> on a row. <code>center</code>
-      is right for the one-line rows that are most of a list. Reach for
-      <code>leading</code> when the label STACKS — a centred glyph then floats
+      Matches SwiftUI's <code>HStack(alignment:)</code> on a row.
+      <code>center</code> suits the one-line rows that are most of a list. Use
+      <code>leading</code> when the label stacks: a centred glyph then floats
       between the two lines instead of sitting with the title it belongs to.
       <code>min-block-size</code> is a floor, not a height, so the leading row
       also takes real block padding: a two-line label that merely fits inside
@@ -279,7 +349,7 @@
             <span uiTrailing uiText [uiFont]="'footnote'">2/4</span>
           </button>
         </ui-card>
-        <p uiText [uiFont]="'caption'" class="list-row__mono">
+        <p scCaption scLive>
           uiAlignment={{ alignment }}{{ alignment === 'center' ? ' (default)' :
           '' }}
         </p>
@@ -290,12 +360,12 @@
 
   <sc-demo scTitle="uiRole">
     <ng-container scAbout>
-      ≙ <code>Button(role: .destructive)</code> in a <code>List</code> — the
-      same <code>uiRole</code> <code>uiButton</code> takes. The row reads in the
-      destructive INK (the <code>-label</code> lift, legible on the segment),
-      never a fill; the leading glyph inherits it. A row that has become its own
-      confirm carries the consumer's <code>data-armed</code> and weighs more —
-      tap the second row to arm it.
+      Matches <code>Button(role: .destructive)</code> in a <code>List</code>:
+      the same <code>uiRole</code> <code>uiButton</code> takes. The row reads in
+      the destructive ink (the <code>-label</code> lift, legible on the
+      segment), never a fill. The leading glyph inherits it. A row that has
+      become its own confirm carries the consumer's <code>data-armed</code> and
+      weighs more. Tap the second row to arm it.
     </ng-container>
     <ui-stack uiSpacing="tight" uiAlignment="leading">
       <ul
@@ -330,7 +400,7 @@
           </button>
         </li>
       </ul>
-      <p uiText [uiFont]="'caption'" class="list-row__mono">
+      <p scCaption scLive>
         uiRole=destructive · data-armed{{ armed() ? ' (armed)' : '' }}
       </p>
     </ui-stack>
@@ -338,16 +408,17 @@
 
   <sc-demo scTitle="A figure, and words that wrap">
     <ng-container scAbout>
-      <code>uiTrailingProminence="primary"</code> ≙ a List row whose value is
-      its FIGURE — a cost the balance covers, an amount charged — in the label's
-      ink; a trailing element that asks for
+      <code>uiTrailingProminence="primary"</code> matches a List row whose value
+      is its figure (a cost the balance covers, an amount charged) in the
+      label's ink. A trailing element that asks for
       <code>uiForegroundStyle="secondary"</code> (a reward out of reach) keeps
-      it. <code>uiLabelWraps</code> ≙ <code>.lineLimit(nil)</code>: the label
-      wraps instead of ending in an ellipsis. A bare leading glyph takes the
-      ladder's 20. <code>uiTrailingWraps</code> ≙ LabeledContent's value in a
-      Form: on a VALUE row the long value gives way, the one-word label never —
-      the run shrinks to three fifths of the row, its words wrap at the trailing
-      edge (two lines, then an ellipsis) and its glyph keeps its size.
+      it. <code>uiLabelWraps</code> matches <code>.lineLimit(nil)</code>: the
+      label wraps instead of ending in an ellipsis. A bare leading glyph takes
+      the ladder's 20. <code>uiTrailingWraps</code> matches LabeledContent's
+      value in a Form: on a value row the long value gives way, the one-word
+      label never. The run shrinks to three fifths of the row, its words wrap at
+      the trailing edge (two lines, then an ellipsis) and its glyph keeps its
+      size.
     </ng-container>
     <ul uiListGroup aria-label="Награди" uiFrame [uiFrameWidth]="'20rem'">
       <li uiListRow uiTrailingProminence="primary" uiLabelWraps>

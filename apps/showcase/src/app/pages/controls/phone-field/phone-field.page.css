@@ -2,10 +2,6 @@
   display: block;
 }
 
-.phone-field__mono {
-  font-family: var(--sys-font-family-mono);
-}
-
 /* Demo prop only — the composite hugs 100% of its wrapper, so samples need
    a consistent rail width to compare tiers against. */
 .phone-field__control {

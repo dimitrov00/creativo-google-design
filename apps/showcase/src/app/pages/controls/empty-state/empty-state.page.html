@@ -1,0 +1,234 @@
+<sc-page scTitle="Empty state">
+  <ng-container scLede>
+    <code>ui-empty-state</code> says that a list or a section has nothing in it:
+    an optional title, a line of copy and a call to action the screen projects.
+    It matches SwiftUI's <code>ContentUnavailableView</code>. A load that
+    failed, with its retry, is <code>ui-notice</code>, and content that is still
+    loading is <code>ui-skeleton</code>.
+  </ng-container>
+
+  <sc-anatomy scHero [scParts]="anatomyParts" [scZoom]="1.25" scWidth="24rem">
+    <ui-empty-state uiTitle="Nothing open right now.">
+      <p
+        uiText
+        uiFont="body"
+        uiForegroundStyle="secondary"
+        class="empty-state__body"
+      >
+        New roles post here the moment a chair opens up.
+      </p>
+      <button
+        uiActions
+        uiButton
+        uiButtonStyle="bordered"
+        uiControlSize="regular"
+        type="button"
+      >
+        Ask on Instagram
+      </button>
+    </ui-empty-state>
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Reach for a notice when a load failed.">
+        An empty state says only that there is nothing here. A load that failed,
+        with its retry, is <code>ui-notice</code>, and content that is still
+        loading is <code>ui-skeleton</code>.
+      </sc-practice>
+      <sc-practice scLead="Leave uiTitle out for the bare shape.">
+        An empty <code>uiTitle</code> draws no line at all, not an empty
+        paragraph that holds space. The title is the only difference between the
+        carded shape and the bare one.
+      </sc-practice>
+      <sc-practice scLead="Project your own button into uiActions.">
+        The element has no built-in button, so the action's style and size stay
+        a decision of the screen it is on. The slot gives the action no position
+        of its own: it steps away from the copy and fills the column's width.
+      </sc-practice>
+      <sc-practice scLead="Set the copy's ink on what you project.">
+        The element puts no ink on the body. Copy on a
+        <code>ui-card</code> inherits the card's foreground, and a bare line
+        carries <code>uiForegroundStyle="secondary"</code>.
+      </sc-practice>
+      <sc-practice scLead="Keep it to words and an action.">
+        There is no icon or illustration slot, and there are no alignment, tone
+        or size inputs. The spacing is the whole design: the title and the copy
+        are one thought, the action is a separate one.
+      </sc-practice>
+      <sc-practice
+        scLead="Give it the status role only when it lands while the page is open."
+      >
+        <code>role="status"</code> is for content that updates and should be
+        announced, such as a search that now matches nothing. An empty state
+        that is there when the page opens is static and takes no role.
+      </sc-practice>
+      <sc-do-dont
+        scDo="Say it in words."
+        scDont="Project an icon or an illustration over the words."
+      >
+        <ng-container scDoSample>
+          <ui-empty-state>
+            <p uiText uiFont="callout" uiForegroundStyle="secondary">
+              No notifications
+            </p>
+          </ui-empty-state>
+        </ng-container>
+        <ng-container scDontSample>
+          <ui-empty-state>
+            <ui-icon uiName="account.notifications" uiScale="large" />
+            <p uiText uiFont="callout" uiForegroundStyle="secondary">
+              No notifications
+            </p>
+          </ui-empty-state>
+        </ng-container>
+      </sc-do-dont>
+    </ui-stack>
+  </sc-section>
+
+  <sc-demo scTitle="Usage">
+    <ng-container scAbout>
+      One line of copy and the screen's own <code>uiButton</code>, marked
+      <code>uiActions</code>. The copy takes the ink the screen gives it, here
+      <code>uiForegroundStyle="secondary"</code>.
+    </ng-container>
+    <div class="empty-state__column">
+      <ui-empty-state>
+        <p uiText uiFont="body" uiForegroundStyle="secondary">
+          You have no upcoming appointments.
+        </p>
+        <button
+          uiActions
+          uiButton
+          uiButtonStyle="bordered"
+          uiControlSize="regular"
+          type="button"
+        >
+          Book now
+        </button>
+      </ui-empty-state>
+    </div>
+  </sc-demo>
+
+  <sc-demo scTitle="With a title">
+    <ng-container scAbout>
+      <code>uiTitle</code> adds the headline over the copy. On a
+      <code>ui-card</code> the copy inherits the card's foreground, so nothing
+      sets its ink.
+    </ng-container>
+    <ui-card class="empty-state__column">
+      <ui-empty-state uiTitle="Nothing open right now.">
+        <p>New roles post here the moment a chair opens up.</p>
+        <button
+          uiActions
+          uiButton
+          uiButtonStyle="bordered"
+          uiControlSize="regular"
+          type="button"
+        >
+          Ask on Instagram
+        </button>
+      </ui-empty-state>
+    </ui-card>
+  </sc-demo>
+
+  <sc-demo scTitle="Empty and filtered">
+    <ng-container scAbout>
+      A list with nothing in it yet needs only its line. When a filter hides
+      every entry, the action is the way back to the whole list.
+    </ng-container>
+    <sc-figures>
+      <sc-figure scCaption="Nothing yet">
+        <ui-empty-state>
+          <p uiText uiFont="callout" uiForegroundStyle="secondary">
+            No activity yet.
+          </p>
+        </ui-empty-state>
+      </sc-figure>
+      <sc-figure scCaption="Filtered">
+        <ui-empty-state>
+          <p uiText uiFont="callout" uiForegroundStyle="secondary">
+            No entries of this kind.
+          </p>
+          <button
+            uiActions
+            uiButton
+            uiButtonStyle="bordered"
+            uiTint="neutral"
+            uiControlSize="regular"
+            type="button"
+          >
+            Show all
+          </button>
+        </ui-empty-state>
+      </sc-figure>
+    </sc-figures>
+  </sc-demo>
+
+  <sc-demo scTitle="More than one action">
+    <ng-container scAbout>
+      Two actions stand in one <code>ui-stack</code> that carries
+      <code>uiActions</code>, so the pair steps away from the copy together. The
+      booking flow does this where a visit cannot be moved online.
+    </ng-container>
+    <div class="empty-state__column">
+      <ui-empty-state uiTitle="The shop moves this visit">
+        <p uiText uiFont="body" uiForegroundStyle="secondary">
+          This visit only holds someone the shop added for you. Only the shop
+          can move them.
+        </p>
+        <ui-stack uiActions uiSpacing="compact">
+          <button
+            uiButton
+            uiButtonStyle="borderedProminent"
+            uiControlSize="large"
+            type="button"
+          >
+            <ui-icon uiName="location.call" />
+            Call the shop
+          </button>
+          <button
+            uiButton
+            uiButtonStyle="bordered"
+            uiControlSize="large"
+            type="button"
+          >
+            Go to appointments
+          </button>
+        </ui-stack>
+      </ui-empty-state>
+    </div>
+  </sc-demo>
+
+  <sc-demo scTitle="Announced">
+    <ng-container scAbout>
+      An empty state that lands while the page is open takes
+      <code>role="status"</code>, so a search that now matches nothing is
+      announced. Press the button to land one.
+    </ng-container>
+    <ui-stack
+      uiSpacing="regular"
+      uiAlignment="stretch"
+      class="empty-state__column"
+    >
+      <button
+        uiButton
+        uiButtonStyle="bordered"
+        uiTint="neutral"
+        uiControlSize="small"
+        type="button"
+        class="empty-state__hug"
+        (click)="searched.set(!searched())"
+      >
+        {{ searched() ? 'Clear' : 'Search with no match' }}
+      </button>
+      @if (searched()) {
+      <ui-empty-state uiTitle="No such account" role="status">
+        <p uiText uiFont="callout" uiForegroundStyle="secondary">
+          Check what you typed and search again.
+        </p>
+      </ui-empty-state>
+      }
+    </ui-stack>
+  </sc-demo>
+</sc-page>

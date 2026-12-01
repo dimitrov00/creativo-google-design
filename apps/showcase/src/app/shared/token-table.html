@@ -1,0 +1,153 @@
+<div class="sc-tokens" tabindex="0" role="region" [attr.aria-label]="scLabel()">
+  <table class="sc-tokens__table" [attr.data-preview]="scPreview()">
+    <thead>
+      <tr>
+        <th scope="col">Token</th>
+        @switch (scPreview()) { @case ('swatch') {
+        <th scope="col">Light</th>
+        <th scope="col">Dark</th>
+        } @case ('value') {
+        <th scope="col">Value</th>
+        } @case ('motion') {
+        <th scope="col">Value</th>
+        <th scope="col">Try it</th>
+        } @default {
+        <th scope="col">Drawn</th>
+        <th scope="col">Value</th>
+        } } @if (scPreview() === 'length') {
+        <th scope="col">Now</th>
+        } @if (hasDark()) {
+        <th scope="col">Dark</th>
+        } @if (hasDensity()) {
+        <th scope="col">Compact</th>
+        <th scope="col">Spacious</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (token of rows(); track token.name) {
+      <tr>
+        <th scope="row">
+          <code class="sc-tokens__name">{{ token.name }}</code>
+        </th>
+        @switch (scPreview()) { @case ('swatch') {
+        <td>
+          <span class="sc-tokens__theme" [style]="specs.light()">
+            <span
+              class="sc-tokens__swatch"
+              [style.background]="'var(' + token.name + ')'"
+            ></span>
+            <code>{{ token.value }}</code>
+          </span>
+        </td>
+        <td>
+          <span class="sc-tokens__theme" [style]="specs.dark()">
+            <span
+              class="sc-tokens__swatch"
+              [style.background]="'var(' + token.name + ')'"
+            ></span>
+            <code>{{ token.dark ?? 'same' }}</code>
+          </span>
+        </td>
+        } @case ('text') {
+        <td>
+          <span
+            class="sc-tokens__text"
+            [style.font]="
+                    token.name.includes('-family-')
+                      ? null
+                      : 'var(' + token.name + ')'
+                  "
+            [style.font-family]="
+                    token.name.includes('-family-')
+                      ? 'var(' + token.name + ')'
+                      : null
+                  "
+            >Ag 0123</span
+          >
+        </td>
+        <td>
+          <code>{{ token.value }}</code>
+        </td>
+        } @case ('length') {
+        <td>
+          <span
+            class="sc-tokens__bar"
+            [style.inline-size]="'var(' + token.name + ')'"
+          ></span>
+        </td>
+        <td>
+          <code>{{ token.value }}</code>
+        </td>
+        <td>
+          <code>{{ resolved()[token.name] || '–' }}</code>
+        </td>
+        } @case ('corner') {
+        <td>
+          <span
+            class="sc-tokens__corner"
+            [style.border-radius]="'var(' + token.name + ')'"
+          ></span>
+        </td>
+        <td>
+          <code>{{ token.value }}</code>
+        </td>
+        } @case ('shadow') {
+        <td>
+          <span
+            class="sc-tokens__lift"
+            [style.box-shadow]="'var(' + token.name + ')'"
+          ></span>
+        </td>
+        <td>
+          <code>{{ token.value }}</code>
+        </td>
+        } @case ('motion') {
+        <td>
+          <code class="sc-tokens__long">{{ token.value }}</code>
+        </td>
+        <td>
+          <span class="sc-tokens__play">
+            <button
+              uiButton
+              uiButtonStyle="bordered"
+              uiTint="neutral"
+              uiControlSize="small"
+              type="button"
+              [attr.aria-label]="'Play ' + token.name"
+              [uiIconOnly]="true"
+              (click)="play(token.name)"
+            >
+              <ui-icon uiName="docs.play" />
+            </button>
+            <span class="sc-tokens__track" aria-hidden="true">
+              <span
+                class="sc-tokens__dot"
+                [attr.data-played]="played().has(token.name) ? '' : null"
+                [style.transition]="transitionOf(token)"
+              ></span>
+            </span>
+          </span>
+        </td>
+        } @default {
+        <td>
+          <code class="sc-tokens__long">{{ token.value }}</code>
+        </td>
+        } } @if (hasDark()) {
+        <td>
+          <code>{{ token.dark ?? 'same' }}</code>
+        </td>
+        } @if (hasDensity()) {
+        <td>
+          <code>{{ token.compact ?? 'same' }}</code>
+        </td>
+        <td>
+          <code>{{ token.spacious ?? 'same' }}</code>
+        </td>
+        }
+      </tr>
+      }
+    </tbody>
+  </table>
+  <span #probe class="sc-tokens__probe" aria-hidden="true"></span>
+</div>

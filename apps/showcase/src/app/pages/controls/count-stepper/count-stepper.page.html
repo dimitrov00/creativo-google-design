@@ -1,0 +1,143 @@
+<sc-page scTitle="Count stepper">
+  <ng-container scLede>
+    <code>ui-count-stepper</code> says how many of a thing there are, and
+    matches SwiftUI's <code>Stepper</code>. At zero it is one square with a
+    plus; the first press adds the thing, and the square opens into a minus, the
+    count and a plus. The steps of a flow are <code>ui-stepper</code>, a typed
+    figure is <code>ui-unit-field</code> and a sum of money is
+    <code>ui-amount-field</code>.
+  </ng-container>
+
+  <sc-anatomy
+    scHero
+    [scParts]="anatomyParts()"
+    [scMeasures]="anatomyMeasures"
+    [scZoom]="2.5"
+  >
+    <ui-stack
+      uiAxis="horizontal"
+      uiSpacing="loose"
+      uiAlignment="center"
+      (transitionend)="unfolded()"
+    >
+      <ui-count-stepper [uiValue]="0" uiLabel="protection" />
+      <ui-count-stepper [uiValue]="2" uiLabel="protection" />
+    </ui-stack>
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Name the thing being counted.">
+        <code>uiLabel</code> is the thing, such as a protection or a seat. Every
+        button is named by its verb and then the thing, and above zero the group
+        takes the thing as its name.
+      </sc-practice>
+      <sc-practice scLead="Keep the number in the owner.">
+        The control holds no count. It draws <code>uiValue</code> and asks for
+        the next one through <code>uiValueChange</code>. The check follows the
+        value, so a row that adds the thing itself still gets it.
+      </sc-practice>
+      <sc-practice scLead="Set uiMax when the count has a ceiling.">
+        At the ceiling the plus is disabled. The count never goes under zero,
+        and back at zero the control folds into the square.
+      </sc-practice>
+      <sc-practice scLead="Leave the control at its own size.">
+        The square and the capsule paint at the small control size. The 44 floor
+        is a target, never paint: each button answers a tap on the unseen margin
+        around it.
+      </sc-practice>
+      <sc-practice scLead="Reach for ui-unit-field when the figure is typed.">
+        A count is stepped one at a time. A typed figure is
+        <code>ui-unit-field</code>, and a sum of money is
+        <code>ui-amount-field</code>.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
+
+  <sc-demo scTitle="Usage">
+    <ng-container scAbout>
+      A count in a settings row, as the loyalty rhythm sets how many protections
+      an account may keep. Press the square: it turns accent and shows a check
+      for a beat, then opens into the capsule. Step back to zero and it folds
+      into the square again. The row sets <code>uiLabelWraps</code>, so its
+      label wraps beside the control.
+    </ng-container>
+    <ui-stack
+      uiSpacing="tight"
+      uiAlignment="stretch"
+      class="count-stepper__column"
+    >
+      <ul uiListGroup>
+        <li uiListRow uiSize="regular" uiLabelWraps>
+          At most in reserve
+          <ui-count-stepper
+            uiTrailing
+            [uiValue]="reserve()"
+            uiLabel="protection"
+            (uiValueChange)="reserve.set($event)"
+          />
+        </li>
+      </ul>
+      <p scCaption scLive>uiValue={{ reserve() }}</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="A ceiling">
+    <ng-container scAbout>
+      <code>uiMax</code> is the most the count may reach. There the plus is
+      disabled, and the minus still answers.
+    </ng-container>
+    <ui-stack
+      uiSpacing="tight"
+      uiAlignment="stretch"
+      class="count-stepper__column"
+    >
+      <ul uiListGroup>
+        <li uiListRow uiSize="regular" uiLabelWraps>
+          At most in reserve
+          <ui-count-stepper
+            uiTrailing
+            [uiValue]="capped()"
+            [uiMax]="5"
+            uiLabel="protection"
+            (uiValueChange)="capped.set($event)"
+          />
+        </li>
+      </ul>
+      <p scCaption scLive>uiValue={{ capped() }} · uiMax=5</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="The buttons' names">
+    <ng-container scAbout>
+      The control has no visible label of its own, so its buttons are named for
+      a screen reader: <code>uiAddLabel</code> or <code>uiRemoveLabel</code>,
+      then <code>uiLabel</code>. The verbs default to <code>Add</code> and
+      <code>Remove</code>. Here the page passes its own.
+    </ng-container>
+    <ui-stack uiSpacing="tight" uiAlignment="center">
+      <ui-count-stepper
+        [uiValue]="named()"
+        uiLabel="protection"
+        uiAddLabel="One more"
+        uiRemoveLabel="One less"
+        (uiValueChange)="named.set($event)"
+      />
+      <p scCaption>
+        uiAddLabel + uiLabel · uiRemoveLabel + uiLabel · the group: uiLabel
+      </p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-section scTitle="Keyboard">
+    <ng-container scAbout>
+      At zero the control is one tab stop, and above zero two. Focus stays with
+      the control through both swaps: when the square opens into the capsule the
+      plus takes the focus, or the minus when the plus stands at its ceiling,
+      and when the capsule folds back the square takes it. During the check the
+      square keeps the focus and refuses a second press. The count is a polite
+      live region, so a screen reader says the new number.
+    </ng-container>
+    <sc-keys [scKeys]="keys" scLabel="Count stepper keys" />
+  </sc-section>
+</sc-page>

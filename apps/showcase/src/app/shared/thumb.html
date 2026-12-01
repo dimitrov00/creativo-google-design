@@ -1,0 +1,608 @@
+<div class="sc-thumb" data-sc-sample aria-hidden="true" inert>
+  <div
+    class="sc-thumb__subject"
+    [style.zoom]="fit().zoom"
+    [style.inline-size]="fit().width"
+  >
+    @switch (scSlug()) { @case ('stack') {
+    <ui-stack uiSpacing="tight">
+      <span class="sc-thumb__block sc-thumb__block--wide"></span>
+      <span class="sc-thumb__block sc-thumb__block--wide"></span>
+      <span class="sc-thumb__block sc-thumb__block--wide"></span>
+    </ui-stack>
+    } @case ('grid') {
+    <ui-grid [uiColumns]="3" uiSpacing="tight">
+      @for (block of blocks; track block) {
+      <span class="sc-thumb__block"></span>
+      }
+    </ui-grid>
+    } @case ('flow') {
+    <ui-flow uiSpacing="tight" uiAlignment="center">
+      @for (tag of tags; track tag) {
+      <span uiBadge>{{ tag }}</span>
+      }
+    </ui-flow>
+    } @case ('scroll-row') {
+    <ui-scroll-row uiSpacing="compact">
+      @for (block of blocks; track block) {
+      <span class="sc-thumb__block sc-thumb__block--card"></span>
+      }
+    </ui-scroll-row>
+    } @case ('scroll-column') {
+    <ui-scroll-column uiSpacing="tight" class="sc-thumb__column">
+      @for (block of blocks; track block) {
+      <span class="sc-thumb__block sc-thumb__block--wide"></span>
+      }
+    </ui-scroll-column>
+    } @case ('toolbar') {
+    <ui-toolbar>
+      <span uiText uiFont="headline">Title</span>
+      <ui-spacer />
+      <span uiButton uiButtonStyle="borderedProminent" uiControlSize="small"
+        >Save</span
+      >
+    </ui-toolbar>
+    } @case ('sheet') {
+    <!-- A sheet is an overlay: drawn here, not opened. -->
+    <span class="sc-thumb__sheet">
+      <span class="sc-thumb__grabber"></span>
+      <span class="sc-thumb__line"></span>
+      <span class="sc-thumb__line sc-thumb__line--short"></span>
+    </span>
+    } @case ('divider-and-spacer') {
+    <ui-stack uiSpacing="compact">
+      <span class="sc-thumb__line"></span>
+      <ui-divider />
+      <span class="sc-thumb__line sc-thumb__line--short"></span>
+    </ui-stack>
+    } @case ('button') {
+    <span uiButton uiButtonStyle="borderedProminent">
+      <ui-icon uiName="appointment.book" />
+      <span>Book now</span>
+    </span>
+    } @case ('text-field') {
+    <input uiTextField placeholder="Your name" tabindex="-1" />
+    } @case ('slider') {
+    <ui-slider
+      [uiValue]="60"
+      [uiMin]="0"
+      [uiMax]="100"
+      [uiStep]="5"
+      [uiTickEvery]="5"
+      [uiMajorEvery]="25"
+      [uiMarks]="sliderMarks"
+      uiLabel="Percent"
+    />
+    } @case ('segmented-control') {
+    <ui-segmented-control
+      [uiSegments]="scopes"
+      uiSelectedId="week"
+      uiLabel="Scope"
+    />
+    } @case ('chip') {
+    <ui-stack uiAxis="horizontal" uiSpacing="tight" uiAlignment="center">
+      <button uiChip [uiSelected]="true" type="button">Fade</button>
+      <button uiChip type="button">Beard</button>
+    </ui-stack>
+    } @case ('badge') {
+    <ui-stack uiAxis="horizontal" uiSpacing="tight" uiAlignment="center">
+      <span uiBadge uiTone="accent" uiIcon="loyalty.tier">Gold</span>
+      <span uiBadge uiTone="success">Confirmed</span>
+    </ui-stack>
+    } @case ('avatar') {
+    <ui-stack uiAxis="horizontal" uiSpacing="compact" uiAlignment="center">
+      <ui-avatar uiName="Ada Lovelace" uiControlSize="large" />
+      <ui-avatar-group [uiOverflow]="3">
+        <ui-avatar uiName="Grace Hopper" />
+        <ui-avatar uiName="Edsger Dijkstra" />
+      </ui-avatar-group>
+    </ui-stack>
+    } @case ('progress-view') {
+    <ui-stack uiSpacing="regular" uiAlignment="center">
+      <ui-progress-view />
+      <ui-progress-view [uiValue]="0.6" class="sc-thumb__fill" />
+    </ui-stack>
+    } @case ('skeleton') {
+    <ui-stack uiSpacing="compact" class="sc-thumb__paper">
+      <ui-skeleton
+        uiFrame
+        uiFrameWidth="8rem"
+        uiFrameHeight="0.875rem"
+        uiRadius="subtle"
+      />
+      <ui-skeleton
+        uiFrame
+        uiFrameWidth="6rem"
+        uiFrameHeight="0.875rem"
+        uiRadius="subtle"
+      />
+      <ui-skeleton
+        uiFrame
+        uiFrameWidth="7rem"
+        uiFrameHeight="0.875rem"
+        uiRadius="subtle"
+      />
+    </ui-stack>
+    } @case ('otp-field') {
+    <ui-otp-field value="42" />
+    } @case ('phone-field') {
+    <ui-phone-field [defaultCountry]="country" [locale]="samples.locale()" />
+    } @case ('search-field') {
+    <ui-search-field
+      uiPlaceholder="Search"
+      uiClearLabel="Clear"
+      uiValue="fade"
+    />
+    } @case ('date-field') {
+    <ui-date-field label="Birthday" [uiLabelHidden]="true" />
+    } @case ('month-picker') {
+    <ui-month-picker
+      [uiSelected]="day"
+      [uiToday]="day"
+      [uiLocale]="samples.locale()"
+    />
+    } @case ('icon') {
+    <ui-stack uiAxis="horizontal" uiSpacing="regular" uiAlignment="center">
+      <ui-icon uiName="appointment.book" />
+      <ui-icon uiName="location.pin" />
+      <ui-icon uiName="rating.star" />
+    </ui-stack>
+    } @case ('async-image') {
+    <span class="sc-thumb__paper">
+      <ui-async-image uiAlt="" uiRatio="4 / 3" uiRadius="regular" />
+    </span>
+    } @case ('card') {
+    <ui-card uiTone="elevated">
+      <p uiText uiFont="headline">Card</p>
+      <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+        Supporting copy for this card.
+      </p>
+    </ui-card>
+    } @case ('list-row') {
+    <ui-list-group>
+      <ui-list-row>
+        <ui-icon uiLeading uiName="nav.services" />
+        Haircut
+        <span uiTrailing>30 min</span>
+      </ui-list-row>
+      <ui-list-row>
+        <ui-icon uiLeading uiName="nav.team" />
+        Barber
+        <span uiTrailing>Ivan</span>
+      </ui-list-row>
+    </ui-list-group>
+    } @case ('menu') {
+    <!-- A menu is an overlay: its trigger stands for it here. -->
+    <span uiButton uiButtonStyle="bordered" uiTint="neutral">
+      <span>Actions</span>
+      <ui-icon uiName="field.popUp" />
+    </span>
+    } @case ('section-header') {
+    <ui-section-header>
+      <p uiEyebrow>Our craft</p>
+      <p uiTitle>Color that reads as light</p>
+      <p uiLede>Balayage, gloss and dimensional color.</p>
+    </ui-section-header>
+    } @case ('sheet-headline') {
+    <ui-sheet-headline>
+      <p uiText uiFont="title">Georgi Petrov</p>
+      <p uiText uiFont="callout" uiForegroundStyle="secondary">
+        Client since March 2025
+      </p>
+      <ui-avatar uiHeadlineMedia uiName="Georgi Petrov" uiControlSize="large" />
+    </ui-sheet-headline>
+    } @case ('stepper') {
+    <ui-stepper [uiSteps]="3" [uiCurrent]="2" uiLabel="Step 2 of 3" />
+    } @case ('quick-actions') {
+    <ui-quick-actions uiLabel="Contact" [uiColumns]="3">
+      <button uiQuickAction uiIcon="contact.phone" type="button">Call</button>
+      <button uiQuickAction uiIcon="contact.sms" type="button">SMS</button>
+      <button uiQuickAction uiIcon="contact.email" type="button">Email</button>
+    </ui-quick-actions>
+    } @case ('notice') {
+    <ui-notice uiTone="neutral" uiIcon="notice.info">
+      <p uiNoticeTitle>Closed on Monday</p>
+      <p>We open again on Tuesday at 09:00.</p>
+    </ui-notice>
+    } @case ('progress-disc') {
+    <ui-progress-disc uiPhase="busy">
+      <ui-icon uiName="auth.email" />
+    </ui-progress-disc>
+    } @case ('date-tile') {
+    <ui-stack uiAxis="horizontal" uiSpacing="compact" uiAlignment="center">
+      <ui-date-tile uiCaption="Sep" [uiDay]="4" />
+      <ui-date-tile uiCaption="Oct" [uiDay]="14" uiTone="upcoming" />
+    </ui-stack>
+    } @case ('coupon-card') {
+    <article
+      uiCouponCard
+      uiTitle="First visit"
+      uiValue="−10 %"
+      uiCode="FIRST10"
+      uiDetail="stacks with others"
+    >
+      <ui-icon uiCouponGlyph uiName="promo.coupon" />
+      <span
+        uiCouponAction
+        uiButton
+        uiButtonStyle="borderedProminent"
+        uiControlSize="small"
+        >Use</span
+      >
+    </article>
+    } @case ('pass-card') {
+    <ui-pass-card
+      uiFigure="371"
+      uiUnit="points"
+      uiHolder="Georgi Petrov"
+      uiDetail="Client since March 2025"
+      uiLabel="Loyalty card"
+    >
+      <ui-logo uiPassMark />
+      <span uiPassBadge uiBadge [uiOnMedia]="true" uiIcon="loyalty.tier"
+        >Gold</span
+      >
+    </ui-pass-card>
+    } @case ('metric') {
+    <ui-metric
+      uiIcon="loyalty.points"
+      uiValue="308"
+      uiUnit="pts"
+      uiCaption="to redeem"
+    />
+    } @case ('gauge') {
+    <ui-gauge
+      uiGaugeStyle="circularCapacity"
+      uiControlSize="large"
+      [uiValue]="13"
+      [uiMin]="10"
+      [uiMax]="20"
+      uiLabel="Status"
+      uiValueText="13 of 20"
+    >
+      <span uiCurrentValueLabel>7</span>
+    </ui-gauge>
+    } @case ('charts') {
+    <ui-spark-bars
+      [uiValues]="week"
+      [uiHighlight]="5"
+      uiLabel="Visits by day"
+    />
+    } @case ('mark-scale') {
+    <ui-mark-scale [uiMarks]="scaleMarks" [uiMin]="0" [uiMax]="28" />
+    } @case ('marked-text') {
+    <span uiText uiFont="title3"><ui-marked-text [uiRuns]="runs" /></span>
+    } @case ('streak-track') {
+    <ui-streak-track
+      [uiPeriods]="periods"
+      [uiCount]="24"
+      uiCountUnit="visits"
+      uiCountLabel="in rhythm"
+      uiLabel="24 visits in rhythm"
+      uiProtectedIcon="loyalty.freeze"
+    />
+    } @case ('medal') {
+    <ui-medal
+      uiState="inProgress"
+      uiIcon="loyalty.badge.service"
+      uiTitle="Fade"
+      uiCaption="3 of 5"
+      [uiValue]="0.6"
+      uiValueText="3 of 5 visits"
+      uiLabel="Fade"
+    />
+    } @case ('alert') {
+    <ui-card uiTone="elevated" uiPadding="regular">
+      <ui-stack uiSpacing="compact" uiAlignment="center">
+        <p uiText uiFont="headline">Discard changes?</p>
+        <span uiText uiFont="body" uiForegroundStyle="destructive"
+          >Discard</span
+        >
+        <span uiText uiFont="body" uiWeight="semibold">Keep editing</span>
+      </ui-stack>
+    </ui-card>
+    } @case ('toast') {
+    <ui-card uiTone="elevated" uiPadding="regular">
+      <ui-stack uiAxis="horizontal" uiSpacing="regular" uiAlignment="center">
+        <span uiText uiFont="callout">Marked as arrived</span>
+        <span uiText uiFont="callout" uiWeight="semibold">Undo</span>
+        <ui-icon uiName="toast.dismiss" />
+      </ui-stack>
+    </ui-card>
+    } @case ('modal-sheet') {
+    <ui-card uiTone="elevated" uiPadding="regular">
+      <ui-stack uiSpacing="regular">
+        <p uiText uiFont="title2">New on the team</p>
+        <input
+          uiTextField
+          placeholder="First and last name"
+          aria-label="First and last name"
+          tabindex="-1"
+        />
+        <span uiButton uiButtonStyle="borderedProminent">Add</span>
+      </ui-stack>
+    </ui-card>
+    } @case ('empty-state') {
+    <ui-empty-state uiTitle="Nothing open right now.">
+      <p uiText uiFont="body" uiForegroundStyle="secondary">
+        New roles post here the moment a chair opens up.
+      </p>
+      <span uiActions uiButton uiButtonStyle="bordered">Ask on Instagram</span>
+    </ui-empty-state>
+    } @case ('status-indicator') {
+    <ui-stack uiSpacing="tight" uiAlignment="leading">
+      <ui-status-indicator uiTone="success">
+        Open now <span uiDetail>Closes at 20:00</span>
+      </ui-status-indicator>
+      <ui-status-indicator uiTone="destructive">
+        Closed now <span uiDetail>Opens at 09:00</span>
+      </ui-status-indicator>
+    </ui-stack>
+    } @case ('rating') {
+    <ui-rating [uiValue]="4.9" uiLabel="Rating 4.9 out of 5, 128 reviews"
+      >(128)</ui-rating
+    >
+    } @case ('swipe-actions') {
+    <ui-stack
+      uiAxis="horizontal"
+      uiSpacing="tight"
+      uiFrame
+      uiFrameWidth="17rem"
+    >
+      <ui-list-group uiFrame uiFrameWidth="7.5rem">
+        <ui-list-row uiSize="regular">Craft night</ui-list-row>
+      </ui-list-group>
+      <button uiSwipeAction>
+        <ui-icon uiName="program.duplicate" />Duplicate
+      </button>
+      <button uiSwipeAction uiTint="destructive">
+        <ui-icon uiName="booking.removeLine" />Delete
+      </button>
+    </ui-stack>
+    } @case ('switch') {
+    <ui-list-group>
+      <ui-list-row uiSize="regular">
+        Active
+        <button uiSwitch uiTrailing [uiOn]="true" aria-label="Active"></button>
+      </ui-list-row>
+    </ui-list-group>
+    } @case ('choice-menu') {
+    <ui-list-group>
+      <ui-list-row uiSize="regular">
+        Repeats
+        <span
+          uiTrailing
+          uiButton
+          uiButtonStyle="bordered"
+          uiTint="neutral"
+          uiControlSize="small"
+        >
+          Every week <ui-icon uiName="field.popUp" />
+        </span>
+      </ui-list-row>
+    </ui-list-group>
+    } @case ('choice-tiles') {
+    <ui-choice-tiles
+      uiLabel="Tip"
+      uiSelectedId="10"
+      [uiTiles]="[
+        { id: '5', label: '€1.40', detail: '5%' },
+        { id: '10', label: '€2.80', detail: '10%' },
+        { id: '15', label: '€4.20', detail: '15%' },
+      ]"
+    />
+    } @case ('check-list') {
+    <ui-check-list
+      [uiOptions]="[
+        { id: 'a', label: 'Center' },
+        { id: 'b', label: 'Mladost' },
+        { id: 'c', label: 'Old Town' },
+      ]"
+      [uiSelectedIds]="['a', 'b']"
+      uiAllLabel="All shops"
+      uiLabel="Shops"
+    />
+    } @case ('count-stepper') {
+    <ui-count-stepper [uiValue]="2" uiLabel="protection" />
+    } @case ('unit-field') {
+    <ui-list-group>
+      <ui-list-row uiSize="regular">
+        Duration
+        <span
+          uiTrailing
+          uiButton
+          uiButtonStyle="bordered"
+          uiTint="neutral"
+          uiControlSize="small"
+        >
+          <ui-unit-field uiValue="30" uiUnit="min" uiLabel="Duration" />
+        </span>
+      </ui-list-row>
+    </ui-list-group>
+    } @case ('amount-field') {
+    <ui-amount-field
+      uiUnit="€"
+      uiReserve="00,00"
+      uiLabel="Other amount"
+      [uiValue]="550"
+      [uiStep]="50"
+    />
+    } @case ('time-field') {
+    <ui-list-group>
+      <ui-list-row uiSize="regular">
+        Start
+        <span
+          uiTrailing
+          uiButton
+          uiButtonStyle="bordered"
+          uiTint="neutral"
+          uiControlSize="small"
+        >
+          <ui-time-field uiValue="09:30" uiLabel="Start" />
+        </span>
+      </ui-list-row>
+    </ui-list-group>
+    } @case ('code-field') {
+    <ui-code-field uiValue="GIFT2025" uiLabel="Promo code">
+      <span
+        uiCodeFieldAction
+        uiButton
+        uiButtonStyle="plain"
+        uiTint="neutral"
+        uiControlSize="small"
+        [uiIconOnly]="true"
+      >
+        <ui-icon uiName="action.scan" />
+      </span>
+    </ui-code-field>
+    } @case ('weekday-picker') {
+    <ui-weekday-picker
+      [uiSelected]="workdays"
+      [uiLocale]="samples.locale()"
+      uiLabel="Days of the week"
+    />
+    } @case ('person-tile') {
+    <ui-grid [uiColumns]="3" uiSpacing="regular">
+      <button uiPersonTile uiName="Ivan Petrov" [uiSelected]="true">
+        Ivan Petrov
+      </button>
+      <button uiPersonTile uiName="Georgi Dimov" [uiSelected]="false">
+        Georgi Dimov
+      </button>
+      <button uiPersonTile uiName="Martin Kolev" [uiSelected]="false">
+        Martin Kolev
+      </button>
+    </ui-grid>
+    } @case ('calendar-scroller') {
+    <ui-calendar-scroller>
+      @for (month of scrollerMonths; track month.label) {
+      <section uiCalendarMonth>
+        <span uiText uiFont="headline">{{ month.label }}</span>
+        <ui-calendar-grid uiSize="large">
+          @for (day of month.days; track $index) {
+          <span uiDay>
+            @if (day !== null) {
+            <ui-date-badge
+              [uiDay]="day"
+              [uiState]="day === month.chosen ? 'selected' : 'plain'"
+            />
+            }
+          </span>
+          }
+        </ui-calendar-grid>
+      </section>
+      }
+    </ui-calendar-scroller>
+    } @case ('page-control') {
+    <ui-page-control [uiCount]="5" [uiIndex]="1" />
+    } @case ('camera-capture') {
+    <!-- A camera is asked for only on a press: the viewfinder is drawn, not
+         opened. -->
+    <ui-stack uiSpacing="compact" uiAlignment="center">
+      <span class="sc-thumb__viewfinder"></span>
+      <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+        >Frame it and shoot.</span
+      >
+    </ui-stack>
+    } @case ('code-scanner') {
+    <ui-stack uiSpacing="compact" uiAlignment="center">
+      <span class="sc-thumb__viewfinder sc-thumb__viewfinder--square">
+        <span class="sc-thumb__reticle"></span>
+      </span>
+      <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+        >Looking for a code…</span
+      >
+    </ui-stack>
+    } @case ('map') {
+    <!-- A map is heavy: two pins are drawn, and no map is started. -->
+    <ui-stack uiAxis="horizontal" uiSpacing="comfortable" uiAlignment="center">
+      <span
+        uiButton
+        uiButtonStyle="bordered"
+        uiTint="neutral"
+        [uiIconOnly]="true"
+      >
+        <ui-icon uiName="location.pin" />
+      </span>
+      <span uiButton uiButtonStyle="borderedProminent" [uiIconOnly]="true">
+        <ui-icon uiName="location.pin" />
+      </span>
+    </ui-stack>
+    } @case ('media-card') {
+    <ui-media-card [uiSrc]="null" uiRadius="regular">
+      <span uiCaption uiText uiFont="callout" uiWeight="bold">Fade</span>
+      <span uiCaption uiText uiFont="footnote" uiForegroundStyle="secondary"
+        >45 min</span
+      >
+    </ui-media-card>
+    } @case ('ambient-video') {
+    <!-- A film is heavy: a still frame is drawn, and no video is started. -->
+    <ui-media-card
+      [uiSrc]="null"
+      uiRatio="16 / 9"
+      uiRadius="regular"
+      [uiScrim]="false"
+    >
+      <ui-icon uiCaption uiName="media.play" uiScale="large" />
+    </ui-media-card>
+    } @case ('progress-ring') {
+    <ui-progress-ring [uiValue]="2 / 3" uiFrame uiFrameWidth="4.5rem">
+      <span uiText uiFont="headline">2/3</span>
+    </ui-progress-ring>
+    } @case ('detail-sheet') {
+    <!-- A sheet is an overlay: drawn here, not opened. -->
+    <ui-card uiTone="elevated" uiPadding="regular">
+      <ui-stack uiSpacing="regular">
+        <p uiText uiFont="title2">Classic cut</p>
+        <ui-stack uiAxis="horizontal" uiSpacing="regular" uiAlignment="center">
+          <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+            >45 min</span
+          >
+          <span uiText uiFont="footnote" uiWeight="semibold">from €15.00</span>
+        </ui-stack>
+        <span uiButton uiButtonStyle="borderedProminent">Book now</span>
+      </ui-stack>
+    </ui-card>
+    } @case ('detent-sheet') {
+    <!-- Drawn like the sheet: the live one needs a positioned pane with a
+         height. -->
+    <span class="sc-thumb__sheet">
+      <span class="sc-thumb__grabber"></span>
+      <span uiText uiFont="headline">Which shop?</span>
+      <span class="sc-thumb__line"></span>
+      <span class="sc-thumb__line sc-thumb__line--short"></span>
+    </span>
+    } @case ('page-action-bar') {
+    <!-- Drawn: the live bar sticks, brings its fade and takes the header's
+         layer. -->
+    <ui-stack uiAxis="horizontal" uiSpacing="compact" uiAlignment="center">
+      <span
+        uiButton
+        uiButtonStyle="bordered"
+        uiTint="neutral"
+        uiControlSize="large"
+        >Back</span
+      >
+      <ui-spacer />
+      <span uiButton uiButtonStyle="borderedProminent" uiControlSize="large"
+        >Continue</span
+      >
+    </ui-stack>
+    } @case ('reward-moment') {
+    <!-- The finished mark, drawn: an index of tiles fires no confetti. -->
+    <ui-progress-disc uiPhase="complete" uiControlSize="large" />
+    } @case ('client-card') {
+    <ui-stack uiSpacing="compact" uiAlignment="center">
+      <ui-avatar uiName="Georgi Petrov" uiControlSize="large" />
+      <span uiText uiFont="headline">Georgi Petrov</span>
+      <span uiBadge uiTone="accent" uiIcon="loyalty.tier">Gold</span>
+    </ui-stack>
+    } @case ('team') {
+    <ui-avatar-group [uiOverflow]="2" uiControlSize="large">
+      <ui-avatar uiName="Ivan Petrov" uiControlSize="large" />
+      <ui-avatar uiName="Maria Ilieva" uiControlSize="large" />
+      <ui-avatar uiName="Stefan Kolev" uiControlSize="large" />
+    </ui-avatar-group>
+    } }
+  </div>
+</div>

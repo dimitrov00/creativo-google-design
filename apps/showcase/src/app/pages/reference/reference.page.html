@@ -1,0 +1,63 @@
+<sc-page scTitle="All elements">
+  <ng-container scLede>
+    Everything <code>&#64;creativo/ui</code> exports, by entry point, with what
+    each element is for. Generated from the elements' own docblocks, so it is
+    complete by construction: an untagged element fails the build.
+  </ng-container>
+
+  <div class="reference__filter">
+    <ui-search-field
+      uiPlaceholder="Filter by name, purpose or a word you would search"
+      uiLabel="Filter the elements"
+      uiClearLabel="Clear the filter"
+      uiIcon="action.filter"
+      [uiValue]="query()"
+      (uiInput)="query.set($event)"
+    />
+    <p
+      uiText
+      uiFont="footnote"
+      uiForegroundStyle="secondary"
+      aria-live="polite"
+    >
+      {{ found() }} of {{ total() }} elements
+    </p>
+  </div>
+
+  @for (library of libraries(); track library.name) {
+  <sc-section [scTitle]="library.name">
+    <ng-container scAbout>
+      Import from <code>&#64;creativo/ui/{{ library.name }}</code>.
+    </ng-container>
+    @if (library.rows.length > 0) {
+    <ul class="reference__list">
+      @for (row of library.rows; track row.element.name) {
+      <li>
+        <a [routerLink]="row.path" uiInteractive class="reference__row">
+          <span class="reference__name">
+            <code>{{ row.element.name }}</code>
+            @if (row.documented) {
+            <span
+              uiText
+              uiFont="caption"
+              uiForegroundStyle="secondary"
+              class="reference__flag"
+              >examples</span
+            >
+            }
+          </span>
+          <span uiText uiFont="callout" uiForegroundStyle="secondary">
+            <sc-inline [scText]="row.element.purpose" />
+          </span>
+        </a>
+      </li>
+      }
+    </ul>
+    } @else {
+    <p uiText uiFont="callout" uiForegroundStyle="secondary">
+      Nothing here answers to «{{ query() }}».
+    </p>
+    }
+  </sc-section>
+  }
+</sc-page>

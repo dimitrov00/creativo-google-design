@@ -2,10 +2,6 @@
   display: block;
 }
 
-.metric__mono {
-  font-family: var(--sys-font-family-mono);
-}
-
 /* A phone's content column (390 − 2 × 16). */
 .metric__column {
   max-inline-size: calc(var(--sys-space-unit) * 90);

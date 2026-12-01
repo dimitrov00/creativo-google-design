@@ -1,0 +1,154 @@
+<sc-page scTitle="Alert">
+  <ng-container scLede>
+    <code>ui-alert</code> matches SwiftUI's <code>.alert</code>: a short
+    question the person must answer before anything else happens, with a few
+    answers to pick from. It is a centred card over a scrim, built on the native
+    <code>&lt;dialog&gt;</code> shown modally. An alert is not a sheet: a form
+    or anything to fill in is <code>ui-modal-sheet</code>, and a passing message
+    that needs no answer is <code>ui-toast</code>.
+  </ng-container>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Ask one question, in a few words.">
+        The question is <code>uiTitle</code>. <code>uiMessage</code> says what
+        is at stake in one sentence, or is left out.
+      </sc-practice>
+      <sc-practice scLead="Offer two or three answers, one of them cancel.">
+        The <code>cancel</code> answer is the safe way out: it is what Escape
+        and a press on the scrim mean.
+      </sc-practice>
+      <sc-practice scLead="Colour only the destructive answer.">
+        The <code>destructive</code> answer wears the destructive ink, and it is
+        the only coloured one. The rest are label ink, because the orange accent
+        is a neighbour of red and two tinted answers read as one colour.
+      </sc-practice>
+      <sc-practice
+        scLead="Make the answer that keeps the work the preferred one."
+      >
+        A <code>preferred</code> answer draws bold: it is the answer Return
+        gives. In an alert about losing something, that is the answer that keeps
+        it.
+      </sc-practice>
+      <sc-practice scLead="Expect a long answer to stack.">
+        Two answers of up to 13 characters stand side by side with Cancel
+        leading. A longer label, or one that would wrap once drawn, stacks them
+        with Cancel last.
+      </sc-practice>
+      <sc-practice
+        scLead="Reach for a sheet when there is something to fill in."
+      >
+        A sheet is a place to do something; an alert is a sentence and its
+        answers. A form is <code>ui-modal-sheet</code>, and a receipt that needs
+        no answer is <code>ui-toast</code>.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
+
+  <sc-demo scTitle="Usage">
+    <ng-container scAbout>
+      The consumer flips <code>uiPresented</code>; the alert owns only its
+      surface and its exit. Every answer reports its <code>id</code> through
+      <code>(uiPicked)</code>. Escape and a press on the scrim report
+      <code>(uiDismissed)</code>: the <code>cancel</code> answer without a
+      press. Each answer is a <code>UiAlertAction</code>: an <code>id</code>, a
+      <code>label</code> and a <code>role</code> of <code>cancel</code>,
+      <code>destructive</code> or <code>default</code>.
+    </ng-container>
+    <ui-stack uiSpacing="comfortable" uiAlignment="center">
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="bordered"
+        uiTint="neutral"
+        (click)="deleteOpen.set(true)"
+      >
+        Delete
+      </button>
+      <p scCaption scLive>last: {{ last() }}</p>
+    </ui-stack>
+    <ui-alert
+      [uiPresented]="deleteOpen()"
+      uiTitle="Delete Martin Iliev?"
+      uiMessage="This record has never taken bookings. Deleting it cannot be undone."
+      [uiActions]="[
+        { id: 'delete', label: 'Delete', role: 'destructive' },
+        { id: 'cancel', label: 'Cancel', role: 'cancel' }
+      ]"
+      (uiPicked)="deleteOpen.set(false); last.set('uiPicked · ' + $event)"
+      (uiDismissed)="deleteOpen.set(false); last.set('uiDismissed')"
+    />
+  </sc-demo>
+
+  <sc-demo scTitle="A preferred answer">
+    <ng-container scAbout>
+      The guard on a draft. <code>preferred</code> draws the safe answer bold,
+      and Return gives it. With no <code>uiMessage</code> the card is the
+      question and its answers alone. In English the two labels stand side by
+      side; in Bulgarian the longer one stacks the pair, and Cancel goes last.
+    </ng-container>
+    <ui-stack uiSpacing="comfortable" uiAlignment="center">
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="bordered"
+        uiTint="neutral"
+        (click)="discardOpen.set(true)"
+      >
+        Close
+      </button>
+      <p scCaption scLive>last: {{ last() }}</p>
+    </ui-stack>
+    <ui-alert
+      [uiPresented]="discardOpen()"
+      uiTitle="Discard changes?"
+      [uiActions]="discardActions()"
+      (uiPicked)="discardOpen.set(false); last.set('uiPicked · ' + $event)"
+      (uiDismissed)="discardOpen.set(false); last.set('uiDismissed')"
+    />
+  </sc-demo>
+
+  <sc-demo scTitle="Three answers">
+    <ng-container scAbout>
+      Three answers always stack, in the order given, with the
+      <code>cancel</code> one last. An answer with no <code>role</code> is
+      <code>default</code>: label ink. Here the smaller act is the preferred
+      one.
+    </ng-container>
+    <ui-stack uiSpacing="comfortable" uiAlignment="center">
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="bordered"
+        uiTint="neutral"
+        (click)="breakOpen.set(true)"
+      >
+        Move the break
+      </button>
+      <p scCaption scLive>last: {{ last() }}</p>
+    </ui-stack>
+    <ui-alert
+      [uiPresented]="breakOpen()"
+      uiTitle="Break"
+      uiMessage="Move the break on this day only, or every Monday from now on?"
+      [uiActions]="[
+        { id: 'this-day', label: 'This day only', preferred: true },
+        { id: 'following', label: 'This and following' },
+        { id: 'cancel', label: 'Cancel', role: 'cancel' }
+      ]"
+      (uiPicked)="breakOpen.set(false); last.set('uiPicked · ' + $event)"
+      (uiDismissed)="breakOpen.set(false); last.set('uiDismissed')"
+    />
+  </sc-demo>
+
+  <sc-section scTitle="Keyboard">
+    <ng-container scAbout>
+      The native <code>&lt;dialog&gt;</code> supplies the top layer, the focus
+      trap, <code>inert</code> for everything beneath and the focus restore on
+      close. Focus lands on the card when the alert opens, so no answer wears a
+      ring until Tab reaches it. Escape and Tab stop at the alert: a sheet it is
+      declared inside never hears them.
+    </ng-container>
+    <sc-keys [scKeys]="keys" scLabel="Alert keys" />
+  </sc-section>
+</sc-page>

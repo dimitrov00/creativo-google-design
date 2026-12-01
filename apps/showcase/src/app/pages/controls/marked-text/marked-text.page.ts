@@ -9,6 +9,8 @@ import {
 } from '@creativo/ui/patterns';
 import { ScDemo } from '@showcase/shared/demo';
 import { ScPage } from '@showcase/shared/page';
+import { ScPractice } from '@showcase/shared/practice';
+import { ScSection } from '@showcase/shared/section';
 
 @Component({
   selector: 'cr-marked-text-page',
@@ -16,6 +18,8 @@ import { ScPage } from '@showcase/shared/page';
   imports: [
     ScDemo,
     ScPage,
+    ScPractice,
+    ScSection,
     UiListGroup,
     UiListRow,
     UiMarkedText,

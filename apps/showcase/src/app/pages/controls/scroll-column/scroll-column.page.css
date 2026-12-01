@@ -2,10 +2,6 @@
   display: block;
 }
 
-.scroll-column__mono {
-  font-family: var(--sys-font-family-mono);
-}
-
 /* The consumer's one job: the cap. */
 .scroll-column__capped {
   --ui-scroll-column-max-block-size: 14rem;

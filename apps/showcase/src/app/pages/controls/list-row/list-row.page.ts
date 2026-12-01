@@ -10,15 +10,29 @@ import {
   UiTextDirective,
 } from '@creativo/ui/modifiers';
 import { ScDemo } from '@showcase/shared/demo';
+import {
+  ScAnatomy,
+  type ScAnatomyMeasure,
+  type ScAnatomyPart,
+} from '@showcase/shared/anatomy';
+import { ScDoDont } from '@showcase/shared/do-dont';
+import { ScCaption } from '@showcase/shared/caption';
 import { ScPage } from '@showcase/shared/page';
+import { ScPractice } from '@showcase/shared/practice';
+import { ScSection } from '@showcase/shared/section';
 
 @Component({
   selector: 'cr-list-row-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScCaption,
+    ScAnatomy,
     RouterLink,
     ScDemo,
+    ScDoDont,
     ScPage,
+    ScPractice,
+    ScSection,
     UiAvatar,
     UiCard,
     UiDivider,
@@ -34,6 +48,31 @@ import { ScPage } from '@showcase/shared/page';
   styleUrl: './list-row.page.css',
 })
 export class ListRowPage {
+  /** The element's pieces, found on the live element by selector. */
+  protected readonly anatomyParts: readonly ScAnatomyPart[] = [
+    {
+      target: '[uiLeading]',
+      label: 'Leading',
+      note: 'A glyph or an avatar, in the uiLeading slot.',
+    },
+    { target: '.ui-list-row__label', label: 'Label', at: 0.2 },
+    {
+      target: '[uiTrailing]',
+      label: 'Trailing',
+      note: 'A detail, in the uiTrailing slot.',
+    },
+    {
+      target: '.ui-list-row',
+      label: 'Row',
+      note: 'A link, a button or a static row; uiInteractive adds the one hover grammar.',
+      side: 'bottom',
+      at: 0.5,
+    },
+  ];
+  protected readonly anatomyMeasures: readonly ScAnatomyMeasure[] = [
+    { target: '.ui-list-row', axis: 'block' },
+  ];
+
   /** Both cross-axis placements, shown on a row whose label stacks. */
   protected readonly alignments: readonly UiListRowAlignment[] = [
     'center',

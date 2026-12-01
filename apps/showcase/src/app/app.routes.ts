@@ -3,13 +3,105 @@ import { Route } from '@angular/router';
 export const appRoutes: Route[] = [
   {
     path: '',
-    redirectTo: 'controls',
+    pathMatch: 'full',
+    loadComponent: () =>
+      import('./pages/home/home.page').then((m) => m.HomePage),
+  },
+  {
+    path: 'chapter/:id',
+    loadComponent: () =>
+      import('./pages/chapter/chapter.page').then((m) => m.ChapterPage),
+  },
+  {
+    path: 'whats-new',
+    loadComponent: () =>
+      import('./pages/whats-new/whats-new.page').then((m) => m.WhatsNewPage),
+  },
+  {
+    path: 'reference',
+    loadComponent: () =>
+      import('./pages/reference/reference.page').then((m) => m.ReferencePage),
+  },
+  {
+    path: 'reference/:name',
+    loadComponent: () =>
+      import('./pages/reference/element.page').then((m) => m.ElementPage),
+  },
+  // The old single tokens page is the Foundations chapter now.
+  {
+    path: 'tokens',
+    redirectTo: 'foundations',
     pathMatch: 'full',
   },
   {
-    path: 'tokens',
+    path: 'foundations',
     loadComponent: () =>
-      import('./pages/tokens/tokens.page').then((m) => m.TokensPage),
+      import('./pages/foundations/foundations.page').then(
+        (m) => m.FoundationsPage,
+      ),
+  },
+  {
+    path: 'foundations/color',
+    loadComponent: () =>
+      import('./pages/foundations/foundation.page').then(
+        (m) => m.FoundationPage,
+      ),
+  },
+  {
+    path: 'foundations/typography',
+    loadComponent: () =>
+      import('./pages/foundations/foundation.page').then(
+        (m) => m.FoundationPage,
+      ),
+  },
+  {
+    path: 'foundations/layout',
+    loadComponent: () =>
+      import('./pages/foundations/foundation.page').then(
+        (m) => m.FoundationPage,
+      ),
+  },
+  {
+    path: 'foundations/shape',
+    loadComponent: () =>
+      import('./pages/foundations/foundation.page').then(
+        (m) => m.FoundationPage,
+      ),
+  },
+  {
+    path: 'foundations/materials',
+    loadComponent: () =>
+      import('./pages/foundations/foundation.page').then(
+        (m) => m.FoundationPage,
+      ),
+  },
+  {
+    path: 'foundations/motion',
+    loadComponent: () =>
+      import('./pages/foundations/foundation.page').then(
+        (m) => m.FoundationPage,
+      ),
+  },
+  {
+    path: 'foundations/icons',
+    loadComponent: () =>
+      import('./pages/foundations/foundation.page').then(
+        (m) => m.FoundationPage,
+      ),
+  },
+  {
+    path: 'foundations/modifiers',
+    loadComponent: () =>
+      import('./pages/foundations/modifiers/modifiers.page').then(
+        (m) => m.ModifiersPage,
+      ),
+  },
+  {
+    path: 'foundations/accessibility',
+    loadComponent: () =>
+      import('./pages/foundations/foundation.page').then(
+        (m) => m.FoundationPage,
+      ),
   },
   {
     path: 'controls',
@@ -285,6 +377,206 @@ export const appRoutes: Route[] = [
   },
   /* Compositions — DS pieces put together the way a page puts them, for a
      look at real pixels. Listed on the controls index, in its own group. */
+  {
+    path: 'controls/alert',
+    loadComponent: () =>
+      import('./pages/controls/alert/alert.page').then((m) => m.AlertPage),
+  },
+  {
+    path: 'controls/toast',
+    loadComponent: () =>
+      import('./pages/controls/toast/toast.page').then((m) => m.ToastPage),
+  },
+  {
+    path: 'controls/modal-sheet',
+    loadComponent: () =>
+      import('./pages/controls/modal-sheet/modal-sheet.page').then(
+        (m) => m.ModalSheetPage,
+      ),
+  },
+  {
+    path: 'controls/empty-state',
+    loadComponent: () =>
+      import('./pages/controls/empty-state/empty-state.page').then(
+        (m) => m.EmptyStatePage,
+      ),
+  },
+  {
+    path: 'controls/status-indicator',
+    loadComponent: () =>
+      import('./pages/controls/status-indicator/status-indicator.page').then(
+        (m) => m.StatusIndicatorPage,
+      ),
+  },
+  {
+    path: 'controls/rating',
+    loadComponent: () =>
+      import('./pages/controls/rating/rating.page').then((m) => m.RatingPage),
+  },
+  {
+    path: 'controls/swipe-actions',
+    loadComponent: () =>
+      import('./pages/controls/swipe-actions/swipe-actions.page').then(
+        (m) => m.SwipeActionsPage,
+      ),
+  },
+  {
+    path: 'controls/switch',
+    loadComponent: () =>
+      import('./pages/controls/switch/switch.page').then((m) => m.SwitchPage),
+  },
+  {
+    path: 'controls/choice-menu',
+    loadComponent: () =>
+      import('./pages/controls/choice-menu/choice-menu.page').then(
+        (m) => m.ChoiceMenuPage,
+      ),
+  },
+  {
+    path: 'controls/choice-tiles',
+    loadComponent: () =>
+      import('./pages/controls/choice-tiles/choice-tiles.page').then(
+        (m) => m.ChoiceTilesPage,
+      ),
+  },
+  {
+    path: 'controls/check-list',
+    loadComponent: () =>
+      import('./pages/controls/check-list/check-list.page').then(
+        (m) => m.CheckListPage,
+      ),
+  },
+  {
+    path: 'controls/count-stepper',
+    loadComponent: () =>
+      import('./pages/controls/count-stepper/count-stepper.page').then(
+        (m) => m.CountStepperPage,
+      ),
+  },
+  {
+    path: 'controls/unit-field',
+    loadComponent: () =>
+      import('./pages/controls/unit-field/unit-field.page').then(
+        (m) => m.UnitFieldPage,
+      ),
+  },
+  {
+    path: 'controls/amount-field',
+    loadComponent: () =>
+      import('./pages/controls/amount-field/amount-field.page').then(
+        (m) => m.AmountFieldPage,
+      ),
+  },
+  {
+    path: 'controls/time-field',
+    loadComponent: () =>
+      import('./pages/controls/time-field/time-field.page').then(
+        (m) => m.TimeFieldPage,
+      ),
+  },
+  {
+    path: 'controls/code-field',
+    loadComponent: () =>
+      import('./pages/controls/code-field/code-field.page').then(
+        (m) => m.CodeFieldPage,
+      ),
+  },
+  {
+    path: 'controls/weekday-picker',
+    loadComponent: () =>
+      import('./pages/controls/weekday-picker/weekday-picker.page').then(
+        (m) => m.WeekdayPickerPage,
+      ),
+  },
+  {
+    path: 'controls/person-tile',
+    loadComponent: () =>
+      import('./pages/controls/person-tile/person-tile.page').then(
+        (m) => m.PersonTilePage,
+      ),
+  },
+  {
+    path: 'controls/calendar-scroller',
+    loadComponent: () =>
+      import('./pages/controls/calendar-scroller/calendar-scroller.page').then(
+        (m) => m.CalendarScrollerPage,
+      ),
+  },
+  {
+    path: 'controls/page-control',
+    loadComponent: () =>
+      import('./pages/controls/page-control/page-control.page').then(
+        (m) => m.PageControlPage,
+      ),
+  },
+  {
+    path: 'controls/detail-sheet',
+    loadComponent: () =>
+      import('./pages/controls/detail-sheet/detail-sheet.page').then(
+        (m) => m.DetailSheetPage,
+      ),
+  },
+  {
+    path: 'controls/detent-sheet',
+    loadComponent: () =>
+      import('./pages/controls/detent-sheet/detent-sheet.page').then(
+        (m) => m.DetentSheetPage,
+      ),
+  },
+  {
+    path: 'controls/page-action-bar',
+    loadComponent: () =>
+      import('./pages/controls/page-action-bar/page-action-bar.page').then(
+        (m) => m.PageActionBarPage,
+      ),
+  },
+  {
+    path: 'controls/reward-moment',
+    loadComponent: () =>
+      import('./pages/controls/reward-moment/reward-moment.page').then(
+        (m) => m.RewardMomentPage,
+      ),
+  },
+  {
+    path: 'controls/map',
+    loadComponent: () =>
+      import('./pages/controls/map/map.page').then((m) => m.MapPage),
+  },
+  {
+    path: 'controls/media-card',
+    loadComponent: () =>
+      import('./pages/controls/media-card/media-card.page').then(
+        (m) => m.MediaCardPage,
+      ),
+  },
+  {
+    path: 'controls/ambient-video',
+    loadComponent: () =>
+      import('./pages/controls/ambient-video/ambient-video.page').then(
+        (m) => m.AmbientVideoPage,
+      ),
+  },
+  {
+    path: 'controls/progress-ring',
+    loadComponent: () =>
+      import('./pages/controls/progress-ring/progress-ring.page').then(
+        (m) => m.ProgressRingPage,
+      ),
+  },
+  {
+    path: 'controls/camera-capture',
+    loadComponent: () =>
+      import('./pages/controls/camera-capture/camera-capture.page').then(
+        (m) => m.CameraCapturePage,
+      ),
+  },
+  {
+    path: 'controls/code-scanner',
+    loadComponent: () =>
+      import('./pages/controls/code-scanner/code-scanner.page').then(
+        (m) => m.CodeScannerPage,
+      ),
+  },
   {
     path: 'compositions/client-card',
     loadComponent: () =>

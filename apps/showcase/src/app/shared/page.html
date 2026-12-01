@@ -1,0 +1,266 @@
+<div class="sc-page" [attr.data-wide]="scWide() ? '' : null">
+  <article class="sc-page__main">
+    <header class="sc-page__head">
+      @if (place; as here) { @if (here.group.components) {
+      <nav class="sc-page__crumbs" aria-label="Breadcrumb">
+        <a
+          routerLink="/controls"
+          uiText
+          uiFont="footnote"
+          uiForegroundStyle="secondary"
+          class="sc-page__crumb"
+          >Components</a
+        >
+        <ui-icon
+          uiName="nav.disclosure"
+          uiForegroundStyle="tertiary"
+          class="sc-page__crumb-mark"
+        />
+        <a
+          [routerLink]="chapterPath(here.group.id)"
+          uiText
+          uiFont="footnote"
+          uiForegroundStyle="secondary"
+          class="sc-page__crumb"
+          >{{ here.group.title }}</a
+        >
+      </nav>
+      } @else if (here.group.id === 'foundations') {
+      <nav class="sc-page__crumbs" aria-label="Breadcrumb">
+        <a
+          routerLink="/foundations"
+          uiText
+          uiFont="footnote"
+          uiForegroundStyle="secondary"
+          class="sc-page__crumb"
+          >Foundations</a
+        >
+      </nav>
+      } } @else if (scEyebrow(); as eyebrow) {
+      <p uiText uiFont="eyebrow" uiForegroundStyle="secondary">{{ eyebrow }}</p>
+      }
+      <h1 class="sc-page__title">{{ place?.entry?.name ?? scTitle() }}</h1>
+      @if (abstract(); as sentence) {
+      <p class="sc-page__abstract"><sc-inline [scText]="sentence" /></p>
+      }
+    </header>
+
+    <!-- The hero: the element itself, magnified and numbered. -->
+    <div class="sc-page__hero"><ng-content select="[scHero]" /></div>
+
+    <p class="sc-page__lede"><ng-content select="[scLede]" /></p>
+
+    <!-- Where there is no room for the rail, the same list folds in here. -->
+    @if (showRail() && toc.items().length > 2) {
+    <details class="sc-page__contents">
+      <summary class="sc-page__contents-title">
+        On this page
+        <ui-icon uiName="nav.disclosure" class="sc-page__contents-mark" />
+      </summary>
+      <ul class="sc-page__contents-list">
+        @for (item of toc.items(); track item) {
+        <li>
+          <a
+            [routerLink]="[]"
+            [fragment]="item.id()"
+            class="sc-page__contents-link"
+            >{{ item.title() }}</a
+          >
+        </li>
+        }
+      </ul>
+    </details>
+    }
+
+    <ui-stack uiSpacing="spacious" class="sc-page__sections">
+      <ng-content />
+
+      @for (element of elements(); track element.name) {
+      <sc-section
+        [scTitle]="elements().length > 1 ? element.name + ' API' : 'API'"
+        [scAnchor]="apiAnchor(element)"
+      >
+        <ng-container scAbout>
+          <sc-inline [scText]="element.purpose" />
+        </ng-container>
+        <ui-stack uiSpacing="regular">
+          <sc-code [scCode]="importOf(element)" />
+          <dl class="sc-page__sheet">
+            <div>
+              <dt>Selector</dt>
+              <dd>
+                <code>{{ element.selector }}</code>
+              </dd>
+            </div>
+          </dl>
+          @if (element.notThis) {
+          <ui-notice uiTone="neutral" uiIcon="notice.info">
+            <span uiNoticeTitle>Reach for something else when</span>
+            <sc-inline [scText]="element.notThis" />
+          </ui-notice>
+          }
+          <sc-api-table
+            [scApi]="element.api"
+            [scLabel]="element.name + ' API'"
+          />
+          @for (part of partsOf(element); track part.name) {
+          <ui-stack uiSpacing="compact">
+            <h3 uiText uiFont="headline">
+              <code class="sc-page__part">{{ part.name }}</code>
+            </h3>
+            <p uiText uiFont="callout" uiForegroundStyle="secondary">
+              <sc-inline [scText]="part.purpose" />
+            </p>
+            <sc-api-table [scApi]="part.api" [scLabel]="part.name + ' API'" />
+          </ui-stack>
+          }
+        </ui-stack>
+      </sc-section>
+      } @if (elements().length > 0) {
+      <sc-section scTitle="Resources">
+        <div class="sc-page__resources">
+          @if (related().length > 0) {
+          <div>
+            <h3 class="sc-page__subhead">Related</h3>
+            <ul class="sc-page__links">
+              @for (other of related(); track other.element.name) {
+              <li>
+                <a [routerLink]="other.path" class="sc-page__link"
+                  ><code>{{ other.element.name }}</code></a
+                >
+                <span class="sc-page__link-note">
+                  <sc-inline [scText]="other.element.purpose" />
+                </span>
+              </li>
+              }
+            </ul>
+          </div>
+          }
+          <div>
+            <h3 class="sc-page__subhead">Developer documentation</h3>
+            <ul class="sc-page__links">
+              @for (element of elements(); track element.name) {
+              <li>
+                <code class="sc-page__source">{{ element.file }}</code>
+                @if (element.swiftUI) {
+                <span class="sc-page__link-note">
+                  SwiftUI: <sc-inline [scText]="element.swiftUI" />
+                </span>
+                }
+              </li>
+              }
+            </ul>
+          </div>
+        </div>
+      </sc-section>
+      } @if (changes().length > 0) {
+      <sc-section scTitle="Change log">
+        <div
+          class="sc-page__log"
+          tabindex="0"
+          role="region"
+          aria-label="Change log"
+        >
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Changes</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (change of changes(); track change.date + change.subject) {
+              <tr>
+                <td class="sc-page__log-date">{{ change.date }}</td>
+                <td>{{ change.subject }}</td>
+              </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </sc-section>
+      }
+    </ui-stack>
+
+    @if (place; as here) { @if (here.previous || here.next) {
+    <nav class="sc-page__pager" aria-label="Previous and next page">
+      @if (here.previous; as previous) {
+      <a
+        [routerLink]="previous.path"
+        uiInteractive
+        class="sc-page__turn"
+        data-direction="previous"
+      >
+        <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+          >Previous</span
+        >
+        <span uiText uiFont="headline">{{ previous.name }}</span>
+      </a>
+      } @else {
+      <span></span>
+      } @if (here.next; as next) {
+      <a
+        [routerLink]="next.path"
+        uiInteractive
+        class="sc-page__turn"
+        data-direction="next"
+      >
+        <span uiText uiFont="footnote" uiForegroundStyle="secondary">Next</span>
+        <span uiText uiFont="headline">{{ next.name }}</span>
+      </a>
+      }
+    </nav>
+    } }
+  </article>
+
+  @if (showRail()) {
+  <aside class="sc-page__rail" aria-label="On this page">
+    @if (primary(); as element) {
+    <dl class="sc-page__facts">
+      <div>
+        <dt>Import from</dt>
+        @for (library of libraries(); track library) {
+        <dd>
+          <code>&#64;creativo/ui/{{ library }}</code>
+        </dd>
+        }
+      </div>
+      @if (element.swiftUI) {
+      <div>
+        <dt>SwiftUI</dt>
+        <dd><sc-inline [scText]="element.swiftUI" /></dd>
+      </div>
+      } @if (elements().length > 1) {
+      <div>
+        <dt>Elements</dt>
+        @for (each of elements(); track each.name) {
+        <dd>
+          <a
+            [routerLink]="[]"
+            [fragment]="apiAnchor(each)"
+            class="sc-page__fact-link"
+            ><code>{{ each.name }}</code></a
+          >
+        </dd>
+        }
+      </div>
+      }
+    </dl>
+    }
+    <p class="sc-page__rail-title">On this page</p>
+    <ul class="sc-page__rail-list">
+      @for (item of toc.items(); track item) {
+      <li>
+        <a
+          [routerLink]="[]"
+          [fragment]="item.id()"
+          class="sc-page__rail-link"
+          [attr.aria-current]="current() === item.id() ? 'location' : null"
+          >{{ item.title() }}</a
+        >
+      </li>
+      }
+    </ul>
+  </aside>
+  }
+</div>

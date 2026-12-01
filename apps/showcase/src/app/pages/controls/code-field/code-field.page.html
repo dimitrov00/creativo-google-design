@@ -1,0 +1,287 @@
+<sc-page scTitle="Code field">
+  <ng-container scLede>
+    <code>ui-code-field</code> is a short code somebody types or reads off a
+    print, such as <code>GIFT2025</code> or <code>FIRST10</code>. It matches
+    SwiftUI's <code>TextField</code> with
+    <code>.textInputAutocapitalization(.characters)</code>: capitals as typed
+    and on the keyboard, tabular figures, autocorrect and spell-check off. It
+    has two dresses. Bordered is the form field, the text field's own frame.
+    Plain carries no surface, for a code that stands inside a pill or a row. A
+    one-time sign-in code is <code>ui-otp-field</code>.
+  </ng-container>
+
+  <sc-anatomy
+    scHero
+    [scParts]="anatomyParts"
+    [scMeasures]="anatomyMeasures"
+    [scZoom]="1.5"
+    scWidth="18rem"
+  >
+    <ui-code-field
+      uiControlSize="large"
+      uiValue="GIFT2025"
+      uiLabel="Voucher / Coupon"
+    >
+      <button
+        type="button"
+        uiCodeFieldAction
+        uiButton
+        uiButtonStyle="plain"
+        uiTint="neutral"
+        uiControlSize="small"
+        [uiIconOnly]="true"
+        aria-label="Scan"
+      >
+        <ui-icon uiName="action.scan" />
+      </button>
+    </ui-code-field>
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Use it for a code, not for free text.">
+        A promo code, a gift code and a voucher's code are codes. A name is
+        <code>uiTextField</code>, and a one-time sign-in code is
+        <code>ui-otp-field</code>.
+      </sc-practice>
+      <sc-practice scLead="Choose the dress by where the field stands.">
+        Bordered, the default, wears the text field's frame, fill, sizes and
+        focus glow, so a code field and a name field on one form are one family.
+        Plain has no surface of its own: its owner is the surface, and the field
+        hugs its code.
+      </sc-practice>
+      <sc-practice scLead="Show an example code in the empty field.">
+        <code>uiPlaceholder</code> is an example code, never a blank. It is
+        drawn as written, in the secondary ink: a hint, not a code.
+      </sc-practice>
+      <sc-practice scLead="Ask the code on Return or with the page's action.">
+        <code>uiInput</code> reports every keystroke raw, and
+        <code>uiSubmit</code> is Return, for a page whose action asks the code.
+        Return makes the engine report <code>uiValueChange</code> a beat after
+        <code>uiSubmit</code>, so an owner that asks on Return must not read it
+        as typing.
+      </sc-practice>
+      <sc-practice scLead="Say the verdict in words.">
+        <code>uiInvalid</code> marks a refused code with the native
+        <code>aria-invalid</code> and turns the frame, or the plain field's
+        ring, to the destructive ink. The sentence that says why is the owner's,
+        next to the field.
+      </sc-practice>
+      <sc-practice scLead="Put an accessory inside the field.">
+        A control marked <code>uiCodeFieldAction</code>, such as a scan glyph or
+        a clear glyph, is projected inside the field at its trailing edge, where
+        a search field keeps its clear glyph.
+      </sc-practice>
+      <sc-practice scLead="Name the field.">
+        A <code>&lt;label for&gt;</code> that points at <code>uiId</code> names
+        it, or <code>uiLabel</code> does where no label is printed.
+      </sc-practice>
+      <sc-practice scLead="Let a pill ring a plain field.">
+        A plain field rings itself on focus unless its owner sets
+        <code>--ui-field-ring: none</code> and draws the ring round the capsule
+        the eye sees, the way the unit and time fields hand theirs over.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
+
+  <sc-demo scTitle="Usage">
+    <ng-container scAbout>
+      A voucher's code on a visit's discount page. Every keystroke reaches the
+      page through <code>(uiInput)</code>, raw: the capitals are how the field
+      draws the code. Return reports <code>(uiSubmit)</code>, which is where the
+      page asks whether the code exists.
+    </ng-container>
+    <ui-stack
+      uiSpacing="tight"
+      uiAlignment="stretch"
+      class="code-field__column"
+    >
+      <ui-code-field
+        uiControlSize="large"
+        uiLabel="Voucher / Coupon"
+        uiPlaceholder="e.g. GIFT2025"
+        [uiValue]="code()"
+        (uiInput)="code.set($event)"
+        (uiSubmit)="asked.set(code())"
+      />
+      <p scCaption scLive>
+        uiInput="{{ code() }}" · uiSubmit: {{ asked() ?? 'not yet' }}
+      </p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="A refused code">
+    <ng-container scAbout>
+      The page asked the code and the answer was no.
+      <code>uiInvalid</code> sets <code>aria-invalid</code> on the input and
+      turns the frame to the destructive ink, so the state is not carried by
+      colour alone. The sentence under the field is the page's own. Type again
+      and the refusal leaves; Return asks again, and
+      <code>GIFT2025</code> passes.
+    </ng-container>
+    <ui-stack
+      uiSpacing="tight"
+      uiAlignment="stretch"
+      class="code-field__column"
+    >
+      <ui-code-field
+        uiControlSize="large"
+        uiLabel="Voucher / Coupon"
+        uiPlaceholder="e.g. GIFT2025"
+        [uiValue]="tried()"
+        [uiInvalid]="refused()"
+        (uiInput)="retype($event)"
+        (uiSubmit)="ask()"
+      />
+      @if (refused()) {
+      <p uiText uiFont="footnote" uiForegroundStyle="destructive" role="alert">
+        No such code.
+      </p>
+      }
+      <p scCaption scLive>uiInvalid={{ refused() }}</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="Sizes">
+    <ng-container scAbout>
+      The bordered dress follows the text field's ladder of 36, 44 and 52, with
+      the frame height, the font role and the inline padding of each rung.
+    </ng-container>
+    <sc-figures>
+      @for (size of sizes; track size) {
+      <sc-figure
+        [scCaption]="size | titlecase"
+        [scCode]="'uiControlSize=&quot;' + size + '&quot;'"
+      >
+        <ui-code-field
+          uiValue="FIRST10"
+          uiLabel="Promo code"
+          class="code-field__rail"
+          [uiControlSize]="size"
+        />
+      </sc-figure>
+      }
+    </sc-figures>
+  </sc-demo>
+
+  <sc-demo scTitle="An accessory">
+    <ng-container scAbout>
+      One control marked <code>uiCodeFieldAction</code> sits inside the frame at
+      the trailing edge, so the frame and its focus glow hold the code and the
+      accessory as one field. Here a scan glyph stands in an empty field, and a
+      clear glyph empties a filled one.
+    </ng-container>
+    <sc-figures>
+      <sc-figure scCaption="A scan glyph" scCode="uiCodeFieldAction">
+        <ui-code-field
+          uiLabel="Voucher / Coupon"
+          uiPlaceholder="e.g. GIFT2025"
+          class="code-field__rail"
+        >
+          <button
+            type="button"
+            uiCodeFieldAction
+            uiButton
+            uiButtonStyle="plain"
+            uiTint="neutral"
+            uiControlSize="small"
+            [uiIconOnly]="true"
+            aria-label="Scan"
+          >
+            <ui-icon uiName="action.scan" />
+          </button>
+        </ui-code-field>
+      </sc-figure>
+      <sc-figure scCaption="A clear glyph" scCode="uiCodeFieldAction">
+        <ui-code-field
+          uiLabel="Voucher / Coupon"
+          uiPlaceholder="e.g. GIFT2025"
+          class="code-field__rail"
+          [uiValue]="cleared()"
+          (uiInput)="cleared.set($event)"
+        >
+          @if (cleared()) {
+          <button
+            type="button"
+            uiCodeFieldAction
+            uiButton
+            uiButtonStyle="plain"
+            uiTint="neutral"
+            uiControlSize="small"
+            [uiIconOnly]="true"
+            aria-label="Clear"
+            (click)="cleared.set('')"
+          >
+            <ui-icon uiName="field.clear" />
+          </button>
+          }
+        </ui-code-field>
+      </sc-figure>
+    </sc-figures>
+  </sc-demo>
+
+  <sc-demo scTitle="Plain, inside a pill">
+    <ng-container scAbout>
+      <code>uiAppearance="plain"</code> carries no surface: the row's pill is
+      the surface. A hidden sizer lets the field hug its code, so the pill grows
+      as the code is typed. The pill sets <code>--ui-field-ring: none</code> and
+      draws the ring itself.
+    </ng-container>
+    <ui-stack
+      uiSpacing="comfortable"
+      uiAlignment="stretch"
+      class="code-field__column"
+    >
+      <ui-list-group>
+        <ui-list-row uiSize="regular">
+          <label for="sc-code-field-plain">Promo code</label>
+          <span uiTrailing uiForegroundStyle="primary" class="code-field__pill">
+            <ui-code-field
+              uiId="sc-code-field-plain"
+              uiAppearance="plain"
+              uiPlaceholder="e.g. GIFT2025"
+              [uiValue]="promo()"
+              (uiInput)="promo.set($event)"
+            />
+          </span>
+        </ui-list-row>
+      </ui-list-group>
+      <p scCaption scLive>uiInput="{{ promo() }}"</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="A length and an enter key">
+    <ng-container scAbout>
+      <code>uiMaxLength</code> is the native <code>maxlength</code>: the field
+      takes no more characters than that. <code>uiEnterKeyHint</code> words the
+      enter key of a phone's keyboard, <code>done</code> by default, or
+      <code>go</code>, <code>search</code> or <code>send</code>.
+    </ng-container>
+    <ui-stack
+      uiSpacing="tight"
+      uiAlignment="stretch"
+      class="code-field__column"
+    >
+      <ui-code-field
+        uiEnterKeyHint="go"
+        uiLabel="Promo code"
+        uiPlaceholder="e.g. GIFT2025"
+        [uiMaxLength]="8"
+        [uiValue]="short()"
+        (uiInput)="short.set($event)"
+      />
+      <p scCaption scLive>
+        uiInput="{{ short() }}" · {{ short().length }} of 8
+      </p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-section scTitle="Keyboard">
+    <ng-container scAbout>
+      The field is a native text input, and the one key the element handles
+      itself is Return. It takes focus in the tab order: the bordered dress
+      shows the frame's glow, the plain dress the ring, or its owner's.
+    </ng-container>
+    <sc-keys [scKeys]="keys" scLabel="Code field keys" />
+  </sc-section>
+</sc-page>

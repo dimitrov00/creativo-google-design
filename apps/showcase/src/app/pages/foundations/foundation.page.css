@@ -1,0 +1,88 @@
+:host {
+  display: block;
+}
+
+/* The page's mark on the plate, as a chapter's tile wears it: ink, large. */
+.foundation__hero {
+  display: grid;
+  place-items: center;
+  min-block-size: 16rem;
+  border-radius: 1.5rem;
+}
+
+.foundation__mark {
+  /* The hero glyph: 96 on the page's 15. */
+  font-size: 6.4em;
+  color: var(--sys-color-foreground);
+}
+
+.foundation__practice,
+.foundation__about {
+  margin: 0;
+  /* stylelint-disable-next-line declaration-property-value-allowed-list -- the documentation's reading scale (shared/page.css says why) */
+  font: 400 1.0625rem/1.5 var(--sys-font-family-text);
+  font-variant-numeric: tabular-nums;
+  color: var(--sys-color-foreground);
+}
+
+.foundation__practice strong {
+  font-weight: 700;
+}
+
+.foundation__table {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sys-space-compact);
+}
+
+.foundation__subhead {
+  margin: 0;
+  /* stylelint-disable-next-line declaration-property-value-allowed-list -- the documentation's reading scale (shared/page.css says why) */
+  font: 700 1.3125rem/1.2 var(--sys-font-family-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.foundation__filter {
+  display: grid;
+  gap: var(--sys-space-compact);
+  max-inline-size: 28rem;
+}
+
+.foundation__count {
+  margin: 0;
+  font: var(--sys-font-footnote);
+  font-variant-numeric: tabular-nums;
+  color: var(--sys-color-secondary-label);
+}
+
+.foundation__icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.foundation__icon {
+  display: flex;
+  align-items: center;
+  gap: var(--sys-space-compact);
+  min-inline-size: 0;
+  padding: var(--sys-space-compact) 0;
+  border-block-end: 1px solid var(--sys-color-separator);
+}
+
+.foundation__glyph {
+  flex: none;
+  /* 20 on the row's 15. */
+  font-size: 1.3333em;
+}
+
+.foundation__icon code {
+  font-family: var(--sys-font-family-mono);
+  /* 12 on the row's 15. */
+  font-size: 0.8em;
+  color: var(--sys-color-secondary-label);
+  overflow-wrap: anywhere;
+}

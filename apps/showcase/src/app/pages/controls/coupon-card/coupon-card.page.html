@@ -1,20 +1,97 @@
 <sc-page scTitle="Coupon card">
   <ng-container scLede>
-    <code>button[uiCouponCard]</code> / <code>article[uiCouponCard]</code>: a
-    ticket. White paper, lifted; the offer's glyph on an accent-wash disc; its
-    value as the one orange figure (24/700) over its name; a tear with a notch
-    cut into each edge; the conditions in a chip against one call. With
+    <code>button[uiCouponCard]</code> or <code>article[uiCouponCard]</code> is
+    white, lifted paper: the offer's glyph on an accent-wash disc, its value as
+    the one orange figure (24/700) over its name, a tear with a notch cut into
+    each edge, and the conditions in a chip against one call. With
     <code>ui-occasion-band</code> as its first child it becomes a moment: a
     solid accent band over the paper, the tear on the seam. Colour is a shape
     here, and every word is ink.
   </ng-container>
 
+  <sc-anatomy
+    scHero
+    [scParts]="anatomyParts"
+    [scMeasures]="anatomyMeasures"
+    [scZoom]="1.25"
+    scWidth="22rem"
+  >
+    <button
+      type="button"
+      uiCouponCard
+      uiTitle="First visit"
+      uiValue="−10 %"
+      uiCode="FIRST10"
+      uiDetail="stacks with others"
+    >
+      <ui-icon uiCouponGlyph uiName="promo.coupon" />
+      <span
+        uiCouponAction
+        uiButton
+        uiButtonStyle="borderedProminent"
+        uiControlSize="small"
+        >Use</span
+      >
+    </button>
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice
+        scLead="Put an offer on a button and a held ticket on an article."
+      >
+        On a <code>button</code> the whole ticket is the control, marked
+        <code>uiInteractive</code>, and the pill in
+        <code>[uiCouponAction]</code> is a decorative
+        <code>span[uiButton]</code>. A voucher that offers nothing to press
+        where it stands is an <code>article</code> with no call.
+      </sc-practice>
+      <sc-practice scLead="Let the button be named by its words.">
+        Never put an <code>aria-label</code> over them: it would name the ticket
+        with words it does not show (WCAG 2.5.3).
+      </sc-practice>
+      <sc-practice
+        scLead="Leave out the value when the name already says the rule."
+      >
+        With <code>[uiValue]="null"</code> the ticket prints no figure and the
+        name becomes the headline. A second line under it would say the same
+        thing twice.
+      </sc-practice>
+      <sc-practice scLead="Give an applied ticket a real button to remove it.">
+        With <code>uiApplied</code> on an <code>article</code>, a real button
+        stands in <code>[uiCouponAction]</code> where the pill stood, so a whole
+        card never removes a discount by accident.
+      </sc-practice>
+      <sc-practice
+        scLead="Say a moment as a band, never as a capsule in a row."
+      >
+        <code>ui-occasion-band</code> is a moment said in colour, such as a
+        birthday: a solid accent band that is recognised at once. A message
+        about a state, a warning or an error is <code>ui-notice</code>.
+      </sc-practice>
+      <sc-practice scLead='Give a band that stands alone role="note".'>
+        The band has two lives. Standing alone it is a card of its own, fully
+        rounded and lifted, and the consumer gives it
+        <code>role="note"</code>. As the first child of a ticket it is the
+        ticket's top: the ticket squares the band's foot and moves its own tear
+        and notches to the seam under it.
+      </sc-practice>
+      <sc-practice scLead="Keep the band's title to a few words on one line.">
+        <code>uiTitle</code> is the only text on the orange, and it is a display
+        figure (24/700). A title the band cannot hold ends in an ellipsis and
+        never wraps. Small words do not stand on the solid accent, so a fact
+        that belongs to the occasion goes in the title or on the ticket's white
+        body.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
+
   <sc-demo scTitle="Three things a client holds">
     <ng-container scAbout>
-      An OFFER is a <code>button</code>: the whole ticket is the control
+      An offer is a <code>button</code>: the whole ticket is the control
       (<code>uiInteractive</code>) and the pill is its dress, a decorative
       <code>span[uiButton]</code> in <code>[uiCouponAction]</code>. A name that
-      already says its rule prints no figure and becomes the headline. A VOUCHER
+      already says its rule prints no figure and becomes the headline. A voucher
       offers nothing to press where it stands: an <code>article</code>, no call.
     </ng-container>
     <ui-stack uiSpacing="compact" uiAlignment="stretch">
@@ -68,7 +145,7 @@
           <ui-icon uiCouponGlyph uiName="promo.voucher" />
         </article>
       </div>
-      <p uiText [uiFont]="'caption'" class="coupon-card__mono">
+      <p scCaption scLive>
         paper elevated · disc 44 · glyph 24 · figure title2 · name callout 600 /
         headline · foot 52 · last press: {{ last() ?? '—' }}
       </p>
@@ -77,11 +154,11 @@
 
   <sc-demo scTitle="Without conditions: no foot">
     <ng-container scAbout>
-      Nothing in the foot — no <code>uiDetail</code>, no written call, nothing
-      projected into <code>[uiCouponAction]</code> — and the foot goes, the tear
-      and the notches with it: a plain lifted paper (a reward held with no
+      With nothing in the foot (no <code>uiDetail</code>, no written call,
+      nothing projected into <code>[uiCouponAction]</code>), the foot goes, the
+      tear and the notches with it: a plain lifted paper (a reward held with no
       validity, a voucher that never expires). The ticket reads its own foot, so
-      a host projects nothing to get this. Beside them, the same reward WITH a
+      a host projects nothing to get this. Beside them, the same reward with a
       validity keeps its tear.
     </ng-container>
     <div class="coupon-card__sheet">
@@ -118,11 +195,11 @@
   <sc-demo scTitle="Two across: a ticket hugs its content">
     <ng-container scAbout>
       The ≥ 761 dialog lays the wallet's holdings two to a row (528: two of
-      256). A grid stretches its cells to the row, and the foot is pinned to the
-      paper's bottom: a shorter ticket beside a taller one wore a blank band
-      under its head. The ticket keeps its own height —
-      <code>align-self: start</code>, its own — and the row's spare room stays
-      under it. Nothing here is set by the grid.
+      256). A grid stretches its cells to the row and the foot is pinned to the
+      paper's bottom: a shorter ticket beside a taller one would wear a blank
+      band under its head. The ticket's own <code>align-self: start</code> keeps
+      its height, the row's spare room stays under it, and nothing here is set
+      by the grid.
     </ng-container>
     <div class="coupon-card__sheet coupon-card__sheet--dialog">
       <div class="coupon-card__two">
@@ -196,10 +273,10 @@
   <sc-demo scTitle="A landing takes the focus without a ring">
     <ng-container scAbout>
       The button form is a control and wears the inset focus ring (Tab to it).
-      The article form is a ticket READ; when it takes the focus — ‹ from the
+      The article form is a ticket to read; when it takes focus (‹ from the
       discount page lands on the stamped ticket it came from, as it lands on a
-      page's heading — it is a landing, not a control: no ring, as the page's
-      anchors draw none. The ring is the ticket's own; a consumer sets nothing.
+      page's heading) it is a landing, not a control: no ring, as the page's
+      anchors draw none. The ring is the ticket's own: a consumer sets nothing.
     </ng-container>
     <ui-stack uiSpacing="compact" uiAlignment="stretch">
       <div class="coupon-card__sheet">
@@ -267,11 +344,11 @@
 
   <sc-demo scTitle="On the bill, and out of reach">
     <ng-container scAbout>
-      APPLIED (<code>uiApplied</code>, an <code>article</code>): the check
-      stamped on the disc's rim, a real «Премахни» where the pill stood, so a
-      whole card never removes a discount by accident. UNAVAILABLE
-      (<code>uiUnavailable</code>): muted whole and still LIFTED. The shadow and
-      the desaturation are two functions of one <code>filter</code>.
+      Applied (<code>uiApplied</code>, an <code>article</code>): the check is
+      stamped on the disc's rim, with a real «Премахни» where the pill stood, so
+      a whole card never removes a discount by accident. Unavailable
+      (<code>uiUnavailable</code>): muted whole and still lifted. Shadow and
+      desaturation are two functions of one <code>filter</code>.
     </ng-container>
     <div class="coupon-card__sheet">
       <article
@@ -324,8 +401,8 @@
 
   <sc-demo scTitle="A moment: the occasion band">
     <ng-container scAbout>
-      <code>ui-occasion-band</code> as the ticket's first child. The band is the
-      page's ONE orange slab: a white disc, the title as a white display figure,
+      As the ticket's first child, <code>ui-occasion-band</code> is the page's
+      one orange slab: a white disc, the title as a white display figure,
       fourteen static flecks in white and near-black over the whole band, the
       title's row kept solid. The tear and the notches move to the seam; the
       body has no disc of its own. Press the ticket: applied, the check stands
@@ -403,7 +480,7 @@
           >
         </button>
       </div>
-      <p uiText [uiFont]="'caption'" class="coupon-card__mono">
+      <p scCaption scLive>
         band 96 · disc 44 white · title title2 on-accent · 14 flecks · tear =
         band height · last press: {{ last() ?? '—' }}
       </p>
@@ -412,9 +489,9 @@
 
   <sc-demo scTitle="The band alone">
     <ng-container scAbout>
-      No gift to use: the band is a card of its own, fully rounded and lifted, a
+      With no gift to use, the band is its own card, fully rounded and lifted: a
       statement and not a control. The consumer gives it
-      <code>role="note"</code>. <code>[uiOccasionDetail]</code> holds ONE
+      <code>role="note"</code>. <code>[uiOccasionDetail]</code> holds one
       <code>span[uiBadge uiOnMedia]</code> under the title for a consumer that
       needs it.
     </ng-container>
@@ -432,7 +509,7 @@
 
   <sc-demo scTitle="On the 330 pt phone">
     <ng-container scAbout>
-      The column is 296. A band narrower than 22.5rem keeps EIGHT flecks (the
+      The column is 296. A band narrower than 22.5rem keeps eight flecks (the
       corners' and the four nearest the trailing edge), never none; its title
       stays on one line, and one the band cannot hold ends in an ellipsis. A
       long name wraps above the tear, which never moves.

@@ -2,10 +2,6 @@
   display: block;
 }
 
-.segmented__mono {
-  font-family: var(--sys-font-family-mono);
-}
-
 .segmented__wide {
   inline-size: 20rem;
   max-inline-size: 100%;

@@ -1,0 +1,13 @@
+:host {
+  display: block;
+}
+
+/* A phone's content column (390 − 2 × 16): the width a list has there. */
+.swipe-actions__column {
+  max-inline-size: calc(var(--sys-space-unit) * 90);
+}
+
+/* The sample's own reset button hugs its word. */
+.swipe-actions__hug {
+  align-self: flex-start;
+}

@@ -2,10 +2,6 @@
   display: block;
 }
 
-.sheet-headline__mono {
-  font-family: var(--sys-font-family-mono);
-}
-
 /* A FACT IS ONE WORD to the line breaker: balanced, a quiet line would
    otherwise part «март 2025» from its «г.». With the no-break space before
    each «·» (the page's data), a line that wraps ends on a whole fact and

@@ -2,6 +2,12 @@
   display: block;
 }
 
-.controls__mono {
-  font-family: var(--sys-font-family-mono);
+.controls__group {
+  scroll-margin-block-start: calc(var(--sc-top-bar) + 1.5rem);
+}
+
+/* A chapter's heading goes to the chapter: the heading's own ink. */
+.controls__chapter {
+  color: inherit;
+  text-decoration: none;
 }

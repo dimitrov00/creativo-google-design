@@ -1,0 +1,23 @@
+:host {
+  display: block;
+}
+
+/* The film card, as the landing's hero builds it: a positioned box for the
+   overlay layer, clipped to its radius, on the media canvas the film
+   letterboxes over. The element has no size of its own, so the card gives
+   it one. */
+.ambient-video__card {
+  position: relative;
+  inline-size: 100%;
+  max-inline-size: 40rem;
+  min-block-size: 20rem;
+  overflow: hidden;
+  background: var(--sys-color-media-canvas);
+}
+
+/* A card with no copy to hold: a 16 by 9 frame, which the film covers. */
+.ambient-video__card--still {
+  max-inline-size: 22rem;
+  min-block-size: 0;
+  aspect-ratio: 16 / 9;
+}

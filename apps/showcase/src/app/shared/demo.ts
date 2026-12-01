@@ -1,6 +1,25 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { UiStack } from '@creativo/ui/layout';
-import { UiTextDirective } from '@creativo/ui/modifiers';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  type OnInit,
+  computed,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
+import { UiSegmentedControl, type UiSegment } from '@creativo/ui/controls';
+import { DemoSources } from '@showcase/catalog/demo-sources.service';
+import { SampleLanguage } from '@showcase/catalog/sample-language.service';
+import { ScCode } from './code';
+import { ScSection } from './section';
+import { ScToc, anchorOf, listInToc } from './toc';
+
+/* An icon pill, as every view toggle in the system is: two glyphs a
+   developer knows, with the words kept as each segment's name. */
+const VIEWS: readonly UiSegment[] = [
+  { id: 'preview', label: 'Preview', icon: 'docs.preview', iconOnly: true },
+  { id: 'code', label: 'Code', icon: 'docs.code', iconOnly: true },
+];
 
 /**
  * Demo section — a titled spec block whose canvas puts the rendered
@@ -9,26 +28,36 @@ import { UiTextDirective } from '@creativo/ui/modifiers';
  * dark media surface for on-media/glass demos. `scCanvasOverflow="visible"`
  * lets content escape the canvas instead — for a page whose demos are never
  * wider than it and hold an anchored popover the scroll box would clip.
+ *
+ * Every demo offers «Preview | Code». The code is the demo's own markup,
+ * read out of the page's template by `pnpm showcase:code`, so nobody writes
+ * a snippet and none can drift; `scCode` overrides it for the rare demo
+ * whose markup is not what a reader should copy. The preview is hidden, not
+ * destroyed, while the code is read: a demo keeps its state.
  */
 @Component({
   selector: 'sc-demo',
-  imports: [UiStack, UiTextDirective],
+  imports: [ScCode, ScSection, UiSegmentedControl],
   template: `
-    <section>
-      <ui-stack uiSpacing="compact">
-        <ui-stack uiSpacing="none">
-          <h2 uiText uiFont="title3">{{ scTitle() }}</h2>
-          <p
-            uiText
-            uiFont="footnote"
-            uiForegroundStyle="secondary"
-            class="sc-demo__about"
-          >
-            <ng-content select="[scAbout]" />
-          </p>
-        </ui-stack>
+    <sc-section [scTitle]="scTitle()" [scAnchor]="anchor()" scUnlisted>
+      <ng-container ngProjectAs="[scAbout]">
+        <ng-content select="[scAbout]" />
+      </ng-container>
+      <div class="sc-demo__frame">
+        @if (code() !== null) {
+          <div class="sc-demo__bar">
+            <ui-segmented-control
+              [uiLabel]="scTitle() + ': preview or code'"
+              [uiSegments]="views"
+              [uiSelectedId]="view()"
+              (uiPicked)="view.set($event === 'code' ? 'code' : 'preview')"
+            />
+          </div>
+        }
         <div
           class="sc-demo__canvas"
+          data-sc-sample
+          [hidden]="view() === 'code'"
           [attr.data-tone]="scTone()"
           [attr.data-canvas-overflow]="
             scCanvasOverflow() === 'visible' ? 'visible' : null
@@ -36,17 +65,32 @@ import { UiTextDirective } from '@creativo/ui/modifiers';
         >
           <ng-content />
         </div>
-      </ui-stack>
-    </section>
+        @if (view() === 'code') {
+          @if (code(); as source) {
+            <sc-code [scCode]="source" />
+          }
+        }
+      </div>
+    </sc-section>
   `,
   styles: `
-    .sc-demo__about:empty {
-      display: none;
+    :host {
+      display: block;
+    }
+    .sc-demo__frame {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--sys-space-compact);
+    }
+    /* The switch stands at the trailing end, over the canvas it switches. */
+    .sc-demo__bar {
+      display: flex;
+      justify-content: flex-end;
     }
     .sc-demo__canvas {
       border: 1px solid var(--sys-color-separator);
       border-radius: var(--control-radius-prominent);
-      padding: var(--sys-space-comfortable);
+      padding: var(--sys-space-loose) var(--sys-space-comfortable);
       background-color: var(--sys-color-surface);
       /* Figma-style dot grid, from the ink at whisper strength. */
       background-image: radial-gradient(
@@ -56,6 +100,9 @@ import { UiTextDirective } from '@creativo/ui/modifiers';
       background-size: 16px 16px;
       /* Wide demos scroll inside the canvas — the page never overflows. */
       overflow-x: auto;
+    }
+    .sc-demo__canvas[hidden] {
+      display: none;
     }
     /* A canvas that scrolls (overflow-x: auto) clips on both axes, which
        would swallow an anchored popover; a page with nothing wider than the
@@ -73,7 +120,7 @@ import { UiTextDirective } from '@creativo/ui/modifiers';
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ScDemo {
+export class ScDemo implements OnInit {
   readonly scTitle = input.required<string>();
   readonly scTone = input<'default' | 'media'>('default');
   /**
@@ -81,4 +128,33 @@ export class ScDemo {
    * `visible`: nothing is clipped — an anchored popover escapes the canvas.
    */
   readonly scCanvasOverflow = input<'scroll' | 'visible'>('scroll');
+  /** Markup to show in place of the demo's own, generated one. */
+  readonly scCode = input<string | null>(null);
+
+  protected readonly views = VIEWS;
+  protected readonly view = signal<'preview' | 'code'>('preview');
+  protected readonly anchor = computed(() => anchorOf(this.scTitle()));
+
+  private readonly sources = inject(DemoSources);
+  private readonly language = inject(SampleLanguage);
+  private readonly page = inject(ScToc, { optional: true });
+
+  /** The demo's markup: the override, else what the generator read, with
+   *  its words in the language the samples speak. */
+  protected readonly code = computed(() => {
+    const source =
+      this.scCode() ??
+      (this.page === null
+        ? null
+        : this.sources.sourceOf(this.page.route(), this.anchor()));
+    return source === null ? null : this.language.inCode(source);
+  });
+
+  /** Listed from here, not from the inner section: this constructor runs
+   *  in the page's own template order, beside its plain sections. */
+  private readonly listed = listInToc(this.anchor, this.scTitle);
+
+  ngOnInit(): void {
+    this.listed();
+  }
 }

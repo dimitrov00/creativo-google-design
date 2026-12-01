@@ -1,23 +1,71 @@
 <sc-page scTitle="Icon">
   <ng-container scLede>
-    <code>ui-icon</code> — the one icon vocabulary. ≙ SwiftUI
-    <code>Image(systemName:)</code>: call sites name the INTENT
-    (<code>'sheet.close'</code>), never the glyph — the registry resolves intent
-    → inline SVG path data (Material Symbols Rounded at a pinned revision, or a
+    <code>ui-icon</code> is the one icon vocabulary and matches SwiftUI's
+    <code>Image(systemName:)</code>. Call sites name the intent
+    (<code>'sheet.close'</code>), never the glyph. The registry resolves intent
+    to inline SVG path data (Material Symbols Rounded at a pinned revision, or a
     vector entry of its own), so intents sharing artwork today can diverge later
     by editing one manifest line.
   </ng-container>
 
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Name the intent, never the glyph.">
+        <code>uiName</code> takes a semantic key such as
+        <code>'sheet.close'</code>, and the registry resolves it to the artwork.
+        Intents that share artwork today can diverge later by editing one
+        manifest line.
+      </sc-practice>
+      <sc-practice scLead="Leave uiScale off in running text.">
+        An unscaled glyph is <code>1em</code> and rides the current font. Set
+        <code>uiScale</code> on control and accessory glyphs, where it snaps to
+        the fixed 16 / 20 / 24 ladder.
+      </sc-practice>
+      <sc-practice scLead="Give a glyph that is the information a uiLabel.">
+        An icon is decorative by default (<code>aria-hidden</code>), which is
+        right beside a label. With <code>uiLabel</code> it becomes
+        <code>role="img"</code> with that name.
+      </sc-practice>
+      <sc-practice scLead="Reach for ui-logo when you need the brand mark.">
+        <code>ui-logo</code> is the brand mark, drawn through the same registry.
+      </sc-practice>
+      <sc-practice scLead="Name the logo where it stands for the brand.">
+        With <code>uiLabel</code> the logo is a
+        <code>role="img"</code> announced as the brand. Without one it is
+        decorative and hidden from assistive technology, which is right beside
+        the brand's name in words.
+      </sc-practice>
+      <sc-practice scLead="Colour the mark by setting color.">
+        The bundled wordmark is path data in <code>currentColor</code>, so a
+        header colours it by setting <code>color</code>, exactly as it colours a
+        glyph.
+      </sc-practice>
+      <sc-practice
+        scLead="Let the theme pick the cut, and force one over media."
+      >
+        A manifest whose logo has a separate dark cut draws both, and CSS shows
+        the one <code>&lt;html data-theme&gt;</code> asks for from the first
+        frame. <code>uiScheme</code> forces a cut regardless of the theme, for a
+        light header over a dark video.
+      </sc-practice>
+      <sc-practice scLead="Size the host, not the mark.">
+        The mark fills the host's height and keeps its own aspect ratio. The
+        consumer sizes the host with <code>--ui-logo-size</code>, which is the
+        header's 1.5rem wordmark by default.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
+
   <sc-demo scTitle="Semantic registry">
     <ng-container scAbout>
-      A sampler of the closed <code>UiIconName</code> union — a typo'd or
-      unregistered intent is a compile error at the call site.
+      A sampler of the closed <code>UiIconName</code> union. A mistyped or
+      unregistered intent fails to compile at the call site.
     </ng-container>
     <ui-flow uiSpacing="comfortable" uiAlignment="trailing">
       @for (name of names; track name) {
       <ui-stack uiSpacing="tight" uiAlignment="center" class="icon__sample">
         <ui-icon [uiName]="name" uiScale="large" />
-        <p uiText [uiFont]="'caption'" class="icon__mono">{{ name }}</p>
+        <p scCaption>{{ name }}</p>
       </ui-stack>
       }
     </ui-flow>
@@ -25,8 +73,8 @@
 
   <sc-demo scTitle="Logo">
     <ng-container scAbout>
-      <code>ui-logo</code> — the brand mark through the same registry. One
-      <code>currentColor</code> asset follows the ink; a manifest with a
+      <code>ui-logo</code> is the brand mark from the same registry. One
+      <code>currentColor</code> asset follows the ink. A manifest with a
       separate dark cut shows the one <code>&lt;html data-theme&gt;</code> asks
       for, and <code>uiScheme</code> forces a variant.
     </ng-container>
@@ -38,40 +86,73 @@
     </ui-stack>
   </sc-demo>
 
+  <sc-demo scTitle="Logo: name, scheme and size">
+    <ng-container scAbout>
+      <code>uiLabel</code> is the logo's accessible name, the brand. With it the
+      host is a <code>role="img"</code>. Without it the mark is decorative and
+      hidden from assistive technology, which is right where the name stands
+      beside it in words. <code>uiScheme</code> takes <code>light</code> or
+      <code>dark</code> and forces that cut. Left out, the theme picks. The
+      bundled mark is one <code>currentColor</code> asset that serves both
+      schemes, so here a forced scheme draws the same artwork and the ink is
+      what changes it. <code>--ui-logo-size</code> on the host sets the mark's
+      height.
+    </ng-container>
+    <sc-figures>
+      <sc-figure scCaption="Announced as the brand" scCode='uiLabel="Creativo"'>
+        <ui-logo uiLabel="Creativo" />
+      </sc-figure>
+      <sc-figure scCaption="Decorative" scCode="no uiLabel">
+        <ui-logo />
+      </sc-figure>
+      <sc-figure scCaption="Forced light" scCode='uiScheme="light"'>
+        <ui-logo uiScheme="light" uiLabel="Creativo" />
+      </sc-figure>
+      <sc-figure scCaption="Forced dark, over media" scCode='uiScheme="dark"'>
+        <div class="icon__on-media">
+          <ui-logo uiScheme="dark" uiLabel="Creativo" />
+        </div>
+      </sc-figure>
+      <sc-figure scCaption="Larger" scCode="--ui-logo-size: 2.5rem">
+        <ui-logo class="icon__logo-large" uiLabel="Creativo" />
+      </sc-figure>
+    </sc-figures>
+  </sc-demo>
+
   <sc-demo scTitle="uiScale">
     <ng-container scAbout>
-      The FIXED size ladder — explicit scales snap to absolute rem steps (never
-      font-derived fractions), the right mode for control and accessory glyphs.
+      The fixed size ladder. Explicit scales snap to absolute rem steps, never
+      font-derived fractions. This mode suits control and accessory glyphs.
     </ng-container>
-    <ui-flow uiSpacing="loose" uiAlignment="trailing">
+    <sc-figures>
       @for (sample of scales; track sample.scale) {
-      <ui-stack uiSpacing="tight" uiAlignment="center" class="icon__sample">
+      <sc-figure
+        [scCaption]="(sample.scale | titlecase) + ', ' + sample.px + 'px'"
+        [scCode]="'uiScale=&quot;' + sample.scale + '&quot;'"
+      >
         <ui-icon uiName="appointment.book" [uiScale]="sample.scale" />
-        <p uiText [uiFont]="'caption'" class="icon__mono">
-          uiScale={{ sample.scale }} · {{ sample.px }}px
-        </p>
-      </ui-stack>
+      </sc-figure>
       }
-    </ui-flow>
+    </sc-figures>
   </sc-demo>
 
   <sc-demo scTitle="Font inheritance (unscaled)">
     <ng-container scAbout>
-      No <code>uiScale</code> — the glyph rides the current font at 1em, exactly
-      like <code>Image(systemName:)</code> inline in a SwiftUI
-      <code>Text</code>. The right mode for glyphs in running copy.
+      Without <code>uiScale</code> the glyph rides the current font at 1em,
+      exactly like <code>Image(systemName:)</code> inline in a SwiftUI
+      <code>Text</code>. This mode suits glyphs in running copy.
     </ng-container>
-    <ui-stack uiSpacing="comfortable" uiAlignment="leading">
+    <sc-figures>
       @for (font of inheritFonts; track font) {
-      <ui-stack uiSpacing="tight" uiAlignment="leading">
+      <sc-figure
+        [scCaption]="'Unscaled, ' + font"
+        [scCode]="'inherits uiFont=&quot;' + font + '&quot;'"
+      >
         <p uiText [uiFont]="font">
           Get directions <ui-icon uiName="location.directions" />
         </p>
-        <p uiText [uiFont]="'caption'" class="icon__mono">
-          unscaled · inherits uiFont={{ font }}
-        </p>
-      </ui-stack>
+      </sc-figure>
       }
-    </ui-stack>
+    </sc-figures>
   </sc-demo>
 </sc-page>

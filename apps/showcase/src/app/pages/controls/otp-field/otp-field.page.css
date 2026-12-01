@@ -2,6 +2,12 @@
   display: block;
 }
 
-.otp-field__mono {
-  font-family: var(--sys-font-family-mono);
+/* A figure's column is at least as wide as the field in it (six slots, or
+   eight in the long row), and never wider than the canvas. */
+.otp-field__figures {
+  --sc-figure-min: min(20rem, 100%);
+}
+
+.otp-field__figures--long {
+  --sc-figure-min: min(26rem, 100%);
 }

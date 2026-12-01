@@ -1,21 +1,47 @@
 <sc-page scTitle="Async Image">
   <ng-container scLede>
-    <code>ui-async-image</code> — ≙ SwiftUI
+    <code>ui-async-image</code> matches SwiftUI's
     <code
       >AsyncImage(url:) &#123; image &#125; placeholder: &#123; … &#125;</code
-    >: a lazily-loaded cover image behind a placeholder surface that cross-fades
-    out when the bytes arrive. Projected <code>[uiPlaceholder]</code> content
-    replaces the default <code>ui-skeleton</code>.
+    >. The image sits behind a placeholder surface that cross-fades out when the
+    bytes arrive. Projected <code>[uiPlaceholder]</code> content replaces the
+    default <code>ui-skeleton</code>.
   </ng-container>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Pass null when there is no picture.">
+        <code>uiSrc: null</code> renders the placeholder permanently, and a
+        failing source keeps it up too. The surface never collapses or flashes
+        broken-image chrome.
+      </sc-practice>
+      <sc-practice
+        scLead="Project [uiPlaceholder] content to replace the skeleton."
+      >
+        When none is projected, a <code>ui-skeleton</code> fills in.
+      </sc-practice>
+      <sc-practice
+        scLead="Turn on uiRing for photography that would bleed into the surface."
+      >
+        <code>uiRing</code> draws an inset 1px separator hairline above the
+        image, the same recipe as <code>uiOverlay="ring"</code>.
+      </sc-practice>
+      <sc-practice
+        scLead="Reach for ui-avatar when the picture is a person's face."
+      >
+        A picture with a caption over it is <code>ui-media-card</code>.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
 
   <sc-demo scTitle="Loaded">
     <ng-container scAbout>
       The image fades in over the placeholder once it loads.
-      <code>uiRatio</code> takes a raw CSS <code>aspect-ratio</code> — like
-      <code>uiFrame</code>, intrinsic media geometry has no finite semantic
+      <code>uiRatio</code> takes a raw CSS <code>aspect-ratio</code>, like
+      <code>uiFrame</code>: intrinsic media geometry has no finite semantic
       scale.
     </ng-container>
-    <ui-stack uiSpacing="tight" uiAlignment="leading">
+    <sc-figure scCaption="Loaded" scCode='uiSrc="…" uiRatio="4 / 3"'>
       <ui-async-image
         [uiSrc]="loadedSrc"
         uiAlt="Salon interior"
@@ -24,20 +50,17 @@
         uiFrame
         [uiFrameWidth]="'16rem'"
       />
-      <p uiText [uiFont]="'caption'" class="async-image__mono">
-        uiSrc=… · uiRatio=4 / 3
-      </p>
-    </ui-stack>
+    </sc-figure>
   </sc-demo>
 
   <sc-demo scTitle="Placeholder states">
     <ng-container scAbout>
-      <code>uiSrc: null</code> renders the placeholder permanently (the
-      no-imagery fallback case); a failing source keeps it up too — the surface
-      never collapses or flashes broken-image chrome.
+      <code>uiSrc: null</code> renders the placeholder permanently, the
+      no-imagery fallback. A failing source keeps it up too. The surface never
+      collapses or flashes broken-image chrome.
     </ng-container>
-    <ui-flow uiSpacing="comfortable" uiAlignment="trailing">
-      <ui-stack uiSpacing="tight" uiAlignment="leading">
+    <sc-figures class="async-image__figures">
+      <sc-figure scCaption="Default skeleton" scCode='[uiSrc]="null"'>
         <ui-async-image
           [uiSrc]="null"
           uiRatio="4 / 3"
@@ -45,11 +68,11 @@
           uiFrame
           [uiFrameWidth]="'14rem'"
         />
-        <p uiText [uiFont]="'caption'" class="async-image__mono">
-          uiSrc=null · default ui-skeleton
-        </p>
-      </ui-stack>
-      <ui-stack uiSpacing="tight" uiAlignment="leading">
+      </sc-figure>
+      <sc-figure
+        scCaption="Projected placeholder"
+        scCode='[uiSrc]="null" · projected [uiPlaceholder]'
+      >
         <ui-async-image
           [uiSrc]="null"
           uiRatio="4 / 3"
@@ -61,11 +84,11 @@
             <ui-icon uiName="service.placeholder" uiScale="large" />
           </div>
         </ui-async-image>
-        <p uiText [uiFont]="'caption'" class="async-image__mono">
-          uiSrc=null · projected [uiPlaceholder]
-        </p>
-      </ui-stack>
-      <ui-stack uiSpacing="tight" uiAlignment="leading">
+      </sc-figure>
+      <sc-figure
+        scCaption="Failed source"
+        scCode="uiSrc=missing.jpg · error keeps placeholder"
+      >
         <ui-async-image
           [uiSrc]="brokenSrc"
           uiAlt=""
@@ -74,21 +97,18 @@
           uiFrame
           [uiFrameWidth]="'14rem'"
         />
-        <p uiText [uiFont]="'caption'" class="async-image__mono">
-          uiSrc=missing.jpg · error keeps placeholder
-        </p>
-      </ui-stack>
-    </ui-flow>
+      </sc-figure>
+    </sc-figures>
   </sc-demo>
 
   <sc-demo scTitle="uiRing">
     <ng-container scAbout>
-      An inset 1px separator hairline riding above the image — the same recipe
-      as <code>uiOverlay="ring"</code>, for photography that would otherwise
-      bleed into the surface.
+      An inset 1px separator hairline rides above the image, the same recipe as
+      <code>uiOverlay="ring"</code>, for photography that would otherwise bleed
+      into the surface.
     </ng-container>
-    <ui-flow uiSpacing="comfortable" uiAlignment="trailing">
-      <ui-stack uiSpacing="tight" uiAlignment="leading">
+    <sc-figures class="async-image__figures">
+      <sc-figure scCaption="No ring" scCode='uiRatio="1 / 1"'>
         <ui-async-image
           [uiSrc]="loadedSrc"
           uiAlt="Salon interior"
@@ -97,11 +117,11 @@
           uiFrame
           [uiFrameWidth]="'11rem'"
         />
-        <p uiText [uiFont]="'caption'" class="async-image__mono">
-          uiRatio=1 / 1
-        </p>
-      </ui-stack>
-      <ui-stack uiSpacing="tight" uiAlignment="leading">
+      </sc-figure>
+      <sc-figure
+        scCaption="With a ring"
+        scCode='uiRatio="1 / 1" [uiRing]="true"'
+      >
         <ui-async-image
           [uiSrc]="loadedSrc"
           uiAlt="Salon interior"
@@ -111,10 +131,7 @@
           uiFrame
           [uiFrameWidth]="'11rem'"
         />
-        <p uiText [uiFont]="'caption'" class="async-image__mono">
-          uiRatio=1 / 1 · uiRing
-        </p>
-      </ui-stack>
-    </ui-flow>
+      </sc-figure>
+    </sc-figures>
   </sc-demo>
 </sc-page>

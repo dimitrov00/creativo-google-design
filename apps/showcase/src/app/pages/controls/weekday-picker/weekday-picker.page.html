@@ -1,0 +1,192 @@
+<sc-page scTitle="Weekday picker">
+  <ng-container scLede>
+    <code>ui-weekday-picker</code> asks which days of the week, as a row of
+    seven round toggles with Monday first. It is the row a weekly repeat and a
+    weekly roster ask the question in. Apple's own answer is a checklist of
+    seven rows. On a sheet at phone width that is seven rows for one fact, where
+    a row of circles is one glance. A day of the calendar is
+    <code>ui-month-picker</code>.
+  </ng-container>
+
+  <sc-anatomy
+    scHero
+    [scParts]="anatomyParts"
+    [scMeasures]="anatomyMeasures"
+    [scZoom]="1.25"
+    scWidth="22rem"
+  >
+    <ui-weekday-picker
+      [uiSelected]="workdays"
+      [uiLocale]="samples.locale()"
+      uiLabel="Days of the week"
+    />
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Use it to ask which days of the week.">
+        A weekly repeat and a weekly roster ask the same question, and seven
+        circles answer it in one row. A day of the calendar is
+        <code>ui-month-picker</code>.
+      </sc-practice>
+      <sc-practice scLead="Keep Monday first.">
+        The week starts on Monday, as it does in
+        <code>ui-month-picker</code>. That is a product decision stated once,
+        not a guess from the locale.
+      </sc-practice>
+      <sc-practice scLead="Pass the locale and leave the names to it.">
+        Each circle prints the weekday's short name in
+        <code>uiLocale</code>. The toggle's accessible name is the whole
+        weekday, and its state is <code>aria-pressed</code>.
+      </sc-practice>
+      <sc-practice scLead="Name what the days are of.">
+        <code>uiLabel</code> is the group's accessible name. The picker prints
+        no label of its own, so a heading or a row beside it says the same words
+        on screen.
+      </sc-practice>
+      <sc-practice scLead="Let the last day stay on.">
+        <code>uiMinimum</code> is how many days must stay on, one by default. A
+        weekly rule with no days never occurs, so the last day on cannot be
+        switched off. That toggle stays pressed and says it is not available.
+      </sc-practice>
+      <sc-practice scLead="Keep the set in the owner.">
+        The picker keeps no state. It draws what <code>uiSelected</code> holds
+        and reports the new set through <code>uiSelectedChange</code>, in ISO
+        order.
+      </sc-practice>
+      <sc-practice scLead="Give it the width of its row.">
+        The seven cells share whatever width the row has. A circle is the
+        regular control size where there is room for it and shrinks with its
+        cell where there is not.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
+
+  <sc-demo scTitle="Usage">
+    <ng-container scAbout>
+      The days a weekly break repeats on. The picker stands in a row of a list
+      group and fills it. The page holds the set: <code>uiSelected</code> goes
+      in and <code>(uiSelectedChange)</code> reports the new one in ISO order,
+      Monday as 1 and Sunday as 7, whatever order the days were pressed in. A
+      day that is on wears the accent wash and a 2px accent ring, so the state
+      does not rest on colour alone.
+    </ng-container>
+    <ui-stack
+      uiSpacing="tight"
+      uiAlignment="stretch"
+      class="weekday-picker__column"
+    >
+      <ui-list-group>
+        <ui-list-row uiSize="regular">
+          <ui-weekday-picker
+            [uiSelected]="repeats()"
+            [uiLocale]="samples.locale()"
+            uiLabel="Days of the week"
+            (uiSelectedChange)="repeats.set($event)"
+          />
+        </ui-list-row>
+      </ui-list-group>
+      <p scCaption scLive>uiSelected=[{{ repeats().join(', ') }}]</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="Under a heading">
+    <ng-container scAbout>
+      The hours sheet copies one day's hours to other weekdays. The heading asks
+      the question on screen, and <code>uiLabel</code> says the same words to
+      assistive technology. The day being edited is on from the start. While it
+      is the only one, it is the last day and cannot be switched off.
+    </ng-container>
+    <ui-stack
+      uiSpacing="compact"
+      uiAlignment="stretch"
+      class="weekday-picker__column"
+    >
+      <ui-section-header uiHeaderProminence="standard">
+        <h3 uiTitle>Same hours on</h3>
+      </ui-section-header>
+      <ui-list-group>
+        <ui-list-row uiSize="regular">
+          <ui-weekday-picker
+            [uiSelected]="copyTo()"
+            [uiLocale]="samples.locale()"
+            uiLabel="Same hours on"
+            (uiSelectedChange)="copyTo.set($event)"
+          />
+        </ui-list-row>
+      </ui-list-group>
+      <p scCaption scLive>uiSelected=[{{ copyTo().join(', ') }}]</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="The minimum">
+    <ng-container scAbout>
+      <code>uiMinimum</code> is the number of days that must stay on. While the
+      set is at that number, every day that is on keeps
+      <code>aria-pressed</code>, says <code>aria-disabled</code> and ignores a
+      press. A day that is off still turns on. With <code>0</code> the set may
+      be emptied.
+    </ng-container>
+    <ui-stack
+      uiSpacing="comfortable"
+      uiAlignment="stretch"
+      class="weekday-picker__column"
+    >
+      <ui-stack uiSpacing="tight" uiAlignment="stretch">
+        <ui-weekday-picker
+          [uiSelected]="pair()"
+          [uiLocale]="samples.locale()"
+          [uiMinimum]="2"
+          uiLabel="Days of the week"
+          (uiSelectedChange)="pair.set($event)"
+        />
+        <p scCaption scLive>
+          uiMinimum=2 · uiSelected=[{{ pair().join(', ') }}]
+        </p>
+      </ui-stack>
+      <ui-stack uiSpacing="tight" uiAlignment="stretch">
+        <ui-weekday-picker
+          [uiSelected]="optional()"
+          [uiLocale]="samples.locale()"
+          [uiMinimum]="0"
+          uiLabel="Days of the week"
+          (uiSelectedChange)="optional.set($event)"
+        />
+        <p scCaption scLive>
+          uiMinimum=0 · uiSelected=[{{ optional().join(', ') }}]
+        </p>
+      </ui-stack>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="A narrow row">
+    <ng-container scAbout>
+      The seven cells are equal shares of the row. In a row narrower than seven
+      regular controls and the gaps between them, each circle shrinks with its
+      cell and stays round. The picker also keeps room for its own focus ring,
+      because the label of a list row clips what stands past its edge.
+    </ng-container>
+    <ui-stack
+      uiSpacing="tight"
+      uiAlignment="stretch"
+      class="weekday-picker__narrow"
+    >
+      <ui-weekday-picker
+        [uiSelected]="workdays"
+        [uiLocale]="samples.locale()"
+        uiLabel="Days of the week"
+      />
+      <p scCaption>inline-size: 15rem</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-section scTitle="Keyboard">
+    <ng-container scAbout>
+      Every day is a native button inside one named <code>group</code>, so the
+      seven are seven tab stops and take the keys a button takes. The picker has
+      no key handling of its own. The day that cannot be switched off stays in
+      the tab order and says <code>aria-disabled</code>.
+    </ng-container>
+    <sc-keys [scKeys]="keys" scLabel="Weekday picker keys" />
+  </sc-section>
+</sc-page>

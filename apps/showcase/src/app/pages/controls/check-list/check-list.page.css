@@ -1,0 +1,8 @@
+:host {
+  display: block;
+}
+
+/* A phone's content column (390 − 2 × 16): the width a form gives the list. */
+.check-list__column {
+  max-inline-size: calc(var(--sys-space-unit) * 90);
+}

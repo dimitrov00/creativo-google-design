@@ -1,0 +1,170 @@
+<sc-page scTitle="Check list">
+  <ng-container scLede>
+    <code>ui-check-list</code> is a short list where several things may be
+    chosen, headed by one row that stands for all of them and shows when only
+    some are chosen. It matches SwiftUI's
+    <code>Toggle(sources:isOn:)</code> heading a <code>List</code> of
+    <code>Toggle</code>s. One answer from a few is
+    <code>ui-segmented-control</code> or <code>ui-choice-menu</code>, a filter
+    that narrows a list is <code>uiChip</code>, and one setting that takes
+    effect at once is <code>uiSwitch</code>.
+  </ng-container>
+
+  <sc-anatomy scHero [scParts]="anatomyParts" [scZoom]="1.5" scWidth="20rem">
+    <ui-check-list
+      [uiOptions]="shops"
+      [uiSelectedIds]="['center', 'mladost']"
+      uiAllLabel="All shops"
+      uiLabel="Shops"
+      uiSummary="2 of 3"
+    />
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice
+        scLead="Use it for a short list where several may be chosen."
+      >
+        The ring on every row says that more than one may be chosen before
+        anything is tapped. When only one answer is allowed, reach for
+        <code>ui-segmented-control</code> or <code>ui-choice-menu</code>.
+      </sc-practice>
+      <sc-practice scLead="Word the head row for everything under it.">
+        <code>uiAllLabel</code> names the row that stands for all of the
+        options. Its mark is a check when everything is chosen, a dash when some
+        is and an empty ring when none is. Tapping it chooses everything, or
+        clears everything when everything is already chosen.
+      </sc-practice>
+      <sc-practice scLead="Keep the chosen ids in the owner.">
+        The list keeps no state. It draws what <code>uiSelectedIds</code> holds
+        and reports the new ids through <code>uiSelectedIdsChange</code>, in the
+        options' own order. An id that no option holds is ignored.
+      </sc-practice>
+      <sc-practice scLead="Say what is owed beside the list.">
+        <code>uiInvalid</code> turns the empty rings red and sets
+        <code>aria-invalid</code> on every box. The sentence that says what must
+        be chosen is the consumer's, next to the list.
+      </sc-practice>
+      <sc-practice scLead="Name the group.">
+        <code>uiLabel</code> is the group's accessible name. Each row is named
+        by the words it prints.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
+
+  <sc-demo scTitle="Usage">
+    <ng-container scAbout>
+      The shops a role is open at. The head row chooses every shop, or clears
+      them all when all are chosen, and each row under it turns its own mark.
+      When the head chooses everything the rows answer one after another. The
+      page holds the ids and the list reports the new ones.
+    </ng-container>
+    <ui-stack
+      uiSpacing="tight"
+      uiAlignment="stretch"
+      class="check-list__column"
+    >
+      <ui-check-list
+        [uiOptions]="[
+          { id: 'center', label: 'Center' },
+          { id: 'mladost', label: 'Mladost' },
+          { id: 'old-town', label: 'Old Town' }
+        ]"
+        [uiSelectedIds]="picked()"
+        uiAllLabel="All shops"
+        uiLabel="Shops"
+        (uiSelectedIdsChange)="picked.set($event)"
+      />
+      <p scCaption scLive>uiSelectedIds=[{{ picked().join(', ') }}]</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="A summary and details">
+    <ng-container scAbout>
+      <code>uiSummary</code> is a quiet fact on the head row's trailing edge.
+      Here the page writes how many are chosen while only some are. An option's
+      <code>detail</code> is a quieter second fact on its own row, such as an
+      address or a count.
+    </ng-container>
+    <ui-stack
+      uiSpacing="tight"
+      uiAlignment="stretch"
+      class="check-list__column"
+    >
+      <ui-check-list
+        [uiOptions]="[
+          { id: 'center', label: 'Center', detail: '4 barbers' },
+          { id: 'mladost', label: 'Mladost', detail: '3 barbers' },
+          { id: 'old-town', label: 'Old Town', detail: '2 barbers' }
+        ]"
+        [uiSelectedIds]="staffed()"
+        [uiSummary]="staffedSummary()"
+        uiAllLabel="All shops"
+        uiLabel="Shops"
+        (uiSelectedIdsChange)="staffed.set($event)"
+      />
+      <p scCaption scLive>uiSummary={{ staffedSummary() ?? 'null' }}</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="Invalid">
+    <ng-container scAbout>
+      Nothing is chosen where something must be. <code>uiInvalid</code> draws
+      the empty rings in the destructive red and says
+      <code>aria-invalid</code> on every box, so the state is not carried by
+      colour alone. The sentence under the list is the page's own. Choose a shop
+      and both leave.
+    </ng-container>
+    <ui-stack
+      uiSpacing="tight"
+      uiAlignment="stretch"
+      class="check-list__column"
+    >
+      <ui-check-list
+        [uiOptions]="shops"
+        [uiSelectedIds]="required()"
+        [uiInvalid]="required().length === 0"
+        uiAllLabel="All shops"
+        uiLabel="Shops"
+        (uiSelectedIdsChange)="required.set($event)"
+      />
+      @if (required().length === 0) {
+      <p uiText uiFont="footnote" uiForegroundStyle="destructive" role="alert">
+        Choose at least one shop.
+      </p>
+      }
+      <p scCaption scLive>uiInvalid={{ required().length === 0 }}</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="Disabled">
+    <ng-container scAbout>
+      <code>uiDisabled</code> dims every row, the head included, and the list
+      answers nothing. The role editor sets it while a save is on its way.
+    </ng-container>
+    <ui-stack
+      uiSpacing="tight"
+      uiAlignment="stretch"
+      class="check-list__column"
+    >
+      <ui-check-list
+        [uiOptions]="shops"
+        [uiSelectedIds]="['center']"
+        uiDisabled
+        uiAllLabel="All shops"
+        uiLabel="Shops"
+      />
+      <p scCaption>uiDisabled</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-section scTitle="Keyboard">
+    <ng-container scAbout>
+      Every row is a native button with the <code>checkbox</code> role inside
+      one named <code>group</code>, so each row is a tab stop and takes the keys
+      a button takes. The head row reads as checked, not checked or mixed. A
+      disabled list takes no focus.
+    </ng-container>
+    <sc-keys [scKeys]="keys" scLabel="Check list keys" />
+  </sc-section>
+</sc-page>

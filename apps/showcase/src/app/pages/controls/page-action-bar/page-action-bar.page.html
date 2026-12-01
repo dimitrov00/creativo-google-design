@@ -1,0 +1,364 @@
+<sc-page scTitle="Page action bar">
+  <ng-container scLede>
+    <code>ui-page-action-bar</code> is the bottom action row of a full-height
+    page, pinned in the thumb zone with the primary action at the trailing edge.
+    It matches SwiftUI's <code>.safeAreaInset(edge: .bottom)</code> on a page,
+    or a <code>ToolbarItem(placement: .bottomBar)</code>. It is the page-level
+    sibling of <code>ui-sheet-action-bar</code>: the two share one slot contract
+    and differ in how they find the bottom edge. This bar sticks to the bottom
+    of the page's scroll, or pins to a pane that does not scroll. The sheet's
+    bar is the sheet's own overlay and is shown and hidden by its owner.
+  </ng-container>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Make the parent a column.">
+        Compose the bar as the last child of a flex or grid column that is at
+        least as tall as the screen, such as a <code>ui-stack</code> with
+        <code>uiFrameMinHeight="100svh"</code>. Its automatic top margin takes
+        the column's free space, which is what floors the bar on a page shorter
+        than the screen. A column parent needs no <code>ui-spacer</code>, and
+        one that is already there does no harm.
+      </sc-practice>
+      <sc-do-dont
+        scDo="Make the bar the last child of a column, so it floors itself."
+        scDont="Put it in a block parent, where it lands under the last piece of content."
+      >
+        <ng-container scDoSample>
+          <div
+            class="page-action-bar-page__screen page-action-bar-page__screen--short"
+          >
+            <div class="page-action-bar-page__content">
+              <p uiText uiFont="title2">Log in or sign up</p>
+            </div>
+            <ui-page-action-bar>
+              <button
+                type="button"
+                uiButton
+                uiButtonStyle="borderedProminent"
+                uiControlSize="large"
+              >
+                Continue
+              </button>
+            </ui-page-action-bar>
+          </div>
+        </ng-container>
+        <ng-container scDontSample>
+          <div
+            class="page-action-bar-page__screen page-action-bar-page__screen--short page-action-bar-page__screen--block"
+          >
+            <div class="page-action-bar-page__content">
+              <p uiText uiFont="title2">Log in or sign up</p>
+            </div>
+            <ui-page-action-bar>
+              <button
+                type="button"
+                uiButton
+                uiButtonStyle="borderedProminent"
+                uiControlSize="large"
+              >
+                Continue
+              </button>
+            </ui-page-action-bar>
+          </div>
+        </ng-container>
+      </sc-do-dont>
+      <sc-practice scLead="Project plain controls.">
+        The bar takes controls with no wrapper elements. The primary is the
+        child with the <code>uiSpread</code> geometry, the prominent style or an
+        explicit <code>uiPrimary</code> attribute. It hugs its label and docks
+        at the trailing edge at every width. Everything else clusters at the
+        leading edge, in the order it is projected.
+      </sc-practice>
+      <sc-practice scLead="Let the controls carry their own surfaces.">
+        The bar has no material, no fill and no hairline. Under the controls the
+        surface it floats over rises through a light fade, so content dissolves
+        as it scrolls beneath them.
+      </sc-practice>
+      <sc-practice scLead="Tell the fade what it floats over.">
+        <code>--ui-action-bar-scrim</code> is the colour the fade starts from,
+        the page background by default. A bar anchored over a sheet is told the
+        sheet's surface, or the fade ends in the wrong colour and reads as a
+        smudge.
+      </sc-practice>
+      <sc-practice scLead="Stack the pair on a completion step.">
+        <code>uiStacked</code> centres one filled primary with a quiet plain
+        link under it, for a step that can be skipped or that ends a flow, where
+        a pair side by side would read as a dialog. Project the primary first.
+      </sc-practice>
+      <sc-practice
+        scLead="Anchor to the pane on a screen that does not scroll."
+      >
+        <code>uiAnchor="pane"</code> pins the bar to the bottom of the nearest
+        positioned ancestor, for a screen such as a full-bleed map with a sheet
+        over it. The slots, the chrome and the geometry stay the same, so the
+        action of a flow stands in one place on every step.
+      </sc-practice>
+      <sc-practice scLead="Let a bar that holds a field ride the keyboard.">
+        <code>uiAvoidsKeyboard</code> lifts the bar by what the on-screen
+        keyboard takes from the bottom of the window. A browser that resizes the
+        layout viewport instead reports nothing, and the bar rides it anyway.
+      </sc-practice>
+      <sc-practice scLead="Reach for ui-sheet-action-bar inside a sheet.">
+        The sheet's bar is docked to the sheet's bottom edge, through the
+        sheet's <code>[sheet-overlay]</code> slot or sticky inside its scrolling
+        body. Its owner shows and hides it with <code>uiVisible</code>, and a
+        <code>uiSpread</code> primary there grows into the row's free space. On
+        a page the primary always hugs its label.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
+
+  <sc-demo scTitle="Usage">
+    <ng-container scAbout>
+      The frame stands in for a screen: a column that scrolls, with the bar as
+      its last child. The bar is <code>position: sticky</code> at the bottom
+      edge, so on a tall page it rides the scroll and the rows pass under it.
+      The prominent button is the primary: it hugs its label at the trailing
+      edge. Scroll the sample.
+    </ng-container>
+    <ui-stack uiSpacing="compact" uiAlignment="stretch">
+      <div
+        class="page-action-bar-page__screen"
+        tabindex="0"
+        role="region"
+        aria-label="Services"
+      >
+        <div class="page-action-bar-page__content">
+          <ui-stack uiSpacing="regular">
+            <h3 uiText uiFont="largeTitle">Services</h3>
+            <ul uiListGroup>
+              @for (service of services; track service.name) {
+              <li uiListRow uiSize="regular">
+                {{ service.name }}
+                <span
+                  uiTrailing
+                  uiText
+                  uiFont="callout"
+                  uiForegroundStyle="secondary"
+                  >{{ service.duration }}</span
+                >
+              </li>
+              }
+            </ul>
+          </ui-stack>
+        </div>
+        <ui-page-action-bar>
+          <button
+            type="button"
+            uiButton
+            uiButtonStyle="borderedProminent"
+            uiControlSize="large"
+            (click)="saves.set(saves() + 1)"
+          >
+            Save
+          </button>
+        </ui-page-action-bar>
+      </div>
+      <p scCaption scLive>saved: {{ saves() }}</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="Leading controls and the primary">
+    <ng-container scAbout>
+      The slot contract, on three bars. A secondary action keeps its own size at
+      the leading edge and the prominent button docks at the trailing one. The
+      same holds for controls that are only a glyph. A primary that is not a
+      prominent button is marked <code>uiPrimary</code>: the last bar's neutral
+      button would stand at the leading edge without it.
+    </ng-container>
+    <ui-stack uiSpacing="comfortable" uiAlignment="stretch">
+      <ui-stack uiSpacing="compact" uiAlignment="stretch">
+        <div class="page-action-bar-page__floor">
+          <ui-page-action-bar>
+            <button
+              type="button"
+              uiButton
+              uiButtonStyle="bordered"
+              uiTint="neutral"
+              uiControlSize="large"
+            >
+              Back
+            </button>
+            <button
+              type="button"
+              uiButton
+              uiButtonStyle="borderedProminent"
+              uiControlSize="large"
+            >
+              Continue
+            </button>
+          </ui-page-action-bar>
+        </div>
+        <p scCaption>bordered · borderedProminent</p>
+      </ui-stack>
+      <ui-stack uiSpacing="compact" uiAlignment="stretch">
+        <div class="page-action-bar-page__floor">
+          <ui-page-action-bar>
+            <button
+              type="button"
+              uiButton
+              uiButtonStyle="bordered"
+              uiTint="neutral"
+              uiControlSize="large"
+              [uiIconOnly]="true"
+              aria-label="Reorder"
+            >
+              <ui-icon uiName="list.arrange" uiScale="medium" />
+            </button>
+            <button
+              type="button"
+              uiButton
+              uiButtonStyle="borderedProminent"
+              uiControlSize="large"
+              [uiIconOnly]="true"
+              aria-label="Add"
+            >
+              <ui-icon uiName="action.add" uiScale="medium" />
+            </button>
+          </ui-page-action-bar>
+        </div>
+        <p scCaption>[uiIconOnly]="true" on both</p>
+      </ui-stack>
+      <ui-stack uiSpacing="compact" uiAlignment="stretch">
+        <div class="page-action-bar-page__floor">
+          <ui-page-action-bar>
+            <button
+              type="button"
+              uiButton
+              uiButtonStyle="bordered"
+              uiTint="neutral"
+              uiControlSize="large"
+              uiPrimary
+            >
+              Done
+            </button>
+          </ui-page-action-bar>
+        </div>
+        <p scCaption>uiPrimary</p>
+      </ui-stack>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="A field between">
+    <ng-container scAbout>
+      One child marked <code>uiFill</code> takes the room between the leading
+      controls and the primary, the way the search field of iOS 26 Mail stands
+      between its filter and its compose button. The fill gives way before a
+      control does, and the controls share the row's floor, so a fill that grows
+      upward keeps them on its baseline. In the product such a bar also sets
+      <code>uiAvoidsKeyboard</code>. This sample does not: the bar measures the
+      window, and here it stands in a frame.
+    </ng-container>
+    <ui-stack uiSpacing="compact" uiAlignment="stretch">
+      <div class="page-action-bar-page__floor">
+        <ui-page-action-bar>
+          <button
+            type="button"
+            uiButton
+            uiButtonStyle="bordered"
+            uiTint="neutral"
+            uiControlSize="large"
+            [uiIconOnly]="true"
+            aria-label="Filters"
+          >
+            <ui-icon uiName="action.filter" uiScale="medium" />
+          </button>
+          <ui-search-field
+            uiFill
+            uiControlSize="large"
+            uiPlaceholder="Search"
+            uiLabel="Search"
+            uiClearLabel="Clear the search"
+            [uiValue]="query()"
+            (uiInput)="query.set($event)"
+          />
+          <button
+            type="button"
+            uiButton
+            uiButtonStyle="borderedProminent"
+            uiControlSize="large"
+            [uiIconOnly]="true"
+            aria-label="Add"
+          >
+            <ui-icon uiName="action.add" uiScale="medium" />
+          </button>
+        </ui-page-action-bar>
+      </div>
+      <p scCaption scLive>uiFill · typed: "{{ query() }}"</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="Stacked">
+    <ng-container scAbout>
+      <code>[uiStacked]="true"</code> is the completion anatomy: one filled
+      primary, centred, with the quiet plain link under it. The primary is
+      projected first, because the order in the markup is the order on screen.
+      The bar keeps its anchoring and its chrome.
+    </ng-container>
+    <ui-stack uiSpacing="compact" uiAlignment="stretch">
+      <div class="page-action-bar-page__screen">
+        <ui-spacer />
+        <div class="page-action-bar-page__content">
+          <ui-stack
+            uiSpacing="tight"
+            uiAlignment="center"
+            uiMultilineTextAlignment="center"
+          >
+            <h3 uiText uiFont="largeTitle">You're booked!</h3>
+            <p uiText uiFont="body" uiForegroundStyle="secondary">
+              Your chair is saved. We'll remind you before it's time.
+            </p>
+          </ui-stack>
+        </div>
+        <ui-spacer />
+        <ui-page-action-bar [uiStacked]="true">
+          <button
+            type="button"
+            uiButton
+            uiButtonStyle="borderedProminent"
+            uiControlSize="large"
+          >
+            See your appointments
+          </button>
+          <button
+            type="button"
+            uiButton
+            uiButtonStyle="plain"
+            uiControlSize="small"
+          >
+            Done
+          </button>
+        </ui-page-action-bar>
+      </div>
+      <p scCaption>[uiStacked]="true"</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="Anchored to a pane">
+    <ng-container scAbout>
+      This frame does not scroll, so <code>sticky</code> has nothing to stick
+      to. <code>uiAnchor="pane"</code> pins the bar to the bottom of its
+      positioned ancestor, with the same slots and the same chrome. The Detent
+      sheet page shows the same bar over a sheet.
+    </ng-container>
+    <ui-stack uiSpacing="compact" uiAlignment="stretch">
+      <div class="page-action-bar-page__pane">
+        <div class="page-action-bar-page__content">
+          <h3 uiText uiFont="largeTitle">Which shop?</h3>
+        </div>
+        <ui-page-action-bar uiAnchor="pane">
+          <button
+            type="button"
+            uiButton
+            uiButtonStyle="borderedProminent"
+            uiControlSize="large"
+          >
+            Continue with any shop
+          </button>
+        </ui-page-action-bar>
+      </div>
+      <p scCaption>uiAnchor="pane"</p>
+    </ui-stack>
+  </sc-demo>
+</sc-page>

@@ -1,0 +1,170 @@
+<sc-page scTitle="Page control">
+  <ng-container scLede>
+    <code>ui-page-control</code> matches <code>UIPageControl</code>, the dots of
+    SwiftUI's paged <code>TabView</code>: a row of dots under a paged carousel
+    that says where it stands. The page on screen is a solid dot in the
+    foreground ink and every other page a faint one. The dots show a position
+    and take no press. The steps of a flow are <code>ui-stepper</code>.
+  </ng-container>
+
+  <sc-anatomy
+    scHero
+    [scParts]="anatomyParts"
+    [scMeasures]="anatomyMeasures"
+    [scZoom]="4"
+  >
+    <ui-page-control [uiCount]="12" [uiIndex]="5" />
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Put the dots under a paged carousel.">
+        They say which page is on screen and how many there are. The steps of a
+        flow, each with its own state, are <code>ui-stepper</code>.
+      </sc-practice>
+      <sc-practice scLead="Move the pages with something else.">
+        The dots are drawn and nothing more: the element has no buttons and
+        answers no press. The swipe, or a control of the owner's, changes the
+        page, and the owner passes the new <code>uiIndex</code>.
+      </sc-practice>
+      <sc-practice
+        scLead="Leave the dots unnamed when the pages name themselves."
+      >
+        Without <code>uiLabel</code> the control is hidden from assistive
+        technology, because the pages carry their own names. Where they do not,
+        <code>uiLabel</code> names it, and the control becomes one image with
+        that name.
+      </sc-practice>
+      <sc-practice scLead="Expect one page to draw nothing.">
+        A carousel of a single page has no position to show, so the control
+        hides itself while <code>uiCount</code> is under two.
+      </sc-practice>
+      <sc-practice scLead="Let a long run slide a window of seven.">
+        Up to seven pages get a dot each. A longer run shows seven at a time,
+        keeps the current page in the middle where it can, and shrinks the dot
+        at each end that has more pages beyond it.
+      </sc-practice>
+      <sc-practice scLead="Set the ink on what holds the dots.">
+        The dots take the host's ink: the current one solid, the rest a faint
+        film of it. That is how the control reads on any surface in either
+        theme.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
+
+  <sc-demo scTitle="Usage">
+    <ng-container scAbout>
+      A carousel of four periods. The strip is a
+      <code>ui-scroll-row</code> whose every card is one page wide, and the page
+      listens to its scroll and passes the page on screen as
+      <code>uiIndex</code>. Each card says its own period, so the dots stay
+      unnamed. Swipe the strip, or focus it and use the arrow keys.
+    </ng-container>
+    <ui-stack
+      uiSpacing="compact"
+      uiAlignment="stretch"
+      class="page-control__column"
+    >
+      <ui-scroll-row
+        uiSnap="start"
+        uiSpacing="regular"
+        uiLabel="Takings"
+        [uiContainerRelativeCount]="1"
+        (scroll)="follow($event)"
+      >
+        @for (page of pages; track page.id) {
+        <ui-card uiTone="elevated" uiPadding="comfortable">
+          <ui-stack uiSpacing="tight" uiAlignment="leading">
+            <p uiText uiFont="headline">{{ page.title }}</p>
+            <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+              {{ page.detail }}
+            </p>
+          </ui-stack>
+        </ui-card>
+        }
+      </ui-scroll-row>
+      <ui-page-control [uiCount]="pages.length" [uiIndex]="index()" />
+      <p scCaption scLive>uiIndex={{ index() }} · uiCount={{ pages.length }}</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="A long run">
+    <ng-container scAbout>
+      Twelve pages. The control draws seven dots and slides that window along
+      the run, with the current page in its middle where it can be. The dot at
+      an end is drawn smaller while more pages lie beyond it, and full size once
+      the window reaches the first or the last page.
+    </ng-container>
+    <ui-stack uiSpacing="comfortable" uiAlignment="center">
+      <ui-page-control [uiCount]="12" [uiIndex]="month()" />
+      <ui-stack uiAxis="horizontal" uiSpacing="compact" uiAlignment="center">
+        <button
+          type="button"
+          uiButton
+          uiButtonStyle="bordered"
+          uiTint="neutral"
+          [disabled]="month() === 0"
+          (click)="month.set(month() - 1)"
+        >
+          Back
+        </button>
+        <button
+          type="button"
+          uiButton
+          uiButtonStyle="bordered"
+          uiTint="neutral"
+          [disabled]="month() === 11"
+          (click)="month.set(month() + 1)"
+        >
+          Next
+        </button>
+      </ui-stack>
+      <p scCaption scLive>uiIndex={{ month() }} · uiCount=12</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="Counts">
+    <ng-container scAbout>
+      What the control draws for a count and an index. One page draws nothing.
+      Up to seven pages get a dot each. Past seven, an end dot shrinks only on
+      the side that has more pages.
+    </ng-container>
+    <sc-figures>
+      @for (sample of counts; track sample.caption) {
+      <sc-figure
+        [scCaption]="sample.caption"
+        [scCode]="'[uiCount]=&quot;' + sample.count + '&quot; [uiIndex]=&quot;' + sample.index + '&quot;'"
+      >
+        <ui-page-control [uiCount]="sample.count" [uiIndex]="sample.index" />
+      </sc-figure>
+      }
+    </sc-figures>
+  </sc-demo>
+
+  <sc-demo scTitle="A named control">
+    <ng-container scAbout>
+      Pages that carry no name of their own leave the position unsaid, so
+      <code>uiLabel</code> says it. The control then has
+      <code>role="img"</code> and the label as its name. Left empty, the control
+      is <code>aria-hidden</code>.
+    </ng-container>
+    <ui-stack uiSpacing="comfortable" uiAlignment="center">
+      <ui-page-control [uiCount]="12" [uiIndex]="2" uiLabel="Page 3 of 12" />
+      <p scCaption>role="img" · uiLabel</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="On media" scTone="media">
+    <ng-container scAbout>
+      The dots are drawn in <code>currentColor</code>, the current one solid and
+      the rest at a faint strength of it. Here the box that holds the control
+      wears the on-media ink, and the dots follow it.
+    </ng-container>
+    <ui-stack uiSpacing="comfortable" uiAlignment="center">
+      <div class="page-control__media">
+        <ui-page-control [uiCount]="5" [uiIndex]="1" />
+      </div>
+      <p scCaption scTone="media">color: var(--sys-color-on-media)</p>
+    </ui-stack>
+  </sc-demo>
+</sc-page>

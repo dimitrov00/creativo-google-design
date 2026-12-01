@@ -1,0 +1,146 @@
+<sc-page scTitle="Status indicator">
+  <ng-container scLede>
+    <code>ui-status-indicator</code> is a flat status line: a coloured dot, the
+    state in words and an optional quiet detail after it. It matches a SwiftUI
+    <code>Label</code> whose icon is <code>Circle().fill(tone)</code>. Use it
+    for a live state such as open, closed or available. A state drawn as a
+    tinted capsule is <code>uiBadge</code>.
+  </ng-container>
+
+  <sc-anatomy
+    scHero
+    [scParts]="anatomyParts"
+    [scMeasures]="anatomyMeasures"
+    [scZoom]="2.5"
+  >
+    <ui-status-indicator uiTone="success">
+      <span class="status-indicator__label">Open now</span>
+      <span uiDetail>Closes at 20:00</span>
+    </ui-status-indicator>
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Say the state in words.">
+        The dot is decoration and is hidden from a screen reader. The label
+        beside it carries the state, in the same tone ink as the dot.
+      </sc-practice>
+      <sc-practice scLead="Pick the tone by what the state means.">
+        <code>uiTone</code> is required and takes <code>success</code>,
+        <code>warning</code> or <code>destructive</code>. Each paints the dot
+        and the label in the tone's label ink. The destructive fill's red is
+        only 3.12:1 on the dark card, so the word takes the lifted cut and the
+        dot takes the same.
+      </sc-practice>
+      <sc-practice scLead="Put the quiet fact in uiDetail.">
+        A <code>span</code> marked <code>uiDetail</code> follows the label in
+        secondary ink, whatever the tone: a closing time, the next opening.
+      </sc-practice>
+      <sc-practice scLead="Reach for uiBadge when the state is a capsule.">
+        This is a flat line of plain text. A badge has no leading dot and its
+        fill adds a pill, so a state drawn as a tinted capsule is
+        <code>span[uiBadge]</code>.
+      </sc-practice>
+      <sc-practice scLead="Use the element's dot, never one of your own.">
+        The element draws one dot geometry. It replaced hand-rolled dots that
+        had drifted to two different sizes.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
+
+  <sc-demo scTitle="Usage">
+    <ng-container scAbout>
+      The label is the default content, and the detail is a
+      <code>span</code> marked <code>uiDetail</code>.
+    </ng-container>
+    <ui-status-indicator uiTone="success">
+      Open now
+      <span uiDetail>Closes at 20:00</span>
+    </ui-status-indicator>
+  </sc-demo>
+
+  <sc-demo scTitle="Tones">
+    <ng-container scAbout>
+      The three values of <code>uiTone</code>. The dot and the label share the
+      tone's ink, and the label says the state in words.
+    </ng-container>
+    <sc-figures>
+      <sc-figure scCaption="Success" scCode='uiTone="success"'>
+        <ui-status-indicator uiTone="success">Open now</ui-status-indicator>
+      </sc-figure>
+      <sc-figure scCaption="Warning" scCode='uiTone="warning"'>
+        <ui-status-indicator uiTone="warning">Closes soon</ui-status-indicator>
+      </sc-figure>
+      <sc-figure scCaption="Destructive" scCode='uiTone="destructive"'>
+        <ui-status-indicator uiTone="destructive"
+          >Closed now</ui-status-indicator
+        >
+      </sc-figure>
+    </sc-figures>
+  </sc-demo>
+
+  <sc-demo scTitle="With a detail">
+    <ng-container scAbout>
+      The detail stays in secondary ink in every tone. These are the lines the
+      shop list writes for a shop's opening state: open is
+      <code>success</code>, open but closing soon is <code>warning</code>,
+      closed is <code>destructive</code>.
+    </ng-container>
+    <ui-stack uiSpacing="compact" uiAlignment="leading">
+      <ui-status-indicator uiTone="success">
+        Open now
+        <span uiDetail>Closes at 20:00</span>
+      </ui-status-indicator>
+      <ui-status-indicator uiTone="warning">
+        Open now
+        <span uiDetail>Closes soon · 20:00</span>
+      </ui-status-indicator>
+      <ui-status-indicator uiTone="destructive">
+        Closed now
+        <span uiDetail>Opens at 09:00</span>
+      </ui-status-indicator>
+      <ui-status-indicator uiTone="destructive">
+        Closed now
+        <span uiDetail>Opens Monday at 09:00</span>
+      </ui-status-indicator>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="Without a detail">
+    <ng-container scAbout>
+      The detail is optional. The booking flow's waiting-list step states its
+      one caution as a <code>warning</code> line with no detail.
+    </ng-container>
+    <ui-status-indicator uiTone="warning">
+      Nothing is reserved. When we tell you, be quick.
+    </ui-status-indicator>
+  </sc-demo>
+
+  <sc-demo scTitle="In a list row">
+    <ng-container scAbout>
+      The shop list stacks the line under each shop's name in a
+      <code>ui-list-row</code>: the name is the headline and the status is the
+      footnote under it.
+    </ng-container>
+    <ui-list-group class="status-indicator__column">
+      <ui-list-row>
+        <ui-stack uiSpacing="tight" uiAlignment="leading">
+          <h3 uiText uiFont="headline">Creativo · Center</h3>
+          <ui-status-indicator uiTone="success">
+            Open now
+            <span uiDetail>Closes at 20:00</span>
+          </ui-status-indicator>
+        </ui-stack>
+      </ui-list-row>
+      <ui-list-row>
+        <ui-stack uiSpacing="tight" uiAlignment="leading">
+          <h3 uiText uiFont="headline">Creativo · Mladost</h3>
+          <ui-status-indicator uiTone="destructive">
+            Closed now
+            <span uiDetail>Opens at 09:00</span>
+          </ui-status-indicator>
+        </ui-stack>
+      </ui-list-row>
+    </ui-list-group>
+  </sc-demo>
+</sc-page>

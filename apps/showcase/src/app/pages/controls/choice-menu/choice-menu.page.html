@@ -1,0 +1,395 @@
+<sc-page scTitle="Choice menu">
+  <ng-container scLede>
+    <code>ui-choice-menu</code> matches SwiftUI's <code>Picker</code> with
+    <code>.pickerStyle(.menu)</code>. It is a <code>ui-menu</code> that holds
+    one row per option and marks the chosen one with an accent check, and the
+    control that opens it is the consumer's own. Two to five short answers all
+    worth seeing are <code>ui-segmented-control</code>, a few figures as a grid
+    are <code>ui-choice-tiles</code>, and a menu of actions is
+    <code>ui-menu</code>.
+  </ng-container>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Bring your own trigger.">
+        The trigger is the consumer's (a pill, a chip, an avatar button),
+        projected with <code>uiMenuTrigger</code>. Open the menu from the
+        trigger's click through <code>uiPresented</code>. A pick closes it.
+      </sc-practice>
+      <sc-practice scLead="Name what the choice is of.">
+        <code>uiLabel</code> is the menu's accessible name: the thing being
+        chosen, not the value chosen.
+      </sc-practice>
+      <sc-practice scLead="Keep a figure out of the label.">
+        A figure an option carries goes in <code>detail</code>, drawn at the
+        trailing edge in the secondary tone. A share and its sum folded into one
+        label read as confusing.
+      </sc-practice>
+      <sc-practice scLead="Say what an option is on a second line.">
+        Where the word alone would not say it, <code>description</code> adds a
+        line under the label in the footnote size. It may wrap.
+      </sc-practice>
+      <sc-practice scLead="Use a submenu row for a filter, not for a choice.">
+        An option with <code>children</code> opens tick boxes in the menu's
+        place. The row picks nothing and carries no check, so two such rows are
+        two filters in force at once.
+      </sc-practice>
+      <sc-practice
+        scLead="Reach for ui-segmented-control when every answer is worth seeing."
+      >
+        Two to five short answers are <code>ui-segmented-control</code>, a few
+        figures as a grid are <code>ui-choice-tiles</code>, and a menu of
+        actions is <code>ui-menu</code>.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
+
+  <sc-demo scTitle="Usage">
+    <ng-container scAbout>
+      A row prints the label and its trailing button is the trigger, showing the
+      chosen value. The consumer owns the selection: the menu reports a pick
+      through <code>uiPicked</code> and the page answers with a new
+      <code>uiSelectedId</code>. <code>uiPresented</code> is a two-way model,
+      and <code>uiAlignment="trailing"</code> pins the surface's trailing edge
+      to the trigger, which suits a control at the end of a row.
+    </ng-container>
+    <ui-stack
+      uiSpacing="comfortable"
+      uiAlignment="stretch"
+      class="choice-menu__column"
+    >
+      <ui-list-group>
+        <ui-list-row uiSize="regular">
+          Repeats
+          <span uiTrailing>
+            <ui-choice-menu
+              uiAlignment="trailing"
+              uiLabel="Repeats"
+              [uiOptions]="repeats"
+              [uiSelectedId]="repeat()"
+              [(uiPresented)]="repeatOpen"
+              (uiPicked)="repeat.set($event)"
+            >
+              <button
+                uiMenuTrigger
+                type="button"
+                uiButton
+                uiButtonStyle="bordered"
+                uiTint="neutral"
+                uiControlSize="small"
+                [attr.aria-label]="'Repeats: ' + repeatLabel()"
+                (click)="repeatOpen.set(true)"
+              >
+                <span>{{ repeatLabel() }}</span>
+                <ui-icon uiName="field.popUp" />
+              </button>
+            </ui-choice-menu>
+          </span>
+        </ui-list-row>
+      </ui-list-group>
+      <p scCaption scLive>uiSelectedId="{{ repeat() }}"</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="People">
+    <ng-container scAbout>
+      An option with <code>avatarSrc</code>, even <code>null</code>, is a
+      person: its row leads with a portrait, and with initials when there is no
+      image. An <code>icon</code> beside it puts a glyph in the disc, for a row
+      that stands for everyone. A <code>disabled</code> option is drawn and
+      cannot be picked.
+    </ng-container>
+    <ui-stack
+      uiSpacing="comfortable"
+      uiAlignment="stretch"
+      class="choice-menu__column"
+    >
+      <ui-list-group>
+        <ui-list-row uiSize="regular">
+          Barber
+          <span uiTrailing>
+            <ui-choice-menu
+              uiAlignment="trailing"
+              uiLabel="Barber"
+              [uiOptions]="barbers"
+              [uiSelectedId]="barber()"
+              [(uiPresented)]="barberOpen"
+              (uiPicked)="barber.set($event)"
+            >
+              <button
+                uiMenuTrigger
+                type="button"
+                uiButton
+                uiButtonStyle="bordered"
+                uiTint="neutral"
+                uiControlSize="small"
+                [attr.aria-label]="'Barber: ' + barberLabel()"
+                (click)="barberOpen.set(true)"
+              >
+                <span>{{ barberLabel() }}</span>
+                <ui-icon uiName="field.popUp" />
+              </button>
+            </ui-choice-menu>
+          </span>
+        </ui-list-row>
+      </ui-list-group>
+      <p scCaption scLive>uiSelectedId="{{ barber() }}"</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="Glyphs and a closing action">
+    <ng-container scAbout>
+      An option with an <code>icon</code> leads with a glyph. Content projected
+      after the trigger follows the options, here a second group holding an
+      action; it is a <code>uiMenuItem</code> row like any in a
+      <code>ui-menu</code>, and pressing it closes the menu. The trigger is an
+      icon-only button, so its <code>aria-label</code> says the choice and its
+      value.
+    </ng-container>
+    <ui-stack uiSpacing="comfortable" uiAlignment="center">
+      <ui-choice-menu
+        uiLabel="View"
+        [uiOptions]="views"
+        [uiSelectedId]="view()"
+        [(uiPresented)]="viewOpen"
+        (uiPicked)="view.set($event)"
+      >
+        <button
+          uiMenuTrigger
+          type="button"
+          uiButton
+          uiButtonStyle="bordered"
+          uiTint="neutral"
+          [uiIconOnly]="true"
+          [attr.aria-label]="'View: ' + viewLabel()"
+          (click)="viewOpen.set(true)"
+        >
+          <ui-icon [uiName]="viewIcon()" />
+        </button>
+        <ui-list-group>
+          <button
+            uiMenuItem
+            uiListRow
+            type="button"
+            [uiInteractive]="true"
+            (click)="settingsOpened.set(settingsOpened() + 1)"
+          >
+            <ui-icon uiLeading uiName="calendar.cardFields" />
+            Settings
+          </button>
+        </ui-list-group>
+      </ui-choice-menu>
+      <p scCaption scLive>
+        uiSelectedId="{{ view() }}" · settings opened {{ settingsOpened() }}
+        times
+      </p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="A second line">
+    <ng-container scAbout>
+      <code>description</code> is a second line under the label: what the option
+      is, where the word alone would not say it. It is set in the footnote size
+      and the secondary ink, and it wraps.
+    </ng-container>
+    <ui-stack
+      uiSpacing="comfortable"
+      uiAlignment="stretch"
+      class="choice-menu__column"
+    >
+      <ui-list-group>
+        <ui-list-row uiSize="regular">
+          Kind
+          <span uiTrailing>
+            <ui-choice-menu
+              uiAlignment="trailing"
+              uiLabel="Kind"
+              [uiOptions]="kinds"
+              [uiSelectedId]="kind()"
+              [(uiPresented)]="kindOpen"
+              (uiPicked)="kind.set($event)"
+            >
+              <button
+                uiMenuTrigger
+                type="button"
+                uiButton
+                uiButtonStyle="bordered"
+                uiTint="neutral"
+                uiControlSize="small"
+                [attr.aria-label]="'Kind: ' + kindLabel()"
+                (click)="kindOpen.set(true)"
+              >
+                <span>{{ kindLabel() }}</span>
+                <ui-icon uiName="field.popUp" />
+              </button>
+            </ui-choice-menu>
+          </span>
+        </ui-list-row>
+      </ui-list-group>
+      <p scCaption scLive>uiSelectedId="{{ kind() }}"</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="A figure at the trailing edge">
+    <ng-container scAbout>
+      <code>detail</code> is a figure the option carries, here what each share
+      takes off a bill of €28.00. It stands at the trailing edge in the
+      secondary tone on every row, the chosen one too, and the check keeps a
+      column of its own so the figures line up down the run.
+    </ng-container>
+    <ui-stack
+      uiSpacing="comfortable"
+      uiAlignment="stretch"
+      class="choice-menu__column"
+    >
+      <ui-list-group>
+        <ui-list-row uiSize="regular">
+          Discount
+          <span uiTrailing>
+            <ui-choice-menu
+              uiAlignment="trailing"
+              uiLabel="Discount"
+              [uiOptions]="shares"
+              [uiSelectedId]="share()"
+              [(uiPresented)]="shareOpen"
+              (uiPicked)="share.set($event)"
+            >
+              <button
+                uiMenuTrigger
+                type="button"
+                uiButton
+                uiButtonStyle="bordered"
+                uiTint="neutral"
+                uiControlSize="small"
+                [attr.aria-label]="'Discount: ' + shareLabel()"
+                (click)="shareOpen.set(true)"
+              >
+                <span>{{ shareLabel() }}</span>
+                <ui-icon uiName="field.popUp" />
+              </button>
+            </ui-choice-menu>
+          </span>
+        </ui-list-row>
+      </ui-list-group>
+      <p scCaption scLive>uiSelectedId="{{ share() }}"</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="Sections">
+    <ng-container scAbout>
+      <code>group</code> names the section an option belongs to. Consecutive
+      options of one group are one run, and a new group starts a new run under
+      its own caption. With no group on any option the menu is one run with no
+      caption.
+    </ng-container>
+    <ui-stack uiSpacing="comfortable" uiAlignment="center">
+      <ui-choice-menu
+        uiLabel="Whose figures"
+        [uiOptions]="scopes"
+        [uiSelectedId]="scope()"
+        [(uiPresented)]="scopeOpen"
+        (uiPicked)="scope.set($event)"
+      >
+        <button
+          uiMenuTrigger
+          type="button"
+          uiButton
+          uiButtonStyle="bordered"
+          uiTint="neutral"
+          [attr.aria-label]="'Whose figures: ' + scopeLabel()"
+          (click)="scopeOpen.set(true)"
+        >
+          <span>{{ scopeLabel() }}</span>
+          <ui-icon uiName="field.popUp" />
+        </button>
+      </ui-choice-menu>
+      <p scCaption scLive>uiSelectedId="{{ scope() }}"</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="A filter submenu">
+    <ng-container scAbout>
+      An option with <code>children</code> is a filter, not a choice. Its row
+      shows the name, its current value in <code>description</code> and a
+      chevron. A press opens the tick boxes in the menu's place, under a back
+      row titled by <code>childrenTitle</code>. A box reports through
+      <code>uiToggled</code> with the row and the option's id, and the menu
+      stays open. The box marked <code>all</code> stands for every other one and
+      leads in a run of its own.
+    </ng-container>
+    <ui-stack uiSpacing="comfortable" uiAlignment="center">
+      <ui-choice-menu
+        uiLabel="Whose figures"
+        [uiOptions]="filters()"
+        [(uiPresented)]="filterOpen"
+        (uiToggled)="toggleFilter($event)"
+      >
+        <button
+          uiMenuTrigger
+          type="button"
+          uiButton
+          uiButtonStyle="bordered"
+          uiTint="neutral"
+          [uiIconOnly]="true"
+          aria-label="Whose figures"
+          (click)="filterOpen.set(true)"
+        >
+          <ui-icon uiName="action.filter" />
+        </button>
+      </ui-choice-menu>
+      <p scCaption scLive>
+        shops={{ shopsTicked().join(', ') || 'all' }} · team={{
+        teamTicked().join(', ') || 'all' }}
+      </p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="Your own leading content">
+    <ng-container scAbout>
+      A leading rail the element does not draw, such as a colour legend badged
+      to a portrait, is a projected
+      <code>&lt;ng-template uiChoiceLeading let-option&gt;</code>. It receives
+      each option and takes the place of the portrait or the glyph on every row.
+    </ng-container>
+    <ui-stack uiSpacing="comfortable" uiAlignment="center">
+      <ui-choice-menu
+        uiLabel="Barber"
+        [uiOptions]="barbers"
+        [uiSelectedId]="face()"
+        [(uiPresented)]="faceOpen"
+        (uiPicked)="face.set($event)"
+      >
+        <button
+          uiMenuTrigger
+          type="button"
+          uiButton
+          uiButtonStyle="bordered"
+          uiTint="neutral"
+          [attr.aria-label]="'Barber: ' + faceLabel()"
+          (click)="faceOpen.set(true)"
+        >
+          <span>{{ faceLabel() }}</span>
+          <ui-icon uiName="field.popUp" />
+        </button>
+        <ng-template uiChoiceLeading let-option>
+          @if (option.id === 'all') {
+          <ui-avatar uiIcon="booking.anyBarber" uiControlSize="small" />
+          } @else {
+          <ui-avatar [uiName]="option.label" uiControlSize="small" />
+          }
+        </ng-template>
+      </ui-choice-menu>
+      <p scCaption scLive>uiSelectedId="{{ face() }}"</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-section scTitle="Keyboard">
+    <ng-container scAbout>
+      The keys are those of the <code>ui-menu</code> it composes, the
+      menu-button model. Focus moves to the first option when the menu opens.
+      Opening a submenu moves focus to its first row, and the back row returns
+      it to the row the submenu opened from.
+    </ng-container>
+    <sc-keys [scKeys]="keys" scLabel="Choice menu keys" />
+  </sc-section>
+</sc-page>

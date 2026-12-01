@@ -1,12 +1,16 @@
+import { TitleCasePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { UiCardPadding, UiCardTone } from '@creativo/ui/patterns';
 import { UiCard } from '@creativo/ui/patterns';
 import { UiIcon } from '@creativo/ui/icons';
-import { UiFlow, UiStack } from '@creativo/ui/layout';
+import { UiStack } from '@creativo/ui/layout';
 import { UiTextDirective } from '@creativo/ui/modifiers';
 import { ScDemo } from '@showcase/shared/demo';
+import { ScFigure, ScFigures } from '@showcase/shared/figure';
 import { ScPage } from '@showcase/shared/page';
+import { ScPractice } from '@showcase/shared/practice';
+import { ScSection } from '@showcase/shared/section';
 
 @Component({
   selector: 'cr-card-page',
@@ -15,9 +19,13 @@ import { ScPage } from '@showcase/shared/page';
     UiIcon,
     RouterLink,
     ScDemo,
+    ScFigure,
+    ScFigures,
     ScPage,
+    ScPractice,
+    ScSection,
+    TitleCasePipe,
     UiCard,
-    UiFlow,
     UiStack,
     UiTextDirective,
   ],

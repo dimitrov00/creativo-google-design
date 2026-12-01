@@ -1,8 +1,15 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { SampleLanguage } from '@showcase/catalog/sample-language.service';
 import { LocalDate } from '@core/primitives';
 import type { UiMonthPickerRelative } from '@creativo/ui/controls';
-import { UiDateRow, UiMonthPicker } from '@creativo/ui/controls';
-import { UiFlow, UiStack } from '@creativo/ui/layout';
+import { UiDatePill, UiDateRow, UiMonthPicker } from '@creativo/ui/controls';
+import { UiStack } from '@creativo/ui/layout';
 import { UiTextDirective } from '@creativo/ui/modifiers';
 import type { UiDateBadgeState } from '@creativo/ui/patterns';
 import {
@@ -11,10 +18,22 @@ import {
   UiDateBadge,
   UiListGroup,
 } from '@creativo/ui/patterns';
+import { formatDayPillRange } from '@creativo/ui/wall-clock';
+import { ScCaption } from '@showcase/shared/caption';
 import { ScDemo } from '@showcase/shared/demo';
+import {
+  ScAnatomy,
+  type ScAnatomyMeasure,
+  type ScAnatomyPart,
+} from '@showcase/shared/anatomy';
+import { ScFigure, ScFigures } from '@showcase/shared/figure';
+import { type ScKey, ScKeys } from '@showcase/shared/keys';
 import { ScPage } from '@showcase/shared/page';
+import { ScPractice } from '@showcase/shared/practice';
+import { ScSection } from '@showcase/shared/section';
 
 interface BadgeSample {
+  /** The state as a caption says it. */
   readonly label: string;
   readonly day: number;
   readonly state: UiDateBadgeState;
@@ -36,13 +55,20 @@ const TODAY = october(6);
   selector: 'cr-month-picker-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScAnatomy,
+    ScCaption,
     ScDemo,
+    ScFigure,
+    ScFigures,
+    ScKeys,
     ScPage,
+    ScPractice,
+    ScSection,
     UiCalendarGrid,
     UiCard,
     UiDateBadge,
+    UiDatePill,
     UiDateRow,
-    UiFlow,
     UiListGroup,
     UiMonthPicker,
     UiStack,
@@ -52,6 +78,37 @@ const TODAY = october(6);
   styleUrl: './month-picker.page.css',
 })
 export class MonthPickerPage {
+  /** The samples' language: the month names follow it. */
+  protected readonly samples = inject(SampleLanguage);
+  /** The element's pieces, found on the live element by selector. */
+  protected readonly anatomyParts: readonly ScAnatomyPart[] = [
+    { target: '.ui-month-picker__title', label: 'Month', at: 0.3 },
+    {
+      target: 'ui-stack .ui-button',
+      label: 'Paging',
+      note: 'Previous and next month.',
+    },
+    {
+      target: '.ui-month-picker__relatives',
+      label: 'Shortcuts',
+      note: 'Optional relative days, from uiRelatives.',
+      at: 0.8,
+    },
+    {
+      target: '.ui-month-picker__weekday',
+      label: 'Weekday',
+      side: 'bottom',
+      at: 0.5,
+    },
+    {
+      target: 'ui-calendar-grid button:last-of-type',
+      label: 'Day',
+      note: 'A date badge; the chosen day is a solid disc.',
+      side: 'bottom',
+    },
+  ];
+  protected readonly anatomyMeasures: readonly ScAnatomyMeasure[] = [];
+
   protected readonly today = TODAY;
   protected readonly selected = signal(october(14));
   protected readonly min = october(1);
@@ -75,45 +132,52 @@ export class MonthPickerPage {
 
   /** The badge's states, one each, with the day they stand for. */
   protected readonly badges: readonly BadgeSample[] = [
-    { label: 'plain', day: 5, state: 'plain', today: false, marker: false },
-    { label: 'today', day: 6, state: 'plain', today: true, marker: false },
+    { label: 'Plain', day: 5, state: 'plain', today: false, marker: false },
+    { label: 'Today', day: 6, state: 'plain', today: true, marker: false },
     {
-      label: 'selected',
+      label: 'Selected',
       day: 14,
       state: 'selected',
       today: false,
       marker: false,
     },
     {
-      label: 'selected + today',
+      label: 'Selected, today',
       day: 6,
       state: 'selected',
       today: true,
       marker: false,
     },
-    { label: 'marker', day: 21, state: 'plain', today: false, marker: true },
+    { label: 'Marker', day: 21, state: 'plain', today: false, marker: true },
     {
-      label: 'selected + marker',
+      label: 'Selected, marker',
       day: 21,
       state: 'selected',
       today: false,
       marker: true,
     },
     {
-      label: 'outside',
+      label: 'Outside',
       day: 31,
       state: 'outside',
       today: false,
       marker: false,
     },
     {
-      label: 'unavailable',
+      label: 'Unavailable',
       day: 2,
       state: 'unavailable',
       today: false,
       marker: false,
     },
   ];
+
+  /** The attributes that produce one badge of the marks row. */
+  protected codeOf(sample: BadgeSample): string {
+    const today = sample.today ? ' [uiToday]="true"' : '';
+    const marker = sample.marker ? ' [uiMarker]="true"' : '';
+    return `uiState="${sample.state}"${today}${marker}`;
+  }
 
   /** Monday-first, as every month in the app is laid out. */
   protected readonly weekdays: readonly string[] = [
@@ -135,4 +199,55 @@ export class MonthPickerPage {
     [26, 27, 28, 29, 30, 31, null],
   ];
   protected readonly reviewDay = 14;
+
+  /** The capsule on its own: the day it names, held by the page. */
+  protected readonly pillDay = signal(october(14));
+  /** A capsule with no day yet: it prints its placeholder until one is picked. */
+  protected readonly pillEmpty = signal<LocalDate | null>(null);
+  /** The disabled capsule's day. */
+  protected readonly fixedDay = october(14);
+
+  /** A week's range as the schedule's toolbar words it, in the samples' language. */
+  protected readonly weekLabel = computed(() =>
+    formatDayPillRange(october(5), october(11), this.samples.locale()),
+  );
+
+  /**
+   * The grid's own keys, and what the picker adds at the month's edge
+   * (`UiCalendarGrid.onKeydown`, `UiMonthPicker.onEdge`).
+   */
+  protected readonly keys: readonly ScKey[] = [
+    {
+      keys: ['Tab', 'Shift Tab'],
+      does: 'Move between the two steps, the shortcuts and the month. The month is one stop: the day the keyboard is on, else the chosen day, else today, else the first day that answers.',
+    },
+    {
+      keys: ['←', '→'],
+      does: 'Move one day. Past the month’s edge the picker pages and moves on.',
+    },
+    {
+      keys: ['↑', '↓'],
+      does: 'Move one week, across the month’s edge too.',
+    },
+    {
+      keys: ['Home', 'End'],
+      does: 'Go to the first or the last day of the week on screen that answers.',
+    },
+    {
+      keys: ['Page Up', 'Page Down'],
+      does: 'Move one month back or forward, to the same day number where the month has one.',
+    },
+    {
+      keys: ['Shift Page Up', 'Shift Page Down'],
+      does: 'Move one year back or forward.',
+    },
+    {
+      keys: ['Space', 'Return'],
+      does: 'Choose the focused day.',
+    },
+    {
+      keys: ['Esc'],
+      does: 'In a date pill or a date row, close the month and return focus to the capsule.',
+    },
+  ];
 }

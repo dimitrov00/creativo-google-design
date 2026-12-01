@@ -1,19 +1,43 @@
 <sc-page scTitle="Scroll Row">
   <ng-container scLede>
-    <code>ui-scroll-row</code> — the horizontal carousel/strip container. ≙
-    SwiftUI <code>ScrollView(.horizontal)</code> +
-    <code>.scrollIndicators(.hidden)</code>; <code>uiSnap</code> ≙
-    <code>.scrollTargetBehavior(.viewAligned)</code>. Indicators are ALWAYS
+    <code>ui-scroll-row</code> matches SwiftUI's
+    <code>ScrollView(.horizontal)</code> with
+    <code>.scrollIndicators(.hidden)</code>, and <code>uiSnap</code> matches
+    <code>.scrollTargetBehavior(.viewAligned)</code>. Indicators are always
     hidden. <code>uiFullBleed</code> breaks the strip out to the full viewport
-    width (gutter-aligned via <code>--ui-scroll-row-gutter</code>) — a
+    width (gutter-aligned via <code>--ui-scroll-row-gutter</code>), a
     consumer-page feature that cannot be shown inside this bounded canvas.
   </ng-container>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Let a half item say there is more.">
+        Scroll indicators are always hidden. With
+        <code>uiContainerRelativeCount</code> and
+        <code>uiContainerRelativeSpan</code>, a count that does not divide by
+        the span is the peek: 7 and 2 show three and a half items.
+      </sc-practice>
+      <sc-practice scLead="Pick the gap for what the strip holds.">
+        <code>uiSpacing</code> rides the spacing scale: tight for dense
+        thumbnails, comfortable for feature cards.
+      </sc-practice>
+      <sc-practice scLead="Break a shelf out of a sheet by its container.">
+        <code>uiFullBleed="container"</code> cancels the parent's inline
+        padding, so the shelf runs to the sheet's edges while its first item and
+        every snap still sit on the column's edge.
+      </sc-practice>
+      <sc-practice scLead="Reach for a scroll column for a vertical list.">
+        A list that scrolls vertically inside a capped frame is
+        <code>ui-scroll-column</code>.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
 
   <sc-demo scTitle="uiSnap">
     <ng-container scAbout>
       Drag each strip: <code>start</code> parks cards on the leading edge,
       <code>center</code> parks them mid-viewport, <code>none</code> scrolls
-      freely. The strip scrolls inside itself — the page never overflows.
+      freely. The strip scrolls inside itself. The page never overflows.
     </ng-container>
     <ui-stack uiSpacing="comfortable" uiAlignment="stretch">
       @for (snap of snaps; track snap) {
@@ -36,9 +60,7 @@
           </ui-card>
           }
         </ui-scroll-row>
-        <p uiText [uiFont]="'caption'" class="scroll-row__mono">
-          uiSnap={{ snap }} · uiSpacing=regular
-        </p>
+        <p scCaption>uiSnap={{ snap }} · uiSpacing=regular</p>
       </ui-stack>
       }
     </ui-stack>
@@ -46,7 +68,7 @@
 
   <sc-demo scTitle="uiSpacing">
     <ng-container scAbout>
-      The gap between strip items rides the spacing scale — tight for dense
+      The gap between strip items uses the spacing scale: tight for dense
       thumbnails, comfortable for feature cards.
     </ng-container>
     <ui-stack uiSpacing="comfortable" uiAlignment="stretch">
@@ -60,9 +82,7 @@
           ></div>
           }
         </ui-scroll-row>
-        <p uiText [uiFont]="'caption'" class="scroll-row__mono">
-          uiSnap=start · uiSpacing=tight
-        </p>
+        <p scCaption>uiSnap=start · uiSpacing=tight</p>
       </ui-stack>
       <ui-stack uiSpacing="tight" uiAlignment="stretch">
         <ui-scroll-row uiSnap="start" uiSpacing="comfortable">
@@ -74,21 +94,19 @@
           ></div>
           }
         </ui-scroll-row>
-        <p uiText [uiFont]="'caption'" class="scroll-row__mono">
-          uiSnap=start · uiSpacing=comfortable
-        </p>
+        <p scCaption>uiSnap=start · uiSpacing=comfortable</p>
       </ui-stack>
     </ui-stack>
   </sc-demo>
 
   <sc-demo scTitle="In a sheet">
     <ng-container scAbout>
-      <code>uiFullBleed="container"</code> breaks the strip out of a SHEET's
-      column instead of the viewport: it cancels the parent's inline padding
+      <code>uiFullBleed="container"</code> breaks the strip out of a sheet's
+      column instead of the viewport. It cancels the parent's inline padding
       (<code>--ui-sheet-inset</code>, or <code>--ui-scroll-row-gutter</code>),
-      so the shelf runs to the sheet's edges while its first item — and every
-      snap — still sits on the column's edge. The box below stands in for a
-      sheet; its padding is the sheet inset.
+      so the shelf runs to the sheet's edges while its first item and every snap
+      still sit on the column's edge. The box below stands in for a sheet, and
+      its padding is the sheet inset.
     </ng-container>
     <ui-stack uiSpacing="tight" uiAlignment="leading">
       <div class="scroll-row__sheet" uiFrame [uiFrameWidth]="'22rem'">
@@ -108,20 +126,18 @@
           </p>
         </ui-stack>
       </div>
-      <p uiText [uiFont]="'caption'" class="scroll-row__mono">
-        uiFullBleed=container · uiSpacing=compact
-      </p>
+      <p scCaption>uiFullBleed=container · uiSpacing=compact</p>
     </ui-stack>
   </sc-demo>
 
   <sc-demo scTitle="Peek 3.5">
     <ng-container scAbout>
-      ≙ <code>containerRelativeFrame(.horizontal, count: 7, span: 2)</code>:
-      every item is two of seven columns across the column, the gaps counted —
-      three and a half across, and the half says there is more. The client
-      card's photo rail: 4 / 5 tiles, the date a
-      <code>span[uiBadge] uiOnMedia</code> label, never a button look inside the
-      tappable tile.
+      Matches
+      <code>containerRelativeFrame(.horizontal, count: 7, span: 2)</code>. Each
+      item is two of seven columns across the column, gaps counted: three and a
+      half across, and the half says there is more. The client card's photo
+      rail: 4 / 5 tiles, the date a <code>span[uiBadge] uiOnMedia</code> label,
+      never a button look inside the tappable tile.
     </ng-container>
     <ui-stack uiSpacing="tight" uiAlignment="leading">
       <div class="scroll-row__sheet" uiFrame [uiFrameWidth]="'22rem'">
@@ -155,7 +171,7 @@
           }
         </ui-scroll-row>
       </div>
-      <p uiText [uiFont]="'caption'" class="scroll-row__mono">
+      <p scCaption>
         uiContainerRelativeCount=7 · uiContainerRelativeSpan=2 · in a sheet
       </p>
     </ui-stack>

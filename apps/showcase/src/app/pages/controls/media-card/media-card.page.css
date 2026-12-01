@@ -1,0 +1,32 @@
+:host {
+  display: block;
+}
+
+/* Two covers of a phone's catalogue column (390 − 2 × 16), centred. */
+.media-card__catalogue {
+  max-inline-size: calc(var(--sys-space-unit) * 90);
+  margin-inline: auto;
+}
+
+/* The samples are framed 9rem wide: a figure column is never narrower. */
+.media-card__figures {
+  --sc-figure-min: 10rem;
+}
+
+/* The projected motif fills the placeholder box and centres its glyph on a
+   quiet surface, as the catalogue's own fallback does. */
+.media-card__motif {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 100%;
+  background: var(--sys-color-surface-secondary);
+  color: var(--sys-color-secondary-label);
+  /* The glyph takes its size from the text: 32 on the canvas's 15. */
+  font-size: 2.1333em;
+}
+
+/* The wrapping button's size is the page's: the card fills it. */
+.media-card__tile {
+  inline-size: 9rem;
+}

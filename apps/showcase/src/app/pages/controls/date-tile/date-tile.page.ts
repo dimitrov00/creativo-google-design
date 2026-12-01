@@ -7,7 +7,15 @@ import { UiDateTile, UiListRow } from '@creativo/ui/controls';
 import { UiFlow, UiStack } from '@creativo/ui/layout';
 import { UiTextDirective } from '@creativo/ui/modifiers';
 import { ScDemo } from '@showcase/shared/demo';
+import {
+  ScAnatomy,
+  type ScAnatomyMeasure,
+  type ScAnatomyPart,
+} from '@showcase/shared/anatomy';
+import { ScCaption } from '@showcase/shared/caption';
 import { ScPage } from '@showcase/shared/page';
+import { ScPractice } from '@showcase/shared/practice';
+import { ScSection } from '@showcase/shared/section';
 
 interface VisitSample {
   readonly caption: string;
@@ -21,8 +29,12 @@ interface VisitSample {
   selector: 'cr-date-tile-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScCaption,
+    ScAnatomy,
     ScDemo,
     ScPage,
+    ScPractice,
+    ScSection,
     UiDateTile,
     UiFlow,
     UiListRow,
@@ -33,6 +45,19 @@ interface VisitSample {
   styleUrl: './date-tile.page.css',
 })
 export class DateTilePage {
+  /** The element's pieces, found on the live element by selector. */
+  protected readonly anatomyParts: readonly ScAnatomyPart[] = [
+    {
+      target: '.ui-date-tile__caption',
+      label: 'Caption',
+      note: 'The month, or a weekday.',
+    },
+    { target: '.ui-date-tile__day', label: 'Day', side: 'bottom' },
+  ];
+  protected readonly anatomyMeasures: readonly ScAnatomyMeasure[] = [
+    { target: 'ui-date-tile', axis: 'block' },
+  ];
+
   protected readonly tones: readonly {
     readonly tone: UiDateTileTone;
     readonly note: string;

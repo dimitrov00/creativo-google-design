@@ -1,26 +1,102 @@
 <sc-page scTitle="Gauge">
   <ng-container scLede>
-    <code>ui-gauge</code> ≙ SwiftUI <code>Gauge</code> — a METER
-    (<code>role="meter"</code>, never a progress bar): where a value stands in a
-    range that persists. <code>uiGaugeStyle</code> is
-    <code>linearCapacity</code>, <code>discreteCapacity</code>, the house
-    <code>steps</code> or the ring, <code>circularCapacity</code>;
-    <code>uiMarks</code> are notches and words, slot captions, or nodes. The
-    tint is <code>--ui-gauge-tint</code> (the one orange: a fill, an arc, a
-    ring); every word the gauge prints is ink. The owner always prints the value
-    beside it, and states differ by form. <code>uiLabel</code> and
-    <code>uiValueText</code> are required. Nothing draws itself on mount.
+    <code>ui-gauge</code> matches SwiftUI's <code>Gauge</code>: a meter
+    (<code>role="meter"</code>), never a progress bar.
+    <code>uiGaugeStyle</code> is <code>linearCapacity</code>,
+    <code>discreteCapacity</code>, the house <code>steps</code> or the ring,
+    <code>circularCapacity</code>. <code>uiMarks</code> are notches and words,
+    slot captions, or nodes. The tint is <code>--ui-gauge-tint</code> (the one
+    orange: a fill, an arc, a ring), and every word the gauge prints is ink. The
+    owner always prints the value beside it, and states differ by form.
+    <code>uiLabel</code> and <code>uiValueText</code> are required. Nothing
+    draws itself on mount.
   </ng-container>
+
+  <sc-anatomy
+    scHero
+    [scParts]="anatomyParts"
+    [scMeasures]="anatomyMeasures"
+    [scZoom]="1.5"
+  >
+    <ui-gauge
+      uiGaugeStyle="circularCapacity"
+      uiControlSize="large"
+      [uiValue]="13"
+      [uiMin]="10"
+      [uiMax]="20"
+      uiLabel="Status"
+      uiValueText="Gold, 13 visits, 7 more to Platinum"
+    >
+      <span uiCurrentValueLabel>7</span>
+    </ui-gauge>
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Print the value beside the gauge.">
+        Nothing here carries information only its colour holds. The owner always
+        prints the value beside it in words, and the states differ by form.
+      </sc-practice>
+      <sc-practice scLead="Give every gauge its name and its reading.">
+        <code>uiLabel</code> and <code>uiValueText</code> are required: the
+        meter's name and its reading in the owner's words.
+      </sc-practice>
+      <sc-practice scLead="Put one number in the centre of a ring.">
+        <code>[uiCurrentValueLabel]</code> is one number or one check: what
+        remains, or what is held. Never a fraction: the arc is the other half.
+      </sc-practice>
+      <sc-practice
+        scLead="Reach for ui-progress-view when work is loading or under way."
+      >
+        A gauge is a meter, never a progress bar: it shows where a value stands
+        in a range that persists, and nothing draws itself on mount.
+      </sc-practice>
+      <sc-do-dont
+        scDo="Print one number in the centre."
+        scDont="Print a fraction in the centre."
+      >
+        <ng-container scDoSample>
+          <ui-gauge
+            class="gauge__alone"
+            uiGaugeStyle="circularCapacity"
+            uiControlSize="large"
+            [uiValue]="13"
+            [uiMin]="10"
+            [uiMax]="20"
+            uiLabel="Статус"
+            uiValueText="Злато, 13 посещения за 12 месеца, още 7 до Платина"
+          >
+            <span uiCurrentValueLabel>7</span>
+          </ui-gauge>
+        </ng-container>
+        <ng-container scDontSample>
+          <ui-gauge
+            class="gauge__alone"
+            uiGaugeStyle="circularCapacity"
+            uiControlSize="large"
+            [uiValue]="13"
+            [uiMin]="10"
+            [uiMax]="20"
+            uiLabel="Статус"
+            uiValueText="Злато, 13 посещения за 12 месеца, още 7 до Платина"
+          >
+            <span uiCurrentValueLabel>3/10</span>
+          </ui-gauge>
+        </ng-container>
+      </sc-do-dont>
+    </ui-stack>
+  </sc-section>
 
   <sc-demo scTitle="A ring round a figure">
     <ng-container scAbout>
-      <code>circularCapacity</code> ≙ <code>.accessoryCircularCapacity</code>: a
-      quiet track and the accent arc, from 12 o'clock, clockwise, round caps.
-      Standing alone it is <code>large</code> (64) with
-      <code>--ui-gauge-stroke</code> at five points. The centre,
-      <code>[uiCurrentValueLabel]</code>, is ONE number in the headline role
-      (18/600, tabular): what remains, or what is held. Never a fraction: the
-      arc is the other half. The two lines beside it are the owner's.
+      <code>circularCapacity</code> matches SwiftUI's
+      <code>.accessoryCircularCapacity</code>: a quiet track and the accent arc,
+      from 12 o'clock, clockwise, round caps. Standing alone it is
+      <code>large</code> (64) with <code>--ui-gauge-stroke</code> at five
+      points. The centre, <code>[uiCurrentValueLabel]</code>, is one number in
+      the headline role (18/600, tabular): what remains, or what is held. Never
+      a fraction: the arc is the other half. The two lines beside it are the
+      owner's.
     </ng-container>
     <ui-stack
       uiSpacing="regular"
@@ -79,11 +155,11 @@
 
   <sc-demo scTitle="Beside the account page's ring">
     <ng-container scAbout>
-      The owner's reference: above, <code>ui-progress-ring</code> as
-      <code>/account</code> mounts it (72, stroke 5.25, 7.3 %; it draws itself
-      on mount and is a progress bar). Below, the gauge standing alone (64,
-      stroke 5, 7.8 %; a meter, settled from the first frame). One family: the
-      same track, the same arc, the same caps, the same figure.
+      Above is the reference, <code>ui-progress-ring</code> as
+      <code>/account</code> mounts it (72, stroke 5.25, 7.3 %): it draws itself
+      on mount and is a progress bar. Below is the gauge standing alone (64,
+      stroke 5, 7.8 %): a meter, settled from the first frame. Both are one
+      family: the same track, the same arc, the same caps, the same figure.
     </ng-container>
     <ui-stack
       uiSpacing="regular"
@@ -131,14 +207,13 @@
 
   <sc-demo scTitle="Round a disc: three sizes">
     <ng-container scAbout>
-      The size names the DISC the ring wraps, so a medal and its ring share one
+      The size names the disc the ring wraps, so a medal and its ring share one
       word: <code>regular</code> 44 in 52 (stroke 3, gap 1),
       <code>large</code> 52 in 64 (stroke 4, gap 2), <code>extraLarge</code> 112
       in 128 (stroke 6, gap 2). The gauge draws the ring alone; its composer
       centres the disc in the same box (<code>--ui-gauge-diameter</code>).
       Inside a medal or a head the ring is presentational and the container's
-      name carries the words. Here «Фейд» at 23 of 25, from level II at 10: 87
-      %.
+      name carries the words. «Фейд» is at 23 of 25, from level II at 10: 87 %.
     </ng-container>
     <ui-card
       uiTone="elevated"
@@ -175,8 +250,8 @@
 
   <sc-demo scTitle="Round a face">
     <ng-container scAbout>
-      The client's head: the avatar in the <code>extraLarge</code> ring, the arc
-      the way to the next status. A top status is a full ring.
+      The client's head is the avatar in the <code>extraLarge</code> ring, the
+      arc the way to the next status. A top status is a full ring.
     </ng-container>
     <ui-card
       uiTone="elevated"
@@ -214,10 +289,10 @@
 
   <sc-demo scTitle="Not started: dashed">
     <ng-container scAbout>
-      <code>data-extent="dashed"</code>, stamped by the composer (the medal, for
-      a family with nothing earned): the track alone, dashed 2 on 3 off, in the
-      extent's ink (≥ 3:1), never the tint. One quiet line at every size, the
-      regular ring's three points on the box's outer edge, closed on a whole
+      The composer stamps <code>data-extent="dashed"</code> (the medal, for a
+      family with nothing earned): the track alone, dashed 2 on 3 off, in the
+      extent's ink (≥ 3:1), never the tint. It is one quiet line at every size,
+      the regular ring's three points on the box's outer edge, closed on a whole
       dash. An outline says "not yet"; the weight belongs to the arc.
     </ng-container>
     <ui-card
@@ -379,10 +454,10 @@
 
   <sc-demo scTitle="Points with notches">
     <ng-container scAbout>
-      The glance tile: <code>linearCapacity</code>, <code>small</code>, the
-      catalogue's costs as notches with no words — each a cut across the track
-      in the card's own fill. The track is ringed in the secondary ink (≥ 3:1),
-      and a meter short of full always leaves a tight rung of it showing.
+      The glance tile is <code>linearCapacity</code> at <code>small</code>, the
+      catalogue's costs as notches with no words, each a cut across the track in
+      the card's own fill. The track is ringed in the secondary ink (≥ 3:1), and
+      a meter short of full always leaves a tight rung of it showing.
     </ng-container>
     <ui-card uiTone="muted" uiPadding="regular" class="gauge__column">
       <ui-stack uiSpacing="compact" uiAlignment="stretch">
@@ -404,8 +479,8 @@
 
   <sc-demo scTitle="A labelled catalogue">
     <ng-container scAbout>
-      <code>regular</code>: a dot-high track and the costs written under it by
-      <code>ui-mark-scale</code>, the ends hugging the track.
+      <code>regular</code> is a dot-high track with the costs written under it
+      by <code>ui-mark-scale</code>, the ends hugging the track.
     </ng-container>
     <div class="gauge__column">
       <ui-gauge
@@ -420,10 +495,11 @@
 
   <sc-demo scTitle="A stamp card, 5 × 2">
     <ng-container scAbout>
-      <code>discreteCapacity</code>: whole slots only, <code>uiColumns</code> to
-      a row, each at most 1.5rem; the reward is the LAST slot, told apart by its
-      ring and <code>uiRewardIcon</code>. Empty slots ring in the secondary ink.
-      More than twelve slots draws a bar instead.
+      <code>discreteCapacity</code> draws whole slots only,
+      <code>uiColumns</code> to a row, each at most 1.5rem; the reward is the
+      last slot, told apart by its ring and <code>uiRewardIcon</code>. Empty
+      slots ring in the secondary ink. More than twelve slots draws a bar
+      instead.
     </ng-container>
     <ui-grid [uiColumns]="2" uiSpacing="compact" class="gauge__column">
       <ui-card uiTone="elevated" uiPadding="regular">
@@ -459,13 +535,13 @@
 
   <sc-demo scTitle="The wallet's stamp card: large">
     <ng-container scAbout>
-      <code>uiControlSize="large"</code> (revision 3 §2.2.2 WC3): the stamps at
-      44, spread across the card — the first and last on the content edges — in
-      rows a regular rung apart. A stamp prints the check, an empty slot its
-      ordinal in the secondary ink, the reward its glyph at 24. The first card
-      is the 390 phone's (355, its interior 307); the second a 2-up holding in
-      the ≥ 761 dialog (256, its interior 208), where five 44s do not fit and
-      the stamps shrink together.
+      <code>uiControlSize="large"</code> draws the stamps at 44, spread across
+      the card with the first and last on the content edges, in rows a regular
+      rung apart. A stamp prints the check, an empty slot its ordinal in the
+      secondary ink, and the reward its glyph at 24. The first card is the 390
+      phone's (355, its interior 307); the second is a 2-up holding in the ≥ 761
+      dialog (256, its interior 208), where five 44s do not fit and the stamps
+      shrink together.
     </ng-container>
     <ui-stack uiSpacing="regular" uiAlignment="stretch" class="gauge__column">
       <ui-card uiTone="elevated" uiPadding="comfortable">
@@ -516,17 +592,17 @@
 
   <sc-demo scTitle="Tier steps">
     <ng-container scAbout>
-      <code>steps</code>: one node per mark, EVENLY spaced — ranks, not
-      distances — the first and last on the content edges, so the track shares
-      the text's leading edge; their words clamp to it. Strongest first: a level
-      passed is the solid tint with the check (no word ever sits on the solid
-      tint); the current one wears a tint ring inside its own box — a solid dot
-      when blank, its numeral in the PRIMARY ink on the tint's wash (the ring is
-      the colour, the numeral is ink) — and, on a FINISHED track (the current
-      node is the last), the check on the solid tint inside that ring; what is
-      not yet earned is ringed in the secondary ink, the next node's numeral in
-      the primary ink. Accent strokes mark what is earned only; the link into
-      the next node lights by the share covered.
+      <code>steps</code> draws one node per mark, evenly spaced: ranks, not
+      distances. The first and last sit on the content edges, so the track
+      shares the text's leading edge, and their words clamp to it. Strongest
+      first: a level passed is the solid tint with the check, and no word ever
+      sits on the solid tint. The current one wears a tint ring inside its own
+      box: a solid dot when blank, its numeral in the primary ink on the tint's
+      wash (the ring is the colour, the numeral is ink). On a finished track,
+      where the current node is the last, that ring holds the check on the solid
+      tint. What is not yet earned is ringed in the secondary ink, the next
+      node's numeral in the primary ink. Accent strokes mark what is earned
+      only; the link into the next node lights by the share covered.
     </ng-container>
     <ui-card uiTone="elevated" uiPadding="comfortable" class="gauge__column">
       <ui-stack uiSpacing="regular" uiAlignment="stretch">
@@ -548,11 +624,11 @@
   <sc-demo scTitle="Tier steps on the 330 phone">
     <ng-container scAbout>
       A caption is never cut inside a word. The status card at 330 (295, its
-      interior 247): «Платина», 51 in a pitch of 74, on one line. A track beside
-      a 64 medal (167): a caption wider than its pitch widens its box instead of
-      spilling past the content edge — anchored on the edge, the last one hangs
-      INWARD over its link, a middle one evenly to either side — and «+100 т.»
-      wraps at its space.
+      interior 247) has «Платина», 51 in a pitch of 74, on one line. In a track
+      beside a 64 medal (167), a caption wider than its pitch widens its box
+      instead of spilling past the content edge. Anchored on the edge, the last
+      one hangs inward over its link, a middle one evenly to either side, and
+      «+100 т.» wraps at its space.
     </ng-container>
     <ui-stack uiSpacing="regular" uiAlignment="stretch" class="gauge__column">
       <ui-card
@@ -590,7 +666,7 @@
 
   <sc-demo scTitle="Season steps">
     <ng-container scAbout>
-      A season's levels I–V: the numerals inside the nodes (<code>short</code>),
+      A season's levels I–V have numerals in the nodes (<code>short</code>) and
       no words under them.
     </ng-container>
     <div class="gauge__column">
@@ -608,7 +684,7 @@
 
   <sc-demo scTitle="A medal ladder">
     <ng-container scAbout>
-      A family's detail: the threshold under each node, then when it was won
+      A family's detail has the threshold under each node, then when it was won
       (this year «3.06», earlier years the year) or what it pays («+50 т.»).
     </ng-container>
     <div class="gauge__column">
@@ -625,10 +701,10 @@
 
   <sc-demo scTitle="A stamp card in a half tile at 330">
     <ng-container scAbout>
-      The glance tile on the narrowest phone: five slots in ≈ 113 pt come out ≈
-      18, under the 20 a 16 glyph needs inside its ring. The reward disc alone
-      keeps the 20 rung — overhanging its column by a point each way, centred on
-      the row — so it never drops its glyph and is never told from an empty slot
+      On the narrowest phone, the glance tile's five slots in ≈ 113 pt come out
+      ≈ 18, under the 20 a 16 glyph needs inside its ring. The reward disc alone
+      keeps the 20 rung, overhanging its column by a point each way, centred on
+      the row, so it never drops its glyph and is never told from an empty slot
       by hue alone.
     </ng-container>
     <ui-card uiTone="muted" uiPadding="regular" class="gauge__half-330">
@@ -646,8 +722,8 @@
 
   <sc-demo scTitle="Small">
     <ng-container scAbout>
-      Half a dot high, dots for stamps, bare nodes — the medal's thin meter, the
-      glance tiles.
+      A track half a dot high, dots for stamps and bare nodes serve the medal's
+      thin meter and the glance tiles.
     </ng-container>
     <ui-stack uiSpacing="regular" uiAlignment="stretch" class="gauge__narrow">
       <ui-gauge
@@ -680,7 +756,7 @@
   <sc-demo scTitle="A live change">
     <ng-container scAbout>
       Nothing moves on the first frame. A rise glides the bar and the ring's arc
-      and lands the new stamp; a full card that starts again fades back to
+      and lands the new stamp. A full card that starts again fades back to
       empty; a fall swaps. Reduced motion draws the value.
     </ng-container>
     <ui-stack uiSpacing="regular" uiAlignment="leading">
@@ -719,7 +795,7 @@
           type="button"
           (click)="earn()"
         >
-          A visit (+40 т., +1 stamp)
+          Посещение (+40 т., +1 печат)
         </button>
         <button
           uiButton
@@ -729,7 +805,7 @@
           type="button"
           (click)="spend()"
         >
-          Redeem (−120 т.)
+          Размени (−120 т.)
         </button>
       </ui-flow>
     </ui-stack>

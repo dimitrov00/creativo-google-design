@@ -1,24 +1,65 @@
 <sc-page scTitle="Medal">
   <ng-container scLede>
-    <code>ui-medal</code> / <code>button[uiMedal]</code>: one achievement family
-    at a glance. A disc with its art inside a progress RING (the gauge's
-    <code>circularCapacity</code>), the highest level WON on the ring's rim, and
-    in grids its title and one caption. Four states, told apart by form: a
-    dashed ring, an arc, a filled disc, a full ring. Never a padlock, never by
-    hue alone. The orange is a fill and an arc; every word is ink. One sentence
-    (<code>uiLabel</code>) names it. It stands on a white or elevated card, on
-    the sheet or on a stage, never on grey.
+    <code>ui-medal</code> and <code>button[uiMedal]</code> draw their progress
+    ring with the gauge's <code>circularCapacity</code>, with the highest level
+    won on the ring's rim and, in grids, the title and one caption. Four states
+    are told apart by form: a dashed ring, an arc, a filled disc, a full ring.
+    There is never a padlock, and a state is never told by hue alone. The orange
+    is a fill and an arc, and every word is ink. One sentence
+    (<code>uiLabel</code>) names a medal. It stands on a white or elevated card,
+    on the sheet or on a stage, never on grey.
   </ng-container>
+
+  <sc-anatomy
+    scHero
+    [scParts]="anatomyParts"
+    [scMeasures]="anatomyMeasures"
+    [scZoom]="1.25"
+  >
+    <ui-medal
+      uiState="inProgress"
+      [uiIcon]="emblem"
+      uiTitle="Fade"
+      uiCaption="3 of 5"
+      [uiValue]="0.6"
+      uiValueText="3 of 5 visits"
+      uiLabel="Fade, 3 of 5 visits"
+    />
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Stand a medal on a white or elevated card.">
+        It also stands on the sheet's surface or on a stage, never on a muted
+        card nor inside a list group. The accent arc reads 3.04:1 on white and
+        2.84:1 on grey.
+      </sc-practice>
+      <sc-practice scLead="Put only the highest level won in uiLevel.">
+        The rim numeral is drawn only on a medal with a level won. A target
+        lives in words, in <code>uiCaption</code>, and
+        <code>uiTitle</code> never carries a numeral.
+      </sc-practice>
+      <sc-practice scLead="Keep a count in words.">
+        A count is words in <code>uiCaption</code> and in the
+        <code>uiLabel</code> sentence, never a second mark.
+        <code>uiStacked</code> is form, not a count.
+      </sc-practice>
+      <sc-practice scLead="Reach for uiBadge when it is a status capsule.">
+        A status capsule is <code>uiBadge</code>, and a ring that is only a
+        meter is <code>ui-gauge</code>.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
 
   <sc-demo scTitle="Four states, three sizes">
     <ng-container scAbout>
-      <code>notStarted</code>: the real emblem as a grey silhouette in a dashed
-      ring. <code>inProgress</code>: the arc round an unfilled disc.
-      <code>earned</code>: the filled disc, the rim numeral, the arc towards the
-      NEXT level. <code>complete</code>: the filled disc in a full ring. The
-      size names the disc: <code>regular</code> 44 in a ring of 52,
-      <code>large</code> 52 in 64, <code>extraLarge</code> 112 in 128. «Фейд» at
-      23 visits, from level II at 10 to level III at 25: 87 %.
+      <code>notStarted</code> is the real emblem as a grey silhouette in a
+      dashed ring. <code>inProgress</code> is the arc round an unfilled disc.
+      <code>earned</code> is the filled disc, the rim numeral, the arc towards
+      the next level. <code>complete</code> is the filled disc in a full ring.
+      The size names the disc: <code>regular</code> 44 in a ring of 52,
+      <code>large</code> 52 in 64, <code>extraLarge</code> 112 in 128. «Фейд» is
+      at 23 visits, from level II at 10 to level III at 25: 87 %.
     </ng-container>
     <ui-stack
       uiSpacing="regular"
@@ -32,14 +73,7 @@
         [attr.data-testid]="'medal-states-' + size"
       >
         <ui-stack uiSpacing="regular" uiAlignment="stretch">
-          <p
-            uiText
-            [uiFont]="'caption'"
-            uiForegroundStyle="secondary"
-            class="medal__mono"
-          >
-            {{ size }}
-          </p>
+          <p scCaption>{{ size }}</p>
           <ui-grid
             [uiColumns]="stateColumns()"
             uiSpacing="compact"
@@ -70,14 +104,7 @@
         data-testid="medal-states-extraLarge"
       >
         <ui-stack uiSpacing="regular" uiAlignment="stretch">
-          <p
-            uiText
-            [uiFont]="'caption'"
-            uiForegroundStyle="secondary"
-            class="medal__mono"
-          >
-            extraLarge
-          </p>
+          <p scCaption>extraLarge</p>
           <ui-grid
             uiAdaptiveMinimum="8.5rem"
             uiSpacing="compact"
@@ -106,7 +133,7 @@
 
   <sc-demo scTitle="Beside the ring that stands alone">
     <ng-container scAbout>
-      The arc, judged against a filled disc. First the gauge standing alone
+      The arc is judged against a filled disc. First is the gauge standing alone
       round a figure (64, stroke 5), then an <code>earned</code> medal at each
       size, all at 87 %. Round a disc the stroke is 3, 4 and 6, with a gap of
       the real ground between the arc and the fill.
@@ -148,21 +175,21 @@
 
   <sc-demo scTitle="A grid of mixed states">
     <ng-container scAbout>
-      A category as «Постижения» draws it: an elevated card, three columns,
-      <code>button[uiMedal]</code> at <code>large</code>. With a title or a
-      caption (the tile form, <code>data-tile</code>) every state keeps the rim
-      numeral's room under its ring, so a row of mixed states sets every title
-      on one line, and a row's captions share a line under its tallest title. A
-      long word breaks at a hyphenation point: the language's where the engine
-      knows it, the title's own soft hyphen where it does not. «Ново» stands
-      over the ring in a band that only ITS row pays for. The state layer is a
-      rounded rectangle over the whole tile. On a 330 pt phone the card pads 12
-      and its columns stand a tight step apart, as in the sheet.
+      A category, as «Постижения» draws it, is an elevated card with three
+      columns of <code>button[uiMedal]</code> at <code>large</code>. With a
+      title or a caption (the tile form, <code>data-tile</code>) every state
+      keeps the rim numeral's room under its ring, so a row of mixed states sets
+      every title on one line, and a row's captions share a line under its
+      tallest title. A long word breaks at a hyphenation point: the language's
+      where the engine knows it, the title's own soft hyphen where it does not.
+      «Ново» stands over the ring in a band that only its row pays for. The
+      state layer is a rounded rectangle over the whole tile. On a 330 pt phone
+      the card pads 12 and its columns stand a tight step apart, as in the
+      sheet.
     </ng-container>
     <!-- The words are Bulgarian, as in the app (whose <html lang> follows the
          active language): hyphenation reads the language from here. -->
     <ui-stack
-      lang="bg"
       uiSpacing="regular"
       uiAlignment="stretch"
       class="medal__column medal__sheet"
@@ -206,8 +233,8 @@
         </ui-grid>
       </ui-card>
       <p uiText [uiFont]="'footnote'" uiForegroundStyle="secondary">
-        {{ tileOpened() ? 'Opened: ' + tileOpened() : 'Every tile opens its
-        family.' }}
+        {{ tileOpened() ? 'Отворено: ' + tileOpened() : 'Всяка плочка отваря
+        своето семейство.' }}
       </p>
     </ui-stack>
   </sc-demo>
@@ -220,7 +247,6 @@
       <code>complete</code> and wears no numeral; its caption is its date.
     </ng-container>
     <ui-card
-      lang="bg"
       uiTone="elevated"
       uiPadding="comfortable"
       class="medal__column medal__sheet"
@@ -290,8 +316,8 @@
 
   <sc-demo scTitle="A ladder of five">
     <ng-container scAbout>
-      A family's levels are a list of medals, <code>regular</code>, the medal
-      alone beside its words. A level passed is <code>complete</code> with ITS
+      A family's levels are a list of <code>regular</code> medals, the medal
+      alone beside its words. A level passed is <code>complete</code> with its
       numeral; the next one and those after it are dashed silhouettes, the next
       said in the primary ink. The medal alone is the ring's box and nothing
       more: the chip hangs half its height under it, and the row leaves that
@@ -345,14 +371,13 @@
   <sc-demo scTitle="The face: art, monogram, emblem">
     <ng-container scAbout>
       First found wins: <code>uiSrc</code> (a barber's face, a service or shop
-      cover), then <code>uiMonogram</code>, then the registry emblem. FULL
-      COLOUR MEANS EARNED: art is a faint grey while not started, grey while in
+      cover), then <code>uiMonogram</code>, then the registry emblem. Full
+      colour means earned: art is a faint grey while not started, grey while in
       progress, and in its own colour once a level is won. A cover is rarely
       square (the seed's are 1100 × 1400): the art is pinned to the disc's own
       box and cropped, a circle in every state.
     </ng-container>
     <ui-stack
-      lang="bg"
       uiSpacing="regular"
       uiAlignment="stretch"
       class="medal__column medal__sheet"
@@ -456,12 +481,13 @@
 
   <sc-demo scTitle="A row of three, the medal alone">
     <ng-container scAbout>
-      Three <code>button[uiMedal]</code> at <code>regular</code>, no words: each
-      opens its family. A bare button holds the chip inside its own box, won or
-      not, so the state layer never cuts a numeral and the row is one height.
-      «Ново» is the consumer's <code>span[uiBadge] [uiMedalMarker]</code>; the
-      DS reserves its band for a grid by itself, and any other row says it is
-      one with <code>data-medal-row</code>.
+      Three <code>button[uiMedal]</code> at <code>regular</code> carry no words;
+      each opens its family. A bare button holds the chip inside its own box,
+      won or not, so the state layer never cuts a numeral and the row is one
+      height. «Ново» is the consumer's
+      <code>span[uiBadge] [uiMedalMarker]</code>. The DS reserves its band for a
+      grid by itself, and any other row says it is one with
+      <code>data-medal-row</code>.
     </ng-container>
     <ui-card
       uiTone="elevated"
@@ -514,7 +540,7 @@
           ></button>
         </ui-stack>
         <p uiText [uiFont]="'footnote'" uiForegroundStyle="secondary">
-          {{ opened() ? 'Opened: ' + opened() : 'Ново: Есен 2026, ниво II' }}
+          {{ opened() ? 'Отворено: ' + opened() : 'Ново: Есен 2026, ниво II' }}
         </p>
       </ui-stack>
     </ui-card>
@@ -523,16 +549,15 @@
   <sc-demo scTitle="A stack">
     <ng-container scAbout>
       <code>uiStacked</code> draws several medals as one item (a day's levels, a
-      tap that opens their scope rather than one family's detail): a second
-      medal peeks out behind, a disc of the ring's size cut out by a ring of the
+      tap that opens their scope rather than one family's detail). A second
+      medal peeks out behind: a disc of the ring's size cut out by a ring of the
       ground (<code>--ui-medal-stack-ring</code>; the DS names an elevated
-      card's colour itself). It wears the front disc's fill; short of a level
+      card's colour itself). It wears the front disc's fill or, short of a level
       won, the extent's ink. A day's levels have no next level of their own, so
-      their ring is the track alone. Form, never a count: how many stays in the
-      caption and the sentence.
+      their ring is the track alone. It is form, never a count: how many stays
+      in the caption and the sentence.
     </ng-container>
     <ui-card
-      lang="bg"
       uiTone="elevated"
       uiPadding="regular"
       class="medal__column medal__sheet"
@@ -581,7 +606,7 @@
     <ng-container scAbout>
       Nothing performs on mount: forty medals are drawn settled. After the first
       frame, a medal turning <code>earned</code> fills its disc over the
-      deliberate beat while the gauge glides its arc; reduced motion swaps.
+      deliberate beat while the gauge glides its arc. Reduced motion swaps.
     </ng-container>
     <ui-card
       uiTone="elevated"

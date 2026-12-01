@@ -1,0 +1,47 @@
+import type { WordPair } from '@showcase/catalog/sample-words';
+
+/**
+ * The words many pages share, as the product says them (`bg.json` and
+ * `en.json` of `libs/infrastructure/i18n`). `[bg, en]`.
+ */
+export const COMMON_WORDS: readonly WordPair[] = [
+  ['Запази час', 'Book now'],
+  ['Запази', 'Save'],
+  ['Отказ', 'Cancel'],
+  ['Отмени', 'Undo'],
+  ['Изтрий', 'Delete'],
+  ['Премахни', 'Remove'],
+  ['Продължи', 'Continue'],
+  ['Напред', 'Next'],
+  ['Назад', 'Back'],
+  ['Готово', 'Done'],
+  ['Затвори', 'Close'],
+  ['Промени', 'Edit'],
+  ['Добави', 'Add'],
+  ['Потвърди', 'Confirm'],
+  ['Опитай пак', 'Try again'],
+  ['Приложи', 'Apply'],
+  ['Още', 'More'],
+  ['Днес', 'Today'],
+  ['Утре', 'Tomorrow'],
+  ['Език', 'Language'],
+  ['Известия', 'Notifications'],
+  ['Услуги', 'Services'],
+  ['Бръснар', 'Barber'],
+  ['Бръснари', 'Barbers'],
+  ['Салон', 'Shop'],
+  ['Цена', 'Price'],
+  ['Времетраене', 'Duration'],
+  ['Точки', 'Points'],
+  ['Награди', 'Rewards'],
+  ['Посещения', 'Visits'],
+  ['Име', 'Name'],
+  ['Телефон', 'Phone'],
+  ['Имейл', 'Email'],
+  ['Код', 'Code'],
+  ['Използвай', 'Use now'],
+  ['{n} ч {n} мин', '{n} h {n} min'],
+  ['{n} ч', '{n} h'],
+  ['{n} мин', '{n} min'],
+  ['Creativo', 'Creativo'],
+];

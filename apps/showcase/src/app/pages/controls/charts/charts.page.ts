@@ -17,6 +17,8 @@ import {
   type UiChartLinePoint,
   type UiChartRadarAxis,
   type UiChartRingSegment,
+  type UiLineChartComparisonText,
+  type UiRadarColumnLabels,
 } from '@creativo/ui/charts';
 import {
   UiButton,
@@ -28,6 +30,8 @@ import { UiFlow, UiStack } from '@creativo/ui/layout';
 import { UiTextDirective } from '@creativo/ui/modifiers';
 import { ScDemo } from '@showcase/shared/demo';
 import { ScPage } from '@showcase/shared/page';
+import { ScPractice } from '@showcase/shared/practice';
+import { ScSection } from '@showcase/shared/section';
 
 /** Minutes as «4 ч 30 мин» — the owner formats, never the kit. */
 function minutesText(minutes: number): string {
@@ -44,6 +48,16 @@ const euro = new Intl.NumberFormat('bg-BG', {
 });
 
 const DAYS = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'нд'] as const;
+/** The days in full: what a bar or a point is called where it is read, not drawn. */
+const DAY_NAMES = [
+  'понеделник',
+  'вторник',
+  'сряда',
+  'четвъртък',
+  'петък',
+  'събота',
+  'неделя',
+] as const;
 
 /** A week of the chair's time, in minutes: worked, no-show, unmarked, blocked, unsold, other. */
 const WEEK_A: readonly (readonly number[])[] = [
@@ -107,6 +121,8 @@ type RadarDemo = {
   readonly values: readonly (number | null)[];
   readonly comparison: readonly (number | null)[];
   readonly valueText: readonly string[];
+  /** The month before, worded as this month's figures are — the hidden table's third column. */
+  readonly comparisonText: readonly string[];
   readonly label: string;
 };
 
@@ -117,6 +133,7 @@ const RADARS_A: readonly RadarDemo[] = [
     values: [100, 82, 64, 70, 90],
     comparison: [88, 76, 70, 62, 95],
     valueText: ['38 €', '82 %', '64 %', '7,1 %', '1 закъснение'],
+    comparisonText: ['33 €', '76 %', '70 %', '6,3 %', 'без закъснения'],
     label:
       'Иван: най-висок оборот на час, 82 % запълване, 64 % презаписване, 7,1 % бакшиши, 1 закъснение',
   },
@@ -126,6 +143,7 @@ const RADARS_A: readonly RadarDemo[] = [
     values: [76, 100, 100, null, 100],
     comparison: [80, 92, 96, null, 100],
     valueText: ['29 €', '96 %', '81 %', '', 'без закъснения'],
+    comparisonText: ['30 €', '88 %', '78 %', '', 'без закъснения'],
     label:
       'Мария: 29 € на час, най-пълен график и най-много презаписвания, малко данни за бакшишите, без закъснения',
   },
@@ -135,6 +153,7 @@ const RADARS_A: readonly RadarDemo[] = [
     values: [58, 61, 40, 100, 60],
     comparison: [],
     valueText: ['22 €', '50 %', '32 %', '11,4 %', '4 закъснения'],
+    comparisonText: [],
     label:
       'Георги: 22 € на час, 50 % запълване, 32 % презаписване, най-много бакшиши, 4 закъснения',
   },
@@ -221,6 +240,14 @@ const SPARK_TILES: readonly SparkTile[] = [
 ];
 
 const MONTHS = ['яну', 'фев', 'мар', 'апр', 'май', 'юни'] as const;
+const MONTH_NAMES = [
+  'януари',
+  'февруари',
+  'март',
+  'април',
+  'май',
+  'юни',
+] as const;
 const TAKINGS_HALF = [1840, 2210, 1960, 2480, 2730, 2390];
 
 /** The detail screen's three views of one figure. */
@@ -326,6 +353,8 @@ const BARBER_SHARES_B: readonly UiChartRingSegment[] = [
   imports: [
     ScDemo,
     ScPage,
+    ScPractice,
+    ScSection,
     UiBarChart,
     UiButton,
     UiCard,
@@ -351,6 +380,7 @@ export class ChartsPage {
   protected readonly weekBars = computed<readonly UiChartBar[]>(() =>
     this.week().map((minutes, day) => ({
       label: DAYS.at(day) ?? '',
+      name: DAY_NAMES.at(day) ?? '',
       parts: TIME_PARTS.map((part, i) => ({ part, value: minutes.at(i) ?? 0 })),
     })),
   );
@@ -407,6 +437,7 @@ export class ChartsPage {
     120, 60, 240, 30, 180, 300, 0,
   ].map((value, day) => ({
     label: DAYS.at(day) ?? '',
+    name: DAY_NAMES.at(day) ?? '',
     parts: [{ part: UiChartPart.Worked, value }],
   }));
   protected readonly openValueText = [120, 60, 240, 30, 180, 300, 0].map(
@@ -437,10 +468,20 @@ export class ChartsPage {
     const values = this.alternate() ? TAKINGS_B : TAKINGS_A;
     return values.map((value, day) => ({
       label: DAYS.at(day) ?? '',
+      name: DAY_NAMES.at(day) ?? '',
       value,
       comparison: day === 6 ? null : (TAKINGS_LAST.at(day) ?? null),
     }));
   });
+  /** The week before in words: the grey line's column in the hidden table. */
+  protected readonly takingsComparison = computed<UiLineChartComparisonText>(
+    () => ({
+      label: 'Миналата седмица',
+      values: this.takings().map((point) =>
+        point.comparison === null ? '' : euro.format(point.comparison),
+      ),
+    }),
+  );
   protected readonly takingsValueText = computed(() =>
     this.takings().map((point) =>
       point.value === null ? '' : euro.format(point.value),
@@ -490,6 +531,7 @@ export class ChartsPage {
       tone: radar.tone,
       label: radar.label,
       valueText: radar.valueText,
+      comparisonText: radar.comparisonText,
       axes: RADAR_AXES.map((label, i): UiChartRadarAxis => ({
         label,
         value: radar.values.at(i) ?? null,
@@ -497,6 +539,13 @@ export class ChartsPage {
       })),
     })),
   );
+
+  /** The radars' hidden tables: which column is which. */
+  protected readonly radarColumns: UiRadarColumnLabels = {
+    axis: 'Показател',
+    value: 'Този месец',
+    comparison: 'Предишният месец',
+  };
 
   /** The bento tiles: a figure over a bar sparkline each. */
   protected readonly sparkTiles = SPARK_TILES;
@@ -511,6 +560,7 @@ export class ChartsPage {
   protected readonly halfYear: readonly UiChartLinePoint[] = TAKINGS_HALF.map(
     (value, month) => ({
       label: MONTHS.at(month) ?? '',
+      name: MONTH_NAMES.at(month) ?? '',
       value,
       comparison: null,
     }),
@@ -521,6 +571,7 @@ export class ChartsPage {
   protected readonly halfYearBars: readonly UiChartBar[] = TAKINGS_HALF.map(
     (value, month) => ({
       label: MONTHS.at(month) ?? '',
+      name: MONTH_NAMES.at(month) ?? '',
       parts: [{ part: UiChartPart.Worked, value }],
     }),
   );

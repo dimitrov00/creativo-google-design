@@ -1,0 +1,15 @@
+:host {
+  display: block;
+}
+
+/* A phone's content column (390 − 2 × 16): one card is one page wide. */
+.page-control__column {
+  inline-size: 100%;
+  max-inline-size: calc(var(--sys-space-unit) * 90);
+  margin-inline: auto;
+}
+
+/* The dots are drawn in the ink of what holds them. */
+.page-control__media {
+  color: var(--sys-color-on-media);
+}

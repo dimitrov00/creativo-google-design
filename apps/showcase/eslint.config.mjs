@@ -14,7 +14,9 @@ export default [
         'error',
         {
           type: 'attribute',
-          prefix: 'cr',
+          // `sc` is the showcase scaffold's namespace for a directive too
+          // (scCaption), as it is for its components below.
+          prefix: ['cr', 'sc'],
           style: 'camelCase',
         },
       ],

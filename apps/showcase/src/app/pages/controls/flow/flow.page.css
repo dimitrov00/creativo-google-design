@@ -2,10 +2,6 @@
   display: block;
 }
 
-.flow__mono {
-  font-family: var(--sys-font-family-mono);
-}
-
 /* The 28rem comparison bound — dashed so the overflow story reads. */
 .flow__bound {
   flex-shrink: 0;

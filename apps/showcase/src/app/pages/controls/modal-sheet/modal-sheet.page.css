@@ -1,0 +1,74 @@
+:host {
+  display: block;
+}
+
+/* A SHEET'S BODY: on the sheet's own gutter (`--modal-sheet-safe`), its
+   parts 24 apart, and clear of the docked action bar at scroll end. The
+   block is `modal-sheet-page`, never `modal-sheet`: the shell's own classes
+   are unscoped and start with that. */
+.modal-sheet-page__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sys-space-comfortable);
+  min-inline-size: 0;
+  padding-inline: var(--modal-sheet-safe);
+  padding-block: var(--sys-space-comfortable)
+    var(--ui-sheet-action-bar-clearance);
+}
+
+/* A body with no docked bar ends on its own air. */
+.modal-sheet-page__body--plain {
+  padding-block-end: var(--sys-space-loose);
+}
+
+/* A label over its field. */
+.modal-sheet-page__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sys-space-tight);
+}
+
+/* The bare sheet's first row: who and when at the leading edge, the way
+   out at the trailing one. The accessory slot brings the inline gutter. */
+.modal-sheet-page__first-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sys-space-regular);
+}
+
+/* A STAND-IN FOR A SHEET'S SCROLLER: a phone's width, the sheet's surface,
+   and the scroll container the header watches. A column, so the docked
+   bar's auto margin can floor it. `timeline-scope` is what an owner that is
+   not a `ui-sheet` declares for the bar's scroll-linked reveal
+   (sheet-header.css). */
+.modal-sheet-page__scroller {
+  timeline-scope: --ui-sheet-headline;
+
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: calc(var(--sys-space-unit) * 90);
+  block-size: calc(var(--sys-space-unit) * 90);
+  overflow-x: clip;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--sys-color-separator);
+  border-radius: var(--control-radius-prominent);
+  background: var(--sys-color-surface);
+}
+
+.modal-sheet-page__scroller:focus-visible {
+  outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);
+  outline-offset: var(--sys-focus-ring-width);
+}
+
+/* The page under the bar, on the gutter the docked bar falls back to. */
+.modal-sheet-page__scroller-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sys-space-regular);
+  padding: var(--sys-space-compact) var(--sys-space-comfortable)
+    var(--sys-space-comfortable);
+}

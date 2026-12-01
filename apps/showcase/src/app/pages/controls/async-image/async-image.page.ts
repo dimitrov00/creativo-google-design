@@ -1,27 +1,28 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { UiAsyncImage, UiIcon } from '@creativo/ui/controls';
-import { UiFlow, UiStack } from '@creativo/ui/layout';
-import {
-  UiFrameDirective,
-  UiRadiusDirective,
-  UiTextDirective,
-} from '@creativo/ui/modifiers';
+import { UiStack } from '@creativo/ui/layout';
+import { UiFrameDirective, UiRadiusDirective } from '@creativo/ui/modifiers';
 import { ScDemo } from '@showcase/shared/demo';
+import { ScFigure, ScFigures } from '@showcase/shared/figure';
 import { ScPage } from '@showcase/shared/page';
+import { ScPractice } from '@showcase/shared/practice';
+import { ScSection } from '@showcase/shared/section';
 
 @Component({
   selector: 'cr-async-image-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ScDemo,
+    ScFigure,
+    ScFigures,
     ScPage,
+    ScPractice,
+    ScSection,
     UiAsyncImage,
-    UiFlow,
     UiFrameDirective,
     UiIcon,
     UiRadiusDirective,
     UiStack,
-    UiTextDirective,
   ],
   templateUrl: './async-image.page.html',
   styleUrl: './async-image.page.css',

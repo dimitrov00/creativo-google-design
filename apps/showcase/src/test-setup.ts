@@ -15,7 +15,7 @@ if (!window.matchMedia) {
     }) as MediaQueryList;
 }
 
-// jsdom does not implement ResizeObserver — the gap visualiser (sc-gap-viz)
+// jsdom does not implement ResizeObserver — the anatomy diagram (sc-anatomy)
 // and the DS scroll row, menu and modal sheet observe their boxes with it.
 if (!window.ResizeObserver) {
   window.ResizeObserver = class {

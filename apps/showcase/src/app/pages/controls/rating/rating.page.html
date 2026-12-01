@@ -1,0 +1,122 @@
+<sc-page scTitle="Rating">
+  <ng-container scLede>
+    <code>ui-rating</code> shows a rating as a filled star beside its number,
+    with room for a trailing detail such as the review count. It matches
+    SwiftUI's <code>Label("4.9", systemImage: "star.fill")</code>. It is display
+    only, and it draws in the ink of the text around it.
+  </ng-container>
+
+  <sc-anatomy scHero [scParts]="anatomyParts" [scZoom]="3">
+    <ui-rating [uiValue]="4.9" uiLabel="Rating 4.9 out of 5, 128 reviews">
+      <span class="rating__detail">(128)</span>
+    </ui-rating>
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Say that it is a rating with uiLabel.">
+        The star is decoration, so without words the cluster is read as a bare
+        number. <code>uiLabel</code> makes the host one
+        <code>role="img"</code> with that name, and the figures inside it are
+        not read a second time. Leave it out only where the words around the
+        cluster already say what the number is.
+      </sc-practice>
+      <sc-practice scLead="Set the ink on the host.">
+        The cluster draws in <code>currentColor</code> and never picks a colour
+        of its own. Leave the inherited ink, or set
+        <code>uiForegroundStyle</code> on the element.
+      </sc-practice>
+      <sc-practice scLead="Project the detail after the number.">
+        Whatever stands inside the element follows the value, such as a review
+        count.
+      </sc-practice>
+      <sc-practice scLead="Leave the weight and the figures to the element.">
+        A stat cluster reads bold on the caption role, and its digits keep a
+        fixed width, so ratings line up in a list with no help.
+      </sc-practice>
+      <sc-practice scLead="Use it to show a rating, never to collect one.">
+        The element is display only: one star and a number, with nothing to
+        press.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
+
+  <sc-demo scTitle="Usage">
+    <ng-container scAbout>
+      <code>uiValue</code> is the number, the projected content follows it, and
+      <code>uiLabel</code> says the whole cluster in words for a screen reader.
+    </ng-container>
+    <ui-rating [uiValue]="4.9" uiLabel="Rating 4.9 out of 5, 128 reviews"
+      >(128)</ui-rating
+    >
+  </sc-demo>
+
+  <sc-demo scTitle="Trailing detail">
+    <ng-container scAbout>
+      The detail is optional. With none, the cluster is the star and the number.
+    </ng-container>
+    <sc-figures>
+      <sc-figure scCaption="Value alone">
+        <ui-rating [uiValue]="4.9" uiLabel="Rating 4.9 out of 5" />
+      </sc-figure>
+      <sc-figure scCaption="With a detail">
+        <ui-rating [uiValue]="4.9" uiLabel="Rating 4.9 out of 5, 128 reviews"
+          >(128)</ui-rating
+        >
+      </sc-figure>
+    </sc-figures>
+  </sc-demo>
+
+  <sc-demo scTitle="Ink">
+    <ng-container scAbout>
+      The star, the number and the detail share one ink. With nothing set, it is
+      the ink the element inherits; <code>uiForegroundStyle</code> on the host
+      changes all three together.
+    </ng-container>
+    <sc-figures>
+      <sc-figure scCaption="Inherited" scCode="no uiForegroundStyle">
+        <ui-rating [uiValue]="4.9" uiLabel="Rating 4.9 out of 5, 128 reviews"
+          >(128)</ui-rating
+        >
+      </sc-figure>
+      <sc-figure scCaption="Secondary" scCode='uiForegroundStyle="secondary"'>
+        <ui-rating
+          [uiValue]="4.9"
+          uiLabel="Rating 4.9 out of 5, 128 reviews"
+          uiForegroundStyle="secondary"
+          >(128)</ui-rating
+        >
+      </sc-figure>
+    </sc-figures>
+  </sc-demo>
+
+  <sc-demo scTitle="In a list">
+    <ng-container scAbout>
+      The digits keep a fixed width, so the numbers and the details that follow
+      them line up down a column.
+    </ng-container>
+    <ui-stack uiSpacing="compact" uiAlignment="leading">
+      <ui-rating [uiValue]="4.9" uiLabel="Rating 4.9 out of 5, 128 reviews"
+        >(128)</ui-rating
+      >
+      <ui-rating [uiValue]="4.7" uiLabel="Rating 4.7 out of 5, 96 reviews"
+        >(96)</ui-rating
+      >
+      <ui-rating [uiValue]="4.1" uiLabel="Rating 4.1 out of 5, 311 reviews"
+        >(311)</ui-rating
+      >
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="Beside its own words">
+    <ng-container scAbout>
+      Where a word beside the cluster already says what the number is,
+      <code>uiLabel</code> stays out: the word and the number are read as plain
+      text, in that order.
+    </ng-container>
+    <ui-flow uiSpacing="compact" uiAlignment="center">
+      <span uiText uiFont="subheadline">Rating</span>
+      <ui-rating [uiValue]="4.9" />
+    </ui-flow>
+  </sc-demo>
+</sc-page>

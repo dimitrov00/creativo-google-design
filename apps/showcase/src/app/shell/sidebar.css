@@ -1,0 +1,177 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  min-block-size: 0;
+}
+
+.sc-side__filter {
+  padding: var(--sys-space-regular) var(--sys-space-regular)
+    var(--sys-space-compact);
+}
+
+.sc-side__nav {
+  flex: 1;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--sys-space-compact) var(--sys-space-regular)
+    var(--sys-space-loose);
+}
+
+.sc-side__list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  /* The fold clips this list while it closes. */
+  min-block-size: 0;
+  overflow: hidden;
+}
+
+/* One row of the tree. Each level steps in by the width of a chevron, so a
+   page's name stands under its chapter's. */
+.sc-side__row {
+  display: flex;
+  align-items: center;
+  min-block-size: 2rem;
+  padding-inline-start: calc(var(--sc-depth, 0) * 1.3125rem);
+  font: var(--sys-font-callout);
+  font-variant-numeric: tabular-nums;
+  color: var(--sys-color-secondary-label);
+}
+
+/* The page being read, and the chapters above it: ink at weight 600, as
+   the tree's only mark. Colour is never the signal here. */
+.sc-side__row[data-current],
+.sc-side__row[data-trail] {
+  color: var(--sys-color-foreground);
+  font-weight: 600;
+}
+
+.sc-side__lead {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 1.125rem;
+  block-size: 2rem;
+}
+
+.sc-side__chevron {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sys-color-secondary-label);
+  /* The chevron's glyph: 16 on the row's 14. */
+  font-size: 1.1429em;
+  cursor: pointer;
+}
+
+.sc-side__chevron ui-icon {
+  transition: rotate var(--sys-motion-duration-regular)
+    var(--sys-motion-ease-standard);
+}
+
+[aria-expanded='true'].sc-side__chevron ui-icon,
+[aria-expanded='true'] .sc-side__chevron ui-icon {
+  rotate: 90deg;
+}
+
+.sc-side__link,
+.sc-side__chapter {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-inline-size: 0;
+  min-block-size: 2rem;
+  padding: 0.25rem 0.375rem;
+  border: 0;
+  border-radius: var(--control-radius-subtle);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.sc-side__chapter,
+.sc-side__link--chapter,
+.sc-side__link--page {
+  padding-inline-start: 0;
+}
+
+.sc-side__page-mark {
+  /* A page's mark: 17 on the row's 14. */
+  font-size: 1.2143em;
+}
+
+/* A page's name stands under its chapter's: both begin one mark's width
+   after the chevron's column. */
+.sc-side__label {
+  min-inline-size: 0;
+  padding-inline-start: 0.375rem;
+}
+
+/* A pointer and a finger get the same answer: the row takes the ink. */
+@media (hover: hover) {
+  .sc-side__link:hover,
+  .sc-side__chapter:hover,
+  .sc-side__chevron:hover {
+    color: var(--sys-color-foreground);
+  }
+}
+
+.sc-side__link:active,
+.sc-side__chapter:active,
+.sc-side__chevron:active {
+  color: var(--sys-color-foreground);
+}
+
+.sc-side__mark {
+  flex: none;
+  margin-inline-start: 0.25rem;
+  font-size: 1.2143em;
+}
+
+/* A chapter folds: its rows slide shut under a clip, and are inert while
+   shut so nothing in them is reached by Tab or a reader. */
+.sc-side__fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--sys-motion-duration-regular)
+    var(--sys-motion-ease-standard);
+}
+
+.sc-side__fold[data-open] {
+  grid-template-rows: 1fr;
+}
+
+.sc-side__none {
+  padding: var(--sys-space-compact);
+}
+
+/* In the drawer, and wherever the pointer is a finger, a row is a target:
+   44 tall. The chevron keeps its 18 of paint and takes the gutter before it
+   as slop, so opening a chapter is not a pinpoint and the name beside it
+   still opens the page. */
+@media (max-width: 63.99rem), (pointer: coarse) {
+  .sc-side__row {
+    min-block-size: 2.75rem;
+  }
+
+  .sc-side__lead {
+    block-size: 2.75rem;
+  }
+
+  .sc-side__chevron {
+    position: relative;
+  }
+
+  .sc-side__chevron::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline: -1.625rem 0;
+  }
+}

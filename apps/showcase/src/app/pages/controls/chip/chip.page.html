@@ -1,38 +1,71 @@
 <sc-page scTitle="Chip">
   <ng-container scLede>
-    ≙ SwiftUI <code>Toggle</code> with <code>.toggleStyle(.button)</code> — a
-    filter/choice pill on a native <code>button[uiChip]</code>;
-    <code>uiSelected</code> announces through <code>aria-pressed</code>.
+    Matches SwiftUI's <code>Toggle</code> with
+    <code>.toggleStyle(.button)</code>. It rides a native
+    <code>button[uiChip]</code>, and <code>uiSelected</code> announces through
+    <code>aria-pressed</code>.
   </ng-container>
+
+  <sc-anatomy
+    scHero
+    [scParts]="anatomyParts"
+    [scMeasures]="anatomyMeasures"
+    [scZoom]="2.5"
+  >
+    <button uiChip [uiSelected]="true" type="button">
+      <span class="chip__label">Fade</span>
+    </button>
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Put uiChip on a native button.">
+        The chip is a pill on a native <code>button[uiChip]</code>, and
+        <code>uiSelected</code> announces through <code>aria-pressed</code>.
+      </sc-practice>
+      <sc-practice scLead="Project the avatar first on a person's token.">
+        A <code>ui-avatar</code> projected first sits flush with the leading
+        edge. Pick the disc one rung under the chip: <code>small</code> in a
+        <code>regular</code> chip.
+      </sc-practice>
+      <sc-practice scLead="End a removable token with a ✕.">
+        A trailing <code>ui-icon</code> says the token comes off.
+      </sc-practice>
+      <sc-practice scLead="Reach for uiBadge when the label cannot be pressed.">
+        A label that cannot be pressed is <code>uiBadge</code>, and one of a few
+        views or scopes is <code>ui-segmented-control</code>.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
 
   <sc-demo scTitle="Selected × Size">
     <ng-container scAbout>
-      Both states across the 36 / 44 / 52 ladder —
+      Both states across the 36 / 44 / 52 ladder.
       <code>uiControlSize</code> matches every other control.
     </ng-container>
-    <ui-stack uiSpacing="comfortable" uiAlignment="leading">
+    <ui-stack uiSpacing="loose">
       @for (selected of selectedStates; track selected) {
-      <ui-flow uiSpacing="comfortable" uiAlignment="trailing">
+      <sc-figures>
         @for (size of sizes; track size) {
-        <ui-stack uiSpacing="tight" uiAlignment="leading">
+        <sc-figure
+          [scCaption]="(selected ? 'Selected, ' : 'Not selected, ') + size"
+          [scCode]="'[uiSelected]=&quot;' + selected + '&quot; uiControlSize=&quot;' + size + '&quot;'"
+        >
           <button uiChip [uiSelected]="selected" [uiControlSize]="size">
             Chip
           </button>
-          <p uiText [uiFont]="'caption'" class="chip__mono">
-            selected={{ selected }} · controlSize={{ size }}
-          </p>
-        </ui-stack>
+        </sc-figure>
         }
-      </ui-flow>
+      </sc-figures>
       }
     </ui-stack>
   </sc-demo>
 
   <sc-demo scTitle="People as tokens">
     <ng-container scAbout>
-      A <code>ui-avatar</code> projected first makes the chip a person's token —
-      the picked strip of a people picker — flush with the leading edge, one
-      rung under the chip; a trailing ✕ says it comes off.
+      A <code>ui-avatar</code> projected first makes the chip a person's token,
+      as in the picked strip of a people picker. The avatar sits flush with the
+      leading edge, one rung under the chip. A trailing ✕ says it comes off.
     </ng-container>
     <ui-flow uiSpacing="compact" uiAlignment="center">
       <button uiChip [uiSelected]="true" aria-label="Премахни Мартин Илиев">
@@ -58,7 +91,7 @@
 
   <sc-demo scTitle="Live filter row">
     <ng-container scAbout>
-      Click to toggle — a signal-backed selection Set drives
+      Click to toggle. A signal-backed selection Set drives
       <code>uiSelected</code>, and the readout mirrors it live.
     </ng-container>
     <ui-stack uiSpacing="compact" uiAlignment="leading">
@@ -73,7 +106,7 @@
         </button>
         }
       </ui-flow>
-      <p uiText [uiFont]="'caption'" class="chip__mono">
+      <p scCaption scLive>
         @for (filter of filters; track filter) { {{ filter }}: selected={{
         isSelected(filter) }}@if (!$last) { · } }
       </p>

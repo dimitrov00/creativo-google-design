@@ -1,0 +1,116 @@
+:host {
+  display: block;
+}
+
+.home {
+  display: grid;
+  gap: var(--sys-space-section);
+  max-inline-size: 76rem;
+  margin-inline: auto;
+}
+
+.home__hero {
+  display: grid;
+  gap: var(--sys-space-spacious);
+  align-items: center;
+  padding-block-start: var(--sys-space-loose);
+}
+
+@media (min-width: 70rem) {
+  .home__hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.home__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--sys-space-compact);
+  margin: 0;
+  --ui-logo-size: 1.75rem;
+}
+
+.home__title {
+  max-inline-size: 12ch;
+  text-wrap: balance;
+}
+
+.home__lede {
+  max-inline-size: 36rem;
+  /* stylelint-disable-next-line declaration-property-value-allowed-list -- the documentation's reading scale (shared/page.css says why) */
+  font-size: 1.0625rem;
+}
+
+.home__lede code {
+  font-family: var(--sys-font-family-mono);
+  font-size: 0.92em;
+  padding: 0.1em 0.35em;
+  border-radius: 0.375rem;
+  background: var(--sys-color-fill);
+  color: var(--sys-color-foreground);
+}
+
+.home__figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sys-space-loose);
+  margin: var(--sys-space-regular) 0 0;
+}
+
+.home__figures > div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.home__figures dd {
+  margin: 0;
+}
+
+.home__place {
+  display: grid;
+  align-content: start;
+  gap: var(--sys-space-tight);
+  block-size: 100%;
+  padding: var(--sys-space-comfortable);
+  border: 1px solid var(--sys-color-separator);
+  border-radius: var(--control-radius-prominent);
+  background: var(--sys-color-surface);
+  color: var(--sys-color-foreground);
+  text-decoration: none;
+}
+
+.home__count {
+  margin-block-start: var(--sys-space-compact);
+  font-family: var(--sys-font-family-mono);
+}
+
+.home__habits {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--sys-space-comfortable);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home__habit {
+  display: grid;
+  align-content: start;
+  gap: var(--sys-space-tight);
+  padding-block-start: var(--sys-space-regular);
+  border-block-start: 1px solid var(--sys-color-separator);
+}
+
+.home__step {
+  display: grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  margin-block-end: var(--sys-space-compact);
+  border-radius: 50%;
+  background: var(--sys-color-foreground);
+  color: var(--sys-color-background);
+  font: var(--sys-font-footnote);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

@@ -1,10 +1,61 @@
 <sc-page scTitle="Avatar">
   <ng-container scLede>
-    <code>ui-avatar</code> composes <code>ui-async-image</code> internally — ≙
-    SwiftUI <code>AsyncImage(url:)</code> with the monogram as the
-    <code>placeholder:</code> closure. The initial IS the placeholder: shown
+    <code>ui-avatar</code> composes <code>ui-async-image</code> internally. It
+    matches SwiftUI's <code>AsyncImage(url:)</code> with the monogram as the
+    <code>placeholder:</code> closure. The initial is the placeholder: shown
     while bytes load, kept on error, permanent for a null <code>uiSrc</code>.
   </ng-container>
+
+  <sc-anatomy
+    scHero
+    [scParts]="anatomyParts"
+    [scMeasures]="anatomyMeasures"
+    [scZoom]="2"
+  >
+    <ui-avatar uiName="Ada Lovelace" uiControlSize="large" />
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Let the initial be the placeholder.">
+        The initial is shown while the bytes load, kept on error and permanent
+        for a null <code>uiSrc</code>. There is no broken-image glyph and no
+        layout shift.
+      </sc-practice>
+      <sc-practice scLead="Never recede a monogram by opacity.">
+        An ancestor at 0.55 takes the foreground to 4.1:1 in light. The quiet
+        rung is
+        <code>--ui-avatar-ink: var(--sys-color-secondary-label-on-fill)</code>.
+      </sc-practice>
+      <sc-practice
+        scLead="Reach for ui-avatar-group when several people are one mark."
+      >
+        Several people as one mark are <code>ui-avatar-group</code>, and a face
+        over a name to choose from is <code>uiPersonTile</code>.
+      </sc-practice>
+      <sc-practice scLead="Name everyone in the group's aria-label.">
+        A <code>ui-avatar-group</code> is one <code>role="group"</code> named by
+        the host's <code>aria-label</code>. The discs are decoration.
+      </sc-practice>
+      <sc-practice
+        scLead="Reach for ui-avatar-orbit when one person is the picture."
+      >
+        <code>ui-avatar-orbit</code> is a hero picture: one person at the centre
+        and the people around them, as in a welcome into a team. A compact row
+        of people is <code>ui-avatar-group</code>.
+      </sc-practice>
+      <sc-practice scLead="Name everyone the orbit stands for.">
+        The orbit is one <code>role="img"</code> named by the consumer's
+        <code>aria-label</code>, which says everyone it stands for. The discs
+        are decoration.
+      </sc-practice>
+      <sc-practice scLead="Tell the orbit the ground it sits on.">
+        Each face is cut out of the orbit line by a ring of the ground it sits
+        on. That ground is the surface unless
+        <code>--ui-avatar-orbit-ground</code> says otherwise.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
 
   <sc-demo scTitle="Monogram sizes">
     <ng-container scAbout>
@@ -12,22 +63,22 @@
       <code>extraLarge</code> portrait tier (112px) used by detail sheets. With
       no <code>uiSrc</code> the monogram renders permanently.
     </ng-container>
-    <ui-flow uiSpacing="comfortable" uiAlignment="trailing">
+    <sc-figures>
       @for (size of sizes; track size) {
-      <ui-stack uiAxis="vertical" uiSpacing="compact" uiAlignment="leading">
+      <sc-figure
+        [scCaption]="'Monogram, ' + size"
+        [scCode]="'uiControlSize=&quot;' + size + '&quot; · src=null'"
+      >
         <ui-avatar uiName="Ada Lovelace" [uiControlSize]="size" />
-        <p uiText [uiFont]="'caption'" class="avatar__mono">
-          controlSize={{ size }} · src=null
-        </p>
-      </ui-stack>
+      </sc-figure>
       }
-    </ui-flow>
+    </sc-figures>
   </sc-demo>
 
   <sc-demo scTitle="Inks">
     <ng-container scAbout>
       The monogram is text at the host's ink, on a film of that same ink at the
-      fill alpha — the control fill under the primary ink wherever a page or a
+      fill alpha: the control fill under the primary ink wherever a page or a
       card hands it the foreground. Three inks are sanctioned for it, each read
       from the tokens and held to 4.6:1 on every ground in both themes
       (<code>avatar.spec.ts</code>): the foreground, the quiet rung
@@ -36,68 +87,64 @@
       on-primary ink a selected chip hands it. Never recede one by opacity: an
       ancestor at 0.55 takes the foreground to 4.1:1 in light.
     </ng-container>
-    <ui-flow uiSpacing="comfortable" uiAlignment="trailing">
-      <ui-stack uiAxis="vertical" uiSpacing="compact" uiAlignment="leading">
+    <sc-figures>
+      <sc-figure scCaption="Foreground" scCode="foreground">
         <ui-avatar uiName="Ada Lovelace" uiControlSize="large" />
-        <p uiText [uiFont]="'caption'" class="avatar__mono">foreground</p>
-      </ui-stack>
-      <ui-stack uiAxis="vertical" uiSpacing="compact" uiAlignment="leading">
+      </sc-figure>
+      <sc-figure scCaption="Quiet rung" scCode="secondary-label-on-fill">
         <ui-avatar
           class="avatar__quiet"
           uiName="Ada Lovelace"
           uiControlSize="large"
         />
-        <p uiText [uiFont]="'caption'" class="avatar__mono">
-          secondary-label-on-fill
-        </p>
-      </ui-stack>
-      <ui-stack uiAxis="vertical" uiSpacing="compact" uiAlignment="leading">
+      </sc-figure>
+      <sc-figure scCaption="Selected chip" scCode="on-primary · selected chip">
         <button uiChip [uiSelected]="true" type="button">
           <ui-avatar uiName="Ada Lovelace" uiControlSize="small" />
           Ada Lovelace
         </button>
-        <p uiText [uiFont]="'caption'" class="avatar__mono">
-          on-primary · selected chip
-        </p>
-      </ui-stack>
-    </ui-flow>
+      </sc-figure>
+    </sc-figures>
   </sc-demo>
 
   <sc-demo scTitle="With image">
     <ng-container scAbout>
       A resolvable <code>uiSrc</code> fades the photo in over the monogram once
-      the bytes arrive — same load choreography as every
+      the bytes arrive, the same load choreography as every
       <code>ui-async-image</code>.
     </ng-container>
-    <ui-flow uiSpacing="comfortable" uiAlignment="trailing">
+    <sc-figures>
       @for (sample of imageSamples; track sample.size) {
-      <ui-stack uiAxis="vertical" uiSpacing="compact" uiAlignment="leading">
+      <sc-figure
+        [scCaption]="'Photo, ' + sample.size"
+        [scCode]="'uiControlSize=&quot;' + sample.size + '&quot; · src=i.pravatar.cc'"
+      >
         <ui-avatar
           [uiSrc]="sample.src"
           uiName="Ada Lovelace"
           [uiControlSize]="sample.size"
         />
-        <p uiText [uiFont]="'caption'" class="avatar__mono">
-          controlSize={{ sample.size }} · src=i.pravatar.cc
-        </p>
-      </ui-stack>
+      </sc-figure>
       }
-    </ui-flow>
+    </sc-figures>
   </sc-demo>
 
   <sc-demo scTitle="Group">
     <ng-container scAbout>
-      <code>ui-avatar-group</code> — several people as one mark: the projected
-      avatars overlap by a third of their disc, each cut out of the one behind
-      it by a ring of the ground (<code>--ui-avatar-group-ring</code>, the
-      surface unless a host over media says white), the first in front.
-      <code>uiOverflow</code> draws the people not shown as a count. One
-      <code>role="group"</code> with the host's <code>aria-label</code> naming
-      everyone — the discs are decoration.
+      <code>ui-avatar-group</code> shows several people as one mark: the
+      projected avatars overlap by a third of their disc, each cut out of the
+      one behind it by a ring of the ground
+      (<code>--ui-avatar-group-ring</code>, the surface unless a host over media
+      says white), the first in front. <code>uiOverflow</code> draws the people
+      not shown as a count. It is one <code>role="group"</code> with the host's
+      <code>aria-label</code> naming everyone, and the discs are decoration.
     </ng-container>
-    <ui-flow uiSpacing="comfortable" uiAlignment="trailing">
+    <sc-figures>
       @for (size of groupSizes; track size) {
-      <ui-stack uiAxis="vertical" uiSpacing="compact" uiAlignment="leading">
+      <sc-figure
+        [scCaption]="'Group, ' + size"
+        [scCode]="'uiControlSize=&quot;' + size + '&quot;' + (size === 'large' ? ' [uiOverflow]=&quot;3&quot;' : '')"
+      >
         <ui-avatar-group
           [uiControlSize]="size"
           [uiOverflow]="size === 'large' ? 3 : 0"
@@ -115,23 +162,20 @@
             [uiControlSize]="size"
           />
         </ui-avatar-group>
-        <p uiText [uiFont]="'caption'" class="avatar__mono">
-          controlSize={{ size }}{{ size === 'large' ? ' · overflow=3' : '' }}
-        </p>
-      </ui-stack>
+      </sc-figure>
       }
-    </ui-flow>
+    </sc-figures>
   </sc-demo>
 
   <sc-demo scTitle="Orbit">
     <ng-container scAbout>
-      <code>ui-avatar-orbit</code> — one person at the centre, the people around
-      them on two faint orbits (Messages' group, a team's welcome): the portrait
-      ringed in the accent, up to six faces seated sixty degrees apart, the
-      first three larger, past six a count in the last seat. The faces arrive
-      from the centre, a ring pulses once, and the orbits turn once every two
-      minutes, each face staying upright — transform only; still with reduced
-      motion. One <code>role="img"</code> named by the host's
+      <code>ui-avatar-orbit</code> puts one person at the centre and the people
+      around them on two faint orbits (Messages' group, a team's welcome): the
+      portrait ringed in the accent, up to six faces seated sixty degrees apart,
+      the first three larger, past six a count in the last seat. The faces
+      arrive from the centre, a ring pulses once, and the orbits turn once every
+      two minutes, each face staying upright: transform only, and motionless
+      with reduced motion. It is one <code>role="img"</code> named by the host's
       <code>aria-label</code>.
     </ng-container>
     <ui-flow uiSpacing="comfortable" uiAlignment="center">
@@ -148,25 +192,66 @@
     </ui-flow>
   </sc-demo>
 
+  <sc-demo scTitle="Orbit: ground and size">
+    <ng-container scAbout>
+      The orbit is a square measured off its own width, so the orbits and the
+      seats scale with the room it is given, up to
+      <code>--ui-avatar-orbit-size</code> (18rem unless the consumer says
+      otherwise). Under that size the discs shrink with the square, so a smaller
+      orbit never brings a face onto the centre's ring. On a ground that is not
+      the surface, <code>--ui-avatar-orbit-ground</code> names it: the ring that
+      cuts each face out of the orbit line is drawn in that colour, and the
+      monograms keep their own film over it.
+    </ng-container>
+    <sc-figures>
+      <sc-figure
+        scCaption="On the surface, 12rem"
+        scCode="--ui-avatar-orbit-size: 12rem"
+      >
+        <div class="avatar__orbit-cell">
+          <ui-avatar-orbit
+            class="avatar__orbit-small"
+            [uiCenter]="orbitCenter"
+            [uiFaces]="orbitPair"
+            aria-label="Ada Lovelace, Grace Hopper and Edsger Dijkstra"
+          />
+        </div>
+      </sc-figure>
+      <sc-figure
+        scCaption="On another ground, 12rem"
+        scCode="--ui-avatar-orbit-ground: var(--sys-color-surface-secondary)"
+      >
+        <div class="avatar__orbit-cell avatar__orbit-ground">
+          <ui-avatar-orbit
+            class="avatar__orbit-small"
+            [uiCenter]="orbitCenter"
+            [uiFaces]="orbitPair"
+            aria-label="Ada Lovelace, Grace Hopper and Edsger Dijkstra"
+          />
+        </div>
+      </sc-figure>
+    </sc-figures>
+  </sc-demo>
+
   <sc-demo scTitle="Broken source">
     <ng-container scAbout>
       The <code>AsyncImage</code> error path: an unreachable
       <code>uiSrc</code> never replaces the placeholder, so the monogram
-      persists — no broken-image glyph, no layout shift.
+      persists, with no broken-image glyph and no layout shift.
     </ng-container>
-    <ui-flow uiSpacing="comfortable" uiAlignment="trailing">
+    <sc-figures>
       @for (size of sizes; track size) {
-      <ui-stack uiAxis="vertical" uiSpacing="compact" uiAlignment="leading">
+      <sc-figure
+        [scCaption]="'Broken source, ' + size"
+        [scCode]="'uiControlSize=&quot;' + size + '&quot; · src=example.invalid/x.png'"
+      >
         <ui-avatar
           [uiSrc]="brokenSrc"
           uiName="Ada Lovelace"
           [uiControlSize]="size"
         />
-        <p uiText [uiFont]="'caption'" class="avatar__mono">
-          controlSize={{ size }} · src=example.invalid/x.png
-        </p>
-      </ui-stack>
+      </sc-figure>
       }
-    </ui-flow>
+    </sc-figures>
   </sc-demo>
 </sc-page>

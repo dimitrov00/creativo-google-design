@@ -1,18 +1,51 @@
 <sc-page scTitle="Mark scale">
   <ng-container scLede>
-    <code>UiMark</code> + <code>ui-mark-scale</code> — one mark grammar for
-    every drawn range: the slider's named points, a gauge's notches and words,
+    <code>UiMark</code> and <code>ui-mark-scale</code> give every drawn range
+    one mark grammar: the slider's named points, a gauge's notches and words,
     the nodes of a <code>steps</code> track. A mark is a <code>value</code>, a
-    <code>label</code> (<code>null</code> = a notch without words), an optional
-    <code>short</code> for inside a node and up to two <code>detail</code>
-    lines. The scale writes the words under a range, each at its point.
+    <code>label</code> (<code>null</code> is a notch without words), an optional
+    <code>short</code> for inside a node and up to two
+    <code>detail</code> lines.
   </ng-container>
+
+  <sc-anatomy
+    scHero
+    [scParts]="anatomyParts"
+    [scMeasures]="anatomyMeasures"
+    [scZoom]="1.5"
+    scWidth="20rem"
+  >
+    <ui-mark-scale [uiMarks]="ends" [uiMin]="0" [uiMax]="28" />
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Hand the same marks to every range.">
+        <code>UiMark</code> is one mark grammar for every drawn range: the
+        slider's named points, a gauge's notches and words, the nodes of a
+        <code>steps</code> track. A feature that learns it once can hand the
+        same array to any of them.
+      </sc-practice>
+      <sc-practice
+        scLead="Reach for ui-gauge or ui-slider for the range itself."
+      >
+        The scale only writes the words under a range. <code>ui-gauge</code> and
+        <code>ui-slider</code> draw the range, and each mounts this scale for
+        its own marks.
+      </sc-practice>
+      <sc-practice scLead="Say every value in the owner's value text.">
+        The scale is decoration to a reader (<code>aria-hidden</code>), and a
+        word closer than <code>uiMinGap</code> to the previous one shown is
+        dropped. The meter or slider that owns it says the value in words.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
 
   <sc-demo scTitle="Under a meter">
     <ng-container scAbout>
-      The loyalty page's catalogue: <code>ui-gauge</code> cuts a notch at each
-      cost and hands its labelled marks to the scale — the word, then the detail
-      line under it.
+      In the loyalty page's catalogue, <code>ui-gauge</code> cuts a notch at
+      each cost and hands its labelled marks to the scale: the word, then the
+      detail line under it.
     </ng-container>
     <ui-stack
       uiSpacing="tight"
@@ -26,9 +59,7 @@
         uiLabel="Каталог"
         uiValueText="308 точки, стигат за 2 от 3 награди"
       />
-      <p uiText [uiFont]="'caption'" class="mark-scale__mono">
-        marks 120 · 250 · 400 on 0 … 400
-      </p>
+      <p scCaption>marks 120 · 250 · 400 on 0 … 400</p>
     </ui-stack>
   </sc-demo>
 
@@ -51,8 +82,8 @@
 
   <sc-demo scTitle="Crowded words drop">
     <ng-container scAbout>
-      <code>uiMinGap</code> (a share of the range, 0.12 by default): a word
-      closer than that to the previous one SHOWN is dropped, so the scale never
+      <code>uiMinGap</code> is a share of the range, 0.12 by default. A word
+      closer than that to the previous one shown is dropped, so the scale never
       overprints. The same pure rule is exported as <code>visibleMarks()</code>;
       the owner's value text still says every value.
     </ng-container>
@@ -76,7 +107,7 @@
         [uiValueText]="gap() + ' of the range'"
         (uiValueChange)="gapPercent.set($event)"
       />
-      <p uiText [uiFont]="'caption'" class="mark-scale__mono">
+      <p scCaption scLive>
         uiMinGap={{ gap() }} · {{ shownCount() }} of {{ crowded.length }} words
         shown
       </p>
@@ -85,7 +116,7 @@
 
   <sc-demo scTitle="Pulled in from the ends">
     <ng-container scAbout>
-      <code>--ui-mark-scale-inset</code> moves both ends in — the slider sets it
+      <code>--ui-mark-scale-inset</code> moves both ends in. The slider sets it
       to half its thumb, so a point's word sits under the thumb's centre.
     </ng-container>
     <ui-stack

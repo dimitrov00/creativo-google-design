@@ -1,0 +1,80 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { UiAlert, type UiAlertAction, UiButton } from '@creativo/ui/controls';
+import { UiStack } from '@creativo/ui/layout';
+import { SampleLanguage } from '@showcase/catalog/sample-language.service';
+import { ScCaption } from '@showcase/shared/caption';
+import { ScDemo } from '@showcase/shared/demo';
+import { type ScKey, ScKeys } from '@showcase/shared/keys';
+import { ScPage } from '@showcase/shared/page';
+import { ScPractice } from '@showcase/shared/practice';
+import { ScSection } from '@showcase/shared/section';
+
+@Component({
+  selector: 'cr-alert-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    ScCaption,
+    ScDemo,
+    ScKeys,
+    ScPage,
+    ScPractice,
+    ScSection,
+    UiAlert,
+    UiButton,
+    UiStack,
+  ],
+  templateUrl: './alert.page.html',
+  styleUrl: './alert.page.css',
+})
+export class AlertPage {
+  /** The keys of the native dialog and of the alert's own handler. */
+  protected readonly keys: readonly ScKey[] = [
+    {
+      keys: ['Tab', 'Shift Tab'],
+      does: 'Move through the answers. Focus stays inside the alert.',
+    },
+    {
+      keys: ['Return'],
+      does: 'On the card, give the preferred answer, or the cancel answer when none is preferred. On an answer, give that answer.',
+    },
+    {
+      keys: ['Esc'],
+      does: 'Give the cancel answer, reported through uiDismissed.',
+    },
+  ];
+
+  /** The samples' language: the alert lays its answers out by their length. */
+  private readonly samples = inject(SampleLanguage);
+
+  protected readonly deleteOpen = signal(false);
+  protected readonly discardOpen = signal(false);
+  protected readonly breakOpen = signal(false);
+
+  /** What the last alert reported, read out under each demo. */
+  protected readonly last = signal('none yet');
+
+  /**
+   * The draft guard's two answers, in the samples' language. The alert
+   * measures the labels it is given, so these are said here and not swapped
+   * on the page: the Bulgarian pair is long enough to stack.
+   */
+  protected readonly discardActions = computed<readonly UiAlertAction[]>(() => [
+    {
+      id: 'discard',
+      label: this.samples.say('Отхвърли', 'Discard'),
+      role: 'destructive',
+    },
+    {
+      id: 'keep',
+      label: this.samples.say('Продължи редакцията', 'Keep editing'),
+      role: 'cancel',
+      preferred: true,
+    },
+  ]);
+}

@@ -1,0 +1,599 @@
+<sc-page
+  scTitle="Modifiers"
+  scAbstract="One attribute sets one thing on any element: its text style, its ink, its space, its shape, its surface, its feedback or its motion."
+>
+  @if (mark; as name) {
+  <div scHero class="modifiers__hero sc-plate" aria-hidden="true">
+    <ui-icon [uiName]="name" class="modifiers__mark" />
+  </div>
+  }
+
+  <ng-container scLede>
+    A modifier is a directive that sets one thing on the element it is written
+    on. Most are SwiftUI's view modifiers under SwiftUI's own names:
+    <code>.font(.title)</code> is <code>uiFont="title"</code>. A modifier has no
+    view and wraps nothing. It writes a <code>data-*</code> attribute on its
+    host, and one stylesheet, <code>modifiers.css</code>, is the only place
+    those attributes are given meaning. The frame writes inline lengths instead,
+    and the reveal and the reorder list add behaviour of their own. Reach for a
+    modifier where a stylesheet would otherwise say the type, the ink, the space
+    or the shape again.
+  </ng-container>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice
+        scLead="Give text a role, and a modifier only when the role is not the answer."
+      >
+        Text takes <code>uiText</code> with a <code>uiFont</code> role.
+        <code>uiWeight</code> and <code>uiForegroundStyle</code> are set only
+        where the role's own weight or ink is not the answer. A role's metrics
+        live only in its <code>--sys-font-*</code> token, so a size or a line
+        height is never written where the text is.
+      </sc-practice>
+      <sc-practice scLead="Do not say in CSS what a stamp already says.">
+        A feature's stylesheet never restates type or ink that a
+        <code>uiText</code> or <code>uiForegroundStyle</code> stamp on the same
+        element already says.
+      </sc-practice>
+      <sc-practice scLead="Keep the accent off small words.">
+        <code>accent</code> and <code>promo</code> paint the one orange, so they
+        belong to a glyph or to a display figure: <code>title2</code> and
+        larger, or <code>title3</code> in bold. A small word stays ink and takes
+        an orange thing beside it: a glyph, a dot, a wash behind it or an
+        underline under a link.
+      </sc-practice>
+      <sc-practice scLead="Pick an ink for what the words mean.">
+        <code>destructive</code> is bad news in ink, such as a refused code or a
+        field's error, and <code>success</code> is good news in ink and never a
+        fill. <code>warning</code> inks a state's glyph while the word beside it
+        keeps the primary ink. <code>tertiary</code> is for content that is
+        present but cannot be acted on now, not a second <code>secondary</code>.
+      </sc-practice>
+      <sc-practice
+        scLead="Align wrapped lines with the text, and boxes with the stack."
+      >
+        <code>uiMultilineTextAlignment</code> decides where the ragged edge of a
+        wrapped run falls. Positioning sibling boxes is the stack's
+        <code>uiAlignment</code>, and on a line that never wraps the text
+        alignment does nothing. Set it where a centred card or a centred lede is
+        composed. An element whose own recipe is centred keeps that in its own
+        stylesheet.
+      </sc-practice>
+      <sc-practice scLead="Make a control full width with the frame.">
+        Controls hug their content and never stretch on their own.
+        <code>uiFrameMaxWidth="infinity"</code> is the way to fill the row.
+        <code>uiFrame</code> is the one modifier that takes a CSS length,
+        because arbitrary sizing has no semantic scale to draw from. A
+        <code>var(--sys-container-*)</code> expression is a welcome value.
+      </sc-practice>
+      <sc-practice scLead="Keep materials for chrome.">
+        <code>uiMaterial</code> is glass for sheets, toolbars and bars over
+        media. It is never a field or a card: a field paints the translucent
+        control fill. It replaces every hand-written
+        <code>backdrop-filter</code>.
+      </sc-practice>
+      <sc-practice
+        scLead="Draw a scrim with uiOverlay, never with a gradient of the feature’s own."
+      >
+        The gradient stops live once, in <code>modifiers.css</code>, so no
+        feature stylesheet holds a literal scrim. An overlay covers its parent,
+        and the parent must be positioned.
+      </sc-practice>
+      <sc-practice
+        scLead="Give every pressable surface the one hover and press."
+      >
+        A pressable card, row or tile carries <code>uiInteractive</code>, and a
+        surface never invents a hover of its own. At most one embellishment,
+        such as an image zoom, rides beside it. The surface is a real
+        <code>&lt;a&gt;</code> or <code>&lt;button&gt;</code>, never a
+        <code>&lt;div&gt;</code> with a role and a tab index.
+        <code>uiButton</code> and <code>uiChip</code> carry their own states and
+        do not take it.
+      </sc-practice>
+      <sc-practice scLead="Keep uiLink inside a sentence.">
+        It is the underlined link in running text: the terms in a legal
+        sentence, an inline Edit. A standalone action such as a footer link is a
+        plain <code>uiButton</code>.
+      </sc-practice>
+      <sc-practice scLead="Use uiReveal for an entrance, and nothing else.">
+        It is the one entrance motion. It reads its duration and its easing from
+        the motion tokens, and it replaces hand-written entrance sweeps and
+        observers.
+      </sc-practice>
+      <sc-practice scLead="Never make a drag the only way to move a row.">
+        A list arranged with <code>uiReorderList</code> takes a drag of the
+        handle, the arrow keys on the handle, and a menu of places its owner may
+        offer. The directive moves nothing itself. It reports the move and the
+        owner draws the list in the new order, so a refused save can put the
+        order back.
+      </sc-practice>
+      <sc-practice
+        scLead="Hide words from sight, not from assistive technology."
+      >
+        Text meant only for a screen reader is <code>uiVisuallyHidden</code>,
+        never an off-screen class of a feature's own. Do not put it on a
+        <code>&lt;table&gt;</code>: a table treats its width as a minimum and
+        would widen the page's scroll area. Put it on a
+        <code>&lt;div&gt;</code> around the table.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
+
+  <sc-demo scTitle="Text in one attribute">
+    <ng-container scAbout>
+      <code>uiText</code> bundles <code>uiFont</code>, <code>uiWeight</code> and
+      <code>uiForegroundStyle</code> on one element, the way SwiftUI chains
+      <code>.font</code>, <code>.fontWeight</code> and
+      <code>.foregroundStyle</code> on a <code>Text</code>. Each of the three
+      still writes its own attribute, and each works alone on an element that
+      needs only one.
+    </ng-container>
+    <ui-stack uiSpacing="comfortable" uiAlignment="leading">
+      <ui-stack uiSpacing="tight" uiAlignment="leading">
+        <span uiText uiFont="eyebrow" uiForegroundStyle="secondary"
+          >Services</span
+        >
+        <span uiText uiFont="title2">Classic haircut</span>
+        <span uiText uiFont="callout" uiForegroundStyle="secondary"
+          >45 min</span
+        >
+        <span uiText uiFont="headline" uiWeight="bold">€28.00</span>
+      </ui-stack>
+      <p scCaption>data-font · data-weight · data-foreground-style</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="Type roles">
+    <ng-container scAbout>
+      <code>uiFont</code> gives an element one role of the type scale. A role is
+      one <code>--sys-font-*</code> token that holds the family, the weight, the
+      size and the line height together, with tracking beside it where the role
+      has one. The eyebrow role is set in capitals, and the caption role takes
+      the secondary ink. The roles' metrics are specified on the
+      <a routerLink="/foundations/typography">Typography</a> page.
+    </ng-container>
+    <ui-stack uiSpacing="comfortable" uiAlignment="leading">
+      @for (font of fonts; track font.role) {
+      <ui-stack uiSpacing="tight" uiAlignment="leading">
+        <span [uiFont]="font.role">Fade</span>
+        <p scCaption>{{ font.caption }} · uiFont="{{ font.role }}"</p>
+      </ui-stack>
+      }
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="Weight">
+    <ng-container scAbout>
+      <code>uiWeight</code> overrides the weight a role carries. Every role
+      already has one, so most text leaves it unset, and unset it writes
+      nothing. Set, it also outranks a component's own weight, such as the 500
+      of a list row.
+    </ng-container>
+    <sc-figures>
+      @for (weight of weights; track weight.name) {
+      <sc-figure [scCaption]="weight.caption" [scCode]="weight.code">
+        <span uiText uiFont="body" [uiWeight]="weight.name">Haircut</span>
+      </sc-figure>
+      }
+    </sc-figures>
+  </sc-demo>
+
+  <sc-demo scTitle="Ink">
+    <ng-container scAbout>
+      <code>uiForegroundStyle</code> sets the ink of text and of glyphs. Each
+      style is drawn here the way it may be worn: the three rungs of the
+      hierarchy and the news styles on words, <code>accent</code> and
+      <code>warning</code> on a glyph beside a word that stays ink, and
+      <code>promo</code> on a display figure. Unset, the directive writes
+      nothing and the element inherits its ink. Said out loud,
+      <code>primary</code> takes the ink back, so a fact inside a quiet line
+      reads as ink. The colours are specified on the
+      <a routerLink="/foundations/color">Colour</a> page.
+    </ng-container>
+    <sc-figures>
+      @for (ink of inks; track ink.style) {
+      <sc-figure [scCaption]="ink.caption" [scCode]="ink.code">
+        @if (ink.icon; as icon) {
+        <ui-stack uiAxis="horizontal" uiSpacing="tight" uiAlignment="center">
+          <ui-icon [uiName]="icon" [uiForegroundStyle]="ink.style" />
+          <span uiText uiFont="body">{{ ink.words }}</span>
+        </ui-stack>
+        } @else if (ink.display) {
+        <span uiText uiFont="title2" [uiForegroundStyle]="ink.style"
+          >{{ ink.words }}</span
+        >
+        } @else {
+        <span uiText uiFont="body" [uiForegroundStyle]="ink.style"
+          >{{ ink.words }}</span
+        >
+        }
+      </sc-figure>
+      }
+      <sc-figure
+        scCaption="Primary inside secondary"
+        scCode='uiForegroundStyle="primary"'
+      >
+        <p uiText uiFont="callout" uiForegroundStyle="secondary">
+          Client since
+          <span uiForegroundStyle="primary">May 2025</span>
+        </p>
+      </sc-figure>
+    </sc-figures>
+  </sc-demo>
+
+  <sc-demo scTitle="Wrapped lines">
+    <ng-container scAbout>
+      <code>uiMultilineTextAlignment</code> sets where the ragged edge of a
+      wrapped run of text falls: the leading edge, the centre or the trailing
+      edge. The values are logical, so they follow the writing direction. A bare
+      attribute is <code>leading</code>.
+    </ng-container>
+    <sc-figures class="modifiers__figures">
+      @for (alignment of alignments; track alignment.name) {
+      <sc-figure [scCaption]="alignment.caption" [scCode]="alignment.code">
+        <p
+          uiText
+          uiFont="callout"
+          [uiMultilineTextAlignment]="alignment.name"
+          uiFrame
+          uiFrameWidth="11rem"
+        >
+          Book and manage your salon appointments.
+        </p>
+      </sc-figure>
+      }
+    </sc-figures>
+  </sc-demo>
+
+  <sc-demo scTitle="Frame">
+    <ng-container scAbout>
+      <code>uiFrame</code> sizes an element with CSS lengths:
+      <code>uiFrameWidth</code>, <code>uiFrameHeight</code>,
+      <code>uiFrameMinHeight</code> and <code>uiFrameMaxWidth</code>. A maximum
+      width makes a centred column: the element fills its row up to the cap and
+      centres itself. <code>uiFrameMaxWidth="infinity"</code> fills the row with
+      no cap, which is how a control that hugs its label is made full width. The
+      dashed outline is the row each sample stands in.
+    </ng-container>
+    <ui-stack uiSpacing="comfortable">
+      <ui-stack uiSpacing="tight">
+        <div class="modifiers__rail">
+          <div
+            uiFrame
+            uiFrameWidth="8rem"
+            uiFrameHeight="3rem"
+            class="modifiers__block"
+          ></div>
+        </div>
+        <p scCaption>uiFrameWidth="8rem" uiFrameHeight="3rem"</p>
+      </ui-stack>
+      <ui-stack uiSpacing="tight">
+        <div class="modifiers__rail">
+          <div
+            uiFrame
+            uiFrameMaxWidth="16rem"
+            uiFrameHeight="3rem"
+            class="modifiers__block"
+          ></div>
+        </div>
+        <p scCaption>uiFrameMaxWidth="16rem" · a centred column</p>
+      </ui-stack>
+      <ui-stack uiSpacing="tight">
+        <div class="modifiers__rail">
+          <button uiButton type="button">Book now</button>
+        </div>
+        <p scCaption>no frame · the button hugs its label</p>
+      </ui-stack>
+      <ui-stack uiSpacing="tight">
+        <div class="modifiers__rail">
+          <button uiButton uiFrame uiFrameMaxWidth="infinity" type="button">
+            Book now
+          </button>
+        </div>
+        <p scCaption>uiFrameMaxWidth="infinity" · the button fills the row</p>
+      </ui-stack>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="Padding">
+    <ng-container scAbout>
+      <code>uiPadding</code> pads an element on all edges with a step of the
+      spacing scale, and a bare attribute is <code>regular</code>.
+      <code>uiPaddingHorizontal</code> and <code>uiPaddingVertical</code> pad
+      one axis. Together they compose as chained SwiftUI paddings do: the edge
+      value wins on its axis. The steps are specified on the
+      <a routerLink="/foundations/layout">Layout and spacing</a> page.
+    </ng-container>
+    <sc-figures>
+      @for (step of paddings; track step.name) {
+      <sc-figure [scCaption]="step.caption" [scCode]="step.code">
+        <div [uiPadding]="step.name" class="modifiers__padded">
+          <span class="modifiers__content"></span>
+        </div>
+      </sc-figure>
+      }
+      <sc-figure
+        scCaption="One axis wins"
+        scCode='uiPadding="tight" uiPaddingHorizontal="loose"'
+      >
+        <div
+          uiPadding="tight"
+          uiPaddingHorizontal="loose"
+          class="modifiers__padded"
+        >
+          <span class="modifiers__content"></span>
+        </div>
+      </sc-figure>
+      <sc-figure
+        scCaption="Vertical only"
+        scCode='uiPaddingVertical="comfortable"'
+      >
+        <div uiPaddingVertical="comfortable" class="modifiers__padded">
+          <span class="modifiers__content"></span>
+        </div>
+      </sc-figure>
+    </sc-figures>
+  </sc-demo>
+
+  <sc-demo scTitle="Corner radius">
+    <ng-container scAbout>
+      <code>uiRadius</code> rounds an element's corners with a radius token.
+      <code>capsule</code> is the radius for pills and circles. The radii are
+      specified on the <a routerLink="/foundations/shape">Shape</a> page.
+    </ng-container>
+    <sc-figures>
+      @for (radius of radii; track radius.name) {
+      <sc-figure [scCaption]="radius.caption" [scCode]="radius.code">
+        <div [uiRadius]="radius.name" class="modifiers__swatch"></div>
+      </sc-figure>
+      }
+    </sc-figures>
+  </sc-demo>
+
+  <sc-demo scTitle="Material" scTone="media">
+    <ng-container scAbout>
+      <code>uiMaterial</code> gives chrome a translucent, blurred background in
+      three thicknesses. The tiers share one fill and one saturation and differ
+      in blur: 14, 20 and 40 pixels. <code>thick</code> also raises its fill
+      until it is nearly opaque, so it reads solid over busy media and maps.
+      Where the person asks for reduced transparency, or the browser draws no
+      backdrop blur, the surface goes solid. The values are specified on the
+      <a routerLink="/foundations/materials">Materials and elevation</a> page.
+    </ng-container>
+    <sc-figures class="modifiers__figures">
+      @for (material of materials; track material.name) {
+      <sc-figure
+        scTone="media"
+        [scCaption]="material.caption"
+        [scCode]="material.code"
+      >
+        <div uiRadius="regular" class="modifiers__media">
+          <div
+            [uiMaterial]="material.name"
+            uiRadius="regular"
+            uiPadding="compact"
+          >
+            <span uiText uiFont="headline">Creativo · Center</span>
+          </div>
+        </div>
+      </sc-figure>
+      }
+    </sc-figures>
+  </sc-demo>
+
+  <sc-demo scTitle="Overlay">
+    <ng-container scAbout>
+      <code>uiOverlay</code> turns an element into a layer that covers its
+      positioned parent, takes the parent's corners and lets every press
+      through. A bare attribute is <code>plain</code>, an empty layer for a
+      feature's own content. <code>ring</code> is a one pixel inset hairline
+      that keeps a media frame crisp against the page.
+      <code>scrim-media</code> is the bottom gradient that keeps a caption
+      legible over media, and <code>vignette</code> is a radial grade for copy
+      over a film.
+    </ng-container>
+    <sc-figures class="modifiers__figures">
+      @for (overlay of overlays; track overlay.name) {
+      <sc-figure [scCaption]="overlay.caption" [scCode]="overlay.code">
+        <div uiRadius="prominent" class="modifiers__photo">
+          <span [uiOverlay]="overlay.name"></span>
+        </div>
+      </sc-figure>
+      }
+    </sc-figures>
+  </sc-demo>
+
+  <sc-demo scTitle="Hover and press">
+    <ng-container scAbout>
+      <code>uiInteractive</code> lays a state layer over a pressable surface. It
+      fills on hover where a pointer can hover, and it fills and scales the
+      surface a little on press, so a tap on a phone shows it too. The scale is
+      dropped under reduced motion. Focus draws the shared ring. Every state is
+      gated on the surface not being disabled, so a disabled surface never
+      lights up. <code>ui-card</code> and <code>ui-list-row</code> take
+      <code>uiInteractive</code> as an input of their own and stamp the same
+      attribute.
+    </ng-container>
+    <sc-figures class="modifiers__figures">
+      <sc-figure scCaption="Enabled" scCode="button uiInteractive">
+        <button
+          type="button"
+          uiInteractive
+          uiRadius="prominent"
+          uiPadding="regular"
+          class="modifiers__tile"
+        >
+          <span uiText uiFont="headline">Creativo · Center</span>
+          <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+            >Closes at 20:00</span
+          >
+        </button>
+      </sc-figure>
+      <sc-figure scCaption="Disabled" scCode="button uiInteractive disabled">
+        <button
+          type="button"
+          uiInteractive
+          uiRadius="prominent"
+          uiPadding="regular"
+          class="modifiers__tile"
+          disabled
+        >
+          <span uiText uiFont="headline">Creativo · Center</span>
+          <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+            >Closes at 20:00</span
+          >
+        </button>
+      </sc-figure>
+    </sc-figures>
+  </sc-demo>
+
+  <sc-demo scTitle="Inline link">
+    <ng-container scAbout>
+      <code>uiLink</code> dresses an <code>&lt;a&gt;</code> or a
+      <code>&lt;button&gt;</code> as the underlined link inside a sentence. It
+      is the secondary ink at rest and the primary ink on hover and on press,
+      and it draws the shared focus ring. A <code>button[uiLink]</code> is reset
+      to read as text and stays a button. The links of this sample lead nowhere
+      on this site.
+    </ng-container>
+    <ui-stack uiSpacing="comfortable" uiAlignment="leading">
+      <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+        By continuing you agree to the
+        <a uiLink href="/terms">Terms</a> and
+        <a uiLink href="/privacy">Privacy Policy</a>.
+      </p>
+      <p uiText uiFont="body">
+        We sent a 6-digit code to
+        <span uiText uiFont="body" uiWeight="semibold">ivan@example.com</span>.
+        <button type="button" uiLink (click)="edits.set(edits() + 1)">
+          Edit
+        </button>
+      </p>
+      <p scCaption scLive>button[uiLink] presses: {{ edits() }}</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="Entrance">
+    <ng-container scAbout>
+      <code>uiReveal</code> plays the one entrance: <code>fade-up</code>, which
+      is also the bare attribute, or <code>fade</code>. By default it plays
+      once, when the element scrolls into view. With
+      <code>uiRevealTrigger="mount"</code>, as here, it plays on first render.
+      <code>uiRevealDelay</code> is in milliseconds, and
+      <code>uiRevealRise</code> is how far a <code>fade-up</code> travels. The
+      duration and the easing are read from the motion tokens. Under reduced
+      motion nothing plays and the element is simply there.
+    </ng-container>
+    <ui-stack uiSpacing="comfortable">
+      @for (run of [revealRun()]; track run) {
+      <sc-figures>
+        @for (reveal of reveals; track reveal.name) {
+        <sc-figure [scCaption]="reveal.caption" [scCode]="reveal.code">
+          <div
+            [uiReveal]="reveal.name"
+            uiRevealTrigger="mount"
+            uiRadius="regular"
+            class="modifiers__block modifiers__block--card"
+          ></div>
+        </sc-figure>
+        }
+        <sc-figure
+          scCaption="Fade up, delayed"
+          scCode='uiReveal uiRevealTrigger="mount" [uiRevealDelay]="300"'
+        >
+          <div
+            uiReveal
+            uiRevealTrigger="mount"
+            [uiRevealDelay]="300"
+            uiRadius="regular"
+            class="modifiers__block modifiers__block--card"
+          ></div>
+        </sc-figure>
+      </sc-figures>
+      }
+      <ui-flow>
+        <button
+          uiButton
+          uiButtonStyle="bordered"
+          uiTint="neutral"
+          uiControlSize="small"
+          type="button"
+          (click)="revealRun.set(revealRun() + 1)"
+        >
+          Replay
+        </button>
+      </ui-flow>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="Reordering">
+    <ng-container scAbout>
+      <code>uiReorderList</code> makes the element children of its host the
+      items of a list, and each item holds one <code>uiReorderHandle</code>.
+      Drag a handle and the item follows the finger while the others part.
+      Letting go reports the move through <code>(uiMoved)</code> as a
+      <code>from</code> and a <code>to</code>. The page owns the order and draws
+      it again. However a move is made, every item glides to its new place, and
+      under reduced motion it lands at once. A move to the same place is never
+      reported.
+    </ng-container>
+    <ui-stack uiSpacing="tight" uiAlignment="stretch" class="modifiers__column">
+      <ui-list-group uiReorderList (uiMoved)="move($event)">
+        @for (course of courses(); track course.id) {
+        <ui-list-row>
+          <span>{{ course.title }}</span>
+          <button
+            uiTrailing
+            uiReorderHandle
+            type="button"
+            uiButton
+            uiButtonStyle="plain"
+            uiTint="neutral"
+            [uiIconOnly]="true"
+            [attr.aria-label]="'Move “' + course.title + '”'"
+          >
+            <ui-icon uiName="list.reorder" />
+          </button>
+        </ui-list-row>
+        }
+      </ui-list-group>
+      <p scCaption scLive>order: {{ order() }}</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="Hidden from sight">
+    <ng-container scAbout>
+      <code>uiVisuallyHidden</code> keeps an element in the accessibility tree
+      while it draws as a clipped box of one pixel. It is for a section heading
+      or a hint that only a screen reader needs. Here the list has a heading
+      that is read and not seen.
+    </ng-container>
+    <ui-stack uiSpacing="tight" uiAlignment="stretch" class="modifiers__column">
+      <section class="modifiers__section">
+        <h3 uiVisuallyHidden>Services</h3>
+        <ui-list-group>
+          <ui-list-row uiSize="regular">
+            Haircut
+            <span uiTrailing>€28.00</span>
+          </ui-list-row>
+          <ui-list-row uiSize="regular">
+            Beard shaping
+            <span uiTrailing>€15.00</span>
+          </ui-list-row>
+        </ui-list-group>
+      </section>
+      <p scCaption>h3 uiVisuallyHidden · read as a heading, drawn as 1px</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-section scTitle="Keyboard">
+    <ng-container scAbout>
+      Only the reorder handle adds keys of its own, and it names them to
+      assistive technology with <code>aria-keyshortcuts</code>.
+      <code>uiLink</code> and <code>uiInteractive</code> dress a real link or
+      button, which keeps the keys it already has.
+    </ng-container>
+    <sc-keys [scKeys]="keys" scLabel="Reorder handle keys" />
+  </sc-section>
+</sc-page>

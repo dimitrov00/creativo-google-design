@@ -1,10 +1,26 @@
 <sc-page scTitle="Marked text">
   <ng-container scLede>
-    What was typed, marked in a result: the one look every search shares. A
-    system decides the runs (<code>TextMatchSystem</code>); the element prints
-    them. The wash is <code>--sys-color-mark</code> — the accent as a shape —
-    and the word on it stays ink.
+    A system decides the runs (<code>TextMatchSystem</code>), and the element
+    prints them. The wash is <code>--sys-color-mark</code>, the accent as a
+    shape, and the word on it stays ink.
   </ng-container>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Mark every search match with it.">
+        It is the one look every search shares: the schedule search, the
+        add-client rows, the service catalogue.
+      </sc-practice>
+      <sc-practice scLead="Let a system decide the runs.">
+        <code>ui-marked-text</code> prints the runs a system decided
+        (<code>TextMatchSystem</code>), and never decides anything itself.
+      </sc-practice>
+      <sc-practice scLead="Set it inside a line the host already typeset.">
+        The element is inline, so it sits inside whatever line the host already
+        typeset, such as a <code>span[uiText]</code>.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
 
   <sc-demo scTitle="Runs">
     <ng-container scAbout>

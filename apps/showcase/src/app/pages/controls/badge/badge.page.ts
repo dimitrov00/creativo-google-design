@@ -1,3 +1,4 @@
+import { TitleCasePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import type {
   UiBadgeProminence,
@@ -11,8 +12,19 @@ import {
   UiForegroundStyleDirective,
   UiTextDirective,
 } from '@creativo/ui/modifiers';
+import { UiIcon } from '@creativo/ui/icons';
 import { ScDemo } from '@showcase/shared/demo';
+import { ScDoDont } from '@showcase/shared/do-dont';
+import { ScFigure, ScFigures } from '@showcase/shared/figure';
+import {
+  ScAnatomy,
+  type ScAnatomyMeasure,
+  type ScAnatomyPart,
+} from '@showcase/shared/anatomy';
+import { ScCaption } from '@showcase/shared/caption';
 import { ScPage } from '@showcase/shared/page';
+import { ScPractice } from '@showcase/shared/practice';
+import { ScSection } from '@showcase/shared/section';
 
 interface BadgeSample {
   readonly tone: UiBadgeTone;
@@ -23,8 +35,17 @@ interface BadgeSample {
   selector: 'cr-badge-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScCaption,
+    ScDoDont,
+    UiIcon,
+    ScAnatomy,
     ScDemo,
+    ScFigure,
+    ScFigures,
     ScPage,
+    ScPractice,
+    ScSection,
+    TitleCasePipe,
     UiBadge,
     UiFlow,
     UiForegroundStyleDirective,
@@ -36,6 +57,26 @@ interface BadgeSample {
   styleUrl: './badge.page.css',
 })
 export class BadgePage {
+  /** The element's pieces, found on the live element by selector. */
+  protected readonly anatomyParts: readonly ScAnatomyPart[] = [
+    {
+      target: '.ui-badge__glyph',
+      label: 'Glyph',
+      note: 'Optional, from uiIcon.',
+    },
+    { target: '.badge__label', label: 'Label' },
+    {
+      target: '.ui-badge',
+      label: 'Capsule',
+      note: 'Static: it states a status and is never pressed.',
+      side: 'bottom',
+      at: 0.8,
+    },
+  ];
+  protected readonly anatomyMeasures: readonly ScAnatomyMeasure[] = [
+    { target: '.ui-badge', axis: 'block' },
+  ];
+
   /** Every uiTone, each with the kind of status copy it exists for. */
   protected readonly samples: BadgeSample[] = [
     { tone: 'neutral', label: 'Draft' },

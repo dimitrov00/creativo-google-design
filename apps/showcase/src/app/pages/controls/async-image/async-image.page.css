@@ -2,8 +2,10 @@
   display: block;
 }
 
-.async-image__mono {
-  font-family: var(--sys-font-family-mono);
+/* The samples are framed 14rem and 11rem wide: a figure column is never
+   narrower than the widest of them. */
+.async-image__figures {
+  --sc-figure-min: 14rem;
 }
 
 /* Projected placeholder fills the box — the placeholder slot is

@@ -11,6 +11,8 @@ export class DesignSystemPreferences {
   private readonly document = inject(DOCUMENT);
   private readonly window = this.document.defaultView;
 
+  /** Whether the reader chose a theme here; until then the system's holds. */
+  private chosen = this.readStored(THEME_KEY) !== null;
   readonly theme = signal<UiTheme>(this.readTheme());
   readonly density = signal<UiDensity>(this.readDensity());
 
@@ -18,8 +20,17 @@ export class DesignSystemPreferences {
     effect(() => {
       const theme = this.theme();
       this.document.documentElement.setAttribute('data-theme', theme);
-      this.store(THEME_KEY, theme);
+      // Only a choice is remembered: storing what the system said froze
+      // the site on it, whatever the system said later.
+      if (this.chosen) this.store(THEME_KEY, theme);
     });
+
+    this.matchMediaSafe('(prefers-color-scheme: light)')?.addEventListener?.(
+      'change',
+      (event) => {
+        if (!this.chosen) this.theme.set(event.matches ? 'light' : 'dark');
+      },
+    );
 
     effect(() => {
       const density = this.density();
@@ -33,6 +44,7 @@ export class DesignSystemPreferences {
   }
 
   toggleTheme(): void {
+    this.chosen = true;
     this.theme.set(this.theme() === 'dark' ? 'light' : 'dark');
   }
 

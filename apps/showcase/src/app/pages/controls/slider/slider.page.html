@@ -1,25 +1,67 @@
 <sc-page scTitle="Slider">
   <ng-container scLede>
-    <code>ui-slider</code> ≙ SwiftUI <code>Slider(value:in:step:)</code>. A
-    native range control underneath — the slider role, the arrow keys,
-    VoiceOver's adjustable — with the drawing on top: a RULER of ticks every
-    <code>uiTickEvery</code>, the taller ones every <code>uiMajorEvery</code>,
-    lit in <code>--ui-slider-tint</code> up to the thumb, and
-    <code>uiMarks</code> naming the points that matter — written by
-    <code>ui-mark-scale</code>, the mark grammar the gauge draws with too (<code
-      >UiSliderMark</code
-    >
-    is a <code>UiMark</code> that always has its word). Without ticks it is the
-    plain rail. <code>uiValueChange</code>
-    reports every move live, so a readout can follow the finger;
-    <code>uiValueText</code> is what a reader hears.
+    <code>ui-slider</code> matches SwiftUI's
+    <code>Slider(value:in:step:)</code>, drawn over a native range control that
+    brings the slider role, the arrow keys and VoiceOver's adjustable. The
+    drawing is a ruler of ticks every <code>uiTickEvery</code>, the taller ones
+    every <code>uiMajorEvery</code>, lit in <code>--ui-slider-tint</code> up to
+    the thumb, or the plain rail without ticks. <code>uiMarks</code> names the
+    points that matter, written by <code>ui-mark-scale</code>, the mark grammar
+    the gauge draws with too (a <code>UiSliderMark</code> is a
+    <code>UiMark</code> that always has its word).
+    <code>uiValueChange</code> reports every move live, so a readout can follow
+    the finger, and <code>uiValueText</code> is what a reader hears.
   </ng-container>
+
+  <sc-anatomy
+    scHero
+    [scParts]="anatomyParts"
+    [scMeasures]="anatomyMeasures"
+    [scZoom]="1.5"
+    scWidth="20rem"
+  >
+    <ui-slider
+      [uiValue]="60"
+      [uiMin]="0"
+      [uiMax]="100"
+      [uiStep]="5"
+      [uiTickEvery]="5"
+      [uiMajorEvery]="25"
+      [uiMarks]="percentMarks"
+      uiLabel="Percent off"
+    />
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Snap with uiStep.">
+        The native range control underneath does the snapping, and brings the
+        slider role, the arrow keys and VoiceOver's adjustable with it. Only the
+        drawing is the slider's own.
+      </sc-practice>
+      <sc-practice scLead="Follow the finger with uiValueChange.">
+        <code>uiValueChange</code> reports every move live, so a readout above
+        the slider can follow the finger.
+      </sc-practice>
+      <sc-practice scLead="Say the value in words with uiValueText.">
+        <code>uiValueText</code> is what a screen reader says for the value. A
+        mark that would overprint its neighbour is dropped, and the value text
+        still says every value.
+      </sc-practice>
+      <sc-practice
+        scLead="Reach for ui-count-stepper when the value is a count of things."
+      >
+        A count of things is <code>ui-count-stepper</code>, and a typed figure
+        is <code>ui-unit-field</code>.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
 
   <sc-demo scTitle="A percent on a ruler">
     <ng-container scAbout>
-      The figure written large above (the amount field on a whole count, no
-      stepper — a tap types it), what it means in money beneath, and the ruler:
-      five-percent steps, the quarters taller and named.
+      The figure is written large above, in the amount field on a whole count
+      with no stepper: a tap types it. Beneath it is what it means in money. The
+      ruler has five-percent steps, the quarters taller and named.
     </ng-container>
     <ui-stack uiSpacing="regular" uiAlignment="stretch">
       <ui-stack uiSpacing="tight" uiAlignment="center">
@@ -48,7 +90,7 @@
         [uiValueText]="'−' + percent() + '%'"
         (uiValueChange)="percent.set($event)"
       />
-      <p uiText [uiFont]="'caption'" class="slider__mono">
+      <p scCaption>
         uiStep=5 · uiTickEvery=5 · uiMajorEvery=25 · uiMarks at the quarters
       </p>
     </ui-stack>
@@ -64,22 +106,20 @@
         [uiMin]="0"
         [uiMax]="100"
         [uiStep]="1"
-        uiLabel="Plain"
+        uiLabel="Plain slider"
         (uiValueChange)="plain.set($event)"
       />
-      <p uiText [uiFont]="'caption'" class="slider__mono">
-        uiValue={{ plain() }} · uiStep=1
-      </p>
+      <p scCaption scLive>uiValue={{ plain() }} · uiStep=1</p>
     </ui-stack>
   </sc-demo>
 
   <sc-demo scTitle="Words that stay on the track">
     <ng-container scAbout>
       The sum's ruler: the ends named «0,00 €» and the bill. The first word
-      starts where the range starts and the last ends where it ends — they no
-      longer hang half a word past the track. A word that would overprint its
-      neighbour («1,00 €» beside «0,00 €») is dropped; the value text still says
-      every value.
+      starts where the range starts and the last ends where it ends, so neither
+      hangs half a word past the track. A word that would overprint its
+      neighbour («1,00 €» beside «0,00 €») is dropped, and the value text still
+      says every value.
     </ng-container>
     <ui-stack uiSpacing="tight" uiAlignment="stretch">
       <ui-slider
@@ -94,7 +134,7 @@
         [uiValueText]="'−' + euros(sum())"
         (uiValueChange)="sum.set($event)"
       />
-      <p uiText [uiFont]="'caption'" class="slider__mono">
+      <p scCaption>
         uiMarks: 0,00 € · 1,00 € (dropped: 0.04 of the range) · 28,00 €
       </p>
     </ui-stack>

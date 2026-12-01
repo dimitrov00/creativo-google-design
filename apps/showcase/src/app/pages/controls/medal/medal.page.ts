@@ -20,7 +20,15 @@ import {
 import { UiFlow, UiGrid, UiStack } from '@creativo/ui/layout';
 import { UiFrameDirective, UiTextDirective } from '@creativo/ui/modifiers';
 import { ScDemo } from '@showcase/shared/demo';
+import {
+  ScAnatomy,
+  type ScAnatomyMeasure,
+  type ScAnatomyPart,
+} from '@showcase/shared/anatomy';
+import { ScCaption } from '@showcase/shared/caption';
 import { ScPage } from '@showcase/shared/page';
+import { ScPractice } from '@showcase/shared/practice';
+import { ScSection } from '@showcase/shared/section';
 
 /** One state of one family, as a presenter hands it to the medal. */
 interface MedalSample {
@@ -304,8 +312,12 @@ const LADDER: readonly LadderRow[] = [
   selector: 'cr-medal-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScCaption,
+    ScAnatomy,
     ScDemo,
     ScPage,
+    ScPractice,
+    ScSection,
     UiBadge,
     UiButton,
     UiCard,
@@ -321,6 +333,20 @@ const LADDER: readonly LadderRow[] = [
   styleUrl: './medal.page.css',
 })
 export class MedalPage {
+  /** The element's pieces, found on the live element by selector. */
+  protected readonly anatomyParts: readonly ScAnatomyPart[] = [
+    {
+      target: '.ui-medal__ring',
+      label: 'Ring',
+      note: 'Progress toward the next level, from uiValue.',
+      at: 0.15,
+    },
+    { target: '.ui-medal__glyph', label: 'Emblem' },
+    { target: '.ui-medal__title', label: 'Title', side: 'bottom', at: 0.3 },
+    { target: '.ui-medal__caption', label: 'Caption', side: 'bottom', at: 0.7 },
+  ];
+  protected readonly anatomyMeasures: readonly ScAnatomyMeasure[] = [];
+
   /** The grid's two sizes: a row of four on a wide page, two and two on a phone. */
   protected readonly sizes: readonly UiMedalControlSize[] = [
     'regular',

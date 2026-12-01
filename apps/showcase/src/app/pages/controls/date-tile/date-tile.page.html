@@ -1,11 +1,43 @@
 <sc-page scTitle="Date tile">
   <ng-container scLede>
-    <code>ui-date-tile</code> — a visit's stamp: the day under the word the
+    <code>ui-date-tile</code> stamps a visit with the day under the word the
     section above does not already say («пт» under a month section, «септ.»
     under a year one), on the control ladder (44, or 52 for the featured visit).
-    Decorative: the row's own name carries the date in words. Not
-    <code>ui-date-badge</code>, which is a calendar grid's day.
+    It is decorative: the row's own name carries the date in words. A calendar
+    grid's day is <code>ui-date-badge</code>.
   </ng-container>
+
+  <sc-anatomy
+    scHero
+    [scParts]="anatomyParts"
+    [scMeasures]="anatomyMeasures"
+    [scZoom]="2.5"
+  >
+    <ui-date-tile uiCaption="Sep" [uiDay]="4" />
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Print the word the section above does not say.">
+        <code>uiCaption</code> is the weekday under a month section and the
+        month under a year one. The consumer passes the words; the tile formats
+        nothing.
+      </sc-practice>
+      <sc-practice scLead="Carry the date in the row's own name.">
+        The tile is decorative (<code>aria-hidden</code>), so the row says the
+        date in words.
+      </sc-practice>
+      <sc-practice scLead="Let the tone say what became of the visit.">
+        <code>upcoming</code> is still ahead, <code>past</code> is a memory, and
+        <code>hollow</code> marks a cancellation or a no-show.
+      </sc-practice>
+      <sc-practice scLead="Reach for a date badge inside a calendar grid.">
+        A day inside a calendar grid is <code>ui-date-badge</code>: a number, a
+        selection disc and an events dot, sized by its grid. The tile is a
+        captioned stamp at the leading edge of a row.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
 
   <sc-demo scTitle="Tones and sizes">
     <ng-container scAbout>
@@ -13,7 +45,7 @@
       primary ink, its word in the secondary ink made for a fill (one orange;
       colour is a shape, words are ink, held by
       <code>accent-rule.spec.ts</code>). <code>past</code> prints the same two
-      inks on the control fill; <code>hollow</code> marks a cancellation or a
+      inks on the control fill. <code>hollow</code> marks a cancellation or a
       no-show.
     </ng-container>
     <ui-stack uiSpacing="comfortable" uiAlignment="leading">
@@ -27,10 +59,13 @@
             [uiTone]="sample.tone"
             [uiControlSize]="size"
           />
-          <p uiText [uiFont]="'caption'" class="date-tile__mono">
-            {{ sample.tone }} · {{ size }}
-          </p>
-          <p uiText [uiFont]="'caption'" uiForegroundStyle="secondary">
+          <p scCaption>{{ sample.tone }} · {{ size }}</p>
+          <p
+            uiText
+            [uiFont]="'caption'"
+            uiForegroundStyle="secondary"
+            data-sc-prose
+          >
             {{ sample.note }}
           </p>
         </ui-stack>

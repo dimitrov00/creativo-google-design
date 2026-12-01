@@ -16,14 +16,26 @@ import {
 import { UiFlow, UiGrid, UiStack } from '@creativo/ui/layout';
 import { UiFrameDirective, UiTextDirective } from '@creativo/ui/modifiers';
 import { ScDemo } from '@showcase/shared/demo';
+import {
+  ScAnatomy,
+  type ScAnatomyMeasure,
+  type ScAnatomyPart,
+} from '@showcase/shared/anatomy';
+import { ScDoDont } from '@showcase/shared/do-dont';
 import { ScPage } from '@showcase/shared/page';
+import { ScPractice } from '@showcase/shared/practice';
+import { ScSection } from '@showcase/shared/section';
 
 @Component({
   selector: 'cr-gauge-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScAnatomy,
     ScDemo,
+    ScDoDont,
     ScPage,
+    ScPractice,
+    ScSection,
     UiAvatar,
     UiButton,
     UiCard,
@@ -40,6 +52,30 @@ import { ScPage } from '@showcase/shared/page';
   styleUrl: './gauge.page.css',
 })
 export class GaugePage {
+  /** The element's pieces, found on the live element by selector. */
+  protected readonly anatomyParts: readonly ScAnatomyPart[] = [
+    {
+      target: '.ui-gauge__ring-arc',
+      label: 'Arc',
+      note: 'How far along, from uiMin to uiMax.',
+      at: 0.15,
+    },
+    {
+      target: '.ui-gauge__current',
+      label: 'Current value',
+      note: 'The uiCurrentValueLabel slot.',
+    },
+    {
+      target: '.ui-gauge__ring-track',
+      label: 'Track',
+      side: 'bottom',
+      at: 0.8,
+    },
+  ];
+  protected readonly anatomyMeasures: readonly ScAnatomyMeasure[] = [
+    { target: '.ui-gauge__ring', axis: 'block' },
+  ];
+
   /**
    * The ring's three sizes, each named by the disc it wraps. «Фейд» at 23
    * with II = 10 and III = 25: (23 − 10) / (25 − 10), 87 %.

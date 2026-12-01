@@ -1,3 +1,4 @@
+import { TitleCasePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { UiIcon, UiLogo } from '@creativo/ui/icons';
 import type { UiIconName, UiIconScale } from '@creativo/ui/icons';
@@ -5,7 +6,11 @@ import { UiFlow, UiStack } from '@creativo/ui/layout';
 import { UiTextDirective } from '@creativo/ui/modifiers';
 import type { UiFontStyle } from '@creativo/ui/modifiers';
 import { ScDemo } from '@showcase/shared/demo';
+import { ScFigure, ScFigures } from '@showcase/shared/figure';
+import { ScCaption } from '@showcase/shared/caption';
 import { ScPage } from '@showcase/shared/page';
+import { ScPractice } from '@showcase/shared/practice';
+import { ScSection } from '@showcase/shared/section';
 
 interface IconScaleSample {
   readonly scale: UiIconScale;
@@ -15,7 +20,21 @@ interface IconScaleSample {
 @Component({
   selector: 'cr-icon-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ScDemo, ScPage, UiFlow, UiIcon, UiLogo, UiStack, UiTextDirective],
+  imports: [
+    ScCaption,
+    ScDemo,
+    ScFigure,
+    ScFigures,
+    ScPage,
+    ScPractice,
+    ScSection,
+    TitleCasePipe,
+    UiFlow,
+    UiIcon,
+    UiLogo,
+    UiStack,
+    UiTextDirective,
+  ],
   templateUrl: './icon.page.html',
   styleUrl: './icon.page.css',
 })

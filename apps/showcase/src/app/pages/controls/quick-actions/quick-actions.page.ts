@@ -14,7 +14,15 @@ import {
 import { UiStack } from '@creativo/ui/layout';
 import { UiTextDirective } from '@creativo/ui/modifiers';
 import { ScDemo } from '@showcase/shared/demo';
+import {
+  ScAnatomy,
+  type ScAnatomyMeasure,
+  type ScAnatomyPart,
+} from '@showcase/shared/anatomy';
+import { ScCaption } from '@showcase/shared/caption';
 import { ScPage } from '@showcase/shared/page';
+import { ScPractice } from '@showcase/shared/practice';
+import { ScSection } from '@showcase/shared/section';
 
 /** One verb of a demo run. A verb with an `href` hands off; one without acts. */
 interface Verb {
@@ -34,8 +42,12 @@ const PHONE = '+359881234567';
   selector: 'cr-quick-actions-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScCaption,
+    ScAnatomy,
     ScDemo,
     ScPage,
+    ScPractice,
+    ScSection,
     UiBadge,
     UiButton,
     UiQuickAction,
@@ -47,6 +59,29 @@ const PHONE = '+359881234567';
   styleUrl: './quick-actions.page.css',
 })
 export class QuickActionsPage {
+  /** The element's pieces, found on the live element by selector. */
+  protected readonly anatomyParts: readonly ScAnatomyPart[] = [
+    {
+      target: '.ui-quick-action__disc',
+      label: 'Disc',
+      note: 'The tap target.',
+    },
+    {
+      target: '.ui-quick-action:nth-child(2) .ui-quick-action__glyph',
+      label: 'Glyph',
+      note: 'From uiIcon.',
+    },
+    {
+      target: '.ui-quick-action:nth-child(3) .ui-quick-action__label',
+      label: 'Label',
+      note: 'The projected words.',
+      side: 'bottom',
+    },
+  ];
+  protected readonly anatomyMeasures: readonly ScAnatomyMeasure[] = [
+    { target: '.ui-quick-action__disc', axis: 'block' },
+  ];
+
   /** The staff client card's run: how to reach a person, and «Повтори». */
   protected readonly contactVerbs: readonly Verb[] = [
     {

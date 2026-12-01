@@ -1,20 +1,42 @@
 <sc-page scTitle="Stack">
   <ng-container scLede>
-    <code>ui-stack</code> ≙ SwiftUI <code>HStack</code> / <code>VStack</code> /
-    <code>ZStack</code> — the workhorse flex primitive. Three inputs
-    (<code>uiAxis</code>, <code>uiSpacing</code>, <code>uiAlignment</code>)
-    demonstrated one at a time, the other two held at a sensible default.
+    <code>ui-stack</code> matches SwiftUI's <code>HStack</code>,
+    <code>VStack</code> and <code>ZStack</code>. It is the main flex primitive.
+    Three inputs (<code>uiAxis</code>, <code>uiSpacing</code>,
+    <code>uiAlignment</code>) are shown one at a time, the other two held at a
+    default.
   </ng-container>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Put children that must wrap in a flow.">
+        A stack is one row, one column or one layered cell. Children that must
+        break onto new lines go in <code>ui-flow</code>.
+      </sc-practice>
+      <sc-practice scLead="Reach for a grid when the columns are equal.">
+        Equal columns are <code>ui-grid</code>, not a horizontal
+        <code>ui-stack</code>.
+      </sc-practice>
+      <sc-practice scLead="Take the gap from the spacing ladder.">
+        <code>uiSpacing</code> sets the stack gap to a
+        <code>--sys-space-*</code> rung, and the rungs respond to the density
+        toggle.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
 
   <sc-demo scTitle="Axis">
     <ng-container scAbout>
-      <code>vertical</code> is a VStack, <code>horizontal</code> an HStack, and
-      <code>z</code> layers its children on a single grid cell like a ZStack —
-      the translucent boxes below overlap back-to-front.
+      <code>vertical</code> is a VStack and <code>horizontal</code> an HStack.
+      <code>z</code> layers its children on a single grid cell, like a ZStack.
+      The translucent boxes below overlap back to front.
     </ng-container>
-    <ui-flow uiSpacing="spacious" uiAlignment="trailing">
+    <sc-figures>
       @for (axis of axes; track axis) {
-      <ui-stack uiSpacing="tight" uiAlignment="leading">
+      <sc-figure
+        [scCaption]="axis | titlecase"
+        [scCode]="'uiAxis=&quot;' + axis + '&quot;'"
+      >
         <ui-stack [uiAxis]="axis" uiSpacing="compact" uiAlignment="center">
           @if (axis === 'z') {
           <span class="stack__box stack__box--z-back"></span>
@@ -26,43 +48,45 @@
           <span class="stack__box">C</span>
           }
         </ui-stack>
-        <p uiText [uiFont]="'caption'" class="stack__mono">uiAxis={{ axis }}</p>
-      </ui-stack>
+      </sc-figure>
       }
-    </ui-flow>
+    </sc-figures>
   </sc-demo>
 
   <sc-demo scTitle="Spacing">
     <ng-container scAbout>
-      The full <code>--sys-space-*</code> rung ladder as the stack gap — the dot
-      grid showing through between boxes IS the gap. Rungs respond live to the
+      The full <code>--sys-space-*</code> rung ladder as the stack gap. The dot
+      grid showing through between boxes is the gap. Rungs respond live to the
       density toggle.
     </ng-container>
-    <ui-flow uiSpacing="spacious" uiAlignment="trailing">
+    <sc-figures class="stack__figures--spacing">
       @for (gap of gaps; track gap) {
-      <ui-stack uiSpacing="tight" uiAlignment="leading">
+      <sc-figure
+        [scCaption]="gap | titlecase"
+        [scCode]="'uiSpacing=&quot;' + gap + '&quot;'"
+      >
         <ui-stack uiAxis="horizontal" [uiSpacing]="gap" uiAlignment="center">
           <span class="stack__box">A</span>
           <span class="stack__box">B</span>
           <span class="stack__box">C</span>
         </ui-stack>
-        <p uiText [uiFont]="'caption'" class="stack__mono">
-          uiSpacing={{ gap }}
-        </p>
-      </ui-stack>
+      </sc-figure>
       }
-    </ui-flow>
+    </sc-figures>
   </sc-demo>
 
   <sc-demo scTitle="Alignment">
     <ng-container scAbout>
-      Cross-axis alignment on a fixed-height frame — <code>stretch</code>
-      grows every child to fill the frame (children carry only a
-      <code>min-block-size</code>, so they are free to stretch).
+      Cross-axis alignment on a fixed-height frame. <code>stretch</code> grows
+      every child to fill the frame. Children carry only a
+      <code>min-block-size</code>, so they are free to stretch.
     </ng-container>
-    <ui-flow uiSpacing="spacious" uiAlignment="trailing">
+    <sc-figures class="stack__figures--alignment">
       @for (align of aligns; track align) {
-      <ui-stack uiSpacing="tight" uiAlignment="leading">
+      <sc-figure
+        [scCaption]="align | titlecase"
+        [scCode]="'uiAlignment=&quot;' + align + '&quot;'"
+      >
         <ui-stack
           uiAxis="horizontal"
           uiSpacing="compact"
@@ -73,11 +97,8 @@
           <span class="stack__box stack__box--tall"></span>
           <span class="stack__box stack__box--medium"></span>
         </ui-stack>
-        <p uiText [uiFont]="'caption'" class="stack__mono">
-          uiAlignment={{ align }}
-        </p>
-      </ui-stack>
+      </sc-figure>
       }
-    </ui-flow>
+    </sc-figures>
   </sc-demo>
 </sc-page>

@@ -2,6 +2,9 @@
   display: block;
 }
 
-.progress-disc__mono {
-  font-family: var(--sys-font-family-mono);
+/* The ring is drawn a compact step outside the disc's box. A figure keeps
+   its caption a compact step under its sample, so each disc brings the
+   other step: the caption stands a regular gap from the disc, as it did. */
+.progress-disc__figures ui-progress-disc {
+  margin: var(--sys-space-compact);
 }

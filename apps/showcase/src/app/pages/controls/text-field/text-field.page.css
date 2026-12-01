@@ -2,12 +2,18 @@
   display: block;
 }
 
-.text-field__mono {
-  font-family: var(--sys-font-family-mono);
+/* A figure's column is never narrower than the rail its field sits on. */
+sc-figures {
+  --sc-figure-min: 15rem;
 }
 
 /* Demo prop only — fields hug 100% of their wrapper, so samples need a
    consistent rail width to compare tiers against. */
 .text-field__control {
   inline-size: 15rem;
+}
+
+/* A labelled field: the label hugs its field and takes the field's width. */
+.text-field__labelled {
+  display: block;
 }

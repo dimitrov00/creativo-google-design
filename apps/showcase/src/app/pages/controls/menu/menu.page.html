@@ -1,14 +1,43 @@
 <sc-page scTitle="Menu">
   <ng-container scLede>
-    <code>ui-menu</code> ≙ SwiftUI <code>Menu</code> / UIKit
-    <code>UIMenu</code> — the anchored action list HIG reaches for by default.
-    It opens next to the control that summoned it, doesn't dim the background,
-    and light-dismisses on any outside press. The other tool is the action
-    sheet, reserved for destructive confirmations where the finger travel is the
-    point; a menu is not that. Trigger and items are both projected, so the menu
+    <code>ui-menu</code> matches SwiftUI's <code>Menu</code> and UIKit's
+    <code>UIMenu</code>, the anchored action list the HIG reaches for by
+    default. A menu is not a confirmation: a yes or no question is
+    <code>ui-alert</code>. Trigger and items are both projected, so the menu
     owns anchoring, keyboard and dismissal while the consumer keeps its own
     control.
   </ng-container>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Put a destructive command last.">
+        It is red and goes last, which is the menu convention. Mark it with
+        <code>uiMenuItemRole="destructive"</code>.
+      </sc-practice>
+      <sc-practice
+        scLead="Align to trailing for a control near the end of a row."
+      >
+        <code>uiAlignment</code> pins the surface's leading edge, trailing edge
+        or centre to the trigger.
+      </sc-practice>
+      <sc-practice
+        scLead="Set uiRole to dialog when the surface holds something other than commands."
+      >
+        A calendar announced as a <code>menu</code> is an empty menu to a screen
+        reader, and the arrow keys fight its grid. As a <code>dialog</code> the
+        surface is a non-modal dialog named by <code>uiLabel</code>.
+      </sc-practice>
+      <sc-practice
+        scLead="Reach for ui-choice-menu when the menu chooses one value of a field."
+      >
+        A menu is a list of commands. One value picked from several, with the
+        chosen one ticked, is <code>ui-choice-menu</code>.
+      </sc-practice>
+      <sc-practice scLead="Ask a yes or no question with ui-alert.">
+        A menu offers things to do; it does not stop to confirm one of them.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
 
   <sc-demo scTitle="Anatomy">
     <ng-container scAbout>
@@ -39,16 +68,16 @@
         <button uiMenuItem type="button" (click)="run('Rename')">Rename</button>
         <button uiMenuItem type="button" (click)="run('Export')">Export</button>
       </ui-menu>
-      <p uiText uiFont="caption" class="menu__mono">last: {{ lastAction() }}</p>
+      <p scCaption scLive>last: {{ lastAction() }}</p>
     </ui-stack>
   </sc-demo>
 
   <sc-demo scTitle="Destructive item">
     <ng-container scAbout>
-      A destructive command is red and goes <strong>last</strong> — the menu
-      convention. (An action sheet is the mirror image: destructive first.)
-      Reserve a confirmation step for actions that lose work the user typed;
-      something one tap can undo should just happen.
+      A destructive command is red and goes last, the menu convention. An action
+      sheet is the mirror image: destructive first. Reserve a confirmation step
+      for actions that lose work the user typed; something one tap can undo
+      should just happen.
     </ng-container>
     <ui-stack uiSpacing="comfortable" uiAlignment="center">
       <ui-menu
@@ -81,7 +110,7 @@
           Remove photo
         </button>
       </ui-menu>
-      <p uiText uiFont="caption" class="menu__mono">last: {{ lastAction() }}</p>
+      <p scCaption scLive>last: {{ lastAction() }}</p>
     </ui-stack>
   </sc-demo>
 
@@ -90,7 +119,7 @@
       <code>uiPlacement="automatic"</code> (the default) flips the surface above
       the trigger when it wouldn't fit below, and the growth origin follows.
       <code>uiAlignment</code> pins the surface's leading edge, trailing edge or
-      centre to the trigger — trailing is the right choice for a control sitting
+      centre to the trigger. Trailing is the right choice for a control sitting
       near the end of a row.
     </ng-container>
     <ui-stack uiAxis="horizontal" uiSpacing="comfortable" uiAlignment="center">
@@ -119,15 +148,16 @@
 
   <sc-demo scTitle="A dialog surface">
     <ng-container scAbout>
-      <code>uiRole="dialog"</code> — the same anchored popover holding something
-      that is not a list of commands: the staff day pills hang the DS month off
-      a tinted capsule. Announced as a <code>menu</code> that was an EMPTY menu
-      to a reader (axe: <code>aria-required-children</code>, critical) and the
-      arrow keys fought the grid. As a dialog the surface is a non-modal
+      <code>uiRole="dialog"</code> is the same anchored popover holding
+      something that is not a list of commands: the staff day pills hang the
+      design system's month off a tinted capsule. Announced as a
+      <code>menu</code>, it was an empty menu to a reader (axe:
+      <code>aria-required-children</code>, critical) and the arrow keys fought
+      the grid. As a dialog the surface is a non-modal
       <code>role="dialog"</code> named by <code>uiLabel</code>, the trigger says
       <code>aria-haspopup="dialog"</code>, focus lands on the surface (its first
       control one Tab away), Escape closes and hands focus back, and Tab walks
-      the days — focus LEAVING the surface is what dismisses it.
+      the days. Focus leaving the surface is what dismisses it.
     </ng-container>
     <ui-stack uiSpacing="comfortable" uiAlignment="center">
       <ui-menu
@@ -154,7 +184,7 @@
           class="menu__month"
           [uiSelected]="day()"
           [uiToday]="today"
-          uiLocale="bg"
+          [uiLocale]="samples.locale()"
           uiPreviousLabel="Предишен месец"
           uiNextLabel="Следващ месец"
           data-testid="sc-menu-dialog-month"
@@ -162,7 +192,7 @@
         />
         }
       </ui-menu>
-      <p uiText uiFont="caption" class="menu__mono">
+      <p scCaption scLive>
         role=dialog · aria-modal=false · picked: {{ day() }}
       </p>
     </ui-stack>
@@ -170,8 +200,8 @@
 
   <sc-demo scTitle="Clear of a docked bar">
     <ng-container scAbout>
-      A sheet's action bar floats over the body's last rows and the viewport
-      knows nothing of it: a month opened from a pill low in the block sheet
+      A sheet's action bar floats over the body's last rows, and the viewport
+      knows nothing of it. A month opened from a pill low in the block sheet
       fitted "below" by the window's measure and landed under «Запази», its last
       week showing through the material. On every measure the surface finds the
       docked bars of the sheet its trigger lives in (<code
@@ -179,7 +209,7 @@
       >
       while visible, or a page's <code>ui-page-action-bar</code>) and raises the
       window's floor to the highest one, so the room below is the room above the
-      dock — and a month that no longer fits there flips above its pill.
+      dock. A month that no longer fits there flips above its pill.
     </ng-container>
     <button
       uiButton
@@ -200,7 +230,12 @@
     >
       <span sheet-title id="sc-menu-docked-title">Нов блок</span>
       <ui-stack uiSpacing="loose" class="menu__docked-body">
-        <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
+        <p
+          uiText
+          uiFont="subheadline"
+          uiForegroundStyle="secondary"
+          data-sc-prose
+        >
           The rows of a form, then the frame's day pill near the bottom — where
           the month used to run under the dock.
         </p>
@@ -247,7 +282,7 @@
                   class="menu__month"
                   [uiSelected]="day()"
                   [uiToday]="today"
-                  uiLocale="bg"
+                  [uiLocale]="samples.locale()"
                   uiPreviousLabel="Предишен месец"
                   uiNextLabel="Следващ месец"
                   data-testid="sc-menu-docked-month"
@@ -274,16 +309,15 @@
     </ui-modal-sheet>
   </sc-demo>
 
-  <sc-demo scTitle="Keyboard">
+  <sc-section scTitle="Keyboard">
     <ng-container scAbout>
-      The APG menu-button model: focus moves into the menu on open (no visible
-      ring for pointer users — items style <code>:focus-visible</code> only),
-      ↑/↓ cycle with wraparound, Home/End jump to the ends, Escape closes and
-      returns focus to the trigger, and tabbing out light-dismisses. While
-      closed the surface is <code>visibility: hidden</code>, which keeps every
-      item out of the tab order without any <code>inert</code> bookkeeping. A
-      <code>dialog</code> surface keeps Escape and the focus return, and leaves
-      the arrows and Tab to its content.
+      The menu-button model of the ARIA Authoring Practices. Focus moves into
+      the menu when it opens, with no visible ring for pointer users (items
+      style <code>:focus-visible</code> only). While closed the surface is
+      <code>visibility: hidden</code>, which keeps every item out of the tab
+      order. A <code>dialog</code> surface keeps Escape and the focus return,
+      and leaves the arrows and Tab to its content.
     </ng-container>
-  </sc-demo>
+    <sc-keys [scKeys]="keys" scLabel="Menu keys" />
+  </sc-section>
 </sc-page>

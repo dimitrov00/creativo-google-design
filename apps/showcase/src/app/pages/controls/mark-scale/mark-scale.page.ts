@@ -12,26 +12,47 @@ import {
   visibleMarks,
 } from '@creativo/ui/controls';
 import { UiStack } from '@creativo/ui/layout';
-import { UiTextDirective } from '@creativo/ui/modifiers';
 import { ScDemo } from '@showcase/shared/demo';
+import {
+  ScAnatomy,
+  type ScAnatomyMeasure,
+  type ScAnatomyPart,
+} from '@showcase/shared/anatomy';
+import { ScCaption } from '@showcase/shared/caption';
 import { ScPage } from '@showcase/shared/page';
+import { ScPractice } from '@showcase/shared/practice';
+import { ScSection } from '@showcase/shared/section';
 
 @Component({
   selector: 'cr-mark-scale-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScCaption,
+    ScAnatomy,
     ScDemo,
     ScPage,
+    ScPractice,
+    ScSection,
     UiGauge,
     UiMarkScale,
     UiSlider,
     UiStack,
-    UiTextDirective,
   ],
   templateUrl: './mark-scale.page.html',
   styleUrl: './mark-scale.page.css',
 })
 export class MarkScalePage {
+  /** The element's pieces, found on the live element by selector. */
+  protected readonly anatomyParts: readonly ScAnatomyPart[] = [
+    {
+      target: '.ui-mark-scale__mark:nth-child(2) .ui-mark-scale__label',
+      label: 'Label',
+      note: 'Placed at its value between uiMin and uiMax.',
+    },
+    { target: 'ui-mark-scale', label: 'Scale', side: 'bottom', at: 0.9 },
+  ];
+  protected readonly anatomyMeasures: readonly ScAnatomyMeasure[] = [];
+
   /** The rewards catalogue: what the points buy, at what cost. */
   protected readonly catalogue: readonly UiMark[] = [
     { value: 120, label: '120 т.', detail: ['Брада'] },

@@ -1,0 +1,35 @@
+:host {
+  display: block;
+}
+
+/* THE STAGE: a burst flies well past its mark, and the demo canvas scrolls
+   whatever overflows it. The stage takes the canvas's whole padding box (the
+   canvas's own padding, handed back) and clips at its edge without becoming
+   a scroller, so the particles leave at the canvas's border and never give
+   it scrollbars. */
+.reward-moment-page__stage {
+  margin: calc(var(--sys-space-loose) * -1)
+    calc(var(--sys-space-comfortable) * -1);
+  padding: var(--sys-space-loose) var(--sys-space-comfortable);
+  border-radius: calc(var(--control-radius-prominent) - 1px);
+  overflow: clip;
+}
+
+/* The mark's place, kept while it is not mounted: before its sample is on
+   screen, and for the instant a replay takes it out. The disc's large size. */
+.reward-moment-page__mark {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 5.5rem;
+  block-size: 5.5rem;
+}
+
+/* The confetti's anchor: the positioned wrapper the overlay pins to, and
+   the centre the burst starts from. */
+.reward-moment-page__anchor {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--control-size-large);
+  block-size: var(--control-size-large);
+}

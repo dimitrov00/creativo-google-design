@@ -4,7 +4,14 @@ import { UiButton, UiCard, UiStreakTrack } from '@creativo/ui/controls';
 import { UiGrid, UiStack } from '@creativo/ui/layout';
 import { UiTextDirective } from '@creativo/ui/modifiers';
 import { ScDemo } from '@showcase/shared/demo';
+import {
+  ScAnatomy,
+  type ScAnatomyMeasure,
+  type ScAnatomyPart,
+} from '@showcase/shared/anatomy';
 import { ScPage } from '@showcase/shared/page';
+import { ScPractice } from '@showcase/shared/practice';
+import { ScSection } from '@showcase/shared/section';
 
 const MONTHS = ['май', 'юни', 'юли', 'авг', 'сеп'] as const;
 
@@ -28,8 +35,11 @@ const KEPT_RUN: readonly UiStreakPeriod[] = [
   selector: 'cr-streak-track-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScAnatomy,
     ScDemo,
     ScPage,
+    ScPractice,
+    ScSection,
     UiButton,
     UiCard,
     UiGrid,
@@ -41,6 +51,27 @@ const KEPT_RUN: readonly UiStreakPeriod[] = [
   styleUrl: './streak-track.page.css',
 })
 export class StreakTrackPage {
+  /** The element's pieces, found on the live element by selector. */
+  protected readonly anatomyParts: readonly ScAnatomyPart[] = [
+    {
+      target: '.ui-streak-track__figure ui-metric',
+      label: 'Count',
+      note: 'The run so far, as a metric.',
+      at: 0.3,
+    },
+    {
+      target: '.ui-streak-track__period:nth-child(3) .ui-streak-track__mark',
+      label: 'Period mark',
+      note: 'Kept, missed, protected or still open.',
+    },
+    {
+      target: '.ui-streak-track__period:last-child .ui-streak-track__caption',
+      label: 'Caption',
+      side: 'bottom',
+    },
+  ];
+  protected readonly anatomyMeasures: readonly ScAnatomyMeasure[] = [];
+
   protected readonly keptRun = KEPT_RUN;
 
   /** Every kind of period on one track. */

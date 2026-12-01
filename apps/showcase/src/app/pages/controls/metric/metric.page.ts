@@ -4,7 +4,16 @@ import { UiButton, UiCard, UiGauge, UiMetric } from '@creativo/ui/controls';
 import { UiFlow, UiGrid, UiStack } from '@creativo/ui/layout';
 import { UiTextDirective } from '@creativo/ui/modifiers';
 import { ScDemo } from '@showcase/shared/demo';
+import {
+  ScAnatomy,
+  type ScAnatomyMeasure,
+  type ScAnatomyPart,
+} from '@showcase/shared/anatomy';
+import { ScDoDont } from '@showcase/shared/do-dont';
+import { ScFigure, ScFigures } from '@showcase/shared/figure';
 import { ScPage } from '@showcase/shared/page';
+import { ScPractice } from '@showcase/shared/practice';
+import { ScSection } from '@showcase/shared/section';
 
 /** Whole points in the page's locale — the owner formats, never the metric. */
 const points = new Intl.NumberFormat('bg-BG', { maximumFractionDigits: 0 });
@@ -13,8 +22,14 @@ const points = new Intl.NumberFormat('bg-BG', { maximumFractionDigits: 0 });
   selector: 'cr-metric-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScAnatomy,
     ScDemo,
+    ScDoDont,
+    ScFigure,
+    ScFigures,
     ScPage,
+    ScPractice,
+    ScSection,
     UiButton,
     UiCard,
     UiFlow,
@@ -28,6 +43,15 @@ const points = new Intl.NumberFormat('bg-BG', { maximumFractionDigits: 0 });
   styleUrl: './metric.page.css',
 })
 export class MetricPage {
+  /** The element's pieces, found on the live element by selector. */
+  protected readonly anatomyParts: readonly ScAnatomyPart[] = [
+    { target: '.ui-metric__glyph', label: 'Glyph' },
+    { target: '.ui-metric__digits', label: 'Figure' },
+    { target: '.ui-metric__unit', label: 'Unit' },
+    { target: '.ui-metric__caption', label: 'Caption', side: 'bottom' },
+  ];
+  protected readonly anatomyMeasures: readonly ScAnatomyMeasure[] = [];
+
   /** The live-change demo: a balance that moves while the page is open. */
   protected readonly balance = signal(308);
   protected readonly delta = signal<string | null>(null);

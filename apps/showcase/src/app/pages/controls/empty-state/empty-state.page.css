@@ -1,0 +1,13 @@
+:host {
+  display: block;
+}
+
+/* A phone's content column (390 − 2 × 16): the width an empty list has. */
+.empty-state__column {
+  max-inline-size: calc(var(--sys-space-unit) * 90);
+}
+
+/* The demo's own switch hugs its label; it is not part of the sample. */
+.empty-state__hug {
+  align-self: flex-start;
+}

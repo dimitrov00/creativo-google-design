@@ -1,102 +1,131 @@
 <sc-page scTitle="Card">
   <ng-container scLede>
-    <code>ui-card</code> — the elevated content surface, ≙ SwiftUI
-    <code>GroupBox</code> / a grouped-inset cell. The
-    <code>a[uiCard]</code> form is the <code>NavigationLink</code> whose label
-    is the whole card: native anchor semantics, zero ARIA hand-rolling.
+    <code>ui-card</code> matches SwiftUI's <code>GroupBox</code>, or a
+    grouped-inset cell. The <code>a[uiCard]</code> form is the
+    <code>NavigationLink</code> whose label is the whole card: native anchor
+    semantics, no hand-rolled ARIA.
   </ng-container>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Make the whole card the link or the button.">
+        The <code>a[uiCard]</code> and <code>button[uiCard]</code> forms bring
+        native semantics with no hand-rolled ARIA. Use the button form when the
+        card opens something in place, and pair either with
+        <code>[uiInteractive]="true"</code> for the shared hover and press
+        feedback.
+      </sc-practice>
+      <sc-practice scLead="Keep controls out of a link or button card.">
+        Nesting a control inside a button is invalid HTML. Use
+        <code>ui-card</code> plus your own control in that case.
+      </sc-practice>
+      <sc-practice
+        scLead="Use the elevated tone on a container that is already surface coloured."
+      >
+        Inside a sheet, for example, a <code>plain</code> card would be
+        invisible in dark mode. <code>elevated</code> renders one surface level
+        above its container.
+      </sc-practice>
+      <sc-practice
+        scLead="Reach for ui-list-group when the content is a run of rows."
+      >
+        There each row is its own segment.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
 
   <sc-demo scTitle="Tone">
     <ng-container scAbout>
-      Semantic surface tones — <code>plain</code> on the base surface,
+      Semantic surface tones: <code>plain</code> on the base surface,
       <code>accent</code> for the brand moment, <code>muted</code> for the quiet
-      grouping. (<code>elevated</code> gets its own demo below — it only reads
-      against a muted container.)
+      grouping. <code>elevated</code> has its own demo below: it only reads
+      against a muted container.
     </ng-container>
-    <ui-flow uiSpacing="comfortable" uiAlignment="trailing">
+    <sc-figures class="card__figures">
       @for (tone of tones; track tone) {
-      <ui-stack uiAxis="vertical" uiSpacing="compact" uiAlignment="leading">
+      <sc-figure
+        [scCaption]="tone | titlecase"
+        [scCode]="'uiTone=&quot;' + tone + '&quot;'"
+      >
         <ui-card [uiTone]="tone" class="card__demo">
           <h3 uiText [uiFont]="'headline'">Card</h3>
           <p uiText [uiFont]="'footnote'" uiForegroundStyle="secondary">
             Some supporting body copy for this card.
           </p>
         </ui-card>
-        <p uiText [uiFont]="'caption'" class="card__mono">tone={{ tone }}</p>
-      </ui-stack>
+      </sc-figure>
       }
-    </ui-flow>
+    </sc-figures>
   </sc-demo>
 
   <sc-demo scTitle="Elevated on a muted container">
     <ng-container scAbout>
-      ≙ SwiftUI <code>secondarySystemGroupedBackground</code> on
-      <code>systemGroupedBackground</code>: the card renders one surface level
-      ABOVE its container — lighter fill in dark themes, shadow-carried lift in
-      light. Next to it, a <code>plain</code> card sinks into the same
-      container.
+      Like SwiftUI's <code>secondarySystemGroupedBackground</code> on
+      <code>systemGroupedBackground</code>, the card sits one surface level
+      above its container: lighter fill in dark themes, shadow-carried lift in
+      light. Beside it, a <code>plain</code> card sinks into the same container.
     </ng-container>
     <div class="card__muted-canvas">
-      <ui-flow uiSpacing="comfortable" uiAlignment="trailing">
-        <ui-stack uiAxis="vertical" uiSpacing="compact" uiAlignment="leading">
+      <sc-figures class="card__figures">
+        <sc-figure scCaption="Elevated" scCode='uiTone="elevated"'>
           <ui-card uiTone="elevated" class="card__demo">
             <h3 uiText [uiFont]="'headline'">Elevated</h3>
             <p uiText [uiFont]="'footnote'" uiForegroundStyle="secondary">
               One surface level above the container.
             </p>
           </ui-card>
-          <p uiText [uiFont]="'caption'" class="card__mono">tone=elevated</p>
-        </ui-stack>
-        <ui-stack uiAxis="vertical" uiSpacing="compact" uiAlignment="leading">
+        </sc-figure>
+        <sc-figure scCaption="Plain" scCode='uiTone="plain"'>
           <ui-card uiTone="plain" class="card__demo">
             <h3 uiText [uiFont]="'headline'">Plain</h3>
             <p uiText [uiFont]="'footnote'" uiForegroundStyle="secondary">
               Same container — no lift, it sinks in.
             </p>
           </ui-card>
-          <p uiText [uiFont]="'caption'" class="card__mono">tone=plain</p>
-        </ui-stack>
-      </ui-flow>
+        </sc-figure>
+      </sc-figures>
     </div>
   </sc-demo>
 
   <sc-demo scTitle="Padding rungs">
     <ng-container scAbout>
-      The full semantic <code>uiPadding</code> scale — the tinted block is the
-      projected content, so the ring around it IS the padding rung.
+      The full semantic <code>uiPadding</code> scale. The tinted block is the
+      projected content, so the ring around it is the padding rung.
     </ng-container>
-    <ui-flow uiSpacing="comfortable" uiAlignment="trailing">
+    <sc-figures class="card__figures card__figures--narrow">
       @for (padding of paddings; track padding) {
-      <ui-stack uiAxis="vertical" uiSpacing="compact" uiAlignment="leading">
+      <sc-figure
+        [scCaption]="padding | titlecase"
+        [scCode]="'uiPadding=&quot;' + padding + '&quot;'"
+      >
         <ui-card [uiPadding]="padding" class="card__demo-narrow">
           <p uiText [uiFont]="'caption'" class="card__fill">content</p>
         </ui-card>
-        <p uiText [uiFont]="'caption'" class="card__mono">
-          padding={{ padding }}
-        </p>
-      </ui-stack>
+      </sc-figure>
       }
-    </ui-flow>
+    </sc-figures>
   </sc-demo>
 
   <sc-demo scTitle="Interactive & link card">
     <ng-container scAbout>
       <code>uiInteractive</code> opts the surface into the shared state-layer
-      grammar (hover tint, press scale). The <code>a[uiCard]</code> link card
-      pairs it with a real <code>routerLink</code> — the whole card is the
+      grammar: hover tint, press scale. The <code>a[uiCard]</code> link card
+      pairs it with a real <code>routerLink</code>. The whole card is the
       navigable element.
     </ng-container>
-    <ui-flow uiSpacing="comfortable" uiAlignment="trailing">
-      <ui-stack uiAxis="vertical" uiSpacing="compact" uiAlignment="leading">
+    <sc-figures class="card__figures">
+      <sc-figure scCaption="Interactive" scCode='[uiInteractive]="true"'>
         <ui-card [uiInteractive]="true" class="card__demo">
           <h3 uiText [uiFont]="'headline'">Interactive</h3>
           <p uiText [uiFont]="'footnote'" uiForegroundStyle="secondary">
             Hover or press me — state layer only, no navigation.
           </p>
         </ui-card>
-        <p uiText [uiFont]="'caption'" class="card__mono">interactive=true</p>
-      </ui-stack>
-      <ui-stack uiAxis="vertical" uiSpacing="compact" uiAlignment="leading">
+      </sc-figure>
+      <sc-figure
+        scCaption="Link card"
+        scCode='a[uiCard] [uiInteractive]="true"'
+      >
         <a
           uiCard
           [uiInteractive]="true"
@@ -110,10 +139,7 @@
             A NavigationLink whose label is the card.
           </p>
         </a>
-        <p uiText [uiFont]="'caption'" class="card__mono">
-          a[uiCard] · interactive=true
-        </p>
-      </ui-stack>
-    </ui-flow>
+      </sc-figure>
+    </sc-figures>
   </sc-demo>
 </sc-page>
