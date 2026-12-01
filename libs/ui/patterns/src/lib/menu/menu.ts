@@ -31,9 +31,28 @@ export type UiMenuItemRole = 'default' | 'destructive';
  * list of `[uiMenuItem]` commands with the arrow-key model. `dialog` is a
  * popover that holds something else — a calendar, a form — presented as a
  * non-modal dialog: no `menuitem` children are owed, the arrow keys and Tab
- * belong to its content, and focus lands on the surface itself.
+ * belong to its content, and focus lands on the surface itself. `listbox`
+ * is the popup of a combobox: the options of a field that KEEPS the focus
+ * (a «/» menu in a text) — the surface is never focused, the field's own
+ * keys move `aria-activedescendant` through the `[uiMenuItem]` options.
+ * `toolbar` is a row of tools floating over a field that keeps the focus
+ * (the tools of a selection, a bar over the keyboard): its owner alone
+ * shows and hides it, and the page behind it stays live.
  */
-export type UiMenuRole = 'menu' | 'dialog';
+export type UiMenuRole = 'menu' | 'dialog' | 'listbox' | 'toolbar';
+
+/** How tall a menu's command rows are: `small` is the compact desktop row. */
+export type UiMenuControlSize = 'small' | 'regular';
+
+/**
+ * A box of the page the surface hangs from instead of its host — a caret,
+ * a run of text — in viewport coordinates, read every frame while open so
+ * the surface follows it; `null` falls back to the host.
+ */
+export type UiMenuAnchor = () => MenuBox | null;
+
+/** Tells one menu's surface from another's, for the field that names it. */
+let nextSurfaceId = 0;
 
 /**
  * The control that opens a `ui-menu` — projected into the menu's trigger
@@ -65,6 +84,9 @@ export class UiMenuTrigger {
  * reach a hidden `<input type="file">` without scripting a click). A label
  * has no keyboard activation of its own, so the menu gives it one: Enter or
  * Space on a focused item that is neither a button nor a link clicks it.
+ * Inside a `listbox` menu it is an `option` (a `button` still, out of the
+ * tab order, that a press never focuses): `uiSelected` marks the one the
+ * field holds (`aria-selected`), and that one is lit.
  *
  * @uiPartOf ui-menu
  * @uiPurpose One action of the menu, on a button, a link or a file-picker
@@ -76,8 +98,10 @@ export class UiMenuTrigger {
   host: {
     class: 'ui-menu__item',
     '[attr.role]':
-      "uiChecked() !== undefined ? 'menuitemcheckbox' : uiSelected() === undefined ? 'menuitem' : 'menuitemradio'",
-    '[attr.aria-checked]': 'uiChecked() ?? uiSelected() ?? null',
+      "option() ? 'option' : uiChecked() !== undefined ? 'menuitemcheckbox' : uiSelected() === undefined ? 'menuitem' : 'menuitemradio'",
+    '[attr.aria-checked]':
+      'option() ? null : uiChecked() ?? uiSelected() ?? null',
+    '[attr.aria-selected]': 'option() ? uiSelected() === true : null',
     '[attr.data-keeps-open]':
       "uiKeepsOpen() || uiChecked() !== undefined ? '' : null",
     '[attr.data-role]': 'uiMenuItemRole()',
@@ -85,6 +109,13 @@ export class UiMenuTrigger {
   },
 })
 export class UiMenuItem {
+  /** The menu this item sits in — `null` for an item drawn on its own. */
+  private readonly menu = inject(UiMenu, { optional: true });
+  /** Whether this item is an option of a listbox rather than a command. */
+  protected option(): boolean {
+    return this.menu?.uiRole() === 'listbox';
+  }
+
   /** `destructive` paints the item red and, by HIG convention, belongs LAST in the menu. */
   readonly uiMenuItemRole = input<UiMenuItemRole>('default');
 
@@ -157,6 +188,37 @@ export class UiMenuItem {
  *   <ui-month-picker … />
  * </ui-menu>
  * ```
+ *
+ * ### The options of a field (`uiRole="listbox"`, `uiAnchor`, 2026-12-01)
+ * A field that offers choices while it is being typed in — the rich text
+ * editor's «/» menu — keeps the focus: the caret must stay where the
+ * words go. The same surface then carries a `listbox` (the APG combobox
+ * popup): it is never focused, a press inside it keeps the focus where it
+ * was, the items are `option`s and the FIELD moves its
+ * `aria-activedescendant` through them, lighting the one in hand with
+ * `uiSelected` (hover lights nothing of its own: the owner moves the
+ * option with the pointer, so one row is lit at a time). `uiAnchor` hangs
+ * the surface from a box of the page — the caret — instead of the host,
+ * read every frame, so the surface follows the text as it scrolls. An
+ * outside press dismisses it as always; the field's keys are its own.
+ * `surfaceId` names the surface for the field's `aria-controls`.
+ * `uiControlSize="small"` sets its rows compact where a fine pointer
+ * aims (a touch keeps the full row).
+ *
+ * ### Tools over a field (`uiRole="toolbar"`, 2026-12-01)
+ * The tools of a selection (Notion's, hung over the selected words) and a
+ * bar riding the keyboard on a phone are the same surface carrying a row
+ * of buttons: the field keeps the focus and a press on a tool never takes
+ * it — a press on a text field inside does. Unlike every other role it is
+ * NOT modal and NOT light-dismissed: the page scrolls and takes presses
+ * behind it, and only its owner, who knows when there is a selection to
+ * act on, shows and hides it. Esc inside it still reports `uiDismissed`.
+ *
+ * ```html
+ * <ui-menu uiRole="listbox" [uiPresented]="open()" [uiAnchor]="caret" …>
+ *   <button uiMenuItem type="button" [id]="…" [uiSelected]="i === active()" (click)="pick(i)">…</button>
+ * </ui-menu>
+ * ```
  */
 /** The breathing room a surface keeps between itself and the window's edge. */
 const SURFACE_GUTTER_PX = 12;
@@ -207,11 +269,14 @@ const SHEET_SURFACE_SELECTOR = '.ui-sheet__surface';
       data-popover-surface
       tabindex="-1"
       popover="manual"
+      [id]="surfaceId"
       [attr.role]="uiRole()"
+      [attr.data-control-size]="uiControlSize()"
       [attr.aria-modal]="uiRole() === 'dialog' ? 'false' : null"
       [attr.aria-label]="uiLabel() || null"
       [attr.data-alignment]="uiAlignment()"
       (keydown)="onKeydown($event)"
+      (mousedown)="onSurfaceMouseDown($event)"
       (click)="onSurfaceClick($event)"
     >
       <ng-content />
@@ -239,9 +304,18 @@ export class UiMenu {
   readonly uiAlignment = input<UiMenuAlignment>('leading');
   /** Accessible name for the menu itself — describe the thing being acted on. */
   readonly uiLabel = input('');
-  /** `dialog` for a surface that holds a calendar or a form rather than commands. */
+  /**
+   * `dialog` for a surface that holds a calendar or a form rather than
+   * commands; `listbox` for the options of a field that keeps the focus.
+   */
   readonly uiRole = input<UiMenuRole>('menu');
+  /** A box to hang from instead of the host — a caret — read every frame while open. */
+  readonly uiAnchor = input<UiMenuAnchor | null>(null);
+  /** `small`: compact command rows under a fine pointer. */
+  readonly uiControlSize = input<UiMenuControlSize>('regular');
   readonly uiDismissed = output<void>();
+  /** The surface's id — what a field's `aria-controls` names. */
+  readonly surfaceId = `ui-menu-surface-${nextSurfaceId++}`;
 
   private readonly surface =
     viewChild.required<ElementRef<HTMLElement>>('surface');
@@ -554,6 +628,8 @@ export class UiMenu {
   }
 
   private anchorBox(): MenuBox {
+    const box = this.uiAnchor()?.() ?? null;
+    if (box !== null) return box;
     const rect = this.hostRef.nativeElement.getBoundingClientRect();
     return {
       top: rect.top,
@@ -670,25 +746,36 @@ export class UiMenu {
    * ── LISTENING ────────────────────────────────────────────────────────
    */
 
+  /** Whether the field keeps the focus while the surface is up. */
+  private keepsFieldFocus(): boolean {
+    const role = this.uiRole();
+    return role === 'listbox' || role === 'toolbar';
+  }
+
   private listen(): void {
     const host = this.hostRef.nativeElement;
-    // Outside press closes — the menu is a light-dismiss surface with no
-    // scrim, so this listener IS the dismissal. Capture phase, so a press
-    // that stops propagation still closes it.
-    document.addEventListener('pointerdown', this.onDocumentPointerDown, {
-      capture: true,
-    });
-    // …and the TOUCH that pressed goes nowhere else: no scroll of what is
-    // behind, no tap on whatever the menu was over. `passive: false` is
-    // what lets it be cancelled at all.
-    document.addEventListener('touchstart', this.onDocumentTouchStart, {
-      capture: true,
-      passive: false,
-    });
-    document.addEventListener('wheel', this.onDocumentWheel, {
-      capture: true,
-      passive: false,
-    });
+    // A TOOLBAR is not modal and not light-dismissed: its owner shows and
+    // hides it, and the page behind it stays live.
+    const modal = this.uiRole() !== 'toolbar';
+    if (modal) {
+      // Outside press closes — the menu is a light-dismiss surface with no
+      // scrim, so this listener IS the dismissal. Capture phase, so a press
+      // that stops propagation still closes it.
+      document.addEventListener('pointerdown', this.onDocumentPointerDown, {
+        capture: true,
+      });
+      // …and the TOUCH that pressed goes nowhere else: no scroll of what is
+      // behind, no tap on whatever the menu was over. `passive: false` is
+      // what lets it be cancelled at all.
+      document.addEventListener('touchstart', this.onDocumentTouchStart, {
+        capture: true,
+        passive: false,
+      });
+      document.addEventListener('wheel', this.onDocumentWheel, {
+        capture: true,
+        passive: false,
+      });
+    }
     // THE TRIGGER TOGGLES (owner, 2026-09-09). A second press on the control
     // that opened the menu closes it — every consumer binds `(click)` to
     // `open.set(true)`, which alone could only ever re-open. Capture phase
@@ -812,9 +899,11 @@ export class UiMenu {
    * it): a reader announces the dialog by its name, its first control is
    * one Tab away, and Escape on the surface closes it. Pointer users see no
    * ring either way — the items style `:focus-visible` only, and the
-   * surface draws none (menu.css).
+   * surface draws none (menu.css). A LISTBOX or a TOOLBAR: nowhere — the
+   * field keeps it.
    */
   private focusInitial(): void {
+    if (this.keepsFieldFocus()) return;
     if (this.uiRole() === 'menu') {
       this.focusItem(0);
       return;
@@ -976,6 +1065,18 @@ export class UiMenu {
    * but a tick box and an item that moves within the menu
    * (`[data-keeps-open]`, a submenu's chevron and back row).
    */
+  /**
+   * A press inside a LISTBOX or a TOOLBAR keeps the focus in its field: the
+   * caret stays where the words go, and a phone keeps its keyboard up. A
+   * press on a text field inside the surface is the one that takes it.
+   */
+  protected onSurfaceMouseDown(event: MouseEvent): void {
+    if (!this.keepsFieldFocus()) return;
+    const target = event.target as Element | null;
+    if (target?.closest('input, textarea, select, [contenteditable]')) return;
+    event.preventDefault();
+  }
+
   protected onSurfaceClick(event: Event): void {
     const target = event.target as HTMLElement | null;
     const item = target?.closest('.ui-menu__item');
@@ -984,7 +1085,8 @@ export class UiMenu {
 
   private dismissToTrigger(): void {
     this.uiDismissed.emit();
-    if (!isPlatformBrowser(this.platformId)) return;
+    // A listbox or a toolbar never took the focus from its field.
+    if (!isPlatformBrowser(this.platformId) || this.keepsFieldFocus()) return;
     // Focus returns to the control that opened the menu (APG) — otherwise
     // it would land on <body> and the keyboard user loses their place.
     this.hostRef.nativeElement

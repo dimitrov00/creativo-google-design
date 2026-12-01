@@ -237,16 +237,58 @@
 
   /* Hover is pointer-gated; press is NOT — a tap has to show the same
      feedback (mobile press parity). Both fill with currentColor so the
-     destructive item highlights red. */
+     destructive item highlights red. An OPTION of a listbox is lit by the
+     field instead (below), so hover stands down for it. */
   @media (hover: hover) and (pointer: fine) {
     .ui-menu__item:not(
         .ui-list-row,
         .ui-coupon-card,
+        [role='option'],
         [disabled],
         [aria-disabled='true']
       ):hover {
       background: var(--sys-state-layer-hover);
     }
+  }
+
+  /* The option the field holds (its `aria-activedescendant`) wears the
+     hover layer: the keys move it, and the pointer moves it too, so one
+     row is lit at a time — never a hovered row beside a keyed one. */
+  .ui-menu__item[role='option']:not(.ui-list-row)[aria-selected='true'] {
+    background: var(--sys-state-layer-hover);
+  }
+
+  /* A SECTION'S CAPTION — «Салони», «Основни блокове»: a footnote in the
+     secondary ink over its rows (HIG menu sections), set on a consumer's
+     `uiText` caption. */
+  .ui-menu__caption {
+    display: block;
+    padding: var(--sys-space-compact) var(--sys-space-regular)
+      var(--sys-space-tight);
+  }
+
+  /* COMPACT ROWS (`uiControlSize="small"`): the desktop menu row, a small
+     control's height in the body's regular weight — where a fine pointer
+     aims. A touch keeps the full row, the finger's size. */
+  @media (hover: hover) and (pointer: fine) {
+    .ui-menu__surface[data-control-size='small']
+      .ui-menu__item:not(.ui-list-row, .ui-coupon-card) {
+      gap: var(--sys-space-compact);
+      min-block-size: var(--control-size-small);
+      padding-block: 0;
+      font: var(--sys-font-subheadline);
+    }
+  }
+
+  /* A TOOLBAR: the tools in one row, scrolling sideways where the row is
+     longer than the window (a phone's bar over the keyboard). */
+  .ui-menu__surface[role='toolbar'] {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--sys-space-tight);
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
   }
   .ui-menu__item:not(
       .ui-list-row,

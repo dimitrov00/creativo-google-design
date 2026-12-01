@@ -2322,7 +2322,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     className: 'UiRichTextEditor',
     file: 'libs/ui/controls/src/lib/rich-text-editor/rich-text-editor.ts',
     purpose:
-      'The editor a description is written in: headings, bold, italic, lists, quotes and links from a toolbar, read and answered as Markdown.',
+      "The editor a description is written in, Notion's way: a bare page, tools over the selection, a «/» menu of blocks, as Markdown.",
     swiftUI:
       '`TextEditor` over an `AttributedString`, with a formatting toolbar',
     aliases: [
@@ -2334,6 +2334,15 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       'content editor',
       'tiptap',
       'prosemirror',
+      'slash command',
+      'slash menu',
+      'command menu',
+      'insert block menu',
+      'notion editor',
+      'bubble menu',
+      'selection toolbar',
+      'floating toolbar',
+      'keyboard toolbar',
     ],
     notThis:
       'A few plain lines are `textarea[uiTextField]`; a description only shown is `ui-rich-text`.',
@@ -2353,10 +2362,10 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         apiKind: 'INPUT',
         valueType: 'UiRichTextEditorWords',
         values:
-          '{ readonly toolbar: string; readonly paragraph: string; readonly heading1: string; readonly heading2: string; readonly bold: string; readonly italic: string; readonly bulletList: string; readonly orderedList: string; readonly quote: string; readonly link: string; readonly undo: string; readonly redo: string; readonly linkAddress: string; readonly linkPlaceholder: string; readonly linkApply: string; readonly linkRemove: string; readonly linkInvalid: string; readonly image: string; readonly imageAlt: string; readonly imageAltPlaceholder: string; readonly imageRemove: string; }',
+          '{ readonly toolbar: string; readonly paragraph: string; readonly heading1: string; readonly heading2: string; readonly bold: string; readonly italic: string; readonly bulletList: string; readonly orderedList: string; readonly quote: string; readonly link: string; readonly undo: string; readonly redo: string; readonly linkAddress: string; readonly linkPlaceholder: string; readonly linkApply: string; readonly linkRemove: string; readonly linkInvalid: string; readonly image: string; readonly imageAlt: string; readonly imageAltPlaceholder: string; readonly imageRemove: string; readonly lineHint: string; readonly slashMenu: string; readonly slashBlocks: string; readonly slashInsert: string; readonly slashSearch: string; readonly slashEmpty: string; readonly slashClose: string; }',
         default: null,
         required: true,
-        doc: 'The words the toolbar and the address row print and read out.',
+        doc: 'The words the tools, the «/» menu and the hints print and read out.',
       },
       {
         name: 'uiLabel',
@@ -2374,7 +2383,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         default: "''",
         required: false,
-        doc: 'Shown while nothing is typed.',
+        doc: 'Shown in the text while nothing is typed.',
       },
       {
         name: 'uiHeadingLevel',
@@ -5373,10 +5382,28 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         name: 'uiRole',
         apiKind: 'INPUT',
         valueType: 'UiMenuRole',
-        values: "'menu' | 'dialog'",
+        values: "'menu' | 'dialog' | 'listbox' | 'toolbar'",
         default: "'menu'",
         required: false,
-        doc: '`dialog` for a surface that holds a calendar or a form rather than commands.',
+        doc: '`dialog` for a surface that holds a calendar or a form rather than commands; `listbox` for the options of a field that keeps the focus.',
+      },
+      {
+        name: 'uiAnchor',
+        apiKind: 'INPUT',
+        valueType: 'UiMenuAnchor | null',
+        values: '() => MenuBox | null',
+        default: 'null',
+        required: false,
+        doc: 'A box to hang from instead of the host — a caret — read every frame while open.',
+      },
+      {
+        name: 'uiControlSize',
+        apiKind: 'INPUT',
+        valueType: 'UiMenuControlSize',
+        values: "'small' | 'regular'",
+        default: "'regular'",
+        required: false,
+        doc: '`small`: compact command rows under a fine pointer.',
       },
       {
         name: 'uiDismissed',
