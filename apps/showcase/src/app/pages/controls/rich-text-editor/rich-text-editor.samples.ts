@@ -141,6 +141,18 @@ export const USAGE_BODY: Bilingual = {
   ].join('\n'),
 };
 
+/** The tools over the words: one line to choose words from. */
+export const TOOLS_BODY: Bilingual = {
+  bg: 'Избери думи от този ред и над тях излизат инструментите.',
+  en: 'Choose words in this line and the tools rise over them.',
+};
+
+/** The «/» menu: a line to press Return after, and type a `/`. */
+export const SLASH_BODY: Bilingual = {
+  bg: 'Натисни Enter в края на този ред и напиши /.',
+  en: 'Press Return at the end of this line and type /.',
+};
+
 /** A link: one line with an address already on some of its words. */
 export const LINK_BODY: Bilingual = {
   bg: 'Виж работата ни на [creativo.bg](https://creativo.bg) и ни пиши.',
@@ -189,7 +201,7 @@ export const OVER_BODY: Bilingual = {
   en: 'We are looking for a barber who loves a clean line and the talk in the chair. You work in a team of five.',
 };
 
-/** A long text: enough of it to scroll under the toolbar. */
+/** A long text: enough of it to scroll as a page does. */
 export const LONG_BODY: Bilingual = {
   bg: [
     'Търсим бръснар, който обича **чистата линия** и разговора на стола.',

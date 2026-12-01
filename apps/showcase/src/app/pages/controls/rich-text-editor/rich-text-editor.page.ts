@@ -40,7 +40,9 @@ import {
   PICTURE_ID,
   REFUSED_BODY,
   SHORT_LIMIT,
+  SLASH_BODY,
   STATE_BODY,
+  TOOLS_BODY,
   USAGE_BODY,
 } from './rich-text-editor.samples';
 
@@ -89,42 +91,16 @@ export class RichTextEditorPage {
    */
   private readonly samples = inject(SampleLanguage);
 
-  /** The element's pieces, found on the live element by selector. */
+  /**
+   * The element's pieces, found on the live element by selector. At rest
+   * the editor is its text and its counter: the tools and the «/» menu come
+   * only when there is something to act on, and have demos of their own.
+   */
   protected readonly anatomyParts: readonly ScAnatomyPart[] = [
-    {
-      target:
-        '.ui-rich-text-editor__tools > .ui-rich-text-editor__group:nth-child(1)',
-      label: 'Block tools',
-      note: 'Heading and subheading: what the block under the caret is.',
-    },
-    {
-      target:
-        '.ui-rich-text-editor__tools > .ui-rich-text-editor__group:nth-child(2)',
-      label: 'Run tools',
-      note: 'Bold and italic: how the selected words are set.',
-    },
-    {
-      target:
-        '.ui-rich-text-editor__tools > .ui-rich-text-editor__group:nth-child(3)',
-      label: 'Lists and quote',
-      note: 'A bulleted list, a numbered list and a quote.',
-    },
-    {
-      target:
-        '.ui-rich-text-editor__tools > .ui-rich-text-editor__group:nth-child(4)',
-      label: 'Link and picture',
-      note: 'The link button opens the address row. The picture button is there only with uiImageUpload.',
-    },
-    {
-      target: '.ui-rich-text-editor__history',
-      label: 'Undo and redo',
-      note: 'At the trailing edge of whichever row they land on.',
-    },
     {
       target: '.ui-rich-text-editor__surface',
       label: 'Text',
-      note: 'Set in the rich text’s own type. A press anywhere in the field lands in it.',
-      side: 'bottom',
+      note: 'Bare on the page it is written on, in the rich text’s own type: no frame, no fill, no standing toolbar. A press anywhere lands in it.',
       at: 0.2,
     },
     {
@@ -138,6 +114,10 @@ export class RichTextEditorPage {
   /** The keys the editing surface answers to. */
   protected readonly keys: readonly ScKey[] = [
     { keys: ['⌘ B', 'Ctrl B'], does: 'Set the selected words bold, or back.' },
+    {
+      keys: ['⌘ K', 'Ctrl K'],
+      does: 'Open the address row over the chosen words, or over the caret.',
+    },
     {
       keys: ['⌘ I', 'Ctrl I'],
       does: 'Set the selected words italic, or back.',
@@ -175,7 +155,35 @@ export class RichTextEditorPage {
     { keys: ['⌘ ⇧ Z', 'Ctrl Y'], does: 'Redo it.' },
     {
       keys: ['Tab', 'Shift Tab'],
-      does: 'Leave the text for the next or the previous control. The text is never a keyboard trap.',
+      does: 'Leave the text for the next or the previous control; with words chosen, the tools over them come next. While the / menu is open, Tab picks its row. The text is never a keyboard trap.',
+    },
+  ];
+
+  /** The keys of the «/» menu, while it is open. */
+  protected readonly slashKeys: readonly ScKey[] = [
+    {
+      keys: ['/'],
+      does: 'At the start of a line or after a space: open the menu at the /.',
+    },
+    {
+      keys: ['↓', '↑'],
+      does: 'Light the next or the previous row, round through the row that closes the menu.',
+    },
+    {
+      keys: ['Home', 'End'],
+      does: 'Light the first row, or the row that closes the menu.',
+    },
+    {
+      keys: ['Return', 'Tab'],
+      does: 'Pick the row in hand: the / and the words go, and the block is made.',
+    },
+    {
+      keys: ['Esc'],
+      does: 'Close the menu and leave the / and the words as text.',
+    },
+    {
+      keys: ['Space'],
+      does: 'Straight after the /, or once nothing matches: close the menu, the words being no command.',
     },
   ];
 
@@ -198,7 +206,7 @@ export class RichTextEditorPage {
     },
     {
       keys: ['Esc'],
-      does: 'Close the row and put the caret back in the text.',
+      does: 'Close the row and put the caret back in the text. A sheet around the editor stays.',
     },
   ];
 
@@ -219,6 +227,8 @@ export class RichTextEditorPage {
   );
 
   protected readonly linkBody = computed(() => this.said(LINK_BODY));
+  protected readonly toolsBody = computed(() => this.said(TOOLS_BODY));
+  protected readonly slashBody = computed(() => this.said(SLASH_BODY));
   protected readonly pictureBody = computed(() => this.said(PICTURE_BODY));
   protected readonly refusedBody = computed(() => this.said(REFUSED_BODY));
   protected readonly stateBody = computed(() => this.said(STATE_BODY));

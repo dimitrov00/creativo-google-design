@@ -33,7 +33,7 @@
 }
 
 /* A figure centres its sample and its words. An editor is read from its
-   leading edge, on a rail wide enough for most of its toolbar. */
+   leading edge, on a rail wide enough for a line of its text. */
 sc-figures {
   --sc-figure-min: 18rem;
 }
@@ -44,7 +44,7 @@ sc-figures {
   text-align: start;
 }
 
-/* A frame shorter than the text, so the text scrolls under the toolbar. */
+/* A frame shorter than the text, so the text scrolls as a page does. */
 .rich-text-editor__window {
   --ui-scroll-column-max-block-size: 22rem;
 }

@@ -2324,7 +2324,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     purpose:
       "The editor a description is written in, Notion's way: a bare page, tools over the selection, a «/» menu of blocks, as Markdown.",
     swiftUI:
-      '`TextEditor` over an `AttributedString`, with a formatting toolbar',
+      '`TextEditor` over an `AttributedString` with a keyboard `.toolbar`',
     aliases: [
       'rich text editor',
       'wysiwyg',

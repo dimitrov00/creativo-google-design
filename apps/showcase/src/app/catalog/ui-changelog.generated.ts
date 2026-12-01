@@ -128,6 +128,16 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-01',
       subject:
+        'chore: merge the Notion-look rich text editor into the showcase branch',
+    },
+    {
+      date: '2026-12-01',
+      subject:
+        "feat(ui): the rich text editor takes Notion's look — a bare page, tools over the selection, a sectioned «/» menu",
+    },
+    {
+      date: '2026-12-01',
+      subject:
         'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
     },
     {
@@ -154,16 +164,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-09',
       subject:
         'feat(analytics): page dots, larger pills, sectioned scope menu, list-fill cards',
-    },
-    {
-      date: '2026-11-09',
-      subject:
-        'feat(analytics): the scope pill leads with a disc, and several shops read «Всички салони»',
-    },
-    {
-      date: '2026-09-24',
-      subject:
-        'feat(ui): the icon and logo registry — inline SVG from a pinned Material revision, a manifest seam, lint guards; the ligature font is gone',
     },
   ],
   'libs/ui/controls/src/lib/choice-tiles/choice-tiles.ts': [
@@ -619,6 +619,21 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/controls/src/lib/rich-text-editor/rich-text-editor.ts': [
+    {
+      date: '2026-12-01',
+      subject:
+        "docs(ui): the rich text editor's SwiftUI match is a TextEditor with a keyboard toolbar, no standing one",
+    },
+    {
+      date: '2026-12-01',
+      subject:
+        "feat(ui): the rich text editor takes Notion's look — a bare page, tools over the selection, a sectioned «/» menu",
+    },
+    {
+      date: '2026-12-01',
+      subject:
+        'feat(ui): the rich text editor opens a «/» menu of the blocks it makes',
+    },
     {
       date: '2026-11-30',
       subject:
@@ -1663,6 +1678,21 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-01',
       subject:
+        'chore: merge the Notion-look rich text editor into the showcase branch',
+    },
+    {
+      date: '2026-12-01',
+      subject:
+        "feat(ui): the rich text editor takes Notion's look — a bare page, tools over the selection, a sectioned «/» menu",
+    },
+    {
+      date: '2026-12-01',
+      subject:
+        'feat(ui): the rich text editor opens a «/» menu of the blocks it makes',
+    },
+    {
+      date: '2026-12-01',
+      subject:
         'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
     },
     {
@@ -1683,21 +1713,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-10-07',
       subject:
         'feat(ui): the accent law and the client-card design language — one orange, words are ink',
-    },
-    {
-      date: '2026-09-24',
-      subject:
-        "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
-    },
-    {
-      date: '2026-09-11',
-      subject:
-        "feat(staff): the bill ladder, the settled head and dock, the frame's focus; menus and toasts rebuilt",
-    },
-    {
-      date: '2026-09-10',
-      subject:
-        'feat(ui): fields with units, choice menus with details, menus in the top layer, tabular figures',
     },
   ],
   'libs/ui/patterns/src/lib/metric/metric.ts': [
