@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -396,5 +398,56 @@ describe('UiSearchField', () => {
       expect(fixture.componentInstance.escaped).toBe(1);
       expect(open.defaultPrevented).toBe(true);
     });
+  });
+});
+
+/*
+ * THE TARGETS OF A FIELD WITH TOKENS, READ FROM THE STYLESHEET (jsdom lays
+ * nothing out). Its row rides the chips' rung, 36, inside a 44 frame.
+ */
+describe('search-field.css', () => {
+  const css = readFileSync(resolve(__dirname, 'search-field.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\(\s/g, '(')
+    .replace(/\s\)/g, ')');
+
+  function rule(selector: string): string {
+    const start = css.indexOf(`${selector} {`);
+    if (start < 0) throw new Error(`no rule «${selector}» in search-field.css`);
+    return css
+      .slice(css.indexOf('{', start) + 1, css.indexOf('}', start))
+      .trim();
+  }
+
+  it('reaches the 44 floor from the small rung', () => {
+    expect(rule('.ui-search-field')).toContain(
+      '--ui-search-field-slop: calc((var(--control-size-small) - var(--control-size-regular)) / 2);',
+    );
+  });
+
+  it('extends a token above and below, never toward its neighbour', () => {
+    expect(rule('.ui-search-field__token::before')).toBe(
+      "content: ''; position: absolute; inset: var(--ui-search-field-slop) 0;",
+    );
+  });
+
+  it('extends the clear on every side, inside the frame', () => {
+    expect(
+      rule('.ui-search-field[data-has-tokens] .ui-search-field__clear::before'),
+    ).toBe(
+      "content: ''; position: absolute; inset: var(--ui-search-field-slop);",
+    );
+    expect(
+      rule('.ui-search-field[data-has-tokens] .ui-search-field__clear'),
+    ).toContain('position: relative;');
+  });
+
+  it('makes the bare input the regular control tall without growing its row', () => {
+    const native = rule(
+      '.ui-search-field[data-has-tokens] .ui-search-field__native',
+    );
+    expect(native).toContain('min-block-size: var(--control-size-regular);');
+    expect(native).toContain('margin-block: var(--ui-search-field-slop);');
   });
 });

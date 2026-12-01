@@ -1,40 +1,126 @@
 <sc-page scTitle="Text Field">
   <ng-container scLede>
-    ≙ SwiftUI <code>TextField</code> — and <code>TextEditor</code> in its
-    multiline form. One directive on native
+    Matches SwiftUI's <code>TextField</code>, and <code>TextEditor</code> in its
+    multiline form. It is one directive on native
     <code>input[uiTextField] / textarea[uiTextField]</code> elements, so labels,
     autofill and validation semantics stay native.
   </ng-container>
 
+  <sc-anatomy
+    scHero
+    [scParts]="anatomyParts"
+    [scMeasures]="anatomyMeasures"
+    [scZoom]="2"
+    scWidth="14rem"
+  >
+    <input uiTextField placeholder="Your name" aria-label="Your name" />
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Name every field with a label.">
+        A placeholder is a hint, not a name: it disappears on the first
+        keystroke and many screen readers never read it. Wrap the field in a
+        <code>label</code>, or give it <code>aria-label</code> where the design
+        has no room for words.
+      </sc-practice>
+      <sc-practice scLead="Put uiTextField on a native input or textarea.">
+        It is one directive on <code>input[uiTextField]</code> and
+        <code>textarea[uiTextField]</code>, so labels, autofill and validation
+        semantics stay native.
+      </sc-practice>
+      <sc-practice scLead="Mark a wrong value with uiInvalid.">
+        <code>uiInvalid</code> stamps <code>aria-invalid</code> alongside the
+        destructive ring.
+      </sc-practice>
+      <sc-practice scLead="Disable with the native attribute.">
+        The field is a native element, so <code>disabled</code> is the native
+        attribute.
+      </sc-practice>
+      <sc-practice
+        scLead="Reach for a dedicated field when the text is not free text."
+      >
+        A search is <code>ui-search-field</code>, a figure with a unit is
+        <code>ui-unit-field</code>, a code is <code>ui-code-field</code> and a
+        phone number is <code>ui-phone-field</code>.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
+
+  <sc-demo scTitle="Label and message">
+    <ng-container scAbout>
+      A field is named by a native <code>label</code> around it, never by its
+      placeholder, which is gone as soon as someone types. An error is said in
+      words under the field and tied to it with <code>aria-describedby</code>;
+      <code>uiInvalid</code> pairs the ring with <code>aria-invalid</code>.
+    </ng-container>
+    <ui-stack uiSpacing="comfortable" uiAlignment="leading">
+      <label class="text-field__labelled">
+        <ui-stack uiSpacing="tight">
+          <span uiText uiFont="footnote">Name</span>
+          <input
+            uiTextField
+            type="text"
+            autocomplete="given-name"
+            class="text-field__control"
+          />
+        </ui-stack>
+      </label>
+      <label class="text-field__labelled">
+        <ui-stack uiSpacing="tight">
+          <span uiText uiFont="footnote">Email</span>
+          <input
+            uiTextField
+            type="email"
+            inputmode="email"
+            autocomplete="email"
+            value="ivan@"
+            [uiInvalid]="true"
+            aria-describedby="text-field-email-message"
+            class="text-field__control"
+          />
+          <span
+            uiText
+            uiFont="footnote"
+            uiForegroundStyle="secondary"
+            id="text-field-email-message"
+            >Enter the whole address, like ivan@example.com.</span
+          >
+        </ui-stack>
+      </label>
+    </ui-stack>
+  </sc-demo>
+
   <sc-demo scTitle="Sizes">
     <ng-container scAbout>
-      ≙ <code>.controlSize(_:)</code> — the same 36 / 44 / 52 ladder as every
-      other control.
+      Matches <code>.controlSize(_:)</code>: the same 36 / 44 / 52 ladder as
+      every other control.
     </ng-container>
-    <ui-flow uiSpacing="comfortable" uiAlignment="trailing">
+    <sc-figures>
       @for (size of sizes; track size) {
-      <ui-stack uiSpacing="tight" uiAlignment="leading">
+      <sc-figure
+        [scCaption]="size | titlecase"
+        [scCode]="'uiControlSize=&quot;' + size + '&quot;'"
+      >
         <input
           uiTextField
           [uiControlSize]="size"
           placeholder="Your name"
+          aria-label="Your name"
           class="text-field__control"
         />
-        <p uiText [uiFont]="'caption'" class="text-field__mono">
-          controlSize={{ size }}
-        </p>
-      </ui-stack>
+      </sc-figure>
       }
-    </ui-flow>
+    </sc-figures>
   </sc-demo>
 
   <sc-demo scTitle="Invalid & disabled">
     <ng-container scAbout>
       <code>uiInvalid</code> stamps <code>aria-invalid</code> alongside the
-      destructive ring; disabled is the NATIVE attribute.
+      destructive ring. Disabled is the native attribute.
     </ng-container>
-    <ui-flow uiSpacing="comfortable" uiAlignment="trailing">
-      <ui-stack uiSpacing="tight" uiAlignment="leading">
+    <sc-figures>
+      <sc-figure scCaption="Invalid" scCode='[uiInvalid]="true"'>
         <input
           uiTextField
           [uiInvalid]="true"
@@ -42,53 +128,48 @@
           aria-label="Email"
           class="text-field__control"
         />
-        <p uiText [uiFont]="'caption'" class="text-field__mono">
-          uiInvalid=true
-        </p>
-      </ui-stack>
-      <ui-stack uiSpacing="tight" uiAlignment="leading">
+      </sc-figure>
+      <sc-figure scCaption="Disabled" scCode="disabled">
         <input
           uiTextField
           placeholder="Your name"
           disabled
           class="text-field__control"
         />
-        <p uiText [uiFont]="'caption'" class="text-field__mono">disabled</p>
-      </ui-stack>
-      <ui-stack uiSpacing="tight" uiAlignment="leading">
+      </sc-figure>
+      <sc-figure scCaption="Disabled textarea" scCode="textarea · disabled">
         <textarea
           uiTextField
           placeholder="Notes"
+          aria-label="Notes"
           disabled
           class="text-field__control"
         ></textarea>
-        <p uiText [uiFont]="'caption'" class="text-field__mono">
-          textarea · disabled
-        </p>
-      </ui-stack>
-    </ui-flow>
+      </sc-figure>
+    </sc-figures>
   </sc-demo>
 
   <sc-demo scTitle="Multiline">
     <ng-container scAbout>
-      <code>textarea[uiTextField]</code> ≙ <code>TextEditor</code> — opens at 2×
-      its tier's min height, so the ladder must visibly step: large &gt; regular
-      &gt; small.
+      <code>textarea[uiTextField]</code> matches <code>TextEditor</code>. It
+      opens at 2× its tier's min height, so the ladder must visibly step: large
+      &gt; regular &gt; small.
     </ng-container>
-    <ui-flow uiSpacing="comfortable" uiAlignment="trailing">
+    <sc-figures>
       @for (size of sizes; track size) {
-      <ui-stack uiSpacing="tight" uiAlignment="leading">
+      <sc-figure
+        [scCaption]="'Textarea, ' + size"
+        [scCode]="'textarea · uiControlSize=&quot;' + size + '&quot;'"
+      >
         <textarea
           uiTextField
           [uiControlSize]="size"
           placeholder="Notes for your stylist"
+          aria-label="Notes for your stylist"
           class="text-field__control"
         ></textarea>
-        <p uiText [uiFont]="'caption'" class="text-field__mono">
-          textarea · controlSize={{ size }}
-        </p>
-      </ui-stack>
+      </sc-figure>
       }
-    </ui-flow>
+    </sc-figures>
   </sc-demo>
 </sc-page>

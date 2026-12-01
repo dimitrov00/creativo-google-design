@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
@@ -54,5 +56,60 @@ describe('UiSwitch', () => {
     fixture.detectChanges();
 
     expect(host.on()).toBe(false);
+    // Natively disabled: what the dimming and the gated press both read.
+    expect(button.disabled).toBe(true);
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+  });
+});
+
+/*
+ * THE STATES AND THE TARGET, READ FROM THE STYLESHEET (jsdom has no pointer
+ * and cascades no layers).
+ */
+describe('switch.css', () => {
+  const css = readFileSync(resolve(__dirname, 'switch.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\(\s/g, '(')
+    .replace(/\s\)/g, ')');
+
+  function rule(selector: string): string {
+    const start = css.indexOf(`${selector} {`);
+    if (start < 0) throw new Error(`no rule «${selector}» in switch.css`);
+    return css
+      .slice(css.indexOf('{', start) + 1, css.indexOf('}', start))
+      .trim();
+  }
+
+  it('dims a switch that cannot be flipped', () => {
+    expect(rule('.ui-switch:disabled')).toBe(
+      'opacity: var(--sys-opacity-disabled);',
+    );
+  });
+
+  it('answers a tap across the 44 floor without growing the track', () => {
+    expect(rule('.ui-switch::before')).toBe(
+      "content: ''; position: absolute; inset: calc((var(--ui-switch-track-block) - var(--control-size-regular)) / 2) 0;",
+    );
+  });
+
+  it('shows a press, and only on a switch that can be flipped', () => {
+    expect(rule('.ui-switch:active:not(:disabled)::after')).toContain(
+      'background: var(--sys-state-layer-press);',
+    );
+    expect(rule('.ui-switch:active:not(:disabled)')).toBe(
+      'transform: scale(var(--sys-press-scale-control));',
+    );
+    // No hover tier, so nothing here needs the hover query.
+    expect(css).not.toContain(':hover');
+  });
+
+  it('sends the knob the other way right-to-left', () => {
+    expect(rule('.ui-switch[data-on] .ui-switch__knob')).toBe(
+      'transform: translateX(calc(var(--ui-switch-track-inline) - var(--ui-switch-track-block)));',
+    );
+    expect(rule('.ui-switch[data-on]:dir(rtl) .ui-switch__knob')).toBe(
+      'transform: translateX(calc(var(--ui-switch-track-block) - var(--ui-switch-track-inline)));',
+    );
   });
 });

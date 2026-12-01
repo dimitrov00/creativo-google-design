@@ -1,0 +1,238 @@
+<sc-page scTitle="Detent sheet">
+  <ng-container scLede>
+    <code>ui-detent-sheet</code> is a bottom panel that is not modal. It rests
+    at set heights, is dragged between them, and shares the screen with what is
+    behind it, which stays usable. It matches SwiftUI's <code>.sheet</code> with
+    <code>.presentationDetents</code> and
+    <code>.presentationBackgroundInteraction(.enabled)</code>. The canonical
+    case is a map: the sheet holds the list, the map holds the same places, and
+    the sheet's height says which of the two the person is working with. A sheet
+    that interrupts and needs an answer before the person continues is the modal
+    <code>ui-modal-sheet</code>.
+  </ng-container>
+
+  <sc-anatomy scHero [scParts]="anatomyParts" [scZoom]="1" scWidth="20rem">
+    <div class="detent-sheet-page__pane detent-sheet-page__pane--diagram">
+      <ui-detent-sheet uiDetent="medium" uiHandleLabel="Resize the list">
+        <p uiHeader uiText uiFont="title2">Which shop?</p>
+        <ui-list-group>
+          <ui-list-row uiSize="regular">Center</ui-list-row>
+          <ui-list-row uiSize="regular">Mladost</ui-list-row>
+          <ui-list-row uiSize="regular">Old Town</ui-list-row>
+        </ui-list-group>
+      </ui-detent-sheet>
+    </div>
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Use it when the sheet shares the screen.">
+        It has no scrim and no focus trap, and everything behind it stays
+        interactive and focusable. That makes it wrong for anything that needs
+        an answer before the person continues: a sheet that interrupts is
+        <code>ui-modal-sheet</code>.
+      </sc-practice>
+      <sc-practice scLead="Give it a positioned container with a real height.">
+        The sheet positions itself against its container, not the viewport, so
+        it works in a map pane and on a whole page alike. The container is
+        <code>position: relative</code> and has a height of its own.
+      </sc-practice>
+      <sc-practice scLead="Put the title in the header.">
+        Content marked <code>uiHeader</code> joins the handle in the grab area,
+        so the whole strip drags the sheet and nobody has to aim for the handle.
+      </sc-practice>
+      <sc-practice scLead="Expect a drag on the list to move the sheet.">
+        Below the tallest detent a drag anywhere in the sheet, the list
+        included, moves the sheet, and a wheel or trackpad scroll grows it when
+        there is more to show. The content scrolls only once the sheet is fully
+        up, and a downward drag from a list already at its top hands the gesture
+        back to the sheet. A row under the finger still takes its press: a
+        gesture becomes a drag only after it has travelled.
+      </sc-practice>
+      <sc-practice scLead="Name the handle.">
+        The handle is a real button, so the sheet is operable from the keyboard
+        and named to assistive technology. <code>uiHandleLabel</code> is its
+        accessible name.
+      </sc-practice>
+      <sc-practice scLead="Inset what is behind by the sheet's height.">
+        <code>UI_DETENT_FRACTION</code> is the share of the container each
+        detent reveals: 0.2, 0.48 and 0.92. Content behind the sheet reads the
+        same table, so a map insets its camera by what is covered and does not
+        centre its subject under the sheet.
+      </sc-practice>
+      <sc-practice scLead="Reserve room for a bar that floats over the sheet.">
+        <code>--ui-detent-sheet-bottom-inset</code> adds that much padding under
+        the content. Without it the last row sits under the bar and looks
+        pressable when it is not.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
+
+  <sc-demo scTitle="Usage">
+    <ng-container scAbout>
+      The pane is the positioned container, and what stands behind the sheet
+      stays usable: the chips and the rows pick the same shop.
+      <code>uiDetent</code> is a two-way model, so a drag, a press on the handle
+      or the owner sets the height, and it starts at <code>medium</code>. A
+      quick flick goes to the next detent in its direction, and a slow drag
+      settles on the nearest one. With reduced motion the sheet changes height
+      without the travel.
+    </ng-container>
+    <ui-stack uiSpacing="compact" uiAlignment="stretch">
+      <div class="detent-sheet-page__pane">
+        <ui-flow
+          uiSpacing="tight"
+          role="group"
+          aria-label="Shops"
+          class="detent-sheet-page__behind"
+        >
+          @for (place of places; track place.id) {
+          <button
+            type="button"
+            uiChip
+            [uiSelected]="shop() === place.id"
+            (click)="shop.set(place.id)"
+          >
+            {{ place.name }}
+          </button>
+          }
+        </ui-flow>
+        <ui-detent-sheet [(uiDetent)]="detent" uiHandleLabel="Resize the list">
+          <h3 uiHeader uiText uiFont="title2">Which shop?</h3>
+          <ui-list-group aria-label="Which shop?">
+            @for (row of rows; track row.id) {
+            <button
+              type="button"
+              uiListRow
+              [uiInteractive]="true"
+              [uiSelected]="shop() === row.id"
+              [attr.aria-pressed]="shop() === row.id"
+              (click)="shop.set(row.id)"
+            >
+              <ui-icon uiLeading [uiName]="row.icon" />
+              <ui-stack uiSpacing="none">
+                <span uiText uiFont="body">{{ row.name }}</span>
+                @if (row.detail; as detail) {
+                <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+                  >{{ detail }}</span
+                >
+                }
+              </ui-stack>
+            </button>
+            }
+          </ui-list-group>
+        </ui-detent-sheet>
+      </div>
+      <p scCaption scLive>
+        uiDetent="{{ detent() }}" · covers {{ covered() }}% of the pane ·
+        shop={{ shop() }}
+      </p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="Detents">
+    <ng-container scAbout>
+      <code>uiDetents</code> says which heights the sheet may rest at, in any
+      order. <code>small</code> is the peek, enough for the handle and a line of
+      content. <code>medium</code> is the working height. <code>large</code> is
+      for reading the list, and is where the content takes over scrolling. The
+      sheet is as tall as the tallest detent it is allowed, and a press on the
+      handle steps up one detent and wraps back down from the top. With none
+      given, all three are allowed.
+    </ng-container>
+    <ui-stack uiSpacing="compact" uiAlignment="stretch">
+      <div class="detent-sheet-page__pane">
+        <ui-detent-sheet
+          [uiDetents]="['small', 'large']"
+          [(uiDetent)]="peek"
+          uiHandleLabel="Resize the list"
+        >
+          <h3 uiHeader uiText uiFont="title2">Which shop?</h3>
+          <ui-list-group>
+            <ui-list-row uiSize="regular">Center</ui-list-row>
+            <ui-list-row uiSize="regular">Mladost</ui-list-row>
+            <ui-list-row uiSize="regular">Old Town</ui-list-row>
+          </ui-list-group>
+        </ui-detent-sheet>
+      </div>
+      <p scCaption scLive>
+        uiDetents=['small', 'large'] · uiDetent="{{ peek() }}"
+      </p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="A bar over the sheet">
+    <ng-container scAbout>
+      A bar that floats over the sheet is a
+      <code>ui-page-action-bar</code> pinned to the same pane with
+      <code>uiAnchor="pane"</code>, so its action is reachable at every detent.
+      The owner reserves the bar's height on the sheet through
+      <code>--ui-detent-sheet-bottom-inset</code>, and tells the bar the sheet's
+      surface through <code>--ui-action-bar-scrim</code>, so its fade starts
+      from the colour under it. Raise the sheet and scroll the list to its end:
+      the last row clears the bar.
+    </ng-container>
+    <ui-stack uiSpacing="compact" uiAlignment="stretch">
+      <div class="detent-sheet-page__pane detent-sheet-page__pane--docked">
+        <ui-detent-sheet
+          [uiDetents]="['medium', 'large']"
+          [(uiDetent)]="docked"
+          uiHandleLabel="Resize the list"
+        >
+          <h3 uiHeader uiText uiFont="title2">Services</h3>
+          <!-- Rows a person picks, as on the booking step that docks this
+               sheet: each is a stop for the keyboard, so the list can be
+               reached and scrolled without a pointer. -->
+          <ui-list-group aria-label="Services">
+            @for (service of services; track service.name) {
+            <button
+              type="button"
+              uiListRow
+              uiSize="regular"
+              [uiInteractive]="true"
+              [uiSelected]="picked() === service.name"
+              [attr.aria-pressed]="picked() === service.name"
+              (click)="picked.set(service.name)"
+            >
+              {{ service.name }}
+              <span
+                uiTrailing
+                uiText
+                uiFont="callout"
+                uiForegroundStyle="secondary"
+                >{{ service.duration }}</span
+              >
+            </button>
+            }
+          </ui-list-group>
+        </ui-detent-sheet>
+        <ui-page-action-bar uiAnchor="pane">
+          <button
+            type="button"
+            uiButton
+            uiButtonStyle="borderedProminent"
+            uiControlSize="large"
+            (click)="continued.set(continued() + 1)"
+          >
+            Continue
+          </button>
+        </ui-page-action-bar>
+      </div>
+      <p scCaption scLive>
+        uiDetent="{{ docked() }}" · picked: {{ picked() ?? 'none' }} ·
+        continued: {{ continued() }}
+      </p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-section scTitle="Keyboard">
+    <ng-container scAbout>
+      The handle is a native button across the sheet's top edge. It is named by
+      <code>uiHandleLabel</code>, says <code>aria-expanded</code> while the
+      sheet is at <code>large</code>, and draws the focus ring on its grip. The
+      sheet is not modal, so focus is never trapped in it: what is behind stays
+      in the tab order.
+    </ng-container>
+    <sc-keys [scKeys]="keys" scLabel="Detent sheet keys" />
+  </sc-section>
+</sc-page>

@@ -81,9 +81,13 @@
     caret-color: var(--sys-color-accent);
   }
 
-  /* Muted, not blank: the shape of the answer before the answer. */
+  /* Muted, not blank: the shape of the answer before the answer. The
+     secondary ink, every other field's placeholder ink and the unit's
+     beside it: the tertiary label is 2.85:1 on a light page, under the 3:1
+     even a figure this large owes. It still cannot pass for a typed sum,
+     which is the primary ink. */
   .ui-amount-field__native::placeholder {
-    color: var(--sys-color-tertiary-label);
+    color: var(--sys-color-secondary-label);
     opacity: 1;
   }
 

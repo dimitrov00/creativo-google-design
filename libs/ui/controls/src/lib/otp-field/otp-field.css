@@ -39,20 +39,25 @@
     border-color: var(--sys-color-destructive);
   }
 
-  /* Locked (uiDisabled — e.g. auth's auto-verify "checking" state):
-     native attribute at the house disabled opacity, like ui-text-field. */
+  /* Locked (uiDisabled — e.g. auth's auto-verify "checking" state): the
+     HOST carries the house dimming, once (`[data-disabled]`, modifiers.css).
+     A slot that dimmed as well read at 0.4 of 0.4. The slot says 1 rather
+     than nothing, because iOS Safari's own sheet dims a disabled input and
+     would bring the second dimming back. */
   .ui-otp-field__slot:disabled {
-    opacity: var(--sys-opacity-disabled);
+    opacity: 1;
   }
 
   /* Accepted (uiAccepted — the code was right): the accent ring on every
      slot, at full ink even while locked, so the success beat reads as the
-     field lighting up rather than greying out. */
+     field lighting up rather than greying out. The host's own dimming is
+     what is lifted: this selector outweighs the shared `[data-disabled]`
+     wherever that rule sits in the layer. */
   .ui-otp-field[data-accepted] .ui-otp-field__slot {
     border-color: var(--sys-color-accent);
   }
 
-  .ui-otp-field[data-accepted] .ui-otp-field__slot:disabled {
+  .ui-otp-field[data-accepted][data-disabled] {
     opacity: 1;
   }
 

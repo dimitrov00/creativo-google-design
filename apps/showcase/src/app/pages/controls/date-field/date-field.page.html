@@ -1,19 +1,54 @@
 <sc-page scTitle="Date Field">
   <ng-container scLede>
-    <code>ui-date-field</code> — segmented calendar-date entry: the GOV.UK
-    date-input skeleton (fieldset + legend, three individually labeled numeric
-    inputs, <code>autocomplete="bday-*"</code>) wearing
-    <code>ui-otp-field</code>'s slot language. Auto-advance fires only on a
-    complete segment, Backspace in an empty one moves back, and a pasted
-    <code>DD.MM.YYYY</code>/<code>DDMMYYYY</code> distributes.
+    <code>ui-date-field</code> follows the GOV.UK date-input skeleton: a
+    fieldset and legend, three individually labeled numeric inputs and
+    <code>autocomplete="bday-*"</code>. It sits on the same surface and border
+    as the text fields beside it, not <code>ui-otp-field</code>'s mono slots.
+    Focus auto-advances only on a complete segment, Backspace in an empty one
+    moves back, and a pasted <code>DD.MM.YYYY</code> or
+    <code>DDMMYYYY</code> distributes.
   </ng-container>
+
+  <sc-anatomy
+    scHero
+    [scParts]="anatomyParts"
+    [scMeasures]="anatomyMeasures"
+    [scZoom]="1.5"
+  >
+    <ui-date-field label="Birthday" hint="For birthday surprises." />
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Decide in the consumer whether the date is real.">
+        <code>value</code> is non-null only while all three segments are
+        complete. Whether those parts form a real calendar date is the
+        consumer's call, reported back through <code>error</code>.
+      </sc-practice>
+      <sc-practice scLead="Validate on blur, never per keystroke.">
+        <code>uiBlurred</code> fires when focus leaves the whole group.
+      </sc-practice>
+      <sc-practice
+        scLead="Pass the order, labels and placeholders for the locale."
+      >
+        Locales differ, so the segment order, labels and placeholders are inputs
+        and only the English defaults are built in.
+      </sc-practice>
+      <sc-practice
+        scLead="Reach for ui-date-pill or ui-date-row when the date is picked from a calendar."
+      >
+        <code>ui-date-field</code> is for dates people know by heart, such as a
+        birthday.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
 
   <sc-demo scTitle="States">
     <ng-container scAbout>
-      Live fields — type or paste into them. <code>value</code> is
+      Type or paste into the live fields. <code>value</code> is
       <code>{{ '{' }}day, month, year{{ '}' }} | null</code>, non-null only
-      while all three segments are complete; whether they form a REAL date is
-      the consumer's domain VO, reported back through <code>error</code>.
+      while all three segments are complete. Whether they form a real date is
+      the consumer's domain rule, reported back through <code>error</code>.
     </ng-container>
     <ui-flow uiSpacing="comfortable" uiAlignment="trailing">
       <ui-stack uiAxis="vertical" uiSpacing="compact" uiAlignment="leading">
@@ -23,9 +58,7 @@
           [value]="defaultValue()"
           (valueChange)="defaultValue.set($event)"
         />
-        <p uiText [uiFont]="'caption'" class="date-field__mono">
-          value={{ format(defaultValue()) }}
-        </p>
+        <p scCaption scLive>value={{ format(defaultValue()) }}</p>
       </ui-stack>
       <ui-stack uiAxis="vertical" uiSpacing="compact" uiAlignment="leading">
         <ui-date-field
@@ -33,9 +66,7 @@
           [value]="filledValue()"
           (valueChange)="filledValue.set($event)"
         />
-        <p uiText [uiFont]="'caption'" class="date-field__mono">
-          value={{ format(filledValue()) }}
-        </p>
+        <p scCaption scLive>value={{ format(filledValue()) }}</p>
       </ui-stack>
       <ui-stack uiAxis="vertical" uiSpacing="compact" uiAlignment="leading">
         <ui-date-field
@@ -44,20 +75,18 @@
           [value]="invalidValue()"
           (valueChange)="invalidValue.set($event)"
         />
-        <p uiText [uiFont]="'caption'" class="date-field__mono">
-          error="…" (consumer-decided)
-        </p>
+        <p scCaption>error="…" (consumer-decided)</p>
       </ui-stack>
     </ui-flow>
   </sc-demo>
 
   <sc-demo scTitle="Localized chrome">
     <ng-container scAbout>
-      Segment order, labels and placeholders are inputs — locales differ, so the
-      DS hardcodes nothing (English defaults only, same policy as the phone
-      picker chrome).
+      Segment order, labels and placeholders are inputs, because locales differ.
+      Only English defaults are built in, the same policy as the phone picker
+      chrome.
     </ng-container>
-    <ui-flow uiSpacing="comfortable" uiAlignment="trailing">
+    <ui-flow uiSpacing="comfortable" uiAlignment="trailing" data-sc-verbatim>
       <ui-stack uiAxis="vertical" uiSpacing="compact" uiAlignment="leading">
         <ui-date-field
           label="Дата на раждане (по избор)"
@@ -71,9 +100,7 @@
           [value]="bgValue()"
           (valueChange)="bgValue.set($event)"
         />
-        <p uiText [uiFont]="'caption'" class="date-field__mono">
-          dayLabel="Ден" · placeholders ДД/ММ/ГГГГ
-        </p>
+        <p scCaption>dayLabel="Ден" · placeholders ДД/ММ/ГГГГ</p>
       </ui-stack>
     </ui-flow>
   </sc-demo>

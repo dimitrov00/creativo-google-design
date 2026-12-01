@@ -1,0 +1,225 @@
+<sc-page scTitle="Amount field">
+  <ng-container scLede>
+    <code>ui-amount-field</code> is one sum, written large: the figure in the
+    centre at the large-title size, its unit a role quieter beside it, and a − /
+    + pair that steps it by a fixed amount. A tap on the figure opens the
+    keypad. It has no SwiftUI counterpart. The value is money in minor units, or
+    a whole count such as a percent, and both steps and typed figures are
+    clamped to its range. A figure in a row of a form is
+    <code>ui-unit-field</code>, a count of things is
+    <code>ui-count-stepper</code> and a value on a range is
+    <code>ui-slider</code>.
+  </ng-container>
+
+  <sc-anatomy
+    scHero
+    [scParts]="anatomyParts"
+    [scMeasures]="anatomyMeasures"
+    [scZoom]="1.5"
+  >
+    <ui-amount-field
+      uiUnit="€"
+      uiReserve="00,00"
+      uiLabel="Other amount"
+      [uiValue]="550"
+      [uiStep]="50"
+      [uiDecreaseLabel]="less()"
+      [uiIncreaseLabel]="more()"
+    />
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Use it when one sum is the screen.">
+        The figure is the answer the page asks for, so it is written large and
+        centred. A figure that is one row of a form is
+        <code>ui-unit-field</code>.
+      </sc-practice>
+      <sc-practice scLead="Give and take the sum in minor units.">
+        <code>uiValue</code> is the owner's number, <code>550</code> for 5,50,
+        or <code>null</code> for none. <code>uiValueChange</code> answers with a
+        number, or <code>null</code> when the field was emptied. The field
+        formats and parses its own figure, and exports
+        <code>formatAmountFigure</code> and <code>parseAmountFigure</code> for
+        the owner's own lines.
+      </sc-practice>
+      <sc-practice scLead="Set the range and let the field clamp.">
+        Steps and typed figures are held inside <code>uiMin</code> and
+        <code>uiMax</code>. A hand that writes past the ceiling sees the figure
+        snap to it: the snap is the message, so nothing has to be refused in
+        words.
+      </sc-practice>
+      <sc-practice scLead="Reserve the widest figure you expect.">
+        <code>uiReserve</code> names a figure, such as <code>00,00</code>, whose
+        width the cell always keeps. The live figure stays centred in it and the
+        pair stays put as digits come and go, so a thumb that taps + never
+        chases the button.
+      </sc-practice>
+      <sc-practice scLead="Show the shape of the answer before the answer.">
+        An empty field reads a muted zero, never a blank. The zero is the
+        secondary ink, so it cannot pass for a typed sum, which is the primary
+        ink.
+      </sc-practice>
+      <sc-practice scLead="Word what the field asks, and both steps.">
+        <code>uiLabel</code> names the group and the input, and the unit
+        describes the input. <code>uiDecreaseLabel</code> and
+        <code>uiIncreaseLabel</code> name each step in the page's own words.
+      </sc-practice>
+      <sc-practice scLead="Leave the figure unframed.">
+        A figure written large is its own focus: the accent caret blinks in it
+        and the keypad rises. A box drawn round it reads as a field, which it is
+        not. The − / + pair keeps the focus ring for a keyboard.
+      </sc-practice>
+      <sc-practice scLead="Compose the space around it.">
+        The three parts are one centred cluster and the control owns no space
+        around itself. The page places it.
+      </sc-practice>
+      <sc-practice scLead="Answer Return with the page's own action.">
+        <code>uiSubmit</code> is Return on the figure. The engine commits the
+        figure a beat after it, so an owner that acts on Return must not read
+        that commit as new typing.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
+
+  <sc-demo scTitle="Usage">
+    <ng-container scAbout>
+      A tip that is not one of the offered tiles. The page holds the sum in
+      minor units and writes back what <code>(uiValueChange)</code> reports: a
+      press of − or + moves it by <code>uiStep</code>, here 50, a half-euro
+      coin, and a typed figure commits on Return, on the keyboard's Done or when
+      the field is left. An emptied field reports <code>null</code>.
+      <code>uiReserve="00,00"</code> keeps the pair still under a hundred.
+    </ng-container>
+    <ui-stack uiSpacing="comfortable" uiAlignment="center">
+      <ui-amount-field
+        uiUnit="€"
+        uiReserve="00,00"
+        uiLabel="Other amount"
+        [uiValue]="tip()"
+        [uiStep]="50"
+        [uiDecreaseLabel]="less()"
+        [uiIncreaseLabel]="more()"
+        (uiValueChange)="tip.set($event)"
+      />
+      <p scCaption scLive>uiValue={{ tip() ?? 'null' }}</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="A floor and a ceiling">
+    <ng-container scAbout>
+      A discount cannot pass the bill, here 28,00. Type 40 and the figure snaps
+      to the ceiling when it is committed. At either end the step that would
+      pass it is disabled. <code>uiMin</code> is 0 unless the owner says
+      otherwise, and with no <code>uiMax</code> there is no ceiling.
+    </ng-container>
+    <ui-stack uiSpacing="comfortable" uiAlignment="center">
+      <ui-amount-field
+        uiUnit="€"
+        uiReserve="00,00"
+        uiLabel="Amount"
+        [uiValue]="discount()"
+        [uiMin]="0"
+        [uiMax]="2800"
+        [uiDecreaseLabel]="less()"
+        [uiIncreaseLabel]="more()"
+        (uiValueChange)="discount.set($event)"
+      />
+      <p scCaption scLive>
+        uiValue={{ discount() ?? 'null' }} · uiMin=0 · uiMax=2800
+      </p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="A whole count">
+    <ng-container scAbout>
+      <code>[uiFractionDigits]="0"</code> turns the sum into a whole count: the
+      figure has no decimal places, the keypad is numeric and only digits are
+      taken. <code>[uiStepper]="false"</code> leaves a field that only takes
+      typing, for a page that steps the value some other way: the visit's
+      discount pairs this field with a <code>ui-slider</code>.
+    </ng-container>
+    <ui-stack uiSpacing="comfortable" uiAlignment="center">
+      <ui-amount-field
+        uiUnit="%"
+        uiReserve="000"
+        uiLabel="Percent"
+        [uiFractionDigits]="0"
+        [uiMax]="100"
+        [uiStepper]="false"
+        [uiValue]="percent()"
+        (uiValueChange)="percent.set($event)"
+      />
+      <p scCaption scLive>uiValue={{ percent() ?? 'null' }} · uiMax=100</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="Empty">
+    <ng-container scAbout>
+      With no value the figure reads the zero in the decimal mark the field
+      writes with. <code>uiPlaceholder</code> replaces it when the page has a
+      better figure to suggest.
+    </ng-container>
+    <sc-figures>
+      <sc-figure scCaption="Empty" scCode='[uiValue]="null"'>
+        <ui-amount-field
+          uiUnit="€"
+          uiLabel="Tip"
+          [uiStepper]="false"
+          [uiValue]="empty()"
+          (uiValueChange)="empty.set($event)"
+        />
+      </sc-figure>
+      <sc-figure scCaption="A suggested figure" scCode='uiPlaceholder="5,00"'>
+        <ui-amount-field
+          uiUnit="€"
+          uiPlaceholder="5,00"
+          uiLabel="Tip"
+          [uiStepper]="false"
+          [uiValue]="suggested()"
+          (uiValueChange)="suggested.set($event)"
+        />
+      </sc-figure>
+    </sc-figures>
+  </sc-demo>
+
+  <sc-demo scTitle="The decimal mark">
+    <ng-container scAbout>
+      The figure is written with a comma unless
+      <code>uiDecimalSeparator</code> says otherwise. Either mark is accepted
+      when typed: <code>5,5</code>, <code>5.5</code> and <code>5,50</code> all
+      commit as 550.
+    </ng-container>
+    <sc-figures>
+      <sc-figure scCaption="Comma, the default">
+        <ui-amount-field
+          uiUnit="€"
+          uiLabel="Amount"
+          [uiStepper]="false"
+          [uiValue]="comma()"
+          (uiValueChange)="comma.set($event)"
+        />
+      </sc-figure>
+      <sc-figure scCaption="Point" scCode='uiDecimalSeparator="."'>
+        <ui-amount-field
+          uiUnit="€"
+          uiDecimalSeparator="."
+          uiLabel="Amount"
+          [uiStepper]="false"
+          [uiValue]="point()"
+          (uiValueChange)="point.set($event)"
+        />
+      </sc-figure>
+    </sc-figures>
+  </sc-demo>
+
+  <sc-section scTitle="Keyboard">
+    <ng-container scAbout>
+      The element is a <code>group</code> of three tab stops: the minus, the
+      figure and the plus. The steps are native buttons and the figure is a
+      native input; the one key the element handles itself is Return on the
+      figure.
+    </ng-container>
+    <sc-keys [scKeys]="keys" scLabel="Amount field keys" />
+  </sc-section>
+</sc-page>

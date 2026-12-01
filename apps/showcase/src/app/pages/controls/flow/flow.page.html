@@ -1,16 +1,38 @@
 <sc-page scTitle="Flow">
   <ng-container scLede>
-    <code>ui-flow</code> — the wrapping row. ≙ SwiftUI's custom
-    <code>FlowLayout</code> (WWDC22 "Compose custom layouts" — the wrapping
-    HStack). An <code>HStack</code> never wraps; a chip/tag cluster that must
-    break onto new lines is its own layout, so it gets its own primitive.
+    <code>ui-flow</code> matches SwiftUI's custom <code>FlowLayout</code>, the
+    wrapping HStack of WWDC22's "Compose custom layouts". An
+    <code>HStack</code> never wraps. A chip or tag cluster that must break onto
+    new lines is its own layout, so it gets its own primitive.
   </ng-container>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Use a flow for a cluster that must wrap.">
+        A chip or tag cluster that must break onto new lines is its own layout.
+        It is never a <code>ui-stack uiAxis="horizontal"</code>, which runs
+        straight past the edge.
+      </sc-practice>
+      <sc-practice scLead="Reach for a stack when the row never wraps.">
+        A single row or column that never wraps is <code>ui-stack</code>. Equal
+        columns are <code>ui-grid</code>.
+      </sc-practice>
+      <sc-practice scLead="Set one gap for both axes.">
+        <code>uiSpacing</code> is one gap token: the gap between items and the
+        gap between lines ride the same rung.
+      </sc-practice>
+      <sc-practice scLead="Align the lines when items differ in height.">
+        <code>uiAlignment</code> is the cross-axis alignment within each wrapped
+        line. It shows once items in a line differ in height.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
 
   <sc-demo scTitle="Wrap vs non-wrapping stack">
     <ng-container scAbout>
       The same chip cluster inside the same 28rem bound (dashed). The flow
-      breaks onto new lines; the horizontal stack marches straight past the edge
-      — exactly why a wrapping cluster is never a
+      breaks onto new lines. The horizontal stack runs straight past the edge,
+      which is why a wrapping cluster is never a
       <code>ui-stack uiAxis="horizontal"</code>.
     </ng-container>
     <ui-stack uiSpacing="comfortable" uiAlignment="leading">
@@ -22,9 +44,7 @@
             }
           </ui-flow>
         </div>
-        <p uiText [uiFont]="'caption'" class="flow__mono">
-          ui-flow uiSpacing=compact · wraps
-        </p>
+        <p scCaption>ui-flow uiSpacing=compact · wraps</p>
       </ui-stack>
       <ui-stack uiSpacing="tight" uiAlignment="leading">
         <div class="flow__bound" uiFrame [uiFrameWidth]="'28rem'">
@@ -38,7 +58,7 @@
             }
           </ui-stack>
         </div>
-        <p uiText [uiFont]="'caption'" class="flow__mono">
+        <p scCaption>
           ui-stack uiAxis=horizontal uiSpacing=compact · never wraps
         </p>
       </ui-stack>
@@ -47,7 +67,7 @@
 
   <sc-demo scTitle="uiSpacing">
     <ng-container scAbout>
-      One gap token on both axes — the wrap gap and the line gap ride the same
+      One gap token on both axes. The wrap gap and the line gap use the same
       rung.
     </ng-container>
     <ui-stack uiSpacing="comfortable" uiAlignment="leading">
@@ -60,9 +80,7 @@
             }
           </ui-flow>
         </div>
-        <p uiText [uiFont]="'caption'" class="flow__mono">
-          uiSpacing={{ spacing }}
-        </p>
+        <p scCaption>uiSpacing={{ spacing }}</p>
       </ui-stack>
       }
     </ui-stack>
@@ -70,7 +88,7 @@
 
   <sc-demo scTitle="uiAlignment">
     <ng-container scAbout>
-      Cross-axis alignment within each wrapped line — visible once items in a
+      Cross-axis alignment within each wrapped line. It shows once items in a
       line differ in height.
     </ng-container>
     <ui-stack uiSpacing="comfortable" uiAlignment="leading">
@@ -84,9 +102,7 @@
           <span class="flow__tag flow__tag--tall"></span>
           <span class="flow__tag"></span>
         </ui-flow>
-        <p uiText [uiFont]="'caption'" class="flow__mono">
-          uiAlignment={{ align }}
-        </p>
+        <p scCaption>uiAlignment={{ align }}</p>
       </ui-stack>
       }
     </ui-stack>

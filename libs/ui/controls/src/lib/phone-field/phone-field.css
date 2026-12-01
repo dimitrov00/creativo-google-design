@@ -6,6 +6,13 @@
     --ui-phone-field-size: var(--control-size-regular);
     --ui-phone-field-pad: var(--sys-space-regular);
     --ui-phone-field-font: var(--sys-font-body);
+    /* How far the trigger's and the input's targets reach past their own
+       boxes on the block axis: the frame's hairline at least, and whatever
+       the tier lacks of the 44 floor. Negative, as an inset. */
+    --ui-phone-field-slop: min(
+      -1px,
+      calc((var(--ui-phone-field-size) - var(--control-size-regular)) / 2 - 1px)
+    );
     display: block;
   }
 
@@ -109,12 +116,13 @@
       );
   }
 
-  .ui-phone-field[data-disabled] .ui-phone-field__frame {
-    opacity: var(--sys-opacity-disabled);
-  }
+  /* Disabled: the HOST carries the house dimming, once (`[data-disabled]`,
+     modifiers.css). The frame dimmed again under it and the field read at
+     0.4 of 0.4. */
 
   /* ── Country trigger ────────────────────────────────────────────── */
   .ui-phone-field__trigger {
+    position: relative;
     appearance: none;
     display: inline-flex;
     align-items: center;
@@ -134,9 +142,22 @@
     transition: background-color var(--sys-motion-duration-instant)
       var(--sys-motion-ease-standard);
   }
-  /* The frame owns the focus affordance (focus-within glow). */
-  .ui-phone-field__trigger:focus {
-    outline: none;
+  /* The frame's glow says the FIELD has the keyboard; it is the same glow
+     for the trigger and the input, so the trigger adds the house ring to say
+     which of the two. Inset, so it sits inside the frame's hairline and its
+     glow instead of over them, and follows the trigger's own corners. */
+  .ui-phone-field__trigger:focus-visible {
+    outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);
+    outline-offset: calc(-1 * var(--sys-focus-ring-width));
+  }
+
+  /* The 44 floor is a TARGET, never paint: the trigger fills the frame
+     inside its hairline, so it answers across the hairline too, and at the
+     small rung across the slop that makes 36 up to the floor. */
+  .ui-phone-field__trigger::before {
+    content: '';
+    position: absolute;
+    inset: var(--ui-phone-field-slop) 0;
   }
   @media (hover: hover) {
     .ui-phone-field__trigger:hover:not(:disabled) {
@@ -173,22 +194,33 @@
   }
 
   /* ── Tel input ──────────────────────────────────────────────────── */
+  /* The same reach as the trigger's, for an element that takes no
+     pseudo-element: the input paints nothing of its own (no fill, no
+     border), so its box grows by the slop as padding and an equal negative
+     margin hands the room back. The frame measures what it did and the
+     digits stay where they were. */
   .ui-phone-field__input {
     flex: 1;
     min-inline-size: 0;
+    margin-block: var(--ui-phone-field-slop);
     border: none;
     background: transparent;
+    padding-block: calc(var(--ui-phone-field-slop) * -1);
     padding-inline: var(--ui-phone-field-pad);
     color: var(--sys-color-foreground);
     font: var(--ui-phone-field-font);
   }
-  .ui-phone-field__input:focus {
+  /* The frame owns the focus affordance (focus-within glow). */
+  .ui-phone-field__input:focus-visible {
     outline: none;
   }
   .ui-phone-field__input::placeholder {
     color: var(--sys-color-secondary-label);
   }
+  /* 1, not nothing: iOS Safari's own sheet dims a disabled input, which
+     would dim the field a second time under the host. */
   .ui-phone-field__input:disabled {
+    opacity: 1;
     cursor: not-allowed;
   }
 

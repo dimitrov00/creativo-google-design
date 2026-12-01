@@ -1,0 +1,18 @@
+:host {
+  display: block;
+}
+
+/* A phone's content column (390 − 2 × 16): three tiles across, as a sheet
+   lays the people out. */
+.person-tile__column {
+  inline-size: 100%;
+  max-inline-size: calc(var(--sys-space-unit) * 90);
+  margin-inline: auto;
+}
+
+/* A 330 phone's column inside a sheet: narrow enough for a name to wrap. */
+.person-tile__narrow {
+  inline-size: 100%;
+  max-inline-size: 16.5rem;
+  margin-inline: auto;
+}

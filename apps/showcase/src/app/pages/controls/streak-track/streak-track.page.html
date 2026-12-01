@@ -1,19 +1,58 @@
 <sc-page scTitle="Streak track">
   <ng-container scLede>
-    <code>ui-streak-track</code> — «Посещения в ритъм»: the count of the shop's
-    rhythm periods kept in a row, over the last few periods (a cadence of weeks,
-    never a day calendar). The count is a <code>ui-metric</code> at both sizes —
-    the figure with its unit (<code>uiCountUnit</code>) at title3 over what it
-    counts (<code>uiCountLabel</code>) at caption, the page's one figure recipe.
-    A reader hears one sentence (<code>uiLabel</code>, <code>role="img"</code>)
+    <code>ui-streak-track</code> draws «Посещения в ритъм» over the shop's
+    rhythm periods: a cadence of weeks, never a day calendar. The count is a
+    <code>ui-metric</code> at both sizes: the figure with its unit
+    (<code>uiCountUnit</code>) at title3 over what it counts
+    (<code>uiCountLabel</code>) at caption, the page's one figure recipe. A
+    reader hears one sentence (<code>uiLabel</code>, <code>role="img"</code>)
     and then a hidden list of the periods in the owner's words.
   </ng-container>
 
+  <sc-anatomy
+    scHero
+    [scParts]="anatomyParts"
+    [scMeasures]="anatomyMeasures"
+    [scZoom]="1.25"
+    scWidth="22rem"
+  >
+    <ui-streak-track
+      [uiPeriods]="keptRun"
+      [uiCount]="24"
+      uiCountUnit="visits"
+      uiCountLabel="in rhythm"
+      uiLabel="24 visits in rhythm"
+      uiProtectedIcon="loyalty.freeze"
+    />
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Draw periods of the shop's rhythm, never days.">
+        The track counts periods kept in a row over the last few periods: a
+        cadence of weeks, never a day calendar.
+      </sc-practice>
+      <sc-practice scLead="Caption the open period with the date it is due by.">
+        On a <code>current</code> period the caption is a date, «до 12.10»,
+        never a countdown.
+      </sc-practice>
+      <sc-practice scLead="Write the hidden list for its audience.">
+        A reader hears one sentence (<code>uiLabel</code>) and then a hidden
+        list of the periods in the owner's words. A client is never told who was
+        away, or why.
+      </sc-practice>
+      <sc-practice scLead="Reach for ui-stepper for the steps of a flow.">
+        The steps of a flow are <code>ui-stepper</code>, and a single share of a
+        whole is <code>ui-gauge</code>.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
+
   <sc-demo scTitle="Regular">
     <ng-container scAbout>
-      The loyalty page: the count's metric over 1.5rem marks, a caption under
-      each, the open period's due DATE in the foreground. Kept periods join in
-      the tint; the open one is a hollow ring, reached by a dotted run.
+      The loyalty page sets the count's metric over 1.5rem marks, a caption
+      under each, the open period's due date in the foreground. Kept periods
+      join in the tint. The open one is a hollow ring, reached by a dotted run.
     </ng-container>
     <ui-card uiTone="muted" uiPadding="regular" class="streak-track__column">
       <ui-streak-track
@@ -29,9 +68,9 @@
 
   <sc-demo scTitle="Every kind of period">
     <ng-container scAbout>
-      Protected holds the run (the freeze glyph, quiet connectors); a miss is a
-      DASHED ring with no connector either side — the break reads by shape, and
-      nothing is ever red; repaired is the kept disc with a dashed halo.
+      Protected holds the run (the freeze glyph, quiet connectors). A miss is a
+      dashed ring with no connector either side: the break reads by shape, and
+      nothing is ever red. Repaired is the kept disc with a dashed halo.
     </ng-container>
     <ui-card uiTone="muted" uiPadding="regular" class="streak-track__column">
       <ui-streak-track
@@ -47,8 +86,8 @@
 
   <sc-demo scTitle="Frozen">
     <ng-container scAbout>
-      A paused client: the tint goes secondary and the open period shows the
-      freeze glyph — frozen, never zeroed.
+      For a paused client the tint goes secondary and the open period shows the
+      freeze glyph: frozen, never zeroed.
     </ng-container>
     <ui-card uiTone="muted" uiPadding="regular" class="streak-track__column">
       <ui-streak-track
@@ -65,12 +104,12 @@
 
   <sc-demo scTitle="Small, in a half tile">
     <ng-container scAbout>
-      The glance tile: marks two dots wide, no captions, and the count is a
-      <code>ui-metric</code> — the figure at title3 over «в ритъм» — the same
-      part the stamp card beside it mounts. The first is the glance's own form,
-      a <code>button[uiCard]</code> that opens the rhythm: the track is all
-      spans (its hidden period list is <code>span[role=list]</code>), so it is
-      valid inside a button, which takes its name from the track's own sentence.
+      The glance tile has marks two dots wide and no captions. Its count is a
+      <code>ui-metric</code>, the figure at title3 over «в ритъм», the same part
+      the stamp card beside it mounts. The first is the glance's own form, a
+      <code>button[uiCard]</code> that opens the rhythm. The track is all spans
+      (its hidden period list is <code>span[role=list]</code>), so it is valid
+      inside a button, which takes its name from the track's own sentence.
     </ng-container>
     <ui-stack
       uiSpacing="compact"

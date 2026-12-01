@@ -2,10 +2,6 @@
   display: block;
 }
 
-.divsp__mono {
-  font-family: var(--sys-font-family-mono);
-}
-
 /* End-pinned placeholder boxes for the bare Spacer sample. */
 .divsp__box {
   inline-size: 3rem;

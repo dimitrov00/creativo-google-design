@@ -2,10 +2,6 @@
   display: block;
 }
 
-.month-picker__mono {
-  font-family: var(--sys-font-family-mono);
-}
-
 /* A phone's card: the month fills what it is given and stops at the standing
    control size, as the review step's does. */
 .month-picker__card {

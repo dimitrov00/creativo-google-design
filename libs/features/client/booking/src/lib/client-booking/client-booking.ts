@@ -38,7 +38,11 @@ import {
   UiMaterialDirective,
   UiTextDirective,
 } from '@creativo/ui/modifiers';
-import { UiEmptyState, UiStepper } from '@creativo/ui/patterns';
+import {
+  UiEmptyState,
+  UiStepper,
+  preloadConfetti,
+} from '@creativo/ui/patterns';
 import { AccountStateService } from '@creativo/features/client/account-state';
 import { CatalogContentService } from '@creativo/features/shared/catalog';
 import { BookingFlowStore } from '../booking-flow.store';
@@ -391,6 +395,10 @@ export class ClientBooking {
   private restoredDraft = false;
 
   constructor() {
+    // This flow ends in a celebration (`ui-reward-moment`): the burst's
+    // animation library is fetched while the browser is idle, so it is
+    // already here when the moment comes.
+    preloadConfetti();
     // A draft resumes only on a CONTINUATION, never on a fresh arrival.
     //
     // Tapping "Book now" and landing three steps in — someone else's day

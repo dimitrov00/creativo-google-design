@@ -1,0 +1,230 @@
+<sc-page scTitle="Person tile">
+  <ng-container scLede>
+    <code>button[uiPersonTile]</code> is a person as a face over their name,
+    centred, for a grid of people: the People row of Photos' search, the pinned
+    conversations of Messages. A face reads as a person before a word is read,
+    where a list row reads as a setting. A face with no name is
+    <code>ui-avatar</code>, and people listed with details are
+    <code>ui-list-row</code>s.
+  </ng-container>
+
+  <sc-anatomy
+    scHero
+    [scParts]="anatomyParts"
+    [scMeasures]="anatomyMeasures"
+    [scZoom]="2"
+  >
+    <button uiPersonTile uiName="Ivan Petrov" [uiSelected]="true">
+      Ivan Petrov
+    </button>
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Use a grid of faces when the people are the choice.">
+        A face reads as a person before a word is read. A grid of three on a
+        phone, <code>ui-grid</code> with <code>[uiColumns]="3"</code>, holds a
+        shop's barbers in one or two rows.
+      </sc-practice>
+      <sc-practice scLead="Project the name.">
+        The name is the tile's projected content, so a marked run reads in it.
+        It is centred and balanced over at most two lines, and it is the
+        button's accessible name.
+      </sc-practice>
+      <sc-practice scLead="Pass the name again for the monogram.">
+        <code>uiName</code> draws the initials while there is no photo. The face
+        is decoration beside the name and is hidden from assistive technology,
+        so a reader hears the name once.
+      </sc-practice>
+      <sc-practice scLead="Say whether the tile is a choice.">
+        <code>uiSelected</code> is <code>null</code> for a plain press, which
+        draws no mark. <code>false</code> draws an empty ring on the face's
+        corner and <code>true</code> the accent check, with the accent ring
+        round the face. A choice carries <code>aria-pressed</code>.
+      </sc-practice>
+      <sc-practice scLead="Leave the column unpainted.">
+        The whole column is the target and it paints nothing itself: no fill and
+        no corner. Hover, press and the focus ring show on the face.
+      </sc-practice>
+      <sc-practice scLead="Reach for a row when each person carries details.">
+        A face with no name is <code>ui-avatar</code>. People listed with
+        details are <code>ui-list-row</code>s.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
+
+  <sc-demo scTitle="Usage">
+    <ng-container scAbout>
+      The schedule's search offers the barbers as faces. Each tile is a native
+      button in a <code>ui-grid</code> of three columns, and the grid is a
+      <code>group</code> named for what it holds. With no
+      <code>uiSelected</code> a tile is a plain press and draws no mark.
+    </ng-container>
+    <ui-stack
+      uiSpacing="comfortable"
+      uiAlignment="stretch"
+      class="person-tile__column"
+    >
+      <ui-grid
+        [uiColumns]="3"
+        uiSpacing="regular"
+        role="group"
+        aria-label="Barbers"
+      >
+        @for (person of people; track person.id) {
+        <button
+          uiPersonTile
+          [uiSrc]="person.src"
+          [uiName]="person.name"
+          (click)="pressed.set(person.id)"
+        >
+          {{ person.name }}
+        </button>
+        }
+      </ui-grid>
+      <p scCaption scLive>pressed: {{ pressed() ?? 'none yet' }}</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="A choice">
+    <ng-container scAbout>
+      A set being ticked. <code>[uiSelected]="false"</code> draws the empty ring
+      that says the tile may be chosen. <code>true</code> fills it with the
+      accent check and rings the face, and the tile says
+      <code>aria-pressed</code> either way. The page holds the chosen ids and
+      turns one on each press.
+    </ng-container>
+    <ui-stack
+      uiSpacing="comfortable"
+      uiAlignment="stretch"
+      class="person-tile__column"
+    >
+      <ui-grid
+        [uiColumns]="3"
+        uiSpacing="regular"
+        role="group"
+        aria-label="Barbers"
+      >
+        @for (person of people; track person.id) {
+        <button
+          uiPersonTile
+          [uiSrc]="person.src"
+          [uiName]="person.name"
+          [uiSelected]="ticked().includes(person.id)"
+          (click)="toggle(person.id)"
+        >
+          {{ person.name }}
+        </button>
+        }
+      </ui-grid>
+      <p scCaption scLive>ticked=[{{ ticked().join(', ') }}]</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="One of a set">
+    <ng-container scAbout>
+      A client's card asks which barber an account is. The same tiles answer a
+      question with one answer: the page keeps a single id, so a press on
+      another face moves the tick. The line above the grid asks the question and
+      names the group.
+    </ng-container>
+    <ui-stack
+      uiSpacing="compact"
+      uiAlignment="stretch"
+      class="person-tile__column"
+    >
+      <p uiText uiFont="footnote" uiForegroundStyle="secondary">Which barber</p>
+      <ui-grid
+        [uiColumns]="3"
+        uiSpacing="regular"
+        role="group"
+        aria-label="Which barber"
+      >
+        @for (person of trio; track person.id) {
+        <button
+          uiPersonTile
+          [uiSrc]="person.src"
+          [uiName]="person.name"
+          [uiSelected]="barber() === person.id"
+          (click)="barber.set(person.id)"
+        >
+          {{ person.name }}
+        </button>
+        }
+      </ui-grid>
+      <p scCaption scLive>barber: {{ barber() }}</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="States">
+    <ng-container scAbout>
+      One tile per state. A photo covers the monogram once it has loaded.
+      <code>disabled</code> is the native attribute: it dims the tile and takes
+      it out of the tab order.
+    </ng-container>
+    <sc-figures>
+      <sc-figure scCaption="Plain" scCode='[uiSelected]="null"'>
+        <button uiPersonTile uiName="Ivan Petrov">Ivan Petrov</button>
+      </sc-figure>
+      <sc-figure scCaption="A choice, unticked" scCode='[uiSelected]="false"'>
+        <button uiPersonTile uiName="Ivan Petrov" [uiSelected]="false">
+          Ivan Petrov
+        </button>
+      </sc-figure>
+      <sc-figure scCaption="A choice, ticked" scCode='[uiSelected]="true"'>
+        <button uiPersonTile uiName="Ivan Petrov" [uiSelected]="true">
+          Ivan Petrov
+        </button>
+      </sc-figure>
+      <sc-figure scCaption="With a photo" scCode='[uiSrc]="src"'>
+        <button uiPersonTile [uiSrc]="photo" uiName="Georgi Dimov">
+          Georgi Dimov
+        </button>
+      </sc-figure>
+      <sc-figure scCaption="Disabled" scCode="disabled">
+        <button uiPersonTile uiName="Martin Kolev" disabled>
+          Martin Kolev
+        </button>
+      </sc-figure>
+    </sc-figures>
+  </sc-demo>
+
+  <sc-demo scTitle="The name">
+    <ng-container scAbout>
+      The name wraps to two lines and no further: a first and a last name break
+      between the two in a narrow column, and a longer name ends in an ellipsis.
+      The name is projected, so a search can mark the letters it matched with
+      <code>ui-marked-text</code>.
+    </ng-container>
+    <ui-stack
+      uiSpacing="comfortable"
+      uiAlignment="stretch"
+      class="person-tile__narrow"
+    >
+      <ui-grid
+        [uiColumns]="3"
+        uiSpacing="regular"
+        role="group"
+        aria-label="Barbers"
+      >
+        <button uiPersonTile uiName="Aleksandar Todorov">
+          Aleksandar Todorov
+        </button>
+        <button uiPersonTile uiName="Nikolay Stoyanov">Nikolay Stoyanov</button>
+        <button uiPersonTile [uiName]="marked().name">
+          <ui-marked-text [uiRuns]="marked().runs" />
+        </button>
+      </ui-grid>
+      <p scCaption>inline-size: 16.5rem · three columns</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-section scTitle="Keyboard">
+    <ng-container scAbout>
+      A tile is a native button with no key handling of its own, so the button's
+      keys press it. It takes focus in the tab order and draws the house ring
+      round the face, not round the column. A disabled tile takes no focus.
+    </ng-container>
+    <sc-keys [scKeys]="keys" scLabel="Person tile keys" />
+  </sc-section>
+</sc-page>

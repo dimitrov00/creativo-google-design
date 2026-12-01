@@ -1,16 +1,35 @@
 <sc-page scTitle="Divider &amp; Spacer">
   <ng-container scLede>
-    ≙ SwiftUI <code>Divider()</code> and <code>Spacer()</code>.
-    <code>ui-divider</code> is the one sanctioned 1px
-    <code>--sys-color-separator</code> hairline — axis follows the enclosing
+    The counterparts of SwiftUI's <code>Divider()</code> and
+    <code>Spacer()</code>. <code>ui-divider</code> is 1px of
+    <code>--sys-color-separator</code>, and its axis follows the enclosing
     stack. <code>ui-spacer</code> is the flexible gap that pushes flex siblings
     apart, replacing ad-hoc <code>space-between</code> wrappers and
     <code>margin: auto</code> pins.
   </ng-container>
 
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Use ui-divider for a hairline.">
+        <code>ui-divider</code> is the one sanctioned 1px
+        <code>--sys-color-separator</code> hairline between two pieces of
+        content.
+      </sc-practice>
+      <sc-practice scLead="Leave the rows of a list to ui-list-group.">
+        <code>ui-list-group</code> groups the rows of a list and needs no
+        dividers.
+      </sc-practice>
+      <sc-practice scLead="Push siblings apart with ui-spacer.">
+        Inside a <code>ui-stack</code> or <code>ui-toolbar</code> row it is the
+        flexible gap that replaces ad-hoc <code>space-between</code> wrappers
+        and <code>margin: auto</code> pins.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
+
   <sc-demo scTitle="Horizontal divider">
     <ng-container scAbout>
-      The default orientation — a hairline between stacked rows.
+      The default orientation: a hairline between stacked rows.
     </ng-container>
     <ui-stack uiSpacing="tight" uiAlignment="leading">
       <ui-card
@@ -27,16 +46,14 @@
           <p uiText [uiFont]="'body'">Friday · 09:15</p>
         </ui-stack>
       </ui-card>
-      <p uiText [uiFont]="'caption'" class="divsp__mono">
-        uiOrientation=horizontal (default)
-      </p>
+      <p scCaption>uiOrientation=horizontal (default)</p>
     </ui-stack>
   </sc-demo>
 
   <sc-demo scTitle="Vertical divider">
     <ng-container scAbout>
       Inside a horizontal stack the hairline stretches to the row's height
-      (<code>align-self: stretch</code>) — the meta-row separator.
+      (<code>align-self: stretch</code>). This is the meta-row separator.
     </ng-container>
     <ui-stack uiSpacing="tight" uiAlignment="leading">
       <ui-stack uiAxis="horizontal" uiSpacing="regular" uiAlignment="center">
@@ -50,15 +67,13 @@
           3 variants
         </p>
       </ui-stack>
-      <p uiText [uiFont]="'caption'" class="divsp__mono">
-        uiOrientation=vertical
-      </p>
+      <p scCaption>uiOrientation=vertical</p>
     </ui-stack>
   </sc-demo>
 
   <sc-demo scTitle="uiInset">
     <ng-container scAbout>
-      The list-group hairline — a leading inset so the divider starts where the
+      The list-group hairline. A leading inset starts the divider where the
       label column does, past the leading glyph (iOS grouped-list geometry).
     </ng-container>
     <ui-stack uiSpacing="tight" uiAlignment="leading">
@@ -97,15 +112,13 @@
           </ui-stack>
         </ui-stack>
       </ui-card>
-      <p uiText [uiFont]="'caption'" class="divsp__mono">
-        uiOrientation=horizontal · uiInset
-      </p>
+      <p scCaption>uiOrientation=horizontal · uiInset</p>
     </ui-stack>
   </sc-demo>
 
   <sc-demo scTitle="Spacer">
     <ng-container scAbout>
-      A flexible gap, not a fixed one — it absorbs the leftover space and pins
+      A flexible gap, not a fixed one. It absorbs the leftover space and pins
       its siblings to the edges. The canonical use is the toolbar row: identity
       leading, actions trailing.
     </ng-container>
@@ -116,9 +129,7 @@
           <ui-spacer />
           <span class="divsp__box"></span>
         </ui-stack>
-        <p uiText [uiFont]="'caption'" class="divsp__mono">
-          ui-stack uiAxis=horizontal · ui-spacer
-        </p>
+        <p scCaption>ui-stack uiAxis=horizontal · ui-spacer</p>
       </ui-stack>
       <ui-stack uiSpacing="tight" uiAlignment="stretch">
         <ui-toolbar uiToolbarBackground="automatic">
@@ -135,9 +146,7 @@
             Book
           </button>
         </ui-toolbar>
-        <p uiText [uiFont]="'caption'" class="divsp__mono">
-          ui-toolbar uiToolbarBackground=automatic · ui-spacer
-        </p>
+        <p scCaption>ui-toolbar uiToolbarBackground=automatic · ui-spacer</p>
       </ui-stack>
     </ui-stack>
   </sc-demo>

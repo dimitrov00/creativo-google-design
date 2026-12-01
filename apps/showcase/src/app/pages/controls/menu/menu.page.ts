@@ -2,8 +2,10 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  inject,
   signal,
 } from '@angular/core';
+import { SampleLanguage } from '@showcase/catalog/sample-language.service';
 import { LocalDate } from '@core/primitives';
 import {
   UiButton,
@@ -26,7 +28,11 @@ import {
   UiTextDirective,
 } from '@creativo/ui/modifiers';
 import { ScDemo } from '@showcase/shared/demo';
+import { type ScKey, ScKeys } from '@showcase/shared/keys';
+import { ScCaption } from '@showcase/shared/caption';
 import { ScPage } from '@showcase/shared/page';
+import { ScPractice } from '@showcase/shared/practice';
+import { ScSection } from '@showcase/shared/section';
 
 /**
  * A fixed today, so the page draws the same month on every visit — a real
@@ -35,11 +41,12 @@ import { ScPage } from '@showcase/shared/page';
 const TODAY = LocalDate.fromEpochDay(LocalDate.epochDayOf(2026, 10, 6));
 
 /**
- * `вт, 6.10` — the day pill's grammar, as Intl writes it for Bulgarian,
+ * `вт, 6.10` — the day pill's grammar, as Intl writes it for the samples'
+ * language,
  * through the shared wall-clock face (no `Date`, a cached formatter).
  */
-function dayPill(day: LocalDate): string {
-  return formatWallClock(day, null, 'bg', {
+function dayPill(day: LocalDate, locale: string): string {
+  return formatWallClock(day, null, locale, {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
@@ -50,8 +57,12 @@ function dayPill(day: LocalDate): string {
   selector: 'cr-menu-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScCaption,
     ScDemo,
+    ScKeys,
     ScPage,
+    ScPractice,
+    ScSection,
     UiButton,
     UiForegroundStyleDirective,
     UiIcon,
@@ -70,6 +81,22 @@ function dayPill(day: LocalDate): string {
   styleUrl: './menu.page.css',
 })
 export class MenuPage {
+  /** The menu-button model, key by key. */
+  protected readonly keys: readonly ScKey[] = [
+    {
+      keys: ['↓', '↑'],
+      does: 'Move to the next or the previous item, wrapping at the ends.',
+    },
+    { keys: ['Home', 'End'], does: 'Jump to the first or the last item.' },
+    { keys: ['Return', 'Space'], does: 'Choose the focused item.' },
+    {
+      keys: ['Esc'],
+      does: 'Close the menu and return focus to its trigger.',
+    },
+    { keys: ['Tab'], does: 'Leave the menu, which closes it.' },
+  ];
+  /** The samples' language: the month names follow it. */
+  protected readonly samples = inject(SampleLanguage);
   protected readonly plainOpen = signal(false);
   protected readonly destructiveOpen = signal(false);
   protected readonly alignedOpen = signal(false);
@@ -77,7 +104,9 @@ export class MenuPage {
 
   protected readonly today = TODAY;
   protected readonly day = signal(TODAY);
-  protected readonly dayLabel = computed(() => dayPill(this.day()));
+  protected readonly dayLabel = computed(() =>
+    dayPill(this.day(), this.samples.locale()),
+  );
   protected readonly monthOpen = signal(false);
 
   protected readonly dockedOpen = signal(false);

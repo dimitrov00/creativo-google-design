@@ -1,18 +1,48 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { UiDateField, UiDateFieldParts } from '@creativo/ui/controls';
 import { UiFlow, UiStack } from '@creativo/ui/layout';
-import { UiTextDirective } from '@creativo/ui/modifiers';
 import { ScDemo } from '@showcase/shared/demo';
+import {
+  ScAnatomy,
+  type ScAnatomyMeasure,
+  type ScAnatomyPart,
+} from '@showcase/shared/anatomy';
+import { ScCaption } from '@showcase/shared/caption';
 import { ScPage } from '@showcase/shared/page';
+import { ScPractice } from '@showcase/shared/practice';
+import { ScSection } from '@showcase/shared/section';
 
 @Component({
   selector: 'cr-date-field-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ScDemo, ScPage, UiDateField, UiFlow, UiStack, UiTextDirective],
+  imports: [
+    ScCaption,
+    ScAnatomy,
+    ScDemo,
+    ScPage,
+    ScPractice,
+    ScSection,
+    UiDateField,
+    UiFlow,
+    UiStack,
+  ],
   templateUrl: './date-field.page.html',
   styleUrl: './date-field.page.css',
 })
 export class DateFieldPage {
+  /** The element's pieces, found on the live element by selector. */
+  protected readonly anatomyParts: readonly ScAnatomyPart[] = [
+    { target: '.ui-date-field__legend', label: 'Label', at: 0.2 },
+    {
+      target: '.ui-date-field__slot',
+      label: 'Slot',
+      note: 'Day, month and year as three number boxes, in uiOrder.',
+      side: 'bottom',
+    },
+    { target: '.ui-date-field__hint', label: 'Hint', side: 'bottom', at: 0.6 },
+  ];
+  protected readonly anatomyMeasures: readonly ScAnatomyMeasure[] = [];
+
   /** Untouched group — type into it; completing a segment advances focus. */
   protected readonly defaultValue = signal<UiDateFieldParts | null>(null);
   /** Prefilled — external writes repopulate the segments zero-padded. */

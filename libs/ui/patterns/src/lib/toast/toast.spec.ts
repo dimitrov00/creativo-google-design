@@ -39,12 +39,25 @@ describe('UiToast', () => {
   const surface = () =>
     fixture.nativeElement.querySelector('.ui-toast__surface') as HTMLElement;
 
-  it('is a polite status region with the sentence and the one way back', () => {
+  /*
+   * ── THE REGION IS THERE BEFORE THE SENTENCE (2026-12-01) ──────────────
+   * A live region created together with its text is announced unreliably;
+   * the host is on the page, empty, from the first render, and the sentence
+   * arrives into it. The surface inside is no region of its own.
+   */
+  it('is a polite status region from the first render, and the sentence arrives into it', () => {
+    const region = fixture.nativeElement.querySelector(
+      'ui-toast',
+    ) as HTMLElement;
+    expect(region.getAttribute('role')).toBe('status');
+    expect(region.getAttribute('aria-live')).toBe('polite');
+    expect(region.textContent?.trim()).toBe('');
+
     fixture.componentInstance.presented.set(true);
     fixture.detectChanges();
 
-    expect(surface().getAttribute('role')).toBe('status');
-    expect(surface().getAttribute('aria-live')).toBe('polite');
+    expect(region.getAttribute('role')).toBe('status');
+    expect(region.querySelectorAll('[role], [aria-live]')).toHaveLength(0);
     expect(surface().textContent).toContain('Отбелязан като дошъл');
     expect(surface().querySelector('button')?.textContent?.trim()).toBe(
       'Отмени',
@@ -246,11 +259,14 @@ describe('UiToast — the reference line', () => {
     expect(reference?.querySelector('.ui-reference__copied')?.textContent).toBe(
       'Кодът е копиран.',
     );
-    // ONE live region: the surface's — the confirmation rides inside it,
-    // never a region nested in another.
-    expect(surface.getAttribute('aria-live')).toBe('polite');
+    // ONE live region: the toast's host — the confirmation rides inside
+    // it, never a region nested in another.
+    const region = fixture.nativeElement.querySelector(
+      'ui-toast',
+    ) as HTMLElement;
+    expect(region.getAttribute('aria-live')).toBe('polite');
     expect(
-      surface.querySelectorAll('[aria-live], [role="status"]'),
+      region.querySelectorAll('[aria-live], [role="status"]'),
     ).toHaveLength(0);
   });
 
@@ -266,13 +282,250 @@ describe('UiToast — the reference line', () => {
 });
 
 /*
+ * ── THE VOICE, THE CLOCK AND THE WAY BACK (2026-12-01) ───────────────────
+ * A refusal may interrupt (`uiAnnounce`); a sentence may stay until it is
+ * answered (`uiDuration` 0); a pointer OR focus holds the clock; whoever
+ * walked into the toast is put back where they came from; and Ctrl+Z is
+ * the action from anywhere on the page but a field.
+ */
+@Component({
+  imports: [UiToast],
+  template: `
+    <button type="button" id="before">Преди</button>
+    <input id="field" />
+    <p id="prose" contenteditable="true">Бележка</p>
+    <ui-toast
+      [uiPresented]="presented()"
+      uiLabel="Часът е преместен"
+      [uiActionLabel]="action()"
+      uiDismissLabel="Затвори"
+      [uiDuration]="duration()"
+      [uiAnnounce]="announce()"
+      (uiAction)="acted = acted + 1"
+      (uiDismissed)="dismissed = dismissed + 1"
+    />
+  `,
+})
+class ReachHost {
+  readonly presented = signal(true);
+  readonly action = signal('Отмени');
+  readonly duration = signal(50);
+  readonly announce = signal<'polite' | 'assertive'>('polite');
+  acted = 0;
+  dismissed = 0;
+}
+
+describe('UiToast — the voice, the clock and the way back', () => {
+  let fixture: ComponentFixture<ReachHost>;
+  let page: HTMLElement;
+
+  const region = () => page.querySelector('ui-toast') as HTMLElement;
+  const surface = () => page.querySelector('.ui-toast__surface') as HTMLElement;
+  const action = () =>
+    page.querySelector('.ui-toast__action') as HTMLButtonElement;
+  const close = () =>
+    page.querySelector('.ui-toast__dismiss') as HTMLButtonElement;
+  const before = () => page.querySelector('#before') as HTMLButtonElement;
+  const held = () => {
+    fixture.detectChanges();
+    return surface().hasAttribute('data-paused');
+  };
+  /** Ctrl+Z (or what `init` says instead), pressed on `target`. */
+  const undoKey = (
+    target: EventTarget = document.body,
+    init: KeyboardEventInit = {},
+  ): KeyboardEvent => {
+    const event = new KeyboardEvent('keydown', {
+      key: 'z',
+      code: 'KeyZ',
+      ctrlKey: true,
+      bubbles: true,
+      cancelable: true,
+      ...init,
+    });
+    target.dispatchEvent(event);
+    return event;
+  };
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [ReachHost],
+    }).compileComponents();
+    fixture = TestBed.createComponent(ReachHost);
+    fixture.detectChanges();
+    page = fixture.nativeElement as HTMLElement;
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('interrupts as an alert when the consumer says the sentence is a refusal', () => {
+    expect(region().getAttribute('role')).toBe('status');
+
+    fixture.componentInstance.announce.set('assertive');
+    fixture.detectChanges();
+
+    expect(region().getAttribute('role')).toBe('alert');
+    expect(region().getAttribute('aria-live')).toBe('assertive');
+  });
+
+  it('runs no clock at a duration of 0: it stays until answered, and the ring draws no arc', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
+    fixture.componentInstance.presented.set(false);
+    fixture.componentInstance.duration.set(0);
+    fixture.detectChanges();
+    fixture.componentInstance.presented.set(true);
+    fixture.detectChanges();
+
+    vi.advanceTimersByTime(60_000);
+    // A hold let go must not start one either.
+    surface().dispatchEvent(new Event('pointerenter'));
+    surface().dispatchEvent(new Event('pointerleave'));
+    vi.advanceTimersByTime(60_000);
+
+    expect(fixture.componentInstance.dismissed).toBe(0);
+    expect(surface().querySelector('.ui-toast__clock-track')).not.toBeNull();
+    expect(surface().querySelector('.ui-toast__clock-left')).toBeNull();
+
+    close().click();
+    expect(fixture.componentInstance.dismissed).toBe(1);
+  });
+
+  it('is held by a pointer OR by focus: one leaving does not let go of the other’s hold', () => {
+    action().focus();
+    expect(held()).toBe(true);
+
+    // A pointer crossing it while focus is inside changes nothing.
+    surface().dispatchEvent(new Event('pointerenter'));
+    surface().dispatchEvent(new Event('pointerleave'));
+    expect(held()).toBe(true);
+
+    // Nor does focus moving from one of its buttons to the other.
+    close().focus();
+    expect(held()).toBe(true);
+
+    before().focus();
+    expect(held()).toBe(false);
+  });
+
+  it('hands focus back where it came from after the action, and the clock stays stopped', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
+    before().focus();
+    action().focus();
+    expect(document.activeElement).toBe(action());
+
+    action().click();
+
+    expect(fixture.componentInstance.acted).toBe(1);
+    expect(document.activeElement).toBe(before());
+    // Focus leaving on the way back is not a hold let go: answered is done.
+    vi.advanceTimersByTime(500);
+    expect(fixture.componentInstance.dismissed).toBe(0);
+  });
+
+  it('hands focus back after the ✕ too, even when it was reached through the action', () => {
+    before().focus();
+    action().focus();
+    close().focus();
+
+    close().click();
+
+    expect(fixture.componentInstance.dismissed).toBe(1);
+    expect(document.activeElement).toBe(before());
+  });
+
+  it('moves no focus that never came into it, nor back to something gone', () => {
+    before().focus();
+    action().click();
+    expect(document.activeElement).toBe(before());
+
+    // The row the undo is about has been taken away meanwhile.
+    action().focus();
+    before().remove();
+    action().click();
+    expect(document.activeElement).toBe(action());
+  });
+
+  it('hands focus back when its consumer hides it with focus still inside', () => {
+    before().focus();
+    action().focus();
+
+    fixture.componentInstance.presented.set(false);
+    fixture.detectChanges();
+
+    expect(document.activeElement).toBe(before());
+  });
+
+  it('answers Ctrl+Z and ⌘Z anywhere on the page with the action, once', () => {
+    const first = undoKey();
+    expect(fixture.componentInstance.acted).toBe(1);
+    // The browser's own undo does not also run.
+    expect(first.defaultPrevented).toBe(true);
+
+    // Answered: the same toast does not act twice.
+    undoKey(document.body, { ctrlKey: false, metaKey: true });
+    expect(fixture.componentInstance.acted).toBe(1);
+  });
+
+  it('reads ⌘Z as it reads Ctrl+Z, and goes by the key’s place where the layout types no Latin letter', () => {
+    undoKey(before(), { ctrlKey: false, metaKey: true, key: 'я' });
+    expect(fixture.componentInstance.acted).toBe(1);
+  });
+
+  it('leaves the key alone in a field, where it is the field’s own undo', () => {
+    const inField = undoKey(page.querySelector('#field') as HTMLElement);
+    undoKey(page.querySelector('#prose') as HTMLElement);
+
+    expect(fixture.componentInstance.acted).toBe(0);
+    expect(inField.defaultPrevented).toBe(false);
+  });
+
+  it('leaves it alone when something nearer has answered it, and when it is not undo at all', () => {
+    const answer = (event: Event) => event.preventDefault();
+    before().addEventListener('keydown', answer);
+    undoKey(before());
+    before().removeEventListener('keydown', answer);
+
+    undoKey(document.body, { shiftKey: true }); // redo
+    undoKey(document.body, { altKey: true }); // AltGr types a letter
+    undoKey(document.body, { ctrlKey: false }); // a bare z
+    undoKey(document.body, { key: 'y' }); // a QWERTZ board's Ctrl+Y
+    undoKey(document.body, { key: 'x', code: 'KeyX' });
+    undoKey(document.body, { repeat: true });
+
+    expect(fixture.componentInstance.acted).toBe(0);
+  });
+
+  it('listens only while a toast with an action is up, and tells assistive tech the key', () => {
+    expect(action().getAttribute('aria-keyshortcuts')).toBe('Control+Z Meta+Z');
+
+    fixture.componentInstance.action.set('');
+    fixture.detectChanges();
+    const none = undoKey();
+    expect(none.defaultPrevented).toBe(false);
+
+    fixture.componentInstance.action.set('Отмени');
+    fixture.componentInstance.presented.set(false);
+    fixture.detectChanges();
+    undoKey();
+
+    expect(fixture.componentInstance.acted).toBe(0);
+  });
+});
+
+/*
  * THE ACTION'S INK, READ FROM THE STYLESHEET. The accent law (2026-09-29):
  * words are ink. A toast holds one action, and its weight finds it.
  */
 describe('toast.css', () => {
+  // Comments out, whitespace to one space, and none just inside a bracket:
+  // how the formatter wraps a long `calc()` is not what is under test.
   const css = readFileSync(resolve(__dirname, 'toast.css'), 'utf8')
     .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/\s+/g, ' ');
+    .replace(/\s+/g, ' ')
+    .replace(/\( /g, '(')
+    .replace(/ \)/g, ')');
   const rule = (selector: string): string => {
     const start = css.indexOf(`${selector} {`);
     if (start < 0) throw new Error(`toast.css has no «${selector}» rule`);
@@ -295,5 +548,43 @@ describe('toast.css', () => {
   it('tints no word: the sheet names neither the accent’s label cut nor the accent as an ink', () => {
     expect(css).not.toContain('--sys-color-accent-label');
     expect(css).not.toMatch(/(?<![\w-])color: var\(--sys-color-accent\)/);
+  });
+
+  /*
+   * THE 44 FLOOR IS A TARGET, NEVER PAINT (2026-12-01): the buttons draw at
+   * the small rung and are pressed at the regular one, through a slop that
+   * is each button's own pseudo-element.
+   */
+  it('presses both buttons at 44 through an invisible slop, and the two never meet sideways', () => {
+    const slop =
+      'calc((var(--control-size-small) - var(--control-size-regular)) / 2)';
+    const actionSlop = rule('.ui-toast__action::before');
+    expect(rule('.ui-toast__action')).toContain('position: relative;');
+    expect(actionSlop).toContain('position: absolute;');
+    expect(actionSlop).toContain(`inset-block: ${slop};`);
+    // Sideways only up to a 44 width — never past it toward the ✕.
+    expect(actionSlop).toContain(
+      'inline-size: max(100%, var(--control-size-regular));',
+    );
+
+    expect(rule('.ui-toast__dismiss')).toContain('position: relative;');
+    expect(rule('.ui-toast__dismiss::before')).toContain(`inset: ${slop};`);
+    // What is drawn is still the small rung.
+    expect(rule('.ui-toast__dismiss')).toContain(
+      'inline-size: var(--control-size-small);',
+    );
+  });
+
+  it('starts the reference’s target in the gap under the sentence, never over it', () => {
+    expect(rule('.ui-toast__reference')).toContain(
+      '--ui-reference-target-start: calc(-1 * var(--sys-space-tight));',
+    );
+  });
+
+  it('arrives inside control motion’s 300 ms, not on the marketing tier', () => {
+    expect(rule('.ui-toast__surface')).toContain(
+      'animation: ui-toast-in var(--sys-motion-duration-deliberate, 300ms)',
+    );
+    expect(css).not.toContain('--sys-motion-duration-slow');
   });
 });

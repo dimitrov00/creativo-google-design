@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { UiMenuTrigger } from '@creativo/ui/patterns';
@@ -296,5 +298,33 @@ describe('UiChoiceMenu', () => {
     fixture.componentInstance.open.set(true);
     fixture.detectChanges();
     expect(q('team')).not.toBeNull();
+  });
+});
+
+/*
+ * THE TICK BOX, READ FROM THE STYLESHEET (jsdom resolves no tokens). Its edge
+ * is the only thing that says an unticked box is there.
+ */
+describe('choice-menu.css', () => {
+  const css = readFileSync(resolve(__dirname, 'choice-menu.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\(\s/g, '(')
+    .replace(/\s\)/g, ')');
+
+  function rule(selector: string): string {
+    const start = css.indexOf(`${selector} {`);
+    if (start < 0) throw new Error(`no rule «${selector}» in choice-menu.css`);
+    return css
+      .slice(css.indexOf('{', start) + 1, css.indexOf('}', start))
+      .trim();
+  }
+
+  it('draws the unticked box in the secondary ink, which clears 3:1', () => {
+    const box = rule('.ui-choice-menu__box');
+    expect(box).toContain(
+      'box-shadow: inset 0 0 0 1.5px var(--sys-color-secondary-label);',
+    );
+    expect(box).not.toContain('--sys-color-tertiary-label');
   });
 });

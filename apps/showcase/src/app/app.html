@@ -1,59 +1,154 @@
-<ui-toolbar uiSticky class="sc-shell__header">
-  <span uiText uiFont="headline">Creativo Design System</span>
-  <nav class="sc-shell__nav">
-    <!-- Row layout is the DS HStack; only the active-link underline stays
-         local shell chrome. -->
-    <ui-stack uiAxis="horizontal" uiSpacing="comfortable" uiAlignment="center">
-      <a
-        routerLink="/tokens"
-        routerLinkActive="sc-shell__nav-link--active"
-        uiText
-        uiFont="callout"
-        uiForegroundStyle="secondary"
-        >Tokens</a
-      >
-      <a
-        routerLink="/controls"
-        routerLinkActive="sc-shell__nav-link--active"
-        uiText
-        uiFont="callout"
-        uiForegroundStyle="secondary"
-        >Controls</a
-      >
-    </ui-stack>
-  </nav>
+<a class="sc-shell__skip" href="#content" (click)="skip($event)"
+  >Skip to the page</a
+>
+
+<ui-toolbar
+  uiSticky
+  uiMaterial="regular"
+  class="sc-shell__bar"
+  [attr.inert]="drawerOpen() ? '' : null"
+>
+  <button
+    uiButton
+    uiButtonStyle="plain"
+    uiTint="neutral"
+    uiControlSize="small"
+    [uiIconOnly]="true"
+    type="button"
+    #menu
+    class="sc-shell__menu"
+    aria-label="Open the navigation"
+    [attr.aria-expanded]="drawerOpen()"
+    (click)="openDrawer()"
+  >
+    <ui-icon uiName="view.list" />
+  </button>
+
+  <a routerLink="/" class="sc-shell__brand" aria-label="Creativo Design System">
+    <ui-logo class="sc-shell__logo" />
+    <span
+      uiText
+      uiFont="callout"
+      uiForegroundStyle="secondary"
+      class="sc-shell__brand-rest"
+      >Design System</span
+    >
+  </a>
 
   <ui-spacer />
 
-  <ui-stack
-    uiAxis="horizontal"
-    uiSpacing="tight"
-    uiAlignment="center"
-    data-testid="design-system-toggles"
-  >
-    @for (density of densities; track density) {
-    <button
-      uiChip
-      [uiSelected]="preferences.density() === density"
-      [uiControlSize]="'small'"
-      type="button"
-      (click)="preferences.setDensity(density)"
+  <nav class="sc-shell__tabs" aria-label="Sections">
+    @for (tab of tabs; track tab.path) {
+    <a
+      [routerLink]="tab.path"
+      [class.sc-shell__tab--current]="section() === tab.path"
+      [attr.aria-current]="section() === tab.path ? 'page' : null"
+      uiText
+      uiFont="callout"
+      class="sc-shell__tab"
+      >{{ tab.label }}</a
     >
-      {{ density }}
-    </button>
     }
+  </nav>
+
+  <button
+    uiButton
+    uiButtonStyle="bordered"
+    uiTint="neutral"
+    uiControlSize="small"
+    type="button"
+    class="sc-shell__search"
+    aria-label="Search the design system"
+    aria-keyshortcuts="Meta+K Control+K"
+    data-testid="open-search"
+    (click)="palette().open()"
+  >
+    <ui-icon uiName="action.search" />
+    <span class="sc-shell__search-words">Search</span>
+    <!-- The key cap is drawn by its stylesheet, not written: a name has to
+         hold every word the control draws (WCAG 2.5.3), and «K» is not a
+         word of «Search the design system». The shortcut is said by
+         `aria-keyshortcuts`. -->
+    <kbd class="sc-shell__key" aria-hidden="true" data-key="⌘K"></kbd>
+  </button>
+
+  <div class="sc-shell__toggles" data-testid="design-system-toggles">
+    <ui-segmented-control
+      class="sc-shell__language"
+      uiLabel="Language of the samples"
+      data-testid="sample-language"
+      [uiSegments]="languages"
+      [uiSelectedId]="samples.language()"
+      (uiPicked)="pickLanguage($event)"
+    />
+    <ui-segmented-control
+      class="sc-shell__density"
+      uiLabel="Density"
+      [uiSegments]="densities"
+      [uiSelectedId]="preferences.density()"
+      (uiPicked)="pickDensity($event)"
+    />
     <button
       uiButton
-      [uiButtonStyle]="'strokedBorder'"
-      [uiControlSize]="'small'"
+      uiButtonStyle="bordered"
+      uiTint="neutral"
+      uiControlSize="small"
+      [uiIconOnly]="true"
       type="button"
+      data-testid="toggle-theme"
+      [attr.aria-label]="
+        preferences.theme() === 'dark'
+          ? 'Switch to the light theme'
+          : 'Switch to the dark theme'
+      "
       (click)="preferences.toggleTheme()"
     >
-      {{ preferences.theme() === 'dark' ? 'Light' : 'Dark' }}
+      <ui-icon
+        [uiName]="
+          preferences.theme() === 'dark'
+            ? 'prefs.theme.light'
+            : 'prefs.theme.dark'
+        "
+      />
     </button>
-  </ui-stack>
+  </div>
 </ui-toolbar>
 
-<main uiPaddingHorizontal="comfortable" uiPaddingVertical="loose">
-  <router-outlet />
-</main>
+<div class="sc-shell__frame">
+  @if (drawerOpen()) {
+  <button
+    type="button"
+    class="sc-shell__scrim"
+    aria-label="Close the navigation"
+    (click)="closeDrawer()"
+  ></button>
+  }
+  <aside class="sc-shell__side" [attr.data-open]="drawerOpen() ? '' : null">
+    <sc-sidebar (scNavigate)="closeDrawer(false)" />
+    <div class="sc-shell__side-foot">
+      <ui-segmented-control
+        uiLabel="Language of the samples"
+        [uiSegments]="languages"
+        [uiSelectedId]="samples.language()"
+        (uiPicked)="pickLanguage($event)"
+      />
+      <ui-segmented-control
+        uiLabel="Density"
+        [uiSegments]="densities"
+        [uiSelectedId]="preferences.density()"
+        (uiPicked)="pickDensity($event)"
+      />
+    </div>
+  </aside>
+  <main
+    #page
+    id="content"
+    class="sc-shell__page"
+    tabindex="-1"
+    [attr.inert]="drawerOpen() ? '' : null"
+  >
+    <router-outlet />
+  </main>
+</div>
+
+<sc-command-palette />

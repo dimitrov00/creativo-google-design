@@ -63,6 +63,67 @@
   }
 }
 
+/* The shell's sticky bar: everything that sticks under it, and every
+   heading a fragment jumps to, clears this much. */
+:root {
+  --sc-top-bar: 3rem;
+}
+
+/* THE PLATE — the showcase's illustration ground, after the HIG's: the
+   accent as a field (colour is a shape), lit from one corner, under a dot
+   grid. The anatomy's stage and a chapter's tile both stand on it, and
+   whatever is drawn on it is ink: no word is ever white on the accent. */
+.sc-plate {
+  background-color: var(--sys-color-accent);
+  background-image:
+    radial-gradient(
+      color-mix(in srgb, #fff 26%, transparent) 1px,
+      transparent 1px
+    ),
+    radial-gradient(
+      120% 110% at 12% 0%,
+      color-mix(in srgb, #fff 26%, transparent),
+      transparent 58%
+    ),
+    radial-gradient(
+      120% 110% at 100% 100%,
+      color-mix(in srgb, #000 20%, transparent),
+      transparent 60%
+    );
+  background-size:
+    18px 18px,
+    100% 100%,
+    100% 100%;
+}
+
+/* THE CAPTION — the one line under a sample that is not a figure
+   (`scCaption`): the attributes or measurements that describe what is drawn
+   above it, in mono, in the secondary ink. A live readout is told apart by
+   an ink capsule that says so, the same capsule the anatomy's plate wears. */
+.sc-caption {
+  margin: 0;
+  font: var(--sys-font-caption);
+  font-family: var(--sys-font-family-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--sys-color-secondary-label);
+  overflow-wrap: anywhere;
+}
+
+.sc-caption[data-live]::before {
+  content: 'Live';
+  display: inline-block;
+  margin-inline-end: 0.5em;
+  padding: 0 0.4375rem;
+  border-radius: var(--control-radius-capsule);
+  background: var(--sys-color-foreground);
+  color: var(--sys-color-background);
+  font-weight: 700;
+}
+
+.sc-caption[data-tone='media'] {
+  color: color-mix(in srgb, var(--sys-color-on-media) 78%, transparent);
+}
+
 @layer sys-reset {
   *,
   *::before,

@@ -1,15 +1,43 @@
 <sc-page scTitle="Sheet Headline">
   <ng-container scLede>
-    <code>ui-sheet-headline</code>: a sheet page's ONE head. The large title
-    (<code>uiSheetLargeTitle</code>, the sheet header's collapse sentinel) and
-    at most two quiet lines under it. <code>uiHeadlineStyle="hero"</code> is a
-    PROFILE: the face on top, centred and <code>extraLarge</code>, in a ring
-    that shows progress, a plate on its rim, the name under it. The
-    <code>standard</code> head keeps the title on the leading edge and can seat
-    a <code>large</code> face at the trailing one. It folds while a search is
-    engaged (<code>uiFolded</code>). Import <code>UI_SHEET_HEADLINE</code>: the
-    head only learns of a face, or of a plate, through the imported directive.
+    <code>ui-sheet-headline</code> is a sheet page's one head. Its large title
+    (<code>uiSheetLargeTitle</code>) is the sheet header's collapse sentinel,
+    and <code>uiFolded</code> folds the head.
+    <code>uiHeadlineStyle="hero"</code> is a profile: the face on top, centred
+    and <code>extraLarge</code>, in a ring that shows progress, a plate on its
+    rim, the name under it. The <code>standard</code> head keeps the title on
+    the leading edge and can seat a <code>large</code> face at the trailing one.
+    Import <code>UI_SHEET_HEADLINE</code>: the head only learns of a face, or of
+    a plate, through the imported directive.
   </ng-container>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Give a sheet page one head.">
+        It is the large title, marked <code>uiSheetLargeTitle</code>, and at
+        most two quiet lines under it.
+      </sc-practice>
+      <sc-practice scLead="Keep the hero for a profile.">
+        <code>uiHeadlineStyle="hero"</code> says the page is about one person or
+        one medal. <code>standard</code> is every other sheet page's head. The
+        ring, the plate and the stage belong to the hero, and on a
+        <code>standard</code> head they draw nothing.
+      </sc-practice>
+      <sc-practice
+        scLead="Import UI_SHEET_HEADLINE when the head has a face or a plate."
+      >
+        The head only learns of a face, or of a plate, through the imported
+        directive.
+      </sc-practice>
+      <sc-practice
+        scLead="Reach for ui-sheet-header when you need the bar pinned above the page."
+      >
+        The bar with the grabber and the compact title is
+        <code>ui-sheet-header</code>. A heading inside the page is
+        <code>ui-section-header</code>.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
 
   <!-- THE BAR of a stand-in sheet: the real `ui-sheet-header`, at rest, with
        the two chips the visit sheet's pages carry (decorative here). -->
@@ -118,13 +146,13 @@
   <sc-demo scTitle="Hero: a ring and a plate">
     <ng-container scAbout>
       The staff client card's head. The face is <code>ui-avatar</code>
-      <code>extraLarge</code> (112) in a ring box of 128; the ring
+      <code>extraLarge</code> (112) in a ring box of 128. The ring
       (<code>uiMediaValue</code>, 0 … 1) is the circular <code>ui-gauge</code>,
       stroke 6, a gap of 2 to the face, from 12 o'clock. The plate
       (<code>[uiHeadlinePlate]</code>, a <code>span[uiBadge]</code> with
       <code>uiOnMedia</code>) stands on the ring box's bottom edge. The name is
       <code>title</code> 28/700, the page's one 28; the line
-      <code>callout</code> 14 in the quiet ink, its FACTS in the primary ink at
+      <code>callout</code> 14 in the quiet ink, its facts in the primary ink at
       500. The head rises into the bar's row
       (<code>--ui-sheet-headline-rise</code>, the consumer's), between ‹ and ✕;
       32 to the verbs.
@@ -133,16 +161,14 @@
       <ng-container
         *ngTemplateOutlet="head; context: { $implicit: georgi, narrow: false }"
       />
-      <p uiText [uiFont]="'caption'" class="sheet-headline__mono">
-        {{ georgi.caption }}
-      </p>
+      <p scCaption>{{ georgi.caption }}</p>
     </ui-stack>
   </sc-demo>
 
   <sc-demo scTitle="Hero: the states of the ring">
     <ng-container scAbout>
       <code>uiMediaTone="warning"</code> wins over the value: a paused client
-      wears a FULL ring in the warning tone, and the line says why in words. At
+      wears a full ring in the warning tone, and the line says why in words. At
       the top tier the ring is full; at zero it is the track alone. With no
       value (<code>null</code>: the tiers are off, a guest) no ring is drawn and
       the box stays, so nothing moves when a flag flips.
@@ -156,9 +182,7 @@
               context: { $implicit: sample, narrow: false }
             "
         />
-        <p uiText [uiFont]="'caption'" class="sheet-headline__mono">
-          {{ sample.caption }}
-        </p>
+        <p scCaption>{{ sample.caption }}</p>
       </ui-stack>
       }
     </div>
@@ -167,7 +191,7 @@
   <sc-demo scTitle="Hero: a medal on the stage">
     <ng-container scAbout>
       <code>uiMediaStage</code>: a medal's page, not a person's. The face gets a
-      panel of its own, the column wide and 176 tall: an accent WASH, a white
+      panel of its own, the column wide and 176 tall: an accent wash, a white
       spotlight under the ring (so the arc is read on white), the loyalty pass's
       two discs in its trailing part. The head draws no ring (<code
         >uiMediaValue</code
@@ -235,9 +259,7 @@
           </ui-card>
         </div>
       </div>
-      <p uiText [uiFont]="'caption'" class="sheet-headline__mono">
-        uiHeadlineStyle=hero · uiMediaStage · ui-medal extraLarge
-      </p>
+      <p scCaption>uiHeadlineStyle=hero · uiMediaStage · ui-medal extraLarge</p>
     </ui-stack>
   </sc-demo>
 
@@ -256,9 +278,7 @@
           context: { $implicit: twoLines, narrow: false }
         "
       />
-      <p uiText [uiFont]="'caption'" class="sheet-headline__mono">
-        {{ twoLines.caption }}
-      </p>
+      <p scCaption>{{ twoLines.caption }}</p>
     </ui-stack>
   </sc-demo>
 
@@ -275,9 +295,7 @@
         <ng-container
           *ngTemplateOutlet="head; context: { $implicit: long, narrow: true }"
         />
-        <p uiText [uiFont]="'caption'" class="sheet-headline__mono">
-          {{ long.caption }}
-        </p>
+        <p scCaption>{{ long.caption }}</p>
       </ui-stack>
       <ui-stack uiSpacing="compact" uiAlignment="stretch">
         <div
@@ -314,16 +332,14 @@
             </ui-sheet-headline>
           </div>
         </div>
-        <p uiText [uiFont]="'caption'" class="sheet-headline__mono">
-          330 · the stage without its discs · a medal not started
-        </p>
+        <p scCaption>330 · the stage without its discs · a medal not started</p>
       </ui-stack>
     </div>
   </sc-demo>
 
   <sc-demo scTitle="Hero in a sheet: the face leaves first">
     <ng-container scAbout>
-      Open the sheet and scroll. The face, its ring and its plate are ONE box
+      Open the sheet and scroll. The face, its ring and its plate are one box
       (the media) on a view-timeline of their own: they start to leave as the
       box reaches the bar and are gone before the compact title arrives, so a
       face never stands at full ink under a name in the bar. Without
@@ -341,9 +357,7 @@
       >
         Open the client's sheet
       </button>
-      <p uiText [uiFont]="'caption'" class="sheet-headline__mono">
-        ui-modal-sheet · --ui-sheet-headline-rise: chrome − 24
-      </p>
+      <p scCaption>ui-modal-sheet · --ui-sheet-headline-rise: chrome − 24</p>
     </ui-stack>
   </sc-demo>
 
@@ -380,9 +394,7 @@
             </ui-sheet-headline>
           </div>
         </div>
-        <p uiText [uiFont]="'caption'" class="sheet-headline__mono">
-          h2 uiSheetLargeTitle + p subheadline · no media
-        </p>
+        <p scCaption>h2 uiSheetLargeTitle + p subheadline · no media</p>
       </ui-stack>
       <ui-stack uiSpacing="compact" uiAlignment="stretch">
         <div
@@ -417,9 +429,7 @@
             </ui-sheet-headline>
           </div>
         </div>
-        <p uiText [uiFont]="'caption'" class="sheet-headline__mono">
-          h2 largeTitle + p callout + p subheadline
-        </p>
+        <p scCaption>h2 largeTitle + p callout + p subheadline</p>
       </ui-stack>
     </div>
   </sc-demo>
@@ -429,9 +439,9 @@
       One <code>large</code> (52) <code>[uiHeadlineMedia]</code> control at the
       trailing edge, an avatar or a medal. The text column's floor is the disc's
       height and the text centres in it, so a one-line name and its line sit
-      balanced beside the disc; a longer title grows DOWNWARD while the disc
+      balanced beside the disc; a longer title grows downward while the disc
       stays on its first line. <code>uiMediaTone="warning"</code> rings the
-      face, drawn INSET over a gap in the surface colour, because the head
+      face, drawn inset over a gap in the surface colour, because the head
       clips. Still in the system; no page of the client stack uses it: a
       person's page and a medal's page are the hero, where a rim numeral and a
       plate have the room to hang under the ring.
@@ -466,9 +476,7 @@
             </ui-sheet-headline>
           </div>
         </div>
-        <p uiText [uiFont]="'caption'" class="sheet-headline__mono">
-          ui-avatar uiHeadlineMedia uiControlSize=large
-        </p>
+        <p scCaption>ui-avatar uiHeadlineMedia uiControlSize=large</p>
       </ui-stack>
       <ui-stack uiSpacing="compact" uiAlignment="stretch">
         <div
@@ -502,9 +510,7 @@
             </ui-sheet-headline>
           </div>
         </div>
-        <p uiText [uiFont]="'caption'" class="sheet-headline__mono">
-          uiMediaTone=warning
-        </p>
+        <p scCaption>uiMediaTone=warning</p>
       </ui-stack>
       <ui-stack uiSpacing="compact" uiAlignment="stretch">
         <div
@@ -538,9 +544,7 @@
             </ui-sheet-headline>
           </div>
         </div>
-        <p uiText [uiFont]="'caption'" class="sheet-headline__mono">
-          two lines · the disc holds the first
-        </p>
+        <p scCaption>two lines · the disc holds the first</p>
       </ui-stack>
       <ui-stack uiSpacing="compact" uiAlignment="stretch">
         <div
@@ -575,9 +579,7 @@
             </ui-sheet-headline>
           </div>
         </div>
-        <p uiText [uiFont]="'caption'" class="sheet-headline__mono">
-          ui-medal uiHeadlineMedia uiControlSize=large
-        </p>
+        <p scCaption>ui-medal uiHeadlineMedia uiControlSize=large</p>
       </ui-stack>
     </div>
   </sc-demo>
@@ -587,6 +589,7 @@
      title's cross-fade and the chrome's fade are the app's, not a drawing. -->
 @if (sheetOpen()) {
 <ui-modal-sheet
+  data-sc-sample
   sheetId="sheet-headline-live"
   labelledBy="sheet-headline-live-title"
   closeLabel="Затвори"

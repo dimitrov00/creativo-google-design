@@ -1,17 +1,40 @@
 <sc-page scTitle="Grid">
   <ng-container scLede>
-    <code>ui-grid</code> — the equal-column grid. ≙ SwiftUI
-    <code>LazyVGrid(columns: [GridItem(.flexible())], spacing:)</code>;
-    <code>uiAdaptiveMinimum</code> ≙ <code>GridItem(.adaptive(minimum:))</code>.
-    Every track is an equal <code>minmax(0, 1fr)</code> share — content shrinks
-    instead of blowing the column out.
+    <code>ui-grid</code> matches SwiftUI's
+    <code>LazyVGrid(columns: [GridItem(.flexible())], spacing:)</code>, and
+    <code>uiAdaptiveMinimum</code> matches
+    <code>GridItem(.adaptive(minimum:))</code>. Every track is an equal
+    <code>minmax(0, 1fr)</code> share, so content shrinks instead of widening
+    the column.
   </ng-container>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Use a grid only for equal columns.">
+        One row or column is <code>ui-stack</code>. Items of their own width
+        that wrap are <code>ui-flow</code>.
+      </sc-practice>
+      <sc-practice scLead="Set a count or an adaptive minimum, not both.">
+        When <code>uiAdaptiveMinimum</code> is set it takes over the template
+        and <code>uiColumns</code> is ignored.
+      </sc-practice>
+      <sc-practice scLead="Step the column count in your own media queries.">
+        The count is published as <code>--ui-grid-columns</code>, so a consumer
+        may override it for responsive column steps.
+      </sc-practice>
+      <sc-practice scLead="Loosen the rows with the row gap.">
+        <code>uiSpacing</code> alone gaps both axes.
+        <code>uiRowSpacing</code> overrides the row gap only, without widening
+        the columns.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
 
   <sc-demo scTitle="uiColumns">
     <ng-container scAbout>
-      Fixed track count. The count is also published as
-      <code>--ui-grid-columns</code>, so consumers may override it inside their
-      own media queries for responsive column steps.
+      A fixed track count. The count is also published as
+      <code>--ui-grid-columns</code>, so consumers may override it in their own
+      media queries for responsive column steps.
     </ng-container>
     <ui-stack uiSpacing="comfortable">
       @for (count of columnCounts; track count) {
@@ -21,9 +44,7 @@
           <div class="grid__cell"></div>
           }
         </ui-grid>
-        <p uiText [uiFont]="'caption'" class="grid__mono">
-          uiColumns={{ count }} · uiSpacing=regular
-        </p>
+        <p scCaption>uiColumns={{ count }} · uiSpacing=regular</p>
       </ui-stack>
       }
     </ui-stack>
@@ -31,7 +52,7 @@
 
   <sc-demo scTitle="Adaptive columns">
     <ng-container scAbout>
-      As many equal tracks as fit, each at least the given length — resize the
+      As many equal tracks as fit, each at least the given length. Resize the
       window and watch columns join and leave. When set,
       <code>uiAdaptiveMinimum</code> takes over the template and
       <code>uiColumns</code> is ignored.
@@ -42,16 +63,14 @@
         <div class="grid__cell"></div>
         }
       </ui-grid>
-      <p uiText [uiFont]="'caption'" class="grid__mono">
-        uiAdaptiveMinimum=9rem · uiSpacing=regular
-      </p>
+      <p scCaption>uiAdaptiveMinimum=9rem · uiSpacing=regular</p>
     </ui-stack>
   </sc-demo>
 
   <sc-demo scTitle="uiSpacing × uiRowSpacing">
     <ng-container scAbout>
-      <code>uiSpacing</code> alone gaps both axes;
-      <code>uiRowSpacing</code> overrides the row gap only — the loose vertical
+      <code>uiSpacing</code> alone gaps both axes.
+      <code>uiRowSpacing</code> overrides the row gap only: the loose vertical
       rhythm of a card rail without widening the columns.
     </ng-container>
     <ui-stack uiSpacing="comfortable">
@@ -61,9 +80,7 @@
           <div class="grid__cell"></div>
           }
         </ui-grid>
-        <p uiText [uiFont]="'caption'" class="grid__mono">
-          uiColumns=3 · uiSpacing=tight
-        </p>
+        <p scCaption>uiColumns=3 · uiSpacing=tight</p>
       </ui-stack>
       <ui-stack uiSpacing="tight" uiAlignment="stretch">
         <ui-grid [uiColumns]="3" uiSpacing="tight" uiRowSpacing="loose">
@@ -71,9 +88,7 @@
           <div class="grid__cell"></div>
           }
         </ui-grid>
-        <p uiText [uiFont]="'caption'" class="grid__mono">
-          uiColumns=3 · uiSpacing=tight · uiRowSpacing=loose
-        </p>
+        <p scCaption>uiColumns=3 · uiSpacing=tight · uiRowSpacing=loose</p>
       </ui-stack>
     </ui-stack>
   </sc-demo>

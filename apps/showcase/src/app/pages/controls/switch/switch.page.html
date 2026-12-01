@@ -1,0 +1,236 @@
+<sc-page scTitle="Switch">
+  <ng-container scLede>
+    <code>button[uiSwitch]</code> matches SwiftUI's <code>Toggle</code>. It is a
+    native <code>&lt;button role="switch"&gt;</code> that draws the track and
+    the knob and nothing else, so its label belongs to the row it sits in.
+    Flipping it is the change: where a Save button stands between the flip and
+    the effect, use a checkbox pattern. A pill that toggles a filter is
+    <code>uiChip</code>.
+  </ng-container>
+
+  <sc-anatomy
+    scHero
+    [scParts]="anatomyParts"
+    [scMeasures]="anatomyMeasures"
+    [scZoom]="3"
+  >
+    <button uiSwitch [uiOn]="true" aria-label="Active"></button>
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice
+        scLead="Use a switch for a setting that takes effect at once."
+      >
+        Flipping the switch is the change. A screen reader announces it as on or
+        off, not as checked, and that is the difference the person experiences.
+      </sc-practice>
+      <sc-practice scLead="Put the label in the row, not in the switch.">
+        The switch has no projected content, so it can stand as the trailing
+        accessory of a row. Pair it with <code>ui-list-row</code> or a
+        <code>&lt;label&gt;</code>.
+      </sc-practice>
+      <sc-practice scLead="Name what it switches.">
+        The control prints no words. Give it an <code>aria-label</code> or an
+        <code>aria-labelledby</code> that names the setting.
+      </sc-practice>
+      <sc-practice scLead="Disable a switch that cannot be flipped.">
+        <code>uiDisabled</code> dims the track and the knob together. A switch
+        that is off keeps the plain control fill, so off never reads as
+        disabled.
+      </sc-practice>
+      <sc-practice scLead="Leave the track at its own size.">
+        The track stays 51 by 31. An invisible area extends the target to the 44
+        floor on the block axis, so the switch needs no padding of its own.
+      </sc-practice>
+      <sc-practice scLead="Reach for uiChip when the control toggles a filter.">
+        A switch is a setting. A pill that toggles a filter is
+        <code>uiChip</code>.
+      </sc-practice>
+      <sc-do-dont
+        scDo="Let the flip change the setting at once."
+        scDont="Put a Save button between the flip and its effect."
+      >
+        <ng-container scDoSample>
+          <ui-list-group class="switch__column">
+            <ui-list-row uiSize="large">
+              Active
+              <button
+                uiSwitch
+                uiTrailing
+                [(uiOn)]="applied"
+                aria-label="Active"
+              ></button>
+            </ui-list-row>
+          </ui-list-group>
+        </ng-container>
+        <ng-container scDontSample>
+          <ui-stack
+            uiSpacing="regular"
+            uiAlignment="trailing"
+            class="switch__column"
+          >
+            <ui-list-group class="switch__row">
+              <ui-list-row uiSize="large">
+                Active
+                <button
+                  uiSwitch
+                  uiTrailing
+                  [(uiOn)]="unsaved"
+                  aria-label="Active"
+                ></button>
+              </ui-list-row>
+            </ui-list-group>
+            <button uiButton type="button">Save</button>
+          </ui-stack>
+        </ng-container>
+      </sc-do-dont>
+    </ui-stack>
+  </sc-section>
+
+  <sc-demo scTitle="Usage">
+    <ng-container scAbout>
+      A switch stands in the <code>uiTrailing</code> slot of a
+      <code>ui-list-row</code>. The row prints the label and the switch says the
+      same words in its <code>aria-label</code>. <code>[(uiOn)]</code> is a
+      two-way model, so a flip writes the new value back at once. An off track
+      is the control fill and an on track is the accent.
+    </ng-container>
+    <ui-stack
+      uiSpacing="comfortable"
+      uiAlignment="stretch"
+      class="switch__column"
+    >
+      <ui-list-group>
+        <ui-list-row uiSize="regular" uiLabelWraps>
+          <span>Takes “Anyone”</span>
+          <button
+            uiSwitch
+            uiTrailing
+            [(uiOn)]="pool"
+            aria-label="Takes “Anyone”"
+          ></button>
+        </ui-list-row>
+        <ui-list-row uiSize="regular" uiLabelWraps>
+          <span>Manages the team</span>
+          <button
+            uiSwitch
+            uiTrailing
+            [(uiOn)]="manages"
+            aria-label="Manages the team"
+          ></button>
+        </ui-list-row>
+      </ui-list-group>
+      <p scCaption scLive>pool={{ pool() }} · manages={{ manages() }}</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="A label with a second line">
+    <ng-container scAbout>
+      The row owns every word, so a line that says what off means stands under
+      the label in the row, not in the switch. <code>uiLabelWraps</code> on the
+      row lets the words wrap beside the switch instead of ending in an
+      ellipsis.
+    </ng-container>
+    <ui-stack
+      uiSpacing="comfortable"
+      uiAlignment="stretch"
+      class="switch__column"
+    >
+      <ui-list-group>
+        <ui-list-row uiSize="large" uiLabelWraps>
+          <ui-stack uiSpacing="none">
+            <span>Active</span>
+            <span uiText uiFont="footnote" uiForegroundStyle="secondary">
+              An inactive role is not shown on the careers page.
+            </span>
+          </ui-stack>
+          <button
+            uiSwitch
+            uiTrailing
+            [(uiOn)]="active"
+            aria-label="Active"
+          ></button>
+        </ui-list-row>
+      </ui-list-group>
+      <p scCaption scLive>uiOn="{{ active() }}"</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="A setting that reveals others">
+    <ng-container scAbout>
+      The effect is immediate, so a row that depends on a setting appears the
+      moment the setting is switched on. Here the model is bound one way:
+      <code>[uiOn]</code> reads the value and <code>(uiOnChange)</code> answers
+      the flip, the way a page that saves through a store binds it.
+    </ng-container>
+    <ui-stack
+      uiSpacing="comfortable"
+      uiAlignment="stretch"
+      class="switch__column"
+    >
+      <ui-list-group>
+        <ui-list-row uiSize="regular" uiLabelWraps>
+          <span>Automatic protections</span>
+          <button
+            uiSwitch
+            uiTrailing
+            [uiOn]="protections()"
+            aria-label="Automatic protections"
+            (uiOnChange)="protections.set($event)"
+          ></button>
+        </ui-list-row>
+        @if (protections()) {
+        <ui-list-row uiSize="regular" uiLabelWraps>
+          <span>A first protection with the first visit</span>
+          <button
+            uiSwitch
+            uiTrailing
+            [uiOn]="firstProtection()"
+            aria-label="A first protection with the first visit"
+            (uiOnChange)="firstProtection.set($event)"
+          ></button>
+        </ui-list-row>
+        }
+      </ui-list-group>
+      <p scCaption scLive>
+        protections={{ protections() }} · first={{ protections() &&
+        firstProtection() }}
+      </p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="Disabled">
+    <ng-container scAbout>
+      <code>uiDisabled</code> sets the native <code>disabled</code> attribute
+      and <code>aria-disabled</code>, dims the track and the knob together and
+      shows no press. A press flips nothing, in either position.
+    </ng-container>
+    <sc-figures>
+      <sc-figure scCaption="Off, disabled" scCode='[uiDisabled]="true"'>
+        <button uiSwitch [uiDisabled]="true" aria-label="Active"></button>
+      </sc-figure>
+      <sc-figure
+        scCaption="On, disabled"
+        scCode='[uiOn]="true" [uiDisabled]="true"'
+      >
+        <button
+          uiSwitch
+          [uiOn]="true"
+          [uiDisabled]="true"
+          aria-label="Active"
+        ></button>
+      </sc-figure>
+    </sc-figures>
+  </sc-demo>
+
+  <sc-section scTitle="Keyboard">
+    <ng-container scAbout>
+      The switch is a native button with <code>role="switch"</code> and no key
+      handling of its own, so the button's keys flip it. It takes focus in the
+      tab order and draws the house ring on <code>:focus-visible</code>. A
+      disabled switch takes no focus.
+    </ng-container>
+    <sc-keys [scKeys]="keys" scLabel="Switch keys" />
+  </sc-section>
+</sc-page>

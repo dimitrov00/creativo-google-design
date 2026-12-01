@@ -171,6 +171,8 @@ interface Toast {
   readonly label: string;
   /** «Отмени» calls off the version that waits (a looser or neutral change only). */
   readonly undo: boolean;
+  /** A refusal, not a receipt: the toast interrupts a screen reader to say it. */
+  readonly refused: boolean;
 }
 
 let sequence = 0;
@@ -867,6 +869,7 @@ export class AdminRhythm implements AdminRhythmLeaving {
           this.sentDirection,
           outcome.value.waits,
         ),
+        refused: false,
       });
       return;
     }
@@ -877,6 +880,7 @@ export class AdminRhythm implements AdminRhythmLeaving {
           errorCode: EngagementErrorCode.RepositoryFailure,
         }),
         undo: false,
+        refused: true,
       });
       return;
     }
@@ -889,6 +893,7 @@ export class AdminRhythm implements AdminRhythmLeaving {
         this.toast.set({
           label: translateCodedError(this.transloco, refusal),
           undo: false,
+          refused: true,
         });
         return;
       default:
@@ -920,6 +925,7 @@ export class AdminRhythm implements AdminRhythmLeaving {
           errorCode: EngagementErrorCode.RepositoryFailure,
         }),
         undo: false,
+        refused: true,
       });
     }
   }

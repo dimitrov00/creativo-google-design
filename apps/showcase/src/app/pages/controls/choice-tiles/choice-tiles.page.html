@@ -1,0 +1,154 @@
+<sc-page scTitle="Choice tiles">
+  <ng-container scLede>
+    <code>ui-choice-tiles</code> is a radio group drawn as a grid. Each tile
+    holds a figure over a quieter second line, and the chosen tile is washed and
+    ringed in the accent. The grid is one tab stop and the consumer owns the
+    selection. Short one-word answers are <code>ui-segmented-control</code>, and
+    a long list is <code>ui-choice-menu</code>.
+  </ng-container>
+
+  <sc-anatomy
+    scHero
+    [scParts]="anatomyParts"
+    [scMeasures]="anatomyMeasures"
+    [scZoom]="1.5"
+    scWidth="20rem"
+  >
+    <ui-choice-tiles [uiTiles]="shares" uiSelectedId="10" uiLabel="Tip" />
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice
+        scLead="Use tiles for a few options that each carry a figure."
+      >
+        A tile holds the figure or the word it is, with a quieter second line
+        beneath for a second fact, such as the share a sum is of the bill.
+      </sc-practice>
+      <sc-practice scLead="Size a tile by what it carries.">
+        <code>regular</code> is one cell. <code>large</code> is two cells by
+        two, for a tile that carries two facts. <code>wide</code> is a full row,
+        for the one tile that is a different kind of thing.
+      </sc-practice>
+      <sc-practice scLead="Order the tiles for the eye.">
+        The grid packs its cells densely, so a large tile and the regular ones
+        around it lock together without holes. Give the tiles in the order they
+        should be read.
+      </sc-practice>
+      <sc-practice scLead="Name the group.">
+        <code>uiLabel</code> is the group's accessible name: what the choice is
+        of.
+      </sc-practice>
+      <sc-practice scLead="Keep a tile that cannot be chosen in the grid.">
+        A disabled tile is shown, not removed, and picks nothing.
+      </sc-practice>
+      <sc-practice
+        scLead="Reach for ui-segmented-control when the answers are single words."
+      >
+        Short one-word answers are <code>ui-segmented-control</code>, and a long
+        list is <code>ui-choice-menu</code>.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
+
+  <sc-demo scTitle="Usage">
+    <ng-container scAbout>
+      Three tips on a bill of €28.00, each with its share beneath. The consumer
+      owns the selection: the grid reports a pick through
+      <code>uiPicked</code> and the page answers with a new
+      <code>uiSelectedId</code>. The chosen tile wears the accent wash and a 2px
+      accent ring, so the state does not rest on colour alone.
+    </ng-container>
+    <ui-stack
+      uiSpacing="comfortable"
+      uiAlignment="stretch"
+      class="choice-tiles__column"
+    >
+      <ui-choice-tiles
+        [uiTiles]="shares"
+        [uiSelectedId]="share()"
+        uiLabel="Tip"
+        (uiPicked)="share.set($event)"
+      />
+      <p scCaption scLive>uiSelectedId="{{ share() }}"</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="Columns">
+    <ng-container scAbout>
+      <code>uiColumns</code> sets the cells across. Three is the plain grid, and
+      four makes room for a bento of large and regular tiles. A tile without a
+      <code>detail</code> shows its label alone.
+    </ng-container>
+    <ui-stack
+      uiSpacing="comfortable"
+      uiAlignment="stretch"
+      class="choice-tiles__column"
+    >
+      <ui-choice-tiles
+        [uiTiles]="coins"
+        [uiSelectedId]="coin()"
+        [uiColumns]="4"
+        uiLabel="Tip"
+        (uiPicked)="coin.set($event)"
+      />
+      <p scCaption scLive>uiColumns="4" · uiSelectedId="{{ coin() }}"</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="Sizes">
+    <ng-container scAbout>
+      A tile's <code>size</code> makes the grid a bento, not a row of equals.
+      Here a bill of €27.50: the two round-ups are <code>large</code>, their
+      figure at the headline tier over the total they round the bill to. The
+      coins and the zero are <code>regular</code>, and the one tile that is a
+      different kind of thing is <code>wide</code>.
+    </ng-container>
+    <ui-stack
+      uiSpacing="comfortable"
+      uiAlignment="stretch"
+      class="choice-tiles__column"
+    >
+      <ui-choice-tiles
+        [uiTiles]="bento"
+        [uiSelectedId]="tip()"
+        [uiColumns]="4"
+        uiLabel="Tip"
+        (uiPicked)="tip.set($event)"
+      />
+      <p scCaption scLive>uiSelectedId="{{ tip() }}"</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="Disabled and unchosen">
+    <ng-container scAbout>
+      A disabled tile is shown, not removed. It picks nothing and the arrow keys
+      step over it. With <code>uiSelectedId</code> at <code>null</code>
+      no tile is washed, and the first tile that can be chosen holds the tab
+      stop.
+    </ng-container>
+    <ui-stack
+      uiSpacing="comfortable"
+      uiAlignment="stretch"
+      class="choice-tiles__column"
+    >
+      <ui-choice-tiles
+        [uiTiles]="limited"
+        [uiSelectedId]="limitedPick()"
+        uiLabel="Tip"
+        (uiPicked)="limitedPick.set($event)"
+      />
+      <p scCaption scLive>uiSelectedId="{{ limitedPick() ?? 'null' }}"</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-section scTitle="Keyboard">
+    <ng-container scAbout>
+      The grid is a <code>role="radiogroup"</code> of
+      <code>role="radio"</code> tiles and one tab stop, the keyboard model
+      <code>ui-segmented-control</code> has. The arrow keys move the check the
+      way native radios do, and focus follows it.
+    </ng-container>
+    <sc-keys [scKeys]="keys" scLabel="Choice tiles keys" />
+  </sc-section>
+</sc-page>

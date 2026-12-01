@@ -1,0 +1,78 @@
+:host {
+  display: block;
+}
+
+/* A STAND-IN FOR A SCREEN: a phone's content width (390 − 2 × 16), the page
+   background the bar's fade starts from, and the scroll container the bar
+   sticks in. A column, which is the one thing the bar asks of its parent:
+   its automatic top margin floors it there. Its own stacking context, so the
+   bar's layer stays inside the frame and never rides over the site's chrome. */
+.page-action-bar-page__screen {
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: calc(var(--sys-space-unit) * 90);
+  block-size: calc(var(--sys-space-unit) * 100);
+  margin-inline: auto;
+  overflow-x: clip;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--sys-color-separator);
+  border-radius: var(--control-radius-prominent);
+  background: var(--sys-color-background);
+}
+
+.page-action-bar-page__screen:focus-visible {
+  outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);
+  outline-offset: var(--sys-focus-ring-width);
+}
+
+/* A page shorter than its screen: the room under the content is the point. */
+.page-action-bar-page__screen--short {
+  block-size: calc(var(--sys-space-unit) * 56);
+}
+
+/* The wrong parent, for the don't: block flow, where an automatic block
+   margin computes to zero and the bar stays under the content. */
+.page-action-bar-page__screen--block {
+  display: block;
+}
+
+/* The page's own content, on the page gutter. */
+.page-action-bar-page__content {
+  padding: var(--sys-space-comfortable) var(--sys-space-regular)
+    var(--sys-space-regular);
+}
+
+/* THE FLOOR ALONE: a strip of the page with only the bar on it, for a sample
+   about what the bar holds and not about where it stands. */
+.page-action-bar-page__floor {
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: calc(var(--sys-space-unit) * 90);
+  margin-inline: auto;
+  overflow: clip;
+  border: 1px solid var(--sys-color-separator);
+  border-radius: var(--control-radius-prominent);
+  background: var(--sys-color-background);
+}
+
+/* A SCREEN THAT DOES NOT SCROLL: the positioned box a `pane` bar pins to. */
+.page-action-bar-page__pane {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: calc(var(--sys-space-unit) * 90);
+  block-size: calc(var(--sys-space-unit) * 56);
+  margin-inline: auto;
+  overflow: hidden;
+  border: 1px solid var(--sys-color-separator);
+  border-radius: var(--control-radius-prominent);
+  background: var(--sys-color-background);
+}

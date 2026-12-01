@@ -248,12 +248,15 @@ describe('ClientCardCompositionPage', () => {
   });
 
   // ── the wallet ────────────────────────────────────────────────────────
-  it('the wallet: is the pass: one group with one name, the tier its one plate', async () => {
+  it('the wallet: is the pass: one image with one name, the tier its one plate', async () => {
     const { piece } = await render();
     const pass = piece('composition-pass');
-    expect(pass.getAttribute('role')).toBe('group');
-    expect(pass.getAttribute('aria-label')).toContain('Георги Петров');
-    expect(pass.getAttribute('aria-label')).toContain('371 точки');
+    // The pass's field is the image and carries the name; the host is not
+    // a group any more, so what stands beside the field is still read.
+    const field = pass.querySelector('.ui-pass-card__field');
+    expect(field?.getAttribute('role')).toBe('img');
+    expect(field?.getAttribute('aria-label')).toContain('Георги Петров');
+    expect(field?.getAttribute('aria-label')).toContain('371 точки');
     expect(pass.querySelectorAll('[uipassbadge]')).toHaveLength(1);
     expect(pass.querySelector('ui-logo[uipassmark]')).not.toBeNull();
   });

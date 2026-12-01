@@ -1,0 +1,15 @@
+:host {
+  display: block;
+}
+
+/* A phone's content column (390 − 2 × 16), so a row reads at its real width. */
+.switch__column {
+  inline-size: 100%;
+  max-inline-size: calc(var(--sys-space-unit) * 90);
+  margin-inline: auto;
+}
+
+/* The row keeps the column's width beside a button that hugs its label. */
+.switch__row {
+  align-self: stretch;
+}

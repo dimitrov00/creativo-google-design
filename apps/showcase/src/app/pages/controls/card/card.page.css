@@ -2,14 +2,21 @@
   display: block;
 }
 
-.card__mono {
-  font-family: var(--sys-font-family-mono);
-}
-
 /* Demo-prop chrome only: fixed sample widths so tone/padding differences
-   compare like-for-like across the row. */
+   compare like-for-like across the row. A figure centres its words; a card's
+   own copy stays on the leading edge. */
 .card__demo {
   inline-size: 240px;
+  text-align: start;
+}
+
+/* A figure column is never narrower than the card it holds. */
+.card__figures {
+  --sc-figure-min: 240px;
+}
+
+.card__figures--narrow {
+  --sc-figure-min: 160px;
 }
 
 .card__demo-narrow {

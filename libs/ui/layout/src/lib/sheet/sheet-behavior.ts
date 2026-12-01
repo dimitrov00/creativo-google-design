@@ -66,8 +66,55 @@ export interface UiSheetBehaviorOptions {
   readonly lockScroll?: boolean | (() => boolean);
 }
 
-const FOCUSABLE_SELECTOR =
-  'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+/**
+ * What Tab can land on. Fields are here beside links and buttons: a sheet
+ * whose last control is a text field let Tab walk out of it into the page
+ * behind (found in review, 2026-12-01).
+ */
+const FOCUSABLE_SELECTOR = [
+  'a[href]',
+  'button:not([disabled])',
+  'input:not([disabled]):not([type="hidden"])',
+  'select:not([disabled])',
+  'textarea:not([disabled])',
+  'summary',
+  '[contenteditable]:not([contenteditable="false"])',
+  '[tabindex]',
+].join(', ');
+
+/**
+ * Where a Tab press must be SENT so focus stays in the dialog, or `null`
+ * when the browser's own next stop is already inside it.
+ *
+ * It asks where the focused element stands, not whether it is the first or
+ * the last stop: a sheet opens with focus on its own surface (no control is
+ * given a ring at every open), and from there Shift+Tab has no stop before
+ * it, so it wraps to the last one, as it does from the first. `tabbable`
+ * is in document order.
+ */
+export function sheetTabTarget(
+  tabbable: readonly HTMLElement[],
+  active: Element | null,
+  backwards: boolean,
+): HTMLElement | null {
+  const first = tabbable[0];
+  const last = tabbable.at(-1);
+  if (first === undefined || last === undefined || active === null) {
+    return null;
+  }
+  if (backwards) {
+    const firstIsBefore =
+      (active.compareDocumentPosition(first) &
+        Node.DOCUMENT_POSITION_PRECEDING) !==
+      0;
+    return active === first || !firstIsBefore ? last : null;
+  }
+  const lastIsAfter =
+    (active.compareDocumentPosition(last) &
+      Node.DOCUMENT_POSITION_FOLLOWING) !==
+    0;
+  return active === last || !lastIsAfter ? first : null;
+}
 
 /**
  * The modal-sheet behavior contract, extracted from the landing's
@@ -224,19 +271,28 @@ export class UiSheetBehavior {
     event.stopPropagation();
 
     const dialog = event.currentTarget as HTMLElement;
-    const focusable = Array.from(
+    const tabbable = Array.from(
       dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
-    ).filter((element) => element.getClientRects().length > 0);
-    const first = focusable[0];
-    const last = focusable.at(-1);
-    if (!first || !last) return;
-    if (event.shiftKey && this.document.activeElement === first) {
+    ).filter(
+      (element) =>
+        element.tabIndex >= 0 &&
+        element.getClientRects().length > 0 &&
+        element.closest('[inert]') === null,
+    );
+    // Nothing to land on: the press stays on the surface and does not go
+    // looking for a stop in the page behind.
+    if (tabbable.length === 0) {
       event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && this.document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
+      return;
     }
+    const target = sheetTabTarget(
+      tabbable,
+      this.document.activeElement,
+      event.shiftKey,
+    );
+    if (target === null) return;
+    event.preventDefault();
+    target.focus();
   }
 
   /** Attach to the drag handle's `(pointerdown)`. */

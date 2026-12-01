@@ -1,0 +1,94 @@
+<div class="home">
+  <section class="home__hero">
+    <ui-stack uiSpacing="regular" uiAlignment="leading">
+      <p class="home__brand">
+        <ui-logo uiLabel="Creativo" />
+        <span uiText uiFont="eyebrow" uiForegroundStyle="secondary"
+          >Design System</span
+        >
+      </p>
+      <h1 uiText uiFont="display" class="home__title">
+        One vocabulary for every screen.
+      </h1>
+      <p uiText uiFont="body" uiForegroundStyle="secondary" class="home__lede">
+        <code>&#64;creativo/ui</code> is the library the product is drawn with:
+        elements named after their SwiftUI counterparts, on
+        <code>sys-*</code> tokens, with one hover grammar and one size ladder.
+        This site is its living spec.
+      </p>
+      <ui-stack uiAxis="horizontal" uiSpacing="compact" uiAlignment="center">
+        <a uiButton uiButtonStyle="borderedProminent" routerLink="/controls">
+          Browse components
+        </a>
+        <a
+          uiButton
+          uiButtonStyle="bordered"
+          uiTint="neutral"
+          routerLink="/reference"
+        >
+          All elements
+        </a>
+      </ui-stack>
+      <dl class="home__figures">
+        @for (item of figures(); track item.label) {
+        <div>
+          <dt uiText uiFont="footnote" uiForegroundStyle="secondary">
+            {{ item.label }}
+          </dt>
+          <dd uiText uiFont="title">{{ item.figure }}</dd>
+        </div>
+        }
+      </dl>
+    </ui-stack>
+
+    <sc-anatomy [scParts]="parts" [scMeasures]="measures" [scZoom]="2.25">
+      <button uiButton uiButtonStyle="borderedProminent" type="button">
+        <ui-icon uiName="appointment.book" />
+        <span class="home__label">Book now</span>
+      </button>
+    </sc-anatomy>
+  </section>
+
+  <section aria-labelledby="home-places">
+    <ui-stack uiSpacing="comfortable">
+      <h2 id="home-places" uiText uiFont="title2">Where things live</h2>
+      <ui-grid [uiAdaptiveMinimum]="'17rem'" uiSpacing="regular">
+        @for (place of places; track place.title) {
+        <a [routerLink]="place.path" uiInteractive class="home__place">
+          <span uiText uiFont="eyebrow" uiForegroundStyle="secondary"
+            >{{ place.eyebrow }}</span
+          >
+          <span uiText uiFont="title3">{{ place.title }}</span>
+          <span uiText uiFont="callout" uiForegroundStyle="secondary"
+            >{{ place.lede }}</span
+          >
+          <span
+            uiText
+            uiFont="footnote"
+            uiForegroundStyle="secondary"
+            class="home__count"
+            >{{ place.count }} {{ place.count === 1 ? 'page' : 'pages' }}</span
+          >
+        </a>
+        }
+      </ui-grid>
+    </ui-stack>
+  </section>
+
+  <section aria-labelledby="home-habits">
+    <ui-stack uiSpacing="comfortable">
+      <h2 id="home-habits" uiText uiFont="title2">How a page reads</h2>
+      <ol class="home__habits">
+        @for (habit of habits; track habit.title; let index = $index) {
+        <li class="home__habit">
+          <span class="home__step" aria-hidden="true">{{ index + 1 }}</span>
+          <span uiText uiFont="headline">{{ habit.title }}</span>
+          <span uiText uiFont="callout" uiForegroundStyle="secondary"
+            >{{ habit.text }}</span
+          >
+        </li>
+        }
+      </ol>
+    </ui-stack>
+  </section>
+</div>

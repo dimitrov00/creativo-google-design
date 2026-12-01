@@ -2,11 +2,27 @@
   display: block;
 }
 
-.avatar__mono {
-  font-family: var(--sys-font-family-mono);
-}
-
 /* The quiet rung: the one secondary ink cut for words ON a fill. */
 .avatar__quiet {
   --ui-avatar-ink: var(--sys-color-secondary-label-on-fill);
+}
+
+/* The orbit's two hooks: its size, and the ground its faces are cut from. */
+.avatar__orbit-small {
+  --ui-avatar-orbit-size: 12rem;
+}
+
+/* The orbit takes its width from the room it is given, so its cell has a
+   width of its own: a figure's cell hugs its content and would give none. */
+.avatar__orbit-cell {
+  box-sizing: border-box;
+  inline-size: 14rem;
+  max-inline-size: 100%;
+  padding: 1rem;
+  border-radius: var(--control-radius-prominent);
+}
+
+.avatar__orbit-ground {
+  --ui-avatar-orbit-ground: var(--sys-color-surface-secondary);
+  background: var(--sys-color-surface-secondary);
 }

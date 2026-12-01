@@ -62,6 +62,27 @@
     );
   }
 
+  /* RIGHT TO LEFT. `inset()` names its sides physically (top, right,
+     bottom, left), so the cut above always comes off the RIGHT — in a
+     right-to-left page that is the bar's START, and the fill would stand
+     at the far end from where its notches (logical insets) count. The
+     twins take the same cut off the left, so the bar fills from the right
+     edge and its value meets its thresholds. */
+  .ui-gauge__fill:dir(rtl) {
+    clip-path: inset(
+      0 0 0 calc((1 - var(--ui-gauge-value, 0)) * 100%) round
+        var(--control-radius-capsule)
+    );
+  }
+
+  .ui-gauge:not([data-complete]) .ui-gauge__fill:dir(rtl) {
+    clip-path: inset(
+      0 0 0
+        max(calc((1 - var(--ui-gauge-value, 0)) * 100%), var(--sys-space-tight))
+        round var(--control-radius-capsule)
+    );
+  }
+
   /* A threshold is a CUT across the track in the card's own fill —
      readable on the tint and on the track alike. */
   .ui-gauge__notch {
@@ -71,6 +92,12 @@
     inline-size: var(--sys-stroke-emphasis);
     translate: -50% 0;
     background: var(--sys-color-surface-secondary);
+  }
+
+  /* `translate` is physical too: placed from the right edge, the cut
+     centres on its mark by stepping right, not left. */
+  .ui-gauge__notch:dir(rtl) {
+    translate: 50% 0;
   }
 
   .ui-gauge__scale {

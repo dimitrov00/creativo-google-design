@@ -27,6 +27,14 @@ import { UiInteractiveDirective } from '@creativo/ui/modifiers';
  * a refused permission) nothing is said: the line stays there to read. A
  * new value starts unconfirmed.
  *
+ * The line is drawn quiet — 24 px tall — and PRESSED at 44: an invisible
+ * slop round it makes up the difference, centred on the line. A host that
+ * stacks the line close under something of its own moves where that target
+ * starts with `--ui-reference-target-start` (a length from the line's top
+ * edge, negative to reach above it): the toast starts it in the gap under
+ * its sentence, so the target falls below the line and never over the
+ * words.
+ *
  * DS inputs only; the consumer decides whether there is a line at all.
  *
  * @uiPurpose The line a failed call leaves for a support report: a

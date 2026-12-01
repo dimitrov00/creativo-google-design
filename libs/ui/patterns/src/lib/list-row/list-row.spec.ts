@@ -342,3 +342,74 @@ describe('UiListRow · figure, wrapping label, leading glyph', () => {
     ).toContain('font-size: var(--ui-icon-medium)');
   });
 });
+
+/*
+ * `uiSelected` IS PAINT (2026-12-01). It stamps `data-selected` and says
+ * nothing to assistive tech — which ARIA state is true depends on what the
+ * row is, and the row's consumer knows that (the input's docblock lists
+ * the pairs). A button row that picks carries `aria-pressed` from the same
+ * signal; the client's time sheet shipped without one, a picker a screen
+ * reader could not read.
+ */
+@Component({
+  imports: [UiListRow],
+  template: `
+    <button
+      uiListRow
+      type="button"
+      data-testid="pick"
+      [uiSelected]="chosen()"
+      [attr.aria-pressed]="chosen()"
+    >
+      10:30
+    </button>
+    <button uiListRow type="button" data-testid="bare" [uiSelected]="chosen()">
+      11:00
+    </button>
+  `,
+})
+class PickHost {
+  readonly chosen = signal(false);
+}
+
+describe('UiListRow · uiSelected', () => {
+  let fixture: ComponentFixture<PickHost>;
+  const row = (id: string): HTMLElement =>
+    fixture.nativeElement.querySelector(`[data-testid="${id}"]`);
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [PickHost],
+      errorOnUnknownElements: true,
+      errorOnUnknownProperties: true,
+    }).compileComponents();
+    fixture = TestBed.createComponent(PickHost);
+    fixture.detectChanges();
+  });
+
+  it('stamps the paint hook alone: no ARIA state is the row’s to guess', () => {
+    fixture.componentInstance.chosen.set(true);
+    fixture.detectChanges();
+
+    expect(row('bare').hasAttribute('data-selected')).toBe(true);
+    for (const state of [
+      'aria-pressed',
+      'aria-selected',
+      'aria-checked',
+      'aria-current',
+    ]) {
+      expect(row('bare').hasAttribute(state)).toBe(false);
+    }
+  });
+
+  it('leaves the consumer’s aria-pressed beside it, told both ways from the one signal', () => {
+    expect(row('pick').hasAttribute('data-selected')).toBe(false);
+    expect(row('pick').getAttribute('aria-pressed')).toBe('false');
+
+    fixture.componentInstance.chosen.set(true);
+    fixture.detectChanges();
+
+    expect(row('pick').hasAttribute('data-selected')).toBe(true);
+    expect(row('pick').getAttribute('aria-pressed')).toBe('true');
+  });
+});

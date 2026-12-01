@@ -1,0 +1,181 @@
+<sc-page scTitle="Map">
+  <ng-container scLede>
+    <code>ui-map</code> matches SwiftUI's <code>Map</code> with
+    <code>Marker</code>s: an interactive map with pins, one of which can be
+    selected. Each pin is a button named by its place, and the chosen one is
+    filled with the accent. The map fails soft, to an empty pane, so it never
+    stands alone: the same places are always listed beside it.
+  </ng-container>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Keep a list of the same places beside the map.">
+        The map fails soft. With no WebGL, with a content security policy that
+        blocks MapLibre's worker, or when MapLibre's chunks cannot be fetched,
+        it leaves an empty pane and logs the error. Every consumer keeps a path
+        to the same information that needs no map. In the booking flow that is
+        the list in the sheet, which is the primary surface anyway.
+      </sc-practice>
+      <sc-practice scLead="Hold the selection in the owner.">
+        <code>uiSelectedPinId</code> drives which pin is filled and where the
+        camera sits. A tap on a pin only reports <code>uiPinSelect</code>, and
+        the owner decides. Nothing is selected implicitly.
+      </sc-practice>
+      <sc-practice scLead="Clear the selection to show every pin.">
+        Selecting a pin flies in to it, and clearing the selection pulls back
+        out to frame them all. Choosing none of them is a statement about the
+        whole set, so the map shows the whole set.
+      </sc-practice>
+      <sc-practice
+        scLead="Leave cooperative gestures on in a page that scrolls."
+      >
+        <code>uiCooperativeGestures</code> asks for two fingers to pan, so a
+        one-finger swipe scrolls the page and not the map. Turn it off for a map
+        that fills a fixed pane and is the main thing on screen. There two
+        fingers is a tax on the main interaction, and there is no page scroll to
+        protect.
+      </sc-practice>
+      <sc-practice scLead="Tell the map what covers it.">
+        <code>uiBottomInsetFraction</code> is how much of the bottom edge a
+        sheet covers, and <code>uiTopInsetPx</code> the height of a toolbar
+        floating over the top. The camera then frames and centres in the part
+        that shows, never behind the sheet or under the bar.
+      </sc-practice>
+      <sc-practice scLead="Keep the edge chips where the person can pan.">
+        <code>uiOffscreenIndicators</code> draws an arrow chip on the edge for
+        each pin the viewport has cut off, on the bearing of its pin. A tap on
+        one brings the pin back.
+      </sc-practice>
+      <sc-practice scLead="Give every pin a label.">
+        A pin's <code>label</code> is announced on its button. The accent fill
+        is for the eye, and a screen reader hears the same choice as
+        <code>aria-pressed</code>.
+      </sc-practice>
+      <sc-practice scLead="Bind the basemap to the theme.">
+        <code>uiColorScheme</code> picks one of two basemaps, a light one and a
+        dark one, each matched to its theme.
+      </sc-practice>
+      <sc-practice scLead="Give the map a box and a radius.">
+        The map fills whatever box it is given, and the consumer sets the
+        radius.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
+
+  <sc-demo scTitle="Usage">
+    <ng-container scAbout>
+      Two shops, as a card of a scrolling page shows them.
+      <code>uiPins</code> is the places: each an <code>id</code>, a latitude, a
+      longitude and a <code>label</code>. A pin or a row picks a shop. The page
+      sets <code>uiSelectedPinId</code>, the pin fills and the camera flies in.
+      Picking the chosen shop again clears the choice, and the camera pulls back
+      to frame both. While a pin is out of view an arrow chip on the edge points
+      at it. The basemap follows this site's theme through
+      <code>uiColorScheme</code>.
+    </ng-container>
+    <ui-stack uiSpacing="regular" uiAlignment="stretch" class="map__column">
+      <ui-map
+        uiFrame
+        uiFrameHeight="16rem"
+        uiRadius="prominent"
+        [uiPins]="pins"
+        [uiSelectedPinId]="chosen()"
+        [uiColorScheme]="scheme()"
+        (uiPinSelect)="choose($event)"
+      />
+      <ui-list-group aria-label="Shops">
+        @for (shop of shops; track shop.id) {
+        <button
+          type="button"
+          uiListRow
+          uiAlignment="leading"
+          [uiInteractive]="true"
+          [uiSelected]="chosen() === shop.id"
+          [attr.aria-pressed]="chosen() === shop.id"
+          (click)="choose(shop.id)"
+        >
+          <ui-icon uiLeading uiName="location.pin" />
+          <ui-stack uiSpacing="none">
+            <span uiText uiFont="body">{{ shop.name }}</span>
+            <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+              >{{ shop.address }}</span
+            >
+          </ui-stack>
+        </button>
+        }
+      </ui-list-group>
+      <p scCaption scLive>uiSelectedPinId={{ chosen() ?? 'null' }}</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="Under a sheet">
+    <ng-container scAbout>
+      A map that fills a fixed pane, with a sheet over its lower part, as the
+      booking flow's shop step has it. The product rides a
+      <code>ui-detent-sheet</code> over the map, and a card stands in for it
+      here. The map is the main thing on screen, so
+      <code>uiCooperativeGestures</code> is off and one finger pans.
+      <code>uiBottomInsetFraction</code> says how much of the map the sheet
+      covers, so the pins are framed, and a chosen one is centred, in the part
+      that shows. However tall the sheet, the map keeps half its height to frame
+      into. The first row clears the choice.
+    </ng-container>
+    <ui-stack uiSpacing="regular" uiAlignment="stretch" class="map__column">
+      <div class="map__pane" [style.--map-covered]="covered">
+        <ui-map
+          [uiPins]="pins"
+          [uiSelectedPinId]="sheetChosen()"
+          [uiColorScheme]="scheme()"
+          [uiBottomInsetFraction]="covered"
+          [uiCooperativeGestures]="false"
+          (uiPinSelect)="sheetChosen.set($event)"
+        />
+        <ui-card uiTone="elevated" uiPadding="compact" class="map__sheet">
+          <ui-list-group aria-label="Shops">
+            <button
+              type="button"
+              uiListRow
+              uiSize="regular"
+              [uiInteractive]="true"
+              [uiSelected]="sheetChosen() === null"
+              [attr.aria-pressed]="sheetChosen() === null"
+              (click)="sheetChosen.set(null)"
+            >
+              <ui-icon uiLeading uiName="location.any" />
+              Any shop
+            </button>
+            @for (shop of shops; track shop.id) {
+            <button
+              type="button"
+              uiListRow
+              uiSize="regular"
+              [uiInteractive]="true"
+              [uiSelected]="sheetChosen() === shop.id"
+              [attr.aria-pressed]="sheetChosen() === shop.id"
+              (click)="sheetChosen.set(shop.id)"
+            >
+              <ui-icon uiLeading uiName="location.pin" />
+              {{ shop.name }}
+            </button>
+            }
+          </ui-list-group>
+        </ui-card>
+      </div>
+      <p scCaption scLive>
+        uiBottomInsetFraction={{ covered }} · uiSelectedPinId={{ sheetChosen()
+        ?? 'null' }}
+      </p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-section scTitle="Keyboard">
+    <ng-container scAbout>
+      Each pin is a native <code>button</code>, so it is a tab stop and takes a
+      button's keys. An edge chip is a tab stop only while its pin is out of
+      view: while the pin shows, its chip is out of the tab order and hidden
+      from a screen reader. A chip that is pressed brings its pin back and
+      leaves, and focus is handed to the pin it pointed at.
+    </ng-container>
+    <sc-keys [scKeys]="keys" scLabel="Map keys" />
+  </sc-section>
+</sc-page>

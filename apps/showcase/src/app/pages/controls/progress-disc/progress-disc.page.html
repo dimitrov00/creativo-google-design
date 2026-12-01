@@ -1,37 +1,72 @@
 <sc-page scTitle="Progress Disc">
   <ng-container scLede>
-    <code>ui-progress-disc</code> — one symbol on an accent wash that tells an
-    errand's story without copy: a ring turns while the work is out, a badge
-    says it landed, the disc fills with a drawn check when it is done. ≙ the
-    Apple Pay sheet's processing → done mark.
+    <code>ui-progress-disc</code> is one symbol on an accent wash, and the disc
+    fills with the drawn check when the errand is done. It matches the Apple Pay
+    sheet's mark, from processing to done.
     <code>ui-reward-moment</code> composes it (<code>complete</code>,
     <code>large</code>) inside its confetti burst.
   </ng-container>
 
+  <sc-anatomy
+    scHero
+    [scParts]="anatomyParts"
+    [scMeasures]="anatomyMeasures"
+    [scZoom]="2"
+  >
+    <ui-progress-disc uiPhase="busy">
+      <ui-icon uiName="auth.email" />
+    </ui-progress-disc>
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Say the same thing in the words beside it.">
+        The disc is decorative (<code>aria-hidden</code>). The step's headline
+        says what it shows, and a live region of the owner's announces a change.
+      </sc-practice>
+      <sc-practice scLead="Leave a regular or wider gap around it.">
+        The ring is drawn outside the disc's box, so a change of
+        <code>uiPhase</code> never moves the layout.
+      </sc-practice>
+      <sc-practice scLead="Set the cut-out colour on a card.">
+        The badge's cut-out ring is the page ground by default.
+        <code>--ui-progress-disc-cutout</code> restates it where the disc stands
+        on a card.
+      </sc-practice>
+      <sc-practice
+        scLead="Reach for a progress view when a bare spinner will do."
+      >
+        A bare spinner or bar is <code>ui-progress-view</code>, a measured ring
+        around a figure is <code>ui-progress-ring</code>, and the whole
+        celebration is <code>ui-reward-moment</code>.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
+
   <sc-demo scTitle="Phases">
     <ng-container scAbout>
-      <code>uiPhase</code>: <code>idle</code> · <code>busy</code> ·
-      <code>acknowledged</code> · <code>complete</code>. The ring is drawn
+      <code>uiPhase</code>: <code>idle</code>, <code>busy</code>,
+      <code>acknowledged</code> or <code>complete</code>. The ring is drawn
       outside the disc's box and the badge rides its shoulder, so no phase moves
       the layout.
     </ng-container>
-    <ui-flow uiSpacing="loose" uiAlignment="trailing">
+    <sc-figures class="progress-disc__figures">
       @for (phase of phases; track phase) {
-      <ui-stack uiAxis="vertical" uiSpacing="regular" uiAlignment="center">
+      <sc-figure
+        [scCaption]="phase | titlecase"
+        [scCode]="'uiPhase=&quot;' + phase + '&quot;'"
+      >
         <ui-progress-disc [uiPhase]="phase">
           <ui-icon uiName="auth.email" />
         </ui-progress-disc>
-        <p uiText [uiFont]="'caption'" class="progress-disc__mono">
-          {{ phase }}
-        </p>
-      </ui-stack>
+      </sc-figure>
       }
-    </ui-flow>
+    </sc-figures>
   </sc-demo>
 
   <sc-demo scTitle="Sizes">
     <ng-container scAbout>
-      <code>regular</code> (64) heads a step; <code>large</code> (88) is the
+      <code>regular</code> (64) heads a step. <code>large</code> (88) is the
       celebration mark of <code>ui-reward-moment</code>.
     </ng-container>
     <ui-flow uiSpacing="loose" uiAlignment="trailing">
@@ -46,10 +81,10 @@
 
   <sc-demo scTitle="The sign-in code step">
     <ng-container scAbout>
-      The disc over the code step's headline, beside
+      The disc is above the code step's headline, beside
       <code>ui-otp-field</code>: busy while a code is sent or checked,
-      acknowledged while it waits in the inbox, complete with
-      <code>uiAccepted</code> lighting the slots.
+      acknowledged while it waits in the inbox, complete as
+      <code>uiAccepted</code> lights the slots.
     </ng-container>
     <ui-stack uiAxis="vertical" uiSpacing="comfortable" uiAlignment="leading">
       <ui-progress-disc [uiPhase]="live()">

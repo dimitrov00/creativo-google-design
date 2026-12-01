@@ -1,0 +1,29 @@
+:host {
+  display: block;
+}
+
+/* A phone's content column (390 − 2 × 16), so the viewfinder and the
+   shutter under it read at the width a sheet gives them. */
+.camera-capture__column {
+  inline-size: 100%;
+  max-inline-size: calc(var(--sys-space-unit) * 90);
+  margin-inline: auto;
+}
+
+/* The viewfinder, and the picture it took, at one width: the picture
+   stands where the frame stood. */
+.camera-capture__frame {
+  inline-size: 100%;
+  max-inline-size: 16rem;
+}
+
+/* A figure's cell hugs its content, and the viewfinder has no width of its
+   own: it fills the room it is given. */
+.camera-capture__figures {
+  --sc-figure-min: 12rem;
+}
+
+.camera-capture__small {
+  inline-size: 12rem;
+  max-inline-size: 100%;
+}

@@ -6,7 +6,14 @@ import {
 } from '@creativo/ui/controls';
 import { UiScrollRow, UiStack } from '@creativo/ui/layout';
 import { ScDemo } from '@showcase/shared/demo';
+import {
+  ScAnatomy,
+  type ScAnatomyMeasure,
+  type ScAnatomyPart,
+} from '@showcase/shared/anatomy';
 import { ScPage } from '@showcase/shared/page';
+import { ScPractice } from '@showcase/shared/practice';
+import { ScSection } from '@showcase/shared/section';
 
 /** A keyed token, as the schedule search words one. */
 function token(
@@ -28,11 +35,45 @@ function token(
 @Component({
   selector: 'cr-search-field-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ScDemo, ScPage, UiChip, UiScrollRow, UiSearchField, UiStack],
+  imports: [
+    ScAnatomy,
+    ScDemo,
+    ScPage,
+    ScPractice,
+    ScSection,
+    UiChip,
+    UiScrollRow,
+    UiSearchField,
+    UiStack,
+  ],
   templateUrl: './search-field.page.html',
   styleUrl: './search-field.page.css',
 })
 export class SearchFieldPage {
+  /** The element's pieces, found on the live element by selector. */
+  protected readonly anatomyParts: readonly ScAnatomyPart[] = [
+    {
+      target: '.ui-search-field__glyph',
+      label: 'Glyph',
+      note: 'The magnifier, or whatever uiIcon says.',
+    },
+    { target: '.ui-search-field__native', label: 'Text' },
+    {
+      target: '.ui-search-field__clear',
+      label: 'Clear',
+      note: 'Present once there is a value and a uiClearLabel.',
+    },
+    {
+      target: '.ui-search-field__frame',
+      label: 'Capsule',
+      side: 'bottom',
+      at: 0.5,
+    },
+  ];
+  protected readonly anatomyMeasures: readonly ScAnatomyMeasure[] = [
+    { target: '.ui-search-field__frame', axis: 'block' },
+  ];
+
   protected readonly plain = signal('');
   protected readonly withTokens = signal('иван');
   protected readonly many = signal('');

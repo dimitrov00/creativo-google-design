@@ -1,0 +1,35 @@
+:host {
+  display: block;
+}
+
+/* A phone's content column (390 − 2 × 16): the width a page gives its map. */
+.map__column {
+  inline-size: 100%;
+  max-inline-size: calc(var(--sys-space-unit) * 90);
+  margin-inline: auto;
+}
+
+/* A fixed pane the map fills edge to edge, as the booking flow's shop step
+   gives it. The pane clips to its own radius, and the map and the sheet are
+   placed inside it. */
+.map__pane {
+  position: relative;
+  block-size: 24rem;
+  border-radius: var(--control-radius-prominent);
+  overflow: hidden;
+}
+
+.map__pane > ui-map {
+  position: absolute;
+  inset: 0;
+}
+
+/* The stand-in sheet covers the pane's lower part: the same share the map
+   is told about (`--map-covered`, set beside `uiBottomInsetFraction`). */
+.map__sheet {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: calc(var(--map-covered) * 100%);
+  overflow-y: auto;
+}

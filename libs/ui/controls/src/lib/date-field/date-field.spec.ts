@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
@@ -251,5 +253,32 @@ describe('UiDateField', () => {
     expect(legend()).not.toBeNull();
     expect(legend()?.textContent).toContain('Birthday');
     expect(legend()?.hasAttribute('data-visually-hidden')).toBe(true);
+  });
+});
+
+/*
+ * THE DIMMING, READ FROM THE STYLESHEET (jsdom cascades no layers). The host
+ * carries `[data-disabled]`'s opacity once (modifiers.css); a slot that
+ * dimmed again read at 0.4 of 0.4.
+ */
+describe('date-field.css', () => {
+  const css = readFileSync(resolve(__dirname, 'date-field.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\(\s/g, '(')
+    .replace(/\s\)/g, ')');
+
+  function rule(selector: string): string {
+    const start = css.indexOf(`${selector} {`);
+    if (start < 0) throw new Error(`no rule «${selector}» in date-field.css`);
+    return css
+      .slice(css.indexOf('{', start) + 1, css.indexOf('}', start))
+      .trim();
+  }
+
+  it('dims a disabled field once, on the host', () => {
+    expect(css).not.toContain('--sys-opacity-disabled');
+    // 1, not nothing: iOS Safari dims a disabled input on its own.
+    expect(rule('.ui-date-field__slot:disabled')).toBe('opacity: 1;');
   });
 });

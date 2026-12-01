@@ -26,7 +26,9 @@
     transition:
       background-color var(--sys-motion-duration-regular)
         var(--sys-motion-ease-standard),
-      color var(--sys-motion-duration-regular) var(--sys-motion-ease-standard);
+      color var(--sys-motion-duration-regular) var(--sys-motion-ease-standard),
+      transform var(--sys-motion-duration-instant)
+        var(--sys-motion-ease-standard);
   }
 
   .ui-chip[data-control-size='small'] {
@@ -34,6 +36,22 @@
     padding-inline: var(--sys-space-compact);
     font: var(--sys-font-footnote);
   }
+
+  /* THE 44 FLOOR IS A TARGET, NEVER PAINT — the small button's recipe
+     (button.css): the small chip shows 36 and answers 44, a transparent box
+     past its block edges making up the difference. A chip is a pill, wide
+     enough already, so the inline axis keeps the paint. `:where()` leaves
+     the anchor at zero specificity: a chip a consumer positions keeps its
+     own `position`. */
+  :where(.ui-chip[data-control-size='small']):where(button, a) {
+    position: relative;
+  }
+  .ui-chip[data-control-size='small']:where(button, a)::before {
+    content: '';
+    position: absolute;
+    inset: calc((var(--control-size-small) - var(--control-size-regular)) / 2) 0;
+  }
+
   .ui-chip[data-control-size='large'] {
     min-block-size: var(--control-size-large);
     padding-inline: var(--sys-space-comfortable);
@@ -77,6 +95,99 @@
     color: var(--sys-color-accent);
   }
 
+  /* HOVER AND PRESS — the chip's own tiers (styling conventions: buttons
+     and chips carry theirs, surfaces take `uiInteractive`). It had none: a
+     chip under the pointer or the thumb looked asleep until it flipped.
+
+     One grammar for its three faces, the neutral bordered button's: the
+     chip's own ink (`currentColor`) laid into the chip's own fill at the
+     hover rung, a rung deeper when pressed. So the resting chip greys a
+     step, the selected one (primary fill, on-primary ink) eases toward its
+     ink, and the tinted selection deepens its wash under the same primary
+     label. The label keeps its contrast with room to spare on every face:
+     6.26:1 at the worst (dark, the tinted selection pressed on an elevated
+     card), 12.6:1 at the worst in light. Real controls only, and never a
+     disabled one: feedback is a promise. Hover is pointer-only; the press
+     mirror below is ungated, so a tap on a phone shows it. */
+  @media (hover: hover) {
+    .ui-chip:where(button, a):hover:not(
+        :disabled,
+        [aria-disabled='true'],
+        [data-disabled]
+      ) {
+      background: color-mix(
+        in srgb,
+        currentColor var(--sys-alpha-fill-hover),
+        var(--sys-color-fill)
+      );
+    }
+    .ui-chip[data-selected]:where(button, a):hover:not(
+        :disabled,
+        [aria-disabled='true'],
+        [data-disabled]
+      ) {
+      background: color-mix(
+        in srgb,
+        currentColor var(--sys-alpha-fill-hover),
+        var(--sys-color-primary)
+      );
+    }
+    .ui-chip[data-tint='accent'][data-selected]:where(button, a):hover:not(
+        :disabled,
+        [aria-disabled='true'],
+        [data-disabled]
+      ) {
+      background: color-mix(
+        in srgb,
+        currentColor var(--sys-alpha-fill-hover),
+        color-mix(
+          in srgb,
+          var(--sys-color-accent) var(--sys-alpha-segment-selected),
+          transparent
+        )
+      );
+    }
+  }
+
+  .ui-chip:where(button, a):active:not(
+      :disabled,
+      [aria-disabled='true'],
+      [data-disabled]
+    ) {
+    background: color-mix(
+      in srgb,
+      currentColor var(--sys-alpha-press),
+      var(--sys-color-fill)
+    );
+    transform: scale(var(--sys-press-scale-control));
+  }
+  .ui-chip[data-selected]:where(button, a):active:not(
+      :disabled,
+      [aria-disabled='true'],
+      [data-disabled]
+    ) {
+    background: color-mix(
+      in srgb,
+      currentColor var(--sys-alpha-press),
+      var(--sys-color-primary)
+    );
+  }
+  .ui-chip[data-tint='accent'][data-selected]:where(button, a):active:not(
+      :disabled,
+      [aria-disabled='true'],
+      [data-disabled]
+    ) {
+    background: color-mix(
+      in srgb,
+      currentColor var(--sys-alpha-press),
+      color-mix(
+        in srgb,
+        var(--sys-color-accent) var(--sys-alpha-segment-selected),
+        transparent
+      )
+    );
+  }
+
   .ui-chip:focus-visible {
     outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);
     outline-offset: var(--sys-focus-ring-offset);
@@ -88,5 +199,18 @@
      modifiers.css owns the cursor. */
   .ui-chip:disabled {
     opacity: var(--sys-opacity-disabled);
+  }
+
+  /* The press scale is a state, not an animation, so the reduced-motion
+     kill-switch cannot reach it: the press rule's OWN selector, later, so
+     it wins on order and never on specificity. */
+  @media (prefers-reduced-motion: reduce) {
+    .ui-chip:where(button, a):active:not(
+        :disabled,
+        [aria-disabled='true'],
+        [data-disabled]
+      ) {
+      transform: none;
+    }
   }
 }

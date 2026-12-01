@@ -1,16 +1,90 @@
 <sc-page scTitle="Notice">
   <ng-container scLede>
-    <code>ui-notice</code> — a standing fact in the flow of a page: a pause in
-    force, a pinned note, data read offline, a module that failed with its
-    retry, a refusal. A sibling of the list segments (their fill, their corner,
-    no border, no shadow); the tone is carried by the glyph and a wash at
-    <code>--sys-alpha-tint</code>, never by the title's ink. Slots:
-    <code>[uiNoticeTitle]</code>, the facts, <code>[uiNoticeActions]</code>.
+    <code>ui-notice</code> states a fact such as a pinned note, data read
+    offline or a refusal. It is a sibling of the list segments (their fill,
+    their corner, no border, no shadow), and the glyph and a wash at
+    <code>--sys-alpha-tint</code> carry its tone, never the title's ink. Its
+    slots are <code>[uiNoticeTitle]</code>, the facts and
+    <code>[uiNoticeActions]</code>.
   </ng-container>
+
+  <sc-anatomy
+    scHero
+    [scParts]="anatomyParts"
+    [scMeasures]="anatomyMeasures"
+    [scZoom]="1.5"
+    scWidth="22rem"
+  >
+    <ui-notice uiTone="neutral" uiIcon="notice.info">
+      <h3 uiNoticeTitle>Closed on Monday</h3>
+      <p>We open again on Tuesday at 09:00.</p>
+    </ui-notice>
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Let the glyph and the wash carry the tone.">
+        The title and the facts stay in the foreground ink in every tone,
+        because a tone's own text cut drops under AA on its own wash.
+      </sc-practice>
+      <sc-practice scLead="Give it bordered, neutral, regular buttons.">
+        The buttons in <code>[uiNoticeActions]</code> are the consumer's
+        <code>uiButton</code>s at <code>uiControlSize="regular"</code>: 44,
+        never small.
+      </sc-practice>
+      <sc-practice scLead="Show the facts alone when nothing is left to do.">
+        A notice never holds a disabled action.
+      </sc-practice>
+      <sc-practice
+        scLead="Reach for a toast when the message leaves by itself."
+      >
+        A notice never dismisses itself and never floats. A receipt that leaves
+        by itself is <code>ui-toast</code>; a question that blocks the screen
+        until it is answered is <code>ui-alert</code>.
+      </sc-practice>
+      <sc-do-dont
+        scDo="Give the action the regular size."
+        scDont="Shrink the action to the small size."
+      >
+        <ng-container scDoSample>
+          <ui-notice uiTone="warning" uiIcon="loyalty.freeze">
+            <h3 uiNoticeTitle>Онлайн записването е спряно</h3>
+            <p>до 12.10 · 3 неявявания за 60 дни</p>
+            <button
+              uiNoticeActions
+              uiButton
+              uiButtonStyle="bordered"
+              uiTint="neutral"
+              uiControlSize="regular"
+              type="button"
+            >
+              Промени
+            </button>
+          </ui-notice>
+        </ng-container>
+        <ng-container scDontSample>
+          <ui-notice uiTone="warning" uiIcon="loyalty.freeze">
+            <h3 uiNoticeTitle>Онлайн записването е спряно</h3>
+            <p>до 12.10 · 3 неявявания за 60 дни</p>
+            <button
+              uiNoticeActions
+              uiButton
+              uiButtonStyle="bordered"
+              uiTint="neutral"
+              uiControlSize="small"
+              type="button"
+            >
+              Промени
+            </button>
+          </ui-notice>
+        </ng-container>
+      </sc-do-dont>
+    </ui-stack>
+  </sc-section>
 
   <sc-demo scTitle="Tones">
     <ng-container scAbout>
-      Title and facts stay in the foreground ink in every tone — a tone's own
+      Title and facts stay in the foreground ink in every tone: a tone's own
       text cut drops under AA on its own wash. Each notice is a
       <code>role="note"</code> named by its title.
     </ng-container>
@@ -27,9 +101,7 @@
           <p>{{ fact }}</p>
           }
         </ui-notice>
-        <p uiText [uiFont]="'caption'" class="notice__mono">
-          uiTone={{ sample.tone }} · {{ sample.use }}
-        </p>
+        <p scCaption>uiTone={{ sample.tone }} · {{ sample.use }}</p>
       </ui-stack>
       }
     </ui-stack>
@@ -37,7 +109,7 @@
 
   <sc-demo scTitle="With actions">
     <ng-container scAbout>
-      The consumer's buttons — bordered, neutral, regular (44, never small: the
+      The consumer's buttons are bordered, neutral, regular (44, never small: a
       barber reads this one-handed mid-cut). A notice with nothing left to do
       shows its facts alone, never a disabled button.
     </ng-container>
@@ -71,10 +143,10 @@
 
   <sc-demo scTitle="Compact">
     <ng-container scAbout>
-      No title: one line of facts, the glyph centred on it, named by
-      <code>uiLabel</code>. A module that failed keeps its heading and shows
-      this, its «Опитай пак» hugged at the end of the line — the one retry
-      grammar of the stack.
+      No title leaves one line of facts, the glyph centred on it, named by
+      <code>uiLabel</code>. A failed module keeps its heading and shows this,
+      its «Опитай пак» hugged at the end of the line: the one retry grammar of
+      the stack.
     </ng-container>
     <ui-stack uiSpacing="regular" uiAlignment="stretch" class="notice__column">
       <ui-notice uiIcon="visit.note" uiLabel="Закачена бележка">
@@ -113,7 +185,7 @@
         </button>
       </ui-notice>
       }
-      <p uiText [uiFont]="'caption'" class="notice__mono">
+      <p scCaption scLive>
         retries={{ retries() }} (the first retry fails, the second loads)
       </p>
     </ui-stack>
@@ -121,9 +193,10 @@
 
   <sc-demo scTitle="Announced">
     <ng-container scAbout>
-      Static by default. <code>uiAnnounce="polite"</code> makes a notice that
-      lands live a <code>status</code>; <code>assertive</code> (a composer's
-      refusal only) an <code>alert</code>. The notice never dismisses itself.
+      A notice is static by default. <code>uiAnnounce="polite"</code> makes one
+      that lands live a <code>status</code>; <code>assertive</code> (a
+      composer's refusal only), an <code>alert</code>. It never dismisses
+      itself.
     </ng-container>
     <ui-stack uiSpacing="regular" uiAlignment="stretch" class="notice__column">
       <button

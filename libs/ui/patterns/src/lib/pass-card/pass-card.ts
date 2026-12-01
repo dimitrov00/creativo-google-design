@@ -40,12 +40,17 @@ type UiPassCardPart = 'figure' | 'holder' | 'detail' | 'state';
  * disc and its contrast is the solid's. A balance that cannot fit there
  * puts its unit on a line of its own.
  *
- * Static: `role="group"`, no `button` form, no motion, the figure never
- * counts up. `uiLabel` is the ONE accessible name, in the consumer's
- * words («Карта за лоялност: Георги Петров, Злато, 371 точки за размяна,
- * клиент от март 2025 г.»); the field and the holder's lines are
- * presentational inside it. The STATE line is not: the name does not
- * carry it, so it is read after the name, as the group's content.
+ * Static: no `button` form, no motion, the figure never counts up.
+ * `uiLabel` is the ONE accessible name, in the consumer's words («Карта
+ * за лоялност: Георги Петров, Злато, 371 точки за размяна, клиент от март
+ * 2025 г.»), and THE FIELD IS THE IMAGE that carries it (`role="img"`, as
+ * the streak track's figure is): a reader lands on the card's face and
+ * hears the one sentence, its mark, plate and balance presentational
+ * inside it. The holder's lines are in the name already and hidden. The
+ * STATE line is not: the name does not carry it, so it stands outside the
+ * image and is read after it. The host used to be a `role="group"` named
+ * by `aria-label` — but a group's name is only announced on entering its
+ * content, and a card without a state line had none: it was never said.
  *
  * Slots (projected, so this pattern imports no control):
  * `[uiPassMark]`, top-leading, the shop's `ui-logo` (drawn 20 tall, in
@@ -75,7 +80,7 @@ type UiPassCardPart = 'figure' | 'holder' | 'detail' | 'state';
 @Component({
   selector: 'ui-pass-card',
   template: `
-    <span class="ui-pass-card__field" aria-hidden="true">
+    <span class="ui-pass-card__field" role="img" [attr.aria-label]="uiLabel()">
       <span class="ui-pass-card__motif" data-disc="major"></span>
       <span class="ui-pass-card__motif" data-disc="minor"></span>
       <span class="ui-pass-card__top">
@@ -131,8 +136,6 @@ type UiPassCardPart = 'figure' | 'holder' | 'detail' | 'state';
   encapsulation: ViewEncapsulation.None,
   host: {
     class: 'ui-pass-card',
-    role: 'group',
-    '[attr.aria-label]': 'uiLabel()',
     '[attr.data-frozen]': "uiFrozen() ? '' : null",
   },
 })
@@ -149,7 +152,7 @@ export class UiPassCard {
   readonly uiState = input<string | null>(null);
   /** A frozen card: the FIELD desaturates, nothing else changes. */
   readonly uiFrozen = input(false, { transform: booleanAttribute });
-  /** The accessible name of the whole card, one sentence. */
+  /** The accessible name of the whole card, one sentence — carried by the field, the card's image. */
   readonly uiLabel = input.required<string>();
   /** Stamps `<id>-figure`, `<id>-holder`, `<id>-detail` and `<id>-state` on the parts, for a test. */
   readonly uiTestId = input<string | null>(null);

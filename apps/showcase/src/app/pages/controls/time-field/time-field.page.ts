@@ -1,0 +1,85 @@
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { UiTimeField } from '@creativo/ui/controls';
+import { UiStack } from '@creativo/ui/layout';
+import { UiForegroundStyleDirective } from '@creativo/ui/modifiers';
+import { UiListGroup, UiListRow } from '@creativo/ui/patterns';
+import {
+  ScAnatomy,
+  type ScAnatomyMeasure,
+  type ScAnatomyPart,
+} from '@showcase/shared/anatomy';
+import { ScCaption } from '@showcase/shared/caption';
+import { ScDemo } from '@showcase/shared/demo';
+import { ScFigure, ScFigures } from '@showcase/shared/figure';
+import { ScPage } from '@showcase/shared/page';
+import { ScPractice } from '@showcase/shared/practice';
+import { ScSection } from '@showcase/shared/section';
+
+@Component({
+  selector: 'cr-time-field-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    ScAnatomy,
+    ScCaption,
+    ScDemo,
+    ScFigure,
+    ScFigures,
+    ScPage,
+    ScPractice,
+    ScSection,
+    UiForegroundStyleDirective,
+    UiListGroup,
+    UiListRow,
+    UiStack,
+    UiTimeField,
+  ],
+  templateUrl: './time-field.page.html',
+  styleUrl: './time-field.page.css',
+})
+export class TimeFieldPage {
+  /** The element's pieces, found on the live element by selector. */
+  protected readonly anatomyParts: readonly ScAnatomyPart[] = [
+    {
+      target: '.ui-time-field__value',
+      label: 'Value',
+      note: 'HH:mm in tabular figures. Empty, it draws ––:––.',
+    },
+    {
+      target: '.ui-time-field__face .ui-icon',
+      label: 'Clock glyph',
+      note: 'A unit on the figure, quieter by a role.',
+    },
+    {
+      target: '.ui-time-field__native',
+      label: 'Native control',
+      note: 'Transparent over the face. It takes the tap and opens the platform’s picker.',
+      side: 'bottom',
+      at: 0.5,
+    },
+    {
+      target: '.time-field__pill',
+      label: 'Owner’s surface',
+      note: 'A pill or a row. The field paints no surface of its own.',
+      side: 'bottom',
+      at: 0.92,
+    },
+  ];
+  protected readonly anatomyMeasures: readonly ScAnatomyMeasure[] = [
+    { target: '.ui-time-field', axis: 'block' },
+  ];
+
+  /** Usage: the two ends of a block. */
+  protected readonly from = signal('12:00');
+  protected readonly to = signal('13:00');
+
+  /** A day's working hours, in one row. */
+  protected readonly opens = signal('09:00');
+  protected readonly closes = signal('18:00');
+
+  /** The empty face, and a time. */
+  protected readonly unset = signal('');
+  protected readonly picked = signal('14:30');
+
+  /** A start on a quarter-hour grain, inside the shop's day. */
+  protected readonly bounded = signal('10:30');
+}

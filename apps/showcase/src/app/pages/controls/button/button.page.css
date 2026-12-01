@@ -2,15 +2,6 @@
   display: block;
 }
 
-.button__mono {
-  font-family: var(--sys-font-family-mono);
-}
-
-/* Captions sitting on the media canvas keep on-media ink. */
-.button__mono--media {
-  color: color-mix(in srgb, var(--sys-color-on-media) 80%, transparent);
-}
-
 /* Demo prop only — a fixed rail so the infinity-frame spread row has an
    edge to spread against. */
 .button__rail {

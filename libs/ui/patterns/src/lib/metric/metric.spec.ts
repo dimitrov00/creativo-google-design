@@ -65,18 +65,34 @@ function render(setup?: (host: Host) => void) {
   return { fixture, metric, part };
 }
 
+/** The metric's accessible name: the one its figure line — the image — carries. */
+function name(metric: HTMLElement): string | null {
+  return (
+    metric.querySelector('.ui-metric__figure')?.getAttribute('aria-label') ??
+    null
+  );
+}
+
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
 describe('UiMetric', () => {
-  it('is a named group: glyph, value and unit on one line, the caption under it, drawn for the eye only', () => {
+  it('is one named image — the figure line: glyph, value and unit on it, the caption under it drawn for the eye only', () => {
     const { metric, part } = render();
-    expect(metric.getAttribute('role')).toBe('group');
-    expect(metric.getAttribute('aria-label')).toBe('308 т. за размяна');
-    expect(part('figure')?.getAttribute('aria-hidden')).toBe('true');
+    // Not a named group: a group's name is said on entering its content,
+    // and every child was hidden — the figure was never said.
+    expect(metric.hasAttribute('role')).toBe(false);
+    expect(metric.hasAttribute('aria-label')).toBe(false);
+    expect(part('figure')?.getAttribute('role')).toBe('img');
+    expect(part('figure')?.getAttribute('aria-label')).toBe(
+      '308 т. за размяна',
+    );
+    expect(part('figure')?.hasAttribute('aria-hidden')).toBe(false);
+    // The caption is in the name: printed, and not read a second time.
     expect(part('caption')?.getAttribute('aria-hidden')).toBe('true');
+    expect(metric.querySelectorAll('[aria-label]')).toHaveLength(1);
     expect(part('digits')?.textContent).toBe('308');
     expect(part('unit')?.textContent).toBe('т.');
     expect(part('caption')?.textContent).toBe('за размяна');
@@ -97,13 +113,13 @@ describe('UiMetric', () => {
     const { metric, fixture } = render();
     fixture.componentInstance.label.set('Точки за размяна: 308');
     fixture.detectChanges();
-    expect(metric.getAttribute('aria-label')).toBe('Точки за размяна: 308');
+    expect(name(metric)).toBe('Точки за размяна: 308');
   });
 
   it('keeps a hidden caption in the name and off the screen', () => {
     const { metric, part } = render((host) => host.captionHidden.set(true));
     expect(part('caption')).toBeNull();
-    expect(metric.getAttribute('aria-label')).toBe('308 т. за размяна');
+    expect(name(metric)).toBe('308 т. за размяна');
   });
 
   it('draws a dash for no value — never a made-up zero — and asks for a name in words', () => {
@@ -111,11 +127,23 @@ describe('UiMetric', () => {
     const { metric, part, fixture } = render((host) => host.value.set(null));
     expect(part('digits')?.textContent).toBe('—');
     expect(metric.hasAttribute('data-empty')).toBe(true);
-    expect(metric.getAttribute('aria-label')).toBe('за размяна');
+    expect(name(metric)).toBe('за размяна');
     expect(warn).toHaveBeenCalledTimes(1);
     fixture.componentInstance.label.set('Точки: няма данни');
     fixture.detectChanges();
-    expect(metric.getAttribute('aria-label')).toBe('Точки: няма данни');
+    expect(name(metric)).toBe('Точки: няма данни');
+  });
+
+  it('hides the figure whole when it has nothing to say — never an image without a name', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { part } = render((host) => {
+      host.value.set(null);
+      host.unit.set(null);
+      host.caption.set(null);
+    });
+    expect(part('figure')?.hasAttribute('role')).toBe(false);
+    expect(part('figure')?.hasAttribute('aria-label')).toBe(false);
+    expect(part('figure')?.getAttribute('aria-hidden')).toBe('true');
   });
 
   it('stamps its size and alignment for the type roles', () => {
@@ -156,8 +184,8 @@ describe('UiMetric', () => {
       host.caption.set('посещения с фейд');
     });
     expect(metric.dataset['controlSize']).toBe('extraLarge');
-    expect(metric.getAttribute('role')).toBe('group');
-    expect(metric.getAttribute('aria-label')).toBe('23 от 25 посещения с фейд');
+    expect(part('figure')?.getAttribute('role')).toBe('img');
+    expect(name(metric)).toBe('23 от 25 посещения с фейд');
     expect(part('glyph')).toBeNull();
     expect(part('digits')?.textContent).toBe('23');
     expect(part('unit')?.textContent).toBe('от 25');
@@ -204,6 +232,9 @@ describe('UiMetric', () => {
       accessory?.querySelector('[data-testid="accessory"]'),
     ).not.toBeNull();
     expect(accessory?.getAttribute('aria-hidden')).toBeNull();
+    // Outside the image: an image's children are presentational, and the
+    // meter has its own words to say after the figure's.
+    expect(accessory?.closest('[role="img"]')).toBeNull();
   });
 
   it('enters nothing on the first frame, even with a rising delta', () => {
@@ -291,10 +322,14 @@ describe('UiMetric', () => {
       expect(part('digits')?.textContent).toBe('0');
       // The final figure holds the width unseen, so the frames never shove the unit.
       expect(part('ghost')?.textContent).toBe('340');
-      expect(metric.getAttribute('aria-label')).toBe('340 т. за размяна');
+      expect(name(metric)).toBe('340 т. за размяна');
+      // The frames are painted inside the image, whose children are
+      // presentational: a reader hears the final figure, never «0, 1, 2…».
+      expect(part('digits')?.closest('[role="img"]')).toBe(part('figure'));
       clock.step(0.5);
       fixture.detectChanges();
       expect(part('digits')?.textContent).toBe('170');
+      expect(name(metric)).toBe('340 т. за размяна');
       clock.step(null);
       fixture.detectChanges();
       expect(part('digits')?.textContent).toBe('340');

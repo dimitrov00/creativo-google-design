@@ -6,11 +6,14 @@
     [attr.aria-label]="uiLabel()"
     [attr.viewBox]="viewBox()"
     [attr.data-scrubbable]="uiScrubbable() ? '' : null"
+    [attr.tabindex]="uiScrubbable() ? 0 : null"
     (pointerdown)="scrubStart($event)"
     (pointermove)="scrubMove($event)"
     (pointerup)="scrubEnd($event)"
     (pointercancel)="scrubEnd($event)"
     (pointerleave)="scrubEnd($event)"
+    (keydown)="scrubKey($event)"
+    (blur)="scrubBlur()"
   >
     @if (empty()) {
     <circle
@@ -42,7 +45,14 @@
     <ng-content select="[uiRingCenter]" />
   </div>
 </div>
-@if (rows().length > 0) {
+@if (uiScrubbable()) {
+<!-- THE KEYBOARD'S READOUT: the share the arrows rest on, said once and
+     politely. It stands from the start — a live region made together with
+     its first words is not announced — and stays empty under a pointer. -->
+<span uiVisuallyHidden class="ui-ring-chart__readout" aria-live="polite"
+  >{{ readout() }}</span
+>
+} @if (rows().length > 0) {
 <!-- The hidden table sits in a hidden 1px box: a table treats its own
      width as a minimum, so on the table itself the recipe would stretch
      to the caption and push the page sideways. -->

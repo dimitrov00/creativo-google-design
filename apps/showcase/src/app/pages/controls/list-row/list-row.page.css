@@ -2,13 +2,15 @@
   display: block;
 }
 
-.list-row__mono {
-  font-family: var(--sys-font-family-mono);
-}
-
 /* The label slot is a single ellipsized line by default
    (`.ui-list-row__label`) — a stacked label resets that in its own
    content, exactly as the shell menu's setup row does. */
 .list-row__stacked {
   white-space: normal;
+}
+
+/* The do and don't plates centre what they hold: the card takes the
+   plate's width, as a row takes its list's. */
+.list-row__plate {
+  inline-size: 100%;
 }

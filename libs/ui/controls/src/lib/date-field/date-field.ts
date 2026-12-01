@@ -87,11 +87,16 @@ let nextUniqueId = 0;
  *
  * Segment ORDER and LABELS are inputs — locales differ, so nothing is
  * hardcoded (English defaults only, same policy as the phone picker
- * chrome). NO auto-advance (GOV.UK: "never automatically tab users
- * between the fields of the date input"; USWDS concurs) — Tab/Shift-Tab
- * are never intercepted; Backspace in an empty segment moves back as a
- * pure correction aid, and a paste of the full date ('03.07.1990',
- * '03071990') into any segment distributes across all three.
+ * chrome).
+ *
+ * Focus AUTO-ADVANCES, but only when a segment is COMPLETE (two digits for
+ * the day and the month, four for the year) — owner decision 2026-07-25,
+ * made knowingly against GOV.UK ("never automatically tab users between
+ * the fields of the date input") and USWDS: the flow-feel wins for this
+ * product. Correction stays cheap: Tab/Shift-Tab are never intercepted,
+ * Backspace in an empty segment moves back, and a paste of the full date
+ * ('03.07.1990', '03071990') into any segment distributes across all
+ * three. See `onInput`; `date-field.spec.ts` pins it.
  *
  * Value contract: `value` is `UiDateFieldParts | null` — non-null ONLY
  * while all three segments are complete. Whether those parts form a REAL

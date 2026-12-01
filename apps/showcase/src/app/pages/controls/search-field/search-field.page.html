@@ -1,10 +1,49 @@
 <sc-page scTitle="Search field">
   <ng-container scLede>
-    The one search field (<code>ui-search-field</code>): a glyph, a field, a
-    clear. It can hold keyed tokens before the text — the filters the owner
-    keeps beside what was typed, each a key and its value — and hang a dropdown
-    of suggestions under itself while it is focused.
+    <code>ui-search-field</code> is the one search field. It can hold keyed
+    tokens before the text: the filters the owner keeps beside what was typed,
+    each a key and its value. While it is focused, it can hang a dropdown of
+    suggestions under itself.
   </ng-container>
+
+  <sc-anatomy
+    scHero
+    [scParts]="anatomyParts"
+    [scMeasures]="anatomyMeasures"
+    [scZoom]="1.5"
+    scWidth="20rem"
+  >
+    <ui-search-field
+      uiPlaceholder="Search"
+      uiClearLabel="Clear the search"
+      uiValue="fade"
+    />
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Hold the query and the tokens in the owner.">
+        The field holds no query of its own: the owner's value is the value.
+        Bind <code>uiValue</code> and <code>uiTokens</code>, and take the typing
+        from <code>uiInput</code>.
+      </sc-practice>
+      <sc-practice scLead="Open a token's values when it is pressed.">
+        A token is one button with no ✕. Pressing it emits
+        <code>uiTokenActivate</code>, and the owner opens its values, where
+        removing lives.
+      </sc-practice>
+      <sc-practice scLead="Dock it on the page's bar.">
+        The field does not dock itself. A bottom search rides a
+        <code>ui-page-action-bar</code> as its <code>uiFill</code>, at
+        <code>uiControlSize="large"</code> beside the bar's other controls.
+      </sc-practice>
+      <sc-practice
+        scLead="Reach for uiTextField when the text is not a search."
+      >
+        Free text that is not a search is <code>uiTextField</code>.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
 
   <sc-demo scTitle="Plain">
     <ng-container scAbout>
@@ -40,9 +79,9 @@
 
   <sc-demo scTitle="A token being built">
     <ng-container scAbout>
-      A token with no value yet is already both segments: its key, and the value
-      segment holding <code>uiTokenPlaceholder</code> — the half-built filter of
-      a key just picked, waiting for its value.
+      A key just picked is a half-built filter waiting for its value. Its token
+      already has both segments: the key, and a value segment holding
+      <code>uiTokenPlaceholder</code>.
     </ng-container>
     <ui-search-field
       uiClearLabel="Изчисти търсенето"
@@ -56,8 +95,8 @@
 
   <sc-demo scTitle="Tokens that wrap">
     <ng-container scAbout>
-      Tokens and text wrap together and the field grows a line; a wide value
-      ellipsizes beside the glyph; the clear stays at the trailing edge.
+      Tokens and text wrap together and the field grows a line. A wide value
+      ellipsizes beside the glyph. The clear stays at the trailing edge.
     </ng-container>
     <ui-stack uiSpacing="comfortable" class="search-field__narrow">
       <ui-search-field
@@ -73,14 +112,14 @@
 
   <sc-demo scTitle="On the floor: chips above, a ✕ beside, a card over it">
     <ng-container scAbout>
-      The floor's anatomy (iOS 26 Mail and Photos). The field does not dock
+      This anatomy follows iOS 26 Mail and Photos. The field does not dock
       itself: it rides a <code>ui-page-action-bar</code> as its
       <code>uiFill</code>, at <code>uiControlSize="large"</code> beside the
       bar's other controls. Content projected with
       <code>uiSearchAccessory</code> rides above the field,
       <code>uiDismissLabel</code> puts the ✕ that ends the search beside it, and
       <code>uiDropdownPlacement="above"</code> opens the dropdown over it,
-      hugging its rows — here while the field is focused.
+      hugging its rows, here while the field is focused.
     </ng-container>
     <div class="search-field__dropdown-demo search-field__floor-demo">
       <ui-search-field
@@ -113,8 +152,8 @@
   <sc-demo scTitle="With a dropdown">
     <ng-container scAbout>
       Content projected with <code>uiSearchDropdown</code> hangs under the field
-      while <code>uiDropdownOpen</code> — here, while it is focused. A press
-      inside keeps the focus; Escape closes it.
+      while <code>uiDropdownOpen</code>: here, while it is focused. A press
+      inside keeps the focus. Escape closes it.
     </ng-container>
     <div class="search-field__dropdown-demo">
       <ui-search-field

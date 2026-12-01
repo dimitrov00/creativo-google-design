@@ -1,39 +1,44 @@
-<sc-page scTitle="Controls" [scBack]="null">
+<sc-page scTitle="Components" [scWide]="true">
   <ng-container scLede>
-    The living spec for <code>&#64;creativo/ui</code> — one page per primitive,
-    exhaustively demonstrating every style, size and state with the exact
-    attribute strings that produce them.
+    The living spec for <code>&#64;creativo/ui</code>: one page per element,
+    with every style, size and state and the exact attribute strings that
+    produce them.
   </ng-container>
 
-  @for (group of groups; track group.title) {
-  <ui-stack uiSpacing="comfortable" uiAlignment="stretch">
-    <ui-section-header>
-      <p uiEyebrow>{{ group.eyebrow }}</p>
-      <h2 uiTitle>{{ group.title }}</h2>
-      <p uiLede>{{ group.lede }}</p>
-    </ui-section-header>
-    <ui-grid [uiAdaptiveMinimum]="'13.75rem'" uiSpacing="comfortable">
-      @for (link of group.links; track link.slug) {
-      <a
-        [routerLink]="['/', link.section ?? 'controls', link.slug]"
-        uiCard
-        uiTone="plain"
-        [uiInteractive]="true"
-      >
-        <ui-stack uiSpacing="tight" uiAlignment="leading">
-          <h3 uiText uiFont="headline">{{ link.name }}</h3>
-          <p
-            uiText
-            [uiFont]="'footnote'"
-            uiForegroundStyle="secondary"
-            class="controls__mono"
+  <ui-grid [uiAdaptiveMinimum]="'11.5rem'" uiSpacing="comfortable">
+    @for (chapter of chapters; track chapter.id) {
+    <sc-chapter-tile
+      [scName]="chapter.title"
+      [scPath]="chapterPath(chapter.id)"
+      [scIcon]="chapter.icon ?? null"
+      [scCount]="chapter.entries.length"
+    />
+    }
+  </ui-grid>
+
+  @for (chapter of chapters; track chapter.id) {
+  <section [id]="anchorOf(chapter.title)" class="controls__group">
+    <ui-stack uiSpacing="comfortable" uiAlignment="stretch">
+      <ui-section-header>
+        <p uiEyebrow>{{ chapter.eyebrow }}</p>
+        <h2 uiTitle>
+          <a [routerLink]="chapterPath(chapter.id)" class="controls__chapter"
+            >{{ chapter.title }}</a
           >
-            /{{ link.section ?? 'controls' }}/{{ link.slug }}
-          </p>
-        </ui-stack>
-      </a>
-      }
-    </ui-grid>
-  </ui-stack>
+        </h2>
+        <p uiLede>{{ chapter.lede }}</p>
+      </ui-section-header>
+      <ui-grid [uiAdaptiveMinimum]="'13.5rem'" uiSpacing="comfortable">
+        @for (entry of chapter.entries; track entry.path) {
+        <sc-tile
+          [scName]="entry.name"
+          [scPath]="entry.path"
+          [scElement]="entry.elements[0] ?? null"
+          [scCount]="entry.elements.length"
+        />
+        }
+      </ui-grid>
+    </ui-stack>
+  </section>
   }
 </sc-page>

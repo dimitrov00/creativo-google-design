@@ -1,0 +1,284 @@
+<sc-page scTitle="Media card">
+  <ng-container scLede>
+    <code>ui-media-card</code> is a cover-art card: the picture is the card, a
+    scrim along the bottom grades it for legibility, and the caption sits inside
+    the picture, not under it. It matches SwiftUI's <code>AsyncImage</code> with
+    <code>.overlay(alignment: .bottom)</code>. The card is presentational and is
+    never the control. A plain picture is <code>ui-async-image</code>, and a
+    surface for content without a picture is <code>ui-card</code>.
+  </ng-container>
+
+  <sc-anatomy scHero [scParts]="anatomyParts" [scZoom]="1.5" scWidth="11rem">
+    <ui-media-card [uiSrc]="covers.bundle" uiRadius="prominent">
+      <span uiBadge uiOverlayLeading [uiOnMedia]="true">Bundle</span>
+      <span uiCaption uiText uiFont="callout" uiWeight="bold"
+        >Fade and beard</span
+      >
+      <span uiCaption uiText uiFont="footnote" uiForegroundStyle="secondary"
+        >1 h 15 min</span
+      >
+    </ui-media-card>
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Let the picture be the card.">
+        The caption sits inside the media, over the scrim. A plain picture is
+        <code>ui-async-image</code>, and a surface for content without a picture
+        is <code>ui-card</code>.
+      </sc-practice>
+      <sc-practice scLead="Wrap the card in the control.">
+        The card is never the control. The consumer decides what carries the
+        tap: a wrapping <code>button</code> or <code>a</code>, or nothing at
+        all, so the card can also stand inside a surface that already owns its
+        semantics. A <code>button</code> or an <code>a</code> whose one child is
+        the card has its browser chrome taken off by the element's own
+        stylesheet. Its shape and its press come from <code>uiRadius</code> and
+        <code>uiInteractive</code>, and its size from the page's layout.
+      </sc-practice>
+      <sc-practice scLead="Project a motif for a picture that is missing.">
+        <code>[uiPlaceholder]</code> is the permanent art for a
+        <code>null</code> source: a motif beats a broken frame. With nothing
+        projected the frame is the quiet media-canvas tone.
+      </sc-practice>
+      <sc-practice scLead="Drop the scrim on a card with no inset copy.">
+        The scrim is the one sanctioned legibility grade. A card that carries no
+        caption sets <code>uiScrim</code> to <code>false</code> and stays a
+        clean picture.
+      </sc-practice>
+      <sc-practice scLead="Mark the quiet line secondary, as on any page.">
+        The caption's ink is the media ramp. A line marked
+        <code>uiForegroundStyle="secondary"</code> takes the muted white, not
+        the page's grey, which would vanish on a photograph.
+      </sc-practice>
+      <sc-practice scLead="Keep the caption to a short label.">
+        These are labels of two to four words over a picture, not running text.
+        A <code>callout</code> title that wraps takes a tight leading, so its
+        lines read as one block over the line under it. The caption is copy and
+        never a hit target.
+      </sc-practice>
+      <sc-practice scLead="Project corner accessories into their slots.">
+        <code>[uiOverlayLeading]</code> and <code>[uiOverlayTrailing]</code>
+        place a selection mark, a bundle tell or a quiet info pill in the top
+        corners. The consumer projects the chrome and never its position.
+      </sc-practice>
+      <sc-practice scLead="Round the card with uiRadius.">
+        The radius is the shared modifier, and the picture, the scrim and the
+        hairline all inherit it.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
+
+  <sc-demo scTitle="Usage">
+    <ng-container scAbout>
+      Two services as the catalogue draws them. <code>uiSrc</code> is the
+      picture. Each <code>[uiCaption]</code> line is projected into the inset
+      stack over the scrim: the name in bold, and the quieter line marked
+      secondary. The second card has no picture, so its source is
+      <code>null</code> and a projected <code>[uiPlaceholder]</code> motif
+      stands in for good.
+    </ng-container>
+    <ui-grid [uiColumns]="2" uiSpacing="compact" class="media-card__catalogue">
+      <ui-media-card [uiSrc]="covers.fade" uiRadius="prominent">
+        <span uiCaption uiText uiFont="callout" uiWeight="bold">Fade</span>
+        <span uiCaption uiText uiFont="footnote" uiForegroundStyle="secondary"
+          >45 min</span
+        >
+      </ui-media-card>
+      <ui-media-card [uiSrc]="null" uiRadius="prominent">
+        <span uiPlaceholder class="media-card__motif">
+          <ui-icon uiName="service.placeholder" />
+        </span>
+        <span uiCaption uiText uiFont="callout" uiWeight="bold"
+          >Beard shaping</span
+        >
+        <span uiCaption uiText uiFont="footnote" uiForegroundStyle="secondary"
+          >20 min</span
+        >
+      </ui-media-card>
+    </ui-grid>
+  </sc-demo>
+
+  <sc-demo scTitle="Placeholder">
+    <ng-container scAbout>
+      A source that is <code>null</code> keeps the placeholder for good, and a
+      source that fails keeps it too. With nothing projected the frame is the
+      media-canvas tone, never a broken picture. The skeleton that
+      <code>ui-async-image</code> draws on its own cannot be reached from a
+      media card.
+    </ng-container>
+    <sc-figures class="media-card__figures">
+      <sc-figure
+        scCaption="A projected motif"
+        scCode='[uiSrc]="null" · projected [uiPlaceholder]'
+      >
+        <ui-media-card
+          [uiSrc]="null"
+          uiRadius="prominent"
+          uiFrame
+          uiFrameWidth="9rem"
+        >
+          <span uiPlaceholder class="media-card__motif">
+            <ui-icon uiName="service.placeholder" />
+          </span>
+          <span uiCaption uiText uiFont="callout" uiWeight="bold">Haircut</span>
+        </ui-media-card>
+      </sc-figure>
+      <sc-figure scCaption="Nothing projected" scCode='[uiSrc]="null"'>
+        <ui-media-card
+          [uiSrc]="null"
+          uiRadius="prominent"
+          uiFrame
+          uiFrameWidth="9rem"
+        >
+          <span uiCaption uiText uiFont="callout" uiWeight="bold">Haircut</span>
+        </ui-media-card>
+      </sc-figure>
+    </sc-figures>
+  </sc-demo>
+
+  <sc-demo scTitle="Scrim">
+    <ng-container scAbout>
+      The scrim is there for the caption. A card that carries no inset copy sets
+      <code>uiScrim</code> to <code>false</code>. The client card's photo tiles
+      do, and keep only a date capsule: a badge projected as the caption sits at
+      the leading edge at its own width.
+    </ng-container>
+    <sc-figures class="media-card__figures">
+      <sc-figure scCaption="With a caption" scCode="uiScrim is true by default">
+        <ui-media-card
+          [uiSrc]="covers.cut"
+          uiRadius="regular"
+          uiFrame
+          uiFrameWidth="9rem"
+        >
+          <span uiCaption uiText uiFont="callout" uiWeight="bold">Haircut</span>
+        </ui-media-card>
+      </sc-figure>
+      <sc-figure scCaption="A clean picture" scCode='[uiScrim]="false"'>
+        <ui-media-card
+          [uiSrc]="covers.cut"
+          uiAlt="12.08, photo from 12 August"
+          uiRadius="regular"
+          [uiScrim]="false"
+          uiFrame
+          uiFrameWidth="9rem"
+        />
+      </sc-figure>
+      <sc-figure
+        scCaption="A capsule as the caption"
+        scCode='[uiScrim]="false" · span[uiBadge][uiCaption]'
+      >
+        <ui-media-card
+          [uiSrc]="covers.cut"
+          uiAlt="12.08, photo from 12 August"
+          uiRadius="regular"
+          [uiScrim]="false"
+          uiFrame
+          uiFrameWidth="9rem"
+        >
+          <span uiBadge uiCaption [uiOnMedia]="true" aria-hidden="true"
+            >12.08</span
+          >
+        </ui-media-card>
+      </sc-figure>
+    </sc-figures>
+  </sc-demo>
+
+  <sc-demo scTitle="Ratio">
+    <ng-container scAbout>
+      <code>uiRatio</code> takes a raw CSS <code>aspect-ratio</code>, as
+      <code>ui-async-image</code> does. It is <code>4 / 5</code> unless told
+      otherwise, and the card takes its width from where it stands.
+    </ng-container>
+    <sc-figures class="media-card__figures">
+      @for (ratio of ratios; track ratio) {
+      <sc-figure
+        [scCaption]="ratio"
+        [scCode]="'uiRatio=&quot;' + ratio + '&quot;'"
+      >
+        <ui-media-card
+          [uiSrc]="covers.fade"
+          [uiRatio]="ratio"
+          uiRadius="regular"
+          uiFrame
+          uiFrameWidth="9rem"
+        >
+          <span uiCaption uiText uiFont="callout" uiWeight="bold">Fade</span>
+        </ui-media-card>
+      </sc-figure>
+      }
+    </sc-figures>
+  </sc-demo>
+
+  <sc-demo scTitle="Corner accessories">
+    <ng-container scAbout>
+      The two top corners are slots. What is projected into
+      <code>[uiOverlayLeading]</code> or <code>[uiOverlayTrailing]</code> is
+      placed by the card, a compact step in from the corner. Everything inside
+      the card sits on media: a nested ring or a <code>uiButton</code> there
+      takes the white ramp in both themes, and a badge says so itself with
+      <code>uiOnMedia</code>.
+    </ng-container>
+    <sc-figures class="media-card__figures">
+      <sc-figure scCaption="Leading" scCode="uiOverlayLeading">
+        <ui-media-card
+          [uiSrc]="covers.bundle"
+          uiRadius="prominent"
+          uiFrame
+          uiFrameWidth="9rem"
+        >
+          <span uiBadge uiOverlayLeading [uiOnMedia]="true">Bundle</span>
+          <span uiCaption uiText uiFont="callout" uiWeight="bold"
+            >Fade and beard</span
+          >
+        </ui-media-card>
+      </sc-figure>
+      <sc-figure scCaption="Trailing" scCode="uiOverlayTrailing">
+        <ui-media-card
+          [uiSrc]="covers.bundle"
+          uiRadius="prominent"
+          uiFrame
+          uiFrameWidth="9rem"
+        >
+          <span uiBadge uiOverlayTrailing [uiOnMedia]="true">Bundle</span>
+          <span uiCaption uiText uiFont="callout" uiWeight="bold"
+            >Fade and beard</span
+          >
+        </ui-media-card>
+      </sc-figure>
+    </sc-figures>
+  </sc-demo>
+
+  <sc-demo scTitle="As the face of a button">
+    <ng-container scAbout>
+      A photo tile that opens its picture. The <code>button</code> is the
+      control and the card is its whole face: <code>uiInteractive</code> gives
+      the press, <code>uiRadius</code> the shape, and the button's
+      <code>aria-label</code> the name. The date capsule only repeats part of
+      that name, so it is hidden from a screen reader.
+    </ng-container>
+    <ui-stack uiSpacing="comfortable" uiAlignment="center">
+      <button
+        type="button"
+        class="media-card__tile"
+        uiInteractive
+        uiRadius="regular"
+        aria-label="12.08, photo from 12 August"
+        (click)="opened.set(opened() + 1)"
+      >
+        <ui-media-card
+          [uiSrc]="covers.cut"
+          uiRatio="4 / 5"
+          uiRadius="regular"
+          [uiScrim]="false"
+        >
+          <span uiBadge uiCaption [uiOnMedia]="true" aria-hidden="true"
+            >12.08</span
+          >
+        </ui-media-card>
+      </button>
+      <p scCaption scLive>pressed {{ opened() }} times</p>
+    </ui-stack>
+  </sc-demo>
+</sc-page>

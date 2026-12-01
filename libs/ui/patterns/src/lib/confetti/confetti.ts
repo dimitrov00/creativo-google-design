@@ -5,13 +5,45 @@ import {
   DestroyRef,
   ElementRef,
   PLATFORM_ID,
+  PendingTasks,
   ViewEncapsulation,
   afterNextRender,
   inject,
   input,
   numberAttribute,
 } from '@angular/core';
-import { gsap } from 'gsap';
+
+/**
+ * THE ANIMATION LIBRARY IS FETCHED, NEVER BUNDLED (owner, 2026-12-01). The
+ * burst is the only thing in the system that uses gsap, and it plays at the
+ * end of two flows; imported at the top of this file it rode the chunk
+ * every route loads, some 70 kB for a moment most visits never reach. So
+ * it is asked for when a burst is coming — once, shared by every burst.
+ */
+type Motion = typeof import('gsap');
+let motion: Promise<Motion> | null = null;
+const loadMotion = (): Promise<Motion> => (motion ??= import('gsap'));
+
+/**
+ * Fetches the burst's animation library ahead of the moment, when the
+ * browser has nothing better to do. A flow that ENDS in a celebration calls
+ * this as it opens, so the burst never waits on the network; without the
+ * call the library is fetched when the burst mounts, inside its own delay.
+ */
+export function preloadConfetti(): void {
+  if (typeof window === 'undefined') return;
+  const fetch = (): void => {
+    // A fetch that fails here is tried again by the burst itself.
+    loadMotion().catch(() => {
+      motion = null;
+    });
+  };
+  if (typeof window.requestIdleCallback === 'function') {
+    window.requestIdleCallback(fetch);
+  } else {
+    window.setTimeout(fetch, 1);
+  }
+}
 
 /** Token-backed particle tints, stamped as `data-tint` for the CSS contract:
  *  accent orange at three strengths plus two quiet neutral inks. */
@@ -49,6 +81,11 @@ const MAX_PARTICLES = 240;
  * - `prefers-reduced-motion: reduce` spawns NOTHING — the host stays an
  *   empty, `aria-hidden`, pointer-transparent overlay. Consumers own the
  *   calm alternative (e.g. the reward screen's gentle check fade).
+ * - The animation library arrives on demand (`loadMotion`): the fetch
+ *   starts at mount and `uiDelay` counts from mount too, so a library that
+ *   is already here (a flow called `preloadConfetti`, or the service worker
+ *   has it) changes nothing, and one still on its way spends the delay
+ *   travelling. A fetch that fails leaves the moment without its garnish.
  * - SSR-safe: everything runs in `afterNextRender` behind
  *   `isPlatformBrowser` (the house gsap guard).
  *   Zoneless-safe: gsap's ticker lives outside Angular's reactive graph and
@@ -92,6 +129,7 @@ export class UiConfetti {
   private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly pending = inject(PendingTasks);
 
   constructor() {
     afterNextRender(() => {
@@ -102,17 +140,34 @@ export class UiConfetti {
         typeof window.matchMedia === 'function' &&
         window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (reducedMotion) return;
-      this.burst();
+      // The app is not stable until the burst is on its way: a test, and a
+      // prerender, wait for it as they waited when it was synchronous.
+      const settled = this.pending.add();
+      const mountedAt = performance.now();
+      let gone = false;
+      this.destroyRef.onDestroy(() => (gone = true));
+      loadMotion()
+        .then(({ gsap }) => {
+          // Routed away while the library travelled: nothing to celebrate.
+          if (gone) return;
+          const waited = performance.now() - mountedAt;
+          this.burst(gsap, Math.max(0, this.uiDelay() - waited));
+        })
+        .catch(() => {
+          // Decoration only: no library, no burst, and the next one asks again.
+          motion = null;
+        })
+        .finally(settled);
     });
   }
 
-  private burst(): void {
+  private burst(gsap: Motion['gsap'], delayMs: number): void {
     const host = this.elementRef.nativeElement;
     const count = Math.min(
       Math.max(Math.trunc(this.uiCount()) || 1, 1),
       MAX_PARTICLES,
     );
-    const timeline = gsap.timeline({ delay: this.uiDelay() / 1000 });
+    const timeline = gsap.timeline({ delay: delayMs / 1000 });
     const cleanup = (): void => {
       timeline.kill();
       host.replaceChildren();

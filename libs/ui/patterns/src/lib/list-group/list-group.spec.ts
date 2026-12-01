@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UiListGroup } from './list-group';
@@ -46,5 +48,45 @@ describe('UiListGroup', () => {
     expect(el.tagName).toBe('UL');
     expect(el.classList.contains('ui-list-group')).toBe(true);
     expect(el.querySelectorAll(':scope > li.ui-list-row').length).toBe(2);
+  });
+});
+
+/*
+ * A FOCUSED ROW'S RING IS WHOLE (2026-12-01), READ FROM THE STYLESHEET. The
+ * ring (2 wide, 2 off the row) reaches over the 2 px seam into the row after
+ * it, which painted over its lower stroke. The focused row steps above its
+ * neighbours — inside the run's own stacking context, so it steps above
+ * nothing else on the page.
+ */
+describe('list-group.css', () => {
+  let css = '';
+  const rule = (selector: string): string => {
+    const start = css.indexOf(`${selector} {`);
+    if (start < 0) throw new Error(`list-group.css has no «${selector}» rule`);
+    return css.slice(css.indexOf('{', start) + 1, css.indexOf('}', start));
+  };
+
+  beforeEach(() => {
+    css = readFileSync(resolve(__dirname, 'list-group.css'), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ');
+  });
+
+  it('paints a focused row above the row after it, so the next segment cannot cover its ring', () => {
+    expect(rule('.ui-list-group .ui-list-row:focus-visible')).toContain(
+      'z-index: 1;',
+    );
+    // The seam the ring crosses is the half unit this file sets.
+    expect(rule('.ui-list-group')).toContain(
+      'gap: calc(var(--sys-space-unit) / 2);',
+    );
+  });
+
+  it('keeps that step inside the run: it is its own stacking context only while a row is focused', () => {
+    expect(rule('.ui-list-group:has(.ui-list-row:focus-visible)')).toContain(
+      'isolation: isolate;',
+    );
+    // At rest the run makes no stacking context of its own.
+    expect(rule('.ui-list-group')).not.toContain('isolation');
   });
 });

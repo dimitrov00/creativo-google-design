@@ -9,6 +9,7 @@
     --ui-switch-track-block: 1.9375rem;
     --ui-switch-inset: 0.125rem;
 
+    position: relative;
     flex: 0 0 auto;
     display: inline-flex;
     align-items: center;
@@ -21,16 +22,70 @@
        uses — a switch that is off is not a disabled switch, so it must not
        read as one. */
     background: var(--sys-color-fill);
+    /* The ink the press layer below mixes from. A button's own default is
+       the engine's, not the theme's. */
+    color: var(--sys-color-foreground);
     cursor: pointer;
-    transition: background-color var(--sys-motion-duration-regular)
-      var(--sys-motion-ease-standard);
+    transition:
+      background-color var(--sys-motion-duration-regular)
+        var(--sys-motion-ease-standard),
+      transform var(--sys-motion-duration-instant)
+        var(--sys-motion-ease-standard);
   }
 
   .ui-switch[data-on] {
     background: var(--sys-color-accent);
   }
 
+  /* The 44 floor is a TARGET, never paint: the track stays iOS's 31 and the
+     slop either side of it on the block axis makes up the difference. The
+     track is already wider than the floor, so nothing is added inline. */
+  .ui-switch::before {
+    content: '';
+    position: absolute;
+    inset: calc(
+        (var(--ui-switch-track-block) - var(--control-size-regular)) / 2
+      )
+      0;
+  }
+
+  /* THE PRESS LAYER: the house state layer over the track, whichever fill
+     it wears, so the accent itself is never recut. The knob stands over it
+     (below) and stays white. */
+  .ui-switch::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: transparent;
+    transition: background-color var(--sys-motion-duration-regular)
+      var(--sys-motion-ease-standard);
+  }
+
+  /* Pressed: the layer comes in on the fast tier, so a real tap sees it, and
+     the control gives by the controls' press scale. No hover tier: the knob
+     is the affordance, and a switch that tints under the pointer reads as
+     half on. Gated on not being disabled; feedback is a promise. */
+  .ui-switch:active:not(:disabled)::after {
+    background: var(--sys-state-layer-press);
+    transition-duration: var(--sys-motion-duration-instant);
+  }
+
+  .ui-switch:active:not(:disabled) {
+    transform: scale(var(--sys-press-scale-control));
+  }
+
+  /* A switch that cannot be flipped says so: the house disabled dimming, on
+     the track and the knob together. The shared recipe in modifiers.css owns
+     the cursor. */
+  .ui-switch:disabled {
+    opacity: var(--sys-opacity-disabled);
+  }
+
   .ui-switch__knob {
+    position: relative;
+    z-index: 1;
     inline-size: calc(
       var(--ui-switch-track-block) - var(--ui-switch-inset) * 2
     );
@@ -52,17 +107,30 @@
     );
   }
 
+  /* Right-to-left: the knob rests at the right, so it travels the other
+     way (the segmented pill's own mirror). */
+  .ui-switch[data-on]:dir(rtl) .ui-switch__knob {
+    transform: translateX(
+      calc(var(--ui-switch-track-block) - var(--ui-switch-track-inline))
+    );
+  }
+
   .ui-switch:focus-visible {
     outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);
     outline-offset: var(--sys-focus-ring-offset);
   }
 
   /* The knob's travel IS the state change — reduced motion drops the
-     animation, never the movement. */
+     animation, never the movement. The press scale is a state the global
+     kill-switch cannot reach, so it is dropped here. */
   @media (prefers-reduced-motion: reduce) {
     .ui-switch,
     .ui-switch__knob {
       transition: none;
+    }
+
+    .ui-switch:active:not(:disabled) {
+      transform: none;
     }
   }
 }

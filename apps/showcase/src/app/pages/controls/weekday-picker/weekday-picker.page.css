@@ -1,0 +1,17 @@
+:host {
+  display: block;
+}
+
+/* A phone's content column (390 − 2 × 16): the width a sheet gives the row. */
+.weekday-picker__column {
+  inline-size: 100%;
+  max-inline-size: calc(var(--sys-space-unit) * 90);
+  margin-inline: auto;
+}
+
+/* Narrower than seven regular controls and their gaps: the circles shrink. */
+.weekday-picker__narrow {
+  inline-size: 100%;
+  max-inline-size: 15rem;
+  margin-inline: auto;
+}

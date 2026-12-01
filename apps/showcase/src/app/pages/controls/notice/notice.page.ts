@@ -4,7 +4,16 @@ import { UiButton, UiNotice } from '@creativo/ui/controls';
 import { UiStack } from '@creativo/ui/layout';
 import { UiTextDirective } from '@creativo/ui/modifiers';
 import { ScDemo } from '@showcase/shared/demo';
+import {
+  ScAnatomy,
+  type ScAnatomyMeasure,
+  type ScAnatomyPart,
+} from '@showcase/shared/anatomy';
+import { ScDoDont } from '@showcase/shared/do-dont';
+import { ScCaption } from '@showcase/shared/caption';
 import { ScPage } from '@showcase/shared/page';
+import { ScPractice } from '@showcase/shared/practice';
+import { ScSection } from '@showcase/shared/section';
 
 interface ToneSample {
   readonly tone: UiNoticeTone;
@@ -17,11 +26,41 @@ interface ToneSample {
 @Component({
   selector: 'cr-notice-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ScDemo, ScPage, UiButton, UiNotice, UiStack, UiTextDirective],
+  imports: [
+    ScCaption,
+    ScAnatomy,
+    ScDemo,
+    ScDoDont,
+    ScPage,
+    ScPractice,
+    ScSection,
+    UiButton,
+    UiNotice,
+    UiStack,
+    UiTextDirective,
+  ],
   templateUrl: './notice.page.html',
   styleUrl: './notice.page.css',
 })
 export class NoticePage {
+  /** The element's pieces, found on the live element by selector. */
+  protected readonly anatomyParts: readonly ScAnatomyPart[] = [
+    {
+      target: '.ui-notice__glyph',
+      label: 'Glyph',
+      note: 'A bare glyph in the tone’s colour.',
+    },
+    { target: '[uiNoticeTitle]', label: 'Title', at: 0.4 },
+    {
+      target: '.ui-notice__facts',
+      label: 'Body',
+      note: 'The projected lines.',
+      side: 'bottom',
+      at: 0.4,
+    },
+  ];
+  protected readonly anatomyMeasures: readonly ScAnatomyMeasure[] = [];
+
   /** Every tone, each with the fact it exists for. */
   protected readonly tones: readonly ToneSample[] = [
     {

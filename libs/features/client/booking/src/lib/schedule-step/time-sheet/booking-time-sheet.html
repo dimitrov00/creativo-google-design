@@ -56,6 +56,9 @@
           </h3>
           <ui-list-group>
             @for (start of part.starts; track start.key) {
+            <!-- `uiSelected` is the row's paint and says nothing to a screen
+                 reader: the chosen time is told by `aria-pressed`, the same
+                 pair the shop rows of the location step carry. -->
             <button
               uiListRow
               type="button"
@@ -64,6 +67,7 @@
               data-testid="booking-time"
               [attr.data-start]="start.startUtcMs"
               [attr.data-shop]="start.locationId"
+              [attr.aria-pressed]="isSelectedStart(start)"
               (click)="selectStart(start)"
             >
               <span uiText uiFont="body">{{ start.label }}</span>

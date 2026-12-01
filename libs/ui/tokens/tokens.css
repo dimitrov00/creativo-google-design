@@ -20,8 +20,13 @@
     --sys-font-family-display: 'Onest Variable', system-ui, sans-serif;
     /* `Sys Figures` first: Onest's digits, by unicode-range (each app's
        styles.css), because DM Sans carries no tabular figures. Letters fall
-       through to DM Sans. */
-    --sys-font-family-text: 'Sys Figures', 'DM Sans', system-ui, sans-serif;
+       through to DM Sans, and the letters DM Sans does not have fall
+       through to Onest: DM Sans ships Latin only, so every Bulgarian word
+       in this role was drawn in whatever face the device calls
+       `system-ui`, a different one per platform (found in review,
+       2026-12-01). Onest is already loaded and carries Cyrillic. */
+    --sys-font-family-text:
+      'Sys Figures', 'DM Sans', 'Onest Variable', system-ui, sans-serif;
     --sys-font-family-mono: 'Geist Mono', ui-monospace, monospace;
 
     /* ── Typography: SwiftUI text roles (size/line-height ← v2 heading/text ladder) ── */

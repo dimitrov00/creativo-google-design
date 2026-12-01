@@ -156,6 +156,9 @@
         [uiAverage]="chart.average"
         [uiValueText]="chart.valueText"
         [uiAverageText]="chart.averageText"
+        [uiPointLabel]="chart.pointLabel"
+        [uiValueLabel]="chart.valueLabel"
+        [uiComparisonText]="chart.comparisonText"
         [uiLabel]="chart.label"
         [attr.data-view]="chart.chartView"
       />
@@ -287,6 +290,7 @@
           [uiValueText]="services.valueText"
           [uiLabel]="services.label"
           data-testid="analytics-services-bars"
+          [uiPickable]="true"
           (uiBarPicked)="openDrillOf(services.drills[$event] ?? null)"
         />
       </ui-card>
@@ -585,6 +589,8 @@
         <ui-radar
           [uiAxes]="radar.axes"
           [uiValueText]="radar.valueText"
+          [uiComparisonText]="radar.comparisonText"
+          [uiColumnLabels]="radars.columnLabels"
           [uiMissingText]="radars.missingText"
           [uiTone]="radar.tone"
           [uiLabel]="radar.label"

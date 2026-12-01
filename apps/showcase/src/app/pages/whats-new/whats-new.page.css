@@ -1,0 +1,78 @@
+/* The change log of the whole system: the table every page's own log uses. */
+.whats-new__log {
+  overflow-x: auto;
+}
+
+table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font: var(--sys-font-callout);
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: var(--sys-space-compact) var(--sys-space-regular)
+    var(--sys-space-compact) 0;
+  text-align: start;
+  vertical-align: top;
+  border-block-end: 1px solid var(--sys-color-separator);
+}
+
+th {
+  font: var(--sys-font-footnote);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  border-block-end-color: var(--sys-color-foreground);
+}
+
+.whats-new__date {
+  inline-size: 8rem;
+  white-space: nowrap;
+  color: var(--sys-color-secondary-label);
+}
+
+.whats-new__subject {
+  display: block;
+}
+
+.whats-new__elements {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sys-space-tight) var(--sys-space-compact);
+  margin-block-start: var(--sys-space-tight);
+}
+
+.whats-new__element {
+  color: var(--sys-color-secondary-label);
+  text-decoration: none;
+}
+
+.whats-new__element code {
+  font-family: var(--sys-font-family-mono);
+  /* 13 on the table's 14. */
+  font-size: 0.9286em;
+}
+
+@media (hover: hover) {
+  .whats-new__element:hover {
+    color: var(--sys-color-foreground);
+    text-decoration: underline;
+  }
+}
+
+.whats-new__element:active {
+  color: var(--sys-color-foreground);
+}
+
+.whats-new__element:focus-visible {
+  outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);
+  outline-offset: var(--sys-focus-ring-offset);
+  border-radius: 0.25rem;
+}
+
+.whats-new__more {
+  font: var(--sys-font-footnote);
+  font-variant-numeric: tabular-nums;
+  color: var(--sys-color-secondary-label);
+}

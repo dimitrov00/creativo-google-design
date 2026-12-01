@@ -734,6 +734,130 @@ export const UI_ICON_REGISTRY = {
   'loyalty.badge.beardOil': 'health_and_beauty',
   /** «Пълна грижа на седмицата». */
   'loyalty.badge.spa': 'spa',
+
+  /* ── Documentation (the showcase's navigation) ──────────────────── */
+  /* The chapters follow the grouping of Apple's Human Interface Guidelines,
+     so a developer finds a toggle under «Selection and input» as they would
+     there. Each mark is a glyph the product already carries. */
+  /** Content: what a screen shows — images, text and charts. */
+  'docs.content': 'photo_library',
+  /** Layout and organization: stacks, grids, rows and cards. Shares the grid
+   *  glyph with `layout.grid`; that is a view toggle, this a chapter mark. */
+  'docs.layout': 'grid_view',
+  /** Menus and actions: everything that is pressed to do something. */
+  'docs.menus': 'touch_app',
+  /** Navigation and search: finding a place and knowing where one is. */
+  'docs.navigation': 'manage_search',
+  /** Presentation: sheets, alerts and the notices that come to the reader. */
+  'docs.presentation': 'view_agenda',
+  /** Selection and input: fields, pickers and switches. */
+  'docs.selection': 'tune',
+  /** Status: progress, gauges and the marks of how something stands. */
+  'docs.status': 'donut_large',
+  /** Loyalty: the passes, coupons and medals of this product. */
+  'docs.loyalty': 'loyalty',
+  /** The Compositions chapter: the elements stacked into whole pages. */
+  'docs.compositions': 'layers',
+  /* Each documented page's own mark, beside its name in the navigation.
+     The product never draws these, so it must not carry their artwork: here
+     every one is the same neutral ring, and the documentation site supplies
+     each page's real glyph through `provideUiIcons` (its
+     `catalog/page-glyphs.ts`). The keys live here only so they are icon
+     names the compiler knows. */
+  'docs.page.color': 'radio_button_unchecked',
+  'docs.page.typography': 'radio_button_unchecked',
+  'docs.page.layoutAndSpacing': 'radio_button_unchecked',
+  'docs.page.shape': 'radio_button_unchecked',
+  'docs.page.materials': 'radio_button_unchecked',
+  'docs.page.motion': 'radio_button_unchecked',
+  'docs.page.icons': 'radio_button_unchecked',
+  'docs.page.accessibility': 'radio_button_unchecked',
+  'docs.page.stack': 'radio_button_unchecked',
+  'docs.page.grid': 'radio_button_unchecked',
+  'docs.page.flow': 'radio_button_unchecked',
+  'docs.page.scrollRow': 'radio_button_unchecked',
+  'docs.page.scrollColumn': 'radio_button_unchecked',
+  'docs.page.toolbar': 'radio_button_unchecked',
+  'docs.page.sheet': 'radio_button_unchecked',
+  'docs.page.dividerAndSpacer': 'radio_button_unchecked',
+  'docs.page.button': 'radio_button_unchecked',
+  'docs.page.textField': 'radio_button_unchecked',
+  'docs.page.slider': 'radio_button_unchecked',
+  'docs.page.segmentedControl': 'radio_button_unchecked',
+  'docs.page.chip': 'radio_button_unchecked',
+  'docs.page.badge': 'radio_button_unchecked',
+  'docs.page.avatar': 'radio_button_unchecked',
+  'docs.page.progressView': 'radio_button_unchecked',
+  'docs.page.skeleton': 'radio_button_unchecked',
+  'docs.page.otpField': 'radio_button_unchecked',
+  'docs.page.phoneField': 'radio_button_unchecked',
+  'docs.page.searchField': 'radio_button_unchecked',
+  'docs.page.dateField': 'radio_button_unchecked',
+  'docs.page.monthPicker': 'radio_button_unchecked',
+  'docs.page.icon': 'radio_button_unchecked',
+  'docs.page.asyncImage': 'radio_button_unchecked',
+  'docs.page.card': 'radio_button_unchecked',
+  'docs.page.listRow': 'radio_button_unchecked',
+  'docs.page.menu': 'radio_button_unchecked',
+  'docs.page.sectionHeader': 'radio_button_unchecked',
+  'docs.page.sheetHeadline': 'radio_button_unchecked',
+  'docs.page.stepper': 'radio_button_unchecked',
+  'docs.page.quickActions': 'radio_button_unchecked',
+  'docs.page.notice': 'radio_button_unchecked',
+  'docs.page.progressDisc': 'radio_button_unchecked',
+  'docs.page.dateTile': 'radio_button_unchecked',
+  'docs.page.couponCard': 'radio_button_unchecked',
+  'docs.page.passCard': 'radio_button_unchecked',
+  'docs.page.alert': 'radio_button_unchecked',
+  'docs.page.toast': 'radio_button_unchecked',
+  'docs.page.modalSheet': 'radio_button_unchecked',
+  'docs.page.emptyState': 'radio_button_unchecked',
+  'docs.page.statusIndicator': 'radio_button_unchecked',
+  'docs.page.rating': 'radio_button_unchecked',
+  'docs.page.swipeActions': 'radio_button_unchecked',
+  'docs.page.switch': 'radio_button_unchecked',
+  'docs.page.choiceMenu': 'radio_button_unchecked',
+  'docs.page.choiceTiles': 'radio_button_unchecked',
+  'docs.page.checkList': 'radio_button_unchecked',
+  'docs.page.countStepper': 'radio_button_unchecked',
+  'docs.page.metric': 'radio_button_unchecked',
+  'docs.page.gauge': 'radio_button_unchecked',
+  'docs.page.charts': 'radio_button_unchecked',
+  'docs.page.markScale': 'radio_button_unchecked',
+  'docs.page.markedText': 'radio_button_unchecked',
+  'docs.page.streakTrack': 'radio_button_unchecked',
+  'docs.page.medal': 'radio_button_unchecked',
+  'docs.page.clientCard': 'radio_button_unchecked',
+  'docs.page.team': 'radio_button_unchecked',
+  /* The pages of 2026-12-01 that no earlier mark fits. Every key here is
+     bytes in the product, so a page whose sibling already has a mark draws
+     that one (the documentation site's `PAGE_ICONS`), and only these five
+     are new. */
+  'docs.page.map': 'radio_button_unchecked',
+  'docs.page.camera': 'radio_button_unchecked',
+  'docs.page.ambientVideo': 'radio_button_unchecked',
+  'docs.page.rewardMoment': 'radio_button_unchecked',
+  'docs.page.modifiers': 'radio_button_unchecked',
+  /** Copy a block of code to the clipboard. Shares the glyph with
+   *  `program.duplicate`; that makes a second programme, this fills the
+   *  clipboard. */
+  'docs.copy': 'content_copy',
+  /** The copy landed: shown in the copy button's place for a moment. */
+  'docs.copied': 'check',
+  /** A demo as it renders, in the documentation's «preview or code» pill. */
+  'docs.preview': 'visibility',
+  /** A demo as markup, in the same pill. The product has no such glyph and
+   *  never draws one, so here it is the neutral ring like a page's mark;
+   *  the documentation site supplies the artwork. */
+  'docs.code': 'radio_button_unchecked',
+  /** Play one motion token on the Motion page. Shares the glyph with
+   *  `media.play`; that plays a clip. */
+  'docs.play': 'play_arrow',
+  /** The mark on a figure that shows the right way to use an element. */
+  'docs.do': 'task_alt',
+  /** The mark on a figure that shows a way not to use it. Not a refusal
+   *  (`notice.refusal`): nothing failed, the example is simply the wrong one. */
+  'docs.dont': 'cancel',
 } as const satisfies Record<string, string>;
 
 /* ── Vector icons — marks Material Symbols does not carry ────────────── */

@@ -1,21 +1,57 @@
 <sc-page scTitle="Stepper">
   <ng-container scLede>
-    <code>ui-stepper</code> — journey wayfinding for short, fixed flows (the
-    auth journey's identify → code → profile). Thin capsule segments: completed
-    + current fill accent, upcoming stays on the hairline fill, the current
-    segment carries a subtle width emphasis. A
-    <code>role="progressbar"</code> over the step ordinals; the optional
-    <code>uiLabel</code> caption doubles as the accessible name. Not a loading
-    indicator — that's <code>ui-progress-view</code>.
+    Completed and current capsule segments fill with the accent, upcoming ones
+    stay on the hairline fill, and the current segment carries a subtle width
+    emphasis. <code>ui-stepper</code> is a <code>role="progressbar"</code> over
+    the step ordinals, and the optional <code>uiLabel</code> caption doubles as
+    the accessible name. It is not a loading indicator: that is
+    <code>ui-progress-view</code>.
   </ng-container>
+
+  <sc-anatomy
+    scHero
+    [scParts]="anatomyParts"
+    [scMeasures]="anatomyMeasures"
+    [scZoom]="2"
+    scWidth="14rem"
+  >
+    <ui-stepper [uiSteps]="3" [uiCurrent]="2" uiLabel="Step 2 of 3" />
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Use it for a short, fixed flow.">
+        <code>ui-stepper</code> is wayfinding for a multi-screen journey, such
+        as the auth journey's identify, code and profile. It is sized to ride
+        inside a <code>ui-toolbar</code> or above a form column.
+      </sc-practice>
+      <sc-practice scLead="Always pass a translated label.">
+        <code>uiLabel</code> is the caption above the track and the accessible
+        name. Without it the caption collapses and the name falls back to the
+        bare ordinals.
+      </sc-practice>
+      <sc-practice scLead="Let the surroundings size it.">
+        The track is full width, so a toolbar slot's frame or a form column
+        decides how wide it is. The stepper never asserts its own width.
+      </sc-practice>
+      <sc-practice scLead="Reach for a progress view to show loading.">
+        The stepper is not a loading indicator: loading progress is
+        <code>ui-progress-view</code>. A − / + counter is
+        <code>ui-count-stepper</code>, and dots for swipeable pages are
+        <code>ui-page-control</code>.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
 
   <sc-demo scTitle="Anatomy">
     <ng-container scAbout>
-      Caption above a full-width track — the stepper is sized by its
-      surroundings (a toolbar slot's frame, a form column) and never asserts its
-      own width.
+      A stepper is a caption above a full-width track, sized by its surroundings
+      (a toolbar slot's frame, a form column), and never asserts its own width.
     </ng-container>
-    <ui-stack uiSpacing="loose" uiAlignment="center">
+    <sc-figure
+      scCaption="With a label"
+      scCode='[uiSteps]="3" [uiCurrent]="2" uiLabel="Step 2 of 3"'
+    >
       <ui-stepper
         [uiSteps]="3"
         [uiCurrent]="2"
@@ -23,15 +59,12 @@
         uiFrame
         uiFrameWidth="14rem"
       />
-      <p uiText uiFont="caption" class="stepper__mono">
-        uiSteps=3 · uiCurrent=2 · uiLabel
-      </p>
-    </ui-stack>
+    </sc-figure>
   </sc-demo>
 
   <sc-demo scTitle="Progression">
     <ng-container scAbout>
-      Step changes glide — the accent fill and the current segment's width
+      Step changes glide: the accent fill and the current segment's width
       emphasis both animate. Without a <code>uiLabel</code> the caption
       collapses and the accessible name falls back to the bare ordinals, so real
       consumers should always pass a translated label.
@@ -64,11 +97,11 @@
 
   <sc-demo scTitle="Journey lengths">
     <ng-container scAbout>
-      Segments split the track evenly for any step count; an out-of-range
+      Segments split the track evenly for any step count. An out-of-range
       <code>uiCurrent</code> clamps into the journey.
     </ng-container>
-    <ui-stack uiSpacing="loose" uiAlignment="center">
-      <ui-stack uiSpacing="tight" uiAlignment="center">
+    <sc-figures class="stepper__figures">
+      <sc-figure scCaption="Two steps" scCode='[uiSteps]="2"'>
         <ui-stepper
           [uiSteps]="2"
           [uiCurrent]="1"
@@ -76,9 +109,8 @@
           uiFrame
           uiFrameWidth="14rem"
         />
-        <p uiText uiFont="caption" class="stepper__mono">uiSteps=2</p>
-      </ui-stack>
-      <ui-stack uiSpacing="tight" uiAlignment="center">
+      </sc-figure>
+      <sc-figure scCaption="Five steps" scCode='[uiSteps]="5"'>
         <ui-stepper
           [uiSteps]="5"
           [uiCurrent]="4"
@@ -86,9 +118,8 @@
           uiFrame
           uiFrameWidth="14rem"
         />
-        <p uiText uiFont="caption" class="stepper__mono">uiSteps=5</p>
-      </ui-stack>
-      <ui-stack uiSpacing="tight" uiAlignment="center">
+      </sc-figure>
+      <sc-figure scCaption="Final step" scCode='[uiSteps]="3" [uiCurrent]="3"'>
         <ui-stepper
           [uiSteps]="3"
           [uiCurrent]="3"
@@ -96,10 +127,7 @@
           uiFrame
           uiFrameWidth="14rem"
         />
-        <p uiText uiFont="caption" class="stepper__mono">
-          final step — every segment filled
-        </p>
-      </ui-stack>
-    </ui-stack>
+      </sc-figure>
+    </sc-figures>
   </sc-demo>
 </sc-page>

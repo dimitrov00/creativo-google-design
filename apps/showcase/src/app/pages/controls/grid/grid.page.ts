@@ -1,13 +1,15 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { UiGrid, UiStack } from '@creativo/ui/layout';
-import { UiTextDirective } from '@creativo/ui/modifiers';
 import { ScDemo } from '@showcase/shared/demo';
+import { ScCaption } from '@showcase/shared/caption';
 import { ScPage } from '@showcase/shared/page';
+import { ScPractice } from '@showcase/shared/practice';
+import { ScSection } from '@showcase/shared/section';
 
 @Component({
   selector: 'cr-grid-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ScDemo, ScPage, UiGrid, UiStack, UiTextDirective],
+  imports: [ScCaption, ScDemo, ScPage, ScPractice, ScSection, UiGrid, UiStack],
   templateUrl: './grid.page.html',
   styleUrl: './grid.page.css',
 })

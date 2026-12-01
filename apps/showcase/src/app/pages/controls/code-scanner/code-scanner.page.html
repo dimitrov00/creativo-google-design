@@ -1,0 +1,212 @@
+<sc-page scTitle="Code scanner">
+  <ng-container scLede>
+    <code>ui-code-scanner</code> is a viewfinder that reads the first QR code or
+    barcode it sees and says so once. Frames are read on a timer through the
+    engine's own <code>BarcodeDetector</code>, so nothing is decoded by hand.
+    The first read that is not empty ends the scan, releases the camera and
+    reports the value. The camera is asked for when the view is up, never
+    before, and a refusal is said in words. Taking a picture is
+    <code>ui-camera-capture</code>.
+  </ng-container>
+
+  <sc-anatomy
+    scHero
+    [scParts]="anatomyParts()"
+    [scMeasures]="anatomyMeasures"
+    [scZoom]="1"
+    scWidth="14rem"
+  >
+    <ui-code-scanner
+      crScannerStandIn="picture"
+      uiStarting="Starting the camera…"
+      uiScanning="Looking for a code…"
+      uiDenied="No access to the camera. Type the code instead."
+      uiUnsupported="This device cannot scan. Type the code instead."
+      (uiStateChange)="heroState.set($event)"
+    />
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Offer the scan only where it can work.">
+        <code>isCodeScannerSupported()</code> says whether the engine has a
+        detector and a camera. A host shows its scan button only when the answer
+        is true, so it never offers a control that cannot work.
+      </sc-practice>
+      <sc-practice scLead="Keep typing as the way in.">
+        A voucher's code is too much to type, which is why it can be scanned,
+        but both are allowed. The host's typed field stays the way in
+        everywhere, and it is where a refusal sends the person back.
+      </sc-practice>
+      <sc-practice scLead="Render the scanner when the person asks to scan.">
+        The element asks for the camera as soon as its view is up, never before:
+        at the moment of use, in context. A host renders it in answer to a
+        press, not ahead of one.
+      </sc-practice>
+      <sc-practice scLead="Say every state in the host's words.">
+        <code>uiStarting</code>, <code>uiScanning</code>,
+        <code>uiDenied</code> and <code>uiUnsupported</code> are the lines
+        printed under the frame. The video is hidden from a screen reader: it
+        has no words, and the line under it is a polite status region that says
+        what the viewfinder is doing.
+      </sc-practice>
+      <sc-practice scLead="Expect one value.">
+        The first read that is not empty ends the scan and releases the camera.
+        <code>uiDetected</code> carries the value, trimmed, once.
+      </sc-practice>
+      <sc-practice scLead="Tell a missing camera from a refusal.">
+        <code>denied</code> is a person or the page's policy saying no.
+        Everything else is <code>unsupported</code>: no camera on the device, a
+        camera another app holds, an engine with no <code>mediaDevices</code>,
+        or a camera that goes away while the scan runs. Telling someone who
+        refused nothing that access was refused sends them to a setting that is
+        not the trouble.
+      </sc-practice>
+      <sc-practice scLead="Leave uiFormats alone for a voucher or a coupon.">
+        The default list is the codes a voucher or a coupon is printed with:
+        <code>qr_code</code>, <code>code_128</code>, <code>code_39</code>,
+        <code>ean_13</code>, <code>ean_8</code>, <code>upc_a</code> and
+        <code>upc_e</code>. <code>uiInterval</code> is how often a frame is
+        read, 250 milliseconds by default.
+      </sc-practice>
+      <sc-practice scLead="Drive it with doubles in tests.">
+        The camera and the detector both come through injection tokens:
+        <code>CODE_SCANNER_MEDIA</code>, which is the one camera token
+        <code>CAMERA_MEDIA</code>, and <code>CODE_SCANNER_DETECTOR</code>. A
+        test drives the scanner with doubles, and a host can swap the reader.
+      </sc-practice>
+      <sc-practice scLead="Reach for ui-camera-capture to take a picture.">
+        This element reads a code and reports its value. Taking a picture is
+        <code>ui-camera-capture</code>.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
+
+  <sc-demo scTitle="Usage">
+    <ng-container scAbout>
+      The scan button stands inside the field it fills, and a press renders the
+      scanner in the field's place. The view starts in
+      <code>starting</code>, and <code>(uiStateChange)</code> reports
+      <code>scanning</code>, <code>denied</code>, <code>unsupported</code> and
+      <code>done</code>. <code>(uiDetected)</code> hands the code over once, and
+      the host puts it in the field. The button under the frame is the way back
+      to typing. This site asks no reader for a camera: the samples on this page
+      hand the element a stand-in camera and a stand-in reader through its two
+      tokens, the way its own specs drive it with doubles. The picture is a
+      drawing, the stand-in reader reports <code>GIFT2025</code> after a few
+      frames, and the <code>crScannerStandIn</code> attribute is not part of the
+      element.
+    </ng-container>
+    <ui-stack
+      uiSpacing="comfortable"
+      uiAlignment="center"
+      class="code-scanner__column"
+    >
+      @if (scanning()) {
+      <ui-code-scanner
+        crScannerStandIn="reads"
+        class="code-scanner__frame"
+        uiStarting="Starting the camera…"
+        uiScanning="Looking for a code…"
+        uiDenied="No access to the camera. Type the code instead."
+        uiUnsupported="This device cannot scan. Type the code instead."
+        (uiStateChange)="state.set($event)"
+        (uiDetected)="scanned($event)"
+      />
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="bordered"
+        uiTint="neutral"
+        uiControlSize="large"
+        (click)="scanning.set(false)"
+      >
+        Type it instead
+      </button>
+      } @else {
+      <ui-code-field
+        class="code-scanner__field"
+        uiControlSize="large"
+        uiPlaceholder="e.g. GIFT2025"
+        uiLabel="Voucher / Coupon"
+        [uiValue]="code()"
+        (uiInput)="code.set($event)"
+      >
+        <button
+          type="button"
+          uiCodeFieldAction
+          uiButton
+          uiButtonStyle="plain"
+          uiTint="neutral"
+          uiControlSize="small"
+          [uiIconOnly]="true"
+          aria-label="Scan"
+          (click)="open()"
+        >
+          <ui-icon uiName="action.scan" />
+        </button>
+      </ui-code-field>
+      }
+      <p scCaption scLive>
+        state: {{ state() ?? 'not open' }} · uiDetected: {{ detected() }}
+      </p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="States">
+    <ng-container scAbout>
+      One line per state, each the host's own. While the camera has not
+      answered, the view is <code>starting</code> and the frame is black, so the
+      block reads as a camera and not as a hole. While it is
+      <code>scanning</code>, a light frame over the live picture says where to
+      hold the code. <code>denied</code> and <code>unsupported</code> print
+      their line in the primary ink, where the other two are secondary. An
+      engine with no detector is <code>unsupported</code> at once, and the
+      scanner asks it for no camera. The element stamps the state on its host as
+      <code>data-state</code>. After a read the state is <code>done</code> and
+      the line stays the scanning one.
+    </ng-container>
+    <sc-figures class="code-scanner__figures">
+      <sc-figure scCaption="Starting" scCode='data-state="starting"'>
+        <ui-code-scanner
+          crScannerStandIn="waiting"
+          class="code-scanner__small"
+          uiStarting="Starting the camera…"
+          uiScanning="Looking for a code…"
+          uiDenied="No access to the camera. Type the code instead."
+          uiUnsupported="This device cannot scan. Type the code instead."
+        />
+      </sc-figure>
+      <sc-figure scCaption="Scanning" scCode='data-state="scanning"'>
+        <ui-code-scanner
+          crScannerStandIn="picture"
+          class="code-scanner__small"
+          uiStarting="Starting the camera…"
+          uiScanning="Looking for a code…"
+          uiDenied="No access to the camera. Type the code instead."
+          uiUnsupported="This device cannot scan. Type the code instead."
+        />
+      </sc-figure>
+      <sc-figure scCaption="Denied" scCode='data-state="denied"'>
+        <ui-code-scanner
+          crScannerStandIn="refused"
+          class="code-scanner__small"
+          uiStarting="Starting the camera…"
+          uiScanning="Looking for a code…"
+          uiDenied="No access to the camera. Type the code instead."
+          uiUnsupported="This device cannot scan. Type the code instead."
+        />
+      </sc-figure>
+      <sc-figure scCaption="Unsupported" scCode='data-state="unsupported"'>
+        <ui-code-scanner
+          crScannerStandIn="noDetector"
+          class="code-scanner__small"
+          uiStarting="Starting the camera…"
+          uiScanning="Looking for a code…"
+          uiDenied="No access to the camera. Type the code instead."
+          uiUnsupported="This device cannot scan. Type the code instead."
+        />
+      </sc-figure>
+    </sc-figures>
+  </sc-demo>
+</sc-page>

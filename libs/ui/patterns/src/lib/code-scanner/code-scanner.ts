@@ -13,7 +13,12 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { CAMERA_MEDIA, isCameraSupported } from '../camera/camera-media';
+import {
+  CAMERA_MEDIA,
+  isCameraRefusal,
+  isCameraSupported,
+  onCameraLost,
+} from '../camera/camera-media';
 
 /** One code the camera read. */
 export interface CodeDetection {
@@ -85,6 +90,15 @@ const DEFAULT_FORMATS: readonly string[] = [
  *
  * Copy is the host's: the four states are said in the host's words.
  *
+ * WHICH FAILURE IS WHICH (the camera capture's rule, `isCameraRefusal`):
+ * `denied` is a person or the page's policy saying no; everything else —
+ * no camera on the device, a camera another app holds, an engine with no
+ * `mediaDevices` — is `unsupported`, as is a camera that goes away while
+ * the scan runs. Telling someone who refused nothing that access was
+ * refused sends them to a setting that is not the trouble. The `<video>`
+ * is hidden from a reader: it has no words, and the status line under it
+ * says what the viewfinder is doing.
+ *
  * @uiPurpose A camera viewfinder that reads the first QR code or barcode it
  *   sees and reports its value once.
  * @uiSwiftUI none
@@ -98,6 +112,7 @@ const DEFAULT_FORMATS: readonly string[] = [
       <video
         #video
         class="ui-code-scanner__video"
+        aria-hidden="true"
         autoplay
         muted
         playsinline
@@ -153,6 +168,7 @@ export class UiCodeScanner implements AfterViewInit {
   });
 
   private stream: MediaStream | null = null;
+  private unwatch: (() => void) | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private stopped = false;
 
@@ -172,8 +188,10 @@ export class UiCodeScanner implements AfterViewInit {
     let stream: MediaStream;
     try {
       stream = await this.media();
-    } catch {
-      this.setState('denied');
+    } catch (error) {
+      // A person or a policy said no; anything else is a device with no
+      // camera to give — missing, held by another app, or no engine for it.
+      this.setState(isCameraRefusal(error) ? 'denied' : 'unsupported');
       return;
     }
     if (this.stopped) {
@@ -181,6 +199,7 @@ export class UiCodeScanner implements AfterViewInit {
       return;
     }
     this.stream = stream;
+    this.unwatch = onCameraLost(stream, () => this.lost());
     const video = this.video().nativeElement;
     try {
       video.srcObject = stream;
@@ -189,8 +208,22 @@ export class UiCodeScanner implements AfterViewInit {
       // An engine that will not autoplay still paints the stream once the
       // element is on screen; the detector reads whatever is painted.
     }
+    // The camera may have gone while the element was starting to play.
+    if (this.stopped) return;
     this.setState('scanning');
     this.tick(this.makeDetector(this.uiFormats()));
+  }
+
+  /**
+   * The camera went away under the scan. The last frame would stay painted
+   * and the timer would keep reading it: the scan ends, the picture is
+   * taken down, and the view says there is no camera.
+   */
+  private lost(): void {
+    if (this.stopped) return;
+    this.stop();
+    this.video().nativeElement.srcObject = null;
+    this.setState('unsupported');
   }
 
   private tick(detector: CodeDetector): void {
@@ -198,6 +231,9 @@ export class UiCodeScanner implements AfterViewInit {
       if (this.stopped) return;
       try {
         const found = await detector.detect(this.video().nativeElement);
+        // The camera went, or the view did, while this frame was read: a
+        // code found in it is not a scan the person is still making.
+        if (this.stopped) return;
         const hit = found.find((code) => code.rawValue.trim().length > 0);
         if (hit !== undefined) {
           this.setState('done');
@@ -217,6 +253,8 @@ export class UiCodeScanner implements AfterViewInit {
     this.stopped = true;
     if (this.timer !== null) clearTimeout(this.timer);
     this.timer = null;
+    this.unwatch?.();
+    this.unwatch = null;
     this.stream?.getTracks().forEach((track) => track.stop());
     this.stream = null;
   }

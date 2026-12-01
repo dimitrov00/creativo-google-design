@@ -335,6 +335,38 @@
     border-radius: var(--control-radius-capsule);
   }
 
+  /* THE 44 FLOOR IS A TARGET, NEVER PAINT. The small rung shows 36 and
+     answers 44 (HIG's tap target; WCAG 2.5.8 asks 24, and a thumb asks
+     more): a transparent box past its edges makes up the difference — the
+     recipe the section header's action and the visit sheet's leg chips
+     already wear, said once for every small button. A labelled pill is
+     wide enough, so its slop is on the block axis only; an icon-only one
+     (36 × 36) takes it on both. Real controls only: the decorative
+     `span[uiButton]` sits inside a surface that is the target.
+
+     `:where()` keeps the anchor at zero specificity, so a button that a
+     consumer or another rule of this sheet positions keeps its own
+     `position` — any of them anchors the box as well. `::before`, because
+     `::after` is the dot badge's. A busy button takes no pointer, and the
+     box inherits that. In a section header the header's own rule for its
+     action is the more specific one and writes the same three properties,
+     so there it replaces this one whole (it keeps the inline axis inside
+     the column). */
+  :where(.ui-button[data-control-size='small']):where(button, a) {
+    position: relative;
+  }
+  .ui-button[data-control-size='small']:where(button, a)::before {
+    content: '';
+    position: absolute;
+    inset: calc((var(--control-size-small) - var(--control-size-regular)) / 2) 0;
+  }
+  .ui-button[data-control-size='small'][data-icon-only]:where(
+      button,
+      a
+    )::before {
+    inset: calc((var(--control-size-small) - var(--control-size-regular)) / 2);
+  }
+
   /* Sheet-CTA geometry (SwiftUI: full-width bordered-prominent row):
      chunky pill box with a small label, content spread edge-to-edge —
      replaces the five per-sheet "compact size + hand-restored box" hacks
@@ -545,6 +577,12 @@
   .ui-button:focus-visible {
     outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);
     outline-offset: var(--sys-focus-ring-offset);
+  }
+  /* Over media the ring has no theme either: footage is dark in light mode
+     too, and the light theme's near-black ring (#121212) vanished into it.
+     The on-media white, as the pill's own ink and edge are. */
+  .ui-button[data-on-media]:focus-visible {
+    outline-color: var(--sys-color-on-media);
   }
 
   @media (prefers-reduced-motion: reduce) {

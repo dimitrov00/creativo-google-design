@@ -2,10 +2,6 @@
   display: block;
 }
 
-.pass-card__mono {
-  font-family: var(--sys-font-family-mono);
-}
-
 /* A stand-in for the sheet the pass sits on: the sheet's own surface, a
    390 pt phone wide, the page's gutter at its sides (the column is 356). */
 .pass-card__sheet {

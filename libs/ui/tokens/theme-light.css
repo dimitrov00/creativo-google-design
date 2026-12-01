@@ -24,7 +24,12 @@
     --sys-color-primary: #121212;
     --sys-color-on-primary: #ffffff;
     --sys-color-secondary-label: #666666; /* v2 muted-foreground */
-    --sys-color-tertiary-label: #999999; /* ≙ .tertiary — one step quieter than secondary */
+    /* ≙ .tertiary — one step quieter than secondary. It is the ink of
+       MARKS (an unticked ring, a quiet glyph), so it holds 3:1 on every
+       ground it lands on: 3.45 on white, 3.22 on the segment grey. At
+       #999999 it was 2.85 / 2.66 (2026-12-01). Small words still take
+       secondary: this is not a text ink. */
+    --sys-color-tertiary-label: #8a8a8a;
     /* ONE ORANGE (the accent law, client card revision 3 §1; the owner
        answered for the calendars on 2026-10-06). Colour is a shape; words
        are ink. Everything SEEN as colour (a fill, a wash, a ring, a track,
@@ -86,6 +91,7 @@
        tone reads its words from these, never from `on-accent`. */
     --sys-color-on-destructive: #ffffff;
     --sys-color-on-warning: #000000; /* 4.9:1 on #b26a00 — white is 4.2 and fails */
+    --sys-color-on-success: #000000; /* 4.9:1 on #1f8a5f — white is 4.3 and fails */
     --sys-color-destructive: #c62828;
     --sys-color-success: #1f8a5f;
     --sys-color-warning: #b26a00;
@@ -183,5 +189,21 @@
       var(--sys-color-accent) calc(var(--sys-alpha-segment-selected) * 2),
       transparent
     );
+  }
+}
+
+/* INCREASE CONTRAST (≙ the system's own setting, `prefers-contrast: more`):
+   the hairline and the fill are quiet by ruling, 1.08:1, which is the
+   right answer until someone says they cannot see it. Then the separator
+   becomes a boundary (3:1) and the quietest ink steps up to secondary. */
+@layer sys-tokens {
+  @media (prefers-contrast: more) {
+    :root {
+      --sys-separator-strength: 46%;
+      --sys-color-tertiary-label: var(--sys-color-secondary-label);
+    }
+    :root[data-theme='dark'] {
+      --sys-separator-strength: 38%;
+    }
   }
 }

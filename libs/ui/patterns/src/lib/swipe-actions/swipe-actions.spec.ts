@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -164,5 +166,214 @@ describe('ui-swipe-actions', () => {
       .querySelector('.elsewhere')
       ?.dispatchEvent(new Event('pointerdown', { bubbles: true }));
     expect(offset()).toBe('0px');
+  });
+});
+
+/*
+ * ── HOVER, PRESS AND THE RING CAN BE SEEN (2026-12-01) ──────────────────
+ * Read from the stylesheet and worked out from the themes. The neutral
+ * action's fill is the ink: `filter: brightness()` moved near-black by one
+ * step in 255, and the ring token is that same ink, 1.00:1 on the fill.
+ * Hover and press are a state layer now and the ring is the label's own
+ * colour. On the red the layer is mixed from the theme's ground, because
+ * the word's white laid over the dark theme's red took the word under AA.
+ */
+describe('swipe-actions.css', () => {
+  /** The house floor for words (docs/accessibility-conventions.md). */
+  const WORDS = 4.6;
+  /** WCAG 1.4.11, for a ring against what it is drawn on. */
+  const SHAPES = 3;
+  const THEMES = ['light', 'dark'] as const;
+  type Theme = (typeof THEMES)[number];
+  /** The two theme sheets, as the tokens library states them. */
+  const LIGHT = readFileSync(
+    resolve(__dirname, '../../../../tokens/theme-light.css'),
+    'utf8',
+  );
+  const DARK = readFileSync(
+    resolve(__dirname, '../../../../tokens/theme-dark.css'),
+    'utf8',
+  );
+
+  let css = '';
+  const rule = (selector: string): string => {
+    const start = css.indexOf(`${selector} {`);
+    if (start < 0) {
+      throw new Error(`swipe-actions.css has no «${selector}» rule`);
+    }
+    return css.slice(css.indexOf('{', start) + 1, css.indexOf('}', start));
+  };
+  /*
+   * WCAG 2.x contrast, as `libs/ui/tokens/src/lib/contrast.ts` computes it
+   * (unrounded channels, the 0.03928 knee axe uses). Restated in these few
+   * lines rather than imported: an import would make the tokens library a
+   * dependency of this one for one spec's arithmetic, and the project
+   * references that would then have to name it are not this folder's.
+   */
+  type Srgb = readonly [red: number, green: number, blue: number];
+  const parseHex = (hex: string): Srgb => {
+    const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
+    if (!match) throw new Error(`"${hex}" is not a #rrggbb colour`);
+    const [, red = '', green = '', blue = ''] = match;
+    return [parseInt(red, 16), parseInt(green, 16), parseInt(blue, 16)];
+  };
+  /** `top` at `alpha` over an opaque `under`: a state layer on its fill. */
+  const composite = (top: Srgb, alpha: number, under: Srgb): Srgb => [
+    top[0] * alpha + under[0] * (1 - alpha),
+    top[1] * alpha + under[1] * (1 - alpha),
+    top[2] * alpha + under[2] * (1 - alpha),
+  ];
+  const luminance = ([red, green, blue]: Srgb): number => {
+    const linear = (channel: number): number => {
+      const c = channel / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    };
+    return (
+      0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue)
+    );
+  };
+  const contrastRatio = (a: Srgb, b: Srgb): number => {
+    const lighter = Math.max(luminance(a), luminance(b));
+    const darker = Math.min(luminance(a), luminance(b));
+    return (lighter + 0.05) / (darker + 0.05);
+  };
+
+  /** A token's value as a theme file states it. */
+  const token = (theme: Theme, name: string): string => {
+    const sheet = theme === 'light' ? LIGHT : DARK;
+    const start = sheet.indexOf(`${name}:`);
+    if (start < 0) throw new Error(`the ${theme} theme has no ${name}`);
+    return sheet
+      .slice(start + name.length + 1, sheet.indexOf(';', start))
+      .trim();
+  };
+  const colour = (theme: Theme, name: string): Srgb =>
+    parseHex(token(theme, name));
+  const alpha = (theme: Theme, name: string): number =>
+    Number.parseFloat(token(theme, name)) / 100;
+
+  beforeEach(() => {
+    css = readFileSync(resolve(__dirname, 'swipe-actions.css'), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ')
+      .replace(/\( /g, '(')
+      .replace(/ \)/g, ')');
+  });
+
+  it('answers hover and press with a state layer over the fill, never a brightness filter', () => {
+    expect(css).not.toContain('brightness(');
+    expect(css).not.toContain('filter');
+
+    const action = rule('.ui-swipe-action');
+    // The fill is the colour alone, so the layer can lie over it.
+    expect(action).toContain('background-color: var(--sys-color-primary);');
+    expect(action).not.toMatch(/background:/);
+    expect(action).toContain(
+      '--ui-swipe-action-hover: var(--sys-state-layer-hover);',
+    );
+    expect(action).toContain(
+      '--ui-swipe-action-press: var(--sys-state-layer-press);',
+    );
+
+    const available = ".ui-swipe-action:not(:disabled, [aria-disabled='true'])";
+    expect(rule(`${available}:active`)).toContain(
+      'background-image: linear-gradient(var(--ui-swipe-action-press), var(--ui-swipe-action-press));',
+    );
+    // Hover is for a pointer that can hover; the press above is ungated.
+    const hover = css.indexOf(`${available}:hover {`);
+    const gate = css.lastIndexOf('@media (hover: hover) {', hover);
+    expect(hover).toBeGreaterThan(-1);
+    expect(gate).toBeGreaterThan(-1);
+    expect(css.slice(gate, hover)).not.toContain('}');
+    expect(rule(`${available}:hover`)).toContain(
+      'background-image: linear-gradient(var(--ui-swipe-action-hover), var(--ui-swipe-action-hover));',
+    );
+    expect(css.indexOf(`${available}:active {`)).toBeGreaterThan(
+      css.indexOf('}', hover),
+    );
+  });
+
+  it('rings a focused action in its own label’s ink, which the fill was chosen against', () => {
+    const ring = rule('.ui-swipe-action:focus-visible');
+    expect(ring).toContain(
+      'outline: var(--sys-focus-ring-width) solid currentColor;',
+    );
+    expect(ring).not.toContain('--sys-color-ring');
+
+    for (const theme of THEMES) {
+      // The ring token IS the neutral fill: why it could not be seen.
+      expect(token(theme, '--sys-color-ring')).toBe(
+        token(theme, '--sys-color-primary'),
+      );
+      expect(
+        contrastRatio(
+          colour(theme, '--sys-color-on-primary'),
+          colour(theme, '--sys-color-primary'),
+        ),
+      ).toBeGreaterThanOrEqual(SHAPES);
+      expect(
+        contrastRatio(
+          colour(theme, '--sys-color-on-destructive'),
+          colour(theme, '--sys-color-destructive'),
+        ),
+      ).toBeGreaterThanOrEqual(SHAPES);
+    }
+  });
+
+  it('keeps the red action’s word readable at rest, hovered and pressed, in both themes', () => {
+    const red = rule(".ui-swipe-action[data-tint='destructive']");
+    expect(red).toContain('background-color: var(--sys-color-destructive);');
+    expect(red).toContain(
+      '--ui-swipe-action-hover: color-mix(in srgb, var(--sys-color-background) var(--sys-alpha-fill-hover), transparent);',
+    );
+    expect(red).toContain(
+      '--ui-swipe-action-press: color-mix(in srgb, var(--sys-color-background) var(--sys-alpha-press), transparent);',
+    );
+
+    for (const theme of THEMES) {
+      const word = colour(theme, '--sys-color-on-destructive');
+      const fill = colour(theme, '--sys-color-destructive');
+      const ground = colour(theme, '--sys-color-background');
+      const hovered = composite(
+        ground,
+        alpha(theme, '--sys-alpha-fill-hover'),
+        fill,
+      );
+      const pressed = composite(
+        ground,
+        alpha(theme, '--sys-alpha-press'),
+        fill,
+      );
+
+      expect(contrastRatio(word, fill)).toBeGreaterThanOrEqual(WORDS);
+      expect(contrastRatio(word, hovered)).toBeGreaterThanOrEqual(WORDS);
+      expect(contrastRatio(word, pressed)).toBeGreaterThanOrEqual(WORDS);
+      // And each state is a step the eye can find on the fill.
+      expect(contrastRatio(fill, pressed)).toBeGreaterThan(1.1);
+    }
+
+    // What the house layer — the word's own white — did in dark: under AA.
+    const dark: Theme = 'dark';
+    expect(
+      contrastRatio(
+        colour(dark, '--sys-color-on-destructive'),
+        composite(
+          colour(dark, '--sys-color-on-destructive'),
+          alpha(dark, '--sys-alpha-press'),
+          colour(dark, '--sys-color-destructive'),
+        ),
+      ),
+    ).toBeLessThan(4.5);
+  });
+
+  it('keeps the neutral action’s word readable under the house layer, in both themes', () => {
+    for (const theme of THEMES) {
+      const word = colour(theme, '--sys-color-on-primary');
+      const fill = colour(theme, '--sys-color-primary');
+      const pressed = composite(word, alpha(theme, '--sys-alpha-press'), fill);
+
+      expect(contrastRatio(word, pressed)).toBeGreaterThanOrEqual(WORDS);
+      expect(contrastRatio(fill, pressed)).toBeGreaterThan(1.1);
+    }
   });
 });

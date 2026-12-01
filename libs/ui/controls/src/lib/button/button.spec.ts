@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UiButton } from './button';
 
@@ -188,6 +188,209 @@ describe('UiButton toggles (uiIconOnly / uiSelected)', () => {
     const el: HTMLElement = fixture.nativeElement.querySelector('button');
     expect(el.getAttribute('data-selected')).toBe('');
     expect(el.getAttribute('aria-pressed')).toBe('true');
+  });
+});
+
+/*
+ * BUSY REFUSES THE CLICK. `aria-busy` blocks nothing and the stylesheet's
+ * `pointer-events: none` stops a finger, never a key: Return or Space on a
+ * focused busy button, and a form's implicit submit, fire `click` again.
+ */
+@Component({
+  imports: [UiButton],
+  template: `<form (submit)="submits = submits + 1; $event.preventDefault()">
+    <button
+      uiButton
+      type="submit"
+      [uiLoading]="loading()"
+      (click)="clicks = clicks + 1"
+    >
+      Save
+    </button>
+  </form>`,
+})
+class BusyHostComponent {
+  readonly loading = signal(false);
+  clicks = 0;
+  submits = 0;
+}
+
+describe('UiButton while busy', () => {
+  let fixture: ComponentFixture<BusyHostComponent>;
+  const button = (): HTMLButtonElement =>
+    fixture.nativeElement.querySelector('button');
+  /** A press as the pointer sends it: a bubbling, cancelable `click`. */
+  const press = (): MouseEvent => {
+    const event = new MouseEvent('click', { bubbles: true, cancelable: true });
+    button().dispatchEvent(event);
+    return event;
+  };
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [BusyHostComponent],
+    }).compileComponents();
+    fixture = TestBed.createComponent(BusyHostComponent);
+    fixture.detectChanges();
+  });
+
+  it('answers a press at rest', () => {
+    expect(press().defaultPrevented).toBe(false);
+    button().click();
+    expect(fixture.componentInstance.clicks).toBe(2);
+    expect(fixture.componentInstance.submits).toBe(2);
+  });
+
+  it('swallows the click while loading — by pointer, and by the `click()` a key or an implicit submit sends', () => {
+    fixture.componentInstance.loading.set(true);
+    fixture.detectChanges();
+
+    expect(press().defaultPrevented).toBe(true);
+    // What Return and Space on a focused button, and Return in a field of
+    // its form, come down to: the element's own activation.
+    button().click();
+
+    expect(fixture.componentInstance.clicks).toBe(0);
+    // The default went with it: a busy submit sends no form.
+    expect(fixture.componentInstance.submits).toBe(0);
+  });
+
+  it('refuses a press on what the button holds, too — the listener is the host’s, in the capture phase', () => {
+    fixture.componentInstance.loading.set(true);
+    fixture.detectChanges();
+    const ring = button().querySelector<HTMLElement>('.ui-button__progress');
+    ring?.dispatchEvent(
+      new MouseEvent('click', { bubbles: true, cancelable: true }),
+    );
+    expect(fixture.componentInstance.clicks).toBe(0);
+  });
+
+  it('answers again once the work is done', () => {
+    fixture.componentInstance.loading.set(true);
+    fixture.detectChanges();
+    button().click();
+    fixture.componentInstance.loading.set(false);
+    fixture.detectChanges();
+
+    button().click();
+    expect(fixture.componentInstance.clicks).toBe(1);
+    expect(fixture.componentInstance.submits).toBe(1);
+  });
+});
+
+/*
+ * THE 44 FLOOR IS A TARGET, NEVER PAINT, and the ring over media — read
+ * from the stylesheet, as the faces below are (jsdom lays nothing out).
+ */
+describe('button.css · targets and the ring', () => {
+  const css = readFileSync(resolve(__dirname, 'button.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\(\s/g, '(')
+    .replace(/\s\)/g, ')');
+
+  /** One rule's body, found by its exact (whitespace-folded) selector. */
+  function rule(selector: string): string {
+    const start = css.indexOf(`${selector} {`);
+    if (start < 0) throw new Error(`no rule «${selector}» in button.css`);
+    return css
+      .slice(css.indexOf('{', start) + 1, css.indexOf('}', start))
+      .trim();
+  }
+
+  const SMALL = ".ui-button[data-control-size='small']";
+  const SLOP =
+    'calc((var(--control-size-small) - var(--control-size-regular)) / 2)';
+
+  it('gives a small button a 44 target past its 36 paint: the block axis for a pill, both for an icon', () => {
+    const slop = rule(`${SMALL}:where(button, a)::before`);
+    expect(slop).toContain("content: '';");
+    expect(slop).toContain('position: absolute;');
+    expect(slop).toContain(`inset: ${SLOP} 0;`);
+    expect(rule(`${SMALL}[data-icon-only]:where(button, a)::before`)).toBe(
+      `inset: ${SLOP};`,
+    );
+    // The paint is untouched: the small rung is still 36.
+    expect(rule(SMALL)).toContain('min-block-size: var(--control-size-small);');
+  });
+
+  it('anchors the target at zero specificity, so a positioned button keeps its own `position`', () => {
+    expect(rule(`:where(${SMALL}):where(button, a)`)).toBe(
+      'position: relative;',
+    );
+    // The busy button and the badges position the same host; theirs are
+    // real selectors and win whatever the order.
+    expect(rule(".ui-button[data-state='loading']")).toContain(
+      'position: relative;',
+    );
+  });
+
+  /*
+   * The section header's action wears the same recipe from its own sheet —
+   * for every size, and held inside the column on the inline axis. Its
+   * rule is the more specific one (four simple selectors against these
+   * two and three) and writes exactly the properties these write, so
+   * there it replaces the button's slop whole, whichever sheet loads
+   * first: nothing of this one shows through for it to fight.
+   */
+  it('writes only what the section header’s own slop writes, so that rule replaces it whole', () => {
+    const header = readFileSync(
+      resolve(
+        __dirname,
+        '../../../../patterns/src/lib/section-header/section-header.css',
+      ),
+      'utf8',
+    )
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ');
+    const selector =
+      '.ui-section-header[data-header-prominence] > [uisectionaction].ui-button::before';
+    const start = header.indexOf(`${selector} {`);
+    expect(start).toBeGreaterThan(-1);
+    const names = (body: string): string[] =>
+      body
+        .split(';')
+        .map((declaration) => declaration.split(':')[0]?.trim() ?? '')
+        .filter((name) => name !== '')
+        .sort();
+    const theirs = names(
+      header.slice(header.indexOf('{', start) + 1, header.indexOf('}', start)),
+    );
+    expect(theirs).toEqual(['content', 'inset', 'position']);
+    expect(names(rule(`${SMALL}:where(button, a)::before`))).toEqual(theirs);
+    expect(
+      names(rule(`${SMALL}[data-icon-only]:where(button, a)::before`)),
+    ).toEqual(['inset']);
+    // …and the anchor there is a real rule, over this sheet's `:where()`.
+    expect(header).toMatch(
+      /\.ui-section-header\[data-header-prominence\] > \[uisectionaction\]\.ui-button \{ position: relative; z-index: 1; \}/,
+    );
+  });
+
+  it('leaves the decorative span without a target of its own', () => {
+    const target = `${SMALL}:where(button, a)`;
+    for (const tag of ['button', 'a', 'span']) {
+      const el = document.createElement(tag);
+      el.className = 'ui-button';
+      el.dataset['controlSize'] = 'small';
+      expect(el.matches(target)).toBe(tag !== 'span');
+    }
+    const regular = document.createElement('button');
+    regular.className = 'ui-button';
+    regular.dataset['controlSize'] = 'regular';
+    expect(regular.matches(target)).toBe(false);
+  });
+
+  it('draws the focus ring in the on-media white over footage, after the ink ring', () => {
+    expect(rule('.ui-button:focus-visible')).toContain(
+      'outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);',
+    );
+    expect(rule('.ui-button[data-on-media]:focus-visible')).toBe(
+      'outline-color: var(--sys-color-on-media);',
+    );
+    expect(
+      css.indexOf('.ui-button[data-on-media]:focus-visible {'),
+    ).toBeGreaterThan(css.indexOf('.ui-button:focus-visible {'));
   });
 });
 

@@ -39,6 +39,15 @@ export type UiChartBarPart = {
  */
 export type UiChartBar = {
   readonly label: string;
+  /**
+   * What the bar is called where it is read and not drawn — the start of
+   * its accessible name, before its figure: the whole date («понеделник,
+   * 3 ноември»), the service's full name. `label` is the word under the
+   * column, blank for most columns of a long range. Absent, the bar is
+   * called by `label`. Where the bars can be picked, keep the printed word
+   * inside the name: a speech user says what they see (WCAG 2.5.3).
+   */
+  readonly name?: string;
   readonly parts: readonly UiChartBarPart[];
   readonly tone?: number | null;
 };
@@ -78,6 +87,14 @@ const LABEL_INSET = 3;
 const ROW_TEXT = 18;
 const ROW_BAR = 8;
 const ROW_GAP = 12;
+/**
+ * The least pitch of a row that can be picked: the 44 pt tap target
+ * (`--control-size-regular`). A row's own pitch is 38 with its words and 20
+ * without, so a pickable chart opens the gap between its rows until each
+ * row's whole pitch — which is its target — is 44. A chart nobody picks
+ * from keeps its 38.
+ */
+const PICK_PITCH = 44;
 /**
  * A caption glyph's width, near enough, for the one layout decision SVG
  * cannot make itself: on a horizontal row the word and the figure share one
@@ -130,7 +147,11 @@ type BarMark = {
   readonly index: number;
   readonly label: string;
   readonly valueText: string;
-  readonly name: string;
+  /**
+   * The bar's own accessible name — its name (else its word) and its
+   * figure — or `null` for a bar that has neither.
+   */
+  readonly name: string | null;
   readonly highlight: boolean;
   /** The member's identity tone — it paints every segment — or none. */
   readonly tone: number | null;
@@ -155,9 +176,10 @@ type BarMark = {
  * horizontal bars carry the word and the value text (`uiValueText`, one
  * per bar, pre-formatted) on the line above each bar. `uiRanked` orders
  * the bars largest first; `uiHighlightIndex` sets one bar in the accent
- * and the rest in grey (the open-hours card). A tap or Enter/Space on a bar
- * emits its index in `uiBars` (`uiBarPicked`); the bars are one tab stop,
- * the arrows walk them.
+ * and the rest in grey (the open-hours card). With `uiPickable`, a tap or
+ * Enter/Space on a bar emits its index in `uiBars` (`uiBarPicked`); the
+ * bars are then one tab stop and the arrows walk them. Without it a bar is
+ * a drawing: no tab stop, no pointer, nothing to press.
  *
  * Marks (Apple Health's, 2026-11-10): a column 62 % of its band, round
  * 4 px at the data end and square on a hairline baseline, with dotted
@@ -169,10 +191,18 @@ type BarMark = {
  * not at all under reduced motion. `[uiChartLegend]` is the slot under the
  * drawing for the rows that explain the parts.
  *
- * Accessibility: the `svg` is `role="group"` named by `uiLabel` (required,
- * one sentence) — a group, not an image, because an image hides its
- * children from a reader and the bars are buttons; each bar is named by its
- * word and its value text, or by the chart's name when it has neither.
+ * Accessibility: the `svg` is named by `uiLabel` (required, one sentence)
+ * and every figure is read exactly once. It is a `role="group"` — not an
+ * image, which hides its children from a reader — whose bars each carry
+ * their own name (`UiChartBar.name`, else the word, then the value text):
+ * `role="button"` when `uiPickable`, `role="img"` otherwise, since a chart
+ * nobody listens to must not announce one dead button per bar. The kit
+ * draws no hidden table here: the bars' names are the table. A bar with
+ * no word and no figure has nothing of its own to say: pickable, it takes
+ * the chart's name (a button is never a command with nothing to say); a
+ * drawing, it is hidden — and a chart of such bars alone (one stack whose
+ * legend names its parts) is one `role="img"`, so its sentence is said
+ * once and never as a group with nothing inside.
  *
  * @uiPurpose A full bar chart: labelled vertical or horizontal bars, stacked
  *   parts, an optional value grid, and bars that can be picked.
@@ -215,7 +245,15 @@ export class UiBarChart {
    * Horizontal charts ignore it.
    */
   readonly uiTicks = input<readonly UiChartTick[]>([]);
-  /** The index in `uiBars` of the bar tapped or chosen with Enter/Space. */
+  /**
+   * THE BARS CAN BE PICKED: each is a button — a tab stop the arrows walk,
+   * the pointer's hand, the hover and press wash — and `uiBarPicked` says
+   * which. Off by default: a bar that opens nothing is a drawing, and a
+   * button that does nothing is a lie told once per bar. A horizontal
+   * chart's rows then meet edge to edge at the 44 pt target.
+   */
+  readonly uiPickable = input(false, { transform: booleanAttribute });
+  /** The index in `uiBars` of the bar tapped or chosen with Enter/Space — a pickable chart's only. */
   readonly uiBarPicked = output<number>();
 
   private readonly host =
@@ -302,14 +340,23 @@ export class UiBarChart {
       ? ROW_TEXT
       : 0,
   );
-  private readonly rowPitch = computed(
-    () => this.rowText() + ROW_BAR + ROW_GAP,
+  /**
+   * From one row's top to the next: the words, the bar and the gap — the
+   * gap opened to the tap target where the rows can be picked.
+   */
+  private readonly rowPitch = computed(() => {
+    const pitch = this.rowText() + ROW_BAR + ROW_GAP;
+    return this.uiPickable() ? Math.max(pitch, PICK_PITCH) : pitch;
+  });
+  /** The air between two rows: what the pitch leaves after the words and the bar. */
+  private readonly rowGap = computed(
+    () => this.rowPitch() - this.rowText() - ROW_BAR,
   );
 
   protected readonly height = computed(() => {
     if (this.uiOrientation() === 'horizontal') {
       const rows = this.uiBars().length;
-      return rows === 0 ? 0 : rows * this.rowPitch() - ROW_GAP;
+      return rows === 0 ? 0 : rows * this.rowPitch() - this.rowGap();
     }
     return PLOT_HEIGHT + LABEL_BAND;
   });
@@ -348,6 +395,8 @@ export class UiBarChart {
       : px(Math.max(1, Math.min(band - GAP, band * BAR_SHARE)));
     const rowText = this.rowText();
     const pitch = this.rowPitch();
+    const gap = this.rowGap();
+    const pickable = this.uiPickable();
 
     return order.flatMap((index, position) => {
       const bar = bars.at(index);
@@ -378,17 +427,19 @@ export class UiBarChart {
         index,
         label: horizontal ? fitLabel(bar.label, valueText, width) : bar.label,
         valueText,
-        // A bar drawn alone has no word of its own: the chart's name is its
-        // name, so the button is never a command with nothing to say.
         name:
-          [bar.label, valueText].filter((word) => word !== '').join(', ') ||
-          this.uiLabel(),
+          [bar.name ?? bar.label, valueText]
+            .filter((word) => word !== '')
+            .join(', ') || null,
         highlight: highlight === index,
         tone: toneOf(bar.tone),
         hitX: horizontal ? 0 : px(position * band),
-        hitY: horizontal ? row : 0,
+        // A row that can be picked is its whole pitch, half the gap above
+        // and half below, so two targets meet with no dead strip between
+        // them; a row that only draws keeps its words and its bar.
+        hitY: horizontal ? (pickable ? row - gap / 2 : row) : 0,
         hitWidth: horizontal ? px(width) : px(band),
-        hitHeight: horizontal ? pitch - ROW_GAP : PLOT_HEIGHT,
+        hitHeight: horizontal ? (pickable ? pitch : pitch - gap) : PLOT_HEIGHT,
         across: horizontal
           ? row + rowText
           : px(position * band + (band - thickness) / 2),
@@ -405,16 +456,31 @@ export class UiBarChart {
     this.uiBars().some((bar) => bar.label !== ''),
   );
 
+  /**
+   * The drawing's role. A group, so its bars are reached one by one —
+   * unless nothing inside would be: bars that only draw and have no name
+   * of their own leave a named group with every child hidden, which a
+   * reader never hears. That chart is one image.
+   */
+  protected readonly drawingRole = computed(() =>
+    this.uiPickable() || this.marks().some((mark) => mark.name !== null)
+      ? 'group'
+      : 'img',
+  );
+
   constructor() {
     afterNextRender(() => this.settled.set(true));
   }
 
-  protected tabIndex(position: number): number {
+  /** The roving tab stop of a pickable chart; a drawing takes none. */
+  protected tabIndex(position: number): number | null {
+    if (!this.uiPickable()) return null;
     const focused = Math.min(this.focused(), this.marks().length - 1);
     return position === focused ? 0 : -1;
   }
 
   protected pick(index: number): void {
+    if (!this.uiPickable()) return;
     this.uiBarPicked.emit(index);
   }
 
@@ -489,6 +555,7 @@ export class UiBarChart {
     position: number,
     index: number,
   ): void {
+    if (!this.uiPickable()) return;
     const count = this.marks().length;
     let next: number | null = null;
     switch (event.key) {

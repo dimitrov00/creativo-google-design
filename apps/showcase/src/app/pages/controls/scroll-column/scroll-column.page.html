@@ -1,14 +1,36 @@
 <sc-page scTitle="Scroll Column">
   <ng-container scLede>
-    <code>ui-scroll-column</code> — the bounded vertical scroller, the
-    <code>ui-scroll-row</code>'s counterpart. ≙ SwiftUI
-    <code>ScrollView(.vertical)</code> under a <code>.frame(maxHeight:)</code>:
-    the consumer sets <code>--ui-scroll-column-max-block-size</code> on the host
+    <code>ui-scroll-column</code> is the counterpart of
+    <code>ui-scroll-row</code> and matches SwiftUI's
+    <code>ScrollView(.vertical)</code> under a <code>.frame(maxHeight:)</code>.
+    The consumer sets <code>--ui-scroll-column-max-block-size</code> on the host
     and the column scrolls once its content passes it; unset, it hugs its
     content and never scrolls. The indicator stays visible (HIG: an indicator
     says the content scrolls), and <code>uiSnap</code> is proximity, never
-    mandatory — a vertical frame that cannot rest between items traps the thumb.
+    mandatory, because a vertical frame that cannot rest between items traps the
+    thumb.
   </ng-container>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Set the cap on the host.">
+        The consumer sets <code>--ui-scroll-column-max-block-size</code> and the
+        column scrolls once its content passes it. Unset, or with a short list
+        under the cap, it hugs its content and never scrolls.
+      </sc-practice>
+      <sc-practice scLead="Leave the scroll indicator showing.">
+        The indicator stays visible, because an indicator says the content
+        scrolls. Only carousels hide it.
+      </sc-practice>
+      <sc-practice scLead="Do not expect a mandatory snap.">
+        <code>uiSnap</code> is proximity, never mandatory. A vertical frame that
+        cannot rest between items traps the thumb.
+      </sc-practice>
+      <sc-practice scLead="Reach for a scroll row for a sideways carousel.">
+        A sideways carousel is <code>ui-scroll-row</code>.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
 
   <sc-demo scTitle="The cap">
     <ng-container scAbout>
@@ -34,7 +56,7 @@
           </ui-card>
           }
         </ui-scroll-column>
-        <p uiText [uiFont]="'caption'" class="scroll-column__mono">
+        <p scCaption>
           --ui-scroll-column-max-block-size: 14rem · uiSnap=start ·
           uiSpacing=compact
         </p>
@@ -56,9 +78,7 @@
           </ui-card>
           }
         </ui-scroll-column>
-        <p uiText [uiFont]="'caption'" class="scroll-column__mono">
-          the same cap, two cards — nothing scrolls
-        </p>
+        <p scCaption>the same cap, two cards — nothing scrolls</p>
       </ui-stack>
     </ui-stack>
   </sc-demo>
@@ -67,7 +87,7 @@
     <ng-container scAbout>
       Scroll each frame: <code>start</code> settles a card on the top edge,
       <code>center</code> settles one mid-frame, <code>none</code> rests
-      anywhere. All three are proximity snaps — a frame stopped between cards
+      anywhere. All three are proximity snaps: a frame stopped between cards
       stays there.
     </ng-container>
     <ui-stack uiSpacing="comfortable" uiAlignment="stretch">
@@ -84,9 +104,7 @@
           </div>
           }
         </ui-scroll-column>
-        <p uiText [uiFont]="'caption'" class="scroll-column__mono">
-          uiSnap={{ snap }} · uiSpacing=tight
-        </p>
+        <p scCaption>uiSnap={{ snap }} · uiSpacing=tight</p>
       </ui-stack>
       }
     </ui-stack>

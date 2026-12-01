@@ -240,7 +240,9 @@
 @media (max-width: 30rem) {
   .team__stage {
     grid-template-columns: minmax(0, 1fr);
-    margin-inline: calc(var(--sys-space-comfortable) * -1);
+    /* The page's own gutter on a phone, given back exactly: one rung more
+       and the page scrolled sideways by the difference. */
+    margin-inline: calc(var(--sys-space-regular) * -1);
     padding: var(--sys-space-comfortable) 0;
     border-radius: 0;
   }

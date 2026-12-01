@@ -65,7 +65,8 @@ const BOTTOM_EDGE_PADDING = 56;
  *
  * **Selection is a two-way conversation.** `uiSelectedPinId` drives which pin
  * is filled and where the camera sits; tapping a pin emits `uiPinSelect` and
- * the owner decides. Nothing is selected implicitly.
+ * the owner decides. Nothing is selected implicitly. The fill is for the
+ * eye; a reader hears the same choice as `aria-pressed` on the pin.
  *
  * @uiPurpose An interactive map with pins, one of which can be selected.
  * @uiSwiftUI `Map` with `Marker`
@@ -73,13 +74,14 @@ const BOTTOM_EDGE_PADDING = 56;
  */
 @Component({
   selector: 'ui-map',
+  // The indicators' layer is NOT hidden from assistive technology: it holds
+  // real buttons, and a hidden container around focusable controls gives a
+  // reader a tab stop that says nothing. Each chip is taken out of the tab
+  // order and out of the reader's way by itself, while its pin is on screen
+  // (`presentIndicator`).
   template: `
     <div class="ui-map__canvas" data-ui-map-canvas></div>
-    <div
-      class="ui-map__indicators"
-      data-ui-map-indicators
-      aria-hidden="true"
-    ></div>
+    <div class="ui-map__indicators" data-ui-map-indicators></div>
   `,
   styleUrl: './map.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -407,12 +409,23 @@ export class UiMap {
     return element;
   }
 
+  /**
+   * The chosen pin, said twice from the one fact: `data-active` paints the
+   * accent fill, `aria-pressed` tells a reader which place is chosen — the
+   * fill alone told nobody who could not see it. Every pin is a real
+   * two-state toggle, so the others say `false`. The edge chip that stands
+   * in for an off-screen pin says what its pin says.
+   */
   private paintSelection(selectedId: string | null): void {
     for (const [id, { element }] of this.markers) {
-      element.toggleAttribute('data-active', id === selectedId);
+      const active = id === selectedId;
+      element.toggleAttribute('data-active', active);
+      element.setAttribute('aria-pressed', String(active));
     }
     for (const [id, { element }] of this.indicators) {
-      element.toggleAttribute('data-active', id === selectedId);
+      const active = id === selectedId;
+      element.toggleAttribute('data-active', active);
+      element.setAttribute('aria-pressed', String(active));
     }
   }
 
@@ -500,6 +513,8 @@ export class UiMap {
       }
 
       element.addEventListener('click', () => this.uiPinSelect.emit(pin.id));
+      // Out of the way until the viewport is known to have cut its pin off.
+      this.presentIndicator(pin.id, element, false);
       container.appendChild(element);
       this.indicators.set(pin.id, { element, arrow });
     }
@@ -508,6 +523,44 @@ export class UiMap {
   }
 
   private indicatorUpdate: (() => void) | null = null;
+
+  /**
+   * An edge chip is a control only while its pin is off screen. The rest
+   * of the time it is drawn clear (`opacity: 0`, map.css) but is still a
+   * `button` in the document — and every pin on screen used to add one
+   * silent, invisible tab stop. So what the eye is told, the keyboard and
+   * a reader are told with it: out of the tab order and hidden while the
+   * pin is in view, back in both the moment the viewport cuts it off.
+   *
+   * A chip that is pressed brings its pin back, which is exactly when it
+   * goes away again — so the keyboard, left on a control that is no longer
+   * there, is handed to the pin it was pointing at.
+   */
+  private presentIndicator(
+    pinId: string,
+    element: HTMLElement,
+    shown: boolean,
+  ): void {
+    // Asked on every `move` of a pan, many times a second: nothing is
+    // written unless the answer changed (a chip just made has no `tabindex`
+    // yet and takes its first).
+    if (
+      element.hasAttribute('tabindex') &&
+      element.hasAttribute('data-visible') === shown
+    ) {
+      return;
+    }
+    if (!shown && element.ownerDocument.activeElement === element) {
+      // First, so focus never rests on a hidden control. `preventScroll`:
+      // the pin is on screen already, and a browser scrolling the map's
+      // own box to show it would shift the canvas.
+      this.markers.get(pinId)?.element.focus({ preventScroll: true });
+    }
+    element.toggleAttribute('data-visible', shown);
+    element.tabIndex = shown ? 0 : -1;
+    if (shown) element.removeAttribute('aria-hidden');
+    else element.setAttribute('aria-hidden', 'true');
+  }
 
   private positionIndicators(map: MapLibreMap): void {
     const container = this.hostRef.nativeElement.querySelector<HTMLElement>(
@@ -535,7 +588,7 @@ export class UiMap {
         const visible =
           point.x >= 0 && point.x <= width && point.y >= 0 && point.y <= height;
 
-        entry.element.toggleAttribute('data-visible', !visible);
+        this.presentIndicator(pin.id, entry.element, !visible);
         if (visible) continue;
 
         const dx = point.x - centerX;

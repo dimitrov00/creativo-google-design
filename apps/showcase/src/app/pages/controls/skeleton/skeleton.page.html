@@ -1,67 +1,85 @@
 <sc-page scTitle="Skeleton">
   <ng-container scLede>
-    <code>ui-skeleton</code> ≙ SwiftUI
-    <code>.redacted(reason: .placeholder)</code> — the loading stand-in block.
-    It carries no intrinsic size: geometry comes from the outside via
-    <code>uiFrame</code>, the corner from the shared <code>uiRadius</code>
-    ladder.
+    <code>ui-skeleton</code> matches SwiftUI's
+    <code>.redacted(reason: .placeholder)</code>. It carries no intrinsic size:
+    its geometry comes from outside through <code>uiFrame</code>, and its corner
+    from the shared <code>uiRadius</code> ladder.
   </ng-container>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Size it from outside with uiFrame.">
+        A skeleton carries no intrinsic size. Its geometry comes from
+        <code>uiFrame</code>, never from bespoke wrapper CSS, and its corner
+        from the shared <code>uiRadius</code> ladder.
+      </sc-practice>
+      <sc-practice scLead="Mirror the content it stands in for.">
+        A text line, an avatar capsule, a media thumbnail and a card block each
+        get the geometry of what will appear there.
+      </sc-practice>
+      <sc-practice
+        scLead="Reach for ui-progress-view when you need a spinner or a progress bar."
+      >
+        A skeleton is a placeholder block standing where content will appear
+        once it has loaded.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
 
   <sc-demo scTitle="Radius ladder">
     <ng-container scAbout>
-      One frame, every <code>uiRadius</code> rung — the skeleton composes
+      One frame, every <code>uiRadius</code> rung. The skeleton composes
       <code>UiRadiusDirective</code> as a host directive.
     </ng-container>
-    <ui-flow uiSpacing="comfortable" uiAlignment="trailing">
+    <sc-figures>
       @for (radius of radii; track radius) {
-      <ui-stack uiAxis="vertical" uiSpacing="compact" uiAlignment="leading">
+      <sc-figure
+        [scCaption]="radius | titlecase"
+        [scCode]="'uiRadius=&quot;' + radius + '&quot;'"
+      >
         <ui-skeleton
           uiFrame
           uiFrameWidth="140px"
           uiFrameHeight="48px"
           [uiRadius]="radius"
         />
-        <p uiText [uiFont]="'caption'" class="skeleton__mono">
-          radius={{ radius }}
-        </p>
-      </ui-stack>
+      </sc-figure>
       }
-    </ui-flow>
+    </sc-figures>
   </sc-demo>
 
   <sc-demo scTitle="Sizes via uiFrame">
     <ng-container scAbout>
-      Placeholder geometry mirrors the content it stands in for — a text line,
-      an avatar capsule, a media thumbnail, a card block — all sized with
+      Placeholder geometry mirrors the content it stands in for: a text line, an
+      avatar capsule, a media thumbnail, a card block. Size each with
       <code>uiFrame</code>, never bespoke wrapper CSS.
     </ng-container>
-    <ui-flow uiSpacing="comfortable" uiAlignment="trailing">
+    <sc-figures class="skeleton__shapes">
       @for (shape of shapes; track shape.name) {
-      <ui-stack uiAxis="vertical" uiSpacing="compact" uiAlignment="leading">
+      <sc-figure [scCaption]="shape.name" [scCode]="codeOf(shape)">
         <ui-skeleton
           uiFrame
           [uiFrameWidth]="shape.width"
           [uiFrameHeight]="shape.height"
           [uiRadius]="shape.radius"
         />
-        <p uiText [uiFont]="'caption'" class="skeleton__mono">
-          frameWidth={{ shape.width }} · frameHeight={{ shape.height }} ·
-          radius={{ shape.radius }}
-        </p>
-      </ui-stack>
+      </sc-figure>
       }
-    </ui-flow>
+    </sc-figures>
   </sc-demo>
 
   <sc-demo scTitle="Animation">
     <ng-container scAbout>
-      <code>shimmer</code> sweeps, <code>pulse</code> breathes,
-      <code>none</code> holds still — and every variant freezes under
+      <code>shimmer</code> sweeps, <code>pulse</code> breathes and
+      <code>none</code> holds still. Every variant freezes under
       <code>prefers-reduced-motion</code>.
     </ng-container>
-    <ui-flow uiSpacing="comfortable" uiAlignment="trailing">
+    <sc-figures class="skeleton__animations">
       @for (animation of animations; track animation) {
-      <ui-stack uiAxis="vertical" uiSpacing="compact" uiAlignment="leading">
+      <sc-figure
+        [scCaption]="animation | titlecase"
+        [scCode]="'uiAnimation=&quot;' + animation + '&quot;'"
+      >
         <ui-skeleton
           uiFrame
           uiFrameWidth="180px"
@@ -69,11 +87,8 @@
           uiRadius="regular"
           [uiAnimation]="animation"
         />
-        <p uiText [uiFont]="'caption'" class="skeleton__mono">
-          animation={{ animation }}
-        </p>
-      </ui-stack>
+      </sc-figure>
       }
-    </ui-flow>
+    </sc-figures>
   </sc-demo>
 </sc-page>

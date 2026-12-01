@@ -28,7 +28,9 @@ export type UiSliderMark = UiMark & { readonly label: string };
  * underneath does it, and gives the free semantics — the slider role, the
  * arrow keys, VoiceOver's adjustable — so nothing is hand-rolled but the
  * drawing. The native control is laid over the track, invisible, its own
- * thumb the size of the drawn one so a finger lands where the eye looks.
+ * thumb centred on the drawn one so a finger lands where the eye looks, and
+ * the 44 floor across where the drawn one is 28: on an engine that moves the
+ * value only from its thumb, the thumb is the whole target.
  *
  * `uiValue` is the owner's number; `uiValueChange` reports every move,
  * live, so a readout above can follow the finger. `uiValueText` is what a

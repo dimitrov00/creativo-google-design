@@ -34,6 +34,18 @@ export type UiChartRadarAxis = {
   readonly comparison: number | null;
 };
 
+/**
+ * The hidden table's head, in the presenter's words: what a row is
+ * («Показател»), what this period's column holds («Този месец») and what
+ * the comparison's does («Предишният месец»). Two columns of figures with
+ * no head are two figures nobody can tell apart.
+ */
+export type UiRadarColumnLabels = {
+  readonly axis: string;
+  readonly value: string;
+  readonly comparison: string;
+};
+
 /** Where the radar draws before its width is known (jsdom, the first frame). */
 const FALLBACK_WIDTH = 320;
 /** The least band around the rings the words take, on every side. */
@@ -116,7 +128,8 @@ type RadarPolygonNode = {
 type RadarRow = {
   readonly label: string;
   readonly value: string;
-  readonly comparison: number | null;
+  /** The comparison as worded, else its bare figure, else nothing. */
+  readonly comparison: string;
 };
 
 /**
@@ -144,7 +157,10 @@ type RadarRow = {
  * nothing moves under reduced motion.
  *
  * Accessibility: the `svg` is `role="img"` named by `uiLabel`; a visually
- * hidden table lists every axis's word, value text and comparison figure.
+ * hidden table lists every axis's word and value text, and — when any axis
+ * has a comparison — the comparison in the presenter's words
+ * (`uiComparisonText`; the bare figure only where none are given), under a
+ * head that says which column is which (`uiColumnLabels`).
  *
  * @uiPurpose A radar chart: one polygon over several axes, with an optional
  *   comparison outline.
@@ -175,6 +191,14 @@ export class UiRadar {
   readonly uiMissingText = input<string>('');
   /** `0 … 4` → the polygon in `--sys-identity-N`; `null` → the accent. */
   readonly uiTone = input<number | null>(null);
+  /**
+   * One pre-formatted comparison figure per axis («34 €»), for the hidden
+   * table. The outline is drawn from a 0 … 100 score, which means nothing
+   * read aloud: without these words the table prints that bare number.
+   */
+  readonly uiComparisonText = input<readonly string[]>([]);
+  /** The hidden table's head (`UiRadarColumnLabels`); none is drawn without it. */
+  readonly uiColumnLabels = input<UiRadarColumnLabels | null>(null);
 
   protected readonly comparisonPart = UiChartPart.Comparison;
 
@@ -349,13 +373,26 @@ export class UiRadar {
     },
   });
 
-  protected readonly rows = computed<readonly RadarRow[]>(() =>
-    this.axes().map((axis, index) => ({
+  /**
+   * Whether the table carries a comparison column: only when an axis has a
+   * comparison or the presenter worded one — a column of empty cells is
+   * read out as a column all the same.
+   */
+  protected readonly compared = computed(
+    () =>
+      this.uiAxes().some((axis) => axis.comparison !== null) ||
+      this.uiComparisonText().some((text) => text !== ''),
+  );
+
+  protected readonly rows = computed<readonly RadarRow[]>(() => {
+    const texts = this.uiComparisonText();
+    const axes = this.uiAxes();
+    return this.axes().map((axis, index) => ({
       label: axis.label,
       value: axis.valueText,
-      comparison: this.uiAxes().at(index)?.comparison ?? null,
-    })),
-  );
+      comparison: texts.at(index) ?? `${axes.at(index)?.comparison ?? ''}`,
+    }));
+  });
 
   constructor() {
     afterNextRender(() => this.settled.set(true));

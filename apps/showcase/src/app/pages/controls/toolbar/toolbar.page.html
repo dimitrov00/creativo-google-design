@@ -1,17 +1,58 @@
 <sc-page scTitle="Toolbar">
   <ng-container scLede>
-    <code>ui-toolbar</code> ≙ SwiftUI <code>.toolbar</code> with
-    <code>ToolbarItemPlacement</code> — a top app bar or bottom action bar, with
-    <code>uiSticky</code> pinning and <code>uiToolbarBackground</code> chrome
-    control.
+    <code>ui-toolbar</code> matches SwiftUI's <code>.toolbar</code> with
+    <code>ToolbarItemPlacement</code>. <code>uiSticky</code> pins the bar and
+    <code>uiToolbarBackground</code> controls its chrome.
   </ng-container>
+
+  <sc-anatomy
+    scHero
+    [scParts]="anatomyParts"
+    [scMeasures]="anatomyMeasures"
+    [scZoom]="1.25"
+    scWidth="24rem"
+  >
+    <ui-toolbar>
+      <span uiText uiFont="headline" class="toolbar__title">Title</span>
+      <span class="toolbar__actions">
+        <button
+          uiButton
+          uiButtonStyle="borderedProminent"
+          uiControlSize="small"
+          type="button"
+        >
+          Save
+        </button>
+      </span>
+    </ui-toolbar>
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Put the committing actions in a bottom bar.">
+        <code>uiPlacement="bottom"</code> flips the hairline to the top edge,
+        and the bar carries the screen's committing actions.
+      </sc-practice>
+      <sc-practice scLead="Hide the background over media.">
+        <code>uiToolbarBackground="hidden"</code> is transparent chrome for a
+        bar floating over media. The contents carry their own fills: glass
+        buttons and on-media ink.
+      </sc-practice>
+      <sc-practice scLead="Reach for the sheet header inside a sheet.">
+        A sheet's own top bar is <code>ui-sheet-header</code>.
+      </sc-practice>
+      <sc-practice scLead="Reach for the page action bar for docked actions.">
+        A page's docked actions are <code>ui-page-action-bar</code>.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
 
   <sc-demo scTitle="Top bar">
     <ng-container scAbout>
-      Default placement — hairline on the bottom edge.
+      The default placement: hairline on the bottom edge.
       <code>[uiSticky]="true"</code> pins the bar with
-      <code>position: sticky</code> inside the nearest scroll container: scroll
-      the framed box below.
+      <code>position: sticky</code> in the nearest scroll container. Scroll the
+      framed box below.
     </ng-container>
     <ui-stack uiSpacing="comfortable" uiAlignment="stretch">
       <ui-stack uiSpacing="tight" uiAlignment="stretch">
@@ -34,9 +75,7 @@
             </button>
           </ui-stack>
         </ui-toolbar>
-        <p uiText [uiFont]="'caption'" class="toolbar__mono">
-          uiPlacement=top · uiToolbarBackground=automatic
-        </p>
+        <p scCaption>uiPlacement=top · uiToolbarBackground=automatic</p>
       </ui-stack>
       <ui-stack uiSpacing="tight" uiAlignment="stretch">
         <div class="toolbar__scroll">
@@ -59,15 +98,15 @@
             }
           </div>
         </div>
-        <p uiText [uiFont]="'caption'" class="toolbar__mono">uiSticky=true</p>
+        <p scCaption>uiSticky=true</p>
       </ui-stack>
     </ui-stack>
   </sc-demo>
 
   <sc-demo scTitle="Bottom bar">
     <ng-container scAbout>
-      ≙ SwiftUI <code>.bottomBar</code> — the hairline flips to the top edge and
-      the bar carries the screen's committing actions.
+      Matches SwiftUI's <code>.bottomBar</code>. The hairline flips to the top
+      edge and the bar carries the screen's committing actions.
     </ng-container>
     <ui-stack uiSpacing="tight" uiAlignment="stretch">
       <ui-toolbar uiPlacement="bottom" class="toolbar__bar">
@@ -92,17 +131,15 @@
           </button>
         </ui-stack>
       </ui-toolbar>
-      <p uiText [uiFont]="'caption'" class="toolbar__mono">
-        uiPlacement=bottom
-      </p>
+      <p scCaption>uiPlacement=bottom</p>
     </ui-stack>
   </sc-demo>
 
   <sc-demo scTitle="Hidden background" scTone="media">
     <ng-container scAbout>
-      ≙ SwiftUI <code>.toolbarBackground(.hidden)</code> — transparent chrome
-      for bars floating over media; the contents carry their own fills (glass
-      buttons, on-media ink).
+      Matches SwiftUI's <code>.toolbarBackground(.hidden)</code>: transparent
+      chrome for bars floating over media. The contents carry their own fills
+      (glass buttons, on-media ink).
     </ng-container>
     <ui-stack uiSpacing="tight" uiAlignment="stretch">
       <ui-toolbar uiToolbarBackground="hidden">
@@ -118,9 +155,7 @@
           </button>
         </ui-stack>
       </ui-toolbar>
-      <p uiText [uiFont]="'caption'" class="toolbar__mono toolbar__mono--media">
-        uiToolbarBackground=hidden
-      </p>
+      <p scCaption scTone="media">uiToolbarBackground=hidden</p>
     </ui-stack>
   </sc-demo>
 </sc-page>

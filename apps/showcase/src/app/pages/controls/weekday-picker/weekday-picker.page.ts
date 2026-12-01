@@ -1,0 +1,108 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  signal,
+} from '@angular/core';
+import { Weekday } from '@core/primitives';
+import { UiWeekdayPicker } from '@creativo/ui/controls';
+import { UiStack } from '@creativo/ui/layout';
+import { UiListGroup, UiListRow, UiSectionHeader } from '@creativo/ui/patterns';
+import { SampleLanguage } from '@showcase/catalog/sample-language.service';
+import {
+  ScAnatomy,
+  type ScAnatomyMeasure,
+  type ScAnatomyPart,
+} from '@showcase/shared/anatomy';
+import { ScCaption } from '@showcase/shared/caption';
+import { ScDemo } from '@showcase/shared/demo';
+import { type ScKey, ScKeys } from '@showcase/shared/keys';
+import { ScPage } from '@showcase/shared/page';
+import { ScPractice } from '@showcase/shared/practice';
+import { ScSection } from '@showcase/shared/section';
+
+@Component({
+  selector: 'cr-weekday-picker-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    ScAnatomy,
+    ScCaption,
+    ScDemo,
+    ScKeys,
+    ScPage,
+    ScPractice,
+    ScSection,
+    UiListGroup,
+    UiListRow,
+    UiSectionHeader,
+    UiStack,
+    UiWeekdayPicker,
+  ],
+  templateUrl: './weekday-picker.page.html',
+  styleUrl: './weekday-picker.page.css',
+})
+export class WeekdayPickerPage {
+  /** The samples' language: the picker names the days in it. */
+  protected readonly samples = inject(SampleLanguage);
+
+  /** The element's pieces, found on the live element by selector. */
+  protected readonly anatomyParts: readonly ScAnatomyPart[] = [
+    {
+      target: '.ui-weekday-picker__day[data-selected]',
+      label: 'Day, on',
+      note: 'The accent wash and a 2px accent ring.',
+    },
+    {
+      target: '.ui-weekday-picker__day:not([data-selected])',
+      label: 'Day, off',
+      note: 'The control fill, under the weekday’s short name.',
+    },
+    {
+      target: '.ui-weekday-picker__days',
+      label: 'Week',
+      note: 'One group named by uiLabel: seven equal cells, Monday first.',
+      side: 'bottom',
+    },
+  ];
+  protected readonly anatomyMeasures: readonly ScAnatomyMeasure[] = [
+    { target: '.ui-weekday-picker__day', axis: 'block' },
+  ];
+
+  /** Monday to Friday: the anatomy's set, and the narrow row's. */
+  protected readonly workdays: readonly Weekday[] = [
+    Weekday.Mon,
+    Weekday.Tue,
+    Weekday.Wed,
+    Weekday.Thu,
+    Weekday.Fri,
+  ];
+
+  /** Usage: the days a weekly break repeats on, held by the page. */
+  protected readonly repeats = signal<readonly Weekday[]>([
+    Weekday.Mon,
+    Weekday.Wed,
+    Weekday.Fri,
+  ]);
+
+  /** The hours sheet's copy: the edited day is on from the start. */
+  protected readonly copyTo = signal<readonly Weekday[]>([Weekday.Tue]);
+
+  /** A set held at two days, and one that may be emptied. */
+  protected readonly pair = signal<readonly Weekday[]>([
+    Weekday.Sat,
+    Weekday.Sun,
+  ]);
+  protected readonly optional = signal<readonly Weekday[]>([Weekday.Thu]);
+
+  /** Each day is a native button: the keys are a button's. */
+  protected readonly keys: readonly ScKey[] = [
+    {
+      keys: ['Tab', 'Shift Tab'],
+      does: 'Move through the seven days, Monday first.',
+    },
+    {
+      keys: ['Space', 'Return'],
+      does: 'Turn the focused day on or off. On the last day that must stay on, nothing changes.',
+    },
+  ];
+}

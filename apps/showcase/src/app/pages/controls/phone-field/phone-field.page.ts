@@ -3,15 +3,24 @@ import {
   Component,
   WritableSignal,
   signal,
+  inject,
 } from '@angular/core';
+import { SampleLanguage } from '@showcase/catalog/sample-language.service';
 import type { CountryIso2 } from '@core/components';
 import { PhoneSystem } from '@core/systems';
 import type { UiControlSize } from '@creativo/ui/controls';
 import { UiPhoneField } from '@creativo/ui/controls';
 import { UiFlow, UiStack } from '@creativo/ui/layout';
-import { UiTextDirective } from '@creativo/ui/modifiers';
 import { ScDemo } from '@showcase/shared/demo';
+import {
+  ScAnatomy,
+  type ScAnatomyMeasure,
+  type ScAnatomyPart,
+} from '@showcase/shared/anatomy';
+import { ScCaption } from '@showcase/shared/caption';
 import { ScPage } from '@showcase/shared/page';
+import { ScPractice } from '@showcase/shared/practice';
+import { ScSection } from '@showcase/shared/section';
 
 const BG = unwrapCountry('BG');
 
@@ -31,11 +40,43 @@ interface LadderEntry {
 @Component({
   selector: 'cr-phone-field-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ScDemo, ScPage, UiFlow, UiPhoneField, UiStack, UiTextDirective],
+  imports: [
+    ScCaption,
+    ScAnatomy,
+    ScDemo,
+    ScPage,
+    ScPractice,
+    ScSection,
+    UiFlow,
+    UiPhoneField,
+    UiStack,
+  ],
   templateUrl: './phone-field.page.html',
   styleUrl: './phone-field.page.css',
 })
 export class PhoneFieldPage {
+  /** The samples' language: the picker names its countries in it. */
+  protected readonly samples = inject(SampleLanguage);
+  /** The element's pieces, found on the live element by selector. */
+  protected readonly anatomyParts: readonly ScAnatomyPart[] = [
+    { target: '.ui-phone-field__label', label: 'Label', at: 0.1 },
+    {
+      target: '.ui-phone-field__trigger',
+      label: 'Country',
+      note: 'Opens the country picker; shows the flag and dial code.',
+      side: 'bottom',
+    },
+    {
+      target: '.ui-phone-field__input',
+      label: 'Number',
+      note: 'Formats as it is typed; the value is E.164.',
+      side: 'bottom',
+    },
+  ];
+  protected readonly anatomyMeasures: readonly ScAnatomyMeasure[] = [
+    { target: '.ui-phone-field__frame', axis: 'block' },
+  ];
+
   protected readonly defaultCountry = BG;
 
   /** Sizes ladder — each tier keeps its own live models. */

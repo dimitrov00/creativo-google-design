@@ -78,6 +78,8 @@ pages because axe has no narrower switch.
 | `ui-search-field` token with faces | The faces' initials, between the key and the value.    |
 | `ui-medal`                         | Its monogram, its level numeral and its «ново» marker. |
 | `uiQuickAction` with a count       | The count, as a badge before the word.                 |
+| `ui-weekday-picker`                | Each day's initial (the day in full is its name).      |
+| `ui-bar-chart` with picked bars    | A bar's short day and its figure, as the web's charts. |
 
 Three more, decided when the overlays were scanned:
 

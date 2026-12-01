@@ -2,6 +2,13 @@
   display: block;
 }
 
-.skeleton__mono {
-  font-family: var(--sys-font-family-mono);
+/* A figure's column is at least as wide as the widest sample in its row (the
+   240px text line, the 180px animation block), and never wider than the
+   canvas. */
+.skeleton__shapes {
+  --sc-figure-min: min(15rem, 100%);
+}
+
+.skeleton__animations {
+  --sc-figure-min: min(12rem, 100%);
 }

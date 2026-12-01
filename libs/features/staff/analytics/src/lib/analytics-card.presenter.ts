@@ -362,6 +362,11 @@ function chartOf(
       ? formatMonthLong(point.localDate, lang)
       : formatDayLong(point.localDate, input.today, lang),
   );
+  // What a row of the chart's table is, by the period's grain.
+  const pointLabel =
+    report.reportAnalyticsSpan === AnalyticsSpan.Year
+      ? words.charts.point.month
+      : words.charts.point.day;
   const title = titleOf(card, input);
   const ring = (
     segments: readonly AnalyticsRingSegmentVm[],
@@ -388,9 +393,25 @@ function chartOf(
     chartView: AnalyticsChartView.Line,
     points: values.map((value, i) => ({
       label: labels.at(i) ?? '',
+      name: days.at(i) ?? labels.at(i) ?? '',
       value,
       comparison: comparison?.at(i) ?? null,
     })),
+    pointLabel,
+    valueLabel: words.charts.period,
+    // The grey line as a column of words: only where the caller says how
+    // its figures read (money), and only when there is a line to read.
+    comparisonText:
+      comparison !== null &&
+      comparisonText !== null &&
+      comparison.some((c) => c !== null)
+        ? {
+            label: words.charts.comparison,
+            values: comparison.map((c) =>
+              c === null ? '' : comparisonText(c),
+            ),
+          }
+        : null,
     average,
     valueText,
     averageText,
@@ -742,14 +763,18 @@ function chartOf(
             ? []
             : [{ index, pace: paces[index] ?? [] }],
         );
-        const points = labels.map((label) => ({
+        const points = labels.map((label, i) => ({
           label,
+          name: days.at(i) ?? label,
           value: null,
           comparison: null,
         }));
         return {
           chartView: AnalyticsChartView.Line,
           points,
+          pointLabel,
+          valueLabel: words.charts.period,
+          comparisonText: null,
           average: null,
           valueText: points.map(() => ''),
           averageText: null,
@@ -758,6 +783,13 @@ function chartOf(
           series: shown.map(({ index, pace }) => ({
             values: points.map((_, i) => pace[i] ?? null),
             tone: index % IDENTITY_TONES,
+            // Each salon's line is a column of the chart's table, under
+            // its name: without these the lines reach no reader.
+            label: names[index] ?? '',
+            valueText: points.map((_, i) => {
+              const cents = pace[i];
+              return cents === undefined ? '' : money(cents, lang);
+            }),
           })),
           ticks: ticksOf(shown.flatMap(({ pace }) => pace)),
           readouts: points.map((_, i) => {

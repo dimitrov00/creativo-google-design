@@ -9,7 +9,10 @@ import {
   UiTextDirective,
 } from '@creativo/ui/modifiers';
 import { ScDemo } from '@showcase/shared/demo';
+import { ScCaption } from '@showcase/shared/caption';
 import { ScPage } from '@showcase/shared/page';
+import { ScPractice } from '@showcase/shared/practice';
+import { ScSection } from '@showcase/shared/section';
 
 interface StripCard {
   readonly title: string;
@@ -26,8 +29,11 @@ interface RailPhoto {
   selector: 'cr-scroll-row-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScCaption,
     ScDemo,
     ScPage,
+    ScPractice,
+    ScSection,
     UiBadge,
     UiCard,
     UiFrameDirective,

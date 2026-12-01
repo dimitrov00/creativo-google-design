@@ -1,0 +1,308 @@
+<sc-page scTitle="Swipe actions">
+  <ng-container scLede>
+    <code>ui-swipe-actions</code> keeps quick actions behind a list row and
+    shows them when the row is swiped sideways. It matches SwiftUI's
+    <code>.swipeActions(edge:allowsFullSwipe:)</code>. Wrap any row in it and
+    project one <code>button[uiSwipeAction]</code> for each action; the row
+    itself is untouched. Actions that are always visible are a
+    <code>ui-menu</code> on a trailing more button, and verbs under a person are
+    <code>ui-quick-actions</code>.
+  </ng-container>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Treat the swipe as a shortcut to a button.">
+        A swipe is never the only way. Every action is a real button in the tab
+        order: focus moving onto one opens its edge, and a screen reader reads
+        the actions with the row.
+      </sc-practice>
+      <sc-practice scLead="Put the primary action first.">
+        The first action of an edge is the outermost one, and it is the one a
+        full swipe runs.
+      </sc-practice>
+      <sc-practice scLead="Give each action a glyph over one short word.">
+        An action is a narrow segment of the list. Its label stays on one line,
+        and the segment clips whatever is wider than it.
+      </sc-practice>
+      <sc-practice scLead="Ask before a destructive action destroys.">
+        A swipe only presses the button. It is a shortcut to the action, never
+        past the question, so a destructive action still opens its
+        <code>ui-alert</code>.
+      </sc-practice>
+      <sc-practice scLead="Keep an action neutral unless it destroys.">
+        <code>uiTint</code> is <code>neutral</code>, the ink, or
+        <code>destructive</code>, the red. There is no accent tint: on an orange
+        fill the word would have to be white, and words stay in ink.
+      </sc-practice>
+      <sc-practice
+        scLead="Reach for ui-menu when the actions should stay in view."
+      >
+        Actions behind a row are found by swiping or by Tab. Actions that are
+        always visible are a <code>ui-menu</code> on a trailing more button.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
+
+  <sc-demo scTitle="Usage">
+    <ng-container scAbout>
+      Wrap each row and project its actions beside it. On a touch screen or with
+      a pen, swipe a row toward its leading edge. On a trackpad, scroll sideways
+      with two fingers. A mouse does not swipe, so press Tab from a row instead:
+      focus arriving on an action opens its edge. A tap on an action runs it and
+      closes the row. A tap anywhere else, a scroll or another row opening
+      closes it too.
+    </ng-container>
+    <ui-stack
+      uiSpacing="tight"
+      uiAlignment="stretch"
+      class="swipe-actions__column"
+    >
+      <ui-list-group>
+        <ui-swipe-actions>
+          <button
+            uiListRow
+            type="button"
+            [uiInteractive]="true"
+            (click)="ran('Opened', 1)"
+          >
+            Barbering fundamentals
+            <span uiTrailing>Every month</span>
+          </button>
+          <button uiSwipeAction uiTrailing (click)="ran('Duplicate', 1)">
+            <ui-icon uiName="program.duplicate" />
+            Duplicate
+          </button>
+        </ui-swipe-actions>
+        <ui-swipe-actions>
+          <button
+            uiListRow
+            type="button"
+            [uiInteractive]="true"
+            (click)="ran('Opened', 2)"
+          >
+            Fade masterclass
+            <span uiTrailing>Spring</span>
+          </button>
+          <button uiSwipeAction uiTrailing (click)="ran('Duplicate', 2)">
+            <ui-icon uiName="program.duplicate" />
+            Duplicate
+          </button>
+        </ui-swipe-actions>
+        <ui-swipe-actions>
+          <button
+            uiListRow
+            type="button"
+            [uiInteractive]="true"
+            (click)="ran('Opened', 3)"
+          >
+            Beard and razor
+          </button>
+          <button uiSwipeAction uiTrailing (click)="ran('Duplicate', 3)">
+            <ui-icon uiName="program.duplicate" />
+            Duplicate
+          </button>
+        </ui-swipe-actions>
+      </ui-list-group>
+      <p scCaption scLive>last: {{ last() }}</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="Both edges">
+    <ng-container scAbout>
+      <code>uiLeading</code> puts an action behind the leading edge. Without it
+      an action waits behind the trailing edge. Each edge has its own primary
+      action. In the tab order the leading actions come before the row and the
+      trailing ones after it.
+    </ng-container>
+    <ui-stack
+      uiSpacing="tight"
+      uiAlignment="stretch"
+      class="swipe-actions__column"
+    >
+      <ui-list-group>
+        <ui-swipe-actions>
+          <button
+            uiListRow
+            type="button"
+            [uiInteractive]="true"
+            (click)="ran('Opened', 1)"
+          >
+            Open studio day
+          </button>
+          <button uiSwipeAction uiLeading (click)="ran('Duplicate', 1)">
+            <ui-icon uiName="program.duplicate" />
+            Duplicate
+          </button>
+          <button uiSwipeAction uiTrailing (click)="ran('Close', 1)">
+            <ui-icon uiName="program.hide" />
+            Close
+          </button>
+        </ui-swipe-actions>
+        <ui-swipe-actions>
+          <button
+            uiListRow
+            type="button"
+            [uiInteractive]="true"
+            (click)="ran('Opened', 2)"
+          >
+            Craft night
+          </button>
+          <button uiSwipeAction uiLeading (click)="ran('Duplicate', 2)">
+            <ui-icon uiName="program.duplicate" />
+            Duplicate
+          </button>
+          <button uiSwipeAction uiTrailing (click)="ran('Close', 2)">
+            <ui-icon uiName="program.hide" />
+            Close
+          </button>
+        </ui-swipe-actions>
+      </ui-list-group>
+      <p scCaption scLive>last: {{ last() }}</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="A destructive action">
+    <ng-container scAbout>
+      <code>uiTint="destructive"</code> fills an action with the destructive
+      red. Here Delete is first, so it is the outermost action and the one a
+      full swipe runs: pull on past the actions and it takes the whole edge, let
+      go there and it runs. Either way only the button is pressed, and the
+      <code>ui-alert</code> still asks.
+    </ng-container>
+    <ui-stack
+      uiSpacing="tight"
+      uiAlignment="stretch"
+      class="swipe-actions__column"
+    >
+      <ui-list-group>
+        @if (!removed().includes(1)) {
+        <ui-swipe-actions>
+          <button
+            uiListRow
+            type="button"
+            [uiInteractive]="true"
+            (click)="ran('Opened', 1)"
+          >
+            Apprentice barber
+          </button>
+          <button
+            uiSwipeAction
+            uiTrailing
+            uiTint="destructive"
+            (click)="asking.set(1)"
+          >
+            <ui-icon uiName="booking.removeLine" />
+            Delete
+          </button>
+          <button uiSwipeAction uiTrailing (click)="ran('Close', 1)">
+            <ui-icon uiName="program.hide" />
+            Close
+          </button>
+        </ui-swipe-actions>
+        } @if (!removed().includes(2)) {
+        <ui-swipe-actions>
+          <button
+            uiListRow
+            type="button"
+            [uiInteractive]="true"
+            (click)="ran('Opened', 2)"
+          >
+            Social media and content
+          </button>
+          <button
+            uiSwipeAction
+            uiTrailing
+            uiTint="destructive"
+            (click)="asking.set(2)"
+          >
+            <ui-icon uiName="booking.removeLine" />
+            Delete
+          </button>
+          <button uiSwipeAction uiTrailing (click)="ran('Close', 2)">
+            <ui-icon uiName="program.hide" />
+            Close
+          </button>
+        </ui-swipe-actions>
+        }
+      </ui-list-group>
+      @if (removed().length > 0) {
+      <button
+        uiButton
+        uiButtonStyle="bordered"
+        uiTint="neutral"
+        uiControlSize="small"
+        type="button"
+        class="swipe-actions__hug"
+        (click)="removed.set([])"
+      >
+        Again
+      </button>
+      }
+      <p scCaption scLive>last: {{ last() }}</p>
+    </ui-stack>
+    <ui-alert
+      [uiPresented]="asking() !== null"
+      uiTitle="Delete this role?"
+      uiMessage="Deleting it cannot be undone."
+      [uiActions]="deleteAnswers"
+      (uiPicked)="answer($event)"
+      (uiDismissed)="asking.set(null)"
+    />
+  </sc-demo>
+
+  <sc-demo scTitle="Without the full swipe">
+    <ng-container scAbout>
+      <code>uiFullSwipe</code> is on by default, as
+      <code>allowsFullSwipe</code> is. Turned off, a pull past the actions is
+      resisted and nothing runs until an action is pressed. A trackpad's scroll
+      never runs an action, whatever this is set to.
+    </ng-container>
+    <ui-stack
+      uiSpacing="tight"
+      uiAlignment="stretch"
+      class="swipe-actions__column"
+    >
+      <ui-list-group>
+        <ui-swipe-actions [uiFullSwipe]="false">
+          <button
+            uiListRow
+            type="button"
+            [uiInteractive]="true"
+            (click)="ran('Opened', 1)"
+          >
+            Fade masterclass
+          </button>
+          <button uiSwipeAction uiTrailing (click)="ran('Close', 1)">
+            <ui-icon uiName="program.hide" />
+            Close
+          </button>
+        </ui-swipe-actions>
+        <ui-swipe-actions [uiFullSwipe]="false">
+          <button
+            uiListRow
+            type="button"
+            [uiInteractive]="true"
+            (click)="ran('Opened', 2)"
+          >
+            Beard and razor
+          </button>
+          <button uiSwipeAction uiTrailing (click)="ran('Close', 2)">
+            <ui-icon uiName="program.hide" />
+            Close
+          </button>
+        </ui-swipe-actions>
+      </ui-list-group>
+      <p scCaption scLive>last: {{ last() }} · uiFullSwipe=false</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-section scTitle="Keyboard">
+    <ng-container scAbout>
+      The actions are native buttons, in the tab order whether the row is open
+      or not, so a keyboard and a screen reader reach them without a gesture.
+      Focus arriving on an action opens its edge, and focus leaving the row
+      closes it.
+    </ng-container>
+    <sc-keys [scKeys]="keys" scLabel="Swipe actions keys" />
+  </sc-section>
+</sc-page>

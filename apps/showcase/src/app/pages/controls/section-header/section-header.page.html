@@ -1,18 +1,99 @@
 <sc-page scTitle="Section Header">
   <ng-container scLede>
-    <code>ui-section-header</code> — the ONE sanctioned eyebrow / title / lede
-    trio that opens a section. ≙ a SwiftUI <code>Section</code> header stack.
-    Slots are attribute-marked (<code>uiEyebrow</code>, <code>uiTitle</code>,
-    <code>uiLede</code>), take any heading level, and every slot is optional —
-    the trio's internal rhythm is art-directed and collapses cleanly when slots
-    are omitted. Inside a sheet the same element is a module heading or a list
-    label (<code>uiHeaderProminence</code>), with one trailing action that stays
+    <code>ui-section-header</code> matches a SwiftUI <code>Section</code> header
+    stack, and is the one sanctioned eyebrow, title and lede trio. Slots are
+    attribute-marked (<code>uiEyebrow</code>, <code>uiTitle</code>,
+    <code>uiLede</code>), take any heading level and are all optional: the
+    trio's internal rhythm is art-directed and collapses cleanly when slots are
+    omitted. Inside a sheet the same element is a module heading or a list label
+    (<code>uiHeaderProminence</code>), with one trailing action that stays
     inside the column.
   </ng-container>
 
+  <sc-anatomy
+    scHero
+    [scParts]="anatomyParts"
+    [scMeasures]="anatomyMeasures"
+    [scZoom]="1.25"
+    scWidth="26rem"
+  >
+    <ui-section-header>
+      <p uiEyebrow>Our craft</p>
+      <h3 uiTitle>Color that reads as light</h3>
+      <p uiLede>Balayage, gloss and dimensional color.</p>
+    </ui-section-header>
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Give a heading inside a sheet a uiHeaderProminence.">
+        The eyebrow, title and lede trio is a landing's voice and the wrong size
+        in a sheet. <code>increased</code> is a module heading and
+        <code>standard</code> is a list-section label.
+      </sc-practice>
+      <sc-practice scLead="Project one trailing action at the most.">
+        It is a <code>uiButton</code> in the <code>plain</code> style on the
+        <code>small</code> rung, marked <code>[uiSectionAction]</code>, and it
+        names where it goes. A <code>regular</code> or <code>large</code> plain
+        action grows its row and warns in development.
+      </sc-practice>
+      <sc-practice
+        scLead="Use the secondary eyebrow tone for a status qualifier."
+      >
+        <code>uiEyebrowTone="secondary"</code> is quiet secondary ink and no
+        dot, so the least important word on the screen carries no mark.
+      </sc-practice>
+      <sc-practice
+        scLead="Reach for ui-sheet-headline when the title heads a whole sheet page."
+      >
+        The large title of a sheet page is <code>ui-sheet-headline</code>, not a
+        section header.
+      </sc-practice>
+      <sc-do-dont
+        scDo="Set uiHeaderProminence on a heading inside a sheet."
+        scDont="Use the landing title inside a sheet."
+      >
+        <ng-container scDoSample>
+          <div class="section-header__sheet">
+            <ui-stack uiSpacing="compact" uiAlignment="stretch">
+              <ui-section-header uiHeaderProminence="increased">
+                <h3 uiTitle>Посещения</h3>
+              </ui-section-header>
+              <ui-card uiTone="elevated">
+                <ui-stack uiSpacing="tight" uiAlignment="leading">
+                  <p uiText [uiFont]="'headline'">Фейд и брада</p>
+                  <p uiText [uiFont]="'callout'" uiForegroundStyle="secondary">
+                    пт, 4.09 · 10:00 · Иван
+                  </p>
+                </ui-stack>
+              </ui-card>
+            </ui-stack>
+          </div>
+        </ng-container>
+        <ng-container scDontSample>
+          <div class="section-header__sheet">
+            <ui-stack uiSpacing="compact" uiAlignment="stretch">
+              <ui-section-header>
+                <h3 uiTitle>Посещения</h3>
+              </ui-section-header>
+              <ui-card uiTone="elevated">
+                <ui-stack uiSpacing="tight" uiAlignment="leading">
+                  <p uiText [uiFont]="'headline'">Фейд и брада</p>
+                  <p uiText [uiFont]="'callout'" uiForegroundStyle="secondary">
+                    пт, 4.09 · 10:00 · Иван
+                  </p>
+                </ui-stack>
+              </ui-card>
+            </ui-stack>
+          </div>
+        </ng-container>
+      </sc-do-dont>
+    </ui-stack>
+  </sc-section>
+
   <sc-demo scTitle="Anatomy">
     <ng-container scAbout>
-      The full trio, and a title-only form — omitted slots collapse without
+      The full trio, and a title-only form. Omitted slots collapse without
       leaving stray rhythm. The eyebrow's words are ink; its orange is the dot
       in front of them.
     </ng-container>
@@ -26,25 +107,21 @@
             a swatch book.
           </p>
         </ui-section-header>
-        <p uiText [uiFont]="'caption'" class="section-header__mono">
-          uiEyebrow · uiTitle · uiLede
-        </p>
+        <p scCaption>uiEyebrow · uiTitle · uiLede</p>
       </ui-stack>
       <ui-stack uiSpacing="tight" uiAlignment="leading">
         <ui-section-header>
           <h3 uiTitle>Color that reads as light</h3>
         </ui-section-header>
-        <p uiText [uiFont]="'caption'" class="section-header__mono">
-          uiTitle only · optional slots collapse
-        </p>
+        <p scCaption>uiTitle only · optional slots collapse</p>
       </ui-stack>
     </ui-stack>
   </sc-demo>
 
   <sc-demo scTitle="uiAlignment">
     <ng-container scAbout>
-      <code>leading</code> (default) for in-flow sections;
-      <code>center</code> for hero-adjacent moments — the capped lede re-centers
+      <code>leading</code> (default) suits in-flow sections,
+      <code>center</code> hero-adjacent moments. The capped lede re-centers
       itself.
     </ng-container>
     <ui-stack uiSpacing="loose" uiAlignment="stretch">
@@ -57,9 +134,7 @@
             first client.
           </p>
         </ui-section-header>
-        <p uiText [uiFont]="'caption'" class="section-header__mono">
-          uiAlignment=leading (default)
-        </p>
+        <p scCaption>uiAlignment=leading (default)</p>
       </ui-stack>
       <ui-stack uiSpacing="tight" uiAlignment="stretch">
         <ui-section-header uiAlignment="center">
@@ -70,13 +145,7 @@
             first client.
           </p>
         </ui-section-header>
-        <p
-          uiText
-          [uiFont]="'caption'"
-          class="section-header__mono section-header__mono--center"
-        >
-          uiAlignment=center
-        </p>
+        <p scCaption class="section-header__mono--center">uiAlignment=center</p>
       </ui-stack>
     </ui-stack>
   </sc-demo>
@@ -84,10 +153,10 @@
   <sc-demo scTitle="uiEyebrowTone">
     <ng-container scAbout>
       One orange: colour is a shape, words are ink.
-      <code>accent</code> (default) is the brand moment over a landing section —
+      <code>accent</code> (default) is the brand moment over a landing section:
       the words in primary ink, led by the status dot in
       <code>--sys-color-accent</code>; an 11 px word is never tinted.
-      <code>secondary</code> is a STATUS qualifier («По избор»): quiet secondary
+      <code>secondary</code> is a status qualifier («По избор»): quiet secondary
       ink and no dot, so the least important word on the screen carries no mark.
     </ng-container>
     <ui-stack uiSpacing="loose" uiAlignment="leading">
@@ -96,18 +165,14 @@
           <p uiEyebrow>Услуги</p>
           <h3 uiTitle>Подстригване и брада</h3>
         </ui-section-header>
-        <p uiText [uiFont]="'caption'" class="section-header__mono">
-          uiEyebrowTone=accent (default) · dot + primary ink
-        </p>
+        <p scCaption>uiEyebrowTone=accent (default) · dot + primary ink</p>
       </ui-stack>
       <ui-stack uiSpacing="tight" uiAlignment="leading">
         <ui-section-header uiEyebrowTone="secondary">
           <p uiEyebrow>По избор</p>
           <h3 uiTitle>Рожден ден</h3>
         </ui-section-header>
-        <p uiText [uiFont]="'caption'" class="section-header__mono">
-          uiEyebrowTone=secondary · no dot
-        </p>
+        <p scCaption>uiEyebrowTone=secondary · no dot</p>
       </ui-stack>
     </ui-stack>
   </sc-demo>
@@ -115,7 +180,7 @@
   <sc-demo scTitle="On media" scTone="media">
     <ng-container scAbout>
       <code>uiOnMedia</code> flips the ink to the theme-independent
-      white-overlay ramp — for headers over video or photography. The dot keeps
+      white-overlay ramp, for headers over video or photography. The dot keeps
       the accent: the same orange in both themes and over footage.
     </ng-container>
     <ui-stack uiSpacing="tight" uiAlignment="leading">
@@ -127,22 +192,16 @@
           closer.
         </p>
       </ui-section-header>
-      <p
-        uiText
-        [uiFont]="'caption'"
-        class="section-header__mono section-header__mono--on-media"
-      >
-        uiOnMedia
-      </p>
+      <p scCaption scTone="media">uiOnMedia</p>
     </ui-stack>
   </sc-demo>
 
   <sc-demo scTitle="In a sheet · increased">
     <ng-container scAbout>
-      ≙ SwiftUI <code>.headerProminence(.increased)</code> — a module heading
-      inside a sheet. The title is <code>title3</code> (20/600), one rung over
-      the headline of the card it heads. EVERY heading is the small rung (36)
-      tall — with an action, with a detail or alone — and stands one compact
+      Matches SwiftUI's <code>.headerProminence(.increased)</code>: a module
+      heading inside a sheet. The title is <code>title3</code> (20/600), one
+      rung over the headline of the card it heads. Every heading is the small
+      rung (36) tall, with an action, a detail or alone, and stands one compact
       rung (8) over its body, so a page of modules keeps one rhythm. The cards
       carry the glyphs; a heading takes <code>uiIcon</code> only where no card
       follows. Never uppercase, never tracked.
@@ -205,7 +264,7 @@
           </ui-stack>
         </ui-stack>
       </div>
-      <p uiText [uiFont]="'caption'" class="section-header__mono">
+      <p scCaption>
         increased · [uiSectionAction] / [uiSectionDetail] / title alone · row 36
         · 8 to the body · 32 between modules
       </p>
@@ -214,16 +273,16 @@
 
   <sc-demo scTitle="In a sheet · the action">
     <ng-container scAbout>
-      At most ONE trailing action, projected as
-      <code>[uiSectionAction]</code>: a <code>uiButton</code> in the
-      <code>plain</code> style, on the <code>small</code> rung, that names where
-      it goes. It hugs its label INSIDE the column — the trailing glyph's own
-      side bearing is its trailing padding — so hover, press and the focus ring
-      end on the edge the cards end on, and no margin is negative on either
-      axis. The 44 floor is a target that paints nothing: 4 of slop over and
-      under the 36 box. The ring paints above the card that follows. A
-      <code>regular</code> or <code>large</code> plain action still renders
-      inside the column, grows its row, and warns in development.
+      At most one trailing action, projected as <code>[uiSectionAction]</code>:
+      a <code>uiButton</code> in the <code>plain</code> style, on the
+      <code>small</code> rung, that names where it goes. It hugs its label
+      inside the column (the trailing glyph's own side bearing is its trailing
+      padding), so hover, press and the focus ring end on the edge the cards end
+      on, and no margin is negative on either axis. The 44 floor is a target
+      that paints nothing: 4 of slop over and under the 36 box. The ring paints
+      above the card that follows. A <code>regular</code> or
+      <code>large</code> plain action still renders inside the column, grows its
+      row, and warns in development.
     </ng-container>
     <ui-stack uiSpacing="compact" uiAlignment="stretch">
       <div class="section-header__sheet">
@@ -281,11 +340,9 @@
       </div>
       <ol class="section-header__legend">
         @for (sample of actions; track sample.id) {
-        <li uiText [uiFont]="'caption'" class="section-header__mono">
-          {{ sample.title }} · {{ sample.caption }}
-        </li>
+        <li scCaption>{{ sample.title }} · {{ sample.caption }}</li>
         }
-        <li uiText [uiFont]="'caption'" class="section-header__mono">
+        <li scCaption>
           Снимки · ui-skeleton[uiSectionAction], before the figure is known
         </li>
       </ol>
@@ -294,7 +351,7 @@
 
   <sc-demo scTitle="In a sheet · standard">
     <ng-container scAbout>
-      <code>.headerProminence(.standard)</code> — a list-section label: one
+      <code>.headerProminence(.standard)</code> is a list-section label: one
       footnote line in secondary ink, the detail at the trailing edge, flush
       with the group's outer edge (<code>--ui-section-header-inset</code> moves
       it). A label carries no glyph.
@@ -313,9 +370,7 @@
           <li uiListRow>Фейд</li>
           <li uiListRow>Класическа</li>
         </ul>
-        <p uiText [uiFont]="'caption'" class="section-header__mono">
-          standard · [uiSectionDetail] · labels its group
-        </p>
+        <p scCaption>standard · [uiSectionDetail] · labels its group</p>
       </ui-stack>
     </ui-stack>
   </sc-demo>
@@ -323,10 +378,10 @@
   <sc-demo scTitle="In a sheet · pinned">
     <ng-container scAbout>
       <code>[uiPinned]="true"</code> (standard only) sticks the label under the
-      sheet's bar — the height <code>ui-modal-sheet</code> publishes as
-      <code>--modal-sheet-chrome-height</code>, the box's top here — on the
-      sheet's surface, so the rows pass beneath it (≙ a plain
-      <code>List</code>'s section header). Scroll the box.
+      sheet's bar (the height <code>ui-modal-sheet</code> publishes as
+      <code>--modal-sheet-chrome-height</code>, the box's top here), on the
+      sheet's surface, so the rows pass beneath it, like a plain
+      <code>List</code>'s section header. Scroll the box.
     </ng-container>
     <ui-stack
       uiSpacing="tight"
@@ -359,9 +414,7 @@
         </section>
         }
       </div>
-      <p uiText [uiFont]="'caption'" class="section-header__mono">
-        standard · uiPinned
-      </p>
+      <p scCaption>standard · uiPinned</p>
     </ui-stack>
   </sc-demo>
 </sc-page>

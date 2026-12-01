@@ -45,8 +45,10 @@
   font-variant-numeric: tabular-nums; /* the shorthand resets the app's tabular figures */
   pointer-events: auto;
   /* THE ENTRANCE: up from below and a breath larger as it lands, on the
-     entrance curve at the slow tier — a settle, not a slide. */
-  animation: ui-toast-in var(--sys-motion-duration-slow, 480ms)
+     entrance curve at the deliberate tier — a settle, not a slide. A toast
+     is a control answering a tap, and control motion ends inside 300 ms;
+     the slow tier it rode (480) is for marketing-scale reveals. */
+  animation: ui-toast-in var(--sys-motion-duration-deliberate, 300ms)
     var(--sys-motion-ease-entrance, ease-out);
 }
 
@@ -88,6 +90,8 @@
    the sentence at 400 and the quiet ✕. `uiInteractive` supplies hover and
    the ungated press. */
 .ui-toast__action {
+  /* The anchor of its own hit slop, below. */
+  position: relative;
   flex: none;
   min-block-size: var(--control-size-small);
   padding-inline: var(--sys-space-compact);
@@ -98,10 +102,29 @@
   font-weight: 600;
 }
 
+/* The 44 floor is a TARGET, never paint: the small rung (36) is what
+   shows and what hover and press wash; the slop above and below it makes
+   up the difference, inside the pill's own block padding. On the inline
+   axis the label is its width — but a one-word action narrower than 44
+   (the percentages are the button's own width) is widened to it, evenly,
+   into the gaps beside it. The state layer is `::after`; this is the
+   button's other pseudo-element. */
+.ui-toast__action::before {
+  content: '';
+  position: absolute;
+  inset-block: calc(
+    (var(--control-size-small) - var(--control-size-regular)) / 2
+  );
+  inset-inline-start: calc((100% - max(100%, var(--control-size-regular))) / 2);
+  inline-size: max(100%, var(--control-size-regular));
+}
+
 /* THE DISMISS — a ✕ inside the clock's ring, at the small rung, a circle
    (`uiRadius="capsule"` on a square is one). Quiet ink: it is the way out,
    not the way back, which the action beside it already is. */
 .ui-toast__dismiss {
+  /* The anchor of its own hit slop, below. */
+  position: relative;
   flex: none;
   display: grid;
   place-items: center;
@@ -111,6 +134,25 @@
   border: 0;
   background: none;
   color: var(--sys-color-secondary-label);
+}
+
+/* The same floor for the ✕: 36 is drawn, 44 is pressed — four more on
+   every side. Toward the action that is four of the sixteen between them,
+   and the action's own slop does not reach sideways past a 44 width, so
+   the two targets never meet; toward the pill's edge it is half its
+   padding. Out of flow, so it is no cell of the button's grid. */
+.ui-toast__dismiss::before {
+  content: '';
+  position: absolute;
+  inset: calc((var(--control-size-small) - var(--control-size-regular)) / 2);
+}
+
+/* UNDER A SENTENCE the reference's own 44 target must not reach up over
+   it: it starts in the tight gap between the two and the rest of it falls
+   below the line, where the pill has only padding (`ui-reference`'s knob;
+   alone on a page the target is centred on the line). */
+.ui-toast__reference {
+  --ui-reference-target-start: calc(-1 * var(--sys-space-tight));
 }
 
 /* Ring and mark share the button's one grid cell: the clock underneath,

@@ -1,33 +1,82 @@
 <sc-page scTitle="Badge">
   <ng-container scLede>
-    ≙ SwiftUI <code>.badge(_:)</code> — a static status token on a plain
-    <code>span[uiBadge]</code>. Non-interactive by design: anything clickable is
-    a chip or a button.
+    Matches SwiftUI's <code>.badge(_:)</code> and rides a plain
+    <code>span[uiBadge]</code>. It is non-interactive by design: anything
+    clickable is a chip or a button.
   </ng-container>
+
+  <sc-anatomy
+    scHero
+    [scParts]="anatomyParts"
+    [scMeasures]="anatomyMeasures"
+    [scZoom]="3"
+  >
+    <span uiBadge uiTone="accent" uiIcon="loyalty.tier">
+      <span class="badge__label">Gold</span>
+    </span>
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Reach for uiChip when the pill is pressed.">
+        A badge is a static status token on a plain
+        <code>span[uiBadge]</code>, and it is never pressed. A dot with a word
+        for a live state is <code>ui-status-indicator</code>.
+      </sc-practice>
+      <sc-practice scLead="Keep increased for a count to act on.">
+        <code>uiTone</code> says what the badge means and
+        <code>uiProminence</code> says how loudly it asks.
+        <code>increased</code> is for unread messages, not a library size.
+      </sc-practice>
+      <sc-practice scLead="Add a glyph with uiIcon.">
+        <code>uiIcon</code> is the one grammar for a glyph on a capsule: it
+        leads, it is decorative, and it rides the caption's size and the tone's
+        ink. Never project a <code>ui-icon</code> into a badge by hand.
+      </sc-practice>
+      <sc-practice scLead="Label a photo with uiOnMedia.">
+        A date on a tappable photo tile is a label. A button look there would be
+        a second, smaller target inside the tile.
+      </sc-practice>
+      <sc-do-dont
+        scDo="Name the glyph with uiIcon."
+        scDont="Project a ui-icon into the badge by hand."
+      >
+        <ng-container scDoSample>
+          <span uiBadge uiTone="accent" uiIcon="loyalty.tier">Gold</span>
+        </ng-container>
+        <ng-container scDontSample>
+          <span uiBadge uiTone="accent">
+            <ui-icon uiName="loyalty.tier" />
+            Gold
+          </span>
+        </ng-container>
+      </sc-do-dont>
+    </ui-stack>
+  </sc-section>
 
   <sc-demo scTitle="Tones">
     <ng-container scAbout>
-      Every <code>uiTone</code> — semantic status roles resolved by the active
-      theme, never raw values.
+      Every <code>uiTone</code>. Each is a semantic status role resolved by the
+      active theme, never a raw value.
     </ng-container>
-    <ui-flow uiSpacing="comfortable" uiAlignment="trailing">
+    <sc-figures>
       @for (sample of samples; track sample.tone) {
-      <ui-stack uiSpacing="tight" uiAlignment="leading">
+      <sc-figure
+        [scCaption]="sample.tone | titlecase"
+        [scCode]="'uiTone=&quot;' + sample.tone + '&quot;'"
+      >
         <span uiBadge [uiTone]="sample.tone">{{ sample.label }}</span>
-        <p uiText [uiFont]="'caption'" class="badge__mono">
-          tone={{ sample.tone }}
-        </p>
-      </ui-stack>
+      </sc-figure>
       }
-    </ui-flow>
+    </sc-figures>
   </sc-demo>
 
   <sc-demo scTitle="Prominence">
     <ng-container scAbout>
-      ≙ SwiftUI <code>.badgeProminence(_:)</code>, orthogonal to
-      <code>uiTone</code>: tone says what the badge MEANS, prominence says how
+      Matches SwiftUI's <code>.badgeProminence(_:)</code>, independent of
+      <code>uiTone</code>: tone says what the badge means, prominence says how
       loudly it asks. Reach for <code>increased</code> only when the count is
-      something to act on — unread messages, not a library size. It is the only
+      something to act on: unread messages, not a library size. It is the only
       tier that fills.
     </ng-container>
     <ui-flow uiSpacing="comfortable" uiAlignment="trailing">
@@ -45,10 +94,13 @@
             >128</span
           >
         </ui-flow>
-        <p uiText [uiFont]="'caption'" class="badge__mono">
-          prominence={{ sample.prominence }}
-        </p>
-        <p uiText [uiFont]="'caption'" uiForegroundStyle="secondary">
+        <p scCaption>prominence={{ sample.prominence }}</p>
+        <p
+          uiText
+          [uiFont]="'caption'"
+          uiForegroundStyle="secondary"
+          data-sc-prose
+        >
           {{ sample.note }}
         </p>
       </ui-stack>
@@ -58,31 +110,36 @@
 
   <sc-demo scTitle="Prominent, every tone">
     <ng-container scAbout>
-      Each tone declares both faces, so prominence only chooses between them — a
+      Each tone declares both faces, so prominence only chooses between them. A
       new tone gets every prominence for free. Ink on a saturated fill is
       <code>--sys-color-on-accent</code> (white in both themes), never
       <code>on-primary</code>, which flips.
     </ng-container>
-    <ui-flow uiSpacing="comfortable" uiAlignment="trailing">
+    <sc-figures>
       @for (sample of samples; track sample.tone) {
-      <ui-stack uiSpacing="tight" uiAlignment="leading">
+      <sc-figure
+        [scCaption]="sample.tone | titlecase"
+        [scCode]="'uiTone=&quot;' + sample.tone + '&quot; uiProminence=&quot;increased&quot;'"
+      >
         <span uiBadge [uiTone]="sample.tone" uiProminence="increased">9</span>
-        <p uiText [uiFont]="'caption'" class="badge__mono">{{ sample.tone }}</p>
-      </ui-stack>
+      </sc-figure>
       }
-    </ui-flow>
+    </sc-figures>
   </sc-demo>
 
   <sc-demo scTitle="Leading glyph">
     <ng-container scAbout>
-      <code>uiIcon</code> — the ONE grammar for a glyph on a capsule (≙ a
-      <code>Label</code> in a badge): it leads, it is decorative, and it rides
-      the caption's size and the tone's ink at every size tier. Never project a
-      <code>ui-icon</code> into a badge by hand.
+      <code>uiIcon</code> is the one grammar for a glyph on a capsule, the
+      counterpart of a <code>Label</code> in a badge. The glyph leads, it is
+      decorative, and it rides the caption's size and the tone's ink at every
+      size tier. Never project a <code>ui-icon</code> into a badge by hand.
     </ng-container>
-    <ui-flow uiSpacing="comfortable" uiAlignment="trailing">
+    <sc-figures>
       @for (sample of glyphs; track sample.label) {
-      <ui-stack uiSpacing="tight" uiAlignment="leading">
+      <sc-figure
+        [scCaption]="(sample.tone | titlecase) + ', ' + sample.size"
+        [scCode]="'uiIcon=&quot;' + sample.icon + '&quot; uiSize=&quot;' + sample.size + '&quot;'"
+      >
         <span
           uiBadge
           [uiTone]="sample.tone"
@@ -90,54 +147,45 @@
           [uiIcon]="sample.icon"
           >{{ sample.label }}</span
         >
-        <p uiText [uiFont]="'caption'" class="badge__mono">
-          uiIcon={{ sample.icon }} · {{ sample.size }}
-        </p>
-      </ui-stack>
+      </sc-figure>
       }
-    </ui-flow>
+    </sc-figures>
   </sc-demo>
 
   <sc-demo scTitle="On media" scTone="media">
     <ng-container scAbout>
-      <code>uiOnMedia</code> — a LABEL over a photo: the white capsule in the
-      caption face, in both themes, whatever the tone. It keeps "a label over
-      media" apart from "a control over media": a date on a tappable photo tile
-      is a label, and a button look there would be a second, smaller target
-      inside the tile.
+      <code>uiOnMedia</code> makes a label over a photo: the white capsule in
+      the caption face, in both themes, whatever the tone. It keeps a label over
+      media apart from a control over media. A date on a tappable photo tile is
+      a label, and a button look there would be a second, smaller target inside
+      the tile.
     </ng-container>
-    <ui-flow uiSpacing="comfortable" uiAlignment="trailing">
-      <ui-stack uiSpacing="tight" uiAlignment="leading">
+    <sc-figures>
+      <sc-figure
+        scTone="media"
+        scCaption="On media"
+        scCode='[uiOnMedia]="true"'
+      >
         <span uiBadge [uiOnMedia]="true">12.08</span>
-        <p
-          uiText
-          [uiFont]="'caption'"
-          class="badge__mono badge__mono--on-media"
-        >
-          uiOnMedia
-        </p>
-      </ui-stack>
-      <ui-stack uiSpacing="tight" uiAlignment="leading">
+      </sc-figure>
+      <sc-figure
+        scTone="media"
+        scCaption="With a glyph"
+        scCode='[uiOnMedia]="true" uiIcon="media.camera"'
+      >
         <span uiBadge uiTone="accent" uiIcon="media.camera" [uiOnMedia]="true"
           >3</span
         >
-        <p
-          uiText
-          [uiFont]="'caption'"
-          class="badge__mono badge__mono--on-media"
-        >
-          uiOnMedia · uiIcon
-        </p>
-      </ui-stack>
-    </ui-flow>
+      </sc-figure>
+    </sc-figures>
   </sc-demo>
 
   <sc-demo scTitle="In a photo tile">
     <ng-container scAbout>
-      A capsule HUGS its label on every width. Projected straight into a
-      <code>ui-media-card</code>'s <code>[uiCaption]</code> — the client card's
-      photo rail — it sits at the caption's leading edge at its own width; the
-      caption is a grid, and a grid item would otherwise stretch across the
+      A capsule hugs its label on every width. Projected straight into a
+      <code>ui-media-card</code>'s <code>[uiCaption]</code>, as in the client
+      card's photo rail, it sits at the caption's leading edge at its own width.
+      The caption is a grid, and a grid item would otherwise stretch across the
       tile.
     </ng-container>
     <ui-flow uiSpacing="comfortable" uiAlignment="leading">

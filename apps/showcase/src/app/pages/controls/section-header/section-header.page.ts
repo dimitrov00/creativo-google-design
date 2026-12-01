@@ -9,7 +9,16 @@ import {
 } from '@creativo/ui/patterns';
 import { UiFrameDirective, UiTextDirective } from '@creativo/ui/modifiers';
 import { ScDemo } from '@showcase/shared/demo';
+import {
+  ScAnatomy,
+  type ScAnatomyMeasure,
+  type ScAnatomyPart,
+} from '@showcase/shared/anatomy';
+import { ScDoDont } from '@showcase/shared/do-dont';
+import { ScCaption } from '@showcase/shared/caption';
 import { ScPage } from '@showcase/shared/page';
+import { ScPractice } from '@showcase/shared/practice';
+import { ScSection } from '@showcase/shared/section';
 
 /** One pinned section of the demo history: a year, its count, its rows. */
 interface YearSample {
@@ -39,8 +48,13 @@ interface ActionSample {
   selector: 'cr-section-header-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScCaption,
+    ScAnatomy,
     ScDemo,
+    ScDoDont,
     ScPage,
+    ScPractice,
+    ScSection,
     UiButton,
     UiCard,
     UiFrameDirective,
@@ -56,6 +70,14 @@ interface ActionSample {
   styleUrl: './section-header.page.css',
 })
 export class SectionHeaderPage {
+  /** The element's pieces, found on the live element by selector. */
+  protected readonly anatomyParts: readonly ScAnatomyPart[] = [
+    { target: '[uiEyebrow]', label: 'Eyebrow', at: 0.1 },
+    { target: '[uiTitle]', label: 'Title', at: 0.6 },
+    { target: '[uiLede]', label: 'Lede', side: 'bottom', at: 0.3 },
+  ];
+  protected readonly anatomyMeasures: readonly ScAnatomyMeasure[] = [];
+
   /**
    * The action at rest, with hover and keyboard focus held still, and as a
    * label alone.

@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { UiMenu, UiMenuItem, UiMenuTrigger } from './menu';
 
 @Component({
@@ -783,5 +785,244 @@ describe('UiMenu beside a docked bar', () => {
     dockAt(host.querySelector('#hidden'), 220);
     dockAt(host.querySelector('#page'), 250);
     expect(await openIt()).toBe(Math.round(window.innerHeight * 0.55));
+  });
+});
+
+/*
+ * ── A LABEL ITEM ANSWERS THE KEYBOARD (2026-12-01) ────────────────────
+ * The file picker's item is a `label` round a hidden input. The menu makes
+ * it focusable, and a focused label has no activation of its own: Enter and
+ * Space did nothing, so the picker could not be reached without a pointer.
+ * The key becomes the click the label does answer; a button keeps its own.
+ */
+@Component({
+  imports: [UiMenu, UiMenuItem, UiMenuTrigger],
+  template: `
+    <ui-menu
+      [uiPresented]="open()"
+      uiLabel="Photo"
+      (uiDismissed)="open.set(false)"
+    >
+      <button uiMenuTrigger type="button" (click)="open.set(true)">Edit</button>
+      <button uiMenuItem type="button" (click)="took = took + 1">
+        Take photo
+      </button>
+      <label uiMenuItem>
+        Choose photo
+        <input type="file" />
+      </label>
+    </ui-menu>
+  `,
+})
+class PickerHost {
+  readonly open = signal(false);
+  took = 0;
+}
+
+describe('UiMenu — a label item', () => {
+  let fixture: ComponentFixture<PickerHost>;
+  let host: HTMLElement;
+  let label: HTMLElement;
+  /** Clicks that landed on the label itself, not the one it hands its input. */
+  let clicks = 0;
+
+  const press = (key: string): KeyboardEvent => {
+    const event = new KeyboardEvent('keydown', {
+      key,
+      bubbles: true,
+      cancelable: true,
+    });
+    document.activeElement?.dispatchEvent(event);
+    fixture.detectChanges();
+    return event;
+  };
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [PickerHost],
+    }).compileComponents();
+    fixture = TestBed.createComponent(PickerHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    host = fixture.nativeElement as HTMLElement;
+    fixture.componentInstance.open.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const found = host.querySelector<HTMLElement>('label.ui-menu__item');
+    if (!found) throw new Error('the picker host has no label item');
+    label = found;
+    clicks = 0;
+    label.addEventListener('click', (event) => {
+      if (event.target === label) clicks += 1;
+    });
+  });
+
+  it('is chosen with Enter, and the menu closes behind it as behind any item', () => {
+    label.focus();
+    const enter = press('Enter');
+
+    expect(clicks).toBe(1);
+    expect(enter.defaultPrevented).toBe(true);
+    expect(surface(host).hasAttribute('data-open')).toBe(false);
+  });
+
+  it('is chosen with Space, which scrolls nothing', () => {
+    label.focus();
+    const space = press(' ');
+
+    expect(clicks).toBe(1);
+    expect(space.defaultPrevented).toBe(true);
+  });
+
+  it('leaves a button its own keys: no second click is made for it', () => {
+    // Focus opened on the button, the first item.
+    expect(document.activeElement).toBe(items(host)[0]);
+
+    expect(press('Enter').defaultPrevented).toBe(false);
+    expect(press(' ').defaultPrevented).toBe(false);
+    expect(fixture.componentInstance.took).toBe(0);
+    expect(clicks).toBe(0);
+  });
+
+  it('stands down when the item answered the key itself', () => {
+    label.addEventListener('keydown', (event) => event.preventDefault());
+    label.focus();
+    press('Enter');
+
+    expect(clicks).toBe(0);
+  });
+});
+
+/*
+ * ── THE ARROW KEYS BRING THEIR ROW INTO VIEW (2026-12-01) ─────────────
+ * A menu taller than its room scrolls, and focus moves with `preventScroll`
+ * so the sheet behind is never dragged along. That left the keys walking
+ * onto rows nobody could see. A key move scrolls the SURFACE alone, by its
+ * own `scrollTop`; the opening focus scrolls nothing.
+ */
+describe('UiMenu — a key move in a menu that scrolls', () => {
+  let fixture: ComponentFixture<Host>;
+  let host: HTMLElement;
+
+  /** A box as `getBoundingClientRect` reports it — jsdom reports zero. */
+  const boxAt = (element: HTMLElement, top: number, height: number): void => {
+    element.getBoundingClientRect = () =>
+      ({
+        top,
+        bottom: top + height,
+        left: 0,
+        right: 200,
+        width: 200,
+        height,
+        x: 0,
+        y: top,
+        toJSON: () => ({}),
+      }) as DOMRect;
+  };
+  const key = (name: string): void => {
+    surface(host).dispatchEvent(
+      new KeyboardEvent('keydown', { key: name, bubbles: true }),
+    );
+  };
+  /** The nth row of the menu; the host has two. */
+  const row = (index: number): HTMLElement => {
+    const found = items(host).at(index);
+    if (!found) throw new Error(`the menu has no row ${index}`);
+    return found;
+  };
+
+  beforeEach(async () => {
+    ({ fixture, host } = await render());
+    // A surface 60 tall with 4 of padding round two 44-tall rows: the
+    // second row is cut. (Stated inline, in px, as a browser computes it —
+    // jsdom's own popover default is in em.)
+    surface(host).style.padding = '4px';
+    boxAt(surface(host), 100, 60);
+    Object.defineProperty(surface(host), 'clientHeight', {
+      configurable: true,
+      value: 60,
+    });
+    boxAt(row(0), 104, 44);
+    boxAt(row(1), 148, 44);
+  });
+
+  it('scrolls the surface down to a row below its edge, clear of the padding', async () => {
+    await open(fixture, fixture.componentInstance);
+    expect(surface(host).scrollTop).toBe(0);
+
+    key('ArrowDown');
+
+    expect(document.activeElement).toBe(items(host)[1]);
+    // The row ends at 192; the surface at 160, its padding 4 inside that.
+    expect(surface(host).scrollTop).toBe(36);
+  });
+
+  it('scrolls it back up to a row above its edge', async () => {
+    await open(fixture, fixture.componentInstance);
+    key('End');
+    expect(surface(host).scrollTop).toBe(36);
+    // As the rows stand once scrolled by 36: the first begins above the edge.
+    boxAt(row(0), 68, 44);
+    boxAt(row(1), 112, 44);
+
+    key('Home');
+
+    expect(document.activeElement).toBe(items(host)[0]);
+    expect(surface(host).scrollTop).toBe(0);
+  });
+
+  it('leaves a row that is whole where it is', async () => {
+    await open(fixture, fixture.componentInstance);
+    boxAt(row(1), 110, 44);
+
+    key('ArrowDown');
+
+    expect(surface(host).scrollTop).toBe(0);
+  });
+
+  it('scrolls nothing for the focus that opens it', async () => {
+    // The first row stands above the edge, as in a menu left scrolled.
+    boxAt(row(0), 40, 44);
+    surface(host).scrollTop = 12;
+
+    await open(fixture, fixture.componentInstance);
+
+    expect(document.activeElement).toBe(items(host)[0]);
+    expect(surface(host).scrollTop).toBe(12);
+  });
+});
+
+/*
+ * THE ROW'S RING AND ITS FLOOR, READ FROM THE STYLESHEET. The ring is the
+ * house's ink ring — the accent it was reads 3.04:1 on white — and a
+ * command row is the regular rung, 44, at which the rows stack.
+ */
+describe('menu.css', () => {
+  let css = '';
+  const rule = (selector: string): string => {
+    const start = css.indexOf(`${selector} {`);
+    if (start < 0) throw new Error(`menu.css has no «${selector}» rule`);
+    return css.slice(css.indexOf('{', start) + 1, css.indexOf('}', start));
+  };
+
+  beforeEach(() => {
+    css = readFileSync(resolve(__dirname, 'menu.css'), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ');
+  });
+
+  it('rings a focused item in the ink ring, never in the accent', () => {
+    const ring = rule('.ui-menu__item:not(.ui-coupon-card):focus-visible');
+    expect(ring).toContain(
+      'outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);',
+    );
+    expect(css).not.toMatch(/outline[^;]*--sys-color-accent/);
+  });
+
+  it('keeps a command row on the 44 rung', () => {
+    expect(rule('.ui-menu__item:not(.ui-list-row, .ui-coupon-card)')).toContain(
+      'min-block-size: var(--control-size-regular);',
+    );
   });
 });

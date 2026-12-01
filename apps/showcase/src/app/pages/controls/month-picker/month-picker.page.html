@@ -1,51 +1,124 @@
 <sc-page scTitle="Month picker">
   <ng-container scLede>
-    <code>ui-month-picker</code> — the DS's month: the title, the two steps, the
-    optional shortcuts and a <code>ui-calendar-grid</code> of
-    <code>ui-date-badge</code> days. Every calendar in the app is one of these
-    three pieces, and since 2026-10-06 they stand under the accent law:
-    <em>one orange; colour is a shape, words are ink</em>. The chosen day is the
-    SOLID accent disc under a white bold number, today is the accent itself as a
-    bold number, and a date badge draws at 20px wherever it stands — the one
-    size the chosen day's white number clears (3.04:1 is large text's bar, so no
-    grid may draw a month smaller).
+    <code>ui-month-picker</code> is the title, the two steps, the optional
+    shortcuts and a <code>ui-calendar-grid</code> of
+    <code>ui-date-badge</code> days, and every calendar in the app is one of
+    these three pieces. They follow the accent law,
+    <em>one orange; colour is a shape, words are ink</em>: the chosen day is the
+    solid accent disc under a white bold number, and today is the accent itself
+    as a bold number. A date badge draws at 20px wherever it stands, the one
+    size the chosen day's white number clears: 3.04:1 is large text's bar, so no
+    grid may draw a month smaller.
   </ng-container>
+
+  <sc-anatomy
+    scHero
+    [scParts]="anatomyParts"
+    [scMeasures]="anatomyMeasures"
+    [scZoom]="1"
+    scWidth="21rem"
+  >
+    <ui-month-picker
+      [uiSelected]="selected()"
+      [uiToday]="today"
+      [uiLocale]="samples.locale()"
+      [uiRelatives]="relatives"
+      [uiMarked]="marked"
+      uiPreviousLabel="Предишен месец"
+      uiNextLabel="Следващ месец"
+    />
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Bring your own trigger.">
+        The picker owns the month header and its paging, one weekday algorithm,
+        the grid, and which cell reads as selected and which as today. It owns
+        no trigger, because a page title and a field value are different
+        controls.
+      </sc-practice>
+      <sc-practice scLead="Keep browsing apart from choosing.">
+        Paging with the two steps moves the month on screen and never the
+        selection. Picking a day does.
+      </sc-practice>
+      <sc-practice scLead="Never draw a month's days smaller than 20px.">
+        A date badge draws at 20px wherever it stands. It is the one size the
+        chosen day's white number clears on the solid accent disc.
+      </sc-practice>
+      <sc-practice scLead="Reach for ui-date-row when a form asks for a date.">
+        A date somebody opens from a capsule is <code>ui-date-pill</code>, in a
+        form it is <code>ui-date-row</code>, and a typed birthday is
+        <code>ui-date-field</code>.
+      </sc-practice>
+      <sc-practice scLead="Never stand a month in a grey list group.">
+        Today is the accent itself as a bold number. It clears large text's
+        contrast on the page, a sheet, a card and a menu's material, and not on
+        a light grouped segment. A month sits on one of the first four.
+      </sc-practice>
+      <sc-practice scLead="Size a month on its grid, not on each badge.">
+        <code>uiSize</code> on <code>ui-calendar-grid</code> sizes every badge
+        inside it. <code>regular</code> is a calendar in a card beside other
+        content. <code>large</code> is a grid that is the screen, with generous
+        cells. The numbers are the same 20px in both.
+      </sc-practice>
+      <sc-practice scLead="Make the cell the control, and the badge its mark.">
+        A <code>ui-date-badge</code> is drawn and never pressed. A day somebody
+        picks is a <code>button[uiDay]</code> with
+        <code>uiInteractive</code> around it, and a day stated as a fact is a
+        <code>span[uiDay]</code>. The <code>unavailable</code> state describes
+        the day and does not stop a press: the owner still disables its own
+        button.
+      </sc-practice>
+      <sc-practice scLead="Bring the weekday row to a bare grid.">
+        <code>ui-calendar-grid</code> has no date logic. The weekday heads are
+        projected as <code>[uiWeekday]</code> cells, because their words are
+        localized and Monday first is a product decision.
+      </sc-practice>
+      <sc-practice scLead="Keep the dot for events.">
+        <code>uiMarker</code> says that something is on that day, and it is the
+        dot's only meaning. <code>uiMarkedLabel</code> says what: under the
+        month beside a dot of the same ink, and in each marked day's own name.
+      </sc-practice>
+      <sc-practice scLead="Close a capsule's month when another popover opens.">
+        <code>uiPresented</code> on <code>ui-date-pill</code> and
+        <code>ui-date-row</code> is a model. The owner may close the month when
+        another popover opens, and hears when the capsule opens it.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
 
   <sc-demo scTitle="The day's marks">
     <ng-container scAbout>
       One badge per state. <code>uiToday</code> is a flag beside the state, not
-      a state of its own, so a chosen today still says it is today to a reader —
-      and wears the chosen disc. The dot means EVENTS and takes the number's own
-      ink on the chosen day (white on the solid disc). Nothing here is the
-      darker accent cut: the brown-red label ink is gone from the tree.
+      a state of its own, so a chosen today still says it is today to a reader
+      and wears the chosen disc. The dot means events and takes the number's own
+      ink on the chosen day: white on the solid disc. Nothing here is the darker
+      accent cut: the brown-red label ink has been removed.
     </ng-container>
-    <ui-flow uiSpacing="loose" uiAlignment="leading">
+    <sc-figures>
       @for (sample of badges; track sample.label) {
-      <ui-stack uiSpacing="tight" uiAlignment="center">
+      <sc-figure [scCaption]="sample.label" [scCode]="codeOf(sample)">
         <ui-date-badge
           [uiDay]="sample.day"
           [uiState]="sample.state"
           [uiToday]="sample.today"
           [uiMarker]="sample.marker"
         />
-        <p uiText [uiFont]="'caption'" class="month-picker__mono">
-          {{ sample.label }}
-        </p>
-      </ui-stack>
+      </sc-figure>
       }
-    </ui-flow>
+    </sc-figures>
   </sc-demo>
 
   <sc-demo scTitle="The picker, on the page">
     <ng-container scAbout>
-      The staff day pill's month and the visit sheet's frame: regular cells, the
-      Reminders-style shortcuts, a series' days dotted. Browsing with ‹ › never
-      moves the selection; picking a day does.
+      The staff day pill's month and the visit sheet's frame use regular cells,
+      Reminders-style shortcuts and a series' days dotted. Browsing with ‹ ›
+      never moves the selection. Picking a day does.
     </ng-container>
     <ui-month-picker
       [uiSelected]="selected()"
       [uiToday]="today"
-      uiLocale="bg"
+      [uiLocale]="samples.locale()"
       [uiRelatives]="relatives"
       [uiMarked]="marked"
       uiPreviousLabel="Предишен месец"
@@ -57,18 +130,18 @@
 
   <sc-demo scTitle="The picker, large, on a sheet">
     <ng-container scAbout>
-      The admin rhythm sheet's day picker: <code>uiSize="large"</code> — the
-      grid is the screen, cells are generous tap targets — with
-      <code>uiMin</code> holding back the days before the earliest start. Today
-      is chosen here, so the one disc says both. A picker is never narrower than
-      its head (the month and its two steps, 256), which every sheet gives it;
-      this canvas at 330 does not, so the picker scrolls here.
+      The admin rhythm sheet's day picker uses <code>uiSize="large"</code>: the
+      grid is the screen and cells are generous tap targets.
+      <code>uiMin</code> holds back the days before the earliest start. Today is
+      chosen here, so the one disc says both. A picker is never narrower than
+      its head (the month and its two steps, 256), which every sheet gives it.
+      This canvas at 330 does not, so the picker scrolls here.
     </ng-container>
     <div class="month-picker__wide">
       <ui-month-picker
         [uiSelected]="largeSelected()"
         [uiToday]="today"
-        uiLocale="bg"
+        [uiLocale]="samples.locale()"
         uiSize="large"
         [uiMin]="min"
         uiPreviousLabel="Предишен месец"
@@ -81,13 +154,13 @@
 
   <sc-demo scTitle="A stated month, in a card">
     <ng-container scAbout>
-      The booking review's calendar: a read-only
-      <code>ui-calendar-grid</code> at the regular size, <code>span</code> cells
-      rather than buttons, the booked day the only mark. The same 20px numbers
-      as the picker — a regular grid used to draw its days at 15px, where a
-      chosen day's white number cannot pass. This canvas is narrower than a
-      phone's page (200 inside the card at 330, against the review card's 266),
-      so the month sits tighter here than in the app.
+      The booking review's calendar is a read-only
+      <code>ui-calendar-grid</code> at the regular size, with
+      <code>span</code> cells, not buttons, and the booked day the only mark.
+      Its numbers are the picker's 20px: a regular grid once drew its days at
+      15px, where a chosen day's white number cannot pass. This canvas is
+      narrower than a phone's page (200 inside the card at 330, against the
+      review card's 266), so the month sits tighter here than in the app.
     </ng-container>
     <ui-card uiPadding="regular" class="month-picker__card">
       <!-- No leading alignment on this stack: a regular grid is a FLEX item
@@ -124,20 +197,20 @@
   </sc-demo>
   <sc-demo scTitle="A date as a row of a form">
     <ng-container scAbout>
-      <code>ui-date-row</code> — the ONE way a form asks for a date, Apple's
-      compact <code>DatePicker</code>: the row says what the date is, and its
+      <code>ui-date-row</code> is the one way a form asks for a date, Apple's
+      compact <code>DatePicker</code>. The row says what the date is, and its
       value is <code>ui-date-pill</code>, a capsule at the trailing edge that
       pops the month over the page. The capsule says the value can be changed. A
-      period is two rows; the second's month dots the days that hold something
+      period is two rows. The second's month dots the days that hold something
       and says what the dots mean under the grid, so an end is chosen against
       what it cuts. An optional date offers «no day» inside its own month, never
       as a row of its own.
     </ng-container>
     <ui-list-group class="month-picker__rows">
       <ui-date-row
-        uiLabel="Първи ден"
+        [uiLabel]="samples.say('Първи ден', 'First day')"
         uiTestId="sc-date-row-start"
-        uiLocale="bg"
+        [uiLocale]="samples.locale()"
         uiPreviousLabel="Предишен месец"
         uiNextLabel="Следващ месец"
         [uiSelected]="periodStart()"
@@ -145,12 +218,12 @@
         (uiPicked)="periodStart.set($event)"
       />
       <ui-date-row
-        uiLabel="Последен ден"
-        uiPlaceholder="Няма"
+        [uiLabel]="samples.say('Последен ден', 'Last day')"
+        [uiPlaceholder]="samples.say('Няма', 'None')"
         uiClearLabel="Без последен ден"
         uiMarkedLabel="Дни със записи"
         uiTestId="sc-date-row-last"
-        uiLocale="bg"
+        [uiLocale]="samples.locale()"
         uiPreviousLabel="Предишен месец"
         uiNextLabel="Следващ месец"
         [uiSelected]="periodLast()"
@@ -163,4 +236,115 @@
       />
     </ui-list-group>
   </sc-demo>
+
+  <sc-demo scTitle="A date on its own">
+    <ng-container scAbout>
+      <code>ui-date-pill</code> is the capsule alone, for a date that stands
+      outside a list group: the schedule's toolbar and the head of the visit
+      sheet's frame. It names the day the one way the app does, a short weekday
+      and the date, and pops the same month from the edge
+      <code>uiAlignment</code> names. Picking a day closes the month and gives
+      the keyboard back to the capsule. <code>uiRelatives</code> adds the
+      shortcuts above the grid.
+    </ng-container>
+    <ui-stack uiSpacing="comfortable" uiAlignment="center">
+      <ui-date-pill
+        [uiSelected]="pillDay()"
+        [uiToday]="today"
+        [uiLocale]="samples.locale()"
+        [uiRelatives]="relatives"
+        uiPreviousLabel="Previous month"
+        uiNextLabel="Next month"
+        uiTestId="sc-date-pill"
+        (uiPicked)="pillDay.set($event)"
+      />
+      <p scCaption scLive>uiSelected={{ pillDay() }}</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="The capsule's sizes and states">
+    <ng-container scAbout>
+      <code>regular</code> stands in a frame's head beside 44px controls, and
+      <code>small</code> is the 36px tier a form row's value wears. With no day
+      the capsule prints <code>uiPlaceholder</code> in the secondary ink.
+      <code>uiLabel</code> replaces the day's own words, as the schedule's
+      toolbar does with a week's range. While its month is open a capsule wears
+      the accent wash. The month is a dialog, not a menu: it is named after the
+      capsule, it leaves the arrow keys to the days, and Escape closes it.
+    </ng-container>
+    <sc-figures>
+      <sc-figure scCaption="Regular" scCode='uiControlSize="regular"'>
+        <ui-date-pill
+          [uiSelected]="pillDay()"
+          [uiToday]="today"
+          [uiLocale]="samples.locale()"
+          uiPreviousLabel="Previous month"
+          uiNextLabel="Next month"
+          uiTestId="sc-date-pill-regular"
+          (uiPicked)="pillDay.set($event)"
+        />
+      </sc-figure>
+      <sc-figure scCaption="Small" scCode='uiControlSize="small"'>
+        <ui-date-pill
+          uiControlSize="small"
+          [uiSelected]="pillDay()"
+          [uiToday]="today"
+          [uiLocale]="samples.locale()"
+          uiPreviousLabel="Previous month"
+          uiNextLabel="Next month"
+          uiTestId="sc-date-pill-small"
+          (uiPicked)="pillDay.set($event)"
+        />
+      </sc-figure>
+      <sc-figure scCaption="No day yet" scCode='uiPlaceholder="Choose"'>
+        <ui-date-pill
+          uiControlSize="small"
+          uiPlaceholder="Choose"
+          [uiSelected]="pillEmpty()"
+          [uiToday]="today"
+          [uiOpensOn]="today"
+          [uiLocale]="samples.locale()"
+          uiPreviousLabel="Previous month"
+          uiNextLabel="Next month"
+          uiTestId="sc-date-pill-empty"
+          (uiPicked)="pillEmpty.set($event)"
+        />
+      </sc-figure>
+      <sc-figure scCaption="A label of its own" scCode='[uiLabel]="range"'>
+        <ui-date-pill
+          [uiLabel]="weekLabel()"
+          [uiSelected]="pillDay()"
+          [uiToday]="today"
+          [uiLocale]="samples.locale()"
+          uiPreviousLabel="Previous month"
+          uiNextLabel="Next month"
+          uiTestId="sc-date-pill-range"
+          (uiPicked)="pillDay.set($event)"
+        />
+      </sc-figure>
+      <sc-figure scCaption="Disabled" scCode='[uiDisabled]="true"'>
+        <ui-date-pill
+          [uiDisabled]="true"
+          [uiSelected]="fixedDay"
+          [uiLocale]="samples.locale()"
+          uiTestId="sc-date-pill-disabled"
+        />
+      </sc-figure>
+    </sc-figures>
+  </sc-demo>
+
+  <sc-section scTitle="Keyboard">
+    <ng-container scAbout>
+      A month is one stop in the tab order, and the arrows walk it. That is
+      <code>ui-calendar-grid</code>'s keyboard: it keeps one enabled day
+      tabbable and steps over disabled days and the cells nobody presses. A step
+      that leaves the days on screen goes to the owner as <code>uiEdge</code>.
+      <code>ui-month-picker</code> answers it with the calendar, pages, and puts
+      the keyboard on the day it worked out: never on a day before
+      <code>uiMin</code>, and never moving the selection. A bare grid whose
+      owner does not listen keeps every key that stays on screen. Under a
+      right-to-left direction the left and right arrows swap.
+    </ng-container>
+    <sc-keys [scKeys]="keys" scLabel="Month picker keys" />
+  </sc-section>
 </sc-page>

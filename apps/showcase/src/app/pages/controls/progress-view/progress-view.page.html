@@ -1,58 +1,92 @@
 <sc-page scTitle="ProgressView">
   <ng-container scLede>
-    <code>ui-progress-view</code> ≙ SwiftUI <code>ProgressView()</code> — the
-    indeterminate spinner: a pure-CSS ring on the shared control-size ladder,
-    announcing itself as <code>role="status"</code>.
+    <code>ui-progress-view</code> matches SwiftUI's <code>ProgressView()</code>.
+    Its indeterminate spinner is a pure-CSS ring on the shared control-size
+    ladder, announced as <code>role="status"</code>.
   </ng-container>
+
+  <sc-anatomy
+    scHero
+    [scParts]="anatomyParts"
+    [scMeasures]="anatomyMeasures"
+    [scZoom]="2"
+    scWidth="14rem"
+  >
+    <ui-progress-view [uiValue]="0.6" />
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Bind a value once the length is known.">
+        The ring is the spinner for a wait of unknown length. Binding
+        <code>uiValue</code> (0 to 1) switches it to the linear bar.
+      </sc-practice>
+      <sc-practice scLead="Give the bar its width from outside.">
+        The bar fills its container's inline size, so the consumer owns where it
+        sits and how wide it runs.
+      </sc-practice>
+      <sc-practice scLead="Let a busy button draw its own spinner.">
+        <code>uiLoading</code> on a <code>uiButton</code> hides the label in
+        place and turns this ring at the centre in the button's ink. Nothing is
+        composed into the label.
+      </sc-practice>
+      <sc-practice
+        scLead="Reach for ui-skeleton when content is still loading."
+      >
+        A placeholder for content still loading is <code>ui-skeleton</code>, and
+        a circular share of a whole is <code>ui-progress-ring</code>.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
 
   <sc-demo scTitle="Control sizes">
     <ng-container scAbout>
-      ≙ SwiftUI <code>.controlSize(_:)</code> — the ring scales with the tier
-      while the stroke weight stays constant.
+      Matches SwiftUI's <code>.controlSize(_:)</code>. The ring scales with the
+      tier. The stroke weight does not.
     </ng-container>
-    <ui-flow uiSpacing="comfortable" uiAlignment="trailing">
+    <sc-figures>
       @for (size of sizes; track size) {
-      <ui-stack uiAxis="vertical" uiSpacing="compact" uiAlignment="leading">
+      <sc-figure
+        [scCaption]="size | titlecase"
+        [scCode]="'uiControlSize=&quot;' + size + '&quot;'"
+      >
         <ui-progress-view [uiControlSize]="size" />
-        <p uiText [uiFont]="'caption'" class="progress-view__mono">
-          controlSize={{ size }}
-        </p>
-      </ui-stack>
+      </sc-figure>
       }
-    </ui-flow>
+    </sc-figures>
   </sc-demo>
 
   <sc-demo scTitle="Inside a loading button">
     <ng-container scAbout>
-      The busy CTA is the button's own: <code>uiLoading</code> hides the label
-      in place, turns this ring at the centre in the button's ink and cuts
-      pointer events (plus <code>aria-busy</code>). Nothing is composed into the
-      label. Native <code>disabled</code> shown alongside for the resting state.
+      The busy state is the button's own: <code>uiLoading</code> hides the label
+      in place, turns this ring at the centre in the button's ink, cuts pointer
+      events and adds <code>aria-busy</code>. Nothing is composed into the
+      label. Native <code>disabled</code> sits alongside for the resting state.
     </ng-container>
-    <ui-flow uiSpacing="comfortable" uiAlignment="trailing">
-      <ui-stack uiAxis="vertical" uiSpacing="compact" uiAlignment="leading">
+    <sc-figures>
+      <sc-figure
+        scCaption="Prominent, loading"
+        scCode='uiButtonStyle="borderedProminent" [uiLoading]="true"'
+      >
         <button uiButton [uiLoading]="true">Saving…</button>
-        <p uiText [uiFont]="'caption'" class="progress-view__mono">
-          buttonStyle=borderedProminent · loading=true
-        </p>
-      </ui-stack>
-      <ui-stack uiAxis="vertical" uiSpacing="compact" uiAlignment="leading">
+      </sc-figure>
+      <sc-figure
+        scCaption="Bordered, loading"
+        scCode='uiButtonStyle="bordered" [uiLoading]="true"'
+      >
         <button uiButton uiButtonStyle="bordered" [uiLoading]="true">
           Loading…
         </button>
-        <p uiText [uiFont]="'caption'" class="progress-view__mono">
-          buttonStyle=bordered · loading=true
-        </p>
-      </ui-stack>
-      <ui-stack uiAxis="vertical" uiSpacing="compact" uiAlignment="leading">
+      </sc-figure>
+      <sc-figure
+        scCaption="Stroked, disabled"
+        scCode='uiButtonStyle="strokedBorder" disabled'
+      >
         <button uiButton uiButtonStyle="strokedBorder" disabled>
           <ui-progress-view uiControlSize="small" />
           Waiting
         </button>
-        <p uiText [uiFont]="'caption'" class="progress-view__mono">
-          buttonStyle=strokedBorder · disabled
-        </p>
-      </ui-stack>
-    </ui-flow>
+      </sc-figure>
+    </sc-figures>
   </sc-demo>
 </sc-page>

@@ -1,6 +1,8 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { UiConfetti } from './confetti';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { UiConfetti, preloadConfetti } from './confetti';
 
 @Component({
   imports: [UiConfetti],
@@ -82,6 +84,32 @@ describe('UiConfetti', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     expect(particles().length).toBe(0);
+  });
+
+  it('fetches the animation library on demand: no bundle carries it for a moment it never shows', () => {
+    // Only a dynamic import is split into a chunk of its own; one static
+    // import of the library anywhere in this file puts it back in the
+    // chunk every route loads.
+    const source = readFileSync(
+      resolve(__dirname, 'confetti.ts'),
+      'utf8',
+    ).replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
+    expect(source).not.toMatch(/^import\b[^;]*from 'gsap'/m);
+    expect(source).toMatch(/import\('gsap'\)/);
+  });
+
+  it('warms the library ahead of a moment, when the browser is idle', async () => {
+    const idle = vi.fn((run: () => void) => {
+      run();
+      return 1;
+    });
+    vi.stubGlobal('requestIdleCallback', idle);
+    preloadConfetti();
+    expect(idle).toHaveBeenCalledTimes(1);
+    // The burst that follows finds it here.
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(particles().length).toBe(12);
   });
 
   it('tears the burst down on early destroy — no lingering DOM', async () => {

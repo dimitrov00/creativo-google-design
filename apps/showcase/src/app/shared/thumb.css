@@ -1,0 +1,125 @@
+:host {
+  display: contents;
+}
+
+/* The thumbnail fills its plate and clips: a sample that is too tall is cut
+   at the plate's edge, never the tile's. */
+.sc-thumb {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: hidden;
+  /* A picture of a control, not a control. */
+  pointer-events: none;
+  user-select: none;
+}
+
+/* One track: a sample that fills its row takes the width it is given, one
+   that hugs its content keeps its own size. */
+.sc-thumb__subject {
+  display: inline-grid;
+  max-inline-size: none;
+}
+
+/* A sample drawn in the control fill (a skeleton, an image still loading)
+   vanishes on the plate: it stands on a sheet of the surface instead. */
+.sc-thumb__paper {
+  display: grid;
+  padding: 0.75rem;
+  border: 1px solid var(--sys-color-separator);
+  border-radius: var(--control-radius-regular);
+  background: var(--sys-color-surface);
+}
+
+/* A stand-in for content: a dashed box in the ink at whisper strength, the
+   same drawing the spacing visualiser uses. */
+.sc-thumb__block {
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border: 1px dashed
+    color-mix(in srgb, var(--sys-color-foreground) 35%, transparent);
+  border-radius: var(--control-radius-subtle);
+  background: color-mix(in srgb, var(--sys-color-foreground) 6%, transparent);
+}
+
+.sc-thumb__block--wide {
+  inline-size: 7rem;
+  block-size: 1.125rem;
+}
+
+.sc-thumb__block--card {
+  flex: none;
+  inline-size: 4rem;
+  block-size: 3.5rem;
+}
+
+.sc-thumb__column {
+  max-block-size: 5rem;
+}
+
+.sc-thumb__fill {
+  inline-size: 100%;
+}
+
+.sc-thumb__line {
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 7rem;
+  block-size: 0.5rem;
+  border-radius: var(--control-radius-capsule);
+  background: color-mix(in srgb, var(--sys-color-foreground) 14%, transparent);
+}
+
+.sc-thumb__line--short {
+  inline-size: 60%;
+  min-inline-size: 4rem;
+}
+
+/* The sheet, drawn: a surface risen from the plate's floor, with its grabber. */
+.sc-thumb__sheet {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  inline-size: 9rem;
+  padding: 0.5rem 0.875rem 1.5rem;
+  margin-block-start: 2.5rem;
+  border: 1px solid var(--sys-color-separator);
+  border-block-end: 0;
+  border-radius: 1rem 1rem 0 0;
+  background: var(--sys-color-surface-elevated);
+}
+
+.sc-thumb__grabber {
+  justify-self: center;
+  inline-size: 2rem;
+  block-size: 0.25rem;
+  border-radius: var(--control-radius-capsule);
+  background: color-mix(in srgb, var(--sys-color-foreground) 28%, transparent);
+}
+
+/* A viewfinder, drawn: the camera's dark block in the picture's shape. */
+.sc-thumb__viewfinder {
+  display: grid;
+  place-items: center;
+  inline-size: 4.5rem;
+  aspect-ratio: 3 / 4;
+  border-radius: var(--control-radius-regular);
+  background: var(--sys-color-media-canvas);
+}
+
+.sc-thumb__viewfinder--square {
+  inline-size: 5.5rem;
+  aspect-ratio: 1;
+}
+
+/* The scanner's frame: where the code is held. */
+.sc-thumb__reticle {
+  inline-size: 64%;
+  aspect-ratio: 1;
+  border: 2px solid
+    color-mix(in srgb, var(--sys-color-on-media) 85%, transparent);
+  border-radius: var(--control-radius-subtle);
+}

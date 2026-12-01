@@ -1,0 +1,9 @@
+:host {
+  display: block;
+}
+
+/* A figure's column is never narrower than the widest sample: a sum at the
+   large-title size with its unit. */
+sc-figures {
+  --sc-figure-min: 11rem;
+}

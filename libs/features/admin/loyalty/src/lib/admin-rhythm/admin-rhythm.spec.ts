@@ -730,6 +730,10 @@ describe('«Запази»', () => {
       /^Правилото е запазено · от 29\.09/,
     );
     expect(text(host, 'admin-rhythm-toast')).toContain('Отмени');
+    // A receipt waits its turn with a screen reader.
+    expect(byId(host, 'admin-rhythm-toast')?.getAttribute('role')).toBe(
+      'status',
+    );
     expect(store.upcoming()).not.toBeNull();
     expect(byId(host, 'admin-rhythm-save')).toBeNull();
     // «Отмени» calls the waiting version off.
@@ -884,6 +888,12 @@ describe('«Запази»', () => {
     click(host, 'admin-rhythm-save');
     await settle(fixture);
     expect(toastLabel(host)).toBe(OUR_SIDE);
+    // A refusal interrupts: the toast's region is an alert for it.
+    expect(
+      host
+        .querySelector('[data-testid="admin-rhythm-toast"]')
+        ?.getAttribute('role'),
+    ).toBe('alert');
     expect(
       host.querySelector(
         '[data-testid="admin-rhythm-toast"] .ui-toast__action',

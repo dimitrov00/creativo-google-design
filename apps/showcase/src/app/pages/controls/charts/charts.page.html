@@ -1,25 +1,53 @@
 <sc-page scTitle="Charts">
   <ng-container scLede>
-    <code>@creativo/ui/charts</code> — the analytics screen's drawings,
+    <code>&#64;creativo/ui/charts</code> holds the analytics screen's drawings,
     hand-drawn SVG and CSS over the DS tokens. Every input is a display struct a
     presenter built: the kit decides nothing and formats no number. Colour is
-    CSS only — a mark carries <code>data-part</code> and
+    CSS only: a mark carries <code>data-part</code> and
     <code>charts.css</code> maps it to a token
     (<code>fill</code>/<code>stroke</code>, never <code>color</code>); words are
-    ink. Each drawing is named by <code>uiLabel</code> — an image, or a group
-    where its bars are buttons — with the figures reachable as text.
+    ink. Each drawing is named by <code>uiLabel</code>, as an image or a group
+    where its bars are buttons, with the figures reachable as text.
   </ng-container>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Reach for a spark chart inside a card.">
+        A tiny graph without axes is <code>ui-spark-bars</code>, and a tiny
+        trend without axes is <code>ui-spark-line</code>. Neither prints a word
+        on its drawing.
+      </sc-practice>
+      <sc-practice
+        scLead="Reach for the full chart when the drawing carries its words."
+      >
+        A chart with labels, a value grid or bars that can be picked is
+        <code>ui-bar-chart</code>. A chart with an average rule and printed
+        values is <code>ui-line-chart</code>.
+      </sc-practice>
+      <sc-practice scLead="Keep the ring chart for shares of a total.">
+        <code>ui-ring-chart</code> draws one arc per share. One value shown as
+        progress toward a goal is <code>ui-progress-ring</code> or
+        <code>ui-gauge</code>.
+      </sc-practice>
+      <sc-practice scLead="Pass every figure already formatted.">
+        Every input is a display struct a presenter built. The kit decides
+        nothing and formats no number, so the value text arrives through
+        <code>uiValueText</code>.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
 
   <sc-demo scTitle="Where the time went — a bar per day">
     <ng-container scAbout>
-      <code>ui-bar-chart</code>, vertical, stacked: the week's days along the
-      baseline, each bar's parts from the baseline out — worked in the accent,
-      no-show in the destructive red, unmarked in amber under a hatch, then the
-      greys 76 / 62 / 48 %. 4 px rounded data ends, 2 px of surface between
-      parts and bars, a hairline edge. The legend is the
-      <code>[uiChartLegend]</code> slot. A tap emits the bar's index; the bars
-      are one tab stop and the arrows walk them. «Друга седмица» swaps the data
-      so the bars glide.
+      A vertical, stacked <code>ui-bar-chart</code> has the week's days along
+      the baseline and each bar's parts from the baseline out: worked in the
+      accent, no-show in the destructive red, unmarked in amber under a hatch,
+      then the greys 76 / 62 / 48 %. It has 4 px rounded data ends, 2 px of
+      surface between parts and bars, and a hairline edge. The legend is the
+      <code>[uiChartLegend]</code> slot. With <code>uiPickable</code> a tap
+      emits the bar's index, the bars are one tab stop and the arrows walk them;
+      without it a bar is a drawing named by its day and its figure. «Друга
+      седмица» swaps the data so the bars glide.
     </ng-container>
     <ui-stack uiSpacing="regular" uiAlignment="stretch" class="charts__column">
       <ui-card uiTone="elevated" uiPadding="comfortable">
@@ -27,6 +55,7 @@
           [uiBars]="weekBars()"
           [uiValueText]="weekValueText()"
           uiLabel="Времето по дни: най-зает петък, 7 ч 30 мин работа"
+          [uiPickable]="true"
           (uiBarPicked)="onPicked(weekBars(), $event)"
           data-testid="charts-week"
         >
@@ -67,9 +96,9 @@
 
   <sc-demo scTitle="DAY — one stacked bar">
     <ng-container scAbout>
-      The same element with a single bar, in a narrow column: the day's chair
-      time as one stack. No word under it (the card's title says the day); the
-      figure is in the accessible name.
+      The same element with one bar, in a narrow column, shows the day's chair
+      time as one stack. No word is under it (the card's title says the day);
+      the figure is in the accessible name.
     </ng-container>
     <ui-card uiTone="elevated" uiPadding="comfortable" class="charts__day">
       <ui-bar-chart
@@ -83,8 +112,8 @@
 
   <sc-demo scTitle="Which services sell — ranked rows">
     <ng-container scAbout>
-      <code>uiOrientation="horizontal"</code> with <code>uiRanked</code>:
-      largest first, the word on the row's line and the figure
+      <code>uiOrientation="horizontal"</code> with <code>uiRanked</code> puts
+      the largest first, the word on the row's line and the figure
       (<code>uiValueText</code>, € and count) at its end, the bar beneath across
       the card. A pick reports the bar's index in <code>uiBars</code>, not its
       row.
@@ -96,6 +125,7 @@
         uiOrientation="horizontal"
         uiRanked
         uiLabel="Услуги по оборот: най-много «Подстригване и брада», 1 260 €"
+        [uiPickable]="true"
         (uiBarPicked)="onPicked(serviceBars, $event)"
         data-testid="charts-services"
       />
@@ -104,9 +134,9 @@
 
   <sc-demo scTitle="Free time ahead — the emptiest in the accent">
     <ng-container scAbout>
-      The open-hours card: seven bars of open minutes,
+      The open-hours card has seven bars of open minutes,
       <code>uiStacking="single"</code>, and <code>uiHighlightIndex</code> on the
-      day with the most open time — that bar in the accent, the rest in the 48 %
+      day with the most open time: that bar in the accent, the rest in the 48 %
       grey. The presenter decided which; the chart only paints it.
     </ng-container>
     <ui-card uiTone="elevated" uiPadding="comfortable" class="charts__column">
@@ -123,9 +153,9 @@
 
   <sc-demo scTitle="Where bookings come from — one horizontal stack">
     <ng-container scAbout>
-      One horizontal stacked bar: online in the accent, the staff's bookings in
-      the 62 % grey, unknown in the 48 %; three swatch rows under it. The
-      sources bar's parts are the second ordered list the palette spec pins.
+      One horizontal stacked bar shows online in the accent, the staff's
+      bookings in the 62 % grey, unknown in the 48 %, over three swatch rows.
+      The sources bar's parts are the second ordered list the palette spec pins.
     </ng-container>
     <ui-card uiTone="elevated" uiPadding="comfortable" class="charts__column">
       <ui-bar-chart
@@ -155,12 +185,14 @@
 
   <sc-demo scTitle="How much, and against the comparison — the line">
     <ng-container scAbout>
-      <code>ui-line-chart</code>: this period's takings as the accent line, the
-      week before as the grey comparison (a <code>null</code> leaves a gap), a
-      dashed rule at the average, the first and last points marked. Labels at
-      the right edge only: the last value and the average
-      (<code>uiAverageText</code>). A changed series cross-fades; every point's
-      figure is in the hidden table.
+      <code>ui-line-chart</code> draws this period's takings as the accent line,
+      the week before as the grey comparison (a <code>null</code> leaves a gap),
+      a dashed rule at the average, the first and last points marked. Labels are
+      at the right edge only: the last value and the average
+      (<code>uiAverageText</code>). A changed series cross-fades. The hidden
+      table says everything drawn: each day by its full <code>name</code>, this
+      week's figure and the week before's (<code>uiComparisonText</code>), under
+      a head (<code>uiPointLabel</code>, <code>uiValueLabel</code>).
     </ng-container>
     <ui-card uiTone="elevated" uiPadding="comfortable" class="charts__column">
       <ui-line-chart
@@ -168,6 +200,9 @@
         [uiAverage]="takingsAverage()"
         [uiValueText]="takingsValueText()"
         [uiAverageText]="takingsAverageText()"
+        uiPointLabel="Ден"
+        uiValueLabel="Тази седмица"
+        [uiComparisonText]="takingsComparison()"
         uiLabel="Оборот по дни спрямо миналата седмица: най-висок петък"
         data-testid="charts-line"
       />
@@ -177,10 +212,10 @@
   <sc-demo scTitle="Smooth, with an area — the line">
     <ng-container scAbout>
       The same <code>ui-line-chart</code> with <code>uiCurve="smooth"</code> and
-      <code>uiArea</code>: a monotone cubic through the points (it never swings
-      past a day it does not have) over a wash of its paint fading from 22 % at
-      the top to nothing on the baseline. The gradient carries an id of its own
-      per chart.
+      <code>uiArea</code> draws a monotone cubic through the points (it never
+      swings past a day it does not have) over a wash of its paint fading from
+      22 % at the top to nothing on the baseline. The gradient carries an id of
+      its own per chart.
     </ng-container>
     <ui-card uiTone="elevated" uiPadding="comfortable" class="charts__column">
       <ui-line-chart
@@ -190,6 +225,9 @@
         [uiAverageText]="takingsAverageText()"
         uiCurve="smooth"
         uiArea
+        uiPointLabel="Ден"
+        uiValueLabel="Тази седмица"
+        [uiComparisonText]="takingsComparison()"
         uiLabel="Оборот по дни спрямо миналата седмица: най-висок петък"
         data-testid="charts-line-smooth"
       />
@@ -198,13 +236,13 @@
 
   <sc-demo scTitle="Bento tiles — the spark bars">
     <ng-container scAbout>
-      <code>ui-spark-bars</code>: a card's tiny graph, no axes, no words on the
-      drawing. Thin capsules across the tile's width,
+      <code>ui-spark-bars</code> is a card's tiny graph, no axes, no words on
+      the drawing. Thin capsules cross the tile's width,
       <code>--ui-spark-bars-height</code> tall (48 px); a zero is a 2 px stub so
       its slot still reads. <code>uiHighlight</code> keeps one bar in the paint
-      and quiets the rest to the 48 % grey (today, on «Оборот»);
+      and quiets the rest to the 48 % grey (today, on «Оборот»).
       <code>uiAverage</code> rules a dashed line in the comparison grey
-      («Записвания»); a <code>data-part</code> on the host repaints the series
+      («Записвания»). A <code>data-part</code> on the host repaints the series
       («Неявявания»). Each bar's figure is in the hidden table.
     </ng-container>
     <div class="charts__bento">
@@ -235,13 +273,13 @@
 
   <sc-demo scTitle="One figure, three views — line, bars, ring">
     <ng-container scAbout>
-      The detail screen's switch: an icon-only capsule
+      The detail screen's switch is an icon-only capsule
       <code>ui-segmented-control</code> over the registry's
       <code>chart.line</code>, <code>chart.bars</code> and
       <code>chart.ring</code>, swapping the drawing of six months' takings. The
       ring is <code>ui-ring-chart</code>: the half year by service, one
       round-capped arc per share from 12 o'clock clockwise with air between the
-      caps, each painted by its part hook; the <code>[uiRingCenter]</code> slot
+      caps, each painted by its part hook. The <code>[uiRingCenter]</code> slot
       lays the caption, the big figure and the span over the hole as HTML.
     </ng-container>
     <ui-card uiTone="elevated" uiPadding="comfortable" class="charts__column">
@@ -263,6 +301,8 @@
           [uiValueText]="halfYearText"
           uiCurve="smooth"
           uiArea
+          uiPointLabel="Месец"
+          uiValueLabel="Оборот"
           uiLabel="Оборот по месеци, януари – юни: най-висок май, 2 730 €"
           data-testid="charts-detail-line"
         />
@@ -361,10 +401,11 @@
 
   <sc-demo scTitle="When the chair is busy — the heatmap">
     <ng-container scAbout>
-      <code>ui-heatmap</code>: weekdays × hours as a CSS grid, each cell with
-      data tinted on the accent at 10–100 % of <code>--ui-cell-strength</code>
-      (value over max), a cell without data in the control fill. Row and column
-      words in ink; the cells are a hidden table for a screen reader.
+      <code>ui-heatmap</code> draws weekdays × hours as a CSS grid, each cell
+      with data tinted on the accent at 10–100 % of
+      <code>--ui-cell-strength</code> (value over max), a cell without data in
+      the control fill. Row and column words are ink; the cells are a hidden
+      table for a screen reader.
     </ng-container>
     <ui-card uiTone="elevated" uiPadding="comfortable" class="charts__column">
       <ui-heatmap
@@ -379,17 +420,19 @@
 
   <sc-demo scTitle="How each barber does — the radar">
     <ng-container scAbout>
-      <code>ui-radar</code>: five axes, the first straight up, each vertex at
-      its value's share of the radius. One radar per person, so the polygon
-      wears the barber's identity tone (<code>uiTone</code> 0 … 4 →
+      <code>ui-radar</code> draws five axes, the first straight up, each vertex
+      at its value's share of the radius. With one radar per person, the polygon
+      wears the barber's identity tone (<code>uiTone</code> 0 … 4 maps to
       <code>--sys-identity-N</code>, an 18 % wash under a solid edge) and the
-      same <code>data-tone</code> paints the swatch by the name; the month
+      same <code>data-tone</code> paints the swatch by the name. The month
       before is the dashed grey comparison outline on the same base. An axis
       under the sample floor is <code>null</code>: its vertex sits on the
       centre, the axis is dotted and <code>uiMissingText</code> stands in for
       the figure. Words and figures sit outside the axis ends; every axis is in
-      the hidden table. «Друг месец» swaps the figures so the polygons
-      cross-fade.
+      the hidden table, the month before in words beside it
+      (<code>uiComparisonText</code>) under a head that names the columns
+      (<code>uiColumnLabels</code>). «Друг месец» swaps the figures so the
+      polygons cross-fade.
     </ng-container>
     <ui-stack uiSpacing="regular" uiAlignment="stretch">
       <div class="charts__radars">
@@ -406,6 +449,8 @@
             <ui-radar
               [uiAxes]="radar.axes"
               [uiValueText]="radar.valueText"
+              [uiComparisonText]="radar.comparisonText"
+              [uiColumnLabels]="radarColumns"
               [uiTone]="radar.tone"
               [uiLabel]="radar.label"
               uiMissingText="малко данни"

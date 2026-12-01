@@ -2,10 +2,6 @@
   display: block;
 }
 
-.scroll-row__mono {
-  font-family: var(--sys-font-family-mono);
-}
-
 /* Card-thumbnail placeholder — accent-tinted media stand-in. */
 .scroll-row__thumb {
   inline-size: 100%;

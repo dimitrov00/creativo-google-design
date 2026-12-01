@@ -33,11 +33,39 @@
   /* UA chrome stripped from the tap cell; hover/press/focus ride the shared
      [data-interactive] grammar, never a bespoke rule. */
   .ui-calendar-grid > button[uiday] {
+    /* The anchor of the hit slop below (`uiInteractive` positions the cell
+       too; the grid does not lean on that). */
+    position: relative;
     padding: var(--sys-space-tight);
     border: 0;
     background: none;
     color: inherit;
     font: inherit;
+  }
+
+  /* THE GAP ANSWERS TOO — a target, never paint. A month in a narrow
+     popover or card shrinks its cells under the 44 a thumb wants (seven
+     columns in a 320 phone's popover come out near 34), and the gap
+     between two days answered nobody. Each day takes half the gap on every
+     side, so the days tile the grid: nothing is drawn, the target grows by
+     the gap, and no two overlap. On the inline axis the first and the last
+     column stay inside the grid — a box past its edge would give a scroll
+     box around the month a sideways scroll it never had. */
+  .ui-calendar-grid > button[uiday]::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--sys-space-tight) / -2);
+  }
+  .ui-calendar-grid[data-size='large'] > button[uiday]::before {
+    /* `large` rows stand a compact rung apart; its columns keep the tight
+       one. */
+    inset-block: calc(var(--sys-space-compact) / -2);
+  }
+  .ui-calendar-grid > button[uiday]:nth-child(7n + 1)::before {
+    inset-inline-start: 0;
+  }
+  .ui-calendar-grid > button[uiday]:nth-child(7n)::before {
+    inset-inline-end: 0;
   }
 
   /* ── Regular: a month embedded in a card ────────────────────────────

@@ -1,7 +1,10 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
+  ElementRef,
   ViewEncapsulation,
+  inject,
   input,
 } from '@angular/core';
 import { UiPaddingDirective } from '@creativo/ui/modifiers';
@@ -74,6 +77,8 @@ export type UiButtonBorderShape = 'roundedRectangle' | 'capsule';
   // a progress view into a label. The label keeps the box's width and goes
   // clear (button.css); the ring turns at the centre in the button's ink.
   // Hidden from assistive tech: `aria-busy` on the button already says it.
+  // A busy button answers nothing: the stylesheet takes the pointer away and
+  // the class refuses the click itself (the constructor says why).
   //
   // A COUNT (`uiBadgeCount`, SwiftUI `.badge(_:)` with a number): the DS's
   // own solid badge, on the top-trailing corner — never a feature's
@@ -167,4 +172,27 @@ export class UiButton {
    *  noise. Decoration, like the dot: say the count in the accessible name
    *  too. */
   readonly uiBadgeCount = input<number | null>(null);
+
+  constructor() {
+    // BUSY REFUSES THE CLICK, NOT ONLY THE POINTER. `aria-busy` blocks
+    // nothing by itself (WAI-ARIA APG) and `pointer-events: none` stops a
+    // finger, never a key: Return or Space on a focused busy button, and a
+    // form's implicit submit, each fire `click` again — a second save while
+    // the first is still on its way. So the host swallows the click while
+    // `uiLoading` is on. Capture phase, on the button itself: at the target
+    // a capturing listener runs before every bubbling one, whenever each
+    // was added, so the consumer's `(click)` never hears it; and the
+    // default goes with it, so a busy submit sends no form and a busy
+    // anchor follows no link.
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const refuseWhileBusy = (event: Event): void => {
+      if (!this.uiLoading()) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    };
+    host.addEventListener('click', refuseWhileBusy, { capture: true });
+    inject(DestroyRef).onDestroy(() =>
+      host.removeEventListener('click', refuseWhileBusy, { capture: true }),
+    );
+  }
 }

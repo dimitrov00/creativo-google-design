@@ -2,10 +2,17 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { UiBadge, UiButton } from '@creativo/ui/controls';
 import { UiLogo } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
-import { UiTextDirective } from '@creativo/ui/modifiers';
 import { UiPassCard } from '@creativo/ui/patterns';
 import { ScDemo } from '@showcase/shared/demo';
+import {
+  ScAnatomy,
+  type ScAnatomyMeasure,
+  type ScAnatomyPart,
+} from '@showcase/shared/anatomy';
+import { ScCaption } from '@showcase/shared/caption';
 import { ScPage } from '@showcase/shared/page';
+import { ScPractice } from '@showcase/shared/practice';
+import { ScSection } from '@showcase/shared/section';
 
 /** One pass of the states demo: what the card prints, and how it is named. */
 interface PassSample {
@@ -26,19 +33,52 @@ interface PassSample {
   selector: 'cr-pass-card-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScCaption,
+    ScAnatomy,
     ScDemo,
     ScPage,
+    ScPractice,
+    ScSection,
     UiBadge,
     UiButton,
     UiLogo,
     UiPassCard,
     UiStack,
-    UiTextDirective,
   ],
   templateUrl: './pass-card.page.html',
   styleUrl: './pass-card.page.css',
 })
 export class PassCardPage {
+  /** The element's pieces, found on the live element by selector. */
+  protected readonly anatomyParts: readonly ScAnatomyPart[] = [
+    {
+      target: '.ui-pass-card__mark',
+      label: 'Mark',
+      note: 'The uiPassMark slot.',
+      at: 0.1,
+    },
+    { target: '.ui-pass-card__figure', label: 'Figure', at: 0.7 },
+    { target: '.ui-pass-card__unit', label: 'Unit', at: 0.8 },
+    {
+      target: '.ui-pass-card__badge',
+      label: 'Badge',
+      note: 'The uiPassBadge slot.',
+    },
+    {
+      target: '.ui-pass-card__holder',
+      label: 'Holder',
+      side: 'bottom',
+      at: 0.1,
+    },
+    {
+      target: '.ui-pass-card__detail-line',
+      label: 'Detail',
+      side: 'bottom',
+      at: 0.35,
+    },
+  ];
+  protected readonly anatomyMeasures: readonly ScAnatomyMeasure[] = [];
+
   /** A paused client: the field desaturates, the state line says so. */
   protected readonly frozen = signal(true);
 

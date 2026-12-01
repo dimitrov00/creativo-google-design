@@ -121,7 +121,8 @@
     /* Sanctioned internal contract: the auto leading margin docks the
        drawer surface to the trailing viewport edge — placement geometry
        owned by this primitive. */
-    margin: 0 0 0 auto;
+    margin: 0;
+    margin-inline-start: auto;
     inline-size: auto;
     max-inline-size: var(--sys-container-sidebar);
     block-size: 100%;
@@ -129,6 +130,11 @@
     border-start-start-radius: var(--control-radius-prominent);
     border-end-start-radius: var(--control-radius-prominent);
     transform: translateX(100%);
+  }
+  /* Right to left the trailing edge is the left one: the drawer waits
+     beyond it, and the logical margin and radii above already follow. */
+  .ui-sheet[data-placement='end'] .ui-sheet__surface:dir(rtl) {
+    transform: translateX(-100%);
   }
   .ui-sheet[data-placement='end'][data-presented] .ui-sheet__surface {
     transform: translateX(0);

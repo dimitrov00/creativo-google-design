@@ -102,12 +102,14 @@
   }
 
   /* WORDS ARE INK: the axis' days and the ticks' amounts in the caption
-     role, tabular, the tertiary ink — under the figures' secondary. */
+     role, tabular, the secondary ink — the figures' own. The tertiary read
+     2.85:1 on white (3.36:1 in dark) at 11 px: under the 4.5:1 a word
+     needs, and these words are how the plot is measured. */
   .ui-line-chart__axis-label,
   .ui-line-chart__tick-label {
     font: var(--sys-font-caption);
     font-variant-numeric: tabular-nums;
-    fill: var(--sys-color-tertiary-label);
+    fill: var(--sys-color-secondary-label);
   }
 
   .ui-line-chart__tick-label {
@@ -180,6 +182,15 @@
     cursor: crosshair;
     -webkit-user-select: none;
     user-select: none;
+  }
+
+  /* THE KEYBOARD'S SCRUB: a plot that can be read is one tab stop, ringed
+     in the system's ink when the keyboard lands on it — never for a
+     pointer. */
+  .ui-line-chart__drawing[data-scrubbable]:focus-visible {
+    outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);
+    outline-offset: var(--sys-focus-ring-offset);
+    border-radius: var(--control-radius-subtle);
   }
 
   .ui-line-chart__scrub-line {

@@ -54,12 +54,23 @@ const GLYPH_SCALES = {
  * `null` draws «—», never a fabricated 0 — and a dash reads as "dash", so
  * the owner then names it in words (`uiLabel`; a dev warning says so).
  *
- * `uiLabel` is the accessible NAME of the group; without it the name is
+ * `uiLabel` is the figure's accessible NAME; without it the name is
  * the value, the unit and the caption joined, computed from the inputs
  * and never from painted digits, so it is final from the first frame even
  * while a count-up runs. `uiCaption` is the visible small line
  * («за размяна»); `uiCaptionHidden` keeps it in the name and off the
  * screen, where the tile around it already says it.
+ *
+ * THE FIGURE LINE IS THE IMAGE (`role="img"` with that name, as the streak
+ * track's figure is): a reader lands on it and hears the one sentence,
+ * and an image's children are presentational, so the frames of a count-up
+ * are never read. The caption is in the name already and hidden; the
+ * accessory stands OUTSIDE the image and is read after it. The host used
+ * to be a `role="group"` named by `aria-label` over children that were
+ * all hidden — a group's name is only announced on entering its content,
+ * and there was none, so the figure was never said at all. A figure with
+ * nothing to say (no value, no caption, no label) is hidden instead: never
+ * an image without a name.
  *
  * The value never takes a sentiment colour — it is `currentColor`, so the
  * container decides (a paused card goes secondary). A `uiDelta` («+25»,
@@ -85,7 +96,12 @@ const GLYPH_SCALES = {
   selector: 'ui-metric',
   imports: [UiIcon],
   template: `
-    <span class="ui-metric__figure" aria-hidden="true">
+    <span
+      class="ui-metric__figure"
+      [attr.role]="accessibleName() ? 'img' : null"
+      [attr.aria-label]="accessibleName() || null"
+      [attr.aria-hidden]="accessibleName() ? null : 'true'"
+    >
       @if (uiIcon(); as icon) {
         <ui-icon
           class="ui-metric__glyph"
@@ -131,8 +147,6 @@ const GLYPH_SCALES = {
   encapsulation: ViewEncapsulation.None,
   host: {
     class: 'ui-metric',
-    role: 'group',
-    '[attr.aria-label]': 'accessibleName()',
     '[attr.data-control-size]': 'uiControlSize()',
     '[attr.data-alignment]': 'uiAlignment()',
     '[attr.data-empty]': "uiValue() === null ? '' : null",
@@ -157,7 +171,7 @@ export class UiMetric {
   readonly uiTrend = input<UiMetricTrend | null>(null);
   /** The client's own view only: count an integer value up from this figure. */
   readonly uiCountFrom = input<number | null>(null);
-  /** The accessible name; defaults to value + unit + caption. */
+  /** The figure's accessible name; defaults to value + unit + caption. */
   readonly uiLabel = input<string | null>(null);
   readonly uiControlSize = input<UiMetricControlSize>('regular');
   readonly uiAlignment = input<UiMetricAlignment>('leading');

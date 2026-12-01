@@ -1,89 +1,209 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { DOCUMENT } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  afterNextRender,
+  computed,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
-  UiFrameDirective,
+  UiInteractiveDirective,
   UiTextDirective,
 } from '@creativo/ui/modifiers';
+import { UiNotice } from '@creativo/ui/patterns';
+import { chapterPath, pathOfElement, placeOf } from '@showcase/catalog/catalog';
+import { ElementDocs } from '@showcase/catalog/element-docs.service';
+import type { UiChange, UiElementDoc } from '@showcase/catalog/ui-element-doc';
+import { ScApiTable } from './api-table';
+import { ScCode } from './code';
+import { ScInline } from './inline';
+import { ScSection } from './section';
+import { ScToc } from './toc';
+
+/** How far under the bar a heading counts as the one being read. */
+const READING_LINE = 140;
 
 /**
- * Spec-page shell — one shared frame for every showcase page: back link,
- * display title, projected lede ([scLede]) and a spacious section stack
- * (default projection). Keeps every page on the same 64rem column and the
- * same rhythm.
+ * The page frame — one shared shape for every showcase page: a breadcrumb,
+ * the title, the projected lede ([scLede]), the elements the page documents,
+ * the page's own sections (default projection), then what the catalogue
+ * knows without being told: each element's facts and API table, and the
+ * previous and next page. An «On this page» rail follows the reader.
+ *
+ * A page says nothing about where it lives: its route finds its entry in
+ * `catalog.ts`, and the entry names its elements.
  */
 @Component({
   selector: 'sc-page',
   imports: [
     RouterLink,
-    UiIcon,
-    UiStack,
+    ScApiTable,
+    ScCode,
+    ScInline,
+    ScSection,
     UiForegroundStyleDirective,
-    UiFrameDirective,
+    UiIcon,
+    UiInteractiveDirective,
+    UiNotice,
+    UiStack,
     UiTextDirective,
   ],
-  template: `
-    <ui-stack
-      uiSpacing="loose"
-      uiFrame
-      [uiFrameMaxWidth]="'64rem'"
-      uiPaddingVertical="comfortable"
-    >
-      <ui-stack uiSpacing="regular" uiAlignment="leading">
-        @if (scBack(); as back) {
-          <!-- Words are ink (the accent law): the back link is the
-               primary ink at weight 600, led by the orange chevron. -->
-          <a
-            [routerLink]="back"
-            uiText
-            uiFont="callout"
-            uiWeight="semibold"
-            uiForegroundStyle="primary"
-            class="sc-page__back"
-          >
-            <ui-icon uiName="nav.back" uiForegroundStyle="accent" />
-            {{ scBackLabel() }}
-          </a>
-        }
-        <ui-stack uiSpacing="tight">
-          <h1 uiText uiFont="extraLargeTitle">{{ scTitle() }}</h1>
-          <p
-            uiText
-            uiFont="body"
-            uiForegroundStyle="secondary"
-            class="sc-page__lede"
-          >
-            <ng-content select="[scLede]" />
-          </p>
-        </ui-stack>
-      </ui-stack>
-      <ui-stack uiSpacing="spacious">
-        <ng-content />
-      </ui-stack>
-    </ui-stack>
-  `,
-  styles: `
-    .sc-page__back {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--sys-space-tight);
-      min-block-size: var(--control-size-small);
-      text-decoration: none;
-    }
-    .sc-page__lede {
-      max-inline-size: 44rem;
-    }
-    .sc-page__lede code {
-      font: var(--sys-font-callout);
-      font-family: var(--sys-font-family-mono);
-    }
-  `,
+  providers: [ScToc],
+  templateUrl: './page.html',
+  styleUrl: './page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScPage {
   readonly scTitle = input.required<string>();
-  readonly scBack = input<string | null>('/controls');
-  readonly scBackLabel = input('All controls');
+  /**
+   * The elements to document, for a page the catalogue does not list (a
+   * reference entry). A listed page takes them from its catalogue entry.
+   */
+  readonly scElements = input<readonly string[] | null>(null);
+  /** The page in one sentence, when the catalogue has no line for it. */
+  readonly scAbstract = input<string | null>(null);
+  /** The line over the title, for a page the catalogue does not list. */
+  readonly scEyebrow = input<string | null>(null);
+  /** A wide page (an index of tiles) has no reading column and no rail. */
+  readonly scWide = input(false);
+
+  protected readonly toc = inject(ScToc);
+  private readonly docs = inject(ElementDocs);
+  private readonly document = inject(DOCUMENT);
+
+  private readonly path =
+    '/' +
+    inject(ActivatedRoute)
+      .snapshot.pathFromRoot.flatMap((route) => route.url)
+      .map((segment) => segment.path)
+      .join('/');
+
+  protected readonly place = placeOf(this.path);
+  protected readonly chapterPath = chapterPath;
+
+  protected readonly elements = computed<readonly UiElementDoc[]>(() => {
+    const names = this.scElements() ?? this.place?.entry.elements ?? [];
+    return names
+      .map((name) => this.docs.find(name))
+      .filter((doc): doc is UiElementDoc => doc !== null);
+  });
+
+  /** The element the page is first about: its facts stand in the rail. */
+  protected readonly primary = computed(() => this.elements()[0] ?? null);
+
+  /**
+   * The page in one sentence, set large under the title: the element's own
+   * `@uiPurpose`, or the catalogue's line for a page of no element.
+   */
+  protected readonly abstract = computed(
+    () =>
+      this.scAbstract() ??
+      this.primary()?.purpose ??
+      this.place?.entry.summary ??
+      null,
+  );
+
+  /** The entry points the page's elements are imported from. */
+  protected readonly libraries = computed(() => [
+    ...new Set(this.elements().map((element) => element.library)),
+  ]);
+
+  /**
+   * The elements to reach for instead, read out of each element's «not this
+   * when» note, without the page's own.
+   */
+  protected readonly related = computed(() => {
+    const own = this.elements();
+    const others: UiElementDoc[] = [];
+    for (const element of own) {
+      for (const other of this.docs.namedIn(element.notThis)) {
+        if (!own.includes(other) && !others.includes(other)) {
+          others.push(other);
+        }
+      }
+    }
+    return others.map((element) => ({
+      element,
+      path: pathOfElement(element.partOf ?? element.name),
+    }));
+  });
+
+  /** The page's elements' recent commits as one list, newest first. */
+  protected readonly changes = computed<readonly UiChange[]>(() => {
+    const seen = new Set<string>();
+    return this.elements()
+      .flatMap((element) => this.docs.changesOf(element))
+      .filter((change) => {
+        const key = `${change.date} ${change.subject}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      })
+      .sort((a, b) => b.date.localeCompare(a.date))
+      .slice(0, 8);
+  });
+
+  /** One import line per sub-library the page's elements come from. */
+  protected readonly imports = computed(() => {
+    const byLibrary = new Map<string, string[]>();
+    for (const element of this.elements()) {
+      const names = byLibrary.get(element.library) ?? [];
+      names.push(element.className);
+      byLibrary.set(element.library, names);
+    }
+    return [...byLibrary]
+      .map(
+        ([library, names]) =>
+          `import { ${names.join(', ')} } from '@creativo/ui/${library}';`,
+      )
+      .join('\n');
+  });
+
+  protected readonly showRail = computed(
+    () => !this.scWide() && this.toc.items().length > 1,
+  );
+
+  /** The section the reader is in: the last heading above the reading line. */
+  protected readonly current = signal<string | null>(null);
+
+  constructor() {
+    this.toc.route.set(this.path);
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const view = this.document.defaultView;
+      if (view === null) return;
+      const follow = () => {
+        let reading: string | null = null;
+        for (const item of this.toc.items()) {
+          const heading = this.document.getElementById(item.id());
+          if (heading === null) continue;
+          if (heading.getBoundingClientRect().top > READING_LINE) break;
+          reading = item.id();
+        }
+        this.current.set(reading ?? this.toc.items()[0]?.id() ?? null);
+      };
+      follow();
+      view.addEventListener('scroll', follow, { passive: true });
+      destroyRef.onDestroy(() => view.removeEventListener('scroll', follow));
+    });
+  }
+
+  protected partsOf(element: UiElementDoc): readonly UiElementDoc[] {
+    return this.docs.partsOf(element.name);
+  }
+
+  protected apiAnchor(element: UiElementDoc): string {
+    return `api-${element.name.toLowerCase()}`;
+  }
+
+  protected importOf(element: UiElementDoc): string {
+    return `import { ${element.className} } from '@creativo/ui/${element.library}';`;
+  }
 }

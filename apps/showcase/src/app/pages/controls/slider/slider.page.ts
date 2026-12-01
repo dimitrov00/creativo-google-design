@@ -9,16 +9,65 @@ import type { UiSliderMark } from '@creativo/ui/controls';
 import { UiStack } from '@creativo/ui/layout';
 import { UiTextDirective } from '@creativo/ui/modifiers';
 import { ScDemo } from '@showcase/shared/demo';
+import {
+  ScAnatomy,
+  type ScAnatomyMeasure,
+  type ScAnatomyPart,
+} from '@showcase/shared/anatomy';
+import { ScCaption } from '@showcase/shared/caption';
 import { ScPage } from '@showcase/shared/page';
+import { ScPractice } from '@showcase/shared/practice';
+import { ScSection } from '@showcase/shared/section';
 
 @Component({
   selector: 'cr-slider-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ScDemo, ScPage, UiAmountField, UiSlider, UiStack, UiTextDirective],
+  imports: [
+    ScCaption,
+    ScAnatomy,
+    ScDemo,
+    ScPage,
+    ScPractice,
+    ScSection,
+    UiAmountField,
+    UiSlider,
+    UiStack,
+    UiTextDirective,
+  ],
   templateUrl: './slider.page.html',
   styleUrl: './slider.page.css',
 })
 export class SliderPage {
+  /** The element's pieces, found on the live element by selector. */
+  protected readonly anatomyParts: readonly ScAnatomyPart[] = [
+    {
+      target: '.ui-slider__thumb',
+      label: 'Thumb',
+      note: 'What is dragged; the native range input sits underneath.',
+    },
+    {
+      target: '.ui-slider__ticks--lit',
+      label: 'Lit ticks',
+      note: 'The ruler up to the value, in the tint.',
+      at: 0.12,
+    },
+    {
+      target: '.ui-slider__ticks',
+      label: 'Ruler',
+      note: 'A tick every uiTickEvery, a taller one every uiMajorEvery.',
+      side: 'bottom',
+      at: 0.72,
+    },
+    {
+      target: '.ui-slider__marks',
+      label: 'Marks',
+      note: 'Worded stops under the ruler.',
+      side: 'bottom',
+      at: 0.25,
+    },
+  ];
+  protected readonly anatomyMeasures: readonly ScAnatomyMeasure[] = [];
+
   protected readonly percent = signal(15);
   protected readonly bill = 2800;
   protected readonly percentMarks: readonly UiSliderMark[] = [

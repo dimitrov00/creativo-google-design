@@ -1,21 +1,49 @@
 <sc-page scTitle="Sheet">
   <ng-container scLede>
-    <code>ui-sheet</code> ≙ SwiftUI <code>.sheet(isPresented:)</code> — a
-    headless modal surface: bottom sheet, centered dialog or end drawer.
-    Dismissal is only <em>requested</em> — Escape, a backdrop press or a Close
-    button fire <code>(uiOnDismiss)</code> and the owner flips
+    <code>ui-sheet</code> matches SwiftUI's <code>.sheet(isPresented:)</code>.
+    It is headless: a bottom sheet, centered dialog or end drawer. Dismissal is
+    only <em>requested</em>: Escape, a backdrop press or a Close button fire
+    <code>(uiOnDismiss)</code> and the owner flips
     <code>uiIsPresented</code> itself.
   </ng-container>
 
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Close the sheet from its owner.">
+        Dismissal is only requested. Escape, a backdrop press or a Close button
+        fire <code>(uiOnDismiss)</code>, and the owner flips
+        <code>uiIsPresented</code> itself.
+      </sc-practice>
+      <sc-practice scLead="Reach for a finished sheet in a feature.">
+        <code>ui-sheet</code> is headless. Features normally present
+        <code>ui-modal-sheet</code> for a form or
+        <code>ui-detail-sheet</code> for a record, and a yes or no question is
+        <code>ui-alert</code>.
+      </sc-practice>
+      <sc-practice scLead="Never host the sheet behaviour yourself.">
+        <code>uiSheetBehavior</code> is the scroll lock, the focus trap and the
+        dismissal a sheet surface shares. Present <code>ui-modal-sheet</code>,
+        which already carries it.
+      </sc-practice>
+      <sc-practice scLead="Ask for page sizing when the content needs room.">
+        <code>uiPresentationSizing="page"</code> is the wide surface for content
+        that needs a full working canvas instead of a compact dialog.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
+
   <sc-demo scTitle="Placement">
     <ng-container scAbout>
-      One button per <code>uiPlacement</code> — each opens the real overlay
-      (full-viewport scrim, scroll lock, focus trap). Dismiss via Escape, the
+      One button per <code>uiPlacement</code>. Each opens the real overlay
+      (full-viewport scrim, scroll lock, focus trap). Dismiss with Escape, the
       backdrop or the Close button.
     </ng-container>
-    <ui-flow uiSpacing="spacious" uiAlignment="trailing">
+    <sc-figures>
       @for (placement of placements; track placement) {
-      <ui-stack uiSpacing="tight" uiAlignment="leading">
+      <sc-figure
+        [scCaption]="placement | titlecase"
+        [scCode]="'uiPlacement=&quot;' + placement + '&quot;'"
+      >
         <button
           uiButton
           uiButtonStyle="strokedBorder"
@@ -23,12 +51,9 @@
         >
           Open {{ placement }}
         </button>
-        <p uiText [uiFont]="'caption'" class="sheet__mono">
-          uiPlacement={{ placement }}
-        </p>
-      </ui-stack>
+      </sc-figure>
       }
-    </ui-flow>
+    </sc-figures>
     @for (placement of placements; track placement) {
     <ui-sheet
       [uiIsPresented]="presented() === placement"
@@ -42,7 +67,7 @@
           backdrop press requests dismissal through
           <code>(uiOnDismiss)</code>.
         </p>
-        <p uiText [uiFont]="'caption'" class="sheet__mono">
+        <p scCaption>
           uiPlacement={{ placement }} · uiPresentationSizing=automatic
         </p>
         <button
@@ -59,22 +84,21 @@
 
   <sc-demo scTitle="Presentation sizing">
     <ng-container scAbout>
-      ≙ SwiftUI <code>.presentationSizing(.page)</code> — the wide set-piece
+      Matches SwiftUI's <code>.presentationSizing(.page)</code>: the wide
       surface for content that needs a full working canvas rather than a compact
       dialog.
     </ng-container>
-    <ui-stack uiSpacing="tight" uiAlignment="leading">
-      <button
-        uiButton
-        uiButtonStyle="strokedBorder"
-        (click)="presented.set('page')"
-      >
-        Open page sheet
-      </button>
-      <p uiText [uiFont]="'caption'" class="sheet__mono">
-        uiPresentationSizing=page
-      </p>
-    </ui-stack>
+    <sc-figures>
+      <sc-figure scCaption="Page" scCode='uiPresentationSizing="page"'>
+        <button
+          uiButton
+          uiButtonStyle="strokedBorder"
+          (click)="presented.set('page')"
+        >
+          Open page sheet
+        </button>
+      </sc-figure>
+    </sc-figures>
     <ui-sheet
       [uiIsPresented]="presented() === 'page'"
       uiPlacement="center"
@@ -83,13 +107,11 @@
     >
       <ui-stack uiSpacing="regular" uiAlignment="leading">
         <h3 uiText uiFont="title3">Page sheet</h3>
-        <p uiText uiFont="body" uiForegroundStyle="secondary">
+        <p uiText uiFont="body" uiForegroundStyle="secondary" data-sc-prose>
           The <code>page</code> sizing widens the surface into a set-piece —
           same modal behavior contract, more room to work.
         </p>
-        <p uiText [uiFont]="'caption'" class="sheet__mono">
-          uiPlacement=center · uiPresentationSizing=page
-        </p>
+        <p scCaption>uiPlacement=center · uiPresentationSizing=page</p>
         <button
           uiButton
           uiButtonStyle="borderedProminent"

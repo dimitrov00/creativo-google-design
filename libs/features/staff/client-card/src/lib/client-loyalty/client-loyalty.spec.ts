@@ -195,8 +195,10 @@ describe('lib-client-loyalty — Георги, every flag on, his next visit ope
     const pass = must(byId('rewards-pass'));
     expect(pass.tagName).toBe('UI-PASS-CARD');
     expect(pass).toBe(head.firstElementChild);
-    expect(pass.getAttribute('role')).toBe('group');
-    expect(pass.getAttribute('aria-label')).toBe(model.accessibleName);
+    // The pass's field is the image that carries the name (pass-card.ts).
+    const field = must(pass.querySelector('.ui-pass-card__field'));
+    expect(field.getAttribute('role')).toBe('img');
+    expect(field.getAttribute('aria-label')).toBe(model.accessibleName);
     expect(pass.hasAttribute('data-frozen')).toBe(false);
     expect(text(byId('rewards-pass-figure'))).toBe(model.figure);
     expect(text(pass.querySelector('.ui-pass-card__unit'))).toBe(model.unit);

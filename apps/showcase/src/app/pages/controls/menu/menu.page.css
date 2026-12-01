@@ -2,10 +2,6 @@
   display: block;
 }
 
-.menu__mono {
-  font-family: var(--sys-font-family-mono);
-}
-
 /* THE SAME MONTH AT THE SAME SIZE as the staff day pills draw it: the
    surface is what the grid fills, so the surface is where the width is
    said (date-pill.css). */

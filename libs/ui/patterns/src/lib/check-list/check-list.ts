@@ -80,6 +80,7 @@ export type UiCheckState = (typeof UiCheckState)[keyof typeof UiCheckState];
         uiInteractive
         [disabled]="uiDisabled()"
         [attr.aria-checked]="ariaChecked(allState())"
+        [attr.aria-invalid]="uiInvalid() || null"
         [attr.data-testid]="uiAllTestId() ?? null"
         (click)="toggleAll()"
       >
@@ -111,6 +112,7 @@ export type UiCheckState = (typeof UiCheckState)[keyof typeof UiCheckState];
           [disabled]="uiDisabled()"
           [style.--ui-check-order]="index"
           [attr.aria-checked]="chosen().has(option.id)"
+          [attr.aria-invalid]="uiInvalid() || null"
           [attr.data-testid]="option.testId ?? null"
           (click)="toggle(option.id)"
         >
@@ -156,7 +158,12 @@ export class UiCheckList {
   readonly uiSummary = input<string | null>(null);
   readonly uiAllTestId = input<string | null>(null);
   readonly uiDisabled = input(false, { transform: booleanAttribute });
-  /** Nothing is chosen where something must be: the empty rings say so. */
+  /**
+   * Nothing is chosen where something must be: the empty rings say so, in
+   * red, and every box says it to assistive tech (`aria-invalid`, from this
+   * one input — the `data-invalid` on the host is only the red's hook). The
+   * sentence that says WHAT is owed is the consumer's, beside the list.
+   */
   readonly uiInvalid = input(false, { transform: booleanAttribute });
 
   /** The chosen ids, in the options' order. */

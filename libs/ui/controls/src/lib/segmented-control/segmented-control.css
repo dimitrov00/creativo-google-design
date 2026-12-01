@@ -8,6 +8,8 @@
     /* The gap between the track's edge and the thumb — 2px at the small
        rung (UIKit's), roomier at the regular one. */
     --ui-segmented-inset: 2px;
+    /* The rung the track stands on, for the segments' target below. */
+    --ui-segmented-size: var(--control-size-small);
     display: inline-flex;
     box-sizing: border-box;
     max-inline-size: 100%;
@@ -16,6 +18,7 @@
 
   .ui-segmented-control[data-control-size='regular'] {
     --ui-segmented-inset: 4px;
+    --ui-segmented-size: var(--control-size-regular);
   }
 
   .ui-segmented-control__track {
@@ -128,6 +131,25 @@
 
   .ui-segmented-control__segment[data-selected] {
     font-weight: 600;
+  }
+
+  /* The 44 floor is a TARGET, never paint: a segment shows the track less
+     its inset (32 at the small rung, 36 at the regular one) and the slop
+     above and below it makes up the difference, past the track's own edge.
+     Nothing is added on the inline axis, so two neighbours' targets never
+     overlap. `::before`, because `::after` is the state layer this control
+     switches off below. */
+  .ui-segmented-control__segment::before {
+    content: '';
+    position: absolute;
+    inset: calc(
+        (
+            var(--ui-segmented-size) - 2 * var(--ui-segmented-inset) -
+              var(--control-size-regular)
+          ) /
+          2
+      )
+      0;
   }
 
   /* NO STATE LAYER on a segment (owner, 2026-11-27). The shared hover and

@@ -1,97 +1,115 @@
 <sc-page scTitle="Metric">
   <ng-container scLede>
-    <code>ui-metric</code> — one labelled quantity read at a glance: glyph,
-    value, unit and delta on one baseline, the visible
-    <code>uiCaption</code> under it, and an accessory slot for a meter that
-    belongs to the figure. The value arrives formatted; <code>uiLabel</code> is
-    the group's accessible name (by default value + unit + caption). All spans,
-    so it sits inside a <code>button[uiCard]</code>.
+    The glyph, value, unit and delta share one baseline, with the visible
+    <code>uiCaption</code> under them and an accessory slot for a meter that
+    belongs to the figure. The value arrives formatted, and
+    <code>uiLabel</code> is the accessible name of the figure line, which is
+    read as one image (by default value + unit + caption).
+    <code>ui-metric</code> is all spans, so it sits inside a
+    <code>button[uiCard]</code>.
   </ng-container>
+
+  <sc-anatomy
+    scHero
+    [scParts]="anatomyParts"
+    [scMeasures]="anatomyMeasures"
+    [scZoom]="2"
+  >
+    <ui-metric
+      uiIcon="loyalty.points"
+      uiValue="308"
+      uiUnit="pts"
+      uiCaption="to redeem"
+    />
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Pass the value already formatted.">
+        The value arrives formatted, in the locale's grouping. The metric never
+        formats a number, except the in-between frames of a count-up.
+      </sc-practice>
+      <sc-practice scLead="Name a missing value in words.">
+        <code>null</code> draws «—», never a made-up 0. A dash reads as "dash",
+        so the owner names it in <code>uiLabel</code>.
+      </sc-practice>
+      <sc-practice scLead="Keep extraLarge for the one figure a page is about.">
+        At most one <code>extraLarge</code> per screen, never a tile in a grid.
+      </sc-practice>
+      <sc-practice
+        scLead="Reach for ui-gauge when the value is drawn against a maximum."
+      >
+        A ring or a bar against a maximum is <code>ui-gauge</code>.
+        <code>ui-metric</code> prints the figure and never meters it.
+      </sc-practice>
+      <sc-do-dont
+        scDo="Pass null and name the dash in uiLabel."
+        scDont="Print a made-up 0 for a value that is not known."
+      >
+        <ng-container scDoSample>
+          <ui-metric
+            [uiValue]="null"
+            uiCaption="интервал"
+            uiLabel="Интервал: няма данни"
+          />
+        </ng-container>
+        <ng-container scDontSample>
+          <ui-metric uiValue="0" uiCaption="интервал" />
+        </ng-container>
+      </sc-do-dont>
+    </ui-stack>
+  </sc-section>
 
   <sc-demo scTitle="Sizes">
     <ng-container scAbout>
-      Three rungs. <code>regular</code>: value title3 20/600, unit subheadline,
-      caption caption — a tile. <code>large</code>: value title 28/700, unit
-      callout, caption footnote — a page's summary. <code>extraLarge</code>:
-      value largeTitle 36/800, unit title3 20/600 in the quiet ink, caption
-      callout — the one figure a page is about. The glyph snaps to the 20 / 24 /
-      24 rung (the icon ladder ends at 24).
+      Three sizes. <code>regular</code> is a tile: value title3 20/600, unit
+      subheadline, caption caption. <code>large</code> is a page's summary:
+      value title 28/700, unit callout, caption footnote.
+      <code>extraLarge</code> is a page's one figure: value largeTitle 36/800,
+      unit title3 20/600 in the quiet ink, caption callout. The glyph snaps to
+      the 20 / 24 / 24 rung (the icon ladder ends at 24).
     </ng-container>
-    <ui-stack uiSpacing="comfortable" uiAlignment="leading">
-      <ui-flow uiSpacing="loose" uiAlignment="leading">
-        <ui-stack uiSpacing="compact" uiAlignment="leading">
-          <ui-metric
-            uiIcon="loyalty.points"
-            uiValue="308"
-            uiUnit="т."
-            uiCaption="за размяна"
-          />
-          <p
-            uiText
-            [uiFont]="'caption'"
-            uiForegroundStyle="secondary"
-            class="metric__mono"
-          >
-            uiControlSize=regular
-          </p>
-        </ui-stack>
-        <ui-stack uiSpacing="compact" uiAlignment="leading">
-          <ui-metric
-            uiIcon="loyalty.points"
-            uiValue="12 450"
-            uiUnit="т."
-            uiCaption="за размяна"
-            uiControlSize="large"
-          />
-          <p
-            uiText
-            [uiFont]="'caption'"
-            uiForegroundStyle="secondary"
-            class="metric__mono"
-          >
-            uiControlSize=large
-          </p>
-        </ui-stack>
-        <ui-stack uiSpacing="compact" uiAlignment="leading">
-          <ui-metric
-            uiValue="23"
-            uiUnit="от 25"
-            uiCaption="посещения с фейд"
-            uiControlSize="extraLarge"
-            data-testid="metric-rung-extra-large"
-          />
-          <p
-            uiText
-            [uiFont]="'caption'"
-            uiForegroundStyle="secondary"
-            class="metric__mono"
-          >
-            uiControlSize=extraLarge
-          </p>
-        </ui-stack>
-      </ui-flow>
-      <ui-stack uiSpacing="compact" uiAlignment="leading">
+    <sc-figures>
+      <sc-figure scCaption="Regular" scCode='uiControlSize="regular"'>
+        <ui-metric
+          uiIcon="loyalty.points"
+          uiValue="308"
+          uiUnit="т."
+          uiCaption="за размяна"
+        />
+      </sc-figure>
+      <sc-figure scCaption="Large" scCode='uiControlSize="large"'>
+        <ui-metric
+          uiIcon="loyalty.points"
+          uiValue="12 450"
+          uiUnit="т."
+          uiCaption="за размяна"
+          uiControlSize="large"
+        />
+      </sc-figure>
+      <sc-figure scCaption="Extra large" scCode='uiControlSize="extraLarge"'>
+        <ui-metric
+          uiValue="23"
+          uiUnit="от 25"
+          uiCaption="посещения с фейд"
+          uiControlSize="extraLarge"
+          data-testid="metric-rung-extra-large"
+        />
+      </sc-figure>
+      <sc-figure scCaption="Centred" scCode='uiAlignment="center"'>
         <ui-metric uiValue="24" uiCaption="посещения" uiAlignment="center" />
-        <p
-          uiText
-          [uiFont]="'caption'"
-          uiForegroundStyle="secondary"
-          class="metric__mono"
-        >
-          uiAlignment=center
-        </p>
-      </ui-stack>
-    </ui-stack>
+      </sc-figure>
+    </sc-figures>
   </sc-demo>
 
   <sc-demo scTitle="The page's figure (extraLarge)">
     <ng-container scAbout>
-      The medal page's progress card, the only place the count is printed: an
-      elevated card, padding 24, the metric and ONE line under it. The figure is
-      primary ink at 36/800, «от 25» the same phrase a tone quieter, the caption
-      says what is counted. The figure never takes the accent: colour is the
-      ring's, on the hero above. At most one <code>extraLarge</code>
-      per screen, never a tile in a grid.
+      Only the medal page's progress card prints the count: an elevated card,
+      padding 24, the metric and one line under it. The figure is primary ink at
+      36/800, «от 25» the same phrase a tone quieter, and the caption says what
+      is counted. The figure never takes the accent: colour is the ring's, on
+      the hero above. At most one <code>extraLarge</code> per screen, never a
+      tile in a grid.
     </ng-container>
     <ui-stack
       uiSpacing="regular"
@@ -146,10 +164,10 @@
 
   <sc-demo scTitle="extraLarge: the states of the figure">
     <ng-container scAbout>
-      Each card is a page's one figure in another state; a page draws one of
-      them. Not started: «0 от 3», a real zero, because the count is known.
-      Complete: the last threshold with no unit. No value: «—», and the fact
-      named in words.
+      Each card is a page's one figure in another state; a page draws one. Not
+      started is «0 от 3», a real zero, because the count is known. Complete is
+      the last threshold with no unit. No value is «—», with the fact named in
+      words.
     </ng-container>
     <ui-stack
       uiSpacing="regular"
@@ -208,10 +226,10 @@
   <sc-demo scTitle="extraLarge: every part">
     <ng-container scAbout>
       The glyph (24, the icon ladder's top), a grouped figure, the unit and a
-      live delta on ONE baseline. The delta wears the unit's role and the quiet
-      ink; its sign tells it apart. Where the card is narrower than the line,
-      the line breaks between its parts and the rest drops under the figure:
-      nothing is cut and nothing leaves the card (the second card is a half
+      live delta share one baseline. The delta wears the unit's role and the
+      quiet ink, and its sign tells it apart. Where the card is narrower than
+      the line, the line breaks between its parts and the rest drops under the
+      figure: nothing is cut or leaves the card (the second card is a half
       column).
     </ng-container>
     <ui-stack
@@ -275,8 +293,8 @@
 
   <sc-demo scTitle="Counters on muted tiles">
     <ng-container scAbout>
-      The history's stats band: neutral counters. The value never takes a
-      sentiment colour — no-shows are never red.
+      The history's stats band has neutral counters. The value never takes a
+      sentiment colour: no-shows are never red.
     </ng-container>
     <ui-grid [uiColumns]="3" uiSpacing="compact" class="metric__column">
       <ui-card uiTone="muted" uiPadding="regular">
@@ -307,7 +325,7 @@
   <sc-demo scTitle="A hidden caption and an accessory">
     <ng-container scAbout>
       <code>uiCaptionHidden</code> keeps the caption in the name where the tile
-      already says it; <code>[uiMetricAccessory]</code> carries the meter that
+      already says it. <code>[uiMetricAccessory]</code> carries the meter that
       belongs to the figure.
     </ng-container>
     <button
@@ -343,7 +361,7 @@
 
   <sc-demo scTitle="A live change">
     <ng-container scAbout>
-      A rise re-enters the value and raises its delta; a fall swaps in place,
+      A rise re-enters the value and raises its delta. A fall swaps in place,
       silently, and its «−» stays on screen. Nothing moves on the first frame.
     </ng-container>
     <ui-stack uiSpacing="regular" uiAlignment="leading">

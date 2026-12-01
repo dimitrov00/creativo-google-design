@@ -52,6 +52,25 @@ export type AnalyticsRingSegmentVm = {
 export type AnalyticsLineSeriesVm = {
   readonly values: readonly (number | null)[];
   readonly tone: number;
+  /** The member's name («Център»): its column's head in the chart's table. */
+  readonly label: string;
+  /** «28,00 €» per point, `''` where the line has none: the column itself. */
+  readonly valueText: readonly string[];
+};
+
+/**
+ * A point of the screen's line: the axis word, the figures, and the point's
+ * whole name («понеделник, 14 септември») for where it is read and not
+ * drawn. The axis prints a word for a few points of a long period only.
+ */
+export type AnalyticsCardLinePointVm = AnalyticsLinePointVm & {
+  readonly name: string;
+};
+
+/** The comparison period as a column of the chart's table. */
+export type AnalyticsLineComparisonVm = {
+  readonly label: string;
+  readonly values: readonly string[];
 };
 
 /** A toggle picking whether a location's line is drawn — a chip with its tone's dot. */
@@ -67,7 +86,13 @@ export type AnalyticsLocationPickVm = {
 export type AnalyticsCardChartVm =
   | {
       readonly chartView: typeof AnalyticsChartView.Line;
-      readonly points: readonly AnalyticsLinePointVm[];
+      readonly points: readonly AnalyticsCardLinePointVm[];
+      /** «Ден» · «Месец» — the head of the table's first column. */
+      readonly pointLabel: string;
+      /** «този период» — the head of this period's column. */
+      readonly valueLabel: string;
+      /** The previous period in words; `null` when no point has one worded. */
+      readonly comparisonText: AnalyticsLineComparisonVm | null;
       readonly average: number | null;
       readonly valueText: readonly string[];
       readonly averageText: string | null;

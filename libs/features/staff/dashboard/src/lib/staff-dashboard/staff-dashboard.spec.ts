@@ -5248,9 +5248,12 @@ describe('StaffDashboard', () => {
     // own — the shop's sentence («Тези услуги не се комбинират.») is what
     // the running app shows, verified live. No undo on offer, only the
     // dismiss.
-    expect(toast()?.querySelector('[role="status"]')?.textContent?.trim()).toBe(
-      'BOOKING_CALL_FAILED',
-    );
+    // The sentence is read off its own element: the toast's live region is
+    // its host now, there from the first render, and holds the whole pill.
+    expect(toast()?.getAttribute('role')).toBe('status');
+    expect(
+      toast()?.querySelector('.ui-toast__label')?.textContent?.trim(),
+    ).toBe('BOOKING_CALL_FAILED');
     expect(toast()?.querySelectorAll('button').length).toBe(1);
     expect(component.undo()).toBeNull();
     expect(component.visitSheetRow()?.appointmentId).toBe(row.appointmentId);
@@ -5326,6 +5329,8 @@ describe('StaffDashboard', () => {
       expect(
         toast()?.querySelector('.ui-toast__label')?.textContent?.trim(),
       ).toBe('BOOKING_CALL_FAILED');
+      // A refusal that carries its call's reference interrupts.
+      expect(toast()?.getAttribute('role')).toBe('alert');
       const line = toast()?.querySelector<HTMLButtonElement>(
         'ui-reference .ui-reference__line',
       );
@@ -5414,7 +5419,7 @@ describe('StaffDashboard', () => {
     fixture.detectChanges();
     expect(
       host()
-        .querySelector('[data-testid="staff-toast"] [role="status"]')
+        .querySelector('[data-testid="staff-toast"] .ui-toast__label')
         ?.textContent?.trim(),
     ).toBe('Един човек не може да е на два стола.');
 

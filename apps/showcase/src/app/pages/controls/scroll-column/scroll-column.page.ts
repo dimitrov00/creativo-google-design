@@ -4,7 +4,10 @@ import type { UiScrollColumnSnap } from '@creativo/ui/layout';
 import { UiCard } from '@creativo/ui/patterns';
 import { UiTextDirective } from '@creativo/ui/modifiers';
 import { ScDemo } from '@showcase/shared/demo';
+import { ScCaption } from '@showcase/shared/caption';
 import { ScPage } from '@showcase/shared/page';
+import { ScPractice } from '@showcase/shared/practice';
+import { ScSection } from '@showcase/shared/section';
 
 interface ListCard {
   readonly title: string;
@@ -14,7 +17,17 @@ interface ListCard {
 @Component({
   selector: 'cr-scroll-column-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ScDemo, ScPage, UiCard, UiScrollColumn, UiStack, UiTextDirective],
+  imports: [
+    ScCaption,
+    ScDemo,
+    ScPage,
+    ScPractice,
+    ScSection,
+    UiCard,
+    UiScrollColumn,
+    UiStack,
+    UiTextDirective,
+  ],
   templateUrl: './scroll-column.page.html',
   styleUrl: './scroll-column.page.css',
 })

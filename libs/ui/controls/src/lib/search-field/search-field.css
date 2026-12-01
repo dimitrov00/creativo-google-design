@@ -1,5 +1,11 @@
 @layer sys-components {
   .ui-search-field {
+    /* What the small rung lacks of the 44 floor, either side, as an inset:
+       the reach of everything a field with tokens holds (below). */
+    --ui-search-field-slop: calc(
+      (var(--control-size-small) - var(--control-size-regular)) / 2
+    );
+
     display: block;
     /* The dropdown hangs from the field (a pinned band is sticky, which
        anchors it as well). */
@@ -224,7 +230,14 @@
     flex: 1 1 4em;
     inline-size: auto;
     min-inline-size: 4em;
-    min-block-size: calc(var(--control-size-small));
+    /* The 44 floor is a TARGET, never paint. The run takes a row at the
+       chips' rung (36) and answers across the frame's own block padding
+       above and below it: bare here, it paints nothing, so its box is the
+       regular control tall and the negative margin hands the difference
+       back to the row. An input takes no pseudo-element; this is the same
+       reach by its own box. */
+    min-block-size: var(--control-size-regular);
+    margin-block: var(--ui-search-field-slop);
     padding-inline: 0;
     border: 0;
     border-radius: 0;
@@ -240,11 +253,20 @@
     margin-inline: 0;
   }
 
-  /* The clear rides the chips' rung, so one row stays the regular field. */
+  /* The clear rides the chips' rung, so one row stays the regular field.
+     It shows that rung and answers at the regular one: the slop around it
+     stays inside the frame's padding. */
   .ui-search-field[data-has-tokens] .ui-search-field__clear {
+    position: relative;
     margin-inline-start: auto;
     inline-size: var(--control-size-small);
     block-size: var(--control-size-small);
+  }
+
+  .ui-search-field[data-has-tokens] .ui-search-field__clear::before {
+    content: '';
+    position: absolute;
+    inset: var(--ui-search-field-slop);
   }
 
   /* THE TOKEN (2026-11-04) — a key and its value, ≙ GitLab's filtered-search
@@ -256,6 +278,7 @@
      One capsule, the two halves a hairline apart. No ✕: the token is one
      button that opens its values, where removing lives. */
   .ui-search-field__token {
+    position: relative;
     flex: none;
     display: inline-flex;
     align-items: stretch;
@@ -273,6 +296,15 @@
     font: var(--sys-font-subheadline);
     font-weight: 600;
     cursor: pointer;
+  }
+
+  /* The token shows the small rung and answers across the frame's block
+     padding, to the 44 floor. Nothing is added on the inline axis, where
+     the next token stands a tight gap away. */
+  .ui-search-field__token::before {
+    content: '';
+    position: absolute;
+    inset: var(--ui-search-field-slop) 0;
   }
 
   .ui-search-field__token-key,

@@ -1,7 +1,7 @@
 <svg
   #drawing
   class="ui-bar-chart__drawing"
-  role="group"
+  [attr.role]="drawingRole()"
   [attr.aria-label]="uiLabel()"
   [attr.viewBox]="viewBox()"
   [attr.data-labels]="hasLabels() ? '' : null"
@@ -59,11 +59,17 @@
     [attr.y2]="baselineY"
   />
   } @for (mark of marks(); track mark.index; let position = $index) {
+  <!-- A BAR: a button where the chart can be picked from (named by the
+       chart when it has no words of its own: a button always says
+       something); else an image named by its own words, or nothing at all
+       to a reader when it has none — the drawing's name has said it. -->
   <g
     class="ui-bar-chart__bar"
-    role="button"
+    [attr.role]="uiPickable() ? 'button' : mark.name === null ? null : 'img'"
     [attr.tabindex]="tabIndex(position)"
-    [attr.aria-label]="mark.name"
+    [attr.aria-label]="mark.name ?? (uiPickable() ? uiLabel() : null)"
+    [attr.aria-hidden]="!uiPickable() && mark.name === null ? 'true' : null"
+    [attr.data-pickable]="uiPickable() ? '' : null"
     [attr.data-index]="mark.index"
     [attr.data-highlight]="mark.highlight ? '' : null"
     [attr.data-scrubbed]="scrubIndex() === mark.index ? '' : null"

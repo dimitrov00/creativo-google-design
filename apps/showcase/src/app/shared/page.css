@@ -1,0 +1,434 @@
+/* THE DOCUMENTATION'S READING SCALE is not one of the product's text roles:
+   a page here is read like Apple's HIG pages (title 48, abstract 28, prose
+   17/25, a 21 subhead), larger and calmer than any screen of the app. These
+   few declarations are that scale; everything else on the site takes the
+   `--sys-font-*` roles. */
+:host {
+  display: block;
+
+  /* The reading scale of a documentation page: larger and calmer than the
+     product's own, after the HIG's (48 / 28 / 32 / 17 on a 740px column). */
+  --sc-column: 46.25rem;
+  --sc-font-prose: 400 1.0625rem/1.5 var(--sys-font-family-text);
+}
+
+/* The reading column and its rail, centred together in the page's room. */
+.sc-page {
+  display: grid;
+  grid-template-columns: minmax(0, var(--sc-column));
+  justify-content: center;
+  column-gap: var(--sys-space-spacious);
+}
+
+.sc-page[data-wide] {
+  grid-template-columns: minmax(0, 66rem);
+}
+
+@media (min-width: 80rem) {
+  .sc-page:not([data-wide]) {
+    grid-template-columns: minmax(0, var(--sc-column)) 11.5rem;
+  }
+}
+
+.sc-page__main {
+  min-inline-size: 0;
+}
+
+.sc-page__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sys-space-compact);
+}
+
+.sc-page__crumbs {
+  display: flex;
+  align-items: center;
+  gap: var(--sys-space-tight);
+}
+
+.sc-page__crumb {
+  text-decoration: none;
+}
+
+.sc-page__crumb:hover {
+  color: var(--sys-color-foreground);
+}
+
+.sc-page__crumb-mark {
+  /* 14 on the page's 15. */
+  font-size: 0.9333em;
+}
+
+.sc-page__title {
+  margin: 0;
+  /* stylelint-disable-next-line declaration-property-value-allowed-list -- the documentation's reading scale (see the head of this file) */
+  font: 800 clamp(2.25rem, 6vw, 3rem) / 1.08 var(--sys-font-family-display);
+  font-variant-numeric: tabular-nums;
+  /* stylelint-disable-next-line declaration-property-value-allowed-list -- the documentation's reading scale (see the head of this file) */
+  letter-spacing: -0.01em;
+}
+
+/* The page in one sentence: large, in the ink, at the text weight. */
+.sc-page__abstract {
+  margin: var(--sys-space-compact) 0 0;
+  /* stylelint-disable-next-line declaration-property-value-allowed-list -- the documentation's reading scale (see the head of this file) */
+  font: 400 clamp(1.25rem, 3.2vw, 1.75rem) / 1.2 var(--sys-font-family-text);
+  font-variant-numeric: tabular-nums;
+  color: var(--sys-color-foreground);
+  text-wrap: pretty;
+}
+
+.sc-page__hero {
+  margin-block-start: var(--sys-space-loose);
+}
+
+.sc-page__hero:empty {
+  display: none;
+}
+
+/* The page's own opening words: prose, after the hero. */
+.sc-page__lede {
+  margin: var(--sys-space-loose) 0 0;
+  /* stylelint-disable-next-line declaration-property-value-allowed-list -- the documentation's reading scale (see the head of this file) */
+  font: var(--sc-font-prose);
+  font-variant-numeric: tabular-nums;
+  color: var(--sys-color-foreground);
+}
+
+.sc-page__lede:empty {
+  display: none;
+}
+
+.sc-page__lede code,
+.sc-page__sheet code,
+.sc-page__facts code,
+.sc-page__part {
+  font-family: var(--sys-font-family-mono);
+  font-size: 0.92em;
+}
+
+.sc-page__lede code {
+  padding: 0.1em 0.35em;
+  border-radius: 0.375rem;
+  background: var(--sys-color-fill);
+  color: var(--sys-color-foreground);
+}
+
+.sc-page__sections {
+  margin-block-start: var(--sys-space-spacious);
+}
+
+/* The element's facts as a sheet of label and value rows. */
+.sc-page__sheet {
+  display: grid;
+  margin: 0;
+  border: 1px solid var(--sys-color-separator);
+  border-radius: var(--control-radius-prominent);
+  background: var(--sys-color-surface);
+}
+
+.sc-page__sheet > div {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: var(--sys-space-regular);
+  padding: var(--sys-space-compact) var(--sys-space-regular);
+  border-block-end: 1px solid var(--sys-color-separator);
+}
+
+.sc-page__sheet > div:last-child {
+  border-block-end: 0;
+}
+
+.sc-page__sheet dt {
+  font: var(--sys-font-footnote);
+  font-variant-numeric: tabular-nums;
+  color: var(--sys-color-secondary-label);
+  padding-block-start: 0.125rem;
+}
+
+.sc-page__sheet dd {
+  margin: 0;
+  font: var(--sys-font-callout);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* Resources: where to go from here, as the HIG closes a page. */
+.sc-page__resources {
+  display: grid;
+  gap: var(--sys-space-loose);
+}
+
+.sc-page__subhead {
+  margin: 0 0 var(--sys-space-compact);
+  /* stylelint-disable-next-line declaration-property-value-allowed-list -- the documentation's reading scale (see the head of this file) */
+  font: 700 1.3125rem/1.2 var(--sys-font-family-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-page__links {
+  display: grid;
+  gap: var(--sys-space-regular);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  /* stylelint-disable-next-line declaration-property-value-allowed-list -- the documentation's reading scale (see the head of this file) */
+  font: var(--sc-font-prose);
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-page__links li {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.sc-page__links code {
+  font-family: var(--sys-font-family-mono);
+  font-size: 0.92em;
+}
+
+/* A link in prose: the ink around it, on the accent as a rule under it. */
+.sc-page__link {
+  justify-self: start;
+  color: var(--sys-color-foreground);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--sys-color-accent);
+  text-decoration-thickness: var(--sys-stroke-mark);
+  text-underline-offset: 0.2em;
+}
+
+.sc-page__link-note {
+  font: var(--sys-font-callout);
+  font-variant-numeric: tabular-nums;
+  color: var(--sys-color-secondary-label);
+}
+
+.sc-page__source {
+  overflow-wrap: anywhere;
+}
+
+/* The change log: dates and what changed, under hairlines. */
+.sc-page__log {
+  overflow-x: auto;
+}
+
+.sc-page__log table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font: var(--sys-font-callout);
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-page__log th,
+.sc-page__log td {
+  padding: var(--sys-space-compact) var(--sys-space-regular)
+    var(--sys-space-compact) 0;
+  text-align: start;
+  vertical-align: top;
+  border-block-end: 1px solid var(--sys-color-separator);
+}
+
+.sc-page__log th {
+  font: var(--sys-font-footnote);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  border-block-end-color: var(--sys-color-foreground);
+}
+
+.sc-page__log td {
+  color: var(--sys-color-secondary-label);
+}
+
+.sc-page__log-date {
+  white-space: nowrap;
+  inline-size: 8rem;
+}
+
+.sc-page__pager {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sys-space-regular);
+  margin-block-start: var(--sys-space-section);
+  padding-block-start: var(--sys-space-loose);
+  border-block-start: 1px solid var(--sys-color-separator);
+}
+
+.sc-page__turn {
+  display: grid;
+  gap: 0.125rem;
+  padding: var(--sys-space-regular);
+  border: 1px solid var(--sys-color-separator);
+  border-radius: var(--control-radius-prominent);
+  color: var(--sys-color-foreground);
+  text-decoration: none;
+}
+
+.sc-page__turn[data-direction='next'] {
+  text-align: end;
+}
+
+/* The rail stays beside the reader down the page. */
+.sc-page__rail {
+  display: none;
+}
+
+@media (min-width: 80rem) {
+  .sc-page__rail {
+    display: block;
+    position: sticky;
+    inset-block-start: calc(var(--sc-top-bar) + var(--sys-space-loose));
+    align-self: start;
+    max-block-size: calc(100dvh - var(--sc-top-bar) - 4rem);
+    overflow-y: auto;
+  }
+}
+
+/* What the page is, at the head of the rail: where it is imported from and
+   what it stands for in SwiftUI. */
+.sc-page__facts {
+  display: grid;
+  gap: var(--sys-space-regular);
+  margin: 0 0 var(--sys-space-comfortable);
+  padding-block-end: var(--sys-space-comfortable);
+  border-block-end: 1px solid var(--sys-color-separator);
+}
+
+.sc-page__facts dt {
+  margin-block-end: 0.125rem;
+  font: var(--sys-font-footnote);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--sys-color-foreground);
+}
+
+.sc-page__facts dd {
+  margin: 0;
+  font: var(--sys-font-footnote);
+  font-variant-numeric: tabular-nums;
+  color: var(--sys-color-secondary-label);
+  overflow-wrap: anywhere;
+}
+
+.sc-page__fact-link {
+  /* A page that documents several elements lists one link a line; at the
+     text's own height they stood 18 points apart, under WCAG 2.5.8's 24. */
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 1.5rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.sc-page__fact-link:hover {
+  color: var(--sys-color-foreground);
+}
+
+.sc-page__rail-title {
+  margin: 0 0 var(--sys-space-compact);
+  font: var(--sys-font-footnote);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-page__rail-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-inline-start: 1px solid var(--sys-color-separator);
+}
+
+/* The section being read wears the ink; the rest wait in grey. */
+.sc-page__rail-link {
+  display: block;
+  margin-inline-start: -1px;
+  padding: 0.25rem var(--sys-space-compact) 0.25rem var(--sys-space-regular);
+  border-inline-start: 1px solid transparent;
+  font: var(--sys-font-footnote);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--sys-color-secondary-label);
+  text-decoration: none;
+}
+
+.sc-page__rail-link:hover {
+  color: var(--sys-color-foreground);
+}
+
+.sc-page__rail-link[aria-current] {
+  color: var(--sys-color-foreground);
+  border-inline-start-color: var(--sys-color-foreground);
+}
+
+/* «On this page», folded under the lede where the rail has no room: the
+   same list, one tap away, on a tablet and a phone. */
+.sc-page__contents {
+  margin-block-end: var(--sys-space-loose);
+  border-block: 1px solid var(--sys-color-separator);
+}
+
+.sc-page__contents-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: var(--control-size-regular);
+  font: var(--sys-font-callout);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  list-style: none;
+  cursor: pointer;
+}
+
+.sc-page__contents-title::-webkit-details-marker {
+  display: none;
+}
+
+.sc-page__contents-title:focus-visible {
+  outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);
+  outline-offset: var(--sys-focus-ring-offset);
+}
+
+.sc-page__contents-mark {
+  color: var(--sys-color-secondary-label);
+  rotate: 90deg;
+  transition: rotate var(--sys-motion-duration-regular)
+    var(--sys-motion-ease-standard);
+}
+
+.sc-page__contents[open] .sc-page__contents-mark {
+  rotate: -90deg;
+}
+
+.sc-page__contents-list {
+  display: grid;
+  margin: 0 0 var(--sys-space-compact);
+  padding: 0;
+  list-style: none;
+}
+
+.sc-page__contents-link {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--control-size-regular);
+  font: var(--sys-font-callout);
+  font-variant-numeric: tabular-nums;
+  color: var(--sys-color-secondary-label);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .sc-page__contents-link:hover {
+    color: var(--sys-color-foreground);
+  }
+}
+
+.sc-page__contents-link:active {
+  color: var(--sys-color-foreground);
+}
+
+@media (min-width: 80rem) {
+  .sc-page__contents {
+    display: none;
+  }
+}

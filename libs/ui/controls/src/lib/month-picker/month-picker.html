@@ -2,9 +2,24 @@
      chosen day — browsing is not choosing. APPLE'S INLINE PICKER (owner,
      2026-09-24): the month is the head's title, bold at the headline tier,
      and the steps are the tint — the two things in the head that ANSWER a
-     tap wear the colour that says so (HIG: tint marks interactivity). -->
+     tap wear the colour that says so (HIG: tint marks interactivity).
+
+     The title is a polite live region: it is the only thing that says
+     where a step, or a key that crossed the month's edge, has landed, and
+     a reader on a step button or a day does not see it change.
+
+     Each step shows the small 36 and answers 44 (the small button's own
+     hit slop, button.css): one space unit past every edge. The two stand a
+     compact gap apart — two units — so their targets meet in the middle of
+     it and never overlap, at any density. -->
 <ui-stack uiAxis="horizontal" uiAlignment="center" uiSpacing="compact">
-  <span uiText uiFont="headline" class="ui-month-picker__title">
+  <span
+    uiText
+    uiFont="headline"
+    class="ui-month-picker__title"
+    aria-live="polite"
+    aria-atomic="true"
+  >
     {{ monthLabel() }}
   </span>
   <ui-spacer />
@@ -56,7 +71,10 @@
 </div>
 }
 
-<ui-calendar-grid [uiSize]="uiSize()">
+<!-- The keyboard is the grid's: one tab stop for the month, the arrows
+     inside the days on screen. A step past them comes back as `uiEdge`,
+     and the picker — which knows the calendar — pages and answers. -->
+<ui-calendar-grid [uiSize]="uiSize()" (uiEdge)="onEdge($event)">
   @for (name of weekdays(); track $index) {
   <span
     uiWeekday
@@ -76,7 +94,15 @@
        around, and what BOTH hand-rolled pickers were skipping: neither
        highlighted the selected day or today, because a plain number has no
        state to paint. `uiToday` is its own flag rather than a state, so a
-       selected today still says it is today. -->
+       selected today still says it is today.
+
+       The same two facts, said to a reader the same two ways: the CHOSEN
+       day is `aria-pressed`, TODAY is `aria-current="date"` (it used to be
+       the chosen day that wore `aria-current`, and today said nothing).
+       The name is the day in full — a bare «16» names no day — with the
+       dot's meaning after it; the number printed is part of that name
+       (WCAG 2.5.3). `data-day-key` is how the grid tells the picker which
+       day a key was pressed on, and which one to put the keyboard on. -->
   @let beforeMin = isBeforeMin(cell.dayKey);
   <button
     type="button"
@@ -84,9 +110,12 @@
     uiInteractive
     uiRadius="capsule"
     [disabled]="beforeMin"
-    [attr.aria-current]="cell.dayKey === uiSelected() ? 'date' : null"
+    [attr.aria-label]="cell.name"
+    [attr.aria-pressed]="cell.dayKey === uiSelected() ? 'true' : null"
+    [attr.aria-current]="cell.dayKey === uiToday() ? 'date' : null"
+    [attr.data-day-key]="cell.dayKey"
     [attr.data-testid]="'ui-month-day-' + cell.dayKey"
-    [attr.data-marked]="marked().has(cell.dayKey) ? '' : null"
+    [attr.data-marked]="cell.marked ? '' : null"
     (click)="pick(cell.dayKey)"
   >
     <ui-date-badge
@@ -99,7 +128,7 @@
             : 'plain'
       "
       [uiToday]="cell.dayKey === uiToday()"
-      [uiMarker]="marked().has(cell.dayKey)"
+      [uiMarker]="cell.marked"
     />
   </button>
   } } }

@@ -97,8 +97,16 @@
     border: 0;
     border-radius: var(--control-radius-subtle);
     overflow: clip;
-    background: var(--sys-color-primary);
+    /* The fill is the COLOUR alone: hover and press lay their state layer
+       over it as the background's image, and a shorthand here (or on a
+       tint below) would wipe that layer out. */
+    background-color: var(--sys-color-primary);
     color: var(--sys-color-on-primary);
+    /* THE STATE LAYERS — the house's own: the label's ink (`currentColor`)
+       at the theme's hover and press alphas. A tint whose word could not
+       take that re-points them. */
+    --ui-swipe-action-hover: var(--sys-state-layer-hover);
+    --ui-swipe-action-press: var(--sys-state-layer-press);
     font: var(--sys-font-caption);
     font-weight: 600;
     white-space: nowrap;
@@ -107,31 +115,67 @@
       flex-grow var(--sys-motion-duration-regular)
         var(--sys-motion-ease-emphasized),
       border-radius var(--sys-motion-duration-regular)
-        var(--sys-motion-ease-standard),
-      filter var(--sys-motion-duration-instant) var(--sys-motion-ease-standard);
+        var(--sys-motion-ease-standard);
   }
 
   .ui-swipe-action > .ui-icon {
     font-size: 1.25rem;
   }
 
+  /* ON THE RED the layer is mixed from the theme's ground, not from the
+     word's white — the direction `ui-button`'s filled variants press in.
+     In light the ground IS white, so it is the house layer to the digit:
+     the word reads 5.62:1 at rest, 5.14 hovered, 4.95 pressed. In dark the
+     red is the lighter #d32f2f, 4.98:1 under its white word, and the
+     house layer's 12 % and 16 % more white took that word to 4.24 and
+     4.00; the ground there is black, the red deepens instead, and the
+     word reads 6.11 and 6.56. Never under the house's 4.6. */
   .ui-swipe-action[data-tint='destructive'] {
-    background: var(--sys-color-destructive);
+    background-color: var(--sys-color-destructive);
     color: var(--sys-color-on-destructive);
+    --ui-swipe-action-hover: color-mix(
+      in srgb,
+      var(--sys-color-background) var(--sys-alpha-fill-hover),
+      transparent
+    );
+    --ui-swipe-action-press: color-mix(
+      in srgb,
+      var(--sys-color-background) var(--sys-alpha-press),
+      transparent
+    );
   }
 
+  /* HOVER AND PRESS ARE A STATE LAYER over the fill, one flat colour as
+     the background's image. They were `filter: brightness()`, and
+     brightness multiplies: on the neutral action's near-black (#121212)
+     ×1.08 and ×0.92 move it by one step in 255 — a hover and a press
+     nobody saw. Hover is for a pointer that can; the press is ungated, so
+     a tap shows it; neither answers on a button that is not available. */
   @media (hover: hover) {
-    .ui-swipe-action:hover {
-      filter: brightness(1.08);
+    .ui-swipe-action:not(:disabled, [aria-disabled='true']):hover {
+      background-image: linear-gradient(
+        var(--ui-swipe-action-hover),
+        var(--ui-swipe-action-hover)
+      );
     }
   }
 
-  .ui-swipe-action:active {
-    filter: brightness(0.92);
+  .ui-swipe-action:not(:disabled, [aria-disabled='true']):active {
+    background-image: linear-gradient(
+      var(--ui-swipe-action-press),
+      var(--ui-swipe-action-press)
+    );
   }
 
+  /* THE RING IS THE WORD'S INK, not the ring token. The token is the ink,
+     and the neutral action's fill is that same ink in both themes (#121212
+     on #121212, #ededed on #ededed: 1.00:1) — the ring was there and could
+     not be seen. It is drawn INSIDE the segment (its neighbours and the
+     list's edge clip anything outside), so what it must stand out from is
+     the fill, and the label's colour is the one already chosen to: 18.7:1
+     and 16.6:1 on the neutral fill, 5.62 and 4.98 on the red. */
   .ui-swipe-action:focus-visible {
-    outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);
+    outline: var(--sys-focus-ring-width) solid currentColor;
     outline-offset: calc(-1 * var(--sys-focus-ring-width));
   }
 

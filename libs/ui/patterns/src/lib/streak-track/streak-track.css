@@ -109,6 +109,13 @@
     transform-origin: left center;
   }
 
+  /* RIGHT TO LEFT. The connector reaches back to the period before it,
+     which then stands on the RIGHT: a newly kept period draws its link in
+     from the run (`ui-streak-extend`), so it grows from that side. */
+  .ui-streak-track__period[data-connector]:dir(rtl)::before {
+    transform-origin: right center;
+  }
+
   .ui-streak-track__period[data-connector='tint']::before {
     background: var(--ui-streak-tint);
   }

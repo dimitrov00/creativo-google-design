@@ -39,14 +39,25 @@ describe('UiSheetActionBar', () => {
     expect(el.getAttribute('data-anchor')).toBe('scroll');
   });
 
-  it('is hidden from assistive tech and unstamped while not visible', () => {
+  /*
+   * HIDDEN MEANS INERT (2026-12-01). The stylesheet only fades a hidden bar
+   * and takes its pointer events; with `aria-hidden` alone its projected
+   * buttons stayed in the tab order, so focus could land on a control
+   * nobody could see. `inert` takes the subtree out of the tab order and
+   * out of a reader's path at once — and `aria-hidden` is not kept beside
+   * it.
+   */
+  it('is inert and unstamped while not visible, with no aria-hidden of its own', () => {
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement.querySelector(
       '[data-testid="bar"]',
     );
     expect(el.classList.contains('ui-sheet-action-bar')).toBe(true);
     expect(el.getAttribute('data-visible')).toBeNull();
-    expect(el.getAttribute('aria-hidden')).toBe('true');
+    expect(el.hasAttribute('inert')).toBe(true);
+    expect(el.hasAttribute('aria-hidden')).toBe(false);
+    // The projected controls are still there to come back to.
+    expect(el.querySelectorAll('button')).toHaveLength(2);
   });
 
   it('is chromeless — no material stamp; projected controls carry surfaces', () => {
@@ -57,15 +68,20 @@ describe('UiSheetActionBar', () => {
     expect(el.getAttribute('data-material')).toBeNull();
   });
 
-  it('stamps data-visible and drops aria-hidden when revealed, projecting controls', () => {
+  it('stamps data-visible and drops inert when revealed, projecting controls — and takes it back when hidden again', () => {
     fixture.componentInstance.visible.set(true);
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement.querySelector(
       '[data-testid="bar"]',
     );
     expect(el.getAttribute('data-visible')).toBe('');
-    expect(el.getAttribute('aria-hidden')).toBeNull();
+    expect(el.hasAttribute('inert')).toBe(false);
+    expect(el.hasAttribute('aria-hidden')).toBe(false);
     expect(el.querySelector('button')?.textContent).toBe('Call');
+
+    fixture.componentInstance.visible.set(false);
+    fixture.detectChanges();
+    expect(el.hasAttribute('inert')).toBe(true);
   });
 
   it('projects controls in order — CSS docks the [data-spread] primary trailing', () => {

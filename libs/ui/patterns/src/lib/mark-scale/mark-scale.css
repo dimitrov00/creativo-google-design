@@ -30,6 +30,15 @@
     white-space: nowrap;
   }
 
+  /* RIGHT TO LEFT. The margin is logical — the word starts r along the
+     scale from the RIGHT — but `translate` is physical, so stepping "back"
+     by r of its own width means stepping right. Without the twin every
+     word past the start hangs off its point by its own width, towards the
+     far end. */
+  .ui-mark-scale__mark:dir(rtl) {
+    translate: calc(var(--ui-mark-scale-ratio, 0) * 100%) 0;
+  }
+
   .ui-mark-scale__mark[data-align='start'] {
     align-items: flex-start;
   }

@@ -6,6 +6,7 @@ import {
   afterNextRender,
   booleanAttribute,
   computed,
+  inject,
   input,
   linkedSignal,
   output,
@@ -83,7 +84,11 @@ function toneOf(tone: number | null): number | null {
  * reduced motion.
  *
  * Accessibility: the `svg` is `role="img"` named by `uiLabel`; a visually
- * hidden table lists each segment's word and figure.
+ * hidden table lists each segment's word and figure. A scrubbable ring is
+ * one tab stop: Left and Right walk its shares in order (mirrored in a
+ * right-to-left page), Home and End jump to the first and the last, and
+ * each share is said through a polite live line, in its table row's words;
+ * leaving the ring lets go of the share.
  *
  * @uiPurpose A donut chart of shares of a total, with a slot for a figure in
  *   the hole.
@@ -113,6 +118,8 @@ export class UiRingChart {
   /** The ring's stroke, in px. */
   readonly uiThickness = input<number>(14);
 
+  private readonly host =
+    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly svg = viewChild<ElementRef<SVGSVGElement>>('drawing');
   private readonly measured = elementWidth(this.svg);
 
@@ -214,10 +221,12 @@ export class UiRingChart {
    * every other steps back, and its index goes out through `uiScrubbed`
    * (`null` when the finger lifts or the mouse leaves). The share is the
    * one whose slice of the turn holds the pointer's angle, measured
-   * clockwise from twelve o'clock as the arcs are drawn.
+   * clockwise from twelve o'clock as the arcs are drawn. The same reading
+   * is the keyboard's: the ring becomes one tab stop and the arrows walk
+   * its shares (`scrubKey`).
    */
   readonly uiScrubbable = input(false, { transform: booleanAttribute });
-  /** The index (in `uiSegments`) of the share under the pointer; `null` at rest. */
+  /** The index (in `uiSegments`) of the share under the pointer or the keyboard; `null` at rest. */
   readonly uiScrubbed = output<number | null>();
 
   protected readonly scrubIndex = signal<number | null>(null);
@@ -244,6 +253,7 @@ export class UiRingChart {
     if (!this.uiScrubbable()) return;
     if (event.type === 'pointerleave' && this.scrubbing) return;
     this.scrubbing = false;
+    this.hush();
     this.setScrub(null);
   }
 
@@ -257,6 +267,7 @@ export class UiRingChart {
     // The ring's hole holds the figure: a touch there reads nothing.
     const inner =
       ((this.radius() - this.thickness()) * box.width) / this.size();
+    this.hush();
     if (Math.hypot(dx, dy) < inner) {
       this.setScrub(null);
       return;
@@ -268,6 +279,78 @@ export class UiRingChart {
     if (index === this.scrubIndex()) return;
     this.scrubIndex.set(index);
     this.uiScrubbed.emit(index);
+  }
+
+  /**
+   * A pointer took the mark over: the keyboard's last words no longer name
+   * what is marked, so the live line is emptied rather than left stale.
+   */
+  private hush(): void {
+    if (this.readout() !== '') this.readout.set('');
+  }
+
+  /**
+   * What the keyboard's scrub says to a screen reader: the share's word
+   * and figure. Empty at rest and under a pointer — a finger going round
+   * would say every share it crosses, and its reader is the screen.
+   */
+  protected readonly readout = signal('');
+
+  /**
+   * THE KEYBOARD'S SCRUB: Right is the next share as the arcs are drawn —
+   * clockwise from twelve o'clock — and Left the one before; Home and End
+   * are the first and the last. Only shares that are drawn can be landed
+   * on. A ring has no left or right of its own, so the arrows follow the
+   * reading order and swap in a right-to-left page.
+   */
+  protected scrubKey(event: KeyboardEvent): void {
+    if (!this.uiScrubbable()) return;
+    const drawn = this.shape().arcs.map((arc) => arc.index);
+    if (drawn.length === 0) return;
+    const rtl = getComputedStyle(this.host).direction === 'rtl';
+    const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
+    const backward = rtl ? 'ArrowRight' : 'ArrowLeft';
+    const last = drawn.length - 1;
+    const current = this.scrubIndex();
+    const at = current === null ? -1 : drawn.indexOf(current);
+    let next: number;
+    switch (event.key) {
+      case forward:
+        next = at < 0 ? 0 : Math.min(last, at + 1);
+        break;
+      case backward:
+        next = at < 0 ? last : Math.max(0, at - 1);
+        break;
+      case 'Home':
+        next = 0;
+        break;
+      case 'End':
+        next = last;
+        break;
+      default:
+        return;
+    }
+    const index = drawn.at(next);
+    if (index === undefined) return;
+    // Home and End would scroll the page; the arrows, a scroller around it.
+    event.preventDefault();
+    this.setScrub(index);
+    const segment = this.uiSegments().at(index);
+    this.readout.set(
+      segment === undefined
+        ? ''
+        : [segment.label, segment.valueText]
+            .filter((word) => word !== '')
+            .join(', '),
+    );
+  }
+
+  /** Focus gone, the share is let go — as a lifted finger lets it go. */
+  protected scrubBlur(): void {
+    if (!this.uiScrubbable()) return;
+    this.scrubbing = false;
+    this.readout.set('');
+    this.setScrub(null);
   }
 }
 

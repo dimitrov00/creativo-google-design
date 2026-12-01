@@ -1,0 +1,34 @@
+:host {
+  display: block;
+}
+
+/* A phone's screen: the box takes its height from here, as a step's body
+   gives it one, and the docked bar is anchored to this frame. */
+.calendar-scroller__screen {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  inline-size: 100%;
+  max-inline-size: calc(var(--sys-space-unit) * 90);
+  block-size: 32rem;
+  margin-inline: auto;
+  border: 1px solid var(--sys-color-separator);
+  border-radius: var(--control-radius-prominent);
+  background: var(--sys-color-background);
+  overflow: hidden;
+}
+
+/* The page's gutter, inside the box so a day's focus ring is not clipped,
+   and the floor: the docked bar's large control and its padding. */
+.calendar-scroller__run {
+  padding: var(--sys-space-comfortable) var(--sys-space-regular) 0;
+  --ui-calendar-scroller-floor: calc(
+    var(--control-size-large) + var(--sys-space-comfortable)
+  );
+}
+
+/* Hung off the first column's number, so the label belongs to its grid. */
+.calendar-scroller__month {
+  margin: 0;
+  padding-inline-start: var(--sys-space-tight);
+}

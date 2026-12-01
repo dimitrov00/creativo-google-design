@@ -1,0 +1,295 @@
+<sc-page scTitle="Unit field">
+  <ng-container scLede>
+    <code>ui-unit-field</code> is a figure that is typed, with its unit beside
+    it: 30 min, 10,00 €. It matches SwiftUI's
+    <code>TextField(_:value:format:)</code>. The unit is not part of the value:
+    the field holds <code>10,00</code> and says <code>€</code> after it as a
+    quieter word. The field paints no surface of its own, so the pill or the row
+    it stands in is the surface. A sum that is the whole screen is
+    <code>ui-amount-field</code>, a time of day is
+    <code>ui-time-field</code> and a bounded value is <code>ui-slider</code>.
+  </ng-container>
+
+  <sc-anatomy
+    scHero
+    [scParts]="anatomyParts"
+    [scMeasures]="anatomyMeasures"
+    [scZoom]="3"
+  >
+    <span class="unit-field__pill">
+      <ui-unit-field uiValue="30" uiUnit="min" uiLabel="Duration" />
+    </span>
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Use it for a figure that is typed.">
+        The unit field is the time field's sibling for a value that is typed
+        rather than picked: minutes, a price, a count of days. One element
+        serves every typed figure, so no form hand-rolls an input with a suffix.
+      </sc-practice>
+      <sc-practice scLead="Keep the unit out of the value.">
+        <code>uiUnit</code> sits after the figure as its own word, so the value
+        stays a figure the owner can read. The unit is tied to the input with
+        <code>aria-describedby</code>.
+      </sc-practice>
+      <sc-practice scLead="Give an empty field a figure to read.">
+        <code>uiPlaceholder</code> is what an empty field reads, such as
+        <code>0,00</code>, never a blank. The figure sizes to itself, so the
+        placeholder also states the width of an empty field.
+      </sc-practice>
+      <sc-practice scLead="Hold the value in the owner.">
+        The value is the owner's, as a string. The field reports what was typed
+        on every keystroke through <code>uiInput</code> and when it is left
+        through <code>uiValueChange</code>, and then shows the owner's value
+        again. An accepted entry arrives through the binding; a refused one
+        springs back, so nothing sits there looking saved.
+      </sc-practice>
+      <sc-practice scLead="Draw the surface around the field.">
+        The native control carries no surface: its owner is a form field's fill
+        or a value pill. Both lift the ground under the unit, which is why the
+        unit wears the on-fill secondary ink. A pill that should read as one
+        figure with its unit sets
+        <code>--ui-unit-field-unit-ink</code>.
+      </sc-practice>
+      <sc-practice scLead="Let the pill draw the focus ring.">
+        Focus is drawn on the whole field. A pill that wraps the field sets
+        <code>--ui-field-ring: none</code> and rings itself, so the ring follows
+        the capsule the eye sees and not the box inside it.
+      </sc-practice>
+      <sc-practice scLead="Name the field.">
+        A <code>&lt;label for&gt;</code> that points at <code>uiId</code> names
+        it, or <code>uiLabel</code> does where no label is printed. The figure's
+        sizer and the unit are hidden from assistive technology, so they add no
+        words to the name.
+      </sc-practice>
+      <sc-practice scLead="Leave the box at the small rung.">
+        Both values of <code>uiControlSize</code> keep the small rung's box,
+        because a taller field would grow every pill that holds one. The whole
+        field takes the tap, the unit and the padding beside it included, across
+        the 44 floor.
+      </sc-practice>
+      <sc-do-dont
+        scDo="Say the unit beside the figure, as its own word."
+        scDont="Write the unit into the value."
+      >
+        <ng-container scDoSample>
+          <span class="unit-field__pill">
+            <ui-unit-field uiValue="10,00" uiUnit="€" uiLabel="Price" />
+          </span>
+        </ng-container>
+        <ng-container scDontSample>
+          <span class="unit-field__pill">
+            <ui-unit-field uiValue="10,00 €" uiLabel="Price" />
+          </span>
+        </ng-container>
+      </sc-do-dont>
+    </ui-stack>
+  </sc-section>
+
+  <sc-demo scTitle="Usage">
+    <ng-container scAbout>
+      Two terms of a service. Each row's words are a native
+      <code>&lt;label for&gt;</code> that names the field through
+      <code>uiId</code>, and the pill around the field is the row's own. The
+      page holds each figure as a string and writes back what
+      <code>(uiValueChange)</code> reports when the field is left.
+      <code>uiInputMode="numeric"</code> gives the minutes a keypad with no
+      decimal mark.
+    </ng-container>
+    <ui-stack
+      uiSpacing="comfortable"
+      uiAlignment="stretch"
+      class="unit-field__column"
+    >
+      <ui-list-group>
+        <ui-list-row uiSize="regular">
+          <label for="sc-unit-field-price">Price</label>
+          <span uiTrailing uiForegroundStyle="primary" class="unit-field__pill">
+            <ui-unit-field
+              uiId="sc-unit-field-price"
+              uiControlSize="small"
+              uiUnit="€"
+              uiPlaceholder="0,00"
+              [uiValue]="price()"
+              (uiValueChange)="price.set($event)"
+            />
+          </span>
+        </ui-list-row>
+        <ui-list-row uiSize="regular">
+          <label for="sc-unit-field-minutes">Duration</label>
+          <span uiTrailing uiForegroundStyle="primary" class="unit-field__pill">
+            <ui-unit-field
+              uiId="sc-unit-field-minutes"
+              uiControlSize="small"
+              uiInputMode="numeric"
+              uiUnit="min"
+              uiPlaceholder="0"
+              [uiValue]="minutes()"
+              (uiValueChange)="minutes.set($event)"
+            />
+          </span>
+        </ui-list-row>
+      </ui-list-group>
+      <p scCaption scLive>price="{{ price() }}" · minutes="{{ minutes() }}"</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="What the owner accepts">
+    <ng-container scAbout>
+      The field reports what was typed and then shows the owner's value again.
+      This page keeps the minutes in steps of five: 33 snaps to 35, and an entry
+      that is not a whole number is refused, so the field springs back to the
+      figure it had.
+    </ng-container>
+    <ui-stack
+      uiSpacing="comfortable"
+      uiAlignment="stretch"
+      class="unit-field__column"
+    >
+      <ui-list-group>
+        <ui-list-row uiSize="regular">
+          <label for="sc-unit-field-snapped">Duration</label>
+          <span uiTrailing uiForegroundStyle="primary" class="unit-field__pill">
+            <ui-unit-field
+              uiId="sc-unit-field-snapped"
+              uiControlSize="small"
+              uiInputMode="numeric"
+              uiUnit="min"
+              uiPlaceholder="0"
+              [uiValue]="snapped()"
+              (uiValueChange)="commitMinutes($event)"
+            />
+          </span>
+        </ui-list-row>
+      </ui-list-group>
+      <p scCaption scLive>
+        typed="{{ lastTyped() }}" · accepted="{{ snapped() }}"
+      </p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="Empty">
+    <ng-container scAbout>
+      An empty field reads its <code>uiPlaceholder</code> in the unit's quiet
+      ink, and is as wide as that figure. With a value it is as wide as its
+      digits and grows while someone types.
+    </ng-container>
+    <sc-figures>
+      <sc-figure scCaption="Empty" scCode='uiPlaceholder="0,00"'>
+        <span class="unit-field__pill">
+          <ui-unit-field uiUnit="€" uiPlaceholder="0,00" uiLabel="Price" />
+        </span>
+      </sc-figure>
+      <sc-figure scCaption="A figure" scCode='uiValue="10,00"'>
+        <span class="unit-field__pill">
+          <ui-unit-field
+            uiUnit="€"
+            uiPlaceholder="0,00"
+            uiValue="10,00"
+            uiLabel="Price"
+          />
+        </span>
+      </sc-figure>
+    </sc-figures>
+  </sc-demo>
+
+  <sc-demo scTitle="Keypad and type">
+    <ng-container scAbout>
+      <code>uiInputMode</code> asks a phone for the keypad the figure needs:
+      <code>decimal</code>, the default, or <code>numeric</code> for a whole
+      number. <code>uiType="number"</code> makes the native control a number
+      input. <code>uiMin</code> and <code>uiStep</code> are written to it as
+      <code>min</code> and <code>step</code>.
+    </ng-container>
+    <sc-figures>
+      <sc-figure scCaption="Decimal keypad" scCode='uiInputMode="decimal"'>
+        <span class="unit-field__pill">
+          <ui-unit-field
+            uiInputMode="decimal"
+            uiUnit="€"
+            uiPlaceholder="0,00"
+            uiLabel="Price"
+            [uiValue]="decimal()"
+            (uiValueChange)="decimal.set($event)"
+          />
+        </span>
+      </sc-figure>
+      <sc-figure scCaption="Numeric keypad" scCode='uiInputMode="numeric"'>
+        <span class="unit-field__pill">
+          <ui-unit-field
+            uiInputMode="numeric"
+            uiUnit="min"
+            uiPlaceholder="0"
+            uiLabel="Duration"
+            [uiValue]="numeric()"
+            (uiValueChange)="numeric.set($event)"
+          />
+        </span>
+      </sc-figure>
+      <sc-figure
+        scCaption="A number input"
+        scCode='uiType="number" [uiMin]="1" [uiStep]="1"'
+      >
+        <span class="unit-field__pill">
+          <ui-unit-field
+            uiType="number"
+            uiInputMode="numeric"
+            uiUnit="weeks"
+            uiPlaceholder="1"
+            uiLabel="Every"
+            [uiMin]="1"
+            [uiStep]="1"
+            [uiValue]="interval()"
+            (uiValueChange)="interval.set($event)"
+          />
+        </span>
+      </sc-figure>
+    </sc-figures>
+  </sc-demo>
+
+  <sc-demo scTitle="The unit at the owner's ink">
+    <ng-container scAbout>
+      The unit is quieter than the figure by a role, never by a size. A pill
+      that should read «7 days» as one figure sets
+      <code>--ui-unit-field-unit-ink</code> to <code>currentColor</code>, the
+      way it hands over the ring, and names no part of the field.
+    </ng-container>
+    <sc-figures>
+      <sc-figure scCaption="The default: a quieter unit">
+        <span class="unit-field__pill">
+          <ui-unit-field
+            uiInputMode="numeric"
+            uiUnit="days"
+            uiLabel="Up to how many days past due"
+            [uiValue]="quiet()"
+            (uiValueChange)="quiet.set($event)"
+          />
+        </span>
+      </sc-figure>
+      <sc-figure
+        scCaption="One figure with its unit"
+        scCode="--ui-unit-field-unit-ink: currentColor"
+      >
+        <span class="unit-field__pill unit-field__pill--one-ink">
+          <ui-unit-field
+            uiInputMode="numeric"
+            uiUnit="days"
+            uiLabel="Up to how many days past due"
+            [uiValue]="oneInk()"
+            (uiValueChange)="oneInk.set($event)"
+          />
+        </span>
+      </sc-figure>
+    </sc-figures>
+  </sc-demo>
+
+  <sc-section scTitle="Keyboard">
+    <ng-container scAbout>
+      The field is a native input with no key handling of its own. It takes
+      focus in the tab order, and the ring is drawn on the whole field, or on
+      the owner's pill when the pill takes the ring over.
+    </ng-container>
+    <sc-keys [scKeys]="keys" scLabel="Unit field keys" />
+  </sc-section>
+</sc-page>

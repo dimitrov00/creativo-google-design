@@ -22,7 +22,11 @@
     "icons:glyphs": "node tools/icons/build-material-glyphs.mjs",
     "icons:check": "node tools/icons/check-icon-usage.mjs",
     "ui:index": "node tools/ui-index/build-ui-index.mjs",
-    "ui:index:check": "node tools/ui-index/build-ui-index.mjs --check"
+    "ui:index:check": "node tools/ui-index/build-ui-index.mjs --check",
+    "showcase:code": "node tools/ui-index/build-demo-sources.mjs",
+    "showcase:code:check": "node tools/ui-index/build-demo-sources.mjs --check",
+    "showcase:tokens": "node tools/ui-index/build-token-specs.mjs",
+    "showcase:tokens:check": "node tools/ui-index/build-token-specs.mjs --check"
   },
   "lint-staged": {
     "*.{ts,html,css,json,md}": [

@@ -2,10 +2,6 @@
   display: block;
 }
 
-.icon__mono {
-  font-family: var(--sys-font-family-mono);
-}
-
 /* Fixed-width cell so the registry sampler reads as an even specimen grid. */
 .icon__sample {
   inline-size: 9rem;
@@ -18,4 +14,9 @@
   border-radius: var(--control-radius-regular);
   background: #121212;
   color: #ffffff;
+}
+
+/* The logo's own size hook: the mark fills the host's height. */
+.icon__logo-large {
+  --ui-logo-size: 2.5rem;
 }

@@ -2,8 +2,13 @@
   display: block;
 }
 
-.stack__mono {
-  font-family: var(--sys-font-family-mono);
+/* A figure column no narrower than its sample: three boxes at the widest
+   gap, and the alignment frame. */
+.stack__figures--spacing {
+  --sc-figure-min: 14rem;
+}
+.stack__figures--alignment {
+  --sc-figure-min: 10rem;
 }
 
 /* Dashed placeholder box — the neutral "child view" glyph (never solid accent). */

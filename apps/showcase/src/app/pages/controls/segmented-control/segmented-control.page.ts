@@ -1,25 +1,61 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type UiSegment, UiSegmentedControl } from '@creativo/ui/controls';
 import { UiStack } from '@creativo/ui/layout';
-import { UiMaterialDirective, UiTextDirective } from '@creativo/ui/modifiers';
+import { UiMaterialDirective } from '@creativo/ui/modifiers';
 import { ScDemo } from '@showcase/shared/demo';
+import {
+  ScAnatomy,
+  type ScAnatomyMeasure,
+  type ScAnatomyPart,
+} from '@showcase/shared/anatomy';
+import { ScCaption } from '@showcase/shared/caption';
 import { ScPage } from '@showcase/shared/page';
+import { ScPractice } from '@showcase/shared/practice';
+import { ScSection } from '@showcase/shared/section';
 
 @Component({
   selector: 'cr-segmented-control-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScCaption,
+    ScAnatomy,
     ScDemo,
     ScPage,
+    ScPractice,
+    ScSection,
     UiMaterialDirective,
     UiSegmentedControl,
     UiStack,
-    UiTextDirective,
   ],
   templateUrl: './segmented-control.page.html',
   styleUrl: './segmented-control.page.css',
 })
 export class SegmentedControlPage {
+  /** The element's pieces, found on the live element by selector. */
+  protected readonly anatomyParts: readonly ScAnatomyPart[] = [
+    {
+      target: '.ui-segmented-control__thumb',
+      label: 'Thumb',
+      note: 'Glides to the chosen segment.',
+    },
+    {
+      target:
+        '.ui-segmented-control__segment:last-child .ui-segmented-control__label',
+      label: 'Label',
+      note: 'Two to five short answers.',
+    },
+    {
+      target: '.ui-segmented-control__track',
+      label: 'Track',
+      note: 'One radiogroup; the segments share it equally.',
+      side: 'bottom',
+      at: 0.5,
+    },
+  ];
+  protected readonly anatomyMeasures: readonly ScAnatomyMeasure[] = [
+    { target: 'ui-segmented-control', axis: 'block' },
+  ];
+
   protected readonly scopes: readonly UiSegment[] = [
     { id: 'day', label: 'Day' },
     { id: 'week', label: 'Week' },

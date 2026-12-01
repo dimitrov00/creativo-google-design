@@ -1,0 +1,129 @@
+<sc-page scTitle="Ambient video">
+  <ng-container scLede>
+    <code>ui-ambient-video</code> is ambient background media: a muted, looping,
+    inline film that fades in over its poster, with no controls of its own. It
+    owns the poster fallback, the cross-fade and the reduced-motion form once,
+    so no hero writes them again. It is an app pattern with no SwiftUI
+    counterpart. A still picture is <code>ui-async-image</code>.
+  </ng-container>
+
+  <sc-anatomy scHero [scParts]="anatomyParts" [scZoom]="1" scWidth="22rem">
+    <ui-stack
+      uiAxis="z"
+      uiRadius="prominent"
+      class="ambient-video__card ambient-video__card--still"
+    >
+      <ui-ambient-video
+        uiSrc="/hero.mp4"
+        uiPoster="/work/landing-poster.jpg"
+        [uiPaused]="true"
+      />
+    </ui-stack>
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Use it for a film that plays behind content.">
+        The film is muted, loops and plays inline. Playback is internal: the
+        element calls <code>play()</code> once the film may run, and the owner
+        calls nothing.
+      </sc-practice>
+      <sc-practice scLead="Give it a poster that can stand for the film.">
+        The poster shows first, and the film fades in over it once its first
+        frame can be drawn. With reduced motion the element renders the poster
+        only and no video at all. So it does for a visitor who asked the browser
+        to save data, and when the browser refuses to autoplay.
+      </sc-practice>
+      <sc-practice scLead="Give the person a way to pause it.">
+        Motion that starts by itself and runs past five seconds needs a way to
+        pause it (WCAG 2.2.2). <code>uiPaused</code> holds the film on the frame
+        it is on, and the owner draws the control that binds it.
+      </sc-practice>
+      <sc-practice scLead="Size the host.">
+        The poster and the film cover the host, which has no size of its own. It
+        is typically a layer of a z-axis <code>ui-stack</code> or an absolutely
+        placed backdrop, and it inherits the radius and the corner shape of the
+        surface it sits in.
+      </sc-practice>
+      <sc-practice scLead="Leave the fetching to the element.">
+        The film is never fetched before the browser has been asked about
+        reduced motion and data saving. The address is withheld until then, and
+        <code>preload</code> is <code>metadata</code>, so only what plays is
+        downloaded.
+      </sc-practice>
+      <sc-practice scLead="Name the film only when it says something.">
+        The element is decorative by default and hidden from a screen reader.
+        <code>uiLabel</code> exposes it as a labelled <code>img</code> instead.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
+
+  <sc-demo scTitle="Usage">
+    <ng-container scAbout>
+      The landing's hero. The film is the first layer of a z-axis
+      <code>ui-stack</code>, which gives it its size and its radius. A
+      <code>uiOverlay="vignette"</code> layer grades it, and the copy rides on
+      top in the on-media ink. <code>uiSrc</code> is the film and
+      <code>uiPoster</code> the still it fades in over. The button under the
+      card is the owner's own: it binds <code>uiPaused</code>, which holds the
+      film on its frame and lets it run again when cleared.
+    </ng-container>
+    <ui-stack uiSpacing="regular" uiAlignment="center">
+      <ui-stack uiAxis="z" uiRadius="prominent" class="ambient-video__card">
+        <ui-ambient-video
+          uiSrc="/hero.mp4"
+          uiPoster="/work/landing-poster.jpg"
+          [uiPaused]="paused()"
+        />
+        <div uiOverlay="vignette" aria-hidden="true"></div>
+        <ui-stack
+          uiAlignment="center"
+          uiSpacing="none"
+          uiPaddingHorizontal="comfortable"
+        >
+          <ui-spacer />
+          <ui-section-header uiAlignment="center" [uiOnMedia]="true">
+            <h3 uiTitle>Time well taken.</h3>
+            <p uiLede>Book in seconds. Walk in on time. Walk out a new man.</p>
+          </ui-section-header>
+          <ui-spacer />
+        </ui-stack>
+      </ui-stack>
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="bordered"
+        uiTint="neutral"
+        (click)="paused.set(!paused())"
+      >
+        {{ paused() ? 'Play' : 'Pause' }}
+      </button>
+      <p scCaption scLive>uiPaused={{ paused() }}</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="A named film">
+    <ng-container scAbout>
+      When the film itself says something, <code>uiLabel</code> makes the host a
+      <code>role="img"</code> with that name. This one is bound paused from the
+      start. A film paused before it ever started is not started: it stays its
+      poster, or its own first frame where the browser fetched one with the
+      metadata.
+    </ng-container>
+    <ui-stack uiSpacing="regular" uiAlignment="center">
+      <ui-stack
+        uiAxis="z"
+        uiRadius="prominent"
+        class="ambient-video__card ambient-video__card--still"
+      >
+        <ui-ambient-video
+          uiSrc="/hero.mp4"
+          uiPoster="/work/landing-poster.jpg"
+          uiLabel="A barber trims a neckline with clippers"
+          [uiPaused]="true"
+        />
+      </ui-stack>
+      <p scCaption>role="img" · [uiPaused]="true"</p>
+    </ui-stack>
+  </sc-demo>
+</sc-page>

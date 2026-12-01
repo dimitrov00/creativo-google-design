@@ -115,9 +115,10 @@ describe('AchievementDetailPage — the progress (DE)', () => {
     expect(text(metric?.querySelector('.ui-metric__caption'))).toBe(
       'посещения с фейд',
     );
-    expect(metric?.getAttribute('aria-label')).toBe(
-      '24 от 25 посещения с фейд',
-    );
+    // The metric's figure line is the image that carries the name.
+    expect(
+      metric?.querySelector('.ui-metric__figure')?.getAttribute('aria-label'),
+    ).toBe('24 от 25 посещения с фейд');
     const remaining = byId('achievements-detail-remaining');
     expect(remaining?.getAttribute('data-font')).toBe('callout');
     expect(remaining?.getAttribute('data-weight')).toBe('semibold');

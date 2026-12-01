@@ -1,73 +1,94 @@
 <sc-page scTitle="OTP Field">
   <ng-container scLede>
-    <code>ui-otp-field</code> — fixed-length code entry built from native,
-    individually focusable one-character slots. ≙ SwiftUI
-    <code>TextField</code> with <code>.textContentType(.oneTimeCode)</code>,
-    drawn as the slot-per-digit pattern.
+    <code>ui-otp-field</code> is built from native, individually focusable
+    one-character slots. It matches SwiftUI's <code>TextField</code> with
+    <code>.textContentType(.oneTimeCode)</code>, drawn as the slot-per-digit
+    pattern.
   </ng-container>
+
+  <sc-anatomy
+    scHero
+    [scParts]="anatomyParts"
+    [scMeasures]="anatomyMeasures"
+    [scZoom]="1.5"
+  >
+    <ui-otp-field [value]="'42'" />
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Set uiInvalid for a rejected code.">
+        The slots derive <code>idle</code>, <code>active</code> and
+        <code>filled</code> on their own. <code>uiInvalid</code> is the one
+        state an input drives, and it recolors every slot.
+      </sc-practice>
+      <sc-practice scLead="Set the slot count with uiLength.">
+        Use 4 for short PINs and 8 for long recovery codes.
+      </sc-practice>
+      <sc-practice scLead="Let the field take a paste whole.">
+        Any multi-character arrival, whether a paste, an iOS keyboard code
+        suggestion or WebOTP, is distributed across the slots from the receiving
+        one onward.
+      </sc-practice>
+      <sc-practice
+        scLead="Reach for ui-code-field when the code is a promo or gift code."
+      >
+        <code>ui-otp-field</code> is the one-time code: a fixed run of
+        single-digit slots.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
 
   <sc-demo scTitle="States">
     <ng-container scAbout>
-      Live fields — type into them. Slots derive their own state (<code
-        >idle</code
-      >
-      / <code>active</code> / <code>filled</code>); <code>uiInvalid</code> is
-      the one input-driven state, recoloring every slot for a rejected code.
+      Type into these live fields. Slots derive their own state:
+      <code>idle</code>, <code>active</code> or <code>filled</code>.
+      <code>uiInvalid</code> is the one input-driven state, recoloring every
+      slot for a rejected code.
     </ng-container>
-    <ui-flow uiSpacing="comfortable" uiAlignment="trailing">
-      <ui-stack uiAxis="vertical" uiSpacing="compact" uiAlignment="leading">
+    <sc-figures class="otp-field__figures">
+      <sc-figure scCaption="Empty" scCode='[uiLength]="6" value=""'>
         <ui-otp-field
           [value]="defaultValue()"
           (valueChange)="defaultValue.set($event)"
         />
-        <p uiText [uiFont]="'caption'" class="otp-field__mono">
-          length=6 · value=""
-        </p>
-      </ui-stack>
-      <ui-stack uiAxis="vertical" uiSpacing="compact" uiAlignment="leading">
+      </sc-figure>
+      <sc-figure scCaption="Filled" scCode='[uiLength]="6" value="492817"'>
         <ui-otp-field
           [value]="filledValue()"
           (valueChange)="filledValue.set($event)"
         />
-        <p uiText [uiFont]="'caption'" class="otp-field__mono">
-          length=6 · value=492817
-        </p>
-      </ui-stack>
-      <ui-stack uiAxis="vertical" uiSpacing="compact" uiAlignment="leading">
+      </sc-figure>
+      <sc-figure scCaption="Invalid" scCode='[uiLength]="6" [uiInvalid]="true"'>
         <ui-otp-field
           [uiInvalid]="true"
           [value]="invalidValue()"
           (valueChange)="invalidValue.set($event)"
         />
-        <p uiText [uiFont]="'caption'" class="otp-field__mono">
-          length=6 · invalid=true
-        </p>
-      </ui-stack>
-    </ui-flow>
+      </sc-figure>
+    </sc-figures>
   </sc-demo>
 
   <sc-demo scTitle="Length">
     <ng-container scAbout>
-      <code>uiLength</code> sets the slot count — 4 for short PINs, 8 for long
+      <code>uiLength</code> sets the slot count: 4 for short PINs, 8 for long
       recovery codes.
     </ng-container>
-    <ui-flow uiSpacing="comfortable" uiAlignment="trailing">
-      <ui-stack uiAxis="vertical" uiSpacing="compact" uiAlignment="leading">
+    <sc-figures class="otp-field__figures otp-field__figures--long">
+      <sc-figure scCaption="Four slots" scCode='[uiLength]="4"'>
         <ui-otp-field
           [uiLength]="4"
           [value]="shortValue()"
           (valueChange)="shortValue.set($event)"
         />
-        <p uiText [uiFont]="'caption'" class="otp-field__mono">length=4</p>
-      </ui-stack>
-      <ui-stack uiAxis="vertical" uiSpacing="compact" uiAlignment="leading">
+      </sc-figure>
+      <sc-figure scCaption="Eight slots" scCode='[uiLength]="8"'>
         <ui-otp-field
           [uiLength]="8"
           [value]="longValue()"
           (valueChange)="longValue.set($event)"
         />
-        <p uiText [uiFont]="'caption'" class="otp-field__mono">length=8</p>
-      </ui-stack>
-    </ui-flow>
+      </sc-figure>
+    </sc-figures>
   </sc-demo>
 </sc-page>

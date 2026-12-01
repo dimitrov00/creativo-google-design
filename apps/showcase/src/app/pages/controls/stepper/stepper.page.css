@@ -2,6 +2,7 @@
   display: block;
 }
 
-.stepper__mono {
-  font-family: var(--sys-font-family-mono);
+/* A figure column no narrower than its sample: the 14rem track. */
+.stepper__figures {
+  --sc-figure-min: 14rem;
 }

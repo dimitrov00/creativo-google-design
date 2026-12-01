@@ -8,6 +8,34 @@
     <meta name="theme-color" content="#12110c" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
     <link rel="manifest" href="manifest.webmanifest" />
+    <!--
+      Before the first paint: the theme the reader chose here, else the
+      system's, and the density they chose. Without it a dark visitor saw a
+      light page until the app started. The keys and values are those of
+      `design-system-preferences.service.ts`; keep the two together.
+    -->
+    <script nonce="__CSP_NONCE__">
+      (function () {
+        try {
+          var root = document.documentElement;
+          var theme = localStorage.getItem('showcase-theme');
+          if (theme !== 'light' && theme !== 'dark') {
+            theme =
+              window.matchMedia &&
+              window.matchMedia('(prefers-color-scheme: light)').matches
+                ? 'light'
+                : 'dark';
+          }
+          root.setAttribute('data-theme', theme);
+          var density = localStorage.getItem('showcase-density');
+          if (density === 'compact' || density === 'spacious') {
+            root.setAttribute('data-density', density);
+          }
+        } catch (e) {
+          /* No storage: the app sets both when it starts. */
+        }
+      })();
+    </script>
   </head>
   <body>
     <!--

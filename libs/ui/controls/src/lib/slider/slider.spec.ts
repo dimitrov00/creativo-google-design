@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UiSlider } from './slider';
@@ -122,5 +124,59 @@ describe('UiSlider', () => {
     fixture.detectChanges();
     expect(native().value).toBe('100');
     expect(host().style.getPropertyValue('--ui-slider-fill')).toBe('1');
+  });
+});
+
+/*
+ * THE TRACK, READ FROM THE STYLESHEET (jsdom lays nothing out and cascades
+ * no layers).
+ */
+describe('slider.css', () => {
+  const css = readFileSync(resolve(__dirname, 'slider.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\(\s/g, '(')
+    .replace(/\s\)/g, ')');
+
+  function rule(selector: string): string {
+    const start = css.indexOf(`${selector} {`);
+    if (start < 0) throw new Error(`no rule «${selector}» in slider.css`);
+    return css
+      .slice(css.indexOf('{', start) + 1, css.indexOf('}', start))
+      .trim();
+  }
+
+  it('dims a disabled slider once, on the host', () => {
+    // `[data-disabled]` (modifiers.css) dims the host; the track dimmed again.
+    expect(css).not.toContain('--sys-opacity-disabled');
+  });
+
+  it('cuts the unlit ticks from the other side right-to-left', () => {
+    expect(rule('.ui-slider__ticks--lit')).toContain(
+      'clip-path: inset(0 calc((1 - var(--ui-slider-fill)) * 100%) 0 0);',
+    );
+    expect(rule('.ui-slider__ticks--lit:dir(rtl)')).toBe(
+      'clip-path: inset(0 0 0 calc((1 - var(--ui-slider-fill)) * 100%));',
+    );
+  });
+
+  it('gives the native thumb the 44 floor, centred on the drawn one', () => {
+    expect(rule('.ui-slider')).toContain(
+      '--ui-slider-target: var(--control-size-regular);',
+    );
+    for (const thumb of ['-webkit-slider-thumb', '-moz-range-thumb']) {
+      const body = rule(`.ui-slider__native::${thumb}`);
+      expect(body).toContain('inline-size: var(--ui-slider-target);');
+      expect(body).toContain('block-size: var(--ui-slider-target);');
+    }
+    // A wider thumb travels a shorter run: the control reaches past the
+    // track by half the difference at each end, so the centres agree.
+    const native = rule('.ui-slider__native');
+    expect(native).toContain(
+      'inset-inline: calc((var(--ui-slider-thumb) - var(--ui-slider-target)) / 2);',
+    );
+    expect(native).toContain(
+      'inline-size: calc(100% + var(--ui-slider-target) - var(--ui-slider-thumb));',
+    );
   });
 });

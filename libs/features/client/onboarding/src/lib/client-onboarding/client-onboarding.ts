@@ -72,6 +72,7 @@ import {
   UiPageActionBar,
   UiSectionHeader,
   UiStepper,
+  preloadConfetti,
 } from '@creativo/ui/patterns';
 import {
   UiFrameDirective,
@@ -331,6 +332,10 @@ export class ClientOnboarding {
   );
 
   constructor() {
+    // This flow ends in a celebration (`ui-reward-moment`): the burst's
+    // animation library is fetched while the browser is idle, so it is
+    // already here when the moment comes.
+    preloadConfetti();
     // Reward early: the punishing copy goes away the moment the phone
     // draft turns valid (errors themselves only ever appear on blur/submit).
     effect(() => {

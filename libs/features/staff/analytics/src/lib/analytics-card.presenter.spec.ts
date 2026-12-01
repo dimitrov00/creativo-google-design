@@ -107,6 +107,35 @@ describe('analyticsCardVm — a card’s own screen (staff-analytics-v3)', () =>
     ]);
   });
 
+  it('the takings line is a table to a reader: each row its day, this period and the one before as columns of words', () => {
+    const tableOf = (lang: 'bg' | 'en') => {
+      const chart = analyticsCardVm(
+        inputOf(AnalyticsCard.Takings, {}, lang),
+      ).chart;
+      if (chart?.chartView !== 'LINE') throw new Error('not a line');
+      expect(chart.comparisonText?.values).toHaveLength(chart.points.length);
+      return {
+        heads: [
+          chart.pointLabel,
+          chart.valueLabel,
+          chart.comparisonText?.label,
+        ],
+        firstRow: chart.points[0]?.name,
+        lastBefore: chart.comparisonText?.values.at(-1),
+      };
+    };
+    expect(tableOf('bg')).toEqual({
+      heads: ['Ден', 'този период', 'предходен период'],
+      firstRow: '1 септември',
+      lastBefore: nbsp('35,00 €'),
+    });
+    expect(tableOf('en')).toEqual({
+      heads: ['Day', 'this period', 'previous period'],
+      firstRow: 'September 1',
+      lastBefore: nbsp('€35.00'),
+    });
+  });
+
   it('stacks the takings bars by service — each part in its service’s colour, from the first colour slot up; a day of nothing stays empty', () => {
     const chart = analyticsCardVm(
       inputOf(AnalyticsCard.Takings, { view: AnalyticsChartView.Bars }),
@@ -311,6 +340,14 @@ describe('analyticsCardVm — a card’s own screen (staff-analytics-v3)', () =>
     expect(line.label).toBe('Оборот с натрупване по салони');
     expect(line.points.every((p) => p.value === null)).toBe(true);
     expect(line.series.map((s) => s.tone)).toEqual([0, 1]);
+    // Each salon's line is a named column of the chart's table, a figure
+    // per day up to today and nothing after it.
+    expect(line.series.map((s) => s.label)).toEqual(['Център', 'Младост']);
+    expect(line.series[0]?.valueText.at(13)).toBe(nbsp('28,00 €'));
+    expect(line.series[1]?.valueText.at(28)).toBe('');
+    expect(line.pointLabel).toBe('Ден');
+    expect(line.points[14]?.name).toBe('15 септември');
+    expect(line.comparisonText).toBeNull();
     // The grid: round amounts up to the higher salon's 28,00 € — in whole euros.
     expect(line.ticks.map((t) => [t.value, t.text])).toEqual([
       [1000, nbsp('10 €')],

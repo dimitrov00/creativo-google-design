@@ -59,12 +59,29 @@ async function render(media: Media, detector: Detector) {
   return { fixture, host, status, state };
 }
 
+/**
+ * A stream of one track, as the engine hands it over: it can be stopped,
+ * and it can END on its own — `end()` fires what the engine fires when the
+ * camera is unplugged or the permission is taken back.
+ */
 const fakeStream = () => {
   const stops: number[] = [];
+  const ended = new Set<() => void>();
   const stream = {
-    getTracks: () => [{ stop: () => stops.push(1) }],
+    getTracks: () => [
+      {
+        stop: () => stops.push(1),
+        addEventListener: (type: string, listener: () => void) => {
+          if (type === 'ended') ended.add(listener);
+        },
+        removeEventListener: (type: string, listener: () => void) => {
+          if (type === 'ended') ended.delete(listener);
+        },
+      },
+    ],
   } as unknown as MediaStream;
-  return { stream, stops };
+  const end = () => [...ended].forEach((listener) => listener());
+  return { stream, stops, end, listening: () => ended.size };
 };
 
 describe('UiCodeScanner', () => {
@@ -84,16 +101,119 @@ describe('UiCodeScanner', () => {
     expect(fixture.componentInstance.states).toEqual(['unsupported']);
   });
 
-  it('says why when the camera is refused', async () => {
-    const { fixture, status, state } = await render(
-      async () => {
-        throw new Error('NotAllowedError');
-      },
+  it('says why when the camera is refused — by the person or by the page’s policy', async () => {
+    for (const name of ['NotAllowedError', 'SecurityError']) {
+      TestBed.resetTestingModule();
+      const { fixture, status, state } = await render(
+        async () => {
+          throw Object.assign(new Error('no'), { name });
+        },
+        () => ({ detect: async () => [] }),
+      );
+      await settle(fixture);
+      expect(state()).toBe('denied');
+      expect(status()).toBe('Няма достъп до камерата.');
+      expect(fixture.componentInstance.states).toEqual(['denied']);
+    }
+  });
+
+  it('never blames a refusal for a camera that is missing, busy or not there to ask', async () => {
+    // Nobody said no: «access refused» would send the person to a setting
+    // that is not the trouble. The closest of the five states is the one
+    // that says the device cannot scan.
+    const failures = [
+      Object.assign(new Error('no camera'), { name: 'NotFoundError' }),
+      Object.assign(new Error('in use'), { name: 'NotReadableError' }),
+      new TypeError(
+        "Cannot read properties of undefined (reading 'getUserMedia')",
+      ),
+    ];
+    for (const failure of failures) {
+      TestBed.resetTestingModule();
+      const { fixture, status, state } = await render(
+        async () => {
+          throw failure;
+        },
+        () => ({ detect: async () => [] }),
+      );
+      await settle(fixture);
+      expect(state()).toBe('unsupported');
+      expect(status()).toBe('Това устройство не сканира.');
+    }
+  });
+
+  it('hides the viewfinder’s video from a reader: the status line under it is its words', async () => {
+    const { fixture, host } = await render(
+      async () => fakeStream().stream,
       () => ({ detect: async () => [] }),
     );
     await settle(fixture);
-    expect(state()).toBe('denied');
-    expect(status()).toBe('Няма достъп до камерата.');
+    expect(host.querySelector('video')?.getAttribute('aria-hidden')).toBe(
+      'true',
+    );
+    const status = host.querySelector('.ui-code-scanner__status');
+    expect(status?.getAttribute('role')).toBe('status');
+    expect(status?.closest('[aria-hidden]')).toBeNull();
+  });
+
+  it('ends the scan when the camera goes away under it: no frozen frame is read, and it says so', async () => {
+    const { stream, stops, end, listening } = fakeStream();
+    let reads = 0;
+    const { fixture, host, state, status } = await render(
+      async () => stream,
+      () => ({
+        detect: async () => {
+          reads += 1;
+          return [];
+        },
+      }),
+    );
+    await settle(fixture);
+    expect(state()).toBe('scanning');
+    await vi.advanceTimersByTimeAsync(50);
+    expect(reads).toBe(1);
+    // The cable is pulled, or the permission taken back in the browser's bar.
+    end();
+    fixture.detectChanges();
+    expect(state()).toBe('unsupported');
+    expect(status()).toBe('Това устройство не сканира.');
+    expect(fixture.componentInstance.states).toEqual([
+      'scanning',
+      'unsupported',
+    ]);
+    // The camera is let go, the last frame taken down, nothing listened to.
+    expect(stops).toEqual([1]);
+    expect(host.querySelector('video')?.srcObject).toBeNull();
+    expect(listening()).toBe(0);
+    await vi.advanceTimersByTimeAsync(200);
+    expect(reads).toBe(1);
+    expect(fixture.componentInstance.codes).toEqual([]);
+  });
+
+  it('drops a code read from a frame that was in flight when the camera went', async () => {
+    const { stream, end } = fakeStream();
+    let answer: (codes: readonly CodeDetection[]) => void = () => undefined;
+    const { fixture, state } = await render(
+      async () => stream,
+      () => ({
+        detect: () =>
+          new Promise<readonly CodeDetection[]>((resolve) => {
+            answer = resolve;
+          }),
+      }),
+    );
+    await settle(fixture);
+    // The frame is being read when the camera goes; its answer comes late.
+    await vi.advanceTimersByTimeAsync(50);
+    end();
+    answer([{ rawValue: 'late' }]);
+    await settle(fixture);
+    expect(state()).toBe('unsupported');
+    expect(fixture.componentInstance.codes).toEqual([]);
+    expect(fixture.componentInstance.states).toEqual([
+      'scanning',
+      'unsupported',
+    ]);
   });
 
   it('reads the first code the camera shows, once, and lets the camera go', async () => {

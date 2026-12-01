@@ -1,0 +1,205 @@
+<sc-page scTitle="Calendar scroller">
+  <ng-container scLede>
+    <code>ui-calendar-scroller</code> is a scroll box for a continuous run of
+    months, the shape of the Calendar app: SwiftUI's
+    <code>ScrollView</code> over a stack of months. The screen's heading scrolls
+    away at the top and each month is a section under its own label. It carries
+    no date logic at all. The cells of each month go in a
+    <code>ui-calendar-grid</code>, and one month on its own is
+    <code>ui-month-picker</code>.
+  </ng-container>
+
+  <sc-anatomy scHero [scParts]="anatomyParts" [scZoom]="0.6" scWidth="20rem">
+    <ui-calendar-scroller>
+      <ui-stack uiCalendarLede uiSpacing="compact">
+        <span uiText uiFont="title2">When suits you?</span>
+        <ui-calendar-grid uiSize="large">
+          @for (label of weekdays(); track $index) {
+          <span uiWeekday uiText uiFont="caption" uiForegroundStyle="secondary"
+            >{{ label }}</span
+          >
+          }
+        </ui-calendar-grid>
+      </ui-stack>
+      @for (month of heroMonths(); track month.key) {
+      <section uiCalendarMonth>
+        <span uiText uiFont="headline" class="calendar-scroller__month"
+          >{{ month.label }}</span
+        >
+        <ui-calendar-grid uiSize="large">
+          @for (week of month.weeks; track $index) { @for (cell of week; track
+          $index) { @if (cell === null) {
+          <span uiDay></span>
+          } @else {
+          <span uiDay>
+            <ui-date-badge
+              [uiDay]="cell.day"
+              [uiState]="cell.past ? 'unavailable' : 'plain'"
+              [uiToday]="cell.key === today"
+            />
+          </span>
+          } } }
+        </ui-calendar-grid>
+      </section>
+      }
+    </ui-calendar-scroller>
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Scroll a short run of months and do not page it.">
+        A paged month asks which month before it answers which day, and the
+        answer is almost always this one or the next. A pager also puts a press
+        between the last week of a month and the first week of the next, which
+        are the same fortnight to someone deciding when to come in.
+      </sc-practice>
+      <sc-practice scLead="Put the screen's heading in the lede slot.">
+        <code>[uiCalendarLede]</code> is a direct child of the scroll box, so
+        the whole heading passes under the page chrome as one block: the title,
+        its lede and the weekday key that closes it. A heading in a fixed slab
+        above the box never scrolls, so the large title never collapses and the
+        chrome's fade has nothing beneath it.
+      </sc-practice>
+      <sc-practice scLead="Keep each month's label inside its section.">
+        A <code>[uiCalendarMonth]</code> section holds its own label, which
+        scrolls away with it. That is what tells the reader where the boundary
+        fell.
+      </sc-practice>
+      <sc-practice scLead="Pin nothing inside the box.">
+        There is no pinned header slot. A header pinned here collapsed at one
+        scroll position while the title collapsed at another, over two stacked
+        gradients. The page's chrome draws the weekday key again beside its
+        collapsed title, so both arrive together and the toolbar's scrim is the
+        only fade on screen.
+      </sc-practice>
+      <sc-practice scLead="Keep the run to a horizon of months.">
+        The scroller does no virtualization and no infinite loading. A booking
+        horizon measured in months is a few hundred cells, cheaper to render
+        than windowing them, and it keeps the browser's find-in-page and anchor
+        scrolling working. A calendar that runs to a distant horizon needs a
+        different element.
+      </sc-practice>
+      <sc-practice scLead="Leave room under the last month for a docked bar.">
+        <code>--ui-calendar-scroller-floor</code> is the room under the last
+        month. Raise it to the height of the bar docked over the box, or the
+        final week sits under that bar with no way to reach it.
+      </sc-practice>
+      <sc-practice scLead="Tell the box how tall the chrome over it is.">
+        <code>--ui-calendar-scroller-ceiling</code> is added to every month's
+        scroll margin. A jump to a month with <code>scrollIntoView</code> then
+        lands its label below the chrome that floats over the box.
+      </sc-practice>
+      <sc-practice
+        scLead="Set the gap between months for the size of the cells."
+      >
+        <code>--ui-calendar-scroller-month-gap</code> is the gap between two
+        months, loose by default. At a tight gap a run of grids reads as one
+        long grid with words in it.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
+
+  <sc-demo scTitle="Usage">
+    <ng-container scAbout>
+      The booking flow's day step. The heading and the weekday key are in the
+      lede slot, and three months follow as sections, each a large
+      <code>ui-calendar-grid</code> of day buttons. The page builds the days and
+      holds the chosen one, and the scroller only scrolls. Its owner gives it a
+      height, here a frame the size of a phone's screen. It shows no scrollbar,
+      and a scroll that reaches its end is not handed to the page behind. A
+      glass button docked over the box in a
+      <code>ui-page-action-bar</code> scrolls back to today, and the frame sets
+      <code>--ui-calendar-scroller-floor</code> to the bar's height, so the last
+      week scrolls clear of it.
+    </ng-container>
+    <ui-stack uiSpacing="tight" uiAlignment="stretch">
+      <div class="calendar-scroller__screen">
+        <ui-calendar-scroller #run class="calendar-scroller__run">
+          <ui-stack uiCalendarLede uiSpacing="comfortable">
+            <ui-section-header>
+              <h3 uiTitle>When suits you?</h3>
+              <p uiLede>
+                Pick a day, then a time — we only show what is genuinely free.
+              </p>
+            </ui-section-header>
+            <ui-calendar-grid uiSize="large" aria-hidden="true">
+              @for (label of weekdays(); track $index) {
+              <span
+                uiWeekday
+                uiText
+                uiFont="caption"
+                uiForegroundStyle="secondary"
+                >{{ label }}</span
+              >
+              }
+            </ui-calendar-grid>
+          </ui-stack>
+          @for (month of months(); track month.key) {
+          <section uiCalendarMonth [attr.aria-label]="month.label">
+            <h4 uiText uiFont="headline" class="calendar-scroller__month">
+              {{ month.label }}
+            </h4>
+            <ui-calendar-grid uiSize="large">
+              @for (week of month.weeks; track $index) { @for (cell of week;
+              track $index) { @if (cell === null) {
+              <span uiDay aria-hidden="true"></span>
+              } @else {
+              <button
+                type="button"
+                uiDay
+                uiInteractive
+                uiRadius="capsule"
+                [disabled]="cell.past"
+                [attr.aria-label]="cell.name"
+                [attr.aria-pressed]="cell.key === day() ? 'true' : null"
+                [attr.aria-current]="cell.key === today ? 'date' : null"
+                [attr.data-day-key]="cell.key"
+                (click)="day.set(cell.key)"
+              >
+                <ui-date-badge
+                  [uiDay]="cell.day"
+                  [uiState]="
+                    cell.key === day()
+                      ? 'selected'
+                      : cell.past
+                        ? 'unavailable'
+                        : 'plain'
+                  "
+                  [uiToday]="cell.key === today"
+                />
+              </button>
+              } } }
+            </ui-calendar-grid>
+          </section>
+          }
+        </ui-calendar-scroller>
+        <ui-page-action-bar uiAnchor="pane">
+          <button
+            type="button"
+            uiButton
+            uiButtonStyle="glass"
+            uiControlSize="large"
+            [uiIconOnly]="true"
+            aria-label="Back to today"
+            (click)="backToToday()"
+          >
+            <ui-icon uiName="calendar.today" uiScale="medium" />
+          </button>
+        </ui-page-action-bar>
+      </div>
+      <p scCaption scLive>day={{ day() ?? 'null' }}</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-section scTitle="Keyboard">
+    <ng-container scAbout>
+      The scroller handles no keys of its own. Every month's
+      <code>ui-calendar-grid</code> is one tab stop, and its arrow keys, Home
+      and End move between the days of that month. A step past a month's edge
+      goes to the owner through the grid's <code>uiEdge</code>, because neither
+      the grid nor the scroller knows a date. An owner that does not answer
+      keeps every key that stays inside the month.
+    </ng-container>
+    <sc-keys [scKeys]="keys" scLabel="Calendar scroller keys" />
+  </sc-section>
+</sc-page>

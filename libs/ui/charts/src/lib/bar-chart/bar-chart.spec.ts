@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
@@ -49,6 +51,7 @@ const WEEK: readonly UiChartBar[] = [
       [uiValueText]="valueText()"
       [uiTicks]="ticks()"
       [uiScrubbable]="scrubbable()"
+      [uiPickable]="pickable()"
       (uiScrubbed)="scrubbed.push($event)"
       uiLabel="Времето по дни: най-зает вторник"
       (uiBarPicked)="picked.push($event)"
@@ -69,6 +72,7 @@ class Host {
   readonly valueText = signal<readonly string[]>(['8 ч', '8 ч', '4 ч']);
   readonly picked: number[] = [];
   readonly scrubbable = signal(false);
+  readonly pickable = signal(false);
   readonly scrubbed: (number | null)[] = [];
   readonly ticks = signal<readonly UiChartTick[]>([]);
 }
@@ -98,11 +102,11 @@ const offset = (rect: SVGRectElement) =>
   parseFloat(rect.style.getPropertyValue('--ui-bar-offset'));
 
 describe('UiBarChart', () => {
-  it('is a named group of one button per bar, each named by its word and its figure', () => {
-    const { chart, bars } = render();
+  it('is a named group of one image per bar, each named by its word and its figure — a drawing, nothing to press', () => {
+    const { chart, bars, host } = render();
     const svg = chart.querySelector('svg');
     // A group, not an image: an image hides its children from a reader,
-    // and the bars are buttons.
+    // and each bar has a figure of its own to say.
     expect(svg?.getAttribute('role')).toBe('group');
     expect(svg?.getAttribute('aria-label')).toBe(
       'Времето по дни: най-зает вторник',
@@ -113,16 +117,132 @@ describe('UiBarChart', () => {
       'вт, 8 ч',
       'ср, 4 ч',
     ]);
+    // Nobody listens for a pick: a button per bar would be three dead
+    // commands. No tab stop, no hand, and a tap or a key says nothing.
     expect(bars().map((bar) => bar.getAttribute('role'))).toEqual([
-      'button',
-      'button',
-      'button',
+      'img',
+      'img',
+      'img',
     ]);
+    expect(bars().some((bar) => bar.hasAttribute('tabindex'))).toBe(false);
+    expect(bars().some((bar) => bar.hasAttribute('data-pickable'))).toBe(false);
+    expect(chart.querySelector('[tabindex]')).toBeNull();
+    const [monday] = bars() as [SVGGElement];
+    monday.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    const enter = new KeyboardEvent('keydown', {
+      key: 'Enter',
+      bubbles: true,
+      cancelable: true,
+    });
+    monday.dispatchEvent(enter);
+    const right = new KeyboardEvent('keydown', {
+      key: 'ArrowRight',
+      bubbles: true,
+      cancelable: true,
+    });
+    monday.dispatchEvent(right);
+    expect(host.picked).toEqual([]);
+    expect(enter.defaultPrevented).toBe(false);
+    expect(right.defaultPrevented).toBe(false);
     expect(
       Array.from(chart.querySelectorAll('.ui-bar-chart__label')).map((t) =>
         t.textContent?.trim(),
       ),
     ).toEqual(['пн', 'вт', 'ср']);
+  });
+
+  it('makes each bar a button only when the chart can be picked from', () => {
+    const { chart, bars } = render((host) => host.pickable.set(true));
+    expect(chart.querySelector('svg')?.getAttribute('role')).toBe('group');
+    expect(bars().map((bar) => bar.getAttribute('role'))).toEqual([
+      'button',
+      'button',
+      'button',
+    ]);
+    expect(bars().map((bar) => bar.getAttribute('aria-label'))).toEqual([
+      'пн, 8 ч',
+      'вт, 8 ч',
+      'ср, 4 ч',
+    ]);
+    expect(bars().every((bar) => bar.hasAttribute('data-pickable'))).toBe(true);
+  });
+
+  it('calls a bar by its name before its figure — the whole date, where the word under it is short or blank', () => {
+    const { bars, chart } = render((host) => {
+      host.bars.set([
+        { ...(WEEK[0] as UiChartBar), name: 'понеделник, 3 ноември' },
+        { ...(WEEK[1] as UiChartBar), label: '', name: 'вторник, 4 ноември' },
+        WEEK[2] as UiChartBar,
+      ]);
+    });
+    expect(bars().map((bar) => bar.getAttribute('aria-label'))).toEqual([
+      'понеделник, 3 ноември, 8 ч',
+      'вторник, 4 ноември, 8 ч',
+      'ср, 4 ч',
+    ]);
+    // What is drawn under the columns is still the short word.
+    expect(
+      Array.from(chart.querySelectorAll('.ui-bar-chart__label')).map((t) =>
+        t.textContent?.trim(),
+      ),
+    ).toEqual(['пн', 'ср']);
+  });
+
+  it('says a chart of wordless bars once: one image, its bars hidden — never the sentence again per bar, never a group with nothing inside', () => {
+    // The sources stack: one bar with no word and no figure, its parts
+    // named by the legend. The chart's sentence is all there is to say.
+    const { chart, bars, fixture, host } = render((h) => {
+      h.orientation.set('horizontal');
+      h.bars.set([
+        {
+          label: '',
+          parts: [
+            { part: UiChartPart.Online, value: 34 },
+            { part: UiChartPart.Staff, value: 21 },
+          ],
+        },
+      ]);
+      h.valueText.set([]);
+    });
+    const svg = chart.querySelector('svg');
+    expect(svg?.getAttribute('role')).toBe('img');
+    expect(svg?.getAttribute('aria-label')).toBe(
+      'Времето по дни: най-зает вторник',
+    );
+    const [bar] = bars() as [SVGGElement];
+    expect(bar.hasAttribute('role')).toBe(false);
+    expect(bar.hasAttribute('aria-label')).toBe(false);
+    expect(bar.getAttribute('aria-hidden')).toBe('true');
+
+    // Pickable, the same bar is a button, and a button always has a name:
+    // the chart's.
+    host.pickable.set(true);
+    fixture.detectChanges();
+    expect(svg?.getAttribute('role')).toBe('group');
+    expect(bar.getAttribute('role')).toBe('button');
+    expect(bar.getAttribute('aria-label')).toBe(
+      'Времето по дни: най-зает вторник',
+    );
+    expect(bar.hasAttribute('aria-hidden')).toBe(false);
+  });
+
+  it('hides only the bar with nothing to say among bars that have words', () => {
+    const { chart, bars } = render((host) => {
+      host.bars.set([
+        WEEK[0] as UiChartBar,
+        { label: '', parts: [{ part: UiChartPart.Worked, value: 1 }] },
+      ]);
+      host.valueText.set(['8 ч', '']);
+    });
+    expect(chart.querySelector('svg')?.getAttribute('role')).toBe('group');
+    expect(bars().map((bar) => bar.getAttribute('role'))).toEqual([
+      'img',
+      null,
+    ]);
+    expect(bars().map((bar) => bar.getAttribute('aria-hidden'))).toEqual([
+      null,
+      'true',
+    ]);
   });
 
   it('stacks every part from the baseline with the hook that colours it, 2 px of surface between parts', () => {
@@ -201,6 +321,61 @@ describe('UiBarChart', () => {
     expect(length(first as SVGRectElement)).toBe(279); // 420 / 480 × 320 − 1
   });
 
+  it('keeps a row that only draws at its own 38 pitch, its target the words and the bar', () => {
+    const { chart, bars } = render((host) =>
+      host.orientation.set('horizontal'),
+    );
+    expect(chart.querySelector('svg')?.getAttribute('viewBox')).toBe(
+      '0 0 320 102',
+    );
+    const hits = bars().map((bar) => bar.querySelector('.ui-bar-chart__hit'));
+    expect(hits.map((hit) => hit?.getAttribute('y'))).toEqual([
+      '0',
+      '38',
+      '76',
+    ]);
+    expect(hits.map((hit) => hit?.getAttribute('height'))).toEqual([
+      '26',
+      '26',
+      '26',
+    ]);
+  });
+
+  it('opens a pickable row to the 44 pt target: its whole pitch, the rows meeting edge to edge', () => {
+    const { chart, bars, segments } = render((host) => {
+      host.orientation.set('horizontal');
+      host.pickable.set(true);
+    });
+    // Three rows at a 44 pitch — 18 words, 8 bar, an 18 gap — less the
+    // last gap: 3 × 44 − 18.
+    expect(chart.querySelector('svg')?.getAttribute('viewBox')).toBe(
+      '0 0 320 114',
+    );
+    const hits = bars().map((bar) => bar.querySelector('.ui-bar-chart__hit'));
+    // Half the gap above each row and half below: no dead strip between.
+    expect(hits.map((hit) => hit?.getAttribute('y'))).toEqual([
+      '-9',
+      '35',
+      '79',
+    ]);
+    expect(hits.map((hit) => hit?.getAttribute('height'))).toEqual([
+      '44',
+      '44',
+      '44',
+    ]);
+    expect(hits.map((hit) => hit?.getAttribute('width'))).toEqual([
+      '320',
+      '320',
+      '320',
+    ]);
+    // The words and the bar keep their places inside the row.
+    expect(bars().map((bar) => segments(bar)[0]?.getAttribute('y'))).toEqual([
+      '18',
+      '62',
+      '106',
+    ]);
+  });
+
   it('gives a horizontal bar with no word and no figure no words line — the bar starts at the top', () => {
     const { chart, bars, segments } = render((host) => {
       host.orientation.set('horizontal');
@@ -270,8 +445,8 @@ describe('UiBarChart', () => {
     expect(chart.hasAttribute('data-highlighting')).toBe(false);
   });
 
-  it('emits the bar’s index on tap, Enter and Space; the arrows walk one tab stop', () => {
-    const { bars, host } = render();
+  it('emits a pickable bar’s index on tap, Enter and Space; the arrows walk one tab stop', () => {
+    const { bars, host } = render((h) => h.pickable.set(true));
     const [monday, tuesday, wednesday] = bars() as [
       SVGGElement,
       SVGGElement,
@@ -381,5 +556,53 @@ describe('fitLabel — a row’s word beside its figure', () => {
 
   it('leaves at least the ellipsis on a row too narrow for any word', () => {
     expect(fitLabel('Фейд', '618,00 € · 36 пъти', 100)).toBe('…');
+  });
+});
+
+/*
+ * THE INKS AND THE PRESS, READ FROM THE STYLESHEET. jsdom lays nothing out
+ * and resolves no token, so they are held where they are written.
+ */
+describe('bar-chart.css', () => {
+  const css = readFileSync(resolve(__dirname, 'bar-chart.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ');
+
+  /** The declarations of the rule whose selector is EXACTLY `selector`. */
+  function rule(selector: string): string {
+    const found = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(
+      ([, candidate]) => candidate?.trim() === selector,
+    );
+    if (found.length !== 1) {
+      throw new Error(`bar-chart.css has ${found.length} "${selector}" rules`);
+    }
+    return found[0]?.[2] ?? '';
+  }
+
+  it('sets the ticks’ amounts in the secondary ink — the tertiary is 2.85:1 at 11 px', () => {
+    expect(rule('.ui-bar-chart__tick-label')).toContain(
+      'fill: var(--sys-color-secondary-label);',
+    );
+    expect(css).not.toContain('--sys-color-tertiary-label');
+  });
+
+  it('promises a press only on a bar that can be picked: the hand, hover behind the pointer’s gate, the press ungated', () => {
+    expect(rule('.ui-bar-chart__bar')).not.toContain('cursor');
+    expect(rule('.ui-bar-chart__bar[data-pickable]')).toContain(
+      'cursor: pointer;',
+    );
+    // At rest the target paints nothing.
+    expect(rule('.ui-bar-chart__hit')).toContain('fill: transparent;');
+    const hover = '.ui-bar-chart__bar[data-pickable]:hover .ui-bar-chart__hit';
+    expect(rule(hover)).toContain('fill: var(--sys-state-layer-hover);');
+    // The hover rule lives inside the pointer's media gate…
+    expect(css).toMatch(
+      /@media \(hover: hover\) \{ \.ui-bar-chart__bar\[data-pickable\]:hover/,
+    );
+    // …and the press outside it, so a thumb sees its tap land.
+    expect(
+      rule('.ui-bar-chart__bar[data-pickable]:active .ui-bar-chart__hit'),
+    ).toContain('fill: var(--sys-state-layer-press);');
+    expect(css).not.toMatch(/@media \(hover: hover\) \{ [^{}]*:active/);
   });
 });

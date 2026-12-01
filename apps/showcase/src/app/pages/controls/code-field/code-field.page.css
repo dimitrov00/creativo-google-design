@@ -1,0 +1,45 @@
+:host {
+  display: block;
+}
+
+/* A phone's content column (390 − 2 × 16): the width a form gives the field. */
+.code-field__column {
+  inline-size: 100%;
+  max-inline-size: calc(var(--sys-space-unit) * 90);
+  margin-inline: auto;
+}
+
+/* A figure's column is never narrower than the rail its field sits on. */
+sc-figures {
+  --sc-figure-min: 15rem;
+}
+
+/* A bordered field fills its wrapper, so the samples share one rail width to
+   compare the sizes against. */
+.code-field__rail {
+  inline-size: 14rem;
+}
+
+/* The owner's surface for the plain dress, which paints none: the value pill
+   a row draws round it, the bordered button's rest fill on a capsule. The
+   pill takes the ring over from the field (`--ui-field-ring: none`) and
+   draws it round the capsule the eye sees. */
+.code-field__pill {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  min-block-size: var(--control-size-small);
+  padding-inline: var(--sys-space-compact);
+  border-radius: var(--control-radius-capsule);
+  background: color-mix(
+    in srgb,
+    currentColor var(--sys-alpha-interactive),
+    transparent
+  );
+  --ui-field-ring: none;
+}
+
+.code-field__pill:focus-within {
+  outline: var(--sys-focus-ring-width) solid var(--sys-color-accent);
+  outline-offset: 2px;
+}

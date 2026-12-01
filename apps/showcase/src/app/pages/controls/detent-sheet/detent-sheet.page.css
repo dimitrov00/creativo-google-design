@@ -1,0 +1,47 @@
+:host {
+  display: block;
+}
+
+/* THE PANE: the positioned container with a real height that the sheet
+   measures itself against. A phone's content width (390 − 2 × 16), on the
+   secondary surface so the sheet's own surface reads over it. It is its own
+   stacking context and it clips, so the part of the sheet under the floor is
+   cut at the pane's edge and the sheet never rides over the page's chrome. */
+.detent-sheet-page__pane {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: calc(var(--sys-space-unit) * 90);
+  block-size: calc(var(--sys-space-unit) * 120);
+  margin-inline: auto;
+  overflow: hidden;
+  border: 1px solid var(--sys-color-separator);
+  border-radius: var(--control-radius-prominent);
+  background: var(--sys-color-surface-secondary);
+}
+
+/* The hero's pane: shorter, at the width the diagram gives it. */
+.detent-sheet-page__pane--diagram {
+  block-size: calc(var(--sys-space-unit) * 88);
+}
+
+/* What stands behind the sheet: the same shops, as chips. */
+.detent-sheet-page__behind {
+  padding: var(--sys-space-regular);
+}
+
+/* A bar floats over this pane's sheet. The list ends clear of it (the bar's
+   large control, its own padding and a gap), and the bar's fade starts from
+   the sheet's surface, not the page's: the two things the booking's shop
+   step sets for the same pair. */
+.detent-sheet-page__pane--docked ui-detent-sheet {
+  --ui-detent-sheet-bottom-inset: calc(
+    var(--control-size-large) + var(--sys-space-compact) * 2 +
+      var(--sys-space-regular)
+  );
+}
+
+.detent-sheet-page__pane--docked ui-page-action-bar {
+  --ui-action-bar-scrim: var(--sys-color-surface);
+}

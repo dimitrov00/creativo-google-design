@@ -11,9 +11,16 @@ import {
   UiChip,
 } from '@creativo/ui/controls';
 import { UiFlow, UiStack } from '@creativo/ui/layout';
-import { UiTextDirective } from '@creativo/ui/modifiers';
 import { ScDemo } from '@showcase/shared/demo';
+import { ScFigure, ScFigures } from '@showcase/shared/figure';
+import {
+  ScAnatomy,
+  type ScAnatomyMeasure,
+  type ScAnatomyPart,
+} from '@showcase/shared/anatomy';
 import { ScPage } from '@showcase/shared/page';
+import { ScPractice } from '@showcase/shared/practice';
+import { ScSection } from '@showcase/shared/section';
 
 interface AvatarImageSample {
   readonly size: UiAvatarSize;
@@ -24,20 +31,43 @@ interface AvatarImageSample {
   selector: 'cr-avatar-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScAnatomy,
     ScDemo,
+    ScFigure,
+    ScFigures,
     ScPage,
+    ScPractice,
+    ScSection,
     UiAvatar,
     UiAvatarGroup,
     UiAvatarOrbit,
     UiChip,
     UiFlow,
     UiStack,
-    UiTextDirective,
   ],
   templateUrl: './avatar.page.html',
   styleUrl: './avatar.page.css',
 })
 export class AvatarPage {
+  /** The element's pieces, found on the live element by selector. */
+  protected readonly anatomyParts: readonly ScAnatomyPart[] = [
+    {
+      target: '.ui-avatar__fallback',
+      label: 'Initial',
+      note: 'Shown while the photo loads, or when there is none.',
+    },
+    {
+      target: 'ui-avatar',
+      label: 'Disc',
+      note: 'Always round; the photo covers it.',
+      side: 'bottom',
+      at: 0.8,
+    },
+  ];
+  protected readonly anatomyMeasures: readonly ScAnatomyMeasure[] = [
+    { target: 'ui-avatar', axis: 'block' },
+  ];
+
   /** The full avatar ladder — extraLarge is the avatar-only portrait tier. */
   protected readonly sizes: UiAvatarSize[] = [
     'small',

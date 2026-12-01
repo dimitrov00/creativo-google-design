@@ -46,12 +46,29 @@ async function render(media: () => Promise<MediaStream>) {
   return { fixture, host, status, state };
 }
 
+/**
+ * A stream of one track, as the engine hands it over: it can be stopped,
+ * and it can END on its own — `end()` fires what the engine fires when the
+ * camera is unplugged or the permission is taken back.
+ */
 const fakeStream = () => {
   const stops: number[] = [];
+  const ended = new Set<() => void>();
   const stream = {
-    getTracks: () => [{ stop: () => stops.push(1) }],
+    getTracks: () => [
+      {
+        stop: () => stops.push(1),
+        addEventListener: (type: string, listener: () => void) => {
+          if (type === 'ended') ended.add(listener);
+        },
+        removeEventListener: (type: string, listener: () => void) => {
+          if (type === 'ended') ended.delete(listener);
+        },
+      },
+    ],
   } as unknown as MediaStream;
-  return { stream, stops };
+  const end = () => [...ended].forEach((listener) => listener());
+  return { stream, stops, end, listening: () => ended.size };
 };
 
 describe('UiCameraCapture', () => {
@@ -77,6 +94,47 @@ describe('UiCameraCapture', () => {
         ?.style.getPropertyValue('--ui-camera-capture-ratio'),
     ).toBe('0.75');
     expect(host.querySelector('video')?.hasAttribute('playsinline')).toBe(true);
+    // The video has no words: the status line under it is what a reader hears.
+    expect(host.querySelector('video')?.getAttribute('aria-hidden')).toBe(
+      'true',
+    );
+    const line = host.querySelector('.ui-camera-capture__status');
+    expect(line?.getAttribute('role')).toBe('status');
+    expect(line?.closest('[aria-hidden]')).toBeNull();
+  });
+
+  it('says there is no camera when it goes away under the view: nothing left to shoot, no frozen frame', async () => {
+    const { stream, stops, end, listening } = fakeStream();
+    const { fixture, host, status, state } = await render(async () => stream);
+    await settle(fixture);
+    expect(state()).toBe('ready');
+    expect(fixture.componentInstance.camera().ready()).toBe(true);
+    // The cable is pulled, or the permission taken back in the browser's bar.
+    end();
+    fixture.detectChanges();
+    expect(state()).toBe('unsupported');
+    expect(status()).toBe('Тук няма камера.');
+    expect(fixture.componentInstance.states).toEqual(['ready', 'unsupported']);
+    // The shutter has nothing to take, and the host's button knows it.
+    expect(fixture.componentInstance.camera().ready()).toBe(false);
+    expect(await fixture.componentInstance.camera().shoot()).toBe(false);
+    expect(fixture.componentInstance.pictures).toEqual([]);
+    // The camera is let go, the last frame taken down, nothing listened to.
+    expect(stops).toEqual([1]);
+    expect(host.querySelector('video')?.srcObject).toBeNull();
+    expect(listening()).toBe(0);
+  });
+
+  it('stops listening for a lost camera once the picture is taken or the view goes', async () => {
+    const { stream, end, listening } = fakeStream();
+    const { fixture } = await render(async () => stream);
+    await settle(fixture);
+    expect(listening()).toBe(1);
+    fixture.destroy();
+    expect(listening()).toBe(0);
+    // A track ending after the view went changes nothing.
+    end();
+    expect(fixture.componentInstance.states).toEqual(['ready']);
   });
 
   it('says no when the person refuses, and that there is no camera when the engine has none', async () => {

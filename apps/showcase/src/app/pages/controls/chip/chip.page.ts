@@ -2,28 +2,56 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import type { UiControlSize } from '@creativo/ui/controls';
 import { UiChip } from '@creativo/ui/controls';
 import { UiFlow, UiStack } from '@creativo/ui/layout';
-import { UiTextDirective } from '@creativo/ui/modifiers';
 import { UiAvatar, UiIcon } from '@creativo/ui/controls';
 import { ScDemo } from '@showcase/shared/demo';
+import { ScFigure, ScFigures } from '@showcase/shared/figure';
+import {
+  ScAnatomy,
+  type ScAnatomyMeasure,
+  type ScAnatomyPart,
+} from '@showcase/shared/anatomy';
+import { ScCaption } from '@showcase/shared/caption';
 import { ScPage } from '@showcase/shared/page';
+import { ScPractice } from '@showcase/shared/practice';
+import { ScSection } from '@showcase/shared/section';
 
 @Component({
   selector: 'cr-chip-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScCaption,
+    ScAnatomy,
     ScDemo,
+    ScFigure,
+    ScFigures,
     ScPage,
+    ScPractice,
+    ScSection,
     UiAvatar,
     UiChip,
     UiFlow,
     UiIcon,
     UiStack,
-    UiTextDirective,
   ],
   templateUrl: './chip.page.html',
   styleUrl: './chip.page.css',
 })
 export class ChipPage {
+  /** The element's pieces, found on the live element by selector. */
+  protected readonly anatomyParts: readonly ScAnatomyPart[] = [
+    { target: '.chip__label', label: 'Label' },
+    {
+      target: 'button',
+      label: 'Container',
+      note: 'A native button; uiSelected fills it and announces through aria-pressed.',
+      side: 'bottom',
+      at: 0.8,
+    },
+  ];
+  protected readonly anatomyMeasures: readonly ScAnatomyMeasure[] = [
+    { target: 'button', axis: 'block' },
+  ];
+
   protected readonly sizes: UiControlSize[] = ['small', 'regular', 'large'];
   protected readonly selectedStates = [false, true];
 

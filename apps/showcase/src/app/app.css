@@ -1,18 +1,268 @@
-/* Shell chrome rides ui-toolbar + DS modifiers; only the nav-link active
-   state (a showcase-local navigation affordance) lives here. */
-.sc-shell__header {
-  gap: var(--sys-space-loose);
+/* The site's frame. The bar is the DS toolbar; what is local is the
+   arrangement: a sticky navigation column beside the page, a drawer under
+   64rem. */
+/* The whole site sits on one centred measure: the navigation, the reading
+   column and its rail, as one block in the middle of a wide window. */
+:host {
+  display: block;
+  --sc-measure: 84rem;
 }
 
-/* Row layout is a ui-stack in the template now — only the link affordance
-   below is local. */
-.sc-shell__nav a {
+.sc-shell__skip {
+  position: absolute;
+  inset-block-start: var(--sys-space-compact);
+  inset-inline-start: var(--sys-space-compact);
+  /* Over the bar it sits on, when it is shown. */
+  z-index: var(--sys-layer-banner);
+  padding: var(--sys-space-compact) var(--sys-space-regular);
+  border-radius: var(--control-radius-capsule);
+  background: var(--sys-color-foreground);
+  color: var(--sys-color-background);
   text-decoration: none;
-  padding-block-end: var(--sys-space-tight);
-  border-block-end: 2px solid transparent;
+  translate: 0 -200%;
 }
 
-.sc-shell__nav a.sc-shell__nav-link--active {
+.sc-shell__skip:focus-visible {
+  translate: 0 0;
+}
+
+.sc-shell__bar {
+  z-index: var(--sys-layer-header);
+  gap: var(--sys-space-regular);
+  /* The bar spans the window; what is in it keeps to the page's measure. */
+  padding-inline: max(
+    var(--sys-space-regular),
+    calc((100vw - var(--sc-measure)) / 2 + var(--sys-space-regular))
+  );
+  min-block-size: var(--sc-top-bar);
+  border-block-end: 1px solid var(--sys-color-separator);
+  /* Chrome, so a material (`uiMaterial` on the bar): the page shows
+     through it as it scrolls under, and the design system's own fallback
+     makes it solid where blur is unwanted or missing. The toolbar paints
+     its own solid ground after the material's rule, so the fill is asked
+     for again here. */
+  background-color: var(--ui-material-fill);
+}
+
+.sc-shell__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sys-space-compact);
   color: var(--sys-color-foreground);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* The brand is the brand's own mark (`ui-logo`), in the bar's ink. */
+.sc-shell__logo {
+  --ui-logo-size: 1.375rem;
+}
+
+.sc-shell__tabs {
+  display: none;
+  align-items: stretch;
+  align-self: stretch;
+  gap: var(--sys-space-tight);
+  margin-inline-end: var(--sys-space-compact);
+}
+
+.sc-shell__tab {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: var(--sys-space-compact);
+  border-block-end: 2px solid transparent;
+  color: var(--sys-color-secondary-label);
+  text-decoration: none;
+}
+
+.sc-shell__tab:hover {
+  color: var(--sys-color-foreground);
+}
+
+.sc-shell__tab--current {
+  color: var(--sys-color-foreground);
+  font-weight: 600;
   border-block-end-color: var(--sys-color-accent);
+}
+
+.sc-shell__search-words,
+.sc-shell__key,
+.sc-shell__brand-rest,
+.sc-shell__density,
+.sc-shell__language {
+  display: none;
+}
+
+.sc-shell__key {
+  margin-inline-start: var(--sys-space-compact);
+  padding: 0 0.3125rem;
+  border: 1px solid var(--sys-color-separator);
+  border-radius: 0.3125rem;
+  font: var(--sys-font-caption);
+  font-family: var(--sys-font-family-mono);
+  /* The ink, not the secondary grey: on the search button's fill in dark
+     the grey stood at 4.15:1. */
+  color: var(--sys-color-foreground);
+}
+
+.sc-shell__key::before {
+  content: attr(data-key);
+}
+
+.sc-shell__toggles {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sys-space-compact);
+}
+
+.sc-shell__density {
+  inline-size: 17rem;
+}
+
+.sc-shell__language {
+  inline-size: 6rem;
+}
+
+.sc-shell__frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-inline-size: var(--sc-measure);
+  margin-inline: auto;
+}
+
+.sc-shell__page {
+  min-inline-size: 0;
+  padding: var(--sys-space-loose) var(--sys-space-regular)
+    var(--sys-space-section);
+  outline: none;
+}
+
+/* The navigation as a drawer: off the leading edge until it is opened. */
+.sc-shell__side {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  /* The drawer and its scrim share the overlay layer: the drawer comes
+     later in the document, so it stands over the scrim. */
+  z-index: var(--sys-layer-overlay);
+  display: flex;
+  flex-direction: column;
+  inline-size: min(18rem, 86vw);
+  background: var(--sys-color-background);
+  border-inline-end: 1px solid var(--sys-color-separator);
+  translate: -100% 0;
+  visibility: hidden;
+  /* The drawer slides; its visibility flips once it is out, so nothing in
+     it can be tabbed to while it is closed. */
+  transition-property: translate, visibility;
+  transition-duration: var(--sys-motion-duration-regular), 0s;
+  transition-timing-function: var(--sys-motion-ease-standard), linear;
+  transition-delay: 0s, var(--sys-motion-duration-regular);
+}
+
+.sc-shell__side[data-open] {
+  translate: 0 0;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.sc-shell__side sc-sidebar {
+  flex: 1;
+  min-block-size: 0;
+}
+
+/* Density lives in the bar where there is room, and here where there is
+   not: never in both. */
+.sc-shell__side-foot {
+  display: grid;
+  gap: var(--sys-space-compact);
+  padding: var(--sys-space-compact);
+  border-block-start: 1px solid var(--sys-color-separator);
+}
+
+.sc-shell__side-foot ui-segmented-control {
+  inline-size: 100%;
+}
+
+.sc-shell__scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--sys-layer-overlay);
+  inline-size: 100%;
+  block-size: 100%;
+  padding: 0;
+  border: 0;
+  background: var(--sys-color-scrim);
+  cursor: default;
+}
+
+@media (min-width: 48rem) {
+  .sc-shell__search-words,
+  .sc-shell__key,
+  .sc-shell__brand-rest {
+    display: inline;
+  }
+
+  .sc-shell__search {
+    min-inline-size: 12rem;
+    justify-content: flex-start;
+  }
+
+  .sc-shell__key {
+    margin-inline-start: auto;
+  }
+
+  .sc-shell__page {
+    padding-inline: var(--sys-space-loose);
+  }
+}
+
+@media (min-width: 64rem) {
+  .sc-shell__menu,
+  .sc-shell__scrim {
+    display: none;
+  }
+
+  .sc-shell__tabs {
+    display: flex;
+  }
+
+  .sc-shell__frame {
+    grid-template-columns: 16rem minmax(0, 1fr);
+  }
+
+  .sc-shell__side {
+    position: sticky;
+    inset-block-start: var(--sc-top-bar);
+    z-index: 1;
+    inline-size: auto;
+    block-size: calc(100dvh - var(--sc-top-bar));
+    /* Beside the page it is part of the page: no edge of its own. */
+    border-inline-end: 0;
+    translate: none;
+    visibility: visible;
+    transition: none;
+  }
+
+  .sc-shell__page {
+    padding-inline: var(--sys-space-spacious);
+  }
+}
+
+@media (min-width: 75rem) {
+  .sc-shell__density,
+  .sc-shell__language {
+    display: inline-flex;
+  }
+
+  .sc-shell__side-foot {
+    display: none;
+  }
+}
+
+/* The page takes the focus when it is opened (the skip link, a new route),
+   so the next Tab is inside it. It is not a control: it draws no ring. */
+.sc-shell__page:focus {
+  outline: none;
 }

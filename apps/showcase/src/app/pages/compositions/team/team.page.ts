@@ -336,7 +336,7 @@ export class TeamCompositionPage {
   protected readonly preset = signal('barber');
 
   protected readonly copyOptions: readonly UiChoiceOption[] = [
-    { id: 'none', label: 'Без' },
+    { id: 'none', label: 'Никого' },
     { id: 'ivan', label: 'Иван Петров', avatarSrc: face(12) },
     { id: 'georgi', label: 'Георги Димов', avatarSrc: face(14) },
     { id: 'martin', label: 'Мартин Колев', avatarSrc: face(13) },

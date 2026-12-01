@@ -217,6 +217,8 @@ export type AnalyticsRadarVm = {
   readonly axes: readonly AnalyticsRadarAxisVm[];
   /** «87» per axis; the kit prints the missing word for a `null`. */
   readonly valueText: readonly string[];
+  /** The previous period per axis, worded the same way; `''` where none. */
+  readonly comparisonText: readonly string[];
   readonly label: string;
   readonly accessibleName: string;
   readonly testId: string;
@@ -230,6 +232,12 @@ export type AnalyticsRadarsVm = {
   readonly missingText: string;
   /** «предходен период» — `null` when no radar carries a comparison. */
   readonly comparisonLegend: string | null;
+  /** The heads of the table each radar is read as: the axis, this period, the one before. */
+  readonly columnLabels: {
+    readonly axis: string;
+    readonly value: string;
+    readonly comparison: string;
+  };
   readonly radars: readonly AnalyticsRadarVm[];
 };
 

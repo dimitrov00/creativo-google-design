@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UiOtpField } from './otp-field';
@@ -10,6 +12,8 @@ import { UiOtpField } from './otp-field';
     [uiInvalid]="invalid()"
     [uiDisabled]="disabled()"
     [uiAccepted]="accepted()"
+    [uiLabel]="label()"
+    [uiSlotLabel]="slotLabel()"
   />`,
 })
 class HostComponent {
@@ -17,6 +21,10 @@ class HostComponent {
   readonly invalid = signal(false);
   readonly disabled = signal(false);
   readonly accepted = signal(false);
+  readonly label = signal<string | null>(null);
+  readonly slotLabel = signal<
+    string | ((position: number, length: number) => string)
+  >('Digit');
 }
 
 function pasteEvent(text: string): ClipboardEvent {
@@ -46,6 +54,23 @@ describe('UiOtpField', () => {
     );
   }
 
+  function slots(): HTMLInputElement[] {
+    return Array.from(
+      fixture.nativeElement.querySelectorAll('.ui-otp-field__slot'),
+    );
+  }
+
+  /** One keystroke as the engine reports it: the slot's new text and what was typed. */
+  function type(target: HTMLInputElement, value: string, data?: string): void {
+    target.value = value;
+    target.dispatchEvent(
+      data === undefined
+        ? new Event('input')
+        : new InputEvent('input', { data, inputType: 'insertText' }),
+    );
+    fixture.detectChanges();
+  }
+
   it('renders one input slot per uiLength', () => {
     fixture.detectChanges();
     const slots = fixture.nativeElement.querySelectorAll('.ui-otp-field__slot');
@@ -60,6 +85,48 @@ describe('UiOtpField', () => {
     const host: HTMLElement =
       fixture.nativeElement.querySelector('ui-otp-field');
     expect(host.getAttribute('data-invalid')).toBe('');
+  });
+
+  it('says the refusal on every slot, where a screen reader lands', () => {
+    fixture.detectChanges();
+    expect(slots().every((s) => !s.hasAttribute('aria-invalid'))).toBe(true);
+    fixture.componentInstance.invalid.set(true);
+    fixture.detectChanges();
+    expect(slots().map((s) => s.getAttribute('aria-invalid'))).toEqual([
+      'true',
+      'true',
+      'true',
+      'true',
+    ]);
+  });
+
+  it('is one group, named by uiLabel', () => {
+    fixture.detectChanges();
+    const host: HTMLElement =
+      fixture.nativeElement.querySelector('ui-otp-field');
+    expect(host.getAttribute('role')).toBe('group');
+    expect(host.hasAttribute('aria-label')).toBe(false);
+    fixture.componentInstance.label.set('Код от имейла');
+    fixture.detectChanges();
+    expect(host.getAttribute('aria-label')).toBe('Код от имейла');
+  });
+
+  it('names each slot by uiSlotLabel: a word before the position, or a function', () => {
+    fixture.detectChanges();
+    expect(slots().map((s) => s.getAttribute('aria-label'))).toEqual([
+      'Digit 1',
+      'Digit 2',
+      'Digit 3',
+      'Digit 4',
+    ]);
+    fixture.componentInstance.slotLabel.set('Цифра');
+    fixture.detectChanges();
+    expect(slots()[2]?.getAttribute('aria-label')).toBe('Цифра 3');
+    fixture.componentInstance.slotLabel.set(
+      (position, length) => `${position}. от ${length}`,
+    );
+    fixture.detectChanges();
+    expect(slots()[2]?.getAttribute('aria-label')).toBe('3. от 4');
   });
 
   it('slots carry one-time-code autofill semantics, never type=number', () => {
@@ -161,6 +228,77 @@ describe('UiOtpField', () => {
     expect(slot(1).value).toBe('9');
   });
 
+  it('selects a slot’s digit on focus and on a tap, so typing replaces it', () => {
+    fixture.componentInstance.value = '4928';
+    fixture.detectChanges();
+    const second = slot(1);
+    second.focus();
+    expect([second.selectionStart, second.selectionEnd]).toEqual([0, 1]);
+    // A pointer places its caret after the focus event; the tap selects again.
+    second.setSelectionRange(1, 1);
+    second.click();
+    expect([second.selectionStart, second.selectionEnd]).toEqual([0, 1]);
+  });
+
+  it('a keystroke beside a filled slot’s digit replaces it and leaves the neighbour alone', () => {
+    fixture.componentInstance.value = '4928';
+    fixture.detectChanges();
+    // The caret sat after the «9»: the slot now reads both characters.
+    type(slot(1), '97');
+    expect(fixture.componentInstance.value).toBe('4728');
+    expect(slot(1).value).toBe('7');
+    expect(slot(2).value).toBe('2');
+    expect(document.activeElement).toBe(slot(2));
+
+    // The caret sat before the digit: the new character leads.
+    type(slot(2), '52');
+    expect(fixture.componentInstance.value).toBe('4758');
+    expect(slot(3).value).toBe('8');
+  });
+
+  it('reads what was typed from the event where the engine reports it', () => {
+    fixture.componentInstance.value = '4928';
+    fixture.detectChanges();
+    type(slot(0), '34', '3');
+    expect(fixture.componentInstance.value).toBe('3928');
+    expect(slot(1).value).toBe('9');
+  });
+
+  it('the same digit typed beside itself does not stay doubled in the slot', () => {
+    fixture.componentInstance.value = '4928';
+    fixture.detectChanges();
+    type(slot(1), '99');
+    expect(fixture.componentInstance.value).toBe('4928');
+    expect(slot(1).value).toBe('9');
+  });
+
+  it('a letter typed beside a filled slot’s digit is refused and the digit stays', () => {
+    fixture.componentInstance.value = '4928';
+    fixture.detectChanges();
+    type(slot(1), '9a');
+    expect(fixture.componentInstance.value).toBe('4928');
+    expect(slot(1).value).toBe('9');
+  });
+
+  it('a whole code arriving in a filled slot still fills every slot', () => {
+    fixture.componentInstance.value = '4928';
+    fixture.detectChanges();
+    // Autofill over the selected digit, as one multi-character entry.
+    type(slot(1), '1357', '1357');
+    expect(fixture.componentInstance.value).toBe('1357');
+    // A paste, into the last slot.
+    slot(3).dispatchEvent(pasteEvent('2468'));
+    fixture.detectChanges();
+    expect(fixture.componentInstance.value).toBe('2468');
+  });
+
+  it('two digits that replaced a filled slot’s digit are a short code, not a keystroke', () => {
+    fixture.componentInstance.value = '4928';
+    fixture.detectChanges();
+    type(slot(1), '13');
+    expect(fixture.componentInstance.value).toBe('4138');
+  });
+
   it('a press on an empty slot lands on the first empty one', () => {
     fixture.componentInstance.value = '12';
     fixture.detectChanges();
@@ -225,5 +363,35 @@ describe('UiOtpField', () => {
     fixture.detectChanges();
 
     expect(document.activeElement).toBe(first);
+  });
+});
+
+/*
+ * THE DIMMING, READ FROM THE STYLESHEET (jsdom cascades no layers). The host
+ * carries `[data-disabled]`'s opacity once (modifiers.css); a slot that
+ * dimmed again read at 0.4 of 0.4.
+ */
+describe('otp-field.css', () => {
+  const css = readFileSync(resolve(__dirname, 'otp-field.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ');
+
+  function rule(selector: string): string {
+    const start = css.indexOf(`${selector} {`);
+    if (start < 0) throw new Error(`no rule «${selector}» in otp-field.css`);
+    return css
+      .slice(css.indexOf('{', start) + 1, css.indexOf('}', start))
+      .trim();
+  }
+
+  it('dims a locked field once, on the host', () => {
+    expect(css).not.toContain('--sys-opacity-disabled');
+    expect(rule('.ui-otp-field__slot:disabled')).toBe('opacity: 1;');
+  });
+
+  it('keeps the accepted beat at full ink while locked', () => {
+    expect(rule('.ui-otp-field[data-accepted][data-disabled]')).toBe(
+      'opacity: 1;',
+    );
   });
 });

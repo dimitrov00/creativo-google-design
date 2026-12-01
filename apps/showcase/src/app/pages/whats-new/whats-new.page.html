@@ -1,0 +1,46 @@
+<sc-page scTitle="What’s new">
+  <ng-container scLede>
+    Every change to the design system, newest first, with the elements it
+    touched. The list is read from the history of <code>libs/ui</code>, so it is
+    as complete as the commits are.
+  </ng-container>
+
+  @for (month of months(); track month.title) {
+  <sc-section [scTitle]="month.title">
+    <div
+      class="whats-new__log"
+      tabindex="0"
+      role="region"
+      [attr.aria-label]="'Changes in ' + month.title"
+    >
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col">Change</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of month.rows; track row.date + row.subject) {
+          <tr>
+            <td class="whats-new__date">{{ row.date }}</td>
+            <td>
+              <span class="whats-new__subject">{{ row.subject }}</span>
+              <span class="whats-new__elements">
+                @for (link of row.links; track link.name) {
+                <a [routerLink]="link.path" class="whats-new__element"
+                  ><code>{{ link.name }}</code></a
+                >
+                } @if (row.more > 0) {
+                <span class="whats-new__more">and {{ row.more }} more</span>
+                }
+              </span>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </sc-section>
+  }
+</sc-page>

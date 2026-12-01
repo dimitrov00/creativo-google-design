@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
+  CATALOG_OUTPUT,
   LIBRARIES,
   OUTPUT,
   WORKSPACE_ROOT,
@@ -8,8 +9,11 @@ import {
   collect,
   exportedFiles,
   format,
+  formatCatalog,
   parseElements,
   render,
+  renderCatalog,
+  renderChangelog,
   selectorNames,
   validate,
 } from './build-ui-index.mjs';
@@ -192,6 +196,94 @@ describe('build-ui-index', () => {
   });
 });
 
+const FIELD = `
+export type UiFieldSize = 'small' | 'regular';
+
+/**
+ * @uiPurpose A field.
+ * @uiSwiftUI none
+ * @uiAliases field
+ */
+@Component({ selector: 'ui-field', template: '' })
+export class UiField {
+  private readonly host = inject(ElementRef);
+  /** How tall the field stands. */
+  readonly uiSize = input<UiFieldSize>('regular');
+  readonly uiBusy = input(false);
+  readonly uiPinned = input(false, { transform: booleanAttribute });
+  readonly uiLabel = input.required<string>();
+  readonly value = model('', { alias: 'uiValue' });
+  readonly uiSubmit = output<KeyboardEvent>();
+  protected readonly open = input(false);
+}
+`;
+
+describe('the element API', () => {
+  const [field] = parseElements(FIELD, 'controls/field.ts');
+
+  it('lists public inputs, models and outputs in source order', () => {
+    expect(field.api.map((entry) => `${entry.apiKind} ${entry.name}`)).toEqual([
+      'INPUT uiSize',
+      'INPUT uiBusy',
+      'INPUT uiPinned',
+      'INPUT uiLabel',
+      'MODEL uiValue',
+      'OUTPUT uiSubmit',
+    ]);
+  });
+
+  it('reads the type, its values, the default and the docblock', () => {
+    expect(field.api[0]).toEqual({
+      name: 'uiSize',
+      apiKind: 'INPUT',
+      valueType: 'UiFieldSize',
+      values: "'small' | 'regular'",
+      default: "'regular'",
+      required: false,
+      doc: 'How tall the field stands.',
+    });
+  });
+
+  it('infers a type from a literal default or a transform', () => {
+    expect(field.api[1].valueType).toBe('boolean');
+    expect(field.api[2].valueType).toBe('boolean');
+    expect(field.api[4].valueType).toBe('string');
+  });
+
+  it('marks a required input and gives it no default', () => {
+    expect(field.api[3]).toMatchObject({ required: true, default: null });
+  });
+
+  it('renders the catalogue as a typed module', () => {
+    const module = renderCatalog([{ name: 'controls', elements: [field] }]);
+    expect(module).toContain(
+      'export const UI_ELEMENTS: readonly UiElementDoc[]',
+    );
+    expect(module).toContain('"name": "ui-field"');
+    expect(module).toContain('"library": "controls"');
+  });
+});
+
+describe('the change log', () => {
+  const libraries = [{ name: 'patterns', elements: elements() }];
+
+  it('reads each element folder once and keeps date and subject apart', () => {
+    const asked = [];
+    const module = renderChangelog(libraries, (folder) => {
+      asked.push(folder);
+      return ['2026-11-27\tfeat(ui): a subject\twith a tab'];
+    });
+    expect(asked).toEqual(['controls', 'patterns']);
+    expect(module).toContain('"date": "2026-11-27"');
+    expect(module).toContain('"subject": "feat(ui): a subject\\twith a tab"');
+  });
+
+  it('writes an empty history when git has nothing to say', () => {
+    const module = renderChangelog(libraries, () => []);
+    expect(module).toContain('"patterns/menu.ts": []');
+  });
+});
+
 describe('the committed index', () => {
   const libraries = collect();
   const all = libraries.flatMap((library) => library.elements);
@@ -208,6 +300,14 @@ describe('the committed index', () => {
   it('is up to date with the tags', async () => {
     const committed = readFileSync(join(WORKSPACE_ROOT, OUTPUT), 'utf8');
     expect(await format(render(libraries))).toBe(committed);
+  });
+
+  it('has the showcase catalogue up to date with the elements', async () => {
+    const committed = readFileSync(
+      join(WORKSPACE_ROOT, CATALOG_OUTPUT),
+      'utf8',
+    );
+    expect(await formatCatalog(renderCatalog(libraries))).toBe(committed);
   });
 
   it('answers the words the dropdown incident was searched by', () => {

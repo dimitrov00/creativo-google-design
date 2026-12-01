@@ -1,0 +1,294 @@
+<sc-page scTitle="Detail sheet">
+  <ng-container scLede>
+    <code>ui-detail-sheet</code> is the ready-made sheet for reading about one
+    thing and acting on it: a large title that collapses into the bar, a
+    summary, media, sections and a docked action bar. It is a
+    <code>ui-modal-sheet</code> with that anatomy already built, so every place
+    that opens a thing to read about shares one recipe. It matches SwiftUI's
+    <code>.sheet</code> holding a <code>ScrollView</code> with
+    <code>.safeAreaInset(edge: .bottom)</code>. A sheet with content of its own
+    shape, such as a form or a picker, is <code>ui-modal-sheet</code>, and a yes
+    or no question is <code>ui-alert</code>.
+  </ng-container>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Use it to read about one thing and act on it.">
+        The sheet is one anatomy for every moment where a person taps a thing,
+        reads about it and acts on it. A form or a picker has a shape of its own
+        and is <code>ui-modal-sheet</code>. A yes or no question is
+        <code>ui-alert</code>.
+      </sc-practice>
+      <sc-practice scLead="Mount it only while it is open.">
+        The sheet enters when it is mounted and plays its own exit. Put it
+        inside an <code>&#64;if</code> and remove it on <code>(uiClosed)</code>,
+        which fires once the exit has finished.
+      </sc-practice>
+      <sc-practice scLead="Always give it an action.">
+        The docked bar is always rendered, and the controls projected as
+        <code>[sheet-actions]</code> are its actions. A sheet with no action is
+        a different pattern.
+      </sc-practice>
+      <sc-practice scLead="Close it through a template reference.">
+        A projected action that finishes the sheet's job calls
+        <code>close()</code> on the sheet's reference. The close control,
+        Escape, the scrim and a drag on the bar begin the same exit.
+      </sc-practice>
+      <sc-practice scLead="Stamp the story class on a padded block.">
+        <code>[sheet-media]</code> runs from edge to edge. A projected block
+        that should stand on the sheet's gutters takes the class
+        <code>ui-detail-sheet__story</code>.
+      </sc-practice>
+      <sc-practice scLead="Leave the room under the content to the sheet.">
+        The body ends with the action bar's clearance,
+        <code>--ui-sheet-action-bar-clearance</code>, so the content always
+        scrolls clear of the docked actions.
+      </sc-practice>
+      <sc-practice scLead="Start a new subject at its top.">
+        An owner that swaps the sheet's subject while it stays open, by
+        following a reference inside it, calls <code>scrollToTop()</code>. The
+        new subject then starts at its own top and does not inherit the scroll
+        of the one before.
+      </sc-practice>
+    </ui-stack>
+  </sc-section>
+
+  <sc-demo scTitle="Usage">
+    <ng-container scAbout>
+      The owner mounts the sheet and removes it on <code>(uiClosed)</code>.
+      <code>uiTitle</code> is the large title, and the compact title that lands
+      in the bar once the large one has scrolled under it.
+      <code>uiDescription</code> is the summary's paragraph and
+      <code>[sheet-facts]</code> the quick facts under it.
+      <code>uiSheetId</code> is the sheet's id, and the title's id is made from
+      it to name the sheet. <code>uiCloseLabel</code> names the close control.
+      The button projected as <code>[sheet-actions]</code> stands in the docked
+      bar and closes the sheet through its reference.
+    </ng-container>
+    <ui-stack uiSpacing="comfortable" uiAlignment="center">
+      <button
+        type="button"
+        uiButton
+        uiButtonStyle="bordered"
+        uiTint="neutral"
+        (click)="usageOpen.set(true)"
+      >
+        Classic cut
+      </button>
+      <p scCaption scLive>last: {{ last() }}</p>
+    </ui-stack>
+    @if (usageOpen()) {
+    <ui-detail-sheet
+      #usageSheet
+      uiSheetId="sc-detail-sheet-usage"
+      uiTitle="Classic cut"
+      uiDescription="A precise clipper-and-scissor cut shaped to your head, finished with a wash and styling."
+      uiCloseLabel="Close"
+      (uiClosed)="usageOpen.set(false); last.set('uiClosed')"
+    >
+      <ui-stack
+        sheet-facts
+        uiAxis="horizontal"
+        uiSpacing="loose"
+        uiAlignment="center"
+      >
+        <span uiText uiFont="subheadline" uiForegroundStyle="secondary"
+          >45 min</span
+        >
+        <span uiText uiFont="subheadline" uiWeight="semibold">from €15.00</span>
+      </ui-stack>
+      <button
+        sheet-actions
+        type="button"
+        uiButton
+        uiButtonStyle="borderedProminent"
+        uiControlSize="large"
+        [uiSpread]="true"
+        (click)="usageSheet.close()"
+      >
+        Book now
+      </button>
+    </ui-detail-sheet>
+    }
+  </sc-demo>
+
+  <sc-demo scTitle="Every slot">
+    <ng-container scAbout>
+      The five slots are attributes on projected content, and each is optional.
+      <code>[sheet-badge]</code> rides under the large title.
+      <code>[sheet-facts]</code> stands in the summary, under the description.
+      <code>[sheet-media]</code> comes between the summary and the sections and
+      runs from edge to edge. <code>[sheet-sections]</code> is everything after
+      the media, here on the gutters through
+      <code>ui-detail-sheet__story</code>. <code>[sheet-actions]</code> are the
+      docked bar's controls. Scroll the sheet: the large title collapses under
+      the bar and the compact title lands.
+    </ng-container>
+    <button
+      type="button"
+      uiButton
+      uiButtonStyle="bordered"
+      uiTint="neutral"
+      (click)="slotsOpen.set(true)"
+    >
+      Full care
+    </button>
+    @if (slotsOpen()) {
+    <ui-detail-sheet
+      #slotsSheet
+      uiSheetId="sc-detail-sheet-slots"
+      uiTitle="Full care"
+      uiDescription="A cut and a beard shape in one sitting — the whole look, finished at once."
+      uiCloseLabel="Close"
+      (uiClosed)="slotsOpen.set(false)"
+    >
+      <span sheet-badge uiBadge uiTone="accent" uiIcon="service.bundle"
+        >Bundle</span
+      >
+      <ui-stack sheet-facts uiSpacing="regular" uiAlignment="leading">
+        <ui-stack uiAxis="horizontal" uiSpacing="loose" uiAlignment="center">
+          <span uiText uiFont="subheadline" uiForegroundStyle="secondary"
+            >1 h 10 min</span
+          >
+          <span uiText uiFont="subheadline" uiWeight="semibold"
+            >from €23.00</span
+          >
+        </ui-stack>
+        <span uiBadge uiTone="accent" uiIcon="promo.sum">Save €2.00</span>
+      </ui-stack>
+      <ui-async-image
+        sheet-media
+        [uiSrc]="cover"
+        uiAlt="Full care"
+        uiRatio="16 / 9"
+      />
+      <ui-stack
+        sheet-sections
+        uiSpacing="regular"
+        class="ui-detail-sheet__story"
+      >
+        <h3 uiText uiFont="title3">What's included</h3>
+        <ul uiListGroup>
+          <li uiListRow uiSize="regular">
+            Classic cut
+            <span
+              uiTrailing
+              uiText
+              uiFont="callout"
+              uiForegroundStyle="secondary"
+              >45 min</span
+            >
+          </li>
+          <li uiListRow uiSize="regular">
+            Beard shaping
+            <span
+              uiTrailing
+              uiText
+              uiFont="callout"
+              uiForegroundStyle="secondary"
+              >30 min</span
+            >
+          </li>
+        </ul>
+      </ui-stack>
+      <button
+        sheet-actions
+        type="button"
+        uiButton
+        uiButtonStyle="borderedProminent"
+        uiControlSize="large"
+        [uiSpread]="true"
+        (click)="slotsSheet.close()"
+      >
+        Book now
+      </button>
+    </ui-detail-sheet>
+    }
+  </sc-demo>
+
+  <sc-demo scTitle="A new subject in the same sheet">
+    <ng-container scAbout>
+      Following a reference inside the sheet swaps its subject while the sheet
+      stays open. Each row under the heading sets the new subject and calls
+      <code>scrollToTop()</code>, so the service opens at its own top even when
+      the bundle before it was scrolled.
+    </ng-container>
+    <button
+      type="button"
+      uiButton
+      uiButtonStyle="bordered"
+      uiTint="neutral"
+      (click)="subject.set(bundle)"
+    >
+      Full care
+    </button>
+    @if (subject(); as service) {
+    <ui-detail-sheet
+      #subjectSheet
+      uiSheetId="sc-detail-sheet-subject"
+      [uiTitle]="service.name"
+      [uiDescription]="service.description"
+      uiCloseLabel="Close"
+      (uiClosed)="subject.set(null)"
+    >
+      <ui-stack
+        sheet-facts
+        uiAxis="horizontal"
+        uiSpacing="loose"
+        uiAlignment="center"
+      >
+        <span uiText uiFont="subheadline" uiForegroundStyle="secondary"
+          >{{ service.duration }}</span
+        >
+        <span uiText uiFont="subheadline" uiWeight="semibold"
+          >{{ service.price }}</span
+        >
+      </ui-stack>
+      <ui-stack
+        sheet-sections
+        uiSpacing="regular"
+        class="ui-detail-sheet__story"
+      >
+        @if (service.includes.length > 0) {
+        <h3 uiText uiFont="title3">What's included</h3>
+        <ui-list-group>
+          @for (member of service.includes; track member.id) {
+          <button
+            type="button"
+            uiListRow
+            uiSize="regular"
+            [uiInteractive]="true"
+            (click)="subject.set(member); subjectSheet.scrollToTop()"
+          >
+            {{ member.name }}
+            <ui-icon uiTrailing uiName="nav.disclosure" />
+          </button>
+          }
+        </ui-list-group>
+        }
+      </ui-stack>
+      <button
+        sheet-actions
+        type="button"
+        uiButton
+        uiButtonStyle="borderedProminent"
+        uiControlSize="large"
+        [uiSpread]="true"
+        (click)="subjectSheet.close()"
+      >
+        Book now
+      </button>
+    </ui-detail-sheet>
+    }
+  </sc-demo>
+
+  <sc-section scTitle="Keyboard">
+    <ng-container scAbout>
+      The sheet is a <code>ui-modal-sheet</code> and adds no key of its own: it
+      has that sheet's scroll lock, focus trap and focus restore on close.
+      Escape begins the exit, and <code>(uiClosed)</code> follows when it has
+      finished.
+    </ng-container>
+    <sc-keys [scKeys]="keys" scLabel="Detail sheet keys" />
+  </sc-section>
+</sc-page>
