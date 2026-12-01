@@ -21,10 +21,14 @@ type UiOtpSlotState = 'active' | 'filled' | 'idle';
  * one onward (no `maxlength` attribute: browsers would truncate the paste
  * to one character before we ever saw it).
  *
- * One keystroke is one digit, in the slot it was typed in: a slot's digit is
- * selected whenever the slot takes focus or a tap, so typing REPLACES it,
- * and a keystroke that still lands beside the digit (the caret was moved
- * with an arrow key) replaces it too instead of spilling into the next slot.
+ * Where a press lands: on a digit already typed, that digit is selected and
+ * the next key replaces it; on an empty slot, the caret goes to the first
+ * empty one — a code is written left to right, never with a gap. The Tab
+ * key still walks every slot.
+ *
+ * One keystroke is one digit, in the slot it was typed in: a key that still
+ * lands beside the slot's digit (the caret was moved with an arrow key)
+ * replaces it too, instead of spilling into the next slot.
  *
  * The slots are one group: `uiLabel` names it («Код от имейла»), and each
  * slot says which digit it is through `uiSlotLabel`.
@@ -51,8 +55,9 @@ type UiOtpSlotState = 'active' | 'filled' | 'idle';
         (input)="onInput(i, $event)"
         (paste)="onPaste(i, $event)"
         (keydown)="onKeydown(i, $event)"
+        (mousedown)="onPress(i, $event)"
+        (click)="selectSlot($event)"
         (focus)="onFocus(i, $event)"
-        (click)="selectDigit($event)"
         (blur)="onBlur(i)"
         [attr.aria-label]="slotLabel(i)"
         [attr.aria-invalid]="uiInvalid() ? true : null"
@@ -128,25 +133,13 @@ export class UiOtpField {
       : `${label} ${i + 1}`;
   }
 
-  protected onFocus(i: number, event: FocusEvent): void {
-    this.focusedIndex.set(i);
-    this.selectDigit(event);
-  }
-
-  /**
-   * Selects the slot's digit, so the next keystroke replaces it. On focus,
-   * and again on a tap: a pointer places its caret after the focus event and
-   * would leave it beside the digit.
-   */
-  protected selectDigit(event: Event): void {
-    const inputEl = event.target as HTMLInputElement;
-    inputEl.setSelectionRange(0, inputEl.value.length);
-  }
-
   protected onInput(i: number, event: Event): void {
     const inputEl = event.target as HTMLInputElement;
     const previous = this.charAt(i);
-    const typed = typedBeside(previous, inputEl.value, event);
+    // One key pressed in a slot that holds a digit REPLACES it, wherever the
+    // caret stood: the slot's own text is «old + new» then, which the
+    // autofill branch below would spill into the next slot.
+    const typed = typedKey(previous, inputEl.value, event);
     const raw = typed ?? inputEl.value;
     if (raw.length > 1) {
       // Autofill / programmatic multi-char entry — distribute like a paste.
@@ -224,6 +217,32 @@ export class UiOtpField {
     }
   }
 
+  /**
+   * A press on an empty slot past the first empty one lands on the first
+   * empty one instead (owner, 2026-11-30): the press's own focus is refused
+   * and given to that slot. A press on a typed digit, or on the first empty
+   * slot itself, is left alone.
+   */
+  protected onPress(i: number, event: MouseEvent): void {
+    const firstEmpty = Math.min(this.value().length, this.uiLength() - 1);
+    if (i <= firstEmpty) return;
+    event.preventDefault();
+    this.focusSlot(event.target as HTMLInputElement, firstEmpty);
+  }
+
+  protected onFocus(i: number, event: FocusEvent): void {
+    this.focusedIndex.set(i);
+    this.selectSlot(event);
+  }
+
+  /** The slot's digit is selected, so the next key replaces it. */
+  protected selectSlot(event: Event): void {
+    const slot = event.target as HTMLInputElement;
+    // Only the slot that holds the caret: selecting another one would take
+    // the focus a press has just been refused.
+    if (document.activeElement === slot) slot.select();
+  }
+
   protected onBlur(i: number): void {
     if (this.focusedIndex() === i) {
       this.focusedIndex.set(null);
@@ -240,24 +259,25 @@ export class UiOtpField {
 }
 
 /**
- * The one character a keystroke added to a slot that already held
- * `previous`, or `null` when what arrived is not that.
+ * The one character a keystroke put in a slot that held `previous`, or
+ * `null` when what arrived is not one keystroke (a paste, an autofilled
+ * code).
  *
  * A filled slot whose caret was moved off the selection receives its old
  * digit and the new one together («4» typed after «7» reads «74»). Read as a
  * two-digit code that would be written across this slot and the next, and
  * the neighbour's digit would be lost. The event says what was typed where
- * the engine reports it; otherwise the new character is the one that is not
+ * the engine reports it — one inserted character is a keystroke, whatever
+ * the slot now reads; otherwise the new character is the one that is not
  * the old digit. Two characters that do not hold the old digit replaced it
  * together: that is a short code, and it is distributed.
  */
-function typedBeside(
-  previous: string,
-  raw: string,
-  event: Event,
-): string | null {
-  if (previous === '' || raw.length !== 2) return null;
+function typedKey(previous: string, raw: string, event: Event): string | null {
   const data = event instanceof InputEvent ? event.data : null;
+  if (data?.length === 1 && (event as InputEvent).inputType === 'insertText') {
+    return data;
+  }
+  if (previous === '' || raw.length !== 2) return null;
   if (data !== null) return data.length === 1 ? data : null;
   if (raw.startsWith(previous)) return raw.slice(1);
   if (raw.endsWith(previous)) return raw.slice(0, 1);

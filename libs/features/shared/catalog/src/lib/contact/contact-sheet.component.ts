@@ -13,17 +13,24 @@ import {
   UiForegroundStyleDirective,
   UiTextDirective,
 } from '@creativo/ui/modifiers';
-import { UiListGroup, UiListRow, UiSheetHeadline } from '@creativo/ui/patterns';
+import {
+  UiListGroup,
+  UiListRow,
+  UiRichText,
+  type UiRichImageSource,
+  UiSheetHeadline,
+} from '@creativo/ui/patterns';
 import { opensNewTab } from './program-contact.presenter';
 import { CONTACT_ICON, type ContactSheetVm } from './program-contact.vm';
 
 /**
- * A role, a course or an event, opened: its name, where it is worked and
- * its words in full when the page hands them over, then the ways to answer
+ * A role, a course or an event, opened: the picture its description opens
+ * with as the header, its name, where it is worked, its
+ * words in full and its description (`ui-rich-text`) when the page hands
+ * them over, then the ways to answer
  * it — each a row that opens a call, a mail, the Instagram profile or the
- * link. `/careers` opens it for every role (the row is the door to the
- * role); `/courses` and `/events` open it for a thing answered several
- * ways, and link a thing answered one way straight from its row.
+ * link. Every row of `/careers`, `/courses` and `/events` opens it: the
+ * row is the door to the thing, however many ways it is answered.
  *
  * It closes itself: a dismissal plays the sheet's exit, then `uiClosed`
  * tells the page to let go of the row.
@@ -37,6 +44,7 @@ import { CONTACT_ICON, type ContactSheetVm } from './program-contact.vm';
     UiListGroup,
     UiListRow,
     UiModalSheet,
+    UiRichText,
     UiSheetHeadline,
     UiTextDirective,
   ],
@@ -57,6 +65,19 @@ import { CONTACT_ICON, type ContactSheetVm } from './program-contact.vm';
         >
           <span sheet-title>{{ contact.title }}</span>
           <div class="cr-contact-sheet">
+            @if (contact.cover; as cover) {
+              <!-- THE HEADER PICTURE: the one the description opens with.
+                   Its place is held from the size its id carries. -->
+              <figure
+                class="cr-contact-sheet__cover"
+                [style.aspect-ratio]="cover.aspectRatio"
+                data-testid="contact-sheet-cover"
+              >
+                @if (uiImageSource()?.(cover.imageId); as address) {
+                  <img decoding="async" [src]="address" [alt]="cover.alt" />
+                }
+              </figure>
+            }
             <ui-sheet-headline>
               <h2
                 id="contact-sheet-title"
@@ -66,6 +87,18 @@ import { CONTACT_ICON, type ContactSheetVm } from './program-contact.vm';
               >
                 {{ contact.title }}
               </h2>
+              @if (contact.whenLine; as when) {
+                <p
+                  uiText
+                  uiFont="subheadline"
+                  uiForegroundStyle="secondary"
+                  class="cr-contact-sheet__where"
+                  data-testid="contact-sheet-when"
+                >
+                  <ui-icon uiName="view.calendar" aria-hidden="true" />
+                  <span>{{ when }}</span>
+                </p>
+              }
               @if (contact.workplaceTag || contact.shopsLine) {
                 <p
                   uiText
@@ -94,6 +127,14 @@ import { CONTACT_ICON, type ContactSheetVm } from './program-contact.vm';
               >
                 {{ summary }}
               </p>
+            }
+            @if (contact.body?.length) {
+              <ui-rich-text
+                [uiBlocks]="contact.body ?? []"
+                [uiHeadingLevel]="3"
+                [uiImageSource]="uiImageSource()"
+                data-testid="contact-sheet-body"
+              />
             }
             <h3 uiText uiFont="headline" class="cr-contact-sheet__ways">
               {{ t('programs.contact.choose') }}
@@ -134,6 +175,23 @@ import { CONTACT_ICON, type ContactSheetVm } from './program-contact.vm';
       padding-block: var(--sys-space-comfortable) var(--sys-space-loose);
     }
 
+    /* The header picture: whole when it is wide, cropped to the middle
+       when it is tall — a portrait never pushes the title off the sheet. */
+    .cr-contact-sheet__cover {
+      margin: 0;
+      overflow: hidden;
+      max-block-size: 22rem;
+      border-radius: var(--control-radius-regular);
+      background: var(--sys-color-fill);
+    }
+
+    .cr-contact-sheet__cover > img {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+    }
+
     .cr-contact-sheet__where {
       display: flex;
       align-items: center;
@@ -157,6 +215,8 @@ import { CONTACT_ICON, type ContactSheetVm } from './program-contact.vm';
 export class ContactSheetComponent {
   /** The thing to answer; `null` while no row is open. */
   readonly uiContact = input<ContactSheetVm | null>(null);
+  /** Turns a picture the description names into its address; `null` holds its place empty. */
+  readonly uiImageSource = input<UiRichImageSource | null>(null);
   /** The sheet has left: the page lets go of the row. */
   readonly uiClosed = output<void>();
 

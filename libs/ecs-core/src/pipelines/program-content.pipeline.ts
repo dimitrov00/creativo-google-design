@@ -2,6 +2,7 @@ import type {
   CourseInput,
   PositionInput,
   ShopEventInput,
+  LocalizedText,
 } from '@core/components';
 import type { Course, Position, ShopEvent } from '@core/entities';
 import { CourseId, EventId, PositionId, Result } from '@core/primitives';
@@ -12,14 +13,21 @@ import {
   type RepositoryError,
 } from '@core/errors';
 import type {
+  CourseBodyWritePorts,
   CourseWritePorts,
   DefaultLocationPorts,
   IdPorts,
   LocationLoadPorts,
+  PositionBodyWritePorts,
   PositionWritePorts,
+  ShopEventBodyWritePorts,
   ShopEventWritePorts,
 } from '@core/ports';
-import { ProgramsSystem, ZonedTimeSystem } from '@core/systems';
+import {
+  ProgramImageSystem,
+  ProgramsSystem,
+  ZonedTimeSystem,
+} from '@core/systems';
 
 /**
  * The admin programs saves (flip 4, F4-3) — `positions`, `courses`,
@@ -91,6 +99,80 @@ export const writePosition =
     if (!position.ok) return position;
     const saved = await ports.savePosition(position.value);
     return saved.ok ? Result.ok(position.value) : Result.err([saved.error]);
+  };
+
+/** A thing's description as the editor holds it: Markdown per language, blank for none. */
+export type WriteProgramBodyCommand<Id> = {
+  readonly id: Id;
+  readonly body: LocalizedText;
+};
+export type WritePositionBodyCommand = WriteProgramBodyCommand<PositionId>;
+export type WriteCourseBodyCommand = WriteProgramBodyCommand<CourseId>;
+export type WriteShopEventBodyCommand = WriteProgramBodyCommand<EventId>;
+
+/**
+ * A description as typed, judged: the text to store (`null` when every
+ * language is blank), or the refusals — its size (`ProgramsSystem.body`),
+ * then how many pictures it names (`ProgramImageSystem.admitBody`).
+ */
+function judgedBody(
+  typed: LocalizedText,
+): Result<LocalizedText | null, readonly ProgramSaveError[]> {
+  const body = ProgramsSystem.body(typed);
+  if (!body.ok) return body;
+  const pictures = ProgramImageSystem.admitBody(body.value);
+  return pictures.ok ? body : pictures;
+}
+
+/**
+ * Saves a role's description from the editor — after the role itself is
+ * saved, so the document it sits beside exists (the rules ask). No read:
+ * the text is judged ({@link judgedBody}), then ONE write — the body set
+ * whole, or, when every language is blank, the document removed. Nothing
+ * is written after a refusal.
+ */
+export const writePositionBody =
+  (ports: PositionBodyWritePorts) =>
+  async (
+    cmd: WritePositionBodyCommand,
+  ): Promise<Result<void, readonly ProgramSaveError[]>> => {
+    const body = judgedBody(cmd.body);
+    if (!body.ok) return body;
+    const written =
+      body.value === null
+        ? await ports.clearPositionBody(cmd.id)
+        : await ports.savePositionBody({ id: cmd.id, body: body.value });
+    return written.ok ? written : Result.err([written.error]);
+  };
+
+/** A course's description, as {@link writePositionBody}. */
+export const writeCourseBody =
+  (ports: CourseBodyWritePorts) =>
+  async (
+    cmd: WriteCourseBodyCommand,
+  ): Promise<Result<void, readonly ProgramSaveError[]>> => {
+    const body = judgedBody(cmd.body);
+    if (!body.ok) return body;
+    const written =
+      body.value === null
+        ? await ports.clearCourseBody(cmd.id)
+        : await ports.saveCourseBody({ id: cmd.id, body: body.value });
+    return written.ok ? written : Result.err([written.error]);
+  };
+
+/** An event's description, as {@link writePositionBody}. */
+export const writeShopEventBody =
+  (ports: ShopEventBodyWritePorts) =>
+  async (
+    cmd: WriteShopEventBodyCommand,
+  ): Promise<Result<void, readonly ProgramSaveError[]>> => {
+    const body = judgedBody(cmd.body);
+    if (!body.ok) return body;
+    const written =
+      body.value === null
+        ? await ports.clearEventBody(cmd.id)
+        : await ports.saveEventBody({ id: cmd.id, body: body.value });
+    return written.ok ? written : Result.err([written.error]);
   };
 
 /** Creates or updates a course listing from the admin form. */

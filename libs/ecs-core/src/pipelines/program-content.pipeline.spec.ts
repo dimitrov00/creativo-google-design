@@ -49,6 +49,9 @@ import {
   togglePositionStatus,
   writeCourse,
   writePosition,
+  writeCourseBody,
+  writePositionBody,
+  writeShopEventBody,
   writeShopEvent,
 } from './program-content.pipeline';
 
@@ -697,5 +700,167 @@ describe('toggleCourseEnrollment', () => {
 
     expect(unwrapErr(await toggle(open))).toEqual(failedWrite);
     expect(world.courses.get(open.id)).toEqual(open);
+  });
+});
+
+describe('writePositionBody', () => {
+  const role = positionOf('pos-1');
+  const text = textFixture('# Role\n\nWords.', '# Роля\n\nДуми.');
+
+  it('saves the description whole under the role’s id, trimmed', async () => {
+    const world = memoryProgramsWorld({ positions: [role] });
+
+    const saved = await writePositionBody(memoryProgramsPorts(world))({
+      id: role.id,
+      body: { bg: ` ${text.bg}\n`, en: text.en },
+    });
+
+    expect(saved).toEqual(Result.ok(undefined));
+    expect([...world.positionBodies.values()]).toEqual([
+      { id: role.id, body: text },
+    ]);
+  });
+
+  it('removes the document when every language is blank — stored or not', async () => {
+    const world = memoryProgramsWorld({
+      positions: [role],
+      positionBodies: [{ id: role.id, body: text }],
+    });
+    const write = writePositionBody(memoryProgramsPorts(world));
+
+    expect(await write({ id: role.id, body: { bg: ' ', en: '' } })).toEqual(
+      Result.ok(undefined),
+    );
+    expect(world.positionBodies.size).toBe(0);
+    expect(await write({ id: role.id, body: { bg: '', en: '' } })).toEqual(
+      Result.ok(undefined),
+    );
+  });
+
+  it('refuses a description written in one language only, and writes nothing', async () => {
+    const world = memoryProgramsWorld({
+      positions: [role],
+      positionBodies: [{ id: role.id, body: text }],
+    });
+
+    const refused = await writePositionBody(memoryProgramsPorts(world))({
+      id: role.id,
+      body: { bg: 'Думи.', en: '' },
+    });
+
+    expect(unwrapErr(refused)).toHaveLength(1);
+    expect([...world.positionBodies.values()]).toEqual([
+      { id: role.id, body: text },
+    ]);
+  });
+
+  it('answers the store’s failure to save or to remove', async () => {
+    const world = memoryProgramsWorld({ positions: [role] });
+    const failing = writePositionBody({
+      savePositionBody: async () => Result.err(failedWrite),
+      clearPositionBody: async () => Result.err(failedWrite),
+    });
+
+    expect(unwrapErr(await failing({ id: role.id, body: text }))).toEqual([
+      failedWrite,
+    ]);
+    expect(
+      unwrapErr(await failing({ id: role.id, body: { bg: '', en: '' } })),
+    ).toEqual([failedWrite]);
+    expect(world.positionBodies.size).toBe(0);
+  });
+});
+
+describe('writeCourseBody', () => {
+  const course = courseOf('course-1');
+  const text = textFixture('# Course\n\nWords.', '# Курс\n\nДуми.');
+
+  it('saves the description whole under the course’s id, and removes it when blank', async () => {
+    const world = memoryProgramsWorld({ courses: [course] });
+    const write = writeCourseBody(memoryProgramsPorts(world));
+
+    expect(await write({ id: course.id, body: text })).toEqual(
+      Result.ok(undefined),
+    );
+    expect([...world.courseBodies.values()]).toEqual([
+      { id: course.id, body: text },
+    ]);
+    expect(await write({ id: course.id, body: { bg: ' ', en: '' } })).toEqual(
+      Result.ok(undefined),
+    );
+    expect(world.courseBodies.size).toBe(0);
+  });
+
+  it('refuses a description written in one language only, and writes nothing', async () => {
+    const world = memoryProgramsWorld({ courses: [course] });
+
+    const refused = await writeCourseBody(memoryProgramsPorts(world))({
+      id: course.id,
+      body: { bg: 'Думи.', en: '' },
+    });
+
+    expect(unwrapErr(refused)).toHaveLength(1);
+    expect(world.courseBodies.size).toBe(0);
+  });
+
+  it('answers the store’s failure to save or to remove', async () => {
+    const failing = writeCourseBody({
+      saveCourseBody: async () => Result.err(failedWrite),
+      clearCourseBody: async () => Result.err(failedWrite),
+    });
+
+    expect(unwrapErr(await failing({ id: course.id, body: text }))).toEqual([
+      failedWrite,
+    ]);
+    expect(
+      unwrapErr(await failing({ id: course.id, body: { bg: '', en: '' } })),
+    ).toEqual([failedWrite]);
+  });
+});
+
+describe('writeShopEventBody', () => {
+  const event = shopEventOf('event-1');
+  const text = textFixture('# Event\n\nWords.', '# Събитие\n\nДуми.');
+
+  it('saves the description whole under the event’s id, and removes it when blank', async () => {
+    const world = memoryProgramsWorld({ events: [event] });
+    const write = writeShopEventBody(memoryProgramsPorts(world));
+
+    expect(await write({ id: event.id, body: text })).toEqual(
+      Result.ok(undefined),
+    );
+    expect([...world.eventBodies.values()]).toEqual([
+      { id: event.id, body: text },
+    ]);
+    expect(await write({ id: event.id, body: { bg: ' ', en: '' } })).toEqual(
+      Result.ok(undefined),
+    );
+    expect(world.eventBodies.size).toBe(0);
+  });
+
+  it('refuses a description written in one language only, and writes nothing', async () => {
+    const world = memoryProgramsWorld({ events: [event] });
+
+    const refused = await writeShopEventBody(memoryProgramsPorts(world))({
+      id: event.id,
+      body: { bg: 'Думи.', en: '' },
+    });
+
+    expect(unwrapErr(refused)).toHaveLength(1);
+    expect(world.eventBodies.size).toBe(0);
+  });
+
+  it('answers the store’s failure to save or to remove', async () => {
+    const failing = writeShopEventBody({
+      saveEventBody: async () => Result.err(failedWrite),
+      clearEventBody: async () => Result.err(failedWrite),
+    });
+
+    expect(unwrapErr(await failing({ id: event.id, body: text }))).toEqual([
+      failedWrite,
+    ]);
+    expect(
+      unwrapErr(await failing({ id: event.id, body: { bg: '', en: '' } })),
+    ).toEqual([failedWrite]);
   });
 });

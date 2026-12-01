@@ -19,13 +19,15 @@ import {
   DEFAULT_LOCATION_PORTS,
   INBOX_PORTS,
   LOCATION_LOAD_PORTS,
+  POSITION_BODY_READ_PORTS,
+  PROGRAM_IMAGE_RESOLVE_PORTS,
   POSITION_READ_PORTS,
   PROFILE_PORTS,
 } from '@creativo/infrastructure/firebase-app';
 import { PositionStatus, WorkplaceMode } from '@core/components';
-import type { Position, ShopLocation } from '@core/entities';
+import type { Position, PositionBody, ShopLocation } from '@core/entities';
 import type { PositionReadPorts } from '@core/ports';
-import { LocationId } from '@core/primitives';
+import { LocationId, Result } from '@core/primitives';
 import {
   locationFixture,
   memoryAppointmentReadPorts,
@@ -36,6 +38,7 @@ import {
   memoryDefaultLocationPorts,
   memoryInboxPorts,
   memoryLocationLoadPorts,
+  memoryPositionBodyReadPorts,
   memoryPositionReadPorts,
   memoryProfilePorts,
   memoryProgramsWorld,
@@ -122,6 +125,7 @@ async function configure(
   open: readonly Position[],
   asked: (PositionStatus | null)[] = [],
   shops: readonly ShopLocation[] = [locationFixture()],
+  positionBodies: readonly PositionBody[] = [],
 ): Promise<ComponentFixture<MarketingCareers>> {
   document.documentElement.setAttribute('data-theme', 'light');
   await TestBed.configureTestingModule({
@@ -132,6 +136,21 @@ async function configure(
       {
         provide: POSITION_READ_PORTS,
         useValue: recordedPositionReads(open, asked),
+      },
+      // A description's pictures, by id.
+      {
+        provide: PROGRAM_IMAGE_RESOLVE_PORTS,
+        useValue: {
+          resolveProgramImage: async (programId: string, imageId: string) =>
+            Result.ok(`https://media.test/${programId}/${imageId}`),
+        },
+      },
+      // The descriptions, read when a role is opened.
+      {
+        provide: POSITION_BODY_READ_PORTS,
+        useValue: memoryPositionBodyReadPorts(
+          memoryProgramsWorld({ positionBodies }),
+        ),
       },
       // The catalogue's ACTIVE shops, which a scoped role names at a
       // multi-shop tenant.
@@ -301,6 +320,131 @@ describe('MarketingCareers', () => {
       ['https://www.instagram.com/creativo', '_blank'],
       ['https://example.com/apply', '_blank'],
     ]);
+  });
+
+  it('draws the role’s description under its summary once it is read, in the visitor’s language', async () => {
+    const role = positionOf('pos_1');
+    const fixture = await configure(
+      [role],
+      [],
+      [locationFixture()],
+      [
+        {
+          id: role.id,
+          body: textFixture(
+            '# What you do\n\n- **Fades**\n- Beards',
+            '# Какво правиш\n\n- **Фейд**\n- Бради',
+          ),
+        },
+      ],
+    );
+    const host = await openFirstRole(fixture);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const body = host.querySelector('[data-testid="contact-sheet-body"]');
+    const heading = body?.querySelector('[role="heading"]');
+    expect(heading?.textContent?.trim()).toBe('What you do');
+    // Under the sheet's own h2.
+    expect(heading?.getAttribute('aria-level')).toBe('3');
+    expect(
+      Array.from(
+        body?.querySelectorAll('li') ?? [],
+        (item) => item.textContent,
+      ),
+    ).toEqual(['Fades', 'Beards']);
+    expect(body?.querySelector('strong')?.textContent).toBe('Fades');
+    // Between the summary and the ways to answer.
+    const summary = host.querySelector('[data-testid="contact-sheet-summary"]');
+    const ways = host.querySelector('.cr-contact-sheet__ways');
+    expect(summary?.nextElementSibling).toBe(body);
+    expect(body?.nextElementSibling).toBe(ways);
+  });
+
+  it('holds a picture’s place in the description, then draws it from its address', async () => {
+    const role = positionOf('pos_1');
+    const fixture = await configure(
+      [role],
+      [],
+      [locationFixture()],
+      [
+        {
+          id: role.id,
+          body: textFixture(
+            'Words\n\n![The chair](act-0123_1600x900)',
+            'Думи\n\n![Столът](act-0123_1600x900)',
+          ),
+        },
+      ],
+    );
+    const host = await openFirstRole(fixture);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const figure = host.querySelector<HTMLElement>(
+      '[data-testid="contact-sheet-body"] .ui-rich-text__figure',
+    );
+    expect(figure?.style.aspectRatio).toBe('1600 / 900');
+    const image = figure?.querySelector('img');
+    expect(image?.getAttribute('src')).toBe(
+      `https://media.test/${role.id}/act-0123_1600x900`,
+    );
+    expect(image?.getAttribute('alt')).toBe('The chair');
+  });
+
+  it('draws the picture a description opens with as the sheet’s header, above the title, and not again in the text', async () => {
+    const role = positionOf('pos_1');
+    const fixture = await configure(
+      [role],
+      [],
+      [locationFixture()],
+      [
+        {
+          id: role.id,
+          body: textFixture(
+            '![The chair](act-0123_1600x900)\n\nWords',
+            '![Столът](act-0123_1600x900)\n\nДуми',
+          ),
+        },
+      ],
+    );
+    const host = await openFirstRole(fixture);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const cover = host.querySelector<HTMLElement>(
+      '[data-testid="contact-sheet-cover"]',
+    );
+    expect(cover?.style.aspectRatio).toBe('1600 / 900');
+    const image = cover?.querySelector('img');
+    expect(image?.getAttribute('src')).toBe(
+      `https://media.test/${role.id}/act-0123_1600x900`,
+    );
+    expect(image?.getAttribute('alt')).toBe('The chair');
+    // Before the title, and gone from the text under it.
+    expect(
+      cover?.compareDocumentPosition(
+        host.querySelector('#contact-sheet-title') as Node,
+      ),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    const body = host.querySelector('[data-testid="contact-sheet-body"]');
+    expect(body?.textContent?.trim()).toBe('Words');
+    expect(body?.querySelector('img')).toBeNull();
+  });
+
+  it('opens a role with no description as it always did: no body is drawn', async () => {
+    const fixture = await configure([positionOf('pos_1')]);
+    const host = await openFirstRole(fixture);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(host.querySelector('[data-testid="contact-sheet"]')).not.toBeNull();
+    expect(host.querySelector('[data-testid="contact-sheet-body"]')).toBeNull();
+    expect(host.querySelector('ui-rich-text')).toBeNull();
   });
 
   it("answers a role with no way of its own through the shop's Instagram", async () => {

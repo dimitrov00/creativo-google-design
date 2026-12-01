@@ -1,6 +1,11 @@
 import type { ContactMethod } from '@core/components';
 import type { ContactRowVm } from '@creativo/features/shared/catalog';
-import { PositionStatus, WorkplaceMode } from '@core/components';
+import {
+  PositionStatus,
+  RichSpanStyle,
+  RichText,
+  WorkplaceMode,
+} from '@core/components';
 import type { ShopLocation } from '@core/entities';
 import { RepositoryError } from '@core/errors';
 import { LocationId, Result } from '@core/primitives';
@@ -12,8 +17,10 @@ import {
 } from '@core/testing';
 import {
   positionRowsVm,
+  positionSheetVm,
   type PositionRowsInput,
 } from './marketing-careers.presenter';
+import type { PositionRowVm } from './marketing-careers.vm';
 
 /*
  * The `/careers` rows' words (OR-42, Law 10), pinned from fixed inputs: a
@@ -148,6 +155,62 @@ describe('positionRowsVm', () => {
       ['HYBRID', 'Center · Creativo · Mladost'],
       ['REMOTE', null],
     ]);
+  });
+
+  it('words an opened role’s sheet: the row’s words, and its description parsed in the active language', () => {
+    const [row] = positionRowsVm(input()) as [PositionRowVm];
+    const body = {
+      en: '# What you do\n\nCut **hair**.',
+      bg: '# Какво правиш',
+    };
+
+    expect(positionSheetVm({ row, body, lang: 'en' })).toEqual({
+      title: row.title,
+      summary: row.summary,
+      workplaceTag: row.workplaceTag,
+      shopsLine: row.shopsLine,
+      cover: null,
+      body: [
+        RichText.heading(1, [RichText.span('What you do')]),
+        RichText.paragraph([
+          RichText.span('Cut '),
+          RichText.span('hair', RichSpanStyle.Bold),
+          RichText.span('.'),
+        ]),
+      ],
+      contacts: row.contact.contacts,
+    });
+    expect(positionSheetVm({ row, body, lang: 'bg' }).body).toEqual([
+      RichText.heading(1, [RichText.span('Какво правиш')]),
+    ]);
+  });
+
+  it('lifts the picture a description opens with into the sheet’s header, with the place its id sizes', () => {
+    const [row] = positionRowsVm(input()) as [PositionRowVm];
+    const body = {
+      en: '![The chair](act-0123_1600x900)\n\nWords.',
+      bg: 'Думи.\n\n![Столът](act-0123_1600x900)',
+    };
+
+    const opened = positionSheetVm({ row, body, lang: 'en' });
+    expect(opened.cover).toEqual({
+      imageId: 'act-0123_1600x900',
+      alt: 'The chair',
+      aspectRatio: '1600 / 900',
+    });
+    expect(opened.body).toEqual([
+      RichText.paragraph([RichText.span('Words.')]),
+    ]);
+    // A picture further down stays in the text, and is no header.
+    const inText = positionSheetVm({ row, body, lang: 'bg' });
+    expect(inText.cover).toBeNull();
+    expect(inText.body).toHaveLength(2);
+  });
+
+  it('words a role with no description with no body', () => {
+    const [row] = positionRowsVm(input()) as [PositionRowVm];
+
+    expect(positionSheetVm({ row, body: null, lang: 'en' }).body).toBeNull();
   });
 
   it('is pure: same input → same output, inputs untouched', () => {

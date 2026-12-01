@@ -5,6 +5,11 @@ import type { UiChange } from './ui-element-doc';
 export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   'libs/ui/controls/src/lib/ambient-video/ambient-video.ts': [
     {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
+    {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
@@ -21,6 +26,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/controls/src/lib/amount-field/amount-field.ts': [
+    {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
     {
       date: '2026-11-26',
       subject:
@@ -116,6 +126,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/choice-menu/choice-menu.ts': [
     {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
+    {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
@@ -149,11 +164,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-09-24',
       subject:
         'feat(ui): the icon and logo registry — inline SVG from a pinned Material revision, a manifest seam, lint guards; the ligature font is gone',
-    },
-    {
-      date: '2026-09-24',
-      subject:
-        "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
     },
   ],
   'libs/ui/controls/src/lib/choice-tiles/choice-tiles.ts': [
@@ -197,6 +207,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/count-stepper/count-stepper.ts': [
     {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
+    {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
@@ -218,6 +233,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/controls/src/lib/date-field/date-field.ts': [
+    {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
     {
       date: '2026-11-26',
       subject:
@@ -246,6 +266,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/date-pill/date-pill.ts': [
     {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
+    {
       date: '2026-11-26',
       subject:
         'fix(a11y): bar charts expose their bars, a scroll column scrolls from the keyboard, and a schedule day is named as a person says it (#144)',
@@ -267,6 +292,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/controls/src/lib/date-row/date-row.ts': [
+    {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
     {
       date: '2026-11-26',
       subject:
@@ -306,6 +336,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/controls/src/lib/map/map.ts': [
+    {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
     {
       date: '2026-11-26',
       subject:
@@ -405,6 +440,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/month-picker/month-picker.ts': [
     {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
+    {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
@@ -438,13 +478,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'refactor: the flatten pass — Laws 6 and 7 across ecs-core and its shims',
     },
-    {
-      date: '2026-10-10',
-      subject:
-        'refactor: legacy domain, application, infrastructure, features and functions delegate to ecs-core systems',
-    },
   ],
   'libs/ui/controls/src/lib/otp-field/otp-field.ts': [
+    {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
     {
       date: '2026-11-26',
       subject:
@@ -485,6 +525,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/phone-field/phone-field.ts': [
     {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
+    {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
@@ -519,11 +564,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(ui): the accent law and the client-card design language — one orange, words are ink',
     },
-    {
-      date: '2026-09-24',
-      subject:
-        'feat(ui): the icon and logo registry — inline SVG from a pinned Material revision, a manifest seam, lint guards; the ligature font is gone',
-    },
   ],
   'libs/ui/controls/src/lib/progress-ring/progress-ring.ts': [
     {
@@ -543,6 +583,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/controls/src/lib/progress-view/progress-view.ts': [
+    {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
     {
       date: '2026-11-26',
       subject:
@@ -564,7 +609,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
         'feat(ui): SwiftUI 1:1 vocabulary + DS adoption across app pages and a spec-grade showcase',
     },
   ],
+  'libs/ui/controls/src/lib/rich-text-editor/rich-text-editor.ts': [],
   'libs/ui/controls/src/lib/search-field/search-field.ts': [
+    {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
     {
       date: '2026-11-26',
       subject:
@@ -598,12 +649,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(search): tokens keep their order, a half-built token shows its value slot',
     },
-    {
-      date: '2026-11-04',
-      subject: 'feat(search): keyed filter tokens and a filter dropdown',
-    },
   ],
   'libs/ui/controls/src/lib/segmented-control/segmented-control.ts': [
+    {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
     {
       date: '2026-11-27',
       subject:
@@ -639,11 +691,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         "fix(analytics): bars in their member's colour, no dot for nothing, «МАКС» whole",
     },
-    {
-      date: '2026-11-09',
-      subject:
-        'revert(ui): drop the light-mode lift hover; keep the 200 ms glide',
-    },
   ],
   'libs/ui/controls/src/lib/skeleton/skeleton.ts': [
     {
@@ -658,6 +705,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/controls/src/lib/slider/slider.ts': [
+    {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
     {
       date: '2026-11-26',
       subject:
@@ -681,6 +733,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/time-field/time-field.ts': [
     {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
+    {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
@@ -702,6 +759,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/controls/src/lib/unit-field/unit-field.ts': [
+    {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
     {
       date: '2026-11-26',
       subject:
@@ -747,6 +809,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/badge/badge.ts': [
     {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
+    {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
@@ -782,6 +849,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/button/button.ts': [
     {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
+    {
       date: '2026-11-26',
       subject:
         'fix(a11y): bar charts expose their bars, a scroll column scrolls from the keyboard, and a schedule day is named as a person says it (#144)',
@@ -816,13 +888,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
     },
-    {
-      date: '2026-08-25',
-      subject:
-        'feat(staff): the day agenda, rebuilt around the card and the week strip',
-    },
   ],
   'libs/ui/controls/src/lib/chip/chip.ts': [
+    {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
     {
       date: '2026-11-26',
       subject:
@@ -857,10 +929,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(ui): a switch, a fluid month grid, and a scrolling run of months',
     },
-    {
-      date: '2026-07-31',
-      subject: 'feat(booking): the /book flow, end to end',
-    },
   ],
   'libs/ui/controls/src/lib/person-tile/person-tile.ts': [
     {
@@ -880,6 +948,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/controls/src/lib/switch/switch.ts': [
+    {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
     {
       date: '2026-11-26',
       subject:
@@ -1005,6 +1078,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/layout/src/lib/sheet/sheet.ts': [
     {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
+    {
       date: '2026-11-27',
       subject:
         'feat(admin): the optional link is a row that adds it, the «Активна» row says what off means, and a new item opens at its title',
@@ -1038,11 +1116,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-07-23',
       subject:
         'feat(ui): SwiftUI 1:1 vocabulary + DS adoption across app pages and a spec-grade showcase',
-    },
-    {
-      date: '2026-07-23',
-      subject:
-        'feat(ui): SwiftUI-parity primitive layer — icon registry, materials, sheet chrome, fixed icon ladder',
     },
   ],
   'libs/ui/layout/src/lib/spacer/spacer.ts': [
@@ -1112,6 +1185,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/layout/src/lib/sheet/sheet-behavior.ts': [
     {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
+    {
       date: '2026-11-27',
       subject:
         'feat(admin): the optional link is a row that adds it, the «Активна» row says what off means, and a new item opens at its title',
@@ -1146,11 +1224,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(ui): SwiftUI 1:1 vocabulary + DS adoption across app pages and a spec-grade showcase',
     },
-    {
-      date: '2026-07-23',
-      subject:
-        'feat(ui): SwiftUI-parity primitive layer — icon registry, materials, sheet chrome, fixed icon ladder',
-    },
   ],
   'libs/ui/patterns/src/lib/alert/alert.ts': [
     {
@@ -1170,6 +1243,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/patterns/src/lib/calendar-grid/calendar-grid.ts': [
+    {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
     {
       date: '2026-11-26',
       subject:
@@ -1213,6 +1291,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/patterns/src/lib/camera/camera-capture.ts': [
+    {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
     {
       date: '2026-11-26',
       subject:
@@ -1268,6 +1351,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/check-list/check-list.ts': [
     {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
+    {
       date: '2026-11-27',
       subject:
         "feat(admin): the programs sheet is in named sections, a role's status is a switch, and check list rows wash edge to edge",
@@ -1280,6 +1368,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/code-scanner/code-scanner.ts': [
     {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
+    {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
@@ -1291,6 +1384,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/patterns/src/lib/confetti/confetti.ts': [
+    {
+      date: '2026-12-01',
+      subject:
+        'perf(ui): the confetti fetches gsap on demand, and every route is 72 kB lighter',
+    },
     {
       date: '2026-11-26',
       subject:
@@ -1348,6 +1446,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/date-tile/date-tile.ts': [
     {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
+    {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
@@ -1388,6 +1491,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/gauge/gauge.ts': [
     {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
+    {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
@@ -1403,6 +1511,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/patterns/src/lib/list-group/list-group.ts': [
+    {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
     {
       date: '2026-11-27',
       subject:
@@ -1440,6 +1553,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/list-row/list-row.ts': [
     {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
+    {
       date: '2026-11-26',
       subject:
         'test(a11y): the scan opens sheets, menus and alerts, and reads the five routes it had left pending (#147)',
@@ -1474,13 +1592,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
     },
-    {
-      date: '2026-09-10',
-      subject:
-        'feat(ui): fields with units, choice menus with details, menus in the top layer, tabular figures',
-    },
   ],
   'libs/ui/patterns/src/lib/mark-scale/mark-scale.ts': [
+    {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
     {
       date: '2026-11-26',
       subject:
@@ -1523,6 +1641,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/menu/menu.ts': [
     {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
+    {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
@@ -1556,13 +1679,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(ui): fields with units, choice menus with details, menus in the top layer, tabular figures',
     },
-    {
-      date: '2026-08-25',
-      subject:
-        'feat(staff): the day agenda, rebuilt around the card and the week strip',
-    },
   ],
   'libs/ui/patterns/src/lib/metric/metric.ts': [
+    {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
     {
       date: '2026-11-26',
       subject:
@@ -1668,6 +1791,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/pass-card/pass-card.ts': [
     {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
+    {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
@@ -1704,6 +1832,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/rating/rating.ts': [
     {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
+    {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
@@ -1730,6 +1863,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/patterns/src/lib/reference/reference.ts': [
+    {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
     {
       date: '2026-11-26',
       subject:
@@ -1762,7 +1900,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject: 'feat(booking): the /book flow, end to end',
     },
   ],
+  'libs/ui/patterns/src/lib/rich-text/rich-text.ts': [],
   'libs/ui/patterns/src/lib/section-header/section-header.ts': [
+    {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
     {
       date: '2026-11-26',
       subject:
@@ -1797,13 +1941,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(ui): SwiftUI-parity primitive layer — icon registry, materials, sheet chrome, fixed icon ladder',
     },
-    {
-      date: '2026-07-22',
-      subject:
-        'feat(marketing+ui): landing case-study backlog batch C — map theming & typography',
-    },
   ],
   'libs/ui/patterns/src/lib/sheet-action-bar/sheet-action-bar.ts': [
+    {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
     {
       date: '2026-11-26',
       subject:
@@ -1838,11 +1982,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-07-27',
       subject:
         'feat(ui): auth-flow DS pieces — phone field, date field, modal sheet, stepper, confetti',
-    },
-    {
-      date: '2026-07-23',
-      subject:
-        'feat(ui): SwiftUI 1:1 vocabulary + DS adoption across app pages and a spec-grade showcase',
     },
   ],
   'libs/ui/patterns/src/lib/sheet-header/sheet-header.ts': [
@@ -1928,6 +2067,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/stepper/stepper.ts': [
     {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
+    {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
@@ -1939,6 +2083,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/patterns/src/lib/streak-track/streak-track.ts': [
+    {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
     {
       date: '2026-11-26',
       subject:
@@ -1952,12 +2101,22 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/swipe-actions/swipe-actions.ts': [
     {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
+    {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
     },
   ],
   'libs/ui/patterns/src/lib/toast/toast.ts': [
+    {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
     {
       date: '2026-11-26',
       subject:
@@ -1992,11 +2151,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-09-24',
       subject:
         "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
-    },
-    {
-      date: '2026-09-11',
-      subject:
-        "feat(staff): the bill ladder, the settled head and dock, the frame's focus; menus and toasts rebuilt",
     },
   ],
   'libs/ui/patterns/src/lib/coupon-card/coupon-card.ts': [
@@ -2643,6 +2797,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/charts/src/lib/bar-chart/bar-chart.ts': [
     {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
+    {
       date: '2026-11-26',
       subject:
         'fix(a11y): bar charts expose their bars, a scroll column scrolls from the keyboard, and a schedule day is named as a person says it (#144)',
@@ -2676,11 +2835,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(analytics): the read path — stored days, YEAR, CUSTOM (v2 PR 4b)',
     },
-    {
-      date: '2026-11-08',
-      subject:
-        'feat(analytics): the chart kit and the redrawn WEEK/MONTH screen (v2 PR 2)',
-    },
   ],
   'libs/ui/charts/src/lib/heatmap/heatmap.ts': [
     {
@@ -2700,6 +2854,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/charts/src/lib/line-chart/line-chart.ts': [
+    {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
     {
       date: '2026-11-26',
       subject:
@@ -2733,13 +2892,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(analytics): read the line with a finger, new clients, and a calmer takings chart',
     },
-    {
-      date: '2026-11-09',
-      subject:
-        'feat(analytics): the Revolut layout — a carousel of bento pages, and a screen per card',
-    },
   ],
   'libs/ui/charts/src/lib/radar/radar.ts': [
+    {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
     {
       date: '2026-11-26',
       subject:
@@ -2761,6 +2920,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/charts/src/lib/ring-chart/ring-chart.ts': [
+    {
+      date: '2026-12-01',
+      subject:
+        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
     {
       date: '2026-11-26',
       subject:

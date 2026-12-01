@@ -116,7 +116,8 @@
 
     <cr-contact-sheet
       [uiContact]="contactFor()"
-      (uiClosed)="contactFor.set(null)"
+      [uiImageSource]="description.imageSource()"
+      (uiClosed)="close()"
     />
 
     <cr-site-footer />

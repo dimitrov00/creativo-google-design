@@ -59,11 +59,17 @@ import type {
   UserId,
 } from '@core/primitives';
 import type {
+  CourseBodyReadPorts,
+  CourseBodyWritePorts,
   CourseReadPorts,
   CourseWritePorts,
+  PositionBodyReadPorts,
+  PositionBodyWritePorts,
   PositionReadPorts,
   PositionWritePorts,
   ProgramsPorts,
+  ShopEventBodyReadPorts,
+  ShopEventBodyWritePorts,
   ShopEventReadPorts,
   ShopEventWritePorts,
 } from '@core/ports';
@@ -389,7 +395,7 @@ declare const shopEvent: ShopEvent;
 // @ts-expect-error — the zone is the location's, never an event field (Law 7.2)
 void shopEvent.timeZone;
 
-/* ── ProgramsPorts = six focused bundles, nine ports (Law 9) ────────────── */
+/* ── ProgramsPorts = twelve focused bundles, eighteen ports (Law 9) ─────────── */
 
 export const programBundlesNotNever: [
   IsNever<PositionReadPorts>,
@@ -400,26 +406,41 @@ export const programBundlesNotNever: [
   IsNever<ShopEventWritePorts>,
   IsNever<ProgramsPorts>,
 ] = [false, false, false, false, false, false, false];
-export const programsPortsAreTheNine: Equals<
+export const programsPortsAreTheEighteen: Equals<
   keyof ProgramsPorts,
   | 'observePositions'
   | 'loadPosition'
   | 'savePosition'
+  | 'loadPositionBody'
+  | 'savePositionBody'
+  | 'clearPositionBody'
   | 'observeCourses'
   | 'loadCourse'
   | 'saveCourse'
+  | 'loadCourseBody'
+  | 'saveCourseBody'
+  | 'clearCourseBody'
   | 'observeEvents'
   | 'loadEvent'
   | 'saveEvent'
+  | 'loadEventBody'
+  | 'saveEventBody'
+  | 'clearEventBody'
 > = true;
 export const programsPortsAreTheBundles: Equals<
   keyof ProgramsPorts,
   | keyof PositionReadPorts
   | keyof PositionWritePorts
+  | keyof PositionBodyReadPorts
+  | keyof PositionBodyWritePorts
   | keyof CourseReadPorts
   | keyof CourseWritePorts
+  | keyof CourseBodyReadPorts
+  | keyof CourseBodyWritePorts
   | keyof ShopEventReadPorts
   | keyof ShopEventWritePorts
+  | keyof ShopEventBodyReadPorts
+  | keyof ShopEventBodyWritePorts
 > = true;
 export const programBundlesDisjoint: [
   Disjoint<PositionReadPorts, PositionWritePorts>,

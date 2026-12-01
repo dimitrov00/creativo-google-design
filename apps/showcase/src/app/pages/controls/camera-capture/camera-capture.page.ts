@@ -73,7 +73,7 @@ export class CameraCapturePage {
   /** Usage: whether the viewfinder is up. The host renders it on a press. */
   protected readonly taking = signal(false);
   /** What the open viewfinder last reported; `null` while it is not up. */
-  protected readonly state = signal<CameraCaptureState | null>(null);
+  protected readonly cameraState = signal<CameraCaptureState | null>(null);
   /** The picture taken, as an object URL the page owns. */
   protected readonly picture = signal<string | null>(null);
   /** What `uiCaptured` handed over, read out under the demo. */
@@ -85,7 +85,7 @@ export class CameraCapturePage {
 
   /** The press that asks for the camera: the viewfinder is rendered now. */
   protected open(): void {
-    this.state.set('starting');
+    this.cameraState.set('starting');
     this.taking.set(true);
   }
 

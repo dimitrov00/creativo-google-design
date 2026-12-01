@@ -38,6 +38,7 @@ import {
   CLIENT_STATS_READ_PORTS,
   CLOCK_PORTS,
   COUPON_VOUCHER_PORTS,
+  COURSE_BODY_READ_PORTS,
   COURSE_READ_PORTS,
   CUSTOMER_PORTS,
   CUSTOMER_SEARCH_PORTS,
@@ -58,8 +59,11 @@ import {
   LazyMethod,
   MEDIA_RESOLVE_PORTS,
   OTP_CHALLENGE_PORTS,
+  POSITION_BODY_READ_PORTS,
   POSITION_READ_PORTS,
   PROFILE_PORTS,
+  PROGRAM_IMAGE_CALL_PORTS,
+  PROGRAM_IMAGE_RESOLVE_PORTS,
   PROGRAMS_PORTS,
   ReportingErrorHandler,
   READ_AS_CALL_PORTS,
@@ -68,6 +72,7 @@ import {
   ANALYTICS_CACHE_PORTS,
   ANALYTICS_CALL_PORTS,
   SCHEDULING_READ_PORTS,
+  SHOP_EVENT_BODY_READ_PORTS,
   SHOP_EVENT_READ_PORTS,
   STAFF_PERMISSIONS_PORTS,
   STREAK_DEFINITION_PORTS,
@@ -90,6 +95,7 @@ import {
   rolesAdminPorts,
   analyticsCallPorts,
   teamAdminPorts,
+  programImageCallPorts,
   STAGED_UPLOAD_PORTS,
   TEAM_ADMIN_PORTS,
   TEAM_BARBER_PORTS,
@@ -413,6 +419,11 @@ export const appConfig: ApplicationConfig = {
     {
       provide: TEAM_ADMIN_PORTS,
       useFactory: () => teamAdminPorts(inject(GATEWAY_PORTS)),
+    },
+    // A description's picture upload, over the same callable client.
+    {
+      provide: PROGRAM_IMAGE_CALL_PORTS,
+      useFactory: () => programImageCallPorts(inject(GATEWAY_PORTS)),
     },
     // The staff «Анализи» report, over the same callable client.
     {
@@ -745,12 +756,21 @@ export const appConfig: ApplicationConfig = {
         observePositions: LazyMethod.Observable,
         loadPosition: LazyMethod.Promise,
         savePosition: LazyMethod.Promise,
+        loadPositionBody: LazyMethod.Promise,
+        savePositionBody: LazyMethod.Promise,
+        clearPositionBody: LazyMethod.Promise,
         observeCourses: LazyMethod.Observable,
         loadCourse: LazyMethod.Promise,
         saveCourse: LazyMethod.Promise,
+        loadCourseBody: LazyMethod.Promise,
+        saveCourseBody: LazyMethod.Promise,
+        clearCourseBody: LazyMethod.Promise,
         observeEvents: LazyMethod.Observable,
         loadEvent: LazyMethod.Promise,
         saveEvent: LazyMethod.Promise,
+        loadEventBody: LazyMethod.Promise,
+        saveEventBody: LazyMethod.Promise,
+        clearEventBody: LazyMethod.Promise,
       },
       onLoadError: dataUnavailable,
     }),
@@ -758,6 +778,24 @@ export const appConfig: ApplicationConfig = {
       factory: (m) => (inj) =>
         m.firestore.positionReadPorts(inj.get(FIREBASE_FIRESTORE)),
       methods: { observePositions: LazyMethod.Observable },
+      onLoadError: dataUnavailable,
+    }),
+    provideLazyPort(POSITION_BODY_READ_PORTS, firebaseData, {
+      factory: (m) => (inj) =>
+        m.firestore.positionBodyReadPorts(inj.get(FIREBASE_FIRESTORE)),
+      methods: { loadPositionBody: LazyMethod.Promise },
+      onLoadError: dataUnavailable,
+    }),
+    provideLazyPort(COURSE_BODY_READ_PORTS, firebaseData, {
+      factory: (m) => (inj) =>
+        m.firestore.courseBodyReadPorts(inj.get(FIREBASE_FIRESTORE)),
+      methods: { loadCourseBody: LazyMethod.Promise },
+      onLoadError: dataUnavailable,
+    }),
+    provideLazyPort(SHOP_EVENT_BODY_READ_PORTS, firebaseData, {
+      factory: (m) => (inj) =>
+        m.firestore.shopEventBodyReadPorts(inj.get(FIREBASE_FIRESTORE)),
+      methods: { loadEventBody: LazyMethod.Promise },
       onLoadError: dataUnavailable,
     }),
     provideLazyPort(COURSE_READ_PORTS, firebaseData, {
@@ -803,6 +841,13 @@ export const appConfig: ApplicationConfig = {
       factory: (m) => (inj) =>
         m.storage.mediaResolvePorts(inj.get(m.storage.FIREBASE_STORAGE)),
       methods: { resolveMedia: LazyMethod.Promise },
+      onLoadError: mediaUnavailable,
+    }),
+    // A description's pictures, by id — the careers sheet and the editor.
+    provideLazyPort(PROGRAM_IMAGE_RESOLVE_PORTS, firebaseData, {
+      factory: (m) => (inj) =>
+        m.storage.programImageResolvePorts(inj.get(m.storage.FIREBASE_STORAGE)),
+      methods: { resolveProgramImage: LazyMethod.Promise },
       onLoadError: mediaUnavailable,
     }),
 

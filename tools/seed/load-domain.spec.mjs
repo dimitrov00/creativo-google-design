@@ -27,6 +27,8 @@ import { join } from 'node:path';
 import {
   BookingPolicy,
   DayHours,
+  ParsedIdentifier,
+  Role,
   StreakRule,
   TenantConfig,
 } from '@core/components';
@@ -35,6 +37,8 @@ import { clientStatsPaths, projectClientStats } from '@core/pipelines';
 import { Result } from '@core/primitives';
 import {
   LoyaltyCatalogSystem,
+  ProfileEditSystem,
+  RegistrationSystem,
   StoredDocumentSystem,
   StreakRuleSystem,
   StreakSystem,
@@ -100,6 +104,13 @@ const SHOP_LOCATION_MEMBERS = {
   DayHours: ['parseWeek'],
 };
 
+/** What the first-admin bootstrap (tools/ops/first-admin.mjs) builds the account with. */
+const FIRST_ADMIN_MEMBERS = {
+  ProfileEditSystem: ['registrationProfile'],
+  RegistrationSystem: ['provision', 'register'],
+  ParsedIdentifier: ['email'],
+};
+
 /** What the seed's commit plan is handed of the read guard (OR-33): the registry itself. */
 const SEED_COMMIT_MEMBERS = {
   StoredDocumentSystem: ['guardOf'],
@@ -116,6 +127,9 @@ const direct = {
   StoredDocumentSystem,
   ZonedTimeSystem,
   DayHours,
+  ProfileEditSystem,
+  RegistrationSystem,
+  ParsedIdentifier,
 };
 
 const plain = (value) => JSON.parse(JSON.stringify(value));
@@ -199,6 +213,7 @@ describe('loadSeedDomain', () => {
       ...Object.entries(LOYALTY_DOMAIN_MEMBERS),
       ...Object.entries(PREFLIGHT_DOMAIN_MEMBERS),
       ...Object.entries(SHOP_LOCATION_MEMBERS),
+      ...Object.entries(FIRST_ADMIN_MEMBERS),
       ...Object.entries(SEED_COMMIT_MEMBERS),
     ]) {
       for (const member of members) {
@@ -211,6 +226,10 @@ describe('loadSeedDomain', () => {
         ).toBe('function');
       }
     }
+  });
+
+  it('hands the first-admin bootstrap the role tags as they are', () => {
+    expect(domain.Role).toEqual(Role);
   });
 
   it('names its modules by their files, and each is there', () => {

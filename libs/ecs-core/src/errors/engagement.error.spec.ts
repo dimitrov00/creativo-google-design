@@ -278,10 +278,16 @@ describe('EngagementError factories', () => {
     expect(Object.keys(refusal)).toEqual(['errorCode', 'locationId']);
   });
 
-  it('keeps the five programs save codes after the six field codes', () => {
+  it('keeps the five programs save codes after the seven field codes', () => {
     const codes = ENGAGEMENT_ERROR_CODES;
     const at = (code: EngagementErrorCode) => codes.indexOf(code);
     expect(at(EngagementErrorCode.PositionNotFound)).toBe(
+      at(EngagementErrorCode.ProgramBodyTooManyImages) + 1,
+    );
+    expect(at(EngagementErrorCode.ProgramBodyTooManyImages)).toBe(
+      at(EngagementErrorCode.ProgramBodyTooLong) + 1,
+    );
+    expect(at(EngagementErrorCode.ProgramBodyTooLong)).toBe(
       at(EngagementErrorCode.ShopEventContactInvalid) + 1,
     );
     expect(codes.slice(at(EngagementErrorCode.PositionNotFound))).toEqual([
@@ -290,6 +296,12 @@ describe('EngagementError factories', () => {
       'ENGAGEMENT_SHOP_EVENT_NOT_FOUND',
       'ENGAGEMENT_SHOP_EVENT_ZONE_UNKNOWN',
       'ENGAGEMENT_SHOP_EVENT_LOCATION_UNKNOWN',
+      'ENGAGEMENT_PROGRAM_IMAGE_UNAUTHENTICATED',
+      'ENGAGEMENT_PROGRAM_IMAGE_FORBIDDEN',
+      'ENGAGEMENT_PROGRAM_IMAGE_INVALID_INPUT',
+      'ENGAGEMENT_PROGRAM_IMAGE_MISSING',
+      'ENGAGEMENT_PROGRAM_IMAGE_INVALID',
+      'ENGAGEMENT_PROGRAM_IMAGES_FULL',
     ]);
   });
 

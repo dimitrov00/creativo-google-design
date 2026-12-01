@@ -23,7 +23,8 @@ import { signInAs } from '../support/sign-in';
  * behind the Hosting emulator's real headers, walked as a guest, a client,
  * a barber and an admin — the landing and its map, `/book` through the map
  * to the services, the three programs pages, `/account`, the staff day with
- * a visit sheet and its photo, and `/admin/programs`. Every page fails on
+ * a visit sheet and its photo, `/admin/programs`, and a role's description
+ * written in the rich text editor and read back on `/careers`. Every page fails on
  * ANY violation of either disposition (the enforced policy and the Trusted
  * Types report-only one) beyond the measured MapLibre baseline below, and
  * on any response from the site that lacks a security header; the cache
@@ -323,6 +324,141 @@ test.describe('the CSP smoke — the real artifact behind the real headers', () 
     await expect(page.getByTestId('admin-programs-page')).toBeVisible({
       timeout: 20_000,
     });
+
+    await expectClean(request, seen, test.info());
+  });
+
+  test('an admin: a role’s description written in the editor — formatting, a link, a paste, a picture — and read on /careers', async ({
+    page,
+    request,
+  }) => {
+    test.setTimeout(180_000);
+    const run = attemptKey(test.info());
+    const title = `CSP role ${run}`;
+    const seen = await watch(page);
+    await signInAs(page, `csp-editor-${run}`, [Role.Admin]);
+
+    await page.goto('/admin/programs');
+    await expect(page.getByTestId('admin-programs-page')).toBeVisible({
+      timeout: 20_000,
+    });
+    await page.getByTestId('admin-new').click();
+    const form = page.getByTestId('admin-form');
+    await expect(form).toBeVisible();
+    await form.getByTestId('admin-position-title-bg').fill(title);
+    await form.getByTestId('admin-position-summary-bg').fill('Кратко.');
+
+    // THE EDITOR — its engine arrives by a lazy import, then every kind of
+    // thing it can do to the DOM: marks, blocks, a link, a paste carrying
+    // HTML, and a picture drawn from a blob and then from Storage.
+    const editor = form.getByTestId('admin-position-body-bg');
+    const text = editor.locator('[contenteditable="true"]');
+    await expect(text).toBeVisible({ timeout: 20_000 });
+    await text.click();
+    await editor.getByTestId('rich-tool-heading1').click();
+    await page.keyboard.type('Какво правиш');
+    await page.keyboard.press('Enter');
+    await editor.getByTestId('rich-tool-bold').click();
+    await page.keyboard.type('Удебелено');
+    await editor.getByTestId('rich-tool-bold').click();
+    await editor.getByTestId('rich-tool-italic').click();
+    await page.keyboard.type(' и курсив');
+    await editor.getByTestId('rich-tool-italic').click();
+    await page.keyboard.press('Enter');
+    // A paste from outside, carrying HTML: taken as its plain text.
+    await text.evaluate((node) => {
+      const data = new DataTransfer();
+      data.setData('text/html', '<p><b>Поставено</b> <i>отвън</i></p>');
+      data.setData('text/plain', 'Поставено отвън');
+      node.dispatchEvent(
+        new ClipboardEvent('paste', {
+          clipboardData: data,
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+    });
+    await expect(text).toContainText('Поставено отвън');
+    await page.keyboard.press('Enter');
+    await editor.getByTestId('rich-tool-bullet-list').click();
+    await page.keyboard.type('Първо');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('Второ');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
+    await editor.getByTestId('rich-tool-quote').click();
+    await page.keyboard.type('Цитат');
+    // A link over the quote's one word (a double press selects it).
+    await text.getByText('Цитат').dblclick();
+    await editor.getByTestId('rich-tool-link').click();
+    await editor.getByTestId('rich-link-address').fill('creativo.bg');
+    await editor.getByTestId('rich-link-apply').click();
+    // A picture (a 16 × 9 PNG of one colour): sized in the browser, staged, handed to the callable, and
+    // shown from the bytes in hand.
+    await editor.getByTestId('rich-image-file').setInputFiles({
+      name: 'chair.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAABAAAAAJCAIAAAC0SDtlAAAAFElEQVR42mOYkGBAEmIY1TAoNAAAyN6iAY3atRgAAAAASUVORK5CYII=',
+        'base64',
+      ),
+    });
+    await expect(editor.getByTestId('rich-image-refusal')).toHaveCount(0);
+    await expect(
+      editor.locator('.ui-rich-text-editor__image:not([data-pending]) img'),
+    ).toBeVisible({ timeout: 30_000 });
+    await editor.getByTestId('rich-image-alt').fill('Столът');
+    await editor.getByTestId('rich-tool-undo').click();
+    await editor.getByTestId('rich-tool-redo').click();
+
+    // The other language, then the save.
+    await form.getByTestId('admin-language-en').click();
+    await form.getByTestId('admin-position-title-en').fill(`${title} EN`);
+    await form.getByTestId('admin-position-summary-en').fill('Short.');
+    const english = form
+      .getByTestId('admin-position-body-en')
+      .locator('[contenteditable="true"]');
+    await english.click();
+    await page.keyboard.type('What you do');
+    await page.getByTestId('admin-save').click();
+    await expect(page.getByTestId('admin-save-error')).toHaveCount(0);
+    await expect(form).toHaveCount(0, { timeout: 20_000 });
+
+    // Reopened: the stored description is parsed back into the editor, its
+    // picture drawn from its Storage address.
+    await page
+      .getByTestId('admin-positions-list')
+      .locator('[uilistrow]', { hasText: title })
+      .click();
+    const reopened = page.getByTestId('admin-position-body-bg');
+    await expect(reopened).toContainText('Какво правиш', { timeout: 20_000 });
+    await expect(
+      reopened.locator('.ui-rich-text-editor__image:not([data-pending]) img'),
+    ).toBeVisible({ timeout: 20_000 });
+
+    // The page: the role's sheet draws the description and its picture.
+    await page.goto('/careers');
+    await page
+      .getByTestId('careers-list')
+      .getByTestId('careers-role')
+      .filter({ hasText: title })
+      .click();
+    const body = page.getByTestId('contact-sheet-body');
+    await expect(body).toContainText('Какво правиш', { timeout: 20_000 });
+    await expect(body.locator('strong')).toContainText('Удебелено');
+    await expect(body.locator('em')).toContainText('курсив');
+    await expect(body.locator('li')).toHaveCount(2);
+    await expect(body).toContainText('Поставено отвън');
+    await expect(body.locator('strong')).toHaveCount(1);
+    await expect(body.locator('blockquote a')).toHaveAttribute(
+      'href',
+      'https://creativo.bg',
+    );
+    const picture = body.locator('img');
+    await expect(picture).toBeVisible({ timeout: 20_000 });
+    await expect
+      .poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0);
 
     await expectClean(request, seen, test.info());
   });

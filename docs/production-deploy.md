@@ -857,7 +857,8 @@ tools/ops/log-metrics.sh --project "$PROJECT_ID" --apply
 - [ ] **Add a lifecycle rule that deletes pending uploads after one day.**
       `pending/` is a waiting area: the team's photo picker writes a picture
       to `pending/{uid}/{name}`, and the `setBarberPhoto` callable checks
-      it, copies it into `media/` and deletes it. A picture whose call never
+      it, copies it into `media/` and deletes it. A picture for a role's
+      description goes the same way, through `addProgramImage`. A picture whose call never
       came (a closed tab, a failed or refused call) stays, so the default
       bucket deletes anything under `pending/` a day old. Nothing reads these
       objects, so the rule can only remove leftovers. The rule is
@@ -977,13 +978,14 @@ Source: `config/app-check.json`; `apps/functions/src/lib/app-check.ts`
 
 ### Schedules and flags
 
-- [ ] **Check that `CRON_TIME_ZONE` matches the shop.** The five nightly jobs
+- [ ] **Check that `CRON_TIME_ZONE` matches the shop.** The six nightly jobs
       (`closeEndedPeriodsDaily` 02:30 — a barber whose last working day has
       passed leaves the team, team onboarding D10 —
       `sweepCapacityDaily` 03:00, `sweepClientStatsPolicyDaily` 03:30,
       `sampleBarberLeadTimeDaily` 04:00, `sweepAnalyticsDaysDaily` 04:30 — the
-      analytics recompute, staff-analytics-v2 PR 4a — each with
-      `retryCount: 3`) fire on
+      analytics recompute, staff-analytics-v2 PR 4a — and
+      `sweepProgramImagesDaily` 05:00 — pictures no description names, a day
+      old, removed — each with `retryCount: 3`) fire on
       `'Europe/Sofia'`, a deploy-time constant. If `loc-center.timeZone` is a
       different zone, edit the constant before deploying functions.
       Source: `apps/functions/src/lib/cron-zone.ts:11`;
@@ -1116,24 +1118,65 @@ pnpm run preflight --project "$PROJECT_ID"
       console edit is audited only as `SYSTEM` / `ADMIN_SDK`. The sysadmin is
       never assignable through `setRoles`: it stays a console write. Roles
       reach the ID token only from the stored `users/{uid}.roles`, and only
-      at sign-in. Steps for the first admin:
-  1. The person signs in once through OTP and finishes registration. This
-     needs the OTP sender's owner steps from section 1 (the Postmark account,
-     its approval, the domain and the two secrets).
-  2. With Admin credentials, set the root `roles` array on `users/{uid}` (for
-     example `['admin']`, `['sysadmin']`, `['barber']`). Use only known `Roles`
-     tags, never a nested or dotted field.
-  3. The person signs out and back in, so `verifyOtpChallenge` (the
-     `verifyOtp` pipeline) mints the new claims.
+      at sign-in.
 
-     The known tags are `client`, `barber`, `receptionist`, `content_manager`,
-     `admin` and `sysadmin`; an unknown one is dropped from the token.
-     Source: `firestore.rules:202-231`;
-     `libs/ecs-core/src/pipelines/verify-otp.pipeline.ts:60-64`;
-     `libs/ecs-core/src/components/role.data.ts:15-22`;
-     `libs/ecs-core/src/components/auth-claims.data.ts:94-101`;
-     `tools/seed/fixtures/users.fixtures.ts:30-40` (`registeredAccountBody`);
-     `libs/ecs-core/src/pipelines/set-roles.pipeline.ts` (every later change).
+      **`tools/ops/first-admin.mjs` writes the first admin's account**, dry
+      by default, BEFORE that person has ever signed in. `verifyOtp` finds an
+      account by the destination the code was sent to
+      (`findUserByDestination`) and mints the session from the roles stored
+      on it, so the first code asked for at that e-mail signs into the
+      written account; the Firebase Auth user appears then (the dev seed's
+      staff account works the same way). The script takes five fields
+      (`email`, `phone` in E.164, `firstName`, `lastName`, `roles`, which must
+      name `admin` or `sysadmin`), builds the body with the server's own
+      registration code (`ProfileEditSystem.registrationProfile`,
+      `RegistrationSystem.register`), creates `users/{new id}` when no
+      account holds the e-mail or the phone, leaves an equal one alone, and
+      refuses anything else: it never edits a standing account. Then it
+      reads the document back. `first-admin.json` is git-ignored.
+
+      Whoever reads mail at that address is this admin: read the address the
+      dry run prints, and keep 2-step verification on that mailbox. The
+      sign-in itself still needs the OTP sender's owner steps from section 1
+      (the Postmark account, its approval, the domain and the two secrets).
+
+      If the person HAS already signed in, the script refuses (their account
+      holds the contact). Then, with Admin credentials, set the root `roles`
+      array on their `users/{uid}` by hand (only known `Roles` tags, never a
+      nested or dotted field) and have them sign out and back in, so
+      `verifyOtpChallenge` (the `verifyOtp` pipeline) mints the new claims.
+
+  The known tags are `client`, `barber`, `receptionist`, `content_manager`,
+  `admin` and `sysadmin`; an unknown one is dropped from the token.
+  Source: `firestore.rules:202-231`;
+  `libs/ecs-core/src/pipelines/verify-otp.pipeline.ts:60-64`;
+  `libs/ecs-core/src/components/role.data.ts:15-22`;
+  `libs/ecs-core/src/components/auth-claims.data.ts:94-101`;
+  `tools/seed/fixtures/users.fixtures.ts:30-40` (`registeredAccountBody`);
+  `libs/ecs-core/src/pipelines/set-roles.pipeline.ts` (every later change);
+  `tools/ops/first-admin.mjs`;
+  `libs/ecs-core/src/systems/registration.system.ts` (`provision`, `register`).
+
+Under the same application-default credentials as the shop document, print
+the template, fill it in, read the dry run, and write:
+
+```bash
+node tools/ops/first-admin.mjs --template > first-admin.json
+```
+
+```bash
+node tools/ops/first-admin.mjs --from first-admin.json --project "$PROJECT_ID"
+```
+
+```bash
+node tools/ops/first-admin.mjs --from first-admin.json --project "$PROJECT_ID" --apply
+```
+
+When the bootstrap is done, drop the credentials from the machine:
+
+```bash
+gcloud auth application-default revoke
+```
 
 ---
 

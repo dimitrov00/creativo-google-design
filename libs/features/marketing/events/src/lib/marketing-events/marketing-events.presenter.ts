@@ -3,7 +3,12 @@ import type { ShopEvent, ShopLocation } from '@core/entities';
 import type { RepositoryError } from '@core/errors';
 import { type Result } from '@core/primitives';
 import { ProgramsSystem } from '@core/systems';
-import { contactRowVm, namedShopsOf } from '@creativo/features/shared/catalog';
+import {
+  type ContactSheetVm,
+  contactRowVm,
+  namedShopsOf,
+} from '@creativo/features/shared/catalog';
+import { programDescriptionVm } from '@creativo/features/shared/catalog/description';
 import { formatWallClock } from '@creativo/ui/wall-clock';
 import type { EventRowVm } from './marketing-events.vm';
 import { localeFor } from '@creativo/infrastructure/i18n';
@@ -64,8 +69,35 @@ export function eventRowsVm(input: EventRowsInput): readonly EventRowVm[] {
       id: event.id,
       title: LocalizedText.pick(event.title, locale),
       whenLine: shop === null ? date : `${date} · ${shop.name}`,
+      description: LocalizedText.pick(event.description, locale),
       contact: contactRowVm(event.contacts, input.fallbackHref),
     });
   }
   return rows;
+}
+
+/** What an opened event's sheet is worded from. */
+export type EventSheetInput = {
+  /** The row that was tapped. */
+  readonly row: EventRowVm;
+  /** The event's description as read — `null` for none, or until it answers. */
+  readonly body: LocalizedText | null;
+  /** The active UI language. */
+  readonly lang: string;
+};
+
+/**
+ * An opened event as its sheet prints it: the row's own words, and its
+ * description in the active language as the blocks the sheet draws
+ * (`programDescriptionVm`) — `null` for an event with none.
+ */
+export function eventSheetVm(input: EventSheetInput): ContactSheetVm {
+  const { row } = input;
+  return {
+    title: row.title,
+    whenLine: row.whenLine,
+    summary: row.description,
+    ...programDescriptionVm(input.body, input.lang),
+    contacts: row.contact.contacts,
+  };
 }

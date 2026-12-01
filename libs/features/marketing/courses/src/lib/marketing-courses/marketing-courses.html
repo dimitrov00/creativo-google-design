@@ -75,11 +75,18 @@
         </ui-card>
         } @else {
         <ui-list-group data-testid="courses-list">
-          @for (course of visibleCourses(); track course.id) { @let contact =
-          contactOf(course);
-          <!-- ONE WAY to answer is the row's own link; several open the
-               contact sheet, which lists them. -->
-          <ng-template #rowBody>
+          @for (course of visibleCourses(); track course.id) {
+          <!-- A COURSE IS A DOOR, as a role is: the row says what it is; a
+               tap opens the course — its words in full and the ways to
+               answer it. -->
+          <button
+            uiListRow
+            type="button"
+            [uiInteractive]="true"
+            aria-haspopup="dialog"
+            data-testid="courses-course"
+            (click)="open(course)"
+          >
             <ui-stack uiSpacing="none">
               <span>{{ text(course.title) }}</span>
               <span uiText uiFont="footnote" uiForegroundStyle="secondary">
@@ -96,32 +103,10 @@
               <span uiBadge [uiTone]="statusTone(course.enrollmentStatus)">
                 {{ t('programs.status.enrollment.' + course.enrollmentStatus) }}
               </span>
-              <ui-icon uiName="link.external" />
+              <ui-icon uiName="nav.disclosure" aria-hidden="true" />
             </ui-stack>
-          </ng-template>
-          @if (contact.only; as only) {
-          <a
-            uiListRow
-            [uiInteractive]="true"
-            [href]="only.href"
-            [attr.target]="opensNewTab(only) ? '_blank' : null"
-            rel="noopener"
-          >
-            <ng-container [ngTemplateOutlet]="rowBody" />
-          </a>
-          } @else {
-          <button
-            uiListRow
-            type="button"
-            [uiInteractive]="true"
-            aria-haspopup="dialog"
-            (click)="
-              contactFor.set({ title: text(course.title), contacts: contact.contacts })
-            "
-          >
-            <ng-container [ngTemplateOutlet]="rowBody" />
           </button>
-          } }
+          }
         </ui-list-group>
         } } }
       </ui-stack>
@@ -129,7 +114,8 @@
 
     <cr-contact-sheet
       [uiContact]="contactFor()"
-      (uiClosed)="contactFor.set(null)"
+      [uiImageSource]="description.imageSource()"
+      (uiClosed)="close()"
     />
 
     <cr-site-footer />

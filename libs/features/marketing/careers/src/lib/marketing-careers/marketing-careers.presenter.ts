@@ -5,9 +5,11 @@ import { type Result } from '@core/primitives';
 import { ProgramsSystem } from '@core/systems';
 import {
   contactRowVm,
+  type ContactSheetVm,
   type NamedShop,
   namedShopsOf,
 } from '@creativo/features/shared/catalog';
+import { programDescriptionVm } from '@creativo/features/shared/catalog/description';
 import type { PositionRowVm } from './marketing-careers.vm';
 import { localeFor } from '@creativo/infrastructure/i18n';
 
@@ -73,4 +75,31 @@ export function positionRowsVm(
     });
   }
   return rows;
+}
+
+/** What an opened role's sheet is worded from. */
+export type PositionSheetInput = {
+  /** The row that was tapped. */
+  readonly row: PositionRowVm;
+  /** The role's description as read — `null` for none, or until it answers. */
+  readonly body: LocalizedText | null;
+  /** The active UI language. */
+  readonly lang: string;
+};
+
+/**
+ * An opened role as its sheet prints it: the row's own words, and its
+ * description in the active language as the blocks the sheet draws
+ * (`programDescriptionVm`) — `null` for a role with none.
+ */
+export function positionSheetVm(input: PositionSheetInput): ContactSheetVm {
+  const { row, body } = input;
+  return {
+    title: row.title,
+    summary: row.summary,
+    workplaceTag: row.workplaceTag,
+    shopsLine: row.shopsLine,
+    ...programDescriptionVm(body, input.lang),
+    contacts: row.contact.contacts,
+  };
 }

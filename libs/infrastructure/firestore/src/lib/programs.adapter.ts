@@ -1,6 +1,7 @@
 import {
   type Firestore,
   collection,
+  deleteDoc,
   doc,
   limit,
   orderBy,
@@ -12,15 +13,24 @@ import { of } from 'rxjs';
 import {
   Collections,
   type Course,
+  type CourseBody,
   type Position,
+  type PositionBody,
   type ShopEvent,
+  type ShopEventBody,
 } from '@core/entities';
 import type {
+  CourseBodyReadPorts,
+  CourseBodyWritePorts,
   CourseReadPorts,
   CourseWritePorts,
+  PositionBodyReadPorts,
+  PositionBodyWritePorts,
   PositionReadPorts,
   PositionWritePorts,
   ProgramsPorts,
+  ShopEventBodyReadPorts,
+  ShopEventBodyWritePorts,
   ShopEventReadPorts,
   ShopEventWritePorts,
 } from '@core/ports';
@@ -67,6 +77,16 @@ function saveBody(
   const { id, ...body } = entity;
   const ref = doc(db, path, id);
   return attemptWrite(ref.path, () => setDoc(ref, body));
+}
+
+/** Removes `path/{id}` — removing a document that is not stored is no failure. */
+function clearBody(
+  db: Firestore,
+  path: string,
+  id: string,
+): Promise<Result<void, RepositoryError>> {
+  const ref = doc(db, path, id);
+  return attemptWrite(ref.path, () => deleteDoc(ref));
 }
 
 /** The careers page's roles, live: one status (index #12) or, `null`, every role. */
@@ -150,12 +170,68 @@ export const shopEventWritePorts = (db: Firestore): ShopEventWritePorts => ({
   saveEvent: (event) => saveBody(db, Collections.Events, event),
 });
 
-/** `PROGRAMS_PORTS` — the admin page's suite: the six bundles over one instance. */
+// ── Bodies ────────────────────────────────────────────────────────────────
+// `positionBodies`, `courseBodies`, `eventBodies` — a thing's description, a
+// sibling document under the thing's own id: `{ body }`, Markdown per
+// language. One `getDoc` when the thing is opened (`null` for none), one
+// full-document `setDoc` on a save — the same zero mapping as above.
+
+/** A role's description (`null` when it has none) — `POSITION_BODY_READ_PORTS`. */
+export const positionBodyReadPorts = (
+  db: Firestore,
+): PositionBodyReadPorts => ({
+  loadPositionBody: (id) =>
+    readDoc<PositionBody>(doc(db, Collections.PositionBodies, id)),
+});
+
+/** A role's description, saved whole. */
+export const positionBodyWritePorts = (
+  db: Firestore,
+): PositionBodyWritePorts => ({
+  savePositionBody: (body) => saveBody(db, Collections.PositionBodies, body),
+  clearPositionBody: (id) => clearBody(db, Collections.PositionBodies, id),
+});
+
+/** A course's description (`null` when it has none) — `COURSE_BODY_READ_PORTS`. */
+export const courseBodyReadPorts = (db: Firestore): CourseBodyReadPorts => ({
+  loadCourseBody: (id) =>
+    readDoc<CourseBody>(doc(db, Collections.CourseBodies, id)),
+});
+
+/** A course's description, saved whole. */
+export const courseBodyWritePorts = (db: Firestore): CourseBodyWritePorts => ({
+  saveCourseBody: (body) => saveBody(db, Collections.CourseBodies, body),
+  clearCourseBody: (id) => clearBody(db, Collections.CourseBodies, id),
+});
+
+/** An event's description (`null` when it has none) — `SHOP_EVENT_BODY_READ_PORTS`. */
+export const shopEventBodyReadPorts = (
+  db: Firestore,
+): ShopEventBodyReadPorts => ({
+  loadEventBody: (id) =>
+    readDoc<ShopEventBody>(doc(db, Collections.EventBodies, id)),
+});
+
+/** An event's description, saved whole. */
+export const shopEventBodyWritePorts = (
+  db: Firestore,
+): ShopEventBodyWritePorts => ({
+  saveEventBody: (body) => saveBody(db, Collections.EventBodies, body),
+  clearEventBody: (id) => clearBody(db, Collections.EventBodies, id),
+});
+
+/** `PROGRAMS_PORTS` — the admin page's suite: every bundle (each kind's description among them) over one instance. */
 export const programsPorts = (db: Firestore): ProgramsPorts => ({
   ...positionReadPorts(db),
   ...positionWritePorts(db),
+  ...positionBodyReadPorts(db),
+  ...positionBodyWritePorts(db),
   ...courseReadPorts(db),
   ...courseWritePorts(db),
+  ...courseBodyReadPorts(db),
+  ...courseBodyWritePorts(db),
   ...shopEventReadPorts(db),
   ...shopEventWritePorts(db),
+  ...shopEventBodyReadPorts(db),
+  ...shopEventBodyWritePorts(db),
 });

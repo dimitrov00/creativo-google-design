@@ -32,8 +32,13 @@ import type {
   LoyaltyCatalogReadPorts,
   MediaResolvePorts,
   OtpChallengePorts,
+  CourseBodyReadPorts,
+  PositionBodyReadPorts,
+  ShopEventBodyReadPorts,
   PositionReadPorts,
   ProfilePorts,
+  ProgramImageCallPorts,
+  ProgramImageResolvePorts,
   ProgramsPorts,
   ReadAsCallPorts,
   ReadAsSessionPorts,
@@ -184,10 +189,23 @@ export const POSITION_READ_PORTS = new InjectionToken<PositionReadPorts>(
   'POSITION_READ_PORTS',
 );
 
+/** A role's description, read when the role is opened (`PositionBodyReadPorts`). */
+export const POSITION_BODY_READ_PORTS =
+  new InjectionToken<PositionBodyReadPorts>('POSITION_BODY_READ_PORTS');
+
 /** The courses page's courses, live (`CourseReadPorts`). */
 export const COURSE_READ_PORTS = new InjectionToken<CourseReadPorts>(
   'COURSE_READ_PORTS',
 );
+
+/** A course's description, read when the course is opened (`CourseBodyReadPorts`). */
+export const COURSE_BODY_READ_PORTS = new InjectionToken<CourseBodyReadPorts>(
+  'COURSE_BODY_READ_PORTS',
+);
+
+/** An event's description, read when the event is opened (`ShopEventBodyReadPorts`). */
+export const SHOP_EVENT_BODY_READ_PORTS =
+  new InjectionToken<ShopEventBodyReadPorts>('SHOP_EVENT_BODY_READ_PORTS');
 
 /** The events page's events on one side of now, live (`ShopEventReadPorts`). */
 export const SHOP_EVENT_READ_PORTS = new InjectionToken<ShopEventReadPorts>(
@@ -335,6 +353,14 @@ export const AVATAR_PORTS = new InjectionToken<AvatarPorts>('AVATAR_PORTS');
 export const STAGED_UPLOAD_PORTS = new InjectionToken<StagedUploadPorts>(
   'STAGED_UPLOAD_PORTS',
 );
+
+/** A description's picture upload (`programImageCallPorts`) — the programs editor's. */
+export const PROGRAM_IMAGE_CALL_PORTS =
+  new InjectionToken<ProgramImageCallPorts>('PROGRAM_IMAGE_CALL_PORTS');
+
+/** A description's pictures, by id, in Storage (`programImageResolvePorts`) — lazy. */
+export const PROGRAM_IMAGE_RESOLVE_PORTS =
+  new InjectionToken<ProgramImageResolvePorts>('PROGRAM_IMAGE_RESOLVE_PORTS');
 
 /** A catalogue image's renditions in Storage (`MediaResolvePorts`) — lazy. */
 export const MEDIA_RESOLVE_PORTS = new InjectionToken<MediaResolvePorts>(

@@ -23,15 +23,20 @@ import {
   ContactMethod,
   PositionStatus,
   type ProgramContact,
+  type ProgramId,
   WorkplaceMode,
   ProgramInput,
   type ShopEventInput,
   WallTime,
 } from '@core/components';
 import type { Course, Position, ShopEvent, ShopLocation } from '@core/entities';
-import type { ProgramSaveError } from '@core/errors';
-import { type LocationId, Locale, Tag } from '@core/primitives';
-import { LocationScopeSystem, ProgramsSystem } from '@core/systems';
+import type { ProgramSaveError, RepositoryError } from '@core/errors';
+import { type LocationId, Locale, type Result, Tag } from '@core/primitives';
+import {
+  LocationScopeSystem,
+  ProgramImageSystem,
+  ProgramsSystem,
+} from '@core/systems';
 import { CONTACT_ICON, shopNameOf } from '@creativo/features/shared/catalog';
 import { SiteHeaderComponent } from '@creativo/features/shared/shell';
 import {
@@ -57,6 +62,11 @@ import {
   UiSwitch,
   UiTextField,
 } from '@creativo/ui/controls';
+import {
+  UiRichTextEditor,
+  type UiRichImageUpload,
+  type UiRichTextEditorWords,
+} from '@creativo/ui/controls/rich-text-editor';
 import { UiStack } from '@creativo/ui/layout';
 import {
   type UiCheckOption,
@@ -201,6 +211,8 @@ type TranslatedInput = {
   readonly id: string;
   readonly labelKey: string;
   readonly multiline: boolean;
+  /** A description: drawn as the rich text editor, its text Markdown. */
+  readonly rich: boolean;
   /** May the thing be saved without it (in every language). */
   readonly required: boolean;
   readonly text: WritableSignal<LocalizedText>;
@@ -216,6 +228,13 @@ const ENDONYM: Readonly<Record<Locale, string>> = {
   bg: 'Български',
   en: 'English',
 };
+
+/** A description's save, as the refusals the sheet words — `null` when it was stored. */
+function refusalsOf(
+  saved: Result<void, readonly ProgramSaveError[]>,
+): readonly ProgramSaveError[] | null {
+  return saved.ok ? null : saved.error;
+}
 
 /** One shop chip of the role form: the shop's id and the word it prints. */
 type ShopChip = {
@@ -261,6 +280,7 @@ const NO_SHOP = '';
   imports: [
     NgTemplateOutlet,
     UiPhoneField,
+    UiRichTextEditor,
     SiteHeaderComponent,
     TranslocoDirective,
     UiButton,
@@ -415,6 +435,19 @@ export class AdminPrograms {
   protected readonly defaultLanguage = DEFAULT_LOCALE;
   /** A save was refused here for a missing translation: the fields say so. */
   protected readonly owedShown = signal(false);
+
+  /**
+   * The description of the thing in the sheet — a role's, a course's or an
+   * event's, since one sheet is open at a time: Markdown per language,
+   * blank for none.
+   */
+  protected readonly programBody = signal(LocalizedText.blank());
+  /**
+   * The description is in hand: at once for a new thing, once it is read
+   * for a stored one. Until then its editor is locked, and a save leaves
+   * the stored description alone — a text never read is never overwritten.
+   */
+  protected readonly bodyReady = signal(false);
 
   // Position fields
   protected readonly positionTitle = signal(LocalizedText.blank());
@@ -702,15 +735,25 @@ export class AdminPrograms {
               id: 'position-title',
               labelKey: 'admin.programs.field.title',
               multiline: false,
+              rich: false,
               required: true,
               text: this.positionTitle,
             },
             {
               id: 'position-summary',
-              labelKey: 'admin.programs.position.summary',
+              labelKey: 'admin.programs.field.summary',
               multiline: true,
+              rich: false,
               required: true,
               text: this.positionSummary,
+            },
+            {
+              id: 'position-body',
+              labelKey: 'admin.programs.field.body',
+              multiline: false,
+              rich: true,
+              required: false,
+              text: this.programBody,
             },
           ];
         case ProgramEditing.Course:
@@ -719,20 +762,31 @@ export class AdminPrograms {
               id: 'course-title',
               labelKey: 'admin.programs.field.title',
               multiline: false,
+              rich: false,
               required: true,
               text: this.courseTitle,
             },
             {
               id: 'course-description',
-              labelKey: 'admin.programs.field.description',
+              labelKey: 'admin.programs.field.summary',
               multiline: true,
+              rich: false,
               required: true,
               text: this.courseDescription,
+            },
+            {
+              id: 'course-body',
+              labelKey: 'admin.programs.field.body',
+              multiline: false,
+              rich: true,
+              required: false,
+              text: this.programBody,
             },
             {
               id: 'course-starts-label',
               labelKey: 'admin.programs.course.startsLabel',
               multiline: false,
+              rich: false,
               required: false,
               text: this.courseStartsLabel,
             },
@@ -743,15 +797,25 @@ export class AdminPrograms {
               id: 'event-title',
               labelKey: 'admin.programs.field.title',
               multiline: false,
+              rich: false,
               required: true,
               text: this.eventTitle,
             },
             {
               id: 'event-description',
-              labelKey: 'admin.programs.field.description',
+              labelKey: 'admin.programs.field.summary',
               multiline: true,
+              rich: false,
               required: true,
               text: this.eventDescription,
+            },
+            {
+              id: 'event-body',
+              labelKey: 'admin.programs.field.body',
+              multiline: false,
+              rich: true,
+              required: false,
+              text: this.programBody,
             },
           ];
         default:
@@ -796,6 +860,48 @@ export class AdminPrograms {
 
   /** More than one language to switch between: with one there is no switcher. */
   protected readonly manyLanguages = Tag.values(Locale).length > 1;
+
+  /** The hint an empty description shows, for the kind of thing in the sheet. */
+  protected readonly bodyHintKey = computed((): string => {
+    switch (this.editing()?.programEditing) {
+      case ProgramEditing.Course:
+        return 'admin.programs.course.bodyHint';
+      case ProgramEditing.Event:
+        return 'admin.programs.event.bodyHint';
+      default:
+        return 'admin.programs.position.bodyHint';
+    }
+  });
+
+  /** The editor's own words, in the reader's language. */
+  protected readonly editorWords = computed((): UiRichTextEditorWords => {
+    const lang = this.loadedLang() ?? undefined;
+    const word = (key: keyof UiRichTextEditorWords): string =>
+      this.transloco.translate(`admin.programs.richText.${key}`, {}, lang);
+    return {
+      toolbar: word('toolbar'),
+      paragraph: word('paragraph'),
+      heading1: word('heading1'),
+      heading2: word('heading2'),
+      bold: word('bold'),
+      italic: word('italic'),
+      bulletList: word('bulletList'),
+      orderedList: word('orderedList'),
+      quote: word('quote'),
+      link: word('link'),
+      undo: word('undo'),
+      redo: word('redo'),
+      linkAddress: word('linkAddress'),
+      linkPlaceholder: word('linkPlaceholder'),
+      linkApply: word('linkApply'),
+      linkRemove: word('linkRemove'),
+      linkInvalid: word('linkInvalid'),
+      image: word('image'),
+      imageAlt: word('imageAlt'),
+      imageAltPlaceholder: word('imageAltPlaceholder'),
+      imageRemove: word('imageRemove'),
+    };
+  });
 
   /** «Липсва превод на: английски, …» — the languages owed, in the reader's words. */
   protected readonly owedNotice = computed((): string | null => {
@@ -1037,6 +1143,7 @@ export class AdminPrograms {
 
   protected startEditPosition(position: Position): void {
     this.fillPosition(position);
+    this.readBody(position.id, this.store.loadPositionBody(position.id));
     // The stored scope, as stored — an edit never wipes it (OR-42).
     this.positionShopIds.set(position.locationIds);
     this.shopsLimited.set(position.locationIds.length > 0);
@@ -1052,8 +1159,34 @@ export class AdminPrograms {
       ...course,
       startsLabel: course.startsLabel ?? ProgramInput.blankCourse().startsLabel,
     });
+    this.readBody(course.id, this.store.loadCourseBody(course.id));
     this.editing.set({ programEditing: ProgramEditing.Course, source: course });
     this.saveRefusals.set(null);
+  }
+
+  /**
+   * A stored thing's description, read once as its sheet opens: the editor
+   * stays locked until it answers, and takes it only while the sheet still
+   * edits that thing. A failed read leaves the editor locked, so the save
+   * leaves the stored description alone.
+   */
+  private readBody(
+    id: ProgramId,
+    reading: Promise<
+      Result<{ readonly body: LocalizedText } | null, RepositoryError>
+    >,
+  ): void {
+    this.bodyReady.set(false);
+    void reading.then((body) => {
+      if (!body.ok || this.editing()?.source?.id !== id) return;
+      const stored = body.value?.body ?? null;
+      this.programBody.set(stored ?? LocalizedText.blank());
+      this.bodyReady.set(true);
+      void this.store.resolveProgramImages(
+        id,
+        ProgramImageSystem.namedIn(stored),
+      );
+    });
   }
 
   protected startEditEvent(event: ShopEvent): void {
@@ -1067,6 +1200,7 @@ export class AdminPrograms {
       ),
       locationId: event.locationId ?? NO_SHOP,
     });
+    this.readBody(event.id, this.store.loadEventBody(event.id));
     this.editing.set({ programEditing: ProgramEditing.Event, source: event });
     this.saveRefusals.set(null);
   }
@@ -1111,6 +1245,51 @@ export class AdminPrograms {
     const language = this.language();
     const value = this.inputValue(event);
     input.text.update((text) => LocalizedText.with(text, language, value));
+  }
+
+  /**
+   * A picture picked for the description: uploaded into the thing's
+   * folder — a new thing's is named after the id its save will take — and
+   * answered as the id the text names it by, or the words that say why not.
+   */
+  protected readonly uploadImage = async (
+    file: File,
+  ): Promise<UiRichImageUpload> => {
+    const editing = this.editing();
+    if (editing === null) return { imageId: null, refusal: null };
+    const answer = await this.store.uploadProgramImage(
+      editing.source?.id ?? this.draftIdOf(editing.programEditing),
+      file,
+    );
+    if (answer.ok) return { imageId: answer.value, refusal: null };
+    const lang = this.loadedLang() ?? undefined;
+    const generic = this.transloco.translate(
+      'admin.programs.richText.imageFailed',
+      {},
+      lang,
+    );
+    const code = answer.error?.serverErrorCode ?? null;
+    if (code === null) return { imageId: null, refusal: generic };
+    const worded = translateCodedError(this.transloco, { errorCode: code });
+    return { imageId: null, refusal: worded === code ? generic : worded };
+  };
+
+  /** The id a new thing of this kind will be saved under. */
+  private draftIdOf(programEditing: ProgramEditing): ProgramId {
+    switch (programEditing) {
+      case ProgramEditing.Position:
+        return this.store.draftPositionId();
+      case ProgramEditing.Course:
+        return this.store.draftCourseId();
+      case ProgramEditing.Event:
+        return this.store.draftEventId();
+    }
+  }
+
+  /** The description edited: the language in view takes the Markdown. */
+  protected typeRich(input: TranslatedInput, markdown: string): void {
+    const language = this.language();
+    input.text.update((text) => LocalizedText.with(text, language, markdown));
   }
 
   /** Is this field what the language in view still owes, now that a save has asked. */
@@ -1185,6 +1364,16 @@ export class AdminPrograms {
       );
       return;
     }
+    // A description over the size limit: nothing is sent — the thing is
+    // never saved with its description refused behind it.
+    const typed = ProgramsSystem.body(this.programBody());
+    const pictures = typed.ok
+      ? ProgramImageSystem.admitBody(typed.value)
+      : typed;
+    if (!pictures.ok) {
+      this.saveRefusals.set(pictures.error);
+      return;
+    }
     this.saving.set(true);
     this.saveRefusals.set(null);
 
@@ -1194,19 +1383,67 @@ export class AdminPrograms {
         id: editing.source?.id ?? null,
         input: this.positionInput(),
       });
-      refusals = saved.ok ? null : saved.error;
+      if (!saved.ok) {
+        refusals = saved.error;
+      } else if (!this.bodyReady()) {
+        refusals = null;
+      } else {
+        // The role is stored: its description goes beside it. Should that
+        // write fail, the sheet now edits the stored role, so a second
+        // «Запази» never creates it twice.
+        this.editing.set({
+          programEditing: ProgramEditing.Position,
+          source: saved.value,
+        });
+        refusals = refusalsOf(
+          await this.store.submitPositionBody({
+            id: saved.value.id,
+            body: this.programBody(),
+          }),
+        );
+      }
     } else if (editing.programEditing === ProgramEditing.Course) {
       const saved = await this.store.submitCourse({
         id: editing.source?.id ?? null,
         input: this.courseInput(),
       });
-      refusals = saved.ok ? null : saved.error;
+      if (!saved.ok) {
+        refusals = saved.error;
+      } else if (!this.bodyReady()) {
+        refusals = null;
+      } else {
+        this.editing.set({
+          programEditing: ProgramEditing.Course,
+          source: saved.value,
+        });
+        refusals = refusalsOf(
+          await this.store.submitCourseBody({
+            id: saved.value.id,
+            body: this.programBody(),
+          }),
+        );
+      }
     } else {
       const saved = await this.store.submitEvent({
         id: editing.source?.id ?? null,
         input: this.eventInput(),
       });
-      refusals = saved.ok ? null : saved.error;
+      if (!saved.ok) {
+        refusals = saved.error;
+      } else if (!this.bodyReady()) {
+        refusals = null;
+      } else {
+        this.editing.set({
+          programEditing: ProgramEditing.Event,
+          source: saved.value,
+        });
+        refusals = refusalsOf(
+          await this.store.submitEventBody({
+            id: saved.value.id,
+            body: this.programBody(),
+          }),
+        );
+      }
     }
 
     this.saving.set(false);
@@ -1254,6 +1491,10 @@ export class AdminPrograms {
   private openOn(): void {
     this.language.set(DEFAULT_LOCALE);
     this.owedShown.set(false);
+    // A blank description, in hand: a stored thing's is read over it.
+    this.store.forgetDraft();
+    this.programBody.set(LocalizedText.blank());
+    this.bodyReady.set(true);
     this.shopsOwedShown.set(false);
     this.contactsOwedShown.set(false);
     this.contactMenu.set(false);

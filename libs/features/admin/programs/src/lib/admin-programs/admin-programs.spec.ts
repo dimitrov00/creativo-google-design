@@ -1,11 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { UiRichTextEditor } from '@creativo/ui/controls/rich-text-editor';
 import {
   Component,
   EnvironmentProviders,
   Injectable,
   input,
+  signal,
 } from '@angular/core';
 import {
   Translation,
@@ -18,17 +20,27 @@ import {
   EnrollmentStatus,
   LocationStatus,
   PositionStatus,
+  RichText,
+  type ProgramImageCall,
 } from '@core/components';
 import type { ShopLocation } from '@core/entities';
 import type { ProgramsPorts } from '@core/ports';
+import { AccountStateService } from '@creativo/features/client/account-state';
 import {
   CourseId,
   EventId,
   LocationId,
   PositionId,
+  ProgramImageId,
   Result,
+  UserId,
 } from '@core/primitives';
-import { RepositoryError } from '@core/errors';
+import {
+  EngagementErrorCode,
+  PipelineError,
+  PipelineErrorCode,
+  RepositoryError,
+} from '@core/errors';
 import { SiteHeaderComponent } from '@creativo/features/shared/shell';
 import {
   type ProgramsWorld,
@@ -56,7 +68,10 @@ import {
   DEFAULT_LOCATION_PORTS,
   ID_PORTS,
   LOCATION_LOAD_PORTS,
+  PROGRAM_IMAGE_CALL_PORTS,
+  PROGRAM_IMAGE_RESOLVE_PORTS,
   PROGRAMS_PORTS,
+  STAGED_UPLOAD_PORTS,
 } from '@creativo/infrastructure/firebase-app';
 import { By } from '@angular/platform-browser';
 import { UiModalSheet } from '@creativo/ui/controls';
@@ -256,6 +271,31 @@ function provideTestI18n(): EnvironmentProviders[] {
 }
 
 /**
+ * A description's pictures, as the page's three picture ports saw them —
+ * emptied before every case.
+ */
+const pictures: {
+  /** The staged uploads, by `userId/stagedName`. */
+  staged: string[];
+  /** Every `addProgramImage` call. */
+  calls: ProgramImageCall.Add[];
+  /** Every address asked, by `programId/imageId`. */
+  asked: string[];
+  /** What the next `addProgramImage` refuses with; `null` answers the picture. */
+  refusal: PipelineError | null;
+  /** The prefix of the ids the page draws (`<prefix>-1`, …). */
+  idPrefix: string;
+} = { staged: [], calls: [], asked: [], refusal: null, idPrefix: 'generated' };
+
+beforeEach(() => {
+  pictures.staged = [];
+  pictures.calls = [];
+  pictures.asked = [];
+  pictures.refusal = null;
+  pictures.idPrefix = 'generated';
+});
+
+/**
  * The page over a world seeded with `seed` (the default shop alone unless
  * `seed.locations` names the shops). A case that scripts a member of the
  * suite overrides it over the full double, which it receives.
@@ -303,7 +343,44 @@ async function configure(
         useValue: memoryDefaultLocationPorts(),
       },
       { provide: CLOCK_PORTS, useValue: memoryClockPorts() },
-      { provide: ID_PORTS, useValue: memoryIdPorts('generated') },
+      { provide: ID_PORTS, useValue: memoryIdPorts(pictures.idPrefix) },
+      {
+        provide: AccountStateService,
+        useValue: { userId: signal(UserId.of('u-editor')) },
+      },
+      {
+        provide: STAGED_UPLOAD_PORTS,
+        useValue: {
+          stageUpload: async (userId: string, stagedName: string) => {
+            pictures.staged.push(`${userId}/${stagedName}`);
+            return Result.ok(undefined);
+          },
+        },
+      },
+      {
+        provide: PROGRAM_IMAGE_CALL_PORTS,
+        useValue: {
+          addProgramImage: async (call: ProgramImageCall.Add) => {
+            pictures.calls.push(call);
+            return pictures.refusal === null
+              ? Result.ok({
+                  imageId: ProgramImageId.of(
+                    `${call.operationId}_${call.mediaWidth}x${call.mediaHeight}`,
+                  ),
+                })
+              : Result.err(pictures.refusal);
+          },
+        },
+      },
+      {
+        provide: PROGRAM_IMAGE_RESOLVE_PORTS,
+        useValue: {
+          resolveProgramImage: async (programId: string, imageId: string) => {
+            pictures.asked.push(`${programId}/${imageId}`);
+            return Result.ok(`https://media.test/${programId}/${imageId}`);
+          },
+        },
+      },
     ],
   }).compileComponents();
 
@@ -575,7 +652,7 @@ describe('AdminPrograms', () => {
     // One language at a time: each translated field is on the sheet once.
     expect(labels).toEqual([
       'Заглавие',
-      'Описание',
+      'Кратко описание',
       'Начало — по часа на салона',
     ]);
     // The ways to answer start as the button that adds one.
@@ -1584,5 +1661,495 @@ describe('AdminPrograms', () => {
 
       expect(rowsOf(host, 'admin-events-list')).toHaveLength(0);
     });
+  });
+});
+
+describe('AdminPrograms — a role’s description (rich text)', () => {
+  const stored = positionOf('pos_1');
+  const text = textFixture('# What you do\n\nCut **hair**.', '# Какво правиш');
+
+  /** The description's editor in the sheet. */
+  const editorOf = (fixture: ComponentFixture<AdminPrograms>) =>
+    fixture.debugElement.query(By.directive(UiRichTextEditor));
+
+  /** The editor answers `markdown`, as it does when its words change. */
+  function typeBody(
+    fixture: ComponentFixture<AdminPrograms>,
+    markdown: string,
+  ): void {
+    editorOf(fixture).triggerEventHandler('uiMarkdownChange', markdown);
+    fixture.detectChanges();
+  }
+
+  async function openStored(
+    seed: ProgramsWorldSeed,
+    scripted?: (double: ProgramsPorts) => Partial<ProgramsPorts>,
+  ) {
+    const page = await configure(seed, scripted);
+    rowsOf(page.host, 'admin-positions-list')[0]?.click();
+    await settle(page.fixture);
+    return page;
+  }
+
+  it('hands the stored description to the editor in the language in view, once it is read', async () => {
+    const { fixture, host } = await openStored({
+      positions: [stored],
+      positionBodies: [{ id: stored.id, body: text }],
+    });
+
+    const editor = editorOf(fixture);
+    expect(editor.componentInstance.uiMarkdown()).toBe(text.bg);
+    expect(editor.componentInstance.uiDisabled()).toBe(false);
+    expect(editor.nativeElement.getAttribute('lang')).toBe('bg');
+
+    click(host, 'admin-language-en');
+    fixture.detectChanges();
+    expect(editorOf(fixture).componentInstance.uiMarkdown()).toBe(text.en);
+  });
+
+  it('opens a role with no description on an empty, unlocked editor', async () => {
+    const { fixture, host } = await openStored({ positions: [stored] });
+    expect(editorOf(fixture).componentInstance.uiMarkdown()).toBe('');
+    expect(editorOf(fixture).componentInstance.uiDisabled()).toBe(false);
+    expect(host.querySelector('ui-rich-text-editor')).not.toBeNull();
+  });
+
+  it('saves the description beside the role, whole, in both languages', async () => {
+    const { fixture, host, world } = await openStored({ positions: [stored] });
+
+    typeBody(fixture, '## Ново');
+    click(host, 'admin-language-en');
+    fixture.detectChanges();
+    typeBody(fixture, '## New');
+    click(host, 'admin-save');
+    await settle(fixture);
+
+    expect(world.positionBodies.get(stored.id)).toEqual({
+      id: stored.id,
+      body: { bg: '## Ново', en: '## New' },
+    });
+    expect(formOpen(fixture)).toBe(false);
+  });
+
+  it('owes the other language once the description is written in one, and writes nothing', async () => {
+    const { fixture, host, world } = await openStored({ positions: [stored] });
+
+    typeBody(fixture, '## Ново');
+    click(host, 'admin-save');
+    await settle(fixture);
+
+    expect(world.positionBodies.size).toBe(0);
+    expect(formOpen(fixture)).toBe(true);
+    // The sheet turns to the language that owes it and marks the editor.
+    const editor = editorOf(fixture);
+    expect(editor.nativeElement.getAttribute('lang')).toBe('en');
+    expect(editor.componentInstance.uiInvalid()).toBe(true);
+    expect(editor.nativeElement.hasAttribute('data-owed')).toBe(true);
+  });
+
+  it('removes the stored description when it is cleared in every language', async () => {
+    const { fixture, host, world } = await openStored({
+      positions: [stored],
+      positionBodies: [{ id: stored.id, body: text }],
+    });
+
+    typeBody(fixture, '');
+    click(host, 'admin-language-en');
+    fixture.detectChanges();
+    typeBody(fixture, '');
+    click(host, 'admin-save');
+    await settle(fixture);
+
+    expect(world.positionBodies.has(stored.id)).toBe(false);
+    expect(formOpen(fixture)).toBe(false);
+  });
+
+  it('leaves a description it could not read alone: the editor is locked and a save writes the role only', async () => {
+    const { fixture, host, world } = await openStored(
+      {
+        positions: [stored],
+        positionBodies: [{ id: stored.id, body: text }],
+      },
+      () => ({
+        loadPositionBody: async () => Result.err(RepositoryError.unavailable()),
+      }),
+    );
+
+    expect(editorOf(fixture).componentInstance.uiDisabled()).toBe(true);
+    click(host, 'admin-save');
+    await settle(fixture);
+
+    expect(world.positionBodies.get(stored.id)).toEqual({
+      id: stored.id,
+      body: text,
+    });
+    expect(formOpen(fixture)).toBe(false);
+  });
+
+  it('refuses a description over the size limit before anything is sent', async () => {
+    const { fixture, host, world } = await openStored({ positions: [stored] });
+    const tooLong = 'я'.repeat(RichText.BODY_MAX_CHARS + 1);
+
+    typeBody(fixture, tooLong);
+    click(host, 'admin-language-en');
+    fixture.detectChanges();
+    typeBody(fixture, 'Words.');
+    click(host, 'admin-save');
+    await settle(fixture);
+
+    expect(world.positionBodies.size).toBe(0);
+    expect(world.positions.get(stored.id)).toEqual(stored);
+    expect(formOpen(fixture)).toBe(true);
+    expect(textOf(host, 'admin-save-error')).toBe(
+      'The description is too long. Shorten it.',
+    );
+  });
+
+  it('keeps the sheet on the stored role when its description fails to save, so a second save does not create it twice', async () => {
+    const page = await configure({}, () => ({
+      savePositionBody: async () => Result.err(RepositoryError.unavailable()),
+    }));
+    const { fixture, host, world } = page;
+    click(host, 'admin-new');
+    await settle(fixture);
+    fillInput(host, 'admin-position-title-bg', 'Бръснар');
+    fillInput(host, 'admin-position-summary-bg', 'Пет дни.');
+    typeBody(fixture, '## Ново');
+    click(host, 'admin-language-en');
+    fixture.detectChanges();
+    fillInput(host, 'admin-position-title-en', 'Barber');
+    fillInput(host, 'admin-position-summary-en', 'Five days.');
+    typeBody(fixture, '## New');
+
+    click(host, 'admin-save');
+    await settle(fixture);
+    expect(world.positions.size).toBe(1);
+    expect(formOpen(fixture)).toBe(true);
+
+    click(host, 'admin-save');
+    await settle(fixture);
+    expect(world.positions.size).toBe(1);
+  });
+});
+
+describe('AdminPrograms — a course’s and an event’s description', () => {
+  const course = courseOf('course_1');
+  const event = shopEventOf('ev_1');
+  const text = textFixture('# What you learn', '# Какво учиш');
+
+  const editorOf = (fixture: ComponentFixture<AdminPrograms>) =>
+    fixture.debugElement.query(By.directive(UiRichTextEditor));
+
+  function typeBody(
+    fixture: ComponentFixture<AdminPrograms>,
+    markdown: string,
+  ): void {
+    editorOf(fixture).triggerEventHandler('uiMarkdownChange', markdown);
+    fixture.detectChanges();
+  }
+
+  /** Types a description in both languages, the sheet left on English. */
+  function typeBoth(
+    fixture: ComponentFixture<AdminPrograms>,
+    host: HTMLElement,
+  ): void {
+    typeBody(fixture, '## Ново');
+    click(host, 'admin-language-en');
+    fixture.detectChanges();
+    typeBody(fixture, '## New');
+  }
+
+  async function openFirst(
+    tab: string,
+    list: string,
+    seed: ProgramsWorldSeed,
+    scripted?: (double: ProgramsPorts) => Partial<ProgramsPorts>,
+  ) {
+    const page = await configure(seed, scripted);
+    click(page.host, tab);
+    page.fixture.detectChanges();
+    rowsOf(page.host, list)[0]?.click();
+    await settle(page.fixture);
+    return page;
+  }
+
+  it('hands a course’s stored description to the editor, and saves it whole beside the course', async () => {
+    const { fixture, host, world } = await openFirst(
+      'admin-tab-courses',
+      'admin-courses-list',
+      { courses: [course], courseBodies: [{ id: course.id, body: text }] },
+    );
+    expect(editorOf(fixture).componentInstance.uiMarkdown()).toBe(text.bg);
+    expect(editorOf(fixture).componentInstance.uiDisabled()).toBe(false);
+
+    typeBoth(fixture, host);
+    click(host, 'admin-save');
+    await settle(fixture);
+
+    expect(world.courseBodies.get(course.id)).toEqual({
+      id: course.id,
+      body: { bg: '## Ново', en: '## New' },
+    });
+    expect(formOpen(fixture)).toBe(false);
+  });
+
+  it('saves a new course’s description under the id the course took', async () => {
+    const { fixture, host, world } = await configure();
+    click(host, 'admin-tab-courses');
+    fixture.detectChanges();
+    click(host, 'admin-new');
+    fixture.detectChanges();
+    fillInput(host, 'admin-course-title-en', 'Fading');
+    fillInput(host, 'admin-course-title-bg', 'Фейд');
+    fillInput(host, 'admin-course-description-en', 'Six weeks');
+    fillInput(host, 'admin-course-description-bg', 'Шест седмици');
+    typeBoth(fixture, host);
+    click(host, 'admin-save');
+    await settle(fixture);
+
+    const [saved] = [...world.courses.keys()];
+    expect([...world.courseBodies.keys()]).toEqual([saved]);
+  });
+
+  it('removes a course’s stored description when it is cleared in every language', async () => {
+    const { fixture, host, world } = await openFirst(
+      'admin-tab-courses',
+      'admin-courses-list',
+      { courses: [course], courseBodies: [{ id: course.id, body: text }] },
+    );
+
+    typeBody(fixture, '');
+    click(host, 'admin-language-en');
+    fixture.detectChanges();
+    typeBody(fixture, '');
+    click(host, 'admin-save');
+    await settle(fixture);
+
+    expect(world.courseBodies.size).toBe(0);
+  });
+
+  it('leaves a course’s description it could not read alone', async () => {
+    const { fixture, host, world } = await openFirst(
+      'admin-tab-courses',
+      'admin-courses-list',
+      { courses: [course], courseBodies: [{ id: course.id, body: text }] },
+      () => ({
+        loadCourseBody: async () => Result.err(RepositoryError.unavailable()),
+      }),
+    );
+    expect(editorOf(fixture).componentInstance.uiDisabled()).toBe(true);
+
+    click(host, 'admin-save');
+    await settle(fixture);
+
+    expect(world.courseBodies.get(course.id)?.body).toEqual(text);
+    expect(formOpen(fixture)).toBe(false);
+  });
+
+  it('hands an event’s stored description to the editor, and saves it whole beside the event', async () => {
+    const { fixture, host, world } = await openFirst(
+      'admin-tab-events',
+      'admin-events-list',
+      { events: [event], eventBodies: [{ id: event.id, body: text }] },
+    );
+    expect(editorOf(fixture).componentInstance.uiMarkdown()).toBe(text.bg);
+
+    typeBoth(fixture, host);
+    click(host, 'admin-save');
+    await settle(fixture);
+
+    expect(world.eventBodies.get(event.id)).toEqual({
+      id: event.id,
+      body: { bg: '## Ново', en: '## New' },
+    });
+    expect(formOpen(fixture)).toBe(false);
+  });
+
+  it('keeps the sheet on the stored event when its description fails to save, so a second save does not create it twice', async () => {
+    const { fixture, host, world } = await configure(undefined, () => ({
+      saveEventBody: async () => Result.err(RepositoryError.unavailable()),
+    }));
+    await openNewEventForm(fixture, host, '2026-11-05T19:00');
+    typeBoth(fixture, host);
+    click(host, 'admin-save');
+    await settle(fixture);
+    expect(formOpen(fixture)).toBe(true);
+
+    click(host, 'admin-save');
+    await settle(fixture);
+    expect(world.events.size).toBe(1);
+  });
+
+  it('opens each sheet on a blank description, never the one typed for the thing before', async () => {
+    const { fixture, host } = await openFirst(
+      'admin-tab-courses',
+      'admin-courses-list',
+      { courses: [course], courseBodies: [{ id: course.id, body: text }] },
+    );
+    click(host, 'admin-new');
+    await settle(fixture);
+
+    expect(editorOf(fixture).componentInstance.uiMarkdown()).toBe('');
+    expect(editorOf(fixture).componentInstance.uiDisabled()).toBe(false);
+  });
+});
+
+describe('AdminPrograms — a description’s pictures', () => {
+  const stored = positionOf('pos_1');
+  const JPEG = new File(['x'], 'chair.jpg', { type: 'image/jpeg' });
+
+  const editorOf = (fixture: ComponentFixture<AdminPrograms>) =>
+    fixture.debugElement.query(By.directive(UiRichTextEditor));
+
+  /** The editor hands the page a picked file, as its picture button does. */
+  const upload = (fixture: ComponentFixture<AdminPrograms>, file: File) =>
+    (editorOf(fixture).componentInstance as UiRichTextEditor).uiImageUpload()?.(
+      file,
+    );
+
+  beforeEach(() => {
+    // Ids long enough to name an upload (`ClientOperationId`).
+    pictures.idPrefix = 'generated-picture-id';
+    // The browser's own picture reading, which jsdom has none of: a
+    // 1600 × 900 picture, and an address for the bytes in hand.
+    vi.stubGlobal('createImageBitmap', async () => ({
+      width: 1600,
+      height: 900,
+      close: () => undefined,
+    }));
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:picked');
+    vi.spyOn(URL, 'revokeObjectURL').mockReturnValue(undefined);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('uploads a picture into the stored role’s folder and shows it from the bytes in hand', async () => {
+    const { fixture, host } = await configure({ positions: [stored] });
+    rowsOf(host, 'admin-positions-list')[0]?.click();
+    await settle(fixture);
+
+    const answer = await upload(fixture, JPEG);
+
+    expect(pictures.staged).toEqual(['u-editor/generated-picture-id-1']);
+    expect(pictures.calls).toEqual([
+      {
+        programId: stored.id,
+        stagedName: 'generated-picture-id-1',
+        mediaWidth: 1600,
+        mediaHeight: 900,
+        operationId: 'generated-picture-id-2',
+      },
+    ]);
+    expect(answer).toEqual({
+      imageId: 'generated-picture-id-2_1600x900',
+      refusal: null,
+    });
+    fixture.detectChanges();
+    expect(
+      editorOf(fixture).componentInstance.uiImageSource()?.(
+        'generated-picture-id-2_1600x900',
+      ),
+    ).toBe('blob:picked');
+  });
+
+  it('gives a new role’s pictures the folder of the id its save then takes', async () => {
+    const { fixture, host, world } = await configure();
+    click(host, 'admin-new');
+    await settle(fixture);
+
+    await upload(fixture, JPEG);
+    const folder = pictures.calls[0]?.programId;
+    expect(folder).toBe('generated-picture-id-1');
+
+    await upload(fixture, JPEG);
+    expect(pictures.calls[1]?.programId).toBe(folder);
+
+    fillInput(host, 'admin-position-title-en', 'Barber');
+    fillInput(host, 'admin-position-title-bg', 'Бръснар');
+    fillInput(host, 'admin-position-summary-en', 'Full-time chair');
+    fillInput(host, 'admin-position-summary-bg', 'Пълен работен ден');
+    fixture.detectChanges();
+    click(host, 'admin-save');
+    await settle(fixture);
+
+    expect([...world.positions.keys()]).toEqual([folder]);
+  });
+
+  it('gives a new event’s pictures the folder of the id its save then takes', async () => {
+    const { fixture, host, world } = await configure();
+    await openNewEventForm(fixture, host, '2026-11-05T19:00');
+
+    await upload(fixture, JPEG);
+    const folder = pictures.calls[0]?.programId;
+    expect(folder).toBe('generated-picture-id-1');
+
+    click(host, 'admin-save');
+    await settle(fixture);
+
+    expect([...world.events.keys()]).toEqual([folder]);
+  });
+
+  it('asks the addresses of a stored description’s pictures once it is read', async () => {
+    const { fixture, host } = await configure({
+      positions: [stored],
+      positionBodies: [
+        {
+          id: stored.id,
+          body: textFixture(
+            '![Chair](pic-a_800x600)',
+            '![Стол](pic-a_800x600)',
+          ),
+        },
+      ],
+    });
+    rowsOf(host, 'admin-positions-list')[0]?.click();
+    await settle(fixture);
+
+    expect(pictures.asked).toEqual([`${stored.id}/pic-a_800x600`]);
+    expect(
+      editorOf(fixture).componentInstance.uiImageSource()?.('pic-a_800x600'),
+    ).toBe(`https://media.test/${stored.id}/pic-a_800x600`);
+  });
+
+  it('words a refused picture, and a failure it has no words for as the general line', async () => {
+    const { fixture, host } = await configure({ positions: [stored] });
+    rowsOf(host, 'admin-positions-list')[0]?.click();
+    await settle(fixture);
+
+    pictures.refusal = PipelineError.of(
+      PipelineErrorCode.InvalidRequest,
+      EngagementErrorCode.ProgramImagesFull,
+      null,
+      null,
+    );
+    expect(await upload(fixture, JPEG)).toEqual({
+      imageId: null,
+      refusal:
+        'The description already has too many pictures. Save it and try again later.',
+    });
+
+    pictures.refusal = PipelineError.bare(PipelineErrorCode.Unavailable);
+    expect(await upload(fixture, JPEG)).toEqual({
+      imageId: null,
+      refusal: 'The picture was not uploaded. Try again.',
+    });
+  });
+
+  it('refuses a file the browser cannot read as a picture before anything goes up', async () => {
+    const { fixture, host } = await configure({ positions: [stored] });
+    rowsOf(host, 'admin-positions-list')[0]?.click();
+    await settle(fixture);
+    vi.stubGlobal('createImageBitmap', async () => {
+      throw new Error('not a picture');
+    });
+
+    expect(await upload(fixture, JPEG)).toEqual({
+      imageId: null,
+      refusal: 'This picture cannot be used. Pick an image up to 5 MB.',
+    });
+    expect(pictures.staged).toEqual([]);
   });
 });

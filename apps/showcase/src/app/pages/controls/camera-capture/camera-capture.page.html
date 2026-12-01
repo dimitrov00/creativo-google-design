@@ -102,10 +102,10 @@
         uiReady="Frame it and shoot."
         uiDenied="No access to the camera. Allow it in the settings, or upload from the phone."
         uiUnsupported="No camera here — upload from the phone."
-        (uiStateChange)="state.set($event)"
+        (uiStateChange)="cameraState.set($event)"
         (uiCaptured)="keep($event)"
       />
-      @if (state() === 'denied' || state() === 'unsupported') {
+      @if (cameraState() === 'denied' || cameraState() === 'unsupported') {
       <button
         type="button"
         uiButton
@@ -124,7 +124,7 @@
         uiButtonStyle="borderedProminent"
         uiControlSize="large"
         [uiIconOnly]="true"
-        [disabled]="state() !== 'ready'"
+        [disabled]="cameraState() !== 'ready'"
         aria-label="Take the photo"
         (click)="camera.shoot()"
       >
@@ -150,7 +150,7 @@
       </button>
       }
       <p scCaption scLive>
-        state: {{ state() ?? 'not open' }} · uiCaptured: {{ taken() }}
+        state: {{ cameraState() ?? 'not open' }} · uiCaptured: {{ taken() }}
       </p>
     </ui-stack>
   </sc-demo>

@@ -29,16 +29,7 @@
   ],
   "references": [
     {
-      "path": "../../../ui/patterns/tsconfig.lib.json"
-    },
-    {
-      "path": "../../../ui/modifiers/tsconfig.lib.json"
-    },
-    {
       "path": "../../../ui/layout/tsconfig.lib.json"
-    },
-    {
-      "path": "../../../ui/controls/tsconfig.lib.json"
     },
     {
       "path": "../../../ui/wall-clock/tsconfig.lib.json"
@@ -47,10 +38,22 @@
       "path": "../shell/tsconfig.lib.json"
     },
     {
-      "path": "../../../ecs-core/tsconfig.lib.json"
+      "path": "../../../infrastructure/firebase-app/tsconfig.lib.json"
     },
     {
-      "path": "../../../infrastructure/firebase-app/tsconfig.lib.json"
+      "path": "../../../infrastructure/i18n/tsconfig.lib.json"
+    },
+    {
+      "path": "../../../ui/patterns/tsconfig.lib.json"
+    },
+    {
+      "path": "../../../ui/modifiers/tsconfig.lib.json"
+    },
+    {
+      "path": "../../../ui/controls/tsconfig.lib.json"
+    },
+    {
+      "path": "../../../ecs-core/tsconfig.lib.json"
     }
   ]
 }

@@ -16,14 +16,17 @@ import {
   AVATAR_PORTS,
   CATALOG_PORTS,
   CLOCK_PORTS,
+  COURSE_BODY_READ_PORTS,
   COURSE_READ_PORTS,
   DEFAULT_LOCATION_PORTS,
   INBOX_PORTS,
   LOCATION_LOAD_PORTS,
   PROFILE_PORTS,
+  PROGRAM_IMAGE_RESOLVE_PORTS,
 } from '@creativo/infrastructure/firebase-app';
 import { EnrollmentStatus } from '@core/components';
-import type { Course } from '@core/entities';
+import type { Course, CourseBody } from '@core/entities';
+import { Result } from '@core/primitives';
 import type { CourseReadPorts } from '@core/ports';
 import {
   courseOf,
@@ -33,12 +36,14 @@ import {
   memoryAvatarPorts,
   memoryCatalogReadPorts,
   memoryClockPorts,
+  memoryCourseBodyReadPorts,
   memoryCourseReadPorts,
   memoryDefaultLocationPorts,
   memoryInboxPorts,
   memoryLocationLoadPorts,
   memoryProfilePorts,
   memoryProgramsWorld,
+  textFixture,
 } from '@core/testing';
 import { LanguageService } from '@creativo/features/shared/shell';
 import { MarketingCourses } from './marketing-courses';
@@ -104,6 +109,7 @@ function recordedCourseReads(
 async function configure(
   courses: readonly Course[],
   asked: (readonly EnrollmentStatus[] | null)[] = [],
+  courseBodies: readonly CourseBody[] = [],
 ): Promise<ComponentFixture<MarketingCourses>> {
   await TestBed.configureTestingModule({
     imports: [MarketingCourses],
@@ -115,6 +121,21 @@ async function configure(
       {
         provide: COURSE_READ_PORTS,
         useValue: recordedCourseReads(courses, asked),
+      },
+      // The descriptions, read when a course is opened.
+      {
+        provide: COURSE_BODY_READ_PORTS,
+        useValue: memoryCourseBodyReadPorts(
+          memoryProgramsWorld({ courseBodies }),
+        ),
+      },
+      // A description's pictures, by id.
+      {
+        provide: PROGRAM_IMAGE_RESOLVE_PORTS,
+        useValue: {
+          resolveProgramImage: async (programId: string, imageId: string) =>
+            Result.ok(`https://media.test/${programId}/${imageId}`),
+        },
       },
       // An anonymous visitor: the session double's default principal.
       { provide: AUTH_SESSION_PORTS, useValue: memoryAuthSessionPorts() },
@@ -184,7 +205,7 @@ describe('MarketingCourses', () => {
 
     const list = host.querySelector('[data-testid="courses-list"]');
     expect(list).not.toBeNull();
-    expect(list?.querySelectorAll('a[uilistrow]').length).toBe(1);
+    expect(list?.querySelectorAll('button[uilistrow]').length).toBe(1);
   });
 
   it('lists open courses on the default tab', async () => {
@@ -202,7 +223,7 @@ describe('MarketingCourses', () => {
 
     const host: HTMLElement = fixture.nativeElement;
     const list = host.querySelector('[data-testid="courses-list"]');
-    expect(list?.querySelectorAll('a[uilistrow]').length).toBe(1);
+    expect(list?.querySelectorAll('button[uilistrow]').length).toBe(1);
     // One read, open and upcoming courses — a closed one is never asked for.
     expect(asked).toEqual([[EnrollmentStatus.Open, EnrollmentStatus.Upcoming]]);
   });
@@ -217,7 +238,7 @@ describe('MarketingCourses', () => {
 
     const host: HTMLElement = fixture.nativeElement;
     const badge = host.querySelector(
-      '[data-testid="courses-list"] a[uilistrow] [uibadge]',
+      '[data-testid="courses-list"] button[uilistrow] [uibadge]',
     );
     expect(badge?.getAttribute('data-tone')).toBe('accent');
   });
@@ -241,7 +262,7 @@ describe('MarketingCourses', () => {
     fixture.detectChanges();
 
     const badge = host.querySelector(
-      '[data-testid="courses-list"] a[uilistrow] [uibadge]',
+      '[data-testid="courses-list"] button[uilistrow] [uibadge]',
     );
     expect(badge?.textContent?.trim()).toBe('Upcoming');
     expect(badge?.getAttribute('data-tone')).toBe('warning');
@@ -257,7 +278,7 @@ describe('MarketingCourses', () => {
 
     const host: HTMLElement = fixture.nativeElement;
     const badge = host.querySelector(
-      '[data-testid="courses-list"] a[uilistrow] [uibadge]',
+      '[data-testid="courses-list"] button[uilistrow] [uibadge]',
     );
     expect(badge?.textContent?.trim()).toBe('Open');
   });
@@ -277,7 +298,9 @@ describe('MarketingCourses', () => {
 
     const host: HTMLElement = fixture.nativeElement;
     const badge = () =>
-      host.querySelector('[data-testid="courses-list"] a[uilistrow] [uibadge]');
+      host.querySelector(
+        '[data-testid="courses-list"] button[uilistrow] [uibadge]',
+      );
     expect(badge()?.textContent?.trim()).toBe('Отворен');
 
     (
@@ -288,5 +311,77 @@ describe('MarketingCourses', () => {
     fixture.detectChanges();
 
     expect(badge()?.textContent?.trim()).toBe('Предстоящ');
+  });
+
+  /** The page with its first course tapped, and its description answered. */
+  async function openFirstCourse(
+    fixture: ComponentFixture<MarketingCourses>,
+  ): Promise<HTMLElement> {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const host: HTMLElement = fixture.nativeElement;
+    host.querySelector<HTMLElement>('[data-testid="courses-course"]')?.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    return host;
+  }
+
+  it('opens a course’s sheet on its words, when it starts and the ways to answer', async () => {
+    const fixture = await configure([
+      courseOf('course_1', {
+        title: textFixture('Fading', 'Фейд'),
+        description: textFixture('Six weeks', 'Шест седмици'),
+        startsLabel: textFixture('Spring 2026', 'Пролет 2026'),
+      }),
+    ]);
+    const host = await openFirstCourse(fixture);
+
+    const sheet = host.querySelector('[data-testid="contact-sheet"]');
+    expect(sheet?.querySelector('h2')?.textContent?.trim()).toBe('Fading');
+    expect(
+      sheet
+        ?.querySelector('[data-testid="contact-sheet-when"]')
+        ?.textContent?.trim(),
+    ).toBe('Spring 2026');
+    expect(
+      sheet
+        ?.querySelector('[data-testid="contact-sheet-summary"]')
+        ?.textContent?.trim(),
+    ).toBe('Six weeks');
+    expect(
+      sheet?.querySelectorAll('[data-testid^="contact-link-"]').length,
+    ).toBeGreaterThan(0);
+    // No description stored: none is drawn.
+    expect(host.querySelector('[data-testid="contact-sheet-body"]')).toBeNull();
+  });
+
+  it('draws the opened course’s description, read then, with its pictures', async () => {
+    const stored = courseOf('course_1');
+    const fixture = await configure(
+      [stored],
+      [],
+      [
+        {
+          id: stored.id,
+          body: textFixture(
+            '# What you learn\n\n![The chair](act-0123_1600x900)',
+            '# Какво учиш\n\n![Столът](act-0123_1600x900)',
+          ),
+        },
+      ],
+    );
+    const host = await openFirstCourse(fixture);
+
+    const body = host.querySelector('[data-testid="contact-sheet-body"]');
+    expect(body?.querySelector('[role="heading"]')?.textContent?.trim()).toBe(
+      'What you learn',
+    );
+    expect(body?.querySelector('img')?.getAttribute('src')).toBe(
+      `https://media.test/${stored.id}/act-0123_1600x900`,
+    );
   });
 });
