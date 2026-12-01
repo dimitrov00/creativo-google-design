@@ -3072,7 +3072,14 @@
         "imageAlt": "Описание на снимката",
         "imageAltPlaceholder": "Какво се вижда на снимката",
         "imageRemove": "Премахни снимката",
-        "imageFailed": "Снимката не беше качена. Опитай пак."
+        "imageFailed": "Снимката не беше качена. Опитай пак.",
+        "lineHint": "Пиши или натисни „/“ за команди…",
+        "slashMenu": "Команди",
+        "slashBlocks": "Основни блокове",
+        "slashInsert": "Вмъкване",
+        "slashSearch": "Търси…",
+        "slashEmpty": "Няма съвпадения.",
+        "slashClose": "Затвори менюто"
       },
       "position": {
         "open": "Активна",

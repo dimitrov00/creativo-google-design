@@ -253,7 +253,7 @@ export class UiChoiceLeading {
         @for (section of sections(); track $index) {
           @if (section.title) {
             <span
-              class="ui-choice-menu__section"
+              class="ui-menu__caption ui-choice-menu__section"
               uiText
               uiFont="footnote"
               uiForegroundStyle="secondary"

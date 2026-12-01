@@ -464,6 +464,237 @@ describe('UiMenu as a dialog surface', () => {
 });
 
 /*
+ * ── THE OPTIONS OF A FIELD (2026-12-01) ───────────────────────────────
+ * The rich text editor's «/» menu: a listbox the field keeps the focus
+ * over, hung from the caret rather than from the menu's own host.
+ */
+@Component({
+  imports: [UiMenu, UiMenuItem],
+  template: `
+    <div id="field" tabindex="0" role="textbox" aria-label="Text"></div>
+    <ui-menu
+      uiRole="listbox"
+      uiLabel="Insert"
+      [uiPresented]="open()"
+      [uiAnchor]="anchor"
+      (uiDismissed)="dismissed = dismissed + 1; open.set(false)"
+    >
+      @for (word of words; track word; let i = $index) {
+        <button
+          uiMenuItem
+          type="button"
+          [id]="'option-' + i"
+          [uiSelected]="i === active()"
+          (click)="picked = picked + 1"
+        >
+          {{ word }}
+        </button>
+      }
+    </ui-menu>
+  `,
+})
+class ListboxHost {
+  readonly open = signal(false);
+  readonly active = signal(0);
+  readonly words = ['Text', 'Heading'];
+  dismissed = 0;
+  picked = 0;
+  /** The caret's box, as the field reports it. */
+  readonly anchor = () => ({ top: 300, left: 140, width: 0, height: 20 });
+}
+
+describe('UiMenu as the listbox of a field', () => {
+  async function renderListbox() {
+    await TestBed.configureTestingModule({
+      imports: [ListboxHost],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(ListboxHost);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    document.body.append(host);
+    const field = host.querySelector<HTMLElement>('#field');
+    if (!field) throw new Error('the listbox host has no field');
+    field.focus();
+    fixture.componentInstance.open.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    return { fixture, host, field };
+  }
+
+  it('offers options and leaves the focus in the field', async () => {
+    const { host, field } = await renderListbox();
+
+    expect(surface(host).getAttribute('role')).toBe('listbox');
+    expect(surface(host).getAttribute('aria-label')).toBe('Insert');
+    expect(surface(host).id).toMatch(/^ui-menu-surface-\d+$/);
+    expect(
+      items(host).map((item) => [
+        item.getAttribute('role'),
+        item.getAttribute('aria-selected'),
+        item.getAttribute('tabindex'),
+        item.getAttribute('aria-checked'),
+      ]),
+    ).toEqual([
+      ['option', 'true', '-1', null],
+      ['option', 'false', '-1', null],
+    ]);
+    expect(document.activeElement).toBe(field);
+  });
+
+  it('lights the option the field moves to', async () => {
+    const { fixture, host } = await renderListbox();
+
+    fixture.componentInstance.active.set(1);
+    fixture.detectChanges();
+
+    expect(
+      items(host).map((item) => item.getAttribute('aria-selected')),
+    ).toEqual(['false', 'true']);
+  });
+
+  it('keeps the focus in the field on a press inside, and closes on a pick', async () => {
+    const { fixture, host, field } = await renderListbox();
+    const press = new MouseEvent('mousedown', {
+      bubbles: true,
+      cancelable: true,
+    });
+
+    items(host)[1]?.dispatchEvent(press);
+    items(host)[1]?.click();
+    fixture.detectChanges();
+
+    expect(press.defaultPrevented).toBe(true);
+    expect(fixture.componentInstance.picked).toBe(1);
+    expect(fixture.componentInstance.dismissed).toBe(1);
+    expect(document.activeElement).toBe(field);
+  });
+
+  it('hangs from the box it is handed, not from its own host', async () => {
+    const { host } = await renderListbox();
+
+    // Under the caret's line: its top, its height, the anchor gap.
+    expect(surface(host).style.top).toBe('324px');
+    expect(surface(host).style.left).toBe('140px');
+  });
+});
+
+/*
+ * ── TOOLS OVER A FIELD (2026-12-01) ───────────────────────────────────
+ * The rich text editor's tools of a selection: a row of buttons the field
+ * keeps the focus under, shown and hidden by its owner alone.
+ */
+@Component({
+  imports: [UiMenu],
+  template: `
+    <div id="field" tabindex="0" role="textbox" aria-label="Text"></div>
+    <ui-menu
+      uiRole="toolbar"
+      uiLabel="Formatting"
+      uiControlSize="small"
+      [uiPresented]="open()"
+      [uiAnchor]="anchor"
+      (uiDismissed)="dismissed = dismissed + 1"
+    >
+      <button id="bold" type="button" (click)="pressed = pressed + 1">
+        Bold
+      </button>
+      <input id="address" aria-label="Address" />
+    </ui-menu>
+  `,
+})
+class ToolbarHost {
+  readonly open = signal(false);
+  dismissed = 0;
+  pressed = 0;
+  readonly anchor = () => ({ top: 300, left: 140, width: 80, height: 20 });
+}
+
+describe('UiMenu as the tools of a field', () => {
+  async function renderToolbar() {
+    await TestBed.configureTestingModule({
+      imports: [ToolbarHost],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(ToolbarHost);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    document.body.append(host);
+    const field = host.querySelector<HTMLElement>('#field');
+    if (!field) throw new Error('the toolbar host has no field');
+    field.focus();
+    fixture.componentInstance.open.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    return { fixture, host, field };
+  }
+
+  it('is a toolbar the field keeps the focus under', async () => {
+    const { host, field } = await renderToolbar();
+
+    expect(surface(host).getAttribute('role')).toBe('toolbar');
+    expect(surface(host).getAttribute('aria-label')).toBe('Formatting');
+    expect(surface(host).getAttribute('data-control-size')).toBe('small');
+    expect(surface(host).hasAttribute('data-open')).toBe(true);
+    expect(document.activeElement).toBe(field);
+  });
+
+  it('keeps the focus on a press on a tool, and gives it to a field inside', async () => {
+    const { fixture, host, field } = await renderToolbar();
+    const press = (target: Element | null) => {
+      const event = new MouseEvent('mousedown', {
+        bubbles: true,
+        cancelable: true,
+      });
+      target?.dispatchEvent(event);
+      return event;
+    };
+
+    expect(press(host.querySelector('#bold')).defaultPrevented).toBe(true);
+    host.querySelector<HTMLElement>('#bold')?.click();
+    expect(fixture.componentInstance.pressed).toBe(1);
+    expect(document.activeElement).toBe(field);
+
+    expect(press(host.querySelector('#address')).defaultPrevented).toBe(false);
+  });
+
+  it('is neither modal nor light-dismissed: the page behind it stays live', async () => {
+    const { fixture, host } = await renderToolbar();
+
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    const wheel = new WheelEvent('wheel', { bubbles: true, cancelable: true });
+    document.body.dispatchEvent(wheel);
+    const touch = new Event('touchstart', { bubbles: true, cancelable: true });
+    document.body.dispatchEvent(touch);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.dismissed).toBe(0);
+    expect(wheel.defaultPrevented).toBe(false);
+    expect(touch.defaultPrevented).toBe(false);
+    expect(surface(host).hasAttribute('data-open')).toBe(true);
+  });
+
+  it('still reports Esc pressed inside it, and keeps the key from the sheet', async () => {
+    const { fixture, host } = await renderToolbar();
+    let reachedSheet = 0;
+    const sheet = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') reachedSheet += 1;
+    };
+    host.addEventListener('keydown', sheet);
+
+    host
+      .querySelector('#address')
+      ?.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+      );
+    host.removeEventListener('keydown', sheet);
+
+    expect(fixture.componentInstance.dismissed).toBe(1);
+    expect(reachedSheet).toBe(0);
+  });
+});
+
+/*
  * ── THE DOCK (2026-10-06) ─────────────────────────────────────────────
  * A sheet's action bar floats over the body's last rows and the window
  * knows nothing of it: the block sheet's month fitted "below" its pill and
