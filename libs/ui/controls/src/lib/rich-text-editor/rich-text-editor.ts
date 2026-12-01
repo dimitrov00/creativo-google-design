@@ -375,7 +375,7 @@ const HISTORY: readonly Tool[] = [
  *
  * @uiPurpose The editor a description is written in, Notion's way: a bare
  *   page, tools over the selection, a «/» menu of blocks, as Markdown.
- * @uiSwiftUI `TextEditor` over an `AttributedString`, with a formatting toolbar
+ * @uiSwiftUI `TextEditor` over an `AttributedString` with a keyboard `.toolbar`
  * @uiAliases rich text editor, wysiwyg, markdown editor, text editor,
  *   formatting toolbar, content editor, tiptap, prosemirror, slash command,
  *   slash menu, command menu, insert block menu, notion editor, bubble menu,
