@@ -137,9 +137,29 @@ export class UiListRow {
   readonly uiAlignment = input<UiListRowAlignment>('center');
   readonly uiVariant = input<UiListRowVariant>('plain');
   readonly uiInteractive = input(false);
-  /** SwiftUI List selection — the accent segment tint (a schedule's
-   *  "today" row, a picked option). Visual only: rows that need AT to hear
-   *  the state carry their own SR text or aria on the host element. */
+  /**
+   * SwiftUI List selection — the accent segment tint (a schedule's "today"
+   * row, a picked option). PAINT ONLY: it stamps `data-selected` and tells
+   * a screen reader nothing, because which ARIA state is true depends on
+   * what the row is, and only its consumer knows that. A row bound to
+   * `uiSelected` owes one of these on the same element, from the same
+   * signal — a chosen row that says nothing is a picker a reader cannot
+   * use (the client's time sheet shipped that way until 2026-12-01):
+   *
+   * - a `button` row that picks or toggles, alone or one of a set (a shop,
+   *   a time, a day): `[attr.aria-pressed]` — `true` and `false` both, so
+   *   every row of the set reads as a choice;
+   * - a `uiMenuItem` row: nothing here — bind the item's own `uiSelected`
+   *   (`menuitemradio`) or `uiChecked` (`menuitemcheckbox`), which set
+   *   `aria-checked`;
+   * - a link row that IS where the person already is (the current page, the
+   *   current step): `aria-current="page"` (or `"step"`, `"date"`, `"true"`);
+   * - a row inside a `role="listbox"` its consumer built: `role="option"`
+   *   with `[attr.aria-selected]`;
+   * - a static row (`ui-list-row`, `li[uiListRow]`) that is merely marked —
+   *   "today" in a schedule: a `uiVisuallyHidden` phrase in the label, or
+   *   `aria-current="date"`; a static row has no pressed or selected state.
+   */
   readonly uiSelected = input(false);
   /** The destructive exit's ink (the leading glyph inherits it). */
   readonly uiRole = input<UiListRowRole | null>(null);

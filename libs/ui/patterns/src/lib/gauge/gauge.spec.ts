@@ -875,6 +875,29 @@ describe('UiGauge', () => {
       );
     });
 
+    it('fills from the right in a right-to-left page: the same cut off the other side, the notch stepping the other way', () => {
+      // `inset()` and `translate` name their sides physically; the notch's
+      // inset is logical. Without the twins the fill stood at the far end
+      // from the thresholds it is measured against.
+      const cut = 'calc((1 - var(--ui-gauge-value, 0)) * 100%)';
+      const round = 'round var(--control-radius-capsule)';
+      expect(ownRuleBody('.ui-gauge__fill')).toContain(
+        `clip-path: inset( 0 ${cut} 0 0 ${round} )`,
+      );
+      expect(ownRuleBody('.ui-gauge__fill:dir(rtl)')).toContain(
+        `clip-path: inset( 0 0 0 ${cut} ${round} )`,
+      );
+      // The floor of ringed track a bar that is not full keeps, mirrored too.
+      const floored = `max(${cut}, var(--sys-space-tight))`;
+      expect(
+        ownRuleBody('.ui-gauge:not([data-complete]) .ui-gauge__fill:dir(rtl)'),
+      ).toContain(`clip-path: inset( 0 0 0 ${floored} ${round} )`);
+      expect(ownRuleBody('.ui-gauge__notch')).toContain('translate: -50% 0;');
+      expect(ownRuleBody('.ui-gauge__notch:dir(rtl)')).toContain(
+        'translate: 50% 0;',
+      );
+    });
+
     it('reads neither of the retired label inks — the one orange is a fill, a ring, a glyph', () => {
       const read = css.replace(/\/\*[\s\S]*?\*\//g, '');
       expect(read).not.toContain('--sys-color-accent-label');

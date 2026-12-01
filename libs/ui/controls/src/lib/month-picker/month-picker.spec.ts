@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import type { LocalDate } from '@core/primitives';
 import { localDate } from '@core/testing';
 import { UiMonthPicker } from './month-picker';
@@ -13,6 +15,7 @@ import { UiMonthPicker } from './month-picker';
       uiLocale="bg"
       [uiRelatives]="relatives"
       [uiMarked]="marked()"
+      [uiMarkedLabel]="markedLabel()"
       [uiMin]="min()"
       [uiOpensOn]="opensOn()"
       (uiPicked)="picked.push($event)"
@@ -23,6 +26,7 @@ class Host {
   readonly selected = signal<LocalDate | null>(localDate('2026-08-26'));
   readonly today = signal<LocalDate | null>(localDate('2026-08-24'));
   readonly marked = signal<readonly LocalDate[]>([]);
+  readonly markedLabel = signal<string | null>(null);
   readonly min = signal<LocalDate | null>(null);
   readonly opensOn = signal<LocalDate | null>(null);
   readonly relatives = [
@@ -53,18 +57,96 @@ describe('UiMonthPicker', () => {
     const { host } = await render();
 
     const selected = day(host, '2026-08-26');
-    expect(selected?.getAttribute('aria-current')).toBe('date');
     expect(
       selected?.querySelector('ui-date-badge')?.getAttribute('data-state'),
     ).toBe('selected');
 
     const today = day(host, '2026-08-24');
-    expect(today?.getAttribute('aria-current')).toBeNull();
     // `uiToday` is its own flag rather than a state, so a selected today
     // still says it is today.
     expect(
       today?.querySelector('ui-date-badge')?.hasAttribute('data-today'),
     ).toBe(true);
+  });
+
+  /*
+   * The same two facts for a reader, in the two attributes made for them:
+   * the CHOSEN day is a pressed button, TODAY is the current date. It used
+   * to be the chosen day that wore `aria-current="date"`, and today said
+   * nothing at all.
+   */
+  it('says the chosen day is pressed and today is the current date — two facts, two attributes', async () => {
+    const { fixture, host } = await render();
+
+    const selected = day(host, '2026-08-26');
+    expect(selected?.getAttribute('aria-pressed')).toBe('true');
+    expect(selected?.hasAttribute('aria-current')).toBe(false);
+
+    const today = day(host, '2026-08-24');
+    expect(today?.getAttribute('aria-current')).toBe('date');
+    expect(today?.hasAttribute('aria-pressed')).toBe(false);
+
+    // One of each in the month, and a plain day is a plain button: it
+    // never announces as an unpressed toggle.
+    expect(host.querySelectorAll('button[uiday][aria-pressed]')).toHaveLength(
+      1,
+    );
+    expect(host.querySelectorAll('button[uiday][aria-current]')).toHaveLength(
+      1,
+    );
+
+    // A chosen today wears both.
+    fixture.componentInstance.selected.set(localDate('2026-08-24'));
+    fixture.detectChanges();
+    expect(today?.getAttribute('aria-pressed')).toBe('true');
+    expect(today?.getAttribute('aria-current')).toBe('date');
+  });
+
+  /* A day's only words on screen are its number, and «16» names no day. */
+  it('names each day in full, in the picker’s locale, the number it prints included', async () => {
+    const { host } = await render();
+
+    // 26 Aug 2026 is a Wednesday, 1 Aug a Saturday.
+    expect(day(host, '2026-08-26')?.getAttribute('aria-label')).toBe(
+      'сряда, 26 август',
+    );
+    expect(day(host, '2026-08-01')?.getAttribute('aria-label')).toBe(
+      'събота, 1 август',
+    );
+    for (const cell of host.querySelectorAll<HTMLElement>(
+      '[data-testid^="ui-month-day-"]',
+    )) {
+      // WCAG 2.5.3: the words printed are part of the name.
+      expect(cell.getAttribute('aria-label')).toContain(
+        cell.textContent?.trim(),
+      );
+    }
+  });
+
+  it('says what a marked day’s dot means after its name, once it is given the words', async () => {
+    const { fixture, host } = await render();
+    fixture.componentInstance.marked.set([localDate('2026-08-27')]);
+    fixture.detectChanges();
+    // No words given: a marked day is named like every other.
+    expect(day(host, '2026-08-27')?.getAttribute('aria-label')).toBe(
+      'четвъртък, 27 август',
+    );
+
+    fixture.componentInstance.markedLabel.set('Дни със записи');
+    fixture.detectChanges();
+    expect(day(host, '2026-08-27')?.getAttribute('aria-label')).toBe(
+      'четвъртък, 27 август, Дни със записи',
+    );
+    expect(day(host, '2026-08-28')?.getAttribute('aria-label')).toBe(
+      'петък, 28 август',
+    );
+  });
+
+  it('announces the month it pages to: the title is a polite live region', async () => {
+    const { host } = await render();
+    const title = host.querySelector('.ui-month-picker__title');
+    expect(title?.getAttribute('aria-live')).toBe('polite');
+    expect(title?.getAttribute('aria-atomic')).toBe('true');
   });
 
   it('lays the month out Monday-first, with the right lead', async () => {
@@ -149,7 +231,7 @@ describe('UiMonthPicker', () => {
     fixture.componentInstance.selected.set(localDate('2026-11-04'));
     fixture.detectChanges();
 
-    expect(day(host, '2026-11-04')?.getAttribute('aria-current')).toBe('date');
+    expect(day(host, '2026-11-04')?.getAttribute('aria-pressed')).toBe('true');
   });
 
   /* Pass D (W2-U): no day chosen yet is `null` (the day pill's former
@@ -183,7 +265,7 @@ describe('UiMonthPicker', () => {
       host.querySelector('.ui-month-picker__title')?.textContent?.trim(),
     ).toBe('Декември 2026 г.');
     expect(day(host, '2026-12-01')).not.toBeNull();
-    expect(host.querySelector('[aria-current="date"]')).toBeNull();
+    expect(host.querySelector('button[uiday][aria-pressed="true"]')).toBeNull();
     // Paging works from the month it opened on.
     host.querySelector<HTMLElement>('[data-testid="ui-month-next"]')?.click();
     fixture.detectChanges();
@@ -192,7 +274,7 @@ describe('UiMonthPicker', () => {
     // A choice lands the grid on its own month.
     fixture.componentInstance.selected.set(localDate('2026-08-26'));
     fixture.detectChanges();
-    expect(day(host, '2026-08-26')?.getAttribute('aria-current')).toBe('date');
+    expect(day(host, '2026-08-26')?.getAttribute('aria-pressed')).toBe('true');
     expect(day(host, '2026-12-01')).toBeNull();
   });
 
@@ -275,5 +357,230 @@ describe('UiMonthPicker', () => {
     day(host, '2026-08-20')?.click();
     fixture.detectChanges();
     expect(fixture.componentInstance.picked).toEqual(['2026-08-20']);
+  });
+});
+
+/*
+ * ── THE KEYBOARD ─────────────────────────────────────────────────────
+ * The month is one tab stop and the arrows walk it — `ui-calendar-grid`'s
+ * model. What is the picker's own is the CALENDAR: a step past the days on
+ * screen pages the month and lands on the day it works out, never before
+ * `uiMin`, and never touching the selection.
+ */
+describe('UiMonthPicker · the keyboard', () => {
+  let fixture: ComponentFixture<Host>;
+  let host: HTMLElement;
+
+  /** Draws, then lets the grid hear what the draw changed. */
+  async function settle(): Promise<void> {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await Promise.resolve();
+    fixture.detectChanges();
+  }
+
+  beforeEach(async () => {
+    ({ fixture, host } = await render());
+    await settle();
+  });
+
+  const stops = (): (string | null)[] =>
+    [...host.querySelectorAll('button[uiday][tabindex="0"]')].map((el) =>
+      el.getAttribute('data-day-key'),
+    );
+  const focused = (): string | null =>
+    document.activeElement?.getAttribute('data-day-key') ?? null;
+  const title = (): string | undefined =>
+    host.querySelector('.ui-month-picker__title')?.textContent?.trim();
+
+  async function press(
+    key: string,
+    init: KeyboardEventInit = {},
+  ): Promise<void> {
+    document.activeElement?.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key,
+        bubbles: true,
+        cancelable: true,
+        ...init,
+      }),
+    );
+    await settle();
+  }
+
+  it('is one tab stop: the chosen day, else today, else the first day that answers', async () => {
+    expect(stops()).toEqual(['2026-08-26']);
+
+    // Paged to a month that holds neither: its first day.
+    host.querySelector<HTMLElement>('[data-testid="ui-month-next"]')?.click();
+    await settle();
+    expect(stops()).toEqual(['2026-09-01']);
+
+    // Back in August with nothing chosen: today.
+    host.querySelector<HTMLElement>('[data-testid="ui-month-prev"]')?.click();
+    fixture.componentInstance.selected.set(null);
+    fixture.componentInstance.opensOn.set(localDate('2026-08-01'));
+    await settle();
+    expect(stops()).toEqual(['2026-08-24']);
+
+    // Today held back by the floor: the first day that answers.
+    fixture.componentInstance.min.set(localDate('2026-08-27'));
+    await settle();
+    expect(stops()).toEqual(['2026-08-27']);
+  });
+
+  it('walks the days with the arrows, and the ends of a week with Home and End', async () => {
+    day(host, '2026-08-26')?.focus();
+    await press('ArrowRight');
+    expect(focused()).toBe('2026-08-27');
+    await press('ArrowDown');
+    // The 27th is a Thursday, and August closes on Monday the 31st: a week
+    // down is September.
+    expect(focused()).toBe('2026-09-03');
+    expect(title()).toBe('Септември 2026 г.');
+    await press('ArrowUp');
+    expect(focused()).toBe('2026-08-27');
+    expect(title()).toBe('Август 2026 г.');
+
+    await press('Home');
+    expect(focused()).toBe('2026-08-24');
+    await press('End');
+    expect(focused()).toBe('2026-08-30');
+    // The keyboard's day is the month's one tab stop.
+    expect(stops()).toEqual(['2026-08-30']);
+  });
+
+  it('crosses the month’s edge a day at a time, paging as it goes', async () => {
+    day(host, '2026-08-31')?.focus();
+    await press('ArrowRight');
+    expect(focused()).toBe('2026-09-01');
+    expect(title()).toBe('Септември 2026 г.');
+    expect(stops()).toEqual(['2026-09-01']);
+
+    await press('ArrowLeft');
+    expect(focused()).toBe('2026-08-31');
+    expect(title()).toBe('Август 2026 г.');
+  });
+
+  it('keeps Home and End inside the week row the month draws', async () => {
+    // 1 Aug 2026 is a Saturday: its row holds the 1st and the 2nd alone.
+    day(host, '2026-08-02')?.focus();
+    await press('Home');
+    expect(focused()).toBe('2026-08-01');
+    await press('Home');
+    expect(focused()).toBe('2026-08-01');
+    expect(title()).toBe('Август 2026 г.');
+  });
+
+  it('pages a month with PageUp and PageDown and a year with Shift, on the same day number', async () => {
+    day(host, '2026-08-31')?.focus();
+    await press('PageDown');
+    // September has no 31st.
+    expect(focused()).toBe('2026-09-30');
+    expect(title()).toBe('Септември 2026 г.');
+    await press('PageUp');
+    expect(focused()).toBe('2026-08-30');
+    await press('PageUp');
+    expect(focused()).toBe('2026-07-30');
+
+    await press('PageDown', { shiftKey: true });
+    expect(focused()).toBe('2027-07-30');
+    expect(title()).toBe('Юли 2027 г.');
+    await press('PageUp', { shiftKey: true });
+    expect(focused()).toBe('2026-07-30');
+  });
+
+  it('mirrors Left and Right under dir="rtl", across the month’s edge too', async () => {
+    // Stated on the grid, where jsdom can see it: a browser derives the
+    // direction from an ancestor's `dir`, jsdom's computed style does not.
+    host.setAttribute('dir', 'rtl');
+    const grid = host.querySelector<HTMLElement>('ui-calendar-grid');
+    grid?.style.setProperty('direction', 'rtl');
+
+    day(host, '2026-08-31')?.focus();
+    await press('ArrowLeft');
+    expect(focused()).toBe('2026-09-01');
+    await press('ArrowRight');
+    expect(focused()).toBe('2026-08-31');
+  });
+
+  /* An end cannot come before its start: the keyboard never lands there. */
+  it('never lands before the floor: a step that would is held on it', async () => {
+    fixture.componentInstance.min.set(localDate('2026-08-20'));
+    await settle();
+
+    // A week up from the 26th is the 19th, before the floor.
+    day(host, '2026-08-26')?.focus();
+    await press('ArrowUp');
+    expect(focused()).toBe('2026-08-20');
+    // On the floor, a step back goes nowhere.
+    await press('ArrowLeft');
+    expect(focused()).toBe('2026-08-20');
+    await press('PageUp');
+    expect(focused()).toBe('2026-08-20');
+    expect(title()).toBe('Август 2026 г.');
+    // Home stops at the first day of the week that answers (the 20th is a
+    // Thursday; Monday to Wednesday are held back).
+    await press('ArrowRight');
+    await press('Home');
+    expect(focused()).toBe('2026-08-20');
+
+    // From the month after, a page back comes home to the floor's month.
+    await press('PageDown');
+    expect(focused()).toBe('2026-09-20');
+    await press('ArrowLeft');
+    await press('PageUp');
+    expect(focused()).toBe('2026-08-20');
+    expect(title()).toBe('Август 2026 г.');
+  });
+
+  /* Browsing is not choosing: the arrows only look. */
+  it('moves the keyboard and the month, never the selection — Return and Space choose', async () => {
+    day(host, '2026-08-31')?.focus();
+    await press('ArrowRight');
+    await press('PageDown');
+    await press('ArrowDown');
+    expect(focused()).toBe('2026-10-08');
+    expect(fixture.componentInstance.picked).toEqual([]);
+    expect(fixture.componentInstance.selected()).toBe('2026-08-26');
+    expect(host.querySelector('button[uiday][aria-pressed="true"]')).toBeNull();
+
+    // The button's own activation — what Return and Space come down to.
+    (document.activeElement as HTMLElement).click();
+    expect(fixture.componentInstance.picked).toEqual(['2026-10-08']);
+  });
+
+  /*
+   * The two steps show the small 36 and answer 44 (button.css), a compact
+   * gap apart. Each target reaches one space unit past the paint and the
+   * gap is two, so they meet and never overlap — read from the tokens.
+   */
+  it('seats the two steps’ 44 targets side by side without an overlap', () => {
+    const steps = host.querySelectorAll<HTMLElement>(
+      '[data-testid="ui-month-prev"], [data-testid="ui-month-next"]',
+    );
+    expect(steps).toHaveLength(2);
+    for (const step of steps) {
+      expect(step.getAttribute('data-control-size')).toBe('small');
+      expect(step.hasAttribute('data-icon-only')).toBe(true);
+    }
+    expect(steps[0]?.parentElement?.getAttribute('data-spacing')).toBe(
+      'compact',
+    );
+
+    const tokens = readFileSync(
+      resolve(__dirname, '../../../../tokens/tokens.css'),
+      'utf8',
+    ).split('\n');
+    /** A size token's value, in space units (`calc(var(--sys-space-unit) * n)`). */
+    const units = (name: string): number => {
+      const line = tokens.find((row) => row.trim().startsWith(`${name}:`));
+      const match = /calc\(var\(--sys-space-unit\) \* (\d+)\)/.exec(line ?? '');
+      if (!match) throw new Error(`${name} is not a multiple of the unit`);
+      return Number(match[1]);
+    };
+    const slop =
+      (units('--control-size-regular') - units('--control-size-small')) / 2;
+    expect(slop * 2).toBeLessThanOrEqual(units('--sys-space-compact'));
   });
 });

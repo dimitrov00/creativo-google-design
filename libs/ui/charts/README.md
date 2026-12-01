@@ -26,9 +26,16 @@ feature's presenter maps its tags to.
 | `uiHighlightIndex` | `number \| null` — that bar in the accent, every other in the 48 % grey                | `null`       |
 | `uiValueText`      | `readonly string[]`, one pre-formatted figure per bar                                  | `[]`         |
 | `uiLabel`          | `string` — the drawing's accessible name                                               | required     |
+| `uiPickable`       | `boolean` — the bars are buttons (a tab stop, the hand, the hover and press wash)      | `false`      |
 
-Output `(uiBarPicked)`: the bar's index in `uiBars`, on tap, Enter or Space.
-Content slot `[uiChartLegend]` under the drawing.
+A bar may also carry `name` — what it is called where it is read and not
+drawn (the whole date, where `label` is the short or blank word under the
+column); it leads the bar's accessible name, before the value text.
+
+Output `(uiBarPicked)`: the bar's index in `uiBars`, on tap, Enter or Space —
+only with `uiPickable`. Content slot `[uiChartLegend]` under the drawing.
+A pickable horizontal chart opens its rows from a 38 to a 44 px pitch and
+each row's target is that whole pitch, so two targets meet with no dead strip.
 
 Vertical: the words along the baseline, each bar `(width ÷ n) − 2 px` wide,
 the plot 120 px tall. Horizontal: a row per bar — the word and the value text
@@ -42,15 +49,26 @@ bar's length and its place in the stack glide on the registered properties
 
 ### `ui-line-chart`
 
-| Input           | Type                                                                      | Default    |
-| --------------- | ------------------------------------------------------------------------- | ---------- |
-| `uiPoints`      | `readonly { label: string; value: number; comparison: number \| null }[]` | required   |
-| `uiAverage`     | `number \| null`                                                          | `null`     |
-| `uiValueText`   | `readonly string[]`, one per point; the last is printed at the right edge | `[]`       |
-| `uiAverageText` | `string \| null`, printed on the average rule at the right edge           | `null`     |
-| `uiLabel`       | `string`                                                                  | required   |
-| `uiCurve`       | `'linear' \| 'smooth'` — `smooth` is a monotone cubic (`monotonePath`)    | `'linear'` |
-| `uiArea`        | `boolean` — a wash under this period's line, 22 % at the top to 0         | `false`    |
+| Input              | Type                                                                                     | Default    |
+| ------------------ | ---------------------------------------------------------------------------------------- | ---------- |
+| `uiPoints`         | `readonly { label: string; value: number; comparison: number \| null }[]`                | required   |
+| `uiAverage`        | `number \| null`                                                                         | `null`     |
+| `uiValueText`      | `readonly string[]`, one per point; the last is printed at the right edge                | `[]`       |
+| `uiAverageText`    | `string \| null`, printed on the average rule at the right edge                          | `null`     |
+| `uiLabel`          | `string`                                                                                 | required   |
+| `uiCurve`          | `'linear' \| 'smooth'` — `smooth` is a monotone cubic (`monotonePath`)                   | `'linear'` |
+| `uiArea`           | `boolean` — a wash under this period's line, 22 % at the top to 0                        | `false`    |
+| `uiPointLabel`     | `string \| null` — the head of the hidden table's first column («Ден»)                   | `null`     |
+| `uiValueLabel`     | `string \| null` — the head of this period's column («Тази седмица»)                     | `null`     |
+| `uiComparisonText` | `{ label: string; values: readonly string[] } \| null` — the comparison's column, worded | `null`     |
+
+The hidden table says everything drawn once the presenter words it: a point
+may carry `name` (its row's name — the whole date; `label` is the axis word,
+blank for most points), a `uiSeries` member `label` and `valueText` (its
+column), and `uiComparisonText` the comparison's. The head is drawn once any
+of its words is given. With `uiScrubbable` the plot is one tab stop: Left and
+Right walk the points, Home and End jump to the ends, and each point is said
+through a polite live line in its row's words; blur lets go.
 
 One accent line (2 px, straight segments), the comparison as a grey line
 behind it (`data-part="comparison"`; a `null` breaks it), a dashed rule at the
@@ -81,13 +99,15 @@ cell without data is the control fill. Row and column words are ink.
 
 ### `ui-radar`
 
-| Input           | Type                                                                                   | Default  |
-| --------------- | -------------------------------------------------------------------------------------- | -------- |
-| `uiAxes`        | `readonly { label: string; value: number \| null; comparison: number \| null }[]`      | required |
-| `uiLabel`       | `string`                                                                               | required |
-| `uiValueText`   | `readonly string[]`, one pre-formatted figure per axis, printed outside its end        | `[]`     |
-| `uiMissingText` | `string` — the word printed in a `null` axis's value slot («малко данни»)              | `''`     |
-| `uiTone`        | `number \| null` — `0 … 4` paints the polygon in `--sys-identity-N`; `null` the accent | `null`   |
+| Input              | Type                                                                                    | Default  |
+| ------------------ | --------------------------------------------------------------------------------------- | -------- |
+| `uiAxes`           | `readonly { label: string; value: number \| null; comparison: number \| null }[]`       | required |
+| `uiLabel`          | `string`                                                                                | required |
+| `uiValueText`      | `readonly string[]`, one pre-formatted figure per axis, printed outside its end         | `[]`     |
+| `uiMissingText`    | `string` — the word printed in a `null` axis's value slot («малко данни»)               | `''`     |
+| `uiTone`           | `number \| null` — `0 … 4` paints the polygon in `--sys-identity-N`; `null` the accent  | `null`   |
+| `uiComparisonText` | `readonly string[]`, one pre-formatted comparison figure per axis, for the hidden table | `[]`     |
+| `uiColumnLabels`   | `{ axis: string; value: string; comparison: string } \| null` — the hidden table's head | `null`   |
 
 One polygon over `n` axes (five in the design, any count drawn), the first
 axis straight up and the rest clockwise; a vertex at `value ÷ 100` of the
@@ -104,8 +124,10 @@ centre, hanging below it). The box is square (`aspect-ratio: 1`, the
 viewBox over the measured width); the words take a 60 px band off the
 radius, which never drops below a quarter of the width. A changed polygon
 cross-fades after the first frame. The hidden table prints each axis's
-word, its value text and its comparison figure as given (an index 0 … 100,
-not formatted). `uiValueText`, `uiMissingText` and `uiTone` are not in the
+word and its value text and, when any axis has a comparison, the comparison
+in the presenter's words (`uiComparisonText`; the bare index 0 … 100 only
+where none are given), under a head when `uiColumnLabels` names the columns.
+`uiValueText`, `uiMissingText` and `uiTone` are not in the
 design's table: the kit formats no number and has no words, and the design's
 «Colour» section asks for the identity tones per barber.
 
@@ -137,6 +159,10 @@ values cross-fade; a resize or a moved highlight redraws in place.
 | `uiSegments`  | `readonly { value: number; part: UiChartPart \| null; tone: number \| null; label: string; valueText: string }[]` | required |
 | `uiLabel`     | `string`                                                                                                          | required |
 | `uiThickness` | `number` — the stroke, px                                                                                         | `14`     |
+
+With `uiScrubbable` the ring is one tab stop: Right is the next share
+clockwise and Left the one before (swapped in a right-to-left page), Home and
+End the first and the last, each said through a polite live line; blur lets go.
 
 Content slot `[uiRingCenter]`, laid over the hole as HTML and centred in the
 square inscribed in it (a caption, a big figure, a sub-line).
@@ -234,10 +260,18 @@ apart from its neighbours and from the solid accent (`WASHES` in
 ## Accessibility
 
 - Each drawing (`svg`, or the heatmap's grid) is `role="img"` with
-  `aria-label` = `uiLabel`, one sentence the presenter writes.
-- A bar is `role="button"` named by its word and its value text; the bars
-  are one tab stop (roving `tabindex`), Arrow keys / Home / End move between
-  them, Enter and Space pick.
+  `aria-label` = `uiLabel`, one sentence the presenter writes — but the bar
+  chart, a `role="group"`, whose bars each say their own figure.
+- A bar is named by its `name` (else its word) and its value text. With
+  `uiPickable` it is a `role="button"`: the bars are one tab stop (roving
+  `tabindex`), Arrow keys / Home / End move between them, Enter and Space
+  pick. Without it a bar is a `role="img"` — no tab stop, nothing to press.
+  A bar with no words of its own is hidden, and a chart of such bars alone
+  is one `role="img"`, so its sentence is said once.
+- A scrubbable line chart or ring is one tab stop the arrows read (above);
+  the point or share under the keyboard is said through an `aria-live`
+  line, never under a pointer.
+- Axis and tick words are the secondary ink: the tertiary is under 4.5:1.
 - The line chart, the heatmap, the radar, the spark bars and the ring carry a `uiVisuallyHidden` table of every
   point / cell (`@creativo/ui/modifiers`), since their figures are not
   printed beside the drawing.

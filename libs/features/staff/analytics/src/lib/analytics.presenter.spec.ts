@@ -427,9 +427,18 @@ describe('analyticsVm — the admin and the shop', () => {
     ).toEqual([100, 90, 83, 60, 50]);
     expect(ivan?.accessibleName).toBe(`Отвори ${NAMES.barberName(IVAN)}`);
     expect(ivan?.testId).toBe('analytics-radar-ivan');
+    // The same outline in words, for the table a screen reader reads: the
+    // period before, scored as the values are.
+    expect(ivan?.comparisonText).toEqual(['100', '90', '83', '60', '50']);
     const niko = radars?.radars[1];
     expect(niko?.axes.every((axis) => axis.comparison === null)).toBe(true);
+    expect(niko?.comparisonText).toEqual(['', '', '', '', '']);
     expect(radars?.comparisonLegend).toBe('предходен период');
+    expect(radars?.columnLabels).toEqual({
+      axis: 'Показател',
+      value: 'този период',
+      comparison: 'предходен период',
+    });
   });
 
   it('words a missing axis, and a shop of one barber has the base’s word and no radar', () => {

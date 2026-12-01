@@ -76,6 +76,12 @@ export class UiTimeField {
   /** The native input's id, for a `<label for>`. */
   readonly uiId = input<string | null>(null);
   readonly uiTestId = input<string | null>(null);
+  /**
+   * The size rung of the surface the owner draws around the field. The field
+   * paints no surface of its own, so both rungs keep the small rung's box (a
+   * taller one would grow every pill that holds a field) and both answer a
+   * tap across the 44 floor.
+   */
   readonly uiControlSize = input<'small' | 'regular'>('regular');
   /** What the picker produced — `HH:mm`, or empty when cleared. */
   readonly uiValueChange = output<string>();

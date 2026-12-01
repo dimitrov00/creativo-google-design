@@ -300,6 +300,8 @@
       "sentTo": "We sent a 6-digit code to",
       "edit": "Edit",
       "checking": "Checking…",
+      "field": "Verification code",
+      "digit": "Digit",
       "resend": "Resend code",
       "resendIn": "Resend code in {{seconds}}s",
       "resendReady": "You can request a new code now.",
@@ -3207,6 +3209,11 @@
       "line": "Takings by day",
       "average": "average {{value}}",
       "comparison": "previous period",
+      "period": "this period",
+      "point": {
+        "day": "Day",
+        "month": "Month"
+      },
       "timeBars": "Working time by day",
       "ahead": "Open hours by day",
       "services": "Services by takings",
@@ -3234,6 +3241,8 @@
       },
       "missing": "little data",
       "comparison": "previous period",
+      "measure": "Measure",
+      "period": "this period",
       "open": "Open {{name}}"
     },
     "origins": {

@@ -66,18 +66,25 @@ async function render() {
 }
 
 describe('UiPassCard', () => {
-  it('is one group with one name, the consumer’s sentence', async () => {
-    const { fixture, host, card } = await render();
+  it('is one image with one name, the consumer’s sentence, carried by the field', async () => {
+    const { fixture, host, card, part } = await render();
     expect(card.tagName).toBe('UI-PASS-CARD');
     expect(card.classList.contains('ui-pass-card')).toBe(true);
-    expect(card.getAttribute('role')).toBe('group');
-    expect(card.getAttribute('aria-label')).toBe(NAME);
+    // Not a named group: a group's name is said on entering its content,
+    // and a card without a state line has none — it was never said.
+    expect(card.hasAttribute('role')).toBe(false);
+    expect(card.hasAttribute('aria-label')).toBe(false);
+    const field = part('.ui-pass-card__field');
+    expect(field?.getAttribute('role')).toBe('img');
+    expect(field?.getAttribute('aria-label')).toBe(NAME);
+    // One name on the whole card, and no second one anywhere in it.
+    expect(card.querySelectorAll('[aria-label]')).toHaveLength(1);
     // Static: nothing to press, nothing to focus.
     expect(card.hasAttribute('tabindex')).toBe(false);
     expect(card.querySelector('button, a, [tabindex]')).toBeNull();
     host.label.set('Карта за лоялност: Георги Петров, дължи 40 точки');
     fixture.detectChanges();
-    expect(card.getAttribute('aria-label')).toBe(
+    expect(field?.getAttribute('aria-label')).toBe(
       'Карта за лоялност: Георги Петров, дължи 40 точки',
     );
   });
@@ -210,20 +217,29 @@ describe('UiPassCard', () => {
     ).toEqual(['ui-pass-card__state']);
   });
 
-  it('hides what the name already says from a reader, and leaves the state to be read', async () => {
+  it('says the name once, hides what it already says, and leaves the state to be read after it', async () => {
     const { fixture, host, part } = await render();
     host.state.set('40 т. изтичат на 31.12');
     fixture.detectChanges();
-    // The field whole: the mark, the plate, the figure, the discs.
-    expect(part('.ui-pass-card__field')?.getAttribute('aria-hidden')).toBe(
-      'true',
-    );
-    // The holder and the quiet line.
+    // The field whole — the mark, the plate, the figure, the discs — is
+    // the image: reachable, and its children presentational inside it.
+    const field = part('.ui-pass-card__field');
+    expect(field?.getAttribute('role')).toBe('img');
+    expect(field?.hasAttribute('aria-hidden')).toBe(false);
+    // The holder and the quiet line are in the name already.
     expect(part('.ui-pass-card__lines')?.getAttribute('aria-hidden')).toBe(
       'true',
     );
-    // The name does not carry the state, so nothing above it hides it.
-    expect(part('.ui-pass-card__state')?.closest('[aria-hidden]')).toBeNull();
+    // The name does not carry the state: it stands outside the image, so
+    // neither the image nor a hidden box swallows it.
+    const state = part('.ui-pass-card__state');
+    expect(state?.closest('[aria-hidden]')).toBeNull();
+    expect(state?.closest('[role="img"]')).toBeNull();
+    // …and after the image in the document: read after the name.
+    expect(
+      (field as Node).compareDocumentPosition(state as Node) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it('marks a frozen card on the host and changes nothing it prints', async () => {
@@ -274,7 +290,9 @@ describe('UiPassCard', () => {
       'ui-pass-card',
     );
     expect(card?.getAttribute('data-frozen')).toBe('');
-    expect(card?.getAttribute('aria-label')).toBe('Карта за лоялност');
+    expect(
+      card?.querySelector('.ui-pass-card__field')?.getAttribute('aria-label'),
+    ).toBe('Карта за лоялност');
     expect(card?.querySelector('.ui-pass-card__figure')?.textContent).toBe('0');
     expect(card?.querySelector('.ui-pass-card__unit')).toBeNull();
     expect(card?.querySelector('.ui-pass-card__foot')?.children.length).toBe(0);

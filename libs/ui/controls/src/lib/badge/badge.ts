@@ -22,9 +22,11 @@ export type UiBadgeSize = 'regular' | 'large';
  *   `.decreased`, and what a plain informational count looks like
  *   ("1,234 photos").
  * - `standard` — the tinted capsule (14% fill, tone ink). The default.
- * - `increased` — the SOLID badge: saturated fill, white ink, circular at
- *   one digit. This is the iOS notification badge, and it is the tier for
- *   a count someone is meant to ACT on.
+ * - `increased` — the SOLID badge: saturated fill, the ink made for that
+ *   fill (white on the red; a near-black on the green and the amber, where
+ *   white falls under AA), circular at one digit. This is the iOS
+ *   notification badge, and it is the tier for a count someone is meant
+ *   to ACT on.
  */
 export type UiBadgeProminence = 'decreased' | 'standard' | 'increased';
 

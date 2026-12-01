@@ -97,6 +97,7 @@ import {
           [uiLocale]="uiLocale()"
           [uiRelatives]="uiRelatives()"
           [uiMarked]="uiMarked()"
+          [uiMarkedLabel]="uiMarkedLabel()"
           [uiMin]="uiMin()"
           [uiPreviousLabel]="uiPreviousLabel()"
           [uiNextLabel]="uiNextLabel()"
@@ -157,7 +158,8 @@ export class UiDatePill {
    * What the dots MEAN («Дни със записи»), said under the month beside a
    * dot of the same ink — the calendar's own legend. A dot nobody explains
    * is a guess (owner, 2026-11-16: "what is the idea of the dots?"). Said
-   * only while some day is marked.
+   * only while some day is marked — and said again in each marked day's
+   * own name, for a reader who sees neither the dot nor its key.
    */
   readonly uiMarkedLabel = input<string | null>(null);
   /**

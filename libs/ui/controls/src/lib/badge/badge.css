@@ -19,10 +19,10 @@
    * orange, and is gone. Its solid face is the PRIMARY fill with the
    * on-primary ink: white 11px numerals on the solid accent were 3.04:1.
    *
-   * The other three tones keep their recipe: the tone carried 60% of the
-   * way toward the FOREGROUND, which darkens in light and lightens in dark
-   * by construction (4.80:1 at the worst), and the saturated faces with
-   * `on-accent`. */
+   * The other three tones keep their recipe on the tint: the tone carried
+   * 60% of the way toward the FOREGROUND, which darkens in light and
+   * lightens in dark by construction (4.80:1 at the worst). Their SOLID
+   * faces read the ink made for a tone fill — see the note above them. */
   .ui-badge {
     --ui-badge-tint: var(--sys-color-surface-secondary);
     --ui-badge-ink: var(--sys-color-foreground);
@@ -70,10 +70,20 @@
     .ui-badge__glyph {
     color: var(--sys-color-accent);
   }
-  /* `--sys-color-on-accent` is the ink for a SATURATED fill — white in
-     both themes, unlike `on-primary`, which flips and would go near-black
-     on a solid tone in dark. The three saturated tones share it for that
-     reason; neutral keeps foreground, being the one unsaturated tone. */
+  /* INK ON A SOLID TONE is the tone's own, never `on-accent`. The three
+     shared the on-accent white, and at caption size it cleared AA on the
+     red alone: 4.32:1 on the light success and 3.08:1 on the dark, 4.24:1
+     and 2.86:1 on the warning. The theme files say what a tone's words
+     read (`on-destructive`, `on-warning`; "never from `on-accent`"):
+
+     - destructive reads `on-destructive` — the same white, by its own name;
+     - warning reads `on-warning`, the dark ink amber takes: 4.95:1 light,
+       6.09:1 dark;
+     - success reads `on-success`: the greens sit in the same mid-tone
+       band as the amber, where white fails and a near-black clears,
+       4.86:1 on the light green and 5.65:1 on the dark.
+
+     Neutral keeps foreground, being the one unsaturated tone. */
   .ui-badge[data-tone='success'] {
     --ui-badge-tint: color-mix(
       in srgb,
@@ -86,7 +96,7 @@
       var(--sys-color-foreground)
     );
     --ui-badge-solid: var(--sys-color-success);
-    --ui-badge-on-solid: var(--sys-color-on-accent);
+    --ui-badge-on-solid: var(--sys-color-on-success);
   }
   .ui-badge[data-tone='warning'] {
     --ui-badge-tint: color-mix(
@@ -100,7 +110,7 @@
       var(--sys-color-foreground)
     );
     --ui-badge-solid: var(--sys-color-warning);
-    --ui-badge-on-solid: var(--sys-color-on-accent);
+    --ui-badge-on-solid: var(--sys-color-on-warning);
   }
   .ui-badge[data-tone='destructive'] {
     --ui-badge-tint: color-mix(
@@ -114,7 +124,7 @@
       var(--sys-color-foreground)
     );
     --ui-badge-solid: var(--sys-color-destructive);
-    --ui-badge-on-solid: var(--sys-color-on-accent);
+    --ui-badge-on-solid: var(--sys-color-on-destructive);
   }
 
   /* A NEUTRAL CAPSULE ON A MUTED CARD (2026-09-28). The neutral face IS

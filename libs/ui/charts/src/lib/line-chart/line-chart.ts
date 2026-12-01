@@ -23,9 +23,17 @@ import {
 } from '../geometry/line-path';
 import { linearScale, px, zeroExtent } from '../geometry/linear-scale';
 
-/** One point: its word (for the hidden table), this period's value and the comparison's, if any. */
+/** One point: its word on the day axis, this period's value and the comparison's, if any. */
 export type UiChartLinePoint = {
   readonly label: string;
+  /**
+   * What the point is called where it is read and not drawn — its row in
+   * the hidden table, the keyboard's readout: the whole date («понеделник,
+   * 3 ноември»). `label` is the axis word, blank for most points of a long
+   * range, so a table built on it alone is rows without names. Absent, the
+   * row is called by `label`.
+   */
+  readonly name?: string;
   /**
    * The point's figure; `null` leaves it undrawn — a running total stops at
    * today while the comparison runs on. Only a trailing run may be `null`
@@ -44,6 +52,25 @@ export type UiChartLinePoint = {
 export type UiLineChartSeries = {
   readonly values: readonly (number | null)[];
   readonly tone: number;
+  /** The member's name («Център») — its column's head in the hidden table. */
+  readonly label?: string;
+  /**
+   * One pre-formatted figure per point, beside `values` — the member's
+   * column in the hidden table. Without it the line is a shape only: its
+   * figures reach no reader.
+   */
+  readonly valueText?: readonly string[];
+};
+
+/**
+ * The comparison period in words: its column's head in the hidden table
+ * («Миналата седмица») and one pre-formatted figure per point. The grey
+ * line is drawn from numbers the kit never formats, so without these its
+ * figures reach no reader.
+ */
+export type UiLineChartComparisonText = {
+  readonly label: string;
+  readonly values: readonly string[];
 };
 
 /** One drawn member line and the end dot on its last point. */
@@ -108,6 +135,25 @@ type EdgeLabel = {
   readonly y: number;
 };
 
+/** One column of figures in the hidden table: its head and a cell per point. */
+type LineColumn = {
+  readonly label: string;
+  readonly values: readonly string[];
+};
+
+/** The hidden table: its head, when the presenter worded one, and a row per point. */
+type LineTable = {
+  readonly head: {
+    readonly corner: string;
+    readonly columns: readonly string[];
+  } | null;
+  readonly columns: readonly LineColumn[];
+  readonly rows: readonly {
+    readonly name: string;
+    readonly cells: readonly string[];
+  }[];
+};
+
 /**
  * THE LINE CHART — one accent line of this period's values over evenly
  * spaced points, the comparison period as a grey line behind it
@@ -127,8 +173,14 @@ type EdgeLabel = {
  * new one after the first frame; nothing moves under reduced motion.
  *
  * Accessibility: the `svg` is `role="img"` named by `uiLabel`; a visually
- * hidden table lists every point's word and figure, since only the last
- * figure is printed beside the line.
+ * hidden table lists every point by its name (`name`, else its axis word)
+ * with this period's figure, and — once the presenter words them — a column
+ * per member line (`UiLineChartSeries.valueText`) and one for the
+ * comparison (`uiComparisonText`), under a head (`uiPointLabel`,
+ * `uiValueLabel` and the columns' own labels). A scrubbable chart is one
+ * tab stop: Left and Right walk its points, Home and End jump to its ends,
+ * and each point is said through a polite live line, in the table row's
+ * words; leaving the chart lets go of the point.
  *
  * @uiPurpose A full line chart of one period against a comparison period, with
  *   an average rule and end labels.
@@ -172,6 +224,8 @@ export class UiLineChart {
    * point under the pointer is marked — a hairline down the plot, a dot on
    * each line — and reported through `uiScrubbed`, `null` when the finger
    * lifts. A drag across scrubs; a vertical swipe still scrolls the page.
+   * The same reading is the keyboard's: the plot becomes one tab stop and
+   * the arrows walk its points (`scrubKey`).
    */
   readonly uiScrubbable = input(false, { transform: booleanAttribute });
   /**
@@ -180,7 +234,19 @@ export class UiLineChart {
    * line per member of a set, none of them the accent.
    */
   readonly uiSeries = input<readonly UiLineChartSeries[]>([]);
-  /** The index of the point under the pointer; `null` when it lifts or leaves. */
+  /**
+   * The head of the hidden table's first column — what a row is («Ден»).
+   * The head is drawn once any of its words is given.
+   */
+  readonly uiPointLabel = input<string | null>(null);
+  /** The head of this period's column in the hidden table («Тази седмица»). */
+  readonly uiValueLabel = input<string | null>(null);
+  /**
+   * The comparison period in words (`UiLineChartComparisonText`): a column
+   * of the hidden table, and part of what the keyboard's scrub says.
+   */
+  readonly uiComparisonText = input<UiLineChartComparisonText | null>(null);
+  /** The index of the point under the pointer or the keyboard; `null` when it lifts, leaves or loses focus. */
   readonly uiScrubbed = output<number | null>();
 
   private readonly scrubIndex = signal<number | null>(null);
@@ -231,6 +297,7 @@ export class UiLineChart {
     if (!this.uiScrubbable()) return;
     if (event.type === 'pointerleave' && this.scrubbing) return;
     this.scrubbing = false;
+    this.hush();
     this.setScrub(null);
   }
 
@@ -245,6 +312,7 @@ export class UiLineChart {
     const { x0, x1 } = this.scales();
     const step = count > 1 ? (x1 - x0) / (count - 1) : 1;
     const index = Math.round((at - x0) / step);
+    this.hush();
     this.setScrub(Math.min(Math.max(index, 0), count - 1));
   }
 
@@ -252,6 +320,79 @@ export class UiLineChart {
     if (index === this.scrubIndex()) return;
     this.scrubIndex.set(index);
     this.uiScrubbed.emit(index);
+  }
+
+  /**
+   * A pointer took the mark over: the keyboard's last words no longer name
+   * what is marked, so the live line is emptied rather than left stale.
+   */
+  private hush(): void {
+    if (this.readout() !== '') this.readout.set('');
+  }
+
+  /**
+   * What the keyboard's scrub says to a screen reader: the point's row of
+   * the hidden table as one line. Empty at rest and under a pointer — a
+   * drag would say every point it crosses, and its reader is the screen.
+   */
+  protected readonly readout = signal('');
+
+  /**
+   * THE KEYBOARD'S SCRUB: Left and Right walk the points from wherever the
+   * mark is (from rest, Right starts at the first point and Left at the
+   * last), Home and End jump to the ends. The arrows are the screen's own:
+   * an SVG's x does not mirror in a right-to-left page, the first point
+   * stays at the left, so Right is always the later point — mirrored keys
+   * would move the mark against the arrow.
+   */
+  protected scrubKey(event: KeyboardEvent): void {
+    if (!this.uiScrubbable()) return;
+    const last = this.uiPoints().length - 1;
+    if (last < 0) return;
+    const at = this.scrubIndex();
+    let next: number;
+    switch (event.key) {
+      case 'ArrowRight':
+        next = at === null ? 0 : Math.min(last, at + 1);
+        break;
+      case 'ArrowLeft':
+        next = at === null ? last : Math.max(0, at - 1);
+        break;
+      case 'Home':
+        next = 0;
+        break;
+      case 'End':
+        next = last;
+        break;
+      default:
+        return;
+    }
+    // Home and End would scroll the page; the arrows, a scroller around it.
+    event.preventDefault();
+    this.setScrub(next);
+    this.readout.set(this.wordsOf(next));
+  }
+
+  /** Focus gone, the point is let go — as a lifted finger lets it go. */
+  protected scrubBlur(): void {
+    if (!this.uiScrubbable()) return;
+    this.scrubbing = false;
+    this.readout.set('');
+    this.setScrub(null);
+  }
+
+  /** A point's row as one line: its name, then each column's head and figure. */
+  private wordsOf(index: number): string {
+    const { columns, rows } = this.table();
+    const row = rows.at(index);
+    if (row === undefined) return '';
+    const words = [row.name];
+    row.cells.forEach((cell, column) => {
+      if (cell === '') return;
+      const head = columns.at(column)?.label ?? '';
+      words.push(head === '' ? cell : `${head} ${cell}`);
+    });
+    return words.filter((word) => word !== '').join(', ');
   }
 
   /**
@@ -530,12 +671,43 @@ export class UiLineChart {
     return out;
   });
 
-  protected readonly rows = computed(() => {
-    const texts = this.uiValueText();
-    return this.uiPoints().map((p, i) => ({
-      label: p.label,
-      value: texts.at(i) ?? '',
-    }));
+  /**
+   * THE HIDDEN TABLE — everything the chart draws, as words: a row per
+   * point, called by its `name` (else its axis word), and a column per
+   * line a presenter worded — this period's figures, each member's
+   * (`valueText`), the comparison's (`uiComparisonText`). This period's
+   * column steps aside only where the chart draws members alone and they
+   * carry their own. The head is drawn once any of its words is given.
+   */
+  protected readonly table = computed<LineTable>(() => {
+    const points = this.uiPoints();
+    const comparison = this.uiComparisonText();
+    const members = this.uiSeries().flatMap((line): LineColumn[] =>
+      line.valueText === undefined
+        ? []
+        : [{ label: line.label ?? '', values: line.valueText }],
+    );
+    const own =
+      members.length === 0 || points.some((point) => point.value !== null);
+    const columns: readonly LineColumn[] = [
+      ...(own
+        ? [{ label: this.uiValueLabel() ?? '', values: this.uiValueText() }]
+        : []),
+      ...members,
+      ...(comparison === null ? [] : [comparison]),
+    ];
+    const corner = this.uiPointLabel() ?? '';
+    const heads = columns.map((column) => column.label);
+    return {
+      head: [corner, ...heads].some((word) => word !== '')
+        ? { corner, columns: heads }
+        : null,
+      columns,
+      rows: points.map((point, index) => ({
+        name: point.name ?? point.label,
+        cells: columns.map((column) => column.values.at(index) ?? ''),
+      })),
+    };
   });
 
   constructor() {

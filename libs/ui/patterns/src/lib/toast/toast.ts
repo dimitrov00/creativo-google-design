@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -21,19 +22,69 @@ import { UiIcon } from '@creativo/ui/icons';
 import { UiReference } from '../reference/reference';
 
 /**
+ * How the toast speaks when its sentence lands. `polite` (the default) is a
+ * receipt: a reader hears it after what it is saying (`role="status"`).
+ * `assertive` is a refusal that has to interrupt (`role="alert"`) — the
+ * same two words `ui-notice`'s `uiAnnounce` takes. There is no `off`: a
+ * toast is gone in seconds, and one a reader never heard never happened.
+ */
+export type UiToastAnnounce = 'polite' | 'assertive';
+
+/** Where typing is under way: there Ctrl+Z is the field's own undo. */
+const EDITABLE_SELECTOR =
+  'input, textarea, [contenteditable]:not([contenteditable="false"])';
+
+/**
+ * Is this the Z of Ctrl+Z? By the letter the key types, where it types a
+ * Latin one — a QWERTZ keyboard's Z is not where a QWERTY's is. On a layout
+ * that types no Latin letter (the Bulgarian ones) the key reports «я» or
+ * «з», and the place of Z on the board is what the platform's own undo
+ * goes by.
+ */
+function isUndoLetter(event: KeyboardEvent): boolean {
+  const key = event.key.toLowerCase();
+  return /^[a-z]$/.test(key) ? key === 'z' : event.code === 'KeyZ';
+}
+
+/**
  * ui-toast — a transient status line with ONE action, docked at the bottom.
  *
  * ≙ the iOS "Undo" banner and Material's snackbar, narrowed to what this app
  * needs: a sentence that says what just happened and the way back from it.
- * It is a `role="status"` region, so assistive tech announces it politely
- * and never steals focus — a toast that grabbed focus would interrupt the
- * very tap sequence it is confirming.
+ * Assistive tech announces it and it never steals focus — a toast that
+ * grabbed focus would interrupt the very tap sequence it is confirming.
+ *
+ * ### The announcement (2026-12-01)
+ * The live region is the HOST, which is on the page from the first render,
+ * empty; the sentence arrives INTO it. The region used to be the surface,
+ * created in the same breath as its sentence, and a region that appears
+ * already full is one screen readers announce unreliably — the house rule
+ * `ui-reference` states. `uiAnnounce` picks the voice: `polite`
+ * (`role="status"`) for a receipt, `assertive` (`role="alert"`) for a
+ * refusal that must interrupt. A consumer therefore keeps the element
+ * mounted and flips `uiPresented`; a toast inside an `@if` is a region
+ * born full again.
  *
  * The clock is the consumer's promise to the person: `uiDuration` (8 s by
  * default — WCAG's "enough time" floor for a one-word action) runs while
- * nobody is looking at it and PAUSES on hover or focus, so a slow thumb
- * never watches the undo vanish under it. A pause is a pause: the clock
- * resumes with what was left, not from the top.
+ * nobody is looking at it and PAUSES while a pointer is over it or focus is
+ * inside it — either one holds it, and it runs on only when both have gone
+ * — so a slow thumb never watches the undo vanish under it. A pause is a
+ * pause: the clock resumes with what was left, not from the top.
+ * `uiDuration="0"` runs no clock at all: the toast stays until it is
+ * answered, and the ring round the ✕ draws no arc.
+ *
+ * ### The way back from the keyboard (2026-12-01)
+ * The toast sits at the end of the page and never takes focus, so by Tab
+ * its one action is the whole page away and gone in eight seconds. While a
+ * toast WITH an action is up, Ctrl+Z (⌘Z) anywhere on the page runs it —
+ * the key the platform already gives "take that back" — except where
+ * typing is under way (a field's own undo is the field's) or something
+ * else has answered the key. The action says so to assistive tech
+ * (`aria-keyshortcuts`). And whoever does walk into the toast is put back
+ * where they came from: what had focus when focus entered is remembered,
+ * and gets it again after the action or the ✕, instead of focus falling
+ * off the page with the button it stood on.
  *
  * ### The dismiss, and the clock made visible (owner, 2026-09-11)
  * A ✕ at the trailing edge closes the toast at once, for whoever has read
@@ -87,21 +138,19 @@ import { UiReference } from '../reference/reference';
         #surface
         class="ui-toast__surface"
         uiMaterial="thick"
-        role="status"
-        aria-live="polite"
         [attr.data-paused]="paused() ? '' : null"
         [attr.data-leaving]="leaving() ? '' : null"
         [style.--ui-toast-duration.ms]="uiDuration()"
-        (pointerenter)="hold(true)"
-        (pointerleave)="hold(false)"
-        (focusin)="hold(true)"
-        (focusout)="hold(false)"
+        (pointerenter)="hover(true)"
+        (pointerleave)="hover(false)"
+        (focusin)="focusEntered($event)"
+        (focusout)="focusLeft($event)"
       >
         <div class="ui-toast__body">
           <span class="ui-toast__label">{{ uiLabel() }}</span>
           @if (uiReferenceValue()) {
-            <!-- The surface is the one live region: the reference's own
-                 confirmation is announced through it, never nested. -->
+            <!-- The toast's host is the one live region: the reference's
+                 own confirmation is announced through it, never nested. -->
             <ui-reference
               class="ui-toast__reference"
               [uiLabel]="uiReferenceText()"
@@ -121,6 +170,7 @@ import { UiReference } from '../reference/reference';
             class="ui-toast__action"
             uiInteractive
             uiRadius="capsule"
+            aria-keyshortcuts="Control+Z Meta+Z"
             (click)="act()"
           >
             {{ uiActionLabel() }}
@@ -129,7 +179,9 @@ import { UiReference } from '../reference/reference';
         <!-- The dismiss: the registry's ✕ inside the clock's ring. The ring
              is an inline svg on purpose — it is a countdown, not a glyph:
              it drains from full over the duration and holds with the toast.
-             The mark itself is the toast.dismiss intent, stacked over the ring. -->
+             The mark itself is the toast.dismiss intent, stacked over the ring.
+             A toast with no clock (uiDuration 0) draws the track and no arc:
+             there is no time left to show. -->
         <button
           type="button"
           class="ui-toast__dismiss"
@@ -140,14 +192,16 @@ import { UiReference } from '../reference/reference';
         >
           <svg class="ui-toast__clock" viewBox="0 0 24 24" aria-hidden="true">
             <circle class="ui-toast__clock-track" cx="12" cy="12" r="10.5" />
-            <circle
-              #ring
-              class="ui-toast__clock-left"
-              cx="12"
-              cy="12"
-              r="10.5"
-              pathLength="1"
-            />
+            @if (uiDuration() > 0) {
+              <circle
+                #ring
+                class="ui-toast__clock-left"
+                cx="12"
+                cy="12"
+                r="10.5"
+                pathLength="1"
+              />
+            }
           </svg>
           <ui-icon
             class="ui-toast__dismiss-glyph"
@@ -166,6 +220,9 @@ import { UiReference } from '../reference/reference';
   host: {
     class: 'ui-toast',
     '[attr.data-presented]': "uiPresented() ? '' : null",
+    // The live region is the host: there, and empty, before any sentence.
+    '[attr.role]': "uiAnnounce() === 'assertive' ? 'alert' : 'status'",
+    '[attr.aria-live]': 'uiAnnounce()',
   },
 })
 export class UiToast {
@@ -176,8 +233,17 @@ export class UiToast {
   readonly uiActionLabel = input('');
   /** The dismiss control's accessible name — the consumer's word, translated. */
   readonly uiDismissLabel = input.required<string>();
-  /** How long it stays while nobody is holding it, in ms. */
+  /**
+   * How long it stays while nobody is holding it, in ms. `0` = no clock: it
+   * stays until it is dismissed or its action is taken — for a sentence
+   * that must not leave by itself.
+   */
   readonly uiDuration = input(8000);
+  /**
+   * How the sentence is announced: `polite` for a receipt (`role="status"`),
+   * `assertive` for a refusal that must interrupt (`role="alert"`).
+   */
+  readonly uiAnnounce = input<UiToastAnnounce>('polite');
   /** A failed call's id, printed and copied under the sentence. `''` = none. */
   readonly uiReferenceValue = input('');
   /** The reference line as printed — the consumer's words, the id in them. */
@@ -202,7 +268,19 @@ export class UiToast {
   /** The ring's drain, script-owned so it pauses and restarts with the clock. */
   private drain: Animation | null = null;
   private exit: Animation | null = null;
+  /** The two things that hold the clock; either one does. */
+  private pointerOver = false;
+  private focusInside = false;
+  /** What had focus when focus came into the toast: where it goes back. */
+  private returnTo: HTMLElement | null = null;
+  /**
+   * The action or the ✕ has been taken for THIS message: its clock is done
+   * with, and nothing — a pointer leaving, focus handed back — starts it
+   * again. A new message starts unanswered.
+   */
+  private answered = false;
   private readonly destroyRef = inject(DestroyRef);
+  private readonly document = inject(DOCUMENT);
 
   constructor() {
     // Every presentation — and every REPLACED message — restarts the clock;
@@ -215,6 +293,7 @@ export class UiToast {
       this.uiLabel();
       this.clear();
       this.remaining = duration;
+      this.answered = false;
       if (presented) {
         this.exit?.cancel();
         this.exit = null;
@@ -233,6 +312,15 @@ export class UiToast {
       this.uiLabel();
       untracked(() => this.startDrain(ring, duration));
     });
+    // Ctrl+Z (⌘Z) is the action, for as long as a toast that has one is
+    // up. Listened for on the document and only then — a host listener
+    // would hear every key the app is ever given.
+    effect((onCleanup) => {
+      if (!this.uiPresented() || !this.uiActionLabel()) return;
+      const page = this.document;
+      page.addEventListener('keydown', this.onUndoKey);
+      onCleanup(() => page.removeEventListener('keydown', this.onUndoKey));
+    });
     this.destroyRef.onDestroy(() => {
       this.clear();
       this.drain?.cancel();
@@ -240,12 +328,51 @@ export class UiToast {
     });
   }
 
+  /** A pointer came over the toast, or left it. */
+  protected hover(over: boolean): void {
+    this.pointerOver = over;
+    this.syncHold();
+  }
+
+  /**
+   * Focus came into the toast. From OUTSIDE it, the element it came from is
+   * kept: that is where the person was, and where the action or the ✕
+   * sends them back. A move between the toast's own buttons keeps the
+   * first answer.
+   */
+  protected focusEntered(event: FocusEvent): void {
+    if (!this.focusInside) {
+      const from = event.relatedTarget;
+      const surface = this.surface()?.nativeElement;
+      this.returnTo =
+        from instanceof HTMLElement && !surface?.contains(from) ? from : null;
+    }
+    this.focusInside = true;
+    this.syncHold();
+  }
+
+  /** Focus left the toast — not merely one of its buttons for the other. */
+  protected focusLeft(event: FocusEvent): void {
+    const to = event.relatedTarget;
+    if (to instanceof Node && this.surface()?.nativeElement.contains(to)) {
+      return;
+    }
+    this.focusInside = false;
+    this.returnTo = null;
+    this.syncHold();
+  }
+
+  /** Held by a pointer OR by focus: one leaving does not release the other's hold. */
+  private syncHold(): void {
+    this.hold(this.pointerOver || this.focusInside);
+  }
+
   /**
    * Held — a pointer over it, focus inside it — the clock stops where it
    * is; released, it runs on from there. The ring on the dismiss does the
    * same through `data-paused`, so the two never drift apart.
    */
-  protected hold(held: boolean): void {
+  private hold(held: boolean): void {
     if (held === this.paused()) return;
     this.paused.set(held);
     if (held) {
@@ -255,7 +382,7 @@ export class UiToast {
       );
       this.clear();
       this.drain?.pause();
-    } else if (this.uiPresented()) {
+    } else if (this.uiPresented() && !this.answered) {
       this.arm();
       this.drain?.play();
     }
@@ -263,16 +390,57 @@ export class UiToast {
 
   protected act(): void {
     this.clear();
+    this.answered = true;
     this.uiAction.emit();
+    this.restoreFocus();
   }
 
   /** The ✕: gone now, whatever the clock said. */
   protected dismiss(): void {
     this.clear();
+    this.answered = true;
     this.uiDismissed.emit();
+    this.restoreFocus();
+  }
+
+  /**
+   * Ctrl+Z / ⌘Z while a toast with an action is up: the action. Not in a
+   * field — there the key is the field's own undo — and not when something
+   * nearer the key has already answered it. Shift makes it redo, and Alt
+   * with Ctrl is how some keyboards type a letter: neither is this.
+   */
+  private readonly onUndoKey = (event: KeyboardEvent): void => {
+    if (event.defaultPrevented || event.repeat || this.answered) return;
+    if (!(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey) {
+      return;
+    }
+    if (!isUndoLetter(event)) return;
+    const target = event.target;
+    if (target instanceof Element && target.closest(EDITABLE_SELECTOR)) return;
+    // The browser's own undo must not also run on whatever it last edited.
+    event.preventDefault();
+    this.act();
+  };
+
+  /**
+   * Focus goes back where it came from — only while it still stands in the
+   * toast (a consumer's handler that moved it has the last word) and only
+   * to something still on the page: an undo that takes its row away leaves
+   * nothing to return to. Scrolls it into view if it has left it; focus
+   * that cannot be seen is worse than a page that moved.
+   */
+  private restoreFocus(): void {
+    const surface = this.surface()?.nativeElement;
+    const target = this.returnTo;
+    this.returnTo = null;
+    if (!surface || !target?.isConnected) return;
+    if (!surface.contains(this.document.activeElement)) return;
+    target.focus();
   }
 
   private arm(): void {
+    // No clock at all: the toast stays until it is answered.
+    if (untracked(() => this.uiDuration()) <= 0) return;
     // A monotonic interval (the hold's elapsed time), not a domain clock.
     this.armedAt = performance.now();
     this.timer = setTimeout(() => {
@@ -311,6 +479,11 @@ export class UiToast {
    */
   private leave(): void {
     const surface = this.surface()?.nativeElement ?? null;
+    // Hidden by its consumer with focus still inside (no action, no ✕):
+    // the same way back, before the buttons it stands on are unmounted.
+    untracked(() => this.restoreFocus());
+    this.pointerOver = false;
+    this.focusInside = false;
     this.drain?.cancel();
     this.drain = null;
     this.paused.set(false);

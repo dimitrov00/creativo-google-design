@@ -694,4 +694,47 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
+
+  /* ── The ring over media ─────────────────────────────────────────────
+     The ring is ink, and media is dark in both themes: in the light theme
+     the ink ring was 1.06:1 on footage, so a keyboard user lost the hero's
+     own button. Anything standing on media rings in the on-media ink. */
+  [data-on-media] {
+    --sys-color-ring: var(--sys-color-on-media);
+  }
+
+  /* ── Reduced transparency, and no blur at all ────────────────────────
+     A material is a 78% fill over a blur. With the blur asked away, or not
+     drawn (no `backdrop-filter`), what is left is a see-through panel
+     whose words sit on whatever scrolls under it: the surface goes solid. */
+  @media (prefers-reduced-transparency: reduce) {
+    [data-material] {
+      --ui-material-fill: var(--sys-color-surface);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+  @supports not (
+    (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+  ) {
+    [data-material] {
+      --ui-material-fill: var(--sys-color-surface);
+    }
+  }
+
+  /* ── Forced colours (Windows High Contrast) ──────────────────────────
+     The system repaints backgrounds and drops shadows, so everything this
+     system draws with a fill or a glow is gone: a divider, a ring made of
+     `box-shadow`, a field whose focus is a border colour. Focus gets a
+     real outline in the system's own highlight, whatever the element says;
+     a divider is drawn in the system's text colour. */
+  @media (forced-colors: active) {
+    :focus-visible {
+      outline: 2px solid Highlight !important;
+      outline-offset: 2px !important;
+    }
+    .ui-divider {
+      background: CanvasText;
+    }
+  }
 }

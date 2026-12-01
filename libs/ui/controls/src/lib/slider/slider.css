@@ -1,9 +1,13 @@
 @layer sys-components {
   /* The thumb's size is the one number the drawing and the native control
-     share: the native thumb is made this wide so a finger lands where the
-     eye looks, and every position below is measured from it. */
+     share: every position below is measured from it, and the native thumb
+     is centred on the drawn one so a finger lands where the eye looks. */
   .ui-slider {
     --ui-slider-thumb: calc(var(--sys-space-unit) * 7); /* 28px */
+    /* What the native thumb measures: the 44 floor, a TARGET around the
+       drawn 28. Where an engine moves the value only from its thumb (iOS
+       Safari ignores a tap on the track), the thumb is the whole target. */
+    --ui-slider-target: var(--control-size-regular);
     --ui-slider-tint: var(--sys-color-accent);
     --ui-slider-fill: 0;
     --ui-slider-quiet: color-mix(
@@ -42,6 +46,12 @@
   .ui-slider__ticks--lit {
     color: var(--ui-slider-tint);
     clip-path: inset(0 calc((1 - var(--ui-slider-fill)) * 100%) 0 0);
+  }
+  /* Right-to-left the value grows from the right, as the thumb and the lit
+     rail already do (they are placed by logical insets). `inset()` is
+     physical, so the unlit part is cut from the left instead. */
+  .ui-slider__ticks--lit:dir(rtl) {
+    clip-path: inset(0 0 0 calc((1 - var(--ui-slider-fill)) * 100%));
   }
   .ui-slider__tick {
     inline-size: 2px;
@@ -90,13 +100,15 @@
   }
 
   /* THE NATIVE CONTROL lies over the track, unseen and in charge: it takes
-     the finger, the keys and the reader; its thumb is the drawn thumb's
-     size so the two agree on where the value is. */
+     the finger, the keys and the reader. Its thumb is the target's size, and
+     a wider thumb travels a shorter run, so the control itself reaches past
+     the track by half the difference at each end: the two thumbs' CENTRES
+     then travel the same run and agree on where the value is. */
   .ui-slider__native {
     position: absolute;
     inset-block-start: 0;
-    inset-inline: 0;
-    inline-size: 100%;
+    inset-inline: calc((var(--ui-slider-thumb) - var(--ui-slider-target)) / 2);
+    inline-size: calc(100% + var(--ui-slider-target) - var(--ui-slider-thumb));
     block-size: var(--control-size-regular);
     margin: 0;
     padding: 0;
@@ -111,16 +123,16 @@
   }
   .ui-slider__native::-webkit-slider-thumb {
     appearance: none;
-    inline-size: var(--ui-slider-thumb);
-    block-size: var(--ui-slider-thumb);
+    inline-size: var(--ui-slider-target);
+    block-size: var(--ui-slider-target);
   }
   .ui-slider__native::-moz-range-track {
     block-size: var(--control-size-regular);
     background: transparent;
   }
   .ui-slider__native::-moz-range-thumb {
-    inline-size: var(--ui-slider-thumb);
-    block-size: var(--ui-slider-thumb);
+    inline-size: var(--ui-slider-target);
+    block-size: var(--ui-slider-target);
     border: 0;
   }
   .ui-slider__native:focus {
@@ -136,9 +148,9 @@
     outline-offset: 2px;
   }
 
-  .ui-slider[data-disabled] .ui-slider__track {
-    opacity: var(--sys-opacity-disabled);
-  }
+  /* Disabled: the HOST carries the house dimming, once (`[data-disabled]`,
+     modifiers.css), over the marks with the track. The track dimmed again
+     under it and read at 0.4 of 0.4. */
 
   /* THE MARKS — `ui-mark-scale` under the track, measured on the same inner
      range the ticks use (half the thumb in at each end), on the line height

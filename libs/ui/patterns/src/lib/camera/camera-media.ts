@@ -34,3 +34,23 @@ export function isCameraRefusal(error: unknown): boolean {
       (error as { name: unknown }).name === 'SecurityError')
   );
 }
+
+/**
+ * Tells a running view that its camera went away: the device unplugged,
+ * the permission taken back in the browser's bar, the system handing the
+ * camera to something else. The track ends, and the element keeps painting
+ * its last frame — a picture that looks live and is not. `lost` is called
+ * once per track that ends; the function returned stops listening. A track
+ * the view stops itself fires no `ended`, so letting the camera go is never
+ * reported as losing it.
+ */
+export function onCameraLost(
+  stream: MediaStream,
+  lost: () => void,
+): () => void {
+  const tracks = stream.getTracks();
+  for (const track of tracks) track.addEventListener('ended', lost);
+  return () => {
+    for (const track of tracks) track.removeEventListener('ended', lost);
+  };
+}

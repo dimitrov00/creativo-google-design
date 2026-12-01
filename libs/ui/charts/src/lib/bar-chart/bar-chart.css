@@ -43,22 +43,45 @@
   }
 
   .ui-bar-chart__bar {
-    cursor: pointer;
     outline: none;
   }
 
-  /* The pointer target is the whole band or row; it paints nothing, and
-     draws the focus ring in the system's ring ink when the keyboard lands
-     on it. */
+  /* A BAR THAT CAN BE PICKED (uiPickable) is a button and says so: the
+     pointer's hand, and the one hover/press grammar below. A bar that only
+     draws promises nothing. */
+  .ui-bar-chart__bar[data-pickable] {
+    cursor: pointer;
+  }
+
+  /* The pointer target is the whole band or row; at rest it paints
+     nothing, and it draws the focus ring in the system's ring ink when the
+     keyboard lands on it. */
   .ui-bar-chart__hit {
     fill: transparent;
     stroke: none;
+    rx: var(--control-radius-subtle);
+    transition: fill var(--sys-motion-duration-regular)
+      var(--sys-motion-ease-standard);
   }
 
   .ui-bar-chart__bar:focus-visible .ui-bar-chart__hit {
     stroke: var(--sys-color-ring);
     stroke-width: var(--sys-stroke-emphasis);
-    rx: var(--control-radius-subtle);
+  }
+
+  /* THE STATE LAYER of every pressable surface (modifiers.css,
+     `uiInteractive`): the ink at the theme's hover and press alphas, over
+     the bar's whole target. Hover is a pointer's; the press is ungated, so
+     a thumb on a phone sees its tap land. */
+  @media (hover: hover) {
+    .ui-bar-chart__bar[data-pickable]:hover .ui-bar-chart__hit {
+      fill: var(--sys-state-layer-hover);
+    }
+  }
+
+  .ui-bar-chart__bar[data-pickable]:active .ui-bar-chart__hit {
+    fill: var(--sys-state-layer-press);
+    transition-duration: var(--sys-motion-duration-instant);
   }
 
   /* THE DATA END — the marks of a bar are clipped together on their own
@@ -148,11 +171,12 @@
   }
 
   /* The ticks' amounts: the line chart's words — caption, tabular, the
-     tertiary ink under the figures' secondary. */
+     secondary ink. The tertiary read 2.85:1 on white (3.36:1 in dark) at
+     11 px, under the 4.5:1 a word needs. */
   .ui-bar-chart__tick-label {
     font: var(--sys-font-caption);
     font-variant-numeric: tabular-nums;
-    fill: var(--sys-color-tertiary-label);
+    fill: var(--sys-color-secondary-label);
     text-anchor: start;
     pointer-events: none;
   }

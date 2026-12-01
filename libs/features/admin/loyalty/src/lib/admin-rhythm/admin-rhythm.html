@@ -958,6 +958,7 @@
   <ui-toast
     [uiPresented]="toast() !== null"
     [uiLabel]="toast()?.label ?? ''"
+    [uiAnnounce]="toast()?.refused ? 'assertive' : 'polite'"
     [uiActionLabel]="toast()?.undo ? t('admin.rhythm.undo') : ''"
     [uiDismissLabel]="t('staff.day.undo.dismiss')"
     data-testid="admin-rhythm-toast"

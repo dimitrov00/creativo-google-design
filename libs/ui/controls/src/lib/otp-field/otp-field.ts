@@ -21,6 +21,14 @@ type UiOtpSlotState = 'active' | 'filled' | 'idle';
  * one onward (no `maxlength` attribute: browsers would truncate the paste
  * to one character before we ever saw it).
  *
+ * One keystroke is one digit, in the slot it was typed in: a slot's digit is
+ * selected whenever the slot takes focus or a tap, so typing REPLACES it,
+ * and a keystroke that still lands beside the digit (the caret was moved
+ * with an arrow key) replaces it too instead of spilling into the next slot.
+ *
+ * The slots are one group: `uiLabel` names it («Код от имейла»), and each
+ * slot says which digit it is through `uiSlotLabel`.
+ *
  * @uiPurpose The one-time code: a fixed run of single-digit slots that takes a
  *   paste or the keyboard's code suggestion.
  * @uiSwiftUI `TextField` with `.textContentType(.oneTimeCode)`
@@ -43,9 +51,11 @@ type UiOtpSlotState = 'active' | 'filled' | 'idle';
         (input)="onInput(i, $event)"
         (paste)="onPaste(i, $event)"
         (keydown)="onKeydown(i, $event)"
-        (focus)="focusedIndex.set(i)"
+        (focus)="onFocus(i, $event)"
+        (click)="selectDigit($event)"
         (blur)="onBlur(i)"
-        [attr.aria-label]="'Digit ' + (i + 1)"
+        [attr.aria-label]="slotLabel(i)"
+        [attr.aria-invalid]="uiInvalid() ? true : null"
       />
     }
   `,
@@ -57,6 +67,8 @@ type UiOtpSlotState = 'active' | 'filled' | 'idle';
   encapsulation: ViewEncapsulation.None,
   host: {
     class: 'ui-otp-field',
+    role: 'group',
+    '[attr.aria-label]': 'uiLabel()',
     '[attr.data-invalid]': 'uiInvalid() ? "" : null',
     '[attr.data-disabled]': 'uiDisabled() ? "" : null',
     '[attr.data-accepted]': 'uiAccepted() ? "" : null',
@@ -65,7 +77,24 @@ type UiOtpSlotState = 'active' | 'filled' | 'idle';
 export class UiOtpField {
   readonly uiLength = input(6);
   readonly value = model('');
+  /**
+   * The code was refused. The host carries the styling hook and every slot
+   * says `aria-invalid`, since the slots are what a screen reader lands on.
+   */
   readonly uiInvalid = input(false);
+  /**
+   * The group's accessible name: what the code is («Код от имейла»). Leave
+   * it out only when the owner names the host itself with `aria-labelledby`.
+   */
+  readonly uiLabel = input<string | null>(null);
+  /**
+   * What each slot is called. A word is followed by the slot's position
+   * («Цифра» reads «Цифра 1»); a function gets the position, counted from
+   * one, and the length, for a language that orders the words differently.
+   */
+  readonly uiSlotLabel = input<
+    string | ((position: number, length: number) => string)
+  >('Digit');
   /** Locks every slot (e.g. the auth flow's auto-verify "checking" state). */
   readonly uiDisabled = input(false);
   /**
@@ -92,9 +121,33 @@ export class UiOtpField {
     return this.charAt(i) !== '' ? 'filled' : 'idle';
   }
 
+  protected slotLabel(i: number): string {
+    const label = this.uiSlotLabel();
+    return typeof label === 'function'
+      ? label(i + 1, this.uiLength())
+      : `${label} ${i + 1}`;
+  }
+
+  protected onFocus(i: number, event: FocusEvent): void {
+    this.focusedIndex.set(i);
+    this.selectDigit(event);
+  }
+
+  /**
+   * Selects the slot's digit, so the next keystroke replaces it. On focus,
+   * and again on a tap: a pointer places its caret after the focus event and
+   * would leave it beside the digit.
+   */
+  protected selectDigit(event: Event): void {
+    const inputEl = event.target as HTMLInputElement;
+    inputEl.setSelectionRange(0, inputEl.value.length);
+  }
+
   protected onInput(i: number, event: Event): void {
     const inputEl = event.target as HTMLInputElement;
-    const raw = inputEl.value;
+    const previous = this.charAt(i);
+    const typed = typedBeside(previous, inputEl.value, event);
+    const raw = typed ?? inputEl.value;
     if (raw.length > 1) {
       // Autofill / programmatic multi-char entry — distribute like a paste.
       this.fillFrom(i, raw, inputEl);
@@ -105,13 +158,19 @@ export class UiOtpField {
       // Digits only — `inputmode`/`pattern` shape the mobile keyboard but
       // do NOT block hardware-keyboard letters; the paste path already
       // strips non-digits, this closes the single-keystroke hole.
-      inputEl.value = this.charAt(i);
+      inputEl.value = previous;
       return;
     }
     const chars = this.value().split('');
     // eslint-disable-next-line security/detect-object-injection -- `i` is a numeric loop index derived from `indices()`, never external input.
     chars[i] = char;
     this.value.set(chars.join(''));
+    if (typed !== null) {
+      // The slot still shows both characters, and the binding rewrites it
+      // only when the digit changed: the same digit typed again would stay
+      // doubled.
+      inputEl.value = char;
+    }
 
     if (char && i < this.uiLength() - 1) {
       this.focusSlot(inputEl, i + 1);
@@ -178,4 +237,29 @@ export class UiOtpField {
     // eslint-disable-next-line security/detect-object-injection -- `index` is a numeric slot offset, never external input.
     slots?.[index]?.focus();
   }
+}
+
+/**
+ * The one character a keystroke added to a slot that already held
+ * `previous`, or `null` when what arrived is not that.
+ *
+ * A filled slot whose caret was moved off the selection receives its old
+ * digit and the new one together («4» typed after «7» reads «74»). Read as a
+ * two-digit code that would be written across this slot and the next, and
+ * the neighbour's digit would be lost. The event says what was typed where
+ * the engine reports it; otherwise the new character is the one that is not
+ * the old digit. Two characters that do not hold the old digit replaced it
+ * together: that is a short code, and it is distributed.
+ */
+function typedBeside(
+  previous: string,
+  raw: string,
+  event: Event,
+): string | null {
+  if (previous === '' || raw.length !== 2) return null;
+  const data = event instanceof InputEvent ? event.data : null;
+  if (data !== null) return data.length === 1 ? data : null;
+  if (raw.startsWith(previous)) return raw.slice(1);
+  if (raw.endsWith(previous)) return raw.slice(0, 1);
+  return null;
 }

@@ -1,5 +1,10 @@
 @layer sys-components {
   .ui-count-stepper {
+    /* What the small rung lacks of the 44 floor, either side. */
+    --ui-count-stepper-slop: calc(
+      (var(--control-size-regular) - var(--control-size-small)) / 2
+    );
+
     display: inline-flex;
     flex-shrink: 0;
   }
@@ -27,8 +32,29 @@
       color var(--sys-motion-duration-regular) var(--sys-motion-ease-standard);
   }
 
-  .ui-count-stepper__add:hover:not(:disabled),
-  .ui-count-stepper__add:active {
+  /* The 44 floor is a TARGET, never paint: the square shows the small rung
+     and answers a tap on the slop around it. */
+  .ui-count-stepper__add::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--ui-count-stepper-slop) * -1);
+  }
+
+  /* Hover is a pointer's; the ungated `:active` is the same tint for a tap
+     on a phone. Neither answers during the ✓ beat: the square only claims
+     `aria-disabled` then (it keeps the focus), so the gate reads the beat's
+     own hook. */
+  @media (hover: hover) {
+    .ui-count-stepper__add:hover:not([data-added]) {
+      background: color-mix(
+        in srgb,
+        currentColor var(--sys-alpha-press),
+        transparent
+      );
+    }
+  }
+
+  .ui-count-stepper__add:active:not([data-added]) {
     background: color-mix(
       in srgb,
       currentColor var(--sys-alpha-press),
@@ -90,8 +116,16 @@
      count and the `−` slide out to the leading side under a clip that
      grows from the trailing edge, a beat behind. `@starting-style` gives
      the first frame; a browser without it swaps, as before. */
+  /* At rest the clip stands the slop OUTSIDE the capsule on every side. A
+     clip cuts what a pointer can reach as well as what is painted, and at
+     the capsule's own edge it cut the halves' targets below and the focus
+     ring around them. The capsule paints nothing out there, so it looks as
+     it did. */
   .ui-count-stepper__group {
-    clip-path: inset(0 round var(--control-radius-capsule));
+    clip-path: inset(
+      calc(var(--ui-count-stepper-slop) * -1) round
+        var(--control-radius-capsule)
+    );
     transition: clip-path var(--sys-motion-duration-deliberate)
       var(--sys-motion-ease-emphasized);
   }
@@ -121,6 +155,7 @@
   }
 
   .ui-count-stepper__step {
+    position: relative;
     display: grid;
     place-items: center;
     inline-size: var(--control-size-small);
@@ -133,7 +168,25 @@
     cursor: pointer;
   }
 
-  .ui-count-stepper__step:hover:not(:disabled),
+  /* Each half answers across the 44 floor on the block axis, inside the
+     group's widened clip. Not on the inline one: the count stands between
+     the halves and their targets must not meet over it. */
+  .ui-count-stepper__step::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--ui-count-stepper-slop) * -1) 0;
+  }
+
+  @media (hover: hover) {
+    .ui-count-stepper__step:hover:not(:disabled) {
+      background: color-mix(
+        in srgb,
+        currentColor var(--sys-alpha-press),
+        transparent
+      );
+    }
+  }
+
   .ui-count-stepper__step:active:not(:disabled) {
     background: color-mix(
       in srgb,
@@ -143,7 +196,7 @@
   }
 
   .ui-count-stepper__step:disabled {
-    opacity: 0.4;
+    opacity: var(--sys-opacity-disabled);
     cursor: default;
   }
 

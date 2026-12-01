@@ -311,6 +311,23 @@ describe('UiStreakTrack', () => {
     );
   });
 
+  it('draws a new link in from the run on either side: from the left, and from the right in a right-to-left page', () => {
+    // `transform-origin` is physical; the period before stands on the
+    // right in a right-to-left track, so the link grows from there.
+    const flat = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ');
+    const body = (selector: string) => {
+      const at = flat.indexOf(`${selector} {`);
+      if (at < 0) throw new Error(`streak-track.css has no "${selector}" rule`);
+      return flat.slice(at, flat.indexOf('}', at));
+    };
+    expect(body('.ui-streak-track__period[data-connector]::before')).toContain(
+      'transform-origin: left center;',
+    );
+    expect(
+      body('.ui-streak-track__period[data-connector]:dir(rtl)::before'),
+    ).toContain('transform-origin: right center;');
+  });
+
   it('tints with the accent, the secondary ink when frozen, and never paints a miss red', () => {
     const root = /\.ui-streak-track\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
     expect(root).toContain('--ui-streak-tint: var(--sys-color-accent);');

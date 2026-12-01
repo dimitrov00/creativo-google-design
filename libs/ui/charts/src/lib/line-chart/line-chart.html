@@ -6,11 +6,14 @@
   [attr.viewBox]="viewBox()"
   [attr.data-scrubbable]="uiScrubbable() ? '' : null"
   [attr.data-scrubbing]="scrub() === null ? null : ''"
+  [attr.tabindex]="uiScrubbable() ? 0 : null"
   (pointerdown)="scrubStart($event)"
   (pointermove)="scrubMove($event)"
   (pointerup)="scrubEnd($event)"
   (pointercancel)="scrubEnd($event)"
   (pointerleave)="scrubEnd($event)"
+  (keydown)="scrubKey($event)"
+  (blur)="scrubBlur()"
 >
   <!-- THE GRID: a dotted rule at each round value, a faint guide up from
        each named day — every line marks something the reader can read. -->
@@ -150,7 +153,14 @@
   </text>
   }
 </svg>
-@if (rows().length > 0) {
+@if (uiScrubbable()) {
+<!-- THE KEYBOARD'S READOUT: the point the arrows rest on, said once and
+     politely. It stands from the start — a live region made together with
+     its first words is not announced — and stays empty under a pointer. -->
+<span uiVisuallyHidden class="ui-line-chart__readout" aria-live="polite"
+  >{{ readout() }}</span
+>
+} @if (table().rows.length > 0) {
 <!-- The hidden table sits in a hidden 1px box: a table treats its own
      width as a minimum, so on the table itself the recipe would stretch
      to the caption and push the page sideways. -->
@@ -159,11 +169,28 @@
     <caption>
       {{ uiLabel() }}
     </caption>
-    <tbody>
-      @for (row of rows(); track $index) {
+    @if (table().head; as head) {
+    <thead>
       <tr>
-        <th scope="row">{{ row.label }}</th>
-        <td>{{ row.value }}</td>
+        <!-- A corner without a word is a plain cell: an empty header
+             would be announced as one. -->
+        @if (head.corner) {
+        <th scope="col">{{ head.corner }}</th>
+        } @else {
+        <td></td>
+        } @for (word of head.columns; track $index) {
+        <th scope="col">{{ word }}</th>
+        }
+      </tr>
+    </thead>
+    }
+    <tbody>
+      @for (row of table().rows; track $index) {
+      <tr>
+        <th scope="row">{{ row.name }}</th>
+        @for (cell of row.cells; track $index) {
+        <td>{{ cell }}</td>
+        }
       </tr>
       }
     </tbody>

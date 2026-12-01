@@ -121,6 +121,29 @@
     border-radius: var(--control-radius-prominent);
   }
 
+  /* A FOCUSED ROW PAINTS ABOVE THE ROW AFTER IT. The ring is 2 wide at 2
+     off the row, the seam between rows is 2: the ring's lower stroke lies
+     over the next row's first two pixels, and that row — opaque, positioned
+     like every interactive row, and later in the document — painted over
+     it, so the ring showed on three sides. One step up while focused, as
+     the section header's action takes for the same reason; a row is a flex
+     item of the run, so the step holds for a static row and a wrapped one
+     too.
+
+     The step is the RUN's own business: while a row is focused the run is
+     its own stacking context, so `1` orders that row among its neighbours
+     and nowhere else. Without it the row would also step level with
+     whatever on the page sits at 1 — a pinned section heading is exactly
+     that, and comes first in the document — and a focused row scrolled
+     under the heading would have slid OVER its band instead. Only while
+     focused, so a run at rest stacks as it always has. */
+  .ui-list-group:has(.ui-list-row:focus-visible) {
+    isolation: isolate;
+  }
+  .ui-list-group .ui-list-row:focus-visible {
+    z-index: 1;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .ui-list-group > .ui-list-row,
     .ui-list-group > :not(.ui-list-row) > .ui-list-row {

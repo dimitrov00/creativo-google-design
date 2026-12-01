@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
@@ -270,5 +272,34 @@ describe('UiAmountField as a whole count', () => {
       new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
     );
     expect(fixture.componentInstance.submits).toBe(1);
+  });
+});
+
+/*
+ * THE PLACEHOLDER, READ FROM THE STYLESHEET (jsdom resolves no tokens).
+ */
+describe('amount-field.css', () => {
+  const css = readFileSync(resolve(__dirname, 'amount-field.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\(\s/g, '(')
+    .replace(/\s\)/g, ')');
+
+  function rule(selector: string): string {
+    const start = css.indexOf(`${selector} {`);
+    if (start < 0) throw new Error(`no rule «${selector}» in amount-field.css`);
+    return css
+      .slice(css.indexOf('{', start) + 1, css.indexOf('}', start))
+      .trim();
+  }
+
+  it('writes the placeholder in the secondary ink, apart from a typed sum', () => {
+    expect(rule('.ui-amount-field__native::placeholder')).toBe(
+      'color: var(--sys-color-secondary-label); opacity: 1;',
+    );
+    // The typed figure is the figure box's own ink, the primary one.
+    expect(rule('.ui-amount-field__figure')).toContain(
+      'color: var(--sys-color-foreground);',
+    );
   });
 });

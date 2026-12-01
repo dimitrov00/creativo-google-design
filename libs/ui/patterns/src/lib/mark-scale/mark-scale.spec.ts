@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
@@ -150,5 +152,44 @@ describe('UiMarkScale', () => {
     fixture.componentInstance.gap.set(0);
     fixture.detectChanges();
     expect(marks()).toHaveLength(4);
+  });
+});
+
+/*
+ * THE PLACEMENT, READ FROM THE STYLESHEET. jsdom lays nothing out, so the
+ * one rule that puts a word under its point is held where it is written.
+ */
+describe('mark-scale.css', () => {
+  const css = readFileSync(resolve(__dirname, 'mark-scale.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ');
+
+  /** The declarations of the rule whose selector is EXACTLY `selector`. */
+  function rule(selector: string): string {
+    const found = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(
+      ([, candidate]) => candidate?.trim() === selector,
+    );
+    if (found.length !== 1) {
+      throw new Error(`mark-scale.css has ${found.length} "${selector}" rules`);
+    }
+    return found[0]?.[2] ?? '';
+  }
+
+  it('starts a word at its ratio along the scale and steps it back by that share of its own width', () => {
+    const mark = rule('.ui-mark-scale__mark');
+    expect(mark).toContain(
+      'margin-inline-start: calc(var(--ui-mark-scale-ratio, 0) * 100%);',
+    );
+    expect(mark).toContain(
+      'translate: calc(var(--ui-mark-scale-ratio, 0) * -100%) 0;',
+    );
+  });
+
+  it('steps back the other way in a right-to-left page, where the scale starts on the right', () => {
+    // The margin is logical and `translate` is not: without the twin every
+    // word past the start hung off its point, towards the far end.
+    expect(rule('.ui-mark-scale__mark:dir(rtl)')).toContain(
+      'translate: calc(var(--ui-mark-scale-ratio, 0) * 100%) 0;',
+    );
   });
 });

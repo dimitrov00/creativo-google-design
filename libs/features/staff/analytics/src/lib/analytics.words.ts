@@ -164,6 +164,13 @@ export interface AnalyticsWords {
     readonly average: (value: string) => string;
     /** «предходен период» — the grey line. */
     readonly comparison: string;
+    /**
+     * «този период» — the head of this period's column in the table a
+     * screen reader reads in the chart's place.
+     */
+    readonly period: string;
+    /** «Ден» · «Месец» — what a row of that table is, by the period's grain. */
+    readonly point: { readonly day: string; readonly month: string };
     /** «Работното време по дни» — the stacked bars. */
     readonly timeBars: string;
     /** «Свободни часове по дни» — the open-hours card's bars. */
@@ -201,6 +208,10 @@ export interface AnalyticsWords {
     readonly missing: string;
     /** «предходен период» — the grey outline. */
     readonly comparison: string;
+    /** «Показател» — the head of the axes' column in the radar's table. */
+    readonly measure: string;
+    /** «този период» — the head of the values' column. */
+    readonly period: string;
     /** «Отвори {{name}}» — a radar's accessible action. */
     readonly open: (name: string) => string;
   };
@@ -580,6 +591,8 @@ export function analyticsWordsOf(
       line: t('charts.line'),
       average: (value) => t('charts.average', { value }),
       comparison: t('charts.comparison'),
+      period: t('charts.period'),
+      point: { day: t('charts.point.day'), month: t('charts.point.month') },
       timeBars: t('charts.timeBars'),
       ahead: t('charts.ahead'),
       services: t('charts.services'),
@@ -608,6 +621,8 @@ export function analyticsWordsOf(
       },
       missing: t('radars.missing'),
       comparison: t('radars.comparison'),
+      measure: t('radars.measure'),
+      period: t('radars.period'),
       open: (name) => t('radars.open', { name }),
     },
     origins: {

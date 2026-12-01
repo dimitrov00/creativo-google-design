@@ -184,6 +184,13 @@
    * stylesheet loaded last would otherwise decide. A COUPON CARD in a menu
    * (2026-09-16) is its own surface the same way: the item grammar stands
    * down, and the card keeps its ticket, its ring and its state layer.
+   *
+   * THE ROW IS 44 — the regular rung, HIG's menu row — and the rows stack at
+   * that pitch with nothing between them, so the target needs no slop. A row
+   * MEASURED while its surface is closed or still arriving reads 167 × 40:
+   * that is this 182 × 44 box seen through the surface's `scale(0.92)`
+   * (an audit read it so, 2026-12-01, in a view that had stalled the
+   * entrance). The figure to trust is the layout's, not the rect's.
    */
   .ui-menu__item:not(.ui-list-row, .ui-coupon-card) {
     display: flex;
@@ -251,9 +258,13 @@
   }
 
   /* The card draws its ring inside its notched mask; an outline here would
-     be cut away with the notches. */
+     be cut away with the notches. The ring is the house's one — ink, not a
+     hue: the accent it used to be reads 3.04:1 on a white surface and less
+     on a picker's grey segment or its accent-washed pick, and the ring
+     token is the ink in both themes. Inset, because the surface clips what
+     it scrolls. */
   .ui-menu__item:not(.ui-coupon-card):focus-visible {
-    outline: var(--sys-focus-ring-width) solid var(--sys-color-accent);
+    outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);
     outline-offset: -2px;
   }
 

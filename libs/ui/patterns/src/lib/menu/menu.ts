@@ -62,7 +62,9 @@ export class UiMenuTrigger {
 /**
  * One action inside a `ui-menu`. A `button` or an `a`, or a `label` when
  * the action is "open a file picker" (the label form is the only way to
- * reach a hidden `<input type="file">` without scripting a click).
+ * reach a hidden `<input type="file">` without scripting a click). A label
+ * has no keyboard activation of its own, so the menu gives it one: Enter or
+ * Space on a focused item that is neither a button nor a link clicks it.
  *
  * @uiPartOf ui-menu
  * @uiPurpose One action of the menu, on a button, a link or a file-picker
@@ -825,12 +827,58 @@ export class UiMenu {
    * Pointer users see no ring — the items style `:focus-visible` only.
    * `preventScroll`: the surface is already where it should be, and a
    * focus that scrolls "into view" scrolled the sheet under the menu.
+   *
+   * `reveal` is for a move made with a KEY. A menu taller than its room
+   * scrolls (menu.css caps it), and `preventScroll` alone left the arrow
+   * keys walking focus onto rows nobody could see. The opening focus never
+   * reveals: the first row is where the surface already is.
    */
-  private focusItem(index: number): void {
+  private focusItem(index: number, reveal = false): void {
     const items = this.items();
     if (items.length === 0) return;
     const wrapped = (index + items.length) % items.length;
-    items[wrapped]?.focus({ preventScroll: true });
+    const item = items.at(wrapped);
+    if (!item) return;
+    item.focus({ preventScroll: true });
+    if (reveal) this.revealItem(item);
+  }
+
+  /**
+   * Scrolls the SURFACE, and nothing else, until the item is whole inside
+   * it. Never `scrollIntoView`: that scrolls every scroller up the tree,
+   * and where the surface could not be raised into the top layer those are
+   * the sheet and the page behind the menu.
+   *
+   * The item is kept clear of the surface's own padding, so the row's ring
+   * is whole and the first and last rows come to rest where they stand in
+   * an unscrolled menu — the browser clamps the figure at both ends.
+   */
+  private revealItem(item: HTMLElement): void {
+    const surface = this.surface().nativeElement;
+    const box = surface.getBoundingClientRect();
+    const row = item.getBoundingClientRect();
+    const style = getComputedStyle(surface);
+    // The entrance scales the surface, and a rect is measured through that
+    // scale while `scrollTop` is not: a distance is taken back to layout
+    // pixels before it is scrolled by.
+    const scale =
+      box.height > 0 && surface.offsetHeight > 0
+        ? surface.offsetHeight / box.height
+        : 1;
+    const top =
+      box.top +
+      (surface.clientTop + (Number.parseFloat(style.paddingTop) || 0)) / scale;
+    const bottom =
+      box.top +
+      (surface.clientTop +
+        surface.clientHeight -
+        (Number.parseFloat(style.paddingBottom) || 0)) /
+        scale;
+    if (row.top < top) {
+      surface.scrollTop -= (top - row.top) * scale;
+    } else if (row.bottom > bottom) {
+      surface.scrollTop += (row.bottom - bottom) * scale;
+    }
   }
 
   private activeIndex(): number {
@@ -854,19 +902,23 @@ export class UiMenu {
     switch (event.key) {
       case 'ArrowDown':
         event.preventDefault();
-        this.focusItem(this.activeIndex() + 1);
+        this.focusItem(this.activeIndex() + 1, true);
         return;
       case 'ArrowUp':
         event.preventDefault();
-        this.focusItem(this.activeIndex() - 1);
+        this.focusItem(this.activeIndex() - 1, true);
         return;
       case 'Home':
         event.preventDefault();
-        this.focusItem(0);
+        this.focusItem(0, true);
         return;
       case 'End':
         event.preventDefault();
-        this.focusItem(this.items().length - 1);
+        this.focusItem(this.items().length - 1, true);
+        return;
+      case 'Enter':
+      case ' ':
+        this.activateFocused(event);
         return;
       case 'Tab':
         // Tabbing out light-dismisses (APG) — the focus move itself is the
@@ -876,6 +928,29 @@ export class UiMenu {
       default:
         return;
     }
+  }
+
+  /**
+   * Enter or Space on the focused item. A `button` and a link answer the
+   * keys themselves, and are left to. A `label` item — the file picker's,
+   * the only way to a hidden `<input type="file">` — answers neither: it is
+   * focusable here only because the menu made it so (`tabindex="-1"`), and
+   * the platform gives a focused label no activation of its own. The key
+   * is turned into the click the label does answer, which opens its input
+   * and, like any item's click, closes the menu.
+   */
+  private activateFocused(event: KeyboardEvent): void {
+    // An item that answered the key itself has had its say.
+    if (event.defaultPrevented) return;
+    // No item holds focus (it stands inside one, or on the surface): −1,
+    // which `at` would read as the last item.
+    const index = this.activeIndex();
+    const item = index < 0 ? undefined : this.items().at(index);
+    if (!item || item.matches('button, a[href]')) return;
+    if (item.getAttribute('aria-disabled') === 'true') return;
+    // Space would otherwise scroll the surface under the item.
+    event.preventDefault();
+    item.click();
   }
 
   /**

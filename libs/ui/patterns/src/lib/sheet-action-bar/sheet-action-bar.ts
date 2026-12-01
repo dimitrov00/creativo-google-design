@@ -39,12 +39,13 @@ import {
  * Reveal is presentation-only here — the OWNER decides visibility. The
  * landing sheets keep the bar always-on (`[uiVisible]="true"`) so it rides
  * the sheet's own entrance/exit; a scroll-driven reveal remains possible.
- * An owner that hides the bar WHILE its sheet is interactive must also
- * disable projected controls' tabbing
- * (`[attr.tabindex]="visible ? null : -1"`), since projected content is
- * outside this component's reach; owners whose closed sheet is
- * `visibility: hidden` (the landing sheets' closed-state contract) need no
- * gating for the closed state.
+ * A bar that is not visible is `inert`: the stylesheet only fades it out
+ * and takes its pointer events, which left its projected buttons in the
+ * tab order and in a screen reader's path — focus could land on a control
+ * nobody could see. `inert` takes the whole subtree out of both at once,
+ * projected content included, so an owner gates nothing itself and the bar
+ * carries no `aria-hidden` (which hid the buttons from a reader and still
+ * let Tab reach them).
  *
  * ### `uiAnchor` — where the bar finds its bottom edge
  * `overlay` (default) is the bar as the SHEET's own overlay: absolutely
@@ -95,11 +96,14 @@ export type UiSheetActionBarAnchor = 'overlay' | 'scroll';
   host: {
     class: 'ui-sheet-action-bar',
     '[attr.data-visible]': "uiVisible() ? '' : null",
-    '[attr.aria-hidden]': "uiVisible() ? null : 'true'",
+    // Out of the tab order and out of a reader's path while hidden — the
+    // stylesheet's opacity and pointer-events take neither.
+    '[attr.inert]': "uiVisible() ? null : ''",
     '[attr.data-anchor]': "uiAnchor() === 'overlay' ? null : uiAnchor()",
   },
 })
 export class UiSheetActionBar {
+  /** Whether the bar shows. Hidden, it is `inert`: its controls take no focus and are not read. */
   readonly uiVisible = input(false);
   readonly uiAnchor = input<UiSheetActionBarAnchor>('overlay');
 }

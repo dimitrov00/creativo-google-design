@@ -18,7 +18,11 @@
     inline-size: var(--ui-check-size);
     block-size: var(--ui-check-size);
     border-radius: 50%;
-    box-shadow: inset 0 0 0 1.5px var(--sys-color-tertiary-label);
+    /* The ring is the whole of an empty box: nothing else says "this can
+       be chosen", so it owes 3:1 against the card (WCAG 1.4.11). The
+       tertiary ink it was drawn in reads 2.66:1 on the grouped fill in
+       light and 2.91 in dark; the secondary reads 5.36 and 4.62. */
+    box-shadow: inset 0 0 0 1.5px var(--sys-color-secondary-label);
     transition: box-shadow var(--sys-motion-duration-regular)
       var(--sys-motion-ease-standard);
   }
@@ -86,7 +90,9 @@
     transition-delay: calc(80ms + var(--ui-check-order, 0) * 40ms);
   }
 
-  /* Nothing chosen where something must be: the rings take the red. */
+  /* Nothing chosen where something must be: the rings take the red. The
+     red is the look alone — each box says `aria-invalid` from the same
+     input (check-list.ts), so the state is not carried by a colour. */
   .ui-check-list[data-invalid] .ui-check-list__mark[data-state='OFF'] {
     box-shadow: inset 0 0 0 1.5px var(--sys-color-destructive);
   }

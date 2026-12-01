@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -125,5 +127,57 @@ describe('ui-check-list', () => {
     tap('a');
     tap('all');
     expect(fixture.componentInstance.picks).toEqual([]);
+  });
+
+  /*
+   * INVALID IS SAID, NOT ONLY PAINTED (2026-12-01). `data-invalid` on the
+   * host is the red rings' hook and means nothing to assistive tech; every
+   * box carries `aria-invalid` from the same input, and drops it with it.
+   */
+  it('says invalid on every box while it is, from the one input, and nothing once it is not', () => {
+    const boxes = () =>
+      Array.from(host.querySelectorAll('[role="checkbox"]'), (each) =>
+        each.getAttribute('aria-invalid'),
+      );
+    expect(boxes()).toEqual([null, null, null, null]);
+
+    fixture.componentInstance.invalid.set(true);
+    fixture.detectChanges();
+    expect(
+      host.querySelector('ui-check-list')?.hasAttribute('data-invalid'),
+    ).toBe(true);
+    expect(boxes()).toEqual(['true', 'true', 'true', 'true']);
+
+    fixture.componentInstance.invalid.set(false);
+    fixture.detectChanges();
+    expect(boxes()).toEqual([null, null, null, null]);
+  });
+});
+
+/*
+ * THE EMPTY RING, READ FROM THE STYLESHEET (2026-12-01). The ring is all
+ * there is of an unchecked box, so it owes 3:1 on the card: the tertiary
+ * ink it was drawn in reads 2.66:1 (light) and 2.91 (dark) on the grouped
+ * fill, the secondary 5.36 and 4.62.
+ */
+describe('check-list.css', () => {
+  let css = '';
+  const rule = (selector: string): string => {
+    const start = css.indexOf(`${selector} {`);
+    if (start < 0) throw new Error(`check-list.css has no «${selector}» rule`);
+    return css.slice(css.indexOf('{', start) + 1, css.indexOf('}', start));
+  };
+
+  beforeEach(() => {
+    css = readFileSync(resolve(__dirname, 'check-list.css'), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ');
+  });
+
+  it('draws the empty ring in the secondary ink, never the tertiary', () => {
+    expect(rule('.ui-check-list__mark')).toContain(
+      'box-shadow: inset 0 0 0 1.5px var(--sys-color-secondary-label);',
+    );
+    expect(css).not.toContain('--sys-color-tertiary-label');
   });
 });

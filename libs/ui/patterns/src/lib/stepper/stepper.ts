@@ -33,7 +33,10 @@ export type UiStepperSegmentState = 'done' | 'current' | 'upcoming';
  *
  * A11y: the host is a `role="progressbar"` over the step ordinals
  * (`aria-valuemin` 1 … `aria-valuemax` steps, `aria-valuenow` current);
- * the visual segments and caption are presentational.
+ * the visual segments and caption are presentational. The value is also
+ * said in words (`aria-valuetext`, the same label): left to the three
+ * numbers a screen reader works out a percentage, and step 1 of 3 was read
+ * as «0 %» — nothing done — on the first screen of the journey.
  *
  * ```html
  * <ui-stepper
@@ -76,6 +79,8 @@ export type UiStepperSegmentState = 'done' | 'current' | 'upcoming';
     'aria-valuemin': '1',
     '[attr.aria-valuemax]': 'uiSteps()',
     '[attr.aria-valuenow]': 'clampedCurrent()',
+    // In words: without it the ordinals are read as a percentage.
+    '[attr.aria-valuetext]': 'accessibleLabel()',
     '[attr.aria-label]': 'accessibleLabel()',
   },
 })

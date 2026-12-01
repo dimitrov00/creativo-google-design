@@ -31,6 +31,12 @@ let nextUnitId = 0;
  * Focus is drawn on the whole field, the way the time field draws it, so
  * the three fields of a sheet wear one ring.
  *
+ * THE WHOLE FIELD TAKES THE TAP, not the digits alone: the figure and its
+ * unit sit in a `<label>` around the native input, so a tap on the unit, or
+ * on the pill's padding beside either, lands in the input. Everything the
+ * label holds besides the input is `aria-hidden`, so it adds no words to the
+ * name: `uiLabel` or the owner's `<label for>` still names the field alone.
+ *
  * @uiPurpose A typed figure with its unit beside it, such as 30 min or 10,00
  *   €.
  * @uiSwiftUI `TextField(_:value:format:)`
@@ -41,30 +47,32 @@ let nextUnitId = 0;
 @Component({
   selector: 'ui-unit-field',
   template: `
-    <span class="ui-unit-field__sizer" aria-hidden="true">{{
-      uiValue() || uiPlaceholder()
-    }}</span>
-    <input
-      #native
-      class="ui-unit-field__native"
-      [type]="uiType()"
-      [attr.inputmode]="uiInputMode()"
-      [value]="uiValue()"
-      [attr.placeholder]="uiPlaceholder() || null"
-      [attr.id]="uiId()"
-      [attr.min]="uiMin()"
-      [attr.step]="uiStep()"
-      [attr.aria-label]="uiLabel()"
-      [attr.aria-describedby]="uiUnit() ? unitId : null"
-      [attr.data-testid]="uiTestId()"
-      (input)="uiInput.emit(native.value)"
-      (change)="commit(native)"
-    />
-    @if (uiUnit()) {
-      <span class="ui-unit-field__unit" [id]="unitId" aria-hidden="true">{{
-        uiUnit()
+    <label class="ui-unit-field__label">
+      <span class="ui-unit-field__sizer" aria-hidden="true">{{
+        uiValue() || uiPlaceholder()
       }}</span>
-    }
+      <input
+        #native
+        class="ui-unit-field__native"
+        [type]="uiType()"
+        [attr.inputmode]="uiInputMode()"
+        [value]="uiValue()"
+        [attr.placeholder]="uiPlaceholder() || null"
+        [attr.id]="uiId()"
+        [attr.min]="uiMin()"
+        [attr.step]="uiStep()"
+        [attr.aria-label]="uiLabel()"
+        [attr.aria-describedby]="uiUnit() ? unitId : null"
+        [attr.data-testid]="uiTestId()"
+        (input)="uiInput.emit(native.value)"
+        (change)="commit(native)"
+      />
+      @if (uiUnit()) {
+        <span class="ui-unit-field__unit" [id]="unitId" aria-hidden="true">{{
+          uiUnit()
+        }}</span>
+      }
+    </label>
   `,
   styleUrl: './unit-field.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -92,6 +100,12 @@ export class UiUnitField {
   /** The native input's id, for a `<label for>`. */
   readonly uiId = input<string | null>(null);
   readonly uiTestId = input<string | null>(null);
+  /**
+   * The size rung of the surface the owner draws around the field. The field
+   * paints no surface of its own, so both rungs keep the small rung's box (a
+   * taller one would grow every pill that holds a field) and both answer a
+   * tap across the 44 floor.
+   */
   readonly uiControlSize = input<'small' | 'regular'>('regular');
   /** Every keystroke, raw — for an owner that wants to be dirty while typing. */
   readonly uiInput = output<string>();

@@ -24,8 +24,19 @@
   min-inline-size: 0;
   /* THE SAME MONTH AT THE SAME SIZE everywhere (owner, 2026-09-09): the
      surface is what the grid fills, so the surface is where the width is
-     said — once. */
-  --ui-menu-min-width: 20rem;
+     said — once.
+
+     And that size is the one where a DAY IS 44: seven standing controls
+     and the six tight gaps between them (the regular grid's own cap), plus
+     what stands round the grid — this month's compact padding, the
+     surface's tight padding and its hairline. It was a round 20rem, which
+     left each day 38.6 across. Where the window is narrower than this the
+     surface takes the window (the menu's own rule) and the days shrink
+     with it; the grid's gaps answer for them there (calendar-grid.css). */
+  --ui-menu-min-width: calc(
+    7 * var(--control-size-regular) + 6 * var(--sys-space-tight) + 2 *
+      var(--sys-space-compact) + 2 * var(--sys-space-tight) + 2px
+  );
 }
 
 /* A DS `bordered` / `neutral` button — the fill the sheet's close chip, the

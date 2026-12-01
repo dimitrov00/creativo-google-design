@@ -239,6 +239,17 @@ describe('ClientAuth', () => {
       );
       // The code landed: the mail disc wears its badge.
       expect(query('auth-otp-disc')?.dataset['phase']).toBe('acknowledged');
+      // The field is named in the reader's language, and so is each slot:
+      // the group by `auth.code.field`, a slot by `auth.code.digit` and its
+      // place (no catalogue is loaded here, so a key reads as itself).
+      const field = host().querySelector('.ui-otp-field');
+      expect(field?.getAttribute('role')).toBe('group');
+      expect(field?.getAttribute('aria-label')).toBe('auth.code.field');
+      expect(
+        Array.from(field?.querySelectorAll('.ui-otp-field__slot') ?? []).map(
+          (slot) => slot.getAttribute('aria-label'),
+        ),
+      ).toEqual([1, 2, 3, 4, 5, 6].map((n) => `auth.code.digit ${n}`));
       expect(requestChallenge).toHaveBeenCalledTimes(1);
       // Verification is automatic (owner ruling 2026-07-25) — no Verify
       // button; and an address no webmail names gets no bottom bar at all.

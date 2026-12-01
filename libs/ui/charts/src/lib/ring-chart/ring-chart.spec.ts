@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
@@ -34,6 +36,8 @@ const SPEND: readonly UiChartRingSegment[] = [
     <ui-ring-chart
       [uiSegments]="segments()"
       [uiThickness]="thickness()"
+      [uiScrubbable]="scrubbable()"
+      (uiScrubbed)="scrubbed.push($event)"
       uiLabel="Оборот по услуги: половината от подстригване"
       data-testid="ring"
     >
@@ -48,6 +52,8 @@ const SPEND: readonly UiChartRingSegment[] = [
 class Host {
   readonly segments = signal<readonly UiChartRingSegment[]>(SPEND);
   readonly thickness = signal(14);
+  readonly scrubbable = signal(false);
+  readonly scrubbed: (number | null)[] = [];
 }
 
 function render(setup?: (host: Host) => void) {
@@ -200,6 +206,137 @@ describe('UiRingChart', () => {
     expect(arcs()).toEqual([]);
     expect(one('.ui-ring-chart__track')).not.toBeNull();
     expect(one('table')).toBeNull();
+  });
+});
+
+describe('UiRingChart — the keyboard reads a share', () => {
+  const key = (svg: Element, name: string): KeyboardEvent => {
+    const event = new KeyboardEvent('keydown', {
+      key: name,
+      bubbles: true,
+      cancelable: true,
+    });
+    svg.dispatchEvent(event);
+    return event;
+  };
+  const scrubbable = (setup?: (host: Host) => void) => {
+    const view = render((h) => {
+      h.scrubbable.set(true);
+      setup?.(h);
+    });
+    const svg = view.one('svg') as SVGSVGElement;
+    const readout = () =>
+      view.one('.ui-ring-chart__readout')?.textContent?.trim();
+    return { ...view, svg, readout };
+  };
+
+  it('is no tab stop and says nothing unless it can be scrubbed', () => {
+    const { one, host } = render();
+    const svg = one('svg') as SVGSVGElement;
+    expect(svg.hasAttribute('tabindex')).toBe(false);
+    expect(one('.ui-ring-chart__readout')).toBeNull();
+    expect(key(svg, 'ArrowRight').defaultPrevented).toBe(false);
+    expect(host.scrubbed).toEqual([]);
+  });
+
+  it('is one tab stop when scrubbable, with a polite live line standing empty from the start', () => {
+    const { svg, one, readout } = scrubbable();
+    expect(svg.getAttribute('tabindex')).toBe('0');
+    expect(svg.getAttribute('role')).toBe('img');
+    const live = one('.ui-ring-chart__readout');
+    expect(live?.getAttribute('aria-live')).toBe('polite');
+    expect(live?.hasAttribute('data-visually-hidden')).toBe(true);
+    expect(readout()).toBe('');
+  });
+
+  it('walks the shares clockwise with Right, back with Left, jumps with Home and End, and says each in its row’s words', () => {
+    const { svg, fixture, host, arcs, ring, readout } = scrubbable();
+    expect(key(svg, 'ArrowRight').defaultPrevented).toBe(true);
+    fixture.detectChanges();
+    expect(readout()).toBe('Подстригване, 500 €');
+    expect(ring.hasAttribute('data-scrubbing')).toBe(true);
+    expect(arcs().map((arc) => arc.hasAttribute('data-scrubbed'))).toEqual([
+      true,
+      false,
+      false,
+    ]);
+    key(svg, 'ArrowRight');
+    key(svg, 'End');
+    key(svg, 'ArrowRight');
+    key(svg, 'ArrowLeft');
+    key(svg, 'Home');
+    key(svg, 'ArrowLeft');
+    expect(host.scrubbed).toEqual([0, 1, 2, 1, 0]);
+    fixture.detectChanges();
+    expect(readout()).toBe('Подстригване, 500 €');
+    // Any other key is the page's.
+    expect(key(svg, 'ArrowDown').defaultPrevented).toBe(false);
+  });
+
+  it('starts from the last share when Left is the first key', () => {
+    const { svg, host } = scrubbable();
+    key(svg, 'ArrowLeft');
+    expect(host.scrubbed).toEqual([2]);
+  });
+
+  it('lands only on shares that are drawn: a share of nothing is stepped over', () => {
+    const { svg, host, fixture, readout } = scrubbable((h) =>
+      h.segments.set([
+        SPEND[0] as UiChartRingSegment,
+        { ...(SPEND[1] as UiChartRingSegment), value: 0 },
+        SPEND[2] as UiChartRingSegment,
+      ]),
+    );
+    key(svg, 'Home');
+    key(svg, 'ArrowRight');
+    fixture.detectChanges();
+    expect(host.scrubbed).toEqual([0, 2]);
+    expect(readout()).toBe('Детско, 200 €');
+  });
+
+  it('reads nothing on a ring with nothing to share', () => {
+    const { svg, host } = scrubbable((h) =>
+      h.segments.set(SPEND.map((segment) => ({ ...segment, value: 0 }))),
+    );
+    expect(key(svg, 'ArrowRight').defaultPrevented).toBe(false);
+    expect(host.scrubbed).toEqual([]);
+  });
+
+  it('swaps the arrows in a right-to-left page: a ring has no left or right, so they follow the reading order', () => {
+    const { svg, host, ring } = scrubbable();
+    ring.style.direction = 'rtl';
+    key(svg, 'ArrowLeft');
+    key(svg, 'ArrowLeft');
+    key(svg, 'ArrowRight');
+    expect(host.scrubbed).toEqual([0, 1, 0]);
+  });
+
+  it('lets go of the share when focus leaves', () => {
+    const { svg, fixture, host, ring, readout } = scrubbable();
+    key(svg, 'End');
+    fixture.detectChanges();
+    expect(readout()).toBe('Детско, 200 €');
+    svg.dispatchEvent(new FocusEvent('blur'));
+    fixture.detectChanges();
+    expect(host.scrubbed).toEqual([2, null]);
+    expect(readout()).toBe('');
+    expect(ring.hasAttribute('data-scrubbing')).toBe(false);
+  });
+
+  it('rings a scrubbable ring in the system’s ring ink on keyboard focus only', () => {
+    const css = readFileSync(resolve(__dirname, 'ring-chart.css'), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ');
+    const selector = '.ui-ring-chart__drawing[data-scrubbable]:focus-visible';
+    const at = css.indexOf(`${selector} {`);
+    expect(at).toBeGreaterThanOrEqual(0);
+    const ringRule = css.slice(at, css.indexOf('}', at));
+    expect(ringRule).toContain(
+      'outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);',
+    );
+    expect(ringRule).toContain('outline-offset: var(--sys-focus-ring-offset);');
+    // Never a bare `:focus`: a pointer's press draws no ring.
+    expect(css).not.toMatch(/:focus(?!-visible)/);
   });
 });
 

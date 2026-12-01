@@ -458,12 +458,17 @@ describe('section-header.css · sheet headings', () => {
     expect(anchor.get('z-index')).toBe('1');
     expect(tokens).toMatch(/--sys-focus-ring-width: 2px;/);
     expect(tokens).toMatch(/--sys-focus-ring-offset: 2px;/);
-    // The button draws no `::before` of its own for the slop to fight.
+    // The small button now carries the same slop itself (button.css, the
+    // 44 floor for every small control). It is written at zero specificity
+    // beyond the size, so this header's rule, which says the same three
+    // things from a stronger selector, is the one that holds here.
     const button = readFileSync(
       resolve(__dirname, '../../../../controls/src/lib/button/button.css'),
       'utf8',
     ).replace(/\/\*[\s\S]*?\*\//g, '');
-    expect(button).not.toContain('::before');
+    expect(button).toMatch(
+      /\.ui-button\[data-control-size='small'\][^{]*::before\s*\{/,
+    );
   });
 
   it('sets standard in the footnote role on the group edge, and pins it under the chrome', () => {

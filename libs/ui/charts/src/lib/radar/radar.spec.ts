@@ -1,7 +1,11 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
-import { UiRadar, type UiChartRadarAxis } from './radar';
+import {
+  UiRadar,
+  type UiChartRadarAxis,
+  type UiRadarColumnLabels,
+} from './radar';
 
 const AXES: readonly UiChartRadarAxis[] = [
   { label: '€ / час', value: 100, comparison: 80 },
@@ -19,6 +23,8 @@ const VALUE_TEXT = ['38 €', '50 %', '—', '80 %', '2 закъснения'];
     <ui-radar
       [uiAxes]="axes()"
       [uiValueText]="valueText()"
+      [uiComparisonText]="comparisonText()"
+      [uiColumnLabels]="columns()"
       [uiTone]="tone()"
       uiMissingText="малко данни"
       uiLabel="Иван: най-силен в оборота на час, слаб в надеждността"
@@ -29,6 +35,8 @@ const VALUE_TEXT = ['38 €', '50 %', '—', '80 %', '2 закъснения'];
 class Host {
   readonly axes = signal<readonly UiChartRadarAxis[]>(AXES);
   readonly valueText = signal<readonly string[]>(VALUE_TEXT);
+  readonly comparisonText = signal<readonly string[]>([]);
+  readonly columns = signal<UiRadarColumnLabels | null>(null);
   readonly tone = signal<number | null>(2);
 }
 
@@ -82,6 +90,58 @@ describe('UiRadar', () => {
       ['80 %', ''],
       ['2 закъснения', '30'],
     ]);
+    // No words for a head were given: none is drawn.
+    expect(one('thead')).toBeNull();
+  });
+
+  it('heads the table’s columns and words the comparison when the presenter gives the words', () => {
+    // Two columns of figures with no head were two figures nobody could
+    // tell apart — and the second a bare 0 … 100 score.
+    const { all } = render((host) => {
+      host.columns.set({
+        axis: 'Показател',
+        value: 'Този месец',
+        comparison: 'Предишният месец',
+      });
+      host.comparisonText.set(['31 €', '60 %', '40 %', '', '3 закъснения']);
+    });
+    const heads = all('thead th');
+    expect(heads.map((th) => th.textContent)).toEqual([
+      'Показател',
+      'Този месец',
+      'Предишният месец',
+    ]);
+    expect(heads.every((th) => th.getAttribute('scope') === 'col')).toBe(true);
+    expect(
+      all('tbody tr').map((row) =>
+        Array.from(row.querySelectorAll('td')).map((td) => td.textContent),
+      ),
+    ).toEqual([
+      ['38 €', '31 €'],
+      ['50 %', '60 %'],
+      ['малко данни', '40 %'],
+      // No comparison on this axis: the presenter's empty word, not a number.
+      ['80 %', ''],
+      ['2 закъснения', '3 закъснения'],
+    ]);
+  });
+
+  it('carries no comparison column, in the head or the rows, when nothing is compared', () => {
+    const { all } = render((host) => {
+      host.axes.set(AXES.map((axis) => ({ ...axis, comparison: null })));
+      host.columns.set({
+        axis: 'Показател',
+        value: 'Този месец',
+        comparison: 'Предишният месец',
+      });
+    });
+    expect(all('thead th').map((th) => th.textContent)).toEqual([
+      'Показател',
+      'Този месец',
+    ]);
+    expect(
+      all('tbody tr').map((row) => row.querySelectorAll('td').length),
+    ).toEqual([1, 1, 1, 1, 1]);
   });
 
   it('draws the base: two guide rings and one hairline per axis, the first straight up', () => {

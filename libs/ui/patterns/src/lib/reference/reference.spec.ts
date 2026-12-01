@@ -135,9 +135,13 @@ describe('UiReference', () => {
  * mono cut (words are ink — no accent), printed whole and allowed to wrap.
  */
 describe('reference.css', () => {
+  // Comments out, whitespace to one space, and none just inside a bracket:
+  // how the formatter wraps a long `var()` is not what is under test.
   const css = readFileSync(resolve(__dirname, 'reference.css'), 'utf8')
     .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/\s+/g, ' ');
+    .replace(/\s+/g, ' ')
+    .replace(/\( /g, '(')
+    .replace(/ \)/g, ')');
   const rule = (selector: string): string => {
     const start = css.indexOf(`${selector} {`);
     if (start < 0) throw new Error(`reference.css has no «${selector}» rule`);
@@ -154,6 +158,25 @@ describe('reference.css', () => {
 
   it('keeps the line a 24 px target at least (WCAG 2.5.8)', () => {
     expect(rule('.ui-reference__line')).toContain('min-block-size: 1.5rem;');
+  });
+
+  /*
+   * THE 44 FLOOR IS A TARGET, NEVER PAINT (2026-12-01): the line draws at
+   * 24 and is pressed at 44 through its own pseudo-element — as tall as the
+   * line still lacks, centred unless its host says where it may start.
+   */
+  it('is pressed at 44 through an invisible slop that a host may move off what is above', () => {
+    const slop = rule('.ui-reference__line::before');
+    expect(rule('.ui-reference__line')).toContain('position: relative;');
+    expect(slop).toContain('position: absolute;');
+    expect(slop).toContain(
+      'block-size: max(100%, var(--control-size-regular));',
+    );
+    expect(slop).toContain(
+      'inset-block-start: var(--ui-reference-target-start, calc((100% - max(100%, var(--control-size-regular))) / 2));',
+    );
+    // Never wider than the line: nothing beside it is covered.
+    expect(slop).toContain('inset-inline: 0;');
   });
 
   it('never hides the confirmation region from assistive tech', () => {

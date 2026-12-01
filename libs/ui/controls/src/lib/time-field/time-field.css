@@ -29,14 +29,31 @@
 
   /* THE NATIVE CONTROL, transparent over the face. `16px` keeps iOS from
      zooming into a field it cannot see; `color: transparent` keeps an
-     engine that paints the value anyway from painting it twice. */
+     engine that paints the value anyway from painting it twice.
+
+     IT IS THE TARGET, and it reaches past the face on every side: to the 44
+     floor on the block axis (the small rung is what shows; the floor is a
+     target, never paint) and across the owner pill's inline padding
+     (`compact`), so the capsule's ends open the picker too. An input takes
+     no pseudo-element, and this one paints nothing, so its own box grows.
+     The size adds the reach to the face's 100%, the negative margin hands
+     the room back, and the padding of the same amount is what keeps the
+     control's own contribution to the field's size what it was (a
+     percentage counts for nothing there, the padding and the margin cancel),
+     so the field measures exactly as before. */
   .ui-time-field__native {
+    --ui-time-field-slop-block: calc(
+      (var(--control-size-regular) - var(--control-size-small)) / 2
+    );
+
     grid-area: 1 / 1;
     position: relative;
-    inline-size: 100%;
-    block-size: 100%;
-    margin: 0;
-    padding: 0;
+    box-sizing: border-box;
+    inline-size: calc(100% + 2 * var(--sys-space-compact));
+    block-size: calc(100% + 2 * var(--ui-time-field-slop-block));
+    margin: calc(var(--ui-time-field-slop-block) * -1)
+      calc(var(--sys-space-compact) * -1);
+    padding: var(--ui-time-field-slop-block) var(--sys-space-compact);
     border: 0;
     background: transparent;
     color: transparent;

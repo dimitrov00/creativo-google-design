@@ -4,12 +4,16 @@ import { UiRating } from './rating';
 
 @Component({
   imports: [UiRating],
-  template: `<ui-rating data-testid="rating" [uiValue]="value()"
+  template: `<ui-rating
+    data-testid="rating"
+    [uiValue]="value()"
+    [uiLabel]="label()"
     >(128)</ui-rating
   >`,
 })
 class HostComponent {
   value = signal(4.9);
+  label = signal<string | null>(null);
 }
 
 describe('UiRating', () => {
@@ -46,5 +50,38 @@ describe('UiRating', () => {
     fixture.componentInstance.value.set(5);
     fixture.detectChanges();
     expect(el.querySelector('.ui-rating__value')?.textContent).toBe('5');
+  });
+
+  it('is plain text without a label: no role, no name, the number left to be read', () => {
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement.querySelector(
+      '[data-testid="rating"]',
+    );
+    expect(el.hasAttribute('role')).toBe(false);
+    expect(el.hasAttribute('aria-label')).toBe(false);
+    expect(
+      el.querySelector('.ui-rating__value')?.hasAttribute('aria-hidden'),
+    ).toBe(false);
+  });
+
+  it('says it is a rating when given the words: one named image, its figures not read a second time', () => {
+    fixture.componentInstance.label.set('Оценка 4,9 от 5, 128 отзива');
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement.querySelector(
+      '[data-testid="rating"]',
+    );
+    expect(el.getAttribute('role')).toBe('img');
+    expect(el.getAttribute('aria-label')).toBe('Оценка 4,9 от 5, 128 отзива');
+    expect(
+      el.querySelector('.ui-rating__value')?.getAttribute('aria-hidden'),
+    ).toBe('true');
+    // What it prints is unchanged: the label adds words, never a look.
+    expect(el.querySelector('.ui-rating__value')?.textContent).toBe('4.9');
+    expect(el.textContent).toContain('(128)');
+    // An empty label is no label: never an image without a name.
+    fixture.componentInstance.label.set('');
+    fixture.detectChanges();
+    expect(el.hasAttribute('role')).toBe(false);
+    expect(el.hasAttribute('aria-label')).toBe(false);
   });
 });

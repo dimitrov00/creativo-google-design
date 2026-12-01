@@ -44,6 +44,26 @@ describe('UiStepper', () => {
     expect(el.getAttribute('aria-label')).toBe('Step 2 of 3');
   });
 
+  /*
+   * THE VALUE IN WORDS (2026-12-01). From min 1, max 3 and now 1 a screen
+   * reader works out a percentage and says «0 %» on the first step. The
+   * label is the value's text too, so the step is read as the step.
+   */
+  it('says its value in words, so the ordinals are never read as a percentage', () => {
+    expect(host().getAttribute('aria-valuetext')).toBe('Step 2 of 3');
+
+    fixture.componentInstance.current.set(1);
+    fixture.componentInstance.label.set('Step 1 of 3');
+    fixture.detectChanges();
+    expect(host().getAttribute('aria-valuenow')).toBe('1');
+    expect(host().getAttribute('aria-valuetext')).toBe('Step 1 of 3');
+
+    // Without a label the neutral figure stands in, as it does for the name.
+    fixture.componentInstance.label.set(null);
+    fixture.detectChanges();
+    expect(host().getAttribute('aria-valuetext')).toBe('1 / 3');
+  });
+
   it('renders one segment per step with done/current/upcoming states', () => {
     const states = Array.from(
       host().querySelectorAll('.ui-stepper__segment'),

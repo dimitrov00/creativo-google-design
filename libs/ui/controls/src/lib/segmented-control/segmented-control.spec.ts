@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UiMaterialDirective } from '@creativo/ui/modifiers';
@@ -155,5 +157,44 @@ describe('UiSegmentedControl', () => {
     expect(map?.querySelector('ui-icon')).not.toBeNull();
     expect(map?.querySelector('.ui-segmented-control__label')).toBeNull();
     expect(list?.getAttribute('aria-checked')).toBe('false');
+  });
+});
+
+/*
+ * THE TARGET, READ FROM THE STYLESHEET (jsdom lays nothing out). A segment
+ * shows the track less its inset, 32 or 36, and answers across the 44 floor.
+ */
+describe('segmented-control.css', () => {
+  const css = readFileSync(resolve(__dirname, 'segmented-control.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\(\s/g, '(')
+    .replace(/\s\)/g, ')');
+
+  function rule(selector: string): string {
+    const start = css.indexOf(`${selector} {`);
+    if (start < 0)
+      throw new Error(`no rule «${selector}» in segmented-control.css`);
+    return css
+      .slice(css.indexOf('{', start) + 1, css.indexOf('}', start))
+      .trim();
+  }
+
+  it('reaches the 44 floor above and below a segment, and never sideways', () => {
+    expect(rule('.ui-segmented-control__segment::before')).toBe(
+      "content: ''; position: absolute; inset: calc((var(--ui-segmented-size) - 2 * var(--ui-segmented-inset) - var(--control-size-regular)) / 2) 0;",
+    );
+    expect(rule('.ui-segmented-control')).toContain(
+      '--ui-segmented-size: var(--control-size-small);',
+    );
+    expect(
+      rule(".ui-segmented-control[data-control-size='regular']"),
+    ).toContain('--ui-segmented-size: var(--control-size-regular);');
+  });
+
+  it('keeps ::after for the state layer it switches off', () => {
+    expect(
+      rule('.ui-segmented-control__segment[data-interactive]::after'),
+    ).toBe('content: none;');
   });
 });

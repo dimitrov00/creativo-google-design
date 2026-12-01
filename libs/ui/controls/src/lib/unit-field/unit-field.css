@@ -1,12 +1,7 @@
 @layer sys-components {
-  /* One cell for the figure — the sizer states its width, the native input
-     lies over it — and a second for the unit. */
   .ui-unit-field {
     position: relative;
     display: inline-grid;
-    grid-template-columns: auto auto;
-    align-items: center;
-    gap: var(--sys-space-compact);
     min-block-size: var(--control-size-small);
     /* 16px keeps iOS from zooming into a focused field; `max` so a larger
        inherited size still wins. On the WHOLE control, not the digits alone
@@ -15,6 +10,35 @@
        time field beside this one floors itself the same way. */
     font-size: max(1em, 16px);
     font-variant-numeric: tabular-nums;
+  }
+
+  /* One cell for the figure — the sizer states its width, the native input
+     lies over it — and a second for the unit.
+
+     THE LABEL IS THE TARGET. Only the digits used to take a tap: the unit
+     and the air around the figure were dead, on a pill that reads as one
+     control. The label holds all of it, so a tap anywhere inside lands in
+     the input, and its box reaches past the field's own on every side: to
+     the 44 floor on the block axis (the small rung is what shows; the floor
+     is a target, never paint) and across the owner pill's inline padding
+     (`compact`, what every pill that holds a field pads by). The padding
+     grows the box and the equal negative margin hands the room back, so the
+     field measures and paints exactly as before. A label rather than the house `::before`:
+     a pseudo-element here would lie over the input and take the click that
+     places the caret. */
+  .ui-unit-field__label {
+    --ui-unit-field-slop-block: calc(
+      (var(--control-size-regular) - var(--control-size-small)) / 2
+    );
+
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    gap: var(--sys-space-compact);
+    margin: calc(var(--ui-unit-field-slop-block) * -1)
+      calc(var(--sys-space-compact) * -1);
+    padding: var(--ui-unit-field-slop-block) var(--sys-space-compact);
+    cursor: text;
   }
 
   .ui-unit-field__sizer,

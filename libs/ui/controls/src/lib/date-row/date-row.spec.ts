@@ -119,6 +119,22 @@ describe('UiDateRow', () => {
     expect(piece('last-legend')).toBeNull();
   });
 
+  /* The legend is for the eye. A reader meets the days one at a time, so
+     the same words follow a marked day's own name (18 Nov 2026 is a
+     Wednesday). */
+  it('says it to a reader too, in each marked day’s own name', async () => {
+    const { fixture, pill, day } = await render();
+    pill()?.click();
+    fixture.detectChanges();
+
+    expect(day('2026-11-18')?.getAttribute('aria-label')).toBe(
+      'сряда, 18 ноември, Дни със записи',
+    );
+    expect(day('2026-11-17')?.getAttribute('aria-label')).toBe(
+      'вторник, 17 ноември',
+    );
+  });
+
   it('offers «no day» inside the month of an optional date while it holds one — chosen, it closes the month and says so', async () => {
     const { fixture, pill, calendar, piece } = await render();
     pill()?.click();

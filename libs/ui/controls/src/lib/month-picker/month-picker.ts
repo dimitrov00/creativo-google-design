@@ -6,6 +6,7 @@ import {
   input,
   linkedSignal,
   output,
+  viewChild,
 } from '@angular/core';
 import { LocalDate } from '@core/primitives';
 import { CalendarGridSystem } from '@core/systems';
@@ -21,6 +22,7 @@ import {
 } from '@creativo/ui/modifiers';
 import {
   UiCalendarGrid,
+  type UiCalendarGridEdge,
   type UiCalendarGridSize,
   UiDateBadge,
 } from '@creativo/ui/patterns';
@@ -33,6 +35,15 @@ export interface UiMonthPickerRelative {
   /** `0` is today, `1` tomorrow. Resolved against `uiToday`. */
   readonly offset: number;
   readonly label: string;
+}
+
+/** One day of the month on screen, as the template prints it. */
+interface UiMonthPickerCell {
+  readonly day: number;
+  readonly dayKey: LocalDate;
+  /** The day's name for assistive technology: «петък, 16 октомври». */
+  readonly name: string;
+  readonly marked: boolean;
 }
 
 /**
@@ -64,6 +75,23 @@ export interface UiMonthPickerRelative {
  * is a `linkedSignal` on the selection rather than derived from it: opening
  * the picker again lands on the selected day's month, but paging away from
  * it survives until then.
+ *
+ * ### What a reader hears, and what the keyboard does
+ * A day's only words on screen are its number, so each day is NAMED in
+ * full — weekday, day and month in `uiLocale` («петък, 16 октомври»), and
+ * what its dot means when it wears one (`uiMarkedLabel`). The chosen day
+ * is `aria-pressed`, today is `aria-current="date"`: two facts, two
+ * attributes, as the badge keeps them two looks. The month's title is a
+ * polite live region, so paging says where it landed.
+ *
+ * The month is ONE tab stop and the arrows walk it: that is
+ * `ui-calendar-grid`'s keyboard model, which stays inside the days on
+ * screen and asks this picker for anything beyond them. The picker answers
+ * with the calendar — a day or a week across the month's edge, PageUp and
+ * PageDown a month (Shift a year), the same day number where the month has
+ * one — pages, and hands the keyboard to the day it worked out. Never to a
+ * day before `uiMin`, and never touching the selection: Return and Space
+ * choose, the arrows only look.
  *
  * ```html
  * <ui-month-picker
@@ -146,6 +174,12 @@ export class UiMonthPicker {
    */
   readonly uiMarked = input<readonly LocalDate[]>([]);
   /**
+   * What a marked day's dot MEANS («Дни със записи»), said after the day's
+   * own name to assistive technology — the dot is a drawing a reader never
+   * sees. Left out, a marked day is named like every other.
+   */
+  readonly uiMarkedLabel = input<string | null>(null);
+  /**
    * The earliest day that may be picked; the ones before it read as
    * unavailable and do not answer. An end cannot come before its start.
    */
@@ -218,21 +252,47 @@ export class UiMonthPicker {
     formatWeekdayLabels(this.uiLocale()),
   );
 
-  /** The month as weeks of cells, `null` padding either end. */
+  /** A set, read once per month drawn rather than scanned per cell. */
+  protected readonly marked = computed(() => new Set(this.uiMarked()));
+
+  /**
+   * The month as weeks of cells, `null` padding either end.
+   *
+   * Each cell carries its own NAME. A day's only words on screen are its
+   * number, and «16» names nothing to somebody who cannot see which column
+   * it stands in — so the day is said in full, weekday first, in the
+   * picker's locale, and a marked day says what its dot means after it.
+   * Worded here, once per month drawn, never by a call in the template.
+   */
   protected readonly weeks = computed(() => {
     // Monday-first, padded to whole weeks (`CalendarGridSystem.monthGrid`);
     // a weekday is civil arithmetic on the `LocalDate`, so no zone is read.
     const first = this.shownMonth();
     if (first === null) return [];
+    const locale = this.uiLocale();
+    const marked = this.marked();
+    const markedLabel = this.uiMarkedLabel();
     return CalendarGridSystem.monthGrid(first, []).map((week) =>
-      week.map((cell): { day: number; dayKey: LocalDate } | null =>
-        cell.inMonth ? { day: cell.dayOfMonth, dayKey: cell.localDate } : null,
-      ),
+      week.map((cell): UiMonthPickerCell | null => {
+        if (!cell.inMonth) return null;
+        // The shared wall-clock face, cached per locale, as the title's is.
+        const name = formatWallClock(cell.localDate, null, locale, {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+        });
+        const isMarked = marked.has(cell.localDate);
+        return {
+          day: cell.dayOfMonth,
+          dayKey: cell.localDate,
+          name: isMarked && markedLabel ? `${name}, ${markedLabel}` : name,
+          marked: isMarked,
+        };
+      }),
     );
   });
 
-  /** A set, read once per month drawn rather than scanned per cell. */
-  protected readonly marked = computed(() => new Set(this.uiMarked()));
+  private readonly grid = viewChild.required(UiCalendarGrid);
 
   /** Before the floor — on the calendar's own day order. */
   protected isBeforeMin(dayKey: LocalDate): boolean {
@@ -262,5 +322,56 @@ export class UiMonthPicker {
   protected pick(dayKey: LocalDate | null): void {
     if (dayKey === null) return;
     this.uiPicked.emit(dayKey);
+  }
+
+  /**
+   * The keyboard asked for a day the grid cannot reach: one past either
+   * end of the month, a week across its edge, or a page away. The grid
+   * knows cells; the picker knows the calendar, so the answer is worked
+   * out here on the `LocalDate` — a day, seven days, a month or twelve,
+   * the day number kept where the month has it (`addMonths` clamps the
+   * 31st into a shorter month).
+   *
+   * Never before the floor: a step that would land there lands ON it,
+   * which is also what brings the keyboard to the first day that answers
+   * when only days before `uiMin` stood in the way.
+   *
+   * Browsing is not choosing — this pages the month and moves the
+   * keyboard, and the selection is exactly where it was.
+   */
+  protected onEdge(edge: UiCalendarGridEdge): void {
+    const from = this.dayOf(edge.key);
+    if (from === null) return;
+    const stepped =
+      edge.move === 'day'
+        ? LocalDate.addDays(from, edge.direction)
+        : edge.move === 'week'
+          ? LocalDate.addDays(from, 7 * edge.direction)
+          : LocalDate.addMonths(
+              from,
+              (edge.move === 'year' ? 12 : 1) * edge.direction,
+            );
+    const min = this.uiMin();
+    const target = min === null ? stepped : LocalDate.later(stepped, min);
+    if (target === from) return;
+
+    const month = LocalDate.startOfMonth(target);
+    if (month !== this.shownMonth()) this.shownMonth.set(month);
+    // The day is drawn by the render this starts; the grid waits for it.
+    this.grid().focusDay(target);
+  }
+
+  /**
+   * The day a grid key names, as the `LocalDate` this picker built it
+   * from — found among the cells on screen, so a key read back off the
+   * DOM is never parsed or cast into a day.
+   */
+  private dayOf(key: string | null): LocalDate | null {
+    for (const week of this.weeks()) {
+      for (const cell of week) {
+        if (cell !== null && cell.dayKey === key) return cell.dayKey;
+      }
+    }
+    return null;
   }
 }

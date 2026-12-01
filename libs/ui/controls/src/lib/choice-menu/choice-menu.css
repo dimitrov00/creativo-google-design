@@ -56,8 +56,11 @@
     font-weight: 600;
   }
 
-  /* A TICK BOX: a rounded square in the separator's ink; ticked, the
-     accent as its fill and the check in white — colour as a shape. */
+  /* A TICK BOX: a rounded square drawn by its edge alone; ticked, the
+     accent as its fill and the check in white — colour as a shape. The edge
+     is the secondary ink, not the tertiary: it is the only thing that says
+     an unticked box is there, a control's boundary owes 3:1, and the
+     tertiary label is 2.85:1 on a light sheet. */
   .ui-choice-menu__box {
     display: inline-flex;
     align-items: center;
@@ -65,7 +68,7 @@
     inline-size: 1.375rem;
     block-size: 1.375rem;
     border-radius: 6px;
-    box-shadow: inset 0 0 0 1.5px var(--sys-color-tertiary-label);
+    box-shadow: inset 0 0 0 1.5px var(--sys-color-secondary-label);
     font-size: 1rem;
     transition:
       background-color var(--sys-motion-duration-instant)

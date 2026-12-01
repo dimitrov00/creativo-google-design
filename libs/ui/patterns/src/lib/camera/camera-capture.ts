@@ -12,7 +12,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { CAMERA_MEDIA, isCameraRefusal } from './camera-media';
+import { CAMERA_MEDIA, isCameraRefusal, onCameraLost } from './camera-media';
 
 export type CameraCaptureState =
   'starting' | 'ready' | 'denied' | 'unsupported' | 'done';
@@ -30,6 +30,13 @@ export type CameraCaptureState =
  * comes through the DS's one camera token, so a test drives it with a
  * double. Copy is the host's: the four states are said in its words.
  *
+ * A camera that goes away under the view (unplugged, the permission taken
+ * back) is said as `unsupported` — «there is no camera here» is the truth
+ * of that moment, and `denied` would blame a person who refused nothing —
+ * and the frozen last frame is taken down with it. The `<video>` is hidden
+ * from a reader: it has no words, and the status line under it says what
+ * the viewfinder is doing.
+ *
  * @uiPurpose A camera viewfinder that takes one picture, cropped to the frame,
  *   when the host's own button calls its shutter.
  * @uiSwiftUI none
@@ -43,6 +50,7 @@ export type CameraCaptureState =
       <video
         #video
         class="ui-camera-capture__video"
+        aria-hidden="true"
         autoplay
         muted
         playsinline
@@ -98,6 +106,7 @@ export class UiCameraCapture implements AfterViewInit {
   });
 
   private stream: MediaStream | null = null;
+  private unwatch: (() => void) | null = null;
   private stopped = false;
 
   constructor() {
@@ -123,6 +132,7 @@ export class UiCameraCapture implements AfterViewInit {
       return;
     }
     this.stream = stream;
+    this.unwatch = onCameraLost(stream, () => this.lost());
     const video = this.video().nativeElement;
     try {
       video.srcObject = stream;
@@ -131,7 +141,20 @@ export class UiCameraCapture implements AfterViewInit {
       // An engine that will not autoplay still paints the stream once the
       // element is on screen; the shutter reads whatever is painted.
     }
-    this.setState('ready');
+    // The camera may have gone while the element was starting to play.
+    if (!this.stopped) this.setState('ready');
+  }
+
+  /**
+   * The camera went away under the view. The last frame would stay painted
+   * and the shutter would take it: the picture is taken down, the camera
+   * let go, and the view says there is none.
+   */
+  private lost(): void {
+    if (this.stopped) return;
+    this.stop();
+    this.video().nativeElement.srcObject = null;
+    this.setState('unsupported');
   }
 
   /**
@@ -174,6 +197,8 @@ export class UiCameraCapture implements AfterViewInit {
   /** Lets the camera go; safe to call twice. */
   stop(): void {
     this.stopped = true;
+    this.unwatch?.();
+    this.unwatch = null;
     this.stream?.getTracks().forEach((track) => track.stop());
     this.stream = null;
   }

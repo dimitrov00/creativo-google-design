@@ -370,7 +370,11 @@
                inside any slot submits the current code immediately. The
                slots lock while a request is out (the disc's ring says
                which) and ring in the accent once the code is accepted. -->
+          <!-- Named in the reader's language: the group is the code, and
+               each slot says which digit it is («Цифра 3»). -->
           <ui-otp-field
+            [uiLabel]="t('auth.code.field')"
+            [uiSlotLabel]="t('auth.code.digit')"
             [uiLength]="otpLength"
             [uiInvalid]="!!codeErrorMessage() || !!translateError(otpError())"
             [uiDisabled]="step.locked"

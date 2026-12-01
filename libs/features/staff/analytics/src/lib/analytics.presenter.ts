@@ -683,6 +683,13 @@ function radarsOf(
           ? words.radars.missing
           : formatCount(Math.round(axis.value), lang),
       ),
+      // The outline of the period before, in the same words as the values:
+      // the kit would print the bare score otherwise.
+      comparisonText: axes.map((axis) =>
+        axis.comparison === null
+          ? ''
+          : formatCount(Math.round(axis.comparison), lang),
+      ),
       label: `${name}: ${axes
         .map(
           (axis) =>
@@ -699,6 +706,11 @@ function radarsOf(
     missingText: words.radars.missing,
     comparisonLegend:
       report.reportHeroPreviousCents === null ? null : words.radars.comparison,
+    columnLabels: {
+      axis: words.radars.measure,
+      value: words.radars.period,
+      comparison: words.radars.comparison,
+    },
     radars,
   };
 }

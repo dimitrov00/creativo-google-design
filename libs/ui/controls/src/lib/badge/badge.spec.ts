@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import type { UiIconName } from '@creativo/ui/icons';
+import { contrastRatio, parseHex, UI_THEMES } from '@creativo/ui/tokens';
 import { UiBadge } from './badge';
 import type { UiBadgeTone } from './badge';
 
@@ -184,9 +185,71 @@ describe('badge.css', () => {
         `color-mix(in srgb, var(--sys-color-${tone}) 60%, var(--sys-color-foreground))`,
       );
       expect(face.get('--ui-badge-solid')).toBe(`var(--sys-color-${tone})`);
-      expect(face.get('--ui-badge-on-solid')).toBe(
-        'var(--sys-color-on-accent)',
+    }
+  });
+
+  /*
+   * INK ON A SOLID TONE (the `increased` face). The three tones shared the
+   * on-accent white, which at caption size cleared AA on the red alone:
+   * 4.32:1 / 3.08:1 on the success, 4.24:1 / 2.86:1 on the warning (light /
+   * dark). Each reads the ink made for a tone fill now, and the ratios are
+   * worked out from the theme files, so a tone that is retuned answers here.
+   */
+  const ON_SOLID: Readonly<Record<string, string>> = {
+    success: '--sys-color-on-success',
+    warning: '--sys-color-on-warning',
+    destructive: '--sys-color-on-destructive',
+  };
+  /** The house floor for words: AA's 4.5:1 with a margin (contrast conventions). */
+  const HOUSE_FLOOR = 4.6;
+
+  /** One theme's `--sys-color-*` hex literal, read from its own file. */
+  function themeHex(theme: string, token: string): string {
+    const sheet = stylesheet(
+      resolve(__dirname, `../../../../tokens/theme-${theme}.css`),
+    );
+    // eslint-disable-next-line security/detect-non-literal-regexp -- a token name from this spec, over the DS's own theme file.
+    const match = new RegExp(`${token}: (#[0-9a-fA-F]{6});`).exec(sheet);
+    if (!match) throw new Error(`${token} is no hex literal in ${theme}`);
+    return match[1] as string;
+  }
+
+  it.each(Object.entries(ON_SOLID))(
+    'inks the solid %s badge in the tone’s own ink (%s), never the on-accent white',
+    (tone, ink) => {
+      const face = rule(`.ui-badge[data-tone='${tone}']`);
+      expect(face.get('--ui-badge-on-solid')).toBe(`var(${ink})`);
+      expect([...face.values()]).not.toContain('var(--sys-color-on-accent)');
+    },
+  );
+
+  it.each(
+    UI_THEMES.flatMap((theme) =>
+      Object.entries(ON_SOLID).map(([tone, ink]) => [theme, tone, ink]),
+    ),
+  )(
+    'reads at the house floor or better on the solid fill: %s theme, %s',
+    (theme, tone, ink) => {
+      const ratio = contrastRatio(
+        parseHex(themeHex(theme, ink)),
+        parseHex(themeHex(theme, `--sys-color-${tone}`)),
       );
+      expect(ratio).toBeGreaterThanOrEqual(HOUSE_FLOOR);
+    },
+  );
+
+  it('the white it replaced failed on both greens and both ambers: why the ink changed', () => {
+    const white = parseHex('#ffffff');
+    for (const theme of UI_THEMES) {
+      expect(themeHex(theme, '--sys-color-on-accent')).toBe('#ffffff');
+      for (const tone of ['success', 'warning']) {
+        expect(
+          contrastRatio(
+            white,
+            parseHex(themeHex(theme, `--sys-color-${tone}`)),
+          ),
+        ).toBeLessThan(4.5);
+      }
     }
   });
 

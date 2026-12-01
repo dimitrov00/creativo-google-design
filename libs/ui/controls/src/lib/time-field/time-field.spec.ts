@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
@@ -66,6 +68,48 @@ describe('UiTimeField', () => {
     fixture.detectChanges();
     expect(host.querySelector('.ui-time-field__value')?.textContent).toBe(
       '––:––',
+    );
+  });
+});
+
+/*
+ * THE TARGET, READ FROM THE STYLESHEET (jsdom lays nothing out). The native
+ * control is unseen, so its own box is what reaches past the face.
+ */
+describe('time-field.css', () => {
+  const css = readFileSync(resolve(__dirname, 'time-field.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\(\s/g, '(')
+    .replace(/\s\)/g, ')');
+
+  function rule(selector: string): string {
+    const start = css.indexOf(`${selector} {`);
+    if (start < 0) throw new Error(`no rule «${selector}» in time-field.css`);
+    return css
+      .slice(css.indexOf('{', start) + 1, css.indexOf('}', start))
+      .trim();
+  }
+
+  it('reaches the 44 floor and the pill’s padding, and hands the room back', () => {
+    const native = rule('.ui-time-field__native');
+    expect(native).toContain(
+      'inline-size: calc(100% + 2 * var(--sys-space-compact));',
+    );
+    expect(native).toContain(
+      'block-size: calc(100% + 2 * var(--ui-time-field-slop-block));',
+    );
+    expect(native).toContain(
+      'margin: calc(var(--ui-time-field-slop-block) * -1) calc(var(--sys-space-compact) * -1);',
+    );
+    // The same amounts as padding keep what the control adds to the field's
+    // own size at nothing.
+    expect(native).toContain(
+      'padding: var(--ui-time-field-slop-block) var(--sys-space-compact);',
+    );
+    // The field keeps the small rung's box.
+    expect(rule('.ui-time-field')).toContain(
+      'min-block-size: var(--control-size-small);',
     );
   });
 });

@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CountryIso2 } from '@core/components';
@@ -488,5 +490,50 @@ describe('UiPhoneField', () => {
     expect(names.every((name) => name !== '')).toBe(true);
     const collator = new Intl.Collator('bg');
     expect([...names].sort((a, b) => collator.compare(a, b))).toEqual(names);
+  });
+});
+
+/*
+ * FOCUS, DIMMING AND THE TARGET, READ FROM THE STYLESHEET (jsdom has no
+ * keyboard modality and cascades no layers).
+ */
+describe('phone-field.css', () => {
+  const css = readFileSync(resolve(__dirname, 'phone-field.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\(\s/g, '(')
+    .replace(/\s\)/g, ')');
+
+  function rule(selector: string): string {
+    const start = css.indexOf(`${selector} {`);
+    if (start < 0) throw new Error(`no rule «${selector}» in phone-field.css`);
+    return css
+      .slice(css.indexOf('{', start) + 1, css.indexOf('}', start))
+      .trim();
+  }
+
+  it('rings the country trigger for the keyboard, inside the frame', () => {
+    expect(rule('.ui-phone-field__trigger:focus-visible')).toBe(
+      'outline: var(--sys-focus-ring-width) solid var(--sys-color-ring); outline-offset: calc(-1 * var(--sys-focus-ring-width));',
+    );
+    // The house rule: `:focus-visible`, never a bare `:focus`.
+    expect(css).not.toMatch(/:focus(?![-\w])/);
+  });
+
+  it('dims a disabled field once, on the host', () => {
+    expect(css).not.toContain('--sys-opacity-disabled');
+    // 1, not nothing: iOS Safari dims a disabled input on its own.
+    expect(rule('.ui-phone-field__input:disabled')).toContain('opacity: 1;');
+  });
+
+  it('answers a tap across the frame, and across the 44 floor at the small rung', () => {
+    expect(rule('.ui-phone-field__trigger::before')).toBe(
+      "content: ''; position: absolute; inset: var(--ui-phone-field-slop) 0;",
+    );
+    const input = rule('.ui-phone-field__input');
+    expect(input).toContain('margin-block: var(--ui-phone-field-slop);');
+    expect(input).toContain(
+      'padding-block: calc(var(--ui-phone-field-slop) * -1);',
+    );
   });
 });

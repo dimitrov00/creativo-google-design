@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { localDate } from '@core/testing';
@@ -123,6 +125,49 @@ describe('UiDatePill', () => {
     expect(
       host().querySelector('[data-testid="ui-date-pill-clear"]')?.textContent,
     ).toContain('Без дата');
+  });
+
+  /*
+   * A DAY IS 44 WHERE THE WINDOW ALLOWS. The popover was a round 20rem,
+   * which left each of the seven days 38.6 across; its width is now said
+   * as what a month of 44s needs. Read from the stylesheet (jsdom lays
+   * nothing out) and worked out from the tokens it names.
+   */
+  it('sizes the popover so that a day is a 44 target', () => {
+    const fold = (path: string): string =>
+      // eslint-disable-next-line security/detect-non-literal-fs-filename -- the DS's own stylesheets.
+      readFileSync(resolve(__dirname, path), 'utf8')
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .replace(/\s+/g, ' ')
+        .replace(/\(\s/g, '(')
+        .replace(/\s\)/g, ')');
+    const css = fold('date-pill.css');
+    expect(css).toContain(
+      '--ui-menu-min-width: calc(7 * var(--control-size-regular) + 6 * var(--sys-space-tight) + 2 * var(--sys-space-compact) + 2 * var(--sys-space-tight) + 2px);',
+    );
+
+    // What stands round the grid, each read where it is written: this
+    // month's own padding, the surface's padding and its hairline.
+    expect(css).toMatch(
+      /\.ui-date-pill__calendar \{ padding: var\(--sys-space-compact\);/,
+    );
+    const menu = fold('../../../../patterns/src/lib/menu/menu.css');
+    expect(menu).toContain('padding: var(--sys-space-tight);');
+    expect(menu).toContain('border: 1px solid var(--sys-color-separator);');
+    // …and the grid's own cap is the same seven 44s and six gaps.
+    expect(
+      fold('../../../../patterns/src/lib/calendar-grid/calendar-grid.css'),
+    ).toContain(
+      'max-inline-size: calc(7 * var(--control-size-regular) + 6 * var(--sys-space-tight));',
+    );
+
+    // In pixels at the regular density (unit 4): 44 × 7 + 4 × 6 = 332 of
+    // grid, + 16 + 8 + 2 round it = 358, where 320 gave (320 − 26 − 24) / 7.
+    const unit = 4;
+    const width = 7 * 11 * unit + 6 * unit + 2 * 2 * unit + 2 * unit + 2;
+    expect(width).toBe(358);
+    expect((width - 26 - 6 * unit) / 7).toBe(44);
+    expect((320 - 26 - 6 * unit) / 7).toBeCloseTo(38.57, 2);
   });
 
   it('prints its placeholder in the secondary ink while it holds no day', () => {

@@ -69,12 +69,25 @@
     <caption>
       {{ uiLabel() }}
     </caption>
+    @if (uiColumnLabels(); as head) {
+    <thead>
+      <tr>
+        <th scope="col">{{ head.axis }}</th>
+        <th scope="col">{{ head.value }}</th>
+        @if (compared()) {
+        <th scope="col">{{ head.comparison }}</th>
+        }
+      </tr>
+    </thead>
+    }
     <tbody>
       @for (row of rows(); track $index) {
       <tr>
         <th scope="row">{{ row.label }}</th>
         <td>{{ row.value }}</td>
-        <td>{{ row.comparison ?? '' }}</td>
+        @if (compared()) {
+        <td>{{ row.comparison }}</td>
+        }
       </tr>
       }
     </tbody>

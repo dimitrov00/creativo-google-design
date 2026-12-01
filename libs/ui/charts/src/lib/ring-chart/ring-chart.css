@@ -104,6 +104,15 @@
     user-select: none;
   }
 
+  /* THE KEYBOARD'S SCRUB: a ring that can be read is one tab stop, ringed
+     in the system's ink when the keyboard lands on it — never for a
+     pointer. The ring follows the drawing's own round. */
+  .ui-ring-chart__drawing[data-scrubbable]:focus-visible {
+    outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);
+    outline-offset: var(--sys-focus-ring-offset);
+    border-radius: var(--control-radius-capsule);
+  }
+
   .ui-ring-chart__segment {
     transition: opacity var(--sys-motion-duration-instant)
       var(--sys-motion-ease-standard);
