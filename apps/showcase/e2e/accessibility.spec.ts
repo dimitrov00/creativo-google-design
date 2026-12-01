@@ -55,6 +55,14 @@ const KNOWN: Readonly<Record<string, readonly Waiver[]>> = {
   'controls/medal': [
     GLYPH('a medal draws its monogram, its level and its «ново» marker'),
   ],
+  'controls/weekday-picker': [
+    GLYPH('a day draws its initial; its name is the day in full'),
+  ],
+  'controls/charts': [
+    GLYPH(
+      'a bar draws its day’s short name and its figure; its name says the day in full, then the figure',
+    ),
+  ],
 };
 
 /** The pages `app.routes.ts` declares (the redirect at `''` is not one). */

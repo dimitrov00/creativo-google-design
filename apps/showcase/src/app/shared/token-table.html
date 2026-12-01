@@ -32,18 +32,20 @@
         </th>
         @switch (scPreview()) { @case ('swatch') {
         <td>
-          <span class="sc-tokens__theme" [style]="specs.light()">
+          <span class="sc-tokens__theme">
             <span
               class="sc-tokens__swatch"
+              [style]="specs.light()"
               [style.background]="'var(' + token.name + ')'"
             ></span>
             <code>{{ token.value }}</code>
           </span>
         </td>
         <td>
-          <span class="sc-tokens__theme" [style]="specs.dark()">
+          <span class="sc-tokens__theme">
             <span
               class="sc-tokens__swatch"
+              [style]="specs.dark()"
               [style.background]="'var(' + token.name + ')'"
             ></span>
             <code>{{ token.dark ?? 'same' }}</code>

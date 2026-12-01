@@ -59,12 +59,17 @@
     type="button"
     class="sc-shell__search"
     aria-label="Search the design system"
+    aria-keyshortcuts="Meta+K Control+K"
     data-testid="open-search"
     (click)="palette().open()"
   >
     <ui-icon uiName="action.search" />
     <span class="sc-shell__search-words">Search</span>
-    <kbd class="sc-shell__key" aria-hidden="true">⌘K</kbd>
+    <!-- The key cap is drawn by its stylesheet, not written: a name has to
+         hold every word the control draws (WCAG 2.5.3), and «K» is not a
+         word of «Search the design system». The shortcut is said by
+         `aria-keyshortcuts`. -->
+    <kbd class="sc-shell__key" aria-hidden="true" data-key="⌘K"></kbd>
   </button>
 
   <div class="sc-shell__toggles" data-testid="design-system-toggles">

@@ -100,7 +100,13 @@
   border-radius: 0.3125rem;
   font: var(--sys-font-caption);
   font-family: var(--sys-font-family-mono);
-  color: var(--sys-color-secondary-label);
+  /* The ink, not the secondary grey: on the search button's fill in dark
+     the grey stood at 4.15:1. */
+  color: var(--sys-color-foreground);
+}
+
+.sc-shell__key::before {
+  content: attr(data-key);
 }
 
 .sc-shell__toggles {

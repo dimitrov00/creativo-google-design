@@ -180,9 +180,20 @@
           uiHandleLabel="Resize the list"
         >
           <h3 uiHeader uiText uiFont="title2">Services</h3>
-          <ul uiListGroup>
+          <!-- Rows a person picks, as on the booking step that docks this
+               sheet: each is a stop for the keyboard, so the list can be
+               reached and scrolled without a pointer. -->
+          <ui-list-group aria-label="Services">
             @for (service of services; track service.name) {
-            <li uiListRow uiSize="regular">
+            <button
+              type="button"
+              uiListRow
+              uiSize="regular"
+              [uiInteractive]="true"
+              [uiSelected]="picked() === service.name"
+              [attr.aria-pressed]="picked() === service.name"
+              (click)="picked.set(service.name)"
+            >
               {{ service.name }}
               <span
                 uiTrailing
@@ -191,9 +202,9 @@
                 uiForegroundStyle="secondary"
                 >{{ service.duration }}</span
               >
-            </li>
+            </button>
             }
-          </ul>
+          </ui-list-group>
         </ui-detent-sheet>
         <ui-page-action-bar uiAnchor="pane">
           <button
@@ -208,7 +219,8 @@
         </ui-page-action-bar>
       </div>
       <p scCaption scLive>
-        uiDetent="{{ docked() }}" · continued: {{ continued() }}
+        uiDetent="{{ docked() }}" · picked: {{ picked() ?? 'none' }} ·
+        continued: {{ continued() }}
       </p>
     </ui-stack>
   </sc-demo>

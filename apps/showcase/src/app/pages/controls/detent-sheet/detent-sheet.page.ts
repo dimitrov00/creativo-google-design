@@ -147,6 +147,7 @@ export class DetentSheetPage {
 
   /** A bar over the sheet: a list long enough to scroll at the top. */
   protected readonly docked = signal<UiDetent>('medium');
+  protected readonly picked = signal<string | null>(null);
   protected readonly continued = signal(0);
   protected readonly services: readonly ServiceRow[] = [
     { name: 'Haircut', duration: '45 min' },

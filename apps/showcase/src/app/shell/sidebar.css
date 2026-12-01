@@ -53,7 +53,10 @@
   display: grid;
   place-items: center;
   flex: none;
-  inline-size: 1.125rem;
+  /* 24 wide: the chevron is a button of its own beside the chapter's link,
+     and a target under 24 points with a neighbour that close fails WCAG
+     2.5.8. Every row keeps the same lead, so the names stay in one line. */
+  inline-size: 1.5rem;
   block-size: 2rem;
 }
 
@@ -172,6 +175,7 @@
     content: '';
     position: absolute;
     inset-block: 0;
-    inset-inline: -1.625rem 0;
+    /* 44 with the 24 of the lead. */
+    inset-inline: -1.25rem 0;
   }
 }
