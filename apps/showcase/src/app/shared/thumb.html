@@ -591,6 +591,23 @@
     } @case ('reward-moment') {
     <!-- The finished mark, drawn: an index of tiles fires no confetti. -->
     <ui-progress-disc uiPhase="complete" uiControlSize="large" />
+    } @case ('rich-text') {
+    <ui-rich-text [uiBlocks]="body()" />
+    } @case ('rich-text-editor') {
+    <!-- The editor fetches its library when it is drawn: its toolbar and its
+         text are drawn here, and no editor is started. -->
+    <span class="sc-thumb__paper sc-thumb__editor">
+      <span class="sc-thumb__tools">
+        <ui-icon uiName="richText.heading1" />
+        <ui-icon uiName="richText.bold" />
+        <ui-icon uiName="richText.italic" />
+        <ui-icon uiName="richText.bulletList" />
+        <ui-icon uiName="richText.link" />
+      </span>
+      <span class="sc-thumb__line"></span>
+      <span class="sc-thumb__line"></span>
+      <span class="sc-thumb__line sc-thumb__line--short"></span>
+    </span>
     } @case ('client-card') {
     <ui-stack uiSpacing="compact" uiAlignment="center">
       <ui-avatar uiName="Georgi Petrov" uiControlSize="large" />

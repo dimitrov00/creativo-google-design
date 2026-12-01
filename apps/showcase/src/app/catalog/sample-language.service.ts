@@ -18,12 +18,15 @@ const LANGUAGE_KEY = 'showcase-sample-language';
 /**
  * A region whose words are a sample's; inside one, a piece that is
  * documentation (`data-sc-prose`) and a piece that must stay as written
- * because its language is the point (`data-sc-verbatim`).
+ * because its language is the point (`data-sc-verbatim`). Text somebody
+ * edits in place (`contenteditable`, a rich text editor's surface) is
+ * theirs: it is never rewritten, and an editor would read a rewrite as
+ * typing.
  */
 const SAMPLE = 'data-sc-sample';
 const PROSE = 'data-sc-prose';
 const VERBATIM = 'data-sc-verbatim';
-const NEAREST = `[${SAMPLE}],[${PROSE}],[${VERBATIM}],sc-code,script,style`;
+const NEAREST = `[${SAMPLE}],[${PROSE}],[${VERBATIM}],[contenteditable],sc-code,script,style`;
 
 /** The attributes that hold words someone reads or hears. */
 const WORDED = [

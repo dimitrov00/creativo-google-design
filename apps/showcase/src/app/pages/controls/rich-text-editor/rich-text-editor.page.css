@@ -1,0 +1,56 @@
+:host {
+  display: block;
+}
+
+/* The width a form gives the editor: a reading column, centred. */
+.rich-text-editor__column {
+  inline-size: 100%;
+  max-inline-size: 36rem;
+  margin-inline: auto;
+}
+
+/* A picture fills the text's width: a phone's column keeps it in view. */
+.rich-text-editor__column--narrow {
+  max-inline-size: 22rem;
+}
+
+/* The stored Markdown beside the drawn text; one under the other on a phone. */
+.rich-text-editor__pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--sys-space-loose) var(--sys-space-comfortable);
+  align-items: start;
+}
+
+/* The Markdown as it is stored: every line and space kept, in mono. */
+.rich-text-editor__stored {
+  margin: 0;
+  font: var(--sys-font-footnote);
+  font-family: var(--sys-font-family-mono);
+  color: var(--sys-color-secondary-label);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* A figure centres its sample and its words. An editor is read from its
+   leading edge, on a rail wide enough for most of its toolbar. */
+sc-figures {
+  --sc-figure-min: 18rem;
+}
+
+.rich-text-editor__state {
+  inline-size: 20rem;
+  max-inline-size: 100%;
+  text-align: start;
+}
+
+/* A frame shorter than the text, so the text scrolls under the toolbar. */
+.rich-text-editor__window {
+  --ui-scroll-column-max-block-size: 22rem;
+}
+
+/* The do's text field and the don't's editor, on one rail. */
+.rich-text-editor__note {
+  inline-size: 16rem;
+  max-inline-size: 100%;
+}

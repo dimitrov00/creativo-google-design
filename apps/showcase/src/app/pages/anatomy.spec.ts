@@ -49,6 +49,8 @@ const PAGES = [
   'quick-actions',
   'rating',
   'reward-moment',
+  'rich-text',
+  'rich-text-editor',
   'search-field',
   'section-header',
   'segmented-control',

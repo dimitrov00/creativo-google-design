@@ -326,6 +326,20 @@ export const appRoutes: Route[] = [
       ),
   },
   {
+    path: 'controls/rich-text',
+    loadComponent: () =>
+      import('./pages/controls/rich-text/rich-text.page').then(
+        (m) => m.RichTextPage,
+      ),
+  },
+  {
+    path: 'controls/rich-text-editor',
+    loadComponent: () =>
+      import('./pages/controls/rich-text-editor/rich-text-editor.page').then(
+        (m) => m.RichTextEditorPage,
+      ),
+  },
+  {
     path: 'controls/gauge',
     loadComponent: () =>
       import('./pages/controls/gauge/gauge.page').then((m) => m.GaugePage),

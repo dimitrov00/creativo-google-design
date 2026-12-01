@@ -1,0 +1,39 @@
+:host {
+  display: block;
+}
+
+/* The stored body beside the drawn one; one under the other on a phone. */
+.rich-text__pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--sys-space-loose) var(--sys-space-comfortable);
+  align-items: start;
+}
+
+/* The Markdown as it is stored: every line and space kept, in mono. */
+.rich-text__stored {
+  margin: 0;
+  font: var(--sys-font-footnote);
+  font-family: var(--sys-font-family-mono);
+  color: var(--sys-color-secondary-label);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* A figure centres its sample and its words. A body is read from its
+   leading edge, in a column of its own. */
+sc-figures {
+  --sc-figure-min: 13rem;
+}
+
+.rich-text__sample {
+  inline-size: 13rem;
+  max-inline-size: 100%;
+  text-align: start;
+}
+
+/* The row the do and the don't draw a match in. */
+.rich-text__row {
+  inline-size: 100%;
+  max-inline-size: 16rem;
+}

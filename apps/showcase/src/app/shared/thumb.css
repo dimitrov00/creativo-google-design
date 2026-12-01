@@ -123,3 +123,18 @@
     color-mix(in srgb, var(--sys-color-on-media) 85%, transparent);
   border-radius: var(--control-radius-subtle);
 }
+
+/* The editor, drawn: a row of its tools over lines of text. */
+.sc-thumb__editor {
+  gap: 0.5rem;
+  inline-size: 9.5rem;
+}
+
+.sc-thumb__tools {
+  display: flex;
+  gap: 0.625rem;
+  padding-block-end: 0.5rem;
+  border-block-end: 1px solid var(--sys-color-separator);
+  color: var(--sys-color-secondary-label);
+  font-size: 1.125em;
+}

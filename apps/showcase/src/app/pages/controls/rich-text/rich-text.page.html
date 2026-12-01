@@ -1,0 +1,222 @@
+<sc-page scTitle="Rich text">
+  <ng-container scLede>
+    <code>ui-rich-text</code> draws a description staff wrote: headings,
+    paragraphs, bulleted and numbered lists, quotes, links and pictures, in the
+    system's own type. It matches SwiftUI's <code>Text</code> drawn from a
+    Markdown <code>AttributedString</code>. The stored body is Markdown. A
+    system parses it into a flat list of blocks
+    (<code>RichTextSystem.parse</code>), and the element draws that list with
+    ordinary elements: it reads no HTML and decides nothing. The editor the
+    description is written in is <code>ui-rich-text-editor</code>, and a search
+    match inside one line is <code>ui-marked-text</code>.
+  </ng-container>
+
+  <sc-anatomy scHero [scParts]="anatomyParts" [scZoom]="1.25" scWidth="19rem">
+    <ui-rich-text [uiBlocks]="anatomy()" />
+  </sc-anatomy>
+
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      <sc-practice scLead="Use it for a description staff wrote.">
+        A role, a course and an event each carry a body that staff write. The
+        element draws that body. A search match inside one line is
+        <code>ui-marked-text</code>.
+      </sc-practice>
+      <sc-practice
+        scLead="Parse the stored Markdown, and hand over the blocks."
+      >
+        The body is stored as one Markdown string per language.
+        <code>RichTextSystem.parse</code> derives the block list from it on
+        demand, and <code>uiBlocks</code> takes that list. The blocks are never
+        stored.
+      </sc-practice>
+      <sc-practice scLead="Set the heading level by the title above the body.">
+        A body has two levels of heading, and both sit under the host's own
+        title. <code>uiHeadingLevel</code> is the level the body's first level
+        takes: 2 under a page's <code>h1</code>, 3 under a sheet's
+        <code>h2</code>.
+      </sc-practice>
+      <sc-practice scLead="Give its pictures a source.">
+        A picture is named by its id, and <code>uiImageSource</code> turns the
+        id into an address. The frame holds the picture's place from the first
+        paint, because the id carries the picture's size. Without a source, or
+        while it answers <code>null</code>, the frame stays empty. The picture's
+        description is the body's own, and it is printed as the alternative
+        text.
+      </sc-practice>
+      <sc-practice scLead="Let a link read as text.">
+        A link is drawn in the body's ink, and the underline says it is a link.
+        A web address leaves the site, so it opens beside it. A site path, an
+        e-mail and a phone number do not.
+      </sc-practice>
+      <sc-practice scLead="Expect what is outside the subset as text.">
+        A third heading level, a table, code, HTML and an address of another
+        scheme are printed as they were typed. Nothing is dropped, and nothing
+        can run.
+      </sc-practice>
+      <sc-do-dont
+        scDo="Mark a search match inside one line with ui-marked-text."
+        scDont="Fake the match with a bold run of a body."
+      >
+        <ng-container scDoSample>
+          <ui-list-group class="rich-text__row">
+            <ui-list-row uiSize="regular">
+              <span uiText uiFont="callout" uiWeight="medium">
+                <ui-marked-text [uiRuns]="match()" />
+              </span>
+            </ui-list-row>
+          </ui-list-group>
+        </ng-container>
+        <ng-container scDontSample>
+          <ui-list-group class="rich-text__row">
+            <ui-list-row uiSize="regular">
+              <ui-rich-text [uiBlocks]="boldMatch()" />
+            </ui-list-row>
+          </ui-list-group>
+        </ng-container>
+      </sc-do-dont>
+    </ui-stack>
+  </sc-section>
+
+  <sc-demo scTitle="Usage">
+    <ng-container scAbout>
+      A role's description on the careers page. On one side is the body as it is
+      stored, a Markdown string. On the other is what the element draws from the
+      blocks <code>RichTextSystem.parse</code> answers for that string.
+    </ng-container>
+    <div class="rich-text__pair">
+      <ui-stack uiSpacing="compact" uiAlignment="stretch">
+        <pre class="rich-text__stored">{{ stored() }}</pre>
+        <p scCaption>Stored: one Markdown string</p>
+      </ui-stack>
+      <ui-stack uiSpacing="compact" uiAlignment="stretch">
+        <ui-rich-text [uiBlocks]="role()" />
+        <p scCaption>Drawn: [uiBlocks]="blocks"</p>
+      </ui-stack>
+    </div>
+  </sc-demo>
+
+  <sc-demo scTitle="Blocks">
+    <ng-container scAbout>
+      The six blocks a body is made of, each alone, with the Markdown that makes
+      it. A heading steps away from what is above it and stays close to what it
+      heads. A list is one level deep, and a numbered list is numbered by the
+      page: the digits typed are not kept.
+    </ng-container>
+    <sc-figures>
+      @for (sample of blocks(); track sample.id) {
+      <sc-figure [scCaption]="sample.caption" [scCode]="sample.marks">
+        <ui-rich-text class="rich-text__sample" [uiBlocks]="sample.blocks" />
+      </sc-figure>
+      }
+    </sc-figures>
+  </sc-demo>
+
+  <sc-demo scTitle="Runs">
+    <ng-container scAbout>
+      Inside a block the words are runs: plain, bold, italic or both. They are
+      printed by <code>ui-rich-text-runs</code>, a piece of the element that is
+      never used alone. Every run is an element, so the white space of the
+      template never becomes a space in the printed text. A line break typed
+      inside a paragraph or a quote stays a line break.
+    </ng-container>
+    <sc-figures>
+      @for (sample of runs(); track sample.id) {
+      <sc-figure [scCaption]="sample.caption" [scCode]="sample.marks">
+        <ui-rich-text class="rich-text__sample" [uiBlocks]="sample.blocks" />
+      </sc-figure>
+      }
+    </sc-figures>
+  </sc-demo>
+
+  <sc-demo scTitle="Links">
+    <ng-container scAbout>
+      A run with an address is a link: <code>[label](address)</code>. The parser
+      admits a web address, a site path, an e-mail and a phone number, and
+      nothing else. A web address gets <code>target="_blank"</code> and
+      <code>rel="noopener noreferrer"</code>; the other three stay in the tab.
+      This site has no <code>/careers</code>, so the page holds the press on
+      that one sample.
+    </ng-container>
+    <sc-figures>
+      @for (sample of links(); track sample.id) {
+      <sc-figure [scCaption]="sample.caption" [scCode]="sample.marks">
+        <ui-rich-text class="rich-text__sample" [uiBlocks]="sample.blocks" />
+      </sc-figure>
+      }
+    </sc-figures>
+  </sc-demo>
+
+  <sc-demo scTitle="Heading level">
+    <ng-container scAbout>
+      The two samples look the same and are read differently. Each heading is a
+      paragraph with <code>role="heading"</code> and an
+      <code>aria-level</code> counted from <code>uiHeadingLevel</code>, so the
+      body's outline continues the host's instead of starting a new one.
+    </ng-container>
+    <sc-figures>
+      <sc-figure
+        scCaption="Under a page’s h1: levels 2 and 3"
+        scCode='[uiHeadingLevel]="2"'
+      >
+        <ui-rich-text
+          class="rich-text__sample"
+          [uiBlocks]="levels()"
+          [uiHeadingLevel]="2"
+        />
+      </sc-figure>
+      <sc-figure
+        scCaption="Under a sheet’s h2: levels 3 and 4"
+        scCode='[uiHeadingLevel]="3"'
+      >
+        <ui-rich-text
+          class="rich-text__sample"
+          [uiBlocks]="levels()"
+          [uiHeadingLevel]="3"
+        />
+      </sc-figure>
+    </sc-figures>
+  </sc-demo>
+
+  <sc-demo scTitle="Pictures">
+    <ng-container scAbout>
+      A picture stands alone on its line, <code>![description](id)</code>, and
+      fills the body's width. Its id ends in its pixel size, so the frame takes
+      the picture's shape before the bytes arrive and the text under it does not
+      jump. With a source the picture loads lazily into the frame. With none,
+      the frame keeps the place in the control fill.
+    </ng-container>
+    <sc-figures>
+      <sc-figure
+        scCaption="With a source"
+        scCode='[uiImageSource]="imageSource"'
+      >
+        <ui-rich-text
+          class="rich-text__sample"
+          [uiBlocks]="picture()"
+          [uiImageSource]="imageSource"
+        />
+      </sc-figure>
+      <sc-figure scCaption="No source yet" scCode="uiImageSource = null">
+        <ui-rich-text class="rich-text__sample" [uiBlocks]="picture()" />
+      </sc-figure>
+    </sc-figures>
+  </sc-demo>
+
+  <sc-demo scTitle="Outside the subset">
+    <ng-container scAbout>
+      A third heading level, HTML, code and an address of another scheme. The
+      parser reads none of them, so each is printed as the text it is.
+    </ng-container>
+    <div class="rich-text__pair">
+      <ui-stack uiSpacing="compact" uiAlignment="stretch">
+        <pre class="rich-text__stored">{{ outsideStored() }}</pre>
+        <p scCaption>Stored</p>
+      </ui-stack>
+      <ui-stack uiSpacing="compact" uiAlignment="stretch">
+        <ui-rich-text [uiBlocks]="outside()" />
+        <p scCaption>Drawn</p>
+      </ui-stack>
+    </div>
+  </sc-demo>
+</sc-page>

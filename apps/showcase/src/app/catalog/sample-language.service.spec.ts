@@ -30,6 +30,7 @@ describe('SampleLanguage', () => {
           Book now
         </button>
         <p id="caption" data-sc-prose>Book now</p>
+        <div id="typed" contenteditable="true"><p>Book now</p></div>
       </div>`;
     region = piece('[data-sc-sample]');
     label = piece('#label');
@@ -54,6 +55,16 @@ describe('SampleLanguage', () => {
   it('leaves the documentation as written, also inside a sample', () => {
     expect(outside.textContent).toBe('Book now');
     expect(caption.textContent).toBe('Book now');
+  });
+
+  it('never rewrites text somebody edits in place', async () => {
+    const typed = piece('#typed');
+    expect(typed.textContent).toBe('Book now');
+    const line = document.createElement('p');
+    line.textContent = 'Done';
+    typed.append(line);
+    await settled();
+    expect(typed.textContent).toBe('Book nowDone');
   });
 
   it('puts back what the template wrote when the language is its own', async () => {

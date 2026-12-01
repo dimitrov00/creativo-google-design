@@ -79,6 +79,7 @@ import {
   UiQuickAction,
   UiQuickActions,
   UiRating,
+  UiRichText,
   UiSectionHeader,
   UiSheetHeadline,
   UiStatusIndicator,
@@ -88,7 +89,7 @@ import {
   UiSwipeAction,
 } from '@creativo/ui/patterns';
 import { LocalDate, Weekday } from '@core/primitives';
-import { PhoneSystem } from '@core/systems';
+import { PhoneSystem, RichTextSystem } from '@core/systems';
 
 const bulgaria = PhoneSystem.parseCountry('BG');
 
@@ -182,6 +183,8 @@ const FITS: Readonly<Record<string, Fit>> = {
   'detent-sheet': fit(1),
   'page-action-bar': fit(0.7, '18rem'),
   'reward-moment': fit(0.8),
+  'rich-text': fit(0.68, '13rem'),
+  'rich-text-editor': fit(1),
   'client-card': fit(0.8),
   team: fit(1),
 };
@@ -250,6 +253,7 @@ export function slugOf(path: string): string {
     UiQuickActions,
     UiRadiusDirective,
     UiRating,
+    UiRichText,
     UiScrollColumn,
     UiScrollRow,
     UiSearchField,
@@ -355,6 +359,19 @@ export class ScThumb {
       days: [null, null, null, null, null, null, 1, 2, 3, 4, 5, 6, 7, 8],
     },
   ];
+
+  /**
+   * The rich text's body. It is parsed from Markdown, so it is said here in
+   * the samples' language and not swapped on the page.
+   */
+  protected readonly body = computed(() =>
+    RichTextSystem.parse(
+      this.samples.say(
+        '# Какво ще правиш\nРаботиш в **екип от петима**.\n\n- Подстригване и фейд\n- Оформяне на брада',
+        '# What you will do\nYou work in **a team of five**.\n\n- Haircuts and fades\n- Beard trims',
+      ),
+    ),
+  );
 
   protected readonly day = LocalDate.fromEpochDay(
     LocalDate.epochDayOf(2026, 10, 14),
