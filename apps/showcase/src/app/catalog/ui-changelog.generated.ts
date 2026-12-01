@@ -482,8 +482,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   'libs/ui/controls/src/lib/otp-field/otp-field.ts': [
     {
       date: '2026-12-01',
+      subject: 'chore: merge main into feat/careers-redesign',
+    },
+    {
+      date: '2026-12-01',
       subject:
         'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+    },
+    {
+      date: '2026-11-30',
+      subject:
+        'fix(ui): a press in the code field lands on the first empty slot, and a typed digit is replaced in place (#163)',
     },
     {
       date: '2026-11-26',
@@ -609,7 +618,18 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
         'feat(ui): SwiftUI 1:1 vocabulary + DS adoption across app pages and a spec-grade showcase',
     },
   ],
-  'libs/ui/controls/src/lib/rich-text-editor/rich-text-editor.ts': [],
+  'libs/ui/controls/src/lib/rich-text-editor/rich-text-editor.ts': [
+    {
+      date: '2026-11-30',
+      subject:
+        "feat(programs): staff put pictures in a role's description (#159)",
+    },
+    {
+      date: '2026-11-30',
+      subject:
+        "feat(programs): staff write a role's description in a rich text editor (#158)",
+    },
+  ],
   'libs/ui/controls/src/lib/search-field/search-field.ts': [
     {
       date: '2026-12-01',
@@ -1900,7 +1920,18 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject: 'feat(booking): the /book flow, end to end',
     },
   ],
-  'libs/ui/patterns/src/lib/rich-text/rich-text.ts': [],
+  'libs/ui/patterns/src/lib/rich-text/rich-text.ts': [
+    {
+      date: '2026-11-30',
+      subject:
+        "feat(programs): staff put pictures in a role's description (#159)",
+    },
+    {
+      date: '2026-11-30',
+      subject:
+        "feat(programs): a role, a course and an event carry a written description, and a role's sheet draws it (#157)",
+    },
+  ],
   'libs/ui/patterns/src/lib/section-header/section-header.ts': [
     {
       date: '2026-12-01',
