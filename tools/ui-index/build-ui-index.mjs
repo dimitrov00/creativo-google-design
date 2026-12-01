@@ -167,12 +167,41 @@ function aliasValues(type, typeAliases) {
   return typeAliases.get(name) ?? '';
 }
 
+/**
+ * Source text without its comments: a doc line inside a type (a words
+ * table's notes) is not one of its values. Read token by token, so a `//`
+ * inside a string literal stays.
+ */
+function withoutComments(text) {
+  const scanner = ts.createScanner(
+    ts.ScriptTarget.Latest,
+    false,
+    ts.LanguageVariant.Standard,
+    text,
+  );
+  let out = '';
+  for (
+    let token = scanner.scan();
+    token !== ts.SyntaxKind.EndOfFileToken;
+    token = scanner.scan()
+  ) {
+    const comment =
+      token === ts.SyntaxKind.SingleLineCommentTrivia ||
+      token === ts.SyntaxKind.MultiLineCommentTrivia;
+    out += comment ? ' ' : scanner.getTokenText();
+  }
+  return out;
+}
+
 /** The `type X = …` declarations of one file, by name, on one line each. */
 export function typeAliasesOf(source) {
   const aliases = new Map();
   for (const node of source.statements) {
     if (ts.isTypeAliasDeclaration(node)) {
-      aliases.set(node.name.text, oneLine(node.type.getText()));
+      aliases.set(
+        node.name.text,
+        oneLine(withoutComments(node.type.getText())),
+      );
     }
   }
   return aliases;
@@ -274,6 +303,14 @@ export function selectorNames(selector) {
     if (name && !names.includes(name)) names.push(name);
   }
   return names;
+}
+
+/**
+ * The entry an element is imported from, after `@creativo/ui/`: its
+ * library's barrel, or the entry of its own it is exported through.
+ */
+export function entryOf(element, library) {
+  return element.entry ?? library.name;
 }
 
 export function aliasesOf(element) {
@@ -400,6 +437,14 @@ export function render(libraries) {
     if (whole.length + parts.length === 0) continue;
     lines.push('', `## ${library.name}`, '');
     lines.push(`Import from \`@creativo/ui/${library.name}\`.`, '');
+    // An element kept out of the barrel is imported from its own entry.
+    for (const element of whole) {
+      if (entryOf(element, library) === library.name) continue;
+      lines.push(
+        `${code(cell(element.selector))} is not in that barrel: import it from \`@creativo/ui/${entryOf(element, library)}\`.`,
+        '',
+      );
+    }
     if (whole.length > 0) {
       lines.push(
         '| Element | What it is for | SwiftUI | Not this when |',
@@ -440,6 +485,7 @@ export function renderCatalog(libraries) {
         names,
         selector: element.selector,
         library: library.name,
+        entry: entryOf(element, library),
         className: element.className,
         file: element.file,
         purpose: element.tags.uiPurpose ?? '',
@@ -538,13 +584,23 @@ export function collect(root = WORKSPACE_ROOT) {
       .sort((a, b) =>
         a === 'index.ts' ? -1 : b === 'index.ts' ? 1 : a.localeCompare(b),
       );
-    const specifiers = entries.flatMap((entry) =>
-      exportedFiles(readFileSync(join(source, entry), 'utf8')),
-    );
-    const elements = specifiers.flatMap((specifier) => {
-      const file = join(source, `${specifier}.ts`);
-      if (!existsSync(file)) return [];
-      return parseElements(readFileSync(file, 'utf8'), relative(root, file));
+    const elements = entries.flatMap((entry) => {
+      // What the element is imported from: the barrel is the library's own
+      // name, an entry beside it adds its file's (`controls/rich-text-editor`).
+      const from =
+        entry === 'index.ts'
+          ? name
+          : `${name}/${entry.slice(0, -'.ts'.length)}`;
+      return exportedFiles(readFileSync(join(source, entry), 'utf8')).flatMap(
+        (specifier) => {
+          const file = join(source, `${specifier}.ts`);
+          if (!existsSync(file)) return [];
+          return parseElements(
+            readFileSync(file, 'utf8'),
+            relative(root, file),
+          ).map((element) => ({ ...element, entry: from }));
+        },
+      );
     });
     return { name, elements };
   });

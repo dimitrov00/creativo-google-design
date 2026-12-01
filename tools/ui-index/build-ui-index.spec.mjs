@@ -250,6 +250,33 @@ describe('the element API', () => {
     expect(field.api[4].valueType).toBe('string');
   });
 
+  it('prints a named type without the comments inside it', () => {
+    const [host] = parseElements(
+      `
+export type UiWords = {
+  /** The toolbar's name. */
+  readonly toolbar: string;
+  // The address field's hint: 'https://…'.
+  readonly hint: 'https://creativo.bg' | string;
+};
+
+/**
+ * @uiPurpose Words.
+ * @uiSwiftUI none
+ * @uiAliases words
+ */
+@Component({ selector: 'ui-words', template: '' })
+export class UiWordsHost {
+  readonly uiWords = input.required<UiWords>();
+}
+`,
+      'controls/words.ts',
+    );
+    expect(host.api[0].values).toBe(
+      "{ readonly toolbar: string; readonly hint: 'https://creativo.bg' | string; }",
+    );
+  });
+
   it('marks a required input and gives it no default', () => {
     expect(field.api[3]).toMatchObject({ required: true, default: null });
   });
@@ -261,6 +288,19 @@ describe('the element API', () => {
     );
     expect(module).toContain('"name": "ui-field"');
     expect(module).toContain('"library": "controls"');
+    // In the barrel: imported from the library itself.
+    expect(module).toContain('"entry": "controls"');
+  });
+
+  it('names the entry of an element kept out of its library’s barrel', () => {
+    const apart = { ...field, entry: 'controls/field' };
+    const library = [{ name: 'controls', elements: [apart] }];
+    const module = renderCatalog(library);
+    expect(module).toContain('"library": "controls"');
+    expect(module).toContain('"entry": "controls/field"');
+    expect(render(library)).toContain(
+      '`ui-field` is not in that barrel: import it from `@creativo/ui/controls/field`.',
+    );
   });
 });
 
@@ -295,6 +335,15 @@ describe('the committed index', () => {
 
   it('has every exported element tagged', () => {
     expect(validate(all)).toEqual([]);
+  });
+
+  it('reads an element from the entry that exports it', () => {
+    const entryOfElement = (selector) =>
+      all.find((element) => element.selector === selector)?.entry;
+    expect(entryOfElement('ui-rich-text-editor')).toBe(
+      'controls/rich-text-editor',
+    );
+    expect(entryOfElement('ui-code-field')).toBe('controls');
   });
 
   it('is up to date with the tags', async () => {

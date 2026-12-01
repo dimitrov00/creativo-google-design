@@ -8,6 +8,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-ambient-video'],
     selector: 'ui-ambient-video',
     library: 'controls',
+    entry: 'controls',
     className: 'UiAmbientVideo',
     file: 'libs/ui/controls/src/lib/ambient-video/ambient-video.ts',
     purpose:
@@ -60,6 +61,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-amount-field'],
     selector: 'ui-amount-field',
     library: 'controls',
+    entry: 'controls',
     className: 'UiAmountField',
     file: 'libs/ui/controls/src/lib/amount-field/amount-field.ts',
     purpose:
@@ -245,6 +247,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-async-image'],
     selector: 'ui-async-image',
     library: 'controls',
+    entry: 'controls',
     className: 'UiAsyncImage',
     file: 'libs/ui/controls/src/lib/async-image/async-image.ts',
     purpose:
@@ -298,6 +301,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-avatar'],
     selector: 'ui-avatar',
     library: 'controls',
+    entry: 'controls',
     className: 'UiAvatar',
     file: 'libs/ui/controls/src/lib/avatar/avatar.ts',
     purpose:
@@ -358,6 +362,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-avatar-group'],
     selector: 'ui-avatar-group',
     library: 'controls',
+    entry: 'controls',
     className: 'UiAvatarGroup',
     file: 'libs/ui/controls/src/lib/avatar-group/avatar-group.ts',
     purpose:
@@ -399,6 +404,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-avatar-orbit'],
     selector: 'ui-avatar-orbit',
     library: 'controls',
+    entry: 'controls',
     className: 'UiAvatarOrbit',
     file: 'libs/ui/controls/src/lib/avatar-orbit/avatar-orbit.ts',
     purpose:
@@ -440,6 +446,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-choice-menu'],
     selector: 'ui-choice-menu',
     library: 'controls',
+    entry: 'controls',
     className: 'UiChoiceMenu',
     file: 'libs/ui/controls/src/lib/choice-menu/choice-menu.ts',
     purpose:
@@ -527,6 +534,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-choice-tiles'],
     selector: 'ui-choice-tiles',
     library: 'controls',
+    entry: 'controls',
     className: 'UiChoiceTiles',
     file: 'libs/ui/controls/src/lib/choice-tiles/choice-tiles.ts',
     purpose:
@@ -595,6 +603,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-code-field'],
     selector: 'ui-code-field',
     library: 'controls',
+    entry: 'controls',
     className: 'UiCodeField',
     file: 'libs/ui/controls/src/lib/code-field/code-field.ts',
     purpose:
@@ -734,6 +743,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-count-stepper'],
     selector: 'ui-count-stepper',
     library: 'controls',
+    entry: 'controls',
     className: 'UiCountStepper',
     file: 'libs/ui/controls/src/lib/count-stepper/count-stepper.ts',
     purpose:
@@ -805,6 +815,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-date-field'],
     selector: 'ui-date-field',
     library: 'controls',
+    entry: 'controls',
     className: 'UiDateField',
     file: 'libs/ui/controls/src/lib/date-field/date-field.ts',
     purpose:
@@ -964,6 +975,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-date-pill'],
     selector: 'ui-date-pill',
     library: 'controls',
+    entry: 'controls',
     className: 'UiDatePill',
     file: 'libs/ui/controls/src/lib/date-pill/date-pill.ts',
     purpose:
@@ -1185,6 +1197,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-date-row'],
     selector: 'ui-date-row',
     library: 'controls',
+    entry: 'controls',
     className: 'UiDateRow',
     file: 'libs/ui/controls/src/lib/date-row/date-row.ts',
     purpose:
@@ -1361,6 +1374,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-detail-sheet'],
     selector: 'ui-detail-sheet',
     library: 'controls',
+    entry: 'controls',
     className: 'UiDetailSheet',
     file: 'libs/ui/controls/src/lib/detail-sheet/detail-sheet.ts',
     purpose:
@@ -1430,6 +1444,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-map'],
     selector: 'ui-map',
     library: 'controls',
+    entry: 'controls',
     className: 'UiMap',
     file: 'libs/ui/controls/src/lib/map/map.ts',
     purpose: 'An interactive map with pins, one of which can be selected.',
@@ -1535,6 +1550,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-media-card'],
     selector: 'ui-media-card',
     library: 'controls',
+    entry: 'controls',
     className: 'UiMediaCard',
     file: 'libs/ui/controls/src/lib/media-card/media-card.ts',
     purpose:
@@ -1603,6 +1619,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-modal-sheet'],
     selector: 'ui-modal-sheet',
     library: 'controls',
+    entry: 'controls',
     className: 'UiModalSheet',
     file: 'libs/ui/controls/src/lib/modal-sheet/modal-sheet.ts',
     purpose:
@@ -1764,6 +1781,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-month-picker'],
     selector: 'ui-month-picker',
     library: 'controls',
+    entry: 'controls',
     className: 'UiMonthPicker',
     file: 'libs/ui/controls/src/lib/month-picker/month-picker.ts',
     purpose:
@@ -1895,6 +1913,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-otp-field'],
     selector: 'ui-otp-field',
     library: 'controls',
+    entry: 'controls',
     className: 'UiOtpField',
     file: 'libs/ui/controls/src/lib/otp-field/otp-field.ts',
     purpose:
@@ -1980,6 +1999,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-page-control'],
     selector: 'ui-page-control',
     library: 'controls',
+    entry: 'controls',
     className: 'UiPageControl',
     file: 'libs/ui/controls/src/lib/page-control/page-control.ts',
     purpose:
@@ -2029,6 +2049,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-phone-field'],
     selector: 'ui-phone-field',
     library: 'controls',
+    entry: 'controls',
     className: 'UiPhoneField',
     file: 'libs/ui/controls/src/lib/phone-field/phone-field.ts',
     purpose:
@@ -2195,6 +2216,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-progress-ring'],
     selector: 'ui-progress-ring',
     library: 'controls',
+    entry: 'controls',
     className: 'UiProgressRing',
     file: 'libs/ui/controls/src/lib/progress-ring/progress-ring.ts',
     purpose:
@@ -2245,6 +2267,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-progress-view'],
     selector: 'ui-progress-view',
     library: 'controls',
+    entry: 'controls',
     className: 'UiProgressView',
     file: 'libs/ui/controls/src/lib/progress-view/progress-view.ts',
     purpose:
@@ -2295,6 +2318,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-rich-text-editor'],
     selector: 'ui-rich-text-editor',
     library: 'controls',
+    entry: 'controls/rich-text-editor',
     className: 'UiRichTextEditor',
     file: 'libs/ui/controls/src/lib/rich-text-editor/rich-text-editor.ts',
     purpose:
@@ -2329,7 +2353,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         apiKind: 'INPUT',
         valueType: 'UiRichTextEditorWords',
         values:
-          "{ /** The toolbar's accessible name: «Форматиране». */ readonly toolbar: string; readonly paragraph: string; readonly heading1: string; readonly heading2: string; readonly bold: string; readonly italic: string; readonly bulletList: string; readonly orderedList: string; readonly quote: string; readonly link: string; readonly undo: string; readonly redo: string; /** The address field's name and its hint: «Адрес на връзката», «creativo.bg или имейл». */ readonly linkAddress: string; readonly linkPlaceholder: string; /** The address field's answers: «Готово», «Премахни връзката». */ readonly linkApply: string; readonly linkRemove: string; /** Said under the address field when what was typed is no address. */ readonly linkInvalid: string; /** The picture button: «Снимка». */ readonly image: string; /** The selected picture's description field and its hint: «Описание на снимката», «Какво се вижда на нея». */ readonly imageAlt: string; readonly imageAltPlaceholder: string; /** «Премахни снимката». */ readonly imageRemove: string; }",
+          '{ readonly toolbar: string; readonly paragraph: string; readonly heading1: string; readonly heading2: string; readonly bold: string; readonly italic: string; readonly bulletList: string; readonly orderedList: string; readonly quote: string; readonly link: string; readonly undo: string; readonly redo: string; readonly linkAddress: string; readonly linkPlaceholder: string; readonly linkApply: string; readonly linkRemove: string; readonly linkInvalid: string; readonly image: string; readonly imageAlt: string; readonly imageAltPlaceholder: string; readonly imageRemove: string; }',
         default: null,
         required: true,
         doc: 'The words the toolbar and the address row print and read out.',
@@ -2422,6 +2446,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-search-field'],
     selector: 'ui-search-field',
     library: 'controls',
+    entry: 'controls',
     className: 'UiSearchField',
     file: 'libs/ui/controls/src/lib/search-field/search-field.ts',
     purpose:
@@ -2707,6 +2732,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-segmented-control'],
     selector: 'ui-segmented-control',
     library: 'controls',
+    entry: 'controls',
     className: 'UiSegmentedControl',
     file: 'libs/ui/controls/src/lib/segmented-control/segmented-control.ts',
     purpose:
@@ -2776,6 +2802,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-skeleton'],
     selector: 'ui-skeleton',
     library: 'controls',
+    entry: 'controls',
     className: 'UiSkeleton',
     file: 'libs/ui/controls/src/lib/skeleton/skeleton.ts',
     purpose:
@@ -2801,6 +2828,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-slider'],
     selector: 'ui-slider',
     library: 'controls',
+    entry: 'controls',
     className: 'UiSlider',
     file: 'libs/ui/controls/src/lib/slider/slider.ts',
     purpose:
@@ -2935,6 +2963,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-time-field'],
     selector: 'ui-time-field',
     library: 'controls',
+    entry: 'controls',
     className: 'UiTimeField',
     file: 'libs/ui/controls/src/lib/time-field/time-field.ts',
     purpose:
@@ -3032,6 +3061,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-unit-field'],
     selector: 'ui-unit-field',
     library: 'controls',
+    entry: 'controls',
     className: 'UiUnitField',
     file: 'libs/ui/controls/src/lib/unit-field/unit-field.ts',
     purpose:
@@ -3173,6 +3203,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-weekday-picker'],
     selector: 'ui-weekday-picker',
     library: 'controls',
+    entry: 'controls',
     className: 'UiWeekdayPicker',
     file: 'libs/ui/controls/src/lib/weekday-picker/weekday-picker.ts',
     purpose:
@@ -3249,6 +3280,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiBadge'],
     selector: 'span[uiBadge]',
     library: 'controls',
+    entry: 'controls',
     className: 'UiBadge',
     file: 'libs/ui/controls/src/lib/badge/badge.ts',
     purpose:
@@ -3311,6 +3343,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiButton'],
     selector: 'button[uiButton], a[uiButton], span[uiButton]',
     library: 'controls',
+    entry: 'controls',
     className: 'UiButton',
     file: 'libs/ui/controls/src/lib/button/button.ts',
     purpose:
@@ -3454,6 +3487,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiChip'],
     selector: 'button[uiChip]',
     library: 'controls',
+    entry: 'controls',
     className: 'UiChip',
     file: 'libs/ui/controls/src/lib/chip/chip.ts',
     purpose:
@@ -3498,6 +3532,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiChoiceLeading'],
     selector: 'ng-template[uiChoiceLeading]',
     library: 'controls',
+    entry: 'controls',
     className: 'UiChoiceLeading',
     file: 'libs/ui/controls/src/lib/choice-menu/choice-menu.ts',
     purpose:
@@ -3513,6 +3548,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiPersonTile'],
     selector: 'button[uiPersonTile]',
     library: 'controls',
+    entry: 'controls',
     className: 'UiPersonTile',
     file: 'libs/ui/controls/src/lib/person-tile/person-tile.ts',
     purpose:
@@ -3563,6 +3599,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiSwitch'],
     selector: 'button[uiSwitch]',
     library: 'controls',
+    entry: 'controls',
     className: 'UiSwitch',
     file: 'libs/ui/controls/src/lib/switch/switch.ts',
     purpose:
@@ -3597,6 +3634,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiTextField'],
     selector: 'input[uiTextField], textarea[uiTextField]',
     library: 'controls',
+    entry: 'controls',
     className: 'UiTextField',
     file: 'libs/ui/controls/src/lib/text-field/text-field.ts',
     purpose:
@@ -3632,6 +3670,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-divider'],
     selector: 'ui-divider',
     library: 'layout',
+    entry: 'layout',
     className: 'UiDivider',
     file: 'libs/ui/layout/src/lib/divider/divider.ts',
     purpose: 'Draws the one hairline separator between two pieces of content.',
@@ -3666,6 +3705,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-flow'],
     selector: 'ui-flow',
     library: 'layout',
+    entry: 'layout',
     className: 'UiFlow',
     file: 'libs/ui/layout/src/lib/flow/flow.ts',
     purpose:
@@ -3702,6 +3742,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-grid'],
     selector: 'ui-grid',
     library: 'layout',
+    entry: 'layout',
     className: 'UiGrid',
     file: 'libs/ui/layout/src/lib/grid/grid.ts',
     purpose:
@@ -3756,6 +3797,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-scroll-column'],
     selector: 'ui-scroll-column',
     library: 'layout',
+    entry: 'layout',
     className: 'UiScrollColumn',
     file: 'libs/ui/layout/src/lib/scroll-column/scroll-column.ts',
     purpose:
@@ -3805,6 +3847,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-scroll-row'],
     selector: 'ui-scroll-row',
     library: 'layout',
+    entry: 'layout',
     className: 'UiScrollRow',
     file: 'libs/ui/layout/src/lib/scroll-row/scroll-row.ts',
     purpose:
@@ -3884,6 +3927,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-sheet'],
     selector: 'ui-sheet',
     library: 'layout',
+    entry: 'layout',
     className: 'UiSheet',
     file: 'libs/ui/layout/src/lib/sheet/sheet.ts',
     purpose:
@@ -3946,6 +3990,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-spacer'],
     selector: 'ui-spacer',
     library: 'layout',
+    entry: 'layout',
     className: 'UiSpacer',
     file: 'libs/ui/layout/src/lib/spacer/spacer.ts',
     purpose:
@@ -3961,6 +4006,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-stack'],
     selector: 'ui-stack',
     library: 'layout',
+    entry: 'layout',
     className: 'UiStack',
     file: 'libs/ui/layout/src/lib/stack/stack.ts',
     purpose:
@@ -4006,6 +4052,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-toolbar'],
     selector: 'ui-toolbar',
     library: 'layout',
+    entry: 'layout',
     className: 'UiToolbar',
     file: 'libs/ui/layout/src/lib/toolbar/toolbar.ts',
     purpose:
@@ -4050,6 +4097,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiSheetBehavior'],
     selector: '[uiSheetBehavior]',
     library: 'layout',
+    entry: 'layout',
     className: 'UiSheetBehavior',
     file: 'libs/ui/layout/src/lib/sheet/sheet-behavior.ts',
     purpose:
@@ -4092,6 +4140,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-alert'],
     selector: 'ui-alert',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiAlert',
     file: 'libs/ui/patterns/src/lib/alert/alert.ts',
     purpose:
@@ -4170,6 +4219,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-calendar-grid'],
     selector: 'ui-calendar-grid',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiCalendarGrid',
     file: 'libs/ui/patterns/src/lib/calendar-grid/calendar-grid.ts',
     purpose:
@@ -4205,6 +4255,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-calendar-scroller'],
     selector: 'ui-calendar-scroller',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiCalendarScroller',
     file: 'libs/ui/patterns/src/lib/calendar-scroller/calendar-scroller.ts',
     purpose:
@@ -4227,6 +4278,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-camera-capture'],
     selector: 'ui-camera-capture',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiCameraCapture',
     file: 'libs/ui/patterns/src/lib/camera/camera-capture.ts',
     purpose:
@@ -4322,6 +4374,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-card', 'uiCard'],
     selector: 'ui-card, a[uiCard], button[uiCard]',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiCard',
     file: 'libs/ui/patterns/src/lib/card/card.ts',
     purpose:
@@ -4367,6 +4420,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-check-list'],
     selector: 'ui-check-list',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiCheckList',
     file: 'libs/ui/patterns/src/lib/check-list/check-list.ts',
     purpose:
@@ -4475,6 +4529,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-code-scanner'],
     selector: 'ui-code-scanner',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiCodeScanner',
     file: 'libs/ui/patterns/src/lib/code-scanner/code-scanner.ts',
     purpose:
@@ -4563,6 +4618,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-confetti'],
     selector: 'ui-confetti',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiConfetti',
     file: 'libs/ui/patterns/src/lib/confetti/confetti.ts',
     purpose:
@@ -4603,6 +4659,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-date-badge'],
     selector: 'ui-date-badge',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiDateBadge',
     file: 'libs/ui/patterns/src/lib/date-badge/date-badge.ts',
     purpose:
@@ -4656,6 +4713,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-date-tile'],
     selector: 'ui-date-tile',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiDateTile',
     file: 'libs/ui/patterns/src/lib/date-tile/date-tile.ts',
     purpose:
@@ -4714,6 +4772,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-detent-sheet'],
     selector: 'ui-detent-sheet',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiDetentSheet',
     file: 'libs/ui/patterns/src/lib/detent-sheet/detent-sheet.ts',
     purpose:
@@ -4766,6 +4825,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-empty-state'],
     selector: 'ui-empty-state',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiEmptyState',
     file: 'libs/ui/patterns/src/lib/empty-state/empty-state.ts',
     purpose:
@@ -4798,6 +4858,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-gauge'],
     selector: 'ui-gauge',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiGauge',
     file: 'libs/ui/patterns/src/lib/gauge/gauge.ts',
     purpose:
@@ -4905,6 +4966,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-list-group', 'uiListGroup'],
     selector: 'ui-list-group, ul[uiListGroup], nav[uiListGroup]',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiListGroup',
     file: 'libs/ui/patterns/src/lib/list-group/list-group.ts',
     purpose:
@@ -4927,6 +4989,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-list-row', 'uiListRow'],
     selector: 'ui-list-row, a[uiListRow], button[uiListRow], li[uiListRow]',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiListRow',
     file: 'libs/ui/patterns/src/lib/list-row/list-row.ts',
     purpose:
@@ -5032,6 +5095,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-mark-scale'],
     selector: 'ui-mark-scale',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiMarkScale',
     file: 'libs/ui/patterns/src/lib/mark-scale/mark-scale.ts',
     purpose:
@@ -5085,6 +5149,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-marked-text'],
     selector: 'ui-marked-text',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiMarkedText',
     file: 'libs/ui/patterns/src/lib/marked-text/marked-text.ts',
     purpose:
@@ -5116,6 +5181,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-medal', 'uiMedal'],
     selector: 'ui-medal, button[uiMedal]',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiMedal',
     file: 'libs/ui/patterns/src/lib/medal/medal.ts',
     purpose:
@@ -5250,6 +5316,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-menu'],
     selector: 'ui-menu',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiMenu',
     file: 'libs/ui/patterns/src/lib/menu/menu.ts',
     purpose:
@@ -5327,6 +5394,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-metric'],
     selector: 'ui-metric',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiMetric',
     file: 'libs/ui/patterns/src/lib/metric/metric.ts',
     purpose:
@@ -5443,6 +5511,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-notice'],
     selector: 'ui-notice',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiNotice',
     file: 'libs/ui/patterns/src/lib/notice/notice.ts',
     purpose:
@@ -5503,6 +5572,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-occasion-band'],
     selector: 'ui-occasion-band',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiOccasionBand',
     file: 'libs/ui/patterns/src/lib/coupon-card/occasion-band.ts',
     purpose:
@@ -5528,6 +5598,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-page-action-bar'],
     selector: 'ui-page-action-bar',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiPageActionBar',
     file: 'libs/ui/patterns/src/lib/page-action-bar/page-action-bar.ts',
     purpose:
@@ -5572,6 +5643,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-pass-card'],
     selector: 'ui-pass-card',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiPassCard',
     file: 'libs/ui/patterns/src/lib/pass-card/pass-card.ts',
     purpose:
@@ -5660,6 +5732,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-progress-disc'],
     selector: 'ui-progress-disc',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiProgressDisc',
     file: 'libs/ui/patterns/src/lib/progress-disc/progress-disc.ts',
     purpose:
@@ -5702,6 +5775,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-quick-actions'],
     selector: 'ui-quick-actions',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiQuickActions',
     file: 'libs/ui/patterns/src/lib/quick-actions/quick-actions.ts',
     purpose:
@@ -5742,6 +5816,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-rating'],
     selector: 'ui-rating',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiRating',
     file: 'libs/ui/patterns/src/lib/rating/rating.ts',
     purpose:
@@ -5776,6 +5851,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-reference'],
     selector: 'ui-reference',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiReference',
     file: 'libs/ui/patterns/src/lib/reference/reference.ts',
     purpose:
@@ -5834,6 +5910,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-reward-moment'],
     selector: 'ui-reward-moment',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiRewardMoment',
     file: 'libs/ui/patterns/src/lib/reward-moment/reward-moment.ts',
     purpose:
@@ -5875,6 +5952,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-rich-text'],
     selector: 'ui-rich-text',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiRichText',
     file: 'libs/ui/patterns/src/lib/rich-text/rich-text.ts',
     purpose:
@@ -5927,6 +6005,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-rich-text-runs'],
     selector: 'ui-rich-text-runs',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiRichTextRuns',
     file: 'libs/ui/patterns/src/lib/rich-text/rich-text.ts',
     purpose: "Prints one block's runs: plain, bold, italic, and links.",
@@ -5951,6 +6030,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-section-header'],
     selector: 'ui-section-header',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiSectionHeader',
     file: 'libs/ui/patterns/src/lib/section-header/section-header.ts',
     purpose:
@@ -6029,6 +6109,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-sheet-action-bar'],
     selector: 'ui-sheet-action-bar',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiSheetActionBar',
     file: 'libs/ui/patterns/src/lib/sheet-action-bar/sheet-action-bar.ts',
     purpose:
@@ -6069,6 +6150,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-sheet-header'],
     selector: 'ui-sheet-header',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiSheetHeader',
     file: 'libs/ui/patterns/src/lib/sheet-header/sheet-header.ts',
     purpose:
@@ -6112,6 +6194,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-sheet-headline'],
     selector: 'ui-sheet-headline',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiSheetHeadline',
     file: 'libs/ui/patterns/src/lib/sheet-headline/sheet-headline.ts',
     purpose:
@@ -6182,6 +6265,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-status-indicator'],
     selector: 'ui-status-indicator',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiStatusIndicator',
     file: 'libs/ui/patterns/src/lib/status-indicator/status-indicator.ts',
     purpose:
@@ -6213,6 +6297,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-stepper'],
     selector: 'ui-stepper',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiStepper',
     file: 'libs/ui/patterns/src/lib/stepper/stepper.ts',
     purpose:
@@ -6272,6 +6357,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-streak-track'],
     selector: 'ui-streak-track',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiStreakTrack',
     file: 'libs/ui/patterns/src/lib/streak-track/streak-track.ts',
     purpose:
@@ -6376,6 +6462,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-swipe-actions'],
     selector: 'ui-swipe-actions',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiSwipeActions',
     file: 'libs/ui/patterns/src/lib/swipe-actions/swipe-actions.ts',
     purpose:
@@ -6412,6 +6499,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-toast'],
     selector: 'ui-toast',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiToast',
     file: 'libs/ui/patterns/src/lib/toast/toast.ts',
     purpose:
@@ -6528,6 +6616,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiCouponCard'],
     selector: 'button[uiCouponCard], article[uiCouponCard]',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiCouponCard',
     file: 'libs/ui/patterns/src/lib/coupon-card/coupon-card.ts',
     purpose:
@@ -6607,6 +6696,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiHeadlineMedia'],
     selector: '[uiHeadlineMedia]',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiHeadlineMedia',
     file: 'libs/ui/patterns/src/lib/sheet-headline/sheet-headline.ts',
     purpose: "Marks the one projected avatar or medal as the headline's face.",
@@ -6621,6 +6711,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiHeadlinePlate'],
     selector: '[uiHeadlinePlate]',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiHeadlinePlate',
     file: 'libs/ui/patterns/src/lib/sheet-headline/sheet-headline.ts',
     purpose:
@@ -6637,6 +6728,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     selector:
       'button[uiMenuItem], a[uiMenuItem], label[uiMenuItem], [uiMenuItem]',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiMenuItem',
     file: 'libs/ui/patterns/src/lib/menu/menu.ts',
     purpose:
@@ -6689,6 +6781,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiMenuTrigger'],
     selector: '[uiMenuTrigger]',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiMenuTrigger',
     file: 'libs/ui/patterns/src/lib/menu/menu.ts',
     purpose:
@@ -6704,6 +6797,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiQuickAction'],
     selector: 'a[uiQuickAction], button[uiQuickAction]',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiQuickAction',
     file: 'libs/ui/patterns/src/lib/quick-actions/quick-actions.ts',
     purpose:
@@ -6738,6 +6832,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiSwipeAction'],
     selector: 'button[uiSwipeAction]',
     library: 'patterns',
+    entry: 'patterns',
     className: 'UiSwipeAction',
     file: 'libs/ui/patterns/src/lib/swipe-actions/swipe-actions.ts',
     purpose:
@@ -6763,6 +6858,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiFont'],
     selector: '[uiFont]',
     library: 'modifiers',
+    entry: 'modifiers',
     className: 'UiFontDirective',
     file: 'libs/ui/modifiers/src/lib/font.directive.ts',
     purpose:
@@ -6789,6 +6885,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiForegroundStyle'],
     selector: '[uiForegroundStyle]',
     library: 'modifiers',
+    entry: 'modifiers',
     className: 'UiForegroundStyleDirective',
     file: 'libs/ui/modifiers/src/lib/foreground.directive.ts',
     purpose:
@@ -6815,6 +6912,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiFrame'],
     selector: '[uiFrame]',
     library: 'modifiers',
+    entry: 'modifiers',
     className: 'UiFrameDirective',
     file: 'libs/ui/modifiers/src/lib/frame.directive.ts',
     purpose:
@@ -6875,6 +6973,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiInteractive'],
     selector: '[uiInteractive]',
     library: 'modifiers',
+    entry: 'modifiers',
     className: 'UiInteractiveDirective',
     file: 'libs/ui/modifiers/src/lib/interactive.directive.ts',
     purpose:
@@ -6898,6 +6997,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiLink'],
     selector: 'a[uiLink], button[uiLink]',
     library: 'modifiers',
+    entry: 'modifiers',
     className: 'UiLinkDirective',
     file: 'libs/ui/modifiers/src/lib/link.directive.ts',
     purpose:
@@ -6913,6 +7013,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiMaterial'],
     selector: '[uiMaterial]',
     library: 'modifiers',
+    entry: 'modifiers',
     className: 'UiMaterialDirective',
     file: 'libs/ui/modifiers/src/lib/material.directive.ts',
     purpose:
@@ -6946,6 +7047,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiMultilineTextAlignment'],
     selector: '[uiMultilineTextAlignment]',
     library: 'modifiers',
+    entry: 'modifiers',
     className: 'UiMultilineTextAlignmentDirective',
     file: 'libs/ui/modifiers/src/lib/multiline-text-alignment.directive.ts',
     purpose:
@@ -6972,6 +7074,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiOverlay'],
     selector: '[uiOverlay]',
     library: 'modifiers',
+    entry: 'modifiers',
     className: 'UiOverlayDirective',
     file: 'libs/ui/modifiers/src/lib/overlay.directive.ts',
     purpose:
@@ -7004,6 +7107,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiPadding', 'uiPaddingHorizontal', 'uiPaddingVertical'],
     selector: '[uiPadding], [uiPaddingHorizontal], [uiPaddingVertical]',
     library: 'modifiers',
+    entry: 'modifiers',
     className: 'UiPaddingDirective',
     file: 'libs/ui/modifiers/src/lib/padding.directive.ts',
     purpose:
@@ -7048,6 +7152,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiRadius'],
     selector: '[uiRadius]',
     library: 'modifiers',
+    entry: 'modifiers',
     className: 'UiRadiusDirective',
     file: 'libs/ui/modifiers/src/lib/radius.directive.ts',
     purpose: "Rounds an element's corners with a token radius.",
@@ -7078,6 +7183,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiReorderHandle'],
     selector: '[uiReorderHandle]',
     library: 'modifiers',
+    entry: 'modifiers',
     className: 'UiReorderHandle',
     file: 'libs/ui/modifiers/src/lib/reorder.directive.ts',
     purpose:
@@ -7093,6 +7199,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiReorderList'],
     selector: '[uiReorderList]',
     library: 'modifiers',
+    entry: 'modifiers',
     className: 'UiReorderList',
     file: 'libs/ui/modifiers/src/lib/reorder.directive.ts',
     purpose:
@@ -7127,6 +7234,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiReveal'],
     selector: '[uiReveal]',
     library: 'modifiers',
+    entry: 'modifiers',
     className: 'UiRevealDirective',
     file: 'libs/ui/modifiers/src/lib/reveal.directive.ts',
     purpose:
@@ -7185,6 +7293,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiText'],
     selector: '[uiText]',
     library: 'modifiers',
+    entry: 'modifiers',
     className: 'UiTextDirective',
     file: 'libs/ui/modifiers/src/lib/text.directive.ts',
     purpose:
@@ -7201,6 +7310,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiVisuallyHidden'],
     selector: '[uiVisuallyHidden]',
     library: 'modifiers',
+    entry: 'modifiers',
     className: 'UiVisuallyHiddenDirective',
     file: 'libs/ui/modifiers/src/lib/visually-hidden.directive.ts',
     purpose: 'Hides an element from sight while screen readers still read it.',
@@ -7221,6 +7331,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiWeight'],
     selector: '[uiWeight]',
     library: 'modifiers',
+    entry: 'modifiers',
     className: 'UiWeightDirective',
     file: 'libs/ui/modifiers/src/lib/weight.directive.ts',
     purpose: "Overrides the font weight that an element's text style carries.",
@@ -7245,6 +7356,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-bar-chart'],
     selector: 'ui-bar-chart',
     library: 'charts',
+    entry: 'charts',
     className: 'UiBarChart',
     file: 'libs/ui/charts/src/lib/bar-chart/bar-chart.ts',
     purpose:
@@ -7375,6 +7487,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-heatmap'],
     selector: 'ui-heatmap',
     library: 'charts',
+    entry: 'charts',
     className: 'UiHeatmap',
     file: 'libs/ui/charts/src/lib/heatmap/heatmap.ts',
     purpose: 'A grid of cells tinted by value, such as weekday by hour.',
@@ -7432,6 +7545,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-line-chart'],
     selector: 'ui-line-chart',
     library: 'charts',
+    entry: 'charts',
     className: 'UiLineChart',
     file: 'libs/ui/charts/src/lib/line-chart/line-chart.ts',
     purpose:
@@ -7594,6 +7708,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-radar'],
     selector: 'ui-radar',
     library: 'charts',
+    entry: 'charts',
     className: 'UiRadar',
     file: 'libs/ui/charts/src/lib/radar/radar.ts',
     purpose:
@@ -7680,6 +7795,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-ring-chart'],
     selector: 'ui-ring-chart',
     library: 'charts',
+    entry: 'charts',
     className: 'UiRingChart',
     file: 'libs/ui/charts/src/lib/ring-chart/ring-chart.ts',
     purpose:
@@ -7748,6 +7864,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-spark-bars'],
     selector: 'ui-spark-bars',
     library: 'charts',
+    entry: 'charts',
     className: 'UiSparkBars',
     file: 'libs/ui/charts/src/lib/spark-bars/spark-bars.ts',
     purpose: 'A tiny bar graph without axes or words, for a card.',
@@ -7842,6 +7959,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-spark-line'],
     selector: 'ui-spark-line',
     library: 'charts',
+    entry: 'charts',
     className: 'UiSparkLine',
     file: 'libs/ui/charts/src/lib/spark-line/spark-line.ts',
     purpose:
@@ -7902,6 +8020,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-icon'],
     selector: 'ui-icon',
     library: 'icons',
+    entry: 'icons',
     className: 'UiIcon',
     file: 'libs/ui/icons/src/lib/icon/icon.ts',
     purpose:
@@ -7945,6 +8064,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-logo'],
     selector: 'ui-logo',
     library: 'icons',
+    entry: 'icons',
     className: 'UiLogo',
     file: 'libs/ui/icons/src/lib/logo/logo.ts',
     purpose:

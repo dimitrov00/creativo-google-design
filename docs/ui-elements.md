@@ -570,6 +570,8 @@ styles a native control or builds its own; a new element is added to
 
 Import from `@creativo/ui/controls`.
 
+`ui-rich-text-editor` is not in that barrel: import it from `@creativo/ui/controls/rich-text-editor`.
+
 | Element                                         | What it is for                                                                                                                                          | SwiftUI                                                                           | Not this when                                                                                                                                                  |
 | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ui-ambient-video`                              | A muted, looping background video that fades in over its poster and stays a still poster under reduced motion.                                          | App pattern                                                                       | A still picture is `ui-async-image`.                                                                                                                           |

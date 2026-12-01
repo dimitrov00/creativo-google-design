@@ -112,7 +112,7 @@ export class ScPage {
 
   /** The entry points the page's elements are imported from. */
   protected readonly libraries = computed(() => [
-    ...new Set(this.elements().map((element) => element.library)),
+    ...new Set(this.elements().map((element) => element.entry)),
   ]);
 
   /**
@@ -150,18 +150,18 @@ export class ScPage {
       .slice(0, 8);
   });
 
-  /** One import line per sub-library the page's elements come from. */
+  /** One import line per entry the page's elements come from. */
   protected readonly imports = computed(() => {
-    const byLibrary = new Map<string, string[]>();
+    const byEntry = new Map<string, string[]>();
     for (const element of this.elements()) {
-      const names = byLibrary.get(element.library) ?? [];
+      const names = byEntry.get(element.entry) ?? [];
       names.push(element.className);
-      byLibrary.set(element.library, names);
+      byEntry.set(element.entry, names);
     }
-    return [...byLibrary]
+    return [...byEntry]
       .map(
-        ([library, names]) =>
-          `import { ${names.join(', ')} } from '@creativo/ui/${library}';`,
+        ([entry, names]) =>
+          `import { ${names.join(', ')} } from '@creativo/ui/${entry}';`,
       )
       .join('\n');
   });
@@ -204,6 +204,6 @@ export class ScPage {
   }
 
   protected importOf(element: UiElementDoc): string {
-    return `import { ${element.className} } from '@creativo/ui/${element.library}';`;
+    return `import { ${element.className} } from '@creativo/ui/${element.entry}';`;
   }
 }
