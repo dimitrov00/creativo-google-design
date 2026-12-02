@@ -29,13 +29,27 @@
 
   /* Each segment: container-on-surface fill (the role that stays visible
      where surface == background), subtle inner corners. The radius morph
-     transition serves the press rule below. */
+     transition serves the press rule below; `transform` keeps the shared
+     press scale easing (modifiers.css) — this rule out-ranks that one. */
   .ui-list-group > .ui-list-row,
   .ui-list-group > :not(.ui-list-row) > .ui-list-row {
     background: var(--sys-color-surface-secondary);
     border-radius: var(--control-radius-subtle);
-    transition: border-radius var(--sys-motion-duration-regular)
-      var(--sys-motion-ease-standard);
+    transition:
+      border-radius var(--sys-motion-duration-regular)
+        var(--sys-motion-ease-standard),
+      transform var(--sys-motion-duration-instant)
+        var(--sys-motion-ease-standard);
+  }
+
+  /* A PROMINENT SEGMENT (2026-12-02): the segment fill above out-ranked
+     the row's `prominent` primary fill (list-row.css) by one class, so a
+     prominent row in a group painted on-primary words on the segment grey
+     — white on #f7f7f7. The variant's fill wins back; the segment's shape
+     stays. */
+  .ui-list-group > .ui-list-row[data-variant='prominent'],
+  .ui-list-group > :not(.ui-list-row) > .ui-list-row[data-variant='prominent'] {
+    background: var(--sys-color-primary);
   }
 
   /* A SELECTED SEGMENT (2026-09-17): the segment rule above out-ranks the

@@ -77,6 +77,21 @@
       ):hover {
       box-shadow: var(--sys-elevation-overlay);
     }
+
+    /* ONE hover signal, the lift (owner, 2026-12-02 — the hover review's
+       F1, option B): the shared grey wash greyed a white card while its
+       shadow raised it — "dimmed" and "closer" at once. A lifting card
+       drops the hover wash; the press keeps it (`:not(:active)`), so a
+       press still darkens and scales. Muted and accent cards don't lift,
+       so they keep the wash as their hover. */
+    .ui-card[data-interactive]:not(
+        [data-tone='muted'],
+        [data-tone='accent'],
+        [data-disabled],
+        [aria-disabled='true']
+      ):hover:not(:active)::after {
+      background: transparent;
+    }
   }
   /* Same lift on :active, ungated — touch devices never hover, so a tap
      must show the raise itself, not just the shared press-scale/state-

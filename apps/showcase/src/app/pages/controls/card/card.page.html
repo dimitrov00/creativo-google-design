@@ -109,18 +109,23 @@
   <sc-demo scTitle="Interactive & link card">
     <ng-container scAbout>
       <code>uiInteractive</code> opts the surface into the shared state-layer
-      grammar: hover tint, press scale. The <code>a[uiCard]</code> link card
-      pairs it with a real <code>routerLink</code>. The whole card is the
-      navigable element.
+      grammar: hover tint, press scale. Put it on an element that takes focus —
+      <code>button[uiCard]</code> for an action, never a bare
+      <code>ui-card</code>, which Tab cannot reach. The
+      <code>a[uiCard]</code> link card pairs it with a real
+      <code>routerLink</code>. The whole card is the navigable element.
     </ng-container>
     <sc-figures class="card__figures">
-      <sc-figure scCaption="Interactive" scCode='[uiInteractive]="true"'>
-        <ui-card [uiInteractive]="true" class="card__demo">
-          <h3 uiText [uiFont]="'headline'">Interactive</h3>
-          <p uiText [uiFont]="'footnote'" uiForegroundStyle="secondary">
-            Hover or press me — state layer only, no navigation.
-          </p>
-        </ui-card>
+      <sc-figure
+        scCaption="Interactive"
+        scCode='button[uiCard] [uiInteractive]="true"'
+      >
+        <button type="button" uiCard [uiInteractive]="true" class="card__demo">
+          <span uiText [uiFont]="'headline'">Interactive</span>
+          <span uiText [uiFont]="'footnote'" uiForegroundStyle="secondary">
+            A button — Tab reaches it, Space presses it.
+          </span>
+        </button>
       </sc-figure>
       <sc-figure
         scCaption="Link card"

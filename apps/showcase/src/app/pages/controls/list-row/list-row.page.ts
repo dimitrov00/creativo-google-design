@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { UiAvatar, UiIcon } from '@creativo/ui/controls';
-import { UiDivider, UiStack } from '@creativo/ui/layout';
+import { UiStack } from '@creativo/ui/layout';
 import type { UiListRowAlignment, UiListRowSize } from '@creativo/ui/patterns';
-import { UiCard, UiListGroup, UiListRow } from '@creativo/ui/patterns';
+import { UiListGroup, UiListRow } from '@creativo/ui/patterns';
 import {
   UiForegroundStyleDirective,
   UiFrameDirective,
@@ -34,8 +34,6 @@ import { ScSection } from '@showcase/shared/section';
     ScPractice,
     ScSection,
     UiAvatar,
-    UiCard,
-    UiDivider,
     UiFrameDirective,
     UiIcon,
     UiForegroundStyleDirective,
