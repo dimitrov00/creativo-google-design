@@ -235,9 +235,18 @@
      cards/rows/tiles — a state-layer overlay filling with currentColor at
      the theme alpha ladder. Surfaces never invent their own hover
      treatments; ui-button/ui-chip carry per-variant tiers instead. */
+  /* The press scale below eases on the fast tier, in and out, instead of
+     snapping (2026-12-02, review F2): rows scaled in one frame while the
+     card beside them eased. Zero specificity, so any element's own
+     `transition` still wins — one that does (ui-card, a list-group segment)
+     must list `transform` in it too. */
   [data-interactive] {
     position: relative;
     cursor: pointer;
+  }
+  :where([data-interactive]) {
+    transition: transform var(--sys-motion-duration-instant)
+      var(--sys-motion-ease-standard);
   }
 
   [data-interactive]::after {

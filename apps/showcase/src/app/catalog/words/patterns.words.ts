@@ -93,8 +93,8 @@ export const PATTERNS_WORDS: readonly WordPair[] = [
   ['съдържание', 'content'],
   ['Интерактивна', 'Interactive'],
   [
-    'Посочи ме или ме натисни — само слой за състояние, без навигация.',
-    'Hover or press me — state layer only, no navigation.',
+    'Бутон — Tab стига до него, Space го натиска.',
+    'A button — Tab reaches it, Space presses it.',
   ],
   ['Всички контроли', 'All controls'],
   [
