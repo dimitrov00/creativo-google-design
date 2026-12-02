@@ -14,3 +14,12 @@
 .list-row__plate {
   inline-size: 100%;
 }
+
+/* A demo's fixed width is the width it shows at, never more than the
+   canvas: on a phone-wide pane the 24rem cards and lists overflowed it and
+   the canvas scrolled sideways. A stack that hugs its demo is capped too,
+   or the cap would resolve against the demo's own width. */
+[uiframe],
+ui-stack {
+  max-inline-size: 100%;
+}

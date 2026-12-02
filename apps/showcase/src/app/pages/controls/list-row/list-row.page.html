@@ -50,7 +50,7 @@
         scDont="Leave a glyph centred between two lines."
       >
         <ng-container scDoSample>
-          <ui-card uiPadding="none" uiTone="elevated" class="list-row__plate">
+          <ui-list-group class="list-row__plate">
             <button
               uiListRow
               type="button"
@@ -66,10 +66,10 @@
               </ui-stack>
               <span uiTrailing uiText [uiFont]="'footnote'">2/4</span>
             </button>
-          </ui-card>
+          </ui-list-group>
         </ng-container>
         <ng-container scDontSample>
-          <ui-card uiPadding="none" uiTone="elevated" class="list-row__plate">
+          <ui-list-group class="list-row__plate">
             <button
               uiListRow
               type="button"
@@ -85,7 +85,7 @@
               </ui-stack>
               <span uiTrailing uiText [uiFont]="'footnote'">2/4</span>
             </button>
-          </ui-card>
+          </ui-list-group>
         </ng-container>
       </sc-do-dont>
     </ui-stack>
@@ -99,48 +99,33 @@
     </ng-container>
     <ui-stack uiSpacing="comfortable" uiAlignment="leading">
       <ui-stack uiSpacing="tight" uiAlignment="leading">
-        <ui-card
-          uiPadding="none"
-          uiTone="elevated"
-          uiFrame
-          [uiFrameWidth]="'24rem'"
-        >
+        <ui-list-group uiFrame [uiFrameWidth]="'24rem'">
           <ui-list-row>
             <ui-icon uiLeading uiName="service.duration" uiScale="medium" />
             Duration
             <span uiTrailing>2h 30m</span>
           </ui-list-row>
-        </ui-card>
+        </ui-list-group>
         <p scCaption>ui-list-row · static</p>
       </ui-stack>
       <ui-stack uiSpacing="tight" uiAlignment="leading">
-        <ui-card
-          uiPadding="none"
-          uiTone="elevated"
-          uiFrame
-          [uiFrameWidth]="'24rem'"
-        >
+        <ui-list-group uiFrame [uiFrameWidth]="'24rem'">
           <a uiListRow routerLink="/controls" [uiInteractive]="true">
             <ui-icon uiLeading uiName="nav.services" uiScale="medium" />
             All controls
             <ui-icon uiTrailing uiName="nav.explore" uiScale="small" />
           </a>
-        </ui-card>
+        </ui-list-group>
         <p scCaption>a[uiListRow] · uiInteractive</p>
       </ui-stack>
       <ui-stack uiSpacing="tight" uiAlignment="leading">
-        <ui-card
-          uiPadding="none"
-          uiTone="elevated"
-          uiFrame
-          [uiFrameWidth]="'24rem'"
-        >
+        <ui-list-group uiFrame [uiFrameWidth]="'24rem'">
           <button uiListRow type="button" [uiInteractive]="true">
             <ui-icon uiLeading uiName="prefs.theme.dark" uiScale="medium" />
             Dark appearance
             <span uiTrailing>Off</span>
           </button>
-        </ui-card>
+        </ui-list-group>
         <p scCaption>button[uiListRow] · uiInteractive</p>
       </ui-stack>
     </ui-stack>
@@ -148,35 +133,30 @@
 
   <sc-demo scTitle="Grouped list">
     <ng-container scAbout>
-      Rows in a <code>ui-card uiPadding="none"</code>, separated by inset
-      dividers: the iOS grouped-list recipe for account and settings surfaces.
+      Rows in a <code>ui-list-group</code>: each row is its own segment, so its
+      hover, press and corners belong to it. The iOS inset-grouped recipe for
+      account and settings surfaces. Never rows edge to edge in a
+      <code>ui-card</code>: the card stays put while a pressed row shrinks.
     </ng-container>
     <ui-stack uiSpacing="tight" uiAlignment="leading">
-      <ui-card
-        uiPadding="none"
-        uiTone="elevated"
-        uiFrame
-        [uiFrameWidth]="'24rem'"
-      >
+      <ui-list-group uiFrame [uiFrameWidth]="'24rem'">
         <button uiListRow type="button" [uiInteractive]="true">
           <ui-icon uiLeading uiName="account.reservations" uiScale="medium" />
           Reservations
           <span uiTrailing>3</span>
         </button>
-        <ui-divider [uiInset]="true" />
         <button uiListRow type="button" [uiInteractive]="true">
           <ui-icon uiLeading uiName="account.rewards" uiScale="medium" />
           Rewards
           <span uiTrailing>120 pts</span>
         </button>
-        <ui-divider [uiInset]="true" />
         <button uiListRow type="button" [uiInteractive]="true">
           <ui-icon uiLeading uiName="prefs.language" uiScale="medium" />
           Language
           <span uiTrailing>EN</span>
         </button>
-      </ui-card>
-      <p scCaption>ui-card uiPadding=none · ui-divider uiInset</p>
+      </ui-list-group>
+      <p scCaption>ui-list-group</p>
     </ui-stack>
   </sc-demo>
 
@@ -187,33 +167,23 @@
     </ng-container>
     <ui-stack uiSpacing="comfortable" uiAlignment="leading">
       <ui-stack uiSpacing="tight" uiAlignment="leading">
-        <ui-card
-          uiPadding="none"
-          uiTone="elevated"
-          uiFrame
-          [uiFrameWidth]="'24rem'"
-        >
+        <ui-list-group uiFrame [uiFrameWidth]="'24rem'">
           <ui-list-row uiSize="regular">
             <ui-icon uiLeading uiName="location.place" uiScale="medium" />
             Main Street Studio
             <span uiTrailing>1.2 km</span>
           </ui-list-row>
-        </ui-card>
+        </ui-list-group>
         <p scCaption>uiSize=regular</p>
       </ui-stack>
       <ui-stack uiSpacing="tight" uiAlignment="leading">
-        <ui-card
-          uiPadding="none"
-          uiTone="elevated"
-          uiFrame
-          [uiFrameWidth]="'24rem'"
-        >
+        <ui-list-group uiFrame [uiFrameWidth]="'24rem'">
           <ui-list-row uiSize="large">
             <ui-icon uiLeading uiName="location.place" uiScale="medium" />
             Main Street Studio
             <span uiTrailing>1.2 km</span>
           </ui-list-row>
-        </ui-card>
+        </ui-list-group>
         <p scCaption>uiSize=large (default)</p>
       </ui-stack>
     </ui-stack>
@@ -227,12 +197,7 @@
     <ui-stack uiSpacing="comfortable" uiAlignment="leading">
       @for (size of sizes; track size) {
       <ui-stack uiSpacing="tight" uiAlignment="leading">
-        <ui-card
-          uiPadding="none"
-          uiTone="elevated"
-          uiFrame
-          [uiFrameWidth]="'24rem'"
-        >
+        <ui-list-group uiFrame [uiFrameWidth]="'24rem'">
           <button
             uiListRow
             type="button"
@@ -253,7 +218,7 @@
               >
             </ui-stack>
           </button>
-        </ui-card>
+        </ui-list-group>
         <p scCaption>
           uiSize={{ size }} + uiAlignment=leading{{ size === 'regular' ? ' — the
           picker row' : ' — the settings row' }}
@@ -272,12 +237,7 @@
     </ng-container>
     <ui-stack uiSpacing="comfortable" uiAlignment="leading">
       <ui-stack uiSpacing="tight" uiAlignment="leading">
-        <ui-card
-          uiPadding="none"
-          uiTone="elevated"
-          uiFrame
-          [uiFrameWidth]="'24rem'"
-        >
+        <ui-list-group uiFrame [uiFrameWidth]="'24rem'">
           <button
             uiListRow
             type="button"
@@ -288,16 +248,11 @@
             Book an appointment
             <ui-icon uiTrailing uiName="appointment.launch" uiScale="small" />
           </button>
-        </ui-card>
+        </ui-list-group>
         <p scCaption>uiVariant=plain (default)</p>
       </ui-stack>
       <ui-stack uiSpacing="tight" uiAlignment="leading">
-        <ui-card
-          uiPadding="none"
-          uiTone="elevated"
-          uiFrame
-          [uiFrameWidth]="'24rem'"
-        >
+        <ui-list-group uiFrame [uiFrameWidth]="'24rem'">
           <button
             uiListRow
             type="button"
@@ -308,7 +263,7 @@
             Book an appointment
             <ui-icon uiTrailing uiName="appointment.launch" uiScale="small" />
           </button>
-        </ui-card>
+        </ui-list-group>
         <p scCaption>uiVariant=prominent</p>
       </ui-stack>
     </ui-stack>
@@ -327,12 +282,7 @@
     <ui-stack uiSpacing="comfortable" uiAlignment="leading">
       @for (alignment of alignments; track alignment) {
       <ui-stack uiSpacing="tight" uiAlignment="leading">
-        <ui-card
-          uiPadding="none"
-          uiTone="elevated"
-          uiFrame
-          [uiFrameWidth]="'24rem'"
-        >
+        <ui-list-group uiFrame [uiFrameWidth]="'24rem'">
           <button
             uiListRow
             type="button"
@@ -348,7 +298,7 @@
             </ui-stack>
             <span uiTrailing uiText [uiFont]="'footnote'">2/4</span>
           </button>
-        </ui-card>
+        </ui-list-group>
         <p scCaption scLive>
           uiAlignment={{ alignment }}{{ alignment === 'center' ? ' (default)' :
           '' }}
@@ -420,46 +370,48 @@
       the trailing edge (two lines, then an ellipsis) and its glyph keeps its
       size.
     </ng-container>
-    <ul uiListGroup aria-label="Награди" uiFrame [uiFrameWidth]="'20rem'">
-      <li uiListRow uiTrailingProminence="primary" uiLabelWraps>
-        <ui-icon uiLeading uiName="loyalty.reward" aria-hidden="true" />
-        Безплатно подстригване с измиване
-        <span uiTrailing uiText uiFont="subheadline">250 т.</span>
-      </li>
-      <li uiListRow uiTrailingProminence="primary" uiLabelWraps>
-        <ui-icon uiLeading uiName="loyalty.reward" aria-hidden="true" />
-        Оформяне на брада
-        <span
-          uiTrailing
-          uiText
-          uiFont="subheadline"
-          uiForegroundStyle="secondary"
-          >400 т.</span
-        >
-      </li>
-    </ul>
-    <ul uiListGroup aria-label="Отстъпка" uiFrame [uiFrameWidth]="'20rem'">
-      <li uiListRow uiTrailingWraps>
-        Приложени
-        <!-- An applied value is INK, carried by weight (the accent law):
-             small figures are never tinted. -->
-        <span uiTrailing
-          ><span
+    <ui-stack uiSpacing="comfortable" uiAlignment="leading">
+      <ul uiListGroup aria-label="Награди" uiFrame [uiFrameWidth]="'20rem'">
+        <li uiListRow uiTrailingProminence="primary" uiLabelWraps>
+          <ui-icon uiLeading uiName="loyalty.reward" aria-hidden="true" />
+          Безплатно подстригване с измиване
+          <span uiTrailing uiText uiFont="subheadline">250 т.</span>
+        </li>
+        <li uiListRow uiTrailingProminence="primary" uiLabelWraps>
+          <ui-icon uiLeading uiName="loyalty.reward" aria-hidden="true" />
+          Оформяне на брада
+          <span
+            uiTrailing
             uiText
-            uiFont="callout"
-            uiWeight="semibold"
-            uiForegroundStyle="primary"
-            >Безплатно подстригване (17,50 €)</span
-          ><ui-icon uiName="field.expand" aria-hidden="true"
-        /></span>
-      </li>
-      <li uiListRow uiTrailingWraps>
-        Бакшиш
-        <span uiTrailing
-          ><span uiForegroundStyle="secondary">Без</span
-          ><ui-icon uiName="field.expand" aria-hidden="true"
-        /></span>
-      </li>
-    </ul>
+            uiFont="subheadline"
+            uiForegroundStyle="secondary"
+            >400 т.</span
+          >
+        </li>
+      </ul>
+      <ul uiListGroup aria-label="Отстъпка" uiFrame [uiFrameWidth]="'20rem'">
+        <li uiListRow uiTrailingWraps>
+          Приложени
+          <!-- An applied value is INK, carried by weight (the accent law):
+             small figures are never tinted. -->
+          <span uiTrailing
+            ><span
+              uiText
+              uiFont="callout"
+              uiWeight="semibold"
+              uiForegroundStyle="primary"
+              >Безплатно подстригване (17,50 €)</span
+            ><ui-icon uiName="field.expand" aria-hidden="true"
+          /></span>
+        </li>
+        <li uiListRow uiTrailingWraps>
+          Бакшиш
+          <span uiTrailing
+            ><span uiForegroundStyle="secondary">Без</span
+            ><ui-icon uiName="field.expand" aria-hidden="true"
+          /></span>
+        </li>
+      </ul>
+    </ui-stack>
   </sc-demo>
 </sc-page>

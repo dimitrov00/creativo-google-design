@@ -62,9 +62,9 @@
      glyph (leading and trailing alike — the trailing secondary-ink rule
      below is overridden for this variant). A STANDALONE prominent row takes
      the prominent rung of the control radius ladder, same as the 52px
-     button tier; rows inside cards stay edge-to-edge square via the
-     existing card-clip context (the card zeroes the radius and its
-     overflow clip rounds the outer corners). The uiInteractive state layer
+     button tier; rows inside cards go square, and a row that touches the
+     card's edge takes the card's corners itself (THE CARD EDGE, below —
+     a card does not clip). The uiInteractive state layer
      composes on the filled surface untouched: it fills with currentColor,
      which is on-primary here — the same relationship as uiButton
      prominent's hover tier. */
@@ -76,7 +76,12 @@
   .ui-card .ui-list-row[data-variant='prominent'] {
     border-radius: 0;
   }
-  .ui-list-row[data-variant='prominent'] > [uitrailing] {
+  /* The selector repeats the secondary-detail rule's shape further down:
+     without its two `:not()`s that rule outranked this one, and a
+     prominent row's trailing glyph read secondary grey on the primary fill
+     (found 2026-12-02 on the showcase's uiVariant demo). */
+  .ui-list-row[data-variant='prominent']
+    > [uitrailing]:not(.ui-button):not([data-foreground-style]) {
     color: var(--sys-color-on-primary);
   }
 
@@ -103,6 +108,33 @@
   }
   .ui-card .ui-list-row[data-variant='neutral'] {
     border-radius: 0;
+  }
+
+  /* THE CARD EDGE (2026-12-02). A card draws a radius but never clips — it
+     has to let a menu or popover escape it — so a child that bleeds to its
+     edge rounds the corners it touches itself (the booking review's map
+     does the same). Rows in a `uiPadding="none"` card did not: a prominent
+     fill, and every row's hover and press layer (`border-radius: inherit`),
+     painted square corners over the card's round ones. The first row takes
+     the card's top corners, the last its bottom ones; a divider between
+     rows changes nothing. Declared after the variants' square reset. */
+  .ui-card[data-padding='none'] > .ui-list-row:first-child {
+    border-start-start-radius: inherit;
+    border-start-end-radius: inherit;
+  }
+  .ui-card[data-padding='none'] > .ui-list-row:last-child {
+    border-end-start-radius: inherit;
+    border-end-end-radius: inherit;
+  }
+
+  /* …and a row in a card never press-scales. The card is the surface (its
+     fill, its shadow) and it stays put, so a row shrinking 1% inside it
+     pulled its press layer — and a prominent fill — off the card's edge,
+     a second outline under the finger (owner, 2026-12-02). The row keeps
+     the tint. A row that IS its own surface — a `ui-list-group` segment,
+     the app's recipe — keeps the scale, fill and all. */
+  .ui-card .ui-list-row[data-interactive]:active {
+    transform: none;
   }
 
   /* Selected (SwiftUI List selection) — the segment-selected rung of the

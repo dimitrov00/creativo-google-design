@@ -90,6 +90,13 @@ Ordered by how much a user would notice. Each one says what decision it needs.
 
 ### F1. A hovered card sends two opposite signals
 
+**Decided 2026-12-02: option B, built.** `card.css` drops the hover wash on
+lifting cards (`plain`, `elevated`) with `:hover:not(:active)::after`, so the
+press still greys and scales. Muted and accent cards keep the wash, since
+they never lift.
+
+![Card hover before and after option B](assets/2026-12-02-hover-review/f1-card-hover-before-after.jpg)
+
 **Evidence.** Hovering a `plain` interactive card (showcase «Всички
 контроли») turns its white surface grey (6.5% wash) and, at the same moment,
 grows its shadow to `0 8px 30px 12%`. The shadow reads as "coming towards
@@ -150,6 +157,18 @@ anything, but it still moves the whole list line.
 approved. It still touches the shared grammar, so show it before merging.
 
 ### F3. Light-mode press feedback is faint
+
+**Decided 2026-12-02: option A, keep 9%.**
+
+**On purpose or drift (2026-12-02).** Neither, exactly. Light 9% and dark 16%
+were copied unchanged from the old React app's "v2 alpha foundations" in the
+migration blueprint (`docs/migration-blueprint.md`, 2026-07-21), and no
+commit has tuned them since. Nobody measured them against iOS. Two things
+show in the comparison: press (9%) is barely different from hover (6.5%),
+and both are lighter than an iOS cell's pressed grey (`systemGray4`,
+`#D1D1D6`, about 19% ink on white).
+
+![Press ladder: rest, hover, press, 12%, 15%, iOS](assets/2026-12-02-hover-review/f3-press-ladder.jpg)
 
 **Evidence.** Press is 9% of `#121212`. That is about 1.2 : 1 against both
 white and `#f7f7f7`. Hover is 1.14 : 1. On a phone you only see the press, and
@@ -213,6 +232,8 @@ the shared `--sys-color-ring`.
 pattern and drop the custom ring.
 
 ### F6. Grouped segments are barely separate from a white page (observation)
+
+![Grouped rows on the white showcase page](assets/2026-12-02-hover-review/f6-grouped-rows-on-white.jpg)
 
 **Evidence.** Segments are `#f7f7f7` on `#ffffff`, 1.07 : 1. Groups are told
 apart by their spacing and the corner shape, not by their fill.

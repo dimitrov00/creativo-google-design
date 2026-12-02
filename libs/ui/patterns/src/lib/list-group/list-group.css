@@ -42,6 +42,16 @@
         var(--sys-motion-ease-standard);
   }
 
+  /* A PROMINENT SEGMENT (2026-12-02): the segment fill above out-ranked
+     the row's `prominent` primary fill (list-row.css) by one class, so a
+     prominent row in a group painted on-primary words on the segment grey
+     — white on #f7f7f7. The variant's fill wins back; the segment's shape
+     stays. */
+  .ui-list-group > .ui-list-row[data-variant='prominent'],
+  .ui-list-group > :not(.ui-list-row) > .ui-list-row[data-variant='prominent'] {
+    background: var(--sys-color-primary);
+  }
+
   /* A SELECTED SEGMENT (2026-09-17): the segment rule above out-ranks the
      row's own `[data-selected]` wash (list-row.css) by one class, so a
      selected row in a group painted plain — the service card's picks and
