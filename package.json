@@ -141,7 +141,7 @@
     "@firebase/firestore@4.16.0>@grpc/grpc-js": "GHSA-m9gg-hp2v-232j (high, @grpc/grpc-js <1.13.6): @firebase/firestore 4.16.0 (firebase 12.16) takes @grpc/grpc-js ~1.9.0, which has no patched release; 4.19.0, the latest, still does. Same major, so the Node build of the client SDK gets the 1.14 line firebase-admin already runs on.",
     "@angular/build@22.2.4>vite": "GHSA-587h-7wmj-h5pm (high, vite >=8.3.0 <=8.3.2): @angular/build 22.2.4 pins vite 8.3.0 exactly. A patch within the minor Angular tested (tilde, not caret); retires with the next @angular/build bump.",
     "faye-websocket@0.11.4>websocket-driver": "GHSA-v36f-rjg3-3v46 (critical), GHSA-c4gv-fww2-jp3r, GHSA-9g4r-f5gq-qjrr, GHSA-7487-9gcw-9w8w, GHSA-v674-7268-hvqh (high, websocket-driver <0.8.1): firebase 12.19's @firebase/database takes faye-websocket 0.11.4, whose range (>=0.5.1) resolved 0.7.5. Inside that range.",
-    "firebase-tools@15.36.0>ws, jsdom@27.4.0>ws": "GHSA-37g9-w4hg-h9qr (high, ws >=8.0.0 <8.23.0): the emulators' CLI and the test DOM resolved 8.22.0 and 8.21.1. Same major.",
+    "firebase-tools@15.36.0>ws, jsdom@27.4.0>ws": "GHSA-37g9-w4hg-h9qr (high, ws >=8.0.0 <8.23.0): the emulators' CLI and the test DOM resolved 8.22.0 and 8.21.1. Same major. The test DOM is held at exactly 8.23.0 (the dev server's): with 8.23.1 the showcase's reward-moment anatomy test hung on CI (2026-12-02).",
     "@angular-devkit/build-angular@22.2.6>http-proxy-middleware, webpack-dev-server@6.0.0>http-proxy-middleware": "GHSA-hvp5-3mrg-q5hg (high, http-proxy-middleware <4.2.2): dev-server only, resolved 4.2.0. Same major.",
     "firebase-tools@15.36.0>tar, node-gyp@13.0.2>tar": "GHSA-25mm-r35j-6hgm and 17 more (high, tar <8.0.2): every fix is in tar 8, which is ESM-only on Node >=22 (this repo's floor). firebase-tools 15.36 require()s it only for App Hosting deploys, which this repo never runs, and Node 22's require(esm) loads it; node-gyp runs only to build re2, which is not in onlyBuiltDependencies. Retires with the firebase-tools bump that takes tar 8."
   },
@@ -165,7 +165,7 @@
       "@axe-core/playwright@4.14.0>axe-core": "4.14.0",
       "faye-websocket@0.11.4>websocket-driver": "^0.8.3",
       "firebase-tools@15.36.0>ws": "^8.23.1",
-      "jsdom@27.4.0>ws": "^8.23.1",
+      "jsdom@27.4.0>ws": "8.23.0",
       "@angular-devkit/build-angular@22.2.6>http-proxy-middleware": "^4.2.2",
       "webpack-dev-server@6.0.0>http-proxy-middleware": "^4.2.2",
       "firebase-tools@15.36.0>tar": "^8.0.5",
