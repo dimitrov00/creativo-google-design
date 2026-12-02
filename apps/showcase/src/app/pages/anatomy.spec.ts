@@ -77,7 +77,20 @@ async function pageOf(slug: string): Promise<Type<unknown>> {
 describe('anatomy diagrams', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    // A diagram's pins are what is checked here, never motion. With motion
+    // on, `ui-confetti` fetches gsap and the test waits for it to settle
+    // (PendingTasks), then runs 90 particles on jsdom's timers: on a busy
+    // CI runner the reward-moment page held the event loop for ~10 s
+    // against the 5 s limit (2026-12-02). Reduced motion spawns none.
+    const matchMedia = window.matchMedia.bind(window);
+    vi.spyOn(window, 'matchMedia').mockImplementation((query: string) =>
+      query.includes('prefers-reduced-motion')
+        ? ({ ...matchMedia(query), matches: true } as MediaQueryList)
+        : matchMedia(query),
+    );
   });
+
+  afterEach(() => vi.restoreAllMocks());
 
   it.each(PAGES)('places every piece it names on %s', async (slug) => {
     const fixture = TestBed.createComponent(await pageOf(slug));
