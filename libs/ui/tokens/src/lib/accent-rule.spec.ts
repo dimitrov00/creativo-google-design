@@ -509,6 +509,7 @@ describe('5 · the accent as `color`', () => {
       selector: '.x',
       body,
       line: 1,
+      within: [],
     });
     const display = (body: string): boolean => setsDisplayType(rule(body));
     expect(display('font: var(--sys-font-title2); color: x;')).toBe(true);

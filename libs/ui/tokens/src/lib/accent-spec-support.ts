@@ -56,15 +56,94 @@ function declarations(css: string): Map<string, string> {
   return found;
 }
 
-/** The cascade as the page applies it: dark overrides light overrides base. */
-export function themeTokens(theme: UiTheme): Map<string, string> {
-  const files = ['tokens.css', 'theme-light.css'];
-  if (theme === 'dark') files.push('theme-dark.css');
-  return new Map(
-    files.flatMap((file) => [
-      ...declarations(readStylesheet(resolve(TOKENS_DIR, file))),
-    ]),
-  );
+/**
+ * The `prefers-contrast` answers the theme files read: none, or the
+ * system's Increase Contrast.
+ */
+export type ContrastPreference = 'no-preference' | 'more';
+
+/** The token sheets, in the order both apps import them. */
+const TOKEN_SHEETS: readonly string[] = [
+  'tokens.css',
+  'theme-light.css',
+  'theme-dark.css',
+];
+
+/**
+ * How strongly a token rule's selector matches `<html>` in a theme, or
+ * `null` when it does not match. `:root` is one pseudo-class; the dark
+ * theme's `:root[data-theme='dark']` adds an attribute, so it beats `:root`
+ * wherever it sits. A density rule matches no root these specs measure
+ * (an unset density is the regular tier). Any other selector throws.
+ */
+function rootSpecificity(selector: string, theme: UiTheme): number | null {
+  if (selector === ':root') return 1;
+  if (/^:root\[data-theme=(['"])dark\1\]$/.test(selector)) {
+    return theme === 'dark' ? 2 : null;
+  }
+  if (/^:root\[data-density=(['"])(?:compact|spacious)\1\]$/.test(selector)) {
+    return null;
+  }
+  throw new Error(`a token rule this reader does not know: ${selector}`);
+}
+
+/**
+ * Whether the at-rules around a token rule hold under a contrast
+ * preference. Every token sits in the one `sys-tokens` layer, so layer
+ * order never decides between two of them, and a rule outside it throws.
+ * `@supports not (…)` is the fallback for a browser without `linear()`,
+ * never what a current one computes (the token docs leave it out too).
+ * Any other at-rule throws.
+ */
+function holds(
+  within: readonly string[],
+  contrast: ContrastPreference,
+): boolean {
+  if (!within.includes('@layer sys-tokens')) {
+    throw new Error(`a token rule outside @layer sys-tokens: ${within}`);
+  }
+  return within.every((atRule) => {
+    if (atRule === '@layer sys-tokens') return true;
+    if (/^@media \(prefers-contrast: ?more\)$/.test(atRule)) {
+      return contrast === 'more';
+    }
+    if (atRule.startsWith('@supports not (')) return false;
+    throw new Error(`an at-rule this reader does not know: ${atRule}`);
+  });
+}
+
+/**
+ * The custom properties `<html>` computes in one theme under one contrast
+ * preference — the cascade as the page applies it. Of the rules that
+ * match, the more specific selector wins, and of two equally specific
+ * ones, the later in import order. So `:root[data-theme='dark']` beats
+ * every `:root`, and a rule inside `@media (prefers-contrast: more)` counts
+ * only under `more`. Values are kept as written: `paint` and `percentage`
+ * resolve their `var()`s against the same map.
+ */
+export function themeTokens(
+  theme: UiTheme,
+  contrast: ContrastPreference = 'no-preference',
+): Map<string, string> {
+  const winners = new Map<string, { value: string; specificity: number }>();
+  for (const sheet of TOKEN_SHEETS) {
+    const file = `libs/ui/tokens/${sheet}`;
+    for (const rule of rulesOf(
+      readStylesheet(resolve(REPO_ROOT, file)),
+      file,
+    )) {
+      const applies = holds(rule.within, contrast);
+      const specificity = rootSpecificity(rule.selector, theme);
+      if (!applies || specificity === null) continue;
+      for (const [name, value] of declarations(rule.body)) {
+        const held = winners.get(name);
+        if (held === undefined || specificity >= held.specificity) {
+          winners.set(name, { value, specificity });
+        }
+      }
+    }
+  }
+  return new Map([...winners].map(([name, { value }]) => [name, value]));
 }
 
 export interface Paint {
@@ -165,8 +244,11 @@ export interface Grounds {
   readonly elevated: Srgb;
 }
 
-export function groundsOf(theme: UiTheme): Grounds {
-  const tokens = themeTokens(theme);
+export function groundsOf(
+  theme: UiTheme,
+  contrast: ContrastPreference = 'no-preference',
+): Grounds {
+  const tokens = themeTokens(theme, contrast);
   return {
     page: opaque('--sys-color-background', tokens),
     surface: opaque('--sys-color-surface', tokens),
@@ -231,6 +313,11 @@ export interface CssRule {
   /** The rule's own declarations (nested blocks removed). */
   readonly body: string;
   readonly line: number;
+  /**
+   * The at-rules the rule sits inside, outermost first, folded like a
+   * selector: `['@layer sys-tokens', '@media (prefers-contrast: more)']`.
+   */
+  readonly within: readonly string[];
 }
 
 const CONTAINER_AT_RULES =
@@ -254,7 +341,7 @@ export function rulesOf(css: string, file: string): CssRule[] {
   const source = stripCssComments(css);
   const found: CssRule[] = [];
 
-  const parse = (from: number, to: number): void => {
+  const parse = (from: number, to: number, within: readonly string[]): void => {
     let position = from;
     while (position < to) {
       const open = source.indexOf('{', position);
@@ -273,21 +360,24 @@ export function rulesOf(css: string, file: string): CssRule[] {
       );
       const inner = source.slice(open + 1, close - 1);
       if (selector.startsWith('@')) {
-        if (CONTAINER_AT_RULES.test(selector)) parse(open + 1, close - 1);
+        if (CONTAINER_AT_RULES.test(selector)) {
+          parse(open + 1, close - 1, [...within, selector]);
+        }
       } else {
-        if (inner.includes('{')) parse(open + 1, close - 1);
+        if (inner.includes('{')) parse(open + 1, close - 1, within);
         found.push({
           file,
           selector,
           body: inner.replace(/[^{};]*\{[^{}]*\}/g, ''),
           line: source.slice(0, open).split('\n').length,
+          within,
         });
       }
       position = close;
     }
   };
 
-  parse(0, source.length);
+  parse(0, source.length, []);
   return found;
 }
 

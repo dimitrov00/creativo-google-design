@@ -173,3 +173,19 @@
     );
   }
 }
+
+/* INCREASE CONTRAST (`prefers-contrast: more`) — the dark half of the
+   block that ends theme-light.css, which says why. It has to follow this
+   theme's own declarations: written in the light file, its separator lost
+   to them on source order and its tertiary (a bare `:root`) on
+   specificity, so the setting changed nothing in dark (2026-12-03). 38%
+   is the least that holds 3:1 on every dark ground: 3.05 on the page,
+   where 12% is 1.24. increase-contrast.spec.ts holds both themes. */
+@layer sys-tokens {
+  @media (prefers-contrast: more) {
+    :root[data-theme='dark'] {
+      --sys-separator-strength: 38%;
+      --sys-color-tertiary-label: var(--sys-color-secondary-label);
+    }
+  }
+}
