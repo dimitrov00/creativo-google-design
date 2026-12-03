@@ -195,15 +195,16 @@
 /* INCREASE CONTRAST (≙ the system's own setting, `prefers-contrast: more`):
    the hairline and the fill are quiet by ruling, 1.08:1, which is the
    right answer until someone says they cannot see it. Then the separator
-   becomes a boundary (3:1) and the quietest ink steps up to secondary. */
+   becomes a boundary (3:1) and the quietest ink steps up to secondary.
+   46% is the least that holds 3:1 on every light ground (3.07 on the
+   segment grey). The dark half ends theme-dark.css: written here, it lost
+   to that theme's own declarations and changed nothing (2026-12-03).
+   increase-contrast.spec.ts holds both themes. */
 @layer sys-tokens {
   @media (prefers-contrast: more) {
     :root {
       --sys-separator-strength: 46%;
       --sys-color-tertiary-label: var(--sys-color-secondary-label);
-    }
-    :root[data-theme='dark'] {
-      --sys-separator-strength: 38%;
     }
   }
 }
