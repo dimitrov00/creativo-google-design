@@ -7,6 +7,7 @@ import {
   type DesignCheckRun,
   type ScreenInputs,
 } from '../../e2e/design-check/support/inputs';
+import { frameTimingOf, stepOf } from '../../e2e/design-check/support/measures';
 import {
   DID_NOT_FINISH,
   findingLine,
@@ -20,16 +21,22 @@ import {
   type ProjectResult,
   type ReportHeader,
 } from '../../e2e/design-check/support/report';
-import { parseSteps, type Step } from '../../e2e/design-check/support/steps';
+import {
+  parseSteps,
+  type Step,
+  type StepStart,
+} from '../../e2e/design-check/support/steps';
 
 /**
  * The design check's PURE half (`apps/web/e2e/design-check/support/`): the
  * steps grammar, the inputs read from the environment, the account a run
- * signs in as, the run folder's name, and the report's header, lines and
- * merge. The browser half runs only in `pnpm design:check:self-test`, which
- * CI does not run; this spec is what CI holds the design check to, as
- * `e2e-suite-clock.spec.ts` holds the e2e clock's pure half. Nothing here
- * reads the wall clock or the real environment.
+ * signs in as, the run folder's name, the report's header, lines and merge,
+ * and the frames' arithmetic (the frame-timing figures, the step a long
+ * frame is charged to). The browser half runs only in
+ * `pnpm design:check:self-test`, which CI does not run; this spec is what CI
+ * holds the design check to, as `e2e-suite-clock.spec.ts` holds the e2e
+ * clock's pure half. Nothing here reads the wall clock or the real
+ * environment.
  */
 
 // `test` rather than `it`, and loops rather than `each`: apps/web lints with
@@ -505,5 +512,69 @@ describe('mergeReports and reportMarkdown — the report a person reads', () => 
     expect(warnings).toBeGreaterThan(failure);
     expect(warning).toBeGreaterThan(warnings);
     expect(waivers).toBeGreaterThan(warning);
+  });
+});
+
+/** Frame timestamps from the times between them, the first at 0. */
+function stampsOf(times: readonly number[]): number[] {
+  const stamps = [0];
+  for (const time of times) stamps.push((stamps.at(-1) ?? 0) + time);
+  return stamps;
+}
+
+describe('frameTimingOf — the frame-timing figures', () => {
+  test('gives nothing with fewer than two frame times', () => {
+    expect(frameTimingOf([])).toBeNull();
+    expect(frameTimingOf([0])).toBeNull();
+    expect(frameTimingOf([0, 16])).toBeNull();
+    expect(frameTimingOf([0, 16, 32])).toEqual({
+      frames: 2,
+      p95Ms: 16,
+      over16_7: 0,
+    });
+  });
+
+  test('takes the 95th percentile of the sorted times, to a tenth of a millisecond', () => {
+    // Twenty times. Sorted, the 19th is 16.75 ms; in the order given,
+    // sorted as text or sorted the other way, the 19th is another.
+    const times = [100, ...Array<number>(15).fill(16), 10, 16.75, 16.25, 16.5];
+    expect(frameTimingOf(stampsOf(times))).toEqual({
+      frames: 20,
+      p95Ms: 16.8,
+      over16_7: 2,
+    });
+  });
+
+  test('counts only the times over 16.7 ms, not 16.7 ms itself', () => {
+    expect(frameTimingOf([0, 16.7, 50])).toMatchObject({
+      frames: 2,
+      over16_7: 1,
+    });
+  });
+});
+
+/** A step that began at `startedAtMs`, numbered `index`. */
+const startedAt = (index: number, startedAtMs: number): StepStart => ({
+  index,
+  step: { action: 'click', target: `#step-${index}` },
+  startedAtMs,
+});
+
+describe('stepOf — the step a long frame is charged to', () => {
+  const started = [startedAt(1, 100), startedAt(2, 200), startedAt(3, 300)];
+
+  test('charges a frame to the last step that began by its start, that instant included', () => {
+    expect(stepOf(started, { startTime: 250, duration: 80 })).toBe(started[1]);
+    expect(stepOf(started, { startTime: 200, duration: 10 })).toBe(started[1]);
+  });
+
+  test('charges a frame that began before every step to the first that began before it ended, that instant included', () => {
+    expect(stepOf(started, { startTime: 40, duration: 200 })).toBe(started[0]);
+    expect(stepOf(started, { startTime: 40, duration: 60 })).toBe(started[0]);
+  });
+
+  test('charges a frame over before the first step to no step', () => {
+    expect(stepOf(started, { startTime: 10, duration: 20 })).toBeNull();
+    expect(stepOf([], { startTime: 10, duration: 20 })).toBeNull();
   });
 });

@@ -3152,7 +3152,14 @@ of its files: `docs/accessibility-conventions.md` and
       part at all gives two such projects under the header passed in;
       `passed` is false on any failure; `reportMarkdown` lists each
       failure's line under `## Failures`, then each warning's under
-      `## Warnings`, before `## Decided waivers applied`.
+      `## Warnings`, before `## Decided waivers applied`;
+    - `frameTimingOf` and `stepOf`, from `measures.ts`, which imports
+      Playwright for its types only and names no Node global, so Vitest
+      loads it: fewer than two frame times give `null`; the 95th percentile
+      is the nearest rank of the sorted times, to a tenth of a millisecond;
+      only a time over 16.7 ms counts as over; a long frame is charged to
+      the last step that began by its start, else to the first that began
+      by its end, else to none.
   - **CI** runs the unit spec, not the browser self-test: the design check is
     not a CI gate (Non-Goals), and frames at 4× on CI's shared runners would
     make it flaky. A pull request that changes a file under

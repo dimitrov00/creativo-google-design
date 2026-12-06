@@ -20,6 +20,11 @@ import {
  * runs. The page half of every measure is one library the measures install
  * on the page (`installLibrary`), so the keyboard walk keeps the elements it
  * met between Tab presses.
+ *
+ * Playwright is imported for its types only, and no Node global is named
+ * (a picture is a PNG in base64, not a `Buffer`), so the unit spec
+ * (`apps/web/src/testing/design-check-support.spec.ts`) loads this file as
+ * it is and holds its pure arithmetic, `frameTimingOf` and `stepOf`.
  */
 
 /** What a measure found. */
@@ -967,10 +972,10 @@ async function settleFocus(page: Page): Promise<void> {
   }
 }
 
-/** How many device pixels differ by more than 16 in a channel, for each pair of pictures. */
+/** How many device pixels differ by more than 16 in a channel, for each pair of pictures (PNG, in base64). */
 async function changedPixels(
   context: BrowserContext,
-  pairs: readonly { readonly focused: Buffer; readonly rest: Buffer }[],
+  pairs: readonly { readonly focused: string; readonly rest: string }[],
 ): Promise<number[]> {
   if (pairs.length === 0) return [];
   const blank = await context.newPage();
@@ -1013,7 +1018,7 @@ async function changedPixels(
             }
             return changed;
           },
-          [focused.toString('base64'), rest.toString('base64')] as const,
+          [focused, rest] as const,
         ),
       );
     }
@@ -1067,7 +1072,8 @@ async function accessibleNames(page: Page): Promise<string[]> {
 type WalkStop = Extract<FocusRead, { readonly focusRead: 'stop' }> & {
   /** The walk passed through the body just before this stop: it wrapped. */
   readonly afterBody: boolean;
-  readonly picture: Buffer | null;
+  /** Its area, focused: a PNG in base64, or `null` when the area is out of view. */
+  readonly picture: string | null;
 };
 
 /** The later stop lies out of reading order after the earlier one. */
@@ -1123,11 +1129,13 @@ export async function keyboardSet(
     const picture =
       read.clip === null
         ? null
-        : await page.screenshot({
-            clip: read.clip,
-            animations: 'disabled',
-            caret: 'hide',
-          });
+        : (
+            await page.screenshot({
+              clip: read.clip,
+              animations: 'disabled',
+              caret: 'hide',
+            })
+          ).toString('base64');
     stops.push({ ...read, afterBody, picture });
     afterBody = false;
     if (!read.shown) {
@@ -1155,7 +1163,7 @@ export async function keyboardSet(
 
   // 3. Focus visible: the same area, focused and at rest, by pixels.
   await call(page, 'blur');
-  const pairs: { stop: WalkStop; focused: Buffer; rest: Buffer }[] = [];
+  const pairs: { stop: WalkStop; focused: string; rest: string }[] = [];
   for (const stop of stops) {
     if (stop.picture === null || stop.clip === null) {
       failures.push({
@@ -1169,11 +1177,13 @@ export async function keyboardSet(
     }
     await call(page, 'restore', stop.index);
     await waitMs(page, 50);
-    const rest = await page.screenshot({
-      clip: stop.clip,
-      animations: 'disabled',
-      caret: 'hide',
-    });
+    const rest = (
+      await page.screenshot({
+        clip: stop.clip,
+        animations: 'disabled',
+        caret: 'hide',
+      })
+    ).toString('base64');
     pairs.push({ stop, focused: stop.picture, rest });
   }
   const changed = await changedPixels(page.context(), pairs);
@@ -1333,10 +1343,16 @@ async function throttled<T>(page: Page, measure: () => Promise<T>): Promise<T> {
   }
 }
 
+/** When a frame began and how long it lasted, on the page's own timeline. */
+export interface FrameSpan {
+  readonly startTime: number;
+  readonly duration: number;
+}
+
 /** The step a frame belongs to: the last that began by its start, else the first that began before it ended. */
-function stepOf(
+export function stepOf(
   started: readonly StepStart[],
-  frame: LoafEntry,
+  frame: FrameSpan,
 ): StepStart | null {
   const byStart = started.filter((step) => step.startedAtMs <= frame.startTime);
   return (
