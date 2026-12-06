@@ -151,6 +151,27 @@ const EXPECTED: readonly Row[] = [
     projects: BOTH,
   },
   {
+    fixture: 'fail',
+    element: 'under-dock',
+    check: 'covered',
+    result: 'failure',
+    projects: BOTH,
+  },
+  {
+    fixture: 'fail',
+    element: 'under-dock',
+    check: 'focus-visible',
+    result: 'failure',
+    projects: BOTH,
+  },
+  {
+    fixture: 'fail',
+    element: 'under-dock',
+    check: 'targets',
+    result: 'warning',
+    projects: BOTH,
+  },
+  {
     fixture: 'pass',
     element: 'truncating',
     check: 'text-200',

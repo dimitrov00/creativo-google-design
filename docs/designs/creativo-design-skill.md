@@ -2543,7 +2543,11 @@ of its files: `docs/accessibility-conventions.md` and
     - _Base_: the element itself, or its parent when its own box is under
       4 × 4 px (a visually hidden control, such as a file input under its
       pill). _Host_: the nearest ancestor-or-self whose class list holds a
-      class that starts with `ui-` and has no `__`.
+      class that starts with `ui-` and has no `__`, where an ancestor counts
+      only when its box lies within 24 px of the base's box on every side,
+      and a box-less one (`display: contents`) never does. A sheet or a list
+      around a plain button is its container, not its host, so a bar inside
+      the sheet that covers the button never shows it.
     - _Selector_, for the report: the element's `data-testid`, else its `id`,
       else a path of tag names with `:nth-of-type`.
     - _A roving set counts as one stop_ (owner, 2026-12-03). Take an element
@@ -2991,7 +2995,8 @@ of its files: `docs/accessibility-conventions.md` and
       the bar.
   - **`fail.html`**, each case breaking one measure once. Every control but
     `#covered` sits in the top 500 px of the page, so that focus never leaves
-    another under the bar:
+    another under the bar (`#under-dock` is covered by its own sheet's dock
+    instead):
     - `#unnamed`: a button whose only child is an empty `span` drawn by CSS,
       with no text and no label;
     - `#small-target`: a 20 × 20 px button with an `aria-label`, touching
@@ -3019,7 +3024,15 @@ of its files: `docs/accessibility-conventions.md` and
       kept under the content; after a 1200 px spacer, `#covered` is the page's
       last button, which focus scrolls to the foot of the viewport, under the
       bar. Its ring is then hidden too, and its target points land on the
-      bar, so it also fails `focus-visible` and warns on `targets` (item 19).
+      bar, so it also fails `focus-visible` and warns on `targets` (item 19);
+    - `#under-dock`: a button in a `div` whose class is `ui-sheet`, a
+      host's class on a container that reaches 32 px above the button and
+      spans the page's width, under that container's dock: a
+      `ui-sheet__dock` laid over the button
+      (`position: absolute; inset: 20px 0 0`) with an opaque background,
+      holding only text. The dock is inside the container, and the button
+      is still covered: it fails `covered` and `focus-visible` and warns on
+      `targets`, as `#covered` does.
   - **The steps**, formatted by Prettier: `pass.steps.json` is
     `[{ "action": "click", "target": "#light" }, { "action": "wait", "value": "300" }]`,
     and `fail.steps.json` is
@@ -3074,6 +3087,9 @@ of its files: `docs/accessibility-conventions.md` and
       | `fail`  | `covered`      | `covered`         | failure | phone, desktop |
       | `fail`  | `covered`      | `focus-visible`   | failure | phone, desktop |
       | `fail`  | `covered`      | `targets`         | warning | phone, desktop |
+      | `fail`  | `under-dock`   | `covered`         | failure | phone, desktop |
+      | `fail`  | `under-dock`   | `focus-visible`   | failure | phone, desktop |
+      | `fail`  | `under-dock`   | `targets`         | warning | phone, desktop |
       | `pass`  | `truncating`   | `text-200`        | warning | phone          |
       | `pass`  | `clamped`      | `text-200`        | warning | phone          |
       | both    | none           | `frame-timing`    | warning | phone, desktop |

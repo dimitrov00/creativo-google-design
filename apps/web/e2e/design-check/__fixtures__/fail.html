@@ -7,7 +7,8 @@
     <!--
       The design check's self-test (apps/web/e2e/design-check/self-test.check.ts):
       each case breaks one measure once. Every control but #covered sits in
-      the top 500 px, so focus never leaves another under the fixed bar.
+      the top 500 px, so focus never leaves another under the fixed bar;
+      #under-dock is covered by its own sheet's dock instead.
     -->
     <style>
       :root {
@@ -161,6 +162,25 @@
         margin: 0 0 8px;
       }
 
+      /* A design-system host's class (`ui-` with no `__`) on a container
+         far larger than the button it holds, as a sheet is, with the
+         sheet's own dock laid over the button: the dock is inside the
+         container, and the button is still covered. */
+      .ui-sheet {
+        position: relative;
+        padding: 32px 12px 24px;
+        margin: 0 0 8px;
+      }
+
+      .ui-sheet__dock {
+        position: absolute;
+        inset: 20px 0 0;
+        z-index: 1;
+        padding: 8px 12px;
+        background: var(--bar);
+        border-top: 1px solid var(--line);
+      }
+
       .spacer {
         min-height: 1200px;
       }
@@ -214,6 +234,11 @@
     </div>
 
     <div id="fixed-row">A row 360 px wide that never wraps</div>
+
+    <div class="ui-sheet">
+      <button id="under-dock" type="button">Under the dock</button>
+      <div class="ui-sheet__dock">Dock</div>
+    </div>
 
     <div class="spacer"></div>
 

@@ -252,8 +252,16 @@ function installLibrary(): void {
       : element;
   };
 
-  /** The nearest ancestor-or-self with a `ui-` class that has no `__`. */
+  /**
+   * The element's host: the nearest ancestor-or-self with a `ui-` class
+   * that has no `__`, where an ancestor counts only when its box lies
+   * within 24 px of the base's on every side. A sheet or a list around a
+   * plain button is its container, not its host, so a bar inside the
+   * sheet that covers the button never shows it; a box-less wrapper
+   * (`display: contents`) has no box to compare and never counts.
+   */
   const hostOf = (element: Element): Element | null => {
+    const base = baseOf(element).getBoundingClientRect();
     for (
       let node: Element | null = element;
       node !== null;
@@ -261,7 +269,17 @@ function installLibrary(): void {
     ) {
       const classes = Array.from(node.classList);
       if (
-        classes.some((name) => name.startsWith('ui-') && !name.includes('__'))
+        !classes.some((name) => name.startsWith('ui-') && !name.includes('__'))
+      )
+        continue;
+      if (node === element) return node;
+      const rect = node.getBoundingClientRect();
+      if (rect.width === 0 && rect.height === 0) continue;
+      if (
+        rect.left >= base.left - 24 &&
+        rect.top >= base.top - 24 &&
+        rect.right <= base.right + 24 &&
+        rect.bottom <= base.bottom + 24
       )
         return node;
     }
