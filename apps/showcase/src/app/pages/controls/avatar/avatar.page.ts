@@ -27,6 +27,20 @@ interface AvatarImageSample {
   readonly src: string;
 }
 
+/**
+ * The demo photos are the showcase's own files (`public/avatars/`), so the
+ * page draws the same picture with or without a network. Each is a square
+ * cut of a photo the repository already holds: three of the seed's invented
+ * barbers (`tools/seed/media/barbers/`) and the client in the web app's
+ * `work/finishing-touch.jpg`, the only face among its work photos.
+ */
+const PHOTO = {
+  niko: '/avatars/niko.jpg',
+  stefan: '/avatars/stefan.jpg',
+  ivan: '/avatars/ivan.jpg',
+  client: '/avatars/client.jpg',
+} as const;
+
 @Component({
   selector: 'cr-avatar-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -77,10 +91,10 @@ export class AvatarPage {
   ];
 
   protected readonly imageSamples: AvatarImageSample[] = [
-    { size: 'small', src: 'https://i.pravatar.cc/128?img=12' },
-    { size: 'regular', src: 'https://i.pravatar.cc/128?img=25' },
-    { size: 'large', src: 'https://i.pravatar.cc/128?img=32' },
-    { size: 'extraLarge', src: 'https://i.pravatar.cc/256?img=47' },
+    { size: 'small', src: PHOTO.client },
+    { size: 'regular', src: PHOTO.stefan },
+    { size: 'large', src: PHOTO.ivan },
+    { size: 'extraLarge', src: PHOTO.niko },
   ];
 
   /** The group rides the shared control ladder — no portrait tier for a cluster. */
@@ -94,27 +108,15 @@ export class AvatarPage {
   protected readonly orbitCenter: UiAvatarOrbitFace = {
     id: 'center',
     name: 'Ada Lovelace',
-    avatarSrc: 'https://i.pravatar.cc/256?img=47',
+    avatarSrc: PHOTO.niko,
   };
 
   /** Eight people around her — five seated, the count in the sixth seat. */
   protected readonly orbitFaces: readonly UiAvatarOrbitFace[] = [
-    {
-      id: 'p1',
-      name: 'Grace Hopper',
-      avatarSrc: 'https://i.pravatar.cc/128?img=25',
-    },
+    { id: 'p1', name: 'Grace Hopper', avatarSrc: PHOTO.stefan },
     { id: 'p2', name: 'Edsger Dijkstra', avatarSrc: null },
-    {
-      id: 'p3',
-      name: 'Alan Turing',
-      avatarSrc: 'https://i.pravatar.cc/128?img=12',
-    },
-    {
-      id: 'p4',
-      name: 'Barbara Liskov',
-      avatarSrc: 'https://i.pravatar.cc/128?img=32',
-    },
+    { id: 'p3', name: 'Alan Turing', avatarSrc: PHOTO.client },
+    { id: 'p4', name: 'Barbara Liskov', avatarSrc: PHOTO.ivan },
     { id: 'p5', name: 'Donald Knuth', avatarSrc: null },
     { id: 'p6', name: 'Frances Allen', avatarSrc: null },
     { id: 'p7', name: 'Ken Thompson', avatarSrc: null },
