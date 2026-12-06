@@ -773,7 +773,7 @@ once, in `docs/accessibility-conventions.md` § Checking a screen (item 25),
 which every agent reads, with or without the skill. CI runs only the unit spec
 of its pure parts (item 19; Non-Goals).
 
-- **Where.** `apps/web/playwright.design-check.config.mts` and
+- **Where.** `apps/web/playwright.design-check.config.ts` and
   `apps/web/e2e/design-check/`; the `.check.ts` suffix keeps these files out of
   the normal e2e run.
 - **What it runs against.** For the web app, the `csp-smoke` build: optimised,
@@ -2143,10 +2143,13 @@ with or without the skill. PR 3 shares no file with PR 2. PR 4 also edits two
 of its files: `docs/accessibility-conventions.md` and
 `docs/designs/accessibility-findings.md`.
 
-#### 12. `apps/web/playwright.design-check.config.mts` (Create)
+#### 12. `apps/web/playwright.design-check.config.ts` (Create)
 
 - **Type / Scope**: Playwright configuration, modelled on
-  `playwright.csp.config.mts`.
+  `playwright.csp.config.mts`. It is CommonJS (`.ts`, not `.mts`): from an
+  ESM config, Node 22 loads `inputs.ts` through a `require` that
+  Playwright's loader does not patch, so its `@core/components` import
+  fails with «Cannot find module».
 - **Proposed Changes**:
   1. **Inputs first.** When it loads, it calls
      `parseDesignCheckInputs(process.env)` (item 13a), and when
@@ -2168,7 +2171,7 @@ of its files: `docs/accessibility-conventions.md` and
      `apps/web/e2e/support/suite-clock.ts`), so every process names the same
      folder.
   3. **Settings.** It spreads
-     `nxE2EPreset(import.meta.dirname, { testDir: './e2e/design-check' })`,
+     `nxE2EPreset(__dirname, { testDir: './e2e/design-check' })`,
      then sets:
      - `testMatch`: `'screen.check.ts'`, or `'self-test.check.ts'` in
        self-test mode;
@@ -3191,12 +3194,12 @@ of its files: `docs/accessibility-conventions.md` and
 #### 21. `apps/web/project.json` (Modify)
 
 - **Proposed Changes**: a `design-check` target like `e2e-csp`:
-  `pnpm exec playwright test --config apps/web/playwright.design-check.config.mts`,
+  `pnpm exec playwright test --config apps/web/playwright.design-check.config.ts`,
   run from the workspace root, never cached.
 
 #### 22. `apps/web/tsconfig.e2e.json` (Modify)
 
-- **Proposed Changes**: `include` gains `playwright.design-check.config.mts`.
+- **Proposed Changes**: `include` gains `playwright.design-check.config.ts`.
 
 #### 23. `apps/web/playwright.config.mts` (Modify)
 

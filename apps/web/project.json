@@ -154,7 +154,7 @@
       "executor": "nx:run-commands",
       "cache": false,
       "options": {
-        "command": "pnpm exec playwright test --config apps/web/playwright.design-check.config.mts",
+        "command": "pnpm exec playwright test --config apps/web/playwright.design-check.config.ts",
         "cwd": "{workspaceRoot}"
       }
     },

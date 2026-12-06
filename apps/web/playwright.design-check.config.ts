@@ -28,6 +28,11 @@ import { parseSteps, type Step } from './e2e/design-check/support/steps';
  * The inputs are environment variables, read and checked here, before the
  * global setup seeds anything: a bad one stops the run with a message that
  * names it, and so does a bad step in the steps file.
+ *
+ * CommonJS (`.ts`, not `.mts` like the other web configs): from an ESM
+ * config, Node 22 loads `inputs.ts` through a `require` that Playwright's
+ * loader does not patch, and its `@core/components` import fails with
+ * «Cannot find module».
  */
 const inputs = parseDesignCheckInputs(process.env);
 
@@ -107,7 +112,7 @@ function modeSettings(): PlaywrightTestConfig {
 const mode = modeSettings();
 
 export default defineConfig({
-  ...nxE2EPreset(import.meta.dirname, { testDir: './e2e/design-check' }),
+  ...nxE2EPreset(__dirname, { testDir: './e2e/design-check' }),
   ...mode,
   testMatch:
     inputs.checkMode === 'self-test' ? 'self-test.check.ts' : 'screen.check.ts',
