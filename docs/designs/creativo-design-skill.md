@@ -2629,8 +2629,12 @@ of its files: `docs/accessibility-conventions.md` and
        `Tab never reaches <selector> «<name>»`. The elements are read after
        the walk, so when the end state has an open `ui-menu` (each item at
        `tabindex="-1"`, and Tab dismisses it), its items are hidden by then and
-       skipped. A composite's arrow keys are trusted, never pressed (item 25
-       states the limit).
+       skipped. An element that was not in the page when the walk began is
+       not judged, since the walk may have passed its place before it came
+       (the booking map's pins, drawn once its tiles have loaded, seconds
+       after the page is ready); its name and its target are still measured.
+       A composite's arrow keys are trusted, never pressed (item 25 states
+       both limits).
     5. **Names.** For each measured element, the accessible name from
        Chromium's accessibility tree over the DevTools protocol: one
        `Runtime.evaluate` (`returnByValue: false`) returns the elements;
@@ -2983,6 +2987,11 @@ of its files: `docs/accessibility-conventions.md` and
       `:has(#ring-on-row:focus-visible)` (the landing's location rows): the
       ring lies more than 8 px from the button, and the row reaches more
       than 24 px past it;
+    - `#late`, `#late-caller` and `#late-arrival`: an empty 44 px `div`,
+      then a 44 px button named «Map»; the first time the button takes focus,
+      a 44 px button named «Shop» (`#late-arrival`) joins the `div` (the
+      booking map's pins, which come once its tiles have loaded, after the
+      walk has passed their place);
     - `#children`: a button whose two child spans fill its box;
     - `#circle`: a 44 px button with `border-radius: 50%` and an
       `aria-label`;
@@ -3449,7 +3458,8 @@ of its files: `docs/accessibility-conventions.md` and
      third counted run, stop and report what still fails (owner, 2026-12-03).
   10. **Limits.** Chromium only, so Safari's rendering and timing are not
       measured; names come from Chromium's accessibility tree, not a screen
-      reader; a composite's arrow keys are trusted, not pressed; reading order
+      reader; a composite's arrow keys are trusted, not pressed; a control
+      that comes after the walk began is not judged missed; reading order
       and targets are estimates, so they only warn; axe has no rule for
       non-text contrast, so control edges, icons and focus rings are judged
       against 3:1 by eye in the screenshots; and axe holds text at 4.5:1,

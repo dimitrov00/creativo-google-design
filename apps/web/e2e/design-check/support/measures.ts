@@ -82,6 +82,8 @@ interface MeasuredRead {
   readonly box: Box;
   /** A stop, a reached member of a roving set, or what a stop points into. */
   readonly reached: boolean;
+  /** Not in the page when the walk began: the walk may have passed its place before it came. */
+  readonly late: boolean;
 }
 
 interface TargetRead {
@@ -487,6 +489,8 @@ function installLibrary(): void {
   };
 
   let stops: StopState[] = [];
+  /** The elements in the page when the walk began. */
+  let present = new WeakSet<Element>();
   let motion: Animation[] = [];
   let frames: LoafEntry[] = [];
   let observer: PerformanceObserver | null = null;
@@ -527,8 +531,10 @@ function installLibrary(): void {
         }
       }
       stops = [];
+      present = new WeakSet();
       let focusable = 0;
       for (const element of Array.from(document.querySelectorAll('*'))) {
+        present.add(element);
         if (!(element instanceof HTMLElement || element instanceof SVGElement))
           continue;
         if (element.tabIndex < 0) continue;
@@ -611,6 +617,7 @@ function installLibrary(): void {
         selector: selectorOf(element),
         box: boxOf(baseOf(element)),
         reached: reached(element),
+        late: !present.has(element),
       }));
     },
 
@@ -1235,7 +1242,7 @@ export async function keyboardSet(
   const names = await accessibleNames(page);
   measured.forEach((element, at) => {
     const name = names[at] ?? '';
-    if (!element.reached) {
+    if (!element.reached && !element.late) {
       failures.push({
         ...place,
         check: 'keyboard',

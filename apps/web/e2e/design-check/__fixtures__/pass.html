@@ -307,6 +307,18 @@
         outline-offset: -2px;
       }
 
+      /* The map's pins: a place they take once the tiles have loaded. */
+      #late {
+        display: inline-flex;
+        min-width: 44px;
+        min-height: 44px;
+      }
+
+      #late-caller,
+      #late-arrival {
+        padding: 0;
+      }
+
       #children {
         display: inline-flex;
         flex-direction: column;
@@ -547,6 +559,10 @@
         <span class="pill">Add photo</span>
       </label>
       <button id="ring-on-before" type="button">Coupon</button>
+      <div id="late"></div>
+      <button id="late-caller" type="button" aria-label="Map">
+        <span class="dot"></span>
+      </button>
     </div>
 
     <div class="row">
@@ -629,6 +645,24 @@
       document.getElementById('light').addEventListener('click', (event) => {
         event.currentTarget.classList.toggle('lit');
       });
+
+      // The map's pins come once its tiles have loaded, after the walk has
+      // passed their place: here, when the control after them first takes
+      // focus.
+      document.getElementById('late-caller').addEventListener(
+        'focusin',
+        () => {
+          const pin = document.createElement('button');
+          pin.id = 'late-arrival';
+          pin.type = 'button';
+          pin.setAttribute('aria-label', 'Shop');
+          const dot = document.createElement('span');
+          dot.className = 'dot';
+          pin.append(dot);
+          document.getElementById('late').append(pin);
+        },
+        { once: true },
+      );
     </script>
   </body>
 </html>

@@ -112,7 +112,7 @@ Warnings:
 
 **At most three runs for one task.** Every run that checked something counts; a run that exits 75 checked nothing and does not count. After the third counted run, stop and report what still fails (owner, 2026-12-03).
 
-**Limits.** Chromium only, so Safari's rendering and timing are not measured; names come from Chromium's accessibility tree, not a screen reader; a composite's arrow keys are trusted, not pressed; reading order and targets are estimates, so they only warn; axe has no rule for non-text contrast, so control edges, icons and focus rings are judged against 3:1 by eye in the screenshots; and axe holds text at 4.5:1, while the house floor of 4.6:1 is held by the token specs.
+**Limits.** Chromium only, so Safari's rendering and timing are not measured; names come from Chromium's accessibility tree, not a screen reader; a composite's arrow keys are trusted, not pressed; a control that comes after the walk began is not judged missed; reading order and targets are estimates, so they only warn; axe has no rule for non-text contrast, so control edges, icons and focus rings are judged against 3:1 by eye in the screenshots; and axe holds text at 4.5:1, while the house floor of 4.6:1 is held by the token specs.
 
 **Changing the design check.** Run `pnpm design:check:self-test`. CI runs only the design check's unit specs, `apps/web/src/testing/design-check-support.spec.ts` and `tools/verify/design-check/with-lock.spec.mjs`.
 
