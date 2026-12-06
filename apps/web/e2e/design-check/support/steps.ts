@@ -228,7 +228,7 @@ export const stepTarget = (step: Step): string =>
 export const describeStep = ({ index, step }: NumberedStep): string =>
   `step ${index} (${step.action} ${stepTarget(step)})`;
 
-/** When a step began, on the page's own timeline (`document.timeline.currentTime`). */
+/** When a step began, on the page's clock (`performance.now()`). */
 export interface StepStart extends NumberedStep {
   readonly startedAtMs: number;
 }
@@ -239,11 +239,16 @@ export interface StepsRun {
   readonly failure: (NumberedStep & { readonly message: string }) | null;
 }
 
-/** The page's own timeline, in milliseconds. */
-const timelineNow = (page: Page): Promise<number> =>
-  page.evaluate(() =>
-    Number(document.timeline.currentTime ?? performance.now()),
-  );
+/**
+ * The page's clock, in milliseconds: `performance.now()`, the clock the
+ * long-animation-frame entries keep. Never `document.timeline.currentTime`,
+ * which between frames still holds the last frame's time: a step stamped
+ * just after a click then seemed to begin before the frame the click's work
+ * ran in (change detection waits for an animation frame), and that frame
+ * was charged to the step after the click.
+ */
+const pageNow = (page: Page): Promise<number> =>
+  page.evaluate(() => performance.now());
 
 async function runStep(page: Page, step: Step): Promise<void> {
   switch (step.action) {
@@ -282,7 +287,7 @@ export async function runSteps(
   const started: StepStart[] = [];
   for (const numbered of stepsFor(steps, project)) {
     try {
-      started.push({ ...numbered, startedAtMs: await timelineNow(page) });
+      started.push({ ...numbered, startedAtMs: await pageNow(page) });
       await runStep(page, numbered.step);
     } catch (error) {
       return {

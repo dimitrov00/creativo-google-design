@@ -2497,10 +2497,15 @@ of its files: `docs/accessibility-conventions.md` and
     loads (item 12).
   - **Running.** `runSteps(page, steps, project)` runs this project's steps in
     order, each under the config's 15 s `actionTimeout`, and returns when each
-    began on the page's own timeline (`document.timeline.currentTime`), which
-    the frames measure needs. A step that throws stops the steps; it is a
-    `steps` failure naming its index, its action, its target and Playwright's
-    message, and the measures after it run on the page as it stands.
+    began on the page's clock (`performance.now()`, the clock the
+    long-animation-frame entries keep), which the frames measure needs. Not
+    `document.timeline.currentTime`: between frames it still holds the last
+    frame's time, so a step stamped just after a click seemed to begin before
+    the frame the click's work ran in, and that frame was charged to the step
+    after the click (the eval round's design checks, 2026-12-06). A step that
+    throws stops the steps; it is a `steps` failure naming its index, its
+    action, its target and Playwright's message, and the measures after it
+    run on the page as it stands.
   - **`DESIGN_CHECK_STEPS=none`** says the page has no interaction: the passes
     that need steps do not run, and the frames are not measured, which is a
     warning (item 17). With `DESIGN_CHECK_STEPS` unset the same passes are
@@ -3019,6 +3024,10 @@ of its files: `docs/accessibility-conventions.md` and
       spacing exception, so the case needs the contact;
     - `#busy`: a button whose click runs a 120 ms busy loop
       (`while (performance.now() < end) {}`);
+    - `#deferred`: a button whose click asks for an animation frame that
+      runs the same busy loop, as change detection waits for a frame. The
+      frame begins with the click's task, so it is charged to the click,
+      not to the wait after it;
     - `#endless`: an endless `rotate` animation, not marked
       `data-motion-essential`;
     - `#fixed-row`: a 360 px wide row with `overflow: hidden` and
@@ -3050,7 +3059,7 @@ of its files: `docs/accessibility-conventions.md` and
   - **The steps**, formatted by Prettier: `pass.steps.json` is
     `[{ "action": "click", "target": "#light" }, { "action": "wait", "value": "300" }]`,
     and `fail.steps.json` is
-    `[{ "action": "click", "target": "#busy" }, { "action": "wait", "value": "300" }]`.
+    `[{ "action": "click", "target": "#busy" }, { "action": "wait", "value": "300" }, { "action": "click", "target": "#deferred" }, { "action": "wait", "value": "300" }]`.
 
 #### 18a. `apps/web/eslint.config.mjs` (Modify)
 
@@ -3092,6 +3101,7 @@ of its files: `docs/accessibility-conventions.md` and
       | `fail`  | `small-target` | axe `target-size` | failure | phone, desktop |
       | `fail`  | `small-target` | `targets`         | warning | phone, desktop |
       | `fail`  | `busy`         | `frames`          | failure | phone, desktop |
+      | `fail`  | `deferred`     | `frames`          | failure | phone, desktop |
       | `fail`  | `endless`      | `reduced-motion`  | failure | phone, desktop |
       | `fail`  | `fixed-row`    | `text-200`        | failure | phone          |
       | `fail`  | `no-ring`      | `focus-visible`   | failure | phone, desktop |

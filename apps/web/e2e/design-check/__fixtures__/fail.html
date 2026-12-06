@@ -208,6 +208,7 @@
         <button id="small-target" type="button" aria-label="Close"></button>
       </div>
       <button id="busy" type="button">Busy</button>
+      <button id="deferred" type="button">Deferred</button>
       <button id="no-ring" type="button">No ring</button>
     </div>
 
@@ -250,6 +251,16 @@
       document.getElementById('busy').addEventListener('click', () => {
         const end = performance.now() + 120;
         while (performance.now() < end) {}
+      });
+
+      // A click whose work waits for the next animation frame, as change
+      // detection does: the frame begins with the click's task, so the
+      // click is charged with it, not the wait after it.
+      document.getElementById('deferred').addEventListener('click', () => {
+        requestAnimationFrame(() => {
+          const end = performance.now() + 120;
+          while (performance.now() < end) {}
+        });
       });
     </script>
   </body>

@@ -1343,7 +1343,7 @@ async function throttled<T>(page: Page, measure: () => Promise<T>): Promise<T> {
   }
 }
 
-/** When a frame began and how long it lasted, on the page's own timeline. */
+/** When a frame began and how long it lasted, on the page's clock (`performance.now()`). */
 export interface FrameSpan {
   readonly startTime: number;
   readonly duration: number;
