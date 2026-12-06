@@ -62,6 +62,7 @@
     padding: var(--sys-space-compact);
     border: 0;
     border-radius: var(--control-radius-regular);
+    corner-shape: var(--sys-corner-shape);
     background: var(--sys-color-fill);
     color: var(--sys-color-foreground);
     font: var(--sys-font-body);

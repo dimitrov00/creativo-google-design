@@ -29,6 +29,7 @@
   padding: 0.75rem;
   border: 1px solid var(--sys-color-separator);
   border-radius: var(--control-radius-regular);
+  corner-shape: var(--sys-corner-shape);
   background: var(--sys-color-surface);
 }
 
@@ -42,6 +43,7 @@
   border: 1px dashed
     color-mix(in srgb, var(--sys-color-foreground) 35%, transparent);
   border-radius: var(--control-radius-subtle);
+  corner-shape: var(--sys-corner-shape);
   background: color-mix(in srgb, var(--sys-color-foreground) 6%, transparent);
 }
 
@@ -70,6 +72,7 @@
   min-inline-size: 7rem;
   block-size: 0.5rem;
   border-radius: var(--control-radius-capsule);
+  corner-shape: round;
   background: color-mix(in srgb, var(--sys-color-foreground) 14%, transparent);
 }
 
@@ -97,6 +100,7 @@
   inline-size: 2rem;
   block-size: 0.25rem;
   border-radius: var(--control-radius-capsule);
+  corner-shape: round;
   background: color-mix(in srgb, var(--sys-color-foreground) 28%, transparent);
 }
 
@@ -107,6 +111,7 @@
   inline-size: 4.5rem;
   aspect-ratio: 3 / 4;
   border-radius: var(--control-radius-regular);
+  corner-shape: var(--sys-corner-shape);
   background: var(--sys-color-media-canvas);
 }
 
@@ -122,4 +127,5 @@
   border: 2px solid
     color-mix(in srgb, var(--sys-color-on-media) 85%, transparent);
   border-radius: var(--control-radius-subtle);
+  corner-shape: var(--sys-corner-shape);
 }

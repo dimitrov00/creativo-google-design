@@ -6,6 +6,7 @@
 .toolbar__bar {
   border: 1px solid var(--sys-color-separator);
   border-radius: var(--control-radius-regular);
+  corner-shape: var(--sys-corner-shape);
 }
 
 .toolbar__on-media {
@@ -17,6 +18,7 @@
   overflow-y: auto;
   border: 1px solid var(--sys-color-separator);
   border-radius: var(--control-radius-regular);
+  corner-shape: var(--sys-corner-shape);
   background: var(--sys-color-background);
 }
 

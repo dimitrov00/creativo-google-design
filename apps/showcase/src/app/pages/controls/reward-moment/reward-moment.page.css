@@ -12,6 +12,7 @@
     calc(var(--sys-space-comfortable) * -1);
   padding: var(--sys-space-loose) var(--sys-space-comfortable);
   border-radius: calc(var(--control-radius-prominent) - 1px);
+  corner-shape: var(--sys-corner-shape);
   overflow: clip;
 }
 

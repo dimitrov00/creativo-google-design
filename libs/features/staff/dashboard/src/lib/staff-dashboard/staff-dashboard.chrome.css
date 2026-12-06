@@ -56,6 +56,7 @@
   block-size: var(--control-size-large, 52px);
   border: 0;
   border-radius: 50%;
+  corner-shape: round;
   background: var(--sys-color-primary);
   color: var(--sys-color-on-primary);
   display: grid;
@@ -125,6 +126,7 @@
 .staff-fab__action-label {
   padding: calc(var(--sys-space-unit) * 1.5) var(--sys-space-compact);
   border-radius: var(--control-radius-regular);
+  corner-shape: var(--sys-corner-shape);
   background: var(--sys-color-surface);
   color: var(--sys-color-foreground);
   box-shadow: var(--sys-elevation-raised, 0 1px 6px rgb(0 0 0 / 14%));
@@ -135,6 +137,7 @@
   inline-size: var(--control-size-regular, 44px);
   block-size: var(--control-size-regular, 44px);
   border-radius: 50%;
+  corner-shape: round;
   display: grid;
   place-items: center;
   background: var(--sys-color-surface);
@@ -538,6 +541,7 @@
   inline-size: var(--staff-week-disc);
   block-size: var(--staff-week-disc);
   border-radius: var(--control-radius-capsule);
+  corner-shape: round;
   background: var(--sys-color-foreground);
 }
 
@@ -629,6 +633,7 @@
   inline-size: 0.3125rem;
   block-size: 0.3125rem;
   border-radius: var(--control-radius-capsule);
+  corner-shape: round;
   background: var(--sys-color-accent);
 }
 
@@ -663,6 +668,7 @@
     inset: 0;
     z-index: -1;
     border-radius: var(--control-radius-capsule);
+    corner-shape: round;
     background: var(--sys-state-layer-hover);
   }
 }
@@ -671,6 +677,7 @@
   outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);
   outline-offset: calc(var(--sys-focus-ring-offset) * -1);
   border-radius: var(--control-radius-subtle);
+  corner-shape: var(--sys-corner-shape);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -757,6 +764,7 @@
      a capsule. Consistency with the idiom beats a shape argument nobody can
      see. */
   border-radius: var(--control-radius-capsule);
+  corner-shape: round;
   /* Full strength, like the rail it is the key to — a swatch that is not the
      colour it names is not a swatch. It is 12px of it rather than a whole
      card's perimeter, which is why full strength is right here and was not
@@ -817,6 +825,7 @@
      the card radius, this carries none of the day's geometry because it has
      none. */
   border-radius: var(--control-radius-capsule);
+  corner-shape: round;
   /* APPLE HIG: 44pt is the minimum touch target, and this one is pressable. */
   min-block-size: 2.75rem;
   inline-size: 100%;
@@ -875,6 +884,7 @@
   block-size: 2rem;
   flex: none;
   border-radius: var(--control-radius-capsule);
+  corner-shape: round;
   background-color: color-mix(
     in srgb,
     var(--barber-tone, var(--sys-color-separator)) 36%,

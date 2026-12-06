@@ -65,6 +65,7 @@
   outline: 2px solid var(--sys-color-ring);
   outline-offset: 2px;
   border-radius: var(--control-radius-subtle);
+  corner-shape: var(--sys-corner-shape);
 }
 
 /* Trailing ↗ on external links — the single signature embellishment:

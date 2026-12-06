@@ -30,6 +30,7 @@
     min-inline-size: 0;
     padding: var(--ui-segmented-inset);
     border-radius: inherit;
+    corner-shape: inherit;
     /* The DS control fill (systemFill parity, translucent). */
     background: var(--sys-color-fill);
     isolation: isolate;

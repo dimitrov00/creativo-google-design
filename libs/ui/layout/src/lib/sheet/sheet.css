@@ -45,6 +45,7 @@
     max-inline-size: var(--sys-container-drawer);
     border-start-start-radius: var(--control-radius-prominent);
     border-start-end-radius: var(--control-radius-prominent);
+    corner-shape: var(--sys-corner-shape);
     /* ONE shared inline inset for the whole sheet: content padding here and
        ui-sheet-header's inline padding both consume `--ui-sheet-inset`, so
        sheet chrome and sheet body always sit on the same gutter. Token-
@@ -85,6 +86,7 @@
          surface in the scrim — placement geometry owned by this primitive. */
       margin: auto;
       border-radius: var(--control-radius-prominent);
+      corner-shape: var(--sys-corner-shape);
       transform: scale(0.95);
       opacity: 0;
     }
@@ -105,6 +107,7 @@
     margin: auto;
     max-inline-size: var(--sys-container-drawer);
     border-radius: var(--control-radius-prominent);
+    corner-shape: var(--sys-corner-shape);
     transform: scale(0.95);
     opacity: 0;
   }
@@ -129,6 +132,7 @@
     border-radius: 0;
     border-start-start-radius: var(--control-radius-prominent);
     border-end-start-radius: var(--control-radius-prominent);
+    corner-shape: var(--sys-corner-shape);
     transform: translateX(100%);
   }
   /* Right to left the trailing edge is the left one: the drawer waits

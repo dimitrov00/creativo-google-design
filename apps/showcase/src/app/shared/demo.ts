@@ -90,6 +90,7 @@ const VIEWS: readonly UiSegment[] = [
     .sc-demo__canvas {
       border: 1px solid var(--sys-color-separator);
       border-radius: var(--control-radius-prominent);
+      corner-shape: var(--sys-corner-shape);
       padding: var(--sys-space-loose) var(--sys-space-comfortable);
       background-color: var(--sys-color-surface);
       /* Figma-style dot grid, from the ink at whisper strength. */

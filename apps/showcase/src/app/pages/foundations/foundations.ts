@@ -197,6 +197,13 @@ export const FOUNDATIONS: readonly Foundation[] = [
         preview: 'corner',
       },
       {
+        title: 'Corner shape',
+        about:
+          'The curve every ladder corner takes: a squircle where the browser draws one, round elsewhere.',
+        group: 'corner',
+        preview: 'value',
+      },
+      {
         title: 'Strokes',
         about: 'The weights of a drawn mark.',
         group: 'stroke',

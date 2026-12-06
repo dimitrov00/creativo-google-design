@@ -43,6 +43,7 @@
   background: none;
   block-size: 52vh;
   border-radius: var(--control-radius-prominent);
+  corner-shape: var(--sys-corner-shape);
   translate: 0 var(--drift, 0px);
 }
 
@@ -53,6 +54,7 @@
   inline-size: 100%;
   block-size: 100%;
   border-radius: var(--control-radius-prominent);
+  corner-shape: var(--sys-corner-shape);
   box-shadow: var(--sys-elevation-overlay);
 }
 
@@ -152,6 +154,7 @@
   background: transparent;
   box-shadow: none;
   border-radius: var(--control-radius-hero);
+  corner-shape: var(--sys-corner-shape);
 }
 
 .cr-gallery__lightbox-image {
@@ -159,6 +162,7 @@
   inline-size: 88vw;
   max-inline-size: 24rem;
   border-radius: var(--control-radius-hero);
+  corner-shape: var(--sys-corner-shape);
   object-fit: cover;
   box-shadow: var(--sys-elevation-floating);
 }

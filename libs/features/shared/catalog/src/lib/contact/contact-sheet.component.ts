@@ -182,6 +182,7 @@ import { CONTACT_ICON, type ContactSheetVm } from './program-contact.vm';
       overflow: hidden;
       max-block-size: 22rem;
       border-radius: var(--control-radius-regular);
+      corner-shape: var(--sys-corner-shape);
       background: var(--sys-color-fill);
     }
 

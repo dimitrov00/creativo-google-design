@@ -27,6 +27,7 @@
    */
   border-start-start-radius: var(--control-radius-prominent);
   border-start-end-radius: var(--control-radius-prominent);
+  corner-shape: var(--sys-corner-shape);
   overflow: hidden;
 }
 

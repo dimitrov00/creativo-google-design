@@ -56,18 +56,21 @@
 .staff-visit__group > li > ui-choice-menu > ui-menu > .ui-list-row {
   background: var(--sys-color-surface-secondary);
   border-radius: var(--control-radius-subtle);
+  corner-shape: var(--sys-corner-shape);
 }
 
 .staff-visit__group > li:first-child > ui-menu > .ui-list-row,
 .staff-visit__group > li:first-child > ui-choice-menu > ui-menu > .ui-list-row {
   border-start-start-radius: var(--control-radius-prominent);
   border-start-end-radius: var(--control-radius-prominent);
+  corner-shape: var(--sys-corner-shape);
 }
 
 .staff-visit__group > li:last-child > ui-menu > .ui-list-row,
 .staff-visit__group > li:last-child > ui-choice-menu > ui-menu > .ui-list-row {
   border-end-start-radius: var(--control-radius-prominent);
   border-end-end-radius: var(--control-radius-prominent);
+  corner-shape: var(--sys-corner-shape);
 }
 
 /* ── A ROW TITLE THAT IS A MENU ──────────────────────────────────────────
@@ -189,6 +192,7 @@
   flex-direction: column;
   background: var(--sys-color-surface-secondary);
   border-radius: var(--control-radius-subtle);
+  corner-shape: var(--sys-corner-shape);
 }
 
 .staff-visit__fold {
@@ -206,11 +210,13 @@
 .staff-visit__group > li:first-child > .staff-visit__extend {
   border-start-start-radius: var(--control-radius-prominent);
   border-start-end-radius: var(--control-radius-prominent);
+  corner-shape: var(--sys-corner-shape);
 }
 
 .staff-visit__group > li:last-child > .staff-visit__extend {
   border-end-start-radius: var(--control-radius-prominent);
   border-end-end-radius: var(--control-radius-prominent);
+  corner-shape: var(--sys-corner-shape);
 }
 
 /* The row inside carries no fill of its own — the segment's is the one —
@@ -219,6 +225,7 @@
 .staff-visit__extend > .ui-list-row {
   background: transparent;
   border-radius: inherit;
+  corner-shape: inherit;
 }
 
 .staff-visit__extend[data-open] > .ui-list-row {
@@ -364,6 +371,7 @@
   block-size: 17rem;
   overflow: hidden;
   border-radius: var(--control-radius-subtle);
+  corner-shape: var(--sys-corner-shape);
   background: var(--sys-color-fill);
 }
 
@@ -438,17 +446,20 @@
   position: relative;
   overflow: hidden;
   border-radius: var(--control-radius-subtle);
+  corner-shape: var(--sys-corner-shape);
   touch-action: pan-y;
 }
 
 .staff-visit__group > li.staff-visit__swipe:first-child {
   border-start-start-radius: var(--control-radius-prominent);
   border-start-end-radius: var(--control-radius-prominent);
+  corner-shape: var(--sys-corner-shape);
 }
 
 .staff-visit__group > li.staff-visit__swipe:last-child {
   border-end-start-radius: var(--control-radius-prominent);
   border-end-end-radius: var(--control-radius-prominent);
+  corner-shape: var(--sys-corner-shape);
 }
 
 .staff-visit__swipe-content {

@@ -253,6 +253,7 @@ ui-sheet.modal-sheet:not([data-presented]):not([data-closing]) {
      content clip inside the corner. */
   border-start-start-radius: var(--control-radius-prominent);
   border-start-end-radius: var(--control-radius-prominent);
+  corner-shape: var(--sys-corner-shape);
 }
 
 /* THE CLEAR TOP (2026-09-28). The chrome's fade overhangs its box by
@@ -382,6 +383,7 @@ ui-sheet.modal-sheet:not([data-presented]):not([data-closing]) {
 @media (min-width: 761px) {
   .modal-sheet__scroll {
     border-radius: var(--control-radius-prominent);
+    corner-shape: var(--sys-corner-shape);
   }
 
   /* THE FORM DIALOG'S GUTTER (2026-09-28). The fluid gutter above grows

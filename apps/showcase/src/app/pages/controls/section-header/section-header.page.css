@@ -17,6 +17,7 @@
   padding: var(--sys-space-comfortable) var(--ui-sheet-inset);
   border: 1px solid var(--sys-color-separator);
   border-radius: var(--control-radius-prominent);
+  corner-shape: var(--sys-corner-shape);
   background: var(--sys-color-surface);
 }
 
@@ -66,6 +67,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   border-radius: var(--control-radius-prominent);
+  corner-shape: var(--sys-corner-shape);
   background: var(--sys-color-surface);
 }
 

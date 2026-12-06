@@ -62,9 +62,10 @@
     }
   }
 
-  /* Premium squircle corners — progressive enhancement, plain radius fallback. */
+  /* Squircle corners through the one corner token (tokens.css) —
+     progressive enhancement, plain radius fallback. */
   .cr-squircle {
-    corner-shape: squircle;
+    corner-shape: var(--sys-corner-shape);
   }
 
   /* Film grain — tiled SVG turbulence over media, static + cheap (v2 .grain). */
@@ -87,8 +88,13 @@
     overflow: hidden;
     aspect-ratio: 1;
     border-radius: var(--media-morph-clip-rest, 50%);
+    /* The circle it starts from; the hover rule's squircle eases in with
+       the radius. */
+    corner-shape: round;
     transition:
       border-radius var(--sys-motion-duration-slow)
+        var(--sys-motion-ease-emphasized),
+      corner-shape var(--sys-motion-duration-slow)
         var(--sys-motion-ease-emphasized),
       transform var(--sys-motion-duration-slow)
         var(--sys-motion-ease-emphasized);
@@ -114,11 +120,14 @@
       --media-morph-clip-hover,
       var(--control-radius-prominent)
     );
+    corner-shape: var(--sys-corner-shape);
     transform: rotate(var(--media-morph-rotate, 0deg));
   }
   @media (hover: none) {
+    /* On a touch screen the circle must beat the hover rule's squircle. */
     .morph-card:hover .media-morph {
       border-radius: var(--media-morph-clip-rest, 50%);
+      corner-shape: round;
       transform: none;
     }
   }

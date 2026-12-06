@@ -21,6 +21,7 @@
     /* The capsule's own corners, so a backdrop the frame carries (a bar's
        floating chrome, modifiers.css) is the field's shape, not a box. */
     border-radius: var(--control-radius-capsule);
+    corner-shape: round;
   }
 
   /* THE MAGNIFIER at the control-glyph rung (20px), the size the ✕ button
@@ -45,6 +46,7 @@
     inline-size: 100%;
     padding-inline-start: calc(var(--sys-space-unit) * 10);
     border-radius: var(--control-radius-capsule);
+    corner-shape: round;
   }
 
   /* NO HAIRLINE (owner, 2026-11-05: "no border, so it matches the other
@@ -101,6 +103,7 @@
     padding: 0;
     border: 0;
     border-radius: var(--control-radius-capsule);
+    corner-shape: round;
     background: none;
     /* Secondary, not tertiary: a control's glyph owes 3:1, and the
        tertiary label is 2.85:1 on a light sheet. */
@@ -196,6 +199,7 @@
     padding-inline: calc(var(--sys-space-unit) * 3) var(--sys-space-compact);
     border: 1px solid transparent;
     border-radius: calc(var(--control-size-regular) / 2);
+    corner-shape: round;
     background: var(--sys-color-fill);
     transition:
       border-color var(--sys-motion-duration-regular)
@@ -291,6 +295,7 @@
     padding: 0;
     border: 0;
     border-radius: var(--control-radius-capsule);
+    corner-shape: round;
     background: none;
     color: var(--sys-color-foreground);
     font: var(--sys-font-subheadline);
@@ -320,6 +325,7 @@
   .ui-search-field__token-key {
     border-start-start-radius: var(--control-radius-capsule);
     border-end-start-radius: var(--control-radius-capsule);
+    corner-shape: round;
     padding-inline-start: var(--sys-space-regular);
     background: var(--sys-color-fill);
     color: var(--sys-color-secondary-label-on-fill);
@@ -331,6 +337,7 @@
     overflow: hidden;
     border-start-end-radius: var(--control-radius-capsule);
     border-end-end-radius: var(--control-radius-capsule);
+    corner-shape: round;
     padding-inline-end: var(--sys-space-regular);
     background: color-mix(
       in srgb,
@@ -424,6 +431,7 @@
     padding: var(--sys-space-tight);
     border: 1px solid var(--sys-color-separator);
     border-radius: var(--control-radius-regular);
+    corner-shape: var(--sys-corner-shape);
     background-color: var(--sys-color-surface-elevated);
     box-shadow: var(--sys-elevation-overlay);
     animation: ui-search-field-drop var(--sys-motion-duration-instant)

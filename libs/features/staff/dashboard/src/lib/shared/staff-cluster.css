@@ -54,6 +54,7 @@
    page that matched nothing else. This class only shapes the corners. */
 .staff-cluster__item {
   border-radius: var(--control-radius-subtle);
+  corner-shape: var(--sys-corner-shape);
   transition: border-radius var(--sys-motion-duration-regular)
     var(--sys-motion-ease-standard);
 }
@@ -70,17 +71,20 @@
 .staff-cluster > .staff-cluster__item:first-child {
   border-start-start-radius: var(--control-radius-capsule);
   border-end-start-radius: var(--control-radius-capsule);
+  corner-shape: round;
 }
 
 .staff-cluster > :last-child .staff-cluster__item,
 .staff-cluster > .staff-cluster__item:last-child {
   border-start-end-radius: var(--control-radius-capsule);
   border-end-end-radius: var(--control-radius-capsule);
+  corner-shape: round;
 }
 
 /* Shape morph on press — to the group's own outer shape. */
 .staff-cluster__item:active {
   border-radius: var(--control-radius-capsule);
+  corner-shape: round;
 }
 
 @media (prefers-reduced-motion: reduce) {

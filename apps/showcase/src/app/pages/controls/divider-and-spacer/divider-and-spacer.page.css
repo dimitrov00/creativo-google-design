@@ -8,5 +8,6 @@
   block-size: 3rem;
   border: 1px solid color-mix(in srgb, var(--sys-color-accent) 35%, transparent);
   border-radius: var(--control-radius-subtle);
+  corner-shape: var(--sys-corner-shape);
   background: color-mix(in srgb, var(--sys-color-accent) 14%, transparent);
 }

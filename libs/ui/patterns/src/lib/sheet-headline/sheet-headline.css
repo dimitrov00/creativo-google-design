@@ -69,6 +69,7 @@
     position: relative;
     display: flex;
     border-radius: var(--control-radius-capsule);
+    corner-shape: round;
   }
 
   /* The ring is drawn INSET, over the face's own edge: the body clips
@@ -82,6 +83,7 @@
     position: absolute;
     inset: 0;
     border-radius: var(--control-radius-capsule);
+    corner-shape: round;
     box-shadow:
       inset 0 0 0 var(--sys-stroke-emphasis) var(--sys-color-warning),
       inset 0 0 0 calc(var(--sys-stroke-emphasis) * 2)
@@ -235,6 +237,7 @@
       var(--ui-sheet-headline-ring-box) + 2 * var(--sys-space-comfortable)
     );
     border-radius: var(--control-radius-prominent);
+    corner-shape: var(--sys-corner-shape);
     background: color-mix(
       in srgb,
       var(--sys-color-accent) var(--sys-alpha-tint),
@@ -261,6 +264,7 @@
       var(--ui-sheet-headline-ring-box) + var(--sys-space-unit) * 6
     );
     border-radius: var(--control-radius-capsule);
+    corner-shape: round;
     background: var(--sys-color-surface-elevated);
   }
 
@@ -274,6 +278,7 @@
     position: absolute;
     z-index: -1;
     border-radius: var(--control-radius-capsule);
+    corner-shape: round;
     background: color-mix(in srgb, var(--sys-color-accent) 10%, transparent);
   }
 

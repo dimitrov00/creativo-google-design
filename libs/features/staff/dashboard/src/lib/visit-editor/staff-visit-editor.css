@@ -74,28 +74,6 @@
  * hand-rolled span — so neither needs a rule of its own here.
  */
 
-/* ── THE INLINE DISCLOSURE ────────────────────────────────────────────
- *
- * A sibling SEGMENT of the group, never a child of the row — so it inherits
- * the half-unit seam and the corner treatment and reads as part of the run.
- * The group flattens every non-row child to `display: contents` so a wrapped
- * row still reaches its rules; this segment is a real box, so it takes its
- * own display back and paints the same segment fill the rows do.
- */
-.ui-list-group > .staff-sheet__disclosure {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sys-space-compact);
-  padding: var(--sys-space-regular);
-  background: var(--sys-color-surface-secondary);
-  border-radius: var(--control-radius-subtle);
-}
-
-.ui-list-group > .staff-sheet__disclosure:last-child {
-  border-end-start-radius: var(--control-radius-prominent);
-  border-end-end-radius: var(--control-radius-prominent);
-}
-
 /* Reminders' Today / Tomorrow: most date changes are one or two days and
    should not require aiming at a cell. */
 /* ── THE FRAME ────────────────────────────────────────────────────────
@@ -114,6 +92,7 @@
   gap: 0;
   border: 1px solid var(--sys-color-separator);
   border-radius: var(--control-radius-regular);
+  corner-shape: var(--sys-corner-shape);
   background: var(--sys-color-background);
   /*
    * ⚠ NOT CLIPPED. (fixed 2026-09-04)
@@ -149,6 +128,7 @@
 .staff-visit__frame-row > .staff-frame {
   border: 0;
   border-radius: var(--control-radius-subtle);
+  corner-shape: var(--sys-corner-shape);
   overflow: clip;
 }
 
@@ -168,11 +148,13 @@
 .staff-visit__frame-row:first-child > .staff-frame {
   border-start-start-radius: var(--control-radius-prominent);
   border-start-end-radius: var(--control-radius-prominent);
+  corner-shape: var(--sys-corner-shape);
 }
 
 .staff-visit__frame-row:last-child > .staff-frame {
   border-end-start-radius: var(--control-radius-prominent);
   border-end-end-radius: var(--control-radius-prominent);
+  corner-shape: var(--sys-corner-shape);
 }
 
 /* The section clips to its corners; the picture draws none of its own. */
@@ -363,6 +345,7 @@
   border-radius: 0;
   border-end-start-radius: var(--control-radius-regular);
   border-end-end-radius: var(--control-radius-regular);
+  corner-shape: var(--sys-corner-shape);
   background: none;
   overflow: clip auto;
 }
@@ -374,6 +357,7 @@
   border-radius: 0;
   border-end-start-radius: var(--control-radius-regular);
   border-end-end-radius: var(--control-radius-regular);
+  corner-shape: var(--sys-corner-shape);
   background: none;
   overflow: auto;
 }
@@ -402,6 +386,7 @@
   inline-size: 0.75rem;
   block-size: 0.75rem;
   border-radius: var(--control-radius-capsule);
+  corner-shape: round;
   background-color: var(--barber-tone, var(--sys-color-separator));
   /* The cut-out, so the patch never sits directly against the photograph. */
   box-shadow: 0 0 0 2px var(--sys-color-surface);

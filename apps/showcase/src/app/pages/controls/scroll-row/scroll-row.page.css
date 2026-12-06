@@ -7,6 +7,7 @@
   inline-size: 100%;
   block-size: 4rem;
   border-radius: var(--control-radius-subtle);
+  corner-shape: var(--sys-corner-shape);
   background: color-mix(in srgb, var(--sys-color-accent) 14%, transparent);
   border: 1px solid color-mix(in srgb, var(--sys-color-accent) 35%, transparent);
 }
@@ -21,6 +22,7 @@
   --ui-sheet-inset: var(--sys-space-regular);
   padding: var(--sys-space-regular) var(--ui-sheet-inset);
   border-radius: var(--control-radius-prominent);
+  corner-shape: var(--sys-corner-shape);
   background: var(--sys-color-surface-secondary);
   overflow: clip;
 }
@@ -32,6 +34,7 @@
   padding: 0;
   border: 0;
   border-radius: var(--control-radius-regular);
+  corner-shape: var(--sys-corner-shape);
   background: none;
   color: inherit;
 }

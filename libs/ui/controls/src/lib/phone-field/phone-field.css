@@ -76,6 +76,7 @@
     min-block-size: var(--ui-phone-field-size);
     border: 1px solid var(--sys-color-separator);
     border-radius: var(--control-radius-regular);
+    corner-shape: var(--sys-corner-shape);
     background: var(--sys-color-fill);
     transition:
       border-color var(--sys-motion-duration-regular)
@@ -134,6 +135,7 @@
     border-radius: 0;
     border-start-start-radius: inherit;
     border-end-start-radius: inherit;
+    corner-shape: inherit;
     padding-inline: var(--ui-phone-field-pad);
     background: transparent;
     color: var(--sys-color-foreground);
@@ -253,6 +255,7 @@
     padding: var(--sys-space-compact);
     border: 1px solid var(--sys-color-separator);
     border-radius: var(--control-radius-regular);
+    corner-shape: var(--sys-corner-shape);
     background: var(--sys-color-surface);
     box-shadow: var(--sys-elevation-overlay);
   }
@@ -295,6 +298,7 @@
      different shape next to the run's subtle-radius rows. */
   .ui-phone-field__options .ui-list-group > .ui-list-row[data-selected] {
     border-radius: var(--control-radius-subtle);
+    corner-shape: var(--sys-corner-shape);
   }
   .ui-phone-field__options {
     flex: 1;

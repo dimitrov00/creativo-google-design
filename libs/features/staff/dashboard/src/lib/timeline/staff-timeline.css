@@ -128,6 +128,7 @@
   align-items: center;
   padding-inline: var(--sys-space-tight);
   border-radius: var(--control-radius-capsule);
+  corner-shape: round;
   background: var(--sys-color-primary);
   color: var(--sys-color-on-primary);
   font-variant-numeric: tabular-nums;
@@ -221,6 +222,7 @@
   overflow: hidden;
   padding-inline: calc(var(--sys-space-unit) * 2.5) var(--sys-space-tight);
   border-radius: var(--control-radius-subtle);
+  corner-shape: var(--sys-corner-shape);
   background: color-mix(
     in srgb,
     var(--barber-tone, var(--sys-color-fill)) var(--staff-event-alpha, 15%),
@@ -242,6 +244,7 @@
   inset-inline-start: 3px;
   inline-size: 3px;
   border-radius: var(--control-radius-capsule);
+  corner-shape: round;
   background: var(--barber-tone, var(--sys-color-separator));
 }
 

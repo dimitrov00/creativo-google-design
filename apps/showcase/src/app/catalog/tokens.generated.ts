@@ -772,6 +772,15 @@ export const UI_TOKENS: readonly UiTokenDoc[] = [
     note: '',
   },
   {
+    name: '--sys-corner-shape',
+    group: 'corner',
+    value: 'squircle',
+    dark: null,
+    compact: null,
+    spacious: null,
+    note: '',
+  },
+  {
     name: '--control-spread-inset-start',
     group: 'size',
     value: '1.2rem',

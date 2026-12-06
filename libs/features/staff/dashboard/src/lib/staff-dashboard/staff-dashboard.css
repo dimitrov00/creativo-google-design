@@ -201,6 +201,7 @@
   padding: var(--sys-space-compact) var(--sys-space-regular)
     var(--sys-space-compact) var(--sys-space-compact);
   border-radius: var(--control-radius-regular);
+  corner-shape: var(--sys-corner-shape);
   background-color: var(--agenda-ground);
   min-inline-size: 0;
 }
@@ -216,6 +217,7 @@
   align-self: stretch;
   inline-size: 4px;
   border-radius: var(--control-radius-capsule);
+  corner-shape: round;
   /* NO GLOW. A halo was right for a neon palette and is wrong for this one:
      Apple Calendar's marks are painted, not lit, and a bloom around a 4px bar
      an inch from a client's name is exactly the kind of ornament this screen
@@ -333,6 +335,7 @@
   min-inline-size: 1.125rem;
   padding-inline: 0.1875rem;
   border-radius: var(--control-radius-capsule);
+  corner-shape: round;
   font: var(--sys-font-caption);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -359,6 +362,7 @@
   inline-size: 1.125rem;
   block-size: 1.125rem;
   border-radius: var(--control-radius-capsule);
+  corner-shape: round;
   /* The glyph takes the badge's font size (icons inherit it). */
   font-size: 0.75rem;
   color: var(--sys-color-background);
@@ -445,6 +449,7 @@
   inline-size: 1.375rem;
   block-size: 1.375rem;
   border-radius: 50%;
+  corner-shape: round;
   font-size: 0.5625rem;
   font-weight: 700;
   background: var(--barber-tone, var(--sys-color-secondary-label));
@@ -660,6 +665,7 @@
    cut-out is the card's own ground, so they read as sitting ON the card. */
 .agenda-card[data-past] :is(.agenda-card__face, .agenda-card__barber-face) {
   border-radius: 50%;
+  corner-shape: round;
   background-color: var(--agenda-cutout);
 }
 

@@ -50,6 +50,7 @@
        are one silhouette in the column. The paper, the ring and the press
        layer inherit it. */
     border-radius: var(--control-radius-prominent);
+    corner-shape: var(--sys-corner-shape);
     background: none;
     color: var(--sys-color-foreground);
     font: inherit;
@@ -94,6 +95,7 @@
     inset: 0;
     z-index: -1;
     border-radius: inherit;
+    corner-shape: inherit;
     background: var(
       --ui-coupon-card-surface,
       var(--sys-color-surface-elevated)
@@ -135,6 +137,7 @@
     inset: 0;
     z-index: 1;
     border-radius: inherit;
+    corner-shape: inherit;
     pointer-events: none;
   }
 
@@ -195,6 +198,7 @@
     inline-size: var(--control-size-regular);
     block-size: var(--control-size-regular);
     border-radius: var(--control-radius-capsule);
+    corner-shape: round;
     background: color-mix(
       in srgb,
       var(--sys-color-promo) var(--sys-alpha-tint),
@@ -220,6 +224,7 @@
     display: inline-flex;
     padding: 2px;
     border-radius: var(--control-radius-capsule);
+    corner-shape: round;
     background: var(--sys-color-success);
     color: #fff;
     font-size: calc(var(--sys-space-unit) * 3);
@@ -450,6 +455,7 @@
     min-inline-size: 0;
     padding: var(--sys-space-tight) var(--sys-space-compact);
     border-radius: var(--control-radius-capsule);
+    corner-shape: round;
     background: var(--sys-color-fill);
     font: var(--sys-font-caption);
     font-variant-numeric: tabular-nums;

@@ -23,6 +23,7 @@
     box-shadow: var(--sys-elevation-overlay);
     border-start-start-radius: var(--control-radius-prominent);
     border-start-end-radius: var(--control-radius-prominent);
+    corner-shape: var(--sys-corner-shape);
     transform: translateY(var(--ui-detent-offset, 50%));
     transition: transform var(--sys-motion-duration-slow)
       var(--sys-motion-ease-emphasized);
@@ -89,6 +90,7 @@
     inline-size: 2.25rem;
     block-size: 0.3125rem;
     border-radius: var(--control-radius-capsule);
+    corner-shape: round;
     background: color-mix(
       in srgb,
       var(--sys-color-foreground) 28%,

@@ -128,6 +128,22 @@
       var(--sys-radius-base) * var(--sys-radius-scale) * 2.67
     );
     --control-radius-capsule: 9999px;
+    /* The corner every ladder radius draws: a squircle, Apple's continuous
+       corner, through `corner-shape` (owner, 2026-12-02; widened from
+       `libs/ui` to `libs/features` and `apps/showcase` on 2026-12-03; see
+       docs/design-research/decisions.md). Every rule with a ladder radius
+       (subtle, regular, prominent or hero) declares
+       `corner-shape: var(--sys-corner-shape)` beside it. A capsule or a
+       circle never takes it, and declares `round` where a ladder rule
+       could reach the same element. A browser without `corner-shape`
+       (Safari, Firefox) draws the same radii round, and still concentric.
+       `round` here turns every squircle off. If corners read too tight,
+       the one value to tune is `--sys-radius-scale`, overridden inside
+       `@supports (corner-shape: squircle)`; `holds()` in
+       src/lib/accent-spec-support.ts must then accept that at-rule, since
+       `themeTokens()` throws on one it does not know. Held by
+       src/lib/corner-shape.spec.ts. */
+    --sys-corner-shape: squircle;
 
     /* Spread (sheet-CTA) row insets — the chunky pill's asymmetric leading/
        trailing gutters, promoted from button.css's raw 1.2rem/1.05rem

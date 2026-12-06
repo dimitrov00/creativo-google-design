@@ -89,6 +89,7 @@
     padding: var(--sys-space-compact) var(--ui-medal-gutter);
     border: 0;
     border-radius: var(--control-radius-prominent);
+    corner-shape: var(--sys-corner-shape);
     background: none;
     font: inherit;
     appearance: none;
@@ -143,6 +144,7 @@
     inline-size: var(--ui-medal-disc);
     block-size: var(--ui-medal-disc);
     border-radius: var(--control-radius-capsule);
+    corner-shape: round;
     background: var(--sys-color-fill);
     color: var(--sys-color-foreground);
     transition-property: background-color, color;
@@ -161,6 +163,7 @@
     inline-size: 100%;
     block-size: 100%;
     border-radius: inherit;
+    corner-shape: inherit;
     object-fit: cover;
   }
 
@@ -253,6 +256,7 @@
 
   .ui-medal[data-stacked] .ui-medal__ring {
     border-radius: var(--control-radius-capsule);
+    corner-shape: round;
     background: var(--ui-medal-stack-ring, var(--sys-color-surface));
     box-shadow: 0 0 0 var(--sys-stroke-emphasis)
       var(--ui-medal-stack-ring, var(--sys-color-surface));
@@ -274,6 +278,7 @@
     box-sizing: border-box;
     inline-size: calc(100% + 2 * var(--ui-medal-rim));
     border-radius: inherit;
+    corner-shape: inherit;
     background: inherit;
     pointer-events: none;
   }
@@ -310,6 +315,7 @@
     block-size: var(--ui-medal-chip);
     padding: 0 var(--sys-space-tight);
     border-radius: var(--control-radius-capsule);
+    corner-shape: round;
     background: var(--ui-medal-stack-ring, var(--sys-color-surface));
     box-shadow:
       inset 0 0 0 var(--sys-stroke-mark) var(--sys-color-separator),

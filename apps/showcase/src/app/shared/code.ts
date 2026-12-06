@@ -52,6 +52,7 @@ import { highlight } from './highlight';
       position: relative;
       border: 1px solid var(--sys-color-separator);
       border-radius: var(--control-radius-prominent);
+      corner-shape: var(--sys-corner-shape);
       background: var(--sys-color-surface-secondary);
     }
     .sc-code__pre {

@@ -89,6 +89,11 @@
           <span
             class="sc-tokens__corner"
             [style.border-radius]="'var(' + token.name + ')'"
+            [style.corner-shape]="
+              token.name === '--control-radius-capsule'
+                ? 'round'
+                : 'var(--sys-corner-shape)'
+            "
           ></span>
         </td>
         <td>

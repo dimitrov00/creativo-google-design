@@ -50,6 +50,7 @@
   padding: var(--sys-space-compact);
   border: 1px dashed var(--sys-color-separator);
   border-radius: var(--control-radius-regular);
+  corner-shape: var(--sys-corner-shape);
 }
 
 /* Padding, seen: the fill is the padded element and the ink block is its
@@ -57,6 +58,7 @@
 .modifiers__padded {
   display: grid;
   border-radius: var(--control-radius-subtle);
+  corner-shape: var(--sys-corner-shape);
   background: var(--sys-color-fill);
 }
 
@@ -65,6 +67,7 @@
   inline-size: 3rem;
   block-size: 2rem;
   border-radius: var(--control-radius-subtle);
+  corner-shape: var(--sys-corner-shape);
   background: var(--sys-color-foreground);
 }
 

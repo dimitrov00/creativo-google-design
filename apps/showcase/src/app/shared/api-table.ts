@@ -84,6 +84,7 @@ import { ScInline } from './inline';
     .sc-api {
       border: 1px solid var(--sys-color-separator);
       border-radius: var(--control-radius-prominent);
+      corner-shape: var(--sys-corner-shape);
       overflow-x: auto;
       background: var(--sys-color-surface);
     }

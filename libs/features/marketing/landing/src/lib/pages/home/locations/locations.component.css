@@ -78,6 +78,7 @@ cr-locations {
   position: absolute;
   inset: 0;
   border-radius: inherit;
+  corner-shape: inherit;
 }
 /* The focus ring is the ROW's — the thing the button covers. */
 .location-card__open:focus-visible {
@@ -146,6 +147,7 @@ cr-locations {
      section — shared with the sheet map pane and locations-map.css's
      indicator container. */
   border-radius: var(--control-radius-hero);
+  corner-shape: var(--sys-corner-shape);
   background: var(--sys-color-surface);
 }
 
@@ -191,6 +193,7 @@ cr-locations {
   overflow: hidden;
   block-size: min(70svh, 40rem);
   border-radius: var(--control-radius-hero);
+  corner-shape: var(--sys-corner-shape);
   background: var(--sys-color-surface);
 }
 
