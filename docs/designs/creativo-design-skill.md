@@ -2673,7 +2673,10 @@ of its files: `docs/accessibility-conventions.md` and
        running text (an `a` whose computed `display` is `inline`) and an
        element hidden by then (a touch bar's tool, once focus has left its
        field), judged on
-       its base: `scrollIntoView({ block: 'center', inline: 'center' })`, wait
+       its base: `scrollIntoView({ block: 'center', inline: 'center' })`. An
+       element still wholly out of view after that (a skip link parked above
+       the page until it takes focus) is no pointer target and is skipped
+       too. Otherwise wait
        50 ms, then sample eight points 21 px from the centre, at 45° steps.
        That is a 44 px circle, not a square's corners, because hit testing
        follows `border-radius` and the house's 44 px icon buttons are rounded
@@ -2970,6 +2973,9 @@ of its files: `docs/accessibility-conventions.md` and
     because `pnpm nx format:check` covers them.
   - **`pass.html`**, each case a pattern the house builds, which must report
     nothing but the warnings in item 19's table:
+    - `#parked`: a link («Skip to the cases»), first in the page and
+      translated above it until it takes focus (the showcase's skip link):
+      out of view at rest, so its target is not aimed at;
     - `#radios`: a `role="radiogroup"` named «Size», holding three
       `button role="radio"` with `aria-checked`; the first has
       `tabindex="0"`, the others `tabindex="-1"` (the segmented control);

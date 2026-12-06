@@ -378,6 +378,23 @@
         background: var(--lit);
       }
 
+      /* A skip link parked above the page until it takes focus (the
+         showcase's): out of a pointer's reach at rest. */
+      #parked {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        z-index: 1;
+        padding: 12px 16px;
+        background: var(--ink);
+        color: var(--paper);
+        translate: 0 -200%;
+      }
+
+      #parked:focus-visible {
+        translate: 0 0;
+      }
+
       /* The rich text editor's touch bar: up while its field holds focus,
          its tools hidden, not removed, once it is put away. */
       .tools-field {
@@ -492,6 +509,7 @@
     </style>
   </head>
   <body>
+    <a id="parked" href="#radios">Skip to the cases</a>
     <h1>Design check self-test: pass</h1>
 
     <div class="row">

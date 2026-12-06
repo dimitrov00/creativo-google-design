@@ -156,7 +156,7 @@ interface PageLibrary {
   readonly endWalk: () => readonly MeasuredRead[];
   readonly blur: () => void;
   readonly restore: (index: number) => void;
-  /** Scrolls a measured element's base to the centre; false for a link in running text or an element hidden now. */
+  /** Scrolls a measured element's base to the centre; false for a link in running text, an element hidden now, or one the scroll leaves out of view. */
   readonly aimTarget: (index: number) => boolean;
   readonly readTarget: (index: number) => TargetRead;
   readonly growText: () => void;
@@ -679,12 +679,21 @@ function installLibrary(): void {
       ) {
         return false;
       }
-      baseOf(element).scrollIntoView({
+      const base = baseOf(element);
+      base.scrollIntoView({
         block: 'center',
         inline: 'center',
         behavior: 'instant',
       });
-      return true;
+      // Out of view still (a skip link parked above the page until it
+      // takes focus), it is no target for a pointer either.
+      const rect = base.getBoundingClientRect();
+      return (
+        rect.bottom > 0 &&
+        rect.right > 0 &&
+        rect.top < document.documentElement.clientHeight &&
+        rect.left < document.documentElement.clientWidth
+      );
     },
 
     readTarget: (index) => {
