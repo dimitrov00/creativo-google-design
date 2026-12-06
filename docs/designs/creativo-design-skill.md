@@ -3286,7 +3286,7 @@ of its files: `docs/accessibility-conventions.md` and
   emulator script does; `tools/seed/settle-scripts.spec.mjs` reads the flags
   up to that quote.
   - `design:check`:
-    `pnpm nx build web --configuration=csp-smoke && pnpm nx build functions && node tools/flags/write-functions-env.mjs --project demo-creativo-test && node tools/verify/csp/emulator-config.mjs && START_LOGGING_EMULATOR=true DESIGN_CHECK_APP=web node tools/verify/design-check/with-lock.mjs --ports=8080,9099,5001,9199,5050 firebase emulators:exec --config dist/firebase.csp-smoke.json --only firestore,auth,functions,storage,hosting --project demo-creativo-test \"pnpm nx run web:design-check\"`
+    `pnpm nx build web --configuration=csp-smoke && pnpm nx build functions && node tools/flags/write-functions-env.mjs --project demo-creativo-test && node tools/verify/csp/emulator-config.mjs && START_LOGGING_EMULATOR=true DESIGN_CHECK_APP=web node tools/verify/design-check/with-lock.mjs --ports=8080,9099,5001,9199,5050 firebase emulators:exec --config dist/firebase.csp-smoke.json --only firestore,auth,functions,storage,hosting --project demo-creativo-test \"pnpm nx run web:design-check --output-style=static\"`
     - Both variables stand in the lock command's `&&` segment: an assignment
       sets a variable for its own command only, and the lock passes the
       environment on to `firebase`, its script and Playwright.
@@ -3296,14 +3296,19 @@ of its files: `docs/accessibility-conventions.md` and
     - The builds run outside the lock, so parallel design checks queue only
       for the emulators.
   - `design:check:showcase`:
-    `pnpm nx build showcase && DESIGN_CHECK_APP=showcase node tools/verify/design-check/with-lock.mjs pnpm nx run web:design-check`.
+    `pnpm nx build showcase && DESIGN_CHECK_APP=showcase node tools/verify/design-check/with-lock.mjs pnpm nx run web:design-check --output-style=static`.
     It takes the lock, so that no other design check loads the CPU while it
     measures frames, but passes no `--ports`: it starts no emulator, and
     Playwright itself refuses a taken 4411 (item 12).
   - `design:check:self-test`:
-    `DESIGN_CHECK_SELF_TEST=1 node tools/verify/design-check/with-lock.mjs pnpm nx run web:design-check`,
+    `DESIGN_CHECK_SELF_TEST=1 node tools/verify/design-check/with-lock.mjs pnpm nx run web:design-check --output-style=static`,
     under the lock for the same reason, with no ports, no emulators and no
     build.
+
+  Each runs `nx run web:design-check` with `--output-style=static`. Without
+  it, nx shows a failed task's output only in a log file named by the
+  task's hash, which the next run overwrites, and the `design check report:`
+  line that names the run folder never reaches the terminal.
 
   The inputs are environment variables written before `pnpm` (item 25); an
   argument after a script's name is appended to its last command and never
