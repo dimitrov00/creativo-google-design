@@ -117,7 +117,7 @@
       @for (sample of imageSamples; track sample.size) {
       <sc-figure
         [scCaption]="'Photo, ' + sample.size"
-        [scCode]="'uiControlSize=&quot;' + sample.size + '&quot; · src=i.pravatar.cc'"
+        [scCode]="'uiControlSize=&quot;' + sample.size + '&quot; · src=' + sample.src"
       >
         <ui-avatar
           [uiSrc]="sample.src"
