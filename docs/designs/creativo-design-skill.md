@@ -3122,10 +3122,13 @@ of its files: `docs/accessibility-conventions.md` and
     - `parseSteps`: a file with each action parses; each error of item 15
       throws with the bad step's index and its reason;
     - `parseDesignCheckInputs`: `' barber, admin,admin '` gives
-      `['admin', 'barber']`; `client,ghost` throws naming `ghost`; a role with
-      `showcase` throws; a UID with no roles throws; an unset
-      `DESIGN_CHECK_APP` throws naming it, except with
-      `DESIGN_CHECK_SELF_TEST=1`; `controls/person-tile` becomes
+      `['admin', 'barber']`; `client,ghost` throws naming `ghost`; a role, a
+      UID or `DESIGN_CHECK_READY` with `showcase` throws, and the web reads
+      `DESIGN_CHECK_READY` trimmed; a UID with no roles throws; an unset
+      `DESIGN_CHECK_APP`, or one other than `web` and `showcase`, throws
+      naming it, except with `DESIGN_CHECK_SELF_TEST=1`;
+      `DESIGN_CHECK_SELF_TEST=yes` throws naming the value; an empty or
+      blank `DESIGN_CHECK_PATH` throws; `controls/person-tile` becomes
       `/controls/person-tile`; `DESIGN_CHECK_STEPS` unset, `none` and a path
       give `missing`, `none` and the path;
     - `accountFor`: `client` gives `dev-client-1`; `admin,barber` gives
@@ -3137,10 +3140,19 @@ of its files: `docs/accessibility-conventions.md` and
       `/account/appointments?visit=appt-dev-8` gives
       `web-account-appointments-visit-appt-dev-8-<stamp>`; self-test gives
       `self-test-<stamp>`;
+    - `headerOf`: a screen run gives its app, path, roles, account, steps
+      and folder; unset steps give `null`, and `none` gives `none`; a
+      `design-check-` account is marked as written, and a signed-out run
+      has none; a self-test run throws;
+    - `findingLine`: a finding with every part gives
+      `[desktop · dark · end] targets: a target under 24 px — #close «Затвори» (20 against 24)`,
+      and each part a finding lacks is left out;
     - `mergeReports`: two parts give one report holding both projects; a
-      missing part is a project that did not finish, with its failure;
-      `passed` is false on any failure; `reportMarkdown` lists the failures
-      before the warnings.
+      missing part is a project that did not finish, with its failure; no
+      part at all gives two such projects under the header passed in;
+      `passed` is false on any failure; `reportMarkdown` lists each
+      failure's line under `## Failures`, then each warning's under
+      `## Warnings`, before `## Decided waivers applied`.
   - **CI** runs the unit spec, not the browser self-test: the design check is
     not a CI gate (Non-Goals), and frames at 4× on CI's shared runners would
     make it flaky. A pull request that changes a file under

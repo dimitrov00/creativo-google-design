@@ -4,11 +4,13 @@ import {
   runFolderName,
   utcStamp,
   type DesignCheckEnv,
+  type DesignCheckRun,
   type ScreenInputs,
 } from '../../e2e/design-check/support/inputs';
 import {
   DID_NOT_FINISH,
   findingLine,
+  headerOf,
   mergeReports,
   PROJECT_VIEWPORTS,
   projectReport,
@@ -18,13 +20,13 @@ import {
   type ProjectResult,
   type ReportHeader,
 } from '../../e2e/design-check/support/report';
-import { parseSteps } from '../../e2e/design-check/support/steps';
+import { parseSteps, type Step } from '../../e2e/design-check/support/steps';
 
 /**
  * The design check's PURE half (`apps/web/e2e/design-check/support/`): the
  * steps grammar, the inputs read from the environment, the account a run
- * signs in as, the run folder's name, and the merge of the two projects'
- * reports. The browser half runs only in `pnpm design:check:self-test`, which
+ * signs in as, the run folder's name, and the report's header, lines and
+ * merge. The browser half runs only in `pnpm design:check:self-test`, which
  * CI does not run; this spec is what CI holds the design check to, as
  * `e2e-suite-clock.spec.ts` holds the e2e clock's pure half. Nothing here
  * reads the wall clock or the real environment.
@@ -169,6 +171,37 @@ describe('parseDesignCheckInputs — the variables, checked once', () => {
     ).toThrow(/DESIGN_CHECK_UID needs DESIGN_CHECK_ROLES/);
   });
 
+  test('refuses a UID for the showcase, which has no sign-in', () => {
+    expect(() =>
+      parseDesignCheckInputs({
+        DESIGN_CHECK_APP: 'showcase',
+        DESIGN_CHECK_PATH: '/controls/chip',
+        DESIGN_CHECK_UID: 'dev-client-8',
+      }),
+    ).toThrow(/^DESIGN_CHECK_UID is for the web app only/);
+  });
+
+  test('refuses an empty DESIGN_CHECK_PATH, a blank one included', () => {
+    expect(() =>
+      parseDesignCheckInputs(webEnv({ DESIGN_CHECK_PATH: '' })),
+    ).toThrow(/^DESIGN_CHECK_PATH is required/);
+    expect(() =>
+      parseDesignCheckInputs(webEnv({ DESIGN_CHECK_PATH: '   ' })),
+    ).toThrow(/^DESIGN_CHECK_PATH is required/);
+  });
+
+  test('refuses an app other than web and showcase', () => {
+    expect(() =>
+      parseDesignCheckInputs(webEnv({ DESIGN_CHECK_APP: 'webapp' })),
+    ).toThrow(/^DESIGN_CHECK_APP must be web or showcase/);
+  });
+
+  test('refuses DESIGN_CHECK_SELF_TEST other than 1, naming the value', () => {
+    expect(() =>
+      parseDesignCheckInputs(webEnv({ DESIGN_CHECK_SELF_TEST: 'yes' })),
+    ).toThrow('DESIGN_CHECK_SELF_TEST must be 1 or unset, not "yes"');
+  });
+
   test('refuses an unset DESIGN_CHECK_APP, naming it, unless the run is the self-test', () => {
     expect(() =>
       parseDesignCheckInputs({ DESIGN_CHECK_PATH: '/staff/schedule' }),
@@ -244,17 +277,113 @@ describe('runFolderName — one folder per run', () => {
   });
 });
 
+const STEPS_FILE = 'dist/design-check/steps/staff-schedule.json';
+const STEPS: readonly Step[] = [{ action: 'wait', value: '800' }];
+const RUN_FOLDER =
+  '/workspace/dist/design-check/web-staff-schedule-20261206T090507Z';
+
 const HEADER: ReportHeader = {
   app: 'web',
   path: '/staff/schedule',
   roles: ['admin', 'barber'],
   account: { uid: 'dev-staff-ivan', origin: 'seed' },
-  steps: {
-    file: 'dist/design-check/steps/staff-schedule.json',
-    content: [{ action: 'wait', value: '800' }],
-  },
-  run: '/workspace/dist/design-check/web-staff-schedule-20261206T090507Z',
+  steps: { file: STEPS_FILE, content: STEPS },
+  run: RUN_FOLDER,
 };
+
+/** A run of the web's staff schedule as the config reads it, with `extra` on top. */
+const runOf = (
+  extra: DesignCheckEnv,
+  steps: DesignCheckRun['steps'],
+): DesignCheckRun => ({
+  inputs: parseDesignCheckInputs(webEnv(extra)),
+  steps,
+  runFolder: RUN_FOLDER,
+});
+
+describe('headerOf — the head of a screen run’s report', () => {
+  test('carries the run’s app, path, roles, account, steps and folder', () => {
+    expect(
+      headerOf(
+        runOf(
+          {
+            DESIGN_CHECK_ROLES: 'barber,admin',
+            DESIGN_CHECK_STEPS: STEPS_FILE,
+          },
+          STEPS,
+        ),
+      ),
+    ).toEqual(HEADER);
+  });
+
+  test('reads the steps as not given when unset, and as none when none', () => {
+    expect(headerOf(runOf({}, 'missing')).steps).toBeNull();
+    expect(headerOf(runOf({ DESIGN_CHECK_STEPS: 'none' }, 'none')).steps).toBe(
+      'none',
+    );
+  });
+
+  test('marks an account the design check writes, and gives none signed out', () => {
+    expect(
+      headerOf(runOf({ DESIGN_CHECK_ROLES: 'admin' }, 'missing')).account,
+    ).toEqual({ uid: 'design-check-admin', origin: 'written' });
+    expect(headerOf(runOf({}, 'missing')).account).toBeNull();
+  });
+
+  test('refuses a self-test run, which writes no report', () => {
+    expect(() =>
+      headerOf({
+        inputs: { checkMode: 'self-test' },
+        steps: 'missing',
+        runFolder: '/workspace/dist/design-check/self-test-20261206T090507Z',
+      }),
+    ).toThrow('design check: a self-test run writes no report');
+  });
+});
+
+describe('findingLine — one finding as one line', () => {
+  test('names the place, the check and the message, then the element and its figures', () => {
+    expect(
+      findingLine({
+        project: 'desktop',
+        theme: 'dark',
+        state: 'end',
+        check: 'targets',
+        message: 'a target under 24 px',
+        selector: '#close',
+        name: 'Затвори',
+        measured: 20,
+        limit: 24,
+      }),
+    ).toBe(
+      '[desktop · dark · end] targets: a target under 24 px — #close «Затвори» (20 against 24)',
+    );
+  });
+
+  test('leaves out each part the finding does not have', () => {
+    expect(
+      findingLine({ project: 'phone', check: 'run', message: DID_NOT_FINISH }),
+    ).toBe('[phone] run: did not finish: see the terminal output');
+    expect(
+      findingLine({
+        project: 'phone',
+        theme: 'light',
+        check: 'frame-timing',
+        message: '90 frames',
+        measured: 18.4,
+      }),
+    ).toBe('[phone · light] frame-timing: 90 frames (18.4)');
+    expect(
+      findingLine({
+        project: 'desktop',
+        state: 'rest',
+        check: 'names',
+        message: 'the name leaves out the label',
+        name: 'Запази',
+      }),
+    ).toBe('[desktop · rest] names: the name leaves out the label — «Запази»');
+  });
+});
 
 const resultOf = (project: ProjectName): ProjectResult => ({
   project,
@@ -317,6 +446,32 @@ describe('mergeReports and reportMarkdown — the report a person reads', () => 
       { project: 'desktop', check: 'run', message: DID_NOT_FINISH },
     ]);
     expect(report.passed).toBe(false);
+  });
+
+  test('reads no parts at all as two projects that did not finish, under the header it was given', () => {
+    // Its viewport, and its frames measured because the header has steps.
+    const unfinished = (project: ProjectName): ProjectResult => ({
+      ...resultOf(project),
+      finished: false,
+      screenshots: [],
+      video: null,
+      frameTiming: null,
+    });
+    const report = mergeReports(HEADER, {});
+    expect(report).toEqual({
+      ...HEADER,
+      passed: false,
+      projects: [unfinished('phone'), unfinished('desktop')],
+      failures: [
+        { project: 'phone', check: 'run', message: DID_NOT_FINISH },
+        { project: 'desktop', check: 'run', message: DID_NOT_FINISH },
+      ],
+      warnings: [],
+      waivers: [],
+    });
+    expect(mergeReports(HEADER, { phone: null, desktop: null })).toEqual(
+      report,
+    );
   });
 
   test('fails the report on any failure', () => {
