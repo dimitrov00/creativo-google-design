@@ -25,6 +25,7 @@
     display: block;
     aspect-ratio: 1;
     border-radius: calc(var(--control-radius-subtle) / 2);
+    corner-shape: var(--sys-corner-shape);
     background: var(--sys-color-fill);
   }
 

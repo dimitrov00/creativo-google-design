@@ -14,6 +14,7 @@
     padding-inline: var(--sys-space-regular);
     border: 0;
     border-radius: var(--control-radius-regular);
+    corner-shape: var(--sys-corner-shape);
     font: var(--sys-font-callout);
     font-weight: 600;
     background: transparent;
@@ -330,9 +331,11 @@
     min-block-size: var(--control-size-large);
     padding-inline: var(--sys-space-comfortable);
     border-radius: var(--control-radius-prominent);
+    corner-shape: var(--sys-corner-shape);
   }
   .ui-button[data-border-shape='capsule'] {
     border-radius: var(--control-radius-capsule);
+    corner-shape: round;
   }
 
   /* THE 44 FLOOR IS A TARGET, NEVER PAINT. The small rung shows 36 and
@@ -554,6 +557,7 @@
     inline-size: var(--sys-size-dot);
     block-size: var(--sys-size-dot);
     border-radius: 50%;
+    corner-shape: round;
     background: var(--sys-color-accent);
     box-shadow: 0 0 0 2px var(--sys-color-background);
     pointer-events: none;

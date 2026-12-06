@@ -21,6 +21,7 @@
   border: 1px dashed
     color-mix(in srgb, var(--sys-color-foreground) 35%, transparent);
   border-radius: var(--control-radius-subtle);
+  corner-shape: var(--sys-corner-shape);
   background: color-mix(in srgb, var(--sys-color-foreground) 4%, transparent);
   font: var(--sys-font-caption);
   color: var(--sys-color-secondary-label);
@@ -51,6 +52,7 @@
   padding: var(--sys-space-tight);
   border: 1px solid var(--sys-color-separator);
   border-radius: var(--control-radius-regular);
+  corner-shape: var(--sys-corner-shape);
 }
 
 .stack__box--short {

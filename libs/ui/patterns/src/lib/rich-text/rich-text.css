@@ -86,6 +86,7 @@
     margin: 0;
     overflow: hidden;
     border-radius: var(--control-radius-subtle);
+    corner-shape: var(--sys-corner-shape);
     background: var(--sys-color-fill);
   }
 

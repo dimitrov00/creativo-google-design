@@ -27,6 +27,7 @@
     box-sizing: border-box;
     inline-size: 100%;
     border-radius: var(--control-radius-prominent);
+    corner-shape: var(--sys-corner-shape);
     box-shadow: var(--sys-elevation-raised);
     /* One radius for both parts. */
     overflow: clip;

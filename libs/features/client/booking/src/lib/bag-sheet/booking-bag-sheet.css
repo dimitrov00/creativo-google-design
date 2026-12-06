@@ -73,6 +73,7 @@ lib-booking-bag-sheet {
   justify-content: center;
   overflow: hidden;
   border-radius: var(--control-radius-regular);
+  corner-shape: var(--sys-corner-shape);
   background: var(--sys-color-fill);
   color: var(--sys-color-tertiary-label);
 }
@@ -160,6 +161,7 @@ lib-booking-bag-sheet {
   outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);
   outline-offset: var(--sys-focus-ring-offset);
   border-radius: var(--control-radius-subtle);
+  corner-shape: var(--sys-corner-shape);
 }
 
 .bag-line__price {

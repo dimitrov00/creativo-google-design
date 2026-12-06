@@ -27,6 +27,7 @@
 .card__muted-canvas {
   background: var(--sys-color-surface-secondary);
   border-radius: var(--control-radius-prominent);
+  corner-shape: var(--sys-corner-shape);
   padding: var(--sys-space-comfortable);
 }
 
@@ -34,6 +35,7 @@
 .card__fill {
   background: var(--sys-color-surface-secondary);
   border-radius: var(--control-radius-subtle);
+  corner-shape: var(--sys-corner-shape);
   text-align: center;
   padding: var(--sys-space-compact);
 }

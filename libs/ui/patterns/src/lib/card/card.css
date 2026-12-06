@@ -4,6 +4,7 @@
     flex-direction: column;
     gap: var(--sys-space-compact);
     border-radius: var(--control-radius-prominent);
+    corner-shape: var(--sys-corner-shape);
     background: var(--sys-color-surface);
     box-shadow: var(--sys-elevation-raised);
     color: var(--sys-color-foreground);

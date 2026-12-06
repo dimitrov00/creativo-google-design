@@ -15,6 +15,7 @@
   position: relative;
   overflow: hidden;
   border-radius: var(--control-radius-hero);
+  corner-shape: var(--sys-corner-shape);
   background: var(--sys-color-media-canvas);
 }
 

@@ -1,7 +1,8 @@
 /**
  * THE READERS BEHIND THE ACCENT SPECS (`accent-rule.spec.ts`,
- * `accent-label.spec.ts`). Test support only: it reads the repository with
- * `node:fs`, so it is NOT exported from the library's index.
+ * `accent-label.spec.ts`) AND THE CORNER SPEC (`corner-shape.spec.ts`).
+ * Test support only: it reads the repository with `node:fs`, so it is NOT
+ * exported from the library's index.
  *
  * Everything is read from where it is written: a token from the theme
  * files, a wash from the rule that paints it, a rule from its stylesheet

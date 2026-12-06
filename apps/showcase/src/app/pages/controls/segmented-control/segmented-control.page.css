@@ -12,6 +12,7 @@
   position: relative;
   block-size: 12rem;
   border-radius: var(--control-radius-regular);
+  corner-shape: var(--sys-corner-shape);
   background:
     radial-gradient(circle at 20% 30%, #f26b22 0, transparent 35%),
     radial-gradient(circle at 80% 70%, #2f6fed 0, transparent 40%),

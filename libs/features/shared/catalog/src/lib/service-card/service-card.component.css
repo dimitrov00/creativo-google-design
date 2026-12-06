@@ -38,6 +38,7 @@
     font-size: 0.875rem;
     font-variant-numeric: tabular-nums;
     border-radius: var(--control-radius-capsule);
+    corner-shape: round;
     border: 2px solid rgb(255 255 255 / 85%);
     background: rgb(0 0 0 / 25%);
     color: transparent;
@@ -64,6 +65,7 @@
     position: absolute;
     inset: 0;
     border-radius: var(--control-radius-prominent);
+    corner-shape: var(--sys-corner-shape);
     border: 2px solid transparent;
     pointer-events: none;
     transition: border-color var(--sys-motion-duration-regular)
@@ -108,7 +110,10 @@
     position: absolute;
     inset: 0;
     z-index: 1;
-    border-radius: var(--control-radius-prominent);
+    /* The cover it dims takes the prominent radius and the corner token
+       (`uiRadius`), so the scrim follows it. */
+    border-radius: inherit;
+    corner-shape: inherit;
     background: var(--sys-color-scrim);
     pointer-events: none;
   }

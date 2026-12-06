@@ -91,6 +91,7 @@ ui-async-image {
   inline-size: calc(var(--sys-space-unit) * 6);
   block-size: calc(var(--sys-space-unit) * 6);
   border-radius: var(--control-radius-capsule);
+  corner-shape: round;
   background: var(--sys-color-accent);
   color: var(--sys-color-on-accent);
   box-shadow: 0 0 0 2px rgb(255 255 255 / 90%);
@@ -112,22 +113,26 @@ ui-async-image {
   flex: none;
   aspect-ratio: 1;
   border-radius: var(--control-radius-subtle);
+  corner-shape: var(--sys-corner-shape);
 }
 
 /* Top-left of the mosaic. */
 :host([data-expanded]) figure:first-child {
   border-start-start-radius: var(--control-radius-prominent);
+  corner-shape: var(--sys-corner-shape);
 }
 /* Top-right: the 3rd tile — or the last tile while the first row is
    still filling (fewer than 3 images). */
 :host([data-expanded]) figure:nth-child(3),
 :host([data-expanded]) figure:last-child:nth-child(-n + 3) {
   border-start-end-radius: var(--control-radius-prominent);
+  corner-shape: var(--sys-corner-shape);
 }
 /* Bottom-left: the first tile of the last row (column 1, within the
    last 3 items) — always exists, whatever the last row's length. */
 :host([data-expanded]) figure:nth-child(3n + 1):nth-last-child(-n + 3) {
   border-end-start-radius: var(--control-radius-prominent);
+  corner-shape: var(--sys-corner-shape);
 }
 /* Bottom-right: ONLY when the last tile actually lands in column 3 (a
    full last row), or the whole gallery is a single row (mirrors the
@@ -138,6 +143,7 @@ ui-async-image {
 :host([data-expanded]) figure:last-child:nth-child(3n),
 :host([data-expanded]) figure:last-child:nth-child(-n + 3) {
   border-end-end-radius: var(--control-radius-prominent);
+  corner-shape: var(--sys-corner-shape);
 }
 
 @media (max-width: 760px) {

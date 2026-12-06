@@ -12,6 +12,7 @@
   display: inline-flex;
   padding: var(--sys-space-regular);
   border-radius: var(--control-radius-regular);
+  corner-shape: var(--sys-corner-shape);
   background: #121212;
   color: #ffffff;
 }

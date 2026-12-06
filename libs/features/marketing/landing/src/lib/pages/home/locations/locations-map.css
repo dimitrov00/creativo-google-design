@@ -16,6 +16,7 @@
     /* ONE landing-ladder value for every map surface in this section —
        matches .locations__map / .location-sheet__map-pane. */
     border-radius: var(--control-radius-hero);
+    corner-shape: var(--sys-corner-shape);
     pointer-events: none;
   }
 
@@ -29,6 +30,7 @@
     inline-size: var(--control-size-regular);
     aspect-ratio: 1;
     border-radius: 50%;
+    corner-shape: round;
     border: 2px solid var(--sys-color-foreground);
     background: var(--sys-color-background);
     color: var(--sys-color-foreground);
@@ -108,6 +110,7 @@
     inline-size: var(--control-size-regular);
     aspect-ratio: 1;
     border-radius: 50%;
+    corner-shape: round;
     border: 2px solid var(--sys-color-foreground);
     background: var(--sys-color-background);
     /* Deliberate font context for the pin glyph — see the unlayered glyph

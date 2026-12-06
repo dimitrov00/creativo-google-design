@@ -48,6 +48,7 @@
   gap: var(--sys-space-loose) var(--sys-space-comfortable);
   padding: var(--sys-space-loose) var(--sys-space-comfortable);
   border-radius: var(--control-radius-hero);
+  corner-shape: var(--sys-corner-shape);
   background: var(--sys-color-fill);
 }
 
@@ -98,6 +99,7 @@
   inline-size: 100%;
   border: 1px solid var(--sys-color-separator);
   border-radius: var(--control-radius-hero);
+  corner-shape: var(--sys-corner-shape);
   background: var(--sys-color-surface);
   box-shadow: var(--sys-elevation-raised);
   overflow: hidden;

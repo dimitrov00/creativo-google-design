@@ -19,6 +19,7 @@
     padding: 0;
     border: 0;
     border-radius: var(--control-radius-subtle);
+    corner-shape: var(--sys-corner-shape);
     background: color-mix(
       in srgb,
       currentColor var(--sys-alpha-interactive),
@@ -102,6 +103,7 @@
     align-items: center;
     min-block-size: var(--control-size-small);
     border-radius: var(--control-radius-capsule);
+    corner-shape: round;
     background: color-mix(
       in srgb,
       currentColor var(--sys-alpha-interactive),
@@ -163,6 +165,7 @@
     padding: 0;
     border: 0;
     border-radius: var(--control-radius-capsule);
+    corner-shape: round;
     background: transparent;
     color: inherit;
     cursor: pointer;

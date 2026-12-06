@@ -15,6 +15,7 @@
   list-style: none;
   border: 1px solid var(--sys-color-separator);
   border-radius: var(--control-radius-prominent);
+  corner-shape: var(--sys-corner-shape);
   background: var(--sys-color-surface);
   overflow: hidden;
 }
@@ -56,4 +57,5 @@
   padding: 0 0.375rem;
   border: 1px solid var(--sys-color-separator);
   border-radius: var(--control-radius-capsule);
+  corner-shape: round;
 }

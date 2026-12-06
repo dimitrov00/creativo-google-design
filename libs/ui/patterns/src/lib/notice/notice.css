@@ -23,6 +23,7 @@
     box-sizing: border-box;
     padding: calc(var(--sys-space-unit) * 3.5) var(--sys-space-regular);
     border-radius: var(--control-radius-prominent);
+    corner-shape: var(--sys-corner-shape);
     background: var(--ui-notice-fill);
     color: var(--sys-color-foreground);
   }

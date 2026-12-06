@@ -41,14 +41,17 @@
 
   .ui-list-group > .ui-swipe-actions[data-swipe] {
     border-radius: var(--control-radius-subtle);
+    corner-shape: var(--sys-corner-shape);
   }
   .ui-list-group > .ui-swipe-actions[data-swipe]:first-child {
     border-start-start-radius: var(--control-radius-prominent);
     border-start-end-radius: var(--control-radius-prominent);
+    corner-shape: var(--sys-corner-shape);
   }
   .ui-list-group > .ui-swipe-actions[data-swipe]:last-child {
     border-end-start-radius: var(--control-radius-prominent);
     border-end-end-radius: var(--control-radius-prominent);
+    corner-shape: var(--sys-corner-shape);
   }
 
   /* THE ROW: whatever was wrapped. It slides whole — its words are never
@@ -96,6 +99,7 @@
     padding: 0;
     border: 0;
     border-radius: var(--control-radius-subtle);
+    corner-shape: var(--sys-corner-shape);
     overflow: clip;
     /* The fill is the COLOUR alone: hover and press lay their state layer
        over it as the background's image, and a shorthand here (or on a

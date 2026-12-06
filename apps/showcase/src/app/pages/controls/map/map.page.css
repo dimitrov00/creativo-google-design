@@ -16,6 +16,7 @@
   position: relative;
   block-size: 24rem;
   border-radius: var(--control-radius-prominent);
+  corner-shape: var(--sys-corner-shape);
   overflow: hidden;
 }
 

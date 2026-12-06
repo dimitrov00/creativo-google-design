@@ -69,6 +69,7 @@
     min-block-size: var(--ui-code-field-size);
     border: 1px solid var(--sys-color-separator);
     border-radius: var(--control-radius-regular);
+    corner-shape: var(--sys-corner-shape);
     background: var(--sys-color-fill);
     color: var(--sys-color-foreground);
     font: var(--ui-code-field-font);
@@ -183,6 +184,7 @@
       .ui-code-field__native:focus-visible
     ) {
     border-radius: var(--control-radius-capsule);
+    corner-shape: round;
     outline: var(
       --ui-field-ring,
       var(--sys-focus-ring-width) solid var(--sys-color-accent)

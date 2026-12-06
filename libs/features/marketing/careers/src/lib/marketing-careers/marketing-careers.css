@@ -34,6 +34,7 @@
   gap: var(--sys-space-compact);
   padding: var(--sys-space-comfortable);
   border-radius: var(--control-radius-prominent);
+  corner-shape: var(--sys-corner-shape);
   background: color-mix(
     in srgb,
     var(--sys-color-accent) var(--sys-alpha-tint),

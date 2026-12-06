@@ -57,6 +57,7 @@
     position: absolute;
     inset: 0;
     border-radius: inherit;
+    corner-shape: inherit;
     pointer-events: none;
     background: transparent;
     transition: background-color var(--sys-motion-duration-regular)

@@ -27,6 +27,7 @@
     /* STANDALONE: a card of its own, the ticket's corner and the card's
        lift. The ticket squares its foot (coupon-card.css). */
     border-radius: var(--control-radius-prominent);
+    corner-shape: var(--sys-corner-shape);
     background: var(--ui-occasion-band-surface, var(--sys-color-accent));
     box-shadow: var(--sys-elevation-raised);
     /* The flecks end at the band's edge, and the map is answered by the
@@ -74,6 +75,7 @@
     inline-size: calc(var(--sys-space-unit) * 1.5);
     block-size: calc(var(--sys-space-unit) * 1.5);
     border-radius: var(--control-radius-capsule);
+    corner-shape: round;
   }
 
   /* 4 × 12, its ends rounded. */
@@ -81,6 +83,7 @@
     inline-size: var(--sys-space-unit);
     block-size: calc(var(--sys-space-unit) * 3);
     border-radius: var(--control-radius-capsule);
+    corner-shape: round;
   }
 
   /* 12 pt, four points: a square cut to a star. */
@@ -124,6 +127,7 @@
     inline-size: var(--control-size-regular);
     block-size: var(--control-size-regular);
     border-radius: var(--control-radius-capsule);
+    corner-shape: round;
     background: var(--sys-color-on-accent);
     font-size: calc(var(--sys-space-unit) * 6);
     color: var(--ui-occasion-band-surface, var(--sys-color-accent));

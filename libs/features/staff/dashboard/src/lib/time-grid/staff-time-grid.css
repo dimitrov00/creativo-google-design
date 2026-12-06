@@ -310,6 +310,7 @@
   /* A rounded RECT, not a circle — the reference's clip, and it seats a
      two-digit date without the pill stretching into a lozenge. */
   border-radius: var(--control-radius-subtle);
+  corner-shape: var(--sys-corner-shape);
   font-variant-numeric: tabular-nums;
   background: var(--sys-color-fill);
   color: var(--sys-color-foreground);
@@ -508,6 +509,7 @@
   min-inline-size: 0;
   padding: 1px var(--sys-space-tight);
   border-radius: var(--control-radius-subtle);
+  corner-shape: var(--sys-corner-shape);
   background: color-mix(
     in srgb,
     var(--barber-tone, var(--sys-color-fill)) var(--staff-event-alpha, 15%),

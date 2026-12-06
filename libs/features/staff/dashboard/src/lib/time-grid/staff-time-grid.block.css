@@ -67,6 +67,7 @@
   /* Barely rounded. A calendar block is a SPAN OF TIME, and a generous
      corner rounds away the very edges that state where it starts and ends. */
   border-radius: var(--control-radius-subtle);
+  corner-shape: var(--sys-corner-shape);
   text-align: start;
   font: inherit;
   cursor: pointer;
@@ -316,6 +317,7 @@
   padding: 0;
   border: 1px solid var(--sys-color-separator);
   border-radius: var(--control-radius-capsule);
+  corner-shape: round;
   background: var(--sys-color-surface);
   color: var(--sys-color-foreground);
   box-shadow: var(--sys-elevation-overlay);
@@ -426,6 +428,7 @@
   gap: 1px;
   padding: 2px var(--sys-space-compact);
   border-radius: var(--control-radius-capsule);
+  corner-shape: round;
   background: var(--sys-color-foreground);
   color: var(--sys-color-background);
   font-variant-numeric: tabular-nums;
@@ -498,6 +501,7 @@
   display: flex;
   border: 1.5px dashed var(--sys-color-accent);
   border-radius: var(--control-radius-subtle);
+  corner-shape: var(--sys-corner-shape);
   background: color-mix(in srgb, var(--sys-color-accent) 10%, transparent);
 }
 
@@ -527,6 +531,7 @@
   padding: 2px var(--sys-space-tight);
   border: 1px dashed var(--sys-color-separator);
   border-radius: var(--control-radius-subtle);
+  corner-shape: var(--sys-corner-shape);
   /* 7%, half the 15% a real block wears: same tone, less of it, so a chair
      that is context recedes behind the one being edited. */
   background: color-mix(
@@ -560,6 +565,7 @@
   inset-inline-start: var(--sys-space-unit);
   inline-size: 4px;
   border-radius: var(--control-radius-capsule);
+  corner-shape: round;
   /* WHOSE CHAIR. This rail has been `--sys-color-accent` since day one — the
      literal placeholder behind "hue → it is a booking", written when there
      was only ever one identity to express. It carries the barber now, the

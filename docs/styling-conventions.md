@@ -150,6 +150,29 @@ tabular-nums` on every element because the `font` shorthand resets it. An
   or `50%` on square-locked elements), `--sys-stroke-mark` /
   `--sys-stroke-emphasis` for drawn marks. A divider is `ui-divider` on
   `--sys-color-separator`, never a border hairline.
+- **Corners:** every rounded rectangle is a squircle, and capsules and
+  circles stay round (owner, 2026-12-02; widened to the features and the
+  showcase on 2026-12-03). A ladder radius (`--control-radius-subtle`,
+  `-regular`, `-prominent` or `-hero`) always carries
+  `corner-shape: var(--sys-corner-shape)`, in `libs/ui`, `libs/features`,
+  `apps/web` and `apps/showcase` alike. A capsule or a circle never does,
+  and declares `corner-shape: round` in a file that also has a ladder
+  radius. `border-radius: inherit`, shorthand or longhand, pairs with
+  `corner-shape: inherit`. Nested radii are concentric where `libs/ui` fixes
+  the nesting (an element's own parts, or a design-system template that
+  places another design-system element): the inner radius is
+  `max(var(--control-radius-subtle), calc(<parent radius> - <inset>))`, the
+  inset being the parent's padding plus its border. A percentage inset, or
+  one a screen chooses, makes no pair. The popover group in
+  `list-group.css` is the one place where the parent grows instead, and the
+  phone field's popover keeps its search field and country list on their own
+  radii, not concentric with it (owner, 2026-12-06). Browsers
+  without `corner-shape` (Safari, Firefox) draw the same radii round.
+  `libs/ui/tokens/src/lib/corner-shape.spec.ts` holds the corner token, the
+  `inherit` pairing and `round` on capsules and circles in those four trees;
+  a rule the owner sends back to `round` goes on its allow-list with a dated
+  reason. Concentric nesting is checked in review, because a stylesheet test
+  cannot see the layout.
 
 **Rows that move (2026-11-27).** A list arranged with `uiReorderList` glides on
 every move, however it was made: each row travels to its place on the snappy
@@ -291,7 +314,7 @@ specificity:
   exempt from the value lists until their remaining literal metrics move onto
   tokens, and every stylesheet keeps the icon-font ban.
 - `libs/ui/tokens` specs: the accent law (`accent-rule.spec.ts`,
-  `accent-label.spec.ts`), contrast (`contrast.spec.ts`) and the pre-paint
-  theme script (`pre-paint.spec.ts`).
+  `accent-label.spec.ts`), corners (`corner-shape.spec.ts`), contrast
+  (`contrast.spec.ts`) and the pre-paint theme script (`pre-paint.spec.ts`).
 - `creativo/icon-registry-only` and the icon guards of the root
   `eslint.config.mjs`: icons come from `libs/ui/icons` only.

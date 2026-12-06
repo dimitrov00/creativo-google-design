@@ -54,6 +54,7 @@
 .ui-alert__surface {
   inline-size: min(100%, var(--sys-container-alert));
   border-radius: var(--control-radius-prominent);
+  corner-shape: var(--sys-corner-shape);
   box-shadow:
     inset 0 0 0 1px var(--sys-color-separator),
     var(--sys-elevation-overlay);

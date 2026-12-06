@@ -76,6 +76,7 @@
     min-block-size: var(--ui-phone-field-size);
     border: 1px solid var(--sys-color-separator);
     border-radius: var(--control-radius-regular);
+    corner-shape: var(--sys-corner-shape);
     background: var(--sys-color-fill);
     transition:
       border-color var(--sys-motion-duration-regular)
@@ -130,10 +131,18 @@
     margin: 0;
     border: none;
     border-inline-end: 1px solid var(--sys-color-separator);
-    /* Inner corners square, outer corners follow the frame. */
+    /* Inner corners square; the outer corners are concentric with the
+       frame, inside its hairline (owner, 2026-12-03). */
     border-radius: 0;
-    border-start-start-radius: inherit;
-    border-end-start-radius: inherit;
+    border-start-start-radius: max(
+      var(--control-radius-subtle),
+      calc(var(--control-radius-regular) - 1px)
+    );
+    border-end-start-radius: max(
+      var(--control-radius-subtle),
+      calc(var(--control-radius-regular) - 1px)
+    );
+    corner-shape: var(--sys-corner-shape);
     padding-inline: var(--ui-phone-field-pad);
     background: transparent;
     color: var(--sys-color-foreground);
@@ -253,8 +262,13 @@
     padding: var(--sys-space-compact);
     border: 1px solid var(--sys-color-separator);
     border-radius: var(--control-radius-regular);
+    corner-shape: var(--sys-corner-shape);
     background: var(--sys-color-surface);
     box-shadow: var(--sys-elevation-overlay);
+    /* Its search field and country list are NOT concentric with it, on
+       purpose: they keep a text field's regular radius and a list group's
+       prominent outer corners (owner, 2026-12-06, which turned down the
+       5.1 px concentric pair). Do not inset them. */
   }
 
   /* Pinned search as THICK GLASS (owner ruling): inside the modal sheet's
@@ -295,6 +309,7 @@
      different shape next to the run's subtle-radius rows. */
   .ui-phone-field__options .ui-list-group > .ui-list-row[data-selected] {
     border-radius: var(--control-radius-subtle);
+    corner-shape: var(--sys-corner-shape);
   }
   .ui-phone-field__options {
     flex: 1;

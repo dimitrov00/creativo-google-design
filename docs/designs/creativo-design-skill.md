@@ -2053,12 +2053,16 @@ box-shadow elevation that cards already carry, and the Non-Goals allow no
     regular density (`--sys-space-tight` 4 px, `--sys-space-compact` 8 px,
     `--control-radius-subtle` 5.1 px):
 
-    | Parent and child (file)                                             | Inner rule                                                                                                             | Inset                       | Result             | Today               | To the owner |
-    | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | --------------------------- | ------------------ | ------------------- | ------------ |
-    | The menu's surface and its command items (`menu.css`)               | `.ui-menu__item:not(.ui-list-row, .ui-coupon-card)`                                                                    | `--sys-space-tight` + 1px   | 5.2 px             | 5.1 px              | no           |
-    | The phone field's frame and its country trigger (`phone-field.css`) | `.ui-phone-field__trigger`, its two start corners                                                                      | 1px                         | 9.2 px             | 10.2 px (`inherit`) | no           |
-    | The phone field's popover and its search field (`phone-field.css`)  | `.ui-phone-field__popover .ui-phone-field__search` (new)                                                               | `--sys-space-compact` + 1px | 5.1 px (the floor) | 10.2 px             | yes          |
-    | The phone field's popover and its country list (`phone-field.css`)  | `.ui-phone-field__popover .ui-list-group > .ui-list-row:first-child` and `:last-child` (new), the list's outer corners | `--sys-space-compact` + 1px | 5.1 px (the floor) | 17.85 px            | yes          |
+    | Parent and child (file)                                             | Inner rule                                                                                                             | Inset                       | Result             | Today               | To the owner                  |
+    | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | --------------------------- | ------------------ | ------------------- | ----------------------------- |
+    | The menu's surface and its command items (`menu.css`)               | `.ui-menu__item:not(.ui-list-row, .ui-coupon-card)`                                                                    | `--sys-space-tight` + 1px   | 5.2 px             | 5.1 px              | no                            |
+    | The phone field's frame and its country trigger (`phone-field.css`) | `.ui-phone-field__trigger`, its two start corners                                                                      | 1px                         | 9.2 px             | 10.2 px (`inherit`) | no                            |
+    | The phone field's popover and its search field (`phone-field.css`)  | `.ui-phone-field__popover .ui-phone-field__search` (new)                                                               | `--sys-space-compact` + 1px | 5.1 px (the floor) | 10.2 px             | yes; kept (owner, 2026-12-06) |
+    | The phone field's popover and its country list (`phone-field.css`)  | `.ui-phone-field__popover .ui-list-group > .ui-list-row:first-child` and `:last-child` (new), the list's outer corners | `--sys-space-compact` + 1px | 5.1 px (the floor) | 17.85 px            | yes; kept (owner, 2026-12-06) |
+
+    The owner kept today's radii for both popover pairs on 2026-12-06, so
+    their rules were not added; a note on `.ui-phone-field__popover` in
+    `phone-field.css` says so.
 
     Both popover pairs change a look that a rule fixes elsewhere: a text
     field's regular radius, and the prominent outer corners of a list

@@ -71,6 +71,7 @@
   align-items: center;
   min-block-size: var(--control-size-large);
   border-radius: var(--control-radius-capsule);
+  corner-shape: round;
   background: var(--sys-color-surface-secondary);
 }
 
@@ -192,6 +193,7 @@
   padding: var(--sys-space-regular);
   /* Rounded rect, NOT capsule — the shape is half of what says "message". */
   border-radius: var(--control-radius-prominent);
+  corner-shape: var(--sys-corner-shape);
   background: color-mix(in srgb, var(--sys-color-surface) 92%, transparent);
   -webkit-backdrop-filter: blur(var(--sys-material-thick-blur))
     saturate(var(--sys-material-saturation));

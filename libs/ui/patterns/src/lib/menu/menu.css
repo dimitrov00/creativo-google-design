@@ -86,6 +86,7 @@
     padding: var(--sys-space-tight);
     border: 1px solid var(--sys-color-separator);
     border-radius: var(--control-radius-regular);
+    corner-shape: var(--sys-corner-shape);
     /* ≙ .thickMaterial. A menu opens FROM a glass control and lands over the
        same busy content, so it has to be at least as substantial as the
        button that summoned it — a flat surface fill read thinner than its own
@@ -201,7 +202,12 @@
     min-block-size: var(--control-size-regular);
     padding: var(--sys-space-compact) var(--sys-space-regular);
     border: 0;
-    border-radius: var(--control-radius-subtle);
+    /* Concentric with its parent, owner, 2026-12-03. */
+    border-radius: max(
+      var(--control-radius-subtle),
+      calc(var(--control-radius-regular) - var(--sys-space-tight) - 1px)
+    );
+    corner-shape: var(--sys-corner-shape);
     background: none;
     font: var(--sys-font-callout);
     font-weight: 500;

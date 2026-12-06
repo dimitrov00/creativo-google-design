@@ -72,6 +72,7 @@
     background: var(--sys-color-primary);
     color: var(--sys-color-on-primary);
     border-radius: var(--control-radius-prominent);
+    corner-shape: var(--sys-corner-shape);
   }
   .ui-card .ui-list-row[data-variant='prominent'] {
     border-radius: 0;
@@ -105,6 +106,7 @@
   .ui-list-row[data-variant='neutral'] {
     background: var(--sys-color-surface-secondary);
     border-radius: var(--control-radius-prominent);
+    corner-shape: var(--sys-corner-shape);
   }
   .ui-card .ui-list-row[data-variant='neutral'] {
     border-radius: 0;
@@ -121,10 +123,12 @@
   .ui-card[data-padding='none'] > .ui-list-row:first-child {
     border-start-start-radius: inherit;
     border-start-end-radius: inherit;
+    corner-shape: inherit;
   }
   .ui-card[data-padding='none'] > .ui-list-row:last-child {
     border-end-start-radius: inherit;
     border-end-end-radius: inherit;
+    corner-shape: inherit;
   }
 
   /* …and a row in a card never press-scales. The card is the surface (its
@@ -147,6 +151,7 @@
       transparent
     );
     border-radius: var(--control-radius-regular);
+    corner-shape: var(--sys-corner-shape);
   }
   /* The selector repeats the detail rule's own shape further down: without
      its two `:not()`s that rule outranked this one, and a chosen row's

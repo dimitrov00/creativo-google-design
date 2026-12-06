@@ -20,6 +20,7 @@
   max-inline-size: 100%;
   padding: 1rem;
   border-radius: var(--control-radius-prominent);
+  corner-shape: var(--sys-corner-shape);
 }
 
 .avatar__orbit-ground {

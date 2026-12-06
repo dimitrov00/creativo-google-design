@@ -216,18 +216,23 @@
 
   [data-radius='subtle'] {
     border-radius: var(--control-radius-subtle);
+    corner-shape: var(--sys-corner-shape);
   }
   [data-radius='regular'] {
     border-radius: var(--control-radius-regular);
+    corner-shape: var(--sys-corner-shape);
   }
   [data-radius='prominent'] {
     border-radius: var(--control-radius-prominent);
+    corner-shape: var(--sys-corner-shape);
   }
   [data-radius='hero'] {
     border-radius: var(--control-radius-hero);
+    corner-shape: var(--sys-corner-shape);
   }
   [data-radius='capsule'] {
     border-radius: var(--control-radius-capsule);
+    corner-shape: round;
   }
 
   /* ── Interactive surface (uiInteractive → data-interactive) ──
@@ -254,6 +259,7 @@
     position: absolute;
     inset: 0;
     border-radius: inherit;
+    corner-shape: inherit;
     pointer-events: none;
     background: transparent;
     transition: background-color var(--sys-motion-duration-regular)
@@ -334,6 +340,7 @@
     text-decoration-thickness: 1px;
     text-underline-offset: 0.2em;
     border-radius: var(--control-radius-subtle);
+    corner-shape: var(--sys-corner-shape);
     cursor: pointer;
     transition: color var(--sys-motion-duration-regular)
       var(--sys-motion-ease-standard);

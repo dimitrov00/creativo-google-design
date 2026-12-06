@@ -149,6 +149,7 @@ function closeness(term: string, words: string): number {
       padding: 0;
       border: 1px solid var(--sys-color-separator);
       border-radius: var(--control-radius-hero, 1.5rem);
+      corner-shape: var(--sys-corner-shape);
       background: var(--sys-color-surface-elevated);
       color: var(--sys-color-foreground);
       box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 0.28);
@@ -182,6 +183,7 @@ function closeness(term: string, words: string): number {
       padding: var(--sys-space-compact) var(--sys-space-regular);
       border: 0;
       border-radius: var(--control-radius-regular);
+      corner-shape: var(--sys-corner-shape);
       background: none;
       color: inherit;
       font: inherit;
@@ -209,6 +211,7 @@ function closeness(term: string, words: string): number {
     .sc-palette__matched {
       padding: 0.0625rem 0.375rem;
       border-radius: var(--control-radius-capsule);
+      corner-shape: round;
       background: color-mix(in srgb, var(--sys-color-accent) 18%, transparent);
     }
     .sc-palette__none {

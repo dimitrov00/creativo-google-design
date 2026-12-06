@@ -18,6 +18,7 @@
     inline-size: var(--ui-check-size);
     block-size: var(--ui-check-size);
     border-radius: 50%;
+    corner-shape: round;
     /* The ring is the whole of an empty box: nothing else says "this can
        be chosen", so it owes 3:1 against the card (WCAG 1.4.11). The
        tertiary ink it was drawn in reads 2.66:1 on the grouped fill in
@@ -32,6 +33,7 @@
     position: absolute;
     inset: 0;
     border-radius: inherit;
+    corner-shape: inherit;
     background: var(--sys-color-accent);
     scale: 0.4;
     opacity: 0;
@@ -110,6 +112,7 @@
     flex-direction: column;
     overflow: clip;
     border-radius: var(--control-radius-prominent);
+    corner-shape: var(--sys-corner-shape);
     background: var(--sys-color-surface-secondary);
   }
 

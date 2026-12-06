@@ -18,6 +18,7 @@
   block-size: 3rem;
   padding-inline: var(--sys-space-regular);
   border-radius: var(--control-radius-subtle);
+  corner-shape: var(--sys-corner-shape);
   background: color-mix(in srgb, var(--sys-color-accent) 14%, transparent);
   border: 1px solid color-mix(in srgb, var(--sys-color-accent) 35%, transparent);
 }

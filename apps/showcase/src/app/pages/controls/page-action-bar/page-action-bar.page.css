@@ -21,6 +21,7 @@
   overscroll-behavior: contain;
   border: 1px solid var(--sys-color-separator);
   border-radius: var(--control-radius-prominent);
+  corner-shape: var(--sys-corner-shape);
   background: var(--sys-color-background);
 }
 
@@ -59,6 +60,7 @@
   overflow: clip;
   border: 1px solid var(--sys-color-separator);
   border-radius: var(--control-radius-prominent);
+  corner-shape: var(--sys-corner-shape);
   background: var(--sys-color-background);
 }
 
@@ -74,5 +76,6 @@
   overflow: hidden;
   border: 1px solid var(--sys-color-separator);
   border-radius: var(--control-radius-prominent);
+  corner-shape: var(--sys-corner-shape);
   background: var(--sys-color-background);
 }

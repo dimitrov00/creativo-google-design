@@ -88,6 +88,7 @@
   font: inherit;
   text-align: start;
   border-radius: var(--control-radius-regular);
+  corner-shape: var(--sys-corner-shape);
 }
 
 /* THE FIGURE: written large, its change beside it — the figure in ink, the

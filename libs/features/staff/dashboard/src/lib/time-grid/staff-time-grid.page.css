@@ -120,6 +120,7 @@
   min-inline-size: 0;
   border: 0;
   border-radius: var(--control-radius-subtle);
+  corner-shape: var(--sys-corner-shape);
   background: none;
   color: inherit;
   font: inherit;
@@ -235,6 +236,7 @@
     inline-size: calc(var(--sys-space-unit) * 5);
     block-size: calc(var(--sys-space-unit) * 5);
     border-radius: var(--control-radius-capsule);
+    corner-shape: round;
     background: color-mix(
       in srgb,
       var(--barber-tone, var(--sys-color-separator)) 36%,
@@ -262,6 +264,7 @@
   padding: 0 var(--sys-space-compact);
   border: 1px solid var(--sys-color-separator);
   border-radius: var(--control-radius-capsule);
+  corner-shape: round;
   background: var(--sys-color-surface);
   color: var(--sys-color-foreground);
   box-shadow: var(--sys-elevation-overlay);
