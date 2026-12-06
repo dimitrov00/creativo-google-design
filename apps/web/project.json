@@ -150,6 +150,14 @@
         "cwd": "{workspaceRoot}"
       }
     },
+    "design-check": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "command": "pnpm exec playwright test --config apps/web/playwright.design-check.config.mts",
+        "cwd": "{workspaceRoot}"
+      }
+    },
     "serve-static": {
       "continuous": true,
       "executor": "@nx/web:file-server",

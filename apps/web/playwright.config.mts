@@ -77,8 +77,10 @@ export default defineConfig({
     {
       name: 'chromium',
       // The CSP smoke runs on its own config against the Hosting emulator
-      // (`playwright.csp.config.mts`, `pnpm run verify:csp` — OR-31).
-      testIgnore: [...CLIENT_DETAILS_SPECS, '**/csp/**'],
+      // (`playwright.csp.config.mts`, `pnpm run verify:csp` — OR-31), and
+      // the design check on its own (`playwright.design-check.config.mts`,
+      // `pnpm design:check`).
+      testIgnore: [...CLIENT_DETAILS_SPECS, '**/csp/**', '**/design-check/**'],
       use: { ...devices['Desktop Chrome'] },
     },
     {

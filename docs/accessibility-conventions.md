@@ -38,6 +38,84 @@ House style for the design system (`libs/ui/*`) and every feature built on it: `
 
 Words meet 4.5:1 with a margin: the house floor is 4.6:1 (`libs/ui/tokens/src/lib/accent-rule.spec.ts`, `contrast.ts`). That is why the accent law keeps small words in ink — the raw accent as small type is 3.04:1 on white — and why quiet words on a fill take `--sys-color-secondary-label-on-fill`.
 
+## Checking a screen
+
+**What it is.** `pnpm design:check` checks one screen of the web app: a production build behind the Hosting emulator, the full dev seed, a phone (390 × 844) and a desktop (1280 × 800), light and dark. `pnpm design:check:showcase` checks one page of the showcase. Both leave a folder of evidence. A run takes minutes, longer while another design check holds the machine's lock, so an agent starts it as a background command and reads the folder when it ends. `pnpm design:check` cannot run beside `pnpm dev`, `e2e:web`, `verify:p0`, `verify:csp`, `verify:appcheck` or `test:emulator`, which hold the same ports: it stops at once and names the port. `pnpm design:check:showcase` starts no emulator, so it holds none of those ports.
+
+**Running it**, one call for each app:
+
+```sh
+DESIGN_CHECK_PATH=/staff/schedule DESIGN_CHECK_ROLES=barber,admin DESIGN_CHECK_STEPS=dist/design-check/steps/staff-schedule.json pnpm design:check
+DESIGN_CHECK_PATH=/controls/person-tile DESIGN_CHECK_STEPS=none pnpm design:check:showcase
+```
+
+Only environment variables reach it; an argument after the script's name does not. The variables and their rules:
+
+- `DESIGN_CHECK_PATH`, required: the page's path from the app's root; a query is allowed (`/account/appointments?visit=appt-dev-8`).
+- `DESIGN_CHECK_ROLES`, web only: a comma-separated set of `client`, `barber`, `receptionist`, `content_manager`, `admin` and `sysadmin`. Empty or unset means signed out; never write the word `none`.
+- `DESIGN_CHECK_UID`, web only, optional, and only with roles (see **Accounts**).
+- `DESIGN_CHECK_STEPS`: a steps file, its path from the repository root, or `none`.
+- `DESIGN_CHECK_READY`, web only, optional: a selector that is visible once the page has drawn, for a page the default does not fit. By default the design check waits for `main[data-load="READY"]`, which the schedule, team and analytics pages set once their data has arrived, or, on a page without `main[data-load]`, for a visible `h1` or `h2`.
+
+A bad input stops the run once the builds are done, before anything is seeded, and the message names the variable.
+
+**Accounts.** `client` signs in as `dev-client-1`, a regular client with visits; `barber,admin` as `dev-staff-ivan`, the staff account; any other set as a bare `design-check-<roles>` profile with no data, its roles sorted and joined with `-` (`design-check-admin` for `admin`). `DESIGN_CHECK_UID` names a seeded account whose stored roles equal the roles (`DESIGN_CHECK_UID=dev-client-8 DESIGN_CHECK_ROLES=client`), or a new id that starts with `design-check-`, which the design check creates bare (`DESIGN_CHECK_UID=design-check-no-visits DESIGN_CHECK_ROLES=client`); any other id stops the run.
+
+**Steps.** A steps file is a JSON array of one or more steps. A step has an `action`, the fields that action needs and, if wanted, `projects`; no other key, and every value is a JSON string:
+
+- `click`: `target`.
+- `fill`: `target`, and `value`, the text to type.
+- `press`: `value`, a key name such as `Escape`, `Enter`, `Tab` or `ArrowDown`, and an optional `target`; without one the key goes to whatever has focus.
+- `wait`: exactly one of `value`, whole milliseconds from 0 to 10000, or `target`, which it waits to see.
+
+A `target` is any selector Playwright's `page.locator()` accepts: CSS, with the house's test ids first (`[data-testid="staff-scope-trigger"]`), and Playwright's `text=`, `role=`, `nth=` and `>>` chains. A target that matches more than one element is an error that names the matches; `>> nth=0` picks the first. `projects`, a non-empty array of `phone` and `desktop`, runs the step only there, for a control that exists at one width only. This example opens and closes the schedule's barber picker:
+
+```json
+[
+  { "action": "click", "target": "[data-testid=\"staff-scope-trigger\"]" },
+  { "action": "wait", "value": "800" },
+  { "action": "press", "value": "Escape" },
+  { "action": "wait", "value": "800" }
+]
+```
+
+`DESIGN_CHECK_STEPS=none` is for a page with no interaction; its frames are then not measured, which is a warning. Steps files live in `dist/design-check/steps/<name>.json`, which git ignores, and `report.json` keeps a copy of the steps. The steps run up to five times on each width, each from a fresh page, so they leave stored data as they found it: no booking, cancellation or saved form, no note or photo, no notification marked read, and no visit to `/account/notifications` while the account has unread notifications, because opening it marks them all read. And they work at any time of the run's day.
+
+**The clock and the data.** The dev seed is written at the run's day; pinned pages read 10:00 on the shop's clock that day; the frames, frame-timing and video passes read the live clock. A pinned page cannot add a note or a photo or mark a notification read, because the rules judge those stamps against the server's real time. Client stats follow the live clock, and the seed's shop is closed on Sundays, so staff screens are empty then.
+
+**What fails, and what warns.** Failures:
+
+- an axe violation outside a decided waiver (a target under 24 px fails here, unless nothing else is within 24 px of its centre, WCAG 2.5.8's spacing exception);
+- a control that Tab never reaches, where a roving set (a segmented control, choice tiles, a calendar grid, a pickable chart) or a popup that a focused field points into (the phone field's country list) counts as one stop, and inert, `aria-hidden`, hidden and transparent content is skipped;
+- focus that does not show;
+- a focused control entirely covered;
+- a control with no name;
+- text cut off, or the page scrolling sideways, at 200% text on the phone;
+- an animation that moves or resizes still running under reduced motion, outside `data-motion-essential`;
+- a long animation frame over 50 ms with the CPU slowed 4× during the steps (owner, 2026-11-07);
+- a page that never draws or lands elsewhere;
+- a step that cannot run;
+- `DESIGN_CHECK_STEPS` unset.
+
+Warnings:
+
+- reading order;
+- a target that does not cover a 44 px circle round its centre;
+- a deliberate ellipsis or line clamp at 200% text (owner, 2026-12-03);
+- frame timing: the 95th-percentile frame and the frames over 16.7 ms at 4× (owner, 2026-12-03);
+- what a decided waiver covers;
+- frames not measured under `none`.
+
+**The evidence.** Each run writes `dist/design-check/<app>-<path>-<UTC time>/` (`dist/design-check/web-staff-schedule-20261206T090507Z/`, say), named on the line it prints that starts `design check report:`. It holds `report.md`, `report.json`, the screenshots `<phone|desktop>-<light|dark>-<rest|end>.png`, and `phone-steps.webm`. Exit codes: 0 passed, 1 failed, 75 nothing was checked (the lock or a port). One exception: on the showcase, a taken port 4411 stops the run at once with Playwright's «is already used» and exit 1, before any folder is written. Stop whatever holds the port, then run it again; that run checked nothing and does not count.
+
+**When it fails.** Fix what your change caused and run it again. A false alarm, or a fault already on `main`, is reported with evidence, not worked around: name the finding; for a fault on `main`, give the file and line that cause it, untouched by your change; for a false alarm, give what the design check measured and why that is wrong. Never add a decided waiver: one needs the owner's ruling recorded in `docs/designs/accessibility-findings.md`, and lives in `libs/shared/axe-scan/src/decided-waivers.ts`.
+
+**At most three runs for one task.** Every run that checked something counts; a run that exits 75 checked nothing and does not count. After the third counted run, stop and report what still fails (owner, 2026-12-03).
+
+**Limits.** Chromium only, so Safari's rendering and timing are not measured; names come from Chromium's accessibility tree, not a screen reader; a composite's arrow keys are trusted, not pressed; reading order and targets are estimates, so they only warn; axe has no rule for non-text contrast, so control edges, icons and focus rings are judged against 3:1 by eye in the screenshots; and axe holds text at 4.5:1, while the house floor of 4.6:1 is held by the token specs.
+
+**Changing the design check.** Run `pnpm design:check:self-test`. CI runs only the design check's unit specs, `apps/web/src/testing/design-check-support.spec.ts` and `tools/verify/design-check/with-lock.spec.mjs`.
+
 ## Canonical templates to copy from
 
 - **`data-invalid`/`aria-invalid` pairing:** `ui-text-field` (`libs/ui/controls/src/lib/text-field/text-field.ts`).

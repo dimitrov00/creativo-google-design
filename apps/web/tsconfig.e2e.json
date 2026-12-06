@@ -10,6 +10,7 @@
   "include": [
     "e2e/**/*.ts",
     "playwright.config.mts",
-    "playwright.csp.config.mts"
+    "playwright.csp.config.mts",
+    "playwright.design-check.config.mts"
   ]
 }
