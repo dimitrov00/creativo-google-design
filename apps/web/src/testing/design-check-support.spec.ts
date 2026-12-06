@@ -8,6 +8,7 @@ import {
 } from '../../e2e/design-check/support/inputs';
 import {
   DID_NOT_FINISH,
+  findingLine,
   mergeReports,
   PROJECT_VIEWPORTS,
   projectReport,
@@ -327,17 +328,20 @@ describe('mergeReports and reportMarkdown — the report a person reads', () => 
     expect(report.passed).toBe(false);
   });
 
-  test('lists the failures before the warnings', () => {
+  test('lists the failures before the warnings, each under its own heading', () => {
     const markdown = reportMarkdown(
       mergeReports(HEADER, {
         phone: partOf('phone', [], [WARNING]),
         desktop: partOf('desktop', [FAILURE], []),
       }),
     );
+    // The finding lines themselves: the warning's figures also appear on
+    // the phone's line under «## Frame timing», which comes last.
     const failures = markdown.indexOf('## Failures');
-    const failure = markdown.indexOf('focus does not show');
+    const failure = markdown.indexOf(`- ${findingLine(FAILURE)}\n`);
     const warnings = markdown.indexOf('## Warnings');
-    const warning = markdown.indexOf('95th percentile 18.4 ms');
+    const warning = markdown.indexOf(`- ${findingLine(WARNING)}\n`);
+    const waivers = markdown.indexOf('## Decided waivers applied');
     expect(
       markdown.startsWith('# Design check: web /staff/schedule — FAILED'),
     ).toBe(true);
@@ -345,5 +349,6 @@ describe('mergeReports and reportMarkdown — the report a person reads', () => 
     expect(failure).toBeGreaterThan(failures);
     expect(warnings).toBeGreaterThan(failure);
     expect(warning).toBeGreaterThan(warnings);
+    expect(waivers).toBeGreaterThan(warning);
   });
 });
