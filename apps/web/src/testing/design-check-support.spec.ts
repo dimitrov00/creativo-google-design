@@ -147,6 +147,21 @@ describe('parseDesignCheckInputs — the variables, checked once', () => {
     ).toThrow(/DESIGN_CHECK_ROLES must be empty for the showcase/);
   });
 
+  test('refuses DESIGN_CHECK_READY for the showcase, and reads it trimmed on the web', () => {
+    expect(() =>
+      parseDesignCheckInputs({
+        DESIGN_CHECK_APP: 'showcase',
+        DESIGN_CHECK_PATH: '/controls/chip',
+        DESIGN_CHECK_READY: 'h1',
+      }),
+    ).toThrow(/DESIGN_CHECK_READY is for the web app only/);
+    expect(
+      screen(webEnv({ DESIGN_CHECK_READY: ' [data-testid="staff-week"] ' }))
+        .ready,
+    ).toBe('[data-testid="staff-week"]');
+    expect(screen(webEnv({})).ready).toBeNull();
+  });
+
   test('refuses a UID with no roles', () => {
     expect(() =>
       parseDesignCheckInputs(webEnv({ DESIGN_CHECK_UID: 'dev-client-8' })),

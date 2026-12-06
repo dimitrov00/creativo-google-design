@@ -2292,7 +2292,7 @@ of its files: `docs/accessibility-conventions.md` and
     - `DESIGN_CHECK_STEPS`: unset gives `missing`, `none` gives `none`, and
       anything else is a steps file's path, relative to the workspace root
       unless it is absolute;
-    - `DESIGN_CHECK_READY`: optional; a selector (item 14).
+    - `DESIGN_CHECK_READY`: optional; `web` only; a selector (item 14).
   - `accountFor(inputs)` names the account the design check signs in as.
     Signed out gives none, and a UID gives that UID. Otherwise the role set
     decides:
@@ -3309,9 +3309,9 @@ of its files: `docs/accessibility-conventions.md` and
      `content_manager`, `admin` and `sysadmin`, where empty or unset means
      signed out (never the word `none`); `DESIGN_CHECK_UID`, web only,
      optional, with roles; `DESIGN_CHECK_STEPS`, a steps file from the
-     repository root, or `none`; and `DESIGN_CHECK_READY`, optional, a
-     selector that is visible once the page has drawn, for a page the default
-     does not fit. A bad input stops the run once the builds are done, before
+     repository root, or `none`; and `DESIGN_CHECK_READY`, web only,
+     optional, a selector that is visible once the page has drawn, for a page
+     the default does not fit. A bad input stops the run once the builds are done, before
      anything is seeded, and the message names the variable.
 
   3. **Accounts.** `client` signs in as `dev-client-1`, a regular client with

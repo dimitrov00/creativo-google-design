@@ -121,6 +121,11 @@ export function parseDesignCheckInputs(env: DesignCheckEnv): DesignCheckInputs {
         : { file: stepsText };
 
   const ready = read('DESIGN_CHECK_READY');
+  if (ready !== '' && app === 'showcase') {
+    throw new Error(
+      'DESIGN_CHECK_READY is for the web app only: the showcase waits for its own h1 and theme',
+    );
+  }
   return {
     checkMode: 'screen',
     app,
