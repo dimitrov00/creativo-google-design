@@ -2671,8 +2671,8 @@ of its files: `docs/accessibility-conventions.md` and
        before it.
     7. **Targets**, a warning. For each measured element, except a link inside
        running text (an `a` whose computed `display` is `inline`) and an
-       element hidden by then (a touch bar's tool, once focus has left its
-       field), judged on
+       element hidden by then (a touch bar's tool once focus has left its
+       field, a list row's swipe action once the row has closed), judged on
        its base: `scrollIntoView({ block: 'center', inline: 'center' })`. An
        element still wholly out of view after that (a skip link parked above
        the page until it takes focus) is no pointer target and is skipped
@@ -3057,6 +3057,13 @@ of its files: `docs/accessibility-conventions.md` and
       on: the walk comes back to the field once, and after the walk the
       buttons are hidden, so their names are read as they take focus and
       their targets are not aimed at;
+    - `#swipe-action`: a button that reads «Archive», next after the
+      heading, laid out of the flow at the page's top right
+      (`position: absolute`), with no width at rest (`width: 0`,
+      `min-width: 0`, no padding and no border, its overflow hidden) and
+      its width back while it holds focus (a list row's swipe action, which
+      opens for the keyboard): the walk stops on it, and after the walk it
+      has no width, so its target is not aimed at;
     - `#light`: a button whose click toggles a class that changes a colour;
     - `#bar` and `#last`: a fixed bottom bar with `min-height: 80px` and an
       opaque background in the page's colours, holding only text, over a page

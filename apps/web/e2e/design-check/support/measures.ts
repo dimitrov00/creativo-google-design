@@ -670,8 +670,9 @@ function installLibrary(): void {
 
     aimTarget: (index) => {
       const element = measuredAt(index);
-      // Hidden now (a touch bar's tool, once focus has left its field),
-      // it has no target to point at.
+      // Hidden now (a touch bar's tool once focus has left its field, a
+      // list row's swipe action once the row has closed), it has no target
+      // to point at.
       if (element === undefined || isHidden(element)) return false;
       if (
         element.localName === 'a' &&
