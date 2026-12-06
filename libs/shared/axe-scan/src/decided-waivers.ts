@@ -46,16 +46,21 @@ const CHART_MARKS = (where: string, nodes: string): AxeWaiver => ({
 });
 
 /**
- * Not a fault. The timeline's two edge handles draw as a 20px pill and are
- * pressed through a 44px area their `::before` lays over and inside the
- * bar (staff-timeline.band.css). axe measures the element's own box and
- * cannot see a pseudo-element, so it reads the pill as the whole target.
+ * Not a fault. The two edge handles that resize the draft in the schedule's
+ * sheets draw as a pill 20px thick and are pressed through a 44px area
+ * their `::before` lays over the edge. They are the frame's
+ * (`.staff-frame__handle`, staff-time-grid.block.css), which the visit
+ * sheet draws and the block sheet draws for one or two chairs, and the
+ * timeline's (`.staff-timeline__handle`, staff-timeline.band.css), which
+ * the block sheet draws from three chairs. axe measures the element's own
+ * box and cannot see a pseudo-element, so it reads the pill as the whole
+ * target.
  */
 const HANDLE_REACH: AxeWaiver = {
   rule: 'target-size',
-  nodes: '.staff-timeline__handle',
+  nodes: '.staff-frame__handle, .staff-timeline__handle',
   reason:
-    'not a fault: a timeline edge handle is a 20px pill pressed through a 44px ::before area, which axe cannot measure. Decided 2026-11-26, docs/designs/accessibility-findings.md.',
+    'not a fault: an edge handle of the frame or the timeline is a 20px pill pressed through a 44px ::before area, which axe cannot measure. Decided 2026-11-26, docs/designs/accessibility-findings.md.',
 };
 
 /**
@@ -88,6 +93,10 @@ export const WEB_ROUTE_WAIVERS: Readonly<Record<string, readonly AxeWaiver[]>> =
       CHART_MARKS(
         'a bento card with a chart draws the chart’s axis dates and day figures',
         '.analytics-bento__card',
+      ),
+      CHART_MARKS(
+        'the «предстои» card draws its open and working hours with a chart that names the coming days under its bars',
+        '.staff-analytics__ahead',
       ),
     ],
     'staff/analytics/:card': [

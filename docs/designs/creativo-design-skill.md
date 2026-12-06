@@ -2837,17 +2837,24 @@ of its files: `docs/accessibility-conventions.md` and
         `.staff-weeks__day[aria-current="date"]`: today's chosen number
         on the week strip's sliding disc (`staff-dashboard.html`, whose
         `.staff-weeks__number` sits in that day);
-      - `staff/analytics`, `label-content-name-mismatch`, `nodes`
-        `.analytics-bento__card`: the bento cards that draw their chart's
-        marks;
+      - `staff/analytics`, `label-content-name-mismatch`, two rows: `nodes`
+        `.analytics-bento__card`, the bento cards that draw their chart's
+        marks; and `nodes` `.staff-analytics__ahead`, the «предстои» card
+        (`staff-analytics.page.html`), whose chart names the coming days
+        under its bars. That card is an analytics card that holds a chart,
+        so the chart-marks ruling of 2026-11-26 covers it; the whole-rule
+        switch hid it until the waivers named their elements;
       - `staff/analytics/:card`, `label-content-name-mismatch`, `nodes`
         `.ui-bar-chart [role="button"]`: the services chart's pickable bars;
     - `WEB_OVERLAY_WAIVERS`, two entries:
       `{ opened: '[data-testid="staff-create-sheet"]', waivers: [HANDLE_REACH] }`
       and the same for `[data-testid="staff-block-sheet"]`, where
       `HANDLE_REACH` is `target-size` with `nodes`
-      `.staff-timeline__handle`, the timeline's two edge handles
-      (`staff-timeline.html`);
+      `.staff-frame__handle, .staff-timeline__handle`: the frame's two edge
+      handles (`staff-time-grid.html`), which the visit sheet draws and the
+      block sheet draws for one or two chairs, and the timeline's
+      (`staff-timeline.html`), which the block sheet draws from three
+      chairs;
     - `SHOWCASE_PAGE_WAIVERS`, keyed by page: the six `GLYPH` rows of the
       showcase spec's `KNOWN`, each `label-content-name-mismatch`, with
       `nodes`:

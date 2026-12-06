@@ -95,14 +95,18 @@ Three more, decided when the overlays were scanned:
   `libs/shared/axe-scan`), and keeps it unless the label holds every drawn
   word, in order. Nothing drawn is forgiven, hidden from readers or not.
 - **Chart marks.** An analytics card or bar that holds a chart draws the
-  chart's own marks as text (an axis' two dates, a bar's count) and is
-  named by a sentence that begins with its title and says the figures in
-  words. The rule is forgiven on those cards and bars of `/staff/analytics`
-  and `/staff/analytics/:card` only.
-- **The timeline's edge handles.** Each draws as a 20px pill and is pressed
-  through a 44px area its `::before` lays over the bar. axe measures the
-  element's own box, so `target-size` is forgiven on the handles of the two
-  sheets that hold a timeline.
+  chart's own marks as text (an axis' two dates, a bar's count, the coming
+  days' names under the «предстои» card's bars) and is named by a sentence
+  that begins with its title and says the figures in words. The rule is
+  forgiven on the bento cards and the «предстои» card of `/staff/analytics`
+  and on the services chart's bars of `/staff/analytics/:card` only.
+- **The edge handles.** The two handles that resize the draft in the
+  schedule's sheets are the frame's, which the visit sheet draws and the
+  block sheet draws for one or two chairs, and the timeline's, which the
+  block sheet draws from three. Each draws as a pill 20px thick and is
+  pressed through a 44px area its `::before` lays over the edge. axe
+  measures the element's own box, so `target-size` is forgiven on those
+  handles while either sheet is open.
 
 ## Colour — settled 2026-11-26
 
