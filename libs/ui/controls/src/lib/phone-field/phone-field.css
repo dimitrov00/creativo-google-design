@@ -131,11 +131,18 @@
     margin: 0;
     border: none;
     border-inline-end: 1px solid var(--sys-color-separator);
-    /* Inner corners square, outer corners follow the frame. */
+    /* Inner corners square; the outer corners are concentric with the
+       frame, inside its hairline (owner, 2026-12-03). */
     border-radius: 0;
-    border-start-start-radius: inherit;
-    border-end-start-radius: inherit;
-    corner-shape: inherit;
+    border-start-start-radius: max(
+      var(--control-radius-subtle),
+      calc(var(--control-radius-regular) - 1px)
+    );
+    border-end-start-radius: max(
+      var(--control-radius-subtle),
+      calc(var(--control-radius-regular) - 1px)
+    );
+    corner-shape: var(--sys-corner-shape);
     padding-inline: var(--ui-phone-field-pad);
     background: transparent;
     color: var(--sys-color-foreground);
@@ -258,6 +265,38 @@
     corner-shape: var(--sys-corner-shape);
     background: var(--sys-color-surface);
     box-shadow: var(--sys-elevation-overlay);
+  }
+  /* Concentric with its parent, owner, 2026-12-03: the search field and the
+     country list's outer corners sit inside the popover's padding and
+     hairline. A row's press morph is left as it is. */
+  .ui-phone-field__popover .ui-phone-field__search {
+    border-radius: max(
+      var(--control-radius-subtle),
+      calc(var(--control-radius-regular) - var(--sys-space-compact) - 1px)
+    );
+    corner-shape: var(--sys-corner-shape);
+  }
+  .ui-phone-field__popover .ui-list-group > .ui-list-row:first-child {
+    border-start-start-radius: max(
+      var(--control-radius-subtle),
+      calc(var(--control-radius-regular) - var(--sys-space-compact) - 1px)
+    );
+    border-start-end-radius: max(
+      var(--control-radius-subtle),
+      calc(var(--control-radius-regular) - var(--sys-space-compact) - 1px)
+    );
+    corner-shape: var(--sys-corner-shape);
+  }
+  .ui-phone-field__popover .ui-list-group > .ui-list-row:last-child {
+    border-end-start-radius: max(
+      var(--control-radius-subtle),
+      calc(var(--control-radius-regular) - var(--sys-space-compact) - 1px)
+    );
+    border-end-end-radius: max(
+      var(--control-radius-subtle),
+      calc(var(--control-radius-regular) - var(--sys-space-compact) - 1px)
+    );
+    corner-shape: var(--sys-corner-shape);
   }
 
   /* Pinned search as THICK GLASS (owner ruling): inside the modal sheet's

@@ -202,7 +202,11 @@
     min-block-size: var(--control-size-regular);
     padding: var(--sys-space-compact) var(--sys-space-regular);
     border: 0;
-    border-radius: var(--control-radius-subtle);
+    /* Concentric with its parent, owner, 2026-12-03. */
+    border-radius: max(
+      var(--control-radius-subtle),
+      calc(var(--control-radius-regular) - var(--sys-space-tight) - 1px)
+    );
     corner-shape: var(--sys-corner-shape);
     background: none;
     font: var(--sys-font-callout);
