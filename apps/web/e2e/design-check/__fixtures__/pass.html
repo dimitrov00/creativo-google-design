@@ -345,6 +345,30 @@
         background: var(--lit);
       }
 
+      /* A rounded card that hides its overflow, for its corners, around a
+         list held to a height that scrolls: what the list scrolls away is
+         not cut. The list is a keyboard stop, as the house's scroll column
+         makes one over static rows. */
+      #scroll-card {
+        max-width: 360px;
+        margin: 0 0 8px;
+        padding: 8px;
+        overflow: hidden;
+        background: var(--fill);
+        border-radius: 12px;
+      }
+
+      #scrolled {
+        max-height: 60px;
+        overflow-y: auto;
+      }
+
+      #scrolled ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
       #truncating {
         overflow: hidden;
         text-overflow: ellipsis;
@@ -535,6 +559,18 @@
       <a id="inline-link" href="#last">a link in running text</a>, as the
       house's legal pages do.
     </p>
+
+    <div id="scroll-card">
+      <div id="scrolled" role="group" aria-label="Visit notes" tabindex="0">
+        <ul>
+          <li>Cut and beard trim, the usual length on top</li>
+          <li>Asked for a shorter fade on the sides next time</li>
+          <li>Prefers the early slot on Saturdays</li>
+          <li>Brought a photo of the style he wants in spring</li>
+          <li>Allergic to the citrus aftershave</li>
+        </ul>
+      </div>
+    </div>
 
     <div id="truncating">
       A single row whose words run longer than the row once the text is twice

@@ -2673,7 +2673,9 @@ of its files: `docs/accessibility-conventions.md` and
       between it and the text has a computed `text-overflow` of `ellipsis`, or
       a `-webkit-line-clamp` (or `line-clamp`) other than `none`: a deliberate
       truncation (owner, 2026-12-03). Any other clipped text is a `text-200`
-      failure. An ancestor that scrolls (`auto` or `scroll`) loses no text.
+      failure. An ancestor that scrolls (`auto` or `scroll`) on an axis loses
+      no text on that axis, and no ancestor above it is compared on that
+      axis: a line past their edge is scrolled to, not cut.
   - **Reduced motion**, on the light pinned page, with reduced motion on from
     the context's creation: 100 ms after `goto` resolves and 100 ms after the
     last step, read `document.getAnimations()`, wait 200 ms, and read it
@@ -2986,6 +2988,13 @@ of its files: `docs/accessibility-conventions.md` and
       edge; each page's title (`#on-screen-title`, `#off-screen-title`)
       carries `text-overflow: ellipsis` and fits at 200%. The track
       overflows by its second page, which cuts no title;
+    - `#scroll-card`: a rounded card with `overflow: hidden` and a
+      `max-width` of 360 px, holding `#scrolled`, a list held to a
+      `max-height` of 60 px with `overflow-y: auto`, its rows running past
+      it on both widths. The list is a keyboard stop over static rows,
+      `tabindex="0"` with `role="group"` and an `aria-label`, as the house's
+      scroll column makes one. What it scrolls away is not cut, though its
+      lines cross the card's edge at 200%;
     - `#combo`: a visible `input type="search"` with an `aria-label`, whose
       `aria-controls` names a visible `role="listbox"` of three `role="option"`
       rows with no `tabindex`, and whose `aria-activedescendant` names the

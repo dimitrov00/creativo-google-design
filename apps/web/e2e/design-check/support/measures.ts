@@ -675,9 +675,17 @@ function installLibrary(): void {
         // Set from the text's element up to the ancestor that clips it.
         let ellipsis = false;
         let clamp = false;
+        // Each axis is compared up to the first ancestor that scrolls on
+        // it: a line past the edge of a box above that one is scrolled to,
+        // not cut (a rounded card that hides its overflow around a list
+        // that scrolls).
+        let comparesX = true;
+        let comparesY = true;
         for (
           let ancestor: Element | null = parent;
-          ancestor !== null && ancestor !== document.documentElement;
+          ancestor !== null &&
+          ancestor !== document.documentElement &&
+          (comparesX || comparesY);
           ancestor = ancestor.parentElement
         ) {
           const style = getComputedStyle(ancestor);
@@ -691,9 +699,15 @@ function installLibrary(): void {
           if (style.display === 'inline' || style.display === 'contents')
             continue;
           const clipX =
-            style.overflowX === 'hidden' || style.overflowX === 'clip';
+            comparesX &&
+            (style.overflowX === 'hidden' || style.overflowX === 'clip');
           const clipY =
-            style.overflowY === 'hidden' || style.overflowY === 'clip';
+            comparesY &&
+            (style.overflowY === 'hidden' || style.overflowY === 'clip');
+          if (style.overflowX === 'auto' || style.overflowX === 'scroll')
+            comparesX = false;
+          if (style.overflowY === 'auto' || style.overflowY === 'scroll')
+            comparesY = false;
           if (!clipX && !clipY) continue;
           const rect = ancestor.getBoundingClientRect();
           const left = rect.left + ancestor.clientLeft;
