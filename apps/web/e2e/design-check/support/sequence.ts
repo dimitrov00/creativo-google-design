@@ -183,15 +183,31 @@ export function projectResultOf(run: ProjectRun): ProjectResult {
   };
 }
 
-/** A pass: its theme, and whether its clock is pinned (reduced motion) or live (full motion). */
+/**
+ * A pass: its name (which a `ready` or `landing` failure names, so the
+ * same failure in two passes reads as two), its theme, and whether its
+ * clock is pinned (reduced motion) or live (full motion).
+ */
 interface Pass {
+  readonly name: string;
   readonly theme: Theme;
   readonly clock: 'pinned' | 'live';
 }
 
-const LIGHT: Pass = { theme: 'light', clock: 'pinned' };
-const DARK: Pass = { theme: 'dark', clock: 'pinned' };
-const LIVE: Pass = { theme: 'light', clock: 'live' };
+const LIGHT: Pass = { name: 'light', theme: 'light', clock: 'pinned' };
+const DARK: Pass = { name: 'dark', theme: 'dark', clock: 'pinned' };
+const KEYBOARD_AT_REST: Pass = {
+  name: 'keyboard at rest',
+  theme: 'light',
+  clock: 'pinned',
+};
+const FRAMES: Pass = { name: 'frames', theme: 'light', clock: 'live' };
+const FRAME_TIMING: Pass = {
+  name: 'frame timing',
+  theme: 'light',
+  clock: 'live',
+};
+const VIDEO: Pass = { name: 'video', theme: 'light', clock: 'live' };
 
 /** One project's sequence as it runs. */
 interface Sequence {
@@ -252,7 +268,8 @@ const expectedPathname = (target: DesignCheckTarget): string =>
 /**
  * A pass's context and page, pinned and at the address: the theme, on the
  * web the clock (pinned passes) and the sign-in, then the page itself.
- * `null` when the page cannot be reached, which ends the sequence.
+ * `null` when the page cannot be reached (the sign-in failed or `goto`
+ * threw), which ends the sequence.
  */
 async function open(
   sequence: Sequence,
@@ -353,8 +370,9 @@ async function ready(
 /**
  * Ready, then the landing: the page must be at the input path. On a
  * pinned web page the drawn theme must be the pass's; a live page then
- * waits for idle. False when the page never drew or landed elsewhere,
- * which ends the sequence.
+ * waits for idle. False when the page never drew or landed elsewhere: the
+ * failure names the pass, the pass skips its measures, and the next pass
+ * runs.
  */
 async function arrive(
   sequence: Sequence,
@@ -369,7 +387,7 @@ async function arrive(
     sequence.run.failures.push({
       ...place,
       check: 'ready',
-      message: `the page never became ready at ${pathnameOf(page)}: ${firstLine(error)}`,
+      message: `the page never became ready at ${pathnameOf(page)} in the ${pass.name} pass: ${firstLine(error)}`,
     });
     return false;
   }
@@ -379,7 +397,7 @@ async function arrive(
     sequence.run.failures.push({
       ...place,
       check: 'landing',
-      message: `the page landed on ${landed}, not ${expected}`,
+      message: `the page landed on ${landed}, not ${expected}, in the ${pass.name} pass`,
     });
     return false;
   }
@@ -397,7 +415,11 @@ async function arrive(
   return true;
 }
 
-/** A pass from its context to its close: `body` runs on the arrived page; false ends the sequence. */
+/**
+ * A pass from its context to its close: `body` runs on the arrived page,
+ * and a page that never arrived skips it. False only when the page cannot
+ * be reached, which ends the sequence.
+ */
 async function inPass(
   sequence: Sequence,
   pass: Pass,
@@ -409,8 +431,9 @@ async function inPass(
   if (opened === null) return false;
   try {
     if (before !== undefined) await before(opened.page, place);
-    if (!(await arrive(sequence, opened.page, pass, place))) return false;
-    await body(opened.page, place);
+    if (await arrive(sequence, opened.page, pass, place)) {
+      await body(opened.page, place);
+    }
     return true;
   } finally {
     await opened.context.close();
@@ -641,13 +664,13 @@ const darkPass = (sequence: Sequence): Promise<boolean> =>
 
 /** 3. The keyboard at rest: pinned, reduced motion, light; the keyboard set; 200% text. */
 const keyboardAtRestPass = (sequence: Sequence): Promise<boolean> =>
-  inPass(sequence, LIGHT, (page, place) =>
+  inPass(sequence, KEYBOARD_AT_REST, (page, place) =>
     keyboardThen200(sequence, page, { ...place, state: 'rest' }),
   );
 
 /** 4. Frames: live, full motion, light; long animation frames during the steps. */
 const framesPass = (sequence: Sequence): Promise<boolean> =>
-  inPass(sequence, LIVE, async (page, place) => {
+  inPass(sequence, FRAMES, async (page, place) => {
     const allSteps = sequence.options.steps;
     if (!Array.isArray(allSteps)) return;
     try {
@@ -665,7 +688,7 @@ const framesPass = (sequence: Sequence): Promise<boolean> =>
 
 /** 5. Frame timing: live, full motion, light; a warning whatever its figures. */
 const frameTimingPass = (sequence: Sequence): Promise<boolean> =>
-  inPass(sequence, LIVE, async (page, place) => {
+  inPass(sequence, FRAME_TIMING, async (page, place) => {
     const allSteps = sequence.options.steps;
     if (!Array.isArray(allSteps)) return;
     try {
@@ -687,16 +710,16 @@ const frameTimingPass = (sequence: Sequence): Promise<boolean> =>
   });
 
 /** The phone's video of the steps, the size of its viewport. */
-const VIDEO = 'phone-steps.webm';
+const VIDEO_FILE = 'phone-steps.webm';
 
 /** 6. Video, on the phone: live, full motion, light, the CPU at its own speed; the steps and their tail. */
 const videoPass = (sequence: Sequence): Promise<boolean> =>
-  inPass(sequence, LIVE, async (page, place) => {
+  inPass(sequence, VIDEO, async (page, place) => {
     const allSteps = sequence.options.steps;
     if (!Array.isArray(allSteps)) return;
     try {
       await page.screencast.start({
-        path: join(sequence.options.folder, VIDEO),
+        path: join(sequence.options.folder, VIDEO_FILE),
         size: PROJECT_VIEWPORTS.phone,
       });
       try {
@@ -710,7 +733,7 @@ const videoPass = (sequence: Sequence): Promise<boolean> =>
       } finally {
         await page.screencast.stop();
       }
-      sequence.run.video = VIDEO;
+      sequence.run.video = VIDEO_FILE;
     } catch (error) {
       sequence.run.failures.push({
         ...place,
@@ -722,8 +745,9 @@ const videoPass = (sequence: Sequence): Promise<boolean> =>
 
 /**
  * One project's design check. Never throws: a page that cannot be reached
- * ends the sequence with its finding, and every other failure lets the
- * rest run.
+ * ends the sequence with its finding; a page that never became ready or
+ * landed elsewhere skips that pass's measures, and the next pass runs; and
+ * every other failure lets the rest run.
  */
 export async function runDesignCheck(
   options: DesignCheckOptions,

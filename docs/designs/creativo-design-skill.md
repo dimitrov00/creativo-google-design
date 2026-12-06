@@ -2371,11 +2371,13 @@ of its files: `docs/accessibility-conventions.md` and
     path at that moment, so a redirect reads as one. Then the **landing**:
     the page's pathname must equal the input path's, or it is a `landing`
     failure naming where it landed (a session sent to `/forbidden` or
-    `/auth`). On a pinned pass, `html[data-theme]` must then equal the pass's
-    theme (web and showcase); a mismatch is the design check's own failure
-    (`run`), never a fault on the page. A live pass then waits for idle: 6 s,
-    as `docs/design-research/staff-analytics/perf/pr1-entry.mjs` waits for
-    the route's prefetches, then one `requestIdleCallback` (at most 2 s).
+    `/auth`). Both name the pass, and a pass that ends in either skips its
+    measures; the next pass still runs. On a pinned pass,
+    `html[data-theme]` must then equal the pass's theme (web and showcase);
+    a mismatch is the design check's own failure (`run`), never a fault on
+    the page. A live pass then waits for idle: 6 s, as
+    `docs/design-research/staff-analytics/perf/pr1-entry.mjs` waits for the
+    route's prefetches, then one `requestIdleCallback` (at most 2 s).
 
   - **The sequence, in each project.** A project's steps are the file's steps
     that have no `projects` field or name this project (item 15). A project
