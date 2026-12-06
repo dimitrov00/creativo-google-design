@@ -265,38 +265,10 @@
     corner-shape: var(--sys-corner-shape);
     background: var(--sys-color-surface);
     box-shadow: var(--sys-elevation-overlay);
-  }
-  /* Concentric with its parent, owner, 2026-12-03: the search field and the
-     country list's outer corners sit inside the popover's padding and
-     hairline. A row's press morph is left as it is. */
-  .ui-phone-field__popover .ui-phone-field__search {
-    border-radius: max(
-      var(--control-radius-subtle),
-      calc(var(--control-radius-regular) - var(--sys-space-compact) - 1px)
-    );
-    corner-shape: var(--sys-corner-shape);
-  }
-  .ui-phone-field__popover .ui-list-group > .ui-list-row:first-child {
-    border-start-start-radius: max(
-      var(--control-radius-subtle),
-      calc(var(--control-radius-regular) - var(--sys-space-compact) - 1px)
-    );
-    border-start-end-radius: max(
-      var(--control-radius-subtle),
-      calc(var(--control-radius-regular) - var(--sys-space-compact) - 1px)
-    );
-    corner-shape: var(--sys-corner-shape);
-  }
-  .ui-phone-field__popover .ui-list-group > .ui-list-row:last-child {
-    border-end-start-radius: max(
-      var(--control-radius-subtle),
-      calc(var(--control-radius-regular) - var(--sys-space-compact) - 1px)
-    );
-    border-end-end-radius: max(
-      var(--control-radius-subtle),
-      calc(var(--control-radius-regular) - var(--sys-space-compact) - 1px)
-    );
-    corner-shape: var(--sys-corner-shape);
+    /* Its search field and country list are NOT concentric with it, on
+       purpose: they keep a text field's regular radius and a list group's
+       prominent outer corners (owner, 2026-12-06, which turned down the
+       5.1 px concentric pair). Do not inset them. */
   }
 
   /* Pinned search as THICK GLASS (owner ruling): inside the modal sheet's

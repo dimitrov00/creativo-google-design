@@ -164,7 +164,9 @@ tabular-nums` on every element because the `font` shorthand resets it. An
   `max(var(--control-radius-subtle), calc(<parent radius> - <inset>))`, the
   inset being the parent's padding plus its border. A percentage inset, or
   one a screen chooses, makes no pair. The popover group in
-  `list-group.css` is the one place where the parent grows instead. Browsers
+  `list-group.css` is the one place where the parent grows instead, and the
+  phone field's popover keeps its search field and country list on their own
+  radii, not concentric with it (owner, 2026-12-06). Browsers
   without `corner-shape` (Safari, Firefox) draw the same radii round.
   `libs/ui/tokens/src/lib/corner-shape.spec.ts` holds the corner token, the
   `inherit` pairing and `round` on capsules and circles in those four trees;
