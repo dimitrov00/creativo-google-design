@@ -68,6 +68,13 @@ const EXPECTED: readonly Row[] = [
   },
   {
     fixture: 'fail',
+    element: 'code-block',
+    check: 'names',
+    result: 'failure',
+    projects: BOTH,
+  },
+  {
+    fixture: 'fail',
     element: 'small-target',
     check: 'axe target-size',
     result: 'failure',

@@ -2644,18 +2644,19 @@ of its files: `docs/accessibility-conventions.md` and
        A composite's arrow keys are trusted, never pressed (item 25 states
        both limits).
     5. **Names.** For each measured element, the accessible name from
-       Chromium's accessibility tree over the DevTools protocol. A stop's name
-       is read as it takes focus, while it shows: the rich text editor's
-       touch bar is hidden once focus has left its text, and a hidden element
-       has no name in the tree. At a stop, `Runtime.evaluate`
-       (`returnByValue: false`) returns `document.activeElement`; after the
-       walk, one `Runtime.evaluate` returns the measured elements, and
-       `Runtime.getProperties` gives each one's object id (a stop keeps the
-       name it had as it took focus). `DOM.describeNode` turns an object id
-       into a backend node id, and
+       Chromium's accessibility tree over the DevTools protocol, read after
+       the walk with nothing focused: Chromium names a focused element that
+       has no role from its words, so a code block with `tabindex="0"` and no
+       name would pass at its stop. One `Runtime.evaluate`
+       (`returnByValue: false`) returns the elements;
+       `Runtime.getProperties` gives each one's object id; `DOM.describeNode`
+       turns it into a backend node id; and
        `Accessibility.getPartialAXTree({ backendNodeId, fetchRelatives: false })`
-       gives its `name`. An empty or blank name is a `names` failure. axe's
-       name rules report most of the same faults.
+       gives its `name`. A stop hidden by then keeps the name it had as it
+       took focus, read the same way from `document.activeElement`: the rich
+       text editor's touch bar is hidden once focus has left its text, and a
+       hidden element has no name in the tree. An empty or blank name is a
+       `names` failure. axe's name rules report most of the same faults.
     6. **Reading order**, a warning. A stop's position is its box when it took
        focus plus the scroll offsets recorded then, so content inside a
        scroller compares by its place in that content. Two stops share a row
@@ -2962,8 +2963,9 @@ of its files: `docs/accessibility-conventions.md` and
     (`flex-wrap: wrap`), unless a case below says otherwise, so nothing but
     the deliberate cases clips or scrolls sideways at 200%. Every control is
     named, by its text or an
-    `aria-label`, except `#unnamed`, and a global `:focus-visible` outline
-    (3 px, offset 2 px) marks every control that draws no ring of its own.
+    `aria-label`, except `#unnamed` and `#code-block`, and a global
+    `:focus-visible` outline (3 px, offset 2 px) marks every control that
+    draws no ring of its own.
     Every case carries the `id` named here. The files are Prettier-formatted,
     because `pnpm nx format:check` covers them.
   - **`pass.html`**, each case a pattern the house builds, which must report
@@ -3063,6 +3065,9 @@ of its files: `docs/accessibility-conventions.md` and
     instead):
     - `#unnamed`: a button whose only child is an empty `span` drawn by CSS,
       with no text and no label;
+    - `#code-block`: a 44 px `pre` with `tabindex="0"`, no role and no name
+      (the showcase's code blocks). Chromium names it from its words only
+      while it has focus, so it is nameless at rest;
     - `#small-target`: a 20 × 20 px button with an `aria-label`, touching
       `#unnamed` (0 px apart), with no hit-area extension. With 2 px or more
       between them, axe's `target-size` rule passes it under WCAG 2.5.8's
@@ -3143,6 +3148,7 @@ of its files: `docs/accessibility-conventions.md` and
       | ------- | -------------- | ----------------- | ------- | -------------- |
       | `fail`  | `unnamed`      | axe `button-name` | failure | phone, desktop |
       | `fail`  | `unnamed`      | `names`           | failure | phone, desktop |
+      | `fail`  | `code-block`   | `names`           | failure | phone, desktop |
       | `fail`  | `small-target` | axe `target-size` | failure | phone, desktop |
       | `fail`  | `small-target` | `targets`         | warning | phone, desktop |
       | `fail`  | `busy`         | `frames`          | failure | phone, desktop |

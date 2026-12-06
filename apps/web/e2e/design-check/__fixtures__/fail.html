@@ -88,6 +88,17 @@
         border-radius: 4px;
       }
 
+      /* A code block that takes focus, as the showcase's do: no role
+         and no name, so it is nameless at rest. */
+      #code-block {
+        margin: 0;
+        min-height: 44px;
+        padding: 12px;
+        box-sizing: border-box;
+        background: var(--fill);
+        border-radius: 10px;
+      }
+
       #small-target {
         width: 20px;
         min-width: 0;
@@ -210,6 +221,7 @@
       <button id="busy" type="button">Busy</button>
       <button id="deferred" type="button">Deferred</button>
       <button id="no-ring" type="button">No ring</button>
+      <pre id="code-block" tabindex="0">const tip = 5;</pre>
     </div>
 
     <div class="row">

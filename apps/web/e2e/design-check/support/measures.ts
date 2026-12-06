@@ -87,6 +87,8 @@ interface MeasuredRead {
   readonly reached: boolean;
   /** Not in the page when the walk began: the walk may have passed its place before it came. */
   readonly late: boolean;
+  /** Hidden when the walk ended (a touch bar's tool, once focus has left its field). */
+  readonly hidden: boolean;
 }
 
 interface TargetRead {
@@ -638,6 +640,7 @@ function installLibrary(): void {
         box: boxOf(baseOf(element)),
         reached: reached(element),
         late: !present.has(element),
+        hidden: isHidden(element),
       }));
     },
 
@@ -1187,8 +1190,9 @@ export async function keyboardSet(
   const warnings: Finding[] = [];
 
   // 1. The walk, and 2. covered, at each stop as it takes focus. A stop's
-  // name (5.) is read there too, while it shows: a touch bar's tools are
-  // hidden once focus has left their field, and a hidden element has none.
+  // name (5.) is read there too, for a stop hidden by the end of the walk:
+  // a touch bar's tools are hidden once focus has left their field, and a
+  // hidden element has no name.
   const { cap } = await call(page, 'begin');
   const stops: WalkStop[] = [];
   const stopNames: string[] = [];
@@ -1309,12 +1313,15 @@ export async function keyboardSet(
     });
   });
 
-  // 4. Missed and 5. names, over every measured element: a stop by the
-  // name it had as it took focus.
+  // 4. Missed and 5. names, over every measured element, read with nothing
+  // focused: Chromium names a focused element that has no role from its
+  // words, so a code block with `tabindex="0"` and no name would pass at its
+  // stop. A stop hidden by now keeps the name it had as it took focus.
   const measured = await call(page, 'endWalk');
   const afterWalk = await accessibleNames(page);
   const names = measured.map(
-    (_, at) => stopNames.at(at) ?? afterWalk.at(at) ?? '',
+    (element, at) =>
+      (element.hidden ? stopNames.at(at) : undefined) ?? afterWalk.at(at) ?? '',
   );
   measured.forEach((element, at) => {
     const name = names[at] ?? '';
