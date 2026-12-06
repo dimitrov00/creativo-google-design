@@ -353,10 +353,12 @@ function installLibrary(): void {
   };
 
   /**
-   * The area the focus pictures compare: the base, the host, and up to two
+   * The area the focus pictures compare: the base, the host, up to two
    * ancestors above the outer of those two, each no more than 24 px larger
-   * on any side than the box below it; grown by 8 px, clipped to the
-   * viewport, in whole pixels.
+   * on any side than the box below it, and the nearest ancestor that draws
+   * an outline now, with the outline's reach past its box (a row that rings
+   * itself through `:has()` when the button in it takes focus); grown by
+   * 8 px, clipped to the viewport, in whole pixels.
    */
   const focusArea = (stop: Element): Box | null => {
     const base = baseOf(stop);
@@ -387,6 +389,32 @@ function installLibrary(): void {
       rects.push(rect);
       below = rect;
       taken += 1;
+    }
+    for (
+      let node = base.parentElement;
+      node !== null &&
+      node !== document.body &&
+      node !== document.documentElement;
+      node = node.parentElement
+    ) {
+      const style = getComputedStyle(node);
+      const outline = parseFloat(style.outlineWidth) || 0;
+      if (style.outlineStyle === 'none' || outline <= 0) continue;
+      const rect = node.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) continue;
+      const reach = Math.max(
+        0,
+        (parseFloat(style.outlineOffset) || 0) + outline,
+      );
+      rects.push(
+        new DOMRect(
+          rect.x - reach,
+          rect.y - reach,
+          rect.width + 2 * reach,
+          rect.height + 2 * reach,
+        ),
+      );
+      break;
     }
     const width = document.documentElement.clientWidth;
     const height = document.documentElement.clientHeight;

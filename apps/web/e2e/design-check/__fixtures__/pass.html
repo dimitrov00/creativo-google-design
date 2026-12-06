@@ -286,6 +286,27 @@
         opacity: 1;
       }
 
+      /* The landing's location rows: the row rings itself when the
+         button in it takes focus, more than 8 px from the button on every
+         side and more than 24 px past it on its trailing side. */
+      .ring-row {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 16px;
+        background: var(--fill);
+        border-radius: 12px;
+      }
+
+      #ring-on-row:focus-visible {
+        outline: none;
+      }
+
+      .ring-row:has(#ring-on-row:focus-visible) {
+        outline: 2px solid var(--ink);
+        outline-offset: -2px;
+      }
+
       #children {
         display: inline-flex;
         flex-direction: column;
@@ -509,6 +530,10 @@
       <input id="glow" type="text" size="10" aria-label="Name" />
       <div class="frame">
         <input id="ring-on-wrapper" type="tel" size="10" aria-label="Phone" />
+      </div>
+      <div class="ring-row">
+        <button id="ring-on-row" type="button">Center</button>
+        <span>2 km</span>
       </div>
     </div>
 

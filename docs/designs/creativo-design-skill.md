@@ -2605,10 +2605,14 @@ of its files: `docs/accessibility-conventions.md` and
        (`:has()`, `--ui-field-ring: none`), on a sibling or a thumb, or on a
        `::before`, and a field's glow is a 200 ms transition. The compared
        area is the union, grown by 8 px on every side and clipped to the
-       viewport, of the base's box, the host's box, and each of the next two
+       viewport, of the base's box, the host's box, each of the next two
        ancestors above the outer of those two whose box exceeds the one below
        it by at most 24 px on every side (a frame, a wrapper, an owner's
-       pill). At each stop, take
+       pill), and the nearest ancestor that draws an outline at the stop,
+       grown by the outline's reach past its box (`outline-offset` plus
+       `outline-width`, when positive): a row that rings itself through
+       `:has()` when the button in it takes focus, however far it reaches
+       past the button (the landing's location rows). At each stop, take
        `page.screenshot({ clip, animations: 'disabled', caret: 'hide' })` of
        that area (`animations: 'disabled'` runs a glow to its end). After the
        walk, blur the focused element, and for each stop restore its recorded
@@ -2973,6 +2977,12 @@ of its files: `docs/accessibility-conventions.md` and
       photo picker);
     - `#ring-on-before`: a button whose ring is a `::before` box-shadow (the
       coupon card);
+    - `#ring-on-row`: a button with `outline: none` in a row padded by
+      16 px, with a short text after it, whose 2 px outline at
+      `outline-offset: -2px` the row draws through
+      `:has(#ring-on-row:focus-visible)` (the landing's location rows): the
+      ring lies more than 8 px from the button, and the row reaches more
+      than 24 px past it;
     - `#children`: a button whose two child spans fill its box;
     - `#circle`: a 44 px button with `border-radius: 50%` and an
       `aria-label`;
