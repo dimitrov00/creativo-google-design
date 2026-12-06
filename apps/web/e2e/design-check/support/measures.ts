@@ -62,6 +62,9 @@ interface StopState {
 /** What the walk saw after one Tab press. */
 type FocusRead =
   | { readonly focusRead: 'body' }
+  /** Focus stayed on the date or time field the last press left it on: Tab moved to its next part. */
+  | { readonly focusRead: 'same' }
+  /** Focus came back to an earlier stop. */
   | { readonly focusRead: 'repeat' }
   | {
       readonly focusRead: 'stop';
@@ -206,6 +209,8 @@ function installLibrary(): void {
   const POPUPS =
     '[role~="listbox"], [role~="grid"], [role~="tree"], [role~="menu"]';
   const POINTERS = ['aria-activedescendant', 'aria-controls', 'aria-owns'];
+  /** Input types Chromium draws in parts, each part a Tab press while focus stays on the input. */
+  const PARTED = ['date', 'datetime-local', 'month', 'time', 'week'];
   const UNREAD =
     '[data-visually-hidden], [inert], [aria-hidden="true"], textarea, select, option, script, style, noscript, template';
 
@@ -489,6 +494,8 @@ function installLibrary(): void {
   };
 
   let stops: StopState[] = [];
+  /** Where the last press left focus, or `null` when it left it on the body. */
+  let previous: Element | null = null;
   /** The elements in the page when the walk began. */
   let present = new WeakSet<Element>();
   let motion: Animation[] = [];
@@ -531,6 +538,7 @@ function installLibrary(): void {
         }
       }
       stops = [];
+      previous = null;
       present = new WeakSet();
       let focusable = 0;
       for (const element of Array.from(document.querySelectorAll('*'))) {
@@ -557,8 +565,20 @@ function installLibrary(): void {
         active === document.body ||
         active === document.documentElement
       ) {
+        previous = null;
         return { focusRead: 'body' };
       }
+      // A date or time field takes one press per part while focus stays on
+      // it. On anything else, a press that leaves focus where it was is a
+      // repeat: a sheet's trap round one control holds focus there.
+      if (
+        active === previous &&
+        active instanceof HTMLInputElement &&
+        PARTED.includes(active.type)
+      ) {
+        return { focusRead: 'same' };
+      }
+      previous = active;
       if (stops.some((stop) => stop.element === active)) {
         return { focusRead: 'repeat' };
       }
@@ -1141,6 +1161,8 @@ export async function keyboardSet(
   let presses = 0;
   let bodies = 0;
   let afterBody = false;
+  /** The last press that left focus on another control came back to an earlier stop. */
+  let repeated = false;
   let wrapped = false;
   while (presses < cap) {
     await page.keyboard.press('Tab');
@@ -1157,10 +1179,20 @@ export async function keyboardSet(
       continue;
     }
     bodies = 0;
+    // The next part of the date or time field focus was on.
+    if (read.focusRead === 'same') continue;
+    // Two in a row, the walk has come round. One alone is focus given back
+    // to a stop it passed (the rich text editor's touch bar gives it back to
+    // its text), and the next press moves on.
     if (read.focusRead === 'repeat') {
-      wrapped = true;
-      break;
+      if (repeated) {
+        wrapped = true;
+        break;
+      }
+      repeated = true;
+      continue;
     }
+    repeated = false;
     const picture =
       read.clip === null
         ? null

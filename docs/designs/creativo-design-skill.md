@@ -2586,9 +2586,17 @@ of its files: `docs/accessibility-conventions.md` and
        selector, its box, and the scroll offsets of the window and of every
        scrolled ancestor. The body is not a stop: Chromium passes through it
        between the last stop and the first, and keeps its starting point where
-       focus last was even after a `blur()`, so the walk presses on. It ends
-       when a stop repeats (the page, or a sheet's trap, has wrapped) or when
-       two presses in a row leave focus on the body (nothing is focusable). It
+       focus last was even after a `blur()`, so the walk presses on. A date or
+       time field takes one press per part while focus stays on the input
+       (the event editor's start), and those presses make no stops either.
+       The walk ends when two presses in a row come back to stops it has made
+       (the page, or a sheet's trap, has wrapped; a trap round one control
+       holds focus on it), the presses that leave focus on the body or move
+       it within a field's parts aside, or when two presses in a row leave
+       focus on the body (nothing is focusable). One press alone that comes
+       back to an earlier stop is focus given back, and the walk presses on:
+       the rich text editor's touch bar gives focus back to its text when Tab
+       leaves its last tool, and the next press moves past the editor. It
        is capped at twice the number of elements with `tabIndex >= 0` that
        have a box, plus 10; reaching the cap is a `keyboard` failure naming
        the last ten stops.
@@ -2992,6 +3000,9 @@ of its files: `docs/accessibility-conventions.md` and
       a 44 px button named «Shop» (`#late-arrival`) joins the `div` (the
       booking map's pins, which come once its tiles have loaded, after the
       walk has passed their place);
+    - `#date-parts`: an `input type="datetime-local"` with an
+      `aria-label`, whose parts each take a Tab press while focus stays on
+      the input (the event editor's start);
     - `#children`: a button whose two child spans fill its box;
     - `#circle`: a 44 px button with `border-radius: 50%` and an
       `aria-label`;
