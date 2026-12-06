@@ -2981,6 +2981,11 @@ of its files: `docs/accessibility-conventions.md` and
     - `#clamped`: a block clamped to two lines (`display: -webkit-box`,
       `-webkit-line-clamp: 2`, `-webkit-box-orient: vertical`,
       `overflow: hidden`), its text longer than two lines at 200%;
+    - `#track`: a carousel's track (`display: flex; overflow: hidden`) of
+      two pages, each `flex: 0 0 100%`, so the second lies past the track's
+      edge; each page's title (`#on-screen-title`, `#off-screen-title`)
+      carries `text-overflow: ellipsis` and fits at 200%. The track
+      overflows by its second page, which cuts no title;
     - `#combo`: a visible `input type="search"` with an `aria-label`, whose
       `aria-controls` names a visible `role="listbox"` of three `role="option"`
       rows with no `tabindex`, and whose `aria-activedescendant` names the

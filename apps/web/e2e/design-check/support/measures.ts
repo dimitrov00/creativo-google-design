@@ -681,11 +681,13 @@ function installLibrary(): void {
           ancestor = ancestor.parentElement
         ) {
           const style = getComputedStyle(ancestor);
-          ellipsis ||= style.textOverflow === 'ellipsis';
-          clamp ||= [
+          const declaresEllipsis = style.textOverflow === 'ellipsis';
+          const declaresClamp = [
             style.getPropertyValue('-webkit-line-clamp'),
             style.getPropertyValue('line-clamp'),
           ].some((value) => value !== '' && value !== 'none');
+          ellipsis ||= declaresEllipsis;
+          clamp ||= declaresClamp;
           if (style.display === 'inline' || style.display === 'contents')
             continue;
           const clipX =
@@ -721,15 +723,20 @@ function installLibrary(): void {
             );
           // A line clamp lays the lines it hides out below the box, wholly
           // outside it, and an ellipsis may draw nothing past the edge: under
-          // either, the overflow the box holds says that it cut.
+          // either, the overflow the box that declares it holds says that it
+          // cut, across for an ellipsis and down for a clamp. Only that box:
+          // a carousel's track overflows by its other pages, whose titles
+          // may each carry an ellipsis and fit.
           const clampedAway =
-            openY && clamp && lines.some((line) => line.top >= bottom);
+            openY && declaresClamp && lines.some((line) => line.top >= bottom);
           const cutX =
             openX &&
-            ellipsis &&
+            declaresEllipsis &&
             ancestor.scrollWidth - ancestor.clientWidth > 1;
           const cutY =
-            openY && clamp && ancestor.scrollHeight - ancestor.clientHeight > 1;
+            openY &&
+            declaresClamp &&
+            ancestor.scrollHeight - ancestor.clientHeight > 1;
           if (!(crossesX || crossesY || clampedAway || cutX || cutY)) continue;
           listed.add(parent);
           clipped.push({

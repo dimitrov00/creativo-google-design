@@ -360,6 +360,27 @@
         margin: 0 0 8px;
       }
 
+      /* A carousel's track: its pages side by side, all but the first
+         past its edge, each page's title carrying an ellipsis that it
+         does not need. */
+      #track {
+        display: flex;
+        overflow: hidden;
+        margin: 0 0 8px;
+      }
+
+      .track-page {
+        flex: 0 0 100%;
+        min-width: 0;
+      }
+
+      .track-title {
+        margin: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
       /* libs/ui/modifiers/modifiers.css, data-visually-hidden. */
       [data-visually-hidden] {
         position: absolute;
@@ -524,6 +545,15 @@
       A block clamped to two lines, whose words run on for more than two lines
       once the text is twice its size, so the clamp cuts it on purpose, the way
       a card's description is cut to keep the cards one height
+    </div>
+
+    <div id="track">
+      <div class="track-page">
+        <p id="on-screen-title" class="track-title">This week</p>
+      </div>
+      <div class="track-page">
+        <p id="off-screen-title" class="track-title">Last week</p>
+      </div>
     </div>
 
     <span id="sr-only" data-visually-hidden>Read only by a screen reader</span>
