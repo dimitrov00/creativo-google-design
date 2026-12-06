@@ -1,4 +1,4 @@
-import type { BrowserContext, Page } from '@playwright/test';
+import type { BrowserContext, CDPSession, Page } from '@playwright/test';
 import type {
   Box,
   Finding,
@@ -154,7 +154,7 @@ interface PageLibrary {
   readonly endWalk: () => readonly MeasuredRead[];
   readonly blur: () => void;
   readonly restore: (index: number) => void;
-  /** Scrolls a measured element's base to the centre; false for a link in running text. */
+  /** Scrolls a measured element's base to the centre; false for a link in running text or an element hidden now. */
   readonly aimTarget: (index: number) => boolean;
   readonly readTarget: (index: number) => TargetRead;
   readonly growText: () => void;
@@ -667,7 +667,9 @@ function installLibrary(): void {
 
     aimTarget: (index) => {
       const element = measuredAt(index);
-      if (element === undefined) return false;
+      // Hidden now (a touch bar's tool, once focus has left its field),
+      // it has no target to point at.
+      if (element === undefined || isHidden(element)) return false;
       if (
         element.localName === 'a' &&
         getComputedStyle(element).display === 'inline'
@@ -1083,17 +1085,54 @@ async function changedPixels(
   }
 }
 
+/** The objects the names are read through, released once read. */
+const NAMES_GROUP = 'design-check-names';
+
+/** A DevTools session on the page that reads accessible names. */
+async function namesSession(page: Page): Promise<CDPSession> {
+  const session = await page.context().newCDPSession(page);
+  await session.send('DOM.enable');
+  await session.send('Accessibility.enable');
+  return session;
+}
+
+/** One element's accessible name, from Chromium's accessibility tree. */
+async function nameOf(session: CDPSession, objectId: string): Promise<string> {
+  const { node } = await session.send('DOM.describeNode', { objectId });
+  const { nodes } = await session.send('Accessibility.getPartialAXTree', {
+    backendNodeId: node.backendNodeId,
+    fetchRelatives: false,
+  });
+  const own =
+    nodes.find((axNode) => axNode.backendDOMNodeId === node.backendNodeId) ??
+    nodes[0];
+  const value: unknown = own?.name?.value;
+  return typeof value === 'string' ? value : '';
+}
+
+/** The accessible name of the element that holds focus. */
+async function focusedName(session: CDPSession): Promise<string> {
+  const { result } = await session.send('Runtime.evaluate', {
+    expression: 'document.activeElement',
+    returnByValue: false,
+    objectGroup: NAMES_GROUP,
+  });
+  if (result.objectId === undefined) return '';
+  const name = await nameOf(session, result.objectId);
+  await session.send('Runtime.releaseObjectGroup', {
+    objectGroup: NAMES_GROUP,
+  });
+  return name;
+}
+
 /** The accessible name of each measured element, from Chromium's accessibility tree. */
 async function accessibleNames(page: Page): Promise<string[]> {
-  const group = 'design-check-names';
-  const session = await page.context().newCDPSession(page);
+  const session = await namesSession(page);
   try {
-    await session.send('DOM.enable');
-    await session.send('Accessibility.enable');
     const { result } = await session.send('Runtime.evaluate', {
       expression: 'window.__designCheckMeasured',
       returnByValue: false,
-      objectGroup: group,
+      objectGroup: NAMES_GROUP,
     });
     if (result.objectId === undefined) return [];
     const { result: properties } = await session.send('Runtime.getProperties', {
@@ -1105,19 +1144,11 @@ async function accessibleNames(page: Page): Promise<string[]> {
       if (!/^\d+$/.test(property.name)) continue;
       const objectId = property.value?.objectId;
       if (objectId === undefined) continue;
-      const { node } = await session.send('DOM.describeNode', { objectId });
-      const { nodes } = await session.send('Accessibility.getPartialAXTree', {
-        backendNodeId: node.backendNodeId,
-        fetchRelatives: false,
-      });
-      const own =
-        nodes.find(
-          (axNode) => axNode.backendDOMNodeId === node.backendNodeId,
-        ) ?? nodes[0];
-      const value: unknown = own?.name?.value;
-      names[Number(property.name)] = typeof value === 'string' ? value : '';
+      names[Number(property.name)] = await nameOf(session, objectId);
     }
-    await session.send('Runtime.releaseObjectGroup', { objectGroup: group });
+    await session.send('Runtime.releaseObjectGroup', {
+      objectGroup: NAMES_GROUP,
+    });
     return names;
   } finally {
     await session.detach();
@@ -1155,65 +1186,74 @@ export async function keyboardSet(
   const failures: Finding[] = [];
   const warnings: Finding[] = [];
 
-  // 1. The walk, and 2. covered, at each stop as it takes focus.
+  // 1. The walk, and 2. covered, at each stop as it takes focus. A stop's
+  // name (5.) is read there too, while it shows: a touch bar's tools are
+  // hidden once focus has left their field, and a hidden element has none.
   const { cap } = await call(page, 'begin');
   const stops: WalkStop[] = [];
+  const stopNames: string[] = [];
   let presses = 0;
   let bodies = 0;
   let afterBody = false;
   /** The last press that left focus on another control came back to an earlier stop. */
   let repeated = false;
   let wrapped = false;
-  while (presses < cap) {
-    await page.keyboard.press('Tab');
-    presses += 1;
-    await settleFocus(page);
-    const read = await call(page, 'read');
-    if (read.focusRead === 'body') {
-      bodies += 1;
-      afterBody = true;
-      if (bodies >= 2) {
-        wrapped = true;
-        break;
+  const session = await namesSession(page);
+  try {
+    while (presses < cap) {
+      await page.keyboard.press('Tab');
+      presses += 1;
+      await settleFocus(page);
+      const read = await call(page, 'read');
+      if (read.focusRead === 'body') {
+        bodies += 1;
+        afterBody = true;
+        if (bodies >= 2) {
+          wrapped = true;
+          break;
+        }
+        continue;
       }
-      continue;
-    }
-    bodies = 0;
-    // The next part of the date or time field focus was on.
-    if (read.focusRead === 'same') continue;
-    // Two in a row, the walk has come round. One alone is focus given back
-    // to a stop it passed (the rich text editor's touch bar gives it back to
-    // its text), and the next press moves on.
-    if (read.focusRead === 'repeat') {
-      if (repeated) {
-        wrapped = true;
-        break;
+      bodies = 0;
+      // The next part of the date or time field focus was on.
+      if (read.focusRead === 'same') continue;
+      // Two in a row, the walk has come round. One alone is focus given back
+      // to a stop it passed (the rich text editor's touch bar gives it back to
+      // its text), and the next press moves on.
+      if (read.focusRead === 'repeat') {
+        if (repeated) {
+          wrapped = true;
+          break;
+        }
+        repeated = true;
+        continue;
       }
-      repeated = true;
-      continue;
+      repeated = false;
+      const picture =
+        read.clip === null
+          ? null
+          : (
+              await page.screenshot({
+                clip: read.clip,
+                animations: 'disabled',
+                caret: 'hide',
+              })
+            ).toString('base64');
+      stops.push({ ...read, afterBody, picture });
+      stopNames.push(await focusedName(session));
+      afterBody = false;
+      if (!read.shown) {
+        failures.push({
+          ...place,
+          check: 'covered',
+          message: 'covered when it takes focus: no point of it shows',
+          selector: read.selector,
+          box: read.box,
+        });
+      }
     }
-    repeated = false;
-    const picture =
-      read.clip === null
-        ? null
-        : (
-            await page.screenshot({
-              clip: read.clip,
-              animations: 'disabled',
-              caret: 'hide',
-            })
-          ).toString('base64');
-    stops.push({ ...read, afterBody, picture });
-    afterBody = false;
-    if (!read.shown) {
-      failures.push({
-        ...place,
-        check: 'covered',
-        message: 'covered when it takes focus: no point of it shows',
-        selector: read.selector,
-        box: read.box,
-      });
-    }
+  } finally {
+    await session.detach();
   }
   if (!wrapped) {
     failures.push({
@@ -1269,9 +1309,13 @@ export async function keyboardSet(
     });
   });
 
-  // 4. Missed and 5. names, over every measured element.
+  // 4. Missed and 5. names, over every measured element: a stop by the
+  // name it had as it took focus.
   const measured = await call(page, 'endWalk');
-  const names = await accessibleNames(page);
+  const afterWalk = await accessibleNames(page);
+  const names = measured.map(
+    (_, at) => stopNames.at(at) ?? afterWalk.at(at) ?? '',
+  );
   measured.forEach((element, at) => {
     const name = names[at] ?? '';
     if (!element.reached && !element.late) {

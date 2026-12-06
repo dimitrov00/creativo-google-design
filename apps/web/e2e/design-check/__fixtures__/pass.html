@@ -378,6 +378,28 @@
         background: var(--lit);
       }
 
+      /* The rich text editor's touch bar: up while its field holds focus,
+         its tools hidden, not removed, once it is put away. */
+      .tools-field {
+        display: inline-flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      #tools {
+        display: flex;
+        gap: 4px;
+        visibility: hidden;
+      }
+
+      #tools[data-shown] {
+        visibility: visible;
+      }
+
+      #tools button {
+        padding: 0;
+      }
+
       /* A rounded card that hides its overflow, for its corners, around a
          list held to a height that scrolls: what the list scrolls away is
          not cut. The list is a keyboard stop, as the house's scroll column
@@ -594,6 +616,13 @@
           Romania +40
         </div>
       </div>
+      <div class="tools-field">
+        <input id="tools-text" type="text" size="6" aria-label="Description" />
+        <div id="tools" role="toolbar" aria-label="Formatting">
+          <button id="tool-bold" type="button" aria-label="Bold">B</button>
+          <button id="tool-italic" type="button" aria-label="Italic">I</button>
+        </div>
+      </div>
     </div>
 
     <p>
@@ -664,6 +693,30 @@
         },
         { once: true },
       );
+
+      // The rich text editor's touch bar: up while its field holds focus;
+      // Tab from its last tool puts it away and gives focus back to the
+      // field, from which Tab moves on.
+      const toolsField = document.querySelector('.tools-field');
+      const toolsText = document.getElementById('tools-text');
+      const tools = document.getElementById('tools');
+      let toolsAway = false;
+      toolsText.addEventListener('focus', () => {
+        if (!toolsAway) tools.toggleAttribute('data-shown', true);
+      });
+      tools.addEventListener('keydown', (event) => {
+        if (event.key !== 'Tab' || event.shiftKey) return;
+        if (event.target !== tools.lastElementChild) return;
+        event.preventDefault();
+        toolsAway = true;
+        tools.removeAttribute('data-shown');
+        toolsText.focus();
+      });
+      toolsField.addEventListener('focusout', (event) => {
+        if (toolsField.contains(event.relatedTarget)) return;
+        toolsAway = false;
+        tools.removeAttribute('data-shown');
+      });
     </script>
   </body>
 </html>

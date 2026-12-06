@@ -2644,10 +2644,15 @@ of its files: `docs/accessibility-conventions.md` and
        A composite's arrow keys are trusted, never pressed (item 25 states
        both limits).
     5. **Names.** For each measured element, the accessible name from
-       Chromium's accessibility tree over the DevTools protocol: one
-       `Runtime.evaluate` (`returnByValue: false`) returns the elements;
-       `Runtime.getProperties` gives each one's object id; `DOM.describeNode`
-       turns it into a backend node id; and
+       Chromium's accessibility tree over the DevTools protocol. A stop's name
+       is read as it takes focus, while it shows: the rich text editor's
+       touch bar is hidden once focus has left its text, and a hidden element
+       has no name in the tree. At a stop, `Runtime.evaluate`
+       (`returnByValue: false`) returns `document.activeElement`; after the
+       walk, one `Runtime.evaluate` returns the measured elements, and
+       `Runtime.getProperties` gives each one's object id (a stop keeps the
+       name it had as it took focus). `DOM.describeNode` turns an object id
+       into a backend node id, and
        `Accessibility.getPartialAXTree({ backendNodeId, fetchRelatives: false })`
        gives its `name`. An empty or blank name is a `names` failure. axe's
        name rules report most of the same faults.
@@ -2664,7 +2669,9 @@ of its files: `docs/accessibility-conventions.md` and
        the walk wrapped there. The warning names the stop reached and the one
        before it.
     7. **Targets**, a warning. For each measured element, except a link inside
-       running text (an `a` whose computed `display` is `inline`), judged on
+       running text (an `a` whose computed `display` is `inline`) and an
+       element hidden by then (a touch bar's tool, once focus has left its
+       field), judged on
        its base: `scrollIntoView({ block: 'center', inline: 'center' })`, wait
        50 ms, then sample eight points 21 px from the centre, at 45° steps.
        That is a 44 px circle, not a square's corners, because hit testing
@@ -3034,6 +3041,14 @@ of its files: `docs/accessibility-conventions.md` and
       `aria-controls` names a visible `role="listbox"` of three `role="option"`
       rows with no `tabindex`, and whose `aria-activedescendant` names the
       first row (the phone field's country list);
+    - `#tools`: a text field (`#tools-text`, with an `aria-label`) over a
+      `role="toolbar"` of two named 44 px buttons (`#tool-bold`,
+      `#tool-italic`), hidden by `visibility` and shown while the field holds
+      focus (the rich text editor's touch bar). Tab from the last button
+      hides the bar and gives focus back to the field, from which Tab moves
+      on: the walk comes back to the field once, and after the walk the
+      buttons are hidden, so their names are read as they take focus and
+      their targets are not aimed at;
     - `#light`: a button whose click toggles a class that changes a colour;
     - `#bar` and `#last`: a fixed bottom bar with `min-height: 80px` and an
       opaque background in the page's colours, holding only text, over a page
