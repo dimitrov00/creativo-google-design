@@ -1,5 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import type { AxeWaiver } from './decided-waivers';
+
+export * from './decided-waivers';
 
 /**
  * WCAG 2.2 AA means every A and AA criterion of 2.0, 2.1 and 2.2. Design
@@ -25,15 +28,98 @@ export interface AxeContext {
     readonly selector: string;
     readonly reason: string;
   }[];
-  readonly disableRules?: readonly {
-    readonly rule: string;
-    readonly reason: string;
-  }[];
+  /**
+   * Decided waivers (`decided-waivers.ts`): each forgives its rule on the
+   * elements its `nodes` selects, and the rule still fails everywhere else.
+   */
+  readonly waivers?: readonly AxeWaiver[];
 }
 
-type AxeViolation = Awaited<
+export type AxeViolation = Awaited<
   ReturnType<AxeBuilder['analyze']>
 >['violations'][number];
+
+/** A violation a waiver forgave, beside the waiver that forgave it. */
+export interface WaivedViolation {
+  readonly waiver: AxeWaiver;
+  readonly violation: AxeViolation;
+}
+
+export interface AxeScan {
+  /** What fails: the scan's violations, re-judged (`rejudgeNameMismatches`). */
+  readonly violations: readonly AxeViolation[];
+  /** What a waiver forgave, on the elements it names. */
+  readonly waived: readonly WaivedViolation[];
+}
+
+/**
+ * Runs axe over the page as it stands and answers what it found. It never
+ * asserts: `expectNoAxeViolations` does, and the design check reports.
+ *
+ * With waivers, three passes:
+ * 1. the main scan, with the waived rules off;
+ * 2. each waived rule alone, with the elements its waivers name excluded
+ *    beside the context's own `exclude`, so the rule still fails on every
+ *    other element of the page;
+ * 3. each waiver's rule on the elements it names alone, so what it forgave
+ *    is still listed (`waived`). A waiver whose elements are not on the page
+ *    has nothing to forgive, and axe refuses an include that matches
+ *    nothing, so that pass is skipped.
+ */
+export async function axeViolations(
+  page: Page,
+  context: AxeContext = {},
+): Promise<AxeScan> {
+  const excluded = context.exclude ?? [];
+  for (const { selector, reason } of excluded) requireReason(selector, reason);
+  const waivers = context.waivers ?? [];
+  for (const { rule, nodes, reason } of waivers) {
+    requireReason(rule, nodes, 'the selector of the elements it forgives');
+    requireReason(rule, reason);
+  }
+  const scoped = (builder: AxeBuilder): AxeBuilder => {
+    let scopedBuilder = context.include
+      ? builder.include(context.include)
+      : builder;
+    for (const { selector } of excluded) {
+      scopedBuilder = scopedBuilder.exclude(selector);
+    }
+    return scopedBuilder;
+  };
+
+  // A rule two waivers share runs once, with both waivers' elements left
+  // out: run apart, each pass would fail on the other waiver's elements.
+  const waivedRules = [...new Set(waivers.map(({ rule }) => rule))];
+  let main = scoped(new AxeBuilder({ page }).withTags([...WCAG_22_AA_TAGS]));
+  if (waivedRules.length > 0) main = main.disableRules(waivedRules);
+  const found = [...(await main.analyze()).violations];
+  for (const rule of waivedRules) {
+    let alone = scoped(new AxeBuilder({ page }).withRules([rule]));
+    for (const waiver of waivers) {
+      if (waiver.rule === rule) alone = alone.exclude(waiver.nodes);
+    }
+    found.push(...(await alone.analyze()).violations);
+  }
+
+  const waived: WaivedViolation[] = [];
+  for (const waiver of waivers) {
+    const present = await page.evaluate(
+      (nodes) => document.querySelectorAll(nodes).length > 0,
+      waiver.nodes,
+    );
+    if (!present) continue;
+    let forgiven = new AxeBuilder({ page })
+      .withRules([waiver.rule])
+      .include(waiver.nodes);
+    for (const { selector } of excluded) forgiven = forgiven.exclude(selector);
+    const { violations } = await forgiven.analyze();
+    for (const violation of await rejudgeNameMismatches(page, violations)) {
+      waived.push({ waiver, violation });
+    }
+  }
+
+  return { violations: await rejudgeNameMismatches(page, found), waived };
+}
 
 /**
  * Runs axe over the page as it stands and fails the test on any violation.
@@ -44,20 +130,7 @@ export async function expectNoAxeViolations(
   page: Page,
   context: AxeContext = {},
 ): Promise<void> {
-  let builder = new AxeBuilder({ page }).withTags([...WCAG_22_AA_TAGS]);
-  if (context.include) builder = builder.include(context.include);
-  for (const { selector, reason } of context.exclude ?? []) {
-    requireReason(selector, reason);
-    builder = builder.exclude(selector);
-  }
-  const disabled = context.disableRules ?? [];
-  for (const { rule, reason } of disabled) requireReason(rule, reason);
-  if (disabled.length > 0) {
-    builder = builder.disableRules(disabled.map(({ rule }) => rule));
-  }
-
-  const found = await builder.analyze();
-  const violations = await rejudgeNameMismatches(page, found.violations);
+  const { violations } = await axeViolations(page, context);
   if (violations.length > 0) {
     // The full nodes and fix hints, for the report; the assertion below
     // keeps the failure message to one line per rule.
@@ -145,11 +218,13 @@ function readNameAndDrawnText(
   return { name, drawn, holds: ` ${name} `.includes(` ${drawn} `) };
 }
 
-function requireReason(what: string, reason: string): void {
-  if (reason.trim() === '') {
-    throw new Error(
-      `axe waiver for "${what}" needs a reason and a tracking item`,
-    );
+function requireReason(
+  what: string,
+  value: string,
+  needs = 'a reason and a tracking item',
+): void {
+  if (value.trim() === '') {
+    throw new Error(`axe waiver for "${what}" needs ${needs}`);
   }
 }
 
@@ -171,7 +246,8 @@ function measured(violation: AxeViolation): string {
   return '';
 }
 
-function describeViolation(violation: AxeViolation): string {
+/** One line per rule: its id, impact and help, then the first nodes it names. */
+export function describeViolation(violation: AxeViolation): string {
   const targets = violation.nodes.map((node) =>
     node.target
       .map((part) => (Array.isArray(part) ? part.join(' >>> ') : part))
