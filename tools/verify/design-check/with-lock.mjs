@@ -28,10 +28,15 @@
  * - The command runs without a shell, with stdio and the environment passed
  *   through. SIGINT, SIGTERM and SIGHUP are forwarded to it once each. The
  *   lock is released only after the command has exited.
+ * - A filesystem error the wrapper did not expect (a plain file at the lock
+ *   path, a folder it may not write) stops it before the command runs, with
+ *   the error and exit 75; once the command has run, a lock it cannot
+ *   release is reported and the command's code stands.
  *
  * Exit code: the command's own; 128 plus the signal's number when it ended
- * on a signal; 75 when nothing was checked (the lock or a port); 2 for a
- * usage error (no command, an unknown option, a command that cannot start).
+ * on a signal; 75 when nothing was checked (the lock was held too long or
+ * could not be taken, or a port was taken); 2 for a usage error (no
+ * command, an unknown option, a command that cannot start).
  */
 import { spawn } from 'node:child_process';
 import {
@@ -365,7 +370,15 @@ async function main(argv) {
   }
   const options = parsed.value;
   const waitStarted = Date.now();
-  const taken = await acquire(options);
+  let taken;
+  try {
+    taken = await acquire(options);
+  } catch (error) {
+    say(
+      `design check not run: the lock at ${options.lockDir} could not be taken: ${error.message}`,
+    );
+    return NOT_RUN;
+  }
   if (!taken.ok) {
     say(taken.error);
     return NOT_RUN;
@@ -382,7 +395,15 @@ async function main(argv) {
     }
     return await runCommand(options.command);
   } finally {
-    release(options.lockDir, record);
+    try {
+      release(options.lockDir, record);
+    } catch (error) {
+      // The code stands: what ran, ran. The next run reads the lock left
+      // behind as a dead holder's and takes it over.
+      say(
+        `design check lock: could not release ${options.lockDir}: ${error.message}`,
+      );
+    }
     say(
       `design check lock: waited ${duration(record.startedAtUtcMs - waitStarted)}, held ${duration(Date.now() - record.startedAtUtcMs)}`,
     );

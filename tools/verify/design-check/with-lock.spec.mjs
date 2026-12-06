@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import {
+  chmodSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -398,6 +399,87 @@ describe('with-lock: one design check at a time', () => {
         assert.deepEqual(lockEntries(folder), []);
       } finally {
         await new Promise((resolve) => server.close(resolve));
+      }
+    },
+  );
+
+  it(
+    'a plain file at the lock path makes the wrapper exit 75 with the error, and the command does not run',
+    CASE,
+    async () => {
+      const { folder, lock } = caseFolder();
+      writeFileSync(lock, 'not a lock\n');
+      const log = join(folder, 'log');
+      const result = await run([
+        `--lock-dir=${lock}`,
+        '--poll-ms=50',
+        ...appendLine(log, 'ran'),
+      ]);
+      assert.equal(result.code, 75, result.stderr);
+      says(
+        result.stderr,
+        `design check not run: the lock at ${lock} could not be taken: `,
+      );
+      assert.equal(existsSync(log), false, 'the command did not run');
+      assert.deepEqual(
+        lockEntries(folder),
+        ['lock'],
+        'the file stays, and nothing is left beside it',
+      );
+      assert.equal(readFileSync(lock, 'utf8'), 'not a lock\n');
+    },
+  );
+
+  it(
+    'a usage error (an unknown option) makes the wrapper exit 2, and it takes no lock',
+    CASE,
+    async () => {
+      const { folder, lock } = caseFolder();
+      const log = join(folder, 'log');
+      const result = await run([
+        `--lock-dir=${lock}`,
+        '--colour=red',
+        ...appendLine(log, 'ran'),
+      ]);
+      assert.equal(result.code, 2, result.stderr);
+      says(result.stderr, 'with-lock: unknown option --colour');
+      says(
+        result.stderr,
+        'usage: node tools/verify/design-check/with-lock.mjs',
+      );
+      assert.equal(existsSync(log), false, 'the command did not run');
+      assert.deepEqual(lockEntries(folder), []);
+    },
+  );
+
+  it(
+    'a lock it cannot release once the command has run is reported, and the command’s code stands',
+    {
+      ...CASE,
+      // Root writes into a read-only folder, so the release cannot fail.
+      skip:
+        process.getuid?.() === 0 ? 'root ignores folder permissions' : false,
+    },
+    async () => {
+      const { folder, lock } = caseFolder();
+      try {
+        // The command makes the case's folder read-only, so the wrapper
+        // cannot move its lock aside to release it, and exits 3.
+        const result = await run([
+          `--lock-dir=${lock}`,
+          NODE,
+          '-e',
+          `require('node:fs').chmodSync(${literal(folder)}, 0o555); process.exit(3);`,
+        ]);
+        assert.equal(result.code, 3, result.stderr);
+        says(result.stderr, `design check lock: could not release ${lock}: `);
+        assert.match(
+          result.stderr,
+          /design check lock: waited \d+ s, held \d+ s/,
+        );
+        assert.deepEqual(lockEntries(folder), ['lock']);
+      } finally {
+        chmodSync(folder, 0o755);
       }
     },
   );

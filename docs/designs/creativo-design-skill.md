@@ -3205,6 +3205,13 @@ of its files: `docs/accessibility-conventions.md` and
     clean shutdown). The wrapper waits for the child to exit and only then
     releases the lock, so the next holder never finds the emulators still on
     the ports.
+  - **A filesystem error it did not expect** (a plain file at the lock path,
+    a folder it may not write): before the command runs, the wrapper prints
+    `design check not run: the lock at <path> could not be taken: <error>`
+    and exits 75. Once the command has run, a lock it cannot release is
+    reported as `design check lock: could not release <path>: <error>` and
+    the child's code stands; the next run finds that lock's holder dead and
+    takes it over.
   - **Exit code**: the child's code; 128 plus the signal's number when the
     child ended on a signal; 75 when nothing was checked (the lock or a
     port); 2 for a usage error (no command, an unknown option).
@@ -3228,7 +3235,15 @@ of its files: `docs/accessibility-conventions.md` and
     8. a live holder (the spec's own pid) older than `--hold-limit-ms=500`
        makes the wrapper exit 75 within about a second;
     9. a port the spec listens on, an ephemeral 127.0.0.1 port and never an
-       emulator's, makes the wrapper exit 75 naming it, and releases the lock.
+       emulator's, makes the wrapper exit 75 naming it, and releases the lock;
+    10. a plain file at the lock path makes the wrapper exit 75 with the
+        error, and the command does not run;
+    11. a usage error (an unknown option) makes the wrapper exit 2, and it
+        takes no lock;
+    12. a lock it cannot release once the command has run (the command makes
+        the case's folder read-only, then exits 3) is reported, and the
+        wrapper exits 3; skipped when the spec runs as root, which writes
+        into a read-only folder.
 
 #### 21. `apps/web/project.json` (Modify)
 
@@ -3411,7 +3426,7 @@ of its files: `docs/accessibility-conventions.md` and
 - **Unit tests**:
   `CI=true pnpm nx run-many -t test -p web verify-tools seed-tools --output-style=static`,
   which runs `apps/web/src/testing/design-check-support.spec.ts` (item 19);
-  the nine cases of `tools/verify/design-check/with-lock.spec.mjs`
+  the twelve cases of `tools/verify/design-check/with-lock.spec.mjs`
   (item 20); `tools/seed/settle-scripts.spec.mjs`, which reads the new
   `design:check` script; and `tools/verify/ci/e2e-screenshot-tag.spec.mjs`,
   which scans the new `.ts` files under `apps/web/e2e`. Each new spec proves
