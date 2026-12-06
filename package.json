@@ -143,7 +143,8 @@
     "faye-websocket@0.11.4>websocket-driver": "GHSA-v36f-rjg3-3v46 (critical), GHSA-c4gv-fww2-jp3r, GHSA-9g4r-f5gq-qjrr, GHSA-7487-9gcw-9w8w, GHSA-v674-7268-hvqh (high, websocket-driver <0.8.1): firebase 12.19's @firebase/database takes faye-websocket 0.11.4, whose range (>=0.5.1) resolved 0.7.5. Inside that range.",
     "firebase-tools@15.36.0>ws, jsdom@27.4.0>ws": "GHSA-37g9-w4hg-h9qr (high, ws >=8.0.0 <8.23.0): the emulators' CLI and the test DOM resolved 8.22.0 and 8.21.1. Same major.",
     "@angular-devkit/build-angular@22.2.6>http-proxy-middleware, webpack-dev-server@6.0.0>http-proxy-middleware": "GHSA-hvp5-3mrg-q5hg (high, http-proxy-middleware <4.2.2): dev-server only, resolved 4.2.0. Same major.",
-    "firebase-tools@15.36.0>tar, node-gyp@13.0.2>tar": "GHSA-25mm-r35j-6hgm and 17 more (high, tar <8.0.2): every fix is in tar 8, which is ESM-only on Node >=22 (this repo's floor). firebase-tools 15.36 require()s it only for App Hosting deploys, which this repo never runs, and Node 22's require(esm) loads it; node-gyp runs only to build re2, which is not in onlyBuiltDependencies. Retires with the firebase-tools bump that takes tar 8."
+    "firebase-tools@15.36.0>tar, node-gyp@13.0.2>tar": "GHSA-25mm-r35j-6hgm and 17 more (high, tar <8.0.2): every fix is in tar 8, which is ESM-only on Node >=22 (this repo's floor). firebase-tools 15.36 require()s it only for App Hosting deploys, which this repo never runs, and Node 22's require(esm) loads it; node-gyp runs only to build re2, which is not in onlyBuiltDependencies. Retires with the firebase-tools bump that takes tar 8.",
+    "@modelcontextprotocol/sdk@1.32.2>cross-spawn, cross-env@7.0.3>cross-spawn, eslint@9.39.5>cross-spawn, firebase-tools@15.36.0>cross-spawn, foreground-child@3.3.1>cross-spawn": "GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f (high, cross-spawn >=7.0.0 <7.1.1): argument and command injection on Windows only. All five resolved 7.0.6 and declare ^7.0.1 to ^7.0.6, so 7.1 is inside every range. Scoped to each parent's version, so each entry retires with that parent's next bump."
   },
   "pnpm": {
     "auditConfig": {
@@ -169,7 +170,12 @@
       "@angular-devkit/build-angular@22.2.6>http-proxy-middleware": "^4.2.2",
       "webpack-dev-server@6.0.0>http-proxy-middleware": "^4.2.2",
       "firebase-tools@15.36.0>tar": "^8.0.5",
-      "node-gyp@13.0.2>tar": "^8.0.5"
+      "node-gyp@13.0.2>tar": "^8.0.5",
+      "@modelcontextprotocol/sdk@1.32.2>cross-spawn": "^7.1.1",
+      "cross-env@7.0.3>cross-spawn": "^7.1.1",
+      "eslint@9.39.5>cross-spawn": "^7.1.1",
+      "firebase-tools@15.36.0>cross-spawn": "^7.1.1",
+      "foreground-child@3.3.1>cross-spawn": "^7.1.1"
     }
   },
   "engines": {
