@@ -84,12 +84,12 @@ const HOME_QUERY_KEYS = ['span', 'from', 'to', 'barber', 'location'] as const;
  * home must open as it was left, not on the card's latest reading.
  */
 function homeQueryOf(params: ParamMap): Params {
-  const query: Params = {};
-  for (const key of HOME_QUERY_KEYS) {
-    const value = params.get(key);
-    if (value !== null) query[key] = value;
-  }
-  return query;
+  return Object.fromEntries(
+    HOME_QUERY_KEYS.flatMap((key) => {
+      const value = params.get(key);
+      return value === null ? [] : [[key, value] as const];
+    }),
+  );
 }
 
 /**
