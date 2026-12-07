@@ -169,8 +169,9 @@ function capDigits(raw: string, max: number): string {
  * `aria-activedescendant` (Down/Up/Home/End, type-ahead, Enter). Escape
  * is the sheet's own dismissal on compact; in the popover it closes and
  * returns focus to the trigger (outside pointerdown / Tab-away close it
- * too). Flags are emoji regional-indicator pairs (`aria-hidden` — on
- * Windows they legibly degrade to the ISO letter pair). Picker chrome
+ * too). Flags are squared SVG images (`assets/flags/1x1`, from the
+ * `flag-icons` package), `aria-hidden`, on the trigger and on every picker
+ * row (owner ruling: crisp rounded-square flags, not emoji glyphs). Picker chrome
  * copy ships with English defaults — consumers localize via the `*Label`
  * inputs (the DS layer has no i18n runtime, same as UiOtpField's slot
  * labels).

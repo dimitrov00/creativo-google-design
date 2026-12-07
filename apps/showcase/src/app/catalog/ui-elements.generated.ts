@@ -2730,7 +2730,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       'button group',
     ],
     notThis:
-      'Options with a second line are `ui-choice-tiles`; a long list is `ui-choice-menu`.',
+      'Options with a second line are `ui-choice-tiles`; a long list is `ui-choice-menu`. Never the items themselves (shops, people: rows or tiles), a filter (`ui-choice-menu` or a `uiChip`) or a direction (two rows). Picking a place on a full screen is `ui-map` behind `ui-detent-sheet`, with no map | list toggle.',
     partOf: null,
     api: [
       {
@@ -3666,7 +3666,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         default: 'false',
         required: false,
-        doc: 'Leading inset aligning the hairline with list-row content past a glyph.',
+        doc: 'Starts the hairline past a leading glyph. Never between the rows of a list: those are `ui-list-group`, which needs no dividers.',
       },
     ],
   },
@@ -6442,7 +6442,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     className: 'UiToast',
     file: 'libs/ui/patterns/src/lib/toast/toast.ts',
     purpose:
-      'A transient receipt docked at the bottom: one sentence saying what just happened, one action (undo) and a timed dismiss.',
+      'A transient receipt docked at the bottom: one sentence saying what just happened, at most one action (the way back) and a timed dismiss.',
     swiftUI: 'App pattern',
     aliases: ['snackbar', 'toast', 'undo bar', 'flash message', 'notification'],
     notThis:

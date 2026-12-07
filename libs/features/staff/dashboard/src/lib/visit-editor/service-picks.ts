@@ -1,6 +1,10 @@
 import type { ServiceId, ServiceVariantId } from '@core/primitives';
 
-/** What the service page ticks for one person: an option's key → how many of it. */
+/**
+ * What the service page ticks for one person: an option's key → how many
+ * seats of it the person holds; the page ticks a card when that is above
+ * zero.
+ */
 export type ServicePicks = ReadonlyMap<string, number>;
 
 /**
@@ -20,7 +24,8 @@ export function optionKeyOf(leg: {
 /**
  * WHAT A PERSON ALREADY HAS, as the page's ticks (owner, 2026-11-06: "it
  * should have pre-checked the service that is already applied") — each of
- * their seats counted by its option, so a cut booked twice opens at «2».
+ * their seats counted by its option, so a person's own services open
+ * ticked.
  */
 export function picksOf(
   legs: readonly {

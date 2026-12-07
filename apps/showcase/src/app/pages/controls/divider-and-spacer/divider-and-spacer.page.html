@@ -29,7 +29,8 @@
 
   <sc-demo scTitle="Horizontal divider">
     <ng-container scAbout>
-      The default orientation: a hairline between stacked rows.
+      The default orientation: a hairline between two pieces of content. The
+      rows of a list are <code>ui-list-group</code>, which needs none.
     </ng-container>
     <ui-stack uiSpacing="tight" uiAlignment="leading">
       <ui-card
@@ -41,9 +42,9 @@
         <ui-stack uiSpacing="regular" uiAlignment="stretch">
           <p uiText [uiFont]="'body'">Tuesday · 10:00</p>
           <ui-divider />
-          <p uiText [uiFont]="'body'">Wednesday · 14:30</p>
-          <ui-divider />
-          <p uiText [uiFont]="'body'">Friday · 09:15</p>
+          <p uiText [uiFont]="'callout'" uiForegroundStyle="secondary">
+            From €120
+          </p>
         </ui-stack>
       </ui-card>
       <p scCaption>uiOrientation=horizontal (default)</p>
@@ -68,51 +69,6 @@
         </p>
       </ui-stack>
       <p scCaption>uiOrientation=vertical</p>
-    </ui-stack>
-  </sc-demo>
-
-  <sc-demo scTitle="uiInset">
-    <ng-container scAbout>
-      The list-group hairline. A leading inset starts the divider where the
-      label column does, past the leading glyph (iOS grouped-list geometry).
-    </ng-container>
-    <ui-stack uiSpacing="tight" uiAlignment="leading">
-      <ui-card
-        uiPadding="comfortable"
-        uiTone="elevated"
-        uiFrame
-        [uiFrameWidth]="'24rem'"
-      >
-        <ui-stack uiSpacing="regular" uiAlignment="stretch">
-          <ui-stack
-            uiAxis="horizontal"
-            uiSpacing="regular"
-            uiAlignment="center"
-          >
-            <ui-icon uiName="account.reservations" uiScale="medium" />
-            <p uiText [uiFont]="'body'">Reservations</p>
-          </ui-stack>
-          <ui-divider [uiInset]="true" />
-          <ui-stack
-            uiAxis="horizontal"
-            uiSpacing="regular"
-            uiAlignment="center"
-          >
-            <ui-icon uiName="account.rewards" uiScale="medium" />
-            <p uiText [uiFont]="'body'">Rewards</p>
-          </ui-stack>
-          <ui-divider [uiInset]="true" />
-          <ui-stack
-            uiAxis="horizontal"
-            uiSpacing="regular"
-            uiAlignment="center"
-          >
-            <ui-icon uiName="prefs.language" uiScale="medium" />
-            <p uiText [uiFont]="'body'">Language</p>
-          </ui-stack>
-        </ui-stack>
-      </ui-card>
-      <p scCaption>uiOrientation=horizontal · uiInset</p>
     </ui-stack>
   </sc-demo>
 

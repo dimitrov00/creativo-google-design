@@ -239,7 +239,10 @@
      ≙ SwiftUI .hoverEffect(.highlight): THE one hover/press grammar for
      cards/rows/tiles — a state-layer overlay filling with currentColor at
      the theme alpha ladder. Surfaces never invent their own hover
-     treatments; ui-button/ui-chip carry per-variant tiers instead. */
+     treatments; ui-button/ui-chip carry per-variant tiers instead. A
+     lifting card (ui-card `plain`, `elevated`) hovers by its lift alone and
+     keeps this wash for press (owner, 2026-12-02); rows, tiles and muted or
+     accent cards keep the wash. */
   /* The press scale below eases on the fast tier, in and out, instead of
      snapping (2026-12-02, review F2): rows scaled in one frame while the
      card beside them eased. Zero specificity, so any element's own

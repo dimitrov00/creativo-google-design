@@ -1,12 +1,11 @@
 <sc-page scTitle="Phone Field">
   <ng-container scLede>
     <code>ui-phone-field</code> is the one genuinely composite field: a country
-    trigger (emoji flag and dial code) and a tel input in a single bordered
-    frame. <code>PhoneSystem.formatDraft</code> formats the national number as
-    you type and snaps to canonical on blur. The searchable country picker is an
-    anchored popover on regular widths or a bottom sheet on compact, and the
-    E.164-only <code>value</code> model is non-null only while the draft is
-    valid.
+    trigger (flag and dial code) and a tel input in a single bordered frame.
+    <code>PhoneSystem.formatDraft</code> formats the national number as you type
+    and snaps to canonical on blur. The searchable country picker is an anchored
+    popover on regular widths or a bottom sheet on compact, and the E.164-only
+    <code>value</code> model is non-null only while the draft is valid.
   </ng-container>
 
   <sc-anatomy
@@ -136,10 +135,9 @@
     scTitle="Country picker — popover & sheet"
   >
     <ng-container scAbout>
-      The trigger is an APG <code>combobox</code> showing the emoji flag
-      (regional-indicator pairs, <code>aria-hidden</code>; Windows falls back to
-      the ISO letters) before the dial code. The picker body is a search box and
-      a genuine <code>listbox</code> of flag-bearing
+      The trigger is an APG <code>combobox</code> showing the country's flag (a
+      squared SVG, <code>aria-hidden</code>) before the dial code. The picker
+      body is a search box and a genuine <code>listbox</code> of flag-bearing
       <code>role="option"</code> rows, traversed with
       <code>aria-activedescendant</code> (Down, Up, Home, End, type-ahead,
       Enter). It presents per viewport, resolved at open time: on regular widths
@@ -157,7 +155,7 @@
         [(country)]="pickerCountry"
         [(value)]="pickerValue"
         label="Phone number"
-        hint="Open the 🇧🇬 +359 trigger, search, pick — digits survive."
+        hint="Open the +359 trigger, search, pick — digits survive."
       />
       <p scCaption scLive>
         country={{ pickerCountry() ?? defaultCountry }} · value={{ pickerValue()

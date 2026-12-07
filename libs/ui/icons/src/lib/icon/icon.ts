@@ -51,13 +51,16 @@ export type UiIconScale = 'small' | 'medium' | 'large';
  *
  * Accessibility — decorative by default (`aria-hidden`), which is right for
  * a glyph beside a label. A glyph that IS the information takes `uiLabel`
- * and becomes `role="img"` with that name.
+ * and becomes `role="img"` with that name. A glyph that names the action
+ * leads its words (SwiftUI's `Label`) in buttons and rows; accessory glyphs
+ * trail: `field.popUp`, `field.expand`, `nav.disclosure`, `link.external`,
+ * and the `uiSpread` row's trailing glyph.
  *
  * Failure — a key that cannot resolve renders an empty em box stamped
  * `data-missing` (dashed in development) and is reported once through
  * `UI_ICON_REPORTER`; it never throws.
  *
- *   <ui-icon uiName="footer.arrow" />                          <!-- rides the text -->
+ *   <ui-icon uiName="link.external" />                         <!-- rides the text -->
  *   <ui-icon uiName="appointment.launch" uiScale="large" />    <!-- fixed 24px -->
  *   <ui-icon uiName="visit.noShow" uiLabel="Не дойде" />       <!-- announced -->
  *

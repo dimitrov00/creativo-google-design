@@ -47,7 +47,8 @@
      the row's `prominent` primary fill (list-row.css) by one class, so a
      prominent row in a group painted on-primary words on the segment grey
      — white on #f7f7f7. The variant's fill wins back; the segment's shape
-     stays. */
+     stays. A safety net only: a prominent row stays standalone
+     (list-group.ts, «Contract»; owner, 2026-12-03). */
   .ui-list-group > .ui-list-row[data-variant='prominent'],
   .ui-list-group > :not(.ui-list-row) > .ui-list-row[data-variant='prominent'] {
     background: var(--sys-color-primary);
@@ -180,22 +181,19 @@
    * popover list, so the search's card and the ＋ menu cannot drift apart.
    */
   /*
-   * A picker's segmented run keeps the surface UNDER it — the selected row's
-   * fill is a translucent accent mix, and over a bare popover it would show
-   * the photograph the sheet sits on straight through the selection.
-   *
-   * The surface's corners are the group's outer corners PLUS the rim, so the
+   * A picker's segmented run keeps a surface UNDER it: the popover's own
+   * material, so no row shows the photograph the sheet sits on. The
+   * surface's corners are the group's outer corners PLUS the rim, so the
    * two curves are concentric instead of two unrelated roundings, and the
    * fill steps down to the REGULAR material — the same glass ladder the
    * trigger that opened it is on (owner ruling 2026-07-31).
    */
   /*
-   * The segments go translucent in here. On a page a grouped list is opaque
-   * `surface-secondary` and that is right — it sits ON the background. Over a
-   * material popover it is not: the SELECTED row's fill is a translucent
-   * accent mix, so leaving its neighbours opaque made one row show the
-   * photograph through it and the rest read as solid blocks (owner ruling
-   * 2026-07-31). systemFill layers them all on the same glass.
+   * The unselected segments go translucent in here. On a page, a grouped
+   * list is opaque `surface-secondary`, which is right because it sits ON
+   * the background; over a material popover, systemFill lays the run on
+   * the same glass (owner ruling 2026-07-31). A selected segment keeps the
+   * group's selected fill: the accent mixed into the opaque segment grey.
    */
   [data-popover-surface] .ui-list-group > .ui-list-row:not([data-selected]),
   [data-popover-surface]

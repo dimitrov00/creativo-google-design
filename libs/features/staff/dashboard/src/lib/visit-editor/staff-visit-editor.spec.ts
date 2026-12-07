@@ -1445,9 +1445,9 @@ describe('StaffVisitEditor', () => {
 
       // Each service a COVER CARD, the search sheet's (owner, 2026-11-06):
       // the service's name under the cover and its variant beneath — no
-      // minutes, no price. The person's OWN services open ticked, each with
-      // its stepper (owner, 2026-11-06: "pre-checked the service that is
-      // already applied"), a tick each and never a count (owner,
+      // minutes, no price. The person's OWN services open ticked (owner,
+      // 2026-11-06: "pre-checked the service that is already applied"), a
+      // tick each and never a count (owner,
       // 2026-11-06); nothing has changed, so the dock's ✓ stays.
       const items = [...host.querySelectorAll(PICKS)];
       expect(items.length).toBe(CATALOGUE.length);

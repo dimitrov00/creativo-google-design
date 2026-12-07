@@ -3,9 +3,9 @@ import { Directive, input } from '@angular/core';
 /**
  * ≙ SwiftUI's `HierarchicalShapeStyle` ladder plus the semantic roles.
  * `tertiary` is the real third rung, not a synonym for `secondary`: it is
- * for content that is present but not currently actionable — a calendar day
- * with nothing free — which should not read as loudly as a caption that is
- * simply supporting text. `warning` is ink for a state's GLYPH (a no-show's
+ * the ink of marks (a glyph, a ring, a dash) and of the words of a disabled
+ * or inert control, such as a calendar day with nothing free (owner,
+ * 2026-12-03); every other quiet word is `secondary`. `warning` is ink for a state's GLYPH (a no-show's
  * mark beside its word): the word beside it keeps the primary ink.
  *
  * THE ACCENT LAW (2026-09-29): `accent` and `promo` paint the main accent,

@@ -74,20 +74,20 @@
     </ng-container>
     <ui-stack uiSpacing="comfortable" uiAlignment="center">
       <ui-segmented-control
-        [uiSegments]="shops"
-        [uiSelectedId]="shop()"
-        uiLabel="Shop"
+        [uiSegments]="scopes"
+        [uiSelectedId]="sizeScope()"
+        uiLabel="Scope"
         uiControlSize="small"
         class="segmented__wide"
-        (uiPicked)="shop.set($event)"
+        (uiPicked)="sizeScope.set($event)"
       />
       <ui-segmented-control
-        [uiSegments]="shops"
-        [uiSelectedId]="shop()"
-        uiLabel="Shop"
+        [uiSegments]="scopes"
+        [uiSelectedId]="sizeScope()"
+        uiLabel="Scope"
         uiControlSize="regular"
         class="segmented__wide"
-        (uiPicked)="shop.set($event)"
+        (uiPicked)="sizeScope.set($event)"
       />
     </ui-stack>
   </sc-demo>
@@ -97,16 +97,17 @@
       <code>uiMaterial="thick"</code> on the host frosts the control for riding
       over busy tiles: thick reads solid, and it is the material for maps. The
       track keeps only its quiet film over the material, the glass button's
-      recipe. Here it chooses among a map's shops, floating on the map.
+      recipe. Here it is the view pill of a map shown inside a sheet: it
+      switches map and list, never the shop.
     </ng-container>
     <div class="segmented__media">
       <ui-segmented-control
-        [uiSegments]="shops"
-        [uiSelectedId]="shop()"
-        uiLabel="Shop"
+        [uiSegments]="mapViews"
+        [uiSelectedId]="mapView()"
+        uiLabel="View"
         uiMaterial="thick"
         class="segmented__floating"
-        (uiPicked)="shop.set($event)"
+        (uiPicked)="mapView.set($event)"
       />
     </div>
   </sc-demo>
@@ -115,8 +116,8 @@
     <ng-container scAbout>
       Icon-only segments make the toolbar pill that toggles a view (map, list,
       grid). The words stay as each segment's accessible name. Drop the words
-      only for views, whose glyphs everyone knows; anything that needs naming,
-      like the shops above, keeps its words.
+      only for views, whose glyphs everyone knows; anything that needs naming
+      keeps its words.
     </ng-container>
     <ui-stack uiSpacing="comfortable" uiAlignment="center">
       <ui-segmented-control
@@ -138,7 +139,7 @@
       <ui-segmented-control
         [uiSegments]="mixed"
         [uiSelectedId]="mixedPick()"
-        uiLabel="Status"
+        uiLabel="Scope"
         class="segmented__wide"
         (uiPicked)="mixedPick.set($event)"
       />

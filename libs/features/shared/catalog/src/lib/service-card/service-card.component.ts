@@ -32,8 +32,9 @@ import {
  * stays a plain check — a "1" badge on a single selection is noise.
  *
  * ### Blocked ≠ disabled
- * A card that conflicts with something already chosen is dimmed and badged,
- * but stays FULLY INTERACTIVE. Disabling it would kill pointer events and
+ * A card that conflicts with something already chosen mutes — desaturated
+ * under a scrim, its captions in secondary ink, and the "does not combine"
+ * glyph in its ring — but stays FULLY INTERACTIVE. Disabling it would kill pointer events and
  * make the explanation unreachable, and a control that refuses input
  * without ever saying why is the defect this design exists to avoid — the
  * press opens the sheet, which names the blockers and offers to replace
@@ -93,9 +94,9 @@ export class ServiceCardComponent {
   /** How many lines of this service the active seat holds. 0 ⇒ unselected. */
   readonly uiSelectedCount = input(0);
 
-  /** Conflicts with something already chosen — dimmed and badged, still tappable. */
+  /** Conflicts with something already chosen: muted, with the glyph in its ring; still tappable. */
   readonly uiBlocked = input(false);
-  /** Short badge copy for the blocked state ("Conflicts"). */
+  /** The accessible name of the ring's "does not combine" glyph ("Conflicts"). */
   readonly uiBlockedLabel = input('');
 
   /** Onboarding's cap: dimmed AND inert, because the counter already explains it. */

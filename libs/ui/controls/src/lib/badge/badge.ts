@@ -44,6 +44,9 @@ export type UiBadgeProminence = 'decreased' | 'standard' | 'increased';
  * a date on a photo tile is a label, and a button look on it would be a
  * second, smaller target inside the tappable tile.
  *
+ * Two or more static capsules form a `ui-flow` list; a single badge stands
+ * alone.
+ *
  * @uiPurpose A small static capsule that states a status, tier or count; it is
  *   never pressed.
  * @uiSwiftUI none

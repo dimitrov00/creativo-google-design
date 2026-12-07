@@ -116,8 +116,16 @@ function isUndoLetter(event: KeyboardEvent): boolean {
  * one tap copies it, for the report the person writes. `''` = no line,
  * and the toast is exactly the one-line pill it always was.
  *
+ * ### A save with no way back
+ * A save that offers no undo still ends in a polite receipt: one sentence
+ * naming what was saved, no action, gone by itself. Owed (2026-12-07): two
+ * saves close their sheet with no receipt, the programs sheet's
+ * (`admin-programs.ts`, `save`) and the client profile's
+ * (`client-profile.ts`, the write before `requestClose()`).
+ *
  * @uiPurpose A transient receipt docked at the bottom: one sentence saying
- *   what just happened, one action (undo) and a timed dismiss.
+ *   what just happened, at most one action (the way back) and a timed
+ *   dismiss.
  * @uiSwiftUI none
  * @uiAliases snackbar, toast, undo bar, flash message, notification
  * @uiNotThis A message that stays in the page is `ui-notice`; a question
