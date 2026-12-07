@@ -22,6 +22,10 @@ const CONTROL_ROUTES = [
   'controls/sheet',
   'controls/card',
   'controls/charts',
+  'controls/segmented-control',
+  'controls/divider-and-spacer',
+  'controls/list-row',
+  'foundations/modifiers',
 ] as const;
 
 const THEMES = ['light', 'dark'] as const;
