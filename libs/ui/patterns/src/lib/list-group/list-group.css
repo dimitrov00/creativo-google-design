@@ -189,11 +189,12 @@
    * trigger that opened it is on (owner ruling 2026-07-31).
    */
   /*
-   * The unselected segments go translucent in here. On a page, a grouped
-   * list is opaque `surface-secondary`, which is right because it sits ON
-   * the background; over a material popover, systemFill lays the run on
-   * the same glass (owner ruling 2026-07-31). A selected segment keeps the
-   * group's selected fill: the accent mixed into the opaque segment grey.
+   * The segments go translucent in here. On a page, a grouped list is
+   * opaque `surface-secondary`, which is right because it sits ON the
+   * background; over a material popover, systemFill lays the run on the
+   * same glass (owner ruling 2026-07-31). Every segment, chosen or not,
+   * sits on that glass: a chosen one lays the selection wash over it (the
+   * rule below).
    */
   [data-popover-surface] .ui-list-group > .ui-list-row:not([data-selected]),
   [data-popover-surface]
@@ -201,6 +202,27 @@
     > :not(.ui-list-row)
     > .ui-list-row:not([data-selected]) {
     background: var(--sys-color-fill);
+  }
+
+  /*
+   * A SELECTED SEGMENT ON A POPOVER: the wash of the selected segment above,
+   * at its rung, laid over the row's own glass fill instead of the opaque
+   * segment grey (list-group.ts, «Contract»: every fill a group gives its
+   * rows has its own `[data-selected]` style). `color-mix()` mixes with
+   * premultiplied alpha, so this paints what the wash over the translucent
+   * fill paints. Only the background: the selected segment's prominent
+   * radius stays, and this out-ranks that rule by one attribute.
+   */
+  [data-popover-surface] .ui-list-group > .ui-list-row[data-selected],
+  [data-popover-surface]
+    .ui-list-group
+    > :not(.ui-list-row)
+    > .ui-list-row[data-selected] {
+    background: color-mix(
+      in srgb,
+      var(--sys-color-accent) var(--sys-alpha-segment-selected),
+      var(--sys-color-fill)
+    );
   }
 
   /*
