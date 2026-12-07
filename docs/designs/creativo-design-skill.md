@@ -2184,11 +2184,14 @@ of its files: `docs/accessibility-conventions.md` and
        `dist/.playwright/apps/web/playwright-report` folder that the other web
        configs share is left alone;
      - `workers: 1` and `retries: 0`;
-     - `timeout: 480_000` for each project's test, `globalTimeout: 1_560_000`
+     - `timeout: 240_000` for each project's test, `globalTimeout: 1_080_000`
        (it covers the global setup too) and `expect: { timeout: 15_000 }`.
-       PR 3's timings then set `timeout` to twice the slowest project test,
-       rounded up to the minute, and `globalTimeout` to twice `timeout` plus
-       ten minutes; item 20's hold limit follows them;
+       PR 3's timings set them: `timeout` is twice the slowest project test,
+       rounded up to the minute, and `globalTimeout` twice `timeout` plus ten
+       minutes; item 20's hold limit follows them. The slowest project test
+       of the eval round (2026-12-07) was `/admin/team` on the phone, at
+       1.9 min, so `timeout` is 4 min and `globalTimeout` 18 min (first set
+       at 480_000 and 1_560_000);
      - `use`: `timezoneId: 'Europe/Sofia'`; `serviceWorkers: 'block'` (the
        showcase's production build registers the Angular service worker, and
        the `csp-smoke` build has none); `actionTimeout: 15_000`;
@@ -3256,7 +3259,7 @@ of its files: `docs/accessibility-conventions.md` and
       fixed absolute path: `os.tmpdir()` follows `TMPDIR`, which on macOS is
       per user and can differ between sessions;
     - `--poll-ms=<n>`, by default 2000;
-    - `--hold-limit-ms=<n>`, by default 2_160_000: item 12's `globalTimeout`
+    - `--hold-limit-ms=<n>`, by default 1_680_000: item 12's `globalTimeout`
       plus ten minutes, recalibrated with it.
 
     The scripts pass only `--ports`; the spec passes its own folder and short

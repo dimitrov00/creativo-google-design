@@ -125,9 +125,11 @@ export default defineConfig({
   reporter: [['list']],
   workers: 1,
   retries: 0,
-  timeout: 480_000,
-  // Covers the global setup too.
-  globalTimeout: 1_560_000,
+  // Twice the slowest project test of PR 3's eval round (1.9 min, /admin/team
+  // on the phone), rounded up to the minute.
+  timeout: 240_000,
+  // Twice `timeout` plus ten minutes. Covers the global setup too.
+  globalTimeout: 1_080_000,
   expect: { timeout: 15_000 },
   metadata: { [METADATA_KEY]: designCheck },
   use: {

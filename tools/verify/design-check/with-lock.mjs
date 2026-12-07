@@ -56,8 +56,8 @@ import { setTimeout as sleep } from 'node:timers/promises';
 /** A fixed absolute path: `os.tmpdir()` follows `TMPDIR`, which on macOS is per user and can differ between sessions. */
 const DEFAULT_LOCK_DIR = '/tmp/creativo-design-check.lock';
 const DEFAULT_POLL_MS = 2_000;
-/** The design check's `globalTimeout` (26 min) plus ten minutes; recalibrated with it. */
-const DEFAULT_HOLD_LIMIT_MS = 2_160_000;
+/** The design check's `globalTimeout` (18 min) plus ten minutes; recalibrated with it. */
+const DEFAULT_HOLD_LIMIT_MS = 1_680_000;
 
 /** Nothing was checked: the lock was held too long, or a port was taken. */
 const NOT_RUN = 75;
