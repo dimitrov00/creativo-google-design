@@ -41,7 +41,7 @@ import type { ServiceCoverGrid, ServiceCoverTile } from './service-cover-grid';
               [uiCoverUrl]="tile.coverSrc"
               uiCaption="below"
               uiRatio="3 / 4"
-              [uiSelectedCount]="tile.checked ? 1 : 0"
+              [uiSelected]="tile.checked"
               [uiShowDetails]="false"
               uiSelectionIndicator="always"
               [attr.data-tile]="tile.id"

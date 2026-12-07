@@ -204,7 +204,7 @@
         [uiName]="content.text(service.name)"
         [uiMeta]="metaFor(service)"
         [uiCoverUrl]="service.coverSrc ?? null"
-        [uiSelectedCount]="selectedCountFor(service.id)"
+        [uiSelected]="holdsService(service.id)"
         [uiBlocked]="isBlocked(service.id)"
         [uiBlockedLabel]="t('booking.services.blockedBadge')"
         [uiShowDetails]="false"

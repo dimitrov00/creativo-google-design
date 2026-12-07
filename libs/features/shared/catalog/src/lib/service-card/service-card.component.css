@@ -25,9 +25,7 @@
 
      A true CIRCLE, not a capsule: it used to size itself to hold a multi-digit
      count, which made it visibly wider than tall for the glyph it actually
-     holds. One person cannot hold the same service twice any more, so the
-     count is never above one and the pill shape had nothing left to justify
-     it. */
+     holds. It holds a glyph, never a number: a seat holds a service once. */
   .cr-service-card__check {
     display: inline-flex;
     align-items: center;
@@ -36,7 +34,6 @@
     block-size: 1.75rem;
     padding: 0;
     font-size: 0.875rem;
-    font-variant-numeric: tabular-nums;
     border-radius: var(--control-radius-capsule);
     corner-shape: round;
     border: 2px solid rgb(255 255 255 / 85%);

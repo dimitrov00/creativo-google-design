@@ -409,7 +409,7 @@
               [uiName]="serviceName(service)"
               [uiMeta]="serviceMeta(service)"
               [uiCoverUrl]="serviceCoverUrl(service)"
-              [uiSelectedCount]="isServiceSelected(service.id) ? 1 : 0"
+              [uiSelected]="isServiceSelected(service.id)"
               [uiCapBlocked]="capReached() && !isServiceSelected(service.id)"
               [uiDetailsLabel]="t('onboarding.services.details', { name:
               serviceName(service) })"

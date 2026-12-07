@@ -4,7 +4,7 @@
   uiInteractive
   uiRadius="prominent"
   [disabled]="uiCapBlocked()"
-  [attr.aria-pressed]="uiShowDetails() ? uiSelectedCount() > 0 : null"
+  [attr.aria-pressed]="uiShowDetails() ? uiSelected() : null"
   [attr.data-testid]="'service-card-' + uiServiceId()"
   (click)="uiPressed.emit()"
 >
@@ -49,16 +49,14 @@
       <span
         uiOverlayTrailing
         class="cr-service-card__check"
-        [attr.data-selected]="uiSelectedCount() > 0 ? '' : null"
-        [attr.data-blocked]="uiBlocked() && uiSelectedCount() === 0 ? '' : null"
+        [attr.data-selected]="uiSelected() ? '' : null"
+        [attr.data-blocked]="uiBlocked() && !uiSelected() ? '' : null"
         [attr.aria-label]="uiBlocked() ? uiBlockedLabel() : null"
         [attr.role]="uiBlocked() ? 'img' : null"
         [attr.aria-hidden]="uiBlocked() ? null : 'true'"
       >
-        @if (uiBlocked() && uiSelectedCount() === 0) {
+        @if (uiBlocked() && !uiSelected()) {
           <ui-icon uiName="booking.blocked" />
-        } @else if (showCount()) {
-          {{ uiSelectedCount() }}
         } @else {
           <ui-icon uiName="checklist.done" />
         }

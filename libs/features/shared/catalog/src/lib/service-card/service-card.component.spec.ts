@@ -13,7 +13,7 @@ import { ServiceCardComponent } from './service-card.component';
       uiCoverUrl="/work/modern-cut.jpg"
       uiDetailsLabel="Детайли"
       uiBlockedLabel="Не се комбинира"
-      [uiSelectedCount]="selectedCount()"
+      [uiSelected]="selected()"
       [uiBlocked]="blocked()"
       [uiCapBlocked]="capBlocked()"
       [uiShowDetails]="showDetails()"
@@ -25,7 +25,7 @@ import { ServiceCardComponent } from './service-card.component';
   `,
 })
 class HostComponent {
-  readonly selectedCount = signal(0);
+  readonly selected = signal(false);
   readonly blocked = signal(false);
   readonly capBlocked = signal(false);
   readonly showDetails = signal(true);
@@ -89,7 +89,7 @@ describe('ServiceCardComponent', () => {
     expect(check).not.toBeNull();
     expect(check?.hasAttribute('data-selected')).toBe(false);
 
-    fixture.componentInstance.selectedCount.set(1);
+    fixture.componentInstance.selected.set(true);
     fixture.detectChanges();
     expect(
       host
@@ -101,19 +101,13 @@ describe('ServiceCardComponent', () => {
     ).toBe(true);
   });
 
-  it('shows a check at one selection and a COUNT past one', () => {
-    fixture.componentInstance.selectedCount.set(1);
+  it('a selected card shows the check and never a number', () => {
+    fixture.componentInstance.selected.set(true);
     fixture.detectChanges();
-    // A "1" badge on a single selection is noise.
-    expect(
-      host.querySelector('.cr-service-card__check ui-icon'),
-    ).not.toBeNull();
-
-    fixture.componentInstance.selectedCount.set(2);
-    fixture.detectChanges();
+    // A seat holds a service once: the plain check, no count.
     const check = host.querySelector('.cr-service-card__check');
-    expect(check?.textContent?.trim()).toBe('2');
-    expect(check?.querySelector('ui-icon')).toBeNull();
+    expect(check?.querySelector('ui-icon')).not.toBeNull();
+    expect(check?.textContent?.trim()).toBe('');
   });
 
   it('keeps the info pill a SIBLING of the select button (never nested)', () => {
