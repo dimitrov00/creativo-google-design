@@ -12,8 +12,8 @@
         The <code>a[uiCard]</code> and <code>button[uiCard]</code> forms bring
         native semantics with no hand-rolled ARIA. Use the button form when the
         card opens something in place, and pair either with
-        <code>[uiInteractive]="true"</code> for the shared hover and press
-        feedback.
+        <code>[uiInteractive]="true"</code> for the shared press feedback; a
+        lifting card hovers by its lift.
       </sc-practice>
       <sc-practice scLead="Keep controls out of a link or button card.">
         Nesting a control inside a button is invalid HTML. Use
@@ -109,7 +109,8 @@
   <sc-demo scTitle="Interactive & link card">
     <ng-container scAbout>
       <code>uiInteractive</code> opts the surface into the shared state-layer
-      grammar: hover tint, press scale. Put it on an element that takes focus —
+      grammar: a press tint and scale; on this lifting card, a lift on hover
+      instead of a tint. Put it on an element that takes focus —
       <code>button[uiCard]</code> for an action, never a bare
       <code>ui-card</code>, which Tab cannot reach. The
       <code>a[uiCard]</code> link card pairs it with a real

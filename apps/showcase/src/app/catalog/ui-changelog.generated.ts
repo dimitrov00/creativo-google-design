@@ -7,7 +7,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-01',
       subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-26',
@@ -29,7 +29,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-01',
       subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-26',
@@ -49,6 +49,10 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/async-image/async-image.ts': [
     {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
+    {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
@@ -60,6 +64,10 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/controls/src/lib/avatar/avatar.ts': [
+    {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
     {
       date: '2026-11-26',
       subject:
@@ -94,11 +102,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-07-31',
       subject: 'feat(booking): the /book flow, end to end',
     },
-    {
-      date: '2026-07-27',
-      subject:
-        'feat(ui): auth-flow DS pieces — phone field, date field, modal sheet, stepper, confetti',
-    },
   ],
   'libs/ui/controls/src/lib/avatar-group/avatar-group.ts': [
     {
@@ -127,17 +130,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   'libs/ui/controls/src/lib/choice-menu/choice-menu.ts': [
     {
       date: '2026-12-01',
-      subject: 'chore: merge main into feat/careers-redesign',
+      subject:
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-12-01',
       subject:
         "feat(ui): the rich text editor takes Notion's look — a bare page, tools over the selection and a «/» menu of blocks (#167)",
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
     },
     {
       date: '2026-11-26',
@@ -164,8 +163,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(analytics): page dots, larger pills, sectioned scope menu, list-fill cards',
     },
+    {
+      date: '2026-11-09',
+      subject:
+        'feat(analytics): the scope pill leads with a disc, and several shops read «Всички салони»',
+    },
   ],
   'libs/ui/controls/src/lib/choice-tiles/choice-tiles.ts': [
+    {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
     {
       date: '2026-11-26',
       subject:
@@ -194,6 +202,10 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/code-field/code-field.ts': [
     {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
+    {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
@@ -206,9 +218,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/count-stepper/count-stepper.ts': [
     {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
+    {
       date: '2026-12-01',
       subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-26',
@@ -233,9 +249,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/date-field/date-field.ts': [
     {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
+    {
       date: '2026-12-01',
       subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-26',
@@ -267,7 +287,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-01',
       subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-26',
@@ -294,7 +314,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-01',
       subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-26',
@@ -336,9 +356,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/map/map.ts': [
     {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
+    {
       date: '2026-12-01',
       subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-26',
@@ -369,10 +393,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
     },
-    {
-      date: '2026-07-31',
-      subject: 'feat(booking): the /book flow, end to end',
-    },
   ],
   'libs/ui/controls/src/lib/media-card/media-card.ts': [
     {
@@ -397,6 +417,10 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/controls/src/lib/modal-sheet/modal-sheet.ts': [
+    {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
     {
       date: '2026-11-26',
       subject:
@@ -431,17 +455,12 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(ui): the accent law and the client-card design language — one orange, words are ink',
     },
-    {
-      date: '2026-09-24',
-      subject:
-        'feat(ui): the icon and logo registry — inline SVG from a pinned Material revision, a manifest seam, lint guards; the ligature font is gone',
-    },
   ],
   'libs/ui/controls/src/lib/month-picker/month-picker.ts': [
     {
       date: '2026-12-01',
       subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-26',
@@ -480,13 +499,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/otp-field/otp-field.ts': [
     {
-      date: '2026-12-01',
-      subject: 'chore: merge main into feat/careers-redesign',
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
     },
     {
       date: '2026-12-01',
       subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-30',
@@ -533,9 +552,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/phone-field/phone-field.ts': [
     {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
+    {
       date: '2026-12-01',
       subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-26',
@@ -567,11 +590,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(phase-4a): every consumer on ecs-core, the wire flipped, the rules tightened',
     },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
-    },
   ],
   'libs/ui/controls/src/lib/progress-ring/progress-ring.ts': [
     {
@@ -592,9 +610,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/progress-view/progress-view.ts': [
     {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
+    {
       date: '2026-12-01',
       subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-26',
@@ -619,6 +641,10 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/rich-text-editor/rich-text-editor.ts': [
     {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
+    {
       date: '2026-12-01',
       subject:
         "feat(ui): the rich text editor takes Notion's look — a bare page, tools over the selection and a «/» menu of blocks (#167)",
@@ -636,9 +662,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/search-field/search-field.ts': [
     {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
+    {
       date: '2026-12-01',
       subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-26',
@@ -668,17 +698,16 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-05',
       subject: 'feat(search): search at the thumb, as iOS 26 Mail and Photos',
     },
-    {
-      date: '2026-11-05',
-      subject:
-        'feat(search): tokens keep their order, a half-built token shows its value slot',
-    },
   ],
   'libs/ui/controls/src/lib/segmented-control/segmented-control.ts': [
     {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
+    {
       date: '2026-12-01',
       subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-27',
@@ -710,11 +739,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
     },
-    {
-      date: '2026-11-09',
-      subject:
-        "fix(analytics): bars in their member's colour, no dot for nothing, «МАКС» whole",
-    },
   ],
   'libs/ui/controls/src/lib/skeleton/skeleton.ts': [
     {
@@ -732,7 +756,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-01',
       subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-26',
@@ -759,7 +783,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-01',
       subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-26',
@@ -786,7 +810,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-01',
       subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-26',
@@ -835,7 +859,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-01',
       subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-26',
@@ -873,9 +897,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/button/button.ts': [
     {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
+    {
       date: '2026-12-01',
       subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-26',
@@ -907,17 +935,12 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(ui): the accent law and the client-card design language — one orange, words are ink',
     },
-    {
-      date: '2026-09-24',
-      subject:
-        "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
-    },
   ],
   'libs/ui/controls/src/lib/chip/chip.ts': [
     {
       date: '2026-12-01',
       subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-26',
@@ -956,6 +979,10 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/person-tile/person-tile.ts': [
     {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
+    {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
@@ -973,9 +1000,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/switch/switch.ts': [
     {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
+    {
       date: '2026-12-01',
       subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-26',
@@ -989,6 +1020,10 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/controls/src/lib/text-field/text-field.ts': [
+    {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
     {
       date: '2026-11-26',
       subject:
@@ -1102,14 +1137,18 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/layout/src/lib/sheet/sheet.ts': [
     {
-      date: '2026-12-01',
-      subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
     },
     {
-      date: '2026-11-27',
+      date: '2026-12-01',
       subject:
-        'feat(admin): the optional link is a row that adds it, the «Активна» row says what off means, and a new item opens at its title',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
+    },
+    {
+      date: '2026-11-30',
+      subject:
+        "feat(admin): the programs sheet is in named sections, and a role's status is an «Active» switch (#154)",
     },
     {
       date: '2026-11-26',
@@ -1135,11 +1174,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-07-27',
       subject:
         'feat(ui): auth-flow DS pieces — phone field, date field, modal sheet, stepper, confetti',
-    },
-    {
-      date: '2026-07-23',
-      subject:
-        'feat(ui): SwiftUI 1:1 vocabulary + DS adoption across app pages and a spec-grade showcase',
     },
   ],
   'libs/ui/layout/src/lib/spacer/spacer.ts': [
@@ -1209,14 +1243,18 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/layout/src/lib/sheet/sheet-behavior.ts': [
     {
-      date: '2026-12-01',
-      subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
     },
     {
-      date: '2026-11-27',
+      date: '2026-12-01',
       subject:
-        'feat(admin): the optional link is a row that adds it, the «Активна» row says what off means, and a new item opens at its title',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
+    },
+    {
+      date: '2026-11-30',
+      subject:
+        "feat(admin): the programs sheet is in named sections, and a role's status is an «Active» switch (#154)",
     },
     {
       date: '2026-11-26',
@@ -1243,13 +1281,12 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(ui): auth-flow DS pieces — phone field, date field, modal sheet, stepper, confetti',
     },
-    {
-      date: '2026-07-23',
-      subject:
-        'feat(ui): SwiftUI 1:1 vocabulary + DS adoption across app pages and a spec-grade showcase',
-    },
   ],
   'libs/ui/patterns/src/lib/alert/alert.ts': [
+    {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
     {
       date: '2026-11-26',
       subject:
@@ -1270,7 +1307,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-01',
       subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-26',
@@ -1316,9 +1353,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/camera/camera-capture.ts': [
     {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
+    {
       date: '2026-12-01',
       subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-26',
@@ -1332,6 +1373,15 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/patterns/src/lib/card/card.ts': [
+    {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
+    {
+      date: '2026-12-02',
+      subject:
+        'fix(ui): cards lift without greying, and list rows press as one surface (#168)',
+    },
     {
       date: '2026-11-26',
       subject:
@@ -1362,27 +1412,21 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(ui): SwiftUI-parity primitive layer — icon registry, materials, sheet chrome, fixed icon ladder',
     },
-    {
-      date: '2026-07-22',
-      subject:
-        'fix(ui+marketing): exact button scale, one hover grammar, white on-media pills',
-    },
-    {
-      date: '2026-07-22',
-      subject:
-        'feat(marketing+ui): landing case-study backlog batch E (1/2) — sheets, cursor strip, motion/state/focus sweeps',
-    },
   ],
   'libs/ui/patterns/src/lib/check-list/check-list.ts': [
     {
-      date: '2026-12-01',
-      subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
     },
     {
-      date: '2026-11-27',
+      date: '2026-12-01',
       subject:
-        "feat(admin): the programs sheet is in named sections, a role's status is a switch, and check list rows wash edge to edge",
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
+    },
+    {
+      date: '2026-11-30',
+      subject:
+        "feat(admin): the programs sheet is in named sections, and a role's status is an «Active» switch (#154)",
     },
     {
       date: '2026-11-27',
@@ -1392,9 +1436,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/code-scanner/code-scanner.ts': [
     {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
+    {
       date: '2026-12-01',
       subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-26',
@@ -1411,7 +1459,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-01',
       subject:
-        'perf(ui): the confetti fetches gsap on demand, and every route is 72 kB lighter',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-26',
@@ -1470,9 +1518,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/date-tile/date-tile.ts': [
     {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
+    {
       date: '2026-12-01',
       subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-26',
@@ -1486,6 +1538,10 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/patterns/src/lib/detent-sheet/detent-sheet.ts': [
+    {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
     {
       date: '2026-11-26',
       subject:
@@ -1517,7 +1573,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-01',
       subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-26',
@@ -1536,9 +1592,18 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/list-group/list-group.ts': [
     {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
+    {
+      date: '2026-12-02',
+      subject:
+        'fix(ui): cards lift without greying, and list rows press as one surface (#168)',
+    },
+    {
       date: '2026-12-01',
       subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-27',
@@ -1564,22 +1629,21 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(ui): a switch, a fluid month grid, and a scrolling run of months',
     },
-    {
-      date: '2026-07-29',
-      subject:
-        'feat(landing): one-surface catalog sheet, media-card, richer home sections',
-    },
-    {
-      date: '2026-07-27',
-      subject:
-        'feat(ui): auth-flow DS pieces — phone field, date field, modal sheet, stepper, confetti',
-    },
   ],
   'libs/ui/patterns/src/lib/list-row/list-row.ts': [
     {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
+    {
+      date: '2026-12-02',
+      subject:
+        'fix(ui): cards lift without greying, and list rows press as one surface (#168)',
+    },
+    {
       date: '2026-12-01',
       subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-26',
@@ -1606,22 +1670,12 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         "fix(ui): a row's trailing mark takes the 20 rung its leading glyph does",
     },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
-    },
-    {
-      date: '2026-09-24',
-      subject:
-        "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
-    },
   ],
   'libs/ui/patterns/src/lib/mark-scale/mark-scale.ts': [
     {
       date: '2026-12-01',
       subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-26',
@@ -1648,6 +1702,10 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/medal/medal.ts': [
     {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
+    {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
@@ -1665,18 +1723,18 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/menu/menu.ts': [
     {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
+    {
       date: '2026-12-01',
-      subject: 'chore: merge main into feat/careers-redesign',
+      subject:
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-12-01',
       subject:
         "feat(ui): the rich text editor takes Notion's look — a bare page, tools over the selection and a «/» menu of blocks (#167)",
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
     },
     {
       date: '2026-11-26',
@@ -1707,7 +1765,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-01',
       subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-26',
@@ -1725,6 +1783,10 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/patterns/src/lib/notice/notice.ts': [
+    {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
     {
       date: '2026-11-26',
       subject:
@@ -1747,6 +1809,10 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/patterns/src/lib/coupon-card/occasion-band.ts': [
+    {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
     {
       date: '2026-11-26',
       subject:
@@ -1814,9 +1880,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/pass-card/pass-card.ts': [
     {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
+    {
       date: '2026-12-01',
       subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-26',
@@ -1843,6 +1913,10 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/quick-actions/quick-actions.ts': [
     {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
+    {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
@@ -1857,7 +1931,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-01',
       subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-26',
@@ -1889,7 +1963,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-01',
       subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-26',
@@ -1925,6 +1999,10 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/rich-text/rich-text.ts': [
     {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
+    {
       date: '2026-11-30',
       subject:
         "feat(programs): staff put pictures in a role's description (#159)",
@@ -1939,7 +2017,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-01',
       subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-26',
@@ -1980,7 +2058,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-01',
       subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-26',
@@ -2062,6 +2140,10 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/sheet-headline/sheet-headline.ts': [
     {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
+    {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
@@ -2103,7 +2185,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-01',
       subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-26',
@@ -2120,7 +2202,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-01',
       subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-26',
@@ -2135,9 +2217,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/swipe-actions/swipe-actions.ts': [
     {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
+    {
       date: '2026-12-01',
       subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-27',
@@ -2149,7 +2235,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-01',
       subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-26',
@@ -2188,6 +2274,10 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/patterns/src/lib/coupon-card/coupon-card.ts': [
+    {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
     {
       date: '2026-11-26',
       subject:
@@ -2833,7 +2923,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-01',
       subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-26',
@@ -2872,6 +2962,10 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/charts/src/lib/heatmap/heatmap.ts': [
     {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
+    {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
@@ -2889,9 +2983,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/charts/src/lib/line-chart/line-chart.ts': [
     {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
+    {
       date: '2026-12-01',
       subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-26',
@@ -2921,17 +3019,12 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-09',
       subject: "feat(analytics): «Салони» — how the shop's locations compete",
     },
-    {
-      date: '2026-11-09',
-      subject:
-        'feat(analytics): read the line with a finger, new clients, and a calmer takings chart',
-    },
   ],
   'libs/ui/charts/src/lib/radar/radar.ts': [
     {
       date: '2026-12-01',
       subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-26',
@@ -2957,7 +3050,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-01',
       subject:
-        'fix(ui): an accessibility pass over the design system: 44-point targets, keyboard calendars, a sheet that keeps Tab, toasts that are heard',
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
     {
       date: '2026-11-26',

@@ -46,9 +46,10 @@ export interface UiSegment {
  * control everywhere (owner, 2026-11-26: fully rounded, like the buttons
  * beside it) — there is no squarer variant to pick by mistake, and no
  * hairlines: the pill is the only mark. For two to five short, mutually exclusive
- * answers that are all worth seeing at once — a map's shops, a list's
- * scope. More than that, or anything with a second line, is
- * `ui-choice-tiles`; a long list is `ui-choice-menu`.
+ * answers that are all worth seeing at once — a view of a map shown inside
+ * a sheet (the icon-only map | list pill), a list's scope. More than that,
+ * or anything with a second line, is `ui-choice-tiles`; a long list is
+ * `ui-choice-menu`.
  *
  * The control is sized by its surroundings — it hugs its segments unless a
  * consumer stretches it. `uiMaterial` on the host frosts it for riding
@@ -64,7 +65,10 @@ export interface UiSegment {
  * @uiAliases segmented, tabs, view toggle, toggle group, switcher, button
  *   group
  * @uiNotThis Options with a second line are `ui-choice-tiles`; a long list is
- *   `ui-choice-menu`.
+ *   `ui-choice-menu`. Never the items themselves (shops, people: rows or
+ *   tiles), a filter (`ui-choice-menu` or a `uiChip`) or a direction (two
+ *   rows). Picking a place on a full screen is `ui-map` behind
+ *   `ui-detent-sheet`, with no map | list toggle.
  */
 @Component({
   selector: 'ui-segmented-control',

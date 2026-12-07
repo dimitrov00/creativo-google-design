@@ -22,5 +22,5 @@
 .segmented__floating {
   position: absolute;
   inset-block-start: var(--sys-space-compact);
-  inset-inline: var(--sys-space-compact);
+  inset-inline-end: var(--sys-space-compact);
 }

@@ -49,9 +49,11 @@
     background: var(--sys-color-surface-elevated);
   }
 
-  /* State layer + press scale come from the shared [data-interactive]
-     grammar (libs/ui/modifiers modifiers.css) — the card adds only its
-     elevation lift. */
+  /* The press's state layer and scale come from the shared
+     [data-interactive] grammar (libs/ui/modifiers modifiers.css); the card
+     adds its elevation lift. A lifting card (`plain`, `elevated`) hovers by
+     its lift alone and keeps the shared wash for press (owner, 2026-12-02);
+     rows, tiles and muted or accent cards keep the wash. */
   .ui-card[data-interactive] {
     transition:
       box-shadow var(--sys-motion-duration-regular)

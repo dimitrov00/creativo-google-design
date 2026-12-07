@@ -1893,6 +1893,13 @@ same question at two zoom levels, and the sheet's height is how the user says
 which one they are thinking with. A segmented control would make them pick a
 tool before answering.
 
+_Scope: this holds for a step whose whole job is to pick a place, as this
+location step's is (owner, 2026-07-30). A map shown inline in a sheet, beside
+other questions, is another case: the visit sheet's «Салон» row floats an
+icon-only map | list `ui-segmented-control` over its map, which switches the
+view and never the shop (owner, 2026-09-18;
+[staff-visit-editor-design.md](./staff-visit-editor-design.md), Pass 26)._
+
 Two DS pieces came out of this:
 
 - **`ui-detent-sheet`** — ≙ `.presentationDetents([.medium, .large])` with

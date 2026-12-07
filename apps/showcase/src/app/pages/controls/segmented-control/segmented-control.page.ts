@@ -62,12 +62,13 @@ export class SegmentedControlPage {
     { id: 'month', label: 'Month' },
   ];
   protected readonly scope = signal('week');
+  protected readonly sizeScope = signal('week');
 
-  protected readonly shops: readonly UiSegment[] = [
-    { id: 'center', label: 'Creativo · Center' },
-    { id: 'mladost', label: 'Creativo · Mladost' },
+  protected readonly mapViews: readonly UiSegment[] = [
+    { id: 'map', label: 'Map', icon: 'view.map', iconOnly: true },
+    { id: 'list', label: 'List', icon: 'view.list', iconOnly: true },
   ];
-  protected readonly shop = signal('center');
+  protected readonly mapView = signal('map');
 
   protected readonly views: readonly UiSegment[] = [
     { id: 'map', label: 'Map', icon: 'view.map', iconOnly: true },
@@ -77,9 +78,9 @@ export class SegmentedControlPage {
   protected readonly view = signal('map');
 
   protected readonly mixed: readonly UiSegment[] = [
-    { id: 'all', label: 'All' },
-    { id: 'open', label: 'Open' },
-    { id: 'closed', label: 'Closed', disabled: true },
+    { id: 'day', label: 'Day' },
+    { id: 'week', label: 'Week' },
+    { id: 'month', label: 'Month', disabled: true },
   ];
   protected readonly mixedPick = signal<string | null>(null);
 }

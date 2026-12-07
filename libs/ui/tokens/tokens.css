@@ -301,15 +301,21 @@
        forward from the landing modal sheet verbatim. */
     --sys-elevation-floating: 0 2rem 7rem rgb(0 0 0 / 0.45);
 
-    /* ── Motion (v2: 200ms default / 150 fast / 300 medium) ── */
+    /* ── Motion durations, for what changes in place ──
+       `instant`, `regular` and `deliberate`, with the ease curves, time what
+       changes in place: a colour, an opacity, a shadow, a corner's radius, a
+       stroke drawn (`instant` or `regular`; `deliberate` for a reset), and a
+       fold's row height (at most `deliberate`). Something appearing fades in
+       on `deliberate` and fades out on `regular`; a menu fades on `instant`
+       both ways, and a sheet's fade and any scrim ride `regular` both ways.
+       Any movement rides the matching spring. */
     --sys-motion-duration-instant: 150ms;
     --sys-motion-duration-regular: 200ms;
     --sys-motion-duration-deliberate: 300ms;
-    /* Marketing-scale tiers (Phase 6 §1.4 landing) — cinematic reveals run
-       longer than any control transition needs, so the control-motion scale
-       stops at `deliberate` and these three extend it rather than
-       stretching that scale's meaning. Values carry forward the retired
-       `--cr-*` token set's slower/slowest/cinematic tiers verbatim. */
+    /* `slow`, `slowest` and `cinematic` are for marketing-scale reveals
+       only: a landing section or a set piece, never a control. Values carry
+       forward the retired `--cr-*` token set's slower/slowest/cinematic tiers
+       verbatim. */
     --sys-motion-duration-slow: 480ms;
     --sys-motion-duration-slowest: 650ms;
     --sys-motion-duration-cinematic: 900ms;
@@ -318,18 +324,23 @@
     /* Cinematic entrance curve (v2 landing-hero) — long settle, no bounce. */
     --sys-motion-ease-entrance: cubic-bezier(0.16, 1, 0.3, 1);
 
-    /* ── Springs (SwiftUI's presets, for parts that MOVE) ──
+    /* ── Springs (SwiftUI's presets, for whatever moves or resizes) ──
        `.smooth` (0.5 s, no bounce) and `.snappy` (0.5 s, bounce 0.15) as
        the spring equation sampled into `linear()`. SwiftUI's 0.5 s is when
        the motion reads as done; the duration here is when the spring comes
        to rest, so the curve keeps the spring's real speed (half the travel
        is covered in about 150 ms). Use the pair as one value —
        `transition: translate var(--sys-motion-spring-snappy)` — the parts
-       exist for script. Colour and opacity keep the ease curves above.
+       exist for script.
        Hand-written, and checked: `src/lib/spring.spec.ts` recomputes both
        from `src/lib/spring.ts` and fails when a number here differs.
-       TRIAL (owner, 2026-11-25): on the segmented thumb only until judged
-       on a phone. */
+       Whatever moves or resizes uses `--sys-motion-spring-snappy` or
+       `--sys-motion-spring-smooth`; what changes in place (a colour, an
+       opacity, a shadow, a corner's radius, a stroke drawn) keeps the
+       `--sys-motion-duration-*` and `--sys-motion-ease-*` tokens (owner,
+       2026-12-02). Jobs, exceptions and the parts still owed:
+       docs/styling-conventions.md § Tokens are the only source of design
+       values, «Motion by job». */
     --sys-motion-spring-smooth-duration: 740ms;
     --sys-motion-spring-smooth-easing: linear(
       0,

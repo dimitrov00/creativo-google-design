@@ -31,6 +31,21 @@ export type ModalSheetScrollEvent = UiSheetScrollEvent;
  * The modal sheet every consumer shares: the DS sheet primitives (`ui-sheet`,
  * `ui-sheet-header`) behind one landing-facing API.
  *
+ * A sheet whose open, measured by the design check with the CPU slowed 4×
+ * on a production build, shows an animation frame over 50 ms builds in
+ * stages. The tap's frame builds the chrome and the dock; the first screen
+ * comes two frames later, and the rows under the dock two frames after
+ * that, so the slide starts at once and stays on the compositor. The stage
+ * only climbs, and the sheet is the fixed-height kind, not fitted.
+ *
+ * The helpers are `SHEET_STAGED` and `climbStages`, in
+ * `libs/features/staff/dashboard/src/lib/staged-render.ts`. No entry point
+ * of that library exports them, and a design-system element cannot import a
+ * feature, so today only the staff dashboard stages a sheet. They move to
+ * `libs/ui/layout` when a second feature needs staging
+ * (`docs/designs/staff-analytics.md`, its «Performance» bullet: the
+ * analytics screen, if its open misses the frame budget).
+ *
  * @uiPurpose The modal sheet shell: a surface that rises over the page with a
  *   grabber, a collapsing title and a close control, around content the
  *   consumer projects.

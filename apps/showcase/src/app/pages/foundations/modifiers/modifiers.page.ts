@@ -101,7 +101,7 @@ interface InkSample {
 const INKS: Readonly<Record<UiForegroundStyle, InkSample>> = {
   primary: { words: 'Haircut', icon: null, display: false },
   secondary: { words: 'Haircut', icon: null, display: false },
-  tertiary: { words: 'Haircut', icon: null, display: false },
+  tertiary: { words: 'Haircut', icon: 'service.placeholder', display: false },
   // The orange belongs to the glyph; the word beside it stays ink.
   accent: { words: 'Gold', icon: 'loyalty.tier', display: false },
   destructive: {

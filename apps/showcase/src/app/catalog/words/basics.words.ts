@@ -144,8 +144,8 @@ export const BASICS_WORDS: readonly WordPair[] = [
     "Prefilled from value='+359888123456'.",
   ],
   [
-    'Отвори 🇧🇬 +359, потърси, избери — цифрите остават.',
-    'Open the 🇧🇬 +359 trigger, search, pick — digits survive.',
+    'Отвори +359, потърси, избери — цифрите остават.',
+    'Open the +359 trigger, search, pick — digits survive.',
   ],
   ['Опитай да поставиш: 08 88-12 34 56', 'Try pasting: 08 88-12 34 56'],
 

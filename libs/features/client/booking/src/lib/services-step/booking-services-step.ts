@@ -119,9 +119,10 @@ const SEAT_MENU_GUTTER = 16;
  * `selectabilityFor` is asked per candidate against the ACTIVE SEAT's lines
  * only — conflicts are scoped to one person, so a Father & Son bundle stays
  * legal when two guests each hold one of the conflicting services. A
- * blocked card dims and badges (the discrete half) but stays pressable, and
- * the sheet it opens names the blockers and offers to replace them (the
- * on-tap half). A disabled card would make its own explanation unreachable.
+ * blocked card mutes, with the glyph in its ring (the discrete half), but
+ * stays pressable, and the sheet it opens names the blockers and offers to
+ * replace them (the on-tap half). A disabled card would make its own
+ * explanation unreachable.
  */
 @Component({
   selector: 'lib-booking-services-step',

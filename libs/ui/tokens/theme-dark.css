@@ -102,15 +102,13 @@
 
     /* ── Identity tones — WHOSE chair, never what state ────────────────
        Five slots a schedule assigns to barbers so a mixed run can be read
-       without parsing a name. Chroma is capped at OKLCH .08–.12, roughly
-       half the accent's .184, so a mark reads as identity and never as a
-       second brand beside the one sanctioned accent. None enters the
-       accent's warm Lab sector (h 25–95), so no barber can be mistaken for
-       "next", "live" or the now line — those are the accent's alone.
-       Lightness is deliberately NOT the separator: that channel carries
-       "this hour has gone". Non-text marks, so the rule relied on is
-       SC 1.4.11 (3:1); every tone clears 5.5:1 on its theme's card surface
-       anyway, which is headroom rather than licence to tint type. */
+       without parsing a name: the chairs' colours (owner, 2026-11-09). A
+       tone is a shape — a mark, a rail, a chart series — never a word, a
+       state or "look here", which stay the accent's alone
+       (docs/styling-conventions.md, «The accent law», rule 1). Lightness is
+       deliberately NOT the separator: that channel carries "this hour has
+       gone". Non-text marks, so the rule relied on is SC 1.4.11 (3:1); the
+       measured ratios are below. */
     /* ── IDENTITY — Apple's calendar palette ────────────────────────
        System blue, green, purple, teal and pink: the colours Apple Calendar
        actually assigns, not a neon set. Restraint is the point — these are

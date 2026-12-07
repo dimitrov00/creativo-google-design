@@ -47,8 +47,9 @@
         <code>destructive</code> is bad news in ink, such as a refused code or a
         field's error, and <code>success</code> is good news in ink and never a
         fill. <code>warning</code> inks a state's glyph while the word beside it
-        keeps the primary ink. <code>tertiary</code> is for content that is
-        present but cannot be acted on now, not a second <code>secondary</code>.
+        keeps the primary ink. <code>tertiary</code> inks marks, and the words
+        of a disabled or inert control such as a day with nothing free; every
+        other quiet word is <code>secondary</code>.
       </sc-practice>
       <sc-practice
         scLead="Align wrapped lines with the text, and boxes with the stack."
@@ -182,13 +183,13 @@
   <sc-demo scTitle="Ink">
     <ng-container scAbout>
       <code>uiForegroundStyle</code> sets the ink of text and of glyphs. Each
-      style is drawn here the way it may be worn: the three rungs of the
-      hierarchy and the news styles on words, <code>accent</code> and
-      <code>warning</code> on a glyph beside a word that stays ink, and
-      <code>promo</code> on a display figure. Unset, the directive writes
-      nothing and the element inherits its ink. Said out loud,
-      <code>primary</code> takes the ink back, so a fact inside a quiet line
-      reads as ink. The colours are specified on the
+      style is drawn here the way it may be worn: <code>primary</code>,
+      <code>secondary</code> and the news styles on words;
+      <code>tertiary</code>, <code>accent</code> and <code>warning</code> on a
+      glyph beside a word that stays ink; and <code>promo</code> on a display
+      figure. Unset, the directive writes nothing and the element inherits its
+      ink. Said out loud, <code>primary</code> takes the ink back, so a fact
+      inside a quiet line reads as ink. The colours are specified on the
       <a routerLink="/foundations/color">Colour</a> page.
     </ng-container>
     <sc-figures>

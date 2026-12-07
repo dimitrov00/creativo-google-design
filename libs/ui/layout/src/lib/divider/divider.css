@@ -14,8 +14,8 @@
     align-self: stretch;
   }
 
-  /* Inset — leading margin for list-row groups, so the hairline starts
-     where the row's label column does (past a leading glyph/avatar).
+  /* Inset — leading margin past a glyph, so the hairline starts where the
+     words do (past a leading glyph/avatar).
      Sanctioned internal contract: the divider's documented self-inset
      behavior (uiInset), a shape change on the hairline itself — not
      sibling spacing a consumer should own. */

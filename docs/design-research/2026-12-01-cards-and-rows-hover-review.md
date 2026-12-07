@@ -66,7 +66,8 @@ and every row and card has a text label that identifies it.
   behave the same way for similar elements.
 - **Touch has its own press state.** `:active` is not gated behind
   `(hover: hover)`, so a tap shows the press even on a phone. Hover stays
-  gated, so it does not stick after a tap.
+  gated, so it does not stick after a tap. On iOS Safari the press shows only
+  once the document has a `touchstart` listener (F3's correction).
 - **Reduced Motion is respected.** Under `prefers-reduced-motion` the press
   scale is turned off and the grouped corner morph is turned off. The colour
   fades remain, which is what the HIG asks for: replace movement with fades.
@@ -176,6 +177,11 @@ only for as long as the finger is down. The memory record for mobile press
 parity shows the owner already reported taps that felt as if nothing
 happened (2026-07-24). The cause then was a WebKit quirk that has since been
 fixed, but a faint press makes the same complaint easier to trigger.
+
+**Correction (2026-12-03):** the WebKit quirk was not fixed. iOS Safari
+applies `:active` reliably only when the document has a `touchstart` listener,
+and neither app registers one today (`apps/web/src/app/app.ts`,
+`apps/showcase/src/app/app.ts`).
 
 **Comparison.** UIKit's default selected-row grey in light mode is darker
 than 9% black. This needs confirming against a real iPhone Settings row

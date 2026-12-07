@@ -15,9 +15,14 @@ import { UiProgressView } from '../progress-view/progress-view';
  * ≙ SwiftUI `.buttonStyle(_:)` — the exact SwiftUI vocabulary:
  * `borderedProminent` (filled primary), `bordered` (the soft tinted fill —
  * what iOS renders for `.bordered`), `plain` (quiet label), `glass`
- * (iOS 26 Liquid Glass chrome over media). `strokedBorder` is the one
- * house extension (SwiftUI has no outline style; named from
- * `Shape.strokeBorder`).
+ * (the translucent chrome for icon buttons on bars; its hover and press
+ * tint mixes into the material. With `uiOnMedia` it is the white glass film
+ * that a small icon button keeps over a photo or a video. That film is the
+ * ruled exception to "solid over photos and maps", which governs surfaces
+ * (owner, 2026-12-03)). `strokedBorder` is the one house extension (SwiftUI
+ * has no outline style; named from `Shape.strokeBorder`). `strokedBorder`'s
+ * outline is clearly visible: `currentColor` at 28%, never the separator
+ * hairline.
  */
 export type UiButtonStyle =
   'borderedProminent' | 'bordered' | 'strokedBorder' | 'plain' | 'glass';

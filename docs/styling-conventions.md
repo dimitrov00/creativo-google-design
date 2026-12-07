@@ -46,17 +46,23 @@ SwiftUI-parity rulings). Exceptions belong in
 - Design-system classes, selectors and knobs are `ui`-prefixed
   (`ui-button`, `button[uiButton]`, `[uiText]`, `--ui-avatar-ink`); tokens are
   `--sys-*`, with the `--control-*` family (sizes, radii, insets) beside them
-  in `tokens.css`. Feature components are `lib-*` (the older marketing pages
-  still carry the apps' own `cr-` prefix, as `cr-root` and the showcase
-  pages do; the showcase scaffold is `sc-`). Feature and app section classes
-  are unprefixed BEM blocks (`hero`, `location-card`) — features and apps are
-  leaves; nothing imports them. Do not abbreviate block names
-  (`work-gallery__card`, not `wg-card`).
+  in `tokens.css`. Feature components are `lib-*`, except three folders that
+  keep the apps' own `cr-` prefix: the older marketing pages
+  (`libs/features/marketing/*`), the site shell
+  (`libs/features/shared/shell`: `cr-site-header`, `cr-account-menu`, …) and
+  the shared catalogue (`libs/features/shared/catalog`: `cr-service-card`,
+  …). `cr-root` and the showcase pages keep it too; the showcase scaffold is
+  `sc-`. Feature and app section classes are unprefixed BEM blocks (`hero`,
+  `location-card`): emulated encapsulation scopes them. A shared feature
+  part (`libs/features/shared/*`, such as `lib-visit-row`) is imported by
+  other features, which is the reuse «Design system first» asks for. Do not
+  abbreviate block names (`work-gallery__card`, not `wg-card`).
 - Token names follow SwiftUI-style semantic scales
   (`none/tight/compact/regular/comfortable/loose/spacious`,
   `caption/…/largeTitle`, `small/regular/large`, `thin/regular/thick`), never
   `sm/md/lg` or bare numbers. Numbered names exist only where SwiftUI has
-  them (`title2`/`title3`).
+  them (`title2`/`title3`), and for the five identity slots
+  `--sys-identity-0..4`, which are the number a chair is given, not a scale.
 - A token name must encode its usage contract:
   `--sys-color-secondary-label-on-fill` is the quiet word _on a fill_ and
   never text on a bare surface; `--sys-elevation-raised-drop` is only ever
@@ -82,11 +88,18 @@ SwiftUI-parity rulings). Exceptions belong in
 tabular-nums` on every element because the `font` shorthand resets it. An
   unlayered feature sheet that writes its own `font:` shorthand says
   `font-variant-numeric: tabular-nums` after it.
-- **Color:** only `--sys-color-*` semantic tokens (plus `currentColor` /
-  `transparent` / `inherit`). No hex, `rgb()`, or ad-hoc `color-mix()`
-  emphasis blends in feature CSS — quiet text is
-  `secondary-label`/`tertiary-label` (on a fill:
-  `secondary-label-on-fill`), a tone wash is the tone at `--sys-alpha-tint`,
+- **Cyrillic falls back to Onest.** DM Sans ships Latin only, so
+  `--sys-font-family-text` lists Onest after it: a Bulgarian word's letters
+  come from Onest, never from whatever face the device calls `system-ui`
+  (`tokens.css`, found in review on 2026-12-01).
+- **Color:** only `--sys-color-*` semantic tokens and, for a chair's colour,
+  the five `--sys-identity-0..4` tones (see «The accent law» below), plus
+  `currentColor` / `transparent` / `inherit`. No hex, `rgb()`, or ad-hoc
+  `color-mix()` emphasis blends in feature CSS — quiet words are
+  `secondary-label` (on a fill: `secondary-label-on-fill`);
+  `tertiary-label` is the ink of marks (a glyph, a ring, a dash) and of the
+  words of a disabled or inert control, such as a day with nothing free
+  (owner, 2026-12-03); a tone wash is the tone at `--sys-alpha-tint`,
   a field is `--sys-color-fill`, hover and press are `--sys-state-layer-*`,
   scrims are `--sys-color-scrim` / `--sys-color-media-scrim`. App-level and
   component custom properties are fine, but must resolve to a `--sys-*` token
@@ -94,9 +107,16 @@ tabular-nums` on every element because the `font` shorthand resets it. An
 - **The accent law** ([client card revision 3](./design-research/client-card-revision-3.md)
   §1; guarded by `libs/ui/tokens/src/lib/accent-rule.spec.ts` and
   `accent-label.spec.ts`): _one orange; colour is a shape, words are ink._
-  1. Everything seen as colour — a fill, a wash, a ring, a track, a dot, a
-     disc, a glyph — is `--sys-color-accent` (#f26b22), the same value in
-     both themes. There is no darker or lighter cut of it.
+  1. Apart from a chair's identity tone (below), everything seen as colour —
+     a fill, a wash, a ring, a track, a dot, a disc, a glyph — is
+     `--sys-color-accent` (#f26b22), the same value in both themes; there is
+     no darker or lighter cut of the accent.
+     - The identity tones `--sys-identity-0..4` (Apple Calendar's blue,
+       green, purple, teal and pink, each with a light and a dark value) are
+       the chairs' colours (owner, 2026-11-09). They show whose chair it is
+       (the schedule's marks, a person's chart series), never a state and
+       never "look here". They are shapes, never words (rule 2 still holds),
+       and identity blue is not the retired brand blue.
   2. Words are ink: primary, or secondary where they are quiet. A small word
      is never tinted; when it has to feel orange it gets an orange _thing_ —
      a glyph or dot before it, a wash capsule behind it, an accent underline
@@ -104,34 +124,69 @@ tabular-nums` on every element because the `font` shorthand resets it. An
   3. A **display figure** (≥ 24 px, or ≥ 18.66 px at weight ≥ 700) may itself
      be the accent: on a white or elevated surface in light, on any opaque
      surface in dark — never on a grey segment, a fill or a wash.
-  4. On the solid accent: white marks and white display figures only.
+  4. On the solid accent: white marks and white display figures only. A date
+     picker (`ui-date-badge`) draws the chosen day as a solid orange disc
+     with a white 20/700 number. The one small figure on the solid accent is
+     the staff week strip's shown today: the strip copies the Calendar app's
+     week header, a different control, so it keeps a dark foreground disc
+     for the shown day and turns it orange only when that day is today,
+     whose 13 px numeral takes the near-black `--sys-color-on-accent-ink`
+     (6.16:1; `accent-label.spec.ts` holds its one reader).
   5. At most one solid-orange object taller than 52 per page; marks of 52
      or smaller as often as the page needs.
-- **Fills and materials:** a field paints the translucent
-  `--sys-color-fill` (≙ `.systemFill`), never an opaque surface colour, so it
-  reads one step lifted on any ground. `uiMaterial` (`thin`/`regular`/`thick`
-  glass) is chrome only — sheets, toolbars, bars over media — never a field
-  or a card.
+- **Fills and materials:** a field, a chip, a segmented control's track and
+  the search field's frame paint the translucent `--sys-color-fill`
+  (≙ `.systemFill`), never an opaque surface colour, so they read one step
+  lifted on any ground; a bordered button's fill, its accent wash, is
+  translucent too. In a bar that content scrolls under, these fill controls
+  frost over the bar's backdrop (`--ui-control-backdrop`, `modifiers.css`).
+  `uiMaterial` is chrome:
+  sheets, floating panels and the controls that ride over content, never a
+  field, and never a card in the page's own flow. A bar carries none; its
+  controls carry their own. `thin` and `regular` are translucent glass;
+  `thick` is near-solid (92%) and is the material of a sheet or a panel over
+  photos and maps, and a card that floats over a photo or a map is a panel.
+  An icon button on a bar is glass (`uiButtonStyle="glass"`, or `uiMaterial`
+  on a quiet button), and its hover and press tint mixes into the material,
+  never replaces it. A small icon button over media keeps the on-media glass
+  film (`uiOnMedia`; `button.css`, «ON MEDIA»), as the photo viewer's close
+  button and the site header over the hero do (owner, 2026-12-03).
+  Owed (2026-12-07): the service card's info button, a small icon button
+  over its cover photo, wears `uiMaterial="thin"`
+  (`service-card.component.html`, `.cr-service-card__info`) where it keeps
+  the on-media glass film. Owed (2026-12-07): the /book seat chip being renamed
+  (`.booking-seat-pill--editing`, `booking-services-step.css`) paints the
+  opaque `--sys-color-surface-secondary`; it takes `--sys-color-fill`, as
+  the `uiChip` it stands in for does.
 - **Marked text:** what was typed is marked in a result with `ui-marked-text`
   over the runs `TextMatchSystem` decides — a wash of `--sys-color-mark`, the
   word on it stays ink. Never an ad-hoc `<mark>`, never ink-only marking
   ([decisions.md](./design-research/decisions.md), 2026-11-03).
-- **Motion:** durations and easings come from `--sys-motion-*` — `instant`
-  (150 ms), `regular` (200), `deliberate` (300) for controls; `slow`,
-  `slowest`, `cinematic` only for marketing-scale reveals — and in TS
-  (WAAPI) from the same custom properties read with `getComputedStyle`, a
-  literal fallback beside them (`reveal.directive.ts`, `alert.ts`). Inline
-  `cubic-bezier(...)` or raw `ms` literals are banned outside the token
-  files.
-- **Springs (trial, 2026-11-27):** `--sys-motion-spring-smooth` and
+- **Motion:** durations and easings come from `--sys-motion-*`. `instant`
+  (150 ms), `regular` (200) and `deliberate` (300), with the ease curves,
+  time what changes in place without moving or resizing — a colour, an
+  opacity, a shadow (a card's lift, a field's focus glow), a corner's radius
+  (a segment's press morph, the reorder corners), a stroke drawn — and a
+  fold's row height; `slow`, `slowest` and `cinematic` are for
+  marketing-scale reveals only. In TS (WAAPI) they come from the same custom
+  properties read with `getComputedStyle`, a literal fallback beside them
+  (`reveal.directive.ts`, `alert.ts`). Inline `cubic-bezier(...)` or raw
+  `ms` literals are banned outside the token files. A script that needs a
+  motion token's value reads it once per animation, as the animation
+  starts, from the element it animates, never on every frame, because
+  `getComputedStyle` forces style work.
+- **Springs (2026-12-02):** `--sys-motion-spring-smooth` and
   `--sys-motion-spring-snappy` are SwiftUI's `.smooth` and `.snappy` as a
   duration and a `linear()` curve in one value
-  (`transition: translate var(--sys-motion-spring-snappy)`). They are for a
-  part that MOVES, and it moves by `translate`/`transform`, never by a
-  layout property; colour and opacity keep the ease curves. Today only the
-  segmented control's thumb uses one, until the owner has judged it on a
-  phone (`docs/designs/ui-library-parity.md`, part 5). The numbers are
-  hand-written in `tokens.css` and recomputed by
+  (`transition: translate var(--sys-motion-spring-snappy)`). Whatever moves
+  or resizes uses `--sys-motion-spring-snappy` or
+  `--sys-motion-spring-smooth`; what changes in place (a colour, an opacity,
+  a shadow, a corner's radius, a stroke drawn) keeps the
+  `--sys-motion-duration-*` and `--sys-motion-ease-*` tokens (owner,
+  2026-12-02). A spring moves a part by `translate`, `scale`, `rotate` or
+  `transform`, never by a layout property. «Motion by job» below gives each
+  job its token, names the three exceptions and lists what is still owed.
+  The numbers are hand-written in `tokens.css` and recomputed by
   `libs/ui/tokens/src/lib/spring.spec.ts`.
 - **Reduced motion** is handled globally: `libs/ui/tokens/reduced-motion.css`
   (`@layer cr-base`) cuts every transition and animation to 1 ms. Do not add
@@ -174,13 +229,243 @@ tabular-nums` on every element because the `font` shorthand resets it. An
   reason. Concentric nesting is checked in review, because a stylesheet test
   cannot see the layout.
 
+**Motion by job (2026-12-02).** Each job of motion has its token:
+
+| Job                                                                                                                                                   | Token                                                                                                                                                                                                                                                                                                                                                                                                   | Animates                                                                                                   |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| A small part moves or resizes: a thumb, a knob, a chip, a row, a toast, a glyph that turns, or a pressed surface returning                            | `--sys-motion-spring-snappy`                                                                                                                                                                                                                                                                                                                                                                            | `translate`, `scale`, `rotate`, `transform`                                                                |
+| A large surface moves: a sheet, a panel, a menu, an alert, or a page-level shared element                                                             | `--sys-motion-spring-smooth`                                                                                                                                                                                                                                                                                                                                                                            | `translate`, `scale`, `transform`                                                                          |
+| Something changes in place on hover, press, focus or a change of state: a colour, an opacity, a lift or focus glow, a corner's radius, a stroke drawn | `--sys-motion-duration-instant` or `-regular` (`-deliberate` for a reset), with `--sys-motion-ease-standard` (`-emphasized` for a stroke drawn)                                                                                                                                                                                                                                                         | `color`, `background-color`, `border-color`, `opacity`, `box-shadow`, `border-radius`, `stroke-dashoffset` |
+| Something appears or leaves                                                                                                                           | Opacity on `--sys-motion-duration-deliberate` as it appears (a toast, an alert, a page's cross-fade) and on `-regular` as it leaves, with an ease token. A menu fades on `-instant` both ways, because it opens under the finger. A sheet's fade and any scrim ride `-regular` both ways, because the slide or the surface carries the entrance. Any movement rides the matching spring (rows 1 and 2). | `opacity`, plus `translate` or `scale`                                                                     |
+| A fold opens or closes and pushes what follows (a resize in layout)                                                                                   | `grid-template-rows` from `0fr` to `1fr` on at most `--sys-motion-duration-deliberate`, with `--sys-motion-ease-standard`; its content fades on the same timing; anything that moves inside it rides its spring; reduced motion removes it                                                                                                                                                              | `grid-template-rows`, with a margin that folds with it, and `opacity` on its content                       |
+| A marketing-scale reveal: a landing section or a set-piece moment (a hero, a welcome screen, a booking's success), never a control                    | `uiReveal`, which reads `--sys-motion-duration-slowest` with `--sys-motion-ease-emphasized`; hand-written CSS only where `uiReveal` cannot serve: `-slow`, `-slowest` or `-cinematic` with `--sys-motion-ease-emphasized`                                                                                                                                                                               | `opacity`, plus `translate`                                                                                |
+
+A loop with no end state (a spinner, `ui-avatar-orbit`'s turn) keeps its
+linear period and is outside the table.
+
+Three exceptions to "whatever moves or resizes uses a spring" are named and
+held. `ui-swipe-actions` gives up room through its edges' `inline-size`, as
+its 2026-11-27 design describes, and solves its own spring in script, so a
+released row leaves at the finger's speed; its actions' `flex-grow`, which
+re-shares an edge when a full pull hands it to the first action, rides
+`-regular` with the emphasized ease. `uiReveal`'s rise rides `-slowest` with
+the emphasized ease: it is the marketing-reveal job, which the springs do
+not govern (owner, 2026-12-03). A fold animates `grid-template-rows` on at
+most `-deliberate` (row 5), because `transform` cannot push what follows, and
+a spring would lay the page out again on every frame of its 700 ms (owner,
+2026-12-03). A fold that must follow a finger is built with FLIP (measure,
+then animate transforms) instead.
+
+**Owed (2026-12-07).** These parts still move or resize on a duration token
+or a literal, and each owes the job named beside it. They come from
+`rg -n -e '--sys-motion-duration-' libs/ui libs/features apps/web/src apps/showcase/src --glob '!*.spec.ts' --glob '!*.generated.ts'`
+(250 hits on 2026-12-07), each hit read in its rule. A hit is kept when it
+times `transform`, `translate`, `scale` or `rotate`; when it times a size,
+layout or geometry property (`inline-size`, `block-size`, `flex-grow`,
+`grid-template-rows`, `padding`, `margin-*`, `clip-path`, or a registered
+length that draws SVG geometry); when it is an animation whose `@keyframes`
+change one of those; or when it is anything on `-slow`, `-slowest` or
+`-cinematic` outside a marketing-scale reveal. Script motion and presses
+with no transition at all, which the search cannot see, were read by hand.
+A part leaves this list in the change that next edits its motion: the rule
+that declares its transition, animation or keyframes, or the script that
+animates it. That change moves it to its job's token and deletes its line
+here. An edit elsewhere in the file does not, and neither does an edit to a
+comment.
+
+- **Design-system parts (`libs/ui`), each owing its spring:**
+  - `ui-sheet`'s slide (`sheet.css`, `transform` on `-deliberate`) and
+    `ui-detent-sheet`'s (`detent-sheet.css`, `-slow`): the smooth spring.
+    `sheet.ts`'s exit timer, which reads `--sys-motion-duration-deliberate`,
+    follows it.
+  - `ui-modal-sheet`'s recede and return under a stacked sheet
+    (`modal-sheet.css`, a `transform` scale on `-slow` and `-deliberate`):
+    smooth.
+  - `ui-menu`'s grow (`menu.css`, a `transform` scale on `-instant`):
+    smooth. `menu.ts`'s exit timer keeps following the fade.
+  - `ui-sheet-action-bar`'s rise (`sheet-action-bar.css`, `transform` on
+    `-slow`, and on `-deliberate` under a stacked sheet): smooth.
+  - `ui-alert`'s entrance (`alert.css`, `ui-alert-in`, a `transform` scale
+    on `-deliberate`) and exit (`alert.ts`, `element.animate`, a `transform`
+    scale on `-regular`): smooth.
+  - `ui-search-field`'s suggestion card dropping in (`search-field.css`,
+    `ui-search-field-drop`, a `transform` scale on `-instant`): smooth.
+  - `ui-toast`'s entrance (`toast.css`, `ui-toast-in`, a `transform` rise
+    and scale on `-deliberate`; `toast.spec.ts` pins the token) and exit
+    (`toast.ts`, `element.animate`, `-regular`): snappy.
+  - `ui-sheet-header`'s compact title rising (`sheet-header.css`,
+    `transform` on `-slow`): snappy.
+  - `ui-icon`'s `field.expand` chevron turning (`icon.css`, `rotate` on
+    `-regular`): snappy.
+  - `ui-count-stepper`'s `+` and ✓ turning (`transform` on `-regular`) and
+    its halves sliding out (`translate` on `-deliberate`): snappy.
+  - `ui-page-control`'s edge dots shrinking (`page-control.css`, `transform`
+    on `-regular`): snappy.
+  - `ui-metric`'s delta rising (`metric.css`, `ui-metric-delta-rise`,
+    `translate` on `-regular`): snappy.
+  - `ui-streak-track`'s connector extending (`streak-track.css`,
+    `ui-streak-extend`, `scale` on `-regular`): snappy.
+  - `ui-gauge`'s stamp landing (`gauge.css`, `ui-gauge-punch`, `scale` on
+    `-regular`): snappy.
+  - `ui-progress-disc`'s entrance (`ui-progress-disc-enter`, a `transform`
+    scale on `-slow`), glyph (`transform` on `-deliberate`) and badge
+    (`transform` on `-regular` and `-deliberate`): snappy.
+- **Design-system parts that resize through a layout or paint property.**
+  None of them is a fold, so each owes a rewrite onto `scale` or `translate`
+  on its spring:
+  - `ui-gauge`'s bar (`clip-path`) and step links (`inline-size`), on
+    `-deliberate`. The bar can grow by `scale`, as `ui-streak-track`'s
+    connector does.
+  - `ui-count-stepper`'s unfold (`clip-path` on `-deliberate`).
+  - `ui-stepper`'s current segment (`flex-grow` on `-deliberate`).
+  - `ui-bar-chart`'s bars (`--ui-bar-size` and `--ui-bar-offset`, registered
+    lengths that draw the SVG geometry, on `-deliberate`).
+- **The design system's fold, owing row 5:** `ui-sheet-headline`
+  (`sheet-headline.css`). Its `grid-template-rows` and the
+  `margin-block-end` that folds with it move from `-slow` with the
+  emphasized ease to at most `-deliberate` with the standard ease. Its
+  body's fade already rides `-deliberate` with the standard ease.
+- **In-place changes on a marketing tier,** each owing row 3's timing for a
+  stroke drawn:
+  - `ui-progress-ring`'s draw on mount (`ui-progress-ring-in`, `-slowest`)
+    and its glide to a new value (`stroke-dashoffset`, `-slow`);
+  - `ui-progress-disc`'s check (`ui-progress-disc-draw`, `-slow`, after a
+    `-regular` wait). `ui-reward-moment`'s confetti delay
+    (`reward-moment.ts`, a literal 650 ms that lands the burst as the check
+    finishes) follows it.
+- **Parts in the features and apps (`libs/features`, `apps/web`,
+  `apps/showcase`), each owing its row:**
+  - **The site shell (`libs/features/shared/shell`):**
+    - The header's float-to-solid change (`site-header.component.css`, on
+      `-deliberate`). Its `padding` (`.cr-header` and `.cr-header__inner`)
+      is a layout property and owes a rewrite onto `transform`; its
+      `transform` owes the smooth spring for the jump to solid. While the
+      header floats, script sets that `transform` from the scroll, and it
+      takes no transition then, as the frame's drag handles take none while
+      they follow the finger.
+    - The footer's external-link arrow (`site-footer.component.css`,
+      `transform` on `-regular`) and the menu icon's bars (`icons.ts`,
+      `transform` on `-deliberate`): snappy.
+    - Two presses with no transition at all, each a `scale` that snaps: the
+      account menu's face (`account-menu.component.css`,
+      `.cr-account-menu__trigger:active .cr-account-menu__face`) and the
+      header's monogram (`site-header.component.css`,
+      `[data-testid='nav-menu-trigger']:active .cr-header__monogram`):
+      snappy.
+  - **The staff dashboard (`libs/features/staff/dashboard`):**
+    - The week strip's disc carriage (`staff-dashboard.chrome.css`,
+      `transform` on `-instant`): snappy.
+    - The time grid's scales with no transition at all, each snapping: an
+      event's press (`staff-time-grid.state.css`, `.staff-grid__event:active`)
+      and its drag lift (`.staff-grid__event[data-moving]`), and an all-day
+      chip's press (`staff-time-grid.css`,
+      `button.staff-grid__allday-chip:active`): snappy. The frame's drag
+      handles (`.staff-frame__handle:active`) take no transform transition,
+      because their transform follows the finger.
+    - The visit and block frames' morph (`staff-visit-editor.css`,
+      `::view-transition-group` on `-deliberate`): the smooth spring's
+      duration and easing parts.
+    - In the visit and block editors, each snappy:
+      - the disclosure chevron (`rotate` on `-regular`);
+      - a row's figures stepping aside (`translate` on `-regular`);
+      - the swipe-to-delete row (`transform` on `-regular`);
+      - the dock's ＋ and a new bill line rising in
+        (`staff-visit-editor.sections.css`, `translate` on `-regular`).
+    - The extending row's fold (`staff-visit-editor.rows.css`,
+      `grid-template-rows` on `-slow` with the emphasized ease): row 5. Its
+      section, which fades on `-regular` after a literal 60 ms delay, owes
+      the fold's timing, and its rise (`translate` on `-slow`) takes the
+      snappy spring.
+  - **The sheets' content rising in** (`sheet-content-in`, a `transform`
+    rise on `-slowest`, in `service-detail-sheet.component.css` and the
+    landing's `locations.component.css`): snappy.
+  - **The landing's hover motion (`libs/features/marketing/landing`), each
+    snappy:**
+    - the media morph's turn (`landing-shared.css`, a `transform` rotation on
+      `-slow`; its corner morph, `border-radius` and `corner-shape` on
+      `-slow`, owes row 3's timing);
+    - the work gallery's zoom (`work-gallery.component.css`, a `transform`
+      scale on `-slowest`);
+    - the services tile's zoom (`service-tile.component.ts`, a `transform`
+      scale on `-slow`).
+  - **`apps/web`:** the schedule search capsule's morph (`styles.css`,
+    `::view-transition-group(staff-search-field)` on `-deliberate`): smooth.
+  - **`apps/showcase`:**
+    - The drawer (`app.css`, `translate` on `-regular`): smooth. Its
+      `visibility` flip, which waits `-regular`, follows the spring, as
+      `sheet.ts`'s timer follows the sheet.
+    - Each snappy: the sidebar's chevron (`sidebar.css`) and the contents
+      mark (`page.css`), both `rotate` on `-regular`, and the anatomy pin's
+      hover `scale` (`.sc-anatomy__pin`, `anatomy.ts`), which is not a press.
+    - The sidebar's chapter fold (`sidebar.css`) already folds on `-regular`
+      with the standard ease. Its rows owe row 5's fade.
+- **Script motion with literal timings,** which also breaks the «Motion»
+  bullet's ban on literals. Each reads its tokens once per animation, as it
+  starts, from the element it animates, under the bullet's read-once rule;
+  Web Animations accept a `linear()` easing as a string:
+  - the catalogue gallery's morph
+    (`libs/features/shared/catalog/src/lib/gallery/showcase-gallery.component.ts`,
+    `MORPH_DURATION = 900`, `MORPH_EASE` and a 55 ms stagger per figure, a
+    `figure.animate` of `translate` and `scale`, used by the service sheet,
+    the landing and the staff visit editor): a large surface moving, so the
+    smooth spring (`--sys-motion-spring-smooth-duration` and
+    `--sys-motion-spring-smooth-easing`);
+  - the work gallery's card reveal
+    (`libs/features/marketing/landing/src/lib/sections/work-gallery/work-gallery.component.ts`,
+    a `card.animate` of `opacity` and `translateY` with `duration: 650` and
+    the `EASE` literal): a marketing-scale reveal, row 6, so it keeps its
+    values but reads them as `--sys-motion-duration-slowest` and
+    `--sys-motion-ease-emphasized`;
+  - the map camera's moves, on MapLibre's own curve: `ui-map`'s
+    (`libs/ui/controls/src/lib/map/map.ts`, `fitBounds` and `flyTo` on a
+    literal 700 ms) and the landing's locations map
+    (`libs/features/marketing/landing/src/lib/pages/home/locations/locations.component.ts`,
+    `flyTo` on 900 ms): the smooth spring. MapLibre takes its easing as a
+    function, which `springProgress` in `libs/ui/tokens/src/lib/spring.ts`
+    gives;
+  - `uiReorderList`'s settle timer (`reorder.directive.ts`,
+    `GLIDE_REST_MS = 800`, which waits for the snappy spring to come to
+    rest): the glide already rides the spring, and the timer reads
+    `--sys-motion-spring-snappy-duration`.
+- **Two faults carried from `docs/designs/ui-library-parity.md` Part 5,
+  «Existing faults»**, which this list now holds:
+  - The client card's rhythm chevron (`rhythm-card.css`). Its own
+    `transform: rotate(180deg)` adds to `ui-icon`'s `field.expand` turn, so
+    the open chevron turns 360°. Its transition names
+    `--sys-motion-duration-quick` and `--sys-motion-easing-standard`, which
+    no token file defines. The card's rule goes; the icon's own turn stays.
+  - The staff FAB's literal `180ms` and `160ms`
+    (`staff-dashboard.chrome.css`, `.staff-fab__trigger` and
+    `.staff-fab__action`). The FAB is not rendered today
+    (`staff-dashboard.spec.ts` asserts that it is absent), so these take
+    tokens when it returns.
+- **Named as not owed, each with its reason:**
+  - The three exceptions above.
+  - The loops: `ui-progress-view`'s spin, `ui-progress-disc`'s turning ring
+    and `ui-avatar-orbit`'s turn.
+  - The set pieces of the marketing-reveal row, held as built:
+    `ui-avatar-orbit`'s entrance and pulse (the staff welcome's picture) and
+    `ui-ambient-video`'s fade, with their `scale` and their `-entrance` or
+    `-standard` ease; the work gallery's caption and the hiring section's
+    words, which already rise with a blur on `-emphasized`, as row 6 asks.
+  - `ui-confetti`'s burst (`confetti.ts`), a set piece of physics: each
+    piece falls on a random timing of its own.
+  - The showcase token table's demo dot (`token-table.ts`), which plays each
+    motion token as it is.
+- **Left out entirely,** because one change moves them all onto the snappy
+  spring (the press-scale pull request of
+  `docs/designs/creativo-design-skill.md`): every press scale that a
+  `transition` carries or drops, including the map pin heads', the visit
+  pills', the schedule toolbar's and the showcase index and chapter tiles'
+  (the chapter tile's hover grow rides the same transition), and the
+  switch's track and knob.
+
 **Rows that move (2026-11-27).** A list arranged with `uiReorderList` glides on
 every move, however it was made: each row travels to its place on the snappy
 spring and its corners morph to the place it takes, the row in the hand a card
 of its own until it lands. Quick actions behind a row are `ui-swipe-actions`:
 the row gives up room rather than sliding out of the list, and each action is
-a segment of the group growing out of the edge. These two are the spring's
-second and third uses, beside the segmented pill.
+a segment of the group growing out of the edge.
 
 ## Interaction grammar
 
@@ -190,10 +475,21 @@ second and third uses, beside the segmented pill.
   `--sys-state-layer-press`) and the surface press scale
   (`--sys-press-scale-surface`, 0.99); controls press at
   `--sys-press-scale-control` (0.97). `ui-button` and `ui-chip` carry their
-  own per-variant tiers. Surfaces never invent their own hover treatment.
-- **Mobile press parity.** Hover rules sit inside `@media (hover: hover)`,
-  and every hover-only effect has an ungated `:active` mirror, so a tap on a
-  phone shows it.
+  own per-variant tiers, and a lifting `ui-card` (`plain`, `elevated`)
+  hovers by its lift alone and keeps the wash for press (owner, 2026-12-02).
+  A surface family may add one signature extra, built from design-system
+  parts — the landing's explore pill, the work gallery's zoom — which
+  follows «Mobile press parity»; nothing else invents a hover treatment.
+- **Mobile press parity.** Hover rules sit inside `@media (hover: hover)`. An
+  effect with a tap analogue (a fill, a lift, a zoom, a morph) has an
+  ungated `:active` mirror, so a tap on a phone shows it. An extra that only
+  makes sense with a mouse (an explore label, an arrow) is hidden under
+  `@media (hover: none), (max-width: 760px)`, because the whole card is the
+  tap target. Neither is ever left bare. The mirror rests on the
+  tap-highlight reset in `libs/ui/tokens/reset.css` (`cr-reset`) and on a
+  passive no-op `touchstart` listener on `document` in each app root,
+  registered with `document.addEventListener`, never `@HostListener`;
+  without it iOS Safari skips `:active`.
 - **Feedback is a promise.** Every hover and press state is gated on not
   being disabled (`:disabled`, `[aria-disabled='true']`, `[data-disabled]`);
   the shared disabled-cursor recipe is the
@@ -203,7 +499,9 @@ second and third uses, beside the segmented pill.
 - **Buttons** keep the exact 36 / 44 / 52 scale (`uiControlSize`), are
   capsules unless a panel is asked for, render white over media
   (`uiOnMedia`), and every async button binds `uiLoading` — the button draws
-  its own ring; never compose a spinner into a label.
+  its own ring; never compose a spinner into a label. A bar button prints a
+  short verb («Запази час»), never a venue or a person: the sheet's title
+  already says where or with whom.
 - **Focus:** one ring recipe — `outline: var(--sys-focus-ring-width) solid
 var(--sys-color-ring)` at `--sys-focus-ring-offset`, ink and not a hue —
   and one field glow (`--sys-focus-glow-*`). Always `:focus-visible`, never
@@ -219,10 +517,36 @@ var(--sys-color-ring)` at `--sys-focus-ring-offset`, ink and not a hue —
   visit row's `drawnName`, the medal's `uiFigureLabel`). A one-sentence
   name stays for what is not a control (an image, a group, an article) and
   for an icon-only button — whose avatar is an identity, not a label.
+  Owed (2026-12-07), three controls named by more or other words than they
+  print: the /book service sheet's primary button prints its verb and the
+  price («Добави 15,00 €») and is named «Добави {{service}} за {{person}}»
+  or its save and replace siblings (`booking-services-step.ts`,
+  `primaryAria`); the /book time pick prints the chosen time and is named
+  «Избери час» (`booking-schedule-step.html`); and the visit sheet's medal
+  page prints «Добави фейд» on its dock button and names it «Добави Фейд
+  към посещението» (`medal-detail.presenter.ts`, `accessibleName`, pinned
+  by its spec).
+- **Copy names the real options**, in the order people reach for them, in
+  plain words: no officialese, and no gendered pronouns in Bulgarian (owner,
+  2026-11-16; `docs/design-research/decisions.md`). A refusal's own rules
+  are OR-55 of `docs/architecture/decisions/2026-10-26-owner-rulings.md`,
+  and the sign-in code mail's are S9 of
+  `docs/architecture/decisions/2026-11-17-sign-in-email-sender.md`.
 - **Links:** a prose link is the ink around it on an accent underline (each
   app's `sys-base` rule); an inline link inside running copy is `uiLink`
   (secondary ink at rest, primary on hover and press). A DS-control anchor
   (`a[uiButton]`, `a[uiCard]`, `a[uiListRow]`) never takes link colour.
+- **Ways out.** Every route has a way out (owner, 2026-11-24). A root page
+  carries the account menu: the site header's, or `cr-account-menu`
+  (`@creativo/features/shared/shell/account-menu`) where the page's own
+  toolbar fills the top, its face first on the schedule's bottom bar. A
+  child page carries an icon-only back (`nav.back`) in the bar's leading
+  slot: a real `routerLink` to a fixed parent, never `history.back()`,
+  because an installed app has no browser back (sign-in and onboarding
+  already say so for their own bar: `docs/design-research/auth-flow-design.md`
+  § 7). Staff get no tab bar
+  ([role-aware homes](./architecture/decisions/2026-11-25-role-aware-homes.md),
+  decision 2). `apps/web/e2e/no-dead-ends.spec.ts` holds every route to it.
 
 ## Design system first — reuse, never hand-roll
 
@@ -236,6 +560,20 @@ capability, extend the original in `libs/ui` — never copy it beside itself.
 Icons are `ui-icon` over the registry in `libs/ui/icons` (inline SVG); no
 stylesheet may summon an icon font.
 
+**One domain vocabulary (owner, 2026-11-15 and 2026-11-16).** Each domain
+thing has one name and one look, drawn with the app's own part and linked to
+where it is handled: a visit is `lib-visit-row`, a date is `ui-date-row` or
+`ui-date-pill`, a warning is `ui-notice`; its words follow the one voice and
+the one word for a barber of the owner's rulings of 2026-10-26
+(`docs/architecture/decisions/2026-10-26-owner-rulings.md`, OR-51). A number
+about domain things is not enough; show the things. One kind of input looks
+the same on every screen: the elements above.
+When a pattern built on one screen is needed on another, it moves into the
+design system, and the old screen moves onto it in the same change. A notice
+about many things gets one action, into the screen that already handles
+them, rather than a list of its own. A list that is all one person's never
+repeats that person on every row.
+
 ## Breakpoints
 
 One set, viewport queries: **640 / 760 / 1024 px.** 640 is the app column
@@ -248,6 +586,14 @@ to its container rather than the viewport; the staff schedule's named
 containers are the reference (`@container staff-column (width < 5.5rem)`).
 Container _style_ queries were tried and reverted (a silent no-op in
 embedded Chromium — case study, Phase 4).
+
+A date in a row's second line, or beside space a row reserves, uses the short
+weekday («чт, 17 септември», not «четвъртък, 17 септември»), and the longest
+Bulgarian date, a Thursday in September, is tested at 330 px before a longer
+form is chosen (2026-09-17, when the long form wrapped on the site menu's
+«График» row and the owner saw it). Owed (2026-12-07): the /book review
+step's day row prints the long weekday beside its time window
+(`booking-review-step.html`, `dayLabel`; `booking-wall-clock.ts`, `LONG_DAY`).
 
 ## Angular mechanics
 
@@ -277,6 +623,33 @@ a[uiButton]'`, `input[uiTextField]`, `a[uiCard]` — never wrapper elements
   handling; a missing primitive is built in `libs/ui`.
 - OnPush is the v22 default; an explicit `ChangeDetectionStrategy.OnPush` is
   harmless, `Eager` needs a reason.
+- A heavy surface — a sheet, an editor or a page that a tap opens (owner,
+  2026-11-07; `docs/design-research/decisions.md`) — loads with
+  `@defer (when <open>; prefetch on idle)` placed outside the `@if` that
+  opens it. Inside the `@if`, `prefetch` never runs (NG8021), and the first
+  tap waits on a fetch. Pure helpers go in a sibling file, because a value
+  import from a component's file keeps that component eager.
+- Nothing reads layout in the render that inserts a sheet: each forced style
+  or layout there cost about 40 ms per open with the CPU slowed 4×. The scroll
+  lock knows the scrollbar's width beforehand (`UiScrollbarWidth`, a
+  `ResizeObserver` from boot), and `ui-sheet-header` looks for its scroller
+  one frame later. Owed (2026-12-07): `ui-modal-sheet` measures its chrome
+  with `getBoundingClientRect()` in `afterNextRender`, in the render that
+  inserts it, to publish `--modal-sheet-chrome-height` (`modal-sheet.ts`);
+  the `ResizeObserver` it starts there reports the same height without
+  forcing layout.
+- Anything that navigates after an animated state change first waits for the
+  running view transition: the router starts one on every navigation, and
+  the platform runs one at a time, so a navigation cuts the cross-fade short.
+  The helpers are `runViewTransition()` and `settledViewTransition()` in
+  `libs/features/staff/dashboard/src/lib/shared/view-transition.ts`. No entry
+  point exports them, so only the staff dashboard uses them today, and
+  `settledViewTransition()` waits only for a transition started through
+  `runViewTransition()`: not for the theme's cross-fade (`ThemeService`,
+  `libs/ui/theme`) and not for the router's own. Owed (2026-12-03): the
+  helpers move to a `libs/ui` library the first time a second feature
+  navigates after an animated change, and they then also track the
+  transitions `ThemeService` starts.
 
 ## Layers
 
@@ -303,8 +676,12 @@ specificity:
   deliberately beats every layer. It never restates type or ink that a
   `uiText`/`uiForegroundStyle` stamp on the same element already says. A
   feature sheet opts into `sys-components` only where it must lose to a DS
-  rule. Never `!important` against a DS style — the reduced-motion
-  kill-switch is the one sanctioned `!important`.
+  rule. Never `!important` against a DS style. `!important` is sanctioned
+  only where an operating-system accessibility setting must win over every
+  style, and only in these places. Reduced motion: the kill-switch in
+  `libs/ui/tokens/reduced-motion.css`, and the view-transition block of each
+  app's `styles.css`. Forced colours: the focus outline in
+  `libs/ui/modifiers/modifiers.css`.
 
 ## Enforcement
 
@@ -316,5 +693,11 @@ specificity:
 - `libs/ui/tokens` specs: the accent law (`accent-rule.spec.ts`,
   `accent-label.spec.ts`), corners (`corner-shape.spec.ts`), contrast
   (`contrast.spec.ts`) and the pre-paint theme script (`pre-paint.spec.ts`).
+- **Frames:** smoothness is judged by frames, not only bytes (owner,
+  2026-11-07; `docs/design-research/decisions.md`). What the design check
+  measures, and what fails, is
+  [accessibility-conventions.md](./accessibility-conventions.md) § Checking a
+  screen. Whoever builds or changes a screen runs the design check on it; CI
+  does not run it (owner, 2026-12-03).
 - `creativo/icon-registry-only` and the icon guards of the root
   `eslint.config.mjs`: icons come from `libs/ui/icons` only.

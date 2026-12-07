@@ -11,20 +11,26 @@ import {
  *
  * The GROUP is chromeless: no surface, no elevation, no border — it is a
  * vertical run with a hairline seam (half a space unit) between rows.
- * Every direct `ui-list-row` child paints its own segment surface
- * (`--sys-color-surface-secondary`, the container-on-surface role that
- * stays visible on a white page where `surface` == `background`): subtle
- * radius on the inner seams, and the group's outer corners take the
- * prominent rung — the card tier — so a group reads as "a card exploded
- * into segments". Pressing a segment morphs it to the full prominent
- * radius (the M3 shape morph); the shared state layer follows for free
- * via `border-radius: inherit`.
+ * Every direct `ui-list-row` child paints its own segment surface:
+ * `--sys-color-surface-secondary` on a page (the container-on-surface role
+ * that stays visible on a white page where `surface` == `background`), and
+ * the glass `--sys-color-fill` on a popover. The inner seams take the
+ * subtle radius, and the group's outer corners take the prominent rung —
+ * the card tier — so a group reads as "a card exploded into segments".
+ * Pressing a segment morphs it to the full prominent radius (the M3 shape
+ * morph); the shared state layer follows for free via
+ * `border-radius: inherit`.
  *
  * Contract:
  * - Children are `ui-list-row`s (any form — `a`, `button`, `li`,
  *   element). NO `ui-divider`s — the seam IS the separator.
  * - Prominent rows stay STANDALONE (their primary fill + own radius);
  *   a group is a run of plain rows.
+ * - A selected row lays the accent wash over its own fill, and every fill a
+ *   group gives its rows has its own `[data-selected]` style: the segment
+ *   grey (`--sys-color-surface-secondary`) on a page, and the glass fill
+ *   (`--sys-color-fill`) on a popover. A prominent row is a call to action,
+ *   never a pick, so it has none.
  * - `ul[uiListGroup]` keeps semantic-list groups (`li[uiListRow]` rows)
  *   real lists for AT counts, same recipe.
  * ```html

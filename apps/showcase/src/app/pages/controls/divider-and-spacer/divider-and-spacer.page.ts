@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { UiButton, UiIcon } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/controls';
 import { UiDivider, UiSpacer, UiStack, UiToolbar } from '@creativo/ui/layout';
 import { UiCard } from '@creativo/ui/patterns';
 import { UiFrameDirective, UiTextDirective } from '@creativo/ui/modifiers';
@@ -22,7 +22,6 @@ import { ScSection } from '@showcase/shared/section';
     UiCard,
     UiDivider,
     UiFrameDirective,
-    UiIcon,
     UiSpacer,
     UiStack,
     UiTextDirective,

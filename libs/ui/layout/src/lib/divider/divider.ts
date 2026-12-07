@@ -36,6 +36,9 @@ export type UiDividerOrientation = 'horizontal' | 'vertical';
 })
 export class UiDivider {
   readonly uiOrientation = input<UiDividerOrientation>('horizontal');
-  /** Leading inset aligning the hairline with list-row content past a glyph. */
+  /**
+   * Starts the hairline past a leading glyph. Never between the rows of a
+   * list: those are `ui-list-group`, which needs no dividers.
+   */
   readonly uiInset = input(false);
 }

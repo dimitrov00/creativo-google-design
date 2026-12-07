@@ -214,7 +214,9 @@
           <!-- THE NAME OVER ONE CONTACT (2026-11-06, `clientRowVm`): the
                event head's own recipe — a fact on its own glyph-led line —
                cut to the one that tells two Ивановци apart. The typed run
-               is marked (Spotlight's grammar: what matched is primary). -->
+               is marked with the accent wash, as in every search
+               (`ui-marked-text`; `docs/design-research/decisions.md`,
+               2026-11-03). -->
           <lib-staff-event-head
             size="regular"
             [truncate]="true"
@@ -444,17 +446,6 @@
       </label>
     </ui-stack>
     } @case (EditorPage.Service) {
-    <!-- THE SERVICE PAGE (owner, 2026-09-17: "adding a service → push sheet
-         / page"): the catalogue under its name, the search PINNED under
-         the bar as the client page pins its own — not focused until
-         touched, a catalogue this size is scanned first, but a letter
-         typed anywhere lands in it — and the rows beneath, each the
-         service over its variant, minutes and price, a tap PICKING it (the
-         row selects, its stepper unfolds); the DOCK's «Добави …» seats
-         every pick and pops the page. Nothing is marked as already on the
-         visit (owner, 2026-09-10): a service may be wanted twice, and a
-         check reads as "done" — the stepper counts instead. Opens on the
-         whole catalogue every time, nothing picked. -->
     <!-- THE CATALOGUE AS THE SEARCH SHEET DRAWS IT (owner, 2026-11-06:
          "the same way as in the search services"): cover cards, three
          across, the service's name under each cover and its variant under
@@ -466,7 +457,10 @@
          (`coverRowsOf`, shared with the search). A tap ticks a card (its
          ring turns to a ✓) and a second tap takes it off.
          The search and whose picks these are ride the DOCK, as the search
-         sheet's field does. The title folds while the field is engaged. -->
+         sheet's field does. The title folds while the field is engaged.
+         The page is pushed (owner, 2026-09-17: "adding a service → push
+         sheet / page"), and the dock's act sets the person's services to
+         the ticks and pops it. -->
     <ui-sheet-headline [uiFolded]="searchEngaged()">
       <h2
         uiSheetLargeTitle

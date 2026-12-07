@@ -35,8 +35,10 @@ export type UiCardTone = 'plain' | 'accent' | 'muted' | 'elevated';
  * `button[uiListRow]`) make the whole card the actionable element — free
  * native semantics, zero ARIA hand-rolling. Use the button form when the
  * card opens something in place (a sheet destination) rather than
- * navigating to a URL. Pair either with `[uiInteractive]="true"` so the
- * shared state-layer grammar carries the hover/press feedback.
+ * navigating to a URL. Pair either with `[uiInteractive]="true"` for the
+ * shared press feedback. A lifting card (`plain`, `elevated`) hovers by its
+ * lift alone and keeps the shared wash for press (owner, 2026-12-02); rows,
+ * tiles and muted or accent cards keep the wash.
  *
  * Neither form may contain further interactive content — nesting a control
  * inside a button is invalid HTML; reach for `ui-card` plus your own

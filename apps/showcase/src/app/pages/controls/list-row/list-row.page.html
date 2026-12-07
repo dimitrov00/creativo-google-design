@@ -252,18 +252,18 @@
         <p scCaption>uiVariant=plain (default)</p>
       </ui-stack>
       <ui-stack uiSpacing="tight" uiAlignment="leading">
-        <ui-list-group uiFrame [uiFrameWidth]="'24rem'">
-          <button
-            uiListRow
-            type="button"
-            uiVariant="prominent"
-            [uiInteractive]="true"
-          >
-            <ui-icon uiLeading uiName="appointment.book" uiScale="medium" />
-            Book an appointment
-            <ui-icon uiTrailing uiName="appointment.launch" uiScale="small" />
-          </button>
-        </ui-list-group>
+        <button
+          uiListRow
+          type="button"
+          uiVariant="prominent"
+          [uiInteractive]="true"
+          uiFrame
+          [uiFrameWidth]="'24rem'"
+        >
+          <ui-icon uiLeading uiName="appointment.book" uiScale="medium" />
+          Book an appointment
+          <ui-icon uiTrailing uiName="appointment.launch" uiScale="small" />
+        </button>
         <p scCaption>uiVariant=prominent</p>
       </ui-stack>
     </ui-stack>

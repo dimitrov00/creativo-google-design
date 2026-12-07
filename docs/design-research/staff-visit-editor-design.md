@@ -6210,7 +6210,9 @@ uiListRow` rows (`menuitemradio` + `aria-checked`, selected tint), a
     - **The money pill's focus is the time pill's**: accent outline at 2px,
       over the pill's own open wash — no white ring, no second surface.
     - **No marks in the dropdown**: a service may be wanted twice, and a
-      check reads as "done".
+      check reads as "done". ⚠ **Superseded 2026-11-06 (Pass 34):** a
+      person takes a service once, and the page opens with the services
+      the person already has ticked.
     - **The «−» is a tinted capsule**, the variant chip's own material; a
       bare glyph beside a material chip read as two grammars.
     - **Every receipt line is a pill for whoever may reprice**, a seat added
@@ -8085,6 +8087,10 @@ Escape let the picks go. Measured live: the tap checks the row and counts
 makes 2 and the foot reads «Добави 2 услуги», the act adds two seats and
 closes.
 
+⚠ **Superseded 2026-11-06 (Pass 34):** a person takes a service once. A
+card is a tick, never a count; a second of the same service is another
+person, so the stepper is gone.
+
 **A DS defect found on the way.** A selected row inside a `ui-list-group`
 never showed its wash: the group's segment rule out-ranks the row's
 `[data-selected]` rule by one class, so a picked row painted plain — on
@@ -8150,7 +8156,9 @@ with a back button in the header "so it's recognisable" (debatable).
   large title, the search pinned as the client page pins its own, the rows
   as picks with the count stepper unfolding; the DOCK carries «Добави» /
   «Добави 3 услуги» (`staff-visit-service-apply`) or the ✓, and seats every
-  pick on the act; ‹ drops the picks.
+  pick on the act; ‹ drops the picks. ⚠ **Superseded 2026-11-06 (Pass 34):**
+  the picks are ticks with no count stepper, the page opens with the
+  person's own services ticked, and the dock's face is the ✓.
 - THE DISCOUNT PAGE (`page.kind === 'discount'`): the applied tickets at
   the top (`staff-visit-discount-applied`, the coupon-card articles with
   «Премахни»), «Вид» as the first row of the page's own group, the kind's
@@ -8482,6 +8490,11 @@ kills the live grid feedback; the 2026-09-03 seat-scope ruling presupposes
 the write. The frame's write is ratified as the sheet's ONE immediate
 gesture, and this record's regime table is corrected by this pass.
 
+⚠ **Reversed by Pass 30 (owner, 2026-09-23).** A drag or resize in the
+frame lands in the draft like every other field, and «Запази» writes it;
+nothing is written on release. The «Върни» toast under «What was fixed»
+went with the immediate write.
+
 **What moved.**
 
 - **The bar names the person.** «Мартин Илиев» at the root, «Мартин +1»
@@ -8689,6 +8702,9 @@ A live pass over the omnibox found three things a desk would have felt.
   And the contact that matched LEADS the line: a mail found by its letters
   moves ahead of the number, so the trailing ellipsis never eats the reason
   the row is there. The number leads otherwise — it is what a barber dials.
+  ⚠ **The mark is superseded 2026-11-03:** a match is marked with the
+  accent wash in every search, and the line keeps its own ink; see
+  [decisions.md](./decisions.md).
 
 ## Pass 29 — the add-client page against the field: a Mobbin benchmark (2026-09-19)
 
@@ -8924,7 +8940,9 @@ to hunt for the way in, and the owner has paid it knowingly.
   semibold. «Нов клиент» is the same head over its detected parts, one
   per line. A one-line head centres on the disc; three lines grow the row
   to ≈76 — a person with a mail, a number and a last visit is three facts,
-  and the owner chose facts over density.
+  and the owner chose facts over density. ⚠ **The marked runs are
+  superseded 2026-11-03:** a match is marked with the accent wash, and the
+  line keeps its own ink; see [decisions.md](./decisions.md).
 - **The number as it is typed.** «088 76» reads «+359 88 76» in the create
   row before it is whole (the kernel's as-you-type formatter fed the
   international form; `formatPhoneDraft` and a new `countryCallingCode`
@@ -9206,7 +9224,10 @@ makes it the band that sticks under the sheet's chrome on the regular
 material. `ui-sheet-headline` (patterns) is the one head: the large title
 and at most one line under it, tight, subheadline in secondary ink; it
 FOLDS on the owner's word, taking the container's gap with it, and gives
-up its view-timeline while folded. It clips with `overflow: clip` — a
+up its view-timeline while folded. ⚠ **Two lines since 2026-10-07:** at
+most two quiet lines sit under the title, since the client history's
+facts take a second ([client-card-revision-3.md](./client-card-revision-3.md)
+§ 3.3). It clips with `overflow: clip` — a
 `hidden` wrapper would become the title's scroll container and kill the
 compact title's scroll-linked reveal. Every page of the visit sheet, and
 the day's search, fields, pending and cancel sheets, wear the head; both
@@ -9250,4 +9271,36 @@ state stays blank until two letters are typed.
 - **The day search marks its matches by ink**, the add-client search's own
   grammar: the text around a match recedes to the secondary ink and the
   typed run holds the foreground — it was the one search in the app still
-  wearing the browser's yellow highlighter.
+  wearing the browser's yellow highlighter. ⚠ **Superseded 2026-11-03:**
+  the day search marks a match with the accent wash, as every search does;
+  see [decisions.md](./decisions.md).
+
+### Pass 34 — one service per person: a pick is a tick (owner, 2026-11-06)
+
+The owner, on the catalogue's count stepper: _"the counter makes no sense —
+you cannot book the same service twice; another of the same is another
+client"_.
+
+**Ruling.** A person takes a service once. On the visit sheet's catalogue
+a service card is a tick: a tap puts the service on the person or takes it
+off, and no count stepper unfolds under it. A second of the same service
+is another person, whom the dock's add-client button brings onto the
+visit. The page opens with the services the person already has ticked,
+each person's ticks are kept as the chips switch between them, and the
+dock sets the services to the ticks; its face is the ✓, with «Добави N
+услуги» or «Приложи» as its accessible name. The build is recorded in
+[the visit catalogue ruling](../architecture/decisions/2026-11-06-visit-catalogue-as-covers.md),
+item 8, and the editor's spec «ticks on tap — one seat per service per
+person, no counter» finds no `ui-count-stepper`. The booking flow holds
+the same rule («One service per person» in
+[booking-flow-architecture.md](./booking-flow-architecture.md)).
+
+**What it supersedes.** The premise of 2026-09-10 that one person may want
+a service twice, and what was built on it:
+
+- Pass 8, item 24: no marks in the dropdown;
+- Pass 22's addendum: the count stepper that unfolds on a pick;
+- Pass 24's service page: the rows as picks with the stepper.
+
+Pass 8's earlier steppers (items 10, 12 and 13) were gone by its item 22,
+and its «×2 when twice» marks (items 22 and 23) by its item 24.
