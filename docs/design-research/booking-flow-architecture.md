@@ -97,8 +97,13 @@ variant + barber pickers and a price that moves with them. New
 the same catalog + media-cache loading. Services step with person-scope
 chips, blocked-card treatment and the bag sheet.
 
-**Selection is a count, not a boolean** — a seat may hold two lines of one
-service, so the card chip shows a number past one.
+**One service per person** (owner, 2026-07-30; confirmed 2026-11-06): a seat
+holds a service at most once, and `BookingCart.addLine` refuses a second
+(`SCHEDULING_BOOKING_CART_DUPLICATE_SERVICE`). The same service for two guests
+stays ordinary. The card shows a plain check, never a number, and tapping a
+held service reopens its line (§ 4). This replaces «Selection is a count, not
+a boolean», under which a seat could hold two lines of one service and the
+card showed a number past one.
 
 ### Phase 3 — availability
 
@@ -157,9 +162,12 @@ mid-grid — half a month live, half dead, with no explanation. Loaded through
 `BOOKING_POLICY_READER`, which falls back to the defaults on every failure
 path: the alternative to a usable policy is a booking flow that will not open.
 
-**The waitlist is earned, not offered.** Kept the ruling below: the flexible
-sheet's CTA stays "find times" until a search has actually RETURNED with days
-that had nothing. A search still in flight is not a search that found nothing.
+**The waitlist bell is a standing option** (owner, 2026-08-01). There is one
+«Choose time» sheet, about one day, and its bar always carries the quiet
+waitlist bell beside the confirm button, whatever that day holds; the
+multi-date search is gone. This replaces «The waitlist is earned, not
+offered», under which the flexible sheet's call to action stayed «find times»
+until a search came back with days that had nothing.
 
 **Delivery lane.** `requestWaitlist` (onCall, owner from the token) writes the
 request; `matchWaitlistOnBusyChange` triggers on `barberBusy/{docId}` — the one
@@ -171,6 +179,12 @@ it the matcher was writing to a collection nothing read. No push and no email:
 those need credentials, consent and a deliverability story that do not exist
 yet, and this is a real delivery without pretending otherwise. The notification
 says the slot is NOT held, because nothing reserves it — holds are Phase 7.
+
+**The match's link restores the booking.** A `waitlist_match` notification
+links to `/book?waitlist={id}&day={YYYY-MM-DD}`. Arriving there restores the
+request's bag and shop and the link's day, and the schedule step opens the
+times sheet unprompted (as built: `booking-flow.store.ts`, `client-booking.ts`
+and `booking-schedule-step.ts`).
 
 ### Two DS changes this phase
 
@@ -211,19 +225,39 @@ already-written `VoucherCode` VO has a redemption path.
 - **The cap explains itself.** At `MAX_PARTY_SIZE` the add row is not
   rendered and a quiet `aria-live` counter states why. A disabled control
   that never says why is a defect (the onboarding services-cap precedent).
-- **Conflicts do not disable the card.** A blocked service dims via the
-  foreground role (never opacity) and carries a badge, but still OPENS —
-  because the explanation has to be reachable. Inside, the primary is
-  disabled and a `ui-status-indicator` names the blockers, with a "Replace
-  it" action that swaps in one dispatch.
+- **A blocked service mutes, and still opens** (owner, 2026-07-30). A service
+  that does not combine with the bag is desaturated under a scrim, its
+  captions drop to the secondary ink, and the «does not combine» glyph takes
+  the selection ring's slot: no badge, and never opacity. It still OPENS,
+  because the explanation has to be reachable. In its sheet a neutral notice
+  names the blockers, and the primary button reads «Замени» and swaps the
+  service in with one dispatch, rather than being disabled. This replaces
+  «Conflicts do not disable the card», under which a blocked card dimmed
+  through the foreground role and carried a badge.
 - **Variant selection is inline in the sheet, not a menu.** `ui-menu`'s own
   docblock rules menus out for value selection, and the variant _changes the
   price on the CTA_ — a menu would hide that relationship behind a dismissal.
-- **The waitlist is never offered before the user has seen there is nothing.**
-  Offering it up front advertises failure.
+  _Superseded as built (owner, 2026-07-31): the variant and the option paired
+  with it are two `ui-choice-menu` selects in the sheet's dock, just above the
+  CTA whose price they change, because a list two screens up from the button
+  makes a person scroll back to answer (`booking-services-step.html`)._
+- **The waitlist bell is always in the «Choose time» sheet's bar** (owner,
+  2026-08-01): a quiet bell beside the confirm button, watching the one day
+  the sheet is about (Phase 5). This replaces «The waitlist is never offered
+  before the user has seen there is nothing».
 - **No confetti on the waitlist terminal.** Celebrating a non-booking is
   dishonest, and the confetti moment has to stay rare enough to mean
   something.
+- **The collapsed title sits below the step dots** (owner). Once a step's
+  large title scrolls under the bar, a headline title takes over in a row
+  below the stepper, never in its place: the dots say where you are in the
+  flow, the title says what this screen is (`client-booking.html`).
+- **A held service reopens, and the forward button names the next person**
+  (owner, 2026-07-30). Tapping a service the person already holds opens its
+  line for editing, never a refused second add. The forward button hands over
+  to the next person with no service yet, by name, and becomes «Напред»
+  only once everyone has something (`booking-services-step.ts`, the edit path
+  and `forwardLabel`).
 
 ---
 

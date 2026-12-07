@@ -68,7 +68,7 @@ Proposed route tree — every leaf gets its own `rolesGuard`, matching the same 
 | Tips, tender, payments                                      | **absent entirely**                           | §7                                                                                                                                                                                         |
 | Roster editor, catalog editor, team/roles UI, client search | **absent**                                    | §8                                                                                                                                                                                         |
 
-Two things in that table are easy to misread and worth stating plainly. The statistics **fold** is done — `foldBarberDay` even exceeds the original design with an overtime term (owner ruling R1). What is missing is somewhere to put the result and something to draw it. And the barber ratings visible on the marketing site are literals — `rating: 4.9` at [landing-content.ts:144](../../libs/features/marketing/landing/src/lib/content/landing-content.ts:144) — with no backing model. `catalog-to-vm.ts` deliberately declines to invent one.
+Two things in that table are easy to misread and worth stating plainly. The statistics **fold** is done — `foldBarberDay` even exceeds the original design with an overtime term (owner ruling R1). What is missing is somewhere to put the result and something to draw it. And the barber ratings visible on the marketing site are literals — `rating: 4.9` at [landing-content.ts:144](../../libs/features/marketing/landing/src/lib/content/landing-content.ts:144) — with no backing model. `catalog-to-vm.ts` deliberately declines to invent one. _Corrected 2026-12-07: since 2026-11-20 the site shows no rating at all. The owner ruled on 2026-11-19 that a rating is never authored, and the team section's unit spec and e2e test assert that no `ui-rating` renders (`docs/design-research/landing-uiux-case-study.md` § 2.9)._
 
 ---
 
@@ -177,7 +177,7 @@ Four rulings that prevent a rewrite:
 
 **9.3 GDPR.** `sick` is Article 9 special-category health data — the availability design already builds the entire public-projection boundary around keeping it out. The same discipline applies _inside_ staff surfaces: a receptionist sees "unavailable"; only a manager sees why. Feedback verbatims and client notes are personal data and need a stated retention policy before they are collected, not after.
 
-**9.4 Never render a fabricated number.** The moment staff catch one invented statistic, they discount the entire surface — including the correct ones. The marketing site's hardcoded ratings should read as provisional until §5 makes them real.
+**9.4 Never render a fabricated number.** The moment staff catch one invented statistic, they discount the entire surface — including the correct ones. The marketing site's hardcoded ratings should read as provisional until §5 makes them real. _Corrected 2026-12-07: the site has shown no rating since 2026-11-20, because a rating is never authored (owner, 2026-11-19)._
 
 **9.5 Two form factors.** The chair is a phone held in one hand between cuts; the office is a laptop. The existing standards hold: the 36/44/52 control scale, and every hover affordance carrying an ungated `:active` mirror so a tap shows what a hover would.
 

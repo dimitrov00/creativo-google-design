@@ -14,11 +14,11 @@
    together and a service with variants stands in a grid of its own
    (`coverRowsOf`, now ONE helper for the search and the visit sheet). The
    covers ride on the options (`VisitEditorServiceOption.coverSrc`).
-2. **A tap picks, a stepper counts** (U). A tap picks a card (its ring turns
-   to the accent ✓) or takes the pick off; a picked card unfolds the DS
-   count stepper under its caption, so a second of the same is one press —
-   the parity the row's trailing stepper had (a service may be wanted twice,
-   2026-09-10).
+2. **A tap ticks** (U). A tap ticks a card on (its ring turns to the accent
+   ✓) or off. There is no stepper: a person takes a service once, and a
+   second of the same service is another person (item 8). _Corrected
+   2026-12-07: this item first read «a tap picks, a stepper counts», which
+   item 8 reversed the same day._
 3. **The search at the thumb** (U, T). The field leaves the page's head and
    fills the sheet's dock beside «Добави N услуги» / ✓ — the search sheet's
    place. `ui-sheet-action-bar` gains the page bar's `uiFill` slot, the
@@ -54,10 +54,10 @@
    pre-checked the service that is already applied"). This REVERSES the
    2026-09-10 ruling that nothing is marked as already on the visit — its
    worry, that a service may be wanted twice, does not arise (below). The
-   person's seats open ticked at their count (`picksOf`); each person's ticks
-   are kept as the chips switch; the dock sets the services to the ticks —
-   «Добави N услуги» while it only adds, «Приложи» once it also takes off
-   (the newest seat of a service first), the ✓ while nothing changed.
+   person's own services open ticked (`picksOf`); each person's ticks are
+   kept as the chips switch; the dock sets the services to the ticks —
+   «Добави N услуги» while it only adds, «Приложи» once it also takes off,
+   the ✓ while nothing changed.
    **A card is a TICK, never a count** (owner, same day: "the counter makes
    no sense — you cannot book the same service twice; another of the same is
    another client"): the stepper under a ticked card is gone; a second of a

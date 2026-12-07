@@ -1,4 +1,4 @@
-# Accessibility findings — first full axe scan, 2026-11-26
+# Accessibility findings — the axe scans (2026-11-26) and the HIG review (2026-12-01)
 
 axe (WCAG 2.0–2.2, levels A and AA) now scans every showcase page and every
 route of the web app, once per theme:
@@ -18,6 +18,11 @@ recorded here first.
 
 axe sees what is on screen when it runs. It does not open a menu or a sheet,
 and it does not judge keyboard behaviour.
+
+The design system's review against Apple's Human Interface Guidelines
+(2026-12-01) found faults axe cannot see. A fault found in review has no row
+in `decided-waivers.ts`: it is closed by fixing it and deleting its line
+here.
 
 ## Fixed
 
@@ -66,6 +71,37 @@ Found once the scan opened sheets and menus (2026-11-26):
   &lt;услуга&gt;», without the word it draws. It is named by its words.
 - A working-hours day row was named day, hours, break while it draws day,
   break, hours. The name follows the drawn order.
+
+Left by the first scan, fixed 2026-11-26, and their waivers deleted:
+
+- **The schedule's blocked-time and break rows** were list items given
+  `role="button"`, which stops them being list items, under a label that
+  left out the length they draw. The list item now holds a real button,
+  named by the words it draws. A row that is only read is a named group.
+- **An analytics barber row** was labelled «Виж …» over a name and a sum
+  drawn without that word. The label is gone; the row is named by its
+  name, its detail line and its sum.
+- **The showcase's streak tile and client-card tiles** were buttons named
+  by a hand-written summary, with the drawn words hidden from a reader.
+  They are named by the words they draw; the streak's full sentence is the
+  track's own.
+
+The rule these four share: **a control is named by the words it draws.** A
+separate label is written only for a control that draws no words (an icon
+button), or draws a picture a reader cannot use.
+
+From the HIG review (2026-12-01):
+
+- The analytics card's line and radar charts pass their table words
+  (`charts.period`, `charts.point.day` and `.month`, `radars.measure` and
+  `radars.period`, in both catalogues), so a reader hears what each column
+  holds.
+- The sign-in code field is named (`auth.code.field`, and `auth.code.digit`
+  for each digit).
+- A refusal toast interrupts a screen reader. On the rhythm page every
+  refusal is assertive (its `refused` flag); on the schedule, only a refusal
+  that carries a call reference is (`staff-dashboard.html`, the `ui-toast`'s
+  `uiAnnounce`).
 
 ## Decided — not faults
 
@@ -129,24 +165,15 @@ today's day of the week strip only, for this reason.
 
 ## Owed — pages
 
-Nothing. The four faults the first full scan left were fixed on 2026-11-26,
-and their waivers are deleted:
+The first scan's four faults were fixed on 2026-11-26 (§ Fixed). From the
+HIG review (2026-12-01), each found in review, with no waiver:
 
-- **The schedule's blocked-time and break rows** were list items given
-  `role="button"`, which stops them being list items, under a label that
-  left out the length they draw. The list item now holds a real button,
-  named by the words it draws. A row that is only read is a named group.
-- **An analytics barber row** was labelled «Виж …» over a name and a sum
-  drawn without that word. The label is gone; the row is named by its
-  name, its detail line and its sum.
-- **The showcase's streak tile and client-card tiles** were buttons named
-  by a hand-written summary, with the drawn words hidden from a reader.
-  They are named by the words they draw; the streak's full sentence is the
-  track's own.
-
-The rule these four share: **a control is named by the words it draws.** A
-separate label is written only for a control that draws no words (an icon
-button), or draws a picture a reader cannot use.
+- **The schedule's toast** is assertive only for a refusal that carries a
+  call reference. The two local «block failed» notices, and a refusal with
+  no id, stay polite (`staff-dashboard.html`, the `ui-toast`'s
+  `uiAnnounce`).
+- **The analytics takings line** (the body series, not the pace line) has
+  no worded comparison column in its table.
 
 ## What is scanned
 
@@ -168,8 +195,12 @@ button), or draws a picture a reader cannot use.
 
 ## Not scanned yet
 
-Overlays nothing opens under a scan, each needing a flow or data of its
-own:
+Overlays and steps nothing opens under a scan, each needing a flow or data
+of its own:
+
+- `/auth`: the code step. The scan opens `/auth` only
+  (`apps/web/e2e/accessibility.spec.ts`), and `auth-onboarding.spec.ts`
+  runs no axe.
 
 - `/book`: the bag, note and contact sheets, the seat menu, the service
   sheet's variant and barber menus.

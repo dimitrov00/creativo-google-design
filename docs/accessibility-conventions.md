@@ -32,11 +32,22 @@ House style for the design system (`libs/ui/*`) and every feature built on it: `
 - A calendar is one tab stop: `ui-calendar-grid` moves a roving `tabindex` over its days with the arrow keys, Home and End, and hands a step past the days on screen to its owner (`uiEdge`). The chosen day is `aria-pressed`, today is `aria-current="date"`, and each day is named in full.
 - A yes/no question is `ui-alert`, built on the native `<dialog>` shown modally — the top layer, the focus trap and Escape come from the platform. Return gives the preferred answer.
 - Sheets (`ui-sheet`, `ui-modal-sheet`) share `UiSheetBehavior` (`libs/ui/layout/src/lib/sheet/sheet-behavior.ts`): the body scroll lock, the focus trap and its restore, Escape, and `inert` on the page chrome an owner names (`inertSelectors`). The trap holds fields as well as buttons and links, and wraps from the surface itself (`sheetTabTarget`). A stacked sheet takes the top layer over the one beneath.
+- When a control removes the element that has focus, focus moves to a nearby element in the same sheet. The client details design applies it to its sheets (`docs/design-research/client-details-design.md` § 8.7.3). Owed (2026-12-07): the program sheet's contact ✕ removes its own row and leaves focus nowhere (`admin-programs.ts`, `removeContact`).
 - Visually hidden text for AT only is `uiVisuallyHidden`, never an ad-hoc off-screen class.
 
 ## Contrast
 
 Words meet 4.5:1 with a margin: the house floor is 4.6:1 (`libs/ui/tokens/src/lib/accent-rule.spec.ts`, `contrast.ts`). That is why the accent law keeps small words in ink — the raw accent as small type is 3.04:1 on white — and why quiet words on a fill take `--sys-color-secondary-label-on-fill`.
+
+Tertiary ink (`--sys-color-tertiary-label`) is the ink of marks — a glyph, a ring, a dash — and of the words of a disabled or inert control, such as a calendar day with nothing free, which WCAG 1.4.3 exempts (owner, 2026-12-03). Every other word, however quiet, takes `--sys-color-secondary-label` (on a fill, `--sys-color-secondary-label-on-fill`). Tertiary holds 3:1 on every ground it lands on, as the theme files measure it in their comments: 3.45:1 on white and 3.22:1 on the segment grey in light, and 3.19:1 on the elevated surface in dark. No spec enforces that ratio.
+
+A word on a success fill takes `--sys-color-on-success` (4.9:1 in light, 5.7:1 in dark), because white fails there.
+
+Increase Contrast (`prefers-contrast: more`) raises the separator to 3:1 or more on every ground (46% in light, 38% in dark) and steps the tertiary ink up to the secondary ink, in both themes. The light half ends `libs/ui/tokens/theme-light.css`; the dark half ends `theme-dark.css`, after that theme's own declarations; and `libs/ui/tokens/src/lib/increase-contrast.spec.ts` holds both.
+
+Reduced transparency (`prefers-reduced-transparency: reduce`) turns every `[data-material]` surface solid and unblurred (`libs/ui/modifiers/modifiers.css`), as a browser without `backdrop-filter` does. Blur set outside `[data-material]` does not change with it: the glass button, a fill control's backdrop in a bar (`--ui-control-backdrop`), `ui-menu`'s surface, the popover list group and the phone field's pinned search.
+
+Forced colours (`forced-colors: active`) draw focus as a 2px `Highlight` outline with `!important`, whatever the element says — one of the places `docs/styling-conventions.md` § Layers allows it — and paint `.ui-divider` in `CanvasText` (`modifiers.css`).
 
 ## Checking a screen
 
