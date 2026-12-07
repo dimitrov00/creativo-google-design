@@ -1924,7 +1924,7 @@
            OUTSIDE every group. A `ui-list-row` would dress prose as a
            control, and overwriting it destroys evidence. -->
     <figure class="staff-visit__quote" data-testid="staff-visit-client-note">
-      <figcaption uiText uiFont="caption" uiForegroundStyle="tertiary">
+      <figcaption uiText uiFont="caption" uiForegroundStyle="secondary">
         {{ t('staff.visit.clientNoteFrom') }}
       </figcaption>
       <blockquote>{{ clientNote }}</blockquote>
@@ -2998,9 +2998,7 @@
            person's page keeps the line. -->
       <span uiText uiFont="footnote" uiForegroundStyle="secondary">
         @if (client.phone) { {{ client.phone }} } @else {
-        <span
-          uiForegroundStyle="tertiary"
-          [attr.data-testid]="'staff-visit-client-no-phone-' + client.id"
+        <span [attr.data-testid]="'staff-visit-client-no-phone-' + client.id"
           >{{ t('staff.day.visitNoPhone') }}</span
         >
         }

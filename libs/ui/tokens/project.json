@@ -124,6 +124,23 @@
         "{workspaceRoot}/apps/showcase/src/**/*.ts"
       ]
     },
+    "test-ci--src/lib/tertiary-ink.spec.ts": {
+      "inputs": [
+        "...",
+        "{workspaceRoot}/libs/ui/**/*.css",
+        "{workspaceRoot}/libs/ui/**/*.html",
+        "{workspaceRoot}/libs/ui/**/*.ts",
+        "{workspaceRoot}/libs/features/**/*.css",
+        "{workspaceRoot}/libs/features/**/*.html",
+        "{workspaceRoot}/libs/features/**/*.ts",
+        "{workspaceRoot}/apps/web/src/**/*.css",
+        "{workspaceRoot}/apps/web/src/**/*.html",
+        "{workspaceRoot}/apps/web/src/**/*.ts",
+        "{workspaceRoot}/apps/showcase/src/**/*.css",
+        "{workspaceRoot}/apps/showcase/src/**/*.html",
+        "{workspaceRoot}/apps/showcase/src/**/*.ts"
+      ]
+    },
     "test-ci--src/lib/pre-paint.spec.ts": {
       "inputs": ["...", "{workspaceRoot}/apps/web/src/index.html"]
     }

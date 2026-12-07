@@ -91,7 +91,8 @@
 
   /* THE HINTS, drawn in the text: the host's while it is empty; and while
      it is focused, on the empty line the caret is on, the block's name in a
-     heading or how to reach the «/» menu. */
+     heading or how to reach the «/» menu. Words, so the secondary ink: the
+     placeholder ink of every house field (text-field.css). */
   .ui-rich-text-editor__content .is-editor-empty:first-child::before,
   .ui-rich-text-editor[data-focused]
     .ui-rich-text-editor__content
@@ -99,7 +100,7 @@
     content: attr(data-placeholder);
     float: inline-start;
     block-size: 0;
-    color: var(--sys-color-tertiary-label);
+    color: var(--sys-color-secondary-label);
     pointer-events: none;
   }
 
@@ -119,7 +120,7 @@
 
   .ui-rich-text-editor__slash-ghost::after {
     content: attr(data-placeholder);
-    color: var(--sys-color-tertiary-label);
+    color: var(--sys-color-secondary-label);
   }
 
   /* A picture: a frame that holds its place (the engine sets its
