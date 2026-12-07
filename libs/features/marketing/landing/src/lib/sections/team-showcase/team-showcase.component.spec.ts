@@ -70,11 +70,14 @@ describe('TeamShowcaseComponent', () => {
       host.querySelector('#barber-detail-sheet.modal-sheet[role="dialog"]'),
     ).not.toBeNull();
     // Book CTA lives in the docked sheet action bar — not in the profile
-    // stack.
+    // stack — and is named by the words it prints, with no aria-label.
     expect(host.querySelector('.barber-sheet__profile a[uibutton]')).toBeNull();
-    expect(
-      host.querySelector('ui-sheet-action-bar a[uibutton][href="/client"]'),
-    ).not.toBeNull();
+    const book = host.querySelector<HTMLElement>(
+      'ui-sheet-action-bar a[uibutton][href="/client"]',
+    );
+    expect(book).not.toBeNull();
+    expect(book?.hasAttribute('aria-label')).toBe(false);
+    expect(book?.textContent?.trim()).toBe('Запази час');
 
     // The price list sits UNDER the gallery, derived from the catalog by
     // inverting `offerings` — Ivan performs six shelf services, and the

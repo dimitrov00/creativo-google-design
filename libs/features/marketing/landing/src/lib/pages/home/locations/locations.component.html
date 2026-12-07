@@ -43,11 +43,6 @@
                     <button
                       type="button"
                       class="location-card__open"
-                      [attr.aria-label]="
-                        t('landing.location.exploreLocation', {
-                          location: words.text(location.name),
-                        })
-                      "
                       aria-haspopup="dialog"
                       aria-controls="location-detail-sheet"
                       [attr.aria-expanded]="
@@ -430,18 +425,12 @@
         >
           <ui-icon uiName="location.directions" />
         </a>
-        <!-- Bar register is short and direct ("Запази час") — the full
-             venue context stays on the aria-label so AT users still hear
-             WHERE the booking goes. All three bar controls share the
-             large 52px tier: this is the sheet's primary action row. -->
+        <!-- Bar register is short and direct ("Запази час"). All three
+             bar controls share the large 52px tier: this is the sheet's
+             primary action row. -->
         <a
           class="location-sheet__toolbar-book"
           href="/client"
-          [attr.aria-label]="
-            t('landing.location.bookAt', {
-              location: words.text(location.name),
-            })
-          "
           uiButton
           uiButtonStyle="borderedProminent"
           uiControlSize="large"

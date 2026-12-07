@@ -42,6 +42,7 @@ const bg: Translation = {
       title: 'Ръце, на които може да разчиташ.',
       subtitle: 'Всеки бръснар — своят занаят и свой стол.',
       exploreBarber: 'Виж {{barber}}',
+      book: 'Запази час',
     },
     services: {
       eyebrow: 'Услугите',
@@ -81,6 +82,7 @@ const bg: Translation = {
       closedDay: 'Почивен',
       directions: 'Маршрут',
       call: 'Обади се',
+      book: 'Запази час',
       closesAt: 'Затваря в {{time}}',
       closesSoon: 'Скоро затваря · {{time}}',
       opensAt: 'Отваря в {{time}}',

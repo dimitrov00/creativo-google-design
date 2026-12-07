@@ -740,8 +740,7 @@
       "closeDetails": "Затвори профила на бръснаря",
       "galleryLabel": "Подбрани визии от {{barber}}",
       "galleryImageAlt": "Визия, създадена от {{barber}}",
-      "book": "Запази час",
-      "bookWith": "Запази час с {{barber}}"
+      "book": "Запази час"
     },
     "services": {
       "eyebrow": "Услугите",
@@ -789,7 +788,6 @@
       "galleryHeading": "Вътре в студиото",
       "directionsAria": "Виж маршрут до {{location}}",
       "callAria": "Обади се в {{location}}",
-      "bookAt": "Запази час в {{location}}",
       "book": "Запази час",
       "mapAria": "Карта с локациите на Creativo",
       "sheetMapAria": "Карта, показваща {{location}}",

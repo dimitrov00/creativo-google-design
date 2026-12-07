@@ -54,6 +54,11 @@ describe('LocationsComponent', () => {
         '.location-card h3 > button.location-card__open[aria-haspopup="dialog"]',
       ).length,
     ).toBe(2);
+    // The open button prints the venue's name, and that name is its
+    // accessible name: no aria-label over it.
+    expect(
+      host.querySelectorAll('.location-card__open[aria-label]').length,
+    ).toBe(0);
     // Maps place-card register: a trailing circular action cluster — the
     // quiet call button + the tinted directions button per card.
     expect(
@@ -109,8 +114,7 @@ describe('LocationsComponent', () => {
     // visible for the sheet's whole open lifetime (no scroll-triggered
     // reveal), with no duplicate CTA cluster in the intro. Every bar
     // control shares the large 52px tier (no mixed sizes within one
-    // group), and the book CTA carries the full venue context on its
-    // aria-label while showing the short register.
+    // group), and the book link is named by the words it prints.
     expect(host.querySelector('.location-sheet__hero-actions')).toBeNull();
     const toolbar = host.querySelector<HTMLElement>(
       'ui-sheet-action-bar.location-sheet__toolbar',
@@ -123,11 +127,11 @@ describe('LocationsComponent', () => {
       expect(button.getAttribute('data-control-size')).toBe('large');
       expect(button.getAttribute('tabindex')).toBeNull();
     });
-    expect(
-      toolbar
-        ?.querySelector('.location-sheet__toolbar-book')
-        ?.getAttribute('aria-label'),
-    ).toBeTruthy();
+    const book = toolbar?.querySelector<HTMLElement>(
+      '.location-sheet__toolbar-book',
+    );
+    expect(book?.hasAttribute('aria-label')).toBe(false);
+    expect(book?.textContent?.trim()).toBe('Запази час');
 
     // No card surface and no hairline around the hours: the stack gap
     // separates the label from the run, and between days the seam IS the
