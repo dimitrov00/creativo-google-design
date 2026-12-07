@@ -46,6 +46,9 @@ function sectionOf(url: string): string {
 
 const DENSITIES: readonly UiDensity[] = ['compact', 'regular', 'spacious'];
 
+/** The touch listener's body: it only has to exist. */
+const NO_OP = (): void => undefined;
+
 /**
  * The site's frame: a sticky bar (brand, the top-level places, the search,
  * density and theme), the navigation beside the page, and the page. Under
@@ -104,6 +107,12 @@ export class App {
   protected readonly section = computed(() => sectionOf(this.url()));
 
   constructor() {
+    // iOS Safari shows `:active` on a tap only while a touch listener is
+    // registered, so every press mirror would stay blank on an iPhone
+    // without this one (docs/styling-conventions.md, «Mobile press
+    // parity»). Passive and empty: it never delays a scroll. Never removed,
+    // because the root component lives as long as the page.
+    this.document.addEventListener('touchstart', NO_OP, { passive: true });
     // A new page starts at its top for the eye (the router scrolls) and
     // for the keyboard: focus moves to the page, so the next Tab is in
     // what was just opened and a screen reader starts reading it. Not on

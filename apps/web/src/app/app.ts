@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import { Component, Injector, afterNextRender, inject } from '@angular/core';
 import { SwUpdate } from '@angular/service-worker';
 import { RouterOutlet } from '@angular/router';
@@ -6,6 +7,9 @@ import { E2eSignInHookService } from '@creativo/infrastructure/firebase-auth';
 import { environment } from '../environments/environment';
 import { AppChromeService } from './shell/app-chrome.service';
 import { SessionExpiryService } from './shell/session-expiry.service';
+
+/** The touch listener's body: it only has to exist. */
+const NO_OP = (): void => undefined;
 
 @Component({
   selector: 'cr-root',
@@ -21,6 +25,12 @@ export class App {
   constructor() {
     inject(AppChromeService);
     inject(SessionExpiryService);
+    // iOS Safari shows `:active` on a tap only while a touch listener is
+    // registered, so every press mirror would stay blank on an iPhone
+    // without this one (docs/styling-conventions.md, «Mobile press
+    // parity»). Passive and empty: it never delays a scroll. Never removed,
+    // because the root component lives as long as the page.
+    inject(DOCUMENT).addEventListener('touchstart', NO_OP, { passive: true });
     // The move to a new release (`AppUpdateService`) is watched only where
     // a service worker runs, and from a chunk of its own fetched once the
     // first screen is drawn: nothing about it belongs in a route's first
