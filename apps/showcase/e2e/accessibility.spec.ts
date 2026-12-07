@@ -4,7 +4,7 @@ import { workspaceRoot } from '@nx/devkit';
 import { expect, test } from '@playwright/test';
 import {
   expectNoAxeViolations,
-  type AxeContext,
+  SHOWCASE_PAGE_WAIVERS,
 } from '@creativo/shared/axe-scan';
 
 /**
@@ -20,50 +20,16 @@ import {
  */
 const THEMES = ['light', 'dark'] as const;
 
-type Waiver = NonNullable<AxeContext['disableRules']>[number];
-
-const waive = (rule: string, reason: string): Waiver => ({ rule, reason });
-
-/**
- * Not a fault: axe compares the accessible name with every
- * glyph drawn inside the control, and here the only drawn text the name
- * leaves out is a picture — initials, a monogram, a count badge — while
- * every word a person would say is in the name. axe has no narrower switch
- * than the rule on the page.
+/*
+ * What is forgiven, by page: ONE rule on the named elements of ONE page,
+ * with its reason — `SHOWCASE_PAGE_WAIVERS` in
+ * `libs/shared/axe-scan/src/decided-waivers.ts`, which the design check
+ * reads too. Every row is a decision, never a debt: the faults the first
+ * full scan found were all fixed by 2026-11-26, and a new one is fixed, not
+ * listed there. A row naming a page the showcase no longer has fails the
+ * first test, and a row naming elements its page does not have fails the
+ * last.
  */
-const GLYPH = (where: string): Waiver =>
-  waive(
-    'label-content-name-mismatch',
-    `${where}, which is a picture and not the control’s label (WCAG 2.5.3 is about label text); its words are in the accessible name. Decided 2026-11-26, docs/designs/accessibility-findings.md.`,
-  );
-
-/**
- * What is switched off, by page: ONE rule on ONE page, with its reason.
- * Every row is a decision (`GLYPH`), never a debt: the faults the first
- * full scan found were all fixed by 2026-11-26, and a new one is fixed,
- * not listed here. A row naming a page the showcase no longer has fails
- * the first test.
- */
-const KNOWN: Readonly<Record<string, readonly Waiver[]>> = {
-  'controls/chip': [GLYPH('a person chip draws the avatar’s initials')],
-  'controls/quick-actions': [
-    GLYPH('a quick action draws its count as a badge before its word'),
-  ],
-  'controls/search-field': [
-    GLYPH('a token draws its faces’ initials between its key and value'),
-  ],
-  'controls/medal': [
-    GLYPH('a medal draws its monogram, its level and its «ново» marker'),
-  ],
-  'controls/weekday-picker': [
-    GLYPH('a day draws its initial; its name is the day in full'),
-  ],
-  'controls/charts': [
-    GLYPH(
-      'a bar draws its day’s short name and its figure; its name says the day in full, then the figure',
-    ),
-  ],
-};
 
 /** The pages `app.routes.ts` declares (the redirect at `''` is not one). */
 function declaredPages(): readonly string[] {
@@ -82,9 +48,11 @@ const PAGES = declaredPages();
 test.describe('showcase accessibility', () => {
   test('every waiver names a page the showcase has', () => {
     expect(PAGES.length).toBeGreaterThan(40);
-    expect(Object.keys(KNOWN).filter((page) => !PAGES.includes(page))).toEqual(
-      [],
-    );
+    expect(
+      Object.keys(SHOWCASE_PAGE_WAIVERS).filter(
+        (page) => !PAGES.includes(page),
+      ),
+    ).toEqual([]);
   });
 
   for (const route of PAGES) {
@@ -117,9 +85,26 @@ test.describe('showcase accessibility', () => {
           .toBe(true);
         await page.evaluate(() => document.fonts.ready.then(() => undefined));
         await expectNoAxeViolations(page, {
-          disableRules: KNOWN[route] ?? [],
+          waivers: SHOWCASE_PAGE_WAIVERS[route] ?? [],
         });
       });
     }
   }
+
+  // A class renamed under a row would leave it forgiving nothing while its
+  // reason still reads as a decision.
+  test('every waiver names elements the page has', async ({ page }) => {
+    for (const [route, waivers] of Object.entries(SHOWCASE_PAGE_WAIVERS)) {
+      await test.step(route, async () => {
+        await page.goto(`/${route}`);
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+        for (const waiver of waivers) {
+          await expect(
+            page.locator(waiver.nodes).first(),
+            `${waiver.rule} on ${waiver.nodes}`,
+          ).toBeAttached();
+        }
+      });
+    }
+  });
 });

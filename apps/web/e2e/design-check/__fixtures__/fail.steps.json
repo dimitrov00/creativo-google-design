@@ -1,0 +1,6 @@
+[
+  { "action": "click", "target": "#busy" },
+  { "action": "wait", "value": "300" },
+  { "action": "click", "target": "#deferred" },
+  { "action": "wait", "value": "300" }
+]

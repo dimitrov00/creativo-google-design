@@ -9,9 +9,12 @@ route of the web app, once per theme:
   route with no row fails the spec.
 
 The gate is zero violations. What the first scan found and that change did
-not fix is switched off **one rule on one page** in those two specs, each
-with its reason. A row may only be removed: fix the element or the page,
-delete its row here and in the spec.
+not fix is forgiven for **one rule on the named elements of one page** in
+`libs/shared/axe-scan/src/decided-waivers.ts`, which both specs and the
+design check (`pnpm design:check`) read, each row with its reason. A row
+may only be removed: fix the element or the page, then delete its line
+here and its row in that table. A new row needs the owner's ruling,
+recorded here first.
 
 axe sees what is on screen when it runs. It does not open a menu or a sheet,
 and it does not judge keyboard behaviour.
@@ -69,8 +72,8 @@ Found once the scan opened sheets and menus (2026-11-26):
 axe's `label-content-name-mismatch` compares the accessible name with every
 glyph drawn inside a control. In these the only drawn text the name leaves
 out is a picture, and every word a person would say is in the name. WCAG
-2.5.3 is about label text, so these stand; the rule is off on their showcase
-pages because axe has no narrower switch.
+2.5.3 is about label text, so these stand; the rule is forgiven on those
+controls of their showcase pages only.
 
 | Element                            | The picture it draws                                   |
 | ---------------------------------- | ------------------------------------------------------ |
@@ -92,14 +95,18 @@ Three more, decided when the overlays were scanned:
   `libs/shared/axe-scan`), and keeps it unless the label holds every drawn
   word, in order. Nothing drawn is forgiven, hidden from readers or not.
 - **Chart marks.** An analytics card or bar that holds a chart draws the
-  chart's own marks as text (an axis' two dates, a bar's count) and is
-  named by a sentence that begins with its title and says the figures in
-  words. The rule is off on `/staff/analytics` and
-  `/staff/analytics/:card`.
-- **The timeline's edge handles.** Each draws as a 20px pill and is pressed
-  through a 44px area its `::before` lays over the bar. axe measures the
-  element's own box, so `target-size` is off on the two sheets that hold a
-  timeline.
+  chart's own marks as text (an axis' two dates, a bar's count, the coming
+  days' names under the «предстои» card's bars) and is named by a sentence
+  that begins with its title and says the figures in words. The rule is
+  forgiven on the bento cards and the «предстои» card of `/staff/analytics`
+  and on the services chart's bars of `/staff/analytics/:card` only.
+- **The edge handles.** The two handles that resize the draft in the
+  schedule's sheets are the frame's, which the visit sheet draws and the
+  block sheet draws for one or two chairs, and the timeline's, which the
+  block sheet draws from three. Each draws as a pill 20px thick and is
+  pressed through a 44px area its `::before` lays over the edge. axe
+  measures the element's own box, so `target-size` is forgiven on those
+  handles while either sheet is open.
 
 ## Colour — settled 2026-11-26
 
@@ -117,8 +124,8 @@ All through tokens; no literal colour was added.
 Not a fault: on `/staff/schedule` in dark, axe reports today's chosen number
 at 1.12:1. The number is near-black on the orange disc (6.16:1, held by
 `accent-label.spec.ts`), but the disc is a separate sliding marker, so axe
-measures the number against the bar behind it. The rule stays off on that
-page for this reason.
+measures the number against the bar behind it. The rule is forgiven on
+today's day of the week strip only, for this reason.
 
 ## Owed — pages
 

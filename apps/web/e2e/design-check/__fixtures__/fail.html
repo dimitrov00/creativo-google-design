@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Design check self-test: fail</title>
+    <!--
+      The design check's self-test (apps/web/e2e/design-check/self-test.check.ts):
+      each case breaks one measure once. Every control but #covered sits in
+      the top 500 px, so focus never leaves another under the fixed bar;
+      #under-dock is covered by its own sheet's dock instead.
+    -->
+    <style>
+      :root {
+        color-scheme: light dark;
+        --ink: #141414;
+        --paper: #ffffff;
+        --fill: #e6e6e6;
+        --line: #5c5c5c;
+        --bar: #f2f2f2;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ink: #f4f4f4;
+          --paper: #121212;
+          --fill: #2b2b2b;
+          --line: #a3a3a3;
+          --bar: #1e1e1e;
+        }
+      }
+
+      body {
+        margin: 0;
+        /* No room kept under the content for the fixed bar. */
+        padding: 8px 12px 0;
+        font:
+          0.875rem/1.4 system-ui,
+          sans-serif;
+        color: var(--ink);
+        background: var(--paper);
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: 1.25rem;
+        line-height: 1.2;
+      }
+
+      :focus-visible {
+        outline: 3px solid var(--ink);
+        outline-offset: 2px;
+      }
+
+      button {
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0 12px;
+        font: inherit;
+        color: var(--ink);
+        background: var(--fill);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+      }
+
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 8px;
+        margin: 0 0 8px;
+      }
+
+      /* #unnamed and #small-target touch: with 2 px or more between them,
+         axe's target-size rule passes the small one under WCAG 2.5.8's
+         spacing exception. */
+      .pair {
+        display: flex;
+        align-items: flex-start;
+      }
+
+      .mark {
+        display: inline-block;
+        min-width: 16px;
+        min-height: 16px;
+        vertical-align: middle;
+        background: var(--ink);
+        border-radius: 4px;
+      }
+
+      /* A code block that takes focus, as the showcase's do: no role
+         and no name, so it is nameless at rest. */
+      #code-block {
+        margin: 0;
+        min-height: 44px;
+        padding: 12px;
+        box-sizing: border-box;
+        background: var(--fill);
+        border-radius: 10px;
+      }
+
+      #small-target {
+        width: 20px;
+        min-width: 0;
+        height: 20px;
+        min-height: 0;
+        padding: 0;
+        border-radius: 4px;
+      }
+
+      #no-ring:focus-visible {
+        outline: none;
+      }
+
+      /* A wrapper that draws no ring around an invisible input. */
+      .face {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 88px;
+        min-height: 44px;
+        background: var(--fill);
+        border-radius: 10px;
+        box-shadow: inset 0 0 0 1px var(--line);
+      }
+
+      #glow-less {
+        position: absolute;
+        inset: 0;
+        box-sizing: border-box;
+        min-width: 0;
+        min-height: 0;
+        padding: 0 8px;
+        font: inherit;
+        border: 0;
+        opacity: 0;
+      }
+
+      .column {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+        margin: 0 0 8px;
+      }
+
+      /* Later in the source, drawn first: focus moves up to it. */
+      #jumps {
+        order: -1;
+      }
+
+      #endless {
+        box-sizing: border-box;
+        min-width: 24px;
+        min-height: 24px;
+        border: 3px solid var(--line);
+        border-top-color: var(--ink);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          rotate: 360deg;
+        }
+      }
+
+      #fixed-row {
+        width: 360px;
+        overflow: hidden;
+        white-space: nowrap;
+        margin: 0 0 8px;
+      }
+
+      /* A design-system host's class (`ui-` with no `__`) on a container
+         far larger than the button it holds, as a sheet is, with the
+         sheet's own dock laid over the button: the dock is inside the
+         container, and the button is still covered. */
+      .ui-sheet {
+        position: relative;
+        padding: 32px 12px 24px;
+        margin: 0 0 8px;
+      }
+
+      .ui-sheet__dock {
+        position: absolute;
+        inset: 20px 0 0;
+        z-index: 1;
+        padding: 8px 12px;
+        background: var(--bar);
+        border-top: 1px solid var(--line);
+      }
+
+      .spacer {
+        min-height: 1200px;
+      }
+
+      #bar {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 1;
+        box-sizing: border-box;
+        min-height: 80px;
+        padding: 8px 12px;
+        background: var(--bar);
+        border-top: 1px solid var(--line);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Design check self-test: fail</h1>
+
+    <div class="row">
+      <div class="pair">
+        <button id="unnamed" type="button"><span class="mark"></span></button>
+        <button id="small-target" type="button" aria-label="Close"></button>
+      </div>
+      <button id="busy" type="button">Busy</button>
+      <button id="deferred" type="button">Deferred</button>
+      <button id="no-ring" type="button">No ring</button>
+      <pre id="code-block" tabindex="0">const tip = 5;</pre>
+    </div>
+
+    <div class="row">
+      <div class="face">
+        <span>Name</span>
+        <input id="glow-less" type="text" aria-label="Name" />
+      </div>
+    </div>
+
+    <div class="row">
+      <button id="one" type="button">One</button>
+      <button id="skipped" type="button" tabindex="-1">Two</button>
+      <button id="three" type="button">Three</button>
+    </div>
+
+    <div class="column">
+      <button id="before" type="button">Before</button>
+      <button id="jumps" type="button">Jumps</button>
+    </div>
+
+    <div class="row">
+      <div id="endless"></div>
+    </div>
+
+    <div id="fixed-row">A row 360 px wide that never wraps</div>
+
+    <div class="ui-sheet">
+      <button id="under-dock" type="button">Under the dock</button>
+      <div class="ui-sheet__dock">Dock</div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <button id="covered" type="button">Covered</button>
+
+    <div id="bar">A fixed bar, with no room kept under the page</div>
+
+    <script>
+      document.getElementById('busy').addEventListener('click', () => {
+        const end = performance.now() + 120;
+        while (performance.now() < end) {}
+      });
+
+      // A click whose work waits for the next animation frame, as change
+      // detection does: the frame begins with the click's task, so the
+      // click is charged with it, not the wait after it.
+      document.getElementById('deferred').addEventListener('click', () => {
+        requestAnimationFrame(() => {
+          const end = performance.now() + 120;
+          while (performance.now() < end) {}
+        });
+      });
+    </script>
+  </body>
+</html>

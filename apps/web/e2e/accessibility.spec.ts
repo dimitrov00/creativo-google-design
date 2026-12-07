@@ -6,7 +6,9 @@ import { AuthClaims, Role } from '@core/components';
 import { LocalDate, TenantId } from '@core/primitives';
 import {
   expectNoAxeViolations,
-  type AxeContext,
+  WEB_OVERLAY_WAIVERS,
+  WEB_ROUTE_WAIVERS,
+  type AxeWaiver,
 } from '@creativo/shared/axe-scan';
 import { DEV_CLASSIC_CUT } from './support/appointment-seed-document';
 import { attemptKey } from './support/attempt-key';
@@ -17,6 +19,7 @@ import {
   seedWorkedAppointment,
   waitForAnalyticsDay,
 } from './support/seed-firestore';
+import { settlePage } from './support/settle';
 import { signInAs } from './support/sign-in';
 import { suiteDay } from './support/suite-clock';
 import { THEMES, pinTheme } from './support/theme';
@@ -42,34 +45,6 @@ const As = {
 } as const;
 type As = (typeof As)[keyof typeof As];
 
-type Waiver = NonNullable<AxeContext['disableRules']>[number];
-
-/**
- * Not a fault. A control that holds a small chart draws the chart's own
- * marks as text — an axis' first and last date, a bar's count, a weekday
- * table — and is named by a sentence that begins with its title and says
- * the same figures in words. The marks are the picture; WCAG 2.5.3 is about
- * the label's words, which lead the name. (The scan already forgives what
- * axe gets wrong about separate blocks — `rejudgeNameMismatches` — so what
- * is left on these pages is only the charts.)
- */
-const CHART_MARKS = (where: string): Waiver => ({
-  rule: 'label-content-name-mismatch',
-  reason: `not a fault: ${where}, and its name begins with its title and says those figures as a sentence. Decided 2026-11-26, docs/designs/accessibility-findings.md.`,
-});
-
-/**
- * Not a fault. The timeline's two edge handles draw as a 20px pill and are
- * pressed through a 44px area their `::before` lays over and inside the
- * bar (staff-timeline.band.css). axe measures the element's own box and
- * cannot see a pseudo-element, so it reads the pill as the whole target.
- */
-const HANDLE_REACH: Waiver = {
-  rule: 'target-size',
-  reason:
-    'not a fault: a timeline edge handle is a 20px pill pressed through a 44px ::before area, which axe cannot measure. Decided 2026-11-26, docs/designs/accessibility-findings.md.',
-};
-
 type Scan =
   /** Opened at `visit` by `as`; `lands` when the page under test is where that navigation ends. */
   | {
@@ -89,7 +64,6 @@ type Scan =
        * so a run that never drew them fails instead of passing unscanned.
        */
       readonly drawn?: readonly string[];
-      readonly known?: readonly Waiver[];
     }
   /** Never drawn: a redirect has nothing to scan. */
   | { readonly redirect: true }
@@ -128,13 +102,6 @@ const ROUTES: Readonly<Record<string, Scan>> = {
     // Sunday empty) draws no heading at all — every run failed on
     // 2026-11-29.
     ready: 'main[data-load="READY"]',
-    known: [
-      {
-        rule: 'color-contrast',
-        reason:
-          'not a fault: today’s chosen number is near-black on the orange disc (6.16:1, held by accent-label.spec.ts), but the disc is a separate sliding marker, so axe measures the number against the bar behind it. Decided 2026-11-26, docs/designs/accessibility-findings.md.',
-      },
-    ],
   },
   'staff/analytics': {
     as: As.Owner,
@@ -157,20 +124,10 @@ const ROUTES: Readonly<Record<string, Scan>> = {
       await waitForAnalyticsDay('niko', first, seededAt);
     },
     ready: 'main[data-load="READY"]',
-    known: [
-      CHART_MARKS(
-        'a bento card with a chart draws the chart’s axis dates and day figures',
-      ),
-    ],
   },
   'staff/analytics/:card': {
     as: As.Owner,
     visit: '/staff/analytics/takings',
-    known: [
-      CHART_MARKS(
-        'a bar of the services chart draws its service, its count and its sum as marks',
-      ),
-    ],
   },
   'staff/profile': {
     as: As.Owner,
@@ -257,28 +214,6 @@ async function open(
   return uid;
 }
 
-/**
- * Scrolls to the end of the page a screen at a time, then back to the top —
- * again and again until a pass no longer makes the page taller, because a
- * section drawn by one pass pushes the next one further down.
- */
-async function walkThePage(page: Page): Promise<void> {
-  let height = 0;
-  for (let pass = 0; pass < 8; pass += 1) {
-    const walked = await page.evaluate(async () => {
-      const step = window.innerHeight;
-      for (let y = 0; y < document.documentElement.scrollHeight; y += step) {
-        window.scrollTo(0, y);
-        await new Promise((resolve) => setTimeout(resolve, 150));
-      }
-      window.scrollTo(0, 0);
-      return document.documentElement.scrollHeight;
-    });
-    if (walked === height) return;
-    height = walked;
-  }
-}
-
 /** Opens the page as the scan asks and waits until it reads as a person reads it. */
 async function draw(
   page: Page,
@@ -293,31 +228,7 @@ async function draw(
   const visit = typeof scan.visit === 'string' ? scan.visit : scan.visit(uid);
   await page.goto(visit);
   await expect(page).toHaveURL(scan.lands ?? ((url) => url.pathname === visit));
-  // The page has drawn (a scan of the empty shell passes anything),
-  // and reads as a person reads it: its placeholders gone.
-  await expect(
-    page.locator(scan.ready ?? 'h1:visible, h2:visible').first(),
-  ).toBeVisible({ timeout: 15_000 });
-  // A section below the fold is drawn only once it nears the viewport
-  // (`@defer (on viewport)`): walk the page to its end and back, so
-  // the scan reads all of it on every run, not what a fast or a slow
-  // machine happened to have drawn (the landing's shops were scanned
-  // on CI and not locally, 2026-11-26).
-  await walkThePage(page);
-  for (const part of scan.drawn ?? []) {
-    await expect(page.locator(part).first(), part).toBeAttached({
-      timeout: 15_000,
-    });
-  }
-  // A placeholder inside a part hidden from readers is not one the
-  // page is waiting on: the analytics carousel keeps its neighbouring
-  // periods as hidden placeholder pages for as long as it is open.
-  await expect(
-    page.locator(
-      'ui-skeleton:not([aria-hidden="true"] ui-skeleton, [inert] ui-skeleton)',
-    ),
-  ).toHaveCount(0, { timeout: 15_000 });
-  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  await settlePage(page, { ready: scan.ready, drawn: scan.drawn });
 }
 
 /** A step or a mark: a test id, or a selector when it starts like one. */
@@ -332,6 +243,17 @@ test.describe('page accessibility', () => {
     for (const [path, scan] of Object.entries(ROUTES)) {
       if ('pending' in scan) expect(scan.pending.trim(), path).not.toBe('');
     }
+    // A decided waiver names a page the scan draws, or an overlay it opens.
+    for (const path of Object.keys(WEB_ROUTE_WAIVERS)) {
+      const scan = ROUTES[path];
+      expect(scan !== undefined && 'visit' in scan, path).toBe(true);
+    }
+    for (const { opened } of WEB_OVERLAY_WAIVERS) {
+      expect(
+        OVERLAYS.some((overlay) => overlay.opened === opened),
+        opened,
+      ).toBe(true);
+    }
   });
 
   for (const [path, scan] of Object.entries(ROUTES)) {
@@ -339,7 +261,9 @@ test.describe('page accessibility', () => {
     for (const theme of THEMES) {
       test(`/${path} has no axe violations — ${theme}`, async ({ page }) => {
         await draw(page, scan, theme);
-        await expectNoAxeViolations(page, { disableRules: scan.known ?? [] });
+        await expectNoAxeViolations(page, {
+          waivers: WEB_ROUTE_WAIVERS[path] ?? [],
+        });
       });
     }
   }
@@ -362,7 +286,6 @@ interface Overlay {
   readonly taps: readonly string[];
   /** What is on screen once it is open. */
   readonly opened: string;
-  readonly known?: readonly Waiver[];
 }
 
 const OVERLAYS: readonly Overlay[] = [
@@ -436,15 +359,13 @@ const OVERLAYS: readonly Overlay[] = [
     name: 'the new visit sheet',
     on: 'staff/schedule',
     taps: ['staff-add-trigger', 'staff-add-booking'],
-    opened: 'staff-create-sheet',
-    known: [HANDLE_REACH],
+    opened: '[data-testid="staff-create-sheet"]',
   },
   {
     name: 'the blocked time sheet',
     on: 'staff/schedule',
     taps: ['staff-add-trigger', 'staff-add-block'],
-    opened: 'staff-block-sheet',
-    known: [HANDLE_REACH],
+    opened: '[data-testid="staff-block-sheet"]',
   },
   {
     name: 'the working hours sheet',
@@ -572,9 +493,92 @@ test.describe('what a tap opens', () => {
         });
         await page.evaluate(() => document.fonts.ready.then(() => undefined));
         await expectNoAxeViolations(page, {
-          disableRules: [...(scan.known ?? []), ...(overlay.known ?? [])],
+          waivers: [
+            ...(WEB_ROUTE_WAIVERS[overlay.on] ?? []),
+            ...(WEB_OVERLAY_WAIVERS.find(
+              ({ opened }) => opened === overlay.opened,
+            )?.waivers ?? []),
+          ],
         });
       });
     }
   }
+});
+
+/**
+ * A DECIDED WAIVER NAMES ELEMENTS THE PAGE HAS (2026-12-06). Each row of
+ * `libs/shared/axe-scan/src/decided-waivers.ts` forgives its rule on the
+ * elements its selector names; a class renamed under a row would leave it
+ * forgiving nothing while its reason still reads as a decision. So each
+ * row's page is drawn, with its overlay open for an overlay's row, and the
+ * selector must match. A row whose page this file does not draw fails the
+ * first test above.
+ */
+interface WaiverRow {
+  readonly name: string;
+  readonly scan: Extract<Scan, { visit: unknown }>;
+  readonly taps: readonly string[];
+  /** What is on screen once the overlay is open; none for a page's own row. */
+  readonly opened: readonly string[];
+  readonly waivers: readonly AxeWaiver[];
+}
+
+const drawnScan = (on: string): Extract<Scan, { visit: unknown }> | null => {
+  const scan = ROUTES[on];
+  return scan !== undefined && 'visit' in scan ? scan : null;
+};
+
+const WAIVER_ROWS: readonly WaiverRow[] = [
+  ...Object.entries(WEB_ROUTE_WAIVERS).flatMap(([on, waivers]) => {
+    const scan = drawnScan(on);
+    return scan === null
+      ? []
+      : [{ name: `/${on}`, scan, taps: [], opened: [], waivers }];
+  }),
+  ...WEB_OVERLAY_WAIVERS.flatMap(({ opened, waivers }) => {
+    const overlay = OVERLAYS.find((row) => row.opened === opened);
+    const scan = overlay === undefined ? null : drawnScan(overlay.on);
+    return overlay === undefined || scan === null
+      ? []
+      : [
+          {
+            name: overlay.name,
+            scan,
+            taps: overlay.taps,
+            opened: [opened],
+            waivers,
+          },
+        ];
+  }),
+];
+
+test.describe('decided waivers', () => {
+  test('every waiver names elements the page has', async ({ page }) => {
+    // Every row's page is drawn in turn, the analytics one after its seed.
+    test.setTimeout(240_000);
+    expect(WAIVER_ROWS).toHaveLength(
+      Object.keys(WEB_ROUTE_WAIVERS).length + WEB_OVERLAY_WAIVERS.length,
+    );
+    for (const row of WAIVER_ROWS) {
+      await test.step(row.name, async () => {
+        await draw(page, row.scan, 'light');
+        for (const tap of row.taps) {
+          const target = at(page, tap).first();
+          await target.scrollIntoViewIfNeeded();
+          await target.click();
+        }
+        for (const opened of row.opened) {
+          await expect(at(page, opened).first()).toBeVisible({
+            timeout: 15_000,
+          });
+        }
+        for (const waiver of row.waivers) {
+          await expect(
+            page.locator(waiver.nodes).first(),
+            `${waiver.rule} on ${waiver.nodes}`,
+          ).toBeAttached();
+        }
+      });
+    }
+  });
 });

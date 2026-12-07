@@ -773,7 +773,7 @@ once, in `docs/accessibility-conventions.md` § Checking a screen (item 25),
 which every agent reads, with or without the skill. CI runs only the unit spec
 of its pure parts (item 19; Non-Goals).
 
-- **Where.** `apps/web/playwright.design-check.config.mts` and
+- **Where.** `apps/web/playwright.design-check.config.ts` and
   `apps/web/e2e/design-check/`; the `.check.ts` suffix keeps these files out of
   the normal e2e run.
 - **What it runs against.** For the web app, the `csp-smoke` build: optimised,
@@ -2143,10 +2143,13 @@ with or without the skill. PR 3 shares no file with PR 2. PR 4 also edits two
 of its files: `docs/accessibility-conventions.md` and
 `docs/designs/accessibility-findings.md`.
 
-#### 12. `apps/web/playwright.design-check.config.mts` (Create)
+#### 12. `apps/web/playwright.design-check.config.ts` (Create)
 
 - **Type / Scope**: Playwright configuration, modelled on
-  `playwright.csp.config.mts`.
+  `playwright.csp.config.mts`. It is CommonJS (`.ts`, not `.mts`): from an
+  ESM config, Node 22 loads `inputs.ts` through a `require` that
+  Playwright's loader does not patch, so its `@core/components` import
+  fails with «Cannot find module».
 - **Proposed Changes**:
   1. **Inputs first.** When it loads, it calls
      `parseDesignCheckInputs(process.env)` (item 13a), and when
@@ -2168,7 +2171,7 @@ of its files: `docs/accessibility-conventions.md` and
      `apps/web/e2e/support/suite-clock.ts`), so every process names the same
      folder.
   3. **Settings.** It spreads
-     `nxE2EPreset(import.meta.dirname, { testDir: './e2e/design-check' })`,
+     `nxE2EPreset(__dirname, { testDir: './e2e/design-check' })`,
      then sets:
      - `testMatch`: `'screen.check.ts'`, or `'self-test.check.ts'` in
        self-test mode;
@@ -2181,11 +2184,14 @@ of its files: `docs/accessibility-conventions.md` and
        `dist/.playwright/apps/web/playwright-report` folder that the other web
        configs share is left alone;
      - `workers: 1` and `retries: 0`;
-     - `timeout: 480_000` for each project's test, `globalTimeout: 1_560_000`
+     - `timeout: 240_000` for each project's test, `globalTimeout: 1_080_000`
        (it covers the global setup too) and `expect: { timeout: 15_000 }`.
-       PR 3's timings then set `timeout` to twice the slowest project test,
-       rounded up to the minute, and `globalTimeout` to twice `timeout` plus
-       ten minutes; item 20's hold limit follows them;
+       PR 3's timings set them: `timeout` is twice the slowest project test,
+       rounded up to the minute, and `globalTimeout` twice `timeout` plus ten
+       minutes; item 20's hold limit follows them. The slowest project test
+       of the eval round (2026-12-07) was `/admin/team` on the phone, at
+       1.9 min, so `timeout` is 4 min and `globalTimeout` 18 min (first set
+       at 480_000 and 1_560_000);
      - `use`: `timezoneId: 'Europe/Sofia'`; `serviceWorkers: 'block'` (the
        showcase's production build registers the Angular service worker, and
        the `csp-smoke` build has none); `actionTimeout: 15_000`;
@@ -2289,7 +2295,7 @@ of its files: `docs/accessibility-conventions.md` and
     - `DESIGN_CHECK_STEPS`: unset gives `missing`, `none` gives `none`, and
       anything else is a steps file's path, relative to the workspace root
       unless it is absolute;
-    - `DESIGN_CHECK_READY`: optional; a selector (item 14).
+    - `DESIGN_CHECK_READY`: optional; `web` only; a selector (item 14).
   - `accountFor(inputs)` names the account the design check signs in as.
     Signed out gives none, and a UID gives that UID. Otherwise the role set
     decides:
@@ -2368,11 +2374,13 @@ of its files: `docs/accessibility-conventions.md` and
     path at that moment, so a redirect reads as one. Then the **landing**:
     the page's pathname must equal the input path's, or it is a `landing`
     failure naming where it landed (a session sent to `/forbidden` or
-    `/auth`). On a pinned pass, `html[data-theme]` must then equal the pass's
-    theme (web and showcase); a mismatch is the design check's own failure
-    (`run`), never a fault on the page. A live pass then waits for idle: 6 s,
-    as `docs/design-research/staff-analytics/perf/pr1-entry.mjs` waits for
-    the route's prefetches, then one `requestIdleCallback` (at most 2 s).
+    `/auth`). Both name the pass, and a pass that ends in either skips its
+    measures; the next pass still runs. On a pinned pass,
+    `html[data-theme]` must then equal the pass's theme (web and showcase);
+    a mismatch is the design check's own failure (`run`), never a fault on
+    the page. A live pass then waits for idle: 6 s, as
+    `docs/design-research/staff-analytics/perf/pr1-entry.mjs` waits for the
+    route's prefetches, then one `requestIdleCallback` (at most 2 s).
 
   - **The sequence, in each project.** A project's steps are the file's steps
     that have no `projects` field or name this project (item 15). A project
@@ -2492,10 +2500,15 @@ of its files: `docs/accessibility-conventions.md` and
     loads (item 12).
   - **Running.** `runSteps(page, steps, project)` runs this project's steps in
     order, each under the config's 15 s `actionTimeout`, and returns when each
-    began on the page's own timeline (`document.timeline.currentTime`), which
-    the frames measure needs. A step that throws stops the steps; it is a
-    `steps` failure naming its index, its action, its target and Playwright's
-    message, and the measures after it run on the page as it stands.
+    began on the page's clock (`performance.now()`, the clock the
+    long-animation-frame entries keep), which the frames measure needs. Not
+    `document.timeline.currentTime`: between frames it still holds the last
+    frame's time, so a step stamped just after a click seemed to begin before
+    the frame the click's work ran in, and that frame was charged to the step
+    after the click (the eval round's design checks, 2026-12-06). A step that
+    throws stops the steps; it is a `steps` failure naming its index, its
+    action, its target and Playwright's message, and the measures after it
+    run on the page as it stands.
   - **`DESIGN_CHECK_STEPS=none`** says the page has no interaction: the passes
     that need steps do not run, and the frames are not measured, which is a
     warning (item 17). With `DESIGN_CHECK_STEPS` unset the same passes are
@@ -2538,7 +2551,11 @@ of its files: `docs/accessibility-conventions.md` and
     - _Base_: the element itself, or its parent when its own box is under
       4 × 4 px (a visually hidden control, such as a file input under its
       pill). _Host_: the nearest ancestor-or-self whose class list holds a
-      class that starts with `ui-` and has no `__`.
+      class that starts with `ui-` and has no `__`, where an ancestor counts
+      only when its box lies within 24 px of the base's box on every side,
+      and a box-less one (`display: contents`) never does. A sheet or a list
+      around a plain button is its container, not its host, so a bar inside
+      the sheet that covers the button never shows it.
     - _Selector_, for the report: the element's `data-testid`, else its `id`,
       else a path of tag names with `:nth-of-type`.
     - _A roving set counts as one stop_ (owner, 2026-12-03). Take an element
@@ -2572,9 +2589,17 @@ of its files: `docs/accessibility-conventions.md` and
        selector, its box, and the scroll offsets of the window and of every
        scrolled ancestor. The body is not a stop: Chromium passes through it
        between the last stop and the first, and keeps its starting point where
-       focus last was even after a `blur()`, so the walk presses on. It ends
-       when a stop repeats (the page, or a sheet's trap, has wrapped) or when
-       two presses in a row leave focus on the body (nothing is focusable). It
+       focus last was even after a `blur()`, so the walk presses on. A date or
+       time field takes one press per part while focus stays on the input
+       (the event editor's start), and those presses make no stops either.
+       The walk ends when two presses in a row come back to stops it has made
+       (the page, or a sheet's trap, has wrapped; a trap round one control
+       holds focus on it), the presses that leave focus on the body or move
+       it within a field's parts aside, or when two presses in a row leave
+       focus on the body (nothing is focusable). One press alone that comes
+       back to an earlier stop is focus given back, and the walk presses on:
+       the rich text editor's touch bar gives focus back to its text when Tab
+       leaves its last tool, and the next press moves past the editor. It
        is capped at twice the number of elements with `tabIndex >= 0` that
        have a box, plus 10; reaching the cap is a `keyboard` failure naming
        the last ten stops.
@@ -2591,10 +2616,14 @@ of its files: `docs/accessibility-conventions.md` and
        (`:has()`, `--ui-field-ring: none`), on a sibling or a thumb, or on a
        `::before`, and a field's glow is a 200 ms transition. The compared
        area is the union, grown by 8 px on every side and clipped to the
-       viewport, of the base's box, the host's box, and each of the next two
+       viewport, of the base's box, the host's box, each of the next two
        ancestors above the outer of those two whose box exceeds the one below
        it by at most 24 px on every side (a frame, a wrapper, an owner's
-       pill). At each stop, take
+       pill), and the nearest ancestor that draws an outline at the stop,
+       grown by the outline's reach past its box (`outline-offset` plus
+       `outline-width`, when positive): a row that rings itself through
+       `:has()` when the button in it takes focus, however far it reaches
+       past the button (the landing's location rows). At each stop, take
        `page.screenshot({ clip, animations: 'disabled', caret: 'hide' })` of
        that area (`animations: 'disabled'` runs a glow to its end). After the
        walk, blur the focused element, and for each stop restore its recorded
@@ -2611,16 +2640,26 @@ of its files: `docs/accessibility-conventions.md` and
        `Tab never reaches <selector> «<name>»`. The elements are read after
        the walk, so when the end state has an open `ui-menu` (each item at
        `tabindex="-1"`, and Tab dismisses it), its items are hidden by then and
-       skipped. A composite's arrow keys are trusted, never pressed (item 25
-       states the limit).
+       skipped. An element that was not in the page when the walk began is
+       not judged, since the walk may have passed its place before it came
+       (the booking map's pins, drawn once its tiles have loaded, seconds
+       after the page is ready); its name and its target are still measured.
+       A composite's arrow keys are trusted, never pressed (item 25 states
+       both limits).
     5. **Names.** For each measured element, the accessible name from
-       Chromium's accessibility tree over the DevTools protocol: one
-       `Runtime.evaluate` (`returnByValue: false`) returns the elements;
+       Chromium's accessibility tree over the DevTools protocol, read after
+       the walk with nothing focused: Chromium names a focused element that
+       has no role from its words, so a code block with `tabindex="0"` and no
+       name would pass at its stop. One `Runtime.evaluate`
+       (`returnByValue: false`) returns the elements;
        `Runtime.getProperties` gives each one's object id; `DOM.describeNode`
        turns it into a backend node id; and
        `Accessibility.getPartialAXTree({ backendNodeId, fetchRelatives: false })`
-       gives its `name`. An empty or blank name is a `names` failure. axe's
-       name rules report most of the same faults.
+       gives its `name`. A stop hidden by then keeps the name it had as it
+       took focus, read the same way from `document.activeElement`: the rich
+       text editor's touch bar is hidden once focus has left its text, and a
+       hidden element has no name in the tree. An empty or blank name is a
+       `names` failure. axe's name rules report most of the same faults.
     6. **Reading order**, a warning. A stop's position is its box when it took
        focus plus the scroll offsets recorded then, so content inside a
        scroller compares by its place in that content. Two stops share a row
@@ -2634,8 +2673,13 @@ of its files: `docs/accessibility-conventions.md` and
        the walk wrapped there. The warning names the stop reached and the one
        before it.
     7. **Targets**, a warning. For each measured element, except a link inside
-       running text (an `a` whose computed `display` is `inline`), judged on
-       its base: `scrollIntoView({ block: 'center', inline: 'center' })`, wait
+       running text (an `a` whose computed `display` is `inline`) and an
+       element hidden by then (a touch bar's tool once focus has left its
+       field, a list row's swipe action once the row has closed), judged on
+       its base: `scrollIntoView({ block: 'center', inline: 'center' })`. An
+       element still wholly out of view after that (a skip link parked above
+       the page until it takes focus) is no pointer target and is skipped
+       too. Otherwise wait
        50 ms, then sample eight points 21 px from the centre, at 45° steps.
        That is a 44 px circle, not a square's corners, because hit testing
        follows `border-radius` and the house's 44 px icon buttons are rounded
@@ -2664,7 +2708,9 @@ of its files: `docs/accessibility-conventions.md` and
       between it and the text has a computed `text-overflow` of `ellipsis`, or
       a `-webkit-line-clamp` (or `line-clamp`) other than `none`: a deliberate
       truncation (owner, 2026-12-03). Any other clipped text is a `text-200`
-      failure. An ancestor that scrolls (`auto` or `scroll`) loses no text.
+      failure. An ancestor that scrolls (`auto` or `scroll`) on an axis loses
+      no text on that axis, and no ancestor above it is compared on that
+      axis: a line past their edge is scrolled to, not cut.
   - **Reduced motion**, on the light pinned page, with reduced motion on from
     the context's creation: 100 ms after `goto` resolves and 100 ms after the
     last step, read `document.getAnimations()`, wait 200 ms, and read it
@@ -2834,17 +2880,24 @@ of its files: `docs/accessibility-conventions.md` and
         `.staff-weeks__day[aria-current="date"]`: today's chosen number
         on the week strip's sliding disc (`staff-dashboard.html`, whose
         `.staff-weeks__number` sits in that day);
-      - `staff/analytics`, `label-content-name-mismatch`, `nodes`
-        `.analytics-bento__card`: the bento cards that draw their chart's
-        marks;
+      - `staff/analytics`, `label-content-name-mismatch`, two rows: `nodes`
+        `.analytics-bento__card`, the bento cards that draw their chart's
+        marks; and `nodes` `.staff-analytics__ahead`, the «предстои» card
+        (`staff-analytics.page.html`), whose chart names the coming days
+        under its bars. That card is an analytics card that holds a chart,
+        so the chart-marks ruling of 2026-11-26 covers it; the whole-rule
+        switch hid it until the waivers named their elements;
       - `staff/analytics/:card`, `label-content-name-mismatch`, `nodes`
         `.ui-bar-chart [role="button"]`: the services chart's pickable bars;
     - `WEB_OVERLAY_WAIVERS`, two entries:
       `{ opened: '[data-testid="staff-create-sheet"]', waivers: [HANDLE_REACH] }`
       and the same for `[data-testid="staff-block-sheet"]`, where
       `HANDLE_REACH` is `target-size` with `nodes`
-      `.staff-timeline__handle`, the timeline's two edge handles
-      (`staff-timeline.html`);
+      `.staff-frame__handle, .staff-timeline__handle`: the frame's two edge
+      handles (`staff-time-grid.html`), which the visit sheet draws and the
+      block sheet draws for one or two chairs, and the timeline's
+      (`staff-timeline.html`), which the block sheet draws from three
+      chairs;
     - `SHOWCASE_PAGE_WAIVERS`, keyed by page: the six `GLYPH` rows of the
       showcase spec's `KNOWN`, each `label-content-name-mismatch`, with
       `nodes`:
@@ -2916,12 +2969,16 @@ of its files: `docs/accessibility-conventions.md` and
     (`flex-wrap: wrap`), unless a case below says otherwise, so nothing but
     the deliberate cases clips or scrolls sideways at 200%. Every control is
     named, by its text or an
-    `aria-label`, except `#unnamed`, and a global `:focus-visible` outline
-    (3 px, offset 2 px) marks every control that draws no ring of its own.
+    `aria-label`, except `#unnamed` and `#code-block`, and a global
+    `:focus-visible` outline (3 px, offset 2 px) marks every control that
+    draws no ring of its own.
     Every case carries the `id` named here. The files are Prettier-formatted,
     because `pnpm nx format:check` covers them.
   - **`pass.html`**, each case a pattern the house builds, which must report
     nothing but the warnings in item 19's table:
+    - `#parked`: a link («Skip to the cases»), first in the page and
+      translated above it until it takes focus (the showcase's skip link):
+      out of view at rest, so its target is not aimed at;
     - `#radios`: a `role="radiogroup"` named «Size», holding three
       `button role="radio"` with `aria-checked`; the first has
       `tabindex="0"`, the others `tabindex="-1"` (the segmented control);
@@ -2950,6 +3007,20 @@ of its files: `docs/accessibility-conventions.md` and
       photo picker);
     - `#ring-on-before`: a button whose ring is a `::before` box-shadow (the
       coupon card);
+    - `#ring-on-row`: a button with `outline: none` in a row padded by
+      16 px, with a short text after it, whose 2 px outline at
+      `outline-offset: -2px` the row draws through
+      `:has(#ring-on-row:focus-visible)` (the landing's location rows): the
+      ring lies more than 8 px from the button, and the row reaches more
+      than 24 px past it;
+    - `#late`, `#late-caller` and `#late-arrival`: an empty 44 px `div`,
+      then a 44 px button named «Map»; the first time the button takes focus,
+      a 44 px button named «Shop» (`#late-arrival`) joins the `div` (the
+      booking map's pins, which come once its tiles have loaded, after the
+      walk has passed their place);
+    - `#date-parts`: an `input type="datetime-local"` with an
+      `aria-label`, whose parts each take a Tab press while focus stays on
+      the input (the event editor's start);
     - `#children`: a button whose two child spans fill its box;
     - `#circle`: a 44 px button with `border-radius: 50%` and an
       `aria-label`;
@@ -2965,10 +3036,37 @@ of its files: `docs/accessibility-conventions.md` and
     - `#clamped`: a block clamped to two lines (`display: -webkit-box`,
       `-webkit-line-clamp: 2`, `-webkit-box-orient: vertical`,
       `overflow: hidden`), its text longer than two lines at 200%;
+    - `#track`: a carousel's track (`display: flex; overflow: hidden`) of
+      two pages, each `flex: 0 0 100%`, so the second lies past the track's
+      edge; each page's title (`#on-screen-title`, `#off-screen-title`)
+      carries `text-overflow: ellipsis` and fits at 200%. The track
+      overflows by its second page, which cuts no title;
+    - `#scroll-card`: a rounded card with `overflow: hidden` and a
+      `max-width` of 360 px, holding `#scrolled`, a list held to a
+      `max-height` of 60 px with `overflow-y: auto`, its rows running past
+      it on both widths. The list is a keyboard stop over static rows,
+      `tabindex="0"` with `role="group"` and an `aria-label`, as the house's
+      scroll column makes one. What it scrolls away is not cut, though its
+      lines cross the card's edge at 200%;
     - `#combo`: a visible `input type="search"` with an `aria-label`, whose
       `aria-controls` names a visible `role="listbox"` of three `role="option"`
       rows with no `tabindex`, and whose `aria-activedescendant` names the
       first row (the phone field's country list);
+    - `#tools`: a text field (`#tools-text`, with an `aria-label`) over a
+      `role="toolbar"` of two named 44 px buttons (`#tool-bold`,
+      `#tool-italic`), hidden by `visibility` and shown while the field holds
+      focus (the rich text editor's touch bar). Tab from the last button
+      hides the bar and gives focus back to the field, from which Tab moves
+      on: the walk comes back to the field once, and after the walk the
+      buttons are hidden, so their names are read as they take focus and
+      their targets are not aimed at;
+    - `#swipe-action`: a button that reads «Archive», next after the
+      heading, laid out of the flow at the page's top right
+      (`position: absolute`), with no width at rest (`width: 0`,
+      `min-width: 0`, no padding and no border, its overflow hidden) and
+      its width back while it holds focus (a list row's swipe action, which
+      opens for the keyboard): the walk stops on it, and after the walk it
+      has no width, so its target is not aimed at;
     - `#light`: a button whose click toggles a class that changes a colour;
     - `#bar` and `#last`: a fixed bottom bar with `min-height: 80px` and an
       opaque background in the page's colours, holding only text, over a page
@@ -2979,15 +3077,23 @@ of its files: `docs/accessibility-conventions.md` and
       the bar.
   - **`fail.html`**, each case breaking one measure once. Every control but
     `#covered` sits in the top 500 px of the page, so that focus never leaves
-    another under the bar:
+    another under the bar (`#under-dock` is covered by its own sheet's dock
+    instead):
     - `#unnamed`: a button whose only child is an empty `span` drawn by CSS,
       with no text and no label;
+    - `#code-block`: a 44 px `pre` with `tabindex="0"`, no role and no name
+      (the showcase's code blocks). Chromium names it from its words only
+      while it has focus, so it is nameless at rest;
     - `#small-target`: a 20 × 20 px button with an `aria-label`, touching
       `#unnamed` (0 px apart), with no hit-area extension. With 2 px or more
       between them, axe's `target-size` rule passes it under WCAG 2.5.8's
       spacing exception, so the case needs the contact;
     - `#busy`: a button whose click runs a 120 ms busy loop
       (`while (performance.now() < end) {}`);
+    - `#deferred`: a button whose click asks for an animation frame that
+      runs the same busy loop, as change detection waits for a frame. The
+      frame begins with the click's task, so it is charged to the click,
+      not to the wait after it;
     - `#endless`: an endless `rotate` animation, not marked
       `data-motion-essential`;
     - `#fixed-row`: a 360 px wide row with `overflow: hidden` and
@@ -3007,11 +3113,19 @@ of its files: `docs/accessibility-conventions.md` and
       kept under the content; after a 1200 px spacer, `#covered` is the page's
       last button, which focus scrolls to the foot of the viewport, under the
       bar. Its ring is then hidden too, and its target points land on the
-      bar, so it also fails `focus-visible` and warns on `targets` (item 19).
+      bar, so it also fails `focus-visible` and warns on `targets` (item 19);
+    - `#under-dock`: a button in a `div` whose class is `ui-sheet`, a
+      host's class on a container that reaches 32 px above the button and
+      spans the page's width, under that container's dock: a
+      `ui-sheet__dock` laid over the button
+      (`position: absolute; inset: 20px 0 0`) with an opaque background,
+      holding only text. The dock is inside the container, and the button
+      is still covered: it fails `covered` and `focus-visible` and warns on
+      `targets`, as `#covered` does.
   - **The steps**, formatted by Prettier: `pass.steps.json` is
     `[{ "action": "click", "target": "#light" }, { "action": "wait", "value": "300" }]`,
     and `fail.steps.json` is
-    `[{ "action": "click", "target": "#busy" }, { "action": "wait", "value": "300" }]`.
+    `[{ "action": "click", "target": "#busy" }, { "action": "wait", "value": "300" }, { "action": "click", "target": "#deferred" }, { "action": "wait", "value": "300" }]`.
 
 #### 18a. `apps/web/eslint.config.mjs` (Modify)
 
@@ -3050,9 +3164,11 @@ of its files: `docs/accessibility-conventions.md` and
       | ------- | -------------- | ----------------- | ------- | -------------- |
       | `fail`  | `unnamed`      | axe `button-name` | failure | phone, desktop |
       | `fail`  | `unnamed`      | `names`           | failure | phone, desktop |
+      | `fail`  | `code-block`   | `names`           | failure | phone, desktop |
       | `fail`  | `small-target` | axe `target-size` | failure | phone, desktop |
       | `fail`  | `small-target` | `targets`         | warning | phone, desktop |
       | `fail`  | `busy`         | `frames`          | failure | phone, desktop |
+      | `fail`  | `deferred`     | `frames`          | failure | phone, desktop |
       | `fail`  | `endless`      | `reduced-motion`  | failure | phone, desktop |
       | `fail`  | `fixed-row`    | `text-200`        | failure | phone          |
       | `fail`  | `no-ring`      | `focus-visible`   | failure | phone, desktop |
@@ -3062,6 +3178,9 @@ of its files: `docs/accessibility-conventions.md` and
       | `fail`  | `covered`      | `covered`         | failure | phone, desktop |
       | `fail`  | `covered`      | `focus-visible`   | failure | phone, desktop |
       | `fail`  | `covered`      | `targets`         | warning | phone, desktop |
+      | `fail`  | `under-dock`   | `covered`         | failure | phone, desktop |
+      | `fail`  | `under-dock`   | `focus-visible`   | failure | phone, desktop |
+      | `fail`  | `under-dock`   | `targets`         | warning | phone, desktop |
       | `pass`  | `truncating`   | `text-200`        | warning | phone          |
       | `pass`  | `clamped`      | `text-200`        | warning | phone          |
       | both    | none           | `frame-timing`    | warning | phone, desktop |
@@ -3080,10 +3199,13 @@ of its files: `docs/accessibility-conventions.md` and
     - `parseSteps`: a file with each action parses; each error of item 15
       throws with the bad step's index and its reason;
     - `parseDesignCheckInputs`: `' barber, admin,admin '` gives
-      `['admin', 'barber']`; `client,ghost` throws naming `ghost`; a role with
-      `showcase` throws; a UID with no roles throws; an unset
-      `DESIGN_CHECK_APP` throws naming it, except with
-      `DESIGN_CHECK_SELF_TEST=1`; `controls/person-tile` becomes
+      `['admin', 'barber']`; `client,ghost` throws naming `ghost`; a role, a
+      UID or `DESIGN_CHECK_READY` with `showcase` throws, and the web reads
+      `DESIGN_CHECK_READY` trimmed; a UID with no roles throws; an unset
+      `DESIGN_CHECK_APP`, or one other than `web` and `showcase`, throws
+      naming it, except with `DESIGN_CHECK_SELF_TEST=1`;
+      `DESIGN_CHECK_SELF_TEST=yes` throws naming the value; an empty or
+      blank `DESIGN_CHECK_PATH` throws; `controls/person-tile` becomes
       `/controls/person-tile`; `DESIGN_CHECK_STEPS` unset, `none` and a path
       give `missing`, `none` and the path;
     - `accountFor`: `client` gives `dev-client-1`; `admin,barber` gives
@@ -3095,10 +3217,26 @@ of its files: `docs/accessibility-conventions.md` and
       `/account/appointments?visit=appt-dev-8` gives
       `web-account-appointments-visit-appt-dev-8-<stamp>`; self-test gives
       `self-test-<stamp>`;
+    - `headerOf`: a screen run gives its app, path, roles, account, steps
+      and folder; unset steps give `null`, and `none` gives `none`; a
+      `design-check-` account is marked as written, and a signed-out run
+      has none; a self-test run throws;
+    - `findingLine`: a finding with every part gives
+      `[desktop · dark · end] targets: a target under 24 px — #close «Затвори» (20 against 24)`,
+      and each part a finding lacks is left out;
     - `mergeReports`: two parts give one report holding both projects; a
-      missing part is a project that did not finish, with its failure;
-      `passed` is false on any failure; `reportMarkdown` lists the failures
-      before the warnings.
+      missing part is a project that did not finish, with its failure; no
+      part at all gives two such projects under the header passed in;
+      `passed` is false on any failure; `reportMarkdown` lists each
+      failure's line under `## Failures`, then each warning's under
+      `## Warnings`, before `## Decided waivers applied`;
+    - `frameTimingOf` and `stepOf`, from `measures.ts`, which imports
+      Playwright for its types only and names no Node global, so Vitest
+      loads it: fewer than two frame times give `null`; the 95th percentile
+      is the nearest rank of the sorted times, to a tenth of a millisecond;
+      only a time over 16.7 ms counts as over; a long frame is charged to
+      the last step that began by its start, else to the first that began
+      by its end, else to none.
   - **CI** runs the unit spec, not the browser self-test: the design check is
     not a CI gate (Non-Goals), and frames at 4× on CI's shared runners would
     make it flaky. A pull request that changes a file under
@@ -3121,7 +3259,7 @@ of its files: `docs/accessibility-conventions.md` and
       fixed absolute path: `os.tmpdir()` follows `TMPDIR`, which on macOS is
       per user and can differ between sessions;
     - `--poll-ms=<n>`, by default 2000;
-    - `--hold-limit-ms=<n>`, by default 2_160_000: item 12's `globalTimeout`
+    - `--hold-limit-ms=<n>`, by default 1_680_000: item 12's `globalTimeout`
       plus ten minutes, recalibrated with it.
 
     The scripts pass only `--ports`; the spec passes its own folder and short
@@ -3163,6 +3301,13 @@ of its files: `docs/accessibility-conventions.md` and
     clean shutdown). The wrapper waits for the child to exit and only then
     releases the lock, so the next holder never finds the emulators still on
     the ports.
+  - **A filesystem error it did not expect** (a plain file at the lock path,
+    a folder it may not write): before the command runs, the wrapper prints
+    `design check not run: the lock at <path> could not be taken: <error>`
+    and exits 75. Once the command has run, a lock it cannot release is
+    reported as `design check lock: could not release <path>: <error>` and
+    the child's code stands; the next run finds that lock's holder dead and
+    takes it over.
   - **Exit code**: the child's code; 128 plus the signal's number when the
     child ended on a signal; 75 when nothing was checked (the lock or a
     port); 2 for a usage error (no command, an unknown option).
@@ -3186,17 +3331,25 @@ of its files: `docs/accessibility-conventions.md` and
     8. a live holder (the spec's own pid) older than `--hold-limit-ms=500`
        makes the wrapper exit 75 within about a second;
     9. a port the spec listens on, an ephemeral 127.0.0.1 port and never an
-       emulator's, makes the wrapper exit 75 naming it, and releases the lock.
+       emulator's, makes the wrapper exit 75 naming it, and releases the lock;
+    10. a plain file at the lock path makes the wrapper exit 75 with the
+        error, and the command does not run;
+    11. a usage error (an unknown option) makes the wrapper exit 2, and it
+        takes no lock;
+    12. a lock it cannot release once the command has run (the command makes
+        the case's folder read-only, then exits 3) is reported, and the
+        wrapper exits 3; skipped when the spec runs as root, which writes
+        into a read-only folder.
 
 #### 21. `apps/web/project.json` (Modify)
 
 - **Proposed Changes**: a `design-check` target like `e2e-csp`:
-  `pnpm exec playwright test --config apps/web/playwright.design-check.config.mts`,
+  `pnpm exec playwright test --config apps/web/playwright.design-check.config.ts`,
   run from the workspace root, never cached.
 
 #### 22. `apps/web/tsconfig.e2e.json` (Modify)
 
-- **Proposed Changes**: `include` gains `playwright.design-check.config.mts`.
+- **Proposed Changes**: `include` gains `playwright.design-check.config.ts`.
 
 #### 23. `apps/web/playwright.config.mts` (Modify)
 
@@ -3210,7 +3363,7 @@ of its files: `docs/accessibility-conventions.md` and
   emulator script does; `tools/seed/settle-scripts.spec.mjs` reads the flags
   up to that quote.
   - `design:check`:
-    `pnpm nx build web --configuration=csp-smoke && pnpm nx build functions && node tools/flags/write-functions-env.mjs --project demo-creativo-test && node tools/verify/csp/emulator-config.mjs && START_LOGGING_EMULATOR=true DESIGN_CHECK_APP=web node tools/verify/design-check/with-lock.mjs --ports=8080,9099,5001,9199,5050 firebase emulators:exec --config dist/firebase.csp-smoke.json --only firestore,auth,functions,storage,hosting --project demo-creativo-test \"pnpm nx run web:design-check\"`
+    `pnpm nx build web --configuration=csp-smoke && pnpm nx build functions && node tools/flags/write-functions-env.mjs --project demo-creativo-test && node tools/verify/csp/emulator-config.mjs && START_LOGGING_EMULATOR=true DESIGN_CHECK_APP=web node tools/verify/design-check/with-lock.mjs --ports=8080,9099,5001,9199,5050 firebase emulators:exec --config dist/firebase.csp-smoke.json --only firestore,auth,functions,storage,hosting --project demo-creativo-test \"pnpm nx run web:design-check --output-style=static\"`
     - Both variables stand in the lock command's `&&` segment: an assignment
       sets a variable for its own command only, and the lock passes the
       environment on to `firebase`, its script and Playwright.
@@ -3220,14 +3373,19 @@ of its files: `docs/accessibility-conventions.md` and
     - The builds run outside the lock, so parallel design checks queue only
       for the emulators.
   - `design:check:showcase`:
-    `pnpm nx build showcase && DESIGN_CHECK_APP=showcase node tools/verify/design-check/with-lock.mjs pnpm nx run web:design-check`.
+    `pnpm nx build showcase && DESIGN_CHECK_APP=showcase node tools/verify/design-check/with-lock.mjs pnpm nx run web:design-check --output-style=static`.
     It takes the lock, so that no other design check loads the CPU while it
     measures frames, but passes no `--ports`: it starts no emulator, and
     Playwright itself refuses a taken 4411 (item 12).
   - `design:check:self-test`:
-    `DESIGN_CHECK_SELF_TEST=1 node tools/verify/design-check/with-lock.mjs pnpm nx run web:design-check`,
+    `DESIGN_CHECK_SELF_TEST=1 node tools/verify/design-check/with-lock.mjs pnpm nx run web:design-check --output-style=static`,
     under the lock for the same reason, with no ports, no emulators and no
     build.
+
+  Each runs `nx run web:design-check` with `--output-style=static`. Without
+  it, nx shows a failed task's output only in a log file named by the
+  task's hash, which the next run overwrites, and the `design check report:`
+  line that names the run folder never reaches the terminal.
 
   The inputs are environment variables written before `pnpm` (item 25); an
   argument after a script's name is appended to its last command and never
@@ -3267,9 +3425,9 @@ of its files: `docs/accessibility-conventions.md` and
      `content_manager`, `admin` and `sysadmin`, where empty or unset means
      signed out (never the word `none`); `DESIGN_CHECK_UID`, web only,
      optional, with roles; `DESIGN_CHECK_STEPS`, a steps file from the
-     repository root, or `none`; and `DESIGN_CHECK_READY`, optional, a
-     selector that is visible once the page has drawn, for a page the default
-     does not fit. A bad input stops the run once the builds are done, before
+     repository root, or `none`; and `DESIGN_CHECK_READY`, web only,
+     optional, a selector that is visible once the page has drawn, for a page
+     the default does not fit. A bad input stops the run once the builds are done, before
      anything is seeded, and the message names the variable.
 
   3. **Accounts.** `client` signs in as `dev-client-1`, a regular client with
@@ -3348,7 +3506,8 @@ of its files: `docs/accessibility-conventions.md` and
      third counted run, stop and report what still fails (owner, 2026-12-03).
   10. **Limits.** Chromium only, so Safari's rendering and timing are not
       measured; names come from Chromium's accessibility tree, not a screen
-      reader; a composite's arrow keys are trusted, not pressed; reading order
+      reader; a composite's arrow keys are trusted, not pressed; a control
+      that comes after the walk began is not judged missed; reading order
       and targets are estimates, so they only warn; axe has no rule for
       non-text contrast, so control edges, icons and focus rings are judged
       against 3:1 by eye in the screenshots; and axe holds text at 4.5:1,
@@ -3369,7 +3528,7 @@ of its files: `docs/accessibility-conventions.md` and
 - **Unit tests**:
   `CI=true pnpm nx run-many -t test -p web verify-tools seed-tools --output-style=static`,
   which runs `apps/web/src/testing/design-check-support.spec.ts` (item 19);
-  the nine cases of `tools/verify/design-check/with-lock.spec.mjs`
+  the twelve cases of `tools/verify/design-check/with-lock.spec.mjs`
   (item 20); `tools/seed/settle-scripts.spec.mjs`, which reads the new
   `design:check` script; and `tools/verify/ci/e2e-screenshot-tag.spec.mjs`,
   which scans the new `.ts` files under `apps/web/e2e`. Each new spec proves

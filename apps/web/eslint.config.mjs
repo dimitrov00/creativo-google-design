@@ -3,6 +3,13 @@ import nx from '@nx/eslint-plugin';
 import baseConfig from '#eslint-config';
 
 export default [
+  {
+    // Pages broken on purpose for the design check's self-test, opened from
+    // disk and never compiled by Angular, so not templates. `**/` because
+    // `web:lint` runs ESLint from the workspace root with this file as its
+    // config (the trap the last comment below records).
+    ignores: ['**/e2e/design-check/__fixtures__/**'],
+  },
   playwrightPlugin.configs['flat/recommended'],
   ...nx.configs['flat/angular'],
   ...nx.configs['flat/angular-template'],
