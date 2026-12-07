@@ -1,4 +1,4 @@
-import type { BarberId, LocalDate, LocationId } from '@core/primitives';
+import type { LocationId } from '@core/primitives';
 import type { UiChartPart, UiChartTick } from '@creativo/ui/charts';
 import type { UiSegment } from '@creativo/ui/controls';
 import type {
@@ -144,13 +144,6 @@ export type AnalyticsRangeRowVm = {
   readonly customLabel: string;
   /** The period is the sheet's: the «…» reads pressed. */
   readonly customOn: boolean;
-};
-
-/** What the screen's back link returns to: the home on the period it came from. */
-export type AnalyticsHomeQuery = {
-  readonly span: string;
-  readonly from: LocalDate;
-  readonly barber: BarberId | null;
 };
 
 /** A card's screen. */

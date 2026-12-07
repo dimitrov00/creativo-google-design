@@ -110,6 +110,12 @@ export async function renderAnalyticsScreen<T>(
     /** `:card` on a card's screen. */
     readonly card?: string;
     readonly query?: RouteQuery;
+    /**
+     * The URL the router stands on before the screen is made, so the
+     * page's `ActivatedRoute` holds its query, as in the app. Unset, the
+     * route's query is empty: `query` only sets the inputs.
+     */
+    readonly url?: string;
     readonly admin?: boolean;
     /** The shop's report answers the shop scope (the admin's radars). */
     readonly shop?: boolean;
@@ -248,6 +254,9 @@ export async function renderAnalyticsScreen<T>(
       { provide: CatalogWording, useValue: { text: () => '' } },
     ],
   });
+  if (options.url !== undefined) {
+    await TestBed.inject(Router).navigateByUrl(options.url);
+  }
   const fixture = TestBed.createComponent(component);
   if (options.card !== undefined) {
     fixture.componentRef.setInput('card', options.card);

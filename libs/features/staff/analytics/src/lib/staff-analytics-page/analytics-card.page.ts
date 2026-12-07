@@ -6,9 +6,13 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { Location } from '@angular/common';
 import { Title } from '@angular/platform-browser';
-import { Router, RouterLink } from '@angular/router';
+import {
+  ActivatedRoute,
+  type ParamMap,
+  type Params,
+  RouterLink,
+} from '@angular/router';
 import {
   type AnalyticsBarPart,
   AnalyticsFigure,
@@ -69,6 +73,25 @@ import { bindAnalyticsRouteInputs } from './route-inputs';
 
 /** The ⓘ alert's one answer. */
 const INFO_CLOSE = 'close';
+
+/** The home's own query: its period and its scope. */
+const HOME_QUERY_KEYS = ['span', 'from', 'to', 'barber', 'location'] as const;
+
+/**
+ * The query the back link carries: each of the home's five keys that the
+ * card was opened with, and nothing else. Read once, before the store's
+ * first write: the store rewrites the card's URL on every pick, and the
+ * home must open as it was left, not on the card's latest reading.
+ */
+function homeQueryOf(params: ParamMap): Params {
+  const query: Params = {};
+  for (const key of HOME_QUERY_KEYS) {
+    const value = params.get(key);
+    if (value !== null) query[key] = value;
+  }
+  return query;
+}
+
 /**
  * A CARD'S OWN SCREEN (`/staff/analytics/:card`,
  * `docs/designs/staff-analytics-v3-revolut.md`) — Revolut's «Spent» screen
@@ -117,8 +140,14 @@ const INFO_CLOSE = 'close';
 export class AnalyticsCardPage {
   protected readonly store = inject(StaffAnalyticsStore);
   private readonly screen = injectAnalyticsScreen(this.store);
-  private readonly browserLocation = inject(Location);
-  private readonly router = inject(Router);
+  /**
+   * The back link's query: the home as the card was opened on it. A field
+   * initializer, so it runs before `route-inputs.ts` lets the store write
+   * the card's URL (that write waits for the next task) and before any pick.
+   */
+  protected readonly homeQuery = homeQueryOf(
+    inject(ActivatedRoute).snapshot.queryParamMap,
+  );
 
   /** `:card` — which card's screen; an unknown one reads as «Оборот». */
   readonly card = input<string | undefined>();
@@ -230,15 +259,6 @@ export class AnalyticsCardPage {
   constructor() {
     inject(Title).setTitle('Analytics · Creativo');
     bindAnalyticsRouteInputs(this, this.store);
-  }
-
-  /** Back to the home — the way it came when it came from the home. */
-  protected back(): void {
-    if (this.router.lastSuccessfulNavigation()?.previousNavigation) {
-      this.browserLocation.back();
-      return;
-    }
-    void this.router.navigate(['/staff/analytics']);
   }
 
   protected pickView(id: string): void {

@@ -192,6 +192,32 @@ describe('AnalyticsCardPage — a card’s own screen (staff-analytics-v3)', () 
     expect(document.body.textContent).toContain('отработените услуги');
   });
 
+  it('the back is a link to the home on the query the card opened with, and a pick does not move it', async () => {
+    const home = '/staff/analytics?span=YEAR&from=2026-01-01';
+    const { fixture, host, router } = await render('takings', {
+      query: { span: 'YEAR', from: '2026-01-01' },
+      url: '/?span=YEAR&from=2026-01-01',
+    });
+    const back = byTestId(host, 'analytics-card-back');
+    expect(back?.tagName).toBe('A');
+    expect(back?.getAttribute('href')).toBe(home);
+
+    byTestId(host, 'analytics-range-MONTH')?.click();
+    await settle(fixture);
+    await settle(fixture);
+    // As the router's input binding does in the app: the card's inputs
+    // follow the query the store wrote into the card's URL.
+    const written = router.parseUrl(router.url).queryParamMap;
+    expect(written.get('span')).toBe('MONTH');
+    for (const name of ['span', 'from', 'to', 'barber', 'location']) {
+      fixture.componentRef.setInput(name, written.get(name) ?? undefined);
+    }
+    await settle(fixture);
+    expect(byTestId(host, 'analytics-card-back')?.getAttribute('href')).toBe(
+      home,
+    );
+  });
+
   it('an unknown card reads as «Оборот»', async () => {
     const { host } = await render('nonsense');
     expect(byTestId(host, 'analytics-card-title')?.textContent?.trim()).toBe(

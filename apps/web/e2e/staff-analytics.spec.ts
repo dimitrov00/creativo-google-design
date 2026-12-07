@@ -684,6 +684,11 @@ test.describe('«Анализи» — staff analytics', () => {
       page.getByTestId('analytics-card-chart').locator('.ui-bar-chart__bar'),
     ).toHaveCount(12);
     await backHome(page);
+    // The back link carries the query the card opened with: the home is
+    // still on the year (backHome checks only the path).
+    await expect(page.getByTestId('analytics-period')).toHaveText(
+      'Тази година',
+    );
 
     // THE TEAM'S SCREEN (PR 5's radars): one per barber of the shop, the
     // base named; a barber's row opens their figures on the home.
