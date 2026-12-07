@@ -16,9 +16,10 @@ import {
  * that stays visible on a white page where `surface` == `background`), and
  * the glass `--sys-color-fill` on a popover. The inner seams take the
  * subtle radius, and the group's outer corners take the prominent rung —
- * the card tier — so a group reads as "a card exploded into segments". Pressing a segment morphs it to the full prominent
- * radius (the M3 shape morph); the shared state layer follows for free
- * via `border-radius: inherit`.
+ * the card tier — so a group reads as "a card exploded into segments".
+ * Pressing a segment morphs it to the full prominent radius (the M3 shape
+ * morph); the shared state layer follows for free via
+ * `border-radius: inherit`.
  *
  * Contract:
  * - Children are `ui-list-row`s (any form — `a`, `button`, `li`,

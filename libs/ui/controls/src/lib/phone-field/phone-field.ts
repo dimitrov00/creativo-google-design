@@ -171,10 +171,10 @@ function capDigits(raw: string, max: number): string {
  * returns focus to the trigger (outside pointerdown / Tab-away close it
  * too). Flags are squared SVG images (`assets/flags/1x1`, from the
  * `flag-icons` package), `aria-hidden`, on the trigger and on every picker
- * row (owner ruling: crisp rounded-square flags, not emoji glyphs). Picker chrome
- * copy ships with English defaults — consumers localize via the `*Label`
- * inputs (the DS layer has no i18n runtime, same as UiOtpField's slot
- * labels).
+ * row (owner ruling: crisp rounded-square flags, not emoji glyphs). Picker
+ * chrome copy ships with English defaults — consumers localize via the
+ * `*Label` inputs (the DS layer has no i18n runtime, same as UiOtpField's
+ * slot labels).
  *
  * @uiPurpose A phone number field with a country picker, formatting as you
  *   type and an E.164 value.

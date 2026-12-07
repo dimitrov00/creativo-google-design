@@ -47,8 +47,9 @@ export interface UiSegment {
  * beside it) — there is no squarer variant to pick by mistake, and no
  * hairlines: the pill is the only mark. For two to five short, mutually exclusive
  * answers that are all worth seeing at once — a view of a map shown inside
- * a sheet (the icon-only map | list pill), a list's scope. More than that, or anything with a second line, is
- * `ui-choice-tiles`; a long list is `ui-choice-menu`.
+ * a sheet (the icon-only map | list pill), a list's scope. More than that,
+ * or anything with a second line, is `ui-choice-tiles`; a long list is
+ * `ui-choice-menu`.
  *
  * The control is sized by its surroundings — it hugs its segments unless a
  * consumer stretches it. `uiMaterial` on the host frosts it for riding

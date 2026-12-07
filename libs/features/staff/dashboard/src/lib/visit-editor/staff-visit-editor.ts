@@ -3225,9 +3225,10 @@ export class StaffVisitEditor {
    * service that already is applied") ── The page opens on the person's
    * OWN services ticked (`picksOf`): a tap turns a card on or off; a second
    * of the same service is another person (owner, 2026-11-06). Each
-   * person's ticks are kept as the chips switch between them. The DOCK's act sets the services to the ticks —
-   * «Добави N услуги» when it only adds, «Приложи» when it also takes off —
-   * and pops; the ‹ and the ✓ let the changes go. */
+   * person's ticks are kept as the chips switch between them. The DOCK's
+   * act sets the services to the ticks — «Добави N услуги» when it only
+   * adds, «Приложи» when it also takes off — and pops; the ‹ and the ✓ let
+   * the changes go. */
 
   /** The ticks a person was given on this page, by their key — untouched ones read their seats. */
   private readonly servicePicksBy = signal<ReadonlyMap<string, ServicePicks>>(
@@ -3327,8 +3328,9 @@ export class StaffVisitEditor {
    * A seat this sheet MINTS for a pick — `draft-<option>-<instant>-<n>` —
    * so a later command in the same batch can address the seat; the server
    * keeps the id. Unique per pick: a barber may add the same service for
-   * two people, and two taps in one millisecond must still be two seats, so a counter
-   * joins the clock. A seat id by construction (the sheet spells it).
+   * two people, and two taps in one millisecond must still be two seats,
+   * so a counter joins the clock. A seat id by construction (the sheet
+   * spells it).
    */
   private mintSeatId(option: VisitEditorServiceOption): SeatId {
     return SeatId.of(

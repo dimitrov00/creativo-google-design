@@ -34,13 +34,13 @@ import {
  * ### Blocked ≠ disabled
  * A card that conflicts with something already chosen mutes — desaturated
  * under a scrim, its captions in secondary ink, and the "does not combine"
- * glyph in its ring — but stays FULLY INTERACTIVE. Disabling it would kill pointer events and
- * make the explanation unreachable, and a control that refuses input
- * without ever saying why is the defect this design exists to avoid — the
- * press opens the sheet, which names the blockers and offers to replace
- * them. `uiCapBlocked` is the other, stricter state (onboarding's cap),
- * where there genuinely is nothing to explain beyond the counter already
- * on screen.
+ * glyph in its ring — but stays FULLY INTERACTIVE. Disabling it would kill
+ * pointer events and make the explanation unreachable, and a control that
+ * refuses input without ever saying why is the defect this design exists
+ * to avoid — the press opens the sheet, which names the blockers and
+ * offers to replace them. `uiCapBlocked` is the other, stricter state
+ * (onboarding's cap), where there genuinely is nothing to explain beyond
+ * the counter already on screen.
  *
  * ### The info pill
  * Present only when the card's own press does something ELSE (onboarding:
@@ -94,9 +94,15 @@ export class ServiceCardComponent {
   /** How many lines of this service the active seat holds. 0 ⇒ unselected. */
   readonly uiSelectedCount = input(0);
 
-  /** Conflicts with something already chosen: muted, with the glyph in its ring; still tappable. */
+  /**
+   * Conflicts with something already chosen: muted, with the glyph in its
+   * ring; still tappable.
+   */
   readonly uiBlocked = input(false);
-  /** The accessible name of the ring's "does not combine" glyph ("Conflicts"). */
+  /**
+   * The accessible name of the ring's "does not combine" glyph
+   * ("Conflicts").
+   */
   readonly uiBlockedLabel = input('');
 
   /** Onboarding's cap: dimmed AND inert, because the counter already explains it. */
