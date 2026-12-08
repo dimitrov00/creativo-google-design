@@ -62,4 +62,17 @@ describe('App', () => {
 
     expect(host.querySelector('router-outlet')).not.toBeNull();
   });
+
+  it('registers a passive touchstart listener on the document', () => {
+    // iOS Safari shows `:active` on a tap only while one is registered.
+    const listen = vi.spyOn(document, 'addEventListener');
+    try {
+      TestBed.createComponent(App);
+      expect(listen).toHaveBeenCalledWith('touchstart', expect.any(Function), {
+        passive: true,
+      });
+    } finally {
+      listen.mockRestore();
+    }
+  });
 });

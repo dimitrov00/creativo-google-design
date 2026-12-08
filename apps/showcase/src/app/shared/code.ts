@@ -67,7 +67,9 @@ import { highlight } from './highlight';
       color: var(--sys-color-foreground);
       tab-size: 2;
     }
-    /* Ink, at three strengths and two weights. */
+    /* Ink, at three strengths and two weights. Punctuation is a mark, so
+       it takes the tertiary ink; a comment is words, so it takes the
+       secondary ink, set apart by its italic. */
     [data-tone='TAG'],
     [data-tone='KEYWORD'] {
       font-weight: 700;
@@ -75,12 +77,12 @@ import { highlight } from './highlight';
     [data-tone='VALUE'] {
       color: var(--sys-color-secondary-label);
     }
-    [data-tone='MARK'],
-    [data-tone='COMMENT'] {
+    [data-tone='MARK'] {
       color: var(--sys-color-tertiary-label);
     }
     [data-tone='COMMENT'] {
       font-style: italic;
+      color: var(--sys-color-secondary-label);
     }
     .sc-code__copy {
       position: absolute;

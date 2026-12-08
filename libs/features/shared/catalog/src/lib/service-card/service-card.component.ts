@@ -26,10 +26,11 @@ import {
  * inset name/meta caption. What this adds are the corner accessories and
  * the two states a catalog selection actually has.
  *
- * ### Selection is a COUNT, not a boolean
- * A booking seat may hold two lines of the same service (a genuine double
- * appointment), so the chip shows a number once past one. At exactly one it
- * stays a plain check — a "1" badge on a single selection is noise.
+ * ### Selection is on or off
+ * A seat holds a service at most once (`BookingCart.addLine` refuses a
+ * second), so a held service shows the plain check, never a number; the
+ * same service for another guest is that guest's own pick (owner,
+ * 2026-11-06).
  *
  * ### Blocked ≠ disabled
  * A card that conflicts with something already chosen mutes — desaturated
@@ -68,7 +69,7 @@ import {
   encapsulation: ViewEncapsulation.None,
   host: {
     class: 'cr-service-card',
-    '[attr.data-selected]': 'uiSelectedCount() > 0 ? "" : null',
+    '[attr.data-selected]': 'uiSelected() ? "" : null',
     '[attr.data-blocked]': 'uiBlocked() ? "" : null',
     '[attr.data-cap-blocked]': 'uiCapBlocked() ? "" : null',
     '[attr.data-caption]': 'uiCaption()',
@@ -91,8 +92,8 @@ export class ServiceCardComponent {
   /** The cover's aspect ratio (`ui-media-card`'s): square by default. */
   readonly uiRatio = input('1 / 1');
 
-  /** How many lines of this service the active seat holds. 0 ⇒ unselected. */
-  readonly uiSelectedCount = input(0);
+  /** Whether the active seat holds this service. */
+  readonly uiSelected = input(false);
 
   /**
    * Conflicts with something already chosen: muted, with the glyph in its
@@ -120,8 +121,8 @@ export class ServiceCardComponent {
    *   advertise, and eight empty rings over eight photographs is eight
    *   promises the press does not keep (owner ruling 2026-07-31).
    *
-   * The blocked and count states are unaffected: those always have something
-   * to say, so they always show.
+   * The blocked and selected states are unaffected: those always have
+   * something to say, so they always show.
    */
   readonly uiSelectionIndicator = input<'always' | 'whenSet'>('always');
 
@@ -133,14 +134,11 @@ export class ServiceCardComponent {
   /** The info pill was pressed. Only reachable while `uiShowDetails`. */
   readonly uiDetailsPressed = output<void>();
 
-  /** A "1" badge on a single selection is noise; two is information. */
-  protected readonly showCount = computed(() => this.uiSelectedCount() > 1);
-
   /** Whether the corner slot has anything to say at all. */
   protected readonly showIndicator = computed(
     () =>
       this.uiSelectionIndicator() === 'always' ||
-      this.uiSelectedCount() > 0 ||
+      this.uiSelected() ||
       this.uiBlocked(),
   );
 }

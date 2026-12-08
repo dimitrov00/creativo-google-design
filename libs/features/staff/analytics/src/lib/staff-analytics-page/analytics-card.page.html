@@ -15,20 +15,24 @@
        `uiSheetLargeTitle` sentinel) passes under it, the figure small in
        the middle and the house fade under it (owner, 2026-11-09). -->
   <ui-sheet-header uiPage class="analytics-card__bar">
-    <button
+    <!-- The way back is a fixed link to the home, never history.back()
+         (docs/styling-conventions.md, «Ways out»): an installed app has no
+         browser back. It carries the query the card was opened with, so
+         the home opens on the period and scope it was left on. -->
+    <a
       uiLeading
-      type="button"
       uiButton
+      routerLink="/staff/analytics"
+      [queryParams]="homeQuery"
       uiButtonStyle="bordered"
       uiTint="neutral"
       uiControlSize="regular"
       [uiIconOnly]="true"
       [attr.aria-label]="vm.backLabel"
       data-testid="analytics-card-back"
-      (click)="back()"
     >
       <ui-icon uiName="nav.back" />
-    </button>
+    </a>
     @if (header(); as head) {
     <span uiTitle data-testid="analytics-card-bar-title"
       >{{ vm.title }} · {{ head.value }}</span

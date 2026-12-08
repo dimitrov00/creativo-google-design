@@ -333,10 +333,12 @@
   color: var(--sys-color-secondary-label);
 }
 
-/* CANCELLED — the most recessed of the three: nothing happened and nothing
-   was lost. */
+/* CANCELLED — nothing happened and nothing was lost. Its words take the
+   no-show's secondary ink: the block is still a control, and the tertiary
+   ink is for marks and inactive controls (owner, 2026-12-03). The hollow
+   rail above and the state glyph tell the two apart. */
 .staff-grid__event[data-status='cancelled'] {
-  color: var(--sys-color-tertiary-label);
+  color: var(--sys-color-secondary-label);
 }
 
 /* STRUCK THROUGH — Apple's treatment for a declined event — on the NAME,

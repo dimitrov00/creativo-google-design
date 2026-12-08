@@ -197,20 +197,15 @@
          life (it rides the sheet's own entrance; no scroll reveal). The
          closed sheet is `visibility: hidden` (cr-modal-sheet's closed-state
          contract), so no tabindex gating is needed while it's down. Bar
-         register is short and direct ("Запази час") — the full barber
-         context stays on the aria-label so AT users still hear WHO the
-         booking goes to. ── -->
+         register is short and direct ("Запази час"). ── -->
     <ui-sheet-action-bar
       sheet-overlay
       class="barber-sheet__booking-bar"
       [uiVisible]="true"
     >
-      @if (activeBarber(); as barber) {
+      @if (activeBarber()) {
         <a
           href="/client"
-          [attr.aria-label]="
-            t('landing.barbers.bookWith', { barber: words.text(barber.name) })
-          "
           uiButton
           uiButtonStyle="borderedProminent"
           [uiSpread]="true"

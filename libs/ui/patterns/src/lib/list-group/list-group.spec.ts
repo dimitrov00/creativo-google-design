@@ -89,4 +89,19 @@ describe('list-group.css', () => {
     // At rest the run makes no stacking context of its own.
     expect(rule('.ui-list-group')).not.toContain('isolation');
   });
+
+  it('a selected row on a popover lays the wash over the glass, in both forms', () => {
+    const wrapped =
+      '[data-popover-surface] .ui-list-group > :not(.ui-list-row) > .ui-list-row[data-selected]';
+    const body = rule(wrapped);
+    expect(body).toContain(
+      'var(--sys-color-accent) var(--sys-alpha-segment-selected)',
+    );
+    expect(body).toContain('var(--sys-color-fill)');
+    expect(body).not.toContain('--sys-color-surface-secondary');
+    // The bare row shares the rule: its selector comes just before.
+    expect(css).toContain(
+      `[data-popover-surface] .ui-list-group > .ui-list-row[data-selected], ${wrapped} {`,
+    );
+  });
 });

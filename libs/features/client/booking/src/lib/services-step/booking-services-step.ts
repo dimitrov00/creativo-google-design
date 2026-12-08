@@ -240,11 +240,13 @@ export class BookingServicesStep {
     }),
   );
 
-  /** How many lines of `serviceId` the active seat holds. */
-  protected selectedCountFor(serviceId: ServiceId): number {
-    return this.linesOf(this.activeSeat()).filter(
-      (line) => line.serviceId === serviceId,
-    ).length;
+  /** Whether the active seat holds `serviceId`: a seat holds a service once. */
+  protected holdsService(serviceId: ServiceId): boolean {
+    const cart = this.store.cart();
+    return (
+      cart !== null &&
+      BookingCart.hasService(cart, this.activeSeat().key, serviceId)
+    );
   }
 
   /** Localized names of everything blocking `serviceId`, empty when free. */

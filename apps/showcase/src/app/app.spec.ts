@@ -12,6 +12,19 @@ describe('App', () => {
     }).compileComponents();
   });
 
+  it('registers a passive touchstart listener on the document', () => {
+    // iOS Safari shows `:active` on a tap only while one is registered.
+    const listen = vi.spyOn(document, 'addEventListener');
+    try {
+      TestBed.createComponent(App);
+      expect(listen).toHaveBeenCalledWith('touchstart', expect.any(Function), {
+        passive: true,
+      });
+    } finally {
+      listen.mockRestore();
+    }
+  });
+
   it('renders the shell: the bar, the navigation, the search and the toggles', async () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
