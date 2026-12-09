@@ -24,9 +24,11 @@ const TABLET = { width: 768, height: 1024 };
 
 /**
  * One machine's share of the suite. CI's `e2e-web` job deals the suite
- * across four machines (`CREATIVO_E2E_SHARD=2/4`), each with its own
- * emulators, the one worker and the retries below: the policy is the same,
- * only the queue is shorter. Unset, the whole suite runs — every local run.
+ * across machines (`CREATIVO_E2E_SHARD=2/6`), each with its own emulators,
+ * the one worker and the retries below: the policy is the same, only the
+ * queue is shorter. Unset, the whole suite runs — every local run. How
+ * large each machine's share is, the job says beside this switch
+ * (`PWTEST_SHARD_WEIGHTS`, which Playwright reads itself).
  *
  * The switch is closed: anything but `<n>/<total>` with 1 ≤ n ≤ total stops
  * the run. A typo must never read as "the whole suite" on every machine, nor

@@ -1218,7 +1218,8 @@ initial-bundle guard and the functions build with its dependency check;
 coverage thresholds; `emulators` `pnpm run test:emulator`, then
 `pnpm run verify:p0`, then `pnpm run verify:appcheck` (App Check under
 `ENFORCE` and `MONITOR` on the Functions emulator); `e2e-web` `pnpm run e2e:web`
-on four machines, each with its own emulators and a quarter of the suite,
+on six machines, each with its own emulators and a share of the suite
+sized so the six run for about as long (`tools/verify/ci/weigh-shards.mjs`),
 without the `@screenshot` tests, whose baselines are macOS renders (the
 owner's macOS full gate runs them); `e2e-showcase` the showcase's
 accessibility scan on two machines; `e2e` the required check over those

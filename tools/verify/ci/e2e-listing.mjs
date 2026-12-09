@@ -1,7 +1,8 @@
 // Playwright's own listing of the web e2e suite, for the specs in this
 // folder that prove a switch of apps/web/playwright.config.mts on it
-// (e2e-screenshot-tag.spec.mjs, e2e-shard.spec.mjs). `--list` loads the
-// specs; it starts no server, no emulator and no browser.
+// (e2e-screenshot-tag.spec.mjs, e2e-shard.spec.mjs) and for the tool that
+// weighs the shards (weigh-shards.mjs). `--list` loads the specs; it starts
+// no server, no emulator and no browser.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -15,9 +16,16 @@ export const WEB_CONFIG_PATH = 'apps/web/playwright.config.mts';
 export const SCREENSHOT_SWITCH = 'CREATIVO_E2E_SCREENSHOTS';
 /** One machine's share of the suite: `<n>/<total>`. */
 export const SHARD_SWITCH = 'CREATIVO_E2E_SHARD';
+/**
+ * How large each machine's share is: `56:41:56`, one weight per machine, in
+ * dealing order (shard-weights.mjs). Playwright's own variable, read by its
+ * CLI and not by our config, and not in its documentation:
+ * e2e-shard.spec.mjs fails when a new Playwright stops reading it.
+ */
+export const SHARD_WEIGHTS = 'PWTEST_SHARD_WEIGHTS';
 
 /** The Playwright CLI the workspace pins (`@playwright/test`). */
-const PLAYWRIGHT_CLI = createRequire(import.meta.url).resolve(
+export const PLAYWRIGHT_CLI = createRequire(import.meta.url).resolve(
   '@playwright/test/cli',
 );
 
@@ -35,7 +43,7 @@ export function listRun(set = {}) {
       key === 'CI' ||
       key === SCREENSHOT_SWITCH ||
       key === SHARD_SWITCH ||
-      /^(PLAYWRIGHT|PW)_/.test(key)
+      /^(PLAYWRIGHT|PW|PWTEST)_/.test(key)
     ) {
       delete env[key];
     }
@@ -70,9 +78,39 @@ export function listRun(set = {}) {
 }
 
 /**
- * The listing with the switches in `set`, asserted to load —
- * `projectName|testId` keys, and which of them (and of their files) carry
- * `tag` (spelled without its `@`).
+ * Every test of a Playwright JSON report, in the report's order, each with
+ * a key that names it in any listing of the suite: its project, its file
+ * and its titles from the outermost `describe` in. The report's own
+ * `spec.id` is no such name — it is the id of the spec's first listed
+ * project, so the same tablet test has one id in the whole suite and
+ * another in a share that holds no phone run of it.
+ */
+export function testsOf(report) {
+  const tests = [];
+  const walk = (suite, titles) => {
+    for (const spec of suite.specs ?? []) {
+      const name = [...titles, spec.title].join(' › ');
+      for (const test of spec.tests) {
+        tests.push({
+          key: `${test.projectName}|${spec.file}|${name}`,
+          project: test.projectName,
+          spec,
+          test,
+        });
+      }
+    }
+    for (const child of suite.suites ?? []) {
+      walk(child, [...titles, child.title]);
+    }
+  };
+  for (const suite of report.suites) walk(suite, []);
+  return tests;
+}
+
+/**
+ * The listing with the switches in `set`, asserted to load — one key per
+ * test (see `testsOf`), and which of them (and of their files) carry `tag`
+ * (spelled without its `@`).
  */
 export function listing(set = {}, tag = '') {
   const { status, stderr, report } = listRun(set);
@@ -87,19 +125,14 @@ export function listing(set = {}, tag = '') {
   const all = new Set();
   const tagged = new Set();
   const taggedFiles = new Set();
-  const walk = (suite) => {
-    for (const spec of suite.specs ?? []) {
-      for (const test of spec.tests) {
-        const key = `${test.projectName}|${spec.id}`;
-        all.add(key);
-        if (tag !== '' && spec.tags.includes(tag)) {
-          tagged.add(key);
-          taggedFiles.add(spec.file);
-        }
-      }
+  const tests = testsOf(report);
+  for (const { key, spec } of tests) {
+    all.add(key);
+    if (tag !== '' && spec.tags.includes(tag)) {
+      tagged.add(key);
+      taggedFiles.add(spec.file);
     }
-    for (const child of suite.suites ?? []) walk(child);
-  };
-  for (const suite of report.suites) walk(suite);
+  }
+  assert.equal(all.size, tests.length, 'every test has a key of its own');
   return { all, tagged, taggedFiles };
 }

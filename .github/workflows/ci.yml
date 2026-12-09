@@ -239,8 +239,8 @@ jobs:
       # MONITOR, each opened by its mode probe.
       - run: pnpm run verify:appcheck
 
-  # The product's e2e suite against the emulators, dealt across four machines
-  # (the config's shard switch; e2e-shard.spec.mjs proves the four shares are
+  # The product's e2e suite against the emulators, dealt across six machines
+  # (the config's shard switch; e2e-shard.spec.mjs proves the six shares are
   # the whole suite, each test once). Every machine starts its own emulators
   # and keeps the config's own CI policy: the preset's two retries and one
   # worker (P3-RU-35) — a test that passes on a retry is reported flaky, and
@@ -253,7 +253,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-workspace
@@ -275,10 +275,25 @@ jobs:
       # the owner's macOS full gate is the screenshot gate, so this job runs
       # the suite without the tests tagged @screenshot (P3-RU-30). The switch
       # is closed — only the value `skip` drops them.
+      #
+      # The machines take unequal shares. Playwright deals the suite in
+      # order, and the suite opens with a hundred quick accessibility scans
+      # and ends with the slow flows: dealt by count, the last machine had
+      # twice the work of the others, and a run is as slow as its slowest
+      # machine. The weights are the share of the tests each machine takes,
+      # in that order, sized so each has about the same seconds of tests.
+      # They only tune the balance — any weights deal every test once — so
+      # stale ones cost time, never coverage. When the machines' `passed`
+      # times drift apart, print new ones from a run's reports:
+      # `node tools/verify/ci/weigh-shards.mjs <reports>`. The variable is
+      # Playwright's own and not in its documentation; e2e-shard.spec.mjs
+      # fails when a new Playwright stops reading it. Quoted: bare, it is a
+      # base-60 number to a YAML reader.
       - run: pnpm run e2e:web
         env:
           CREATIVO_E2E_SCREENSHOTS: skip
-          CREATIVO_E2E_SHARD: ${{ matrix.shard }}/4
+          CREATIVO_E2E_SHARD: ${{ matrix.shard }}/6
+          PWTEST_SHARD_WEIGHTS: '56:41:56:25:22:21'
       # Kept on success too: a flaky pass's trace lives only in this report.
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
