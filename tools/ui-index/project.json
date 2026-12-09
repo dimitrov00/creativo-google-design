@@ -4,5 +4,59 @@
   "sourceRoot": "tools/ui-index",
   "projectType": "library",
   "tags": ["scope:tooling", "type:util"],
-  "targets": {}
+  "// inputs": "each generator's spec ends in an «up to date» test that renders its output again from files outside this folder (the elements and tokens of libs/ui, the showcase's page templates) and compares it with the committed file. Those files are inputs: without them an edit to an element, a token or a page alone replays a cached pass, and `nx affected` never runs the spec at all",
+  "targets": {
+    "test": {
+      "inputs": [
+        "...",
+        "{workspaceRoot}/libs/ui/**/*",
+        "{workspaceRoot}/apps/showcase/src/app/pages/**/*.page.html",
+        "{workspaceRoot}/apps/showcase/src/app/catalog/*.generated.ts",
+        "{workspaceRoot}/docs/ui-elements.md",
+        "{workspaceRoot}/.prettierrc",
+        {
+          "externalDependencies": ["prettier", "typescript"]
+        }
+      ]
+    },
+    "test-ci--build-demo-sources.spec.mjs": {
+      "inputs": [
+        "...",
+        "{workspaceRoot}/libs/ui/**/*",
+        "{workspaceRoot}/apps/showcase/src/app/pages/**/*.page.html",
+        "{workspaceRoot}/apps/showcase/src/app/catalog/*.generated.ts",
+        "{workspaceRoot}/docs/ui-elements.md",
+        "{workspaceRoot}/.prettierrc",
+        {
+          "externalDependencies": ["prettier", "typescript"]
+        }
+      ]
+    },
+    "test-ci--build-token-specs.spec.mjs": {
+      "inputs": [
+        "...",
+        "{workspaceRoot}/libs/ui/**/*",
+        "{workspaceRoot}/apps/showcase/src/app/pages/**/*.page.html",
+        "{workspaceRoot}/apps/showcase/src/app/catalog/*.generated.ts",
+        "{workspaceRoot}/docs/ui-elements.md",
+        "{workspaceRoot}/.prettierrc",
+        {
+          "externalDependencies": ["prettier", "typescript"]
+        }
+      ]
+    },
+    "test-ci--build-ui-index.spec.mjs": {
+      "inputs": [
+        "...",
+        "{workspaceRoot}/libs/ui/**/*",
+        "{workspaceRoot}/apps/showcase/src/app/pages/**/*.page.html",
+        "{workspaceRoot}/apps/showcase/src/app/catalog/*.generated.ts",
+        "{workspaceRoot}/docs/ui-elements.md",
+        "{workspaceRoot}/.prettierrc",
+        {
+          "externalDependencies": ["prettier", "typescript"]
+        }
+      ]
+    }
+  }
 }

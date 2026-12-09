@@ -221,6 +221,18 @@ describe('the CI workflow', () => {
     assert.match(job('main'), /uses: gitleaks\/gitleaks-action@v\d+\s*$/m);
   });
 
+  it('runs every check of `pnpm ui:check` as a step of `main`, so the one local command and CI cannot drift', () => {
+    const checks = JSON.parse(read('package.json'))
+      .scripts['ui:check'].split('&&')
+      .map((part) => part.trim());
+    const main = runsOf(job('main'));
+    assert.ok(checks.length >= 3, 'ui:check runs the generated-file checks');
+    for (const check of checks) {
+      assert.match(check, /^pnpm [a-z:]+:check$/, `${check} is one check`);
+      assert.ok(main.includes(check), `main runs \`${check}\``);
+    }
+  });
+
   it('sets up every other job through the shared action, after its checkout', () => {
     for (const name of JOB_NAMES.filter((jobName) => jobName !== 'main')) {
       const uses = usesOf(job(name));
