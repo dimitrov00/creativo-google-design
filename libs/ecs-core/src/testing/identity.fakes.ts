@@ -22,23 +22,20 @@ import type {
   AuthSessionRevokePorts,
   AuthUserLookupPorts,
   CustomerReadPorts,
-  CustomerSearchPorts,
   OtpCryptoPorts,
   OtpDeliveryPorts,
   OtpStorePorts,
-  ProfilePorts,
   ReadAsTokenPorts,
   TenantPorts,
   UserLookupPorts,
-  UserSearchPorts,
 } from '@core/ports';
+import { entitiesOf } from './fake-helpers';
 import {
   FIXTURE_OTP_CODE,
   FIXTURE_OTP_SALT,
   FIXTURE_TENANT_ID,
   fixtureCodeHash,
 } from './identity.fixtures';
-import { byString, entitiesOf, stream } from './port-double-helpers';
 import { type MemoryStore, memoryStore } from './test-support';
 
 // ── The client record ────────────────────────────────────────────────────
@@ -58,65 +55,7 @@ export function memoryCustomerPorts(
   };
 }
 
-// ── Accounts ─────────────────────────────────────────────────────────────
-
-/**
- * `PROFILE_PORTS` — `users/{uid}` in `users`. `observeProfile`/`loadProfile`
- * answer the entry AS STORED — a `PROVISIONED` stub included, as the
- * adapter does (the consumer judges), `null` only when absent. Profile
- * writes are the `updateProfile` callable's (Phase 4a 4A-3 (2)).
- */
-export function memoryProfilePorts(users: Map<UserId, User>): ProfilePorts {
-  return {
-    observeProfile: (userId) => stream(() => users.get(userId) ?? null),
-    loadProfile: async (userId) => Result.ok(users.get(userId) ?? null),
-  };
-}
-
-/**
- * `USER_SEARCH_PORTS` — the staff client search over `users`: every user
- * whose `searchPrefixes` contains the (already normalised) prefix, by
- * `searchName` (ties by id), at most `limit` — index #8's query.
- */
-export function memoryUserSearchPorts(users: readonly User[]): UserSearchPorts {
-  return {
-    searchUsers: async (prefix, limit) =>
-      Result.ok(
-        users
-          .filter((entry) => entry.searchPrefixes.includes(prefix))
-          .sort(
-            (a, b) =>
-              byString(a.searchName ?? '', b.searchName ?? '') ||
-              byString(a.id, b.id),
-          )
-          .slice(0, limit),
-      ),
-  };
-}
-
-/**
- * The staff client search over the client records (OR-26): every customer
- * whose `searchPrefixes` contains the (already normalised) prefix, by
- * `searchName` (ties by id), at most `limit` — the adapter's query.
- */
-export function memoryCustomerSearchPorts(
-  customers: readonly Customer[],
-): CustomerSearchPorts {
-  return {
-    searchCustomers: async (prefix, limit) =>
-      Result.ok(
-        customers
-          .filter((entry) => entry.searchPrefixes.includes(prefix))
-          .sort(
-            (a, b) =>
-              byString(a.searchName, b.searchName) || byString(a.id, b.id),
-          )
-          .slice(0, limit),
-      ),
-  };
-}
-
-// ── Identity: the shared world and its doubles ───────────────────────────
+// ── Identity: the shared world and its fakes ─────────────────────────────
 
 /** A Firebase Auth user of the world — its uid and the one destination it holds. */
 export type MemoryAuthUser = {
@@ -132,7 +71,7 @@ export type MintedToken = {
 };
 
 /**
- * The ONE state the identity doubles share, data only (never a port
+ * The ONE state the identity fakes share, data only (never a port
  * member): the document table — `otps/{id}` and `users/{uid}` bodies, the
  * entity minus `id`, the SAME store a spec hands `memoryTxPorts`, so a stub
  * a transaction creates is found by the next `findUserByDestination` and a

@@ -1,4 +1,3 @@
-import { TenantConfig } from '@core/components';
 import {
   type CourseId,
   type EventId,
@@ -20,8 +19,6 @@ import type {
   CourseBodyWritePorts,
   CourseReadPorts,
   CourseWritePorts,
-  DefaultLocationPorts,
-  LocationLoadPorts,
   PositionBodyReadPorts,
   PositionBodyWritePorts,
   PositionReadPorts,
@@ -32,12 +29,10 @@ import type {
   ShopEventReadPorts,
   ShopEventWritePorts,
 } from '@core/ports';
-import { byFieldThenId, stream } from './port-double-helpers';
-
-// ── Programs (positions, courses, shop events) ───────────────────────────
+import { byFieldThenId, stream } from './fake-helpers';
 
 /**
- * The ONE state the programs doubles share: each collection's entities by
+ * The ONE state the programs fakes share: each collection's entities by
  * id, read BY REFERENCE (a spec that sets a key is read at the next call),
  * plus the shops an event save reads its zone from. A save replaces the
  * whole entry (a full-document set, never a merge).
@@ -169,7 +164,7 @@ export function memoryCourseWritePorts(world: ProgramsWorld): CourseWritePorts {
  * `SHOP_EVENT_READ_PORTS` over a {@link ProgramsWorld}: upcoming =
  * `utcEpochMs >= nowUtcMs`, `utcEpochMs` ascending then id ascending, every
  * one; past = `utcEpochMs < nowUtcMs`, `utcEpochMs` DESCENDING then id
- * DESCENDING, the first 24 — so on a tie at the cap the double keeps the
+ * DESCENDING, the first 24 — so on a tie at the cap the fake keeps the
  * document Firestore keeps.
  */
 export function memoryShopEventReadPorts(
@@ -296,20 +291,4 @@ export function memoryProgramsPorts(world: ProgramsWorld): ProgramsPorts {
     ...memoryShopEventBodyReadPorts(world),
     ...memoryShopEventBodyWritePorts(world),
   };
-}
-
-/** `LOCATION_LOAD_PORTS` — a shop of the world by id, `null` when absent. */
-export function memoryLocationLoadPorts(
-  world: ProgramsWorld,
-): LocationLoadPorts {
-  return {
-    loadLocation: async (id) => Result.ok(world.locations.get(id) ?? null),
-  };
-}
-
-/** `DEFAULT_LOCATION_PORTS` — the deployment's main shop, `TenantConfig.DEFAULT`'s unless given. */
-export function memoryDefaultLocationPorts(
-  defaultLocationId: LocationId = TenantConfig.DEFAULT.defaultLocationId,
-): DefaultLocationPorts {
-  return { defaultLocationId };
 }

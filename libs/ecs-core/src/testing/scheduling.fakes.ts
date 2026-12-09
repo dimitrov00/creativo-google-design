@@ -1,54 +1,58 @@
 import {
-  BarberStatus,
   BookingLifecycle,
   BookingPolicy,
-  LocationStatus,
+  type DayExceptionsCall,
+  DayExceptionsRequest,
   PageStep,
-  ServiceStatus,
   StaffPermissions,
 } from '@core/components';
 import {
   BusyKey,
   type CustomerId,
-  type OperationId,
   Result,
+  Tag,
+  type TimeZone,
   UtcEpochMs,
 } from '@core/primitives';
+import {
+  PipelineError,
+  PipelineErrorCode,
+  RepositoryErrorCode,
+} from '@core/errors';
 import type {
   Appointment,
-  AuditEntry,
-  Barber,
   BarberBusyDay,
   BarberSchedule,
   CapacityMonth,
   ClientMoneyRecord,
   ClientStatsRecord,
   ScheduleException,
-  Service,
-  ServiceCategory,
   ShopLocation,
   WaitlistRequest,
 } from '@core/entities';
 import type {
   AppointmentReadPorts,
-  AuditReadPorts,
-  AuditTimelinePage,
-  CatalogReadPorts,
+  CallableClient,
+  CallableName,
+  CallableWire,
   ClientStatsReadPorts,
+  GatewayPorts,
   ScheduleExceptionPorts,
   SchedulingReadPorts,
+  ShopDayReadPorts,
+  StaffPermissionsReadPorts,
   StaffPermissionsStreamPorts,
   WaitlistReadPorts,
 } from '@core/ports';
-import { AuditSystem, PagingSystem } from '@core/systems';
-import { bySortOrder, byString, stream } from './port-double-helpers';
+import { PagingSystem } from '@core/systems';
+import { applyDayExceptions } from '@core/pipelines';
+import { byString, stream } from './fake-helpers';
+import { FIXTURE_TIME_ZONE } from './test-support';
 
 /** The `BusyKey` a day-keyed document is stored under — its barber's on its shop day. */
 function keyOf(day: Pick<BarberBusyDay, 'barberId' | 'localDate'>): BusyKey {
   return BusyKey.of(day.barberId, day.localDate);
 }
-
-// ── Scheduling ───────────────────────────────────────────────────────────
 
 /** What `memorySchedulingReadPorts` reads; every collection empty, the policy the default, when omitted. */
 export type SchedulingReadState = {
@@ -113,6 +117,29 @@ export function memoryStaffPermissionsStreamPorts(
 }
 
 /**
+ * `StaffPermissionsReadPorts` — the owner's cells as the settings adapter
+ * answers them; every cell at its default when none are given (no
+ * document).
+ */
+export function memoryStaffPermissionsPorts(
+  permissions: StaffPermissions = StaffPermissions.UNSET,
+): StaffPermissionsReadPorts {
+  return { loadStaffPermissions: async () => Result.ok(permissions) };
+}
+
+/** `ShopDayReadPorts` over the rosters given — no busy day, no single-day exception. */
+export function memoryShopDayReadPorts(
+  schedules: readonly BarberSchedule[],
+): ShopDayReadPorts {
+  return {
+    loadSchedule: async (barberId) =>
+      Result.ok(schedules.find((schedule) => schedule.id === barberId) ?? null),
+    loadBusyDay: async () => Result.ok(null),
+    loadScheduleException: async () => Result.ok(null),
+  };
+}
+
+/**
  * `SCHEDULE_EXCEPTION_PORTS` — the staff command over `exceptions`, written
  * IN PLACE: the stored body of every key (positions preserved, `null` when
  * absent) goes to `merge`; its answer replaces each key's document — `null`
@@ -141,6 +168,45 @@ export function memoryScheduleExceptionPorts(
       });
       return Result.ok(undefined);
     },
+  };
+}
+
+/**
+ * `setDayExceptions` as a spec's gateway script answers it
+ * (`scriptedGatewayPorts`, under `Callables.SetDayExceptions`): the request
+ * run as the pen it names through the SAME mapping the server callable
+ * uses (`applyDayExceptions`), over an exception writer the spec owns —
+ * `memoryScheduleExceptionPorts(exceptions)`, so a screen's block lands in
+ * the array its read fake streams back. Every day is read in `zone`.
+ *
+ * What it leaves out is the server's own: who may (the stored account),
+ * the barber records and the audit rows — `set-day-exceptions.pipeline`
+ * and its spec. A pen's refusal answers as the callable's does: an invalid
+ * request whose `serverErrorCode` is the refusal's code; a store failure
+ * answers `PIPELINE_UNAVAILABLE`.
+ */
+export function memoryDayExceptionsCallable(
+  ports: ScheduleExceptionPorts,
+  zone: TimeZone = FIXTURE_TIME_ZONE,
+): (
+  input: DayExceptionsCall,
+) => Promise<Result<DayExceptionsCall.Saved, PipelineError>> {
+  return async (input) => {
+    const written = await applyDayExceptions(ports)(input, () => zone);
+    if (written.ok) {
+      return Result.ok({ barberIds: DayExceptionsRequest.barberIds(input) });
+    }
+    const error = written.error;
+    return Result.err(
+      Tag.has(RepositoryErrorCode, error.errorCode)
+        ? PipelineError.bare(PipelineErrorCode.Unavailable)
+        : PipelineError.of(
+            PipelineErrorCode.InvalidRequest,
+            error.errorCode,
+            null,
+            null,
+          ),
+    );
   };
 }
 
@@ -322,124 +388,52 @@ export function memoryClientStatsReadPorts(
   };
 }
 
-// ── Audit trail ──────────────────────────────────────────────────────────
+/** One callable `scriptedGatewayPorts` was dialled with, in order. */
+export type GatewayCall = {
+  readonly callable: CallableName;
+  readonly input: unknown;
+};
 
-/** Newest first, a tie by id descending — the order `recordedAtUtcMs desc` reads in. */
-function newestRowFirst(a: AuditEntry, b: AuditEntry): number {
-  return (
-    UtcEpochMs.compare(b.recordedAtUtcMs, a.recordedAtUtcMs) ||
-    byString(b.id, a.id)
-  );
-}
-
-/**
- * `AUDIT_READ_PORTS` (audit-hardening WS-7) over the given rows, as an
- * admin reads them: each timeline the rows whose `field` equals the key,
- * strictly older than the cursor, newest first, one row more than the page
- * read to know whether anything older is left, the same-instant boundary
- * kept by `PagingSystem` (an act's fan-out rows share its instant); one
- * operation's rows (`auditOperationId ==`, at most 50) in
- * `AuditSystem.chronological` order.
- */
-export function memoryAuditReadPorts(
-  rows: readonly AuditEntry[],
-): AuditReadPorts {
-  const timeline =
-    (matches: (row: AuditEntry, key: string) => boolean) =>
-    async (
-      key: string,
-      beforeRecordedAtUtcMs: UtcEpochMs | null,
-      limit: number,
-    ): Promise<Result.Ok<AuditTimelinePage>> => {
-      const newestFirst = rows
-        .filter(
-          (row) =>
-            matches(row, key) &&
-            (beforeRecordedAtUtcMs === null ||
-              row.recordedAtUtcMs < beforeRecordedAtUtcMs),
-        )
-        .sort(newestRowFirst);
-      const size = PagingSystem.pageSizeOf(limit);
-      const step = PagingSystem.nextCursor(
-        newestFirst.slice(0, size + 1),
-        size,
-        (row: AuditEntry): UtcEpochMs => row.recordedAtUtcMs,
-      );
-      if (step.pageStep === PageStep.Page) {
-        return Result.ok({ rows: step.rows, cursor: step.cursor });
-      }
-      return Result.ok(
-        PagingSystem.sameInstantBoundary(
-          step.newer,
-          newestFirst.filter((row) => row.recordedAtUtcMs === step.boundary),
-          (row) => row.id,
-          newestFirst.some((row) => row.recordedAtUtcMs < step.boundary),
-          step.boundary,
-        ),
-      );
-    };
-  return {
-    // A field equality, as the store reads it: a row whose variant has no
-    // such field never matches.
-    pageAuditByTargetCustomer: timeline(
-      (row, key) => 'targetCustomerId' in row && row.targetCustomerId === key,
-    ),
-    pageAuditByTargetUser: timeline(
-      (row, key) => 'targetUserId' in row && row.targetUserId === key,
-    ),
-    pageAuditByResource: timeline((row, key) => row.resourceId === key),
-    pageAuditByActorUser: timeline(
-      (row, key) => 'actorUserId' in row && row.actorUserId === key,
-    ),
-    pageAuditByActorAdmin: timeline(
-      (row, key) => 'actorAdminUserId' in row && row.actorAdminUserId === key,
-    ),
-    auditRowsForOperation: async (operationId: OperationId) =>
-      Result.ok(
-        AuditSystem.chronological(
-          rows.filter((row) => row.auditOperationId === operationId),
-        ).slice(0, 50),
-      ),
-  };
-}
-
-// ── Catalogue ────────────────────────────────────────────────────────────
-
-/** What `memoryCatalogReadPorts` reads; every collection empty when omitted. */
-export type CatalogReadState = {
-  readonly services: readonly Service[];
-  readonly barbers: readonly Barber[];
-  readonly categories: readonly ServiceCategory[];
-  readonly locations: readonly ShopLocation[];
+/** Per callable, its answer to an input — a callable the script names nothing for is `PIPELINE_UNKNOWN`. */
+export type GatewayScript = {
+  readonly [N in CallableName]?: (
+    input: CallableWire[N]['input'],
+  ) =>
+    | Result<CallableWire[N]['answer'], PipelineError>
+    | Promise<Result<CallableWire[N]['answer'], PipelineError>>;
 };
 
 /**
- * `CATALOG_PORTS` — the four live streams: ACTIVE services, PUBLIC barbers,
- * every category, ACTIVE shops — each by `sortOrder`.
+ * `GATEWAY_PORTS` — the typed `callableClient` over a script, recording
+ * every call (name and input) in the spec's `calls` array. A callable the
+ * script does not answer fails `PIPELINE_UNKNOWN` (recorded too).
  */
-export function memoryCatalogReadPorts(
-  state: Partial<CatalogReadState> = {},
-): CatalogReadPorts {
-  return {
-    observeServices: () =>
-      stream(() =>
-        (state.services ?? [])
-          .filter((entry) => entry.serviceStatus === ServiceStatus.Active)
-          .sort(bySortOrder),
-      ),
-    observeBarbers: () =>
-      stream(() =>
-        (state.barbers ?? [])
-          .filter((entry) => entry.barberStatus === BarberStatus.Public)
-          .sort(bySortOrder),
-      ),
-    observeCategories: () =>
-      stream(() => [...(state.categories ?? [])].sort(bySortOrder)),
-    observeLocations: () =>
-      stream(() =>
-        (state.locations ?? [])
-          .filter((entry) => entry.locationStatus === LocationStatus.Active)
-          .sort(bySortOrder),
-      ),
+export function scriptedGatewayPorts(
+  script: GatewayScript = {},
+  calls: GatewayCall[] = [],
+): GatewayPorts {
+  const answerOf = (
+    callable: CallableName,
+    input: unknown,
+  ): Promise<Result<unknown, PipelineError>> => {
+    calls.push({ callable, input });
+    const handler = script[callable] as
+      | ((
+          input: unknown,
+        ) =>
+          | Result<unknown, PipelineError>
+          | Promise<Result<unknown, PipelineError>>)
+      | undefined;
+    return handler === undefined
+      ? Promise.resolve(
+          Result.err(PipelineError.bare(PipelineErrorCode.Unknown)),
+        )
+      : Promise.resolve(handler(input));
   };
+  const callableClient = (<N extends CallableName>(name: N) =>
+    (input: CallableWire[N]['input']) =>
+      answerOf(name, input) as Promise<
+        Result<CallableWire[N]['answer'], PipelineError>
+      >) as CallableClient;
+  return { callableClient };
 }

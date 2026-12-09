@@ -1,9 +1,11 @@
 import { BehaviorSubject, map, type Observable } from 'rxjs';
 import {
+  Actor,
   CouponStatus,
+  FlagName,
   JournalVisibility,
   PageStep,
-  PhotoOrigin,
+  StreakRule,
   type VoucherCode,
 } from '@core/components';
 import {
@@ -11,20 +13,17 @@ import {
   GrantStatus,
   Result,
   type StreakDefinitionId,
-  type UserId,
-  UtcEpochMs,
+  UserId,
 } from '@core/primitives';
-import { RepositoryError } from '@core/errors';
+import { RepositoryError, type StreakPublishError } from '@core/errors';
 import {
   Collections,
   Subcollections,
-  type AppointmentPhoto,
   type AuditEntry,
   type BadgeProgress,
   type Coupon,
   type CouponGrant,
   type GiftVoucher,
-  type InboxNotification,
   type JournalEntry,
   type LoyaltyAccount,
   type LoyaltyCatalogParts,
@@ -33,21 +32,42 @@ import {
   type StreakDefinitionVersion,
 } from '@core/entities';
 import type {
-  AppointmentPhotoPorts,
   ClientJournalPorts,
   CouponVoucherPorts,
-  InboxPorts,
   LoyaltyAccountReadPorts,
   LoyaltyCatalogReadPorts,
+  NowUtcMs,
   StreakDefinitionPorts,
+  StreakPublishGatewayPorts,
 } from '@core/ports';
-import { DiscountSystem, PagingSystem } from '@core/systems';
+import {
+  DiscountSystem,
+  PagingSystem,
+  type StreakNoticePolicy,
+} from '@core/systems';
+import {
+  type PublishStreakDefinitionPorts,
+  publishStreakDefinition,
+  withdrawStreakDefinition,
+} from '@core/pipelines';
+import { locationFixture } from './booking-core.fixtures';
+import {
+  memoryDefaultLocationPorts,
+  memoryLocationLoadPorts,
+} from './catalog.fakes';
+import { entitiesOf } from './fake-helpers';
 import {
   type LoyaltyClientFixture,
   loyaltyCatalogFixture,
 } from './loyalty.fixtures';
-import { byString, entitiesOf, stream } from './port-double-helpers';
-import { type MemoryStore, memoryStore } from './test-support';
+import { memoryProgramsWorld } from './programs.fakes';
+import {
+  fixtureHash,
+  type MemoryStore,
+  memoryStore,
+  memoryTxPorts,
+  pinnedNowUtcMs,
+} from './test-support';
 
 // ── Coupons, grants, vouchers ────────────────────────────────────────────
 
@@ -107,122 +127,6 @@ export function memoryCouponVoucherPorts(
       Result.ok(
         (state.coupons ?? []).filter((entry) => ids.includes(entry.id)),
       ),
-  };
-}
-
-// ── The inbox ────────────────────────────────────────────────────────────
-
-/** The newest this many — `orderBy sentAtUtcMs desc limit 50`. */
-const INBOX_LIMIT = 50;
-
-/**
- * `INBOX_PORTS` — each account's inbox (`users/{uid}/notifications`) in
- * `inboxes`, written IN PLACE: the newest 50 by `sentAtUtcMs`; the read
- * receipt — one stamp on each named notification still unread, a stamped
- * one keeping its own (the stamp is one-shot), an unknown id skipped.
- */
-export function memoryInboxPorts(
-  inboxes: Map<UserId, InboxNotification[]>,
-): InboxPorts {
-  const inboxOf = (userId: UserId): InboxNotification[] => {
-    const inbox = inboxes.get(userId);
-    if (inbox !== undefined) return inbox;
-    const created: InboxNotification[] = [];
-    inboxes.set(userId, created);
-    return created;
-  };
-  return {
-    observeInbox: (userId) =>
-      stream(() =>
-        [...(inboxes.get(userId) ?? [])]
-          .sort(
-            (a, b) =>
-              UtcEpochMs.compare(b.sentAtUtcMs, a.sentAtUtcMs) ||
-              byString(b.id, a.id),
-          )
-          .slice(0, INBOX_LIMIT),
-      ),
-    markNotificationsRead: async (userId, ids, readAtUtcMs) => {
-      const inbox = inboxOf(userId);
-      inbox.forEach((entry, at) => {
-        if (entry.readAtUtcMs === null && ids.includes(entry.id)) {
-          inbox.splice(at, 1, { ...entry, readAtUtcMs });
-        }
-      });
-      return Result.ok(undefined);
-    },
-  };
-}
-
-// ── Photos ───────────────────────────────────────────────────────────────
-
-/**
- * `APPOINTMENT_PHOTO_PORTS` — `appointmentPhotos` in `photos`, written IN
- * PLACE: a visit's photos (every origin, ascending by `takenAtUtcMs`, stably
- * — the adapter's order), a save (by id), a delete, a
- * client record's newest `limit` SHOTS (`photoOrigin == SHOT`,
- * `takenAtUtcMs desc`, ties by id desc as Firestore breaks them; nothing
- * for a `limit` under one — index #22's query), the shots per visit — and
- * the upload, which stores nothing and answers today's object path
- * `appointmentPhotos/{appointmentId}/{id}` and a `memory://` URL of it.
- * Library pictures adopted onto a visit are stored like any photo and
- * answered exactly where the adapter answers them
- * (`PhotoOrigin.countsForClient`), so a fixture never sets them aside by
- * hand.
- */
-export function memoryAppointmentPhotoPorts(
-  photos: AppointmentPhoto[],
-): AppointmentPhotoPorts {
-  const isShot = (entry: AppointmentPhoto): boolean =>
-    PhotoOrigin.countsForClient(entry.photoOrigin);
-  return {
-    // Ascending by the instant taken, stably — the adapter's `byTaken` order.
-    observeAppointmentPhotos: (appointmentId) =>
-      stream(() =>
-        photos
-          .filter((entry) => entry.appointmentId === appointmentId)
-          .sort((a, b) => UtcEpochMs.compare(a.takenAtUtcMs, b.takenAtUtcMs)),
-      ),
-    saveAppointmentPhoto: async (photo) => {
-      const at = photos.findIndex((entry) => entry.id === photo.id);
-      if (at >= 0) photos.splice(at, 1, photo);
-      else photos.push(photo);
-      return Result.ok(undefined);
-    },
-    deleteAppointmentPhoto: async (photo) => {
-      const at = photos.findIndex((entry) => entry.id === photo.id);
-      if (at >= 0) photos.splice(at, 1);
-      return Result.ok(undefined);
-    },
-    listClientPhotos: async (clientCustomerId, limit) =>
-      Result.ok(
-        limit >= 1
-          ? photos
-              .filter(
-                (entry) =>
-                  entry.clientCustomerId === clientCustomerId && isShot(entry),
-              )
-              .sort(
-                (a, b) =>
-                  UtcEpochMs.compare(b.takenAtUtcMs, a.takenAtUtcMs) ||
-                  byString(b.id, a.id),
-              )
-              .slice(0, PagingSystem.pageSize(limit))
-          : [],
-      ),
-    countPhotosByAppointment: async (appointmentIds) =>
-      Result.ok(
-        appointmentIds.map(
-          (appointmentId) =>
-            photos.filter(
-              (entry) => entry.appointmentId === appointmentId && isShot(entry),
-            ).length,
-        ),
-      ),
-    uploadPhotoBytes: async (photo) => {
-      const path = `appointmentPhotos/${photo.appointmentId}/${photo.id}`;
-      return Result.ok({ path, url: `memory://${path}` });
-    },
   };
 }
 
@@ -365,13 +269,13 @@ export type StreakWorldSeed = {
 };
 
 /**
- * The ONE state the rhythm doubles share: the document table — the heads
+ * The ONE state the rhythm fakes share: the document table — the heads
  * (`streakDefinitions/{id}`), their versions
  * (`streakDefinitions/{id}/versions/{version:06}`) and the audit rows
  * (`auditLog/{id}`), each the entity minus `id` at its flat path — the SAME
  * store a spec hands `memoryTxPorts`, so the publish pipeline's commit lands
  * where the head stream reads. `changed()` tells every live head stream the
- * store moved (the publish-gateway double calls it after a commit);
+ * store moved (the publish-gateway fake calls it after a commit);
  * `revisions` is that signal as a stream, starting at 0.
  */
 export type StreakWorld = {
@@ -433,5 +337,116 @@ export function memoryStreakDefinitionPorts(
           .sort((a, b) => b.version - a.version)
           .slice(0, Math.max(1, Math.floor(limit))),
       ),
+  };
+}
+
+/** The admin who sends every call the gateway fake carries — the dev shop's owner. */
+export const GATEWAY_ADMIN: UserId = UserId.of('dev-staff-ivan');
+
+/** How a {@link memoryStreakPublishGatewayPorts} answers — every part optional. */
+export type StreakPublishGatewayOptions = {
+  /** The server's clock (default: the fixtures' pinned instant). */
+  readonly nowUtcMs?: NowUtcMs;
+  /**
+   * Whether clients see the rhythm — the `loyalty.selfView` flag the server
+   * reads (default: they do not). The notice itself is the server's one
+   * constant, `StreakRule.RULE_CHANGE_NOTICE_DAYS`.
+   */
+  readonly policy?: StreakNoticePolicy;
+  /** Every call is refused in these words, and nothing is written. */
+  readonly refuse?: StreakPublishError | null;
+  /** Every call fails as a request that got no answer, and nothing is written. */
+  readonly fail?: RepositoryError | null;
+};
+
+/**
+ * `STREAK_PUBLISH_PORTS` over a {@link StreakWorld} — the admin page's
+ * gateway, run over the REAL `publishStreakDefinition` /
+ * `withdrawStreakDefinition` of `@core/pipelines` (the callable's own
+ * decision order: the page's specs exercise what the server decides), on
+ * the in-memory commit over the world's store (`memoryTxPorts`, the
+ * fixtures' hash), the fixture shop as the default location (its zone the
+ * shop day's, F-4) and the flag the policy names. A THIN
+ * closure: it translates a `StreakPublishCall` into the command an admin's
+ * request decodes to — the rule as the draft, its own day as the day asked
+ * — and the pipeline's answer back, then tells the head streams the store
+ * moved (`world.changed()`, after a call that answered). It decides nothing
+ * of its own; `refuse`/`fail` script a refusal or a failure instead.
+ */
+export function memoryStreakPublishGatewayPorts(
+  world: StreakWorld,
+  options: StreakPublishGatewayOptions = {},
+): StreakPublishGatewayPorts {
+  const policy = options.policy ?? {
+    clientsSeeRhythm: false,
+    noticeDays: StreakRule.RULE_CHANGE_NOTICE_DAYS,
+  };
+  if (policy.noticeDays !== StreakRule.RULE_CHANGE_NOTICE_DAYS) {
+    throw new Error(
+      `the server's notice is ${StreakRule.RULE_CHANGE_NOTICE_DAYS} days, not ${policy.noticeDays}`,
+    );
+  }
+  const tx = memoryTxPorts(world.store, {
+    nowUtcMs: options.nowUtcMs ?? pinnedNowUtcMs(),
+    hash: fixtureHash,
+  });
+  const ports: PublishStreakDefinitionPorts = {
+    commit: tx.commit,
+    nowUtcMs: tx.nowUtcMs,
+    hash: tx.hash,
+    flagOn: (key) =>
+      key === FlagName.LoyaltySelfView && policy.clientsSeeRhythm,
+    ...memoryLocationLoadPorts(
+      memoryProgramsWorld({ locations: [locationFixture()] }),
+    ),
+    ...memoryDefaultLocationPorts(),
+  };
+  const caller = {
+    callerUserId: GATEWAY_ADMIN,
+    callerIsAdmin: true,
+    callerActor: Actor.forCaller(GATEWAY_ADMIN, ['admin']),
+  } as const;
+  const scripted = (): Result<
+    never,
+    StreakPublishError | RepositoryError
+  > | null => {
+    if (options.fail !== undefined && options.fail !== null) {
+      return Result.err(options.fail);
+    }
+    if (options.refuse !== undefined && options.refuse !== null) {
+      return Result.err(options.refuse);
+    }
+    return null;
+  };
+  return {
+    publishStreakRule: async (call) => {
+      const script = scripted();
+      if (script !== null) return script;
+      const answered = await publishStreakDefinition(ports)({
+        ...caller,
+        requestId: call.requestId,
+        streakId: call.streakId,
+        baseVersion: call.baseVersion,
+        draft: Result.ok(call.rule),
+        effectiveFrom: call.rule.effectiveFromLocalDate,
+        streakTransition: call.streakTransition,
+        previewHash: call.previewHash,
+      });
+      if (answered.ok) world.changed();
+      return answered;
+    },
+    withdrawStreakRule: async (call) => {
+      const script = scripted();
+      if (script !== null) return script;
+      const answered = await withdrawStreakDefinition(ports)({
+        ...caller,
+        requestId: call.requestId,
+        streakId: call.streakId,
+        version: call.version,
+      });
+      if (!answered.ok) return answered;
+      world.changed();
+      return Result.ok(undefined);
+    },
   };
 }

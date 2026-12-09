@@ -65,7 +65,7 @@ import { CLIENT_ISSUE_REPORTER } from './reporting-error-handler';
  * `(db) => bundle` export of its `libs/infrastructure/**` adapter, eager or
  * through `provideLazyPort`; features and stores `inject()` the bundle and
  * call its members, computing derived views with `@core/systems` (Law 3).
- * Specs bind the in-memory doubles of `@core/testing` (`port-doubles.ts`).
+ * Specs bind the in-memory fakes of `@core/testing` (`*.fakes.ts`).
  */
 
 /** The booking store's raw entity streams (`SchedulingReadPorts`). */

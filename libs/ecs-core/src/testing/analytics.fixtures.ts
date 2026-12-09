@@ -64,14 +64,12 @@ import {
   StaffAnalyticsSystem,
   ZonedTimeSystem,
 } from '@core/systems';
+import { memoryProfileLoadPorts } from './accounts.fakes';
 import {
   memoryAnalyticsDayPorts,
   memoryAnalyticsGoalPorts,
   memoryAnalyticsReadPorts,
-  memoryProfileLoadPorts,
-  memoryShopDayReadPorts,
-  memoryStaffPermissionsPorts,
-} from './analytics-doubles';
+} from './analytics.fakes';
 import {
   at,
   locationFixture,
@@ -79,12 +77,14 @@ import {
   until,
 } from './booking-core.fixtures';
 import { appointmentFixture, seatFixture } from './appointment.fixtures';
+import { memoryDefaultLocationPorts } from './catalog.fakes';
+import { memoryFlagsPorts } from './flags.fakes';
 import { registeredUserFixture } from './identity.fixtures';
 import {
-  memoryClockPorts,
-  memoryDefaultLocationPorts,
-  memoryFlagsPorts,
-} from './port-doubles';
+  memoryShopDayReadPorts,
+  memoryStaffPermissionsPorts,
+} from './scheduling.fakes';
+import { memoryClockPorts } from './tx.fakes';
 import {
   FIXTURE_IDS,
   FIXTURE_NOW_UTC_MS,
