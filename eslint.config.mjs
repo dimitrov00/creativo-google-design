@@ -764,7 +764,7 @@ export default [
     files: [
       'libs/features/staff/dashboard/src/lib/time-grid/staff-time-grid.ts',
     ],
-    rules: { 'max-lines': ['error', { max: 3005 }] },
+    rules: { 'max-lines': ['error', { max: 980 }] },
   },
   {
     files: ['libs/features/staff/dashboard/src/lib/staff-day.store.ts'],
