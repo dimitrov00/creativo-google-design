@@ -9,9 +9,9 @@ plain data, pure systems, impure-pure-impure pipelines, zero-mapper Firestore.
 - `CLAUDE.md` (mirrored byte for byte by `AGENTS.md`) — the repository
   constitution, Laws 1–10, for people and agents alike. The path-scoped
   templates per file kind are `.claude/rules/*.md`.
-- `docs/architecture/HANDOFF.md` — the ECS migration record: what landed,
-  the gate every change passes and its known baselines (§4), the open
-  questions for the owner (§6) and the work carried forward.
+- `docs/architecture/CURRENT-STATE.md` — active operating rules and the full
+  verification gate every change passes before landing on `main`.
+  (Completed migration logs live in `docs/archive/architecture/HANDOFF.md`.)
 - `docs/production-deploy.md` — production deploy: the one-time setup, the
   data bootstrap, the deploy order, verification and rollback.
 
@@ -41,4 +41,4 @@ pnpm nx build functions
 
 `typecheck` is plain `tsc` and does not see Angular templates — a template
 error only surfaces in `pnpm nx build web`. The full gate, the emulator
-journeys included, is `docs/architecture/HANDOFF.md` §4.
+journeys included, is `docs/architecture/CURRENT-STATE.md`.

@@ -29,7 +29,9 @@
     "showcase:code": "node tools/ui-index/build-demo-sources.mjs",
     "showcase:code:check": "node tools/ui-index/build-demo-sources.mjs --check",
     "showcase:tokens": "node tools/ui-index/build-token-specs.mjs",
-    "showcase:tokens:check": "node tools/ui-index/build-token-specs.mjs --check"
+    "showcase:tokens:check": "node tools/ui-index/build-token-specs.mjs --check",
+    "ai:sync": "node tools/ai/sync-harness.mjs",
+    "ai:sync:check": "node tools/ai/sync-harness.mjs --check"
   },
   "lint-staged": {
     "*.{ts,html,css,json,md}": [
