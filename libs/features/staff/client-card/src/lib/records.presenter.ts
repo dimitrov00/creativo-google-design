@@ -12,7 +12,7 @@ import {
   RecordsSystem,
   StreakRuleSystem,
 } from '@core/systems';
-import type { UiIconName } from '@creativo/ui/controls';
+import type { UiIconName } from '@creativo/ui/icons';
 import type { AchievementsContext } from './achievements.presenter';
 import { dayWithYear, monthYearLong, runningCase } from './client-card.format';
 import {

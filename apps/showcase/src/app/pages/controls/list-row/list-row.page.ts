@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { UiAvatar, UiIcon } from '@creativo/ui/controls';
+import { UiAvatar } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import type { UiListRowAlignment, UiListRowSize } from '@creativo/ui/patterns';
 import { UiListGroup, UiListRow } from '@creativo/ui/patterns';

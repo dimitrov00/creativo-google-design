@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   ElementRef,
   Injector,
@@ -49,9 +50,9 @@ import {
   UiChip,
   UiChoiceMenu,
   type UiChoiceOption,
-  UiIcon,
   UiTextField,
 } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
 import { UiGrid, UiScrollRow, UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
@@ -158,6 +159,7 @@ const SEAT_MENU_GUTTER = 16;
   // that agree today and drift on the next change.
   styleUrls: ['./booking-services-step.css', '../chrome/booking-select.css'],
   host: { 'data-testid': 'booking-services-step' },
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BookingServicesStep {
   private readonly transloco = inject(TranslocoService);

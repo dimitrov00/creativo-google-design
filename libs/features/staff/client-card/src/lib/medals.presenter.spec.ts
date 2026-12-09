@@ -21,7 +21,7 @@ import {
   RecordsSystem,
 } from '@core/systems';
 import { localDate } from '@core/testing';
-import { isUiIconName } from '@creativo/ui/controls';
+import { isUiIconName } from '@creativo/ui/icons';
 import { RECORD_KIND_WORDS, type RecordKindWord } from './client-card.words';
 import { PENDING_RING, medalVm } from './achievements.presenter';
 import type { AchievementsData, MedalVm } from './client-pages.vm';

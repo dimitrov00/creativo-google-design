@@ -5,7 +5,7 @@ import {
   type OutputEmitterRef,
   reflectComponentType,
 } from '@angular/core';
-import type { UiCardPadding, UiCardTone } from '@creativo/ui/controls';
+import type { UiCardPadding, UiCardTone } from '@creativo/ui/patterns';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import { VisitCard, type VisitCardHeaderProminence } from './visit-card';
 import type { VisitCardVm } from './visit-card.vm';

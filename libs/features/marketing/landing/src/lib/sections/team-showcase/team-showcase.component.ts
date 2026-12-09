@@ -1,5 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import {
+  ChangeDetectionStrategy,
   Component,
   PLATFORM_ID,
   computed,
@@ -7,7 +8,8 @@ import {
   signal,
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { UiAvatar, UiButton, UiIcon } from '@creativo/ui/controls';
+import { UiAvatar, UiButton } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
 import { UiGrid, UiSpacer, UiStack } from '@creativo/ui/layout';
 import {
   UiInteractiveDirective,
@@ -68,6 +70,7 @@ import { CatalogNavigationService } from '../../shared/catalog-navigation.servic
     'data-testid': 'landing-barbers',
     '[attr.data-state]': "sheetOpen() ? 'open' : 'closed'",
   },
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TeamShowcaseComponent {
   private readonly platformId = inject(PLATFORM_ID);

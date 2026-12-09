@@ -5,22 +5,19 @@ import {
   inject,
   input,
 } from '@angular/core';
+import { UiAvatar, UiBadge, UiButton, UiSkeleton } from '@creativo/ui/controls';
 import {
   UI_SHEET_HEADLINE,
-  UiAvatar,
-  UiBadge,
-  UiButton,
   UiCard,
   UiEmptyState,
   UiGauge,
-  UiIcon,
   UiListGroup,
   UiListRow,
   UiNotice,
   UiSectionHeader,
-  UiSkeleton,
-  UiStack,
-} from '@creativo/ui/controls';
+} from '@creativo/ui/patterns';
+import { UiIcon } from '@creativo/ui/icons';
+import { UiStack } from '@creativo/ui/layout';
 import { StaffEventHead } from '@creativo/features/shared/visits';
 import {
   UiForegroundStyleDirective,

@@ -44,6 +44,15 @@
       "path": "../../../ui/modifiers/tsconfig.lib.json"
     },
     {
+      "path": "../../../ui/layout/tsconfig.lib.json"
+    },
+    {
+      "path": "../../../ui/icons/tsconfig.lib.json"
+    },
+    {
+      "path": "../../../ui/patterns/tsconfig.lib.json"
+    },
+    {
       "path": "../../../ui/controls/tsconfig.lib.json"
     },
     {

@@ -10,9 +10,9 @@ import { BillingSystem } from '@core/systems';
 import type {
   UiChoiceOption,
   UiChoiceTile,
-  UiIconName,
   UiSliderMark,
 } from '@creativo/ui/controls';
+import type { UiIconName } from '@creativo/ui/icons';
 import { formatCents } from '@creativo/ui/wall-clock';
 import type {
   VisitEditorGrantOption,

@@ -111,6 +111,15 @@ describe('ScheduleReuseStrategy — the parked schedule', () => {
     expect(strategy.retrieve(schedule)).toBeNull();
   });
 
+  test('unsubscribes from the principal stream when the injector is destroyed', () => {
+    const schedule = routeOf(SCHEDULE_ROUTE_PATH);
+    strategy.store(schedule, handleOf());
+    expect(principal$.observed).toBe(true);
+
+    TestBed.resetTestingModule();
+    expect(principal$.observed).toBe(false);
+  });
+
   test('accountOf reads the signed-in account, null for nobody', () => {
     expect(accountOf(principalFixture.staff(IVAN))).toBe(IVAN);
     expect(accountOf(principalFixture.client(NIKO))).toBe(NIKO);

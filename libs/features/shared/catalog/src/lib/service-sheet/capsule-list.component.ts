@@ -4,7 +4,8 @@ import {
   ViewEncapsulation,
   input,
 } from '@angular/core';
-import { UiBadge, type UiIconName } from '@creativo/ui/controls';
+import { UiBadge } from '@creativo/ui/controls';
+import type { UiIconName } from '@creativo/ui/icons';
 import { UiFlow, UiStack } from '@creativo/ui/layout';
 import { UiTextDirective } from '@creativo/ui/modifiers';
 

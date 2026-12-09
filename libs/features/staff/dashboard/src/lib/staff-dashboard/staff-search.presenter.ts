@@ -42,7 +42,7 @@ import {
   type VisitSectionVm,
   visitRowOf,
 } from '@creativo/features/shared/visits';
-import type { UiIconName } from '@creativo/ui/controls';
+import type { UiIconName } from '@creativo/ui/icons';
 import { formatWallClock } from '@creativo/ui/wall-clock';
 import { BOOKING_STATUS_ICONS } from './staff-day.vm';
 import {

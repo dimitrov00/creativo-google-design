@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
-import type { UiStreakPeriod } from '@creativo/ui/controls';
+import type { UiStreakPeriod } from '@creativo/ui/patterns';
 import { must } from '../../testing/client-card.fixtures';
 import { WALLET_RHYTHM } from '../../testing/client-pages.vm-fixtures';
 import { cssRule } from '../../testing/css-rule';

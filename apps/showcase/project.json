@@ -9,6 +9,12 @@
     "build": {
       "executor": "@angular/build:application",
       "outputs": ["{options.outputPath}"],
+      "inputs": [
+        "production",
+        "^production",
+        "{workspaceRoot}/apps/web/public/hero.mp4",
+        "{workspaceRoot}/apps/web/public/work/*.jpg"
+      ],
       "defaultConfiguration": "production",
       "options": {
         "outputPath": "dist/apps/showcase",

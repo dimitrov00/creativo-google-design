@@ -1,6 +1,7 @@
 import { isPlatformBrowser } from '@angular/common';
 import {
   afterNextRender,
+  ChangeDetectionStrategy,
   Component,
   DestroyRef,
   effect,
@@ -87,6 +88,7 @@ export type ModalSheetScrollEvent = UiSheetScrollEvent;
     '[attr.data-state]': "open() ? 'open' : closing() ? 'closing' : 'closed'",
     '[attr.data-fitted]': "fitted() ? '' : null",
   },
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UiModalSheet {
   private readonly platformId = inject(PLATFORM_ID);

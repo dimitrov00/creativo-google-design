@@ -15,7 +15,8 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { UiAmbientVideo, UiButton, UiIcon } from '@creativo/ui/controls';
+import { UiAmbientVideo, UiButton } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import { UiOverlayDirective, UiRevealDirective } from '@creativo/ui/modifiers';
 import { UiSectionHeader } from '@creativo/ui/patterns';

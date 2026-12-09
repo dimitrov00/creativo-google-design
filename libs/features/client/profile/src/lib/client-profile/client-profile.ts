@@ -43,11 +43,11 @@ import {
   type UiDateFieldBlurEvent,
   UiDateFieldFill,
   type UiDateFieldParts,
-  UiIcon,
   UiModalSheet,
   UiSkeleton,
   UiTextField,
 } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,

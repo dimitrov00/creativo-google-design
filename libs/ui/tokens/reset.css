@@ -5,16 +5,12 @@
  * wins without specificity fights — NOT an old-school "zero everything"
  * Meyer reset, which fights the UA stylesheet instead of correcting it.
  *
- * Each app's styles.css imports this file FIRST, so `cr-reset` registers as
- * the lowest cascade layer, then `cr-base` (reduced-motion.css beside it),
- * then the `sys-*` layers. The two names predate the `--sys-*` system and
- * stay: `apps/web/src/styles.css` writes its fallback focus ring into
- * `cr-base` too, so a rename has to move every declaration of the layer at
- * once or it re-orders the cascade.
+ * Each app's styles.css imports `layers.css` first (fixing the full cascade
+ * order), then this file (`cr-reset`) and `reduced-motion.css` (`cr-base`).
  *
  * App styles.css files must not re-declare any of these rules; app-specific
- * base styling (body ink and font, links) belongs in the app's `sys-base`
- * layer, the fallback focus ring in `cr-base` — not here.
+ * base styling (body ink and font, fallback focus ring, links) belongs in
+ * the app's `sys-base` layer — not here.
  */
 
 @layer cr-reset {

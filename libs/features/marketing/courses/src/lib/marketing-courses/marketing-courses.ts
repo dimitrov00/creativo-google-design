@@ -27,9 +27,9 @@ import {
   UiBadgeTone,
   UiButton,
   UiChip,
-  UiIcon,
   UiSkeleton,
 } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiCard,

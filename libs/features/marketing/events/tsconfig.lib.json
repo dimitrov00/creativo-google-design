@@ -41,6 +41,9 @@
       "path": "../../../ui/layout/tsconfig.lib.json"
     },
     {
+      "path": "../../../ui/icons/tsconfig.lib.json"
+    },
+    {
       "path": "../../../ui/controls/tsconfig.lib.json"
     },
     {
@@ -50,6 +53,9 @@
       "path": "../../../infrastructure/firebase-app/tsconfig.lib.json"
     },
     {
+      "path": "../../../infrastructure/i18n/tsconfig.lib.json"
+    },
+    {
       "path": "../../../ui/wall-clock/tsconfig.lib.json"
     },
     {
@@ -57,9 +63,6 @@
     },
     {
       "path": "../../../ecs-core/tsconfig.lib.json"
-    },
-    {
-      "path": "../../../infrastructure/i18n/tsconfig.lib.json"
     }
   ]
 }

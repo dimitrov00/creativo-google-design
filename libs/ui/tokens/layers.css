@@ -1,0 +1,15 @@
+/*
+ * Canonical CSS cascade-layer order — imported FIRST by every app's
+ * styles.css (`@import` rules must precede every other rule, so declaring the
+ * order in its own leading `@import` keeps all subsequent `@import`s valid
+ * while pinning layer priority explicitly regardless of import sequence):
+ *
+ *   1. cr-reset       — shared baseline reset (reset.css)
+ *   2. cr-base        — global reduced-motion kill-switch (reduced-motion.css)
+ *   3. sys-reset      — app box-sizing / body margin reset
+ *   4. sys-tokens     — theme-independent & light/dark custom properties
+ *   5. sys-base       — body defaults, fallback :focus-visible ring, prose links
+ *   6. sys-components — all libs/ui/* components and modifiers
+ *   7. sys-overrides  — post-component invariants (tabular-nums surviving `font:`)
+ */
+@layer cr-reset, cr-base, sys-reset, sys-tokens, sys-base, sys-components, sys-overrides;

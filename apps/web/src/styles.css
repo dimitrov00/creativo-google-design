@@ -1,15 +1,11 @@
 /*
  * All `@import` rules must be the very first rules in the stylesheet (a hard
- * CSS requirement — anything else here, including a bare `@layer name;`
- * pre-declaration, causes browsers to silently DROP every @import that
- * follows it). So every @import lives in this one leading block, and their
- * RELATIVE ORDER is what fixes cascade-layer priority: a layer name is
- * registered the first time it's encountered, and later-registered layers
- * always beat earlier ones regardless of selector specificity. The baseline
- * reset and the reduced-motion kill-switch (libs/ui/tokens, `cr-reset` and
- * `cr-base`) are imported first, so every `sys-*` layer below wins wherever
- * they would otherwise collide.
+ * CSS requirement — any rule before an `@import` causes browsers to silently
+ * drop every `@import` that follows). `layers.css` is imported FIRST so the
+ * full cascade-layer order is pinned explicitly up front:
+ *   cr-reset < cr-base < sys-reset < sys-tokens < sys-base < sys-components < sys-overrides
  */
+@import '../../../libs/ui/tokens/layers.css';
 @import '@fontsource-variable/onest';
 @import '@fontsource/dm-sans/400.css';
 @import '@fontsource/dm-sans/500.css';
@@ -100,33 +96,6 @@
   unicode-range: U+0030-0039;
 }
 
-/* THE APP-WIDE FOCUS RING — the fallback every focusable element that is
-   not a DS control lands on.
- *
- * It read `--cr-color-focus-ring` from the legacy token set, which resolves
- * to #145cf3 on light and #7aa5ff on dark: the RETIRED BRAND BLUE, rendering
- * live. Measured on a bare <button> with no focus rule of its own —
- * `rgb(20, 92, 243)`. The canonical ring is ink, not a hue:
- * `--sys-color-ring` is #121212 / #ededed.
- *
- * The rule STAYS in `cr-base` on purpose. `text-field.css`, `otp-field.css`
- * and `date-field.css` each declare `outline: none` inside `sys-components`,
- * which `styles.css` registers BEFORE `sys-base` — so a bare `:focus-visible`
- * promoted to `sys-base` would out-rank them and draw a hard outline around
- * every focused field on top of its own glow. Custom properties are
- * `:root`-scoped and resolve the same in any layer, so only the values move.
- *
- * The `a { color }` / `a:hover` pair that lived here is GONE: `styles.css`
- * sets anchor colour in `sys-base`, which wins on layer order, so those two
- * rules were already dead — and they were the last read of
- * `--cr-color-link*`. Verified: no anchor on the site rendered the blue. */
-@layer cr-base {
-  :focus-visible {
-    outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);
-    outline-offset: var(--sys-focus-ring-offset);
-  }
-}
-
 @layer sys-reset {
   *,
   *::before,
@@ -140,21 +109,14 @@
 }
 
 @layer sys-base {
-  /* EVERY NUMBER LINES UP (owner, 2026-09-09) — made to hold. tokens.css
-     sets tabular figures on :root to be INHERITED, but the `font` SHORTHAND
-     resets every font-variant longhand on the element it styles, so each
-     `font: var(--sys-font-…)` in the DS quietly returned that run's digits
-     to Onest's proportional default (measured 2026-09-16 in the running
-     app: «0000» 95px against «1111» 56px, both 97px tabular; body itself
-     computed `normal`, so nothing below it inherited the ruling). Declared
-     here on EVERY element, in the layer that beats the components', it
-     survives every shorthand beneath it. A feature stylesheet that is not
-     layered and writes its own `font:` shorthand still wins on that one
-     element and must say `font-variant-numeric: tabular-nums` after it. */
-  *,
-  ::before,
-  ::after {
-    font-variant-numeric: tabular-nums;
+  /* THE APP-WIDE FOCUS RING — the fallback every focusable element that is
+     not a DS control lands on. Because `layers.css` registers `sys-base`
+     BEFORE `sys-components`, every DS field's own `outline: none` + glow in
+     `sys-components` wins cleanly over this fallback. The canonical ring is
+     ink, not a hue (`--sys-color-ring`). */
+  :focus-visible {
+    outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);
+    outline-offset: var(--sys-focus-ring-offset);
   }
 
   body {
@@ -169,16 +131,12 @@
       color var(--sys-motion-duration-regular) var(--sys-motion-ease-standard);
   }
 
-  /* Anchor default — only for bare content links, never for anchors acting
-     as design-system controls (uiButton, uiListRow, uiCard, anything
-     uiInteractive: every DS host wears a `ui-*` class), carrying an explicit
-     uiForegroundStyle stamp, or riding the uiLink inline-link recipe:
-     sys-base is layer-registered AFTER sys-components (landing-shared.css
-     import order), so a bare `a` rule here would beat every DS control's
-     ink, every [data-foreground-style] modifier, and [data-link]'s
-     secondary-at-rest ink. It did: `a[uiListRow]` without `uiInteractive`
-     took the link's colour, and /account's open checklist rows read brown
-     (2026-09-29). `:not([class*='ui-'])` closes that for every DS host.
+  /* Anchor default — only for bare prose links, never for anchors acting as
+     DS controls (uiButton, uiListRow, uiCard, anything uiInteractive: every
+     DS host wears a `ui-*` class), carrying an explicit uiForegroundStyle
+     stamp, or riding the uiLink inline-link recipe (keeps prose accent
+     underline declarations from bleeding onto controls/modifiers that do not
+     reset `text-decoration-color`).
 
      THE ACCENT LAW: words are ink. A prose link is the ink around it on an
      accent underline — the orange is the rule under the word, never the
@@ -191,6 +149,23 @@
     text-decoration-color: var(--sys-color-accent);
     text-decoration-thickness: var(--sys-stroke-mark);
     text-underline-offset: 0.2em;
+  }
+}
+
+@layer sys-overrides {
+  /* EVERY NUMBER LINES UP (owner, 2026-09-09) — made to hold. tokens.css
+     sets tabular figures on :root to be INHERITED, but the `font` SHORTHAND
+     resets every font-variant longhand on the element it styles, so each
+     `font: var(--sys-font-…)` in the DS quietly returns that run's digits
+     to Onest's proportional default. Declared here on EVERY element, in the
+     layer after `sys-components`, it survives every shorthand beneath it. A
+     feature stylesheet that is not layered and writes its own `font:`
+     shorthand still wins on that one element and must say
+     `font-variant-numeric: tabular-nums` after it. */
+  *,
+  ::before,
+  ::after {
+    font-variant-numeric: tabular-nums;
   }
 }
 

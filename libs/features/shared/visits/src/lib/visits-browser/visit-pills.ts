@@ -9,7 +9,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { translateSignal } from '@jsverse/transloco';
-import { UiScrollRow, UiSkeleton } from '@creativo/ui/controls';
+import { UiSkeleton } from '@creativo/ui/controls';
+import { UiScrollRow } from '@creativo/ui/layout';
 import {
   UiFrameDirective,
   UiInteractiveDirective,

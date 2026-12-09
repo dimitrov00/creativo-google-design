@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   ElementRef,
   Injector,
@@ -50,7 +51,8 @@ import {
   CatalogWording,
 } from '@creativo/features/shared/catalog';
 import { NgTemplateOutlet } from '@angular/common';
-import { UiButton, UiIcon } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
@@ -165,6 +167,7 @@ import {
   // same pill the services sheet and the bag dock, so the three cannot drift.
   styleUrls: ['./booking-schedule-step.css', '../chrome/booking-select.css'],
   host: { 'data-testid': 'booking-schedule-step' },
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BookingScheduleStep {
   private readonly transloco = inject(TranslocoService);

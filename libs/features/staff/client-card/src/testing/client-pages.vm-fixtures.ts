@@ -58,7 +58,7 @@ import {
   type VisitRowVm,
   type VisitSectionVm,
 } from '@creativo/features/shared/visits';
-import type { UiMark, UiStreakPeriod } from '@creativo/ui/controls';
+import type { UiMark, UiStreakPeriod } from '@creativo/ui/patterns';
 import {
   type AchievementChipVm,
   type AchievementTileVm,

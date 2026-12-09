@@ -42,11 +42,8 @@ import {
   formatDayShort,
   formatMonthLong,
 } from '@creativo/ui/wall-clock';
-import type {
-  UiChoiceOption,
-  UiSliderMark,
-  UiStreakPeriod,
-} from '@creativo/ui/controls';
+import type { UiChoiceOption, UiSliderMark } from '@creativo/ui/controls';
+import type { UiStreakPeriod } from '@creativo/ui/patterns';
 import { ADMIN_RHYTHM_CHOICES } from '../admin-rhythm.store';
 
 /*

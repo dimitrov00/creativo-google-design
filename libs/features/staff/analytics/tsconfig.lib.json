@@ -30,9 +30,6 @@
   ],
   "references": [
     {
-      "path": "../../client/account-state/tsconfig.lib.json"
-    },
-    {
       "path": "../../shared/shell/tsconfig.lib.json"
     },
     {
@@ -42,16 +39,22 @@
       "path": "../../../infrastructure/web-storage/tsconfig.lib.json"
     },
     {
-      "path": "../../shared/catalog/tsconfig.lib.json"
+      "path": "../../../infrastructure/i18n/tsconfig.lib.json"
+    },
+    {
+      "path": "../../../ui/layout/tsconfig.lib.json"
+    },
+    {
+      "path": "../../../ui/modifiers/tsconfig.lib.json"
     },
     {
       "path": "../../../ui/patterns/tsconfig.lib.json"
     },
     {
-      "path": "../../../infrastructure/i18n/tsconfig.lib.json"
+      "path": "../../shared/catalog/tsconfig.lib.json"
     },
     {
-      "path": "../../../ui/modifiers/tsconfig.lib.json"
+      "path": "../../client/account-state/tsconfig.lib.json"
     },
     {
       "path": "../../../ui/icons/tsconfig.lib.json"

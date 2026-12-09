@@ -20,9 +20,8 @@ import {
   UiBadge,
   UiButton,
   UiDetailSheet,
-  UiIcon,
-  type UiIconName,
 } from '@creativo/ui/controls';
+import { UiIcon, type UiIconName } from '@creativo/ui/icons';
 import { UiGrid, UiSpacer, UiStack } from '@creativo/ui/layout';
 import {
   UiMultilineTextAlignmentDirective,

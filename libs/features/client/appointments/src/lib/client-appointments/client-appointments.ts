@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   ElementRef,
   Injector,
@@ -51,13 +52,13 @@ import {
   UiBadge,
   UiBadgeTone,
   UiButton,
-  UiIcon,
   UiModalSheet,
   UiTextField,
   UiSegmentedControl,
   type UiSegment,
   UiSkeleton,
 } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
 import { UiSpacer, UiStack, UiToolbar } from '@creativo/ui/layout';
 import {
   UiCalendarGrid,
@@ -286,6 +287,7 @@ interface VisitMonthVm {
     '[attr.data-state]': 'dataState()',
     '[attr.data-view]': 'view()',
   },
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ClientAppointments {
   private readonly accountState = inject(AccountStateService);

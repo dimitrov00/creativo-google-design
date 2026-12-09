@@ -32,15 +32,12 @@ import {
   UiRingChart,
 } from '@creativo/ui/charts';
 import {
-  type UiAlertAction,
-  UiAlert,
   UiButton,
   UiChip,
-  UiIcon,
-  UiNotice,
   UiSegmentedControl,
   UiSkeleton,
 } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
 import {
   UiForegroundStyleDirective,
   UiFrameDirective,
@@ -54,6 +51,9 @@ import {
   UiListGroup,
   UiListRow,
   UiSheetHeader,
+  type UiAlertAction,
+  UiAlert,
+  UiNotice,
 } from '@creativo/ui/patterns';
 import { AnalyticsRows } from '../analytics-rows-page/analytics-rows';
 import { AnalyticsRowsPage } from '../analytics-rows-page/analytics-rows-page';

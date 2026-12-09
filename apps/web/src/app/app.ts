@@ -1,5 +1,11 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, Injector, afterNextRender, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  Injector,
+  afterNextRender,
+  inject,
+} from '@angular/core';
 import { SwUpdate } from '@angular/service-worker';
 import { RouterOutlet } from '@angular/router';
 import { ReadAsBannerComponent } from '@creativo/features/shared/shell/read-as';
@@ -16,6 +22,7 @@ const NO_OP = (): void => undefined;
   imports: [RouterOutlet, ReadAsBannerComponent],
   templateUrl: './app.html',
   styleUrl: './app.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
   // Instantiated for their construction side effects (data-theme/

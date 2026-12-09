@@ -13,16 +13,13 @@ import { BarberId, LocationId, Tag } from '@core/primitives';
 import { shareOrDownloadFile } from '@creativo/infrastructure/web-storage';
 import { UiSparkBars } from '@creativo/ui/charts';
 import {
-  type UiAlertAction,
-  UiAlert,
   UiAvatar,
   UiButton,
   UiChoiceMenu,
   type UiChoiceToggle,
-  UiIcon,
-  UiNotice,
   UiSkeleton,
 } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
 import {
   UiForegroundStyleDirective,
   UiFrameDirective,
@@ -37,6 +34,9 @@ import {
   UiListGroup,
   UiListRow,
   UiMenuTrigger,
+  type UiAlertAction,
+  UiAlert,
+  UiNotice,
 } from '@creativo/ui/patterns';
 import { analyticsExportFile } from '../analytics-export.presenter';
 import { analyticsHomeVm } from '../analytics-home.presenter';

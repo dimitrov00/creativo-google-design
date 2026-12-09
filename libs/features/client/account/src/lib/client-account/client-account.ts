@@ -1,4 +1,10 @@
-import { Component, computed, inject, resource } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  resource,
+} from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { of, startWith, switchMap } from 'rxjs';
@@ -59,12 +65,8 @@ import {
   visitLookupOf,
   visitWordsOf,
 } from '@creativo/features/shared/visits';
-import {
-  UiButton,
-  UiIcon,
-  UiProgressRing,
-  UiSkeleton,
-} from '@creativo/ui/controls';
+import { UiButton, UiProgressRing, UiSkeleton } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
 import { UiGrid, UiStack } from '@creativo/ui/layout';
 import {
   UiCard,
@@ -208,6 +210,7 @@ const SAME_AGAIN_HISTORY_LIMIT = 10;
     '[attr.data-upcoming]': 'upcomingWord()',
     '[attr.data-lead]': 'leadWord()',
   },
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ClientAccount {
   private readonly appointments = inject(APPOINTMENT_READ_PORTS);

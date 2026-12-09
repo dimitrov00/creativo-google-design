@@ -73,10 +73,13 @@ jobs:
       - run: pnpm icons:check
       - run: node tools/icons/build-material-glyphs.mjs --check
 
-      # The element index (docs/ui-elements.md): every exported element of
-      # libs/ui carries its index tags, and the committed file matches them.
+      # The element index (docs/ui-elements.md) and generated showcase sources:
+      # every exported element of libs/ui carries its index tags, and the
+      # committed index, demo sources and token specs match them.
       # Regardless of the affected graph, like the icon sweep above.
       - run: pnpm ui:index:check
+      - run: pnpm showcase:code:check
+      - run: pnpm showcase:tokens:check
 
       - run: pnpm audit --audit-level=high
 

@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { VisitPerspective } from '@core/components';
 import { AppointmentPhotoId } from '@core/primitives';
 import { FIXTURE_TODAY } from '@core/testing';
-import type { UiCardPadding, UiCardTone } from '@creativo/ui/controls';
+import type { UiCardPadding, UiCardTone } from '@creativo/ui/patterns';
 import { appCatalogue } from '../testing/app-catalogue';
 import { cssRule } from '../testing/css-rule';
 import {

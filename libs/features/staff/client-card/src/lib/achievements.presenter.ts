@@ -41,7 +41,8 @@ import {
   StandingSystem,
   ZonedTimeSystem,
 } from '@core/systems';
-import type { UiIconName, UiMark, UiMedalState } from '@creativo/ui/controls';
+import type { UiIconName } from '@creativo/ui/icons';
+import type { UiMark, UiMedalState } from '@creativo/ui/patterns';
 import {
   AchievementScope,
   type ClientCardCatalog,

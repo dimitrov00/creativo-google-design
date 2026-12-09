@@ -1,11 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { StaffEventHead } from '@creativo/features/shared/visits';
-import {
-  UiIcon,
-  UiListGroup,
-  UiListRow,
-  UiSectionHeader,
-} from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
+import { UiListGroup, UiListRow, UiSectionHeader } from '@creativo/ui/patterns';
 import {
   UiTextDirective,
   UiVisuallyHiddenDirective,

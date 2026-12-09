@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import type { UiControlSize } from '@creativo/ui/controls';
 import { UiChip } from '@creativo/ui/controls';
 import { UiFlow, UiStack } from '@creativo/ui/layout';
-import { UiAvatar, UiIcon } from '@creativo/ui/controls';
+import { UiAvatar } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
 import { ScDemo } from '@showcase/shared/demo';
 import { ScFigure, ScFigures } from '@showcase/shared/figure';
 import {

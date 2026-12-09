@@ -8,7 +8,8 @@ import {
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import type { ContactLink } from '@core/components';
-import { UiIcon, UiModalSheet } from '@creativo/ui/controls';
+import { UiModalSheet } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
 import {
   UiForegroundStyleDirective,
   UiTextDirective,

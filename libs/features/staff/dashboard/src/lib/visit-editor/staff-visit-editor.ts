@@ -266,7 +266,6 @@ import {
   UiChoiceMenu,
   UiChoiceTiles,
   UiCodeField,
-  UiIcon,
   UiMap,
   UiPhoneField,
   UiProgressView,
@@ -279,6 +278,7 @@ import {
   UiChip,
   UiDatePill,
 } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
 import { catalogNoteWords, catalogTagWords } from '../shared/catalog-tag.words';
 import {
   type PhotoMomentVm,

@@ -141,7 +141,7 @@ describe('the functions’ runtime account (ADR 2026-11-19, I1)', () => {
     );
     assert.match(
       read('apps/functions/src/main.ts'),
-      /^setGlobalOptions\(\{\n {2}region: FUNCTIONS_REGION,\n {2}serviceAccount: FUNCTIONS_SERVICE_ACCOUNT,\n\}\);$/m,
+      /^setGlobalOptions\(\{\n {2}region: FUNCTIONS_REGION,\n {2}serviceAccount: FUNCTIONS_SERVICE_ACCOUNT,\n {2}maxInstances: DEFAULT_MAX_INSTANCES,\n\}\);$/m,
     );
   });
 });

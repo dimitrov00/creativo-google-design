@@ -7,7 +7,8 @@ import {
   input,
   output,
 } from '@angular/core';
-import { UiCard, UiGrid } from '@creativo/ui/controls';
+import { UiCard } from '@creativo/ui/patterns';
+import { UiGrid } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
   UiInteractiveDirective,

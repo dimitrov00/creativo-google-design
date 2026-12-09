@@ -51,7 +51,7 @@ import {
   formatDayShort,
   formatMonthLong,
 } from '@creativo/ui/wall-clock';
-import type { UiMark, UiStreakPeriod } from '@creativo/ui/controls';
+import type { UiMark, UiStreakPeriod } from '@creativo/ui/patterns';
 import { dayMonth, monthYearLong, runningCase } from './client-card.format';
 import {
   type GaugeVm,

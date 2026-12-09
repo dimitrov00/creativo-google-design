@@ -4,7 +4,6 @@ import type {
   UiBadgeProminence,
   UiBadgeSize,
   UiBadgeTone,
-  UiIconName,
 } from '@creativo/ui/controls';
 import { UiBadge, UiMediaCard } from '@creativo/ui/controls';
 import { UiFlow, UiStack } from '@creativo/ui/layout';
@@ -12,7 +11,7 @@ import {
   UiForegroundStyleDirective,
   UiTextDirective,
 } from '@creativo/ui/modifiers';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiIcon, type UiIconName } from '@creativo/ui/icons';
 import { ScDemo } from '@showcase/shared/demo';
 import { ScDoDont } from '@showcase/shared/do-dont';
 import { ScFigure, ScFigures } from '@showcase/shared/figure';

@@ -7,12 +7,8 @@ import {
 } from '@angular/core';
 import { SampleLanguage } from '@showcase/catalog/sample-language.service';
 import { LocalDate } from '@core/primitives';
-import {
-  UiButton,
-  UiIcon,
-  UiModalSheet,
-  UiMonthPicker,
-} from '@creativo/ui/controls';
+import { UiButton, UiModalSheet, UiMonthPicker } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import { formatWallClock } from '@creativo/ui/wall-clock';
 import {

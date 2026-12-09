@@ -4,13 +4,13 @@ import {
   computed,
   signal,
 } from '@angular/core';
-import type { UiMark } from '@creativo/ui/controls';
 import {
+  type UiMark,
   UiGauge,
   UiMarkScale,
-  UiSlider,
   visibleMarks,
-} from '@creativo/ui/controls';
+} from '@creativo/ui/patterns';
+import { UiSlider } from '@creativo/ui/controls';
 import { UiStack } from '@creativo/ui/layout';
 import { ScDemo } from '@showcase/shared/demo';
 import {

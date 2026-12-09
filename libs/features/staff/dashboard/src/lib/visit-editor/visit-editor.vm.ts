@@ -19,11 +19,8 @@ import type {
   StaffEventLine,
   StaffEventRun,
 } from '@creativo/features/shared/visits';
-import type {
-  UiChoiceOption,
-  UiChoiceTileSize,
-  UiIconName,
-} from '@creativo/ui/controls';
+import type { UiChoiceOption, UiChoiceTileSize } from '@creativo/ui/controls';
+import type { UiIconName } from '@creativo/ui/icons';
 import type { UiForegroundStyle } from '@creativo/ui/modifiers';
 import type { ROW_VERB_WORD, RowVerb } from '../row-verb';
 import type {

@@ -1,10 +1,16 @@
-import { type ComponentRef, Injectable, inject } from '@angular/core';
+import {
+  type ComponentRef,
+  DestroyRef,
+  Injectable,
+  inject,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   type ActivatedRouteSnapshot,
   BaseRouteReuseStrategy,
   type DetachedRouteHandle,
 } from '@angular/router';
-import { type Subscription, distinctUntilChanged, map, skip } from 'rxjs';
+import { distinctUntilChanged, map, skip } from 'rxjs';
 import type { Principal } from '@core/components';
 import type { UserId } from '@core/primitives';
 import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/firebase-app';
@@ -38,8 +44,9 @@ export const SCHEDULE_ROUTE_PATH = 'staff/schedule';
 @Injectable()
 export class ScheduleReuseStrategy extends BaseRouteReuseStrategy {
   private readonly session = inject(AUTH_SESSION_PORTS);
+  private readonly destroyRef = inject(DestroyRef);
   private handle: DetachedRouteHandle | null = null;
-  private account: Subscription | null = null;
+  private following = false;
 
   override shouldDetach(route: ActivatedRouteSnapshot): boolean {
     return isSchedule(route);
@@ -74,13 +81,16 @@ export class ScheduleReuseStrategy extends BaseRouteReuseStrategy {
   }
 
   private followAccount(): void {
-    this.account ??= this.session
+    if (this.following) return;
+    this.following = true;
+    this.session
       .observePrincipal()
       .pipe(
         map(accountOf),
         distinctUntilChanged(),
         // The stream opens with the account that parked the tree.
         skip(1),
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe(() => this.drop());
   }

@@ -79,6 +79,35 @@ export function sectionsOf(markdown) {
   return sections;
 }
 
+/** A gate file name under `gates/`: `4.N-<slug>.sh`. */
+const GATE_FILE = /^(4\.\d+)-([a-z0-9-]+)\.sh$/;
+
+/**
+ * Turns standalone gate files (`4.N-<slug>.sh`) into the same section records
+ * `sectionsOf` produces, sorted numerically by section id (`4.2` before `4.10`).
+ *
+ * @param {{ name: string, content: string }[]} entries
+ * @returns {{ id: string, heading: string, block: string }[]}
+ */
+export function sectionsFromFiles(entries) {
+  const sections = [];
+  for (const { name, content } of entries) {
+    const match = GATE_FILE.exec(name);
+    if (!match) continue;
+    sections.push({
+      id: match[1],
+      heading: match[2],
+      block: content.replace(/\r?\n$/, ''),
+    });
+  }
+  sections.sort((a, b) => {
+    const aMinor = Number(a.id.split('.')[1]);
+    const bMinor = Number(b.id.split('.')[1]);
+    return aMinor - bMinor;
+  });
+  return sections;
+}
+
 /**
  * The script one section runs: the §4.0 preamble, the block, then
  * `[ "$FAILED" = 0 ]`. Every block ends in an echo

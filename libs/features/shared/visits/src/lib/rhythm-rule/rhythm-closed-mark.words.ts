@@ -10,7 +10,7 @@ import {
   streakPeriodMarkWords,
   streakPeriodReasonWords,
 } from '@creativo/infrastructure/i18n';
-import type { UiStreakMark, UiStreakPeriod } from '@creativo/ui/controls';
+import type { UiStreakMark, UiStreakPeriod } from '@creativo/ui/patterns';
 
 /*
  * A CLOSED PERIOD OF THE RHYTHM'S TRACK, IN WORDS (client-card revision 3

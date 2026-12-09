@@ -15,7 +15,7 @@ import type {
   UtcEpochMs,
 } from '@core/primitives';
 import type { CancellationReason, Email } from '@core/components';
-import type { UiIconName } from '@creativo/ui/controls';
+import type { UiIconName } from '@creativo/ui/icons';
 import type { StaffEventLine } from '@creativo/features/shared/visits';
 import type { SpanWords } from '@creativo/features/shared/visits';
 import type {

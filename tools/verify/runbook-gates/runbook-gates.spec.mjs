@@ -5,12 +5,13 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
@@ -20,6 +21,7 @@ import {
   leakedPaths,
   reportLine,
   scriptFor,
+  sectionsFromFiles,
   sectionsOf,
   selectionOf,
   tally,
@@ -28,15 +30,7 @@ import {
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SCRIPT = join(HERE, 'run-gates.mjs');
-const RUNBOOK = resolve(
-  HERE,
-  '..',
-  '..',
-  '..',
-  'docs',
-  'architecture',
-  'firestore-runbook.md',
-);
+const GATES_DIR = join(HERE, 'gates');
 
 const FENCE = '```';
 
@@ -69,31 +63,22 @@ function wordBlock(label, word) {
   ].join('\n');
 }
 
-describe('sectionsOf — the real runbook', () => {
-  const sections = sectionsOf(readFileSync(RUNBOOK, 'utf8'));
+describe('sectionsFromFiles — the extracted gate scripts', () => {
+  const sections = sectionsFromFiles(
+    readdirSync(GATES_DIR)
+      .filter((name) => name.endsWith('.sh'))
+      .map((name) => ({
+        name,
+        content: readFileSync(join(GATES_DIR, name), 'utf8'),
+      })),
+  );
   const byId = new Map(sections.map((section) => [section.id, section]));
 
-  it('finds the sections 4.0 … 4.10 in order', () => {
+  it('finds the extracted gates 4.0 and 4.2 … 4.10 in numeric order', () => {
     assert.deepEqual(
       sections.map((section) => section.id),
-      [
-        '4.0',
-        '4.1',
-        '4.2',
-        '4.3',
-        '4.4',
-        '4.5',
-        '4.6',
-        '4.7',
-        '4.8',
-        '4.9',
-        '4.10',
-      ],
+      ['4.0', '4.2', '4.3', '4.4', '4.5', '4.7', '4.8', '4.9', '4.10'],
     );
-  });
-
-  it('§4.6, the allowlist, has no block', () => {
-    assert.equal(byId.get('4.6').block, null);
   });
 
   it('§4.0 starts in the repository root and defines gate, review and index_gate', () => {
@@ -109,11 +94,11 @@ describe('sectionsOf — the real runbook', () => {
     assert.match(preamble, /^FAILED=0$/m);
   });
 
-  it('every other block resets FAILED and ends in its gate echo', () => {
+  it('every other gate resets FAILED and ends in its gate echo', () => {
     const blocks = sections.filter(
       (section) => section.id !== PREAMBLE_ID && section.block !== null,
     );
-    assert.equal(blocks.length, 9);
+    assert.equal(blocks.length, 8);
     for (const { id, block } of blocks) {
       const lines = block.split('\n');
       // 4.3 and 4.4 restate their own lists after a `cd`, then reset FAILED.
@@ -131,7 +116,7 @@ describe('sectionsOf — the real runbook', () => {
     }
   });
 
-  it('the default run takes §4.2–§4.5 and §4.7–§4.10, skipping §4.1 with its reason', () => {
+  it('the default run takes §4.2–§4.5 and §4.7–§4.10', () => {
     const selection = selectionOf(sections, null);
     assert.deepEqual(selection.run, [
       '4.2',
@@ -143,9 +128,7 @@ describe('sectionsOf — the real runbook', () => {
       '4.9',
       '4.10',
     ]);
-    assert.deepEqual(selection.skipped, [
-      { id: '4.1', reason: DEFAULT_SKIP['4.1'] },
-    ]);
+    assert.deepEqual(selection.skipped, []);
     assert.deepEqual(selection.refused, []);
   });
 });

@@ -50,11 +50,11 @@ import {
   UiPersonTile,
   UiButton,
   UiChip,
-  UiIcon,
   UiModalSheet,
   UiMonthPicker,
   UiSearchField,
 } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
 import { UiFlow, UiGrid, UiStack } from '@creativo/ui/layout';
 import {
   ServiceCoverGridComponent,

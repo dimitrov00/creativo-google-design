@@ -6,7 +6,8 @@ import {
   input,
   output,
 } from '@angular/core';
-import { UiAvatar, UiBadge, UiCard } from '@creativo/ui/controls';
+import { UiAvatar, UiBadge } from '@creativo/ui/controls';
+import { UiCard } from '@creativo/ui/patterns';
 import { type UiFontStyle, UiTextDirective } from '@creativo/ui/modifiers';
 import { boundSuffix } from '../client-card.format';
 import { PersonalRecordKind } from '@core/components';

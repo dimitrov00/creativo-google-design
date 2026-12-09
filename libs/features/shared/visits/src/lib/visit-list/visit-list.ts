@@ -9,16 +9,15 @@ import {
 import { TranslocoDirective } from '@jsverse/transloco';
 import { LoadState, PagingState } from '@creativo/shared/view-state';
 import { visitPerspectiveWords } from '@creativo/infrastructure/i18n';
+import { UiButton, UiSkeleton } from '@creativo/ui/controls';
 import {
-  UiButton,
   UiEmptyState,
   UiListGroup,
   UiListRow,
   UiNotice,
   UiSectionHeader,
-  UiSkeleton,
-  UiStack,
-} from '@creativo/ui/controls';
+} from '@creativo/ui/patterns';
+import { UiStack } from '@creativo/ui/layout';
 import {
   UiFrameDirective,
   UiMultilineTextAlignmentDirective,

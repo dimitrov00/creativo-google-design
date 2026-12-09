@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import {
+  ChangeDetectionStrategy,
   Component,
   type ElementRef,
   computed,
@@ -76,6 +77,7 @@ const NO_OP = (): void => undefined;
     '(document:keydown.escape)': 'closeDrawer()',
     '(window:resize)': 'onResize()',
   },
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
   protected readonly preferences = inject(DesignSystemPreferences);

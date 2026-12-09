@@ -8,7 +8,8 @@ import {
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { CompositionKind } from '@core/components';
-import { UiIcon, UiMediaCard } from '@creativo/ui/controls';
+import { UiMediaCard } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiInteractiveDirective,

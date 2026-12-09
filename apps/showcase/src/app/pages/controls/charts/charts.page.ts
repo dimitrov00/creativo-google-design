@@ -22,10 +22,10 @@ import {
 } from '@creativo/ui/charts';
 import {
   UiButton,
-  UiCard,
   UiSegmentedControl,
   type UiSegment,
 } from '@creativo/ui/controls';
+import { UiCard } from '@creativo/ui/patterns';
 import { UiFlow, UiStack } from '@creativo/ui/layout';
 import { UiTextDirective } from '@creativo/ui/modifiers';
 import { ScDemo } from '@showcase/shared/demo';

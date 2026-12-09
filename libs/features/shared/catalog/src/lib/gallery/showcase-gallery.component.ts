@@ -1,5 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import {
+  ChangeDetectionStrategy,
   Component,
   ElementRef,
   Injector,
@@ -10,7 +11,8 @@ import {
   model,
   output,
 } from '@angular/core';
-import { UiAsyncImage, UiButton, UiIcon } from '@creativo/ui/controls';
+import { UiAsyncImage, UiButton } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
 import { UiGrid, UiScrollRow, UiSpacer, UiStack } from '@creativo/ui/layout';
 import { UiRadiusDirective } from '@creativo/ui/modifiers';
 
@@ -37,6 +39,7 @@ const MORPH_EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
   host: {
     '[attr.data-expanded]': "expanded() ? '' : null",
   },
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ShowcaseGalleryComponent {
   private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);

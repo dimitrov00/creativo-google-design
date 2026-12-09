@@ -1,4 +1,9 @@
-import { Component, ViewEncapsulation, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ViewEncapsulation,
+  input,
+} from '@angular/core';
 import { UiSpacer, UiStack } from '@creativo/ui/layout';
 import { UiFrameDirective, UiPaddingDirective } from '@creativo/ui/modifiers';
 import { UiPageActionBar } from '@creativo/ui/patterns';
@@ -121,6 +126,7 @@ import { UiPageActionBar } from '@creativo/ui/patterns';
     class: 'booking-step-layout',
     '[attr.data-fill]': 'uiFill() ? "" : null',
   },
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BookingStepLayout {
   /** The step's body is itself a scroll region — see the class docblock. */

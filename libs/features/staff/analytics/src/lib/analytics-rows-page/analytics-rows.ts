@@ -17,13 +17,10 @@ import {
   VisitPerspective,
   type VisitSectionVm,
 } from '@creativo/features/shared/visits';
-import {
-  UiAvatar,
-  UiIcon,
-  UiListGroup,
-  UiListRow,
-  UiStack,
-} from '@creativo/ui/controls';
+import { UiAvatar } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
+import { UiListGroup, UiListRow } from '@creativo/ui/patterns';
+import { UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
   UiInteractiveDirective,

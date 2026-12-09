@@ -113,10 +113,11 @@ Why each arrow:
   its pure systems — the month picker's `CalendarGridSystem`, the phone
   field's `PhoneSystem` (imported lazily from `@core/systems`, owner ruling
   F6, `.claude/rules/ecs-layering.md`) — without any app wiring.
-- **`feature` → `domain`** (D10(a), 2026-10-10): a feature reads the plain ECS
-  data and calls the pure systems of `libs/ecs-core` straight from its stores
-  and `computed()`s; there is no view-model layer in between
-  (`.claude/rules/angular-ui.md`). A feature reaches I/O only through an
+- **`feature` → `domain`**: a feature reads the plain ECS data and calls the
+  pure systems of `libs/ecs-core` straight from its stores and `computed()`s,
+  handing decisions to pure presenters (`*.presenter.ts`, Law 10) to produce
+  display structs (`*.vm.ts`) for templates (`.claude/rules/angular-ui.md`,
+  `.claude/rules/presenters.md`). A feature reaches I/O only through an
   `InjectionToken` typed against an `@core/ports` bundle (Law 9.1,
   `libs/infrastructure/firebase-app/src/lib/ports.tokens.ts`).
 - **`feature` → `infrastructure`** directly: the tokens above live there, and
@@ -211,7 +212,7 @@ and the lint-rule specs therefore name `@core/*` aliases freely (the deep
 relative-import half of Law 8 still covers them through the layering
 verifier).
 
-## Today's projects (46)
+## Today's projects (51)
 
 | Project                | Root                                 | Tags                                  |
 | ---------------------- | ------------------------------------ | ------------------------------------- |
@@ -221,6 +222,7 @@ verifier).
 | `ecs-core`             | `libs/ecs-core`                      | `scope:shared`, `type:domain`         |
 | `admin-loyalty`        | `libs/features/admin/loyalty`        | `scope:app`, `type:feature`           |
 | `admin-programs`       | `libs/features/admin/programs`       | `scope:app`, `type:feature`           |
+| `admin-team`           | `libs/features/admin/team`           | `scope:app`, `type:feature`           |
 | `client-account`       | `libs/features/client/account`       | `scope:app`, `type:feature`           |
 | `client-account-state` | `libs/features/client/account-state` | `scope:app`, `type:feature`           |
 | `client-appointments`  | `libs/features/client/appointments`  | `scope:app`, `type:feature`           |
@@ -246,6 +248,7 @@ verifier).
 | `i18n`                 | `libs/infrastructure/i18n`           | `scope:shared`, `type:infrastructure` |
 | `storage`              | `libs/infrastructure/storage`        | `scope:shared`, `type:infrastructure` |
 | `web-storage`          | `libs/infrastructure/web-storage`    | `scope:shared`, `type:infrastructure` |
+| `charts`               | `libs/ui/charts`                     | `scope:shared`, `type:ui`             |
 | `controls`             | `libs/ui/controls`                   | `scope:shared`, `type:ui`             |
 | `icons`                | `libs/ui/icons`                      | `scope:shared`, `type:ui`             |
 | `layout`               | `libs/ui/layout`                     | `scope:shared`, `type:ui`             |
@@ -259,12 +262,14 @@ verifier).
 | `flag-tools`           | `tools/flags`                        | `scope:tooling`, `type:util`          |
 | `icon-tools`           | `tools/icons`                        | `scope:tooling`, `type:util`          |
 | `lint-rules`           | `tools/lint-rules`                   | `scope:tooling`, `type:util`          |
+| `release-tools`        | `tools/release`                      | `scope:tooling`, `type:util`          |
 | `script-tools`         | `tools`                              | `scope:tooling`, `type:util`          |
+| `ui-index-tools`       | `tools/ui-index`                     | `scope:tooling`, `type:util`          |
 | `seed-tools`           | `tools/seed`                         | `scope:tooling`, `type:tooling`       |
 | `verify-tools`         | `tools/verify`                       | `scope:tooling`, `type:tooling`       |
 
 Read off every `project.json` (`git ls-files '**/project.json'`); check it at
-any time with `pnpm nx show projects` (45) and `pnpm nx graph`.
+any time with `pnpm nx show projects` (51) and `pnpm nx graph`.
 
 Two of them exist for the UI residue cleanup
 (`docs/architecture/flips/ui-residue-cleanup.md` UR-2, UR-9) and carry a

@@ -5,7 +5,8 @@ import {
   computed,
   input,
 } from '@angular/core';
-import { UiBadge, UiIcon } from '@creativo/ui/controls';
+import { UiBadge } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
 import {
   UiForegroundStyleDirective,
   UiTextDirective,

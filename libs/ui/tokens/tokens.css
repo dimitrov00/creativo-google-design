@@ -12,7 +12,7 @@
        the faces that have the feature honour it, the rest are unchanged.
        ⚠ Inheritance alone does NOT survive the `font` shorthand — it resets
        every font-variant longhand on the element it styles — so each app's
-       `sys-base` layer declares this again on every element (styles.css),
+       `sys-overrides` layer declares this again on every element (styles.css),
        above the components' layer; a DS cell that must be stable digit for
        digit says it once more after its own shorthand. */
     font-variant-numeric: tabular-nums;

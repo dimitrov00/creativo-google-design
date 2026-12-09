@@ -12,8 +12,8 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { UiAvatar, UiButton, UiIcon } from '@creativo/ui/controls';
-import { UiLogo } from '@creativo/ui/icons';
+import { UiAvatar, UiButton } from '@creativo/ui/controls';
+import { UiLogo, UiIcon } from '@creativo/ui/icons';
 import { UiStack, UiToolbar } from '@creativo/ui/layout';
 import {
   UiFrameDirective,

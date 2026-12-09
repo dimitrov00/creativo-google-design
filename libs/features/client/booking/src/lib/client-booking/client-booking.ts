@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -31,7 +32,8 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { UiButton, UiIcon } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
 import { UiSpacer, UiStack, UiToolbar } from '@creativo/ui/layout';
 import {
   UiFrameDirective,
@@ -126,6 +128,7 @@ import { BookingStepLayout } from '../step-layout/booking-step-layout';
     'data-testid': 'booking-machine',
     '[attr.data-state]': 'stepWord()',
   },
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ClientBooking {
   private readonly router = inject(Router);

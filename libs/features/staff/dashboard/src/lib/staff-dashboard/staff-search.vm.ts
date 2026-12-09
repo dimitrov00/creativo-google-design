@@ -5,7 +5,7 @@ import type {
   TextSegment,
 } from '@core/components';
 import type { LocalDate, ServiceId } from '@core/primitives';
-import type { UiIconName } from '@creativo/ui/controls';
+import type { UiIconName } from '@creativo/ui/icons';
 import type { VisitSectionVm } from '@creativo/features/shared/visits';
 
 /*

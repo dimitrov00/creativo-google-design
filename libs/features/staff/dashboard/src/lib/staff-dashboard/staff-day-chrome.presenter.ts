@@ -8,11 +8,8 @@ import {
   type TimeZone,
   type UtcEpochMs,
 } from '@core/primitives';
-import type {
-  UiChoiceOption,
-  UiIconName,
-  UiSegment,
-} from '@creativo/ui/controls';
+import type { UiChoiceOption, UiSegment } from '@creativo/ui/controls';
+import type { UiIconName } from '@creativo/ui/icons';
 import type { UiAlertAction } from '@creativo/ui/patterns';
 import {
   formatDayPill,

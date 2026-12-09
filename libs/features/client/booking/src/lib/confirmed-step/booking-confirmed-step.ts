@@ -1,4 +1,9 @@
-import { Component, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { Party } from '@core/components';
@@ -73,6 +78,7 @@ interface ConfirmedLineVm {
   templateUrl: './booking-confirmed-step.html',
   styleUrl: './booking-confirmed-step.css',
   host: { 'data-testid': 'booking-confirmed-step' },
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BookingConfirmedStep {
   private readonly transloco = inject(TranslocoService);

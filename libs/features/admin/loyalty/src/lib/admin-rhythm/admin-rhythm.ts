@@ -53,14 +53,18 @@ import {
   rhythmRuleUnits,
 } from '@creativo/features/shared/visits';
 import {
-  UiAlert,
-  type UiAlertAction,
   UiBadge,
   UiButton,
-  UiCard,
   UiChoiceMenu,
-  UiGrid,
-  UiIcon,
+  UiSkeleton,
+  UiSlider,
+  UiSwitch,
+  UiUnitField,
+} from '@creativo/ui/controls';
+import {
+  UiAlert,
+  type UiAlertAction,
+  UiCard,
   UiListGroup,
   UiListRow,
   UiMenuTrigger,
@@ -68,14 +72,11 @@ import {
   UiNotice,
   UiPageActionBar,
   UiSectionHeader,
-  UiSkeleton,
-  UiSlider,
-  UiStack,
   UiStreakTrack,
-  UiSwitch,
   UiToast,
-  UiUnitField,
-} from '@creativo/ui/controls';
+} from '@creativo/ui/patterns';
+import { UiGrid, UiStack } from '@creativo/ui/layout';
+import { UiIcon } from '@creativo/ui/icons';
 import {
   UiForegroundStyleDirective,
   UiFrameDirective,

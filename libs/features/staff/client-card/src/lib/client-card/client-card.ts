@@ -11,25 +11,15 @@ import type { ClientPrivacyCall, Role, VisitLeg } from '@core/components';
 import type { BarberId, CouponGrantId, CustomerId } from '@core/primitives';
 import { VisitCard } from '@creativo/features/shared/visits';
 import {
-  UI_SHEET_HEADLINE,
   UiAvatar,
   UiBadge,
   UiButton,
   UiPersonTile,
-  UiCouponCard,
-  UiFlow,
-  UiGrid,
-  UiIcon,
-  UiListGroup,
-  UiListRow,
   UiMediaCard,
-  UiNotice,
-  UiQuickAction,
-  UiQuickActions,
-  UiSectionHeader,
   UiSkeleton,
-  UiStack,
 } from '@creativo/ui/controls';
+import { UiFlow, UiGrid, UiStack } from '@creativo/ui/layout';
+import { UiIcon } from '@creativo/ui/icons';
 import {
   UiForegroundStyleDirective,
   UiFrameDirective,
@@ -39,7 +29,17 @@ import {
   UiVisuallyHiddenDirective,
   UiWeightDirective,
 } from '@creativo/ui/modifiers';
-import { UiAlert } from '@creativo/ui/patterns';
+import {
+  UiAlert,
+  UI_SHEET_HEADLINE,
+  UiCouponCard,
+  UiListGroup,
+  UiListRow,
+  UiNotice,
+  UiQuickAction,
+  UiQuickActions,
+  UiSectionHeader,
+} from '@creativo/ui/patterns';
 import { shareOrDownloadFile } from '@creativo/infrastructure/web-storage';
 import { BirthdayCard } from '../birthday-card/birthday-card';
 import { ClientCardRegion, type WalletAnchor } from '../client-card.contracts';

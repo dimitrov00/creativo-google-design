@@ -5,7 +5,8 @@ import {
   input,
   output,
 } from '@angular/core';
-import { UiBadge, UiMedal } from '@creativo/ui/controls';
+import { UiBadge } from '@creativo/ui/controls';
+import { UiMedal } from '@creativo/ui/patterns';
 import { UiFrameDirective } from '@creativo/ui/modifiers';
 import { AchievementScope } from '../client-card.contracts';
 import type { AchievementTileVm } from '../client-pages.vm';
