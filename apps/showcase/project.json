@@ -75,6 +75,9 @@
       "continuous": true,
       "executor": "@angular/build:dev-server",
       "defaultConfiguration": "development",
+      "readyWhen": {
+        "signal": true
+      },
       "options": {
         "prebundle": {
           "exclude": ["maplibre-gl"]
@@ -87,9 +90,6 @@
         "development": {
           "buildTarget": "showcase:build:development"
         }
-      },
-      "readyWhen": {
-        "signal": true
       }
     },
     "lint": {
@@ -126,7 +126,11 @@
         "buildTarget": "showcase:build",
         "staticFilePath": "dist/apps/showcase/browser",
         "spa": true
-      }
+      },
+      "readyWhen": {
+        "signal": true
+      },
+      "dependsOn": ["build"]
     }
   }
 }
