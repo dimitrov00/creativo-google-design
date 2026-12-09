@@ -126,6 +126,9 @@
         "development": {
           "buildTarget": "web:build:development"
         }
+      },
+      "readyWhen": {
+        "signal": true
       }
     },
     "lint": {
