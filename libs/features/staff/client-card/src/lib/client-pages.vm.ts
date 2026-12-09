@@ -12,11 +12,13 @@ import type {
   LoadState,
   PagingState,
 } from '@creativo/shared/view-state';
+import type { UiBadgeTone } from '@creativo/ui/controls';
+import type { UiIconName } from '@creativo/ui/icons';
 import type {
-  UiBadgeTone,
-  UiIconName,
   UiStreakPeriod,
-} from '@creativo/ui/controls';
+  UiMark,
+  UiMedalState,
+} from '@creativo/ui/patterns';
 import type {
   AchievementRuleId,
   AppointmentId,
@@ -49,7 +51,6 @@ import type {
   SeasonProgress,
 } from '@core/entities';
 import type { ValidLoyaltyCatalog } from '@core/systems';
-import type { UiMark, UiMedalState } from '@creativo/ui/controls';
 import type { AchievementScope } from './client-card.contracts';
 // ── The built pages’ view models that survive (moved here in W4 from
 // `client-card.vm.ts`, which is gone): what the new presenters and bodies

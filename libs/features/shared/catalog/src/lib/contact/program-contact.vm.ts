@@ -5,7 +5,7 @@ import {
   type WorkplaceMode,
 } from '@core/components';
 import type { ProgramImageId } from '@core/primitives';
-import type { UiIconName } from '@creativo/ui/controls';
+import type { UiIconName } from '@creativo/ui/icons';
 
 /*
  * HOW A PROGRAM IS ANSWERED, AS A PAGE SHOWS IT (Law 10.3) — the display

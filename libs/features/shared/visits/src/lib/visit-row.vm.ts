@@ -7,7 +7,7 @@ import type {
   MinuteOfDay,
   WaitlistRequestId,
 } from '@core/primitives';
-import type { UiIconName } from '@creativo/ui/controls';
+import type { UiIconName } from '@creativo/ui/icons';
 import type {
   StaffEventLine,
   StaffEventRun,

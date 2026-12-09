@@ -4,7 +4,8 @@ import type {
   UiButtonStyle,
   UiControlSize,
 } from '@creativo/ui/controls';
-import { UiButton, UiIcon, UiProgressView } from '@creativo/ui/controls';
+import { UiButton, UiProgressView } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiFrameDirective,

@@ -1,6 +1,10 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import type { UiStreakPeriod } from '@creativo/ui/controls';
-import { UiButton, UiCard, UiStreakTrack } from '@creativo/ui/controls';
+import {
+  type UiStreakPeriod,
+  UiCard,
+  UiStreakTrack,
+} from '@creativo/ui/patterns';
+import { UiButton } from '@creativo/ui/controls';
 import { UiGrid, UiStack } from '@creativo/ui/layout';
 import { UiTextDirective } from '@creativo/ui/modifiers';
 import { ScDemo } from '@showcase/shared/demo';

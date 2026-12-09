@@ -5,18 +5,15 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import type {
-  UiIconName,
-  UiMedalControlSize,
-  UiMedalState,
-} from '@creativo/ui/controls';
+import type { UiIconName } from '@creativo/ui/icons';
 import {
-  UiBadge,
-  UiButton,
+  type UiMedalControlSize,
+  type UiMedalState,
   UiCard,
   UiGauge,
   UiMedal,
-} from '@creativo/ui/controls';
+} from '@creativo/ui/patterns';
+import { UiBadge, UiButton } from '@creativo/ui/controls';
 import { UiFlow, UiGrid, UiStack } from '@creativo/ui/layout';
 import { UiFrameDirective, UiTextDirective } from '@creativo/ui/modifiers';
 import { ScDemo } from '@showcase/shared/demo';

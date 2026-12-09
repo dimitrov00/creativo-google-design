@@ -1,12 +1,11 @@
 import { TitleCasePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { UiButton, UiOtpField } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
 import {
-  UiButton,
-  UiIcon,
-  UiOtpField,
   UiProgressDisc,
   type UiProgressDiscPhase,
-} from '@creativo/ui/controls';
+} from '@creativo/ui/patterns';
 import { UiFlow, UiStack } from '@creativo/ui/layout';
 import { ScDemo } from '@showcase/shared/demo';
 import {

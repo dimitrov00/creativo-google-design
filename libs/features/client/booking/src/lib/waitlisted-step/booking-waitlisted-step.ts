@@ -1,10 +1,16 @@
-import { Component, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { DayWindows } from '@core/components';
 import { CatalogWording } from '@creativo/features/shared/catalog';
 import { ClockClosing, formatClock } from '@creativo/ui/wall-clock';
-import { UiButton, UiIcon } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
 import { UiSpacer, UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
@@ -69,6 +75,7 @@ interface WatchedDayVm {
   templateUrl: './booking-waitlisted-step.html',
   styleUrl: './booking-waitlisted-step.css',
   host: { 'data-testid': 'booking-waitlisted-step' },
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BookingWaitlistedStep {
   protected readonly content = inject(CatalogWording);

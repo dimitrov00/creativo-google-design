@@ -17,7 +17,8 @@ import {
 } from '@creativo/infrastructure/i18n';
 import type { NotificationId } from '@core/primitives';
 import { NotificationSystem } from '@core/systems';
-import { UiButton, UiIcon, UiSkeleton } from '@creativo/ui/controls';
+import { UiButton, UiSkeleton } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
 import { UiStack, UiToolbar } from '@creativo/ui/layout';
 import {
   UiEmptyState,

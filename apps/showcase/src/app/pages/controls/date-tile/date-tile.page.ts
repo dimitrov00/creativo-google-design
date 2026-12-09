@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import type {
-  UiDateTileControlSize,
-  UiDateTileTone,
-} from '@creativo/ui/controls';
-import { UiDateTile, UiListRow } from '@creativo/ui/controls';
+import {
+  type UiDateTileControlSize,
+  type UiDateTileTone,
+  UiDateTile,
+  UiListRow,
+} from '@creativo/ui/patterns';
 import { UiFlow, UiStack } from '@creativo/ui/layout';
 import { UiTextDirective } from '@creativo/ui/modifiers';
 import { ScDemo } from '@showcase/shared/demo';

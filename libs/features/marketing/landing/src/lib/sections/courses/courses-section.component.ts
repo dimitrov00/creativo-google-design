@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { UiButton, UiIcon } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
 import { UiOverlayDirective, UiRevealDirective } from '@creativo/ui/modifiers';
 import { UiSectionHeader } from '@creativo/ui/patterns';
 

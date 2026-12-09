@@ -11,8 +11,8 @@ import {
   UiChoiceMenu,
   type UiChoiceOption,
   type UiChoiceToggle,
-  UiIcon,
 } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiListGroup,

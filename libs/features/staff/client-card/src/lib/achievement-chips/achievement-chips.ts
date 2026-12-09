@@ -5,7 +5,8 @@ import {
   input,
   output,
 } from '@angular/core';
-import { UiChip, UiFlow } from '@creativo/ui/controls';
+import { UiChip } from '@creativo/ui/controls';
+import { UiFlow } from '@creativo/ui/layout';
 import type { AchievementChipVm } from '../client-pages.vm';
 import { regularSheetWidth } from '../sheet-width';
 

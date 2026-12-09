@@ -19,7 +19,7 @@ import {
   type ValidLoyaltyCatalog,
 } from '@core/systems';
 import { visitSectionLabel } from '@creativo/features/shared/visits';
-import type { UiIconName } from '@creativo/ui/controls';
+import type { UiIconName } from '@creativo/ui/icons';
 import {
   LINE_JOINT,
   dayMonth,

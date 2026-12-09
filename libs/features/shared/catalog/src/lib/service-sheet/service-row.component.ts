@@ -9,7 +9,8 @@ import {
 import { TranslocoDirective } from '@jsverse/transloco';
 import { CompositionKind } from '@core/components';
 import type { DurationMinutes } from '@core/primitives';
-import { UiAsyncImage, UiIcon } from '@creativo/ui/controls';
+import { UiAsyncImage } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,

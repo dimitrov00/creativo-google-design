@@ -7,7 +7,7 @@ import {
 } from '@angular/core';
 import { BookingLifecycle } from '@core/components';
 import type { BookingStatus } from '@core/primitives';
-import { UiIcon } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
 import { UiMarkedText } from '@creativo/ui/patterns';
 import type { StaffEventLine, StaffEventRun } from './staff-event-line';
 
@@ -118,8 +118,10 @@ export function hollowStatus(
             @if (drawn.line.parts; as parts) {
               <ui-marked-text [uiRuns]="parts" />
             } @else if (drawn.hold !== null) {
-              <span class="staff-event-head__lead">{{ drawn.lead }}</span
-              ><span class="staff-event-head__hold">{{ drawn.hold }}</span>
+              <span class="staff-event-head__lead">{{ drawn.lead }}</span><span
+                class="staff-event-head__hold"
+                >{{ drawn.hold }}</span
+              >
             } @else {
               {{ drawn.line.text }}
             }

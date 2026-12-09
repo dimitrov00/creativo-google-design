@@ -6,7 +6,9 @@ import {
   input,
   output,
 } from '@angular/core';
-import { UiAvatar, UiDateTile, UiIcon, UiListRow } from '@creativo/ui/controls';
+import { UiAvatar } from '@creativo/ui/controls';
+import { UiDateTile, UiListRow } from '@creativo/ui/patterns';
+import { UiIcon } from '@creativo/ui/icons';
 import {
   UiForegroundStyleDirective,
   UiInteractiveDirective,

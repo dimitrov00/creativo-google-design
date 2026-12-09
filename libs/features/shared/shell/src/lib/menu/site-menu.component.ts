@@ -35,9 +35,9 @@ import {
   UiAvatar,
   UiBadge,
   UiButton,
-  UiIcon,
   UiProgressView,
 } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
 import { UiSheetBehavior, UiSpacer, UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,

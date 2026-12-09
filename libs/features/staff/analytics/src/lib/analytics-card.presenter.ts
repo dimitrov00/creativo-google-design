@@ -16,7 +16,8 @@ import {
 } from '@creativo/ui/wall-clock';
 import { spanWords } from '@creativo/features/shared/visits';
 import type { UiChartPart } from '@creativo/ui/charts';
-import type { UiIconName, UiSegment } from '@creativo/ui/controls';
+import type { UiSegment } from '@creativo/ui/controls';
+import type { UiIconName } from '@creativo/ui/icons';
 import {
   type AnalyticsScreenInput,
   blockedOf,

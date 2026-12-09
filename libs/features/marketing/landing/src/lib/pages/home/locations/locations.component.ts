@@ -1,6 +1,7 @@
 import { isPlatformBrowser } from '@angular/common';
 import {
   AfterViewInit,
+  ChangeDetectionStrategy,
   Component,
   DestroyRef,
   ElementRef,
@@ -13,14 +14,8 @@ import {
   signal,
 } from '@angular/core';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import {
-  MapLibreLoader,
-  UI_ICON_OVERRIDES,
-  UiButton,
-  UiIcon,
-  UiIconRegistry,
-  UiModalSheet,
-} from '@creativo/ui/controls';
+import { MapLibreLoader, UiButton, UiModalSheet } from '@creativo/ui/controls';
+import { UI_ICON_OVERRIDES, UiIcon, UiIconRegistry } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiMaterialDirective,
@@ -105,6 +100,7 @@ interface ShopOpeningLine {
   host: {
     'data-testid': 'landing-locations',
   },
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LocationsComponent implements AfterViewInit {
   private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);

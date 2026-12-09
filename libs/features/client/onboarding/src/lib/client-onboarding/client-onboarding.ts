@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   DestroyRef,
   Injector,
@@ -61,11 +62,11 @@ import {
   UiDateFieldBlurEvent,
   UiDateFieldFill,
   UiDateFieldParts,
-  UiIcon,
   UiPhoneField,
   UiTextField,
   UiProgressView,
 } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
 import { UiGrid, UiSpacer, UiStack, UiToolbar } from '@creativo/ui/layout';
 import {
   UiRewardMoment,
@@ -168,6 +169,7 @@ const ONBOARDING_STEP_WORDS = {
     'data-testid': 'onboarding-page',
     '[attr.data-state]': 'stepWord()',
   },
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ClientOnboarding {
   /**

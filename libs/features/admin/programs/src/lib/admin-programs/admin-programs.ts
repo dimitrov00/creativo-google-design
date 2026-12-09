@@ -53,8 +53,6 @@ import {
   UiButton,
   UiChoiceMenu,
   type UiChoiceOption,
-  UiIcon,
-  type UiIconName,
   UiModalSheet,
   type UiSegment,
   UiPhoneField,
@@ -62,6 +60,7 @@ import {
   UiSwitch,
   UiTextField,
 } from '@creativo/ui/controls';
+import { UiIcon, type UiIconName } from '@creativo/ui/icons';
 import {
   UiRichTextEditor,
   type UiRichImageUpload,

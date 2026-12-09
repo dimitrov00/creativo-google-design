@@ -4,7 +4,7 @@ import {
   input,
   output,
 } from '@angular/core';
-import { UiCard } from '@creativo/ui/controls';
+import { UiCard } from '@creativo/ui/patterns';
 import {
   UiForegroundStyleDirective,
   UiTextDirective,

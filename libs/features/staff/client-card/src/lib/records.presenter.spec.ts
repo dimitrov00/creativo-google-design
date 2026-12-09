@@ -14,7 +14,7 @@ import {
 import type { Appointment, ClientStatsRecord } from '@core/entities';
 import { BarberId, ServiceId, UtcEpochMs } from '@core/primitives';
 import { localDate } from '@core/testing';
-import { isUiIconName } from '@creativo/ui/controls';
+import { isUiIconName } from '@creativo/ui/icons';
 import { RECORD_KIND_WORDS, type RecordKindWord } from './client-card.words';
 import type { AchievementsData, RecordRowVm } from './client-pages.vm';
 import { medalsPageVm } from './medals.presenter';

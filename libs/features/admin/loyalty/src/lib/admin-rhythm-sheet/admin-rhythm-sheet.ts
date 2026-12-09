@@ -28,22 +28,24 @@ import {
 import { TextMatchSystem, type CategoryGroup } from '@core/systems';
 import { rhythmRuleUnits } from '@creativo/features/shared/visits';
 import {
-  UI_SHEET_HEADLINE,
   UiButton,
   UiChoiceMenu,
   UiCountStepper,
-  UiIcon,
+  UiModalSheet,
+  UiMonthPicker,
+  UiSearchField,
+  UiSwitch,
+} from '@creativo/ui/controls';
+import {
+  UI_SHEET_HEADLINE,
   UiListGroup,
   UiListRow,
   UiMenuTrigger,
-  UiModalSheet,
-  UiMonthPicker,
   UiNotice,
-  UiSearchField,
   UiSheetActionBar,
-  UiStack,
-  UiSwitch,
-} from '@creativo/ui/controls';
+} from '@creativo/ui/patterns';
+import { UiIcon } from '@creativo/ui/icons';
+import { UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
   UiInteractiveDirective,

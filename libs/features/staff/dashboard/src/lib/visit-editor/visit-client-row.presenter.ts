@@ -9,7 +9,7 @@ import type {
   StaffEventLine,
   StaffEventRun,
 } from '@creativo/features/shared/visits';
-import type { UiIconName } from '@creativo/ui/controls';
+import type { UiIconName } from '@creativo/ui/icons';
 import { clientQueryShapeWords } from '../tag-words';
 import type { VisitEditorClientOption } from './staff-visit-editor';
 import type {

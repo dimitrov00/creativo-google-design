@@ -15,11 +15,8 @@ import {
   RecordsSystem,
   StandingSystem,
 } from '@core/systems';
-import type {
-  UiIconName,
-  UiMedalControlSize,
-  UiMedalState,
-} from '@creativo/ui/controls';
+import type { UiIconName } from '@creativo/ui/icons';
+import type { UiMedalControlSize, UiMedalState } from '@creativo/ui/patterns';
 import {
   type AchievementsContext,
   PENDING_RING,

@@ -1,6 +1,11 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import type { UiMetricTrend } from '@creativo/ui/controls';
-import { UiButton, UiCard, UiGauge, UiMetric } from '@creativo/ui/controls';
+import {
+  type UiMetricTrend,
+  UiCard,
+  UiGauge,
+  UiMetric,
+} from '@creativo/ui/patterns';
+import { UiButton } from '@creativo/ui/controls';
 import { UiFlow, UiGrid, UiStack } from '@creativo/ui/layout';
 import { UiTextDirective } from '@creativo/ui/modifiers';
 import { ScDemo } from '@showcase/shared/demo';

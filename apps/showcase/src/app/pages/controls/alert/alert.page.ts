@@ -5,7 +5,8 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { UiAlert, type UiAlertAction, UiButton } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/controls';
+import { UiAlert, type UiAlertAction } from '@creativo/ui/patterns';
 import { UiStack } from '@creativo/ui/layout';
 import { SampleLanguage } from '@showcase/catalog/sample-language.service';
 import { ScCaption } from '@showcase/shared/caption';

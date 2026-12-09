@@ -4,15 +4,14 @@ import {
   computed,
   signal,
 } from '@angular/core';
-import type { UiGaugeControlSize, UiMark } from '@creativo/ui/controls';
 import {
-  UiAvatar,
-  UiButton,
+  type UiGaugeControlSize,
+  type UiMark,
   UiCard,
   UiGauge,
-  UiIcon,
-  UiProgressRing,
-} from '@creativo/ui/controls';
+} from '@creativo/ui/patterns';
+import { UiIcon } from '@creativo/ui/icons';
+import { UiAvatar, UiButton, UiProgressRing } from '@creativo/ui/controls';
 import { UiFlow, UiGrid, UiStack } from '@creativo/ui/layout';
 import { UiFrameDirective, UiTextDirective } from '@creativo/ui/modifiers';
 import { ScDemo } from '@showcase/shared/demo';

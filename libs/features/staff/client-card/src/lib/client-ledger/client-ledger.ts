@@ -5,18 +5,15 @@ import {
   input,
 } from '@angular/core';
 import { JournalFeed } from '@core/components';
+import { UiButton, UiChip, UiSkeleton } from '@creativo/ui/controls';
 import {
   UI_SHEET_HEADLINE,
-  UiButton,
-  UiChip,
   UiEmptyState,
-  UiFlow,
   UiListGroup,
   UiListRow,
   UiNotice,
-  UiSkeleton,
-  UiStack,
-} from '@creativo/ui/controls';
+} from '@creativo/ui/patterns';
+import { UiFlow, UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
   UiFrameDirective,

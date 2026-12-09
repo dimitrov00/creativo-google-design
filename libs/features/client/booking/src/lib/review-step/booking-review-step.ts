@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -48,12 +49,12 @@ import {
   UiAvatar,
   UiBadge,
   UiButton,
-  UiIcon,
   UiMap,
   type UiMapPin,
   UiModalSheet,
   UiTextField,
 } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
@@ -198,6 +199,7 @@ interface ReviewGroupVm {
     '../bag-sheet/booking-bag-sheet.css',
   ],
   host: { 'data-testid': 'booking-review-step' },
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BookingReviewStep {
   private readonly transloco = inject(TranslocoService);

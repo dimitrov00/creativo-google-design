@@ -1,6 +1,7 @@
 import nx from '@nx/eslint-plugin';
 import security from 'eslint-plugin-security';
 import noUnsanitized from 'eslint-plugin-no-unsanitized';
+import angular from 'angular-eslint';
 import templateParser from '@angular-eslint/template-parser';
 import creativo, {
   ECS_ALL_SUFFIXES,
@@ -214,11 +215,11 @@ export default [
               ],
             },
             {
-              // `type:domain` added 2026-10-10 (ECS migration D10(a)): a
-              // feature reads the plain ECS data and calls the pure systems
-              // of libs/ecs-core (`@core/*`, tagged `type:domain`) straight from
-              // its stores and `computed()`s — there is no view-model layer
-              // in between (.claude/rules/angular-ui.md).
+              // A feature reads plain ECS data and calls pure systems of
+              // libs/ecs-core (`@core/*`, tagged `type:domain`) from its stores
+              // and `computed()`s, handing decisions to pure presenters
+              // (`*.presenter.ts`, Law 10) to build `*.vm.ts` display structs
+              // (.claude/rules/angular-ui.md, .claude/rules/presenters.md).
               sourceTag: 'type:feature',
               onlyDependOnLibsWithTags: [
                 'type:feature',
@@ -694,6 +695,26 @@ export default [
     languageOptions: { parser: templateParser },
     rules: { 'creativo/ds-controls-only': 'error' },
   },
+  // ── Every production Angular component uses OnPush ──────────────────
+  // Even in zoneless Angular, omitting OnPush causes parent/event-triggered
+  // checks to walk Default subtrees unnecessarily. Specs and test fixtures
+  // stay exempt.
+  {
+    files: ['**/*.ts'],
+    ignores: [
+      '**/*.spec.ts',
+      '**/*.type-spec.ts',
+      '**/*.spec-support.ts',
+      '**/testing/**',
+      '**/test-support/**',
+      '**/e2e/**',
+      '**/__fixtures__/**',
+    ],
+    plugins: { '@angular-eslint': angular.tsPlugin },
+    rules: {
+      '@angular-eslint/prefer-on-push-component-change-detection': 'error',
+    },
+  },
   {
     files: [
       '**/*.ts',
@@ -708,10 +729,9 @@ export default [
     // Override or add rules here
     rules: {},
   },
-  // The two largest files hold domain rules that belong in systems and
-  // presenters (performance-cost-audit.md F-08). They may only shrink: a
-  // feature that needs a line here extracts one first. Lower the figure when
-  // a file gets shorter; never raise it.
+  // Mega-file `max-lines` ratchets: these files hold too many concerns and
+  // may only shrink — a feature that needs a line here extracts one first.
+  // Lower the figure when a file gets shorter; never raise it.
   {
     files: [
       'libs/features/staff/dashboard/src/lib/staff-dashboard/staff-dashboard.ts',
@@ -723,5 +743,43 @@ export default [
       'libs/features/staff/dashboard/src/lib/visit-editor/staff-visit-editor.ts',
     ],
     rules: { 'max-lines': ['error', { max: 6610 }] },
+  },
+  {
+    files: ['libs/features/staff/client-card/src/lib/client-card.store.ts'],
+    rules: { 'max-lines': ['error', { max: 3250 }] },
+  },
+  {
+    files: [
+      'libs/features/staff/dashboard/src/lib/time-grid/staff-time-grid.ts',
+    ],
+    rules: { 'max-lines': ['error', { max: 3005 }] },
+  },
+  {
+    files: ['libs/features/staff/dashboard/src/lib/staff-day.store.ts'],
+    rules: { 'max-lines': ['error', { max: 2965 }] },
+  },
+  {
+    files: ['libs/ecs-core/src/systems/staff-analytics.system.ts'],
+    rules: { 'max-lines': ['error', { max: 2895 }] },
+  },
+  {
+    files: [
+      'libs/features/staff/client-card/src/lib/achievements.presenter.ts',
+    ],
+    rules: { 'max-lines': ['error', { max: 1745 }] },
+  },
+  {
+    files: ['apps/functions/src/edge.ts'],
+    rules: { 'max-lines': ['error', { max: 1650 }] },
+  },
+  {
+    files: [
+      'libs/features/admin/programs/src/lib/admin-programs/admin-programs.ts',
+    ],
+    rules: { 'max-lines': ['error', { max: 1560 }] },
+  },
+  {
+    files: ['apps/functions/src/main.ts'],
+    rules: { 'max-lines': ['error', { max: 1455 }] },
   },
 ];

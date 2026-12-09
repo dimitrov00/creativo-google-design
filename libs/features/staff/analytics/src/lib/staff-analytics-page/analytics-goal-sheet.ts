@@ -7,12 +7,8 @@ import {
   output,
   signal,
 } from '@angular/core';
-import {
-  UiAmountField,
-  UiButton,
-  UiModalSheet,
-  UiStack,
-} from '@creativo/ui/controls';
+import { UiAmountField, UiButton, UiModalSheet } from '@creativo/ui/controls';
+import { UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
   UiTextDirective,

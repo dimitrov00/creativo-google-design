@@ -6,7 +6,8 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { UI_SHEET_HEADLINE, UiModalSheet } from '@creativo/ui/controls';
+import { UiModalSheet } from '@creativo/ui/controls';
+import { UI_SHEET_HEADLINE } from '@creativo/ui/patterns';
 import {
   UiForegroundStyleDirective,
   UiTextDirective,

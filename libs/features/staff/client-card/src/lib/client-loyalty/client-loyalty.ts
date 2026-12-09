@@ -11,26 +11,21 @@ import {
   viewChild,
 } from '@angular/core';
 import type { CouponGrantId } from '@core/primitives';
+import { UiAvatar, UiBadge, UiButton, UiSkeleton } from '@creativo/ui/controls';
 import {
-  UiAvatar,
-  UiBadge,
-  UiButton,
   UiCard,
   UiEmptyState,
   UiGauge,
-  UiGrid,
-  UiIcon,
   UiListGroup,
   UiListRow,
-  UiLogo,
   UiNotice,
   UiPassCard,
   UiQuickAction,
   UiQuickActions,
   UiSectionHeader,
-  UiSkeleton,
-  UiStack,
-} from '@creativo/ui/controls';
+} from '@creativo/ui/patterns';
+import { UiGrid, UiStack } from '@creativo/ui/layout';
+import { UiIcon, UiLogo } from '@creativo/ui/icons';
 import {
   UiFrameDirective,
   UiTextDirective,

@@ -9,12 +9,8 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import type { BookingStatus } from '@core/primitives';
 import { TranslocoService } from '@jsverse/transloco';
-import {
-  UiButton,
-  UiIcon,
-  UiModalSheet,
-  UiSwitch,
-} from '@creativo/ui/controls';
+import { UiButton, UiModalSheet, UiSwitch } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { UiButton, UiIcon, UiSkeleton } from '@creativo/ui/controls';
+import { UiButton, UiSkeleton } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiCard,

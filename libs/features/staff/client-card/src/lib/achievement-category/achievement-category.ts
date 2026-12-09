@@ -8,19 +8,17 @@ import {
   input,
   output,
 } from '@angular/core';
+import { UiButton, UiSkeleton } from '@creativo/ui/controls';
 import {
   UI_SHEET_HEADLINE,
-  UiButton,
   UiCard,
   UiEmptyState,
   UiGauge,
-  UiGrid,
   UiMedal,
   UiNotice,
   UiSectionHeader,
-  UiSkeleton,
-  UiStack,
-} from '@creativo/ui/controls';
+} from '@creativo/ui/patterns';
+import { UiGrid, UiStack } from '@creativo/ui/layout';
 import {
   UiFrameDirective,
   UiRadiusDirective,

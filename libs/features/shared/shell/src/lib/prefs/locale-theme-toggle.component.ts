@@ -6,7 +6,8 @@ import {
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Locale } from '@core/primitives';
-import { UiButton, UiIcon } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
 import { LanguageService } from '../language.service';
 import { ThemeService } from './theme.service';
 

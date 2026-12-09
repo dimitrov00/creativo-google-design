@@ -16,7 +16,7 @@ import {
   CLOCK_PORTS,
   ShopZoneService,
 } from '@creativo/infrastructure/firebase-app';
-import { UiIcon } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
 import { UiDivider, UiGrid, UiStack } from '@creativo/ui/layout';
 import { UiFrameDirective, UiTextDirective } from '@creativo/ui/modifiers';
 import { LocaleThemeToggleComponent } from '../prefs/locale-theme-toggle.component';

@@ -15,24 +15,25 @@ import {
   rhythmRuleWords,
 } from '@creativo/features/shared/visits';
 import {
-  UI_SHEET_HEADLINE,
   UiAvatar,
   UiAvatarGroup,
   UiBadge,
   UiButton,
+  UiMediaCard,
+  UiSkeleton,
+} from '@creativo/ui/controls';
+import {
+  UI_SHEET_HEADLINE,
   UiCard,
   UiEmptyState,
-  UiGrid,
-  UiIcon,
   UiListGroup,
   UiMedal,
-  UiMediaCard,
   UiMetric,
   UiNotice,
   UiSectionHeader,
-  UiSkeleton,
-  UiStack,
-} from '@creativo/ui/controls';
+} from '@creativo/ui/patterns';
+import { UiGrid, UiStack } from '@creativo/ui/layout';
+import { UiIcon } from '@creativo/ui/icons';
 import {
   UiForegroundStyleDirective,
   UiFrameDirective,

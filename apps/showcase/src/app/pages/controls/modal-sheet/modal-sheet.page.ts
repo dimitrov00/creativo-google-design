@@ -7,11 +7,11 @@ import {
 import {
   UiAvatar,
   UiButton,
-  UiIcon,
   UiModalSheet,
   UiSwitch,
   UiTextField,
 } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
 import { UiStack, type UiSheetPresentationSizing } from '@creativo/ui/layout';
 import { UiTextDirective } from '@creativo/ui/modifiers';
 import {

@@ -7,15 +7,13 @@ import {
   input,
   output,
 } from '@angular/core';
+import { UiAvatar, UiBadge, UiMediaCard } from '@creativo/ui/controls';
 import {
-  UiAvatar,
-  UiBadge,
   UiCard,
   type UiCardPadding,
   type UiCardTone,
-  UiMediaCard,
   type UiSectionHeaderProminence,
-} from '@creativo/ui/controls';
+} from '@creativo/ui/patterns';
 import {
   UiForegroundStyleDirective,
   UiInteractiveDirective,

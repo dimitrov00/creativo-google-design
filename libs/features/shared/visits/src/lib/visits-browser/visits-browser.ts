@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { visitPerspectiveWords } from '@creativo/infrastructure/i18n';
 import { LoadState } from '@creativo/shared/view-state';
-import { nearestScroller } from '@creativo/ui/controls';
+import { nearestScroller } from '@creativo/ui/layout';
 import type { AppointmentId } from '@core/primitives';
 import { VisitList, type VisitListPaging } from '../visit-list/visit-list';
 import {

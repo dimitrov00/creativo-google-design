@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { UiAsyncImage, UiIcon } from '@creativo/ui/controls';
+import { UiAsyncImage } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import { UiFrameDirective, UiRadiusDirective } from '@creativo/ui/modifiers';
 import { ScDemo } from '@showcase/shared/demo';

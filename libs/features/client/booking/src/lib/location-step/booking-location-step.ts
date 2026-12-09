@@ -1,4 +1,10 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { LocationId } from '@core/primitives';
 import {
@@ -6,7 +12,8 @@ import {
   CatalogWording,
 } from '@creativo/features/shared/catalog';
 import { ThemeService } from '@creativo/features/shared/shell';
-import { UiButton, UiIcon, UiMap, type UiMapPin } from '@creativo/ui/controls';
+import { UiButton, UiMap, type UiMapPin } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
@@ -80,6 +87,7 @@ const ANY_SHOP_KEY = 'any';
   templateUrl: './booking-location-step.html',
   styleUrl: './booking-location-step.css',
   host: { 'data-testid': 'booking-location-step' },
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BookingLocationStep {
   private readonly transloco = inject(TranslocoService);

@@ -10,7 +10,7 @@ import {
 } from '@core/primitives';
 import { LoyaltyCatalogSystem } from '@core/systems';
 import { duration, localDate, minute, utcMs } from '@core/testing';
-import { isUiIconName } from '@creativo/ui/controls';
+import { isUiIconName } from '@creativo/ui/icons';
 import {
   BADGE_CATEGORY_ICONS,
   BADGE_EMBLEM_ICONS,

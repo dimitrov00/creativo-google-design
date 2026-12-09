@@ -16,7 +16,8 @@ import {
   viewChild,
   afterRenderEffect,
 } from '@angular/core';
-import { UiAvatar, UiIcon, type UiIconName } from '@creativo/ui/controls';
+import { UiAvatar } from '@creativo/ui/controls';
+import { UiIcon, type UiIconName } from '@creativo/ui/icons';
 import {
   type UiForegroundStyle,
   UiTextDirective,

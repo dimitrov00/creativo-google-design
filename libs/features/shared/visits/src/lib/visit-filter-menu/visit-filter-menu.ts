@@ -14,9 +14,9 @@ import {
   type UiControlSize,
   UiChoiceMenu,
   type UiChoiceOption,
-  UiIcon,
-  UiMenuTrigger,
 } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
+import { UiMenuTrigger } from '@creativo/ui/patterns';
 import { visitFilterWords } from '@creativo/infrastructure/i18n';
 import { VisitListSystem } from '@core/systems';
 import { visitFilterWordKey } from '../visit-filter';

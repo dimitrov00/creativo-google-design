@@ -4,13 +4,9 @@ import {
   computed,
   signal,
 } from '@angular/core';
-import type { UiIconName } from '@creativo/ui/controls';
-import {
-  UiBadge,
-  UiButton,
-  UiQuickAction,
-  UiQuickActions,
-} from '@creativo/ui/controls';
+import type { UiIconName } from '@creativo/ui/icons';
+import { UiQuickAction, UiQuickActions } from '@creativo/ui/patterns';
+import { UiBadge, UiButton } from '@creativo/ui/controls';
 import { UiStack } from '@creativo/ui/layout';
 import { UiTextDirective } from '@creativo/ui/modifiers';
 import { ScDemo } from '@showcase/shared/demo';

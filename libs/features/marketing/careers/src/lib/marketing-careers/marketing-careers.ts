@@ -20,7 +20,8 @@ import {
   SiteFooterComponent,
   SiteHeaderComponent,
 } from '@creativo/features/shared/shell';
-import { UiButton, UiIcon, UiSkeleton } from '@creativo/ui/controls';
+import { UiButton, UiSkeleton } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiCard,

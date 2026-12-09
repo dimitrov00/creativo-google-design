@@ -1,4 +1,9 @@
-import { Component, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  signal,
+} from '@angular/core';
 import { RouterLink, type UrlTree } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { HomeLandingService } from '@creativo/features/client/account-state';
@@ -71,6 +76,7 @@ import {
       </ui-stack>
     </main>
   `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ForbiddenPage {
   protected readonly home = signal<UrlTree | string>('/');

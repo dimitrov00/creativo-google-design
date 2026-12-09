@@ -27,12 +27,12 @@ import {
   UiChoiceMenu,
   type UiChoiceOption,
   UiDatePill,
-  UiIcon,
   UiModalSheet,
   UiSwitch,
   UiTimeField,
   UiWeekdayPicker,
 } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,

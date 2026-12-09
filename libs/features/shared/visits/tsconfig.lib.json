@@ -30,19 +30,25 @@
   ],
   "references": [
     {
+      "path": "../../../ui/layout/tsconfig.lib.json"
+    },
+    {
       "path": "../../../shared/view-state/tsconfig.lib.json"
     },
     {
       "path": "../../../ui/modifiers/tsconfig.lib.json"
     },
     {
-      "path": "../../../infrastructure/i18n/tsconfig.lib.json"
-    },
-    {
       "path": "../../../ui/controls/tsconfig.lib.json"
     },
     {
+      "path": "../../../infrastructure/i18n/tsconfig.lib.json"
+    },
+    {
       "path": "../../../ui/patterns/tsconfig.lib.json"
+    },
+    {
+      "path": "../../../ui/icons/tsconfig.lib.json"
     },
     {
       "path": "../../../ui/wall-clock/tsconfig.lib.json"

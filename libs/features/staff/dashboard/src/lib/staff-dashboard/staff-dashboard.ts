@@ -151,12 +151,11 @@ import {
   UiButton,
   UiChip,
   UiDatePill,
-  UiIcon,
-  type UiIconName,
   UiModalSheet,
   UiSwitch,
   UiTextField,
 } from '@creativo/ui/controls';
+import { UiIcon, type UiIconName } from '@creativo/ui/icons';
 import {
   UiFlow,
   UiScrollRow,

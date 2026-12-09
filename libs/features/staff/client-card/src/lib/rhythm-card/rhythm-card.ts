@@ -8,13 +8,9 @@ import {
   input,
   signal,
 } from '@angular/core';
-import {
-  UiBadge,
-  UiButton,
-  UiCard,
-  UiIcon,
-  UiStreakTrack,
-} from '@creativo/ui/controls';
+import { UiBadge, UiButton } from '@creativo/ui/controls';
+import { UiCard, UiStreakTrack } from '@creativo/ui/patterns';
+import { UiIcon } from '@creativo/ui/icons';
 import { UiTextDirective } from '@creativo/ui/modifiers';
 import type { WalletRhythmVm } from '../client-pages.vm';
 import { sheetColumnOf } from '../sheet-width';

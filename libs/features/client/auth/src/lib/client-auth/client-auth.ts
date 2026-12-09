@@ -1,4 +1,11 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
@@ -24,12 +31,12 @@ import {
 } from '@core/systems';
 import {
   UiButton,
-  UiIcon,
   UiOtpField,
   UiPhoneField,
   UiProgressRing,
   UiTextField,
 } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
 import { UiSpacer, UiStack, UiToolbar } from '@creativo/ui/layout';
 import {
   UiPageActionBar,
@@ -160,6 +167,7 @@ interface LegalPart {
     'data-testid': 'auth-page',
     '[attr.data-state]': 'stepWord()',
   },
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ClientAuth {
   private readonly session = inject(AUTH_SESSION_PORTS);

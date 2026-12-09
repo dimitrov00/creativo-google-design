@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { UiButton, UiToast } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/controls';
 import { UiStack } from '@creativo/ui/layout';
 import { UiTextDirective } from '@creativo/ui/modifiers';
-import { UiReference } from '@creativo/ui/patterns';
+import { UiReference, UiToast } from '@creativo/ui/patterns';
 import { ScCaption } from '@showcase/shared/caption';
 import { ScDemo } from '@showcase/shared/demo';
 import { type ScKey, ScKeys } from '@showcase/shared/keys';

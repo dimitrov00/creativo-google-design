@@ -4,10 +4,16 @@
     "default": ["{projectRoot}/**/*", "sharedGlobals"],
     "production": [
       "default",
-      "!{projectRoot}/.eslintrc.json",
       "!{projectRoot}/eslint.config.mjs",
-      "!{projectRoot}/**/?(*.)+(spec|test).[jt]s?(x)?(.snap)",
-      "!{projectRoot}/tsconfig.spec.json"
+      "!{projectRoot}/**/?(*.)+(spec|test|type-spec|spec-support).[jt]s?(x)?(.snap)",
+      "!{projectRoot}/tsconfig.spec.json",
+      "!{projectRoot}/vite.config.mts",
+      "!{projectRoot}/vitest.config.mts",
+      "!{projectRoot}/vitest.integration.config.mts",
+      "!{projectRoot}/src/test-setup.ts",
+      "!{projectRoot}/playwright*.config.*",
+      "!{projectRoot}/e2e/**/*",
+      "!{projectRoot}/**/*.md"
     ],
     "sharedGlobals": []
   },
@@ -75,8 +81,6 @@
       "inputs": [
         "default",
         "^default",
-        "{workspaceRoot}/.eslintrc.json",
-        "{workspaceRoot}/.eslintignore",
         "{workspaceRoot}/eslint.config.mjs",
         "{workspaceRoot}/tools/lint-rules/**/*"
       ]
