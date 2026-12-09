@@ -93,6 +93,11 @@ import type {
 import type { InboxNotification } from './notification.entity';
 import type { Position } from './position.entity';
 import type {
+  CourseBody,
+  PositionBody,
+  ShopEventBody,
+} from './program-body.entity';
+import type {
   RewardCatalogItem,
   RewardCatalogItemMeta,
 } from './reward-catalog-item.entity';
@@ -112,26 +117,60 @@ export const plainNotNever: [
   IsNever<BadgeCategory>,
   IsNever<BadgeProgress>,
   IsNever<Course>,
+  IsNever<CourseBody>,
   IsNever<ShopEvent>,
+  IsNever<ShopEventBody>,
   IsNever<Invitation>,
   IsNever<InvitationRedemption>,
   IsNever<Position>,
+  IsNever<PositionBody>,
   IsNever<SeasonProgress>,
   IsNever<StreakDefinition>,
   IsNever<TierDefinition>,
-] = [false, false, false, false, false, false, false, false, false, false];
+] = [
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+];
 export const plainFlat: [
   EveryVariantFlat<BadgeCategory>,
   EveryVariantFlat<BadgeProgress>,
   EveryVariantFlat<Course>,
+  EveryVariantFlat<CourseBody>,
   EveryVariantFlat<ShopEvent>,
+  EveryVariantFlat<ShopEventBody>,
   EveryVariantFlat<Invitation>,
   EveryVariantFlat<InvitationRedemption>,
   EveryVariantFlat<Position>,
+  EveryVariantFlat<PositionBody>,
   EveryVariantFlat<SeasonProgress>,
   EveryVariantFlat<StreakDefinition>,
   EveryVariantFlat<TierDefinition>,
-] = [true, true, true, true, true, true, true, true, true, true];
+] = [
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+];
 
 /* ── BadgeSeries = Meta & MetricRef & BadgeSubjectSlot ──────────────────── */
 
