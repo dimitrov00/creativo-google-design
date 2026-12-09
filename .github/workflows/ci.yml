@@ -19,10 +19,22 @@ concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# A run is as slow as its slowest job, so no job is left long: the unit tests
+# and the browser suites are dealt across machines, and a browser suite a
+# change cannot reach is not started (the `plan` job, tools/verify/ci/
+# ci-plan.mjs — which fails closed: anything it cannot place runs it all).
+#
 # Every job runs cold — no Nx cache is restored (a stale cache once hid a
 # typecheck error) — and in parallel on its own VM, so two emulator suites
-# never share ports. No secret but GITHUB_TOKEN; nothing deploys; every
-# emulator script names the demo-creativo-test project itself.
+# never share ports and no shard sees another's data. No secret but
+# GITHUB_TOKEN; nothing deploys; every emulator script names the
+# demo-creativo-test project itself.
+#
+# The ruleset requires `main`, `static`, `runbook-gates`, `coverage`,
+# `emulators`, `e2e` and `csp-smoke` by name. `main` and `e2e` are gates: each
+# passes only when every job it stands for passed, or was left out by the
+# plan's own word. The jobs they stand for can therefore be split further
+# without touching the ruleset.
 #
 # Runner facts this repository cannot check from here (GitHub-hosted
 # images): ubuntu-24.04 has passwordless sudo for `playwright install
@@ -30,12 +42,34 @@ concurrency:
 # a public repository's runner has 4 vCPU and a private one 2, so the
 # timeouts below carry slack for the smaller one.
 jobs:
-  # The name is kept: branch protection may require it.
-  main:
-    runs-on: ubuntu-latest
-    # A change under libs/ecs-core makes the whole graph affected: test, build
-    # and typecheck of every project, cold.
-    timeout-minutes: 75
+  # What this run has to run: the affected unit tests dealt into bins, and
+  # which browser suite the change cannot reach. Its outputs say `skip` or
+  # `run`; a job below is left out only on the exact word `skip`.
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      e2e_web: ${{ steps.plan.outputs.e2e_web }}
+      e2e_showcase: ${{ steps.plan.outputs.e2e_showcase }}
+      tests: ${{ steps.plan.outputs.tests }}
+      test_bins: ${{ steps.plan.outputs.test_bins }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          filter: tree:0
+          fetch-depth: 0
+      - uses: ./.github/actions/setup-workspace
+      - uses: nrwl/nx-set-shas@v4
+      - id: plan
+        run: node tools/verify/ci/plan-ci.mjs
+
+  # The affected builds and the sweeps that run whatever the graph says.
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     permissions:
       actions: read
       contents: read
@@ -44,20 +78,11 @@ jobs:
         with:
           filter: tree:0
           fetch-depth: 0
-
-      - uses: pnpm/action-setup@v4
-
-      - uses: actions/setup-node@v5
-        with:
-          node-version-file: '.nvmrc'
-          cache: 'pnpm'
-
-      - run: pnpm install --frozen-lockfile
-
+      - uses: ./.github/actions/setup-workspace
       - uses: nrwl/nx-set-shas@v4
 
       - run: pnpm exec nx format:check --base=$NX_BASE --head=$NX_HEAD
-      - run: pnpm exec nx affected -t test build typecheck --base=$NX_BASE --head=$NX_HEAD
+      - run: pnpm exec nx affected -t build --base=$NX_BASE --head=$NX_HEAD
 
       # The CSP gate (owner ruling OR-31): the built index.html's inline
       # scripts, hashed here, against firebase.json's script-src — with the
@@ -90,8 +115,61 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  # The static half of the full gate (HANDOFF §4) that `main`'s affected run
-  # does not cover.
+  # The affected typechecks, alone on the machine: each one waits for the
+  # typechecks of what it imports, so dealing them across machines would
+  # repeat that shared base on every one. Four at a time, one per vCPU.
+  typecheck:
+    runs-on: ubuntu-24.04
+    # A change under libs/ecs-core makes the whole graph affected: the
+    # typecheck of every project, cold.
+    timeout-minutes: 45
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          filter: tree:0
+          fetch-depth: 0
+      - uses: ./.github/actions/setup-workspace
+      - uses: nrwl/nx-set-shas@v4
+      - run: pnpm exec nx affected -t typecheck --base=$NX_BASE --head=$NX_HEAD --parallel=4
+
+  # The affected unit tests, one bin of projects per machine (the plan deals
+  # them). A library's tests wait for nothing built, so a bin repeats no work
+  # of another.
+  test:
+    needs: plan
+    if: ${{ needs.plan.outputs.tests != 'skip' }}
+    name: test (${{ matrix.bin }}/${{ matrix.of }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.test_bins) }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-workspace
+      - run: pnpm exec nx run-many -t test --projects="$PROJECTS"
+        env:
+          PROJECTS: ${{ matrix.projects }}
+
+  # The required check for the three jobs above. It runs whatever became of
+  # them, and passes only when the plan was made, the builds and typechecks
+  # passed, and the unit tests passed — or the plan found none to run.
+  main:
+    needs: [plan, build, typecheck, test]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: echo "plan ${{ needs.plan.result }} | build ${{ needs.build.result }} | typecheck ${{ needs.typecheck.result }} | test ${{ needs.test.result }} (planned ${{ needs.plan.outputs.tests }})"
+      - if: ${{ needs.plan.result != 'success' || needs.build.result != 'success' || needs.typecheck.result != 'success' || (needs.test.result != 'success' && !(needs.test.result == 'skipped' && needs.plan.outputs.tests == 'skip')) }}
+        run: exit 1
+
+  # The static half of the full gate (HANDOFF §4) that the affected runs do
+  # not cover.
   static:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -161,12 +239,21 @@ jobs:
       # MONITOR, each opened by its mode probe.
       - run: pnpm run verify:appcheck
 
-  # The e2e suite against the emulators, under the config's own CI policy:
-  # the preset's two retries and one worker (P3-RU-35) — a test that passes
-  # on a retry is reported flaky, and its trace is kept in the report.
-  e2e:
+  # The product's e2e suite against the emulators, dealt across four machines
+  # (the config's shard switch; e2e-shard.spec.mjs proves the four shares are
+  # the whole suite, each test once). Every machine starts its own emulators
+  # and keeps the config's own CI policy: the preset's two retries and one
+  # worker (P3-RU-35) — a test that passes on a retry is reported flaky, and
+  # its trace is kept in that machine's report.
+  e2e-web:
+    needs: plan
+    if: ${{ needs.plan.outputs.e2e_web != 'skip' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-workspace
@@ -191,17 +278,50 @@ jobs:
       - run: pnpm run e2e:web
         env:
           CREATIVO_E2E_SCREENSHOTS: skip
-      # Every design-system element, scanned by axe on its showcase page in
-      # both themes. The showcase's screenshot spec stays a macOS gate; this
-      # names the one spec that draws no baseline.
-      - run: pnpm run e2e:showcase:a11y
+          CREATIVO_E2E_SHARD: ${{ matrix.shard }}/4
       # Kept on success too: a flaky pass's trace lives only in this report.
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
-          name: e2e-report
+          name: e2e-report-${{ matrix.shard }}
           path: dist/.playwright/apps/web
           retention-days: 7
+
+  # Every design-system element, scanned by axe on its showcase page in both
+  # themes, dealt across two machines. It starts no emulator. The showcase's
+  # screenshot spec stays a macOS gate; this names the one spec that draws no
+  # baseline.
+  e2e-showcase:
+    needs: plan
+    if: ${{ needs.plan.outputs.e2e_showcase != 'skip' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-workspace
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run e2e:showcase:a11y --shard=${{ matrix.shard }}/2
+
+  # The required check for the two browser suites. It runs whatever became of
+  # them, and passes only when the plan was made and each suite passed on
+  # every machine — or the plan said this change cannot reach it.
+  e2e:
+    needs: [plan, e2e-web, e2e-showcase]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: echo "plan ${{ needs.plan.result }} | e2e-web ${{ needs.e2e-web.result }} (planned ${{ needs.plan.outputs.e2e_web }}) | e2e-showcase ${{ needs.e2e-showcase.result }} (planned ${{ needs.plan.outputs.e2e_showcase }})"
+      - if: ${{ needs.plan.result != 'success' || (needs.e2e-web.result != 'success' && !(needs.e2e-web.result == 'skipped' && needs.plan.outputs.e2e_web == 'skip')) || (needs.e2e-showcase.result != 'success' && !(needs.e2e-showcase.result == 'skipped' && needs.plan.outputs.e2e_showcase == 'skip')) }}
+        run: exit 1
 
   # The Hosting CSP smoke (OR-31's emulator half, P3-RU-31): the production
   # artifact served behind the real headers.

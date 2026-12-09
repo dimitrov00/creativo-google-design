@@ -1193,9 +1193,15 @@ forced (ADR E6, amended 2026-11-19): a new retry flag, a deletion or a raised
 minimum bill goes through, each pinned by `apps/functions/src/main.spec.ts`;
 the index deploy is never forced, so it never drops an index. What follows
 is what it runs and why, and what you do by hand only when it stops. CI (`.github/workflows/ci.yml`) itself has
-no deploy job and names no secret but `GITHUB_TOKEN`. Its jobs run in parallel: `main` runs format, affected
-lint/test/build/typecheck, the static CSP hash check, the icon checks,
-`pnpm audit` and gitleaks (the audit ignores TWO advisories through
+no deploy job and names no secret but `GITHUB_TOKEN`. Its jobs run in parallel, and a `plan` job
+(`tools/verify/ci/ci-plan.mjs`) first deals the affected unit tests across
+machines and leaves out a browser suite the change cannot reach — on a pull
+request only, and never when it cannot place a changed file. `typecheck`
+runs the affected typechecks and `test` the affected unit tests, a bin of
+projects per machine; `main` is the required check over those two and
+`build`; `build` runs format, the affected builds, the static CSP hash
+check, the icon checks, `pnpm audit` and gitleaks (the audit ignores TWO
+advisories through
 `pnpm.auditConfig` in `package.json`. `GHSA-fc5q-39xc-vjpf`, picomatch's
 ReDoS, since 2026-11-17: no fixed picomatch is published, and it reaches
 only the build tools, never the web bundle or the functions' runtime
@@ -1211,10 +1217,12 @@ initial-bundle guard and the functions build with its dependency check;
 `runbook-gates` the runbook's §4 grep gates; `coverage` the ecs-core
 coverage thresholds; `emulators` `pnpm run test:emulator`, then
 `pnpm run verify:p0`, then `pnpm run verify:appcheck` (App Check under
-`ENFORCE` and `MONITOR` on the Functions emulator); `e2e` `pnpm run e2e:web`
+`ENFORCE` and `MONITOR` on the Functions emulator); `e2e-web` `pnpm run e2e:web`
+on four machines, each with its own emulators and a quarter of the suite,
 without the `@screenshot` tests, whose baselines are macOS renders (the
-owner's macOS full gate runs them); `csp-smoke` the emulator CSP smoke
-(`pnpm run verify:csp`).
+owner's macOS full gate runs them); `e2e-showcase` the showcase's
+accessibility scan on two machines; `e2e` the required check over those
+two; `csp-smoke` the emulator CSP smoke (`pnpm run verify:csp`).
 
 This is runbook §3's ordinary order. Its Phase 4a exception (rules after
 functions and hosting, `firestore-runbook.md:265-270`) protects a project

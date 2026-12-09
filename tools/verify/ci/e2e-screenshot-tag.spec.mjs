@@ -1,8 +1,8 @@
 // node --test tools/verify/ci/e2e-screenshot-tag.spec.mjs
 //
 // The CI screenshot switch (audit hardening Phase 3, WS-E — P3-RU-30,
-// P3-DEP-25). The screenshot baselines are macOS renders, so CI's e2e job
-// runs the suite without the `@screenshot`-tagged tests and the owner's
+// P3-DEP-25). The screenshot baselines are macOS renders, so CI's e2e-web
+// job runs the suite without the `@screenshot`-tagged tests and the owner's
 // macOS full gate runs them all. That is only honest while:
 //
 // - every screenshot comparison in apps/web/e2e sits inside a describe
@@ -19,22 +19,25 @@
 // on Playwright's own listing (`--list` loads the specs; it starts no
 // server, no emulator and no browser).
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { dirname, join, relative } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
+import {
+  SCREENSHOT_SWITCH,
+  WEB_CONFIG_PATH,
+  listing as listingWith,
+} from './e2e-listing.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const E2E = join(ROOT, 'apps', 'web', 'e2e');
-const CONFIG_PATH = 'apps/web/playwright.config.mts';
+const CONFIG_PATH = WEB_CONFIG_PATH;
 const CSP_CONFIG_PATH = 'apps/web/playwright.csp.config.mts';
 const read = (path) => readFileSync(join(ROOT, path), 'utf8');
 
 const TAG = '@screenshot';
-const SWITCH = 'CREATIVO_E2E_SCREENSHOTS';
+const SWITCH = SCREENSHOT_SWITCH;
 /** The comparisons that need a baseline image. */
 const COMPARISONS = new Set(['toHaveScreenshot', 'toMatchSnapshot']);
 
@@ -134,78 +137,13 @@ function scan(path) {
 
 const SCANS = tsFilesUnder(E2E).map(scan);
 
-/** The Playwright CLI the workspace pins (`@playwright/test`). */
-const PLAYWRIGHT_CLI = createRequire(import.meta.url).resolve(
-  '@playwright/test/cli',
-);
-
 /**
  * Playwright's own listing of the e2e suite with the switch at `value`
- * (`null`: unset) — `projectName|testId` keys, and which carry the tag. The
- * environment is cleaned of anything that would steer the run: CI, the
- * switch itself and Playwright's own variables (a JSON output file name
- * would take the listing off stdout).
+ * (`null`: unset) — `projectName|testId` keys, and which carry the tag
+ * (e2e-listing.mjs cleans the environment and runs it).
  */
-function listing(value) {
-  const env = { ...process.env };
-  for (const key of Object.keys(env)) {
-    if (key === 'CI' || key === SWITCH || /^(PLAYWRIGHT|PW)_/.test(key)) {
-      delete env[key];
-    }
-  }
-  if (value !== null) env[SWITCH] = value;
-  const run = spawnSync(
-    process.execPath,
-    [
-      PLAYWRIGHT_CLI,
-      'test',
-      '--list',
-      '--reporter=json',
-      '--config',
-      CONFIG_PATH,
-    ],
-    {
-      cwd: ROOT,
-      env,
-      encoding: 'utf8',
-      maxBuffer: 64 * 1024 * 1024,
-      timeout: 120_000,
-    },
-  );
-  // A spec that fails to load exits 1 with its error in the JSON, not on stderr.
-  let report = null;
-  try {
-    report = JSON.parse(run.stdout);
-  } catch {
-    report = null;
-  }
-  const loadErrors = (report?.errors ?? []).map((error) => error.message);
-  assert.equal(
-    run.status,
-    0,
-    `playwright --list exited ${run.status}\n${run.stderr}\n${loadErrors.join('\n')}`,
-  );
-  assert.ok(report, 'playwright --list printed its JSON report');
-  assert.deepEqual(loadErrors, [], 'the specs load');
-  const all = new Set();
-  const tagged = new Set();
-  const taggedFiles = new Set();
-  const walk = (suite) => {
-    for (const spec of suite.specs ?? []) {
-      for (const test of spec.tests) {
-        const key = `${test.projectName}|${spec.id}`;
-        all.add(key);
-        if (spec.tags.includes(TAG.slice(1))) {
-          tagged.add(key);
-          taggedFiles.add(spec.file);
-        }
-      }
-    }
-    for (const child of suite.suites ?? []) walk(child);
-  };
-  for (const suite of report.suites) walk(suite);
-  return { all, tagged, taggedFiles };
-}
+const listing = (value) =>
+  listingWith(value === null ? {} : { [SWITCH]: value }, TAG.slice(1));
 
 describe('the e2e screenshot tag', () => {
   it('puts every screenshot comparison inside a describe tagged @screenshot, inside a test', () => {

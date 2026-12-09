@@ -23,6 +23,30 @@ const PHONE = { width: 390, height: 844 };
 const TABLET = { width: 768, height: 1024 };
 
 /**
+ * One machine's share of the suite. CI's `e2e-web` job deals the suite
+ * across four machines (`CREATIVO_E2E_SHARD=2/4`), each with its own
+ * emulators, the one worker and the retries below: the policy is the same,
+ * only the queue is shorter. Unset, the whole suite runs — every local run.
+ *
+ * The switch is closed: anything but `<n>/<total>` with 1 ≤ n ≤ total stops
+ * the run. A typo must never read as "the whole suite" on every machine, nor
+ * as a share that holds no test.
+ */
+function shardFromEnv(): { current: number; total: number } | null {
+  const value = process.env['CREATIVO_E2E_SHARD'];
+  if (value === undefined) return null;
+  const match = /^([1-9]\d*)\/([1-9]\d*)$/.exec(value);
+  const current = Number(match?.[1]);
+  const total = Number(match?.[2]);
+  if (match === null || current > total) {
+    throw new Error(
+      `CREATIVO_E2E_SHARD is "<n>/<total>" with 1 ≤ n ≤ total; got "${value}"`,
+    );
+  }
+  return { current, total };
+}
+
+/**
  * App-shell smoke suite (blueprint §8 Phase 5 exit gate) — run against
  * Firebase emulators via `pnpm run e2e:web` (wraps `firebase
  * emulators:exec`, mirroring the root `test:emulator` script). Uses the
@@ -42,7 +66,7 @@ export default defineConfig({
   // is ours to read, not the CLI's.
   retries: process.env['CI'] ? 2 : 0,
   // The screenshot baselines are macOS renders (`*-chromium-darwin.png`),
-  // so the owner's macOS full gate is the screenshot gate. CI's e2e job
+  // so the owner's macOS full gate is the screenshot gate. CI's e2e-web job
   // alone sets the switch below to `skip` and runs everything else; the
   // switch is closed — any other value, or none, runs every test, the
   // `@screenshot`-tagged describes included (P3-RU-30).
@@ -50,6 +74,7 @@ export default defineConfig({
     process.env['CREATIVO_E2E_SCREENSHOTS'] === 'skip'
       ? /@screenshot/
       : undefined,
+  shard: shardFromEnv(),
   use: {
     baseURL,
     // Every attempt records; a FAILED attempt keeps its trace, and so does

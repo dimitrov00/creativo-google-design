@@ -8,6 +8,11 @@
 // every command of the full gate (HANDOFF §4) runs exactly once, in the job
 // the plan gives it; and no step updates or ignores a snapshot, deploys,
 // reaches gcloud, runs the production preflight or swallows a failure.
+//
+// And the shape that keeps a run short without letting anything through:
+// the names the ruleset requires are all jobs here; every other job is stood
+// for by a gate among them; a job is left out only on the plan's exact word
+// `skip`; and a gate passes only on what its jobs really did.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -41,8 +46,12 @@ function job(name) {
   return JOBS.get(name);
 }
 
-/** The jobs the plan's CI shape names (P3-L-15); `main` keeps its name. */
-const JOB_NAMES = [
+/**
+ * The checks the ruleset on `main` requires by name (P3-L-15; listed in
+ * docs/architecture/CURRENT-STATE.md): renaming one means changing the
+ * ruleset in the same change.
+ */
+const REQUIRED = [
   'main',
   'static',
   'runbook-gates',
@@ -51,6 +60,25 @@ const JOB_NAMES = [
   'e2e',
   'csp-smoke',
 ];
+
+/**
+ * The two required checks that are gates, and the jobs each stands for. A
+ * gate runs nothing of its own: it reads what became of its jobs.
+ */
+const GATES = new Map([
+  ['main', ['plan', 'build', 'typecheck', 'test']],
+  ['e2e', ['plan', 'e2e-web', 'e2e-showcase']],
+]);
+
+/** The jobs the plan may leave out, and the output that says so. */
+const PLANNED = new Map([
+  ['test', 'tests'],
+  ['e2e-web', 'e2e_web'],
+  ['e2e-showcase', 'e2e_showcase'],
+]);
+
+/** Every job of the workflow. */
+const JOB_NAMES = [...new Set([...REQUIRED, ...[...GATES.values()].flat()])];
 
 /** The full gate's commands this workflow runs, and the job each runs in. */
 const GATE = [
@@ -66,25 +94,26 @@ const GATE = [
   ['lint:styles', 'static'],
   ['verify:bundle', 'static'],
   ['check-functions-deps.mjs', 'static'],
-  ['ui:docs:check', 'main'],
-  ['showcase:code:check', 'main'],
-  ['showcase:tokens:check', 'main'],
+  ['ui:docs:check', 'build'],
+  ['showcase:code:check', 'build'],
+  ['showcase:tokens:check', 'build'],
   ['--coverage', 'coverage'],
   ['verify-tools:runbook-gates', 'runbook-gates'],
   ['test:emulator', 'emulators'],
   ['verify:p0', 'emulators'],
   // security hardening S-DEP-14: the App Check journey, after verify:p0.
   ['verify:appcheck', 'emulators'],
-  ['e2e:web', 'e2e'],
-  ['e2e:showcase:a11y', 'e2e'],
+  ['e2e:web', 'e2e-web'],
+  ['e2e:showcase:a11y', 'e2e-showcase'],
   ['verify:csp', 'csp-smoke'],
 ];
 
 /** The jobs that start the emulators: JDK 21 and the jar cache. */
-const EMULATOR_JOBS = ['emulators', 'e2e', 'csp-smoke'];
+const EMULATOR_JOBS = ['emulators', 'e2e-web', 'csp-smoke'];
 /** The jobs that drive a browser. */
 const BROWSER_JOBS = [
-  ['e2e', 'pnpm run e2e:web'],
+  ['e2e-web', 'pnpm run e2e:web'],
+  ['e2e-showcase', 'pnpm run e2e:showcase:a11y --shard=${{ matrix.shard }}/2'],
   ['csp-smoke', 'pnpm run verify:csp'],
 ];
 
@@ -115,8 +144,120 @@ describe('the CI workflow', () => {
     );
   });
 
-  it('has exactly the plan’s jobs, `main` among them', () => {
+  it('has exactly its jobs, every name the ruleset requires among them', () => {
     assert.deepEqual([...JOBS.keys()].sort(), [...JOB_NAMES].sort());
+    for (const name of REQUIRED) job(name);
+    const listed = /Required CI jobs on `main`: ([^.]+)\./.exec(
+      read('docs/architecture/CURRENT-STATE.md'),
+    );
+    assert.ok(listed, 'CURRENT-STATE.md lists the required jobs');
+    assert.deepEqual(
+      [...listed[1].matchAll(/`([a-z0-9-]+)`/g)].map((match) => match[1]),
+      REQUIRED,
+      'the list here is the documented one',
+    );
+  });
+
+  it('stands a required gate over every job the ruleset does not name', () => {
+    const stoodFor = new Set([...GATES.values()].flat());
+    for (const name of JOB_NAMES) {
+      assert.ok(
+        REQUIRED.includes(name) || stoodFor.has(name),
+        `${name} is required, or a gate stands for it`,
+      );
+    }
+    for (const gate of GATES.keys()) {
+      assert.ok(REQUIRED.includes(gate), `${gate} is a required check`);
+    }
+  });
+
+  it('makes a gate run whatever became of its jobs, and pass only on what they did', () => {
+    for (const [gate, needs] of GATES) {
+      const body = job(gate);
+      assert.match(
+        body,
+        new RegExp(`^ {4}needs: \\[${needs.join(', ')}\\]\\s*$`, 'm'),
+        `${gate} needs ${needs.join(', ')}`,
+      );
+      // Not `!cancelled()`: a gate that is itself skipped reports success.
+      assert.match(body, /^ {4}if: \$\{\{ always\(\) \}\}\s*$/m, gate);
+      assert.deepEqual(usesOf(body), [], `${gate} uses no action`);
+      const runs = runsOf(body);
+      assert.equal(runs.length, 2, `${gate} prints, then judges`);
+      assert.match(runs[0], /^echo "/);
+      assert.equal(runs[1], 'exit 1');
+
+      const judged = /^ {6}- if: \$\{\{ (.+) \}\}\n {8}run: exit 1\s*$/m.exec(
+        body,
+      );
+      assert.ok(judged, `${gate} fails on one condition`);
+      const clauses = needs.map((name) => {
+        const result = `needs.${name}.result`;
+        const output = PLANNED.get(name);
+        return output === undefined
+          ? `${result} != 'success'`
+          : `(${result} != 'success' && !(${result} == 'skipped' && needs.plan.outputs.${output} == 'skip'))`;
+      });
+      assert.equal(judged[1], clauses.join(' || '), `${gate}'s condition`);
+    }
+  });
+
+  it('leaves a job out only on the plan’s exact word, and only the planned jobs', () => {
+    const conditional = [...JOBS]
+      .filter(([, body]) => /^ {4}if: /m.test(body))
+      .map(([name]) => name)
+      .filter((name) => !GATES.has(name));
+    assert.deepEqual(conditional.sort(), [...PLANNED.keys()].sort());
+    const plan = job('plan');
+    for (const [name, output] of PLANNED) {
+      const body = job(name);
+      assert.match(body, /^ {4}needs: plan\s*$/m, `${name} waits for the plan`);
+      assert.match(
+        body,
+        new RegExp(
+          `^ {4}if: \\$\\{\\{ needs\\.plan\\.outputs\\.${output} != 'skip' \\}\\}\\s*$`,
+          'm',
+        ),
+        `${name} runs unless the plan says skip`,
+      );
+      assert.match(
+        plan,
+        new RegExp(
+          `^ {6}${output}: \\$\\{\\{ steps\\.plan\\.outputs\\.${output} \\}\\}\\s*$`,
+          'm',
+        ),
+        `the plan hands on ${output}`,
+      );
+    }
+    // No step-level escape either: a step condition names a run's state only.
+    for (const line of CODE.split('\n')) {
+      const step = /^ {6,}(?:- )?if: (.+)$/.exec(line);
+      if (!step || /^ {6}- if: \$\{\{ needs\./.test(line)) continue;
+      assert.match(step[1], /^(failure\(\)|\$\{\{ !cancelled\(\) \}\})$/, line);
+    }
+  });
+
+  it('plans from Nx’s affected range, and deals the unit tests the plan binned', () => {
+    const plan = job('plan');
+    assert.match(plan, /uses: nrwl\/nx-set-shas@v\d+\s*$/m);
+    assert.deepEqual(runsOf(plan), ['node tools/verify/ci/plan-ci.mjs']);
+    assert.match(plan, /^ {6}- id: plan\s*$/m);
+    assert.match(
+      plan,
+      /^ {6}test_bins: \$\{\{ steps\.plan\.outputs\.test_bins \}\}\s*$/m,
+    );
+
+    const test = job('test');
+    assert.match(
+      test,
+      /^ {8}include: \$\{\{ fromJSON\(needs\.plan\.outputs\.test_bins\) \}\}\s*$/m,
+    );
+    assert.match(test, /^ {6}fail-fast: false\s*$/m);
+    // The bin reaches the shell as a variable, never as text in the line.
+    assert.deepEqual(runsOf(test), [
+      'pnpm exec nx run-many -t test --projects="$PROJECTS"',
+    ]);
+    assert.match(test, /^ {10}PROJECTS: \$\{\{ matrix\.projects \}\}\s*$/m);
   });
 
   it('bounds every job in time', () => {
@@ -209,33 +350,52 @@ describe('the CI workflow', () => {
     );
   });
 
-  it('keeps main’s affected run, with typecheck, and the static CSP gate', () => {
-    const main = runsOf(job('main'));
+  it('keeps the affected run — test, build and typecheck, each on its own machines — and the static CSP gate', () => {
+    // P3-RU-32: affected test, build and typecheck; lint runs whole in static.
+    const build = runsOf(job('build'));
     assert.ok(
-      main.includes(
-        'pnpm exec nx affected -t test build typecheck --base=$NX_BASE --head=$NX_HEAD',
+      build.includes(
+        'pnpm exec nx affected -t build --base=$NX_BASE --head=$NX_HEAD',
       ),
-      'affected test build typecheck (P3-RU-32; lint runs whole in static)',
     );
-    assert.ok(main.includes('node tools/verify/csp/check-csp.mjs'));
-    assert.match(job('main'), /uses: nrwl\/nx-set-shas@v\d+\s*$/m);
-    assert.match(job('main'), /uses: gitleaks\/gitleaks-action@v\d+\s*$/m);
+    assert.ok(
+      build.includes(
+        'pnpm exec nx format:check --base=$NX_BASE --head=$NX_HEAD',
+      ),
+    );
+    assert.ok(build.includes('node tools/verify/csp/check-csp.mjs'));
+    assert.ok(
+      build.indexOf('node tools/verify/csp/check-csp.mjs') >
+        build.indexOf('pnpm exec nx build web'),
+      'the CSP gate reads the build before it',
+    );
+    assert.match(job('build'), /uses: gitleaks\/gitleaks-action@v\d+\s*$/m);
+    assert.deepEqual(runsOf(job('typecheck')), [
+      'pnpm exec nx affected -t typecheck --base=$NX_BASE --head=$NX_HEAD --parallel=4',
+    ]);
+    // The two that ask Nx for the affected range have it set, on full history.
+    for (const name of ['plan', 'build', 'typecheck']) {
+      assert.match(job(name), /uses: nrwl\/nx-set-shas@v\d+\s*$/m, name);
+      assert.match(job(name), /^ {10}fetch-depth: 0\s*$/m, name);
+      assert.match(job(name), /^ {6}actions: read\s*$/m, name);
+    }
+    assert.equal(occurrences(CODE, 'nx affected'), 2);
   });
 
-  it('runs every check of `pnpm ui:check` as a step of `main`, so the one local command and CI cannot drift', () => {
+  it('runs every check of `pnpm ui:check` as a step of `build`, so the one local command and CI cannot drift', () => {
     const checks = JSON.parse(read('package.json'))
       .scripts['ui:check'].split('&&')
       .map((part) => part.trim());
-    const main = runsOf(job('main'));
+    const build = runsOf(job('build'));
     assert.ok(checks.length >= 3, 'ui:check runs the generated-file checks');
     for (const check of checks) {
       assert.match(check, /^pnpm [a-z:]+:check$/, `${check} is one check`);
-      assert.ok(main.includes(check), `main runs \`${check}\``);
+      assert.ok(build.includes(check), `build runs \`${check}\``);
     }
   });
 
-  it('sets up every other job through the shared action, after its checkout', () => {
-    for (const name of JOB_NAMES.filter((jobName) => jobName !== 'main')) {
+  it('sets up every job that runs something through the shared action, after its checkout', () => {
+    for (const name of JOB_NAMES.filter((jobName) => !GATES.has(jobName))) {
       const uses = usesOf(job(name));
       assert.match(
         uses[0],
@@ -281,8 +441,8 @@ describe('the CI workflow', () => {
     }
   });
 
-  it('sets the screenshot switch in the e2e job only, to skip', () => {
+  it('sets the screenshot switch in the e2e-web job only, to skip', () => {
     assert.equal(occurrences(WORKFLOW, 'CREATIVO_E2E_SCREENSHOTS'), 1);
-    assert.match(job('e2e'), /^\s+CREATIVO_E2E_SCREENSHOTS: skip\s*$/m);
+    assert.match(job('e2e-web'), /^\s+CREATIVO_E2E_SCREENSHOTS: skip\s*$/m);
   });
 });
