@@ -1,6 +1,5 @@
 /// <reference types='vitest' />
 import { defineConfig } from 'vite';
-import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 
 /**
  * Emulator-backed integration suite for the FUNCTIONS side — Admin SDK
@@ -17,9 +16,12 @@ import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
  * seed.
  */
 export default defineConfig(() => ({
+  resolve: {
+    tsconfigPaths: true,
+  },
   root: __dirname,
   cacheDir: '../../node_modules/.vite/apps/functions-integration',
-  plugins: [nxViteTsPaths()],
+  plugins: [],
   test: {
     name: 'functions-integration',
     watch: false,

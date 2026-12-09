@@ -1,11 +1,13 @@
 /// <reference types='vitest' />
 import { defineConfig } from 'vite';
-import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 
 export default defineConfig(() => ({
+  resolve: {
+    tsconfigPaths: true,
+  },
   root: import.meta.dirname,
   cacheDir: '../../node_modules/.vite/apps/functions',
-  plugins: [nxViteTsPaths()],
+  plugins: [],
   test: {
     name: 'functions',
     watch: false,
