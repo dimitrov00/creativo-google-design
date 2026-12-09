@@ -6,7 +6,6 @@ import {
   input,
   output,
 } from '@angular/core';
-import { TranslocoDirective } from '@jsverse/transloco';
 import type { Role } from '@core/components';
 import type { UserId } from '@core/primitives';
 import { RoleAssignmentSystem, TeamRosterSystem } from '@core/systems';
@@ -46,7 +45,7 @@ export type BarberAccountPick = {
  */
 @Component({
   selector: 'lib-team-barber-account-sheet',
-  imports: [AccountPickSheet, TranslocoDirective],
+  imports: [AccountPickSheet],
   providers: [AccountLookupStore],
   template: `
     @if (wording.barberAccountWords(); as words) {

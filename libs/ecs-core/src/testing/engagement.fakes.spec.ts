@@ -17,9 +17,10 @@ import { RepositoryError, StreakPublishError } from '@core/errors';
 import { Collections, Subcollections } from '@core/entities';
 import {
   GATEWAY_ADMIN,
+  memoryStreakDefinitionPorts,
   memoryStreakPublishGatewayPorts,
-} from './streak-publish-gateway.double';
-import { memoryStreakDefinitionPorts, memoryStreakWorld } from './port-doubles';
+  memoryStreakWorld,
+} from './engagement.fakes';
 import {
   streakDefinitionFixture,
   streakDefinitionVersionFixture,

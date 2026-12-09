@@ -133,65 +133,80 @@ import {
   utcMs,
 } from './test-support';
 import {
-  fixedOtpCryptoPorts,
-  fixedTenantPorts,
-  memoryAppointmentPhotoPorts,
-  memoryAppointmentReadPorts,
-  memoryAuditReadPorts,
-  memoryAuthAdminPorts,
-  memoryAuthUserLookupPorts,
-  memoryCatalogReadPorts,
-  memoryClientJournalPorts,
-  memoryClientStatsReadPorts,
-  memoryClockPorts,
-  memoryCouponVoucherPorts,
-  memoryCourseReadPorts,
-  memoryCourseWritePorts,
-  memoryCustomerPorts,
   memoryCustomerSearchPorts,
+  memoryProfilePorts,
+  memoryUserSearchPorts,
+} from './accounts.fakes';
+import { memoryAuditReadPorts } from './audit-read.fakes';
+import {
+  memoryAuthSessionPorts,
+  memoryOtpChallengePorts,
+  type OtpChallengeCall,
+} from './auth.fakes';
+import {
+  memoryCatalogReadPorts,
   memoryDefaultLocationPorts,
-  memoryIdPorts,
-  memoryIdentityWorld,
-  memoryInboxPorts,
   memoryLocationLoadPorts,
+} from './catalog.fakes';
+import {
+  memoryClientJournalPorts,
+  memoryCouponVoucherPorts,
   memoryLoyaltyAccountReadPorts,
   memoryLoyaltyCatalogReadPorts,
   memoryLoyaltyWorld,
+  memoryStreakDefinitionPorts,
+  memoryStreakWorld,
+} from './engagement.fakes';
+import { memoryFlagsPorts } from './flags.fakes';
+import {
+  fixedOtpCryptoPorts,
+  fixedTenantPorts,
+  memoryAuthAdminPorts,
+  memoryAuthUserLookupPorts,
+  memoryCustomerPorts,
+  memoryIdentityWorld,
   memoryOtpStorePorts,
+  memoryUserLookupPorts,
+  recordingOtpDeliveryPorts,
+} from './identity.fakes';
+import { memoryAvatarPorts, memoryMediaResolvePorts } from './media.fakes';
+import { memoryAppointmentPhotoPorts } from './notes-photos.fakes';
+import { memoryInboxPorts } from './notifications.fakes';
+import {
   memoryCourseBodyReadPorts,
   memoryCourseBodyWritePorts,
+  memoryCourseReadPorts,
+  memoryCourseWritePorts,
   memoryPositionBodyReadPorts,
   memoryPositionBodyWritePorts,
   memoryPositionReadPorts,
   memoryPositionWritePorts,
-  memoryShopEventBodyReadPorts,
-  memoryShopEventBodyWritePorts,
-  memoryProfilePorts,
   memoryProgramsPorts,
   memoryProgramsWorld,
-  memoryScheduleExceptionPorts,
-  memorySchedulingReadPorts,
+  memoryShopEventBodyReadPorts,
+  memoryShopEventBodyWritePorts,
   memoryShopEventReadPorts,
   memoryShopEventWritePorts,
-  memoryStreakDefinitionPorts,
-  memoryStreakWorld,
-  memoryUserLookupPorts,
-  memoryUserSearchPorts,
+} from './programs.fakes';
+import {
+  type GatewayCall,
+  memoryAppointmentReadPorts,
+  memoryClientStatsReadPorts,
+  memoryScheduleExceptionPorts,
+  memorySchedulingReadPorts,
   memoryWaitlistReadPorts,
-  recordingClientIssuePorts,
-  recordingOtpDeliveryPorts,
+  scriptedGatewayPorts,
+} from './scheduling.fakes';
+import { recordingClientIssuePorts } from './telemetry.fakes';
+import {
+  immediateTimerPorts,
+  memoryClockPorts,
+  memoryIdPorts,
+} from './tx.fakes';
+import {
   scriptedVisitEditWritePorts,
   type VisitEditWriteCall,
-  type GatewayCall,
-  type OtpChallengeCall,
-  immediateTimerPorts,
-  memoryAuthSessionPorts,
-  memoryAvatarPorts,
-  memoryFlagsPorts,
-  memoryMediaResolvePorts,
-  memoryOtpChallengePorts,
-  scriptedGatewayPorts,
-} from './port-doubles';
+} from './visit-edit.fakes';
 import {
   FIXTURE_OTP_CODE,
   FIXTURE_OTP_SALT,
