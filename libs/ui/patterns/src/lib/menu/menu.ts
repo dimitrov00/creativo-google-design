@@ -257,6 +257,8 @@ const SHEET_SURFACE_SELECTOR = '.ui-sheet__surface';
  * @uiAliases popover, context menu, action menu, overflow menu, dropdown menu
  * @uiNotThis Choosing one value of a field is `ui-choice-menu`; a yes or no
  *   question is `ui-alert`.
+ * @uiSlot default The surface's content: `[uiMenuItem]` commands, or anything else under `uiRole="dialog"`.
+ * @uiCssVar --ui-menu-min-width The width the surface is placed at, for content that states its own (a month grid), set on the `ui-menu` host.
  */
 @Component({
   selector: 'ui-menu',
@@ -298,9 +300,13 @@ export class UiMenu {
   private readonly hostRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
 
+  /** Whether the surface is open. The consumer owns it: set it from the
+   *  trigger's press and clear it on `uiDismissed`. */
   readonly uiPresented = input(false);
   /** `automatic` flips above the trigger when the surface wouldn't fit below. */
   readonly uiPlacement = input<'automatic' | MenuSide>('automatic');
+  /** Which edge of the surface lines up with the trigger: its leading
+   *  edge, its trailing edge or its centre. */
   readonly uiAlignment = input<UiMenuAlignment>('leading');
   /** Accessible name for the menu itself — describe the thing being acted on. */
   readonly uiLabel = input('');
@@ -313,6 +319,8 @@ export class UiMenu {
   readonly uiAnchor = input<UiMenuAnchor | null>(null);
   /** `small`: compact command rows under a fine pointer. */
   readonly uiControlSize = input<UiMenuControlSize>('regular');
+  /** The menu asks to close: an item was chosen, Escape, a press outside
+   *  or focus leaving the surface. */
   readonly uiDismissed = output<void>();
   /** The surface's id — what a field's `aria-controls` names. */
   readonly surfaceId = `ui-menu-surface-${nextSurfaceId++}`;

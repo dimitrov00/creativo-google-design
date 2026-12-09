@@ -1,7 +1,3 @@
-:host {
-  display: block;
-}
-
 /* A SHEET'S BODY: on the sheet's own gutter (`--modal-sheet-safe`), its
    parts 24 apart, and clear of the docked action bar at scroll end. The
    block is `modal-sheet-page`, never `modal-sheet`: the shell's own classes

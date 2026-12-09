@@ -1,4 +1,8 @@
 import type { UiIconName } from '@creativo/ui/icons';
+import {
+  ELEMENT_PAGE_INDEX,
+  type ElementPageSlug,
+} from './element-pages.index.generated';
 
 /**
  * The showcase's table of contents: every page it has, in reading order.
@@ -129,6 +133,18 @@ const control = (
   icon: PAGE_ICONS[slug],
   path: `/controls/${slug}`,
   elements,
+});
+
+/**
+ * A page written from a docs file beside its element (`pnpm ui:docs`): its
+ * name, path and elements are the docs file's, so the row says only where
+ * in the reading order the page stands.
+ */
+const docs = (slug: ElementPageSlug): CatalogEntry => ({
+  name: ELEMENT_PAGE_INDEX[slug].title,
+  icon: PAGE_ICONS[slug],
+  path: ELEMENT_PAGE_INDEX[slug].path,
+  elements: ELEMENT_PAGE_INDEX[slug].elements,
 });
 
 export const CATALOG: readonly CatalogGroup[] = [
@@ -404,8 +420,8 @@ export const CATALOG: readonly CatalogGroup[] = [
     lede: 'Everything that is pressed to do something, and the bars and menus that hold it.',
     components: true,
     entries: [
-      control('button', 'Button', 'uiButton'),
-      control('menu', 'Menu', 'ui-menu'),
+      docs('button'),
+      docs('menu'),
       control('quick-actions', 'Quick actions', 'ui-quick-actions'),
       control('toolbar', 'Toolbar', 'ui-toolbar'),
       control('page-action-bar', 'Page action bar', 'ui-page-action-bar'),
@@ -438,13 +454,7 @@ export const CATALOG: readonly CatalogGroup[] = [
       control('notice', 'Notice', 'ui-notice'),
       control('alert', 'Alert', 'ui-alert'),
       control('toast', 'Toast', 'ui-toast', 'ui-reference'),
-      control(
-        'modal-sheet',
-        'Modal sheet',
-        'ui-modal-sheet',
-        'ui-sheet-header',
-        'ui-sheet-action-bar',
-      ),
+      docs('modal-sheet'),
       control('detail-sheet', 'Detail sheet', 'ui-detail-sheet'),
       control('detent-sheet', 'Detent sheet', 'ui-detent-sheet'),
     ],

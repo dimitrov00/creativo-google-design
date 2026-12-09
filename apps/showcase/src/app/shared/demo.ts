@@ -30,8 +30,9 @@ const VIEWS: readonly UiSegment[] = [
  * wider than it and hold an anchored popover the scroll box would clip.
  *
  * Every demo offers «Preview | Code». The code is the demo's own markup,
- * read out of the page's template by `pnpm showcase:code`, so nobody writes
- * a snippet and none can drift; `scCode` overrides it for the rare demo
+ * read out of the page's template (or, on a page written from a docs file,
+ * out of the example's) by `pnpm showcase:code`, so nobody writes a snippet
+ * and none can drift; `scCode` overrides it for the rare demo
  * whose markup is not what a reader should copy. The preview is hidden, not
  * destroyed, while the code is read: a demo keeps its state.
  */
@@ -123,6 +124,11 @@ const VIEWS: readonly UiSegment[] = [
 })
 export class ScDemo implements OnInit {
   readonly scTitle = input.required<string>();
+  /**
+   * The fragment, when it is not the title's: a page written from a docs
+   * file names each example, and the name outlives a reworded title.
+   */
+  readonly scAnchor = input<string | null>(null);
   readonly scTone = input<'default' | 'media'>('default');
   /**
    * `scroll` (the default): wide content scrolls inside the canvas.
@@ -134,7 +140,9 @@ export class ScDemo implements OnInit {
 
   protected readonly views = VIEWS;
   protected readonly view = signal<'preview' | 'code'>('preview');
-  protected readonly anchor = computed(() => anchorOf(this.scTitle()));
+  protected readonly anchor = computed(
+    () => this.scAnchor() ?? anchorOf(this.scTitle()),
+  );
 
   private readonly sources = inject(DemoSources);
   private readonly language = inject(SampleLanguage);

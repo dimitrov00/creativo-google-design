@@ -30,6 +30,7 @@
       "@creativo/ui/controls/rich-text-editor": [
         "./libs/ui/controls/src/rich-text-editor.ts"
       ],
+      "@creativo/ui/docs": ["./libs/ui/docs/src/index.ts"],
       "@creativo/ui/layout": ["./libs/ui/layout/src/index.ts"],
       "@creativo/ui/patterns": ["./libs/ui/patterns/src/index.ts"],
       "@creativo/ui/wall-clock": ["./libs/ui/wall-clock/src/index.ts"],
@@ -154,6 +155,7 @@
       "@creativo/ui/icons": ["./libs/ui/icons/src/index.ts"],
       "@creativo/config/feature-flags": ["./config/feature-flags.json"],
       "@showcase/catalog/*": ["./apps/showcase/src/app/catalog/*"],
+      "@showcase/examples/*": ["./apps/showcase/src/app/examples/*"],
       "@showcase/shared/*": ["./apps/showcase/src/app/shared/*"],
       "@core/primitives": ["./libs/ecs-core/src/primitives/index.ts"],
       "@core/errors": ["./libs/ecs-core/src/errors/index.ts"],

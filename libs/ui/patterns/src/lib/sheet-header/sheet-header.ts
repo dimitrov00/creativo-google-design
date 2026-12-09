@@ -93,6 +93,9 @@ const LARGE_TITLE_SELECTOR = '[uisheetlargetitle]';
  *   title, grabber
  * @uiNotThis The large title in the content, with the lines under it, is
  *   `ui-sheet-headline`; a plain bar of controls is `ui-toolbar`.
+ * @uiSlot [uiLeading] A control at the bar's leading edge: a back button.
+ * @uiSlot [uiTitle] The compact title, centred in the bar, which lands when the large title scrolls under it.
+ * @uiSlot [uiTrailing] The actions at the bar's trailing edge: a close control.
  */
 @Component({
   selector: 'ui-sheet-header',

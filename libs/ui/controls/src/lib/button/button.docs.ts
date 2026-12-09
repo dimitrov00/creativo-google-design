@@ -1,0 +1,92 @@
+import type { ElementPageDocs } from '@creativo/ui/docs';
+
+export const DOCS: ElementPageDocs = {
+  path: '/controls/button',
+  title: 'Button',
+  elements: ['uiButton'],
+  overview:
+    'It renders on native `button[uiButton]` / `a[uiButton]` elements, so focus, keyboard and disabled semantics come for free.',
+  anatomy: {
+    example: 'anatomy',
+    parts: [
+      {
+        target: 'ui-icon',
+        label: 'Glyph',
+        note: 'Optional. A ui-icon takes the label’s size and ink.',
+      },
+      {
+        target: '.button__label',
+        label: 'Label',
+        note: 'A short verb phrase. With uiSpread it clusters at the leading edge.',
+      },
+      {
+        target: 'button',
+        label: 'Container',
+        note: 'The capsule: the fill, the tap target and the state layer.',
+        below: true,
+        at: 0.85,
+      },
+    ],
+    heightOf: ['button'],
+  },
+  practices: [
+    {
+      rule: 'Let the button draw its own spinner.',
+      reason:
+        '`uiLoading` turns the button’s own ring in the label’s place, in the button’s ink and at the label’s width, and announces it through `aria-busy`. There is nothing to compose.',
+    },
+    {
+      rule: 'Ask for a size, never a height.',
+      reason:
+        '`uiControlSize` is the 36 / 44 / 52 ladder every control shares.',
+    },
+    {
+      rule: 'Leave the capsule alone.',
+      reason:
+        'Capsule is the default border shape; `roundedRectangle` is the one you ask for.',
+    },
+    {
+      rule: 'Disable with the native attribute.',
+      reason:
+        'A `button[uiButton]` is a native button, so `disabled`, focus and the keyboard come with it.',
+    },
+  ],
+  doDont: {
+    do: 'Bind uiLoading and keep the label.',
+    doExample: 'do-loading',
+    dont: 'Compose a progress view into the label.',
+    dontExample: 'dont-composed-spinner',
+  },
+  examples: [
+    {
+      id: 'usage',
+      title: 'Usage',
+      about: 'A native `button` or `a` wearing `uiButton`.',
+    },
+    {
+      id: 'styles-and-sizes',
+      title: 'Styles and sizes',
+      about:
+        'Every `uiButtonStyle` across the 36 / 44 / 52 ladder. The last row composes `uiRole="destructive"` exactly like `Button(role: .destructive)`. `glass` lives on the media canvas below.',
+    },
+    {
+      id: 'glass-and-on-media',
+      title: 'Glass and on media',
+      about:
+        '`uiButtonStyle="glass"` is iOS 26 Liquid Glass chrome over media. `uiOnMedia` is the white-on-media prominent pill. Glass also composes on a `uiMaterial` panel.',
+      onMedia: true,
+    },
+    {
+      id: 'states-and-shape',
+      title: 'States and shape',
+      about:
+        '`uiLoading` turns the button’s own ring in the label’s place, in the button’s ink and at the label’s width, and announces it through `aria-busy`, so there is nothing to compose. Disabled is the native attribute. `uiButtonBorderShape` matches `.buttonBorderShape(_:)`: capsule is the default, so `roundedRectangle` is the one you ask for.',
+    },
+    {
+      id: 'icon-only-and-spread',
+      title: 'Icon only and spread',
+      about:
+        '`uiIconOnly` matches `.labelStyle(.iconOnly)`: a square glyph box at the exact size tier. `uiSpread` is the sheet call-to-action row: leading content clustered, trailing glyph at the far edge. Its width comes from composing `uiFrameMaxWidth="infinity"`.',
+    },
+  ],
+};

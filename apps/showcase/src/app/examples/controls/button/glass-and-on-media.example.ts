@@ -1,0 +1,95 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import type { UiControlSize } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/controls';
+import { UiStack } from '@creativo/ui/layout';
+import {
+  UiMaterialDirective,
+  UiPaddingDirective,
+  UiRadiusDirective,
+} from '@creativo/ui/modifiers';
+import { ScFigure, ScFigures } from '@showcase/shared/figure';
+
+@Component({
+  selector: 'sc-ex-button-glass-and-on-media',
+  imports: [
+    ScFigure,
+    ScFigures,
+    UiButton,
+    UiMaterialDirective,
+    UiPaddingDirective,
+    UiRadiusDirective,
+    UiStack,
+  ],
+  template: `
+    <sc-figures>
+      @for (size of sizes; track size) {
+        <sc-figure
+          scTone="media"
+          [scCaption]="'Glass, ' + size"
+          [scCode]="
+            'uiButtonStyle=&quot;glass&quot; uiControlSize=&quot;' +
+            size +
+            '&quot;'
+          "
+        >
+          <button
+            uiButton
+            uiButtonStyle="glass"
+            [uiControlSize]="size"
+            type="button"
+          >
+            Watch reel
+          </button>
+        </sc-figure>
+      }
+      <sc-figure
+        scTone="media"
+        scCaption="Prominent on media"
+        scCode='[uiOnMedia]="true"'
+      >
+        <button
+          uiButton
+          uiButtonStyle="borderedProminent"
+          [uiOnMedia]="true"
+          type="button"
+        >
+          Book now
+        </button>
+      </sc-figure>
+      <sc-figure
+        scTone="media"
+        scCaption="Glass on a material"
+        scCode='uiMaterial="thick"'
+      >
+        <div uiMaterial="thick" uiRadius="prominent" uiPadding="compact">
+          <ui-stack
+            uiAxis="horizontal"
+            uiSpacing="compact"
+            uiAlignment="center"
+          >
+            <button
+              uiButton
+              uiButtonStyle="glass"
+              uiControlSize="small"
+              type="button"
+            >
+              Share
+            </button>
+            <button
+              uiButton
+              uiButtonStyle="glass"
+              uiControlSize="small"
+              type="button"
+            >
+              Save
+            </button>
+          </ui-stack>
+        </div>
+      </sc-figure>
+    </sc-figures>
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ButtonGlassAndOnMediaExample {
+  protected readonly sizes: UiControlSize[] = ['small', 'regular', 'large'];
+}

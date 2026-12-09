@@ -7,6 +7,8 @@ import {
   collect,
   dedent,
   demosOf,
+  exampleSource,
+  exampleSources,
   render,
   routeOf,
   tidy,
@@ -100,8 +102,32 @@ describe('build-demo-sources', () => {
   });
 });
 
+describe('build-demo-sources: the examples of a page written from a docs file', () => {
+  it("reads an example's markup off its inline template, less the captions", () => {
+    expect(
+      exampleSource(`
+    <sc-figures class="grid">
+      <sc-figure scCaption="Bordered">
+        <button uiButton>Book</button>
+      </sc-figure>
+    </sc-figures>
+    <p scCaption scLive>pressed: {{ count() }}</p>
+  `),
+    ).toBe('<button uiButton>Book</button>');
+  });
+
+  it('keys each example by its page path and its id', async () => {
+    const sources = await exampleSources();
+    expect(Object.keys(sources).length).toBeGreaterThanOrEqual(18);
+    expect(sources['/controls/button#usage']).toContain('uiButton');
+    for (const key of Object.keys(sources)) {
+      expect(key).toMatch(/^\/[a-z0-9-]+\/[a-z0-9-]+#[a-z0-9-]+$/);
+    }
+  });
+});
+
 describe('the committed demo sources', () => {
-  it('are up to date with the page templates', async () => {
+  it('are up to date with the page templates and the examples', async () => {
     const committed = readFileSync(join(WORKSPACE_ROOT, OUTPUT), 'utf8');
     expect(await render(await collect())).toBe(committed);
   });

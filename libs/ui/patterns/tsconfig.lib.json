@@ -35,6 +35,9 @@
       "path": "../../ecs-core/tsconfig.lib.json"
     },
     {
+      "path": "../docs/tsconfig.lib.json"
+    },
+    {
       "path": "../icons/tsconfig.lib.json"
     },
     {

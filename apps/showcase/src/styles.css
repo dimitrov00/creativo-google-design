@@ -103,6 +103,16 @@
   color: color-mix(in srgb, var(--sys-color-on-media) 78%, transparent);
 }
 
+/* AN EXAMPLE — on a page written from a docs file, each example is a
+   component of its own (`examples/**`), mounted in a wrapper. Neither the
+   wrapper nor the example's host is a box: what the example draws lays out
+   in the canvas, the plate or the anatomy's stage as if written there. An
+   example therefore does not style its own host. */
+.sc-example,
+.sc-example > * {
+  display: contents;
+}
+
 @layer sys-reset {
   *,
   *::before,

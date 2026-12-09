@@ -83,6 +83,10 @@ export type UiSheetActionBarAnchor = 'overlay' | 'scroll';
  * @uiSwiftUI `.safeAreaInset(edge: .bottom) { HStack { … } }` on a sheet
  * @uiAliases sheet footer, bottom bar, action bar, cta bar, modal footer
  * @uiNotThis On a full-height page the bottom row is `ui-page-action-bar`.
+ * @uiSlot default The actions, as plain controls: the primary one docks at the trailing edge and the rest cluster at the leading one, in the order written.
+ * @uiCssVar --ui-sheet-action-bar-clearance The room a sheet's body leaves at its end so its last rows scroll clear of the docked bar: the body's `padding-block-end`.
+ * @uiCssVar --ui-sheet-inset The inline gutter the bar's controls sit on. A sheet sets it for its body and its bars alike; without one the bar keeps the comfortable space.
+ * @uiCssVar --ui-sheet-action-bar-surface The colour the bar's fade dissolves into, for a bar on a surface other than the sheet's.
  */
 @Component({
   selector: 'ui-sheet-action-bar',
@@ -105,5 +109,6 @@ export type UiSheetActionBarAnchor = 'overlay' | 'scroll';
 export class UiSheetActionBar {
   /** Whether the bar shows. Hidden, it is `inert`: its controls take no focus and are not read. */
   readonly uiVisible = input(false);
+  /** Where the bar finds its bottom edge: `overlay` on the sheet's surface, outside the scrolling body; `scroll` as the last child of the scrolling body, pinned with sticky. */
   readonly uiAnchor = input<UiSheetActionBarAnchor>('overlay');
 }

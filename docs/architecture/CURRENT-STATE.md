@@ -18,6 +18,7 @@ pnpm nx test ecs-core --coverage
 pnpm nx typecheck seed-tools
 pnpm run lint:styles
 pnpm ui:index:check
+pnpm ui:docs:check
 pnpm showcase:code:check
 pnpm showcase:tokens:check
 pnpm icons:check

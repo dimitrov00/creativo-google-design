@@ -1876,7 +1876,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         default: null,
         required: true,
-        doc: '',
+        doc: 'The `id` the sheet element carries.',
       },
       {
         name: 'labelledBy',
@@ -1885,7 +1885,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         default: null,
         required: true,
-        doc: '',
+        doc: 'The `id` of the element that names the sheet (`aria-labelledby`): its large title, or the `[sheet-title]` of an inline-title sheet.',
       },
       {
         name: 'closeLabel',
@@ -1894,7 +1894,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         default: null,
         required: true,
-        doc: '',
+        doc: "The accessible name of the bar's close control.",
       },
       {
         name: 'open',
@@ -1903,7 +1903,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         default: 'false',
         required: false,
-        doc: '',
+        doc: 'Whether the sheet is presented. The owner holds it, and flips it on `dismissed`.',
       },
       {
         name: 'closing',
@@ -1912,7 +1912,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         default: 'false',
         required: false,
-        doc: '',
+        doc: 'The exit is playing: the owner sets it once the sheet is asked to close and clears it on `closeFinished`.',
       },
       {
         name: 'titleAlwaysVisible',
@@ -2017,23 +2017,23 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     slots: [
       {
         select: '[sheet-leading]',
-        doc: '',
+        doc: "A control at the bar's leading edge, opposite the close control: a back button. Not drawn with `bareHeader`.",
       },
       {
         select: '[sheet-title]',
-        doc: '',
+        doc: 'The compact title in the bar, which lands when the large title scrolls under it. Not drawn with `bareHeader`.',
       },
       {
         select: '[sheet-accessory]',
-        doc: '',
+        doc: "A band pinned under the bar, in the same sticky chrome: a search field, or a bare sheet's first row with its dismiss control.",
       },
       {
         select: '',
-        doc: '',
+        doc: "The sheet's scrolling body.",
       },
       {
         select: '[sheet-overlay]',
-        doc: '',
+        doc: 'What floats over the body, outside the scroller: a docked `ui-sheet-action-bar`.',
       },
     ],
     cssVars: [],
@@ -3959,7 +3959,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
           "'borderedProminent' | 'bordered' | 'strokedBorder' | 'plain' | 'glass'",
         default: "'borderedProminent'",
         required: false,
-        doc: '',
+        doc: '`.buttonStyle(_:)` — how loudly the button asks: `plain` words, a tinted or stroked box, the filled `borderedProminent`, or `glass` chrome over media.',
       },
       {
         name: 'uiRole',
@@ -3986,7 +3986,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: "'small' | 'regular' | 'large'",
         default: "'regular'",
         required: false,
-        doc: '',
+        doc: '`.controlSize(_:)` — the 36 / 44 / 52 height tier every control shares.',
       },
       {
         name: 'uiButtonBorderShape',
@@ -3995,7 +3995,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: "'roundedRectangle' | 'capsule'",
         default: "'capsule'",
         required: false,
-        doc: '',
+        doc: '`.buttonBorderShape(_:)` — a capsule unless `roundedRectangle` is asked for.',
       },
       {
         name: 'uiLoading',
@@ -4004,7 +4004,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         default: 'false',
         required: false,
-        doc: '',
+        doc: "Busy: the button's own ring turns in the label's place, a press does nothing and `aria-busy` says so.",
       },
       {
         name: 'uiSpread',
@@ -4073,7 +4073,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     slots: [
       {
         select: '',
-        doc: '',
+        doc: 'The label: a short verb phrase, with a `ui-icon` before or after it when a glyph helps.',
       },
     ],
     cssVars: [],
@@ -6695,7 +6695,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         default: 'false',
         required: false,
-        doc: '',
+        doc: "Whether the surface is open. The consumer owns it: set it from the trigger's press and clear it on `uiDismissed`.",
       },
       {
         name: 'uiPlacement',
@@ -6713,7 +6713,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: "'leading' | 'trailing' | 'center'",
         default: "'leading'",
         required: false,
-        doc: '',
+        doc: 'Which edge of the surface lines up with the trigger: its leading edge, its trailing edge or its centre.',
       },
       {
         name: 'uiLabel',
@@ -6758,7 +6758,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         default: null,
         required: false,
-        doc: '',
+        doc: 'The menu asks to close: an item was chosen, Escape, a press outside or focus leaving the surface.',
       },
     ],
     slots: [
@@ -6768,7 +6768,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       },
       {
         select: '',
-        doc: '',
+        doc: 'The surface\'s content: `[uiMenuItem]` commands, or anything else under `uiRole="dialog"`.',
       },
     ],
     cssVars: [
@@ -6776,7 +6776,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         name: '--ui-menu-min-width',
         cssVarAccess: 'SET',
         value: '12rem / 20rem',
-        doc: '',
+        doc: 'The width the surface is placed at, for content that states its own (a month grid), set on the `ui-menu` host.',
       },
     ],
     hostAttrs: [
@@ -7825,13 +7825,13 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: "'overlay' | 'scroll'",
         default: "'overlay'",
         required: false,
-        doc: '',
+        doc: "Where the bar finds its bottom edge: `overlay` on the sheet's surface, outside the scrolling body; `scroll` as the last child of the scrolling body, pinned with sticky.",
       },
     ],
     slots: [
       {
         select: '',
-        doc: '',
+        doc: 'The actions, as plain controls: the primary one docks at the trailing edge and the rest cluster at the leading one, in the order written.',
       },
     ],
     cssVars: [
@@ -7840,19 +7840,19 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         cssVarAccess: 'READ',
         value:
           'calc( max(var(--sys-space-compact), env(safe-area-inset-bottom)) + var(--control-size-large) + var(--sys-space-compact) + var(--sys-space-spacious) )',
-        doc: '',
+        doc: "The room a sheet's body leaves at its end so its last rows scroll clear of the docked bar: the body's `padding-block-end`.",
       },
       {
         name: '--ui-sheet-inset',
         cssVarAccess: 'SET',
         value: 'var(--sys-space-comfortable)',
-        doc: '',
+        doc: "The inline gutter the bar's controls sit on. A sheet sets it for its body and its bars alike; without one the bar keeps the comfortable space.",
       },
       {
         name: '--ui-sheet-action-bar-surface',
         cssVarAccess: 'SET',
         value: 'var(--sys-color-surface)',
-        doc: '',
+        doc: "The colour the bar's fade dissolves into, for a bar on a surface other than the sheet's.",
       },
     ],
     hostAttrs: [
@@ -7915,15 +7915,15 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     slots: [
       {
         select: '[uiLeading]',
-        doc: '',
+        doc: "A control at the bar's leading edge: a back button.",
       },
       {
         select: '[uiTitle]',
-        doc: '',
+        doc: 'The compact title, centred in the bar, which lands when the large title scrolls under it.',
       },
       {
         select: '[uiTrailing]',
-        doc: '',
+        doc: "The actions at the bar's trailing edge: a close control.",
       },
     ],
     cssVars: [],

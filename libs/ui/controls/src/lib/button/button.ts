@@ -73,6 +73,7 @@ export type UiButtonBorderShape = 'roundedRectangle' | 'capsule';
  * @uiAliases button, cta, link button, icon button, submit, action
  * @uiNotThis A pill that stays on or off is `uiChip`; an on/off setting is
  *   `uiSwitch`.
+ * @uiSlot default The label: a short verb phrase, with a `ui-icon` before or after it when a glyph helps.
  */
 @Component({
   selector: 'button[uiButton], a[uiButton], span[uiButton]',
@@ -135,14 +136,23 @@ export type UiButtonBorderShape = 'roundedRectangle' | 'capsule';
   hostDirectives: [{ directive: UiPaddingDirective, inputs: ['uiPadding'] }],
 })
 export class UiButton {
+  /** `.buttonStyle(_:)` — how loudly the button asks: `plain` words, a
+   *  tinted or stroked box, the filled `borderedProminent`, or `glass`
+   *  chrome over media. */
   readonly uiButtonStyle = input<UiButtonStyle>('borderedProminent');
   /** `Button(role: .destructive)` — composes with any uiButtonStyle. */
   readonly uiRole = input<UiButtonRole | undefined>(undefined);
   /** `.tint(_:)` — unset keeps the accent tint; `neutral` is the gray
    *  utility chip (sheet closes, layout toggles). */
   readonly uiTint = input<UiButtonTint | undefined>(undefined);
+  /** `.controlSize(_:)` — the 36 / 44 / 52 height tier every control
+   *  shares. */
   readonly uiControlSize = input<UiControlSize>('regular');
+  /** `.buttonBorderShape(_:)` — a capsule unless `roundedRectangle` is
+   *  asked for. */
   readonly uiButtonBorderShape = input<UiButtonBorderShape>('capsule');
+  /** Busy: the button's own ring turns in the label's place, a press does
+   *  nothing and `aria-busy` says so. */
   readonly uiLoading = input(false);
   /** Sheet-CTA ROW GRAMMAR: tall pill, leading content clustered, trailing
    *  glyph at the far edge. Width is NOT part of the grammar — like every

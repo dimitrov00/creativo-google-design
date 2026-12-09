@@ -75,9 +75,12 @@ jobs:
 
       # The element index (docs/ui-elements.md) and generated showcase sources:
       # every exported element of libs/ui carries its index tags, and the
-      # committed index, demo sources and token specs match them.
+      # committed index, element pages, demo sources and token specs match
+      # them. An element is in a docs file beside it or on the list of pages
+      # still written by hand (tools/ui-index/legacy-pages.json).
       # Regardless of the affected graph, like the icon sweep above.
       - run: pnpm ui:index:check
+      - run: pnpm ui:docs:check
       - run: pnpm showcase:code:check
       - run: pnpm showcase:tokens:check
 

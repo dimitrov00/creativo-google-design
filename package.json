@@ -32,8 +32,10 @@
     "showcase:tokens:check": "node tools/ui-index/build-token-specs.mjs --check",
     "ai:sync": "node tools/ai/sync-harness.mjs",
     "ai:sync:check": "node tools/ai/sync-harness.mjs --check",
-    "ui:gen": "pnpm ui:index && pnpm showcase:code && pnpm showcase:tokens",
-    "ui:check": "pnpm ui:index:check && pnpm showcase:code:check && pnpm showcase:tokens:check"
+    "ui:docs": "node tools/ui-index/build-element-docs.mjs",
+    "ui:docs:check": "node tools/ui-index/build-element-docs.mjs --check",
+    "ui:gen": "pnpm ui:index && pnpm ui:docs && pnpm showcase:code && pnpm showcase:tokens",
+    "ui:check": "pnpm ui:index:check && pnpm ui:docs:check && pnpm showcase:code:check && pnpm showcase:tokens:check"
   },
   "lint-staged": {
     "*.{ts,html,css,json,md}": [

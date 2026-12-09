@@ -1,4 +1,24 @@
 import { Route } from '@angular/router';
+import {
+  ELEMENT_PAGE_INDEX,
+  ELEMENT_PAGE_SLUGS,
+} from './catalog/element-pages.index.generated';
+import { ELEMENT_PAGE_LOADERS } from './catalog/element-pages.loaders.generated';
+
+/**
+ * The pages written from a docs file beside an element (`pnpm ui:docs`):
+ * one route each, all drawn by the one shared page. A route resolves its
+ * page's words and examples before the page is made, so nobody types a
+ * route for a new element and the page renders whole in its first pass.
+ */
+const elementDocsRoutes: Route[] = ELEMENT_PAGE_SLUGS.map((slug) => ({
+  path: ELEMENT_PAGE_INDEX[slug].path.slice(1),
+  loadComponent: () =>
+    import('./pages/element-docs/element-docs.page').then(
+      (m) => m.ElementDocsPage,
+    ),
+  resolve: { elementPage: ELEMENT_PAGE_LOADERS[slug] },
+}));
 
 export const appRoutes: Route[] = [
   {
@@ -108,11 +128,7 @@ export const appRoutes: Route[] = [
     loadComponent: () =>
       import('./pages/controls/controls.page').then((m) => m.ControlsPage),
   },
-  {
-    path: 'controls/button',
-    loadComponent: () =>
-      import('./pages/controls/button/button.page').then((m) => m.ButtonPage),
-  },
+  ...elementDocsRoutes,
   {
     path: 'controls/text-field',
     loadComponent: () =>
@@ -262,11 +278,6 @@ export const appRoutes: Route[] = [
       ),
   },
   {
-    path: 'controls/menu',
-    loadComponent: () =>
-      import('./pages/controls/menu/menu.page').then((m) => m.MenuPage),
-  },
-  {
     path: 'controls/section-header',
     loadComponent: () =>
       import('./pages/controls/section-header/section-header.page').then(
@@ -386,13 +397,6 @@ export const appRoutes: Route[] = [
     path: 'controls/toast',
     loadComponent: () =>
       import('./pages/controls/toast/toast.page').then((m) => m.ToastPage),
-  },
-  {
-    path: 'controls/modal-sheet',
-    loadComponent: () =>
-      import('./pages/controls/modal-sheet/modal-sheet.page').then(
-        (m) => m.ModalSheetPage,
-      ),
   },
   {
     path: 'controls/empty-state',
