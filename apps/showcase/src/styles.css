@@ -1,20 +1,17 @@
 /*
  * All `@import` rules must be the very first rules in the stylesheet (a hard
- * CSS requirement — anything else here, including a bare `@layer name;`
- * pre-declaration, causes browsers to silently DROP every @import that
- * follows it). So every @import lives in this one leading block, and their
- * RELATIVE ORDER is what fixes cascade-layer priority: a layer name is
- * registered the first time it's encountered, and later-registered layers
- * always beat earlier ones regardless of selector specificity. The baseline
- * reset and the reduced-motion kill-switch (libs/ui/tokens, `cr-reset` and
- * `cr-base`) are imported first, so every `sys-*` layer below — what every
- * control demo renders with — wins wherever they would otherwise collide
- * (e.g. the bare `:focus-visible` fallback vs. `.ui-button:focus-visible`).
- * The same leading order as apps/web/src/styles.css.
+ * CSS requirement — any rule before an `@import` causes browsers to silently
+ * drop every `@import` that follows). `layers.css` is imported FIRST so the
+ * full cascade-layer order is pinned explicitly up front, matching
+ * apps/web/src/styles.css:
+ *   cr-reset < cr-base < sys-reset < sys-tokens < sys-base < sys-components < sys-overrides
  */
+@import '../../../libs/ui/tokens/layers.css';
 @import '@fontsource-variable/onest';
 @import '@fontsource/dm-sans/400.css';
 @import '@fontsource/dm-sans/500.css';
+@import '@fontsource/dm-sans/600.css';
+@import '@fontsource/dm-sans/700.css';
 @import '@fontsource/geist-mono/400.css';
 @import '@fontsource/geist-mono/700.css';
 
@@ -43,24 +40,6 @@
   src: url('../../../node_modules/@fontsource-variable/onest/files/onest-latin-wght-normal.woff2')
     format('woff2-variations');
   unicode-range: U+0030-0039;
-}
-
-/* THE FALLBACK FOCUS RING — for every focusable element that is not a DS
-   control (each libs/ui control draws its own ring or glow in
-   `sys-components`). Ink, not a hue: `--sys-color-ring`. It stays in
-   `cr-base`, registered BEFORE `sys-components`, so the fields' own
-   `outline: none` keeps winning and no hard outline lands on top of their
-   glow (mirrors apps/web/src/styles.css).
-
-   There is no anchor colour here: bare content links take the `sys-base`
-   rule below, and every DS host anchor (uiButton, uiCard, uiListRow,
-   uiQuickAction, a uiForegroundStyle stamp) sets its ink in
-   `sys-components`, which out-ranks this layer. */
-@layer cr-base {
-  :focus-visible {
-    outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);
-    outline-offset: var(--sys-focus-ring-offset);
-  }
 }
 
 /* The shell's sticky bar: everything that sticks under it, and every
@@ -137,21 +116,12 @@
 }
 
 @layer sys-base {
-  /* EVERY NUMBER LINES UP (owner, 2026-09-09) — made to hold. tokens.css
-     sets tabular figures on :root to be INHERITED, but the `font` SHORTHAND
-     resets every font-variant longhand on the element it styles, so each
-     `font: var(--sys-font-…)` in the DS quietly returned that run's digits
-     to Onest's proportional default (measured 2026-09-16 in the running
-     app: «0000» 95px against «1111» 56px, both 97px tabular; body itself
-     computed `normal`, so nothing below it inherited the ruling). Declared
-     here on EVERY element, in the layer that beats the components', it
-     survives every shorthand beneath it. A feature stylesheet that is not
-     layered and writes its own `font:` shorthand still wins on that one
-     element and must say `font-variant-numeric: tabular-nums` after it. */
-  *,
-  ::before,
-  ::after {
-    font-variant-numeric: tabular-nums;
+  /* THE FALLBACK FOCUS RING — for every focusable element that is not a DS
+     control (each libs/ui control draws its own ring or glow in
+     `sys-components`, which `layers.css` registers after `sys-base`). */
+  :focus-visible {
+    outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);
+    outline-offset: var(--sys-focus-ring-offset);
   }
 
   body {
@@ -166,11 +136,10 @@
       color var(--sys-motion-duration-regular) var(--sys-motion-ease-standard);
   }
 
-  /* Bare content links only — never anchors acting as DS controls
-     (uiButton, uiCard, uiListRow, anything uiInteractive: every DS host
-     wears a `ui-*` class), carrying an explicit uiForegroundStyle stamp, or
-     riding the uiLink inline-link recipe (owner ruling: DS-control anchors
-     never take the global link color; mirrors apps/web styles.css).
+  /* Bare prose links only — never anchors acting as DS controls (uiButton,
+     uiCard, uiListRow, anything uiInteractive: every DS host wears a `ui-*`
+     class), carrying an explicit uiForegroundStyle stamp, or riding the
+     uiLink inline-link recipe (mirrors apps/web/src/styles.css).
      THE ACCENT LAW (2026-09-29): a prose link is the ink around it on an
      accent underline; the orange is the rule under the word. */
   a:not(.ui-button):not([class*='ui-']):not([data-foreground-style]):not(
@@ -181,6 +150,17 @@
     text-decoration-color: var(--sys-color-accent);
     text-decoration-thickness: var(--sys-stroke-mark);
     text-underline-offset: 0.2em;
+  }
+}
+
+@layer sys-overrides {
+  /* EVERY NUMBER LINES UP (owner, 2026-09-09) — declared in the layer after
+     `sys-components` so tabular figures survive every `font: var(--sys-font-…)`
+     shorthand beneath it (mirrors apps/web/src/styles.css). */
+  *,
+  ::before,
+  ::after {
+    font-variant-numeric: tabular-nums;
   }
 }
 
