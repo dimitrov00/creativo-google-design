@@ -10,7 +10,7 @@
       "executor": "@nx/eslint:lint"
     },
     "test-integration": {
-      "executor": "@nx/vitest:test",
+      "executor": "nx:run-commands",
       "inputs": [
         "default",
         "^default",
@@ -18,7 +18,8 @@
         "{workspaceRoot}/storage.rules"
       ],
       "options": {
-        "configFile": "libs/infrastructure/firestore/vitest.integration.config.mts"
+        "command": "vitest run --root libs/infrastructure/firestore --config ./vitest.integration.config.mts",
+        "cwd": "."
       }
     },
     "test": {

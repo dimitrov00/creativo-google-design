@@ -48,9 +48,6 @@
         "{workspaceRoot}/dist/apps/functions/patches",
         "{workspaceRoot}/dist/apps/functions/local_path_modules"
       ],
-      "options": {
-        "buildTarget": "build"
-      },
       "inputs": [
         "default",
         "^default",
@@ -59,7 +56,10 @@
         {
           "runtime": "node -e \"try{console.log('pnpm major '+require('child_process').execSync('pnpm --version',{stdio:['ignore','pipe','ignore']}).toString().trim().split('.')[0])}catch{console.log('pnpm major unavailable')}\""
         }
-      ]
+      ],
+      "options": {
+        "buildTarget": "build"
+      }
     },
     "copy-workspace-modules": {
       "dependsOn": ["build"],
@@ -93,9 +93,10 @@
       }
     },
     "test-integration": {
-      "executor": "@nx/vitest:test",
+      "executor": "nx:run-commands",
       "options": {
-        "configFile": "apps/functions/vitest.integration.config.mts"
+        "command": "vitest run --root apps/functions --config ./vitest.integration.config.mts",
+        "cwd": "."
       }
     },
     "test": {
