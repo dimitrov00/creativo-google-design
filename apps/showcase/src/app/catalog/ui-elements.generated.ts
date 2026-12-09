@@ -54,6 +54,16 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: 'Holds the film still on the frame it is on, and lets it run again when cleared — what an owner binds its own pause control to. A film paused before it ever started is not started: it stays its poster, or its own first frame where the browser fetched one with the metadata.',
       },
     ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-state',
+        values: "'loaded' | 'idle'",
+        inputs: [],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'ui-amount-field',
@@ -239,6 +249,9 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: "Return — the owner's CTA, from the keyboard. The engine fires the field's `change` a beat AFTER it; an owner that acts on Return must not read that commit as new typing.",
       },
     ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [],
   },
   {
     name: 'ui-async-image',
@@ -290,6 +303,27 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         default: 'false',
         required: false,
         doc: 'Inset hairline over the image (the shared 1px separator ring).',
+      },
+    ],
+    slots: [
+      {
+        select: '[uiPlaceholder]',
+        doc: '',
+      },
+    ],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-state',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-ring',
+        values: '',
+        inputs: ['uiRing'],
+        doc: '',
       },
     ],
   },
@@ -352,6 +386,23 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: 'A GLYPH in place of the monogram — for a disc that stands for something other than a person: "anyone", a team, an unassigned lane. It exists so that "a face-shaped mark where a face would go" is one recipe rather than a hand-rolled capsule per feature. Both the booking flow\'s "Anyone" and the staff scope picker\'s "All barbers" drew their own disc — same radius, same fill, same size ladder, two definitions — until this input made them the same control. The glyph rides the tier\'s own font (icons inherit font size), so it scales with `uiControlSize` for free, and takes the avatar\'s ink, so `--ui-avatar-ink` tints it exactly as it tints a monogram. It is a PLACEHOLDER, like the monogram: a real `uiSrc` still wins.',
       },
     ],
+    slots: [],
+    cssVars: [
+      {
+        name: '--ui-avatar-ink',
+        cssVarAccess: 'SET',
+        value: 'currentColor',
+        doc: '',
+      },
+    ],
+    hostAttrs: [
+      {
+        name: 'data-control-size',
+        values: "UiControlSize | 'tile' | 'extraLarge'",
+        inputs: ['uiControlSize'],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'ui-avatar-group',
@@ -391,6 +442,28 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         default: '0',
         required: false,
         doc: 'How many more people than the discs shown; `0` draws nothing.',
+      },
+    ],
+    slots: [
+      {
+        select: '',
+        doc: '',
+      },
+    ],
+    cssVars: [
+      {
+        name: '--ui-avatar-group-ring',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-color-surface)',
+        doc: '',
+      },
+    ],
+    hostAttrs: [
+      {
+        name: 'data-control-size',
+        values: 'UiControlSize',
+        inputs: ['uiControlSize'],
+        doc: '',
       },
     ],
   },
@@ -434,6 +507,34 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: 'The people around them, in order; past six, a count.',
       },
     ],
+    slots: [],
+    cssVars: [
+      {
+        name: '--ui-avatar-orbit-size',
+        cssVarAccess: 'SET',
+        value: '18rem',
+        doc: '',
+      },
+      {
+        name: '--ui-avatar-ink',
+        cssVarAccess: 'SET',
+        value: 'currentColor',
+        doc: '',
+      },
+      {
+        name: '--ui-avatar-orbit-ground',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-color-surface)',
+        doc: '',
+      },
+      {
+        name: '--ui-avatar-orbit-period',
+        cssVarAccess: 'SET',
+        value: '120s',
+        doc: '',
+      },
+    ],
+    hostAttrs: [],
   },
   {
     name: 'ui-choice-menu',
@@ -521,6 +622,18 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: "A submenu's box flipped — the menu stays open (`UiChoiceOption.children`).",
       },
     ],
+    slots: [
+      {
+        select: '[uiMenuTrigger]',
+        doc: '',
+      },
+      {
+        select: '',
+        doc: '',
+      },
+    ],
+    cssVars: [],
+    hostAttrs: [],
   },
   {
     name: 'ui-choice-tiles',
@@ -589,6 +702,9 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
     ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [],
   },
   {
     name: 'ui-code-field',
@@ -728,6 +844,47 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: "Return — the owner's CTA, from the keyboard.",
       },
     ],
+    slots: [
+      {
+        select: '[uiCodeFieldAction]',
+        doc: '',
+      },
+    ],
+    cssVars: [
+      {
+        name: '--ui-field-ring',
+        cssVarAccess: 'SET',
+        value:
+          'var(--sys-focus-ring-width) solid var(--sys-color-accent) / var(--sys-focus-ring-width) solid var(--sys-color-destructive)',
+        doc: '',
+      },
+    ],
+    hostAttrs: [
+      {
+        name: 'data-appearance',
+        values: "'bordered' | 'plain'",
+        inputs: ['uiAppearance'],
+        doc: '',
+      },
+      {
+        name: 'data-control-size',
+        values: 'UiControlSize',
+        inputs: ['uiControlSize'],
+        doc: '',
+      },
+      {
+        name: 'data-invalid',
+        values: '',
+        inputs: ['uiInvalid'],
+        doc: '',
+      },
+      {
+        name: 'data-empty',
+        values: '',
+        inputs: ['uiValue'],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'ui-count-stepper',
@@ -796,6 +953,16 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         default: null,
         required: false,
+        doc: '',
+      },
+    ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-count',
+        values: 'number',
+        inputs: ['uiValue'],
         doc: '',
       },
     ],
@@ -956,6 +1123,28 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         default: null,
         required: false,
         doc: "Focus left the WHOLE group — the consumer's validate-on-blur moment.",
+      },
+    ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-control-size',
+        values: 'UiControlSize',
+        inputs: ['uiControlSize'],
+        doc: '',
+      },
+      {
+        name: 'data-invalid',
+        values: '',
+        inputs: ['error'],
+        doc: '',
+      },
+      {
+        name: 'data-disabled',
+        values: '',
+        inputs: ['disabled'],
+        doc: '',
       },
     ],
   },
@@ -1179,6 +1368,16 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: 'The «no day» answer was chosen (`uiClearLabel`).',
       },
     ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-size',
+        values: "'small' | 'regular'",
+        inputs: ['uiControlSize'],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'ui-date-row',
@@ -1355,6 +1554,9 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: 'The «no day» answer was chosen.',
       },
     ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [],
   },
   {
     name: 'ui-detail-sheet',
@@ -1424,6 +1626,30 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: 'The exit transition finished — remove the sheet from the view now.',
       },
     ],
+    slots: [
+      {
+        select: '[sheet-badge]',
+        doc: '',
+      },
+      {
+        select: '[sheet-facts]',
+        doc: '',
+      },
+      {
+        select: '[sheet-media]',
+        doc: '',
+      },
+      {
+        select: '[sheet-sections]',
+        doc: '',
+      },
+      {
+        select: '[sheet-actions]',
+        doc: '',
+      },
+    ],
+    cssVars: [],
+    hostAttrs: [],
   },
   {
     name: 'ui-map',
@@ -1529,6 +1755,9 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
     ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [],
   },
   {
     name: 'ui-media-card',
@@ -1595,6 +1824,33 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         default: 'true',
         required: false,
         doc: 'Drop the grade on cards that carry no inset copy.',
+      },
+    ],
+    slots: [
+      {
+        select: '[uiPlaceholder]',
+        doc: '',
+      },
+      {
+        select: '[uiCaption]',
+        doc: '',
+      },
+      {
+        select: '[uiOverlayLeading]',
+        doc: '',
+      },
+      {
+        select: '[uiOverlayTrailing]',
+        doc: '',
+      },
+    ],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-on-media',
+        values: '',
+        inputs: [],
+        doc: '',
       },
     ],
   },
@@ -1758,6 +2014,49 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: "Scroll progress of the sheet scroller (the behavior's event shape).",
       },
     ],
+    slots: [
+      {
+        select: '[sheet-leading]',
+        doc: '',
+      },
+      {
+        select: '[sheet-title]',
+        doc: '',
+      },
+      {
+        select: '[sheet-accessory]',
+        doc: '',
+      },
+      {
+        select: '',
+        doc: '',
+      },
+      {
+        select: '[sheet-overlay]',
+        doc: '',
+      },
+    ],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-open',
+        values: '',
+        inputs: ['open'],
+        doc: '',
+      },
+      {
+        name: 'data-state',
+        values: "'open' | 'closing' | 'closed'",
+        inputs: ['open', 'closing'],
+        doc: '',
+      },
+      {
+        name: 'data-fitted',
+        values: '',
+        inputs: ['fitted'],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'ui-month-picker',
@@ -1889,6 +2188,9 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: "The day picked — a shop day, the `LocalDate` brand itself (`YYYY-MM-DD`), the one shape every date on this surface travels as. The picker hands back only days it built (a cell's own `LocalDate`, or a relative day walked from `uiToday`), so a consumer never re-parses what it is handed.",
       },
     ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [],
   },
   {
     name: 'ui-otp-field',
@@ -1974,6 +2276,28 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: "The code was right: every slot rings in the accent at full ink, locked or not — the field's half of a success beat (the auth code step's `ui-progress-disc` fills beside it), never the dimmed locked look.",
       },
     ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-invalid',
+        values: '',
+        inputs: ['uiInvalid'],
+        doc: '',
+      },
+      {
+        name: 'data-disabled',
+        values: '',
+        inputs: ['uiDisabled'],
+        doc: '',
+      },
+      {
+        name: 'data-accepted',
+        values: '',
+        inputs: ['uiAccepted'],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'ui-page-control',
@@ -2023,6 +2347,9 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: 'What the dots say to assistive tech; empty keeps them decorative.',
       },
     ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [],
   },
   {
     name: 'ui-phone-field',
@@ -2189,6 +2516,28 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: "Blur notification for the consumer's validate-on-blur; payload is the current (national-formatted) field text for `PhoneSystem.parse`.",
       },
     ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-control-size',
+        values: 'UiControlSize',
+        inputs: ['uiControlSize'],
+        doc: '',
+      },
+      {
+        name: 'data-invalid',
+        values: '',
+        inputs: ['error'],
+        doc: '',
+      },
+      {
+        name: 'data-disabled',
+        values: '',
+        inputs: ['disabled'],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'ui-progress-ring',
@@ -2239,6 +2588,27 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: "What a reader hears for the value, in the owner's words («2 от 3 стъпки»). Only read in the named mode (with `uiLabel`); without a label it is dropped, and dev mode warns.",
       },
     ],
+    slots: [
+      {
+        select: '',
+        doc: '',
+      },
+    ],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-complete',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-empty',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'ui-progress-view',
@@ -2287,6 +2657,41 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         default: 'undefined',
         required: false,
         doc: '0…1 — bound value flips the spinner into the determinate bar.',
+      },
+    ],
+    slots: [],
+    cssVars: [
+      {
+        name: '--ui-progress-view-track',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-color-separator)',
+        doc: '',
+      },
+      {
+        name: '--ui-progress-view-tint',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-color-accent)',
+        doc: '',
+      },
+    ],
+    hostAttrs: [
+      {
+        name: 'data-control-size',
+        values: 'UiControlSize',
+        inputs: ['uiControlSize'],
+        doc: '',
+      },
+      {
+        name: 'data-determinate',
+        values: '',
+        inputs: ['uiValue'],
+        doc: '',
+      },
+      {
+        name: 'data-motion-essential',
+        values: '',
+        inputs: ['uiValue'],
+        doc: '',
       },
     ],
   },
@@ -2423,6 +2828,34 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         default: null,
         required: false,
         doc: 'The words changed: the description as Markdown.',
+      },
+    ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-ready',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-focused',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-invalid',
+        values: '',
+        inputs: ['uiInvalid'],
+        doc: '',
+      },
+      {
+        name: 'data-disabled',
+        values: '',
+        inputs: ['uiDisabled'],
+        doc: '',
       },
     ],
   },
@@ -2710,6 +3143,74 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: 'The ✕ beside the field: the owner ends the search.',
       },
     ],
+    slots: [
+      {
+        select: '[uiSearchAccessory]',
+        doc: '',
+      },
+      {
+        select: '[uiSearchDropdown]',
+        doc: '',
+      },
+    ],
+    cssVars: [
+      {
+        name: '--ui-sheet-inset',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-space-regular)',
+        doc: '',
+      },
+    ],
+    hostAttrs: [
+      {
+        name: 'data-pinned',
+        values: '',
+        inputs: ['uiPinned'],
+        doc: '',
+      },
+      {
+        name: 'data-control-size',
+        values: 'UiControlSize',
+        inputs: ['uiControlSize'],
+        doc: '',
+      },
+      {
+        name: 'data-dropdown-placement',
+        values: "'below' | 'above'",
+        inputs: ['uiDropdownPlacement'],
+        doc: '',
+      },
+      {
+        name: 'data-has-dismiss',
+        values: '',
+        inputs: ['uiDismissLabel'],
+        doc: '',
+      },
+      {
+        name: 'data-has-value',
+        values: '',
+        inputs: ['uiValue'],
+        doc: '',
+      },
+      {
+        name: 'data-has-tokens',
+        values: '',
+        inputs: ['uiTokens'],
+        doc: '',
+      },
+      {
+        name: 'data-dropdown-open',
+        values: '',
+        inputs: ['uiDropdownOpen'],
+        doc: '',
+      },
+      {
+        name: 'data-material',
+        values: "'regular'",
+        inputs: ['uiPinned'],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'ui-segmented-control',
@@ -2779,6 +3280,22 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
     ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-control-size',
+        values: "'small' | 'regular'",
+        inputs: ['uiControlSize'],
+        doc: '',
+      },
+      {
+        name: 'data-empty',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'ui-skeleton',
@@ -2801,6 +3318,16 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: "'shimmer' | 'pulse' | 'none'",
         default: "'shimmer'",
         required: false,
+        doc: '',
+      },
+    ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-animation',
+        values: "'shimmer' | 'pulse' | 'none'",
+        inputs: ['uiAnimation'],
         doc: '',
       },
     ],
@@ -2938,6 +3465,16 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: 'Every move, live.',
       },
     ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-disabled',
+        values: '',
+        inputs: ['uiDisabled'],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'ui-time-field',
@@ -3033,6 +3570,23 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         default: null,
         required: false,
         doc: 'What the picker produced — `HH:mm`, or empty when cleared.',
+      },
+    ],
+    slots: [],
+    cssVars: [
+      {
+        name: '--ui-field-ring',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-focus-ring-width) solid var(--sys-color-accent)',
+        doc: '',
+      },
+    ],
+    hostAttrs: [
+      {
+        name: 'data-control-size',
+        values: "'small' | 'regular'",
+        inputs: ['uiControlSize'],
+        doc: '',
       },
     ],
   },
@@ -3176,6 +3730,29 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: 'What was typed, raw, when the field is left.',
       },
     ],
+    slots: [],
+    cssVars: [
+      {
+        name: '--ui-unit-field-unit-ink',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-color-secondary-label-on-fill)',
+        doc: '',
+      },
+      {
+        name: '--ui-field-ring',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-focus-ring-width) solid var(--sys-color-accent)',
+        doc: '',
+      },
+    ],
+    hostAttrs: [
+      {
+        name: 'data-control-size',
+        values: "'small' | 'regular'",
+        inputs: ['uiControlSize'],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'ui-weekday-picker',
@@ -3252,6 +3829,9 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
     ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [],
   },
   {
     name: 'uiBadge',
@@ -3312,6 +3892,39 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         default: 'false',
         required: false,
         doc: 'A label over media: the white capsule, both themes.',
+      },
+    ],
+    slots: [
+      {
+        select: '',
+        doc: '',
+      },
+    ],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-tone',
+        values: "'neutral' | 'accent' | 'success' | 'warning' | 'destructive'",
+        inputs: ['uiTone'],
+        doc: '',
+      },
+      {
+        name: 'data-size',
+        values: "'regular' | 'large'",
+        inputs: ['uiSize'],
+        doc: '',
+      },
+      {
+        name: 'data-prominence',
+        values: "'decreased' | 'standard' | 'increased'",
+        inputs: ['uiProminence'],
+        doc: '',
+      },
+      {
+        name: 'data-on-media',
+        values: '',
+        inputs: ['uiOnMedia'],
+        doc: '',
       },
     ],
   },
@@ -3457,6 +4070,94 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: "SwiftUI `.badge(_:)` with a number: the solid count on the control's top-trailing corner — how many things wait behind it (the iOS app icon's badge, a toolbar item's count). Nothing at 0 or `null`: \"0\" is noise. Decoration, like the dot: say the count in the accessible name too.",
       },
     ],
+    slots: [
+      {
+        select: '',
+        doc: '',
+      },
+    ],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-button-style',
+        values:
+          "'borderedProminent' | 'bordered' | 'strokedBorder' | 'plain' | 'glass'",
+        inputs: ['uiButtonStyle'],
+        doc: '',
+      },
+      {
+        name: 'data-role',
+        values: "'destructive'",
+        inputs: ['uiRole'],
+        doc: '',
+      },
+      {
+        name: 'data-tint',
+        values: "'neutral'",
+        inputs: ['uiTint'],
+        doc: '',
+      },
+      {
+        name: 'data-control-size',
+        values: "'small' | 'regular' | 'large'",
+        inputs: ['uiControlSize'],
+        doc: '',
+      },
+      {
+        name: 'data-border-shape',
+        values: "'roundedRectangle' | 'capsule'",
+        inputs: ['uiButtonBorderShape'],
+        doc: '',
+      },
+      {
+        name: 'data-state',
+        values: "'loading'",
+        inputs: ['uiLoading'],
+        doc: '',
+      },
+      {
+        name: 'data-spread',
+        values: '',
+        inputs: ['uiSpread'],
+        doc: '',
+      },
+      {
+        name: 'data-on-media',
+        values: '',
+        inputs: ['uiOnMedia'],
+        doc: '',
+      },
+      {
+        name: 'data-icon-only',
+        values: '',
+        inputs: ['uiIconOnly'],
+        doc: '',
+      },
+      {
+        name: 'data-multiline',
+        values: '',
+        inputs: ['uiMultiline'],
+        doc: '',
+      },
+      {
+        name: 'data-selected',
+        values: '',
+        inputs: ['uiSelected'],
+        doc: '',
+      },
+      {
+        name: 'data-dot-badge',
+        values: '',
+        inputs: ['uiDotBadge'],
+        doc: '',
+      },
+      {
+        name: 'data-badge-count',
+        values: '',
+        inputs: ['uiBadgeCount'],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'uiChip',
@@ -3501,6 +4202,27 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: "Whether the chip is a toggle (the default: it announces pressed or not). A chip that is an ACTION — a removable token's ✕ — sets it false and announces as a plain button.",
       },
     ],
+    slots: [
+      {
+        select: '',
+        doc: '',
+      },
+    ],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-selected',
+        values: '',
+        inputs: ['uiSelected'],
+        doc: '',
+      },
+      {
+        name: 'data-control-size',
+        values: 'UiControlSize',
+        inputs: ['uiControlSize'],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'uiChoiceLeading',
@@ -3516,6 +4238,9 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     notThis: '',
     partOf: 'ui-choice-menu',
     api: [],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [],
   },
   {
     name: 'uiPersonTile',
@@ -3566,6 +4291,21 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '`null` — a plain press; `false`/`true` — a choice, unticked/ticked.',
       },
     ],
+    slots: [
+      {
+        select: '',
+        doc: '',
+      },
+    ],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-selected',
+        values: '',
+        inputs: ['uiSelected'],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'uiSwitch',
@@ -3597,6 +4337,16 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         default: 'false',
         required: false,
+        doc: '',
+      },
+    ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-on',
+        values: '',
+        inputs: ['uiOn'],
         doc: '',
       },
     ],
@@ -3635,6 +4385,22 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
     ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-control-size',
+        values: 'UiControlSize',
+        inputs: ['uiControlSize'],
+        doc: '',
+      },
+      {
+        name: 'data-invalid',
+        values: '',
+        inputs: ['uiInvalid'],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'ui-divider',
@@ -3667,6 +4433,22 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         default: 'false',
         required: false,
         doc: 'Starts the hairline past a leading glyph. Never between the rows of a list: those are `ui-list-group`, which needs no dividers.',
+      },
+    ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-orientation',
+        values: "'horizontal' | 'vertical'",
+        inputs: ['uiOrientation'],
+        doc: '',
+      },
+      {
+        name: 'data-inset',
+        values: '',
+        inputs: ['uiInset'],
+        doc: '',
       },
     ],
   },
@@ -3702,6 +4484,27 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         default: "'center'",
         required: false,
+        doc: '',
+      },
+    ],
+    slots: [
+      {
+        select: '',
+        doc: '',
+      },
+    ],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-spacing',
+        values: 'UiSpacing',
+        inputs: ['uiSpacing'],
+        doc: '',
+      },
+      {
+        name: 'data-alignment',
+        values: 'UiAlignment',
+        inputs: ['uiAlignment'],
         doc: '',
       },
     ],
@@ -3759,6 +4562,33 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: 'Optional row-gap override; unset leaves `uiSpacing` on both axes.',
       },
     ],
+    slots: [
+      {
+        select: '',
+        doc: '',
+      },
+    ],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-adaptive',
+        values: '',
+        inputs: ['uiAdaptiveMinimum'],
+        doc: '',
+      },
+      {
+        name: 'data-spacing',
+        values: 'UiSpacing',
+        inputs: ['uiSpacing'],
+        doc: '',
+      },
+      {
+        name: 'data-row-spacing',
+        values: 'UiSpacing | undefined',
+        inputs: ['uiRowSpacing'],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'ui-scroll-column',
@@ -3806,6 +4636,34 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         default: 'null',
         required: false,
         doc: "The column's name when it becomes a keyboard stop (static content that overflows). A consumer's own `aria-label`/`aria-labelledby` wins.",
+      },
+    ],
+    slots: [
+      {
+        select: '',
+        doc: '',
+      },
+    ],
+    cssVars: [
+      {
+        name: '--ui-scroll-column-max-block-size',
+        cssVarAccess: 'SET',
+        value: 'none',
+        doc: '',
+      },
+    ],
+    hostAttrs: [
+      {
+        name: 'data-snap',
+        values: "'none' | 'start' | 'center'",
+        inputs: ['uiSnap'],
+        doc: '',
+      },
+      {
+        name: 'data-spacing',
+        values: 'UiSpacing',
+        inputs: ['uiSpacing'],
+        doc: '',
       },
     ],
   },
@@ -3887,6 +4745,53 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: "The row's name when it becomes a keyboard stop (a row of static cards that overflows) — the section's heading, «Рекорди». A consumer's own `aria-label`/`aria-labelledby` wins.",
       },
     ],
+    slots: [
+      {
+        select: '',
+        doc: '',
+      },
+    ],
+    cssVars: [
+      {
+        name: '--ui-scroll-row-gutter',
+        cssVarAccess: 'SET',
+        value:
+          'var(--sys-space-regular) / var(--ui-sheet-inset, var(--sys-space-regular))',
+        doc: '',
+      },
+      {
+        name: '--ui-sheet-inset',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-space-regular)',
+        doc: '',
+      },
+    ],
+    hostAttrs: [
+      {
+        name: 'data-snap',
+        values: "'none' | 'start' | 'center'",
+        inputs: ['uiSnap'],
+        doc: '',
+      },
+      {
+        name: 'data-spacing',
+        values: 'UiSpacing',
+        inputs: ['uiSpacing'],
+        doc: '',
+      },
+      {
+        name: 'data-full-bleed',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-relative',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'ui-sheet',
@@ -3949,6 +4854,45 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: "The owner is playing its exit transition — forwarded to the behavior's `closing` signal so the modal environment (scroll lock, `inert`, focus restore) stays active until the close animation actually finishes.",
       },
     ],
+    slots: [
+      {
+        select: '',
+        doc: '',
+      },
+    ],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-presented',
+        values: '',
+        inputs: ['uiIsPresented'],
+        doc: '',
+      },
+      {
+        name: 'data-placement',
+        values: "'bottom' | 'center' | 'end'",
+        inputs: ['uiPlacement'],
+        doc: '',
+      },
+      {
+        name: 'data-presentation-sizing',
+        values: "'automatic' | 'page'",
+        inputs: ['uiPresentationSizing'],
+        doc: '',
+      },
+      {
+        name: 'data-full-screen',
+        values: '',
+        inputs: ['uiFullScreen'],
+        doc: '',
+      },
+      {
+        name: 'data-stacked',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'ui-spacer',
@@ -3964,6 +4908,9 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     notThis: '',
     partOf: null,
     api: [],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [],
   },
   {
     name: 'ui-stack',
@@ -4006,6 +4953,34 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: "'leading' | 'center' | 'trailing' | 'stretch'",
         default: "'stretch'",
         required: false,
+        doc: '',
+      },
+    ],
+    slots: [
+      {
+        select: '',
+        doc: '',
+      },
+    ],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-axis',
+        values: "'horizontal' | 'vertical' | 'z'",
+        inputs: ['uiAxis'],
+        doc: '',
+      },
+      {
+        name: 'data-spacing',
+        values:
+          "| 'none' | 'tight' | 'compact' | 'regular' | 'comfortable' | 'loose' | 'spacious'",
+        inputs: ['uiSpacing'],
+        doc: '',
+      },
+      {
+        name: 'data-alignment',
+        values: "'leading' | 'center' | 'trailing' | 'stretch'",
+        inputs: ['uiAlignment'],
         doc: '',
       },
     ],
@@ -4053,6 +5028,33 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
     ],
+    slots: [
+      {
+        select: '',
+        doc: '',
+      },
+    ],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-sticky',
+        values: '',
+        inputs: ['uiSticky'],
+        doc: '',
+      },
+      {
+        name: 'data-placement',
+        values: "'top' | 'bottom'",
+        inputs: ['uiPlacement'],
+        doc: '',
+      },
+      {
+        name: 'data-toolbar-background',
+        values: "'automatic' | 'hidden' | 'scrim'",
+        inputs: ['uiToolbarBackground'],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'uiSheetBehavior',
@@ -4095,6 +5097,9 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: 'Scroll progress of the configured scroller (see {@link onScroll}).',
       },
     ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [],
   },
   {
     name: 'ui-alert',
@@ -4173,6 +5178,16 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: 'Escape or the scrim — the `cancel` answer without a press.',
       },
     ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-presented',
+        values: '',
+        inputs: ['uiPresented'],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'ui-calendar-grid',
@@ -4208,6 +5223,21 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: 'A key asked for a day that is not on screen — past either end of the rendered days, or a page away. Page the calendar, then call {@link focusDay}; left unheard, the keyboard simply stays where it is.',
       },
     ],
+    slots: [
+      {
+        select: '',
+        doc: '',
+      },
+    ],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-size',
+        values: "'regular' | 'large'",
+        inputs: ['uiSize'],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'ui-calendar-scroller',
@@ -4230,6 +5260,37 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       'One month on its own is `ui-month-picker`; the cells of each month go in a `ui-calendar-grid`.',
     partOf: null,
     api: [],
+    slots: [
+      {
+        select: '[uiCalendarLede]',
+        doc: '',
+      },
+      {
+        select: '',
+        doc: '',
+      },
+    ],
+    cssVars: [
+      {
+        name: '--ui-calendar-scroller-month-gap',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-space-loose)',
+        doc: '',
+      },
+      {
+        name: '--ui-calendar-scroller-floor',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-space-spacious)',
+        doc: '',
+      },
+      {
+        name: '--ui-calendar-scroller-ceiling',
+        cssVarAccess: 'SET',
+        value: '0px',
+        doc: '',
+      },
+    ],
+    hostAttrs: [],
   },
   {
     name: 'ui-camera-capture',
@@ -4325,6 +5386,16 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
     ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-state',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'ui-card',
@@ -4367,6 +5438,34 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         default: 'false',
         required: false,
+        doc: '',
+      },
+    ],
+    slots: [
+      {
+        select: '',
+        doc: '',
+      },
+    ],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-padding',
+        values:
+          "| 'none' | 'tight' | 'compact' | 'regular' | 'comfortable' | 'loose' | 'spacious'",
+        inputs: ['uiPadding'],
+        doc: '',
+      },
+      {
+        name: 'data-tone',
+        values: "'plain' | 'accent' | 'muted' | 'elevated'",
+        inputs: ['uiTone'],
+        doc: '',
+      },
+      {
+        name: 'data-interactive',
+        values: '',
+        inputs: ['uiInteractive'],
         doc: '',
       },
     ],
@@ -4478,6 +5577,16 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: "The chosen ids, in the options' order.",
       },
     ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-invalid',
+        values: '',
+        inputs: ['uiInvalid'],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'ui-code-scanner',
@@ -4566,6 +5675,16 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
     ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-state',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'ui-confetti',
@@ -4606,6 +5725,9 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: 'Milliseconds before the burst fires — lets an anchor pop-in land first so the eruption reads as caused by it.',
       },
     ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [],
   },
   {
     name: 'ui-date-badge',
@@ -4657,6 +5779,41 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         default: 'false',
         required: false,
         doc: 'The consumer\'s own "something happens here" dot.',
+      },
+    ],
+    slots: [],
+    cssVars: [
+      {
+        name: '--ui-date-badge-size',
+        cssVarAccess: 'SET',
+        value: 'var(--control-size-regular)',
+        doc: '',
+      },
+      {
+        name: '--ui-date-badge-dot-offset',
+        cssVarAccess: 'SET',
+        value: '0.72em',
+        doc: '',
+      },
+      {
+        name: '--ui-date-badge-dot-size',
+        cssVarAccess: 'SET',
+        value: '0.26em',
+        doc: '',
+      },
+    ],
+    hostAttrs: [
+      {
+        name: 'data-state',
+        values: "'plain' | 'selected' | 'outside' | 'unavailable'",
+        inputs: ['uiState'],
+        doc: '',
+      },
+      {
+        name: 'data-today',
+        values: '',
+        inputs: ['uiToday'],
+        doc: '',
       },
     ],
   },
@@ -4717,6 +5874,22 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
     ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-tone',
+        values: "'upcoming' | 'past' | 'hollow'",
+        inputs: ['uiTone'],
+        doc: '',
+      },
+      {
+        name: 'data-control-size',
+        values: "'regular' | 'large'",
+        inputs: ['uiControlSize'],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'ui-detent-sheet',
@@ -4769,6 +5942,38 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
     ],
+    slots: [
+      {
+        select: '[uiHeader]',
+        doc: '',
+      },
+      {
+        select: '',
+        doc: '',
+      },
+    ],
+    cssVars: [
+      {
+        name: '--ui-detent-sheet-bottom-inset',
+        cssVarAccess: 'SET',
+        value: '0px',
+        doc: '',
+      },
+    ],
+    hostAttrs: [
+      {
+        name: 'data-detent',
+        values: "'small' | 'medium' | 'large'",
+        inputs: ['uiDetent'],
+        doc: '',
+      },
+      {
+        name: 'data-dragging',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'ui-empty-state',
@@ -4801,6 +6006,18 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: 'The headline. EMPTY MEANS NO LINE AT ALL — not an empty paragraph holding space. That absence is the only difference between the carded marketing shape and the bare one, which is why it is an input rather than a variant.',
       },
     ],
+    slots: [
+      {
+        select: '',
+        doc: '',
+      },
+      {
+        select: '[uiActions]',
+        doc: '',
+      },
+    ],
+    cssVars: [],
+    hostAttrs: [],
   },
   {
     name: 'ui-gauge',
@@ -4908,6 +6125,64 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: "The reading, in the owner's words.",
       },
     ],
+    slots: [
+      {
+        select: '[uiCurrentValueLabel]',
+        doc: '',
+      },
+    ],
+    cssVars: [
+      {
+        name: '--ui-gauge-words',
+        cssVarAccess: 'SET',
+        value: 'var(--ui-gauge-pitch)',
+        doc: '',
+      },
+      {
+        name: '--ui-gauge-track-ring',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-color-separator)',
+        doc: '',
+      },
+    ],
+    hostAttrs: [
+      {
+        name: 'data-gauge-style',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-control-size',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-complete',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-empty',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-direction',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-settled',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'ui-list-group',
@@ -4930,6 +6205,14 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     notThis: 'Free content on one surface is `ui-card`.',
     partOf: null,
     api: [],
+    slots: [
+      {
+        select: '',
+        doc: '',
+      },
+    ],
+    cssVars: [],
+    hostAttrs: [],
   },
   {
     name: 'ui-list-row',
@@ -5035,6 +6318,77 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: "≙ LabeledContent's VALUE in a Form: a long value gives way, the label never. For a VALUE ROW — a one-word label beside the long part («Приложени» · «Безплатно подстригване (17,50 €)») — where the default (the label ellipsizes, the trailing run never shrinks) cut the label to «Пр…». The trailing run shrinks to three fifths of the row; its words wrap at the trailing edge, two lines at most, then an ellipsis; a glyph in it (the disclosure, the chevron) never shrinks. Short values never reach the cap.",
       },
     ],
+    slots: [
+      {
+        select: '[uiLeading]',
+        doc: '',
+      },
+      {
+        select: '',
+        doc: '',
+      },
+      {
+        select: '[uiTrailing]',
+        doc: '',
+      },
+    ],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-size',
+        values: "'regular' | 'large'",
+        inputs: ['uiSize'],
+        doc: '',
+      },
+      {
+        name: 'data-alignment',
+        values: "'leading' | 'center'",
+        inputs: ['uiAlignment'],
+        doc: '',
+      },
+      {
+        name: 'data-variant',
+        values: "'plain' | 'neutral' | 'prominent'",
+        inputs: ['uiVariant'],
+        doc: '',
+      },
+      {
+        name: 'data-interactive',
+        values: '',
+        inputs: ['uiInteractive'],
+        doc: '',
+      },
+      {
+        name: 'data-selected',
+        values: '',
+        inputs: ['uiSelected'],
+        doc: '',
+      },
+      {
+        name: 'data-role',
+        values: "'destructive'",
+        inputs: ['uiRole'],
+        doc: '',
+      },
+      {
+        name: 'data-trailing-prominence',
+        values: "'primary'",
+        inputs: ['uiTrailingProminence'],
+        doc: '',
+      },
+      {
+        name: 'data-label-wraps',
+        values: '',
+        inputs: ['uiLabelWraps'],
+        doc: '',
+      },
+      {
+        name: 'data-trailing-wraps',
+        values: '',
+        inputs: ['uiTrailingWraps'],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'ui-mark-scale',
@@ -5088,6 +6442,16 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: 'A label closer than this (as a share of the range) to the previous shown one is dropped.',
       },
     ],
+    slots: [],
+    cssVars: [
+      {
+        name: '--ui-mark-scale-inset',
+        cssVarAccess: 'SET',
+        value: '0',
+        doc: '',
+      },
+    ],
+    hostAttrs: [],
   },
   {
     name: 'ui-marked-text',
@@ -5119,6 +6483,9 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: 'The runs to print, in order; a run with `hit` is marked.',
       },
     ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [],
   },
   {
     name: 'ui-medal',
@@ -5253,6 +6620,52 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: "What the FIGURE draws, in words, to follow the title and caption in a button's name — the rim numeral, a dashed ring, «ново» — carrying its own leading «, »: «, ниво II, ново». `null` when the drawing says nothing the words do not. Read only by a button with words.",
       },
     ],
+    slots: [
+      {
+        select: '[uiMedalMarker]',
+        doc: '',
+      },
+    ],
+    cssVars: [
+      {
+        name: '--ui-medal-marker-clearance',
+        cssVarAccess: 'READ',
+        value: 'calc( var(--sys-space-comfortable) + var(--sys-space-tight) )',
+        doc: '',
+      },
+    ],
+    hostAttrs: [
+      {
+        name: 'data-state',
+        values: "'notStarted' | 'inProgress' | 'earned' | 'complete'",
+        inputs: ['uiState'],
+        doc: '',
+      },
+      {
+        name: 'data-control-size',
+        values: "'regular' | 'large' | 'extraLarge'",
+        inputs: ['uiControlSize'],
+        doc: '',
+      },
+      {
+        name: 'data-interactive',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-tile',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-stacked',
+        values: '',
+        inputs: ['uiStacked'],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'ui-menu',
@@ -5345,6 +6758,32 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         default: null,
         required: false,
+        doc: '',
+      },
+    ],
+    slots: [
+      {
+        select: '[uiMenuTrigger]',
+        doc: 'Marks the control that opens the menu, so the surface anchors to it and the control announces what it opens.',
+      },
+      {
+        select: '',
+        doc: '',
+      },
+    ],
+    cssVars: [
+      {
+        name: '--ui-menu-min-width',
+        cssVarAccess: 'SET',
+        value: '12rem / 20rem',
+        doc: '',
+      },
+    ],
+    hostAttrs: [
+      {
+        name: 'data-open',
+        values: '',
+        inputs: ['uiPresented'],
         doc: '',
       },
     ],
@@ -5464,6 +6903,45 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
     ],
+    slots: [
+      {
+        select: '[uiMetricAccessory]',
+        doc: '',
+      },
+    ],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-control-size',
+        values: "'regular' | 'large' | 'extraLarge'",
+        inputs: ['uiControlSize'],
+        doc: '',
+      },
+      {
+        name: 'data-alignment',
+        values: "'leading' | 'center'",
+        inputs: ['uiAlignment'],
+        doc: '',
+      },
+      {
+        name: 'data-empty',
+        values: '',
+        inputs: ['uiValue'],
+        doc: '',
+      },
+      {
+        name: 'data-trend',
+        values: "'up' | 'down'",
+        inputs: ['uiTrend'],
+        doc: '',
+      },
+      {
+        name: 'data-settled',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'ui-notice',
@@ -5524,6 +7002,29 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: 'The accessible name when no title is projected (a compact notice).',
       },
     ],
+    slots: [
+      {
+        select: '[uiNoticeTitle]',
+        doc: '',
+      },
+      {
+        select: '',
+        doc: '',
+      },
+      {
+        select: '[uiNoticeActions]',
+        doc: '',
+      },
+    ],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-tone',
+        values: "'neutral' | 'accent' | 'warning' | 'destructive'",
+        inputs: ['uiTone'],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'ui-occasion-band',
@@ -5549,6 +7050,31 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: 'The occasion, in a few words and on ONE line: «Рожден ден днес».',
       },
     ],
+    slots: [
+      {
+        select: '[uiOccasionGlyph]',
+        doc: '',
+      },
+      {
+        select: '[uiOccasionDetail]',
+        doc: '',
+      },
+    ],
+    cssVars: [
+      {
+        name: '--ui-occasion-band-height',
+        cssVarAccess: 'SET',
+        value: '6rem',
+        doc: '',
+      },
+      {
+        name: '--ui-occasion-band-surface',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-color-accent)',
+        doc: '',
+      },
+    ],
+    hostAttrs: [],
   },
   {
     name: 'ui-page-action-bar',
@@ -5591,6 +7117,33 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         default: 'false',
         required: false,
         doc: 'Ride the on-screen keyboard — a bar that holds a field.',
+      },
+    ],
+    slots: [
+      {
+        select: '',
+        doc: '',
+      },
+    ],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-layout',
+        values: "'stacked'",
+        inputs: ['uiStacked'],
+        doc: '',
+      },
+      {
+        name: 'data-anchor',
+        values: "'page' | 'pane'",
+        inputs: ['uiAnchor'],
+        doc: '',
+      },
+      {
+        name: 'data-avoids-keyboard',
+        values: '',
+        inputs: ['uiAvoidsKeyboard'],
+        doc: '',
       },
     ],
   },
@@ -5681,6 +7234,51 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: 'Stamps `<id>-figure`, `<id>-holder`, `<id>-detail` and `<id>-state` on the parts, for a test.',
       },
     ],
+    slots: [
+      {
+        select: '[uiPassMark]',
+        doc: '',
+      },
+      {
+        select: '[uiPassBadge]',
+        doc: '',
+      },
+    ],
+    cssVars: [
+      {
+        name: '--ui-pass-card-surface',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-color-accent)',
+        doc: '',
+      },
+      {
+        name: '--ui-pass-card-motif',
+        cssVarAccess: 'SET',
+        value:
+          'color-mix( in srgb, var(--ui-pass-card-ink, var(--sys-color-on-accent)) 10%, transparent )',
+        doc: '',
+      },
+      {
+        name: '--ui-pass-card-ink',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-color-on-accent)',
+        doc: '',
+      },
+      {
+        name: '--ui-pass-card-foot',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-color-surface-elevated)',
+        doc: '',
+      },
+    ],
+    hostAttrs: [
+      {
+        name: 'data-frozen',
+        values: '',
+        inputs: ['uiFrozen'],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'ui-progress-disc',
@@ -5720,6 +7318,34 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: "'regular' | 'large'",
         default: "'regular'",
         required: false,
+        doc: '',
+      },
+    ],
+    slots: [
+      {
+        select: '',
+        doc: '',
+      },
+    ],
+    cssVars: [
+      {
+        name: '--ui-progress-disc-cutout',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-color-background)',
+        doc: '',
+      },
+    ],
+    hostAttrs: [
+      {
+        name: 'data-phase',
+        values: "'idle' | 'busy' | 'acknowledged' | 'complete'",
+        inputs: ['uiPhase'],
+        doc: '',
+      },
+      {
+        name: 'data-control-size',
+        values: "'regular' | 'large'",
+        inputs: ['uiControlSize'],
         doc: '',
       },
     ],
@@ -5763,6 +7389,39 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: 'How many verbs are present: one equal column each.',
       },
     ],
+    slots: [
+      {
+        select: '',
+        doc: '',
+      },
+    ],
+    cssVars: [
+      {
+        name: '--ui-quick-actions-pitch',
+        cssVarAccess: 'SET',
+        value: 'calc(var(--sys-space-unit) * 22)',
+        doc: '',
+      },
+      {
+        name: '--ui-quick-action-disc',
+        cssVarAccess: 'SET',
+        value: 'var(--control-size-large)',
+        doc: '',
+      },
+      {
+        name: '--ui-quick-action-promoted-fill',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-color-accent)',
+        doc: '',
+      },
+      {
+        name: '--ui-quick-action-promoted-ink',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-color-on-accent)',
+        doc: '',
+      },
+    ],
+    hostAttrs: [],
   },
   {
     name: 'ui-rating',
@@ -5797,6 +7456,14 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: 'The cluster in words, written by the presenter («Оценка 4,9 от 5, 128 отзива»). With it the host is one named image and its figures are hidden from a reader; without it nothing changes — the number and the projected detail are read as plain text.',
       },
     ],
+    slots: [
+      {
+        select: '',
+        doc: '',
+      },
+    ],
+    cssVars: [],
+    hostAttrs: [],
   },
   {
     name: 'ui-reference',
@@ -5855,6 +7522,16 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: 'Whether the confirmation is its own polite status region — `false` inside a host that already is one (the toast), whose region announces it.',
       },
     ],
+    slots: [],
+    cssVars: [
+      {
+        name: '--ui-reference-target-start',
+        cssVarAccess: 'SET',
+        value: 'calc((100% - max(100%, var(--control-size-regular))) / 2)',
+        doc: '',
+      },
+    ],
+    hostAttrs: [],
   },
   {
     name: 'ui-reward-moment',
@@ -5896,6 +7573,9 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: 'Milliseconds after mount. The default lands the burst as the check finishes.',
       },
     ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [],
   },
   {
     name: 'ui-rich-text',
@@ -5948,6 +7628,9 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: "Turns a picture's id into its address; `null` draws no picture.",
       },
     ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [],
   },
   {
     name: 'ui-rich-text-runs',
@@ -5972,6 +7655,9 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
     ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [],
   },
   {
     name: 'ui-section-header',
@@ -6050,6 +7736,58 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: "`standard` only: sticks under the sheet's bar (≙ a plain `List`'s pinned section header), on the sheet's surface.",
       },
     ],
+    slots: [
+      {
+        select: '',
+        doc: '',
+      },
+    ],
+    cssVars: [
+      {
+        name: '--ui-section-header-inset',
+        cssVarAccess: 'SET',
+        value: '0',
+        doc: '',
+      },
+      {
+        name: '--ui-sheet-inset',
+        cssVarAccess: 'SET',
+        value: '0px',
+        doc: '',
+      },
+    ],
+    hostAttrs: [
+      {
+        name: 'data-alignment',
+        values: "'leading' | 'center'",
+        inputs: ['uiAlignment'],
+        doc: '',
+      },
+      {
+        name: 'data-on-media',
+        values: '',
+        inputs: ['uiOnMedia'],
+        doc: '',
+      },
+      {
+        name: 'data-eyebrow-tone',
+        values: "'accent' | 'secondary'",
+        inputs: ['uiEyebrowTone'],
+        doc: '',
+      },
+      {
+        name: 'data-header-prominence',
+        values: "'standard' | 'increased'",
+        inputs: ['uiHeaderProminence'],
+        doc: '',
+      },
+      {
+        name: 'data-pinned',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'ui-sheet-action-bar',
@@ -6087,6 +7825,47 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: "'overlay' | 'scroll'",
         default: "'overlay'",
         required: false,
+        doc: '',
+      },
+    ],
+    slots: [
+      {
+        select: '',
+        doc: '',
+      },
+    ],
+    cssVars: [
+      {
+        name: '--ui-sheet-action-bar-clearance',
+        cssVarAccess: 'READ',
+        value:
+          'calc( max(var(--sys-space-compact), env(safe-area-inset-bottom)) + var(--control-size-large) + var(--sys-space-compact) + var(--sys-space-spacious) )',
+        doc: '',
+      },
+      {
+        name: '--ui-sheet-inset',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-space-comfortable)',
+        doc: '',
+      },
+      {
+        name: '--ui-sheet-action-bar-surface',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-color-surface)',
+        doc: '',
+      },
+    ],
+    hostAttrs: [
+      {
+        name: 'data-visible',
+        values: '',
+        inputs: ['uiVisible'],
+        doc: '',
+      },
+      {
+        name: 'data-anchor',
+        values: "'overlay'",
+        inputs: ['uiAnchor'],
         doc: '',
       },
     ],
@@ -6131,6 +7910,35 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         default: 'false',
         required: false,
         doc: 'The header heads a page the document scrolls — declared, so the page chrome is there on the first frame rather than once detection ran.',
+      },
+    ],
+    slots: [
+      {
+        select: '[uiLeading]',
+        doc: '',
+      },
+      {
+        select: '[uiTitle]',
+        doc: '',
+      },
+      {
+        select: '[uiTrailing]',
+        doc: '',
+      },
+    ],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-collapsed',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-page',
+        values: '',
+        inputs: [],
+        doc: '',
       },
     ],
   },
@@ -6203,6 +8011,78 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: "Hero only: the face stands on a stage (a medal's page).",
       },
     ],
+    slots: [
+      {
+        select: '',
+        doc: '',
+      },
+      {
+        select: '[uiHeadlineMedia]',
+        doc: "Marks the one projected avatar or medal as the headline's face.",
+      },
+      {
+        select: '[uiHeadlinePlate]',
+        doc: "Marks the badge that stands on the lower rim of a hero headline's face, such as a client's tier.",
+      },
+    ],
+    cssVars: [
+      {
+        name: '--ui-sheet-headline-media-gap',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-color-surface)',
+        doc: '',
+      },
+      {
+        name: '--ui-sheet-headline-rise',
+        cssVarAccess: 'SET',
+        value: '0px',
+        doc: '',
+      },
+      {
+        name: '--ui-sheet-headline-gap',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-space-comfortable)',
+        doc: '',
+      },
+    ],
+    hostAttrs: [
+      {
+        name: 'data-headline-style',
+        values: "'standard' | 'hero'",
+        inputs: ['uiHeadlineStyle'],
+        doc: '',
+      },
+      {
+        name: 'data-folded',
+        values: '',
+        inputs: ['uiFolded'],
+        doc: '',
+      },
+      {
+        name: 'data-media',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-media-tone',
+        values: '',
+        inputs: ['uiMediaTone'],
+        doc: '',
+      },
+      {
+        name: 'data-media-stage',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-plate',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'ui-status-indicator',
@@ -6231,6 +8111,21 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: "'success' | 'warning' | 'destructive'",
         default: null,
         required: true,
+        doc: '',
+      },
+    ],
+    slots: [
+      {
+        select: '',
+        doc: '',
+      },
+    ],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-tone',
+        values: "'success' | 'warning' | 'destructive'",
+        inputs: ['uiTone'],
         doc: '',
       },
     ],
@@ -6293,6 +8188,9 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: "≙ `.labelsHidden()` — drops the visible caption (no residual gap: the track becomes the host's only child) while `uiLabel` still names the progressbar for assistive tech.",
       },
     ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [],
   },
   {
     name: 'ui-streak-track',
@@ -6397,6 +8295,28 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
     ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-control-size',
+        values: "'small' | 'regular'",
+        inputs: ['uiControlSize'],
+        doc: '',
+      },
+      {
+        name: 'data-frozen',
+        values: '',
+        inputs: ['uiFrozen'],
+        doc: '',
+      },
+      {
+        name: 'data-settled',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'ui-swipe-actions',
@@ -6431,6 +8351,41 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         default: 'true',
         required: false,
         doc: '≙ `allowsFullSwipe`: pulling on past the actions runs the primary one.',
+      },
+    ],
+    slots: [
+      {
+        select: '[uiSwipeAction][uiLeading]',
+        doc: 'One quick action revealed by swiping a row: a tinted segment with a glyph over a short word.',
+      },
+      {
+        select: '',
+        doc: '',
+      },
+      {
+        select: '[uiSwipeAction]',
+        doc: 'One quick action revealed by swiping a row: a tinted segment with a glyph over a short word.',
+      },
+    ],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-swipe',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-swiping',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-full',
+        values: '',
+        inputs: [],
+        doc: '',
       },
     ],
   },
@@ -6549,6 +8504,23 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
     ],
+    slots: [],
+    cssVars: [
+      {
+        name: '--ui-toast-clearance',
+        cssVarAccess: 'SET',
+        value: '0px',
+        doc: '',
+      },
+    ],
+    hostAttrs: [
+      {
+        name: 'data-presented',
+        values: '',
+        inputs: ['uiPresented'],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'uiCouponCard',
@@ -6628,6 +8600,76 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: 'Stamps `<id>-value`, `<id>-code` and `<id>-detail` on the parts, for a test.',
       },
     ],
+    slots: [
+      {
+        select: 'ui-occasion-band',
+        doc: '',
+      },
+      {
+        select: '[uiCouponGlyph]',
+        doc: '',
+      },
+      {
+        select: '[uiCouponBadge]',
+        doc: '',
+      },
+      {
+        select: '[uiCouponAction]',
+        doc: '',
+      },
+    ],
+    cssVars: [
+      {
+        name: '--ui-coupon-card-shadow',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-elevation-raised-drop)',
+        doc: '',
+      },
+      {
+        name: '--ui-occasion-band-height',
+        cssVarAccess: 'SET',
+        value: '6rem',
+        doc: '',
+      },
+      {
+        name: '--ui-coupon-card-surface',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-color-surface-elevated)',
+        doc: '',
+      },
+      {
+        name: '--ui-coupon-card-value-ink',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-color-promo)',
+        doc: '',
+      },
+    ],
+    hostAttrs: [
+      {
+        name: 'data-applied',
+        values: '',
+        inputs: ['uiApplied'],
+        doc: '',
+      },
+      {
+        name: 'data-valued',
+        values: '',
+        inputs: ['uiValue'],
+        doc: '',
+      },
+      {
+        name: 'data-occasion',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-unavailable',
+        values: '',
+        inputs: ['uiUnavailable'],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'uiHeadlineMedia',
@@ -6642,6 +8684,9 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     notThis: '',
     partOf: 'ui-sheet-headline',
     api: [],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [],
   },
   {
     name: 'uiHeadlinePlate',
@@ -6657,6 +8702,9 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     notThis: '',
     partOf: 'ui-sheet-headline',
     api: [],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [],
   },
   {
     name: 'uiMenuItem',
@@ -6710,6 +8758,22 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: "The item does not close the menu — it moves within it (a submenu's chevron, its back row). A tick box keeps it open by itself.",
       },
     ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-keeps-open',
+        values: '',
+        inputs: ['uiKeepsOpen', 'uiChecked'],
+        doc: '',
+      },
+      {
+        name: 'data-role',
+        values: "'default' | 'destructive'",
+        inputs: ['uiMenuItemRole'],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'uiMenuTrigger',
@@ -6725,6 +8789,9 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     notThis: '',
     partOf: 'ui-menu',
     api: [],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [],
   },
   {
     name: 'uiQuickAction',
@@ -6759,6 +8826,50 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: "`'accent'` promotes this verb: one per run.",
       },
     ],
+    slots: [
+      {
+        select: '[uiQuickActionBadge]',
+        doc: '',
+      },
+      {
+        select: '',
+        doc: '',
+      },
+    ],
+    cssVars: [
+      {
+        name: '--ui-quick-actions-pitch',
+        cssVarAccess: 'SET',
+        value: 'calc(var(--sys-space-unit) * 22)',
+        doc: '',
+      },
+      {
+        name: '--ui-quick-action-disc',
+        cssVarAccess: 'SET',
+        value: 'var(--control-size-large)',
+        doc: '',
+      },
+      {
+        name: '--ui-quick-action-promoted-fill',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-color-accent)',
+        doc: '',
+      },
+      {
+        name: '--ui-quick-action-promoted-ink',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-color-on-accent)',
+        doc: '',
+      },
+    ],
+    hostAttrs: [
+      {
+        name: 'data-prominence',
+        values: "'standard' | 'accent'",
+        inputs: ['uiProminence'],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'uiSwipeAction',
@@ -6781,6 +8892,22 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: "'neutral' | 'destructive'",
         default: "'neutral'",
         required: false,
+        doc: '',
+      },
+    ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-tint',
+        values: "'neutral' | 'destructive'",
+        inputs: ['uiTint'],
+        doc: '',
+      },
+      {
+        name: 'data-edge',
+        values: '',
+        inputs: [],
         doc: '',
       },
     ],
@@ -6810,6 +8937,17 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
     ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-font',
+        values:
+          "| 'display' | 'extraLargeTitle' | 'largeTitle' | 'title' | 'title2' | 'title3' | 'headline' | 'body' | 'callout' | 'subheadline' | 'footnote' | 'caption' | 'eyebrow'",
+        inputs: ['uiFont'],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'uiForegroundStyle',
@@ -6833,6 +8971,16 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
           "| 'primary' | 'secondary' | 'tertiary' | 'accent' | 'destructive' | 'success' | 'warning' | 'promo'",
         default: 'undefined',
         required: false,
+        doc: '',
+      },
+    ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-foreground-style',
+        values: '',
+        inputs: [],
         doc: '',
       },
     ],
@@ -6896,6 +9044,9 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
     ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [],
   },
   {
     name: 'uiInteractive',
@@ -6919,6 +9070,16 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       'It only draws the highlight; a control that performs an action is `uiButton`, which carries its own.',
     partOf: null,
     api: [],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-interactive',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'uiLink',
@@ -6934,6 +9095,16 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     notThis: 'A standalone action such as a footer link is a plain `uiButton`.',
     partOf: null,
     api: [],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-link',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'uiMaterial',
@@ -6967,6 +9138,16 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
     ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-material',
+        values: "'thin' | 'regular' | 'thick'",
+        inputs: ['uiMaterial'],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'uiMultilineTextAlignment',
@@ -6990,6 +9171,16 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         default: "'leading'",
         required: false,
+        doc: '',
+      },
+    ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-text-alignment',
+        values: 'string',
+        inputs: ['uiMultilineTextAlignment'],
         doc: '',
       },
     ],
@@ -7022,6 +9213,16 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         default: "'plain'",
         required: false,
+        doc: '',
+      },
+    ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-overlay',
+        values: 'string',
+        inputs: ['uiOverlay'],
         doc: '',
       },
     ],
@@ -7069,6 +9270,28 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
     ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-padding',
+        values: '',
+        inputs: ['uiPadding'],
+        doc: '',
+      },
+      {
+        name: 'data-padding-horizontal',
+        values: '',
+        inputs: ['uiPaddingHorizontal'],
+        doc: '',
+      },
+      {
+        name: 'data-padding-vertical',
+        values: '',
+        inputs: ['uiPaddingVertical'],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'uiRadius',
@@ -7099,6 +9322,16 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
     ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-radius',
+        values: "'subtle' | 'regular' | 'prominent' | 'hero' | 'capsule'",
+        inputs: ['uiRadius'],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'uiReorderHandle',
@@ -7114,6 +9347,16 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     notThis: '',
     partOf: 'uiReorderList',
     api: [],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-reorder-handle',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'uiReorderList',
@@ -7146,6 +9389,16 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         default: null,
         required: false,
         doc: 'The move the person made. Never emitted for a move to the same place.',
+      },
+    ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-reorder-list',
+        values: '',
+        inputs: [],
+        doc: '',
       },
     ],
   },
@@ -7206,6 +9459,16 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: 'Entry rise (any CSS length) for the `fade-up` transition.',
       },
     ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-reveal',
+        values: 'string',
+        inputs: ['uiReveal'],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'uiText',
@@ -7222,6 +9485,9 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     notThis: '',
     partOf: null,
     api: [],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [],
   },
   {
     name: 'uiVisuallyHidden',
@@ -7242,6 +9508,16 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     notThis: '',
     partOf: null,
     api: [],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-visually-hidden',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'uiWeight',
@@ -7263,6 +9539,16 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: "'regular' | 'medium' | 'semibold' | 'bold'",
         default: 'undefined',
         required: false,
+        doc: '',
+      },
+    ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-weight',
+        values: "'regular' | 'medium' | 'semibold' | 'bold'",
+        inputs: ['uiWeight'],
         doc: '',
       },
     ],
@@ -7396,6 +9682,39 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: 'The index (in `uiBars`) of the bar under the pointer; `null` at rest.',
       },
     ],
+    slots: [
+      {
+        select: '[uiChartLegend]',
+        doc: '',
+      },
+    ],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-orientation',
+        values: "'vertical' | 'horizontal'",
+        inputs: ['uiOrientation'],
+        doc: '',
+      },
+      {
+        name: 'data-highlighting',
+        values: '',
+        inputs: ['uiHighlightIndex'],
+        doc: '',
+      },
+      {
+        name: 'data-settled',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-scrubbing',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'ui-heatmap',
@@ -7453,6 +9772,9 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: "The grid's accessible name — one sentence the presenter writes.",
       },
     ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [],
   },
   {
     name: 'ui-line-chart',
@@ -7615,6 +9937,16 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: "THE DAY AXIS: under the plot, each point's word that is not empty (a month's week starts, a week's days, a year's months) with a faint guide up from it — the vertical rules mark those days and nothing else.",
       },
     ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-settled',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'ui-radar',
@@ -7701,6 +10033,22 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: "The hidden table's head (`UiRadarColumnLabels`); none is drawn without it.",
       },
     ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-tone',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-settled',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'ui-ring-chart',
@@ -7767,6 +10115,27 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         default: null,
         required: false,
         doc: 'The index (in `uiSegments`) of the share under the pointer or the keyboard; `null` at rest.',
+      },
+    ],
+    slots: [
+      {
+        select: '[uiRingCenter]',
+        doc: '',
+      },
+    ],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-settled',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-scrubbing',
+        values: '',
+        inputs: [],
+        doc: '',
       },
     ],
   },
@@ -7863,6 +10232,29 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: "Prints `uiLabels` under the bars — a week's days on a card wide enough to name them.",
       },
     ],
+    slots: [],
+    cssVars: [
+      {
+        name: '--ui-spark-bars-height',
+        cssVarAccess: 'SET',
+        value: '48px',
+        doc: '',
+      },
+    ],
+    hostAttrs: [
+      {
+        name: 'data-highlighting',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-settled',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'ui-spark-line',
@@ -7923,6 +10315,22 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: "The drawing's accessible name.",
       },
     ],
+    slots: [],
+    cssVars: [
+      {
+        name: '--ui-spark-line-height',
+        cssVarAccess: 'SET',
+        value: '64px',
+        doc: '',
+      },
+      {
+        name: '--ui-spark-line-ring',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-color-surface-secondary)',
+        doc: '',
+      },
+    ],
+    hostAttrs: [],
   },
   {
     name: 'ui-icon',
@@ -7966,6 +10374,47 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: 'Accessible name. Set it only when the glyph carries the meaning alone.',
       },
     ],
+    slots: [],
+    cssVars: [
+      {
+        name: '--ui-icon-small',
+        cssVarAccess: 'READ',
+        value: '1rem',
+        doc: '',
+      },
+      {
+        name: '--ui-icon-medium',
+        cssVarAccess: 'READ',
+        value: '1.25rem',
+        doc: '',
+      },
+      {
+        name: '--ui-icon-large',
+        cssVarAccess: 'READ',
+        value: '1.5rem',
+        doc: '',
+      },
+    ],
+    hostAttrs: [
+      {
+        name: 'data-scale',
+        values: "'small' | 'medium' | 'large'",
+        inputs: ['uiScale'],
+        doc: '',
+      },
+      {
+        name: 'data-name',
+        values: 'UiIconName',
+        inputs: ['uiName'],
+        doc: '',
+      },
+      {
+        name: 'data-missing',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'ui-logo',
@@ -7998,6 +10447,16 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         default: 'null',
         required: false,
         doc: 'Force a colour scheme instead of following `<html data-theme>`.',
+      },
+    ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-scheme',
+        values: "'light' | 'dark'",
+        inputs: ['uiScheme'],
+        doc: '',
       },
     ],
   },

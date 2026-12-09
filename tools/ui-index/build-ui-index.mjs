@@ -25,6 +25,16 @@
  *
  *   @uiPartOf   the parent's name, e.g. `ui-menu`
  *   @uiPurpose  one sentence
+ *
+ * The showcase's records also carry what the element's own source says
+ * beyond its signal API (`extract-reference.mjs`): its slots, the custom
+ * properties it offers and the `data-*` attributes it stamps on its host.
+ * Three tags, one line each and as many lines as needed, give those their
+ * words:
+ *
+ *   @uiSlot    a slot's `select` (or `default`), then what goes in it
+ *   @uiCssVar  a custom property's name, then what it changes
+ *   @uiState   a `data-*` attribute's name, then what it means
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -32,6 +42,15 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import prettier from 'prettier';
 import ts from 'typescript';
+import {
+  customPropertiesInMarkup,
+  customPropertiesInSource,
+  cssVarsOf,
+  hostAttrsOf,
+  namedTag,
+  slotTag,
+  slotsOf,
+} from './extract-reference.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const WORKSPACE_ROOT = resolve(here, '..', '..');
@@ -68,6 +87,8 @@ export const LIBRARIES = [
 ];
 
 const TAGS = ['uiPurpose', 'uiSwiftUI', 'uiAliases', 'uiNotThis', 'uiPartOf'];
+/** The tags an element writes once per thing it describes. */
+const LINE_TAGS = ['uiSlot', 'uiCssVar', 'uiState'];
 const NO_COUNTERPART = 'none';
 
 /**
@@ -82,7 +103,8 @@ export function exportedFiles(barrelText) {
   return files;
 }
 
-function decoratorSelector(node) {
+/** The options literal of a class's `@Component` or `@Directive`, if any. */
+function decoratorOptions(node) {
   for (const decorator of ts.getDecorators(node) ?? []) {
     const call = decorator.expression;
     if (!ts.isCallExpression(call) || !ts.isIdentifier(call.expression)) {
@@ -91,20 +113,45 @@ function decoratorSelector(node) {
     const kind = call.expression.text;
     if (kind !== 'Component' && kind !== 'Directive') continue;
     const [options] = call.arguments;
-    if (!options || !ts.isObjectLiteralExpression(options)) continue;
-    for (const property of options.properties) {
-      if (
-        ts.isPropertyAssignment(property) &&
-        ts.isIdentifier(property.name) &&
-        property.name.text === 'selector' &&
-        (ts.isStringLiteral(property.initializer) ||
-          ts.isNoSubstitutionTemplateLiteral(property.initializer))
-      ) {
-        return property.initializer.text;
-      }
+    if (options && ts.isObjectLiteralExpression(options)) return options;
+  }
+  return null;
+}
+
+/** One option of a decorator's literal, by name. */
+function optionNode(options, name) {
+  for (const property of options?.properties ?? []) {
+    if (
+      ts.isPropertyAssignment(property) &&
+      ts.isIdentifier(property.name) &&
+      property.name.text === name
+    ) {
+      return property.initializer;
     }
   }
   return null;
+}
+
+/** A string option as written, without its quotes; null for anything else. */
+function optionString(options, name) {
+  const node = optionNode(options, name);
+  return node && ts.isStringLiteralLike(node) ? node.text : null;
+}
+
+/** An inline `template`, a template literal with holes included. */
+function inlineTemplate(options) {
+  const node = optionNode(options, 'template');
+  if (node === null) return null;
+  return ts.isStringLiteralLike(node) ? node.text : node.getText();
+}
+
+/** The stylesheets a decorator names: `styleUrl`, or each of `styleUrls`. */
+function styleUrlsOf(options) {
+  const one = optionString(options, 'styleUrl');
+  if (one !== null) return [one];
+  const many = optionNode(options, 'styleUrls');
+  if (many === null || !ts.isArrayLiteralExpression(many)) return [];
+  return many.elements.filter(ts.isStringLiteralLike).map((node) => node.text);
 }
 
 function oneLine(text) {
@@ -119,6 +166,17 @@ function docTags(node) {
     tags[name] = oneLine(ts.getTextOfJSDocComment(tag.comment) ?? '');
   }
   return tags;
+}
+
+/** Every line of each `LINE_TAGS` tag, in the order the docblock writes them. */
+function docTagLines(node) {
+  const lines = Object.fromEntries(LINE_TAGS.map((name) => [name, []]));
+  for (const tag of ts.getJSDocTags(node)) {
+    const name = tag.tagName.text;
+    if (!LINE_TAGS.includes(name)) continue;
+    lines[name].push(oneLine(ts.getTextOfJSDocComment(tag.comment) ?? ''));
+  }
+  return lines;
 }
 
 const SIGNAL_KINDS = ['input', 'model', 'output'];
@@ -185,6 +243,15 @@ export function typeAliasesOf(source) {
  * default (`input(false)` is a boolean) and is otherwise left empty.
  */
 export function parseApi(classNode, typeAliases = new Map()) {
+  return parseApiMembers(classNode, typeAliases).map(({ row }) => row);
+}
+
+/**
+ * The same rows, each beside the class property that declares it: a host
+ * binding calls the property (`uiSelected()`), whatever alias the template
+ * writes.
+ */
+export function parseApiMembers(classNode, typeAliases = new Map()) {
   const api = [];
   for (const member of classNode.members) {
     if (!ts.isPropertyDeclaration(member) || !member.initializer) continue;
@@ -216,13 +283,16 @@ export function parseApi(classNode, typeAliases = new Map()) {
       literalType(fallback) ||
       (kind === 'output' ? 'void' : '');
     api.push({
-      name: alias ? alias.replace(/^['"`]|['"`]$/g, '') : member.name.text,
-      apiKind: kind.toUpperCase(),
-      valueType: oneLine(type),
-      values: aliasValues(type, typeAliases),
-      default: fallback ? oneLine(fallback.getText()) : null,
-      required,
-      doc: memberDoc(member),
+      member: member.name.text,
+      row: {
+        name: alias ? alias.replace(/^['"`]|['"`]$/g, '') : member.name.text,
+        apiKind: kind.toUpperCase(),
+        valueType: oneLine(type),
+        values: aliasValues(type, typeAliases),
+        default: fallback ? oneLine(fallback.getText()) : null,
+        required,
+        doc: memberDoc(member),
+      },
     });
   }
   return api;
@@ -232,6 +302,10 @@ export function parseApi(classNode, typeAliases = new Map()) {
  * Every exported class of one source file that Angular knows by a selector,
  * with its index tags. A class that is not exported is not part of the
  * library's surface and is left out.
+ *
+ * What the reference needs from files beside this one is named, not read:
+ * `templateUrl` and `styleUrls` are the paths as the decorator writes them
+ * (`collect` reads them and `withReference` turns them into records).
  */
 export function parseElements(sourceText, file) {
   const source = ts.createSourceFile(
@@ -248,17 +322,96 @@ export function parseElements(sourceText, file) {
       (modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword,
     );
     if (!exported) continue;
-    const selector = decoratorSelector(node);
+    const options = decoratorOptions(node);
+    const selector = optionString(options, 'selector');
     if (selector === null) continue;
+    const members = parseApiMembers(node, typeAliases);
     elements.push({
       file,
       className: node.name.text,
       selector: oneLine(selector),
       tags: docTags(node),
-      api: parseApi(node, typeAliases),
+      api: members.map(({ row }) => row),
+      tagLines: docTagLines(node),
+      template: inlineTemplate(options),
+      templateUrl: optionString(options, 'templateUrl'),
+      styleUrls: styleUrlsOf(options),
+      hostAttrs: hostAttrsOf(
+        optionNode(options, 'host'),
+        new Map(members.map(({ member, row }) => [member, row])),
+      ),
     });
   }
   return elements;
+}
+
+/**
+ * One element with its reference: its slots, the custom properties it
+ * offers and its host attributes, each with the sentence its docblock
+ * gives it. Pure: `template` and `css` are the texts of the files the
+ * element names, `namedInCode` every `--ui-*` name the library's code
+ * mentions.
+ */
+export function withReference(
+  element,
+  { template = '', css = '', namedInCode = new Set() } = {},
+) {
+  const lines = element.tagLines ?? {};
+  const selects = slotsOf(element.template ?? template);
+  const slotLines = (lines.uiSlot ?? []).map((line) => slotTag(line, selects));
+  const cssVarLines = (lines.uiCssVar ?? []).map(namedTag);
+  const stateLines = (lines.uiState ?? []).map(namedTag);
+  const wordsFor = (tagged, name) =>
+    tagged.find((line) => line.name === name)?.doc ?? '';
+  return {
+    ...element,
+    slots: selects.map((select) => ({
+      select,
+      doc: slotLines.find((line) => line.select === select)?.doc ?? '',
+    })),
+    cssVars: cssVarsOf(css, namedInCode).map((entry) => ({
+      ...entry,
+      doc: wordsFor(cssVarLines, entry.name),
+    })),
+    hostAttrs: (element.hostAttrs ?? []).map((entry) => ({
+      ...entry,
+      doc: wordsFor(stateLines, entry.name),
+    })),
+    tagged: {
+      slots: slotLines.map((line) => line.select),
+      cssVars: cssVarLines.map((line) => line.name),
+      states: stateLines.map((line) => line.name),
+    },
+  };
+}
+
+/**
+ * A slot that takes one of the element's own parts needs no sentence of
+ * its own: the menu's `[uiMenuTrigger]` slot says what `uiMenuTrigger`
+ * says. Fills those in, across every library at once.
+ */
+export function withPartSlots(elements) {
+  const parts = elements.filter((element) => element.tags.uiPartOf);
+  return elements.map((element) => {
+    if (!(element.slots ?? []).some((slot) => slot.doc === '')) return element;
+    const names = selectorNames(element.selector);
+    const own = parts.filter((part) =>
+      names.includes(part.tags.uiPartOf.replace(/`/g, '')),
+    );
+    return {
+      ...element,
+      slots: element.slots.map((slot) => {
+        if (slot.doc !== '' || slot.select === '') return slot;
+        const taken = selectorNames(slot.select);
+        const part = own.find((candidate) =>
+          selectorNames(candidate.selector).some((name) =>
+            taken.includes(name),
+          ),
+        );
+        return part ? { ...slot, doc: part.tags.uiPurpose ?? '' } : slot;
+      }),
+    };
+  });
 }
 
 /**
@@ -319,6 +472,31 @@ export function validate(elements) {
       if (!known.has(mention)) {
         problems.push(
           `${where(element)}: @uiNotThis names \`${mention}\`, which no exported element answers to`,
+        );
+      }
+    }
+  }
+
+  for (const element of elements) {
+    const tagged = element.tagged ?? { slots: [], cssVars: [], states: [] };
+    for (const select of tagged.slots) {
+      if (!(element.slots ?? []).some((slot) => slot.select === select)) {
+        problems.push(
+          `${where(element)}: @uiSlot names \`${select || 'default'}\`, which its template does not project`,
+        );
+      }
+    }
+    for (const name of tagged.cssVars) {
+      if (!(element.cssVars ?? []).some((entry) => entry.name === name)) {
+        problems.push(
+          `${where(element)}: @uiCssVar names \`${name}\`, which is not a custom property this element offers (one its stylesheet reads with a fallback and never sets, or one it publishes on \`:root\`)`,
+        );
+      }
+    }
+    for (const name of tagged.states) {
+      if (!(element.hostAttrs ?? []).some((entry) => entry.name === name)) {
+        problems.push(
+          `${where(element)}: @uiState names \`${name}\`, which its host does not stamp`,
         );
       }
     }
@@ -451,6 +629,12 @@ export function renderCatalog(libraries) {
             ? null
             : element.tags.uiPartOf.replace(/`/g, ''),
         api: element.api ?? [],
+        slots: element.slots ?? [],
+        cssVars: element.cssVars ?? [],
+        hostAttrs: (element.hostAttrs ?? []).map((entry) => ({
+          ...entry,
+          doc: entry.doc ?? '',
+        })),
       };
     }),
   );
@@ -521,9 +705,55 @@ export async function formatCatalog(source, root = WORKSPACE_ROOT) {
   return prettier.format(source, { ...options, filepath: target });
 }
 
+function sourceFilesUnder(folder) {
+  const found = [];
+  for (const entry of readdirSync(folder, { withFileTypes: true })) {
+    if (entry.name === 'node_modules') continue;
+    const path = join(folder, entry.name);
+    if (entry.isDirectory()) found.push(...sourceFilesUnder(path));
+    else if (/\.html$|(?<!\.spec)\.ts$/.test(entry.name)) found.push(path);
+  }
+  return found;
+}
+
+/**
+ * Every `--ui-*` name the code of `libs/ui` mentions (its TypeScript and
+ * its templates, specs left out): a custom property an element writes
+ * itself is not one a consumer sets.
+ */
+export function customPropertiesInCode(root = WORKSPACE_ROOT) {
+  const names = new Set();
+  const folder = join(root, 'libs/ui');
+  if (!existsSync(folder)) return names;
+  for (const file of sourceFilesUnder(folder)) {
+    const text = readFileSync(file, 'utf8');
+    const found = file.endsWith('.html')
+      ? customPropertiesInMarkup(text)
+      : customPropertiesInSource(
+          ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true),
+        );
+    for (const name of found) names.add(name);
+  }
+  return names;
+}
+
+/** A stylesheet with the relative sheets it imports, as one text. */
+export function readStylesheet(file, seen = new Set()) {
+  if (seen.has(file) || !existsSync(file)) return '';
+  seen.add(file);
+  const text = readFileSync(file, 'utf8');
+  const imported = [
+    ...text.matchAll(/@import\s+(?:url\()?\s*['"](\.[^'"]+)['"]/g),
+  ].map(([, specifier]) =>
+    readStylesheet(resolve(dirname(file), specifier), seen),
+  );
+  return [...imported, text].join('\n');
+}
+
 /** Reads `libs/ui` under `root` and returns its elements by sub-library. */
 export function collect(root = WORKSPACE_ROOT) {
-  return LIBRARIES.map((name) => {
+  const namedInCode = customPropertiesInCode(root);
+  const libraries = LIBRARIES.map((name) => {
     const source = join(root, 'libs/ui', name, 'src');
     // The barrel, and every entry of its own beside it (an element kept
     // out of the barrel so only the screens that mount it load it —
@@ -544,10 +774,34 @@ export function collect(root = WORKSPACE_ROOT) {
     const elements = specifiers.flatMap((specifier) => {
       const file = join(source, `${specifier}.ts`);
       if (!existsSync(file)) return [];
-      return parseElements(readFileSync(file, 'utf8'), relative(root, file));
+      const beside = (path) => resolve(dirname(file), path);
+      return parseElements(
+        readFileSync(file, 'utf8'),
+        relative(root, file),
+      ).map((element) =>
+        withReference(element, {
+          template:
+            element.templateUrl !== null &&
+            existsSync(beside(element.templateUrl))
+              ? readFileSync(beside(element.templateUrl), 'utf8')
+              : '',
+          css: element.styleUrls
+            .map((path) => readStylesheet(beside(path)))
+            .join('\n'),
+          namedInCode,
+        }),
+      );
     });
     return { name, elements };
   });
+  const described = withPartSlots(
+    libraries.flatMap((library) => library.elements),
+  );
+  let next = 0;
+  return libraries.map((library) => ({
+    name: library.name,
+    elements: library.elements.map(() => described[next++]),
+  }));
 }
 
 export async function format(markdown, root = WORKSPACE_ROOT) {

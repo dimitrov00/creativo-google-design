@@ -58,7 +58,7 @@ interface TertiaryAllowed {
  */
 const TERTIARY_ALLOWED: readonly TertiaryAllowed[] = [
   {
-    file: 'apps/showcase/src/app/shared/api-table.ts',
+    file: 'apps/showcase/src/app/shared/api-table.css',
     selector: '.sc-api__none',
     reason: 'A mark: the dash an API row prints when an input has no default.',
   },

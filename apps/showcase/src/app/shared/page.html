@@ -103,7 +103,16 @@
             [scApi]="element.api"
             [scLabel]="element.name + ' API'"
           />
-          @for (part of partsOf(element); track part.name) {
+          @for (sheet of sheetsOf(element); track sheet.title) {
+          <div>
+            <h3 class="sc-page__subhead">{{ sheet.title }}</h3>
+            <sc-reference-table
+              [scColumns]="sheet.columns"
+              [scRows]="sheet.rows"
+              [scLabel]="element.name + ' ' + sheet.title.toLowerCase()"
+            />
+          </div>
+          } @for (part of partsOf(element); track part.name) {
           <ui-stack uiSpacing="compact">
             <h3 uiText uiFont="headline">
               <code class="sc-page__part">{{ part.name }}</code>
@@ -112,6 +121,16 @@
               <sc-inline [scText]="part.purpose" />
             </p>
             <sc-api-table [scApi]="part.api" [scLabel]="part.name + ' API'" />
+            @for (sheet of sheetsOf(part); track sheet.title) {
+            <h4 uiText uiFont="subheadline" uiForegroundStyle="secondary">
+              {{ sheet.title }}
+            </h4>
+            <sc-reference-table
+              [scColumns]="sheet.columns"
+              [scRows]="sheet.rows"
+              [scLabel]="part.name + ' ' + sheet.title.toLowerCase()"
+            />
+            }
           </ui-stack>
           }
         </ui-stack>

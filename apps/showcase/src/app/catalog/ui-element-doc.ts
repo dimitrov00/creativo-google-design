@@ -22,6 +22,53 @@ export interface UiElementDoc {
   /** The parent's name when this is a piece of another element. */
   readonly partOf: string | null;
   readonly api: readonly UiElementApi[];
+  /** What can be projected into it, in the order its template takes it. */
+  readonly slots: readonly UiElementSlot[];
+  /** The custom properties it offers: its styling hooks. */
+  readonly cssVars: readonly UiElementCssVar[];
+  /** The `data-*` attributes it stamps on its own host. */
+  readonly hostAttrs: readonly UiElementHostAttr[];
+}
+
+/** One `<ng-content>` of an element's template. */
+export interface UiElementSlot {
+  /** The slot's `select`; empty for the default slot. */
+  readonly select: string;
+  /** From the element's `@uiSlot` line, or the purpose of the part it takes. */
+  readonly doc: string;
+}
+
+/** How a custom property reaches whoever uses the element. */
+export const CssVarAccess = {
+  /** The consumer sets it; the element reads it with a fallback. */
+  Set: 'SET',
+  /** The element publishes it on `:root`; the consumer reads it. */
+  Read: 'READ',
+} as const;
+export type CssVarAccess = (typeof CssVarAccess)[keyof typeof CssVarAccess];
+
+/**
+ * One custom property an element offers. Its stylesheet names many more:
+ * the ones it sets for its own rules are not a contract and are left out.
+ */
+export interface UiElementCssVar {
+  readonly name: string;
+  readonly cssVarAccess: CssVarAccess;
+  /** What holds when nobody sets it, or the value it is published with. */
+  readonly value: string;
+  /** From the element's `@uiCssVar` line. */
+  readonly doc: string;
+}
+
+/** One `data-*` attribute an element stamps on its host. */
+export interface UiElementHostAttr {
+  readonly name: string;
+  /** The values it takes, as a union; empty for a bare flag. */
+  readonly values: string;
+  /** The public inputs it follows; none when it carries the element's own state. */
+  readonly inputs: readonly string[];
+  /** From the element's `@uiState` line. */
+  readonly doc: string;
 }
 
 /** Which signal call declared a member: `input()`, `model()` or `output()`. */
