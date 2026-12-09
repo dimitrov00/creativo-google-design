@@ -16,7 +16,6 @@
         "bundle": false,
         "main": "apps/functions/src/main.ts",
         "tsConfig": "apps/functions/tsconfig.app.json",
-        "assets": ["apps/functions/src/assets"],
         "generatePackageJson": true,
         "esbuildOptions": {
           "sourcemap": true,
