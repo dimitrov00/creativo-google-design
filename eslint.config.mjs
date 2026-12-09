@@ -758,7 +758,7 @@ export default [
   },
   {
     files: ['libs/features/staff/client-card/src/lib/client-card.store.ts'],
-    rules: { 'max-lines': ['error', { max: 3250 }] },
+    rules: { 'max-lines': ['error', { max: 1570 }] },
   },
   {
     files: [
