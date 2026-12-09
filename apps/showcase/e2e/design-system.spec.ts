@@ -25,6 +25,8 @@ const CONTROL_ROUTES = [
   'controls/segmented-control',
   'controls/divider-and-spacer',
   'controls/list-row',
+  'controls/menu',
+  'controls/modal-sheet',
   'foundations/modifiers',
 ] as const;
 
