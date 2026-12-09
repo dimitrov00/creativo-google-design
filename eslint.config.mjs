@@ -471,6 +471,18 @@ export default [
     plugins: { creativo },
     rules: { 'creativo/presenter-purity': 'error' },
   },
+  // An element's docs file (`libs/ui/<library>/src/lib/**/<slug>.docs.ts`)
+  // is one typed record of plain data — type imports only, one
+  // `export const DOCS: ElementPageDocs`, nothing that runs — because
+  // `pnpm ui:docs` loads it as data and writes the showcase's page from it
+  // (docs/architecture/decisions/2026-12-09-element-docs-beside-the-element.md).
+  // The rule scopes itself by the physical filename. Tested in
+  // tools/lint-rules/docs-data-only.spec.mjs.
+  {
+    files: ['**/*.ts'],
+    plugins: { creativo },
+    rules: { 'creativo/docs-data-only': 'error' },
+  },
   // No no-op mappers (Law 5 zero-mapper, Law 3 zero inbound mapping, Law 1): a function that copies
   // its argument into the type it already has, a `LocalizedText` copied field by field, or a module
   // function / companion member / private member that only forwards its own arguments to another

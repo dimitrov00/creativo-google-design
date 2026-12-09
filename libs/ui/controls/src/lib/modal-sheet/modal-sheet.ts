@@ -54,6 +54,11 @@ export type ModalSheetScrollEvent = UiSheetScrollEvent;
  * @uiAliases modal, dialog, bottom sheet, drawer, popup, overlay
  * @uiNotThis A yes/no question is `ui-alert`; the fixed read-and-act layout is
  *   `ui-detail-sheet`; a sheet that rests at heights is `ui-detent-sheet`.
+ * @uiSlot [sheet-leading] A control at the bar's leading edge, opposite the close control: a back button. Not drawn with `bareHeader`.
+ * @uiSlot [sheet-title] The compact title in the bar, which lands when the large title scrolls under it. Not drawn with `bareHeader`.
+ * @uiSlot [sheet-accessory] A band pinned under the bar, in the same sticky chrome: a search field, or a bare sheet's first row with its dismiss control.
+ * @uiSlot default The sheet's scrolling body.
+ * @uiSlot [sheet-overlay] What floats over the body, outside the scroller: a docked `ui-sheet-action-bar`.
  */
 @Component({
   selector: 'ui-modal-sheet',
@@ -93,10 +98,15 @@ export type ModalSheetScrollEvent = UiSheetScrollEvent;
 export class UiModalSheet {
   private readonly platformId = inject(PLATFORM_ID);
 
+  /** The `id` the sheet element carries. */
   readonly sheetId = input.required<string>();
+  /** The `id` of the element that names the sheet (`aria-labelledby`): its large title, or the `[sheet-title]` of an inline-title sheet. */
   readonly labelledBy = input.required<string>();
+  /** The accessible name of the bar's close control. */
   readonly closeLabel = input.required<string>();
+  /** Whether the sheet is presented. The owner holds it, and flips it on `dismissed`. */
   readonly open = input(false);
+  /** The exit is playing: the owner sets it once the sheet is asked to close and clears it on `closeFinished`. */
   readonly closing = input(false);
   /**
    * Inline-title mode (utility pickers): the bar title stays visible from

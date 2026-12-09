@@ -1,0 +1,103 @@
+import type { ElementPageDocs } from '@creativo/ui/docs';
+
+export const DOCS: ElementPageDocs = {
+  path: '/controls/modal-sheet',
+  title: 'Modal sheet',
+  elements: ['ui-modal-sheet', 'ui-sheet-header', 'ui-sheet-action-bar'],
+  practices: [
+    {
+      rule: 'Close the sheet from its owner.',
+      reason:
+        'The `(dismissed)` output is a request. Escape, the backdrop, a drag on the bar and the close control all fire it, and the owner flips `open` itself.',
+    },
+    {
+      rule: 'Mark the large title in the content.',
+      reason:
+        'Label it `uiSheetLargeTitle` and the bar collapses by itself: the compact `[sheet-title]` lands when the large title scrolls under the bar. `labelledBy` names the sheet by that title’s `id`.',
+    },
+    {
+      rule: 'Ask for automatic sizing for a form.',
+      reason:
+        'The default, `page`, is the wide set piece for a gallery or a location. A form’s rows are designed at a phone’s width, and at `page` a wide viewport puts a label at the far left and its value far from it.',
+    },
+    {
+      rule: 'Fit a short sheet to its content.',
+      reason:
+        'The `fitted` input turns the sheet’s height into a cap, for confirmations and short notices. A sheet whose content arrives asynchronously stays unfitted, or its height jumps as it loads.',
+    },
+    {
+      rule: 'Always show a way out.',
+      reason:
+        'With `bareHeader`, or with `closeControl` off, the content carries a dismiss control of its own. The grabber, the scrim and Escape still dismiss, but a way out that needs no gesture is not optional.',
+    },
+    {
+      rule: 'Dock the actions in ui-sheet-action-bar.',
+      reason:
+        'Project the bar into `[sheet-overlay]`, outside the scrolling body, and end the body with `--ui-sheet-action-bar-clearance` of padding. A bar that has to sit inside the scrolling body takes `uiAnchor="scroll"`; never leave such a bar on `overlay`.',
+    },
+  ],
+  examples: [
+    {
+      id: 'usage',
+      title: 'Usage',
+      about:
+        'The owner holds the state: `open` presents the sheet and `(dismissed)` asks to close it. What is given to no named slot is the scrolling body, which pads itself with `--modal-sheet-safe`, the sheet’s own gutter.',
+    },
+    {
+      id: 'presentation-sizing',
+      title: 'Presentation sizing',
+      about:
+        '`uiPresentationSizing` says how wide the surface may grow on regular widths. `page`, the default, trades the drawer measure for the wide container. `automatic` keeps the drawer measure a form’s rows were designed at. On a phone both are the full-width bottom sheet.',
+    },
+    {
+      id: 'fitted-with-a-docked-bar',
+      title: 'Fitted, with a docked bar',
+      about:
+        'By default the sheet is as tall as the viewport allows, whatever it holds. `fitted` makes that height a cap: short content hugs, and long content still scrolls at the same ceiling. The bar shows the slot contract of `ui-sheet-action-bar`: the prominent button docks at the trailing edge and the rest cluster at the leading one. `uiVisible` is the owner’s. Here the bar shows only while there is a change to apply, and while hidden it is `inert`.',
+    },
+    {
+      id: 'inline-title',
+      title: 'Inline title',
+      about:
+        '`titleAlwaysVisible` is for a utility picker: the bar title shows from the start, and there is no large title to collapse. `labelledBy` then points at the `[sheet-title]` itself. The chrome’s fade still waits for content to scroll under the bar.',
+    },
+    {
+      id: 'bare-header',
+      title: 'Bare header',
+      about:
+        '`bareHeader` strips the bar to its grabber, for a sheet that names itself in its first row: a bar above it would be a second row of chrome saying the same thing. The header element stays, because it owns the grabber and the drag. The sheet then carries its own dismiss control in `[sheet-accessory]`.',
+    },
+    {
+      id: 'full-screen',
+      title: 'Full screen',
+      about:
+        '`fullScreen` matches SwiftUI’s `.fullScreenCover`: the sheet is the screen, with no rounding, no grabber and no drag to dismiss. Escape and the page’s own control still dismiss. `closeControl` off drops the bar’s close control for a page whose way out lives elsewhere; the bar keeps its title and its leading slot.',
+    },
+    {
+      id: 'a-close-that-completes',
+      title: 'A close that completes',
+      about:
+        'A sheet that plays its exit has three states. The owner sets `closing` while the exit plays and finishes on `(closeFinished)`, which fires once when the scrim’s fade ends, so no timer repeats the motion tokens. The host stamps the state as `data-state`: `open`, `closing` or `closed`.',
+    },
+    {
+      id: 'the-bar-and-the-dock-on-their-own',
+      title: 'The bar and the dock on their own',
+      about:
+        'Both parts also stand outside the shell. `ui-sheet-header` watches its nearest scrolling ancestor: when the element marked `uiSheetLargeTitle` slides under the bar, the compact `[uiTitle]` lands with the bar’s fill and hairline. An owner that is not a `ui-sheet` declares `timeline-scope: --ui-sheet-headline` on its root for the scroll-linked version. `ui-sheet-action-bar` with `uiAnchor="scroll"` is the last child of the scrolling body and pins itself with `position: sticky`. Scroll the sample.',
+    },
+  ],
+  keyboard: {
+    about:
+      'The sheet shares one behaviour with every sheet surface: the body scroll lock, the focus trap and the focus restore on close. Focus lands on the surface when the sheet opens, so no control wears a ring at every open, unless the content marks a field `data-sheet-autofocus`. Both keys stop at the sheet, so a sheet stacked on another closes alone.',
+    keys: [
+      {
+        keys: ['Tab', 'Shift Tab'],
+        does: 'Move through the sheet’s controls and wrap at the ends. Focus stays inside the sheet.',
+      },
+      {
+        keys: ['Esc'],
+        does: 'Ask to close the sheet, reported through dismissed.',
+      },
+    ],
+  },
+};

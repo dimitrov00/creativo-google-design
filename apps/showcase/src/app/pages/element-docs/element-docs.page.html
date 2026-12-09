@@ -1,0 +1,65 @@
+<sc-page
+  [scTitle]="docs.title"
+  [scElements]="docs.elements"
+  [scAbstract]="docs.abstract ?? null"
+>
+  @if (docs.overview; as overview) {
+  <ng-container scLede><sc-inline [scText]="overview" /></ng-container>
+  } @if (anatomy; as diagram) {
+  <sc-anatomy
+    scHero
+    [scParts]="diagram.parts"
+    [scMeasures]="diagram.measures"
+    [scZoom]="diagram.zoom"
+    [scTone]="diagram.tone"
+    [scWidth]="diagram.width"
+  >
+    <div class="sc-example">
+      <ng-container *ngComponentOutlet="diagram.component" />
+    </div>
+  </sc-anatomy>
+  } @if (docs.practices.length > 0 || doDont) {
+  <sc-section scTitle="Best practices">
+    <ui-stack uiSpacing="regular">
+      @for (practice of docs.practices; track practice.rule) {
+      <sc-practice [scLead]="practice.rule">
+        <sc-inline [scText]="practice.reason" />
+      </sc-practice>
+      } @if (doDont; as pair) {
+      <sc-do-dont [scDo]="pair.do" [scDont]="pair.dont">
+        <ng-container scDoSample>
+          <div class="sc-example">
+            <ng-container *ngComponentOutlet="pair.doComponent" />
+          </div>
+        </ng-container>
+        <ng-container scDontSample>
+          <div class="sc-example">
+            <ng-container *ngComponentOutlet="pair.dontComponent" />
+          </div>
+        </ng-container>
+      </sc-do-dont>
+      }
+    </ui-stack>
+  </sc-section>
+  } @for (example of examples; track example.id) {
+  <sc-demo
+    [scTitle]="example.title"
+    [scAnchor]="example.id"
+    [scTone]="example.onMedia ? 'media' : 'default'"
+    [scCanvasOverflow]="example.unclipped ? 'visible' : 'scroll'"
+    [scCode]="example.code ?? null"
+  >
+    <ng-container scAbout><sc-inline [scText]="example.about" /></ng-container>
+    <div class="sc-example">
+      <ng-container *ngComponentOutlet="example.component" />
+    </div>
+  </sc-demo>
+  } @if (docs.keyboard; as keyboard) {
+  <sc-section scTitle="Keyboard">
+    <ng-container scAbout>
+      <sc-inline [scText]="keyboard.about" />
+    </ng-container>
+    <sc-keys [scKeys]="keyboard.keys" [scLabel]="docs.title + ' keys'" />
+  </sc-section>
+  }
+</sc-page>

@@ -38,6 +38,9 @@
       "path": "../modifiers/tsconfig.lib.json"
     },
     {
+      "path": "../docs/tsconfig.lib.json"
+    },
+    {
       "path": "../tokens/tsconfig.lib.json"
     },
     {

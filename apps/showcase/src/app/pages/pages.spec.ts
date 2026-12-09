@@ -2,11 +2,21 @@ import type { Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { CATALOG } from '@showcase/catalog/catalog';
+import { ELEMENT_PAGE_INDEX } from '@showcase/catalog/element-pages.index.generated';
 import { appRoutes } from '../app.routes';
 
-/** Every component page of the catalogue, by its route without the slash. */
+/** The pages written from a docs file: `examples/examples.spec.ts` makes those. */
+const GENERATED = new Set(
+  Object.values(ELEMENT_PAGE_INDEX).map((page) => page.path),
+);
+
+/**
+ * Every hand-written component page of the catalogue, by its route without
+ * the slash.
+ */
 const PAGES = CATALOG.filter((group) => group.components)
   .flatMap((group) => group.entries)
+  .filter((entry) => !GENERATED.has(entry.path))
   .map((entry) => entry.path.slice(1));
 
 /**

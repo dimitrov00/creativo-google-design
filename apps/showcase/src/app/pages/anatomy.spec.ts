@@ -8,15 +8,15 @@ import { appRoutes } from '../app.routes';
 /**
  * An anatomy diagram finds its pieces on the live element by CSS selector,
  * so a class renamed inside `libs/ui` would quietly drop a number from a
- * page. Every page that draws one is rendered here, and each diagram must
- * place every piece it names.
+ * page. Every hand-written page that draws one is rendered here, and each
+ * diagram must place every piece it names. A page written from a docs file
+ * is held to the same in `examples/examples.spec.ts`.
  */
 const PAGES = [
   'ambient-video',
   'amount-field',
   'avatar',
   'badge',
-  'button',
   'calendar-scroller',
   'camera-capture',
   'check-list',

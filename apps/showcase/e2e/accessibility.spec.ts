@@ -6,6 +6,7 @@ import {
   expectNoAxeViolations,
   SHOWCASE_PAGE_WAIVERS,
 } from '@creativo/shared/axe-scan';
+import { ELEMENT_PAGE_INDEX } from '../src/app/catalog/element-pages.index.generated';
 
 /**
  * EVERY SHOWCASE PAGE IS SCANNED (2026-11-26). The showcase is the one
@@ -13,8 +14,9 @@ import {
  * page, per theme, checks every element at the source: names, roles, valid
  * ARIA and contrast (WCAG 2.2 A and AA).
  *
- * The pages are read off `app.routes.ts`, so a page added to the showcase
- * is scanned without a line here. axe sees what is on screen: a closed menu
+ * The pages are read off `app.routes.ts` and the index of the pages written
+ * from docs files (those have no route of their own to read), so a page
+ * added to the showcase is scanned without a line here. axe sees what is on screen: a closed menu
  * or sheet is not scanned, and keyboard behaviour is not judged at all —
  * those stay with the elements' own specs.
  */
@@ -31,16 +33,22 @@ const THEMES = ['light', 'dark'] as const;
  * last.
  */
 
-/** The pages `app.routes.ts` declares (the redirect at `''` is not one). */
+/**
+ * The pages `app.routes.ts` declares (the redirect at `''` is not one), and
+ * the pages generated from a docs file, whose routes it spreads in.
+ */
 function declaredPages(): readonly string[] {
   // eslint-disable-next-line security/detect-non-literal-fs-filename -- a fixed path to the showcase's own route table.
   const source = readFileSync(
     join(workspaceRoot, 'apps/showcase/src/app/app.routes.ts'),
     'utf8',
   );
-  return [...source.matchAll(/^\s*path: '([^']+)',/gm)].map(
-    (match) => match[1] ?? '',
-  );
+  return [
+    ...[...source.matchAll(/^\s*path: '([^']+)',/gm)].map(
+      (match) => match[1] ?? '',
+    ),
+    ...Object.values(ELEMENT_PAGE_INDEX).map((page) => page.path.slice(1)),
+  ];
 }
 
 const PAGES = declaredPages();

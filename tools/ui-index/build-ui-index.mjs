@@ -35,6 +35,12 @@
  *   @uiSlot    a slot's `select` (or `default`), then what goes in it
  *   @uiCssVar  a custom property's name, then what it changes
  *   @uiState   a `data-*` attribute's name, then what it means
+ *
+ * An element whose page is written from a docs file (`build-element-docs.mjs`)
+ * owes its reference its words: a doc comment on every public input, model
+ * and output, an `@uiSlot` line per slot and an `@uiCssVar` line per custom
+ * property. An element whose page is still written by hand
+ * (`legacy-pages.json`) is waived until that page is converted.
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -51,6 +57,7 @@ import {
   slotTag,
   slotsOf,
 } from './extract-reference.mjs';
+import { legacyNames, readLegacy } from './legacy-pages.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const WORKSPACE_ROOT = resolve(here, '..', '..');
@@ -104,7 +111,7 @@ export function exportedFiles(barrelText) {
 }
 
 /** The options literal of a class's `@Component` or `@Directive`, if any. */
-function decoratorOptions(node) {
+export function decoratorOptions(node) {
   for (const decorator of ts.getDecorators(node) ?? []) {
     const call = decorator.expression;
     if (!ts.isCallExpression(call) || !ts.isIdentifier(call.expression)) {
@@ -133,13 +140,13 @@ function optionNode(options, name) {
 }
 
 /** A string option as written, without its quotes; null for anything else. */
-function optionString(options, name) {
+export function optionString(options, name) {
   const node = optionNode(options, name);
   return node && ts.isStringLiteralLike(node) ? node.text : null;
 }
 
 /** An inline `template`, a template literal with holes included. */
-function inlineTemplate(options) {
+export function inlineTemplate(options) {
   const node = optionNode(options, 'template');
   if (node === null) return null;
   return ts.isStringLiteralLike(node) ? node.text : node.getText();
@@ -515,6 +522,58 @@ export function validate(elements) {
   return problems;
 }
 
+/**
+ * The names of the elements that do not owe their reference its words yet:
+ * every element on the list of hand-written pages, and the pieces of one.
+ */
+export function waivedNames(legacy, elements) {
+  const waived = legacyNames(legacy);
+  for (const element of elements) {
+    if (element.tags.uiPartOf === undefined) continue;
+    const parent = elements.find((candidate) =>
+      selectorNames(candidate.selector).includes(
+        element.tags.uiPartOf.replace(/`/g, ''),
+      ),
+    );
+    if (parent && waived.has(selectorNames(parent.selector)[0])) {
+      waived.add(selectorNames(element.selector)[0]);
+    }
+  }
+  return waived;
+}
+
+/**
+ * Every row of the reference that has no words, one sentence each, for the
+ * elements that owe them (all but `waived`). A slot that takes a piece of
+ * the element already has that piece's purpose (`withPartSlots`).
+ */
+export function missingWords(elements, waived = new Set()) {
+  const problems = [];
+  const where = (element) => `${element.file} (${element.className})`;
+  for (const element of elements) {
+    if (waived.has(selectorNames(element.selector)[0])) continue;
+    for (const row of element.api ?? []) {
+      if (row.doc !== '') continue;
+      problems.push(
+        `${where(element)}: the ${row.apiKind.toLowerCase()} \`${row.name}\` has no description: write a doc comment above it`,
+      );
+    }
+    for (const slot of element.slots ?? []) {
+      if (slot.doc !== '') continue;
+      problems.push(
+        `${where(element)}: the ${slot.select === '' ? 'default slot' : `slot \`${slot.select}\``} has no description: add \`@uiSlot ${slot.select || 'default'} <what goes in it>\` to the docblock`,
+      );
+    }
+    for (const entry of element.cssVars ?? []) {
+      if (entry.doc !== '') continue;
+      problems.push(
+        `${where(element)}: the custom property \`${entry.name}\` has no description: add \`@uiCssVar ${entry.name} <what it changes>\` to the docblock`,
+      );
+    }
+  }
+  return problems;
+}
+
 function cell(text) {
   return text.replace(/\|/g, '\\|');
 }
@@ -813,7 +872,14 @@ export async function format(markdown, root = WORKSPACE_ROOT) {
 async function main(argv) {
   const check = argv.includes('--check');
   const libraries = collect();
-  const problems = validate(libraries.flatMap((library) => library.elements));
+  const elements = libraries.flatMap((library) => library.elements);
+  const problems = [
+    ...validate(elements),
+    ...missingWords(
+      elements,
+      waivedNames(readLegacy(WORKSPACE_ROOT), elements),
+    ),
+  ];
   if (problems.length > 0) {
     console.error(
       `ui-index: ${problems.length} problem(s) in the element tags of libs/ui:\n`,
@@ -821,8 +887,9 @@ async function main(argv) {
     for (const problem of problems) console.error(`  ${problem}`);
     console.error(
       '\nEvery exported element needs @uiPurpose, @uiSwiftUI and @uiAliases in',
-      '\nits docblock (or @uiPartOf and @uiPurpose). See the head of',
-      '\ntools/ui-index/build-ui-index.mjs.',
+      '\nits docblock (or @uiPartOf and @uiPurpose), and an element with a docs',
+      '\nfile needs a description on every row of its reference. See the head',
+      '\nof tools/ui-index/build-ui-index.mjs.',
     );
     return 1;
   }

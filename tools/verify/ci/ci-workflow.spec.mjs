@@ -66,6 +66,7 @@ const GATE = [
   ['lint:styles', 'static'],
   ['verify:bundle', 'static'],
   ['check-functions-deps.mjs', 'static'],
+  ['ui:docs:check', 'main'],
   ['showcase:code:check', 'main'],
   ['showcase:tokens:check', 'main'],
   ['--coverage', 'coverage'],
