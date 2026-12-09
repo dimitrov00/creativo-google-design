@@ -782,7 +782,7 @@ export default [
   },
   {
     files: ['apps/functions/src/edge.ts'],
-    rules: { 'max-lines': ['error', { max: 1650 }] },
+    rules: { 'max-lines': ['error', { max: 780 }] },
   },
   {
     files: [
@@ -792,6 +792,6 @@ export default [
   },
   {
     files: ['apps/functions/src/main.ts'],
-    rules: { 'max-lines': ['error', { max: 1455 }] },
+    rules: { 'max-lines': ['error', { max: 170 }] },
   },
 ];
