@@ -9,7 +9,7 @@
 // post to it, and nothing in the code names another region.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -61,12 +61,25 @@ describe('the functions’ region (ADR 2026-11-18, europe-west8)', () => {
         ' = onSchedule(',
         ' = onDocumentWritten',
         ' = documentAuditTrigger(',
+        'createIdentityAndAuditEndpoints(',
+        'createBookingAndTeamEndpoints(',
+        'createProjectionsAndWaitlistEndpoints(',
+        'createOperationsAndPrivacyEndpoints(',
       ]
         .map((needle) => main.indexOf(needle))
         .filter((at) => at >= 0),
     );
-    assert.ok(calls[0].index < first, 'set before the first definition');
+    assert.ok(
+      Number.isFinite(first) && calls[0].index < first,
+      'set before the first definition',
+    );
     assert.doesNotMatch(main.replace(calls[0][0], ''), /\bregion:/);
+    for (const file of readdirSync(join(ROOT, 'apps/functions/src/endpoints'))) {
+      if (!file.endsWith('.ts')) continue;
+      const body = read(`apps/functions/src/endpoints/${file}`);
+      assert.doesNotMatch(body, /\bsetGlobalOptions\b/, file);
+      assert.doesNotMatch(body, /\bregion:/, file);
+    }
   });
 
   it('has the web dial it', () => {
