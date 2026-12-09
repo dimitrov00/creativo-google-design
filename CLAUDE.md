@@ -372,6 +372,8 @@ Tests mirror their subject: `x.system.spec.ts`, `x.pipeline.spec.ts`.
 
 ```bash
 pnpm nx run-many -t typecheck
+pnpm nx run web:typecheck-templates
+pnpm nx run showcase:typecheck-templates
 pnpm nx run-many -t test
 pnpm nx run-many -t lint
 pnpm nx run verify-tools:layering   # Law 8 — never cached, not part of run-many
@@ -379,8 +381,10 @@ pnpm nx build web
 pnpm nx build functions
 ```
 
-`typecheck` is plain `tsc` and does not see Angular templates — template errors
-surface in `pnpm nx build web` / `pnpm nx build showcase`. The emulator does
+`typecheck` is plain `tsc` and does not see Angular templates — run
+`pnpm nx run web:typecheck-templates` / `pnpm nx run showcase:typecheck-templates`
+(fast cached `ngc --noEmit`) or `pnpm nx build web` / `pnpm nx build showcase`
+for template checks. The emulator does
 not enforce composite indexes; declare them in `firestore.indexes.json` in the
 same change that adds the query.
 

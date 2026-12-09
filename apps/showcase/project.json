@@ -92,6 +92,15 @@
     "lint": {
       "executor": "@nx/eslint:lint"
     },
+    "typecheck-templates": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": ["production", "^production"],
+      "options": {
+        "command": "pnpm exec ngc -p apps/showcase/tsconfig.app.json --noEmit",
+        "cwd": "{workspaceRoot}"
+      }
+    },
     "test": {
       "executor": "@angular/build:unit-test",
       "options": {

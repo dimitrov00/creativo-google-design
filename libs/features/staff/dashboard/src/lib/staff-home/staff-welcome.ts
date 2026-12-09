@@ -26,7 +26,6 @@ import { UiAvatarOrbit, UiButton, UiModalSheet } from '@creativo/ui/controls';
 import { UiSpacer, UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
-  UiFrameDirective,
   UiPaddingDirective,
   UiRevealDirective,
   UiTextDirective,
@@ -81,7 +80,6 @@ function rememberSeen(userId: UserId | null): void {
     UiAvatarOrbit,
     UiButton,
     UiForegroundStyleDirective,
-    UiFrameDirective,
     UiModalSheet,
     UiPaddingDirective,
     UiPageActionBar,
