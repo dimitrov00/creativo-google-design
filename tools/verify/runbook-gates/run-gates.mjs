@@ -25,7 +25,13 @@
 // missing bash or git, a missing preamble, an unknown section or a dirty tree.
 
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { performance } from 'node:perf_hooks';
@@ -37,13 +43,17 @@ import {
   leakedPaths,
   reportLine,
   scriptFor,
+  sectionsFromFiles,
   sectionsOf,
   selectionOf,
   tally,
   verdict,
 } from './runbook-gates.mjs';
 
-/** The runbook, repo-relative. */
+/** Default directory holding the extracted standalone gate scripts (`4.N-*.sh`). */
+export const DEFAULT_GATES_DIR = 'tools/verify/runbook-gates/gates';
+
+/** Legacy runbook path for `--runbook=<path>` invocations. */
 export const DEFAULT_RUNBOOK = 'docs/architecture/firestore-runbook.md';
 
 /** Room for the review lists a section prints (spawnSync's default is 1 MiB). */
@@ -56,7 +66,7 @@ const PORCELAIN_ARGS = 'status --porcelain=v1 --untracked-files=all'.split(' ');
 const UNTRACKED_ARGS = 'ls-files --others --exclude-standard'.split(' ');
 
 const USAGE =
-  'usage: run-gates.mjs [--runbook=<path>] [--sections=4.2,4.3,…] [--allow-dirty] [--cleanup]';
+  'usage: run-gates.mjs [--gates-dir=<dir> | --runbook=<path>] [--sections=4.2,4.3,…] [--allow-dirty] [--cleanup]';
 
 /** A spawned process's exit code; `null` when it never ran or was killed. */
 function exitCodeOf(result) {
@@ -66,13 +76,16 @@ function exitCodeOf(result) {
 /** Parses the flags; `null` on an unknown one. */
 function optionsOf(argv, env) {
   const options = {
-    runbook: DEFAULT_RUNBOOK,
+    gatesDir: DEFAULT_GATES_DIR,
+    runbook: null,
     sections: null,
     allowDirty: false,
     cleanup: Boolean(env.CI),
   };
   for (const argument of argv) {
-    if (argument.startsWith('--runbook=')) {
+    if (argument.startsWith('--gates-dir=')) {
+      options.gatesDir = argument.slice('--gates-dir='.length);
+    } else if (argument.startsWith('--runbook=')) {
       options.runbook = argument.slice('--runbook='.length);
     } else if (argument.startsWith('--sections=')) {
       options.sections = argument
@@ -122,18 +135,39 @@ function main(argv, env) {
     return 2;
   }
 
-  const runbookPath = resolve(root, options.runbook);
-  let markdown;
-  try {
-    markdown = readFileSync(runbookPath, 'utf8');
-  } catch {
-    console.error(`ERROR cannot read the runbook ${runbookPath}`);
-    return 2;
+  let sourceLabel;
+  let sections;
+  if (options.runbook !== null) {
+    const runbookPath = resolve(root, options.runbook);
+    sourceLabel = runbookPath;
+    let markdown;
+    try {
+      markdown = readFileSync(runbookPath, 'utf8');
+    } catch {
+      console.error(`ERROR cannot read the runbook ${runbookPath}`);
+      return 2;
+    }
+    sections = sectionsOf(markdown);
+  } else {
+    const gatesDirPath = resolve(root, options.gatesDir);
+    sourceLabel = gatesDirPath;
+    let entries;
+    try {
+      entries = readdirSync(gatesDirPath)
+        .filter((name) => name.endsWith('.sh'))
+        .map((name) => ({
+          name,
+          content: readFileSync(join(gatesDirPath, name), 'utf8'),
+        }));
+    } catch {
+      console.error(`ERROR cannot read gates directory ${gatesDirPath}`);
+      return 2;
+    }
+    sections = sectionsFromFiles(entries);
   }
-  const sections = sectionsOf(markdown);
   const preamble = sections.find((section) => section.id === PREAMBLE_ID);
   if (!preamble || preamble.block === null) {
-    console.error(`ERROR no §${PREAMBLE_ID} preamble block in ${runbookPath}`);
+    console.error(`ERROR no §${PREAMBLE_ID} preamble block in ${sourceLabel}`);
     return 2;
   }
   const selection = selectionOf(sections, options.sections, DEFAULT_SKIP);
@@ -144,7 +178,7 @@ function main(argv, env) {
     return 2;
   }
   if (selection.run.length === 0) {
-    console.error(`ERROR no gate section found in ${runbookPath}`);
+    console.error(`ERROR no gate section found in ${sourceLabel}`);
     return 2;
   }
 
@@ -164,7 +198,7 @@ function main(argv, env) {
 
   const workDir = mkdtempSync(join(tmpdir(), 'runbook-gates-'));
   console.log(
-    `Runbook gates — ${runbookPath}; scripts and logs in ${workDir}.`,
+    `Runbook gates — ${sourceLabel}; scripts and logs in ${workDir}.`,
   );
   for (const { id, reason } of selection.skipped) {
     console.log(`§${id} skipped — ${reason}`);
