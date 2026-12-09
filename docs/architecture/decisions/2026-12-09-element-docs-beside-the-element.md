@@ -62,7 +62,7 @@ page's place in the catalogue's reading order (`docs('<slug>')` in
 
 ## What enforces it
 
-CI's `main` job runs every generated-file check on every change, each as
+CI's `build` job runs every generated-file check on every change, each as
 its own step, and `pnpm ui:check` runs the same set locally (`pnpm ui:gen`
 writes what they check; the workflow spec holds the two lists together).
 The part for this rule is `pnpm ui:docs:check`
