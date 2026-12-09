@@ -131,7 +131,7 @@ import { CONTACT_ICON, type ContactSheetVm } from './program-contact.vm';
             }
             @if (contact.body?.length) {
               <ui-rich-text
-                [uiBlocks]="contact.body ?? []"
+                [uiBlocks]="contact.body"
                 [uiHeadingLevel]="3"
                 [uiImageSource]="uiImageSource()"
                 data-testid="contact-sheet-body"

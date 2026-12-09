@@ -27,7 +27,7 @@ Work strictly left-to-right across the 7 tiers (no upward imports, no `../`, re-
 7. **Pipelines (`@core/pipelines`)** — read `.claude/rules/ecs-pipelines.md`:
    - Impure-pure-impure sandwich factories (`(ports: BundleA & BundleB) => async (cmd) => ...`). Add a colocated `*.pipeline.spec.ts`.
 8. **Test Doubles (`@core/testing`)**:
-   - Add in-memory doubles in `libs/ecs-core/src/testing/` (importable from specs/test-support only).
+   - Add in-memory port fakes in `libs/ecs-core/src/testing/<name>.fakes.ts` matching `src/ports/<name>.port.ts` 1:1 (re-exported from `testing/index.ts`, enforced by `port-fakes-parity.spec.mjs`; importable from specs/test-support only).
 
 ## 2. Backend (`apps/functions/src/`)
 

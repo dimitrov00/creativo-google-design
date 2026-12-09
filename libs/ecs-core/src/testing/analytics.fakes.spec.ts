@@ -15,7 +15,7 @@ import {
   memoryAnalyticsGoalPorts,
   memoryAnalyticsReadPorts,
   scriptedAnalyticsCallPorts,
-} from './analytics-doubles';
+} from './analytics.fakes';
 import { FIXTURE_NOW_UTC_MS } from './test-support';
 import { PipelineErrorCode } from '@core/errors';
 import { Result } from '@core/primitives';

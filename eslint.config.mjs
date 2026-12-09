@@ -760,7 +760,7 @@ export default [
   },
   {
     files: ['libs/ecs-core/src/systems/staff-analytics.system.ts'],
-    rules: { 'max-lines': ['error', { max: 2895 }] },
+    rules: { 'max-lines': ['error', { max: 1310 }] },
   },
   {
     files: [

@@ -12,6 +12,8 @@ pnpm nx run verify-tools:layering --skip-nx-cache
 node tools/verify/typecheck/check-out-dirs.mjs
 shellcheck --severity=warning --external-sources --source-path=SCRIPTDIR tools/ops/*.sh
 pnpm nx run-many -t typecheck --skip-nx-cache
+pnpm nx run web:typecheck-templates
+pnpm nx run showcase:typecheck-templates
 pnpm nx run-many -t lint
 pnpm nx run-many -t test --parallel=3
 pnpm nx test ecs-core --coverage
@@ -20,6 +22,7 @@ pnpm run lint:styles
 pnpm ui:index:check
 pnpm showcase:code:check
 pnpm showcase:tokens:check
+pnpm ai:sync:check
 pnpm icons:check
 pnpm nx build web
 pnpm run verify:bundle
@@ -43,7 +46,7 @@ pnpm run preflight --project "$PROJECT_ID"
 
 ### Gate Notes
 
-- `typecheck` is plain `tsc` and does not inspect Angular templates — template errors surface in `pnpm nx build web` / `pnpm nx build showcase`.
+- `typecheck` is plain `tsc` and does not inspect Angular templates — run `pnpm nx run web:typecheck-templates` / `pnpm nx run showcase:typecheck-templates` (fast cached `ngc --noEmit`, ~5–8s) or `pnpm nx build web` / `pnpm nx build showcase` to catch template errors.
 - `rm -rf dist/out-tsc` before `typecheck` if a type moved across files and stale `.tsbuildinfo` hides an error.
 - Under `run-many -t test --parallel=3`, heavy feature suites (`staff-dashboard`, `staff-client-card`, `marketing-landing`, `client-booking`) can occasionally time out under CPU contention; re-run the project solo before treating a timeout as a regression.
 - Zero pre-existing reds: any failing typecheck, unit, emulator, or E2E test is a regression.

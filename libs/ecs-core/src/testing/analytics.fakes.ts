@@ -4,7 +4,6 @@ import {
   type BarberId,
   BusyKey,
   Result,
-  type UserId,
   type UtcEpochMs,
 } from '@core/primitives';
 import {
@@ -16,19 +15,16 @@ import {
   type AnalyticsReport,
   type SetAnalyticsGoalCall,
   type AnalyticsCall,
-  StaffPermissions,
 } from '@core/components';
 import {
   type AnalyticsRecomputeJob,
   type Appointment,
   type BarberAnalyticsDay,
-  type BarberSchedule,
   type ClientStatsRecord,
   Collections,
   type ScheduleException,
   type ShopLocation,
   type StoredAnalyticsGoal,
-  type User,
 } from '@core/entities';
 import type {
   AnalyticsCallPorts,
@@ -36,12 +32,8 @@ import type {
   AnalyticsGoalPorts,
   AnalyticsReadPorts,
   AnalyticsRecomputeJobPorts,
-  ProfileLoadPorts,
-  ShopDayReadPorts,
-  StaffPermissionsReadPorts,
 } from '@core/ports';
 import { AnalyticsRecomputeJobSystem, BackfillPlanSystem } from '@core/systems';
-
 /** Firestore's most values an `in` / `array-contains-any` query takes — the adapter's chunk. */
 const IN_CHUNK = 30;
 
@@ -309,38 +301,5 @@ export function goalSetAnswerOf(
   return {
     goalKey: AnalyticsGoalKey.of(call.scopeBarberId, call.goalMonth),
     goalSetAtUtcMs: at,
-  };
-}
-
-/** `ProfileLoadPorts` — `users/{uid}` as stored, `null` when absent. */
-export function memoryProfileLoadPorts(
-  users: readonly User[],
-): ProfileLoadPorts {
-  return {
-    loadProfile: async (userId: UserId) =>
-      Result.ok(users.find((user) => user.id === userId) ?? null),
-  };
-}
-
-/**
- * `StaffPermissionsReadPorts` — the owner's cells as the settings adapter
- * answers them; every cell at its default when none are given (no
- * document).
- */
-export function memoryStaffPermissionsPorts(
-  permissions: StaffPermissions = StaffPermissions.UNSET,
-): StaffPermissionsReadPorts {
-  return { loadStaffPermissions: async () => Result.ok(permissions) };
-}
-
-/** `ShopDayReadPorts` over the rosters given — no busy day, no single-day exception. */
-export function memoryShopDayReadPorts(
-  schedules: readonly BarberSchedule[],
-): ShopDayReadPorts {
-  return {
-    loadSchedule: async (barberId) =>
-      Result.ok(schedules.find((schedule) => schedule.id === barberId) ?? null),
-    loadBusyDay: async () => Result.ok(null),
-    loadScheduleException: async () => Result.ok(null),
   };
 }
