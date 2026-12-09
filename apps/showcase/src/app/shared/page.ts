@@ -24,6 +24,11 @@ import type { UiChange, UiElementDoc } from '@showcase/catalog/ui-element-doc';
 import { ScApiTable } from './api-table';
 import { ScCode } from './code';
 import { ScInline } from './inline';
+import {
+  type ScReferenceSheet,
+  ScReferenceTable,
+  referenceSheets,
+} from './reference-table';
 import { ScSection } from './section';
 import { ScToc } from './toc';
 
@@ -47,6 +52,7 @@ const READING_LINE = 140;
     ScApiTable,
     ScCode,
     ScInline,
+    ScReferenceTable,
     ScSection,
     UiForegroundStyleDirective,
     UiIcon,
@@ -197,6 +203,25 @@ export class ScPage {
 
   protected partsOf(element: UiElementDoc): readonly UiElementDoc[] {
     return this.docs.partsOf(element.name);
+  }
+
+  /**
+   * The reference tables of each element on the page and of its parts
+   * (slots, custom properties, state attributes), made once per set of
+   * elements: the template asks for them by element.
+   */
+  private readonly sheets = computed(() => {
+    const byName = new Map<string, readonly ScReferenceSheet[]>();
+    for (const element of this.elements()) {
+      for (const each of [element, ...this.docs.partsOf(element.name)]) {
+        byName.set(each.name, referenceSheets(each));
+      }
+    }
+    return byName;
+  });
+
+  protected sheetsOf(element: UiElementDoc): readonly ScReferenceSheet[] {
+    return this.sheets().get(element.name) ?? [];
   }
 
   protected apiAnchor(element: UiElementDoc): string {

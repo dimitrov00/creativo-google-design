@@ -77,77 +77,7 @@ import { ScInline } from './inline';
       </div>
     }
   `,
-  styles: `
-    :host {
-      display: block;
-    }
-    .sc-api {
-      border: 1px solid var(--sys-color-separator);
-      border-radius: var(--control-radius-prominent);
-      corner-shape: var(--sys-corner-shape);
-      overflow-x: auto;
-      background: var(--sys-color-surface);
-    }
-    .sc-api__table {
-      inline-size: 100%;
-      min-inline-size: 52rem;
-      border-collapse: collapse;
-      font: var(--sys-font-callout);
-      font-variant-numeric: tabular-nums;
-    }
-    th,
-    td {
-      padding: var(--sys-space-compact) var(--sys-space-regular);
-      text-align: start;
-      vertical-align: top;
-      border-block-end: 1px solid var(--sys-color-separator);
-    }
-    tbody tr:last-child th,
-    tbody tr:last-child td {
-      border-block-end: 0;
-    }
-    thead th {
-      font: var(--sys-font-footnote);
-      font-weight: 600;
-      color: var(--sys-color-secondary-label);
-      background: var(--sys-color-surface-secondary);
-      white-space: nowrap;
-    }
-    tbody th {
-      font-weight: 400;
-      white-space: nowrap;
-    }
-    code {
-      font-family: var(--sys-font-family-mono);
-      font-size: 0.8125rem;
-    }
-    .sc-api__name {
-      font-weight: 700;
-      color: var(--sys-color-foreground);
-    }
-    .sc-api__kind {
-      margin-inline-start: var(--sys-space-compact);
-      vertical-align: middle;
-    }
-    /* A type reads whole: the table scrolls before a name is broken. */
-    .sc-api__type {
-      color: var(--sys-color-foreground);
-      white-space: nowrap;
-    }
-    .sc-api__values {
-      display: block;
-      max-inline-size: 16rem;
-      margin-block-start: 0.125rem;
-      color: var(--sys-color-secondary-label);
-    }
-    .sc-api__none {
-      color: var(--sys-color-tertiary-label);
-    }
-    .sc-api__doc {
-      min-inline-size: 16rem;
-      color: var(--sys-color-secondary-label);
-    }
-  `,
+  styleUrl: './api-table.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScApiTable {
