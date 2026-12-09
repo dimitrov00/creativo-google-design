@@ -1,48 +1,20 @@
-import { type CallableRequest, onCall } from 'firebase-functions/v2/https';
+import { onCall } from 'firebase-functions/v2/https';
 import {
   onDocumentWritten,
   onDocumentWrittenWithAuthContext,
 } from 'firebase-functions/v2/firestore';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { setGlobalOptions } from 'firebase-functions/v2';
-import { defineSecret } from 'firebase-functions/params';
-import { Result, TenantId, UtcEpochMs, defect } from '@core/primitives';
+import { Result } from '@core/primitives';
 import {
   BookingErrorCode,
   IdentityErrorCode,
-  RepositoryError,
+  type RepositoryError,
   StreakPublishErrorCode,
 } from '@core/errors';
-import {
-  AuthDeployment,
-  GovernedCollection,
-  type StreakPublishCall,
-  TenantConfig,
-} from '@core/components';
-import {
-  ANALYTICS_RECOMPUTE_DOC,
-  Collections,
-  POLICY_RECOMPUTE_DOC,
-} from '@core/entities';
-import {
-  type CallableName,
-  Callables,
-  type ClockPorts,
-  type CommitPlan,
-  type HashPorts,
-  type IdPorts,
-  type NowUtcMs,
-  type StoredObjectCopyPorts,
-  type StoredObjectDeletePorts,
-  type StoredObjectListPorts,
-  type TriggerFailurePorts,
-} from '@core/ports';
-import {
-  FailureCodeSystem,
-  GovernedChangeSystem,
-  LogDigestSystem,
-  StoredDocumentSystem,
-} from '@core/systems';
+import { GovernedCollection, type StreakPublishCall } from '@core/components';
+import { Callables } from '@core/ports';
+import { GovernedChangeSystem } from '@core/systems';
 import {
   activateBarber as activateBarberPipeline,
   addBarber as addBarberPipeline,
@@ -97,58 +69,37 @@ import {
   verifyOtp,
   writeAnalyticsDay,
 } from '@core/pipelines';
-import {
-  authClaimsPorts,
-  authSessionRevokePorts,
-  readAsTokenPorts,
-} from './adapters/auth-claims.adapter';
-import { paramAppCheckModePorts } from './adapters/app-check.adapter';
-import { consoleOtpSender } from './adapters/console-otp-sender.adapter';
-import { authEraserPorts } from './adapters/firebase-auth-eraser.adapter';
-import {
-  consoleLogContext,
-  consoleTelemetry,
-} from './adapters/console-telemetry.adapter';
-import {
-  cryptoPorts,
-  logDigestPorts,
-  walkInKeyPorts,
-} from './adapters/crypto.adapter';
-import { firestoreAuditReadPorts } from './adapters/firestore-audit-read.adapter';
-import { firestorePorts } from './adapters/firestore-ports';
-import { firestoreProgramBodiesPorts } from './adapters/firestore-program-bodies.adapter';
-import { firestorePrivacyPorts } from './adapters/firestore-privacy.adapter';
 import { logRefusal } from './adapters/firestore-tx.adapter';
-import { paramFlagsPorts } from './adapters/flags.adapter';
-import {
-  fixedCodeOtpCryptoPorts,
-  nodeOtpCryptoPorts,
-} from './adapters/otp-crypto.adapter';
-import { postmarkOtpSender } from './adapters/postmark-otp-sender.adapter';
-import {
-  storageObjectPorts,
-  storedObjectCopyPorts,
-  storedObjectListPorts,
-} from './adapters/storage-objects.adapter';
-import { singleTenantPorts } from './adapters/tenant.adapter';
-import {
-  type CallableEdgePorts,
-  callableEdge,
-  type CallableSpec,
-  type CallTrace,
-  type EdgeCode,
-  type EdgeError,
-  retryingTrigger,
-  throttledCallable,
-  tokenBucket,
-  type WorkBudget,
-} from './edge';
+import { callableEdge, retryingTrigger, throttledCallable } from './edge';
 import { replayProtectedOptions } from './lib/app-check';
 import { CRON_TIME_ZONE } from './lib/cron-zone';
-import { adminAuth, adminBucket, adminFirestore } from './lib/firebase-admin';
-import { serverRelease } from './lib/release';
 import { FUNCTIONS_REGION } from './lib/region';
 import { FUNCTIONS_SERVICE_ACCOUNT } from './lib/runtime-account';
+import {
+  ANALYTICS_RECOMPUTE_JOB_DOC,
+  APPOINTMENT_DOC,
+  BUSY_DOC,
+  COURSE_BODY_DOC,
+  EVENT_BODY_DOC,
+  EXCEPTION_DOC,
+  issueThrottle,
+  LARGE_MEMORY,
+  LOCATION_DOC,
+  LOG_DIGEST_SECRETS,
+  noteDigest,
+  onEmulator,
+  OTP_REQUEST_OPTIONS,
+  otpRequestThrottle,
+  plain,
+  POLICY_RECOMPUTE_JOB_DOC,
+  POSITION_BODY_DOC,
+  readAsPorts,
+  root,
+  SCHEDULE_DOC,
+  SETTINGS_DOC,
+  WALK_IN_SECRETS,
+  wiredCallable,
+} from './runtime';
 import {
   arrivalRefusal,
   arrivedOf,
@@ -169,7 +120,6 @@ import {
   transitionAppointmentRefusal,
 } from './wire/booking.wire';
 import {
-  CLIENT_ISSUE_RATE,
   decodeReportClientIssues,
   REPORT_CLIENT_ISSUES_TIMEOUT_SECONDS,
 } from './wire/client-issue.wire';
@@ -185,7 +135,6 @@ import {
   decodeRequestOtp,
   decodeUpdateProfile,
   decodeVerifyOtp,
-  OTP_REQUEST_RATE,
   otpChallengeOf,
   requestOtpRefusal,
   verifyOtpRefusal,
@@ -246,8 +195,8 @@ import {
   decodeCancelWaitlist,
   decodeRequestWaitlist,
 } from './wire/waitlist.wire';
-import type { AnswerIsTheWire, WireAnswer } from './wire/wire-answer';
-import { refusalOf, type WireRequest } from './wire/wire-read';
+import type { WireAnswer } from './wire/wire-answer';
+import { refusalOf } from './wire/wire-read';
 
 /**
  * THE COMPOSITION ROOT (blueprint §4.3, D1(a)) — the only place in the
@@ -342,504 +291,23 @@ import { refusalOf, type WireRequest } from './wire/wire-read';
  * deployed endpoint (`__endpoint`).
  */
 
+/**
+ * Default per-function instance ceiling for blast-radius protection during
+ * bulk backfills or Firestore trigger write storms; tighter ceilings
+ * (`OTP_REQUEST_OPTIONS`, `reportClientIssues`) override this locally.
+ */
+const DEFAULT_MAX_INSTANCES = 10;
+
 // Every export runs in the database's region (ADR 2026-11-18,
 // europe-west8), as the dedicated least-privilege runtime account (ADR
-// 2026-11-19, I1; never the default compute account and its Editor role):
-// set before the first function below is defined, which is when each one
-// reads the global options.
+// 2026-11-19, I1; never the default compute account and its Editor role),
+// bounded by a default instance cap: set before the first function below is
+// defined, which is when each one reads the global options.
 setGlobalOptions({
   region: FUNCTIONS_REGION,
   serviceAccount: FUNCTIONS_SERVICE_ACCOUNT,
+  maxInstances: DEFAULT_MAX_INSTANCES,
 });
-
-/** Build on first use, then keep — the cold-start-once rule for anything behind an SDK client. */
-function once<T>(build: () => T): () => T {
-  let built: { readonly value: T } | null = null;
-  return () => {
-    built ??= { value: build() };
-    return built.value;
-  };
-}
-
-/**
- * Logging and error tracking: `firebase-functions/logger` (§9 D11(a)), every
- * line stamped with the deployed build (`CREATIVO_RELEASE`, ADR 2026-11-18
- * R9; `null` on the emulator).
- */
-const telemetry = consoleTelemetry(undefined, serverRelease(process.env));
-
-/**
- * The clock, as an absolute instant (`NowUtcMs`, flatten-spec §2.3 T4): the
- * boundary turns it into the shop's `ShopNow` with the location's zone. The
- * runtime clock is always inside `UtcEpochMs`'s window, so a refusal here is
- * a broken host, not an expected outcome.
- */
-const nowUtcMs: NowUtcMs = () => {
-  const now = UtcEpochMs.of(Date.now());
-  return now.ok
-    ? now.value
-    : defect(`the host clock is unreadable: ${now.error.raw}`);
-};
-
-/** The clock and the two digests every pipeline hands its systems. */
-const primitives: ClockPorts & HashPorts & IdPorts = {
-  nowUtcMs,
-  ...cryptoPorts(),
-};
-
-/**
- * The single deployment's tenant — the challenge's `tenantId` and every
- * minted token's claim. A real multi-tenant deployment resolves it from the
- * request's origin instead (`singleTenantPorts` is the seam). The literal
- * is a known-good id, so a refusal is a defect, as the unreadable clock is.
- */
-const DEFAULT_TENANT: TenantId = ((): TenantId => {
-  const tenant = TenantId.parse('creativo');
-  return tenant.ok ? tenant.value : defect('the default tenant is no id');
-})();
-
-/** Under the emulator every OTP code is the fixed one and `devCode` is answered; a deployment never is. */
-const onEmulator = (): boolean => process.env['FUNCTIONS_EMULATOR'] === 'true';
-
-/**
- * The key a callable's outcome line digests its decoded command under
- * (audit-hardening WS-4.2, RU-23 — `LogDigestPorts`): a Secret Manager
- * secret bound to every callable but the client issue sink
- * (`LOG_DIGEST_SECRETS`, `WALK_IN_SECRETS`). A deployment holds its own
- * (`firebase functions:secrets:set LOG_DIGEST_KEY`, the runbook's step 4);
- * the emulator reads the fixed test key `tools/flags/write-functions-env.mjs`
- * writes beside the build. Unlike the walk-in key, an empty one is no
- * defect: the line prints no digest (`null`) and the call still answers.
- */
-const LOG_DIGEST_KEY = defineSecret('LOG_DIGEST_KEY');
-
-/** The options of every traced callable that mints no walk-in: the log digest key, bound. */
-const LOG_DIGEST_SECRETS = { secrets: [LOG_DIGEST_KEY] };
-
-/**
- * The login-OTP sender identity's two settings (2026-11-17,
- * `postmark-otp-sender.adapter.ts`): the token of the Postmark server that
- * sends sign-in codes and nothing else, and its `auth.*` from-address
- * («Creativo <codes@auth.…>»). Secret Manager holds both — one place per
- * project, set once (`firebase functions:secrets:set`, the deploy
- * checklist's «Sign-in: the OTP sender»); the emulator reads the fixed test
- * values `tools/flags/write-functions-env.mjs` writes and never sends. A
- * campaign sender, when one exists, gets its own server, token and address
- * — never these (owner rule).
- */
-const OTP_POSTMARK_TOKEN = defineSecret('OTP_POSTMARK_TOKEN');
-const OTP_EMAIL_FROM = defineSecret('OTP_EMAIL_FROM');
-
-/**
- * The code request's options: the sender's two settings beside the log
- * digest key — bound to this callable alone, the one that sends (the other
- * identity callables share the ports but never deliver, and the sender
- * reads its settings at each send) — and two instances at most, which
- * with {@link OTP_REQUEST_RATE} is the whole ceiling.
- */
-const OTP_REQUEST_OPTIONS = {
-  secrets: [OTP_POSTMARK_TOKEN, OTP_EMAIL_FROM, LOG_DIGEST_KEY],
-  maxInstances: 2,
-};
-
-/** The code request's bucket — module state, one per instance (`OTP_REQUEST_RATE`). */
-const otpRequestThrottle = tokenBucket(OTP_REQUEST_RATE, nowUtcMs);
-
-/**
- * The server's ports, in one bundle: every Firestore-backed port (the
- * locations among them — where every pipeline reads its wall clock's
- * zone), the telemetry, and the deployment's default location
- * (`TenantConfig.DEFAULT`, F-4: the shop a boundary with no location in
- * scope reads its zone from). Built on first use — loading this module (a
- * deploy's discovery, a spec) never initialises the Admin SDK.
- */
-const serverPorts = once(() => ({
-  ...firestorePorts(adminFirestore(), primitives, telemetry),
-  ...telemetry,
-  defaultLocationId: TenantConfig.DEFAULT.defaultLocationId,
-}));
-
-/**
- * What the edge itself reads: telemetry, the clock, the per-invocation log
- * scope (`consoleLogContext`, WS-4.2), the keyed input digest and the App
- * Check switch (S-RU-17) — both read per call (a secret and a param are
- * runtime values). The triggers' edge reads the first
- * two, and the dead-letter writer (audit-hardening WS-6, RU-32): LAZY — it
- * reaches the server ports, so the Admin SDK is built only when a retrying
- * trigger first gives up on a delivery, never at load.
- */
-const edge: CallableEdgePorts & TriggerFailurePorts = {
-  ...telemetry,
-  ...consoleLogContext(),
-  ...logDigestPorts(() => LOG_DIGEST_KEY.value()),
-  ...paramAppCheckModePorts(telemetry.log),
-  nowUtcMs,
-  writeTriggerFailure: (failure) => serverPorts().writeTriggerFailure(failure),
-};
-
-/**
- * Admin Auth, built on first use and SHARED — the identity callables', the
- * erasure pair's and the roles change's (an instance builds its Auth client
- * once).
- */
-const auth = once(() => adminAuth());
-
-/**
- * The identity callables' ports: the server ports, Admin Auth, the
- * login-OTP sender, the OTP crypto, the tenant and the deployment's auth
- * configuration — each callable's pipeline names the bundles it reads
- * (`RequestOtpPorts`, …), and that intersection is what type-checks it.
- * Built on first use, separately from the server ports, so a booking callable
- * never initialises Admin Auth.
- */
-const identityPorts = once(() => ({
-  ...serverPorts(),
-  ...authClaimsPorts(auth()),
-  // The login-OTP sender identity — never a campaign sender. Under the
-  // emulator the code goes to the log (manual QA reads `devCode` anyway); a
-  // deployed environment sends it through Postmark, from the OTP identity
-  // alone, worded with the deployment's own code lifetime.
-  ...(onEmulator()
-    ? consoleOtpSender(telemetry.log)
-    : postmarkOtpSender({
-        serverToken: () => OTP_POSTMARK_TOKEN.value(),
-        fromAddress: () => OTP_EMAIL_FROM.value(),
-        ttlMinutes: AuthDeployment.DEFAULT.strategy.policy.ttlMinutes,
-        post: (url, init) => fetch(url, init),
-        log: telemetry.log,
-      })),
-  // Under the emulator every code is the fixed one (manual QA never fishes
-  // logs); a deployed environment can only construct the real generator.
-  ...(onEmulator() ? fixedCodeOtpCryptoPorts() : nodeOtpCryptoPorts()),
-  ...singleTenantPorts(DEFAULT_TENANT),
-  // The SAME deployment const the web app provides through `AUTH_DEPLOYMENT_PORTS`.
-  authDeployment: AuthDeployment.DEFAULT,
-}));
-
-/**
- * The support read-as's start (OR-24): the server ports, the tenant its
- * token's claims name and Admin Auth's read-as mint — built on first use,
- * so no other callable initialises Admin Auth for it.
- */
-const readAsPorts = once(() => ({
-  ...serverPorts(),
-  ...readAsTokenPorts(auth()),
-  ...singleTenantPorts(DEFAULT_TENANT),
-}));
-
-/**
- * The commit port as the streak publish has always failed: a commit that
- * REJECTS — contention retries exhausted, a deadline or network fault, a
- * defect thrown inside the decision — answers
- * `RepositoryError.writeFailed(null, FailureCodeSystem.codeOf(cause))`, the
- * value the callable logs (`'rhythm rule write failed'`, the cause's
- * canonical code — never its message, Phase 4 S-RU-2) and answers as its
- * store failure (flip-3 plan §3.3).
- */
-function settledCommit(commit: CommitPlan): CommitPlan {
-  return (read, decide) =>
-    commit(read, decide).catch((cause: unknown) =>
-      Result.err(
-        RepositoryError.writeFailed(null, FailureCodeSystem.codeOf(cause)),
-      ),
-    );
-}
-
-/**
- * The streak publish's ports: the server ports, the build-time flags
- * (`loyalty.selfView` decides the notice a stricter rule owes) and the
- * commit settled as above. Built on first use.
- */
-const streakPorts = once(() => {
-  const server = serverPorts();
-  return {
-    ...server,
-    ...paramFlagsPorts(),
-    commit: settledCommit(server.commit),
-  };
-});
-
-/**
- * The key a walk-in's record id is keyed by (OR-26, `WalkInKeyPorts`): a
- * Secret Manager secret, bound to the two callables that mint walk-in
- * records and the admin privacy callables that recognise them (P3-RU-36),
- * and to no other export (`WALK_IN_SECRETS`). A deployment holds its
- * own (`firebase functions:secrets:set WALKIN_ID_KEY`, the runbook's step
- * 4); the emulator reads the fixed test key `tools/flags/write-functions-env.mjs`
- * writes beside the build (`.secret.local`, never deployed).
- */
-const WALKIN_ID_KEY = defineSecret('WALKIN_ID_KEY');
-
-/**
- * The options of the two callables that mint walk-in records and the admin
- * privacy callables that recognise them: the walk-in key and the log
- * digest key, bound.
- */
-const WALK_IN_SECRETS = { secrets: [WALKIN_ID_KEY, LOG_DIGEST_KEY] };
-
-/**
- * The walk-in key as the digest reads it — at each call (a secret is a
- * runtime value). An empty one is a broken deployment, never a reason to
- * fall back to an unkeyed id a phone number could be read back out of.
- */
-const walkInKey = (): string => {
-  const key = WALKIN_ID_KEY.value();
-  return key !== '' ? key : defect('the WALKIN_ID_KEY secret holds no value');
-};
-
-/**
- * The walk-in callables' ports (`commitBooking`, `staffEditAppointment`):
- * the server ports and the keyed walk-in digest (`WalkInKeyPorts`) —
- * built on first use, and handed to no other export, which holds no key.
- */
-const walkInPorts = once(() => ({
-  ...serverPorts(),
-  ...walkInKeyPorts(walkInKey),
-}));
-
-/**
- * The admin privacy callables' ports (`exportClientData`, audit-hardening
- * Phase 3 WS-C; the erasure's below build on them): the server ports (the
- * commit, the clock, the digests, the
- * caller's stored roles, the telemetry), the keyed walk-in digest a visit's
- * contact is recognised by (P3-RU-36), the person's footprint reads — the
- * guarded ones over the stored-document guard and the telemetry log
- * (OR-33) — the audit timelines and the build-time flags (`client.privacy`
- * gates them, P3-RU-14). Built on first use; handed to no other export.
- */
-const privacyPorts = once(() => ({
-  ...serverPorts(),
-  ...walkInKeyPorts(walkInKey),
-  ...firestorePrivacyPorts(
-    adminFirestore(),
-    StoredDocumentSystem.guardOf,
-    telemetry.log,
-  ),
-  ...firestoreAuditReadPorts(adminFirestore()),
-  ...paramFlagsPorts(),
-}));
-
-/**
- * The erasure preview's ports (`previewClientErasure`, WS-D): the privacy
- * ports and the Admin-Auth eraser bundle — the preview's port type reads
- * only its claim roles (`loadAuthRoles`: the staff-account refusal,
- * P3-L-16). Built on first use; handed to no other export.
- */
-const previewPorts = once(() => ({
-  ...privacyPorts(),
-  ...authEraserPorts(auth()),
-}));
-
-/**
- * The default bucket, named once per instance — the erasure's and the
- * barber photo's. Asked for on first use, never at import: an export that
- * reaches no Storage must load without it.
- */
-const bucket = once(() => adminBucket());
-
-/**
- * The erasure's ports (`eraseClient`, WS-D): the privacy ports, the Auth
- * user's claim roles and its deletion, and the default bucket's object
- * deletions (P3-L-9, P3-L-10, P3-DEP-23 — the only export that deletes an
- * Auth user; `setBarberPhoto` is the other that reaches Storage). Built on first use; handed to no other
- * export.
- */
-const erasurePorts = once(() => ({
-  ...privacyPorts(),
-  ...authEraserPorts(auth()),
-  ...storageObjectPorts(bucket()),
-}));
-
-/**
- * The default bucket's stat, copy and delete for a barber's photo —
- * `setBarberPhoto`'s, and `setRoles`' when a link is followed by its photo.
- * Each reaches for the bucket when it is CALLED, never when the ports are
- * built: a roles change that touches no photo must not need Storage.
- */
-const photoObjectPorts: StoredObjectCopyPorts & StoredObjectDeletePorts = {
-  statStoredObject: (path) =>
-    storedObjectCopyPorts(bucket()).statStoredObject(path),
-  copyStoredObject: (fromPath, toPath) =>
-    storedObjectCopyPorts(bucket()).copyStoredObject(fromPath, toPath),
-  deleteStoredObject: (path) =>
-    storageObjectPorts(bucket()).deleteStoredObject(path),
-};
-
-/**
- * The barber photo's ports (`setBarberPhoto`): the server ports and the
- * default bucket's stat, copy and delete — the staged upload read, copied
- * into the shop's media and onto the linked account's avatar, and deleted.
- * Built on first use; handed to no other export.
- */
-const photoPorts = once(() => ({
-  ...serverPorts(),
-  ...photoObjectPorts,
-}));
-
-/**
- * A description's pictures (`addProgramImage`, and the sweep after a
- * description's write): the server ports — for the clock and the log; no
- * document is read or written — and the default bucket's stat, copy,
- * delete and listing. The listing reaches for the bucket when it is
- * CALLED, as the photo's ports do.
- */
-const programImageListPorts: StoredObjectListPorts = {
-  listStoredObjects: (prefix) =>
-    storedObjectListPorts(bucket()).listStoredObjects(prefix),
-};
-
-const programImagePorts = once(() => ({
-  ...serverPorts(),
-  ...photoObjectPorts,
-  ...programImageListPorts,
-}));
-
-/**
- * The nightly sweep of the pictures folders (`sweepProgramImagesDaily`):
- * the pictures' ports, and every description stored under a folder's id.
- */
-const programImageSweepPorts = once(() => ({
-  ...programImagePorts(),
-  ...firestoreProgramBodiesPorts(adminFirestore()),
-}));
-
-/**
- * The admin roles change's ports: the server ports, Admin Auth's session
- * revocation, and the photo's object ports — a link is followed by its
- * photo (one photo per barber). Built on first use.
- */
-const rolesPorts = once(() => ({
-  ...serverPorts(),
-  ...authSessionRevokePorts(auth()),
-  ...photoObjectPorts,
-}));
-
-/**
- * The working period's ports: the server ports and Admin Auth's session
- * revocation — the daily close (`closeEndedPeriodsDaily`) takes a leaver's
- * staff roles and ends their sessions, and `editBarber` runs the same
- * close at once for a last day that has already passed (team onboarding
- * D10). The revoke port's third and last holder, beside `setRoles`. Built
- * on first use.
- */
-const periodPorts = once(() => ({
-  ...serverPorts(),
-  ...authSessionRevokePorts(auth()),
-}));
-
-/**
- * The staff analytics report's ports (`staffAnalytics`, staff analytics v2
- * PR 4b): the server ports — the analytics reads, the stored days
- * (`AnalyticsDayReadPorts`), the rosters, the policy, the clock, the
- * telemetry — and the build-time flags (`analytics.storedDays` decides
- * whether the past days are read as documents or computed live). Built on
- * first use, on the `streakPorts` precedent.
- */
-const analyticsPorts = once(() => ({
-  ...serverPorts(),
-  ...paramFlagsPorts(),
-}));
-
-/** The port bundles. */
-const root = {
-  telemetry,
-  primitives,
-  edge,
-  ports: serverPorts,
-  walkIns: walkInPorts,
-  identity: identityPorts,
-  streak: streakPorts,
-  privacy: privacyPorts,
-  erasurePreview: previewPorts,
-  erasure: erasurePorts,
-  roles: rolesPorts,
-  analytics: analyticsPorts,
-  photo: photoPorts,
-  programImages: programImagePorts,
-  programImageSweep: programImageSweepPorts,
-  period: periodPorts,
-} as const;
-
-/** A decoded command's keyed digest, noted on the trace (WS-4.2, RU-23). */
-const noteDigest =
-  (trace: CallTrace) =>
-  (command: unknown): void =>
-    trace.noteInputDigest(
-      LogDigestSystem.digestOf(command, root.edge.logDigest),
-    );
-
-/**
- * One callable: the call component decoded into the command (or refused),
- * the pipeline run over its ports, its answer answered AS IT IS and its
- * refusal in the callable's own words (`refusalOf` when every refusal
- * leaves as itself; a store failure thrown on the way). The answer must be
- * exactly callable `N`'s wire answer — the spec's `AnswerIsTheWire` half
- * does not compile otherwise; a pipeline that keeps server-only
- * fields is projected by name inside `run` (`committedOf`). A traced
- * callable notes its decoded command's digest (the sink reads no key: it
- * digests nothing).
- */
-function wiredCallable<
-  N extends CallableName,
-  P,
-  C,
-  A extends WireAnswer<N>,
-  E,
->(
-  spec: CallableSpec<N> & AnswerIsTheWire<A, N>,
-  ports: () => P,
-  decode: (request: WireRequest) => Result<C, EdgeError>,
-  run: (ports: P, cmd: C, budget: WorkBudget) => Promise<Result<A, E>>,
-  refuse: (error: E, cmd: C) => EdgeError,
-) {
-  return callableEdge<unknown, WireAnswer<N>>(
-    spec,
-    root.edge,
-    async (request: CallableRequest<unknown>, budget, trace) => {
-      const cmd = decode(request);
-      if (!cmd.ok) return cmd;
-      if (spec.traced) noteDigest(trace)(cmd.value);
-      return Result.mapError(await run(ports(), cmd.value, budget), (error) =>
-        refuse(error, cmd.value),
-      );
-    },
-  );
-}
-
-/** A traced callable with the platform's timeout. */
-const plain = <N extends CallableName>(
-  callable: N,
-  failureCode: EdgeCode | null,
-): CallableSpec<N> => ({
-  callable,
-  failureCode,
-  timeoutSeconds: null,
-  traced: true,
-});
-
-// ── Trigger paths, spelled through the collection registry ────────────────
-
-const APPOINTMENT_DOC = `${Collections.Appointments}/{appointmentId}` as const;
-const BUSY_DOC = `${Collections.BarberBusy}/{docId}` as const;
-const EXCEPTION_DOC = `${Collections.ScheduleExceptions}/{docId}` as const;
-const SCHEDULE_DOC = `${Collections.BarberSchedules}/{barberId}` as const;
-const LOCATION_DOC = `${Collections.Locations}/{locationId}` as const;
-const SETTINGS_DOC = `${Collections.Settings}/{docId}` as const;
-const POSITION_BODY_DOC = `${Collections.PositionBodies}/{docId}` as const;
-const COURSE_BODY_DOC = `${Collections.CourseBodies}/{docId}` as const;
-const EVENT_BODY_DOC = `${Collections.EventBodies}/{docId}` as const;
-const POLICY_RECOMPUTE_JOB_DOC =
-  `${Collections.BackfillJobs}/${POLICY_RECOMPUTE_DOC}` as const;
-const ANALYTICS_RECOMPUTE_JOB_DOC =
-  `${Collections.BackfillJobs}/${ANALYTICS_RECOMPUTE_DOC}` as const;
-
-/**
- * The handlers whose input is the size of the book — or of one person's
- * footprint (the export's bundle, the erasure) — take the larger instance,
- * and those that budget their work a long timeout read from the wire that
- * budgets it, so the two can never disagree.
- */
-const LARGE_MEMORY = '512MiB';
 
 // ── Identity ──────────────────────────────────────────────────────────────
 
@@ -1940,12 +1408,6 @@ export const eraseClient = onCall(
 );
 
 // ── The client issue sink (OR-34) ─────────────────────────────────────────
-
-/**
- * The sink's bucket — module state, so each instance holds its own: twenty
- * calls a second, two instances at most (the definition's `maxInstances`).
- */
-const issueThrottle = tokenBucket(CLIENT_ISSUE_RATE, nowUtcMs);
 
 /**
  * The web's issues into Cloud Logging, one line each — over the telemetry

@@ -1,23 +1,43 @@
-import { App, getApps, initializeApp } from 'firebase-admin/app';
-import { Auth, getAuth } from 'firebase-admin/auth';
-import { Firestore, getFirestore } from 'firebase-admin/firestore';
-import { getStorage, type Storage } from 'firebase-admin/storage';
+import type { App } from 'firebase-admin/app';
+import type { Auth } from 'firebase-admin/auth';
+import type { Firestore } from 'firebase-admin/firestore';
+import type { Storage } from 'firebase-admin/storage';
 
 let app: App | undefined;
+let firestore: Firestore | undefined;
+let auth: Auth | undefined;
+let bucket: AdminBucket | undefined;
 
+/**
+ * Lazy-loaded Firebase Admin SDK accessors: each subpath is required only on
+ * first use so endpoints that never touch Auth, Storage or Firestore pay zero
+ * parse/init cost at cold start or deploy discovery.
+ */
 function adminApp(): App {
   if (!app) {
+    const { getApps, initializeApp } =
+      require('firebase-admin/app') as typeof import('firebase-admin/app');
     app = getApps()[0] ?? initializeApp();
   }
   return app;
 }
 
 export function adminFirestore(): Firestore {
-  return getFirestore(adminApp());
+  if (!firestore) {
+    const { getFirestore } =
+      require('firebase-admin/firestore') as typeof import('firebase-admin/firestore');
+    firestore = getFirestore(adminApp());
+  }
+  return firestore;
 }
 
 export function adminAuth(): Auth {
-  return getAuth(adminApp());
+  if (!auth) {
+    const { getAuth } =
+      require('firebase-admin/auth') as typeof import('firebase-admin/auth');
+    auth = getAuth(adminApp());
+  }
+  return auth;
 }
 
 /**
@@ -34,5 +54,10 @@ export type AdminBucket = ReturnType<Storage['bucket']>;
  * the web write the avatars and the visit photos to.
  */
 export function adminBucket(): AdminBucket {
-  return getStorage(adminApp()).bucket();
+  if (!bucket) {
+    const { getStorage } =
+      require('firebase-admin/storage') as typeof import('firebase-admin/storage');
+    bucket = getStorage(adminApp()).bucket();
+  }
+  return bucket;
 }

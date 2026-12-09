@@ -203,7 +203,7 @@ const PLATFORM = {
   availableMemoryMb: null,
   timeoutSeconds: null,
   minInstances: null,
-  maxInstances: null,
+  maxInstances: 10,
   ingressSettings: null,
   concurrency: null,
   serviceAccountEmail:

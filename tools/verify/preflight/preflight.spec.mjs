@@ -2091,10 +2091,10 @@ describe('the deploy wiring', () => {
       today.detail,
       'consoleOtpSender, OTP_FIXED_CODE, fixedCodeOtpCryptoPorts: all 2 uses behind onEmulator()',
     );
-    const main = sources.find(({ path }) => path.endsWith('/main.ts'));
-    assert.ok(main.text.includes(GATED_SENDER));
+    const runtime = sources.find(({ path }) => path.endsWith('/runtime.ts'));
+    assert.ok(runtime.text.includes(GATED_SENDER));
     const ungated = sources.map((file) =>
-      file === main
+      file === runtime
         ? { ...file, text: file.text.replace(GATED_SENDER, UNGATED_SENDER) }
         : file,
     );
@@ -2103,7 +2103,7 @@ describe('the deploy wiring', () => {
     assert.equal(reverted.lines.length, 2);
     assert.match(
       reverted.lines[0],
-      /apps\/functions\/src\/main\.ts:\d+ uses consoleOtpSender \(@emulatorOnly, .*apps\/functions\/src\/adapters\/console-otp-sender\.adapter\.ts\) outside the emulator$/,
+      /apps\/functions\/src\/runtime\.ts:\d+ uses consoleOtpSender \(@emulatorOnly, .*apps\/functions\/src\/adapters\/console-otp-sender\.adapter\.ts\) outside the emulator$/,
     );
   });
 
@@ -2117,12 +2117,12 @@ describe('the deploy wiring', () => {
     const today = checkLaunchBlockers({ root: FUNCTIONS, sources });
     assert.equal(today.verdict, Verdict.Pass);
     assert.match(today.detail, /^no @launchBlocker export in \d+ files under /);
-    const main = sources.find(({ path }) => path.endsWith('/main.ts'));
-    assert.ok(main.text.includes(GATED_SENDER));
+    const runtime = sources.find(({ path }) => path.endsWith('/runtime.ts'));
+    assert.ok(runtime.text.includes(GATED_SENDER));
     const standIn = `${FUNCTIONS}/adapters/stand-in-otp-sender.adapter.ts`;
     const rewired = [
       ...sources.map((file) =>
-        file === main
+        file === runtime
           ? {
               ...file,
               text: [
@@ -2155,7 +2155,7 @@ describe('the deploy wiring', () => {
     assert.equal(reverted.verdict, Verdict.Fail);
     assert.match(
       reverted.lines[0],
-      /apps\/functions\/src\/main\.ts:\d+ uses standInOtpSender \(@launchBlocker, .*stand-in-otp-sender\.adapter\.ts\)$/,
+      /apps\/functions\/src\/runtime\.ts:\d+ uses standInOtpSender \(@launchBlocker, .*stand-in-otp-sender\.adapter\.ts\)$/,
     );
   });
 
