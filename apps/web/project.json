@@ -10,6 +10,11 @@
       "executor": "@angular/build:application",
       "outputs": ["{options.outputPath}"],
       "defaultConfiguration": "production",
+      "inputs": [
+        "production",
+        "^production",
+        "{workspaceRoot}/config/feature-flags.json"
+      ],
       "options": {
         "outputPath": "dist/apps/web",
         "browser": "apps/web/src/main.ts",
@@ -103,12 +108,7 @@
           "outputHashing": "all",
           "outputPath": "dist/apps/web-csp-smoke"
         }
-      },
-      "inputs": [
-        "production",
-        "^production",
-        "{workspaceRoot}/config/feature-flags.json"
-      ]
+      }
     },
     "serve": {
       "continuous": true,
@@ -129,7 +129,15 @@
       }
     },
     "lint": {
-      "executor": "@nx/eslint:lint"
+      "inputs": [
+        "default",
+        "^default",
+        "{workspaceRoot}/eslint.config.mjs",
+        "{workspaceRoot}/tools/lint-rules/**/*",
+        {
+          "externalDependencies": ["eslint"]
+        }
+      ]
     },
     "typecheck-templates": {
       "executor": "nx:run-commands",
@@ -142,14 +150,14 @@
     },
     "test": {
       "executor": "@angular/build:unit-test",
-      "options": {
-        "watch": false
-      },
       "inputs": [
         "default",
         "^production",
         "{workspaceRoot}/config/feature-flags.json"
-      ]
+      ],
+      "options": {
+        "watch": false
+      }
     },
     "e2e-csp": {
       "executor": "nx:run-commands",

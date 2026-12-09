@@ -48,6 +48,56 @@
       "options": {
         "targetName": "e2e"
       }
+    },
+    {
+      "plugin": "@nx/eslint/plugin",
+      "options": {
+        "cwd": "workspaceRoot",
+        "targetName": "lint"
+      },
+      "include": [
+        "apps/showcase/**/*",
+        "apps/web/**/*",
+        "libs/features/admin/loyalty/**/*",
+        "libs/features/admin/programs/**/*",
+        "libs/features/admin/team/**/*",
+        "libs/features/client/account/**/*",
+        "libs/features/client/account-state/**/*",
+        "libs/features/client/appointments/**/*",
+        "libs/features/client/auth/**/*",
+        "libs/features/client/booking/**/*",
+        "libs/features/client/notifications/**/*",
+        "libs/features/client/onboarding/**/*",
+        "libs/features/client/profile/**/*",
+        "libs/features/marketing/careers/**/*",
+        "libs/features/marketing/courses/**/*",
+        "libs/features/marketing/events/**/*",
+        "libs/features/marketing/landing/**/*",
+        "libs/features/shared/catalog/**/*",
+        "libs/features/shared/shell/**/*",
+        "libs/features/shared/visits/**/*",
+        "libs/features/staff/analytics/**/*",
+        "libs/features/staff/client-card/**/*",
+        "libs/features/staff/dashboard/**/*",
+        "libs/infrastructure/clock/**/*",
+        "libs/infrastructure/firebase-app/**/*",
+        "libs/infrastructure/firebase-auth/**/*",
+        "libs/infrastructure/firestore/**/*",
+        "libs/infrastructure/i18n/**/*",
+        "libs/infrastructure/storage/**/*",
+        "libs/infrastructure/web-storage/**/*",
+        "libs/shared/axe-scan/**/*",
+        "libs/shared/view-state/**/*",
+        "libs/ui/charts/**/*",
+        "libs/ui/controls/**/*",
+        "libs/ui/docs/**/*",
+        "libs/ui/icons/**/*",
+        "libs/ui/layout/**/*",
+        "libs/ui/modifiers/**/*",
+        "libs/ui/patterns/**/*",
+        "libs/ui/theme/**/*",
+        "libs/ui/wall-clock/**/*"
+      ]
     }
   ],
   "analytics": false,
@@ -78,15 +128,6 @@
       "cache": true,
       "dependsOn": ["^build"],
       "inputs": ["production", "^production"]
-    },
-    "@nx/eslint:lint": {
-      "cache": true,
-      "inputs": [
-        "default",
-        "^default",
-        "{workspaceRoot}/eslint.config.mjs",
-        "{workspaceRoot}/tools/lint-rules/**/*"
-      ]
     },
     "@angular/build:unit-test": {
       "cache": true,
