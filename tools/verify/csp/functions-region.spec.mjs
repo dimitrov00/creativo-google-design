@@ -74,7 +74,9 @@ describe('the functions’ region (ADR 2026-11-18, europe-west8)', () => {
       'set before the first definition',
     );
     assert.doesNotMatch(main.replace(calls[0][0], ''), /\bregion:/);
-    for (const file of readdirSync(join(ROOT, 'apps/functions/src/endpoints'))) {
+    for (const file of readdirSync(
+      join(ROOT, 'apps/functions/src/endpoints'),
+    )) {
       if (!file.endsWith('.ts')) continue;
       const body = read(`apps/functions/src/endpoints/${file}`);
       assert.doesNotMatch(body, /\bsetGlobalOptions\b/, file);
