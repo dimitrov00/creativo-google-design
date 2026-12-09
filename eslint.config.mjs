@@ -768,7 +768,7 @@ export default [
   },
   {
     files: ['libs/features/staff/dashboard/src/lib/staff-day.store.ts'],
-    rules: { 'max-lines': ['error', { max: 2965 }] },
+    rules: { 'max-lines': ['error', { max: 1300 }] },
   },
   {
     files: ['libs/ecs-core/src/systems/staff-analytics.system.ts'],
