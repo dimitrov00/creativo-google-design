@@ -45,6 +45,13 @@ export function valuesOf(text, key) {
   return values;
 }
 
+/** A job's `shard: [1, 2, …]` matrix as numbers, or `null` when it has none. */
+export function shardsOf(job) {
+  const matrix = /^ {8}shard: \[([\d, ]+)\]\s*$/m.exec(job);
+  if (matrix === null) return null;
+  return matrix[1].split(',').map((entry) => Number(entry.trim()));
+}
+
 /** Every `uses:` value of `text`. */
 export const usesOf = (text) => valuesOf(text, 'uses');
 
