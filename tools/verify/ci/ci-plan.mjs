@@ -8,17 +8,21 @@
 // suites and the unit tests. So the plan does two things and no more:
 //
 // - it deals the affected unit tests into bins, one machine each;
-// - it says which browser suite a change cannot reach, so that one is not
-//   started.
+// - it says whether a change can reach the showcase's accessibility scan,
+//   so the scan is not started when it cannot.
+//
+// The product's e2e is not planned: it is the longest job of a run, and the
+// time this plan takes was time every one of its machines stood waiting. It
+// starts with the run, on every run.
 //
 // The second is the only place CI ever runs LESS than everything, so it fails
-// closed. A suite is skipped only on a pull request, only when every changed
+// closed. The scan is skipped only on a pull request, only when every changed
 // file lies in a project or is prose, and only when the projects Nx calls
-// affected leave the suite's app untouched. Anything else — a push (the run
+// affected leave the showcase untouched. Anything else — a push (the run
 // `nx-set-shas` later reads as the last green base), a workflow, a root
-// config, a lockfile, a file this module cannot place — runs it all. The
-// value for "do not start" is the one word `skip`; the workflow starts a
-// suite on any other value, a missing one included.
+// config, a lockfile, a file this module cannot place — runs it. The value
+// for "do not start" is the one word `skip`; the workflow starts the scan on
+// any other value, a missing one included.
 
 export const RUN = 'run';
 export const SKIP = 'skip';
@@ -30,16 +34,8 @@ export const PULL_REQUEST = 'pull_request';
 export const SHOWCASE = 'showcase';
 
 /**
- * The projects the product's e2e never loads: the showcase app and the
- * generators that write its pages. A change Nx confines to these skips
- * `e2e-web`; every other project, a new one included, runs it. The list is
- * the exception, so forgetting to extend it only costs machine time.
- */
-export const APART_FROM_WEB = [SHOWCASE, 'ui-index-tools'];
-
-/**
- * Changed files that belong to no project and still cannot change what a
- * browser suite does: prose, and the agent harnesses' own folders.
+ * Changed files that belong to no project and still cannot change what the
+ * showcase's scan does: prose, and the agent harnesses' own folders.
  */
 export const INERT = [
   /^docs\//,
@@ -115,21 +111,14 @@ export function planOf({ event, affected, testable, roots, files }) {
     const more = strays.length > 1 ? ` (and ${strays.length - 1} more)` : '';
     whole = `${strays[0]} is in no project${more}`;
   }
-  const reachesWeb = affected.filter((name) => !APART_FROM_WEB.includes(name));
   const reachesShowcase = affected.includes(SHOWCASE);
 
   const bins = binsOf(testable);
   return {
-    e2eWeb: whole === null && reachesWeb.length === 0 ? SKIP : RUN,
     e2eShowcase: whole === null && !reachesShowcase ? SKIP : RUN,
     tests: bins.length > 0 ? RUN : SKIP,
     testBins: bins.length > 0 ? bins : [NO_BIN],
     why: {
-      e2eWeb:
-        whole ??
-        (reachesWeb.length === 0
-          ? `the change stays inside ${APART_FROM_WEB.join(', ')}`
-          : `${reachesWeb[0]} is affected`),
       e2eShowcase:
         whole ??
         (reachesShowcase
@@ -146,7 +135,6 @@ export function planOf({ event, affected, testable, roots, files }) {
 /** The plan as the `plan` job's outputs: `name=value` lines, one each. */
 export function outputsOf(plan) {
   return [
-    `e2e_web=${plan.e2eWeb}`,
     `e2e_showcase=${plan.e2eShowcase}`,
     `tests=${plan.tests}`,
     `test_bins=${JSON.stringify(plan.testBins)}`,
@@ -158,7 +146,6 @@ export function summaryOf(plan) {
   return [
     '| Job | Plan | Why |',
     '| --- | --- | --- |',
-    `| \`e2e-web\` | ${plan.e2eWeb} | ${plan.why.e2eWeb} |`,
     `| \`e2e-showcase\` | ${plan.e2eShowcase} | ${plan.why.e2eShowcase} |`,
     `| \`test\` | ${plan.tests} | ${plan.why.tests} |`,
   ].join('\n');

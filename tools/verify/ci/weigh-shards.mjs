@@ -1,23 +1,29 @@
 #!/usr/bin/env node
 /**
  * Prints the weights line for CI's `e2e-web` job (shard-weights.mjs says why
- * the machines take unequal shares) from the reports of one run:
+ * the machines take unequal shares) from the reports of one run, or of a
+ * few — one folder a run:
  *
  *   gh run download <run id> --pattern 'e2e-report-*' --dir <reports>
- *   node tools/verify/ci/weigh-shards.mjs <reports> [--machines=<n>]
+ *   node tools/verify/ci/weigh-shards.mjs <reports> [<reports> …] [--machines=<n>] [--weights=<line>]
  *
- * It merges the machines' reports with Playwright's own `merge-reports`,
- * lines each test's measured time up in the order Playwright deals the
- * suite, and deals that to the machines so each has about the same work.
+ * It merges each run's reports with Playwright's own `merge-reports`, takes
+ * a test's time as the mean of the runs (one run's machines are not equally
+ * fast, so one run alone sizes the shares to its slow machines), lines the
+ * tests up in the order Playwright deals the suite, and deals that to the
+ * machines so each has about the same work.
  * Then it asks Playwright to list every share under those weights and prints
  * what each machine really gets: that listing, not this script's arithmetic,
  * is the answer. The two can differ a little. The order here is the
  * listing's own (project by project, file by file), and a file whose tests
  * run one after another goes whole to the machine its first test falls on.
  *
- * `--machines` defaults to the job's own matrix. A test the reports do not
- * hold (added since that run) counts as a typical one, and is named in the
- * output. Nothing is written: copy the line into .github/workflows/ci.yml.
+ * `--machines` defaults to the job's own matrix. `--weights` weighs a line
+ * of your own in place of the computed one — the job's present line, to see
+ * how far it has drifted, or the computed one moved by hand where a whole
+ * file landed on one machine. A test no report holds (added since those
+ * runs) counts as a typical one, and is named in the output. Nothing is
+ * written: copy the line into .github/workflows/ci.yml.
  */
 import { spawnSync } from 'node:child_process';
 import {
@@ -39,7 +45,12 @@ import {
   listing,
   testsOf,
 } from './e2e-listing.mjs';
-import { weightsLine, weightsOf } from './shard-weights.mjs';
+import {
+  meanSeconds,
+  weightsFrom,
+  weightsLine,
+  weightsOf,
+} from './shard-weights.mjs';
 import { jobsOf, shardsOf } from './workflow-text.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -146,20 +157,23 @@ function dealt(machines, line, secondsOf) {
   return loads;
 }
 
-const folder = process.argv.slice(2).find((arg) => !arg.startsWith('--'));
-if (folder === undefined) {
+const folders = process.argv.slice(2).filter((arg) => !arg.startsWith('--'));
+if (folders.length === 0) {
   fail(
-    "name the folder that holds a run's reports:\n" +
+    "name the folder that holds a run's reports (one folder a run):\n" +
       "      gh run download <run id> --pattern 'e2e-report-*' --dir <reports>\n" +
       '      node tools/verify/ci/weigh-shards.mjs <reports>',
   );
 }
-const blobs = blobsUnder(folder);
-if (blobs.length === 0) {
-  fail(
-    `${folder} holds no blob-report/*.zip: download a run's e2e-report-* artifacts into it`,
-  );
-}
+const runs = folders.map((folder) => {
+  const blobs = blobsUnder(folder);
+  if (blobs.length === 0) {
+    fail(
+      `${folder} holds no blob-report/*.zip: download a run's e2e-report-* artifacts into it`,
+    );
+  }
+  return blobs;
+});
 
 const matrix = shardsOf(
   jobsOf(readFileSync(join(ROOT, '.github/workflows/ci.yml'), 'utf8')).get(
@@ -173,7 +187,7 @@ if (!Number.isInteger(machines) || machines < 1) {
   );
 }
 
-const seconds = measured(blobs);
+const seconds = meanSeconds(runs.map(measured));
 const order = dealingOrder();
 const known = [...seconds.values()].sort((a, b) => a - b);
 if (known.length === 0) fail('the reports hold no test');
@@ -184,13 +198,19 @@ const gone = [...seconds.keys()].filter((key) => !order.includes(key));
 
 const durations = order.map(secondsOf);
 const total = durations.reduce((sum, duration) => sum + duration, 0);
-const line = weightsLine(weightsOf(durations, machines));
+const given = option('weights', null);
+if (given !== null && weightsFrom(given)?.length !== machines) {
+  fail(
+    `--weights is one weight a machine, ${machines} of them, as \`1:2:3\`; got "${given}"`,
+  );
+}
+const line = given ?? weightsLine(weightsOf(durations, machines));
 const weighed = dealt(machines, line, secondsOf);
 const counted = dealt(machines, null, secondsOf);
 const heaviest = (loads) => Math.max(...loads.map((load) => load.seconds));
 
 console.log(
-  `${order.length} tests and ${clock(total)} of test time, from ${blobs.length} reports`,
+  `${order.length} tests and ${clock(total)} of test time, from ${runs.flat().length} reports of ${runs.length === 1 ? 'one run' : `${runs.length} runs`}`,
 );
 if (unmeasured.length > 0) {
   console.log(

@@ -13,9 +13,10 @@ injectables. That permission ends at the framework boundary.
 
 ## Naming
 
-- `Component` as a suffix belongs to Angular classes in `*.component.ts`
-  only. A data type is `MinuteRange`, `BookingStatus`, `ServiceBundle` —
-  never `MinuteRangeComponent`.
+- `Component` as a suffix belongs to Angular component classes only; filenames use
+  Angular 20+ suffixless naming (`<name>.ts`, never `*.component.ts`). A data
+  type is `MinuteRange`, `BookingStatus`, `ServiceBundle` — never
+  `MinuteRangeComponent`.
 - Selectors stay `ui-*` for the design system (`libs/ui/*`) and `lib-*` for
   feature components; tokens are `--sys-*`.
 

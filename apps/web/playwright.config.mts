@@ -24,7 +24,7 @@ const TABLET = { width: 768, height: 1024 };
 
 /**
  * One machine's share of the suite. CI's `e2e-web` job deals the suite
- * across machines (`CREATIVO_E2E_SHARD=2/6`), each with its own emulators,
+ * across machines (`CREATIVO_E2E_SHARD=2/8`), each with its own emulators,
  * the one worker and the retries below: the policy is the same, only the
  * queue is shorter. Unset, the whole suite runs — every local run. How
  * large each machine's share is, the job says beside this switch
@@ -46,6 +46,43 @@ function shardFromEnv(): { current: number; total: number } | null {
     );
   }
   return { current, total };
+}
+
+/**
+ * Who starts the dev server. Unset, Playwright does, and stops it when the
+ * run ends: every local run. CI's `e2e-web` job starts it itself, first
+ * thing after the install (`serve-early.mjs start`), so that its first build
+ * runs while the browser, the functions and the emulators are made ready
+ * instead of after them. It then sets the switch to `started`, and
+ * Playwright waits for that server: it prints its log and fails at once if
+ * it has stopped (`serve-early.mjs follow`), and starts none of its own on
+ * the same port.
+ *
+ * The switch is closed: any other value stops the run.
+ */
+function webServerFromEnv() {
+  const value = process.env['CREATIVO_E2E_SERVER'];
+  const server = { url: 'http://localhost:4200', cwd: workspaceRoot };
+  if (value === undefined) {
+    return {
+      ...server,
+      command: 'pnpm nx run web:serve',
+      reuseExistingServer: false,
+    };
+  }
+  if (value !== 'started') {
+    throw new Error(
+      `CREATIVO_E2E_SERVER is "started" or unset; got "${value}"`,
+    );
+  }
+  return {
+    ...server,
+    command: 'node tools/verify/ci/serve-early.mjs follow web',
+    reuseExistingServer: true,
+    stdout: 'pipe' as const,
+    // The build had a head start; this is for the machine that had none.
+    timeout: 120_000,
+  };
 }
 
 /**
@@ -90,12 +127,7 @@ export default defineConfig({
     // device far away instead (`test.use({ timezoneId })`).
     timezoneId: 'Europe/Sofia',
   },
-  webServer: {
-    command: 'pnpm nx run web:serve',
-    url: 'http://localhost:4200',
-    reuseExistingServer: false,
-    cwd: workspaceRoot,
-  },
+  webServer: webServerFromEnv(),
   // Every project renders with Chromium: single-engine baselines, as the
   // showcase suite keeps them. The touch projects still emulate a touch
   // device (`isMobile` + `hasTouch`), so `(hover: none)` and the ungated

@@ -7,12 +7,15 @@
 // GITHUB_TOKEN is named; the emulator jobs carry JDK 21 and the jar cache;
 // every command of the full gate (HANDOFF §4) runs exactly once, in the job
 // the plan gives it; and no step updates or ignores a snapshot, deploys,
-// reaches gcloud, runs the production preflight or swallows a failure.
+// reaches gcloud, runs the production preflight or swallows a failure. One
+// thing only is carried from run to run beside the tool downloads: the
+// typecheck job's task store, read by every run, written by a push to main.
 //
 // And the shape that keeps a run short without letting anything through:
 // the names the ruleset requires are all jobs here; every other job is stood
 // for by a gate among them; a job is left out only on the plan's exact word
-// `skip`; and a gate passes only on what its jobs really did.
+// `skip` — never the product's e2e, which waits for no plan; and a gate
+// passes only on what its jobs really did.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -24,6 +27,7 @@ import {
   occurrences,
   runsOf,
   usesOf,
+  valuesOf,
   withoutComments,
 } from './workflow-text.mjs';
 
@@ -70,10 +74,12 @@ const GATES = new Map([
   ['e2e', ['plan', 'e2e-web', 'e2e-showcase']],
 ]);
 
-/** The jobs the plan may leave out, and the output that says so. */
+/**
+ * The jobs the plan may leave out, and the output that says so. The
+ * product's e2e is not among them: the longest job starts with the run.
+ */
 const PLANNED = new Map([
   ['test', 'tests'],
-  ['e2e-web', 'e2e_web'],
   ['e2e-showcase', 'e2e_showcase'],
 ]);
 
@@ -94,6 +100,9 @@ const GATE = [
   ['lint:styles', 'static'],
   ['verify:bundle', 'static'],
   ['check-functions-deps.mjs', 'static'],
+  // Every project, through the job's task store; then what a replay rests on.
+  ['run-many -t typecheck', 'typecheck'],
+  ['check-task-inputs.mjs', 'typecheck'],
   ['ui:docs:check', 'build'],
   ['showcase:code:check', 'build'],
   ['showcase:tokens:check', 'build'],
@@ -131,6 +140,14 @@ const FORBIDDEN = [
   'pull_request_target',
   'workflow_run',
 ];
+
+/** The one folder carried from run to run that holds results, and who may write it. */
+const STORE = '~/.cache/typecheck-store';
+const ON_MAIN =
+  "github.event_name == 'push' && github.ref == 'refs/heads/main'";
+const STORE_KEY =
+  'typecheck-store-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}';
+const STORE_SAVED = `\${{ ${ON_MAIN} && steps.typecheck.outputs.store == 'changed' }}`;
 
 describe('the CI workflow', () => {
   it('runs on pushes to main and to release branches and on pull requests, the stale PR run cancelled, never main', () => {
@@ -229,12 +246,27 @@ describe('the CI workflow', () => {
         `the plan hands on ${output}`,
       );
     }
-    // No step-level escape either: a step condition names a run's state only.
+    // No step-level escape either: a step condition names a run's state
+    // only — but for the one step that checks nothing, the store's save.
     for (const line of CODE.split('\n')) {
       const step = /^ {6,}(?:- )?if: (.+)$/.exec(line);
       if (!step || /^ {6}- if: \$\{\{ needs\./.test(line)) continue;
+      if (step[1] === STORE_SAVED) continue;
       assert.match(step[1], /^(failure\(\)|\$\{\{ !cancelled\(\) \}\})$/, line);
     }
+    assert.equal(occurrences(CODE, `if: ${STORE_SAVED}`), 1);
+  });
+
+  it('starts the product e2e with the run: it waits for no job and no word', () => {
+    const body = job('e2e-web');
+    assert.doesNotMatch(body, /^ {4}needs:/m, 'e2e-web needs no job');
+    assert.doesNotMatch(body, /^ {4}if:/m, 'e2e-web has no condition');
+    assert.doesNotMatch(CODE, /e2e_web/, 'the plan has no word for it');
+    // Its gate takes nothing but success from it: no `skipped` passes.
+    assert.ok(
+      job('e2e').includes(" || needs.e2e-web.result != 'success' || "),
+      'the e2e gate fails on anything but its success',
+    );
   });
 
   it('plans from Nx’s affected range, and deals the unit tests the plan binned', () => {
@@ -350,8 +382,9 @@ describe('the CI workflow', () => {
     );
   });
 
-  it('keeps the affected run — test, build and typecheck, each on its own machines — and the static CSP gate', () => {
-    // P3-RU-32: affected test, build and typecheck; lint runs whole in static.
+  it('keeps the affected run for the tests and the builds, and the static CSP gate', () => {
+    // P3-RU-32: affected test and build; lint runs whole in static, and so
+    // does typecheck in its own job, since a replay costs what a skip did.
     const build = runsOf(job('build'));
     assert.ok(
       build.includes(
@@ -370,16 +403,81 @@ describe('the CI workflow', () => {
       'the CSP gate reads the build before it',
     );
     assert.match(job('build'), /uses: gitleaks\/gitleaks-action@v\d+\s*$/m);
-    assert.deepEqual(runsOf(job('typecheck')), [
-      'pnpm exec nx affected -t typecheck --base=$NX_BASE --head=$NX_HEAD --parallel=4',
-    ]);
     // The two that ask Nx for the affected range have it set, on full history.
-    for (const name of ['plan', 'build', 'typecheck']) {
+    for (const name of ['plan', 'build']) {
       assert.match(job(name), /uses: nrwl\/nx-set-shas@v\d+\s*$/m, name);
       assert.match(job(name), /^ {10}fetch-depth: 0\s*$/m, name);
       assert.match(job(name), /^ {6}actions: read\s*$/m, name);
     }
-    assert.equal(occurrences(CODE, 'nx affected'), 2);
+    assert.equal(occurrences(CODE, 'nx affected'), 1);
+    assert.equal(occurrences(CODE, 'nrwl/nx-set-shas'), 2);
+  });
+
+  it('typechecks every project through the task store, then holds each to its inputs', () => {
+    const typecheck = job('typecheck');
+    assert.deepEqual(runsOf(typecheck), [
+      `node tools/verify/ci/with-task-store.mjs ${STORE} -- pnpm exec nx run-many -t typecheck --parallel=4`,
+      'node tools/verify/typecheck/check-task-inputs.mjs',
+    ]);
+    const uses = usesOf(typecheck);
+    assert.equal(uses.length, 4);
+    assert.match(uses[2], /^actions\/cache\/restore@v\d+$/);
+    assert.match(uses[3], /^actions\/cache\/save@v\d+$/);
+    // In order: restore, typecheck, the input check, and only then the save.
+    const order = [
+      'uses: actions/cache/restore@',
+      'with-task-store.mjs',
+      'check-task-inputs.mjs',
+      'uses: actions/cache/save@',
+    ].map((step) => typecheck.indexOf(step));
+    assert.ok(order.every((at) => at >= 0));
+    assert.deepEqual(
+      order,
+      [...order].sort((a, b) => a - b),
+    );
+    assert.match(typecheck, /^ {6}- id: typecheck\s*$/m);
+  });
+
+  it('lets only a push to main write the store, and every run read it', () => {
+    const typecheck = job('typecheck');
+    // One store, one key shape: restored by prefix, saved under this run's.
+    assert.deepEqual(valuesOf(typecheck, 'path'), [STORE, STORE]);
+    assert.deepEqual(valuesOf(typecheck, 'key'), [STORE_KEY, STORE_KEY]);
+    assert.deepEqual(valuesOf(typecheck, 'restore-keys'), [
+      'typecheck-store-${{ runner.os }}-',
+    ]);
+    // The command keeps a result on the exact word `write`, said on main only.
+    assert.deepEqual(valuesOf(typecheck, 'CREATIVO_TASK_STORE'), [
+      `\${{ ${ON_MAIN} && 'write' || 'read' }}`,
+    ]);
+    // The condition is on the save: the line after the step's `uses`.
+    const lines = typecheck.split('\n').map((line) => line.trimEnd());
+    const save = lines.findIndex((line) =>
+      /^ {6}- uses: actions\/cache\/save@v\d+$/.test(line),
+    );
+    assert.equal(lines[save + 1], `        if: ${STORE_SAVED}`);
+    // Nowhere else: no other job reads or writes a store, or saves a cache
+    // by a step of its own.
+    for (const needle of [
+      'typecheck-store',
+      'with-task-store.mjs',
+      'CREATIVO_TASK_STORE',
+      'actions/cache/restore@',
+      'actions/cache/save@',
+      'NX_SELF_HOSTED_REMOTE_CACHE',
+    ]) {
+      assert.equal(
+        occurrences(CODE, needle),
+        occurrences(typecheck, needle),
+        `${needle} is the typecheck job's alone`,
+      );
+    }
+    assert.equal(occurrences(CODE, 'actions/cache/save@'), 1);
+    assert.equal(occurrences(CODE, 'NX_SELF_HOSTED_REMOTE_CACHE'), 0);
+    assert.doesNotMatch(
+      read('nx.json'),
+      /nxCloud|accessToken|tasksRunnerOptions/,
+    );
   });
 
   it('runs every check of `pnpm ui:check` as a step of `build`, so the one local command and CI cannot drift', () => {
@@ -414,20 +512,24 @@ describe('the CI workflow', () => {
     );
   });
 
-  it('installs only from the frozen lockfile and restores no Nx cache', () => {
+  it('installs only from the frozen lockfile and restores no Nx cache folder', () => {
     for (const command of [...runsOf(WORKFLOW), ...runsOf(ACTION)]) {
       if (/\bpnpm (install|i|add)\b/.test(command)) {
         assert.equal(command, 'pnpm install --frozen-lockfile');
       }
     }
+    // What a run brings from an earlier one: two tool downloads, keyed on
+    // the lockfile, and the typecheck job's store.
     const cached = [...CODE.matchAll(/^\s+path: (\S+)\s*$/gm)]
       .map((match) => match[1])
       .filter((path) => path.startsWith('~'));
     assert.deepEqual([...new Set(cached)].sort(), [
       '~/.cache/firebase/emulators',
       '~/.cache/ms-playwright',
+      STORE,
     ]);
     assert.doesNotMatch(CODE, /\.nx\b/);
+    assert.doesNotMatch(ACTION_CODE, /\.nx\b|actions\/cache/);
   });
 
   it('holds no step that updates or ignores a snapshot, deploys, reaches gcloud, runs the preflight or swallows a failure', () => {

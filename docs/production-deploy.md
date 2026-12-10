@@ -1195,11 +1195,16 @@ the index deploy is never forced, so it never drops an index. What follows
 is what it runs and why, and what you do by hand only when it stops. CI (`.github/workflows/ci.yml`) itself has
 no deploy job and names no secret but `GITHUB_TOKEN`. Its jobs run in parallel, and a `plan` job
 (`tools/verify/ci/ci-plan.mjs`) first deals the affected unit tests across
-machines and leaves out a browser suite the change cannot reach — on a pull
-request only, and never when it cannot place a changed file. `typecheck`
-runs the affected typechecks and `test` the affected unit tests, a bin of
-projects per machine; `main` is the required check over those two and
-`build`; `build` runs format, the affected builds, the static CSP hash
+machines and leaves out the showcase's scan when the change cannot reach it —
+on a pull request only, and never when it cannot place a changed file. The
+product's e2e waits for no plan: it is the longest job, so it starts with
+the run, on every run. `typecheck`
+runs every project's typecheck, replaying the ones a push to `main` already
+passed on the same inputs (its task store, the only results a run takes
+from an earlier one —
+`docs/architecture/decisions/2026-12-10-ci-replays-typechecks.md`), and
+`test` the affected unit tests, a bin of projects per machine; `main` is
+the required check over those two and `build`; `build` runs format, the affected builds, the static CSP hash
 check, the icon checks, `pnpm audit` and gitleaks (the audit ignores TWO
 advisories through
 `pnpm.auditConfig` in `package.json`. `GHSA-fc5q-39xc-vjpf`, picomatch's
@@ -1218,12 +1223,16 @@ initial-bundle guard and the functions build with its dependency check;
 coverage thresholds; `emulators` `pnpm run test:emulator`, then
 `pnpm run verify:p0`, then `pnpm run verify:appcheck` (App Check under
 `ENFORCE` and `MONITOR` on the Functions emulator); `e2e-web` `pnpm run e2e:web`
-on six machines, each with its own emulators and a share of the suite
-sized so the six run for about as long (`tools/verify/ci/weigh-shards.mjs`),
+on eight machines, each with its own emulators and a share of the suite
+sized so the eight run for about as long (`tools/verify/ci/weigh-shards.mjs`),
 without the `@screenshot` tests, whose baselines are macOS renders (the
 owner's macOS full gate runs them); `e2e-showcase` the showcase's
-accessibility scan on two machines; `e2e` the required check over those
-two; `csp-smoke` the emulator CSP smoke (`pnpm run verify:csp`).
+accessibility scan on two machines, each taking its scans side by side;
+`e2e` the required check over those two; `csp-smoke` the emulator CSP smoke
+(`pnpm run verify:csp`). Both browser suites start their dev server as the
+job's first command, so its first build runs while the browser, the
+functions and the emulators are made ready, and Playwright waits for that
+server instead of starting one (`tools/verify/ci/serve-early.mjs`).
 
 This is runbook §3's ordinary order. Its Phase 4a exception (rules after
 functions and hosting, `firestore-runbook.md:265-270`) protects a project

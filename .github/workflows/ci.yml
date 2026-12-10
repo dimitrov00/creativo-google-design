@@ -20,15 +20,18 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # A run is as slow as its slowest job, so no job is left long: the unit tests
-# and the browser suites are dealt across machines, and a browser suite a
-# change cannot reach is not started (the `plan` job, tools/verify/ci/
-# ci-plan.mjs — which fails closed: anything it cannot place runs it all).
+# and the browser suites are dealt across machines, and the showcase's scan
+# is not started for a change that cannot reach it (the `plan` job,
+# tools/verify/ci/ci-plan.mjs — which fails closed: anything it cannot place
+# runs it). The product's e2e is the longest job, so it waits for no plan:
+# it starts with the run, on every run.
 #
-# Every job runs cold — no Nx cache is restored (a stale cache once hid a
-# typecheck error) — and in parallel on its own VM, so two emulator suites
-# never share ports and no shard sees another's data. No secret but
-# GITHUB_TOKEN; nothing deploys; every emulator script names the
-# demo-creativo-test project itself.
+# Every job runs in parallel on its own VM, so two emulator suites never
+# share ports and no shard sees another's data — and cold, all but one: no
+# Nx cache folder is restored anywhere. The one is `typecheck`, which replays
+# the typechecks a push to main already passed on the same inputs (its task
+# store, at the job). No secret but GITHUB_TOKEN; nothing deploys; every
+# emulator script names the demo-creativo-test project itself.
 #
 # The ruleset requires `main`, `static`, `runbook-gates`, `coverage`,
 # `emulators`, `e2e` and `csp-smoke` by name. `main` and `e2e` are gates: each
@@ -43,8 +46,8 @@ concurrency:
 # timeouts below carry slack for the smaller one.
 jobs:
   # What this run has to run: the affected unit tests dealt into bins, and
-  # which browser suite the change cannot reach. Its outputs say `skip` or
-  # `run`; a job below is left out only on the exact word `skip`.
+  # whether the change can reach the showcase's scan. Its outputs say `skip`
+  # or `run`; a job below is left out only on the exact word `skip`.
   plan:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -52,7 +55,6 @@ jobs:
       actions: read
       contents: read
     outputs:
-      e2e_web: ${{ steps.plan.outputs.e2e_web }}
       e2e_showcase: ${{ steps.plan.outputs.e2e_showcase }}
       tests: ${{ steps.plan.outputs.tests }}
       test_bins: ${{ steps.plan.outputs.test_bins }}
@@ -115,25 +117,53 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  # The affected typechecks, alone on the machine: each one waits for the
+  # Every project's typecheck, alone on the machine: each one waits for the
   # typechecks of what it imports, so dealing them across machines would
   # repeat that shared base on every one. Four at a time, one per vCPU.
+  #
+  # Every project, not the affected ones, and not cold: a typecheck that a
+  # push to main passed is replayed from the job's task store while its
+  # inputs stand, so the whole graph costs what the change costs. What keeps
+  # a replay honest
+  # (docs/architecture/decisions/2026-12-10-ci-replays-typechecks.md):
+  #  - a typecheck's inputs are its whole project and every project it
+  #    depends on (nx.json), and check-task-inputs.mjs fails the job when the
+  #    compiler reads a file that is not one of them. A pass replayed over a
+  #    file that changed is what the cold rule was for;
+  #  - only a push to main writes the store, and only after that check
+  #    passed. Every other run reads it and is refused a write, so nothing a
+  #    pull request ran is ever replayed, there or anywhere;
+  #  - the store is not Nx's cache folder, which Nx will not read from
+  #    another machine: it is archives handed to Nx on the loopback interface
+  #    for the length of the one command (tools/verify/ci/task-store.mjs).
+  # The switch is closed — only the value `write` keeps a result.
   typecheck:
     runs-on: ubuntu-24.04
-    # A change under libs/ecs-core makes the whole graph affected: the
-    # typecheck of every project, cold.
+    # With no store to restore — the first run, or a week without one — and
+    # after a change under libs/ecs-core, every project is typechecked cold.
     timeout-minutes: 45
-    permissions:
-      actions: read
-      contents: read
     steps:
       - uses: actions/checkout@v5
-        with:
-          filter: tree:0
-          fetch-depth: 0
       - uses: ./.github/actions/setup-workspace
-      - uses: nrwl/nx-set-shas@v4
-      - run: pnpm exec nx affected -t typecheck --base=$NX_BASE --head=$NX_HEAD --parallel=4
+      # The newest store a push to main saved. The key is this run's own, so
+      # it never matches: the prefix below finds the one to restore.
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/typecheck-store
+          key: typecheck-store-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: typecheck-store-${{ runner.os }}-
+      - id: typecheck
+        run: node tools/verify/ci/with-task-store.mjs ~/.cache/typecheck-store -- pnpm exec nx run-many -t typecheck --parallel=4
+        env:
+          CREATIVO_TASK_STORE: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'write' || 'read' }}
+      - run: node tools/verify/typecheck/check-task-inputs.mjs
+      # After a passing run of every typecheck the folder holds exactly this
+      # commit's: saved only when that differs from what was restored.
+      - uses: actions/cache/save@v4
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.typecheck.outputs.store == 'changed' }}
+        with:
+          path: ~/.cache/typecheck-store
+          key: typecheck-store-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
 
   # The affected unit tests, one bin of projects per machine (the plan deals
   # them). A library's tests wait for nothing built, so a bin repeats no work
@@ -239,24 +269,33 @@ jobs:
       # MONITOR, each opened by its mode probe.
       - run: pnpm run verify:appcheck
 
-  # The product's e2e suite against the emulators, dealt across six machines
-  # (the config's shard switch; e2e-shard.spec.mjs proves the six shares are
-  # the whole suite, each test once). Every machine starts its own emulators
-  # and keeps the config's own CI policy: the preset's two retries and one
-  # worker (P3-RU-35) — a test that passes on a retry is reported flaky, and
-  # its trace is kept in that machine's report.
+  # The product's e2e suite against the emulators, dealt across eight
+  # machines (the config's shard switch; e2e-shard.spec.mjs proves the eight
+  # shares are the whole suite, each test once). Every machine starts its own
+  # emulators and keeps the config's own CI policy: the preset's two retries
+  # and one worker (P3-RU-35) — a test that passes on a retry is reported
+  # flaky, and its trace is kept in that machine's report.
+  #
+  # It needs no job and has no condition: the run ends when its slowest
+  # machine does, and the plan's three quarters of a minute were all of it
+  # waiting. The price is the eight machines on a change that cannot reach
+  # the product (prose, the showcase alone).
   e2e-web:
-    needs: plan
-    if: ${{ needs.plan.outputs.e2e_web != 'skip' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-workspace
+      # The dev server's first build takes about half a minute and waits for
+      # nothing below, so it starts here and builds while the browser, the
+      # functions and the emulators are made ready, not after them. The
+      # switch at the suite tells Playwright to wait for this server and to
+      # start none of its own (the config says how it fails).
+      - run: node tools/verify/ci/serve-early.mjs start web -- pnpm exec nx run web:serve
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -284,7 +323,7 @@ jobs:
       # in that order, sized so each has about the same seconds of tests.
       # They only tune the balance — any weights deal every test once — so
       # stale ones cost time, never coverage. When the machines' `passed`
-      # times drift apart, print new ones from a run's reports:
+      # times drift apart, print new ones from the reports of a run or two:
       # `node tools/verify/ci/weigh-shards.mjs <reports>`. The variable is
       # Playwright's own and not in its documentation; e2e-shard.spec.mjs
       # fails when a new Playwright stops reading it. Quoted: bare, it is a
@@ -292,8 +331,9 @@ jobs:
       - run: pnpm run e2e:web
         env:
           CREATIVO_E2E_SCREENSHOTS: skip
-          CREATIVO_E2E_SHARD: ${{ matrix.shard }}/6
-          PWTEST_SHARD_WEIGHTS: '56:41:56:25:22:21'
+          CREATIVO_E2E_SERVER: started
+          CREATIVO_E2E_SHARD: ${{ matrix.shard }}/8
+          PWTEST_SHARD_WEIGHTS: '52:30:42:34:20:19:10:14'
       # Kept on success too: a flaky pass's trace lives only in this report.
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
@@ -303,9 +343,10 @@ jobs:
           retention-days: 7
 
   # Every design-system element, scanned by axe on its showcase page in both
-  # themes, dealt across two machines. It starts no emulator. The showcase's
-  # screenshot spec stays a macOS gate; this names the one spec that draws no
-  # baseline.
+  # themes, dealt across two machines. It starts no emulator, and its scans
+  # share nothing, so each machine takes them side by side (the config's
+  # `workers`). The showcase's screenshot spec stays a macOS gate; this names
+  # the one spec that draws no baseline.
   e2e-showcase:
     needs: plan
     if: ${{ needs.plan.outputs.e2e_showcase != 'skip' }}
@@ -318,24 +359,29 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-workspace
+      # As in e2e-web: the dev server builds while the browser is installed.
+      - run: node tools/verify/ci/serve-early.mjs start showcase -- pnpm exec nx run showcase:serve
       - uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm run e2e:showcase:a11y --shard=${{ matrix.shard }}/2
+        env:
+          CREATIVO_E2E_SERVER: started
 
   # The required check for the two browser suites. It runs whatever became of
-  # them, and passes only when the plan was made and each suite passed on
-  # every machine — or the plan said this change cannot reach it.
+  # them, and passes only when the plan was made, the product's e2e passed on
+  # every machine, and the showcase's scan passed on every machine — or the
+  # plan said this change cannot reach it.
   e2e:
     needs: [plan, e2e-web, e2e-showcase]
     if: ${{ always() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - run: echo "plan ${{ needs.plan.result }} | e2e-web ${{ needs.e2e-web.result }} (planned ${{ needs.plan.outputs.e2e_web }}) | e2e-showcase ${{ needs.e2e-showcase.result }} (planned ${{ needs.plan.outputs.e2e_showcase }})"
-      - if: ${{ needs.plan.result != 'success' || (needs.e2e-web.result != 'success' && !(needs.e2e-web.result == 'skipped' && needs.plan.outputs.e2e_web == 'skip')) || (needs.e2e-showcase.result != 'success' && !(needs.e2e-showcase.result == 'skipped' && needs.plan.outputs.e2e_showcase == 'skip')) }}
+      - run: echo "plan ${{ needs.plan.result }} | e2e-web ${{ needs.e2e-web.result }} | e2e-showcase ${{ needs.e2e-showcase.result }} (planned ${{ needs.plan.outputs.e2e_showcase }})"
+      - if: ${{ needs.plan.result != 'success' || needs.e2e-web.result != 'success' || (needs.e2e-showcase.result != 'success' && !(needs.e2e-showcase.result == 'skipped' && needs.plan.outputs.e2e_showcase == 'skip')) }}
         run: exit 1
 
   # The Hosting CSP smoke (OR-31's emulator half, P3-RU-31): the production

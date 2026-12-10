@@ -748,13 +748,13 @@ export default [
     files: [
       'libs/features/staff/dashboard/src/lib/staff-dashboard/staff-dashboard.ts',
     ],
-    rules: { 'max-lines': ['error', { max: 4336 }] },
+    rules: { 'max-lines': ['error', { max: 1510 }] },
   },
   {
     files: [
       'libs/features/staff/dashboard/src/lib/visit-editor/staff-visit-editor.ts',
     ],
-    rules: { 'max-lines': ['error', { max: 6610 }] },
+    rules: { 'max-lines': ['error', { max: 1960 }] },
   },
   {
     files: ['libs/features/staff/client-card/src/lib/client-card.store.ts'],
@@ -764,7 +764,7 @@ export default [
     files: [
       'libs/features/staff/dashboard/src/lib/time-grid/staff-time-grid.ts',
     ],
-    rules: { 'max-lines': ['error', { max: 3005 }] },
+    rules: { 'max-lines': ['error', { max: 980 }] },
   },
   {
     files: ['libs/features/staff/dashboard/src/lib/staff-day.store.ts'],
@@ -778,7 +778,7 @@ export default [
     files: [
       'libs/features/staff/client-card/src/lib/achievements.presenter.ts',
     ],
-    rules: { 'max-lines': ['error', { max: 1745 }] },
+    rules: { 'max-lines': ['error', { max: 90 }] },
   },
   {
     files: ['apps/functions/src/edge.ts'],
@@ -788,7 +788,7 @@ export default [
     files: [
       'libs/features/admin/programs/src/lib/admin-programs/admin-programs.ts',
     ],
-    rules: { 'max-lines': ['error', { max: 1560 }] },
+    rules: { 'max-lines': ['error', { max: 530 }] },
   },
   {
     files: ['apps/functions/src/main.ts'],

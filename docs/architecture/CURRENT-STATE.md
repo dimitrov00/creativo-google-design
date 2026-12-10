@@ -12,6 +12,7 @@ pnpm nx run verify-tools:layering --skip-nx-cache
 node tools/verify/typecheck/check-out-dirs.mjs
 shellcheck --severity=warning --external-sources --source-path=SCRIPTDIR tools/ops/*.sh
 pnpm nx run-many -t typecheck --skip-nx-cache
+node tools/verify/typecheck/check-task-inputs.mjs   # after the typechecks: it reads their declarations
 pnpm nx run web:typecheck-templates
 pnpm nx run showcase:typecheck-templates
 pnpm nx run-many -t lint
@@ -49,12 +50,13 @@ pnpm run preflight --project "$PROJECT_ID"
 
 - `typecheck` is plain `tsc` and does not inspect Angular templates — run `pnpm nx run web:typecheck-templates` / `pnpm nx run showcase:typecheck-templates` (fast cached `ngc --noEmit`, ~5–8s) or `pnpm nx build web` / `pnpm nx build showcase` to catch template errors.
 - `rm -rf dist/out-tsc` before `typecheck` if a type moved across files and stale `.tsbuildinfo` hides an error.
+- A typecheck is hashed on its whole project and every project it depends on (`nx.json`), and `check-task-inputs.mjs` fails when the compiler reads a file that is not among them: CI replays a typecheck `main` already passed while that hash stands (`docs/architecture/decisions/2026-12-10-ci-replays-typechecks.md`). A project adds a file from outside every project in its `project.json` (`"typecheck": { "inputs": ["...", "{workspaceRoot}/<file>"] }`), and never takes one away.
 - Under `run-many -t test --parallel=3`, heavy feature suites (`staff-dashboard`, `staff-client-card`, `marketing-landing`, `client-booking`) can occasionally time out under CPU contention; re-run the project solo before treating a timeout as a regression.
 - Zero pre-existing reds: any failing typecheck, unit, emulator, or E2E test is a regression.
 
 ## 2. Operating Rules
 
-- **Branch & PR policy:** `main` accepts changes only via squash-merged pull requests with Conventional Commit titles (`CONTRIBUTING.md`). Required CI jobs on `main`: `main`, `static`, `runbook-gates`, `coverage`, `emulators`, `e2e`, `csp-smoke`. Renaming or adding a required job requires updating the GitHub ruleset in the same change. `main` and `e2e` are gates: `main` stands for `plan`, `build`, `typecheck` and `test`, and `e2e` for `plan`, `e2e-web` and `e2e-showcase`, so those can be split further without touching the ruleset (`tools/verify/ci/ci-workflow.spec.mjs` holds every job to a required name).
+- **Branch & PR policy:** `main` accepts changes only via squash-merged pull requests with Conventional Commit titles (`CONTRIBUTING.md`). Required CI jobs on `main`: `main`, `static`, `runbook-gates`, `coverage`, `emulators`, `e2e`, `csp-smoke`. Renaming or adding a required job requires updating the GitHub ruleset in the same change. `main` and `e2e` are gates: `main` stands for `plan`, `build`, `typecheck` and `test`, and `e2e` for `plan`, `e2e-web` and `e2e-showcase`, so those can be split further without touching the ruleset (`tools/verify/ci/ci-workflow.spec.mjs` holds every job to a required name). `e2e-web` waits for no plan and runs on every run, a prose-only pull request included (owner decision 2026-12-10: the plan's wait was on every run's critical path).
 - **Git hooks:** Never bypass `.husky/pre-commit` (Prettier + stylelint + gitleaks) or `.husky/commit-msg` (commitlint). Never force-push `main`.
 - **Safe editing:** Never `git checkout`/`stash`/`reset` a dirty path to undo your own edit; apply the inverse edit.
 - **Greenfield stance:** No dual shapes, no fallback readers — wipe and reseed the emulator (`pnpm run seed:dev`; `e2e:web` seeds itself).
