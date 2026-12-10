@@ -1197,9 +1197,12 @@ no deploy job and names no secret but `GITHUB_TOKEN`. Its jobs run in parallel, 
 (`tools/verify/ci/ci-plan.mjs`) first deals the affected unit tests across
 machines and leaves out a browser suite the change cannot reach — on a pull
 request only, and never when it cannot place a changed file. `typecheck`
-runs the affected typechecks and `test` the affected unit tests, a bin of
-projects per machine; `main` is the required check over those two and
-`build`; `build` runs format, the affected builds, the static CSP hash
+runs every project's typecheck, replaying the ones a push to `main` already
+passed on the same inputs (its task store, the only results a run takes
+from an earlier one —
+`docs/architecture/decisions/2026-12-10-ci-replays-typechecks.md`), and
+`test` the affected unit tests, a bin of projects per machine; `main` is
+the required check over those two and `build`; `build` runs format, the affected builds, the static CSP hash
 check, the icon checks, `pnpm audit` and gitleaks (the audit ignores TWO
 advisories through
 `pnpm.auditConfig` in `package.json`. `GHSA-fc5q-39xc-vjpf`, picomatch's

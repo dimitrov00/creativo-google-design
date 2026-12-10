@@ -24,11 +24,12 @@ concurrency:
 # change cannot reach is not started (the `plan` job, tools/verify/ci/
 # ci-plan.mjs — which fails closed: anything it cannot place runs it all).
 #
-# Every job runs cold — no Nx cache is restored (a stale cache once hid a
-# typecheck error) — and in parallel on its own VM, so two emulator suites
-# never share ports and no shard sees another's data. No secret but
-# GITHUB_TOKEN; nothing deploys; every emulator script names the
-# demo-creativo-test project itself.
+# Every job runs in parallel on its own VM, so two emulator suites never
+# share ports and no shard sees another's data — and cold, all but one: no
+# Nx cache folder is restored anywhere. The one is `typecheck`, which replays
+# the typechecks a push to main already passed on the same inputs (its task
+# store, at the job). No secret but GITHUB_TOKEN; nothing deploys; every
+# emulator script names the demo-creativo-test project itself.
 #
 # The ruleset requires `main`, `static`, `runbook-gates`, `coverage`,
 # `emulators`, `e2e` and `csp-smoke` by name. `main` and `e2e` are gates: each
@@ -115,25 +116,53 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  # The affected typechecks, alone on the machine: each one waits for the
+  # Every project's typecheck, alone on the machine: each one waits for the
   # typechecks of what it imports, so dealing them across machines would
   # repeat that shared base on every one. Four at a time, one per vCPU.
+  #
+  # Every project, not the affected ones, and not cold: a typecheck that a
+  # push to main passed is replayed from the job's task store while its
+  # inputs stand, so the whole graph costs what the change costs. What keeps
+  # a replay honest
+  # (docs/architecture/decisions/2026-12-10-ci-replays-typechecks.md):
+  #  - a typecheck's inputs are its whole project and every project it
+  #    depends on (nx.json), and check-task-inputs.mjs fails the job when the
+  #    compiler reads a file that is not one of them. A pass replayed over a
+  #    file that changed is what the cold rule was for;
+  #  - only a push to main writes the store, and only after that check
+  #    passed. Every other run reads it and is refused a write, so nothing a
+  #    pull request ran is ever replayed, there or anywhere;
+  #  - the store is not Nx's cache folder, which Nx will not read from
+  #    another machine: it is archives handed to Nx on the loopback interface
+  #    for the length of the one command (tools/verify/ci/task-store.mjs).
+  # The switch is closed — only the value `write` keeps a result.
   typecheck:
     runs-on: ubuntu-24.04
-    # A change under libs/ecs-core makes the whole graph affected: the
-    # typecheck of every project, cold.
+    # With no store to restore — the first run, or a week without one — and
+    # after a change under libs/ecs-core, every project is typechecked cold.
     timeout-minutes: 45
-    permissions:
-      actions: read
-      contents: read
     steps:
       - uses: actions/checkout@v5
-        with:
-          filter: tree:0
-          fetch-depth: 0
       - uses: ./.github/actions/setup-workspace
-      - uses: nrwl/nx-set-shas@v4
-      - run: pnpm exec nx affected -t typecheck --base=$NX_BASE --head=$NX_HEAD --parallel=4
+      # The newest store a push to main saved. The key is this run's own, so
+      # it never matches: the prefix below finds the one to restore.
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/typecheck-store
+          key: typecheck-store-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: typecheck-store-${{ runner.os }}-
+      - id: typecheck
+        run: node tools/verify/ci/with-task-store.mjs ~/.cache/typecheck-store -- pnpm exec nx run-many -t typecheck --parallel=4
+        env:
+          CREATIVO_TASK_STORE: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'write' || 'read' }}
+      - run: node tools/verify/typecheck/check-task-inputs.mjs
+      # After a passing run of every typecheck the folder holds exactly this
+      # commit's: saved only when that differs from what was restored.
+      - uses: actions/cache/save@v4
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.typecheck.outputs.store == 'changed' }}
+        with:
+          path: ~/.cache/typecheck-store
+          key: typecheck-store-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
 
   # The affected unit tests, one bin of projects per machine (the plan deals
   # them). A library's tests wait for nothing built, so a bin repeats no work
