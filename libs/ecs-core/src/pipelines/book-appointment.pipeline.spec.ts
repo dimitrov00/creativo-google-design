@@ -73,6 +73,7 @@ import {
   localDate,
   locationFixture,
   memoryCommitPlan,
+  type MemoryReadTx,
   memoryStore,
   memoryTxPorts,
   minute,
@@ -151,11 +152,19 @@ function command(
   };
 }
 
+type PolicyRead = Result<BookingPolicy, RepositoryError>;
+type ContactsRead = Result<
+  ReadonlyMap<UserId, AccountContact>,
+  RepositoryError
+>;
+
 function rig(
   documents: readonly { readonly path: DocPath; readonly body: DocBody }[],
   options: {
     readonly commit?: (base: CommitPlan) => CommitPlan;
-    readonly policy?: Result<BookingPolicy, RepositoryError>;
+    /** The policy read's answer — a promise holds it back until the spec lets it go. */
+    readonly policy?: PolicyRead | Promise<PolicyRead>;
+    readonly contacts?: ContactsRead;
   } = {},
 ) {
   const store = memoryStore(documents);
@@ -175,7 +184,9 @@ function rig(
     loadPolicy: async () => options.policy ?? Result.ok(BookingPolicy.DEFAULT),
     loadAccountContacts: async (userIds) => {
       contactsAsked.push(userIds);
-      return Result.ok(new Map([[FIXTURE_IDS.client, MARIA]]));
+      return (
+        options.contacts ?? Result.ok(new Map([[FIXTURE_IDS.client, MARIA]]))
+      );
     },
   });
   const run: typeof pipeline = async (cmd) => {
@@ -198,6 +209,22 @@ const BOOK_ROW = fixtureHash(
 
 const CUSTOMER_PATH = `${Collections.Customers}/${FIXTURE_IDS.customer}`;
 
+/**
+ * The ONE `getAll` a booking of {@link command}'s cart makes, in its order:
+ * the attempt, the booking set (the customer record in it), then the busy
+ * day and the exception of the seat's key.
+ */
+const BOOKING_BATCH: readonly string[] = [
+  `${Collections.Appointments}/${ATTEMPT}`,
+  `${Collections.Locations}/${FIXTURE_IDS.location}`,
+  `${Collections.Services}/${FIXTURE_IDS.service}`,
+  `${Collections.BarberSchedules}/${FIXTURE_IDS.barber}`,
+  `${Collections.Barbers}/${FIXTURE_IDS.barber}`,
+  CUSTOMER_PATH,
+  `${Collections.BarberBusy}/${BUSY_KEY}`,
+  `${Collections.ScheduleExceptions}/${BUSY_KEY}`,
+];
+
 function writeKeys(
   plan: readonly WriteOp[],
   collection: string,
@@ -205,6 +232,15 @@ function writeKeys(
   return plan
     .filter((op) => op.path[0] === collection)
     .map((op) => op.path.join('/'));
+}
+
+/** The round trips a transaction's read half made — each `get`/`getAll` call's paths, slash-joined. */
+function batchesOf(
+  read: MemoryReadTx | undefined,
+): readonly (readonly string[])[] {
+  return (read?.batches ?? []).map((batch) =>
+    batch.map((path) => path.join('/')),
+  );
 }
 
 describe('bookAppointment', () => {
@@ -307,25 +343,38 @@ describe('bookAppointment', () => {
     ]);
   });
 
-  it('reads the attempt FIRST, then the customer record inside the phase-one getAll — never users/{uid}', async () => {
+  it('makes ONE batched transactional read — the attempt, the booking set with the customer record in it, the busy day and its exception — never users/{uid}', async () => {
     const { tx, run } = rig(catalogue());
-    await run(command());
-    const reads = tx.transactions[0]?.reads.map((path) => path.join('/')) ?? [];
-    expect(reads[0]).toBe(`${Collections.Appointments}/${ATTEMPT}`);
-    expect(reads.slice(1, 6)).toEqual([
-      `${Collections.Locations}/${FIXTURE_IDS.location}`,
-      `${Collections.Services}/${FIXTURE_IDS.service}`,
-      `${Collections.BarberSchedules}/${FIXTURE_IDS.barber}`,
-      `${Collections.Barbers}/${FIXTURE_IDS.barber}`,
-      CUSTOMER_PATH,
-    ]);
-    expect(reads.slice(6)).toEqual([
-      `${Collections.BarberBusy}/${BUSY_KEY}`,
-      `${Collections.ScheduleExceptions}/${BUSY_KEY}`,
-    ]);
-    expect(reads.some((path) => path.startsWith(`${Collections.Users}/`))).toBe(
+    expect((await run(command())).ok).toBe(true);
+    // One transaction, and inside it ONE round trip: a single getAll of
+    // every document the booking needs — no lone get beside it, no query.
+    expect(tx.transactions).toHaveLength(1);
+    const read = tx.transactions[0];
+    expect(batchesOf(read)).toEqual([BOOKING_BATCH]);
+    expect(read?.queries).toEqual([]);
+    expect(read?.reads.some((path) => path[0] === Collections.Users)).toBe(
       false,
     );
+  });
+
+  it('asks the two pre-reads TOGETHER — the contacts while the policy is still unanswered — and books once both are in', async () => {
+    let answerPolicy: (answer: PolicyRead) => void = () => undefined;
+    const { tx, contactsAsked, run } = rig(catalogue(), {
+      policy: new Promise<PolicyRead>((resolve) => {
+        answerPolicy = resolve;
+      }),
+    });
+    const pending = run(command());
+    // Neither waits for the other: the contacts were asked for before the
+    // policy answered, and nothing opens a transaction on half the reads.
+    expect(contactsAsked).toEqual([[FIXTURE_IDS.client]]);
+    expect(tx.transactions).toEqual([]);
+    answerPolicy(Result.ok(BookingPolicy.DEFAULT));
+    expect(await pending).toEqual({
+      ok: true,
+      value: { appointmentId: ATTEMPT, replayed: false },
+    });
+    expect(tx.transactions).toHaveLength(1);
   });
 
   it('merges the busy Set onto the EXACT busy body it read, and writes only keys it read', async () => {
@@ -387,13 +436,29 @@ describe('bookAppointment', () => {
       value: { appointmentId: ATTEMPT, replayed: true },
     });
     expect(replay.tx.plans).toEqual([[]]);
-    expect(replay.tx.transactions[0]?.reads).toEqual([
-      [Collections.Appointments, ATTEMPT],
-    ]);
+    // THE PRICE OF THE ONE ROUND TRIP: the replay is answered from the
+    // attempt's own document, but the same getAll had already asked for
+    // the rest — still one round trip, now of documents it never needed.
+    expect(batchesOf(replay.tx.transactions[0])).toEqual([BOOKING_BATCH]);
     expect(first.rows.map((row) => row.id)).toEqual([BOOK_ROW]);
     expect(replay.rows).toEqual([]);
     // The first commit's row is still the one row on the store.
     expect(replay.store.has(`${Collections.AuditLog}/${BOOK_ROW}`)).toBe(true);
+  });
+
+  it('answers a replayed attempt whose shop id no document could bear with its booking still — the attempt alone read', async () => {
+    const { tx, run } = rig(catalogue());
+    expect((await run(command())).ok).toBe(true);
+    // The retry garbles the shop: the attempt is judged before the request.
+    const answer = await run(command({ locationId: 'a/b' }));
+    expect(answer).toEqual({
+      ok: true,
+      value: { appointmentId: ATTEMPT, replayed: true },
+    });
+    expect(tx.plans[1]).toEqual([]);
+    expect(batchesOf(tx.transactions[1])).toEqual([
+      [`${Collections.Appointments}/${ATTEMPT}`],
+    ]);
   });
 
   it('the same command twice on one store: the second is the replay — the same answer’s id, ZERO audit ops', async () => {
@@ -571,6 +636,9 @@ describe('bookAppointment', () => {
       field: 'locationId',
       reason: 'not_found',
     });
+    // A shop that could be there is asked for with everything else: the
+    // refusal is the same, after one round trip of documents it never used.
+    expect(batchesOf(tx.transactions[0])).toEqual([BOOKING_BATCH]);
     const unreadable = await run(command({ locationId: 'a/b' }));
     expect(!unreadable.ok && unreadable.error).toEqual({
       errorCode: 'BOOKING_INVALID_INPUT',
@@ -713,10 +781,24 @@ describe('bookAppointment', () => {
     ]);
   });
 
-  it('a refusal before any busy day was read logs empty facts — never a stale read', async () => {
-    const { telemetry, run } = rig(catalogue());
+  it('a refusal the decision never saw a busy day for logs empty facts — the batch read one, the refused read handed none on', async () => {
+    const taken = barberBusyDayFixture({
+      id: BarberBusyDayId.of(BUSY_KEY),
+      localDate: TOMORROW,
+      blocks: [MinuteBlock.of(at(10), until(11), BlockKind.Busy)],
+    });
+    const { tx, telemetry, run } = rig([
+      ...catalogue(),
+      { path: [Collections.BarberBusy, BUSY_KEY], body: bodyOf(taken) },
+    ]);
     const answer = await run(command({ locationId: 'loc-nowhere' }));
     expect(answer.ok).toBe(false);
+    // The stored busy day WAS in the one read…
+    expect(tx.transactions[0]?.reads).toContainEqual([
+      Collections.BarberBusy,
+      BUSY_KEY,
+    ]);
+    // …and no fact of it is logged: the shop refused before any decision.
     expect(telemetry.lines).toEqual([
       {
         level: 'warn',
@@ -758,6 +840,62 @@ describe('bookAppointment', () => {
       minute: 210,
     });
     expect(tx.plans).toEqual([]);
+    // The day as SENT names the busy key, so the gap is found out after
+    // the one read: the zone refuses the start, it never named the day.
+    const gapKey = BusyKey.of(FIXTURE_IDS.barber, localDate('2027-03-28'));
+    expect(batchesOf(tx.transactions[0])).toEqual([
+      [
+        ...BOOKING_BATCH.slice(0, 6),
+        `${Collections.BarberBusy}/${gapKey}`,
+        `${Collections.ScheduleExceptions}/${gapKey}`,
+      ],
+    ]);
+  });
+
+  it('a shop whose stored zone the runtime does not know frames nothing: the decision is handed no day, no start and no busy day — refused, empty facts', async () => {
+    const taken = barberBusyDayFixture({
+      id: BarberBusyDayId.of(BUSY_KEY),
+      localDate: TOMORROW,
+      blocks: [MinuteBlock.of(at(10), until(11), BlockKind.Busy)],
+    });
+    let lastSeen: unknown = null;
+    const { tx, telemetry, run } = rig(
+      [
+        ...catalogue().map((document) =>
+          document.path[0] === Collections.Locations
+            ? {
+                ...document,
+                body: { ...document.body, timeZone: 'Mars/Olympus' },
+              }
+            : document,
+        ),
+        { path: [Collections.BarberBusy, BUSY_KEY], body: bodyOf(taken) },
+      ],
+      {
+        commit: (base) => (read, decide) =>
+          base(async (readTx) => {
+            const snapshot = await read(readTx);
+            lastSeen = snapshot;
+            return snapshot;
+          }, decide),
+      },
+    );
+    const answer = await run(command());
+    expect(!answer.ok && answer.error).toMatchObject({
+      errorCode: BookingErrorCode.InvalidInput,
+      field: 'startMinutes',
+    });
+    expect(tx.plans).toEqual([]);
+    // The one read fetched the busy day (its key is the command's own)…
+    expect(batchesOf(tx.transactions[0])).toEqual([BOOKING_BATCH]);
+    // …but the snapshot is the one an unknown zone always gave the decision.
+    expect(lastSeen).toMatchObject({
+      bookingReadSnapshot: 'LOADED',
+      placement: { keys: [], busy: [], exceptions: [] },
+      frame: { localDate: null, startMinutes: [null], startUtcMs: null },
+    });
+    expect(telemetry.lines).toHaveLength(1);
+    expect(telemetry.lines[0]?.fields).toMatchObject({ readBusyKeys: [] });
   });
 
   it('answers an unreadable policy as the store’s failure, before the transaction', async () => {
@@ -771,6 +909,25 @@ describe('bookAppointment', () => {
       RepositoryErrorCode.ReadFailed,
     );
     expect(tx.transactions).toEqual([]);
+  });
+
+  it('answers an unreadable contact snapshot as the store’s failure, before the transaction — and the policy’s first when both fail', async () => {
+    const contactsDown = Result.err(
+      RepoError.readFailed(Collections.Users, 'down'),
+    );
+    const contacts = rig(catalogue(), { contacts: contactsDown });
+    expect(await contacts.run(command())).toEqual(contactsDown);
+    expect(contacts.tx.transactions).toEqual([]);
+
+    const policyDown = Result.err(
+      RepoError.readFailed('settings/bookingPolicy', 'down'),
+    );
+    const both = rig(catalogue(), {
+      policy: policyDown,
+      contacts: contactsDown,
+    });
+    expect(await both.run(command())).toEqual(policyDown);
+    expect(both.tx.transactions).toEqual([]);
   });
 
   describe('placement (R33)', () => {
@@ -842,7 +999,8 @@ describe('bookAppointment', () => {
       ok: true,
       value: { appointmentId: ATTEMPT, replayed: true },
     });
-    // Answered from the attempt read first: an empty plan, nothing written.
+    // Answered from the attempt's own document, judged before the shop the
+    // same read fetched: an empty plan, nothing written.
     expect(retry.tx.plans).toEqual([[]]);
   });
 
@@ -952,7 +1110,7 @@ describe('bookAppointment — a walk-in the desk took a contact for (OR-26)', ()
       ...extra,
     });
 
-  it('creates the walk-in’s record at its deterministic id, reads it in phase one, and seats them WALK_IN', async () => {
+  it('creates the walk-in’s record at its deterministic id, reads it in the one getAll, and seats them WALK_IN', async () => {
     const { store, tx, run, rows } = rig(catalogue());
     const answer = await run(
       walkIn([
@@ -987,14 +1145,10 @@ describe('bookAppointment — a walk-in the desk took a contact for (OR-26)', ()
       erasureStatus: ErasureStatus.None,
     };
     expect(store.get(MARIA_PATH)).toEqual(expected);
-    // The record rides the phase-one getAll — no extra round trip.
-    const reads = tx.transactions[0]?.reads.map((path) => path.join('/')) ?? [];
-    expect(reads.slice(1, 6)).toEqual([
-      `${Collections.Locations}/${FIXTURE_IDS.location}`,
-      `${Collections.Services}/${FIXTURE_IDS.service}`,
-      `${Collections.BarberSchedules}/${FIXTURE_IDS.barber}`,
-      `${Collections.Barbers}/${FIXTURE_IDS.barber}`,
-      MARIA_PATH,
+    // The record rides the booking's one getAll, where the account's
+    // record would be — no round trip of its own.
+    expect(batchesOf(tx.transactions[0])).toEqual([
+      BOOKING_BATCH.map((path) => (path === CUSTOMER_PATH ? MARIA_PATH : path)),
     ]);
     const appointment = store.get(`${Collections.Appointments}/${ATTEMPT}`);
     expect(appointment).toMatchObject({

@@ -64,8 +64,10 @@ import {
   busyMergeWrites,
   grantReleaseWrites,
   logUnaudited,
+  NO_PLACEMENT,
   placementFields,
   placementKeysOf,
+  readBookingAttempt,
   readBookingSet,
   readDiscountGrants,
   readPlacementSet,
@@ -153,6 +155,114 @@ describe('the booking read set', () => {
     expect(
       await readPlacementSet(memoryReadTx(memoryStore()), []),
     ).toMatchObject({ keys: [] });
+  });
+
+  it('a new booking reads the attempt and BOTH phases in ONE getAll — each part exactly what its own reader answers', async () => {
+    const store = memoryStore([
+      {
+        path: [Collections.Locations, FIXTURE_IDS.location],
+        body: bodyOf(locationFixture()),
+      },
+      {
+        path: [Collections.Services, FIXTURE_IDS.service],
+        body: bodyOf(serviceFixture()),
+      },
+      {
+        path: [Collections.BarberSchedules, FIXTURE_IDS.barber],
+        body: bodyOf(barberScheduleFixture()),
+      },
+      {
+        path: [Collections.Barbers, FIXTURE_IDS.barber],
+        body: bodyOf(barberFixture()),
+      },
+      {
+        path: [Collections.BarberBusy, KEY],
+        body: bodyOf(barberBusyDayFixture()),
+      },
+    ]);
+    const request = {
+      locationId: FIXTURE_IDS.location,
+      serviceIds: [
+        FIXTURE_IDS.service,
+        FIXTURE_IDS.service,
+        ServiceId.of('a/b'),
+      ],
+      barberIds: [FIXTURE_IDS.barber],
+      customerIds: [FIXTURE_IDS.customer],
+    };
+    const tx = memoryReadTx(store);
+    const read = await readBookingAttempt(
+      tx,
+      FIXTURE_IDS.appointment,
+      request,
+      [KEY, KEY],
+    );
+    // ONE round trip: the attempt, phase one's paths, then phase two's.
+    expect(tx.batches).toEqual([
+      [
+        [Collections.Appointments, FIXTURE_IDS.appointment],
+        [Collections.Locations, FIXTURE_IDS.location],
+        [Collections.Services, FIXTURE_IDS.service],
+        [Collections.BarberSchedules, FIXTURE_IDS.barber],
+        [Collections.Barbers, FIXTURE_IDS.barber],
+        [Collections.Customers, FIXTURE_IDS.customer],
+        [Collections.BarberBusy, KEY],
+        [Collections.ScheduleExceptions, KEY],
+      ],
+    ]);
+    expect(read.existing).toBeNull();
+    // The same sets the two phases answer on their own, in two round trips.
+    const phased = memoryReadTx(store);
+    expect(read.set).toEqual(await readBookingSet(phased, request));
+    expect(read.placement).toEqual(await readPlacementSet(phased, [KEY, KEY]));
+    expect(phased.batches).toHaveLength(2);
+    expect(tx.reads).toEqual([
+      [Collections.Appointments, FIXTURE_IDS.appointment],
+      ...phased.reads,
+    ]);
+    expect(read.set.location?.id).toBe(FIXTURE_IDS.location);
+    expect(read.set.customers.get(FIXTURE_IDS.customer)).toBeNull();
+    expect(read.placement.keys).toEqual([KEY]);
+    expect(read.placement.busy).toHaveLength(1);
+  });
+
+  it('a new booking’s one read answers an attempt already committed, and NO placement when no key is asked for', async () => {
+    const committed = appointmentFixture();
+    const tx = memoryReadTx(
+      memoryStore([
+        {
+          path: [Collections.Appointments, committed.id],
+          body: bodyOf(committed),
+        },
+      ]),
+    );
+    const read = await readBookingAttempt(
+      tx,
+      committed.id,
+      {
+        locationId: FIXTURE_IDS.location,
+        serviceIds: [],
+        barberIds: [],
+        customerIds: [],
+      },
+      [],
+    );
+    expect(read.existing).toEqual(committed);
+    expect(read.set).toEqual({
+      location: null,
+      services: [],
+      schedules: [],
+      barbers: [],
+      customers: new Map(),
+    });
+    // As `readPlacementSet` answers no key: the empty placement itself.
+    expect(read.placement).toBe(NO_PLACEMENT);
+    expect(tx.batches).toEqual([
+      [
+        [Collections.Appointments, committed.id],
+        [Collections.Locations, FIXTURE_IDS.location],
+      ],
+    ]);
   });
 
   it('names a document only by an id that could be one — the brand’s own door (OR-44)', async () => {

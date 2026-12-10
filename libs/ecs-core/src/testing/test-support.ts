@@ -531,7 +531,15 @@ function runQuery(store: MemoryStore, spec: QuerySpec): readonly DocPath[] {
 export type MemoryReadTx = ReadTx & {
   /** Every path read by `get`/`getAll`, in order (absent documents too). */
   readonly reads: readonly DocPath[];
-  /** Every query asked, in order. */
+  /**
+   * The same paths, one entry per `get`/`getAll` CALL, in call order — each
+   * entry is one round trip to the store (a `get` is a batch of one), so a
+   * spec can assert how many a read half made and what each asked for. A
+   * `getAll` of no path records none: the Firestore adapter answers it
+   * without asking the store.
+   */
+  readonly batches: readonly (readonly DocPath[])[];
+  /** Every query asked, in order — each its own round trip. */
   readonly queries: readonly QuerySpec[];
 };
 
@@ -542,16 +550,20 @@ export type MemoryReadTx = ReadTx & {
  */
 export function memoryReadTx(store: MemoryStore): MemoryReadTx {
   const reads: DocPath[] = [];
+  const batches: (readonly DocPath[])[] = [];
   const queries: QuerySpec[] = [];
   return {
     reads,
+    batches,
     queries,
     get: async <E>(path: DocPath) => {
       reads.push(path);
+      batches.push([path]);
       return entityAt<E>(store, path);
     },
     getAll: async <E>(paths: readonly DocPath[]) => {
       reads.push(...paths);
+      if (paths.length > 0) batches.push([...paths]);
       return paths.map((path) => entityAt<E>(store, path));
     },
     query: async <E>(spec: QuerySpec) => {
