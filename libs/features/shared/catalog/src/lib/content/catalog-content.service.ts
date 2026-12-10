@@ -14,7 +14,7 @@ import {
   AUTH_SESSION_PORTS,
   CATALOG_PORTS,
   MEDIA_RESOLVE_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import { MediaRef, Principal, PrincipalKind } from '@core/components';
 import type { MediaRefId, ServiceId } from '@core/primitives';
 import type { Barber, Service, ShopLocation } from '@core/entities';

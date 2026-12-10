@@ -10,7 +10,7 @@ import {
   distinctLocationIds,
   nowOfZones,
   sameLocationIds,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import type { Appointment } from '@core/entities';
 import { Callables } from '@core/ports';
 import {

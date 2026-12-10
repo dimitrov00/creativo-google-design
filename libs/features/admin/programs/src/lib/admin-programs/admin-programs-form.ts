@@ -31,7 +31,7 @@ import {
   ProgramsSystem,
 } from '@core/systems';
 import { shopNameOf } from '@creativo/features/shared/catalog';
-import { sameLocationIds } from '@creativo/infrastructure/firebase-app';
+import { sameLocationIds } from '@creativo/infrastructure/port-tokens';
 import {
   DEFAULT_LOCALE,
   translateCodedError,

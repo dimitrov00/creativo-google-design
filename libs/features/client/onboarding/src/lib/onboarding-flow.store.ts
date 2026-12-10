@@ -35,7 +35,7 @@ import {
   GATEWAY_PORTS,
   OTP_CHALLENGE_PORTS,
   TIMER_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 
 /**
  * Wraps the onboarding flow machine (`OnboardingFlowSystem`, pure,

@@ -37,7 +37,7 @@ import {
   AUTH_DEPLOYMENT_PORTS,
   CLOCK_PORTS,
   ShopZoneService,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import { formatMinute, formatWeekdayLabels } from '@creativo/ui/wall-clock';
 import { AccountStateService } from '@creativo/features/client/account-state';
 import {

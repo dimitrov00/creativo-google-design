@@ -15,7 +15,6 @@ import {
   CLIENT_STATS_READ_PORTS,
   CUSTOMER_PORTS,
   CUSTOMER_SEARCH_PORTS,
-  FIREBASE_FIRESTORE,
   type FactoryPicker,
   LOCATION_LOAD_PORTS,
   LazyMethod,
@@ -27,7 +26,8 @@ import {
   WAITLIST_READ_PORTS,
   errorHandlerLogPorts,
   provideLazyPort,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
+import { FIREBASE_FIRESTORE } from '@creativo/infrastructure/firebase-app';
 import type {
   AppointmentPhotoPorts,
   AppointmentPhotoRecordPorts,

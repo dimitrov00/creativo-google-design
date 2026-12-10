@@ -5,7 +5,7 @@ command -v gate >/dev/null 2>&1 || { echo 'ERROR the §4.0 preamble is not loade
 gate 'end of 3b · removed fields' -wF "${W1[@]}" "${W3[@]}" "${W4[@]}" -- "${STORE[@]}" "${NOT_FS[@]}" \
   ':(exclude)apps/web/e2e/booking-core.spec.ts'
 gate 'end of 3b · wire-only spellings' -wF "${WW[@]}" -- "${STORE[@]}" "${NOT_FS[@]}" "${WIRE_FILES[@]}" \
-  ':(exclude)libs/infrastructure/firebase-app/src/lib/lazy-port.forms.spec.ts' \
+  ':(exclude)libs/infrastructure/port-tokens/src/lib/lazy-port.forms.spec.ts' \
   ':(exclude)apps/web/e2e/booking-core.spec.ts' \
   ':(exclude)apps/functions/src/wire/booking.wire.spec.ts' \
   ':(exclude)apps/functions/src/wire/waitlist.wire.spec.ts' \

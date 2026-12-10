@@ -16,6 +16,9 @@
   "references": [
     {
       "path": "../../ecs-core/tsconfig.lib.json"
+    },
+    {
+      "path": "../port-tokens/tsconfig.lib.json"
     }
   ]
 }

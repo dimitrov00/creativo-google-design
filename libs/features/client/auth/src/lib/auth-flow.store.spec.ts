@@ -15,7 +15,7 @@ import {
 } from '@core/errors';
 import { OtpLimits } from '@core/systems';
 import { memoryOtpChallengePorts } from '@core/testing';
-import { OTP_CHALLENGE_PORTS } from '@creativo/infrastructure/firebase-app';
+import { OTP_CHALLENGE_PORTS } from '@creativo/infrastructure/port-tokens';
 import { AuthFlowStore } from './auth-flow.store';
 
 /** The server's resend window, the ONE source the countdown reads (OR-9). */

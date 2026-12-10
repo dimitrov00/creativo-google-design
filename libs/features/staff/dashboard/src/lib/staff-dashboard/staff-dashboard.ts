@@ -69,7 +69,7 @@ import {
   CUSTOMER_SEARCH_PORTS,
   PROFILE_PORTS,
   USER_SEARCH_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import { AGENDA_FIELDS, AgendaField, AgendaFields } from '../agenda-fields';
 import {
   StaffVisitEditor,

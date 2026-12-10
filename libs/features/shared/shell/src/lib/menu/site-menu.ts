@@ -24,7 +24,7 @@ import {
   distinctLocationIds,
   nowOfZones,
   sameLocationIds,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import { intlLocaleOf } from '@creativo/infrastructure/i18n';
 import { InboxStore } from '@creativo/features/client/notifications';
 import { Principal } from '@core/components';

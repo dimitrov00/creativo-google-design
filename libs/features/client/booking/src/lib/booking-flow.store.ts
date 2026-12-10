@@ -5,7 +5,7 @@ import {
   BOOKING_DRAFT_PORTS,
   GATEWAY_PORTS,
   ID_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import { Callables } from '@core/ports';
 import type { Appointment, WaitlistRequest } from '@core/entities';
 import {

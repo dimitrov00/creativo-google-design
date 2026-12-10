@@ -14,7 +14,7 @@ import {
   CLOCK_PORTS,
   DEFAULT_LOCATION_PORTS,
   LOCATION_LOAD_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import type { CatalogReadPorts, LoadLocation } from '@core/ports';
 import type { UtcEpochMs } from '@core/primitives';
 import {

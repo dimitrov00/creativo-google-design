@@ -74,7 +74,7 @@ import {
   OTP_CHALLENGE_PORTS,
   PROFILE_PORTS,
   TIMER_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import { SessionIdentityService } from '@creativo/features/shared/shell';
 import { CatalogContentService } from '@creativo/features/shared/catalog';
 import { translateCodedError } from '@creativo/infrastructure/i18n';

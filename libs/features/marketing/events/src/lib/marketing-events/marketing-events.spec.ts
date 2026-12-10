@@ -21,7 +21,7 @@ import {
   PROGRAM_IMAGE_RESOLVE_PORTS,
   SHOP_EVENT_BODY_READ_PORTS,
   SHOP_EVENT_READ_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import type { ShopEvent, ShopEventBody, ShopLocation } from '@core/entities';
 import type { EventsQuery, ShopEventReadPorts } from '@core/ports';
 import { LocalDate, LocationId, Result } from '@core/primitives';

@@ -1,4 +1,4 @@
-import type { LoyaltyCatalogMemo } from '@creativo/infrastructure/firebase-app';
+import type { LoyaltyCatalogMemo } from '@creativo/infrastructure/port-tokens';
 import { StreakPublishCall, StreakPublishOutcome } from '@core/components';
 import {
   type LocalDate,

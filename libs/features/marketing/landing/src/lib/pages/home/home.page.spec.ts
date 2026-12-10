@@ -2,7 +2,7 @@ import { NO_ERRORS_SCHEMA, type Provider } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { NEVER } from 'rxjs';
-import { CATALOG_PORTS } from '@creativo/infrastructure/firebase-app';
+import { CATALOG_PORTS } from '@creativo/infrastructure/port-tokens';
 import type { FooterFlagshipLocation } from '@creativo/features/shared/shell';
 import {
   provideEmptyCatalog,

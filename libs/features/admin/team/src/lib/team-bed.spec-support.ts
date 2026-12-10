@@ -80,7 +80,7 @@ import {
   STAGED_UPLOAD_PORTS,
   TEAM_ADMIN_PORTS,
   USER_SEARCH_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import { catalogueOf } from './catalogue.spec-support';
 
 /*

@@ -15,7 +15,7 @@ import {
   AUTH_SESSION_PORTS,
   CLOCK_PORTS,
   ShopZoneService,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiDivider, UiGrid, UiStack } from '@creativo/ui/layout';
 import { UiFrameDirective, UiTextDirective } from '@creativo/ui/modifiers';

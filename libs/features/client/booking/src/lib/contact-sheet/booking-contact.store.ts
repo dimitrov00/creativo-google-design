@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { AccountStateService } from '@creativo/features/client/account-state';
-import { GATEWAY_PORTS } from '@creativo/infrastructure/firebase-app';
+import { GATEWAY_PORTS } from '@creativo/infrastructure/port-tokens';
 import type { BookingContact } from '@core/components';
 import { saveOwnProfile } from '@core/pipelines';
 import { Result } from '@core/primitives';

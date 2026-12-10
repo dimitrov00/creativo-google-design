@@ -48,7 +48,7 @@ import {
   ANALYTICS_CALL_PORTS,
   CLOCK_PORTS,
   ShopZoneService,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import { StaffAccessService } from '@creativo/features/client/account-state';
 import { SessionIdentityService } from '@creativo/features/shared/shell';
 import {

@@ -10,7 +10,7 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { CLOCK_PORTS } from '@creativo/infrastructure/firebase-app';
+import { CLOCK_PORTS } from '@creativo/infrastructure/port-tokens';
 import {
   loadedLanguage,
   translateCodedError,

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { retryDelayMs } from '@creativo/infrastructure/firebase-app';
+import { retryDelayMs } from '@creativo/infrastructure/port-tokens';
 import { type Result } from '@core/primitives';
 import { RepositoryError } from '@core/errors';
 import { subscribeWithRetry } from './subscribe-with-retry';

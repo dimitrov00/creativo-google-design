@@ -10,10 +10,7 @@ import {
 } from '@jsverse/transloco';
 import { BehaviorSubject, Observable, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import {
-  CLOCK_PORTS,
-  INBOX_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+import { CLOCK_PORTS, INBOX_PORTS } from '@creativo/infrastructure/port-tokens';
 import { AccountStateService } from '@creativo/features/client/account-state';
 import {
   NotificationPayload,

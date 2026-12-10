@@ -7,7 +7,9 @@ libs/infrastructure/clock/src/package.json
 libs/infrastructure/firebase-app/src/package.json
 libs/infrastructure/firebase-auth/src/package.json
 libs/infrastructure/firestore/src/package.json
+libs/infrastructure/functions-client/src/package.json
 libs/infrastructure/i18n/src/package.json
+libs/infrastructure/port-tokens/src/package.json
 libs/infrastructure/storage/src/package.json
 libs/infrastructure/web-storage/src/package.json
 libs/features/admin/loyalty/src/package.json

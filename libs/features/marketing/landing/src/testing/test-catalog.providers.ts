@@ -3,7 +3,7 @@ import { of } from 'rxjs';
 import {
   CATALOG_PORTS,
   MEDIA_RESOLVE_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import type { CatalogReadPorts, MediaResolvePorts } from '@core/ports';
 import type { Barber, Service, ShopLocation } from '@core/entities';
 import {

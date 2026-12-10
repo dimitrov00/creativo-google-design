@@ -6,7 +6,7 @@ import {
   AUTH_SESSION_PORTS,
   AVATAR_PORTS,
   STAFF_PERMISSIONS_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import { AccountStateService } from '@creativo/features/client/account-state';
 import {
   AuthClaims,

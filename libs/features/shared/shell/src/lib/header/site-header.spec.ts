@@ -19,7 +19,7 @@ import {
   LOCATION_LOAD_PORTS,
   PROFILE_PORTS,
   STAFF_PERMISSIONS_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import { AuthClaims, AuthStage, Principal } from '@core/components';
 import { UserId } from '@core/primitives';
 import {

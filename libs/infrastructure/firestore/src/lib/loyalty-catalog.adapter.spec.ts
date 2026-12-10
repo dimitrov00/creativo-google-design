@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Firestore } from 'firebase/firestore';
-import { loyaltyCatalogMemo } from '@creativo/infrastructure/firebase-app';
+import { loyaltyCatalogMemo } from '@creativo/infrastructure/port-tokens';
 import {
   HeadRole,
   StreakPublishCall,

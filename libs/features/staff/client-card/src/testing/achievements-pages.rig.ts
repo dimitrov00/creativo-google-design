@@ -57,7 +57,7 @@ import {
   PROFILE_PORTS,
   WAITLIST_READ_PORTS,
   provideFlags,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import type {
   ClientCardContext,
   ClientCardSubject,

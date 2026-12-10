@@ -1,8 +1,8 @@
+import { FIREBASE_FIRESTORE } from '@creativo/infrastructure/firebase-app';
 import {
-  FIREBASE_FIRESTORE,
   type LazyAdapterScope,
   lazyAdapterScope,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import { Result } from '@core/primitives';
 import { MediaError, RepositoryError } from '@core/errors';
 import { loadFirestoreAdapters } from '@creativo/infrastructure/firestore';

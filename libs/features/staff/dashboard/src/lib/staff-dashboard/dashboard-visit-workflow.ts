@@ -41,7 +41,7 @@ import {
   ZonedTimeSystem,
 } from '@core/systems';
 import type { SaveVisitEditCommand } from '@core/pipelines';
-import type { CLOCK_PORTS } from '@creativo/infrastructure/firebase-app';
+import type { CLOCK_PORTS } from '@creativo/infrastructure/port-tokens';
 import type {
   CatalogContentService,
   CatalogWording,

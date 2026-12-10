@@ -59,7 +59,7 @@
       "path": "../../shared/visits/tsconfig.lib.json"
     },
     {
-      "path": "../../../infrastructure/firebase-app/tsconfig.lib.json"
+      "path": "../../../infrastructure/port-tokens/tsconfig.lib.json"
     },
     {
       "path": "../../../ecs-core/tsconfig.lib.json"

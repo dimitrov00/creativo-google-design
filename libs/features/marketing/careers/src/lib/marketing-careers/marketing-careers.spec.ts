@@ -23,7 +23,7 @@ import {
   PROGRAM_IMAGE_RESOLVE_PORTS,
   POSITION_READ_PORTS,
   PROFILE_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import { PositionStatus, WorkplaceMode } from '@core/components';
 import type { Position, PositionBody, ShopLocation } from '@core/entities';
 import type { PositionReadPorts } from '@core/ports';

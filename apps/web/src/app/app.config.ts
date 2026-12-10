@@ -29,9 +29,6 @@ import {
   CLIENT_PRIVACY_PORTS,
   CLOCK_PORTS,
   DEFAULT_LOCATION_PORTS,
-  FIREBASE_APP_CHECK,
-  FIREBASE_AUTH,
-  FIREBASE_FUNCTIONS,
   GATEWAY_PORTS,
   ID_PORTS,
   OTP_CHALLENGE_PORTS,
@@ -42,20 +39,27 @@ import {
   ReportingErrorHandler,
   TEAM_ADMIN_PORTS,
   TIMER_PORTS,
-  analyticsCallPorts,
+  provideFlags,
+} from '@creativo/infrastructure/port-tokens';
+import {
+  FIREBASE_APP_CHECK,
+  FIREBASE_AUTH,
+  FIREBASE_FUNCTIONS,
   appCheckConfigOf,
-  callableClientPorts,
-  clientPrivacyPorts,
-  programImageCallPorts,
   provideFirebaseApp,
   provideFirebaseAppCheck,
   provideFirebaseAuth,
   provideFirebaseFunctions,
-  provideFlags,
+} from '@creativo/infrastructure/firebase-app';
+import {
+  analyticsCallPorts,
+  callableClientPorts,
+  clientPrivacyPorts,
+  programImageCallPorts,
   readAsCallPorts,
   rolesAdminPorts,
   teamAdminPorts,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/functions-client';
 import { provideI18n } from '@creativo/infrastructure/i18n';
 import { AuthDeployment, TenantConfig } from '@core/components';
 import type { AuthDeploymentPorts, DefaultLocationPorts } from '@core/ports';

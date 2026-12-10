@@ -34,7 +34,7 @@ import {
   SessionIdentityService,
   SiteHeaderComponent,
 } from '@creativo/features/shared/shell';
-import { CLOCK_PORTS } from '@creativo/infrastructure/firebase-app';
+import { CLOCK_PORTS } from '@creativo/infrastructure/port-tokens';
 import { translateCodedError } from '@creativo/infrastructure/i18n';
 import {
   UiAvatar,

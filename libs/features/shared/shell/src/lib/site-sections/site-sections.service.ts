@@ -12,7 +12,7 @@ import type { Observable } from 'rxjs';
 import type { Result } from '@core/primitives';
 import type { Barber, Service, ShopLocation } from '@core/entities';
 import { CatalogListingSystem, CatalogSystem } from '@core/systems';
-import { CATALOG_PORTS } from '@creativo/infrastructure/firebase-app';
+import { CATALOG_PORTS } from '@creativo/infrastructure/port-tokens';
 
 /**
  * Which of the landing's stored sections are drawn — the in-page anchors

@@ -34,7 +34,7 @@ import type { Map as MapLibreMap, Marker as MapLibreMarker } from 'maplibre-gl';
 import { LocalDate, TimeZone, type UtcEpochMs } from '@core/primitives';
 import { ShopOpening } from '@core/components';
 import { RosterSystem, ZonedTimeSystem } from '@core/systems';
-import { CLOCK_PORTS } from '@creativo/infrastructure/firebase-app';
+import { CLOCK_PORTS } from '@creativo/infrastructure/port-tokens';
 import { ClockClosing, formatClock } from '@creativo/ui/wall-clock';
 import { ThemeService } from '@creativo/features/shared/shell';
 import {

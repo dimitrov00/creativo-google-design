@@ -19,7 +19,7 @@ import {
   LOCATION_LOAD_PORTS,
   MEDIA_RESOLVE_PORTS,
   SCHEDULING_READ_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import { type AppointmentReadPorts, Callables } from '@core/ports';
 import type {
   Appointment,

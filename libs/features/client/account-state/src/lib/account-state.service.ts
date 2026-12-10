@@ -12,7 +12,7 @@ import type { Subscription } from 'rxjs';
 import {
   AUTH_SESSION_PORTS,
   PROFILE_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import {
   Principal,
   PrincipalKind,

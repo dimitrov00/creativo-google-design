@@ -5,8 +5,8 @@ import {
   FIREBASE_AUTH,
   FIREBASE_FIRESTORE,
   FIREBASE_FUNCTIONS,
-  isLazyPort,
 } from '@creativo/infrastructure/firebase-app';
+import { isLazyPort } from '@creativo/infrastructure/port-tokens';
 import { loadStorageAdapters } from '@creativo/infrastructure/storage';
 import { appConfig, firebaseData } from './app.config';
 

@@ -5,4 +5,4 @@
  * and the library's own barrel loads Angular. The page's issue reporter
  * reads the same list (`lib/reporting-error-handler.ts`).
  */
-export * from './lib/csp-baseline';
+export * from '@creativo/infrastructure/port-tokens/csp-baseline';

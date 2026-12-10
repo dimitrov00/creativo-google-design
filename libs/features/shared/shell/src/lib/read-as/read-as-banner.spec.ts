@@ -29,7 +29,7 @@ import {
   READ_AS_CALL_PORTS,
   READ_AS_SESSION_PORTS,
   ShopZoneService,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import { ReadAsBannerComponent } from './read-as-banner';
 
 /*

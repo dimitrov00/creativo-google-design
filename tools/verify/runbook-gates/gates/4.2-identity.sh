@@ -12,7 +12,7 @@ IDENTITY=(':(glob)apps/functions/src/**/*otp*' ':(glob)apps/functions/src/**/*us
 gate 'flip 1 · removed fields' -wF "${W1[@]}" -- "${STORE[@]}" "${NOT_FS[@]}" \
   ':(exclude)apps/web/e2e/booking-core.spec.ts'
 gate 'flip 1 · wire-only spellings' -wF "${WW[@]}" -- "${STORE[@]}" "${NOT_FS[@]}" "${WIRE_FILES[@]}" \
-  ':(exclude)libs/infrastructure/firebase-app/src/lib/lazy-port.forms.spec.ts' \
+  ':(exclude)libs/infrastructure/port-tokens/src/lib/lazy-port.forms.spec.ts' \
   ':(exclude)apps/web/e2e/booking-core.spec.ts' \
   ':(exclude)apps/functions/src/wire/booking.wire.spec.ts' \
   ':(exclude)apps/functions/src/wire/waitlist.wire.spec.ts' \

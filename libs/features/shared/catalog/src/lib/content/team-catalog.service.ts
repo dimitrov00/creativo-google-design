@@ -6,7 +6,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { TEAM_BARBER_PORTS } from '@creativo/infrastructure/firebase-app';
+import { TEAM_BARBER_PORTS } from '@creativo/infrastructure/port-tokens';
 import { BarberLifecycle, BarberStatus } from '@core/components';
 import type { BarberId, Result } from '@core/primitives';
 import type { RepositoryError } from '@core/errors';

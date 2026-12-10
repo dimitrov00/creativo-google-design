@@ -4,7 +4,7 @@ import {
   AUTH_SESSION_PORTS,
   CATALOG_PORTS,
   MEDIA_RESOLVE_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import { MediaRef, type Principal, Role } from '@core/components';
 import type {
   CatalogReadPorts,

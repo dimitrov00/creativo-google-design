@@ -13,7 +13,7 @@ import { filter, firstValueFrom, take } from 'rxjs';
 import {
   APPOINTMENT_READ_PORTS,
   WAITLIST_READ_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import {
   AppointmentId,
   LocalDate,

@@ -24,7 +24,7 @@ import { Locale, Tag } from '@core/primitives';
 import { ProgramsSystem } from '@core/systems';
 import { CONTACT_ICON } from '@creativo/features/shared/catalog';
 import { SiteHeaderComponent } from '@creativo/features/shared/shell';
-import { AUTH_DEPLOYMENT_PORTS } from '@creativo/infrastructure/firebase-app';
+import { AUTH_DEPLOYMENT_PORTS } from '@creativo/infrastructure/port-tokens';
 import {
   DEFAULT_LOCALE,
   loadedLanguage,

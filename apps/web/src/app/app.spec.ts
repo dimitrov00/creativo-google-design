@@ -9,9 +9,9 @@ import {
 import { Observable, of } from 'rxjs';
 import {
   AUTH_SESSION_PORTS,
-  FIREBASE_AUTH,
   PROFILE_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
+import { FIREBASE_AUTH } from '@creativo/infrastructure/firebase-app';
 import { memoryAuthSessionPorts, memoryProfilePorts } from '@core/testing';
 import { App } from './app';
 

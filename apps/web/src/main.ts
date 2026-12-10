@@ -5,7 +5,7 @@ import {
   clientIssueReporter,
   cspViolationIssue,
   routePatternOf,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import { appConfig } from './app/app.config';
 import { App } from './app/app';
 

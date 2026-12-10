@@ -68,7 +68,7 @@ import {
   ROLES_ADMIN_PORTS,
   ShopZoneService,
   WAITLIST_READ_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import {
   type AchievementsContext,
   achievementScopeOf,

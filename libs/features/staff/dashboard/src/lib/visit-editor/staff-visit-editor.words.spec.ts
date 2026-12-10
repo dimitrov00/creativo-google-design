@@ -17,7 +17,7 @@ import {
   UtcEpochMs,
 } from '@core/primitives';
 import { memoryClockPorts, unwrapOk } from '@core/testing';
-import { CLOCK_PORTS } from '@creativo/infrastructure/firebase-app';
+import { CLOCK_PORTS } from '@creativo/infrastructure/port-tokens';
 import { StaffVisitEditor, type VisitEditorVm } from './staff-visit-editor';
 import type { VisitEditorWords } from './visit-editor.vm';
 

@@ -67,7 +67,7 @@ import {
   ID_PORTS,
   SCHEDULING_READ_PORTS,
   ShopZoneService,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import type {
   VisitEditorGrantOption,
   VisitEditorPromoOption,

@@ -20,7 +20,7 @@ import { TeamCatalogService } from '@creativo/features/shared/catalog';
 import {
   CLOCK_PORTS,
   ShopZoneService,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import { LoadState } from '@creativo/shared/view-state';
 import { UiAvatar, UiButton, UiSkeleton } from '@creativo/ui/controls';
 import { UiIcon } from '@creativo/ui/icons';

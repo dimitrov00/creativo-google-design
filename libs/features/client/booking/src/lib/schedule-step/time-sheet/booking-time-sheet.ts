@@ -8,7 +8,7 @@ import {
   output,
 } from '@angular/core';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { CLOCK_PORTS } from '@creativo/infrastructure/firebase-app';
+import { CLOCK_PORTS } from '@creativo/infrastructure/port-tokens';
 import { type DaypartWord, daypartWords } from '@creativo/infrastructure/i18n';
 import type {
   BarberId,

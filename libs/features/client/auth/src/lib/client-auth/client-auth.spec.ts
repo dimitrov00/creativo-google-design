@@ -30,7 +30,7 @@ import {
   AUTH_DEPLOYMENT_PORTS,
   AUTH_SESSION_PORTS,
   OTP_CHALLENGE_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import { UiOtpField } from '@creativo/ui/controls';
 import { ClientAuth } from './client-auth';
 

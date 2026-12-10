@@ -1,6 +1,6 @@
 import { Observable } from 'rxjs';
 import type { Unsubscribe } from 'firebase/firestore';
-import { retryDelayMs } from '@creativo/infrastructure/firebase-app';
+import { retryDelayMs } from '@creativo/infrastructure/port-tokens';
 import { Result } from '@core/primitives';
 import { type RepositoryError } from '@core/errors';
 

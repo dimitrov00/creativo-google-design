@@ -4,7 +4,7 @@ import { ensureSessionReady as ensureSessionReadyPipeline } from '@core/pipeline
 import {
   AUTH_SESSION_PORTS,
   TIMER_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 
 /**
  * One `ensureSessionReady` run per guard invocation, wired to the same

@@ -44,7 +44,7 @@ import {
   STREAK_DEFINITION_PORTS,
   STREAK_PUBLISH_PORTS,
   provideFlags,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import { AdminRhythmStore } from '../admin-rhythm.store';
 import { rhythmRecorder } from '../testing/rhythm-recorder';
 import {

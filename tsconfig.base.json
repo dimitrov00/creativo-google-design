@@ -74,6 +74,15 @@
       "@creativo/infrastructure/firebase-app/csp-baseline": [
         "./libs/infrastructure/firebase-app/src/csp-baseline.ts"
       ],
+      "@creativo/infrastructure/port-tokens": [
+        "./libs/infrastructure/port-tokens/src/index.ts"
+      ],
+      "@creativo/infrastructure/port-tokens/csp-baseline": [
+        "./libs/infrastructure/port-tokens/src/csp-baseline.ts"
+      ],
+      "@creativo/infrastructure/functions-client": [
+        "./libs/infrastructure/functions-client/src/index.ts"
+      ],
       "@creativo/infrastructure/i18n": [
         "./libs/infrastructure/i18n/src/index.ts"
       ],

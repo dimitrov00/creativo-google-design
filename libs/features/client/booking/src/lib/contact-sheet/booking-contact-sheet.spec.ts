@@ -16,7 +16,7 @@ import {
 import { Observable, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { AccountStateService } from '@creativo/features/client/account-state';
-import { GATEWAY_PORTS } from '@creativo/infrastructure/firebase-app';
+import { GATEWAY_PORTS } from '@creativo/infrastructure/port-tokens';
 import {
   BirthDate,
   BookingContact,

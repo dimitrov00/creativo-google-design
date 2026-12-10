@@ -19,7 +19,7 @@ import type {
   CUSTOMER_SEARCH_PORTS,
   PROFILE_PORTS,
   USER_SEARCH_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import type { CatalogWording } from '@creativo/features/shared/catalog';
 import type { BarberDayLane, StaffDayStore } from '../staff-day.store';
 import type {

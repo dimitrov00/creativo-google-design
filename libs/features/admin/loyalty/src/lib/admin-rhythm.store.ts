@@ -20,7 +20,7 @@ import {
   STREAK_DEFINITION_PORTS,
   STREAK_PUBLISH_PORTS,
   ShopZoneService,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import type { StreakDefinition, StreakDefinitionVersion } from '@core/entities';
 import type { StreakDefinitionPorts } from '@core/ports';
 import {

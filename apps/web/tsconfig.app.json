@@ -105,6 +105,12 @@
     },
     {
       "path": "../../libs/ecs-core/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/infrastructure/port-tokens/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/infrastructure/functions-client/tsconfig.lib.json"
     }
   ]
 }

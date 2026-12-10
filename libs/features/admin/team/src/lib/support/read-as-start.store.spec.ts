@@ -15,7 +15,7 @@ import {
   CLOCK_PORTS,
   READ_AS_CALL_PORTS,
   READ_AS_SESSION_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import { ReadAsStartStore } from './read-as-start.store';
 
 /*
