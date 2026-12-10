@@ -778,7 +778,7 @@ export default [
     files: [
       'libs/features/staff/client-card/src/lib/achievements.presenter.ts',
     ],
-    rules: { 'max-lines': ['error', { max: 1745 }] },
+    rules: { 'max-lines': ['error', { max: 90 }] },
   },
   {
     files: ['apps/functions/src/edge.ts'],
@@ -788,7 +788,7 @@ export default [
     files: [
       'libs/features/admin/programs/src/lib/admin-programs/admin-programs.ts',
     ],
-    rules: { 'max-lines': ['error', { max: 1560 }] },
+    rules: { 'max-lines': ['error', { max: 530 }] },
   },
   {
     files: ['apps/functions/src/main.ts'],
