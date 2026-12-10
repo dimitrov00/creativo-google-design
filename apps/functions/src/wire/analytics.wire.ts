@@ -7,8 +7,6 @@ import {
   MonthKey,
   PriceCents,
   Result,
-  StoredFields,
-  Tag,
 } from '@core/primitives';
 import type {
   SetAnalyticsGoalCommand,
@@ -16,13 +14,8 @@ import type {
 } from '@core/pipelines';
 import type { EdgeError } from '../edge';
 import { callerIsStaff, callerUserId } from '../lib/booking/caller-roles';
-import {
-  idOf,
-  idsOf,
-  operationIdOf,
-  payloadOf,
-  type WireRequest,
-} from './wire-read';
+import { operationIdOf, payloadOf, type WireRequest } from './wire-read';
+import { decodeFields, optId, optWhole, reqId, reqIds, reqTag } from './decode';
 
 /** At most this many barber records or locations in one scope — a shop's whole roster, with room. */
 const SCOPE_MAX = 64;
@@ -58,54 +51,21 @@ export function decodeStaffAnalytics(
   }
   if (!callerIsStaff(request)) return Result.err(AccessError.notStaff());
   const payload = payloadOf(request);
-  const invalid = (field: string) =>
-    Result.err(AnalyticsError.invalidInput(field));
-  // The barber records named — none is the shop (an admin) or the
-  // caller's own record (a barber); an absent field reads as none.
-  const scopeBarberIds = idsOf(
-    StoredFields.field(payload, 'scopeBarberIds'),
-    BarberId.parse,
-    SCOPE_MAX,
-  );
-  if (scopeBarberIds === null) return invalid('scopeBarberIds');
-  // The locations named (an admin's); whether the caller may name them is
-  // the pipeline's question (`locationScopeOf`).
-  const scopeLocationIds = idsOf(
-    StoredFields.field(payload, 'scopeLocationIds'),
-    LocationId.parse,
-    SCOPE_MAX,
-  );
-  if (scopeLocationIds === null) return invalid('scopeLocationIds');
-  const fromLocalDate = idOf(
-    StoredFields.field(payload, 'fromLocalDate'),
-    LocalDate.parse,
-  );
-  if (fromLocalDate === null) return invalid('fromLocalDate');
-  // The last day: a `CUSTOM` range's; `null` (or absent) on every other span.
-  const sentTo = StoredFields.field(payload, 'toLocalDate') ?? null;
-  const toLocalDate = sentTo === null ? null : idOf(sentTo, LocalDate.parse);
-  if (sentTo !== null && toLocalDate === null) return invalid('toLocalDate');
-  const analyticsSpan = StoredFields.field(payload, 'analyticsSpan');
-  if (!Tag.has(AnalyticsSpan, analyticsSpan)) return invalid('analyticsSpan');
-  const analyticsComparison = StoredFields.field(
+  const fields = decodeFields(
     payload,
-    'analyticsComparison',
+    {
+      scopeBarberIds: reqIds(BarberId.parse, SCOPE_MAX),
+      scopeLocationIds: reqIds(LocationId.parse, SCOPE_MAX),
+      fromLocalDate: reqId(LocalDate.parse),
+      toLocalDate: optId(LocalDate.parse),
+      analyticsSpan: reqTag(AnalyticsSpan),
+      analyticsComparison: (raw) =>
+        raw === AnalyticsComparison.Previous ? raw : undefined,
+    },
+    AnalyticsError.invalidInput,
   );
-  if (
-    !Tag.has(AnalyticsComparison, analyticsComparison) ||
-    analyticsComparison === AnalyticsComparison.SameLastYear
-  ) {
-    return invalid('analyticsComparison');
-  }
-  return Result.ok({
-    callerUserId: caller,
-    scopeBarberIds,
-    scopeLocationIds,
-    fromLocalDate,
-    toLocalDate,
-    analyticsSpan,
-    analyticsComparison,
-  });
+  if (!fields.ok) return fields;
+  return Result.ok({ callerUserId: caller, ...fields.value });
 }
 
 /**
@@ -131,35 +91,20 @@ export function decodeSetAnalyticsGoal(
   }
   if (!callerIsStaff(request)) return Result.err(AccessError.notStaff());
   const payload = payloadOf(request);
-  const invalid = (field: string) =>
-    Result.err(AnalyticsError.invalidInput(field));
-  const sentScope = StoredFields.field(payload, 'scopeBarberId') ?? null;
-  const scopeBarberId =
-    sentScope === null ? null : idOf(sentScope, BarberId.parse);
-  if (sentScope !== null && scopeBarberId === null) {
-    return invalid('scopeBarberId');
-  }
-  const goalMonth = idOf(
-    StoredFields.field(payload, 'goalMonth'),
-    MonthKey.parse,
+  const fields = decodeFields(
+    payload,
+    {
+      scopeBarberId: optId(BarberId.parse),
+      goalMonth: reqId(MonthKey.parse),
+      goalLowCents: optWhole(PriceCents.of),
+      goalHighCents: optWhole(PriceCents.of),
+    },
+    AnalyticsError.invalidInput,
   );
-  if (goalMonth === null) return invalid('goalMonth');
-  // Both `null` (or absent) removes the month's goal; the pipeline refuses
-  // one bound without the other.
-  const goalLowCents = StoredFields.field(payload, 'goalLowCents') ?? null;
-  if (goalLowCents !== null && !PriceCents.is(goalLowCents)) {
-    return invalid('goalLowCents');
-  }
-  const goalHighCents = StoredFields.field(payload, 'goalHighCents') ?? null;
-  if (goalHighCents !== null && !PriceCents.is(goalHighCents)) {
-    return invalid('goalHighCents');
-  }
+  if (!fields.ok) return fields;
   return Result.ok({
     callerUserId: caller,
-    scopeBarberId,
-    goalMonth,
-    goalLowCents,
-    goalHighCents,
+    ...fields.value,
     operationId: operationIdOf(payload, 'operationId'),
   });
 }
