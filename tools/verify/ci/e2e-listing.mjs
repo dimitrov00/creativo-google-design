@@ -1,8 +1,9 @@
-// Playwright's own listing of the web e2e suite, for the specs in this
-// folder that prove a switch of apps/web/playwright.config.mts on it
-// (e2e-screenshot-tag.spec.mjs, e2e-shard.spec.mjs) and for the tool that
-// weighs the shards (weigh-shards.mjs). `--list` loads the specs; it starts
-// no server, no emulator and no browser.
+// Playwright's own listing of an e2e suite — the web's, unless a spec names
+// the showcase's — for the specs in this folder that prove a switch of a
+// Playwright config on it (e2e-screenshot-tag.spec.mjs, e2e-shard.spec.mjs,
+// early-server.spec.mjs) and for the tool that weighs the shards
+// (weigh-shards.mjs). `--list` loads the specs; it starts no server, no
+// emulator and no browser.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -12,10 +13,13 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 
 export const WEB_CONFIG_PATH = 'apps/web/playwright.config.mts';
+export const SHOWCASE_CONFIG_PATH = 'apps/showcase/playwright.config.mts';
 /** Drops the `@screenshot` tests when it is exactly `skip`. */
 export const SCREENSHOT_SWITCH = 'CREATIVO_E2E_SCREENSHOTS';
 /** One machine's share of the suite: `<n>/<total>`. */
 export const SHARD_SWITCH = 'CREATIVO_E2E_SHARD';
+/** Who starts the dev server: unset, Playwright; `started`, the job did. */
+export const SERVER_SWITCH = 'CREATIVO_E2E_SERVER';
 /**
  * How large each machine's share is: `56:41:56`, one weight per machine, in
  * dealing order (shard-weights.mjs). Playwright's own variable, read by its
@@ -30,19 +34,20 @@ export const PLAYWRIGHT_CLI = createRequire(import.meta.url).resolve(
 );
 
 /**
- * One `playwright test --list` of the web config with the switches in `set`
- * and no other: the environment is cleaned of anything that would steer the
- * run — CI, both switches and Playwright's own variables (a JSON output file
- * name would take the listing off stdout). Returns the exit status, stderr
- * and the JSON report (`null` when none was printed).
+ * One `playwright test --list` of `config` (the web's, by default) with the
+ * switches in `set` and no other: the environment is cleaned of anything
+ * that would steer the run — CI, every switch and Playwright's own variables
+ * (a JSON output file name would take the listing off stdout). Returns the
+ * exit status, stderr and the JSON report (`null` when none was printed).
  */
-export function listRun(set = {}) {
+export function listRun(set = {}, config = WEB_CONFIG_PATH) {
   const env = { ...process.env };
   for (const key of Object.keys(env)) {
     if (
       key === 'CI' ||
       key === SCREENSHOT_SWITCH ||
       key === SHARD_SWITCH ||
+      key === SERVER_SWITCH ||
       /^(PLAYWRIGHT|PW|PWTEST)_/.test(key)
     ) {
       delete env[key];
@@ -51,14 +56,7 @@ export function listRun(set = {}) {
   Object.assign(env, set);
   const run = spawnSync(
     process.execPath,
-    [
-      PLAYWRIGHT_CLI,
-      'test',
-      '--list',
-      '--reporter=json',
-      '--config',
-      WEB_CONFIG_PATH,
-    ],
+    [PLAYWRIGHT_CLI, 'test', '--list', '--reporter=json', '--config', config],
     {
       cwd: ROOT,
       env,
@@ -108,12 +106,12 @@ export function testsOf(report) {
 }
 
 /**
- * The listing with the switches in `set`, asserted to load — one key per
- * test (see `testsOf`), and which of them (and of their files) carry `tag`
- * (spelled without its `@`).
+ * The listing of `config` with the switches in `set`, asserted to load — one
+ * key per test (see `testsOf`), and which of them (and of their files) carry
+ * `tag` (spelled without its `@`).
  */
-export function listing(set = {}, tag = '') {
-  const { status, stderr, report } = listRun(set);
+export function listing(set = {}, tag = '', config = WEB_CONFIG_PATH) {
+  const { status, stderr, report } = listRun(set, config);
   const loadErrors = (report?.errors ?? []).map((error) => error.message);
   assert.equal(
     status,

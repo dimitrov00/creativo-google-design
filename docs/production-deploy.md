@@ -1225,8 +1225,12 @@ on six machines, each with its own emulators and a share of the suite
 sized so the six run for about as long (`tools/verify/ci/weigh-shards.mjs`),
 without the `@screenshot` tests, whose baselines are macOS renders (the
 owner's macOS full gate runs them); `e2e-showcase` the showcase's
-accessibility scan on two machines; `e2e` the required check over those
-two; `csp-smoke` the emulator CSP smoke (`pnpm run verify:csp`).
+accessibility scan on two machines, each taking its scans side by side;
+`e2e` the required check over those two; `csp-smoke` the emulator CSP smoke
+(`pnpm run verify:csp`). Both browser suites start their dev server as the
+job's first command, so its first build runs while the browser, the
+functions and the emulators are made ready, and Playwright waits for that
+server instead of starting one (`tools/verify/ci/serve-early.mjs`).
 
 This is runbook §3's ordinary order. Its Phase 4a exception (rules after
 functions and hosting, `firestore-runbook.md:265-270`) protects a project
