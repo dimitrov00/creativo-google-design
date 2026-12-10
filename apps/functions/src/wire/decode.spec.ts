@@ -35,15 +35,17 @@ describe('wire decode combinators', () => {
     const payload = {
       barberId: 'b-ivan',
       startMinutes: 600,
-      status: BookingStatus.Confirmed,
+      bookingStatus: BookingStatus.Confirmed,
     };
     expect(fieldId(payload, 'barberId', BarberId.parse)).toBe('b-ivan');
     expect(fieldId(payload, 'missing', BarberId.parse)).toBeNull();
     expect(fieldWhole(payload, 'startMinutes', MinuteOfDay.of)).toBe(600);
-    expect(fieldTag(payload, 'status', BookingStatus)).toBe(
+    expect(fieldTag(payload, 'bookingStatus', BookingStatus)).toBe(
       BookingStatus.Confirmed,
     );
-    expect(fieldTag({ status: 'UNKNOWN' }, 'status', BookingStatus)).toBeNull();
+    expect(
+      fieldTag({ bookingStatus: 'UNKNOWN' }, 'bookingStatus', BookingStatus),
+    ).toBeNull();
   });
 
   it('decodeFields decodes valid payloads in order and handles optional fields', () => {
@@ -54,7 +56,7 @@ describe('wire decode combinators', () => {
         optDate: null,
         amount: 2500,
         optAmount: undefined,
-        status: BookingStatus.Confirmed,
+        bookingStatus: BookingStatus.Confirmed,
         barberIds: ['b-ivan'],
         operationId: 'op_1234567890abcdef',
       },
@@ -64,7 +66,7 @@ describe('wire decode combinators', () => {
         optDate: optId(LocalDate.parse),
         amount: reqWhole(PriceCents.of),
         optAmount: optWhole(PriceCents.of),
-        status: reqTag(BookingStatus),
+        bookingStatus: reqTag(BookingStatus),
         barberIds: reqIds(BarberId.parse, 10),
         operationId: reqOpId('operationId'),
       },
@@ -78,7 +80,7 @@ describe('wire decode combinators', () => {
       optDate: null,
       amount: 2500,
       optAmount: null,
-      status: BookingStatus.Confirmed,
+      bookingStatus: BookingStatus.Confirmed,
       barberIds: ['b-ivan'],
       operationId: 'op_1234567890abcdef',
     });
