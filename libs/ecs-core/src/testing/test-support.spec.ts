@@ -196,6 +196,27 @@ describe('memoryReadTx', () => {
     expect(tx.reads).toHaveLength(3);
   });
 
+  it('records each get and getAll CALL as one batch — the round trips a read half made, an empty getAll none', async () => {
+    const tx = memoryReadTx(seeded());
+    await tx.get(['appointments', 'a1']);
+    await tx.getAll([
+      ['appointments', 'a2'],
+      ['users', 'u1'],
+    ]);
+    expect(await tx.getAll([])).toEqual([]);
+    await tx.query(query({ limit: 1 }));
+    expect(tx.batches).toEqual([
+      [['appointments', 'a1']],
+      [
+        ['appointments', 'a2'],
+        ['users', 'u1'],
+      ],
+    ]);
+    // The flat record is the batches end to end; a query is no batch.
+    expect(tx.reads).toEqual(tx.batches.flat());
+    expect(tx.queries).toHaveLength(1);
+  });
+
   it('a query reads one collection, never a subcollection, ordered by path by default', async () => {
     expect(await ids({})).toEqual(['a1', 'a2', 'a3']);
     const tx = memoryReadTx(seeded());
