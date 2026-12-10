@@ -22,6 +22,7 @@ export * from './privacy.fixtures';
 export * from './programs.fakes';
 export * from './programs.fixtures';
 export * from './rules-text';
+export * from './scheduling-invariants';
 export * from './scheduling.fakes';
 export * from './scheduling.port.contract';
 export * from './search.fixtures';
