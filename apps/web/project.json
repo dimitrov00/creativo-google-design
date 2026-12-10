@@ -131,6 +131,9 @@
     "lint": {
       "executor": "@nx/eslint:lint"
     },
+    "typecheck": {
+      "inputs": ["...", "{workspaceRoot}/config/feature-flags.json"]
+    },
     "typecheck-templates": {
       "executor": "nx:run-commands",
       "cache": true,
