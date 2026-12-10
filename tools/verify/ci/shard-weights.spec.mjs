@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   loadsOf,
+  meanSeconds,
   weightsFrom,
   weightsLine,
   weightsOf,
@@ -91,6 +92,35 @@ describe('the shard weights', () => {
     assert.throws(() => weightsOf([1, 2], 1.5), /positive whole number/);
     assert.throws(() => weightsOf([1, Number.NaN], 1), /a duration is/);
     assert.throws(() => weightsOf([1, -1], 1), /a duration is/);
+  });
+
+  it('takes a test as the mean of the runs that hold it', () => {
+    const first = new Map([
+      ['a', 2],
+      ['b', 10],
+    ]);
+    const second = new Map([
+      ['a', 4],
+      ['c', 6],
+    ]);
+    assert.deepEqual(
+      [...meanSeconds([first, second])],
+      [
+        ['a', 3],
+        ['b', 10],
+        ['c', 6],
+      ],
+    );
+    assert.deepEqual([...meanSeconds([first])], [...first]);
+    assert.deepEqual([...meanSeconds([])], []);
+    assert.deepEqual(
+      [...first],
+      [
+        ['a', 2],
+        ['b', 10],
+      ],
+      'the runs are left as they were',
+    );
   });
 
   it('writes and reads the line Playwright takes', () => {

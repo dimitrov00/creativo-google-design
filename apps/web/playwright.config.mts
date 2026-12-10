@@ -24,7 +24,7 @@ const TABLET = { width: 768, height: 1024 };
 
 /**
  * One machine's share of the suite. CI's `e2e-web` job deals the suite
- * across machines (`CREATIVO_E2E_SHARD=2/6`), each with its own emulators,
+ * across machines (`CREATIVO_E2E_SHARD=2/8`), each with its own emulators,
  * the one worker and the retries below: the policy is the same, only the
  * queue is shorter. Unset, the whole suite runs — every local run. How
  * large each machine's share is, the job says beside this switch
