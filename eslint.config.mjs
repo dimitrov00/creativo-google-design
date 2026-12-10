@@ -6,6 +6,7 @@ import templateParser from '@angular-eslint/template-parser';
 import creativo, {
   ECS_ALL_SUFFIXES,
   ECS_TOKEN_RESTRICTIONS,
+  ecsBrandCastBlock,
   ecsRootEveryFileBlocks,
   ecsSyntaxBlocks,
   uiRawPrimitiveBlock,
@@ -77,6 +78,7 @@ export const TESTING_ENTRY_POINT_RESTRICTION = {
  */
 export {
   ECS_ALL_SUFFIXES,
+  ECS_BRAND_CAST_RESTRICTIONS,
   ECS_DATE_RESTRICTIONS,
   ECS_ID_CAST_RESTRICTIONS,
   ECS_PRIMITIVE_RESTRICTIONS,
@@ -417,6 +419,12 @@ export default [
   // Selectors and specs: tools/lint-rules/ecs-syntax.mjs; both base paths:
   // tools/lint-rules/ecs-core-base-paths.spec.mjs.
   uiRawPrimitiveBlock({
+    basePath: import.meta.dirname,
+    ignores: PRODUCTION_TS_IGNORES,
+  }),
+  // Law 7.4: no `as` to a branded primitive in the web, the functions and the
+  // adapters' non-suffix files — the suffix arrays carry it for the rest.
+  ecsBrandCastBlock({
     basePath: import.meta.dirname,
     ignores: PRODUCTION_TS_IGNORES,
   }),

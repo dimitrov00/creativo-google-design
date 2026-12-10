@@ -1058,7 +1058,8 @@ function headingOf(
     case DayBucket.Past:
       return input.words.earlier;
     case DayBucket.Later:
-      return formatWallClock(date as LocalDate, null, input.locale, {
+      if (date === null) return '';
+      return formatWallClock(date, null, input.locale, {
         weekday: 'long',
         day: 'numeric',
         month: 'long',

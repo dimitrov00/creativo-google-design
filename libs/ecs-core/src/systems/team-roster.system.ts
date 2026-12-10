@@ -280,12 +280,18 @@ export const TeamRosterSystem = {
       }
     }
     // Stable: members on one day keep the order they were given in.
-    return due.sort((a, b) =>
-      LocalDate.compare(
-        a.barberLastWorkingLocalDate as LocalDate,
-        b.barberLastWorkingLocalDate as LocalDate,
-      ),
-    );
+    return due.sort((a, b) => {
+      if (
+        a.barberLastWorkingLocalDate === null ||
+        b.barberLastWorkingLocalDate === null
+      ) {
+        return 0;
+      }
+      return LocalDate.compare(
+        a.barberLastWorkingLocalDate,
+        b.barberLastWorkingLocalDate,
+      );
+    });
   },
 
   /**

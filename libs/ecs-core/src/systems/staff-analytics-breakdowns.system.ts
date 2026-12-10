@@ -6,6 +6,7 @@ import {
   MinuteCount,
   PriceCents,
   StaffCapability,
+  defect,
   type AppointmentId,
   type BarberId,
   type ServiceId,
@@ -227,9 +228,7 @@ export function servicesOf(
       takingsCents: row.takings,
       serviceMinutes: minutes(row.minutes),
       takingsPerHourCents:
-        row.minutes > 0
-          ? (Math.round((row.takings * 60) / row.minutes) as PriceCents)
-          : null,
+        row.minutes > 0 ? perHourOf(row.takings, row.minutes) : null,
     });
   }
   return out.sort(
@@ -237,6 +236,16 @@ export function servicesOf(
       b.takingsCents - a.takingsCents ||
       (a.serviceId < b.serviceId ? -1 : a.serviceId > b.serviceId ? 1 : 0),
   );
+}
+
+/** Takings per worked hour, rounded to the cent: `takings` cents over `minutes` (> 0). */
+function perHourOf(takings: PriceCents, minutes: number): PriceCents {
+  const parsed = PriceCents.signed(Math.round((takings * 60) / minutes));
+  return parsed.ok
+    ? parsed.value
+    : defect(
+        `takings per hour is a whole number of cents, got ${takings}/${minutes}`,
+      );
 }
 
 /** Fill by weekday over the period's days before today: (worked + no-show + unmarked) ÷ (rostered − break). */
