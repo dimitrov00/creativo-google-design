@@ -1,7 +1,11 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
 import { type Auth, getAuth } from 'firebase-admin/auth';
-import { type Firestore, type Timestamp, getFirestore } from 'firebase-admin/firestore';
+import {
+  type Firestore,
+  type Timestamp,
+  getFirestore,
+} from 'firebase-admin/firestore';
 import {
   AuditAction,
   E164,

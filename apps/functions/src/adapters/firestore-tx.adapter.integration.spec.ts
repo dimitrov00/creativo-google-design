@@ -8,7 +8,11 @@ import {
   it,
 } from 'vitest';
 import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
-import { type Firestore, Timestamp, getFirestore } from 'firebase-admin/firestore';
+import {
+  type Firestore,
+  Timestamp,
+  getFirestore,
+} from 'firebase-admin/firestore';
 import { Result } from '@core/primitives';
 import { RepositoryError } from '@core/errors';
 import { WriteOp } from '@core/components';

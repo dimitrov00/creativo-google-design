@@ -42,7 +42,8 @@ export const createNodesV2 = [
                     '^default',
                     '{workspaceRoot}/tsconfig.base.json',
                     {
-                      dependentTasksOutputFiles: '**/*.{d.ts,d.cts,d.mts,tsbuildinfo}',
+                      dependentTasksOutputFiles:
+                        '**/*.{d.ts,d.cts,d.mts,tsbuildinfo}',
                       transitive: true,
                     },
                     { externalDependencies: ['typescript'] },
