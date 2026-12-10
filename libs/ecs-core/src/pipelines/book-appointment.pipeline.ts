@@ -70,12 +70,12 @@ import {
   type BookingReadSet,
   bookingSnapshotOf,
   busyMergeWrites,
+  NO_PLACEMENT,
   type PlacementSet,
   placementKeysOf,
   parseContactPhone,
   readAppointment,
-  readBookingSet,
-  readPlacementSet,
+  readBookingAttempt,
   type ShopDayFrame,
   zoneOf,
 } from './booking-read-set.pipeline';
@@ -93,28 +93,37 @@ import {
  * server state INSIDE one transaction, and the client's numbers are never
  * consulted (`BookingDecisionSystem`).
  *
+ * THREE round trips, each asked for whole: the pre-reads together, the
+ * transaction's one batched read, the commit.
+ *
  * - **Outside, before the transaction:** the tenant policy (never widens
- *   the conflict set), the FIRST_BOOKING contact snapshot of every
- *   account on the cart (`loadAccountContacts`, F1-5) and — on the shop's
- *   own placement only — the walk-ins: each guest the desk took a phone or
- *   an e-mail for, its record's deterministic id derived from the contact
- *   under the server's key (`CustomerRecordSystem.walkInGuests` over
- *   `walkInHash`, OR-26). A client's cart files no
- *   guest's contact: whatever it sends there keeps no record.
- * - **In the transaction:** `appointments/{attemptId}` FIRST — an attempt
- *   that already committed (response lost, client retried) answers its
- *   original booking and writes nothing, before anything else is asked;
- *   then the booking read set — the shop, the services, the schedules and
- *   the subjects' and the walk-ins' `customers/{id}` in ONE `getAll`, the
- *   busy days and exceptions of every key in a second (read even when
- *   absent). A booking ARRIVES at its shop: a client's only at a shop
- *   `/book` lists, the shop's own placement at any.
+ *   the conflict set) and the FIRST_BOOKING contact snapshot of every
+ *   account on the cart (`loadAccountContacts`, F1-5) — independent reads,
+ *   asked TOGETHER, the policy's failure answered first — and, on the
+ *   shop's own placement only, the walk-ins: each guest the desk took a
+ *   phone or an e-mail for, its record's deterministic id derived from the
+ *   contact under the server's key (`CustomerRecordSystem.walkInGuests`
+ *   over `walkInHash`, OR-26). A client's cart files no guest's contact:
+ *   whatever it sends there keeps no record.
+ * - **In the transaction, ONE `getAll`** (`readBookingAttempt`): every key
+ *   is the command's own, so nothing waits for another read —
+ *   `appointments/{attemptId}`; the booking read set (the shop, the
+ *   services, the schedules, the barber records and the subjects' and the
+ *   walk-ins' `customers/{id}`); and the busy days and exceptions of every
+ *   key (read even when absent), a key being a seat's barber on the shop
+ *   day as sent. The attempt's document is JUDGED first: an attempt that
+ *   already committed (response lost, client retried) answers its original
+ *   booking and writes nothing, before anything about the request is
+ *   judged. The price of the one round trip: a replay, and a request the
+ *   read half refuses, has read documents its answer never needed. A
+ *   booking ARRIVES at its shop: a client's only at a shop `/book` lists,
+ *   the shop's own placement at any.
  * - **The wall clock, once (Law 7.3):** the call carries the shop day and
- *   each seat's minute (`localDate` + `startMinutes`); having read the
- *   shop, the pipeline parses them ({@link frameWallClock}) and
- *   `ZonedTimeSystem.frameShopDay` places them on ITS zone — a start the
- *   zone never shows (a spring-forward gap) is refused
- *   `DST_GAP_INVALID_TIME`, never shifted.
+ *   each seat's minute (`localDate` + `startMinutes`), parsed before the
+ *   read — they name the busy keys; having read the shop,
+ *   `ZonedTimeSystem.frameShopDay` places them on ITS zone
+ *   ({@link frameWallClock}) — a start the zone never shows (a
+ *   spring-forward gap) is refused `DST_GAP_INVALID_TIME`, never shifted.
  * - **One plan:** the appointment `Create` (a walk-in's seat `WALK_IN`,
  *   its record beside its label), the busy `Set`s merged onto the exact
  *   busy bodies this attempt read, a `customers` `Create` for every
@@ -225,6 +234,25 @@ export function frameWallClock(
   starts: readonly (number | null)[],
   zone: TimeZone,
 ): Result<ShopDayFrame, TimeError> {
+  return placeWallClock(parseWallClock(localDate, starts), zone);
+}
+
+/**
+ * A call's wall clock as PARSED, on no zone yet — the first half of
+ * {@link frameWallClock}: the ONE shop day as sent and each start as its
+ * minute of that day (`null` for a start that is no minute; every start
+ * `null` when the day is no day). The request's own text and nothing read:
+ * what a new booking names its busy keys by, before its one read.
+ */
+type WallClock = {
+  readonly localDate: LocalDate | null;
+  readonly startMinutes: readonly (MinuteOfDay | null)[];
+};
+
+function parseWallClock(
+  localDate: string,
+  starts: readonly (number | null)[],
+): WallClock {
   const parsed = LocalDate.parse(localDate);
   const day = parsed.ok ? parsed.value : null;
   const minutes: (MinuteOfDay | null)[] = [];
@@ -233,11 +261,28 @@ export function frameWallClock(
       start === null || day === null ? null : MinuteOfDay.of(start);
     minutes.push(minute !== null && minute.ok ? minute.value : null);
   }
-  const startUtcMs = ZonedTimeSystem.frameShopDay(day, minutes, zone);
+  return { localDate: day, startMinutes: minutes };
+}
+
+/**
+ * The second half of {@link frameWallClock}: a parsed wall clock placed on
+ * the shop's zone — the same day and minutes, and the envelope's instant
+ * (`ZonedTimeSystem.frameShopDay`), or the zone's refusal of a start it
+ * never shows.
+ */
+function placeWallClock(
+  wall: WallClock,
+  zone: TimeZone,
+): Result<ShopDayFrame, TimeError> {
+  const startUtcMs = ZonedTimeSystem.frameShopDay(
+    wall.localDate,
+    wall.startMinutes,
+    zone,
+  );
   if (!startUtcMs.ok) return startUtcMs;
   return Result.ok({
-    localDate: day,
-    startMinutes: minutes,
+    localDate: wall.localDate,
+    startMinutes: wall.startMinutes,
     startUtcMs: startUtcMs.value,
   });
 }
@@ -260,7 +305,10 @@ export function slotRefusalOf(
     : null;
 }
 
-/** The busy days a booking snapshot read — none before its placement was read. */
+/**
+ * The busy days a booking's DECISION was handed — none for a replay or a
+ * refused read: the one read fetched them, the decision never saw them.
+ */
 function busyRead(snapshot: Snapshot | null): readonly BarberBusyDay[] {
   return snapshot !== null &&
     snapshot.bookingReadSnapshot === BookingReadSnapshot.Loaded
@@ -294,20 +342,25 @@ export const bookAppointment =
     if (cmd.ownerUserId === null && !cmd.staffPlacement) {
       return Result.err(BookingError.unauthenticated());
     }
-    const policy = await ports.loadPolicy();
-    if (!policy.ok) return policy;
     const accounts = BookingDecisionSystem.accountSubjects(
       cmd.seats,
       cmd.ownerUserId,
     );
+    // THE PRE-READS, TOGETHER: neither needs the other's answer, so the
+    // request waits for the slower of the two, never for their sum. The
+    // policy's failure is still the first answered.
+    const [policy, contacts] = await Promise.all([
+      ports.loadPolicy(),
+      ports.loadAccountContacts(accounts),
+    ]);
+    if (!policy.ok) return policy;
+    if (!contacts.ok) return contacts;
     const customerIds = customerIdsFor(accounts, ports.hash);
     // THE WALK-INS — the shop's own placement only: a client's cart keeps
     // no record for anybody it names (OR-25, OR-26).
     const walkIns = cmd.staffPlacement
       ? CustomerRecordSystem.walkInGuests(cmd.seats, ports.walkInHash)
       : [];
-    const contacts = await ports.loadAccountContacts(accounts);
-    if (!contacts.ok) return contacts;
     // Read before the transaction: a contention re-run of `decide` derives
     // the same plan, row ids included.
     const nowUtcMs = ports.nowUtcMs();
@@ -359,38 +412,62 @@ export const bookAppointment =
     return Result.ok({ appointmentId: appointment.id, replayed });
   };
 
-/** The transaction's read half — see {@link bookAppointment}. */
+/**
+ * The transaction's read half — see {@link bookAppointment}: ONE round
+ * trip, then the judgements in the order they always had — the replay, the
+ * shop, the wall clock.
+ */
 async function readBooking(
   tx: ReadTx,
   cmd: BookAppointmentCommand,
   customerIds: readonly CustomerId[],
 ): Promise<Snapshot> {
-  const existing = await readAppointment(tx, cmd.attemptId);
+  // A shop id `LocationId.parse` refuses — blank, a `/`, a reserved name
+  // (OR-44) — is an invalid request, refused UNREAD (DEP-F31): no document
+  // could ever bear it, so it is no "shop not found" and nothing of the
+  // request is asked for. The attempt alone is read: a retried attempt is
+  // answered before anything about the request is judged.
+  const locationId = LocationId.parse(cmd.locationId);
+  if (!locationId.ok) {
+    const committed = await readAppointment(tx, cmd.attemptId);
+    return committed !== null
+      ? { bookingReadSnapshot: BookingReadSnapshot.Replay, existing: committed }
+      : {
+          bookingReadSnapshot: BookingReadSnapshot.Refused,
+          error: BookingError.invalidInput(BookingErrorField.LocationId),
+        };
+  }
+  // EVERY KEY IS THE COMMAND'S OWN, so the attempt, the booking set and the
+  // placement are ONE read. A busy key is a seat's barber on the shop day
+  // as sent: the parse names it; the zone, read below, only places it.
+  const starts = cmd.seats.map((seat) => seat.startMinutes);
+  const wall = parseWallClock(cmd.localDate, starts);
+  const { existing, set, placement } = await readBookingAttempt(
+    tx,
+    cmd.attemptId,
+    {
+      locationId: locationId.value,
+      serviceIds: parsedIds(
+        cmd.seats.map((seat) => seat.serviceId),
+        ServiceId.parse,
+      ),
+      barberIds: parsedIds(
+        cmd.seats.map((seat) => seat.barberId),
+        BarberId.parse,
+      ),
+      customerIds,
+    },
+    placementKeysOf(
+      cmd.seats.map((seat, index) => ({
+        barberId: seat.barberId,
+        startMinutes: wall.startMinutes.at(index) ?? null,
+      })),
+      wall.localDate,
+    ),
+  );
   if (existing !== null) {
     return { bookingReadSnapshot: BookingReadSnapshot.Replay, existing };
   }
-  // A shop id `LocationId.parse` refuses — blank, a `/`, a reserved name
-  // (OR-44) — is an invalid request, refused UNREAD (DEP-F31): no document
-  // could ever bear it, so it is no "shop not found".
-  const locationId = LocationId.parse(cmd.locationId);
-  if (!locationId.ok) {
-    return {
-      bookingReadSnapshot: BookingReadSnapshot.Refused,
-      error: BookingError.invalidInput(BookingErrorField.LocationId),
-    };
-  }
-  const set = await readBookingSet(tx, {
-    locationId: locationId.value,
-    serviceIds: parsedIds(
-      cmd.seats.map((seat) => seat.serviceId),
-      ServiceId.parse,
-    ),
-    barberIds: parsedIds(
-      cmd.seats.map((seat) => seat.barberId),
-      BarberId.parse,
-    ),
-    customerIds,
-  });
   if (set.location === null) {
     return {
       bookingReadSnapshot: BookingReadSnapshot.Refused,
@@ -401,37 +478,33 @@ async function readBooking(
     };
   }
   const zone = zoneOf(set.location);
-  const starts = cmd.seats.map((seat) => seat.startMinutes);
-  const framed: Result<ShopDayFrame, TimeError> =
-    zone === null
-      ? Result.ok({
-          localDate: null,
-          startMinutes: starts.map(() => null),
-          startUtcMs: null,
-        })
-      : frameWallClock(cmd.localDate, starts, zone);
+  if (zone === null) {
+    // A stored zone the runtime does not know frames nothing — no day, no
+    // start — so the decision is handed no placement either, whatever the
+    // one read fetched (it refuses the start).
+    return {
+      bookingReadSnapshot: BookingReadSnapshot.Loaded,
+      set,
+      placement: NO_PLACEMENT,
+      frame: {
+        localDate: null,
+        startMinutes: starts.map(() => null),
+        startUtcMs: null,
+      },
+    };
+  }
+  const framed = placeWallClock(wall, zone);
   if (!framed.ok) {
     return {
       bookingReadSnapshot: BookingReadSnapshot.Refused,
       error: framed.error,
     };
   }
-  const frame = framed.value;
-  const placement = await readPlacementSet(
-    tx,
-    placementKeysOf(
-      cmd.seats.map((seat, index) => ({
-        barberId: seat.barberId,
-        startMinutes: frame.startMinutes.at(index) ?? null,
-      })),
-      frame.localDate,
-    ),
-  );
   return {
     bookingReadSnapshot: BookingReadSnapshot.Loaded,
     set,
     placement,
-    frame,
+    frame: framed.value,
   };
 }
 
@@ -480,7 +553,7 @@ function decideBooking(
   }
   // THE ERASURE GUARD (P3-RU-20): no record under erasure is seated or
   // re-created — an account's record and a walk-in's alike, each read in the
-  // phase-one getAll this transaction already ran (`set.customers`).
+  // one getAll this transaction already ran (`set.customers`).
   const erased = ClientErasureSystem.underErasureAmong(
     [...customerIds.values(), ...walkIns.map((walkIn) => walkIn.customerId)],
     set.customers,

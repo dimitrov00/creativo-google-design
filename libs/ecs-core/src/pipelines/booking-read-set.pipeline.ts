@@ -54,7 +54,7 @@ import {
 /**
  * THE BOOKING READ SET (flip 1 §3.2) — the transactional reads every
  * placing pipeline shares (`bookAppointment`, `rescheduleAppointment`,
- * `editAppointment`), in TWO batched round trips before any write:
+ * `editAppointment`), batched before any write, in two phases:
  *
  * 1. {@link readBookingSet} — ONE `getAll` of everything whose id is
  *    derivable before a read: the location, the catalogue services, the
@@ -66,9 +66,16 @@ import {
  *    `scheduleExceptions` for every `BusyKey` of the placement, read even
  *    when absent: an empty read still enters the conflict set, so two
  *    clients racing for a barber's first booking of the day serialise, and
- *    a commit racing a just-declared day off loses honestly. It cannot join
- *    phase one — a busy key names the shop DAY, which the location's zone
- *    gives.
+ *    a commit racing a just-declared day off loses honestly. A move and a
+ *    staff edit read it as a SECOND round trip: their keys come from the
+ *    stored visit (the seats a move carries, the draft an edit folds),
+ *    which only the first read gives.
+ *
+ * A NEW booking waits for neither: every key it reads is its command's own
+ * — the attempt id, the ids phase one names, and its busy keys (each seat's
+ * barber on the shop day AS SENT; the shop's zone places that day on the
+ * absolute timeline, it never names it) — so {@link readBookingAttempt}
+ * reads the attempt's own document and BOTH phases in ONE `getAll`.
  *
  * A `ReadTx` helper, no ports. Plus the glue the three pipelines share:
  * the decision's snapshot over the read set ({@link bookingSnapshotOf}),
@@ -159,24 +166,41 @@ export function readAppointment(
   return tx.get<Appointment>(appointmentPath(id));
 }
 
-/**
- * Phase one: ONE `getAll` of the location, the services, the schedules, the
- * barber records and the client records — in that order.
- */
-export async function readBookingSet(
-  tx: ReadTx,
-  request: BookingReadRequest,
-): Promise<BookingReadSet> {
-  const serviceIds = distinctReadable(request.serviceIds, ServiceId.is);
-  const barberIds = distinctReadable(request.barberIds, BarberId.is);
-  const customerIds = distinctReadable(request.customerIds, CustomerId.is);
-  const paths: DocPath[] = [[Collections.Locations, request.locationId]];
-  for (const id of serviceIds) paths.push([Collections.Services, id]);
-  for (const id of barberIds) paths.push([Collections.BarberSchedules, id]);
-  for (const id of barberIds) paths.push([Collections.Barbers, id]);
-  for (const id of customerIds) paths.push(customerPath(id));
-  const docs = await tx.getAll<unknown>(paths);
+/** Phase one's request as it is read: each id once, each one a document could bear. */
+function readableRequest(request: BookingReadRequest): BookingReadRequest {
+  return {
+    locationId: request.locationId,
+    serviceIds: distinctReadable(request.serviceIds, ServiceId.is),
+    barberIds: distinctReadable(request.barberIds, BarberId.is),
+    customerIds: distinctReadable(request.customerIds, CustomerId.is),
+  };
+}
 
+/**
+ * Phase one's paths — the location, the services, the schedules, the barber
+ * records and the client records, in that order — of a
+ * {@link readableRequest}.
+ */
+function bookingSetPaths(request: BookingReadRequest): DocPath[] {
+  const paths: DocPath[] = [[Collections.Locations, request.locationId]];
+  for (const id of request.serviceIds) paths.push([Collections.Services, id]);
+  for (const id of request.barberIds) {
+    paths.push([Collections.BarberSchedules, id]);
+  }
+  for (const id of request.barberIds) paths.push([Collections.Barbers, id]);
+  for (const id of request.customerIds) paths.push(customerPath(id));
+  return paths;
+}
+
+/**
+ * Phase one as read back: `docs` are the documents at
+ * {@link bookingSetPaths} of the same request, in its order.
+ */
+function bookingSetOf(
+  request: BookingReadRequest,
+  docs: readonly unknown[],
+): BookingReadSet {
+  const { serviceIds, barberIds, customerIds } = request;
   const services: Service[] = [];
   for (let i = 0; i < serviceIds.length; i++) {
     const doc = docs[1 + i] as Service | null;
@@ -208,6 +232,68 @@ export async function readBookingSet(
   };
 }
 
+/** The keys of a placement, each once, in the order given. */
+function distinctKeys(keys: readonly BusyKey[]): readonly BusyKey[] {
+  const distinct: BusyKey[] = [];
+  for (const key of keys) if (!distinct.includes(key)) distinct.push(key);
+  return distinct;
+}
+
+/**
+ * Phase two's paths — the busy day of every key, the exception of every
+ * key, then the client records, in that order — of distinct keys and
+ * readable records.
+ */
+function placementPaths(
+  keys: readonly BusyKey[],
+  records: readonly CustomerId[],
+): DocPath[] {
+  const paths: DocPath[] = [];
+  for (const key of keys) paths.push([Collections.BarberBusy, key]);
+  for (const key of keys) {
+    paths.push([Collections.ScheduleExceptions, key]);
+  }
+  for (const id of records) paths.push(customerPath(id));
+  return paths;
+}
+
+/**
+ * Phase two as read back: `docs` are the documents at
+ * {@link placementPaths} of the same keys and records, in its order.
+ */
+function placementSetOf(
+  keys: readonly BusyKey[],
+  records: readonly CustomerId[],
+  docs: readonly unknown[],
+): PlacementSet {
+  const busy: BarberBusyDay[] = [];
+  const exceptions: ScheduleException[] = [];
+  for (let i = 0; i < keys.length; i++) {
+    const day = docs[i] as BarberBusyDay | null;
+    if (day !== null) busy.push(day);
+    const exception = docs[keys.length + i] as ScheduleException | null;
+    if (exception !== null) exceptions.push(exception);
+  }
+  const customers = new Map<CustomerId, Customer | null>();
+  for (const [i, id] of records.entries()) {
+    customers.set(id, (docs[2 * keys.length + i] as Customer | null) ?? null);
+  }
+  return { keys, busy, exceptions, customers };
+}
+
+/**
+ * Phase one: ONE `getAll` of the location, the services, the schedules, the
+ * barber records and the client records — in that order.
+ */
+export async function readBookingSet(
+  tx: ReadTx,
+  request: BookingReadRequest,
+): Promise<BookingReadSet> {
+  const readable = readableRequest(request);
+  const docs = await tx.getAll<unknown>(bookingSetPaths(readable));
+  return bookingSetOf(readable, docs);
+}
+
 /**
  * Phase two: ONE `getAll` of the busy days AND the exceptions of every key,
  * absent ones read too — and, in the same round trip, the client records a
@@ -219,33 +305,59 @@ export async function readPlacementSet(
   keys: readonly BusyKey[],
   customerIds: readonly CustomerId[] = [],
 ): Promise<PlacementSet> {
-  const distinct: BusyKey[] = [];
-  for (const key of keys) if (!distinct.includes(key)) distinct.push(key);
+  const distinct = distinctKeys(keys);
   const records = distinctReadable(customerIds, CustomerId.is);
   if (distinct.length === 0 && records.length === 0) return NO_PLACEMENT;
-  const paths: DocPath[] = [];
-  for (const key of distinct) paths.push([Collections.BarberBusy, key]);
-  for (const key of distinct) {
-    paths.push([Collections.ScheduleExceptions, key]);
-  }
-  for (const id of records) paths.push(customerPath(id));
-  const docs = await tx.getAll<unknown>(paths);
-  const busy: BarberBusyDay[] = [];
-  const exceptions: ScheduleException[] = [];
-  for (let i = 0; i < distinct.length; i++) {
-    const day = docs[i] as BarberBusyDay | null;
-    if (day !== null) busy.push(day);
-    const exception = docs[distinct.length + i] as ScheduleException | null;
-    if (exception !== null) exceptions.push(exception);
-  }
-  const customers = new Map<CustomerId, Customer | null>();
-  for (const [i, id] of records.entries()) {
-    customers.set(
-      id,
-      (docs[2 * distinct.length + i] as Customer | null) ?? null,
-    );
-  }
-  return { keys: distinct, busy, exceptions, customers };
+  const docs = await tx.getAll<unknown>(placementPaths(distinct, records));
+  return placementSetOf(distinct, records, docs);
+}
+
+/** What {@link readBookingAttempt} found: the attempt's own document beside both phases. */
+export type BookingAttemptRead = {
+  /** `appointments/{attemptId}` — the booking this attempt already committed, or `null`. */
+  readonly existing: Appointment | null;
+  readonly set: BookingReadSet;
+  /** {@link NO_PLACEMENT} when no key was asked for — as {@link readPlacementSet} answers. */
+  readonly placement: PlacementSet;
+};
+
+/**
+ * A NEW booking's whole transactional read in ONE `getAll` — one round
+ * trip where the attempt probe, phase one and phase two were three: the
+ * attempt's own document, then the paths of {@link readBookingSet}, then
+ * those of {@link readPlacementSet} (busy days and exceptions, absent ones
+ * read too), in that order. Each phase is read back from its own stretch
+ * of the batch by the code its own reader runs, so the decision is handed
+ * the same sets.
+ *
+ * Only for a caller whose keys are ALL known before any read (the header):
+ * it asks for everything at once, so an attempt that already committed, or
+ * a request the read half then refuses, has read documents its answer
+ * never needed.
+ */
+export async function readBookingAttempt(
+  tx: ReadTx,
+  attemptId: AppointmentId,
+  request: BookingReadRequest,
+  keys: readonly BusyKey[],
+): Promise<BookingAttemptRead> {
+  const readable = readableRequest(request);
+  const distinct = distinctKeys(keys);
+  const setPaths = bookingSetPaths(readable);
+  const docs = await tx.getAll<unknown>([
+    appointmentPath(attemptId),
+    ...setPaths,
+    ...placementPaths(distinct, []),
+  ]);
+  const placementFrom = 1 + setPaths.length;
+  return {
+    existing: (docs[0] as Appointment | null) ?? null,
+    set: bookingSetOf(readable, docs.slice(1, placementFrom)),
+    placement:
+      distinct.length === 0
+        ? NO_PLACEMENT
+        : placementSetOf(distinct, [], docs.slice(placementFrom)),
+  };
 }
 
 /**
@@ -312,7 +424,8 @@ function storedSpans(
  * for one barber on one day are ONE write: issuing two would have the
  * second overwrite the first's merge with a stale base. The day's
  * `utcEpochMs` is its first instant in the location's zone; `purgeAt` is the
- * adapter's (F1-7). Every key written is a key {@link readPlacementSet} read.
+ * adapter's (F1-7). Every key written is a key this attempt read
+ * ({@link readPlacementSet}; {@link readBookingAttempt} for a new booking).
  */
 export function busyMergeWrites(
   placement: PlacementSet,

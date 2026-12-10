@@ -96,8 +96,9 @@ export const bookAppointment =
 
 - The example is schematic: `BookingSystem.decide` and `ports.enqueue` stand
   for the real system calls and the future task port. The real
-  `book-appointment.pipeline.ts` reads through `readBookingSet` inside
-  `ports.commit` and plans its audit rows inside the same decide step
+  `book-appointment.pipeline.ts` reads through `readBookingAttempt` (one
+  `getAll`: every key is the command's own) inside `ports.commit` and
+  plans its audit rows inside the same decide step
   (`AuditSystem.commitWrites`), as `WriteOp.create` entries of the one
   commit plan — they land with the act or not at all; a fact with no
   verified actor is logged after the commit (`logUnaudited`). The follow-up
