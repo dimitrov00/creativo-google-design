@@ -180,9 +180,10 @@ import {
  *   `booking.staff_edit_rejected` with the `errorCode` and
  *   `DecisionInputSystem.slotFacts` of the LAST snapshot (the target day's
  *   busy days, the stored visit's revision, the visit's own chairs the
- *   decision handed back, so they are never named) — captured in the impure read
- *   callback, never inside the pure `decide` (Law 4) — never in the error
- *   (OR-12).
+ *   decision handed back — on its own day only — so they are never named,
+ *   and on another day the block holding those minutes is) — captured in
+ *   the impure read callback, never inside the pure `decide` (Law 4) —
+ *   never in the error (OR-12).
  */
 
 /**
@@ -375,11 +376,24 @@ function revisionRead(snapshot: Snapshot | null): number | null {
     : snapshot.stored.revision;
 }
 
-/** The chairs the edit's decision was handed back — the stored visit's own, once loaded. */
+/**
+ * The chairs the edit's decision is handed back: the stored visit's own, on
+ * its OWN shop day — none once the fold has taken the visit to another day,
+ * where the same minutes are somebody else's (`MoveSystem.releaseOn`).
+ */
+function releaseOf(loaded: Loaded): readonly ChairTime[] {
+  return MoveSystem.releaseOn(
+    MoveSystem.release(loaded.stored),
+    loaded.stored.localDate,
+    loaded.draft.localDate,
+  );
+}
+
+/** The chairs the edit's decision was handed back ({@link releaseOf}), once loaded. */
 function releaseRead(snapshot: Snapshot | null): readonly ChairTime[] {
   return snapshot !== null &&
     snapshot.bookingReadSnapshot === BookingReadSnapshot.Loaded
-    ? MoveSystem.release(snapshot.stored)
+    ? releaseOf(snapshot)
     : [];
 }
 
@@ -938,7 +952,7 @@ function decideEdit(
       PlacementPolicy.staffPlacement(),
       cmd.acknowledgedOverlap,
     ),
-    MoveSystem.release(stored),
+    releaseOf(loaded),
     {
       now: ZonedTimeSystem.shopNow(nowUtcMs, zone),
       startUtcMs: loaded.startUtcMs,

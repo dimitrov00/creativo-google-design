@@ -954,7 +954,9 @@ export const AvailabilitySystem = {
    * blocks its own move — and before the padding, never after: the
    * turnaround around a NEIGHBOUR's span belongs to the neighbour and must
    * survive. Entries naming other barbers are ignored, so a whole visit's
-   * chair times can be passed for every barber.
+   * chair times can be passed for every barber. A chair names no day: it is
+   * read as minutes of THIS busy day, so the caller hands back a visit's
+   * chairs only on the visit's own shop day (`MoveSystem.releaseOn`).
    */
   paddedBusy(
     barberId: BarberId,

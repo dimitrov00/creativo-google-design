@@ -92,8 +92,9 @@ import { customerIdsFor } from './customer-records.pipeline';
  * `rescheduleAppointment` — a CLIENT moving their own visit (blueprint
  * §4.1). Not "cancel, then book": an appointment must not collide with
  * ITSELF, so its own chair time is handed back to the decision first
- * (`MovePlan.release`), and it keeps its identity — id, status, contact,
- * booking instant, arrival, bill, placement stamp.
+ * (`MovePlan.release` — on the visit's own shop day; a move to another day
+ * hands back nothing there), and it keeps its identity — id, status,
+ * contact, booking instant, arrival, bill, placement stamp.
  *
  * - **Outside:** the tenant policy.
  * - **In the transaction, stated explicitly:** the stored visit (the
@@ -133,9 +134,10 @@ import { customerIdsFor } from './customer-records.pipeline';
  *   `booking.move_rejected` with the `errorCode` and
  *   `DecisionInputSystem.slotFacts` of the LAST snapshot (the new day's
  *   busy days, the stored visit's revision, the chairs the plan handed
- *   back, so its own block is never named) — captured in the impure read
- *   callback, never inside the pure `decide` (Law 4) — never in the error
- *   (OR-12).
+ *   back — its own, on its own day only — so its own block is never named,
+ *   and on another day the block holding those minutes is) — captured in
+ *   the impure read callback, never inside the pure `decide` (Law 4) —
+ *   never in the error (OR-12).
  */
 
 /**

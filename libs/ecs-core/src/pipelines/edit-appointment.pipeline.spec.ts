@@ -633,6 +633,54 @@ describe('editAppointment — the shop moving its own book', () => {
     expect(acknowledged.ok).toBe(true);
   });
 
+  it('hands the visit’s own chairs back on its OWN day only — moved to another day, the minutes another visit holds there are the acknowledgeable OVERLAP', async () => {
+    const friday = localDate('2026-10-02');
+    const fridayKey = BusyKey.of(FIXTURE_IDS.barber, friday);
+    // Friday 10:00–10:30 is somebody else's visit: the very minutes the
+    // fixture visit holds on Thursday, with the same barber.
+    const taken = barberBusyDayFixture({
+      id: BarberBusyDayId.of(fridayKey),
+      localDate: friday,
+      blocks: [MinuteBlock.of(at(10), until(10, 30), BlockKind.Busy)],
+    });
+    const docs = [
+      ...catalogue(),
+      stored(visit()),
+      { path: [Collections.BarberBusy, fridayKey], body: bodyOf(taken) },
+    ];
+    const toFriday: BookingCall.EditCommand = {
+      editCommand: EditCommand.Move,
+      localDate: friday,
+      startMinutes: at(10),
+      seatIds: null,
+    };
+    const { store, tx, telemetry, run } = rig(docs);
+    const refused = await run(command({ commands: [toFriday] }));
+    expect(!refused.ok && refused.error).toMatchObject({
+      errorCode: StaffEditErrorCode.Overlaps,
+      barberId: FIXTURE_IDS.barber,
+      localDate: friday,
+      startMinutes: at(10),
+    });
+    expect(tx.plans).toEqual([]);
+    expect(store.get(PATH)).toMatchObject({ localDate: THURSDAY, revision: 1 });
+    // Nothing was handed back on Friday, so the block that refused is named.
+    expect(telemetry.lines.map((line) => line.fields)).toEqual([
+      {
+        errorCode: StaffEditErrorCode.Overlaps,
+        readBusyKeys: [fridayKey],
+        collidingStartMinutes: 600,
+        collidingEndMinutes: 630,
+        readRevision: 1,
+      },
+    ]);
+    // The desk may still seat two at once — knowingly.
+    const acknowledged = await rig(docs).run(
+      command({ commands: [toFriday], acknowledgedOverlap: true }),
+    );
+    expect(acknowledged.ok).toBe(true);
+  });
+
   it('logs what the refused edit read — the LAST snapshot, handed to `decide` frozen and refused alike (WS-4.2, DEP-18)', async () => {
     const taken = barberBusyDayFixture({
       id: BarberBusyDayId.of(THURSDAY_KEY),

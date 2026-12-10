@@ -78,7 +78,8 @@ export const DecisionInputSystem = {
    * (sorted); for a slot refusal, the taken span of the refused barber's
    * day that holds the refused sold start, once the chairs the decision
    * was handed back (`release` — exactly what `decide` got: `[]` for a new
-   * booking, the moved or edited visit's own chairs otherwise) are cut out
+   * booking and for a visit taken to another shop day, the moved or edited
+   * visit's own chairs on its own day) are cut out
    * (`null` / `null` when that day was not read, no taken span holds the
    * start, or there is no refusal); and the revision as given. Pure
    * (Law 3): local wall-clock minutes only (Law 7), inputs never written.

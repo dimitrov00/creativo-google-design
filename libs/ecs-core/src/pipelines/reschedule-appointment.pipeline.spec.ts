@@ -743,6 +743,107 @@ describe('rescheduleAppointment — the client moving their own visit', () => {
     });
   });
 
+  /*
+   * The chairs a visit holds are minutes of its OWN shop day. Moved to
+   * another day it hands nothing back there (`MoveSystem.releaseOn`): the
+   * same minutes with the same barber are whoever sits there. The fixture
+   * visit holds Thursday 10:00–10:30; every move below lands on Friday.
+   */
+  describe('on another shop day the visit hands no chair back', () => {
+    const friday = BusyKey.of(FIXTURE_IDS.barber, FRIDAY);
+    /** Friday's book: somebody else's visit in the chair for `blocks`. */
+    const fridayHolds = (...blocks: readonly MinuteBlock[]) => ({
+      path: [Collections.BarberBusy, friday],
+      body: bodyOf(
+        barberBusyDayFixture({
+          id: BarberBusyDayId.of(friday),
+          localDate: FRIDAY,
+          blocks,
+        }),
+      ),
+    });
+    const TEN = MinuteBlock.of(at(10), until(10, 30), BlockKind.Busy);
+
+    it('refuses the very minutes it held when another visit holds them there — and names that visit’s block', async () => {
+      const { store, tx, telemetry, run } = rig([
+        ...catalogue(),
+        stored(visit()),
+        fridayHolds(TEN),
+      ]);
+      const answer = await run(
+        command({ seats: [{ ...CART_SEAT, startMinutes: 600 }] }),
+      );
+      expect(answer).toEqual(
+        Result.err(
+          BookingError.slotUnavailable(FIXTURE_IDS.barber, FRIDAY, at(10), 0),
+        ),
+      );
+      expect(tx.plans).toEqual([]);
+      expect(store.get(PATH)).toMatchObject({
+        localDate: THURSDAY,
+        startMinutes: at(10),
+        revision: 1,
+      });
+      // Nothing was handed back on Friday, so the block that refused is named.
+      expect(telemetry.lines.map((line) => line.fields)).toEqual([
+        {
+          errorCode: BookingErrorCode.SlotUnavailable,
+          readBusyKeys: [friday],
+          collidingStartMinutes: 600,
+          collidingEndMinutes: 630,
+          readRevision: 1,
+        },
+      ]);
+    });
+
+    it('lands beside that visit on a chair the day leaves free — its block kept in the busy Set', async () => {
+      const { store, run } = rig([
+        ...catalogue(),
+        stored(visit()),
+        fridayHolds(TEN),
+      ]);
+      const answer = await run(command());
+      expect(answer.ok).toBe(true);
+      expect(store.get(PATH)).toMatchObject({
+        localDate: FRIDAY,
+        startMinutes: at(11),
+        revision: 2,
+      });
+      expect(
+        store.get(`${Collections.BarberBusy}/${friday}`)?.['blocks'],
+      ).toEqual([TEN, MinuteBlock.of(at(11), until(11, 30), BlockKind.Busy)]);
+    });
+
+    it('refuses a carried seat the move would put on a taken chair there (barber_unavailable)', async () => {
+      // The son sits straight after the booker, with the same barber: moved
+      // to Friday 10:00 he lands on 10:30–11:00, which another visit holds.
+      const son = seatFixture({
+        seatId: COMPANION_SEAT,
+        startMinutes: at(10, 30),
+        occupant: SeatOccupant.account(
+          COMPANION,
+          CustomerId.forUser(COMPANION, fixtureHash),
+          SubjectRelationship.Companion,
+        ),
+      });
+      const { store, tx, run } = rig([
+        ...catalogue(),
+        stored(visit({ seats: [seatFixture(), son] })),
+        fridayHolds(MinuteBlock.of(at(10, 30), until(11), BlockKind.Busy)),
+      ]);
+      const answer = await run(
+        command({ seats: [{ ...CART_SEAT, startMinutes: 600 }] }),
+      );
+      expect(!answer.ok && answer.error).toEqual({
+        errorCode: MoveErrorCode.CarriedSeatUnplaceable,
+        refusal: CarriedSeatRefusal.BarberUnavailable,
+        seatIds: [COMPANION_SEAT],
+      });
+      expect(tx.plans).toEqual([]);
+      expect(store.get(PATH)).toMatchObject({ localDate: THURSDAY });
+    });
+  });
+
   it('logs what the refused move read — the LAST snapshot, handed to `decide` frozen and refused alike (WS-4.2, DEP-18)', async () => {
     const friday = BusyKey.of(FIXTURE_IDS.barber, FRIDAY);
     const taken = barberBusyDayFixture({

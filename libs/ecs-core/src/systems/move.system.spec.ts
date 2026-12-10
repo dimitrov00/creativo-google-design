@@ -1009,9 +1009,23 @@ describe('MoveSystem.plan — the self and guest seats behave as before', () => 
     );
   });
 
-  it('hands back every chair the visit holds before it is placed again', () => {
+  it('hands back every chair the visit holds before it is placed again — on its own shop day', () => {
     const planned = unwrapOk(plan(party(), [cartSeat(at(14))]));
     expect(planned.release).toEqual(MoveSystem.release(party()));
+    expect(planned.release).toHaveLength(2);
+  });
+
+  it('hands back NOTHING when the move lands on another shop day — those minutes are somebody else’s there', () => {
+    // The chairs are minutes of the visit's own day (2026-09-28): on the
+    // 29th the same minutes with the same barbers are whoever sits there.
+    const planned = unwrapOk(
+      plan(party(), [cartSeat(at(14))], CENTER, localDate('2026-09-29')),
+    );
+    expect(planned.release).toEqual([]);
+    // The plan is otherwise the same one: the cart re-keyed, the son carried.
+    expect(planned.cart).toHaveLength(1);
+    expect(planned.carried).toHaveLength(1);
+    expect(planned.unchanged).toBe(false);
   });
 });
 
