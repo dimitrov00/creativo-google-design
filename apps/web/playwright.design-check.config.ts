@@ -48,6 +48,7 @@ function stepsOf(given: DesignCheckInputs): DesignCheckRun['steps'] {
   } catch (error) {
     throw new Error(
       `DESIGN_CHECK_STEPS: cannot read ${file}: ${error instanceof Error ? error.message : String(error)}`,
+      { cause: error },
     );
   }
   try {
@@ -55,6 +56,7 @@ function stepsOf(given: DesignCheckInputs): DesignCheckRun['steps'] {
   } catch (error) {
     throw new Error(
       `DESIGN_CHECK_STEPS (${given.steps.file}): ${error instanceof Error ? error.message : String(error)}`,
+      { cause: error },
     );
   }
 }

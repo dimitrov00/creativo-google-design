@@ -8,8 +8,8 @@ import {
   it,
   vi,
 } from 'vitest';
-import admin from 'firebase-admin';
-import type { Firestore } from 'firebase-admin/firestore';
+import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
+import { type Firestore, getFirestore } from 'firebase-admin/firestore';
 import { logger } from 'firebase-functions';
 import {
   Actor,
@@ -377,15 +377,15 @@ describe('exportClientData (emulator)', () => {
 
   beforeAll(() => {
     const app =
-      admin.apps.find((a) => a?.name === PROJECT_ID) ??
-      admin.initializeApp({ projectId: PROJECT_ID }, PROJECT_ID);
-    db = app.firestore();
+      getApps().find((a) => a.name === PROJECT_ID) ??
+      initializeApp({ projectId: PROJECT_ID }, PROJECT_ID);
+    db = getFirestore(app);
     seam.db = db;
   });
 
   afterAll(async () => {
     seam.db = null;
-    await Promise.all(admin.apps.map((app) => app?.delete()));
+    await Promise.all(getApps().map((app) => deleteApp(app)));
   });
 
   afterEach(() => {

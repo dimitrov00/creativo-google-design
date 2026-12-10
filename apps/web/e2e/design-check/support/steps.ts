@@ -181,6 +181,7 @@ export function parseSteps(text: string): Step[] {
   } catch (error) {
     throw new Error(
       `not JSON: ${error instanceof Error ? error.message : String(error)}`,
+      { cause: error },
     );
   }
   if (!Array.isArray(parsed)) {
@@ -197,6 +198,7 @@ export function parseSteps(text: string): Step[] {
     } catch (error) {
       throw new Error(
         `step ${index + 1}: ${error instanceof Error ? error.message : String(error)}`,
+        { cause: error },
       );
     }
   });

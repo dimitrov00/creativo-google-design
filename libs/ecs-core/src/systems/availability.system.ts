@@ -475,7 +475,7 @@ function search(
   /** Index into `options` by envelope start — only when deduping. */
   const byStart = new Map<number, number>();
   let nodesVisited = 0;
-  let exhausted = false;
+  let exhausted: boolean;
   /** The walk stops here: the whole budget, or a start's share of it. */
   let nodeLimit = nodeBudget;
   let halted = false;

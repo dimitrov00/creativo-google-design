@@ -1,6 +1,10 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import admin from 'firebase-admin';
-import { FieldValue, type Firestore } from 'firebase-admin/firestore';
+import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
+import {
+  FieldValue,
+  type Firestore,
+  getFirestore,
+} from 'firebase-admin/firestore';
 import {
   Actor,
   AuditAction,
@@ -285,13 +289,13 @@ describe('client stats projection (emulator)', () => {
 
   beforeAll(() => {
     const app =
-      admin.apps.find((a) => a?.name === PROJECT_ID) ??
-      admin.initializeApp({ projectId: PROJECT_ID }, PROJECT_ID);
-    db = app.firestore();
+      getApps().find((a) => a.name === PROJECT_ID) ??
+      initializeApp({ projectId: PROJECT_ID }, PROJECT_ID);
+    db = getFirestore(app);
   });
 
   afterAll(async () => {
-    await Promise.all(admin.apps.map((app) => app?.delete()));
+    await Promise.all(getApps().map((app) => deleteApp(app)));
   });
 
   beforeEach(async () => {

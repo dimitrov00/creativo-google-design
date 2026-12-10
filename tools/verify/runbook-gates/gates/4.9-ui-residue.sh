@@ -91,9 +91,9 @@ for probe in 'shared-visits|libs/features/shared/visits|src/lib' 'controls|libs/
   project="${probe%%|*}"; rest="${probe#*|}"; dir="${rest%%|*}"; sub="${rest#*|}"
   canary="$dir/$sub/__canary__.ts"
   printf '%s\n' "$CANARY49" > "$canary"
-  # The executor joins `outputFile` onto the workspace root: a root-relative path in the ignored tmp/.
+  # The executor joins `output-file` onto the workspace root: a root-relative path in the ignored tmp/.
   report="tmp/ui-residue-canary-$project.json"; mkdir -p tmp; rm -f "$report"
-  pnpm nx lint "$project" --skip-nx-cache --outputStyle=static --format=json --outputFile="$report" >/dev/null 2>&1
+  pnpm nx lint "$project" --skip-nx-cache --output-style=static --format=json --output-file="$report" >/dev/null 2>&1
   viaNx=$(node -e '
     const fs = require("fs"); const [report, ids] = process.argv.slice(1);
     const results = fs.existsSync(report) ? JSON.parse(fs.readFileSync(report, "utf8")) : [];

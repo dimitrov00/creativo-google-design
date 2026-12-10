@@ -227,7 +227,7 @@ export function scan(root, knownKeys, dirs = SCAN_DIRS) {
   const usages = [];
   for (const dir of dirs) {
     const base = join(root, dir);
-    let files = [];
+    let files;
     try {
       files = walk(base);
     } catch {

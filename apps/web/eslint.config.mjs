@@ -10,7 +10,10 @@ export default [
     // config (the trap the last comment below records).
     ignores: ['**/e2e/design-check/__fixtures__/**'],
   },
-  playwrightPlugin.configs['flat/recommended'],
+  {
+    ...playwrightPlugin.configs['flat/recommended'],
+    files: ['**/e2e/**/*.{ts,js}'],
+  },
   ...nx.configs['flat/angular'],
   ...nx.configs['flat/angular-template'],
   ...baseConfig,

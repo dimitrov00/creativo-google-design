@@ -21,7 +21,7 @@
       "node tools/flags/write-functions-env.mjs",
       "node tools/verify/preflight/preflight.mjs --scope functions --project $GCLOUD_PROJECT"
     ],
-    "runtime": "nodejs22"
+    "runtime": "nodejs24"
   },
   "hosting": [
     {

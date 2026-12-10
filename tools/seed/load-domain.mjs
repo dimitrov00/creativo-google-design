@@ -165,7 +165,7 @@ export async function loadSeedDomain() {
     bundle: true,
     platform: 'node',
     format: 'esm',
-    target: 'node22',
+    target: 'node24',
     tsconfig: join(WORKSPACE_ROOT, 'tsconfig.base.json'),
     write: false,
     logLevel: 'error',

@@ -1,6 +1,10 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import admin from 'firebase-admin';
-import { type Firestore, Timestamp } from 'firebase-admin/firestore';
+import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
+import {
+  type Firestore,
+  Timestamp,
+  getFirestore,
+} from 'firebase-admin/firestore';
 import {
   AuditAction,
   AuthDeployment,
@@ -80,13 +84,13 @@ describe('requestOtp (emulator)', () => {
 
   beforeAll(() => {
     const app =
-      admin.apps.find((a) => a?.name === PROJECT_ID) ??
-      admin.initializeApp({ projectId: PROJECT_ID }, PROJECT_ID);
-    db = app.firestore();
+      getApps().find((a) => a.name === PROJECT_ID) ??
+      initializeApp({ projectId: PROJECT_ID }, PROJECT_ID);
+    db = getFirestore(app);
   });
 
   afterAll(async () => {
-    await Promise.all(admin.apps.map((app) => app?.delete()));
+    await Promise.all(getApps().map((app) => deleteApp(app)));
   });
 
   beforeEach(async () => {

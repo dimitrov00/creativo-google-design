@@ -2443,7 +2443,7 @@ describe('main.ts — the composition root', () => {
             failureCode: 'data-loss',
           }),
         );
-        expect(seam.firestorePorts).toHaveBeenCalled();
+        expect(seam.built).toHaveLength(1);
         expect(
           vi
             .mocked(logger.error)

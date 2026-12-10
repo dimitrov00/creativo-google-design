@@ -976,7 +976,7 @@ export function loadWorkspace(root) {
     }
   };
   for (const folder of SCANNED_ROOTS) walk(join(root, folder));
-  let tsconfigBase = null;
+  let tsconfigBase;
   try {
     tsconfigBase = {
       path: 'tsconfig.base.json',
