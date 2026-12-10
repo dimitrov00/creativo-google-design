@@ -262,7 +262,9 @@ if (voucher.voucherStatus === VoucherStatus.Active) {
 
 /* ── The two plain archetypes ───────────────────────────────────────────── */
 
+export const noteNotNever: IsNever<AppointmentNote> = false;
 export const noteFlat: EveryVariantFlat<AppointmentNote> = true;
+export const photoNotNever: IsNever<AppointmentPhoto> = false;
 export const photoFlat: EveryVariantFlat<AppointmentPhoto> = true;
 declare const photo: AppointmentPhoto;
 void photo.clientCustomerId;

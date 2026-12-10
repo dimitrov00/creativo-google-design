@@ -8,6 +8,8 @@ import {
 import {
   ECS_ADAPTER_RESTRICTIONS,
   ECS_ALL_SUFFIXES,
+  ECS_BRAND_CAST_FILES,
+  ECS_BRAND_CAST_RESTRICTIONS,
   ECS_DATA_RESTRICTIONS,
   ECS_DATE_RESTRICTIONS,
   ECS_ENTITY_RESTRICTIONS,
@@ -30,6 +32,7 @@ import {
   UI_RAW_BRAND_FIELD_SUFFIXES,
   UI_RAW_PRIMITIVE_FILES,
   UI_RAW_PRIMITIVE_RESTRICTIONS,
+  ecsBrandCastBlock,
   ecsProjectBlocks,
   ecsRootEveryFileBlocks,
   ecsSyntaxBlocks,
@@ -248,6 +251,26 @@ const CASES = {
   ],
   'TSTypeAssertion > TSUnionType > TSTypeReference[typeName.name=/^(CustomerId|UserId)$/]':
     [`const u = <UserId | null>raw;`],
+  // L7 widened — no raw cast to any other branded primitive (Law 7.4)
+  [ECS_BRAND_CAST_RESTRICTIONS[0].selector]: [
+    `const d = '2026-01-01' as LocalDate;`,
+    `const m = 540 as MinuteOfDay;`,
+    `const p = 1000 as PriceCents;`,
+    `const a = 'a' as AppointmentId;`,
+  ],
+  [ECS_BRAND_CAST_RESTRICTIONS[1].selector]: [
+    `const d = raw as LocalDate | null;`,
+  ],
+  [ECS_BRAND_CAST_RESTRICTIONS[2].selector]: [
+    `const ds = raws as LocalDate[];`,
+  ],
+  [ECS_BRAND_CAST_RESTRICTIONS[3].selector]: [
+    `const bs = raws as readonly BarberId[];`,
+  ],
+  [ECS_BRAND_CAST_RESTRICTIONS[4].selector]: [`const d = <LocalDate>raw;`],
+  [ECS_BRAND_CAST_RESTRICTIONS[5].selector]: [
+    `const d = <LocalDate | null>raw;`,
+  ],
 };
 
 /**
@@ -290,6 +313,16 @@ const VALID_CASES = {
     'function isUnit(n: number): boolean { return n === 1; } export const Unit = { isUnit, of: (n: number) => n } as const; export type Unit = number; export namespace Unit { export type Whole = number; }',
   [UI_RAW_PRIMITIVE_RESTRICTIONS[0].selector]:
     'interface V { readonly barberId: BarberId; readonly startUtcMs: UtcEpochMs | null; readonly today: LocalDate; readonly id: string; readonly label: string; readonly nextId: () => string }',
+  [ECS_BRAND_CAST_RESTRICTIONS[0].selector]:
+    'const b = ids[i] as BarberId; const d = LocalDate.parse(raw);',
+  [ECS_BRAND_CAST_RESTRICTIONS[1].selector]:
+    'const d = dates[i] as LocalDate | null;',
+  [ECS_BRAND_CAST_RESTRICTIONS[2].selector]:
+    'const xs = pools[i] as BarberId[];',
+  [ECS_BRAND_CAST_RESTRICTIONS[3].selector]:
+    'const xs = pools[i] as readonly BarberId[];',
+  [ECS_BRAND_CAST_RESTRICTIONS[4].selector]: 'const d = LocalDate.parse(raw);',
+  [ECS_BRAND_CAST_RESTRICTIONS[5].selector]: 'const d = LocalDate.parse(raw);',
 };
 
 const ARRAYS = {
@@ -300,6 +333,7 @@ const ARRAYS = {
   ECS_DATE_RESTRICTIONS,
   ECS_THROW: [ECS_THROW_RESTRICTION],
   ECS_ID_CAST_RESTRICTIONS,
+  ECS_BRAND_CAST_RESTRICTIONS,
   ECS_SYSTEM_RESTRICTIONS,
   ECS_ZONED_TIME_RESTRICTIONS,
   ECS_DATA_RESTRICTIONS,
@@ -347,6 +381,7 @@ describe('ecs syntax restrictions — one case per selector', () => {
       ...ECS_DATE_RESTRICTIONS,
       ECS_THROW_RESTRICTION,
       ...ECS_ID_CAST_RESTRICTIONS,
+      ...ECS_BRAND_CAST_RESTRICTIONS,
       ...UI_RAW_PRIMITIVE_RESTRICTIONS,
       ECS_DATA_RESTRICTIONS.find((restriction) =>
         restriction.selector.startsWith(':matches(ExportNamedDeclaration'),
@@ -541,7 +576,7 @@ describe('systems (ECS_SYSTEM_RESTRICTIONS)', () => {
     expect(await lint(intl, system)).toEqual([ECS_INTL_RESTRICTION.message]);
     expect(ECS_ZONED_TIME_RESTRICTIONS).not.toContain(ECS_INTL_RESTRICTION);
     expect(ECS_ZONED_TIME_RESTRICTIONS).toHaveLength(
-      ECS_SYSTEM_RESTRICTIONS.length - 1,
+      ECS_SYSTEM_RESTRICTIONS.length - 1 - ECS_BRAND_CAST_RESTRICTIONS.length,
     );
     // The clock guard and L4 (no `Date` in the core) both hold here.
     expect(await lint('const t = Date.now();', zoned)).toHaveLength(2);
@@ -1154,8 +1189,73 @@ describe('the features/UI raw-brand guard (pass D, D-13.1)', () => {
       'error',
       ...ICON_SYNTAX_RESTRICTIONS,
       ...ECS_ID_CAST_RESTRICTIONS,
+      ...ECS_BRAND_CAST_RESTRICTIONS,
       ...UI_RAW_PRIMITIVE_RESTRICTIONS,
     ]);
+  });
+
+  it('ECS_BRAND_CAST_RESTRICTIONS refuses a raw cast to any brand but lets an indexed read narrow', async () => {
+    const restrictions = [...ECS_BRAND_CAST_RESTRICTIONS];
+    for (const code of [
+      "const d = '2026-01-01' as LocalDate;",
+      'const m = 540 as MinuteOfDay;',
+      'const p = 1000 as PriceCents;',
+      "const a = 'a' as AppointmentId;",
+      'const d = obj.date as LocalDate;',
+      'const d = <LocalDate>raw;',
+      'const ids = raw as readonly BarberId[];',
+      'const t = raw as UtcEpochMs | null;',
+    ]) {
+      expect(await lint(code, restrictions), code).toHaveLength(1);
+    }
+    for (const code of [
+      'const id = ids[i] as BarberId;',
+      'const day = days[i] as LocalDate;',
+      'export const C = { f(d: LocalDate, ids: readonly BarberId[]) { return d; } } as const;',
+      'const u = raw as UserId;',
+      'const n = raw as number;',
+    ]) {
+      expect(await lint(code, restrictions), code).toEqual([]);
+    }
+  });
+
+  it('ECS_BRAND_CAST_RESTRICTIONS sits on every suffix that is not a brand constructor', () => {
+    for (const list of [
+      ECS_SYSTEM_RESTRICTIONS,
+      ECS_DATA_RESTRICTIONS,
+      ECS_ENTITY_RESTRICTIONS,
+      ECS_PIPELINE_RESTRICTIONS,
+      ECS_PORT_RESTRICTIONS,
+      ECS_ADAPTER_RESTRICTIONS,
+    ]) {
+      expect(list).toEqual(expect.arrayContaining(ECS_BRAND_CAST_RESTRICTIONS));
+    }
+    // `*.primitive.ts` and `zoned-time.system.ts` MINT brands.
+    for (const list of [
+      ECS_PRIMITIVE_RESTRICTIONS,
+      ECS_ZONED_TIME_RESTRICTIONS,
+    ]) {
+      for (const restriction of ECS_BRAND_CAST_RESTRICTIONS) {
+        expect(list).not.toContain(restriction);
+      }
+    }
+  });
+
+  it('ecsBrandCastBlock guards the web, the functions and the adapters, restating the every-file guards', () => {
+    const ignores = ['**/*.spec.ts'];
+    const block = ecsBrandCastBlock({ basePath: WORKSPACE_ROOT, ignores });
+    expect(block.basePath).toBe(WORKSPACE_ROOT);
+    expect(block.files).toEqual(ECS_BRAND_CAST_FILES);
+    expect(block.ignores).toBe(ignores);
+    expect(block.rules['no-restricted-syntax']).toEqual([
+      'error',
+      ...ICON_SYNTAX_RESTRICTIONS,
+      ...ECS_ID_CAST_RESTRICTIONS,
+      ...ECS_BRAND_CAST_RESTRICTIONS,
+    ]);
+    expect(() => ecsBrandCastBlock({ basePath: 'apps', ignores: [] })).toThrow(
+      /absolute workspace root/,
+    );
   });
 
   it('uiRawPrimitiveBlock refuses a relative base path (silent under one ESLint base)', () => {
@@ -1178,6 +1278,7 @@ describe('the features/UI raw-brand guard (pass D, D-13.1)', () => {
       2,
       ...ICON_SYNTAX_RESTRICTIONS,
       ...ECS_ID_CAST_RESTRICTIONS,
+      ...ECS_BRAND_CAST_RESTRICTIONS,
       ...UI_RAW_PRIMITIVE_RESTRICTIONS,
     ];
     for (const file of [

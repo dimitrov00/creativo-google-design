@@ -7,6 +7,7 @@ import {
   MinuteCount,
   PriceCents,
   UtcEpochMs,
+  defect,
   type AppointmentId,
   type BarberId,
   type ServiceId,
@@ -71,7 +72,10 @@ type ServiceTotals = {
 };
 
 function minutes(raw: number): MinuteCount {
-  return raw as MinuteCount;
+  const parsed = MinuteCount.of(raw);
+  return parsed.ok
+    ? parsed.value
+    : defect(`a minute count is a whole number ≥ 0, got ${raw}`);
 }
 
 /** The service rows, sorted by service id so a sum is spelt one way. */
@@ -117,10 +121,7 @@ function addBuckets(
   const out: MinuteCount[] = [];
   for (let h = 0; h < HourOfDay.PER_DAY; h++) {
     out.push(
-      MinuteCount.add(
-        (a[h] ?? MinuteCount.ZERO) as MinuteCount,
-        (b[h] ?? MinuteCount.ZERO) as MinuteCount,
-      ),
+      MinuteCount.add(a[h] ?? MinuteCount.ZERO, b[h] ?? MinuteCount.ZERO),
     );
   }
   return out;

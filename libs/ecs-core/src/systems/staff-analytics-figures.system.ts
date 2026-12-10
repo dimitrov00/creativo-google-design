@@ -4,6 +4,7 @@ import {
   LocalDate,
   MinuteCount,
   PriceCents,
+  defect,
   type AppointmentId,
   type BarberId,
   type LocationId,
@@ -437,7 +438,10 @@ export function rateOf(count: number, base: number): number | null {
 }
 
 export function minutes(raw: number): MinuteCount {
-  return raw as MinuteCount;
+  const parsed = MinuteCount.of(raw);
+  return parsed.ok
+    ? parsed.value
+    : defect(`a minute count is a whole number ≥ 0, got ${raw}`);
 }
 
 /** A seat's end on the shop's clock, in minutes of the day. */

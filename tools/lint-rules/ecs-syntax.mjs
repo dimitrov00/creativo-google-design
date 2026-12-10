@@ -363,6 +363,55 @@ export const ECS_ID_CAST_RESTRICTIONS = [
   },
 ];
 
+/**
+ * L7, widened (Law 7.4): the rest of the branded primitives — coordinates,
+ * money, instants, durations, keys and every `*Id` — are minted only by their
+ * companion's smart constructor (`.of` / `.parse`), never with `as`. Every
+ * brand of `libs/ecs-core/src/primitives/*.primitive.ts` is named here, plus
+ * any `*Id`; `UserId` / `CustomerId` stay with `ECS_ID_CAST_RESTRICTIONS` (they
+ * hold even for an indexed read). A cast of an INDEXED read (`ids[i] as BarberId`)
+ * only narrows what `noUncheckedIndexedAccess` widened and is allowed, as is a
+ * parameter annotation inside a companion (`{ f(d: LocalDate) {} } as const`),
+ * which is no assertion's child. `*.primitive.ts` files (where brands are
+ * minted) and `zoned-time.system.ts` (the one `TimeZone` constructor, F-2)
+ * restate their lists without it.
+ */
+const BRAND_CAST_MESSAGE =
+  'No cast to a branded primitive (Law 7.4): construct it through its companion (`.of` / `.parse`), never with `as`.';
+const BRAND_ASSERTION_MESSAGE =
+  'No `<Brand>` assertion to a branded primitive (Law 7.4): construct it through its companion (`.of` / `.parse`).';
+const BRAND_TYPE =
+  'TSTypeReference[typeName.name=/^(?!(CustomerId|UserId)$)(LocalDate|MinuteOfDay|EndMinute|TrackMinute|DurationMinutes|MinuteCount|MinuteDelta|HourCount|UtcEpochMs|EpochSeconds|SubsecondNanos|PriceCents|Currency|TimeZone|Latitude|Longitude|BusyKey|PersonKey|RedirectPath|MonthKey|AnalyticsGoalKey|GuestKey|SeatKeyText|DraftPersonKey|[A-Z][A-Za-z0-9]*Id)$/]';
+const NOT_INDEXED_AS =
+  'TSAsExpression:not([expression.type="MemberExpression"][expression.computed=true])';
+
+export const ECS_BRAND_CAST_RESTRICTIONS = [
+  {
+    selector: `${NOT_INDEXED_AS} > ${BRAND_TYPE}`,
+    message: BRAND_CAST_MESSAGE,
+  },
+  {
+    selector: `${NOT_INDEXED_AS} > TSUnionType > ${BRAND_TYPE}`,
+    message: BRAND_CAST_MESSAGE,
+  },
+  {
+    selector: `${NOT_INDEXED_AS} > TSArrayType > ${BRAND_TYPE}`,
+    message: BRAND_CAST_MESSAGE,
+  },
+  {
+    selector: `${NOT_INDEXED_AS} > TSTypeOperator > TSArrayType > ${BRAND_TYPE}`,
+    message: BRAND_CAST_MESSAGE,
+  },
+  {
+    selector: `TSTypeAssertion > ${BRAND_TYPE}`,
+    message: BRAND_ASSERTION_MESSAGE,
+  },
+  {
+    selector: `TSTypeAssertion > TSUnionType > ${BRAND_TYPE}`,
+    message: BRAND_ASSERTION_MESSAGE,
+  },
+];
+
 // ── per-suffix arrays ────────────────────────────────────────────────────
 
 /**
@@ -447,11 +496,18 @@ export const ECS_SYSTEM_RESTRICTIONS = [
   ...ECS_DATE_RESTRICTIONS,
   ECS_THROW_RESTRICTION,
   ...ECS_ID_CAST_RESTRICTIONS,
+  ...ECS_BRAND_CAST_RESTRICTIONS,
 ];
 
-/** `ECS_SYSTEM_RESTRICTIONS` minus the `Intl` ban — `zoned-time.system.ts` only. */
+/**
+ * `ECS_SYSTEM_RESTRICTIONS` minus the `Intl` ban and the brand-cast ban —
+ * `zoned-time.system.ts` only: it is the one smart constructor of `TimeZone`
+ * (decision F-2), so it casts the zone it has accepted.
+ */
 export const ECS_ZONED_TIME_RESTRICTIONS = ECS_SYSTEM_RESTRICTIONS.filter(
-  (restriction) => restriction !== ECS_INTL_RESTRICTION,
+  (restriction) =>
+    restriction !== ECS_INTL_RESTRICTION &&
+    !ECS_BRAND_CAST_RESTRICTIONS.includes(restriction),
 );
 
 /** The flatten-pass guards of a data or entity file (Laws 6 and 7). */
@@ -462,6 +518,7 @@ const FLAT_DATA_GUARDS = [
   ...ECS_DATE_RESTRICTIONS,
   ECS_THROW_RESTRICTION,
   ...ECS_ID_CAST_RESTRICTIONS,
+  ...ECS_BRAND_CAST_RESTRICTIONS,
 ];
 
 /** Laws 1, 6 and 7: `*.data.ts`. */
@@ -506,6 +563,7 @@ export const ECS_PIPELINE_RESTRICTIONS = [
   ...IO_OPTIONAL_PROPERTY_GUARD,
   ...CLASS_GUARD,
   ...ECS_ID_CAST_RESTRICTIONS,
+  ...ECS_BRAND_CAST_RESTRICTIONS,
 ];
 
 /** Laws 4, 6 and 7: `*.port.ts` — plain function types, no classes, no shape toggles. */
@@ -516,12 +574,14 @@ export const ECS_PORT_RESTRICTIONS = [
   ...ECS_RAW_PRIMITIVE_RESTRICTIONS,
   ...ECS_DATE_RESTRICTIONS,
   ...ECS_ID_CAST_RESTRICTIONS,
+  ...ECS_BRAND_CAST_RESTRICTIONS,
 ];
 
 /** Law 4: `*.adapter.ts` — a function returning the port, never a class. */
 export const ECS_ADAPTER_RESTRICTIONS = [
   ...CLASS_GUARD,
   ...ECS_ID_CAST_RESTRICTIONS,
+  ...ECS_BRAND_CAST_RESTRICTIONS,
 ];
 
 /**
@@ -742,7 +802,43 @@ export function uiRawPrimitiveBlock({ basePath, ignores }) {
         'error',
         ...ICON_SYNTAX_RESTRICTIONS,
         ...ECS_ID_CAST_RESTRICTIONS,
+        ...ECS_BRAND_CAST_RESTRICTIONS,
         ...UI_RAW_PRIMITIVE_RESTRICTIONS,
+      ],
+    },
+  };
+}
+
+/**
+ * The brand-cast half for the production code the suffix blocks do not reach
+ * (Law 7.4): the web app, the functions and the infrastructure adapters'
+ * non-suffix files. Same shape and the same `basePath` / `ignores` contract
+ * as `uiRawPrimitiveBlock` (libs/features and libs/ui carry the guard
+ * there); it restates the every-file icon and `UserId`/`CustomerId` guards
+ * because `no-restricted-syntax` options replace, never merge.
+ */
+export const ECS_BRAND_CAST_FILES = [
+  'apps/web/src/**/*.ts',
+  'apps/functions/src/**/*.ts',
+  'libs/infrastructure/**/*.ts',
+];
+
+export function ecsBrandCastBlock({ basePath, ignores }) {
+  if (typeof basePath !== 'string' || !isAbsolute(basePath)) {
+    throw new Error(
+      `ecsBrandCastBlock needs the absolute workspace root, got ${basePath}`,
+    );
+  }
+  return {
+    basePath,
+    files: ECS_BRAND_CAST_FILES,
+    ignores,
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...ICON_SYNTAX_RESTRICTIONS,
+        ...ECS_ID_CAST_RESTRICTIONS,
+        ...ECS_BRAND_CAST_RESTRICTIONS,
       ],
     },
   };

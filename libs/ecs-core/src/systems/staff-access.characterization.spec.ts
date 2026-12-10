@@ -42,9 +42,12 @@ import { StaffAnalyticsSystem } from './staff-analytics.system';
  * 9. analytics, a location named      A · R
  */
 const BEFORE = JSON.parse(
-  // eslint-disable-next-line security/detect-non-literal-fs-filename -- a fixed path to the frozen table beside this spec.
+  // eslint-disable-next-line security/detect-non-literal-fs-filename -- a fixed path to the frozen table in testing/fixtures.
   readFileSync(
-    resolve(__dirname, './staff-access.characterization.json'),
+    resolve(
+      __dirname,
+      '../testing/fixtures/staff-access.characterization.json',
+    ),
     'utf8',
   ),
 ) as Readonly<Record<string, string>>;

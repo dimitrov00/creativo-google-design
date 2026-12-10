@@ -1,4 +1,5 @@
-import type { MinuteOfDay } from './minute-of-day.primitive';
+import { defect } from './defect';
+import { MinuteOfDay } from './minute-of-day.primitive';
 
 /** Minutes in an hour — the bucket's width. */
 const MINUTES_PER_HOUR = 60;
@@ -44,6 +45,9 @@ export const HourOfDay = {
 
   /** The first minute of the hour, `h × 60` — where its bucket `[h:00, h+1:00)` starts. */
   startMinute(hour: HourOfDay): MinuteOfDay {
-    return (hour * MINUTES_PER_HOUR) as MinuteOfDay;
+    const parsed = MinuteOfDay.of(hour * MINUTES_PER_HOUR);
+    return parsed.ok
+      ? parsed.value
+      : defect(`hour ${hour} start minute out of range`);
   },
 } as const;
