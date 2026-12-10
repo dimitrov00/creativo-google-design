@@ -84,8 +84,8 @@ describe('uiReorderList', () => {
     a.dispatchEvent(pointer('pointermove', 80));
     const [first, second, third] = items();
     expect(first?.hasAttribute('data-reorder-lifted')).toBe(true);
-    expect(first?.style.translate).toBe('0 60px');
-    expect(second?.style.translate).toBe('0 -50px');
+    expect(first?.style.translate).toBe('0px 60px');
+    expect(second?.style.translate).toBe('0px -50px');
     expect(third?.style.translate).toBe('');
     a.dispatchEvent(pointer('pointerup', 80));
     fixture.detectChanges();
@@ -98,7 +98,7 @@ describe('uiReorderList', () => {
     const a = handle('a');
     a.dispatchEvent(pointer('pointerdown', 20));
     a.dispatchEvent(pointer('pointermove', 900));
-    expect(items()[0]?.style.translate).toBe('0 100px');
+    expect(items()[0]?.style.translate).toBe('0px 100px');
     a.dispatchEvent(pointer('pointerup', 900));
     expect(fixture.componentInstance.moves).toEqual([{ from: 0, to: 2 }]);
   });

@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import admin from 'firebase-admin';
-import type { Auth } from 'firebase-admin/auth';
-import type { DocumentReference, Firestore } from 'firebase-admin/firestore';
+import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
+import { type Auth, getAuth } from 'firebase-admin/auth';
+import { type DocumentReference, type Firestore, getFirestore } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 import {
   AccountLifecycle,
@@ -151,18 +151,18 @@ describe('setRoles (emulator)', () => {
 
   beforeAll(() => {
     const app =
-      admin.apps.find((a) => a?.name === PROJECT_ID) ??
-      admin.initializeApp(
+      getApps().find((a) => a.name === PROJECT_ID) ??
+      initializeApp(
         { projectId: PROJECT_ID, storageBucket: BUCKET },
         PROJECT_ID,
       );
-    db = app.firestore();
-    auth = app.auth();
+    db = getFirestore(app);
+    auth = getAuth(app);
     bucket = getStorage(app).bucket(BUCKET);
   });
 
   afterAll(async () => {
-    await Promise.all(admin.apps.map((app) => app?.delete()));
+    await Promise.all(getApps().map((app) => deleteApp(app)));
   });
 
   beforeEach(async () => {
@@ -334,9 +334,10 @@ describe('setRoles (emulator)', () => {
     // its default project (firebase-tools `getProjectIdByApiKey`), so this
     // proof runs there, through the SAME revoke adapter the callable wires,
     // on an account of its own.
-    const sessions =
-      admin.apps.find((a) => a?.name === REST_APP)?.auth() ??
-      admin.initializeApp({ projectId: REST_PROJECT_ID }, REST_APP).auth();
+    const sessionsApp =
+      getApps().find((a) => a.name === REST_APP) ??
+      initializeApp({ projectId: REST_PROJECT_ID }, REST_APP);
+    const sessions = getAuth(sessionsApp);
     await sessions.deleteUser(SESSION_USER).catch(() => undefined);
     const signedIn = await identityToolkit('accounts:signInWithCustomToken', {
       token: await sessions.createCustomToken(SESSION_USER),

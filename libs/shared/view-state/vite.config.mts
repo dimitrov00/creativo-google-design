@@ -8,7 +8,7 @@ export default defineConfig(() => ({
   },
   root: import.meta.dirname,
   cacheDir: '../../../node_modules/.vite/libs/shared/view-state',
-  plugins: [angular()],
+  plugins: [angular({ tsconfig: 'tsconfig.spec.json' })],
   test: {
     name: 'view-state',
     watch: false,

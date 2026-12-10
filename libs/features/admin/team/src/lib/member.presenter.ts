@@ -191,7 +191,7 @@ function setupRow(
   if (label === undefined) return null;
   if (item === StaffSetupItem.Shops && !input.multiShop) return null;
   let value: string;
-  let memberEditor: MemberEditor | null = null;
+  let memberEditor: MemberEditor | null;
   switch (item) {
     case StaffSetupItem.Name:
       value = nameOf(input);

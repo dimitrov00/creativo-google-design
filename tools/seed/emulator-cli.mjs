@@ -77,6 +77,7 @@ export async function assertPinnedEmulatorCli({
   } catch (error) {
     throw new Error(
       `no emulator hub answered at ${hub} (${error.message}): start the emulators through the package scripts`,
+      { cause: error },
     );
   }
   const refusal = emulatorCliRefusal(locator?.version, pinned);

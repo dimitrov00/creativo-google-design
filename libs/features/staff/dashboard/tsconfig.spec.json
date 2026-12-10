@@ -26,7 +26,9 @@
     "src/**/*.spec.js",
     "src/**/*.test.jsx",
     "src/**/*.spec.jsx",
-    "src/**/*.d.ts"
+    "src/**/*.d.ts",
+    "src/**/*.spec-support.ts",
+    "src/lib/testing/**/*.ts"
   ],
   "files": ["src/test-setup.ts"],
   "references": [

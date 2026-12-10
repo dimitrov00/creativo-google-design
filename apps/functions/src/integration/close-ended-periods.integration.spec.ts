@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import admin from 'firebase-admin';
-import type { Auth } from 'firebase-admin/auth';
-import type { Firestore } from 'firebase-admin/firestore';
+import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
+import { type Auth, getAuth } from 'firebase-admin/auth';
+import { type Firestore, getFirestore } from 'firebase-admin/firestore';
 import {
   Actor,
   AuditAction,
@@ -67,14 +67,14 @@ describe('closeEndedPeriods (emulator)', () => {
 
   beforeAll(() => {
     const app =
-      admin.apps.find((a) => a?.name === PROJECT_ID) ??
-      admin.initializeApp({ projectId: PROJECT_ID }, PROJECT_ID);
-    db = app.firestore();
-    auth = app.auth();
+      getApps().find((a) => a.name === PROJECT_ID) ??
+      initializeApp({ projectId: PROJECT_ID }, PROJECT_ID);
+    db = getFirestore(app);
+    auth = getAuth(app);
   });
 
   afterAll(async () => {
-    await Promise.all(admin.apps.map((app) => app?.delete()));
+    await Promise.all(getApps().map((app) => deleteApp(app)));
   });
 
   beforeEach(async () => {

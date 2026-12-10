@@ -30,7 +30,7 @@ describe('WorkGalleryComponent', () => {
       host.querySelectorAll('ui-async-image.cr-gallery__figure').length,
     ).toBe(6);
     // Art direction rides each card (aspect box per shot).
-    expect((cards[0] as HTMLElement).style.aspectRatio).toBe('4/5');
+    expect((cards[0] as HTMLElement).style.aspectRatio).toBe('4 / 5');
     expect(
       host
         .querySelector('[data-testid="work-gallery-caption"]')

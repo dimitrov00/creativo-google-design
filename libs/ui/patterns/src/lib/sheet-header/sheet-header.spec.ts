@@ -199,6 +199,7 @@ describe('UiSheetHeader', () => {
     });
 
     it('heads a page when no ancestor scrolls: marks itself data-page and watches its large title against the viewport', async () => {
+      fixture.destroy();
       const page = TestBed.createComponent(PageHostComponent);
       page.detectChanges();
       await page.whenStable();
@@ -222,11 +223,16 @@ describe('UiSheetHeader', () => {
       page.detectChanges();
       expect(bar.hasAttribute('data-collapsed')).toBe(true);
       // A sheet's header is no page.
-      fixture.detectChanges();
-      await fixture.whenStable();
+      const sheet = TestBed.createComponent(HostComponent);
+      sheet.detectChanges();
+      await sheet.whenStable();
       await nextFrame();
-      fixture.detectChanges();
-      expect(header().hasAttribute('data-page')).toBe(false);
+      sheet.detectChanges();
+      expect(
+        sheet.nativeElement
+          .querySelector('[data-testid="header"]')
+          ?.hasAttribute('data-page'),
+      ).toBe(false);
     });
 
     it('collapses when the large title exits above the bar and expands when it returns', async () => {

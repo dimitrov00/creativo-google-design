@@ -8,12 +8,13 @@ import {
   it,
   vi,
 } from 'vitest';
-import admin from 'firebase-admin';
-import type { Auth } from 'firebase-admin/auth';
-import type {
-  CollectionReference,
-  DocumentSnapshot,
-  Firestore,
+import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
+import { type Auth, getAuth } from 'firebase-admin/auth';
+import {
+  type CollectionReference,
+  type DocumentSnapshot,
+  type Firestore,
+  getFirestore,
 } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 import { logger } from 'firebase-functions';
@@ -364,18 +365,18 @@ describe('eraseClient (emulator)', () => {
 
   beforeAll(() => {
     const app =
-      admin.apps.find((a) => a?.name === PROJECT_ID) ??
-      admin.initializeApp(
+      getApps().find((a) => a.name === PROJECT_ID) ??
+      initializeApp(
         { projectId: PROJECT_ID, storageBucket: BUCKET },
         PROJECT_ID,
       );
-    db = app.firestore();
-    auth = app.auth();
+    db = getFirestore(app);
+    auth = getAuth(app);
     bucket = getStorage(app).bucket(BUCKET);
   });
 
   afterAll(async () => {
-    await Promise.all(admin.apps.map((app) => app?.delete()));
+    await Promise.all(getApps().map((app) => deleteApp(app)));
   });
 
   afterEach(() => {

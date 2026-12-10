@@ -3,7 +3,10 @@ import nx from '@nx/eslint-plugin';
 import baseConfig from '#eslint-config';
 
 export default [
-  playwright.configs['flat/recommended'],
+  {
+    ...playwright.configs['flat/recommended'],
+    files: ['**/e2e/**/*.{ts,js}'],
+  },
   ...nx.configs['flat/angular'],
   ...nx.configs['flat/angular-template'],
   ...baseConfig,

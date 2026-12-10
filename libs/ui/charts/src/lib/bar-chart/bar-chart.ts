@@ -557,7 +557,7 @@ export class UiBarChart {
   ): void {
     if (!this.uiPickable()) return;
     const count = this.marks().length;
-    let next: number | null = null;
+    let next: number;
     switch (event.key) {
       case 'Enter':
       case ' ':

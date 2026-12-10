@@ -91,7 +91,9 @@ import { randomUUID } from 'node:crypto';
 import http from 'node:http';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import admin from 'firebase-admin';
+import { initializeApp } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
+import { getFirestore } from 'firebase-admin/firestore';
 import { loadSeedDomain } from '../../seed/load-domain.mjs';
 import { settleTriggers } from '../../seed/settle.mjs';
 import {
@@ -129,8 +131,8 @@ if (![FIRESTORE, AUTH, FUNCTIONS].every((host) => host.includes('127.0.0.1'))) {
   process.exit(1);
 }
 
-admin.initializeApp({ projectId: PROJECT_ID });
-const db = admin.firestore();
+initializeApp({ projectId: PROJECT_ID });
+const db = getFirestore();
 
 const PARTY_ID = 'appt-dev-party';
 const PARTY_PEOPLE = ['dev-client-10', 'dev-client-3'];
@@ -225,7 +227,7 @@ const settle = (sinceMs) => {
 
 /** An ID token for `uid` from the Auth emulator, claims as `verifyOtp` mints them. */
 async function idTokenFor(uid, claims) {
-  const token = await admin.auth().createCustomToken(uid, claims);
+  const token = await getAuth().createCustomToken(uid, claims);
   const response = await fetch(
     `http://${AUTH}/identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=demo-key`,
     {
@@ -1190,7 +1192,7 @@ await check(
       stage: 'active',
       roles: ['client'],
     });
-    await admin.auth().getUser(ERASED_UID);
+    await getAuth().getUser(ERASED_UID);
     const ivan = await idTokenFor(STAFF_UID, {
       tenantId: TENANT,
       stage: 'active',

@@ -535,15 +535,16 @@ async function main() {
     process.exit(1);
   }
   const options = optionsFromArgv(process.argv.slice(2));
-  const { default: admin } = await import('firebase-admin');
-  const app = admin.initializeApp({ projectId: PROJECT_ID });
+  const { deleteApp, initializeApp } = await import('firebase-admin/app');
+  const { getFirestore } = await import('firebase-admin/firestore');
+  const app = initializeApp({ projectId: PROJECT_ID });
   try {
-    const waited = await settleTriggers(admin.firestore(app), options);
+    const waited = await settleTriggers(getFirestore(app), options);
     console.log(
       `settled: no trigger ran or wrote for ${SETTLE_DEFAULTS.quietMs} ms (waited ${waited} ms)`,
     );
   } finally {
-    await app.delete();
+    await deleteApp(app);
   }
 }
 

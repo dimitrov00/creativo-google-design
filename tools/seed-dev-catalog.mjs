@@ -134,7 +134,9 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import admin from 'firebase-admin';
+import { initializeApp } from 'firebase-admin/app';
+import { getFirestore } from 'firebase-admin/firestore';
+import { getStorage } from 'firebase-admin/storage';
 import { loadSeedDomain } from './seed/load-domain.mjs';
 
 /** The catalogue alone — see `--catalog-only` above. */
@@ -155,9 +157,9 @@ if (!process.env.FIRESTORE_EMULATOR_HOST.includes('127.0.0.1')) {
 
 process.env.FIREBASE_AUTH_EMULATOR_HOST ??= '127.0.0.1:9099';
 
-admin.initializeApp({ projectId: PROJECT_ID, storageBucket: BUCKET });
-const db = admin.firestore();
-const bucket = admin.storage().bucket();
+initializeApp({ projectId: PROJECT_ID, storageBucket: BUCKET });
+const db = getFirestore();
+const bucket = getStorage().bucket();
 
 /*
  * The bundle first, in EVERY mode (see "Requirements" above): the bodies

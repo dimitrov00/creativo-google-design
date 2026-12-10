@@ -21,7 +21,7 @@ export default defineConfig(() => ({
   root: __dirname,
   cacheDir:
     '../../../node_modules/.vite/libs/infrastructure/firestore-integration',
-  plugins: [angular()],
+  plugins: [angular({ tsconfig: 'tsconfig.spec.json' })],
   test: {
     name: 'firestore-integration',
     watch: false,

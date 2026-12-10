@@ -68,7 +68,7 @@ export function listRun(set = {}) {
     },
   );
   // A spec that fails to load exits 1 with its error in the JSON, not on stderr.
-  let report = null;
+  let report;
   try {
     report = JSON.parse(run.stdout);
   } catch {

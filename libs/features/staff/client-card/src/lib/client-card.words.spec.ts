@@ -401,7 +401,7 @@ function everyWord(node: unknown, path = 'words', count = 2): string[] {
         return typeof out === 'string' ? [out] : everyWord(out, path, count);
       });
     } catch (error) {
-      throw new Error(`${path}: ${(error as Error).message}`);
+      throw new Error(`${path}: ${(error as Error).message}`, { cause: error });
     }
   }
   if (node !== null && typeof node === 'object') {

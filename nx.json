@@ -21,14 +21,7 @@
     ]
   },
   "plugins": [
-    {
-      "plugin": "@nx/js/typescript",
-      "options": {
-        "typecheck": {
-          "targetName": "typecheck"
-        }
-      }
-    },
+    "./tools/verify/typecheck/nx-typecheck-plugin.mjs",
     {
       "plugin": "@nx/eslint/plugin",
       "options": {
