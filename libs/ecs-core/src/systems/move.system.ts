@@ -93,7 +93,11 @@ export type MovePlan = {
   readonly carried: readonly CarriedLine[];
   /** The stored placement already IS the requested one — a retry, or a no-op. */
   readonly unchanged: boolean;
-  /** The visit's own chair time, handed back before it is placed again. */
+  /**
+   * The visit's own chair time ON THE REQUEST'S SHOP DAY, handed back before
+   * it is placed again — every chair it holds when the move stays on its
+   * day, none when it lands on another ({@link MoveSystem.releaseOn}).
+   */
   readonly release: readonly ChairTime[];
 };
 
@@ -300,7 +304,9 @@ export const MoveSystem = {
   /**
    * Every chair the visit holds, seat by seat — setup, service, cleanup:
    * what a move hands back before it places the same visit again, so its own
-   * seats never block its own move.
+   * seats never block its own move. A chair is a barber and minutes of the
+   * visit's OWN shop day and names no day itself: a decision on a given day
+   * is handed these through {@link releaseOn}, never as they are.
    */
   release: releaseOf,
 
@@ -709,6 +715,11 @@ export const MoveSystem = {
    * never asked, so a visit booked at a shop hidden since is still moved
    * there. `targetListed` defaults to listed for a caller that has already
    * admitted the shop.
+   *
+   * The plan's `release` is the visit's chairs on the REQUEST's day
+   * ({@link releaseOn}): a move that stays on the visit's day hands every
+   * chair back, a move to another day hands back nothing — the same minutes
+   * there belong to whoever sits with that barber.
    */
   plan(
     appointment: Appointment,
@@ -846,7 +857,11 @@ export const MoveSystem = {
       cart,
       carried,
       unchanged,
-      release: releaseOf(appointment),
+      release: MoveSystem.releaseOn(
+        releaseOf(appointment),
+        appointment.localDate,
+        request.localDate,
+      ),
     });
   },
 } as const;

@@ -494,6 +494,13 @@ type PlacementFacts = {
  * `localDate` + `currentMinute`, and the only instants are the stamps —
  * `now.utcEpochMs` (booked/confirmed) and the edge's `startUtcMs`.
  *
+ * `release` is chair time handed back before the collision check — a moved
+ * or edited visit's OWN chairs, so it never collides with itself. A
+ * `ChairTime` is a barber and minutes and names no day: it is read as
+ * minutes of the request's `localDate`, so the caller passes a visit's
+ * chairs only when the visit already sits on that day
+ * (`MoveSystem.releaseOn` — taken to another day it hands back nothing).
+ *
  * The windows and the padded busy of each barber are computed once per call
  * (hot path #4) and never cached across calls: the memo lives and dies
  * inside `decide`, so a transaction retry recomputes from its fresh read.

@@ -39,7 +39,7 @@ import {
   RepositoryErrorCode,
 } from '@core/errors';
 import { type Appointment, Collections } from '@core/entities';
-import { IntervalSetSystem, MoveSystem, ZonedTimeSystem } from '@core/systems';
+import { IntervalSetSystem, ZonedTimeSystem } from '@core/systems';
 import {
   appointmentMirrorFaults,
   at,
@@ -47,7 +47,6 @@ import {
   barberScheduleFixture,
   bodyOf,
   busyProjectionFaults,
-  type ChairClash,
   chairClashes,
   deepFreeze,
   endMinute,
@@ -143,8 +142,12 @@ import {
  * stored projection: nothing taken is given twice, and nothing valid is
  * turned away.
  *
- * ONE DEFECT is found by the simulation and NOT fixed with it — see
- * `CROSS_DAY_RELEASE_OPEN` and the counter-example at the end of this file.
+ * ONE DEFECT was found by the simulation, and is fixed: a move handed the
+ * visit's own chair time back on whatever day it landed, so on ANOTHER shop
+ * day it took the same minutes out of somebody else's visit and landed on
+ * top of it. The chairs are handed back on the visit's own day only
+ * (`MoveSystem.releaseOn`, in `MoveSystem.plan`); the runs hold that on
+ * every move, and the counter-example is pinned at the end of this file.
  *
  * The model follows the code where the code surprised it, and says so where
  * it does: a visit's owner is the account of its `SELF` seat and nobody
@@ -153,24 +156,6 @@ import {
  * neither move nor cancel it; a move whose cart leaves the booker's seat
  * out does the same to a visit that had one.
  */
-
-/**
- * KNOWN DEFECT, OPEN — found by this simulation, not fixed with it.
- *
- * A client's move hands the visit's own chair time back to the decision
- * (`MovePlan.release`: a barber and minutes — no day), so that the visit may
- * land on itself. `rescheduleAppointment` hands it back on whatever day the
- * move lands, and `AvailabilitySystem.paddedBusy` takes those minutes out of
- * the busy day it read. On ANOTHER shop day those minutes are not the
- * visit's own: they are whoever's sits there with the same barber — and the
- * move is accepted on top of that visit: one barber, two chairs.
- *
- * While this is `true` the simulation tolerates exactly that and nothing
- * else (`crossDayRelease`), must still FIND it, and the counter-example at
- * the end of this file pins what the code does today. Fixing the defect
- * turns both red: set this to `false` then, and the same two hold the fix.
- */
-const CROSS_DAY_RELEASE_OPEN = true as boolean;
 
 /* ── The world ──────────────────────────────────────────────────────────── */
 
@@ -917,6 +902,7 @@ function newTally() {
       plainMovesLanded: 0,
       plainMovesRefused: 0,
       plainMovesOntoTheirOwnTime: 0,
+      plainMovesRefusedOnAnotherDaysTakenChair: 0,
       movesRefusedOnACancelledVisit: 0,
       moveReplays: 0,
       moveReplaysOnACancelledVisit: 0,
@@ -930,8 +916,6 @@ function newTally() {
       rebuildsDeliveredAgain: 0,
       rebuildsAtTheEnd: 0,
     },
-    /** The known defect (`CROSS_DAY_RELEASE_OPEN`), each time a run met it. */
-    crossDayRelease: 0,
     /** A named move sent again after the ledger let its name go — only a scripted run gets that far. */
     forgottenMoveNames: 0,
     /** Every refusal the model does not predict by name, counted by its code. */
@@ -1241,43 +1225,6 @@ function simulation(tally: Tally) {
     return 'landed';
   }
 
-  /**
-   * Is `clashes` — what a move left in the store — the known defect
-   * (`CROSS_DAY_RELEASE_OPEN`) and nothing else? The move changed the shop
-   * day, and every clash is the moved visit against ANOTHER visit on the day
-   * it moved to that exists only by the minutes handed back: take the moved
-   * visit's old chair time with that barber out of theirs, and what is left
-   * — all the decision saw of them — no longer comes within the barber's
-   * turnaround of ours. A clash that survives that is a new finding.
-   */
-  function crossDayRelease(
-    stored: Appointment,
-    moved: Appointment,
-    clashes: readonly ChairClash[],
-  ): boolean {
-    if (stored.localDate === moved.localDate) return false;
-    const release = MoveSystem.release(stored);
-    return clashes.every((clash) => {
-      const first = clash.appointmentId === moved.id;
-      const second = clash.otherAppointmentId === moved.id;
-      if (first === second || clash.localDate !== moved.localDate) return false;
-      const ours = first ? clash.chairTime : clash.otherChairTime;
-      const theirs = first ? clash.otherChairTime : clash.chairTime;
-      const turnaround = turnaroundOf(clash.barberId);
-      const seen = IntervalSetSystem.subtract(
-        [theirs],
-        release.filter((chair) => chair.barberId === clash.barberId),
-      );
-      return seen.every(
-        (span) =>
-          !MinuteRange.overlaps(
-            MinuteRange.pad(span, turnaround, turnaround),
-            ours,
-          ),
-      );
-    });
-  }
-
   async function sendMove(command: SentMove): Promise<string> {
     const { cmd } = command;
     const known = knownVisit(cmd.appointmentId);
@@ -1299,6 +1246,12 @@ function simulation(tally: Tally) {
       plain === null ? null : freeFor(plain, cmd.localDate, handedBack);
     const freeWithoutItsOwnTime =
       plain === null ? null : freeFor(plain, cmd.localDate, []);
+    // What the defect this simulation found would have answered: the visit's
+    // own minutes handed back on a day that is not its own.
+    const freeWithItsOldMinutesHandedBack =
+      plain === null || sole === undefined || plain.barberId !== sole.barberId
+        ? null
+        : freeFor(plain, cmd.localDate, [Seat.chairTime(sole)]);
     const before = new Map(store);
     const answer = await shop.move(cmd);
     const delta = storeDelta(before, store);
@@ -1396,26 +1349,28 @@ function simulation(tally: Tally) {
 
     if (free !== null) {
       // A one-seat visit moves exactly when its free window is open and the
-      // chair is free — its own time handed back on its own day. On another
-      // day the known defect lets more through, so only "nothing valid is
-      // turned away" is held there while it is open.
+      // chair is free — its own time handed back on its own day, and on its
+      // own day only: on another day it is a stranger to that day's book.
       const lands = windowOpen(stored) && free;
-      if (sameDay || !CROSS_DAY_RELEASE_OPEN) {
-        expect(
-          answer.ok,
-          'lands exactly when the window is open and the chair is free',
-        ).toBe(lands);
-      } else if (lands) {
-        expect(
-          answer.ok,
-          'lands when the window is open and the chair is free',
-        ).toBe(true);
-      }
+      expect(
+        answer.ok,
+        'lands exactly when the window is open and the chair is free',
+      ).toBe(lands);
       if (lands) tally.seen.plainMovesLanded++;
       else tally.seen.plainMovesRefused++;
       // Landed only because its own chair time was handed back first.
       if (lands && freeWithoutItsOwnTime === false) {
         tally.seen.plainMovesOntoTheirOwnTime++;
+      }
+      // Refused on another day's taken chair, where its old minutes handed
+      // back would have let it land on top of the visit that holds it.
+      if (
+        !sameDay &&
+        windowOpen(stored) &&
+        !free &&
+        freeWithItsOldMinutesHandedBack === true
+      ) {
+        tally.seen.plainMovesRefusedOnAnotherDaysTakenChair++;
       }
     }
 
@@ -1428,20 +1383,6 @@ function simulation(tally: Tally) {
     }
 
     const moved = storedVisit(stored.id);
-    const clashes = chairClashes(store);
-    if (
-      CROSS_DAY_RELEASE_OPEN &&
-      clashes.length > 0 &&
-      crossDayRelease(stored, moved, clashes)
-    ) {
-      // The known defect and nothing else: put the store back, so the run
-      // goes on from a sound book and every invariant stays strict.
-      store.clear();
-      for (const [key, body] of before) store.set(key, body);
-      tally.crossDayRelease++;
-      return `KNOWN DEFECT — landed on ${clashes[0]?.barberId}'s taken chair on ${moved.localDate}; put back`;
-    }
-
     // A move gives up the slot it holds, as a cancel does: never once the
     // free window has closed.
     expect(windowOpen(stored)).toBe(true);
@@ -1850,8 +1791,6 @@ describe('the scheduling write paths, simulated', () => {
           code.startsWith('REPOSITORY_'),
         ),
       ).toEqual([]);
-      // The known defect is still there to be found — or is gone for good.
-      expect(tally.crossDayRelease > 0).toBe(CROSS_DAY_RELEASE_OPEN);
       // No visit took enough moves to lose a name: the scripted run below does.
       expect(tally.forgottenMoveNames).toBe(0);
     },
@@ -1939,60 +1878,37 @@ describe('the scheduling write paths, simulated', () => {
   });
 
   /*
-   * The simulation's counter-example, shrunk by hand to three commands: Anna
-   * holds Ivan's 11:00 on Tuesday, Boris holds Ivan's 11:00 on Wednesday,
-   * and Anna moves her visit to Wednesday at 11:00.
+   * The defect this simulation found, shrunk by hand to three commands and
+   * kept as its regression: Anna holds Ivan's 11:00 on Tuesday, Boris holds
+   * Ivan's 11:00 on Wednesday, and Anna moves her visit to Wednesday at
+   * 11:00. Her own Tuesday minutes used to be handed back on Wednesday —
+   * where they are Boris's — and the move was accepted on top of his visit.
    */
-  it(
-    CROSS_DAY_RELEASE_OPEN
-      ? 'KNOWN DEFECT, open: a move to another day lands on the chair another visit holds there'
-      : 'a move to another day never lands on the chair another visit holds there',
-    async () => {
-      const shop = openShop(() => FIXTURE_NOW_UTC_MS);
-      const cutWithIvanAtEleven = [seatInput(0, IVAN, CUT, 660, SELF)];
-      const annas = AppointmentId.of('pinned-visit-anna');
-      const boriss = AppointmentId.of('pinned-visit-boris');
-      expect(
-        await shop.book(bookingOf(ANNA, annas, TUESDAY, cutWithIvanAtEleven)),
-      ).toEqual(Result.ok({ appointmentId: annas, replayed: false }));
-      expect(
-        await shop.book(
-          bookingOf(BORIS, boriss, WEDNESDAY, cutWithIvanAtEleven),
-        ),
-      ).toEqual(Result.ok({ appointmentId: boriss, replayed: false }));
-      const before = new Map(shop.store);
+  it('a move to another day never lands on the chair another visit holds there', async () => {
+    const shop = openShop(() => FIXTURE_NOW_UTC_MS);
+    const cutWithIvanAtEleven = [seatInput(0, IVAN, CUT, 660, SELF)];
+    const annas = AppointmentId.of('pinned-visit-anna');
+    const boriss = AppointmentId.of('pinned-visit-boris');
+    expect(
+      await shop.book(bookingOf(ANNA, annas, TUESDAY, cutWithIvanAtEleven)),
+    ).toEqual(Result.ok({ appointmentId: annas, replayed: false }));
+    expect(
+      await shop.book(bookingOf(BORIS, boriss, WEDNESDAY, cutWithIvanAtEleven)),
+    ).toEqual(Result.ok({ appointmentId: boriss, replayed: false }));
+    const before = new Map(shop.store);
 
-      const answer = await shop.move(
-        moveOf(
-          annas,
-          ANNA,
-          unwrapOk(ClientOperationId.parse('pinned-move-00000001')),
-          WEDNESDAY,
-          cutWithIvanAtEleven,
-        ),
-      );
+    const answer = await shop.move(
+      moveOf(
+        annas,
+        ANNA,
+        unwrapOk(ClientOperationId.parse('pinned-move-00000001')),
+        WEDNESDAY,
+        cutWithIvanAtEleven,
+      ),
+    );
 
-      if (CROSS_DAY_RELEASE_OPEN) {
-        // What the code does TODAY — not what it should do: the move lands,
-        // and Ivan has two clients in his chair on Wednesday at 11:00.
-        expect(answer).toEqual(
-          Result.ok({ appointmentId: annas, revision: 1, replayed: false }),
-        );
-        expect(chairClashes(shop.store)).toMatchObject([
-          {
-            barberId: IVAN,
-            localDate: WEDNESDAY,
-            appointmentId: annas,
-            chairTime: { startMinutes: 660, endMinutes: 690 },
-            otherAppointmentId: boriss,
-            otherChairTime: { startMinutes: 660, endMinutes: 690 },
-          },
-        ]);
-      } else {
-        expect(refusalOf(answer)).toBe(BookingErrorCode.SlotUnavailable);
-        expect(storeDelta(before, shop.store)).toEqual(NOTHING_WRITTEN);
-        expect(chairClashes(shop.store)).toEqual([]);
-      }
-    },
-  );
+    expect(refusalOf(answer)).toBe(BookingErrorCode.SlotUnavailable);
+    expect(storeDelta(before, shop.store)).toEqual(NOTHING_WRITTEN);
+    expect(chairClashes(shop.store)).toEqual([]);
+  });
 });
