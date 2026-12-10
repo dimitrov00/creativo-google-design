@@ -251,7 +251,7 @@ describe('MapLibre reaches a page only through the loader', () => {
       expect.arrayContaining([
         'libs/ui/controls/src/lib/map/maplibre-loader.ts',
         'libs/ui/controls/src/lib/map/map.ts',
-        'libs/features/marketing/landing/src/lib/pages/home/locations/locations.component.ts',
+        'libs/features/marketing/landing/src/lib/pages/home/locations/locations.ts',
         'apps/web/src/styles.css',
         'apps/web/src/index.html',
         'apps/showcase/src/styles.css',
