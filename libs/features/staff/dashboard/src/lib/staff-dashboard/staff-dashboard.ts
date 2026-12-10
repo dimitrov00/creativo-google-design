@@ -1,15 +1,5 @@
-import { formatDayPill } from '@creativo/ui/wall-clock';
 import { runViewTransition } from '../shared/view-transition';
-import {
-  BUSY_SETTLE_MS,
-  ROW_WAIT_MS,
-  isOverlapOffer,
-  isStaleRefusal,
-  rowShape,
-  sidesMovedError,
-  minuteRangeOf,
-  startMinuteOf,
-} from './staff-day-save';
+import { ROW_WAIT_MS } from './staff-day-save';
 import { StaffWeekStrip } from './week-strip';
 import { bindRouteInputs } from './route-inputs';
 import { AnalyticsEntry } from './analytics-entry';
@@ -35,100 +25,60 @@ import { NgTemplateOutlet } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import {
-  type AppointmentPhoto,
-  Profile,
-  type ServiceCategory,
-} from '@core/entities';
+import { type ServiceCategory } from '@core/entities';
 import {
   type AppointmentId,
   type AppointmentPhotoId,
   BarberId,
   BookingStatus,
   type ClientOperationId,
-  DraftPersonKey,
   DurationMinutes,
-  EndMinute,
   LocalDate,
   type LocationId,
   MinuteOfDay,
   type Result,
   SeatId,
-  type ServiceId,
   Tag,
   TrackMinute,
   type UserId,
-  UtcEpochMs,
 } from '@core/primitives';
 import { BookingErrorCode, PipelineError } from '@core/errors';
 import {
   BookingCall,
   CancellationReason,
-  ClientQueryShape,
-  Combinability,
-  CouponValue,
   Principal,
-  Registration,
   type Role,
   Roles,
   Seat,
   SeatOutcome,
-  SeatSubject,
   type ShopNow,
-  StaffVerb,
-  VisitEditWrite,
-  VisitEditWriteOutcome,
-  type VisitSides,
-  WallTime,
 } from '@core/components';
 import {
   AppointmentLifecycleSystem,
   BarberToneSystem,
-  ClientQuerySystem,
   GridLayoutSystem,
-  IntervalSetSystem,
   LocationScopeSystem,
-  PhoneSystem,
-  RosterSystem,
-  ScheduleExceptionSystem,
-  type BlockSavePlan,
   ScheduleFilterSystem,
-  SearchFieldsSystem,
-  type SideWrites,
-  StaffEditPlanSystem,
-  type StaffEditWords,
-  VisitDraftSystem,
-  VisitListSystem,
-  ZonedTimeSystem,
 } from '@core/systems';
-import type { SaveVisitEditCommand } from '@core/pipelines';
 import {
   AUTH_DEPLOYMENT_PORTS,
   AUTH_SESSION_PORTS,
   AVATAR_PORTS,
   CATALOG_PORTS,
   CLOCK_PORTS,
-  PROFILE_PORTS,
   CUSTOMER_SEARCH_PORTS,
+  PROFILE_PORTS,
   USER_SEARCH_PORTS,
 } from '@creativo/infrastructure/firebase-app';
 import { AGENDA_FIELDS, AgendaField, AgendaFields } from '../agenda-fields';
 import {
   StaffVisitEditor,
   type VisitEditorBarberOption,
-  type VisitEditorClientOption,
-  type VisitEditorClientSection,
-  type VisitEditorFrameDay,
-  type VisitEditorLibraryImage,
-  type VisitEditorPhoto,
-  type VisitEditorServiceOption,
-  type VisitEditorShopOption,
   type VisitEditorCommit,
-  type VisitEditorLeg,
+  type VisitEditorLibraryImage,
+  type VisitEditorShopOption,
   type VisitEditorVm,
-  type VisitEditorCodeResult,
 } from '../visit-editor/staff-visit-editor';
-import * as VisitSeed from '../visit-editor/visit-seed';
 import {
   CatalogContentService,
   TeamCatalogService,
@@ -201,72 +151,44 @@ import type {
 } from '../day-health/day-health.vm';
 import {
   type AllDayEntry,
-  type GridColumn,
   type GridCommit,
   type GridEvent,
-  type GridPendingSlot,
   type GridSlotPick,
-  type OpenWindow,
   StaffTimeGrid,
 } from '../time-grid/staff-time-grid';
 import {
   type CreateFrom,
-  NEW_VISIT_BLANKS,
-  createChairOf,
-  createFromSlot,
   movableIdsOf,
   readOnlyIdsOf,
   slotTimeLabel,
 } from './create-from';
 import { ScheduleAccess } from './schedule-access';
-import { type BreakEdit, BreakFlow } from './break-flow';
+import { BreakFlow } from './break-flow';
 import { StaffHoursSheet } from '../staff-hours-sheet/staff-hours-sheet';
-import {
-  blockDropOf,
-  blockKeyOf,
-  breakKeyOf,
-  DropRoute,
-  dropRouteOf,
-} from './grid-drop';
-import { editorVmOf } from './editor-vm';
-import { blockLaneOf } from './block-lane';
-import { laneVmOf, rowOf } from './lane-vm';
+import { laneVmOf } from './lane-vm';
 import { GridTimeScale } from '../grid-time-scale';
 import { StaffTimeScaleSheet } from '../staff-time-scale-sheet/staff-time-scale-sheet';
 import {
   type BlockEditorCommit,
   type BlockEditorRange,
-  type BlockEditorVm,
   StaffBlockEditor,
 } from '../block-editor/staff-block-editor';
-import { rankClients } from '../visit-editor/client-query';
-import { clientSearchOptions } from '../visit-editor/client-search';
 import type { ClientCardCatalog } from '@creativo/features/staff/client-card';
 import { ArrivalVerb, ROW_VERB_WORD, type RowVerb } from '../row-verb';
 import {
   AgendaRow,
-  ALL_DAY_MORE_KEY,
-  DiscardAnswer,
   SCOPE_ALL,
   type AgendaGroupVm,
-  type AgendaItemVm,
   type DayRowVm,
   type GapRowVm,
   type LaneVm,
-  type RunEntryVm,
   type StaffTranslate,
 } from './staff-day.vm';
-import { guestLabelsOf } from './staff-day-guest.words';
 import { refusalSentence } from './staff-day-error.words';
 import { StaffBlockFailurePipe } from './staff-block-failure.pipe';
 import {
-  chairColumnHead,
-  dateColumnHead,
-  discardActionsOf,
-  periodLabelOf,
   scopeChoicesOf,
   scopeFaceOf,
-  serviceOptionsOf,
   shopOptionsOf,
   staffChromeWordsOf,
   type StaffCatalogNames,
@@ -276,23 +198,16 @@ import {
   zoneLabelOf,
 } from './staff-day-chrome.presenter';
 import {
-  type AgendaCardInput,
   type AgendaFlags,
   chairMinutesOf,
   type DayRowContext,
   dayRowVm,
-  wallClockLabel,
-  agendaCardVm,
   allDayEntriesOf,
-  bookClientOption,
   daySummaryWords,
   dayTipsLine,
   exceptionWord,
   footShown,
   gridLaneEvents,
-  occupantNeighbours,
-  occupyingRows,
-  recentClientOption,
   restingChairs,
   rowMarks,
   rowName,
@@ -300,22 +215,26 @@ import {
   staffDayWordsOf,
   whenWords,
 } from './staff-day.presenter';
+import { periodLabelOf } from './staff-day-chrome.presenter';
 import { StaffSearchSheet } from '../staff-search-sheet/staff-search-sheet';
 import { StaffStatusFilterSheet } from '../staff-status-filter-sheet/staff-status-filter-sheet';
 import { ScheduleStatusFilter } from '../schedule-status-filter';
+import { createDashboardClientLookup } from './dashboard-client-lookup';
+import { createDashboardBlockSheet } from './dashboard-block-sheet';
+import {
+  buildAgendaGroups,
+  buildClientCardCatalog,
+  buildGridColumns,
+  buildVisitLibraryImages,
+  createDashboardGridOps,
+} from './dashboard-grid-ops';
+import {
+  CreateIntent,
+  createDashboardVisitWorkflow,
+} from './dashboard-visit-workflow';
 
 export { AgendaRow, type DayRowVm } from './staff-day.vm';
-
-/**
- * Which sheet's ✕ is waiting on «Отхвърли промените?» — the visit sheet's
- * or the create sheet's (the field `discardPending`). Internal: compared
- * here only, printed nowhere.
- */
-export const DiscardTarget = {
-  Visit: 'VISIT',
-  Create: 'CREATE',
-} as const;
-export type DiscardTarget = Tag<typeof DiscardTarget>;
+export { CreateIntent, DiscardTarget } from './dashboard-visit-workflow';
 
 /**
  * Which toolbar menu is open — the view picker or the chair picker (the
@@ -338,42 +257,8 @@ const DaySurface = {
 } as const;
 type DaySurface = Tag<typeof DaySurface>;
 
-/** The opening midnight — where a minute that nobody could read falls back to (`0`, a minute of every day). */
+/** The opening midnight — fallback when the store has no shop zone yet. */
 const MIDNIGHT = MinuteOfDay.ofProven(0);
-/** The closing midnight as an exclusive end (`1440`, `(0, 1440]`). */
-const CLOSING = EndMinute.ofProven(24 * 60);
-/** The block sheet's default range, 12:00–13:00 — two minutes of every day. */
-const NOON = MinuteOfDay.ofProven(12 * 60);
-const ONE_PM = EndMinute.ofProven(13 * 60);
-
-/** One question per typed name, not one per keystroke. */
-const CLIENT_SEARCH_DEBOUNCE_MS = 220;
-/** The most accounts one lookup key answers with (index #8's `limit`). */
-const CLIENT_SEARCH_LIMIT = 20;
-/** How many of the book's matches get their portrait looked up per query. */
-const BOOK_FACES_PER_QUERY = 12;
-/** How many recent visitors «Скорошни» lists — a display cap. */
-const RECENT_CLIENTS_CAP = 8;
-
-/**
- * Which door the ＋ menu opened — a BOOKING (the visit sheet) or a BLOCK
- * (the block sheet). Passed to `openCreate`, never stored.
- */
-export const CreateIntent = {
-  Booking: 'BOOKING',
-  Block: 'BLOCK',
-} as const;
-export type CreateIntent = (typeof CreateIntent)[keyof typeof CreateIntent];
-
-/**
- * What a sheet's frame is drawn ABOUT (`frameDayFor`, OR-3): the visit it
- * edits — `null` for one not booked yet, which excludes nobody — and the
- * chair its VM already draws, `null` for a row on no lane.
- */
-interface FrameSubject {
-  readonly appointmentId: AppointmentId | null;
-  readonly chair: BarberId | null;
-}
 
 /** A beat of air above the anchored marker, so it does not hug the toolbar. */
 const CLEARANCE = 12;
@@ -422,9 +307,9 @@ const ANCHOR_TOLERANCE = 2;
     UiDatePill,
     UiChip,
     UiFlow,
+    UiIcon,
     UiForegroundStyleDirective,
     UiFrameDirective,
-    UiIcon,
     UiInteractiveDirective,
     UiListGroup,
     UiListRow,
@@ -459,45 +344,20 @@ const ANCHOR_TOLERANCE = 2;
   },
 })
 export class StaffDashboard {
-  /** The agenda's two row grammars, for the template's comparison. */
   protected readonly AgendaRow = AgendaRow;
-  /** The ＋ menu's two doors, for the template's calls. */
   protected readonly CreateIntent = CreateIntent;
-  /** The four readings, for the template's comparisons. */
   protected readonly StaffView = StaffView;
-  /** The toolbar's two menus, for the template's latch. */
   protected readonly DayPicker = DayPicker;
-  /** The scope switcher's «Всички» option id, for the template. */
   protected readonly SCOPE_ALL = SCOPE_ALL;
-  /** The card's switchable facts, for the template's `fields.isOn`. */
   protected readonly AgendaField = AgendaField;
   private readonly transloco = inject(TranslocoService);
-  /**
-   * THE LOADED TABLE, AS A SIGNAL (review r4, 2026-10-06: the agenda's
-   * capsule printed «−staff.visit.minutes» on the party rows at first
-   * paint). The rows are built in a `computed` that an effect reads before
-   * `bg.json` has landed, and `translate()` hands the KEY back for every
-   * word asked of it then — and nothing invalidates the rows afterwards,
-   * because `translate()` reads no signal. `selectTranslation()` waits for
-   * the load and re-emits on a language change or a `setTranslation`, so
-   * the words a row carries (`copyOf`, `rawCopy`) are read through this and
-   * every row is rebuilt the moment the table is there.
-   */
   private readonly copyTable = toSignal(this.transloco.selectTranslation());
-  /** `translate`, as a presenter's words struct takes it. */
   private readonly say: StaffTranslate = (key, params) =>
     this.transloco.translate<string>(key, params);
-  /**
-   * The day's words, rebuilt when the table lands (`copyTable`, review r4):
-   * every `computed` that words itself reads them through here, never through
-   * `translate()`, which would hand the key back and never say when the real
-   * word arrived.
-   */
   private readonly dayWords = computed(() => {
     this.copyTable();
     return staffDayWordsOf(this.say, this.copyOf('staff.visit.minutes'));
   });
-  /** The chrome's words, rebuilt when the table lands (`copyTable`). */
   private readonly chromeWords = computed(() => {
     this.copyTable();
     return staffChromeWordsOf(this.say);
@@ -506,74 +366,13 @@ export class StaffDashboard {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
-
-  /**
-   * Hold focus through a row's state change.
-   *
-   * The lead verb (`leadVerb`) is null once a visit settles and `overflow` empties
-   * with it, so the control the user just pressed unmounts underneath them
-   * and focus falls to `<body>` — throwing a keyboard or switch user back to
-   * the top of a three-lane day on every completed cut (WCAG 2.2 SC 3.2.2).
-   *
-   * The row is the honest landing place: it is where the user already was,
-   * and it now carries the badge that replaced the verb. `afterNextRender`
-   * rather than a timeout because the row must exist in its NEW shape before
-   * it can take focus. Restores ONLY when focus was genuinely lost — after
-   * `arrived` the verb survives as "Готово" and moving the user off a live
-   * control would be the ruder failure.
-   */
-  /**
-   * Open where the day IS, not where it started.
-   *
-   * The screen opened at 09:00 on a day already half over, every time the
-   * phone unlocked. Runs once per DAY-CHANGE rather than on every store tick,
-   * so a barber who has scrolled somewhere on purpose is left there — which
-   * is what `anchoredDay` is for.
-   *
-   * It waits for the marker to exist before claiming the day: the run streams
-   * in over several frames, and claiming early meant claiming a day that was
-   * never actually anchored.
-   */
   private readonly anchoredDay = signal<LocalDate | null>(null);
 
-  /**
-   * The toolbar's REAL height, published as a custom property.
-   *
-   * `--staff-toolbar-height` is only the bar's FLOOR — the bar grows to fit
-   * the week strip beneath its controls, and measured it renders 117px
-   * against the token's 52px. The all-day band sticks directly under the bar,
-   * so it needs the height the bar actually HAS, not the height it is
-   * guaranteed at least. `settleOnNow` already measures the same box at
-   * runtime for the same reason.
-   *
-   * An observer rather than a one-off read: the bar's height changes with the
-   * week strip, with a locale whose weekday initials wrap, and with dynamic
-   * type.
-   */
   protected readonly toolbarBox = afterNextRender(
     () => this.watchToolbar(ANCHOR_FRAMES),
     { injector: this.injector },
   );
 
-  /**
-   * ...and it has to KEEP ASKING until the bar exists, which is why this is
-   * not simply the body of `afterNextRender`.
-   *
-   * It was, and it silently did nothing: this whole template lives inside
-   * `*transloco`, so at the next render after construction the structural
-   * directive has not yet produced any of it and `.staff-toolbar` is null.
-   * A single attempt returned early and never came back, leaving the custom
-   * property unset and the band sticking to the token's 52px floor —
-   * i.e. behind the bar. Same failure, same shape of fix, as `settleOnNow`.
-   *
-   * Two things a frame loop has to respect that a render hook gets for free:
-   * it outlives the view (a page left within the budget must not register
-   * `onDestroy` on a view already destroyed — NG0911), and it runs OUTSIDE
-   * Angular's error handler, so anything thrown here is an uncaught
-   * exception rather than a logged one. An engine without `ResizeObserver`
-   * (jsdom, a server) therefore keeps the one-off measurement, the same line
-   * the DS's modal sheet and the grid's frame watch draw.
-   */
   private watchToolbar(framesLeft: number): void {
     if (framesLeft <= 0 || this.destroyRef.destroyed) return;
     const bar =
@@ -598,7 +397,6 @@ export class StaffDashboard {
 
   protected readonly anchorToNow = effect(() => {
     const day = this.store.dayKey();
-    // No marker yet — the run has not rendered. Do NOT claim the day.
     if (this.agendaNowIndex() === null) return;
     if (untracked(() => this.anchoredDay()) === day) return;
     this.anchoredDay.set(day);
@@ -607,22 +405,7 @@ export class StaffDashboard {
     });
   });
 
-  /**
-   * Scroll the marker under the toolbar, and keep asking until it lands.
-   *
-   * A single attempt does not survive this page. On a cold load the run
-   * renders over several frames while lanes stream in, so the first attempt
-   * asks the browser to scroll a document still shorter than the viewport —
-   * which clamps silently to zero. The browser's own scroll restoration and
-   * the router's both land after first paint too, and either would undo a
-   * correct scroll.
-   *
-   * So: re-assert each frame until the marker sits where it should, or the
-   * budget runs out. The `max > 0` guard matters — without it the first
-   * no-op on an unscrollable document counted as "settled".
-   */
   private settleOnNow(framesLeft: number): void {
-    // A page left mid-budget must not scroll the one that replaced it.
     if (framesLeft <= 0 || this.destroyRef.destroyed) return;
     const marker =
       this.host.nativeElement.querySelector<HTMLElement>('[data-now-anchor]');
@@ -662,43 +445,21 @@ export class StaffDashboard {
   protected readonly catalog = inject(CatalogContentService);
   private readonly team = inject(TeamCatalogService);
   protected readonly content = inject(CatalogWording);
-  /**
-   * The catalogue, as a presenter reads it: each lookup reads the catalogue's
-   * live signals when it is ASKED, so the `computed` calling the presenter
-   * follows a late catalogue on its own.
-   */
   private readonly catalogNames: StaffCatalogNames = {
     findService: (id) => this.catalog.findAnyService(id),
     text: (localized) => this.content.text(localized),
   };
 
-  /**
-   * WHO IS AT THE BOOK — the settled principal the route guard already
-   * resolved. Read here for the one thing the sheet cannot decide alone:
-   * whether the person may touch the shop's money.
-   */
   private readonly principal = toSignal(
     inject(AUTH_SESSION_PORTS).observePrincipal(),
   );
 
-  /**
-   * A barber may stretch his own time; he may not discount the shop's money
-   * (design record, §3.8) — the same front-desk-and-admin list the rules
-   * use for the clientele (`Roles.MONEY`, the domain's own list — the server
-   * gates the manual discount arm on it too). `content_manager` edits the
-   * catalogue, not prices on a booking.
-   */
   protected readonly mayReprice = computed(() => {
     const principal = this.principal();
     if (principal === undefined) return false;
     return Principal.hasAnyRole(principal, Roles.MONEY);
   });
 
-  /**
-   * WHO IS LOOKING, as the client card reads it (client-card-redesign
-   * §5.2.1): the uid and the roles — its ‹role› gates and the admin-only
-   * money read. Nobody while the principal is not an onboarded one.
-   */
   protected readonly cardViewer = computed<{
     readonly userId: UserId;
     readonly roles: readonly Role[];
@@ -709,197 +470,71 @@ export class StaffDashboard {
       : null;
   });
 
-  /** The shop's service categories — the card's «Майсторство» sections name them. */
   private readonly serviceCategories = toSignal(
     inject(CATALOG_PORTS).observeCategories(),
     { initialValue: null },
   );
 
-  /**
-   * THE CATALOGUE AS THE CLIENT CARD NAMES THINGS (§5.2.1): each lookup
-   * reads the catalogue's live signals when it is ASKED — outside this
-   * computed — so the card's computeds follow a late catalogue on their
-   * own, and the object is rebuilt only when the shop count it carries as
-   * a plain number changes (no getter on data, pass D D-7.6). Services,
-   * barbers and shops in the reader's language; covers and portraits as the
-   * catalogue resolved them. A shop's cover is not resolved by the
-   * catalogue's media cache today (it asks for services' and barbers' only,
-   * and no seeded shop carries one), so a shop family draws the first
-   * letter of the shop's `shortName` given below («Център» → «Ц»), as
-   * §3.3.3 orders it.
-   */
-  /**
-   * How many shops the catalogue lists — its own computed, so the lookup
-   * below is rebuilt only when the NUMBER changes, never on a re-emission
-   * of the same shops (a new object re-opens the card).
-   */
   private readonly locationCount = computed(
     () => this.catalog.locations().length,
   );
 
-  protected readonly clientCardCatalog = computed<ClientCardCatalog>(() => {
-    const catalog = this.catalog;
-    const team = this.team;
-    const content = this.content;
-    const categories = this.serviceCategories;
-    return {
-      serviceName: (id: ServiceId) => {
-        const service = catalog.findAnyService(id);
-        return service === undefined ? null : content.text(service.name);
-      },
-      serviceCoverSrc: (id: ServiceId) => catalog.coverUrl(id) ?? null,
-      serviceCategory: (id: ServiceId) => {
-        const service = catalog.findAnyService(id);
-        const listed = categories();
-        if (service === undefined || listed === null || !listed.ok) {
-          return null;
-        }
-        const category = listed.value.find(
-          (entry: ServiceCategory) => entry.id === service.categoryId,
-        );
-        return category === undefined
-          ? null
-          : { id: category.id, name: content.text(category.name) };
-      },
-      barberName: (id: BarberId) => {
-        const barber = team.findTeamBarber(id);
-        return barber === undefined ? null : content.text(barber.name);
-      },
-      barberAvatarSrc: (id: BarberId) =>
-        team.findTeamBarberVm(id)?.avatarSrc ?? null,
-      // Who an account can be linked to: everyone on the team but a leaver.
-      barberIds: () => team.currentBarbers().map((entry) => entry.id),
-      // A row's fact line names the shop without the brand every shop
-      // carries: `Location.shortName` (its name when the catalogue has none).
-      locationName: (id: LocationId) => {
-        const location = catalog.locations().find((entry) => entry.id === id);
-        return location === undefined
-          ? null
-          : content.text(location.shortName ?? location.name);
-      },
-      locationCoverSrc: () => null,
+  protected readonly clientCardCatalog = computed<ClientCardCatalog>(() =>
+    buildClientCardCatalog({
+      catalog: this.catalog,
+      team: this.team,
+      content: this.content,
+      categories: this.serviceCategories() as
+        | { readonly ok: true; readonly value: readonly ServiceCategory[] }
+        | { readonly ok: false }
+        | null,
       locationCount: this.locationCount(),
-      // The shop's own zone: what a visit row reads "today" in (Law 7.2).
-      locationTimeZone: (id: LocationId) =>
-        catalog.locations().find((entry) => entry.id === id)?.timeZone ?? null,
-    };
-  });
+    }),
+  );
+
   protected readonly store = inject(StaffDayStore);
   protected readonly breakFlow = inject(BreakFlow);
-  /** Whose blocked time and hours the person may change (staff permissions P8). */
   protected readonly gates = inject(ScheduleAccess);
 
-  /** `?day=YYYY-MM-DD` from the route; absent is today (a link pinning today is wrong by morning). */
   readonly day = input<string | null>(null);
-  /**
-   * `?view=` and `?barber=`, bound from the route beside the day
-   * (2026-09-23, the grid views' design record §10): a link pasted into
-   * the staff chat says "Ivan's week", and the back button restores the
-   * reading you left. Absent means the default — the view the device
-   * remembers, everyone.
-   */
   readonly view = input<string | null>(null);
   readonly barber = input<string | null>(null);
-  /** `?free=1`, read once: free time for this visit (staff-analytics CUJ 2). */
   readonly free = input<string | null>(null);
-  /** `?searchBarber=&searchFrom=`, read once: the search on that barber's visits from that day. */
   readonly searchBarber = input<string | null>(null);
   readonly searchFrom = input<string | null>(null);
 
-  constructor() {
-    this.destroyRef.onDestroy(() => this.rowWatch()?.settle());
-    effect(() => this.openFoundWhenDrawn());
-    // The URL's parameters, each read at its edge (`route-inputs.ts`).
-    bindRouteInputs(this, this.store);
-
-    // English, like every other page's title in this app (`Events ·`,
-    // `Careers ·`, `Programs · Creativo Admin`). This one shipped as
-    // hardcoded BULGARIAN — "Днес · Creativo" — so an English-locale staff
-    // member got a Bulgarian tab, and it was a third name for the screen
-    // besides the menu row's and the heading's.
-    // Deliberately NOT moved onto a translation key: no page in this app
-    // translates its title, and adding a key for one of six would make this
-    // the outlier again in the other direction. If titles should follow the
-    // locale, that is one change across all six, not a special case here.
-    this.title.setTitle('Schedule · Creativo');
-  }
-
-  /**
-   * The page's clock — the STORE's, which goes through the injected clock
-   * port. This component used to own a second one seeded from `Date.now()`,
-   * so the gaps and the verb gates were reading different times.
-   */
   protected readonly nowUtcMs = this.store.nowUtcMs;
-
-  /**
-   * WHAT EVERY ROW IS WORDED FROM, read once per change: the tick, the shop's
-   * clock, the words and the companions' names. The catalogue lookups read
-   * its live signals when asked, so the `computed` building rows follows a
-   * late catalogue on its own. Rows rebuild on every tick, as they always
-   * have; `id` keeps each one's `@for` identity.
-   */
-  private readonly rowContext = computed<DayRowContext>(() => ({
-    nowUtcMs: this.nowUtcMs(),
-    shopNow: this.store.shopNow(),
-    zone: this.store.zone(),
-    locale: this.content.locale(),
-    lang: this.transloco.getActiveLang(),
-    companionNames: this.companionNames(),
-    words: this.dayWords(),
-    names: {
-      ...this.catalogNames,
-      barberName: (id) => this.barberNameOf(id),
-      barberAvatarSrc: (id) => this.barberAvatarOf(id),
-      toneOf: (id) => this.toneOf(id),
-    },
-  }));
-
-  /** The clock port itself — for the nonce a re-booking's draft seats are minted with. */
   private readonly clock = inject(CLOCK_PORTS);
+  private readonly userSearch = inject(USER_SEARCH_PORTS);
 
-  /**
-   * A STAMP read onto the shop's wall clock — its day and minute in the
-   * day's zone through `ZonedTimeSystem` (Law 7: the one home of zone math;
-   * the lawful reading of a stored instant, pass D D-6.6). `null` before
-   * the zone is known, when the page shows nothing anyway.
-   */
-  private stampWall(atUtcMs: UtcEpochMs) {
-    const zone = this.store.zone();
-    return zone === null ? null : ZonedTimeSystem.toLocal(atUtcMs, zone);
-  }
+  // ── Controllers ──────────────────────────────────────────────────────
 
-  // ── The date picker ─────────────────────────────────────────────────
+  private readonly clientLookup = createDashboardClientLookup({
+    store: this.store,
+    content: this.content,
+    dayWords: this.dayWords,
+    userSearch: this.userSearch,
+    customerSearch: inject(CUSTOMER_SEARCH_PORTS),
+    avatars: inject(AVATAR_PORTS),
+    profiles: inject(PROFILE_PORTS, { optional: true }),
+    deployment: inject(AUTH_DEPLOYMENT_PORTS).authDeployment,
+  });
+
+  private readonly visitEditorRef = viewChild<StaffVisitEditor>('visitEditor');
+  private readonly createEditorRef =
+    viewChild<StaffVisitEditor>('createEditor');
+  protected rowWaitMs = ROW_WAIT_MS;
+  private readonly grid = viewChild<StaffTimeGrid>('grid');
+
+  // ── Toolbar & View State ─────────────────────────────────────────────
 
   protected readonly datePickerOpen = signal(false);
 
-  /**
-   * A day from the week strip is a TURN; one from the month popover is a
-   * JUMP (2026-09-23, §6). Both show the day; only the jump asks the
-   * calendar to reveal its working hours again — a turn keeps the reader's
-   * hour under their thumb, the way Apple Calendar keeps the scroll when a
-   * day is swiped. The agenda has no such distinction: it anchors to now on
-   * every change of day, as it always has.
-   */
   protected pickDay(dayKey: LocalDate, jump = false): void {
     if (jump) this.store.jumpToDay(dayKey);
     else this.store.goToDay(dayKey);
     this.datePickerOpen.set(false);
-    // A JUMP parks the strip on the picked week even when the shown week did
-    // not change — «Днес» after the strip was swiped elsewhere must slide it
-    // home (owner, 2026-11-05). `followWeek` moves it only on a week change.
     if (jump) this.strip.park(LocalDate.startOfWeek(dayKey));
-
-    // TAPPING TODAY MEANS "TAKE ME TO NOW".
-    //
-    // `anchorToNow` already does this when the day CHANGES to today, but it
-    // claims each day once — so the second tap on today, the one a barber
-    // makes precisely because they have scrolled off and want to come back,
-    // did nothing at all. Releasing the claim makes today's marker the
-    // destination again every time it is tapped, which is what the control
-    // looks like it promises.
-    //
-    // Only for today: on any other day there is no "now" on the screen to
-    // scroll to, and `agendaNowIndex()` is null there by construction.
     if (dayKey !== this.store.todayKey()) return;
     this.anchoredDay.set(null);
     afterNextRender(() => this.settleOnNow(ANCHOR_FRAMES), {
@@ -907,13 +542,6 @@ export class StaffDashboard {
     });
   }
 
-  // ── The calendar views ──────────────────────────────────────────────
-
-  /**
-   * The switcher's options, in the order a shop reaches for them, each with
-   * its own glyph — the trigger shows the CURRENT view's icon, so the four
-   * have to be distinguishable at a glance rather than by reading.
-   */
   protected readonly views = [
     { id: StaffView.Agenda, icon: 'calendar.viewAgenda' },
     { id: StaffView.Day, icon: 'calendar.viewDay' },
@@ -930,7 +558,6 @@ export class StaffDashboard {
       'calendar.viewAgenda',
   );
 
-  /** One menu at a time — the view picker and the chair picker share a latch. */
   protected readonly openPicker = signal<DayPicker | null>(null);
 
   protected readonly scopeLabel = computed(() => {
@@ -939,7 +566,6 @@ export class StaffDashboard {
     return this.barberNameOf(scope);
   });
 
-  /** The scoped chair's face for the trigger — a leaver's too (`scopeFaceOf`). */
   protected readonly scopeAvatar = computed(() =>
     scopeFaceOf(this.store.scope(), this.clientCardCatalog()),
   );
@@ -948,16 +574,27 @@ export class StaffDashboard {
     () => this.store.view() !== StaffView.Agenda,
   );
 
-  /**
-   * The chairs the visit sheet's barber picker offers.
-   *
-   * The same roster the scope switcher draws, in the editor's own vocabulary
-   * — one resolution of "who works here", not two, which is also why the
-   * PORTRAIT comes along. `ui-avatar` falls back to a monogram whenever
-   * `uiSrc` is absent, so dropping `avatarSrc` here does not fail, it just
-   * quietly draws initials — which is exactly what the visit sheet was doing
-   * two inches under a toolbar showing faces.
-   */
+  protected readonly barberTones = computed<ReadonlyMap<string, number>>(() => {
+    const ids = this.team.teamBarberVms().map((vm) => vm.id);
+    const tones = BarberToneSystem.assignBarberTones(ids);
+    return new Map<string, number>(
+      ids.map((id, index) => [id, tones.at(index) ?? 0]),
+    );
+  });
+
+  protected toneOf(barberId: string): number {
+    return this.barberTones().get(barberId) ?? 0;
+  }
+
+  protected readonly scopeOptions = computed(() =>
+    this.team.liveBarberVms().map((vm) => ({
+      id: vm.id,
+      name: this.content.text(vm.name),
+      avatarSrc: vm.avatarSrc ?? null,
+      tone: this.toneOf(vm.id),
+    })),
+  );
+
   protected readonly barberOptions = computed<
     readonly VisitEditorBarberOption[]
   >(() =>
@@ -969,419 +606,200 @@ export class StaffDashboard {
     })),
   );
 
-  /**
-   * THE SHOPS the «Салон» row offers — every active location, named in the
-   * reader's language, pinned by its coordinates, with its STREET line as
-   * the row's second line: the address up to its first comma. The city is
-   * where the staff already are, and the row has two lines to spend.
-   */
   protected readonly shopOptions = computed<readonly VisitEditorShopOption[]>(
     () => shopOptionsOf(this.catalog.locations(), this.catalogNames),
   );
 
-  /**
-   * The catalogue the visit sheet's quick-add menu offers.
-   *
-   * ⚠ `[uiServices]` HAD NEVER BEEN BOUND. The editor has declared this
-   * input since it was written and the dashboard passed only `[uiBarbers]`,
-   * so the pushed service-search page has always rendered `Няма такава
-   * услуга в каталога.` in the running app — a whole surface fed by nothing.
-   * The quick-add menu is what finally made the hole visible, because an
-   * empty menu is a hole you cannot navigate past.
-   *
-   * PRICED AND TIMED FOR THIS CHAIR. The catalogue prices per barber — a
-   * fade is 30 minutes with one and 45 with another — so a menu quoting the
-   * default terms would offer a duration the chair cannot honour. The chair
-   * comes off the LANE holding this row, which `visitEditorVm` already looks
-   * up for its neighbours; `DayRowVm` need not grow a field for it.
-   *
-   * ⚠ THE SERVER'S TERMS, not a second resolver: every chair is offered
-   * the whole catalogue, a service he does not perform included, and the
-   * terms are `OfferingPriceSystem.termsFor` — the resolution the server's
-   * own decision prices an added seat with. It reads the chair's offering
-   * and, for a chair with none, the service's OWN terms; the VM path this
-   * replaced fell back to the FIRST barber's offering and quoted another
-   * chair's price and minutes for a seat the server would charge
-   * differently. `allServiceVms()` still names the services and variants, and
-   * `CatalogWording.price` words the figure as the client's catalogue
-   * does.
-   */
-  protected readonly visitServiceOptions = computed<
-    readonly VisitEditorServiceOption[]
-  >(() => {
-    // The chair the sheet is about: the open visit's lane, or the chair a
-    // NEW visit is being drafted on — the catalogue is priced per chair.
-    const row = this.visitSheetRow();
-    const lane =
-      row === null
-        ? null
-        : this.lanes().find((entry) =>
-            entry.entries.some(
-              (e) => e.agendaRow === AgendaRow.Visit && e.id === row.id,
-            ),
-          );
-    // The DRAFT's chair first (2026-09-09): the catalogue and its terms are
-    // per chair, so a switched barber offers his own services.
-    const barberId: BarberId | null =
-      this.visitDraftChair() ??
-      lane?.barberId ??
-      this.createVisit()?.barberId ??
-      null;
-    return barberId === null ? [] : this.offersOn(barberId);
-  });
+  protected readonly blockChairs = computed(() =>
+    this.gates.blockable(this.barberOptions()),
+  );
+  protected readonly hoursChairs = computed(() =>
+    this.gates.hourable(this.barberOptions()),
+  );
 
-  /** The catalogue as `barberId`'s chair sells it today, priced and timed for him. */
-  private offersOn(barberId: BarberId): readonly VisitEditorServiceOption[] {
-    return serviceOptionsOf(this.catalog.allServiceVms(), barberId, {
+  protected readonly nowMinute = computed<MinuteOfDay>(
+    () => this.store.shopNow()?.currentMinute ?? MIDNIGHT,
+  );
+
+  private barberNameOf(barberId: BarberId): string {
+    const barber = this.team.findTeamBarber(barberId);
+    return barber ? this.content.text(barber.name) : barberId;
+  }
+
+  private barberAvatarOf(barberId: BarberId): string | null {
+    return this.team.findTeamBarberVm(barberId)?.avatarSrc ?? null;
+  }
+
+  protected readonly companionNames = this.clientLookup.companionNames;
+
+  private readonly rowContext = computed<DayRowContext>(() => ({
+    nowUtcMs: this.nowUtcMs(),
+    shopNow: this.store.shopNow(),
+    zone: this.store.zone(),
+    locale: this.content.locale(),
+    lang: this.transloco.getActiveLang(),
+    companionNames: this.companionNames(),
+    words: this.dayWords(),
+    names: {
       ...this.catalogNames,
-      price: (money) => this.content.price(money),
-    });
+      barberName: (id) => this.barberNameOf(id),
+      barberAvatarSrc: (id) => this.barberAvatarOf(id),
+      toneOf: (id) => this.toneOf(id),
+    },
+  }));
+
+  protected readonly fields = inject(AgendaFields);
+  protected readonly agendaFieldIds = AGENDA_FIELDS;
+  private agendaFlags(): AgendaFlags {
+    return Object.fromEntries(
+      AGENDA_FIELDS.map((id) => [id, this.fields.isOn(id)]),
+    ) as AgendaFlags;
+  }
+  protected readonly fieldsOpen = signal(false);
+  protected readonly timeScale = inject(GridTimeScale);
+  protected readonly statusFilter = inject(ScheduleStatusFilter);
+  protected readonly statusFilterOpen = signal(false);
+  protected readonly hoursOpen = signal(false);
+  private drawn<T extends DayRowVm>(rows: readonly T[]): readonly T[] {
+    return ScheduleFilterSystem.shown(rows, this.statusFilter.hidden());
   }
 
-  /** Chairs the scope picker offers — every chair that works this period. */
-  protected readonly scopeOptions = computed(() =>
-    // `barberVms` rather than `barbers`: the presenter has already resolved
-    // the portraits the lane headers draw, and a second resolution here would
-    // be a second answer to the same question.
-    this.team.liveBarberVms().map((vm) => ({
-      id: vm.id,
-      name: this.content.text(vm.name),
-      avatarSrc: vm.avatarSrc ?? null,
-      // THE LEGEND. Which colour means which chair is learnable nowhere else
-      // on this screen: the rail teaches the alphabet but never says what the
-      // letters stand for.
-      tone: this.toneOf(vm.id),
-    })),
-  );
+  protected readonly lanes = computed<readonly LaneVm[]>(() => {
+    const vmById = new Map(
+      this.team.teamBarberVms().map((vm) => [vm.id, vm] as const),
+    );
+    const context = this.rowContext();
+    const localDate = this.store.dayKey();
 
-  /**
-   * Columns for the grid.
-   *
-   * The day view columns by CHAIR; the multi-day views column by DATE. That
-   * is the whole difference between them — five chairs across seven days is
-   * thirty-five columns, so the multi-day views merge chairs into a date and
-   * attribute each block instead.
-   */
-  protected readonly gridColumns = computed<readonly GridColumn[]>(() => {
-    const shopNow = this.store.shopNow();
-    const cells = this.store.dayCells();
-    const today = this.store.todayKey();
-
-    if (this.store.view() === StaffView.Day) {
-      const cell = cells.find((entry) => entry.dayKey === this.store.dayKey());
-      // EVERY barber in scope gets a column, including one who is off.
-      //
-      // The filter that used to sit here dropped unrostered chairs, and a
-      // dropped column is not a quiet answer — it is no answer. "Off today",
-      // "not in this scope", "no longer at the shop" and "the roster failed
-      // to load" all rendered as the same nothing, and the day view's column
-      // count changed with the data, so the same chair sat in a different
-      // place on different days. An off barber is now an explicitly muted
-      // column with a day-off chip in the all-day row (owner ruling
-      // 2026-08-10).
-      return (cell?.lanes ?? []).map((lane) => ({
-        ...chairColumnHead(
-          lane.barberId,
-          this.barberNameOf(lane.barberId),
-          // Barber columns all sit on the anchor day, so they are "today"
-          // together — which is what tells the grid whether to draw the
-          // now-line at all.
-          this.store.dayKey() === today,
-          this.scopeOptions().find((option) => option.id === lane.barberId)
-            ?.avatarSrc ?? null,
-        ),
-        events:
-          cell === undefined
-            ? []
-            : this.eventsFor(lane, cell.dayKey, shopNow, false),
-        // THIS chair's hours, not the shop's. Two barbers on different
-        // shifts is the normal case, and shading both columns to the widest
-        // of the two would say the early one is working at 20:00.
-        open: this.openWindowsOf([lane]),
-      }));
-    }
-
-    // Only the days ON SCREEN: the cells also carry the visit sheet's probe
-    // day, which is subscribed for the sheet's frame and is not a column.
-    const visible = this.store.visibleDays();
-    return cells
-      .filter((cell) => visible.includes(cell.dayKey))
-      .map((cell) => ({
-        ...dateColumnHead(
-          cell.dayKey,
-          cell.dayKey === today,
-          this.content.locale(),
-        ),
-        events: cell.lanes
-          .filter((lane) =>
-            RosterSystem.worksDay(
-              lane.rostered.length,
-              lane.appointments.length,
-            ),
-          )
-          .flatMap((lane) =>
-            // Gaps are omitted once chairs are merged into one date column:
-            // Ivan's free 14:00 is not the shop's free 14:00, and drawing both
-            // as holes in the same column would state something untrue.
-            this.eventsFor(
-              lane,
-              cell.dayKey,
-              shopNow,
-              this.store.scope() === null,
-            ),
-          )
-          .sort((a, b) => a.startMinute - b.startMinute),
-        // Chairs are merged into a date here, so the column is open whenever
-        // ANY of them is — the union, not the intersection. A date nobody works
-        // has no windows at all and shades solid, which is how a closed Sunday
-        // finally looks different from an empty one.
-        open: this.openWindowsOf(cell.lanes),
-      }));
+    return this.store.workingLanes().map((lane) => {
+      const vm = vmById.get(lane.barberId);
+      const chair = {
+        barberId: lane.barberId,
+        barberName: vm ? this.content.text(vm.name) : lane.barberId,
+        barberAvatarSrc: vm?.avatarSrc ?? null,
+        barberTone: this.toneOf(lane.barberId),
+      };
+      return laneVmOf(lane, chair, localDate, context, (rows) =>
+        this.drawn(rows),
+      );
+    });
   });
 
-  /**
-   * The working windows of these lanes, merged, as minutes from midnight.
-   *
-   * Merged rather than concatenated (`IntervalSetSystem.normalize`: sorted,
-   * touching and overlapping windows joined): overlapping shifts would
-   * otherwise carve a phantom "closed" sliver between two barbers who are
-   * both at work. The lanes carry the store's own wall-clock minutes, so a
-   * shift that closes at midnight ends at 1440 rather than wrapping to 0.
-   */
-  private openWindowsOf(
-    lanes: readonly BarberDayLane[],
-  ): readonly OpenWindow[] {
-    // The day the barber is AT WORK, which is what the shading is answering:
-    // it says only "not working"; a block says "working, but taken".
-    return RosterSystem.atWork(lanes).map((window) => ({
-      startMinute: window.startMinutes,
-      endMinute: window.endMinutes,
-    }));
+  protected readonly homeOf = (id: BarberId) => this.shopOfChair(id);
+  private shopOfChair(barberId: BarberId): LocationId | null {
+    const barber = this.team.findTeamBarber(barberId);
+    return LocationScopeSystem.homeOrFirst(
+      barber ?? null,
+      this.catalog.locations(),
+    );
   }
 
-  /** Tapping a block in the grid opens the row it stands for. */
-  protected openVisit(rowId: string): void {
-    // The visit SHEET, not the row popover this used to open — that surface
-    // was removed with the row's overflow, so a tap on a calendar block had
-    // quietly become a no-op.
-    const row = this.visitRowOf(rowId);
-    if (row) this.openVisitSheet(row);
+  private presentOnly(keep?: DaySurface): void {
+    if (keep !== DaySurface.Date) this.datePickerOpen.set(false);
+    if (keep !== DaySurface.Picker) this.openPicker.set(null);
   }
 
-  /** A visit's row on the shown day, by its own name. */
-  private visitRowOf(rowId: string): DayRowVm | undefined {
-    return this.lanes()
-      .flatMap((lane) => lane.entries)
-      .find(
-        (entry): entry is DayRowVm =>
-          entry.agendaRow === AgendaRow.Visit && entry.id === rowId,
-      );
-  }
+  protected readonly undo = signal<{
+    readonly message: string;
+    readonly inverse: () => Promise<boolean>;
+  } | null>(null);
 
-  /** The grid blocks a hold may lift (`movableIdsOf`). */
-  protected readonly movableIds = computed(() =>
-    movableIdsOf(this.gridColumns(), this.gates.edits),
-  );
-  protected readonly readOnlyIds = computed(() =>
-    readOnlyIdsOf(this.gridColumns(), this.gates.edits),
-  );
-  protected readonly allDayShut = computed(() =>
-    this.gates.allDayShut(this.barberOptions(), this.gridColumns()),
-  );
-
-  /** A drop the sheet must decide — the sheet it opens drafts it. */
-  protected readonly droppedTime = signal<GridCommit | null>(null);
-
-  /**
-   * A block DROPPED on the grid applies itself (owner, 2026-11-06,
-   * `dropRouteOf`): saved where it landed, the receipt's «Отмени» the way
-   * back. One that runs into a neighbour or blocked time, leaves the shift,
-   * or is a party's chair opens its sheet with the new time in the draft
-   * instead — «Запази» keeps it, ✕ asks first.
-   */
-  protected dropOnGrid(commit: GridCommit): void {
-    const key = blockKeyOf(commit.id);
-    if (key !== null) {
-      this.dropBlock(commit, key);
-      return;
+  private offerUndo(row: DayRowVm, did: RowVerb, inverse: RowVerb): void {
+    let write: (() => Promise<boolean>) | null = null;
+    if (inverse === ArrivalVerb.Unarrived) {
+      write = () => this.store.clearArrival(row.appointmentId);
+    } else if (Tag.has(BookingStatus, inverse)) {
+      const to = inverse;
+      write = () =>
+        this.store.transition(transitionOf(row.appointmentId, to, null, null));
     }
-    if (breakKeyOf(commit.id) !== null) {
-      void this.dropBreak(commit);
-      return;
-    }
-    const row = this.visitRowOf(commit.id);
-    const vm = row === undefined ? null : this.editorVmOf(row);
-    const lane = this.store
-      .lanes()
-      .find((entry) => entry.barberId === vm?.chairId);
-    // A break is time taken, like a block: a visit dropped into one asks
-    // first, and a day without its break takes the drop at once.
-    const blocks = lane === undefined ? [] : [...lane.blocks, ...lane.breaks];
-    const route =
-      vm === null ? DropRoute.Stay : dropRouteOf(vm, blocks, commit);
-    if (row === undefined || vm === null || route === DropRoute.Stay) {
-      this.putDown();
-    } else if (route === DropRoute.Save) {
-      void this.saveDrop(row, vm, commit);
-    } else {
-      this.droppedTime.set(commit);
-      this.openVisitSheet(row);
-    }
+    if (write === null) return;
+    this.offerUndoOf(
+      this.transloco.translate('staff.day.undo.' + ROW_VERB_WORD[did]),
+      write,
+    );
   }
 
-  /** A roster break dropped on the grid: it asks how far the move reaches, then lands. */
-  private async dropBreak(commit: GridCommit): Promise<void> {
-    const edit = this.breakFlow.moveOf(commit, this.homeOf);
-    if (edit === null) return this.putDown();
-    this.grid()?.setDown();
-    if (!(await this.runBreak(edit))) this.grid()?.releaseLift();
+  private offerUndoOf(message: string, inverse: () => Promise<boolean>): void {
+    this.undo.set({ message, inverse });
   }
 
-  /** A break edit answered: saved, «Отмени» the way back. */
-  private async runBreak(edit: BreakEdit): Promise<boolean> {
-    const answer = await this.breakFlow.edit(edit);
-    if (!answer.saved && this.store.absenceError() !== null) {
-      this.setNotice(this.transloco.translate('staff.day.blockFailed'));
-    }
-    if (answer.saved && answer.undo !== null) {
-      this.offerUndoOf(
-        this.transloco.translate(
-          edit.to === null ? 'staff.day.breakRemoved' : 'staff.day.undo.saved',
-        ),
-        answer.undo,
-      );
-    }
-    return answer.saved;
+  protected readonly notice = signal<string | null>(null);
+  protected readonly noticeReference = signal<ClientOperationId | null>(null);
+
+  protected readonly noticeReferenceLine = computed(() => {
+    const id = this.noticeReference();
+    if (this.undo() !== null || this.notice() === null || id === null)
+      return null;
+    const words = operationReferenceWords(id, (key, params) =>
+      this.transloco.translate<string>(key, params),
+    );
+    return words === null ? null : { value: id, ...words };
+  });
+
+  protected setNotice(message: string | null): void {
+    this.noticeReference.set(null);
+    this.notice.set(message);
   }
 
-  /** Blocked time dropped on the grid (`blockDropOf`): saved, «Отмени» the way back. */
-  private dropBlock(
-    commit: GridCommit,
-    key: NonNullable<ReturnType<typeof blockKeyOf>>,
+  private refuse(
+    error: PipelineError | null,
+    fallbackKey = `errors.${BookingErrorCode.CallFailed}`,
   ): void {
-    const events = this.gridColumns().flatMap((column) => column.events);
-    const from = events.find((event) => event.id === commit.id);
-    const day = `block:${key.barberId}:${key.localDate}:`;
-    const drop =
-      from === undefined
-        ? null
-        : blockDropOf({
-            ...key,
-            from,
-            to: commit,
-            others: events.filter(
-              (event) => event.id !== commit.id && event.id.startsWith(day),
-            ),
-            locationId: this.shopOfChair(key.barberId),
-          });
-    if (drop?.route === DropRoute.Refuse) {
-      this.setNotice(this.transloco.translate('staff.day.blockOnBlock'));
-    }
-    if (drop?.move && drop.back) void this.saveBlockDrop(drop.move, drop.back);
-    else this.putDown();
+    this.undo.set(null);
+    this.notice.set(
+      error ? this.describeError(error) : this.transloco.translate(fallbackKey),
+    );
+    this.noticeReference.set(error?.operationId ?? null);
   }
 
-  private async saveBlockDrop(
-    move: BlockSavePlan,
-    back: BlockSavePlan,
-  ): Promise<void> {
-    this.grid()?.setDown();
-    if (await this.store.saveBlocks(move)) {
-      this.offerUndoOf(this.transloco.translate('staff.day.undo.saved'), () =>
-        this.store.saveBlocks(back),
-      );
-    } else {
-      this.grid()?.releaseLift();
-    }
+  protected async runUndo(): Promise<void> {
+    const offer = this.undo();
+    this.undo.set(null);
+    if (offer) await offer.inverse();
   }
 
-  /** The drop's own save: the block stays where it landed while it goes. */
-  private async saveDrop(
-    row: DayRowVm,
-    vm: VisitEditorVm,
-    commit: GridCommit,
-  ): Promise<void> {
-    this.grid()?.setDown();
-    this.savingVisitId.set(row.appointmentId);
-    try {
-      const saved = VisitSeed.snapshotCommitOf(vm, commit);
-      // Refused, it goes home; landed, the row moves under the held block.
-      if (!(await this.saveFromEditor(row.appointmentId, saved, row, vm))) {
-        this.grid()?.releaseLift();
-      }
-    } finally {
-      this.savingVisitId.set(null);
-    }
-  }
-
-  /** The grid's lifted block goes back where the server has it. */
-  private putDown(): void {
-    this.droppedTime.set(null);
-    this.grid()?.releaseLift();
-  }
-
-  /**
-   * The zone abbreviation every time on this surface is stated in — "EEST"
-   * in summer, "EET" in winter, resolved rather than hardcoded so it stays
-   * true across the changeover (`formatZoneName`, the shared cached face; the
-   * `en-GB` abbreviation whatever the reader's language).
-   */
-  protected readonly zoneLabel = computed(() =>
-    zoneLabelOf(this.nowUtcMs(), this.store.zone()),
-  );
-
-  /** The zone the device's clock is set to, as the platform resolves it. */
-  protected readonly deviceZone = signal(
-    new Intl.DateTimeFormat().resolvedOptions().timeZone,
-  );
-
-  /**
-   * The grid corner's zone label — only while the device's clock is NOT
-   * the shop's (review r4, 2026-10-06: «EEST» in every grid's corner read
-   * as a debug label; a barber's phone is in the shop's zone and nothing
-   * else in the app names one). Apple Calendar leaves the corner empty.
-   * The zone is named where it would otherwise be assumed wrongly — a
-   * phone abroad, a desktop set to UTC — and the alert that explains it
-   * opens from that label. Empty, the grid draws a blank corner.
-   */
-  protected readonly zoneCorner = computed(() =>
-    this.deviceZone() === this.store.zone() ? '' : this.zoneLabel(),
-  );
-
-  /**
-   * What is true of a WHOLE column and has no hour to sit at.
-   *
-   * Today that is one thing: a barber not rostered. It is real content — a
-   * date column showing four chairs must say the fifth is off, or the shop
-   * reads an empty column as "free" rather than "away".
-   */
-  protected readonly allDay = computed<Record<string, readonly AllDayEntry[]>>(
-    () =>
-      allDayEntriesOf({
-        dayView: this.store.view() === StaffView.Day,
-        cells: this.store.dayCells(),
-        shownDay: this.store.dayKey(),
-        nameOf: (barberId) => this.barberNameOf(barberId),
-        toneOf: (barberId) => this.toneOf(barberId),
-        words: this.dayWords(),
-      }),
-  );
-
-  /**
-   * The zone is DISPLAY-ONLY and single-valued today: every shop keeps the
-   * one clock (blueprint §7.1), so there is nothing to switch TO. Saying so
-   * plainly beats a picker with one entry pretending otherwise.
-   */
-  protected explainZone(): void {
-    this.zoneNoticeOpen.set(true);
-  }
-
-  protected readonly zoneNoticeOpen = signal(false);
-
-  /** The now-line belongs to one column in the date-columned views. */
-  protected readonly nowColumnId = computed(() =>
-    this.store.view() === StaffView.Day ? null : this.store.todayKey(),
-  );
+  private readonly visits = createDashboardVisitWorkflow({
+    store: this.store,
+    transloco: this.transloco,
+    catalog: this.catalog,
+    content: this.content,
+    clock: this.clock,
+    gates: this.gates,
+    dayWords: this.dayWords,
+    chromeWords: this.chromeWords,
+    lanes: this.lanes,
+    rowContext: this.rowContext,
+    nowMinute: this.nowMinute,
+    scopeOptions: this.scopeOptions,
+    barberOptions: this.barberOptions,
+    blockChairs: this.blockChairs,
+    catalogNames: this.catalogNames,
+    barberNameOf: (id) => this.barberNameOf(id),
+    toneOf: (id) => this.toneOf(id),
+    shopOfChair: (id) => this.shopOfChair(id),
+    presentOnly: () => this.presentOnly(),
+    restoreFocusToRow: (key) => this.restoreFocusToRow(key),
+    openBlockSheet: (barberId, range) =>
+      this.blocks.openBlockSheet(barberId, range),
+    setBlockDayAndProbe: (dayKey) => {
+      this.blocks.blockEdit.update((edit) => edit && { ...edit, dayKey });
+      this.blocks.onBlockDayChanged(dayKey);
+    },
+    clearVisitClientOptions: () => this.clientLookup.visitClientOptions.set([]),
+    putDown: () => this.gridOps.putDown(),
+    setNotice: (message) => this.setNotice(message),
+    setNoticeRef: (id) => this.noticeReference.set(id),
+    clearUndo: () => this.undo.set(null),
+    refuse: (error, fallbackKey) => this.refuse(error, fallbackKey),
+    offerUndo: (row, did, inverse) => this.offerUndo(row, did, inverse),
+    offerUndoOf: (message, inverse) => this.offerUndoOf(message, inverse),
+    describeError: (error) => this.describeError(error),
+    act: (row, to) => this.act(row, to),
+    getRowWaitMs: () => this.rowWaitMs,
+    isVisitEditorDirty: () => Boolean(this.visitEditorRef()?.dirty()),
+    isCreateEditorDirty: () => Boolean(this.createEditorRef()?.dirty()),
+  });
 
   private eventsFor(
     lane: BarberDayLane,
@@ -1407,14 +825,122 @@ export class StaffDashboard {
     );
   }
 
-  /**
-   * The first working minute across every visible day — where the grid
-   * SCROLLS TO on a day with no now-line to anchor on.
-   *
-   * Not an extent any more: each column carries its own hours (see
-   * `openWindowsOf`) and the axis is the whole day regardless. Only the start
-   * survives, because only the start answers "where should this open".
-   */
+  protected readonly gridColumns = computed(() =>
+    buildGridColumns({
+      view: this.store.view(),
+      dayKey: this.store.dayKey(),
+      todayKey: this.store.todayKey(),
+      shopNow: this.store.shopNow(),
+      cells: this.store.dayCells(),
+      visibleDays: this.store.visibleDays(),
+      scope: this.store.scope(),
+      locale: this.content.locale(),
+      scopeOptions: this.scopeOptions(),
+      barberNameOf: (id) => this.barberNameOf(id),
+      eventsFor: (lane, localDate, shopNow, attribute) =>
+        this.eventsFor(lane, localDate, shopNow, attribute),
+    }),
+  );
+
+  private readonly gridOps = createDashboardGridOps({
+    store: this.store,
+    breakFlow: this.breakFlow,
+    gates: this.gates,
+    transloco: this.transloco,
+    grid: this.grid,
+    gridColumns: this.gridColumns,
+    homeOf: this.homeOf,
+    shopOfChair: (id) => this.shopOfChair(id),
+    visitRowOf: (rowKey) => this.visits.visitRowOf(rowKey),
+    editorVmOf: (row) => this.visits.editorVmOfRow(row),
+    openVisitSheet: (row) => this.visits.openVisitSheet(row),
+    setNotice: (message) => this.setNotice(message),
+    offerUndoOf: (message, inverse) => this.offerUndoOf(message, inverse),
+    setSavingVisit: (id) => this.visits.savingVisitId.set(id),
+    saveFromEditor: (appointmentId, commit, row, vm) =>
+      this.visits.saveFromEditor(appointmentId, commit, row, vm),
+  });
+
+  private readonly blocks = createDashboardBlockSheet({
+    store: this.store,
+    breakFlow: this.breakFlow,
+    gates: this.gates,
+    dayWords: this.dayWords,
+    lanes: this.lanes,
+    scopeOptions: this.scopeOptions,
+    blockChairs: this.blockChairs,
+    createChair: () => this.visits.createChair(),
+    toneOf: (id) => this.toneOf(id),
+    homeOf: this.homeOf,
+    shopOfChair: (id) => this.shopOfChair(id),
+    presentOnly: () => this.presentOnly(),
+    openDay: (dayKey) => this.openDay(dayKey),
+    draftVisitOn: (range) => this.visits.draftVisitOn(range),
+    runBreak: (edit) => this.gridOps.runBreak(edit),
+  });
+
+  constructor() {
+    this.destroyRef.onDestroy(() => {
+      this.visits.settleRowWatch();
+      this.clientLookup.clearSearchTimer();
+    });
+    effect(() => this.visits.openFoundWhenDrawn());
+    bindRouteInputs(this, this.store);
+    this.title.setTitle('Schedule · Creativo');
+  }
+
+  // ── Grid, Agenda, and Page Computations ──────────────────────────────
+
+  protected readonly visitServiceOptions = this.visits.visitServiceOptions;
+
+  protected openVisit(rowId: string): void {
+    const row = this.visits.visitRowOf(rowId);
+    if (row) this.openVisitSheet(row);
+  }
+
+  protected readonly movableIds = computed(() =>
+    movableIdsOf(this.gridColumns(), this.gates.edits),
+  );
+  protected readonly readOnlyIds = computed(() =>
+    readOnlyIdsOf(this.gridColumns(), this.gates.edits),
+  );
+  protected readonly allDayShut = computed(() =>
+    this.gates.allDayShut(this.barberOptions(), this.gridColumns()),
+  );
+
+  protected readonly droppedTime = this.gridOps.droppedTime;
+  protected dropOnGrid(commit: GridCommit): void {
+    this.gridOps.dropOnGrid(commit);
+  }
+
+  protected readonly zoneLabel = computed(() =>
+    zoneLabelOf(this.nowUtcMs(), this.store.zone()),
+  );
+  protected readonly deviceZone = signal(
+    new Intl.DateTimeFormat().resolvedOptions().timeZone,
+  );
+  protected readonly zoneCorner = computed(() =>
+    this.deviceZone() === this.store.zone() ? '' : this.zoneLabel(),
+  );
+  protected readonly allDay = computed<Record<string, readonly AllDayEntry[]>>(
+    () =>
+      allDayEntriesOf({
+        dayView: this.store.view() === StaffView.Day,
+        cells: this.store.dayCells(),
+        shownDay: this.store.dayKey(),
+        nameOf: (barberId) => this.barberNameOf(barberId),
+        toneOf: (barberId) => this.toneOf(barberId),
+        words: this.dayWords(),
+      }),
+  );
+  protected explainZone(): void {
+    this.zoneNoticeOpen.set(true);
+  }
+  protected readonly zoneNoticeOpen = signal(false);
+  protected readonly nowColumnId = computed(() =>
+    this.store.view() === StaffView.Day ? null : this.store.todayKey(),
+  );
+
   protected readonly rosterExtent = computed<{
     readonly start: MinuteOfDay | null;
   }>(() => {
@@ -1431,219 +957,38 @@ export class StaffDashboard {
     return { start };
   });
 
-  /**
-   * Now, as minutes from midnight — the grid's own axis (the store's
-   * `ShopNow`); the opening midnight while no zone is known, as the page
-   * always drew it then.
-   */
-  protected readonly nowMinute = computed<MinuteOfDay>(
-    () => this.store.shopNow()?.currentMinute ?? MIDNIGHT,
-  );
-
-  private barberNameOf(barberId: BarberId): string {
-    const barber = this.team.findTeamBarber(barberId);
-    return barber ? this.content.text(barber.name) : barberId;
-  }
-
-  /** The pill's words for what is on screen (`periodLabelOf`). */
   protected readonly periodLabel = computed(() =>
     periodLabelOf(this.store.visibleDays(), this.content.locale()),
   );
-
-  /**
-   * The scroller's accessible name — which period the region holds, so a
-   * keyboard or a switch control landing on 3000px of two-axis scroll
-   * knows what it has reached.
-   */
   protected readonly regionLabel = computed(() =>
     this.chromeWords().gridRegion(this.periodLabel()),
   );
 
-  /**
-   * Every barber's identity tone, assigned once for the whole catalogue.
-   *
-   * Keyed off the CATALOGUE rather than the day's lanes on purpose: a
-   * barber's colour must not change because they happen to be off on
-   * Tuesday, and the calendar views read the same map.
-   */
-  protected readonly barberTones = computed<ReadonlyMap<string, number>>(() => {
-    const ids = this.team.teamBarberVms().map((vm) => vm.id);
-    // The system answers parallel to the roster; the views look a chair
-    // up by its id.
-    const tones = BarberToneSystem.assignBarberTones(ids);
-    return new Map<string, number>(
-      ids.map((id, index) => [id, tones.at(index) ?? 0]),
-    );
-  });
-
-  /**
-   * A chair's tone by its id — a `BarberId`, or a menu option's id that
-   * names one (the scope switcher's rows; `'all'` names none and reads 0).
-   */
-  protected toneOf(barberId: string): number {
-    return this.barberTones().get(barberId) ?? 0;
-  }
-
-  protected readonly lanes = computed<readonly LaneVm[]>(() => {
-    const vmById = new Map(
-      this.team.teamBarberVms().map((vm) => [vm.id, vm] as const),
-    );
-    const context = this.rowContext();
-    // The lanes are the shown day's (`workingLanes`).
-    const localDate = this.store.dayKey();
-
-    return this.store.workingLanes().map((lane) => {
-      const vm = vmById.get(lane.barberId);
-      const chair = {
-        barberId: lane.barberId,
-        barberName: vm ? this.content.text(vm.name) : lane.barberId,
-        barberAvatarSrc: vm?.avatarSrc ?? null,
-        barberTone: this.toneOf(lane.barberId),
-      };
-      return laneVmOf(lane, chair, localDate, context, (rows) =>
-        this.drawn(rows),
-      );
-    });
-  });
-
-  /**
-   * THE AGENDA — every chair's day as one clock-ordered run.
-   *
-   * Built from `lanes()` rather than replacing it: the lane model is still
-   * what the calendar views column by, and what tells a gap whose chair it
-   * belongs to. This flattens that into the shape a person reads.
-   *
-   * Gaps come along and stay ATTRIBUTED (owner ruling): free time is a
-   * property of one chair, so a gap card names the barber it belongs to or
-   * it is nonsense sitting between two other people's cuts.
-   *
-   * The now marker is inserted ONCE for the whole shop, not once per chair —
-   * three hairlines all reading 15:50 was the clearest symptom that the old
-   * list was three schedules rather than one.
-   */
-  protected readonly agenda = computed<readonly AgendaGroupVm[]>(() => {
-    const shopNow = this.store.shopNow();
-    // The run is the shown day's — every group begins on it.
-    const localDate = this.store.dayKey();
-
-    /**
-     * EVERY HOLE IS A ROW once free time is asked for, elapsed ones too, at
-     * any scope (owner, 2026-11-07: "staff members should be able to see
-     * their holes in their schedule, how much free time they had/have for
-     * the day"). The switch is off by default, so a screen that shows them
-     * is one where somebody asked; and an elapsed hole is something to act
-     * on — a visit entered after the fact.
-     */
-    const freeTime = this.statusFilter.freeTimeShown();
-    const items = this.lanes()
-      .flatMap((lane) => lane.entries)
-      .filter((entry) => {
-        if (entry.agendaRow === AgendaRow.Block) {
-          return this.statusFilter.blocksShown();
-        }
-        if (entry.agendaRow !== AgendaRow.Gap) return true;
-        // Holes are a SECOND question — off unless someone is asking it.
-        return freeTime;
-      });
-
-    if (localDate === null) return [];
-    // What every card is worded from: the switches, the table, and the TICK —
-    // the relative time is true right now, or it is nothing.
-    const card: AgendaCardInput = {
-      flags: this.agendaFlags(),
-      words: this.dayWords(),
+  protected readonly agenda = computed<readonly AgendaGroupVm[]>(() =>
+    buildAgendaGroups({
+      lanes: this.lanes(),
+      dayKey: this.store.dayKey(),
+      shopNow: this.store.shopNow(),
       nowUtcMs: this.nowUtcMs(),
+      blocksShown: this.statusFilter.blocksShown(),
+      freeTimeShown: this.statusFilter.freeTimeShown(),
+      agendaFlags: this.agendaFlags(),
+      words: this.dayWords(),
       lang: this.transloco.getActiveLang(),
-    };
-    const byStart = new Map<MinuteOfDay, RunEntryVm[]>();
-    for (const item of items) {
-      // Minute resolution — the wall clock's own grain: every entry begins
-      // on a stored minute of the shown day.
-      const minute = startMinuteOf(item);
-      const bucket = byStart.get(minute);
-      if (bucket) bucket.push(item);
-      else byStart.set(minute, [item]);
-    }
+      locale: this.content.locale(),
+    }),
+  );
 
-    return [...byStart.entries()]
-      .sort(([a], [b]) => a - b)
-      .map(([startMinutes, group]) => ({
-        key: String(startMinutes),
-        timeLabel: wallClockLabel(
-          localDate,
-          startMinutes,
-          this.content.locale(),
-        ),
-        startMinutes,
-        // The heading is past once the shop's clock has reached it — its
-        // minute begun (`VisitListSystem.hasStarted`, DEP-4).
-        past:
-          shopNow !== null &&
-          VisitListSystem.hasStarted(
-            WallTime.of(localDate, startMinutes),
-            shopNow,
-          ),
-        // Visits before gaps at the same minute — what is booked outranks
-        // what is merely available, and a stable order stops cards jumping
-        // as the store ticks.
-        items: [...group]
-          .sort((a, b) => {
-            if (a.agendaRow !== b.agendaRow) {
-              return a.agendaRow === AgendaRow.Visit ? -1 : 1;
-            }
-            return a.agendaRow === AgendaRow.Visit &&
-              b.agendaRow === AgendaRow.Visit
-              ? a.barberName.localeCompare(b.barberName)
-              : 0;
-          })
-          .map((entry): AgendaItemVm =>
-            entry.agendaRow === AgendaRow.Visit
-              ? { ...entry, card: agendaCardVm(entry, card) }
-              : entry,
-          ),
-      }));
-  });
-
-  /**
-   * Where the now line goes: before the first group the clock has not
-   * reached. `null` when today is not on screen, or when the day is over.
-   */
   protected readonly agendaNowIndex = computed<number | null>(() => {
     if (!this.store.isToday()) return null;
     const groups = this.agenda();
     if (groups.length === 0) return null;
-    // The first heading the shop's clock has not reached (`past` is
-    // `hasStarted`, DEP-4).
     const at = groups.findIndex((group) => !group.past);
     return at === -1 ? groups.length : at;
   });
 
-  // ── The week strip ───────────────────────────────────────────────────
-  //
-  // A run of weeks that SLIDES, one whole week per gesture, with no chevrons.
-  // `ui-scroll-row` supplies the mechanics — `scroll-snap-type: x mandatory`
-  // with `scroll-snap-align: start` on each child — so the snapping is the
-  // browser's, on the compositor, and there is no scroll listener anywhere.
-  // Each child is exactly one week wide, which is what makes a flick advance
-  // by a week rather than by a day.
-  // The window is BOUNDED and anchored to today rather than to the selection
-  // (`StaffWeekStrip`, which also keeps the strip on the shown day's week).
   protected readonly strip = inject(StaffWeekStrip);
 
-  /**
-   * Which group the run should OPEN on.
-   *
-   * The list has no now-line — a rule drawn at the current time is a
-   * day-view mark, true only on a continuous axis where the distance between
-   * two rows is the minutes between them. In a list, two cards are 4px apart
-   * whether they are ten minutes or six hours apart, so the line points at
-   * nothing.
-   *
-   * The clock still decides where the run opens, though, which is the part
-   * that was doing real work. The group the line would have sat before takes
-   * the anchor; when the clock has passed the whole board, the last group
-   * does, because that is where the day ended.
-   */
   protected isNowAnchor(index: number): boolean {
     const at = this.agendaNowIndex();
     if (at === null) return false;
@@ -1651,29 +996,6 @@ export class StaffDashboard {
     return at === index || (at >= groups && index === groups - 1);
   }
 
-  // ── Which facts each card carries ────────────────────────────────────
-  protected readonly fields = inject(AgendaFields);
-  protected readonly agendaFieldIds = AGENDA_FIELDS;
-  /** The switches as they stand, the struct a presenter takes. */
-  private agendaFlags(): AgendaFlags {
-    return Object.fromEntries(
-      AGENDA_FIELDS.map((id) => [id, this.fields.isOn(id)]),
-    ) as AgendaFlags;
-  }
-  protected readonly fieldsOpen = signal(false);
-  protected readonly timeScale = inject(GridTimeScale);
-
-  // ── Which states are drawn (the bar's filter) ─────────────────────────
-  protected readonly statusFilter = inject(ScheduleStatusFilter);
-  protected readonly statusFilterOpen = signal(false);
-  /** The weekly hours sheet (the ＋'s «Работно време»). */
-  protected readonly hoursOpen = signal(false);
-  /** The rows the schedule draws — each chair by its OWN state, so a party's cancelled seat goes with the rest. */
-  private drawn<T extends DayRowVm>(rows: readonly T[]): readonly T[] {
-    return ScheduleFilterSystem.shown(rows, this.statusFilter.hidden());
-  }
-
-  /** The chart button: there for whoever reads analytics, and where it leads. */
   protected readonly analytics = inject(AnalyticsEntry);
 
   protected openFields(): void {
@@ -1681,31 +1003,10 @@ export class StaffDashboard {
     this.fieldsOpen.set(true);
   }
 
-  /**
-   * HOW MUCH OF THE DAY NOBODY BOUGHT — and nothing else.
-   *
-   * It used to lead with a visit count, and the count was WRONG on screen:
-   * it counts appointments while the run renders one row per appointment PER
-   * LANE, so a party across two chairs is one visit and two cards. The
-   * seeded day showed "4 визити" above six rows. A number that disagrees with
-   * the list beside it is worse than no number, and a count of a countable
-   * list was never worth much anyway.
-   *
-   * What survives is the part nobody can derive by looking: the unsold
-   * minutes. It is what pays for free time shipping OFF — the day still says
-   * it was quiet even when the holes are not drawn.
-   *
-   * Stated AT ONE CHAIR only. Summed across five it is chair-hours, and
-   * chair-hours read as clock hours: the whole shop's quiet Tuesday printed
-   * "22 h free" over a nine-hour day.
-   */
   protected readonly daySummary = computed<string | null>(() => {
     if (this.store.scope() === null) return null;
     const lanes = this.lanes();
     if (lanes.length === 0) return null;
-
-    // The plain sum of the chair's gaps, sellable and elapsed alike
-    // (`GridLayoutSystem.totalMinutes`).
     const gaps: GapRowVm[] = [];
     for (const lane of lanes) {
       for (const entry of lane.entries) {
@@ -1717,7 +1018,6 @@ export class StaffDashboard {
     return daySummaryWords(freeMinutes, this.dayWords());
   });
 
-  /** What the day was tipped, at the scope looked at (`dayTipsLine`). */
   protected readonly dayTips = computed(() =>
     dayTipsLine(
       this.store.lanes(),
@@ -1726,20 +1026,6 @@ export class StaffDashboard {
     ),
   );
 
-  /**
-   * Barbers with neither a window nor a booking — an ALL-DAY EVENT each.
-   *
-   * This was one sentence of grey footnote type under the run: "Почиват
-   * днес: X, Y". It read as a caption about the screen rather than as
-   * something ON the day, which is what it actually is — Apple Calendar puts
-   * exactly this class of fact at the TOP of the day as a compact all-day
-   * banner, and a shop reads "who is even in today" before it reads the ten
-   * o'clock.
-   *
-   * One entry per barber rather than one joined string, because each is its
-   * own all-day event and wears its own chair's tone — which is also the
-   * third place that colour gets explained.
-   */
   protected readonly resting = computed(() =>
     restingChairs(
       this.store.offToday(),
@@ -1749,17 +1035,7 @@ export class StaffDashboard {
     ),
   );
 
-  /**
-   * THE DAY'S HEALTH (OR-2) — one all-day row per chair whose day the sheet
-   * could not read in full: a chair whose read FAILED (it draws no gap and
-   * is not listed as off — `StaffDayStore.offToday`), or one that holds
-   * visits the read-time guard dropped. On a schedule a missing booking is
-   * the most plausible lie, so it is never silent: the row sits in the
-   * all-day strip, above the run and above the calendar grids, worded by
-   * `dayHealthRowsOf` (Law 10). The shown day's lanes, the chairs in scope.
-   */
   protected readonly dayHealth = computed<readonly DayHealthRowVm[]>(() => {
-    // Read for its dependency: the rows re-word on a change of language.
     const lang = this.content.locale();
     const lanes = this.store.lanes();
     const chairs = new Map<BarberId, DayHealthChair>();
@@ -1779,20 +1055,12 @@ export class StaffDashboard {
     });
   });
 
-  /**
-   * The FACE column, reserved on the run exactly as a trail would be.
-   *
-   * Run-level and not per card: a card whose client has no disc must still
-   * hold the column, or every name on a mixed day sits at a different x and
-   * the run stops being scannable down its leading edge.
-   */
   protected readonly faceWidth = computed(() => {
     const visible = this.fields.visible();
     if (!visible.avatar && !visible.barberAvatar) return '0px';
     return 'calc(var(--control-size-regular) + var(--sys-space-compact))';
   });
 
-  /** A row's relative time now (`whenWords`), on the page's clock and table. */
   protected whenLabel(entry: DayRowVm): string {
     return whenWords(
       entry,
@@ -1802,30 +1070,24 @@ export class StaffDashboard {
     );
   }
 
-  /** The exception word of a status (`exceptionWord`). */
   protected statusWord(status: BookingStatus): string | null {
     return exceptionWord(status, this.dayWords());
   }
 
-  /** The DOM's lowercase word for a status (`data-status`) — the shared table. */
   protected readonly statusWords = bookingStatusWords;
 
-  /** The row's accessible name (`rowName`). */
   protected rowLabel(entry: DayRowVm): string {
     return rowName(entry, this.dayWords());
   }
 
-  /** What the row's name says of its state (`rowStateNote`). */
   protected statusNote(entry: DayRowVm): string | null {
     return rowStateNote(entry, this.dayWords());
   }
 
-  /** The marks on a row's foot (`rowMarks`), under the switches as they stand. */
   protected rowIcons(entry: DayRowVm): readonly UiIconName[] {
     return rowMarks(entry, this.agendaFlags());
   }
 
-  /** Is there anything for a row's foot to hold (`footShown`)? */
   protected hasFoot(entry: DayRowVm): boolean {
     return footShown(entry, this.agendaFlags());
   }
@@ -1841,7 +1103,6 @@ export class StaffDashboard {
     this.openVisitSheet(row);
   }
 
-  /** A seat's catalogue minutes for a chair (`chairMinutesOf`), on the live catalogue. */
   protected chairMinutesOf(
     seat: Seat,
     barberId: BarberId,
@@ -1849,21 +1110,9 @@ export class StaffDashboard {
     return chairMinutesOf(seat, barberId, this.catalogNames);
   }
 
-  /** The barber's headshot, or nothing if HR never uploaded one. */
-  private barberAvatarOf(barberId: BarberId): string | null {
-    return this.team.findTeamBarberVm(barberId)?.avatarSrc ?? null;
-  }
-
-  /**
-   * Perform a verb. Cancelling opens the reason sheet rather than firing —
-   * a destructive act on someone's booking asks why first.
-   */
   protected async act(row: DayRowVm, to: RowVerb): Promise<void> {
     if (to === ArrivalVerb.Arrived) {
-      // Arriving is the PARTY walking in, not a chair filling: the stamp lives
-      // on the appointment, so it takes the aggregate id and no seat.
       const done = await this.store.markArrived(row.appointmentId);
-      // Arriving is the party's, so its way back is whatever the scope.
       const inverse = done
         ? AppointmentLifecycleSystem.inverseOf(ArrivalVerb.Arrived, true)
         : null;
@@ -1880,16 +1129,7 @@ export class StaffDashboard {
       return;
     }
     if (to === BookingStatus.Cancelled) {
-      this.cancelId.set(row.appointmentId);
-      this.cancelSeatIds.set(
-        AppointmentLifecycleSystem.transitionSeats(
-          BookingStatus.Cancelled,
-          row,
-        ),
-      );
-      this.cancelReasonCode.set(null);
-      this.cancelNote.set('');
-      this.cancelNoteFiled.set(false);
+      this.visits.startCancelSheet(row);
       return;
     }
     if (
@@ -1897,8 +1137,6 @@ export class StaffDashboard {
       to === BookingStatus.Completed ||
       to === BookingStatus.NoShow
     ) {
-      // `CONFIRMED` is not a per-seat verb — the server rejects it as one, so
-      // it always addresses the root (`transitionSeats`).
       const seatIds = AppointmentLifecycleSystem.transitionSeats(to, row);
       const move = (seatId: SeatId | null): Promise<boolean> =>
         this.store.transition(
@@ -1913,9 +1151,6 @@ export class StaffDashboard {
         }
       }
       if (!done) this.refuse(this.store.errorFor(row.appointmentId));
-      // A correction is not itself undoable — the toast it came from is gone
-      // with it — and a per-seat stamp has no inverse the callable offers
-      // (`inverseOf`).
       const inverse = done
         ? AppointmentLifecycleSystem.inverseOf(to, seatIds.length === 0)
         : null;
@@ -1928,1924 +1163,201 @@ export class StaffDashboard {
     }
   }
 
-  /* ── The way back ───────────────────────────────────────────────── */
+  // ── Visit Workflow Delegations ───────────────────────────────────────
 
-  /**
-   * The one undo on offer, or `null`. An 8-second `ui-toast` carries it
-   * (owner ruling 2026-09-08). Each entry names what just happened and holds
-   * the INVERSE WRITE — a real second request through the same callables,
-   * obeying the same refusals (a reinstated cancellation whose slot has
-   * since been taken is refused, and the row's error says so). Never a
-   * client-side rollback: the day must not lie, even for a second.
-   */
-  protected readonly undo = signal<{
-    readonly message: string;
-    readonly inverse: () => Promise<boolean>;
-  } | null>(null);
-
-  /**
-   * The toast for an act `did` whose way back is `inverse` — the verb
-   * `AppointmentLifecycleSystem.inverseOf` answered. Taking the arrival
-   * stamp back clears it; any other way back is the party's own move to
-   * that status, through the same callable.
-   */
-  private offerUndo(row: DayRowVm, did: RowVerb, inverse: RowVerb): void {
-    let write: (() => Promise<boolean>) | null = null;
-    if (inverse === ArrivalVerb.Unarrived) {
-      write = () => this.store.clearArrival(row.appointmentId);
-    } else if (Tag.has(BookingStatus, inverse)) {
-      const to = inverse;
-      write = () =>
-        this.store.transition(transitionOf(row.appointmentId, to, null, null));
-    }
-    if (write === null) return;
-    this.offerUndoOf(
-      this.transloco.translate('staff.day.undo.' + ROW_VERB_WORD[did]),
-      write,
-    );
-  }
-
-  /** One toast per page: the newest act's way back replaces the last. */
-  private offerUndoOf(message: string, inverse: () => Promise<boolean>): void {
-    this.undo.set({ message, inverse });
-  }
-
-  /**
-   * A REFUSAL, AS A TOAST (owner, 2026-09-17: "if there is an error message
-   * it should appear as a toast"): the row's own error line lives on the
-   * agenda, behind the sheet whose «Запази» was just refused — so nobody
-   * saw why a save with two haircuts never landed. Every refusal reached
-   * from the sheet raises the page's one toast with the server's sentence;
-   * it replaces an undo on offer, and the agenda keeps its line. It also
-   * carries the one receipt that has no way back (see `reversibleSave`).
-   */
-  protected readonly notice = signal<string | null>(null);
-
-  /**
-   * The refused call's id beside the toast's sentence (audit-hardening
-   * WS-4.5), or `null`: set with every refusal `notice` words, cleared with
-   * every other notice — a receipt or a closed toast carries no reference.
-   */
-  protected readonly noticeReference = signal<ClientOperationId | null>(null);
-
-  /**
-   * The reference line the toast prints under a refusal: the id and its
-   * words (`operationReferenceWords`), or `null` — no refusal on show, an
-   * undo on offer in its place, or a failure that carries no id.
-   */
-  protected readonly noticeReferenceLine = computed(() => {
-    const id = this.noticeReference();
-    if (this.undo() !== null || this.notice() === null || id === null)
-      return null;
-    const words = operationReferenceWords(id, (key, params) =>
-      this.transloco.translate<string>(key, params),
-    );
-    return words === null ? null : { value: id, ...words };
-  });
-
-  /** A notice that is not a refusal (a receipt, or none): no reference. */
-  protected setNotice(message: string | null): void {
-    this.noticeReference.set(null);
-    this.notice.set(message);
-  }
-
-  private refuse(
-    error: PipelineError | null,
-    fallbackKey = `errors.${BookingErrorCode.CallFailed}`,
-  ): void {
-    this.undo.set(null);
-    this.notice.set(
-      error ? this.describeError(error) : this.transloco.translate(fallbackKey),
-    );
-    this.noticeReference.set(error?.operationId ?? null);
-  }
-
-  protected async runUndo(): Promise<void> {
-    const offer = this.undo();
-    this.undo.set(null);
-    if (offer) await offer.inverse();
-  }
-
-  /**
-   * The visit the sheet is showing, or `null`.
-   *
-   * Held by ID rather than by value, so the sheet re-reads the row on every
-   * store tick: acting from inside it must redraw the verbs it is offering,
-   * not go stale against the day it came from.
-   */
-  protected readonly visitSheetId = signal<string | null>(null);
-  /**
-   * THE TRAIL through a party (owner, 2026-09-17): each hop to a peer's
-   * visit leaves the visit it came from here, newest last, so the sheet's
-   * ‹ can walk back to it — the same sheet, re-subjected, not a page.
-   */
-  protected readonly visitTrail = signal<readonly string[]>([]);
-
-  /** A peer's row on the sheet: over to their visit, the way back kept. */
+  protected readonly visitSheetId = this.visits.sheetRow;
+  protected readonly visitTrail = this.visits.visitTrail;
   protected hopToPeer(rowId: string): void {
-    const current = this.visitSheetId();
-    if (current !== null && current !== rowId) {
-      this.visitTrail.update((trail) => [...trail, current]);
-    }
-    this.visitSheetId.set(rowId);
+    this.visits.hopToPeer(rowId);
   }
-
-  /** The ‹ at the root of a hopped-to visit: back to the one before it. */
   protected backAlongTrail(): void {
-    const trail = this.visitTrail();
-    const previous = trail.at(-1);
-    if (previous === undefined) return;
-    this.visitTrail.set(trail.slice(0, -1));
-    this.visitSheetId.set(previous);
+    this.visits.backAlongTrail();
   }
-
-  /**
-   * The day the open sheet's DRAFT is on — `null` while no sheet is open.
-   *
-   * The editor owns its draft and the parent owns the data, so the day has to
-   * cross the boundary for the frame to be about the right one. It is set
-   * from the editor's `dayChanged` and released on close, which is also what
-   * drops the store's probe subscription.
-   */
-  private readonly visitDraftDay = signal<LocalDate | null>(null);
-  /** The chair the sheet's draft has moved the visit to, or `null` (the row's). */
-  private readonly visitDraftChair = signal<BarberId | null>(null);
-
-  /**
-   * The day and the chair the CREATE sheet's draft is on (OR-3) — `null`
-   * while it has said none. Set from the editor's `dayChanged` and
-   * `chairChanged`, released on close with the store's probe.
-   */
-  private readonly createDraftDay = signal<LocalDate | null>(null);
-  private readonly createDraftChair = signal<BarberId | null>(null);
-
-  /** Bumped when a save lands, so the sheet can rebaseline. See `saveFromEditor`. */
-  protected readonly visitSavedMark = signal(0);
-
-  /**
-   * What a sheet's frame draws AROUND the block — for the DRAFTED day and
-   * chair (OR-3: one input is drawn, narrated and judged — the editor's
-   * verdict reads this same day). `null` while the draft sits on the shown
-   * day in the subject's own chair: the sheet's VM already draws that one.
-   *
-   * Kept out of the editor VMs on purpose: a VM seeds the editor's draft and
-   * is what `dirty` measures against, so it must not move when the draft
-   * does. This does move — that is its entire job — and nothing here is ever
-   * seeded or compared.
-   *
-   * The probe's cell holds APPOINTMENTS, not agenda rows — `dayRowVm` runs for
-   * the day on screen and nothing builds rows for a day nobody is looking
-   * at. The frame needs three fields per neighbour, so it takes them off the
-   * documents rather than making the whole agenda run twice. What occupies
-   * the chair is what the server's overlap refusal reads — the chair's seats
-   * of every other visit whose ROOT is live (`BusySystem.chairOccupants`,
-   * DEP-2). While the probe has not answered, the lane is absent and the
-   * frame draws nobody beside the block: silent, never wrong.
-   */
-  private frameDayFor(
-    subject: FrameSubject,
-    draftDay: LocalDate | null,
-    draftChair: BarberId | null,
-  ): VisitEditorFrameDay | null {
-    const shownDay = this.store.dayKey();
-    const day = draftDay ?? shownDay;
-    // THE DRAFT'S CHAIR, not the subject's (owner, 2026-09-09): switching
-    // the barber in the sheet must show that barber's day — his bookings,
-    // his hours — the same way stepping the day shows another day.
-    const barberId = draftChair ?? subject.chair;
-    if (day === shownDay && barberId === subject.chair) return null;
-    const cell = day === null ? null : this.store.cellFor(day);
-    const lane = cell?.lanes.find((entry) => entry.barberId === barberId);
-    // No chair (a row on no lane) has nobody beside it.
-    const neighbours =
-      barberId === null
-        ? []
-        : occupantNeighbours(
-            lane?.appointments ?? [],
-            barberId,
-            subject.appointmentId,
-            this.toneOf(barberId),
-            this.dayWords(),
-          );
-    const roster = IntervalSetSystem.hull(lane?.rostered ?? []);
-    return {
-      neighbours,
-      rosterStartMinute: roster?.startMinutes ?? MIDNIGHT,
-      rosterEndMinute: roster?.endMinutes ?? CLOSING,
-      // ⚠ The DRAFTED day against today: the `now` line was staying lit on
-      // a frame stepped onto tomorrow.
-      nowMinute: day === this.store.todayKey() ? this.nowMinute() : null,
-    };
-  }
-
-  /**
-   * The visit sheet's frame day ({@link frameDayFor}). On the anchor day it
-   * resolves the same lane `visitEditorVm` already used, so the ordinary
-   * sheet is unchanged; only a stepped pill or a switched chair reaches the
-   * probe's cell.
-   */
-  protected readonly visitFrameDay = computed<VisitEditorFrameDay | null>(
-    () => {
-      const row = this.visitSheetRow();
-      if (row === null) return null;
-      const lane = this.lanes().find((entry) =>
-        entry.entries.some(
-          (e) => e.agendaRow === AgendaRow.Visit && e.id === row.id,
-        ),
-      );
-      return this.frameDayFor(
-        { appointmentId: row.appointmentId, chair: lane?.barberId ?? null },
-        this.visitDraftDay(),
-        this.visitDraftChair(),
-      );
-    },
-  );
-
-  /**
-   * The create sheet's frame day ({@link frameDayFor}, OR-3): its frame
-   * follows its DRAFT — re-dated to tomorrow, it draws tomorrow's
-   * neighbours and roster; before, it always drew the anchor day. A visit
-   * not booked yet excludes nobody from its chair.
-   */
-  protected readonly createFrameDay = computed<VisitEditorFrameDay | null>(
-    () => {
-      const create = this.createVisit();
-      if (create === null) return null;
-      return this.frameDayFor(
-        { appointmentId: null, chair: create.barberId },
-        this.createDraftDay(),
-        this.createDraftChair(),
-      );
-    },
-  );
-
+  protected readonly visitSavedMark = this.visits.visitSavedMark;
+  protected readonly visitFrameDay = this.visits.visitFrameDay;
+  protected readonly createFrameDay = this.visits.createFrameDay;
   protected onVisitDayChanged(dayKey: LocalDate): void {
-    this.visitDraftDay.set(dayKey);
-    this.store.probeDay(dayKey);
+    this.visits.onVisitDayChanged(dayKey);
   }
-
   protected onVisitChairChanged(barberId: BarberId): void {
-    this.visitDraftChair.set(barberId);
+    this.visits.onVisitChairChanged(barberId);
   }
-
-  /**
-   * The create sheet's chair follows its draft: the VM is rebuilt for the
-   * new barber (name, tone, neighbours, roster) under the SAME nonce, so the
-   * draft — services picked, people seated — survives the switch; the frame
-   * follows the chair on whatever day the draft is on (`createFrameDay`).
-   */
   protected onCreateChairChanged(barberId: BarberId): void {
-    this.createDraftChair.set(barberId);
-    this.createVisit.update((create) =>
-      create === null || create.barberId === barberId
-        ? create
-        : { ...create, barberId },
-    );
+    this.visits.onCreateChairChanged(barberId);
   }
-
-  /**
-   * The create sheet's drafted day (OR-3) — kept live through the store's
-   * probe, exactly as the visit sheet's `onVisitDayChanged` does, so its
-   * frame draws that day's chair.
-   */
   protected onCreateDayChanged(dayKey: LocalDate): void {
-    this.createDraftDay.set(dayKey);
-    this.store.probeDay(dayKey);
+    this.visits.onCreateDayChanged(dayKey);
   }
-
-  protected readonly visitSheetRow = computed<DayRowVm | null>(() => {
-    const id = this.visitSheetId();
-    return id === null ? null : (this.visitRowOf(id) ?? null);
-  });
-
-  /**
-   * The row, plus the context only the day knows — its neighbours, its roster
-   * and its clock.
-   *
-   * The editor draws a frame, and a frame is meaningless without what surrounds
-   * the block: the chair's other visits are what make an overlap visible before
-   * it is committed. Those live on the lane, not the row, which is why this is
-   * assembled here rather than inside the editor.
-   */
-  protected readonly visitEditorVm = computed<VisitEditorVm | null>(() => {
-    const row = this.visitSheetRow();
-    return row === null ? null : this.editorVmOf(row);
-  });
-
-  /** One visit as the sheet seeds it — the open sheet's, or a block dropped on the grid (`dropOnGrid`). */
-  private editorVmOf(row: DayRowVm): VisitEditorVm | null {
-    return editorVmOf(row, {
-      dayKey: this.store.dayKey(),
-      lanes: this.lanes(),
-      storeLanes: this.store.lanes(),
-      zoneAt: this.store.zoneAt(),
-      dayWords: this.dayWords(),
-      lang: this.transloco.getActiveLang(),
-      teamNote: this.store.teamNote(),
-      photos: this.store
-        .visitPhotos()
-        .map((photo) => this.toEditorPhoto(photo)),
-      photoBusy: this.store.photoBusy(),
-      now: this.store.shopNow(),
-      stampWall: (atUtcMs) => this.stampWall(atUtcMs),
-      acting:
-        this.store.isPending(row.appointmentId) ||
-        this.savingVisitId() === row.appointmentId,
-    });
-  }
-
-  /**
-   * A search hit waiting for its day's rows: the store went to the visit's
-   * day, and its sheet opens over the search once the row is drawn. Let go
-   * when the search ends first.
-   */
-  private readonly foundVisit = signal<AppointmentId | null>(null);
-  private openFoundWhenDrawn(): void {
-    const id = this.foundVisit();
-    if (id === null) return;
-    if (!this.store.searching()) {
-      untracked(() => this.foundVisit.set(null));
-      return;
-    }
-    const row = this.lanes()
-      .flatMap((lane) => lane.entries)
-      .find(
-        (entry): entry is DayRowVm =>
-          entry.agendaRow === AgendaRow.Visit && entry.appointmentId === id,
-      );
-    if (row === undefined) return;
-    untracked(() => {
-      this.foundVisit.set(null);
-      this.openVisitSheet(row);
-    });
-  }
-
+  protected readonly visitSheetRow = this.visits.visitSheetRow;
+  protected readonly visitEditorVm = this.visits.visitEditorVm;
   protected openFoundVisit(id: AppointmentId): void {
-    this.foundVisit.set(id);
+    this.visits.openFoundVisit(id);
   }
-
   protected openVisitSheet(row: DayRowVm): void {
-    this.presentOnly();
-    this.visitSheetId.set(row.id);
-    this.store.probeNote(row.appointmentId);
-    this.store.probePhotos(row.appointmentId);
-    // The client's own coupons, for the discount row — nobody's for a
-    // walk-in, which reads as none — and the grants this visit's SAVED bill
-    // already spent (OR-13): burned at the save, they still show on it.
-    this.store.probeGrants(
-      row.ownerCustomerId,
-      row.discounts.flatMap((discount) =>
-        discount.grantId === null ? [] : [discount.grantId],
-      ),
-    );
-    this.visitCodeResult.set(null);
+    this.visits.openVisitSheet(row);
   }
-
-  /*
-   * THE DISCARD GUARD (2026-09-18, the order review). A ✕, the scrim or
-   * Escape on a sheet holding UNSAVED EDITS asks first — Calendar's own
-   * «Discard Changes?» — instead of dropping a beard trim somebody just
-   * added. The shell's dismiss lands here; a programmatic close (a
-   * rebooking, a cancellation) still uses `closeVisitSheet` directly and
-   * never asks.
-   */
-  private readonly visitEditorRef = viewChild<StaffVisitEditor>('visitEditor');
-  private readonly createEditorRef =
-    viewChild<StaffVisitEditor>('createEditor');
-  /** Which sheet's ✕ is waiting on «Отхвърли промените?», or none. */
-  protected readonly discardPending = signal<DiscardTarget | null>(null);
-
+  protected readonly discardPending = this.visits.discardPending;
   protected dismissVisitSheet(): void {
-    if (this.visitEditorRef()?.dirty()) {
-      this.discardPending.set(DiscardTarget.Visit);
-      return;
-    }
-    this.closeVisitSheet();
+    this.visits.dismissVisitSheet();
   }
-
   protected dismissCreateSheet(): void {
-    if (this.createEditorRef()?.dirty()) {
-      this.discardPending.set(DiscardTarget.Create);
-      return;
-    }
-    this.closeCreateSheet();
+    this.visits.dismissCreateSheet();
   }
-
   protected confirmDiscard(): void {
-    const which = this.discardPending();
-    this.discardPending.set(null);
-    if (which === DiscardTarget.Visit) this.closeVisitSheet();
-    if (which === DiscardTarget.Create) this.closeCreateSheet();
+    this.visits.confirmDiscard();
   }
-
-  /**
-   * The alert's two answers (2026-09-23): the destructive one, and the
-   * safe one — bold, last in the stack, and what Escape and the scrim mean.
-   */
-  protected readonly discardActions = computed<readonly UiAlertAction[]>(() =>
-    discardActionsOf(this.chromeWords()),
-  );
-
+  protected readonly discardActions = this.visits.discardActions;
   protected onDiscardPick(id: string): void {
-    if (id === DiscardAnswer.Discard) this.confirmDiscard();
-    else this.discardPending.set(null);
+    this.visits.onDiscardPick(id);
   }
-
-  /** The zone notice's one way out. */
   protected readonly zoneActions = computed<readonly UiAlertAction[]>(() =>
     zoneActionsOf(this.chromeWords()),
   );
-
   protected closeVisitSheet(): void {
-    this.putDown();
-    const id = this.visitSheetId();
-    this.visitSheetId.set(null);
-    this.visitTrail.set([]);
-    // The probe is the sheet's own subscription — a closed sheet must not
-    // keep a listener open on a day nothing is looking at.
-    this.visitDraftDay.set(null);
-    this.visitDraftChair.set(null);
-    this.store.probeDay(null);
-    this.store.probeNote(null);
-    this.store.probePhotos(null);
-    this.store.probeGrants(null);
-    this.visitCodeResult.set(null);
-    // Back to the row that opened it, or a keyboard user lands on <body>.
-    if (id !== null) this.restoreFocusToRow(id);
+    this.visits.closeVisitSheet();
   }
-
-  /**
-   * THE CODE THE BARBER TYPED, answered.
-   *
-   * The sheet asks (`promoCodeEntered`) and reads the answer back off this
-   * input, the same shape as the client search: the editor stays free of
-   * the port, and a stale answer cannot apply to a newer code because the
-   * result names the code it is for.
-   */
-  protected readonly visitCodeResult = signal<VisitEditorCodeResult | null>(
-    null,
-  );
-
-  protected async resolveCodeFromEditor(code: string): Promise<void> {
-    const coupon = await this.store.resolveCode(code);
-    if (coupon !== null) {
-      this.visitCodeResult.set({
-        code,
-        promo: {
-          label: coupon.name,
-          // The coupon's value slice, exactly its variant's fields.
-          value: CouponValue.sliceOf(coupon),
-          exclusive: Combinability.isExclusive(coupon.combinability),
-        },
-        voucher: null,
-        refusal: null,
-      });
-      return;
-    }
-    // Not a coupon: perhaps a gift voucher. Returned whatever its state, so
-    // the sheet can say WHY an empty or a void one will not take.
-    const found = await this.store.resolveVoucher(code);
-    this.visitCodeResult.set({
-      code,
-      promo: null,
-      voucher:
-        found === null
-          ? null
-          : {
-              voucherId: found.voucher.id,
-              code: found.voucher.code,
-              availableCents: found.voucher.balanceCents,
-            },
-      refusal: found?.refusal ?? null,
-    });
+  protected readonly visitCodeResult = this.visits.visitCodeResult;
+  protected resolveCodeFromEditor(code: string): Promise<void> {
+    return this.visits.resolveCodeFromEditor(code);
   }
-
-  /**
-   * Act from inside the sheet.
-   *
-   * Terminal acts close it — the record they described is settled and the
-   * sheet would be offering verbs that no longer exist. Everything else
-   * keeps it open, so "arrived" then "done" is two taps in one place.
-   */
-  protected async actFromSheet(row: DayRowVm, to: RowVerb): Promise<void> {
-    // An hour that did not happen — cancelled, or nobody came.
-    if (StaffVerb.didNotHappen(to)) this.visitSheetId.set(null);
-    await this.act(row, to);
+  protected actFromSheet(row: DayRowVm, to: RowVerb): Promise<void> {
+    return this.visits.actFromSheet(row, to);
   }
-
-  /**
-   * The editor's `(acted)`, resolved back to the row it belongs to.
-   *
-   * The editor is handed a flat view model and emits a `RowVerb`; it has no
-   * `DayRowVm` and must not need one. Resolving the row here keeps the party
-   * arithmetic — which seat a terminal act settles — in the one place that
-   * already knows it.
-   */
-  protected async actFromEditor(
+  protected actFromEditor(
     appointmentId: AppointmentId | null,
     verb: RowVerb,
   ): Promise<void> {
-    const row = this.visitSheetRow();
-    // The editor speaks the AGGREGATE's name — `visitSheetRow` has already
-    // resolved which of a party's rows is open, so this only guards against a
-    // late emit from a sheet that has since moved on.
-    if (row === null || row.appointmentId !== appointmentId) return;
-    // The row's own verbs are what the sheet may have said — a verb none of
-    // them wears asks for nothing.
-    if (
-      verb !== row.primary &&
-      !row.overflow.some((offered) => offered === verb)
-    ) {
-      return;
-    }
-    await this.actFromSheet(row, verb);
+    return this.visits.actFromEditor(appointmentId, verb);
   }
-
-  /**
-   * `Запази` — the draft, as the commands the server actually has, and THE
-   * RECEIPT (owner, 2026-09-23: "build the save receipt with whole-save
-   * undo"). A save that lands raises the page's toast, «Промените са
-   * запазени», and its «Отмени» maps the visit back to what the sheet was
-   * opened on: ONE batch through the same callable, decided by the server
-   * like any edit, never a client-side rollback. The snapshot is the
-   * editor's seed as it would have saved it untouched (`snapshotCommitOf`),
-   * and the way back is this save's own write (the store's `saveVisit`,
-   * OR-4) run from the LIVE row towards that snapshot — a seat the save
-   * added is removed, one it removed is re-added with its old terms, the
-   * block moves home, the bill, the tip and the note go back. This page
-   * keeps only what the outcome means on screen: the saved mark, the
-   * toast, the receipt's «Отмени» and the stale reload.
-   *
-   * The editor speaks in minutes-from-midnight because it knows the day only
-   * as a key; the instant is built HERE, where the shop's zone lives. That
-   * split is deliberate — an editor that invented a timezone would be wrong in
-   * one shop out of every two.
-   *
-   * ⚠ ONE REQUEST, not one per change. `staffEdit` takes a batch and folds it
-   * over the stored seats before deciding once, so a save that moves the day
-   * AND stretches the block lands whole or not at all. Sending them
-   * separately would be two placement decisions and a booking left moved but
-   * not stretched when the second is refused.
-   *
-   * WHAT TRAVELS: the day, the start, the span, each leg's minutes, chair
-   * and typed price, services added and removed (`addSeat`/`removeSeat`),
-   * the bill's discount (`discount`, 2026-09-10), and — beside the batch,
-   * in its own document — the team note. What still does not: a client
-   * added to an EXISTING visit, which is the party grammar's job.
-   */
-  private async saveFromEditor(
-    appointmentId: AppointmentId,
-    commit: VisitEditorCommit,
-    row: DayRowVm | null,
-    vm: VisitEditorVm | null = this.visitEditorVm(),
-  ): Promise<boolean> {
-    // The snapshot, taken BEFORE the write from the seed the sheet holds (a
-    // drop's: the dropped visit's) — the row as the server last said it.
-    const before =
-      row !== null && vm !== null && vm.appointmentId === appointmentId
-        ? VisitSeed.snapshotCommitOf(vm)
-        : null;
-    /*
-     * WHAT THE SIDE FIELDS WERE DRAWN FROM (round 5): the save writes only
-     * the ones the barber CHANGED from it — never one they left alone,
-     * however long the sheet has been open (`VisitSidesSystem.writesOf`,
-     * in the plan). The sheet follows the stored note and tip while they
-     * are untouched, so a colleague's tip recorded after it opened is
-     * shown, not written over.
-     * A commit that does not say what it drew (`drawn: null`) is measured
-     * against what is stored now.
-     */
-    const drawn: VisitSides = commit.drawn ?? {
-      note: this.store.teamNote(),
-      tipCents: row?.tipCents ?? null,
-    };
-    const command = this.saveCommandOf(
-      appointmentId,
-      commit,
-      row,
-      drawn,
-      before,
-      null,
-    );
-    /*
-     * What the way back has to work with, read off the save's own plan
-     * (`StaffEditPlanSystem.savePlan`, OR-4 — the store's write runs the
-     * same plan over the same command): the side fields it writes, whether
-     * it has a way back at all, and whether it could change the row's
-     * shape — a note alone cannot, and its undo need not wait for the
-     * listener.
-     */
-    const plan = StaffEditPlanSystem.savePlan(command);
-    const landed = await this.store.saveVisit(command);
-    /*
-     * ⚠ ONLY ON SUCCESS. The mark tells the sheet the server has spoken, and
-     * the sheet then takes the server's own encoding of the time as its
-     * baseline — which is the only way the save button can ever go away,
-     * because a `resize` comes back as a changed SEAT DURATION while the
-     * draft holds an override on an unchanged leg. Two encodings of one
-     * visit; the stored one wins.
-     */
-    if (VisitEditWrite.batchLanded(landed)) {
-      this.visitSavedMark.update((mark) => mark + 1);
-    }
-    // The sheet stays, the toast says why (owner, 2026-09-17) — and a
-    // save that lands takes a stale refusal down with it.
-    if (!VisitEditWrite.landed(landed)) {
-      const error =
-        landed.visitEditWriteOutcome === VisitEditWriteOutcome.Stale
-          ? sidesMovedError()
-          : this.store.errorFor(appointmentId);
-      this.refuse(error);
-      // SOMEBODY ELSE SAVED IT FIRST: the toast says so in one line, and
-      // the sheet reloads the visit as it now stands — the draft drawn
-      // from the older screen is never written over theirs.
-      if (!VisitEditWrite.batchLanded(landed) && isStaleRefusal(error)) {
-        void this.reloadStale(appointmentId, row, error);
-      }
-      return false;
-    }
-    if (before !== null && row !== null && plan.reversible) {
-      this.setNotice(null);
-      this.offerSaveUndo(
-        appointmentId,
-        row,
-        before,
-        plan.writes,
-        plan.shapeNeutral,
-        { note: commit.note, tipCents: commit.tipCents },
-      );
-      return true;
-    }
-    /*
-     * THE RECEIPT WITHOUT A WAY BACK: a seat added after the cut is worked
-     * the moment it is written and the server keeps history, so «Отмени»
-     * would only ever be refused. The toast still says the save landed.
-     */
-    this.undo.set(null);
-    this.setNotice(this.transloco.translate('staff.day.undo.saved'));
-    return true;
-  }
-
-  /**
-   * ONE WRITE OF THE SHEET as the store's `saveVisit` takes it (OR-4) — a
-   * save, or its undo: the target, the row it starts from AS IS (Law 3),
-   * what the side fields were drawn from (the draft's for a save, what the
-   * save wrote for its undo), the snapshot a save's receipt goes back to
-   * (`null` for the undo itself), and the side fields the write carries
-   * (`null` for a save — the plan reads them off its commit — the save's
-   * own for its undo). The order of the writes, the stale guard and the
-   * batch's claim are `saveVisitEdit`'s (`@core/pipelines`).
-   *
-   * Beside them, what this device hears NOW — the note's own listener,
-   * which may not answer (`undefined`), and the row's tip, unheard without
-   * a row; a field this device does not hear is not judged — and what this
-   * page alone holds: every guest label the VISIT holds on any loaded day
-   * (`visitGuestLabels`) and the catalogue's walk-in words. Built when the
-   * write goes out, so an undo reads the visit as it then stands.
-   */
-  private saveCommandOf(
-    appointmentId: AppointmentId,
-    commit: VisitEditorCommit,
-    row: DayRowVm | null,
-    drawn: VisitSides,
-    before: VisitEditorCommit | null,
-    writes: SideWrites | null,
-  ): SaveVisitEditCommand {
-    const liveNote = this.store.teamNoteOf(appointmentId);
-    return {
-      appointmentId,
-      commit,
-      row,
-      drawn,
-      live: {
-        note: liveNote ?? null,
-        noteHeard: liveNote !== undefined,
-        tipCents: row === null ? null : row.tipCents,
-        tipHeard: row !== null,
-      },
-      guestLabels: row === null ? [] : this.visitGuestLabels(row.appointmentId),
-      words: this.walkInWords(),
-      before,
-      writes,
-    };
-  }
-
-  /**
-   * THE BATCH from a row to a target — the save's arithmetic, and the
-   * undo's, since both are "make the stored visit say this"
-   * (`StaffEditPlanSystem.commandsFor`, pass D D-10.1; every command is
-   * decided by the server in one fold — see `saveFromEditor`). The row
-   * passes AS IS (Law 3). This page adds only what it alone holds: every
-   * guest label the VISIT holds on any loaded day — a stranger joining
-   * this chair is numbered past the other chairs' walk-ins too
-   * (`visitGuestLabels`) — and the catalogue's walk-in words, exactly as a
-   * write hands them to its plan (`saveCommandOf`).
-   *
-   * Since OR-4 the page never sends this itself: a write's batch is planned
-   * inside the store's `saveVisit` (`StaffEditPlanSystem.savePlan`). It
-   * stays as the page's read of that arithmetic, which the save and undo
-   * specs pin through the page.
-   */
   protected commandsFor(
     commit: VisitEditorCommit,
     row: DayRowVm | null,
   ): Result<readonly BookingCall.EditCommand[], PipelineError> {
-    return StaffEditPlanSystem.commandsFor(
-      commit,
-      row,
-      row === null ? [] : this.visitGuestLabels(row.appointmentId),
-      this.walkInWords(),
-    );
+    return this.visits.commandsFor(commit, row);
   }
-
-  /**
-   * The catalogue words a save names its unnamed people by —
-   * «Случаен клиент», then «Случаен клиент 2»… (`staff.visit.walkIn`,
-   * `staff.visit.walkInNumbered`).
-   */
-  private walkInWords(): StaffEditWords {
-    return {
-      walkIn: this.transloco.translate('staff.visit.walkIn'),
-      walkInNumbered: (number) =>
-        this.transloco.translate('staff.visit.walkInNumbered', { number }),
-    };
-  }
-
-  /**
-   * THE WAY BACK FROM A SAVE. The toast holds the snapshot; its action waits
-   * for the listener to deliver the save it is undoing (the callable
-   * answers first), reads the visit AS IT NOW IS — the live row, on
-   * whichever loaded day or chair the save put it — and runs the save's own
-   * write from there towards the snapshot (the store's `saveVisit`, with
-   * the side fields the save wrote), then asks the sheet on that visit to
-   * re-seed once the server's row agrees. Edits typed into the
-   * sheet in the eight seconds after a save go with the save: «Отмени»
-   * means "as it was before I saved". A row the save moved beyond the
-   * loaded days is undone from its own snapshot, which brings the block
-   * home and leaves a seat change made in that same save for the sheet to
-   * show.
-   */
-  private offerSaveUndo(
+  protected saveFromEditor(
     appointmentId: AppointmentId,
-    rowBefore: DayRowVm,
-    before: VisitEditorCommit,
-    /** The side fields the save wrote — what its undo writes back. */
-    writes: SideWrites,
-    shapeNeutral: boolean,
-    /** The note and the tip the save wrote — what the undo is drawn from. */
-    wrote: VisitSides,
-  ): void {
-    const shape = rowShape(rowBefore);
-    const find = () => this.rowFor(rowBefore.id, rowBefore.seatIds);
-    this.offerUndoOf(
-      this.transloco.translate('staff.day.undo.saved'),
-      async () => {
-        /*
-         * THE SAVE MUST HAVE REACHED THE ROW. The receipt is offered the
-         * moment the callable answers, and the listener that redraws the
-         * lane is a second channel: an undo computed from a row the save
-         * has not yet reached would find nothing to take back and report
-         * success (found in review). A save that could not change the
-         * row's shape — the note alone — has nothing to wait for.
-         */
-        if (!shapeNeutral) {
-          await this.awaitRow(
-            find,
-            (row) => row === null || rowShape(row) !== shape,
-          );
-        }
-        // Drawn from what the save wrote: a colleague's note or tip since
-        // is refused as stale, never written over (round 5).
-        const write = () =>
-          this.store.saveVisit(
-            this.saveCommandOf(
-              appointmentId,
-              before,
-              find() ?? rowBefore,
-              wrote,
-              null,
-              writes,
-            ),
-          );
-        let landed = await write();
-        /*
-         * THE VISIT'S OWN GHOST. The busy projection is only UNIONED inside
-         * the save's transaction; the span the save vacated is cleared by a
-         * trigger a moment later, so an undo fired at once can be refused
-         * as overlapping the slot it is returning to — its own. One more
-         * try after the projection has had its moment; a second refusal is
-         * a real one (somebody took the slot in between) and the toast
-         * says so.
-         */
-        if (
-          landed.visitEditWriteOutcome === VisitEditWriteOutcome.BatchRefused &&
-          isOverlapOffer(this.store.errorFor(appointmentId))
-        ) {
-          await new Promise((resolve) => setTimeout(resolve, BUSY_SETTLE_MS));
-          landed = await write();
-        }
-        if (!VisitEditWrite.landed(landed)) {
-          /*
-           * A REFUSED UNDO is not "try again": the receipt is spent and the
-           * sheet is clean on the SAVED visit. The toast says the save
-           * stands, and why (found in review).
-           */
-          const error =
-            landed.visitEditWriteOutcome === VisitEditWriteOutcome.Stale
-              ? sidesMovedError()
-              : this.store.errorFor(appointmentId);
-          this.undo.set(null);
-          this.notice.set(
-            this.transloco.translate('staff.day.undo.refused', {
-              reason: error === null ? '' : this.describeError(error),
-            }),
-          );
-          this.noticeReference.set(error?.operationId ?? null);
-          // Somebody else saved the visit after this save: the undo is not
-          // written over them, and the sheet shows what they left.
-          if (!VisitEditWrite.batchLanded(landed) && isStaleRefusal(error)) {
-            void this.reloadStale(appointmentId, find(), error);
-          }
-          return false;
-        }
-        void this.reseedWhenBack(appointmentId, find, shape);
-        return true;
-      },
-    );
-  }
-
-  /**
-   * Once the server's row agrees with the snapshot — or the ceiling passes,
-   * for a server that normalised the way back into something the shape does
-   * not name — the sheet showing THAT visit takes the live row as its draft
-   * again. The mark carries the visit so a sheet opened on another one in
-   * the meantime keeps what was typed there (found in review).
-   */
-  private async reseedWhenBack(
-    appointmentId: AppointmentId,
-    find: () => DayRowVm | null,
-    shape: string,
-  ): Promise<void> {
-    await this.awaitRow(find, (row) => row !== null && rowShape(row) === shape);
-    this.visitReseedMark.update(({ n }) => ({ appointmentId, n: n + 1 }));
-  }
-
-  /**
-   * THE STALE-SCREEN RELOAD (round 5). A save or an undo the server refused
-   * as stale: somebody else's save landed after this sheet's draft was
-   * drawn. Once the live row has caught up with the revision the server
-   * reported (`serverParams.actual`) — or the ceiling passes — the sheet showing
-   * that visit takes the live row as its draft again, with the toast
-   * already saying why. Nothing is re-sent: what the barber meant to change
-   * may no longer make sense over what their colleague did.
-   */
-  private async reloadStale(
-    appointmentId: AppointmentId,
+    commit: VisitEditorCommit,
     row: DayRowVm | null,
-    error: PipelineError | null,
-  ): Promise<void> {
-    const actual = Number(error?.serverParams['actual']);
-    if (row !== null && Number.isInteger(actual)) {
-      const find = () => this.rowFor(row.id, row.seatIds);
-      await this.awaitRow(
-        find,
-        (live) => live !== null && (live.revision ?? -1) >= actual,
-      );
-    }
-    this.visitReseedMark.update(({ n }) => ({ appointmentId, n: n + 1 }));
+    vm?: VisitEditorVm | null,
+  ): Promise<boolean> {
+    return this.visits.saveFromEditor(appointmentId, commit, row, vm);
   }
-
-  /** A row by its name, or by the seats it held once a save restaffed it (`rowOf`). */
-  private readonly rowFor = (rowId: string, seatIds: readonly SeatId[] = []) =>
-    rowOf(
-      rowId,
-      seatIds,
-      this.lanes(),
-      this.store.dayCells(),
-      this.rowContext(),
-    );
-
-  /* ── Waiting on the live row, and the sheet's re-seed ──────────────── */
-
-  /**
-   * Bumped, FOR ONE VISIT, when the sheet showing it must take the live row
-   * as its draft again — the editor answers only a mark that names its own
-   * subject.
-   */
-  protected readonly visitReseedMark = signal<{
-    readonly appointmentId: AppointmentId | null;
-    readonly n: number;
-  }>({ appointmentId: null, n: 0 });
-
-  /**
-   * How long an undone save waits on the listener, each way, before going
-   * on with what is live. The listener delivers in well under a second;
-   * this is the ceiling, not the expectation. A field so a test can lower it.
-   */
-  protected rowWaitMs = ROW_WAIT_MS;
-
-  private readonly rowWatch = signal<{
-    readonly find: () => DayRowVm | null;
-    readonly done: (row: DayRowVm | null) => boolean;
-    readonly settle: () => void;
-  } | null>(null);
-
-  /**
-   * Resolves once the live row satisfies `done`, or when the ceiling
-   * passes. One wait at a time: a newer one stands the older down, settled
-   * at once, and a destroyed page settles whatever it was waiting on.
-   */
-  private awaitRow(
-    find: () => DayRowVm | null,
-    done: (row: DayRowVm | null) => boolean,
-  ): Promise<void> {
-    return new Promise((resolve) => {
-      this.rowWatch()?.settle();
-      let timer: ReturnType<typeof setTimeout> | null = null;
-      const settle = () => {
-        if (timer !== null) clearTimeout(timer);
-        if (this.rowWatch()?.settle === settle) this.rowWatch.set(null);
-        resolve();
-      };
-      timer = setTimeout(settle, this.rowWaitMs);
-      this.rowWatch.set({ find, done, settle });
-    });
+  protected rowFor(
+    rowId: string,
+    seatIds: readonly SeatId[] = [],
+  ): DayRowVm | null {
+    return this.visits.rowFor(rowId, seatIds);
   }
-
+  protected readonly visitReseedMark = this.visits.visitReseedMark;
   protected readonly rowWatched = effect(() => {
-    const watch = this.rowWatch();
+    const watch = this.visits.rowWatch();
     if (watch === null) return;
     const row = watch.find();
     if (watch.done(row)) untracked(() => watch.settle());
   });
-
-  /** The visit whose save from the editor is in flight — «Запази» turns its ring on it. */
-  private readonly savingVisitId = signal<AppointmentId | null>(null);
-
-  /* ── The shop's photos of the visit ─────────────────────────────────── */
-
-  /** A photo as the sheet shows it: the chair by name, where the catalogue still has it. */
-  private toEditorPhoto(photo: AppointmentPhoto): VisitEditorPhoto {
-    return {
-      ...photo,
-      barberName:
-        this.barberOptions().find((chair) => chair.id === photo.barberId)
-          ?.label ?? null,
-    };
-  }
-
-  /**
-   * THE SHOP'S OWN PICTURES on offer to a visit (owner, 2026-09-17:
-   * "assign an image that is already in the system"): every service's
-   * cover and work shots, named for the service, each once.
-   */
   protected readonly visitLibraryImages = computed<
     readonly VisitEditorLibraryImage[]
-  >(() => {
-    const seen = new Set<string>();
-    const images: VisitEditorLibraryImage[] = [];
-    for (const vm of this.catalog.allServiceVms()) {
-      const label = this.content.text(vm.name);
-      for (const url of [vm.coverSrc, ...vm.gallery]) {
-        if (!url || seen.has(url)) continue;
-        seen.add(url);
-        images.push({ id: `${vm.id}:${images.length}`, url, path: url, label });
-      }
-    }
-    return images;
-  });
-
-  /** The gallery page's pick: the picture pointed at, with the visit's facts. */
-  protected async adoptPhotoFromEditor(
+  >(() => buildVisitLibraryImages(this.catalog, this.content));
+  protected adoptPhotoFromEditor(
     vm: VisitEditorVm,
     image: VisitEditorLibraryImage,
   ): Promise<void> {
-    // A saved visit in a chair — the only sheet a photo can be put on.
-    if (vm.appointmentId === null || vm.chairId === null) return;
-    const done = await this.store.adoptPhoto({
-      appointmentId: vm.appointmentId,
-      barberId: vm.chairId,
-      clientCustomerId: vm.clientCustomerId,
-      clientLabel: vm.clientLabel,
-      path: image.path,
-      url: image.url,
-      label: image.label,
-    });
-    if (!done) this.refuse(null, 'staff.visit.photoFailed');
+    return this.visits.adoptPhotoFromEditor(vm, image);
   }
-
-  /**
-   * The editor's shutter (owner, 2026-09-17): the picture goes up with the
-   * VISIT's facts — the chair the sheet is on, the client it is for — and
-   * a refusal is the page's toast. Nothing is placed locally: the live read
-   * draws the photo once it is on the visit.
-   */
-  protected async attachPhotoFromEditor(
+  protected attachPhotoFromEditor(
     vm: VisitEditorVm,
     file: File,
   ): Promise<void> {
-    // A saved visit in a chair — the only sheet a photo can be put on.
-    if (vm.appointmentId === null || vm.chairId === null) return;
-    const done = await this.store.attachPhoto({
-      appointmentId: vm.appointmentId,
-      barberId: vm.chairId,
-      clientCustomerId: vm.clientCustomerId,
-      clientLabel: vm.clientLabel,
-      file,
-    });
-    if (!done) this.refuse(null, 'staff.visit.photoFailed');
+    return this.visits.attachPhotoFromEditor(vm, file);
   }
-
-  protected async removePhotoFromEditor(
-    photoId: AppointmentPhotoId,
-  ): Promise<void> {
-    const photo = this.store
-      .visitPhotos()
-      .find((entry) => entry.id === photoId);
-    if (photo === undefined) return;
-    if (!(await this.store.removePhoto(photo))) {
-      this.refuse(null, 'staff.visit.photoRemoveFailed');
-    }
+  protected removePhotoFromEditor(photoId: AppointmentPhotoId): Promise<void> {
+    return this.visits.removePhotoFromEditor(photoId);
   }
-
-  /**
-   * THE SHEET'S ONE COMMIT IS «Запази» (owner, 2026-09-23).
-   *
-   * The frame's drag and resize committed on release from 2026-09-03 to the
-   * order review of 2026-09-18 — the sheet's one immediate write, guarded
-   * to the shown day, with the page's toast holding the inverse gesture.
-   * That way back rewrote the SERVER while the editor's draft kept the
-   * dragged time: «Отмени» moved the agenda's row home, and the frame,
-   * «Начало» and the dock went on saying otherwise ("you click cancel but
-   * your frame edit doesn't revert"). A drag is a draft edit now, carried
-   * by the save with everything else — the seat scope, the shop's zone and
-   * the day all travel the one road below — and there is no gesture toast
-   * left to be wrong about.
-   */
-  protected async commitFromEditor(
+  protected commitFromEditor(
     appointmentId: AppointmentId | null,
     commit: VisitEditorCommit,
   ): Promise<void> {
-    // The visit sheet edits a saved visit; a create commits through
-    // `createFromEditor`.
-    if (appointmentId === null) return;
-    const row = this.visitSheetRow();
-    this.savingVisitId.set(appointmentId);
-    try {
-      // SAVED IS DONE (owner, 2026-11-06): the sheet goes, «Отмени» stays on
-      // the day; a refusal keeps the draft, another visit's sheet stays.
-      const landed = await this.saveFromEditor(appointmentId, commit, row);
-      if (landed && row !== null && this.visitSheetId() === row.id) {
-        this.closeVisitSheet();
-      }
-    } finally {
-      this.savingVisitId.set(null);
-    }
+    return this.visits.commitFromEditor(appointmentId, commit);
   }
 
-  protected readonly cancelId = signal<AppointmentId | null>(null);
-  /** What «Откажи и блокирай» blocks once ITS visit's cancel lands; `null` on a plain cancel. */
-  private readonly blockAfterCancel = signal<{
-    readonly appointmentId: AppointmentId;
-    readonly chair: BarberId;
-    readonly startMinute: TrackMinute;
-    readonly endMinute: TrackMinute;
-  } | null>(null);
-
-  /** The cancel sheet let go of: the visit stands, and nothing is blocked. */
+  protected readonly cancelId = this.visits.cancelId;
   protected dismissCancel(): void {
-    this.cancelId.set(null);
-    this.blockAfterCancel.set(null);
+    this.visits.dismissCancel();
   }
-  /**
-   * WHICH SEATS this cancellation resolves — empty means the whole booking.
-   *
-   * A list rather than one id: a row is one chair's share, and a chair can
-   * hold two seats (a father and son booked together). Naming only the first
-   * called off half a row and reported success for all of it.
-   */
-  protected readonly cancelSeatIds = signal<readonly SeatId[]>([]);
-  protected readonly cancelReasonCode = signal<CancellationReason | null>(null);
-  protected readonly cancelNote = signal('');
-  /**
-   * Whether this sheet has already filed its «Друго…» words. ONCE PER
-   * SHEET: a chair whose second seat was refused files them with the first
-   * seat's cancel, and the retry that lands the second must not append them
-   * again (`appendTeamNote` appends, it never replaces).
-   */
-  private readonly cancelNoteFiled = signal(false);
-
-  /** The codes a human may pick — the domain's list, not a local copy. */
+  protected readonly cancelSeatIds = this.visits.cancelSeatIds;
+  protected readonly cancelReasonCode = this.visits.cancelReasonCode;
+  protected readonly cancelNote = this.visits.cancelNote;
   protected readonly reasonCodes = SeatOutcome.OFFERED_REASONS;
-  /** Each code's lowercase word — its chip's test id and its catalogue key. */
   protected readonly reasonWords = cancellationReasonWords;
-  /** The template's dictionary — «Друго…» is the arm that carries a note. */
   protected readonly Reason = CancellationReason;
-
-  /**
-   * Pick a reason, or let go of the one picked. The reason is optional
-   * (owner, 2026-09-11), so "none" has to be reachable again after a tap —
-   * a chip that could only be replaced would make the first tap binding.
-   */
   protected toggleReason(code: CancellationReason): void {
-    this.cancelReasonCode.update((current) => (current === code ? null : code));
+    this.visits.toggleReason(code);
+  }
+  protected confirmCancel(): Promise<void> {
+    return this.visits.confirmCancel();
   }
 
-  protected async confirmCancel(): Promise<void> {
-    const appointmentId = this.cancelId();
-    if (appointmentId === null) return;
-    const seatIds = this.cancelSeatIds();
-    /*
-     * THE REASON IS OPTIONAL (owner, 2026-09-11: "barbers may not have time
-     * to enter such issue"). Nothing picked sends no code, and the server
-     * files the cancellation as `unspecified`. «Друго…» with nothing
-     * written is the same: a door opened and not walked through, not a
-     * reason — and a disabled button would have stopped the barber who
-     * tapped the chip by accident with no word about why.
-     *
-     * THE CALL CARRIES THE CODE ONLY (D23). What the barber wrote under
-     * «Друго…» is the visit's note, saved below once the cancel has landed.
-     */
-    const note = this.cancelNote().trim();
-    const reasonCode = BookingCall.staffCancelReason(
-      this.cancelReasonCode(),
-      note,
-    );
-    const cancel = (seatId: SeatId | null): Promise<boolean> =>
-      this.store.transition(
-        transitionOf(
-          appointmentId,
-          BookingStatus.Cancelled,
-          reasonCode,
-          seatId,
-        ),
-      );
+  // ── Create Visit & Client Lookup Delegations ─────────────────────────
 
-    /*
-     * One call per seat, in sequence.
-     *
-     * `transitionAppointment` resolves ONE seat per request, and the two
-     * writes are not independent: the second re-reads a root the first has
-     * already re-derived, so firing them together would race on the same
-     * aggregate. A chair holding two seats is the only case that loops.
-     */
-    let done: boolean;
-    let landed: boolean;
-    if (seatIds.length === 0) {
-      done = await cancel(null);
-      landed = done;
-    } else {
-      const refused: SeatId[] = [];
-      for (const seatId of seatIds) {
-        if (!(await cancel(seatId))) refused.push(seatId);
-      }
-      done = refused.length === 0;
-      landed = refused.length < seatIds.length;
-      /*
-       * A CANCEL THAT ONLY PARTLY LANDED keeps the sheet open on the seats
-       * still to go. The ones that landed are resolved now, and sending them
-       * again was refused as already resolved — on every retry, so the sheet
-       * could never close and the second seat never be called off.
-       */
-      if (!done && this.cancelId() === appointmentId) {
-        this.cancelSeatIds.set(refused);
-      }
-    }
-    /*
-     * THE SHEET MAY HAVE MOVED ON while the call was out: dismissed, and the
-     * next visit's opened. What lands here is this visit's, so it touches the
-     * sheet, its block and its note flag only if they are still this visit's.
-     */
-    const stillOpen = this.cancelId() === appointmentId;
-    if (done) {
-      if (stillOpen) this.cancelId.set(null);
-      // Whole-booking cancellations get the way back; a seat cancelled out
-      // of a party has no inverse the callable offers (`inverseOf`).
-      const row = this.lanes()
-        .flatMap((lane) => lane.entries)
-        .find(
-          (entry): entry is DayRowVm =>
-            entry.agendaRow === AgendaRow.Visit &&
-            entry.appointmentId === appointmentId,
-        );
-      const inverse = AppointmentLifecycleSystem.inverseOf(
-        BookingStatus.Cancelled,
-        seatIds.length === 0,
-      );
-      if (row && inverse !== null) {
-        this.offerUndo(row, BookingStatus.Cancelled, inverse);
-      }
-      const blocked = this.blockAfterCancel();
-      if (blocked?.appointmentId === appointmentId) {
-        this.blockAfterCancel.set(null);
-        this.openBlockSheet(blocked.chair, blocked);
-      }
-    }
-    /*
-     * THE WORDS GO ON THE VISIT'S NOTE (D23: "free text, when staff type
-     * it, is an appointment note") — only once a cancel landed, so a
-     * refused cancel files nothing, and BELOW a note the visit already
-     * has, never over it (`appendTeamNote`). ANY seat landing is enough: a
-     * chair whose second seat was refused still carries the first seat's
-     * OTHER, and its words belong beside it now rather than after a retry
-     * that may never come. Once per sheet (`cancelNoteFiled`), so the retry
-     * that lands the second seat does not append them twice. A note that
-     * did not save raises the page's toast in place of the way back,
-     * saying the cancellation itself stands.
-     */
-    if (
-      reasonCode === CancellationReason.Other &&
-      landed &&
-      !(stillOpen && this.cancelNoteFiled())
-    ) {
-      if (stillOpen) this.cancelNoteFiled.set(true);
-      if (!(await this.store.appendTeamNote(appointmentId, note))) {
-        this.refuse(null, 'staff.day.cancelNoteFailed');
-      }
-    }
-  }
-
-  // ── Creating a visit ─────────────────────────────────────────────────
-  //
-  // THE SAME SHEET, drafting a visit that does not exist yet (owner review
-  // 2026-09-08). The editor gets a VM with an empty `appointmentId`; its
-  // `Запази` publishes legs and clients, and this page turns them into one
-  // `commitBooking` placed by the shop — for a named client, or for nobody
-  // (a walk-in of guest seats).
-
-  private readonly userSearch = inject(USER_SEARCH_PORTS);
-  private readonly customerSearch = inject(CUSTOMER_SEARCH_PORTS);
-
-  /** The last create's nonce — counted, never read off the clock (UR-11). */
-  private createSeq = 0;
-
-  protected readonly createVisit = signal<{
-    readonly barberId: BarberId;
-    /** The day it opens on, when not the shown one (a grid slot's date). */
-    readonly dayKey?: LocalDate;
-    /**
-     * Where the draft starts — a minute of the shop day, never the closing
-     * midnight (OR-1): what the frame draws is what the server accepts.
-     */
-    readonly startMinute: MinuteOfDay;
-    /** A span to draw, when the caller knows one (a block turned visit). */
-    readonly minutes?: DurationMinutes;
-    /**
-     * Fresh per create — the editor keys its draft on it (`new-<nonce>`).
-     * A counter (`createSeq`), so two creates are strictly distinct even
-     * under a pinned clock.
-     */
-    readonly nonce: number;
-    /** Prefilled from a finished visit (`Запиши пак`). */
-    readonly legs?: readonly VisitEditorLeg[];
-    /** What a rebooking left off: the catalogue no longer sells it. */
-    readonly leftOffServices?: readonly VisitEditorLeg[];
-    readonly client?: {
-      /** The person's account, or `null` for a walk-in. */
-      readonly id: UserId | null;
-      readonly label: string;
-      readonly phone: string | null;
-    };
-    /** The visit a `Запиши пак` came from — the rebooking edge. */
-    readonly bookedFrom?: AppointmentId;
-  } | null>(null);
-
-  /** Which create door the ＋ is showing: the kind menu. */
-  protected readonly createMenu = signal(false);
-
-  /** The client search's results, refreshed as the barber types. */
-  protected readonly visitClientOptions = signal<
-    readonly VisitEditorClientOption[]
-  >([]);
-
-  protected readonly createVm = computed<VisitEditorVm | null>(() => {
-    const create = this.createVisit();
-    if (create === null) return null;
-    // A create opens only once the day is known (`openCreate`'s `ready`);
-    // one from a grid slot of another date opens on that date.
-    const dayKey = create.dayKey ?? this.store.dayKey();
-    if (dayKey === null) return null;
-    const lane = this.lanes().find(
-      (entry) => entry.barberId === create.barberId,
-    );
-    const storeLane = this.store
-      .lanes()
-      .find((entry) => entry.barberId === create.barberId);
-    const roster = IntervalSetSystem.hull(storeLane?.rostered ?? []);
-    // What occupies the chair — the server's rule (DEP-2).
-    const neighbours = occupyingRows(lane, storeLane?.appointments ?? [], null);
-    const chair = this.scopeOptions().find(
-      (option) => option.id === create.barberId,
-    );
-    // A new visit starts in the chair's own shop — the first it is
-    // rostered at — and the «Салон» row may move it before the save.
-    const locationId = this.shopOfChair(create.barberId);
-    return {
-      // Not saved yet: no id, nothing priced, paid or decided.
-      ...NEW_VISIT_BLANKS,
-      rowId: `new-${create.nonce}`,
-      locationId,
-      // The shop's own zone, else the day's (`StaffDayStore.zoneAt`).
-      timeZone: this.store.zoneAt()(locationId),
-      dayKey,
-      dayLabel: formatDayPill(dayKey, this.transloco.getActiveLang()),
-      startMinute: create.startMinute,
-      endMinute: TrackMinute.plus(
-        create.startMinute,
-        create.minutes ?? VisitDraftSystem.DEFAULT_SPAN_MINUTES,
-      ),
-      legs: create.legs ?? [],
-      leftOffServices: create.leftOffServices ?? [],
-      // A walk-in has a name and no account; a booking starts with nobody —
-      // unless it is a rebooking, which starts with last time's client.
-      clientLabel: create.client?.label ?? '',
-      clientUserId: create.client?.id ?? null,
-      phone: create.client?.phone ?? null,
-      phoneHref: create.client?.phone ?? null,
-      statusLabel: this.dayWords().newVisitTitle,
-      chairId: create.barberId,
-      chairName: chair?.name ?? this.barberNameOf(create.barberId),
-      chairTone: chair?.tone ?? this.toneOf(create.barberId),
-      neighbours,
-      rosterStartMinute: roster?.startMinutes ?? MIDNIGHT,
-      rosterEndMinute: roster?.endMinutes ?? CLOSING,
-      now: this.store.shopNow(),
-      acting: this.store.creating(),
-    };
-  });
-
-  /** The chair a create aims at (`createChairOf`). */
-  private readonly createChair = (): BarberId | null =>
-    createChairOf(this.store.scope(), this.scopeOptions(), this.lanes());
-
-  /** The chairs the person may block time on, and whose hours they may change. */
-  protected readonly blockChairs = computed(() =>
-    this.gates.blockable(this.barberOptions()),
-  );
-  protected readonly hoursChairs = computed(() =>
-    this.gates.hourable(this.barberOptions()),
-  );
-
-  /**
-   * Where a walk-in starts — the next tick, inside the shop day
-   * (`VisitDraftSystem.walkInStart`, OR-1): from 23:26 on, the latest half
-   * hour that still ends by midnight (23:30–24:00), so the seed the frame
-   * draws is one the server accepts (DEP-F1).
-   */
-  private nowSnapped(): MinuteOfDay {
-    return VisitDraftSystem.walkInStart(
-      this.nowMinute(),
-      VisitDraftSystem.DEFAULT_SPAN_MINUTES,
-    );
-  }
-
-  /**
-   * ONE kind of new visit (owner, 2026-09-09). «Бърз час» was a second
-   * door that bundled two unrelated facts — a person without a profile and
-   * a start of "now" — and someone at the counter may well want tomorrow.
-   * The sheet now starts at the next tick, since somebody is usually in
-   * front of the barber, and the frame moves it anywhere; the walk-in is
-   * one tap in the people group.
-   */
+  protected readonly createVisit = this.visits.createVisit;
+  protected readonly createMenu = this.visits.createMenu;
+  protected readonly createVm = this.visits.createVm;
   protected openCreate(createIntent: CreateIntent, from?: CreateFrom): void {
-    this.createMenu.set(false);
-    this.gapMenu.set(null);
-    this.pendingSlot.set(null);
-    // No day before the shop's zone is known (4A-11): nothing to author on.
-    if (!this.store.ready()) return;
-    // From a free-time row or a grid slot (owner, 2026-11-05/06): its chair
-    // and day; a block runs from its start (or now's tick) to its end, a
-    // booking starts where a new client fits after the turnaround.
-    const chair = from?.barberId ?? this.createChair();
-    if (chair === null) return;
-    const dayKey = from?.dayKey;
-    const otherDay = dayKey !== undefined && dayKey !== this.store.dayKey();
-    if (createIntent === CreateIntent.Block) {
-      const range = from && {
-        startMinute: from.openFromMinutes,
-        endMinute: from.endMinutes,
-      };
-      // From the ＋ the block lands on a chair the person may block.
-      const aimed = from ? chair : this.gates.aimed(chair, this.blockChairs());
-      if (aimed === null) return;
-      this.openBlockSheet(aimed, range);
-      if (otherDay) {
-        this.blockEdit.update((edit) => edit && { ...edit, dayKey });
-        this.onBlockDayChanged(dayKey);
-      }
-      return;
-    }
-    this.presentOnly();
-    this.visitClientOptions.set([]);
-    this.createVisit.set({
-      barberId: chair,
-      dayKey,
-      startMinute: from?.bookableFromMinutes ?? this.nowSnapped(),
-      minutes: from?.minutes,
-      nonce: ++this.createSeq,
-    });
-    if (otherDay) this.onCreateDayChanged(dayKey);
+    this.visits.openCreate(createIntent, from);
   }
-  /** The free-time row whose «Нов час · Блокирай време» menu is open. */
-  protected readonly gapMenu = signal<string | null>(null);
-
-  /**
-   * THE GRID'S PENDING SLOT (owner, 2026-11-06: "make the empty grid
-   * clickable … like Apple Calendar, Fresha"): a tap on blank time drops a
-   * draft block there with the ＋'s own menu open on it.
-   */
-  protected readonly pendingSlot = signal<
-    (GridPendingSlot & { readonly from: CreateFrom }) | null
-  >(null);
-
+  protected readonly gapMenu = this.visits.gapMenu;
+  protected readonly pendingSlot = this.visits.pendingSlot;
   protected readonly slotTime = slotTimeLabel;
-
   protected pickSlot(pick: GridSlotPick): void {
-    const shownDay = this.store.dayKey();
-    if (shownDay === null) return;
-    const from = createFromSlot(
-      pick,
-      this.store.view() === StaffView.Day ? 'chairs' : 'dates',
-      shownDay,
-      this.createChair(),
-      pick.endMinute === undefined
-        ? VisitDraftSystem.DEFAULT_SPAN_MINUTES
-        : VisitDraftSystem.floorSpan(pick.endMinute - pick.startMinute),
-    );
-    if (from === null) return;
-    this.pendingSlot.set({
-      columnId: pick.columnId,
-      startMinute: pick.startMinute,
-      endMinute: from.endMinutes,
-      from,
-    });
+    this.visits.pickSlot(pick);
   }
-
   protected closeCreateSheet(): void {
-    this.createVisit.set(null);
-    // The probe is the sheet's own subscription (OR-3) — a closed sheet must
-    // not keep a listener open on a day nothing is looking at.
-    this.createDraftDay.set(null);
-    this.createDraftChair.set(null);
-    this.store.probeDay(null);
+    this.visits.closeCreateSheet();
   }
-
-  /**
-   * `Запиши пак` — a NEW visit prefilled from a finished one: same chair,
-   * same services, same client; the day is the barber's to pick. Legs get
-   * fresh draft ids so the commit mints new seats rather than naming old,
-   * and the finished visit rides along as `bookedFromAppointmentId`.
-   */
   protected rebookFromEditor(vm: VisitEditorVm): void {
-    // A visit sheet is always on a chair (its row's lane).
-    const chair = vm.chairId;
-    if (chair === null) return;
-    // A stored visit starts on its day's clock — read back off the axis.
-    const start = MinuteOfDay.of(vm.startMinute);
-    if (!start.ok) return;
-    this.closeVisitSheet();
-    this.presentOnly();
-    this.visitClientOptions.set([]);
-    // Each leg on ITS chair's menu: what the server will charge it, today.
-    const plan = VisitDraftSystem.rebook(vm.legs, {
-      catalogueKnown: this.catalog.servicesKnown(),
-      offersOf: (leg) => this.offersOn(leg.barberId),
-      mint: (leg, index) =>
-        // A fresh draft seat — a `SeatId` by construction (`draft-…`).
-        SeatId.of(
-          `draft-${leg.serviceId}-${index}-${this.clock.nowUtcMs().toString(36)}`,
-        ),
-      storedSpan: VisitDraftSystem.floorSpan(
-        TrackMinute.span(vm.startMinute, vm.endMinute),
-      ),
-    });
-    // The finished visit's own start and span (2026-09-18): the day is the
-    // desk's to pick, the hour is what the client already comes at.
-    this.createVisit.set({
-      barberId: chair,
-      startMinute: start.value,
-      ...(plan.spanMinutes === null ? {} : { minutes: plan.spanMinutes }),
-      nonce: ++this.createSeq,
-      legs: plan.legs,
-      leftOffServices: plan.leftOff,
-      client: {
-        id: vm.clientUserId,
-        label: vm.clientLabel,
-        phone: vm.phone,
-      },
-      ...(vm.appointmentId === null ? {} : { bookedFrom: vm.appointmentId }),
-    });
+    this.visits.rebookFromEditor(vm);
+  }
+  protected createFromEditor(commit: VisitEditorCommit): Promise<void> {
+    return this.visits.createFromEditor(commit);
   }
 
-  /**
-   * THE ADD-CLIENT PAGE'S SECTIONS (2026-09-18): «Скорошни» — the shop's
-   * last visitors, newest first, each with their last date, read from the
-   * same window the search sheet reads. Built when the page opens, kept
-   * for the sheet's life; a new source is one more section here. «Днес»
-   * — the people booked on the shown day — was the first section and was
-   * dropped (owner, 2026-09-22): a person already in today's book is not
-   * one a barbershop adds to another visit, and the section only invited
-   * the double booking.
-   */
-  protected readonly visitClientSections = signal<
-    readonly VisitEditorClientSection[]
-  >([]);
-
-  /**
-   * THE FACES (2026-09-18; owner: "where is the user avatar"): a client's
-   * portrait lives in Storage under their id (`avatars/{uid}/original`,
-   * readable by staff), not on the user document — so every person the
-   * add-client page shows is looked up once per session, and the option
-   * carries the url the moment it is known. Guests have no account and
-   * no portrait to look for.
-   */
-  private readonly avatars = inject(AVATAR_PORTS);
-  private readonly avatarUrls = signal<Readonly<Record<string, string | null>>>(
-    {},
-  );
-  private readonly avatarLookups = new Set<string>();
-
-  private resolveAvatars(ids: readonly DraftPersonKey[]): void {
-    for (const id of ids) {
-      // A guest has no account and no portrait to look for.
-      const owner = DraftPersonKey.accountOf(id);
-      if (owner === null || this.avatarLookups.has(id)) continue;
-      this.avatarLookups.add(id);
-      void this.avatars.findAvatar(owner).then((found) => {
-        const url = found.ok ? (found.value?.url ?? null) : null;
-        this.avatarUrls.update((urls) => ({ ...urls, [id]: url }));
-      });
-    }
-  }
-
-  /**
-   * COMPANIONS' NAMES (client-card-redesign §3.1.4): a companion account
-   * on a booking — the son his father booked — is named by his OWN
-   * profile, never the booker's contact. Looked up once per session for
-   * every companion in the loaded days, as the book loads, so the sheet
-   * usually seeds with his name; until it lands his row reads «Клиент без
-   * име» and his card names him from `users/{uid}` itself. A `PROVISIONED`
-   * stub (signed in, never registered) names nobody: the port answers the
-   * stored body, and a stub is no profile (flip-2 plan §3.5). Without a
-   * profile port (a test bed) nobody is looked up.
-   */
-  private readonly profiles = inject(PROFILE_PORTS, { optional: true });
-  protected readonly companionNames = signal<Readonly<Record<string, string>>>(
-    {},
-  );
-  private readonly companionLookups = new Set<string>();
-
+  protected readonly visitClientOptions = this.clientLookup.visitClientOptions;
+  protected readonly visitClientSections =
+    this.clientLookup.visitClientSections;
   protected readonly lookUpCompanions = effect(() => {
-    const ids = new Set<UserId>();
     const lanes = [
       ...this.store.lanes(),
       ...this.store.dayCells().flatMap((cell) => cell.lanes),
     ];
-    for (const lane of lanes) {
-      for (const appointment of lane.appointments) {
-        for (const seat of appointment.seats) {
-          if (
-            seat.seatSubject === SeatSubject.Account &&
-            Seat.isCompanion(seat)
-          ) {
-            ids.add(seat.subjectUserId);
-          }
-        }
-      }
-    }
-    untracked(() => this.resolveCompanionNames([...ids]));
+    untracked(() => this.clientLookup.resolveCompanionsForLanes(lanes));
   });
-
-  private resolveCompanionNames(ids: readonly UserId[]): void {
-    const profiles = this.profiles;
-    if (profiles === null) return;
-    for (const id of ids) {
-      if (this.companionLookups.has(id)) continue;
-      this.companionLookups.add(id);
-      void profiles.loadProfile(id).then((found) => {
-        // A failed read is asked again when the book next changes.
-        if (!found.ok) this.companionLookups.delete(id);
-        const user = found.ok ? found.value : null;
-        const name =
-          user !== null && Registration.isRegistered(user)
-            ? Profile.fullName(user)
-            : '';
-        if (name.length === 0) return;
-        this.companionNames.update((names) => ({ ...names, [id]: name }));
-      });
-    }
+  protected readonly visitClientOptionsWithFaces =
+    this.clientLookup.visitClientOptionsWithFaces;
+  protected readonly visitClientSectionsWithFaces =
+    this.clientLookup.visitClientSectionsWithFaces;
+  protected browseClients(): Promise<void> {
+    return this.clientLookup.browseClients();
   }
-
-  private withFaces(
-    options: readonly VisitEditorClientOption[],
-  ): readonly VisitEditorClientOption[] {
-    const urls = this.avatarUrls();
-    return options.map((option) => ({
-      ...option,
-      avatarSrc: urls[option.id] ?? null,
-    }));
-  }
-
-  protected readonly visitClientOptionsWithFaces = computed(() =>
-    this.withFaces(this.visitClientOptions()),
-  );
-
-  protected readonly visitClientSectionsWithFaces = computed(() =>
-    this.visitClientSections().map((section) => ({
-      ...section,
-      clients: this.withFaces(section.clients),
-    })),
-  );
-
-  protected async browseClients(): Promise<void> {
-    await this.store.ensureWindow();
-    // The visits that have BEGUN, newest first — each on its own shop's
-    // wall clock, at the store's tick (`shopNowAt`, Law 7.3 T1, pass D
-    // D-6.2): a visit begun is one whose start is at or before its shop's
-    // "now". A shop whose zone is not known yet keeps the stamp rule (the
-    // stored instant against the tick — stamp ordering, no zone needed).
-    // Whose account each one is, once per person, is `recentAccounts`'
-    // (the booker's, never a companion's — DEP-5).
-    const words = this.dayWords();
-    const nowUtcMs = this.store.nowUtcMs();
-    const shopNowAt = this.store.shopNowAt();
-    const past = VisitListSystem.begunNewestFirst(
-      this.store.window(),
-      shopNowAt,
-      nowUtcMs,
-    );
-    const recent: VisitEditorClientOption[] = ClientQuerySystem.recentAccounts(
-      past,
-      RECENT_CLIENTS_CAP,
-    ).map(({ userId, visit }) =>
-      recentClientOption(userId, visit, {
-        words,
-        zoneKnown: this.store.zone() !== null,
-        locale: this.content.locale(),
-      }),
-    );
-    /*
-     * THE BOOK (2026-09-18): every account in the loaded days, past and to
-     * come — the omnibox ranks these on the keystroke, before the index
-     * answers. Newest contact first, so a changed number is the one read
-     * (`bookAccounts` orders them: each named account once, the booker's).
-     */
-    const book: VisitEditorClientOption[] = ClientQuerySystem.bookAccounts(
-      this.store.window(),
-    ).map(({ userId, visit, contactName }) =>
-      bookClientOption(userId, visit, contactName),
-    );
-    this.visitClientBook.set(book);
-    this.visitClientSections.set([
-      {
-        id: VisitSeed.VisitEditorClientSectionId.Recent,
-        title: words.recentClients,
-        clients: recent,
-      },
-    ]);
-    this.resolveAvatars(recent.map((client) => client.id));
-  }
-
-  /** Everyone in the loaded days — searched by the omnibox, never listed. */
-  protected readonly visitClientBook = signal<
-    readonly VisitEditorClientOption[]
-  >([]);
-
-  protected readonly visitClientBookWithFaces = computed(() =>
-    this.withFaces(this.visitClientBook()),
-  );
-
-  /**
-   * THE LOOKUP BEHIND THE OMNIBOX (2026-09-18). What was typed is parsed
-   * once (`client-query.ts`) and the index is asked by its most selective
-   * part — the mail, else the number in EVERY form the index holds it
-   * («0887…», «359887…», the bare «887…» read aloud), else the longest word
-   * of the name — in parallel, merged and de-duplicated. Debounced, so a
-   * typed name is one question, not eight; and sequenced, so an answer
-   * that comes back late can never replace the answer to a newer query.
-   */
-  protected readonly visitClientSearching = signal(false);
-  private readonly deployment = inject(AUTH_DEPLOYMENT_PORTS).authDeployment;
-  /** The shop's dial code, the query's own default when its country has none. */
-  protected readonly shopCallingCode = PhoneSystem.callingCodeOr(
-    this.deployment.defaultCountry,
-    ClientQuerySystem.DEFAULT_CALLING_CODE,
-  );
-  private clientSearchSeq = 0;
-  private clientSearchTimer: ReturnType<typeof setTimeout> | null = null;
-
+  protected readonly visitClientBook = this.clientLookup.visitClientBook;
+  protected readonly visitClientBookWithFaces =
+    this.clientLookup.visitClientBookWithFaces;
+  protected readonly visitClientSearching =
+    this.clientLookup.visitClientSearching;
+  protected readonly shopCallingCode = this.clientLookup.shopCallingCode;
   protected searchClients(query: string): void {
-    if (this.clientSearchTimer !== null) clearTimeout(this.clientSearchTimer);
-    const parsed = ClientQuerySystem.parse(query);
-    const code = this.shopCallingCode;
-    const keys = ClientQuerySystem.lookupKeys(parsed, code);
-    // The book's own matches are on screen already — their faces are owed
-    // now, not when the index answers. Only the rows a phone can show.
-    if (parsed.clientQueryShape !== ClientQueryShape.Empty) {
-      this.resolveAvatars(
-        rankClients(this.visitClientBook(), parsed, code)
-          .slice(0, BOOK_FACES_PER_QUERY)
-          .map(({ client }) => client.id),
-      );
-    }
-    const seq = ++this.clientSearchSeq;
-    if (keys.length === 0) {
-      this.visitClientOptions.set([]);
-      this.visitClientSearching.set(false);
-      return;
-    }
-    this.visitClientSearching.set(true);
-    this.clientSearchTimer = setTimeout(() => {
-      this.clientSearchTimer = null;
-      void this.runClientSearch(keys, seq);
-    }, CLIENT_SEARCH_DEBOUNCE_MS);
+    this.clientLookup.searchClients(query);
   }
 
-  private async runClientSearch(
-    keys: readonly string[],
-    seq: number,
-  ): Promise<void> {
-    const answers = await Promise.all(
-      keys.map(async (key) => {
-        // The index's own form of the key; one it could never match is
-        // asked nothing (no account or record holds an empty prefix).
-        const prefix = SearchFieldsSystem.normalizeQuery(key);
-        if (prefix.length === 0) return null;
-        // Both indexes at once (OR-26): the accounts, and the shop's client
-        // records — where a walk-in the desk entered lives.
-        const [accounts, records] = await Promise.all([
-          this.userSearch.searchUsers(prefix, CLIENT_SEARCH_LIMIT),
-          this.customerSearch.searchCustomers(prefix, CLIENT_SEARCH_LIMIT),
-        ]);
-        return { accounts, records };
-      }),
-    );
-    // A newer query owns the list now.
-    if (seq !== this.clientSearchSeq) return;
-    const options = clientSearchOptions(answers);
-    this.visitClientOptions.set(options);
-    this.visitClientSearching.set(false);
-    this.resolveAvatars(options.map((option) => option.id));
-  }
+  // ── Block Sheet Delegations ──────────────────────────────────────────
 
-  /**
-   * EVERY GUEST LABEL THE VISIT HOLDS, whichever chair holds it (round 4,
-   * 2026-09-25). The server's party check groups guests by label across the
-   * whole APPOINTMENT (`personKey`), not per chair, so a stranger added on
-   * one chair of a split party must be numbered past a walk-in already on
-   * the other — `DayRowVm.people` is one chair's. Read off the stored
-   * aggregate on any loaded day (the fallback `rowFor` uses too), so the
-   * other chair counts whether or not its row is drawn.
-   */
-  private visitGuestLabels(appointmentId: AppointmentId): readonly string[] {
-    for (const cell of this.store.dayCells()) {
-      for (const lane of cell.lanes) {
-        const appointment = lane.appointments.find(
-          (entry) => entry.id === appointmentId,
-        );
-        if (appointment !== undefined) return guestLabelsOf(appointment.seats);
-      }
-    }
-    return [];
-  }
-
-  /**
-   * The create sheet's `Запази` — a booking placed by staff
-   * (`StaffEditPlanSystem.bookingRequest`, pass D D-10.1).
-   *
-   * THE PARTY GRAMMAR (2026-09-08): every leg names its person, so a visit
-   * for two is two people with a service each, never one person with a
-   * crowd beside them. The owner of the appointment is the FIRST client
-   * with an account (`onBehalfOfUserId`, seats `self`); everyone else — a
-   * walk-in's placeholder, a client minted on the search page, a second
-   * account-holder — rides as a `guest` seat under their name. One owner
-   * per appointment is the domain's shape, not this page's shortcut.
-   *
-   * Legs run serially from the chosen minute, in ladder order, whatever
-   * chair each sits on; a party across two chairs at once is not drawn yet.
-   * The request is the system's; the page hands it the chair's home shop
-   * (where the sheet offered no «Салон» pick), the person the sheet opened
-   * for, and the visit a «Запиши пак» came from — and sends what comes back.
-   */
-  protected async createFromEditor(commit: VisitEditorCommit): Promise<void> {
-    const create = this.createVisit();
-    if (create === null) return;
-    const clientUserId = create.client?.id ?? null;
-    const request = StaffEditPlanSystem.bookingRequest(
-      commit,
-      {
-        homeLocationId: this.shopOfChair(create.barberId),
-        clientId:
-          clientUserId === null ? null : DraftPersonKey.account(clientUserId),
-        bookedFrom: create.bookedFrom ?? null,
-      },
-      this.walkInWords(),
-    );
-    // No leg, or no shop to place it at: nothing to send.
-    if (request === null) return;
-    if (!request.ok) {
-      // A seat past the shop's midnight cannot be placed on its day: the
-      // server's refusal of such a start, said before anything goes out.
-      this.refuse(request.error, 'staff.visit.createFailed');
-      return;
-    }
-    const done = await this.store.createBooking(request.value);
-    if (done) this.closeCreateSheet();
-    else this.refuse(this.store.createError(), 'staff.visit.createFailed');
-  }
-
-  // ── Blocking time ───────────────────────────────────────────────────
-  //
-  // ONE SHEET for a block, create and edit alike (owner review 2026-09-08):
-  // the block editor draws the block over the chair's real day and drafts
-  // it; this page owns the store and writes. A day's blocks ACCUMULATE now
-  // — `putRange` merges into the day's document — so a second lunch no
-  // longer overwrites the first, and one range can be lifted on its own.
-
-  /** The block being drafted or edited, or `null`. */
-  protected readonly blockEdit = signal<{
-    /**
-     * The block's key — the grid event's (`block:<chair>:<day>:<minute>`)
-     * or a day off's (`day:<chair>`), an opaque UI key — or `null` for a
-     * new block.
-     */
-    readonly blockId: string | null;
-    /** The chairs the sheet opens with — one, unless the sheet adds more. */
-    readonly barberIds: readonly BarberId[];
-    /** The day the sheet opens ON, when it is not the shown one — a date column's band. */
-    readonly dayKey?: LocalDate;
-    readonly allDay: boolean;
-    /** The range on the frame's anchored axis. */
-    readonly startMinute: TrackMinute;
-    readonly endMinute: TrackMinute;
-  } | null>(null);
-
-  /** The chair the block sheet is aimed at. */
-  protected readonly blockLaneId = computed(
-    () => this.blockEdit()?.barberIds[0] ?? null,
-  );
-
-  /**
-   * The day the block sheet's DRAFT is on — `null` while it sits on the
-   * shown day. Set from the editor's `dayChanged`, released on close; the
-   * store's probe keeps that day's lanes live for the frame, exactly as the
-   * visit sheet's `visitDraftDay` does.
-   */
-  private readonly blockDraftDay = signal<LocalDate | null>(null);
-
+  protected readonly blockEdit = this.blocks.blockEdit;
+  protected readonly blockLaneId = this.blocks.blockLaneId;
+  protected readonly blockLiftArmed = this.blocks.blockLiftArmed;
+  protected readonly blockEditorVm = this.blocks.blockEditorVm;
   protected onBlockDayChanged(dayKey: LocalDate): void {
-    this.blockDraftDay.set(dayKey);
-    this.store.probeDay(dayKey);
+    this.blocks.onBlockDayChanged(dayKey);
   }
-
-  /**
-   * Arms the day-wide lift, because lifting a DAY is not a surgical undo:
-   * it takes every block on it and the absence with them. Two taps, with the
-   * second one naming what goes. One range lifts on one tap.
-   */
-  protected readonly blockLiftArmed = signal(false);
-
-  protected readonly blockEditorVm = computed<BlockEditorVm | null>(() => {
-    const edit = this.blockEdit();
-    if (edit === null) return null;
-    // The sheet opens only on a known day (a shown day exists once the
-    // shop's zone is read).
-    const shownDay = this.store.dayKey();
-    if (shownDay === null) return null;
-    const openedDay = edit.dayKey ?? shownDay;
-    const frameDay = this.blockDraftDay() ?? openedDay;
-    return {
-      blockId: edit.blockId,
-      barberIds: edit.barberIds,
-      // The day the sheet OPENED on seeds the draft — the shown day, or the
-      // date whose all-day band was tapped; the frame follows the draft's
-      // own day through `lanes`.
-      dayKey: openedDay,
-      allDay: edit.allDay,
-      startMinute: edit.startMinute,
-      endMinute: edit.endMinute,
-      lanes: this.scopeOptions().map((option) =>
-        blockLaneOf({
-          barberId: option.id,
-          frameDay,
-          shownDay,
-          lanes: this.lanes(),
-          storeLanes: this.store.lanes(),
-          cell: this.store.cellFor(frameDay),
-          tone: this.toneOf(option.id),
-          words: this.dayWords(),
-        }),
-      ),
-      // The store's `ShopNow` — the sheet reads "today" and "now" off it.
-      now: this.store.shopNow(),
-      // By the OPENED day's own lanes — a date column's band may open a
-      // day that is not the shown one.
-      dayIsOff: this.offOn(edit.barberIds[0], openedDay),
-      liftArmed: this.blockLiftArmed(),
-      acting: this.store.absencePending(),
-    };
-  });
-
   protected openBlockSheet(
     barberId: BarberId,
     range?: {
@@ -3853,366 +1365,67 @@ export class StaffDashboard {
       readonly endMinute: TrackMinute;
     },
   ): void {
-    // A colleague's time is read-only: no door opens the sheet on it.
-    if (!this.gates.blocks(barberId)) return;
-    this.presentOnly();
-    this.blockLiftArmed.set(false);
-    this.blockEdit.set({
-      blockId: null,
-      barberIds: [barberId],
-      allDay: false,
-      startMinute: range?.startMinute ?? NOON,
-      endMinute: range?.endMinute ?? ONE_PM,
-    });
+    this.blocks.openBlockSheet(barberId, range);
   }
-
-  /*
-   * ACROSS THE KINDS (owner, 2026-09-09: "what if the barber wants to block
-   * time but accidentally added an appointment"). The ＋ chooses the kind;
-   * a SAVED item is a fact — a booking has a client — so its way across is
-   * the compound act at its foot, named for both halves: cancel-and-block
-   * on a visit, lift-and-book on a block. (A kind switch at the head of a
-   * new item was built and withdrawn the same day: the ＋ had already asked.)
-   */
-  private draftVisitOn(range: BlockEditorRange): void {
-    // A block starts on its day's clock — read back off the axis.
-    const start = MinuteOfDay.of(range.startMinute);
-    if (!start.ok) return;
-    this.closeBlockSheet();
-    this.presentOnly();
-    this.visitClientOptions.set([]);
-    this.createVisit.set({
-      barberId: range.barberId,
-      startMinute: start.value,
-      // The shortest visit a converted block may draft — the grain.
-      minutes: VisitDraftSystem.floorSpan(
-        TrackMinute.span(range.startMinute, range.endMinute),
-      ),
-      nonce: ++this.createSeq,
-    });
+  protected blockInsteadFromEditor(vm: VisitEditorVm): Promise<void> {
+    return this.visits.blockInsteadFromEditor(vm);
   }
-
-  /**
-   * «Откажи и блокирай времето»: the reason sheet now, and the block sheet on
-   * the visit's range only once the cancel has landed (`confirmCancel`).
-   */
-  protected async blockInsteadFromEditor(vm: VisitEditorVm): Promise<void> {
-    const row = this.visitSheetRow();
-    if (row === null || row.appointmentId !== vm.appointmentId) return;
-    const chair = vm.legs[0]?.barberId ?? this.visitDraftChair() ?? null;
-    await this.actFromSheet(row, BookingStatus.Cancelled);
-    this.closeVisitSheet();
-    if (chair === null) return;
-    this.blockAfterCancel.set({
-      appointmentId: row.appointmentId,
-      chair,
-      startMinute: vm.startMinute,
-      endMinute: vm.endMinute,
-    });
+  protected convertBlockFromEditor(range: BlockEditorRange): Promise<void> {
+    return this.blocks.convertBlockFromEditor(range);
   }
-
-  /** «Превърни в час»: the block lifted, and a visit drafted on its range. */
-  protected async convertBlockFromEditor(
-    range: BlockEditorRange,
-  ): Promise<void> {
-    // A saved block is opened from the grid, on the day on screen; a draft
-    // stepped elsewhere has nothing saved to lift.
-    if (range.dayKey !== this.store.dayKey()) return;
-    const lifted = minuteRangeOf(range.startMinute, range.endMinute);
-    if (lifted === null) return;
-    const done = await this.store.clearBlock(
-      range.barberId,
-      lifted,
-      range.dayKey,
-    );
-    if (!done) return;
-    this.draftVisitOn(range);
-  }
-
-  /**
-   * A card-shaped thing at a full touch target that does nothing when
-   * pressed is a worse lie than the footnote it replaced. The rest day opens
-   * in the same editor with the all-day switch already on, because the
-   * barber IS off all day and the sheet should show that rather than ask.
-   */
   protected openRestDay(
     barberId: BarberId,
     dayKey: LocalDate | null = this.store.dayKey(),
   ): void {
-    // No day before the shop's zone is known: nothing to open on.
-    if (dayKey === null) return;
-    this.openBlockSheet(barberId);
-    this.blockEdit.update((edit) =>
-      edit === null
-        ? null
-        : { ...edit, blockId: `day:${barberId}`, allDay: true, dayKey },
-    );
-    if (dayKey !== this.store.dayKey()) this.onBlockDayChanged(dayKey);
+    this.blocks.openRestDay(barberId, dayKey);
   }
-
-  /**
-   * A CHIP in the all-day band (owner, 2026-09-23): a chair's day off opens
-   * to be edited or lifted — on the shown day in the day view, on that DATE
-   * in the date views; «+N» opens the date itself, where every chair's chip
-   * has room.
-   */
   protected openAllDayEntry(pick: {
     readonly columnId: string;
     readonly key: string;
   }): void {
-    // «+N» only rides a DATE column, whose id is its day — minted from the
-    // cell's `LocalDate`, so the parse never refuses.
-    if (pick.key === ALL_DAY_MORE_KEY) {
-      const day = LocalDate.parse(pick.columnId);
-      if (day.ok) this.openDay(day.value);
-      return;
-    }
-    // Every other chip is keyed by its chair's id — minted from the lane's
-    // `BarberId`.
-    const barberId = BarberId.of(pick.key);
-    if (this.store.view() === StaffView.Day) {
-      this.openRestDay(barberId, this.store.dayKey());
-      return;
-    }
-    const day = LocalDate.parse(pick.columnId);
-    if (day.ok) this.openRestDay(barberId, day.value);
+    this.blocks.openAllDayEntry(pick);
   }
-
-  /**
-   * Is this chair off for the whole of that day — by that day's own lanes
-   * (`RosterSystem.offAllDay`, DEP-4): rostered nowhere, the shown day
-   * included, whatever it still holds. So its lift is the whole day's, and the
-   * range lift the store refuses on a closed day is never offered. A chair
-   * whose read failed is not off (OR-2).
-   */
-  private offOn(barberId: BarberId | undefined, dayKey: LocalDate): boolean {
-    if (barberId === undefined) return false;
-    const lane = this.store
-      .cellFor(dayKey)
-      ?.lanes.find((entry) => entry.barberId === barberId);
-    return lane !== undefined && RosterSystem.offAllDay(lane);
-  }
-
-  /**
-   * THE ALL-DAY BAND IS A DOOR (owner, 2026-09-23): a tap on the empty band
-   * above a column opens the block sheet with «цял ден» already on — for
-   * that chair on the shown day (the day view), or for the create chair on
-   * that DATE (the date views), the frame drawing the tapped day. A whole-
-   * day fact sits in that band, so that is where one is made.
-   */
   protected openAllDay(columnId: string): void {
-    const shownDay = this.store.dayKey();
-    if (shownDay === null) return;
-    const isChair = this.store.view() === StaffView.Day;
-    // A chair column's id is its chair's `BarberId`; a date column's is its
-    // day — each minted from the brand, so neither read refuses.
-    // A date's band opens on a chair the person may block, as the ＋ does.
-    const barberId = isChair
-      ? BarberId.of(columnId)
-      : this.gates.aimed(this.createChair(), this.blockChairs());
-    if (barberId === null) return;
-    let dayKey = shownDay;
-    if (!isChair) {
-      const day = LocalDate.parse(columnId);
-      if (!day.ok) return;
-      dayKey = day.value;
-    }
-    this.openBlockSheet(barberId);
-    this.blockEdit.update((edit) =>
-      edit === null ? null : { ...edit, allDay: true, dayKey },
-    );
-    if (dayKey !== shownDay) this.onBlockDayChanged(dayKey);
+    this.blocks.openAllDay(columnId);
   }
-
-  /**
-   * A block on the grid was tapped: edit THAT range — the shown day's
-   * (`block:<chair>:<day>:<start minute>`, read from its end so the chair's
-   * id is taken whole). A block of ANOTHER day — a date column of the
-   * three-day and week views — opens nothing: the sheet lifts and rewrites
-   * the shown day's blocks, and the anchor day's block at the same chair
-   * and minute is not the one tapped (DEP-11).
-   */
   protected openBlock(blockId: string): void {
-    if (!this.gates.edits(blockId)) return;
-    const edit = this.breakFlow.editOf(blockId, this.homeOf);
-    if (edit !== null) {
-      // A tapped break asks to come off — that day, or from it on.
-      this.presentOnly();
-      void this.runBreak(edit);
-      return;
-    }
-    const key = blockKeyOf(blockId);
-    if (key === null || key.localDate !== this.store.dayKey()) return;
-    const start = MinuteOfDay.of(Number(blockId.split(':').at(-1)));
-    if (!start.ok) return;
-    const lane = this.store
-      .lanes()
-      .find((entry) => entry.barberId === key.barberId);
-    const interval = lane?.blocks.find(
-      (block) => block.startMinutes === start.value,
-    );
-    if (lane === undefined || interval === undefined) return;
-    this.presentOnly();
-    this.blockLiftArmed.set(false);
-    this.blockEdit.set({
-      blockId,
-      barberIds: [lane.barberId],
-      allDay: false,
-      // The block's own wall-clock minutes (DEP-9).
-      startMinute: interval.startMinutes,
-      endMinute: interval.endMinutes,
-    });
+    this.blocks.openBlock(blockId);
   }
-
   protected closeBlockSheet(): void {
-    this.blockLiftArmed.set(false);
-    this.blockEdit.set(null);
-    this.blockDraftDay.set(null);
-    this.store.probeDay(null);
+    this.blocks.closeBlockSheet();
+  }
+  protected commitBlock(commit: BlockEditorCommit): Promise<void> {
+    return this.blocks.commitBlock(commit);
+  }
+  protected liftFromEditor(): Promise<void> {
+    return this.blocks.liftFromEditor();
   }
 
-  /**
-   * «Запази» on the block sheet — one range (or a whole day) on EVERY chosen
-   * chair, on EVERY day of the series (owner, 2026-09-09: several barbers,
-   * recurrence). The document is per barber-day, so that is the write: the
-   * one day through `blockTime`, a series through `blockSeries` — one
-   * batched pass per chair (2026-09-24) — and the sheet closes when the
-   * last chair has landed. The DAYS are the sheet's: it expanded the rule
-   * with the same `RecurrenceSeries` it counted aloud. An EDITED range moves
-   * in one write, so a refusal leaves the old block; with no shop at all to
-   * file it at the save refuses (`StaffDayStore.saveBlocks`). The sheet stays
-   * on a refusal.
-   */
-  protected async commitBlock(commit: BlockEditorCommit): Promise<void> {
-    const edit = this.blockEdit();
-    if (edit === null) return;
-    const shownDay = this.store.dayKey();
-    if (shownDay === null) return;
-    if (commit.standing !== null) {
-      // An edited block becomes the break: its old range is lifted first.
-      const lift =
-        edit.blockId === null
-          ? null
-          : minuteRangeOf(edit.startMinute, edit.endMinute);
-      const from = edit.barberIds[0];
-      if (lift !== null && from !== undefined) {
-        if (!(await this.store.clearBlock(from, lift, shownDay))) return;
-      }
-      if (await this.breakFlow.stand(commit, this.homeOf)) {
-        this.closeBlockSheet();
-      }
-      return;
-    }
-    const plan = ScheduleExceptionSystem.blockSavePlan({
-      editing: edit.blockId !== null,
-      opened: edit,
-      openedRange: minuteRangeOf(edit.startMinute, edit.endMinute),
-      shownDay,
-      saved: commit,
-      savedRange: minuteRangeOf(commit.startMinute, commit.endMinute),
-      homeOf: (barberId) => this.shopOfChair(barberId),
-    });
-    if (await this.store.saveBlocks(plan)) this.closeBlockSheet();
-  }
-
-  protected readonly homeOf = (id: BarberId) => this.shopOfChair(id);
-  /** Where a chair's new visit starts and its block is filed (`homeOrFirst`). */
-  private shopOfChair(barberId: BarberId): LocationId | null {
-    const barber = this.team.findTeamBarber(barberId);
-    return LocationScopeSystem.homeOrFirst(
-      barber ?? null,
-      this.catalog.locations(),
-    );
-  }
-
-  protected async liftFromEditor(): Promise<void> {
-    const edit = this.blockEdit();
-    if (edit === null) return;
-    // The day the sheet OPENED on — a date column's band may have opened a
-    // day that is not the shown one, and the lift must take THAT day.
-    const dayKey = edit.dayKey ?? this.store.dayKey();
-    const barberId = edit.barberIds[0];
-    // The sheet always opens on a chair, on a known day.
-    if (barberId === undefined || dayKey === null) return;
-    const wholeDay = ScheduleExceptionSystem.liftsWholeDay(
-      edit.allDay,
-      this.offOn(barberId, dayKey),
-    );
-    if (wholeDay) {
-      if (!this.blockLiftArmed()) {
-        this.blockLiftArmed.set(true);
-        return;
-      }
-      const done = await this.store.clearBlock(barberId, null, dayKey);
-      this.blockLiftArmed.set(false);
-      if (done) this.closeBlockSheet();
-      return;
-    }
-    const range = minuteRangeOf(edit.startMinute, edit.endMinute);
-    if (range === null) return;
-    const done = await this.store.clearBlock(barberId, range, dayKey);
-    if (done) this.closeBlockSheet();
-  }
-
-  /**
-   * ONE transient surface at a time.
-   *
-   * The FAB, the date popover and the view/scope pickers
-   * each owned their own open flag and none of them knew about the others,
-   * so opening the date picker left the FAB fanned out behind it — three
-   * interactive layers with the FAB's full-screen scrim still swallowing
-   * outside taps underneath them all. Every opener now routes through here,
-   * which is the only place that decides what stays up.
-   *
-   * `keep` names the surface being opened; everything else goes. Passing
-   * nothing closes them all, which is what an act, a navigation or a sheet
-   * presentation wants.
-   */
-  private presentOnly(keep?: DaySurface): void {
-    if (keep !== DaySurface.Date) this.datePickerOpen.set(false);
-    if (keep !== DaySurface.Picker) this.openPicker.set(null);
-  }
+  // ── Remaining Toolbar & Error Helpers ────────────────────────────────
 
   protected toggleDatePicker(): void {
     this.setDatePicker(!this.datePickerOpen());
   }
 
-  /** The date pill reports its own open/close; one popover at a time. */
   protected setDatePicker(open: boolean): void {
     this.presentOnly(open ? DaySurface.Date : undefined);
     this.datePickerOpen.set(open);
   }
 
-  /** The four readings, as `ui-choice-menu` options (owner, 2026-09-09). */
   protected readonly viewChoices = computed<readonly UiChoiceOption[]>(() =>
     viewChoicesOf(this.views, this.chromeWords()),
   );
 
-  /**
-   * A view switch CROSS-FADES (2026-09-23, §10) — Apple's own transition
-   * between Day and Week on iPad; no slide, because the views are not
-   * adjacent things. The platform's transition, through the same helper the
-   * frame's full screen uses; a plain switch where there is none or motion
-   * is reduced.
-   */
   protected pickView(id: string): void {
     const view = this.views.find((option) => option.id === id);
     if (!view || view.id === this.store.view()) return;
     runViewTransition(() => this.store.setView(view.id), this.injector);
   }
 
-  /**
-   * The same four readings as SEGMENTS — the toolbar's icon pill from
-   * 600px of bar, where four 44px segments fit beside the pill and the
-   * cluster (Apple switches views from a menu on iPhone and from a toolbar
-   * segmented control on iPad and Mac). Both carriers are in the DOM; the
-   * bar's own width shows one.
-   */
   protected readonly viewSegments = computed<readonly UiSegment[]>(() =>
     viewSegmentsOf(this.views, this.chromeWords()),
   );
 
-  /** A DATE column's head, tapped: that day, in the day view (§4). */
   protected openDay(dayKey: LocalDate): void {
     runViewTransition(() => {
       this.store.goToDay(dayKey);
@@ -4220,53 +1433,27 @@ export class StaffDashboard {
     }, this.injector);
   }
 
-  private readonly grid = viewChild<StaffTimeGrid>('grid');
-
-  /**
-   * The present has left the frame — the grid reports it from its own
-   * scroll path (§6), and the bar offers the way back to it: «Към сега»
-   * on today, the way Google's today control appears once you have
-   * scrolled away from now.
-   */
   protected readonly nowAway = signal(false);
 
-  /** Back to the present: a glide on today, the jump home on any other day. */
   protected backToNow(): void {
     if (this.store.isToday() && this.isGrid()) {
       this.grid()?.scrollToNow('smooth');
     } else {
       this.store.jumpToToday();
     }
-    // The strip comes home too, even from a day in today's own week, which
-    // `followWeek` never re-parks (owner, 2026-11-05: "even if I click go
-    // to today it doesn't slide to today").
     const today = this.store.todayKey();
     if (today !== null) this.strip.park(LocalDate.startOfWeek(today));
-    // The button removes itself once the present is back in view; the
-    // keyboard lands on the region it just scrolled, not on the body
-    // (found in review, 2026-09-23).
     this.grid()?.focusFrame();
   }
 
-  /** Everyone, then each chair — the scope switcher's options. */
   protected readonly scopeChoices = computed<readonly UiChoiceOption[]>(() =>
     scopeChoicesOf(this.scopeOptions(), this.chromeWords()),
   );
 
-  /**
-   * The menu hands back an option id: «Всички», or a chair's — each option
-   * built from a catalogue `BarberId` (a brand by construction, D-8.6).
-   */
   protected pickScope(id: string): void {
     this.store.setScope(id === SCOPE_ALL ? null : BarberId.of(id));
   }
 
-  /**
-   * A string from the loaded table, or `null` while the table is not here.
-   * Read through `copyTable`, so a `computed` that words itself with it is
-   * rebuilt when the words land — `translate()` would hand the key back
-   * and never say when the real word arrived.
-   */
   private copyOf(key: string): string | null {
     const table =
       this.copyTable() ??
@@ -4281,39 +1468,16 @@ export class StaffDashboard {
     this.openPicker.set(opening ? which : null);
   }
 
-  /**
-   * The refusal renders IN THE ROW that earned it.
-   *
-   * A page banner puts the sentence three screens away from the tap that
-   * caused it on a forty-row day, which is how staff conclude the button is
-   * broken rather than learning what the server actually said.
-   *
-   * Asked by the APPOINTMENT (`entry.appointmentId`), never the row's own
-   * `appointment#chair` key: a refusal is the aggregate's, which is how the
-   * store files it (owner ruling 2026-09-03, `DayRowVm.id`) — so a party's
-   * refusal reads in each of its chairs' rows.
-   */
   protected rowError(appointmentId: AppointmentId): string | null {
     const error = this.store.errorFor(appointmentId);
     return error ? this.describeError(error) : null;
   }
 
-  /** The cancel sheet's own error, which has no row to live in. */
   protected readonly cancelError = computed(() => {
     const id = this.cancelId();
     return id === null ? null : this.rowError(id);
   });
 
-  /**
-   * A refusal, as a sentence.
-   *
-   * The server's OWN code (`serverErrorCode`) is the one that knows why. It
-   * is translated first, when the catalogue has a line for it, with a status
-   * name in the shop's words rather than the graph's; a seat already
-   * resolved has its own line, because "from resolved to cancelled" is the
-   * graph talking. The surface's own "something went wrong"
-   * (`BookingErrorCode.CallFailed`) is only the fallback.
-   */
   private describeError(error: PipelineError): string {
     return refusalSentence(error, this.say, (code, params) =>
       translateCodedError(this.transloco, { ...params, errorCode: code }),
