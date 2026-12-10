@@ -1378,10 +1378,13 @@ function simulation(tally: Tally) {
     if (known.moves.some((entry) => entry.attemptId === cmd.attemptId)) {
       // INVARIANT 4, past the ledger's cap — a name that landed once and
       // that the ledger has since let go. The move is decided afresh, but
-      // the rows the act wrote under its name are still there: they name
-      // everyone on the visit before and after it, its owner among them
-      // both times, so a second landing meets them and is refused whole.
-      // Whatever the cart, a named move is never applied twice.
+      // the audit rows the act wrote under its name are still there: they
+      // name everyone on the visit before and after it, its owner among
+      // them both times, so a second landing meets them and is refused
+      // whole. Whatever the cart, a named move is never applied twice —
+      // given an actor to write rows for, which every command here carries
+      // as every verified caller's does at the callable edge (an act with
+      // no actor plans no row, and has no such guard).
       expect(answer.ok, 'a forgotten name never lands again').toBe(false);
       expect(delta).toEqual(NOTHING_WRITTEN);
       if (free === true && windowOpen(stored)) {
