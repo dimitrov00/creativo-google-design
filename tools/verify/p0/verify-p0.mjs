@@ -1245,8 +1245,7 @@ await check(
         done[0].actorAdminUserId === STAFF_UID,
       `the ERASED row names ${done[0].auditOperationId} by ${canonical(actorOf(done[0]))}`,
     );
-    const auth = await admin
-      .auth()
+    const auth = await getAuth()
       .getUser(ERASED_UID)
       .then(
         () => 'present',
