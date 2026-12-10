@@ -83,6 +83,7 @@ import {
   textOrNull,
   type WireRequest,
 } from './wire-read';
+import { wholeOf } from './decode';
 
 /**
  * THE BOOKING CALLABLES' WIRE (Phase 4a 4A-4) — flipped with the web's
@@ -741,16 +742,6 @@ function scopeOf(raw: unknown): readonly SeatId[] | null | undefined {
 /** A shop day, or `null`. */
 function dayOf(raw: unknown): LocalDate | null {
   return idOf(raw, LocalDate.parse);
-}
-
-/** A whole number through a primitive's own constructor, or `null`. */
-function wholeOf<T>(
-  raw: unknown,
-  of: (value: number) => Result<T, unknown>,
-): T | null {
-  if (typeof raw !== 'number' || !Number.isInteger(raw)) return null;
-  const parsed = of(raw);
-  return parsed.ok ? parsed.value : null;
 }
 
 /**

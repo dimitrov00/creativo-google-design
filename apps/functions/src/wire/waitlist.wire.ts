@@ -8,13 +8,13 @@ import type {
 import type { EdgeError } from '../edge';
 import { callerUserId } from '../lib/booking/caller-roles';
 import {
-  idOf,
   listOf,
   payloadOf,
   text,
   textOrNull,
   type WireRequest,
 } from './wire-read';
+import { fieldId } from './decode';
 
 /**
  * THE WAITLIST CALLABLES' WIRE (Phase 4a 4A-4) — flipped with the web's
@@ -105,8 +105,9 @@ export function decodeCancelWaitlist(
 ): Result<CancelWaitlistCommand, EdgeError> {
   const ownerUserId = callerUserId(request);
   if (ownerUserId === null) return Result.err(WaitlistError.unauthenticated());
-  const requestId = idOf(
-    StoredFields.field(payloadOf(request), 'requestId'),
+  const requestId = fieldId(
+    payloadOf(request),
+    'requestId',
     WaitlistRequestId.parse,
   );
   if (requestId === null) {

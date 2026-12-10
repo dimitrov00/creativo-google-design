@@ -14,7 +14,6 @@ import {
   MinuteOfDay,
   Result,
   StoredFields,
-  Tag,
   Weekday,
 } from '@core/primitives';
 import type {
@@ -33,6 +32,7 @@ import {
   payloadOf,
   type WireRequest,
 } from './wire-read';
+import { decodeFields, fieldId, fieldTag, reqId } from './decode';
 
 /**
  * THE ROSTER CALLABLE'S WIRE (owner, 2026-11-06) — `amendRosterBreaks`
@@ -77,40 +77,30 @@ export function decodeAmendRosterBreaks(
   }
   if (!callerIsStaff(request)) return Result.err(AccessError.notStaff());
   const payload = payloadOf(request);
-  const invalid = (field: string) =>
-    Result.err(SchedulingError.rosterInvalidInput(field));
-  const barberId = idOf(
-    StoredFields.field(payload, 'barberId'),
-    BarberId.parse,
+  const fields = decodeFields(
+    payload,
+    {
+      barberId: reqId(BarberId.parse),
+      locationId: reqId(LocationId.parse),
+      fromLocalDate: reqId(LocalDate.parse),
+      weekdays: (raw) =>
+        (Array.isArray(raw) ? weekdaysOf(raw) : null) ?? undefined,
+      before: (raw) => rangeOf(raw ?? null),
+      after: (raw) => rangeOf(raw ?? null),
+    },
+    SchedulingError.rosterInvalidInput,
   );
-  if (barberId === null) return invalid('barberId');
-  const locationId = idOf(
-    StoredFields.field(payload, 'locationId'),
-    LocationId.parse,
-  );
-  if (locationId === null) return invalid('locationId');
-  const fromLocalDate = idOf(
-    StoredFields.field(payload, 'fromLocalDate'),
-    LocalDate.parse,
-  );
-  if (fromLocalDate === null) return invalid('fromLocalDate');
-  const weekdays = weekdaysOf(listOf(payload, 'weekdays'));
-  if (weekdays === null) return invalid('weekdays');
-  const before = rangeOf(StoredFields.field(payload, 'before') ?? null);
-  if (before === undefined) return invalid('before');
-  const after = rangeOf(StoredFields.field(payload, 'after') ?? null);
-  if (after === undefined) return invalid('after');
-  if (before === null && after === null) return invalid('after');
+  if (!fields.ok) return fields;
+  if (fields.value.before === null && fields.value.after === null) {
+    return Result.err(SchedulingError.rosterInvalidInput('after'));
+  }
   // The act's name, REQUIRED (WS-4.1) — the web mints one per change.
   const operationId = operationIdOf(payload, 'operationId');
-  if (operationId === null) return invalid('operationId');
+  if (operationId === null) {
+    return Result.err(SchedulingError.rosterInvalidInput('operationId'));
+  }
   return Result.ok({
-    barberId,
-    locationId,
-    fromLocalDate,
-    weekdays,
-    before,
-    after,
+    ...fields.value,
     callerUserId: caller,
     operationId,
   });
@@ -151,27 +141,22 @@ export function decodeSetRosterWeek(
   const payload = payloadOf(request);
   const invalid = (field: string) =>
     Result.err(SchedulingError.rosterInvalidInput(field));
-  const barberId = idOf(
-    StoredFields.field(payload, 'barberId'),
-    BarberId.parse,
+  const head = decodeFields(
+    payload,
+    {
+      barberId: reqId(BarberId.parse),
+      locationId: reqId(LocationId.parse),
+      fromLocalDate: reqId(LocalDate.parse),
+    },
+    SchedulingError.rosterInvalidInput,
   );
-  if (barberId === null) return invalid('barberId');
-  const locationId = idOf(
-    StoredFields.field(payload, 'locationId'),
-    LocationId.parse,
-  );
-  if (locationId === null) return invalid('locationId');
-  const fromLocalDate = idOf(
-    StoredFields.field(payload, 'fromLocalDate'),
-    LocalDate.parse,
-  );
-  if (fromLocalDate === null) return invalid('fromLocalDate');
+  if (!head.ok) return head;
   const rawSegments = listOf(payload, 'segments');
   if (rawSegments.length > WEEK_ENTRIES_MAX) return invalid('segments');
   const segments: ShiftSegment[] = [];
   for (const raw of rawSegments) {
     const read = weekdayRangeOf(raw);
-    const shop = idOf(StoredFields.field(raw, 'locationId'), LocationId.parse);
+    const shop = fieldId(raw, 'locationId', LocationId.parse);
     if (read === null || shop === null) return invalid('segments');
     segments.push(
       ShiftSegment.of(
@@ -193,9 +178,7 @@ export function decodeSetRosterWeek(
   const operationId = operationIdOf(payload, 'operationId');
   if (operationId === null) return invalid('operationId');
   return Result.ok({
-    barberId,
-    locationId,
-    fromLocalDate,
+    ...head.value,
     segments,
     breaks,
     callerUserId: caller,
@@ -243,18 +226,16 @@ function daysOf(raw: unknown): readonly LocalDate[] | null {
 
 /** One barber's days at one shop — or the first field that cannot be read. */
 function blockDaysOf(raw: Payload): Result<DayExceptionsRequest.Days, string> {
-  const barberId = idOf(StoredFields.field(raw, 'barberId'), BarberId.parse);
-  if (barberId === null) return Result.err('barberId');
-  const locationId = idOf(
-    StoredFields.field(raw, 'locationId'),
-    LocationId.parse,
+  return decodeFields(
+    raw,
+    {
+      barberId: reqId(BarberId.parse),
+      locationId: reqId(LocationId.parse),
+      ranges: (v) => rangesOf(v) ?? undefined,
+      localDates: (v) => daysOf(v) ?? undefined,
+    },
+    (field) => field,
   );
-  if (locationId === null) return Result.err('locationId');
-  const ranges = rangesOf(StoredFields.field(raw, 'ranges'));
-  if (ranges === null) return Result.err('ranges');
-  const localDates = daysOf(StoredFields.field(raw, 'localDates'));
-  if (localDates === null) return Result.err('localDates');
-  return Result.ok({ barberId, locationId, ranges, localDates });
 }
 
 /** The request half of a `setDayExceptions` payload — or the first field that cannot be read. */
@@ -268,36 +249,33 @@ function dayExceptionsOf(
       return days.ok ? Result.ok({ dayExceptionsEdit, ...days.value }) : days;
     }
     case DayExceptionsEdit.Clear: {
-      const barberId = idOf(
-        StoredFields.field(payload, 'barberId'),
-        BarberId.parse,
+      const fields = decodeFields(
+        payload,
+        {
+          barberId: reqId(BarberId.parse),
+          localDate: reqId(LocalDate.parse),
+          range: (v) => rangeOf(v ?? null),
+        },
+        (field) => field,
       );
-      if (barberId === null) return Result.err('barberId');
-      const localDate = idOf(
-        StoredFields.field(payload, 'localDate'),
-        LocalDate.parse,
-      );
-      if (localDate === null) return Result.err('localDate');
-      const range = rangeOf(StoredFields.field(payload, 'range') ?? null);
-      return range === undefined
-        ? Result.err('range')
-        : Result.ok({ dayExceptionsEdit, barberId, localDate, range });
+      return fields.ok
+        ? Result.ok({ dayExceptionsEdit, ...fields.value })
+        : fields;
     }
     case DayExceptionsEdit.Move: {
-      const liftBarberId = idOf(
-        StoredFields.field(payload, 'liftBarberId'),
-        BarberId.parse,
+      const head = decodeFields(
+        payload,
+        {
+          liftBarberId: reqId(BarberId.parse),
+          liftLocalDate: reqId(LocalDate.parse),
+          liftRange: (v) => {
+            const r = rangeOf(v);
+            return r === null ? undefined : r;
+          },
+        },
+        (field) => field,
       );
-      if (liftBarberId === null) return Result.err('liftBarberId');
-      const liftLocalDate = idOf(
-        StoredFields.field(payload, 'liftLocalDate'),
-        LocalDate.parse,
-      );
-      if (liftLocalDate === null) return Result.err('liftLocalDate');
-      const liftRange = rangeOf(StoredFields.field(payload, 'liftRange'));
-      if (liftRange === null || liftRange === undefined) {
-        return Result.err('liftRange');
-      }
+      if (!head.ok) return head;
       const sent = listOf(payload, 'writes');
       if (sent.length === 0 || sent.length > CHAIRS_MAX) {
         return Result.err('writes');
@@ -312,41 +290,23 @@ function dayExceptionsOf(
       }
       return documents > DAY_DOCUMENTS_MAX
         ? Result.err('writes')
-        : Result.ok({
-            dayExceptionsEdit,
-            liftBarberId,
-            liftLocalDate,
-            liftRange,
-            writes,
-          });
+        : Result.ok({ dayExceptionsEdit, ...head.value, writes });
     }
     case DayExceptionsEdit.DayBreaks: {
-      const barberId = idOf(
-        StoredFields.field(payload, 'barberId'),
-        BarberId.parse,
+      const fields = decodeFields(
+        payload,
+        {
+          barberId: reqId(BarberId.parse),
+          locationId: reqId(LocationId.parse),
+          localDate: reqId(LocalDate.parse),
+          ranges: (v) =>
+            v === undefined || v === null ? null : (rangesOf(v) ?? undefined),
+        },
+        (field) => field,
       );
-      if (barberId === null) return Result.err('barberId');
-      const locationId = idOf(
-        StoredFields.field(payload, 'locationId'),
-        LocationId.parse,
-      );
-      if (locationId === null) return Result.err('locationId');
-      const localDate = idOf(
-        StoredFields.field(payload, 'localDate'),
-        LocalDate.parse,
-      );
-      if (localDate === null) return Result.err('localDate');
-      const sent = StoredFields.field(payload, 'ranges') ?? null;
-      const ranges = sent === null ? null : rangesOf(sent);
-      return sent !== null && ranges === null
-        ? Result.err('ranges')
-        : Result.ok({
-            dayExceptionsEdit,
-            barberId,
-            locationId,
-            localDate,
-            ranges,
-          });
+      return fields.ok
+        ? Result.ok({ dayExceptionsEdit, ...fields.value })
+        : fields;
     }
   }
 }
@@ -378,8 +338,12 @@ export function decodeSetDayExceptions(
   const payload = payloadOf(request);
   const invalid = (field: string) =>
     Result.err(SchedulingError.rosterInvalidInput(field));
-  const dayExceptionsEdit = StoredFields.field(payload, 'dayExceptionsEdit');
-  if (!Tag.has(DayExceptionsEdit, dayExceptionsEdit)) {
+  const dayExceptionsEdit = fieldTag(
+    payload,
+    'dayExceptionsEdit',
+    DayExceptionsEdit,
+  );
+  if (dayExceptionsEdit === null) {
     return invalid('dayExceptionsEdit');
   }
   const edit = dayExceptionsOf(dayExceptionsEdit, payload);
