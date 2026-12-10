@@ -4,7 +4,7 @@
  * the machines take unequal shares) from the reports of one run:
  *
  *   gh run download <run id> --pattern 'e2e-report-*' --dir <reports>
- *   node tools/verify/ci/weigh-shards.mjs <reports> [--machines=<n>]
+ *   node tools/verify/ci/weigh-shards.mjs <reports> [--machines=<n>] [--weights=<line>]
  *
  * It merges the machines' reports with Playwright's own `merge-reports`,
  * lines each test's measured time up in the order Playwright deals the
@@ -15,9 +15,12 @@
  * listing's own (project by project, file by file), and a file whose tests
  * run one after another goes whole to the machine its first test falls on.
  *
- * `--machines` defaults to the job's own matrix. A test the reports do not
- * hold (added since that run) counts as a typical one, and is named in the
- * output. Nothing is written: copy the line into .github/workflows/ci.yml.
+ * `--machines` defaults to the job's own matrix. `--weights` weighs a line
+ * of your own in place of the computed one — the job's present line, to see
+ * how far it has drifted, or the computed one moved by hand where a whole
+ * file landed on one machine. A test the reports do not hold (added since
+ * that run) counts as a typical one, and is named in the output. Nothing is
+ * written: copy the line into .github/workflows/ci.yml.
  */
 import { spawnSync } from 'node:child_process';
 import {
@@ -39,7 +42,7 @@ import {
   listing,
   testsOf,
 } from './e2e-listing.mjs';
-import { weightsLine, weightsOf } from './shard-weights.mjs';
+import { weightsFrom, weightsLine, weightsOf } from './shard-weights.mjs';
 import { jobsOf, shardsOf } from './workflow-text.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -184,7 +187,13 @@ const gone = [...seconds.keys()].filter((key) => !order.includes(key));
 
 const durations = order.map(secondsOf);
 const total = durations.reduce((sum, duration) => sum + duration, 0);
-const line = weightsLine(weightsOf(durations, machines));
+const given = option('weights', null);
+if (given !== null && weightsFrom(given)?.length !== machines) {
+  fail(
+    `--weights is one weight a machine, ${machines} of them, as \`1:2:3\`; got "${given}"`,
+  );
+}
+const line = given ?? weightsLine(weightsOf(durations, machines));
 const weighed = dealt(machines, line, secondsOf);
 const counted = dealt(machines, null, secondsOf);
 const heaviest = (loads) => Math.max(...loads.map((load) => load.seconds));

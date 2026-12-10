@@ -286,6 +286,12 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-workspace
+      # The dev server's first build takes about half a minute and waits for
+      # nothing below, so it starts here and builds while the browser, the
+      # functions and the emulators are made ready, not after them. The
+      # switch at the suite tells Playwright to wait for this server and to
+      # start none of its own (the config says how it fails).
+      - run: node tools/verify/ci/serve-early.mjs start web -- pnpm exec nx run web:serve
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -321,8 +327,9 @@ jobs:
       - run: pnpm run e2e:web
         env:
           CREATIVO_E2E_SCREENSHOTS: skip
+          CREATIVO_E2E_SERVER: started
           CREATIVO_E2E_SHARD: ${{ matrix.shard }}/6
-          PWTEST_SHARD_WEIGHTS: '56:41:56:25:22:21'
+          PWTEST_SHARD_WEIGHTS: '60:42:53:26:24:16'
       # Kept on success too: a flaky pass's trace lives only in this report.
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
@@ -332,9 +339,10 @@ jobs:
           retention-days: 7
 
   # Every design-system element, scanned by axe on its showcase page in both
-  # themes, dealt across two machines. It starts no emulator. The showcase's
-  # screenshot spec stays a macOS gate; this names the one spec that draws no
-  # baseline.
+  # themes, dealt across two machines. It starts no emulator, and its scans
+  # share nothing, so each machine takes them side by side (the config's
+  # `workers`). The showcase's screenshot spec stays a macOS gate; this names
+  # the one spec that draws no baseline.
   e2e-showcase:
     needs: plan
     if: ${{ needs.plan.outputs.e2e_showcase != 'skip' }}
@@ -347,12 +355,16 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-workspace
+      # As in e2e-web: the dev server builds while the browser is installed.
+      - run: node tools/verify/ci/serve-early.mjs start showcase -- pnpm exec nx run showcase:serve
       - uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm run e2e:showcase:a11y --shard=${{ matrix.shard }}/2
+        env:
+          CREATIVO_E2E_SERVER: started
 
   # The required check for the two browser suites. It runs whatever became of
   # them, and passes only when the plan was made and each suite passed on
