@@ -99,6 +99,17 @@
       "cache": true,
       "dependsOn": ["^build"]
     },
+    "lint": {
+      "inputs": [
+        "default",
+        "^default",
+        "{workspaceRoot}/eslint.config.mjs",
+        "{workspaceRoot}/tools/lint-rules/**/*",
+        {
+          "externalDependencies": ["eslint"]
+        }
+      ]
+    },
     "typecheck": {
       "dependsOn": ["^build", "^typecheck"],
       "inputs": ["default", "^default"]

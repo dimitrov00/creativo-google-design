@@ -6,17 +6,6 @@
   "projectType": "library",
   "tags": ["scope:shared", "type:infrastructure"],
   "targets": {
-    "lint": {
-      "inputs": [
-        "default",
-        "^default",
-        "{workspaceRoot}/eslint.config.mjs",
-        "{workspaceRoot}/tools/lint-rules/**/*",
-        {
-          "externalDependencies": ["eslint"]
-        }
-      ]
-    },
     "test-integration": {
       "executor": "nx:run-commands",
       "inputs": [
