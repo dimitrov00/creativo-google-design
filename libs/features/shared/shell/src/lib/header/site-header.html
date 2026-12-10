@@ -1,0 +1,93 @@
+<ng-container *transloco="let t">
+  <header
+    class="cr-header"
+    data-testid="site-header"
+    [attr.data-view]="isSolid() ? 'solid' : 'float'"
+    [style.transform]="headerTransform()"
+  >
+    <ui-toolbar
+      class="cr-header__inner"
+      uiFrame
+      [uiFrameMaxWidth]="'var(--landing-max-width)'"
+      [uiToolbarBackground]="isSolid() ? 'automatic' : 'hidden'"
+    >
+      <!-- The wordmark comes from the icon registry and follows the link's ink: white over the hero
+           and in dark mode, foreground on the solid bar — see the CSS. The
+           anchor carries the accessible name, so the mark is decorative. -->
+      <a routerLink="/" class="cr-header__brand" aria-label="Creativo">
+        <ui-logo />
+      </a>
+
+      <ui-stack uiAxis="horizontal" uiAlignment="center" uiSpacing="tight">
+        @if (!isAuthed()) {
+        <!-- «Вход» means "sign me in", not "take me to my account": no
+               `?redirect=`, so the person lands on their own home (owner
+               rulings 2026-11-25) — the schedule for whoever works it. -->
+        <a
+          routerLink="/auth"
+          uiButton
+          [uiButtonStyle]="isSolid() ? 'bordered' : 'glass'"
+          [uiOnMedia]="!isSolid()"
+          uiControlSize="regular"
+          data-testid="site-login-pill"
+        >
+          <ui-icon uiName="auth.locked" />
+          {{ t('landing.nav.login') }}
+        </a>
+        }
+
+        <button
+          type="button"
+          uiButton
+          [uiButtonStyle]="isSolid() ? 'bordered' : 'glass'"
+          [uiOnMedia]="!isSolid()"
+          uiControlSize="regular"
+          [uiIconOnly]="true"
+          [uiSelected]="menuOpen()"
+          data-testid="nav-menu-trigger"
+          [attr.aria-expanded]="menuOpen()"
+          (click)="toggleMenu()"
+        >
+          <!-- The trigger's NAME is this word, never an aria-label over
+               what it draws: the face below is an identity, not a label
+               (WCAG 2.5.3), and a label over its initials would name the
+               button with words it does not show. -->
+          <span uiVisuallyHidden
+            >{{ menuOpen() ? t('landing.nav.close') : t('landing.nav.menu')
+            }}</span
+          >
+          @if (isAuthed() && !menuOpen()) {
+          <!-- Signed-in trigger = the account monogram (Apple HIG:
+                 App-Store-style profile circle, initials fallback) —
+                 morphs back to the ✕ while the menu is open. Hidden from
+                 a reader: the word above names the button, and a photo's
+                 alt would add the account's name to it. -->
+          <ui-avatar
+            class="cr-header__monogram"
+            aria-hidden="true"
+            [uiSrc]="identity.avatarUrl()"
+            [uiName]="identity.displayName()"
+            uiControlSize="regular"
+          />
+          } @else {
+          <cr-menu-icon [open]="menuOpen()" />
+          }
+        </button>
+      </ui-stack>
+    </ui-toolbar>
+  </header>
+
+  <cr-site-menu
+    [open]="menuOpen()"
+    [isAuthed]="isAuthed()"
+    [isStaffMember]="isStaffMember()"
+    [worksTheBook]="worksTheBook()"
+    [managesCatalog]="managesCatalog()"
+    [isAdmin]="isAdmin()"
+    [runsReadAs]="runsReadAs()"
+    [readsAnalytics]="readsAnalytics()"
+    [opensTeam]="opensTeam()"
+    [opensOwnProfile]="opensOwnProfile()"
+    (closed)="menuOpen.set(false)"
+  />
+</ng-container>

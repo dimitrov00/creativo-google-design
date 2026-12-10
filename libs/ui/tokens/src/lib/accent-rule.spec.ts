@@ -418,7 +418,7 @@ const ACCENT_INK_ALLOWED: readonly Allowed[] = [
       'an icon-only toggle over media: the glyph is the button’s only content, `aria-pressed` and the wash carry the state',
   },
   {
-    file: 'libs/features/marketing/landing/src/lib/sections/services/service-tile.component.ts',
+    file: 'libs/features/marketing/landing/src/lib/sections/services/service-tile.ts',
     selector: '.cr-services__bundle-chip',
     reason:
       'the bundle tell on a service tile: an icon-only disc, the glyph on a solid surface',
@@ -683,12 +683,12 @@ const ON_ACCENT_ALLOWED: readonly Allowed[] = [
     reason: 'the active pin’s glyph: a mark',
   },
   {
-    file: 'libs/features/shared/catalog/src/lib/gallery/showcase-gallery.component.css',
+    file: 'libs/features/shared/catalog/src/lib/gallery/showcase-gallery.css',
     selector: '.showcase-gallery__check',
     reason: 'the chosen frame’s check: a mark',
   },
   {
-    file: 'libs/features/shared/catalog/src/lib/service-card/service-card.component.css',
+    file: 'libs/features/shared/catalog/src/lib/service-card/service-card.css',
     selector: '.cr-service-card__check[data-selected]',
     reason: 'the chosen service’s check: a mark',
   },

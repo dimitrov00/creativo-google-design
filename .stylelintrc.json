@@ -30,9 +30,9 @@
     {
       "//": "Shrink-only allowlist of legacy DS and feature stylesheets that still carry literal metrics (icon glyph sizes, rem font sizes / line heights, or keyframe shorthands with literal durations) outside --sys-* tokens. Every other existing stylesheet and every NEW stylesheet under libs/ui/** and libs/features/** is enforced by the root token lists above. Remove paths from this list as they move onto tokens; never add new files here. The icon-font ban (font-family) is re-declared here because this override replaces the whole rule: no stylesheet may summon Material Symbols — icons are inline SVG from libs/ui/icons.",
       "files": [
-        "libs/features/marketing/landing/src/lib/sections/courses/courses-section.component.css",
-        "libs/features/shared/catalog/src/lib/service-card/service-card.component.css",
-        "libs/features/shared/shell/src/lib/menu/site-menu.component.css",
+        "libs/features/marketing/landing/src/lib/sections/courses/courses-section.css",
+        "libs/features/shared/catalog/src/lib/service-card/service-card.css",
+        "libs/features/shared/shell/src/lib/menu/site-menu.css",
         "libs/features/shared/visits/src/lib/event-head/staff-event-head.css",
         "libs/features/staff/client-card/src/lib/activity-list/activity-list.css",
         "libs/features/staff/client-card/src/lib/client-records/client-records.css",
