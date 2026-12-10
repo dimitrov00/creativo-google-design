@@ -4,18 +4,5 @@
   "sourceRoot": "libs/features/client/appointments/src",
   "prefix": "lib",
   "projectType": "library",
-  "tags": ["scope:app", "type:feature"],
-  "targets": {
-    "lint": {
-      "inputs": [
-        "default",
-        "^default",
-        "{workspaceRoot}/eslint.config.mjs",
-        "{workspaceRoot}/tools/lint-rules/**/*",
-        {
-          "externalDependencies": ["eslint"]
-        }
-      ]
-    }
-  }
+  "tags": ["scope:app", "type:feature"]
 }

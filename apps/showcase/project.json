@@ -92,17 +92,6 @@
         }
       }
     },
-    "lint": {
-      "inputs": [
-        "default",
-        "^default",
-        "{workspaceRoot}/eslint.config.mjs",
-        "{workspaceRoot}/tools/lint-rules/**/*",
-        {
-          "externalDependencies": ["eslint"]
-        }
-      ]
-    },
     "typecheck-templates": {
       "executor": "nx:run-commands",
       "cache": true,

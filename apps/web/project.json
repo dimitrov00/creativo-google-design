@@ -131,17 +131,6 @@
         }
       }
     },
-    "lint": {
-      "inputs": [
-        "default",
-        "^default",
-        "{workspaceRoot}/eslint.config.mjs",
-        "{workspaceRoot}/tools/lint-rules/**/*",
-        {
-          "externalDependencies": ["eslint"]
-        }
-      ]
-    },
     "typecheck": {
       "inputs": ["...", "{workspaceRoot}/config/feature-flags.json"]
     },

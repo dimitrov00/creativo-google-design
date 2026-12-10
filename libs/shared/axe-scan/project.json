@@ -3,18 +3,5 @@
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/shared/axe-scan/src",
   "projectType": "library",
-  "tags": ["scope:shared", "type:util"],
-  "targets": {
-    "lint": {
-      "inputs": [
-        "default",
-        "^default",
-        "{workspaceRoot}/eslint.config.mjs",
-        "{workspaceRoot}/tools/lint-rules/**/*",
-        {
-          "externalDependencies": ["eslint"]
-        }
-      ]
-    }
-  }
+  "tags": ["scope:shared", "type:util"]
 }
