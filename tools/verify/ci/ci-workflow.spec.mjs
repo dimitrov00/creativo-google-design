@@ -14,7 +14,8 @@
 // And the shape that keeps a run short without letting anything through:
 // the names the ruleset requires are all jobs here; every other job is stood
 // for by a gate among them; a job is left out only on the plan's exact word
-// `skip`; and a gate passes only on what its jobs really did.
+// `skip` — never the product's e2e, which waits for no plan; and a gate
+// passes only on what its jobs really did.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -73,10 +74,12 @@ const GATES = new Map([
   ['e2e', ['plan', 'e2e-web', 'e2e-showcase']],
 ]);
 
-/** The jobs the plan may leave out, and the output that says so. */
+/**
+ * The jobs the plan may leave out, and the output that says so. The
+ * product's e2e is not among them: the longest job starts with the run.
+ */
 const PLANNED = new Map([
   ['test', 'tests'],
-  ['e2e-web', 'e2e_web'],
   ['e2e-showcase', 'e2e_showcase'],
 ]);
 
@@ -252,6 +255,18 @@ describe('the CI workflow', () => {
       assert.match(step[1], /^(failure\(\)|\$\{\{ !cancelled\(\) \}\})$/, line);
     }
     assert.equal(occurrences(CODE, `if: ${STORE_SAVED}`), 1);
+  });
+
+  it('starts the product e2e with the run: it waits for no job and no word', () => {
+    const body = job('e2e-web');
+    assert.doesNotMatch(body, /^ {4}needs:/m, 'e2e-web needs no job');
+    assert.doesNotMatch(body, /^ {4}if:/m, 'e2e-web has no condition');
+    assert.doesNotMatch(CODE, /e2e_web/, 'the plan has no word for it');
+    // Its gate takes nothing but success from it: no `skipped` passes.
+    assert.ok(
+      job('e2e').includes(" || needs.e2e-web.result != 'success' || "),
+      'the e2e gate fails on anything but its success',
+    );
   });
 
   it('plans from Nx’s affected range, and deals the unit tests the plan binned', () => {

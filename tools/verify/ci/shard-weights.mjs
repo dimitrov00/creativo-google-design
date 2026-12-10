@@ -12,8 +12,24 @@
 // same order, sized so every machine has about the same seconds of work.
 //
 // Pure: each test's measured seconds in dealing order in, the weights out.
-// weigh-shards.mjs is the CLI that reads a run's reports and prints the
-// line; shard-weights.spec.mjs pins the dealing.
+// weigh-shards.mjs is the CLI that reads the reports of one run or several
+// and prints the line; shard-weights.spec.mjs pins the dealing.
+
+/**
+ * Each test's seconds over several runs: the mean of the runs that hold it.
+ * One run's machines are not equally fast, so a line sized on one run alone
+ * follows that run's slow machines; the mean of a few does not.
+ */
+export function meanSeconds(runs) {
+  const sums = new Map();
+  for (const run of runs) {
+    for (const [key, seconds] of run) {
+      const sum = sums.get(key) ?? { total: 0, runs: 0 };
+      sums.set(key, { total: sum.total + seconds, runs: sum.runs + 1 });
+    }
+  }
+  return new Map([...sums].map(([key, sum]) => [key, sum.total / sum.runs]));
+}
 
 /**
  * How many tests each of `machines` takes, front to back, so that the

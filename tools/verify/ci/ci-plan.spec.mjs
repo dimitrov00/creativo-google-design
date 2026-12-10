@@ -1,15 +1,15 @@
 // node --test tools/verify/ci/ci-plan.spec.mjs
 //
-// The CI plan (ci-plan.mjs), held to its rules on plain values: a browser
-// suite is skipped only where the rule is certain, everything else runs it,
-// and the unit tests are dealt into bins that lose and repeat no project.
+// The CI plan (ci-plan.mjs), held to its rules on plain values: the
+// showcase's scan is skipped only where the rule is certain, everything else
+// runs it, the product's e2e is not the plan's to leave out, and the unit
+// tests are dealt into bins that lose and repeat no project.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
-  APART_FROM_WEB,
   BIN_SIZE,
   INERT,
   MAX_BINS,
@@ -54,8 +54,8 @@ const plan = (input) =>
 const names = (count) =>
   Array.from({ length: count }, (_, index) => `lib-${index}`).reverse();
 
-describe('the CI plan: which browser suite a change can reach', () => {
-  it('skips the product e2e for a change Nx confines to the showcase and its generators', () => {
+describe('the CI plan: whether a change can reach the showcase scan', () => {
+  it('runs the scan for a change Nx confines to the showcase and its generators', () => {
     const made = plan({
       affected: [SHOWCASE, 'ui-index-tools'],
       testable: [SHOWCASE, 'ui-index-tools'],
@@ -64,19 +64,8 @@ describe('the CI plan: which browser suite a change can reach', () => {
         'tools/ui-index/build-ui-index.mjs',
       ],
     });
-    assert.equal(made.e2eWeb, SKIP);
     assert.equal(made.e2eShowcase, RUN);
     assert.equal(made.tests, RUN);
-  });
-
-  it('runs the product e2e as soon as one other project is affected, a new one included', () => {
-    for (const other of ['web', 'controls', 'functions', 'never-seen-before']) {
-      const made = plan({
-        affected: [SHOWCASE, other],
-        files: ['apps/showcase/src/main.ts'],
-      });
-      assert.equal(made.e2eWeb, RUN, other);
-    }
   });
 
   it('skips the showcase scan when the showcase is not affected, and only then', () => {
@@ -85,17 +74,36 @@ describe('the CI plan: which browser suite a change can reach', () => {
       files: ['libs/features/client/booking/src/index.ts'],
     });
     assert.equal(feature.e2eShowcase, SKIP);
-    assert.equal(feature.e2eWeb, RUN);
 
     const shared = plan({
       affected: ['controls', 'web', SHOWCASE],
       files: ['libs/ui/controls/src/index.ts'],
     });
     assert.equal(shared.e2eShowcase, RUN);
-    assert.equal(shared.e2eWeb, RUN);
   });
 
-  it('skips both suites and the unit tests for a change that is prose alone', () => {
+  it('has no word for the product e2e, whatever the change: that suite starts with the run', () => {
+    for (const made of [
+      plan({ files: ['docs/x.md'] }),
+      plan({
+        affected: [SHOWCASE],
+        files: ['apps/showcase/src/main.ts'],
+      }),
+      plan({ affected: ['web'], files: ['apps/web/src/main.ts'] }),
+    ]) {
+      assert.deepEqual(Object.keys(made).sort(), [
+        'e2eShowcase',
+        'testBins',
+        'tests',
+        'why',
+      ]);
+      assert.deepEqual(Object.keys(made.why).sort(), ['e2eShowcase', 'tests']);
+      assert.ok(outputsOf(made).every((line) => !line.startsWith('e2e_web')));
+      assert.doesNotMatch(summaryOf(made), /e2e-web/);
+    }
+  });
+
+  it('skips the scan and the unit tests for a change that is prose alone', () => {
     const made = plan({
       files: [
         'docs/architecture/CURRENT-STATE.md',
@@ -105,13 +113,12 @@ describe('the CI plan: which browser suite a change can reach', () => {
         '.github/skills/creativo-design/SKILL.md',
       ],
     });
-    assert.equal(made.e2eWeb, SKIP);
     assert.equal(made.e2eShowcase, SKIP);
     assert.equal(made.tests, SKIP);
     assert.deepEqual(made.testBins, [NO_BIN]);
   });
 
-  it('runs everything when one changed file is in no project and is not prose', () => {
+  it('runs the scan when one changed file is in no project and is not prose', () => {
     for (const stray of [
       '.github/workflows/ci.yml',
       '.github/actions/setup-workspace/action.yml',
@@ -126,20 +133,18 @@ describe('the CI plan: which browser suite a change can reach', () => {
       'a-file-nobody-listed',
     ]) {
       const made = plan({
-        affected: [SHOWCASE],
-        files: ['apps/showcase/src/main.ts', stray],
+        affected: ['web'],
+        files: ['apps/web/src/main.ts', stray],
       });
-      assert.equal(made.e2eWeb, RUN, stray);
       assert.equal(made.e2eShowcase, RUN, stray);
-      assert.match(made.why.e2eWeb, /is in no project/, stray);
+      assert.match(made.why.e2eShowcase, /is in no project/, stray);
     }
-    // Without the showcase affected either: the stray still starts its scan.
+    // With nothing affected at all: the stray still starts the scan.
     const alone = plan({ files: ['firebase.json'] });
     assert.equal(alone.e2eShowcase, RUN);
-    assert.equal(alone.e2eWeb, RUN);
   });
 
-  it('runs everything on any event but a pull request', () => {
+  it('runs the scan on any event but a pull request', () => {
     for (const event of [
       'push',
       'merge_group',
@@ -148,15 +153,15 @@ describe('the CI plan: which browser suite a change can reach', () => {
     ]) {
       const made = planOf({
         event,
-        affected: [SHOWCASE],
-        testable: [SHOWCASE],
+        affected: ['web'],
+        testable: ['web'],
         roots: ROOTS,
-        files: ['apps/showcase/src/main.ts'],
+        files: ['apps/web/src/main.ts'],
       });
-      assert.equal(made.e2eWeb, RUN, String(event));
       assert.equal(made.e2eShowcase, RUN, String(event));
+      assert.match(made.why.e2eShowcase, /is the full gate/, String(event));
     }
-    // Prose alone on a push: the suites still run; no test is invented.
+    // Prose alone on a push: the scan still runs; no test is invented.
     const prose = planOf({
       event: 'push',
       affected: [],
@@ -164,7 +169,6 @@ describe('the CI plan: which browser suite a change can reach', () => {
       roots: ROOTS,
       files: ['docs/x.md'],
     });
-    assert.equal(prose.e2eWeb, RUN);
     assert.equal(prose.e2eShowcase, RUN);
     assert.equal(prose.tests, SKIP);
   });
@@ -211,13 +215,8 @@ describe('the CI plan: which browser suite a change can reach', () => {
     }
   });
 
-  it('names real projects in its exceptions', () => {
-    const nameOf = (path) => JSON.parse(read(path)).name;
-    assert.equal(nameOf('apps/showcase/project.json'), SHOWCASE);
-    assert.deepEqual(
-      [...APART_FROM_WEB].sort(),
-      [SHOWCASE, nameOf('tools/ui-index/project.json')].sort(),
-    );
+  it('names the real showcase project', () => {
+    assert.equal(JSON.parse(read('apps/showcase/project.json')).name, SHOWCASE);
   });
 });
 
@@ -263,38 +262,40 @@ describe('the CI plan: the unit tests dealt across machines', () => {
 
 describe('the CI plan: what the job hands on', () => {
   const made = plan({
-    affected: [SHOWCASE],
-    testable: [SHOWCASE],
-    files: ['apps/showcase/src/main.ts'],
+    affected: ['web'],
+    testable: ['web'],
+    files: ['apps/web/src/main.ts'],
   });
 
   it('writes one output per decision, the bins as one line of JSON', () => {
     const outputs = outputsOf(made);
     assert.deepEqual(
       outputs.map((line) => line.slice(0, line.indexOf('='))),
-      ['e2e_web', 'e2e_showcase', 'tests', 'test_bins'],
+      ['e2e_showcase', 'tests', 'test_bins'],
     );
     assert.ok(outputs.every((line) => !line.includes('\n')));
-    assert.equal(outputs[0], `e2e_web=${SKIP}`);
-    assert.equal(outputs[1], `e2e_showcase=${RUN}`);
-    assert.equal(outputs[2], `tests=${RUN}`);
-    assert.deepEqual(JSON.parse(outputs[3].slice('test_bins='.length)), [
-      { bin: 1, of: 1, projects: SHOWCASE },
+    assert.equal(outputs[0], `e2e_showcase=${SKIP}`);
+    assert.equal(outputs[1], `tests=${RUN}`);
+    assert.deepEqual(JSON.parse(outputs[2].slice('test_bins='.length)), [
+      { bin: 1, of: 1, projects: 'web' },
     ]);
   });
 
   it('says the two words the workflow reads, and no other', () => {
     assert.equal(RUN, 'run');
     assert.equal(SKIP, 'skip');
-    for (const value of [made.e2eWeb, made.e2eShowcase, made.tests]) {
+    for (const value of [made.e2eShowcase, made.tests]) {
       assert.ok(value === RUN || value === SKIP);
     }
   });
 
   it('gives every decision its reason in the summary', () => {
     const summary = summaryOf(made);
-    assert.match(summary, /`e2e-web` \| skip \| the change stays inside/);
-    assert.match(summary, /`e2e-showcase` \| run \| showcase is affected/);
+    assert.match(summary, /`e2e-showcase` \| skip \| showcase is not affected/);
     assert.match(summary, /`test` \| run \| 1 project on 1 machine/);
+    assert.match(
+      summaryOf(plan({ affected: [SHOWCASE] })),
+      /`e2e-showcase` \| run \| showcase is affected/,
+    );
   });
 });
