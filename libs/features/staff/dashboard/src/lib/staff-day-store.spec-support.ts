@@ -18,7 +18,7 @@ import {
   MEDIA_RESOLVE_PORTS,
   SCHEDULING_READ_PORTS,
   TEAM_BARBER_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import { BarberId, LocationId, Result } from '@core/primitives';
 import { DayHours } from '@core/components';
 import type {

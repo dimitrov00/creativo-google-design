@@ -8,7 +8,7 @@ import {
 } from '@core/components';
 import { RedirectPath } from '@core/primitives';
 import { SessionAccessSystem } from '@core/systems';
-import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/firebase-app';
+import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/port-tokens';
 import { StaffAccessService } from './staff-access.service';
 
 /** The route each home is — one per `HomeDestination`. */

@@ -16,7 +16,7 @@ import {
 import { type OtpId } from '@core/primitives';
 import { IdentityError, IdentityErrorCode, PipelineError } from '@core/errors';
 import { AuthFlowSystem, OtpLimits, OtpSystem } from '@core/systems';
-import { OTP_CHALLENGE_PORTS } from '@creativo/infrastructure/firebase-app';
+import { OTP_CHALLENGE_PORTS } from '@creativo/infrastructure/port-tokens';
 
 /**
  * The seconds a throttled send says are left on the destination's resend

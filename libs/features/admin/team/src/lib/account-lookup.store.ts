@@ -8,7 +8,7 @@ import {
 import {
   AUTH_DEPLOYMENT_PORTS,
   USER_SEARCH_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 
 /** How long the typing must rest before the index is asked. */
 const LOOKUP_DEBOUNCE_MS = 250;

@@ -91,7 +91,7 @@ import {
   AUTH_DEPLOYMENT_PORTS,
   CLOCK_PORTS,
   FLAGS_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import {
   ServiceCoverGridComponent,
   ShowcaseGalleryComponent,

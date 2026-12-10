@@ -22,7 +22,7 @@ import {
   CLIENT_PRIVACY_PORTS,
   ID_PORTS,
   ROLES_ADMIN_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { WalletAnchor } from '../client-card.contracts';
 import { RECORD_KIND_WORDS } from '../client-card.words';

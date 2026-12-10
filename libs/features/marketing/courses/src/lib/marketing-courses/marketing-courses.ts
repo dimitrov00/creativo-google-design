@@ -17,7 +17,7 @@ import { ProgramsSystem } from '@core/systems';
 import {
   COURSE_BODY_READ_PORTS,
   COURSE_READ_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import {
   SiteFooterComponent,
   SiteHeaderComponent,

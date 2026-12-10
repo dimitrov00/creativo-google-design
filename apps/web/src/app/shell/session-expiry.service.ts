@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { PrincipalKind } from '@core/components';
 import { PipelineErrorCode } from '@core/errors';
 import { AccountStateService } from '@creativo/features/client/account-state';
-import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/firebase-app';
+import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/port-tokens';
 
 const CHECK_INTERVAL_MS = 5 * 60 * 1000;
 

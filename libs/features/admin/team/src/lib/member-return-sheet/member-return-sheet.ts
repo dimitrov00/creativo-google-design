@@ -22,7 +22,7 @@ import {
 import {
   CLOCK_PORTS,
   PROFILE_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiButton,

@@ -7,7 +7,6 @@ import {
   COURSE_BODY_READ_PORTS,
   COURSE_READ_PORTS,
   DEFAULT_LOCATION_PORTS,
-  FIREBASE_FIRESTORE,
   GATEWAY_PORTS,
   INBOX_PORTS,
   LOYALTY_ACCOUNT_READ_PORTS,
@@ -25,7 +24,8 @@ import {
   STREAK_DEFINITION_PORTS,
   STREAK_PUBLISH_PORTS,
   provideLazyPort,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
+import { FIREBASE_FIRESTORE } from '@creativo/infrastructure/firebase-app';
 import {
   avatarsUnavailable,
   dataUnavailable,

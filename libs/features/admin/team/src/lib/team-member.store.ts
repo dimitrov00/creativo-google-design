@@ -61,7 +61,7 @@ import {
   SCHEDULING_READ_PORTS,
   STAGED_UPLOAD_PORTS,
   TEAM_ADMIN_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import { downscaleImage } from '@creativo/infrastructure/storage';
 import { TeamRolesStore } from './team-roles.store';
 import { TeamStore } from './team.store';

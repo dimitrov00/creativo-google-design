@@ -7,7 +7,7 @@ import { Subject } from 'rxjs';
 import type { Principal } from '@core/components';
 import { UserId } from '@core/primitives';
 import { principalFixture, unwrapOk } from '@core/testing';
-import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/firebase-app';
+import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/port-tokens';
 import {
   SCHEDULE_ROUTE_PATH,
   ScheduleReuseStrategy,

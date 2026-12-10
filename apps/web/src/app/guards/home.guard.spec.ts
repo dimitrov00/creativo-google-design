@@ -5,7 +5,7 @@ import { Role, type Principal } from '@core/components';
 import { BarberId, UserId } from '@core/primitives';
 import { memoryAuthSessionPorts, principalFixture } from '@core/testing';
 import { StaffAccessService } from '@creativo/features/client/account-state';
-import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/firebase-app';
+import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/port-tokens';
 import { homeGuard } from './home.guard';
 
 const ACTIVE_PRINCIPAL: Principal = principalFixture.client();

@@ -1,5 +1,5 @@
 import { type Firestore, collection } from 'firebase/firestore';
-import type { LoyaltyCatalogMemo } from '@creativo/infrastructure/firebase-app';
+import type { LoyaltyCatalogMemo } from '@creativo/infrastructure/port-tokens';
 import { type LocalDate, Result } from '@core/primitives';
 import { type RepositoryError } from '@core/errors';
 import {

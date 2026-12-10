@@ -17,7 +17,7 @@ import {
   READ_AS_CALL_PORTS,
   READ_AS_SESSION_PORTS,
   ShopZoneService,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import { intlLocaleOf, loadedLanguage } from '@creativo/infrastructure/i18n';
 import { UiButton } from '@creativo/ui/controls';
 import { readAsBannerVm } from './read-as-banner.presenter';

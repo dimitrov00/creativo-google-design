@@ -6,7 +6,7 @@ import { TeamRosterSystem } from '@core/systems';
 import {
   ID_PORTS,
   TEAM_ADMIN_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import { LoadState } from '@creativo/shared/view-state';
 
 /**

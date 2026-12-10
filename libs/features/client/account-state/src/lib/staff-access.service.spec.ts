@@ -5,7 +5,7 @@ import {
   AUTH_SESSION_PORTS,
   PROFILE_PORTS,
   STAFF_PERMISSIONS_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import {
   type Principal,
   Role,

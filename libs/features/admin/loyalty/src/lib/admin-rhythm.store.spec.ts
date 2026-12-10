@@ -20,7 +20,7 @@ import {
   STREAK_DEFINITION_PORTS,
   STREAK_PUBLISH_PORTS,
   provideFlags,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import { LoadState } from '@creativo/shared/view-state';
 import {
   ClientStats,

@@ -56,7 +56,7 @@
       "path": "../../../infrastructure/storage/tsconfig.lib.json"
     },
     {
-      "path": "../../../infrastructure/firebase-app/tsconfig.lib.json"
+      "path": "../../../infrastructure/port-tokens/tsconfig.lib.json"
     },
     {
       "path": "../../client/account-state/tsconfig.lib.json"

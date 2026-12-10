@@ -4,7 +4,7 @@ import { BehaviorSubject } from 'rxjs';
 import type { Principal } from '@core/components';
 import { Result } from '@core/primitives';
 import { memoryAuthSessionPorts, principalFixture } from '@core/testing';
-import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/firebase-app';
+import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/port-tokens';
 import { anonGuard } from './anon.guard';
 
 /** The guard over a scripted session that counts its token refreshes. */

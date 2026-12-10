@@ -7,7 +7,7 @@ import {
   of,
   switchMap,
 } from 'rxjs';
-import { SCHEDULING_READ_PORTS } from '@creativo/infrastructure/firebase-app';
+import { SCHEDULING_READ_PORTS } from '@creativo/infrastructure/port-tokens';
 import type { MonthKey, Result } from '@core/primitives';
 import type { RepositoryError } from '@core/errors';
 import type { CapacityEntry } from '@core/components';

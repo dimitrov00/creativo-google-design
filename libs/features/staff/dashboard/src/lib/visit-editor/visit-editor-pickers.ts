@@ -18,7 +18,7 @@ import {
 import type {
   AUTH_DEPLOYMENT_PORTS,
   CLOCK_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import { coverRowsOf } from '@creativo/features/shared/catalog';
 import { rankClients } from './client-query';
 import {

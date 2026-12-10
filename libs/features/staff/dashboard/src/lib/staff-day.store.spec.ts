@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { afterEach, describe, expect, it } from 'vitest';
-import {} from '@creativo/infrastructure/firebase-app';
+
 import {
   AppointmentId,
   BarberId,

@@ -7,7 +7,7 @@ import {
   type LocalDate,
 } from '@core/primitives';
 import { appointmentFixture, localDate } from '@core/testing';
-import { BARBER_AHEAD_PORTS } from '@creativo/infrastructure/firebase-app';
+import { BARBER_AHEAD_PORTS } from '@creativo/infrastructure/port-tokens';
 import { BookingsAheadStore } from './bookings-ahead.store';
 import { teamBed } from './team-bed.spec-support';
 

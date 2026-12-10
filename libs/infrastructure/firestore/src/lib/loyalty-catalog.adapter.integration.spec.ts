@@ -4,7 +4,7 @@ import type {
   RulesTestEnvironment,
 } from '@firebase/rules-unit-testing';
 import { doc, setDoc } from 'firebase/firestore';
-import { loyaltyCatalogMemo } from '@creativo/infrastructure/firebase-app';
+import { loyaltyCatalogMemo } from '@creativo/infrastructure/port-tokens';
 import { Result } from '@core/primitives';
 import { EngagementErrorCode } from '@core/errors';
 import { LoyaltyCatalogSystem } from '@core/systems';

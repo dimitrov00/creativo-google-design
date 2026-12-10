@@ -43,7 +43,7 @@ import {
   PROGRAM_IMAGE_RESOLVE_PORTS,
   PROGRAMS_PORTS,
   STAGED_UPLOAD_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import { downscaleImage } from '@creativo/infrastructure/storage';
 
 /**

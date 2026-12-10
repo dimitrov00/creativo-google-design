@@ -20,8 +20,10 @@ import {
   FIREBASE_APP,
   type FirebaseEmulatorConfig,
 } from './firebase-app.provider';
-import { CLIENT_ISSUE_REPORTER } from './reporting-error-handler';
-import { WEB_RELEASE } from './web-release';
+import {
+  CLIENT_ISSUE_REPORTER,
+  WEB_RELEASE,
+} from '@creativo/infrastructure/port-tokens';
 
 /**
  * Where the page's App Check tokens come from (security hardening S-WS-A,

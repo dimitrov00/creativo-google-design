@@ -18,7 +18,7 @@ import {
   INBOX_PORTS,
   LOCATION_LOAD_PORTS,
   PROFILE_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import type {
   AppointmentReadPorts,
   AvatarPorts,

@@ -9,7 +9,7 @@ import { ClientOperationId } from '@core/primitives';
 import {
   ID_PORTS,
   ROLES_ADMIN_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import { TeamStore } from './team.store';
 
 /**

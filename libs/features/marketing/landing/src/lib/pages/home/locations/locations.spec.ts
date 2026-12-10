@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { onTestFinished, vi } from 'vitest';
 import { MAPLIBRE_SOURCES, type MapLibreSources } from '@creativo/ui/controls';
-import { CLOCK_PORTS } from '@creativo/infrastructure/firebase-app';
+import { CLOCK_PORTS } from '@creativo/infrastructure/port-tokens';
 import type { ShopLocation } from '@core/entities';
 import type { UtcEpochMs } from '@core/primitives';
 import { memoryClockPorts, utcMs } from '@core/testing';

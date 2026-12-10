@@ -6,7 +6,7 @@ import { BarberId, Result } from '@core/primitives';
 import {
   ID_PORTS,
   TEAM_ADMIN_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import { LoadState } from '@creativo/shared/view-state';
 import { UNUSED_RECORD_PORTS } from './team-bed.spec-support';
 import { ELENA, IVAN, STEFAN, TEAM } from './team.fixtures.spec-support';

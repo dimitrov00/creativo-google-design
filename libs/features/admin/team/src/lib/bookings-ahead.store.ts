@@ -2,7 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import type { Appointment } from '@core/entities';
 import { listBookingsAhead } from '@core/pipelines';
 import type { BarberId, LocalDate } from '@core/primitives';
-import { BARBER_AHEAD_PORTS } from '@creativo/infrastructure/firebase-app';
+import { BARBER_AHEAD_PORTS } from '@creativo/infrastructure/port-tokens';
 
 /**
  * THE VISITS A BARBER HAS AHEAD (team onboarding D10): read once through

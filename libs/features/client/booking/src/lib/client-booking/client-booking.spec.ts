@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   CATALOG_PORTS,
   SCHEDULING_READ_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import { Callables, type CatalogReadPorts } from '@core/ports';
 import type {
   Appointment,

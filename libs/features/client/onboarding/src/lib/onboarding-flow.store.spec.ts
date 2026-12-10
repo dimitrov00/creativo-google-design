@@ -36,7 +36,7 @@ import {
   GATEWAY_PORTS,
   OTP_CHALLENGE_PORTS,
   TIMER_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import { OnboardingFlowStore } from './onboarding-flow.store';
 
 function emailIdentifier(): ParsedIdentifier {

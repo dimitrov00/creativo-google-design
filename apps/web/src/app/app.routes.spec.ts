@@ -20,7 +20,7 @@ import {
   PROFILE_PORTS,
   STAFF_PERMISSIONS_PORTS,
   TIMER_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import { of } from 'rxjs';
 import { appRoutes } from './app.routes';
 

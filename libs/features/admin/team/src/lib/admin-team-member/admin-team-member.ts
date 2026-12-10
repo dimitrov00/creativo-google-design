@@ -28,7 +28,7 @@ import {
 import {
   CLOCK_PORTS,
   ShopZoneService,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import {
   UiAvatar,
   UiButton,

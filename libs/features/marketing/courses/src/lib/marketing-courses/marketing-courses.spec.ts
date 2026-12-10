@@ -23,7 +23,7 @@ import {
   LOCATION_LOAD_PORTS,
   PROFILE_PORTS,
   PROGRAM_IMAGE_RESOLVE_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import { EnrollmentStatus } from '@core/components';
 import type { Course, CourseBody } from '@core/entities';
 import { Result } from '@core/primitives';

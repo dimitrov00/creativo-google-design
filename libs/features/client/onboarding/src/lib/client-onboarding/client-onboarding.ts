@@ -90,7 +90,7 @@ import {
   ageDayOf,
   nameRefusalsOf,
 } from '@creativo/features/client/account-state';
-import { CLOCK_PORTS } from '@creativo/infrastructure/firebase-app';
+import { CLOCK_PORTS } from '@creativo/infrastructure/port-tokens';
 import {
   intlLocaleOf,
   localeFor,

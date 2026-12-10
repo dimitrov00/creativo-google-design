@@ -7,7 +7,7 @@ import { userFixture } from '@core/testing';
 import {
   AUTH_DEPLOYMENT_PORTS,
   USER_SEARCH_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import { AccountLookupStore } from './account-lookup.store';
 
 /*

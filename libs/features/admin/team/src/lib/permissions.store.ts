@@ -8,7 +8,7 @@ import type { PipelineError } from '@core/errors';
 import type { AccessScope, StaffCapability } from '@core/primitives';
 import { StaffPermissionsEditSystem } from '@core/systems';
 import { StaffAccessService } from '@creativo/features/client/account-state';
-import { TEAM_ADMIN_PORTS } from '@creativo/infrastructure/firebase-app';
+import { TEAM_ADMIN_PORTS } from '@creativo/infrastructure/port-tokens';
 
 /** A save that landed, until the live cells say so themselves. */
 type Landed = {

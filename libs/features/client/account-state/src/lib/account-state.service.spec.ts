@@ -3,7 +3,7 @@ import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import {
   AUTH_SESSION_PORTS,
   PROFILE_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import { AccountStatus, type Principal, Role } from '@core/components';
 import { Profile, type User } from '@core/entities';
 import type { ProfilePorts } from '@core/ports';

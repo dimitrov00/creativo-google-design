@@ -13,7 +13,7 @@ import {
 import { distinctUntilChanged, map, skip } from 'rxjs';
 import type { Principal } from '@core/components';
 import type { UserId } from '@core/primitives';
-import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/firebase-app';
+import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/port-tokens';
 
 /**
  * The one route the strategy keeps: the schedule's (`app.routes.ts`), by its

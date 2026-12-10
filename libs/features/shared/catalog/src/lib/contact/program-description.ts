@@ -3,7 +3,7 @@ import type { LocalizedText, ProgramId } from '@core/components';
 import type { RepositoryError } from '@core/errors';
 import type { Result } from '@core/primitives';
 import { ProgramImageSystem } from '@core/systems';
-import { PROGRAM_IMAGE_RESOLVE_PORTS } from '@creativo/infrastructure/firebase-app';
+import { PROGRAM_IMAGE_RESOLVE_PORTS } from '@creativo/infrastructure/port-tokens';
 import type { UiRichImageSource } from '@creativo/ui/patterns';
 
 /** A stored description as its read answers it: the thing's `…Bodies/{id}` document. */

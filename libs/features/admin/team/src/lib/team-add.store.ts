@@ -9,7 +9,7 @@ import {
 import {
   ID_PORTS,
   TEAM_ADMIN_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import { TeamStore } from './team.store';
 
 /** What the add sheet asks for. */

@@ -38,7 +38,7 @@
       "path": "../shell/tsconfig.lib.json"
     },
     {
-      "path": "../../../infrastructure/firebase-app/tsconfig.lib.json"
+      "path": "../../../infrastructure/port-tokens/tsconfig.lib.json"
     },
     {
       "path": "../../../infrastructure/i18n/tsconfig.lib.json"

@@ -15,7 +15,7 @@ import {
   SearchWindowSystem,
   ZonedTimeSystem,
 } from '@core/systems';
-import { routePatternOf } from '@creativo/infrastructure/firebase-app';
+import { routePatternOf } from '@creativo/infrastructure/port-tokens';
 import { runViewTransition } from '../shared/view-transition';
 import { UTC_ZONE } from './staff-day-geometry';
 

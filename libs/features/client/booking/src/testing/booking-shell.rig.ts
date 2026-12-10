@@ -38,7 +38,7 @@ import {
   MEDIA_RESOLVE_PORTS,
   PROFILE_PORTS,
   WAITLIST_READ_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import { sessionStorageBookingDraftPorts } from '@creativo/infrastructure/web-storage';
 import { Principal } from '@core/components';
 import type { Appointment, WaitlistRequest } from '@core/entities';

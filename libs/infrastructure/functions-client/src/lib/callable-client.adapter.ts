@@ -20,7 +20,7 @@ import {
   OPERATION_ID_FIELD,
 } from '@core/ports';
 import { ClientIssueSystem } from '@core/systems';
-import { WEB_RELEASE } from './web-release';
+import { WEB_RELEASE } from '@creativo/infrastructure/port-tokens';
 
 /**
  * THE WEB'S ONE CALLABLE CLIENT (Phase 4a 4A-4, 4A-5; blueprint §4.2) — the

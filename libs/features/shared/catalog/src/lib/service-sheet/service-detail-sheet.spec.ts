@@ -11,7 +11,7 @@ import { Observable, of } from 'rxjs';
 import {
   CATALOG_PORTS,
   MEDIA_RESOLVE_PORTS,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import { ServiceDetailSheetComponent } from './service-detail-sheet';
 import { CompositionKind, ServiceComposition } from '@core/components';
 import type { Service } from '@core/entities';

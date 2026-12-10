@@ -25,8 +25,8 @@ import {
   PROFILE_PORTS,
   STAGED_UPLOAD_PORTS,
   TEAM_ADMIN_PORTS,
-  teamAdminPorts,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
+import { teamAdminPorts } from '@creativo/infrastructure/functions-client';
 import {
   BirthDate,
   Email,

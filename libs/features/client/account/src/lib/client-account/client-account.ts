@@ -18,7 +18,7 @@ import {
   distinctLocationIds,
   nowOfZones,
   sameLocationIds,
-} from '@creativo/infrastructure/firebase-app';
+} from '@creativo/infrastructure/port-tokens';
 import type { Appointment, Barber } from '@core/entities';
 import {
   LocalizedText,

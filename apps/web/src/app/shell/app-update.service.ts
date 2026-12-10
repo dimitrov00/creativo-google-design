@@ -2,7 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { DestroyRef, Injectable, inject } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
 import { SwUpdate, type VersionEvent } from '@angular/service-worker';
-import { CLOCK_PORTS } from '@creativo/infrastructure/firebase-app';
+import { CLOCK_PORTS } from '@creativo/infrastructure/port-tokens';
 
 /** How often an open app asks whether a new release is out. */
 const CHECK_INTERVAL_MS = 30 * 60 * 1000;

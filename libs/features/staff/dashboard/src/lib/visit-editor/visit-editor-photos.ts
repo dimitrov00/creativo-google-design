@@ -1,6 +1,6 @@
 import { computed, signal, type ElementRef, type Signal } from '@angular/core';
 import type { AppointmentPhotoId } from '@core/primitives';
-import type { CLOCK_PORTS } from '@creativo/infrastructure/firebase-app';
+import type { CLOCK_PORTS } from '@creativo/infrastructure/port-tokens';
 import {
   type PhotoMomentVm,
   photoMomentOf,
