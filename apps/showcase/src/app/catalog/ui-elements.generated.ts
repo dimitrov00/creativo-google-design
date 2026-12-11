@@ -452,6 +452,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     ],
     cssVars: [
       {
+        name: '--ui-avatar-ink',
+        cssVarAccess: 'SET',
+        value: 'currentColor',
+        doc: '',
+      },
+      {
         name: '--ui-avatar-group-ring',
         cssVarAccess: 'SET',
         value: 'var(--sys-color-surface)',
