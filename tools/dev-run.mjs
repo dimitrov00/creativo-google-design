@@ -6,7 +6,19 @@
 import { spawn } from 'node:child_process';
 
 const CHILDREN = [
-  ['nx', 'build', 'functions', '--configuration=development', '--watch'],
+  // `--deleteOutputPath=false`: by default the build wipes dist/apps/functions
+  // before its first emit, and `pnpm dev` has already written the emulator's
+  // `.env.*` and `.secret.local` there (tools/flags/write-functions-env.mjs).
+  // Wiped, every function worker starts with no flags (all off) and no
+  // emulator secrets, and a trigger that fires mid-wipe finds no package.json.
+  [
+    'nx',
+    'build',
+    'functions',
+    '--configuration=development',
+    '--watch',
+    '--deleteOutputPath=false',
+  ],
   ['nx', 'serve', 'web', '--host', '0.0.0.0', '--allowedHosts'],
 ];
 

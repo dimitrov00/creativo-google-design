@@ -3,15 +3,24 @@
   "configurations": [
     {
       "name": "dev",
-      "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeExecutable": "mise",
+      "runtimeArgs": ["exec", "--", "pnpm", "run", "dev"],
       "port": 4200,
       "autoPort": true
     },
     {
       "name": "showcase",
-      "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["nx", "serve", "showcase", "--port", "4300"],
+      "runtimeExecutable": "mise",
+      "runtimeArgs": [
+        "exec",
+        "--",
+        "pnpm",
+        "nx",
+        "serve",
+        "showcase",
+        "--port",
+        "4300"
+      ],
       "port": 4300,
       "autoPort": true
     }
