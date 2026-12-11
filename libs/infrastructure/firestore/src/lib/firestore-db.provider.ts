@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import { inject, makeEnvironmentProviders } from '@angular/core';
 import {
   connectFirestoreEmulator,
@@ -10,6 +11,7 @@ import {
   FIREBASE_FIRESTORE,
   FirebaseEmulatorConfig,
 } from '@creativo/infrastructure/firebase-app';
+import { reloadWhenRestoredFromPageCache } from './page-cache-restore';
 
 /**
  * The app's one Firestore instance. Reached only through
@@ -43,6 +45,17 @@ export function provideFirestoreDb(emulator: FirebaseEmulatorConfig | null) {
             emulator.firestorePort,
           );
         }
+        // A page that leaves for the browser's back/forward cache takes this
+        // instance with it: the SDK's `pagehide` hook retires the client for
+        // good. patches/@firebase__firestore@4.21.0.patch makes it do so
+        // without starting an IndexedDB write the frozen page can never
+        // finish. Unpatched, the SDK skips that write only for Safari 14–16
+        // and iPhones; on desktop Safari (seen on 27.2) the write kept its
+        // lock on the lease stores, and every later page of the origin got
+        // nothing from Firestore until the tab was closed. A page that comes
+        // back therefore reloads for a fresh instance.
+        const view = inject(DOCUMENT).defaultView;
+        if (view !== null) reloadWhenRestoredFromPageCache(view);
         return firestore;
       },
     },

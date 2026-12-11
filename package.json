@@ -165,6 +165,9 @@
       "@modelcontextprotocol/sdk@1.32.2>cross-spawn": "^7.1.1",
       "cross-env@7.0.3>cross-spawn": "^7.1.1",
       "foreground-child@3.3.1>cross-spawn": "^7.1.1"
+    },
+    "patchedDependencies": {
+      "@firebase/firestore@4.21.0": "patches/@firebase__firestore@4.21.0.patch"
     }
   },
   "engines": {

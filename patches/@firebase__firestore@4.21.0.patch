@@ -1,0 +1,40 @@
+diff --git a/dist/common-BvPIKGKh.cjs.js b/dist/common-BvPIKGKh.cjs.js
+index 8daa23e5706d2e252394cbb236c0ecde160c0eb4..1f68c13ecd195717fcea08e28eecaf01a1f4f9a5 100644
+--- a/dist/common-BvPIKGKh.cjs.js
++++ b/dist/common-BvPIKGKh.cjs.js
+@@ -23754,13 +23754,13 @@ class __PRIVATE_IndexedDbPersistence {
+      * it is a synchronous API and so can be used reliably from  an unload
+      * handler.
+      */    da() {
+-        "function" == typeof this.window?.addEventListener && (this.ca = () => {
++        "function" == typeof this.window?.addEventListener && (this.ca = pageHide => {
+             // Note: In theory, this should be scheduled on the AsyncQueue since it
+             // accesses internal state. We execute this code directly during shutdown
+             // to make sure it gets a chance to run.
+             this.Oa();
+             const e = /(?:Version|Mobile)\/1[456]/;
+-            util.isSafari() && (navigator.appVersion.match(e) || navigator.userAgent.match(e)) && 
++            (pageHide?.persisted /* patched: a page frozen for the back/forward cache never finishes the shutdown transaction below, and its lock then blocks every later page of the origin */ || util.isSafari() && (navigator.appVersion.match(e) || navigator.userAgent.match(e))) && 
+             // On Safari 14, 15, and 16, we do not run any cleanup actions as it might
+             // trigger a bug that prevents Safari from re-opening IndexedDB during
+             // the next page load.
+diff --git a/dist/common-DULEIZTY.esm.js b/dist/common-DULEIZTY.esm.js
+index f962a2a43bc34aea426392339950788160373379..159eca258a9bf997276dc440852f566e925e8a7b 100644
+--- a/dist/common-DULEIZTY.esm.js
++++ b/dist/common-DULEIZTY.esm.js
+@@ -23752,13 +23752,13 @@ class __PRIVATE_IndexedDbPersistence {
+      * it is a synchronous API and so can be used reliably from  an unload
+      * handler.
+      */    da() {
+-        "function" == typeof this.window?.addEventListener && (this.ca = () => {
++        "function" == typeof this.window?.addEventListener && (this.ca = pageHide => {
+             // Note: In theory, this should be scheduled on the AsyncQueue since it
+             // accesses internal state. We execute this code directly during shutdown
+             // to make sure it gets a chance to run.
+             this.Oa();
+             const e = /(?:Version|Mobile)\/1[456]/;
+-            isSafari() && (navigator.appVersion.match(e) || navigator.userAgent.match(e)) && 
++            (pageHide?.persisted /* patched: a page frozen for the back/forward cache never finishes the shutdown transaction below, and its lock then blocks every later page of the origin */ || isSafari() && (navigator.appVersion.match(e) || navigator.userAgent.match(e))) && 
+             // On Safari 14, 15, and 16, we do not run any cleanup actions as it might
+             // trigger a bug that prevents Safari from re-opening IndexedDB during
+             // the next page load.
