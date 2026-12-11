@@ -59,6 +59,8 @@
   }
 
   .ui-chip[data-selected] {
+    --ui-avatar-group-ring: var(--sys-color-primary);
+
     background: var(--sys-color-primary);
     color: var(--sys-color-on-primary);
   }
@@ -84,6 +86,12 @@
      leads with is the orange; its label names it. The untinted selection
      above (primary fill, on-primary ink) is unchanged. */
   .ui-chip[data-tint='accent'][data-selected] {
+    --ui-avatar-group-ring: color-mix(
+      in srgb,
+      var(--sys-color-accent) var(--sys-alpha-segment-selected),
+      var(--sys-color-surface)
+    );
+
     background: color-mix(
       in srgb,
       var(--sys-color-accent) var(--sys-alpha-segment-selected),

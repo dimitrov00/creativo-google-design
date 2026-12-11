@@ -12,9 +12,27 @@
     isolation: isolate;
   }
 
+  /* Every disc lays the avatar's translucent film over the opaque ground
+     (`--ui-avatar-group-ring`, the surface unless the consumer says
+     otherwise), so a monogram or loading placeholder never lets the
+     overlapping disc behind it bleed through. */
   .ui-avatar-group > .ui-avatar,
   .ui-avatar-group__more {
     position: relative;
+    background:
+      linear-gradient(
+        color-mix(
+          in srgb,
+          var(--ui-avatar-ink, currentColor) var(--sys-alpha-fill),
+          transparent
+        ),
+        color-mix(
+          in srgb,
+          var(--ui-avatar-ink, currentColor) var(--sys-alpha-fill),
+          transparent
+        )
+      ),
+      var(--ui-avatar-group-ring, var(--sys-color-surface));
     box-shadow: 0 0 0 2px var(--ui-avatar-group-ring, var(--sys-color-surface));
   }
 
@@ -46,19 +64,14 @@
     z-index: 1;
   }
 
-  /* The count: a disc of the group's tier, the avatar's own film and ink,
-     tabular so «+12» sits still. */
+  /* The count: a disc of the group's tier, the avatar's own film and ink
+     over the ground (above), tabular so «+12» sits still. */
   .ui-avatar-group__more {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
     border-radius: var(--control-radius-capsule);
-    background: color-mix(
-      in srgb,
-      currentColor var(--sys-alpha-fill),
-      transparent
-    );
     font-variant-numeric: tabular-nums;
     font-weight: 700;
   }

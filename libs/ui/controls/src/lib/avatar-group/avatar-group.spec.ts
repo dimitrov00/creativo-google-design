@@ -1,8 +1,16 @@
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { UiAvatar } from '../avatar/avatar';
 import { UiAvatarGroup } from './avatar-group';
+
+const css = readFileSync(
+  resolve(dirname(fileURLToPath(import.meta.url)), './avatar-group.css'),
+  'utf8',
+);
 
 @Component({
   imports: [UiAvatar, UiAvatarGroup],
@@ -49,5 +57,15 @@ describe('UiAvatarGroup', () => {
     const more = group?.querySelector('.ui-avatar-group__more');
     expect(more?.textContent?.trim()).toBe('+3');
     expect(more?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('lays the avatar fill over the opaque ground so overlapping discs never bleed through a monogram', () => {
+    const discRule = css.match(
+      /\.ui-avatar-group > \.ui-avatar,\s*\.ui-avatar-group__more\s*\{([^}]+)\}/,
+    )?.[1];
+    expect(discRule).toBeDefined();
+    expect(discRule).toMatch(
+      /background:\s*linear-gradient\([\s\S]+?\),\s*var\(--ui-avatar-group-ring,\s*var\(--sys-color-surface\)\)/,
+    );
   });
 });
