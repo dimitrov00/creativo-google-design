@@ -45,15 +45,20 @@ export function provideFirestoreDb(emulator: FirebaseEmulatorConfig | null) {
             emulator.firestorePort,
           );
         }
-        // A page that leaves for the browser's back/forward cache takes this
-        // instance with it: the SDK's `pagehide` hook retires the client for
-        // good. patches/@firebase__firestore@4.21.0.patch makes it do so
-        // without starting an IndexedDB write the frozen page can never
-        // finish. Unpatched, the SDK skips that write only for Safari 14–16
-        // and iPhones; on desktop Safari (seen on 27.2) the write kept its
-        // lock on the lease stores, and every later page of the origin got
-        // nothing from Firestore until the tab was closed. A page that comes
-        // back therefore reloads for a fresh instance.
+        // Leaving the page ends this instance: the SDK's `pagehide` hook marks
+        // its client dead and then hands its lease back with an IndexedDB
+        // write. On WebKit that write must not start. A page frozen for the
+        // back/forward cache never finishes it, its lock on the lease stores
+        // outlives the page, and every later page of the origin gets nothing
+        // from Firestore until the tab is closed. Seen on desktop Safari 27.2;
+        // upstream: https://github.com/firebase/firebase-js-sdk/issues/10469
+        // The SDK skips the write only for Safari 14–16 and, by an accident of
+        // their user agent, iPhones. patches/@firebase__firestore@4.21.0.patch
+        // widens that to every WebKit browser, exactly as the pending fix does:
+        // https://github.com/firebase/firebase-js-sdk/pull/10545
+        // Delete the patch once a Firebase release carries that fix. Patched
+        // or not, a page that comes back from the cache has a dead instance,
+        // so it reloads for a fresh one.
         const view = inject(DOCUMENT).defaultView;
         if (view !== null) reloadWhenRestoredFromPageCache(view);
         return firestore;
