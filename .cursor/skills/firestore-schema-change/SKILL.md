@@ -1,37 +1,45 @@
 ---
 name: firestore-schema-change
-description: Checklist for adding or modifying Firestore collections, document shapes, security rules, composite indexes, TTL policies, or GDPR privacy footprints in Creativo (Law 5, Law 6, and runbook gates).
+description: Change Creativo Firestore document shapes, collections, queries/indexes, rules, retention, or privacy coverage. Use when persisted data or access semantics change; not for presentation-only models or unchanged read-port consumers.
 ---
 
-# Changing Firestore Schema, Rules, or Indexes in Creativo
+# Change a Firestore contract
 
-Read `.claude/rules/firestore-layout.md` before editing any schema, rule, index, adapter, or seed fixture. Remember the repo's **greenfield stance**: never write dual shapes or fallback readers; update schema + rules + seed + tests together.
+Read the Firestore rule listed in [AGENTS.md](../../../AGENTS.md) and applicable
+decisions in [CURRENT-STATE](../../../docs/architecture/CURRENT-STATE.md). Inspect
+the entity, stored-document guard, writer, readers, rules, and indexes together.
+The repository is greenfield: update one coherent shape instead of adding dual
+readers or migration scaffolding without a real need.
 
-## 1. Archetype & Type-Spec Invariants (Laws 5, 6, 7)
+## Change checklist
 
-1. **Flat root fields only (`libs/ecs-core/src/entities/*.entity.ts`):** Zero-mapper layout (`doc` body === entity minus `id`). Never nest 1-to-1 fields or dynamic map keys (`Record<BarberId, ...>`); reserve arrays/sub-objects for true 1-to-N lists.
-2. **Time & money primitives:** Store `UtcEpochMs` (`*UtcMs`), `LocalDate`, `MinuteOfDay` (`*Minutes`), `DurationMinutes`, `PriceCents` + `Currency`, and `SCREAMING_SNAKE` tags. Keep `timeZone` on `ShopLocation` only.
-3. **Collection & read guard:** Register collections/subcollections in `libs/ecs-core/src/entities/collections.ts`, keep `StoredDocumentSystem` read guards aligned, and ensure every `*.entity.ts` is covered by a `libs/ecs-core/src/entities/*.type-spec.ts` (`IsNever` + `NoNested` + discriminator narrowing, enforced by `entity-type-spec.spec.mjs`).
+| Boundary                | Required investigation and change                                                                                                                                                                                                                |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Stored shape            | The document remains the flat entity minus `id`. Keep 1-to-1 fields at the root; reserve nested objects/arrays for true 1-to-N data or third-party audit blobs. Preserve branded coordinates, amounts, and ids; the location owns the time zone. |
+| Registration and guards | Update `libs/ecs-core/src/entities/collections.ts` for new collections and the relevant `StoredDocumentSystem` guard. Maintain entity type-spec coverage and variant narrowing.                                                                  |
+| Reads and writes        | Find every adapter/query using changed fields. Update browser/server implementations and matching port fakes. Writes address root fields directly.                                                                                               |
+| Access                  | Update `firestore.rules` plus adversarial emulator coverage for changed permissions. Preserve callable-only sensitive writes and ownership/privacy boundaries.                                                                                   |
+| Indexes                 | Declare composite indexes with the query change in `firestore.indexes.json`; emulator success does not prove a production index exists. Disable single-field indexes on unqueried blob arrays.                                                   |
+| Retention               | Declare TTL for ephemeral records/projections where applicable and verify the retention contract. Avoid adding open-ended generated occurrence grids.                                                                                            |
+| Fixtures                | Update relevant seed/test fixtures under `tools/seed/` and `libs/ecs-core/src/testing/`. Do not run a seed against external data merely to validate fixture shape.                                                                               |
 
-## 2. Rules, Indexes & TTL (`firestore.rules` & `firestore.indexes.json`)
+For personal data, trace export, erasure, and sentinel leak coverage through
+`client-export.system.ts`, `client-erasure.system.ts`, `privacy.port.ts`,
+`firestore-privacy.adapter.ts`, `privacy.fakes.ts`, and `privacy.fixtures.ts`.
+Update only the surfaces affected, but account for every new personal-data
+collection and field.
 
-- **Access rules:** Appointments, roles, permissions, and sensitive writes stay callable-only in `firestore.rules` (no direct client writes). Query top-level fields only.
-- **Composite indexes:** Every multi-field or sorted query added in `libs/infrastructure/firestore/**` or `apps/functions/src/adapters/**` must declare its composite index in `firestore.indexes.json` in the same change (the emulator does not enforce missing indexes).
-- **Blob array exclusions:** Unqueried 1-to-N blob/history arrays get a `fieldOverrides` entry disabling single-field indexes in `firestore.indexes.json`.
-- **Retention:** Ephemeral collections (`otps`, `notifications`, busy/capacity rollups, lead-time samples, impersonation sessions) declare TTL policy configuration.
+## Evidence before completion
 
-## 3. Adapters, Privacy & Seed Parity
+Use [nx-run-tasks](../nx-run-tasks/SKILL.md) for domain/adapter tests, affected
+typecheck/lint, and `verify-tools:test` structural contracts. Run the existing
+emulator suite for rules or query semantics; include the existing P0 gate when
+its security/privacy guarantees are affected. Read
+[the Firestore runbook](../../../docs/architecture/firestore-runbook.md) before
+running `verify-tools:runbook-gates`: run it alone because it writes transient
+canaries, and follow its dirty-tree procedure without cleaning others' work.
 
-- Update browser adapters (`libs/infrastructure/firestore/`) and server adapters (`apps/functions/src/adapters/` + `runtime.ts` if new ports are needed). Never duplicate Firestore adapters as fake data — mirror any query semantics into `libs/ecs-core/src/testing/<port>.fakes.ts`.
-- **GDPR Export & Erasure (WS-C / WS-D):** If a collection stores user/customer PII, update `client-export.system.ts`, `client-erasure.system.ts`, `privacy.port.ts`, `firestore-privacy.adapter.ts`, `privacy.fakes.ts`, and `privacy.fixtures.ts` (sentinel leak proofs).
-- Update `tools/seed/` fixtures so `pnpm run seed:dev` produces valid current-schema documents.
-
-## 4. Verification Gates
-
-```bash
-pnpm nx test ecs-core --skip-nx-cache
-pnpm nx test verify-tools --skip-nx-cache
-pnpm nx run verify-tools:runbook-gates   # run alone on clean tree
-pnpm run test:emulator                   # Firestore rules & emulator integration
-pnpm run verify:p0
-```
+Discover current Nx targets and their prerequisites rather than bypassing
+build/emulator wrappers. Report the new shape/query, access and privacy impact,
+indexes/retention included, and evidence obtained. Do not deploy, apply an
+operations script, change credentials, or access live projects.

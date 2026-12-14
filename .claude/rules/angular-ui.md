@@ -88,6 +88,10 @@ injectables. That permission ends at the framework boundary.
 
 ## Design-system taste rules still apply
 
+For meaningful interface design or review, follow
+`.agents/skills/creativo-design/SKILL.md` and load only the relevant reference.
+The element index and current component contracts remain the source of truth.
+
 The accent law (one orange, words are ink), the interaction grammar, the
 SwiftUI-parity rulings and the DS-inputs-only rule are unchanged by the ECS
 move. See `docs/styling-conventions.md` and `docs/design-research/*`.

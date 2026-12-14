@@ -1,0 +1,11 @@
+Before you finish, check the screen in a browser with this repository's design check. From the root of your working copy, run:
+
+    <command>
+
+<steps sentence>
+
+Start it as a background command and wait until it exits: it builds the app first, and it may wait its turn behind another design check. Never start a second one while one is running. You may run it at most three times. If it exits with code 75 and says that nothing was checked, run the same command again; that run does not count.
+
+When the design check fails, fix what your change caused. If a failure is a false alarm, or a fault that is already on `main`, do not work around it: say so in your report and give the evidence.
+
+When you are done, write your report to `agent-report.md` in the outputs folder named with this task: what you changed and why, the design check's result, any references you used, and anything you could not do. Do not mention any skill in it. Then copy the `report.md` of your last design check, whose path the line starting `design check report:` gives, into the same folder as `last-check.md`.

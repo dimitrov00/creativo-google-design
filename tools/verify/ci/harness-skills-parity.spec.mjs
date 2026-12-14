@@ -1,8 +1,8 @@
-// node --test tools/verify/ci/harness-skills-parity.spec.mjs
+// pnpm nx run verify-tools:harness-test
 //
 // `.agents/skills/` is the canonical home for workspace skills. Pin parity
 // across `.github/skills/`, `.opencode/skills/`, `.cursor/skills/`, and
-// `.claude/skills/` (repo-specific skills) so no agent harness drifts.
+// `.claude/skills/` so no agent harness drifts or bypasses canonical ownership.
 import assert from 'node:assert/strict';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
@@ -17,7 +17,7 @@ describe('AI harness skills parity', () => {
     assert.deepEqual(
       diffs,
       [],
-      `Harness skill mirrors drifted — run \`pnpm ai:sync\`:\n${diffs.join('\n')}`,
+      `Harness skill mirrors drifted — review conflicts, then run \`pnpm nx run verify-tools:ai-sync\`:\n${diffs.join('\n')}`,
     );
   });
 });

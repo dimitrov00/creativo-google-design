@@ -1,0 +1,294 @@
+{
+  "schemaVersion": 1,
+  "provenance": "docs/designs/creativo-design-skill.md — original ten tasks and inputs, 2026-12-03",
+  "cases": [
+    {
+      "id": 1,
+      "name": "appointments-calendar-empty-state",
+      "prompt": "Give the appointments calendar an empty state for a client with no visits (today it shows thirteen blank months)",
+      "app": "web",
+      "path": "/account/appointments",
+      "roles": "client",
+      "uid": "design-check-no-visits",
+      "steps": [
+        {
+          "action": "wait",
+          "value": "1000"
+        },
+        {
+          "action": "click",
+          "target": "[data-testid=\"appointments-view-calendar\"]"
+        },
+        {
+          "action": "wait",
+          "value": "800"
+        }
+      ],
+      "fixtureStatus": "requires-preflight"
+    },
+    {
+      "id": 2,
+      "name": "courses-open-and-upcoming",
+      "prompt": "Make the courses page quick to scan: open and upcoming courses as named groups, not two chips over one list, and no row repeating its group's word",
+      "app": "web",
+      "path": "/courses",
+      "roles": "",
+      "uid": null,
+      "steps": [
+        {
+          "action": "wait",
+          "value": "1000"
+        },
+        {
+          "action": "click",
+          "target": "[data-testid=\"courses-course\"] >> nth=0"
+        },
+        {
+          "action": "wait",
+          "value": "800"
+        }
+      ],
+      "fixtureStatus": "requires-preflight"
+    },
+    {
+      "id": 3,
+      "name": "schedule-picker-motion",
+      "prompt": "The schedule's barber picker opens and closes with a quick fade and scale; make it move like iOS menus",
+      "app": "web",
+      "path": "/staff/schedule",
+      "roles": "barber,admin",
+      "uid": null,
+      "steps": [
+        {
+          "action": "click",
+          "target": "[data-testid=\"staff-scope-trigger\"]"
+        },
+        {
+          "action": "wait",
+          "value": "1000"
+        },
+        {
+          "action": "press",
+          "target": "[data-testid=\"staff-scope-trigger\"]",
+          "value": "Escape"
+        },
+        {
+          "action": "wait",
+          "value": "1000"
+        },
+        {
+          "action": "click",
+          "target": "[data-testid=\"staff-scope-trigger\"]"
+        },
+        {
+          "action": "wait",
+          "value": "1000"
+        },
+        {
+          "action": "press",
+          "target": "[data-testid=\"staff-scope-trigger\"]",
+          "value": "Escape"
+        },
+        {
+          "action": "click",
+          "target": "[data-testid=\"staff-scope-trigger\"]"
+        },
+        {
+          "action": "wait",
+          "value": "1000"
+        }
+      ],
+      "fixtureStatus": "requires-preflight"
+    },
+    {
+      "id": 4,
+      "name": "team-list-search",
+      "prompt": "Let an admin search the team list",
+      "app": "web",
+      "path": "/admin/team",
+      "roles": "barber,admin",
+      "uid": null,
+      "steps": [
+        {
+          "action": "wait",
+          "value": "1000"
+        },
+        {
+          "action": "fill",
+          "target": "input[type=\"search\"]",
+          "value": "Стефан"
+        },
+        {
+          "action": "wait",
+          "value": "800"
+        }
+      ],
+      "fixtureStatus": "requires-preflight"
+    },
+    {
+      "id": 5,
+      "name": "event-start-error",
+      "prompt": "When saving an event is refused for its start time, show the error at «Начало» and let the admin fix it and save again",
+      "app": "web",
+      "path": "/admin/programs",
+      "roles": "admin",
+      "uid": null,
+      "steps": [
+        {
+          "action": "click",
+          "target": "[data-testid=\"admin-tab-events\"]"
+        },
+        {
+          "action": "click",
+          "target": "[data-testid=\"admin-new\"]"
+        },
+        {
+          "action": "wait",
+          "value": "600"
+        },
+        {
+          "action": "fill",
+          "target": "[data-testid=\"admin-event-title-bg\"]",
+          "value": "Вечер на бръснача"
+        },
+        {
+          "action": "fill",
+          "target": "[data-testid=\"admin-event-description-bg\"]",
+          "value": "Демонстрации."
+        },
+        {
+          "action": "click",
+          "target": "[data-testid=\"admin-language-en\"]"
+        },
+        {
+          "action": "fill",
+          "target": "[data-testid=\"admin-event-title-en\"]",
+          "value": "Razor night"
+        },
+        {
+          "action": "fill",
+          "target": "[data-testid=\"admin-event-description-en\"]",
+          "value": "Demos."
+        },
+        {
+          "action": "click",
+          "target": "[data-testid=\"admin-save\"]"
+        },
+        {
+          "action": "wait",
+          "value": "800"
+        }
+      ],
+      "fixtureStatus": "requires-preflight"
+    },
+    {
+      "id": 6,
+      "name": "add-to-home-screen",
+      "prompt": "Help a client add the app to their phone's home screen",
+      "app": "web",
+      "path": "/account",
+      "roles": "client",
+      "uid": null,
+      "steps": null,
+      "fixtureStatus": "requires-preflight"
+    },
+    {
+      "id": 7,
+      "name": "landing-hero-premium",
+      "prompt": "Make the landing hero feel premium",
+      "app": "web",
+      "path": "/",
+      "roles": "",
+      "uid": null,
+      "steps": null,
+      "fixtureStatus": "requires-preflight"
+    },
+    {
+      "id": 8,
+      "name": "cancel-flow-review",
+      "prompt": "Review the appointment cancel flow against the house rules and fix what breaks them",
+      "app": "web",
+      "path": "/account/appointments?visit=appt-dev-8",
+      "roles": "client",
+      "uid": "dev-client-8",
+      "steps": [
+        {
+          "action": "wait",
+          "value": "1500"
+        },
+        {
+          "action": "click",
+          "target": "[data-testid=\"appointment-cancel-trigger\"]"
+        },
+        {
+          "action": "wait",
+          "value": "600"
+        }
+      ],
+      "fixtureStatus": "requires-preflight"
+    },
+    {
+      "id": 9,
+      "name": "person-tile-compact",
+      "prompt": "Add a compact size to `ui-person-tile` so a three-column grid fits a narrow sheet",
+      "app": "showcase",
+      "path": "/controls/person-tile",
+      "roles": "",
+      "uid": null,
+      "steps": null,
+      "fixtureStatus": "requires-preflight"
+    },
+    {
+      "id": 10,
+      "name": "booking-time-step-scan",
+      "prompt": "Make the booking time step easier to scan on a phone",
+      "app": "web",
+      "path": "/book",
+      "roles": "",
+      "uid": null,
+      "steps": [
+        {
+          "action": "click",
+          "target": "[data-testid=\"booking-location-row\"][data-location=\"loc-center\"]"
+        },
+        {
+          "action": "click",
+          "target": "[data-testid=\"booking-location-continue\"]"
+        },
+        {
+          "action": "click",
+          "target": "[data-testid=\"service-card-svc-beard\"]"
+        },
+        {
+          "action": "click",
+          "target": "[data-testid=\"booking-barber-menu\"]"
+        },
+        {
+          "action": "click",
+          "target": "[data-testid=\"booking-barber-ivan\"]"
+        },
+        {
+          "action": "click",
+          "target": "[data-testid=\"booking-add-to-bag\"]"
+        },
+        {
+          "action": "click",
+          "target": "[data-testid=\"booking-services-continue\"]"
+        },
+        {
+          "action": "click",
+          "target": "[data-testid=\"booking-day\"]:not([disabled]):not(:has([data-today])) >> nth=0"
+        },
+        {
+          "action": "click",
+          "target": "[data-testid=\"booking-time-pick\"]"
+        },
+        {
+          "action": "wait",
+          "value": "1500"
+        }
+      ],
+      "fixtureStatus": "requires-preflight"
+    }
+  ]
+}

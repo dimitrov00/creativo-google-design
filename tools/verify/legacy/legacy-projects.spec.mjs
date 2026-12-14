@@ -9,7 +9,7 @@
 // names them in no config, workflow or environment file anywhere else.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -44,12 +44,16 @@ const HOMES = [
 const CONFIG =
   /(\.(json|jsonc|ya?ml|env|toml)|\.firebaserc|\.npmrc|\.nvmrc)$|^apps\/web\/src\/environments\/|^\.github\/|^tools\/ops\/|^tools\/flags\/[^/]+\.mjs$|^firestore\.rules$|^storage\.rules$/;
 
-/** Every tracked config file, the lockfile aside (package names only). */
+/** Current configs, including additions and excluding pending worktree deletions. */
 function configFiles() {
-  return execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' })
-    .split('\n')
+  return execFileSync(
+    'git',
+    ['ls-files', '-z', '--cached', '--others', '--exclude-standard'],
+    { cwd: ROOT, encoding: 'utf8' },
+  )
+    .split('\0')
     .filter((path) => path !== '' && path !== 'pnpm-lock.yaml')
-    .filter((path) => CONFIG.test(path));
+    .filter((path) => CONFIG.test(path) && existsSync(join(ROOT, path)));
 }
 
 /** The `run:` block of the refusing step of a workflow's `deploy` job. */

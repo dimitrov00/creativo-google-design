@@ -361,6 +361,10 @@ Tests mirror their subject: `x.system.spec.ts`, `x.pipeline.spec.ts`.
 
 ## 4. Operational state and decisions
 
+- **AI harness:** `docs/ai-harness.md` owns discovery, maintenance and evaluation.
+  For meaningful interface design, implementation or review, use
+  `.agents/skills/creativo-design/SKILL.md`; load its references only as needed.
+  Pure domain/schema work and trivial copy fixes do not need that workflow.
 - **Active gate & operating rules:** `docs/architecture/CURRENT-STATE.md`.
 - **Active ADRs:** `docs/architecture/decisions/` — ruled questions are not
   reopened in code.
@@ -369,6 +373,12 @@ Tests mirror their subject: `x.system.spec.ts`, `x.pipeline.spec.ts`.
   live under `docs/archive/` and are reference-only.
 
 ## 5. Verification (run through Nx, never the raw tool)
+
+Existing `package.json` orchestration wrappers documented by the relevant
+runbook (for example `design:check`) are supported entry points: they arrange
+builds, emulators and locks around Nx. Do not bypass those prerequisites by
+calling an inner target alone. New harness tasks are Nx targets (see
+`docs/ai-harness.md`).
 
 ```bash
 pnpm nx run-many -t typecheck

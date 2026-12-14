@@ -1,127 +1,43 @@
 ---
 name: link-workspace-packages
-description: 'Link workspace packages in monorepos (npm, yarn, pnpm, bun). USE WHEN: (1) you just created or generated new packages and need to wire up their dependencies, (2) user imports from a sibling package and needs to add it as a dependency, (3) you get resolution errors for workspace packages (@org/*) like "cannot find module", "failed to resolve import", "TS2307", or "cannot resolve". DO NOT patch around with tsconfig paths or manual package.json edits - use the package manager''s workspace commands to fix actual linking.'
+description: Diagnose a Creativo local import or workspace-package resolution failure. Distinguish sanctioned TypeScript tier/UI aliases from named pnpm packages before changing dependencies; not a blanket dependency-install or alias-rewrite workflow.
 ---
 
-# Link Workspace Packages
+# Resolve the actual import mechanism
 
-Add dependencies between packages in a monorepo. All package managers support workspaces but with different syntax.
+Start with the failing import, consumer project, execution environment, and exact
+diagnostic. Use [nx-workspace](../nx-workspace/SKILL.md) for ownership and
+boundaries. Read `tsconfig.base.json`, the nearest consumer tsconfig, and
+`pnpm-workspace.yaml` before proposing a package-manager command.
 
-## Detect Package Manager
+## Classify the dependency
 
-Check whether there's a `packageManager` field in the root-level `package.json`.
+| Mechanism               | Evidence                                                                        | Correct place to investigate                                                                                                                                                                   |
+| ----------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sanctioned source alias | Alias mapped in `tsconfig.base.json`, such as `@core/*` or `@creativo/ui/*`     | Correct tier/subpath, exported symbol, file existence, consumer tsconfig inheritance, Nx/ESLint boundaries, and test/build resolver configuration. These aliases are part of the architecture. |
+| Named workspace package | A matching package `name` in a `package.json` included by `pnpm-workspace.yaml` | Consumer dependency declaration, package `exports`/entry points, build outputs if required, and installed pnpm links/lockfile.                                                                 |
+| External package        | No local alias or included package owns the import                              | Existing approved dependency and consumer boundary; adding a new dependency requires task justification.                                                                                       |
 
-Alternatively check lockfile in repo root:
+Not every library is a package: a nested `package.json` with only `sideEffects`
+does not make it a named workspace dependency. `apps/functions` has special
+workspace/deployment treatment; inspect the current workspace file and its
+package contract before changing that relationship.
 
-- `pnpm-lock.yaml` → pnpm
-- `yarn.lock` → yarn
-- `bun.lock` / `bun.lockb` → bun
-- `package-lock.json` → npm
+## Make the smallest lawful repair
 
-## Workflow
+- For aliases, repair an incorrect path/export or missing intended mapping while
+  preserving tier boundaries. Never manufacture a root ECS barrel or deep
+  relative import to make resolution pass.
+- For a real workspace package, use the existing pnpm workspace protocol and
+  package conventions. Verify installed pnpm command syntax before mutating
+  manifests or the lockfile. Do not install a registry package that merely has
+  the same name as a local source alias.
+- If a link is missing because dependencies have not been installed, report that
+  evidence and follow the task's installation authorization. Avoid hand-editing
+  `node_modules`, symlinks, or generated package artifacts.
+- Do not rewrite the workspace's linking model or weaken module-boundary rules
+  to resolve one import.
 
-1. Identify consumer package (the one importing)
-2. Identify provider package(s) (being imported)
-3. Add dependency using package manager's workspace syntax
-4. Verify symlinks created in consumer's `node_modules/`
-
----
-
-## pnpm
-
-Uses `workspace:` protocol - symlinks only created when explicitly declared.
-
-```bash
-# From consumer directory
-pnpm add @org/ui --workspace
-
-# Or with --filter from anywhere
-pnpm add @org/ui --filter @org/app --workspace
-```
-
-Result in `package.json`:
-
-```json
-{ "dependencies": { "@org/ui": "workspace:*" } }
-```
-
----
-
-## yarn (v2+/berry)
-
-Also uses `workspace:` protocol.
-
-```bash
-yarn workspace @org/app add @org/ui
-```
-
-Result in `package.json`:
-
-```json
-{ "dependencies": { "@org/ui": "workspace:^" } }
-```
-
----
-
-## npm
-
-No `workspace:` protocol. npm auto-symlinks workspace packages.
-
-```bash
-npm install @org/ui --workspace @org/app
-```
-
-Result in `package.json`:
-
-```json
-{ "dependencies": { "@org/ui": "*" } }
-```
-
-npm resolves to local workspace automatically during install.
-
----
-
-## bun
-
-Supports `workspace:` protocol (pnpm-compatible).
-
-```bash
-cd packages/app && bun add @org/ui
-```
-
-Result in `package.json`:
-
-```json
-{ "dependencies": { "@org/ui": "workspace:*" } }
-```
-
----
-
-## Examples
-
-**Example 1: pnpm - link ui lib to app**
-
-```bash
-pnpm add @org/ui --filter @org/app --workspace
-```
-
-**Example 2: npm - link multiple packages**
-
-```bash
-npm install @org/data-access @org/ui --workspace @org/dashboard
-```
-
-**Example 3: Debug "Cannot find module"**
-
-1. Check if dependency is declared in consumer's `package.json`
-2. If not, add it using appropriate command above
-3. Run install (`pnpm install`, `npm install`, etc.)
-
-## Notes
-
-- Symlinks appear in `<consumer>/node_modules/@org/<package>`
-- **Hoisting differs by manager:**
-  - npm/bun: hoist shared deps to root `node_modules`
-  - pnpm: no hoisting (strict isolation, prevents phantom deps)
-  - yarn berry: uses Plug'n'Play by default (no `node_modules`)
-- Root `package.json` should have `"private": true` to prevent accidental publish
+Use [nx-run-tasks](../nx-run-tasks/SKILL.md) to validate the consumer's relevant
+typecheck/build/test resolution path. Report the mechanism, root cause, files
+changed, and the consumer checks that now pass.
