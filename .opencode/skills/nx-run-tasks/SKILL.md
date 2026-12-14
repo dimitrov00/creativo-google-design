@@ -1,58 +1,45 @@
 ---
 name: nx-run-tasks
-description: Helps with running tasks in an Nx workspace. USE WHEN the user wants to execute build, test, lint, serve, or run any other tasks defined in the workspace.
+description: Select and run Creativo Nx build, test, lint, typecheck, serve, or verification targets and interpret their results. Not for CI monitoring or changing project structure.
 ---
 
-You can run tasks with Nx in the following way.
+# Run repository tasks
 
-Keep in mind that you might have to prefix things with npx/pnpx/yarn if the user doesn't have nx installed globally. Look at the package.json or lockfile to determine which package manager is in use.
+Use `pnpm nx`, not raw underlying tools. If ownership or target availability is
+unclear, use [nx-workspace](../nx-workspace/SKILL.md) and inspect
+`pnpm nx show project <project> --json` first. Do not infer the full task set from
+`package.json` or a partial `project.json` alone.
 
-For more details on any command, run it with `--help` (e.g. `nx run-many --help`, `nx affected --help`).
-
-## Understand which tasks can be run
-
-You can check those via `nx show project <projectname> --json`, for example `nx show project myapp --json`. It contains a `targets` section which has information about targets that can be run. You can also just look at the `package.json` scripts or `project.json` targets, but you might miss out on inferred tasks by Nx plugins.
-
-## Run a single task
-
-```
-nx run <project>:<task>
+```bash
+pnpm nx run <project>:<target>
+pnpm nx run-many -t typecheck lint test -p <project-a> <project-b>
 ```
 
-where `project` is the project name defined in `package.json` or `project.json` (if present).
+Choose targets that verify the changed contract, then broaden when shared
+changes, failures, or repository rules require it. See
+[affected selection](../nx-workspace/references/AFFECTED.md) for branch/commit
+comparisons. Verify unfamiliar flags with local `--help` or Nx docs.
 
-## Run multiple tasks
+## Repository-specific traps
 
-```
-nx run-many -t build test lint typecheck
-```
+- Plain `typecheck` does not check Angular templates. Use
+  `web:typecheck-templates` or `showcase:typecheck-templates` for the relevant
+  host, or its build target.
+- `verify-tools:layering` deliberately scans all sources without caching. Run it
+  explicitly for cross-tier changes; ordinary `run-many` targets do not imply it.
+- Browser/emulator, bundle, P0, and runbook gates may have build, emulator, or
+  isolation prerequisites. Read the resolved target and existing wrapper before
+  invoking them. Preserve those prerequisites rather than running an inner
+  checker directly.
+- `verify-tools:runbook-gates` runs alone and writes transient canaries; follow
+  [its runbook](../../../docs/architecture/firestore-runbook.md) for dirty trees.
+  Do not clean or stash another person's work to satisfy it.
+- Respect cache inputs. Use `--skipNxCache` only for a justified fresh run or
+  cache diagnosis; it does not repair incomplete inputs.
 
-You can pass a `-p` flag to filter to specific projects, otherwise it runs on all projects. You can also use `--exclude` to exclude projects, and `--parallel` to control the number of parallel processes (default is 3).
+A long-running serve/watch task needs a managed session and bounded status
+checks. Distinguish tool startup/network/sandbox failures from test failures.
+Do not install packages or alter Nx/global settings as an automatic workaround.
 
-Examples:
-
-- `nx run-many -t test -p proj1 proj2` — test specific projects
-- `nx run-many -t test --projects=*-app --exclude=excluded-app` — test projects matching a pattern
-- `nx run-many -t test --projects=tag:api-*` — test projects by tag
-
-## Run tasks for affected projects
-
-Use `nx affected` to only run tasks on projects that have been changed and projects that depend on changed projects. This is especially useful in CI and for large workspaces.
-
-```
-nx affected -t build test lint
-```
-
-By default it compares against the base branch. You can customize this:
-
-- `nx affected -t test --base=main --head=HEAD` — compare against a specific base and head
-- `nx affected -t test --files=libs/mylib/src/index.ts` — specify changed files directly
-
-## Useful flags
-
-These flags work with `run`, `run-many`, and `affected`:
-
-- `--skipNxCache` — rerun tasks even when results are cached
-- `--verbose` — print additional information such as stack traces
-- `--nxBail` — stop execution after the first failed task
-- `--configuration=<name>` — use a specific configuration (e.g. `production`)
+Report exact targets, pass/fail/blocked status, relevant failures, and whether a
+result was cached. A command starting successfully is not a completed check.

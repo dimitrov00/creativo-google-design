@@ -1,5 +1,16 @@
 # Creativo design skill: an Apple-first method for agents that build UI
 
+## Implementation status — 2026-12-11
+
+This document is the historical design and review record, not proof that every
+planned stage or evaluation ran. The current harness is described in
+[the harness guide](../ai-harness.md) and its
+[consolidation decision](../architecture/decisions/2026-12-11-design-engineering-harness.md).
+That decision supersedes the proposed skill name, vendor-specific evaluation
+runner and discovery layout. Existing owner product rulings and D6/D10 blind
+grading requirements remain in force. No qualifying evaluation result is claimed
+by the harness migration.
+
 - **Author:** Dimitar Dimitrov
 - **Status:** Approved (owner, 2026-12-02 and 2026-12-03); reviewed 2026-12-03 to 2026-12-06 and revised for its findings; built in PR 0 to PR 8 (Detailed Implementation Plan).
 - **Date:** 2026-12-03

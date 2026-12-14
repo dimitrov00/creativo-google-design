@@ -1,42 +1,64 @@
 ---
 name: add-feature-screen
-description: Step-by-step recipe for building a new Angular 22 screen, route, or sheet in Creativo under libs/features/<surface>/<feature>/. Use whenever adding a UI view, store, presenter, or display model.
+description: Add or substantially restructure a Creativo Angular feature screen, route, or sheet. Coordinates feature wiring and screen boundaries; not for isolated CSS edits, pure presenter fixes, or backend-only work.
 ---
 
-# Adding an Angular 22 Feature Screen in Creativo
+# Add a feature screen
 
-Use this recipe whenever adding a screen, page, or sheet under `libs/features/<surface>/<feature>/`. Follow `AGENTS.md` (Laws 7 and 10) and read `.claude/rules/angular-ui.md`, `.claude/rules/presenters.md`, and `docs/styling-conventions.md` first.
+Start with the requested journey, existing route/feature, and acceptance states. Read
+the relevant scoped rules from [AGENTS.md](../../../AGENTS.md), then inspect the
+nearest working screen. Use [nx-workspace](../nx-workspace/SKILL.md) to identify its
+project and targets. Reuse an existing project unless a new boundary is justified;
+use [nx-generate](../nx-generate/SKILL.md) before creating project structure.
 
-## 1. Colocated Screen Structure
+## Decide the screen before its files
 
-Create a cohesive folder `libs/features/<surface>/<feature>/src/lib/<screen>/` holding every piece of that screen:
+- For a new layout, interaction, visual hierarchy, or component choice, invoke
+  [creativo-design](../creativo-design/SKILL.md). Its workflow owns design research,
+  component discovery, responsive states, and visual evidence. A wiring-only
+  change that preserves an established screen does not need external research.
+- Find existing elements in [the UI index](../../../docs/ui-elements.md) before
+  introducing controls or patterns. Follow
+  [styling conventions](../../../docs/styling-conventions.md).
+- Identify loading, empty, error, success, and permission states that actually
+  apply. Describe focus entry/return, keyboard/touch actions, and small-screen
+  behavior where the journey changes them.
 
-- `<screen>.ts` — Angular standalone component (`ChangeDetectionStrategy.OnPush` required). No `*.component.ts` suffix on new files.
-- `<screen>.html` & `<screen>.css` — External template and stylesheet using `ui-*` elements and `--sys-*` tokens.
-- `<screen>.spec.ts` — Vitest component + store + presenter coverage.
-- `<screen>.store.ts` — `@Injectable` signal-first store holding raw `@core/entities` / `@core/components` signals and read ports (`@core/ports`). Never perform domain math in stores or mutate entities in place.
-- `<screen>.presenter.ts` — Pure wording functions (`@core/systems` + words table + locale → VM). Follow Law 10 (`creativo/presenter-purity`: no `class`, no `@angular/*`, no I/O, no `async`, no `Date`/randomness).
-- `<screen>.vm.ts` & `<screen>.words.ts` — Readonly display struct types (`Vm`), tag-to-word tables, and localization keys (no functions or classes).
+## Keep responsibilities local
 
-## 2. Design System & CSS Discipline
+Colocate the screen under its existing `libs/features/<surface>/<feature>/src/lib/`
+folder. Create only the pieces it needs:
 
-1. **Reuse `libs/ui/*` first:** Look up existing elements in `docs/ui-elements.md` before inventing markup. Import directly from the narrow package (`@creativo/ui/controls`, `@creativo/ui/patterns`, `@creativo/ui/layout`, `@creativo/ui/icons`, `@creativo/ui/modifiers`). Never summon Material Symbols or `mat-icon`.
-2. **Tokens enforced:** `.stylelintrc.json` enforces `--sys-*` typography, tracking, z-index, and motion tokens on all new DS and feature stylesheets. Never add paths to the shrink-only allowlist.
-3. **Encapsulation:** Prefer default `ViewEncapsulation.Emulated`; style DS elements through documented custom properties and `libs/ui/modifiers`.
+- Suffixless `<screen>.ts`, external `.html` and `.css`: standalone Angular,
+  `OnPush`, signal inputs/outputs, documented `ui-*` elements and `--sys-*` tokens.
+- A store when state or I/O needs coordination; retain raw entities/slices and
+  call pure systems for domain decisions. Do not copy domain state into another
+  hand-maintained model.
+- A presenter for wording/formatting decisions already made by systems; readonly
+  `.vm.ts` display types/tables and pure `.words.ts` helpers when needed. A simple
+  static view does not justify all these files.
+- Focused specs for meaningful behavior and boundaries, not files that merely
+  mirror each implementation detail.
 
-## 3. Angular 22 & Bundle Hygiene
+For new data access, use focused `@core/ports` bundles and existing Angular
+`InjectionToken` wiring. Browser lazy providers live in
+`apps/web/src/app/providers/`; keep Firestore/Storage out of initial bundles.
+Delegate a new domain workflow to
+[add-ecs-vertical-slice](../add-ecs-vertical-slice/SKILL.md), and document/schema
+changes to [firestore-schema-change](../firestore-schema-change/SKILL.md).
 
-- Always set `changeDetection: ChangeDetectionStrategy.OnPush`.
-- Use signal `input()`, `output()`, `computed()`, and `takeUntilDestroyed(inject(DestroyRef))` for manual subscriptions (no `@Input`/`@Output` decorators).
-- Keep Firestore/Storage out of initial bundles: consume read/write `InjectionToken`s wired via `provideLazyPort(...)` under `apps/web/src/app/providers/`.
-- Lazy-load secondary views, editors, and sheets with `@defer` (`on interaction` / `on viewport`).
-- Format dates/money with `@creativo/ui/wall-clock` (`formatCents`, `formatWallClock`, `formatInstant`, `formatMinute`) anchored to the location's IANA `TimeZone` — never construct `Date` for domain math.
+Use the existing shared money/time formatters. Subscribe with Angular lifecycle
+cleanup. Defer costly secondary views when the journey benefits; avoid deferring
+essential content or focus targets just to apply a pattern.
 
-## 4. Verification
+## Finish with evidence
 
-```bash
-pnpm nx run web:typecheck-templates --skip-nx-cache
-pnpm nx run-many -t typecheck,lint,test --projects=<feature-project>,web
-pnpm run lint:styles
-pnpm run verify:bundle
-```
+Use [nx-run-tasks](../nx-run-tasks/SKILL.md) for affected typecheck, lint, and
+behavior tests. Angular templates also need the host's `typecheck-templates`
+target or build; plain TypeScript typecheck cannot validate them. For visible
+changes, complete the design skill's browser/keyboard/responsive checks and
+update Showcase when shared behavior changes. For lazy loading or new SDK
+wiring, include the repository's bundle gate.
+
+Report the journey implemented, reused components, meaningful states verified,
+commands/results, and any unverified browser or data boundary.

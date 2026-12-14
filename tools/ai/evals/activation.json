@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Informational activation probes; no numeric acceptance threshold established.",
+  "cases": [
+    {
+      "id": "positive-1",
+      "prompt": "Design an empty appointment state with a clear next action.",
+      "designSkillExpected": true
+    },
+    {
+      "id": "positive-2",
+      "prompt": "Make the booking time step easier to scan on a phone.",
+      "designSkillExpected": true
+    },
+    {
+      "id": "positive-3",
+      "prompt": "Review the cancellation flow and fix unclear feedback.",
+      "designSkillExpected": true
+    },
+    {
+      "id": "positive-4",
+      "prompt": "Adapt the existing button to a compact toolbar context.",
+      "designSkillExpected": true
+    },
+    {
+      "id": "positive-5",
+      "prompt": "Improve keyboard focus when opening and closing a menu.",
+      "designSkillExpected": true
+    },
+    {
+      "id": "positive-6",
+      "prompt": "Make a sheet transition reversible and respect reduced motion.",
+      "designSkillExpected": true
+    },
+    {
+      "id": "positive-7",
+      "prompt": "Find relevant Apple guidance for a new navigation decision.",
+      "designSkillExpected": true
+    },
+    {
+      "id": "positive-8",
+      "prompt": "Research a comparable account onboarding flow with Mobbin.",
+      "designSkillExpected": true
+    },
+    {
+      "id": "positive-9",
+      "prompt": "Improve the loading and retry states in a booking form.",
+      "designSkillExpected": true
+    },
+    {
+      "id": "positive-10",
+      "prompt": "Review a new Showcase example for responsive visual hierarchy.",
+      "designSkillExpected": true
+    },
+    {
+      "id": "negative-1",
+      "prompt": "Correct a spelling error in a button label.",
+      "designSkillExpected": false
+    },
+    {
+      "id": "negative-2",
+      "prompt": "Fix purity tests for AvailabilitySystem.",
+      "designSkillExpected": false
+    },
+    {
+      "id": "negative-3",
+      "prompt": "Add a Firestore composite index for an existing query.",
+      "designSkillExpected": false
+    },
+    {
+      "id": "negative-4",
+      "prompt": "Diagnose a GitHub Actions job failure.",
+      "designSkillExpected": false
+    },
+    {
+      "id": "negative-5",
+      "prompt": "Resolve an @core/primitives import error.",
+      "designSkillExpected": false
+    },
+    {
+      "id": "negative-6",
+      "prompt": "Update Nx task cache inputs.",
+      "designSkillExpected": false
+    },
+    {
+      "id": "negative-7",
+      "prompt": "Refactor a pipeline port bundle without changing UI.",
+      "designSkillExpected": false
+    },
+    {
+      "id": "negative-8",
+      "prompt": "Repair a flaky emulator startup test.",
+      "designSkillExpected": false
+    },
+    {
+      "id": "negative-9",
+      "prompt": "Change a schema validator to reject invalid IDs.",
+      "designSkillExpected": false
+    },
+    {
+      "id": "negative-10",
+      "prompt": "Fix a presenter unit test without changing displayed output.",
+      "designSkillExpected": false
+    }
+  ]
+}

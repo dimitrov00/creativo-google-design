@@ -111,6 +111,10 @@ jobs:
       - run: pnpm showcase:code:check
       - run: pnpm showcase:tokens:check
 
+      # Always check discovery metadata, references and owned skill mirrors.
+      - run: pnpm nx run verify-tools:harness-check
+      - run: pnpm nx run verify-tools:harness-test
+
       - run: pnpm audit --audit-level=high
 
       - uses: gitleaks/gitleaks-action@v2

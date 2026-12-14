@@ -1,137 +1,259 @@
 #!/usr/bin/env node
-// Syncs canonical agent skills from `.agents/skills/` to every harness mirror
-// so Cursor, OpenCode, GitHub Copilot, and Claude Code never drift apart.
-//
-//   node tools/ai/sync-harness.mjs          # sync all mirrors
-//   node tools/ai/sync-harness.mjs --check  # fail with exit 1 if any mirror drifted
-//
-// Full mirrors receive every skill in `.agents/skills/`.
-// `.claude/skills/` receives repo-specific (non-Nx) skills only because Claude
-// Code loads stock Nx skills through `nx@nx-claude-plugins` in `.claude/settings.json`.
-
+// Canonical skills -> owned compatibility files. No directory replacement and
+// no implicit adoption of files: the reviewed manifest records previous output.
+import { createHash } from 'node:crypto';
 import {
-  cpSync,
-  existsSync,
+  lstatSync,
   mkdirSync,
-  readdirSync,
   readFileSync,
-  rmSync,
-  statSync,
+  readdirSync,
+  unlinkSync,
+  writeFileSync,
 } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const SOURCE_DIR = '.agents/skills';
-
-/** Stock Nx skills already supplied to Claude Code via `nx@nx-claude-plugins`. */
-export const CLAUDE_PLUGIN_SKILLS = new Set([
-  'link-workspace-packages',
-  'monitor-ci',
-  'nx-generate',
-  'nx-import',
-  'nx-plugins',
-  'nx-run-tasks',
-  'nx-workspace',
-]);
-
+export const MANIFEST_PATH = 'tools/ai/harness-mirrors.json';
 export const TARGETS = [
-  { dir: '.github/skills', exclude: new Set() },
-  { dir: '.opencode/skills', exclude: new Set() },
-  { dir: '.cursor/skills', exclude: new Set() },
-  { dir: '.claude/skills', exclude: CLAUDE_PLUGIN_SKILLS },
+  { dir: '.github/skills' },
+  { dir: '.opencode/skills' },
+  { dir: '.cursor/skills' },
+  { dir: '.claude/skills' },
 ];
 
-/** Recursively lists regular files under `dir`, sorted as POSIX-relative paths. */
-export function listFiles(dir, base = dir, out = []) {
-  if (!existsSync(base)) return out;
-  for (const entry of readdirSync(base, { withFileTypes: true })) {
-    const full = join(base, entry.name);
-    if (entry.isDirectory()) {
-      listFiles(dir, full, out);
-    } else if (entry.isFile()) {
-      out.push(relative(dir, full).split('\\').join('/'));
+function statIfPresent(path) {
+  try {
+    return lstatSync(path);
+  } catch (error) {
+    if (error.code === 'ENOENT') return null;
+    throw error;
+  }
+}
+
+/** Refuse symlinks in every repository-relative path segment, including parents. */
+export function assertSafePath(root, path) {
+  const rel = relative(resolve(root), resolve(path));
+  if (isAbsolute(rel) || rel === '..' || rel.startsWith(`..${sep}`)) {
+    throw new Error(`Path leaves the workspace: ${path}`);
+  }
+  let current = resolve(root);
+  const segments = rel.split(sep).filter(Boolean);
+  for (let i = 0; i < segments.length; i++) {
+    current = join(current, segments[i]);
+    const stat = statIfPresent(current);
+    if (!stat) continue;
+    if (stat.isSymbolicLink())
+      throw new Error(`Symlink is not managed: ${current}`);
+    if (i < segments.length - 1 && !stat.isDirectory()) {
+      throw new Error(`Path parent is not a directory: ${current}`);
     }
   }
-  return out.sort();
 }
 
-/** Expected relative files for a given target mirror from `.agents/skills/`. */
-export function expectedFilesFor(root, exclude) {
-  const sourceRoot = join(root, SOURCE_DIR);
-  const files = listFiles(sourceRoot);
-  return files.filter((rel) => {
-    const skillName = rel.split('/')[0];
-    return !exclude.has(skillName);
-  });
-}
-
-/** Compares every mirror against `.agents/skills/` and returns drift messages. */
-export function checkMirrors(root = ROOT) {
-  const sourceRoot = join(root, SOURCE_DIR);
-  const diffs = [];
-  for (const { dir, exclude } of TARGETS) {
-    const targetRoot = join(root, dir);
-    const expected = expectedFilesFor(root, exclude);
-    const actual = listFiles(targetRoot);
-    const expectedSet = new Set(expected);
-    const actualSet = new Set(actual);
-
-    for (const rel of expected) {
-      if (!actualSet.has(rel)) {
-        diffs.push(`missing in ${dir}: ${rel}`);
-        continue;
-      }
-      const srcBuf = readFileSync(join(sourceRoot, rel));
-      const dstBuf = readFileSync(join(targetRoot, rel));
-      if (Buffer.compare(srcBuf, dstBuf) !== 0) {
-        diffs.push(`drifted in ${dir}: ${rel}`);
-      }
-    }
-    for (const rel of actual) {
-      if (!expectedSet.has(rel)) {
-        diffs.push(`extra in ${dir}: ${rel}`);
-      }
+/** List regular files only; missing trees are allowed for a new mirror. */
+export function listFiles(dir) {
+  const stat = statIfPresent(dir);
+  if (!stat) return [];
+  if (!stat.isDirectory() || stat.isSymbolicLink()) {
+    throw new Error(`Expected a real directory: ${dir}`);
+  }
+  const files = [];
+  function visit(base) {
+    for (const entry of readdirSync(base, { withFileTypes: true })) {
+      const path = join(base, entry.name);
+      if (entry.isDirectory()) visit(path);
+      else if (entry.isFile())
+        files.push(relative(dir, path).split(sep).join('/'));
+      else throw new Error(`Unsupported file or symlink: ${path}`);
     }
   }
-  return diffs;
+  visit(dir);
+  return files.sort();
 }
 
-/** Mirrors `.agents/skills/` into every configured harness target cleanly. */
-export function syncMirrors(root = ROOT) {
-  const sourceRoot = join(root, SOURCE_DIR);
-  const skillDirs = readdirSync(sourceRoot).filter((name) =>
-    statSync(join(sourceRoot, name)).isDirectory(),
+export function hashContent(content) {
+  return createHash('sha256').update(content).digest('hex');
+}
+
+/** Missing/empty canonical sources must never make an all-empty check pass. */
+export function sourceFiles(root) {
+  const path = join(root, SOURCE_DIR);
+  assertSafePath(root, path);
+  const files = listFiles(path);
+  if (!files.some((file) => /^[^/]+\/SKILL\.md$/.test(file))) {
+    throw new Error(`Missing or empty canonical skills: ${SOURCE_DIR}`);
+  }
+  if (files.some((file) => !file.includes('/'))) {
+    throw new Error(
+      `Canonical files must live inside skill folders: ${SOURCE_DIR}`,
+    );
+  }
+  const entries = new Set(
+    files.filter((file) => /^[^/]+\/SKILL\.md$/.test(file)),
   );
-  for (const { dir, exclude } of TARGETS) {
-    const targetRoot = join(root, dir);
-    rmSync(targetRoot, { recursive: true, force: true });
-    mkdirSync(targetRoot, { recursive: true });
-    for (const skill of skillDirs) {
-      if (exclude.has(skill)) continue;
-      cpSync(join(sourceRoot, skill), join(targetRoot, skill), {
-        recursive: true,
-      });
+  for (const file of files) {
+    if (!entries.has(`${file.split('/')[0]}/SKILL.md`)) {
+      throw new Error(`Canonical file has no owning skill entrypoint: ${file}`);
     }
   }
+  return files;
+}
+
+function readManifest(root) {
+  const path = join(root, MANIFEST_PATH);
+  assertSafePath(root, path);
+  const stat = statIfPresent(path);
+  if (!stat?.isFile() || stat.nlink !== 1) {
+    throw new Error(
+      `Expected an unshared regular ownership manifest: ${MANIFEST_PATH}`,
+    );
+  }
+  const manifest = JSON.parse(readFileSync(path, 'utf8'));
+  if (
+    manifest.schemaVersion !== 1 ||
+    !manifest.files ||
+    typeof manifest.files !== 'object' ||
+    Array.isArray(manifest.files)
+  ) {
+    throw new Error(`Invalid ownership manifest: ${MANIFEST_PATH}`);
+  }
+  for (const [file, hash] of Object.entries(manifest.files)) {
+    if (
+      !TARGETS.some(({ dir }) => file.startsWith(`${dir}/`)) ||
+      file.split('/').some((part) => !part || part === '.' || part === '..') ||
+      file.includes('\\') ||
+      typeof hash !== 'string' ||
+      !/^[a-f0-9]{64}$/.test(hash)
+    ) {
+      throw new Error(`Invalid managed file entry: ${file}`);
+    }
+    assertSafePath(root, join(root, file));
+  }
+  return manifest;
+}
+
+function inspect(root) {
+  const files = sourceFiles(root);
+  const manifest = readManifest(root);
+  const desired = new Map();
+  const actual = new Map();
+  for (const { dir } of TARGETS) {
+    const path = join(root, dir);
+    assertSafePath(root, path);
+    for (const file of files) {
+      desired.set(`${dir}/${file}`, readFileSync(join(root, SOURCE_DIR, file)));
+    }
+    for (const file of listFiles(path)) {
+      actual.set(`${dir}/${file}`, readFileSync(join(path, file)));
+    }
+  }
+  // Validate every planned destination before any mutation, including paths not
+  // yet present in the mirror or ownership manifest.
+  for (const file of desired.keys()) {
+    const path = join(root, file);
+    assertSafePath(root, path);
+    const stat = statIfPresent(path);
+    if (stat && (!stat.isFile() || stat.nlink !== 1)) {
+      throw new Error(`Expected an unshared regular destination file: ${file}`);
+    }
+  }
+  const conflicts = [];
+  for (const [file, content] of actual) {
+    if (!Object.hasOwn(manifest.files, file)) {
+      conflicts.push(`unowned file (preserved): ${file}`);
+    } else if (hashContent(content) !== manifest.files[file]) {
+      conflicts.push(`modified generated file (preserved): ${file}`);
+    }
+  }
+  return { manifest, desired, actual, conflicts };
+}
+
+/** Read-only parity plus ownership verification. */
+export function checkMirrors(root = ROOT) {
+  try {
+    const { manifest, desired, actual, conflicts } = inspect(root);
+    const diffs = [...conflicts];
+    for (const [file, content] of desired) {
+      if (!actual.has(file)) diffs.push(`missing mirror file: ${file}`);
+      else if (!content.equals(actual.get(file)))
+        diffs.push(`drifted mirror file: ${file}`);
+      if (manifest.files[file] !== hashContent(content)) {
+        diffs.push(`ownership manifest needs sync: ${file}`);
+      }
+    }
+    for (const file of new Set([
+      ...actual.keys(),
+      ...Object.keys(manifest.files),
+    ])) {
+      if (!desired.has(file))
+        diffs.push(`retired mirror file needs sync: ${file}`);
+    }
+    return diffs;
+  } catch (error) {
+    return [error.message];
+  }
+}
+
+/** Sync only files whose previous generated contents remain unchanged. */
+export function syncMirrors(root = ROOT) {
+  const { desired, actual, conflicts } = inspect(root);
+  if (conflicts.length) {
+    throw new Error(
+      `Refusing to overwrite unreviewed content:\n${conflicts.join('\n')}`,
+    );
+  }
+  const managed = {};
+  for (const [file, content] of desired) {
+    const path = join(root, file);
+    assertSafePath(root, path);
+    if (!actual.get(file)?.equals(content)) {
+      mkdirSync(dirname(path), { recursive: true });
+      writeFileSync(path, content);
+    }
+    managed[file] = hashContent(content);
+  }
+  for (const file of actual.keys()) {
+    if (!desired.has(file)) {
+      const path = join(root, file);
+      assertSafePath(root, path);
+      unlinkSync(path);
+    }
+  }
+  const manifestPath = join(root, MANIFEST_PATH);
+  const next = `${JSON.stringify({ schemaVersion: 1, files: managed }, null, 2)}\n`;
+  if (readFileSync(manifestPath, 'utf8') !== next)
+    writeFileSync(manifestPath, next);
 }
 
 function main(argv) {
-  const check = argv.includes('--check');
-  if (check) {
-    const diffs = checkMirrors(ROOT);
-    if (diffs.length > 0) {
-      console.error('AI harness skills are out of sync with .agents/skills/:');
-      for (const line of diffs) console.error(`  - ${line}`);
-      console.error('Run `pnpm ai:sync` to resync.');
+  if (argv.some((arg) => arg !== '--check')) {
+    console.error('Usage: pnpm nx run verify-tools:ai-sync[-check]');
+    return 1;
+  }
+  if (argv.includes('--check')) {
+    const diffs = checkMirrors();
+    if (diffs.length) {
+      console.error(diffs.join('\n'));
+      console.error(
+        'Review conflicts, then run pnpm nx run verify-tools:ai-sync.',
+      );
       return 1;
     }
-    console.log('ai-sync: all harness skill mirrors match .agents/skills/');
+    console.log(
+      'ai-sync: canonical skills, compatibility files and ownership agree.',
+    );
     return 0;
   }
-  syncMirrors(ROOT);
-  console.log('ai-sync: synced .agents/skills/ to all harness mirrors.');
-  return 0;
+  try {
+    syncMirrors();
+    console.log('ai-sync: updated owned compatibility files.');
+    return 0;
+  } catch (error) {
+    console.error(error.message);
+    return 1;
+  }
 }
 
 if (

@@ -1,39 +1,73 @@
 ---
 name: creativo-design
-description: Creativo's Apple-first UI design & engineering method for screens, sheets, components, and design-system elements. Use whenever designing, building, or reviewing UI in libs/ui, libs/features, apps/web, or apps/showcase.
+description: Design, implement or review Creativo UI hierarchy, journeys, component behavior, responsive layouts and motion. Use for meaningful interface changes, not pure domain/schema work, test infrastructure or trivial copy fixes.
 ---
 
-# Creativo Design Method
+# Creativo design engineering
 
-Applies to all UI work across `libs/ui/*`, `libs/features/*`, `apps/web`, and `apps/showcase`. Read `.claude/rules/angular-ui.md` and `.claude/rules/presenters.md` alongside this skill.
+Make the person's task clear, the interaction understandable and the composition
+precise using the existing Angular/CSS design system. Scope the work to the user's
+request; a small improvement needs a small decision and evidence trail.
 
-## Authority Order
+## Authority and reference order
 
-1. **Owner rulings & Creativo design system** (`libs/ui/*`, `--sys-*` tokens, `docs/styling-conventions.md`, `docs/accessibility-conventions.md`) always win.
-2. **Apple Human Interface Guidelines (HIG)** for layout, hierarchy, interaction, and copy wherever the DS does not already settle a question.
-3. **Material 3 / web.dev** only for web-specific mechanics (loading, performance, browser APIs).
+Follow the user's task, [repository constitution](../../../AGENTS.md), accepted
+owner rulings and current component contracts. Web semantics and accessibility
+requirements constrain visual choices. Design inspiration follows this order:
 
-## Method
+1. Apple HIG and SwiftUI's composition principles.
+2. OpenAI and Codex interfaces: the owner's preference for clarity and restrained,
+   aesthetic presentation.
+3. Google Antigravity and other relevant references when they resolve a specific
+   question.
 
-1. **Clarify the screen's job:** identify the user, the one primary action, and what can wait in secondary disclosure or a sheet.
-2. **Compose from existing DS elements first:**
-   - Look up elements in `docs/ui-elements.md` before writing anything new.
-   - Import directly from `@creativo/ui/controls`, `@creativo/ui/icons`, `@creativo/ui/layout`, `@creativo/ui/patterns`, `@creativo/ui/modifiers`, or `@creativo/ui/charts`.
-   - Never use native `<select>`, hand-built tab roles, or bare `<input>`/`<textarea>` without `uiTextField` (enforced by `creativo/ds-controls-only`).
-   - Never use Material Symbols/Icons fonts or raw `<svg>` glyphs — all icons go through `libs/ui/icons` (`creativo/icon-registry-only`).
-3. **Respect the House Laws:**
-   - **The Accent Law:** words are ink (`--sys-color-foreground` / `--sys-color-secondary-label`), never accent-colored small text. Color belongs to shapes, washes, and prose underlines.
-   - **Tabular numbers:** every numeric readout lines up via `tabular-nums` (`Sys Figures` + `@layer sys-overrides`); if an unlayered feature stylesheet writes a `font:` shorthand, re-declare `font-variant-numeric: tabular-nums;` after it.
-   - **Continuous & concentric corners:** use `--control-radius-{subtle,regular,prominent,hero,capsule}` with `corner-shape: var(--sys-corner-shape)` (squircle), and concentric inner radii `max(var(--control-radius-subtle), calc(<outer> - <inset>))`.
-   - **Spring & token motion:** transitions use `--sys-motion-*` tokens and spring easings; never hardcode raw `ms` durations or ad-hoc `cubic-bezier(...)`. Always respect `prefers-reduced-motion`.
-   - **Cascade layers:** `libs/ui/tokens/layers.css` pins `cr-reset < cr-base < sys-reset < sys-tokens < sys-base < sys-components < sys-overrides`. DS component styles stay in `@layer sys-components`; avoid `ViewEncapsulation.None` in `libs/features/**`.
-4. **Angular & Law 10 Discipline:**
-   - Every production `@Component` uses `ChangeDetectionStrategy.OnPush` (enforced by ESLint), signal `input()`/`output()`/`model()`, `computed()`, and `host: {}` metadata.
-   - Domain decisions live in `@core/systems`; formatting and wording live in pure `*.presenter.ts` + `*.vm.ts` + `*.words.ts` (enforced by `creativo/presenter-purity`).
-   - Use `@defer` for heavy sheets, editors, and maps to protect the web initial bundle budget (`pnpm run verify:bundle`).
-5. **Verification:**
-   - If you add or change a DS element's docblock/demos/tokens, regenerate and verify:
-     `pnpm ui:index`, `pnpm showcase:code`, `pnpm showcase:tokens`.
-   - Run `pnpm run lint:styles`, `pnpm icons:check`, `pnpm ui:index:check`, `pnpm showcase:code:check`, `pnpm showcase:tokens:check`, `pnpm nx build web`, `pnpm nx build showcase`, and (for UI reviews) `pnpm run design:check` / `pnpm run e2e:showcase:a11y`.
+Translate useful principles into Creativo. This order does not authorize copying
+assets, changing the stack, weakening accessibility or overruling product
+decisions. Code shows current behavior; a historical proposal is not proof that
+its implementation or evaluation is complete.
 
-For deep design rationale and rulings history, consult `docs/styling-conventions.md`, `docs/accessibility-conventions.md`, and `docs/designs/creativo-design-skill.md`.
+## Work from the task to the evidence
+
+1. **Frame the job.** Identify the person/role, goal, current context, important
+   action and recovery path. Distinguish a visual adjustment from a changed
+   interaction. Preserve existing work and the requested scope.
+2. **Discover locally.** Find relevant entries in
+   [the element index](../../../docs/ui-elements.md), then read the selected
+   component's API, current Showcase example and closest product use. Before
+   editing, read the matching [Angular rule](../../../.claude/rules/angular-ui.md)
+   and, for display wording/models, the
+   [presenter rule](../../../.claude/rules/presenters.md). Read only relevant
+   sections of [styling](../../../docs/styling-conventions.md) and
+   [accessibility](../../../docs/accessibility-conventions.md).
+3. **Resolve the actual decision.** Reuse the existing pattern when it fits.
+   Compare alternatives when navigation, behavior, reuse or accessibility is
+   consequential. Use the reading map below instead of loading every reference.
+4. **Compose and implement.** Cover the relevant loading, empty, error, busy,
+   disabled and success states; labels, focus, cancellation and retry; available
+   space and input methods. Keep domain decisions in ECS systems and wording in
+   presenters. Use existing controls, semantic tokens and documented CSS hooks.
+5. **Observe the result.** Run appropriate Nx/static checks and exercise changed
+   behavior in the browser. Inspect actual narrow/wide and theme states when
+   affected. If a capability is unavailable, state which claim remains unverified.
+6. **Close the loop.** Report the change, consequential rationale, reused pieces,
+   checks actually run, evidence and remaining limits. Update the owning contract
+   or example when its behavior changed; do not copy product knowledge into this
+   skill.
+
+## Read only what the decision needs
+
+| Need                                                                        | Reference                                          |
+| --------------------------------------------------------------------------- | -------------------------------------------------- |
+| A journey, hierarchy, control choice, contextual appearance or reusable API | [Composition](references/composition.md)           |
+| Motion, gestures, asynchronous feedback or symbol effects                   | [Motion and symbols](references/motion-symbols.md) |
+| An unresolved external pattern, current product reference or Mobbin request | [Research](references/research.md)                 |
+| Selecting checks, reviewing evidence or stating what is complete            | [Evidence](references/evidence.md)                 |
+
+Pure ECS math, schema-only edits, a presenter-spec repair, flaky E2E infrastructure
+or a spelling correction do not need this design workflow merely because a file
+is under a UI path. Explicit invocation still uses the smallest relevant part.
+
+If native skill discovery is unavailable, read this file directly from
+`.agents/skills/creativo-design/SKILL.md` and follow the same reading map. No
+particular model, reviewer agent, browser provider or research integration is
+required. Without browser evidence, do not claim visual or interaction acceptance.
