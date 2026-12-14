@@ -412,7 +412,11 @@
       surface a little on press, so a tap on a phone shows it too. The scale is
       dropped under reduced motion. Focus draws the shared ring. Every state is
       gated on the surface not being disabled, so a disabled surface never
-      lights up. <code>ui-card</code> and <code>ui-list-row</code> take
+      lights up. While the layer shows, the surface's quiet words step up one
+      rung of ink in the dark theme, and a word in a tone's ink keeps less of
+      its tone, so they keep their contrast under it. A solid green, amber or
+      red capsule stands above the layer and is not washed at all.
+      <code>ui-card</code> and <code>ui-list-row</code> take
       <code>uiInteractive</code> as an input of their own and stamp the same
       attribute.
     </ng-container>

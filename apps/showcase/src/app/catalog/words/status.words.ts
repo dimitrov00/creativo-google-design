@@ -46,6 +46,8 @@ export const STATUS_WORDS: readonly WordPair[] = [
   ['Скоро затваря · {n}', 'Closes soon · {n}'],
   ['Отваря в {n}', 'Opens at {n}'],
   ['Отваря в понеделник в {n}', 'Opens Monday at {n}'],
+  // A third shop, so a chosen row can be shown in each of the three tones.
+  ['Creativo · Лозенец', 'Creativo · Lozenets'],
   [
     'Нищо не е запазено. Когато ти кажем, действай бързо.',
     'Nothing is reserved. When we tell you, be quick.',

@@ -38,7 +38,9 @@ export class TokenSpecs {
   ): Readonly<Record<string, string>> {
     const scope: Record<string, string> = {};
     for (const token of this.loaded()) {
-      // Colours and the alphas their mixes read: nothing else differs by theme.
+      // Colours and the alphas their mixes read: nothing else a swatch
+      // draws differs by theme (an interactive card's two elevation tokens
+      // do, and their table prints the dark value as text).
       if (!THEMED.has(token.group)) continue;
       scope[token.name] = valueOf(token);
     }

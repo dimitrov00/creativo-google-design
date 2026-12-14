@@ -169,6 +169,165 @@
       var(--sys-color-accent) calc(var(--sys-alpha-segment-selected) * 2),
       transparent
     );
+    /* ── AN INTERACTIVE CARD CARRIES NO SHADOW (owner, 2026-12-11): not at
+       rest, not under the pointer, not pressed. Until then it answered a
+       hover by swapping one black shadow for a larger one with its wash
+       switched off, the light theme's lift, which a dark ground does not
+       show. Here a card that can be pressed answers as a row or a tile
+       does: the state layer at this theme's two alphas above (hover 12 %,
+       press 16 %) and nothing else. The light half of the three tokens
+       is in theme-light.css; card.css reads them. A card that cannot be
+       pressed, and the chrome that floats (a menu, a sheet, a toast),
+       keep the shadows they had: the owner has not ruled on those
+       (docs/design-research/decisions.md). */
+    --sys-elevation-interactive: none;
+    --sys-elevation-interactive-lifted: none;
+    --sys-state-layer-hover-lifted: var(--sys-state-layer-hover);
+    /* ── A QUIET INK UNDER THE STATE LAYER (2026-12-11; ≙ UIKit's
+       `highlightedTextColor`, the ink a label takes while its cell is
+       highlighted). The state layer is painted over a surface's words
+       as well as over its fill (a card's, a row's, a tile's), and on a
+       dark ground it lifts the fill far more than the ink. Under it the
+       secondary ink read 3.80:1 on a hovered list segment, 3.70 on an
+       elevated card and 3.43 pressed, where Apple's guidelines and WCAG
+       ask 4.5:1 of text; a mark fell to 2.62 where 3:1 is asked. So
+       while a surface wears the layer each quiet ink takes the next
+       rung: words the ink already made for a lifted ground (the on-fill
+       ink: 4.99 at the worst, an elevated card pressed), marks the
+       secondary ink (3.43 there).
+
+       THE WORD ON A FILL steps too (owner, 2026-12-11: «Yes, rows and
+       tiles»). A chosen row's quiet line and a choice tile's detail are
+       the on-fill ink already, and under the layer it read 4.30 on a
+       hovered chosen segment, 3.94 pressed, and 4.04 on a pressed tile
+       over an elevated card. Its next rung is the secondary ink at 30%
+       in the foreground, #d0d0d0 (the on-fill ink itself is the same
+       mix at 60%): the least round share that holds the house 4.6:1 on
+       the fill, a value pill and the selection wash over every ground
+       (4.69 at the worst, a pill on an elevated card, pressed; 35%
+       reads 4.50 there), and still a step under the primary ink (5.07
+       against 6.39 on a pressed chosen segment).
+
+       Light keeps all three as they are (theme-light.css). The shared
+       grammar reads them (modifiers.css); highlighted-ink.spec.ts holds
+       the numbers in both themes. */
+    --sys-color-secondary-label-highlighted: var(
+      --sys-color-secondary-label-on-fill
+    );
+    --sys-color-tertiary-label-highlighted: var(--sys-color-secondary-label);
+    --sys-color-secondary-label-on-fill-highlighted: color-mix(
+      in srgb,
+      var(--sys-color-secondary-label) 30%,
+      var(--sys-color-foreground)
+    );
+    /* ── A STATUS CAPSULE'S INK UNDER THE STATE LAYER (owner, 2026-12-11:
+       «Yes, capsules too»). A green, an amber and a red capsule mix their
+       own ink, the tone at `--sys-tone-ink-strength` (60%) and the rest
+       the primary ink, on a wash of that tone (badge.css), so the three
+       quiet inks above do not reach it. Under the layer the red read
+       3.75:1 on a hovered elevated card and 3.45 pressed (4.71 at rest),
+       the green 4.58 and 4.18, the amber 4.69 and 4.27. So while a
+       surface wears the layer the word keeps less of its tone and takes
+       more of the primary ink: 35%, the least round share that holds the
+       house 4.6:1 for all three on every ground (4.80 at the worst, the
+       red on an elevated card, pressed; 40% reads 4.49 there). The wash
+       behind the word is unchanged and still says the tone. Light keeps
+       60% (theme-light.css). The shared grammar reads this
+       (modifiers.css); highlighted-ink.spec.ts holds the numbers in both
+       themes. */
+    --sys-tone-ink-strength-highlighted: 35%;
+    /* ── A TONE WORD UNDER THE STATE LAYER (owner, 2026-12-11: «Yes, tone
+       words too»). A word drawn straight in a tone's ink (a destructive
+       row, a green, an amber or a red status word) reads one of the three
+       `-label` inks, and under the layer it fell under 4.5:1 as the quiet
+       inks did. On an elevated card a green word read 4.92:1 at rest,
+       3.93 hovered and 3.61 pressed, an amber one 4.20 and 3.85, a red
+       one 4.38 and 3.99; a destructive row, whose layer is mixed from its
+       own red, 4.67 and 4.36. So each ink has a highlighted twin: the
+       label at 70% and the rest the primary ink. 70% is the most of its
+       tone a round share lets all three keep at the house 4.6:1 on every
+       ground: 4.65 at the worst (the green on an elevated card, pressed),
+       where 75% reads 4.46. One share for the three, so they step
+       together. The word stays its tone and a step under the primary ink
+       (4.65 against 8.08 there). Light keeps the inks themselves
+       (theme-light.css). The shared grammar reads these (modifiers.css);
+       highlighted-ink.spec.ts holds the numbers in both themes. */
+    --sys-color-destructive-label-highlighted: color-mix(
+      in srgb,
+      var(--sys-color-destructive-label) 70%,
+      var(--sys-color-foreground)
+    );
+    --sys-color-success-label-highlighted: color-mix(
+      in srgb,
+      var(--sys-color-success-label) 70%,
+      var(--sys-color-foreground)
+    );
+    --sys-color-warning-label-highlighted: color-mix(
+      in srgb,
+      var(--sys-color-warning-label) 70%,
+      var(--sys-color-foreground)
+    );
+    /* ── A TONE WORD ON A FILL (owner, 2026-12-11: «Yes, tone words»). The
+       three `-label` inks are cut for a bare ground. A fill lifts the
+       ground under them, and all but the red on the control fill fell
+       under 4.5:1 before any layer was painted: on the selection wash
+       over a grouped segment a green word read 3.78:1, an amber one 4.08
+       and a red one 4.33; on the control fill there 4.04, 4.35 and 4.63;
+       on a value pill over an elevated card 3.48, 3.75 and 3.99. So each
+       ink has a twin for a fill, as the secondary ink has
+       (--sys-color-secondary-label-on-fill, tokens.css): the label at 70%
+       and the rest the primary ink. 70% is the most of
+       its tone a round share lets all three keep at the house 4.6:1 on the
+       fill, a value pill and the selection wash over every ground: 4.71
+       at the worst (the green on a pill over an elevated card), where 75%
+       reads 4.48. It is the mix a tone word takes under the layer on a
+       bare ground (above): a hovered ground is a lifted one.
+
+       UNDER THE LAYER ON A FILL the word steps once more. With the mix
+       above a green word on a chosen segment read 4.00 hovered and 3.68
+       pressed. Its next rung is the label at 30%: the most of its tone
+       that holds 4.6:1 for all three on the same lifts (4.70 at the
+       worst, the green on a pill over an elevated card, pressed; 35%
+       reads 4.51 there), and for a destructive surface on them, whose
+       layer is mixed from its own ink (4.91 at the worst). The secondary
+       ink steps the same way on a fill, 60% to 30% (above). The word
+       stays a step under the primary ink (4.70 against 5.90 there).
+
+       A chosen row re-points the three inks and their highlighted twins
+       to these (list-row.css), so a status word, a tone stamp and a
+       destructive row read them through the ink they already name.
+       Light: theme-light.css. highlighted-ink.spec.ts holds the numbers
+       in both themes. */
+    --sys-color-destructive-label-on-fill: color-mix(
+      in srgb,
+      var(--sys-color-destructive-label) 70%,
+      var(--sys-color-foreground)
+    );
+    --sys-color-success-label-on-fill: color-mix(
+      in srgb,
+      var(--sys-color-success-label) 70%,
+      var(--sys-color-foreground)
+    );
+    --sys-color-warning-label-on-fill: color-mix(
+      in srgb,
+      var(--sys-color-warning-label) 70%,
+      var(--sys-color-foreground)
+    );
+    --sys-color-destructive-label-on-fill-highlighted: color-mix(
+      in srgb,
+      var(--sys-color-destructive-label) 30%,
+      var(--sys-color-foreground)
+    );
+    --sys-color-success-label-on-fill-highlighted: color-mix(
+      in srgb,
+      var(--sys-color-success-label) 30%,
+      var(--sys-color-foreground)
+    );
+    --sys-color-warning-label-on-fill-highlighted: color-mix(
+      in srgb,
+      var(--sys-color-warning-label) 30%,
+      var(--sys-color-foreground)
+    );
   }
 }
 

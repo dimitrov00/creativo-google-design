@@ -19,10 +19,23 @@
    * orange, and is gone. Its solid face is the PRIMARY fill with the
    * on-primary ink: white 11px numerals on the solid accent were 3.04:1.
    *
-   * The other three tones keep their recipe on the tint: the tone carried
-   * 60% of the way toward the FOREGROUND, which darkens in light and
-   * lightens in dark by construction (4.80:1 at the worst). Their SOLID
-   * faces read the ink made for a tone fill — see the note above them. */
+   * The other three tones keep their recipe on the tint: the tone at
+   * `--sys-tone-ink-strength` (60%) and the rest the FOREGROUND, which
+   * darkens in light and lightens in dark by construction (4.71:1 at the
+   * worst on a bare ground: the red on an elevated card in dark). Their
+   * SOLID faces read the ink made for a tone fill — see the note above
+   * them.
+   *
+   * UNDER A PRESSABLE SURFACE'S WASH (owner, 2026-12-11: «Yes, capsules
+   * too») the word keeps less of its tone. The hover and press layer of a
+   * card, a row or a tile is painted over the capsule too, and in dark it
+   * lifts the wash far more than the word: the red read 3.75:1 on a
+   * hovered elevated card, 3.45 pressed. The strength is a token so that
+   * the shared grammar can re-point it while its surface wears the layer
+   * (modifiers.css, «The inks under the layer»): 35% in dark, 4.80:1 at
+   * the worst, and itself in light. Nothing here names a state or a
+   * theme, and the wash is not touched. highlighted-ink.spec.ts holds the
+   * numbers. */
   .ui-badge {
     --ui-badge-tint: var(--sys-color-surface-secondary);
     --ui-badge-ink: var(--sys-color-foreground);
@@ -83,7 +96,12 @@
        band as the amber, where white fails and a near-black clears,
        4.86:1 on the light green and 5.65:1 on the dark.
 
-     Neutral keeps foreground, being the one unsaturated tone. */
+     Neutral keeps foreground, being the one unsaturated tone.
+
+     These three pairs have little to spare, and a pressable surface's
+     hover and press layer would wash them under the floor. The shared
+     grammar (modifiers.css) stands such a capsule one level above the
+     layer, so this sheet stays as it is: no state, no surface, no theme. */
   .ui-badge[data-tone='success'] {
     --ui-badge-tint: color-mix(
       in srgb,
@@ -92,7 +110,7 @@
     );
     --ui-badge-ink: color-mix(
       in srgb,
-      var(--sys-color-success) 60%,
+      var(--sys-color-success) var(--sys-tone-ink-strength),
       var(--sys-color-foreground)
     );
     --ui-badge-solid: var(--sys-color-success);
@@ -106,7 +124,7 @@
     );
     --ui-badge-ink: color-mix(
       in srgb,
-      var(--sys-color-warning) 60%,
+      var(--sys-color-warning) var(--sys-tone-ink-strength),
       var(--sys-color-foreground)
     );
     --ui-badge-solid: var(--sys-color-warning);
@@ -120,7 +138,7 @@
     );
     --ui-badge-ink: color-mix(
       in srgb,
-      var(--sys-color-destructive) 60%,
+      var(--sys-color-destructive) var(--sys-tone-ink-strength),
       var(--sys-color-foreground)
     );
     --ui-badge-solid: var(--sys-color-destructive);

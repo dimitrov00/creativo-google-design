@@ -226,6 +226,73 @@
   }
 
   /*
+   * THE FILL IS A FILL UNDER A QUIET LINE (owner, 2026-12-11: «Yes, menu
+   * rows»). A row here lies on the control fill over the popover's
+   * material, a lifted ground, and a quiet line on it (a choice's second
+   * line, the value under a filter's name, the figure at its trailing
+   * edge) was drawn in the secondary ink cut for a bare ground. In dark
+   * that read 4.20:1 with the popover over an elevated card, and under
+   * 4.5 over every ground but the page (4.65). So the line reads the
+   * secondary ink for a fill, as a chosen row's quiet line does
+   * (list-row.css): 6.72:1 at the least in dark, and 8.75 in light, where
+   * the plain ink held (5.19).
+   *
+   * ON THE ROWS THE FILL IS PAINTED ON: the two selectors of the control
+   * fill's rule above, so the ink goes where the fill goes. Consumers keep
+   * writing the ordinary `uiForegroundStyle="secondary"`. A status line's
+   * detail carries no stamp, and the second rule names it. Under the hover
+   * and press layer the shared grammar steps this ink as it does on every
+   * surface (modifiers.css): 6.70 hovered and 6.00 pressed at the least.
+   *
+   * NOT ON A DISABLED ROW, behind the gate the grammar paints its layer
+   * behind. A disabled command is drawn whole in the plain secondary ink
+   * at the disabled opacity (menu.css), and a second line lifted to this
+   * ink would stand out over its own label.
+   *
+   * highlighted-ink.spec.ts holds the numbers in both themes.
+   */
+  [data-popover-surface]
+    .ui-list-group
+    > .ui-list-row:not([data-selected]):not(
+      :disabled,
+      [aria-disabled='true'],
+      [data-disabled]
+    )
+    [data-foreground-style='secondary'][data-foreground-style],
+  [data-popover-surface]
+    .ui-list-group
+    > :not(.ui-list-row)
+    > .ui-list-row:not([data-selected]):not(
+      :disabled,
+      [aria-disabled='true'],
+      [data-disabled]
+    )
+    [data-foreground-style='secondary'][data-foreground-style] {
+    color: var(--sys-color-secondary-label-on-fill);
+  }
+  [data-popover-surface]
+    .ui-list-group
+    > .ui-list-row:not([data-selected]):not(
+      :disabled,
+      [aria-disabled='true'],
+      [data-disabled]
+    )
+    .ui-status-indicator
+    > [uidetail],
+  [data-popover-surface]
+    .ui-list-group
+    > :not(.ui-list-row)
+    > .ui-list-row:not([data-selected]):not(
+      :disabled,
+      [aria-disabled='true'],
+      [data-disabled]
+    )
+    .ui-status-indicator
+    > [uidetail] {
+    color: var(--sys-color-secondary-label-on-fill);
+  }
+
+  /*
    * A PICKER's two columns, held open by the MENU rather than by each
    * consumer's stylesheet.
    *

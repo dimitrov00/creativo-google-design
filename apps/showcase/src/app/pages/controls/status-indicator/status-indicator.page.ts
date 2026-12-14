@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { UiStack } from '@creativo/ui/layout';
 import { UiTextDirective } from '@creativo/ui/modifiers';
 import {
@@ -11,6 +11,7 @@ import {
   type ScAnatomyMeasure,
   type ScAnatomyPart,
 } from '@showcase/shared/anatomy';
+import { ScCaption } from '@showcase/shared/caption';
 import { ScDemo } from '@showcase/shared/demo';
 import { ScFigure, ScFigures } from '@showcase/shared/figure';
 import { ScPage } from '@showcase/shared/page';
@@ -22,6 +23,7 @@ import { ScSection } from '@showcase/shared/section';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ScAnatomy,
+    ScCaption,
     ScDemo,
     ScFigure,
     ScFigures,
@@ -60,4 +62,6 @@ export class StatusIndicatorPage {
   protected readonly anatomyMeasures: readonly ScAnatomyMeasure[] = [
     { target: '.ui-status-indicator__dot', axis: 'block' },
   ];
+  /** The chosen-row demo's shop: one row of the three wears the tint. */
+  protected readonly shop = signal<'center' | 'lozenets' | 'mladost'>('center');
 }

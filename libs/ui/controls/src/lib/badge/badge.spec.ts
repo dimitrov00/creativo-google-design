@@ -178,11 +178,16 @@ describe('badge.css', () => {
     expect(css).not.toContain('--sys-color-accent-label');
   });
 
-  it('keeps the other three tones on their own ink recipe', () => {
+  it('keeps the other three tones on their own ink recipe, the tone at the one strength token, still 60% — pixel-identical at rest', () => {
+    // The strength is a token so the shared hover/press grammar can lower
+    // it while a capsule's surface wears the layer (owner, 2026-12-11:
+    // «Yes, capsules too»; highlighted-ink.spec.ts holds the numbers).
+    expect(tokens).toContain('--sys-tone-ink-strength: 60%;');
+    expect(css).not.toMatch(/\b60%/);
     for (const tone of ['success', 'warning', 'destructive']) {
       const face = rule(`.ui-badge[data-tone='${tone}']`);
       expect(face.get('--ui-badge-ink')).toBe(
-        `color-mix(in srgb, var(--sys-color-${tone}) 60%, var(--sys-color-foreground))`,
+        `color-mix(in srgb, var(--sys-color-${tone}) var(--sys-tone-ink-strength), var(--sys-color-foreground))`,
       );
       expect(face.get('--ui-badge-solid')).toBe(`var(--sys-color-${tone})`);
     }

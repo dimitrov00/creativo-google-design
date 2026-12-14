@@ -9,8 +9,10 @@ import { UiBadge, UiMediaCard } from '@creativo/ui/controls';
 import { UiFlow, UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
+  UiFrameDirective,
   UiTextDirective,
 } from '@creativo/ui/modifiers';
+import { UiListGroup, UiListRow } from '@creativo/ui/patterns';
 import { UiIcon, type UiIconName } from '@creativo/ui/icons';
 import { ScDemo } from '@showcase/shared/demo';
 import { ScDoDont } from '@showcase/shared/do-dont';
@@ -48,6 +50,9 @@ interface BadgeSample {
     UiBadge,
     UiFlow,
     UiForegroundStyleDirective,
+    UiFrameDirective,
+    UiListGroup,
+    UiListRow,
     UiMediaCard,
     UiStack,
     UiTextDirective,
@@ -100,6 +105,35 @@ export class BadgePage {
 
   /** The photo rail's dates: a short and a longer label, each capsule its own width. */
   protected readonly photoDates: readonly string[] = ['7.08', '11.07'];
+
+  /**
+   * A status capsule trailing in a pressable row, as a list of bookings or
+   * courses draws it: the three tones whose word steps under the row's
+   * hover and press layer.
+   */
+  protected readonly statusRows: readonly {
+    readonly title: string;
+    readonly tone: UiBadgeTone;
+    readonly label: string;
+  }[] = [
+    { title: 'Haircut', tone: 'success', label: 'Confirmed' },
+    { title: 'Beard shaping', tone: 'warning', label: 'Pending' },
+    { title: 'Haircut and beard', tone: 'destructive', label: 'Cancelled' },
+  ];
+
+  /**
+   * Bookings counted by state, as a filter list draws them: the three
+   * tones whose solid capsule stands above the row's hover and press layer.
+   */
+  protected readonly statusCounts: readonly {
+    readonly title: string;
+    readonly tone: UiBadgeTone;
+    readonly count: number;
+  }[] = [
+    { title: 'Confirmed', tone: 'success', count: 12 },
+    { title: 'Pending', tone: 'warning', count: 3 },
+    { title: 'Cancelled', tone: 'destructive', count: 1 },
+  ];
 
   /** The glyph grammar across tones and both size tiers. */
   protected readonly glyphs: readonly {

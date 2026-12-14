@@ -228,6 +228,17 @@
        literals, so a migrated badge is pixel-identical. */
     --sys-alpha-tint: 14%;
 
+    /* ── Tone ink — the ONE share of its tone that a status capsule's
+       WORDS keep on that wash: the tone at this strength, and the rest
+       the primary ink, so the word darkens in light and lightens in dark
+       by construction. Promoted from badge.css's three 60% literals, so
+       a capsule at rest is pixel-identical. At rest it is the same in
+       both themes; what it reads under the hover and press layer is the
+       theme's to say (`-highlighted`, in theme-light.css and
+       theme-dark.css), and the shared grammar re-points it there
+       (modifiers.css, «The inks under the layer»). */
+    --sys-tone-ink-strength: 60%;
+
     /* ── Interaction states (SwiftUI parity: .hoverEffect(.highlight)) ──
        One state-layer grammar for every interactive surface: hover/press
        fills mix currentColor at the theme's alpha ladder; press scales are

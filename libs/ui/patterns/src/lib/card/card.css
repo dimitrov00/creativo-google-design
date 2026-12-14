@@ -50,16 +50,34 @@
   }
 
   /* The press's state layer and scale come from the shared
-     [data-interactive] grammar (libs/ui/modifiers modifiers.css); the card
-     adds its elevation lift. A lifting card (`plain`, `elevated`) hovers by
-     its lift alone and keeps the shared wash for press (owner, 2026-12-02);
-     rows, tiles and muted or accent cards keep the wash. */
+     [data-interactive] grammar (libs/ui/modifiers modifiers.css). What a
+     LIFTING card (`plain`, `elevated`) adds to it is the THEME's to say,
+     through the three interactive-card tokens of the theme files; this
+     sheet names no theme.
+
+     LIGHT: the card rests on the raised shadow and lifts to the overlay
+     one. It hovers by its lift alone and keeps the shared wash for press
+     (owner, 2026-12-02).
+
+     DARK: no shadow, in any state. Hover and press are the state layer's
+     two alphas, as on a row (owner, 2026-12-11): the two elevation tokens
+     are `none` there and the hover wash is the shared one.
+
+     Rows, tiles and muted or accent cards keep the wash in both themes. */
   .ui-card[data-interactive] {
     transition:
       box-shadow var(--sys-motion-duration-regular)
         var(--sys-motion-ease-standard),
       transform var(--sys-motion-duration-instant)
         var(--sys-motion-ease-standard);
+  }
+
+  /* AT REST a lifting card that can be pressed stands on the theme's
+     resting lift: the raised shadow every card has in light, nothing in
+     dark. Not gated on being live, as the answers below are: a disabled
+     card withholds its answer and stands as it stood. */
+  .ui-card[data-interactive]:not([data-tone='muted'], [data-tone='accent']) {
+    box-shadow: var(--sys-elevation-interactive);
   }
 
   /* The lift is an ELEVATION change, so it belongs only to tones that
@@ -69,8 +87,9 @@
      landed in (the services performer reads as a card in the grid and a
      list row in the list; they must feel identical). `accent` carries its
      ring in `box-shadow` too, so a lift would erase the ring rather than
-     add to it. Both keep the shared state layer and press scale — the
-     feedback is the hover grammar's, just without the raise. */
+     add to it (the ring is a stroke, not a shadow: it stays in dark).
+     Both keep the shared state layer and press scale — the feedback is
+     the hover grammar's, just without the raise. */
   @media (hover: hover) {
     .ui-card[data-interactive]:not(
         [data-tone='muted'],
@@ -78,33 +97,43 @@
         [data-disabled],
         [aria-disabled='true']
       ):hover {
-      box-shadow: var(--sys-elevation-overlay);
+      box-shadow: var(--sys-elevation-interactive-lifted);
     }
 
-    /* ONE hover signal, the lift (owner, 2026-12-02 — the hover review's
-       F1, option B): the shared grey wash greyed a white card while its
-       shadow raised it — "dimmed" and "closer" at once. A lifting card
-       drops the hover wash; the press keeps it (`:not(:active)`), so a
-       press still darkens and scales. Muted and accent cards don't lift,
-       so they keep the wash as their hover. */
+    /* ONE hover signal (owner, 2026-12-02 — the hover review's F1,
+       option B): the shared grey wash greyed a white card while its
+       shadow raised it — "dimmed" and "closer" at once. So where a card
+       lifts, in light, its hover wash is nothing; the press keeps the
+       wash (`:not(:active)`), so a press still darkens and scales. Where
+       nothing lifts, in dark, the token is the shared hover wash and the
+       wash is the one signal. Muted and accent cards never lift, so they
+       keep the wash as their hover in both themes. */
     .ui-card[data-interactive]:not(
         [data-tone='muted'],
         [data-tone='accent'],
         [data-disabled],
         [aria-disabled='true']
       ):hover:not(:active)::after {
-      background: transparent;
+      background: var(--sys-state-layer-hover-lifted);
     }
   }
   /* Same lift on :active, ungated — touch devices never hover, so a tap
      must show the raise itself, not just the shared press-scale/state-
-     layer from modifiers.css. */
+     layer from modifiers.css. In dark there is no raise to show: the
+     press is the shared layer at the press alpha, and the scale. */
   .ui-card[data-interactive]:not(
       [data-tone='muted'],
       [data-tone='accent'],
       [data-disabled],
       [aria-disabled='true']
     ):active {
-    box-shadow: var(--sys-elevation-overlay);
+    box-shadow: var(--sys-elevation-interactive-lifted);
   }
+
+  /* THE QUIET INKS UNDER THE WASH are the shared grammar's to step, for
+     a card as for a row or a tile (modifiers.css, «The quiet inks under
+     the layer»; 2026-12-11). Nothing is restated here: every tone wears
+     the layer, so every tone's quiet words take the theme's highlighted
+     inks while it shows. highlighted-ink.spec.ts holds the numbers on
+     each tone's fill. */
 }

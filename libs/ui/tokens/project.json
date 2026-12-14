@@ -67,6 +67,32 @@
         "{workspaceRoot}/apps/showcase/src/**/*.ts"
       ]
     },
+    "test-ci--src/lib/highlighted-ink.spec.ts": {
+      "inputs": [
+        "...",
+        "{workspaceRoot}/libs/ui/**/*.css",
+        "{workspaceRoot}/libs/ui/**/*.ts",
+        "{workspaceRoot}/libs/features/**/*.css",
+        "{workspaceRoot}/libs/features/**/*.ts",
+        "{workspaceRoot}/apps/web/src/**/*.css",
+        "{workspaceRoot}/apps/web/src/**/*.ts",
+        "{workspaceRoot}/apps/showcase/src/**/*.css",
+        "{workspaceRoot}/apps/showcase/src/**/*.ts"
+      ]
+    },
+    "test-ci--src/lib/interactive-card.spec.ts": {
+      "inputs": [
+        "...",
+        "{workspaceRoot}/libs/ui/**/*.css",
+        "{workspaceRoot}/libs/ui/**/*.ts",
+        "{workspaceRoot}/libs/features/**/*.css",
+        "{workspaceRoot}/libs/features/**/*.ts",
+        "{workspaceRoot}/apps/web/src/**/*.css",
+        "{workspaceRoot}/apps/web/src/**/*.ts",
+        "{workspaceRoot}/apps/showcase/src/**/*.css",
+        "{workspaceRoot}/apps/showcase/src/**/*.ts"
+      ]
+    },
     "test-ci--src/lib/tertiary-ink.spec.ts": {
       "inputs": [
         "...",
