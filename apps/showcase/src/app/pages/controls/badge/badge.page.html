@@ -202,4 +202,63 @@
       }
     </ui-flow>
   </sc-demo>
+
+  <sc-demo scTitle="In a pressable row">
+    <ng-container scAbout>
+      A capsule may state a status inside a surface that is pressed, as a list
+      of bookings or courses does. The row's hover and press layer is painted
+      over the capsule too. So while the layer shows, a green, amber or red
+      capsule's word keeps less of its tone and more of the primary ink in the
+      dark theme (<code>--sys-tone-ink-strength</code>, 60% at rest and 35%
+      under the layer), and keeps its contrast there. In the light theme nothing
+      changes. The capsule's wash stays as it is, and the capsule itself is
+      still never pressed.
+    </ng-container>
+    <ui-list-group uiFrame [uiFrameWidth]="'24rem'">
+      @for (row of statusRows; track row.title) {
+      <button uiListRow type="button" [uiInteractive]="true">
+        {{ row.title }}
+        <ui-stack
+          uiTrailing
+          uiAxis="horizontal"
+          uiAlignment="center"
+          uiSpacing="compact"
+        >
+          <span uiBadge [uiTone]="row.tone">{{ row.label }}</span>
+          <ui-icon uiName="nav.disclosure" aria-hidden="true" />
+        </ui-stack>
+      </button>
+      }
+    </ui-list-group>
+  </sc-demo>
+
+  <sc-demo scTitle="Solid, in a pressable row">
+    <ng-container scAbout>
+      A green, amber or red capsule at
+      <code>uiProminence="increased"</code> is a solid fill under an ink with
+      little contrast to spare, and the row's hover and press layer would wash
+      both. So it stands above the layer: hovered or pressed, the capsule reads
+      exactly as it does at rest, in both themes. The neutral and the accent
+      capsule stay under the layer, where they keep their contrast with room to
+      spare.
+    </ng-container>
+    <ui-list-group uiFrame [uiFrameWidth]="'24rem'">
+      @for (row of statusCounts; track row.title) {
+      <button uiListRow type="button" [uiInteractive]="true">
+        {{ row.title }}
+        <ui-stack
+          uiTrailing
+          uiAxis="horizontal"
+          uiAlignment="center"
+          uiSpacing="compact"
+        >
+          <span uiBadge [uiTone]="row.tone" uiProminence="increased"
+            >{{ row.count }}</span
+          >
+          <ui-icon uiName="nav.disclosure" aria-hidden="true" />
+        </ui-stack>
+      </button>
+      }
+    </ui-list-group>
+  </sc-demo>
 </sc-page>

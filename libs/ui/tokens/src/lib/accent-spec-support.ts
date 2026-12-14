@@ -1,9 +1,10 @@
 /**
  * THE READERS BEHIND THE ACCENT SPECS (`accent-rule.spec.ts`,
- * `accent-label.spec.ts`), THE CORNER SPEC (`corner-shape.spec.ts`) AND THE
- * TERTIARY INK SPEC (`tertiary-ink.spec.ts`). Test support only: it reads
- * the repository with `node:fs`, so it is NOT exported from the library's
- * index.
+ * `accent-label.spec.ts`), THE CORNER SPEC (`corner-shape.spec.ts`), THE
+ * TERTIARY INK SPEC (`tertiary-ink.spec.ts`), THE INTERACTIVE CARD SPEC
+ * (`interactive-card.spec.ts`) AND THE HIGHLIGHTED INK SPEC
+ * (`highlighted-ink.spec.ts`). Test support only: it reads the repository
+ * with `node:fs`, so it is NOT exported from the library's index.
  *
  * Everything is read from where it is written: a token from the theme
  * files, a wash from the rule that paints it, a rule from its stylesheet
@@ -171,17 +172,31 @@ function splitArguments(list: string): string[] {
   return parts;
 }
 
+/**
+ * The token a bare `var()` names, or `undefined` for any other value.
+ * Prettier breaks a long alias after `var(`, and a token's value is kept
+ * with its whitespace folded, so the name may stand between spaces:
+ * `var( --sys-color-secondary-label-on-fill )`.
+ */
+export function aliasOf(value: string): string | undefined {
+  return /^var\(\s*(--[\w-]+)\s*\)$/.exec(value.trim())?.[1];
+}
+
 export function lookup(name: string, tokens: Map<string, string>): string {
   const value = tokens.get(name);
   if (value === undefined) throw new Error(`${name} is not declared`);
   return value;
 }
 
-/** `14%`, or a `var()` that resolves to one, as a 0–1 share. */
+/**
+ * `14%`, or a `var()` that resolves to one, as a 0–1 share. An alias of an
+ * alias is followed to its literal: in light a capsule's highlighted
+ * strength is `var(--sys-tone-ink-strength)`.
+ */
 export function percentage(value: string, tokens: Map<string, string>): number {
-  const alias = /^var\((--[\w-]+)\)$/.exec(value.trim());
-  const literal = alias ? lookup(alias[1] as string, tokens) : value;
-  const share = Number(/^([\d.]+)%$/.exec(literal.trim())?.[1]) / 100;
+  const alias = aliasOf(value);
+  if (alias !== undefined) return percentage(lookup(alias, tokens), tokens);
+  const share = Number(/^([\d.]+)%$/.exec(value.trim())?.[1]) / 100;
   if (!Number.isFinite(share)) throw new Error(`not a percentage: ${value}`);
   return share;
 }
@@ -211,8 +226,8 @@ export function paint(value: string, tokens: Map<string, string>): Paint {
   const v = value.trim();
   if (v === 'transparent') return { rgb: [0, 0, 0], alpha: 0 };
   if (v.startsWith('#')) return { rgb: parseHex(v), alpha: 1 };
-  const alias = /^var\((--[\w-]+)\)$/.exec(v);
-  if (alias) return paint(lookup(alias[1] as string, tokens), tokens);
+  const alias = aliasOf(v);
+  if (alias !== undefined) return paint(lookup(alias, tokens), tokens);
   const mix = /^color-mix\(\s*in srgb\s*,\s*([\s\S]*)\)$/.exec(v);
   if (mix) {
     const [first, second] = splitArguments(mix[1] as string);

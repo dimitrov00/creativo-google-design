@@ -239,10 +239,12 @@
      ≙ SwiftUI .hoverEffect(.highlight): THE one hover/press grammar for
      cards/rows/tiles — a state-layer overlay filling with currentColor at
      the theme alpha ladder. Surfaces never invent their own hover
-     treatments; ui-button/ui-chip carry per-variant tiers instead. A
-     lifting card (ui-card `plain`, `elevated`) hovers by its lift alone and
-     keeps this wash for press (owner, 2026-12-02); rows, tiles and muted or
-     accent cards keep the wash. */
+     treatments; ui-button/ui-chip carry per-variant tiers instead. In light
+     a lifting card (ui-card `plain`, `elevated`) hovers by its lift alone
+     and keeps this wash for press (owner, 2026-12-02); in dark it carries
+     no shadow and this wash is its hover as well (owner, 2026-12-11; the
+     theme files decide, card.css). Rows, tiles and muted or accent cards
+     keep the wash in both themes. */
   /* The press scale below eases on the fast tier, in and out, instead of
      snapping (2026-12-02, review F2): rows scaled in one frame while the
      card beside them eased. Zero specificity, so any element's own
@@ -330,6 +332,159 @@
       ):active {
       transform: none;
     }
+  }
+
+  /* THE INKS UNDER THE LAYER (2026-12-11; ≙ UIKit's
+     `highlightedTextColor`, the ink a label takes while its cell is
+     highlighted). The layer above is painted over the surface's words as
+     well as over its fill. On a dark ground that lifts the fill far more
+     than the ink, and a quiet word fell under the 4.5:1 Apple's
+     guidelines and WCAG ask of text: 3.80:1 on a hovered list segment,
+     3.70 on an elevated card, 3.43 pressed. So while a surface wears the
+     layer its three quiet inks take the value the THEME gives a
+     highlighted label: the next rung in dark, themselves in light, where
+     they hold the floor as they are (theme-dark.css, theme-light.css).
+
+     ONE RULE FOR EVERY SURFACE, here where the layer is painted (owner,
+     2026-12-11: a card first, then «Yes, rows and tiles»), on the layer's
+     own two selectors and behind its own gates, so the inks step when
+     the wash shows and not otherwise. No card, row or tile restates it.
+
+     Re-pointed as tokens, not as `color`, so everything the surface holds
+     reads the stepped ink through the token it already names: a row's
+     trailing detail and a medal's caption (the secondary ink), the
+     secondary and tertiary stamps, a chosen row's quiet line and a
+     choice tile's detail (the ink of a word on a fill). A token's value
+     is settled on <html>, so a surface inside another steps once, not
+     twice.
+
+     A STATUS CAPSULE STEPS WITH THEM (owner, 2026-12-11: «Yes, capsules
+     too»). A green, an amber and a red capsule mix their own ink from
+     the tone, so no ink token reaches them: a red one read 3.75:1 on a
+     hovered elevated card in dark. What the capsule reads instead is how
+     much of its tone the word keeps, `--sys-tone-ink-strength`, and that
+     is re-pointed here with the inks: less of the tone in dark, the same
+     in light. The capsule's wash is not touched.
+
+     A TONE WORD STEPS TOO (owner, 2026-12-11: «Yes, tone words too»). A
+     word drawn straight in a tone's ink reads one of the three `-label`
+     inks: a destructive row, the green, amber and red stamps above, a
+     status indicator. In dark a green one read 3.61:1 on a pressed
+     elevated card, and a destructive row 4.36 under a layer mixed from
+     its own red. The three inks are re-pointed here with the quiet ones,
+     each to the twin its theme names: the label with less of its tone in
+     dark, itself in light. A row that is itself in the destructive ink
+     takes the twin on its own element, so its layer is mixed from the
+     stepped ink as well.
+
+     ON A CHOSEN ROW THE TWIN IS THE ONE FOR A FILL (owner, 2026-12-11:
+     «Yes, tone words»). The selection wash is a fill, and a tone word on
+     it reads its tone's ink for a fill: the chosen row re-points each of
+     the three inks, and each highlighted twin, to the theme's ones for a
+     fill (list-row.css). Nothing changes here. This rule still does the
+     stepping, through the names it always read, and it outranks the
+     row's rule while the layer is painted: a state and its gate over a
+     class and an attribute.
+
+     highlighted-ink.spec.ts holds the numbers on every ground in both
+     themes. */
+  @media (hover: hover) {
+    [data-interactive]:not(
+        :disabled,
+        [aria-disabled='true'],
+        [data-disabled]
+      ):hover {
+      --sys-color-secondary-label: var(--sys-color-secondary-label-highlighted);
+      --sys-color-tertiary-label: var(--sys-color-tertiary-label-highlighted);
+      --sys-color-secondary-label-on-fill: var(
+        --sys-color-secondary-label-on-fill-highlighted
+      );
+      --sys-tone-ink-strength: var(--sys-tone-ink-strength-highlighted);
+      --sys-color-destructive-label: var(
+        --sys-color-destructive-label-highlighted
+      );
+      --sys-color-success-label: var(--sys-color-success-label-highlighted);
+      --sys-color-warning-label: var(--sys-color-warning-label-highlighted);
+    }
+  }
+  /* The same on :active, ungated: a tap never hovers. A second rule on
+     the press scale's selector, after it, and no property is shared. */
+  [data-interactive]:not(
+      :disabled,
+      [aria-disabled='true'],
+      [data-disabled]
+    ):active {
+    --sys-color-secondary-label: var(--sys-color-secondary-label-highlighted);
+    --sys-color-tertiary-label: var(--sys-color-tertiary-label-highlighted);
+    --sys-color-secondary-label-on-fill: var(
+      --sys-color-secondary-label-on-fill-highlighted
+    );
+    --sys-tone-ink-strength: var(--sys-tone-ink-strength-highlighted);
+    --sys-color-destructive-label: var(
+      --sys-color-destructive-label-highlighted
+    );
+    --sys-color-success-label: var(--sys-color-success-label-highlighted);
+    --sys-color-warning-label: var(--sys-color-warning-label-highlighted);
+  }
+
+  /* A SOLID TONE CAPSULE STANDS ABOVE THE LAYER (owner, 2026-12-11: «Yes,
+     solid capsules»). A green, an amber or a red capsule at
+     `uiProminence="increased"` is a saturated fill under an ink with
+     little to spare: 4.86:1 at the least, the light green. The layer is
+     painted over both and draws them together. In dark the red read
+     4.28:1 hovered and 4.04 pressed, and the green 4.23 pressed; in light
+     the green read 4.38 and 4.20, the amber 4.46 and 4.28. An ink cannot
+     win that back: on the dark red it is already white, and on the light
+     green and amber already black. So the capsule is not washed. It takes
+     one level over the layer (≙ UIKit, where a cell's highlight is drawn
+     behind its content) and reads as it does at rest, in every state.
+
+     THE LEVEL IS THE SURFACE'S OWN BUSINESS, as a count on a quick
+     action's disc is the disc's (quick-actions.css: «above the state
+     layer so a hover never tints it») and a focused row's is the list
+     group's (list-group.css): a surface that holds such a capsule is its
+     own stacking context, so `1` orders the capsule over the layer and
+     nowhere else. Without it the capsule would also stand level with
+     whatever on the page sits at 1. A pinned section heading does, and a
+     row scrolled under it would show its capsule through the band.
+
+     On no state and behind no gate: the layer fades out after the pointer
+     leaves, and a capsule that stepped back at once would be washed for
+     the length of the fade. Zero specificity on the capsule, so one that
+     something else has placed keeps its own `position` and takes only
+     the level.
+
+     TWO LIMITS. A wrapper between the capsule and its surface that is a
+     stacking context of its own keeps the capsule under the layer. And
+     where one pressable surface stands inside another, the capsule stands
+     over its own surface's layer; the outer surface's still crosses it.
+
+     The neutral and the accent capsule stay under the layer. Their solid
+     faces are the surface grey and the primary fill, the layer's own
+     family, and keep 6.71:1 and 11.14:1 under it at the least (the
+     neutral one's least is on a muted card, where its face is the control
+     fill; elsewhere 8.30). A neutral capsule lifted would stand out of
+     the ground it is meant to sit in. highlighted-ink.spec.ts holds the
+     numbers. */
+  [data-interactive]:has(
+    .ui-badge[data-prominence='increased']:is(
+        [data-tone='success'],
+        [data-tone='warning'],
+        [data-tone='destructive']
+      )
+  ) {
+    isolation: isolate;
+  }
+  :where(
+    [data-interactive]
+      .ui-badge[data-prominence='increased']:is(
+        [data-tone='success'],
+        [data-tone='warning'],
+        [data-tone='destructive']
+      )
+  ) {
+    position: relative;
+    z-index: 1;
   }
 
   /* ── Inline link (uiLink → data-link) ──

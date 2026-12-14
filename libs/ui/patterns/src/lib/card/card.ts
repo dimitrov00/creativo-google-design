@@ -36,9 +36,18 @@ export type UiCardTone = 'plain' | 'accent' | 'muted' | 'elevated';
  * native semantics, zero ARIA hand-rolling. Use the button form when the
  * card opens something in place (a sheet destination) rather than
  * navigating to a URL. Pair either with `[uiInteractive]="true"` for the
- * shared press feedback. A lifting card (`plain`, `elevated`) hovers by its
- * lift alone and keeps the shared wash for press (owner, 2026-12-02); rows,
- * tiles and muted or accent cards keep the wash.
+ * shared press feedback. In light a lifting card (`plain`, `elevated`)
+ * hovers by its lift alone and keeps the shared wash for press (owner,
+ * 2026-12-02). In dark an interactive card carries no shadow in any state:
+ * hover and press are the state layer's two alphas (owner, 2026-12-11).
+ * The theme decides, through `--sys-elevation-interactive`,
+ * `--sys-elevation-interactive-lifted` and
+ * `--sys-state-layer-hover-lifted`. Rows, tiles and muted or accent cards
+ * keep the wash in both themes. While the wash is on, the shared grammar
+ * (`uiInteractive`) steps the card's quiet inks to the theme's highlighted
+ * ones (≙ UIKit's `highlightedTextColor`): a rung up in dark, where the
+ * wash would take a quiet word under 4.5:1, and themselves in light. A
+ * row and a tile get the same.
  *
  * Neither form may contain further interactive content — nesting a control
  * inside a button is invalid HTML; reach for `ui-card` plus your own

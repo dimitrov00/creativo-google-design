@@ -120,10 +120,12 @@
     <ng-container scAbout>
       The shop list stacks the line under each shop's name in a
       <code>ui-list-row</code>: the name is the headline and the status is the
-      footnote under it.
+      footnote under it. The shop list's row wears the shared hover and press
+      layer, as these do. While it shows, the status word keeps less of its tone
+      in the dark theme, so it keeps its contrast under the layer.
     </ng-container>
     <ui-list-group class="status-indicator__column">
-      <ui-list-row>
+      <ui-list-row [uiInteractive]="true">
         <ui-stack uiSpacing="tight" uiAlignment="leading">
           <h3 uiText uiFont="headline">Creativo · Center</h3>
           <ui-status-indicator uiTone="success">
@@ -132,7 +134,7 @@
           </ui-status-indicator>
         </ui-stack>
       </ui-list-row>
-      <ui-list-row>
+      <ui-list-row [uiInteractive]="true">
         <ui-stack uiSpacing="tight" uiAlignment="leading">
           <h3 uiText uiFont="headline">Creativo · Mladost</h3>
           <ui-status-indicator uiTone="destructive">
@@ -142,5 +144,75 @@
         </ui-stack>
       </ui-list-row>
     </ui-list-group>
+  </sc-demo>
+
+  <sc-demo scTitle="In a chosen row">
+    <ng-container scAbout>
+      A chosen row's tint is a fill under its words, so the row gives the status
+      word its tone's ink for a fill and the detail the secondary ink for one.
+      Each keeps more of the primary ink, in both themes, at rest and under the
+      hover and press layer. The line still writes <code>uiTone</code> and
+      <code>uiDetail</code> and nothing else. Pick a shop to see each tone on
+      the tint.
+    </ng-container>
+    <ui-stack uiSpacing="tight">
+      <ul uiListGroup aria-label="Shops" class="status-indicator__column">
+        <li>
+          <button
+            uiListRow
+            type="button"
+            [uiInteractive]="true"
+            [uiSelected]="shop() === 'center'"
+            [attr.aria-pressed]="shop() === 'center'"
+            (click)="shop.set('center')"
+          >
+            <ui-stack uiSpacing="tight" uiAlignment="leading">
+              <span uiText uiFont="headline">Creativo · Center</span>
+              <ui-status-indicator uiTone="success">
+                Open now
+                <span uiDetail>Closes at 20:00</span>
+              </ui-status-indicator>
+            </ui-stack>
+          </button>
+        </li>
+        <li>
+          <button
+            uiListRow
+            type="button"
+            [uiInteractive]="true"
+            [uiSelected]="shop() === 'lozenets'"
+            [attr.aria-pressed]="shop() === 'lozenets'"
+            (click)="shop.set('lozenets')"
+          >
+            <ui-stack uiSpacing="tight" uiAlignment="leading">
+              <span uiText uiFont="headline">Creativo · Lozenets</span>
+              <ui-status-indicator uiTone="warning">
+                Open now
+                <span uiDetail>Closes soon · 20:00</span>
+              </ui-status-indicator>
+            </ui-stack>
+          </button>
+        </li>
+        <li>
+          <button
+            uiListRow
+            type="button"
+            [uiInteractive]="true"
+            [uiSelected]="shop() === 'mladost'"
+            [attr.aria-pressed]="shop() === 'mladost'"
+            (click)="shop.set('mladost')"
+          >
+            <ui-stack uiSpacing="tight" uiAlignment="leading">
+              <span uiText uiFont="headline">Creativo · Mladost</span>
+              <ui-status-indicator uiTone="destructive">
+                Closed now
+                <span uiDetail>Opens at 09:00</span>
+              </ui-status-indicator>
+            </ui-stack>
+          </button>
+        </li>
+      </ul>
+      <p scCaption scLive>uiSelected · {{ shop() }}</p>
+    </ui-stack>
   </sc-demo>
 </sc-page>

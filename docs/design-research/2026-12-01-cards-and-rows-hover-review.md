@@ -96,6 +96,15 @@ lifting cards (`plain`, `elevated`) with `:hover:not(:active)::after`, so the
 press still greys and scales. Muted and accent cards keep the wash, since
 they never lift.
 
+**Dark, decided 2026-12-11.** This review looked at light mode only, and
+option B reached dark unchanged: there the lift is a black shadow on a dark
+ground, and with the wash dropped a hovered card's fill did not change. The
+owner ruled that in dark an interactive card carries no shadow and says hover
+and press with the state layer's two alphas. Option B is the light theme's
+answer; the theme files decide between the two
+([decisions.md](./decisions.md), «In dark an interactive card has no
+shadow»).
+
 ![Card hover before and after option B](assets/2026-12-02-hover-review/f1-card-hover-before-after.jpg)
 
 **Evidence.** Hovering a `plain` interactive card (showcase «Всички

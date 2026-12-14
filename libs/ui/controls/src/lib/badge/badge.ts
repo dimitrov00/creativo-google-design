@@ -47,6 +47,18 @@ export type UiBadgeProminence = 'decreased' | 'standard' | 'increased';
  * Two or more static capsules form a `ui-flow` list; a single badge stands
  * alone.
  *
+ * Inside a pressable surface (a row, a card, a tile with `uiInteractive`)
+ * the surface's hover and press layer is painted over the capsule too. So
+ * while it shows, a green, amber or red tinted capsule's word keeps less
+ * of its tone and more of the primary ink (`--sys-tone-ink-strength`,
+ * 60% at rest; 35% under the layer in dark, where it would otherwise fall
+ * under 4.5:1; the same in light). A SOLID green, amber or red capsule
+ * (`increased`) has no ink left to step: it stands one level above the
+ * layer and reads as it does at rest, in both themes, and the neutral
+ * and the accent one stay under it, where they hold their contrast. The
+ * shared grammar does both (modifiers.css); the capsule names no state
+ * and takes no input for it.
+ *
  * @uiPurpose A small static capsule that states a status, tier or count; it is
  *   never pressed.
  * @uiSwiftUI none

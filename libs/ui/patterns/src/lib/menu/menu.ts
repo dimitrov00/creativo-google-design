@@ -86,7 +86,10 @@ export class UiMenuTrigger {
  * Space on a focused item that is neither a button nor a link clicks it.
  * Inside a `listbox` menu it is an `option` (a `button` still, out of the
  * tab order, that a press never focuses): `uiSelected` marks the one the
- * field holds (`aria-selected`), and that one is lit.
+ * field holds (`aria-selected`), and that one is lit. A command (no
+ * `uiListRow`) paints its hover, its lit and its pressed layer as its own
+ * background, behind its words, and while it does a quiet word on it
+ * reads the secondary ink's highlighted twin (owner, 2026-12-11).
  *
  * @uiPartOf ui-menu
  * @uiPurpose One action of the menu, on a button, a link or a file-picker

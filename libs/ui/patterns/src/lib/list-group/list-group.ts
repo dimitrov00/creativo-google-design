@@ -31,6 +31,11 @@ import {
  *   grey (`--sys-color-surface-secondary`) on a page, and the glass fill
  *   (`--sys-color-fill`) on a popover. A prominent row is a call to action,
  *   never a pick, so it has none.
+ * - On a popover a row is a fill, and its quiet line reads the secondary
+ *   ink for a fill: the secondary stamp and a status line's detail, on
+ *   the rows the fill is painted on, never a disabled one (owner,
+ *   2026-12-11). Consumers write the ordinary
+ *   `uiForegroundStyle="secondary"`.
  * - `ul[uiListGroup]` keeps semantic-list groups (`li[uiListRow]` rows)
  *   real lists for AT counts, same recipe.
  * ```html

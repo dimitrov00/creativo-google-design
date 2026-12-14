@@ -70,9 +70,16 @@ export const FOUNDATIONS: readonly Foundation[] = [
         preview: 'value',
       },
       {
+        title: 'Tone ink',
+        about:
+          'How much of its tone the word of a green, amber or red status capsule keeps on its wash; the rest is the primary ink. `-highlighted` is the share while a pressable surface around the capsule is hovered or pressed: less of the tone in dark, where the layer would take the word under 4.5:1, and the same in light.',
+        group: 'tone',
+        preview: 'value',
+      },
+      {
         title: 'State layers',
         about:
-          'Hover and press are an overlay of `currentColor` at these strengths, on every pressable surface.',
+          'Hover and press are an overlay of `currentColor` at these strengths, on every pressable surface. `-hover-lifted` is the hover of a card that lifts: nothing in light, where the lift says it, and the shared hover in dark, where nothing lifts.',
         group: 'state',
         preview: 'value',
       },
@@ -233,7 +240,8 @@ export const FOUNDATIONS: readonly Foundation[] = [
       },
       {
         title: 'Elevation',
-        about: 'The shadows that lift a surface off the page.',
+        about:
+          'The shadows that lift a surface off the page. The two `interactive` tokens are an interactive card’s, at rest and lifted: none in the dark theme, where hover and press are a tint.',
         group: 'elevation',
         preview: 'shadow',
       },

@@ -152,6 +152,35 @@
     );
     border-radius: var(--control-radius-regular);
     corner-shape: var(--sys-corner-shape);
+    /* THE WASH IS A FILL FOR A TONE WORD TOO (owner, 2026-12-11: «Yes,
+       tone words»). A word drawn in a tone's ink (a status indicator, a
+       green, amber or red stamp, a row that is itself destructive) reads
+       one of the three `-label` inks, cut for a bare ground: on this wash
+       over a grouped segment a green one read 3.78:1 in dark, a red one
+       4.33. So the chosen row gives each ink the theme's twin for a fill
+       (theme-dark.css, theme-light.css).
+
+       Re-pointed as TOKENS on the row itself, so everything it holds
+       reads the ink through the token it already names, and no status
+       indicator, stamp or role is told about selection. The highlighted
+       twins are re-pointed with them: the shared grammar (modifiers.css)
+       gives a hovered or pressed surface each ink's twin, and on this
+       wash that twin is the one for a fill. The grammar's rule outranks
+       this one while its layer is painted, so the word steps then and
+       not otherwise. highlighted-ink.spec.ts holds the numbers on every
+       ground in both themes. */
+    --sys-color-destructive-label: var(--sys-color-destructive-label-on-fill);
+    --sys-color-destructive-label-highlighted: var(
+      --sys-color-destructive-label-on-fill-highlighted
+    );
+    --sys-color-success-label: var(--sys-color-success-label-on-fill);
+    --sys-color-success-label-highlighted: var(
+      --sys-color-success-label-on-fill-highlighted
+    );
+    --sys-color-warning-label: var(--sys-color-warning-label-on-fill);
+    --sys-color-warning-label-highlighted: var(
+      --sys-color-warning-label-on-fill-highlighted
+    );
   }
   /* The selector repeats the detail rule's own shape further down: without
      its two `:not()`s that rule outranked this one, and a chosen row's
@@ -168,6 +197,14 @@
      media card does. The doubled attribute clears the modifier's own. */
   .ui-list-row[data-selected]
     [data-foreground-style='secondary'][data-foreground-style] {
+    color: var(--sys-color-secondary-label-on-fill);
+  }
+  /* A status line's detail is a quiet line as well, and it carries no
+     stamp for the rule above to find. Its word reads the tone's ink for a
+     fill here (the tokens above), and beside it the detail in the plain
+     ink read 3.47:1 on the wash over a grouped segment in dark; in light
+     4.64 at rest and 4.33 pressed (2026-12-11). */
+  .ui-list-row[data-selected] .ui-status-indicator > [uidetail] {
     color: var(--sys-color-secondary-label-on-fill);
   }
 

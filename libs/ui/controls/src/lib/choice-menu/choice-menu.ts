@@ -51,14 +51,16 @@ export interface UiChoiceOption {
   readonly disabled?: boolean;
   /**
    * A figure the option carries — «1,40 €» on «5%» — drawn at the trailing
-   * edge in the secondary tone, never folded into the label (owner,
-   * 2026-09-10: «5% · 1,40 €» as one label read as confusing).
+   * edge in the quiet ink for a fill (a menu's row is one), never folded
+   * into the label (owner, 2026-09-10: «5% · 1,40 €» as one label read as
+   * confusing).
    */
   readonly detail?: string;
   /**
    * A second line under the label — what the option IS, where the word
    * alone would not say it («Код» · «Промо код или ваучер»; «Купон на
-   * клиента» · the coupon's name). Footnote, secondary ink, wraps.
+   * клиента» · the coupon's name). Footnote, in the quiet ink for a fill
+   * (a menu's row is one), wraps.
    */
   readonly description?: string;
   /** The row's `data-testid`, when a test needs to find this option. */

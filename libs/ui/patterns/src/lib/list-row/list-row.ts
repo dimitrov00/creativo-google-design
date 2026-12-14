@@ -35,7 +35,10 @@ export type UiListRowAlignment = 'leading' | 'center';
  * the destructive INK, never a fill: a red row is a row that reads red,
  * not a button pretending to be one. A row that has become its own
  * confirm (the block sheet's arm) stamps `data-armed` itself and weighs
- * more, so the second tap reads as the decision it is.
+ * more, so the second tap reads as the decision it is. Hovered or
+ * pressed, the shared grammar gives the ink its highlighted twin, so in
+ * dark the red keeps its contrast under the layer (modifiers.css). In a
+ * chosen row the ink and its twin are the ones for a fill (`uiSelected`).
  */
 export type UiListRowRole = 'destructive';
 
@@ -159,6 +162,15 @@ export class UiListRow {
    * - a static row (`ui-list-row`, `li[uiListRow]`) that is merely marked —
    *   "today" in a schedule: a `uiVisuallyHidden` phrase in the label, or
    *   `aria-current="date"`; a static row has no pressed or selected state.
+   *
+   * THE TINT IS A FILL under what the row holds, and the row gives its
+   * words the inks made for one: a quiet line
+   * (`uiForegroundStyle="secondary"`, a status line's detail) reads the
+   * secondary ink for a fill, and a word drawn in a tone's ink (a status
+   * indicator, a green, amber or red stamp, `uiRole="destructive"`) its
+   * tone's ink for a fill, at rest and under the hover and press layer.
+   * Consumers write the ordinary ink; the chosen row re-points it
+   * (list-row.css).
    */
   readonly uiSelected = input(false);
   /** The destructive exit's ink (the leading glyph inherits it). */

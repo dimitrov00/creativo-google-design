@@ -475,8 +475,59 @@ a segment of the group growing out of the edge.
   `--sys-state-layer-press`) and the surface press scale
   (`--sys-press-scale-surface`, 0.99); controls press at
   `--sys-press-scale-control` (0.97). `ui-button` and `ui-chip` carry their
-  own per-variant tiers, and a lifting `ui-card` (`plain`, `elevated`)
+  own per-variant tiers. In light a lifting `ui-card` (`plain`, `elevated`)
   hovers by its lift alone and keeps the wash for press (owner, 2026-12-02).
+  In dark an interactive card carries no shadow, at rest, hovered or
+  pressed: hover and press are the state layer's two alphas, as on a row
+  (owner, 2026-12-11). The theme files decide through
+  `--sys-elevation-interactive`, `--sys-elevation-interactive-lifted` and
+  `--sys-state-layer-hover-lifted`, and `card.css` names no theme
+  (`libs/ui/tokens/src/lib/interactive-card.spec.ts` holds both halves).
+  While the layer is on a surface (a card, a row, a tile) its quiet inks
+  read `--sys-color-secondary-label-highlighted`,
+  `--sys-color-tertiary-label-highlighted` and
+  `--sys-color-secondary-label-on-fill-highlighted`: each a rung up in
+  dark and itself in light, so its words keep their contrast under the
+  layer. A status capsule inside it steps too: the share of its tone its
+  word keeps, `--sys-tone-ink-strength`, reads
+  `--sys-tone-ink-strength-highlighted` (35% in dark, itself in light).
+  So does a word drawn in a tone's own ink (a destructive row, a status
+  word): `--sys-color-destructive-label`, `--sys-color-success-label`
+  and `--sys-color-warning-label` read their `-highlighted` twins (the
+  label at 70% in the foreground in dark, itself in light).
+  A solid green, amber or red capsule (`uiProminence="increased"`) has
+  no ink left to step, so it stands one level above the layer instead
+  (`z-index: 1`, inside a surface the grammar makes its own stacking
+  context) and reads as it does at rest, in both themes.
+  The grammar re-points the inks and sets that level in `modifiers.css`,
+  and no card, row, tile, capsule or indicator restates the rule (owner,
+  2026-12-11;
+  `docs/accessibility-conventions.md` § Contrast).
+  A tone word on a fill reads its tone's ink for a fill,
+  `--sys-color-destructive-label-on-fill`,
+  `--sys-color-success-label-on-fill` or
+  `--sys-color-warning-label-on-fill` (the label at 70% in the
+  foreground in dark, 95% in light), and under the layer that ink's
+  `-highlighted` twin (30% and 90%). Nothing names them but a chosen row:
+  the rule that paints its wash re-points the three inks and their
+  highlighted twins to them (`list-row.css`), so a status word or a
+  destructive row keeps writing the ink it always wrote. A feature that
+  paints its own fill under a tone word re-points the same six tokens on
+  the element that paints it.
+  A row of a list on a popover is a fill as well: its quiet line (the
+  secondary stamp, a status line's detail) reads
+  `--sys-color-secondary-label-on-fill` by two colour rules in
+  `list-group.css`, on the rows the fill is painted on and never on a
+  disabled one, so a consumer writes the ordinary
+  `uiForegroundStyle="secondary"` (owner, 2026-12-11).
+  A menu's command (`[uiMenuItem]` with no list row) is no surface of
+  the grammar's: it paints its layer as its own background, behind its
+  words. So the three rules in `menu.css` that paint it (hovered, the
+  option the field holds, pressed) re-point the three quiet inks to
+  their `-highlighted` twins, as the grammar does, and no tone ink: a
+  quiet word on a command (the «/» menu's shortcuts) writes the plain
+  `--sys-color-secondary-label` and steps with the layer (owner,
+  2026-12-11: «Yes, fix the hints»).
   A surface family may add one signature extra, built from design-system
   parts — the landing's explore pill, the work gallery's zoom — which
   follows «Mobile press parity»; nothing else invents a hover treatment.
