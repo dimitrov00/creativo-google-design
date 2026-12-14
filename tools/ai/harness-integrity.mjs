@@ -46,7 +46,7 @@ function scalar(raw, field) {
   }
   if (
     /^(?:true|false|null|[\d.]+)$/i.test(raw) ||
-    /^[\[\]{}&*!#]/.test(raw) ||
+    /^[[\]{}&*!#]/.test(raw) ||
     /:\s|\s#/.test(raw)
   ) {
     throw new Error(`${field} must be a YAML string`);

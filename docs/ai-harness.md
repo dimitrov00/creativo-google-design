@@ -115,7 +115,11 @@ pnpm nx run verify-tools:harness-check
 pnpm nx run verify-tools:harness-test
 pnpm nx run verify-tools:test
 pnpm nx run verify-tools:lint
+pnpm nx run script-tools:lint
 ```
+
+`script-tools:lint` owns `tools/ai`; `verify-tools:lint` owns its regression
+tests under `tools/verify`. Both are required when changing harness tooling.
 
 `pnpm ai:sync` delegates to the sync target; `pnpm ai:sync:check` delegates to the
 full integrity target. CI runs integrity and focused harness tests regardless of
