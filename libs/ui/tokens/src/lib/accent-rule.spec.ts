@@ -242,11 +242,18 @@ describe.each(THEMES)('3 · ink on the accent’s washes, %s theme', (theme) => 
     },
   );
 
+  // Each wash is read once, then crossed with every ground: reading one
+  // parses its stylesheet and the theme, and doing that once per ground
+  // made these tests the slowest in the file (over CI's 5 s limit when the
+  // tokens specs share a busy runner).
+  const sharesOf = (): number[] =>
+    Object.values(WASHES).map((rung) => rung(theme));
+
   it('with room to spare: the worst pairing is far over the floor, so a wash is free to be what looks right', () => {
     const worst = Math.min(
-      ...Object.values(WASHES).flatMap((rung) =>
+      ...sharesOf().flatMap((share) =>
         grounds.map(([, ground]) =>
-          contrastRatio(ink, composite(accent, rung(theme), ground)),
+          contrastRatio(ink, composite(accent, share, ground)),
         ),
       ),
     );
@@ -260,10 +267,10 @@ describe.each(THEMES)('3 · ink on the accent’s washes, %s theme', (theme) => 
 
   it('the accent itself fails as a word on its own washes: why the label is ink', () => {
     if (theme !== 'light') return;
-    for (const rung of Object.values(WASHES)) {
+    for (const share of sharesOf()) {
       for (const [, ground] of grounds) {
         expect(
-          contrastRatio(accent, composite(accent, rung(theme), ground)),
+          contrastRatio(accent, composite(accent, share, ground)),
         ).toBeLessThan(WCAG_AA_LARGE_TEXT);
       }
     }
