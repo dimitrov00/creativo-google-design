@@ -294,7 +294,8 @@ function describeElement(entry) {
     if (value !== null) written[name] = value.bound ? '(bound)' : value.value;
   }
   const spec = ELEMENT_CONTEXTS[entry.kind];
-  const inputs = spec === undefined ? null : elementInputsOf(entry.kind, entry.element);
+  const inputs =
+    spec === undefined ? null : elementInputsOf(entry.kind, entry.element);
   const looks =
     inputs === null
       ? null

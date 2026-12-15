@@ -405,9 +405,7 @@ export function loadContextModule(root, file) {
     module,
     exports: module.exports,
     require: (name) => {
-      throw new Error(
-        `${file} must import types only (it imported ${name})`,
-      );
+      throw new Error(`${file} must import types only (it imported ${name})`);
     },
   });
   modules.set(key, module.exports);
@@ -509,7 +507,10 @@ export const ELEMENT_CONTEXTS = Object.freeze({
     label: 'uiTextField',
     file: `${CONTROLS}/text-field/text-field.context.ts`,
     table: 'TEXT_FIELD_LOOKS',
-    inputs: { uiTextFieldStyle: 'textFieldStyle', uiControlSize: 'controlSize' },
+    inputs: {
+      uiTextFieldStyle: 'textFieldStyle',
+      uiControlSize: 'controlSize',
+    },
     unset: { textFieldStyle: 'automatic' },
     resolve: (m, inputs, environment, look) =>
       m.resolveTextFieldLook(inputs, environment, look),
