@@ -74,12 +74,14 @@
 
   /* A TAB: glyph over word, in ink, as iOS 26 draws an idle tab. The one
      accent marks the current tab's glyph, on the white thumb, where it
-     clears 3:1 (it does not on a grey fill in light). */
+     clears 3:1 (it does not on a grey fill in light). The word is written
+     before the glyph and its count (they read «Analytics 3»), so the column
+     runs upwards. */
   .ui-tab-bar__tab {
     position: relative;
     z-index: 1;
     display: flex;
-    flex-direction: column;
+    flex-direction: column-reverse;
     align-items: center;
     justify-content: center;
     gap: 0.125rem;

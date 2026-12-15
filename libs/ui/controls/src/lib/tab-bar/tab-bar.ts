@@ -28,7 +28,12 @@ import { UiBadge } from '../badge/badge';
 @Component({
   selector: 'a[uiTab], button[uiTab]',
   imports: [UiBadge, UiIcon],
+  // The word comes first and the count after it, as `uiButton` writes its
+  // own: what the tab draws then reads «Analytics 3», the start of a label
+  // that words the count («Analytics, 3 to decide», WCAG 2.5.3). The CSS
+  // stacks the glyph over the word all the same.
   template: `
+    <span class="ui-tab-bar__word"><ng-content /></span>
     <span class="ui-tab-bar__glyph">
       <ui-icon [uiName]="uiIcon()" uiScale="large" aria-hidden="true" />
       @if (uiBadgeCount() > 0) {
@@ -43,7 +48,6 @@ import { UiBadge } from '../badge/badge';
         >
       }
     </span>
-    <span class="ui-tab-bar__word"><ng-content /></span>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,

@@ -99,6 +99,22 @@ describe('UiTabBar', () => {
     expect(badge?.getAttribute('aria-hidden')).toBe('true');
   });
 
+  it('writes the word before its count, so a label that words the count starts with what is drawn', async () => {
+    fixture.componentInstance.count.set(3);
+    await fixture.whenStable();
+
+    const badge = bar.querySelector('.ui-tab-bar__badge');
+    const word = badge
+      ?.closest('.ui-tab-bar__tab')
+      ?.querySelector('.ui-tab-bar__word');
+    expect(word?.textContent?.trim()).toBe('Visits');
+    expect(
+      badge &&
+        word &&
+        word.compareDocumentPosition(badge) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   it('glides the thumb on the segmented control’s spring, and holds it still for reduced motion', () => {
     expect(CSS).toMatch(/translate var\(--sys-motion-spring-snappy\)/);
     expect(CSS).toMatch(
