@@ -85,7 +85,6 @@ function removeQuestion(name: string, words: AccountWords): LinkQuestionVm {
       {
         id: LinkAnswer.Confirm,
         label: words.removeLabel,
-        role: 'default',
         testId: 'account-remove-confirm',
       },
       {

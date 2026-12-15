@@ -303,7 +303,7 @@ cr-locations {
    over the scrolling content). The bar is visible for the sheet's whole
    open lifetime — it rides the sheet's own entrance, no scroll-triggered
    reveal — so only this CTA's narrow-screen shrink behavior stays local.
-   Glyph size rides the DS button tier (1.5rem on the spread box). */
+   Glyph size rides the DS button tier (1.5rem at the bar's large size). */
 .location-sheet__toolbar-book {
   white-space: nowrap;
   /* The bar copy is the short "Запази час" register now, but localized

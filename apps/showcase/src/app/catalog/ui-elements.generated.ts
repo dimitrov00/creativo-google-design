@@ -270,15 +270,6 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: "Busy: the button's own ring turns in the label's place, a press does nothing and `aria-busy` says so.",
       },
       {
-        name: 'uiSpread',
-        apiKind: 'INPUT',
-        valueType: 'boolean',
-        values: '',
-        default: 'false',
-        required: false,
-        doc: 'Sheet-CTA ROW GRAMMAR: tall pill, leading content clustered, trailing glyph at the far edge. Width is NOT part of the grammar — like every button it hugs its content; compose with `uiFrame uiFrameMaxWidth="infinity"` (.frame(maxWidth: .infinity)) when the row should fill.',
-      },
-      {
         name: 'uiIconOnly',
         apiKind: 'INPUT',
         valueType: 'boolean',
@@ -417,12 +408,6 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         name: 'data-state',
         values: "'loading'",
         inputs: ['uiLoading'],
-        doc: '',
-      },
-      {
-        name: 'data-spread',
-        values: '',
-        inputs: ['uiSpread'],
         doc: '',
       },
       {

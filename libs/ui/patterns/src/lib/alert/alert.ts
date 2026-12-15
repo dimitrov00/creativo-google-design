@@ -34,15 +34,16 @@ import {
  * last in a stack. `destructive` wears the destructive ink — the ONLY
  * coloured answer: the rest are label ink, because this app's orange
  * accent is a neighbour of red and two tinted answers read as one colour
- * (owner, 2026-09-23). `preferred` draws bold: the answer the platform
- * would give on Return, which for an alert about losing something is the
- * one that keeps it.
+ * (owner, 2026-09-23). An answer with no `role` is SwiftUI's `nil` role:
+ * label ink. `defaultAction` (≙ `.keyboardShortcut(.defaultAction)`)
+ * draws bold and is the answer Return gives, which for an alert about
+ * losing something is the one that keeps it.
  */
 export interface UiAlertAction {
   readonly id: string;
   readonly label: string;
-  readonly role?: 'cancel' | 'destructive' | 'default';
-  readonly preferred?: boolean;
+  readonly role?: 'cancel' | 'destructive';
+  readonly defaultAction?: boolean;
   /** The button's `data-testid`, when a test needs to find it. */
   readonly testId?: string;
 }
@@ -86,8 +87,8 @@ let sequence = 0;
  * Its answers are the one button (`@creativo/ui/button` sits below
  * patterns) standing in the alert's context: the button's table draws an
  * answer `plain` and `large`, the context sheet makes it a square cell in
- * the body face (`libs/ui/tokens/theme-contexts.css`), `preferred` is the
- * button's `uiPrimaryAction`, and the modifier's state layer is its hover
+ * the body face (`libs/ui/tokens/theme-contexts.css`), `defaultAction` is
+ * the button's `uiPrimaryAction`, and the modifier's state layer is its hover
  * and press. The hairlines between answers and the row-or-stack choice
  * stay the alert's.
  *
@@ -144,8 +145,8 @@ let sequence = 0;
                 uiButton
                 uiInteractive
                 class="ui-alert__action"
-                [uiRole]="action.role === 'default' ? undefined : action.role"
-                [uiPrimaryAction]="action.preferred === true"
+                [uiRole]="action.role"
+                [uiPrimaryAction]="action.defaultAction === true"
                 [attr.data-testid]="action.testId ?? null"
                 (click)="pick(action)"
               >
@@ -216,10 +217,10 @@ export class UiAlert implements UiEnvironmentSource {
       : 'stacked';
   });
 
-  /** The answer Return gives: the preferred one, else the safe one. */
+  /** The answer Return gives: the default action, else the safe one. */
   private readonly onReturn = computed(
     () =>
-      this.uiActions().find((action) => action.preferred) ??
+      this.uiActions().find((action) => action.defaultAction) ??
       this.uiActions().find((action) => action.role === 'cancel') ??
       null,
   );
@@ -279,7 +280,7 @@ export class UiAlert implements UiEnvironmentSource {
    * The dialog owns its keys. Escape and Tab stop here so a sheet the
    * alert was declared inside never hears them (its own Escape would
    * dismiss it under the card); Return on the surface — not on an answer,
-   * which activates itself — gives the preferred answer, as the platform
+   * which activates itself — gives the default action, as the platform
    * does.
    */
   protected onKeydown(event: KeyboardEvent): void {

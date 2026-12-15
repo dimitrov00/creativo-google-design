@@ -58,7 +58,7 @@
     --sys-font-eyebrow: 600 0.6875rem/1.3 var(--sys-font-family-text);
     /* Weights a control sets over a role's own (≙ `.fontWeight(_:)`): the
        button's label is semibold over its role, an alert's answers are
-       regular and the preferred one semibold. A context sheet names a
+       regular and the default action semibold. A context sheet names a
        weight through these, never a bare number (theme-contexts.css,
        rule 3). */
     --sys-font-weight-regular: 400;
@@ -151,13 +151,6 @@
        `themeTokens()` throws on one it does not know. Held by
        src/lib/corner-shape.spec.ts. */
     --sys-corner-shape: squircle;
-
-    /* Spread (sheet-CTA) row insets — the chunky pill's asymmetric leading/
-       trailing gutters, promoted from button.css's raw 1.2rem/1.05rem
-       (deliberate off-scale geometry: the trailing glyph reads optically
-       heavier, so its gutter is a step tighter). */
-    --control-spread-inset-start: 1.2rem;
-    --control-spread-inset-end: 1.05rem;
 
     /* ── Containment (v2 parity) ── */
     --sys-container-content: 40rem; /* v2 --app-max-width */

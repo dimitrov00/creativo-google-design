@@ -19,8 +19,8 @@ import { uiControlBackdrop } from '../floating-chrome/control-backdrop';
  * carry their own surfaces (prominent fill, bordered ring) and float
  * directly over the scrolling content. SwiftUI parity:
  * `.safeAreaInset(edge: .bottom) { HStack { … } }` — bottom actions
- * floating over content with no bar chrome; pairs with UiButton's
- * `uiSpread` sheet-CTA geometry.
+ * floating over content with no bar chrome; the buttons take the bar's
+ * `floatingBar` look (large) from where they stand.
  *
  * ### Slot contract (content-driven, order-based)
  * Project plain controls — no wrapper elements:
@@ -28,10 +28,9 @@ import { uiControlBackdrop } from '../floating-chrome/control-backdrop';
  *   `uiPrimaryAction` (≙ `.primaryAction`; meaning stays with the caller,
  *   docs/designs/contextual-styling.md § 4), or gives it `uiRole="confirm"`,
  *   and it docks to the trailing edge — by that mark alone, never by its
- *   look; the button takes the bar's primary look from where it stands. A
- *   `uiSpread` primary additionally flexes into all leftover row space,
- *   so its trailing edge always lands on the bar's trailing gutter — a
- *   lone CTA becomes the full-width booking row.
+ *   look; the button takes the bar's primary look from where it stands. It
+ *   hugs its label; a primary that should fill the row composes
+ *   `uiFrame uiFrameMaxWidth="infinity"` (≙ `.frame(maxWidth: .infinity)`).
  * - **Everything else → leading.** Secondary actions cluster on the
  *   leading side in projection order and hold their intrinsic box; the
  *   primary is the flexible/ellipsizing one.
@@ -80,7 +79,7 @@ import { uiControlBackdrop } from '../floating-chrome/control-backdrop';
  * ```html
  * <ui-sheet-action-bar [uiVisible]="true">
  *   <a uiButton uiButtonStyle="bordered" …>…</a>          <!-- leading -->
- *   <a uiButton uiButtonStyle="borderedProminent" [uiSpread]="true" …>…</a> <!-- trailing -->
+ *   <a uiButton uiPrimaryAction …>…</a>                 <!-- trailing -->
  * </ui-sheet-action-bar>
  * ```
  */

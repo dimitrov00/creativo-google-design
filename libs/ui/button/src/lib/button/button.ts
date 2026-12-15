@@ -150,7 +150,6 @@ export type UiButtonBorderShape = 'roundedRectangle' | 'capsule';
     '[attr.data-primary-action]': "primaryAction() ? '' : null",
     '[attr.data-border-shape]': 'uiButtonBorderShape()',
     '[attr.data-state]': 'uiLoading() ? "loading" : null',
-    '[attr.data-spread]': "uiSpread() ? '' : null",
     '[attr.data-on-media]': "look().onMedia ? '' : null",
     '[attr.data-icon-only]': "uiIconOnly() ? '' : null",
     '[attr.data-multiline]': "uiMultiline() ? '' : null",
@@ -189,12 +188,6 @@ export class UiButton {
   /** Busy: the button's own ring turns in the label's place, a press does
    *  nothing and `aria-busy` says so. */
   readonly uiLoading = input(false);
-  /** Sheet-CTA ROW GRAMMAR: tall pill, leading content clustered, trailing
-   *  glyph at the far edge. Width is NOT part of the grammar — like every
-   *  button it hugs its content; compose with
-   *  `uiFrame uiFrameMaxWidth="infinity"` (.frame(maxWidth: .infinity))
-   *  when the row should fill. */
-  readonly uiSpread = input(false);
   /** SwiftUI `.labelStyle(.iconOnly)`: square glyph box at the exact
    *  size tier (36/44/52) — the circular icon button hand-rolled across
    *  the landing (header trigger, sheet closes, layout toggles…). */

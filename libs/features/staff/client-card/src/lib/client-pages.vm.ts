@@ -740,8 +740,8 @@ export interface ClientErasureAlertActionVm {
   readonly label: string;
   /** The destructive answer first, the safe one last. */
   readonly role: 'destructive' | 'cancel';
-  /** The safe answer is the preferred one (bold, Return). */
-  readonly preferred: boolean;
+  /** The safe answer is the default action (bold, Return). */
+  readonly defaultAction: boolean;
   readonly testId: string;
 }
 

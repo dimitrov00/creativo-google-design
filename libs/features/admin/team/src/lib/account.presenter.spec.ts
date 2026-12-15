@@ -117,7 +117,6 @@ describe('accountPageVm — someone else’s account, to the owner', () => {
         {
           id: LinkAnswer.Confirm,
           label: 'Махни',
-          role: 'default',
           testId: 'account-remove-confirm',
         },
         {

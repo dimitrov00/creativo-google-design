@@ -48,7 +48,7 @@ const NOTHING: BreakAnswer = { saved: false, undo: null };
  * to work harder for winter … no lunch breaks for some specific days …
  * removed day by day"): a tap takes the break off, a drag moves it, and
  * either asks how far it reaches — Apple Calendar's question, the smaller
- * act preferred: «Само този ден» writes that day's own breaks (one
+ * act the default action: «Само този ден» writes that day's own breaks (one
  * exception document, `setDayBreaks`), «Този и следващите» changes the
  * weekly roster from that day on (one roster write, `amendBreaks`). A day
  * that already says its own breaks asks nothing — the edit is that day's.
@@ -85,7 +85,7 @@ export class BreakFlow {
   });
 
   /**
-   * «Само този ден» (preferred, the smaller act) · «Този и следващите» ·
+   * «Само този ден» (the default action, the smaller act) · «Този и следващите» ·
    * «Отказ» — each reach only when the person may make it on this chair.
    */
   readonly actions = computed<readonly UiAlertAction[]>(() => {
@@ -98,7 +98,7 @@ export class BreakFlow {
             {
               id: BreakScope.ThisDay,
               label: this.transloco.translate('staff.day.breakThisDay'),
-              preferred: true,
+              defaultAction: true,
               testId: 'staff-break-this-day',
             },
           ]
@@ -109,7 +109,7 @@ export class BreakFlow {
               id: BreakScope.Following,
               label: this.transloco.translate('staff.day.breakFollowing'),
               // With the day's own answer not on offer, this is the one act.
-              preferred: !thisDay,
+              defaultAction: !thisDay,
               testId: 'staff-break-following',
             },
           ]

@@ -443,41 +443,6 @@
     outline-offset: calc(-1 * var(--sys-focus-ring-width));
   }
 
-  /* Sheet-CTA geometry (SwiftUI: full-width bordered-prominent row):
-     chunky pill box with a small label, content spread edge-to-edge —
-     replaces the five per-sheet "compact size + hand-restored box" hacks
-     (case study §2.3). Composes with any size/variant/shape. */
-  .ui-button[data-spread] {
-    /* Spread = the chunky ROW GRAMMAR only, never width: like every
-       uiButton, a spread button hugs its content (SwiftUI: buttons size to
-       their label). Full width is an explicit consumer decision via
-       uiFrame uiFrameMaxWidth="infinity" (.frame(maxWidth: .infinity)) —
-       owner ruling 2026-07-23. */
-    /* List-row grammar, not naive space-between: leading content (icon +
-       label, SwiftUI Label order) clusters at the start; only a TRAILING
-       glyph is pushed to the far edge (the margin rule below). A leading
-       icon that is the button's only element child stays with its label. */
-    justify-content: flex-start;
-    block-size: auto;
-    /* The chunky box IS the prominent size tier — no ad-hoc heights; the
-       min-block-size centers the content, block padding would only push
-       the box off the scale. */
-    min-block-size: var(--control-size-large);
-    gap: var(--sys-space-regular);
-    padding-inline: var(--control-spread-inset-start)
-      var(--control-spread-inset-end);
-  }
-  /* Trailing affordance (arrow_outward etc.): a glyph that closes the
-     spread row sits at the far edge — but a LEADING glyph (first element,
-     SwiftUI Label icon) is exempt even when it is the only element child.
-     Sanctioned internal contract: this auto margin is the primitive's own
-     Spacer — consumers project raw label content and cannot compose
-     ui-spacer inside a button. */
-  .ui-button[data-spread] > .ui-icon:last-child:not(:first-child),
-  .ui-button[data-spread] > [uiTrailing] {
-    margin-inline-start: auto;
-  }
-
   /* Icon-only (SwiftUI .labelStyle(.iconOnly)) — a square glyph box at the
      exact 36/44/52 tier: inline-size comes from the SAME size token as the
      height, inline padding is zeroed so the box never stretches, and
@@ -505,13 +470,11 @@
      font (~17px). Result: a 24px icon-only glyph next to a 17px trailing
      arrow in the same 52px action row. The TIER now owns the glyph size
      for every button, so a prominent row's trailing arrow matches its
-     icon-only neighbors. `data-spread` rows sit on the prominent box
-     (min-block-size above) and therefore take the prominent glyph even
-     without data-size.
+     icon-only neighbors.
 
      Plumbed onto the FIXED icon ladder (--ui-icon-* in icon.css) so the
      tiers and explicit uiScale steps are the SAME three numbers:
-     compact/regular → medium (20px), prominent/spread → large (24px).
+     compact/regular → medium (20px), large → large (24px).
      An explicit uiScale inside a button also snaps to that ladder (it
      sets the glyph's own font-size in icon.css), so no glyph can render
      off-ladder inside a control — but it should be rare here since the
@@ -521,8 +484,7 @@
   .ui-button .ui-icon {
     font-size: var(--ui-icon-medium);
   }
-  .ui-button[data-control-size='large'] .ui-icon,
-  .ui-button[data-spread] .ui-icon {
+  .ui-button[data-control-size='large'] .ui-icon {
     font-size: var(--ui-icon-large);
   }
 

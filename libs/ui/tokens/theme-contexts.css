@@ -28,7 +28,7 @@
   /* ── uiButton (knobs: button.ts «KNOBS») ─────────────────────────── */
 
   /* An alert's answers: a cell of the alert's grid, not a pill — square,
-     in the body face and the label ink, regular; the preferred answer
+     in the body face and the label ink, regular; the default action
      (`data-primary-action`) semibold. The destructive one keeps its
      role's ink, which the button paints. */
   .ui-button[data-ui-context='alert'] {

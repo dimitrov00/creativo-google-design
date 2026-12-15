@@ -162,8 +162,6 @@
         type="button"
         uiButton
         uiPrimaryAction
-        uiControlSize="regular"
-        [uiSpread]="true"
         data-testid="member-offerings-done"
         (click)="openServiceId.set(null)"
       >
@@ -174,8 +172,6 @@
         type="button"
         uiButton
         uiPrimaryAction
-        uiControlSize="regular"
-        [uiSpread]="true"
         [uiLoading]="store.pending()"
         [disabled]="!canSave() || store.pending()"
         data-testid="member-offerings-save"

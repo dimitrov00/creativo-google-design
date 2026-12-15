@@ -17,7 +17,7 @@ export const DOCS: ElementPageDocs = {
       {
         target: '.button__label',
         label: 'Label',
-        note: 'A short verb phrase. With uiSpread it clusters at the leading edge.',
+        note: 'A short verb phrase, centred in the button.',
       },
       {
         target: 'button',
@@ -83,10 +83,10 @@ export const DOCS: ElementPageDocs = {
         '`uiLoading` turns the button’s own ring in the label’s place, in the button’s ink and at the label’s width, and announces it through `aria-busy`, so there is nothing to compose. Disabled is the native attribute. `uiButtonBorderShape` matches `.buttonBorderShape(_:)`: capsule is the default, so `roundedRectangle` is the one you ask for.',
     },
     {
-      id: 'icon-only-and-spread',
-      title: 'Icon only and spread',
+      id: 'icon-only-and-full-width',
+      title: 'Icon only and full width',
       about:
-        '`uiIconOnly` matches `.labelStyle(.iconOnly)`: a square glyph box at the exact size tier. `uiSpread` is the sheet call-to-action row: leading content clustered, trailing glyph at the far edge. Its width comes from composing `uiFrameMaxWidth="infinity"`.',
+        '`uiIconOnly` matches `.labelStyle(.iconOnly)`: a square glyph box at the exact size tier. A button hugs its label, as SwiftUI’s do; `uiFrame uiFrameMaxWidth="infinity"` matches `.frame(maxWidth: .infinity)` and fills the row, the label centred. A sheet’s call to action needs neither: the bar gives it the large size.',
     },
   ],
   contexts: {

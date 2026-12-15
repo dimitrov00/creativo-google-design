@@ -373,7 +373,7 @@ export class AnalyticsCardPage {
       id: INFO_CLOSE,
       label: this.infoVm()?.closeLabel ?? '',
       role: 'cancel',
-      preferred: true,
+      defaultAction: true,
       testId: 'analytics-info-close',
     },
   ]);

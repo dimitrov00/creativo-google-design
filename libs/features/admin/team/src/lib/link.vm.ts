@@ -36,7 +36,7 @@ export type LinkAnswer = (typeof LinkAnswer)[keyof typeof LinkAnswer];
 export type LinkActionVm = {
   readonly id: LinkAnswer;
   readonly label: string;
-  readonly role: 'default' | 'cancel';
+  readonly role?: 'cancel';
   readonly testId: string;
 };
 

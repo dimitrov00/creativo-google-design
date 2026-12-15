@@ -1679,9 +1679,7 @@
         type="button"
         uiButton
         uiPrimaryAction
-        uiControlSize="regular"
         uiRole="destructive"
-        [uiSpread]="true"
         [uiLoading]="cancelId() !== null && store.isPending(cancelId()!)"
         data-testid="staff-cancel-confirm"
         (click)="confirmCancel()"
@@ -1701,8 +1699,8 @@
        one red, the safe one bold and last. Mounted always, so its exit can
        play; it draws nothing until asked. -->
   <!-- HOW FAR A BREAK EDIT REACHES (owner, 2026-11-06): a tapped or
-       dragged roster break — Apple Calendar's question, the smaller act
-       preferred. -->
+       dragged roster break — Apple Calendar's question, the smaller act the
+       default action. -->
   <ui-alert
     [uiPresented]="breakFlow.question() !== null"
     [uiTitle]="t('staff.day.breakTitle')"

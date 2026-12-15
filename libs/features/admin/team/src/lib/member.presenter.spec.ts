@@ -358,7 +358,6 @@ describe('memberPageVm — a record at work', () => {
         {
           id: LinkAnswer.Confirm,
           label: 'Разкачи',
-          role: 'default',
           testId: 'member-release-confirm',
         },
         {

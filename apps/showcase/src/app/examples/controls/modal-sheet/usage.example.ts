@@ -88,8 +88,6 @@ import {
           uiButton
           uiPrimaryAction
           uiButtonStyle="borderedProminent"
-          uiControlSize="regular"
-          [uiSpread]="true"
           (click)="addOpen.set(false)"
         >
           Add

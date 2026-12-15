@@ -547,7 +547,6 @@
           uiButtonStyle="bordered"
           uiRole="destructive"
           uiControlSize="large"
-          [uiSpread]="true"
           data-testid="appointment-cancel-trigger"
           [attr.data-appointment-id]="visit.id"
           (click)="requestCancel(visit.appointment.id)"
@@ -640,8 +639,6 @@
       <a
         uiButton
         uiPrimaryAction
-        uiControlSize="regular"
-        [uiSpread]="true"
         [href]="href"
         data-testid="appointment-cancel-call"
       >
@@ -657,9 +654,7 @@
         uiButton
         [uiPrimaryAction]="!cancelRefusedForGood()"
         [uiButtonStyle]="cancelRefusedForGood() ? 'bordered' : 'borderedProminent'"
-        uiControlSize="regular"
         uiRole="destructive"
-        [uiSpread]="true"
         [uiLoading]="store.cancellingId() !== null"
         [disabled]="cancelRefusedForGood()"
         data-testid="appointment-cancel-confirm"

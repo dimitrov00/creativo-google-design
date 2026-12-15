@@ -136,7 +136,6 @@ export function periodOutlookVm(input: PeriodOutlookInput): PeriodOutlookVm {
             {
               id: LinkAnswer.Confirm,
               label: memberWords.leaveLabel,
-              role: 'default',
               testId: 'member-period-leave-confirm',
             },
             {

@@ -302,12 +302,12 @@
 /* ── THE DOCK ─────────────────────────────────────────────────────────
  *
  * No commit control: `staffEditAppointment` does not exist, so the label is
- * replaced by a sentence, and the bar docks a spread primary by auto margin.
+ * replaced by a sentence, and the bar docks its primary by auto margin.
  *
  * ⚠ THE SENTENCE NO LONGER COMPETES FOR THE ROW. (owner ruling 2026-09-04)
  *
  * It used to be `flex: 1 1 auto` with an auto leading margin — a second
- * greedy child beside the spread primary, which pushed `Дойде` off the
+ * greedy child beside the primary, which pushed `Дойде` off the
  * trailing gutter and wrapped this sentence into a four-line right-aligned
  * column. The total moving down here made that visible; it did not cause it.
  *

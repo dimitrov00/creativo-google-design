@@ -107,7 +107,7 @@ export const BUTTON_LOOKS = {
   },
   menu: PROMINENT,
   // An alert's answer: a text cell (the alert's knobs in
-  // theme-contexts.css); the preferred one is its primary.
+  // theme-contexts.css); the default action is its primary.
   alert: {
     buttonStyle: 'plain',
     tint: 'accent',

@@ -13,7 +13,6 @@ import { UiButton } from './button';
     [uiControlSize]="'small'"
     [uiLoading]="loading"
     [uiMultiline]="multiline"
-    [uiSpread]="spread"
   >
     Save
   </button>`,
@@ -21,7 +20,6 @@ import { UiButton } from './button';
 class HostComponent {
   loading = false;
   multiline = false;
-  spread = false;
 }
 
 @Component({
@@ -104,7 +102,6 @@ describe('UiButton', () => {
     expect(el.hasAttribute('data-selected')).toBe(false);
     expect(el.hasAttribute('data-icon-only')).toBe(false);
     expect(el.hasAttribute('data-multiline')).toBe(false);
-    expect(el.hasAttribute('data-spread')).toBe(false);
   });
 
   it('stamps data-multiline for wrapping labels', () => {
@@ -112,13 +109,6 @@ describe('UiButton', () => {
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement.querySelector('button');
     expect(el.getAttribute('data-multiline')).toBe('');
-  });
-
-  it('stamps data-spread as a bare attribute (full-width sheet-CTA row)', () => {
-    fixture.componentInstance.spread = true;
-    fixture.detectChanges();
-    const el: HTMLElement = fixture.nativeElement.querySelector('button');
-    expect(el.getAttribute('data-spread')).toBe('');
   });
 });
 

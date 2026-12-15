@@ -24,11 +24,12 @@
         is a neighbour of red and two tinted answers read as one colour.
       </sc-practice>
       <sc-practice
-        scLead="Make the answer that keeps the work the preferred one."
+        scLead="Make the answer that keeps the work the default action."
       >
-        A <code>preferred</code> answer draws bold: it is the answer Return
-        gives. In an alert about losing something, that is the answer that keeps
-        it.
+        A <code>defaultAction</code> answer (SwiftUI's
+        <code>.keyboardShortcut(.defaultAction)</code>) draws bold: it is the
+        answer Return gives. In an alert about losing something, that is the
+        answer that keeps it.
       </sc-practice>
       <sc-practice scLead="Expect a long answer to stack.">
         Two answers of up to 13 characters stand side by side with Cancel
@@ -80,10 +81,10 @@
     />
   </sc-demo>
 
-  <sc-demo scTitle="A preferred answer">
+  <sc-demo scTitle="A default action">
     <ng-container scAbout>
-      The guard on a draft. <code>preferred</code> draws the safe answer bold,
-      and Return gives it. With no <code>uiMessage</code> the card is the
+      The guard on a draft. <code>defaultAction</code> draws the safe answer
+      bold, and Return gives it. With no <code>uiMessage</code> the card is the
       question and its answers alone. In English the two labels stand side by
       side; in Bulgarian the longer one stacks the pair, and Cancel goes last.
     </ng-container>
@@ -111,9 +112,9 @@
   <sc-demo scTitle="Three answers">
     <ng-container scAbout>
       Three answers always stack, in the order given, with the
-      <code>cancel</code> one last. An answer with no <code>role</code> is
-      <code>default</code>: label ink. Here the smaller act is the preferred
-      one.
+      <code>cancel</code> one last. An answer with no <code>role</code>, as
+      SwiftUI's <code>nil</code> role, wears label ink. Here the smaller act is
+      the default action.
     </ng-container>
     <ui-stack uiSpacing="comfortable" uiAlignment="center">
       <button
@@ -132,7 +133,7 @@
       uiTitle="Break"
       uiMessage="Move the break on this day only, or every Monday from now on?"
       [uiActions]="[
-        { id: 'this-day', label: 'This day only', preferred: true },
+        { id: 'this-day', label: 'This day only', defaultAction: true },
         { id: 'following', label: 'This and following' },
         { id: 'cancel', label: 'Cancel', role: 'cancel' }
       ]"

@@ -40,7 +40,7 @@ const PRIMARY_MARKUP = `<button uiButton>Отказ</button>
 /** The alert's own answers: it takes them as data and draws them itself. */
 const ALERT_ACTIONS: readonly UiAlertAction[] = [
   { id: 'cancel', label: 'Отказ', role: 'cancel' },
-  { id: 'add', label: 'Добави', preferred: true },
+  { id: 'add', label: 'Добави', defaultAction: true },
 ];
 
 /**

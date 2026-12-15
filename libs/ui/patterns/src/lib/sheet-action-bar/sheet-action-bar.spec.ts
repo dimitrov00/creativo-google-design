@@ -112,6 +112,6 @@ describe('UiSheetActionBar', () => {
     expect(css).toContain(
       '.ui-sheet-action-bar > :not([uiprimaryaction], [data-primary-action]) {',
     );
-    expect(css).not.toMatch(/data-button-style|data-spread|\[uispread\]/);
+    expect(css).not.toMatch(/data-button-style/);
   });
 });

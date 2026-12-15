@@ -2096,12 +2096,12 @@ describe('StaffVisitEditor', () => {
       expect(save?.getAttribute('data-button-style')).toBe('borderedProminent');
       expect(save?.hasAttribute('data-primary-action')).toBe(true);
       /*
-       * ⚠ NOT spread. A spread CTA eats the bar's leftover width and pushes
+       * ⚠ NOT full width. A CTA framed to the row eats the bar's leftover width and pushes
        * the call away from it, leaving the two verbs at opposite ends of the
        * row. They hug and travel together on the thumb rail; the auto margin
        * that docks a prominent child moves onto the call in CSS.
        */
-      expect(save?.hasAttribute('data-spread')).toBe(false);
+      expect(save?.hasAttribute('uiframe')).toBe(false);
 
       // Last of the controls, with the call immediately before it (back in
       // the dock, owner 2026-09-09) and the total leading — the honesty
@@ -2876,7 +2876,7 @@ describe('StaffVisitEditor', () => {
 
     /*
      * The dock's honesty sentence used to be a second greedy flex child
-     * beside the spread primary, which pushed the CTA off the trailing
+     * beside the primary, which pushed the CTA off the trailing
      * gutter. It takes a line of its own now — a caption ABOUT the sheet,
      * never a control in it — and only this consumer's bar wraps.
      */
@@ -2922,7 +2922,7 @@ describe('StaffVisitEditor', () => {
         'borderedProminent',
       );
       expect(rebook?.hasAttribute('data-primary-action')).toBe(true);
-      expect(rebook?.hasAttribute('data-spread')).toBe(false);
+      expect(rebook?.hasAttribute('uiframe')).toBe(false);
       const controls = [
         ...(host.querySelector('ui-sheet-action-bar')?.children ?? []),
       ];

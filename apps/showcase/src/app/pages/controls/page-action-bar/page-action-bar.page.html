@@ -106,9 +106,10 @@
       <sc-practice scLead="Reach for ui-sheet-action-bar inside a sheet.">
         The sheet's bar is docked to the sheet's bottom edge, through the
         sheet's <code>[sheet-overlay]</code> slot or sticky inside its scrolling
-        body. Its owner shows and hides it with <code>uiVisible</code>, and a
-        <code>uiSpread</code> primary there grows into the row's free space. On
-        a page the primary always hugs its label.
+        body. Its owner shows and hides it with <code>uiVisible</code>. In
+        either bar the primary hugs its label at the large size the bar gives
+        it; a primary that should fill the row composes
+        <code>uiFrame uiFrameMaxWidth="infinity"</code>.
       </sc-practice>
     </ui-stack>
   </sc-section>

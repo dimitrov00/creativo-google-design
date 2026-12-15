@@ -437,7 +437,6 @@
           isServiceSelected(details.id) ? 'bordered' : 'borderedProminent'
         "
         [uiTint]="isServiceSelected(details.id) ? 'neutral' : undefined"
-        [uiSpread]="true"
         uiControlSize="large"
         data-testid="onboarding-service-sheet-toggle"
         [disabled]="capReached() && !isServiceSelected(details.id)"

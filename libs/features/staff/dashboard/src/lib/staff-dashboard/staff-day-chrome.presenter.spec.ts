@@ -111,7 +111,7 @@ describe('the alerts’ answers', () => {
       'Keep Editing',
     ]);
     expect(discardActionsOf(BG)[0]?.role).toBe('destructive');
-    expect(discardActionsOf(BG)[1]?.preferred).toBe(true);
+    expect(discardActionsOf(BG)[1]?.defaultAction).toBe(true);
   });
 
   it('words the zone notice’s one way out', () => {

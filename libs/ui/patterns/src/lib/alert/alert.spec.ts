@@ -29,7 +29,7 @@ class Host {
       id: 'keep',
       label: 'Продължи редакцията',
       role: 'cancel',
-      preferred: true,
+      defaultAction: true,
       testId: 'keep',
     },
   ]);
@@ -88,7 +88,7 @@ describe('UiAlert', () => {
 
     fixture.componentInstance.actions.set([
       { id: 'delete', label: 'Изтрий', role: 'destructive' },
-      { id: 'cancel', label: 'Отказ', role: 'cancel', preferred: true },
+      { id: 'cancel', label: 'Отказ', role: 'cancel', defaultAction: true },
     ]);
     fixture.detectChanges();
     expect(
@@ -97,7 +97,7 @@ describe('UiAlert', () => {
         ?.getAttribute('data-layout'),
     ).toBe('row');
     expect(labels()).toEqual(['Отказ', 'Изтрий']);
-    // The preferred answer is the button's primary action; the roles are
+    // The default action is the button's primary action; the roles are
     // the button's own.
     const [cancel, destructive] = [
       ...(dialog()?.querySelectorAll<HTMLElement>('.ui-alert__action') ?? []),
@@ -110,11 +110,11 @@ describe('UiAlert', () => {
 
   // An answer is the one button standing in the alert's context: its table
   // draws it plain and large, and the context sheet keys on where it
-  // stands. A `default` answer has no role.
+  // stands. An answer with no role (SwiftUI's `nil`) stamps none.
   it('draws every answer as the button in the alert’s context: plain, large, on the state layer', async () => {
     fixture.componentInstance.actions.set([
       { id: 'later', label: 'По-късно' },
-      { id: 'now', label: 'Сега', role: 'default', preferred: true },
+      { id: 'now', label: 'Сега', defaultAction: true },
     ]);
     fixture.componentInstance.presented.set(true);
     fixture.detectChanges();
@@ -150,7 +150,7 @@ describe('UiAlert', () => {
     expect(cancel.defaultPrevented).toBe(true);
   });
 
-  it('gives the preferred answer on Return at the surface, and keeps Escape to itself', async () => {
+  it('gives the default action on Return at the surface, and keeps Escape to itself', async () => {
     fixture.componentInstance.presented.set(true);
     fixture.detectChanges();
     await fixture.whenStable();

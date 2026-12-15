@@ -30,7 +30,6 @@ export function linkQuestionVm(
       {
         id: LinkAnswer.Confirm,
         label: linkWords.linkLabel,
-        role: 'default',
         testId: 'member-link-confirm',
       },
       {
@@ -55,7 +54,6 @@ export function releaseQuestionVm(
       {
         id: LinkAnswer.Confirm,
         label: linkWords.releaseLabel,
-        role: 'default',
         testId: 'member-release-confirm',
       },
       {
