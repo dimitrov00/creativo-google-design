@@ -134,6 +134,17 @@ describe('UiRichTextEditor', () => {
   const tools = (): HTMLElement =>
     host.querySelector('[data-testid="rich-tools"]') as HTMLElement;
   const toolsUp = (): boolean => tools().hasAttribute('data-open');
+  /**
+   * A tool's accessible name: its `ui-label`'s title, which stays in the
+   * accessibility tree when only the glyph shows — or null when there is no
+   * title or something above it hides it from assistive tech.
+   */
+  const nameOf = (el: Element | null | undefined): string | null => {
+    const title = el?.querySelector('.ui-label__title');
+    return title && title.closest('[aria-hidden="true"]') === null
+      ? (title.textContent?.trim() ?? null)
+      : null;
+  };
   const lastAnswer = (): string | undefined =>
     fixture.componentInstance.answers.at(-1);
   /** The editor library behind the surface (it hangs itself on its DOM). */
@@ -202,11 +213,7 @@ describe('UiRichTextEditor', () => {
 
     const bar = tools().querySelector('[role="toolbar"]');
     expect(bar?.getAttribute('aria-label')).toBe('Formatting');
-    expect(
-      Array.from(bar?.querySelectorAll('button') ?? [], (button) =>
-        button.getAttribute('aria-label'),
-      ),
-    ).toEqual([
+    expect(Array.from(bar?.querySelectorAll('button') ?? [], nameOf)).toEqual([
       'Heading',
       'Subheading',
       'Bold',
@@ -938,10 +945,7 @@ describe('UiRichTextEditor', () => {
       expect(toolsUp()).toBe(true);
       expect(tools().hasAttribute('data-keyboard')).toBe(true);
       expect(
-        Array.from(
-          tools().querySelectorAll('[role="toolbar"] button'),
-          (button) => button.getAttribute('aria-label'),
-        ),
+        Array.from(tools().querySelectorAll('[role="toolbar"] button'), nameOf),
       ).toEqual([
         'Heading',
         'Subheading',
@@ -965,7 +969,7 @@ describe('UiRichTextEditor', () => {
 
       fixture.componentInstance.takeUploads();
       fixture.detectChanges();
-      expect(tool('image').getAttribute('aria-label')).toBe('Picture');
+      expect(nameOf(tool('image'))).toBe('Picture');
     });
 
     it('undoes and redoes from the bar, and offers neither before anything was done', async () => {

@@ -51,12 +51,10 @@
               type="button"
               uiButton
               uiMaterial="thick"
-              [uiIconOnly]="true"
               data-testid="booking-back"
-              [attr.aria-label]="t('booking.back')"
               (click)="store.back()"
             >
-              <ui-icon uiName="nav.back" />
+              <ui-label uiIcon="nav.back">{{ t('booking.back') }}</ui-label>
             </button>
             }
             <ui-spacer />
@@ -92,12 +90,12 @@
               type="button"
               uiButton
               uiMaterial="thick"
-              [uiIconOnly]="true"
               data-testid="booking-cancel"
-              [attr.aria-label]="t('booking.cancel')"
               (click)="leave()"
             >
-              <ui-icon uiName="sheet.close" />
+              <ui-label uiIcon="sheet.close"
+                >{{ t('booking.cancel') }}</ui-label
+              >
             </button>
           </ui-stack>
         </ui-stack>

@@ -15,7 +15,7 @@ import {
 import { TranslocoDirective } from '@jsverse/transloco';
 import { UiButton, UiProgressView } from '@creativo/ui/button';
 import { UiAsyncImage } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiLabel } from '@creativo/ui/icons';
 import { UiSheet } from '@creativo/ui/layout';
 import {
   UiInteractiveDirective,
@@ -55,7 +55,7 @@ const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
     TranslocoDirective,
     UiAsyncImage,
     UiButton,
-    UiIcon,
+    UiLabel,
     UiProgressView,
     UiSheet,
     UiInteractiveDirective,

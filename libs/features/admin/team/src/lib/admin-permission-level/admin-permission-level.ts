@@ -14,7 +14,7 @@ import { AccessScope, type StaffCapability, Tag } from '@core/primitives';
 import { TeamRosterSystem } from '@core/systems';
 import { UiButton } from '@creativo/ui/button';
 import { UiChoiceMenu, UiSwitch } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
@@ -60,6 +60,7 @@ import type { LevelPageVm } from '../team.vm';
     UiChoiceMenu,
     UiForegroundStyleDirective,
     UiIcon,
+    UiLabel,
     UiInteractiveDirective,
     UiListGroup,
     UiListRow,

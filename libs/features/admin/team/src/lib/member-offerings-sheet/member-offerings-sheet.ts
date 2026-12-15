@@ -24,7 +24,7 @@ import {
   UiUnitField,
   parseAmountFigure,
 } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import {
   UiForegroundStyleDirective,
   UiTextDirective,
@@ -65,6 +65,7 @@ import { TeamWording } from '../team-wording.service';
     UiButton,
     UiForegroundStyleDirective,
     UiIcon,
+    UiLabel,
     UiListGroup,
     UiListRow,
     UiModalSheet,

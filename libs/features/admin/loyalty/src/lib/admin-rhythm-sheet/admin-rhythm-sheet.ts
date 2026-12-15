@@ -44,7 +44,7 @@ import {
   UiNotice,
   UiSheetActionBar,
 } from '@creativo/ui/patterns';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
@@ -150,6 +150,7 @@ let sequence = 0;
     UiCountStepper,
     UiForegroundStyleDirective,
     UiIcon,
+    UiLabel,
     UiInteractiveDirective,
     UiListGroup,
     UiListRow,

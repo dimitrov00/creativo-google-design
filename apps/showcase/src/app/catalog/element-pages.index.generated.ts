@@ -6,6 +6,7 @@ import type { ElementPageEntry } from './element-page';
 export const ELEMENT_PAGE_SLUGS = [
   'button',
   'form',
+  'label',
   'menu',
   'modal-sheet',
   'tab-bar',
@@ -25,6 +26,11 @@ export const ELEMENT_PAGE_INDEX: Readonly<
     path: '/controls/form',
     title: 'Form',
     elements: ['uiForm'],
+  },
+  label: {
+    path: '/controls/label',
+    title: 'Label',
+    elements: ['ui-label'],
   },
   menu: {
     path: '/controls/menu',

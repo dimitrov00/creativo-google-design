@@ -10,7 +10,9 @@ const tester = new RuleTester({
  * The table these cases lean on (button.context.ts, § 5.1): a section
  * header's action is plain, accent, small; a list row's accessory bordered,
  * neutral, small; a bar's button bordered, neutral, regular, its primary
- * action filled and accent; a floating bar's every button large.
+ * action filled and accent; a floating bar's every button large. And the
+ * label's (label.context.ts, § 5.2): a bar's label shows its glyph alone,
+ * an alert's its title alone, every other place both.
  */
 tester.run('creativo/contextual-defaults', contextualDefaults, {
   valid: [
@@ -79,8 +81,89 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
     {
       code: '<ui-list-row><ui-menu><button uiSwitch uiMenuTrigger aria-label="Още"></button></ui-menu></ui-list-row>',
     },
+    // A label asking for what its place does not give: the glyph alone in a
+    // floating bar, both in a top bar.
+    {
+      code: '<ui-page-action-bar><button uiButton><ui-label uiIcon="action.add" uiLabelStyle="iconOnly">Добави</ui-label></button></ui-page-action-bar>',
+    },
+    {
+      code: '<ui-toolbar><button uiButton><ui-label uiIcon="action.add" uiLabelStyle="titleAndIcon">Добави</ui-label></button></ui-toolbar>',
+    },
+    // A label this template does not place stands wherever its host is
+    // written; a bound style is resolved at run time.
+    {
+      code: '<button uiButton><ui-label uiIcon="action.add" uiLabelStyle="iconOnly">Добави</ui-label></button>',
+    },
+    {
+      code: '<ui-toolbar><button uiButton><ui-label uiIcon="action.add" [uiLabelStyle]="style()">Добави</ui-label></button></ui-toolbar>',
+    },
+    // A toolbar a binding puts on top or not: the glyph alone either way is
+    // what the bar gives, but a label style set around the label may say
+    // otherwise, so the label keeps what it wrote.
+    {
+      code: '<ui-toolbar><div uiLabelStyle="titleOnly"><button uiButton><ui-label uiIcon="action.add" uiLabelStyle="iconOnly">Добави</ui-label></button></div></ui-toolbar>',
+    },
   ],
   invalid: [
+    // A bar's label shows its glyph alone by itself.
+    {
+      code: '<ui-toolbar><button uiButton><ui-label uiIcon="nav.back" uiLabelStyle="iconOnly">Назад</ui-label></button></ui-toolbar>',
+      output:
+        '<ui-toolbar><button uiButton><ui-label uiIcon="nav.back">Назад</ui-label></button></ui-toolbar>',
+      errors: [
+        {
+          messageId: 'redundantLabel',
+          data: { value: 'iconOnly', contexts: 'topBar' },
+        },
+      ],
+    },
+    // Both placements a bound toolbar can take show the glyph alone; a
+    // sheet's leading slot is a bar too.
+    {
+      code: '<ui-toolbar [uiPlacement]="where()"><button uiButton><ui-label uiIcon="sheet.close" uiLabelStyle="iconOnly">Затвори</ui-label></button></ui-toolbar>',
+      output:
+        '<ui-toolbar [uiPlacement]="where()"><button uiButton><ui-label uiIcon="sheet.close">Затвори</ui-label></button></ui-toolbar>',
+      errors: [
+        {
+          messageId: 'redundantLabel',
+          data: { value: 'iconOnly', contexts: 'topBar, bottomBar' },
+        },
+      ],
+    },
+    {
+      code: '<ui-modal-sheet><button uiButton sheet-leading><ui-label uiIcon="nav.back" uiLabelStyle="iconOnly">Назад</ui-label></button></ui-modal-sheet>',
+      output:
+        '<ui-modal-sheet><button uiButton sheet-leading><ui-label uiIcon="nav.back">Назад</ui-label></button></ui-modal-sheet>',
+      errors: [
+        {
+          messageId: 'redundantLabel',
+          data: { value: 'iconOnly', contexts: 'topBar' },
+        },
+      ],
+    },
+    // A list row's label shows both; `automatic` is the default itself.
+    {
+      code: '<ui-list-row><button uiButton><ui-label uiIcon="action.add" uiLabelStyle="titleAndIcon">Добави</ui-label></button></ui-list-row>',
+      output:
+        '<ui-list-row><button uiButton><ui-label uiIcon="action.add">Добави</ui-label></button></ui-list-row>',
+      errors: [
+        {
+          messageId: 'redundantLabel',
+          data: { value: 'titleAndIcon', contexts: 'listRow' },
+        },
+      ],
+    },
+    {
+      code: '<ui-card><ui-label uiIcon="action.add" uiLabelStyle="automatic">Добави</ui-label></ui-card>',
+      output:
+        '<ui-card><ui-label uiIcon="action.add">Добави</ui-label></ui-card>',
+      errors: [
+        {
+          messageId: 'redundantLabel',
+          data: { value: 'automatic', contexts: 'card' },
+        },
+      ],
+    },
     // The section header's action, written out in full: all three go.
     {
       code: '<ui-section-header><h3 uiTitle>Посещения</h3><button uiButton uiSectionAction uiButtonStyle="plain" uiControlSize="small" uiTint="accent">Всички</button></ui-section-header>',

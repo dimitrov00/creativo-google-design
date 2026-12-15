@@ -16,6 +16,7 @@ styles a native control or builds its own; a new element is added to
 | a11y                    | `uiVisuallyHidden`                                                 |
 | absolute                | `uiOverlay`                                                        |
 | accessibility           | `uiVisuallyHidden`                                                 |
+| accessible name         | `ui-label`                                                         |
 | achievement             | `ui-medal`                                                         |
 | action                  | `uiButton`                                                         |
 | action bar              | `ui-page-action-bar`, `ui-sheet-action-bar`, `ui-toolbar`          |
@@ -206,6 +207,7 @@ styles a native control or builds its own; a new element is added to
 | gift code               | `ui-code-field`                                                    |
 | glass                   | `uiMaterial`                                                       |
 | glyph                   | `ui-icon`                                                          |
+| glyph with words        | `ui-label`                                                         |
 | grabber                 | `ui-sheet-header`                                                  |
 | gradient                | `uiOverlay`                                                        |
 | graph                   | `ui-bar-chart`                                                     |
@@ -235,8 +237,11 @@ styles a native control or builds its own; a new element is added to
 | hstack                  | `ui-stack`                                                         |
 | hyperlink               | `uiLink`                                                           |
 | icon                    | `ui-icon`                                                          |
+| icon and text           | `ui-label`                                                         |
 | icon button             | `uiButton`                                                         |
+| icon button label       | `ui-label`                                                         |
 | icon buttons            | `ui-quick-actions`                                                 |
+| icon only               | `ui-label`                                                         |
 | image                   | `ui-async-image`                                                   |
 | image card              | `ui-media-card`                                                    |
 | img                     | `ui-async-image`                                                   |
@@ -255,7 +260,7 @@ styles a native control or builds its own; a new element is added to
 | justify                 | `uiMultilineTextAlignment`                                         |
 | keyboard toolbar        | `ui-rich-text-editor`                                              |
 | kpi                     | `ui-metric`                                                        |
-| label                   | `uiBadge`, `uiText`                                                |
+| label                   | `ui-label`, `uiBadge`, `uiText`                                    |
 | large title             | `ui-sheet-headline`                                                |
 | lazy image              | `ui-async-image`                                                   |
 | level                   | `ui-gauge`, `ui-medal`                                             |
@@ -541,6 +546,7 @@ styles a native control or builds its own; a new element is added to
 | tip amount              | `ui-amount-field`                                                  |
 | tip picker              | `ui-choice-tiles`                                                  |
 | tiptap                  | `ui-rich-text-editor`                                              |
+| title and icon          | `ui-label`                                                         |
 | toast                   | `ui-toast`                                                         |
 | toggle                  | `uiSwitch`                                                         |
 | toggle button           | `uiChip`                                                           |
@@ -763,7 +769,8 @@ Import from `@creativo/ui/charts`.
 
 Import from `@creativo/ui/icons`.
 
-| Element   | What it is for                                                                             | SwiftUI                          | Not this when                 |
-| --------- | ------------------------------------------------------------------------------------------ | -------------------------------- | ----------------------------- |
-| `ui-icon` | Draws one icon from the registry by its semantic name, as an inline SVG sized to the text. | `Image(systemName:)`             | The brand mark is `ui-logo`.  |
-| `ui-logo` | Draws the brand mark, in the light or dark cut the theme asks for.                         | `Image(_:)` with the brand asset | Any other glyph is `ui-icon`. |
+| Element    | What it is for                                                                                              | SwiftUI                          | Not this when                                                                                          |
+| ---------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `ui-icon`  | Draws one icon from the registry by its semantic name, as an inline SVG sized to the text.                  | `Image(systemName:)`             | The brand mark is `ui-logo`.                                                                           |
+| `ui-label` | A title and a glyph that say one thing, showing the glyph alone in a bar and keeping the title as the name. | `Label` with `.labelStyle(_:)`   | A glyph that carries meaning alone, with no words beside it anywhere, is `ui-icon` with its `uiLabel`. |
+| `ui-logo`  | Draws the brand mark, in the light or dark cut the theme asks for.                                          | `Image(_:)` with the brand asset | Any other glyph is `ui-icon`.                                                                          |

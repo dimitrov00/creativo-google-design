@@ -12,11 +12,9 @@
         uiLeading
         uiButton
         routerLink="/staff/schedule"
-        [uiIconOnly]="true"
-        [attr.aria-label]="t('admin.team.back')"
         data-testid="admin-team-back"
       >
-        <ui-icon uiName="nav.back" />
+        <ui-label uiIcon="nav.back">{{ t('admin.team.back') }}</ui-label>
       </a>
       <span uiTitle>{{ t('admin.team.title') }}</span>
       <!-- THE ＋: with more than one thing to add it is a menu — a barber,
@@ -35,12 +33,12 @@
           type="button"
           uiButton
           uiButtonStyle="borderedProminent"
-          [uiIconOnly]="true"
-          [attr.aria-label]="t('admin.team.add.open')"
           data-testid="admin-team-add"
           (click)="addMenuOpen.set(!addMenuOpen())"
         >
-          <ui-icon uiName="action.add" />
+          <ui-label uiIcon="action.add"
+            >{{ t('admin.team.add.open') }}</ui-label
+          >
         </button>
         <ui-list-group>
           @for (option of addOptions(); track option.role) {
@@ -65,12 +63,10 @@
         type="button"
         uiButton
         uiButtonStyle="borderedProminent"
-        [uiIconOnly]="true"
-        [attr.aria-label]="t('admin.team.add.open')"
         data-testid="admin-team-add"
         (click)="startAdd(option)"
       >
-        <ui-icon uiName="action.add" />
+        <ui-label uiIcon="action.add">{{ t('admin.team.add.open') }}</ui-label>
       </button>
       }
     </ui-sheet-header>

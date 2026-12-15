@@ -41,7 +41,7 @@ import {
 } from '@creativo/features/shared/catalog';
 import { UiButton } from '@creativo/ui/button';
 import { UiModalSheet } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
@@ -141,6 +141,7 @@ interface ArrangementLineVm {
     UiButton,
     UiForegroundStyleDirective,
     UiIcon,
+    UiLabel,
     UiInteractiveDirective,
     UiListGroup,
     UiListRow,

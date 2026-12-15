@@ -5,6 +5,18 @@ import { afterEach, vi } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UiToast } from './toast';
 
+/**
+ * A button's accessible name: its `ui-label`'s title, which stays in the
+ * accessibility tree when only the glyph shows — or null when there is no
+ * title or something above it hides it from assistive tech.
+ */
+const nameOf = (el: Element | null | undefined): string | null => {
+  const title = el?.querySelector('.ui-label__title');
+  return title && title.closest('[aria-hidden="true"]') === null
+    ? (title.textContent?.trim() ?? null)
+    : null;
+};
+
 @Component({
   imports: [UiToast],
   template: `
@@ -74,7 +86,7 @@ describe('UiToast', () => {
     fixture.detectChanges();
     const dismiss =
       surface().querySelector<HTMLButtonElement>('.ui-toast__dismiss');
-    expect(dismiss?.getAttribute('aria-label')).toBe('Затвори');
+    expect(nameOf(dismiss)).toBe('Затвори');
     // The ring inside it reads the toast's own duration.
     expect(surface().style.getPropertyValue('--ui-toast-duration')).toBe(
       '50ms',
@@ -580,7 +592,7 @@ describe('toast.css', () => {
   it('keeps the way out quieter than the way back', () => {
     // The ✕ sets no ink: the plain button's own, the secondary label.
     expect(template).toContain(
-      'uiButton uiButtonStyle="plain" uiControlSize="small" [uiIconOnly]="true" uiInteractive class="ui-toast__dismiss"',
+      'uiButton uiButtonStyle="plain" uiControlSize="small" uiInteractive class="ui-toast__dismiss"',
     );
     expect(rule('.ui-toast__dismiss')).not.toContain('--ui-button-ink');
     expect(rule('.ui-toast__dismiss')).not.toContain('color');

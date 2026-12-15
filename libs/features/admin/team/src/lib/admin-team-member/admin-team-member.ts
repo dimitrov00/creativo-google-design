@@ -36,7 +36,7 @@ import {
   UiSkeleton,
   UiSwitch,
 } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
@@ -127,6 +127,7 @@ function hoursDesk(): HoursDesk {
     UiForegroundStyleDirective,
     UiFrameDirective,
     UiIcon,
+    UiLabel,
     UiInteractiveDirective,
     UiListGroup,
     UiListRow,

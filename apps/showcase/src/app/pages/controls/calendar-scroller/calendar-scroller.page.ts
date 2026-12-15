@@ -10,7 +10,7 @@ import {
 import { LocalDate } from '@core/primitives';
 import { CalendarGridSystem } from '@core/systems';
 import { UiButton } from '@creativo/ui/button';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiInteractiveDirective,
@@ -81,6 +81,7 @@ const FIRST_DAYS: readonly LocalDate[] = [
     UiCalendarScroller,
     UiDateBadge,
     UiIcon,
+    UiLabel,
     UiInteractiveDirective,
     UiPageActionBar,
     UiRadiusDirective,

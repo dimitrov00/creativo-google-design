@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { UiButton } from '@creativo/ui/button';
 import { UiCodeField } from '@creativo/ui/controls';
 import type { UiControlSize } from '@creativo/ui/environment';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiLabel } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
@@ -43,7 +43,7 @@ const VALID_CODE = 'GIFT2025';
     UiButton,
     UiCodeField,
     UiForegroundStyleDirective,
-    UiIcon,
+    UiLabel,
     UiListGroup,
     UiListRow,
     UiStack,

@@ -3,6 +3,16 @@ import { resolve } from 'node:path';
 import { TestBed } from '@angular/core/testing';
 import { UiModalSheet } from './modal-sheet';
 
+/** The title of a button's `ui-label` — the text that names the button. */
+const titleOf = (button: Element): Element | null =>
+  button.querySelector('.ui-label__title');
+
+/** The button whose label title reads `name`, or null when there is none. */
+const buttonNamed = (host: HTMLElement, name: string) =>
+  Array.from(host.querySelectorAll('button')).find(
+    (button) => titleOf(button)?.textContent?.trim() === name,
+  ) ?? null;
+
 describe('UiModalSheet', () => {
   it('provides one accessible shell contract for projected sheet content', async () => {
     await TestBed.configureTestingModule({
@@ -22,9 +32,10 @@ describe('UiModalSheet', () => {
     expect(host.querySelector('[aria-labelledby="test-title"]')).not.toBeNull();
     expect(host.querySelector('.ui-sheet__surface')).not.toBeNull();
     expect(host.querySelector('.modal-sheet__scroll')).not.toBeNull();
-    expect(
-      host.querySelector('button[aria-label="Close details"]'),
-    ).not.toBeNull();
+    const close = buttonNamed(host, 'Close details');
+    expect(close).not.toBeNull();
+    // Its title names it for a reader even while only the glyph shows.
+    expect(close && titleOf(close)?.closest('[aria-hidden="true"]')).toBeNull();
   });
 
   it('drops the bar’s ✕ on request and keeps the bar', async () => {
@@ -42,7 +53,7 @@ describe('UiModalSheet', () => {
     await fixture.whenStable();
     const host: HTMLElement = fixture.nativeElement;
 
-    expect(host.querySelector('button[aria-label="Close details"]')).toBeNull();
+    expect(buttonNamed(host, 'Close details')).toBeNull();
     expect(
       host.querySelector('.modal-sheet__toolbar [uititle]'),
     ).not.toBeNull();

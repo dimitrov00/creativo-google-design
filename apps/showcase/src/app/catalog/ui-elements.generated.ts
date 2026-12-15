@@ -270,15 +270,6 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: "Busy: the button's own ring turns in the label's place, a press does nothing and `aria-busy` says so.",
       },
       {
-        name: 'uiIconOnly',
-        apiKind: 'INPUT',
-        valueType: 'boolean',
-        values: '',
-        default: 'false',
-        required: false,
-        doc: 'SwiftUI `.labelStyle(.iconOnly)`: square glyph box at the exact size tier (36/44/52) — the circular icon button hand-rolled across the landing (header trigger, sheet closes, layout toggles…).',
-      },
-      {
         name: 'uiSelected',
         apiKind: 'INPUT',
         valueType: 'boolean | undefined',
@@ -318,7 +309,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     slots: [
       {
         select: '',
-        doc: 'The label: a short verb phrase, with a `ui-icon` before or after it when a glyph helps.',
+        doc: 'The label: a short verb phrase, with a `ui-icon` before or after it when a glyph helps, or a `ui-label` whose glyph shows alone where the button stands in a bar.',
       },
     ],
     cssVars: [
@@ -419,8 +410,8 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       {
         name: 'data-icon-only',
         values: '',
-        inputs: ['uiIconOnly'],
-        doc: '',
+        inputs: [],
+        doc: 'Its label shows the glyph alone: the square glyph box at the size tier.',
       },
       {
         name: 'data-multiline',
@@ -4571,7 +4562,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         default: null,
         required: true,
-        doc: "The tab's glyph — `tab.*` from the icon set.",
+        doc: "The tab's glyph — `tab.*` from the icon set; the bar draws its `.fill` sibling where the set has one.",
       },
       {
         name: 'uiSelected',
@@ -10802,7 +10793,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: "'small' | 'medium' | 'large'",
         default: 'null',
         required: false,
-        doc: 'Fixed ladder step; `null` (default) rides the current font.',
+        doc: "Fixed ladder step; `null` (default) takes the step where it stands gives it (the tab bar's large), or rides the current font.",
       },
       {
         name: 'uiLabel',
@@ -10837,9 +10828,21 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     ],
     hostAttrs: [
       {
+        name: 'data-ui-context',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
         name: 'data-scale',
-        values: "'small' | 'medium' | 'large'",
-        inputs: ['uiScale'],
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-symbol-variant',
+        values: "'none'",
+        inputs: [],
         doc: '',
       },
       {
@@ -10853,6 +10856,74 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         inputs: [],
         doc: '',
+      },
+    ],
+  },
+  {
+    name: 'ui-label',
+    names: ['ui-label'],
+    selector: 'ui-label',
+    library: 'icons',
+    className: 'UiLabel',
+    file: 'libs/ui/icons/src/lib/label/label.ts',
+    purpose:
+      'A title and a glyph that say one thing, showing the glyph alone in a bar and keeping the title as the name.',
+    swiftUI: '`Label` with `.labelStyle(_:)`',
+    aliases: [
+      'label',
+      'icon and text',
+      'icon button label',
+      'icon only',
+      'title and icon',
+      'accessible name',
+      'glyph with words',
+    ],
+    notThis:
+      'A glyph that carries meaning alone, with no words beside it anywhere, is `ui-icon` with its `uiLabel`.',
+    partOf: null,
+    api: [
+      {
+        name: 'uiIcon',
+        apiKind: 'INPUT',
+        valueType: 'UiIconName | undefined',
+        values: '',
+        default: 'undefined',
+        required: false,
+        doc: 'The glyph, by its semantic key (≙ `Label(_:systemImage:)`). Leave it out to project one with `uiLabelIcon`.',
+      },
+      {
+        name: 'uiLabelStyle',
+        apiKind: 'INPUT',
+        valueType: 'UiLabelStyle',
+        values: '',
+        default: "'automatic'",
+        required: false,
+        doc: '`.labelStyle(_:)` — `titleAndIcon`, `iconOnly` or `titleOnly`. `automatic` (the default) takes the style where it stands asks for.',
+      },
+    ],
+    slots: [
+      {
+        select: '[uiLabelIcon]',
+        doc: "A glyph of the caller's own in place of `uiIcon`: an avatar, a scaled or inked `ui-icon`, a drawing.",
+      },
+      {
+        select: '',
+        doc: 'The title: the words the label says, and the name of the control it stands in.',
+      },
+    ],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-ui-context',
+        values: '',
+        inputs: [],
+        doc: 'The context it stands in.',
+      },
+      {
+        name: 'data-label-style',
+        values: '',
+        inputs: [],
+        doc: 'What the label shows where it stands: `titleAndIcon`, `iconOnly` or `titleOnly`.',
       },
     ],
   },

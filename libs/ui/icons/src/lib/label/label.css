@@ -1,0 +1,25 @@
+@layer sys-components {
+  /* ≙ SwiftUI's Label: the glyph leading its title, centred on one line, a
+     compact step apart — the gap a button already sets between a glyph and
+     its words, so a label inside a button reads as the button's own
+     content did. */
+  .ui-label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sys-space-compact);
+    min-inline-size: 0;
+  }
+
+  .ui-label__title {
+    min-inline-size: 0;
+  }
+
+  /* `titleOnly`: the glyph is not drawn. (`iconOnly` hides the title with
+     the shared visually-hidden recipe, `[data-visually-hidden]` in
+     modifiers.css, so it stays the name: an absolute 1px clip leaves the
+     label exactly the glyph's box.) */
+  .ui-label[data-label-style='titleOnly'] > .ui-icon,
+  .ui-label[data-label-style='titleOnly'] > [uilabelicon] {
+    display: none;
+  }
+}

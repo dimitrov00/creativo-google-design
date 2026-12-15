@@ -7,11 +7,17 @@ import {
   input,
   isDevMode,
 } from '@angular/core';
-import type { UiIconName } from '../manifest/icon-vocabulary';
+import {
+  injectUiEnvironment,
+  injectUiLooks,
+  uiLookAt,
+} from '@creativo/ui/environment';
+import { filledVariantOf, type UiIconName } from '../manifest/icon-vocabulary';
 import {
   UI_ICON_OVERRIDES,
   UiIconRegistry,
 } from '../registry/icon-registry.service';
+import { ICON_LOOKS, resolveIconLook } from './icon.context';
 
 /**
  * The FIXED icon size ladder (owner ruling): explicit scales snap to
@@ -55,6 +61,14 @@ export type UiIconScale = 'small' | 'medium' | 'large';
  * leads its words (SwiftUI's `Label`) in buttons and rows; accessory glyphs
  * trail: `field.popUp`, `field.expand`, `nav.disclosure`, `link.external`,
  * and a call to action's `appointment.launch`.
+ *
+ * Where it stands (contextual styling § 5.2, § 5.12, `icon.context.ts`): a
+ * glyph in a tab bar draws its intent's FILLED variant (`<intent>.fill`,
+ * when the vocabulary has one) on the large step, as SwiftUI's tab bar does;
+ * everywhere else it takes nothing from its place. `uiScale` still wins.
+ * `data-ui-context` says where it stands, `data-scale` the step it took and
+ * `data-symbol-variant` the variant it was asked for; `data-name` stays the
+ * intent the caller wrote.
  *
  * Failure — a key that cannot resolve renders an empty em box stamped
  * `data-missing` (dashed in development) and is reported once through
@@ -105,7 +119,10 @@ export type UiIconScale = 'small' | 'medium' | 'large';
     '[attr.aria-hidden]': 'uiLabel() ? null : "true"',
     '[attr.role]': 'uiLabel() ? "img" : null',
     '[attr.aria-label]': 'uiLabel() || null',
-    '[attr.data-scale]': 'uiScale()',
+    '[attr.data-ui-context]': 'environment().context',
+    '[attr.data-scale]': 'look().scale',
+    '[attr.data-symbol-variant]':
+      "look().symbolVariant === 'none' ? null : look().symbolVariant",
     /*
      * The INTENT, stamped so CSS can reach it. A rule written against the
      * intent (`[data-name='field.expand']` rotates when its trigger opens)
@@ -118,7 +135,8 @@ export type UiIconScale = 'small' | 'medium' | 'large';
 export class UiIcon {
   /** Semantic intent key — a raw glyph name is a type error. */
   readonly uiName = input.required<UiIconName>();
-  /** Fixed ladder step; `null` (default) rides the current font. */
+  /** Fixed ladder step; `null` (default) takes the step where it stands
+   *  gives it (the tab bar's large), or rides the current font. */
   readonly uiScale = input<UiIconScale | null>(null);
   /** Accessible name. Set it only when the glyph carries the meaning alone. */
   readonly uiLabel = input<string | null>(null);
@@ -129,7 +147,25 @@ export class UiIcon {
   /** `'loud'` draws the dashed placeholder; production stamps a bare flag. */
   protected readonly missingMark = isDevMode() ? 'loud' : '';
 
-  protected readonly asset = computed(() =>
-    this.registry.resolve(this.uiName(), this.overrides),
+  /** Where the glyph stands: the nearest container's environment. */
+  protected readonly environment = injectUiEnvironment();
+  private readonly looks = injectUiLooks();
+
+  /** The look it draws (docs/designs/contextual-styling.md § 3.4). */
+  protected readonly look = computed(() =>
+    resolveIconLook(
+      { scale: this.uiScale() },
+      uiLookAt(ICON_LOOKS, this.looks().icon, this.environment().context),
+    ),
   );
+
+  /** The intent, or its filled variant where that is asked for and exists. */
+  protected readonly asset = computed(() => {
+    const name = this.uiName();
+    const drawn =
+      this.look().symbolVariant === 'fill'
+        ? (filledVariantOf(name) ?? name)
+        : name;
+    return this.registry.resolve(drawn, this.overrides);
+  });
 }

@@ -24,11 +24,9 @@
       uiButton
       routerLink="/staff/analytics"
       [queryParams]="homeQuery"
-      [uiIconOnly]="true"
-      [attr.aria-label]="vm.backLabel"
       data-testid="analytics-card-back"
     >
-      <ui-icon uiName="nav.back" />
+      <ui-label uiIcon="nav.back">{{ vm.backLabel }}</ui-label>
     </a>
     @if (header(); as head) {
     <span uiTitle data-testid="analytics-card-bar-title"
@@ -58,12 +56,12 @@
           uiButton
           uiButtonStyle="plain"
           uiControlSize="small"
-          [uiIconOnly]="true"
-          [attr.aria-label]="vm.infoLabel"
           data-testid="analytics-card-info"
           (click)="openInfo()"
         >
-          <ui-icon uiName="service.details" />
+          <ui-label uiIcon="service.details" uiLabelStyle="iconOnly"
+            >{{ vm.infoLabel }}</ui-label
+          >
         </button>
       </div>
       @if (header(); as head) { @if (head.value; as value) {
@@ -255,13 +253,13 @@
         uiButton
         uiButtonStyle="bordered"
         uiTint="neutral"
-        [uiIconOnly]="true"
-        [attr.aria-label]="vm.ranges.customLabel"
         [attr.aria-pressed]="vm.ranges.customOn"
         data-testid="analytics-custom-range"
         (click)="store.openRange()"
       >
-        <ui-icon uiName="action.more" />
+        <ui-label uiIcon="action.more" uiLabelStyle="iconOnly"
+          >{{ vm.ranges.customLabel }}</ui-label
+        >
       </button>
     </div>
 

@@ -48,15 +48,15 @@
         <a
           uiButton
           uiButtonStyle="bordered"
-          [uiIconOnly]="true"
           [href]="href"
           target="_blank"
           rel="noopener"
-          [attr.aria-label]="t('booking.review.directions')"
           [title]="t('booking.review.directions')"
           data-testid="booking-review-directions"
         >
-          <ui-icon uiName="location.directions" />
+          <ui-label uiIcon="location.directions" uiLabelStyle="iconOnly"
+            >{{ t('booking.review.directions') }}</ui-label
+          >
         </a>
         }
       </div>
@@ -140,8 +140,6 @@
           uiButton
           uiButtonStyle="plain"
           uiControlSize="small"
-          [uiIconOnly]="true"
-          [attr.aria-label]="t('booking.review.edit')"
           [title]="t('booking.review.edit')"
           data-testid="booking-review-edit-services"
           (click)="editServices()"
@@ -149,7 +147,13 @@
           <!-- Accent ink, not the plain style's secondary label: a glyph
                that DOES something has to read as tappable, and colour is
                how iOS says so in a section header. -->
-          <ui-icon uiName="booking.edit" uiForegroundStyle="accent" />
+          <ui-label uiLabelStyle="iconOnly"
+            ><ui-icon
+              uiLabelIcon
+              uiName="booking.edit"
+              uiForegroundStyle="accent"
+            />{{ t('booking.review.edit') }}</ui-label
+          >
         </button>
       </div>
 
@@ -311,13 +315,17 @@
           uiButton
           uiButtonStyle="plain"
           uiControlSize="small"
-          [uiIconOnly]="true"
-          [attr.aria-label]="t('booking.review.noteEdit')"
           [title]="t('booking.review.noteEdit')"
           data-testid="booking-review-edit-note"
           (click)="noteSheetOpen.set(true)"
         >
-          <ui-icon uiName="booking.edit" uiForegroundStyle="accent" />
+          <ui-label uiLabelStyle="iconOnly"
+            ><ui-icon
+              uiLabelIcon
+              uiName="booking.edit"
+              uiForegroundStyle="accent"
+            />{{ t('booking.review.noteEdit') }}</ui-label
+          >
         </button>
       </div>
       <ui-list-group>
@@ -377,13 +385,17 @@
           uiButton
           uiButtonStyle="plain"
           uiControlSize="small"
-          [uiIconOnly]="true"
-          [attr.aria-label]="t('booking.review.editContact')"
           [title]="t('booking.review.editContact')"
           data-testid="booking-review-edit-contact"
           (click)="contactSheetOpen.set(true)"
         >
-          <ui-icon uiName="booking.edit" uiForegroundStyle="accent" />
+          <ui-label uiLabelStyle="iconOnly"
+            ><ui-icon
+              uiLabelIcon
+              uiName="booking.edit"
+              uiForegroundStyle="accent"
+            />{{ t('booking.review.editContact') }}</ui-label
+          >
         </button>
       </div>
 

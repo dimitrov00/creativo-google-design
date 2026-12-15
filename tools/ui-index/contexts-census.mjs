@@ -1,10 +1,10 @@
 /**
  * The template census of contextual styling (docs/designs/contextual-styling.md
- * § 6.1): every `uiButton` in the product's templates, where it stands and
- * the look it takes there.
+ * § 6.1): every `uiButton` and every `ui-label` in the product's templates,
+ * where it stands and the look it takes there.
  *
  *   node tools/ui-index/contexts-census.mjs            a summary and the lists
- *   node tools/ui-index/contexts-census.mjs --json     every button, as JSON
+ *   node tools/ui-index/contexts-census.mjs --json     every button and label, as JSON
  *   node tools/ui-index/contexts-census.mjs --showcase also the showcase's
  *       demos (`apps/showcase/src`)
  *   node tools/ui-index/contexts-census.mjs --before   also the look each
@@ -30,7 +30,9 @@
  *   everywhere it stands (the lint's autofix deletes those it can see);
  * - **differs**: a style input that differs from the resolved look somewhere
  *   (a deliberate one-off, or a look the table should learn);
- * - **bound**: a style input set by a binding, resolved at run time.
+ * - **bound**: a style input set by a binding, resolved at run time;
+ * - **labels**: every `ui-label`, the style it shows where it stands, and a
+ *   `uiLabelStyle` it writes that its place already gives (redundant).
  */
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -47,9 +49,14 @@ import {
   distinct,
   elementInputsOf,
   elementLookBefore,
+  isButton,
+  isLabel,
+  labelStyleRedundant,
   loadButtonContext,
+  loadLabelContext,
   misplacedContexts,
   redundantElementInputs,
+  resolveLabelEverywhere,
   resolveEverywhere,
   resolveElementEverywhere,
   redundantInputs,
@@ -201,6 +208,7 @@ function census() {
   const framesOf = new Map(all.map((component) => [component, new Map()]));
   const others = new Map();
   const button = loadButtonContext(ROOT);
+  const label = loadLabelContext(ROOT);
 
   const pass = (record) => {
     let grew = false;
@@ -235,7 +243,9 @@ function census() {
   for (let round = 0; round < 12 && pass(null); round++);
 
   const buttons = new Map();
+  const labels = new Map();
   pass((component, element, place) => {
+    const found = isLabel(element) ? labels : buttons;
     const at = `${relative(ROOT, join(ROOT, component.file))}:${lineOf(
       component,
       element.startSourceSpan.start.offset,
@@ -246,15 +256,15 @@ function census() {
       entry.environments.push(...place.standing);
       others.set(at, entry);
     }
-    if (kind !== 'button') return;
-    const entry = buttons.get(at) ?? {
+    if (kind !== 'button' && !isLabel(element)) return;
+    const entry = found.get(at) ?? {
       at,
       component,
       element,
       environments: [],
     };
     entry.environments.push(...place.standing);
-    buttons.set(at, entry);
+    found.set(at, entry);
   });
 
   return {
@@ -262,6 +272,23 @@ function census() {
       describe(button, entry, distinct(entry.environments)),
     ),
     elements: [...others.values()].map(describeElement),
+    labels: [...labels.values()].map((entry) =>
+      describeLabel(label, entry, distinct(entry.environments)),
+    ),
+  };
+}
+
+/** One label: where it stands, what it writes, what it shows there. */
+function describeLabel(label, entry, environments) {
+  const written = valueOf(entry.element, 'uiLabelStyle');
+  const styles = resolveLabelEverywhere(label, environments, written);
+  return {
+    at: entry.at,
+    contexts: [...new Set(environments.map((e) => e.context))],
+    written:
+      written === null ? null : written.bound ? '(bound)' : written.value,
+    resolved: styles === null ? null : [...new Set(styles)],
+    redundant: labelStyleRedundant(label, environments, written),
   };
 }
 
@@ -398,7 +425,6 @@ function describe(button, entry, environments) {
     redundant,
     differs,
     bound,
-    iconOnly: valueOf(entry.element, 'uiIconOnly') !== null,
   };
 }
 
@@ -434,7 +460,7 @@ function beforeFlip(written, onMedia) {
   );
 }
 
-const { buttons: rows, elements } = census();
+const { buttons: rows, elements, labels } = census();
 if (args.has('--elements')) {
   // Phase 6's elements: per element, its uses by context, then every use
   // outside plain content or with a style input written.
@@ -490,7 +516,7 @@ if (args.has('--elements')) {
     );
   }
 } else if (args.has('--json')) {
-  console.log(JSON.stringify(rows, null, 2));
+  console.log(JSON.stringify({ buttons: rows, labels }, null, 2));
 } else {
   const inContainer = rows.filter((row) =>
     row.contexts.some((context) => context !== 'content'),
@@ -544,4 +570,25 @@ if (args.has('--elements')) {
         `${where(row)} ${JSON.stringify(row.written)} was ${row.before.join(' | ')} → ${row.resolved.join(' | ')}`,
     );
   }
+
+  const shows = new Map();
+  for (const row of labels) {
+    for (const style of row.resolved ?? ['(unknown)']) {
+      shows.set(style, (shows.get(style) ?? 0) + 1);
+    }
+  }
+  console.log(
+    `\n${labels.length} ui-label uses: ${[...shows].map(([style, count]) => `${style} ${count}`).join(' · ')}`,
+  );
+  list(
+    'labels: redundant',
+    labels.filter((row) => row.redundant),
+    (row) => `[${row.contexts.join(', ')}] uiLabelStyle="${row.written}"`,
+  );
+  list(
+    'labels: written',
+    labels.filter((row) => row.written !== null && !row.redundant),
+    (row) =>
+      `[${row.contexts.join(', ')}] uiLabelStyle="${row.written}" → shows ${row.resolved?.join(' | ') ?? '(unknown)'}`,
+  );
 }

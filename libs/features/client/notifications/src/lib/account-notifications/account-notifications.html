@@ -10,14 +10,8 @@
       uiFrameMaxWidth="infinity"
       uiFrameMinHeight="var(--control-size-large)"
     >
-      <a
-        uiButton
-        [uiIconOnly]="true"
-        [routerLink]="backPath()"
-        [attr.aria-label]="t('landing.nav.back')"
-        data-testid="notifications-back"
-      >
-        <ui-icon uiName="nav.back" />
+      <a uiButton [routerLink]="backPath()" data-testid="notifications-back">
+        <ui-label uiIcon="nav.back">{{ t('landing.nav.back') }}</ui-label>
       </a>
     </ui-stack>
   </ui-toolbar>
@@ -94,12 +88,7 @@
         [attr.data-topic]="row.topic"
         [attr.data-unread]="row.unread ? '' : null"
       >
-        <ui-icon
-          uiLeading
-          [uiName]="row.glyph"
-          uiScale="medium"
-          uiForegroundStyle="secondary"
-        />
+        <ui-icon uiLeading [uiName]="row.glyph" uiForegroundStyle="secondary" />
         <ui-stack uiSpacing="none" class="notifications__text">
           <span uiText uiFont="body" uiWeight="semibold">{{ row.title }}</span>
           @if (row.detail; as detail) {
@@ -131,12 +120,7 @@
         [attr.data-topic]="row.topic"
         [attr.data-unread]="row.unread ? '' : null"
       >
-        <ui-icon
-          uiLeading
-          [uiName]="row.glyph"
-          uiScale="medium"
-          uiForegroundStyle="secondary"
-        />
+        <ui-icon uiLeading [uiName]="row.glyph" uiForegroundStyle="secondary" />
         <ui-stack uiSpacing="none" class="notifications__text">
           <span uiText uiFont="body" uiWeight="semibold">{{ row.title }}</span>
           @if (row.detail; as detail) {

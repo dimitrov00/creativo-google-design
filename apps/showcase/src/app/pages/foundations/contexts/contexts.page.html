@@ -32,13 +32,18 @@
       itself (<code>data-button-style</code>, <code>data-tint</code>,
       <code>data-control-size</code>). A bar draws a gray chip, a section header
       a small link, a list row a small chip, and plain content keeps the filled
-      capsule.
+      capsule. The button's label is a <code>ui-label</code>, which decides on
+      its own what it shows: in a bar the glyph alone, so the button there is
+      the square glyph box (<code>data-icon-only</code>) and the title stays its
+      name.
     </ng-container>
     <sc-code [scCode]="markup()" />
 
     <div class="contexts__matrix">
       <sc-context-cell scContext="content">
-        <button uiButton scContextProbe>Добави</button>
+        <button uiButton scContextProbe>
+          <ui-label uiIcon="action.add">Добави</ui-label>
+        </button>
         <p scNote class="contexts__note">
           No container: a page, or a sheet's scrolling body.
         </p>
@@ -50,7 +55,9 @@
         scStage="top"
       >
         <ui-toolbar>
-          <button uiButton scContextProbe>Добави</button>
+          <button uiButton scContextProbe>
+            <ui-label uiIcon="action.add">Добави</ui-label>
+          </button>
         </ui-toolbar>
       </sc-context-cell>
 
@@ -61,7 +68,9 @@
         scStage="scroll"
       >
         <ui-sheet-header>
-          <button uiButton uiTrailing scContextProbe>Добави</button>
+          <button uiButton uiTrailing scContextProbe>
+            <ui-label uiIcon="action.add">Добави</ui-label>
+          </button>
         </ui-sheet-header>
         <p scNote class="contexts__note">
           In a box that scrolls, as a sheet's body does.
@@ -74,7 +83,9 @@
         scStage="bottom"
       >
         <ui-toolbar uiPlacement="bottom">
-          <button uiButton scContextProbe>Добави</button>
+          <button uiButton scContextProbe>
+            <ui-label uiIcon="action.add">Добави</ui-label>
+          </button>
         </ui-toolbar>
       </sc-context-cell>
 
@@ -84,7 +95,9 @@
         scStage="pane"
       >
         <ui-page-action-bar uiAnchor="pane">
-          <button uiButton scContextProbe>Добави</button>
+          <button uiButton scContextProbe>
+            <ui-label uiIcon="action.add">Добави</ui-label>
+          </button>
         </ui-page-action-bar>
         <p scNote class="contexts__note">
           <code>uiAnchor="pane"</code> pins the bar to this box. On a page it
@@ -99,13 +112,17 @@
       >
         <ui-section-header uiHeaderProminence="increased">
           <h3 uiTitle>Услуги</h3>
-          <button uiButton uiSectionAction scContextProbe>Добави</button>
+          <button uiButton uiSectionAction scContextProbe>
+            <ui-label uiIcon="action.add">Добави</ui-label>
+          </button>
         </ui-section-header>
       </sc-context-cell>
 
       <sc-context-cell scContext="card" scContainer="ui-card" scStage="fill">
         <ui-card>
-          <button uiButton scContextProbe>Добави</button>
+          <button uiButton scContextProbe>
+            <ui-label uiIcon="action.add">Добави</ui-label>
+          </button>
         </ui-card>
       </sc-context-cell>
 
@@ -133,7 +150,9 @@
         <ui-list-group>
           <ui-list-row>
             Брада
-            <button uiButton uiTrailing scContextProbe>Добави</button>
+            <button uiButton uiTrailing scContextProbe>
+              <ui-label uiIcon="action.add">Добави</ui-label>
+            </button>
           </ui-list-row>
         </ui-list-group>
       </sc-context-cell>
@@ -155,7 +174,9 @@
       >
         <ui-notice uiLabel="Услуги">
           <p>Още няма услуги.</p>
-          <button uiButton uiNoticeActions scContextProbe>Добави</button>
+          <button uiButton uiNoticeActions scContextProbe>
+            <ui-label uiIcon="action.add">Добави</ui-label>
+          </button>
         </ui-notice>
       </sc-context-cell>
 
@@ -174,7 +195,9 @@
           >
             Още
           </button>
-          <button uiButton scContextProbe="surface">Добави</button>
+          <button uiButton scContextProbe="surface">
+            <ui-label uiIcon="action.add">Добави</ui-label>
+          </button>
         </ui-menu>
         <p scNote class="contexts__note">
           Opens from its cell. The trigger stands where the menu stands; the
@@ -217,6 +240,90 @@
         <p scNote class="contexts__note">
           A tab bar holds <code>uiTab</code> destinations only: a button is not
           allowed there. The probe reads a tab.
+        </p>
+      </sc-context-cell>
+    </div>
+  </sc-section>
+
+  <sc-section scTitle="A label, every place">
+    <ng-container scAbout>
+      A label is a title and its glyph (<code>ui-label</code>, ≙
+      <code>Label</code>). It decides which of the two it shows from where it
+      stands, and stamps it on <code>data-label-style</code>: a bar shows the
+      glyph alone and keeps the title for a reader, an alert shows the title
+      alone, and every other place both. A button reads its label: where the
+      label shows the glyph alone, the button draws the square glyph box.
+      <code>uiLabelStyle</code> on the label, or set around it, wins.
+    </ng-container>
+    <sc-code [scCode]="labelMarkup()" />
+
+    <div class="contexts__matrix">
+      <sc-context-cell scContext="content" scStage="center">
+        <ui-label uiIcon="action.add" scContextProbe>Добави</ui-label>
+      </sc-context-cell>
+
+      <sc-context-cell
+        scContext="topBar"
+        scContainer="ui-toolbar"
+        scStage="top"
+      >
+        <ui-toolbar>
+          <ui-label uiIcon="action.add" scContextProbe>Добави</ui-label>
+        </ui-toolbar>
+      </sc-context-cell>
+
+      <sc-context-cell
+        scContext="bottomBar"
+        scContainer='ui-toolbar uiPlacement="bottom"'
+        scStage="bottom"
+      >
+        <ui-toolbar uiPlacement="bottom">
+          <ui-label uiIcon="action.add" scContextProbe>Добави</ui-label>
+        </ui-toolbar>
+      </sc-context-cell>
+
+      <sc-context-cell
+        scContext="floatingBar"
+        scContainer="ui-page-action-bar"
+        scStage="pane"
+      >
+        <ui-page-action-bar uiAnchor="pane">
+          <ui-label uiIcon="action.add" scContextProbe>Добави</ui-label>
+        </ui-page-action-bar>
+      </sc-context-cell>
+
+      <sc-context-cell
+        scContext="listRow"
+        scContainer="ui-list-row"
+        scStage="fill"
+      >
+        <ui-list-group>
+          <ui-list-row>
+            <ui-label uiIcon="tab.visits" scContextProbe>Посещения</ui-label>
+          </ui-list-row>
+        </ui-list-group>
+      </sc-context-cell>
+
+      <sc-context-cell scContext="card" scContainer="ui-card" scStage="fill">
+        <ui-card>
+          <ui-label uiIcon="action.add" scContextProbe>Добави</ui-label>
+        </ui-card>
+      </sc-context-cell>
+
+      <sc-context-cell scContext="alert" scContainer="ui-alert">
+        <button uiButton (click)="labelAlertOpen.set(true)">Покажи</button>
+        <ui-alert
+          [uiPresented]="labelAlertOpen()"
+          uiTitle="Добави услугата?"
+          [uiActions]="alertActions"
+          (uiPicked)="labelAlertOpen.set(false)"
+          (uiDismissed)="labelAlertOpen.set(false)"
+        >
+          <ui-label uiIcon="action.add" scContextProbe>Добави</ui-label>
+        </ui-alert>
+        <p scNote class="contexts__note">
+          An alert's answers are words: a label made in the alert shows its
+          title alone, as SwiftUI draws an alert button's title.
         </p>
       </sc-context-cell>
     </div>

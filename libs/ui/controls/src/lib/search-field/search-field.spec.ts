@@ -5,6 +5,18 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { UiSearchField, type UiSearchFieldToken } from './search-field';
 
+/**
+ * A button's accessible name: its `ui-label`'s title, which stays in the
+ * accessibility tree when only the glyph shows — or null when there is no
+ * title or something above it hides it from assistive tech.
+ */
+const nameOf = (el: Element | null | undefined): string | null => {
+  const title = el?.querySelector('.ui-label__title');
+  return title && title.closest('[aria-hidden="true"]') === null
+    ? (title.textContent?.trim() ?? null)
+    : null;
+};
+
 @Component({
   imports: [UiSearchField],
   template: `
@@ -128,7 +140,7 @@ describe('UiSearchField', () => {
       fixture.componentInstance.dismissLabel.set('Затвори');
       fixture.detectChanges();
       const dismiss = el('[data-testid="probe-dismiss"]') as HTMLButtonElement;
-      expect(dismiss.getAttribute('aria-label')).toBe('Затвори');
+      expect(nameOf(dismiss)).toBe('Затвори');
       expect(el('ui-search-field')?.hasAttribute('data-has-dismiss')).toBe(
         true,
       );

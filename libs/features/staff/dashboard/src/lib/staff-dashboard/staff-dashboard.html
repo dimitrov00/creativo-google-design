@@ -125,19 +125,16 @@
               <button
                 type="button"
                 uiButton
-                [uiIconOnly]="true"
                 uiMenuTrigger
                 class="staff-cluster__item"
                 [attr.aria-expanded]="openPicker() === DayPicker.View"
-                [attr.aria-label]="
-                t('staff.day.viewLabel') +
-                ': ' +
-                t('staff.day.view.' + store.view())
-              "
                 data-testid="staff-view-trigger"
                 (click)="togglePicker(DayPicker.View)"
               >
-                <ui-icon [uiName]="currentViewIcon()" />
+                <ui-label [uiIcon]="currentViewIcon()"
+                  >{{ t('staff.day.viewLabel') + ': ' + t('staff.day.view.' +
+                  store.view()) }}</ui-label
+                >
               </button>
               <!-- HOW THE DAY IS DRAWN, and nothing it DOES (owner,
                    2026-09-23: «Блокирай време» left for ＋). Under the four
@@ -176,21 +173,22 @@
             <button
               type="button"
               uiButton
-              [uiIconOnly]="true"
               [uiBadgeCount]="analytics.pending()"
               class="staff-cluster__item staff-analytics-open"
-              [attr.aria-label]="
-                analytics.pending() > 0
-                  ? t('staff.day.analyticsPendingLabel', {
-                      count: analytics.pending(),
-                    })
-                  : t('staff.day.analyticsLabel')
-              "
               data-testid="staff-analytics-open"
               (click)="analytics.open(store.scope(), store.dayKey() ?? store.todayKey())"
             >
-              <ui-icon uiName="analytics.chart" />
-              <span class="staff-analytics-open__label"
+              <!-- The label's title names the button, the count included;
+                 the bar shows its glyph alone. From 600px of bar the word
+                 beside it is drawn for the eye only: the title already
+                 says it. -->
+              <ui-label uiIcon="analytics.chart"
+                >{{ analytics.pending() > 0 ?
+                t('staff.day.analyticsPendingLabel', { count:
+                analytics.pending(), }) : t('staff.day.analyticsLabel')
+                }}</ui-label
+              >
+              <span class="staff-analytics-open__label" aria-hidden="true"
                 >{{ t('staff.day.analyticsLabel') }}</span
               >
             </button>
@@ -205,14 +203,14 @@
             <button
               type="button"
               uiButton
-              [uiIconOnly]="true"
               class="staff-cluster__item staff-search-open"
-              [attr.aria-label]="t('staff.day.searchLabel')"
               [attr.data-searching]="store.searching() ? '' : null"
               data-testid="staff-search-open"
               (click)="store.openSearch()"
             >
-              <ui-icon uiName="action.search" />
+              <ui-label uiIcon="action.search"
+                >{{ t('staff.day.searchLabel') }}</ui-label
+              >
             </button>
 
             <!-- THE ONE FILTER (2026-12-14): whose day and which of it, in one
@@ -227,29 +225,25 @@
             <button
               type="button"
               uiButton
-              [uiIconOnly]="true"
               [uiDotBadge]="statusFilter.filtering()"
               class="staff-cluster__item staff-filter__trigger"
-              [attr.aria-label]="
-                t(
-                  statusFilter.filtering()
-                    ? 'staff.day.filterLabelOn'
-                    : 'staff.day.filterLabel',
-                  { who: scopeLabel() }
-                )
-              "
               data-testid="staff-filter-open"
               (click)="statusFilterOpen.set(true)"
             >
-              @if (scopeAvatar(); as barber) {
-              <ui-avatar
-                [uiSrc]="barber.avatarSrc"
-                [uiName]="barber.name"
-                uiControlSize="small"
-              />
-              } @else {
-              <ui-icon uiName="action.filter" />
-              }
+              <ui-label>
+                @if (scopeAvatar(); as barber) {
+                <ui-avatar
+                  uiLabelIcon
+                  aria-hidden="true"
+                  [uiSrc]="barber.avatarSrc"
+                  [uiName]="barber.name"
+                  uiControlSize="small"
+                />
+                } @else {
+                <ui-icon uiLabelIcon uiName="action.filter" />
+                } {{ t( statusFilter.filtering() ? 'staff.day.filterLabelOn' :
+                'staff.day.filterLabel', { who: scopeLabel() } ) }}
+              </ui-label>
             </button>
           </div>
         </ui-stack>
@@ -1015,18 +1009,18 @@
         <button
           type="button"
           uiButton
-          [uiIconOnly]="true"
           class="staff-cluster__item"
-          [attr.aria-label]="
-            t(store.isToday() ? 'staff.day.backToNow' : 'staff.day.backToToday')
-          "
           [title]="
             t(store.isToday() ? 'staff.day.backToNow' : 'staff.day.backToToday')
           "
           data-testid="staff-day-today"
           (click)="backToNow()"
         >
-          <ui-icon uiName="calendar.today" uiScale="medium" />
+          <ui-label uiLabelStyle="iconOnly"
+            ><ui-icon uiLabelIcon uiName="calendar.today" uiScale="medium" />{{
+            t(store.isToday() ? 'staff.day.backToNow' : 'staff.day.backToToday')
+            }}</ui-label
+          >
         </button>
       </div>
       }
@@ -1066,14 +1060,15 @@
           type="button"
           uiButton
           uiButtonStyle="borderedProminent"
-          [uiIconOnly]="true"
           uiMenuTrigger
-          [attr.aria-label]="t('staff.day.fab.open')"
           [title]="t('staff.day.fab.open')"
           data-testid="staff-add-trigger"
           (click)="createMenu.set(!createMenu())"
         >
-          <ui-icon uiName="action.add" uiScale="medium" />
+          <ui-label uiLabelStyle="iconOnly"
+            ><ui-icon uiLabelIcon uiName="action.add" uiScale="medium" />{{
+            t('staff.day.fab.open') }}</ui-label
+          >
         </button>
         <!-- THE KIND PICKER (owner review 2026-09-08): what you are making,
              as a menu — five chips in 340px looked bad, and this is the
@@ -1321,14 +1316,15 @@
         <button
           type="button"
           uiButton
-          [uiIconOnly]="true"
           class="staff-cluster__item"
-          [attr.aria-label]="t('staff.day.fieldsReset')"
           [title]="t('staff.day.fieldsReset')"
           data-testid="staff-fields-reset"
           (click)="fields.reset()"
         >
-          <ui-icon uiName="visit.repeat" uiScale="medium" />
+          <ui-label uiLabelStyle="iconOnly"
+            ><ui-icon uiLabelIcon uiName="visit.repeat" uiScale="medium" />{{
+            t('staff.day.fieldsReset') }}</ui-label
+          >
         </button>
       </div>
     </ui-sheet-action-bar>
@@ -1383,12 +1379,10 @@
       sheet-leading
       type="button"
       uiButton
-      [uiIconOnly]="true"
-      [attr.aria-label]="t('staff.visit.back')"
       data-testid="staff-visit-back"
       (click)="visitEditor.depth() > 0 ? visitEditor.pop() : backAlongTrail()"
     >
-      <ui-icon uiName="nav.back" />
+      <ui-label uiIcon="nav.back">{{ t('staff.visit.back') }}</ui-label>
     </button>
     }
     <lib-staff-visit-editor
@@ -1468,12 +1462,10 @@
       sheet-leading
       type="button"
       uiButton
-      [uiIconOnly]="true"
-      [attr.aria-label]="t('staff.visit.back')"
       data-testid="staff-visit-back"
       (click)="createEditor.pop()"
     >
-      <ui-icon uiName="nav.back" />
+      <ui-label uiIcon="nav.back">{{ t('staff.visit.back') }}</ui-label>
     </button>
     }
     <lib-staff-visit-editor
@@ -1534,12 +1526,10 @@
       sheet-leading
       type="button"
       uiButton
-      [uiIconOnly]="true"
-      [attr.aria-label]="t('staff.visit.back')"
       data-testid="staff-block-back"
       (click)="blockEditor.pop()"
     >
-      <ui-icon uiName="nav.back" />
+      <ui-label uiIcon="nav.back">{{ t('staff.visit.back') }}</ui-label>
     </button>
     }
     <span sheet-title id="staff-block-title"

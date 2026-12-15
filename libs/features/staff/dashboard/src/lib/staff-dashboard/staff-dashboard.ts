@@ -105,7 +105,7 @@ import {
   UiSwitch,
   UiTextField,
 } from '@creativo/ui/controls';
-import { UiIcon, type UiIconName } from '@creativo/ui/icons';
+import { UiIcon, type UiIconName, UiLabel } from '@creativo/ui/icons';
 import {
   UiFlow,
   UiScrollRow,
@@ -307,6 +307,7 @@ const ANCHOR_TOLERANCE = 2;
     UiChip,
     UiFlow,
     UiIcon,
+    UiLabel,
     UiForegroundStyleDirective,
     UiFrameDirective,
     UiInteractiveDirective,

@@ -21,12 +21,10 @@
         <button
           type="button"
           uiButton
-          [uiIconOnly]="true"
           data-testid="auth-back-home"
-          [attr.aria-label]="t('auth.identify.back')"
           (click)="goHome()"
         >
-          <ui-icon uiName="nav.back" />
+          <ui-label uiIcon="nav.back">{{ t('auth.identify.back') }}</ui-label>
         </button>
       </ui-stack>
       <ui-stepper
@@ -268,13 +266,11 @@
         <button
           type="button"
           uiButton
-          [uiIconOnly]="true"
           data-testid="auth-back"
-          [attr.aria-label]="t('auth.code.back')"
           [disabled]="step.accepted"
           (click)="changeIdentifier()"
         >
-          <ui-icon uiName="nav.back" />
+          <ui-label uiIcon="nav.back">{{ t('auth.code.back') }}</ui-label>
         </button>
       </ui-stack>
       <ui-stepper

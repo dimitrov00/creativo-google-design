@@ -6,7 +6,7 @@ import {
 } from '@angular/core';
 import { UiButton } from '@creativo/ui/button';
 import { UiCodeField } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiLabel } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import { type CodeScannerState, UiCodeScanner } from '@creativo/ui/patterns';
 import {
@@ -62,7 +62,7 @@ const PARTS_SCANNING: readonly ScAnatomyPart[] = [VIEWFINDER, FRAME, STATUS];
     UiButton,
     UiCodeField,
     UiCodeScanner,
-    UiIcon,
+    UiLabel,
     UiStack,
   ],
   templateUrl: './code-scanner.page.html',

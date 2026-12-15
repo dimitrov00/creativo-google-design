@@ -20,7 +20,7 @@ import type { NotificationId } from '@core/primitives';
 import { NotificationSystem } from '@core/systems';
 import { UiButton } from '@creativo/ui/button';
 import { UiSkeleton } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiStack, UiToolbar } from '@creativo/ui/layout';
 import {
   UiEmptyState,
@@ -81,6 +81,7 @@ const PHONE_MEDIA = '(max-width: 760px)';
     UiForegroundStyleDirective,
     UiFrameDirective,
     UiIcon,
+    UiLabel,
     UiInteractiveDirective,
     UiListGroup,
     UiListRow,

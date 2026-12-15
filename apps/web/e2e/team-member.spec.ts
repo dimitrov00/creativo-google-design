@@ -1133,7 +1133,8 @@ test.describe('a team member’s page', () => {
     await expect(chart.locator('.ui-button__badge')).toHaveText(/^[1-9]\d*$/, {
       timeout: 60_000,
     });
-    await expect(chart).toHaveAttribute('aria-label', /за решаване/);
+    // Its name is its label's title, which carries the count.
+    await expect(chart).toHaveAccessibleName(/за решаване/);
     await expect(
       page.locator('ui-notice[data-testid^="schedule-reminder"]'),
     ).toHaveCount(0);

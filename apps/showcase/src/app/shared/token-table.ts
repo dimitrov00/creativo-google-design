@@ -14,7 +14,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { UiButton } from '@creativo/ui/button';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiLabel } from '@creativo/ui/icons';
 import { TokenSpecs } from '@showcase/catalog/token-specs.service';
 import type { UiTokenDoc } from '@showcase/catalog/ui-token-doc';
 
@@ -34,7 +34,7 @@ export type ScTokenPreview =
  */
 @Component({
   selector: 'sc-token-table',
-  imports: [UiButton, UiIcon],
+  imports: [UiButton, UiLabel],
   templateUrl: './token-table.html',
   styleUrl: './token-table.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

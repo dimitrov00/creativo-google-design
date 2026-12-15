@@ -152,7 +152,7 @@ import {
   UiChip,
   UiDatePill,
 } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { catalogNoteWords, catalogTagWords } from '../shared/catalog-tag.words';
 import { StaffEventHead } from '@creativo/features/shared/visits';
 import { intlLocaleOf } from '@creativo/infrastructure/i18n';
@@ -245,6 +245,7 @@ const TRACK_DAY_END: TrackMinute = TrackMinute.ofProven(DAY_MINUTES);
     UiDatePill,
     UiForegroundStyleDirective,
     UiIcon,
+    UiLabel,
     UiMap,
     UiSegmentedControl,
     UiInteractiveDirective,

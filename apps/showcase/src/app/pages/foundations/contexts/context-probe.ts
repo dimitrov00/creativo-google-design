@@ -12,12 +12,13 @@ import {
 import { type UiContext, injectUiEnvironment } from '@creativo/ui/environment';
 
 /**
- * The attributes the elements stamp their look with (`uiButton`, the
- * fields, the toggles, the pickers and the menu), in the order a reading
- * prints them. A value prints itself; a flag (`data-icon-only=""`) prints
- * its name.
+ * The attributes the elements stamp their look with (`uiButton`,
+ * `ui-label`, the fields, the toggles, the pickers and the menu), in the
+ * order a reading prints them. A value prints itself; a flag
+ * (`data-icon-only=""`) prints its name.
  */
 const LOOK: readonly (readonly [attribute: string, flag: string | null])[] = [
+  ['data-label-style', null],
   ['data-button-style', null],
   ['data-text-field-style', null],
   ['data-tint', null],

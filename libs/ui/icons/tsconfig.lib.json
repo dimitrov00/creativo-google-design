@@ -24,6 +24,12 @@
   "references": [
     {
       "path": "../../ecs-core/tsconfig.lib.json"
+    },
+    {
+      "path": "../environment/tsconfig.lib.json"
+    },
+    {
+      "path": "../docs/tsconfig.lib.json"
     }
   ]
 }

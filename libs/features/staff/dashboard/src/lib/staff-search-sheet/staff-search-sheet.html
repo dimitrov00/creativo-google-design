@@ -449,14 +449,14 @@
       <button
         type="button"
         uiButton
-        [uiIconOnly]="true"
         uiPrimaryAction
-        [attr.aria-label]="t('staff.search.commit')"
         data-testid="staff-search-commit"
         (mousedown)="$event.preventDefault()"
         (click)="commitText()"
       >
-        <ui-icon uiName="action.apply" />
+        <ui-label uiIcon="action.apply" uiLabelStyle="iconOnly"
+          >{{ t('staff.search.commit') }}</ui-label
+        >
       </button>
       } @else if (vm().suggestions.apply; as applyVm) {
       <!-- A many-valued key's set, applied once: the bar's primary (the

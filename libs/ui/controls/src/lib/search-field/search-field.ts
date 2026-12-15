@@ -11,7 +11,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import type { UiIconName } from '@creativo/ui/icons';
 import { UiAvatar } from '../avatar/avatar';
 import { UiButton, UiProgressView } from '@creativo/ui/button';
@@ -151,7 +151,7 @@ export type UiSearchFieldDropdownPlacement = 'below' | 'above';
  */
 @Component({
   selector: 'ui-search-field',
-  imports: [UiAvatar, UiButton, UiIcon, UiProgressView, UiTextField],
+  imports: [UiAvatar, UiButton, UiIcon, UiLabel, UiProgressView, UiTextField],
   template: `
     <!-- Above the field (Photos' chips). A press keeps the field's focus. -->
     <div class="ui-search-field__accessory" (mousedown)="keepFocus($event)">
@@ -277,13 +277,13 @@ export type UiSearchFieldDropdownPlacement = 'below' | 'above';
         uiButtonStyle="bordered"
         uiTint="neutral"
         [uiControlSize]="look().controlSize"
-        [uiIconOnly]="true"
         class="ui-search-field__dismiss"
-        [attr.aria-label]="uiDismissLabel()"
         [attr.data-testid]="uiTestId() ? uiTestId() + '-dismiss' : null"
         (click)="uiDismiss.emit()"
       >
-        <ui-icon uiName="sheet.close" />
+        <ui-label uiIcon="sheet.close" uiLabelStyle="iconOnly">{{
+          uiDismissLabel()
+        }}</ui-label>
       </button>
     }
     <!-- THE DROPDOWN: mounted while open, under the field (or over it), over

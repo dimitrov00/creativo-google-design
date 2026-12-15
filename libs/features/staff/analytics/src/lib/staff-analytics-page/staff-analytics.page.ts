@@ -21,7 +21,7 @@ import {
   type UiChoiceToggle,
   UiSkeleton,
 } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import {
   UiForegroundStyleDirective,
   UiFrameDirective,
@@ -84,6 +84,7 @@ const INFO_CLOSE = 'close';
     UiFrameDirective,
     UiGauge,
     UiIcon,
+    UiLabel,
     UiInteractiveDirective,
     UiListGroup,
     UiListRow,

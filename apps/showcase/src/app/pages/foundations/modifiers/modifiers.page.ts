@@ -6,7 +6,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { UiButton } from '@creativo/ui/button';
-import { UiIcon, type UiIconName } from '@creativo/ui/icons';
+import { UiIcon, type UiIconName, UiLabel } from '@creativo/ui/icons';
 import { UiFlow, UiStack } from '@creativo/ui/layout';
 import {
   UiFontDirective,
@@ -206,6 +206,7 @@ function moved<T>(
     UiForegroundStyleDirective,
     UiFrameDirective,
     UiIcon,
+    UiLabel,
     UiInteractiveDirective,
     UiLinkDirective,
     UiListGroup,

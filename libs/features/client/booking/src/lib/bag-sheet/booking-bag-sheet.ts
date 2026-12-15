@@ -36,7 +36,7 @@ import {
   type UiChoiceOption,
   UiModalSheet,
 } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
@@ -193,6 +193,7 @@ interface BagGroupVm {
     UiButton,
     UiForegroundStyleDirective,
     UiIcon,
+    UiLabel,
     UiChoiceMenu,
     UiListGroup,
     UiListRow,

@@ -15,12 +15,10 @@
     sheet-leading
     type="button"
     uiButton
-    [uiIconOnly]="true"
-    [attr.aria-label]="t('staff.visit.back')"
     data-testid="staff-hours-back"
     (click)="done()"
   >
-    <ui-icon uiName="nav.back" />
+    <ui-label uiIcon="nav.back">{{ t('staff.visit.back') }}</ui-label>
   </button>
   }
   <span sheet-title id="staff-hours-title"
@@ -198,12 +196,12 @@
             <button
               type="button"
               uiButton
-              [uiIconOnly]="true"
-              [attr.aria-label]="t('staff.hours.remove')"
               [attr.data-testid]="'staff-hours-' + at + '-remove'"
               (click)="remove(list, $index)"
             >
-              <ui-icon uiName="action.remove" />
+              <ui-label uiIcon="action.remove" uiLabelStyle="iconOnly"
+                >{{ t('staff.hours.remove') }}</ui-label
+              >
             </button>
           </span>
         </li>

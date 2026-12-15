@@ -17,12 +17,12 @@
       routerLink="/staff/schedule"
       uiButtonStyle="bordered"
       uiTint="neutral"
-      [uiIconOnly]="true"
-      [attr.aria-label]="vm.backLabel"
       [class.staff-analytics__back--tab]="backIsTab()"
       data-testid="analytics-back"
     >
-      <ui-icon uiName="nav.back" />
+      <ui-label uiIcon="nav.back" uiLabelStyle="iconOnly"
+        >{{ vm.backLabel }}</ui-label
+      >
     </a>
   </div>
 
@@ -48,12 +48,12 @@
           uiButton
           uiButtonStyle="plain"
           uiControlSize="small"
-          [uiIconOnly]="true"
-          [attr.aria-label]="status.info"
           data-testid="analytics-status-info"
           (click)="openFreshnessInfo()"
         >
-          <ui-icon uiName="service.details" />
+          <ui-label uiIcon="service.details" uiLabelStyle="iconOnly"
+            >{{ status.info }}</ui-label
+          >
         </button>
         @if (status.retry) {
         <button

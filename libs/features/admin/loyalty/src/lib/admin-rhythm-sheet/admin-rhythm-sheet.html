@@ -401,13 +401,13 @@
         type="button"
         uiButton
         uiPrimaryAction
-        [uiIconOnly]="true"
-        [attr.aria-label]="t('admin.rhythm.sheet.done')"
         [title]="t('admin.rhythm.sheet.done')"
         data-testid="admin-rhythm-sheet-done"
         (click)="requestClose()"
       >
-        <ui-icon uiName="checklist.done" />
+        <ui-label uiIcon="checklist.done" uiLabelStyle="iconOnly"
+          >{{ t('admin.rhythm.sheet.done') }}</ui-label
+        >
       </button>
     </ui-sheet-action-bar>
     } @else if (sheet !== RhythmSheet.Day) {
