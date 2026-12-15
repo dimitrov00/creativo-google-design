@@ -17,7 +17,7 @@ import {
 } from '@angular/core';
 import { RichText } from '@core/components';
 import { RichTextSystem } from '@core/systems';
-import { UiIcon, type UiIconName } from '@creativo/ui/icons';
+import { UiIcon, type UiIconName, UiLabel } from '@creativo/ui/icons';
 import {
   UiForegroundStyleDirective,
   UiTextDirective,
@@ -388,6 +388,7 @@ const HISTORY: readonly Tool[] = [
     UiButton,
     UiForegroundStyleDirective,
     UiIcon,
+    UiLabel,
     UiMenu,
     UiMenuItem,
     UiProgressView,
@@ -446,13 +447,13 @@ const HISTORY: readonly Tool[] = [
               uiButton
               uiButtonStyle="plain"
               uiControlSize="small"
-              [uiIconOnly]="true"
-              [attr.aria-label]="uiWords().linkRemove"
               [attr.title]="uiWords().linkRemove"
               data-testid="rich-link-remove"
               (click)="removeLink()"
             >
-              <ui-icon uiName="richText.unlink" aria-hidden="true" />
+              <ui-label uiIcon="richText.unlink" uiLabelStyle="iconOnly">{{
+                uiWords().linkRemove
+              }}</ui-label>
             </button>
           }
           <button
@@ -488,13 +489,13 @@ const HISTORY: readonly Tool[] = [
             uiButton
             uiButtonStyle="plain"
             uiControlSize="small"
-            [uiIconOnly]="true"
-            [attr.aria-label]="uiWords().imageRemove"
             [attr.title]="uiWords().imageRemove"
             data-testid="rich-image-remove"
             (click)="removeImage()"
           >
-            <ui-icon uiName="richText.imageRemove" aria-hidden="true" />
+            <ui-label uiIcon="richText.imageRemove" uiLabelStyle="iconOnly">{{
+              uiWords().imageRemove
+            }}</ui-label>
           </button>
         </div>
       } @else {
@@ -507,14 +508,14 @@ const HISTORY: readonly Tool[] = [
                 uiButtonStyle="plain"
                 uiControlSize="small"
                 uiButtonBorderShape="roundedRectangle"
-                [uiIconOnly]="true"
                 [uiSelected]="lit(tool)"
-                [attr.aria-label]="uiWords()[tool.label]"
                 [attr.title]="uiWords()[tool.label]"
                 [attr.data-testid]="'rich-tool-' + tool.id"
                 (click)="run(tool.command)"
               >
-                <ui-icon [uiName]="tool.icon" aria-hidden="true" />
+                <ui-label [uiIcon]="tool.icon" uiLabelStyle="iconOnly">{{
+                  uiWords()[tool.label]
+                }}</ui-label>
               </button>
             }
           </div>
@@ -526,14 +527,14 @@ const HISTORY: readonly Tool[] = [
             uiButtonStyle="plain"
             uiControlSize="small"
             uiButtonBorderShape="roundedRectangle"
-            [uiIconOnly]="true"
             [uiSelected]="state().link !== null"
-            [attr.aria-label]="uiWords().link"
             [attr.title]="uiWords().link"
             data-testid="rich-tool-link"
             (click)="openLink()"
           >
-            <ui-icon uiName="richText.link" aria-hidden="true" />
+            <ui-label uiIcon="richText.link" uiLabelStyle="iconOnly">{{
+              uiWords().link
+            }}</ui-label>
           </button>
           @if (touch() && uiImageUpload() !== null) {
             <button
@@ -542,14 +543,14 @@ const HISTORY: readonly Tool[] = [
               uiButtonStyle="plain"
               uiControlSize="small"
               uiButtonBorderShape="roundedRectangle"
-              [uiIconOnly]="true"
               [uiLoading]="uploading() > 0"
-              [attr.aria-label]="uiWords().image"
               [attr.title]="uiWords().image"
               data-testid="rich-tool-image"
               (click)="choosePictures()"
             >
-              <ui-icon uiName="richText.image" aria-hidden="true" />
+              <ui-label uiIcon="richText.image" uiLabelStyle="iconOnly">{{
+                uiWords().image
+              }}</ui-label>
             </button>
           }
         </div>
@@ -562,14 +563,14 @@ const HISTORY: readonly Tool[] = [
                 uiButtonStyle="plain"
                 uiControlSize="small"
                 uiButtonBorderShape="roundedRectangle"
-                [uiIconOnly]="true"
                 [disabled]="!canRun(tool)"
-                [attr.aria-label]="uiWords()[tool.label]"
                 [attr.title]="uiWords()[tool.label]"
                 [attr.data-testid]="'rich-tool-' + tool.id"
                 (click)="run(tool.command)"
               >
-                <ui-icon [uiName]="tool.icon" aria-hidden="true" />
+                <ui-label [uiIcon]="tool.icon" uiLabelStyle="iconOnly">{{
+                  uiWords()[tool.label]
+                }}</ui-label>
               </button>
             }
           </div>

@@ -185,6 +185,10 @@ function textOf(host: HTMLElement, testId: string): string {
   );
 }
 
+/** A control's accessible name: its label's title (the glyph shows alone). */
+const nameOf = (el: Element | null | undefined) =>
+  el?.querySelector('.ui-label__title')?.textContent?.trim() ?? null;
+
 /** The form's status segment worded `label`. */
 function segmentWorded(host: HTMLElement, label: string): HTMLButtonElement {
   const chip = Array.from(
@@ -629,11 +633,7 @@ describe('AdminPrograms', () => {
 
     expect(host.querySelector('h1')?.textContent?.trim()).toBe('Programs');
     expect(textOf(host, 'admin-tab-events')).toBe('Events');
-    expect(
-      host
-        .querySelector('[data-testid="admin-new"]')
-        ?.getAttribute('aria-label'),
-    ).toBe('Add');
+    expect(nameOf(host.querySelector('[data-testid="admin-new"]'))).toBe('Add');
 
     await inBulgarian(fixture);
     expect(host.querySelector('h1')?.textContent?.trim()).toBe('Програми');
@@ -740,16 +740,12 @@ describe('AdminPrograms', () => {
       // «Готово» stands where «Подреди» stood; the add keeps its place.
       expect(host.querySelector('[data-testid="admin-new"]')).not.toBeNull();
       expect(
-        host
-          .querySelector('[data-testid="admin-order-handle-pos_c"]')
-          ?.getAttribute('aria-label'),
+        nameOf(host.querySelector('[data-testid="admin-order-handle-pos_c"]')),
       ).toBe('Move “C”');
 
       // The handle only drags: the places open from the row's own mark.
       expect(
-        host
-          .querySelector('[data-testid="admin-order-place-pos_c"]')
-          ?.getAttribute('aria-label'),
+        nameOf(host.querySelector('[data-testid="admin-order-place-pos_c"]')),
       ).toBe('Place of “C”');
       click(host, 'admin-order-place-pos_c');
       fixture.detectChanges();

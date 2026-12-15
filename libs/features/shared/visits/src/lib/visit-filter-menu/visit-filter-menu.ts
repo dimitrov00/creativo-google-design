@@ -12,7 +12,7 @@ import { translateSignal } from '@jsverse/transloco';
 import { UiButton } from '@creativo/ui/button';
 import { UiChoiceMenu, type UiChoiceOption } from '@creativo/ui/controls';
 import type { UiControlSize } from '@creativo/ui/environment';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiLabel } from '@creativo/ui/icons';
 import { UiMenuTrigger } from '@creativo/ui/patterns';
 import { visitFilterWords } from '@creativo/infrastructure/i18n';
 import { VisitListSystem } from '@core/systems';
@@ -56,7 +56,7 @@ import { VisitFilter, type VisitPerspective } from '../visit-row.vm';
  */
 @Component({
   selector: 'lib-visit-filter',
-  imports: [UiButton, UiChoiceMenu, UiIcon, UiMenuTrigger],
+  imports: [UiButton, UiChoiceMenu, UiLabel, UiMenuTrigger],
   template: `
     <ui-choice-menu
       uiAlignment="trailing"
@@ -73,15 +73,15 @@ import { VisitFilter, type VisitPerspective } from '../visit-row.vm';
         uiButtonStyle="bordered"
         [uiTint]="filtering() ? undefined : 'neutral'"
         [uiControlSize]="size()"
-        [uiIconOnly]="true"
         class="visit-filter__trigger"
-        [attr.aria-label]="triggerLabel()"
         [title]="triggerLabel()"
         [attr.data-testid]="testIdPrefix()"
         [attr.data-filtering]="filtering() ? '' : null"
         (click)="presented.set(!presented())"
       >
-        <ui-icon uiName="action.filter" />
+        <ui-label uiIcon="action.filter" uiLabelStyle="iconOnly">{{
+          triggerLabel()
+        }}</ui-label>
         @if (filtering()) {
           <span class="visit-filter__dot" aria-hidden="true"></span>
         }

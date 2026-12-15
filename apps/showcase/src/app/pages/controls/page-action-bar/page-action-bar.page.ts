@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { UiButton } from '@creativo/ui/button';
 import { UiSearchField } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiSpacer, UiStack } from '@creativo/ui/layout';
 import {
   UiMultilineTextAlignmentDirective,
@@ -33,6 +33,7 @@ interface ServiceRow {
     ScSection,
     UiButton,
     UiIcon,
+    UiLabel,
     UiListGroup,
     UiListRow,
     UiMultilineTextAlignmentDirective,

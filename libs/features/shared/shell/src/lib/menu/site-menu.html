@@ -51,12 +51,12 @@
               uiButton
               uiButtonStyle="bordered"
               uiControlSize="regular"
-              [uiIconOnly]="true"
               data-testid="menu-profile"
-              [attr.aria-label]="t('landing.menu.profile')"
               (click)="close()"
             >
-              <ui-icon uiName="account.profile" />
+              <ui-label uiIcon="account.profile" uiLabelStyle="iconOnly"
+                >{{ t('landing.menu.profile') }}</ui-label
+              >
             </a>
             } @if (closeButton()) {
             <!-- The menu's own ✕, on a page with no site header (the
@@ -67,13 +67,13 @@
               uiButton
               uiButtonStyle="bordered"
               uiControlSize="regular"
-              [uiIconOnly]="true"
               class="cr-menu__close"
               data-testid="menu-close"
-              [attr.aria-label]="t('landing.nav.close')"
               (click)="close()"
             >
-              <ui-icon uiName="sheet.close" />
+              <ui-label uiIcon="sheet.close" uiLabelStyle="iconOnly"
+                >{{ t('landing.nav.close') }}</ui-label
+              >
             </button>
             }
           </ui-stack>
@@ -163,7 +163,7 @@
               data-testid="menu-complete-profile"
               (click)="close()"
             >
-              <ui-icon uiLeading uiName="account.profile" uiScale="medium" />
+              <ui-icon uiLeading uiName="account.profile" />
               <ui-stack uiSpacing="tight" class="cr-menu__setup">
                 <span>{{ t('landing.menu.completeProfile') }}</span>
                 <ui-progress-view
@@ -227,7 +227,7 @@
               data-testid="menu-staff-day"
               (click)="close()"
             >
-              <ui-icon uiLeading uiName="staff.day" uiScale="medium" />
+              <ui-icon uiLeading uiName="staff.day" />
               <ui-stack uiSpacing="tight" class="cr-menu__staff-text">
                 <!-- No `uiFont`: the title inherits the row's own
                          callout/500, so it matches every neighbouring row
@@ -310,7 +310,7 @@
                 [attr.data-testid]="'menu-' + row.id"
                 (click)="close()"
               >
-                <ui-icon uiLeading [uiName]="row.glyph" uiScale="medium" />
+                <ui-icon uiLeading [uiName]="row.glyph" />
                 {{ t(row.word) }}
               </a>
               }
@@ -345,7 +345,7 @@
               [attr.data-testid]="'menu-' + book.id"
               (click)="close()"
             >
-              <ui-icon uiLeading [uiName]="book.glyph" uiScale="medium" />
+              <ui-icon uiLeading [uiName]="book.glyph" />
               {{ t(book.word) }}
             </a>
           </div>
@@ -388,7 +388,7 @@
                 [attr.data-testid]="'menu-' + row.id"
                 (click)="close()"
               >
-                <ui-icon uiLeading [uiName]="row.glyph" uiScale="medium" />
+                <ui-icon uiLeading [uiName]="row.glyph" />
                 {{ t(row.word) }}
                 <ng-container ngProjectAs="[uiTrailing]">
                   @if (!isAuthed()) {
@@ -440,7 +440,7 @@
                 [attr.data-testid]="'menu-' + row.id"
                 (click)="close()"
               >
-                <ui-icon uiLeading [uiName]="row.glyph" uiScale="medium" />
+                <ui-icon uiLeading [uiName]="row.glyph" />
                 {{ t(row.word) }}
               </a>
               }
@@ -468,7 +468,7 @@
                 [uiInteractive]="true"
                 (click)="close()"
               >
-                <ui-icon uiLeading [uiName]="row.glyph" uiScale="medium" />
+                <ui-icon uiLeading [uiName]="row.glyph" />
                 {{ t(row.word) }}
               </a>
               } @for (row of rows().pages; track row.id) {
@@ -479,7 +479,7 @@
                 [uiInteractive]="true"
                 (click)="close()"
               >
-                <ui-icon uiLeading [uiName]="row.glyph" uiScale="medium" />
+                <ui-icon uiLeading [uiName]="row.glyph" />
                 {{ t(row.word) }}
               </a>
               }
@@ -506,7 +506,7 @@
                 data-testid="menu-sign-out"
                 (click)="signOut()"
               >
-                <ui-icon uiLeading uiName="auth.signOut" uiScale="medium" />
+                <ui-icon uiLeading uiName="auth.signOut" />
                 {{ t('landing.menu.signOut') }}
               </button>
             </ui-list-group>

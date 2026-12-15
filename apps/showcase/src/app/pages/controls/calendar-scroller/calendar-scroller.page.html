@@ -179,11 +179,15 @@
             uiButton
             uiButtonStyle="glass"
             uiControlSize="large"
-            [uiIconOnly]="true"
-            aria-label="Back to today"
             (click)="backToToday()"
           >
-            <ui-icon uiName="calendar.today" uiScale="medium" />
+            <ui-label uiLabelStyle="iconOnly"
+              ><ui-icon
+                uiLabelIcon
+                uiName="calendar.today"
+                uiScale="medium"
+              />Back to today</ui-label
+            >
           </button>
         </ui-page-action-bar>
       </div>

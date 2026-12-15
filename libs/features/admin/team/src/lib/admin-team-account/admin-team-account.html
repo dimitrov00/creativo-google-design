@@ -11,11 +11,9 @@
         uiLeading
         uiButton
         routerLink="/admin/team"
-        [uiIconOnly]="true"
-        [attr.aria-label]="t('admin.team.member.back')"
         data-testid="admin-team-account-back"
       >
-        <ui-icon uiName="nav.back" />
+        <ui-label uiIcon="nav.back">{{ t('admin.team.member.back') }}</ui-label>
       </a>
       <span uiTitle>{{ vm()?.name ?? t('admin.team.title') }}</span>
     </ui-sheet-header>

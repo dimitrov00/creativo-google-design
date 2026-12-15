@@ -17,11 +17,11 @@
         routerLink="/staff/schedule"
         uiButtonStyle="bordered"
         uiTint="neutral"
-        [uiIconOnly]="true"
-        [attr.aria-label]="t('admin.rhythm.back')"
         data-testid="admin-rhythm-back"
       >
-        <ui-icon uiName="nav.back" />
+        <ui-label uiIcon="nav.back" uiLabelStyle="iconOnly"
+          >{{ t('admin.rhythm.back') }}</ui-label
+        >
       </a>
     </div>
 

@@ -19,11 +19,13 @@
         type="button"
         uiButton
         uiButtonStyle="plain"
-        [uiIconOnly]="true"
-        [attr.aria-label]="expanded() ? carouselViewLabel() : gridViewLabel()"
         (click)="toggleLayout()"
       >
-        <ui-icon [uiName]="expanded() ? 'gallery.strip' : 'gallery.grid'" />
+        <ui-label
+          [uiIcon]="expanded() ? 'gallery.strip' : 'gallery.grid'"
+          uiLabelStyle="iconOnly"
+          >{{ expanded() ? carouselViewLabel() : gridViewLabel() }}</ui-label
+        >
       </button>
     </ui-stack>
     } @if (expanded()) {

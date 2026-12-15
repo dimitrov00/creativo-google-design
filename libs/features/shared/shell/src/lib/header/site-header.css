@@ -95,8 +95,9 @@
 
 /* Signed-in trigger: the monogram IS the button (owner ruling — no glass
    ring around a smaller circle). The button's own chrome drops and the
-   avatar fills the full 44px capsule; the ungated :active scale keeps the
-   press feedback the stripped state layer used to give (press parity). */
+   avatar, at the button's own rung (regular, 44px), is the whole capsule;
+   the ungated :active scale keeps the press feedback the stripped state
+   layer used to give (press parity). */
 .cr-header [data-testid='nav-menu-trigger']:has(.cr-header__monogram) {
   padding: 0;
   border: 0;
@@ -104,11 +105,6 @@
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   box-shadow: none;
-}
-
-.cr-header__monogram {
-  inline-size: 100%;
-  block-size: 100%;
 }
 
 /*

@@ -68,7 +68,8 @@ export class UiButtonStyleDirective implements UiEnvironmentModifier {
 
 /**
  * ≙ SwiftUI `.labelStyle(_:)` on a container: whether the labels inside show
- * their title, their icon or both.
+ * their title, their icon or both. `automatic` sets nothing: the labels ask
+ * where they stand, as they do with no modifier.
  *
  * @uiPurpose Sets whether the labels inside an element show their title, their
  *   icon or both.
@@ -81,9 +82,10 @@ export class UiButtonStyleDirective implements UiEnvironmentModifier {
 })
 export class UiLabelStyleDirective implements UiEnvironmentModifier {
   readonly uiLabelStyle = input<UiLabelStyle | undefined>(undefined);
-  readonly environmentValues = computed(() => ({
-    labelStyle: this.uiLabelStyle(),
-  }));
+  readonly environmentValues = computed(() => {
+    const style = this.uiLabelStyle();
+    return { labelStyle: style === 'automatic' ? undefined : style };
+  });
 }
 
 /**

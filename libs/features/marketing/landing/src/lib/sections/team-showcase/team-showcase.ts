@@ -10,7 +10,7 @@ import {
 import { TranslocoDirective } from '@jsverse/transloco';
 import { UiButton } from '@creativo/ui/button';
 import { UiAvatar } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiGrid, UiSpacer, UiStack } from '@creativo/ui/layout';
 import {
   UiInteractiveDirective,
@@ -55,6 +55,7 @@ import { CatalogNavigationService } from '../../shared/catalog-navigation.servic
     UiButton,
     UiGrid,
     UiIcon,
+    UiLabel,
     UiInteractiveDirective,
     ServiceRowComponent,
     UiListGroup,

@@ -589,6 +589,25 @@ describe('StaffVisitEditor', () => {
     host.querySelector<HTMLElement>(`[data-testid="${testId}"]`);
 
   /**
+   * A control's accessible name: its `ui-label`'s title. A glyph-alone button
+   * carries no `aria-label`; the title, visually hidden, names it.
+   */
+  const nameOf = (el: Element | null | undefined): string | null =>
+    el?.querySelector('.ui-label__title')?.textContent?.trim() ?? null;
+
+  /**
+   * The words a node SHOWS: a glyph-alone label's title is in the DOM, for
+   * the accessibility tree, but never on screen, so it is taken out.
+   */
+  const visibleText = (el: Element | null | undefined): string => {
+    const node = el?.cloneNode(true) as HTMLElement | undefined;
+    node
+      ?.querySelectorAll('[data-visually-hidden]')
+      .forEach((hidden) => hidden.remove());
+    return node?.textContent ?? '';
+  };
+
+  /**
    * A node's words, with the icons taken out.
    *
    * `ui-icon` renders inline SVG today (no text), but the helper still strips
@@ -597,7 +616,7 @@ describe('StaffVisitEditor', () => {
    */
   /** What the service page's ✓ does — its accessible name (2026-11-06: the glyph alone shows). */
   const applyName = (host: HTMLElement) =>
-    find(host, 'staff-visit-service-apply')?.getAttribute('aria-label') ?? '';
+    nameOf(find(host, 'staff-visit-service-apply')) ?? '';
   /** Whose picks the service page seats — its selected person chip (2026-11-06). */
   const servedFor = (host: HTMLElement) =>
     host
@@ -1052,14 +1071,15 @@ describe('StaffVisitEditor', () => {
     // The way off is in sight, and named — HIG's alternative to a swipe.
     const remove = find(host, 'staff-visit-remove-leg-seat-cut');
     expect(remove?.tagName).toBe('BUTTON');
-    expect(remove?.getAttribute('aria-label')).toContain('Премахни услугата');
+    expect(nameOf(remove)).toContain('Премахни услугата');
 
     // A stored seat offers no variant (BUG-2): no command would carry it. The
     // chip on an added seat is pinned in «a stored seat's person and variant».
     expect(find(host, 'staff-visit-leg-variant-seat-cut')).toBeNull();
     expect(find(host, 'staff-visit-leg-variant-seat-beard')).toBeNull();
     // This seat was stored without a variant: its title is the stored name.
-    expect(row?.textContent).toContain('Класическо подстригване');
+    // (Read on screen: the «−»'s hidden name repeats it.)
+    expect(visibleText(row)).toContain('Класическо подстригване');
 
     // The «−» removes the seat; the swipe's own act is a button too.
     expect(find(host, 'staff-visit-swipe-leg-seat-beard')?.tagName).toBe(
@@ -1278,8 +1298,8 @@ describe('StaffVisitEditor', () => {
       const variant = find(host, `staff-visit-leg-variant-${seat}`);
       expect(variant).not.toBeNull();
       expect(variant?.hasAttribute('data-icon-only')).toBe(true);
-      expect(variant?.textContent).not.toContain('Къса коса');
-      expect(variant?.getAttribute('aria-label')).toContain('Къса коса');
+      expect(visibleText(variant)).not.toContain('Къса коса');
+      expect(nameOf(variant)).toContain('Къса коса');
     });
 
     it('takes a pick on an added seat: its minutes, its name on the chip, the variant under the service', () => {
@@ -1293,18 +1313,20 @@ describe('StaffVisitEditor', () => {
       const seat =
         row?.dataset['testid']?.replace('staff-visit-leg-', '') ?? '';
       const variant = () => find(host, `staff-visit-leg-variant-${seat}`);
-      expect(variant()?.getAttribute('aria-label')).toContain('Къса коса');
+      expect(nameOf(variant())).toContain('Къса коса');
 
       click(host, `staff-visit-leg-variant-${seat}`);
       pickOpen(host, 'staff-visit-variant-pick-long');
 
       // The chip's name follows the pick; the chip itself stays an icon.
-      expect(variant()?.getAttribute('aria-label')).toContain('Дълга коса');
-      expect(variant()?.textContent).not.toContain('Дълга коса');
-      // The variant is a DESCRIPTION: under the service, not welded to it.
-      expect(row?.textContent).toContain('Подстригване');
-      expect(row?.textContent).toContain('Дълга коса');
-      expect(row?.textContent).not.toContain('Подстригване · Дълга коса');
+      expect(nameOf(variant())).toContain('Дълга коса');
+      expect(visibleText(variant())).not.toContain('Дълга коса');
+      // The variant is a DESCRIPTION: under the service, not welded to it —
+      // read on screen, since the chips' hidden names repeat both and the
+      // «−»'s spoken name keeps them joined as the catalogue does.
+      expect(visibleText(row)).toContain('Подстригване');
+      expect(visibleText(row)).toContain('Дълга коса');
+      expect(visibleText(row)).not.toContain('Подстригване · Дълга коса');
       // The pick brought its minutes, said on the line of a multi-service visit.
       expect(text(host, `staff-visit-leg-line-${seat}`)).toContain('45 мин');
     });
@@ -2072,7 +2094,7 @@ describe('StaffVisitEditor', () => {
       const call = find(host, 'staff-visit-call');
       expect(call?.closest('ui-sheet-action-bar')).not.toBeNull();
       expect(call?.getAttribute('href')).toMatch(/^tel:/);
-      expect(call?.getAttribute('aria-label')).toContain('Мартин Илиев');
+      expect(nameOf(call)).toContain('Мартин Илиев');
       expect(find(host, 'staff-visit-call-user-martin')).toBeNull();
     });
 
@@ -3565,7 +3587,7 @@ describe('StaffVisitEditor', () => {
       expect(find(host, 'staff-visit-new-client')).toBeNull();
       const dockAdd = find(host, 'staff-visit-new-client-dock');
       expect(dockAdd?.closest('ui-sheet-action-bar')).not.toBeNull();
-      expect(dockAdd?.getAttribute('aria-label')).toBe('Нов клиент');
+      expect(nameOf(dockAdd)).toBe('Нов клиент');
       expect(find(host, 'staff-visit-page-done')).not.toBeNull();
       // The sections, in the owner's order, each under its footnote.
       const frequent = find(host, 'staff-visit-clients-frequent');
@@ -6003,7 +6025,7 @@ describe('StaffVisitEditor', () => {
       );
       const scan = find(host, 'staff-visit-discount-scan');
       expect(scan?.tagName).toBe('BUTTON');
-      expect(scan?.getAttribute('aria-label')).toBe('Сканирай');
+      expect(nameOf(scan)).toBe('Сканирай');
       expect(
         scan?.querySelector('ui-icon[data-name="action.scan"]'),
       ).not.toBeNull();
@@ -7071,8 +7093,9 @@ describe('StaffVisitEditor', () => {
         // One service, two people: the second is not served yet.
         expect(find(host, 'staff-visit-save')).toBeNull();
         expect(find(host, 'staff-visit-choose-service')).not.toBeNull();
-        // The leg names its person, now that there is more than one.
-        expect(legRow(host)?.textContent).toContain('Мартин Илиев');
+        // The leg names its person, now that there is more than one — on
+        // screen, not only in its person chip's hidden name.
+        expect(visibleText(legRow(host))).toContain('Мартин Илиев');
 
         click(host, 'staff-visit-add-service');
         click(host, 'staff-visit-service-beard');
@@ -7092,7 +7115,7 @@ describe('StaffVisitEditor', () => {
         const chip = beard?.querySelector<HTMLElement>(
           '[data-testid^="staff-visit-leg-person-"]',
         );
-        expect(chip?.getAttribute('aria-label')).toContain('Мартин Илиев');
+        expect(nameOf(chip)).toContain('Мартин Илиев');
         chip?.click();
         fixture.detectChanges();
         pickOpen(host, 'staff-visit-leg-client-user-petar');
@@ -7278,7 +7301,7 @@ describe('StaffVisitEditor', () => {
           }),
         );
         const remove = find(host, 'staff-visit-remove-client-guest-son');
-        expect(remove?.getAttribute('aria-label')).toBe('Махни: Синът');
+        expect(nameOf(remove)).toBe('Махни: Синът');
         // The row itself still opens the person's page.
         expect(find(host, 'staff-visit-client-row-guest-son')?.tagName).toBe(
           'BUTTON',
@@ -7522,7 +7545,7 @@ describe('StaffVisitEditor', () => {
       const frame = find(host, 'staff-visit-frame');
       const toggle = find(host, 'staff-visit-frame-expand');
       expect(frame?.hasAttribute('data-expanded')).toBe(false);
-      expect(toggle?.getAttribute('aria-label')).toBe('На цял екран');
+      expect(nameOf(toggle)).toBe('На цял екран');
 
       // Either way through, the block is centred again in the picture's
       // new height (owner, 2026-09-10: "on exit the event should be
@@ -7536,7 +7559,7 @@ describe('StaffVisitEditor', () => {
       // The whole screen: a manual popover while expanded, so the top
       // layer positions it against the viewport, not the sheet's surface.
       expect(frame?.getAttribute('popover')).toBe('manual');
-      expect(toggle?.getAttribute('aria-label')).toBe('Изход от цял екран');
+      expect(nameOf(toggle)).toBe('Изход от цял екран');
       expect(toggle?.getAttribute('aria-pressed')).toBe('true');
       expect(recentred).toHaveBeenCalledWith('auto');
       recentred.mockClear();

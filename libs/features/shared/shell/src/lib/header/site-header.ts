@@ -14,12 +14,9 @@ import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { UiButton } from '@creativo/ui/button';
 import { UiAvatar } from '@creativo/ui/controls';
-import { UiLogo, UiIcon } from '@creativo/ui/icons';
+import { UiIcon, UiLabel, UiLogo } from '@creativo/ui/icons';
 import { UiStack, UiToolbar } from '@creativo/ui/layout';
-import {
-  UiFrameDirective,
-  UiVisuallyHiddenDirective,
-} from '@creativo/ui/modifiers';
+import { UiFrameDirective } from '@creativo/ui/modifiers';
 import { MenuIconComponent } from '../icons/icons';
 import { SessionIdentityService } from '../identity/session-identity.service';
 import { SiteMenuComponent } from '../menu/site-menu';
@@ -52,10 +49,10 @@ import { UiBackdropDirective } from '@creativo/ui/environment';
     UiButton,
     UiFrameDirective,
     UiIcon,
+    UiLabel,
     UiLogo,
     UiStack,
     UiToolbar,
-    UiVisuallyHiddenDirective,
   ],
   templateUrl: './site-header.html',
   styleUrl: './site-header.css',

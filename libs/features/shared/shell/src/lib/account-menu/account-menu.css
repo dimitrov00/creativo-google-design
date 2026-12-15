@@ -1,6 +1,7 @@
 /* The face IS the button, as on the site header's trigger: the button's own
-   chrome drops and the avatar fills the capsule; the ungated :active
-   scale keeps the press feedback (press parity). */
+   chrome drops and the avatar, at the button's own rung (`size`), is the
+   whole capsule; the ungated :active scale keeps the press feedback (press
+   parity). */
 :host {
   display: inline-flex;
 }
@@ -13,8 +14,6 @@
 }
 
 .cr-account-menu__face {
-  inline-size: 100%;
-  block-size: 100%;
   /* An identity, not the button's label: the avatar derives its disc and
      initials from the ink it inherits, and a bordered button's accent ink
      gave orange initials on a near-white disc. */

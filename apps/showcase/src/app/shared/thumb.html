@@ -147,6 +147,14 @@
       <ui-icon uiName="location.pin" />
       <ui-icon uiName="rating.star" />
     </ui-stack>
+    } @case ('label') {
+    <ui-stack uiAxis="vertical" uiSpacing="compact" uiAlignment="leading">
+      <ui-label uiIcon="appointment.book">Book</ui-label>
+      <ui-label uiIcon="action.filter" uiLabelStyle="iconOnly"
+        >Filters</ui-label
+      >
+      <ui-label uiIcon="location.call" uiLabelStyle="titleOnly">Call</ui-label>
+    </ui-stack>
     } @case ('async-image') {
     <span class="sc-thumb__paper">
       <ui-async-image uiAlt="" uiRatio="4 / 3" uiRadius="regular" />
@@ -450,9 +458,8 @@
         uiButtonStyle="plain"
         uiTint="neutral"
         uiControlSize="small"
-        [uiIconOnly]="true"
       >
-        <ui-icon uiName="action.scan" />
+        <ui-label uiIcon="action.scan" uiLabelStyle="iconOnly">Scan</ui-label>
       </span>
     </ui-code-field>
     } @case ('weekday-picker') {
@@ -524,16 +531,15 @@
     } @case ('map') {
     <!-- A map is heavy: two pins are drawn, and no map is started. -->
     <ui-stack uiAxis="horizontal" uiSpacing="comfortable" uiAlignment="center">
-      <span
-        uiButton
-        uiButtonStyle="bordered"
-        uiTint="neutral"
-        [uiIconOnly]="true"
-      >
-        <ui-icon uiName="location.pin" />
+      <span uiButton uiButtonStyle="bordered" uiTint="neutral">
+        <ui-label uiIcon="location.pin" uiLabelStyle="iconOnly"
+          >Mladost</ui-label
+        >
       </span>
-      <span uiButton uiButtonStyle="borderedProminent" [uiIconOnly]="true">
-        <ui-icon uiName="location.pin" />
+      <span uiButton uiButtonStyle="borderedProminent">
+        <ui-label uiIcon="location.pin" uiLabelStyle="iconOnly"
+          >Old Town</ui-label
+        >
       </span>
     </ui-stack>
     } @case ('media-card') {

@@ -17,7 +17,9 @@ import {
 
 /**
  * One destination of a `ui-tab-bar`: its glyph over its word, a count on
- * the glyph's corner when something waits there.
+ * the glyph's corner when something waits there. The glyph takes its look
+ * from the bar (≙ the tab bar's `.symbolVariant(.fill)`): the intent's
+ * filled variant, `<intent>.fill`, on the large step (`icon.context.ts`).
  *
  * `uiSelected` is PAINT ONLY, as on `uiListRow`: which tab is current is a
  * fact about the route, and the link says it — bind `aria-current="page"`
@@ -40,7 +42,7 @@ import {
   template: `
     <span class="ui-tab-bar__word"><ng-content /></span>
     <span class="ui-tab-bar__glyph">
-      <ui-icon [uiName]="uiIcon()" uiScale="large" aria-hidden="true" />
+      <ui-icon [uiName]="uiIcon()" />
       @if (uiBadgeCount() > 0) {
         <span uiBadge uiCorner aria-hidden="true" data-testid="ui-tab-count">{{
           uiBadgeCount()
@@ -56,7 +58,8 @@ import {
   },
 })
 export class UiTab {
-  /** The tab's glyph — `tab.*` from the icon set. */
+  /** The tab's glyph — `tab.*` from the icon set; the bar draws its
+   *  `.fill` sibling where the set has one. */
   readonly uiIcon = input.required<UiIconName>();
   /** The current destination: raised on the thumb, its glyph in the accent. */
   readonly uiSelected = input(false);

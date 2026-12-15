@@ -64,8 +64,16 @@ export type UiDrawnButtonStyle = Exclude<UiButtonStyle, 'automatic'>;
 export type UiButtonTint = 'accent' | 'neutral';
 
 /** ≙ SwiftUI `.labelStyle(_:)` — whether a label shows its title, its icon
- *  or both. Read by `ui-label` (contextual-styling Phase 4). */
-export type UiLabelStyle = 'titleAndIcon' | 'iconOnly' | 'titleOnly';
+ *  or both. `automatic` (the default) is the style the context the label
+ *  stands in asks for (`LabelStyle.automatic`): its glyph alone in a bar,
+ *  its title and its glyph elsewhere. Read by `ui-label` (contextual-styling
+ *  Phase 4). */
+export type UiLabelStyle =
+  'automatic' | 'titleAndIcon' | 'iconOnly' | 'titleOnly';
+
+/** A style a label draws: every `UiLabelStyle` but `automatic`, which asks
+ *  the context for one of these. */
+export type UiDrawnLabelStyle = Exclude<UiLabelStyle, 'automatic'>;
 
 /**
  * ≙ SwiftUI `.badgeProminence(_:)` — how loudly a badge asks to be noticed.
@@ -147,7 +155,7 @@ export type UiEnvironment = {
    *  reset them (`UI_CONTEXT_RESETS_STYLES`). */
   readonly controlSize?: UiControlSize;
   readonly buttonStyle?: UiDrawnButtonStyle;
-  readonly labelStyle?: UiLabelStyle;
+  readonly labelStyle?: UiDrawnLabelStyle;
   readonly tint?: UiButtonTint;
   readonly badgeProminence?: UiBadgeProminence;
 };

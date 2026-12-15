@@ -925,6 +925,23 @@ export const UI_ICON_ALIASES = {
   /** A client's visits, as the staff card lists them, ARE their reservations:
    *  if the client's own «Моите резервации» mark changes, this one follows. */
   'client.visits': 'account.reservations',
+  /*
+   * THE FILLED VARIANT (≙ SF Symbols' `house` / `house.fill`, and the tab
+   * bar's `.symbolVariant(.fill)`): an intent's filled cut is the sibling key
+   * `<intent>.fill`. A `ui-icon` that stands where the filled variant is
+   * asked for (the tab bar, `icon.context.ts`) draws that key when the
+   * vocabulary has it, and the intent itself when it does not
+   * (`filledVariantOf`). The house cut is FILL 1 throughout, so today each
+   * filled tab IS its tab, an alias that follows it; a remote manifest can
+   * already give one artwork of its own, and when a context takes an outline
+   * cut (contextual styling § 8, Q8) the intent changes and its `.fill`
+   * becomes an entry of its own.
+   */
+  'tab.home.fill': 'tab.home',
+  'tab.visits.fill': 'tab.visits',
+  'tab.profile.fill': 'tab.profile',
+  'tab.schedule.fill': 'tab.schedule',
+  'tab.analytics.fill': 'tab.analytics',
 } as const satisfies Record<string, keyof typeof UI_ICON_REGISTRY>;
 
 /**
@@ -952,6 +969,16 @@ export function isUiIconName(value: unknown): value is UiIconName {
       value in UI_ICON_VECTORS ||
       value in UI_ICON_ALIASES)
   );
+}
+
+/**
+ * The filled sibling of an intent, `<intent>.fill`, when the vocabulary has
+ * one (the convention above `'tab.home.fill'`); `null` when it does not, and
+ * the intent is drawn as it is.
+ */
+export function filledVariantOf(name: UiIconName): UiIconName | null {
+  const filled = `${name}.fill`;
+  return isUiIconName(filled) ? filled : null;
 }
 
 /* ── The logo ────────────────────────────────────────────────────────── */

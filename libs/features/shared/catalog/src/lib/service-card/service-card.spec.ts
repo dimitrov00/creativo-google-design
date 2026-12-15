@@ -114,7 +114,9 @@ describe('ServiceCardComponent', () => {
     const select = host.querySelector('.cr-service-card__select');
     const info = host.querySelector('.cr-service-card__info');
     expect(select?.contains(info ?? null)).toBe(false);
-    expect(info?.getAttribute('aria-label')).toBe('Детайли');
+    expect(info?.querySelector('.ui-label__title')?.textContent?.trim()).toBe(
+      'Детайли',
+    );
   });
 
   it('drops the info pill when the card’s own press opens details', () => {

@@ -8,7 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { UiButton } from '@creativo/ui/button';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiLabel } from '@creativo/ui/icons';
 import { UiVisuallyHiddenDirective } from '@creativo/ui/modifiers';
 import { highlight } from './highlight';
 
@@ -21,7 +21,7 @@ import { highlight } from './highlight';
  */
 @Component({
   selector: 'sc-code',
-  imports: [UiButton, UiIcon, UiVisuallyHiddenDirective],
+  imports: [UiButton, UiLabel, UiVisuallyHiddenDirective],
   template: `
     <div class="sc-code">
       <pre
@@ -33,13 +33,15 @@ import { highlight } from './highlight';
         uiButtonStyle="bordered"
         uiTint="neutral"
         uiControlSize="small"
-        [uiIconOnly]="true"
         type="button"
         class="sc-code__copy"
-        [attr.aria-label]="copied() ? 'Copied' : 'Copy the code'"
         (click)="copy()"
       >
-        <ui-icon [uiName]="copied() ? 'docs.copied' : 'docs.copy'" />
+        <ui-label
+          [uiIcon]="copied() ? 'docs.copied' : 'docs.copy'"
+          uiLabelStyle="iconOnly"
+          >{{ copied() ? 'Copied' : 'Copy the code' }}</ui-label
+        >
       </button>
       <span uiVisuallyHidden role="status">{{ copied() ? 'Copied' : '' }}</span>
     </div>

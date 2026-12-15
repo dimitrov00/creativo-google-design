@@ -8,6 +8,8 @@
  * can put the element, and its autofix deletes it:
  *
  * - `uiButton`: `uiButtonStyle`, `uiControlSize`, `uiTint` (§ 5.1);
+ * - `ui-label`: `uiLabelStyle`, when the label already shows that where it
+ *   stands, and `automatic` always (§ 5.2);
  * - `uiBadge`: `uiProminence`, `uiTone` (§ 5.3);
  * - `ui-section-header`: `uiHeaderProminence` (§ 5.9);
  * - `ui-avatar`: `uiControlSize`, `uiDisplaySize` (§ 5.10);
@@ -25,7 +27,8 @@
  * - a bound input, a bound role and a bound `uiPrimaryAction` count every
  *   value they can take, and a bound look input is never reported;
  * - a modifier set around the element on another element keeps every input
- *   the element wrote (`SET_AROUND`);
+ *   the element wrote, and a label style set around a label keeps its own
+ *   (`SET_AROUND`);
  * - a theme's `provideUiLooks` is not read: the rule judges the table.
  *
  * Warning level: a reported input is not wrong, only redundant.
@@ -40,10 +43,14 @@ import {
   buttonInputsOf,
   contextualElementOf,
   elementInputsOf,
+  isLabel,
+  labelStyleRedundant,
   loadButtonContext,
+  loadLabelContext,
   redundantElementInputs,
   redundantInputs,
   staticAttribute,
+  valueOf,
   walkTemplate,
 } from './ui-contexts.mjs';
 
@@ -54,6 +61,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const messages = {
   redundant:
     '{{input}}="{{value}}" is the look this {{element}} already takes where it stands ({{contexts}}): delete it, so it follows its place (docs/designs/contextual-styling.md § {{section}}).',
+  redundantLabel:
+    'uiLabelStyle="{{value}}" is what this label already shows where it stands ({{contexts}}): delete it, so the label follows its place (docs/designs/contextual-styling.md § 5.2).',
 };
 
 /** How the message names each element, and the plan's section for it. */
@@ -78,7 +87,7 @@ export const contextualDefaults = {
     fixable: 'code',
     docs: {
       description:
-        'A uiButton input that equals the look its place gives it is deleted.',
+        'A uiButton input or a ui-label style that equals what its place gives it is deleted.',
     },
     schema: [],
     messages,
@@ -87,6 +96,11 @@ export const contextualDefaults = {
     const services = getTemplateParserServices(context);
     const text = context.sourceCode.text;
     const button = loadButtonContext(ROOT);
+    const label = loadLabelContext(ROOT);
+    const contextsOf = (place) =>
+      [
+        ...new Set(place.standing.map((environment) => environment.context)),
+      ].join(', ');
 
     /** The inputs of a placed element that can go, in its own order. */
     const redundantOf = (name, element, standing) => {
@@ -107,15 +121,31 @@ export const contextualDefaults = {
     return {
       Program(program) {
         walkTemplate(program.templateNodes, CONTENT_FRAME, (element, place) => {
+          if (!place.placed) return;
+          if (isLabel(element)) {
+            const written = valueOf(element, 'uiLabelStyle');
+            if (!labelStyleRedundant(label, place.standing, written)) return;
+            const attribute = staticAttribute(element, 'uiLabelStyle');
+            context.report({
+              loc: services.convertNodeSourceSpanToLoc(attribute.sourceSpan),
+              messageId: 'redundantLabel',
+              data: { value: attribute.value, contexts: contextsOf(place) },
+              fix: (fixer) =>
+                fixer.removeRange(
+                  removalRange(
+                    text,
+                    attribute.sourceSpan.start.offset,
+                    attribute.sourceSpan.end.offset,
+                  ),
+                ),
+            });
+            return;
+          }
           const name = contextualElementOf(element);
-          if (name === null || !place.placed) return;
+          if (name === null) return;
           const redundant = redundantOf(name, element, place.standing);
           if (redundant.length === 0) return;
-          const contexts = [
-            ...new Set(
-              place.standing.map((environment) => environment.context),
-            ),
-          ].join(', ');
+          const contexts = contextsOf(place);
           // One fix per element, so two inputs that go only together (a
           // style and the tint it implies) are deleted together.
           const attributes = redundant.map((input) =>

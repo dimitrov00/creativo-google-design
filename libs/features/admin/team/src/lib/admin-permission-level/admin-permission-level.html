@@ -10,11 +10,11 @@
         uiLeading
         uiButton
         routerLink="/admin/team/permissions"
-        [uiIconOnly]="true"
-        [attr.aria-label]="t('admin.permissions.backToLevels')"
         data-testid="admin-permission-level-back"
       >
-        <ui-icon uiName="nav.back" />
+        <ui-label uiIcon="nav.back"
+          >{{ t('admin.permissions.backToLevels') }}</ui-label
+        >
       </a>
       @if (vm(); as page) {
       <span uiTitle>{{ page.name }}</span>

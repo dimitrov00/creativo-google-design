@@ -7,7 +7,7 @@ import {
 } from '@angular/core';
 import { UiBadge, UiButton, UiProgressView } from '@creativo/ui/button';
 import { UiAvatar, UiMediaCard, UiTab, UiTabBar } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
 import { UiToolbar } from '@creativo/ui/layout';
 import {
@@ -32,7 +32,11 @@ import { ScContextCell } from './context-cell';
 import { ScContextProbe } from './context-probe';
 
 /** The one piece of markup every cell of the matrix holds. */
-const MARKUP = '<button uiButton>Добави</button>';
+const MARKUP =
+  '<button uiButton><ui-label uiIcon="action.add">Добави</ui-label></button>';
+
+/** The label every cell of the label's row holds. */
+const LABEL_MARKUP = '<ui-label uiIcon="action.add">Добави</ui-label>';
 
 /** The pair every cell of the primary action's row holds. */
 const PRIMARY_MARKUP = `<button uiButton>Отказ</button>
@@ -73,6 +77,7 @@ const ALERT_ACTIONS: readonly UiAlertAction[] = [
     UiCard,
     UiHeaderProminenceDirective,
     UiIcon,
+    UiLabel,
     UiListGroup,
     UiListRow,
     UiMediaCard,
@@ -99,6 +104,9 @@ export class ContextsPage {
 
   /** The markup, in the language the samples speak. */
   protected readonly markup = computed(() => this.samples.inCode(MARKUP));
+  protected readonly labelMarkup = computed(() =>
+    this.samples.inCode(LABEL_MARKUP),
+  );
   protected readonly primaryMarkup = computed(() =>
     this.samples.inCode(PRIMARY_MARKUP),
   );
@@ -113,4 +121,5 @@ export class ContextsPage {
   protected readonly barMenuOpen = signal(false);
   protected readonly alertOpen = signal(false);
   protected readonly othersMenuOpen = signal(false);
+  protected readonly labelAlertOpen = signal(false);
 }

@@ -159,17 +159,14 @@
                 uiButton
                 uiButtonStyle="plain"
                 uiButtonBorderShape="capsule"
-                [uiIconOnly]="true"
-                [attr.aria-label]="
-                    performersGrid()
-                      ? t('landing.services.whoListView')
-                      : t('landing.services.whoGridView')
-                  "
                 (click)="performersGrid.set(!performersGrid())"
               >
-                <ui-icon
-                  [uiName]="performersGrid() ? 'layout.list' : 'layout.grid'"
-                />
+                <ui-label
+                  [uiIcon]="performersGrid() ? 'layout.list' : 'layout.grid'"
+                  uiLabelStyle="iconOnly"
+                  >{{ performersGrid() ? t('landing.services.whoListView') :
+                  t('landing.services.whoGridView') }}</ui-label
+                >
               </button>
             </ui-stack>
           </header>

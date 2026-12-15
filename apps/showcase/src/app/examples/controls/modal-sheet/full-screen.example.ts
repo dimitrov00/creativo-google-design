@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { UiButton } from '@creativo/ui/button';
 import { UiModalSheet, UiSheetLeading } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiLabel } from '@creativo/ui/icons';
 import { UiTextDirective } from '@creativo/ui/modifiers';
 import { UiListGroup, UiListRow } from '@creativo/ui/patterns';
 
@@ -9,7 +9,7 @@ import { UiListGroup, UiListRow } from '@creativo/ui/patterns';
   selector: 'sc-ex-modal-sheet-full-screen',
   imports: [
     UiButton,
-    UiIcon,
+    UiLabel,
     UiListGroup,
     UiListRow,
     UiModalSheet,
@@ -43,11 +43,9 @@ import { UiListGroup, UiListRow } from '@creativo/ui/patterns';
         uiButtonStyle="bordered"
         uiTint="neutral"
         uiControlSize="regular"
-        [uiIconOnly]="true"
-        aria-label="Back"
         (click)="fullOpen.set(false)"
       >
-        <ui-icon uiName="nav.back" />
+        <ui-label uiIcon="nav.back">Back</ui-label>
       </button>
       <span sheet-title id="sc-modal-sheet-full-title">Working hours</span>
       <div class="modal-sheet-page__body modal-sheet-page__body--plain">

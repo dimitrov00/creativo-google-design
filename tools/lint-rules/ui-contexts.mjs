@@ -14,8 +14,9 @@
  * `[uiPlacement]`, a `[uiBackdrop]`) count every value they can take.
  *
  * Each element's own table and resolver are read from its `*.context.ts`
- * itself (`button.context.ts`, and the files `ELEMENT_CONTEXTS` names), so
- * neither tool keeps a copy that could drift from what the element does.
+ * itself (`button.context.ts`, `label.context.ts`, and the files
+ * `ELEMENT_CONTEXTS` names), so neither tool keeps a copy that could drift
+ * from what the element does.
  */
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -25,6 +26,9 @@ import vm from 'node:vm';
 export const BUTTON_CONTEXT_FILE =
   'libs/ui/button/src/lib/button/button.context.ts';
 
+export const LABEL_CONTEXT_FILE =
+  'libs/ui/icons/src/lib/label/label.context.ts';
+
 /** What an element reads where no container stands above it. */
 export const DEFAULT_ENVIRONMENT = Object.freeze({
   context: 'content',
@@ -32,6 +36,7 @@ export const DEFAULT_ENVIRONMENT = Object.freeze({
   headerProminence: undefined,
   buttonStyle: undefined,
   controlSize: undefined,
+  labelStyle: undefined,
   tint: undefined,
   badgeProminence: undefined,
 });
@@ -50,6 +55,7 @@ export function mergeEnvironment(base, values) {
     headerProminence: values.headerProminence ?? base.headerProminence,
     buttonStyle: pick('buttonStyle'),
     controlSize: pick('controlSize'),
+    labelStyle: pick('labelStyle'),
     tint: pick('tint'),
     badgeProminence: pick('badgeProminence'),
   };
@@ -113,6 +119,9 @@ export const isElement = (node) =>
   Array.isArray(node.children) &&
   !('tagName' in node) &&
   !('selector' in node);
+
+/** `ui-label`. */
+export const isLabel = (element) => element.name === 'ui-label';
 
 /** `button[uiButton]`, `a[uiButton]`, `span[uiButton]`. */
 export const isButton = (element) =>
@@ -213,9 +222,9 @@ export const SET_AROUND = '(set around it)';
 
 /** The values the environment modifiers on an element set for it and its
  *  subtree, one per value a binding can pick (the sheets' slot markers, a
- *  style modifier on anything but a button, `uiBadgeProminence`,
- *  `uiHeaderProminence` on anything but a section header, and
- *  `uiBackdrop`). */
+ *  style modifier on anything but a button, a label style on anything but
+ *  a label, `uiBadgeProminence`, `uiHeaderProminence` on anything but a
+ *  section header, and `uiBackdrop`). */
 export function modifierValues(element) {
   let values = [{}];
   // On a contextual element its own input by the same name is what it
@@ -248,6 +257,9 @@ export function modifierValues(element) {
       ...value,
       [field]: set.bound ? SET_AROUND : set.value,
     }));
+  }
+  if (!isLabel(element) && carries(element, 'uiLabelStyle')) {
+    values = values.map((value) => ({ ...value, labelStyle: SET_AROUND }));
   }
   if (staticAttribute(element, 'sheet-leading') !== null) {
     values = values.map((value) => ({ ...value, context: 'topBar' }));
@@ -423,10 +435,7 @@ export function loadContextModule(root, file) {
   return module.exports;
 }
 
-/**
- * The button's table and resolver, read from `button.context.ts`:
- * `{ BUTTON_LOOKS, resolveButtonLook }`.
- */
+/** The button's table and resolver: `{ BUTTON_LOOKS, resolveButtonLook }`. */
 export function loadButtonContext(root) {
   return loadContextModule(root, BUTTON_CONTEXT_FILE);
 }
@@ -627,4 +636,48 @@ export function redundantElementInputs(
     for (const input of candidates) tryOmit([input]);
   }
   return candidates.filter((input) => omit.has(input));
+}
+
+// ── The label ────────────────────────────────────────────────────────
+
+/** The label's table and resolver: `{ LABEL_LOOKS, resolveLabelLook }`. */
+export function loadLabelContext(root) {
+  return loadContextModule(root, LABEL_CONTEXT_FILE);
+}
+
+/**
+ * The style a label resolves to in each environment, given what it wrote
+ * (`valueOf(element, 'uiLabelStyle')`, or null); null when that is bound, or
+ * when the label asks its place and a label style set around it stands for
+ * a value this model cannot know (`SET_AROUND`).
+ */
+export function resolveLabelEverywhere(label, environments, written) {
+  if (written !== null && written.bound) return null;
+  const labelStyle = written?.value ?? 'automatic';
+  const styles = [];
+  for (const environment of environments) {
+    if (labelStyle === 'automatic' && environment.labelStyle === SET_AROUND) {
+      return null;
+    }
+    styles.push(
+      label.resolveLabelLook(
+        { labelStyle },
+        environment,
+        label.LABEL_LOOKS[environment.context],
+      ).labelStyle,
+    );
+  }
+  return styles;
+}
+
+/**
+ * Whether a label's static `uiLabelStyle` can go: without it the label
+ * shows the same everywhere it can stand. `automatic`, the default, always
+ * can.
+ */
+export function labelStyleRedundant(label, environments, written) {
+  if (written === null || written.bound) return false;
+  if (written.value === 'automatic') return true;
+  const without = resolveLabelEverywhere(label, environments, null);
+  return without !== null && without.every((style) => style === written.value);
 }

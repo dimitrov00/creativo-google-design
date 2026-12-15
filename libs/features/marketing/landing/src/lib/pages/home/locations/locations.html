@@ -83,36 +83,26 @@
                      ui-spacer needed — ui-list-row's label is the flexible
                      column and the slot never shrinks). -->
               <span uiTrailing class="location-card__actions">
-                <a
-                  uiButton
-                  uiControlSize="regular"
-                  [uiIconOnly]="true"
-                  [href]="location.callHref"
-                  [attr.aria-label]="
-                      t('landing.location.callAria', {
-                        location: words.text(location.name),
-                      })
-                    "
-                >
-                  <ui-icon uiName="location.call" />
+                <a uiButton uiControlSize="regular" [href]="location.callHref">
+                  <ui-label uiIcon="location.call" uiLabelStyle="iconOnly"
+                    >{{ t('landing.location.callAria', { location:
+                    words.text(location.name), }) }}</ui-label
+                  >
                 </a>
 
                 <a
                   uiButton
                   uiButtonStyle="bordered"
                   uiControlSize="regular"
-                  [uiIconOnly]="true"
                   class="location-card__maps"
                   [href]="location.directionsHref"
                   target="_blank"
                   rel="noopener"
-                  [attr.aria-label]="
-                      t('landing.location.directionsAria', {
-                        location: words.text(location.name),
-                      })
-                    "
                 >
-                  <ui-icon uiName="location.directions" />
+                  <ui-label uiIcon="location.directions" uiLabelStyle="iconOnly"
+                    >{{ t('landing.location.directionsAria', { location:
+                    words.text(location.name), }) }}</ui-label
+                  >
                 </a>
               </span>
             </ui-list-row>
@@ -333,31 +323,25 @@
         uiButton
         uiButtonStyle="strokedBorder"
         uiMaterial="regular"
-        [uiIconOnly]="true"
         [href]="location.callHref"
-        [attr.aria-label]="
-            t('landing.location.callAria', {
-              location: words.text(location.name),
-            })
-          "
       >
-        <ui-icon uiName="location.call" />
+        <ui-label uiIcon="location.call" uiLabelStyle="iconOnly"
+          >{{ t('landing.location.callAria', { location:
+          words.text(location.name), }) }}</ui-label
+        >
       </a>
       <a
         uiButton
         uiButtonStyle="strokedBorder"
         uiMaterial="regular"
-        [uiIconOnly]="true"
         [href]="location.directionsHref"
         target="_blank"
         rel="noopener"
-        [attr.aria-label]="
-            t('landing.location.directionsAria', {
-              location: words.text(location.name),
-            })
-          "
       >
-        <ui-icon uiName="location.directions" />
+        <ui-label uiIcon="location.directions" uiLabelStyle="iconOnly"
+          >{{ t('landing.location.directionsAria', { location:
+          words.text(location.name), }) }}</ui-label
+        >
       </a>
       <!-- Bar register is short and direct ("Запази час"). All three
              bar controls share the large 52px tier: this is the sheet's

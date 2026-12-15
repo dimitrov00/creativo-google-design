@@ -8,6 +8,18 @@ import {
 import { UiSectionHeader, UiSheetHeader } from '@creativo/ui/patterns';
 import { UiModalSheet, UiSheetLeading } from './modal-sheet';
 
+/**
+ * A button's accessible name: its `ui-label`'s title, which stays in the
+ * accessibility tree when only the glyph shows — or null when there is no
+ * title or something above it hides it from assistive tech.
+ */
+const nameOf = (el: Element | null | undefined): string | null => {
+  const title = el?.querySelector('.ui-label__title');
+  return title && title.closest('[aria-hidden="true"]') === null
+    ? (title.textContent?.trim() ?? null)
+    : null;
+};
+
 /** Declared inside a chosen row, as a feature declares a sheet beside the
  *  row that opens it: the sheet's body must not stand in the row. */
 @Component({
@@ -77,10 +89,12 @@ describe('UiModalSheet — where its content stands', () => {
 
   it('stands its own close control in the header’s top bar', async () => {
     const { fixture } = await render();
+    // The bar's trailing control, and it is the sheet's own ✕ by its name.
+    const close = 'ui-sheet-header button[uitrailing]';
+    const host = fixture.nativeElement as HTMLElement;
 
-    expect(
-      uiEnvironmentAt(fixture, 'button[aria-label="Затвори"]').context,
-    ).toBe('topBar');
+    expect(nameOf(host.querySelector(close))).toBe('Затвори');
+    expect(uiEnvironmentAt(fixture, close).context).toBe('topBar');
   });
 
   it('stands what fills [sheet-leading] in the header, not the body (projection, § 3.5)', async () => {

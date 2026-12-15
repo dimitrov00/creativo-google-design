@@ -75,7 +75,7 @@ import {
   UiToast,
 } from '@creativo/ui/patterns';
 import { UiGrid, UiStack } from '@creativo/ui/layout';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import {
   UiForegroundStyleDirective,
   UiFrameDirective,
@@ -204,6 +204,7 @@ let sequence = 0;
     UiFrameDirective,
     UiGrid,
     UiIcon,
+    UiLabel,
     UiInteractiveDirective,
     UiListGroup,
     UiListRow,

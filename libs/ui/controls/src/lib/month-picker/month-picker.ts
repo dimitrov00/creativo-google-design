@@ -28,7 +28,7 @@ import {
 } from '@creativo/ui/patterns';
 import { UiButton } from '@creativo/ui/button';
 import { UiChip } from '../chip/chip';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
 
 /** One relative shortcut offered above the grid. */
 export interface UiMonthPickerRelative {
@@ -119,6 +119,7 @@ interface UiMonthPickerCell {
     UiFontDirective,
     UiForegroundStyleDirective,
     UiIcon,
+    UiLabel,
     UiInteractiveDirective,
     UiRadiusDirective,
     UiSpacer,

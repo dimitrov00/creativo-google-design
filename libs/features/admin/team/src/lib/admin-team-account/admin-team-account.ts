@@ -15,7 +15,7 @@ import { UserId } from '@core/primitives';
 import { StaffAccessService } from '@creativo/features/client/account-state';
 import { UiButton } from '@creativo/ui/button';
 import { UiAvatar, UiSkeleton } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import {
   UiForegroundStyleDirective,
   UiFrameDirective,
@@ -65,6 +65,7 @@ import { TeamStore } from '../team.store';
     UiForegroundStyleDirective,
     UiFrameDirective,
     UiIcon,
+    UiLabel,
     UiListGroup,
     UiListRow,
     UiNotice,

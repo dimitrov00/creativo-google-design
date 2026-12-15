@@ -52,7 +52,7 @@ import {
   UiTextField,
   UiDetailSheetActions,
 } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiGrid, UiScrollRow, UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
@@ -144,6 +144,7 @@ const SEAT_MENU_GUTTER = 16;
     UiForegroundStyleDirective,
     UiGrid,
     UiIcon,
+    UiLabel,
     UiListGroup,
     UiListRow,
     UiMenu,

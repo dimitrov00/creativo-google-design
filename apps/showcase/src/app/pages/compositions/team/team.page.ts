@@ -18,7 +18,7 @@ import {
   type UiChoiceOption,
   type UiChoiceTile,
 } from '@creativo/ui/controls';
-import { UiIcon, type UiIconName } from '@creativo/ui/icons';
+import { UiIcon, type UiIconName, UiLabel } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
@@ -225,6 +225,7 @@ const OWNER: Member = {
     UiChoiceTiles,
     UiForegroundStyleDirective,
     UiIcon,
+    UiLabel,
     UiInteractiveDirective,
     UiListGroup,
     UiListRow,

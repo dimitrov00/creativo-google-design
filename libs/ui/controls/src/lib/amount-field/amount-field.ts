@@ -8,7 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { UiButton } from '@creativo/ui/button';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiLabel } from '@creativo/ui/icons';
 
 let nextAmountId = 0;
 
@@ -98,7 +98,7 @@ export function parseAmountFigure(
  */
 @Component({
   selector: 'ui-amount-field',
-  imports: [UiButton, UiIcon],
+  imports: [UiButton, UiLabel],
   template: `
     @if (uiStepper()) {
       <button
@@ -107,14 +107,14 @@ export function parseAmountFigure(
         uiButtonStyle="bordered"
         uiTint="neutral"
         uiControlSize="regular"
-        [uiIconOnly]="true"
         class="ui-amount-field__step"
         [disabled]="!canDecrease()"
-        [attr.aria-label]="uiDecreaseLabel()"
         [attr.data-testid]="uiTestId() ? uiTestId() + '-decrease' : null"
         (click)="step(-1)"
       >
-        <ui-icon uiName="action.remove" />
+        <ui-label uiIcon="action.remove" uiLabelStyle="iconOnly">{{
+          uiDecreaseLabel()
+        }}</ui-label>
       </button>
     }
     <span class="ui-amount-field__figure">
@@ -164,14 +164,14 @@ export function parseAmountFigure(
         uiButtonStyle="bordered"
         uiTint="neutral"
         uiControlSize="regular"
-        [uiIconOnly]="true"
         class="ui-amount-field__step"
         [disabled]="!canIncrease()"
-        [attr.aria-label]="uiIncreaseLabel()"
         [attr.data-testid]="uiTestId() ? uiTestId() + '-increase' : null"
         (click)="step(1)"
       >
-        <ui-icon uiName="action.add" />
+        <ui-label uiIcon="action.add" uiLabelStyle="iconOnly">{{
+          uiIncreaseLabel()
+        }}</ui-label>
       </button>
     }
   `,

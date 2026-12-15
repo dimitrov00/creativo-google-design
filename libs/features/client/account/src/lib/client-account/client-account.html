@@ -244,7 +244,7 @@
             data-done="true"
             [attr.data-testid]="'account-completion-' + keyWord(item.profileCompletionKey)"
           >
-            <ui-icon uiLeading uiScale="medium" uiName="checklist.done" />
+            <ui-icon uiLeading uiName="checklist.done" />
             {{ t('account.completion.items.' +
             keyWord(item.profileCompletionKey)) }}
           </ui-list-row>
@@ -259,7 +259,7 @@
             [queryParams]="{ phase: OnboardingPhase.Personalize, step: personalizeStep(item.profileCompletionKey) }"
             [attr.data-testid]="'account-completion-' + keyWord(item.profileCompletionKey)"
           >
-            <ui-icon uiLeading uiScale="medium" uiName="checklist.pending" />
+            <ui-icon uiLeading uiName="checklist.pending" />
             {{ t('account.completion.items.' +
             keyWord(item.profileCompletionKey)) }}
             <ng-container ngProjectAs="[uiTrailing]">

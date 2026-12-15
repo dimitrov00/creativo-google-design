@@ -125,13 +125,14 @@
         type="button"
         uiButton
         uiButtonStyle="glass"
-        [uiIconOnly]="true"
         [disabled]="store.pending()"
         data-testid="booking-time-watch"
-        [attr.aria-label]="t('booking.schedule.times.watchAria')"
         (click)="watch.emit()"
       >
-        <ui-icon uiName="calendar.watching" uiScale="medium" />
+        <ui-label uiLabelStyle="iconOnly"
+          ><ui-icon uiLabelIcon uiName="calendar.watching" uiScale="medium" />{{
+          t('booking.schedule.times.watchAria') }}</ui-label
+        >
       </button>
       <button
         type="button"

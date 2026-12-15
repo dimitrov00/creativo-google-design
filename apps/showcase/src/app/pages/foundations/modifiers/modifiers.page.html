@@ -556,10 +556,10 @@
             uiButtonStyle="plain"
             uiControlSize="regular"
             uiTint="neutral"
-            [uiIconOnly]="true"
-            [attr.aria-label]="'Move “' + course.title + '”'"
           >
-            <ui-icon uiName="list.reorder" />
+            <ui-label uiIcon="list.reorder" uiLabelStyle="iconOnly"
+              >{{ 'Move “' + course.title + '”' }}</ui-label
+            >
           </button>
         </ui-list-row>
         }

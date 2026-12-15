@@ -12,7 +12,7 @@ import {
   type UiChoiceOption,
   type UiChoiceToggle,
 } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiListGroup,
@@ -79,6 +79,7 @@ const TEAM: readonly UiChoiceOption[] = [
     UiChoiceLeading,
     UiChoiceMenu,
     UiIcon,
+    UiLabel,
     UiListGroup,
     UiListRow,
     UiMenuItem,

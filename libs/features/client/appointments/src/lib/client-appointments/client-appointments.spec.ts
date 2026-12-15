@@ -430,6 +430,10 @@ async function configure(
   return TestBed.createComponent(ClientAppointments);
 }
 
+/** A control's accessible name: its label's title (the glyph shows alone). */
+const nameOf = (el: Element | null | undefined) =>
+  el?.querySelector('.ui-label__title')?.textContent?.trim() ?? null;
+
 describe('ClientAppointments', () => {
   /** Settle the two live listeners and the first render. */
   async function render(fixture: ComponentFixture<ClientAppointments>) {
@@ -1005,11 +1009,11 @@ describe('ClientAppointments', () => {
     ).toBe('appt_1');
 
     // Dismissed like any other: the sheet goes, the list stays.
-    (
-      host.querySelector(
-        '[data-testid="appointment-visit-sheet"] [aria-label="appointments.visit.close"]',
-      ) as HTMLButtonElement | null
-    )?.click();
+    const close = Array.from(
+      sheet?.querySelectorAll<HTMLButtonElement>('button') ?? [],
+    ).find((button) => nameOf(button) === 'appointments.visit.close');
+    expect(close).toBeDefined();
+    close?.click();
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
@@ -1325,7 +1329,7 @@ describe('ClientAppointments', () => {
     // and the accessible name, because a coloured mark says nothing to a
     // screen reader.
     expect(filterButton()?.hasAttribute('data-filtering')).toBe(true);
-    expect(filterButton()?.getAttribute('aria-label')).toContain(':');
+    expect(nameOf(filterButton())).toContain(':');
 
     const rows = host.querySelectorAll('[data-testid="appointment-row"]');
     expect(rows.length).toBe(1);

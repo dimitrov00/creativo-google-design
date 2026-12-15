@@ -41,12 +41,13 @@
         <button
           type="button"
           uiButton
-          [uiIconOnly]="true"
           data-testid="onboarding-sign-out"
-          [attr.aria-label]="t('onboarding.about.signOut')"
           (click)="signOutNow()"
         >
-          <ui-icon uiName="auth.signOut" uiScale="small" />
+          <ui-label
+            ><ui-icon uiLabelIcon uiName="auth.signOut" uiScale="small" />{{
+            t('onboarding.about.signOut') }}</ui-label
+          >
         </button>
       </ui-stack>
     </ui-toolbar>
@@ -305,12 +306,10 @@
         <button
           type="button"
           uiButton
-          [uiIconOnly]="true"
           data-testid="onboarding-back"
-          [attr.aria-label]="t('auth.identify.back')"
           (click)="goBack()"
         >
-          <ui-icon uiName="nav.back" />
+          <ui-label uiIcon="nav.back">{{ t('auth.identify.back') }}</ui-label>
         </button>
         }
       </ui-stack>
@@ -505,12 +504,10 @@
         <button
           type="button"
           uiButton
-          [uiIconOnly]="true"
           data-testid="onboarding-back"
-          [attr.aria-label]="t('auth.identify.back')"
           (click)="goBack()"
         >
-          <ui-icon uiName="nav.back" />
+          <ui-label uiIcon="nav.back">{{ t('auth.identify.back') }}</ui-label>
         </button>
         }
       </ui-stack>
@@ -657,12 +654,10 @@
         <button
           type="button"
           uiButton
-          [uiIconOnly]="true"
           data-testid="onboarding-back"
-          [attr.aria-label]="t('auth.identify.back')"
           (click)="goBack()"
         >
-          <ui-icon uiName="nav.back" />
+          <ui-label uiIcon="nav.back">{{ t('auth.identify.back') }}</ui-label>
         </button>
         }
       </ui-stack>

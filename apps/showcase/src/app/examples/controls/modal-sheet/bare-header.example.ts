@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { UiButton } from '@creativo/ui/button';
 import { UiModalSheet } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiLabel } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import { UiTextDirective } from '@creativo/ui/modifiers';
 import { UiListGroup, UiListRow } from '@creativo/ui/patterns';
@@ -10,7 +10,7 @@ import { UiListGroup, UiListRow } from '@creativo/ui/patterns';
   selector: 'sc-ex-modal-sheet-bare-header',
   imports: [
     UiButton,
-    UiIcon,
+    UiLabel,
     UiListGroup,
     UiListRow,
     UiModalSheet,
@@ -52,11 +52,11 @@ import { UiListGroup, UiListRow } from '@creativo/ui/patterns';
           uiButtonStyle="bordered"
           uiTint="neutral"
           uiControlSize="regular"
-          [uiIconOnly]="true"
-          aria-label="Close"
           (click)="bareOpen.set(false)"
         >
-          <ui-icon uiName="sheet.close" />
+          <ui-label uiIcon="sheet.close" uiLabelStyle="iconOnly"
+            >Close</ui-label
+          >
         </button>
       </div>
       <div class="modal-sheet-page__body modal-sheet-page__body--plain">

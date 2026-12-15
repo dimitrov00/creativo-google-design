@@ -5,12 +5,22 @@ import type { UiChange } from './ui-element-doc';
 export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   'libs/ui/button/src/lib/progress-view/progress-view.ts': [
     {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): badges, avatars, progress and section headers take their context',
+    },
+    {
       date: '2026-12-15',
       subject:
         'feat(ui): an environment that containers provide and elements read (#219)',
     },
   ],
   'libs/ui/button/src/lib/badge/badge.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): badges, avatars, progress and section headers take their context',
+    },
     {
       date: '2026-12-15',
       subject: 'feat(ui): a button takes its look from where it stands (#221)',
@@ -22,6 +32,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/button/src/lib/button/button.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): badges, avatars, progress and section headers take their context',
+    },
     {
       date: '2026-12-15',
       subject: 'feat(ui): a button takes its look from where it stands (#221)',
@@ -59,6 +74,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/modal-sheet/modal-sheet.ts': [
     {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): badges, avatars, progress and section headers take their context',
+    },
+    {
       date: '2026-12-15',
       subject: 'feat(ui): every container says where its content stands (#220)',
     },
@@ -90,11 +110,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-16',
-      subject:
-        'feat(team): account first — add a barber from their account, return with it, keep the periods worked before (#99)',
     },
   ],
   'libs/ui/controls/src/lib/ambient-video/ambient-video.ts': [
@@ -164,6 +179,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/avatar/avatar.ts': [
     {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): badges, avatars, progress and section headers take their context',
+    },
+    {
       date: '2026-12-15',
       subject:
         'feat(ui): an environment that containers provide and elements read (#219)',
@@ -197,11 +217,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(staff): the day agenda, rebuilt around the card and the week strip',
     },
-    {
-      date: '2026-07-31',
-      subject:
-        'feat(ui): glass becomes theme-aware, and on-media asks for the white film',
-    },
   ],
   'libs/ui/controls/src/lib/avatar-group/avatar-group.ts': [
     {
@@ -226,6 +241,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/controls/src/lib/avatar-orbit/avatar-orbit.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): badges, avatars, progress and section headers take their context',
+    },
     {
       date: '2026-11-26',
       subject:
@@ -506,6 +526,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/controls/src/lib/media-card/media-card.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): badges, avatars, progress and section headers take their context',
+    },
     {
       date: '2026-12-15',
       subject:
@@ -958,6 +983,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/person-tile/person-tile.ts': [
     {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): badges, avatars, progress and section headers take their context',
+    },
+    {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
     },
@@ -999,6 +1029,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/controls/src/lib/tab-bar/tab-bar.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): badges, avatars, progress and section headers take their context',
+    },
     {
       date: '2026-12-15',
       subject: 'feat(ui): every container says where its content stands (#220)',
@@ -1828,6 +1863,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/coupon-card/occasion-band.ts': [
     {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): badges, avatars, progress and section headers take their context',
+    },
+    {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
     },
@@ -1896,6 +1936,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/patterns/src/lib/pass-card/pass-card.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): badges, avatars, progress and section headers take their context',
+    },
     {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
@@ -2032,6 +2077,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/section-header/section-header.ts': [
     {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): badges, avatars, progress and section headers take their context',
+    },
+    {
       date: '2026-12-15',
       subject: 'feat(ui): a button takes its look from where it stands (#221)',
     },
@@ -2062,11 +2112,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-10-07',
       subject:
         'feat(ui): the accent law and the client-card design language — one orange, words are ink',
-    },
-    {
-      date: '2026-08-25',
-      subject:
-        'feat(staff): the day agenda, rebuilt around the card and the week strip',
     },
   ],
   'libs/ui/patterns/src/lib/sheet-action-bar/sheet-action-bar.ts': [
@@ -2151,6 +2196,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/patterns/src/lib/sheet-headline/sheet-headline.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): badges, avatars, progress and section headers take their context',
+    },
     {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
@@ -2290,6 +2340,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/patterns/src/lib/coupon-card/coupon-card.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): badges, avatars, progress and section headers take their context',
+    },
     {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
@@ -3152,6 +3207,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
         'feat(ui): the icon and logo registry — inline SVG from a pinned Material revision, a manifest seam, lint guards; the ligature font is gone',
     },
   ],
+  'libs/ui/icons/src/lib/label/label.ts': [],
   'libs/ui/icons/src/lib/logo/logo.ts': [
     {
       date: '2026-11-26',
