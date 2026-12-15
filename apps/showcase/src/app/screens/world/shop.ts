@@ -20,6 +20,7 @@ import type {
   ShopEvent,
   ShopLocation,
 } from '@core/entities';
+import { Callables } from '@core/ports';
 import {
   BarberBusyDayId,
   type BusyKey,
@@ -28,6 +29,7 @@ import {
   ServiceCategoryId,
   ServiceId,
   UserId,
+  defect,
 } from '@core/primitives';
 import { BusySystem, ClientStatsSystem, ZonedTimeSystem } from '@core/systems';
 import {
@@ -54,7 +56,8 @@ import {
 import { formatWallClock } from '@creativo/ui/wall-clock';
 import { DataState } from './frame-settings';
 import { SHOP_ZONE, SHOWCASE_CLOCK, onShowcaseDay } from './showcase-clock';
-import { shopHistory } from './shop-history';
+import { SHOP_ACTS } from './shop-acts';
+import { type HeldChair, shopHistory } from './shop-history';
 
 /**
  * THE SHOP A SCREEN READS — plain entities, the same structs the Firestore
@@ -64,8 +67,8 @@ import { shopHistory } from './shop-history';
  * visits, each telling one case the figures must get right — over the
  * shop's past (`shop-history.ts`): the weeks before it, worked by regulars
  * and new clients, so a month reads like a working shop's beside the one
- * before it. The schedule, the clients and the figures read the same
- * visits. The empty shop is the same shop on its first day: its places and
+ * before it, and today and tomorrow booked around the chairs the journeys
+ * take. The schedule, the clients and the figures read the same visits. The empty shop is the same shop on its first day: its places and
  * people, and no visit, roster or service yet.
  *
  * Both are moved to the showcase's day (`showcase-clock.ts`): the fixtures'
@@ -322,6 +325,32 @@ function busyDaysOf(visits: readonly Appointment[]): readonly BarberBusyDay[] {
   return days;
 }
 
+/**
+ * The chairs the journeys' acts book (`shop-acts.ts`), on the fixtures' days:
+ * the history books around them, so every journey replayed over this shop
+ * finds its slot free.
+ */
+function heldByActs(): readonly HeldChair[] {
+  return Object.values(SHOP_ACTS).flatMap((act) =>
+    act.callable === Callables.CommitBooking
+      ? act.input.seats.map((seat) => ({
+          barberId: seat.barberId,
+          localDate: LocalDate.addDays(
+            act.input.localDate,
+            -SHOWCASE_CLOCK.shiftDays,
+          ),
+          startMinutes: seat.startMinutes,
+          durationMinutes:
+            services.find((service) => service.id === seat.serviceId)
+              ?.durationMinutes ??
+            defect(
+              `an act books ${seat.serviceId}, which the shop does not sell`,
+            ),
+        }))
+      : [],
+  );
+}
+
 const livedIn = once((): Shop => {
   const history = shopHistory({
     fromLocalDate: LocalDate.addDays(FIXTURE_TODAY, -7 * HISTORY_WEEKS),
@@ -333,6 +362,7 @@ const livedIn = once((): Shop => {
     ),
     menu: MENU,
     story: ANALYTICS_FIXTURE_VISITS,
+    held: heldByActs(),
     womenPercent: new Map([[maria, 60]]),
     timeZone: SHOP_ZONE,
   });

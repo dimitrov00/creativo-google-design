@@ -1,4 +1,5 @@
 import type { Appointment } from '@core/entities';
+import { Callables } from '@core/ports';
 import { AttendanceState, type BarberId, LocalDate } from '@core/primitives';
 import { RosterSystem } from '@core/systems';
 import {
@@ -14,13 +15,20 @@ import {
 import { DataState } from './frame-settings';
 import { SHOP_ZONE, SHOWCASE_CLOCK } from './showcase-clock';
 import { type Shop, shopOf } from './shop';
+import { SHOP_ACTS } from './shop-acts';
 import { shopHistory } from './shop-history';
 
 const SHOP = shopOf(DataState.LivedIn);
 const TODAY = SHOWCASE_CLOCK.today;
+const TOMORROW = LocalDate.addDays(TODAY, 1);
 const HISTORY = SHOP.visits.filter((visit) => visit.id.startsWith('h-'));
 const PAST = HISTORY.filter((visit) => visit.localDate < TODAY);
-const AHEAD = HISTORY.filter((visit) => visit.localDate >= TODAY);
+/** Today's and tomorrow's book. */
+const NEAR = HISTORY.filter(
+  (visit) => visit.localDate === TODAY || visit.localDate === TOMORROW,
+);
+/** Further ahead: only what was booked at the counter. */
+const AHEAD = HISTORY.filter((visit) => visit.localDate > TOMORROW);
 const OFFERED = SHOP.locations.filter(
   (location) => location.id !== ANALYTICS_FIXTURE_SHOPS.old,
 );
@@ -60,6 +68,7 @@ describe('shopHistory', () => {
       locations: ANALYTICS_FIXTURE_LOCATIONS,
       menu: [serviceFixture()],
       story: ANALYTICS_FIXTURE_VISITS,
+      held: [],
       womenPercent: new Map(),
       timeZone: SHOP_ZONE,
     });
@@ -68,21 +77,101 @@ describe('shopHistory', () => {
     expect(shopHistory(input)).toEqual(once);
   });
 
-  it('fills the past before today and books ahead only from the day after tomorrow', () => {
+  it('works the past, books today and tomorrow, and books further ahead', () => {
     expect(PAST.length).toBeGreaterThan(2000);
     expect(AHEAD.length).toBeGreaterThan(0);
-    const tomorrow = LocalDate.addDays(TODAY, 1);
-    for (const visit of AHEAD) expect(visit.localDate > tomorrow).toBe(true);
+    for (const [day, least] of [
+      [TODAY, 3],
+      [TOMORROW, 2],
+    ] as const) {
+      for (const schedule of SHOP.schedules) {
+        if (windowsOn(SHOP, schedule.id, day).length === 0) continue;
+        const booked = NEAR.filter(
+          (visit) =>
+            visit.localDate === day && visit.barberIds.includes(schedule.id),
+        );
+        expect({
+          day,
+          barber: schedule.id,
+          booked: booked.length >= least,
+        }).toEqual({ day, barber: schedule.id, booked: true });
+      }
+    }
   });
 
-  it('works every past visit or marks it a no-show, and leaves a booking ahead scheduled', () => {
+  it('works every past visit or marks it a no-show, and leaves every visit from today scheduled', () => {
     for (const visit of PAST) {
       expect([AttendanceState.Worked, AttendanceState.NoShow]).toContain(
         visit.seats[0]?.attendanceState,
       );
     }
-    for (const visit of AHEAD) {
+    for (const visit of [...NEAR, ...AHEAD]) {
       expect(visit.seats[0]?.attendanceState).toBe(AttendanceState.Scheduled);
+    }
+  });
+
+  it('leaves free every chair a journey books', () => {
+    const held = Object.values(SHOP_ACTS).flatMap((act) =>
+      act.callable === Callables.CommitBooking
+        ? act.input.seats.map((seat) => ({
+            act: act.operationId,
+            seat,
+            day: act.input.localDate,
+          }))
+        : [],
+    );
+    expect(held.length).toBeGreaterThan(0);
+    for (const { act, seat, day } of held) {
+      const length =
+        SHOP.services.find((service) => service.id === seat.serviceId)
+          ?.durationMinutes ?? 0;
+      const taken = SHOP.visits.filter(
+        (visit) =>
+          visit.localDate === day &&
+          visit.seats.some(
+            (other) =>
+              other.barberId === seat.barberId &&
+              other.startMinutes < seat.startMinutes + length &&
+              seat.startMinutes < other.startMinutes + other.durationMinutes,
+          ),
+      );
+      expect({ act, taken: taken.map((visit) => visit.id) }).toEqual({
+        act,
+        taken: [],
+      });
+    }
+  });
+
+  it('books nothing after «now»: every visit and client is on the books before 09:00 today', () => {
+    const now = SHOWCASE_CLOCK.nowUtcMs;
+    const late = HISTORY.filter(
+      (visit) => visit.bookedAtUtcMs === null || visit.bookedAtUtcMs > now,
+    );
+    expect(late.map((visit) => visit.id)).toEqual([]);
+    const firstBooked = new Map<string, number>();
+    for (const visit of HISTORY) {
+      const id = visit.ownerCustomerId ?? '';
+      firstBooked.set(
+        id,
+        Math.min(
+          firstBooked.get(id) ?? Infinity,
+          visit.bookedAtUtcMs ?? Infinity,
+        ),
+      );
+    }
+    const clients = SHOP.customers.filter((customer) =>
+      customer.userId?.startsWith('u-regular-'),
+    );
+    expect(clients.length).toBeGreaterThan(500);
+    for (const client of clients) {
+      expect({
+        id: client.id,
+        early:
+          client.createdAtUtcMs <= (firstBooked.get(client.id) ?? -Infinity),
+      }).toEqual({
+        id: client.id,
+        early: true,
+      });
     }
   });
 

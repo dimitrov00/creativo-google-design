@@ -18,6 +18,7 @@ import {
   AppointmentId,
   type BarberId,
   BusyKey,
+  type DurationMinutes,
   LocalDate,
   type LocationId,
   MinuteOfDay,
@@ -37,10 +38,11 @@ import {
 } from '@core/testing';
 
 /**
- * THE SHOP'S PAST — the months before the fixture month's story, and the
- * bookings they leave ahead, so the figures read like a shop that has been
- * open a while: every week worked, a month comparable with the one before
- * it, regulars coming back and a few new faces.
+ * THE SHOP'S PAST — the months before the fixture month's story, today's
+ * and tomorrow's book, and the bookings the past leaves further ahead, so
+ * the shop reads like one that has been open a while: every week worked, a
+ * month comparable with the one before it, regulars coming back, a few new
+ * faces, and a day ahead that is mostly booked.
  *
  * Pure and deterministic: the same input gives the same visits, every
  * choice drawn from a hash of where it is made (no clock, no randomness).
@@ -54,13 +56,18 @@ import {
  * keep coming. One in thirty is a no-show, a third leave a tip, and nearly
  * half end with the next visit booked at the counter: that visit is the
  * client's next in the history, or — for the last ones — a booking ahead,
- * on the day they are due, from the day after tomorrow (today and tomorrow
- * stay the story's and the acts').
+ * on the day they are due, from the day after tomorrow.
+ *
+ * Today and tomorrow are booked the way the past was worked, a little less
+ * full (a walk-in has not come in yet), around the story's chairs and the
+ * chairs the showcase's acts book (`held`), so a journey still finds its
+ * slot. Everything from today on is scheduled, and was booked before today:
+ * nothing in the history happens after «now», 09:00 today.
  */
 export type HistoryInput = {
   /** The first day of the past to fill. */
   readonly fromLocalDate: LocalDate;
-  /** The story's today: the first day NOT filled. */
+  /** The story's today: the first day not worked; it and tomorrow are booked. */
   readonly untilLocalDate: LocalDate;
   readonly rosters: readonly BarberSchedule[];
   readonly departures: readonly ScheduleException[];
@@ -70,9 +77,19 @@ export type HistoryInput = {
   readonly menu: readonly Service[];
   /** The story's visits, whose chairs the history leaves free. */
   readonly story: readonly Appointment[];
+  /** Chairs something else books later (the showcase's acts), left free as well. */
+  readonly held: readonly HeldChair[];
   /** The share of a barber's new clients who are women, in percent (none when absent). */
   readonly womenPercent: ReadonlyMap<BarberId, number>;
   readonly timeZone: TimeZone;
+};
+
+/** One barber's chair from `startMinutes`, for `durationMinutes`, on one day. */
+export type HeldChair = {
+  readonly barberId: BarberId;
+  readonly localDate: LocalDate;
+  readonly startMinutes: MinuteOfDay;
+  readonly durationMinutes: DurationMinutes;
 };
 
 export type ShopHistory = {
@@ -116,6 +133,8 @@ type Booking = {
 const STEP = 15;
 /** The chance, in percent, that a free slot stays free: the shop is busy, not full. */
 const IDLE = 35;
+/** The same, today and tomorrow: booked ahead, before the walk-ins and the late bookings. */
+const IDLE_NEAR = [40, 55] as const;
 const NO_SHOW = 3;
 const TIPPED = 33;
 const REBOOKED = 45;
@@ -123,10 +142,10 @@ const LAST_VISIT = 5;
 const GAP = 25;
 const CADENCE_DAYS = [21, 28, 28, 35, 42] as const;
 const TIPS = [200, 300, 300, 500] as const;
-/** How many days before the visit a client who did not rebook booked it. */
+/** How many days before the visit (or before today, for a visit ahead) a client who did not rebook booked it. */
 const LEAD_DAYS = [1, 2, 3, 5, 7, 10] as const;
-/** Bookings ahead start the day after tomorrow. */
-const AHEAD_FROM = 2;
+/** Today and tomorrow: booked like the past was worked. Counter bookings ahead start after them. */
+const NEAR_DAYS = 2;
 /** How many days past the due day a booking ahead may move to find a free chair. */
 const AHEAD_SLACK = 3;
 const NOON = MinuteOfDay.ofProven(12 * 60);
@@ -303,6 +322,14 @@ export function shopHistory(input: HistoryInput): ShopHistory {
       );
     }
   }
+  for (const chair of input.held) {
+    take(
+      chair.barberId,
+      chair.localDate,
+      chair.startMinutes,
+      chair.startMinutes + chair.durationMinutes,
+    );
+  }
 
   const windowsOf = (barberId: BarberId, localDate: LocalDate) => {
     const roster = rosters.find((candidate) => candidate.id === barberId);
@@ -319,30 +346,14 @@ export function shopHistory(input: HistoryInput): ShopHistory {
         });
   };
 
+  let clients = 0;
+  /** A new client, on the books from their first booking (`book`). */
   const newRegular = (barberId: BarberId, day: number, female: boolean) => {
-    const n = customers.length;
+    const n = clients++;
     const userId = UserId.of(`u-regular-${String(n + 1).padStart(3, '0')}`);
     const name = nameOf(n, female);
-    const searchName = name.toLowerCase();
     const phone = E164.of(
       `+359887${String(200_000 + n * 37).padStart(6, '0')}`,
-    );
-    customers.push(
-      customerFixture({
-        id: customerOf(userId),
-        userId,
-        displayName: name,
-        phone,
-        searchName,
-        searchPrefixes: searchName
-          .split(' ')
-          .flatMap((word) => [1, 2, 3].map((k) => word.slice(0, k))),
-        createdAtUtcMs: instant(
-          LocalDate.addDays(input.fromLocalDate, day),
-          12 * 60,
-          zone,
-        ),
-      }),
     );
     const regular: Regular = {
       userId,
@@ -373,6 +384,10 @@ export function shopHistory(input: HistoryInput): ShopHistory {
   /** Makes one booking a visit: worked or a no-show in the past, booked ahead otherwise. */
   const book = (booking: Booking): LastVisit => {
     const { regular, barberId, localDate, start, service } = booking;
+    const daysAhead = Math.max(
+      0,
+      LocalDate.daysBetween(input.untilLocalDate, localDate),
+    );
     const id = AppointmentId.of(`h-${localDate}-${barberId}-${start}`);
     const customerId = customerOf(regular.userId);
     const end = start + service.durationMinutes;
@@ -405,10 +420,29 @@ export function shopHistory(input: HistoryInput): ShopHistory {
       fromCounter && previous !== null
         ? previous.endUtcMs
         : instant(
-            LocalDate.addDays(localDate, -pick(`lead|${id}`, LEAD_DAYS)),
+            LocalDate.addDays(
+              localDate,
+              -(pick(`lead|${id}`, LEAD_DAYS) + daysAhead),
+            ),
             NOON,
             zone,
           );
+    if (previous === null) {
+      const searchName = regular.name.toLowerCase();
+      customers.push(
+        customerFixture({
+          id: customerId,
+          userId: regular.userId,
+          displayName: regular.name,
+          phone: regular.phone,
+          searchName,
+          searchPrefixes: searchName
+            .split(' ')
+            .flatMap((word) => [1, 2, 3].map((k) => word.slice(0, k))),
+          createdAtUtcMs: bookedAtUtcMs,
+        }),
+      );
+    }
     visits.push(
       appointmentFixture({
         id,
@@ -443,9 +477,12 @@ export function shopHistory(input: HistoryInput): ShopHistory {
     };
   };
 
-  // The past, day by day: each barber's windows filled from their opening.
-  for (let day = 0; day < today; day++) {
+  // The past, then today and tomorrow, day by day: each barber's windows
+  // filled from their opening — worked in the past, booked from today.
+  for (let day = 0; day < today + NEAR_DAYS; day++) {
     const localDate = LocalDate.addDays(input.fromLocalDate, day);
+    const past = day < today;
+    const idle = past ? IDLE : (IDLE_NEAR[day - today] ?? IDLE);
     for (const roster of rosters) {
       const barberId = roster.id;
       for (const window of windowsOf(barberId, localDate)) {
@@ -454,7 +491,7 @@ export function shopHistory(input: HistoryInput): ShopHistory {
         let cursor: number = window.startMinutes;
         while (cursor < window.endMinutes) {
           const place = `${barberId}|${localDate}|${cursor}`;
-          if (chance(`idle|${place}`, IDLE)) {
+          if (chance(`idle|${place}`, idle)) {
             cursor += 2 * STEP;
             continue;
           }
@@ -480,7 +517,7 @@ export function shopHistory(input: HistoryInput): ShopHistory {
             locationId: window.locationId,
             start: cursor,
             service,
-            past: true,
+            past,
           });
           regular.lastVisitDay = day;
           regular.dueDay = day + pick(`cadence|${last.id}`, CADENCE_DAYS);
@@ -534,7 +571,7 @@ export function shopHistory(input: HistoryInput): ShopHistory {
     for (const regular of regulars.get(roster.id) ?? []) {
       const last = regular.last;
       if (regular.gone || last === null || !last.rebooked) continue;
-      if (regular.dueDay < today + AHEAD_FROM) continue;
+      if (regular.dueDay < today + NEAR_DAYS) continue;
       bookAhead(regular, roster.id, last);
     }
   }
