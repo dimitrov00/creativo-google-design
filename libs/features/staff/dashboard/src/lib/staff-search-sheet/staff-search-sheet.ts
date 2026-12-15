@@ -44,11 +44,11 @@ import {
   type VisitLookup,
   visitWordsOf,
 } from '@creativo/features/shared/visits';
+import { UiButton } from '@creativo/ui/button';
 import {
   UiAvatar,
   UiAvatarGroup,
   UiPersonTile,
-  UiButton,
   UiChip,
   UiModalSheet,
   UiMonthPicker,

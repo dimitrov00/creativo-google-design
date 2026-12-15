@@ -4,7 +4,7 @@ import {
   ViewEncapsulation,
   input,
 } from '@angular/core';
-import type { UiControlSize } from '../button/button';
+import type { UiControlSize } from '@creativo/ui/environment';
 
 /**
  * THE AVATAR GROUP — several people as ONE mark (2026-09-17; owner:

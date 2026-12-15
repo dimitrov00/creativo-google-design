@@ -7,7 +7,8 @@ import {
   input,
   output,
 } from '@angular/core';
-import { UiAvatar, UiBadge, UiMediaCard } from '@creativo/ui/controls';
+import { UiBadge } from '@creativo/ui/button';
+import { UiAvatar, UiMediaCard } from '@creativo/ui/controls';
 import {
   UiCard,
   type UiCardPadding,

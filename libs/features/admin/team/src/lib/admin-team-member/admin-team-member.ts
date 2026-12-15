@@ -29,9 +29,9 @@ import {
   CLOCK_PORTS,
   ShopZoneService,
 } from '@creativo/infrastructure/port-tokens';
+import { UiButton } from '@creativo/ui/button';
 import {
   UiAvatar,
-  UiButton,
   UiChoiceMenu,
   UiSkeleton,
   UiSwitch,

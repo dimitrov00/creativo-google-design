@@ -14,9 +14,9 @@ import { AnalyticsSpan } from '@core/components';
 import { BarberId, LocationId, Tag } from '@core/primitives';
 import { shareOrDownloadFile } from '@creativo/infrastructure/web-storage';
 import { UiSparkBars } from '@creativo/ui/charts';
+import { UiButton } from '@creativo/ui/button';
 import {
   UiAvatar,
-  UiButton,
   UiChoiceMenu,
   type UiChoiceToggle,
   UiSkeleton,

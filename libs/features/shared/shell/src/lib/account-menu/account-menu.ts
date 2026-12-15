@@ -6,7 +6,9 @@ import {
   signal,
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { UiAvatar, UiButton, type UiControlSize } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
+import { UiAvatar } from '@creativo/ui/controls';
+import type { UiControlSize } from '@creativo/ui/environment';
 import { UiVisuallyHiddenDirective } from '@creativo/ui/modifiers';
 import { SessionIdentityService } from '../identity/session-identity.service';
 import { SiteMenuComponent } from '../menu/site-menu';

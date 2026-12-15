@@ -11,7 +11,7 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import type { UserId } from '@core/primitives';
 import { SiteHeaderComponent } from '@creativo/features/shared/shell';
 import { UiStack } from '@creativo/ui/layout';
-import { UiButton } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
 import {
   UiForegroundStyleDirective,
   UiFrameDirective,

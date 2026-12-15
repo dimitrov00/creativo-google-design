@@ -6,7 +6,7 @@ import {
   input,
   output,
 } from '@angular/core';
-import { UiBadge, UiButton } from '@creativo/ui/controls';
+import { UiBadge, UiButton } from '@creativo/ui/button';
 import { UiCouponCard, UiNotice, UiOccasionBand } from '@creativo/ui/patterns';
 import { UiIcon } from '@creativo/ui/icons';
 import type { CouponGrantId } from '@core/primitives';

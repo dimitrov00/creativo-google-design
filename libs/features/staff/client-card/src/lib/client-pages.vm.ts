@@ -12,7 +12,7 @@ import type {
   LoadState,
   PagingState,
 } from '@creativo/shared/view-state';
-import type { UiBadgeTone } from '@creativo/ui/controls';
+import type { UiBadgeTone } from '@creativo/ui/button';
 import type { UiIconName } from '@creativo/ui/icons';
 import type {
   UiStreakPeriod,

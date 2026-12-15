@@ -18,7 +18,7 @@ import {
   FIXTURE_TODAY,
 } from '@core/testing';
 import { pluralForm } from '@creativo/infrastructure/i18n';
-import { UiButton } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
 import { appCatalogue } from '../testing/app-catalogue';
 import { cssRule } from '../testing/css-rule';
 import {

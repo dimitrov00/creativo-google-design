@@ -20,8 +20,8 @@ import { BookingContact, type CountryIso2, type E164 } from '@core/components';
 import { Profile } from '@core/entities';
 import type { OwnProfileWriteFailure, SchedulingError } from '@core/errors';
 import { ProfileEditSystem } from '@core/systems';
+import { UiButton } from '@creativo/ui/button';
 import {
-  UiButton,
   UiModalSheet,
   UiPhoneField,
   UiSwitch,

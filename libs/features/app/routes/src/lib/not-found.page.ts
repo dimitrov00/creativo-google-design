@@ -11,7 +11,7 @@ import { firstValueFrom } from 'rxjs';
 import { Principal } from '@core/components';
 import { HomeLandingService } from '@creativo/features/client/account-state';
 import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/port-tokens';
-import { UiButton } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
 import { UiSpacer, UiStack } from '@creativo/ui/layout';
 import {
   UiFrameDirective,

@@ -1,11 +1,12 @@
 import { TitleCasePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import type {
-  UiBadgeProminence,
-  UiBadgeSize,
-  UiBadgeTone,
-} from '@creativo/ui/controls';
-import { UiBadge, UiMediaCard } from '@creativo/ui/controls';
+import {
+  type UiBadgeProminence,
+  type UiBadgeSize,
+  type UiBadgeTone,
+  UiBadge,
+} from '@creativo/ui/button';
+import { UiMediaCard } from '@creativo/ui/controls';
 import { UiFlow, UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,

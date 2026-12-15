@@ -44,11 +44,10 @@ import {
   CatalogContentService,
   CatalogWording,
 } from '@creativo/features/shared/catalog';
+import { UiBadge, UiButton } from '@creativo/ui/button';
 import {
   UiAsyncImage,
   UiAvatar,
-  UiBadge,
-  UiButton,
   UiMap,
   type UiMapPin,
   UiModalSheet,

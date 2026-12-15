@@ -91,13 +91,13 @@ import {
   operationReferenceWords,
   translateCodedError,
 } from '@creativo/infrastructure/i18n';
+import { UiButton } from '@creativo/ui/button';
 import {
   UiChoiceMenu,
   type UiChoiceOption,
   UiSegmentedControl,
   type UiSegment,
   UiAvatar,
-  UiButton,
   UiChip,
   UiDatePill,
   UiModalSheet,

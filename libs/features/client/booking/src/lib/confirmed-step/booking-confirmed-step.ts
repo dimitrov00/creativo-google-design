@@ -12,7 +12,7 @@ import {
   CatalogContentService,
   CatalogWording,
 } from '@creativo/features/shared/catalog';
-import { UiButton } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
 import { UiSpacer, UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,

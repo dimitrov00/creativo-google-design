@@ -16,8 +16,8 @@ import type { Barber, Service } from '@core/entities';
 import type { ServiceId, ServiceVariantId } from '@core/primitives';
 import { OfferingEditSystem } from '@core/systems';
 import { CatalogContentService } from '@creativo/features/shared/catalog';
+import { UiButton } from '@creativo/ui/button';
 import {
-  UiButton,
   UiModalSheet,
   UiSwitch,
   UiUnitField,

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { UiBadge, UiMediaCard } from '@creativo/ui/controls';
+import { UiBadge } from '@creativo/ui/button';
+import { UiMediaCard } from '@creativo/ui/controls';
 import { UiScrollRow, UiStack } from '@creativo/ui/layout';
 import type { UiScrollRowSnap } from '@creativo/ui/layout';
 import { UiCard } from '@creativo/ui/patterns';

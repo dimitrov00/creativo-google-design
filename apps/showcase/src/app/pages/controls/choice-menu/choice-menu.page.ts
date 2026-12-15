@@ -4,9 +4,9 @@ import {
   computed,
   signal,
 } from '@angular/core';
+import { UiButton } from '@creativo/ui/button';
 import {
   UiAvatar,
-  UiButton,
   UiChoiceLeading,
   UiChoiceMenu,
   type UiChoiceOption,

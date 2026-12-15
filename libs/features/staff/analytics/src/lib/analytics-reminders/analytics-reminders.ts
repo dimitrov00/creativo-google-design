@@ -22,7 +22,7 @@ import { EmploymentReminderSystem } from '@core/systems';
 import { StaffAccessService } from '@creativo/features/client/account-state';
 import { TeamCatalogService } from '@creativo/features/shared/catalog';
 import { AppTabs } from '@creativo/features/shared/shell';
-import { UiButton } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
 import { UiNotice } from '@creativo/ui/patterns';
 import { analyticsRemindersVm } from './analytics-reminders.presenter';
 import type { AnalyticsReminderVm } from './analytics-reminders.vm';

@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { UiIcon, type UiIconName } from '@creativo/ui/icons';
 import { UiMaterialDirective } from '@creativo/ui/modifiers';
-import { UiBadge } from '../badge/badge';
+import { UiBadge } from '@creativo/ui/button';
 
 /**
  * One destination of a `ui-tab-bar`: its glyph over its word, a count on

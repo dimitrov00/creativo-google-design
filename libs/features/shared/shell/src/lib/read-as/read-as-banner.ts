@@ -19,7 +19,7 @@ import {
   ShopZoneService,
 } from '@creativo/infrastructure/port-tokens';
 import { intlLocaleOf, loadedLanguage } from '@creativo/infrastructure/i18n';
-import { UiButton } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
 import { readAsBannerVm } from './read-as-banner.presenter';
 import { readAsBannerWordsOf } from './read-as.words';
 

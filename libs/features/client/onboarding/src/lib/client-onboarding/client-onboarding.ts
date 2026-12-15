@@ -55,16 +55,15 @@ import {
   type ServiceVm,
   formatServiceMeta,
 } from '@creativo/features/shared/catalog';
+import { UiButton, UiProgressView } from '@creativo/ui/button';
 import {
   UiAvatar,
-  UiButton,
   UiDateField,
   UiDateFieldBlurEvent,
   UiDateFieldFill,
   UiDateFieldParts,
   UiPhoneField,
   UiTextField,
-  UiProgressView,
 } from '@creativo/ui/controls';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiGrid, UiSpacer, UiStack, UiToolbar } from '@creativo/ui/layout';

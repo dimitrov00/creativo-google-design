@@ -27,8 +27,8 @@ import {
 } from '@core/primitives';
 import { TextMatchSystem, type CategoryGroup } from '@core/systems';
 import { rhythmRuleUnits } from '@creativo/features/shared/visits';
+import { UiButton } from '@creativo/ui/button';
 import {
-  UiButton,
   UiChoiceMenu,
   UiCountStepper,
   UiModalSheet,

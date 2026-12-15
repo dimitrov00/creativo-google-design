@@ -4,7 +4,8 @@ import {
   computed,
   signal,
 } from '@angular/core';
-import { UiButton, UiModalSheet, UiSwitch } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
+import { UiModalSheet, UiSwitch } from '@creativo/ui/controls';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiTextDirective } from '@creativo/ui/modifiers';
 import {

@@ -8,7 +8,7 @@ import {
 import { SampleLanguage } from '@showcase/catalog/sample-language.service';
 import type { CountryIso2 } from '@core/components';
 import { PhoneSystem } from '@core/systems';
-import type { UiControlSize } from '@creativo/ui/controls';
+import type { UiControlSize } from '@creativo/ui/environment';
 import { UiPhoneField } from '@creativo/ui/controls';
 import { UiFlow, UiStack } from '@creativo/ui/layout';
 import { ScDemo } from '@showcase/shared/demo';

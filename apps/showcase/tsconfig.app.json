@@ -42,6 +42,12 @@
     },
     {
       "path": "../../libs/shared/axe-scan/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/ui/button/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/ui/environment/tsconfig.lib.json"
     }
   ]
 }

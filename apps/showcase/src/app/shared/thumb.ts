@@ -7,13 +7,12 @@ import {
 } from '@angular/core';
 import { SampleLanguage } from '@showcase/catalog/sample-language.service';
 import { UiSparkBars } from '@creativo/ui/charts';
+import { UiBadge, UiButton, UiProgressView } from '@creativo/ui/button';
 import {
   UiAmountField,
   UiAsyncImage,
   UiAvatar,
   UiAvatarGroup,
-  UiBadge,
-  UiButton,
   UiChip,
   UiChoiceTiles,
   UiCodeField,
@@ -28,7 +27,6 @@ import {
   UiPersonTile,
   UiPhoneField,
   UiProgressRing,
-  UiProgressView,
   UiSearchField,
   type UiSegment,
   UiSegmentedControl,

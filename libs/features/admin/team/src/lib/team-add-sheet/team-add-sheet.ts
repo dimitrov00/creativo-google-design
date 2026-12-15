@@ -14,8 +14,8 @@ import { LocalizedText } from '@core/components';
 import { BarberId, type LocalDate } from '@core/primitives';
 import { RoleAssignmentSystem } from '@core/systems';
 import { TeamCatalogService } from '@creativo/features/shared/catalog';
+import { UiButton } from '@creativo/ui/button';
 import {
-  UiButton,
   UiChoiceMenu,
   type UiChoiceOption,
   UiDateRow,

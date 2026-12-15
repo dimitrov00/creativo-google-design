@@ -4,7 +4,7 @@ import {
   ViewEncapsulation,
   input,
 } from '@angular/core';
-import type { UiControlSize } from '../button/button';
+import type { UiControlSize } from '@creativo/ui/environment';
 
 /**
  * Native `<input>`/`<textarea>` element — free a11y semantics, zero ARIA hand-

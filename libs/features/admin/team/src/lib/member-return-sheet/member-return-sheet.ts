@@ -24,12 +24,8 @@ import {
   PROFILE_PORTS,
 } from '@creativo/infrastructure/port-tokens';
 import { UiStack } from '@creativo/ui/layout';
-import {
-  UiButton,
-  UiDateRow,
-  UiModalSheet,
-  UiSwitch,
-} from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
+import { UiDateRow, UiModalSheet, UiSwitch } from '@creativo/ui/controls';
 import {
   UiForegroundStyleDirective,
   UiTextDirective,

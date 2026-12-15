@@ -7,7 +7,8 @@ import {
   output,
 } from '@angular/core';
 import type { ServiceId } from '@core/primitives';
-import { UiButton, UiMediaCard } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
+import { UiMediaCard } from '@creativo/ui/controls';
 import { UiIcon } from '@creativo/ui/icons';
 import {
   UiInteractiveDirective,

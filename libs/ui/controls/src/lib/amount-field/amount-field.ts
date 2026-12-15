@@ -7,7 +7,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { UiButton } from '../button/button';
+import { UiButton } from '@creativo/ui/button';
 import { UiIcon } from '@creativo/ui/icons';
 
 let nextAmountId = 0;

@@ -523,11 +523,11 @@ const DESTRUCTIVE_READERS = [
     ".ui-list-row[data-role='destructive']",
   ],
   [
-    'libs/ui/controls/src/lib/button/button.css',
+    'libs/ui/button/src/lib/button/button.css',
     ".ui-button[data-role='destructive']",
   ],
   [
-    'libs/ui/controls/src/lib/button/button.css',
+    'libs/ui/button/src/lib/button/button.css',
     ".ui-button[data-button-style='glass'][data-role='destructive']",
   ],
   [

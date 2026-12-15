@@ -152,7 +152,7 @@ const LIST_ROW = 'libs/ui/patterns/src/lib/list-row/list-row.css';
 const LIST_GROUP = 'libs/ui/patterns/src/lib/list-group/list-group.css';
 const CHOICE_TILES = 'libs/ui/controls/src/lib/choice-tiles/choice-tiles.css';
 const MEDAL = 'libs/ui/patterns/src/lib/medal/medal.css';
-const BADGE = 'libs/ui/controls/src/lib/badge/badge.css';
+const BADGE = 'libs/ui/button/src/lib/badge/badge.css';
 const STATUS_INDICATOR =
   'libs/ui/patterns/src/lib/status-indicator/status-indicator.css';
 const ALERT = 'libs/ui/patterns/src/lib/alert/alert.css';

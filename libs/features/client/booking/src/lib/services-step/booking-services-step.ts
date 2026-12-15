@@ -43,10 +43,9 @@ import {
   ServiceDetailSheetComponent,
   type ServiceVm,
 } from '@creativo/features/shared/catalog';
+import { UiBadge, UiButton } from '@creativo/ui/button';
 import {
   UiAvatar,
-  UiBadge,
-  UiButton,
   UiChip,
   UiChoiceMenu,
   type UiChoiceOption,

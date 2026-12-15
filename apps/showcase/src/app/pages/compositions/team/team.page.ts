@@ -7,10 +7,10 @@ import {
 } from '@angular/core';
 import { Role, type StaffLevel, StaffPermissions } from '@core/components';
 import { AccessScope, StaffCapability } from '@core/primitives';
+import { UiButton } from '@creativo/ui/button';
 import {
   UiAvatar,
   UiAvatarGroup,
-  UiButton,
   UiChoiceMenu,
   UiChoiceTiles,
   UiSwitch,

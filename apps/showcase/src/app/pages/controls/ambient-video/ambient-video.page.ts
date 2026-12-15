@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { UiAmbientVideo, UiButton } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
+import { UiAmbientVideo } from '@creativo/ui/controls';
 import { UiSpacer, UiStack } from '@creativo/ui/layout';
 import {
   UiOverlayDirective,

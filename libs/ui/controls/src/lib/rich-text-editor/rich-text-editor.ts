@@ -23,8 +23,7 @@ import {
   UiTextDirective,
 } from '@creativo/ui/modifiers';
 import { UiMenu, UiMenuItem } from '@creativo/ui/patterns';
-import { UiButton } from '../button/button';
-import { UiProgressView } from '../progress-view/progress-view';
+import { UiButton, UiProgressView } from '@creativo/ui/button';
 import { UiTextField } from '../text-field/text-field';
 import {
   UI_RICH_EDITOR_IDLE,

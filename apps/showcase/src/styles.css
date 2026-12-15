@@ -21,6 +21,9 @@
 @import '../../../libs/ui/tokens/tokens.css';
 @import '../../../libs/ui/tokens/theme-light.css';
 @import '../../../libs/ui/tokens/theme-dark.css';
+/* How each context looks: the elements' `--ui-*` knobs by their own
+   `data-ui-context`, after the scheme files they point into. */
+@import '../../../libs/ui/tokens/theme-contexts.css';
 @import '../../../libs/ui/modifiers/modifiers.css';
 
 /* ⚠ AFTER THE LAST @import — a rule placed among them silently drops every

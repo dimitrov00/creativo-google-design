@@ -13,7 +13,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { UiButton } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
 import { UiIcon } from '@creativo/ui/icons';
 import { TokenSpecs } from '@showcase/catalog/token-specs.service';
 import type { UiTokenDoc } from '@showcase/catalog/ui-token-doc';

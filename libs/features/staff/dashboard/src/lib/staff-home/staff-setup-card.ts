@@ -11,7 +11,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { StaffSetupSystem } from '@core/systems';
 import { StaffAccessService } from '@creativo/features/client/account-state';
 import { TeamCatalogService } from '@creativo/features/shared/catalog';
-import { UiButton } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
 import { UiNotice } from '@creativo/ui/patterns';
 import type { SetupCardVm } from './staff-home.vm';
 import { setupCardVm } from './staff-setup-card.presenter';

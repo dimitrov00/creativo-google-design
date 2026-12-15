@@ -19,7 +19,7 @@ describe('highlight', () => {
         .map((run) => run.text)
         .join(''),
     ).toBe(template);
-    const script = "import { UiButton } from '@creativo/ui/controls';";
+    const script = "import { UiButton } from '@creativo/ui/button';";
     expect(
       highlight(script)
         .map((run) => run.text)
@@ -57,15 +57,13 @@ describe('highlight', () => {
   });
 
   it('reads an import line as a script', () => {
-    expect(
-      tonesOf("import { UiButton } from '@creativo/ui/controls';"),
-    ).toEqual([
+    expect(tonesOf("import { UiButton } from '@creativo/ui/button';")).toEqual([
       'KEYWORD:import',
       'MARK:{',
       'PLAIN:UiButton',
       'MARK:}',
       'KEYWORD:from',
-      "VALUE:'@creativo/ui/controls'",
+      "VALUE:'@creativo/ui/button'",
       'MARK:;',
     ]);
   });

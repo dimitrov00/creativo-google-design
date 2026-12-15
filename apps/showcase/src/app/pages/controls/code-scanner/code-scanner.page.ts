@@ -4,7 +4,8 @@ import {
   computed,
   signal,
 } from '@angular/core';
-import { UiButton, UiCodeField } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
+import { UiCodeField } from '@creativo/ui/controls';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import { type CodeScannerState, UiCodeScanner } from '@creativo/ui/patterns';

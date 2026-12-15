@@ -15,7 +15,8 @@ import type { Barber } from '@core/entities';
 import type { LocalDate, LocationId } from '@core/primitives';
 import { LocationScopeSystem, TeamSystem } from '@core/systems';
 import { CatalogContentService } from '@creativo/features/shared/catalog';
-import { UiButton, UiModalSheet, UiSwitch } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
+import { UiModalSheet, UiSwitch } from '@creativo/ui/controls';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {

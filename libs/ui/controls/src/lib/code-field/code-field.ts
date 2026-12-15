@@ -5,7 +5,7 @@ import {
   input,
   output,
 } from '@angular/core';
-import type { UiControlSize } from '../button/button';
+import type { UiControlSize } from '@creativo/ui/environment';
 
 /** SwiftUI parity: `.textFieldStyle(.roundedBorder)` and `.textFieldStyle(.plain)`. */
 export type UiCodeFieldAppearance = 'bordered' | 'plain';

@@ -22,8 +22,8 @@ import {
 } from '@core/primitives';
 import { type RosterWeek, RosterWeekSystem } from '@core/systems';
 import { translateCodedError } from '@creativo/infrastructure/i18n';
+import { UiButton } from '@creativo/ui/button';
 import {
-  UiButton,
   UiChoiceMenu,
   type UiChoiceOption,
   UiDatePill,

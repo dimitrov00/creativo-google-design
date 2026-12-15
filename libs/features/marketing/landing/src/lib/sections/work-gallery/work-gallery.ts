@@ -13,7 +13,8 @@ import {
   viewChildren,
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { UiAsyncImage, UiButton, UiProgressView } from '@creativo/ui/controls';
+import { UiButton, UiProgressView } from '@creativo/ui/button';
+import { UiAsyncImage } from '@creativo/ui/controls';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiSheet } from '@creativo/ui/layout';
 import {

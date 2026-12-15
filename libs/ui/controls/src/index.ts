@@ -1,4 +1,3 @@
-export * from './lib/button/button';
 export * from './lib/month-picker/month-picker';
 export * from './lib/date-pill/date-pill';
 export * from './lib/date-row/date-row';
@@ -10,12 +9,10 @@ export * from './lib/tab-bar/tab-bar';
 export * from './lib/text-field/text-field';
 export * from './lib/chip/chip';
 export * from './lib/switch/switch';
-export * from './lib/badge/badge';
 export * from './lib/avatar/avatar';
 export * from './lib/avatar-group/avatar-group';
 export * from './lib/avatar-orbit/avatar-orbit';
 export * from './lib/person-tile/person-tile';
-export * from './lib/progress-view/progress-view';
 export * from './lib/skeleton/skeleton';
 export * from './lib/otp-field/otp-field';
 export * from './lib/detail-sheet/detail-sheet';

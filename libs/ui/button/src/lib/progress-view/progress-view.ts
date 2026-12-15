@@ -5,7 +5,7 @@ import {
   computed,
   input,
 } from '@angular/core';
-import type { UiControlSize } from '../button/button';
+import type { UiControlSize } from '@creativo/ui/environment';
 
 /**
  * ≙ SwiftUI `ProgressView()` / `ProgressView(value:)` — the indeterminate

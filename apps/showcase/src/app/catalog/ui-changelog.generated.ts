@@ -3,6 +3,118 @@
 import type { UiChange } from './ui-element-doc';
 
 export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
+  'libs/ui/button/src/lib/progress-view/progress-view.ts': [
+    {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
+    {
+      date: '2026-12-01',
+      subject:
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
+    },
+    {
+      date: '2026-11-26',
+      subject:
+        'feat(ui): an element index says which design-system element to use (#138)',
+    },
+    {
+      date: '2026-09-24',
+      subject:
+        "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
+    },
+    {
+      date: '2026-07-27',
+      subject:
+        'feat(ui): auth-flow DS pieces — phone field, date field, modal sheet, stepper, confetti',
+    },
+    {
+      date: '2026-07-23',
+      subject:
+        'feat(ui): SwiftUI 1:1 vocabulary + DS adoption across app pages and a spec-grade showcase',
+    },
+  ],
+  'libs/ui/button/src/lib/badge/badge.ts': [
+    {
+      date: '2026-12-14',
+      subject:
+        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
+    },
+    {
+      date: '2026-12-07',
+      subject:
+        'docs: design rulings move into the repo; springs leave the trial (#177)',
+    },
+    {
+      date: '2026-12-01',
+      subject:
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
+    },
+    {
+      date: '2026-11-26',
+      subject:
+        'feat(ui): an element index says which design-system element to use (#138)',
+    },
+    {
+      date: '2026-10-07',
+      subject:
+        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
+    },
+    {
+      date: '2026-08-25',
+      subject:
+        'feat(staff): the day agenda, rebuilt around the card and the week strip',
+    },
+    {
+      date: '2026-07-29',
+      subject: 'fix(ui): the prominent badge is actually round now',
+    },
+    {
+      date: '2026-07-29',
+      subject: 'feat(ui): badge prominence — ≙ SwiftUI .badgeProminence(_:)',
+    },
+  ],
+  'libs/ui/button/src/lib/button/button.ts': [
+    {
+      date: '2026-12-09',
+      subject:
+        'refactor(showcase): button, menu and modal-sheet pages are generated from docs beside the element (#185)',
+    },
+    {
+      date: '2026-12-07',
+      subject:
+        'docs: design rulings move into the repo; springs leave the trial (#177)',
+    },
+    {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
+    {
+      date: '2026-12-01',
+      subject:
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
+    },
+    {
+      date: '2026-11-26',
+      subject:
+        'fix(a11y): bar charts expose their bars, a scroll column scrolls from the keyboard, and a schedule day is named as a person says it (#144)',
+    },
+    {
+      date: '2026-11-26',
+      subject:
+        'feat(ui): an element index says which design-system element to use (#138)',
+    },
+    {
+      date: '2026-11-25',
+      subject:
+        "feat(staff): the shop's view is the chart button — «Анализи» opens with the decisions on top, and the schedule only counts them (#135)",
+    },
+    {
+      date: '2026-11-20',
+      subject:
+        'fix(a11y): controls are named by the words they print, and axe-core moves to 4.14 (#125)',
+    },
+  ],
   'libs/ui/controls/src/lib/ambient-video/ambient-video.ts': [
     {
       date: '2026-12-01',
@@ -105,6 +217,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/avatar-group/avatar-group.ts': [
     {
+      date: '2026-12-11',
+      subject:
+        'fix(ui): composite avatar-group discs over opaque ground (#207)',
+    },
+    {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
@@ -128,6 +245,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/controls/src/lib/choice-menu/choice-menu.ts': [
+    {
+      date: '2026-12-14',
+      subject:
+        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
+    },
     {
       date: '2026-12-01',
       subject:
@@ -162,11 +284,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-09',
       subject:
         'feat(analytics): page dots, larger pills, sectioned scope menu, list-fill cards',
-    },
-    {
-      date: '2026-11-09',
-      subject:
-        'feat(analytics): the scope pill leads with a disc, and several shops read «Всички салони»',
     },
   ],
   'libs/ui/controls/src/lib/choice-tiles/choice-tiles.ts': [
@@ -356,6 +473,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/map/map.ts': [
     {
+      date: '2026-12-10',
+      subject:
+        'refactor(features): retire remaining .component filenames across 3 libraries (#198)',
+    },
+    {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
     },
@@ -388,11 +510,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(ui): the icon and logo registry — inline SVG from a pinned Material revision, a manifest seam, lint guards; the ligature font is gone',
     },
-    {
-      date: '2026-09-24',
-      subject:
-        "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
-    },
   ],
   'libs/ui/controls/src/lib/media-card/media-card.ts': [
     {
@@ -418,6 +535,21 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/modal-sheet/modal-sheet.ts': [
     {
+      date: '2026-12-09',
+      subject:
+        'refactor(showcase): button, menu and modal-sheet pages are generated from docs beside the element (#185)',
+    },
+    {
+      date: '2026-12-09',
+      subject:
+        'refactor(workspace): apply P0 and P1 architecture review improvements (#180)',
+    },
+    {
+      date: '2026-12-07',
+      subject:
+        'docs: design rulings move into the repo; springs leave the trial (#177)',
+    },
+    {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
     },
@@ -440,20 +572,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-05',
       subject:
         "feat(search): the page's own bar on the floor, a card of keys on focus",
-    },
-    {
-      date: '2026-11-05',
-      subject:
-        'feat(search): full screen, grown from the bar; filters float over the field',
-    },
-    {
-      date: '2026-11-05',
-      subject: 'feat(search): search at the thumb, as iOS 26 Mail and Photos',
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
     },
   ],
   'libs/ui/controls/src/lib/month-picker/month-picker.ts': [
@@ -552,6 +670,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/phone-field/phone-field.ts': [
     {
+      date: '2026-12-07',
+      subject:
+        'docs: design rulings move into the repo; springs leave the trial (#177)',
+    },
+    {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
     },
@@ -585,11 +708,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'refactor(ui): UI residue cleanup — the visit shim, the kind unions, the stray classes, the ambient clock',
     },
-    {
-      date: '2026-10-22',
-      subject:
-        'feat(phase-4a): every consumer on ecs-core, the wire flipped, the rules tightened',
-    },
   ],
   'libs/ui/controls/src/lib/progress-ring/progress-ring.ts': [
     {
@@ -608,38 +726,16 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
         'feat(app): profile editing, resumable onboarding, ui-menu, one app scope',
     },
   ],
-  'libs/ui/controls/src/lib/progress-view/progress-view.ts': [
-    {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-09-24',
-      subject:
-        "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
-    },
-    {
-      date: '2026-07-27',
-      subject:
-        'feat(ui): auth-flow DS pieces — phone field, date field, modal sheet, stepper, confetti',
-    },
-    {
-      date: '2026-07-23',
-      subject:
-        'feat(ui): SwiftUI 1:1 vocabulary + DS adoption across app pages and a spec-grade showcase',
-    },
-  ],
   'libs/ui/controls/src/lib/rich-text-editor/rich-text-editor.ts': [
+    {
+      date: '2026-12-14',
+      subject:
+        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
+    },
+    {
+      date: '2026-12-08',
+      subject: 'fix: defects the rulings audit found (#178)',
+    },
     {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
@@ -701,6 +797,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/segmented-control/segmented-control.ts': [
     {
+      date: '2026-12-07',
+      subject:
+        'docs: design rulings move into the repo; springs leave the trial (#177)',
+    },
+    {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
     },
@@ -733,11 +834,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-26',
       subject:
         'fix(a11y): choice tiles answer Home and End and are one tab stop, from the keyboard model the segmented control has (#140)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
     },
   ],
   'libs/ui/controls/src/lib/skeleton/skeleton.ts': [
@@ -855,88 +951,12 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
         "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
     },
   ],
-  'libs/ui/controls/src/lib/badge/badge.ts': [
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
-    },
-    {
-      date: '2026-08-25',
-      subject:
-        'feat(staff): the day agenda, rebuilt around the card and the week strip',
-    },
-    {
-      date: '2026-07-29',
-      subject: 'fix(ui): the prominent badge is actually round now',
-    },
-    {
-      date: '2026-07-29',
-      subject: 'feat(ui): badge prominence — ≙ SwiftUI .badgeProminence(_:)',
-    },
-    {
-      date: '2026-07-27',
-      subject:
-        'feat(ui): auth-flow DS pieces — phone field, date field, modal sheet, stepper, confetti',
-    },
-    {
-      date: '2026-07-22',
-      subject:
-        'feat(ui): Phase 1 design system — tokens, modifiers, controls, showcase',
-    },
-  ],
-  'libs/ui/controls/src/lib/button/button.ts': [
-    {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'fix(a11y): bar charts expose their bars, a scroll column scrolls from the keyboard, and a schedule day is named as a person says it (#144)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-25',
-      subject:
-        "feat(staff): the shop's view is the chart button — «Анализи» opens with the decisions on top, and the schedule only counts them (#135)",
-    },
-    {
-      date: '2026-11-20',
-      subject:
-        'fix(a11y): controls are named by the words they print, and axe-core moves to 4.14 (#125)',
-    },
-    {
-      date: '2026-11-06',
-      subject:
-        "feat(ds): ui-button's dot badge; the schedule's filter says it is on with a dot",
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
-    },
-  ],
   'libs/ui/controls/src/lib/chip/chip.ts': [
+    {
+      date: '2026-12-11',
+      subject:
+        'fix(ui): composite avatar-group discs over opaque ground (#207)',
+    },
     {
       date: '2026-12-01',
       subject:
@@ -970,11 +990,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-09-24',
       subject:
         "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
-    },
-    {
-      date: '2026-08-05',
-      subject:
-        'feat(ui): a switch, a fluid month grid, and a scrolling run of months',
     },
   ],
   'libs/ui/controls/src/lib/person-tile/person-tile.ts': [
@@ -1019,6 +1034,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
         'feat(ui): a switch, a fluid month grid, and a scrolling run of months',
     },
   ],
+  'libs/ui/controls/src/lib/tab-bar/tab-bar.ts': [
+    {
+      date: '2026-12-15',
+      subject:
+        'fix(web): a failed read says so and retries, every time reads 24-hour, the tab bar joins the design system and glides, and the showcase runs on today (#217)',
+    },
+  ],
   'libs/ui/controls/src/lib/text-field/text-field.ts': [
     {
       date: '2026-12-06',
@@ -1046,6 +1068,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/layout/src/lib/divider/divider.ts': [
+    {
+      date: '2026-12-07',
+      subject:
+        'docs: design rulings move into the repo; springs leave the trial (#177)',
+    },
     {
       date: '2026-11-26',
       subject:
@@ -1374,6 +1401,16 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/card/card.ts': [
     {
+      date: '2026-12-14',
+      subject:
+        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
+    },
+    {
+      date: '2026-12-07',
+      subject:
+        'docs: design rulings move into the repo; springs leave the trial (#177)',
+    },
+    {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
     },
@@ -1401,16 +1438,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-07-27',
       subject:
         'feat(ui): auth-flow DS pieces — phone field, date field, modal sheet, stepper, confetti',
-    },
-    {
-      date: '2026-07-23',
-      subject:
-        'feat(ui): SwiftUI 1:1 vocabulary + DS adoption across app pages and a spec-grade showcase',
-    },
-    {
-      date: '2026-07-23',
-      subject:
-        'feat(ui): SwiftUI-parity primitive layer — icon registry, materials, sheet chrome, fixed icon ladder',
     },
   ],
   'libs/ui/patterns/src/lib/check-list/check-list.ts': [
@@ -1592,6 +1619,20 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/list-group/list-group.ts': [
     {
+      date: '2026-12-14',
+      subject:
+        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
+    },
+    {
+      date: '2026-12-08',
+      subject: 'fix: defects the rulings audit found (#178)',
+    },
+    {
+      date: '2026-12-07',
+      subject:
+        'docs: design rulings move into the repo; springs leave the trial (#177)',
+    },
+    {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
     },
@@ -1615,22 +1656,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
     },
-    {
-      date: '2026-11-05',
-      subject: "feat(search): the card of keys is the ＋ menu's segmented list",
-    },
-    {
-      date: '2026-09-24',
-      subject:
-        "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
-    },
-    {
-      date: '2026-08-05',
-      subject:
-        'feat(ui): a switch, a fluid month grid, and a scrolling run of months',
-    },
   ],
   'libs/ui/patterns/src/lib/list-row/list-row.ts': [
+    {
+      date: '2026-12-14',
+      subject:
+        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
+    },
     {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
@@ -1664,11 +1696,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-07',
       subject:
         "test(ui): record the person tile's check and the row's trailing glyph rung",
-    },
-    {
-      date: '2026-11-06',
-      subject:
-        "fix(ui): a row's trailing mark takes the 20 rung its leading glyph does",
     },
   ],
   'libs/ui/patterns/src/lib/mark-scale/mark-scale.ts': [
@@ -1723,6 +1750,16 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/menu/menu.ts': [
     {
+      date: '2026-12-14',
+      subject:
+        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
+    },
+    {
+      date: '2026-12-09',
+      subject:
+        'refactor(showcase): button, menu and modal-sheet pages are generated from docs beside the element (#185)',
+    },
+    {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
     },
@@ -1749,16 +1786,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-11-05',
       subject: "feat(search): the card of keys is the ＋ menu's segmented list",
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
-    },
-    {
-      date: '2026-09-24',
-      subject:
-        "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
     },
   ],
   'libs/ui/patterns/src/lib/metric/metric.ts': [
@@ -2056,6 +2083,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/sheet-action-bar/sheet-action-bar.ts': [
     {
+      date: '2026-12-09',
+      subject:
+        'refactor(showcase): button, menu and modal-sheet pages are generated from docs beside the element (#185)',
+    },
+    {
       date: '2026-12-01',
       subject:
         "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
@@ -2090,13 +2122,18 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(app): profile editing, resumable onboarding, ui-menu, one app scope',
     },
-    {
-      date: '2026-07-27',
-      subject:
-        'feat(ui): auth-flow DS pieces — phone field, date field, modal sheet, stepper, confetti',
-    },
   ],
   'libs/ui/patterns/src/lib/sheet-header/sheet-header.ts': [
+    {
+      date: '2026-12-10',
+      subject:
+        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
+    },
+    {
+      date: '2026-12-09',
+      subject:
+        'refactor(showcase): button, menu and modal-sheet pages are generated from docs beside the element (#185)',
+    },
     {
       date: '2026-11-26',
       subject:
@@ -2127,16 +2164,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(ui): fields with units, choice menus with details, menus in the top layer, tabular figures',
     },
-    {
-      date: '2026-07-28',
-      subject:
-        'feat(app): profile editing, resumable onboarding, ui-menu, one app scope',
-    },
-    {
-      date: '2026-07-27',
-      subject:
-        'feat(ui): auth-flow DS pieces — phone field, date field, modal sheet, stepper, confetti',
-    },
   ],
   'libs/ui/patterns/src/lib/sheet-headline/sheet-headline.ts': [
     {
@@ -2160,6 +2187,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/patterns/src/lib/status-indicator/status-indicator.ts': [
+    {
+      date: '2026-12-14',
+      subject:
+        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
+    },
     {
       date: '2026-11-26',
       subject:
@@ -2233,6 +2265,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/toast/toast.ts': [
     {
+      date: '2026-12-07',
+      subject:
+        'docs: design rulings move into the repo; springs leave the trial (#177)',
+    },
+    {
       date: '2026-12-01',
       subject:
         "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
@@ -2266,11 +2303,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-09-24',
       subject:
         'feat(ui): the icon and logo registry — inline SVG from a pinned Material revision, a manifest seam, lint guards; the ligature font is gone',
-    },
-    {
-      date: '2026-09-24',
-      subject:
-        "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
     },
   ],
   'libs/ui/patterns/src/lib/coupon-card/coupon-card.ts': [
@@ -2306,6 +2338,21 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/modifiers/src/lib/font.directive.ts': [
     {
+      date: '2026-12-14',
+      subject:
+        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
+    },
+    {
+      date: '2026-12-10',
+      subject:
+        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
+    },
+    {
+      date: '2026-12-07',
+      subject:
+        'docs: design rulings move into the repo; springs leave the trial (#177)',
+    },
+    {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
@@ -2329,24 +2376,25 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-05',
       subject:
         'fix(ds): the search capsule frosts in a bar and drops its hairline',
-    },
-    {
-      date: '2026-11-05',
-      subject:
-        "feat(ds): a bar lends its controls a backdrop; the search's filters wrap",
-    },
-    {
-      date: '2026-10-24',
-      subject: 'refactor: pass B — dead code, old-style leftovers, stale docs',
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
     },
   ],
   'libs/ui/modifiers/src/lib/foreground.directive.ts': [
     {
+      date: '2026-12-14',
+      subject:
+        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
+    },
+    {
+      date: '2026-12-10',
+      subject:
+        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
+    },
+    {
+      date: '2026-12-07',
+      subject:
+        'docs: design rulings move into the repo; springs leave the trial (#177)',
+    },
+    {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
@@ -2370,24 +2418,25 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-05',
       subject:
         'fix(ds): the search capsule frosts in a bar and drops its hairline',
-    },
-    {
-      date: '2026-11-05',
-      subject:
-        "feat(ds): a bar lends its controls a backdrop; the search's filters wrap",
-    },
-    {
-      date: '2026-10-24',
-      subject: 'refactor: pass B — dead code, old-style leftovers, stale docs',
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
     },
   ],
   'libs/ui/modifiers/src/lib/frame.directive.ts': [
     {
+      date: '2026-12-14',
+      subject:
+        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
+    },
+    {
+      date: '2026-12-10',
+      subject:
+        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
+    },
+    {
+      date: '2026-12-07',
+      subject:
+        'docs: design rulings move into the repo; springs leave the trial (#177)',
+    },
+    {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
@@ -2411,24 +2460,25 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-05',
       subject:
         'fix(ds): the search capsule frosts in a bar and drops its hairline',
-    },
-    {
-      date: '2026-11-05',
-      subject:
-        "feat(ds): a bar lends its controls a backdrop; the search's filters wrap",
-    },
-    {
-      date: '2026-10-24',
-      subject: 'refactor: pass B — dead code, old-style leftovers, stale docs',
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
     },
   ],
   'libs/ui/modifiers/src/lib/interactive.directive.ts': [
     {
+      date: '2026-12-14',
+      subject:
+        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
+    },
+    {
+      date: '2026-12-10',
+      subject:
+        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
+    },
+    {
+      date: '2026-12-07',
+      subject:
+        'docs: design rulings move into the repo; springs leave the trial (#177)',
+    },
+    {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
@@ -2452,24 +2502,25 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-05',
       subject:
         'fix(ds): the search capsule frosts in a bar and drops its hairline',
-    },
-    {
-      date: '2026-11-05',
-      subject:
-        "feat(ds): a bar lends its controls a backdrop; the search's filters wrap",
-    },
-    {
-      date: '2026-10-24',
-      subject: 'refactor: pass B — dead code, old-style leftovers, stale docs',
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
     },
   ],
   'libs/ui/modifiers/src/lib/link.directive.ts': [
     {
+      date: '2026-12-14',
+      subject:
+        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
+    },
+    {
+      date: '2026-12-10',
+      subject:
+        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
+    },
+    {
+      date: '2026-12-07',
+      subject:
+        'docs: design rulings move into the repo; springs leave the trial (#177)',
+    },
+    {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
@@ -2493,24 +2544,25 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-05',
       subject:
         'fix(ds): the search capsule frosts in a bar and drops its hairline',
-    },
-    {
-      date: '2026-11-05',
-      subject:
-        "feat(ds): a bar lends its controls a backdrop; the search's filters wrap",
-    },
-    {
-      date: '2026-10-24',
-      subject: 'refactor: pass B — dead code, old-style leftovers, stale docs',
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
     },
   ],
   'libs/ui/modifiers/src/lib/material.directive.ts': [
     {
+      date: '2026-12-14',
+      subject:
+        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
+    },
+    {
+      date: '2026-12-10',
+      subject:
+        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
+    },
+    {
+      date: '2026-12-07',
+      subject:
+        'docs: design rulings move into the repo; springs leave the trial (#177)',
+    },
+    {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
@@ -2534,24 +2586,25 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-05',
       subject:
         'fix(ds): the search capsule frosts in a bar and drops its hairline',
-    },
-    {
-      date: '2026-11-05',
-      subject:
-        "feat(ds): a bar lends its controls a backdrop; the search's filters wrap",
-    },
-    {
-      date: '2026-10-24',
-      subject: 'refactor: pass B — dead code, old-style leftovers, stale docs',
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
     },
   ],
   'libs/ui/modifiers/src/lib/multiline-text-alignment.directive.ts': [
     {
+      date: '2026-12-14',
+      subject:
+        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
+    },
+    {
+      date: '2026-12-10',
+      subject:
+        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
+    },
+    {
+      date: '2026-12-07',
+      subject:
+        'docs: design rulings move into the repo; springs leave the trial (#177)',
+    },
+    {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
@@ -2575,24 +2628,25 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-05',
       subject:
         'fix(ds): the search capsule frosts in a bar and drops its hairline',
-    },
-    {
-      date: '2026-11-05',
-      subject:
-        "feat(ds): a bar lends its controls a backdrop; the search's filters wrap",
-    },
-    {
-      date: '2026-10-24',
-      subject: 'refactor: pass B — dead code, old-style leftovers, stale docs',
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
     },
   ],
   'libs/ui/modifiers/src/lib/overlay.directive.ts': [
     {
+      date: '2026-12-14',
+      subject:
+        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
+    },
+    {
+      date: '2026-12-10',
+      subject:
+        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
+    },
+    {
+      date: '2026-12-07',
+      subject:
+        'docs: design rulings move into the repo; springs leave the trial (#177)',
+    },
+    {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
@@ -2616,24 +2670,25 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-05',
       subject:
         'fix(ds): the search capsule frosts in a bar and drops its hairline',
-    },
-    {
-      date: '2026-11-05',
-      subject:
-        "feat(ds): a bar lends its controls a backdrop; the search's filters wrap",
-    },
-    {
-      date: '2026-10-24',
-      subject: 'refactor: pass B — dead code, old-style leftovers, stale docs',
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
     },
   ],
   'libs/ui/modifiers/src/lib/padding.directive.ts': [
     {
+      date: '2026-12-14',
+      subject:
+        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
+    },
+    {
+      date: '2026-12-10',
+      subject:
+        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
+    },
+    {
+      date: '2026-12-07',
+      subject:
+        'docs: design rulings move into the repo; springs leave the trial (#177)',
+    },
+    {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
@@ -2657,24 +2712,25 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-05',
       subject:
         'fix(ds): the search capsule frosts in a bar and drops its hairline',
-    },
-    {
-      date: '2026-11-05',
-      subject:
-        "feat(ds): a bar lends its controls a backdrop; the search's filters wrap",
-    },
-    {
-      date: '2026-10-24',
-      subject: 'refactor: pass B — dead code, old-style leftovers, stale docs',
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
     },
   ],
   'libs/ui/modifiers/src/lib/radius.directive.ts': [
     {
+      date: '2026-12-14',
+      subject:
+        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
+    },
+    {
+      date: '2026-12-10',
+      subject:
+        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
+    },
+    {
+      date: '2026-12-07',
+      subject:
+        'docs: design rulings move into the repo; springs leave the trial (#177)',
+    },
+    {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
@@ -2698,24 +2754,25 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-05',
       subject:
         'fix(ds): the search capsule frosts in a bar and drops its hairline',
-    },
-    {
-      date: '2026-11-05',
-      subject:
-        "feat(ds): a bar lends its controls a backdrop; the search's filters wrap",
-    },
-    {
-      date: '2026-10-24',
-      subject: 'refactor: pass B — dead code, old-style leftovers, stale docs',
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
     },
   ],
   'libs/ui/modifiers/src/lib/reorder.directive.ts': [
     {
+      date: '2026-12-14',
+      subject:
+        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
+    },
+    {
+      date: '2026-12-10',
+      subject:
+        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
+    },
+    {
+      date: '2026-12-07',
+      subject:
+        'docs: design rulings move into the repo; springs leave the trial (#177)',
+    },
+    {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
@@ -2739,24 +2796,25 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-05',
       subject:
         'fix(ds): the search capsule frosts in a bar and drops its hairline',
-    },
-    {
-      date: '2026-11-05',
-      subject:
-        "feat(ds): a bar lends its controls a backdrop; the search's filters wrap",
-    },
-    {
-      date: '2026-10-24',
-      subject: 'refactor: pass B — dead code, old-style leftovers, stale docs',
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
     },
   ],
   'libs/ui/modifiers/src/lib/reveal.directive.ts': [
     {
+      date: '2026-12-14',
+      subject:
+        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
+    },
+    {
+      date: '2026-12-10',
+      subject:
+        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
+    },
+    {
+      date: '2026-12-07',
+      subject:
+        'docs: design rulings move into the repo; springs leave the trial (#177)',
+    },
+    {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
@@ -2780,24 +2838,25 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-05',
       subject:
         'fix(ds): the search capsule frosts in a bar and drops its hairline',
-    },
-    {
-      date: '2026-11-05',
-      subject:
-        "feat(ds): a bar lends its controls a backdrop; the search's filters wrap",
-    },
-    {
-      date: '2026-10-24',
-      subject: 'refactor: pass B — dead code, old-style leftovers, stale docs',
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
     },
   ],
   'libs/ui/modifiers/src/lib/text.directive.ts': [
     {
+      date: '2026-12-14',
+      subject:
+        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
+    },
+    {
+      date: '2026-12-10',
+      subject:
+        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
+    },
+    {
+      date: '2026-12-07',
+      subject:
+        'docs: design rulings move into the repo; springs leave the trial (#177)',
+    },
+    {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
@@ -2821,24 +2880,25 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-05',
       subject:
         'fix(ds): the search capsule frosts in a bar and drops its hairline',
-    },
-    {
-      date: '2026-11-05',
-      subject:
-        "feat(ds): a bar lends its controls a backdrop; the search's filters wrap",
-    },
-    {
-      date: '2026-10-24',
-      subject: 'refactor: pass B — dead code, old-style leftovers, stale docs',
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
     },
   ],
   'libs/ui/modifiers/src/lib/visually-hidden.directive.ts': [
     {
+      date: '2026-12-14',
+      subject:
+        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
+    },
+    {
+      date: '2026-12-10',
+      subject:
+        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
+    },
+    {
+      date: '2026-12-07',
+      subject:
+        'docs: design rulings move into the repo; springs leave the trial (#177)',
+    },
+    {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
@@ -2862,24 +2922,25 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-05',
       subject:
         'fix(ds): the search capsule frosts in a bar and drops its hairline',
-    },
-    {
-      date: '2026-11-05',
-      subject:
-        "feat(ds): a bar lends its controls a backdrop; the search's filters wrap",
-    },
-    {
-      date: '2026-10-24',
-      subject: 'refactor: pass B — dead code, old-style leftovers, stale docs',
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
     },
   ],
   'libs/ui/modifiers/src/lib/weight.directive.ts': [
     {
+      date: '2026-12-14',
+      subject:
+        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
+    },
+    {
+      date: '2026-12-10',
+      subject:
+        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
+    },
+    {
+      date: '2026-12-07',
+      subject:
+        'docs: design rulings move into the repo; springs leave the trial (#177)',
+    },
+    {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
@@ -2904,22 +2965,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'fix(ds): the search capsule frosts in a bar and drops its hairline',
     },
-    {
-      date: '2026-11-05',
-      subject:
-        "feat(ds): a bar lends its controls a backdrop; the search's filters wrap",
-    },
-    {
-      date: '2026-10-24',
-      subject: 'refactor: pass B — dead code, old-style leftovers, stale docs',
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
-    },
   ],
   'libs/ui/charts/src/lib/bar-chart/bar-chart.ts': [
+    {
+      date: '2026-12-10',
+      subject:
+        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
+    },
     {
       date: '2026-12-01',
       subject:
@@ -2953,11 +3005,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-09',
       subject:
         "fix(analytics): bars in their member's colour, no dot for nothing, «МАКС» whole",
-    },
-    {
-      date: '2026-11-09',
-      subject:
-        'feat(analytics): the read path — stored days, YEAR, CUSTOM (v2 PR 4b)',
     },
   ],
   'libs/ui/charts/src/lib/heatmap/heatmap.ts': [
@@ -3106,6 +3153,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/icons/src/lib/icon/icon.ts': [
+    {
+      date: '2026-12-07',
+      subject:
+        'docs: design rulings move into the repo; springs leave the trial (#177)',
+    },
     {
       date: '2026-11-26',
       subject:

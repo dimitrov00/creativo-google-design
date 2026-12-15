@@ -85,6 +85,7 @@ export const CHANGELOG_DEPTH = 8;
 
 /** The sub-libraries of `libs/ui` that export elements, in reading order. */
 export const LIBRARIES = [
+  'button',
   'controls',
   'layout',
   'patterns',

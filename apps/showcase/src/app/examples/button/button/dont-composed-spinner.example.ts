@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { UiButton, UiProgressView } from '@creativo/ui/controls';
+import { UiButton, UiProgressView } from '@creativo/ui/button';
 
 @Component({
   selector: 'sc-ex-button-dont-composed-spinner',

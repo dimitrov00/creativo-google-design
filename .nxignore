@@ -35,8 +35,10 @@ libs/features/staff/analytics/src/package.json
 libs/features/staff/client-card/src/package.json
 libs/features/staff/dashboard/src/package.json
 libs/shared/view-state/src/package.json
+libs/ui/button/src/package.json
 libs/ui/charts/src/package.json
 libs/ui/controls/src/package.json
+libs/ui/environment/src/package.json
 libs/ui/icons/src/package.json
 libs/ui/layout/src/package.json
 libs/ui/modifiers/src/package.json

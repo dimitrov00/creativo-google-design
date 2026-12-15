@@ -35,7 +35,7 @@ screen cannot settle the product's information architecture.
 | Input modality and accessibility preferences       | CSS preferences and behavior where needed          |
 
 Existing mechanisms already cover much of this:
-[button](../../../../libs/ui/controls/src/lib/button/button.ts) has independent
+[button](../../../../libs/ui/button/src/lib/button/button.ts) has independent
 style/role/size axes;
 [sheet-header](../../../../libs/ui/patterns/src/lib/sheet-header/sheet-header.css)
 and [modifiers](../../../../libs/ui/modifiers/modifiers.css) provide control

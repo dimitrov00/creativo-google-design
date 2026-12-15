@@ -12,7 +12,8 @@ import {
   CatalogWording,
 } from '@creativo/features/shared/catalog';
 import { ThemeService } from '@creativo/features/shared/shell';
-import { UiButton, UiMap, type UiMapPin } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
+import { UiMap, type UiMapPin } from '@creativo/ui/controls';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {

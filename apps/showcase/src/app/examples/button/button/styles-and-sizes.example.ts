@@ -1,10 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import type {
-  UiButtonRole,
-  UiButtonStyle,
-  UiControlSize,
-} from '@creativo/ui/controls';
-import { UiButton } from '@creativo/ui/controls';
+import { type UiButtonRole, UiButton } from '@creativo/ui/button';
+import type { UiButtonStyle, UiControlSize } from '@creativo/ui/environment';
 import { UiStack } from '@creativo/ui/layout';
 import { ScFigure, ScFigures } from '@showcase/shared/figure';
 

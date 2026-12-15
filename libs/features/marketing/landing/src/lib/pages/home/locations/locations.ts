@@ -14,7 +14,8 @@ import {
   signal,
 } from '@angular/core';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { MapLibreLoader, UiButton, UiModalSheet } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
+import { MapLibreLoader, UiModalSheet } from '@creativo/ui/controls';
 import { UI_ICON_OVERRIDES, UiIcon, UiIconRegistry } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {

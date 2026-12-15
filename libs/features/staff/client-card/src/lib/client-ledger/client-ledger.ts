@@ -5,7 +5,8 @@ import {
   input,
 } from '@angular/core';
 import { JournalFeed } from '@core/components';
-import { UiButton, UiChip, UiSkeleton } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
+import { UiChip, UiSkeleton } from '@creativo/ui/controls';
 import {
   UI_SHEET_HEADLINE,
   UiEmptyState,

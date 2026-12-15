@@ -49,11 +49,9 @@ import {
   formatWallClock,
   formatWeekdayLabels,
 } from '@creativo/ui/wall-clock';
+import { UiBadge, UiBadgeTone, UiButton } from '@creativo/ui/button';
 import {
   UiAvatar,
-  UiBadge,
-  UiBadgeTone,
-  UiButton,
   UiModalSheet,
   UiTextField,
   UiSegmentedControl,

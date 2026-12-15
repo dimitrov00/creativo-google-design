@@ -13,7 +13,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import type { UiControlSize } from '../button/button';
+import type { UiControlSize } from '@creativo/ui/environment';
 
 export type UiDateFieldSegment = 'day' | 'month' | 'year';
 

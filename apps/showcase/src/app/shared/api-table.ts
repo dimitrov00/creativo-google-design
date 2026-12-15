@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { UiBadge } from '@creativo/ui/controls';
+import { UiBadge } from '@creativo/ui/button';
 import { UiTextDirective } from '@creativo/ui/modifiers';
 import { ApiKind, type UiElementApi } from '@showcase/catalog/ui-element-doc';
 import { ScInline } from './inline';
