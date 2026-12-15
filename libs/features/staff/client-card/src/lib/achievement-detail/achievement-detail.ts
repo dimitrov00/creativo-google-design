@@ -14,11 +14,10 @@ import {
   VisitRow,
   rhythmRuleWords,
 } from '@creativo/features/shared/visits';
+import { UiBadge, UiButton } from '@creativo/ui/button';
 import {
   UiAvatar,
   UiAvatarGroup,
-  UiBadge,
-  UiButton,
   UiMediaCard,
   UiSkeleton,
 } from '@creativo/ui/controls';

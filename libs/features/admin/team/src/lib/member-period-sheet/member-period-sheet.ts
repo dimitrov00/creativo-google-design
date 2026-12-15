@@ -15,7 +15,8 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import type { Barber } from '@core/entities';
 import { LocalDate } from '@core/primitives';
 import { EmploymentSystem, TeamSystem } from '@core/systems';
-import { UiButton, UiDateRow, UiModalSheet } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
+import { UiDateRow, UiModalSheet } from '@creativo/ui/controls';
 import {
   UiForegroundStyleDirective,
   UiTextDirective,

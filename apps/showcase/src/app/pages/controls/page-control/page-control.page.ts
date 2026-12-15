@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { UiButton, UiPageControl } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
+import { UiPageControl } from '@creativo/ui/controls';
 import { UiScrollRow, UiStack } from '@creativo/ui/layout';
 import { UiTextDirective } from '@creativo/ui/modifiers';
 import { UiCard } from '@creativo/ui/patterns';

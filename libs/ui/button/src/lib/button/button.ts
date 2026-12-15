@@ -7,25 +7,15 @@ import {
   inject,
   input,
 } from '@angular/core';
+import type {
+  UiButtonStyle,
+  UiButtonTint,
+  UiControlSize,
+} from '@creativo/ui/environment';
 import { UiPaddingDirective } from '@creativo/ui/modifiers';
 import { UiBadge } from '../badge/badge';
 import { UiProgressView } from '../progress-view/progress-view';
 
-/**
- * ≙ SwiftUI `.buttonStyle(_:)` — the exact SwiftUI vocabulary:
- * `borderedProminent` (filled primary), `bordered` (the soft tinted fill —
- * what iOS renders for `.bordered`), `plain` (quiet label), `glass`
- * (the translucent chrome for icon buttons on bars; its hover and press
- * tint mixes into the material. With `uiOnMedia` it is the white glass film
- * that a small icon button keeps over a photo or a video. That film is the
- * ruled exception to "solid over photos and maps", which governs surfaces
- * (owner, 2026-12-03)). `strokedBorder` is the one house extension (SwiftUI
- * has no outline style; named from `Shape.strokeBorder`). `strokedBorder`'s
- * outline is clearly visible: `currentColor` at 28%, never the separator
- * hairline.
- */
-export type UiButtonStyle =
-  'borderedProminent' | 'bordered' | 'strokedBorder' | 'plain' | 'glass';
 /**
  * ≙ SwiftUI `ButtonRole` — recolors any style, exactly like `Button(role:)`.
  *
@@ -36,11 +26,6 @@ export type UiButtonStyle =
  * LABEL ("Replace"), which is the rule about never relying on colour alone.
  */
 export type UiButtonRole = 'destructive';
-/** ≙ SwiftUI `.tint(_:)` — `neutral` renders the gray `.bordered` chip
- *  (utility toggles, sheet chrome) instead of the accent-tinted fill. */
-export type UiButtonTint = 'neutral';
-/** ≙ SwiftUI `.controlSize(_:)` — small(36) · regular(44) · large(52); avatar adds extraLarge. */
-export type UiControlSize = 'small' | 'regular' | 'large';
 /**
  * ≙ SwiftUI `.buttonBorderShape(_:)`.
  *

@@ -22,7 +22,8 @@ import {
   type BarberVm,
   TeamCatalogService,
 } from '@creativo/features/shared/catalog';
-import { UiAvatarOrbit, UiButton, UiModalSheet } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
+import { UiAvatarOrbit, UiModalSheet } from '@creativo/ui/controls';
 import { UiSpacer, UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,

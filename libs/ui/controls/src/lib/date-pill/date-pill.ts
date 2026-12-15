@@ -16,7 +16,7 @@ import type { LocalDate } from '@core/primitives';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiMenu, UiMenuTrigger } from '@creativo/ui/patterns';
 import { formatDayPill } from '@creativo/ui/wall-clock';
-import { UiButton } from '../button/button';
+import { UiButton } from '@creativo/ui/button';
 import {
   UiMonthPicker,
   type UiMonthPickerRelative,

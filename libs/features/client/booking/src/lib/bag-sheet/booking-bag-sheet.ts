@@ -28,10 +28,10 @@ import {
   CatalogWording,
   type ServiceVm,
 } from '@creativo/features/shared/catalog';
+import { UiButton } from '@creativo/ui/button';
 import {
   UiAsyncImage,
   UiAvatar,
-  UiButton,
   UiChoiceMenu,
   type UiChoiceOption,
   UiModalSheet,

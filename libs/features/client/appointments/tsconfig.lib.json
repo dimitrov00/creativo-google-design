@@ -69,6 +69,12 @@
     },
     {
       "path": "../../../infrastructure/port-tokens/tsconfig.lib.json"
+    },
+    {
+      "path": "../../../ui/button/tsconfig.lib.json"
+    },
+    {
+      "path": "../../../ui/environment/tsconfig.lib.json"
     }
   ]
 }

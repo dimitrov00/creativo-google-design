@@ -5,7 +5,8 @@ import {
   inject,
   input,
 } from '@angular/core';
-import { UiAvatar, UiBadge, UiButton, UiSkeleton } from '@creativo/ui/controls';
+import { UiBadge, UiButton } from '@creativo/ui/button';
+import { UiAvatar, UiSkeleton } from '@creativo/ui/controls';
 import {
   UI_SHEET_HEADLINE,
   UiCard,

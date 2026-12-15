@@ -9,7 +9,8 @@ import {
 import { TranslocoDirective } from '@jsverse/transloco';
 import { LoadState, PagingState } from '@creativo/shared/view-state';
 import { visitPerspectiveWords } from '@creativo/infrastructure/i18n';
-import { UiButton, UiSkeleton } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
+import { UiSkeleton } from '@creativo/ui/controls';
 import {
   UiEmptyState,
   UiListGroup,

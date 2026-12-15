@@ -51,11 +51,11 @@ import {
   formatWallClock,
   formatWeekdayLabels,
 } from '@creativo/ui/wall-clock';
+import { UiButton } from '@creativo/ui/button';
 import {
   UiChoiceMenu,
   type UiChoiceOption,
   UiAvatar,
-  UiButton,
   UiDatePill,
   UiSwitch,
   UiTimeField,

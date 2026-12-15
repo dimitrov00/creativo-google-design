@@ -360,7 +360,7 @@ describe('section-header.css · sheet headings', () => {
     expect(rungOf('small')).toBe(36);
     // …which is the small button's own height, so the action IS the row…
     const button = readFileSync(
-      resolve(__dirname, '../../../../controls/src/lib/button/button.css'),
+      resolve(__dirname, '../../../../button/src/lib/button/button.css'),
       'utf8',
     ).replace(/\s+/g, ' ');
     expect(button).toMatch(
@@ -425,7 +425,7 @@ describe('section-header.css · sheet headings', () => {
     // A label without a glyph keeps both paddings: nothing else is zeroed.
     expect(css.match(/padding-inline[a-z-]*\s*:\s*0\b/g)).toHaveLength(1);
     const button = readFileSync(
-      resolve(__dirname, '../../../../controls/src/lib/button/button.css'),
+      resolve(__dirname, '../../../../button/src/lib/button/button.css'),
       'utf8',
     ).replace(/\s+/g, ' ');
     expect(button).toMatch(
@@ -463,7 +463,7 @@ describe('section-header.css · sheet headings', () => {
     // beyond the size, so this header's rule, which says the same three
     // things from a stronger selector, is the one that holds here.
     const button = readFileSync(
-      resolve(__dirname, '../../../../controls/src/lib/button/button.css'),
+      resolve(__dirname, '../../../../button/src/lib/button/button.css'),
       'utf8',
     ).replace(/\/\*[\s\S]*?\*\//g, '');
     expect(button).toMatch(

@@ -6,7 +6,8 @@ import {
   signal,
 } from '@angular/core';
 import type { LocalDate } from '@core/primitives';
-import { UiButton, UiMonthPicker } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
+import { UiMonthPicker } from '@creativo/ui/controls';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import { UiMenu, UiMenuTrigger } from '@creativo/ui/patterns';

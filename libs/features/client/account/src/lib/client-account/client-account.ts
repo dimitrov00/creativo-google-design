@@ -65,7 +65,8 @@ import {
   visitLookupOf,
   visitWordsOf,
 } from '@creativo/features/shared/visits';
-import { UiButton, UiProgressRing, UiSkeleton } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
+import { UiProgressRing, UiSkeleton } from '@creativo/ui/controls';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiGrid, UiStack } from '@creativo/ui/layout';
 import {

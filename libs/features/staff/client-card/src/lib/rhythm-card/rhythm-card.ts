@@ -8,7 +8,7 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { UiBadge, UiButton } from '@creativo/ui/controls';
+import { UiBadge, UiButton } from '@creativo/ui/button';
 import { UiCard, UiStreakTrack } from '@creativo/ui/patterns';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiTextDirective } from '@creativo/ui/modifiers';

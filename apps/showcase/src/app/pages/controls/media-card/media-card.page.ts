@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { UiBadge, UiMediaCard } from '@creativo/ui/controls';
+import { UiBadge } from '@creativo/ui/button';
+import { UiMediaCard } from '@creativo/ui/controls';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiGrid, UiStack } from '@creativo/ui/layout';
 import {

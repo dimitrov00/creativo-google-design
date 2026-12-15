@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import type { UiControlSize } from '@creativo/ui/controls';
+import type { UiControlSize } from '@creativo/ui/environment';
 import { UiChip } from '@creativo/ui/controls';
 import { UiFlow, UiStack } from '@creativo/ui/layout';
 import { UiAvatar } from '@creativo/ui/controls';

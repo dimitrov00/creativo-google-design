@@ -7,7 +7,7 @@ import {
 import { Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { type BarberId, LocalDate } from '@core/primitives';
-import { UiButton } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
 
 /**
  * «ВИЖ ЗАПИСИТЕ» — the visits a last working day leaves behind, found by

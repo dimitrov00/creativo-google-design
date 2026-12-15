@@ -5,7 +5,7 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { UiButton } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
 import { UiIcon, type UiIconName } from '@creativo/ui/icons';
 import { UiFlow, UiStack } from '@creativo/ui/layout';
 import {

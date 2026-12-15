@@ -1,11 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import {
-  UiAvatar,
-  UiBadge,
-  UiButton,
-  UiModalSheet,
-} from '@creativo/ui/controls';
+import { UiBadge, UiButton } from '@creativo/ui/button';
+import { UiAvatar, UiModalSheet } from '@creativo/ui/controls';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {

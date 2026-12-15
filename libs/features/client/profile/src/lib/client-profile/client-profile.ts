@@ -36,9 +36,9 @@ import {
 } from '@creativo/features/shared/shell';
 import { CLOCK_PORTS } from '@creativo/infrastructure/port-tokens';
 import { translateCodedError } from '@creativo/infrastructure/i18n';
+import { UiButton } from '@creativo/ui/button';
 import {
   UiAvatar,
-  UiButton,
   UiDateField,
   type UiDateFieldBlurEvent,
   UiDateFieldFill,

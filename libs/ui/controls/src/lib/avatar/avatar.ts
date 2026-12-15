@@ -5,7 +5,7 @@ import {
   computed,
   input,
 } from '@angular/core';
-import type { UiControlSize } from '../button/button';
+import type { UiControlSize } from '@creativo/ui/environment';
 import { UiAsyncImage } from '../async-image/async-image';
 import { UiIcon } from '@creativo/ui/icons';
 import type { UiIconName } from '@creativo/ui/icons';

@@ -11,7 +11,8 @@ import {
   UiGauge,
 } from '@creativo/ui/patterns';
 import { UiIcon } from '@creativo/ui/icons';
-import { UiAvatar, UiButton, UiProgressRing } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
+import { UiAvatar, UiProgressRing } from '@creativo/ui/controls';
 import { UiFlow, UiGrid, UiStack } from '@creativo/ui/layout';
 import { UiFrameDirective, UiTextDirective } from '@creativo/ui/modifiers';
 import { ScDemo } from '@showcase/shared/demo';

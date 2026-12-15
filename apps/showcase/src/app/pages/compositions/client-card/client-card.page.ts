@@ -7,12 +7,8 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import {
-  UiAvatar,
-  UiBadge,
-  UiButton,
-  UiProgressRing,
-} from '@creativo/ui/controls';
+import { UiBadge, UiButton } from '@creativo/ui/button';
+import { UiAvatar, UiProgressRing } from '@creativo/ui/controls';
 import { UiIcon, UiLogo, type UiIconName } from '@creativo/ui/icons';
 import { UiGrid, UiStack } from '@creativo/ui/layout';
 import {

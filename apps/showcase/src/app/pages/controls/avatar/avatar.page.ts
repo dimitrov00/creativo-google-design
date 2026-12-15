@@ -1,9 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import type {
-  UiAvatarOrbitFace,
-  UiAvatarSize,
-  UiControlSize,
-} from '@creativo/ui/controls';
+import type { UiAvatarOrbitFace, UiAvatarSize } from '@creativo/ui/controls';
+import type { UiControlSize } from '@creativo/ui/environment';
 import {
   UiAvatar,
   UiAvatarGroup,

@@ -10,7 +10,8 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { UiButton, UiSkeleton } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
+import { UiSkeleton } from '@creativo/ui/controls';
 import {
   UI_SHEET_HEADLINE,
   UiCard,

@@ -5,7 +5,7 @@ import {
   UiGauge,
   UiMetric,
 } from '@creativo/ui/patterns';
-import { UiButton } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
 import { UiFlow, UiGrid, UiStack } from '@creativo/ui/layout';
 import { UiTextDirective } from '@creativo/ui/modifiers';
 import { ScDemo } from '@showcase/shared/demo';

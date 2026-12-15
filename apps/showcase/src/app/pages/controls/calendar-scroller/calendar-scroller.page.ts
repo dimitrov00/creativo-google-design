@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { LocalDate } from '@core/primitives';
 import { CalendarGridSystem } from '@core/systems';
-import { UiButton } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {

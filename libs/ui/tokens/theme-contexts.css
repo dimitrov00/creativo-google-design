@@ -1,0 +1,27 @@
+/* ════════════════════════════════════════════════════════════════
+   libs/ui/tokens/theme-contexts.css — how each context looks
+   The theme's second half (docs/designs/contextual-styling.md § 3.6):
+   which look an element takes in a context is its TypeScript table
+   (and an app's `provideUiLooks`); what that look measures and paints
+   there is the `--ui-*` knobs this one sheet sets on the element, keyed
+   on its own `data-ui-context`. Imported by both apps after the scheme
+   files; a brand's own context sheet, imported after this one, wins by
+   order.
+
+   Empty until an element reads its context (from contextual-styling
+   Phase 3, each phase moves its values here). Four rules for a block:
+   1. It sets knobs on the element that reads them, never on an
+      ancestor: one design-system element's class with
+      `[data-ui-context]`, optionally narrowed by that element's own look
+      attributes, with no combinator. (A knob set on a bar would reach
+      the buttons of a menu opened from it.)
+   2. Knobs only: the `--ui-*` knobs its element documents; no property,
+      and no `--sys-*` token re-pointed.
+   3. Tokens only: a `--sys-*` or `--control-*` token, a `color-mix()`
+      of them, or `0`, so light, dark, density and increased contrast
+      follow with no block per scheme.
+   4. In `sys-tokens`, after the scheme files: the element's own sheet
+      (`sys-components`) only reads the knobs.
+   ════════════════════════════════════════════════════════════════ */
+@layer sys-tokens {
+}

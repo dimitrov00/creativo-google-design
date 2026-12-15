@@ -51,7 +51,7 @@ import {
   CatalogWording,
 } from '@creativo/features/shared/catalog';
 import { NgTemplateOutlet } from '@angular/common';
-import { UiButton } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {

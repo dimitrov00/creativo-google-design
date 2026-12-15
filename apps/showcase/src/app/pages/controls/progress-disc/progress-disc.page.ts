@@ -1,6 +1,7 @@
 import { TitleCasePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { UiButton, UiOtpField } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
+import { UiOtpField } from '@creativo/ui/controls';
 import { UiIcon } from '@creativo/ui/icons';
 import {
   UiProgressDisc,

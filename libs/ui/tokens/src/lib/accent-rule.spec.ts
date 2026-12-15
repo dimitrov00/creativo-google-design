@@ -66,8 +66,8 @@ const FLOOR = 4.6;
 
 const at = (path: string): string => resolve(REPO_ROOT, path);
 
-const BUTTON = 'libs/ui/controls/src/lib/button/button.css';
-const BADGE = 'libs/ui/controls/src/lib/badge/badge.css';
+const BUTTON = 'libs/ui/button/src/lib/button/button.css';
+const BADGE = 'libs/ui/button/src/lib/badge/badge.css';
 const CHIP = 'libs/ui/controls/src/lib/chip/chip.css';
 const DATE_TILE = 'libs/ui/patterns/src/lib/date-tile/date-tile.css';
 const DATE_BADGE = 'libs/ui/patterns/src/lib/date-badge/date-badge.css';

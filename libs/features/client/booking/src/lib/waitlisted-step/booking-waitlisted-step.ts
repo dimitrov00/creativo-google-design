@@ -9,7 +9,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { DayWindows } from '@core/components';
 import { CatalogWording } from '@creativo/features/shared/catalog';
 import { ClockClosing, formatClock } from '@creativo/ui/wall-clock';
-import { UiButton } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiSpacer, UiStack } from '@creativo/ui/layout';
 import {

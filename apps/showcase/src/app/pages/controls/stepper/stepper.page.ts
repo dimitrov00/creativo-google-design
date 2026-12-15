@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { UiButton } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
 import { UiStack } from '@creativo/ui/layout';
 import { UiStepper } from '@creativo/ui/patterns';
 import { UiFrameDirective } from '@creativo/ui/modifiers';

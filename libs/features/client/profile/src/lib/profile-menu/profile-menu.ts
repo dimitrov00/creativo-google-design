@@ -18,7 +18,7 @@ import {
   menuRowsVm,
 } from '@creativo/features/shared/shell';
 import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/port-tokens';
-import { UiBadge, UiProgressView } from '@creativo/ui/controls';
+import { UiBadge, UiProgressView } from '@creativo/ui/button';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {

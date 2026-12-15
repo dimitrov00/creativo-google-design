@@ -31,12 +31,8 @@ import {
   UiRadar,
   UiRingChart,
 } from '@creativo/ui/charts';
-import {
-  UiButton,
-  UiChip,
-  UiSegmentedControl,
-  UiSkeleton,
-} from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
+import { UiChip, UiSegmentedControl, UiSkeleton } from '@creativo/ui/controls';
 import { UiIcon } from '@creativo/ui/icons';
 import {
   UiForegroundStyleDirective,

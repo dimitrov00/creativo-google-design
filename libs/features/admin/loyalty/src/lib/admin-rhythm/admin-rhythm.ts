@@ -52,9 +52,8 @@ import {
   type RhythmRuleUnits,
   rhythmRuleUnits,
 } from '@creativo/features/shared/visits';
+import { UiBadge, UiButton } from '@creativo/ui/button';
 import {
-  UiBadge,
-  UiButton,
   UiChoiceMenu,
   UiSkeleton,
   UiSlider,

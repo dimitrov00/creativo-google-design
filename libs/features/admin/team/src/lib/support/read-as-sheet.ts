@@ -10,7 +10,8 @@ import {
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import type { UserId } from '@core/primitives';
-import { UiButton, UiModalSheet, UiTextField } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
+import { UiModalSheet, UiTextField } from '@creativo/ui/controls';
 import {
   UiForegroundStyleDirective,
   UiTextDirective,

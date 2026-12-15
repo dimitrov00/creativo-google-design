@@ -1,16 +1,17 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { UiButton } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
 import { UiIcon } from '@creativo/ui/icons';
 
+/** The button the anatomy diagram numbers: a glyph, a label, the capsule. */
 @Component({
-  selector: 'sc-ex-button-usage',
+  selector: 'sc-ex-button-anatomy',
   imports: [UiButton, UiIcon],
   template: `
     <button uiButton uiButtonStyle="borderedProminent" type="button">
       <ui-icon uiName="appointment.book" />
-      <span>Book now</span>
+      <span class="button__label">Book now</span>
     </button>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ButtonUsageExample {}
+export class ButtonAnatomyExample {}

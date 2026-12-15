@@ -7,7 +7,7 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { UiButton } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiVisuallyHiddenDirective } from '@creativo/ui/modifiers';
 import { highlight } from './highlight';

@@ -256,8 +256,10 @@ verifier).
 | `i18n`                 | `libs/infrastructure/i18n`           | `scope:shared`, `type:infrastructure` |
 | `storage`              | `libs/infrastructure/storage`        | `scope:shared`, `type:infrastructure` |
 | `web-storage`          | `libs/infrastructure/web-storage`    | `scope:shared`, `type:infrastructure` |
+| `ui-button`            | `libs/ui/button`                     | `scope:shared`, `type:ui`             |
 | `charts`               | `libs/ui/charts`                     | `scope:shared`, `type:ui`             |
 | `controls`             | `libs/ui/controls`                   | `scope:shared`, `type:ui`             |
+| `ui-environment`       | `libs/ui/environment`                | `scope:shared`, `type:ui`             |
 | `icons`                | `libs/ui/icons`                      | `scope:shared`, `type:ui`             |
 | `layout`               | `libs/ui/layout`                     | `scope:shared`, `type:ui`             |
 | `modifiers`            | `libs/ui/modifiers`                  | `scope:shared`, `type:ui`             |
@@ -279,14 +281,18 @@ verifier).
 Read off every `project.json` (`git ls-files '**/project.json'`); check it at
 any time with `pnpm nx show projects` (52) and `pnpm nx graph`.
 
-Two of them exist for the UI residue cleanup
-(`docs/architecture/flips/ui-residue-cleanup.md` UR-2, UR-9) and carry a
-dependency budget stricter than their tag's row:
+Four of them carry a dependency budget stricter than their tag's row: two
+exist for the UI residue cleanup
+(`docs/architecture/flips/ui-residue-cleanup.md` UR-2, UR-9), two for
+contextual styling
+(`docs/architecture/decisions/2026-12-15-contextual-styling.md`):
 
-| Project         | May import                                   | Imported by                                    |
-| --------------- | -------------------------------------------- | ---------------------------------------------- |
-| `view-state`    | nothing — zero dependencies (`type:util`)    | every `type:feature`, `type:ui` and `type:app` |
-| `ui-wall-clock` | `@core/primitives` only (`type:ui` → domain) | every `type:feature`, `type:ui` and `type:app` |
+| Project          | May import                                                                       | Imported by                                                                      |
+| ---------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `view-state`     | nothing — zero dependencies (`type:util`)                                        | every `type:feature`, `type:ui` and `type:app`                                   |
+| `ui-wall-clock`  | `@core/primitives` only (`type:ui` → domain)                                     | every `type:feature`, `type:ui` and `type:app`                                   |
+| `ui-environment` | nothing — zero dependencies (its own `eslint.config.mjs` refuses any library)    | every `type:feature`, `type:ui` and `type:app`                                   |
+| `ui-button`      | `ui-environment`, `modifiers`, `icons`, `ui-docs` (never `controls`, `patterns`) | `controls`, `patterns`, every `type:feature` and `type:app`; re-exported by none |
 
 `view-state` (`@creativo/shared/view-state`) is the one read-state
 vocabulary — `LoadState`, `LoadSlice`, `PagingState`, `loadStateWords` — so
@@ -374,3 +380,16 @@ same `@import` position, so the web's built global stylesheet is
 byte-identical; the showcase loses only the two retired layers
 (`cr-tokens`, `cr-components`). No `depConstraints` row changed:
 `type:util` and `type:tokens` keep their other members.
+
+**2026-12-15 — contextual styling, Phase 1.** Two `type:ui` libraries
+joined the graph. `libs/ui/environment` (`ui-environment`,
+`@creativo/ui/environment`) is a leaf that imports nothing: the environment
+design-system containers provide and elements read, its modifiers, a
+theme's looks, and the vocabulary they carry (`UiControlSize`,
+`UiButtonStyle`, `UiButtonTint`, `UiLabelStyle`); its test support is the
+`@creativo/ui/environment/testing` entry, specs only. `libs/ui/button`
+(`ui-button`, `@creativo/ui/button`) holds `uiButton`, `uiBadge` and
+`ui-progress-view`, moved out of `libs/ui/controls` so that
+`libs/ui/patterns` can draw the one button; no library re-exports it. No
+`depConstraints` row changed. The design is
+`docs/designs/contextual-styling.md`.

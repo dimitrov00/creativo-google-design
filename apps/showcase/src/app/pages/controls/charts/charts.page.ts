@@ -20,11 +20,8 @@ import {
   type UiLineChartComparisonText,
   type UiRadarColumnLabels,
 } from '@creativo/ui/charts';
-import {
-  UiButton,
-  UiSegmentedControl,
-  type UiSegment,
-} from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
+import { UiSegmentedControl, type UiSegment } from '@creativo/ui/controls';
 import { UiCard } from '@creativo/ui/patterns';
 import { UiFlow, UiStack } from '@creativo/ui/layout';
 import { UiTextDirective } from '@creativo/ui/modifiers';

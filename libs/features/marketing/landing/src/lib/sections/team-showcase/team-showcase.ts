@@ -8,7 +8,8 @@ import {
   signal,
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { UiAvatar, UiButton } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
+import { UiAvatar } from '@creativo/ui/controls';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiGrid, UiSpacer, UiStack } from '@creativo/ui/layout';
 import {

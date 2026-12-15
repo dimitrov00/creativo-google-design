@@ -5,7 +5,8 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { UiAsyncImage, UiButton } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
+import { UiAsyncImage } from '@creativo/ui/controls';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {

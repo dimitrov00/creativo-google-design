@@ -7,7 +7,7 @@ import {
 import { RouterLink, type UrlTree } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { HomeLandingService } from '@creativo/features/client/account-state';
-import { UiButton } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
 import { UiSpacer, UiStack } from '@creativo/ui/layout';
 import {
   UiFrameDirective,

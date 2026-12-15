@@ -11,7 +11,8 @@ import {
   viewChild,
 } from '@angular/core';
 import type { CouponGrantId } from '@core/primitives';
-import { UiAvatar, UiBadge, UiButton, UiSkeleton } from '@creativo/ui/controls';
+import { UiBadge, UiButton } from '@creativo/ui/button';
+import { UiAvatar, UiSkeleton } from '@creativo/ui/controls';
 import {
   UiCard,
   UiEmptyState,

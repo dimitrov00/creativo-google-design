@@ -26,7 +26,7 @@ import {
   type UiCalendarGridSize,
   UiDateBadge,
 } from '@creativo/ui/patterns';
-import { UiButton } from '../button/button';
+import { UiButton } from '@creativo/ui/button';
 import { UiChip } from '../chip/chip';
 import { UiIcon } from '@creativo/ui/icons';
 

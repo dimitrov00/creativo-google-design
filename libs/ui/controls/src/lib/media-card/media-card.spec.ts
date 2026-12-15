@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { UiBadge } from '../badge/badge';
+import { UiBadge } from '@creativo/ui/button';
 import { UiMediaCard } from './media-card';
 
 @Component({

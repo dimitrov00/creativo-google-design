@@ -31,12 +31,8 @@ import { Principal } from '@core/components';
 import type { Appointment } from '@core/entities';
 import type { LocationId } from '@core/primitives';
 import { VisitListSystem } from '@core/systems';
-import {
-  UiAvatar,
-  UiBadge,
-  UiButton,
-  UiProgressView,
-} from '@creativo/ui/controls';
+import { UiBadge, UiButton, UiProgressView } from '@creativo/ui/button';
+import { UiAvatar } from '@creativo/ui/controls';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiSheetBehavior, UiSpacer, UiStack } from '@creativo/ui/layout';
 import {

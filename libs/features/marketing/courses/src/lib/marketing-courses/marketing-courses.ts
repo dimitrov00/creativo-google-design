@@ -22,13 +22,8 @@ import {
   SiteFooterComponent,
   SiteHeaderComponent,
 } from '@creativo/features/shared/shell';
-import {
-  UiBadge,
-  UiBadgeTone,
-  UiButton,
-  UiChip,
-  UiSkeleton,
-} from '@creativo/ui/controls';
+import { UiBadge, UiBadgeTone, UiButton } from '@creativo/ui/button';
+import { UiChip, UiSkeleton } from '@creativo/ui/controls';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {

@@ -13,8 +13,8 @@ import {
 import { UiIcon } from '@creativo/ui/icons';
 import type { UiIconName } from '@creativo/ui/icons';
 import { UiAvatar } from '../avatar/avatar';
-import { UiButton, type UiControlSize } from '../button/button';
-import { UiProgressView } from '../progress-view/progress-view';
+import { UiButton, UiProgressView } from '@creativo/ui/button';
+import type { UiControlSize } from '@creativo/ui/environment';
 import { UiTextField } from '../text-field/text-field';
 
 /** A face a token leads its value with — a barber's portrait, or their monogram. */

@@ -13,7 +13,7 @@ import {
   UiGauge,
   UiMedal,
 } from '@creativo/ui/patterns';
-import { UiBadge, UiButton } from '@creativo/ui/controls';
+import { UiBadge, UiButton } from '@creativo/ui/button';
 import { UiFlow, UiGrid, UiStack } from '@creativo/ui/layout';
 import { UiFrameDirective, UiTextDirective } from '@creativo/ui/modifiers';
 import { ScDemo } from '@showcase/shared/demo';

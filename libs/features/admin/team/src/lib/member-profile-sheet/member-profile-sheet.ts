@@ -14,7 +14,8 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import type { AuthoredText, LocalizedText } from '@core/components';
 import type { Barber } from '@core/entities';
 import { type BarberProfileInput, TeamSystem } from '@core/systems';
-import { UiButton, UiModalSheet, UiTextField } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
+import { UiModalSheet, UiTextField } from '@creativo/ui/controls';
 import {
   UiForegroundStyleDirective,
   UiTextDirective,

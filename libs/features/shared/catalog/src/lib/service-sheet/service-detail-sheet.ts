@@ -15,12 +15,8 @@ import { CompositionKind, Money } from '@core/components';
 import type { Service } from '@core/entities';
 import type { DurationMinutes, MinuteCount } from '@core/primitives';
 import { CatalogPricingSystem } from '@core/systems';
-import {
-  UiAvatar,
-  UiBadge,
-  UiButton,
-  UiDetailSheet,
-} from '@creativo/ui/controls';
+import { UiBadge, UiButton } from '@creativo/ui/button';
+import { UiAvatar, UiDetailSheet } from '@creativo/ui/controls';
 import { UiIcon, type UiIconName } from '@creativo/ui/icons';
 import { UiGrid, UiSpacer, UiStack } from '@creativo/ui/layout';
 import {

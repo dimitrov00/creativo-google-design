@@ -30,8 +30,8 @@ import {
   loadedLanguage,
   localeFor,
 } from '@creativo/infrastructure/i18n';
+import { UiButton } from '@creativo/ui/button';
 import {
-  UiButton,
   UiChoiceMenu,
   UiModalSheet,
   UiPhoneField,

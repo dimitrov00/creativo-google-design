@@ -12,7 +12,8 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { type StaffLevel, StaffPermissions } from '@core/components';
 import { AccessScope, type StaffCapability, Tag } from '@core/primitives';
 import { TeamRosterSystem } from '@core/systems';
-import { UiButton, UiChoiceMenu, UiSwitch } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
+import { UiChoiceMenu, UiSwitch } from '@creativo/ui/controls';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {

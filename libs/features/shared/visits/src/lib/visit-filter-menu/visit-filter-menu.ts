@@ -9,12 +9,9 @@ import {
   signal,
 } from '@angular/core';
 import { translateSignal } from '@jsverse/transloco';
-import {
-  UiButton,
-  type UiControlSize,
-  UiChoiceMenu,
-  type UiChoiceOption,
-} from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
+import { UiChoiceMenu, type UiChoiceOption } from '@creativo/ui/controls';
+import type { UiControlSize } from '@creativo/ui/environment';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiMenuTrigger } from '@creativo/ui/patterns';
 import { visitFilterWords } from '@creativo/infrastructure/i18n';

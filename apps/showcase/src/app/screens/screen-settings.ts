@@ -6,9 +6,9 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { UiButton } from '@creativo/ui/button';
 import {
   type UiChoiceOption,
-  UiButton,
   UiChoiceMenu,
   type UiSegment,
   UiSegmentedControl,

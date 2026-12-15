@@ -10,10 +10,9 @@ import {
 import type { ClientPrivacyCall, Role, VisitLeg } from '@core/components';
 import type { BarberId, CouponGrantId, CustomerId } from '@core/primitives';
 import { VisitCard } from '@creativo/features/shared/visits';
+import { UiBadge, UiButton } from '@creativo/ui/button';
 import {
   UiAvatar,
-  UiBadge,
-  UiButton,
   UiPersonTile,
   UiMediaCard,
   UiSkeleton,

@@ -22,7 +22,8 @@ import {
   ShopZoneService,
 } from '@creativo/infrastructure/port-tokens';
 import { LoadState } from '@creativo/shared/view-state';
-import { UiAvatar, UiButton, UiSkeleton } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
+import { UiAvatar, UiSkeleton } from '@creativo/ui/controls';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {

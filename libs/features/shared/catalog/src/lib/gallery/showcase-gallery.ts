@@ -11,7 +11,8 @@ import {
   model,
   output,
 } from '@angular/core';
-import { UiAsyncImage, UiButton } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
+import { UiAsyncImage } from '@creativo/ui/controls';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiGrid, UiScrollRow, UiSpacer, UiStack } from '@creativo/ui/layout';
 import { UiRadiusDirective } from '@creativo/ui/modifiers';

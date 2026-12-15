@@ -39,7 +39,8 @@ import {
   CatalogContentService,
   CatalogWording,
 } from '@creativo/features/shared/catalog';
-import { UiButton, UiModalSheet } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
+import { UiModalSheet } from '@creativo/ui/controls';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {

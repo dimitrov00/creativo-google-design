@@ -10,7 +10,8 @@ import {
   VisitsBrowser,
 } from '@creativo/features/shared/visits';
 import { LoadState } from '@creativo/shared/view-state';
-import { UiButton, UiSkeleton } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
+import { UiSkeleton } from '@creativo/ui/controls';
 import { UI_SHEET_HEADLINE, UiNotice } from '@creativo/ui/patterns';
 import {
   UiForegroundStyleDirective,

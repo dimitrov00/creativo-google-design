@@ -132,19 +132,17 @@ import {
   ClientRecordsPage,
   WalletAnchor,
 } from '@creativo/features/staff/client-card';
+import { UiBadge, UiButton, UiProgressView } from '@creativo/ui/button';
 import {
   UiAmountField,
   UiAsyncImage,
   UiAvatar,
-  UiBadge,
-  UiButton,
   UiChoiceLeading,
   UiChoiceMenu,
   UiChoiceTiles,
   UiCodeField,
   UiMap,
   UiPhoneField,
-  UiProgressView,
   UiSegmentedControl,
   UiSearchField,
   UiSlider,

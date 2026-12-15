@@ -29,8 +29,8 @@ import {
   PhoneSystem,
   WebmailSystem,
 } from '@core/systems';
+import { UiButton } from '@creativo/ui/button';
 import {
-  UiButton,
   UiOtpField,
   UiPhoneField,
   UiProgressRing,

@@ -1,6 +1,6 @@
 import { TitleCasePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import type { UiControlSize } from '@creativo/ui/controls';
+import type { UiControlSize } from '@creativo/ui/environment';
 import { UiTextField } from '@creativo/ui/controls';
 import { UiStack } from '@creativo/ui/layout';
 import {
