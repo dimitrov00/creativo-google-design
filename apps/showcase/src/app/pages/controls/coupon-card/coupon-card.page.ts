@@ -23,6 +23,7 @@ import { ScCaption } from '@showcase/shared/caption';
 import { ScPage } from '@showcase/shared/page';
 import { ScPractice } from '@showcase/shared/practice';
 import { ScSection } from '@showcase/shared/section';
+import { UiBackdropDirective } from '@creativo/ui/environment';
 
 /**
  * THE TICKET AND THE BAND (client card, revision 3 §3.4). Every sample
@@ -34,6 +35,7 @@ import { ScSection } from '@showcase/shared/section';
   selector: 'cr-coupon-card-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    UiBackdropDirective,
     ScCaption,
     ScAnatomy,
     ScDemo,

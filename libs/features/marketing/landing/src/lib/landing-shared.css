@@ -6,7 +6,7 @@
  *
  * The old parallel recipe systems are gone (final DS sweep, 2026-07-23):
  * media-overlay ink → `--sys-color-on-media*` (libs/ui tokens) +
- * `ui-section-header uiOnMedia`; chrome-media glass → `ui-button` glass /
+ * `ui-section-header` under `uiBackdrop="media"`; chrome-media glass → `ui-button` glass /
  * `uiMaterial`; toolbar tint → `ui-button` bordered / `uiSelected`; the
  * oversized CTA → `uiControlSize="large"` + `uiMultiline`; hidden scrollbars →
  * `ui-scroll-row`; the icon em box → `ui-icon` (`.ui-icon`).

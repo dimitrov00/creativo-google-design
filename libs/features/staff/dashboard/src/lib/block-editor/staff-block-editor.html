@@ -323,11 +323,7 @@
           class="staff-visit__swipe-content"
         >
           <span uiLeading class="staff-visit__face">
-            <ui-avatar
-              [uiSrc]="barber.avatarSrc"
-              [uiName]="barber.label"
-              uiControlSize="regular"
-            />
+            <ui-avatar [uiSrc]="barber.avatarSrc" [uiName]="barber.label" />
             <span
               class="staff-visit__swatch"
               [attr.data-barber-tone]="barber.tone"
@@ -353,11 +349,7 @@
         [attr.data-testid]="'staff-block-barber-' + barber.id"
       >
         <span uiLeading class="staff-visit__face">
-          <ui-avatar
-            [uiSrc]="barber.avatarSrc"
-            [uiName]="barber.label"
-            uiControlSize="regular"
-          />
+          <ui-avatar [uiSrc]="barber.avatarSrc" [uiName]="barber.label" />
           <span
             class="staff-visit__swatch"
             [attr.data-barber-tone]="barber.tone"

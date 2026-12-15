@@ -1,28 +1,34 @@
 /**
  * `creativo/contextual-defaults` — a template rule (angular-eslint template
- * parser) for feature and app templates: a `uiButton` input that says what
- * the button already takes where it stands is noise, and it pins the button
- * against the next change of the table (docs/designs/contextual-styling.md
- * § 6.2). It reports every static `uiButtonStyle`, `uiControlSize` or
- * `uiTint` whose removal leaves the look the same in every place this
- * template can put the button, and its autofix deletes it. A `ui-label`'s
- * static `uiLabelStyle` goes the same way when the label already shows
- * that where it stands (§ 5.2), and `automatic` always does.
+ * parser) for feature and app templates: an input on an element that reads
+ * where it stands, saying what the element already takes there, is noise,
+ * and it pins the element against the next change of its table
+ * (docs/designs/contextual-styling.md § 6.2). It reports every static look
+ * input whose removal leaves the look the same in every place this template
+ * can put the element, and its autofix deletes it:
  *
- * The look is the element's own: the tables and the resolvers are read from
- * `button.context.ts` and `label.context.ts` (`./ui-contexts.mjs`), so the
- * rule and the elements cannot disagree. It is deliberately cautious:
+ * - `uiButton`: `uiButtonStyle`, `uiControlSize`, `uiTint` (§ 5.1);
+ * - `ui-label`: `uiLabelStyle`, when the label already shows that where it
+ *   stands, and `automatic` always (§ 5.2);
+ * - `uiBadge`: `uiProminence`, `uiTone` (§ 5.3);
+ * - `ui-section-header`: `uiHeaderProminence` (§ 5.9);
+ * - `ui-avatar`: `uiControlSize`, `uiDisplaySize` (§ 5.10);
+ * - `ui-progress-view`: `uiControlSize` (§ 5.11).
  *
- * - it judges only a button or a label this template places (a container or a slot
- *   marker above it or on it). A button at the root of a component's
+ * The look is the element's own: each table and resolver is read from the
+ * element's `*.context.ts` (`./ui-contexts.mjs`), so the rule and the
+ * element cannot disagree. It is deliberately cautious:
+ *
+ * - it judges only an element this template places (a container or a slot
+ *   marker above it or on it). An element at the root of a component's
  *   template stands wherever that component's host is written, which one
  *   template cannot see — the census (`tools/ui-index/contexts-census.mjs`)
  *   follows hosts across templates;
  * - a bound input, a bound role and a bound `uiPrimaryAction` count every
- *   value they can take, and a bound style input is never reported;
- * - a style modifier set around the button on another element keeps every
- *   input the button wrote, and a label style set around a label keeps its
- *   own (`SET_AROUND`);
+ *   value they can take, and a bound look input is never reported;
+ * - a modifier set around the element on another element keeps every input
+ *   the element wrote, and a label style set around a label keeps its own
+ *   (`SET_AROUND`);
  * - a theme's `provideUiLooks` is not read: the rule judges the table.
  *
  * The fields, toggles, pickers and menus (Phase 6, §§ 5.4–5.7) are judged
@@ -47,7 +53,6 @@ import {
   buttonInputsOf,
   contextualElementOf,
   elementInputsOf,
-  isButton,
   isLabel,
   labelStyleRedundant,
   loadButtonContext,
@@ -66,13 +71,31 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 const messages = {
   redundant:
-    '{{input}}="{{value}}" is the look this button already takes where it stands ({{contexts}}): delete it, so the button follows its place (docs/designs/contextual-styling.md § 5.1).',
-  redundantElement:
-    '{{input}}="{{value}}" is the look this {{element}} already takes where it stands ({{contexts}}): delete it, so it follows its place (docs/designs/contextual-styling.md §§ 5.4–5.7).',
+    '{{input}}="{{value}}" is the look this {{element}} already takes where it stands ({{contexts}}): delete it, so it follows its place (docs/designs/contextual-styling.md § {{section}}).',
   notDrawnHere:
-    'A {{element}} is not drawn in a {{context}}: write {{instead}} (docs/designs/contextual-styling.md §§ 5.5–5.6).',
+    'A {{element}} is not drawn in a {{context}}: write {{instead}} (docs/designs/contextual-styling.md § {{section}}).',
   redundantLabel:
     'uiLabelStyle="{{value}}" is what this label already shows where it stands ({{contexts}}): delete it, so the label follows its place (docs/designs/contextual-styling.md § 5.2).',
+};
+
+/** How the message names each element, and the plan's section for it. */
+const NAMED = {
+  button: { element: 'button', section: '5.1' },
+  badge: { element: 'badge', section: '5.3' },
+  sectionHeader: { element: 'section header', section: '5.9' },
+  avatar: { element: 'avatar', section: '5.10' },
+  progressView: { element: 'progress view', section: '5.11' },
+  textField: { element: 'uiTextField', section: '5.4' },
+  searchField: { element: 'ui-search-field', section: '5.4' },
+  unitField: { element: 'ui-unit-field', section: '5.4' },
+  timeField: { element: 'ui-time-field', section: '5.4' },
+  switch: { element: 'uiSwitch', section: '5.5' },
+  chip: { element: 'uiChip', section: '5.5' },
+  segmentedControl: { element: 'ui-segmented-control', section: '5.6' },
+  choiceMenu: { element: 'ui-choice-menu', section: '5.6' },
+  datePill: { element: 'ui-date-pill', section: '5.6' },
+  dateRow: { element: 'ui-date-row', section: '5.6' },
+  menu: { element: 'ui-menu', section: '5.7' },
 };
 
 /** The text from the whitespace before `start` up to `end`. */
@@ -127,15 +150,26 @@ export const contextualDefaults = {
         ...new Set(place.standing.map((environment) => environment.context)),
       ].join(', ');
 
+    /** The inputs of a placed element that can go, in its own order. */
+    const redundantOf = (name, element, standing) => {
+      if (name === 'button') {
+        const { written, primaries } = buttonInputsOf(element);
+        const redundant = redundantInputs(button, standing, written, primaries);
+        return BUTTON_STYLE_INPUTS.filter((input) => redundant.includes(input));
+      }
+      return redundantElementInputs(
+        ROOT,
+        name,
+        element,
+        standing,
+        elementInputsOf(name, element),
+      ).filter((input) => input in ELEMENT_CONTEXTS[name].inputs);
+    };
+
     return {
       Program(program) {
         walkTemplate(program.templateNodes, CONTENT_FRAME, (element, place) => {
           if (!place.placed) return;
-          const kind = contextualElementOf(element);
-          if (kind !== null && kind !== 'button' && kind in ELEMENT_CONTEXTS) {
-            checkElement(kind, element, place);
-            return;
-          }
           if (isLabel(element)) {
             const written = valueOf(element, 'uiLabelStyle');
             if (!labelStyleRedundant(label, place.standing, written)) return;
@@ -155,66 +189,49 @@ export const contextualDefaults = {
             });
             return;
           }
-          if (!isButton(element)) return;
-          const { written, primaries } = buttonInputsOf(element);
-          const redundant = redundantInputs(
-            button,
-            place.standing,
-            written,
-            primaries,
-          );
+          const name = contextualElementOf(element);
+          if (name === null) return;
+          if (name !== 'button') {
+            // A menu item, say, reads its place but has no table of its own.
+            if (!(name in ELEMENT_CONTEXTS)) return;
+            reportMisplaced(name, element, place);
+            if (ELEMENT_CONTEXTS[name].table === undefined) return;
+          }
+          const redundant = redundantOf(name, element, place.standing);
           if (redundant.length === 0) return;
           const contexts = contextsOf(place);
           // One fix per element, so two inputs that go only together (a
           // style and the tint it implies) are deleted together.
-          const attributes = BUTTON_STYLE_INPUTS.filter((name) =>
-            redundant.includes(name),
-          ).map((name) => staticAttribute(element, name));
+          const attributes = redundant.map((input) =>
+            staticAttribute(element, input),
+          );
           reportTogether(context, services, text, attributes, (attribute) => ({
             messageId: 'redundant',
-            data: { input: attribute.name, value: attribute.value, contexts },
+            data: {
+              input: attribute.name,
+              value: attribute.value,
+              contexts,
+              ...NAMED[name],
+            },
           }));
         });
       },
     };
 
-    /** A field, a toggle, a picker or a menu this template places. */
-    function checkElement(kind, element, place) {
-      const spec = ELEMENT_CONTEXTS[kind];
+    /** A switch or a picker where it is not drawn, with what stands there
+     *  instead; reported, never fixed. */
+    function reportMisplaced(name, element, place) {
       for (const { context: where, instead } of misplacedContexts(
         ROOT,
-        kind,
+        name,
         place.standing,
       )) {
         context.report({
           loc: services.convertNodeSourceSpanToLoc(element.startSourceSpan),
           messageId: 'notDrawnHere',
-          data: { element: spec.label, context: where, instead },
+          data: { ...NAMED[name], context: where, instead },
         });
       }
-      if (spec.table === undefined) return;
-      const redundant = redundantElementInputs(
-        ROOT,
-        kind,
-        place.standing,
-        elementInputsOf(kind, element),
-      );
-      if (redundant.length === 0) return;
-      const contexts = [
-        ...new Set(place.standing.map((environment) => environment.context)),
-      ].join(', ');
-      const attributes = redundant.map((name) =>
-        staticAttribute(element, name),
-      );
-      reportTogether(context, services, text, attributes, (attribute) => ({
-        messageId: 'redundantElement',
-        data: {
-          input: attribute.name,
-          value: attribute.value,
-          element: spec.label,
-          contexts,
-        },
-      }));
     }
   },
 };

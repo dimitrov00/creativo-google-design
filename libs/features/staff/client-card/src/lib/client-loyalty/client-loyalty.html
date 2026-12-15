@@ -191,7 +191,7 @@
     <span
       uiPassBadge
       uiBadge
-      [uiOnMedia]="true"
+      uiBackdrop="media"
       uiIcon="loyalty.tier"
       data-testid="rewards-pass-tier"
       >{{ tier }}</span
@@ -481,11 +481,10 @@
              glyph on an accent-wash disc. -->
         <ui-avatar
           class="client-loyalty__reward-face"
-          uiControlSize="regular"
           [uiSrc]="tile.src"
           [uiIcon]="tile.src ? null : 'loyalty.reward'"
         />
-        <span uiBadge uiTone="neutral" class="client-loyalty__reward-mark"
+        <span uiBadge class="client-loyalty__reward-mark"
           >{{ tile.missing ?? tile.cost }}</span
         >
       </div>

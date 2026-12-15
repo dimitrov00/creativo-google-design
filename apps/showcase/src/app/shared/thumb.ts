@@ -90,6 +90,7 @@ import {
 } from '@creativo/ui/patterns';
 import { LocalDate, Weekday } from '@core/primitives';
 import { PhoneSystem } from '@core/systems';
+import { UiBackdropDirective } from '@creativo/ui/environment';
 
 const bulgaria = PhoneSystem.parseCountry('BG');
 
@@ -207,6 +208,7 @@ export function slugOf(path: string): string {
 @Component({
   selector: 'sc-thumb',
   imports: [
+    UiBackdropDirective,
     UiAmountField,
     UiAsyncImage,
     UiAvatar,

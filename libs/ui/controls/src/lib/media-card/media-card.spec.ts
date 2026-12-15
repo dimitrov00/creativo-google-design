@@ -2,7 +2,12 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { UiBadge } from '@creativo/ui/button';
+import { UiBadge, UiButton } from '@creativo/ui/button';
+import {
+  UiContextStage,
+  uiEnvironmentAt,
+} from '@creativo/ui/environment/testing';
+import { UiSectionHeader } from '@creativo/ui/patterns';
 import { UiMediaCard } from './media-card';
 
 @Component({
@@ -35,7 +40,7 @@ class HostComponent {
   imports: [UiMediaCard, UiBadge],
   template: `
     <ui-media-card uiRatio="4 / 5" [uiSrc]="null" [uiScrim]="false">
-      <span uiBadge uiCaption [uiOnMedia]="true" class="date">7.08</span>
+      <span uiBadge uiCaption class="date">7.08</span>
       <span uiCaption class="line">Фейд</span>
     </ui-media-card>
   `,
@@ -162,5 +167,48 @@ describe('media-card.css · the tap target', () => {
     expect(matches('thumb')).toBe(true);
     expect(matches('link')).toBe(true);
     expect(matches('labelled')).toBe(false);
+  });
+});
+
+/** Everything a card holds, written with nothing on it about the photo. */
+@Component({
+  imports: [UiMediaCard, UiBadge, UiButton, UiSectionHeader, UiContextStage],
+  template: `
+    <ui-context-stage uiContext="card">
+      <ui-media-card [uiSrc]="null">
+        <span uiBadge uiOverlayTrailing data-testid="count">+3</span>
+        <button uiButton uiOverlayLeading type="button" data-testid="pick">
+          Избери
+        </button>
+        <ui-section-header uiCaption data-testid="heading">
+          <h3 uiTitle>Фейд</h3>
+        </ui-section-header>
+      </ui-media-card>
+      <span uiBadge data-testid="outside">Ново</span>
+    </ui-context-stage>
+  `,
+})
+class OnMediaHost {}
+
+describe('UiMediaCard · what it holds stands on its picture (§ 5.3)', () => {
+  it('gives its badges, buttons and headings their on-media look, where the card stands', () => {
+    TestBed.configureTestingModule({ imports: [OnMediaHost] });
+    const fixture = TestBed.createComponent(OnMediaHost);
+    fixture.detectChanges();
+
+    const at = (id: string) =>
+      (fixture.nativeElement as HTMLElement).querySelector(
+        `[data-testid="${id}"]`,
+      ) as HTMLElement;
+    expect(uiEnvironmentAt(fixture, '[data-testid="count"]')).toMatchObject({
+      context: 'card',
+      backdrop: 'media',
+    });
+    for (const id of ['count', 'pick', 'heading']) {
+      expect(at(id).hasAttribute('data-on-media')).toBe(true);
+      expect(at(id).dataset['uiContext']).toBe('card');
+    }
+    // Beside the card, not in it: what is behind is the card's surface.
+    expect(at('outside').hasAttribute('data-on-media')).toBe(false);
   });
 });

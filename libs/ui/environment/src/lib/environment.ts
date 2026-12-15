@@ -76,6 +76,35 @@ export type UiLabelStyle =
 export type UiDrawnLabelStyle = Exclude<UiLabelStyle, 'automatic'>;
 
 /**
+ * ≙ SwiftUI `.badgeProminence(_:)` — how loudly a badge asks to be noticed.
+ * Orthogonal to its tone, which says what it MEANS: the tone picks the
+ * colour, prominence picks how much of it you get.
+ *
+ * - `decreased` — quiet secondary text, no capsule. SwiftUI's own
+ *   `.decreased`, and what a plain informational count looks like
+ *   ("1,234 photos").
+ * - `standard` — the tinted capsule (14% fill, tone ink). The default.
+ * - `increased` — the SOLID badge: saturated fill, the ink made for that
+ *   fill (white on the red; a near-black on the green and the amber, where
+ *   white falls under AA), circular at one digit. This is the iOS
+ *   notification badge, and it is the tier for a count someone is meant
+ *   to ACT on.
+ */
+export type UiBadgeProminence = 'decreased' | 'standard' | 'increased';
+
+/**
+ * ≙ SwiftUI `.headerProminence(_:)` — SwiftUI's own two values, for a
+ * section header inside a sheet or a list. Unset is the landing's
+ * eyebrow, title and lede trio.
+ *
+ * - `increased` — a module heading: the title in the title3 role, an
+ *   optional glyph and detail, at most one hugged trailing action.
+ * - `standard` — a list-section label: one quiet footnote line, title and
+ *   detail, flush with the group's outer edge.
+ */
+export type UiHeaderProminence = 'standard' | 'increased';
+
+/**
  * Where an element stands. Only design-system containers set it; a page or a
  * sheet's scrolling body is `content`, the default.
  */
@@ -119,15 +148,16 @@ export type UiEnvironment = {
   readonly backgroundProminence: 'standard' | 'increased';
   /** ≙ `\.headerProminence`: how section headers in the subtree speak. A
    *  sheet's body sets `standard`; a landing leaves it unset. */
-  readonly headerProminence?: 'standard' | 'increased';
+  readonly headerProminence?: UiHeaderProminence;
   /** The styles a caller set for the subtree (≙ `.controlSize`,
-   *  `.buttonStyle`, `.labelStyle`, `.tint` on a container): undefined is
-   *  not set. A menu, an alert and the tab bar reset them
-   *  (`UI_CONTEXT_RESETS_STYLES`). */
+   *  `.buttonStyle`, `.labelStyle`, `.tint`, `.badgeProminence` on a
+   *  container): undefined is not set. A menu, an alert and the tab bar
+   *  reset them (`UI_CONTEXT_RESETS_STYLES`). */
   readonly controlSize?: UiControlSize;
   readonly buttonStyle?: UiDrawnButtonStyle;
   readonly labelStyle?: UiDrawnLabelStyle;
   readonly tint?: UiButtonTint;
+  readonly badgeProminence?: UiBadgeProminence;
 };
 
 /** A container that provides an environment: its class holds the one it
@@ -151,8 +181,9 @@ export const UI_DEFAULT_ENVIRONMENT: UiEnvironment = {
 
 /**
  * Whether a context clears the styles a caller set above it (`controlSize`,
- * `buttonStyle`, `labelStyle`, `tint`): SwiftUI's menus, alerts and tab bars
- * draw what is in them their own way. A modifier inside one still sets them.
+ * `buttonStyle`, `labelStyle`, `tint`, `badgeProminence`): SwiftUI's menus,
+ * alerts and tab bars draw what is in them their own way. A modifier inside
+ * one still sets them.
  * Total over `UiContext`, so a new context does not compile until it decides.
  */
 export const UI_CONTEXT_RESETS_STYLES = {
@@ -198,6 +229,8 @@ export function mergeUiEnvironment(
     buttonStyle: values.buttonStyle ?? (reset ? undefined : base.buttonStyle),
     labelStyle: values.labelStyle ?? (reset ? undefined : base.labelStyle),
     tint: values.tint ?? (reset ? undefined : base.tint),
+    badgeProminence:
+      values.badgeProminence ?? (reset ? undefined : base.badgeProminence),
   };
 }
 

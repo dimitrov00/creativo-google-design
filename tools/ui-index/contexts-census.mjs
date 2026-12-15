@@ -1,21 +1,24 @@
 /**
  * The template census of contextual styling (docs/designs/contextual-styling.md
  * § 6.1): every `uiButton` and every `ui-label` in the product's templates,
- * where it stands and the look it takes there.
+ * where it stands and the look it takes there; then every other element
+ * that reads where it stands (`CONTEXTUAL_ELEMENTS`: the badge, the avatar,
+ * the progress view, the section header, and the fields, toggles, pickers
+ * and menu), the same way.
  *
  *   node tools/ui-index/contexts-census.mjs            a summary and the lists
- *   node tools/ui-index/contexts-census.mjs --json     every button and label, as JSON
+ *   node tools/ui-index/contexts-census.mjs --json     every button, every
+ *       label and every other contextual element, as JSON
+ *       (`{ buttons, labels, elements }`)
  *   node tools/ui-index/contexts-census.mjs --showcase also the showcase's
  *       demos (`apps/showcase/src`)
  *   node tools/ui-index/contexts-census.mjs --before   also the look each
  *       button drew before `automatic` was the default (a filled regular
  *       capsule, the accent, `uiOnMedia` by hand), and the buttons whose look
- *       the flip changes: each is covered by the table or pinned
- *   node tools/ui-index/contexts-census.mjs --elements the fields, toggles,
- *       pickers and menus instead (Phase 6, § 5.4–5.7): per element its uses
- *       by context, then the lists — redundant inputs, uses whose look
- *       differs from the one they drew before the element read where it
- *       stands, and uses where the element is not drawn (`--json` for all)
+ *       the flip changes: each is covered by the table or pinned; and the
+ *       other elements whose look their table changes (what each drew before
+ *       it read where it stands: its input or its old default, `uiOnMedia`
+ *       by hand)
  *
  * It parses every component template of `apps/web/src`, `libs/features` and
  * `libs/ui` with `@angular/compiler` and walks it with the model the
@@ -33,6 +36,9 @@
  * - **bound**: a style input set by a binding, resolved at run time;
  * - **labels**: every `ui-label`, the style it shows where it stands, and a
  *   `uiLabelStyle` it writes that its place already gives (redundant).
+ * - per other element, the same three lists, and for a switch or a picker
+ *   the uses where it is **not drawn** (a switch in a menu, a picker in a
+ *   tab bar) with what stands there instead.
  */
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -49,17 +55,16 @@ import {
   distinct,
   elementInputsOf,
   elementLookBefore,
-  isButton,
   isLabel,
   labelStyleRedundant,
   loadButtonContext,
   loadLabelContext,
   misplacedContexts,
   redundantElementInputs,
+  redundantInputs,
+  resolveElementEverywhere,
   resolveLabelEverywhere,
   resolveEverywhere,
-  resolveElementEverywhere,
-  redundantInputs,
   valueOf,
   walkTemplate,
 } from '../lint-rules/ui-contexts.mjs';
@@ -206,7 +211,6 @@ function census() {
     ]),
   );
   const framesOf = new Map(all.map((component) => [component, new Map()]));
-  const others = new Map();
   const button = loadButtonContext(ROOT);
   const label = loadLabelContext(ROOT);
 
@@ -225,7 +229,12 @@ function census() {
                 : { environments: place.environments, outer: place.standing };
             usages.get(host).set(keyOfFrame(own), own);
           }
-          if (record) record(component, element, place);
+          if (
+            record &&
+            (contextualElementOf(element) !== null || isLabel(element))
+          ) {
+            record(component, element, place);
+          }
         });
       }
     }
@@ -242,39 +251,173 @@ function census() {
   };
   for (let round = 0; round < 12 && pass(null); round++);
 
-  const buttons = new Map();
-  const labels = new Map();
+  const found = new Map();
   pass((component, element, place) => {
-    const found = isLabel(element) ? labels : buttons;
     const at = `${relative(ROOT, join(ROOT, component.file))}:${lineOf(
       component,
       element.startSourceSpan.start.offset,
     )}`;
-    const kind = contextualElementOf(element);
-    if (kind !== null && kind !== 'button') {
-      const entry = others.get(at) ?? { at, kind, element, environments: [] };
-      entry.environments.push(...place.standing);
-      others.set(at, entry);
-    }
-    if (kind !== 'button' && !isLabel(element)) return;
     const entry = found.get(at) ?? {
       at,
       component,
       element,
+      name: isLabel(element) ? 'label' : contextualElementOf(element),
       environments: [],
     };
     entry.environments.push(...place.standing);
     found.set(at, entry);
   });
 
+  const entries = [...found.values()];
   return {
-    buttons: [...buttons.values()].map((entry) =>
-      describe(button, entry, distinct(entry.environments)),
+    buttons: entries
+      .filter((entry) => entry.name === 'button')
+      .map((entry) => describe(button, entry, distinct(entry.environments))),
+    labels: entries
+      .filter((entry) => entry.name === 'label')
+      .map((entry) =>
+        describeLabel(label, entry, distinct(entry.environments)),
+      ),
+    elements: entries
+      .filter((entry) => entry.name in ELEMENT_CONTEXTS)
+      .map((entry) => describeElement(entry, distinct(entry.environments))),
+  };
+}
+
+/** A look as one line: its values, in the order the resolver gives them. */
+const resolvedText = (look) =>
+  Object.entries(look)
+    .filter(([key, value]) => key !== 'onMedia' || value)
+    .map(([key, value]) => (key === 'onMedia' ? 'onMedia' : String(value)))
+    .join(' ');
+
+/** A static value as the template wrote it, `bound` for a binding of the
+ *  literal `true`, or null. */
+function flagOf(element, name) {
+  const value = valueOf(element, name);
+  if (value === null) return null;
+  if (!value.bound) return [value.value !== 'false'];
+  return value.input.value?.source?.trim() === 'true' ? [true] : [false, true];
+}
+
+/**
+ * What an element drew before it read where it stands: each look input as
+ * written, or the element's old default; on media only by its own
+ * `uiOnMedia`. One look per value a bound `uiOnMedia` can take; null when a
+ * look input is bound.
+ */
+function beforeOf(entry) {
+  const { element, name } = entry;
+  const spec = ELEMENT_CONTEXTS[name];
+  if (spec.table === undefined) return null;
+  if (spec.before !== undefined) {
+    // A field, a toggle, a picker or a menu (Phase 6): its written inputs
+    // over its old defaults.
+    const look = elementLookBefore(name, element);
+    return look === null ? null : [resolvedText(look)];
+  }
+  const written = (input) => {
+    const value = valueOf(element, input);
+    if (value === null) return undefined;
+    return value.bound ? null : value.value;
+  };
+  const media = flagOf(element, 'uiOnMedia') ?? [false];
+  const looks = (look) =>
+    Object.values(look).includes(null)
+      ? null
+      : media.map((onMedia) => resolvedText({ ...look, onMedia }));
+  if (name === 'badge') {
+    // The corner count was written out in full, accent and increased.
+    if (valueOf(element, 'uiCorner') !== null) {
+      return looks({ prominence: 'increased', tone: 'accent' });
+    }
+    return looks({
+      prominence: written('uiProminence') ?? 'standard',
+      tone: written('uiTone') ?? 'neutral',
+    });
+  }
+  if (name === 'avatar') {
+    const display = written('uiDisplaySize');
+    return looks({
+      size: display ?? written('uiControlSize') ?? 'regular',
+    });
+  }
+  if (name === 'progressView') {
+    return looks({ controlSize: written('uiControlSize') ?? 'regular' });
+  }
+  const prominence = written('uiHeaderProminence');
+  return prominence === null
+    ? null
+    : media.map((onMedia) =>
+        resolvedText({ headerProminence: prominence ?? null, onMedia }),
+      );
+}
+
+/** One contextual element: where it stands, what it writes, what it
+ *  resolves to, and what it drew before. */
+function describeElement(entry, environments) {
+  const { element, name } = entry;
+  const written = elementInputsOf(name, element);
+  const spec = ELEMENT_CONTEXTS[name];
+  const inputs = Object.keys(spec.inputs ?? {});
+  const looks = resolveElementEverywhere(
+    ROOT,
+    name,
+    element,
+    environments,
+    written,
+  );
+  const redundant = redundantElementInputs(
+    ROOT,
+    name,
+    element,
+    environments,
+    written,
+  );
+  const differs =
+    looks === null
+      ? []
+      : inputs.filter((input) => {
+          const value = written[input];
+          if (value === null || value.bound || redundant.includes(input)) {
+            return false;
+          }
+          const without = resolveElementEverywhere(
+            ROOT,
+            name,
+            element,
+            environments,
+            written,
+            new Set([input]),
+          );
+          return (
+            without !== null &&
+            without.some(
+              (look, index) =>
+                JSON.stringify(look) !== JSON.stringify(looks[index]),
+            )
+          );
+        });
+  return {
+    at: entry.at,
+    element: name,
+    contexts: [...new Set(environments.map((e) => e.context))],
+    media: environments.some((e) => e.backdrop === 'media'),
+    written: Object.fromEntries(
+      inputs
+        .filter((input) => written[input] !== null)
+        .map((input) => [
+          input,
+          written[input].bound ? '(bound)' : written[input].value,
+        ]),
     ),
-    elements: [...others.values()].map(describeElement),
-    labels: [...labels.values()].map((entry) =>
-      describeLabel(label, entry, distinct(entry.environments)),
-    ),
+    resolved: looks === null ? null : [...new Set(looks.map(resolvedText))],
+    before: beforeOf(entry),
+    redundant,
+    differs,
+    bound: inputs.filter((input) => written[input]?.bound),
+    // Where it is not drawn, and what stands there instead (§§ 5.5–5.6).
+    misplaced: misplacedContexts(ROOT, name, environments),
   };
 }
 
@@ -289,64 +432,6 @@ function describeLabel(label, entry, environments) {
       written === null ? null : written.bound ? '(bound)' : written.value,
     resolved: styles === null ? null : [...new Set(styles)],
     redundant: labelStyleRedundant(label, environments, written),
-  };
-}
-
-/** The inputs a Phase 6 element's look is resolved from, as it names them. */
-const ELEMENT_STYLE_INPUTS = [
-  'uiTextFieldStyle',
-  'uiControlSize',
-  'uiTint',
-  'uiFill',
-  'uiPlacement',
-  'uiAlignment',
-  'uiMaterial',
-  'uiPinned',
-  'data-tint',
-];
-
-const lookWords = (look) =>
-  Object.values(look)
-    .map((value) => String(value))
-    .join(' ');
-
-/** One element of Phase 6 (a field, a toggle, a picker, a menu): where it
- *  stands, the style inputs it writes, the look it resolves to there and
- *  the one it drew before it read where it stands. */
-function describeElement(entry) {
-  const environments = distinct(entry.environments);
-  const written = {};
-  for (const name of ELEMENT_STYLE_INPUTS) {
-    const value = valueOf(entry.element, name);
-    if (value !== null) written[name] = value.bound ? '(bound)' : value.value;
-  }
-  const spec = ELEMENT_CONTEXTS[entry.kind];
-  const inputs =
-    spec === undefined ? null : elementInputsOf(entry.kind, entry.element);
-  const looks =
-    inputs === null
-      ? null
-      : resolveElementEverywhere(ROOT, entry.kind, environments, inputs);
-  const before =
-    spec === undefined ? null : elementLookBefore(entry.kind, entry.element);
-  const resolved = looks === null ? null : [...new Set(looks.map(lookWords))];
-  return {
-    at: entry.at,
-    kind: entry.kind,
-    contexts: [...new Set(environments.map((e) => e.context))],
-    media: environments.some((e) => e.backdrop === 'media'),
-    written,
-    resolved,
-    before: before === null ? null : lookWords(before),
-    changed:
-      resolved !== null &&
-      before !== null &&
-      resolved.some((look) => look !== lookWords(before)),
-    redundant:
-      inputs === null
-        ? []
-        : redundantElementInputs(ROOT, entry.kind, environments, inputs),
-    misplaced: misplacedContexts(ROOT, entry.kind, environments),
   };
 }
 
@@ -460,63 +545,9 @@ function beforeFlip(written, onMedia) {
   );
 }
 
-const { buttons: rows, elements, labels } = census();
-if (args.has('--elements')) {
-  // Phase 6's elements: per element, its uses by context, then every use
-  // outside plain content or with a style input written.
-  const kinds = [...new Set(elements.map((row) => row.kind))];
-  if (args.has('--json')) {
-    console.log(JSON.stringify(elements, null, 2));
-  } else {
-    for (const kind of kinds) {
-      const picked = elements.filter((row) => row.kind === kind);
-      const byContext = new Map();
-      for (const row of picked) {
-        for (const context of row.contexts) {
-          byContext.set(context, (byContext.get(context) ?? 0) + 1);
-        }
-      }
-      console.log(
-        `\n## ${kind} (${picked.length}): ${[...byContext]
-          .map(([context, count]) => `${context} ${count}`)
-          .join(' · ')}`,
-      );
-      for (const row of picked) {
-        const outside = row.contexts.some((context) => context !== 'content');
-        const wrote = Object.keys(row.written).length > 0;
-        if (!outside && !wrote) continue;
-        console.log(
-          `- ${row.at} [${row.contexts.join(', ')}${row.media ? ', media' : ''}] ${JSON.stringify(row.written)}`,
-        );
-      }
-    }
-    const list = (title, picked, line) => {
-      console.log(`\n## ${title} (${picked.length})`);
-      for (const row of picked) console.log(`- ${row.at} ${line(row)}`);
-    };
-    const where = (row) =>
-      `${row.kind} [${row.contexts.join(', ')}${row.media ? ', media' : ''}]`;
-    list(
-      'redundant',
-      elements.filter((row) => row.redundant.length > 0),
-      (row) =>
-        `${where(row)} ${row.redundant.map((name) => `${name}="${row.written[name]}"`).join(' ')}`,
-    );
-    list(
-      'changed since it read where it stands',
-      elements.filter((row) => row.changed),
-      (row) =>
-        `${where(row)} ${JSON.stringify(row.written)} was ${row.before} → ${row.resolved.join(' | ')}`,
-    );
-    list(
-      'not drawn there',
-      elements.filter((row) => row.misplaced.length > 0),
-      (row) =>
-        `${where(row)} ${row.misplaced.map((m) => `${m.context}: ${m.instead}`).join('; ')}`,
-    );
-  }
-} else if (args.has('--json')) {
-  console.log(JSON.stringify({ buttons: rows, labels }, null, 2));
+const { buttons: rows, labels, elements } = census();
+if (args.has('--json')) {
+  console.log(JSON.stringify({ buttons: rows, labels, elements }, null, 2));
 } else {
   const inContainer = rows.filter((row) =>
     row.contexts.some((context) => context !== 'content'),
@@ -591,4 +622,55 @@ if (args.has('--elements')) {
     (row) =>
       `[${row.contexts.join(', ')}] uiLabelStyle="${row.written}" → shows ${row.resolved?.join(' | ') ?? '(unknown)'}`,
   );
+  const changed = (row) =>
+    row.before !== null &&
+    row.resolved !== null &&
+    (row.resolved.length !== row.before.length ||
+      row.resolved.some((look) => !row.before.includes(look)));
+  for (const name of Object.keys(ELEMENT_CONTEXTS)) {
+    const picked = elements.filter((row) => row.element === name);
+    const uses = new Map();
+    for (const row of picked) {
+      for (const context of row.contexts) {
+        uses.set(context, (uses.get(context) ?? 0) + 1);
+      }
+    }
+    console.log(
+      `\n# ${name}: ${picked.length} uses (${[...uses].map(([context, count]) => `${context} ${count}`).join(' · ')})`,
+    );
+    const inputsText = (row, names) =>
+      names.map((input) => `${input}="${row.written[input]}"`).join(' ');
+    list(
+      `${name} · redundant`,
+      picked.filter((row) => row.redundant.length > 0),
+      (row) => `${where(row)} ${inputsText(row, row.redundant)}`,
+    );
+    list(
+      `${name} · differs`,
+      picked.filter((row) => row.differs.length > 0),
+      (row) =>
+        `${where(row)} ${inputsText(row, row.differs)} → resolves ${row.resolved?.join(' | ')}`,
+    );
+    list(
+      `${name} · bound`,
+      picked.filter((row) => row.bound.length > 0),
+      (row) => `${where(row)} ${row.bound.join(', ')}`,
+    );
+    if (ELEMENT_CONTEXTS[name].instead !== undefined) {
+      list(
+        `${name} · not drawn there`,
+        picked.filter((row) => row.misplaced.length > 0),
+        (row) =>
+          `${where(row)} ${row.misplaced.map((m) => `${m.context}: ${m.instead}`).join('; ')}`,
+      );
+    }
+    if (args.has('--before')) {
+      list(
+        `${name} · changed by its table`,
+        picked.filter(changed),
+        (row) =>
+          `${where(row)} ${JSON.stringify(row.written)} was ${row.before.join(' | ')} → ${row.resolved.join(' | ')}`,
+      );
+    }
+  }
 }

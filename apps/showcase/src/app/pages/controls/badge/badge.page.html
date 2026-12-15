@@ -33,9 +33,11 @@
         leads, it is decorative, and it rides the caption's size and the tone's
         ink. Never project a <code>ui-icon</code> into a badge by hand.
       </sc-practice>
-      <sc-practice scLead="Label a photo with uiOnMedia.">
-        A date on a tappable photo tile is a label. A button look there would be
-        a second, smaller target inside the tile.
+      <sc-practice scLead="Let a photo say it is behind the label.">
+        Inside a <code>ui-media-card</code> a badge is the white label with
+        nothing written on it; elsewhere, <code>uiBackdrop="media"</code> on it
+        or around it says so. A date on a tappable photo tile is a label. A
+        button look there would be a second, smaller target inside the tile.
       </sc-practice>
       <sc-do-dont
         scDo="Name the glyph with uiIcon."
@@ -154,26 +156,28 @@
 
   <sc-demo scTitle="On media" scTone="media">
     <ng-container scAbout>
-      <code>uiOnMedia</code> makes a label over a photo: the white capsule in
-      the caption face, in both themes, whatever the tone. It keeps a label over
-      media apart from a control over media. A date on a tappable photo tile is
-      a label, and a button look there would be a second, smaller target inside
-      the tile.
+      Over a photo the badge is a label: the white capsule in the caption face,
+      in both themes, whatever the tone. It reads what is behind it from where
+      it stands: a <code>ui-media-card</code> says so to everything it holds,
+      and <code>uiBackdrop="media"</code> says so on any element. It keeps a
+      label over media apart from a control over media. A date on a tappable
+      photo tile is a label, and a button look there would be a second, smaller
+      target inside the tile.
     </ng-container>
     <sc-figures>
       <sc-figure
         scTone="media"
         scCaption="On media"
-        scCode='[uiOnMedia]="true"'
+        scCode='uiBackdrop="media"'
       >
-        <span uiBadge [uiOnMedia]="true">12.08</span>
+        <span uiBadge uiBackdrop="media">12.08</span>
       </sc-figure>
       <sc-figure
         scTone="media"
         scCaption="With a glyph"
-        scCode='[uiOnMedia]="true" uiIcon="media.camera"'
+        scCode='uiBackdrop="media" uiIcon="media.camera"'
       >
-        <span uiBadge uiTone="accent" uiIcon="media.camera" [uiOnMedia]="true"
+        <span uiBadge uiTone="accent" uiIcon="media.camera" uiBackdrop="media"
           >3</span
         >
       </sc-figure>
@@ -197,7 +201,7 @@
         [uiSrc]="null"
         [uiScrim]="false"
       >
-        <span uiBadge uiCaption [uiOnMedia]="true">{{ date }}</span>
+        <span uiBadge uiCaption>{{ date }}</span>
       </ui-media-card>
       }
     </ui-flow>
@@ -261,4 +265,51 @@
       }
     </ui-list-group>
   </sc-demo>
+
+  <sc-section scTitle="In context">
+    <ng-container scAbout>
+      With no prominence or tone written, a badge takes the look of the place it
+      stands in: the standard neutral capsule on a page and on a card, the
+      accent in a list row (a count beside a row), the quiet words in a menu.
+      Over a photograph it is the white label. A count on a control's corner
+      (<code>uiBadgeCount</code> on a <code>uiButton</code> or a
+      <code>uiTab</code>) is the saturated accent everywhere.
+      <code>uiBadgeProminence</code> on a container sets the prominence of every
+      badge in it; a menu, an alert and a tab bar start over. The table is the
+      badge's own (<code>badge.context.ts</code>).
+    </ng-container>
+    <ui-stack uiSpacing="regular">
+      <sc-figures>
+        <sc-figure scCaption="Content" scCode="no container">
+          <span uiBadge>Ново</span>
+        </sc-figure>
+        <sc-figure scCaption="Card" scCode="ui-card">
+          <ui-card><span uiBadge>Ново</span></ui-card>
+        </sc-figure>
+        <sc-figure scCaption="List row" scCode="ui-list-row [uiTrailing]">
+          <ui-list-group>
+            <ui-list-row>
+              Известия
+              <span uiTrailing uiBadge>3</span>
+            </ui-list-row>
+          </ui-list-group>
+        </sc-figure>
+        <sc-figure scCaption="Over a photograph" scCode="ui-media-card">
+          <ui-media-card
+            class="badge__tile"
+            uiRatio="4 / 5"
+            uiRadius="regular"
+            [uiSrc]="null"
+            [uiScrim]="false"
+          >
+            <span uiBadge uiCaption>Ново</span>
+          </ui-media-card>
+        </sc-figure>
+        <sc-figure scCaption="On a control's corner" scCode="uiBadgeCount">
+          <button uiButton type="button" [uiBadgeCount]="3">Известия</button>
+        </sc-figure>
+      </sc-figures>
+      <sc-context-table [scLooks]="looks" scLabel="Badge in context" />
+    </ui-stack>
+  </sc-section>
 </sc-page>

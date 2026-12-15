@@ -149,8 +149,10 @@ tabular-nums` on every element because the `font` shorthand resets it. An
   An icon button on a bar is glass (`uiButtonStyle="glass"`, or `uiMaterial`
   on a quiet button), and its hover and press tint mixes into the material,
   never replaces it. A small icon button over media keeps the on-media glass
-  film (`uiOnMedia`; `button.css`, «ON MEDIA»), as the photo viewer's close
-  button and the site header over the hero do (owner, 2026-12-03).
+  film (`button.css`, «ON MEDIA»), as the photo viewer's close button and the
+  site header over the hero do (owner, 2026-12-03). It takes the film from
+  where it stands: a `ui-media-card`, or `uiBackdrop="media"` on a wrapper,
+  says a photograph is behind it (docs/designs/contextual-styling.md § 4).
   Owed (2026-12-07): the service card's info button, a small icon button
   over its cover photo, wears `uiMaterial="thin"`
   (`service-card.component.html`, `.cr-service-card__info`) where it keeps
@@ -548,8 +550,9 @@ a segment of the group growing out of the edge.
   `modifiers.css` (the text field, slider and phone field restate it for
   their native controls).
 - **Buttons** keep the exact 36 / 44 / 52 scale (`uiControlSize`), are
-  capsules unless a panel is asked for, render white over media
-  (`uiOnMedia`), and every async button binds `uiLoading` — the button draws
+  capsules unless a panel is asked for, render white over media (where a
+  `ui-media-card` or `uiBackdrop="media"` says a photograph is behind them),
+  and every async button binds `uiLoading` — the button draws
   its own ring; never compose a spinner into a label. A bar button prints a
   short verb («Запази час»), never a venue or a person: the sheet's title
   already says where or with whom.

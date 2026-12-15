@@ -13,10 +13,10 @@
  * environment it can stand in. Bound values that pick a context (a toolbar's
  * `[uiPlacement]`, a `[uiBackdrop]`) count every value they can take.
  *
- * The button's and the label's own tables and resolvers are read from
- * their `*.context.ts` files themselves (`button.context.ts`,
- * `label.context.ts`), so neither tool keeps a copy that could drift from
- * what the element does.
+ * Each element's own table and resolver are read from its `*.context.ts`
+ * itself (`button.context.ts`, `label.context.ts`, and the files
+ * `ELEMENT_CONTEXTS` names), so neither tool keeps a copy that could drift
+ * from what the element does.
  */
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -33,10 +33,12 @@ export const LABEL_CONTEXT_FILE =
 export const DEFAULT_ENVIRONMENT = Object.freeze({
   context: 'content',
   backdrop: 'surface',
+  headerProminence: undefined,
   buttonStyle: undefined,
   controlSize: undefined,
   labelStyle: undefined,
   tint: undefined,
+  badgeProminence: undefined,
 });
 
 /** The contexts that clear a caller's styles (`UI_CONTEXT_RESETS_STYLES`). */
@@ -50,10 +52,12 @@ export function mergeEnvironment(base, values) {
   return {
     context: values.context ?? base.context,
     backdrop: values.backdrop ?? base.backdrop,
+    headerProminence: values.headerProminence ?? base.headerProminence,
     buttonStyle: pick('buttonStyle'),
     controlSize: pick('controlSize'),
     labelStyle: pick('labelStyle'),
     tint: pick('tint'),
+    badgeProminence: pick('badgeProminence'),
   };
 }
 
@@ -125,11 +129,16 @@ export const isButton = (element) =>
   carries(element, 'uiButton');
 
 /**
- * The other elements that read where they stand (contextual-styling Phase 6,
- * §§ 5.4–5.7), by the name each one's context table registers in
- * `UiLooks`: the element's selector, as a test on a parsed element.
+ * The other elements that read where they stand, by the name each one's
+ * context table registers in `UiLooks`: the element's selector, as a test on
+ * a parsed element (contextual-styling Phase 5, §§ 5.3, 5.9–5.11, and
+ * Phase 6, §§ 5.4–5.7).
  */
 export const CONTEXTUAL_ELEMENTS = Object.freeze({
+  badge: (element) => element.name === 'span' && carries(element, 'uiBadge'),
+  avatar: (element) => element.name === 'ui-avatar',
+  progressView: (element) => element.name === 'ui-progress-view',
+  sectionHeader: (element) => element.name === 'ui-section-header',
   textField: (element) =>
     ['input', 'textarea'].includes(element.name) &&
     carries(element, 'uiTextField'),
@@ -211,8 +220,12 @@ export function containerValues(element) {
     return [{ context: 'tabBar', backdrop: 'material' }];
   }
   if (name === 'ui-modal-sheet' || name === 'ui-detail-sheet') {
-    return [{ context: 'content', backdrop: 'surface' }];
+    return [
+      { context: 'content', backdrop: 'surface', headerProminence: 'standard' },
+    ];
   }
+  // Everything in a media card stands on its picture.
+  if (name === 'ui-media-card') return [{ backdrop: 'media' }];
   return null;
 }
 
@@ -229,23 +242,40 @@ export const SET_AROUND = '(set around it)';
 /** The values the environment modifiers on an element set for it and its
  *  subtree, one per value a binding can pick (the sheets' slot markers, a
  *  style modifier on anything but a button, a label style on anything but
- *  a label, and `uiBackdrop`). */
+ *  a label, `uiBadgeProminence`, `uiHeaderProminence` on anything but a
+ *  section header, and `uiBackdrop`). */
 export function modifierValues(element) {
   let values = [{}];
-  if (!isButton(element)) {
-    // A field, a chip or a picker reads its own `uiControlSize` or `uiTint`
-    // as its input (`ELEMENT_CONTEXTS`), not as a modifier around it.
-    const kind = contextualElementOf(element);
-    const own = kind === null ? {} : (ELEMENT_CONTEXTS[kind]?.inputs ?? {});
-    for (const name of BUTTON_STYLE_INPUTS) {
-      if (name in own) continue;
-      if (carries(element, name)) {
-        values = values.map((value) => ({
-          ...value,
-          [FIELD_OF[name]]: SET_AROUND,
-        }));
-      }
+  // On a contextual element its own input by the same name is what it
+  // means (a button's or an avatar's `uiControlSize`).
+  const named = contextualElementOf(element);
+  const own =
+    named === null
+      ? []
+      : named === 'button'
+        ? BUTTON_STYLE_INPUTS
+        : Object.keys(ELEMENT_CONTEXTS[named]?.inputs ?? {});
+  for (const name of BUTTON_STYLE_INPUTS) {
+    if (!own.includes(name) && carries(element, name)) {
+      values = values.map((value) => ({
+        ...value,
+        [FIELD_OF[name]]: SET_AROUND,
+      }));
     }
+  }
+  // Modifiers no element takes as an input of its own: a static value is
+  // the value, a bound one a value this model cannot know.
+  const prominences = [['uiBadgeProminence', 'badgeProminence']];
+  if (element.name !== 'ui-section-header') {
+    prominences.push(['uiHeaderProminence', 'headerProminence']);
+  }
+  for (const [name, field] of prominences) {
+    const set = valueOf(element, name);
+    if (set === null) continue;
+    values = values.map((value) => ({
+      ...value,
+      [field]: set.bound ? SET_AROUND : set.value,
+    }));
   }
   if (!isLabel(element) && carries(element, 'uiLabelStyle')) {
     values = values.map((value) => ({ ...value, labelStyle: SET_AROUND }));
@@ -500,7 +530,7 @@ export function redundantInputs(button, environments, written, primaries) {
   return candidates.filter((name) => omit.has(name));
 }
 
-// ── The fields, toggles, pickers and menu (Phase 6) ──────────────────
+// ── The other contextual elements ────────────────────────────────────
 
 const CONTROLS = 'libs/ui/controls/src/lib';
 
@@ -508,14 +538,52 @@ const CONTROLS = 'libs/ui/controls/src/lib';
 const asBoolean = (value) => value !== 'false';
 
 /**
- * Each Phase 6 element's context file, as the tools read it: `table`, the
- * look it takes per context, with `inputs` (attribute → look field) the
- * caller may write over it and `resolve`, the element's own resolver; and
- * `instead`, the contexts it is not drawn in and what stands there. `before`
- * is the look an unset input drew before the element read where it stands
- * (Phase 6), and `beforeInputs` the attributes that set it by hand then.
+ * How each contextual element but the button resolves its look, from its own
+ * `*.context.ts`:
+ * - `table` and `resolve`, the table and the resolver it exports: a name,
+ *   called `(inputs, environment, look)`, or a function
+ *   `(module, inputs, environment, look)` for a resolver of another shape;
+ * - `inputs`, the inputs that choose a look (as the element names them, and
+ *   the resolver's field for each), with `unset` (a field's value when
+ *   nothing is written) and `parse` (a static attribute's value as the
+ *   field takes it); the codemod deletes only `inputs`;
+ * - `flags`, what is no look but steers it (a badge's `uiCorner`);
+ * - `instead`, the contexts it is not drawn in and what stands there (an
+ *   element with no look of its own, the switch and the date row, has only
+ *   this);
+ * - `before`, the look an unset input drew before the element read where it
+ *   stands (Phase 6), and `beforeInputs`, the attributes that set it by
+ *   hand then.
  */
 export const ELEMENT_CONTEXTS = Object.freeze({
+  badge: {
+    file: 'libs/ui/button/src/lib/badge/badge.context.ts',
+    table: 'BADGE_LOOKS',
+    resolve: 'resolveBadgeLook',
+    inputs: { uiProminence: 'prominence', uiTone: 'tone' },
+    flags: (element) => ({ corner: carries(element, 'uiCorner') }),
+  },
+  avatar: {
+    file: 'libs/ui/controls/src/lib/avatar/avatar.context.ts',
+    table: 'AVATAR_LOOKS',
+    resolve: 'resolveAvatarLook',
+    inputs: { uiControlSize: 'controlSize', uiDisplaySize: 'displaySize' },
+    flags: () => ({}),
+  },
+  progressView: {
+    file: 'libs/ui/button/src/lib/progress-view/progress-view.context.ts',
+    table: 'PROGRESS_VIEW_LOOKS',
+    resolve: 'resolveProgressViewLook',
+    inputs: { uiControlSize: 'controlSize' },
+    flags: () => ({}),
+  },
+  sectionHeader: {
+    file: 'libs/ui/patterns/src/lib/section-header/section-header.context.ts',
+    table: 'SECTION_HEADER_LOOKS',
+    resolve: 'resolveSectionHeaderLook',
+    inputs: { uiHeaderProminence: 'headerProminence' },
+    flags: () => ({}),
+  },
   textField: {
     label: 'uiTextField',
     file: `${CONTROLS}/text-field/text-field.context.ts`,
@@ -525,8 +593,7 @@ export const ELEMENT_CONTEXTS = Object.freeze({
       uiControlSize: 'controlSize',
     },
     unset: { textFieldStyle: 'automatic' },
-    resolve: (m, inputs, environment, look) =>
-      m.resolveTextFieldLook(inputs, environment, look),
+    resolve: 'resolveTextFieldLook',
     before: { textFieldStyle: 'roundedBorder', controlSize: 'regular' },
   },
   searchField: {
@@ -535,8 +602,7 @@ export const ELEMENT_CONTEXTS = Object.freeze({
     table: 'SEARCH_FIELD_LOOKS',
     inputs: { uiControlSize: 'controlSize', uiFill: 'fill' },
     parse: { fill: asBoolean },
-    resolve: (m, inputs, environment, look) =>
-      m.resolveSearchFieldLook(inputs, environment, look),
+    resolve: 'resolveSearchFieldLook',
     before: { controlSize: 'regular', fill: false },
   },
   unitField: {
@@ -567,8 +633,7 @@ export const ELEMENT_CONTEXTS = Object.freeze({
     file: `${CONTROLS}/chip/chip.context.ts`,
     table: 'CHIP_LOOKS',
     inputs: { uiControlSize: 'controlSize', uiTint: 'tint' },
-    resolve: (m, inputs, environment, look) =>
-      m.resolveChipLook(inputs, environment, look),
+    resolve: 'resolveChipLook',
     before: { controlSize: 'regular', tint: 'neutral' },
     beforeInputs: { 'data-tint': 'tint' },
   },
@@ -578,8 +643,7 @@ export const ELEMENT_CONTEXTS = Object.freeze({
     table: 'SEGMENTED_CONTROL_LOOKS',
     instead: 'SEGMENTED_CONTROL_INSTEAD',
     inputs: { uiControlSize: 'controlSize' },
-    resolve: (m, inputs, environment, look) =>
-      m.resolveSegmentedControlLook(inputs, environment, look),
+    resolve: 'resolveSegmentedControlLook',
     before: { controlSize: 'small' },
   },
   choiceMenu: {
@@ -598,8 +662,7 @@ export const ELEMENT_CONTEXTS = Object.freeze({
     table: 'DATE_PILL_LOOKS',
     instead: 'DATE_PILL_INSTEAD',
     inputs: { uiControlSize: 'controlSize', uiAlignment: 'alignment' },
-    resolve: (m, inputs, environment, look) =>
-      m.resolveDatePillLook(inputs, environment, look),
+    resolve: 'resolveDatePillLook',
     before: { controlSize: 'regular', alignment: 'leading' },
   },
   dateRow: {
@@ -617,96 +680,104 @@ export const ELEMENT_CONTEXTS = Object.freeze({
   },
 });
 
-/**
- * What a caller wrote on a Phase 6 element, per input it names: its static
- * value, `{ bound }` when a binding sets it, or null.
- */
-export function elementInputsOf(kind, element) {
+/** What a caller wrote on a contextual element: per look input its static
+ *  value, `bound`, or null. */
+export function elementInputsOf(name, element) {
   const written = {};
-  for (const name of Object.keys(ELEMENT_CONTEXTS[kind].inputs ?? {})) {
-    written[name] = valueOf(element, name);
+  for (const input of Object.keys(ELEMENT_CONTEXTS[name].inputs ?? {})) {
+    written[input] = valueOf(element, input);
   }
   return written;
 }
 
-/** The resolver's inputs with `omit` taken away; null when a remaining
- *  input is bound. */
-function elementResolverInputs(spec, written, omit) {
-  const inputs = {};
-  for (const [name, field] of Object.entries(spec.inputs)) {
-    inputs[field] = spec.unset?.[field];
-    const value = written[name];
-    if (value === null || value === undefined || omit.has(name)) continue;
-    if (value.bound) return null;
-    const parse = spec.parse?.[field];
-    inputs[field] = parse ? parse(value.value) : value.value;
-  }
-  return inputs;
-}
-
-/** The look a Phase 6 element resolves to in each environment; null when a
- *  bound input leaves it unknown, or the element has no look table. */
+/**
+ * The look an element resolves to in each environment, with the inputs in
+ * `omit` taken away; null when a remaining input is bound (its value is not
+ * known here), or the element has no look table.
+ */
 export function resolveElementEverywhere(
   root,
-  kind,
+  name,
+  element,
   environments,
   written,
   omit = new Set(),
 ) {
-  const spec = ELEMENT_CONTEXTS[kind];
+  const spec = ELEMENT_CONTEXTS[name];
   if (spec.table === undefined) return null;
   const module = loadContextModule(root, spec.file);
-  const inputs = elementResolverInputs(spec, written, omit);
-  if (inputs === null) return null;
-  return environments.map((environment) =>
-    spec.resolve(
-      module,
-      inputs,
-      environment,
-      module[spec.table][environment.context],
-    ),
-  );
+  const inputs = { ...(spec.flags?.(element) ?? {}) };
+  for (const [input, field] of Object.entries(spec.inputs)) {
+    inputs[field] = spec.unset?.[field];
+    const value = written[input];
+    if (value === null || value === undefined || omit.has(input)) continue;
+    if (value.bound) return null;
+    const parse = spec.parse?.[field];
+    inputs[field] = parse ? parse(value.value) : value.value;
+  }
+  return environments.map((environment) => {
+    const look = module[spec.table][environment.context];
+    return typeof spec.resolve === 'function'
+      ? spec.resolve(module, inputs, environment, look)
+      : module[spec.resolve](inputs, environment, look);
+  });
 }
 
-const sameElementLook = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const sameResolved = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 /**
- * The static inputs of a Phase 6 element that can go: deleting them leaves
- * the look the same in every environment it can stand in. All together
- * first, then one by one, in the order the element names them.
+ * The static look inputs of a contextual element that can go: deleting them
+ * leaves the look the same in every environment it can stand in. All
+ * together first, then one by one, in the order the element names them.
  */
-export function redundantElementInputs(root, kind, environments, written) {
-  const kept = resolveElementEverywhere(root, kind, environments, written);
-  if (kept === null) return [];
-  const candidates = Object.keys(written).filter(
-    (name) => written[name] !== null && !written[name].bound,
+export function redundantElementInputs(
+  root,
+  name,
+  element,
+  environments,
+  written,
+) {
+  const kept = resolveElementEverywhere(
+    root,
+    name,
+    element,
+    environments,
+    written,
   );
+  if (kept === null) return [];
   const omit = new Set();
-  const tryOmit = (names) => {
-    const next = new Set([...omit, ...names]);
+  const candidates = Object.keys(ELEMENT_CONTEXTS[name].inputs ?? {}).filter(
+    (input) =>
+      written[input] !== null &&
+      written[input] !== undefined &&
+      !written[input].bound,
+  );
+  const tryOmit = (inputs) => {
+    const next = new Set([...omit, ...inputs]);
     const looks = resolveElementEverywhere(
       root,
-      kind,
+      name,
+      element,
       environments,
       written,
       next,
     );
     if (looks === null) return false;
-    if (!looks.every((look, index) => sameElementLook(look, kept[index]))) {
+    if (!looks.every((look, index) => sameResolved(look, kept[index]))) {
       return false;
     }
-    for (const name of names) omit.add(name);
+    for (const input of inputs) omit.add(input);
     return true;
   };
   if (!tryOmit(candidates)) {
-    for (const name of candidates) tryOmit([name]);
+    for (const input of candidates) tryOmit([input]);
   }
-  return candidates.filter((name) => omit.has(name));
+  return candidates.filter((input) => omit.has(input));
 }
 
 /**
- * The contexts among `environments` a Phase 6 element is not drawn in,
- * each with what stands there instead (its `*_INSTEAD` table).
+ * The contexts among `environments` an element is not drawn in, each with
+ * what stands there instead (its `*_INSTEAD` table).
  */
 export function misplacedContexts(root, kind, environments) {
   const spec = ELEMENT_CONTEXTS[kind];
@@ -723,7 +794,8 @@ export function misplacedContexts(root, kind, environments) {
 /**
  * The look a Phase 6 element drew before it read where it stands: its
  * written inputs over the old defaults (`before`), with the attributes
- * that set a look by hand then (`beforeInputs`); null when bound.
+ * that set a look by hand then (`beforeInputs`); null when bound or when the
+ * element has no `before`.
  */
 export function elementLookBefore(kind, element) {
   const spec = ELEMENT_CONTEXTS[kind];

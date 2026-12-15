@@ -12,10 +12,13 @@
     <!-- Center vignette — copy sits mid-card (closing-CTA register). -->
     <div class="cr-hero__scrim" uiOverlay="vignette" aria-hidden="true"></div>
 
+    <!-- The copy stands on the film: its heading takes the on-media
+         words from here (docs/designs/contextual-styling.md § 5.9). -->
     <ui-stack
       uiAlignment="center"
       uiSpacing="loose"
       uiPaddingHorizontal="comfortable"
+      uiBackdrop="media"
       class="cr-hero__content"
     >
       <!-- Symmetric spacers center the trio vertically in the card
@@ -23,7 +26,7 @@
       <ui-spacer />
       <!-- Centered pair — title and paragraph mid-card; the capsule CTA
            sits under the film card on the page background. -->
-      <ui-section-header uiAlignment="center" [uiOnMedia]="true">
+      <ui-section-header uiAlignment="center">
         <h1
           uiTitle
           uiReveal

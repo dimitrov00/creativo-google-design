@@ -59,17 +59,22 @@
 
   <sc-demo scTitle="Monogram sizes">
     <ng-container scAbout>
-      The shared control ladder plus the avatar-only
-      <code>extraLarge</code> portrait tier (112px) used by detail sheets. With
-      no <code>uiSrc</code> the monogram renders permanently.
+      The shared control ladder (<code>uiControlSize</code>) plus the
+      avatar-only <code>extraLarge</code> portrait tier (112px) used by detail
+      sheets, written on its own input, <code>uiDisplaySize</code>. With no
+      <code>uiSrc</code> the monogram renders permanently.
     </ng-container>
     <sc-figures>
       @for (size of sizes; track size) {
       <sc-figure
         [scCaption]="'Monogram, ' + size"
-        [scCode]="'uiControlSize=&quot;' + size + '&quot; · src=null'"
+        [scCode]="inputOf(size) + '=&quot;' + size + '&quot; · src=null'"
       >
-        <ui-avatar uiName="Ada Lovelace" [uiControlSize]="size" />
+        <ui-avatar
+          uiName="Ada Lovelace"
+          [uiControlSize]="controlSizeOf(size)"
+          [uiDisplaySize]="displaySizeOf(size)"
+        />
       </sc-figure>
       }
     </sc-figures>
@@ -117,12 +122,13 @@
       @for (sample of imageSamples; track sample.size) {
       <sc-figure
         [scCaption]="'Photo, ' + sample.size"
-        [scCode]="'uiControlSize=&quot;' + sample.size + '&quot; · src=' + sample.src"
+        [scCode]="inputOf(sample.size) + '=&quot;' + sample.size + '&quot; · src=' + sample.src"
       >
         <ui-avatar
           [uiSrc]="sample.src"
           uiName="Ada Lovelace"
-          [uiControlSize]="sample.size"
+          [uiControlSize]="controlSizeOf(sample.size)"
+          [uiDisplaySize]="displaySizeOf(sample.size)"
         />
       </sc-figure>
       }
@@ -243,15 +249,52 @@
       @for (size of sizes; track size) {
       <sc-figure
         [scCaption]="'Broken source, ' + size"
-        [scCode]="'uiControlSize=&quot;' + size + '&quot; · src=example.invalid/x.png'"
+        [scCode]="inputOf(size) + '=&quot;' + size + '&quot; · src=example.invalid/x.png'"
       >
         <ui-avatar
           [uiSrc]="brokenSrc"
           uiName="Ada Lovelace"
-          [uiControlSize]="size"
+          [uiControlSize]="controlSizeOf(size)"
+          [uiDisplaySize]="displaySizeOf(size)"
         />
       </sc-figure>
       }
     </sc-figures>
   </sc-demo>
+
+  <sc-section scTitle="In context">
+    <ng-container scAbout>
+      With no size written, an avatar takes the size of the place it stands in:
+      regular on a page, on a card, in a bar and beside a row, small on a menu's
+      surface. A size written on it wins, and so does
+      <code>uiControlSize</code> set on a container around it. The two display
+      sizes, <code>tile</code> and <code>extraLarge</code>, are never a place's:
+      they are <code>uiDisplaySize</code>, which wins over both. The table is
+      the avatar's own (<code>avatar.context.ts</code>).
+    </ng-container>
+    <ui-stack uiSpacing="regular">
+      <sc-figures>
+        <sc-figure scCaption="Content" scCode="no container">
+          <ui-avatar uiName="Мартин Илиев" />
+        </sc-figure>
+        <sc-figure scCaption="Top bar" scCode="ui-toolbar">
+          <ui-toolbar>
+            <ui-avatar uiName="Мартин Илиев" />
+          </ui-toolbar>
+        </sc-figure>
+        <sc-figure scCaption="List row" scCode="ui-list-row [uiLeading]">
+          <ui-list-group>
+            <ui-list-row>
+              <ui-avatar uiLeading uiName="Мартин Илиев" />
+              Мартин Илиев
+            </ui-list-row>
+          </ui-list-group>
+        </sc-figure>
+        <sc-figure scCaption="Card" scCode="ui-card">
+          <ui-card><ui-avatar uiName="Мартин Илиев" /></ui-card>
+        </sc-figure>
+      </sc-figures>
+      <sc-context-table [scLooks]="looks" scLabel="Avatar in context" />
+    </ui-stack>
+  </sc-section>
 </sc-page>

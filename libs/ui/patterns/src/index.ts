@@ -34,6 +34,7 @@ export * from './lib/reward-moment/reward-moment';
 export * from './lib/rich-text/rich-text';
 export * from './lib/empty-state/empty-state';
 export * from './lib/section-header/section-header';
+export * from './lib/section-header/section-header.context';
 export * from './lib/sheet-action-bar/sheet-action-bar';
 export * from './lib/sheet-header/sheet-header';
 export * from './lib/sheet-headline/sheet-headline';

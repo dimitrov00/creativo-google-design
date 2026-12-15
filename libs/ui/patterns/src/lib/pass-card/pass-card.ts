@@ -55,7 +55,8 @@ type UiPassCardPart = 'figure' | 'holder' | 'detail' | 'state';
  * Slots (projected, so this pattern imports no control):
  * `[uiPassMark]`, top-leading, the shop's `ui-logo` (drawn 20 tall, in
  * the field's ink); `[uiPassBadge]`, top-trailing, ONE plate, a
- * `span[uiBadge uiOnMedia]` (the tier): white, its ink near-black.
+ * `span[uiBadge uiBackdrop="media"]` (the tier): white, its ink
+ * near-black.
  *
  * `uiFrozen` desaturates the FIELD and changes nothing else: the values
  * stay, the foot stays, and the consumer's state line says «Замразено».

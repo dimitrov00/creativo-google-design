@@ -5,50 +5,56 @@ import type { UiChange } from './ui-element-doc';
 export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   'libs/ui/button/src/lib/progress-view/progress-view.ts': [
     {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+      date: '2026-12-16',
+      subject:
+        'feat(ui): badges, avatars, progress and section headers take their context',
     },
     {
-      date: '2026-12-01',
+      date: '2026-12-15',
       subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-09-24',
-      subject:
-        "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
-    },
-    {
-      date: '2026-07-27',
-      subject:
-        'feat(ui): auth-flow DS pieces — phone field, date field, modal sheet, stepper, confetti',
-    },
-    {
-      date: '2026-07-23',
-      subject:
-        'feat(ui): SwiftUI 1:1 vocabulary + DS adoption across app pages and a spec-grade showcase',
+        'feat(ui): an environment that containers provide and elements read (#219)',
     },
   ],
   'libs/ui/button/src/lib/badge/badge.ts': [
     {
-      date: '2026-12-14',
+      date: '2026-12-16',
       subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
+        'feat(ui): badges, avatars, progress and section headers take their context',
     },
     {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
+      date: '2026-12-15',
+      subject: 'feat(ui): a button takes its look from where it stands (#221)',
     },
     {
-      date: '2026-12-01',
+      date: '2026-12-15',
       subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
+        'feat(ui): an environment that containers provide and elements read (#219)',
+    },
+  ],
+  'libs/ui/button/src/lib/button/button.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): badges, avatars, progress and section headers take their context',
+    },
+    {
+      date: '2026-12-15',
+      subject: 'feat(ui): a button takes its look from where it stands (#221)',
+    },
+    {
+      date: '2026-12-15',
+      subject:
+        'feat(ui): an environment that containers provide and elements read (#219)',
+    },
+  ],
+  'libs/ui/controls/src/lib/detail-sheet/detail-sheet.ts': [
+    {
+      date: '2026-12-15',
+      subject: 'feat(ui): a button takes its look from where it stands (#221)',
+    },
+    {
+      date: '2026-12-15',
+      subject: 'feat(ui): every container says where its content stands (#220)',
     },
     {
       date: '2026-11-26',
@@ -56,31 +62,42 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
         'feat(ui): an element index says which design-system element to use (#138)',
     },
     {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
-    },
-    {
-      date: '2026-08-25',
-      subject:
-        'feat(staff): the day agenda, rebuilt around the card and the week strip',
-    },
-    {
       date: '2026-07-29',
-      subject: 'fix(ui): the prominent badge is actually round now',
+      subject:
+        'feat(landing): one-surface catalog sheet, media-card, richer home sections',
     },
     {
-      date: '2026-07-29',
-      subject: 'feat(ui): badge prominence — ≙ SwiftUI .badgeProminence(_:)',
+      date: '2026-07-28',
+      subject:
+        'feat(app): profile editing, resumable onboarding, ui-menu, one app scope',
     },
   ],
-  'libs/ui/button/src/lib/button/button.ts': [
+  'libs/ui/controls/src/lib/modal-sheet/modal-sheet.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): badges, avatars, progress and section headers take their context',
+    },
+    {
+      date: '2026-12-15',
+      subject: 'feat(ui): every container says where its content stands (#220)',
+    },
+    {
+      date: '2026-12-15',
+      subject:
+        'feat(ui): an environment that containers provide and elements read (#219)',
+    },
     {
       date: '2026-12-09',
       subject:
         'refactor(showcase): button, menu and modal-sheet pages are generated from docs beside the element (#185)',
     },
     {
+      date: '2026-12-09',
+      subject:
+        'refactor(workspace): apply P0 and P1 architecture review improvements (#180)',
+    },
+    {
       date: '2026-12-07',
       subject:
         'docs: design rulings move into the repo; springs leave the trial (#177)',
@@ -90,29 +107,9 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
     },
     {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'fix(a11y): bar charts expose their bars, a scroll column scrolls from the keyboard, and a schedule day is named as a person says it (#144)',
-    },
-    {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-25',
-      subject:
-        "feat(staff): the shop's view is the chart button — «Анализи» opens with the decisions on top, and the schedule only counts them (#135)",
-    },
-    {
-      date: '2026-11-20',
-      subject:
-        'fix(a11y): controls are named by the words they print, and axe-core moves to 4.14 (#125)',
     },
   ],
   'libs/ui/controls/src/lib/ambient-video/ambient-video.ts': [
@@ -138,6 +135,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/controls/src/lib/amount-field/amount-field.ts': [
+    {
+      date: '2026-12-15',
+      subject:
+        'feat(ui): an environment that containers provide and elements read (#219)',
+    },
     {
       date: '2026-12-01',
       subject:
@@ -177,6 +179,16 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/avatar/avatar.ts': [
     {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): badges, avatars, progress and section headers take their context',
+    },
+    {
+      date: '2026-12-15',
+      subject:
+        'feat(ui): an environment that containers provide and elements read (#219)',
+    },
+    {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
     },
@@ -205,17 +217,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(staff): the day agenda, rebuilt around the card and the week strip',
     },
-    {
-      date: '2026-07-31',
-      subject:
-        'feat(ui): glass becomes theme-aware, and on-media asks for the white film',
-    },
-    {
-      date: '2026-07-31',
-      subject: 'feat(booking): the /book flow, end to end',
-    },
   ],
   'libs/ui/controls/src/lib/avatar-group/avatar-group.ts': [
+    {
+      date: '2026-12-15',
+      subject:
+        'feat(ui): an environment that containers provide and elements read (#219)',
+    },
     {
       date: '2026-12-11',
       subject:
@@ -234,6 +242,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/avatar-orbit/avatar-orbit.ts': [
     {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): badges, avatars, progress and section headers take their context',
+    },
+    {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
@@ -245,6 +258,10 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/controls/src/lib/choice-menu/choice-menu.ts': [
+    {
+      date: '2026-12-15',
+      subject: 'feat(ui): every container says where its content stands (#220)',
+    },
     {
       date: '2026-12-14',
       subject:
@@ -280,11 +297,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(analytics): the scope as sets — submenus of tick boxes for shops and barbers',
     },
-    {
-      date: '2026-11-09',
-      subject:
-        'feat(analytics): page dots, larger pills, sectioned scope menu, list-fill cards',
-    },
   ],
   'libs/ui/controls/src/lib/choice-tiles/choice-tiles.ts': [
     {
@@ -318,6 +330,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/controls/src/lib/code-field/code-field.ts': [
+    {
+      date: '2026-12-15',
+      subject:
+        'feat(ui): an environment that containers provide and elements read (#219)',
+    },
     {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
@@ -366,6 +383,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/date-field/date-field.ts': [
     {
+      date: '2026-12-15',
+      subject:
+        'feat(ui): an environment that containers provide and elements read (#219)',
+    },
+    {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
     },
@@ -401,6 +423,15 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/controls/src/lib/date-pill/date-pill.ts': [
+    {
+      date: '2026-12-15',
+      subject: 'feat(ui): every container says where its content stands (#220)',
+    },
+    {
+      date: '2026-12-15',
+      subject:
+        'feat(ui): an environment that containers provide and elements read (#219)',
+    },
     {
       date: '2026-12-01',
       subject:
@@ -454,23 +485,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
         'feat(team): the bookings a last working day leaves behind — dotted on the calendar, counted in a warning, listed and linked; one date row for every form (#92)',
     },
   ],
-  'libs/ui/controls/src/lib/detail-sheet/detail-sheet.ts': [
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-07-29',
-      subject:
-        'feat(landing): one-surface catalog sheet, media-card, richer home sections',
-    },
-    {
-      date: '2026-07-28',
-      subject:
-        'feat(app): profile editing, resumable onboarding, ui-menu, one app scope',
-    },
-  ],
   'libs/ui/controls/src/lib/map/map.ts': [
     {
       date: '2026-12-10',
@@ -513,6 +527,16 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/media-card/media-card.ts': [
     {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): badges, avatars, progress and section headers take their context',
+    },
+    {
+      date: '2026-12-15',
+      subject:
+        'feat(ui): an environment that containers provide and elements read (#219)',
+    },
+    {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
@@ -533,48 +557,12 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
         'feat(landing): one-surface catalog sheet, media-card, richer home sections',
     },
   ],
-  'libs/ui/controls/src/lib/modal-sheet/modal-sheet.ts': [
-    {
-      date: '2026-12-09',
-      subject:
-        'refactor(showcase): button, menu and modal-sheet pages are generated from docs beside the element (#185)',
-    },
-    {
-      date: '2026-12-09',
-      subject:
-        'refactor(workspace): apply P0 and P1 architecture review improvements (#180)',
-    },
-    {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
-    },
-    {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-16',
-      subject:
-        'feat(team): account first — add a barber from their account, return with it, keep the periods worked before (#99)',
-    },
-    {
-      date: '2026-11-05',
-      subject:
-        "feat(search): bar title, a found visit's sheet, typed text as a filter",
-    },
-    {
-      date: '2026-11-05',
-      subject:
-        "feat(search): the page's own bar on the floor, a card of keys on focus",
-    },
-  ],
   'libs/ui/controls/src/lib/month-picker/month-picker.ts': [
+    {
+      date: '2026-12-15',
+      subject:
+        'feat(ui): an environment that containers provide and elements read (#219)',
+    },
     {
       date: '2026-12-01',
       subject:
@@ -608,11 +596,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-10-11',
       subject:
         'refactor: the layering pass — libs/ecs-core exported through @core/* tier barrels',
-    },
-    {
-      date: '2026-10-11',
-      subject:
-        'refactor: the flatten pass — Laws 6 and 7 across ecs-core and its shims',
     },
   ],
   'libs/ui/controls/src/lib/otp-field/otp-field.ts': [
@@ -670,6 +653,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/phone-field/phone-field.ts': [
     {
+      date: '2026-12-15',
+      subject:
+        'feat(ui): an environment that containers provide and elements read (#219)',
+    },
+    {
       date: '2026-12-07',
       subject:
         'docs: design rulings move into the repo; springs leave the trial (#177)',
@@ -703,11 +691,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         "refactor: no no-op mappers — callables answer their pipeline's value, forwarders and identity copies deleted, enforced by creativo/no-identity-mapper",
     },
-    {
-      date: '2026-10-23',
-      subject:
-        'refactor(ui): UI residue cleanup — the visit shim, the kind unions, the stray classes, the ambient clock',
-    },
   ],
   'libs/ui/controls/src/lib/progress-ring/progress-ring.ts': [
     {
@@ -727,6 +710,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/controls/src/lib/rich-text-editor/rich-text-editor.ts': [
+    {
+      date: '2026-12-15',
+      subject:
+        'feat(ui): an environment that containers provide and elements read (#219)',
+    },
     {
       date: '2026-12-14',
       subject:
@@ -757,6 +745,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/controls/src/lib/search-field/search-field.ts': [
+    {
+      date: '2026-12-15',
+      subject:
+        'feat(ui): an environment that containers provide and elements read (#219)',
+    },
     {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
@@ -789,10 +782,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-05',
       subject:
         'feat(search): full screen, grown from the bar; filters float over the field',
-    },
-    {
-      date: '2026-11-05',
-      subject: 'feat(search): search at the thumb, as iOS 26 Mail and Photos',
     },
   ],
   'libs/ui/controls/src/lib/segmented-control/segmented-control.ts': [
@@ -953,6 +942,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/chip/chip.ts': [
     {
+      date: '2026-12-15',
+      subject:
+        'feat(ui): an environment that containers provide and elements read (#219)',
+    },
+    {
       date: '2026-12-11',
       subject:
         'fix(ui): composite avatar-group discs over opaque ground (#207)',
@@ -986,13 +980,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(ui): the accent law and the client-card design language — one orange, words are ink',
     },
-    {
-      date: '2026-09-24',
-      subject:
-        "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
-    },
   ],
   'libs/ui/controls/src/lib/person-tile/person-tile.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): badges, avatars, progress and section headers take their context',
+    },
     {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
@@ -1036,12 +1030,31 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/tab-bar/tab-bar.ts': [
     {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): badges, avatars, progress and section headers take their context',
+    },
+    {
+      date: '2026-12-15',
+      subject: 'feat(ui): every container says where its content stands (#220)',
+    },
+    {
+      date: '2026-12-15',
+      subject:
+        'feat(ui): an environment that containers provide and elements read (#219)',
+    },
+    {
       date: '2026-12-15',
       subject:
         'fix(web): a failed read says so and retries, every time reads 24-hour, the tab bar joins the design system and glides, and the showcase runs on today (#217)',
     },
   ],
   'libs/ui/controls/src/lib/text-field/text-field.ts': [
+    {
+      date: '2026-12-15',
+      subject:
+        'feat(ui): an environment that containers provide and elements read (#219)',
+    },
     {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
@@ -1239,6 +1252,10 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/layout/src/lib/toolbar/toolbar.ts': [
     {
+      date: '2026-12-15',
+      subject: 'feat(ui): every container says where its content stands (#220)',
+    },
+    {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
@@ -1310,6 +1327,14 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/patterns/src/lib/alert/alert.ts': [
+    {
+      date: '2026-12-15',
+      subject: 'feat(ui): a button takes its look from where it stands (#221)',
+    },
+    {
+      date: '2026-12-15',
+      subject: 'feat(ui): every container says where its content stands (#220)',
+    },
     {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
@@ -1401,6 +1426,10 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/card/card.ts': [
     {
+      date: '2026-12-15',
+      subject: 'feat(ui): every container says where its content stands (#220)',
+    },
+    {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
@@ -1433,11 +1462,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-07-29',
       subject:
         'feat(landing): one-surface catalog sheet, media-card, richer home sections',
-    },
-    {
-      date: '2026-07-27',
-      subject:
-        'feat(ui): auth-flow DS pieces — phone field, date field, modal sheet, stepper, confetti',
     },
   ],
   'libs/ui/patterns/src/lib/check-list/check-list.ts': [
@@ -1619,6 +1643,10 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/list-group/list-group.ts': [
     {
+      date: '2026-12-15',
+      subject: 'feat(ui): every container says where its content stands (#220)',
+    },
+    {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
@@ -1651,13 +1679,12 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
     },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
   ],
   'libs/ui/patterns/src/lib/list-row/list-row.ts': [
+    {
+      date: '2026-12-15',
+      subject: 'feat(ui): every container says where its content stands (#220)',
+    },
     {
       date: '2026-12-14',
       subject:
@@ -1691,11 +1718,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-07',
-      subject:
-        "test(ui): record the person tile's check and the row's trailing glyph rung",
     },
   ],
   'libs/ui/patterns/src/lib/mark-scale/mark-scale.ts': [
@@ -1750,6 +1772,10 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/menu/menu.ts': [
     {
+      date: '2026-12-15',
+      subject: 'feat(ui): every container says where its content stands (#220)',
+    },
+    {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
@@ -1783,10 +1809,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(analytics): the scope as sets — submenus of tick boxes for shops and barbers',
     },
-    {
-      date: '2026-11-05',
-      subject: "feat(search): the card of keys is the ＋ menu's segmented list",
-    },
   ],
   'libs/ui/patterns/src/lib/metric/metric.ts': [
     {
@@ -1810,6 +1832,10 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/patterns/src/lib/notice/notice.ts': [
+    {
+      date: '2026-12-15',
+      subject: 'feat(ui): every container says where its content stands (#220)',
+    },
     {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
@@ -1836,6 +1862,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/patterns/src/lib/coupon-card/occasion-band.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): badges, avatars, progress and section headers take their context',
+    },
     {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
@@ -1868,6 +1899,14 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/page-action-bar/page-action-bar.ts': [
     {
+      date: '2026-12-15',
+      subject: 'feat(ui): a button takes its look from where it stands (#221)',
+    },
+    {
+      date: '2026-12-15',
+      subject: 'feat(ui): every container says where its content stands (#220)',
+    },
+    {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
@@ -1895,17 +1934,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(staff): the day agenda, rebuilt around the card and the week strip',
     },
-    {
-      date: '2026-07-31',
-      subject: 'feat(booking): the /book flow, end to end',
-    },
-    {
-      date: '2026-07-28',
-      subject:
-        'feat(app): profile editing, resumable onboarding, ui-menu, one app scope',
-    },
   ],
   'libs/ui/patterns/src/lib/pass-card/pass-card.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): badges, avatars, progress and section headers take their context',
+    },
     {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
@@ -2042,6 +2077,24 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/section-header/section-header.ts': [
     {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): badges, avatars, progress and section headers take their context',
+    },
+    {
+      date: '2026-12-15',
+      subject: 'feat(ui): a button takes its look from where it stands (#221)',
+    },
+    {
+      date: '2026-12-15',
+      subject: 'feat(ui): every container says where its content stands (#220)',
+    },
+    {
+      date: '2026-12-15',
+      subject:
+        'feat(ui): an environment that containers provide and elements read (#219)',
+    },
+    {
       date: '2026-12-01',
       subject:
         "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
@@ -2060,28 +2113,16 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(ui): the accent law and the client-card design language — one orange, words are ink',
     },
-    {
-      date: '2026-08-25',
-      subject:
-        'feat(staff): the day agenda, rebuilt around the card and the week strip',
-    },
-    {
-      date: '2026-07-28',
-      subject:
-        'feat(app): profile editing, resumable onboarding, ui-menu, one app scope',
-    },
-    {
-      date: '2026-07-23',
-      subject:
-        'feat(ui): SwiftUI 1:1 vocabulary + DS adoption across app pages and a spec-grade showcase',
-    },
-    {
-      date: '2026-07-23',
-      subject:
-        'feat(ui): SwiftUI-parity primitive layer — icon registry, materials, sheet chrome, fixed icon ladder',
-    },
   ],
   'libs/ui/patterns/src/lib/sheet-action-bar/sheet-action-bar.ts': [
+    {
+      date: '2026-12-15',
+      subject: 'feat(ui): a button takes its look from where it stands (#221)',
+    },
+    {
+      date: '2026-12-15',
+      subject: 'feat(ui): every container says where its content stands (#220)',
+    },
     {
       date: '2026-12-09',
       subject:
@@ -2112,18 +2153,12 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
     },
-    {
-      date: '2026-09-10',
-      subject:
-        'feat(ui): fields with units, choice menus with details, menus in the top layer, tabular figures',
-    },
-    {
-      date: '2026-07-28',
-      subject:
-        'feat(app): profile editing, resumable onboarding, ui-menu, one app scope',
-    },
   ],
   'libs/ui/patterns/src/lib/sheet-header/sheet-header.ts': [
+    {
+      date: '2026-12-15',
+      subject: 'feat(ui): every container says where its content stands (#220)',
+    },
     {
       date: '2026-12-10',
       subject:
@@ -2159,13 +2194,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(ui): the accent law and the client-card design language — one orange, words are ink',
     },
-    {
-      date: '2026-09-10',
-      subject:
-        'feat(ui): fields with units, choice menus with details, menus in the top layer, tabular figures',
-    },
   ],
   'libs/ui/patterns/src/lib/sheet-headline/sheet-headline.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): badges, avatars, progress and section headers take their context',
+    },
     {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
@@ -2265,6 +2300,10 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/toast/toast.ts': [
     {
+      date: '2026-12-15',
+      subject: 'feat(ui): a button takes its look from where it stands (#221)',
+    },
+    {
       date: '2026-12-07',
       subject:
         'docs: design rulings move into the repo; springs leave the trial (#177)',
@@ -2299,13 +2338,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(ui): the accent law and the client-card design language — one orange, words are ink',
     },
-    {
-      date: '2026-09-24',
-      subject:
-        'feat(ui): the icon and logo registry — inline SVG from a pinned Material revision, a manifest seam, lint guards; the ligature font is gone',
-    },
   ],
   'libs/ui/patterns/src/lib/coupon-card/coupon-card.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): badges, avatars, progress and section headers take their context',
+    },
     {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
@@ -2338,6 +2377,10 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/modifiers/src/lib/font.directive.ts': [
     {
+      date: '2026-12-15',
+      subject: 'feat(ui): every container says where its content stands (#220)',
+    },
+    {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
@@ -2371,15 +2414,14 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-05',
-      subject:
-        'fix(ds): the search capsule frosts in a bar and drops its hairline',
     },
   ],
   'libs/ui/modifiers/src/lib/foreground.directive.ts': [
     {
+      date: '2026-12-15',
+      subject: 'feat(ui): every container says where its content stands (#220)',
+    },
+    {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
@@ -2413,15 +2455,14 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-05',
-      subject:
-        'fix(ds): the search capsule frosts in a bar and drops its hairline',
     },
   ],
   'libs/ui/modifiers/src/lib/frame.directive.ts': [
     {
+      date: '2026-12-15',
+      subject: 'feat(ui): every container says where its content stands (#220)',
+    },
+    {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
@@ -2455,15 +2496,14 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-05',
-      subject:
-        'fix(ds): the search capsule frosts in a bar and drops its hairline',
     },
   ],
   'libs/ui/modifiers/src/lib/interactive.directive.ts': [
     {
+      date: '2026-12-15',
+      subject: 'feat(ui): every container says where its content stands (#220)',
+    },
+    {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
@@ -2497,15 +2537,14 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-05',
-      subject:
-        'fix(ds): the search capsule frosts in a bar and drops its hairline',
     },
   ],
   'libs/ui/modifiers/src/lib/link.directive.ts': [
     {
+      date: '2026-12-15',
+      subject: 'feat(ui): every container says where its content stands (#220)',
+    },
+    {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
@@ -2539,15 +2578,14 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-05',
-      subject:
-        'fix(ds): the search capsule frosts in a bar and drops its hairline',
     },
   ],
   'libs/ui/modifiers/src/lib/material.directive.ts': [
     {
+      date: '2026-12-15',
+      subject: 'feat(ui): every container says where its content stands (#220)',
+    },
+    {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
@@ -2581,15 +2619,14 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-05',
-      subject:
-        'fix(ds): the search capsule frosts in a bar and drops its hairline',
     },
   ],
   'libs/ui/modifiers/src/lib/multiline-text-alignment.directive.ts': [
     {
+      date: '2026-12-15',
+      subject: 'feat(ui): every container says where its content stands (#220)',
+    },
+    {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
@@ -2623,15 +2660,14 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-05',
-      subject:
-        'fix(ds): the search capsule frosts in a bar and drops its hairline',
     },
   ],
   'libs/ui/modifiers/src/lib/overlay.directive.ts': [
     {
+      date: '2026-12-15',
+      subject: 'feat(ui): every container says where its content stands (#220)',
+    },
+    {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
@@ -2665,15 +2701,14 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-05',
-      subject:
-        'fix(ds): the search capsule frosts in a bar and drops its hairline',
     },
   ],
   'libs/ui/modifiers/src/lib/padding.directive.ts': [
     {
+      date: '2026-12-15',
+      subject: 'feat(ui): every container says where its content stands (#220)',
+    },
+    {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
@@ -2707,15 +2742,14 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-05',
-      subject:
-        'fix(ds): the search capsule frosts in a bar and drops its hairline',
     },
   ],
   'libs/ui/modifiers/src/lib/radius.directive.ts': [
     {
+      date: '2026-12-15',
+      subject: 'feat(ui): every container says where its content stands (#220)',
+    },
+    {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
@@ -2749,15 +2783,14 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-05',
-      subject:
-        'fix(ds): the search capsule frosts in a bar and drops its hairline',
     },
   ],
   'libs/ui/modifiers/src/lib/reorder.directive.ts': [
     {
+      date: '2026-12-15',
+      subject: 'feat(ui): every container says where its content stands (#220)',
+    },
+    {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
@@ -2791,15 +2824,14 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-05',
-      subject:
-        'fix(ds): the search capsule frosts in a bar and drops its hairline',
     },
   ],
   'libs/ui/modifiers/src/lib/reveal.directive.ts': [
     {
+      date: '2026-12-15',
+      subject: 'feat(ui): every container says where its content stands (#220)',
+    },
+    {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
@@ -2833,15 +2865,14 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-05',
-      subject:
-        'fix(ds): the search capsule frosts in a bar and drops its hairline',
     },
   ],
   'libs/ui/modifiers/src/lib/text.directive.ts': [
     {
+      date: '2026-12-15',
+      subject: 'feat(ui): every container says where its content stands (#220)',
+    },
+    {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
@@ -2875,15 +2906,14 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-05',
-      subject:
-        'fix(ds): the search capsule frosts in a bar and drops its hairline',
     },
   ],
   'libs/ui/modifiers/src/lib/visually-hidden.directive.ts': [
     {
+      date: '2026-12-15',
+      subject: 'feat(ui): every container says where its content stands (#220)',
+    },
+    {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
@@ -2917,15 +2947,14 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-05',
-      subject:
-        'fix(ds): the search capsule frosts in a bar and drops its hairline',
     },
   ],
   'libs/ui/modifiers/src/lib/weight.directive.ts': [
     {
+      date: '2026-12-15',
+      subject: 'feat(ui): every container says where its content stands (#220)',
+    },
+    {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
@@ -2959,11 +2988,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-05',
-      subject:
-        'fix(ds): the search capsule frosts in a bar and drops its hairline',
     },
   ],
   'libs/ui/charts/src/lib/bar-chart/bar-chart.ts': [
@@ -3154,6 +3178,10 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/icons/src/lib/icon/icon.ts': [
     {
+      date: '2026-12-15',
+      subject: 'feat(ui): a button takes its look from where it stands (#221)',
+    },
+    {
       date: '2026-12-07',
       subject:
         'docs: design rulings move into the repo; springs leave the trial (#177)',
@@ -3179,6 +3207,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
         'feat(ui): the icon and logo registry — inline SVG from a pinned Material revision, a manifest seam, lint guards; the ligature font is gone',
     },
   ],
+  'libs/ui/icons/src/lib/label/label.ts': [],
   'libs/ui/icons/src/lib/logo/logo.ts': [
     {
       date: '2026-11-26',

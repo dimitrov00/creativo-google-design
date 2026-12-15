@@ -5,9 +5,16 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { UiButton } from '@creativo/ui/button';
-import { UiChoiceMenu, UiTab, UiTabBar } from '@creativo/ui/controls';
+import { UiBadge, UiButton, UiProgressView } from '@creativo/ui/button';
+import {
+  UiAvatar,
+  UiChoiceMenu,
+  UiMediaCard,
+  UiTab,
+  UiTabBar,
+} from '@creativo/ui/controls';
 import { UiIcon, UiLabel } from '@creativo/ui/icons';
+import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
 import { UiToolbar } from '@creativo/ui/layout';
 import {
   UiAlert,
@@ -47,6 +54,11 @@ const LABEL_MARKUP = '<ui-label uiIcon="action.add">Добави</ui-label>';
 const PRIMARY_MARKUP = `<button uiButton>Отказ</button>
 <button uiButton uiPrimaryAction>Запази</button>`;
 
+/** What every cell of the other elements' matrix holds, as it stands. */
+const OTHERS_MARKUP = `<span uiBadge>Ново</span>
+<ui-avatar uiName="Мартин Илиев" />
+<ui-progress-view />
+<ui-section-header><h3 uiTitle>Услуги</h3></ui-section-header>`;
 /** The markup each element's cells hold, with nothing written for its look. */
 const ELEMENT_MARKUP: Readonly<Record<ScContextElement, string>> = {
   textField: '<input uiTextField placeholder="Име" />',
@@ -91,18 +103,23 @@ const ALERT_ACTIONS: readonly UiAlertAction[] = [
     ScPage,
     ScSection,
     UiAlert,
+    UiAvatar,
+    UiBadge,
     UiButton,
     UiCard,
     UiChoiceMenu,
     UiForm,
+    UiHeaderProminenceDirective,
     UiIcon,
     UiLabel,
     UiListGroup,
     UiListRow,
+    UiMediaCard,
     UiMenu,
     UiMenuTrigger,
     UiNotice,
     UiPageActionBar,
+    UiProgressView,
     UiSectionHeader,
     UiSheetHeader,
     UiTab,
@@ -126,6 +143,9 @@ export class ContextsPage {
   );
   protected readonly primaryMarkup = computed(() =>
     this.samples.inCode(PRIMARY_MARKUP),
+  );
+  protected readonly othersMarkup = computed(() =>
+    this.samples.inCode(OTHERS_MARKUP),
   );
 
   protected readonly alertActions = ALERT_ACTIONS;
@@ -154,5 +174,6 @@ export class ContextsPage {
   protected readonly menuOpen = signal(false);
   protected readonly barMenuOpen = signal(false);
   protected readonly alertOpen = signal(false);
+  protected readonly othersMenuOpen = signal(false);
   protected readonly labelAlertOpen = signal(false);
 }

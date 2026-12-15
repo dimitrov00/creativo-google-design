@@ -2,16 +2,19 @@ import { Directive, computed, input } from '@angular/core';
 import {
   provideUiEnvironmentModifier,
   type UiBackdrop,
+  type UiBadgeProminence,
   type UiButtonStyle,
   type UiButtonTint,
   type UiControlSize,
   type UiEnvironmentModifier,
+  type UiHeaderProminence,
   type UiLabelStyle,
 } from './environment';
 
 /*
  * THE ENVIRONMENT MODIFIERS (≙ SwiftUI's `.controlSize(_:)`, `.buttonStyle(_:)`,
- * `.labelStyle(_:)` and `.tint(_:)` on a container): a style set once on any
+ * `.labelStyle(_:)`, `.tint(_:)`, `.badgeProminence(_:)` and
+ * `.headerProminence(_:)` on a container): a style set once on any
  * element reaches the element and everything inside it, unless a nearer
  * modifier, a context that resets (a menu, an alert, the tab bar) or an
  * element's own input says otherwise.
@@ -124,5 +127,52 @@ export class UiBackdropDirective implements UiEnvironmentModifier {
   readonly uiBackdrop = input<UiBackdrop | undefined>(undefined);
   readonly environmentValues = computed(() => ({
     backdrop: this.uiBackdrop(),
+  }));
+}
+
+/**
+ * ≙ SwiftUI `.badgeProminence(_:)` on a container: how loudly every badge
+ * inside speaks unless it names its own `uiProminence` (a list group's quiet
+ * counts, `decreased`). A menu, an alert and the tab bar reset it; a corner
+ * count (`uiBadgeCount`) keeps its own.
+ *
+ * @uiPurpose Sets how prominent (decreased, standard, increased) every badge
+ *   inside an element is.
+ * @uiSwiftUI `.badgeProminence(_:)`
+ * @uiAliases badge prominence, quiet badges, counts, environment
+ */
+@Directive({
+  selector: '[uiBadgeProminence]',
+  providers: [provideUiEnvironmentModifier(UiBadgeProminenceDirective)],
+})
+export class UiBadgeProminenceDirective implements UiEnvironmentModifier {
+  readonly uiBadgeProminence = input<UiBadgeProminence | undefined>(undefined);
+  readonly environmentValues = computed(() => ({
+    badgeProminence: this.uiBadgeProminence(),
+  }));
+}
+
+/**
+ * ≙ SwiftUI `.headerProminence(_:)` on a container: how every section header
+ * inside speaks unless it names its own (`increased`, the module heading;
+ * `standard`, the list label). A sheet's body sets `standard` by itself. On
+ * a `ui-section-header` it sits under the header's own input, so Angular
+ * hands the binding to both.
+ *
+ * @uiPurpose Sets whether the section headers inside an element are list
+ *   labels or module headings.
+ * @uiSwiftUI `.headerProminence(_:)`
+ * @uiAliases header prominence, section headings, environment
+ */
+@Directive({
+  selector: '[uiHeaderProminence]',
+  providers: [provideUiEnvironmentModifier(UiHeaderProminenceDirective)],
+})
+export class UiHeaderProminenceDirective implements UiEnvironmentModifier {
+  readonly uiHeaderProminence = input<UiHeaderProminence | undefined>(
+    undefined,
+  );
+  readonly environmentValues = computed(() => ({
+    headerProminence: this.uiHeaderProminence(),
   }));
 }

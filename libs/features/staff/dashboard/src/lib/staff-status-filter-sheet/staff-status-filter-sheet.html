@@ -45,14 +45,10 @@
         >
           <span uiLeading>
             @if (barber.tone === null) {
-            <ui-avatar uiIcon="booking.anyBarber" uiControlSize="regular" />
+            <ui-avatar uiIcon="booking.anyBarber" />
             } @else {
             <span class="staff-scope__face">
-              <ui-avatar
-                [uiSrc]="barber.avatarSrc"
-                [uiName]="barber.label"
-                uiControlSize="regular"
-              />
+              <ui-avatar [uiSrc]="barber.avatarSrc" [uiName]="barber.label" />
               <span
                 class="staff-scope__swatch"
                 [attr.data-barber-tone]="barber.tone"

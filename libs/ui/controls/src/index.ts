@@ -15,6 +15,7 @@ export * from './lib/chip/chip.context';
 export * from './lib/switch/switch';
 export * from './lib/switch/switch.context';
 export * from './lib/avatar/avatar';
+export * from './lib/avatar/avatar.context';
 export * from './lib/avatar-group/avatar-group';
 export * from './lib/avatar-orbit/avatar-orbit';
 export * from './lib/person-tile/person-tile';

@@ -1,13 +1,20 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import type { UiAvatarOrbitFace, UiAvatarSize } from '@creativo/ui/controls';
+import type {
+  UiAvatarDisplaySize,
+  UiAvatarOrbitFace,
+  UiAvatarSize,
+} from '@creativo/ui/controls';
 import type { UiControlSize } from '@creativo/ui/environment';
 import {
+  AVATAR_LOOKS,
   UiAvatar,
   UiAvatarGroup,
   UiAvatarOrbit,
   UiChip,
 } from '@creativo/ui/controls';
-import { UiFlow, UiStack } from '@creativo/ui/layout';
+import { UiFlow, UiStack, UiToolbar } from '@creativo/ui/layout';
+import { UiCard, UiListGroup, UiListRow } from '@creativo/ui/patterns';
+import { ScContextTable } from '@showcase/shared/context-table';
 import { ScDemo } from '@showcase/shared/demo';
 import { ScFigure, ScFigures } from '@showcase/shared/figure';
 import {
@@ -42,6 +49,11 @@ const PHOTO = {
   selector: 'cr-avatar-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScContextTable,
+    UiCard,
+    UiListGroup,
+    UiListRow,
+    UiToolbar,
     ScAnatomy,
     ScDemo,
     ScFigure,
@@ -60,6 +72,9 @@ const PHOTO = {
   styleUrl: './avatar.page.css',
 })
 export class AvatarPage {
+  /** The «In context» table: the element's own, read as it resolves. */
+  protected readonly looks = AVATAR_LOOKS;
+
   /** The element's pieces, found on the live element by selector. */
   protected readonly anatomyParts: readonly ScAnatomyPart[] = [
     {
@@ -125,4 +140,20 @@ export class AvatarPage {
 
   /** Guaranteed-to-fail source — demonstrates the error → placeholder path. */
   protected readonly brokenSrc = 'https://example.invalid/x.png';
+
+  /** A display tier (`tile`, `extraLarge`) goes on `uiDisplaySize`; a rung
+   *  of the control scale on `uiControlSize`. */
+  protected isDisplaySize(size: UiAvatarSize): size is UiAvatarDisplaySize {
+    return size === 'tile' || size === 'extraLarge';
+  }
+  protected controlSizeOf(size: UiAvatarSize): UiControlSize | undefined {
+    return this.isDisplaySize(size) ? undefined : size;
+  }
+  protected displaySizeOf(size: UiAvatarSize): UiAvatarDisplaySize | undefined {
+    return this.isDisplaySize(size) ? size : undefined;
+  }
+  /** The input a size is written on, for the figure's code. */
+  protected inputOf(size: UiAvatarSize): string {
+    return this.isDisplaySize(size) ? 'uiDisplaySize' : 'uiControlSize';
+  }
 }

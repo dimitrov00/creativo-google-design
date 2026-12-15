@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { UiAmbientVideo } from '@creativo/ui/controls';
+import { UiBackdropDirective } from '@creativo/ui/environment';
 import { UiSpacer, UiStack } from '@creativo/ui/layout';
 import {
   UiOverlayDirective,
@@ -30,6 +31,7 @@ import { LocaleThemeToggleComponent } from '@creativo/features/shared/shell';
   selector: 'cr-landing-hero',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    UiBackdropDirective,
     BookingCtaComponent,
     LocaleThemeToggleComponent,
     TranslocoDirective,
