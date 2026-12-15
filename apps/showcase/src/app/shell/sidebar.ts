@@ -21,6 +21,7 @@ import {
 } from '@showcase/catalog/catalog';
 import { ElementDocs } from '@showcase/catalog/element-docs.service';
 import { filter } from 'rxjs';
+import { SCREEN_AREAS, screenPath, screensIn } from '../screens/screens';
 
 /** One row of the navigation tree: a page, or a chapter that holds rows. */
 interface TreeNode {
@@ -66,6 +67,7 @@ function treeOf(): readonly TreeNode[] {
   const foundations = entryAt('/foundations');
   const index = entryAt('/controls');
   const reference = entryAt('/reference');
+  const screens = entryAt('/screens');
   return [
     ...(overview ? [page(overview)] : []),
     ...(news ? [page(news)] : []),
@@ -90,6 +92,25 @@ function treeOf(): readonly TreeNode[] {
         icon: group.icon ?? null,
         entry: null,
         children: group.entries.map((entry) => page(entry)),
+      })),
+    },
+    {
+      id: 'screens',
+      label: 'Screens',
+      path: screens?.path ?? null,
+      icon: null,
+      entry: screens,
+      // The app's pages by area: a chapter each, with no page of its own.
+      children: SCREEN_AREAS.map((area) => ({
+        id: `screens-${area.area}`,
+        label: area.title,
+        path: null,
+        icon: null,
+        entry: null,
+        children: screensIn(area.area).flatMap((screen) => {
+          const entry = entryAt(screenPath(screen.slug));
+          return entry === null ? [] : [page(entry)];
+        }),
       })),
     },
     ...(reference ? [page(reference, 'Reference')] : []),

@@ -4,7 +4,7 @@ import { SessionAccessSystem } from '@core/systems';
 import { HomeLandingService } from '@creativo/features/client/account-state';
 import { AUTH_SESSION_PORTS } from '@creativo/infrastructure/port-tokens';
 import { firstValueFrom } from 'rxjs';
-import { isStandalone } from '../shell/is-standalone';
+import { isStandalone } from './is-standalone';
 
 /**
  * `/`, THE DISPATCHER (blueprint §1.4; owner rulings 2026-11-25, Q3–Q4 of

@@ -76,7 +76,7 @@ const GLYPH = (where: string, nodes: string): AxeWaiver => ({
   reason: `${where}, which is a picture and not the control’s label (WCAG 2.5.3 is about label text); its words are in the accessible name. Decided 2026-11-26, docs/designs/accessibility-findings.md.`,
 });
 
-/** The web app's waivers, keyed by the route as `apps/web/src/app/app.routes.ts` writes it. */
+/** The web app's waivers, keyed by the route as `libs/features/app/routes/src/lib/app.routes.ts` writes it. */
 export const WEB_ROUTE_WAIVERS: Readonly<Record<string, readonly AxeWaiver[]>> =
   {
     'staff/schedule': [

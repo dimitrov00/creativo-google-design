@@ -15,7 +15,7 @@ import { ReadAsBannerComponent } from '@creativo/features/shared/shell/read-as';
 import { E2eSignInHookService } from '@creativo/infrastructure/firebase-auth';
 import { environment } from '../environments/environment';
 import { AppChromeService } from './shell/app-chrome.service';
-import { TabBar } from './shell/tab-bar/tab-bar';
+import { TabBar } from '@creativo/features/shared/shell/tab-bar';
 import { SessionExpiryService } from './shell/session-expiry.service';
 
 /** The touch listener's body: it only has to exist. */

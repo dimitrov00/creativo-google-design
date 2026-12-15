@@ -53,6 +53,13 @@ essential content or focus targets just to apply a pattern.
 
 ## Finish with evidence
 
+A new or moved page route needs its row in
+`apps/showcase/src/app/screens/screens.ts` (the address it opens, who it is for,
+the data states that apply); `showcase:test` fails until it has one. If the
+screen reads a port the showcase's in-memory shop does not answer yet, bind it
+in `apps/showcase/src/app/screens/frame/frame-ports.ts`. Check the screen at
+`/screens/<slug>` for each person and data state it lists.
+
 Use [nx-run-tasks](../nx-run-tasks/SKILL.md) for affected typecheck, lint, and
 behavior tests. Angular templates also need the host's `typecheck-templates`
 target or build; plain TypeScript typecheck cannot validate them. For visible

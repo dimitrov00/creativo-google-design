@@ -7,4 +7,8 @@
      the same app-wide clearance value landing's own anchors scroll-margin
      to). */
   padding-block: var(--landing-header-offset) var(--sys-space-spacious);
+  /* The site's own side gutter — the header's and the footer's, as the
+     careers page keeps. Without it the words ran to the screen's edge on a
+     phone. */
+  padding-inline: var(--landing-gutter);
 }

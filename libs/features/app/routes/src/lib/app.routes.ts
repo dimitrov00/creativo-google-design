@@ -312,7 +312,7 @@ export const appRoutes: Route[] = [
   {
     path: 'forbidden',
     loadComponent: () =>
-      import('./pages/forbidden.page').then((m) => m.ForbiddenPage),
+      import('../forbidden.route').then((m) => m.ForbiddenPage),
   },
   { path: '**', redirectTo: '' },
 ];

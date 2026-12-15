@@ -13,7 +13,9 @@
         "production",
         "^production",
         "{workspaceRoot}/apps/web/public/hero.mp4",
-        "{workspaceRoot}/apps/web/public/work/*.jpg"
+        "{workspaceRoot}/apps/web/public/work/*.jpg",
+        "{workspaceRoot}/apps/web/src/styles.css",
+        "{workspaceRoot}/libs/infrastructure/i18n/src/assets/i18n/*.json"
       ],
       "defaultConfiguration": "production",
       "options": {
@@ -36,16 +38,28 @@
             "output": "/"
           },
           {
-            "glob": "hero.mp4",
+            "glob": "{hero,welcome}.mp4",
             "input": "apps/web/public"
           },
           {
             "glob": "*.jpg",
             "input": "apps/web/public/work",
             "output": "work"
+          },
+          {
+            "glob": "*.json",
+            "input": "libs/infrastructure/i18n/src/assets/i18n",
+            "output": "assets/i18n"
           }
         ],
-        "styles": ["apps/showcase/src/styles.css"]
+        "styles": [
+          "apps/showcase/src/styles.css",
+          {
+            "input": "apps/web/src/styles.css",
+            "bundleName": "app-frame",
+            "inject": false
+          }
+        ]
       },
       "configurations": {
         "production": {

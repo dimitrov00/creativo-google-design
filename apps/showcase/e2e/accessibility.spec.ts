@@ -7,6 +7,7 @@ import {
   SHOWCASE_PAGE_WAIVERS,
 } from '@creativo/shared/axe-scan';
 import { ELEMENT_PAGE_INDEX } from '../src/app/catalog/element-pages.index.generated';
+import { SCREENS } from '../src/app/screens/screens';
 
 /**
  * EVERY SHOWCASE PAGE IS SCANNED (2026-11-26). The showcase is the one
@@ -34,8 +35,20 @@ const THEMES = ['light', 'dark'] as const;
  */
 
 /**
- * The pages `app.routes.ts` declares (the redirect at `''` is not one), and
- * the pages generated from a docs file, whose routes it spreads in.
+ * A phone on the Screens pages holds the app itself, page by page: that is
+ * `apps/web/e2e/accessibility.spec.ts`'s to scan, against the web's own
+ * waivers. The showcase scans what it draws around it.
+ */
+const THE_APP_INSIDE = {
+  selector: 'sc-phone-frame',
+  reason:
+    'the app in the phone is scanned by apps/web/e2e/accessibility.spec.ts',
+};
+
+/**
+ * The pages `app.routes.ts` declares (the redirect at `''` is not one), the
+ * pages generated from a docs file, whose routes it spreads in, and one of
+ * the app's screens: they are one page drawn with each screen's words.
  */
 function declaredPages(): readonly string[] {
   // eslint-disable-next-line security/detect-non-literal-fs-filename -- a fixed path to the showcase's own route table.
@@ -48,6 +61,7 @@ function declaredPages(): readonly string[] {
       (match) => match[1] ?? '',
     ),
     ...Object.values(ELEMENT_PAGE_INDEX).map((page) => page.path.slice(1)),
+    ...SCREENS.slice(0, 1).map((screen) => `screens/${screen.slug}`),
   ];
 }
 
@@ -94,6 +108,7 @@ test.describe('showcase accessibility', () => {
         await page.evaluate(() => document.fonts.ready.then(() => undefined));
         await expectNoAxeViolations(page, {
           waivers: SHOWCASE_PAGE_WAIVERS[route] ?? [],
+          exclude: route.startsWith('screens') ? [THE_APP_INSIDE] : [],
         });
       });
     }

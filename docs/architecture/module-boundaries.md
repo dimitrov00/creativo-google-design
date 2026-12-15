@@ -20,7 +20,7 @@ this doc covers only who may import whom.
 | `scope:shared`   | The ECS core, the design system and the adapters: `libs/ecs-core`, `libs/ui/*`, `libs/shared/*`, `libs/infrastructure/*` |
 | `scope:app`      | Every `type:feature` slice — marketing, client, staff, admin, the shared shell, catalogue and visits (`libs/features/*`) |
 | `scope:web`      | The single consolidated SPA (`apps/web`)                                                                                 |
-| `scope:showcase` | The design-system workbench (`apps/showcase`)                                                                            |
+| `scope:showcase` | The design-system workbench and the app's screens (`apps/showcase`)                                                      |
 | `scope:backend`  | Cloud Functions (`apps/functions`) — see [`scope:backend`](#scopebackend)                                                |
 | `scope:tooling`  | Workspace tooling projects under `tools/` (lint rules, icons, flags, seed, verify, the root scripts)                     |
 
@@ -30,7 +30,7 @@ this doc covers only who may import whom.
 scope:shared    ──▶ shared
 scope:app       ──▶ app, shared
 scope:web       ──▶ web, app, shared
-scope:showcase  ──▶ showcase, shared
+scope:showcase  ──▶ showcase, app, shared
 scope:backend   ──▶ backend, shared
 ```
 
@@ -40,6 +40,13 @@ ever import a feature, the SPA or the functions. `scope:web` additionally
 depends on `scope:app`: `apps/web` composes every surface (marketing at `/`,
 client at `/auth` `/onboarding` `/book` `/account`, staff at `/staff`, admin
 at `/admin`).
+
+`scope:showcase` depends on `scope:app` for one reason: its «Screens» chapter
+runs the app's own route table (`@creativo/features/app/routes`) in a phone,
+so every routed page is drawn there by the real guards and pages
+([decision](./decisions/2026-12-15-screens-in-the-showcase.md)). The showcase
+is never deployed. The cost is that a change to any feature makes the
+showcase affected, so its tests and scans run on more pull requests.
 
 **No `depConstraints` row names `scope:tooling`.** A tooling project's scope
 is therefore unconstrained (its `type:*` row still applies), and because every
@@ -187,12 +194,12 @@ options replace, never merge), and the root exports
 `LAYER_IMPORT_RESTRICTIONS` and `TESTING_ENTRY_POINT_RESTRICTION` for exactly
 that.
 
-| Cage                                                           | Allowed only in                                                                                                                                                                                                                                                                                           |
-| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `firebase`, `firebase/*`, `firebase-admin`, `firebase-admin/*` | `libs/infrastructure/**` — the projects that need it restate the rule without the firebase half (`firebase-app`, `firebase-auth`, `firestore`, `storage`; `clock`, `i18n` and `web-storage` take the root rule whole) — `apps/functions/**`, and the Playwright e2e tooling under `**/e2e/**/*.ts`        |
-| `libphonenumber-js`, `libphonenumber-js/*`                     | `libs/ecs-core/src/systems/phone.system.ts` (ecs-core's config exempts that one file); everything else goes through `PhoneSystem` and the `PhoneNumber` component                                                                                                                                         |
-| `luxon`, `dinero.js`                                           | nowhere — retired (D5, D4). Neither is a dependency since Phase 4b; the bans stay as guards (root `LAYER_IMPORT_RESTRICTIONS`, restated by `apps/functions`). Time is native `Intl` inside `zoned-time.system.ts`, money the plain integer `Money` struct                                                 |
-| `@creativo/**/testing`, `@core/testing`                        | specs (`*.spec.ts`, `*.type-spec.ts` — the root's spec block restates the layer half without the testing one) and the e2e tooling; never production code (`TESTING_ENTRY_POINT_RESTRICTION`, e.g. `libs/features/marketing/landing/src/testing.ts` behind `@creativo/features/marketing/landing/testing`) |
+| Cage                                                           | Allowed only in                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `firebase`, `firebase/*`, `firebase-admin`, `firebase-admin/*` | `libs/infrastructure/**` — the projects that need it restate the rule without the firebase half (`firebase-app`, `firebase-auth`, `firestore`, `storage`; `clock`, `i18n` and `web-storage` take the root rule whole) — `apps/functions/**`, and the Playwright e2e tooling under `**/e2e/**/*.ts`                                                                                                                                                                     |
+| `libphonenumber-js`, `libphonenumber-js/*`                     | `libs/ecs-core/src/systems/phone.system.ts` (ecs-core's config exempts that one file); everything else goes through `PhoneSystem` and the `PhoneNumber` component                                                                                                                                                                                                                                                                                                      |
+| `luxon`, `dinero.js`                                           | nowhere — retired (D5, D4). Neither is a dependency since Phase 4b; the bans stay as guards (root `LAYER_IMPORT_RESTRICTIONS`, restated by `apps/functions`). Time is native `Intl` inside `zoned-time.system.ts`, money the plain integer `Money` struct                                                                                                                                                                                                              |
+| `@creativo/**/testing`, `@core/testing`                        | specs (`*.spec.ts`, `*.type-spec.ts` — the root's spec block restates the layer half without the testing one) the e2e tooling, and the showcase's «Screens» chapter (`apps/showcase/src/app/screens/**`, which binds the app's ports to the in-memory doubles; the showcase is never deployed); never production code (`TESTING_ENTRY_POINT_RESTRICTION`, e.g. `libs/features/marketing/landing/src/testing.ts` behind `@creativo/features/marketing/landing/testing`) |
 
 **The Playwright exemption.** `apps/web/e2e/**` is Node-side test support
 that seeds the emulators and mints custom tokens with `firebase-admin`, and
@@ -212,7 +219,7 @@ and the lint-rule specs therefore name `@core/*` aliases freely (the deep
 relative-import half of Law 8 still covers them through the layering
 verifier).
 
-## Today's projects (51)
+## Today's projects (52)
 
 | Project                | Root                                 | Tags                                  |
 | ---------------------- | ------------------------------------ | ------------------------------------- |
@@ -220,6 +227,7 @@ verifier).
 | `showcase`             | `apps/showcase`                      | `scope:showcase`, `type:app`          |
 | `functions`            | `apps/functions`                     | `scope:backend`, `type:app`           |
 | `ecs-core`             | `libs/ecs-core`                      | `scope:shared`, `type:domain`         |
+| `app-routes`           | `libs/features/app/routes`           | `scope:app`, `type:feature`           |
 | `admin-loyalty`        | `libs/features/admin/loyalty`        | `scope:app`, `type:feature`           |
 | `admin-programs`       | `libs/features/admin/programs`       | `scope:app`, `type:feature`           |
 | `admin-team`           | `libs/features/admin/team`           | `scope:app`, `type:feature`           |
@@ -269,7 +277,7 @@ verifier).
 | `verify-tools`         | `tools/verify`                       | `scope:tooling`, `type:tooling`       |
 
 Read off every `project.json` (`git ls-files '**/project.json'`); check it at
-any time with `pnpm nx show projects` (51) and `pnpm nx graph`.
+any time with `pnpm nx show projects` (52) and `pnpm nx graph`.
 
 Two of them exist for the UI residue cleanup
 (`docs/architecture/flips/ui-residue-cleanup.md` UR-2, UR-9) and carry a

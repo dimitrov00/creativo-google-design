@@ -19,8 +19,8 @@ import {
   AccountStateService,
   StaffAccessService,
 } from '@creativo/features/client/account-state';
-import { AppTabs } from '@creativo/features/shared/shell';
-import { AppTab } from '@creativo/features/shared/shell/tabs';
+import { AppTabs } from '../tabs/app-tabs.service';
+import { AppTab } from '../tabs/app-tab';
 import { TabBar } from './tab-bar';
 
 @Injectable()
