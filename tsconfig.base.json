@@ -122,6 +122,9 @@
       "@creativo/features/marketing/events": [
         "./libs/features/marketing/events/src/index.ts"
       ],
+      "@creativo/features/marketing/legal": [
+        "./libs/features/marketing/legal/src/index.ts"
+      ],
       "@creativo/features/app/routes": [
         "./libs/features/app/routes/src/index.ts"
       ],

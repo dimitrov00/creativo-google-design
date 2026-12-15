@@ -75,12 +75,41 @@
       </ui-grid>
     </nav>
 
-    <!-- ── Legal bar ── -->
+    <!-- ── Legal bar: the notice, then the terms and the privacy policy
+         the sign-in screen asks a person to accept, on every page that
+         carries the footer. Wraps onto a second line on a narrow phone. ── -->
     <ui-stack uiSpacing="comfortable">
       <ui-divider />
-      <span uiText uiFont="caption">
-        © {{ year() }} Creativo · {{ t('landing.footer.rights') }}
-      </span>
+      <ui-flow uiSpacing="comfortable" uiAlignment="leading">
+        <span uiText uiFont="caption">
+          © {{ year() }} Creativo · {{ t('landing.footer.rights') }}
+        </span>
+        <nav
+          class="cr-footer__legal"
+          [attr.aria-label]="t('landing.footer.legal.label')"
+        >
+          <a
+            class="cr-footer__link"
+            routerLink="/terms"
+            uiText
+            uiFont="caption"
+            uiForegroundStyle="secondary"
+            data-testid="footer-terms"
+          >
+            {{ t('landing.footer.legal.terms') }}
+          </a>
+          <a
+            class="cr-footer__link"
+            routerLink="/privacy"
+            uiText
+            uiFont="caption"
+            uiForegroundStyle="secondary"
+            data-testid="footer-privacy"
+          >
+            {{ t('landing.footer.legal.privacy') }}
+          </a>
+        </nav>
+      </ui-flow>
     </ui-stack>
   </ui-stack>
 </ng-container>

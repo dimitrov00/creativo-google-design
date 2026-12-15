@@ -90,6 +90,8 @@ const ROUTES: Readonly<Record<string, Scan>> = {
   careers: { as: As.Public, visit: '/careers' },
   courses: { as: As.Public, visit: '/courses' },
   events: { as: As.Public, visit: '/events' },
+  terms: { as: As.Public, visit: '/terms' },
+  privacy: { as: As.Public, visit: '/privacy' },
   account: { as: As.Client, visit: '/account' },
   'account/appointments': { as: As.Client, visit: '/account/appointments' },
   'account/notifications': { as: As.Client, visit: '/account/notifications' },
@@ -165,7 +167,8 @@ const ROUTES: Readonly<Record<string, Scan>> = {
   'admin/loyalty/rhythm': { as: As.Owner, visit: '/admin/loyalty/rhythm' },
   support: { as: As.Sysadmin, visit: '/support' },
   forbidden: { as: As.Client, visit: '/staff/schedule', lands: /\/forbidden$/ },
-  '**': { redirect: true },
+  // Any address no route answers: the not-found page, at the address typed.
+  '**': { as: As.Public, visit: '/no-such-page' },
 };
 
 const ROLES: Readonly<Record<As, readonly [Role, ...Role[]] | null>> = {

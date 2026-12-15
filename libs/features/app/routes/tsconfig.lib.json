@@ -77,6 +77,9 @@
       "path": "../../marketing/landing/tsconfig.lib.json"
     },
     {
+      "path": "../../marketing/legal/tsconfig.lib.json"
+    },
+    {
       "path": "../../shared/shell/tsconfig.lib.json"
     },
     {

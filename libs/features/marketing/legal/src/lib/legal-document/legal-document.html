@@ -1,0 +1,47 @@
+<ng-container *transloco="let t">
+  <div data-page-shell>
+    <cr-site-header [uiOverHero]="false" />
+
+    <main
+      uiFrame
+      [uiFrameMaxWidth]="'var(--sys-container-content)'"
+      class="cr-legal"
+    >
+      <ui-section-header uiAlignment="leading">
+        <h1 uiTitle>{{ t(titleKey()) }}</h1>
+        <p uiLede>{{ t(ledeKey()) }}</p>
+      </ui-section-header>
+
+      <!-- NOT IN FORCE YET: the text is a draft for the owner and a lawyer,
+           and the company's details are still bracketed placeholders. A
+           warning wears its mark, so no one reads it as a plain note. -->
+      <ui-notice uiTone="warning" data-testid="legal-draft">
+        <p uiNoticeTitle>{{ t('legal.draft.title') }}</p>
+        <p>{{ t('legal.draft.body') }}</p>
+      </ui-notice>
+
+      @for (section of sections(); track section.key) {
+      <section
+        class="cr-legal__section"
+        [attr.aria-labelledby]="section.anchor"
+        data-testid="legal-section"
+      >
+        <h2
+          uiText
+          uiFont="title3"
+          class="cr-legal__section-title"
+          [id]="section.anchor"
+        >
+          {{ t(section.titleKey) }}
+        </h2>
+        <ui-rich-text
+          [uiBlocks]="t(section.bodyKey) | markdownBlocks"
+          [uiHeadingLevel]="3"
+        />
+      </section>
+      }
+    </main>
+
+    <cr-site-footer />
+  </div>
+</ng-container>

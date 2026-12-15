@@ -91,6 +91,23 @@ export const appRoutes: Route[] = [
       ),
   },
   {
+    // The terms and the privacy policy the sign-in screen asks a person to
+    // accept (`auth.identify.legal` links both). Public, unguarded, like
+    // the pages above: anyone must be able to read them before signing in.
+    path: 'terms',
+    loadComponent: () =>
+      import('@creativo/features/marketing/legal').then(
+        (m) => m.MarketingTerms,
+      ),
+  },
+  {
+    path: 'privacy',
+    loadComponent: () =>
+      import('@creativo/features/marketing/legal').then(
+        (m) => m.MarketingPrivacy,
+      ),
+  },
+  {
     path: 'account',
     canActivate: [activeGuard],
     data: { tab: AppTab.Home },
@@ -314,5 +331,12 @@ export const appRoutes: Route[] = [
     loadComponent: () =>
       import('../forbidden.route').then((m) => m.ForbiddenPage),
   },
-  { path: '**', redirectTo: '' },
+  {
+    // Any address no route above answers: a page that says so, with the
+    // way home, in place of the silent redirect to `/` it used to be (a
+    // mistyped link opened the landing page as if nothing were wrong).
+    path: '**',
+    loadComponent: () =>
+      import('../not-found.route').then((m) => m.NotFoundPage),
+  },
 ];

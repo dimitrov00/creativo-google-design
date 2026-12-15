@@ -74,6 +74,9 @@
       "path": "../../libs/features/marketing/landing/tsconfig.lib.json"
     },
     {
+      "path": "../../libs/features/marketing/legal/tsconfig.lib.json"
+    },
+    {
       "path": "../../libs/features/admin/loyalty/tsconfig.lib.json"
     },
     {

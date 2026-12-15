@@ -1,0 +1,30 @@
+:host {
+  display: block;
+}
+
+/* A LEGAL DOCUMENT — the heading, the draft note and the sections, a loose
+   step apart in the site's reading column. Layout only: every face, colour
+   and radius is the design system's. */
+.cr-legal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sys-space-loose);
+  /* Clears the fixed, always-solid site header, as Careers does. */
+  padding-block: var(--landing-header-offset) var(--sys-space-spacious);
+  /* The site's own side gutter — the header's and the footer's. */
+  padding-inline: var(--landing-gutter);
+}
+
+/* A section: its heading close over its body, so it reads as one thought. */
+.cr-legal__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sys-space-compact);
+  /* A link to `#legal-<id>` lands below the fixed header, not under it. */
+  scroll-margin-block-start: var(--landing-header-offset);
+}
+
+.cr-legal__section-title {
+  margin: 0;
+  text-wrap: balance;
+}

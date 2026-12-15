@@ -1,7 +1,8 @@
 # app-routes
 
-The app's route table (`appRoutes`), its guards and the Forbidden page,
-shared by the two hosts that run it:
+The app's route table (`appRoutes`), its guards, the Forbidden page and the
+page an address no route answers opens (`**`, the not-found page), shared by
+the two hosts that run it:
 
 - `apps/web` serves it as the product;
 - `apps/showcase` runs it inside its «Screens» chapter, an iPhone frame over
