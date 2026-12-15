@@ -12,7 +12,12 @@ import { PEOPLE, permissionsOf, storedUsers } from '../world/people';
 import { type Shop, shopOf } from '../world/shop';
 import type { ShopAct } from '../world/shop-acts';
 import { ShopJournal } from '../world/shop-journal';
-import { type ShopCaller, operationIdOf, perform } from '../world/shop-server';
+import {
+  type ShopCaller,
+  operationIdOf,
+  perform,
+  sweepCapacity,
+} from '../world/shop-server';
 import {
   type ShopTables,
   refillTables,
@@ -106,6 +111,8 @@ export async function openFrameShop(
     storedUsers(),
     permissionsOf(settings.permissions),
   );
+  // Book's calendar months, as production's 03:00 sweep leaves them.
+  await sweepCapacity(store, base.policy);
   const refused: { act: ShopAct; error: PipelineError }[] = [];
   const replay = async (act: ShopAct) => {
     const answer = await perform(

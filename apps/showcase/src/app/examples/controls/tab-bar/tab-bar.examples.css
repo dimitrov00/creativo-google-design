@@ -1,0 +1,39 @@
+/* A phone's width, so the capsule is drawn at the size it ships at. */
+.sc-tab-bar-phone {
+  inline-size: min(100%, 20rem);
+}
+
+/* A page under the bar: rows the glass blurs as they pass beneath it. */
+.sc-tab-bar-page {
+  position: relative;
+  inline-size: min(100%, 22rem);
+  block-size: 15rem;
+  overflow: hidden;
+  border-radius: var(--control-radius-prominent);
+  corner-shape: var(--sys-corner-shape);
+  background: var(--sys-color-background);
+  border: 1px solid var(--sys-color-separator);
+}
+
+.sc-tab-bar-page__rows {
+  display: grid;
+  gap: var(--sys-space-compact);
+  padding: var(--sys-space-regular);
+}
+
+.sc-tab-bar-page__row {
+  block-size: 2.75rem;
+  border-radius: var(--control-radius-subtle);
+  corner-shape: var(--sys-corner-shape);
+  background: var(--sys-color-fill);
+}
+
+.sc-tab-bar-page__row:nth-child(3n + 1) {
+  background: color-mix(in srgb, var(--sys-color-accent) 22%, transparent);
+}
+
+.sc-tab-bar-page__bar {
+  position: absolute;
+  inset-inline: var(--sys-space-regular);
+  inset-block-end: var(--sys-space-compact);
+}

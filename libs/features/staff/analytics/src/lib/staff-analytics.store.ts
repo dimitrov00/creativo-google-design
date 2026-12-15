@@ -195,8 +195,22 @@ export class StaffAnalyticsStore {
   private readonly catalog = inject(CatalogContentService);
   private readonly team = inject(TeamCatalogService);
 
+  private readonly shopZones = inject(ShopZoneService);
+
   /** The default shop's zone — "today", and the report's time, are read on it (as the callable does). */
-  readonly zone = inject(ShopZoneService).defaultZone();
+  readonly zone = this.shopZones.defaultZone();
+
+  /**
+   * That zone could not be read: there is no "today" to ask the figures
+   * for, so the screen says so with its retry ({@link retryZone}) rather
+   * than holding its skeleton for good.
+   */
+  readonly zoneFailed = this.shopZones.defaultZoneFailed();
+
+  /** «Опитай пак» for a clock that did not load: the screen loads again while it is read. */
+  retryZone(): void {
+    this.shopZones.retryDefaultZone();
+  }
 
   /** The instant the screen opened (or was last retried) — "today" is read once from it. */
   private readonly openedAtUtcMs = signal(this.clock.nowUtcMs());

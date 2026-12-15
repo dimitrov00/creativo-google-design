@@ -25,6 +25,22 @@ afterEach(() => {
   TestBed.resetTestingModule();
 });
 
+describe('AnalyticsCardPage — the shop’s clock did not load', () => {
+  it('says so in place of the card, and its retry reads the clock again', async () => {
+    const { host, fixture, sent, zoneRetries } = await render('takings', {
+      zoneFailed: true,
+    });
+    expect(byTestId(host, 'analytics-zone-failed')?.textContent).toContain(
+      'Анализите не се заредиха.',
+    );
+    expect(sent).toEqual([]);
+
+    byTestId(host, 'analytics-zone-retry')?.click();
+    await settle(fixture);
+    expect(zoneRetries()).toBe(1);
+  });
+});
+
 describe('AnalyticsCardPage — a card’s own screen (staff-analytics-v3)', () => {
   it('«Оборот»: the figure, the line by default, and the switch to bars and the ring with the figure in its centre', async () => {
     const { fixture, host } = await render('takings');

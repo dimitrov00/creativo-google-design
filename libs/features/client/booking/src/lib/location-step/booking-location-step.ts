@@ -25,6 +25,7 @@ import {
   UiDetentSheet,
   UiListGroup,
   UiListRow,
+  UiNotice,
   UiPageActionBar,
 } from '@creativo/ui/patterns';
 import { BookingFlowStore } from '../booking-flow.store';
@@ -80,6 +81,7 @@ const ANY_SHOP_KEY = 'any';
     UiListGroup,
     UiListRow,
     UiMap,
+    UiNotice,
     UiPageActionBar,
     UiStack,
     UiTextDirective,

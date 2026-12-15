@@ -821,7 +821,7 @@ describe('analyticsVm — freshness, the report’s age against now', () => {
   it('an hour or more on the same shop day is the time', () => {
     expect(readAfter(60)).toBe('Обновено в 09:00');
     expect(readAfter(6 * 60)).toBe('Обновено в 09:00');
-    expect(readAfter(6 * 60, 'en')).toBe('Updated at 09:00 AM');
+    expect(readAfter(6 * 60, 'en')).toBe('Updated at 09:00');
   });
 
   it('an earlier shop day is the date and the time', () => {

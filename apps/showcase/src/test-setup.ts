@@ -1,3 +1,16 @@
+import { vi } from 'vitest';
+
+// The showcase's world reads the real day once, as its clock module loads
+// (`app/screens/world/showcase-clock.ts`), and moves the fixtures to it.
+// The specs read the fixtures as written: the clock is stopped at their now,
+// `FIXTURE_NOW_UTC_MS` (Monday 28 September 2026, 09:00 in Sofia), while the
+// module loads, so its shift is 0 — then runs on, so no other spec reads a
+// stopped clock. `showcase-clock.spec.ts` holds the instant to the fixture's.
+vi.useFakeTimers({ toFake: ['Date'] });
+vi.setSystemTime(Date.UTC(2026, 8, 28, 6));
+await import('./app/screens/world/showcase-clock');
+vi.useRealTimers();
+
 // jsdom does not implement matchMedia — DesignSystemPreferences reads
 // prefers-color-scheme through it, app.config.ts prefers-reduced-motion, and
 // the medal and client-card pages their width probes.

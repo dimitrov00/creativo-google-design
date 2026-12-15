@@ -70,6 +70,7 @@ import { SessionIdentityService } from '@creativo/features/shared/shell';
 import {
   translateCodedError,
   loadedLanguage,
+  pluralForm,
 } from '@creativo/infrastructure/i18n';
 import { BookingBagSheet } from '../bag-sheet/booking-bag-sheet';
 import { BookingFlowStore } from '../booking-flow.store';
@@ -516,6 +517,22 @@ export class BookingServicesStep {
     return refusal === null
       ? null
       : translateCodedError(this.transloco, refusal);
+  });
+
+  /**
+   * The bag button's name, its count in the language's plural form
+   * («1 service», «2 services»): the count is the bag's lines, so it is one
+   * as often as not.
+   */
+  protected readonly bagLabel = computed<string>(() => {
+    const count = this.store.lineCount();
+    const lang = this.loadedLang();
+    return lang === null
+      ? ''
+      : this.transloco.translate(
+          `booking.bag.open.${pluralForm(count, lang)}`,
+          { count },
+        );
   });
 
   /**

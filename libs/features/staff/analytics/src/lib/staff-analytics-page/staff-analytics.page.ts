@@ -124,6 +124,21 @@ export class StaffAnalyticsPage {
   readonly barber = input<string | undefined>();
   readonly location = input<string | undefined>();
 
+  /**
+   * The shop's clock did not load, so there is no home to word: the
+   * failure and its retry, in the screen's own words, until a retry reads
+   * the clock again.
+   */
+  protected readonly zoneFailure = computed(() => {
+    const words = this.screen.words();
+    return words !== null && this.store.zoneFailed()
+      ? {
+          text: words.freshness.failedNoCache,
+          retry: words.freshness.retry,
+        }
+      : null;
+  });
+
   /** The home, worded; `null` until the words, the shop's clock and the period are known. */
   protected readonly vm = computed(() => {
     const screen = this.screen.input();

@@ -224,6 +224,27 @@ export class StaffDayStore {
   }
 
   /**
+   * The day has no clock and none is on its way: the catalogue names no
+   * shop and the default location's read failed. The page says so, with
+   * its retry ({@link retry}), instead of a blank screen that only the
+   * minute tick could ever fill — the client's list does the same
+   * (`AppointmentsStore`).
+   */
+  readonly zoneFailed = computed(
+    () => this.zone() === null && this.defaultZoneFailed(),
+  );
+
+  /**
+   * Read the shop's clock again — the failure notice's «Опитай пак». The
+   * read clears the failure while it is under way, so the page shows its
+   * loading state, not the failure it is retrying; the lanes follow the
+   * moment the zone answers.
+   */
+  retry(): void {
+    this.shopZones.retryDefaultZone();
+  }
+
+  /**
    * Now, on the minute tick that re-reads today.
    *
    * The gaps read it: a hole shrinks as the morning passes, and one that has

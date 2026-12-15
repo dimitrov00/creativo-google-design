@@ -1,0 +1,145 @@
+@layer sys-components {
+  /* ≙ the iOS 26 tab bar, drawn in the segmented control's grammar (owner,
+     2026-12-15): one floating capsule of the house glass (`uiMaterial`), a
+     filled track, the current tab a raised white thumb that GLIDES between
+     slots. Fills its container; the app's shell decides how wide that is
+     and where it floats. */
+  .ui-tab-bar {
+    /* The gap between the capsule's edge and the thumb. */
+    --ui-tab-bar-inset: var(--sys-space-tight);
+    /* The track's film. The segmented control's track is the DS control
+       fill; over glass that has already whitened what is under it, that 4%
+       left the white thumb nothing to stand out from (owner, 2026-12-15:
+       «the track is the same colour as the selected tab»). So the film is
+       the press rung of the same ink: the thumb reads as raised in light,
+       and dark keeps its lighter-grey thumb on a darker track. */
+    --ui-tab-bar-track: color-mix(
+      in srgb,
+      var(--sys-color-foreground) var(--sys-alpha-press),
+      transparent
+    );
+    position: relative;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    box-sizing: border-box;
+    inline-size: 100%;
+    margin: 0;
+    padding: var(--ui-tab-bar-inset);
+    border: 1px solid var(--sys-color-separator);
+    border-radius: var(--control-radius-capsule);
+    /* The film over the glass: an image layer, so the material's own
+       `background-color` and blur stay underneath it. */
+    background-image: linear-gradient(
+      var(--ui-tab-bar-track),
+      var(--ui-tab-bar-track)
+    );
+    box-shadow: var(--sys-elevation-overlay);
+    isolation: isolate;
+  }
+
+  /* THE THUMB — the segmented control's own: one slot wide, moved to the
+     current slot by its own width (`translate`, so the glide never lays the
+     bar out again), the raised surface on the raised elevation. White in
+     light, a clearly lighter grey in dark. */
+  .ui-tab-bar__thumb {
+    position: absolute;
+    inset-block: var(--ui-tab-bar-inset);
+    inset-inline-start: var(--ui-tab-bar-inset);
+    z-index: 0;
+    inline-size: calc(
+      (100% - 2 * var(--ui-tab-bar-inset)) / var(--ui-tab-bar-count, 1)
+    );
+    border-radius: var(--control-radius-capsule);
+    background: var(--sys-color-surface-raised);
+    box-shadow: var(--sys-elevation-raised);
+    translate: calc(var(--ui-tab-bar-index, 0) * 100%) 0;
+    /* THE GLIDE: the segmented control's `.snappy` spring. A transition, so
+       a second tap mid-glide carries on from where the thumb is. */
+    transition:
+      translate var(--sys-motion-spring-snappy),
+      opacity var(--sys-motion-duration-regular) var(--sys-motion-ease-standard);
+    pointer-events: none;
+  }
+
+  /* Right-to-left: the slots count from the right. */
+  .ui-tab-bar:dir(rtl) .ui-tab-bar__thumb {
+    translate: calc(var(--ui-tab-bar-index, 0) * -100%) 0;
+  }
+
+  /* A page that belongs to no tab: no thumb. */
+  .ui-tab-bar[data-empty] .ui-tab-bar__thumb {
+    opacity: 0;
+  }
+
+  /* A TAB: glyph over word, in ink, as iOS 26 draws an idle tab. The one
+     accent marks the current tab's glyph, on the white thumb, where it
+     clears 3:1 (it does not on a grey fill in light). */
+  .ui-tab-bar__tab {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.125rem;
+    min-block-size: 3.25rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--control-radius-capsule);
+    background: transparent;
+    color: var(--sys-color-foreground);
+    font: var(--sys-font-caption);
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .ui-tab-bar__tab[data-selected] {
+    font-weight: 600;
+  }
+
+  .ui-tab-bar__tab[data-selected] .ui-icon {
+    color: var(--sys-color-accent);
+  }
+
+  /* The glyph is the badge's anchor, so the count sits on the icon's corner
+     whatever the word below it measures. */
+  .ui-tab-bar__glyph {
+    position: relative;
+    display: inline-flex;
+  }
+
+  /* Placed as `uiButton` places its own (`uiBadgeCount`): top-trailing,
+     half outside, cut out of what is under it by a ring of the page's
+     ground. */
+  .ui-tab-bar__badge {
+    position: absolute;
+    inset-block-start: calc(var(--sys-space-tight) * -1);
+    inset-inline-end: calc(var(--sys-space-regular) * -1);
+    box-shadow: 0 0 0 2px var(--sys-color-background);
+    pointer-events: none;
+  }
+
+  @media (hover: hover) {
+    .ui-tab-bar__tab:hover:not([data-selected]) {
+      background: var(--sys-color-fill);
+    }
+  }
+
+  .ui-tab-bar__tab:active {
+    transform: scale(var(--sys-press-scale-control, 0.97));
+  }
+
+  .ui-tab-bar__tab:focus-visible {
+    outline: var(--sys-focus-ring-width) solid var(--sys-color-accent);
+    outline-offset: calc(-1 * var(--sys-focus-ring-width));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ui-tab-bar__thumb {
+      transition: none;
+    }
+  }
+}

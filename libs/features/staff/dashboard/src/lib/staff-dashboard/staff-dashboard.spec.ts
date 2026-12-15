@@ -1063,6 +1063,10 @@ describe('StaffDashboard', () => {
         host().querySelector('[data-testid="staff-view-segments"]'),
       ).not.toBeNull();
       expect(host().textContent).not.toContain('staff.day.noRoster');
+      // Pending is not a failure: no notice while the clock is on its way.
+      expect(
+        host().querySelector('[data-testid="staff-day-error"]'),
+      ).toBeNull();
 
       // The default location answers first: the day is today, on its clock.
       settleDefault(PortResult.ok(SHOP_LOCATION));
@@ -1123,10 +1127,11 @@ describe('StaffDashboard', () => {
 
   /*
    * A ZONE THAT CANNOT BE READ (4A-11, R13): the catalogue names no shop and
-   * the default location's read fails. The page keeps its chrome and says
-   * nothing false about the day — a failed read leaves the lanes empty and
-   * silent, as a failed lane read does — and the moments that already
-   * re-read "now" (here the tab's return) read the default location again.
+   * the default location's read fails. The page keeps its chrome, says
+   * nothing false about the day and says the schedule did not load, with
+   * its retry, rather than a page with nothing on it; the moments that
+   * already re-read "now" (here the tab's return) read the default
+   * location again too.
    */
   it('reads the default location again when its zone could not be read', async () => {
     catalogShops = of(PortResult.ok([]));
@@ -1145,6 +1150,9 @@ describe('StaffDashboard', () => {
       ).toBeNull();
       expect(host().textContent).not.toContain('staff.day.noRoster');
       expect(observeBarberDay).not.toHaveBeenCalled();
+      expect(
+        host().querySelector('[data-testid="staff-day-error"]')?.textContent,
+      ).toContain('staff.day.zoneFailed');
 
       // The store answers again; the tab comes back and asks it.
       defaultShop = null;
@@ -1159,6 +1167,43 @@ describe('StaffDashboard', () => {
       expect(observeBarberDay.mock.calls.map((call) => call[1])).toContain(
         '2026-08-05',
       );
+      expect(
+        host().querySelector('[data-testid="staff-day-error"]'),
+      ).toBeNull();
+    } finally {
+      catalogShops = null;
+      defaultShop = null;
+    }
+  });
+
+  it('reads the default location again from the failure’s own retry', async () => {
+    catalogShops = of(PortResult.ok([]));
+    defaultShop = Promise.resolve(
+      PortResult.err(RepositoryError.readFailed('locations/loc-center', null)),
+    );
+    try {
+      TestBed.resetTestingModule();
+      observeBarberDay.mockClear();
+      await build();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      const retry = host().querySelector<HTMLButtonElement>(
+        '[data-testid="staff-day-retry"]',
+      );
+      expect(retry?.textContent).toContain('staff.day.retry');
+
+      defaultShop = null;
+      retry?.click();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(
+        host().querySelector('[data-testid="staff-day-error"]'),
+      ).toBeNull();
+      expect(
+        host().querySelector('[data-testid="staff-day-label"]')?.textContent,
+      ).toContain('5.08');
     } finally {
       catalogShops = null;
       defaultShop = null;

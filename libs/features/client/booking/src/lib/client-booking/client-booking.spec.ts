@@ -550,6 +550,25 @@ describe('ClientBooking', () => {
     expect(rows[0]?.getAttribute('aria-pressed')).toBe('true');
   });
 
+  it('says the shops did not load, with a retry — not a list of «any shop» alone', async () => {
+    // A failed read is neither "no shop" nor "still loading", and the times
+    // after this step are judged on shops it never brought.
+    const fixture = await renderShell({}, { catalog: { locations: 'failed' } });
+
+    expect(
+      host(fixture).querySelector('[data-testid="booking-location-error"]'),
+    ).not.toBeNull();
+    expect(
+      host(fixture).querySelector('[data-testid="booking-location-retry"]'),
+    ).not.toBeNull();
+    expect(
+      host(fixture).querySelectorAll('[data-testid="booking-location-row"]'),
+    ).toHaveLength(0);
+    expect(
+      host(fixture).querySelector('[data-testid="booking-location-continue"]'),
+    ).toBeNull();
+  });
+
   it('hides the person scope until there IS a party, then shows everyone', async () => {
     // A scope control with one option asks a question that has one answer.
     const fixture = await render();

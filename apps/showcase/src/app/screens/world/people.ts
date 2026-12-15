@@ -7,13 +7,15 @@ import {
   registeredUserFixture,
 } from '@core/testing';
 import { PermissionPreset, Persona } from './frame-settings';
+import { onShowcaseDay } from './showcase-clock';
 
 /**
  * THE PEOPLE OF THE SHOP — one per persona the screens can be seen as. The
  * staff are the analytics fixture month's own (Ivan the barber, the owner),
  * so the schedule, the figures and the team all agree about who works here;
  * the client is Petar, one of that month's clients, with a cut behind him
- * and a follow-up booked.
+ * and a follow-up booked. Their accounts' dates are on the showcase's day,
+ * as the shop's are (`showcase-clock.ts`).
  */
 export type ShopPerson = {
   /** Who the session says is signed in. */
@@ -42,7 +44,7 @@ const BARBER = {
   lastName: 'Petrov',
 };
 
-export const PEOPLE: Readonly<Record<Persona, ShopPerson>> = {
+export const PEOPLE = onShowcaseDay<Readonly<Record<Persona, ShopPerson>>>({
   [Persona.Visitor]: {
     principal: principalFixture.anonymous(),
     user: null,
@@ -79,7 +81,7 @@ export const PEOPLE: Readonly<Record<Persona, ShopPerson>> = {
     principal: principalFixture.staff(SUPPORT_ID, [Role.Sysadmin]),
     user: staffUser(SUPPORT_ID, 'Support', 'Creativo', [Role.Sysadmin]),
   },
-};
+});
 
 /** Every stored account the shop holds: the people above who have one. */
 export function storedUsers(): readonly User[] {

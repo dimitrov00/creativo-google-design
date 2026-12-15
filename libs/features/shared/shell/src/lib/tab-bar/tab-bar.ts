@@ -9,9 +9,8 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AppTabs } from '../tabs/app-tabs.service';
 import { AppTab, litTabOf } from '../tabs/app-tab';
-import { UiBadge } from '@creativo/ui/controls';
-import { UiIcon, type UiIconName } from '@creativo/ui/icons';
-import { UiMaterialDirective } from '@creativo/ui/modifiers';
+import { UiTab, UiTabBar } from '@creativo/ui/controls';
+import type { UiIconName } from '@creativo/ui/icons';
 
 /** How the bar draws one tab: where it leads, its glyph and its word. */
 type TabLook = {
@@ -54,20 +53,16 @@ const TAB_LOOKS: Readonly<Record<AppTab, TabLook>> = {
  * (Apple HIG, Tab bars). Profile carries what the account menu holds,
  * sign-out included.
  *
- * Part of the app's chrome, not a page: `libs/ui` has no tab bar element,
- * and its two hosts (`apps/web`'s root and the showcase's screen frame)
+ * The capsule, its tabs and the selection are the design system's
+ * `ui-tab-bar` (2026-12-15: the bar had been drawn here, out of reach of
+ * the rule that every element has a showcase page). This host is the app's
+ * part: which tabs, their routes, the current one, and where the bar
+ * floats. Its two hosts (`apps/web`'s root and the showcase's screen frame)
  * mount it the same way, deferred, from its own entry.
  */
 @Component({
   selector: 'cr-tab-bar',
-  imports: [
-    RouterLink,
-    RouterLinkActive,
-    TranslocoDirective,
-    UiBadge,
-    UiIcon,
-    UiMaterialDirective,
-  ],
+  imports: [RouterLink, RouterLinkActive, TranslocoDirective, UiTab, UiTabBar],
   templateUrl: './tab-bar.html',
   styleUrl: './tab-bar.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

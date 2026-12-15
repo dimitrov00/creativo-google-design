@@ -1,5 +1,7 @@
+import { LocalDate } from '@core/primitives';
 import type { ShopActName } from './world/shop-acts';
 import { Persona } from './world/frame-settings';
+import { SHOWCASE_CLOCK } from './world/showcase-clock';
 
 /**
  * THE APP'S JOURNEYS — what people do across screens, step by step, each
@@ -14,8 +16,8 @@ import { Persona } from './world/frame-settings';
  * library holds, every act lands on the shop the steps before it left, and
  * every step's screen opens there for the person it names.
  *
- * Imports no fixture (the act names are a type), so the showcase's pages
- * read it without loading the shop.
+ * Imports no fixture (the act names are a type, the day the showcase's
+ * clock), so the showcase's pages read it without loading the shop.
  */
 export type JourneyStep = {
   /** The screen the phone shows (`screens.ts`). */
@@ -38,6 +40,9 @@ export type Journey = {
   readonly summary: string;
   readonly steps: readonly JourneyStep[];
 };
+
+/** Tomorrow's day in Ivan's schedule: the day Petar books (`shop-acts.ts`). */
+const TOMORROWS_SCHEDULE = `/staff/schedule?day=${LocalDate.addDays(SHOWCASE_CLOCK.today, 1)}`;
 
 export const JOURNEYS: readonly Journey[] = [
   {
@@ -63,10 +68,10 @@ export const JOURNEYS: readonly Journey[] = [
       },
       {
         screen: 'schedule',
-        url: '/staff/schedule?day=2026-09-29',
+        url: TOMORROWS_SCHEDULE,
         persona: Persona.Barber,
         acts: [],
-        caption: 'Ivan’s Tuesday has Petar at 15:00.',
+        caption: 'Ivan’s day tomorrow has Petar at 15:00.',
       },
       {
         screen: 'visits',
@@ -77,7 +82,7 @@ export const JOURNEYS: readonly Journey[] = [
       },
       {
         screen: 'schedule',
-        url: '/staff/schedule?day=2026-09-29',
+        url: TOMORROWS_SCHEDULE,
         persona: Persona.Barber,
         acts: [],
         caption: 'Ivan’s 15:00 is free again.',

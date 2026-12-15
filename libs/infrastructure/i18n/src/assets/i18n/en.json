@@ -446,6 +446,7 @@
       "chooseTime": "Choose time",
       "dayFree": "{{date}} — times available",
       "dayFull": "{{date}} — fully booked",
+      "dayUnavailable": "{{date}} — not open for booking",
       "loading": "Finding times…",
       "daypart": {
         "morning": "Morning",
@@ -531,12 +532,16 @@
     "configure": {
       "variant": "Option",
       "variantPick": "Choose option",
+      "barber": "Barber",
       "anyBarber": "Anyone",
       "barberPick": "Choose barber"
     },
     "bag": {
       "title": "Your bag",
-      "open": "Open bag, {{count}} services",
+      "open": {
+        "one": "Open bag, {{count}} service",
+        "other": "Open bag, {{count}} services"
+      },
       "close": "Close bag",
       "remove": "Remove {{service}}",
       "lede": "Tap a service to change it.",
@@ -548,6 +553,7 @@
       "title": "You're booked!",
       "body": "Your chair is saved. We'll remind you before it's time.",
       "viewAppointments": "See your appointments",
+      "done": "Back to home",
       "movedTitle": "Moved!",
       "movedBody": "Your visit is at its new time. We'll remind you before it."
     },
@@ -556,6 +562,8 @@
       "lede": "Pick from the map or the list — or let us find the soonest.",
       "resizeSheet": "Resize the list",
       "continueAny": "Continue with any shop",
+      "failed": "The shops didn't load.",
+      "retry": "Try again",
       "any": {
         "title": "Any shop",
         "detail": "Wherever is soonest"
@@ -1305,6 +1313,8 @@
       "backToNow": "Back to now",
       "freeDay": "Free day",
       "laneFailed": "This schedule didn't load — reload the page.",
+      "zoneFailed": "The schedule didn't load.",
+      "retry": "Try again",
       "unreadable": {
         "one": "{{count}} visit can't be shown",
         "other": "{{count}} visits can't be shown"

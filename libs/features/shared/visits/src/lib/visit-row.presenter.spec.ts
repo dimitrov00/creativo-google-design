@@ -1062,8 +1062,8 @@ describe('visitRowOf · the client’s own list', () => {
       LOOKUP,
     );
     expect(row.tile?.caption).toBe('Fri');
-    expect(row.lines).toEqual([{ text: 'Иван · 10:00 AM' }]);
-    expect(row.accessibleName).toBe('Фейд, September 4 at 10:00 AM, Иван');
+    expect(row.lines).toEqual([{ text: 'Иван · 10:00' }]);
+    expect(row.accessibleName).toBe('Фейд, September 4 at 10:00, Иван');
   });
 
   it('captions a year’s tile with the English month from the same table', () => {
@@ -1124,7 +1124,7 @@ describe('visitRowOf · the client’s own list', () => {
       expect(row.lines).toEqual([{ text: 'Иван · днес, 11:00' }]);
     });
 
-    it('words both in English from the same keys — «Jun», «Иван · Sat, 10:00 AM»', () => {
+    it('words both in English from the same keys — «Jun», «Иван · Sat, 10:00»', () => {
       const en = translator(catalogue('en'));
       const options = clientOptions({
         locale: 'en',
@@ -1136,7 +1136,7 @@ describe('visitRowOf · the client’s own list', () => {
         LOOKUP,
       );
       expect(far.tile).toEqual({ caption: 'Jun', day: 1, tone: 'upcoming' });
-      expect(far.lines).toEqual([{ text: 'Иван · Sat, 10:00 AM' }]);
+      expect(far.lines).toEqual([{ text: 'Иван · Sat, 10:00' }]);
       const near = visitRowOf(
         ahead('appt-oct', '2026-10-03T10:00:00'),
         options,
@@ -1148,7 +1148,7 @@ describe('visitRowOf · the client’s own list', () => {
         options,
         LOOKUP,
       );
-      expect(today.lines).toEqual([{ text: 'Иван · today, 11:00 AM' }]);
+      expect(today.lines).toEqual([{ text: 'Иван · today, 11:00' }]);
     });
 
     it('keeps a past row as it was: the weekday on the tile, the time alone in the line', () => {
@@ -1517,13 +1517,13 @@ describe('visitClockOf · one clock for rows and cards', () => {
     const en = clock(FRIDAY, 'en');
     expect(en.dayShort()).toBe('Sep 4');
     expect(en.weekdayAndDay()).toBe('Fri, Sep 4');
-    expect(en.whenHeard('today')).toBe('Friday, September 4 at 10:00 AM');
+    expect(en.whenHeard('today')).toBe('Friday, September 4 at 10:00');
 
     const enElsewhere = clock(LAST_YEAR, 'en');
     expect(enElsewhere.dayShort()).toBe('Dec 5, 2025');
     expect(enElsewhere.weekdayAndDay()).toBe('Fri, Dec 5, 2025');
     expect(enElsewhere.whenHeard('today')).toBe(
-      'Friday, December 5, 2025 at 11:30 AM',
+      'Friday, December 5, 2025 at 11:30',
     );
   });
 

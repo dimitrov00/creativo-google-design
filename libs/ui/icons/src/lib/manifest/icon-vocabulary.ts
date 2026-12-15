@@ -806,6 +806,7 @@ export const UI_ICON_REGISTRY = {
   'docs.page.card': 'radio_button_unchecked',
   'docs.page.listRow': 'radio_button_unchecked',
   'docs.page.menu': 'radio_button_unchecked',
+  'docs.page.tabBar': 'radio_button_unchecked',
   'docs.page.sectionHeader': 'radio_button_unchecked',
   'docs.page.sheetHeadline': 'radio_button_unchecked',
   'docs.page.stepper': 'radio_button_unchecked',

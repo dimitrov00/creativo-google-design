@@ -28,6 +28,7 @@ import {
   ANALYTICS_FIXTURE_VISITS,
   FIXTURE_EVENT_DAY,
   FIXTURE_IDS,
+  FIXTURE_TODAY,
   analyticsFixtureBusyDays,
   at,
   barberFixture,
@@ -40,7 +41,9 @@ import {
   termsFixture,
   textFixture,
 } from '@core/testing';
+import { formatWallClock } from '@creativo/ui/wall-clock';
 import { DataState } from './frame-settings';
+import { onShowcaseDay } from './showcase-clock';
 
 /**
  * THE SHOP A SCREEN READS — plain entities, the same structs the Firestore
@@ -50,6 +53,11 @@ import { DataState } from './frame-settings';
  * visits, so the schedule, a client's history and the figures agree. The
  * empty shop is the same shop on its first day: its places and people, and
  * no visit, roster or service yet.
+ *
+ * Both are moved to the showcase's day (`showcase-clock.ts`): the fixtures'
+ * Monday is today, every date of the shop moves with it, and the rosters
+ * and opening hours turn with the weekdays, so the month reads the same
+ * against today as it does against that Monday.
  */
 export type Shop = {
   readonly locations: readonly ShopLocation[];
@@ -211,6 +219,18 @@ const positions: readonly Position[] = [
   }),
 ];
 
+/**
+ * The scissor course's first day, six weeks out — Saturday 7 November on
+ * the fixtures' Monday, moved to the showcase's day. Its label is the
+ * shop's own words, so it is written from the moved day.
+ */
+const SCISSOR_STARTS = onShowcaseDay(LocalDate.addDays(FIXTURE_TODAY, 40));
+const dayInWords = (locale: string) =>
+  formatWallClock(SCISSOR_STARTS, null, locale, {
+    day: 'numeric',
+    month: 'long',
+  });
+
 const courses: readonly Course[] = [
   courseOf('course-fade'),
   courseOf('course-scissor', {
@@ -219,7 +239,10 @@ const courses: readonly Course[] = [
       'Four Saturdays on classic shapes',
       'Четири съботи върху класическите форми',
     ),
-    startsLabel: textFixture('Starts 7 November', 'Започва на 7 ноември'),
+    startsLabel: textFixture(
+      `Starts ${dayInWords('en-GB')}`,
+      `Започва на ${dayInWords('bg')}`,
+    ),
     sortOrder: 1,
   }),
 ];
@@ -239,7 +262,7 @@ const events: readonly ShopEvent[] = [
   }),
 ];
 
-const LIVED_IN: Shop = {
+const LIVED_IN = onShowcaseDay<Shop>({
   locations,
   barbers,
   categories,
@@ -253,9 +276,9 @@ const LIVED_IN: Shop = {
   positions,
   courses,
   events,
-};
+});
 
-const EMPTY: Shop = {
+const EMPTY = onShowcaseDay<Shop>({
   locations,
   barbers,
   categories: [],
@@ -269,7 +292,20 @@ const EMPTY: Shop = {
   positions: [],
   courses: [],
   events: [],
-};
+});
+
+/**
+ * The fixture month as the figures read it (`frame-ports.ts`, the
+ * analytics pipeline), on the showcase's day: the same visits, departures,
+ * rosters and shops as the lived-in shop, without the contacts and names a
+ * screen adds.
+ */
+export const SHOP_MONTH = onShowcaseDay({
+  visits: ANALYTICS_FIXTURE_VISITS,
+  departures: ANALYTICS_FIXTURE_DEPARTURES,
+  rosters: ANALYTICS_FIXTURE_ROSTERS,
+  locations: ANALYTICS_FIXTURE_LOCATIONS,
+});
 
 /**
  * The shop behind `data`. Loading and failing are drawn over the lived-in

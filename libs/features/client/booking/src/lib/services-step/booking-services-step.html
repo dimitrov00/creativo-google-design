@@ -247,7 +247,7 @@
         [uiIconOnly]="true"
         [disabled]="store.lineCount() === 0"
         data-testid="booking-bag-trigger"
-        [attr.aria-label]="t('booking.bag.open', { count: store.lineCount() })"
+        [attr.aria-label]="bagLabel()"
         (click)="bagOpen.set(true)"
       >
         <ui-icon uiName="booking.bag" uiScale="medium" />

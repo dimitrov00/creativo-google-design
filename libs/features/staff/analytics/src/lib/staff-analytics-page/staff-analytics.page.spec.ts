@@ -41,6 +41,23 @@ afterEach(() => {
   TestBed.resetTestingModule();
 });
 
+describe('StaffAnalyticsPage — the shop’s clock did not load', () => {
+  it('says the analytics did not load, asks nothing, and its retry reads the clock again', async () => {
+    const { host, fixture, sent, zoneRetries } = await render({
+      zoneFailed: true,
+    });
+    const notice = byTestId(host, 'analytics-zone-failed');
+    expect(notice?.textContent).toContain('Анализите не се заредиха.');
+    // No "today", so no period, no figures asked for and no skeleton held.
+    expect(sent).toEqual([]);
+    expect(host.querySelector('[aria-busy="true"]')).toBeNull();
+
+    byTestId(host, 'analytics-zone-retry')?.click();
+    await settle(fixture);
+    expect(zoneRetries()).toBe(1);
+  });
+});
+
 describe('StaffAnalyticsPage — the Revolut home (staff-analytics-v3)', () => {
   it('draws the title, the period menu on this month, and the current page’s bento of five cards', async () => {
     const { host } = await render();

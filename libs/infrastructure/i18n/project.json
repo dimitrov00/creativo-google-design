@@ -4,5 +4,26 @@
   "sourceRoot": "libs/infrastructure/i18n/src",
   "prefix": "cr",
   "projectType": "library",
-  "tags": ["scope:shared", "type:infrastructure"]
+  "tags": ["scope:shared", "type:infrastructure"],
+  "// test": "src/lib/catalogue-coverage.spec.ts reads every template and source file the web app is built from, to find each translation key it names in the catalogue: a cache keyed on this project alone would replay a stale pass over a changed template",
+  "targets": {
+    "test": {
+      "inputs": [
+        "...",
+        "{workspaceRoot}/libs/**/*.ts",
+        "{workspaceRoot}/libs/**/*.html",
+        "{workspaceRoot}/apps/web/src/**/*.ts",
+        "{workspaceRoot}/apps/web/src/**/*.html"
+      ]
+    },
+    "test-ci--src/lib/catalogue-coverage.spec.ts": {
+      "inputs": [
+        "...",
+        "{workspaceRoot}/libs/**/*.ts",
+        "{workspaceRoot}/libs/**/*.html",
+        "{workspaceRoot}/apps/web/src/**/*.ts",
+        "{workspaceRoot}/apps/web/src/**/*.html"
+      ]
+    }
+  }
 }

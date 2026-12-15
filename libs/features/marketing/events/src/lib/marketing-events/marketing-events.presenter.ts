@@ -31,7 +31,7 @@ import { localeFor } from '@creativo/infrastructure/i18n';
  * row is ever hidden for it.
  */
 
-/** A row's date — «Mon, Oct 5, 07:00 PM» / «пн, 5.10, 19:00». */
+/** A row's date — «Mon, Oct 5, 19:00» / «пн, 5.10, 19:00». */
 const EVENT_DATE_FORMAT: Intl.DateTimeFormatOptions = {
   weekday: 'short',
   day: 'numeric',

@@ -9,7 +9,14 @@ import {
   untracked,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { distinctUntilChanged, map, skip } from 'rxjs';
+import {
+  Subject,
+  distinctUntilChanged,
+  map,
+  skip,
+  startWith,
+  switchMap,
+} from 'rxjs';
 import {
   AUTH_SESSION_PORTS,
   CATALOG_PORTS,
@@ -64,9 +71,22 @@ export class CatalogContentService {
     initialValue: null,
   });
 
-  private readonly locationsResult = toSignal(this.catalog.observeLocations(), {
-    initialValue: null,
-  });
+  /** Each value opens the shops' listener afresh ({@link retryLocations}). */
+  private readonly locationsRetry = new Subject<void>();
+
+  /**
+   * The shops' live read. The first listener opens as the service does (a
+   * read that answers at once is there at once); a retry swaps it for a
+   * new one and reads as loading until that one answers — a retry that kept
+   * showing the failure it is retrying would look dead.
+   */
+  private readonly locationsResult = toSignal(
+    this.locationsRetry.pipe(
+      startWith(undefined),
+      switchMap(() => this.catalog.observeLocations().pipe(startWith(null))),
+    ),
+    { initialValue: null },
+  );
 
   /**
    * Active services as STORED — every performer's offering, a staff-only
@@ -138,6 +158,21 @@ export class CatalogContentService {
    * that cannot serve somebody) waits for this one.
    */
   readonly locationsKnown = computed(() => this.locationsResult()?.ok === true);
+
+  /**
+   * The shops' read answered a failure: not "no shop", and not "still
+   * loading" — a surface that lists the shops says so, with
+   * {@link retryLocations}. The listener already heals a passing outage on
+   * its own backoff; the retry is the person's way not to wait for it.
+   */
+  readonly locationsFailed = computed(
+    () => this.locationsResult()?.ok === false,
+  );
+
+  /** Read the shops again — the failure's «Опитай пак». */
+  retryLocations(): void {
+    this.locationsRetry.next();
+  }
 
   /**
    * True once the services AND the barbers reads have both answered,

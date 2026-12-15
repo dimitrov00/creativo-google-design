@@ -649,7 +649,30 @@
     (applied)="store.applyRange()"
     (closed)="store.closeRange()"
   />
-  } } @else {
+  } } @else if (zoneFailure(); as failure) {
+  <!-- NO CLOCK, NO PERIOD: as on the home, the failure and its retry. -->
+  <div class="analytics-card__modules">
+    <ui-notice
+      [uiLabel]="failure.text"
+      uiAnnounce="polite"
+      data-testid="analytics-zone-failed"
+    >
+      <p>{{ failure.text }}</p>
+      <button
+        uiNoticeActions
+        type="button"
+        uiButton
+        uiButtonStyle="bordered"
+        uiTint="neutral"
+        uiControlSize="regular"
+        data-testid="analytics-zone-retry"
+        (click)="store.retryZone()"
+      >
+        {{ failure.retry }}
+      </button>
+    </ui-notice>
+  </div>
+  } @else {
   <div class="analytics-card__modules" aria-busy="true">
     <ui-skeleton uiFrame uiFrameHeight="3rem" uiFrameWidth="12rem" />
     <ui-skeleton uiFrame uiFrameHeight="12rem" />

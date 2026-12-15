@@ -241,7 +241,7 @@ describe('MarketingEvents', () => {
   it('lists past events on the Past tab, split on the pinned now', async () => {
     const fixture = await configure([event('event_1')], [pastEvent('event_0')]);
     const host = await render(fixture, 'en');
-    expect(rowDates(host)).toEqual(['Mon, Oct 5, 07:00 PM']);
+    expect(rowDates(host)).toEqual(['Mon, Oct 5, 19:00']);
     (
       host.querySelector('[data-testid="events-tab-past"]') as HTMLButtonElement
     ).click();
@@ -249,7 +249,7 @@ describe('MarketingEvents', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(rowDates(host)).toEqual(['Mon, Sep 21, 07:00 PM']);
+    expect(rowDates(host)).toEqual(['Mon, Sep 21, 19:00']);
   });
 
   // Flip 4, F4-11: a row's date is the shop's wall clock as stored, in the
@@ -262,10 +262,7 @@ describe('MarketingEvents', () => {
       'en',
     );
 
-    expect(rowDates(host)).toEqual([
-      'Mon, Oct 5, 07:00 PM',
-      'Tue, Oct 6, 09:05 AM',
-    ]);
+    expect(rowDates(host)).toEqual(['Mon, Oct 5, 19:00', 'Tue, Oct 6, 09:05']);
   });
 
   it("formats each row's date from the shop wall clock in bg", async () => {
@@ -307,7 +304,7 @@ describe('MarketingEvents', () => {
     });
     const host = await render(await configure([atCenter]), 'en');
 
-    expect(rowDates(host)).toEqual(['Mon, Oct 5, 07:00 PM']);
+    expect(rowDates(host)).toEqual(['Mon, Oct 5, 19:00']);
   });
 
   /** The page with its first event tapped, and its description answered. */

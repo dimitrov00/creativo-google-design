@@ -1,6 +1,7 @@
 import {
   Actor,
   type BookingPolicy,
+  CapacityTrigger,
   MarkArrivalAction,
   Placement,
   type Role,
@@ -40,6 +41,7 @@ import {
   listTeam,
   markArrival,
   rebuildBusy,
+  rebuildCapacity,
   recordSeatTip,
   rescheduleAppointment,
   setBarberOfferings,
@@ -57,6 +59,7 @@ import {
 } from '@core/ports';
 import {
   AppointmentId,
+  BarberId,
   ClientOperationId,
   type LocationId,
   OperationId,
@@ -68,8 +71,10 @@ import {
   fixtureWalkInHash,
   memoryDefaultLocationPorts,
   memoryTxPorts,
+  pinnedNowUtcMs,
   sequentialIds,
 } from '@core/testing';
+import { SHOWCASE_CLOCK } from './showcase-clock';
 
 /**
  * THE SHOP'S SERVER — the app's callables answered by the server's own
@@ -98,14 +103,18 @@ export type ShopCaller = {
 /**
  * Every port the kept pipelines take, over one store. One bundle per act:
  * its ids come from the act's own name (`<operation>-1`, …), so the same
- * act replayed on another phone mints the same seat ids.
+ * act replayed on another phone mints the same seat ids. The server's "now"
+ * is the screens' own: 09:00 on the showcase's day (`showcase-clock.ts`).
  */
 function serverPorts(
   store: MemoryStore,
   policy: BookingPolicy,
   operationId: string,
 ) {
-  const tx = memoryTxPorts(store, { nextId: sequentialIds(operationId) });
+  const tx = memoryTxPorts(store, {
+    nextId: sequentialIds(operationId),
+    nowUtcMs: pinnedNowUtcMs(SHOWCASE_CLOCK.nowUtcMs),
+  });
   const usersById = (id: UserId): User | null => {
     const body = store.get(`${Collections.Users}/${id}`);
     return body === undefined ? null : ({ id, ...body } as User);
@@ -146,7 +155,20 @@ function serverPorts(
       );
     },
     revokeRefreshTokens: async () => Result.ok(undefined),
+    // The sweep's population, as production lists it: one id per roster.
+    listBarbers: async () => Result.ok(rosteredBarbers(store)),
   };
+}
+
+/** Every barber with a roster document: production's `listBarbers`. */
+function rosteredBarbers(store: MemoryStore): readonly BarberId[] {
+  const prefix = `${Collections.BarberSchedules}/`;
+  const ids: BarberId[] = [];
+  for (const key of store.keys()) {
+    const id = key.slice(prefix.length);
+    if (key.startsWith(prefix) && !id.includes('/')) ids.push(BarberId.of(id));
+  }
+  return ids;
 }
 
 export type ServerPorts = ReturnType<typeof serverPorts>;
@@ -553,12 +575,13 @@ export const SHOP_SERVER: ShopServer = {
     notKept: 'Roles are the personas; change who is looking instead.',
   },
 
-  // ── The figures: `ANALYTICS_CALL_PORTS` answers them over the fixture month ──
+  // ── The figures: `ANALYTICS_CALL_PORTS` answers them over the shop's month ──
   [Callables.StaffAnalytics]: {
-    notKept: 'Answered by the analytics port over the fixture month.',
+    notKept: 'Answered by the analytics port over the shop’s month.',
   },
   [Callables.SetAnalyticsGoal]: {
-    notKept: 'A goal is not kept yet; the figures are the fixture month’s.',
+    notKept:
+      'A goal is not kept yet; the figures read the shop’s month as it is.',
   },
 
   // ── Support, privacy and the vendor's tools ──
@@ -649,9 +672,29 @@ function appointmentChanges(
 }
 
 /**
+ * Book's calendar months (`capacity/{YYYY-MM}`) rebuilt over the whole
+ * booking horizon from what `store` holds, by production's own sweep
+ * (`rebuildCapacity`, `CapacityTrigger.Sweep`). Production runs it at
+ * 03:00 and its write triggers rebuild what a write touched; the showcase
+ * runs it when a shop opens and after every act that wrote, which leaves
+ * the same months. Without them every day but today is grey: the calendar
+ * asks the live day query for today only.
+ */
+export async function sweepCapacity(
+  store: MemoryStore,
+  policy: BookingPolicy,
+): Promise<void> {
+  const swept = await rebuildCapacity(
+    serverPorts(store, policy, 'capacity-sweep'),
+  )({ capacityTrigger: CapacityTrigger.Sweep });
+  if (!swept.ok) console.warn('showcase: capacity sweep refused', swept.error);
+}
+
+/**
  * Performs one act over `store`: its callable's pipeline, then what the
  * store's triggers would run on the write — each changed visit's busy days
- * rebuilt (`rebuildBusy`), so a cancelled chair is free on the next read.
+ * rebuilt (`rebuildBusy`), so a cancelled chair is free on the next read,
+ * and Book's calendar months swept again (`sweepCapacity`).
  * A callable the showcase does not keep answers `PIPELINE_UNKNOWN`.
  */
 export async function perform<N extends CallableName>(
@@ -679,5 +722,16 @@ export async function perform<N extends CallableName>(
       refusal: null,
     });
   }
+  if (wroteAny(before, store)) await sweepCapacity(store, policy);
   return answer;
+}
+
+/** Whether `after` differs from `before` by any document. */
+function wroteAny(
+  before: ReadonlyMap<string, unknown>,
+  after: MemoryStore,
+): boolean {
+  if (before.size !== after.size) return true;
+  for (const [key, body] of after) if (before.get(key) !== body) return true;
+  return false;
 }

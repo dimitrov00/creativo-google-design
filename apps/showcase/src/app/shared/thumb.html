@@ -495,6 +495,14 @@
     </ui-calendar-scroller>
     } @case ('page-control') {
     <ui-page-control [uiCount]="5" [uiIndex]="1" />
+    } @case ('tab-bar') {
+    <nav uiTabBar aria-label="Main navigation">
+      <button uiTab type="button" uiIcon="tab.home" [uiSelected]="true">
+        Home
+      </button>
+      <button uiTab type="button" uiIcon="tab.visits">Visits</button>
+      <button uiTab type="button" uiIcon="tab.profile">Profile</button>
+    </nav>
     } @case ('camera-capture') {
     <!-- A camera is asked for only on a press: the viewfinder is drawn, not
          opened. -->

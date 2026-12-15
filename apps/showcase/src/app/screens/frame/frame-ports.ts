@@ -33,7 +33,7 @@ import {
 } from '@core/ports';
 import { Result } from '@core/primitives';
 import {
-  FIXTURE_NOW_UTC_MS,
+  ANALYTICS_FIXTURE_BARBERS,
   analyticsFixturePorts,
   customerOf,
   loyaltyAccountFixtures,
@@ -43,6 +43,7 @@ import {
   memoryAppointmentReadPorts,
   memoryAuditReadPorts,
   memoryAuthSessionPorts,
+  memoryAnalyticsReadPorts,
   memoryAvatarPorts,
   memoryCatalogReadPorts,
   memoryClientJournalPorts,
@@ -69,6 +70,7 @@ import {
   memoryShopEventReadPorts,
   memoryShopEventBodyReadPorts,
   memorySchedulingReadPorts,
+  memoryShopDayReadPorts,
   memoryStreakDefinitionPorts,
   memoryStreakPublishGatewayPorts,
   memoryStreakWorld,
@@ -145,6 +147,8 @@ import {
 } from '@creativo/infrastructure/functions-client';
 import { DataState, type FrameSettings } from '../world/frame-settings';
 import { PEOPLE, permissionsOf, storedUsers } from '../world/people';
+import { SHOWCASE_CLOCK, onShowcaseDay } from '../world/showcase-clock';
+import { SHOP_MONTH } from '../world/shop';
 import { keeps } from '../world/shop-server';
 import { permissionsIn } from '../world/shop-store';
 import type { FrameShop } from './frame-shop';
@@ -231,14 +235,20 @@ function memoryBookingDraftPorts(): BookingDraftPorts {
 }
 
 /**
+ * The fixtures' published loyalty catalogue on the showcase's day: its
+ * seasons, ladders and rhythm, every date moved as the shop's are.
+ */
+const LOYALTY_CATALOG = onShowcaseDay(loyaltyCatalogFixture());
+
+/**
  * Every port the app's routes reach, bound for one frame: the shop of the
  * data state (`frame-shop.ts`, its acts replayed), the session of the
- * persona, the owner's cells of the permission preset, and the fixture
- * month's "now" (Monday 28 September 2026, 09:00 in Sofia). The server's
- * callables answer through the shop's server (`shop-server.ts`): the
- * server's own pipelines over the shop, so a save lands where the next
- * screen reads it; the figures through the real analytics pipeline over the
- * same month.
+ * persona, the owner's cells of the permission preset, and the showcase's
+ * "now" (`showcase-clock.ts`: 09:00 today in Sofia, the fixtures' Monday
+ * moved to today). The server's callables answer through the shop's server
+ * (`shop-server.ts`): the server's own pipelines over the shop, so a save
+ * lands where the next screen reads it; the figures through the real
+ * analytics pipeline over the same month, on the same day.
  */
 export function framePorts(
   settings: FrameSettings,
@@ -278,8 +288,19 @@ export function framePorts(
   );
 
   const callerUserId = person.user?.id ?? null;
+  // The fixture month's ports, with every read of a dated table and the
+  // clock answered on the showcase's day (`SHOP_MONTH`) instead.
+  const { ivan, niko, maria } = ANALYTICS_FIXTURE_BARBERS;
   const analytics = staffAnalytics({
     ...analyticsFixturePorts({ permissions }),
+    ...memoryAnalyticsReadPorts({
+      visits: SHOP_MONTH.visits,
+      departures: SHOP_MONTH.departures,
+      barberIds: [ivan, maria, niko],
+      locations: SHOP_MONTH.locations,
+    }).ports,
+    ...memoryShopDayReadPorts(SHOP_MONTH.rosters),
+    ...memoryClockPorts(SHOWCASE_CLOCK.nowUtcMs),
     ...memoryProfileLoadPorts(users),
   });
   // The server's refusal, as the callable edge words it: the domain's
@@ -310,14 +331,15 @@ export function framePorts(
   });
   const streaks = memoryStreakWorld();
   const client = PEOPLE.client.user;
+  // Georgi's loyalty, worn by the client, on the showcase's day.
   const loyalty = memoryLoyaltyWorld(
     lived && client !== null
       ? [
-          {
+          onShowcaseDay({
             ...loyaltyAccountFixtures.georgi,
             uid: client.id,
             customerId: customerOf(client.id),
-          },
+          }),
         ]
       : [],
   );
@@ -399,7 +421,7 @@ export function framePorts(
     bind(AUTH_DEPLOYMENT_PORTS, { authDeployment: AuthDeployment.DEFAULT }),
     bind(OTP_CHALLENGE_PORTS, memoryOtpChallengePorts()),
     bind(READ_AS_SESSION_PORTS, readAs),
-    bind(CLOCK_PORTS, memoryClockPorts(FIXTURE_NOW_UTC_MS)),
+    bind(CLOCK_PORTS, memoryClockPorts(SHOWCASE_CLOCK.nowUtcMs)),
     bind(ID_PORTS, browserIdPorts()),
     bind(TIMER_PORTS, browserTimerPorts()),
     bind(FLAGS_PORTS, memoryFlagsPorts()),
@@ -445,6 +467,7 @@ export function framePorts(
         schedules: tables.schedules,
         locations: tables.locations,
         policy: base.policy,
+        capacityMonths: tables.capacityMonths,
       }),
     ),
     read(
@@ -469,7 +492,7 @@ export function framePorts(
     read(LOYALTY_ACCOUNT_READ_PORTS, memoryLoyaltyAccountReadPorts(loyalty)),
     read(
       LOYALTY_CATALOG_READ_PORTS,
-      memoryLoyaltyCatalogReadPorts(loyaltyCatalogFixture()),
+      memoryLoyaltyCatalogReadPorts(LOYALTY_CATALOG),
     ),
     read(CLIENT_JOURNAL_PORTS, memoryClientJournalPorts([])),
     read(STREAK_DEFINITION_PORTS, memoryStreakDefinitionPorts(streaks)),
