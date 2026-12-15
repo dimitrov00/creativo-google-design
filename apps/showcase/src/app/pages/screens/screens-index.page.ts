@@ -15,6 +15,7 @@ import { DesignSystemPreferences } from '../../design-system-preferences.service
 import { ScPhoneFrame } from '../../screens/phone-frame';
 import { ScreenChoice } from '../../screens/screen-choice';
 import { ScScreenSettings } from '../../screens/screen-settings';
+import { ScShopSaves } from '../../screens/shop-saves';
 import {
   SCREEN_AREAS,
   type Screen,
@@ -42,6 +43,7 @@ const GALLERY_SCALE = 0.5;
     ScPhoneFrame,
     ScScreenSettings,
     ScSection,
+    ScShopSaves,
     UiForegroundStyleDirective,
     UiTextDirective,
   ],
@@ -57,6 +59,7 @@ const GALLERY_SCALE = 0.5;
         [scChoice]="choice()"
         (scChoiceChange)="choose($event)"
       />
+      <sc-shop-saves [scData]="choice().data" />
 
       @for (area of areas; track area.area) {
         <sc-section [scTitle]="area.title">

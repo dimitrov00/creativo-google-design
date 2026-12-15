@@ -1,7 +1,10 @@
 import { bootstrapApplication } from '@angular/platform-browser';
+import { browserIdPorts } from '@creativo/infrastructure/clock';
 import { FrameSettings } from '../world/frame-settings';
+import { actsNamed } from '../world/shop-acts';
 import { frameConfig } from './frame.config';
 import { ScFrameRoot } from './frame-root';
+import { type FrameSaves, openFrameShop, tabSaves } from './frame-shop';
 
 /**
  * The stylesheet of the app itself (`apps/web/src/styles.css`), built beside
@@ -12,11 +15,23 @@ import { ScFrameRoot } from './frame-root';
 const APP_STYLESHEET = 'app-frame.css';
 
 /**
+ * The saves a phone opens after: a journey step's acts, kept to itself;
+ * else the tab's own saves, which it adds to.
+ */
+function savesOf(settings: FrameSettings): FrameSaves {
+  const ids = browserIdPorts();
+  return settings.acts.length > 0
+    ? { before: actsNamed(settings.acts), ids, journal: null }
+    : tabSaves(sessionStorage, settings.data, ids);
+}
+
+/**
  * Boots the app inside a phone frame: `/frame?persona=…&data=…#/<route>`.
  * The showcase's `main.ts` calls this instead of starting the showcase when
- * the address is a frame's.
+ * the address is a frame's. The shop is opened first — the saves before
+ * the phone replayed over it — so the screen's first paint is its shop's.
  */
-export function bootstrapFrame(): void {
+export async function bootstrapFrame(): Promise<void> {
   const settings = FrameSettings.fromQuery(
     new URLSearchParams(window.location.search),
   );
@@ -41,7 +56,11 @@ export function bootstrapFrame(): void {
   document.head.append(sheet);
   document.body.replaceChildren(document.createElement('sc-frame-root'));
 
-  bootstrapApplication(ScFrameRoot, frameConfig(settings)).catch((error) =>
-    console.error(error),
+  const shop = await openFrameShop(settings, savesOf(settings));
+  for (const { act, error } of shop.refused) {
+    console.warn('The shop refused a save it replayed:', act, error);
+  }
+  bootstrapApplication(ScFrameRoot, frameConfig(settings, shop)).catch(
+    (error) => console.error(error),
   );
 }

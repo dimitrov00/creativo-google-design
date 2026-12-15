@@ -1,25 +1,37 @@
 import type { InjectionToken, Provider } from '@angular/core';
-import { BehaviorSubject, NEVER, isObservable, of } from 'rxjs';
-import { AuthDeployment, Roles, TenantConfig } from '@core/components';
+import {
+  BehaviorSubject,
+  NEVER,
+  type Observable,
+  defer,
+  distinctUntilChanged,
+  isObservable,
+  of,
+  switchMap,
+} from 'rxjs';
+import { AuthDeployment, TenantConfig } from '@core/components';
 import {
   PipelineError,
   PipelineErrorCode,
   RepositoryError,
 } from '@core/errors';
-import type { User } from '@core/entities';
 import { staffAnalytics } from '@core/pipelines';
-import type {
-  AnalyticsCallPorts,
-  AppointmentNotePorts,
-  BarberAheadPorts,
-  BookingDraftPorts,
-  ProgramImageResolvePorts,
-  ReadAsSessionPorts,
-  StagedUploadPorts,
-  TeamBarberPorts,
+import {
+  type AnalyticsCallPorts,
+  type AppointmentNotePorts,
+  type BarberAheadPorts,
+  type BookingDraftPorts,
+  type CallableName,
+  Callables,
+  type GatewayPorts,
+  type ProfilePorts,
+  type ProgramImageResolvePorts,
+  type ReadAsSessionPorts,
+  type StaffPermissionsStreamPorts,
+  type StagedUploadPorts,
+  type TeamBarberPorts,
 } from '@core/ports';
 import { Result } from '@core/primitives';
-import { TeamRosterSystem } from '@core/systems';
 import {
   FIXTURE_NOW_UTC_MS,
   analyticsFixturePorts,
@@ -48,7 +60,6 @@ import {
   memoryMediaResolvePorts,
   memoryOtpChallengePorts,
   memoryProfileLoadPorts,
-  memoryProfilePorts,
   memoryProgramsPorts,
   memoryProgramsWorld,
   memoryCourseReadPorts,
@@ -58,7 +69,6 @@ import {
   memoryShopEventReadPorts,
   memoryShopEventBodyReadPorts,
   memorySchedulingReadPorts,
-  memoryStaffPermissionsStreamPorts,
   memoryStreakDefinitionPorts,
   memoryStreakPublishGatewayPorts,
   memoryStreakWorld,
@@ -135,7 +145,9 @@ import {
 } from '@creativo/infrastructure/functions-client';
 import { DataState, type FrameSettings } from '../world/frame-settings';
 import { PEOPLE, permissionsOf, storedUsers } from '../world/people';
-import { shopOf } from '../world/shop';
+import { keeps } from '../world/shop-server';
+import { permissionsIn } from '../world/shop-store';
+import type { FrameShop } from './frame-shop';
 
 /**
  * A port bundle as the data state draws it. Lived-in and empty answer as the
@@ -174,6 +186,34 @@ function drawn<T extends object>(
   return wrapped as T;
 }
 
+/** Two answers of a read port are the same answer: the same data, whoever built it. */
+const sameAnswer = (a: unknown, b: unknown): boolean =>
+  JSON.stringify(a) === JSON.stringify(b);
+
+/**
+ * A read bundle over the shop's tables, live: each stream is read again
+ * after every act that changed the shop, and speaks only when its answer
+ * did — as a Firestore listener hears a write to what it watches.
+ */
+function live<T extends object>(bundle: T, changes: Observable<number>): T {
+  const wrapped: Record<string, unknown> = {};
+  for (const [name, member] of Object.entries(bundle)) {
+    wrapped[name] =
+      typeof member !== 'function'
+        ? member
+        : (...args: unknown[]) => {
+            const answer: unknown = member(...args);
+            return isObservable(answer)
+              ? changes.pipe(
+                  switchMap(() => answer),
+                  distinctUntilChanged(sameAnswer),
+                )
+              : answer;
+          };
+  }
+  return wrapped as T;
+}
+
 /** A booking draft kept in memory, so two phones on one page never share one. */
 function memoryBookingDraftPorts(): BookingDraftPorts {
   let draft: Parameters<BookingDraftPorts['saveBookingDraft']>[0] | null = null;
@@ -192,37 +232,50 @@ function memoryBookingDraftPorts(): BookingDraftPorts {
 
 /**
  * Every port the app's routes reach, bound for one frame: the shop of the
- * data state, the session of the persona, the owner's cells of the
- * permission preset, and the fixture month's "now" (Monday 28 September
- * 2026, 09:00 in Sofia). The server's callables answer through a scripted
- * gateway: the figures by the real analytics pipeline over the same month,
- * and every write `PIPELINE_UNKNOWN` until it is scripted.
+ * data state (`frame-shop.ts`, its acts replayed), the session of the
+ * persona, the owner's cells of the permission preset, and the fixture
+ * month's "now" (Monday 28 September 2026, 09:00 in Sofia). The server's
+ * callables answer through the shop's server (`shop-server.ts`): the
+ * server's own pipelines over the shop, so a save lands where the next
+ * screen reads it; the figures through the real analytics pipeline over the
+ * same month.
  */
-export function framePorts(settings: FrameSettings): Provider[] {
+export function framePorts(
+  settings: FrameSettings,
+  shop: FrameShop,
+): Provider[] {
   const { data } = settings;
-  const shop = shopOf(data);
+  const { tables, base, changes } = shop;
   const person = PEOPLE[settings.persona];
   const users = storedUsers();
-  const usersById = new Map<User['id'], User>(
-    users.map((user) => [user.id, user]),
-  );
   const permissions = permissionsOf(settings.permissions);
   const lived = data !== DataState.Empty;
 
-  // The server's answers the screens read through callables, computed by
-  // the same pure systems the functions run. A call not listed answers
-  // `PIPELINE_UNKNOWN`: an act the showcase does not perform yet.
-  const gateway = scriptedGatewayPorts({
-    listTeam: () =>
-      Result.ok({
-        members: TeamRosterSystem.membersOf({
-          barbers: shop.barbers,
-          accounts: users.filter((user) => Roles.isStaff(user.roles)),
-          services: shop.services,
-          schedules: shop.schedules,
-        }),
-      }),
-  });
+  // The server's callables: each one the showcase keeps runs its pipeline
+  // over the shop (`SHOP_SERVER`); the rest answer `PIPELINE_UNKNOWN`, an
+  // act the showcase does not perform. A loading shop's calls never
+  // answer, a failing shop's fail as an unreachable server does.
+  const answerOf = <N extends CallableName>(
+    callable: N,
+    input: Parameters<ReturnType<GatewayPorts['callableClient']>>[0],
+  ) => {
+    if (data === DataState.Loading) return new Promise<never>(() => undefined);
+    if (data === DataState.Error) {
+      return Promise.resolve(
+        Result.err(PipelineError.bare(PipelineErrorCode.Unavailable)),
+      );
+    }
+    return shop.call(callable, input as never);
+  };
+  const script: Record<string, (input: never) => unknown> = {};
+  for (const callable of Object.values(Callables)) {
+    if (keeps(callable)) {
+      script[callable] = (input) => answerOf(callable, input);
+    }
+  }
+  const gateway = scriptedGatewayPorts(
+    script as Parameters<typeof scriptedGatewayPorts>[0],
+  );
 
   const callerUserId = person.user?.id ?? null;
   const analytics = staffAnalytics({
@@ -250,10 +303,10 @@ export function framePorts(settings: FrameSettings): Provider[] {
   };
 
   const programs = memoryProgramsWorld({
-    positions: shop.positions,
-    courses: shop.courses,
-    events: shop.events,
-    locations: shop.locations,
+    positions: base.positions,
+    courses: base.courses,
+    events: base.events,
+    locations: base.locations,
   });
   const streaks = memoryStreakWorld();
   const client = PEOPLE.client.user;
@@ -270,21 +323,34 @@ export function framePorts(settings: FrameSettings): Provider[] {
   );
 
   const teamBarbers: TeamBarberPorts = {
-    observeTeamBarbers: () => of(Result.ok(shop.barbers)),
+    observeTeamBarbers: () => defer(() => of(Result.ok([...tables.barbers]))),
     loadBarbers: async (ids) =>
-      Result.ok(shop.barbers.filter((barber) => ids.includes(barber.id))),
+      Result.ok(tables.barbers.filter((barber) => ids.includes(barber.id))),
   };
 
-  const appointments = memoryAppointmentReadPorts(shop.visits);
+  const profiles: ProfilePorts = {
+    observeProfile: (userId) =>
+      defer(() =>
+        of(Result.ok(tables.users.find((user) => user.id === userId) ?? null)),
+      ),
+    loadProfile: async (userId) =>
+      Result.ok(tables.users.find((user) => user.id === userId) ?? null),
+  };
+  const cells: StaffPermissionsStreamPorts = {
+    observeStaffPermissions: () =>
+      defer(() => of(Result.ok(permissionsIn(shop.store)))),
+  };
+
+  const appointments = memoryAppointmentReadPorts(tables.visits);
   const barberAhead: BarberAheadPorts = {
     loadBusyDaysFrom: async (barberId, fromLocalDate) =>
       Result.ok(
-        shop.busyDays.filter(
+        tables.busyDays.filter(
           (day) => day.barberId === barberId && day.localDate >= fromLocalDate,
         ),
       ),
     loadBarberDay: async (key) =>
-      Result.ok(shop.visits.filter((visit) => visit.busyKeys.includes(key))),
+      Result.ok(tables.visits.filter((visit) => visit.busyKeys.includes(key))),
   };
 
   const notes: AppointmentNotePorts = {
@@ -310,7 +376,7 @@ export function framePorts(settings: FrameSettings): Provider[] {
     useValue: value,
   });
   const read = <T extends object>(token: InjectionToken<T>, value: T) =>
-    bind(token, drawn(value, data));
+    bind(token, drawn(live(value, changes), data));
   /** A bundle of the server's callables: it fails as a callable does. */
   const call = <T extends object>(token: InjectionToken<T>, value: T) =>
     bind(
@@ -349,11 +415,8 @@ export function framePorts(settings: FrameSettings): Provider[] {
     bind(CLIENT_ISSUE_PORTS, { reportClientIssues: () => undefined }),
 
     // ── Who the guards ask about: always answered, so a route opens ──
-    bind(PROFILE_PORTS, memoryProfilePorts(usersById)),
-    bind(
-      STAFF_PERMISSIONS_PORTS,
-      memoryStaffPermissionsStreamPorts(permissions),
-    ),
+    bind(PROFILE_PORTS, live(profiles, changes)),
+    bind(STAFF_PERMISSIONS_PORTS, live(cells, changes)),
 
     // ── The server's callables ──
     bind(GATEWAY_PORTS, gateway),
@@ -368,26 +431,26 @@ export function framePorts(settings: FrameSettings): Provider[] {
     read(
       CATALOG_PORTS,
       memoryCatalogReadPorts({
-        services: shop.services,
-        barbers: shop.barbers,
-        categories: shop.categories,
-        locations: shop.locations,
+        services: tables.services,
+        barbers: tables.barbers,
+        categories: tables.categories,
+        locations: tables.locations,
       }),
     ),
     read(
       SCHEDULING_READ_PORTS,
       memorySchedulingReadPorts({
-        busyDays: shop.busyDays,
-        exceptions: shop.exceptions,
-        schedules: shop.schedules,
-        locations: shop.locations,
-        policy: shop.policy,
+        busyDays: tables.busyDays,
+        exceptions: tables.exceptions,
+        schedules: tables.schedules,
+        locations: tables.locations,
+        policy: base.policy,
       }),
     ),
     read(
       LOCATION_LOAD_PORTS,
       memoryLocationLoadPorts({
-        locations: new Map(shop.locations.map((l) => [l.id, l])),
+        locations: new Map(tables.locations.map((l) => [l.id, l])),
       }),
     ),
     read(APPOINTMENT_READ_PORTS, appointments),
@@ -398,9 +461,9 @@ export function framePorts(settings: FrameSettings): Provider[] {
     read(TEAM_BARBER_PORTS, teamBarbers),
     read(APPOINTMENT_NOTE_PORTS, notes),
     read(APPOINTMENT_PHOTO_PORTS, memoryAppointmentPhotoPorts([])),
-    read(CUSTOMER_PORTS, memoryCustomerPorts(shop.customers)),
-    read(USER_SEARCH_PORTS, memoryUserSearchPorts(users)),
-    read(CUSTOMER_SEARCH_PORTS, memoryCustomerSearchPorts(shop.customers)),
+    read(CUSTOMER_PORTS, memoryCustomerPorts(tables.customers)),
+    read(USER_SEARCH_PORTS, memoryUserSearchPorts(tables.users)),
+    read(CUSTOMER_SEARCH_PORTS, memoryCustomerSearchPorts(tables.customers)),
     read(INBOX_PORTS, memoryInboxPorts(new Map())),
     read(COUPON_VOUCHER_PORTS, memoryCouponVoucherPorts()),
     read(LOYALTY_ACCOUNT_READ_PORTS, memoryLoyaltyAccountReadPorts(loyalty)),

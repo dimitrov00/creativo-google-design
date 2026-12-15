@@ -57,8 +57,11 @@ A new or moved page route needs its row in
 `apps/showcase/src/app/screens/screens.ts` (the address it opens, who it is for,
 the data states that apply); `showcase:test` fails until it has one. If the
 screen reads a port the showcase's in-memory shop does not answer yet, bind it
-in `apps/showcase/src/app/screens/frame/frame-ports.ts`. Check the screen at
-`/screens/<slug>` for each person and data state it lists.
+in `apps/showcase/src/app/screens/frame/frame-ports.ts`; if it calls a new
+callable, decide its entry in `screens/world/shop-server.ts` (`SHOP_SERVER`).
+Check the screen at `/screens/<slug>` for each person and data state it lists,
+and a save it makes on the next screen that reads it. A flow worth judging
+whole gets a journey in `apps/showcase/src/app/screens/journeys.ts`.
 
 Use [nx-run-tasks](../nx-run-tasks/SKILL.md) for affected typecheck, lint, and
 behavior tests. Angular templates also need the host's `typecheck-templates`

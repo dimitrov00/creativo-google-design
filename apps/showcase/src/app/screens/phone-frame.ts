@@ -22,6 +22,13 @@ const SETTLE_MS = 1000;
  * `scScale`. The app runs inside it as a page of its own (`/frame?…#/route`,
  * an iframe), so its layout, scroll and fixed bars behave as on the device.
  *
+ * The device is three rounded layers, each corner drawn from the same
+ * centre: the titanium band, the black border, and the display, clipped as
+ * one shape — so the app's own corners are cut by the display's, as on the
+ * phone, and the bottom corners are the top ones turned over. The buttons
+ * stand out of the band where the 16 Pro has them: the Action button and
+ * the volume on the left, the side button and Camera Control on the right.
+ *
  * The status bar and the home indicator are drawn by the frame, around the
  * page, where the device keeps its safe areas: a page inside an iframe reads
  * every `env(safe-area-inset-*)` as 0, so this is where the app's own
@@ -44,29 +51,40 @@ const SETTLE_MS = 1000;
       [attr.data-phone-theme]="scTheme()"
     >
       <div class="sc-phone__device">
-        <div class="sc-phone__status" aria-hidden="true">
-          <span class="sc-phone__time">9:00</span>
-          <span class="sc-phone__island"></span>
-          <span class="sc-phone__glyphs">
-            <span class="sc-phone__signal">
-              <span></span><span></span><span></span><span></span>
-            </span>
-            <span class="sc-phone__wifi"></span>
-            <span class="sc-phone__battery"></span>
-          </span>
-        </div>
-        @if (source(); as src) {
-          <iframe
-            class="sc-phone__screen"
-            [src]="src"
-            [title]="scTitle()"
-            (load)="settled()"
-          ></iframe>
-        } @else {
-          <div class="sc-phone__screen" data-phone-waiting></div>
-        }
-        <div class="sc-phone__home" aria-hidden="true">
-          <span class="sc-phone__indicator"></span>
+        <span class="sc-phone__buttons" aria-hidden="true">
+          <span class="sc-phone__button" data-button="action"></span>
+          <span class="sc-phone__button" data-button="volume-up"></span>
+          <span class="sc-phone__button" data-button="volume-down"></span>
+          <span class="sc-phone__button" data-button="side"></span>
+          <span class="sc-phone__button" data-button="camera"></span>
+        </span>
+        <div class="sc-phone__glass">
+          <div class="sc-phone__display">
+            <div class="sc-phone__status" aria-hidden="true">
+              <span class="sc-phone__time">9:00</span>
+              <span class="sc-phone__island"></span>
+              <span class="sc-phone__glyphs">
+                <span class="sc-phone__signal">
+                  <span></span><span></span><span></span><span></span>
+                </span>
+                <span class="sc-phone__wifi"></span>
+                <span class="sc-phone__battery"></span>
+              </span>
+            </div>
+            @if (source(); as src) {
+              <iframe
+                class="sc-phone__screen"
+                [src]="src"
+                [title]="scTitle()"
+                (load)="settled()"
+              ></iframe>
+            } @else {
+              <div class="sc-phone__screen" data-phone-waiting></div>
+            }
+            <div class="sc-phone__home" aria-hidden="true">
+              <span class="sc-phone__indicator"></span>
+            </div>
+          </div>
         </div>
       </div>
     </div>

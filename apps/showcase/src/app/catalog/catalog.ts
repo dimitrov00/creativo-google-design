@@ -1,4 +1,5 @@
 import type { UiIconName } from '@creativo/ui/icons';
+import { JOURNEYS, journeyPath } from '../screens/journeys';
 import { SCREEN_AREAS, SCREENS, screenPath } from '../screens/screens';
 import {
   ELEMENT_PAGE_INDEX,
@@ -590,6 +591,21 @@ export const CATALOG: readonly CatalogGroup[] = [
           SCREEN_AREAS.find((area) => area.area === screen.area)?.title ??
             screen.area,
         ],
+      })),
+      {
+        name: 'Journeys',
+        path: '/journeys',
+        elements: [],
+        summary:
+          'What people do across the app, step by step, a phone a step, the shop changing as they save.',
+        keywords: ['flow', 'journey', 'walkthrough', 'steps', 'save', 'book'],
+      },
+      ...JOURNEYS.map((journey): CatalogEntry => ({
+        name: journey.name,
+        path: journeyPath(journey.slug),
+        elements: [],
+        summary: journey.summary,
+        keywords: ['journey', 'flow'],
       })),
     ],
   },

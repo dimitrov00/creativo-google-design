@@ -76,6 +76,7 @@ export const ScreenChoice = {
       data: choice.data,
       language: choice.language,
       theme: choice.theme,
+      acts: [],
     };
   },
 

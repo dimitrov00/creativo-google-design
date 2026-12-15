@@ -17,6 +17,7 @@ import { DesignSystemPreferences } from '../../design-system-preferences.service
 import { ScPhoneFrame } from '../../screens/phone-frame';
 import { ScreenChoice } from '../../screens/screen-choice';
 import { ScScreenSettings } from '../../screens/screen-settings';
+import { ScShopSaves } from '../../screens/shop-saves';
 import { type Screen, screenOf } from '../../screens/screens';
 import {
   PERSONA_WORDS,
@@ -36,6 +37,7 @@ import { ScPage } from '@showcase/shared/page';
     ScPage,
     ScPhoneFrame,
     ScScreenSettings,
+    ScShopSaves,
     UiButton,
     UiForegroundStyleDirective,
     UiIcon,

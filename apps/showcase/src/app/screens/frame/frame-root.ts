@@ -1,5 +1,10 @@
 import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ViewEncapsulation,
+  inject,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
@@ -17,6 +22,11 @@ const NO_OP = (): void => undefined;
  * draws it: the routed page and, on a phone, the tab bar beneath it. Its
  * theme and language are the frame's settings, set once and never stored,
  * so one phone's choice never leaks into another's.
+ *
+ * Its one style is the device's, not the app's: a phone shows a scroll bar
+ * only while a list moves, over the page, where the desktop browser that
+ * draws the frame would keep a bar beside every scrolling box. So the frame
+ * (and only the frame: `data-sc-frame`) draws none.
  */
 @Component({
   selector: 'sc-frame-root',
@@ -29,6 +39,13 @@ const NO_OP = (): void => undefined;
       }
     }
   `,
+  styles: `
+    html[data-sc-frame],
+    html[data-sc-frame] * {
+      scrollbar-width: none;
+    }
+  `,
+  encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScFrameRoot {

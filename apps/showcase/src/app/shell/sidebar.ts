@@ -21,6 +21,7 @@ import {
 } from '@showcase/catalog/catalog';
 import { ElementDocs } from '@showcase/catalog/element-docs.service';
 import { filter } from 'rxjs';
+import { JOURNEYS, journeyPath } from '../screens/journeys';
 import { SCREEN_AREAS, screenPath, screensIn } from '../screens/screens';
 
 /** One row of the navigation tree: a page, or a chapter that holds rows. */
@@ -68,6 +69,7 @@ function treeOf(): readonly TreeNode[] {
   const index = entryAt('/controls');
   const reference = entryAt('/reference');
   const screens = entryAt('/screens');
+  const journeys = entryAt('/journeys');
   return [
     ...(overview ? [page(overview)] : []),
     ...(news ? [page(news)] : []),
@@ -100,18 +102,36 @@ function treeOf(): readonly TreeNode[] {
       path: screens?.path ?? null,
       icon: null,
       entry: screens,
-      // The app's pages by area: a chapter each, with no page of its own.
-      children: SCREEN_AREAS.map((area) => ({
-        id: `screens-${area.area}`,
-        label: area.title,
-        path: null,
-        icon: null,
-        entry: null,
-        children: screensIn(area.area).flatMap((screen) => {
-          const entry = entryAt(screenPath(screen.slug));
-          return entry === null ? [] : [page(entry)];
-        }),
-      })),
+      // The app's pages by area: a chapter each, with no page of its own;
+      // then what people do across them, the journeys, under their own page.
+      children: [
+        ...SCREEN_AREAS.map((area) => ({
+          id: `screens-${area.area}`,
+          label: area.title,
+          path: null,
+          icon: null,
+          entry: null,
+          children: screensIn(area.area).flatMap((screen) => {
+            const entry = entryAt(screenPath(screen.slug));
+            return entry === null ? [] : [page(entry)];
+          }),
+        })),
+        ...(journeys === null
+          ? []
+          : [
+              {
+                id: 'screens-journeys',
+                label: 'Journeys',
+                path: journeys.path,
+                icon: null,
+                entry: journeys,
+                children: JOURNEYS.flatMap((journey) => {
+                  const entry = entryAt(journeyPath(journey.slug));
+                  return entry === null ? [] : [page(entry)];
+                }),
+              },
+            ]),
+      ],
     },
     ...(reference ? [page(reference, 'Reference')] : []),
   ];
