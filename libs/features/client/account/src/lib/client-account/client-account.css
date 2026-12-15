@@ -11,6 +11,28 @@
   padding-block: var(--landing-header-offset) var(--sys-space-spacious);
 }
 
+/* ── On a phone this is the Home tab (the tab bar) ─────────────────── */
+.account-title--phone {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  cr-site-header,
+  .account-title--wide,
+  .account-tile--tabbed {
+    display: none;
+  }
+
+  .account-title--phone {
+    display: inline;
+  }
+
+  .account-main {
+    padding-block: calc(env(safe-area-inset-top) + var(--sys-space-regular))
+      calc(var(--sys-space-spacious) + var(--cr-tab-bar-inset, 0px));
+  }
+}
+
 /* ── Completion gauge card ─────────────────────────────────────────── */
 
 /* Ring center fraction — tabular so 2/3 → 3/3 never jiggles. */

@@ -12,3 +12,28 @@
 .staff-status-filter__headline {
   --ui-sheet-headline-gap: var(--sys-space-loose);
 }
+
+/* THE LEGEND: each chair's colour, badged to its portrait. The rails down
+   the left of every card in the calendar views teach an alphabet; this is
+   its key. Badged to the portrait's corner it lines up however long the
+   names run, and with its cut-out ring it never touches the photograph —
+   the same grammar as the card's "+N guests" mark. Moved here with the
+   chair from the toolbar's face menu (2026-12-14). */
+.staff-scope__face {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+.staff-scope__swatch {
+  position: absolute;
+  inset-block-end: -2px;
+  inset-inline-end: -2px;
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  border-radius: var(--control-radius-capsule);
+  corner-shape: round;
+  /* Full strength, like the rail it is the key to. */
+  background-color: var(--barber-tone, var(--sys-color-separator));
+  box-shadow: 0 0 0 2px var(--sys-color-surface);
+}

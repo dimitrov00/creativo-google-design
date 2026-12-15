@@ -139,6 +139,13 @@ export const UI_ICON_REGISTRY = {
   'auth.editIdentifier': 'edit',
   'auth.signOut': 'logout',
 
+  /* ── Client tab bar (prototype) ─────────────────────────────────── */
+  'tab.home': 'storefront',
+  'tab.visits': 'event_available',
+  'tab.profile': 'person',
+  'tab.schedule': 'event_note',
+  'tab.analytics': 'bar_chart',
+
   /* ── Site navigation (menu rows / anchors) ──────────────────────── */
   'nav.work': 'photo_library',
   'nav.team': 'group',

@@ -22,6 +22,7 @@ import {
   TIMER_PORTS,
 } from '@creativo/infrastructure/port-tokens';
 import { of } from 'rxjs';
+import { AppTab } from '@creativo/features/shared/shell/tabs';
 import { appRoutes } from './app.routes';
 
 const ADMIN = principalFixture.staff(UserId.of('admin-1'), [Role.Admin]);
@@ -417,5 +418,23 @@ describe('appRoutes — /staff/analytics', () => {
     expect(
       await landingOf(principalFixture.anonymous(), '/staff/analytics'),
     ).toBe('/auth?redirect=%2Fstaff%2Fanalytics');
+  });
+});
+
+describe('the tab bar', () => {
+  it('is on the account’s and the shop’s tab pages and their children, and on no other route', () => {
+    const tabbed = appRoutes.flatMap((route) =>
+      route.data?.['tab'] ? [[route.path, route.data['tab']]] : [],
+    );
+
+    expect(tabbed).toEqual([
+      ['account', AppTab.Home],
+      ['account/appointments', AppTab.Visits],
+      ['account/notifications', AppTab.Profile],
+      ['account/profile', AppTab.Profile],
+      ['staff/schedule', AppTab.Schedule],
+      ['staff/analytics', AppTab.Analytics],
+      ['staff/analytics/:card', AppTab.Analytics],
+    ]);
   });
 });

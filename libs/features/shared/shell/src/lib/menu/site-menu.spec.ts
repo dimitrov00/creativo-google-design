@@ -1016,7 +1016,7 @@ describe('SiteMenuComponent', () => {
       expect(row?.getAttribute('href')).toBe('/admin/team');
       expect(row?.textContent).toContain('Екип');
       const glyph = row?.firstElementChild;
-      expect(glyph?.getAttribute('uiname')).toBe('nav.team');
+      expect(glyph?.getAttribute('data-name')).toBe('nav.team');
       expect(glyph?.getAttribute('data-scale')).toBe('medium');
       // One group with the loyalty row, and ahead of it.
       const loyalty = host.querySelector('[data-testid="menu-admin-loyalty"]');
@@ -1072,7 +1072,7 @@ describe('SiteMenuComponent', () => {
       expect(row?.tagName).toBe('A');
       expect(row?.getAttribute('href')).toBe('/support');
       expect(row?.textContent).toContain('Поддръжка');
-      expect(row?.firstElementChild?.getAttribute('uiname')).toBe(
+      expect(row?.firstElementChild?.getAttribute('data-name')).toBe(
         'admin.support',
       );
       expect(row?.closest('ui-list-group')).not.toBeNull();
@@ -1113,7 +1113,7 @@ describe('SiteMenuComponent', () => {
       expect(row!.getAttribute('href')).toBe('/admin/programs');
       expect(row!.textContent).toContain('Програми');
       const glyph = row!.firstElementChild;
-      expect(glyph?.getAttribute('uiname')).toBe('admin.programs');
+      expect(glyph?.getAttribute('data-name')).toBe('admin.programs');
       expect(glyph?.getAttribute('data-scale')).toBe('medium');
       expect(row!.closest('ui-list-group')).not.toBeNull();
       // No other managed row: the group stands for this one alone.
@@ -1212,7 +1212,7 @@ describe('SiteMenuComponent', () => {
       const glyph = row!.firstElementChild;
       expect(glyph?.tagName.toLowerCase()).toBe('ui-icon');
       expect(glyph?.hasAttribute('uileading')).toBe(true);
-      expect(glyph?.getAttribute('uiname')).toBe('admin.loyalty');
+      expect(glyph?.getAttribute('data-name')).toBe('admin.loyalty');
       expect(glyph?.getAttribute('data-scale')).toBe('medium');
 
       expect(
@@ -1308,7 +1308,7 @@ describe('SiteMenuComponent', () => {
       expect(row!.textContent).toContain('Анализи');
       expect(row!.getAttribute('data-variant')).toBe('plain');
       const glyph = row!.firstElementChild;
-      expect(glyph?.getAttribute('uiname')).toBe('loyalty.category.rhythm');
+      expect(glyph?.getAttribute('data-name')).toBe('loyalty.category.rhythm');
       expect(glyph?.getAttribute('data-scale')).toBe('medium');
 
       // Under the schedule, before booking.
@@ -1367,7 +1367,7 @@ describe('SiteMenuComponent', () => {
       expect(row?.textContent?.trim()).toBe('Моят профил');
       expect(row?.getAttribute('data-variant')).toBe('plain');
       const glyph = row?.firstElementChild;
-      expect(glyph?.getAttribute('uiname')).toBe('account.profile');
+      expect(glyph?.getAttribute('data-name')).toBe('account.profile');
       expect(glyph?.getAttribute('data-scale')).toBe('medium');
 
       // One group with «Анализи», after it; both before booking.

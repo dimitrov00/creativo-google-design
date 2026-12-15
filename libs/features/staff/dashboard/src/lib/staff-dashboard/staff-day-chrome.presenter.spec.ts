@@ -59,9 +59,9 @@ describe('the toolbar’s option lists', () => {
     expect(first?.testId).toBe('staff-view-segment-agenda');
   });
 
-  it('leads the chairs with everyone', () => {
+  it('leads the chairs with everyone, each chair in its calendar colour', () => {
     const options = scopeChoicesOf(
-      [{ id: IVAN, name: 'Иван Колев', avatarSrc: null }],
+      [{ id: IVAN, name: 'Иван Колев', avatarSrc: null, tone: 3 }],
       BG,
     );
     expect(options.map((option) => option.label)).toEqual([
@@ -72,6 +72,8 @@ describe('the toolbar’s option lists', () => {
       'staff-scope-all',
       'staff-scope-ivan',
     ]);
+    // Everyone has no colour of its own: its row wears the any-barber glyph.
+    expect(options.map((option) => option.tone)).toEqual([null, 3]);
     expect(scopeChoicesOf([], EN)[0]?.label).toBe('All barbers');
   });
 

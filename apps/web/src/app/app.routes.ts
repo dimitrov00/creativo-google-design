@@ -2,6 +2,7 @@ import { CanDeactivateFn, Route } from '@angular/router';
 import { firstValueFrom, isObservable } from 'rxjs';
 import { RouteCapabilities, Roles } from '@core/components';
 import type { AdminRhythmLeaving } from '@creativo/features/admin/loyalty';
+import { AppTab } from '@creativo/features/shared/shell/tabs';
 import { activeGuard } from './guards/active.guard';
 import { anonGuard } from './guards/anon.guard';
 import { capabilityGuard } from './guards/capability.guard';
@@ -92,12 +93,14 @@ export const appRoutes: Route[] = [
   {
     path: 'account',
     canActivate: [activeGuard],
+    data: { tab: AppTab.Home },
     loadComponent: () =>
       import('@creativo/features/client/account').then((m) => m.ClientAccount),
   },
   {
     path: 'account/appointments',
     canActivate: [activeGuard],
+    data: { tab: AppTab.Visits },
     loadComponent: () =>
       import('@creativo/features/client/appointments').then(
         (m) => m.ClientAppointments,
@@ -108,6 +111,7 @@ export const appRoutes: Route[] = [
     // step promises it. Guarded like `/account`, whose page it hangs off.
     path: 'account/notifications',
     canActivate: [activeGuard],
+    data: { tab: AppTab.Profile },
     loadComponent: () =>
       import('@creativo/features/client/notifications').then(
         (m) => m.AccountNotifications,
@@ -116,6 +120,7 @@ export const appRoutes: Route[] = [
   {
     path: 'account/profile',
     canActivate: [activeGuard],
+    data: { tab: AppTab.Profile },
     loadComponent: () =>
       import('@creativo/features/client/profile').then((m) => m.ClientProfile),
   },
@@ -138,6 +143,7 @@ export const appRoutes: Route[] = [
     // been bookmarked and pasted around costs a broken link.
     path: 'staff/schedule',
     canActivate: [activeGuard, rolesGuard(...Roles.BOOK)],
+    data: { tab: AppTab.Schedule },
     loadComponent: () =>
       import('@creativo/features/staff/dashboard').then(
         (m) => m.StaffDashboard,
@@ -150,6 +156,7 @@ export const appRoutes: Route[] = [
     // account and the owner's cells, as the callable does.
     path: 'staff/analytics',
     canActivate: [activeGuard, capabilityGuard(...RouteCapabilities.Analytics)],
+    data: { tab: AppTab.Analytics },
     loadComponent: () =>
       import('@creativo/features/staff/analytics').then(
         (m) => m.StaffAnalyticsPage,
@@ -157,9 +164,11 @@ export const appRoutes: Route[] = [
   },
   {
     // A card of «Анализи» on its own screen (docs/designs/
-    // staff-analytics-v3-revolut.md): the same gate as the home.
+    // staff-analytics-v3-revolut.md): the same gate as the home, and the
+    // same tab — with its own back, as the inbox keeps its under Profile.
     path: 'staff/analytics/:card',
     canActivate: [activeGuard, capabilityGuard(...RouteCapabilities.Analytics)],
+    data: { tab: AppTab.Analytics },
     loadComponent: () =>
       import('@creativo/features/staff/analytics').then(
         (m) => m.AnalyticsCardPage,

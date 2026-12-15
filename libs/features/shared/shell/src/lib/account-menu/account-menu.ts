@@ -14,10 +14,11 @@ import { SiteMenuComponent } from '../menu/site-menu';
 /**
  * THE ACCOUNT MENU ON A PAGE WITH NO SITE HEADER — the signed-in face that
  * opens the SAME menu the site header opens (one navigation component
- * app-wide, owner ruling 2026-07-27), for a page whose own toolbar fills
- * the top of the screen: the schedule. Without it, a person who lands on
- * such a page in the installed app, where there is no browser back, cannot
- * sign out or reach any other page.
+ * app-wide, owner ruling 2026-07-27; on a client's phone the Profile tab
+ * draws the same table of destinations, 2026-12-14), for a page whose own
+ * toolbar fills the top of the screen: the schedule. Without it, a person who
+ * lands on such a page in the installed app, where there is no browser back,
+ * cannot sign out or reach any other page.
  *
  * The trigger is the header's monogram trigger: the face IS the button and
  * its name is the word «Меню», never an aria-label over the face (WCAG
@@ -74,6 +75,7 @@ import { SiteMenuComponent } from '../menu/site-menu';
           [readsAnalytics]="identity.readsAnalytics()"
           [opensTeam]="identity.opensTeam()"
           [opensOwnProfile]="identity.opensOwnProfile()"
+          [runsReadAs]="identity.runsReadAs()"
           (closed)="open.set(false)"
         />
       }

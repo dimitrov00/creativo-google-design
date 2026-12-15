@@ -595,9 +595,24 @@ var(--sys-color-ring)` at `--sys-focus-ring-offset`, ink and not a hue —
   slot: a real `routerLink` to a fixed parent, never `history.back()`,
   because an installed app has no browser back (sign-in and onboarding
   already say so for their own bar: `docs/design-research/auth-flow-design.md`
-  § 7). Staff get no tab bar
-  ([role-aware homes](./architecture/decisions/2026-11-25-role-aware-homes.md),
-  decision 2). `apps/web/e2e/no-dead-ends.spec.ts` holds every route to it.
+  § 7). `apps/web/e2e/no-dead-ends.spec.ts` holds every route to it.
+- **A phone has tabs** (owner, 2026-12-14,
+  [the tab bar](./architecture/decisions/2026-12-14-tab-bar.md)). At
+  ≤ 760 px the tab pages drop the site header for a floating bar: Home,
+  Visits, Profile for a client; Schedule, Analytics, Profile for whoever
+  works the book. Profile is the account menu, in its order and words
+  (`MENU_ROWS`), sign-out included, minus any row that opens a tab. A page
+  hides its back only where it is the person's own tab (`AppTabs.holds`).
+  Navigation only: an action is a button on the page. A route joins with
+  `data.tab`; its page keeps clear of the bar with
+  `var(--cr-tab-bar-inset, 0px)`.
+- **A new page opens at its top** (owner, 2026-12-15). Back and forward
+  return to where the person was. A navigation that keeps the path (the
+  schedule's day and filter, the analytics period, a booking step) leaves
+  the scroll to the page. The rule is `landingScroll`
+  (`apps/web/src/app/shell/page-scroll.ts`); the router's own
+  `scrollPositionRestoration` stays off, because it would lift the
+  schedule on every `?day=` change.
 
 ## Design system first — reuse, never hand-roll
 

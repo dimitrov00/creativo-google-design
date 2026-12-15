@@ -52,6 +52,7 @@ class InertSiteMenu {
   readonly readsAnalytics = input(false);
   readonly opensTeam = input(false);
   readonly opensOwnProfile = input(false);
+  readonly runsReadAs = input(false);
   readonly closed = output();
 }
 
@@ -68,6 +69,7 @@ function ownerIdentity() {
     readsAnalytics: signal(true),
     opensTeam: signal(true),
     opensOwnProfile: signal(false),
+    runsReadAs: signal(true),
   };
 }
 
@@ -144,6 +146,7 @@ describe('AccountMenuComponent', () => {
     expect(menu.managesCatalog()).toBe(true);
     expect(menu.isAdmin()).toBe(true);
     expect(menu.opensTeam()).toBe(true);
+    expect(menu.runsReadAs()).toBe(true);
     expect(triggerOf(fixture).getAttribute('aria-expanded')).toBe('true');
   });
 

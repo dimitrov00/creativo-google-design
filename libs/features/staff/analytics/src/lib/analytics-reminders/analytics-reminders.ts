@@ -3,6 +3,7 @@ import {
   Component,
   ViewEncapsulation,
   computed,
+  effect,
   inject,
   input,
 } from '@angular/core';
@@ -20,6 +21,7 @@ import {
 import { EmploymentReminderSystem } from '@core/systems';
 import { StaffAccessService } from '@creativo/features/client/account-state';
 import { TeamCatalogService } from '@creativo/features/shared/catalog';
+import { AppTabs } from '@creativo/features/shared/shell';
 import { UiButton } from '@creativo/ui/controls';
 import { UiNotice } from '@creativo/ui/patterns';
 import { analyticsRemindersVm } from './analytics-reminders.presenter';
@@ -89,16 +91,25 @@ export class AnalyticsReminders {
 
   private readonly copyTable = toSignal(this.transloco.selectTranslation());
 
+  /**
+   * The last days to decide on (`EmploymentReminderSystem.remindersOf`),
+   * none for someone who cannot extend them; `null` until the team and the
+   * shop's today are known.
+   */
+  private readonly reminders = computed(() => {
+    const today = this.today();
+    if (today === null || !this.team.teamKnown()) return null;
+    if (this.access.scopeOf(StaffCapability.TeamManage) === AccessScope.None) {
+      return [];
+    }
+    return EmploymentReminderSystem.remindersOf(this.team.teamBarbers(), today);
+  });
+
   protected readonly rows = computed<readonly AnalyticsReminderVm[]>(() => {
     this.copyTable();
     const today = this.today();
-    if (
-      today === null ||
-      !this.team.teamKnown() ||
-      this.access.scopeOf(StaffCapability.TeamManage) === AccessScope.None
-    ) {
-      return [];
-    }
+    const barbers = this.reminders();
+    if (today === null || barbers === null) return [];
     const active = this.transloco.getActiveLang();
     const locale = Tag.has(Locale, active) ? active : Locale.Bg;
     const translate = (
@@ -106,10 +117,7 @@ export class AnalyticsReminders {
       params?: Readonly<Record<string, string>>,
     ): string => this.transloco.translate<string>(key, params);
     return analyticsRemindersVm({
-      barbers: EmploymentReminderSystem.remindersOf(
-        this.team.teamBarbers(),
-        today,
-      ),
+      barbers,
       today,
       locale,
       words: {
@@ -120,6 +128,16 @@ export class AnalyticsReminders {
       },
     });
   });
+
+  constructor() {
+    // The count the phone's «Анализи» tab carries, kept true while the
+    // page is open: one extended here leaves the badge.
+    const tabs = inject(AppTabs);
+    effect(() => {
+      const barbers = this.reminders();
+      if (barbers !== null) tabs.reportAnalyticsPending(barbers.length);
+    });
+  }
 
   /** «Удължи»: the record's page, its working period open. */
   protected extend(barberId: BarberId): void {

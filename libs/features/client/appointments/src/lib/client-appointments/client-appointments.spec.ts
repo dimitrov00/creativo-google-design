@@ -30,6 +30,8 @@ import type {
 import {
   type BookingCall,
   BookingLifecycle,
+  type Principal,
+  Role,
   CancellationReason,
   CancellationReasonSet,
   E164,
@@ -244,11 +246,13 @@ function provideTestI18n(): EnvironmentProviders[] {
   });
 }
 
-function accountStateStub(): AccountStateService {
+function accountStateStub(
+  principal: Principal.Client | Principal.Staff = PRINCIPAL,
+): AccountStateService {
   return {
-    principal: signal(PRINCIPAL),
-    roles: signal(PRINCIPAL.roles),
-    userId: signal(PRINCIPAL.userId),
+    principal: signal(principal),
+    roles: signal(principal.roles),
+    userId: signal(principal.userId),
     account: signal(null),
     accountLoading: signal(false),
     // What `StaffAccessService` waits for (the header's menu asks it).
@@ -320,6 +324,8 @@ interface ConfigureExtras {
   readonly observeUpcoming?: AppointmentReadPorts['observeUpcoming'];
   /** Replaces the catalogue's words — a load the spec answers when it says so. */
   readonly translation?: Observable<Translation>;
+  /** The person works the book (the shop's tabs, no «Часове» tab). */
+  readonly worksTheBook?: boolean;
 }
 
 /** How the cancel callable answers one call. */
@@ -345,7 +351,16 @@ async function configure(
     providers: [
       provideRouter([]),
       ...provideTestI18n(),
-      { provide: AccountStateService, useValue: accountStateStub() },
+      {
+        // Who is signed in also decides the back on a phone: which tabs
+        // the person has.
+        provide: AccountStateService,
+        useValue: accountStateStub(
+          extras.worksTheBook
+            ? principalFixture.staff(PRINCIPAL.userId, [Role.Barber])
+            : PRINCIPAL,
+        ),
+      },
       {
         // The shell menu's notifications row reads the inbox.
         provide: INBOX_PORTS,
@@ -443,6 +458,46 @@ describe('ClientAppointments', () => {
     await fixture.whenStable();
     fixture.detectChanges();
   }
+
+  describe('the way back (the tab bar, 2026-12-14)', () => {
+    const back = (host: HTMLElement) =>
+      host.querySelector('[data-testid="appointments-back"]');
+    const onAPhone = () =>
+      vi.stubGlobal('matchMedia', (media: string) => ({
+        matches: media === '(max-width: 760px)',
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      }));
+
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('leads back to the account on a wider screen', async () => {
+      const host = await render(await configure([]));
+      expect(back(host)?.getAttribute('href')).toBe('/account');
+      expect(back(host)?.classList.contains('appointments__back--tab')).toBe(
+        false,
+      );
+    });
+
+    it('has none on a client’s phone, where «Часове» is a tab', async () => {
+      onAPhone();
+      const host = await render(await configure([]));
+      expect(back(host)?.classList.contains('appointments__back--tab')).toBe(
+        true,
+      );
+    });
+
+    it('leads back to the Profile tab on the phone of one who works the book, who opens it from there', async () => {
+      onAPhone();
+      const host = await render(
+        await configure([], cancelled, [], [], { worksTheBook: true }),
+      );
+      expect(back(host)?.getAttribute('href')).toBe('/account/profile');
+      expect(back(host)?.classList.contains('appointments__back--tab')).toBe(
+        false,
+      );
+    });
+  });
 
   it('shows the empty state when there is nothing to show', async () => {
     const fixture = await configure([]);

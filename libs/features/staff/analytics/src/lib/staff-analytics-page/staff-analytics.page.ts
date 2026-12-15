@@ -8,6 +8,8 @@ import {
 } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
+import { AppTabs } from '@creativo/features/shared/shell';
+import { AppTab } from '@creativo/features/shared/shell/tabs';
 import { AnalyticsSpan } from '@core/components';
 import { BarberId, LocationId, Tag } from '@core/primitives';
 import { shareOrDownloadFile } from '@creativo/infrastructure/web-storage';
@@ -101,6 +103,12 @@ const INFO_CLOSE = 'close';
 export class StaffAnalyticsPage {
   protected readonly store = inject(StaffAnalyticsStore);
   private readonly screen = injectAnalyticsScreen(this.store);
+  private readonly appTabs = inject(AppTabs);
+
+  /** «Анализи» is the person's tab on a phone: a tab's page has no back. */
+  protected readonly backIsTab = computed(
+    () => this.appTabs.phone() && this.appTabs.holds(AppTab.Analytics),
+  );
 
   /**
    * `?span=`, `?from=`, `?to=`, `?barber=` and `?location=`, bound from the route

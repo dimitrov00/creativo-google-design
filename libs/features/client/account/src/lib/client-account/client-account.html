@@ -13,7 +13,12 @@
     uiPaddingHorizontal="regular"
     class="account-main"
   >
-    <h1 uiText uiFont="title">{{ t('account.header.title') }}</h1>
+    <!-- On a phone this is the Home tab: no logo header, the tab's own word
+         for a title, and the menu's rows on the Profile tab. -->
+    <h1 uiText uiFont="title">
+      <span class="account-title--wide">{{ t('account.header.title') }}</span>
+      <span class="account-title--phone">{{ t('tabs.home') }}</span>
+    </h1>
 
     @if (accountState.accountLoading()) {
     <ui-stack uiSpacing="comfortable" data-testid="account-skeleton">
@@ -48,6 +53,7 @@
           uiPadding="comfortable"
           [uiInteractive]="true"
           routerLink="/account/appointments"
+          class="account-tile--tabbed"
           data-testid="account-tile-appointments"
         >
           <p uiText uiFont="headline">
@@ -64,6 +70,7 @@
           uiPadding="comfortable"
           [uiInteractive]="true"
           routerLink="/account/profile"
+          class="account-tile--tabbed"
           data-testid="account-tile-profile"
         >
           <p uiText uiFont="headline">{{ t('account.tiles.profile.title') }}</p>

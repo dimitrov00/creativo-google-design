@@ -315,10 +315,12 @@
   }
 }
 
-/* SEARCH: AT THE THUMB ON A PHONE, IN THE TOOLBAR FROM 600px (2026-11-05).
- * ≙ iOS 26 Mail: on an iPhone the search field fills the bottom bar between
- * the filter and compose; on an iPad it stays at the top. The same 600px the
- * view segments switch at, each read off its own bar's width. */
+/* SEARCH: AT THE THUMB IN A NARROW BAR, IN THE TOOLBAR FROM 600px
+ * (2026-11-05). ≙ iOS 26 Mail: on an iPhone the search field fills the
+ * bottom bar between the filter and compose; on an iPad it stays at the top.
+ * The same 600px the view segments switch at, each read off its own bar's
+ * width. A phone, where the tab bar takes the thumb, has it in the toolbar
+ * (2026-12-14, at the end of this file). */
 @container staff-toolbar (width < 37.5rem) {
   .staff-search-open {
     display: none;
@@ -691,10 +693,11 @@
   min-inline-size: 0;
 }
 
-/* ── The barber picker ─────────────────────────────────────────────────
+/* ── The filter: a portrait while one barber is shown ──────────────────
  *
  * A portrait, not a labelled button: the shop knows its own barbers by face,
- * and the name is one tap away in the menu that this opens.
+ * and the name is one tap away in the sheet this opens (2026-12-14; a menu
+ * of the barbers before).
  *
  * The BOX is the design system's — `bordered`/`neutral`, icon-only, regular
  * rung — so this control is the same size and weight as the search and view
@@ -715,63 +718,10 @@
  * Stated as the avatar's own disc property, not as a width: the DS derives
  * the box AND the glyph size from that one number, so the "everyone" symbol
  * stays in proportion instead of being sized for a disc this rule shrank. */
-.staff-scope__trigger .ui-avatar {
+.staff-filter__trigger .ui-avatar {
   --ui-avatar-disc: calc(
     var(--control-size-regular) - var(--sys-space-unit) * 3
   );
-}
-
-/* ── THE LEGEND: A PATCH OF THE COLOUR, BADGED TO THE PORTRAIT ────────
- *
- * The rails down the left of every card teach an alphabet the shop is never
- * given a key to — five colours, and nowhere says which chair each belongs
- * to. This is the key, and it took three goes to place.
- *
- * It was a RING around the portrait first, which was wrong on its own terms:
- * a legend swatch's whole job is to BE the colour, and an annulus drawn
- * around a photograph is contaminated by what it encircles — its perceived
- * hue shifts with the picture inside it, it competes with the portrait's own
- * edge, and a headshot with a pale border or a bright background fights it
- * outright. (The justification offered for it, that Apple does this, was also
- * simply untrue: Apple Calendar uses a filled swatch and leaves imagery
- * alone.)
- *
- * Then it followed the NAME, and a legend cannot: names are different
- * lengths, so the patch landed at a different x on every row and there was no
- * column to read down. A key whose entries do not align is not a key.
- *
- * Badged to the portrait's corner it is fixed relative to the avatar, so the
- * swatches line up exactly however long the names run — and being a discrete
- * patch with a cut-out ring, it never touches the photograph, which was the
- * ring's real failure. This is the SAME grammar as the card's "+N guests"
- * mark, down to the 2px cut-out; a second corner-badge idiom on one screen
- * would be one too many. */
-.staff-scope__face {
-  position: relative;
-  display: inline-flex;
-  flex: 0 0 auto;
-}
-
-.staff-scope__swatch {
-  position: absolute;
-  inset-block-end: -2px;
-  inset-inline-end: -2px;
-  inline-size: 0.75rem;
-  block-size: 0.75rem;
-  /* CAPSULE, not the rounded square this started as. The square was chosen to
-     stand apart from a screen full of circles, but at 12px in a corner the
-     distinction is invisible, and the badge it now shares its grammar with is
-     a capsule. Consistency with the idiom beats a shape argument nobody can
-     see. */
-  border-radius: var(--control-radius-capsule);
-  corner-shape: round;
-  /* Full strength, like the rail it is the key to — a swatch that is not the
-     colour it names is not a swatch. It is 12px of it rather than a whole
-     card's perimeter, which is why full strength is right here and was not
-     right for the cancelled outline. */
-  background-color: var(--barber-tone, var(--sys-color-separator));
-  /* The cut-out, so the patch never sits directly against the photograph. */
-  box-shadow: 0 0 0 2px var(--sys-color-surface);
 }
 
 /* ── ALL-DAY: WHO IS NOT IN ──────────────────────────────────────────
@@ -927,4 +877,33 @@ ui-toast {
   --ui-toast-clearance: calc(
     var(--control-size-large) + var(--sys-space-comfortable)
   );
+}
+
+/* ── ON A PHONE THE SCHEDULE IS A TAB (2026-12-14) ─────────────────────
+ * The tab bar is the way out there: «Анализи» is a tab, and so is
+ * «Профил», which holds the menu the account face opened. The toolbar keeps
+ * what you look at and how — view · search · filter — and the bottom bar
+ * keeps the way back to now and ＋, raised above the tabs. The breakpoint is
+ * the tab bar's own. */
+@media (max-width: 760px) {
+  .staff-bar cr-account-menu,
+  .staff-search-entry,
+  .staff-analytics-open {
+    display: none;
+  }
+
+  .staff-search-open {
+    display: inline-flex;
+  }
+
+  .staff-bar {
+    padding-block-end: calc(
+      var(--cr-tab-bar-inset, 0px) + var(--sys-space-compact)
+    );
+  }
+
+  /* ＋ docks trailing once nothing leads it. */
+  .staff-bar > :last-child {
+    margin-inline-start: auto;
+  }
 }

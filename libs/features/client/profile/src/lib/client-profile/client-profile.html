@@ -10,12 +10,15 @@
     uiPaddingHorizontal="regular"
     class="profile-main"
   >
-    <!-- No back control and no visible title: the header is the app's one
-         nav surface, and the portrait below already says whose screen this
-         is (Apple's Contacts-card grammar — photo, then the fields; the
-         group captions name the content). The heading survives for
-         document structure and screen readers only. -->
+    <!-- No back control and no visible title: the header (on a phone, the
+         tab bar) is the app's nav surface, and the portrait below already
+         says whose screen this is (Apple's Contacts-card grammar — photo,
+         then the fields; the group captions name the content). The heading
+         survives for document structure and screen readers only. -->
     <h1 uiVisuallyHidden>{{ t('account.profile.title') }}</h1>
+
+    <!-- On a phone, the menu's lead row: language and theme. -->
+    <lib-profile-menu [menuSection]="ProfileMenuSection.Preferences" />
 
     @if (pageState() === LoadState.Loading) {
     <ui-stack uiSpacing="comfortable" data-testid="profile-skeleton">
@@ -237,6 +240,11 @@
       {{ t('account.profile.empty') }}
     </p>
     }
+
+    <!-- On a phone, the menu's rows and sign-out, under the person's
+         details, in the menu's order and words. Outside the load states: a
+         profile that failed to load must still let its owner sign out. -->
+    <lib-profile-menu [menuSection]="ProfileMenuSection.Destinations" />
   </ui-stack>
 
   <!-- ONE sheet for every editor. It is modal, so only one value can be

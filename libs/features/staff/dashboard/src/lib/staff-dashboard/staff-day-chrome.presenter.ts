@@ -24,7 +24,12 @@ import type {
   VisitEditorServiceOption,
   VisitEditorShopOption,
 } from '../visit-editor/staff-visit-editor';
-import { DiscardAnswer, SCOPE_ALL, type StaffTranslate } from './staff-day.vm';
+import {
+  DiscardAnswer,
+  SCOPE_ALL,
+  type ScopeChoiceVm,
+  type StaffTranslate,
+} from './staff-day.vm';
 
 /*
  * THE PAGE'S CHROME, WORDED (Law 10): the toolbar's pills and menus, a grid
@@ -438,26 +443,30 @@ export function scopeFaceOf(
     : { name, avatarSrc: catalogue.barberAvatarSrc(scope) };
 }
 
-/** Everyone, then each chair — the scope switcher's options. */
+/** Everyone, then each chair — the schedule filter's barber rows. */
 export function scopeChoicesOf(
   chairs: readonly {
     readonly id: BarberId;
     readonly name: string;
     readonly avatarSrc: string | null;
+    readonly tone: number;
   }[],
   words: StaffChromeWords,
-): readonly UiChoiceOption[] {
+): readonly ScopeChoiceVm[] {
   return [
     {
       id: SCOPE_ALL,
       label: words.scopeAll,
+      avatarSrc: null,
+      tone: null,
       testId: 'staff-scope-all',
     },
-    ...chairs.map((option) => ({
-      id: option.id,
-      label: option.name,
-      avatarSrc: option.avatarSrc,
-      testId: `staff-scope-${option.id}`,
+    ...chairs.map((chair) => ({
+      id: chair.id,
+      label: chair.name,
+      avatarSrc: chair.avatarSrc,
+      tone: chair.tone,
+      testId: `staff-scope-${chair.id}`,
     })),
   ];
 }

@@ -254,6 +254,15 @@
     "PRIMITIVE_HOUR_COUNT_OUT_OF_RANGE": "Invalid value.",
     "PRIMITIVE_PHONE_NOT_E164": "Invalid value."
   },
+  "tabs": {
+    "label": "Main navigation",
+    "home": "Home",
+    "visits": "Visits",
+    "profile": "Profile",
+    "schedule": "Schedule",
+    "analytics": "Analytics",
+    "analyticsPending": "Analytics, {{count}} to decide"
+  },
   "shell": {
     "forbidden": {
       "title": "Forbidden",
@@ -1315,10 +1324,11 @@
         "60": "1 hour"
       },
       "fieldsReset": "Reset to defaults",
-      "statusFilterLabel": "Filter",
-      "statusFilterLabelOn": "Filter, on",
-      "statusFilterTitle": "Which visits to show",
-      "statusFilterLede": "Choose what the schedule shows. Kept on this device.",
+      "filterTitle": "Filter",
+      "filterLabel": "Filter: {{who}}",
+      "filterLabelOn": "Filter: {{who}}, some visits hidden",
+      "filterLede": "Whose schedule, and which visits it shows.",
+      "filterStates": "Visits",
       "statusFilterReset": "Reset",
       "statusFilterApply": "Apply",
       "statusFilterBlocks": "Blocked time",

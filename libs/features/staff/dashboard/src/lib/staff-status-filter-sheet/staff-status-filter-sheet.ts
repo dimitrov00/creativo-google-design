@@ -3,13 +3,20 @@ import {
   Component,
   computed,
   inject,
+  input,
+  linkedSignal,
   output,
   signal,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import type { BookingStatus } from '@core/primitives';
 import { TranslocoService } from '@jsverse/transloco';
-import { UiButton, UiModalSheet, UiSwitch } from '@creativo/ui/controls';
+import {
+  UiAvatar,
+  UiButton,
+  UiModalSheet,
+  UiSwitch,
+} from '@creativo/ui/controls';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
@@ -22,6 +29,7 @@ import {
   UiSheetActionBar,
   UiSheetHeadline,
 } from '@creativo/ui/patterns';
+import { SCOPE_ALL, type ScopeChoiceVm } from '../staff-dashboard/staff-day.vm';
 import {
   SCHEDULE_STATUSES,
   ScheduleStatusFilter,
@@ -30,21 +38,25 @@ import { statusFilterRowsVm } from '../staff-dashboard/schedule-status-filter.pr
 import { staffSearchWordsOf } from '../staff-dashboard/staff-search.words';
 
 /**
- * THE SCHEDULE'S STATUS FILTER (owner, 2026-11-05) — which booking states
- * the schedule draws, in every view: a row per state with the calendar's
- * own mark for it and a switch (≙ the «Status» show-list of Cursor's and
- * Luma's filters), and the time that is not a visit — free and blocked —
- * in a group of its own.
+ * THE SCHEDULE'S FILTER — whose day it shows and which of it. Since
+ * 2026-12-14 it holds the chair too, which the toolbar's face menu picked
+ * before: one barber or everyone, each face wearing its calendar colour.
+ * Then the booking states the schedule draws, in every view (owner,
+ * 2026-11-05): a row per state with the calendar's own mark for it and a
+ * switch (≙ the «Status» show-list of Cursor's and Luma's filters), and the
+ * time that is not a visit — free and blocked — in a group of its own.
  *
- * The switches edit a DRAFT (owner, 2026-11-05: "apply and reset"): the
+ * Everything edits a DRAFT (owner, 2026-11-05: "apply and reset"): the
  * bar's «Приложи» takes it to the schedule and closes, ✕ leaves the
- * schedule as it was, and «Нулирай» sets the draft back to everything
+ * schedule as it was, and «Нулирай» sets the states back to everything
  * drawn — Zocdoc's «Clear all» · «Show results», Insight Timer's switches
- * over the same pair.
+ * over the same pair. It leaves the chair: whose day it is, not what of it
+ * is hidden, and a barber lands on their own.
  */
 @Component({
   selector: 'lib-staff-status-filter-sheet',
   imports: [
+    UiAvatar,
     UiButton,
     UiForegroundStyleDirective,
     UiIcon,
@@ -64,6 +76,15 @@ import { staffSearchWordsOf } from '../staff-dashboard/staff-search.words';
 export class StaffStatusFilterSheet {
   /** The sheet asked to go (✕, Escape, the scrim). */
   readonly closed = output<void>();
+  /** The chairs to pick from, everyone first (`scopeChoicesOf`). */
+  readonly barbers = input<readonly ScopeChoiceVm[]>([]);
+  /** The chair the schedule shows now, or `SCOPE_ALL`. */
+  readonly scopeNow = input<string>(SCOPE_ALL);
+  /** The chair picked, sent on «Приложи» when it changed. */
+  readonly scopePicked = output<string>();
+
+  /** The draft pick, seeded from the schedule; «Приложи» sends it. */
+  protected readonly scope = linkedSignal(() => this.scopeNow());
 
   protected readonly filter = inject(ScheduleStatusFilter);
   private readonly transloco = inject(TranslocoService);
@@ -125,6 +146,7 @@ export class StaffStatusFilterSheet {
   }
 
   protected apply(): void {
+    if (this.scope() !== this.scopeNow()) this.scopePicked.emit(this.scope());
     this.filter.apply({
       hidden: this.hidden(),
       blocksHidden: this.blocksHidden(),

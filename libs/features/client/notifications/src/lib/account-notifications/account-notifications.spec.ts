@@ -386,4 +386,24 @@ describe('AccountNotifications — the inbox page', () => {
     expect(back?.getAttribute('aria-label')).toBe('Назад');
     expect(back?.textContent?.trim()).toBe('');
   });
+
+  it('leads back to the Profile tab on a phone, where it is opened from', async () => {
+    vi.stubGlobal('matchMedia', (media: string) => ({
+      matches: media === '(max-width: 760px)',
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    try {
+      const inbox$ = new BehaviorSubject<InboxAnswer | null>(Result.ok([]));
+      const { host } = await render({ inbox$ });
+
+      expect(
+        host
+          .querySelector('[data-testid="notifications-back"]')
+          ?.getAttribute('href'),
+      ).toBe('/account/profile');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });

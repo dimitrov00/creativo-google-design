@@ -66,6 +66,7 @@ import {
   UiSheetActionBar,
 } from '@creativo/ui/patterns';
 import { ProfileStore } from '../profile.store';
+import { ProfileMenu, ProfileMenuSection } from '../profile-menu/profile-menu';
 
 /** Which value the sheet edits — the field `profileEditField`, the ONLY
  *  source of these strings (Law 6). */
@@ -101,6 +102,7 @@ type ProfileEdit =
   selector: 'lib-client-profile',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ProfileMenu,
     SiteHeaderComponent,
     TranslocoDirective,
     UiAvatar,
@@ -144,6 +146,7 @@ export class ClientProfile {
   /** The load states and the editor's fields, for the template. */
   protected readonly LoadState = LoadState;
   protected readonly ProfileEditField = ProfileEditField;
+  protected readonly ProfileMenuSection = ProfileMenuSection;
 
   protected readonly pageState = computed<LoadState>(() => {
     if (this.accountState.accountLoading()) return LoadState.Loading;

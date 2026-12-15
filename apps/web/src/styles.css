@@ -205,3 +205,13 @@
     animation: none !important;
   }
 }
+
+/* The tab bar floats over the page. While it is up (a phone only), pages
+   that read `--cr-tab-bar-inset` keep their last row and bottom controls
+   clear of it, and toasts rise above it. */
+@media (max-width: 760px) {
+  :root:has(cr-tab-bar) {
+    --cr-tab-bar-inset: calc(4.5rem + env(safe-area-inset-bottom));
+    --ui-toast-clearance: var(--cr-tab-bar-inset);
+  }
+}

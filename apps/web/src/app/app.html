@@ -1,4 +1,10 @@
 <router-outlet></router-outlet>
+<!-- The tab bar, a phone's only. Outside the outlet, so it holds still
+     while pages change under it; in a chunk of its own, so no route
+     without tabs carries it on its first load. -->
+@if (tab(); as section) { @defer (on immediate) {
+<cr-tab-bar [section]="section" />
+} }
 <!-- The support read-as banner (OR-24): drawn only under a read-as token,
      loaded once the app is idle so the first paint never waits on it. -->
 @defer (on idle) {

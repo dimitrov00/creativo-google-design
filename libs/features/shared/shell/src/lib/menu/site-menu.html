@@ -168,6 +168,12 @@
                 <span>{{ t('landing.menu.completeProfile') }}</span>
                 <ui-progress-view
                   [uiValue]="progress.done / progress.total"
+                  [uiLabel]="
+                    t('account.completion.progress', {
+                      done: progress.done,
+                      total: progress.total,
+                    })
+                  "
                   data-testid="menu-complete-profile-bar"
                 />
               </ui-stack>
@@ -279,23 +285,15 @@
               </ng-container>
             </a>
           </div>
-          } @if (readsAnalytics() || opensOwnProfile()) {
-          <!-- «Анализи» — UNDER «График» (staff-analytics, The screen):
-                   the schedule is the day, this is how the weeks went. A
-                   plain grouped row on the account rows' recipe, so the
-                   schedule keeps the menu's one fill; the glyph is the
-                   registry's line-chart mark (`timeline`). UI-only:
-                   `rolesGuard` on the route and the callable's wire are
-                   the locks.
-
-                   «Моят профил» shares the group: the barber's own page
-                   (`/staff/profile`, account first A4–A5), what clients see
-                   of them — the way back once the welcome and the setup
-                   card have gone. Shown by `SessionAccessSystem
-                   .opensOwnProfile` (a linked record, and the route's own
-                   `RouteCapabilities.OwnProfile`), so the owner with no
-                   chair of their own never sees it. The setup card's glyph,
-                   because it leads to the same page. -->
+          } @if (rows().own.length > 0) {
+          <!-- «Анализи» and «Моят профил» — UNDER «График»
+                   (staff-analytics, The screen): the schedule is the day,
+                   this is how the weeks went, and the barber's own page
+                   (`/staff/profile`, account first A4–A5) is what clients
+                   see of them — the way back once the welcome and the setup
+                   card have gone. A plain grouped run, so the schedule keeps
+                   the menu's one fill. The rows are `MENU_ROWS`', shared
+                   with the phone's Profile tab. -->
           <div
             class="cr-menu__section"
             [uiReveal]="'fade-up'"
@@ -303,33 +301,17 @@
             [uiRevealDelay]="110"
           >
             <ui-list-group>
-              @if (readsAnalytics()) {
+              @for (row of rows().own; track row.id) {
               <a
-                routerLink="/staff/analytics"
+                [routerLink]="row.link"
                 uiListRow
                 uiSize="large"
                 [uiInteractive]="true"
-                data-testid="menu-staff-analytics"
+                [attr.data-testid]="'menu-' + row.id"
                 (click)="close()"
               >
-                <ui-icon
-                  uiLeading
-                  uiName="loyalty.category.rhythm"
-                  uiScale="medium"
-                />
-                {{ t('landing.menu.staffAnalytics') }}
-              </a>
-              } @if (opensOwnProfile()) {
-              <a
-                routerLink="/staff/profile"
-                uiListRow
-                uiSize="large"
-                [uiInteractive]="true"
-                data-testid="menu-staff-profile"
-                (click)="close()"
-              >
-                <ui-icon uiLeading uiName="account.profile" uiScale="medium" />
-                {{ t('landing.menu.ownProfile') }}
+                <ui-icon uiLeading [uiName]="row.glyph" uiScale="medium" />
+                {{ t(row.word) }}
               </a>
               }
             </ui-list-group>
@@ -353,17 +335,18 @@
             uiRevealTrigger="mount"
             [uiRevealDelay]="120"
           >
+            @let book = rows().book;
             <a
-              routerLink="/book"
+              [routerLink]="book.link"
               uiListRow
               uiSize="large"
               [uiVariant]="isStaffMember() ? 'neutral' : 'prominent'"
               [uiInteractive]="true"
-              data-testid="menu-book"
+              [attr.data-testid]="'menu-' + book.id"
               (click)="close()"
             >
-              <ui-icon uiLeading uiName="appointment.book" uiScale="medium" />
-              {{ t('landing.hero.cta') }}
+              <ui-icon uiLeading [uiName]="book.glyph" uiScale="medium" />
+              {{ t(book.word) }}
             </a>
           </div>
 
@@ -381,152 +364,72 @@
             uiRevealTrigger="mount"
             [uiRevealDelay]="140"
           >
+            <!-- The account run (`MENU_ROWS`, shared with the phone's
+                   Profile tab). Guest-locked: signed out, a row asks for
+                   sign-in first and comes back to its own page.
+
+                   «Моите резервации» goes to the reservations, not to the
+                   dashboard that merely links to them, and counts them:
+                   a badge at `decreased` prominence, quiet trailing text
+                   the way iOS shows an informational count. «Известия»
+                   counts what is unread at `increased`, the solid badge,
+                   because unread is a count you ACT on; the inbox is the
+                   root `InboxStore`'s (OR-19), so the badge never disagrees
+                   with the list, and opening it clears the count. Accent,
+                   not destructive: red is Изход's. Neither shows a "0". -->
             <ui-list-group>
-              <!-- The row says "my reservations" and counts them, so it
-                     goes to the reservations — not to the dashboard that
-                     merely links to them. It pointed at `/account` from
-                     before `/account/appointments` existed; the guest arm
-                     still asks for sign-in first, and comes back HERE. -->
+              @for (row of rows().account; track row.id) {
               <a
-                [routerLink]="isAuthed() ? '/account/appointments' : '/auth'"
-                [queryParams]="
-                    isAuthed() ? null : { redirect: '/account/appointments' }
-                  "
+                [routerLink]="isAuthed() ? row.link : '/auth'"
+                [queryParams]="isAuthed() ? null : { redirect: row.link }"
                 uiListRow
                 uiSize="large"
                 [uiInteractive]="true"
+                [attr.data-testid]="'menu-' + row.id"
                 (click)="close()"
               >
-                <ui-icon
-                  uiLeading
-                  uiName="account.reservations"
-                  uiScale="medium"
-                />
-                {{ t('landing.menu.bookings') }}
+                <ui-icon uiLeading [uiName]="row.glyph" uiScale="medium" />
+                {{ t(row.word) }}
                 <ng-container ngProjectAs="[uiTrailing]">
                   @if (!isAuthed()) {
                   <ui-icon uiTrailing uiName="auth.locked" uiScale="small" />
-                  } @else if (upcomingCount(); as upcoming) {
-                  <!-- What's waiting behind the row. Absent at zero —
-                           a "0" badge is noise, and nothing there already
-                           says nothing upcoming.
-
-                           A badge at `decreased` prominence, not loose
-                           text: this IS a count, so it speaks the badge
-                           vocabulary — it just renders as quiet trailing
-                           text, the way iOS shows an informational one.
-                           The difference from Известия below is one
-                           attribute, which is exactly how visible the
-                           difference in urgency should be in the code. -->
+                  } @else if (row.id === MENU_ROWS.bookings.id &&
+                  upcomingCount()) {
                   <span
                     uiTrailing
                     uiBadge
                     uiProminence="decreased"
                     data-testid="menu-bookings-count"
-                    >{{ upcoming }}</span
+                    >{{ upcomingCount() }}</span
                   >
-                  }
-                </ng-container>
-              </a>
-              <a
-                [routerLink]="isAuthed() ? '/account' : '/auth'"
-                [queryParams]="isAuthed() ? null : { redirect: '/account' }"
-                uiListRow
-                uiSize="large"
-                [uiInteractive]="true"
-                (click)="close()"
-              >
-                <ui-icon uiLeading uiName="account.rewards" uiScale="medium" />
-                {{ t('landing.menu.rewards') }}
-                <ng-container ngProjectAs="[uiTrailing]">
-                  @if (!isAuthed()) {
-                  <ui-icon uiTrailing uiName="auth.locked" uiScale="small" />
-                  }
-                </ng-container>
-              </a>
-              <!-- Notifications — the inbox, on the same guest-lock rule
-                     as its siblings. The trailing unread count follows the
-                     bookings grammar exactly: a row states what is waiting
-                     behind it, and NOTHING is shown at zero, because "0"
-                     is noise and an empty trailing edge already says the
-                     inbox is clear.
-
-                     Routes to the inbox itself, `/account/notifications`
-                     (OR-19, DEP-F14): opening it reads everything, and the
-                     count — the root `InboxStore`'s, the page's own
-                     listener — clears on its receipt. The guest arm asks
-                     for sign-in first, and comes back THERE. -->
-
-              <a
-                [routerLink]="isAuthed() ? '/account/notifications' : '/auth'"
-                [queryParams]="
-                    isAuthed() ? null : { redirect: '/account/notifications' }
-                  "
-                uiListRow
-                uiSize="large"
-                [uiInteractive]="true"
-                data-testid="menu-notifications"
-                (click)="close()"
-              >
-                <ui-icon
-                  uiLeading
-                  uiName="account.notifications"
-                  uiScale="medium"
-                />
-                {{ t('landing.menu.notifications') }}
-                <ng-container ngProjectAs="[uiTrailing]">
-                  @if (!isAuthed()) {
-                  <ui-icon uiTrailing uiName="auth.locked" uiScale="small" />
-                  } @else if (unreadNotifications(); as unread) {
-                  <!-- ≙ .badgeProminence(.increased) — the solid iOS
-                           badge, because unread is a count you ACT on.
-                           Bookings deliberately stays `decreased` (quiet
-                           text): iOS reserves the fill for what wants
-                           attention and leaves an informational count
-                           plain, and spending that distinction here would
-                           make both rows shout equally.
-
-                           Accent, not destructive: unread is attention,
-                           not danger, and red is already spoken for by
-                           Изход one group down. -->
+                  } @else if (row.id === MENU_ROWS.notifications.id &&
+                  unreadNotifications()) {
                   <span
                     uiTrailing
                     uiBadge
                     uiTone="accent"
                     uiProminence="increased"
                     data-testid="menu-notifications-count"
-                    >{{ unread }}</span
+                    >{{ unreadNotifications() }}</span
                   >
                   }
                 </ng-container>
               </a>
+              }
             </ui-list-group>
           </div>
 
-          @if (isAdmin() || opensTeam() || managesCatalog() || runsReadAs()) {
+          @if (rows().manage.length > 0) {
           <!-- The shop's rules — ITS OWN group after the account run
                    (iOS Settings grammar: what is MINE, then what I MANAGE,
-                   then the site). One row today: «Лоялност», the ONE way to
-                   the admin page «Ритъм» (/admin/loyalty/rhythm; client-card
-                   revision 3 §2.6, §3.17) — the wallet carries no link to it,
-                   because a routerLink inside the visit sheet would drop the
-                   visit's draft. A plain grouped row on the same recipe as
-                   the account rows above (leading glyph at the medium rung,
-                   the label in the row's own ink): a rule is set rarely, so
-                   it never competes with the schedule's fill, and the group
-                   has room for the admin's other pages when they arrive.
-
-                   UI-only, like the schedule row: `rolesGuard('admin',
-                   'sysadmin')` on the route and `isAdmin()` in
-                   firestore.rules are the locks; this only decides what is
-                   worth showing.
-
-                   «Екип» stands first in the group, for whoever the Team
-                   page opens for (`RouteCapabilities.Team`: the owner, and
-                   anyone the owner's permissions let manage the team or
-                   edit every barber's profile or prices). The route's
-                   capability gate asks the same rule, so the row never
-                   shows for a page that would turn the person away. -->
+                   then the site). A plain grouped run on the account rows'
+                   recipe: a rule is set rarely, so it never competes with
+                   the schedule's fill. «Лоялност» is the ONE way to the
+                   admin page «Ритъм» (client-card revision 3 §2.6, §3.17),
+                   «Програми» to `/admin/programs`, «Поддръжка» to support's
+                   read-as page (OR-24). Which rows show is `MENU_ROWS`' to
+                   say; each route's gate and firestore.rules are the
+                   locks. -->
           <div
             class="cr-menu__section"
             [uiReveal]="'fade-up'"
@@ -534,70 +437,24 @@
             [uiRevealDelay]="160"
           >
             <ui-list-group>
-              @if (opensTeam()) {
+              @for (row of rows().manage; track row.id) {
               <a
-                routerLink="/admin/team"
+                [routerLink]="row.link"
                 uiListRow
                 uiSize="large"
                 [uiInteractive]="true"
-                data-testid="menu-admin-team"
+                [attr.data-testid]="'menu-' + row.id"
                 (click)="close()"
               >
-                <ui-icon uiLeading uiName="nav.team" uiScale="medium" />
-                {{ t('landing.menu.team') }}
-              </a>
-              } @if (isAdmin()) {
-              <a
-                routerLink="/admin/loyalty/rhythm"
-                uiListRow
-                uiSize="large"
-                [uiInteractive]="true"
-                data-testid="menu-admin-loyalty"
-                (click)="close()"
-              >
-                <ui-icon uiLeading uiName="admin.loyalty" uiScale="medium" />
-                {{ t('landing.menu.loyaltyAdmin') }}
-              </a>
-              } @if (managesCatalog()) {
-              <!-- «Програми» — the open positions, courses and
-                         events (`/admin/programs`), the content manager's
-                         own page and, before this row, a page no menu
-                         reached. `Roles.CATALOG` on the route and
-                         `isCatalogManager()` in firestore.rules are the
-                         locks. -->
-              <a
-                routerLink="/admin/programs"
-                uiListRow
-                uiSize="large"
-                [uiInteractive]="true"
-                data-testid="menu-admin-programs"
-                (click)="close()"
-              >
-                <ui-icon uiLeading uiName="admin.programs" uiScale="medium" />
-                {{ t('landing.menu.programs') }}
-              </a>
-              } @if (runsReadAs()) {
-              <!-- «Поддръжка» — support's read-as page (OR-24): the
-                         sysadmin opens a person's account from there, 15
-                         minutes, read-only, audited. `Roles.SUPPORT` on the
-                         route and on both callables are the locks. -->
-              <a
-                routerLink="/support"
-                uiListRow
-                uiSize="large"
-                [uiInteractive]="true"
-                data-testid="menu-support"
-                (click)="close()"
-              >
-                <ui-icon uiLeading uiName="admin.support" uiScale="medium" />
-                {{ t('landing.menu.support') }}
+                <ui-icon uiLeading [uiName]="row.glyph" uiScale="medium" />
+                {{ t(row.word) }}
               </a>
               }
             </ui-list-group>
           </div>
           }
 
-          <!-- Site — in-page anchors. -->
+          <!-- Site — in-page anchors, then the site's pages. -->
           <div
             class="cr-menu__section"
             [uiReveal]="'fade-up'"
@@ -609,50 +466,29 @@
                    and the team, the services and the shops for what is
                    stored. -->
             <ui-list-group>
-              @if (sections().team) {
+              @for (row of rows().anchors; track row.id) {
               <a
-                href="/#team"
+                [href]="row.link"
                 uiListRow
                 uiSize="large"
                 [uiInteractive]="true"
                 (click)="close()"
               >
-                <ui-icon uiLeading uiName="nav.team" uiScale="medium" />
-                {{ t('landing.footer.nav.team') }}
+                <ui-icon uiLeading [uiName]="row.glyph" uiScale="medium" />
+                {{ t(row.word) }}
               </a>
-              } @if (sections().services) {
+              } @for (row of rows().pages; track row.id) {
               <a
-                href="/#services"
+                [routerLink]="row.link"
                 uiListRow
                 uiSize="large"
                 [uiInteractive]="true"
                 (click)="close()"
               >
-                <ui-icon uiLeading uiName="nav.services" uiScale="medium" />
-                {{ t('landing.footer.nav.services') }}
-              </a>
-              } @if (sections().visit) {
-              <a
-                href="/#visit"
-                uiListRow
-                uiSize="large"
-                [uiInteractive]="true"
-                (click)="close()"
-              >
-                <ui-icon uiLeading uiName="nav.visit" uiScale="medium" />
-                {{ t('landing.footer.nav.visit') }}
+                <ui-icon uiLeading [uiName]="row.glyph" uiScale="medium" />
+                {{ t(row.word) }}
               </a>
               }
-              <a
-                routerLink="/careers"
-                uiListRow
-                uiSize="large"
-                [uiInteractive]="true"
-                (click)="close()"
-              >
-                <ui-icon uiLeading uiName="nav.careers" uiScale="medium" />
-                {{ t('landing.menu.openPositions') }}
-              </a>
             </ui-list-group>
           </div>
 

@@ -1,7 +1,7 @@
 <ng-container *transloco="let t">
   <!-- Chrome as /account/appointments: a sticky bar over a scrim, the way
-       out icon-only (quiet HIG chrome) — the inbox is reached from the
-       menu's account run, so it leads back to the account. -->
+       out icon-only (quiet HIG chrome) — to where the inbox is opened from
+       (`backPath`). -->
   <ui-toolbar uiSticky uiToolbarBackground="scrim">
     <ui-stack
       uiAxis="horizontal"
@@ -16,7 +16,7 @@
         uiTint="neutral"
         uiControlSize="regular"
         [uiIconOnly]="true"
-        routerLink="/account"
+        [routerLink]="backPath()"
         [attr.aria-label]="t('landing.nav.back')"
         data-testid="notifications-back"
       >

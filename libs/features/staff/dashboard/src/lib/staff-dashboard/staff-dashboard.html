@@ -110,10 +110,10 @@
                Apple uses to say "these belong together": one surface, no gaps,
                and the divider doing the work the spacing used to. -->
           <div class="staff-cluster">
-            <!-- TRAILING-aligned, both of these: they sit in the trailing
-               cluster, and a menu that grows from a trailing control has to
-               grow inward or it grows off the screen — which is what the
-               scope picker did the moment its rows gained a portrait rail. -->
+            <!-- TRAILING-aligned: it sits in the trailing cluster, and a menu
+               that grows from a trailing control has to grow inward or it
+               grows off the screen — which is what the old barber menu did
+               the moment its rows gained a portrait rail. -->
             <ui-choice-menu
               class="staff-view-menu"
               uiAlignment="trailing"
@@ -226,69 +226,45 @@
               <ui-icon uiName="action.search" />
             </button>
 
-            <!-- In EVERY view. The multi-day views need it because a column is
-               a date and five barbers would be thirty-five columns; the list
-               and day views need it because a barber wants their own lane,
-               which is the single most-asked thing on this surface. -->
-            <ui-choice-menu
-              uiAlignment="trailing"
-              [uiOptions]="scopeChoices()"
-              [uiSelectedId]="store.scope() ?? SCOPE_ALL"
-              [uiLabel]="t('staff.day.scopeLabel')"
-              [uiPresented]="openPicker() === DayPicker.Scope"
-              (uiPresentedChange)="openPicker.set($event ? DayPicker.Scope : null)"
-              (uiPicked)="pickScope($event)"
-            >
-              <button
-                type="button"
-                uiButton
-                uiButtonStyle="bordered"
-                uiTint="neutral"
-                uiControlSize="regular"
-                [uiIconOnly]="true"
-                uiMenuTrigger
-                class="staff-cluster__item staff-scope__trigger"
-                [attr.aria-expanded]="openPicker() === DayPicker.Scope"
-                [attr.aria-label]="
-                t('staff.day.scopeLabel') + ': ' + scopeLabel()
+            <!-- THE ONE FILTER (2026-12-14): whose day and which of it, in one
+               sheet, in EVERY view. The multi-day views need the chair
+               because a column is a date and five barbers would be
+               thirty-five columns; the list and day views because a barber
+               wants their own lane, the single most-asked thing on this
+               surface. The funnel while everyone is shown; the barber's face
+               while one is, so a barber never mistakes a colleague's day for
+               their own; the dot while a state is hidden (owner,
+               2026-11-05), so a filtered day says so. -->
+            <button
+              type="button"
+              uiButton
+              uiButtonStyle="bordered"
+              uiTint="neutral"
+              uiControlSize="regular"
+              [uiIconOnly]="true"
+              [uiDotBadge]="statusFilter.filtering()"
+              class="staff-cluster__item staff-filter__trigger"
+              [attr.aria-label]="
+                t(
+                  statusFilter.filtering()
+                    ? 'staff.day.filterLabelOn'
+                    : 'staff.day.filterLabel',
+                  { who: scopeLabel() }
+                )
               "
-                data-testid="staff-scope-trigger"
-                (click)="togglePicker(DayPicker.Scope)"
-              >
-                @if (scopeAvatar(); as barber) {
-                <ui-avatar
-                  [uiSrc]="barber.avatarSrc"
-                  [uiName]="barber.name"
-                  uiControlSize="small"
-                />
-                } @else {
-                <!-- Everyone. A face-shaped answer takes the same control the
-                   faces do — `ui-avatar` with a glyph in place of the
-                   monogram — so the trigger keeps ONE inner box whichever
-                   answer is showing, and the booking flow's "Anyone" and this
-                   are now literally the same control. -->
-                <ui-avatar uiIcon="booking.anyBarber" uiControlSize="small" />
-                }
-              </button>
-              <ng-template uiChoiceLeading let-option>
-                @if (option.id === SCOPE_ALL) {
-                <ui-avatar uiIcon="booking.anyBarber" uiControlSize="regular" />
-                } @else {
-                <span class="staff-scope__face">
-                  <ui-avatar
-                    [uiSrc]="option.avatarSrc ?? null"
-                    [uiName]="option.label"
-                    uiControlSize="regular"
-                  />
-                  <span
-                    class="staff-scope__swatch"
-                    [attr.data-barber-tone]="toneOf(option.id)"
-                    aria-hidden="true"
-                  ></span>
-                </span>
-                }
-              </ng-template>
-            </ui-choice-menu>
+              data-testid="staff-filter-open"
+              (click)="statusFilterOpen.set(true)"
+            >
+              @if (scopeAvatar(); as barber) {
+              <ui-avatar
+                [uiSrc]="barber.avatarSrc"
+                [uiName]="barber.name"
+                uiControlSize="small"
+              />
+              } @else {
+              <ui-icon uiName="action.filter" />
+              }
+            </button>
           </div>
         </ui-stack>
 
@@ -997,45 +973,16 @@
       class="staff-bar"
       [uiAnchor]="isGrid() ? 'pane' : 'page'"
     >
-      <!-- WHICH STATES ARE DRAWN (owner, 2026-11-05): the funnel narrows
-           what the schedule draws, in every view, and stays in the accent for
-           as long as a state is hidden, so a filtered day says so. What each
-           card CARRIES lives under the view menu, with how the day is drawn. -->
       <!-- WHO YOU ARE (2026-11-24): the SAME menu the site header opens —
            sign-out, notifications, one's own bookings, the team — on a page
            with no site header, where the installed app has no browser back.
            In the thumb bar, not the top bar: the top row has no width left
-           on a phone (the day pill already ellipsises at 375px), the bar's
-           search capsule gives the room, and the bar shows at every width,
-           so ONE menu serves the phone and the iPad. Leading, the far reach
+           (the day pill already ellipsises at 375px). Leading, the far reach
            for a right thumb: the menu is the rare act, the pen the common
-           one. Never beside the top bar's scope face, which says WHOSE
-           DAY this is. -->
+           one. Never beside the top bar's filter, which shows WHOSE DAY this
+           is. On a phone the tab bar's «Профил» holds this menu, and the face
+           is hidden (2026-12-14). -->
       <cr-account-menu size="large" />
-      <div class="staff-cluster">
-        <button
-          type="button"
-          uiButton
-          uiButtonStyle="bordered"
-          uiTint="neutral"
-          uiControlSize="large"
-          [uiIconOnly]="true"
-          [uiDotBadge]="statusFilter.filtering()"
-          class="staff-cluster__item"
-          [attr.aria-label]="
-            t(
-              statusFilter.filtering()
-                ? 'staff.day.statusFilterLabelOn'
-                : 'staff.day.statusFilterLabel'
-            )
-          "
-          [title]="t('staff.day.statusFilterLabel')"
-          data-testid="staff-status-filter-open"
-          (click)="statusFilterOpen.set(true)"
-        >
-          <ui-icon uiName="action.filter" uiScale="medium" />
-        </button>
-      </div>
       <!-- Back to today, in the bar rather than the header — the same
            anatomy and the same glyph the appointments calendar uses, so the
            two calendars answer "take me back" identically. Leading, because
@@ -1304,7 +1251,12 @@
   />
   } } } @defer (when statusFilterOpen(); prefetch on idle) { @if
   (statusFilterOpen()) {
-  <lib-staff-status-filter-sheet (closed)="statusFilterOpen.set(false)" />
+  <lib-staff-status-filter-sheet
+    [barbers]="scopeChoices()"
+    [scopeNow]="store.scope() ?? SCOPE_ALL"
+    (scopePicked)="pickScope($event)"
+    (closed)="statusFilterOpen.set(false)"
+  />
   } } @defer (when fieldsOpen() && isGrid(); prefetch on idle) { @if
   (fieldsOpen() && isGrid()) {
   <!-- In the calendar views «Настройки» is the time scale (owner,

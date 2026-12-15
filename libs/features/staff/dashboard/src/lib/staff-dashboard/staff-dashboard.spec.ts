@@ -2728,11 +2728,12 @@ describe('StaffDashboard', () => {
 
       // THE STATUS FILTER (owner, 2026-11-05) hides a chair by its OWN
       // state: the cancelled seat goes, the live chair of the same party
-      // stays, and the bar's funnel wears a DOT while anything is hidden —
-      // its own tint stays neutral (owner, 2026-11-06: "a dot indicator").
+      // stays, and the toolbar's filter wears a DOT while anything is
+      // hidden — its own tint stays neutral (owner, 2026-11-06: "a dot
+      // indicator").
       const statusFilter = TestBed.inject(ScheduleStatusFilter);
       const funnel = () =>
-        host().querySelector('[data-testid="staff-status-filter-open"]');
+        host().querySelector('[data-testid="staff-filter-open"]');
       expect(funnel()?.hasAttribute('data-dot-badge')).toBe(false);
       expect(funnel()?.getAttribute('data-tint')).toBe('neutral');
       statusFilter.toggle(BookingStatus.Cancelled);
@@ -2746,7 +2747,7 @@ describe('StaffDashboard', () => {
       expect(funnel()?.hasAttribute('data-dot-badge')).toBe(true);
       expect(funnel()?.getAttribute('data-tint')).toBe('neutral');
       expect(funnel()?.getAttribute('aria-label')).toBe(
-        'staff.day.statusFilterLabelOn',
+        'staff.day.filterLabelOn',
       );
       statusFilter.showAll();
       fixture.detectChanges();
@@ -3858,8 +3859,8 @@ describe('StaffDashboard', () => {
       openPicker: () => string | null;
       datePickerOpen: () => boolean;
     };
-    component.togglePicker(DayPicker.Scope);
-    expect(component.openPicker()).toBe(DayPicker.Scope);
+    component.togglePicker(DayPicker.View);
+    expect(component.openPicker()).toBe(DayPicker.View);
     // Each opener used to own its own flag and know nothing about the others,
     // so surfaces stacked — the date popover over a still-open picker, over a
     // scrim that was swallowing outside taps for all of them.
@@ -3992,6 +3993,28 @@ describe('StaffDashboard', () => {
     ).click();
   }
 
+  /** Whose day, from the toolbar's filter (2026-12-14): open, pick, apply. */
+  function pickChair(id: string): void {
+    (
+      host().querySelector(
+        '[data-testid="staff-filter-open"]',
+      ) as HTMLButtonElement
+    ).click();
+    fixture.detectChanges();
+    (
+      host().querySelector(
+        `[data-testid="staff-scope-${id}"]`,
+      ) as HTMLButtonElement
+    ).click();
+    fixture.detectChanges();
+    (
+      host().querySelector(
+        '[data-testid="staff-status-apply"]',
+      ) as HTMLButtonElement
+    ).click();
+    fixture.detectChanges();
+  }
+
   it('switches to the day view and columns by CHAIR — including the chair that is off', async () => {
     chooseView('day');
     fixture.detectChanges();
@@ -4057,12 +4080,7 @@ describe('StaffDashboard', () => {
     deviceZone(FIXTURE_TIME_ZONE);
     await fixture.whenStable();
     fixture.detectChanges();
-    (
-      host().querySelector(
-        '[data-testid="staff-scope-ivan"]',
-      ) as HTMLButtonElement
-    ).click();
-    fixture.detectChanges();
+    pickChair('ivan');
     await fixture.whenStable();
     fixture.detectChanges();
     expect(host().querySelector('.staff-grid__head')).toBeNull();
@@ -4075,12 +4093,7 @@ describe('StaffDashboard', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    (
-      host().querySelector(
-        '[data-testid="staff-scope-ivan"]',
-      ) as HTMLButtonElement
-    ).click();
-    fixture.detectChanges();
+    pickChair('ivan');
     await fixture.whenStable();
     fixture.detectChanges();
 
@@ -4193,9 +4206,9 @@ describe('StaffDashboard', () => {
     expect(
       heads[0]?.querySelector('.staff-grid__column-day')?.textContent?.trim(),
     ).toBe('3');
-    // The chair picker only exists where a column is a date.
+    // The filter, which picks the chair, is there in every view.
     expect(
-      host().querySelector('[data-testid="staff-scope-trigger"]'),
+      host().querySelector('[data-testid="staff-filter-open"]'),
     ).not.toBeNull();
   });
 
@@ -4261,33 +4274,67 @@ describe('StaffDashboard', () => {
     expect(item?.querySelector('ui-icon')).not.toBeNull();
   });
 
-  it("picks the barber by PORTRAIT, with the booking flow's any-glyph", async () => {
+  it("picks the barber in the filter by PORTRAIT and colour, with the booking flow's any-glyph", async () => {
     chooseView('week');
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
 
+    const store = (
+      fixture.componentInstance as unknown as {
+        store: { scope(): string | null };
+      }
+    ).store;
     const trigger = host().querySelector(
-      '[data-testid="staff-scope-trigger"]',
+      '[data-testid="staff-filter-open"]',
     ) as HTMLButtonElement;
-    // The trigger is the SAME DS button as its neighbours, and "everyone"
-    // rides the SAME control a barber does — `ui-avatar` with a glyph in
-    // place of the monogram, which is the booking flow's "Anyone" exactly.
+    // The trigger is the SAME DS button as its neighbours. While everyone is
+    // shown it is the funnel, and its name says whose day it is.
     expect(trigger.classList.contains('ui-button')).toBe(true);
-    expect(trigger.querySelector('ui-avatar')).not.toBeNull();
-    expect(trigger.getAttribute('aria-label')).toContain('staff.day.scopeAll');
+    expect(trigger.querySelector('ui-avatar')).toBeNull();
+    expect(trigger.querySelector('ui-icon')?.getAttribute('data-name')).toBe(
+      'action.filter',
+    );
+    expect(trigger.getAttribute('aria-label')).toBe('staff.day.filterLabel');
 
     trigger.click();
     fixture.detectChanges();
+    // In the sheet, "everyone" rides the SAME control a barber does —
+    // `ui-avatar` with a glyph in place of the monogram, the booking flow's
+    // "Anyone" exactly — and each barber wears their calendar colour, the
+    // key to the cards' rails.
     expect(
       host().querySelector(
         '[data-testid="staff-scope-all"] [uiLeading] ui-avatar',
       ),
     ).not.toBeNull();
+    expect(
+      host().querySelector(
+        '[data-testid="staff-scope-all"] .staff-scope__swatch',
+      ),
+    ).toBeNull();
+    expect(
+      host()
+        .querySelector('[data-testid="staff-scope-ivan"] .staff-scope__swatch')
+        ?.hasAttribute('data-barber-tone'),
+    ).toBe(true);
+    expect(
+      host()
+        .querySelector('[data-testid="staff-scope-all"]')
+        ?.getAttribute('aria-pressed'),
+    ).toBe('true');
 
+    // A pick is a draft until «Приложи».
     (
       host().querySelector(
         '[data-testid="staff-scope-ivan"]',
+      ) as HTMLButtonElement
+    ).click();
+    fixture.detectChanges();
+    expect(store.scope()).toBeNull();
+    (
+      host().querySelector(
+        '[data-testid="staff-status-apply"]',
       ) as HTMLButtonElement
     ).click();
     fixture.detectChanges();
@@ -4295,6 +4342,7 @@ describe('StaffDashboard', () => {
     fixture.detectChanges();
 
     // Scoped to one barber, the trigger becomes their portrait.
+    expect(store.scope()).toBe('ivan');
     expect(trigger.querySelector('ui-avatar')).not.toBeNull();
   });
 
@@ -4319,18 +4367,7 @@ describe('StaffDashboard', () => {
     });
 
     it('an admin viewing one chair opens that barber’s', () => {
-      (
-        host().querySelector(
-          '[data-testid="staff-scope-trigger"]',
-        ) as HTMLButtonElement
-      ).click();
-      fixture.detectChanges();
-      (
-        host().querySelector(
-          '[data-testid="staff-scope-ivan"]',
-        ) as HTMLButtonElement
-      ).click();
-      fixture.detectChanges();
+      pickChair('ivan');
       const navigate = vi
         .spyOn(TestBed.inject(Router), 'navigate')
         .mockResolvedValue(true);
@@ -4345,18 +4382,7 @@ describe('StaffDashboard', () => {
         principalFixture.staff(AccountId.of('dev-staff-ivan'), [Role.Barber]),
       );
       fixture.detectChanges();
-      (
-        host().querySelector(
-          '[data-testid="staff-scope-trigger"]',
-        ) as HTMLButtonElement
-      ).click();
-      fixture.detectChanges();
-      (
-        host().querySelector(
-          '[data-testid="staff-scope-ivan"]',
-        ) as HTMLButtonElement
-      ).click();
-      fixture.detectChanges();
+      pickChair('ivan');
       const navigate = vi
         .spyOn(TestBed.inject(Router), 'navigate')
         .mockResolvedValue(true);
@@ -4413,18 +4439,7 @@ describe('StaffDashboard', () => {
       it('a level the owner gave everyone’s figures opens the chair on screen, as the admin does', () => {
         atTheBook(Role.Receptionist);
         saved({ receptionistAnalyticsScope: AccessScope.All });
-        (
-          host().querySelector(
-            '[data-testid="staff-scope-trigger"]',
-          ) as HTMLButtonElement
-        ).click();
-        fixture.detectChanges();
-        (
-          host().querySelector(
-            '[data-testid="staff-scope-ivan"]',
-          ) as HTMLButtonElement
-        ).click();
-        fixture.detectChanges();
+        pickChair('ivan');
         const navigate = vi
           .spyOn(TestBed.inject(Router), 'navigate')
           .mockResolvedValue(true);
@@ -7992,7 +8007,7 @@ describe('StaffDashboard', () => {
     ).not.toBeNull();
   });
 
-  it('keeps what the cards carry under the view menu, and the bar’s funnel for the states', () => {
+  it('keeps what the cards carry under the view menu, and the states under the toolbar’s filter', () => {
     // Owner, 2026-11-05: the bar's control filters by status; the card's
     // fields ride with how the day is drawn, under the four readings.
     (
@@ -8013,7 +8028,7 @@ describe('StaffDashboard', () => {
 
     (
       host().querySelector(
-        '[data-testid="staff-status-filter-open"]',
+        '[data-testid="staff-filter-open"]',
       ) as HTMLButtonElement
     ).click();
     fixture.detectChanges();
@@ -8197,18 +8212,7 @@ describe('StaffDashboard', () => {
     await fixture.whenStable();
     const router = TestBed.inject(Router);
     expect(router.url).toContain('view=week');
-    (
-      host().querySelector(
-        '[data-testid="staff-scope-trigger"]',
-      ) as HTMLButtonElement
-    ).click();
-    fixture.detectChanges();
-    (
-      host().querySelector(
-        '[data-testid="staff-scope-ivan"]',
-      ) as HTMLButtonElement
-    ).click();
-    fixture.detectChanges();
+    pickChair('ivan');
     await new Promise((resolve) => setTimeout(resolve, 0));
     await fixture.whenStable();
     expect(router.url).toContain('barber=ivan');
