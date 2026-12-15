@@ -11,6 +11,11 @@
  *       button drew before `automatic` was the default (a filled regular
  *       capsule, the accent, `uiOnMedia` by hand), and the buttons whose look
  *       the flip changes: each is covered by the table or pinned
+ *   node tools/ui-index/contexts-census.mjs --elements the fields, toggles,
+ *       pickers and menus instead (Phase 6, § 5.4–5.7): per element its uses
+ *       by context, then the lists — redundant inputs, uses whose look
+ *       differs from the one they drew before the element read where it
+ *       stands, and uses where the element is not drawn (`--json` for all)
  *
  * It parses every component template of `apps/web/src`, `libs/features` and
  * `libs/ui` with `@angular/compiler` and walks it with the model the
@@ -35,13 +40,19 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   BUTTON_STYLE_INPUTS,
   CONTENT_FRAME,
+  ELEMENT_CONTEXTS,
   buttonInputsOf,
   containerValues,
+  contextualElementOf,
   distinct,
-  isButton,
+  elementInputsOf,
+  elementLookBefore,
   loadButtonContext,
-  redundantInputs,
+  misplacedContexts,
+  redundantElementInputs,
   resolveEverywhere,
+  resolveElementEverywhere,
+  redundantInputs,
   valueOf,
   walkTemplate,
 } from '../lint-rules/ui-contexts.mjs';
@@ -188,6 +199,7 @@ function census() {
     ]),
   );
   const framesOf = new Map(all.map((component) => [component, new Map()]));
+  const others = new Map();
   const button = loadButtonContext(ROOT);
 
   const pass = (record) => {
@@ -205,7 +217,7 @@ function census() {
                 : { environments: place.environments, outer: place.standing };
             usages.get(host).set(keyOfFrame(own), own);
           }
-          if (record && isButton(element)) record(component, element, place);
+          if (record) record(component, element, place);
         });
       }
     }
@@ -228,6 +240,13 @@ function census() {
       component,
       element.startSourceSpan.start.offset,
     )}`;
+    const kind = contextualElementOf(element);
+    if (kind !== null && kind !== 'button') {
+      const entry = others.get(at) ?? { at, kind, element, environments: [] };
+      entry.environments.push(...place.standing);
+      others.set(at, entry);
+    }
+    if (kind !== 'button') return;
     const entry = buttons.get(at) ?? {
       at,
       component,
@@ -238,9 +257,69 @@ function census() {
     buttons.set(at, entry);
   });
 
-  return [...buttons.values()].map((entry) =>
-    describe(button, entry, distinct(entry.environments)),
-  );
+  return {
+    buttons: [...buttons.values()].map((entry) =>
+      describe(button, entry, distinct(entry.environments)),
+    ),
+    elements: [...others.values()].map(describeElement),
+  };
+}
+
+/** The inputs a Phase 6 element's look is resolved from, as it names them. */
+const ELEMENT_STYLE_INPUTS = [
+  'uiTextFieldStyle',
+  'uiControlSize',
+  'uiTint',
+  'uiFill',
+  'uiPlacement',
+  'uiAlignment',
+  'uiMaterial',
+  'uiPinned',
+  'data-tint',
+];
+
+const lookWords = (look) =>
+  Object.values(look)
+    .map((value) => String(value))
+    .join(' ');
+
+/** One element of Phase 6 (a field, a toggle, a picker, a menu): where it
+ *  stands, the style inputs it writes, the look it resolves to there and
+ *  the one it drew before it read where it stands. */
+function describeElement(entry) {
+  const environments = distinct(entry.environments);
+  const written = {};
+  for (const name of ELEMENT_STYLE_INPUTS) {
+    const value = valueOf(entry.element, name);
+    if (value !== null) written[name] = value.bound ? '(bound)' : value.value;
+  }
+  const spec = ELEMENT_CONTEXTS[entry.kind];
+  const inputs = spec === undefined ? null : elementInputsOf(entry.kind, entry.element);
+  const looks =
+    inputs === null
+      ? null
+      : resolveElementEverywhere(ROOT, entry.kind, environments, inputs);
+  const before =
+    spec === undefined ? null : elementLookBefore(entry.kind, entry.element);
+  const resolved = looks === null ? null : [...new Set(looks.map(lookWords))];
+  return {
+    at: entry.at,
+    kind: entry.kind,
+    contexts: [...new Set(environments.map((e) => e.context))],
+    media: environments.some((e) => e.backdrop === 'media'),
+    written,
+    resolved,
+    before: before === null ? null : lookWords(before),
+    changed:
+      resolved !== null &&
+      before !== null &&
+      resolved.some((look) => look !== lookWords(before)),
+    redundant:
+      inputs === null
+        ? []
+        : redundantElementInputs(ROOT, entry.kind, environments, inputs),
+    misplaced: misplacedContexts(ROOT, entry.kind, environments),
+  };
 }
 
 const lookText = (look) =>
@@ -354,8 +433,62 @@ function beforeFlip(written, onMedia) {
   );
 }
 
-const rows = census();
-if (args.has('--json')) {
+const { buttons: rows, elements } = census();
+if (args.has('--elements')) {
+  // Phase 6's elements: per element, its uses by context, then every use
+  // outside plain content or with a style input written.
+  const kinds = [...new Set(elements.map((row) => row.kind))];
+  if (args.has('--json')) {
+    console.log(JSON.stringify(elements, null, 2));
+  } else {
+    for (const kind of kinds) {
+      const picked = elements.filter((row) => row.kind === kind);
+      const byContext = new Map();
+      for (const row of picked) {
+        for (const context of row.contexts) {
+          byContext.set(context, (byContext.get(context) ?? 0) + 1);
+        }
+      }
+      console.log(
+        `\n## ${kind} (${picked.length}): ${[...byContext]
+          .map(([context, count]) => `${context} ${count}`)
+          .join(' · ')}`,
+      );
+      for (const row of picked) {
+        const outside = row.contexts.some((context) => context !== 'content');
+        const wrote = Object.keys(row.written).length > 0;
+        if (!outside && !wrote) continue;
+        console.log(
+          `- ${row.at} [${row.contexts.join(', ')}${row.media ? ', media' : ''}] ${JSON.stringify(row.written)}`,
+        );
+      }
+    }
+    const list = (title, picked, line) => {
+      console.log(`\n## ${title} (${picked.length})`);
+      for (const row of picked) console.log(`- ${row.at} ${line(row)}`);
+    };
+    const where = (row) =>
+      `${row.kind} [${row.contexts.join(', ')}${row.media ? ', media' : ''}]`;
+    list(
+      'redundant',
+      elements.filter((row) => row.redundant.length > 0),
+      (row) =>
+        `${where(row)} ${row.redundant.map((name) => `${name}="${row.written[name]}"`).join(' ')}`,
+    );
+    list(
+      'changed since it read where it stands',
+      elements.filter((row) => row.changed),
+      (row) =>
+        `${where(row)} ${JSON.stringify(row.written)} was ${row.before} → ${row.resolved.join(' | ')}`,
+    );
+    list(
+      'not drawn there',
+      elements.filter((row) => row.misplaced.length > 0),
+      (row) =>
+        `${where(row)} ${row.misplaced.map((m) => `${m.context}: ${m.instead}`).join('; ')}`,
+    );
+  }
+} else if (args.has('--json')) {
   console.log(JSON.stringify(rows, null, 2));
 } else {
   const inContainer = rows.filter((row) =>

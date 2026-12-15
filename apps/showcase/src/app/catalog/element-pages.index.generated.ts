@@ -5,6 +5,7 @@ import type { ElementPageEntry } from './element-page';
 /** The pages written from a docs file, by slug, in name order. */
 export const ELEMENT_PAGE_SLUGS = [
   'button',
+  'form',
   'menu',
   'modal-sheet',
   'tab-bar',
@@ -19,6 +20,11 @@ export const ELEMENT_PAGE_INDEX: Readonly<
     path: '/controls/button',
     title: 'Button',
     elements: ['uiButton'],
+  },
+  form: {
+    path: '/controls/form',
+    title: 'Form',
+    elements: ['uiForm'],
   },
   menu: {
     path: '/controls/menu',

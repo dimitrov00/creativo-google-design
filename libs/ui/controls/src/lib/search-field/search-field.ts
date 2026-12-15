@@ -4,6 +4,7 @@ import {
   ElementRef,
   ViewEncapsulation,
   booleanAttribute,
+  computed,
   inject,
   input,
   output,
@@ -14,8 +15,17 @@ import { UiIcon } from '@creativo/ui/icons';
 import type { UiIconName } from '@creativo/ui/icons';
 import { UiAvatar } from '../avatar/avatar';
 import { UiButton, UiProgressView } from '@creativo/ui/button';
-import type { UiControlSize } from '@creativo/ui/environment';
+import {
+  injectUiEnvironment,
+  injectUiLooks,
+  uiLookAt,
+  type UiControlSize,
+} from '@creativo/ui/environment';
 import { UiTextField } from '../text-field/text-field';
+import {
+  SEARCH_FIELD_LOOKS,
+  resolveSearchFieldLook,
+} from './search-field.context';
 
 /** A face a token leads its value with — a barber's portrait, or their monogram. */
 export interface UiSearchFieldTokenFace {
@@ -107,9 +117,10 @@ export type UiSearchFieldDropdownPlacement = 'below' | 'above';
  *
  * ON THE FLOOR (2026-11-05, ≙ iOS 26 Mail and Photos). The field does not
  * dock itself: a bottom search rides the page's own bar
- * (`ui-page-action-bar`, as its `uiFill`), which owns the fade, the floor,
- * the safe area and the keyboard. There, `uiControlSize="large"` sizes the
- * field and its ✕ as the bar's other controls; content projected with
+ * (`ui-page-action-bar`, as its fill), which owns the fade, the floor, the
+ * safe area and the keyboard. There the field takes the bar's large rung
+ * for itself and its ✕, and fills the room between the bar's other
+ * controls, from where it stands (below); content projected with
  * `uiSearchAccessory` rides ABOVE the field (Photos' chips);
  * `uiDismissLabel` puts the ✕ beside it that ends the search (`uiDismiss`),
  * Mail's; and `uiDropdownPlacement="above"` opens the dropdown OVER the
@@ -117,6 +128,15 @@ export type UiSearchFieldDropdownPlacement = 'below' | 'above';
  * `uiEscapeClaimed` says the owner has something of its own open that
  * Escape closes first (a key's values listed beside the field): Escape then
  * emits `uiEscape` instead of reaching the sheet.
+ *
+ * WHERE IT STANDS (docs/designs/contextual-styling.md § 5.4). An unset
+ * `uiControlSize` and `uiFill` take the look the container asks for
+ * (`search-field.context.ts`): regular almost everywhere, and in a floating
+ * bar `large`, filling the room between (stamped `data-fill`, which the
+ * bars read as they read a child's `uiFill`). The field's own input wins,
+ * then a size set on an ancestor, then the theme's looks, then the table.
+ * The text inside is always the bordered field (`roundedBorder`): the
+ * capsule is the search field's anatomy, whatever a form asks of a field.
  *
  * WHAT IT DOES NOT DO. It does not fold the page's large title — that is
  * the page's (`ui-sheet-headline`), told by the focus this reports — and it
@@ -199,7 +219,8 @@ export type UiSearchFieldDropdownPlacement = 'below' | 'above';
       <input
         #field
         uiTextField
-        [uiControlSize]="uiControlSize()"
+        uiTextFieldStyle="roundedBorder"
+        [uiControlSize]="look().controlSize"
         type="search"
         class="ui-search-field__native"
         autocomplete="off"
@@ -255,7 +276,7 @@ export type UiSearchFieldDropdownPlacement = 'below' | 'above';
         uiButton
         uiButtonStyle="bordered"
         uiTint="neutral"
-        [uiControlSize]="uiControlSize()"
+        [uiControlSize]="look().controlSize"
         [uiIconOnly]="true"
         class="ui-search-field__dismiss"
         [attr.aria-label]="uiDismissLabel()"
@@ -291,7 +312,9 @@ export type UiSearchFieldDropdownPlacement = 'below' | 'above';
   host: {
     class: 'ui-search-field',
     '[attr.data-pinned]': 'uiPinned() ? "" : null',
-    '[attr.data-control-size]': 'uiControlSize()',
+    '[attr.data-ui-context]': 'environment().context',
+    '[attr.data-control-size]': 'look().controlSize',
+    '[attr.data-fill]': 'look().fill ? "" : null',
     '[attr.data-dropdown-placement]': 'uiDropdownPlacement()',
     '[attr.data-has-dismiss]': 'uiDismissLabel() ? "" : null',
     '[attr.data-has-value]': 'uiValue() ? "" : null',
@@ -320,8 +343,15 @@ export class UiSearchField {
   readonly uiTestId = input<string | null>(null);
   /** The band that sticks under a sheet's chrome while the list scrolls. */
   readonly uiPinned = input(false, { transform: booleanAttribute });
-  /** The field's rung and its ✕'s — `large` beside a bottom bar's other controls. */
-  readonly uiControlSize = input<UiControlSize>('regular');
+  /** The field's rung and its ✕'s. Unset, the rung where it stands asks
+   *  for: `large` beside a floating bar's other controls, else `regular`. */
+  readonly uiControlSize = input<UiControlSize | undefined>(undefined);
+  /** Takes the room between a bar's leading controls and its primary.
+   *  Unset, where it stands decides: a floating bar's search fills. */
+  readonly uiFill = input<boolean | undefined, unknown>(undefined, {
+    transform: (value: unknown) =>
+      value === undefined ? undefined : booleanAttribute(value),
+  });
   /** The ✕ beside the field that ends the search; without a name there is none. */
   readonly uiDismissLabel = input('');
   /** The owner has something open that Escape closes before the sheet does. */
@@ -362,6 +392,24 @@ export class UiSearchField {
   readonly uiEscape = output<void>();
   /** The ✕ beside the field: the owner ends the search. */
   readonly uiDismiss = output<void>();
+
+  /** Where the field stands: the nearest container's environment. */
+  protected readonly environment = injectUiEnvironment();
+  private readonly looks = injectUiLooks();
+
+  /** The look the field draws (docs/designs/contextual-styling.md § 3.4). */
+  protected readonly look = computed(() => {
+    const environment = this.environment();
+    return resolveSearchFieldLook(
+      { controlSize: this.uiControlSize(), fill: this.uiFill() },
+      environment,
+      uiLookAt(
+        SEARCH_FIELD_LOOKS,
+        this.looks().searchField,
+        environment.context,
+      ),
+    );
+  });
 
   /** The live region's text: the last token Backspace removed. */
   protected readonly announcement = signal('');

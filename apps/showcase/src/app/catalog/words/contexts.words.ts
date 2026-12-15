@@ -7,6 +7,9 @@ import type { WordPair } from '@showcase/catalog/sample-words';
  * «Отказ», «Още», «Услуги», «Посещения» and «Профил» (`common.words.ts` and
  * the navigation's), «Добави услуга», «Подстригване», «Брада», «Действия»
  * and «Основна навигация» (the cards', patterns' and navigation's tables).
+ * The fields, toggles, pickers and menus section reuses «Име», «мин»,
+ * «Начало», «Иван», «Ден», «Седмица», «Изглед», «Бръснар», «Последен ден»,
+ * «Търсене», «Времетраене», «Промени» and «Изтрий» from those tables too.
  */
 export const CONTEXTS_WORDS: readonly WordPair[] = [
   // ── The alert's cell ──────────────────────────────────────────────────
@@ -15,4 +18,8 @@ export const CONTEXTS_WORDS: readonly WordPair[] = [
 
   // ── The notice's cell ─────────────────────────────────────────────────
   ['Още няма услуги.', 'No services yet.'],
+
+  // ── Fields, toggles, pickers and menus ────────────────────────────────
+  ['Напомняния', 'Reminders'],
+  ['Стефан', 'Stefan'],
 ];

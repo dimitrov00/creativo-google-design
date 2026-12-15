@@ -321,8 +321,6 @@
          view-transition name, so one grows into the other. -->
     <ui-page-action-bar uiAvoidsKeyboard class="staff-search-sheet__bar">
       <ui-search-field
-        uiFill
-        uiControlSize="large"
         [uiValue]="typed()"
         [uiIcon]="vm().glyph"
         [uiPlaceholder]="vm().placeholder"
@@ -368,7 +366,6 @@
             uiChip
             [uiSelected]="true"
             [uiToggle]="false"
-            data-tint="accent"
             data-testid="staff-search-text"
             [attr.aria-label]="text.accessibleLabel"
             (mousedown)="$event.preventDefault()"
@@ -385,7 +382,6 @@
             uiChip
             [uiSelected]="true"
             [uiToggle]="false"
-            data-tint="accent"
             class="staff-search-sheet__filter"
             data-testid="staff-search-filter"
             [attr.data-filter]="chip.id"

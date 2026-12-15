@@ -22,7 +22,17 @@
  *   input the button wrote (`SET_AROUND`);
  * - a theme's `provideUiLooks` is not read: the rule judges the table.
  *
- * Warning level: a reported input is not wrong, only redundant.
+ * The fields, toggles, pickers and menus (Phase 6, §§ 5.4–5.7) are judged
+ * the same way against their own tables (`ELEMENT_CONTEXTS`): a static
+ * input that equals the look the element takes everywhere this template
+ * puts it is reported and deleted. And a switch, a segmented control, a
+ * choice menu, a date pill or a date row written where it is not drawn — in
+ * a menu, where a toggle is a checkmark item and a picker its options, or
+ * in a tab bar, which holds destinations only — is reported with what
+ * stands there instead (no fix: what replaces it is the author's to write).
+ *
+ * Warning level: a reported input is not wrong, only redundant, and a
+ * misplaced element is drawn, only not as the platform would.
  */
 import angularEslintUtils from '@angular-eslint/utils';
 import { dirname, join } from 'node:path';
@@ -30,9 +40,14 @@ import { fileURLToPath } from 'node:url';
 import {
   BUTTON_STYLE_INPUTS,
   CONTENT_FRAME,
+  ELEMENT_CONTEXTS,
   buttonInputsOf,
+  contextualElementOf,
+  elementInputsOf,
   isButton,
   loadButtonContext,
+  misplacedContexts,
+  redundantElementInputs,
   redundantInputs,
   staticAttribute,
   walkTemplate,
@@ -45,6 +60,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const messages = {
   redundant:
     '{{input}}="{{value}}" is the look this button already takes where it stands ({{contexts}}): delete it, so the button follows its place (docs/designs/contextual-styling.md § 5.1).',
+  redundantElement:
+    '{{input}}="{{value}}" is the look this {{element}} already takes where it stands ({{contexts}}): delete it, so it follows its place (docs/designs/contextual-styling.md §§ 5.4–5.7).',
+  notDrawnHere:
+    'A {{element}} is not drawn in a {{context}}: write {{instead}} (docs/designs/contextual-styling.md §§ 5.5–5.6).',
 };
 
 /** The text from the whitespace before `start` up to `end`. */
@@ -54,13 +73,37 @@ function removalRange(text, start, end) {
   return [from, end];
 }
 
+/** Reports each attribute and fixes them all in one, so two inputs that
+ *  go only together are deleted together. */
+function reportTogether(context, services, text, attributes, report) {
+  attributes.forEach((attribute, index) => {
+    context.report({
+      loc: services.convertNodeSourceSpanToLoc(attribute.sourceSpan),
+      ...report(attribute),
+      fix:
+        index === 0
+          ? (fixer) =>
+              attributes.map((each) =>
+                fixer.removeRange(
+                  removalRange(
+                    text,
+                    each.sourceSpan.start.offset,
+                    each.sourceSpan.end.offset,
+                  ),
+                ),
+              )
+          : undefined,
+    });
+  });
+}
+
 export const contextualDefaults = {
   meta: {
     type: 'suggestion',
     fixable: 'code',
     docs: {
       description:
-        'A uiButton input that equals the look its place gives it is deleted.',
+        'A uiButton, field, toggle, picker or menu input that equals the look its place gives it is deleted; a switch or a picker where it is not drawn is reported.',
     },
     schema: [],
     messages,
@@ -73,7 +116,13 @@ export const contextualDefaults = {
     return {
       Program(program) {
         walkTemplate(program.templateNodes, CONTENT_FRAME, (element, place) => {
-          if (!isButton(element) || !place.placed) return;
+          if (!place.placed) return;
+          const kind = contextualElementOf(element);
+          if (kind !== null && kind !== 'button' && kind in ELEMENT_CONTEXTS) {
+            checkElement(kind, element, place);
+            return;
+          }
+          if (!isButton(element)) return;
           const { written, primaries } = buttonInputsOf(element);
           const redundant = redundantInputs(
             button,
@@ -92,28 +141,51 @@ export const contextualDefaults = {
           const attributes = BUTTON_STYLE_INPUTS.filter((name) =>
             redundant.includes(name),
           ).map((name) => staticAttribute(element, name));
-          attributes.forEach((attribute, index) => {
-            context.report({
-              loc: services.convertNodeSourceSpanToLoc(attribute.sourceSpan),
-              messageId: 'redundant',
-              data: { input: attribute.name, value: attribute.value, contexts },
-              fix:
-                index === 0
-                  ? (fixer) =>
-                      attributes.map((each) =>
-                        fixer.removeRange(
-                          removalRange(
-                            text,
-                            each.sourceSpan.start.offset,
-                            each.sourceSpan.end.offset,
-                          ),
-                        ),
-                      )
-                  : undefined,
-            });
-          });
+          reportTogether(context, services, text, attributes, (attribute) => ({
+            messageId: 'redundant',
+            data: { input: attribute.name, value: attribute.value, contexts },
+          }));
         });
       },
     };
+
+    /** A field, a toggle, a picker or a menu this template places. */
+    function checkElement(kind, element, place) {
+      const spec = ELEMENT_CONTEXTS[kind];
+      for (const { context: where, instead } of misplacedContexts(
+        ROOT,
+        kind,
+        place.standing,
+      )) {
+        context.report({
+          loc: services.convertNodeSourceSpanToLoc(element.startSourceSpan),
+          messageId: 'notDrawnHere',
+          data: { element: spec.label, context: where, instead },
+        });
+      }
+      if (spec.table === undefined) return;
+      const redundant = redundantElementInputs(
+        ROOT,
+        kind,
+        place.standing,
+        elementInputsOf(kind, element),
+      );
+      if (redundant.length === 0) return;
+      const contexts = [
+        ...new Set(place.standing.map((environment) => environment.context)),
+      ].join(', ');
+      const attributes = redundant.map((name) =>
+        staticAttribute(element, name),
+      );
+      reportTogether(context, services, text, attributes, (attribute) => ({
+        messageId: 'redundantElement',
+        data: {
+          input: attribute.name,
+          value: attribute.value,
+          element: spec.label,
+          contexts,
+        },
+      }));
+    }
   },
 };

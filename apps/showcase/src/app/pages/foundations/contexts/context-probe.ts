@@ -2,6 +2,7 @@ import {
   DestroyRef,
   Directive,
   ElementRef,
+  InjectionToken,
   afterNextRender,
   computed,
   inject,
@@ -11,14 +12,20 @@ import {
 import { type UiContext, injectUiEnvironment } from '@creativo/ui/environment';
 
 /**
- * The attributes `uiButton` stamps its look with, in the order a reading
+ * The attributes the elements stamp their look with (`uiButton`, the
+ * fields, the toggles, the pickers and the menu), in the order a reading
  * prints them. A value prints itself; a flag (`data-icon-only=""`) prints
  * its name.
  */
 const LOOK: readonly (readonly [attribute: string, flag: string | null])[] = [
   ['data-button-style', null],
+  ['data-text-field-style', null],
   ['data-tint', null],
   ['data-control-size', null],
+  ['data-size', null],
+  ['data-alignment', null],
+  ['data-placement', null],
+  ['data-fill', 'fill'],
   ['data-icon-only', 'icon-only'],
   ['data-role', null],
   ['data-primary-action', 'primary action'],
@@ -39,6 +46,19 @@ function stampsOf(host: Element): readonly string[] {
 
 const same = (a: readonly string[], b: readonly string[]): boolean =>
   a.length === b.length && a.every((stamp, index) => stamp === b.at(index));
+
+/**
+ * What collects a cell's probes: the cell, for every probe made under it,
+ * whether written in the cell's content or in a sample's own template.
+ */
+export interface ScContextReadings {
+  register(probe: ScContextProbe): void;
+  unregister(probe: ScContextProbe): void;
+}
+
+export const SC_CONTEXT_READINGS = new InjectionToken<ScContextReadings>(
+  'ScContextReadings',
+);
 
 /**
  * A showcase-only probe on an element of the Contexts page: it asks DI where
@@ -75,6 +95,9 @@ export class ScContextProbe {
   constructor() {
     const host = inject<ElementRef<Element>>(ElementRef).nativeElement;
     const destroyRef = inject(DestroyRef);
+    const readings = inject(SC_CONTEXT_READINGS, { optional: true });
+    readings?.register(this);
+    destroyRef.onDestroy(() => readings?.unregister(this));
     afterNextRender(() => {
       const read = (): void => {
         const now = stampsOf(host);

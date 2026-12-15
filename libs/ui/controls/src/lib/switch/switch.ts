@@ -5,6 +5,7 @@ import {
   input,
   model,
 } from '@angular/core';
+import { injectUiEnvironment } from '@creativo/ui/environment';
 
 /**
  * ≙ SwiftUI `Toggle` — a native `<button role="switch">` for one binary
@@ -49,6 +50,7 @@ import {
   encapsulation: ViewEncapsulation.None,
   host: {
     class: 'ui-switch',
+    '[attr.data-ui-context]': 'environment().context',
     type: 'button',
     role: 'switch',
     '[attr.aria-checked]': 'uiOn()',
@@ -61,6 +63,10 @@ import {
 export class UiSwitch {
   readonly uiOn = model(false);
   readonly uiDisabled = input(false);
+
+  /** Where the switch stands (`switch.context.ts`): its look is the same
+   *  everywhere it is drawn, so this only says where. */
+  protected readonly environment = injectUiEnvironment();
 
   protected toggle(): void {
     if (this.uiDisabled()) return;

@@ -6,13 +6,14 @@ import {
   signal,
 } from '@angular/core';
 import { UiButton } from '@creativo/ui/button';
-import { UiTab, UiTabBar } from '@creativo/ui/controls';
+import { UiChoiceMenu, UiTab, UiTabBar } from '@creativo/ui/controls';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiToolbar } from '@creativo/ui/layout';
 import {
   UiAlert,
   type UiAlertAction,
   UiCard,
+  UiForm,
   UiListGroup,
   UiListRow,
   UiMenu,
@@ -29,6 +30,11 @@ import { ScPage } from '@showcase/shared/page';
 import { ScSection } from '@showcase/shared/section';
 import { ScContextCell } from './context-cell';
 import { ScContextProbe } from './context-probe';
+import {
+  SC_CONTEXT_ELEMENTS,
+  ScContextSample,
+  type ScContextElement,
+} from './context-sample';
 
 /** The one piece of markup every cell of the matrix holds. */
 const MARKUP = '<button uiButton>Добави</button>';
@@ -36,6 +42,26 @@ const MARKUP = '<button uiButton>Добави</button>';
 /** The pair every cell of the primary action's row holds. */
 const PRIMARY_MARKUP = `<button uiButton>Отказ</button>
 <button uiButton uiPrimaryAction>Запази</button>`;
+
+/** The markup each element's cells hold, with nothing written for its look. */
+const ELEMENT_MARKUP: Readonly<Record<ScContextElement, string>> = {
+  textField: '<input uiTextField placeholder="Име" />',
+  searchField: '<ui-search-field uiPlaceholder="Търсене" />',
+  unitField: '<ui-unit-field uiValue="30" uiUnit="мин" />',
+  timeField: '<ui-time-field uiValue="09:30" />',
+  switch: '<button uiSwitch [(uiOn)]="on"></button>',
+  chip: '<button uiChip [uiSelected]="true">Иван</button>',
+  segmentedControl: '<ui-segmented-control [uiSegments]="segments" />',
+  choiceMenu: `<ui-choice-menu [uiOptions]="barbers">
+  <button uiMenuTrigger uiButton>Иван</button>
+</ui-choice-menu>`,
+  datePill: '<ui-date-pill [uiSelected]="day" uiPlaceholder="Ден" />',
+  dateRow: '<ui-date-row uiLabel="Последен ден" [uiSelected]="day" />',
+  menu: `<ui-menu>
+  <button uiMenuTrigger uiButton>Още</button>
+  <button uiMenuItem>Промени</button>
+</ui-menu>`,
+};
 
 /** The alert's own answers: it takes them as data and draws them itself. */
 const ALERT_ACTIONS: readonly UiAlertAction[] = [
@@ -57,11 +83,14 @@ const ALERT_ACTIONS: readonly UiAlertAction[] = [
     ScCode,
     ScContextCell,
     ScContextProbe,
+    ScContextSample,
     ScPage,
     ScSection,
     UiAlert,
     UiButton,
     UiCard,
+    UiChoiceMenu,
+    UiForm,
     UiIcon,
     UiListGroup,
     UiListRow,
@@ -92,6 +121,26 @@ export class ContextsPage {
   );
 
   protected readonly alertActions = ALERT_ACTIONS;
+
+  /** The element the second matrix puts in every place. */
+  protected readonly element = signal<ScContextElement>('textField');
+  protected readonly elementOpen = signal(false);
+  protected readonly elementOptions = SC_CONTEXT_ELEMENTS.map(
+    ({ id, label }) => ({ id, label }),
+  );
+  protected readonly elementLabel = computed(
+    () =>
+      SC_CONTEXT_ELEMENTS.find(({ id }) => id === this.element())?.label ?? '',
+  );
+  protected readonly elementMarkup = computed(() =>
+    this.samples.inCode(ELEMENT_MARKUP[this.element()]),
+  );
+  protected readonly elementMenuOpen = signal(false);
+
+  protected pickElement(id: string): void {
+    const picked = SC_CONTEXT_ELEMENTS.find((element) => element.id === id);
+    if (picked !== undefined) this.element.set(picked.id);
+  }
 
   /** The menu of the matrix, and the one opened from a top bar. */
   protected readonly menuOpen = signal(false);

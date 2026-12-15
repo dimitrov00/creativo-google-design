@@ -31,8 +31,11 @@
         <!-- Two views of ONE set of visits: the design system's segmented
            control in its view-toggle form, a capsule of two glyphs. A list
            and a calendar are the two glyphs nobody needs a word for; each
-           segment is still named by its word for a screen reader. -->
+           segment is still named by its word for a screen reader. Small
+           by name: the top bar's own rung is regular, and this capsule of
+           two glyphs keeps the small one it was drawn at. -->
         <ui-segmented-control
+          uiControlSize="small"
           [uiSegments]="viewSegments()"
           [uiSelectedId]="view()"
           [uiLabel]="t('appointments.view.label')"

@@ -15,6 +15,17 @@ import {
 import type { LocalDate } from '@core/primitives';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiMenu, UiMenuTrigger } from '@creativo/ui/patterns';
+import {
+  injectUiEnvironment,
+  injectUiLooks,
+  uiLookAt,
+} from '@creativo/ui/environment';
+import {
+  DATE_PILL_LOOKS,
+  resolveDatePillLook,
+  type UiDatePillAlignment,
+  type UiDatePillSize,
+} from './date-pill.context';
 import { formatDayPill } from '@creativo/ui/wall-clock';
 import { UiButton } from '@creativo/ui/button';
 import {
@@ -60,7 +71,7 @@ import {
   template: `
     <ui-menu
       uiRole="dialog"
-      [uiAlignment]="uiAlignment()"
+      [uiAlignment]="look().alignment"
       [uiPresented]="uiPresented()"
       [uiLabel]="uiAccessibleLabel() ?? label()"
       (uiDismissed)="uiPresented.set(false)"
@@ -71,7 +82,7 @@ import {
         uiButton
         uiButtonStyle="bordered"
         uiTint="neutral"
-        [uiControlSize]="uiControlSize()"
+        [uiControlSize]="look().controlSize"
         uiMenuTrigger
         class="ui-date-pill__trigger"
         [disabled]="uiDisabled()"
@@ -138,7 +149,9 @@ import {
   encapsulation: ViewEncapsulation.None,
   host: {
     class: 'ui-date-pill',
-    '[attr.data-size]': 'uiControlSize()',
+    '[attr.data-ui-context]': 'environment().context',
+    '[attr.data-size]': 'look().controlSize',
+    '[attr.data-alignment]': 'look().alignment',
   },
 })
 export class UiDatePill {
@@ -174,11 +187,31 @@ export class UiDatePill {
   readonly uiMin = input<LocalDate | null>(null);
   /**
    * `regular` in a frame's head, beside the 44px step arrows; `small` as a
-   * FORM ROW's value, the 36px tier every other pill in a row wears.
+   * FORM ROW's value, the 36px tier every other pill in a row wears. Unset,
+   * the rung where it stands asks for (`date-pill.context.ts`): `small` as
+   * a list row's or a form row's value, else `regular`.
    */
-  readonly uiControlSize = input<'small' | 'regular'>('regular');
-  /** Which edge of the capsule the month opens from. */
-  readonly uiAlignment = input<'leading' | 'trailing'>('leading');
+  readonly uiControlSize = input<UiDatePillSize | undefined>(undefined);
+  /** Which edge of the capsule the month opens from. Unset, where it
+   *  stands decides: `trailing` as a row's value, else `leading`. */
+  readonly uiAlignment = input<UiDatePillAlignment | undefined>(undefined);
+
+  /** Where the pill stands: the nearest container's environment. */
+  protected readonly environment = injectUiEnvironment();
+  private readonly looks = injectUiLooks();
+
+  /** The look the pill draws (docs/designs/contextual-styling.md § 3.4). */
+  protected readonly look = computed(() => {
+    const environment = this.environment();
+    return resolveDatePillLook(
+      {
+        controlSize: this.uiControlSize(),
+        alignment: this.uiAlignment(),
+      },
+      environment,
+      uiLookAt(DATE_PILL_LOOKS, this.looks().datePill, environment.context),
+    );
+  });
   /** A label that is not the day's own — the toolbar's week range. */
   readonly uiLabel = input<string | null>(null);
   /**

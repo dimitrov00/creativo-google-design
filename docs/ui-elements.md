@@ -175,6 +175,7 @@ styles a native control or builds its own; a new element is added to
 | face tile               | `uiPersonTile`                                                     |
 | facepile                | `ui-avatar-group`                                                  |
 | fade in                 | `uiReveal`                                                         |
+| fields                  | `uiForm`                                                           |
 | figure                  | `ui-metric`                                                        |
 | filter                  | `ui-search-field`                                                  |
 | filter chip             | `uiChip`                                                           |
@@ -190,6 +191,8 @@ styles a native control or builds its own; a new element is added to
 | font-size               | `uiFont`                                                           |
 | font-weight             | `uiWeight`                                                         |
 | foreground              | `uiForegroundStyle`                                                |
+| form                    | `uiForm`                                                           |
+| form context            | `uiForm`                                                           |
 | form date               | `ui-date-row`                                                      |
 | form field              | `uiTextField`                                                      |
 | formatted text          | `ui-rich-text`                                                     |
@@ -207,6 +210,7 @@ styles a native control or builds its own; a new element is added to
 | gradient                | `uiOverlay`                                                        |
 | graph                   | `ui-bar-chart`                                                     |
 | grid                    | `ui-grid`                                                          |
+| grouped form            | `uiForm`                                                           |
 | grouped list            | `ui-list-group`                                                    |
 | gutter                  | `uiPadding`                                                        |
 | habit tracker           | `ui-streak-track`                                                  |
@@ -439,6 +443,7 @@ styles a native control or builds its own; a new element is added to
 | sending indicator       | `ui-progress-disc`                                                 |
 | separator               | `ui-divider`                                                       |
 | setting                 | `uiSwitch`                                                         |
+| settings form           | `uiForm`                                                           |
 | settings list           | `ui-list-group`                                                    |
 | settings row            | `ui-list-row`                                                      |
 | sheet                   | `ui-sheet`                                                         |
@@ -702,6 +707,7 @@ Import from `@creativo/ui/patterns`.
 | `ui-swipe-actions`                                            | Quick actions behind a list row, revealed by swiping it sideways: wrap a row and project the action buttons.                                                  | `.swipeActions(edge:allowsFullSwipe:)`                                                                            | A row's actions that are always visible are a `ui-menu` on a trailing «⋯»; verbs under a person are `ui-quick-actions`.                                              |
 | `ui-toast`                                                    | A transient receipt docked at the bottom: one sentence saying what just happened, at most one action (the way back) and a timed dismiss.                      | App pattern                                                                                                       | A message that stays in the page is `ui-notice`; a question that must be answered before anything else is `ui-alert`.                                                |
 | `button[uiCouponCard], article[uiCouponCard]`                 | A ticket-shaped card for one offer: its value, name and code over a tear line, with its conditions and the call to use it.                                    | App pattern                                                                                                       | A plain content surface is `ui-card`.                                                                                                                                |
+| `form[uiForm]`                                                | Makes a native form a context: the fields, toggles and pickers in it take their form look.                                                                    | `Form` with `.formStyle(.grouped)`                                                                                | The rows a form groups are `ui-list-group` and `ui-list-row`.                                                                                                        |
 
 | Part                                                                 | Belongs to          | What it is for                                                                                                                |
 | -------------------------------------------------------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------- |

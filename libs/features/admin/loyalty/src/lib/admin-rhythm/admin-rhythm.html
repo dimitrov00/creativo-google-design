@@ -327,7 +327,6 @@
               >
               <span uiTrailing>
                 <ui-choice-menu
-                  uiAlignment="trailing"
                   [uiOptions]="qualifierOptions()"
                   [uiSelectedId]="qualifierChoice()"
                   [uiLabel]="t('admin.rhythm.counts.label')"
@@ -397,7 +396,6 @@
                 class="admin-rhythm__pill"
               >
                 <ui-unit-field
-                  uiControlSize="small"
                   uiInputMode="numeric"
                   [uiValue]="text(draft.bookingHoldMaxDaysPastDue)"
                   [uiUnit]="units()?.days(draft.bookingHoldMaxDaysPastDue) ?? ''"
@@ -420,7 +418,6 @@
                 class="admin-rhythm__pill"
               >
                 <ui-unit-field
-                  uiControlSize="small"
                   uiInputMode="numeric"
                   [uiValue]="text(draft.minGapDays)"
                   [uiUnit]="units()?.days(draft.minGapDays) ?? ''"
@@ -461,7 +458,6 @@
               <span>{{ t('admin.rhythm.interval.label') }}</span>
               <span uiTrailing>
                 <ui-choice-menu
-                  uiAlignment="trailing"
                   [uiOptions]="intervalOptions()"
                   [uiSelectedId]="intervalChoice()"
                   [uiLabel]="t('admin.rhythm.interval.label')"
@@ -538,7 +534,6 @@
                 class="admin-rhythm__pill"
               >
                 <ui-unit-field
-                  uiControlSize="small"
                   uiInputMode="numeric"
                   [uiValue]="text(weeksOf(personal.intervalMinDays))"
                   [uiUnit]="units()?.weeks(weeksOf(personal.intervalMinDays)) ?? ''"
@@ -557,7 +552,6 @@
                 class="admin-rhythm__pill"
               >
                 <ui-unit-field
-                  uiControlSize="small"
                   uiInputMode="numeric"
                   [uiValue]="text(weeksOf(personal.intervalMaxDays))"
                   [uiUnit]="units()?.weeks(weeksOf(personal.intervalMaxDays)) ?? ''"
@@ -576,7 +570,6 @@
                 class="admin-rhythm__pill"
               >
                 <ui-unit-field
-                  uiControlSize="small"
                   uiInputMode="numeric"
                   [uiValue]="text(weeksOf(personal.intervalFallbackDays))"
                   [uiUnit]="units()?.weeks(weeksOf(personal.intervalFallbackDays)) ?? ''"
@@ -667,7 +660,6 @@
               <span>{{ t('admin.rhythm.grace.lead') }}</span>
               <span uiTrailing>
                 <ui-choice-menu
-                  uiAlignment="trailing"
                   [uiOptions]="riskLeadOptions()"
                   [uiSelectedId]="text(draft.riskLeadDays)"
                   [uiLabel]="t('admin.rhythm.grace.lead')"
@@ -778,7 +770,6 @@
               <span>{{ t('admin.rhythm.effective.from') }}</span>
               <span uiTrailing>
                 <ui-choice-menu
-                  uiAlignment="trailing"
                   [uiOptions]="effectiveOptions()"
                   [uiSelectedId]="effective().choice"
                   [uiLabel]="t('admin.rhythm.effective.from')"

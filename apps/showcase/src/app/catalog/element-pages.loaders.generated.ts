@@ -7,6 +7,7 @@ export const ELEMENT_PAGE_LOADERS: Readonly<
   Record<ElementPageSlug, () => Promise<ElementPageContent>>
 > = {
   button: () => import('./pages/button.page.generated').then((m) => m.PAGE),
+  form: () => import('./pages/form.page.generated').then((m) => m.PAGE),
   menu: () => import('./pages/menu.page.generated').then((m) => m.PAGE),
   'modal-sheet': () =>
     import('./pages/modal-sheet.page.generated').then((m) => m.PAGE),

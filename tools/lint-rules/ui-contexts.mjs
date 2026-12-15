@@ -115,6 +115,38 @@ export const isButton = (element) =>
   ['button', 'a', 'span'].includes(element.name) &&
   carries(element, 'uiButton');
 
+/**
+ * The other elements that read where they stand (contextual-styling Phase 6,
+ * §§ 5.4–5.7), by the name each one's context table registers in
+ * `UiLooks`: the element's selector, as a test on a parsed element.
+ */
+export const CONTEXTUAL_ELEMENTS = Object.freeze({
+  textField: (element) =>
+    ['input', 'textarea'].includes(element.name) &&
+    carries(element, 'uiTextField'),
+  searchField: (element) => element.name === 'ui-search-field',
+  unitField: (element) => element.name === 'ui-unit-field',
+  timeField: (element) => element.name === 'ui-time-field',
+  switch: (element) =>
+    element.name === 'button' && carries(element, 'uiSwitch'),
+  chip: (element) => element.name === 'button' && carries(element, 'uiChip'),
+  segmentedControl: (element) => element.name === 'ui-segmented-control',
+  choiceMenu: (element) => element.name === 'ui-choice-menu',
+  datePill: (element) => element.name === 'ui-date-pill',
+  dateRow: (element) => element.name === 'ui-date-row',
+  menu: (element) => element.name === 'ui-menu',
+  menuItem: (element) => carries(element, 'uiMenuItem'),
+});
+
+/** The name of the contextual element `element` is, or null. */
+export function contextualElementOf(element) {
+  if (isButton(element)) return 'button';
+  for (const [name, test] of Object.entries(CONTEXTUAL_ELEMENTS)) {
+    if (test(element)) return name;
+  }
+  return null;
+}
+
 /** The values a container gives its content, one per value a binding can
  *  pick; null for an element that is no container. */
 export function containerValues(element) {
@@ -159,6 +191,9 @@ export function containerValues(element) {
     return [{ context: 'listRow' }];
   }
   if (name === 'ui-notice') return [{ context: 'notice' }];
+  if (name === 'form' && carries(element, 'uiForm')) {
+    return [{ context: 'form' }];
+  }
   if (name === 'ui-menu' || name === 'ui-choice-menu') {
     return [{ context: 'menu', backdrop: 'material' }];
   }
@@ -188,7 +223,12 @@ export const SET_AROUND = '(set around it)';
 export function modifierValues(element) {
   let values = [{}];
   if (!isButton(element)) {
+    // A field, a chip or a picker reads its own `uiControlSize` or `uiTint`
+    // as its input (`ELEMENT_CONTEXTS`), not as a modifier around it.
+    const kind = contextualElementOf(element);
+    const own = kind === null ? {} : (ELEMENT_CONTEXTS[kind]?.inputs ?? {});
     for (const name of BUTTON_STYLE_INPUTS) {
+      if (name in own) continue;
       if (carries(element, name)) {
         values = values.map((value) => ({
           ...value,
@@ -340,17 +380,20 @@ export function resolverInputs(written, primaryAction, omit = new Set()) {
   return inputs;
 }
 
-let cache = null;
+const modules = new Map();
 
 /**
- * The button's table and resolver, read from `button.context.ts` (types
- * only, so it runs once transpiled): `{ BUTTON_LOOKS, resolveButtonLook }`.
+ * A context file's exports, read from the file itself (it imports types
+ * only, so it runs once transpiled): the table and the resolver the element
+ * reads, so neither tool keeps a copy that could drift.
  */
-export function loadButtonContext(root) {
-  if (cache !== null && cache.root === root) return cache.module;
+export function loadContextModule(root, file) {
+  const key = join(root, file);
+  const known = modules.get(key);
+  if (known !== undefined) return known;
   const require = createRequire(join(root, 'package.json'));
   const ts = require('typescript');
-  const source = readFileSync(join(root, BUTTON_CONTEXT_FILE), 'utf8');
+  const source = readFileSync(key, 'utf8');
   const { outputText } = ts.transpileModule(source, {
     compilerOptions: {
       module: ts.ModuleKind.CommonJS,
@@ -363,12 +406,20 @@ export function loadButtonContext(root) {
     exports: module.exports,
     require: (name) => {
       throw new Error(
-        `${BUTTON_CONTEXT_FILE} must import types only (it imported ${name})`,
+        `${file} must import types only (it imported ${name})`,
       );
     },
   });
-  cache = { root, module: module.exports };
+  modules.set(key, module.exports);
   return module.exports;
+}
+
+/**
+ * The button's table and resolver, read from `button.context.ts`:
+ * `{ BUTTON_LOOKS, resolveButtonLook }`.
+ */
+export function loadButtonContext(root) {
+  return loadContextModule(root, BUTTON_CONTEXT_FILE);
 }
 
 const sameLook = (a, b) =>
@@ -436,4 +487,246 @@ export function redundantInputs(button, environments, written, primaries) {
     for (const name of candidates) tryOmit([name]);
   }
   return candidates.filter((name) => omit.has(name));
+}
+
+// ── The fields, toggles, pickers and menu (Phase 6) ──────────────────
+
+const CONTROLS = 'libs/ui/controls/src/lib';
+
+/** A static boolean attribute: present (or `true`) is on. */
+const asBoolean = (value) => value !== 'false';
+
+/**
+ * Each Phase 6 element's context file, as the tools read it: `table`, the
+ * look it takes per context, with `inputs` (attribute → look field) the
+ * caller may write over it and `resolve`, the element's own resolver; and
+ * `instead`, the contexts it is not drawn in and what stands there. `before`
+ * is the look an unset input drew before the element read where it stands
+ * (Phase 6), and `beforeInputs` the attributes that set it by hand then.
+ */
+export const ELEMENT_CONTEXTS = Object.freeze({
+  textField: {
+    label: 'uiTextField',
+    file: `${CONTROLS}/text-field/text-field.context.ts`,
+    table: 'TEXT_FIELD_LOOKS',
+    inputs: { uiTextFieldStyle: 'textFieldStyle', uiControlSize: 'controlSize' },
+    unset: { textFieldStyle: 'automatic' },
+    resolve: (m, inputs, environment, look) =>
+      m.resolveTextFieldLook(inputs, environment, look),
+    before: { textFieldStyle: 'roundedBorder', controlSize: 'regular' },
+  },
+  searchField: {
+    label: 'ui-search-field',
+    file: `${CONTROLS}/search-field/search-field.context.ts`,
+    table: 'SEARCH_FIELD_LOOKS',
+    inputs: { uiControlSize: 'controlSize', uiFill: 'fill' },
+    parse: { fill: asBoolean },
+    resolve: (m, inputs, environment, look) =>
+      m.resolveSearchFieldLook(inputs, environment, look),
+    before: { controlSize: 'regular', fill: false },
+  },
+  unitField: {
+    label: 'ui-unit-field',
+    file: `${CONTROLS}/unit-field/unit-field.context.ts`,
+    table: 'VALUE_FIELD_LOOKS',
+    inputs: { uiControlSize: 'controlSize' },
+    resolve: (m, inputs, environment, look) =>
+      m.resolveValueFieldLook(inputs.controlSize, environment, look),
+    before: { controlSize: 'regular' },
+  },
+  timeField: {
+    label: 'ui-time-field',
+    file: `${CONTROLS}/unit-field/unit-field.context.ts`,
+    table: 'VALUE_FIELD_LOOKS',
+    inputs: { uiControlSize: 'controlSize' },
+    resolve: (m, inputs, environment, look) =>
+      m.resolveValueFieldLook(inputs.controlSize, environment, look),
+    before: { controlSize: 'regular' },
+  },
+  switch: {
+    label: 'uiSwitch',
+    file: `${CONTROLS}/switch/switch.context.ts`,
+    instead: 'SWITCH_INSTEAD',
+  },
+  chip: {
+    label: 'uiChip',
+    file: `${CONTROLS}/chip/chip.context.ts`,
+    table: 'CHIP_LOOKS',
+    inputs: { uiControlSize: 'controlSize', uiTint: 'tint' },
+    resolve: (m, inputs, environment, look) =>
+      m.resolveChipLook(inputs, environment, look),
+    before: { controlSize: 'regular', tint: 'neutral' },
+    beforeInputs: { 'data-tint': 'tint' },
+  },
+  segmentedControl: {
+    label: 'ui-segmented-control',
+    file: `${CONTROLS}/segmented-control/segmented-control.context.ts`,
+    table: 'SEGMENTED_CONTROL_LOOKS',
+    instead: 'SEGMENTED_CONTROL_INSTEAD',
+    inputs: { uiControlSize: 'controlSize' },
+    resolve: (m, inputs, environment, look) =>
+      m.resolveSegmentedControlLook(inputs, environment, look),
+    before: { controlSize: 'small' },
+  },
+  choiceMenu: {
+    label: 'ui-choice-menu',
+    file: `${CONTROLS}/choice-menu/choice-menu.context.ts`,
+    table: 'CHOICE_MENU_LOOKS',
+    instead: 'CHOICE_MENU_INSTEAD',
+    inputs: { uiAlignment: 'alignment' },
+    resolve: (m, inputs, _environment, look) =>
+      m.resolveChoiceMenuLook(inputs, look),
+    before: { alignment: 'leading' },
+  },
+  datePill: {
+    label: 'ui-date-pill',
+    file: `${CONTROLS}/date-pill/date-pill.context.ts`,
+    table: 'DATE_PILL_LOOKS',
+    instead: 'DATE_PILL_INSTEAD',
+    inputs: { uiControlSize: 'controlSize', uiAlignment: 'alignment' },
+    resolve: (m, inputs, environment, look) =>
+      m.resolveDatePillLook(inputs, environment, look),
+    before: { controlSize: 'regular', alignment: 'leading' },
+  },
+  dateRow: {
+    label: 'ui-date-row',
+    file: `${CONTROLS}/date-row/date-row.context.ts`,
+    instead: 'DATE_ROW_INSTEAD',
+  },
+  menu: {
+    label: 'ui-menu',
+    file: 'libs/ui/patterns/src/lib/menu/menu.context.ts',
+    table: 'MENU_LOOKS',
+    inputs: { uiPlacement: 'placement', uiControlSize: 'controlSize' },
+    resolve: (m, inputs, _environment, look) => m.resolveMenuLook(inputs, look),
+    before: { placement: 'automatic', controlSize: 'regular' },
+  },
+});
+
+/**
+ * What a caller wrote on a Phase 6 element, per input it names: its static
+ * value, `{ bound }` when a binding sets it, or null.
+ */
+export function elementInputsOf(kind, element) {
+  const written = {};
+  for (const name of Object.keys(ELEMENT_CONTEXTS[kind].inputs ?? {})) {
+    written[name] = valueOf(element, name);
+  }
+  return written;
+}
+
+/** The resolver's inputs with `omit` taken away; null when a remaining
+ *  input is bound. */
+function elementResolverInputs(spec, written, omit) {
+  const inputs = {};
+  for (const [name, field] of Object.entries(spec.inputs)) {
+    inputs[field] = spec.unset?.[field];
+    const value = written[name];
+    if (value === null || value === undefined || omit.has(name)) continue;
+    if (value.bound) return null;
+    const parse = spec.parse?.[field];
+    inputs[field] = parse ? parse(value.value) : value.value;
+  }
+  return inputs;
+}
+
+/** The look a Phase 6 element resolves to in each environment; null when a
+ *  bound input leaves it unknown, or the element has no look table. */
+export function resolveElementEverywhere(
+  root,
+  kind,
+  environments,
+  written,
+  omit = new Set(),
+) {
+  const spec = ELEMENT_CONTEXTS[kind];
+  if (spec.table === undefined) return null;
+  const module = loadContextModule(root, spec.file);
+  const inputs = elementResolverInputs(spec, written, omit);
+  if (inputs === null) return null;
+  return environments.map((environment) =>
+    spec.resolve(
+      module,
+      inputs,
+      environment,
+      module[spec.table][environment.context],
+    ),
+  );
+}
+
+const sameElementLook = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+/**
+ * The static inputs of a Phase 6 element that can go: deleting them leaves
+ * the look the same in every environment it can stand in. All together
+ * first, then one by one, in the order the element names them.
+ */
+export function redundantElementInputs(root, kind, environments, written) {
+  const kept = resolveElementEverywhere(root, kind, environments, written);
+  if (kept === null) return [];
+  const candidates = Object.keys(written).filter(
+    (name) => written[name] !== null && !written[name].bound,
+  );
+  const omit = new Set();
+  const tryOmit = (names) => {
+    const next = new Set([...omit, ...names]);
+    const looks = resolveElementEverywhere(
+      root,
+      kind,
+      environments,
+      written,
+      next,
+    );
+    if (looks === null) return false;
+    if (!looks.every((look, index) => sameElementLook(look, kept[index]))) {
+      return false;
+    }
+    for (const name of names) omit.add(name);
+    return true;
+  };
+  if (!tryOmit(candidates)) {
+    for (const name of candidates) tryOmit([name]);
+  }
+  return candidates.filter((name) => omit.has(name));
+}
+
+/**
+ * The contexts among `environments` a Phase 6 element is not drawn in,
+ * each with what stands there instead (its `*_INSTEAD` table).
+ */
+export function misplacedContexts(root, kind, environments) {
+  const spec = ELEMENT_CONTEXTS[kind];
+  if (spec?.instead === undefined) return [];
+  const instead = loadContextModule(root, spec.file)[spec.instead];
+  const found = new Map();
+  for (const { context } of environments) {
+    const words = instead[context];
+    if (words !== null && words !== undefined) found.set(context, words);
+  }
+  return [...found].map(([context, words]) => ({ context, instead: words }));
+}
+
+/**
+ * The look a Phase 6 element drew before it read where it stands: its
+ * written inputs over the old defaults (`before`), with the attributes
+ * that set a look by hand then (`beforeInputs`); null when bound.
+ */
+export function elementLookBefore(kind, element) {
+  const spec = ELEMENT_CONTEXTS[kind];
+  if (spec.before === undefined) return null;
+  const look = { ...spec.before };
+  const sources = {
+    ...(spec.beforeInputs ?? {}),
+    ...spec.inputs,
+  };
+  for (const [name, field] of Object.entries(sources)) {
+    const value = valueOf(element, name);
+    if (value === null) continue;
+    if (value.bound) return null;
+    const parse = spec.parse?.[field];
+    const parsed = parse ? parse(value.value) : value.value;
+    if (parsed === 'automatic' && field === 'textFieldStyle') continue;
+    look[field] = parsed;
+  }
+  return look;
 }
