@@ -157,6 +157,10 @@ const optionWords = (host: HTMLElement, prefix: string) =>
     option.textContent?.replace(/\s+/g, ' ').trim(),
   );
 
+/** The trigger's accessible name: its label's title (the glyph shows alone). */
+const nameOf = (el: Element | null | undefined) =>
+  el?.querySelector('.ui-label__title')?.textContent?.trim() ?? null;
+
 describe('VisitFilterMenu', () => {
   it('is the house funnel: an icon-only bordered neutral 44 trigger that names the choice in force', async () => {
     const { byId } = await mount(MenuHost);
@@ -172,7 +176,7 @@ describe('VisitFilterMenu', () => {
     ).not.toBeNull();
     expect(trigger?.getAttribute('aria-haspopup')).toBe('menu');
     expect(trigger?.getAttribute('aria-expanded')).toBe('false');
-    expect(trigger?.getAttribute('aria-label')).toBe('Филтър: Всички');
+    expect(nameOf(trigger)).toBe('Филтър: Всички');
     expect(trigger?.hasAttribute('data-filtering')).toBe(false);
   });
 
@@ -241,7 +245,7 @@ describe('VisitFilterMenu', () => {
     expect(trigger()?.hasAttribute('data-filtering')).toBe(true);
     // Accent while it bites: the button's own tint, no neutral.
     expect(trigger()?.hasAttribute('data-tint')).toBe(false);
-    expect(trigger()?.getAttribute('aria-label')).toBe('Филтър: Неявявания');
+    expect(nameOf(trigger())).toBe('Филтър: Неявявания');
     expect(byId('history-filter-no_show')?.getAttribute('aria-checked')).toBe(
       'true',
     );
@@ -276,9 +280,7 @@ describe('VisitFilterMenu', () => {
       'history-filter-completed',
       'history-filter-no_show',
     ]);
-    expect(byId('history-filter')?.getAttribute('aria-label')).toBe(
-      'Филтър: Неявявания',
-    );
+    expect(nameOf(byId('history-filter'))).toBe('Филтър: Неявявания');
   });
 
   it('follows the host when it resets the filter', async () => {
@@ -310,9 +312,7 @@ describe('VisitFilterMenu', () => {
       'No-shows',
     ]);
     expect(
-      host
-        .querySelector('[data-testid="appointments-filter"]')
-        ?.getAttribute('aria-label'),
+      nameOf(host.querySelector('[data-testid="appointments-filter"]')),
     ).toBe('Filter: All');
   });
 });
@@ -352,7 +352,7 @@ describe('VisitFilterMenu · narrowed: the accent as a shape (revision 3 §1.3)'
     // A mark, not a word: the trigger's name says which filter bites.
     expect(dot?.getAttribute('aria-hidden')).toBe('true');
     expect(dot?.textContent).toBe('');
-    expect(trigger()?.getAttribute('aria-label')).toBe('Филтър: Неявявания');
+    expect(nameOf(trigger())).toBe('Филтър: Неявявания');
 
     fixture.componentInstance.filter.set(VisitFilter.All);
     await settle();
@@ -410,7 +410,7 @@ describe('VisitFilterMenu · pinned at the pill rail’s end', () => {
     expect(trigger?.getAttribute('data-control-size')).toBe('small');
     expect(trigger?.hasAttribute('data-icon-only')).toBe(true);
     expect(trigger?.getAttribute('data-tint')).toBe('neutral');
-    expect(trigger?.getAttribute('aria-label')).toBe('Филтър: Всички');
+    expect(nameOf(trigger)).toBe('Филтър: Всички');
   });
 
   it('takes the rung its host names, in the rail or in a bar', async () => {
@@ -443,9 +443,7 @@ describe('VisitFilterMenu · «Моите часове» rebuilt from the shared
     byId<HTMLButtonElement>('appointments-filter-cancelled')?.click();
     await settle();
     expect(rowIds(host)).toEqual(['appt-jul-cancelled']);
-    expect(byId('appointments-filter')?.getAttribute('aria-label')).toBe(
-      'Филтър: Отказани',
-    );
+    expect(nameOf(byId('appointments-filter'))).toBe('Филтър: Отказани');
 
     byId<HTMLButtonElement>('appointments-filter')?.click();
     await settle();

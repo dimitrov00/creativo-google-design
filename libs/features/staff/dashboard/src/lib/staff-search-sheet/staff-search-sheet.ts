@@ -54,7 +54,7 @@ import {
   UiMonthPicker,
   UiSearchField,
 } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiFlow, UiGrid, UiStack } from '@creativo/ui/layout';
 import {
   ServiceCoverGridComponent,
@@ -147,6 +147,7 @@ function deviceStorage(): Storage | null {
     ServiceCoverGridComponent,
     UiForegroundStyleDirective,
     UiIcon,
+    UiLabel,
     UiListGroup,
     UiListRow,
     UiMarkedText,

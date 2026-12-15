@@ -208,10 +208,14 @@
               uiButtonStyle="bordered"
               uiTint="neutral"
               uiControlSize="large"
-              [uiIconOnly]="true"
-              aria-label="Reorder"
             >
-              <ui-icon uiName="list.arrange" uiScale="medium" />
+              <ui-label uiLabelStyle="iconOnly"
+                ><ui-icon
+                  uiLabelIcon
+                  uiName="list.arrange"
+                  uiScale="medium"
+                />Reorder</ui-label
+              >
             </button>
             <button
               type="button"
@@ -219,14 +223,18 @@
               uiPrimaryAction
               uiButtonStyle="borderedProminent"
               uiControlSize="large"
-              [uiIconOnly]="true"
-              aria-label="Add"
             >
-              <ui-icon uiName="action.add" uiScale="medium" />
+              <ui-label uiLabelStyle="iconOnly"
+                ><ui-icon
+                  uiLabelIcon
+                  uiName="action.add"
+                  uiScale="medium"
+                />Add</ui-label
+              >
             </button>
           </ui-page-action-bar>
         </div>
-        <p scCaption>[uiIconOnly]="true" on both</p>
+        <p scCaption>uiLabelStyle="iconOnly" on both</p>
       </ui-stack>
       <ui-stack uiSpacing="compact" uiAlignment="stretch">
         <div class="page-action-bar-page__floor">
@@ -267,10 +275,14 @@
             uiButtonStyle="bordered"
             uiTint="neutral"
             uiControlSize="large"
-            [uiIconOnly]="true"
-            aria-label="Filters"
           >
-            <ui-icon uiName="action.filter" uiScale="medium" />
+            <ui-label uiLabelStyle="iconOnly"
+              ><ui-icon
+                uiLabelIcon
+                uiName="action.filter"
+                uiScale="medium"
+              />Filters</ui-label
+            >
           </button>
           <ui-search-field
             uiFill
@@ -287,10 +299,14 @@
             uiPrimaryAction
             uiButtonStyle="borderedProminent"
             uiControlSize="large"
-            [uiIconOnly]="true"
-            aria-label="Add"
           >
-            <ui-icon uiName="action.add" uiScale="medium" />
+            <ui-label uiLabelStyle="iconOnly"
+              ><ui-icon
+                uiLabelIcon
+                uiName="action.add"
+                uiScale="medium"
+              />Add</ui-label
+            >
           </button>
         </ui-page-action-bar>
       </div>

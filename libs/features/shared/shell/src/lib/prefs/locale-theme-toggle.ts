@@ -7,7 +7,7 @@ import {
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Locale } from '@core/primitives';
 import { UiButton } from '@creativo/ui/button';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { LanguageService } from '../language.service';
 import { ThemeService } from './theme.service';
 import { UiBackdropDirective } from '@creativo/ui/environment';
@@ -20,12 +20,12 @@ import { UiBackdropDirective } from '@creativo/ui/environment';
  *             `toolbarControl({ surface: 'track' })`.
  * Chips ride uiButton whole: base typography (callout 600), the bordered /
  * glass hover tiers, and the exact 44px regular size — the theme chip is
- * a square `uiIconOnly` member of the header chip group.
+ * a square member of the header chip group, its label the glyph alone.
  */
 @Component({
   selector: 'cr-locale-theme-toggle',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [UiBackdropDirective, TranslocoDirective, UiButton, UiIcon],
+  imports: [UiBackdropDirective, TranslocoDirective, UiButton, UiIcon, UiLabel],
   host: { class: 'cr-prefs', '[attr.data-variant]': 'variant()' },
   template: `
     <ng-container *transloco="let t">
@@ -59,23 +59,23 @@ import { UiBackdropDirective } from '@creativo/ui/environment';
         [uiBackdrop]="variant() === 'overlay' ? 'media' : undefined"
         uiButtonBorderShape="capsule"
         uiControlSize="regular"
-        [uiIconOnly]="true"
         data-testid="landing-theme-toggle"
-        [attr.aria-label]="
-          theme.theme() === 'dark'
-            ? t('landing.prefs.switchToLight')
-            : t('landing.prefs.switchToDark')
-        "
         (click)="theme.toggle()"
       >
         <!-- Theme glyph: no local sizing — the button's regular-tier
              control-glyph rule supplies medium (20px) from the same fixed
              ladder (was an 18px off-ladder local override). -->
-        @if (theme.theme() === 'dark') {
-          <ui-icon uiName="prefs.theme.light" />
-        } @else {
-          <ui-icon uiName="prefs.theme.dark" />
-        }
+        <ui-label
+          [uiIcon]="
+            theme.theme() === 'dark' ? 'prefs.theme.light' : 'prefs.theme.dark'
+          "
+          uiLabelStyle="iconOnly"
+          >{{
+            theme.theme() === 'dark'
+              ? t('landing.prefs.switchToLight')
+              : t('landing.prefs.switchToDark')
+          }}</ui-label
+        >
       </button>
     </ng-container>
   `,

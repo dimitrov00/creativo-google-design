@@ -160,11 +160,11 @@
           uiButton
           uiButtonStyle="bordered"
           uiTint="neutral"
-          [uiIconOnly]="true"
-          [attr.aria-label]="'View: ' + viewLabel()"
           (click)="viewOpen.set(true)"
         >
-          <ui-icon [uiName]="viewIcon()" />
+          <ui-label [uiIcon]="viewIcon()" uiLabelStyle="iconOnly"
+            >{{ 'View: ' + viewLabel() }}</ui-label
+          >
         </button>
         <ui-list-group>
           <button
@@ -331,11 +331,11 @@
           uiButton
           uiButtonStyle="bordered"
           uiTint="neutral"
-          [uiIconOnly]="true"
-          aria-label="Whose figures"
           (click)="filterOpen.set(true)"
         >
-          <ui-icon uiName="action.filter" />
+          <ui-label uiIcon="action.filter" uiLabelStyle="iconOnly"
+            >Whose figures</ui-label
+          >
         </button>
       </ui-choice-menu>
       <p scCaption scLive>

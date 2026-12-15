@@ -18,7 +18,7 @@ import {
 import { filter, map } from 'rxjs';
 import { UiButton } from '@creativo/ui/button';
 import { UiSegmentedControl, type UiSegment } from '@creativo/ui/controls';
-import { UiIcon, UiLogo } from '@creativo/ui/icons';
+import { UiIcon, UiLabel, UiLogo } from '@creativo/ui/icons';
 import { UiSpacer, UiToolbar } from '@creativo/ui/layout';
 import { UiMaterialDirective, UiTextDirective } from '@creativo/ui/modifiers';
 import type { UiDensity } from '@creativo/ui/tokens';
@@ -64,6 +64,7 @@ const NO_OP = (): void => undefined;
     ScSidebar,
     UiButton,
     UiIcon,
+    UiLabel,
     UiLogo,
     UiMaterialDirective,
     UiSegmentedControl,

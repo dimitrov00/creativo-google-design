@@ -8,7 +8,8 @@
   environment and the one button) landed in #219; Phase 2 (the containers
   provide) is built as § 4 says, with the departures listed under its
   table. Phase 3 (the button) is built as § 5.1 says, with the departures
-  listed under its table.
+  listed under its table. Phase 4 (the label) is built as § 5.2 says, with
+  the departures listed under its table.
 - **Date:** 2026-12-15
 
 ## Summary
@@ -792,6 +793,67 @@ keep it as the name. **New element, ruled yes (§ 8, Q5).**
 `uiScale` uses inside buttons and rows (§ 1.2) go. The filled variant needs
 a registry convention (`tab.home` / `tab.home.fill`, or a `fill` key per
 entry) — part of Phase 4.
+
+As built in Phase 4, where it departs from the plan:
+
+- **`UiLabelStyle` gains `automatic`, the default,** as the button's style
+  did: it asks the place. The environment and the table hold
+  `UiDrawnLabelStyle` (the style without `automatic`), and a menu, an alert
+  and the tab bar forget a style set above them, as they forget the
+  button's.
+- **The table (`LABEL_LOOKS`, `label.context.ts`):** the top and bottom
+  bars show the glyph alone; **an alert shows the title alone,** as
+  SwiftUI draws an alert button's title and never its image; every other
+  place shows both. The floating bar's secondary glyph buttons write
+  `iconOnly`, as the table above says. The tab draws its own glyph and word
+  and holds no `ui-label`.
+- **`ui-label` lives in `@creativo/ui/icons`,** beside `ui-icon`, not in a
+  library of its own. Its glyph is a key (`uiIcon`) or, for an avatar or a
+  drawn mark, anything projected with `uiLabelIcon` (≙
+  `Label { } icon: { }`): the site header's monogram and menu mark, the
+  account menu's face, the staff filter's avatar, the toast's small ✕.
+  The title is always in the tree: `iconOnly` hides it visually
+  (`data-visually-hidden`) and it names the control; `titleOnly` hides the
+  glyph.
+- **`uiIconOnly` is deleted.** The button reads its label
+  (`contentChild(UiLabel)`) and stamps `data-icon-only` where the label
+  shows the glyph alone, so the square box follows the place.
+- **The census was older:** 91 `[uiIconOnly]="true"` and 87 `aria-label`s
+  in the features (90 and 83 planned), 140 and 121 with the design system
+  and the showcase. Every one is gone; no `aria-label` names a button with
+  a label.
+- **Most icon-only buttons are not in a bar.** 61 in the features stand in
+  content, a row, a card or a sheet's body, where SwiftUI shows the title
+  too; they keep the glyph alone by writing `uiLabelStyle="iconOnly"`, the
+  one hand-set look the migration leaves. The lint reports a written style
+  only where the place already gives it (none today), and the census lists
+  every written one.
+- **The redundant `uiScale` were in rows, not buttons:** 36, every one a
+  `medium` on a row's leading or trailing glyph, which `list-row.css`
+  already draws at the medium step. None inside a button was redundant: an
+  icon-only button's glyph was `medium` in a `large` button or `small`, both
+  of which differ from the button's tier. The tab's `uiScale="large"` went
+  to the icon table.
+- **The icon table (`ICON_LOOKS`, `icon.context.ts`) moves only the tab
+  bar** (the filled variant and the large step). The bar's ink, the menu's
+  small secondary glyph, the row's medium and the button's tier stay where
+  they are drawn today, in each element's CSS, and the bars draw no outline
+  variant: the house cut is Material Symbols Rounded FILL 1 for every glyph.
+- **The filled variant is a `.fill` key in the registry's aliases**
+  (`tab.home.fill` → `tab.home`, one per tab), and `filledVariantOf` finds
+  it. With the FILL 1 cut every alias draws the same artwork, so the tab
+  bar moves no pixel; a theme or a later outline cut registers different
+  artwork under the `.fill` key.
+- **The staff analytics button still shows its word from 600 px,** by its
+  feature CSS over `data-icon-only`: a label style that follows the width
+  waits for the size classes. The visible word is `aria-hidden`, and the
+  label's title carries the pending count, so the name says it once.
+- **The census JSON is `{ buttons, labels }`,** and the lint
+  (`contextual-defaults`) reports a placed label's redundant `uiLabelStyle`
+  with a fix, reading `label.context.ts` through the shared model.
+- **The Contexts page gains «A label, every place»,** its probe reads
+  `data-label-style`, and the matrix's one markup is now the button with a
+  label. The label's page (`/controls/label`) has its «In context» section.
 
 ### 5.3 Badge (`uiBadge`, and `uiBadgeCount` on a control)
 

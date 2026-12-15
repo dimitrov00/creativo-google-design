@@ -222,12 +222,13 @@
           uiButton
           uiButtonStyle="glass"
           uiControlSize="large"
-          [uiIconOnly]="true"
           data-testid="booking-scroll-today"
-          [attr.aria-label]="t('booking.schedule.today')"
           (click)="scrollToToday()"
         >
-          <ui-icon uiName="calendar.today" uiScale="medium" />
+          <ui-label uiLabelStyle="iconOnly"
+            ><ui-icon uiLabelIcon uiName="calendar.today" uiScale="medium" />{{
+            t('booking.schedule.today') }}</ui-label
+          >
         </button>
 
         <button

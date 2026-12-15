@@ -65,11 +65,9 @@
           uiButtonStyle="bordered"
           uiTint="neutral"
           uiControlSize="regular"
-          [uiIconOnly]="true"
-          [attr.aria-label]="closeLabel()"
           (click)="sheetBehavior.requestDismiss()"
         >
-          <ui-icon uiName="sheet.close" />
+          <ui-label uiIcon="sheet.close">{{ closeLabel() }}</ui-label>
         </button>
         }
       </ui-sheet-header>

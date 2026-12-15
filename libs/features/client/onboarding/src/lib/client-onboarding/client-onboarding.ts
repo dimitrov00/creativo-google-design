@@ -66,7 +66,7 @@ import {
   UiTextField,
   UiDetailSheetActions,
 } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiGrid, UiSpacer, UiStack, UiToolbar } from '@creativo/ui/layout';
 import {
   UiRewardMoment,
@@ -150,6 +150,7 @@ const ONBOARDING_STEP_WORDS = {
     UiFrameDirective,
     UiGrid,
     UiIcon,
+    UiLabel,
     UiPageActionBar,
     UiPhoneField,
     UiRevealDirective,

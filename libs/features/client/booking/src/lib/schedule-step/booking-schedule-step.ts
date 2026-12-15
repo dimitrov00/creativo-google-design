@@ -52,7 +52,7 @@ import {
 } from '@creativo/features/shared/catalog';
 import { NgTemplateOutlet } from '@angular/common';
 import { UiButton } from '@creativo/ui/button';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
@@ -153,8 +153,8 @@ import {
     UiDateBadge,
     UiForegroundStyleDirective,
     UiIcon,
-    UiInteractiveDirective,
-    // Without this the cells' `uiRadius="capsule"` sits inert in the DOM and
+    UiLabel,
+    UiInteractiveDirective, // Without this the cells' `uiRadius="capsule"` sits inert in the DOM and
     // the hover ink paints a SQUARE behind a round selected badge — the two
     // states of one control disagreeing about its own shape.
     UiRadiusDirective,

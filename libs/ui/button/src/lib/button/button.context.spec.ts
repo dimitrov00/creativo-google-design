@@ -3,11 +3,13 @@ import {
   UiBackdropDirective,
   UiButtonStyleDirective,
   UiControlSizeDirective,
+  UiLabelStyleDirective,
   UiTintDirective,
   provideUiLooks,
   type UiContext,
 } from '@creativo/ui/environment';
 import { renderInEachContext } from '@creativo/ui/environment/testing';
+import { LABEL_LOOKS, UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiButton } from './button';
 import { BUTTON_LOOKS, type ButtonLook } from './button.context';
 
@@ -288,5 +290,72 @@ describe('uiButton · where it stands', () => {
     expect(ring('listRow')).toBe('small');
     expect(ring('floatingBar')).toBe('regular');
     expect(ring('alert')).toBe('regular');
+  });
+});
+
+describe('uiButton · its label', () => {
+  const LABELLED =
+    '<button type="button" uiButton><ui-label uiIcon="action.add">Добави</ui-label></button>';
+
+  it('is the square glyph box exactly where its label shows the glyph alone', () => {
+    const matrix = renderInEachContext({
+      template: LABELLED,
+      imports: [UiButton, UiLabel],
+    });
+
+    for (const context of matrix.contexts) {
+      const button = matrix.at(context);
+      expect({
+        context,
+        iconOnly: button.hasAttribute('data-icon-only'),
+      }).toEqual({
+        context,
+        iconOnly: LABEL_LOOKS[context].labelStyle === 'iconOnly',
+      });
+    }
+    expect(matrix.at('topBar').hasAttribute('data-icon-only')).toBe(true);
+    expect(matrix.at('content').hasAttribute('data-icon-only')).toBe(false);
+  });
+
+  it('keeps the title as its accessible name where the box shows the glyph alone', () => {
+    const button = renderInEachContext({
+      template: LABELLED,
+      imports: [UiButton, UiLabel],
+      contexts: ['topBar'],
+    }).at('topBar');
+
+    expect(button.hasAttribute('aria-label')).toBe(false);
+    expect(button.textContent?.trim()).toBe('Добави');
+    expect(button.querySelector('[aria-hidden="true"]')?.tagName).toBe(
+      'UI-ICON',
+    );
+  });
+
+  it('follows a style its label names, or one set around it', () => {
+    const named = renderInEachContext({
+      template:
+        '<button type="button" uiButton><ui-label uiIcon="action.add" uiLabelStyle="iconOnly">Добави</ui-label></button>',
+      imports: [UiButton, UiLabel],
+    });
+    const around = renderInEachContext({
+      template: `<div uiLabelStyle="titleAndIcon">${LABELLED}</div>`,
+      imports: [UiButton, UiLabel, UiLabelStyleDirective],
+      select: 'button',
+    });
+    for (const context of UI_CONTEXTS) {
+      expect(named.at(context).hasAttribute('data-icon-only')).toBe(true);
+      expect(around.at(context).hasAttribute('data-icon-only')).toBe(false);
+    }
+  });
+
+  it('is no glyph box without a label, whatever it holds', () => {
+    const matrix = renderInEachContext({
+      template:
+        '<button type="button" uiButton><ui-icon uiName="action.add" /></button>',
+      imports: [UiButton, UiIcon],
+      contexts: ['topBar', 'content'],
+    });
+    expect(matrix.at('topBar').hasAttribute('data-icon-only')).toBe(false);
+    expect(matrix.at('content').hasAttribute('data-icon-only')).toBe(false);
   });
 });

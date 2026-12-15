@@ -123,12 +123,12 @@
         uiButton
         uiButtonStyle="borderedProminent"
         uiControlSize="large"
-        [uiIconOnly]="true"
         [disabled]="cameraState() !== 'ready'"
-        aria-label="Take the photo"
         (click)="camera.shoot()"
       >
-        <ui-icon uiName="media.camera" />
+        <ui-label uiIcon="media.camera" uiLabelStyle="iconOnly"
+          >Take the photo</ui-label
+        >
       </button>
       } } @else { @if (picture(); as src) {
       <ui-async-image

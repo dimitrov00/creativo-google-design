@@ -36,7 +36,7 @@ import {
   UiProgressRing,
   UiTextField,
 } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiSpacer, UiStack, UiToolbar } from '@creativo/ui/layout';
 import {
   UiPageActionBar,
@@ -143,6 +143,7 @@ interface LegalPart {
     UiButton,
     UiFrameDirective,
     UiIcon,
+    UiLabel,
     UiLinkDirective,
     UiOtpField,
     UiPageActionBar,

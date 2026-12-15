@@ -33,7 +33,7 @@ import {
 } from '@creativo/ui/charts';
 import { UiButton } from '@creativo/ui/button';
 import { UiChip, UiSegmentedControl, UiSkeleton } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import {
   UiForegroundStyleDirective,
   UiFrameDirective,
@@ -115,6 +115,7 @@ function homeQueryOf(params: ParamMap): Params {
     UiFrameDirective,
     UiHeatmap,
     UiIcon,
+    UiLabel,
     UiInteractiveDirective,
     UiLineChart,
     UiListGroup,

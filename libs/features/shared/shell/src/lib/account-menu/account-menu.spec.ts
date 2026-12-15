@@ -118,9 +118,9 @@ describe('AccountMenuComponent', () => {
 
     expect(trigger.tagName).toBe('BUTTON');
     expect(trigger.getAttribute('aria-label')).toBeNull();
-    expect(trigger.querySelector('[uivisuallyhidden]')?.textContent).toBe(
-      'Меню',
-    );
+    const title = trigger.querySelector('.ui-label__title');
+    expect(title?.textContent?.trim()).toBe('Меню');
+    expect(title?.hasAttribute('data-visually-hidden')).toBe(true);
     const face = trigger.querySelector('ui-avatar');
     expect(face?.getAttribute('aria-hidden')).toBe('true');
     expect(trigger.getAttribute('aria-expanded')).toBe('false');

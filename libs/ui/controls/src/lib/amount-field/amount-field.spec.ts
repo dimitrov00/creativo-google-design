@@ -9,6 +9,18 @@ import {
   parseAmountFigure,
 } from './amount-field';
 
+/**
+ * A button's accessible name: its `ui-label`'s title, which stays in the
+ * accessibility tree when only the glyph shows — or null when there is no
+ * title or something above it hides it from assistive tech.
+ */
+const nameOf = (el: Element | null | undefined): string | null => {
+  const title = el?.querySelector('.ui-label__title');
+  return title && title.closest('[aria-hidden="true"]') === null
+    ? (title.textContent?.trim() ?? null)
+    : null;
+};
+
 @Component({
   imports: [UiAmountField],
   template: `
@@ -92,8 +104,8 @@ describe('UiAmountField', () => {
     expect(
       host.querySelector('.ui-amount-field__sizer')?.textContent?.trim(),
     ).toBe('0,00');
-    expect(q('tip-field-decrease')?.getAttribute('aria-label')).toBe('Намали');
-    expect(q('tip-field-increase')?.getAttribute('aria-label')).toBe('Увеличи');
+    expect(nameOf(q('tip-field-decrease'))).toBe('Намали');
+    expect(nameOf(q('tip-field-increase'))).toBe('Увеличи');
   });
 
   it('commits what a keypad produces as minor units, springs back from what is not money, and clears when emptied', async () => {

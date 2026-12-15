@@ -86,13 +86,13 @@
       uiButton
       uiButtonStyle="glass"
       uiBackdrop="media"
-      [uiIconOnly]="true"
       class="cr-gallery__lightbox-close"
       data-testid="work-gallery-lightbox-close"
-      [attr.aria-label]="t('landing.nav.close')"
       (click)="closeLightbox()"
     >
-      <ui-icon uiName="sheet.close" />
+      <ui-label uiIcon="sheet.close" uiLabelStyle="iconOnly"
+        >{{ t('landing.nav.close') }}</ui-label
+      >
     </button>
     }
   </ui-sheet>

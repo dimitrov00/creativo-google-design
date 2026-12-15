@@ -86,12 +86,13 @@
   uiButtonStyle="strokedBorder"
   uiMaterial="thin"
   uiControlSize="small"
-  [uiIconOnly]="true"
   class="cr-service-card__info"
-  [attr.aria-label]="uiDetailsLabel()"
   [attr.data-testid]="'service-card-info-' + uiServiceId()"
   (click)="uiDetailsPressed.emit()"
 >
-  <ui-icon uiName="service.details" uiScale="small" />
+  <ui-label uiLabelStyle="iconOnly"
+    ><ui-icon uiLabelIcon uiName="service.details" uiScale="small" />{{
+    uiDetailsLabel() }}</ui-label
+  >
 </button>
 }

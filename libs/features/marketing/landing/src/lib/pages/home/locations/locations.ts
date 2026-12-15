@@ -16,7 +16,12 @@ import {
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { UiButton } from '@creativo/ui/button';
 import { MapLibreLoader, UiModalSheet } from '@creativo/ui/controls';
-import { UI_ICON_OVERRIDES, UiIcon, UiIconRegistry } from '@creativo/ui/icons';
+import {
+  UI_ICON_OVERRIDES,
+  UiIcon,
+  UiIconRegistry,
+  UiLabel,
+} from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiMaterialDirective,
@@ -77,6 +82,7 @@ interface ShopOpeningLine {
     TranslocoDirective,
     UiButton,
     UiIcon,
+    UiLabel,
     UiListGroup,
     UiListRow,
     UiMaterialDirective,

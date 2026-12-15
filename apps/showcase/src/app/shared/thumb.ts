@@ -39,7 +39,7 @@ import {
   UiUnitField,
   UiWeekdayPicker,
 } from '@creativo/ui/controls';
-import { UiIcon, UiLogo } from '@creativo/ui/icons';
+import { UiIcon, UiLabel, UiLogo } from '@creativo/ui/icons';
 import {
   UiDivider,
   UiFlow,
@@ -132,6 +132,7 @@ const FITS: Readonly<Record<string, Fit>> = {
   'date-field': fit(0.75),
   'month-picker': fit(0.3, '21rem'),
   icon: fit(1.5),
+  label: fit(1),
   'async-image': fit(1, '8rem'),
   card: fit(0.78, '12rem'),
   'list-row': fit(0.72, '17rem'),
@@ -229,6 +230,7 @@ export function slugOf(path: string): string {
     UiGauge,
     UiGrid,
     UiIcon,
+    UiLabel,
     UiListGroup,
     UiListRow,
     UiLogo,

@@ -29,10 +29,8 @@
         uiButtonStyle="plain"
         uiTint="neutral"
         uiControlSize="small"
-        [uiIconOnly]="true"
-        aria-label="Scan"
       >
-        <ui-icon uiName="action.scan" />
+        <ui-label uiIcon="action.scan" uiLabelStyle="iconOnly">Scan</ui-label>
       </button>
     </ui-code-field>
   </sc-anatomy>
@@ -185,10 +183,10 @@
             uiButtonStyle="plain"
             uiTint="neutral"
             uiControlSize="small"
-            [uiIconOnly]="true"
-            aria-label="Scan"
           >
-            <ui-icon uiName="action.scan" />
+            <ui-label uiIcon="action.scan" uiLabelStyle="iconOnly"
+              >Scan</ui-label
+            >
           </button>
         </ui-code-field>
       </sc-figure>
@@ -208,11 +206,11 @@
             uiButtonStyle="plain"
             uiTint="neutral"
             uiControlSize="small"
-            [uiIconOnly]="true"
-            aria-label="Clear"
             (click)="cleared.set('')"
           >
-            <ui-icon uiName="field.clear" />
+            <ui-label uiIcon="field.clear" uiLabelStyle="iconOnly"
+              >Clear</ui-label
+            >
           </button>
           }
         </ui-code-field>

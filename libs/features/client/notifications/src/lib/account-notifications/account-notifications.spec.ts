@@ -383,8 +383,16 @@ describe('AccountNotifications — the inbox page', () => {
 
     const back = host.querySelector('[data-testid="notifications-back"]');
     expect(back?.getAttribute('href')).toBe('/account');
-    expect(back?.getAttribute('aria-label')).toBe('Назад');
-    expect(back?.textContent?.trim()).toBe('');
+    // Named by its label's title, kept for a reader but never drawn.
+    const title = back?.querySelector('.ui-label__title');
+    expect(title?.textContent?.trim()).toBe('Назад');
+    expect(title?.hasAttribute('data-visually-hidden')).toBe(true);
+    expect(back?.hasAttribute('data-icon-only')).toBe(true);
+    const drawn = back?.cloneNode(true) as HTMLElement | undefined;
+    drawn
+      ?.querySelectorAll('[data-visually-hidden]')
+      .forEach((hidden) => hidden.remove());
+    expect(drawn?.textContent?.trim()).toBe('');
   });
 
   it('leads back to the Profile tab on a phone, where it is opened from', async () => {

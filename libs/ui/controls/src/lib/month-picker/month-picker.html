@@ -29,12 +29,16 @@
     uiButtonStyle="plain"
     uiTint="neutral"
     uiControlSize="small"
-    [uiIconOnly]="true"
-    [attr.aria-label]="uiPreviousLabel()"
     data-testid="ui-month-prev"
     (click)="page(-1)"
   >
-    <ui-icon uiName="calendar.previous" uiForegroundStyle="accent" />
+    <ui-label uiLabelStyle="iconOnly"
+      ><ui-icon
+        uiLabelIcon
+        uiName="calendar.previous"
+        uiForegroundStyle="accent"
+      />{{ uiPreviousLabel() }}</ui-label
+    >
   </button>
   <button
     type="button"
@@ -42,12 +46,16 @@
     uiButtonStyle="plain"
     uiTint="neutral"
     uiControlSize="small"
-    [uiIconOnly]="true"
-    [attr.aria-label]="uiNextLabel()"
     data-testid="ui-month-next"
     (click)="page(1)"
   >
-    <ui-icon uiName="calendar.next" uiForegroundStyle="accent" />
+    <ui-label uiLabelStyle="iconOnly"
+      ><ui-icon
+        uiLabelIcon
+        uiName="calendar.next"
+        uiForegroundStyle="accent"
+      />{{ uiNextLabel() }}</ui-label
+    >
   </button>
 </ui-stack>
 

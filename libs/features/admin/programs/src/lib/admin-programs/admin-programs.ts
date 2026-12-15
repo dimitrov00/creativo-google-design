@@ -39,7 +39,7 @@ import {
   UiSwitch,
   UiTextField,
 } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiRichTextEditor } from '@creativo/ui/controls/rich-text-editor';
 import { UiStack } from '@creativo/ui/layout';
 import {
@@ -123,6 +123,7 @@ import {
     UiForegroundStyleDirective,
     UiFrameDirective,
     UiIcon,
+    UiLabel,
     UiListGroup,
     UiListRow,
     UiMenu,

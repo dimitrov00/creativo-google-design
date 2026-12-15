@@ -9,7 +9,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { UiButton } from '@creativo/ui/button';
 import { UiAvatar } from '@creativo/ui/controls';
 import type { UiControlSize } from '@creativo/ui/environment';
-import { UiVisuallyHiddenDirective } from '@creativo/ui/modifiers';
+import { UiLabel } from '@creativo/ui/icons';
 import { SessionIdentityService } from '../identity/session-identity.service';
 import { SiteMenuComponent } from '../menu/site-menu';
 
@@ -35,13 +35,7 @@ import { SiteMenuComponent } from '../menu/site-menu';
 @Component({
   selector: 'cr-account-menu',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    SiteMenuComponent,
-    TranslocoDirective,
-    UiAvatar,
-    UiButton,
-    UiVisuallyHiddenDirective,
-  ],
+  imports: [SiteMenuComponent, TranslocoDirective, UiAvatar, UiButton, UiLabel],
   template: `
     <ng-container *transloco="let t">
       <button
@@ -50,20 +44,22 @@ import { SiteMenuComponent } from '../menu/site-menu';
         uiButtonStyle="bordered"
         uiTint="neutral"
         [uiControlSize]="size()"
-        [uiIconOnly]="true"
         class="cr-account-menu__trigger"
         data-testid="account-menu-trigger"
         [attr.aria-expanded]="open()"
         (click)="present()"
       >
-        <span uiVisuallyHidden>{{ t('landing.nav.menu') }}</span>
-        <ui-avatar
-          class="cr-account-menu__face"
-          aria-hidden="true"
-          [uiSrc]="identity.avatarUrl()"
-          [uiName]="identity.displayName()"
-          [uiControlSize]="size()"
-        />
+        <ui-label uiLabelStyle="iconOnly">
+          <ui-avatar
+            uiLabelIcon
+            class="cr-account-menu__face"
+            aria-hidden="true"
+            [uiSrc]="identity.avatarUrl()"
+            [uiName]="identity.displayName()"
+            [uiControlSize]="size()"
+          />
+          {{ t('landing.nav.menu') }}
+        </ui-label>
       </button>
       @if (made()) {
         <cr-site-menu

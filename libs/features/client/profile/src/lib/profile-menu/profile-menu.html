@@ -22,7 +22,7 @@
         [uiInteractive]="true"
         data-testid="profile-menu-complete-profile"
       >
-        <ui-icon uiLeading uiName="account.profile" uiScale="medium" />
+        <ui-icon uiLeading uiName="account.profile" />
         <ui-stack uiSpacing="tight" class="profile-menu__setup">
           <span>{{ t('landing.menu.completeProfile') }}</span>
           <ui-progress-view
@@ -52,7 +52,7 @@
         [uiInteractive]="true"
         [attr.data-testid]="'profile-menu-' + row.id"
       >
-        <ui-icon uiLeading [uiName]="row.glyph" uiScale="medium" />
+        <ui-icon uiLeading [uiName]="row.glyph" />
         {{ t(row.word) }}
       </a>
       }
@@ -70,7 +70,7 @@
       [uiInteractive]="true"
       [attr.data-testid]="'profile-menu-' + book.id"
     >
-      <ui-icon uiLeading [uiName]="book.glyph" uiScale="medium" />
+      <ui-icon uiLeading [uiName]="book.glyph" />
       {{ t(book.word) }}
     </a>
 
@@ -83,7 +83,7 @@
         [uiInteractive]="true"
         [attr.data-testid]="'profile-menu-' + row.id"
       >
-        <ui-icon uiLeading [uiName]="row.glyph" uiScale="medium" />
+        <ui-icon uiLeading [uiName]="row.glyph" />
         {{ t(row.word) }}
         <ng-container ngProjectAs="[uiTrailing]">
           @if (row.id === MENU_ROWS.notifications.id && unread()) {
@@ -111,7 +111,7 @@
         [uiInteractive]="true"
         [attr.data-testid]="'profile-menu-' + row.id"
       >
-        <ui-icon uiLeading [uiName]="row.glyph" uiScale="medium" />
+        <ui-icon uiLeading [uiName]="row.glyph" />
         {{ t(row.word) }}
       </a>
       }
@@ -121,7 +121,7 @@
     <ui-list-group>
       @for (row of rows().anchors; track row.id) {
       <a [href]="row.link" uiListRow uiSize="large" [uiInteractive]="true">
-        <ui-icon uiLeading [uiName]="row.glyph" uiScale="medium" />
+        <ui-icon uiLeading [uiName]="row.glyph" />
         {{ t(row.word) }}
       </a>
       } @for (row of rows().pages; track row.id) {
@@ -131,7 +131,7 @@
         uiSize="large"
         [uiInteractive]="true"
       >
-        <ui-icon uiLeading [uiName]="row.glyph" uiScale="medium" />
+        <ui-icon uiLeading [uiName]="row.glyph" />
         {{ t(row.word) }}
       </a>
       }
@@ -147,7 +147,7 @@
         data-testid="profile-menu-sign-out"
         (click)="signOut()"
       >
-        <ui-icon uiLeading uiName="auth.signOut" uiScale="medium" />
+        <ui-icon uiLeading uiName="auth.signOut" />
         {{ t('landing.menu.signOut') }}
       </button>
     </ui-list-group>

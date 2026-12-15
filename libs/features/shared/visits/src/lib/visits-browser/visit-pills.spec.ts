@@ -4,7 +4,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { UiButton } from '@creativo/ui/button';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiLabel } from '@creativo/ui/icons';
 import { appCatalogue } from '../testing/app-catalogue';
 import { cssAtRest, cssRule } from '../testing/css-rule';
 import { provideVisitsCatalogues } from '../testing/visit-fixtures';
@@ -51,7 +51,7 @@ class Host {
 
 /** The rail with ONE control pinned at its trailing end: the staff page's funnel. */
 @Component({
-  imports: [VisitPills, UiButton, UiIcon],
+  imports: [VisitPills, UiButton, UiLabel],
   template: `
     <lib-visit-pills
       bleed="container"
@@ -66,11 +66,11 @@ class Host {
         uiButtonStyle="bordered"
         uiTint="neutral"
         uiControlSize="small"
-        [uiIconOnly]="true"
-        aria-label="Филтър"
         data-testid="pinned-control"
       >
-        <ui-icon uiName="action.filter" />
+        <ui-label uiIcon="action.filter" uiLabelStyle="iconOnly"
+          >Филтър</ui-label
+        >
       </button>
     </lib-visit-pills>
   `,

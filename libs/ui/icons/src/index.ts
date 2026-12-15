@@ -9,4 +9,7 @@ export {
 export * from './lib/registry/icon-resolver';
 export * from './lib/registry/icon-registry.service';
 export * from './lib/icon/icon';
+export * from './lib/icon/icon.context';
+export * from './lib/label/label';
+export * from './lib/label/label.context';
 export * from './lib/logo/logo';

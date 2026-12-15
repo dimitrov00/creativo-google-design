@@ -229,12 +229,13 @@
       uiButton
       uiButtonStyle="glass"
       uiControlSize="large"
-      [uiIconOnly]="true"
       data-testid="booking-add-guest"
-      [attr.aria-label]="t('booking.party.add')"
       (click)="addGuest()"
     >
-      <ui-icon uiName="party.addGuest" uiScale="medium" />
+      <ui-label uiLabelStyle="iconOnly"
+        ><ui-icon uiLabelIcon uiName="party.addGuest" uiScale="medium" />{{
+        t('booking.party.add') }}</ui-label
+      >
     </button>
     }
 
@@ -244,13 +245,14 @@
         uiButton
         uiButtonStyle="glass"
         uiControlSize="large"
-        [uiIconOnly]="true"
         [disabled]="store.lineCount() === 0"
         data-testid="booking-bag-trigger"
-        [attr.aria-label]="bagLabel()"
         (click)="bagOpen.set(true)"
       >
-        <ui-icon uiName="booking.bag" uiScale="medium" />
+        <ui-label uiLabelStyle="iconOnly"
+          ><ui-icon uiLabelIcon uiName="booking.bag" uiScale="medium" />{{
+          bagLabel() }}</ui-label
+        >
       </button>
       @if (store.lineCount() > 0) {
       <span
@@ -429,15 +431,14 @@
           uiButton
           uiButtonStyle="glass"
           uiRole="destructive"
-          [uiIconOnly]="true"
           class="booking-commit__remove"
           data-testid="booking-remove-line"
-          [attr.aria-label]="
-                t('booking.bag.remove', { service: content.text(details.name) })
-              "
           (click)="removeOpenLine()"
         >
-          <ui-icon uiName="booking.removeLine" />
+          <ui-label uiIcon="booking.removeLine" uiLabelStyle="iconOnly"
+            >{{ t('booking.bag.remove', { service: content.text(details.name) })
+            }}</ui-label
+          >
         </button>
         }
 

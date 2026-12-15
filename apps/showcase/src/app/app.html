@@ -13,15 +13,13 @@
     uiButtonStyle="plain"
     uiTint="neutral"
     uiControlSize="small"
-    [uiIconOnly]="true"
     type="button"
     #menu
     class="sc-shell__menu"
-    aria-label="Open the navigation"
     [attr.aria-expanded]="drawerOpen()"
     (click)="openDrawer()"
   >
-    <ui-icon uiName="view.list" />
+    <ui-label uiIcon="view.list">Open the navigation</ui-label>
   </button>
 
   <a routerLink="/" class="sc-shell__brand" aria-label="Creativo Design System">
@@ -93,23 +91,19 @@
       uiButtonStyle="bordered"
       uiTint="neutral"
       uiControlSize="small"
-      [uiIconOnly]="true"
       type="button"
       data-testid="toggle-theme"
-      [attr.aria-label]="
-        preferences.theme() === 'dark'
-          ? 'Switch to the light theme'
-          : 'Switch to the dark theme'
-      "
       (click)="preferences.toggleTheme()"
     >
-      <ui-icon
-        [uiName]="
+      <ui-label
+        [uiIcon]="
           preferences.theme() === 'dark'
             ? 'prefs.theme.light'
             : 'prefs.theme.dark'
         "
-      />
+        >{{ preferences.theme() === 'dark' ? 'Switch to the light theme' :
+        'Switch to the dark theme' }}</ui-label
+      >
     </button>
   </div>
 </ui-toolbar>

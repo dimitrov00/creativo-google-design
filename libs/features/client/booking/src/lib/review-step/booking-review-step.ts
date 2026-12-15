@@ -53,7 +53,7 @@ import {
   UiModalSheet,
   UiTextField,
 } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
@@ -177,6 +177,7 @@ interface ReviewGroupVm {
     UiDateBadge,
     UiForegroundStyleDirective,
     UiIcon,
+    UiLabel,
     UiListGroup,
     UiListRow,
     UiMap,
