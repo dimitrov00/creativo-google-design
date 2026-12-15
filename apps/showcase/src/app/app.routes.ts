@@ -118,6 +118,13 @@ export const appRoutes: Route[] = [
       ),
   },
   {
+    path: 'foundations/contexts',
+    loadComponent: () =>
+      import('./pages/foundations/contexts/contexts.page').then(
+        (m) => m.ContextsPage,
+      ),
+  },
+  {
     path: 'foundations/motion',
     loadComponent: () =>
       import('./pages/foundations/foundation.page').then(

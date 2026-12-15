@@ -1,0 +1,49 @@
+:host {
+  display: block;
+}
+
+/* The page's mark on the plate, as every foundation page wears its own:
+   ink, large. */
+.contexts__hero {
+  display: grid;
+  place-items: center;
+  min-block-size: 16rem;
+  border-radius: 1.5rem;
+}
+
+/* 6rem on the page's 15px body: the other foundation pages' mark. */
+.contexts__mark {
+  font-size: 6.4em;
+  color: var(--sys-color-foreground);
+}
+
+/* The matrix: one cell per context, as many to a row as the column holds
+   at a phone's width each (three on the reading column, one on a phone),
+   so no cell is ever narrower than the bar it holds. */
+.contexts__matrix,
+.contexts__nested {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr));
+  gap: var(--sys-space-loose) var(--sys-space-regular);
+  align-items: stretch;
+}
+
+/* The compositions are wider: a toolbar with its menu, a card of rows. */
+.contexts__nested {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+}
+
+.contexts__note {
+  margin: 0;
+  font: var(--sys-font-footnote);
+  color: var(--sys-color-secondary-label);
+}
+
+/* A context with no container yet: its stage says so, in the quiet ink
+   words read in (tertiary is for marks, and falls under 4.5:1). */
+.contexts__pending {
+  margin: 0;
+  font: var(--sys-font-footnote);
+  color: var(--sys-color-secondary-label);
+  text-align: center;
+}

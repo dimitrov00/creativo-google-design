@@ -1,0 +1,18 @@
+import type { WordPair } from '@showcase/catalog/sample-words';
+
+/**
+ * Sample words of the Contexts page (`/foundations/contexts`). `[bg, en]`.
+ *
+ * Words the page shares with earlier ones are not said again: «Добави»,
+ * «Отказ», «Още», «Услуги», «Посещения» and «Профил» (`common.words.ts` and
+ * the navigation's), «Добави услуга», «Подстригване», «Брада», «Действия»
+ * and «Основна навигация» (the cards', patterns' and navigation's tables).
+ */
+export const CONTEXTS_WORDS: readonly WordPair[] = [
+  // ── The alert's cell ──────────────────────────────────────────────────
+  ['Покажи', 'Show'],
+  ['Добави услугата?', 'Add the service?'],
+
+  // ── The notice's cell ─────────────────────────────────────────────────
+  ['Още няма услуги.', 'No services yet.'],
+];

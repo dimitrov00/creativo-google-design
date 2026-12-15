@@ -3,7 +3,9 @@ import {
   afterNextRender,
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
+  Directive,
   effect,
   inject,
   input,
@@ -15,6 +17,14 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { UiButton } from '@creativo/ui/button';
+import {
+  provideUiEnvironment,
+  provideUiEnvironmentModifier,
+  uiEnvironment,
+  type UiEnvironment,
+  type UiEnvironmentModifier,
+  type UiEnvironmentSource,
+} from '@creativo/ui/environment';
 import { UiIcon } from '@creativo/ui/icons';
 import {
   UiSheet,
@@ -47,6 +57,15 @@ export type ModalSheetScrollEvent = UiSheetScrollEvent;
  * (`docs/designs/staff-analytics.md`, its «Performance» bullet: the
  * analytics screen, if its open misses the frame budget).
  *
+ * WHERE ITS CONTENT STANDS (docs/designs/contextual-styling.md § 3.5, § 4):
+ * the sheet's body is `content` again, on the sheet's surface, whatever the
+ * sheet was declared inside (a row, a card), and its sections speak at the
+ * `standard` header prominence; it stamps that as `data-ui-provides`. Its
+ * header gives its own slots `topBar`. DI follows the declaration, so what a
+ * consumer projects into `[sheet-leading]` would stand in the body; the slot
+ * marker `UiSheetLeading` (import it beside the sheet) stands it in the
+ * header instead.
+ *
  * @uiPurpose The modal sheet shell: a surface that rises over the page with a
  *   grabber, a collapsing title and a close control, around content the
  *   consumer projects.
@@ -78,7 +97,9 @@ export type ModalSheetScrollEvent = UiSheetScrollEvent;
   // (drag-follow, the shared-inset override) silently matched nothing.
   // All selectors in the stylesheet stay `.modal-sheet`-prefixed.
   encapsulation: ViewEncapsulation.None,
+  providers: [provideUiEnvironment(UiModalSheet)],
   host: {
+    '[attr.data-ui-provides]': 'environment().context',
     // The sheet stamps its own open state — consumers' content-in
     // animations key off `ui-modal-sheet[data-open]`, and state a component
     // owns belongs on its own host, not on each consumer's template
@@ -95,8 +116,25 @@ export type ModalSheetScrollEvent = UiSheetScrollEvent;
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class UiModalSheet {
+export class UiModalSheet implements UiEnvironmentSource {
   private readonly platformId = inject(PLATFORM_ID);
+
+  /** What the sheet gives its body: plain content on the sheet's surface,
+   *  its section headers at the `standard` prominence. */
+  readonly environment = uiEnvironment(() => ({
+    context: 'content',
+    backdrop: 'surface',
+    backgroundProminence: 'standard',
+    headerProminence: 'standard',
+  }));
+
+  private readonly header = viewChild(UiSheetHeader);
+
+  /** What the sheet's header gives its slots, for what a consumer projects
+   *  into one of them (`UiSheetLeading`). */
+  readonly headerEnvironment = computed<Partial<UiEnvironment>>(
+    () => this.header()?.environment() ?? { context: 'topBar' },
+  );
 
   /** The `id` the sheet element carries. */
   readonly sheetId = input.required<string>();
@@ -332,5 +370,28 @@ function isFade(animation: Animation): boolean {
   return (
     'transitionProperty' in animation &&
     (animation as CSSTransition).transitionProperty === 'opacity'
+  );
+}
+
+/**
+ * The modal sheet's leading slot, `[sheet-leading]`: what a consumer
+ * projects there is drawn in the sheet's header, so it stands where the
+ * header's slots stand (`topBar`), not in the sheet's body, which is where
+ * DI would put it (it follows the declaration: docs/designs/contextual-styling.md
+ * § 3.5). Import it beside `UiModalSheet` wherever a template fills the slot.
+ *
+ * @uiPartOf ui-modal-sheet
+ * @uiPurpose Stands what fills the sheet's leading slot (a back button) in the
+ *   header's context rather than the body's.
+ */
+@Directive({
+  // eslint-disable-next-line @angular-eslint/directive-selector -- the slot's own attribute, `<ng-content select="[sheet-leading]">`: the marker matches what consumers already write.
+  selector: '[sheet-leading]',
+  providers: [provideUiEnvironmentModifier(UiSheetLeading)],
+})
+export class UiSheetLeading implements UiEnvironmentModifier {
+  private readonly sheet = inject(UiModalSheet, { optional: true });
+  readonly environmentValues = computed<Partial<UiEnvironment>>(
+    () => this.sheet?.headerEnvironment() ?? {},
   );
 }

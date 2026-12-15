@@ -1,0 +1,93 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { UiButton } from '@creativo/ui/button';
+import { UiTab, UiTabBar } from '@creativo/ui/controls';
+import { UiIcon } from '@creativo/ui/icons';
+import { UiToolbar } from '@creativo/ui/layout';
+import {
+  UiAlert,
+  type UiAlertAction,
+  UiCard,
+  UiListGroup,
+  UiListRow,
+  UiMenu,
+  UiMenuTrigger,
+  UiNotice,
+  UiPageActionBar,
+  UiSectionHeader,
+  UiSheetHeader,
+} from '@creativo/ui/patterns';
+import { placeOf } from '@showcase/catalog/catalog';
+import { SampleLanguage } from '@showcase/catalog/sample-language.service';
+import { ScCode } from '@showcase/shared/code';
+import { ScPage } from '@showcase/shared/page';
+import { ScSection } from '@showcase/shared/section';
+import { ScContextCell } from './context-cell';
+import { ScContextProbe } from './context-probe';
+
+/** The one piece of markup every cell of the matrix holds. */
+const MARKUP = '<button uiButton>Добави</button>';
+
+/** The alert's own answers: it takes them as data and draws them itself. */
+const ALERT_ACTIONS: readonly UiAlertAction[] = [
+  { id: 'cancel', label: 'Отказ', role: 'cancel' },
+  { id: 'add', label: 'Добави', preferred: true },
+];
+
+/**
+ * The Contexts page: one element in every place a design-system container
+ * makes (docs/designs/contextual-styling.md § 7.1). Each cell is a real
+ * container, and under it what the element reads at run time: the context
+ * from the injector and the look it stamps. Nothing under a cell is written
+ * by hand, so the page cannot say what the code does not do.
+ */
+@Component({
+  selector: 'cr-contexts-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    ScCode,
+    ScContextCell,
+    ScContextProbe,
+    ScPage,
+    ScSection,
+    UiAlert,
+    UiButton,
+    UiCard,
+    UiIcon,
+    UiListGroup,
+    UiListRow,
+    UiMenu,
+    UiMenuTrigger,
+    UiNotice,
+    UiPageActionBar,
+    UiSectionHeader,
+    UiSheetHeader,
+    UiTab,
+    UiTabBar,
+    UiToolbar,
+  ],
+  templateUrl: './contexts.page.html',
+  styleUrl: './contexts.page.css',
+})
+export class ContextsPage {
+  /** The page's mark, drawn on the plate as every foundation page draws its own. */
+  protected readonly mark =
+    placeOf('/foundations/contexts')?.entry.icon ?? null;
+
+  private readonly samples = inject(SampleLanguage);
+
+  /** The markup, in the language the samples speak. */
+  protected readonly markup = computed(() => this.samples.inCode(MARKUP));
+
+  protected readonly alertActions = ALERT_ACTIONS;
+
+  /** The menu of the matrix, and the one opened from a top bar. */
+  protected readonly menuOpen = signal(false);
+  protected readonly barMenuOpen = signal(false);
+  protected readonly alertOpen = signal(false);
+}

@@ -29,6 +29,9 @@
   ],
   "references": [
     {
+      "path": "../environment/tsconfig.lib.json"
+    },
+    {
       "path": "../layout/tsconfig.lib.json"
     },
     {

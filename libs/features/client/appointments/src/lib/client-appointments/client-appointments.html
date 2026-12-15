@@ -650,6 +650,7 @@
       @if (cancelCallHref(); as href) {
       <a
         uiButton
+        uiPrimary
         uiButtonStyle="borderedProminent"
         [uiSpread]="true"
         [href]="href"
@@ -660,10 +661,12 @@
       </a>
       }
       <!-- …and the destructive confirm, which can only hear the same
-           refusal again, steps back: disabled, and no longer prominent. -->
+           refusal again, steps back: disabled, no longer prominent, and no
+           longer the bar's primary action. -->
       <button
         type="button"
         uiButton
+        [attr.uiPrimary]="cancelRefusedForGood() ? null : ''"
         [uiButtonStyle]="cancelRefusedForGood() ? 'bordered' : 'borderedProminent'"
         uiRole="destructive"
         [uiSpread]="true"

@@ -272,6 +272,25 @@ export const CATALOG: readonly CatalogGroup[] = [
         summary: 'Glass for chrome, and the shadows that lift a surface.',
       },
       {
+        name: 'Contexts',
+        // The design system's icon vocabulary has no mark of this page's own
+        // yet; it draws the mark of its sibling, the page of the modifiers a
+        // container's environment is set with.
+        icon: 'docs.page.modifiers',
+        path: '/foundations/contexts',
+        elements: [],
+        keywords: [
+          'context',
+          'environment',
+          'container',
+          'contextual styling',
+          'automatic',
+          'toolbar',
+          'menu',
+        ],
+        summary: 'How an element takes its look from where it stands.',
+      },
+      {
         name: 'Motion',
         icon: 'docs.page.motion',
         path: '/foundations/motion',

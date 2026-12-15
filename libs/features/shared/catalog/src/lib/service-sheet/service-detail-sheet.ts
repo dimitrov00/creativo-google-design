@@ -16,7 +16,11 @@ import type { Service } from '@core/entities';
 import type { DurationMinutes, MinuteCount } from '@core/primitives';
 import { CatalogPricingSystem } from '@core/systems';
 import { UiBadge, UiButton } from '@creativo/ui/button';
-import { UiAvatar, UiDetailSheet } from '@creativo/ui/controls';
+import {
+  UiAvatar,
+  UiDetailSheet,
+  UiDetailSheetActions,
+} from '@creativo/ui/controls';
 import { UiIcon, type UiIconName } from '@creativo/ui/icons';
 import { UiGrid, UiSpacer, UiStack } from '@creativo/ui/layout';
 import {
@@ -78,6 +82,7 @@ interface PerformerVm {
     UiButton,
     UiCard,
     UiDetailSheet,
+    UiDetailSheetActions,
     UiGrid,
     UiIcon,
     UiListGroup,

@@ -413,6 +413,42 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     ],
   },
   {
+    name: 'sheet-actions',
+    names: ['sheet-actions'],
+    selector: '[sheet-actions]',
+    library: 'controls',
+    className: 'UiDetailSheetActions',
+    file: 'libs/ui/controls/src/lib/detail-sheet/detail-sheet.ts',
+    purpose:
+      "Stands what fills the sheet's actions slot in the docked bar's context rather than the body's.",
+    swiftUI: '',
+    aliases: [],
+    notThis: '',
+    partOf: 'ui-detail-sheet',
+    api: [],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [],
+  },
+  {
+    name: 'sheet-leading',
+    names: ['sheet-leading'],
+    selector: '[sheet-leading]',
+    library: 'controls',
+    className: 'UiSheetLeading',
+    file: 'libs/ui/controls/src/lib/modal-sheet/modal-sheet.ts',
+    purpose:
+      "Stands what fills the sheet's leading slot (a back button) in the header's context rather than the body's.",
+    swiftUI: '',
+    aliases: [],
+    notThis: '',
+    partOf: 'ui-modal-sheet',
+    api: [],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [],
+  },
+  {
     name: 'ui-ambient-video',
     names: ['ui-ambient-video'],
     selector: 'ui-ambient-video',
@@ -1048,7 +1084,14 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       },
     ],
     cssVars: [],
-    hostAttrs: [],
+    hostAttrs: [
+      {
+        name: 'data-ui-provides',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'ui-choice-tiles',
@@ -2060,11 +2103,18 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       },
       {
         select: '[sheet-actions]',
-        doc: '',
+        doc: "Stands what fills the sheet's actions slot in the docked bar's context rather than the body's.",
       },
     ],
     cssVars: [],
-    hostAttrs: [],
+    hostAttrs: [
+      {
+        name: 'data-ui-provides',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'ui-map',
@@ -2453,6 +2503,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     ],
     cssVars: [],
     hostAttrs: [
+      {
+        name: 'data-ui-provides',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
       {
         name: 'data-open',
         values: '',
@@ -4446,6 +4502,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     cssVars: [],
     hostAttrs: [
       {
+        name: 'data-ui-provides',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
         name: 'data-empty',
         values: '',
         inputs: [],
@@ -5139,6 +5201,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     cssVars: [],
     hostAttrs: [
       {
+        name: 'data-ui-provides',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
         name: 'data-sticky',
         values: '',
         inputs: ['uiSticky'],
@@ -5283,6 +5351,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     slots: [],
     cssVars: [],
     hostAttrs: [
+      {
+        name: 'data-ui-provides',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
       {
         name: 'data-presented',
         values: '',
@@ -5551,6 +5625,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     ],
     cssVars: [],
     hostAttrs: [
+      {
+        name: 'data-ui-provides',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
       {
         name: 'data-padding',
         values:
@@ -6314,7 +6394,14 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       },
     ],
     cssVars: [],
-    hostAttrs: [],
+    hostAttrs: [
+      {
+        name: 'data-ui-provides',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'ui-list-row',
@@ -6436,6 +6523,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     ],
     cssVars: [],
     hostAttrs: [
+      {
+        name: 'data-ui-provides',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
       {
         name: 'data-size',
         values: "'regular' | 'large'",
@@ -6883,6 +6976,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     ],
     hostAttrs: [
       {
+        name: 'data-ui-provides',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
         name: 'data-open',
         values: '',
         inputs: ['uiPresented'],
@@ -7121,6 +7220,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     cssVars: [],
     hostAttrs: [
       {
+        name: 'data-ui-provides',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
         name: 'data-tone',
         values: "'neutral' | 'accent' | 'warning' | 'destructive'",
         inputs: ['uiTone'],
@@ -7229,6 +7334,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     ],
     cssVars: [],
     hostAttrs: [
+      {
+        name: 'data-ui-provides',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
       {
         name: 'data-layout',
         values: "'stacked'",
@@ -7860,6 +7971,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     ],
     hostAttrs: [
       {
+        name: 'data-ui-provides',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
         name: 'data-alignment',
         values: "'leading' | 'center'",
         inputs: ['uiAlignment'],
@@ -7959,6 +8076,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     ],
     hostAttrs: [
       {
+        name: 'data-ui-provides',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
         name: 'data-visible',
         values: '',
         inputs: ['uiVisible'],
@@ -8030,6 +8153,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     ],
     cssVars: [],
     hostAttrs: [
+      {
+        name: 'data-ui-provides',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
       {
         name: 'data-collapsed',
         values: '',

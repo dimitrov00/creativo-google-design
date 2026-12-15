@@ -632,10 +632,12 @@ Import from `@creativo/ui/controls`.
 | `nav[uiTabBar]`                             | The app's top-level destinations on a phone: a floating glass capsule of tabs, each a glyph over a word, the current one raised.                        | `TabView` with `.tabItem { Label(…) }`; `.badge(_:)` for a count      | Switching views inside one page is `ui-segmented-control`; a page's own bottom buttons are `ui-page-action-bar`.                                                                                                                                                                                                      |
 | `input[uiTextField], textarea[uiTextField]` | The text field: the look and sizes of a native input or textarea for free text.                                                                         | `TextField` and `TextEditor`                                          | A search is `ui-search-field`, a figure with a unit `ui-unit-field`, a code `ui-code-field`, a phone number `ui-phone-field`.                                                                                                                                                                                         |
 
-| Part                           | Belongs to       | What it is for                                                                                   |
-| ------------------------------ | ---------------- | ------------------------------------------------------------------------------------------------ |
-| `ng-template[uiChoiceLeading]` | `ui-choice-menu` | The consumer's own leading content (a portrait, a glyph) for each option row of the menu.        |
-| `a[uiTab], button[uiTab]`      | `uiTabBar`       | One destination of the tab bar: a link (or a button) with a glyph, a word and an optional count. |
+| Part                           | Belongs to        | What it is for                                                                                             |
+| ------------------------------ | ----------------- | ---------------------------------------------------------------------------------------------------------- |
+| `[sheet-actions]`              | `ui-detail-sheet` | Stands what fills the sheet's actions slot in the docked bar's context rather than the body's.             |
+| `[sheet-leading]`              | `ui-modal-sheet`  | Stands what fills the sheet's leading slot (a back button) in the header's context rather than the body's. |
+| `ng-template[uiChoiceLeading]` | `ui-choice-menu`  | The consumer's own leading content (a portrait, a glyph) for each option row of the menu.                  |
+| `a[uiTab], button[uiTab]`      | `uiTabBar`        | One destination of the tab bar: a link (or a button) with a glyph, a word and an optional count.           |
 
 ## layout
 

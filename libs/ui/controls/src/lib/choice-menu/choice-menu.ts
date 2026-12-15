@@ -19,6 +19,12 @@ import {
   untracked,
 } from '@angular/core';
 import {
+  createUiEnvironmentInjector,
+  provideUiEnvironment,
+  uiEnvironment,
+  type UiEnvironmentSource,
+} from '@creativo/ui/environment';
+import {
   UiListGroup,
   UiListRow,
   UiMenu,
@@ -145,6 +151,14 @@ export class UiChoiceLeading {
  * content after the options (a second group holding an action) projects
  * into the default slot.
  *
+ * WHERE ITS CONTENT STANDS (docs/designs/contextual-styling.md § 3.5, § 4):
+ * what the consumer writes inside it lands on the menu's surface, so the
+ * picker gives it `menu` itself, as its menu does (stamped as
+ * `data-ui-provides`); the trigger re-provides the context the picker stands
+ * in (`uiMenuTrigger`). The consumer's `uiChoiceLeading` template is drawn
+ * in a row's leading slot, so it is handed the row's environment, as the
+ * picker's own portrait and glyph there read it.
+ *
  * `uiPresented` is a model: the consumer opens it from the trigger's click
  * and may close it when another popover opens; a pick closes it here.
  *
@@ -210,6 +224,7 @@ export class UiChoiceLeading {
                 [uiChecked]="option.checked ?? false"
                 [disabled]="option.disabled ?? false"
                 [attr.data-testid]="option.testId ?? null"
+                #row
                 (click)="toggle(page, option)"
               >
                 <!-- The leading rail is STATIC per branch — a slot that only
@@ -220,7 +235,8 @@ export class UiChoiceLeading {
                     <ng-container
                       *ngTemplateOutlet="
                         slot.template;
-                        context: { $implicit: option }
+                        context: { $implicit: option };
+                        injector: leadingInjector(row)
                       "
                     />
                   </span>
@@ -282,6 +298,7 @@ export class UiChoiceLeading {
                   [attr.data-choice-open]="option.id"
                   aria-haspopup="menu"
                   [attr.data-testid]="option.testId ?? null"
+                  #row
                   (click)="openPage(option)"
                 >
                   <!-- The leading rail is STATIC per branch — a slot that only
@@ -292,7 +309,8 @@ export class UiChoiceLeading {
                       <ng-container
                         *ngTemplateOutlet="
                           slot.template;
-                          context: { $implicit: option }
+                          context: { $implicit: option };
+                          injector: leadingInjector(row)
                         "
                       />
                     </span>
@@ -335,6 +353,7 @@ export class UiChoiceLeading {
                   [uiSelected]="isSelected(option)"
                   [disabled]="option.disabled ?? false"
                   [attr.data-testid]="option.testId ?? null"
+                  #row
                   (click)="pick(option)"
                 >
                   <!-- The leading rail is STATIC per branch — a slot that only
@@ -345,7 +364,8 @@ export class UiChoiceLeading {
                       <ng-container
                         *ngTemplateOutlet="
                           slot.template;
-                          context: { $implicit: option }
+                          context: { $implicit: option };
+                          injector: leadingInjector(row)
                         "
                       />
                     </span>
@@ -412,9 +432,13 @@ export class UiChoiceLeading {
   // Unscoped, like every DS composition: `.ui-*` is the styling contract,
   // and the menu's own stylesheet already lays a picker run out.
   encapsulation: ViewEncapsulation.None,
-  host: { class: 'ui-choice-menu' },
+  providers: [provideUiEnvironment(UiChoiceMenu)],
+  host: {
+    class: 'ui-choice-menu',
+    '[attr.data-ui-provides]': 'environment().context',
+  },
 })
-export class UiChoiceMenu {
+export class UiChoiceMenu implements UiEnvironmentSource {
   readonly uiOptions = input.required<readonly UiChoiceOption[]>();
   readonly uiSelectedId = input<string | null>(null);
   /** The menu's accessible name — what the choice is OF. */
@@ -458,6 +482,26 @@ export class UiChoiceMenu {
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
+
+  /** What the consumer's content stands in: the menu's surface. */
+  readonly environment = uiEnvironment(() => ({
+    context: 'menu',
+    backdrop: 'material',
+    backgroundProminence: 'standard',
+  }));
+
+  /** One injector per row for the consumer's leading template: the row's
+   *  environment, not the picker's. */
+  private readonly leadingInjectors = new WeakMap<UiListRow, Injector>();
+
+  protected leadingInjector(row: UiListRow): Injector {
+    let injector = this.leadingInjectors.get(row);
+    if (injector === undefined) {
+      injector = createUiEnvironmentInjector(row.environment, this.injector);
+      this.leadingInjectors.set(row, injector);
+    }
+    return injector;
+  }
 
   constructor() {
     // A menu always opens on its top level.

@@ -368,12 +368,13 @@
          matches `[sheet-actions]` against its own content children. Without
          the wrapper neither the host's node nor the fallback ever reaches
          the docked bar. Same shape as the media slot above. -->
-    <ng-container ngProjectAs="[sheet-actions]">
+    <ng-container sheet-actions ngProjectAs="[sheet-actions]">
       <ng-content select="[sheet-actions]">
         <a
           routerLink="/auth"
           [queryParams]="{ redirect: '/book' }"
           uiButton
+          uiPrimary
           uiButtonStyle="borderedProminent"
           uiButtonBorderShape="capsule"
           [uiSpread]="true"

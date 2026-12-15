@@ -9,6 +9,11 @@ import {
 import { UiIcon, type UiIconName } from '@creativo/ui/icons';
 import { UiMaterialDirective } from '@creativo/ui/modifiers';
 import { UiBadge } from '@creativo/ui/button';
+import {
+  provideUiEnvironment,
+  uiEnvironment,
+  type UiEnvironmentSource,
+} from '@creativo/ui/environment';
 
 /**
  * One destination of a `ui-tab-bar`: its glyph over its word, a count on
@@ -110,15 +115,26 @@ export class UiTab {
   encapsulation: ViewEncapsulation.None,
   // The one glass recipe, at its regular thickness.
   hostDirectives: [UiMaterialDirective],
+  providers: [provideUiEnvironment(UiTabBar)],
   host: {
     class: 'ui-tab-bar',
+    '[attr.data-ui-provides]': 'environment().context',
     '[attr.data-empty]': "selectedIndex() < 0 ? '' : null",
     '[style.--ui-tab-bar-count]': 'tabs().length',
     '[style.--ui-tab-bar-index]': 'thumbIndex()',
   },
 })
-export class UiTabBar {
+export class UiTabBar implements UiEnvironmentSource {
   protected readonly tabs = contentChildren(UiTab);
+
+  /** What the bar gives its tabs (stamped as `data-ui-provides`): the tab
+   *  bar, on its glass. It resets the styles a caller set above it
+   *  (`UI_CONTEXT_RESETS_STYLES`): a tab bar draws its tabs its own way. */
+  readonly environment = uiEnvironment(() => ({
+    context: 'tabBar',
+    backdrop: 'material',
+    backgroundProminence: 'standard',
+  }));
 
   /** The current tab's slot, `-1` for none. */
   protected readonly selectedIndex = computed(() =>

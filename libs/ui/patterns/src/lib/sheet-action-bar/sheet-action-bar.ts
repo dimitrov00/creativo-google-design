@@ -2,8 +2,15 @@ import {
   ChangeDetectionStrategy,
   Component,
   ViewEncapsulation,
+  computed,
   input,
 } from '@angular/core';
+import {
+  provideUiEnvironment,
+  uiEnvironment,
+  type UiEnvironmentSource,
+} from '@creativo/ui/environment';
+import { uiControlBackdrop } from '../floating-chrome/control-backdrop';
 
 /**
  * Sheet action bar — the bottom action row docked to a sheet's bottom
@@ -17,17 +24,25 @@ import {
  *
  * ### Slot contract (content-driven, order-based)
  * Project plain controls — no wrapper elements:
- * - **Primary → trailing (thumb side).** The child that reads as the
- *   sheet's primary CTA docks to the trailing edge. Detection, in order of
- *   preference: the `uiSpread` sheet-CTA geometry (`data-spread`), the
- *   prominent button variant (`data-variant="prominent"`), or an explicit
- *   `uiPrimary` marker attribute for non-button/non-DS primaries. A
+ * - **Primary → trailing (thumb side).** The caller marks the one primary
+ *   `uiPrimary` (≙ `.primaryAction`; meaning stays with the caller,
+ *   docs/designs/contextual-styling.md § 4) and it docks to the trailing
+ *   edge. Until every button takes its look from the bar (contextual
+ *   styling, Phase 3) the bar still also docks a child by its look: the
+ *   `uiSpread` sheet-CTA geometry (`data-spread`) or the prominent
+ *   variant. A
  *   `uiSpread` primary additionally flexes into all leftover row space,
  *   so its trailing edge always lands on the bar's trailing gutter — a
  *   lone CTA becomes the full-width booking row.
  * - **Everything else → leading.** Secondary actions cluster on the
  *   leading side in projection order and hold their intrinsic box; the
  *   primary is the flexible/ellipsizing one.
+ *
+ * ### Where its content stands
+ * The bar gives its controls `floatingBar` (stamped as `data-ui-provides`)
+ * and, from the same signal, the frosted `--ui-control-backdrop` its
+ * translucent controls read (modifiers.css, «Floating chrome»): content
+ * scrolls under it. What is behind them is inherited: the bar is chromeless.
  *
  * Owns the skeleton, full-width positioning, safe-area anchoring and
  * the reveal transition; consumers keep only per-control extras local.
@@ -97,8 +112,11 @@ export type UiSheetActionBarAnchor = 'overlay' | 'scroll';
   // own HOST element under emulated encapsulation (see avatar.ts) — and
   // global `.ui-*` classes are this system's actual styling contract (§3.1).
   encapsulation: ViewEncapsulation.None,
+  providers: [provideUiEnvironment(UiSheetActionBar)],
   host: {
     class: 'ui-sheet-action-bar',
+    '[attr.data-ui-provides]': 'environment().context',
+    '[style.--ui-control-backdrop]': 'controlBackdrop()',
     '[attr.data-visible]': "uiVisible() ? '' : null",
     // Out of the tab order and out of a reader's path while hidden — the
     // stylesheet's opacity and pointer-events take neither.
@@ -106,9 +124,17 @@ export type UiSheetActionBarAnchor = 'overlay' | 'scroll';
     '[attr.data-anchor]': "uiAnchor() === 'overlay' ? null : uiAnchor()",
   },
 })
-export class UiSheetActionBar {
+export class UiSheetActionBar implements UiEnvironmentSource {
   /** Whether the bar shows. Hidden, it is `inert`: its controls take no focus and are not read. */
   readonly uiVisible = input(false);
   /** Where the bar finds its bottom edge: `overlay` on the sheet's surface, outside the scrolling body; `scroll` as the last child of the scrolling body, pinned with sticky. */
   readonly uiAnchor = input<UiSheetActionBarAnchor>('overlay');
+
+  /** What the bar gives its controls: the floating bar, over what is behind the sheet. */
+  readonly environment = uiEnvironment(() => ({ context: 'floatingBar' }));
+
+  /** The CSS channel, from the same signal. */
+  protected readonly controlBackdrop = computed(() =>
+    uiControlBackdrop(this.environment()),
+  );
 }

@@ -6,9 +6,16 @@ import {
   ViewEncapsulation,
   afterNextRender,
   booleanAttribute,
+  computed,
   inject,
   input,
 } from '@angular/core';
+import {
+  provideUiEnvironment,
+  uiEnvironment,
+  type UiEnvironmentSource,
+} from '@creativo/ui/environment';
+import { uiControlBackdrop } from '../floating-chrome/control-backdrop';
 
 /**
  * How the bar finds its bottom edge. `page` sticks to a scrolling column;
@@ -50,9 +57,12 @@ export type UiPageActionBarAnchor = 'page' | 'pane';
  *
  * ### Slot contract (identical to ui-sheet-action-bar)
  * Project plain controls — no wrapper elements:
- * - **Primary → trailing.** Detected by the `uiSpread` geometry
- *   (`data-spread`), the prominent variant, or an explicit `uiPrimary`
- *   marker. The primary hugs its intrinsic width and docks to the trailing
+ * - **Primary → trailing.** The caller marks the one primary `uiPrimary`
+ *   (≙ `.primaryAction`; meaning stays with the caller,
+ *   docs/designs/contextual-styling.md § 4). Until every button takes its
+ *   look from the bar (contextual styling, Phase 3) the bar still also
+ *   docks a child by its look: the `uiSpread` geometry (`data-spread`) or
+ *   the prominent variant. The primary hugs its intrinsic width and docks to the trailing
  *   (thumb-side) edge at EVERY viewport — SwiftUI bottom-bar trailing
  *   placement; no full-width spread (owner ruling 2026-07-25).
  * - **Everything else → leading**, intrinsic box, projection order.
@@ -60,6 +70,12 @@ export type UiPageActionBarAnchor = 'page' | 'pane';
  *   row's free space between the leading controls and the primary — iOS 26
  *   Mail's bottom bar, whose search field sits between the filter and
  *   compose. It may shrink to nothing before a control does.
+ *
+ * ### Where its content stands
+ * The bar gives its controls `floatingBar` (stamped as `data-ui-provides`)
+ * and, from the same signal, the frosted `--ui-control-backdrop` its
+ * translucent controls read (modifiers.css, «Floating chrome»): content
+ * scrolls under it. What is behind them is inherited: the bar is chromeless.
  *
  * Chrome: NONE — no material, no fill, no hairline (the sheet-action-bar's
  * chromeless philosophy, adopted here 2026-07-25). The projected controls
@@ -105,18 +121,29 @@ export type UiPageActionBarAnchor = 'page' | 'pane';
   // own HOST element under emulated encapsulation (see avatar.ts) — and
   // global `.ui-*` classes are this system's actual styling contract (§3.1).
   encapsulation: ViewEncapsulation.None,
+  providers: [provideUiEnvironment(UiPageActionBar)],
   host: {
     class: 'ui-page-action-bar',
+    '[attr.data-ui-provides]': 'environment().context',
+    '[style.--ui-control-backdrop]': 'controlBackdrop()',
     '[attr.data-layout]': "uiStacked() ? 'stacked' : null",
     '[attr.data-anchor]': 'uiAnchor()',
     '[attr.data-avoids-keyboard]': "uiAvoidsKeyboard() ? '' : null",
   },
 })
-export class UiPageActionBar {
+export class UiPageActionBar implements UiEnvironmentSource {
   readonly uiStacked = input(false);
   readonly uiAnchor = input<UiPageActionBarAnchor>('page');
   /** Ride the on-screen keyboard — a bar that holds a field. */
   readonly uiAvoidsKeyboard = input(false, { transform: booleanAttribute });
+
+  /** What the bar gives its controls: the floating bar, over what is behind the page. */
+  readonly environment = uiEnvironment(() => ({ context: 'floatingBar' }));
+
+  /** The CSS channel, from the same signal. */
+  protected readonly controlBackdrop = computed(() =>
+    uiControlBackdrop(this.environment()),
+  );
 
   constructor() {
     const host = inject<ElementRef<HTMLElement>>(ElementRef);

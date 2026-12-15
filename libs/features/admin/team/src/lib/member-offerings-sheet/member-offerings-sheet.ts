@@ -19,6 +19,7 @@ import { CatalogContentService } from '@creativo/features/shared/catalog';
 import { UiButton } from '@creativo/ui/button';
 import {
   UiModalSheet,
+  UiSheetLeading,
   UiSwitch,
   UiUnitField,
   parseAmountFigure,
@@ -67,6 +68,7 @@ import { TeamWording } from '../team-wording.service';
     UiListGroup,
     UiListRow,
     UiModalSheet,
+    UiSheetLeading,
     UiNotice,
     UiSectionHeader,
     UiSheetActionBar,

@@ -1,14 +1,24 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  Directive,
   ViewEncapsulation,
   afterNextRender,
   computed,
+  inject,
   input,
   output,
   signal,
   viewChild,
 } from '@angular/core';
+import {
+  provideUiEnvironment,
+  provideUiEnvironmentModifier,
+  uiEnvironment,
+  type UiEnvironment,
+  type UiEnvironmentModifier,
+  type UiEnvironmentSource,
+} from '@creativo/ui/environment';
 import { UiSheetActionBar } from '@creativo/ui/patterns';
 import { UiStack } from '@creativo/ui/layout';
 import { UiTextDirective } from '@creativo/ui/modifiers';
@@ -56,6 +66,14 @@ import { UiModalSheet } from '../modal-sheet/modal-sheet';
  *   </ui-detail-sheet>
  * }
  * ```
+ *
+ * WHERE ITS CONTENT STANDS (docs/designs/contextual-styling.md § 3.5, § 4):
+ * what a consumer projects is declared under this element, so this element
+ * gives it the sheet's body, `content` on the sheet's surface (stamped as
+ * `data-ui-provides`). The actions are drawn in the docked bar, which DI
+ * cannot see from the consumer's side; the slot marker
+ * `UiDetailSheetActions` (import it beside the sheet) stands them in the
+ * bar's `floatingBar` instead.
  *
  * @uiPurpose The ready-made sheet for reading about one thing and acting on
  *   it: large title, summary, media, sections and a docked action bar.
@@ -126,9 +144,31 @@ import { UiModalSheet } from '../modal-sheet/modal-sheet';
   // own HOST element under emulated encapsulation (see avatar.ts) — and
   // global `.ui-*` classes are this system's actual styling contract (§3.1).
   encapsulation: ViewEncapsulation.None,
-  host: { class: 'ui-detail-sheet' },
+  providers: [provideUiEnvironment(UiDetailSheet)],
+  host: {
+    class: 'ui-detail-sheet',
+    '[attr.data-ui-provides]': 'environment().context',
+  },
 })
-export class UiDetailSheet {
+export class UiDetailSheet implements UiEnvironmentSource {
+  /** What the sheet gives what a consumer projects into its body: plain
+   *  content on the sheet's surface, its section headers at the `standard`
+   *  prominence (as `ui-modal-sheet` gives its own). */
+  readonly environment = uiEnvironment(() => ({
+    context: 'content',
+    backdrop: 'surface',
+    backgroundProminence: 'standard',
+    headerProminence: 'standard',
+  }));
+
+  private readonly actionBar = viewChild(UiSheetActionBar);
+
+  /** What the docked bar gives its controls, for what a consumer projects
+   *  as `[sheet-actions]` (`UiDetailSheetActions`). */
+  readonly actionsEnvironment = computed<Partial<UiEnvironment>>(
+    () => this.actionBar()?.environment() ?? { context: 'floatingBar' },
+  );
+
   readonly uiSheetId = input.required<string>();
   readonly uiTitle = input.required<string>();
   readonly uiDescription = input<string | undefined>(undefined);
@@ -171,4 +211,30 @@ export class UiDetailSheet {
     this.sheetClosing.set(false);
     this.uiClosed.emit();
   }
+}
+
+/**
+ * The detail sheet's actions slot, `[sheet-actions]`: what a consumer
+ * projects there is drawn in the docked action bar, so it stands where the
+ * bar's controls stand (`floatingBar`), not in the sheet's body, which is
+ * where DI would put it (it follows the declaration:
+ * docs/designs/contextual-styling.md § 3.5). Import it beside
+ * `UiDetailSheet` wherever a template fills the slot — a composite that
+ * passes the slot on (`ngProjectAs`) as well as its host, which cannot reach
+ * the sheet through DI and stands in a floating bar all the same.
+ *
+ * @uiPartOf ui-detail-sheet
+ * @uiPurpose Stands what fills the sheet's actions slot in the docked bar's
+ *   context rather than the body's.
+ */
+@Directive({
+  // eslint-disable-next-line @angular-eslint/directive-selector -- the slot's own attribute, `<ng-content select="[sheet-actions]">`: the marker matches what consumers already write.
+  selector: '[sheet-actions]',
+  providers: [provideUiEnvironmentModifier(UiDetailSheetActions)],
+})
+export class UiDetailSheetActions implements UiEnvironmentModifier {
+  private readonly sheet = inject(UiDetailSheet, { optional: true });
+  readonly environmentValues = computed<Partial<UiEnvironment>>(
+    () => this.sheet?.actionsEnvironment() ?? { context: 'floatingBar' },
+  );
 }

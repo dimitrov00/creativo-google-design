@@ -1,6 +1,10 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { UiBadge, UiButton } from '@creativo/ui/button';
-import { UiAsyncImage, UiDetailSheet } from '@creativo/ui/controls';
+import {
+  UiAsyncImage,
+  UiDetailSheet,
+  UiDetailSheetActions,
+} from '@creativo/ui/controls';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import { UiTextDirective } from '@creativo/ui/modifiers';
@@ -67,6 +71,7 @@ const FULL_CARE: SampleService = {
     UiBadge,
     UiButton,
     UiDetailSheet,
+    UiDetailSheetActions,
     UiIcon,
     UiListGroup,
     UiListRow,
