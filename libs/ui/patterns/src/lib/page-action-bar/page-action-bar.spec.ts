@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UiPageActionBar } from './page-action-bar';
@@ -6,11 +8,7 @@ import { UiPageActionBar } from './page-action-bar';
   imports: [UiPageActionBar],
   template: `<ui-page-action-bar data-testid="bar">
     <button type="button" data-testid="secondary">Skip</button>
-    <button
-      type="button"
-      data-testid="primary"
-      data-button-style="borderedProminent"
-    >
+    <button type="button" data-testid="primary" data-primary-action>
       Continue
     </button>
   </ui-page-action-bar>`,
@@ -39,16 +37,29 @@ describe('UiPageActionBar', () => {
     ).toContain('Continue');
   });
 
-  it('keeps projection order — CSS docks the prominent primary trailing', () => {
+  it('keeps projection order — CSS docks the marked primary trailing', () => {
     // Leading/trailing composition is a CSS contract (margin-inline-start:
     // auto on the primary selector, shared with ui-sheet-action-bar); the
     // spec pins the contract's INPUT: order + the primary marker.
     const buttons = bar().querySelectorAll('button');
     expect(buttons).toHaveLength(2);
     expect(buttons[0]?.getAttribute('data-testid')).toBe('secondary');
-    expect(buttons[1]?.getAttribute('data-button-style')).toBe(
-      'borderedProminent',
+    expect(buttons[1]?.hasAttribute('data-primary-action')).toBe(true);
+  });
+
+  it('docks the primary by its marker alone, never by how it looks', () => {
+    // A look is the context's to choose (contextual styling, Phase 3), so
+    // the bar cannot find its primary by a prominent style or a spread.
+    const css = readFileSync(resolve(__dirname, 'page-action-bar.css'), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ');
+    expect(css).toContain(
+      '.ui-page-action-bar > :is([uiprimaryaction], [data-primary-action]) {',
     );
+    expect(css).toContain(
+      '.ui-page-action-bar > :not([uiprimaryaction], [data-primary-action]) {',
+    );
+    expect(css).not.toMatch(/data-button-style|data-spread|\[uispread\]/);
   });
 
   it('stays fully visible to assistive tech — pages never hide their bar', () => {

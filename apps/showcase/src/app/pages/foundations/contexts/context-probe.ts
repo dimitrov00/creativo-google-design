@@ -21,6 +21,8 @@ const LOOK: readonly (readonly [attribute: string, flag: string | null])[] = [
   ['data-control-size', null],
   ['data-icon-only', 'icon-only'],
   ['data-role', null],
+  ['data-primary-action', 'primary action'],
+  ['data-on-media', 'on media'],
 ];
 
 const LOOK_ATTRIBUTES = LOOK.map(([attribute]) => attribute);
@@ -41,7 +43,7 @@ const same = (a: readonly string[], b: readonly string[]): boolean =>
 /**
  * A showcase-only probe on an element of the Contexts page: it asks DI where
  * its element stands (`injectUiEnvironment`, the call every element will
- * make) and reads the look the element stamps today off its own `data-*`
+ * make) and reads the look the element resolved there off its own `data-*`
  * attributes. Nothing on the page is written by hand: `sc-context-cell`
  * prints what its probes read.
  *

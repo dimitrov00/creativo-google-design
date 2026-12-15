@@ -29,6 +29,7 @@ import {
   type UiEnvironmentSource,
 } from './environment';
 import {
+  UiBackdropDirective,
   UiButtonStyleDirective,
   UiControlSizeDirective,
   UiLabelStyleDirective,
@@ -262,6 +263,33 @@ describe('the environment', () => {
         controlSize: 'small',
         context: 'content',
       });
+    });
+
+    it('`uiBackdrop` says what stands behind, on the element and everything inside it', () => {
+      // Rendered without the context stage, whose own `uiBackdrop` input
+      // would take the attribute too.
+      const host = Component({
+        selector: 'ui-test-backdrop',
+        template: `
+          <section uiBackdrop="media">
+            <ui-probe id="inside" />
+            <div uiBackdrop="surface"><ui-probe id="nearer" /></div>
+          </section>
+          <ui-probe id="self" uiBackdrop="media" />
+          <section [uiBackdrop]="undefined"><ui-probe id="unset" /></section>`,
+        imports: [UiProbe, UiBackdropDirective],
+      })(class {});
+      const fixture = TestBed.createComponent<unknown>(host);
+      fixture.detectChanges();
+      expect(read(fixture, '#inside')).toMatchObject({
+        backdrop: 'media',
+        context: 'content',
+      });
+      expect(read(fixture, '#nearer').backdrop).toBe('surface');
+      expect(read(fixture, '#self').backdrop).toBe('media');
+      expect(read(fixture, '#unset').backdrop).toBe(
+        UI_DEFAULT_ENVIRONMENT.backdrop,
+      );
     });
 
     it('follows a signal: a changed input re-resolves the subtree', async () => {

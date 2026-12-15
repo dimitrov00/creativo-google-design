@@ -68,7 +68,7 @@ export type UiSectionHeaderEyebrowTone = 'accent' | 'secondary';
  * ```html
  * <ui-section-header uiHeaderProminence="increased">
  *   <h3 uiTitle>Посещения</h3>
- *   <button uiSectionAction uiButton uiButtonStyle="plain" uiControlSize="small" …>
+ *   <button uiSectionAction uiButton …>
  *     24 <ui-icon uiName="nav.disclosure" />
  *   </button>
  * </ui-section-header>
@@ -85,8 +85,12 @@ export type UiSectionHeaderEyebrowTone = 'accent' | 'secondary';
  * THE ACTION'S CONTRACT (2026-09-29): a plain action is
  * `uiControlSize="small"`. Its 36 box is the row's height and the whole of
  * what hover, press and the focus ring paint, inside the column; the 44
- * target is a slop that paints nothing. A `regular` or `large` plain action
- * still renders inside the column, grows its row, and warns in development.
+ * target is a slop that paints nothing. The heading provides the
+ * `sectionHeader` context, so a `uiButton` in the slot takes `plain` and
+ * `small` with nothing written (`button.context.ts`); the target, the
+ * column and the face are the button's own for that context. A `regular`
+ * or `large` plain action, asked for by hand, still renders inside the
+ * column, grows its row, and warns in development.
  *
  * @uiPurpose Opens a section: an eyebrow, title and lede on a landing, or
  *   inside a sheet a heading with one trailing action or detail.

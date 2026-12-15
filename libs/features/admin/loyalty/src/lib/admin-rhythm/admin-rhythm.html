@@ -17,7 +17,6 @@
         routerLink="/staff/schedule"
         uiButtonStyle="bordered"
         uiTint="neutral"
-        uiControlSize="regular"
         [uiIconOnly]="true"
         [attr.aria-label]="t('admin.rhythm.back')"
         data-testid="admin-rhythm-back"
@@ -69,7 +68,6 @@
           type="button"
           uiButton
           uiButtonStyle="bordered"
-          uiControlSize="small"
           data-testid="admin-rhythm-retry"
           (click)="retry()"
         >
@@ -252,7 +250,6 @@
                   type="button"
                   uiButton
                   uiButtonStyle="bordered"
-                  uiControlSize="small"
                   data-testid="admin-rhythm-preview-retry"
                   (click)="retry()"
                 >
@@ -886,7 +883,6 @@
               type="button"
               uiButton
               uiButtonStyle="bordered"
-              uiControlSize="small"
               data-testid="admin-rhythm-history-retry"
               (click)="retry()"
             >
@@ -924,9 +920,7 @@
       <button
         type="button"
         uiButton
-        uiPrimary
-        uiButtonStyle="borderedProminent"
-        uiControlSize="large"
+        uiPrimaryAction
         [uiLoading]="store.saving()"
         data-testid="admin-rhythm-save"
         (click)="save()"

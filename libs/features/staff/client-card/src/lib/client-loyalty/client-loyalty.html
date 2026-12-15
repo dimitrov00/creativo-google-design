@@ -69,9 +69,6 @@
       uiNoticeActions
       type="button"
       uiButton
-      uiButtonStyle="bordered"
-      uiTint="neutral"
-      uiControlSize="regular"
       [attr.data-testid]="'rewards-retry-' + section"
       (click)="retry(region)"
     >
@@ -156,9 +153,6 @@
     uiNoticeActions
     type="button"
     uiButton
-    uiButtonStyle="bordered"
-    uiTint="neutral"
-    uiControlSize="regular"
     data-testid="rewards-retry"
     (click)="retry(ClientCardRegion.Loyalty)"
   >
@@ -540,8 +534,6 @@
       uiSectionAction
       type="button"
       uiButton
-      uiButtonStyle="plain"
-      uiControlSize="small"
       [attr.aria-label]="w.loyaltyPage.ledgerAllName"
       data-testid="rewards-ledger-all"
       (click)="openLedger.emit()"

@@ -15,9 +15,6 @@
     sheet-leading
     type="button"
     uiButton
-    uiButtonStyle="bordered"
-    uiTint="neutral"
-    uiControlSize="regular"
     [uiIconOnly]="true"
     [attr.aria-label]="t('staff.visit.back')"
     data-testid="staff-hours-back"
@@ -58,9 +55,6 @@
             <button
               type="button"
               uiButton
-              uiButtonStyle="bordered"
-              uiTint="neutral"
-              uiControlSize="small"
               uiMenuTrigger
               [attr.aria-label]="t('staff.hours.chair') + ': ' + chairLabel()"
               data-testid="staff-hours-chair"
@@ -207,9 +201,6 @@
             <button
               type="button"
               uiButton
-              uiButtonStyle="bordered"
-              uiTint="neutral"
-              uiControlSize="small"
               [uiIconOnly]="true"
               [attr.aria-label]="t('staff.hours.remove')"
               [attr.data-testid]="'staff-hours-' + at + '-remove'"
@@ -278,9 +269,7 @@
     <button
       type="button"
       uiButton
-      uiButtonStyle="borderedProminent"
-      uiControlSize="large"
-      uiPrimary
+      uiPrimaryAction
       [disabled]="!dirty() || weekError() !== null || home() === null"
       [uiLoading]="desk.absencePending()"
       data-testid="staff-hours-save"
@@ -292,9 +281,7 @@
     <button
       type="button"
       uiButton
-      uiButtonStyle="borderedProminent"
-      uiControlSize="large"
-      uiPrimary
+      uiPrimaryAction
       [disabled]="dayError() !== null"
       data-testid="staff-hours-done"
       (click)="done()"

@@ -33,6 +33,10 @@ import { ScContextProbe } from './context-probe';
 /** The one piece of markup every cell of the matrix holds. */
 const MARKUP = '<button uiButton>Добави</button>';
 
+/** The pair every cell of the primary action's row holds. */
+const PRIMARY_MARKUP = `<button uiButton>Отказ</button>
+<button uiButton uiPrimaryAction>Запази</button>`;
+
 /** The alert's own answers: it takes them as data and draws them itself. */
 const ALERT_ACTIONS: readonly UiAlertAction[] = [
   { id: 'cancel', label: 'Отказ', role: 'cancel' },
@@ -43,7 +47,7 @@ const ALERT_ACTIONS: readonly UiAlertAction[] = [
  * The Contexts page: one element in every place a design-system container
  * makes (docs/designs/contextual-styling.md § 7.1). Each cell is a real
  * container, and under it what the element reads at run time: the context
- * from the injector and the look it stamps. Nothing under a cell is written
+ * from the injector and the look it resolved there. Nothing under a cell is written
  * by hand, so the page cannot say what the code does not do.
  */
 @Component({
@@ -83,6 +87,9 @@ export class ContextsPage {
 
   /** The markup, in the language the samples speak. */
   protected readonly markup = computed(() => this.samples.inCode(MARKUP));
+  protected readonly primaryMarkup = computed(() =>
+    this.samples.inCode(PRIMARY_MARKUP),
+  );
 
   protected readonly alertActions = ALERT_ACTIONS;
 

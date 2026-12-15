@@ -16,8 +16,8 @@ import {
 import {
   UiInteractiveDirective,
   UiMaterialDirective,
-  UiRadiusDirective,
 } from '@creativo/ui/modifiers';
+import { UiButton } from '@creativo/ui/button';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiReference } from '../reference/reference';
 
@@ -134,10 +134,10 @@ function isUndoLetter(event: KeyboardEvent): boolean {
 @Component({
   selector: 'ui-toast',
   imports: [
+    UiButton,
     UiIcon,
     UiInteractiveDirective,
     UiMaterialDirective,
-    UiRadiusDirective,
     UiReference,
   ],
   template: `
@@ -169,15 +169,17 @@ function isUndoLetter(event: KeyboardEvent): boolean {
           }
         </div>
         @if (uiActionLabel()) {
-          <!-- A plain button, not uiButton: controls already depends on
-               patterns (the modal sheet uses the sheet header), so a pattern
-               cannot import a control without closing a cycle. The house
-               hover/press grammar comes from the modifier directives instead. -->
+          <!-- The one button (\`@creativo/ui/button\` sits below
+               patterns), plain at the small rung, in the sentence's own
+               face and ink (toast.css sets its knobs). Hover and press are
+               the modifier's state layer, as on the rows. -->
           <button
             type="button"
-            class="ui-toast__action"
+            uiButton
+            uiButtonStyle="plain"
+            uiControlSize="small"
             uiInteractive
-            uiRadius="capsule"
+            class="ui-toast__action"
             aria-keyshortcuts="Control+Z Meta+Z"
             (click)="act()"
           >
@@ -192,9 +194,12 @@ function isUndoLetter(event: KeyboardEvent): boolean {
              there is no time left to show. -->
         <button
           type="button"
-          class="ui-toast__dismiss"
+          uiButton
+          uiButtonStyle="plain"
+          uiControlSize="small"
+          [uiIconOnly]="true"
           uiInteractive
-          uiRadius="capsule"
+          class="ui-toast__dismiss"
           [attr.aria-label]="uiDismissLabel()"
           (click)="dismiss()"
         >

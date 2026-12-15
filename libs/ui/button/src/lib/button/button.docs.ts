@@ -73,7 +73,7 @@ export const DOCS: ElementPageDocs = {
       id: 'glass-and-on-media',
       title: 'Glass and on media',
       about:
-        '`uiButtonStyle="glass"` is iOS 26 Liquid Glass chrome over media. `uiOnMedia` is the white-on-media prominent pill. Glass also composes on a `uiMaterial` panel.',
+        '`uiButtonStyle="glass"` is iOS 26 Liquid Glass chrome over media. `uiBackdrop="media"`, on the button or anything around it, says a photograph is behind it: the prominent pill turns white-on-media. Glass also composes on a `uiMaterial` panel.',
       onMedia: true,
     },
     {
@@ -89,4 +89,9 @@ export const DOCS: ElementPageDocs = {
         '`uiIconOnly` matches `.labelStyle(.iconOnly)`: a square glyph box at the exact size tier. `uiSpread` is the sheet call-to-action row: leading content clustered, trailing glyph at the far edge. Its width comes from composing `uiFrameMaxWidth="infinity"`.',
     },
   ],
+  contexts: {
+    example: 'in-context',
+    about:
+      'With no style written, `uiButtonStyle` is `automatic`: the button takes the look its place gives it, as SwiftUI’s `.automatic` does. A bar draws a gray chip, a section header a small link, a list row a small chip, and plain content keeps the filled capsule. The action a place is for, marked `uiPrimaryAction` or `uiRole="confirm"`, takes the place’s primary look. An input written on the button, or a modifier set around it, wins; `uiBackdrop="media"` around it turns it white-on-media wherever it stands. The table is the button’s own (`button.context.ts`), with the knobs the context sheet sets there.',
+  },
 };

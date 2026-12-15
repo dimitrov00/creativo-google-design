@@ -7,6 +7,8 @@ import {
   PAGE_OUTPUTS,
   WORKSPACE_ROOT,
   collect,
+  contextTableFile,
+  contextTableOf,
   describe as describePages,
   exampleClassName,
   exampleIdsOf,
@@ -17,7 +19,9 @@ import {
   parseExample,
   pascal,
   proseOf,
+  readContextTable,
   render,
+  sheetKnobsOf,
   slugOf,
   strayPages,
   validate,
@@ -641,5 +645,104 @@ describe('the committed element pages', () => {
       missingWords(all, waivedNames(legacy, all)),
       'a documented element owes its reference its words',
     ).toEqual([]);
+  });
+});
+
+describe('build-element-docs: «In context»', () => {
+  it('draws the strip after the sections', () => {
+    expect(
+      exampleIdsOf(
+        docs({ contexts: { example: 'in-context', about: 'x'.repeat(20) } }),
+      ),
+    ).toEqual(['usage', 'in-context']);
+  });
+
+  it('asks a page that prints its contexts for a context table beside it', () => {
+    const page = withDocs({
+      contexts: {
+        example: 'usage',
+        about: 'Where the menu stands, and what it looks like there.',
+      },
+    });
+    expect(validate(page)).toEqual([
+      `${DOCS_FILE}: \`contexts\` prints the element's context table, and there is none: write ${contextTableFile(DOCS_FILE, 'menu')}`,
+    ]);
+    expect(
+      validate({
+        ...page,
+        contextFiles: [contextTableFile(DOCS_FILE, 'menu')],
+      }),
+    ).toEqual([]);
+  });
+
+  it('reads the one table a context file exports, and refuses a file that imports a value', () => {
+    const source = `
+      import type { UiContext } from '@creativo/ui/environment';
+      type Look = { readonly menuStyle: string; readonly controlSize: string };
+      const QUIET: Look = { menuStyle: 'plain', controlSize: 'small' };
+      export const MENU_LOOKS = { content: { menuStyle: 'bordered', controlSize: 'regular' }, topBar: QUIET } satisfies Partial<Record<UiContext, Look>>;
+      export const NOT_A_TABLE = { a: 1 };
+    `;
+    expect(readContextTable(source, 'menu.context.ts')).toEqual({
+      content: { menuStyle: 'bordered', controlSize: 'regular' },
+      topBar: { menuStyle: 'plain', controlSize: 'small' },
+    });
+    expect(() =>
+      readContextTable(
+        "import { X } from './x'; export const T = { content: X };",
+        'x.context.ts',
+      ),
+    ).toThrow(/must import types only/);
+  });
+
+  it('prints the knobs the context sheet sets on the element there, a narrowing first', () => {
+    const sheet = `
+      @layer sys-tokens {
+        /* not this */
+        .ui-button[data-ui-context='alert'] { --ui-button-radius: 0; --ui-button-ink: var(--sys-color-foreground); }
+        .ui-button[data-ui-context='alert'][data-primary-action] { --ui-button-font-weight: var(--sys-font-weight-semibold); }
+        .ui-badge[data-ui-context='alert'] { --ui-badge-x: 0; }
+        .ui-button[data-ui-context='alertish'] { --ui-button-x: 0; }
+      }
+    `;
+    expect(sheetKnobsOf(sheet, 'ui-button', 'alert')).toBe(
+      '--ui-button-radius: 0; --ui-button-ink: var(--sys-color-foreground) · [data-primary-action] --ui-button-font-weight: var(--sys-font-weight-semibold)',
+    );
+    expect(sheetKnobsOf(sheet, 'ui-button', 'card')).toBe('');
+  });
+
+  it('prints the button’s table from its own files: every context, its look, its primary action and its size', () => {
+    const table = contextTableOf(
+      WORKSPACE_ROOT,
+      'libs/ui/button/src/lib/button/button.docs.ts',
+      'button',
+      'libs/ui/button/src/lib/button/button.ts',
+    );
+    expect(table.columns).toEqual([
+      'Context',
+      'Look',
+      'Primary action',
+      'Size',
+      'Context sheet',
+    ]);
+    const environment = readFileSync(
+      join(WORKSPACE_ROOT, 'libs/ui/environment/src/lib/environment.ts'),
+      'utf8',
+    );
+    const contexts = [
+      ...(
+        /export type UiContext =([^;]*);/.exec(environment)?.[1] ?? ''
+      ).matchAll(/'(\w+)'/g),
+    ].map(([, name]) => name);
+    expect(table.rows.map((row) => row.context)).toEqual(contexts);
+    expect(table.rows.find((row) => row.context === 'topBar')?.cells).toEqual([
+      'bordered · neutral',
+      'borderedProminent · accent',
+      'regular',
+      '',
+    ]);
+    expect(
+      table.rows.find((row) => row.context === 'sectionHeader')?.cells[3],
+    ).toContain('--ui-button-font: var(--sys-font-subheadline)');
   });
 });

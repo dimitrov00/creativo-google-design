@@ -532,17 +532,58 @@ describe('toast.css', () => {
     return css.slice(css.indexOf('{', start) + 1, css.indexOf('}', start));
   };
 
+  /*
+   * The action and the ✕ are the one button (`toast.ts`): plain at the
+   * small rung, the ✕ icon-only — the rung, the slop of the 44 floor and
+   * the weight are the button's own. The toast sets the action's face and
+   * ink on its own part through the button's knobs.
+   */
+  const button = readFileSync(
+    resolve(__dirname, '../../../../button/src/lib/button/button.css'),
+    'utf8',
+  )
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\( /g, '(')
+    .replace(/ \)/g, ')');
+  const buttonRule = (selector: string): string => {
+    const start = button.indexOf(`${selector} {`);
+    if (start < 0) throw new Error(`button.css has no «${selector}» rule`);
+    return button.slice(
+      button.indexOf('{', start) + 1,
+      button.indexOf('}', start),
+    );
+  };
+  const template = readFileSync(resolve(__dirname, 'toast.ts'), 'utf8')
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/\s+/g, ' ');
+
   it('prints the one action in the primary ink at weight 600, on the small rung', () => {
+    expect(template).toContain(
+      'uiButton uiButtonStyle="plain" uiControlSize="small" uiInteractive class="ui-toast__action"',
+    );
     const action = rule('.ui-toast__action');
-    expect(action).toContain('color: var(--sys-color-foreground);');
-    expect(action).toContain('font-weight: 600;');
-    expect(action).toContain('min-block-size: var(--control-size-small);');
+    expect(action).toContain('--ui-button-ink: var(--sys-color-foreground);');
+    expect(action).toContain('--ui-button-font: var(--sys-font-callout);');
+    // The plain style reads the ink; the weight is the button's own 600.
+    expect(buttonRule(".ui-button[data-button-style='plain']")).toContain(
+      'color: var(--ui-button-ink, var(--sys-color-secondary-label));',
+    );
+    expect(buttonRule(".ui-button[data-control-size='small']")).toContain(
+      'font-weight: var(--ui-button-font-weight, var(--sys-font-weight-semibold));',
+    );
+    expect(buttonRule(".ui-button[data-control-size='small']")).toContain(
+      'min-block-size: var(--control-size-small);',
+    );
   });
 
   it('keeps the way out quieter than the way back', () => {
-    expect(rule('.ui-toast__dismiss')).toContain(
-      'color: var(--sys-color-secondary-label);',
+    // The ✕ sets no ink: the plain button's own, the secondary label.
+    expect(template).toContain(
+      'uiButton uiButtonStyle="plain" uiControlSize="small" [uiIconOnly]="true" uiInteractive class="ui-toast__dismiss"',
     );
+    expect(rule('.ui-toast__dismiss')).not.toContain('--ui-button-ink');
+    expect(rule('.ui-toast__dismiss')).not.toContain('color');
   });
 
   it('tints no word: the sheet names neither the accent’s label cut nor the accent as an ink', () => {
@@ -559,20 +600,30 @@ describe('toast.css', () => {
     const slop =
       'calc((var(--control-size-small) - var(--control-size-regular)) / 2)';
     const actionSlop = rule('.ui-toast__action::before');
-    expect(rule('.ui-toast__action')).toContain('position: relative;');
     expect(actionSlop).toContain('position: absolute;');
     expect(actionSlop).toContain(`inset-block: ${slop};`);
     // Sideways only up to a 44 width — never past it toward the ✕.
     expect(actionSlop).toContain(
       'inline-size: max(100%, var(--control-size-regular));',
     );
+    expect(actionSlop).toContain('inset-inline-end: auto;');
 
-    expect(rule('.ui-toast__dismiss')).toContain('position: relative;');
-    expect(rule('.ui-toast__dismiss::before')).toContain(`inset: ${slop};`);
-    // What is drawn is still the small rung.
-    expect(rule('.ui-toast__dismiss')).toContain(
-      'inline-size: var(--control-size-small);',
-    );
+    // The ✕ is a small icon-only button: its slop is the button's own,
+    // four more on every side, anchored on the button itself; what is
+    // drawn is still the small rung.
+    expect(
+      buttonRule(
+        ".ui-button[data-control-size='small'][data-icon-only]:where(button, a)::before",
+      ),
+    ).toContain(`inset: ${slop};`);
+    expect(
+      buttonRule(
+        ":where(.ui-button[data-control-size='small']):where(button, a)",
+      ),
+    ).toContain('position: relative;');
+    expect(
+      buttonRule(".ui-button[data-icon-only][data-control-size='small']"),
+    ).toContain('inline-size: var(--control-size-small);');
   });
 
   it('starts the reference’s target in the gap under the sentence, never over it', () => {

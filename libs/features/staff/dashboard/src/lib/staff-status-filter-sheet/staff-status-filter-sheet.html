@@ -146,9 +146,6 @@
     <button
       type="button"
       uiButton
-      uiButtonStyle="bordered"
-      uiTint="neutral"
-      uiControlSize="large"
       [disabled]="!resettable()"
       data-testid="staff-status-reset"
       (click)="reset()"
@@ -158,9 +155,7 @@
     <button
       type="button"
       uiButton
-      uiButtonStyle="borderedProminent"
-      uiControlSize="large"
-      uiPrimary
+      uiPrimaryAction
       data-testid="staff-status-apply"
       (click)="apply()"
     >

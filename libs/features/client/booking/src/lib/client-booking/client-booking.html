@@ -50,10 +50,7 @@
             <button
               type="button"
               uiButton
-              uiButtonStyle="bordered"
-              uiTint="neutral"
               uiMaterial="thick"
-              uiControlSize="regular"
               [uiIconOnly]="true"
               data-testid="booking-back"
               [attr.aria-label]="t('booking.back')"
@@ -94,10 +91,7 @@
             <button
               type="button"
               uiButton
-              uiButtonStyle="bordered"
-              uiTint="neutral"
               uiMaterial="thick"
-              uiControlSize="regular"
               [uiIconOnly]="true"
               data-testid="booking-cancel"
               [attr.aria-label]="t('booking.cancel')"
@@ -178,7 +172,6 @@
           @if (refusalCallHref(); as href) {
           <a
             uiButton
-            uiButtonStyle="borderedProminent"
             uiControlSize="large"
             [href]="href"
             data-testid="booking-move-refused-call"

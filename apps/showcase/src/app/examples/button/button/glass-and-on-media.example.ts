@@ -1,5 +1,8 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import type { UiControlSize } from '@creativo/ui/environment';
+import {
+  UiBackdropDirective,
+  type UiControlSize,
+} from '@creativo/ui/environment';
 import { UiButton } from '@creativo/ui/button';
 import { UiStack } from '@creativo/ui/layout';
 import {
@@ -12,6 +15,7 @@ import { ScFigure, ScFigures } from '@showcase/shared/figure';
 @Component({
   selector: 'sc-ex-button-glass-and-on-media',
   imports: [
+    UiBackdropDirective,
     ScFigure,
     ScFigures,
     UiButton,
@@ -45,12 +49,12 @@ import { ScFigure, ScFigures } from '@showcase/shared/figure';
       <sc-figure
         scTone="media"
         scCaption="Prominent on media"
-        scCode='[uiOnMedia]="true"'
+        scCode='uiBackdrop="media"'
       >
         <button
           uiButton
           uiButtonStyle="borderedProminent"
-          [uiOnMedia]="true"
+          uiBackdrop="media"
           type="button"
         >
           Book now

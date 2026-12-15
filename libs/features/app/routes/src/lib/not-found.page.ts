@@ -72,7 +72,6 @@ import {
             [routerLink]="home()"
             uiButton
             uiButtonStyle="bordered"
-            uiControlSize="regular"
             data-testid="not-found-home"
           >
             {{ 'shell.notFound.home' | transloco }}

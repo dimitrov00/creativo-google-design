@@ -119,8 +119,6 @@
             uiSectionAction
             type="button"
             uiButton
-            uiButtonStyle="plain"
-            uiControlSize="small"
             data-testid="staff-search-see-all"
             [attr.data-field]="seeAll.searchFilterField"
             [attr.aria-label]="seeAll.accessibleLabel"
@@ -279,8 +277,6 @@
             uiSectionAction
             type="button"
             uiButton
-            uiButtonStyle="plain"
-            uiControlSize="small"
             data-testid="staff-search-clear-recents"
             (click)="clearAllRecents()"
           >
@@ -457,10 +453,8 @@
       <button
         type="button"
         uiButton
-        uiButtonStyle="borderedProminent"
-        uiControlSize="large"
         [uiIconOnly]="true"
-        uiPrimary
+        uiPrimaryAction
         [attr.aria-label]="t('staff.search.commit')"
         data-testid="staff-search-commit"
         (mousedown)="$event.preventDefault()"
@@ -477,9 +471,7 @@
       <button
         type="button"
         uiButton
-        uiButtonStyle="borderedProminent"
-        uiControlSize="large"
-        uiPrimary
+        uiPrimaryAction
         data-testid="staff-search-apply"
         (mousedown)="$event.preventDefault()"
         (click)="apply()"

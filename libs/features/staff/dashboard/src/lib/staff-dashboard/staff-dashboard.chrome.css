@@ -33,7 +33,7 @@
  * thumb-zone dock, and a second hand-rolled bottom edge on one page is how a
  * product ends up with two of them.
  *
- * `uiPrimary` marks it as the bar's primary so it docks trailing at every
+ * `uiPrimaryAction` marks it as the bar's primary so it docks trailing at every
  * viewport, hugging its intrinsic width (owner ruling 2026-07-25 — no
  * full-width spread anywhere).
  */

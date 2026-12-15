@@ -35,6 +35,7 @@
               <button
                 type="button"
                 uiButton
+                uiPrimaryAction
                 uiButtonStyle="borderedProminent"
                 uiControlSize="large"
               >
@@ -54,6 +55,7 @@
               <button
                 type="button"
                 uiButton
+                uiPrimaryAction
                 uiButtonStyle="borderedProminent"
                 uiControlSize="large"
               >
@@ -65,8 +67,10 @@
       </sc-do-dont>
       <sc-practice scLead="Project plain controls.">
         The bar takes controls with no wrapper elements. The primary is the
-        child with the <code>uiSpread</code> geometry, the prominent style or an
-        explicit <code>uiPrimary</code> attribute. It hugs its label and docks
+        child marked <code>uiPrimaryAction</code>, or a button with
+        <code>uiRole="confirm"</code>, as SwiftUI's
+        <code>.primaryAction</code> placement names it: the bar never finds it
+        by its look, which is the place's to choose. It hugs its label and docks
         at the trailing edge at every width. Everything else clusters at the
         leading edge, in the order it is projected.
       </sc-practice>
@@ -114,8 +118,8 @@
       The frame stands in for a screen: a column that scrolls, with the bar as
       its last child. The bar is <code>position: sticky</code> at the bottom
       edge, so on a tall page it rides the scroll and the rows pass under it.
-      The prominent button is the primary: it hugs its label at the trailing
-      edge. Scroll the sample.
+      The button marked <code>uiPrimaryAction</code> is the primary: it hugs its
+      label at the trailing edge. Scroll the sample.
     </ng-container>
     <ui-stack uiSpacing="compact" uiAlignment="stretch">
       <div
@@ -147,6 +151,7 @@
           <button
             type="button"
             uiButton
+            uiPrimaryAction
             uiButtonStyle="borderedProminent"
             uiControlSize="large"
             (click)="saves.set(saves() + 1)"
@@ -162,10 +167,10 @@
   <sc-demo scTitle="Leading controls and the primary">
     <ng-container scAbout>
       The slot contract, on three bars. A secondary action keeps its own size at
-      the leading edge and the prominent button docks at the trailing one. The
-      same holds for controls that are only a glyph. A primary that is not a
-      prominent button is marked <code>uiPrimary</code>: the last bar's neutral
-      button would stand at the leading edge without it.
+      the leading edge and the button marked <code>uiPrimaryAction</code> docks
+      at the trailing one. The same holds for controls that are only a glyph.
+      The mark, not the look, makes the primary: the last bar's neutral button
+      would stand at the leading edge without it.
     </ng-container>
     <ui-stack uiSpacing="comfortable" uiAlignment="stretch">
       <ui-stack uiSpacing="compact" uiAlignment="stretch">
@@ -183,6 +188,7 @@
             <button
               type="button"
               uiButton
+              uiPrimaryAction
               uiButtonStyle="borderedProminent"
               uiControlSize="large"
             >
@@ -209,6 +215,7 @@
             <button
               type="button"
               uiButton
+              uiPrimaryAction
               uiButtonStyle="borderedProminent"
               uiControlSize="large"
               [uiIconOnly]="true"
@@ -229,13 +236,13 @@
               uiButtonStyle="bordered"
               uiTint="neutral"
               uiControlSize="large"
-              uiPrimary
+              uiPrimaryAction
             >
               Done
             </button>
           </ui-page-action-bar>
         </div>
-        <p scCaption>uiPrimary</p>
+        <p scCaption>uiPrimaryAction</p>
       </ui-stack>
     </ui-stack>
   </sc-demo>
@@ -276,6 +283,7 @@
           <button
             type="button"
             uiButton
+            uiPrimaryAction
             uiButtonStyle="borderedProminent"
             uiControlSize="large"
             [uiIconOnly]="true"
@@ -316,6 +324,7 @@
           <button
             type="button"
             uiButton
+            uiPrimaryAction
             uiButtonStyle="borderedProminent"
             uiControlSize="large"
           >
@@ -351,6 +360,7 @@
           <button
             type="button"
             uiButton
+            uiPrimaryAction
             uiButtonStyle="borderedProminent"
             uiControlSize="large"
           >

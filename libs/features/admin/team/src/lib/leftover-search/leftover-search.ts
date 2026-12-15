@@ -31,9 +31,6 @@ import { UiButton } from '@creativo/ui/button';
       <button
         type="button"
         uiButton
-        uiButtonStyle="bordered"
-        uiTint="neutral"
-        uiControlSize="regular"
         data-testid="leftover-search"
         (click)="open()"
       >

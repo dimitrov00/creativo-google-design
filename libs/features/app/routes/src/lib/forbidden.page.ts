@@ -66,7 +66,6 @@ import {
             [routerLink]="home()"
             uiButton
             uiButtonStyle="bordered"
-            uiControlSize="regular"
             data-testid="forbidden-home"
           >
             {{ 'shell.forbidden.home' | transloco }}

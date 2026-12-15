@@ -12,9 +12,6 @@
     >
       <a
         uiButton
-        uiButtonStyle="bordered"
-        uiTint="neutral"
-        uiControlSize="regular"
         [uiIconOnly]="true"
         [routerLink]="backPath()"
         [attr.aria-label]="t('landing.nav.back')"
@@ -61,7 +58,6 @@
         type="button"
         uiButton
         uiButtonStyle="bordered"
-        uiControlSize="small"
         data-testid="notifications-retry"
         (click)="store.retry()"
       >

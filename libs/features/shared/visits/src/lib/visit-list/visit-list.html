@@ -73,9 +73,6 @@
       uiNoticeActions
       type="button"
       uiButton
-      uiButtonStyle="bordered"
-      uiTint="neutral"
-      uiControlSize="regular"
       [attr.data-testid]="prefix() + '-retry'"
       (click)="retry.emit()"
     >
@@ -176,7 +173,6 @@
       uiButton
       uiButtonStyle="bordered"
       uiTint="neutral"
-      uiControlSize="regular"
       [attr.data-testid]="prefix() + '-more-retry'"
       (click)="more()"
     >
@@ -188,7 +184,6 @@
       uiButton
       uiButtonStyle="bordered"
       uiTint="neutral"
-      uiControlSize="regular"
       [uiLoading]="page.pagingState === PagingState.Loading"
       [attr.data-testid]="prefix() + '-more'"
       (click)="more()"

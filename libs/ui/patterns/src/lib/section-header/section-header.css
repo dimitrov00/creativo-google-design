@@ -115,46 +115,11 @@
 
   /* THE ACTION STAYS INSIDE THE COLUMN (2026-09-29; owner, at «Всички ›»:
      "on hover it is visible that they don't respect the padding /
-     container"). The action used to hang its own padding into the gutter
-     and fold its 44 box out of the row: the TARGET was meant to overhang,
-     and the PAINT is the same box, so hover, press and the focus ring
-     overhung with it (16 past the column, 2.3 over the card below, the
-     ring cut by the sheet's edge). Now nothing is negative on either axis.
-
-     Any button in the slot is the anchor of its own hit slop and paints
-     above what follows the heading: the focus ring (2 + 2 round the box)
-     reaches into the compact rung under the row, and the card there must
-     not cover it. */
-  .ui-section-header[data-header-prominence] > [uisectionaction].ui-button {
-    position: relative;
-    z-index: 1;
-  }
-
-  /* A plain action hugs its label INSIDE the column: the trailing glyph's
-     own side bearing is its trailing padding, so the capsule ends on the
-     edge the cards end on and nothing paints in the gutter. At rest the
-     words and the chevron stand where they stood. */
-  .ui-section-header[data-header-prominence]
-    > [uisectionaction].ui-button[data-button-style='plain'] {
-    margin: 0;
-  }
-
-  .ui-section-header[data-header-prominence]
-    > [uisectionaction].ui-button[data-button-style='plain']:has(
-      > .ui-icon:last-child
-    ) {
-    padding-inline-end: 0;
-  }
-
-  /* The 44 floor is a TARGET, never paint: the small rung (36) is what
-     shows, and the slop either side of it on the block axis makes up the
-     difference. It stays inside the column on the inline one. */
-  .ui-section-header[data-header-prominence]
-    > [uisectionaction].ui-button::before {
-    content: '';
-    position: absolute;
-    inset: calc((var(--control-size-small) - var(--control-size-regular)) / 2) 0;
-  }
+     container"). Nothing on either axis is negative: the 44 target, the
+     anchor of its slop and the paint above the card below are the
+     button's own, for the context it stands in here (`button.css`,
+     `data-ui-context='sectionHeader'`); its face is the context sheet's
+     (`libs/ui/tokens/theme-contexts.css`). */
 
   /* `increased` — a module heading in a sheet: the title3 role (20/600),
      one rung over the 18/600 headline of the card under it, so a heading

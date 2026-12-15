@@ -118,9 +118,6 @@
     uiNoticeActions
     type="button"
     uiButton
-    uiButtonStyle="bordered"
-    uiTint="neutral"
-    uiControlSize="regular"
     data-testid="ledger-retry"
     (click)="retry()"
   >
@@ -147,7 +144,6 @@ all) {
     uiButton
     uiButtonStyle="bordered"
     uiTint="neutral"
-    uiControlSize="regular"
     data-testid="ledger-filter-clear"
     (click)="setFilter(all)"
   >
@@ -172,7 +168,6 @@ vm.groups.length > 0) {
     uiButton
     uiButtonStyle="bordered"
     uiTint="neutral"
-    uiControlSize="regular"
     data-testid="ledger-more"
     (click)="loadMore()"
   >
@@ -184,7 +179,6 @@ vm.groups.length > 0) {
     uiButton
     uiButtonStyle="bordered"
     uiTint="neutral"
-    uiControlSize="regular"
     [uiLoading]="true"
     aria-disabled="true"
     data-testid="ledger-more"
@@ -197,7 +191,6 @@ vm.groups.length > 0) {
     uiButton
     uiButtonStyle="bordered"
     uiTint="neutral"
-    uiControlSize="regular"
     data-testid="ledger-more"
     (click)="retry()"
   >

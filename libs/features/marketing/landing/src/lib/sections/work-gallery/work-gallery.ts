@@ -27,6 +27,7 @@ import {
 import { CatalogWording } from '@creativo/features/shared/catalog';
 import { LandingContentService } from '../../content/landing-content.service';
 import type { WorkShotVm } from '../../content/landing-content';
+import { UiBackdropDirective } from '@creativo/ui/environment';
 
 /** Mirrors --sys-motion-ease-emphasized — WAAPI `easing` cannot read CSS
  *  custom properties, so the curve is restated here. */
@@ -50,6 +51,7 @@ const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
   selector: 'cr-work-gallery',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    UiBackdropDirective,
     TranslocoDirective,
     UiAsyncImage,
     UiButton,

@@ -125,7 +125,6 @@
         type="button"
         uiButton
         uiButtonStyle="glass"
-        uiControlSize="large"
         [uiIconOnly]="true"
         [disabled]="store.pending()"
         data-testid="booking-time-watch"
@@ -137,9 +136,7 @@
       <button
         type="button"
         uiButton
-        uiPrimary
-        uiButtonStyle="borderedProminent"
-        uiControlSize="large"
+        uiPrimaryAction
         [disabled]="!canContinue()"
         data-testid="booking-time-continue"
         (click)="confirm()"

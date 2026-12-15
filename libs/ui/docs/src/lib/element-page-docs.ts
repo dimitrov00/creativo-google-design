@@ -67,6 +67,26 @@ export interface ElementPageDocs {
   readonly examples: readonly ExampleDocs[];
   /** The keys the element answers to. */
   readonly keyboard?: KeyboardDocs;
+  /**
+   * The «In context» section, after the examples, for an element that takes
+   * its look from where it stands (docs/designs/contextual-styling.md
+   * § 7.2): a live strip of the element in its contexts, then the table its
+   * `<slug>.context.ts` holds — context, look, size — with the knobs the
+   * context sheet (`theme-contexts.css`) sets there. The table is read from
+   * the element's own files, never written here.
+   */
+  readonly contexts?: ContextsDocs;
+}
+
+/** The «In context» section: its live strip and what to notice in it. */
+export interface ContextsDocs {
+  /**
+   * The strip: `<id>.example.ts`, as for `examples`, drawing one piece of
+   * markup in each of the element's contexts.
+   */
+  readonly example: string;
+  /** What the strip and the table show, and what to notice in them. */
+  readonly about: string;
 }
 
 /** One rule of use: the rule as a sentence, then the reason for it. */

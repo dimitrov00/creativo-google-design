@@ -25,12 +25,10 @@ import { uiControlBackdrop } from '../floating-chrome/control-backdrop';
  * ### Slot contract (content-driven, order-based)
  * Project plain controls — no wrapper elements:
  * - **Primary → trailing (thumb side).** The caller marks the one primary
- *   `uiPrimary` (≙ `.primaryAction`; meaning stays with the caller,
- *   docs/designs/contextual-styling.md § 4) and it docks to the trailing
- *   edge. Until every button takes its look from the bar (contextual
- *   styling, Phase 3) the bar still also docks a child by its look: the
- *   `uiSpread` sheet-CTA geometry (`data-spread`) or the prominent
- *   variant. A
+ *   `uiPrimaryAction` (≙ `.primaryAction`; meaning stays with the caller,
+ *   docs/designs/contextual-styling.md § 4), or gives it `uiRole="confirm"`,
+ *   and it docks to the trailing edge — by that mark alone, never by its
+ *   look; the button takes the bar's primary look from where it stands. A
  *   `uiSpread` primary additionally flexes into all leftover row space,
  *   so its trailing edge always lands on the bar's trailing gutter — a
  *   lone CTA becomes the full-width booking row.

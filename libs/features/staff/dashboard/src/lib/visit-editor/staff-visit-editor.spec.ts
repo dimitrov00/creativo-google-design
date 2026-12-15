@@ -2093,7 +2093,8 @@ describe('StaffVisitEditor', () => {
 
       const save = find(host, 'staff-visit-save');
       expect(save).not.toBeNull();
-      expect(save?.getAttribute('uiButtonStyle')).toBe('borderedProminent');
+      expect(save?.getAttribute('data-button-style')).toBe('borderedProminent');
+      expect(save?.hasAttribute('data-primary-action')).toBe(true);
       /*
        * ⚠ NOT spread. A spread CTA eats the bar's leftover width and pushes
        * the call away from it, leaving the two verbs at opposite ends of the
@@ -2917,7 +2918,10 @@ describe('StaffVisitEditor', () => {
       expect(find(host, 'staff-visit-save')).toBeNull();
       const rebook = find(host, 'staff-visit-rebook');
       expect(rebook?.closest('ui-sheet-action-bar')).not.toBeNull();
-      expect(rebook?.getAttribute('uiButtonStyle')).toBe('borderedProminent');
+      expect(rebook?.getAttribute('data-button-style')).toBe(
+        'borderedProminent',
+      );
+      expect(rebook?.hasAttribute('data-primary-action')).toBe(true);
       expect(rebook?.hasAttribute('data-spread')).toBe(false);
       const controls = [
         ...(host.querySelector('ui-sheet-action-bar')?.children ?? []),

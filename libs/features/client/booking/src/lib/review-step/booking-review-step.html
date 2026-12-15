@@ -48,7 +48,6 @@
         <a
           uiButton
           uiButtonStyle="bordered"
-          uiControlSize="regular"
           [uiIconOnly]="true"
           [href]="href"
           target="_blank"
@@ -446,7 +445,6 @@
       <a
         uiButton
         uiButtonStyle="bordered"
-        uiControlSize="regular"
         [href]="href"
         data-testid="booking-review-call"
       >
@@ -513,8 +511,8 @@
         <button
           type="button"
           uiButton
-          uiPrimary
-          uiButtonStyle="borderedProminent"
+          uiPrimaryAction
+          uiControlSize="regular"
           [uiSpread]="true"
           data-testid="booking-note-save"
           (click)="saveNote()"
@@ -558,7 +556,6 @@
       <button
         type="button"
         uiButton
-        uiButtonStyle="borderedProminent"
         uiControlSize="large"
         [disabled]="store.pending()"
         [uiLoading]="store.pending()"

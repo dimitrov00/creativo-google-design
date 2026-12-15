@@ -11,9 +11,6 @@
         uiLeading
         uiButton
         [routerLink]="backLink()"
-        uiButtonStyle="bordered"
-        uiTint="neutral"
-        uiControlSize="regular"
         [uiIconOnly]="true"
         [attr.aria-label]="t('admin.team.member.back')"
         data-testid="admin-team-member-back"
@@ -87,9 +84,6 @@
           uiNoticeActions
           type="button"
           uiButton
-          uiButtonStyle="bordered"
-          uiTint="neutral"
-          uiControlSize="regular"
           [uiLoading]="store.pending()"
           [disabled]="store.pending()"
           data-testid="member-owing-retry"
@@ -109,9 +103,6 @@
         <a
           uiNoticeActions
           uiButton
-          uiButtonStyle="bordered"
-          uiTint="neutral"
-          uiControlSize="regular"
           [routerLink]="['/admin/team/account', kept.accountUserId]"
           data-testid="member-kept-roles"
         >
@@ -164,9 +155,6 @@
           uiNoticeActions
           type="button"
           uiButton
-          uiButtonStyle="bordered"
-          uiTint="neutral"
-          uiControlSize="regular"
           [uiLoading]="store.pending()"
           [disabled]="store.pending()"
           data-testid="member-sessions-retry"

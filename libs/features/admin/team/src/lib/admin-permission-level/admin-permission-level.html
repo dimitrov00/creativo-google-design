@@ -10,9 +10,6 @@
         uiLeading
         uiButton
         routerLink="/admin/team/permissions"
-        uiButtonStyle="bordered"
-        uiTint="neutral"
-        uiControlSize="regular"
         [uiIconOnly]="true"
         [attr.aria-label]="t('admin.permissions.backToLevels')"
         data-testid="admin-permission-level-back"
@@ -163,9 +160,7 @@
       <button
         type="button"
         uiButton
-        uiPrimary
-        uiButtonStyle="borderedProminent"
-        uiControlSize="large"
+        uiPrimaryAction
         [uiLoading]="store.saving()"
         data-testid="admin-permissions-save"
         (click)="save()"

@@ -86,7 +86,9 @@ type SheetPhase = 'closed' | 'open' | 'closing';
         <button
           type="button"
           uiButton
+          uiPrimaryAction
           uiButtonStyle="borderedProminent"
+          uiControlSize="regular"
           [uiSpread]="true"
           (click)="phase.set('closing')"
         >

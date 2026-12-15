@@ -56,6 +56,13 @@
        (DM Sans 600 11px, +0.8px) — the cut 5 of 6 landing call sites were
        hand-rolling — replacing the never-adopted Onest 760/0.64rem cut. */
     --sys-font-eyebrow: 600 0.6875rem/1.3 var(--sys-font-family-text);
+    /* Weights a control sets over a role's own (≙ `.fontWeight(_:)`): the
+       button's label is semibold over its role, an alert's answers are
+       regular and the preferred one semibold. A context sheet names a
+       weight through these, never a bare number (theme-contexts.css,
+       rule 3). */
+    --sys-font-weight-regular: 400;
+    --sys-font-weight-semibold: 600;
 
     --sys-tracking-largeTitle: -0.075rem; /* v2 -1.2px */
     --sys-tracking-title: -0.0375rem; /* v2 -0.6px */

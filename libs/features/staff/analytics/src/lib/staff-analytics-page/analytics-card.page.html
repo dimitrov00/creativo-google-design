@@ -24,9 +24,6 @@
       uiButton
       routerLink="/staff/analytics"
       [queryParams]="homeQuery"
-      uiButtonStyle="bordered"
-      uiTint="neutral"
-      uiControlSize="regular"
       [uiIconOnly]="true"
       [attr.aria-label]="vm.backLabel"
       data-testid="analytics-card-back"
@@ -132,7 +129,6 @@
         type="button"
         uiButton
         uiButtonStyle="bordered"
-        uiControlSize="small"
         data-testid="analytics-retry"
         (click)="store.retry()"
       >
@@ -260,7 +256,6 @@
         uiButton
         uiButtonStyle="bordered"
         uiTint="neutral"
-        uiControlSize="regular"
         [uiIconOnly]="true"
         [attr.aria-label]="vm.ranges.customLabel"
         [attr.aria-pressed]="vm.ranges.customOn"
@@ -662,9 +657,6 @@
         uiNoticeActions
         type="button"
         uiButton
-        uiButtonStyle="bordered"
-        uiTint="neutral"
-        uiControlSize="regular"
         data-testid="analytics-zone-retry"
         (click)="store.retryZone()"
       >

@@ -16,9 +16,6 @@
       >
         <a
           uiButton
-          uiButtonStyle="bordered"
-          uiTint="neutral"
-          uiControlSize="regular"
           [uiIconOnly]="true"
           [routerLink]="backPath() ?? '/account'"
           class="appointments__back"
@@ -66,7 +63,6 @@
         <a
           uiButton
           uiButtonStyle="bordered"
-          uiControlSize="regular"
           [uiIconOnly]="true"
           class="appointments__add"
           routerLink="/book"
@@ -164,7 +160,6 @@
           type="button"
           uiButton
           uiButtonStyle="bordered"
-          uiControlSize="regular"
           data-testid="appointments-clear-filter"
           (click)="setFilter(VisitFilter.All)"
         >
@@ -175,7 +170,6 @@
           uiActions
           uiButton
           uiButtonStyle="bordered"
-          uiControlSize="regular"
           routerLink="/book"
           data-testid="appointments-empty-cta"
         >
@@ -210,9 +204,6 @@
         uiNoticeActions
         type="button"
         uiButton
-        uiButtonStyle="bordered"
-        uiTint="neutral"
-        uiControlSize="regular"
         data-testid="appointments-retry"
         (click)="retry()"
       >
@@ -302,7 +293,6 @@
         <a
           uiButton
           uiButtonStyle="bordered"
-          uiControlSize="regular"
           routerLink="/book"
           data-testid="appointments-empty-cta"
         >
@@ -329,7 +319,6 @@
         type="button"
         uiButton
         uiButtonStyle="glass"
-        uiControlSize="large"
         [uiIconOnly]="true"
         data-testid="appointments-scroll-today"
         [attr.aria-label]="t('appointments.calendar.today')"
@@ -650,8 +639,8 @@
       @if (cancelCallHref(); as href) {
       <a
         uiButton
-        uiPrimary
-        uiButtonStyle="borderedProminent"
+        uiPrimaryAction
+        uiControlSize="regular"
         [uiSpread]="true"
         [href]="href"
         data-testid="appointment-cancel-call"
@@ -666,8 +655,9 @@
       <button
         type="button"
         uiButton
-        [attr.uiPrimary]="cancelRefusedForGood() ? null : ''"
+        [uiPrimaryAction]="!cancelRefusedForGood()"
         [uiButtonStyle]="cancelRefusedForGood() ? 'bordered' : 'borderedProminent'"
+        uiControlSize="regular"
         uiRole="destructive"
         [uiSpread]="true"
         [uiLoading]="store.cancellingId() !== null"

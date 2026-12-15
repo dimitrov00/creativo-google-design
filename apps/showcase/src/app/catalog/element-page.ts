@@ -21,4 +21,23 @@ export interface ElementPageEntry {
 export interface ElementPageContent {
   readonly docs: ElementPageDocs;
   readonly examples: Readonly<Record<string, Type<unknown>>>;
+  /**
+   * The «In context» table, for a page whose docs name `contexts`: read by
+   * `pnpm ui:docs` from the element's `<slug>.context.ts` and the context
+   * sheet, never written by hand.
+   */
+  readonly contexts?: ElementContextsTable;
+}
+
+/** What an element takes in each context, one row per context. */
+export interface ElementContextsTable {
+  /** The first names the row (the context); the rest head `cells`. */
+  readonly columns: readonly string[];
+  readonly rows: readonly ElementContextRow[];
+}
+
+/** One context: its name, then each column's value as code (empty: none). */
+export interface ElementContextRow {
+  readonly context: string;
+  readonly cells: readonly string[];
 }

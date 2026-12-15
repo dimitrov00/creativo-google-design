@@ -33,23 +33,35 @@ export type UiControlSize = 'small' | 'regular' | 'large';
 
 /**
  * ≙ SwiftUI `.buttonStyle(_:)` — the exact SwiftUI vocabulary:
+ * `automatic` (the default: the look the context the button stands in asks
+ * for, `PrimitiveButtonStyle.automatic`; contextual-styling Phase 3),
  * `borderedProminent` (filled primary), `bordered` (the soft tinted fill —
  * what iOS renders for `.bordered`), `plain` (quiet label), `glass`
  * (the translucent chrome for icon buttons on bars; its hover and press
- * tint mixes into the material. With `uiOnMedia` it is the white glass film
- * that a small icon button keeps over a photo or a video. That film is the
- * ruled exception to "solid over photos and maps", which governs surfaces
- * (owner, 2026-12-03)). `strokedBorder` is the one house extension (SwiftUI
- * has no outline style; named from `Shape.strokeBorder`). `strokedBorder`'s
- * outline is clearly visible: `currentColor` at 28%, never the separator
- * hairline.
+ * tint mixes into the material. Over media (`uiBackdrop="media"`) it is the
+ * white glass film that a small icon button keeps over a photo or a video.
+ * That film is the ruled exception to "solid over photos and maps", which
+ * governs surfaces (owner, 2026-12-03)). `strokedBorder` is the one house
+ * extension (SwiftUI has no outline style; named from `Shape.strokeBorder`).
+ * `strokedBorder`'s outline is clearly visible: `currentColor` at 28%, never
+ * the separator hairline.
  */
 export type UiButtonStyle =
-  'borderedProminent' | 'bordered' | 'strokedBorder' | 'plain' | 'glass';
+  | 'automatic'
+  | 'borderedProminent'
+  | 'bordered'
+  | 'strokedBorder'
+  | 'plain'
+  | 'glass';
 
-/** ≙ SwiftUI `.tint(_:)` — `neutral` renders the gray `.bordered` chip
- *  (utility toggles, sheet chrome) instead of the accent-tinted fill. */
-export type UiButtonTint = 'neutral';
+/** A style a button draws: every `UiButtonStyle` but `automatic`, which
+ *  asks the context for one of these. */
+export type UiDrawnButtonStyle = Exclude<UiButtonStyle, 'automatic'>;
+
+/** ≙ SwiftUI `.tint(_:)` — `accent` is the app's tint (`.tint(.accentColor)`);
+ *  `neutral` renders the gray `.bordered` chip (utility toggles, sheet
+ *  chrome) instead of the accent-tinted fill. */
+export type UiButtonTint = 'accent' | 'neutral';
 
 /** ≙ SwiftUI `.labelStyle(_:)` — whether a label shows its title, its icon
  *  or both. Read by `ui-label` (contextual-styling Phase 4). */
@@ -105,7 +117,7 @@ export type UiEnvironment = {
    *  not set. A menu, an alert and the tab bar reset them
    *  (`UI_CONTEXT_RESETS_STYLES`). */
   readonly controlSize?: UiControlSize;
-  readonly buttonStyle?: UiButtonStyle;
+  readonly buttonStyle?: UiDrawnButtonStyle;
   readonly labelStyle?: UiLabelStyle;
   readonly tint?: UiButtonTint;
 };

@@ -5,6 +5,7 @@ import { UiButton } from '@creativo/ui/button';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiOverlayDirective, UiRevealDirective } from '@creativo/ui/modifiers';
 import { UiSectionHeader } from '@creativo/ui/patterns';
+import { UiBackdropDirective } from '@creativo/ui/environment';
 
 /**
  * Barber courses teaser — an evergreen invite, still no per-course cards
@@ -18,6 +19,7 @@ import { UiSectionHeader } from '@creativo/ui/patterns';
   selector: 'cr-courses-section',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    UiBackdropDirective,
     RouterLink,
     TranslocoDirective,
     UiButton,

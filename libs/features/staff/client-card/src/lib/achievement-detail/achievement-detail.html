@@ -115,9 +115,6 @@
     uiNoticeActions
     type="button"
     uiButton
-    uiButtonStyle="bordered"
-    uiTint="neutral"
-    uiControlSize="regular"
     data-testid="achievements-retry"
     (click)="retry()"
   >
@@ -399,8 +396,6 @@
       uiSectionAction
       type="button"
       uiButton
-      uiButtonStyle="plain"
-      uiControlSize="small"
       [attr.aria-describedby]="ids.related"
       data-testid="achievements-detail-related-all"
       (click)="openCategory.emit(categoryId)"

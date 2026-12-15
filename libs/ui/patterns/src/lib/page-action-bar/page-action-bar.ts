@@ -57,12 +57,12 @@ export type UiPageActionBarAnchor = 'page' | 'pane';
  *
  * ### Slot contract (identical to ui-sheet-action-bar)
  * Project plain controls — no wrapper elements:
- * - **Primary → trailing.** The caller marks the one primary `uiPrimary`
+ * - **Primary → trailing.** The caller marks the one primary `uiPrimaryAction`
  *   (≙ `.primaryAction`; meaning stays with the caller,
- *   docs/designs/contextual-styling.md § 4). Until every button takes its
- *   look from the bar (contextual styling, Phase 3) the bar still also
- *   docks a child by its look: the `uiSpread` geometry (`data-spread`) or
- *   the prominent variant. The primary hugs its intrinsic width and docks to the trailing
+ *   docs/designs/contextual-styling.md § 4), or gives it `uiRole="confirm"`;
+ *   the bar docks it by that mark alone, never by its look, and the
+ *   button takes the bar's primary look (filled, large) from where it
+ *   stands. The primary hugs its intrinsic width and docks to the trailing
  *   (thumb-side) edge at EVERY viewport — SwiftUI bottom-bar trailing
  *   placement; no full-width spread (owner ruling 2026-07-25).
  * - **Everything else → leading**, intrinsic box, projection order.

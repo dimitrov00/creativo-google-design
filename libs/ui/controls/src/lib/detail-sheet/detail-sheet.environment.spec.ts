@@ -18,7 +18,7 @@ import { UiDetailSheet, UiDetailSheetActions } from './detail-sheet';
         uiCloseLabel="Затвори"
       >
         <section sheet-sections data-testid="sections">Цена</section>
-        <button sheet-actions type="button" uiPrimary data-testid="book">
+        <button sheet-actions type="button" uiPrimaryAction data-testid="book">
           Запази час
         </button>
       </ui-detail-sheet>

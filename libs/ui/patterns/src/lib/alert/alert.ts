@@ -15,6 +15,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { UiButton } from '@creativo/ui/button';
 import {
   provideUiEnvironment,
   uiEnvironment,
@@ -82,8 +83,13 @@ let sequence = 0;
  * consumer flips `uiPresented`; the alert owns nothing but its own surface
  * and its exit.
  *
- * Built from the modifiers alone — controls depend on patterns, so a
- * pattern's buttons are its own plain buttons, as the toast's are.
+ * Its answers are the one button (`@creativo/ui/button` sits below
+ * patterns) standing in the alert's context: the button's table draws an
+ * answer `plain` and `large`, the context sheet makes it a square cell in
+ * the body face (`libs/ui/tokens/theme-contexts.css`), `preferred` is the
+ * button's `uiPrimaryAction`, and the modifier's state layer is its hover
+ * and press. The hairlines between answers and the row-or-stack choice
+ * stay the alert's.
  *
  * @uiPurpose Asks one short question the person must answer before anything
  *   else happens, with a few answers to pick from.
@@ -94,7 +100,7 @@ let sequence = 0;
  */
 @Component({
   selector: 'ui-alert',
-  imports: [UiInteractiveDirective, UiMaterialDirective],
+  imports: [UiButton, UiInteractiveDirective, UiMaterialDirective],
   template: `
     @if (shown()) {
       <dialog
@@ -129,12 +135,17 @@ let sequence = 0;
           </div>
           <div class="ui-alert__actions" [attr.data-layout]="layout()">
             @for (action of ordered(); track action.id) {
+              <!-- The one button, in the alert's context: its table draws
+                   an answer plain and large, the context sheet makes it a
+                   cell (theme-contexts.css). The state layer is the
+                   modifier's, as on every row. -->
               <button
                 type="button"
-                class="ui-alert__action"
+                uiButton
                 uiInteractive
-                [attr.data-role]="action.role ?? 'default'"
-                [attr.data-preferred]="action.preferred ? '' : null"
+                class="ui-alert__action"
+                [uiRole]="action.role === 'default' ? undefined : action.role"
+                [uiPrimaryAction]="action.preferred === true"
                 [attr.data-testid]="action.testId ?? null"
                 (click)="pick(action)"
               >
