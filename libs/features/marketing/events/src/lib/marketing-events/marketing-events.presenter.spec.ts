@@ -72,7 +72,7 @@ describe('eventRowsVm', () => {
       {
         id: AT_MLADOST.id,
         title: 'Open studio day',
-        whenLine: 'Mon, Oct 5, 07:00 PM · Creativo · Mladost',
+        whenLine: 'Mon, Oct 5, 19:00 · Creativo · Mladost',
         description: AT_MLADOST.description.en,
         contact: only('LINK', 'https://example.com/rsvp'),
       },
@@ -80,14 +80,14 @@ describe('eventRowsVm', () => {
       {
         id: AT_NO_SHOP.id,
         title: 'Open Chair Day',
-        whenLine: 'Mon, Oct 5, 07:00 PM',
+        whenLine: 'Mon, Oct 5, 19:00',
         description: AT_NO_SHOP.description.en,
         contact: only('INSTAGRAM', INSTAGRAM),
       },
       {
         id: AT_GONE_SHOP.id,
         title: 'Open Chair Day',
-        whenLine: 'Mon, Oct 5, 07:00 PM',
+        whenLine: 'Mon, Oct 5, 19:00',
         description: AT_NO_SHOP.description.en,
         contact: only('INSTAGRAM', INSTAGRAM),
       },
@@ -113,9 +113,9 @@ describe('eventRowsVm', () => {
     const rows = eventRowsVm(input({}, [MLADOST]));
 
     expect(rows.map((row) => row.whenLine)).toEqual([
-      'Mon, Oct 5, 07:00 PM',
-      'Mon, Oct 5, 07:00 PM',
-      'Mon, Oct 5, 07:00 PM',
+      'Mon, Oct 5, 19:00',
+      'Mon, Oct 5, 19:00',
+      'Mon, Oct 5, 19:00',
     ]);
   });
 
@@ -132,9 +132,9 @@ describe('eventRowsVm', () => {
         AT_GONE_SHOP.id,
       ]);
       expect(rows.map((row) => row.whenLine)).toEqual([
-        'Mon, Oct 5, 07:00 PM',
-        'Mon, Oct 5, 07:00 PM',
-        'Mon, Oct 5, 07:00 PM',
+        'Mon, Oct 5, 19:00',
+        'Mon, Oct 5, 19:00',
+        'Mon, Oct 5, 19:00',
       ]);
     }
   });
@@ -159,7 +159,7 @@ describe('eventSheetVm', () => {
   it('words an opened event from its row: the title, when and where, the short description, the ways to answer', () => {
     expect(eventSheetVm({ row, body: null, lang: 'en' })).toEqual({
       title: 'Open studio day',
-      whenLine: 'Mon, Oct 5, 07:00 PM · Creativo · Mladost',
+      whenLine: 'Mon, Oct 5, 19:00 · Creativo · Mladost',
       summary: AT_MLADOST.description.en,
       cover: null,
       body: null,

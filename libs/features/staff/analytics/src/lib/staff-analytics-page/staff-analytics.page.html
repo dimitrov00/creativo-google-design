@@ -308,7 +308,32 @@
     (removed)="store.removeGoal()"
     (closed)="closeGoal()"
   />
-  } } @else {
+  } } @else if (zoneFailure(); as failure) {
+  <!-- NO CLOCK, NO PERIOD: the shop's zone did not load, so there is no
+       "today" to ask the figures for. Said, with its retry, rather than a
+       skeleton that never resolves. -->
+  <div class="staff-analytics__modules">
+    <ui-notice
+      [uiLabel]="failure.text"
+      uiAnnounce="polite"
+      data-testid="analytics-zone-failed"
+    >
+      <p>{{ failure.text }}</p>
+      <button
+        uiNoticeActions
+        type="button"
+        uiButton
+        uiButtonStyle="bordered"
+        uiTint="neutral"
+        uiControlSize="regular"
+        data-testid="analytics-zone-retry"
+        (click)="store.retryZone()"
+      >
+        {{ failure.retry }}
+      </button>
+    </ui-notice>
+  </div>
+  } @else {
   <div class="staff-analytics__modules" aria-busy="true">
     <ui-skeleton uiFrame uiFrameHeight="3rem" uiFrameWidth="12rem" />
     <ui-skeleton uiFrame uiFrameHeight="9.5rem" />

@@ -29,6 +29,7 @@ styles a native control or builds its own; a new element is added to
 | anchor                  | `uiLink`                                                           |
 | animation               | `uiReveal`                                                         |
 | app bar                 | `ui-sheet-header`, `ui-toolbar`                                    |
+| app navigation          | `uiTabBar`                                                         |
 | area chart              | `ui-line-chart`                                                    |
 | article                 | `ui-rich-text`                                                     |
 | auto-fill               | `ui-grid`                                                          |
@@ -56,7 +57,9 @@ styles a native control or builds its own; a new element is added to
 | bold                    | `uiWeight`                                                         |
 | border                  | `ui-divider`                                                       |
 | border-radius           | `uiRadius`                                                         |
-| bottom bar              | `ui-page-action-bar`, `ui-sheet-action-bar`                        |
+| bottom bar              | `ui-page-action-bar`, `ui-sheet-action-bar`, `uiTabBar`            |
+| bottom nav              | `uiTabBar`                                                         |
+| bottom navigation       | `uiTabBar`                                                         |
 | bottom sheet            | `ui-detail-sheet`, `ui-detent-sheet`, `ui-modal-sheet`, `ui-sheet` |
 | brand                   | `ui-logo`                                                          |
 | brand mark              | `ui-logo`                                                          |
@@ -149,7 +152,7 @@ styles a native control or builds its own; a new element is added to
 | discount                | `uiCouponCard`                                                     |
 | divider                 | `ui-divider`                                                       |
 | dob                     | `ui-date-field`                                                    |
-| dock                    | `ui-page-action-bar`                                               |
+| dock                    | `ui-page-action-bar`, `uiTabBar`                                   |
 | done                    | `ui-reward-moment`                                                 |
 | donut                   | `ui-progress-ring`                                                 |
 | donut chart             | `ui-ring-chart`                                                    |
@@ -302,6 +305,7 @@ styles a native control or builds its own; a new element is added to
 | move up                 | `uiReorderList`                                                    |
 | multi-select            | `ui-check-list`                                                    |
 | multiselect             | `ui-check-list`                                                    |
+| nav bar                 | `uiTabBar`                                                         |
 | nav row                 | `ui-list-row`                                                      |
 | navbar                  | `ui-toolbar`                                                       |
 | navigation bar          | `ui-sheet-header`                                                  |
@@ -499,9 +503,10 @@ styles a native control or builds its own; a new element is added to
 | switch                  | `uiSwitch`                                                         |
 | switcher                | `ui-segmented-control`                                             |
 | symbol                  | `ui-icon`                                                          |
+| tab bar                 | `uiTabBar`                                                         |
 | table                   | `ui-list-group`                                                    |
 | table row               | `ui-list-row`                                                      |
-| tabs                    | `ui-segmented-control`                                             |
+| tabs                    | `ui-segmented-control`, `uiTabBar`                                 |
 | tag                     | `uiBadge`, `uiChip`                                                |
 | tag cloud               | `ui-flow`                                                          |
 | take photo              | `ui-camera-capture`                                                |
@@ -617,11 +622,13 @@ Import from `@creativo/ui/controls`.
 | `button[uiChip]`                                | A pill that toggles on and off: a filter, a choice among several, or a removable token.                                                                 | `Toggle` with `.toggleStyle(.button)`                                             | A label that cannot be pressed is `uiBadge`; one of a few views or scopes is `ui-segmented-control`.                                                                                                                                                                                                                  |
 | `button[uiPersonTile]`                          | A person as a face over their name in a grid of people, with an optional selected mark when the tile is a choice.                                       | App pattern                                                                       | A face with no name is `ui-avatar`; people listed with details are `ui-list-row`s.                                                                                                                                                                                                                                    |
 | `button[uiSwitch]`                              | An on/off switch for one setting that takes effect the moment it is flipped.                                                                            | `Toggle`                                                                          | A pill that toggles a filter is `uiChip`.                                                                                                                                                                                                                                                                             |
+| `nav[uiTabBar]`                                 | The app's top-level destinations on a phone: a floating glass capsule of tabs, each a glyph over a word, the current one raised.                        | `TabView` with `.tabItem { Label(…) }`; `.badge(_:)` for a count                  | Switching views inside one page is `ui-segmented-control`; a page's own bottom buttons are `ui-page-action-bar`.                                                                                                                                                                                                      |
 | `input[uiTextField], textarea[uiTextField]`     | The text field: the look and sizes of a native input or textarea for free text.                                                                         | `TextField` and `TextEditor`                                                      | A search is `ui-search-field`, a figure with a unit `ui-unit-field`, a code `ui-code-field`, a phone number `ui-phone-field`.                                                                                                                                                                                         |
 
-| Part                           | Belongs to       | What it is for                                                                            |
-| ------------------------------ | ---------------- | ----------------------------------------------------------------------------------------- |
-| `ng-template[uiChoiceLeading]` | `ui-choice-menu` | The consumer's own leading content (a portrait, a glyph) for each option row of the menu. |
+| Part                           | Belongs to       | What it is for                                                                                   |
+| ------------------------------ | ---------------- | ------------------------------------------------------------------------------------------------ |
+| `ng-template[uiChoiceLeading]` | `ui-choice-menu` | The consumer's own leading content (a portrait, a glyph) for each option row of the menu.        |
+| `a[uiTab], button[uiTab]`      | `uiTabBar`       | One destination of the tab bar: a link (or a button) with a glyph, a word and an optional count. |
 
 ## layout
 

@@ -550,7 +550,7 @@ describe('visitCardOf · in English', () => {
     );
     expect(card.label).toBe('Next visit');
     expect(factsOf(card)).toHaveLength(1);
-    expect(line(card)).toMatch(/^Fri, Oct 2 · 10:00\sAM · Иван$/);
+    expect(line(card)).toMatch(/^Fri, Oct 2 · 10:00 · Иван$/);
     expect(card.capsule?.text).toBe(EN('appointments.status.pending'));
     expect(card.accessibleName.startsWith('Next visit: Фейд, Friday, ')).toBe(
       true,

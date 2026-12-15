@@ -4,6 +4,7 @@ import {
   type Barber,
   type BarberBusyDay,
   type BarberSchedule,
+  type CapacityMonth,
   Collections,
   type Customer,
   type ScheduleException,
@@ -42,6 +43,12 @@ export type ShopTables = {
   readonly visits: Appointment[];
   readonly customers: Customer[];
   readonly users: User[];
+  /**
+   * The `capacity/{YYYY-MM}` months Book's calendar reads for every day
+   * but today. Nothing in the starting shop: the server's sweep writes them
+   * (`sweepCapacity`), as production's 03:00 sweep and write triggers do.
+   */
+  readonly capacityMonths: CapacityMonth[];
 };
 
 /** Which collection each table is the rows of. */
@@ -56,6 +63,7 @@ const TABLE_COLLECTIONS: Readonly<Record<keyof ShopTables, string>> = {
   visits: Collections.Appointments,
   customers: Collections.Customers,
   users: Collections.Users,
+  capacityMonths: Collections.Capacity,
 };
 
 const TABLES = Object.keys(TABLE_COLLECTIONS) as (keyof ShopTables)[];
@@ -73,6 +81,7 @@ export function storeOf(
   const rows: Readonly<Record<keyof ShopTables, readonly { id: string }[]>> = {
     ...shop,
     users,
+    capacityMonths: [],
   };
   const documents = TABLES.flatMap((table) =>
     rows[table].map((entity) => ({

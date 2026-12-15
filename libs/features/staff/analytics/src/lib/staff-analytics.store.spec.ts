@@ -150,7 +150,11 @@ function build(options: {
       },
       {
         provide: ShopZoneService,
-        useValue: { defaultZone: () => signal(FIXTURE_TIME_ZONE) },
+        useValue: {
+          defaultZone: () => signal(FIXTURE_TIME_ZONE),
+          defaultZoneFailed: () => signal(false),
+          retryDefaultZone: () => undefined,
+        },
       },
       {
         provide: SessionIdentityService,

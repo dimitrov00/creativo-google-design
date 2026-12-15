@@ -3,7 +3,12 @@
 import type { ElementPageEntry } from './element-page';
 
 /** The pages written from a docs file, by slug, in name order. */
-export const ELEMENT_PAGE_SLUGS = ['button', 'menu', 'modal-sheet'] as const;
+export const ELEMENT_PAGE_SLUGS = [
+  'button',
+  'menu',
+  'modal-sheet',
+  'tab-bar',
+] as const;
 
 export type ElementPageSlug = (typeof ELEMENT_PAGE_SLUGS)[number];
 
@@ -24,5 +29,10 @@ export const ELEMENT_PAGE_INDEX: Readonly<
     path: '/controls/modal-sheet',
     title: 'Modal sheet',
     elements: ['ui-modal-sheet', 'ui-sheet-header', 'ui-sheet-action-bar'],
+  },
+  'tab-bar': {
+    path: '/controls/tab-bar',
+    title: 'Tab bar',
+    elements: ['uiTabBar'],
   },
 };

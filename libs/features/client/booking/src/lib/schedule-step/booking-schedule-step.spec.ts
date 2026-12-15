@@ -52,6 +52,9 @@ import { ClientBooking } from '../client-booking/client-booking';
 const COPY: Translation = {
   booking: {
     schedule: {
+      dayFree: 'FREE:{{date}}',
+      dayFull: 'FULL:{{date}}',
+      dayUnavailable: 'CLOSED:{{date}}',
       shopScope: {
         elsewhere: {
           title: 'NOT_HERE:{{shop}}',
@@ -392,6 +395,17 @@ describe('BookingScheduleStep', () => {
   });
 
   // There is exactly ONE sheet, and it only opens when asked for.
+  // "Fully booked" is a fact about the chairs: a past day was never full.
+  it('hears a past day as not open, and a day the chairs fill as fully booked', () => {
+    const aria = (day: string) =>
+      host(fixture)
+        .querySelector(`[data-day-key="${day}"]`)
+        ?.getAttribute('aria-label');
+    // The pinned today is 2026-08-03; no free minute anywhere by default.
+    expect(aria('2026-08-01')).toMatch(/^CLOSED:/);
+    expect(aria('2026-08-10')).toMatch(/^FULL:/);
+  });
+
   it('opens no sheet on arrival', () => {
     expect(
       host(fixture).querySelector('[data-testid="booking-time-sheet"]'),

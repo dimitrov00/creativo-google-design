@@ -13,18 +13,18 @@ import {
   BookingStatus,
   CartLineId,
   ClientOperationId,
+  LocalDate,
   ServiceId,
 } from '@core/primitives';
 import {
   ANALYTICS_FIXTURE_BARBERS,
   ANALYTICS_FIXTURE_SHOPS,
   FIXTURE_IDS,
-  FIXTURE_TODAY,
   at,
-  localDate,
 } from '@core/testing';
 import { Persona } from './frame-settings';
 import { PEOPLE } from './people';
+import { SHOWCASE_CLOCK } from './showcase-clock';
 
 /**
  * ONE THING SOMEBODY DID IN THE APP — a callable sent as one of the shop's
@@ -79,8 +79,12 @@ function ownContact(persona: Persona): BookingContact.Input | null {
   };
 }
 
-/** Tuesday: far enough ahead that the shop's 24-hour window still lets Petar cancel. */
-const TOMORROW = localDate('2026-09-29');
+/** The showcase's today (`showcase-clock.ts`): the fixtures' Monday, moved. */
+const TODAY = SHOWCASE_CLOCK.today;
+/** Far enough ahead that the shop's 24-hour window still lets Petar cancel. */
+const TOMORROW = LocalDate.addDays(TODAY, 1);
+/** A week from today: the weekday the fixtures' Monday became. */
+const NEXT_WEEK = LocalDate.addDays(TODAY, 7);
 
 /** A booking's one seat: `serviceId` with `barberId` by name, at `hour` o'clock. */
 function seat(
@@ -106,9 +110,10 @@ function seat(
  * each journey and fails on the first act the server refuses, so a fixture
  * that moves under a journey is found by name.
  *
- * «Now» is the fixture's Monday, 28 September 2026, at 09:00 in Sofia.
- * Ivan works the Centre shop 09:00–18:00 on Monday and Tuesday, his break
- * at 13:00; the shop lets a client cancel up to 24 hours ahead.
+ * «Now» is the showcase's today at 09:00 in Sofia (`showcase-clock.ts`;
+ * the fixtures' Monday, 28 September 2026, under the specs). Ivan works the
+ * Centre shop 09:00–18:00 today and tomorrow, his break at 13:00; the shop
+ * lets a client cancel up to 24 hours ahead.
  */
 export const SHOP_ACTS = {
   /** Petar books a skin fade with Ivan, tomorrow at 15:00, as the booking flow sends it. */
@@ -145,7 +150,7 @@ export const SHOP_ACTS = {
     'journey-desk-seats-a-walk-in',
     (attemptId) => ({
       locationId: centre,
-      localDate: FIXTURE_TODAY,
+      localDate: TODAY,
       seats: [
         seat(CUT, ivan, 9, BookingCall.staffGuestSubject('Walk-in', null)),
       ],
@@ -179,7 +184,7 @@ export const SHOP_ACTS = {
       operationId,
     }),
   ),
-  /** The owner adds Ana, a new barber at the Centre, starting next Monday. */
+  /** The owner adds Ana, a new barber at the Centre, starting a week from today. */
   'owner-adds-ana': act(
     Persona.Owner,
     Callables.AddBarber,
@@ -187,7 +192,7 @@ export const SHOP_ACTS = {
     (operationId) => ({
       name: { bg: 'Ана', en: 'Ana' },
       locationIds: [centre],
-      barberStartsLocalDate: localDate('2026-10-05'),
+      barberStartsLocalDate: NEXT_WEEK,
       barberLastWorkingLocalDate: null,
       barberDraftTargetStatus: BarberStatus.Public,
       barberJoinsAnyPool: true,

@@ -35,8 +35,8 @@ const SETTLE_MS = 1000;
  * padding for them would have put its content anyway. Their colours are the
  * app's page in `scTheme`, as a status bar over a PWA takes them.
  *
- * The world's clock reads 09:00 (`FIXTURE_NOW_UTC_MS`), so the status bar
- * does too.
+ * The world's clock reads 09:00 today (`world/showcase-clock.ts`), so the
+ * status bar does too.
  *
  * A lazy phone (`scLazy`, the gallery's) boots once it nears the viewport,
  * and then in turn (`ScFrameQueue`); until then its screen is the app's

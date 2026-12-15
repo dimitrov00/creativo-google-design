@@ -365,6 +365,31 @@
          (2026-11-25); the chart button counts them. -->
     @defer (on idle) {
     <lib-staff-home />
+    } @if (store.zoneFailed()) {
+    <!-- NO CLOCK, SO NO DAY: neither the catalogue nor the default location
+         answered, and without the shop's zone there is no "today" to read
+         a lane on. The stack's one failure grammar — what did not load,
+         and its retry — rather than a page with nothing on it. -->
+    <ui-stack uiPaddingHorizontal="regular" uiPaddingVertical="spacious">
+      <ui-notice
+        [uiLabel]="t('staff.day.zoneFailed')"
+        data-testid="staff-day-error"
+      >
+        <p>{{ t('staff.day.zoneFailed') }}</p>
+        <button
+          uiNoticeActions
+          type="button"
+          uiButton
+          uiButtonStyle="bordered"
+          uiTint="neutral"
+          uiControlSize="regular"
+          data-testid="staff-day-retry"
+          (click)="store.retry()"
+        >
+          {{ t('staff.day.retry') }}
+        </button>
+      </ui-notice>
+    </ui-stack>
     } @if (isGrid()) { @if (dayHealth().length > 0) {
     <!-- THE DAY'S HEALTH above the calendar (OR-2): the same rows the
          agenda's all-day strip opens with — a chair the sheet could not read

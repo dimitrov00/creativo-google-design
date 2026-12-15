@@ -44,6 +44,7 @@ export const PAGE_GLYPHS = {
   'docs.page.card': 'article',
   'docs.page.listRow': 'list',
   'docs.page.menu': 'arrow_drop_down_circle',
+  'docs.page.tabBar': 'view_carousel',
   'docs.page.sectionHeader': 'title',
   'docs.page.sheetHeadline': 'short_text',
   'docs.page.stepper': 'timeline',

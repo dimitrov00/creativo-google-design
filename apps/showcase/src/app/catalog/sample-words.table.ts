@@ -16,6 +16,7 @@ import { SHEETS_WORDS } from './words/sheets.words';
 import { MEDIA_WORDS } from './words/media.words';
 import { CAPTURE_WORDS } from './words/capture.words';
 import { MODIFIERS_WORDS } from './words/modifiers.words';
+import { NAVIGATION_WORDS } from './words/navigation.words';
 
 /**
  * Every pair the samples use, the shared vocabulary first: a pair met
@@ -40,4 +41,5 @@ export const SAMPLE_WORD_PAIRS: readonly WordPair[] = [
   ...MEDIA_WORDS,
   ...CAPTURE_WORDS,
   ...MODIFIERS_WORDS,
+  ...NAVIGATION_WORDS,
 ];

@@ -176,6 +176,20 @@ export class AnalyticsCardPage {
   /** The «Време» row tapped: the chart draws that part alone; `null` stacks them all. */
   private readonly focusedPart = signal<AnalyticsBarPart | null>(null);
 
+  /**
+   * The shop's clock did not load, so there is no card to word: the
+   * failure and its retry, in the screen's own words (as on the home).
+   */
+  protected readonly zoneFailure = computed(() => {
+    const words = this.screen.words();
+    return words !== null && this.store.zoneFailed()
+      ? {
+          text: words.freshness.failedNoCache,
+          retry: words.freshness.retry,
+        }
+      : null;
+  });
+
   protected readonly vm = computed(() => {
     const screen = this.screen.input();
     if (screen === null) return null;

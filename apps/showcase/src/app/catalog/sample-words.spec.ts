@@ -145,6 +145,8 @@ const HOMONYMS: readonly string[] = [
   'Повтори',
   // A visit's status («Не дойде») and a chart's category («Неявяване»).
   'No-show',
+  // A time field's «Start», and the tab bar's «Home» (written in English).
+  'Начало',
   // Short months, dotted in running text and bare on an axis.
   'Aug',
   'Sep',

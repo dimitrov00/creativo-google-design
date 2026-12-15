@@ -108,7 +108,7 @@ const tabsOf = (host: HTMLElement): HTMLAnchorElement[] =>
 const wordsOf = (host: HTMLElement) =>
   tabsOf(host).map((tab) => [
     tab.getAttribute('href'),
-    tab.querySelector('.tab-bar__word')?.textContent?.trim(),
+    tab.querySelector('.ui-tab-bar__word')?.textContent?.trim(),
   ]);
 const litOf = (host: HTMLElement) =>
   tabsOf(host).map((tab) => tab.hasAttribute('data-selected'));
@@ -185,8 +185,7 @@ describe('TabBar', () => {
     });
     const host: HTMLElement = fixture.nativeElement;
     const analytics = () => host.querySelector('[data-testid="tab-analytics"]');
-    const count = () =>
-      host.querySelector('[data-testid="tab-analytics-count"]');
+    const count = () => host.querySelector('[data-testid="ui-tab-count"]');
     expect(count()).toBeNull();
     expect(analytics()?.hasAttribute('aria-label')).toBe(false);
 
@@ -199,7 +198,7 @@ describe('TabBar', () => {
       'Анализи, 2 за решаване',
     );
     // The other tabs carry none.
-    expect(host.querySelectorAll('.tab-bar__badge')).toHaveLength(1);
+    expect(host.querySelectorAll('.ui-tab-bar__badge')).toHaveLength(1);
   });
 
   it('goes back to the top when the tab you are on is tapped, and only then', async () => {

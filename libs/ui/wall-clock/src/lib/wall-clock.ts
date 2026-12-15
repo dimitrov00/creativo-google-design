@@ -37,6 +37,19 @@ const MINUTES_PER_DAY = 1440;
 const DATE_FORMATS = new Map<string, Intl.DateTimeFormat>();
 const MONEY_FORMATS = new Map<string, Intl.NumberFormat>();
 
+/*
+ * ONE CLOCK FACE, 24-HOUR, IN EVERY LANGUAGE. A barbershop runs on a
+ * 24-hour wall clock, and the app's times stand side by side — the slot
+ * picked, the visit's start, its free-cancellation deadline, the staff
+ * day's rows. Left to the locale, English printed «10:00 AM» beside the
+ * booking steps' «10:00», and the same visit read as two clocks. So every
+ * time of day is `h23` («00:00»–«23:59», never «24:00»), set here once,
+ * for every formatter below and every option set a feature passes in.
+ */
+const CLOCK_CYCLE: Pick<Intl.DateTimeFormatOptions, 'hourCycle'> = {
+  hourCycle: 'h23',
+};
+
 function dateFormat(
   locale: string,
   timeZone: string,
@@ -45,7 +58,13 @@ function dateFormat(
   const key = `${locale}|${timeZone}|${JSON.stringify(options)}`;
   let format = DATE_FORMATS.get(key);
   if (format === undefined) {
-    format = new Intl.DateTimeFormat(locale, { ...options, timeZone });
+    // `hour12` would override the cycle; the one rule has no exception.
+    const { hour12: _hour12, ...rest } = options;
+    format = new Intl.DateTimeFormat(locale, {
+      ...rest,
+      ...(options.hour === undefined ? {} : CLOCK_CYCLE),
+      timeZone,
+    });
     DATE_FORMATS.set(key, format);
   }
   return format;
@@ -214,7 +233,7 @@ export function formatWallClockRange(
 
 /**
  * «10:00» — a minute of the shop's day, or its exclusive end (1440 reads as
- * the closing midnight, «00:00»).
+ * the closing midnight, «00:00»); 24-hour in every language (`CLOCK_CYCLE`).
  */
 export function formatMinute(
   minute: MinuteOfDay | EndMinute,

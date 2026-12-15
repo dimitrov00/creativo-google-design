@@ -130,8 +130,11 @@ export async function renderAnalyticsScreen<T>(
     readonly locations?: readonly ShopLocation[];
     /** The shop's barber records in the catalogue; none by default. */
     readonly barbers?: readonly Barber[];
+    /** The shop's clock did not load: no zone, and its read failed. */
+    readonly zoneFailed?: boolean;
   } = {},
 ) {
+  const zoneRetries = signal(0);
   const principal = signal(
     options.admin
       ? principalFixture.staff(UserId.of('dev-admin'), [Role.Admin])
@@ -205,7 +208,12 @@ export async function renderAnalyticsScreen<T>(
       },
       {
         provide: ShopZoneService,
-        useValue: { defaultZone: () => signal(FIXTURE_TIME_ZONE) },
+        useValue: {
+          defaultZone: () =>
+            signal(options.zoneFailed ? null : FIXTURE_TIME_ZONE),
+          defaultZoneFailed: () => signal(options.zoneFailed ?? false),
+          retryDefaultZone: () => zoneRetries.update((count) => count + 1),
+        },
       },
       {
         provide: SessionIdentityService,
@@ -277,6 +285,8 @@ export async function renderAnalyticsScreen<T>(
     host: fixture.nativeElement as HTMLElement,
     sent,
     goals,
+    /** How many times the screen asked for the shop's clock again. */
+    zoneRetries: zoneRetries.asReadonly(),
     router: TestBed.inject(Router),
   };
 }

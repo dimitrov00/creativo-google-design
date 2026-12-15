@@ -522,4 +522,49 @@ describe('CatalogContentService — has each read answered?', () => {
     expect(content.locations()).toEqual([]);
     expect(content.locationsKnown()).toBe(true);
   });
+
+  it('says the shops FAILED, and a retry opens a new listener that reads as loading until it answers', () => {
+    const listeners: Subject<
+      Result<readonly ShopLocation[], RepositoryError>
+    >[] = [];
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: CATALOG_PORTS,
+          useValue: catalogPorts({
+            services: () => new Subject(),
+            barbers: () => new Subject(),
+            locations: () => {
+              const listener = new Subject<
+                Result<readonly ShopLocation[], RepositoryError>
+              >();
+              listeners.push(listener);
+              return listener.asObservable();
+            },
+          }),
+        },
+        { provide: MEDIA_RESOLVE_PORTS, useValue: memoryMediaResolvePorts() },
+      ],
+    });
+    const central = locationFixture();
+    const content = TestBed.inject(CatalogContentService);
+    // Pending is not a failure.
+    expect(listeners).toHaveLength(1);
+    expect(content.locationsFailed()).toBe(false);
+
+    listeners[0]?.next(Result.err(RepositoryError.unavailable()));
+    expect(content.locationsFailed()).toBe(true);
+
+    content.retryLocations();
+    // A new listener, the old one dropped, and no failure while it reads.
+    expect(listeners).toHaveLength(2);
+    expect(listeners[0]?.observed).toBe(false);
+    expect(content.locationsFailed()).toBe(false);
+    expect(content.locationsKnown()).toBe(false);
+
+    listeners[1]?.next(Result.ok([central]));
+    expect(content.locationsFailed()).toBe(false);
+    expect(content.locationsKnown()).toBe(true);
+    expect(content.locations()).toEqual([central]);
+  });
 });

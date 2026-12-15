@@ -10,4 +10,5 @@ export const ELEMENT_PAGE_LOADERS: Readonly<
   menu: () => import('./pages/menu.page.generated').then((m) => m.PAGE),
   'modal-sheet': () =>
     import('./pages/modal-sheet.page.generated').then((m) => m.PAGE),
+  'tab-bar': () => import('./pages/tab-bar.page.generated').then((m) => m.PAGE),
 };

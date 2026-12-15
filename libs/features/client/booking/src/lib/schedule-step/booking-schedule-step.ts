@@ -435,7 +435,8 @@ export class BookingScheduleStep {
   private describe(cell: AvailabilityDayCell): ScheduleDayVm {
     // A shop that cannot serve the visit has no bookable day, whatever its
     // chairs say: the grid runs nothing there (`shopCoverage`).
-    const bookable = this.shopServed() && this.isBookable(cell);
+    const served = this.shopServed();
+    const bookable = served && this.isBookable(cell);
     const date = formatBookingDay(cell.localDate, this.content.locale());
     return {
       localDate: cell.localDate,
@@ -449,11 +450,28 @@ export class BookingScheduleStep {
       // one fact. The reason lives in the aria label; the ink says only
       // yes-or-no.
       state: bookable ? 'plain' : 'unavailable',
-      aria: this.transloco.translate(
-        bookable ? 'booking.schedule.dayFree' : 'booking.schedule.dayFull',
-        { date },
-      ),
+      aria: this.transloco.translate(this.dayWord(bookable, served, cell), {
+        date,
+      }),
     };
+  }
+
+  /**
+   * Why a day can or cannot be booked, as a screen reader hears it. "Fully
+   * booked" is a fact about the chairs, so it is said only of a day the
+   * shop serves and the calendar offers; a past day, one beyond the
+   * horizon (`outOfRange`) or a shop that cannot serve the visit is "not
+   * open for booking" — a past day was never full.
+   */
+  private dayWord(
+    bookable: boolean,
+    served: boolean,
+    cell: AvailabilityDayCell,
+  ): string {
+    if (bookable) return 'booking.schedule.dayFree';
+    return served && !cell.outOfRange
+      ? 'booking.schedule.dayFull'
+      : 'booking.schedule.dayUnavailable';
   }
 
   /**

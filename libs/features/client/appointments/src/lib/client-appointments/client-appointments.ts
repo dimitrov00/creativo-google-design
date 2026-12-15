@@ -1033,7 +1033,9 @@ export class ClientAppointments {
   /**
    * "Free cancellation until …" — the deadline, human-shaped, on the shop's
    * calendar: the visit's own shop's zone, else the default shop's (an
-   * instant is read in a LOCATION's zone, never the device's — 4A-11).
+   * instant is read in a LOCATION's zone, never the device's — 4A-11). Its
+   * clock is the app's one 24-hour face (`@creativo/ui/wall-clock`), as
+   * every other time on the visit is.
    */
   protected cancellationDeadline(appointment: Appointment): string {
     const zone =
@@ -1053,7 +1055,6 @@ export class ClientAppointments {
         month: 'short',
         hour: '2-digit',
         minute: '2-digit',
-        hour12: false,
       },
     );
   }

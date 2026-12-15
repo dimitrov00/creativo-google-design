@@ -195,6 +195,18 @@
   animation-timing-function: var(--sys-motion-ease-emphasized);
 }
 
+/* The tab bar holds still while pages cross-fade, and its thumb glides
+   live: the old snapshot would fade a second pill over the glide, so only
+   the live bar shows (`view-transition-name: cr-tab-bar`, the shell's
+   tab-bar.css). */
+::view-transition-old(cr-tab-bar) {
+  display: none;
+}
+
+::view-transition-new(cr-tab-bar) {
+  animation: none;
+}
+
 /* Defense in depth alongside app.config.ts's onViewTransitionCreated check
    — covers any future document.startViewTransition() call this app makes
    outside the router (which onViewTransitionCreated can't see). */
