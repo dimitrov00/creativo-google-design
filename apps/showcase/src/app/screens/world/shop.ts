@@ -1,9 +1,16 @@
-import { BookingPolicy, E164 } from '@core/components';
+import {
+  BookingPolicy,
+  ClientStatsPolicy,
+  E164,
+  PolicyPassStamp,
+  WriteAction,
+} from '@core/components';
 import type {
   Appointment,
   Barber,
   BarberBusyDay,
   BarberSchedule,
+  ClientStatsRecord,
   Course,
   Customer,
   Position,
@@ -14,11 +21,15 @@ import type {
   ShopLocation,
 } from '@core/entities';
 import {
+  BarberBusyDayId,
+  type BusyKey,
+  type CustomerId,
   LocalDate,
   ServiceCategoryId,
   ServiceId,
   UserId,
 } from '@core/primitives';
+import { BusySystem, ClientStatsSystem, ZonedTimeSystem } from '@core/systems';
 import {
   ANALYTICS_FIXTURE_BARBERS,
   ANALYTICS_FIXTURE_DEPARTURES,
@@ -29,7 +40,6 @@ import {
   FIXTURE_EVENT_DAY,
   FIXTURE_IDS,
   FIXTURE_TODAY,
-  analyticsFixtureBusyDays,
   at,
   barberFixture,
   courseOf,
@@ -43,16 +53,20 @@ import {
 } from '@core/testing';
 import { formatWallClock } from '@creativo/ui/wall-clock';
 import { DataState } from './frame-settings';
-import { onShowcaseDay } from './showcase-clock';
+import { SHOP_ZONE, SHOWCASE_CLOCK, onShowcaseDay } from './showcase-clock';
+import { shopHistory } from './shop-history';
 
 /**
  * THE SHOP A SCREEN READS — plain entities, the same structs the Firestore
  * adapters return. The lived-in shop is the analytics fixture month
  * (September 2026, read on Monday the 28th at 09:00 in Sofia): three
  * barbers at two shops, their rosters and departures, and a month of
- * visits, so the schedule, a client's history and the figures agree. The
- * empty shop is the same shop on its first day: its places and people, and
- * no visit, roster or service yet.
+ * visits, each telling one case the figures must get right — over the
+ * shop's past (`shop-history.ts`): the weeks before it, worked by regulars
+ * and new clients, so a month reads like a working shop's beside the one
+ * before it. The schedule, the clients and the figures read the same
+ * visits. The empty shop is the same shop on its first day: its places and
+ * people, and no visit, roster or service yet.
  *
  * Both are moved to the showcase's day (`showcase-clock.ts`): the fixtures'
  * Monday is today, every date of the shop moves with it, and the rosters
@@ -173,7 +187,7 @@ const CLIENT_NAMES: readonly (readonly [string, string, string])[] = [
   ['u-boris', 'Boris Hristov', '+359888100206'],
 ];
 
-const customers: readonly Customer[] = CLIENT_NAMES.map(([raw, name]) => {
+const storyCustomers: readonly Customer[] = CLIENT_NAMES.map(([raw, name]) => {
   const userId = UserId.of(raw);
   const searchName = name.toLowerCase();
   return customerFixture({
@@ -194,17 +208,19 @@ const customers: readonly Customer[] = CLIENT_NAMES.map(([raw, name]) => {
 const CONTACTS = new Map(
   CLIENT_NAMES.map(([raw, name, phone]) => [raw, { name, phone }]),
 );
-const visits: readonly Appointment[] = ANALYTICS_FIXTURE_VISITS.map((visit) => {
-  const contact =
-    visit.ownerUserId === null ? undefined : CONTACTS.get(visit.ownerUserId);
-  return contact === undefined
-    ? visit
-    : {
-        ...visit,
-        contactName: contact.name,
-        contactPhone: E164.of(contact.phone),
-      };
-});
+const storyVisits: readonly Appointment[] = ANALYTICS_FIXTURE_VISITS.map(
+  (visit) => {
+    const contact =
+      visit.ownerUserId === null ? undefined : CONTACTS.get(visit.ownerUserId);
+    return contact === undefined
+      ? visit
+      : {
+          ...visit,
+          contactName: contact.name,
+          contactPhone: E164.of(contact.phone),
+        };
+  },
+);
 
 const positions: readonly Position[] = [
   positionOf('pos-barber', { locationIds: [centre, mladost] }),
@@ -262,20 +278,80 @@ const events: readonly ShopEvent[] = [
   }),
 ];
 
-const LIVED_IN = onShowcaseDay<Shop>({
-  locations,
-  barbers,
-  categories,
-  services,
-  schedules: ANALYTICS_FIXTURE_ROSTERS,
-  exceptions: ANALYTICS_FIXTURE_DEPARTURES,
-  busyDays: analyticsFixtureBusyDays(),
-  visits,
-  customers,
-  policy: BookingPolicy.DEFAULT,
-  positions,
-  courses,
-  events,
+/** The weeks of past before the story: the six-month view is full on any day of a month. */
+const HISTORY_WEEKS = 27;
+
+/** How often each service is asked for: the classic cut most, scissor work least. */
+const ASKED = new Map<ServiceId, number>([
+  [FIXTURE_IDS.service, 4],
+  [ServiceId.of('svc-fade'), 3],
+  [ServiceId.of('svc-beard'), 2],
+  [ServiceId.of('svc-scissor'), 1],
+]);
+const MENU: readonly Service[] = services.flatMap((service) =>
+  Array.from({ length: ASKED.get(service.id) ?? 1 }, () => service),
+);
+
+/** Once, on first use: the history is a few thousand visits, built only for a phone that opens the shop. */
+function once<T>(make: () => T): () => T {
+  let made: { readonly value: T } | null = null;
+  return () => {
+    made ??= { value: make() };
+    return made.value;
+  };
+}
+
+/** One busy-day document per barber-day a live visit holds, as the server's rebuild writes it. */
+function busyDaysOf(visits: readonly Appointment[]): readonly BarberBusyDay[] {
+  const byKey = new Map<BusyKey, Appointment[]>();
+  for (const visit of visits) {
+    for (const key of visit.busyKeys) {
+      const held = byKey.get(key) ?? [];
+      held.push(visit);
+      byKey.set(key, held);
+    }
+  }
+  const days: BarberBusyDay[] = [];
+  for (const [key, held] of byKey) {
+    const write = BusySystem.rebuild(key, held, (date) =>
+      ZonedTimeSystem.startOfLocalDay(date, SHOP_ZONE),
+    );
+    if (write === null || write.writeAction !== WriteAction.Set) continue;
+    days.push({ id: BarberBusyDayId.of(key), ...write.body } as BarberBusyDay);
+  }
+  return days;
+}
+
+const livedIn = once((): Shop => {
+  const history = shopHistory({
+    fromLocalDate: LocalDate.addDays(FIXTURE_TODAY, -7 * HISTORY_WEEKS),
+    untilLocalDate: FIXTURE_TODAY,
+    rosters: ANALYTICS_FIXTURE_ROSTERS,
+    departures: ANALYTICS_FIXTURE_DEPARTURES,
+    locations: locations.filter(
+      (location) => location.id === centre || location.id === mladost,
+    ),
+    menu: MENU,
+    story: ANALYTICS_FIXTURE_VISITS,
+    womenPercent: new Map([[maria, 60]]),
+    timeZone: SHOP_ZONE,
+  });
+  const visits = [...history.visits, ...storyVisits];
+  return onShowcaseDay<Shop>({
+    locations,
+    barbers,
+    categories,
+    services,
+    schedules: ANALYTICS_FIXTURE_ROSTERS,
+    exceptions: ANALYTICS_FIXTURE_DEPARTURES,
+    busyDays: busyDaysOf(visits),
+    visits,
+    customers: [...storyCustomers, ...history.customers],
+    policy: BookingPolicy.DEFAULT,
+    positions,
+    courses,
+    events,
+  });
 });
 
 const EMPTY = onShowcaseDay<Shop>({
@@ -294,17 +370,54 @@ const EMPTY = onShowcaseDay<Shop>({
   events: [],
 });
 
+/** What the figures read (`frame-ports.ts`, the analytics pipeline). */
+export type ShopFigures = {
+  readonly visits: readonly Appointment[];
+  readonly departures: readonly ScheduleException[];
+  readonly rosters: readonly BarberSchedule[];
+  readonly locations: readonly ShopLocation[];
+  /** Each client's projection as the server keeps it: whom and where they first came to. */
+  readonly clientStats: readonly ClientStatsRecord[];
+};
+
 /**
- * The fixture month as the figures read it (`frame-ports.ts`, the
- * analytics pipeline), on the showcase's day: the same visits, departures,
- * rosters and shops as the lived-in shop, without the contacts and names a
- * screen adds.
+ * The lived-in shop as the figures read it: its visits, departures,
+ * rosters and shops, and each client's stats as the projection would hold
+ * them at the showcase's now (`ClientStatsSystem.stats`, the pure part of
+ * `projectClientStats`) — so a month's new clients are counted as the
+ * server counts them.
  */
-export const SHOP_MONTH = onShowcaseDay({
-  visits: ANALYTICS_FIXTURE_VISITS,
-  departures: ANALYTICS_FIXTURE_DEPARTURES,
-  rosters: ANALYTICS_FIXTURE_ROSTERS,
-  locations: ANALYTICS_FIXTURE_LOCATIONS,
+export const shopFigures = once((): ShopFigures => {
+  const shop = livedIn();
+  const now = ZonedTimeSystem.shopNow(SHOWCASE_CLOCK.nowUtcMs, SHOP_ZONE);
+  const policy = ClientStatsPolicy.forBooking(shop.policy);
+  const byClient = new Map<CustomerId, Appointment[]>();
+  for (const visit of shop.visits) {
+    for (const id of visit.subjectCustomerIds) {
+      const theirs = byClient.get(id) ?? [];
+      theirs.push(visit);
+      byClient.set(id, theirs);
+    }
+  }
+  return {
+    visits: shop.visits,
+    departures: shop.exceptions,
+    rosters: shop.schedules,
+    locations: shop.locations,
+    clientStats: shop.customers.map((customer) => ({
+      id: customer.id,
+      customerId: customer.id,
+      ...ClientStatsSystem.stats(
+        customer.id,
+        byClient.get(customer.id) ?? [],
+        policy,
+        now,
+      ),
+      version: 1,
+      updatedAtUtcMs: SHOWCASE_CLOCK.nowUtcMs,
+      ...PolicyPassStamp.NONE,
+    })),
+  };
 });
 
 /**
@@ -313,5 +426,5 @@ export const SHOP_MONTH = onShowcaseDay({
  * (`frame-ports.ts`), so the screen behind them is the real one.
  */
 export function shopOf(data: DataState): Shop {
-  return data === DataState.Empty ? EMPTY : LIVED_IN;
+  return data === DataState.Empty ? EMPTY : livedIn();
 }

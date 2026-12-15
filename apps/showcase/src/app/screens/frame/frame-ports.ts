@@ -9,13 +9,18 @@ import {
   of,
   switchMap,
 } from 'rxjs';
-import { AuthDeployment, TenantConfig } from '@core/components';
+import {
+  AuthDeployment,
+  type StaffPermissions,
+  TenantConfig,
+} from '@core/components';
+import type { User } from '@core/entities';
 import {
   PipelineError,
   PipelineErrorCode,
   RepositoryError,
 } from '@core/errors';
-import { staffAnalytics } from '@core/pipelines';
+import { type StaffAnalyticsPorts, staffAnalytics } from '@core/pipelines';
 import {
   type AnalyticsCallPorts,
   type AppointmentNotePorts,
@@ -148,7 +153,7 @@ import {
 import { DataState, type FrameSettings } from '../world/frame-settings';
 import { PEOPLE, permissionsOf, storedUsers } from '../world/people';
 import { SHOWCASE_CLOCK, onShowcaseDay } from '../world/showcase-clock';
-import { SHOP_MONTH } from '../world/shop';
+import { shopFigures } from '../world/shop';
 import { keeps } from '../world/shop-server';
 import { permissionsIn } from '../world/shop-store';
 import type { FrameShop } from './frame-shop';
@@ -241,6 +246,32 @@ function memoryBookingDraftPorts(): BookingDraftPorts {
 const LOYALTY_CATALOG = onShowcaseDay(loyaltyCatalogFixture());
 
 /**
+ * The analytics pipeline's ports for a frame: the fixture month's, with
+ * every read of a dated table, the clients' first visits and the clock
+ * answered by the lived-in shop on the showcase's day (`shopFigures`).
+ */
+export function shopAnalyticsPorts(
+  permissions: StaffPermissions,
+  users: readonly User[],
+): StaffAnalyticsPorts {
+  const { ivan, niko, maria } = ANALYTICS_FIXTURE_BARBERS;
+  const figures = shopFigures();
+  return {
+    ...analyticsFixturePorts({ permissions }),
+    ...memoryAnalyticsReadPorts({
+      visits: figures.visits,
+      departures: figures.departures,
+      barberIds: [ivan, maria, niko],
+      locations: figures.locations,
+      clientStats: figures.clientStats,
+    }).ports,
+    ...memoryShopDayReadPorts(figures.rosters),
+    ...memoryClockPorts(SHOWCASE_CLOCK.nowUtcMs),
+    ...memoryProfileLoadPorts(users),
+  };
+}
+
+/**
  * Every port the app's routes reach, bound for one frame: the shop of the
  * data state (`frame-shop.ts`, its acts replayed), the session of the
  * persona, the owner's cells of the permission preset, and the showcase's
@@ -288,21 +319,7 @@ export function framePorts(
   );
 
   const callerUserId = person.user?.id ?? null;
-  // The fixture month's ports, with every read of a dated table and the
-  // clock answered on the showcase's day (`SHOP_MONTH`) instead.
-  const { ivan, niko, maria } = ANALYTICS_FIXTURE_BARBERS;
-  const analytics = staffAnalytics({
-    ...analyticsFixturePorts({ permissions }),
-    ...memoryAnalyticsReadPorts({
-      visits: SHOP_MONTH.visits,
-      departures: SHOP_MONTH.departures,
-      barberIds: [ivan, maria, niko],
-      locations: SHOP_MONTH.locations,
-    }).ports,
-    ...memoryShopDayReadPorts(SHOP_MONTH.rosters),
-    ...memoryClockPorts(SHOWCASE_CLOCK.nowUtcMs),
-    ...memoryProfileLoadPorts(users),
-  });
+  const analytics = staffAnalytics(shopAnalyticsPorts(permissions, users));
   // The server's refusal, as the callable edge words it: the domain's
   // `errorCode` rides as the server's code.
   const refused = (errorCode: string) =>
