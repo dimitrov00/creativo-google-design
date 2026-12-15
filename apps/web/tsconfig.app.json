@@ -26,6 +26,9 @@
       "path": "../../libs/features/shared/shell/tsconfig.lib.json"
     },
     {
+      "path": "../../libs/features/app/routes/tsconfig.lib.json"
+    },
+    {
       "path": "../../libs/features/admin/programs/tsconfig.lib.json"
     },
     {

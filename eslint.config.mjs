@@ -172,9 +172,18 @@ export default [
               sourceTag: 'scope:shared',
               onlyDependOnLibsWithTags: ['scope:shared'],
             },
+            // The showcase reaches the features too (2026-12-15, the
+            // «Screens» chapter): it runs the app's own route table in an
+            // iPhone frame, so every routed page is seen live. Nothing
+            // depends on the showcase, so the edge adds no cycle
+            // (docs/architecture/decisions/2026-12-15-screens-in-the-showcase.md).
             {
               sourceTag: 'scope:showcase',
-              onlyDependOnLibsWithTags: ['scope:showcase', 'scope:shared'],
+              onlyDependOnLibsWithTags: [
+                'scope:showcase',
+                'scope:app',
+                'scope:shared',
+              ],
             },
             {
               sourceTag: 'scope:app',

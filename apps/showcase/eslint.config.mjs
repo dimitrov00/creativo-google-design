@@ -1,6 +1,6 @@
 import playwright from 'eslint-plugin-playwright';
 import nx from '@nx/eslint-plugin';
-import baseConfig from '#eslint-config';
+import baseConfig, { LAYER_IMPORT_RESTRICTIONS } from '#eslint-config';
 
 export default [
   {
@@ -34,6 +34,20 @@ export default [
           style: 'kebab-case',
         },
       ],
+    },
+  },
+  {
+    // The «Screens» chapter runs the app over an in-memory shop: its port
+    // bindings are the `@core/testing` doubles the specs use. The showcase
+    // is never deployed (firebase.json hosts the web app alone), so test
+    // support may reach its pages here and nowhere else (decision
+    // 2026-12-15-screens-in-the-showcase). A rule's options are replaced,
+    // never merged, so this restates the layer half without the testing one.
+    // `**/` first: lint runs with this file's folder or the workspace as the
+    // base path, and a glob from `src/` matches under one of them only.
+    files: ['**/src/app/screens/**/*.ts'],
+    rules: {
+      'no-restricted-imports': ['error', LAYER_IMPORT_RESTRICTIONS],
     },
   },
   {

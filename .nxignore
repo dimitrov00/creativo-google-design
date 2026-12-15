@@ -13,6 +13,7 @@ libs/infrastructure/port-tokens/src/package.json
 libs/infrastructure/storage/src/package.json
 libs/infrastructure/web-storage/src/package.json
 libs/features/admin/loyalty/src/package.json
+libs/features/app/routes/src/package.json
 libs/features/admin/programs/src/package.json
 libs/features/admin/team/src/package.json
 libs/features/client/account/src/package.json

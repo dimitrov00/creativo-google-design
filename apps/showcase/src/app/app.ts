@@ -41,6 +41,7 @@ function sectionOf(url: string): string {
   if (path === '/' || path === '' || path === '/whats-new') return '/';
   if (path.startsWith('/foundations')) return '/foundations';
   if (path.startsWith('/reference')) return '/reference';
+  if (path.startsWith('/screens')) return '/screens';
   // Chapters, component pages and compositions are all «Components».
   return '/controls';
 }
@@ -89,6 +90,7 @@ export class App {
     { label: 'Overview', path: '/' },
     { label: 'Foundations', path: '/foundations' },
     { label: 'Components', path: '/controls' },
+    { label: 'Screens', path: '/screens' },
     { label: 'Reference', path: '/reference' },
   ];
 

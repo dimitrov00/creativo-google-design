@@ -1,0 +1,101 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../../../../dist/out-tsc/libs/features/app/routes/lib",
+    "tsBuildInfoFile": "../../../../dist/out-tsc/libs/features/app/routes/lib/tsconfig.lib.tsbuildinfo",
+    "declaration": true,
+    "declarationMap": true,
+    "inlineSources": true,
+    "types": [],
+    "composite": true,
+    "rootDir": "../../../..",
+    "sourceMap": true
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": [
+    "src/**/*.spec.ts",
+    "src/**/*.test.ts",
+    "vite.config.ts",
+    "vite.config.mts",
+    "vitest.config.ts",
+    "vitest.config.mts",
+    "src/**/*.test.tsx",
+    "src/**/*.spec.tsx",
+    "src/**/*.test.js",
+    "src/**/*.spec.js",
+    "src/**/*.test.jsx",
+    "src/**/*.spec.jsx",
+    "src/test-setup.ts"
+  ],
+  "references": [
+    {
+      "path": "../../../ecs-core/tsconfig.lib.json"
+    },
+    {
+      "path": "../../admin/loyalty/tsconfig.lib.json"
+    },
+    {
+      "path": "../../admin/programs/tsconfig.lib.json"
+    },
+    {
+      "path": "../../admin/team/tsconfig.lib.json"
+    },
+    {
+      "path": "../../client/account/tsconfig.lib.json"
+    },
+    {
+      "path": "../../client/account-state/tsconfig.lib.json"
+    },
+    {
+      "path": "../../client/appointments/tsconfig.lib.json"
+    },
+    {
+      "path": "../../client/auth/tsconfig.lib.json"
+    },
+    {
+      "path": "../../client/booking/tsconfig.lib.json"
+    },
+    {
+      "path": "../../client/notifications/tsconfig.lib.json"
+    },
+    {
+      "path": "../../client/onboarding/tsconfig.lib.json"
+    },
+    {
+      "path": "../../client/profile/tsconfig.lib.json"
+    },
+    {
+      "path": "../../marketing/careers/tsconfig.lib.json"
+    },
+    {
+      "path": "../../marketing/courses/tsconfig.lib.json"
+    },
+    {
+      "path": "../../marketing/events/tsconfig.lib.json"
+    },
+    {
+      "path": "../../marketing/landing/tsconfig.lib.json"
+    },
+    {
+      "path": "../../shared/shell/tsconfig.lib.json"
+    },
+    {
+      "path": "../../staff/analytics/tsconfig.lib.json"
+    },
+    {
+      "path": "../../staff/dashboard/tsconfig.lib.json"
+    },
+    {
+      "path": "../../../infrastructure/port-tokens/tsconfig.lib.json"
+    },
+    {
+      "path": "../../../ui/controls/tsconfig.lib.json"
+    },
+    {
+      "path": "../../../ui/layout/tsconfig.lib.json"
+    },
+    {
+      "path": "../../../ui/modifiers/tsconfig.lib.json"
+    }
+  ]
+}

@@ -61,6 +61,7 @@ import {
   teamAdminPorts,
 } from '@creativo/infrastructure/functions-client';
 import { provideI18n } from '@creativo/infrastructure/i18n';
+import { appRoutes } from '@creativo/features/app/routes';
 import { AuthDeployment, TenantConfig } from '@core/components';
 import type { AuthDeploymentPorts, DefaultLocationPorts } from '@core/ports';
 import {
@@ -78,7 +79,6 @@ import {
   browserTimerPorts,
 } from '@creativo/infrastructure/clock';
 
-import { appRoutes } from './app.routes';
 import { ScheduleReuseStrategy } from './schedule-reuse.strategy';
 import { providePageScroll } from './shell/page-scroll';
 import { environment } from '../environments/environment';

@@ -209,7 +209,7 @@ describe('routeBytes', () => {
       },
       'chunk-PAGE.js': {
         bytes: 1,
-        entryPoint: 'apps/web/src/app/pages/forbidden.page.ts',
+        entryPoint: 'libs/features/app/routes/src/forbidden.route.ts',
         imports: [],
       },
       'chunk-LAZY.js': {
@@ -223,7 +223,7 @@ describe('routeBytes', () => {
   it('counts the initial files and the static closure, never a dynamic import', () => {
     assert.deepEqual(routeBytes(meta), [
       { route: 'libs/features/client/booking/src/index.ts', bytes: 150 },
-      { route: 'apps/web/src/app/pages/forbidden.page.ts', bytes: 101 },
+      { route: 'libs/features/app/routes/src/forbidden.route.ts', bytes: 101 },
     ]);
   });
 
@@ -269,7 +269,7 @@ describe('routeBytes', () => {
     };
     assert.deepEqual(routesOverBudget(routeBytes(meta), budgets), [
       {
-        route: 'apps/web/src/app/pages/forbidden.page.ts',
+        route: 'libs/features/app/routes/src/forbidden.route.ts',
         bytes: 101,
         limit: 100,
       },

@@ -1,0 +1,194 @@
+/* iPhone 16 Pro: 402 × 874 points, a 62-point status bar over the Dynamic
+   Island, a 34-point home indicator, display corners of about 55 points.
+   The device is drawn at its size and scaled as one picture; the host is
+   given the scaled size, so a grid of phones lays out by what it shows. */
+:host {
+  --sc-phone-width: 402px;
+  --sc-phone-height: 874px;
+  --sc-phone-status: 62px;
+  --sc-phone-home: 34px;
+  --sc-phone-bezel: 12px;
+  --sc-phone-corner: 55px;
+
+  display: block;
+}
+
+.sc-phone {
+  --sc-phone-scale: 1;
+
+  inline-size: calc(
+    (var(--sc-phone-width) + 2 * var(--sc-phone-bezel)) * var(--sc-phone-scale)
+  );
+  block-size: calc(
+    (var(--sc-phone-height) + 2 * var(--sc-phone-bezel)) * var(--sc-phone-scale)
+  );
+}
+
+/* Device colours, not the showcase's: a titanium band, and the app's page
+   (`--sys-color-background`, `--sys-color-foreground` of each theme) under
+   the bars, as the app is drawn inside. */
+.sc-phone[data-phone-theme='light'] {
+  --sc-phone-page: #ffffff;
+  --sc-phone-ink: #121212;
+}
+
+.sc-phone[data-phone-theme='dark'] {
+  --sc-phone-page: #000000;
+  --sc-phone-ink: #ffffff;
+}
+
+.sc-phone__device {
+  display: grid;
+  grid-template-rows:
+    var(--sc-phone-status)
+    calc(var(--sc-phone-height) - var(--sc-phone-status) - var(--sc-phone-home))
+    var(--sc-phone-home);
+  inline-size: calc(var(--sc-phone-width) + 2 * var(--sc-phone-bezel));
+  block-size: calc(var(--sc-phone-height) + 2 * var(--sc-phone-bezel));
+  box-sizing: border-box;
+  padding: var(--sc-phone-bezel);
+  border-radius: calc(var(--sc-phone-corner) + var(--sc-phone-bezel));
+  background: #1d1d1f;
+  box-shadow:
+    inset 0 0 0 1.5px #4a4a4e,
+    0 1px 2px rgb(0 0 0 / 0.2),
+    0 12px 32px rgb(0 0 0 / 0.18);
+  transform: scale(var(--sc-phone-scale));
+  transform-origin: 0 0;
+}
+
+.sc-phone__status {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 34px 26px;
+  padding-block-start: 6px;
+  border-start-start-radius: var(--sc-phone-corner);
+  border-start-end-radius: var(--sc-phone-corner);
+  background: var(--sc-phone-page);
+  color: var(--sc-phone-ink);
+}
+
+.sc-phone__time {
+  font: var(--sys-font-headline);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-phone__island {
+  position: absolute;
+  inset-block-start: 11px;
+  inset-inline-start: 50%;
+  inline-size: 126px;
+  block-size: 37px;
+  border-radius: 999px;
+  background: #000000;
+  translate: -50% 0;
+}
+
+.sc-phone__glyphs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* The status glyphs are drawn, not icons: four bars, a fan of three arcs
+   and a battery, in the bar's ink. */
+.sc-phone__signal {
+  display: flex;
+  align-items: end;
+  gap: 2px;
+  block-size: 12px;
+}
+
+.sc-phone__signal > span {
+  inline-size: 3px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.sc-phone__signal > span:nth-child(1) {
+  block-size: 4px;
+}
+
+.sc-phone__signal > span:nth-child(2) {
+  block-size: 6.5px;
+}
+
+.sc-phone__signal > span:nth-child(3) {
+  block-size: 9px;
+}
+
+.sc-phone__signal > span:nth-child(4) {
+  block-size: 12px;
+}
+
+.sc-phone__wifi {
+  inline-size: 16px;
+  block-size: 12px;
+  background: radial-gradient(
+    circle at 50% 100%,
+    currentColor 0 2.5px,
+    transparent 3px 5px,
+    currentColor 5.5px 8px,
+    transparent 8.5px 10.5px,
+    currentColor 11px 13.5px,
+    transparent 14px
+  );
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.sc-phone__battery {
+  position: relative;
+  inline-size: 23px;
+  block-size: 12px;
+  box-sizing: border-box;
+  padding: 2px;
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  border-radius: 4px;
+}
+
+.sc-phone__battery::before {
+  content: '';
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.sc-phone__battery::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-end: -3.5px;
+  inline-size: 1.5px;
+  block-size: 4px;
+  border-radius: 0 1px 1px 0;
+  background: color-mix(in srgb, currentColor 40%, transparent);
+}
+
+.sc-phone__screen {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  border: 0;
+  background: var(--sc-phone-page);
+}
+
+.sc-phone__home {
+  display: grid;
+  place-items: end center;
+  padding-block-end: 8px;
+  border-end-start-radius: var(--sc-phone-corner);
+  border-end-end-radius: var(--sc-phone-corner);
+  background: var(--sc-phone-page);
+}
+
+.sc-phone__indicator {
+  inline-size: 140px;
+  block-size: 5px;
+  border-radius: 999px;
+  background: var(--sc-phone-ink);
+}

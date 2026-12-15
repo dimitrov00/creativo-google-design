@@ -122,6 +122,9 @@
       "@creativo/features/marketing/events": [
         "./libs/features/marketing/events/src/index.ts"
       ],
+      "@creativo/features/app/routes": [
+        "./libs/features/app/routes/src/index.ts"
+      ],
       "@creativo/features/admin/programs": [
         "./libs/features/admin/programs/src/index.ts"
       ],
@@ -157,6 +160,9 @@
       ],
       "@creativo/features/shared/shell/read-as": [
         "./libs/features/shared/shell/src/read-as.ts"
+      ],
+      "@creativo/features/shared/shell/tab-bar": [
+        "./libs/features/shared/shell/src/tab-bar.ts"
       ],
       "@creativo/features/shared/shell/tabs": [
         "./libs/features/shared/shell/src/tabs.ts"

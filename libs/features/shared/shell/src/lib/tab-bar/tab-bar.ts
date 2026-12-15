@@ -7,8 +7,8 @@ import {
 } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { AppTabs } from '@creativo/features/shared/shell';
-import { AppTab, litTabOf } from '@creativo/features/shared/shell/tabs';
+import { AppTabs } from '../tabs/app-tabs.service';
+import { AppTab, litTabOf } from '../tabs/app-tab';
 import { UiBadge } from '@creativo/ui/controls';
 import { UiIcon, type UiIconName } from '@creativo/ui/icons';
 import { UiMaterialDirective } from '@creativo/ui/modifiers';
@@ -54,7 +54,9 @@ const TAB_LOOKS: Readonly<Record<AppTab, TabLook>> = {
  * (Apple HIG, Tab bars). Profile carries what the account menu holds,
  * sign-out included.
  *
- * Local to the app shell: `libs/ui` has no tab bar element.
+ * Part of the app's chrome, not a page: `libs/ui` has no tab bar element,
+ * and its two hosts (`apps/web`'s root and the showcase's screen frame)
+ * mount it the same way, deferred, from its own entry.
  */
 @Component({
   selector: 'cr-tab-bar',

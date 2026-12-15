@@ -25,6 +25,18 @@
           >{{ here.group.title }}</a
         >
       </nav>
+      } @else if (here.group.id === 'screens' && here.entry.path !== '/screens')
+      {
+      <nav class="sc-page__crumbs" aria-label="Breadcrumb">
+        <a
+          routerLink="/screens"
+          uiText
+          uiFont="footnote"
+          uiForegroundStyle="secondary"
+          class="sc-page__crumb"
+          >Screens</a
+        >
+      </nav>
       } @else if (here.group.id === 'foundations') {
       <nav class="sc-page__crumbs" aria-label="Breadcrumb">
         <a

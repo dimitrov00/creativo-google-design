@@ -37,7 +37,7 @@ import {
  * the use case's loop (observe → refresh on the backoff → observe) is driven
  * here by `SessionAccessSystem.readiness` over the same principal sequences,
  * and the refresh count is the number of `REFRESH` steps taken. Then the
- * route guards of apps/web/src/app/guards/* as decisions, and where a person
+ * route guards of libs/features/app/routes/src/lib/guards/* as decisions, and where a person
  * lands (owner rulings 2026-11-25).
  */
 
@@ -123,7 +123,7 @@ describe('SessionAccessSystem.readiness (ensure-session-ready.use-case.spec.ts)'
   });
 });
 
-describe('SessionAccessSystem.decide (apps/web/src/app/guards/*)', () => {
+describe('SessionAccessSystem.decide (libs/features/app/routes/src/lib/guards/*)', () => {
   const active = { routeGate: RouteGate.Active } as const;
   const signedIn = { routeGate: RouteGate.SignedIn } as const;
   const roles = (...required: Role[]) =>

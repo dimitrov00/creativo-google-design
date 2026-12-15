@@ -1,0 +1,354 @@
+import { DataState, Persona } from './world/frame-settings';
+
+/**
+ * THE APP'S SCREENS — one row per page the app's route table
+ * (`@creativo/features/app/routes`) opens. The showcase draws each one live
+ * in a phone (`/screens/<slug>`), and all of them side by side
+ * (`/screens`), over the in-memory shop in `world/`.
+ *
+ * Held like the element pages: `screens.spec.ts` fails when a route that
+ * loads a page has no row here, when a row names a route that is gone, when
+ * a screen no longer boots for the people it lists, and when the catalogue
+ * leaves one out. A new page is not done until it has its row.
+ */
+
+/** Where in the app a screen stands — the chapters of the Screens section. */
+export const ScreenArea = {
+  Public: 'public',
+  SignIn: 'sign-in',
+  Client: 'client',
+  Staff: 'staff',
+  Admin: 'admin',
+  Support: 'support',
+} as const;
+export type ScreenArea = (typeof ScreenArea)[keyof typeof ScreenArea];
+
+export type ScreenAreaInfo = {
+  readonly area: ScreenArea;
+  readonly title: string;
+  readonly lede: string;
+};
+
+/** The areas in reading order, as the gallery and the navigation show them. */
+export const SCREEN_AREAS: readonly ScreenAreaInfo[] = [
+  {
+    area: ScreenArea.Public,
+    title: 'Public',
+    lede: 'What anyone sees before signing in.',
+  },
+  {
+    area: ScreenArea.SignIn,
+    title: 'Sign-in',
+    lede: 'The way in: the phone code and the new account.',
+  },
+  {
+    area: ScreenArea.Client,
+    title: 'Client',
+    lede: 'A client’s own pages: the home, visits, inbox and profile.',
+  },
+  {
+    area: ScreenArea.Staff,
+    title: 'Staff',
+    lede: 'The people at the chairs: the day, the figures, their own page.',
+  },
+  {
+    area: ScreenArea.Admin,
+    title: 'Admin',
+    lede: 'The owner’s pages: the team, its rights, programs and loyalty.',
+  },
+  {
+    area: ScreenArea.Support,
+    title: 'Support',
+    lede: 'The vendor’s support, and the page a refusal ends on.',
+  },
+];
+
+export type Screen = {
+  /** The screen's own address in the showcase: `/screens/<slug>`. */
+  readonly slug: string;
+  /** The route's `path` in the app's table, as written there (`staff/analytics/:card`). */
+  readonly route: string;
+  /** The app address the phone opens: the route with its parameters filled in. */
+  readonly url: string;
+  readonly name: string;
+  readonly area: ScreenArea;
+  /** One line on what the screen is for. */
+  readonly summary: string;
+  /**
+   * The people the screen is for, the first the one it opens as. Every one
+   * of them is one the route's guards admit (`screens.spec.ts`).
+   */
+  readonly personas: readonly Persona[];
+  /** The data states worth looking at; the first is the one it opens with. */
+  readonly data: readonly DataState[];
+};
+
+/** Every state: the screen reads the shop. */
+const READS: readonly DataState[] = [
+  DataState.LivedIn,
+  DataState.Empty,
+  DataState.Loading,
+  DataState.Error,
+];
+
+/** A screen that draws the same whatever the shop holds. */
+const STILL: readonly DataState[] = [DataState.LivedIn];
+
+export const SCREENS: readonly Screen[] = [
+  {
+    slug: 'landing',
+    route: '',
+    url: '/',
+    name: 'Landing',
+    area: ScreenArea.Public,
+    summary: 'The front door: the film, the promise and the way to book.',
+    personas: [Persona.Visitor],
+    data: STILL,
+  },
+  {
+    slug: 'book',
+    route: 'book',
+    url: '/book',
+    name: 'Book',
+    area: ScreenArea.Public,
+    summary: 'Place, barber, service and time — the booking flow.',
+    personas: [Persona.Client, Persona.Visitor],
+    data: READS,
+  },
+  {
+    slug: 'careers',
+    route: 'careers',
+    url: '/careers',
+    name: 'Careers',
+    area: ScreenArea.Public,
+    summary: 'The open positions at the shop.',
+    personas: [Persona.Visitor, Persona.Client],
+    data: READS,
+  },
+  {
+    slug: 'courses',
+    route: 'courses',
+    url: '/courses',
+    name: 'Courses',
+    area: ScreenArea.Public,
+    summary: 'The academy’s courses.',
+    personas: [Persona.Visitor, Persona.Client],
+    data: READS,
+  },
+  {
+    slug: 'events',
+    route: 'events',
+    url: '/events',
+    name: 'Events',
+    area: ScreenArea.Public,
+    summary: 'What is on at the shop.',
+    personas: [Persona.Visitor, Persona.Client],
+    data: READS,
+  },
+  {
+    slug: 'sign-in',
+    route: 'auth',
+    url: '/auth',
+    name: 'Sign in',
+    area: ScreenArea.SignIn,
+    summary: 'A phone number, then the code sent to it.',
+    personas: [Persona.Visitor],
+    data: STILL,
+  },
+  {
+    slug: 'onboarding',
+    route: 'onboarding',
+    url: '/onboarding',
+    name: 'New account',
+    area: ScreenArea.SignIn,
+    summary: 'A new sign-up’s name, birthday and terms.',
+    personas: [Persona.Onboarding],
+    data: STILL,
+  },
+  {
+    slug: 'account',
+    route: 'account',
+    url: '/account',
+    name: 'Home',
+    area: ScreenArea.Client,
+    summary:
+      'A client’s home: the next visit, the pass and what is left to fill in.',
+    personas: [Persona.Client],
+    data: READS,
+  },
+  {
+    slug: 'visits',
+    route: 'account/appointments',
+    url: '/account/appointments',
+    name: 'Visits',
+    area: ScreenArea.Client,
+    summary: 'The visits ahead and behind.',
+    personas: [Persona.Client],
+    data: READS,
+  },
+  {
+    slug: 'notifications',
+    route: 'account/notifications',
+    url: '/account/notifications',
+    name: 'Notifications',
+    area: ScreenArea.Client,
+    summary: 'The inbox: reminders, changes and the waitlist.',
+    personas: [Persona.Client, Persona.Barber],
+    data: READS,
+  },
+  {
+    slug: 'profile',
+    route: 'account/profile',
+    url: '/account/profile',
+    name: 'Profile',
+    area: ScreenArea.Client,
+    summary:
+      'The account menu: personal details, language, theme and sign-out.',
+    personas: [Persona.Client, Persona.Barber, Persona.Owner],
+    data: READS,
+  },
+  {
+    slug: 'schedule',
+    route: 'staff/schedule',
+    url: '/staff/schedule',
+    name: 'Schedule',
+    area: ScreenArea.Staff,
+    summary: 'The day at the chairs, as a list, a day, three days or a week.',
+    personas: [Persona.Barber, Persona.Receptionist, Persona.Owner],
+    data: READS,
+  },
+  {
+    slug: 'analytics',
+    route: 'staff/analytics',
+    url: '/staff/analytics',
+    name: 'Analytics',
+    area: ScreenArea.Staff,
+    summary: 'The month’s figures: takings, time, tips and who comes back.',
+    personas: [Persona.Barber, Persona.Owner],
+    data: READS,
+  },
+  {
+    slug: 'analytics-card',
+    route: 'staff/analytics/:card',
+    url: '/staff/analytics/takings',
+    name: 'Analytics card',
+    area: ScreenArea.Staff,
+    summary: 'One figure on its own screen — here the takings.',
+    personas: [Persona.Barber, Persona.Owner],
+    data: READS,
+  },
+  {
+    slug: 'own-profile',
+    route: 'staff/profile',
+    url: '/staff/profile',
+    name: 'My barber page',
+    area: ScreenArea.Staff,
+    summary: 'A barber’s own record: photo, words, services and hours.',
+    personas: [Persona.Barber],
+    data: READS,
+  },
+  {
+    slug: 'team',
+    route: 'admin/team',
+    url: '/admin/team',
+    name: 'Team',
+    area: ScreenArea.Admin,
+    summary: 'Everyone who works here, and where each one stands.',
+    personas: [Persona.Owner],
+    data: READS,
+  },
+  {
+    slug: 'team-member',
+    route: 'admin/team/member/:barberId',
+    url: '/admin/team/member/b-niko',
+    name: 'Team member',
+    area: ScreenArea.Admin,
+    summary: 'One barber’s record, as the owner edits it — here Niko’s.',
+    personas: [Persona.Owner],
+    data: READS,
+  },
+  {
+    slug: 'team-account',
+    route: 'admin/team/account/:userId',
+    url: '/admin/team/account/u-desk',
+    name: 'Staff account',
+    area: ScreenArea.Admin,
+    summary:
+      'An account with no chair — here the front desk’s — and its roles.',
+    personas: [Persona.Owner],
+    data: READS,
+  },
+  {
+    slug: 'permissions',
+    route: 'admin/team/permissions',
+    url: '/admin/team/permissions',
+    name: 'Permissions',
+    area: ScreenArea.Admin,
+    summary: 'What each staff level may do.',
+    personas: [Persona.Owner],
+    data: READS,
+  },
+  {
+    slug: 'permission-level',
+    route: 'admin/team/permissions/:level',
+    url: '/admin/team/permissions/barber',
+    name: 'Permission level',
+    area: ScreenArea.Admin,
+    summary: 'One level’s cells — here the barbers’.',
+    personas: [Persona.Owner],
+    data: READS,
+  },
+  {
+    slug: 'programs',
+    route: 'admin/programs',
+    url: '/admin/programs',
+    name: 'Programs',
+    area: ScreenArea.Admin,
+    summary: 'The courses, events and positions the public pages show.',
+    personas: [Persona.ContentManager, Persona.Owner],
+    data: READS,
+  },
+  {
+    slug: 'rhythm',
+    route: 'admin/loyalty/rhythm',
+    url: '/admin/loyalty/rhythm',
+    name: 'Rhythm',
+    area: ScreenArea.Admin,
+    summary: 'The loyalty rule: how often a regular comes.',
+    personas: [Persona.Owner, Persona.Support],
+    data: READS,
+  },
+  {
+    slug: 'support',
+    route: 'support',
+    url: '/support',
+    name: 'Support',
+    area: ScreenArea.Support,
+    summary: 'Read the app as a person, to help them.',
+    personas: [Persona.Support],
+    data: READS,
+  },
+  {
+    slug: 'forbidden',
+    route: 'forbidden',
+    url: '/forbidden',
+    name: 'Forbidden',
+    area: ScreenArea.Support,
+    summary: 'Where a refused address ends.',
+    personas: [Persona.Client, Persona.Barber],
+    data: STILL,
+  },
+];
+
+/** The showcase page of one screen. */
+export function screenPath(slug: string): string {
+  return `/screens/${slug}`;
+}
+
+export function screenOf(slug: string): Screen | null {
+  return SCREENS.find((screen) => screen.slug === slug) ?? null;
+}
+
+export function screensIn(area: ScreenArea): readonly Screen[] {
+  return SCREENS.filter((screen) => screen.area === area);
+}

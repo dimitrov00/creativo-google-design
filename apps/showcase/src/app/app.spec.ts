@@ -33,7 +33,7 @@ describe('App', () => {
 
     expect(host.querySelector('ui-toolbar')).not.toBeNull();
     expect(host.querySelectorAll('nav[aria-label="Sections"] a').length).toBe(
-      4,
+      5,
     );
     expect(host.querySelector('[data-testid="open-search"]')).not.toBeNull();
     expect(

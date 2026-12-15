@@ -1,4 +1,5 @@
 import type { UiIconName } from '@creativo/ui/icons';
+import { SCREEN_AREAS, SCREENS, screenPath } from '../screens/screens';
 import {
   ELEMENT_PAGE_INDEX,
   type ElementPageSlug,
@@ -561,6 +562,35 @@ export const CATALOG: readonly CatalogGroup[] = [
         elements: [],
         summary: 'The admin’s team list, a barber’s card and its states.',
       },
+    ],
+  },
+  {
+    id: 'screens',
+    title: 'Screens',
+    eyebrow: 'The app · Live in a phone',
+    lede: 'Every page of the app, running over a shop held in memory, as any of its people would see it.',
+    components: false,
+    entries: [
+      {
+        name: 'All screens',
+        path: '/screens',
+        elements: [],
+        summary:
+          'Every page of the app at a glance, live in a phone, as any of its people.',
+        keywords: ['pages', 'app', 'phone', 'iphone', 'mobile', 'gallery'],
+      },
+      ...SCREENS.map((screen): CatalogEntry => ({
+        name: screen.name,
+        path: screenPath(screen.slug),
+        elements: [],
+        summary: screen.summary,
+        keywords: [
+          'screen',
+          screen.url,
+          SCREEN_AREAS.find((area) => area.area === screen.area)?.title ??
+            screen.area,
+        ],
+      })),
     ],
   },
   {

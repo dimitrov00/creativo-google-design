@@ -1,0 +1,83 @@
+<sc-page [scTitle]="screen.name" [scWide]="true">
+  <sc-screen-settings
+    [scChoice]="choice()"
+    [scPersonas]="screen.personas"
+    [scData]="screen.data"
+    (scChoiceChange)="choose($event)"
+  />
+
+  <div class="sc-screen">
+    <sc-phone-frame
+      class="sc-screen__phone"
+      [scSrc]="src()"
+      [scTitle]="screen.name + ', seen as ' + person().label"
+      [scTheme]="choice().theme"
+    />
+
+    <aside class="sc-screen__facts" aria-label="About this screen">
+      <dl class="sc-screen__list">
+        <div class="sc-screen__fact">
+          <dt uiText uiFont="footnote" uiForegroundStyle="secondary">
+            Seen as
+          </dt>
+          <dd uiText uiFont="body">
+            <strong>{{ person().label }}</strong> — {{ person().summary }}
+          </dd>
+        </div>
+        <div class="sc-screen__fact">
+          <dt uiText uiFont="footnote" uiForegroundStyle="secondary">
+            Made for
+          </dt>
+          <dd class="sc-screen__people">
+            @for (who of madeFor; track who.persona) {
+            <button
+              uiButton
+              uiButtonStyle="bordered"
+              uiTint="neutral"
+              uiControlSize="small"
+              type="button"
+              [attr.aria-pressed]="settings().persona === who.persona"
+              [attr.data-testid]="'made-for-' + who.persona"
+              (click)="seeAs(who.persona)"
+            >
+              {{ who.label }}
+            </button>
+            }
+          </dd>
+        </div>
+        <div class="sc-screen__fact">
+          <dt uiText uiFont="footnote" uiForegroundStyle="secondary">Opens</dt>
+          <dd><code>{{ screen.url }}</code></dd>
+        </div>
+        <div class="sc-screen__fact">
+          <dt uiText uiFont="footnote" uiForegroundStyle="secondary">Route</dt>
+          <dd>
+            <code>{{ screen.route === '' ? "''" : screen.route }}</code> in
+            <code>&#64;creativo/features/app/routes</code>
+          </dd>
+        </div>
+      </dl>
+
+      <a
+        uiButton
+        uiButtonStyle="bordered"
+        uiTint="neutral"
+        uiControlSize="regular"
+        target="_blank"
+        rel="noopener"
+        data-testid="open-frame"
+        [href]="src()"
+      >
+        <span>Open on its own</span>
+        <ui-icon uiName="link.external" />
+      </a>
+      <p uiText uiFont="footnote" uiForegroundStyle="secondary">
+        The phone holds the app itself: its routes and guards, over a shop held
+        in memory and a clock stopped at Monday 28 September, 09:00. Taps work
+        as in the app; what would be saved to the server is not kept yet. Open
+        it on its own to try it in another browser, or on a phone on the same
+        network.
+      </p>
+    </aside>
+  </div>
+</sc-page>

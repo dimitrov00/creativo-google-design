@@ -4,6 +4,7 @@ import {
   ELEMENT_PAGE_SLUGS,
 } from './catalog/element-pages.index.generated';
 import { ELEMENT_PAGE_LOADERS } from './catalog/element-pages.loaders.generated';
+import { SCREENS, screenPath } from './screens/screens';
 
 /**
  * The pages written from a docs file beside an element (`pnpm ui:docs`):
@@ -18,6 +19,18 @@ const elementDocsRoutes: Route[] = ELEMENT_PAGE_SLUGS.map((slug) => ({
       (m) => m.ElementDocsPage,
     ),
   resolve: { elementPage: ELEMENT_PAGE_LOADERS[slug] },
+}));
+
+/**
+ * The app's screens (`screens/screens.ts`): one route each, all drawn by the
+ * one screen page, which reads its screen from the route's data — so a row
+ * in the registry is the whole of adding a screen here.
+ */
+const screenRoutes: Route[] = SCREENS.map((screen) => ({
+  path: screenPath(screen.slug).slice(1),
+  data: { screen: screen.slug },
+  loadComponent: () =>
+    import('./pages/screens/screen.page').then((m) => m.ScreenPage),
 }));
 
 export const appRoutes: Route[] = [
@@ -595,4 +608,12 @@ export const appRoutes: Route[] = [
         (m) => m.TeamCompositionPage,
       ),
   },
+  {
+    path: 'screens',
+    loadComponent: () =>
+      import('./pages/screens/screens-index.page').then(
+        (m) => m.ScreensIndexPage,
+      ),
+  },
+  ...screenRoutes,
 ];
