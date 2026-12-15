@@ -23,6 +23,7 @@
   "// routes 2026-11-30": "Client booking to 1.88 MB (built 1.8401, 99 bytes over the 1.84 it stood about 0.4 kB under): the code field's press rule (a press on an empty slot lands on the first empty one, a typed digit is replaced in place — about 0.5 kB) lands in the shared design-system chunk every feature route loads, because the builder keeps the `@creativo/ui/controls` barrel whole; booking had the least room. The route itself grew 34 kB since 2026-11-27 (built 1.8056 then), from the programs' rich text and contact work riding the shared chunks. About 2% above the build.",
   "// routes 2026-11-30, side effects": "Every ceiling lowered to about 5% above that day's build, after every library under libs/ui, libs/features and libs/shared/view-state was marked free of side effects (a `src/package.json`, as ecs-core and the infrastructure libraries already had): the builder no longer keeps a whole barrel for a route that uses part of it. Client booking fell from 1.840 MB to 1.510 (the programs' contact sheet, the rich text renderer, the programs rules and the engagement errors it never used are gone from it, with the site menu, the gauge, the medal, the coupon card and more), the staff schedule from 2.176 to 1.679, the smallest page from 1.29 MB to 0.78. The default is 1.22 MB (the largest route under it, admin programs, built 1.153); client account and the team member page fall under it and lose their own ceilings. The notes above this one describe barrels kept whole — that no longer happens.",
   "// routes 2026-12-01": "Client booking lowered to 1.52 MB (built 1.4524, where it built 1.510 on 2026-11-30) and client onboarding to 1.26 MB (built 1.2017), each about 5% above its build: the animation library (gsap, 72.5 kB) left the two routes that end in a celebration. `ui-confetti`, the only thing that uses it, now fetches it on demand, and the two flows warm it while the browser is idle. No other ceiling moves. The accessibility pass over the design system (the calendar grid's keyboard and the month picker's named days, the sheet's Tab trap, the toast's live region, the charts' table words, the 44-point hit areas of the small controls) adds to the routes that use those elements: the staff schedule builds 1.697 (1.679 on 2026-11-30) and admin programs 1.162 (1.153), each still about 4 to 5% under the ceiling it was given that day.",
+  "// routes 2026-12-15": "Admin programs given a ceiling of its own, 1.25 MB (built 1.2206, 612 bytes over the 1.22 MB default it stood about 1 kB under): the rule for where a page opens (a new page at its top, back to where the person was, kept up with as the page loads; `apps/web/src/app/shell/page-scroll.ts`, 1.6 kB) is in the initial chunk every route loads. About 2.4% above the build.",
   "defaultRouteBytes": 1220000,
   "routes": {
     "libs/features/staff/dashboard/src/index.ts": 1770000,
@@ -32,7 +33,8 @@
     "libs/features/client/appointments/src/index.ts": 1250000,
     "libs/features/client/onboarding/src/index.ts": 1260000,
     "libs/features/client/profile/src/index.ts": 1250000,
-    "libs/features/admin/team/src/support.route.ts": 1280000
+    "libs/features/admin/team/src/support.route.ts": 1280000,
+    "libs/features/admin/programs/src/index.ts": 1250000
   },
   "// publicAssetBytes": "Any one file under apps/web/public. Today's largest is welcome.mp4, 4.37 MB; lower this when the videos are recompressed.",
   "publicAssetBytes": 4500000

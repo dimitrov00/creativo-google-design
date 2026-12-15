@@ -9,6 +9,7 @@ import {
 } from '@core/primitives';
 import { EmploymentReminderSystem } from '@core/systems';
 import { StaffAccessService } from '@creativo/features/client/account-state';
+import { AppTabs } from '@creativo/features/shared/shell';
 import { TeamCatalogService } from '@creativo/features/shared/catalog';
 import { StaffDayStore } from '../staff-day.store';
 
@@ -76,7 +77,9 @@ export function analyticsEntryQueryOf(
  *
  * Since the owner's ruling of 2026-11-25 (Q2) it is the shop's view: it
  * carries its word from 600px of bar, and a badge counting the decisions
- * «Анализи» opens with (`pending`).
+ * «Анализи» opens with (`pending`). On a phone the tab bar's «Анализи» is
+ * the way in (2026-12-14): the button is hidden there and the tab carries
+ * the count (`AppTabs.analyticsPending`).
  */
 @Injectable()
 export class AnalyticsEntry {
@@ -122,6 +125,15 @@ export class AnalyticsEntry {
       if (this.prefetched || !this.reads()) return;
       this.prefetched = true;
       prefetchAnalytics();
+    });
+    // The same count on the phone's «Анализи» tab, which stands in for the
+    // chart button there. Only an answer is passed on: the 0 before the
+    // team and the shop's today are known is not one.
+    const tabs = inject(AppTabs);
+    effect(() => {
+      const count = this.pending();
+      if (this.day.todayKey() === null || !this.team.teamKnown()) return;
+      tabs.reportAnalyticsPending(count);
     });
   }
 

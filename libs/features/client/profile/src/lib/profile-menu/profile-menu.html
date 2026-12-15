@@ -1,0 +1,156 @@
+<ng-container *transloco="let t">
+  @if (menuSection() === ProfileMenuSection.Preferences) {
+  <!-- The menu's lead row: how the app behaves, at the top. -->
+  <ui-stack uiAxis="horizontal" uiAlignment="center" uiSpacing="none">
+    <cr-locale-theme-toggle variant="toolbar" />
+  </ui-stack>
+  } @else {
+  <!-- The menu's own run, in its order and words, less the rows that open
+       one of the person's tabs. -->
+  <ui-stack uiSpacing="regular" data-testid="profile-menu-destinations">
+    @if (identity.completion(); as progress) {
+    <ui-list-group>
+      <a
+        routerLink="/onboarding"
+        [queryParams]="{
+          phase: OnboardingPhase.Personalize,
+          step: identity.nextOpenStep(),
+        }"
+        uiListRow
+        uiSize="large"
+        uiAlignment="leading"
+        [uiInteractive]="true"
+        data-testid="profile-menu-complete-profile"
+      >
+        <ui-icon uiLeading uiName="account.profile" uiScale="medium" />
+        <ui-stack uiSpacing="tight" class="profile-menu__setup">
+          <span>{{ t('landing.menu.completeProfile') }}</span>
+          <ui-progress-view
+            [uiValue]="progress.done / progress.total"
+            [uiLabel]="
+              t('account.completion.progress', {
+                done: progress.done,
+                total: progress.total,
+              })
+            "
+          />
+        </ui-stack>
+        <ng-container ngProjectAs="[uiTrailing]">
+          <span uiTrailing uiText uiFont="footnote"
+            >{{ progress.done }}/{{ progress.total }}</span
+          >
+        </ng-container>
+      </a>
+    </ui-list-group>
+    } @if (rows().own.length > 0) {
+    <ui-list-group>
+      @for (row of rows().own; track row.id) {
+      <a
+        [routerLink]="row.link"
+        uiListRow
+        uiSize="large"
+        [uiInteractive]="true"
+        [attr.data-testid]="'profile-menu-' + row.id"
+      >
+        <ui-icon uiLeading [uiName]="row.glyph" uiScale="medium" />
+        {{ t(row.word) }}
+      </a>
+      }
+    </ui-list-group>
+    }
+
+    <!-- Filled for a client, as in the menu; neutral for staff, whose
+         filled row is the schedule. -->
+    @let book = rows().book;
+    <a
+      [routerLink]="book.link"
+      uiListRow
+      uiSize="large"
+      [uiVariant]="identity.isStaffMember() ? 'neutral' : 'prominent'"
+      [uiInteractive]="true"
+      [attr.data-testid]="'profile-menu-' + book.id"
+    >
+      <ui-icon uiLeading [uiName]="book.glyph" uiScale="medium" />
+      {{ t(book.word) }}
+    </a>
+
+    <ui-list-group>
+      @for (row of rows().account; track row.id) {
+      <a
+        [routerLink]="row.link"
+        uiListRow
+        uiSize="large"
+        [uiInteractive]="true"
+        [attr.data-testid]="'profile-menu-' + row.id"
+      >
+        <ui-icon uiLeading [uiName]="row.glyph" uiScale="medium" />
+        {{ t(row.word) }}
+        <ng-container ngProjectAs="[uiTrailing]">
+          @if (row.id === MENU_ROWS.notifications.id && unread()) {
+          <span
+            uiTrailing
+            uiBadge
+            uiTone="accent"
+            uiProminence="increased"
+            data-testid="profile-menu-notifications-count"
+            >{{ unread() }}</span
+          >
+          }
+        </ng-container>
+      </a>
+      }
+    </ui-list-group>
+
+    @if (rows().manage.length > 0) {
+    <ui-list-group>
+      @for (row of rows().manage; track row.id) {
+      <a
+        [routerLink]="row.link"
+        uiListRow
+        uiSize="large"
+        [uiInteractive]="true"
+        [attr.data-testid]="'profile-menu-' + row.id"
+      >
+        <ui-icon uiLeading [uiName]="row.glyph" uiScale="medium" />
+        {{ t(row.word) }}
+      </a>
+      }
+    </ui-list-group>
+    }
+
+    <ui-list-group>
+      @for (row of rows().anchors; track row.id) {
+      <a [href]="row.link" uiListRow uiSize="large" [uiInteractive]="true">
+        <ui-icon uiLeading [uiName]="row.glyph" uiScale="medium" />
+        {{ t(row.word) }}
+      </a>
+      } @for (row of rows().pages; track row.id) {
+      <a
+        [routerLink]="row.link"
+        uiListRow
+        uiSize="large"
+        [uiInteractive]="true"
+      >
+        <ui-icon uiLeading [uiName]="row.glyph" uiScale="medium" />
+        {{ t(row.word) }}
+      </a>
+      }
+    </ui-list-group>
+
+    <ui-list-group>
+      <button
+        type="button"
+        uiListRow
+        uiSize="large"
+        [uiInteractive]="true"
+        uiForegroundStyle="destructive"
+        data-testid="profile-menu-sign-out"
+        (click)="signOut()"
+      >
+        <ui-icon uiLeading uiName="auth.signOut" uiScale="medium" />
+        {{ t('landing.menu.signOut') }}
+      </button>
+    </ui-list-group>
+  </ui-stack>
+  }
+</ng-container>

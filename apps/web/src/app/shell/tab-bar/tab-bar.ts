@@ -1,0 +1,94 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+} from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { AppTabs } from '@creativo/features/shared/shell';
+import { AppTab, litTabOf } from '@creativo/features/shared/shell/tabs';
+import { UiBadge } from '@creativo/ui/controls';
+import { UiIcon, type UiIconName } from '@creativo/ui/icons';
+import { UiMaterialDirective } from '@creativo/ui/modifiers';
+
+/** How the bar draws one tab: where it leads, its glyph and its word. */
+type TabLook = {
+  readonly path: string;
+  readonly icon: UiIconName;
+  /** The key under `tabs.`, and the tab's test id. */
+  readonly word: string;
+};
+
+const TAB_LOOKS: Readonly<Record<AppTab, TabLook>> = {
+  [AppTab.Home]: { path: '/account', icon: 'tab.home', word: 'home' },
+  [AppTab.Visits]: {
+    path: '/account/appointments',
+    icon: 'tab.visits',
+    word: 'visits',
+  },
+  [AppTab.Schedule]: {
+    path: '/staff/schedule',
+    icon: 'tab.schedule',
+    word: 'schedule',
+  },
+  [AppTab.Analytics]: {
+    path: '/staff/analytics',
+    icon: 'tab.analytics',
+    word: 'analytics',
+  },
+  [AppTab.Profile]: {
+    path: '/account/profile',
+    icon: 'tab.profile',
+    word: 'profile',
+  },
+};
+
+/**
+ * THE PHONE'S TAB BAR (ruled 2026-12-14), floating at the bottom of a phone
+ * (≤ 760 px) in place of the logo header and the schedule's account face.
+ * It follows who the person is (`AppTabs`): a client gets Начало · Часове ·
+ * Профил, whoever works the book График · Анализи · Профил. Navigation only:
+ * booking stays a button on the page, because a tab never performs an action
+ * (Apple HIG, Tab bars). Profile carries what the account menu holds,
+ * sign-out included.
+ *
+ * Local to the app shell: `libs/ui` has no tab bar element.
+ */
+@Component({
+  selector: 'cr-tab-bar',
+  imports: [
+    RouterLink,
+    RouterLinkActive,
+    TranslocoDirective,
+    UiBadge,
+    UiIcon,
+    UiMaterialDirective,
+  ],
+  templateUrl: './tab-bar.html',
+  styleUrl: './tab-bar.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class TabBar {
+  /** The section the current page belongs to (its route's `data.tab`). */
+  readonly section = input.required<AppTab>();
+
+  protected readonly appTabs = inject(AppTabs);
+
+  protected readonly tabs = computed(() =>
+    this.appTabs.tabs().map((tab) => ({ tab, ...TAB_LOOKS[tab] })),
+  );
+
+  /** The tab lit: the page's own, or Profile for a page reached from there. */
+  protected readonly lit = computed(() =>
+    litTabOf(this.appTabs.tabs(), this.section()),
+  );
+
+  protected readonly AppTab = AppTab;
+
+  /** Tapping the tab you are on goes back to the top, as on iOS. */
+  protected toTop(tab: AppTab): void {
+    if (tab === this.lit()) window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}

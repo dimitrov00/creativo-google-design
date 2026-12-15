@@ -100,11 +100,22 @@ export interface StaffDayWords {
 }
 
 /**
- * Which DS options the scope switcher's «Всички» answers by — the menu's
- * option id for "every chair", never a `BarberId` (a DS option id: the
- * value the `ui-choice-menu` hands back and is handed as its selection).
+ * The id the schedule filter's «Всички бръснари» answers by — "every
+ * chair", never a `BarberId`.
  */
 export const SCOPE_ALL = 'all';
+
+/** One row of the schedule filter's barber group: everyone, or one chair. */
+export type ScopeChoiceVm = {
+  /** A `BarberId`, or {@link SCOPE_ALL}. */
+  readonly id: string;
+  readonly label: string;
+  /** The chair's portrait; `null` for everyone, or a chair with none. */
+  readonly avatarSrc: string | null;
+  /** The chair's colour in the calendar views (`BarberToneSystem`); `null` for everyone. */
+  readonly tone: number | null;
+  readonly testId: string;
+};
 
 /**
  * The key of the all-day band's «+N» chip — every other chip is keyed by

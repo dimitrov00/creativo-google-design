@@ -80,6 +80,7 @@ import {
 
 import { appRoutes } from './app.routes';
 import { ScheduleReuseStrategy } from './schedule-reuse.strategy';
+import { providePageScroll } from './shell/page-scroll';
 import { environment } from '../environments/environment';
 import { firebaseData } from './providers/firebase-data.scope';
 import { provideEngagementAndStoragePorts } from './providers/engagement-and-storage.providers';
@@ -121,6 +122,8 @@ export const appConfig: ApplicationConfig = {
     ),
     ScheduleReuseStrategy,
     { provide: RouteReuseStrategy, useExisting: ScheduleReuseStrategy },
+    // A new page opens at its top; back returns to where you were.
+    providePageScroll(),
     provideServiceWorker('ngsw-worker.js', {
       enabled: !isDevMode() && environment.emulators === null,
       registrationStrategy: 'registerWhenStable:30000',

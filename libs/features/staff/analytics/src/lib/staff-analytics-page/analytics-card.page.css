@@ -54,7 +54,11 @@
   display: flex;
   flex-direction: column;
   gap: var(--sys-space-regular);
-  padding-block-end: var(--sys-space-spacious);
+  /* Clear of the floating tab bar while it is up (a phone): a card is a
+     page of the «Анализи» tab. */
+  padding-block-end: calc(
+    var(--sys-space-spacious) + var(--cr-tab-bar-inset, 0px)
+  );
 }
 
 .analytics-card__head {

@@ -1,0 +1,44 @@
+<ng-container *transloco="let t">
+  <nav
+    class="tab-bar"
+    uiMaterial="regular"
+    [attr.aria-label]="t('tabs.label')"
+    data-testid="tab-bar"
+  >
+    @for (item of tabs(); track item.tab) { @let count = item.tab ===
+    AppTab.Analytics ? appTabs.analyticsPending() : 0;
+    <a
+      class="tab-bar__tab"
+      [routerLink]="item.path"
+      routerLinkActive
+      ariaCurrentWhenActive="page"
+      [routerLinkActiveOptions]="{ exact: true }"
+      [attr.data-selected]="item.tab === lit() ? '' : null"
+      [attr.aria-label]="
+        count > 0 ? t('tabs.analyticsPending', { count }) : null
+      "
+      [attr.data-testid]="'tab-' + item.word"
+      (click)="toTop(item.tab)"
+    >
+      <span class="tab-bar__glyph">
+        <ui-icon [uiName]="item.icon" uiScale="large" aria-hidden="true" />
+        @if (count > 0) {
+        <!-- The count the schedule's chart button carries (2026-11-25,
+             Q2): the DS's solid badge, hung on the glyph's corner as iOS
+             hangs a tab's. Its number is in the tab's name, so hidden. -->
+        <span
+          uiBadge
+          uiTone="accent"
+          uiProminence="increased"
+          class="tab-bar__badge"
+          aria-hidden="true"
+          data-testid="tab-analytics-count"
+          >{{ count }}</span
+        >
+        }
+      </span>
+      <span class="tab-bar__word">{{ t('tabs.' + item.word) }}</span>
+    </a>
+    }
+  </nav>
+</ng-container>

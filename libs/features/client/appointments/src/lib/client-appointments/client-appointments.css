@@ -275,3 +275,29 @@
 .visit-sheet__wrap > span {
   white-space: normal;
 }
+
+/* ── A client's Visits tab ───────────────────────────────────────────
+   A tab's page has no back (`backPath`). Hidden rather than removed, so the
+   list and calendar switch stays centred. */
+.appointments__back--tab {
+  visibility: hidden;
+}
+
+/* On a phone the tab bar floats over the page, for clients and staff. */
+@media (max-width: 760px) {
+  .appointments {
+    padding-block-end: calc(
+      var(--sys-space-spacious) + var(--cr-tab-bar-inset, 0px)
+    );
+  }
+
+  /* The calendar fills the screen, so its last month and its "today"
+     button stay above the floating bar. */
+  :host([data-view='calendar']) ui-calendar-scroller {
+    padding-block-end: var(--cr-tab-bar-inset, 0px);
+  }
+
+  .appointments__anchor {
+    inset-block-end: var(--cr-tab-bar-inset, 0px);
+  }
+}

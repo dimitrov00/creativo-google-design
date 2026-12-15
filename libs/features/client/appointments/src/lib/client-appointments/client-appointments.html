@@ -20,7 +20,9 @@
           uiTint="neutral"
           uiControlSize="regular"
           [uiIconOnly]="true"
-          routerLink="/account"
+          [routerLink]="backPath() ?? '/account'"
+          class="appointments__back"
+          [class.appointments__back--tab]="backPath() === null"
           [attr.aria-label]="t('appointments.header.back')"
           data-testid="appointments-back"
         >

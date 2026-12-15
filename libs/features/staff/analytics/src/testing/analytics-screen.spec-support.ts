@@ -46,7 +46,10 @@ import {
   CLOCK_PORTS,
   ShopZoneService,
 } from '@creativo/infrastructure/port-tokens';
-import { StaffAccessService } from '@creativo/features/client/account-state';
+import {
+  AccountStateService,
+  StaffAccessService,
+} from '@creativo/features/client/account-state';
 import { SessionIdentityService } from '@creativo/features/shared/shell';
 import {
   CatalogContentService,
@@ -212,10 +215,13 @@ export async function renderAnalyticsScreen<T>(
           linkedBarberId: signal(IVAN),
         },
       },
+      // Who is signed in, as the phone's tabs (`AppTabs`) read it.
+      { provide: AccountStateService, useValue: { principal } },
       {
         // The owner's cells on the standard, asked with the session's roles.
         provide: StaffAccessService,
         useValue: {
+          opens: () => true,
           scopeOf: (staffCapability: StaffCapability) => {
             const held = principal();
             return StaffAccessSystem.scopeOf(

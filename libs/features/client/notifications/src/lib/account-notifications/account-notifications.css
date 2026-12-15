@@ -15,7 +15,10 @@
   padding-block-start: calc(
     var(--control-size-large) + var(--sys-space-regular)
   );
-  padding-block-end: var(--sys-space-spacious);
+  /* Plus the room the phone's tab bar takes, while it is up. */
+  padding-block-end: calc(
+    var(--sys-space-spacious) + var(--cr-tab-bar-inset, 0px)
+  );
 }
 
 .notifications__head {

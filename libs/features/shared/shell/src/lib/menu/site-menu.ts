@@ -52,6 +52,8 @@ import { formatInstant } from '@creativo/ui/wall-clock';
 import { OnboardingPhase } from '../identity/onboarding-link';
 import { SessionIdentityService } from '../identity/session-identity.service';
 import { LocaleThemeToggleComponent } from '../prefs/locale-theme-toggle';
+import { menuRowsVm } from './menu-rows.presenter';
+import { MENU_ROWS } from './menu-rows.vm';
 import { SiteSectionsService } from '../site-sections/site-sections.service';
 
 /**
@@ -173,6 +175,22 @@ export class SiteMenuComponent {
    * (`SiteSectionsService`, read from shell mount like the zone above).
    */
   protected readonly sections = inject(SiteSectionsService).sections();
+
+  /** The rows shared with the phone's Profile tab, for this session. */
+  protected readonly rows = computed(() =>
+    menuRowsVm({
+      readsAnalytics: this.readsAnalytics(),
+      opensOwnProfile: this.opensOwnProfile(),
+      opensTeam: this.opensTeam(),
+      isAdmin: this.isAdmin(),
+      managesCatalog: this.managesCatalog(),
+      runsReadAs: this.runsReadAs(),
+      sections: this.sections(),
+      tabs: [],
+    }),
+  );
+  /** A row's id, to hang the surface's own count on (`MENU_ROWS`). */
+  protected readonly MENU_ROWS = MENU_ROWS;
 
   /** Name + photo for the identity portrait — the same shell-level read
    *  model backing the header's trigger circle. */

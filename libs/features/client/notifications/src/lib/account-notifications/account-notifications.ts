@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   computed,
   effect,
   inject,
@@ -45,10 +46,18 @@ import { InboxStore } from '../inbox.store';
 const SKELETON_ROWS = [0, 1, 2] as const;
 
 /**
+ * A phone, where the tab bar is up: the bar's own breakpoint (`PHONE_MEDIA`
+ * of the shell's `AppTabs`, which this library cannot import: the shell
+ * draws the inbox's count).
+ */
+const PHONE_MEDIA = '(max-width: 760px)';
+
+/**
  * `/account/notifications` — THE INBOX (OR-19): the account's notifications,
  * newest first, each a row that says what happened and leads to where it
  * can be acted on (a freed time to `/book`, a visit to the account's
- * visits). Reached from the shell menu's «Известия» row.
+ * visits). Reached from the shell menu's «Известия» row, and on a phone from
+ * the Profile tab's.
  *
  * Entering it READS everything: once the inbox has answered, the page
  * snapshots what is unread — those rows keep their accent dot for the
@@ -56,8 +65,9 @@ const SKELETON_ROWS = [0, 1, 2] as const;
  * button (quiet chrome): opening the inbox is the act, and the menu's badge
  * clears on the receipt the live listener brings back.
  *
- * Chrome as `/account/appointments`: a sticky bar with an icon-only back to
- * the account, and the page's large title under it (`ui-sheet-headline`).
+ * Chrome as `/account/appointments`: a sticky bar with an icon-only back —
+ * to the Profile tab on a phone, to the account on a wider screen — and the
+ * page's large title under it (`ui-sheet-headline`).
  */
 @Component({
   selector: 'lib-account-notifications',
@@ -96,6 +106,14 @@ export class AccountNotifications {
 
   protected readonly LoadState = LoadState;
   protected readonly skeletonRows = SKELETON_ROWS;
+
+  private readonly phone = signal(false);
+
+  /** Back to where the inbox is opened from: the Profile tab on a phone, the
+   *  account page beside the header's menu on a wider screen. */
+  protected readonly backPath = computed(() =>
+    this.phone() ? '/account/profile' : '/account',
+  );
 
   /**
    * "Now", read ONCE on entry through the clock port — what every row's age
@@ -148,6 +166,7 @@ export class AccountNotifications {
   });
 
   constructor() {
+    this.followPhoneWidth();
     // THE ENTRY (OR-19): the first time the inbox has answered — at once
     // when the menu's listener already holds it, after the read on a cold
     // deep link, after a retry when it failed — snapshot what is unread and
@@ -159,5 +178,18 @@ export class AccountNotifications {
       this.entered = true;
       untracked(() => this.enteredUnread.set(this.store.receipt()));
     });
+  }
+
+  /** Keeps {@link phone} true to the window — a rotated phone is not one. */
+  private followPhoneWidth(): void {
+    if (typeof matchMedia !== 'function') return;
+    const media = matchMedia(PHONE_MEDIA);
+    this.phone.set(media.matches);
+    const follow = (event: MediaQueryListEvent): void =>
+      this.phone.set(event.matches);
+    media.addEventListener('change', follow);
+    inject(DestroyRef).onDestroy(() =>
+      media.removeEventListener('change', follow),
+    );
   }
 }

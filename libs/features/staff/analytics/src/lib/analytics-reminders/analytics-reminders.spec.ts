@@ -6,10 +6,25 @@ import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { BarberStatus } from '@core/components';
 import type { Barber } from '@core/entities';
-import { AccessScope, BarberId, LocalDate, Locale } from '@core/primitives';
-import { FIXTURE_NOW_UTC_MS, barberFixture, localDate } from '@core/testing';
-import { StaffAccessService } from '@creativo/features/client/account-state';
+import {
+  AccessScope,
+  BarberId,
+  LocalDate,
+  Locale,
+  UserId,
+} from '@core/primitives';
+import {
+  FIXTURE_NOW_UTC_MS,
+  barberFixture,
+  localDate,
+  principalFixture,
+} from '@core/testing';
+import {
+  AccountStateService,
+  StaffAccessService,
+} from '@creativo/features/client/account-state';
 import { TeamCatalogService } from '@creativo/features/shared/catalog';
+import { AppTabs } from '@creativo/features/shared/shell';
 import { AnalyticsReminders } from './analytics-reminders';
 import { analyticsRemindersVm } from './analytics-reminders.presenter';
 
@@ -105,7 +120,17 @@ describe('AnalyticsReminders', () => {
         },
         {
           provide: StaffAccessService,
-          useValue: { scopeOf: () => options.scope ?? AccessScope.All },
+          useValue: {
+            scopeOf: () => options.scope ?? AccessScope.All,
+            opens: () => true,
+          },
+        },
+        {
+          // The tab bar's own read of who is signed in (`AppTabs`).
+          provide: AccountStateService,
+          useValue: {
+            principal: signal(principalFixture.staff(UserId.of('ivan'))),
+          },
         },
       ],
     });
@@ -146,6 +171,25 @@ describe('AnalyticsReminders', () => {
     expect(navigate).toHaveBeenCalledWith(['/admin/team/member', 'georgi'], {
       queryParams: { edit: 'period' },
     });
+  });
+
+  it('keeps the phone’s «Анализи» tab counting what it lists, once it knows', async () => {
+    const soon = ending('georgi', 'Георги Иванов', LocalDate.addDays(TODAY, 3));
+    await render({ barbers: [soon] });
+    expect(TestBed.inject(AppTabs).analyticsPending()).toBe(1);
+    TestBed.resetTestingModule();
+
+    await render({ barbers: [soon], scope: AccessScope.None });
+    expect(TestBed.inject(AppTabs).analyticsPending()).toBe(0);
+    TestBed.resetTestingModule();
+
+    // Before the shop's today is known it has nothing to say, so the tab
+    // keeps what the schedule told it.
+    const before = await render({ barbers: [soon], today: null });
+    const tabs = TestBed.inject(AppTabs);
+    tabs.reportAnalyticsPending(4);
+    before.fixture.detectChanges();
+    expect(tabs.analyticsPending()).toBe(4);
   });
 
   it('says nothing before the shop’s today is known', async () => {

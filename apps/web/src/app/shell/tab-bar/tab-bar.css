@@ -1,0 +1,97 @@
+/* A phone's bar only: wider screens keep the header, and the schedule its
+   account face. 760 px is the breakpoint where a sheet stops being a
+   phone's bottom sheet (`PHONE_MEDIA`). */
+:host {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  :host {
+    display: flex;
+    justify-content: center;
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: max(var(--sys-space-compact), env(safe-area-inset-bottom));
+    padding-inline: var(--sys-space-regular);
+    z-index: var(--sys-layer-header);
+    /* The gap beside the capsule must not swallow taps on the page. */
+    pointer-events: none;
+  }
+}
+
+/* Floating capsule in the design system's one glass material. */
+.tab-bar {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: var(--sys-space-tight);
+  inline-size: min(100%, 20rem);
+  padding: var(--sys-space-tight);
+  border: 1px solid var(--sys-color-separator);
+  border-radius: 9999px;
+  box-shadow: var(--sys-elevation-overlay);
+  pointer-events: auto;
+  /* Held still while pages cross-fade under it. Named here and not on the
+     host: a named element is a backdrop root, so on the host it would leave
+     the glass nothing to blur. */
+  view-transition-name: cr-tab-bar;
+}
+
+.tab-bar__tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  min-block-size: 3.25rem;
+  border-radius: 9999px;
+  color: var(--sys-color-secondary-label);
+  font: var(--sys-font-caption);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Words stay ink; the one accent marks the selected tab's glyph. The choice
+   is raised, as ui-segmented-control's is: the accent reads under 3:1 on a
+   grey fill in light, so its glyph stands on the white pill. */
+.tab-bar__tab[data-selected] {
+  background: var(--sys-color-surface-raised);
+  box-shadow: var(--sys-elevation-raised);
+  color: var(--sys-color-foreground);
+}
+
+.tab-bar__tab[data-selected] .ui-icon {
+  color: var(--sys-color-accent);
+}
+
+/* The glyph is the badge's anchor, so the count sits on the icon's corner
+   whatever the word below it measures. */
+.tab-bar__glyph {
+  position: relative;
+  display: inline-flex;
+}
+
+/* Placed as `uiButton` places its own (`uiBadgeCount`): top-trailing, half
+   outside, cut out of what is under it by a ring of the page's ground. */
+.tab-bar__badge {
+  position: absolute;
+  inset-block-start: calc(var(--sys-space-tight) * -1);
+  inset-inline-end: calc(var(--sys-space-regular) * -1);
+  box-shadow: 0 0 0 2px var(--sys-color-background);
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .tab-bar__tab:hover:not([data-selected]) {
+    background: var(--sys-color-fill);
+  }
+}
+
+.tab-bar__tab:active {
+  transform: scale(var(--sys-press-scale-control, 0.97));
+}
+
+.tab-bar__tab:focus-visible {
+  outline: var(--sys-focus-ring-width) solid var(--sys-color-accent);
+  outline-offset: calc(-1 * var(--sys-focus-ring-width));
+}

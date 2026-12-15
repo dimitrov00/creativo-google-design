@@ -2,11 +2,20 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
-import { AccessScope, BarberId, LocalDate } from '@core/primitives';
-import { barberFixture, localDate, unwrapOk } from '@core/testing';
+import { AccessScope, BarberId, LocalDate, UserId } from '@core/primitives';
+import {
+  barberFixture,
+  localDate,
+  principalFixture,
+  unwrapOk,
+} from '@core/testing';
 import type { Barber } from '@core/entities';
-import { StaffAccessService } from '@creativo/features/client/account-state';
+import {
+  AccountStateService,
+  StaffAccessService,
+} from '@creativo/features/client/account-state';
 import { TeamCatalogService } from '@creativo/features/shared/catalog';
+import { AppTabs } from '@creativo/features/shared/shell';
 import { StaffDayStore } from '../staff-day.store';
 import { AnalyticsEntry, analyticsEntryQueryOf } from './analytics-entry';
 
@@ -68,6 +77,13 @@ describe('AnalyticsEntry.pending', () => {
         provideRouter([]),
         AnalyticsEntry,
         {
+          // The tab bar's own read of who is signed in (`AppTabs`).
+          provide: AccountStateService,
+          useValue: {
+            principal: signal(principalFixture.staff(UserId.of('ivan'))),
+          },
+        },
+        {
           provide: StaffAccessService,
           useValue: {
             opens: () => options.reads ?? true,
@@ -116,5 +132,22 @@ describe('AnalyticsEntry.pending', () => {
     const team = [ending('georgi', 3)];
     expect(entry({ barbers: team, teamKnown: false }).pending()).toBe(0);
     expect(entry({ barbers: team, today: null }).pending()).toBe(0);
+  });
+
+  it('puts the count on the phone’s «Анализи» tab, once it is an answer', () => {
+    const team = [ending('georgi', 0), ending('martin', 3)];
+    entry({ barbers: team });
+    const tabs = TestBed.inject(AppTabs);
+    TestBed.tick();
+    expect(tabs.analyticsPending()).toBe(2);
+
+    // The 0 before the team and the shop's today are known is no answer:
+    // the tab keeps what it last heard.
+    tabs.reportAnalyticsPending(5);
+    entry({ barbers: team, teamKnown: false });
+    const unknown = TestBed.inject(AppTabs);
+    unknown.reportAnalyticsPending(5);
+    TestBed.tick();
+    expect(unknown.analyticsPending()).toBe(5);
   });
 });

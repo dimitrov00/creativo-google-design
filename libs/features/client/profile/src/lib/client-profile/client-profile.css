@@ -13,6 +13,19 @@
   padding-block: var(--landing-header-offset) var(--sys-space-spacious);
 }
 
+/* On a phone this is the Profile tab — no logo header, and room for the
+   floating tab bar. */
+@media (max-width: 760px) {
+  cr-site-header {
+    display: none;
+  }
+
+  .profile-main {
+    padding-block: calc(env(safe-area-inset-top) + var(--sys-space-spacious))
+      calc(var(--sys-space-spacious) + var(--cr-tab-bar-inset, 0px));
+  }
+}
+
 /* The modal-sheet scroller is full-bleed (it cancels the surface padding),
    so sheet content owns its gutter; the bottom inset comes from the action
    bar's published clearance, never a hardcoded rem. */

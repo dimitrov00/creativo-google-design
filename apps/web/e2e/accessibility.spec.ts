@@ -338,15 +338,16 @@ const OVERLAYS: readonly Overlay[] = [
     opened: '.ui-menu__surface:popover-open',
   },
   {
+    // On a phone the tab bar takes the thumb, so search is the toolbar's.
     name: 'the schedule search sheet',
     on: 'staff/schedule',
-    taps: ['staff-search-entry'],
+    taps: ['staff-search-open'],
     opened: 'staff-search-sheet',
   },
   {
-    name: 'the schedule status filter',
+    name: 'the schedule filter',
     on: 'staff/schedule',
-    taps: ['staff-status-filter-open'],
+    taps: ['staff-filter-open'],
     opened: 'staff-status-filter-sheet',
   },
   {

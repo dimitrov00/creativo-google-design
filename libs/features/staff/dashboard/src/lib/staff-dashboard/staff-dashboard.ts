@@ -92,7 +92,6 @@ import {
   translateCodedError,
 } from '@creativo/infrastructure/i18n';
 import {
-  UiChoiceLeading,
   UiChoiceMenu,
   type UiChoiceOption,
   UiSegmentedControl,
@@ -237,13 +236,12 @@ export { AgendaRow, type DayRowVm } from './staff-day.vm';
 export { CreateIntent, DiscardTarget } from './dashboard-visit-workflow';
 
 /**
- * Which toolbar menu is open — the view picker or the chair picker (the
- * field `openPicker`); one at a time. Internal: compared here and in the
- * template, printed nowhere.
+ * Which toolbar menu is open (the field `openPicker`) — the view picker is
+ * the one since the chair moved into the filter sheet (2026-12-14).
+ * Internal: compared here and in the template, printed nowhere.
  */
 export const DayPicker = {
   View: 'VIEW',
-  Scope: 'SCOPE',
 } as const;
 export type DayPicker = Tag<typeof DayPicker>;
 
@@ -292,7 +290,6 @@ const ANCHOR_TOLERANCE = 2;
     StaffHome,
     StaffBlockFailurePipe,
     UiAlert,
-    UiChoiceLeading,
     UiChoiceMenu,
     UiSegmentedControl,
     StaffSearchSheet,
@@ -1446,7 +1443,8 @@ export class StaffDashboard {
     this.grid()?.focusFrame();
   }
 
-  protected readonly scopeChoices = computed<readonly UiChoiceOption[]>(() =>
+  /** The filter sheet's barber rows: everyone, then each chair. */
+  protected readonly scopeChoices = computed(() =>
     scopeChoicesOf(this.scopeOptions(), this.chromeWords()),
   );
 

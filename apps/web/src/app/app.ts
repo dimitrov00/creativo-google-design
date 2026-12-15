@@ -6,12 +6,16 @@ import {
   afterNextRender,
   inject,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { SwUpdate } from '@angular/service-worker';
-import { RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
+import { appTabOf } from '@creativo/features/shared/shell/tabs';
 import { ReadAsBannerComponent } from '@creativo/features/shared/shell/read-as';
 import { E2eSignInHookService } from '@creativo/infrastructure/firebase-auth';
 import { environment } from '../environments/environment';
 import { AppChromeService } from './shell/app-chrome.service';
+import { TabBar } from './shell/tab-bar/tab-bar';
 import { SessionExpiryService } from './shell/session-expiry.service';
 
 /** The touch listener's body: it only has to exist. */
@@ -19,12 +23,23 @@ const NO_OP = (): void => undefined;
 
 @Component({
   selector: 'cr-root',
-  imports: [RouterOutlet, ReadAsBannerComponent],
+  imports: [RouterOutlet, ReadAsBannerComponent, TabBar],
   templateUrl: './app.html',
   styleUrl: './app.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
+  private readonly router = inject(Router);
+
+  /** The tab section on screen, which puts the tab bar up; else `null`. */
+  protected readonly tab = toSignal(
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map(() => appTabOf(this.router.routerState.snapshot.root)),
+    ),
+    { initialValue: appTabOf(this.router.routerState.snapshot.root) },
+  );
+
   // Instantiated for their construction side effects (data-theme/
   // data-density/lang sync, periodic session-liveness check) — the shell
   // never reads anything back from them, so these are bare `inject()`

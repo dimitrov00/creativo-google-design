@@ -254,6 +254,15 @@
     "PRIMITIVE_HOUR_COUNT_OUT_OF_RANGE": "Невалидна стойност.",
     "PRIMITIVE_PHONE_NOT_E164": "Невалидна стойност."
   },
+  "tabs": {
+    "label": "Основна навигация",
+    "home": "Начало",
+    "visits": "Часове",
+    "profile": "Профил",
+    "schedule": "График",
+    "analytics": "Анализи",
+    "analyticsPending": "Анализи, {{count}} за решаване"
+  },
   "shell": {
     "forbidden": {
       "title": "Забранено",
@@ -1315,10 +1324,11 @@
         "60": "1 ч"
       },
       "fieldsReset": "Върни по подразбиране",
-      "statusFilterLabel": "Филтър",
-      "statusFilterLabelOn": "Филтър, включен",
-      "statusFilterTitle": "Кои посещения да се виждат",
-      "statusFilterLede": "Избери кое се вижда в графика. Пази се на това устройство.",
+      "filterTitle": "Филтър",
+      "filterLabel": "Филтър: {{who}}",
+      "filterLabelOn": "Филтър: {{who}}, скрити посещения",
+      "filterLede": "Чий график и кои посещения да се виждат.",
+      "filterStates": "Посещения",
       "statusFilterReset": "Нулирай",
       "statusFilterApply": "Приложи",
       "statusFilterBlocks": "Блокирано време",

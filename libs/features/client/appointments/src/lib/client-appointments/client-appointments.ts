@@ -22,6 +22,8 @@ import {
   SCHEDULING_READ_PORTS,
 } from '@creativo/infrastructure/port-tokens';
 import { AccountStateService } from '@creativo/features/client/account-state';
+import { AppTabs } from '@creativo/features/shared/shell';
+import { AppTab } from '@creativo/features/shared/shell/tabs';
 import {
   CatalogContentService,
   TeamCatalogService,
@@ -300,6 +302,18 @@ export class ClientAppointments {
 
   protected readonly store = inject(AppointmentsStore);
   private readonly scheduling = inject(SCHEDULING_READ_PORTS);
+  private readonly appTabs = inject(AppTabs);
+
+  /**
+   * Where the back leads: the account, beside the header's menu, on a wider
+   * screen. On a phone, `null` where «Часове» is the person's tab (a tab's
+   * page has no back), and the Profile tab where it is not: whoever works
+   * the book reaches their own visits from there.
+   */
+  protected readonly backPath = computed(() => {
+    if (!this.appTabs.phone()) return '/account';
+    return this.appTabs.holds(AppTab.Visits) ? null : '/account/profile';
+  });
 
   /** The load states, for the template's `@switch`. */
   protected readonly LoadState = LoadState;

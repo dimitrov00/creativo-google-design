@@ -725,4 +725,13 @@ describe('ClientProfile', () => {
       host.querySelector('[data-testid="profile-rows-personal"]'),
     ).toBeNull();
   });
+
+  it('keeps sign-out on the phone’s Profile tab even with no profile to show', async () => {
+    const { host } = await render({ profile: null });
+
+    expect(host.querySelector('[data-testid="profile-empty"]')).not.toBeNull();
+    expect(
+      host.querySelector('[data-testid="profile-menu-sign-out"]'),
+    ).not.toBeNull();
+  });
 });
