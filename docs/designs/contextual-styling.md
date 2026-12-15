@@ -1,0 +1,1080 @@
+# Contextual styling: elements take their look from where they stand
+
+- **Author:** Dimitar Dimitrov (drafted with Claude Code)
+- **Status:** Ruled by the owner on 2026-12-15, who took every
+  recommendation in § 8. The decision record is
+  [2026-12-15-contextual-styling](../architecture/decisions/2026-12-15-contextual-styling.md).
+  Phase 0 (§ 6) is this document and that record; Phase 1 is next.
+- **Date:** 2026-12-15
+
+## Summary
+
+A SwiftUI `Button` is written once and looks right in a navigation bar, a
+bottom bar, a list row, a menu and an alert, because each of those
+containers sets the **environment** and the button's `.automatic` style
+reads it. Creativo's elements are written with their look spelled out at
+every use: the same back button is `uiButtonStyle="bordered"
+uiTint="neutral" uiControlSize="regular" [uiIconOnly]="true"` wherever it
+stands in a bar, and a count is hand-placed as `uiBadge uiTone="accent"
+uiProminence="increased"` inside both `uiButton` and `uiTab`.
+
+The decision:
+
+1. **One environment, declared by containers through Angular DI.** Each DS
+   container (`ui-toolbar`, `ui-sheet-header`, `ui-page-action-bar`,
+   `ui-sheet-action-bar`, `ui-section-header`, `ui-card`,
+   `ui-list-group`/`ui-list-row`, `ui-notice`, `ui-menu`, `ui-alert`,
+   `nav[uiTabBar]`, `ui-media-card`, and a new form context) provides a
+   `UiEnvironment` record: where this is (`context`), what is behind it
+   (`backdrop`), and
+   any style a caller set for the subtree. This is SwiftUI's
+   `EnvironmentValues` with the same rule: the nearest value wins.
+2. **Elements resolve `automatic` from it, and an explicit input always
+   wins.** `resolved = explicit input ?? nearest environment value ??
+the theme's looks ?? the element's own context table ?? the element's
+default`. The element
+   stamps the resolved value on the `data-*` attributes it stamps today, so
+   every existing rule keeps working and the resolved look is visible in
+   the DOM, in unit specs and in end-to-end tests.
+3. **CSS inheritance keeps carrying what CSS already inherits** (font, ink,
+   glyph size, the bar's backdrop, the highlighted inks), set by the same
+   container from the same signal. No container style queries yet (§ 3.2
+   says why, and when to revisit).
+4. **Callers still declare meaning.** Role (`destructive`, and the new
+   `confirm`/`cancel`/`close`), what is primary, and selection stay on the
+   element. A container never makes a button destructive or prominent; it
+   decides how prominent _looks_ where it stands, as SwiftUI's toolbar does
+   with `.confirmationAction`.
+5. **A theme says how each context looks, in two halves** (§ 3.6). Which
+   look a context takes is the elements' tables, whose entries an app can
+   override at its root (`provideUiLooks`). What that look measures and
+   paints there is a set of `--ui-*` knobs that one context sheet
+   (`theme-contexts.css`) sets on each element by its own
+   `data-ui-context`, pointing at `--sys-*` tokens, so light, dark,
+   density and increased contrast follow. A brand changes those two and
+   its palette; nothing in `libs/ui` changes.
+6. **The showcase gets a «Contexts» page** under Foundations: one matrix of
+   the same markup dropped into every container, with each cell's resolved
+   values printed under it and a switch to a sample theme, and every
+   element page gains a generated «In context» table read from the
+   element's own context table.
+
+The work is eight pull requests after the ruling (§ 6), the
+button first because it is the owner's example and carries the most hand
+styling. The migration is built to change no pixel at first: each
+context resolves to what the product already writes there, and a look
+that should change is the owner's separate call.
+
+## 1. What exists today
+
+### 1.1 Contextual looks already in the system, each built its own way
+
+| Mechanism                                                         | Where                                                                                                                                      | What it does                                                                                                                                                 |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| An inherited custom property set by a container, reset by another | `modifiers.css` «Floating chrome»: `--ui-control-backdrop`                                                                                 | Page and sheet action bars (and a page's sheet header) frost the translucent controls inside them; a popover (`[data-popover-surface]`) resets it to `none`. |
+| Token re-pointing for a subtree                                   | `modifiers.css` «The inks under the layer»                                                                                                 | A hovered or pressed `[data-interactive]` surface steps the quiet and tone inks of everything inside it (≙ the highlighted-label environment of a cell).     |
+| Ancestor selectors                                                | `list-row.css` (`.ui-card .ui-list-row[…]`), `list-group.css` (`[data-popover-surface] …`)                                                 | A row looks different inside a card, a list group or a popover.                                                                                              |
+| DI context                                                        | `menu.ts`: `UiMenuItem` injects `UiMenu` (optional)                                                                                        | An item is an `option` in a listbox menu and a `menuitem` elsewhere.                                                                                         |
+| DI override                                                       | `icon.ts`: `UI_ICON_OVERRIDES` (optional)                                                                                                  | A subtree can swap glyphs.                                                                                                                                   |
+| Parent reads children                                             | `page-action-bar`, `sheet-action-bar`; `nav[uiTabBar]` `contentChildren(UiTab)`                                                            | The bar finds its primary by the child's _look_ (`data-spread`, prominent style); the tab bar counts tabs for its thumb.                                     |
+| A flag passed by hand                                             | `uiOnMedia` on `uiButton`, `uiBadge`, `ui-section-header`                                                                                  | The caller says «this is over a photo», element by element.                                                                                                  |
+| A copy                                                            | `uiButton` and `uiTab` each place `uiBadge uiTone="accent" uiProminence="increased"`; `ui-alert` draws its own `.ui-alert__action` buttons | The same look written twice; the alert keeps a second button implementation.                                                                                 |
+| A size mapped by hand                                             | `button.ts`: the busy ring's size from the button's size                                                                                   | `.controlSize` flowing into a child, said in a template expression.                                                                                          |
+
+Each works. Together they are nine ways of saying one thing, and none of
+them answers «what does a button look like in a top bar» — the bar does not
+say, so every use does.
+
+### 1.2 Styling by hand at each use
+
+Counted on 2026-12-15 by parsing all 120 templates in `apps/web/src` and
+`libs/features` with `@angular/compiler` and recording each element's
+innermost DS container. 213 `uiButton` uses; 148 of them stand in a
+container. The same recipe repeats per container:
+
+| Container                                                     | Uses | The recipe written at each use                                                                                                                                        | Examples                                                                                 |
+| ------------------------------------------------------------- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `ui-toolbar`, `ui-sheet-header`, a modal sheet's leading slot | 26   | **17×** `bordered` + `neutral` + `regular` + `[uiIconOnly]` + `aria-label` (the bar button); the DS copies it 3 more times (`modal-sheet.html`, `amount-field.ts` ×2) | `client-appointments.html:17`, `admin-permission-level.html:9`, `client-booking.html:50` |
+| `ui-sheet-action-bar`                                         | 51   | Primary: 14× `borderedProminent` + `[uiSpread]`, 10× `borderedProminent` + `large`. Secondary: 10× `bordered` + `large` (+ `neutral`)                                 | `booking-bag-sheet.html:285`, `staff-visit-editor.html:2624`                             |
+| `ui-page-action-bar`                                          | 18   | Primary: 8× `borderedProminent` + `large`. Secondary: `bordered` + `large` + `neutral`; 3× `plain` + `small`                                                          | `admin-rhythm.html:924`, `booking-confirmed-step.html:81`                                |
+| `ui-notice`                                                   | 21   | 18× `bordered` + `neutral` + `regular`, the contract `notice.ts` states in prose («never small»); **3 break it** with `small`                                         | `admin-team.html:113`, `analytics-card.page.html:130`                                    |
+| `ui-list-row` trailing, `ui-list-group`                       | 16   | 12× `bordered` + `small` + `neutral` (8 of them icon-only)                                                                                                            | `staff-hours-sheet.html:207`, `staff-visit-editor.html:1392`                             |
+| `ui-section-header`                                           | 6    | 6/6 `plain` + `small` + `uiSectionAction`, the contract the header's docblock states and a development warning checks                                                 | `achievement-detail.html:398`                                                            |
+
+Beyond buttons:
+
+- **Icons.** Inside buttons 16 icons repeat a size the button already
+  gives them (`uiScale="medium"` ×10, `small` ×6); inside list rows 19
+  leading icons repeat `uiScale="medium"` and about 13 set their ink by
+  hand.
+- **Badges.** A count in a list row's trailing slot is `increased` +
+  `accent` in two places and `decreased` in a third. A badge on a media
+  card's overlay gets no on-media treatment, and one beside it sets
+  `[uiOnMedia]="true"` by hand.
+- **Controls in bars.** The segmented control defaults to `small` and is
+  set to `regular` by hand in a toolbar, a sheet header and a modal sheet.
+  All five search fields in action bars pass `uiControlSize="large"
+uiFill`. A chip has no tint input, so three uses in action bars write a
+  raw `data-tint="accent"`.
+- **`uiOnMedia`** is set by hand 14 times; **`uiMaterial`** 7 times.
+- **Feature CSS** restyles DS elements in about 105 lines across 104
+  files, with 50 `--ui-*` overrides. Some of it is an environment by
+  another name: `staff-dashboard.chrome.css:301-360` shows the toolbar
+  button's title only when the bar is 600 px wide or more (a label style by
+  size); `booking-bag-sheet.css:262` and two others copy the action bars'
+  docking rule; `staff-visit-editor.rows.css:55-70` rebuilds the list
+  group's seams for rows inside a menu.
+- **A broken promise.** `media-card.ts:96-97` says accessories over the
+  picture flip to their on-media look «for free». They do not: the
+  on-media rules for button and badge are compound selectors on the
+  element itself (`button.css:55`, `badge.css:80`), so a button inside a
+  media card never matches them.
+
+One structural fact constrains the fix: **`controls` imports `patterns`,
+and `patterns` cannot import `controls`.** So `ui-alert` and `ui-toast`
+draw their own `<button uiInteractive>` instead of `uiButton`
+(`toast.ts:172-175` says so). One button for every context needs
+`uiButton`, `uiBadge` and `ui-progress-view` in a library `patterns` can
+import (§ 6, Phase 1; § 8, Q3).
+
+## 2. How SwiftUI does it
+
+Checked against Apple's documentation and the WWDC25 sessions on
+2026-12-15. Links are in § Sources; the live documentation already lists
+iOS 27 symbols, which this plan does not rely on.
+
+### 2.1 Three ideas
+
+1. **The environment flows down, and the nearest setting wins.** A value
+   set on a view applies to it and its descendants «only up to the point
+   where you apply a different environment modifier» (`EnvironmentValues`).
+   A modifier on a child beats the same modifier on its parent
+   (Configuring views). The appearance values that matter here:
+   `controlSize`, `font`, `imageScale`, `symbolVariants`,
+   `backgroundProminence` (content on a selected row resolves `.primary`
+   and `.secondary` to higher-contrast styles), `headerProminence`,
+   `badgeProminence`, `labelsVisibility`, `isEnabled`, `colorScheme`, and
+   in iOS 26 `buttonSizing`. Two exceptions: `symbolVariant` accumulates
+   rather than replaces, and toolbar background and colour-scheme
+   preferences flow _up_ to the nearest bar.
+2. **Styles are set for a subtree, and `.automatic` resolves by context.**
+   `.buttonStyle(_:)` sets the style «for all button instances within a
+   view». `PrimitiveButtonStyle.automatic` is «the default button style,
+   based on the button's context»: borderless on a blank iOS canvas, and in
+   a container such as a `List` «the recommended style for buttons inside
+   that container». `LabelStyle`, `PickerStyle`, `MenuStyle`,
+   `TextFieldStyle`, `ToggleStyle`, `LabeledContentStyle` and
+   `ControlGroupStyle` say the same of their `.automatic`. There is **no
+   public environment key for «I am in a toolbar»**: the container's
+   placement is read by the built-in styles, not by app code.
+3. **The caller declares intent; the container decides the look.**
+   `ToolbarItemPlacement` has semantic placements (`primaryAction`,
+   `confirmationAction`, `cancellationAction`, `destructiveAction`,
+   `principal`, `status`, `navigation`) that «denote the intent», and
+   SwiftUI places and draws them «based on this intent and its surrounding
+   context». `ButtonRole` carries meaning (`destructive`, `cancel`, and in
+   iOS 26 `confirm` and `close`), and «the system uses the button's role to
+   style the button appropriately in every context».
+
+### 2.2 What the system does in each container (iOS 26)
+
+| Container                  | What happens to what is inside, without any styling at the use                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Toolbar / navigation bar   | Items sit on Liquid Glass, grouped into shared capsules (`ToolbarSpacer` splits groups; `sharedBackgroundVisibility(.hidden)` gives one its own). A `Label` shows **only its icon** («on iOS, buttons only display their icons by default when placed in toolbars»). Symbols take the **outline** variant and monochrome rendering. The primary action (Done) «stays separate and appears tinted»; HIG asks for the prominent style on one key action only. `.badge` works on toolbar items. Items that do not fit go to an overflow menu. |
+| Bottom bar                 | The same glass groups at the bottom edge; `status` sits in its centre. On iPhone a toolbar search field moves here.                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| List row, Form             | A button becomes an action row. A `Toggle` is a leading label and a trailing switch; a `Picker` is a row with its label, the chosen value and a chevron; a `TextField` uses its label or prompt as the placeholder; `LabeledContent` adapts. `badge(_:)` is supplementary text in the row; `badgeProminence` sets its emphasis. A selected row raises `backgroundProminence`. Forms are grouped lists on iOS, labels leading and controls trailing.                                                                                        |
+| Section header             | Styled by the list; `headerProminence(.increased)` makes it a larger heading.                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| Menu, context menu         | A `Button` becomes an item with its title and icon (sources disagree on the icon's edge: the Button page says trailing, the WWDC25 session «consistently on the leading edge»); `destructive` is red. A `Toggle` becomes a checkmark item; a `Picker`'s options appear inline with a checkmark; a nested `Menu` is a submenu; a `ControlGroup` is a compact row of up to four; `Section` and `Divider` group.                                                                                                                              |
+| Alert, confirmation dialog | The buttons become the alert's actions. «The default button is shown with greater prominence», the system may reorder by role, and `cancel` is the dismissal.                                                                                                                                                                                                                                                                                                                                                                              |
+| Swipe actions              | Each button is a tinted segment; `destructive` is red; symbols take the **fill** variant.                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Tab bar                    | Floats on Liquid Glass; icons over titles in compact width; symbols take the **fill** variant; a badge is a red oval with white text whose styling cannot be changed; the bar may minimise on scroll.                                                                                                                                                                                                                                                                                                                                      |
+| Sheet                      | A partial-height sheet is inset with a Liquid Glass background and turns opaque at full height; its navigation bar behaves as a toolbar.                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Over media                 | Liquid Glass adapts to what is beneath it; HIG keeps glass to the control layer («Don't use Liquid Glass in the content layer») and allows `clear` glass only over rich media, dimmed when the media is bright.                                                                                                                                                                                                                                                                                                                            |
+
+Two rules carried over as they are: **avoid glass on glass** (glass cannot
+sample other glass), and **keep prominence to one key action per view**
+(«Use style — not size — to visually distinguish the preferred choice»,
+HIG Buttons).
+
+### 2.3 What carries over, and what does not
+
+- **Carries over:** the nearest-wins environment, `.automatic` styles that
+  read it, caller-declared roles and placements, and containers that reset
+  styles (a menu and an alert ignore an outer `.buttonStyle`).
+- **Does not:** SwiftUI's private placement plumbing. A web element cannot
+  ask «am I in a toolbar» of the platform, so Creativo's environment
+  carries `context` explicitly; that is the one field SwiftUI keeps
+  private.
+- **House defaults that differ on purpose:** a button in plain content is
+  `borderedProminent` here, where iOS draws borderless; shapes are
+  capsules (owner, 2026-07-30), which iOS 26 has also made the default for
+  bordered buttons; and Creativo's bars use the house glass recipe
+  (`--sys-material-*`), not Liquid Glass refraction.
+
+## 3. The mechanism
+
+### 3.1 The options
+
+The environment needs five properties: it follows the composition
+(nesting), the nearest declaration wins, an explicit setting on the
+element beats it, it can change more than paint (which glyph, whether the
+title shows, the size of a nested ring), and a spec can hold it.
+
+| Option                                                                                                         | Nearest wins                                                                   | Explicit wins                              | More than paint | Unit-testable (specs run in jsdom) | Support against Angular 22's floor (Chrome 119, Safari 17.0, Firefox 119)                                                                                               | How it fails                                                                   |
+| -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------ | --------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| **A. Custom properties carrying values** (`--ui-control-backdrop` today)                                       | Yes: inheritance                                                               | Yes, with a fallback the element owns      | No              | No                                 | Everywhere                                                                                                                                                              | Loud enough: a missing value falls back to the element's own                   |
+| **B. Container style queries** (`@container style(--ui-context: toolbar)`)                                     | Yes: the query reads the nearest container, which inherits the innermost value | Yes, gated with `:not([data-…])`           | No              | No                                 | Chrome 111, Safari 18, Firefox 151 (2026-05-19). Baseline newly available since 2026-05-19; widely available about November 2028. Not in Safari 17.x or Firefox 119–150 | **Silent**: an engine without them draws the default look in every bar         |
+| **C. Ancestor selectors / `@scope`** (`.ui-card .ui-list-row`, `@scope (.ui-toolbar) to ([data-ui-provides])`) | Selectors: no (a menu in a bar matches both); `@scope` donut: yes              | Yes, with specificity care                 | No              | No                                 | Selectors everywhere; `@scope` Chrome 118, Firefox 146, Safari 26.4 (2026-03-24)                                                                                        | Selectors: wrong look in nested contexts. `@scope`: silent where unsupported   |
+| **D. Angular DI environment** (containers provide, elements inject)                                            | Yes: hierarchical injectors resolve the nearest provider                       | Yes: the element reads its own input first | **Yes**         | **Yes**                            | Everywhere (no CSS feature involved)                                                                                                                                    | Loud: a missing provider resolves to the content default, which a spec catches |
+
+A probe in the app's embedded Chromium 156 on 2026-12-15 confirmed B
+works there: a style query matched a button two levels inside the
+declaring container, an explicit attribute excluded by `:not()` kept its
+own look, and a menu inside a bar took the menu's value. It also showed
+why the 2026-07-20 attempt «silently did nothing» (styling-typography case
+study, Phase 4): **a style query never reads the custom property of the
+element it styles, only of its container (the parent).** That probe flipped
+the property inline, most likely on the element it measured. The engine
+was not at fault, and the note in `styling-conventions.md` § Breakpoints
+now says so.
+
+### 3.2 Recommendation: D for resolution, A for what CSS already inherits
+
+**Containers declare the environment once, through DI. Elements resolve
+their discrete looks in TypeScript and stamp them as today's `data-*`
+attributes. CSS inheritance carries the continuous values it already
+carries.** The reasons:
+
+- **It is SwiftUI's model.** `EnvironmentValues` is a hierarchical value
+  store that flows down the view tree, nearest wins, read with
+  `@Environment`. Angular's hierarchical injector is the same structure:
+  `providers` on a container is `.environment(…)`, `inject()` is
+  `@Environment`, and a directive that provides is a view modifier.
+- **It changes more than paint.** In a bar a `Label` drops its title but
+  keeps it as the name; a tab's glyph takes its filled variant; a busy
+  button's ring takes the button's size; a badge in a list row is a
+  trailing number, not a capsule. CSS can hide and recolour; it cannot pick
+  a glyph or a template branch.
+- **It is held by unit specs.** The element specs in `libs/ui` run in
+  jsdom (the tokens' specs in Node), which evaluates no cascade. A resolution matrix (element × context →
+  stamped attributes) is a plain spec. A CSS-only environment could be held
+  only by Playwright.
+- **It cannot fail silently.** Nothing in it depends on a CSS feature that
+  Angular 22's default targets (Baseline widely available on 2026-05-07:
+  Chrome/Edge 119, Safari 17.0, Firefox 119) may lack. Style queries are
+  not Baseline widely available until about 30 months after Firefox ships
+  them.
+- **The existing CSS stays the contract.** The resolved look lands on the
+  attributes the stylesheets already read (`data-button-style`,
+  `data-control-size`, `data-icon-only`, `data-on-media` …). No rule is
+  rewritten to adopt the environment; rules are only _deleted_ where an
+  ancestor selector did the environment's job.
+
+What stays in CSS, unchanged in kind: `font` and `color` (≙ SwiftUI's
+`font` and `foregroundStyle` environment), glyph size following the font
+(≙ `imageScale`), `--ui-control-backdrop`, and the highlighted inks. The
+container writes these from the same signal it provides, so the two
+channels cannot disagree (a spec per container holds that).
+
+**Revisit B** when style queries are Baseline widely available (or the
+owner narrows the browser targets): a pure-paint switch could then move
+from a stamped attribute to a query. Nothing in this plan blocks that.
+
+### 3.3 The API
+
+A new leaf library, **`@creativo/ui/environment`** (`libs/ui/environment`,
+imports nothing): today's leaves are `tokens`, `icons`, `modifiers`,
+`layout` and `wall-clock`, and the environment must sit under `icons`
+(symbol variant), `layout` (the toolbar provides it), `controls` and
+`patterns`.
+
+```ts
+/** Where an element stands. Only DS containers set it. */
+export type UiContext =
+  | 'content' // a page or a sheet's scrolling body (the default)
+  | 'topBar' // ui-toolbar (top), ui-sheet-header
+  | 'bottomBar' // ui-toolbar uiPlacement="bottom"
+  | 'floatingBar' // ui-page-action-bar, ui-sheet-action-bar
+  | 'sectionHeader' // ui-section-header's action and detail
+  | 'card' // ui-card
+  | 'list' // ui-list-group: the rows themselves
+  | 'listRow' // ui-list-row: its leading and trailing accessories
+  | 'form' // form[uiForm] (new, § 4): rows that hold fields
+  | 'notice' // ui-notice's action
+  | 'menu' // ui-menu, ui-choice-menu's surface
+  | 'alert' // ui-alert
+  | 'tabBar'; // nav[uiTabBar]
+
+/** What is behind the element (≙ backgroundStyle, Liquid Glass adapting). */
+export type UiBackdrop = 'surface' | 'material' | 'media';
+
+export type UiEnvironment = {
+  readonly context: UiContext;
+  readonly backdrop: UiBackdrop;
+  /** ≙ \.backgroundProminence: .increased on a chosen row or an accent card. */
+  readonly backgroundProminence: 'standard' | 'increased';
+  /** ≙ \.headerProminence: how section headers in the subtree speak.
+   *  A sheet's body sets 'standard'; a landing leaves it unset (the trio). */
+  readonly headerProminence?: 'standard' | 'increased';
+  /** Styles a caller set for the subtree (≙ .controlSize, .buttonStyle,
+   *  .labelStyle, .tint on a container). Undefined = not set. */
+  readonly controlSize?: UiControlSize;
+  readonly buttonStyle?: UiButtonStyle;
+  readonly labelStyle?: UiLabelStyle; // 'titleAndIcon' | 'iconOnly' | 'titleOnly'
+  readonly tint?: UiButtonTint;
+};
+
+/** The nearest environment, or the content default. Never null. */
+export function injectUiEnvironment(): Signal<UiEnvironment>;
+
+/** For a container's own class: merge `local` over the parent's environment.
+ *  Reads the parent with `skipSelf`, so a container never sees itself. */
+export function uiEnvironment(
+  local: () => Partial<UiEnvironment>,
+): Signal<UiEnvironment>;
+
+/** The provider a container lists: `providers: [provideUiEnvironment(UiToolbar)]`. */
+export function provideUiEnvironment(
+  source: Type<UiEnvironmentSource>,
+): Provider;
+```
+
+A container, the toolbar for example:
+
+```ts
+@Component({
+  selector: 'ui-toolbar',
+  providers: [provideUiEnvironment(UiToolbar)],
+  host: {
+    // What it gives its content: for its own CSS and the inherited values
+    // (§ 3.2). An element's sheet and the theme key on the element's own
+    // data-ui-context instead (§ 3.6).
+    '[attr.data-ui-provides]': 'environment().context',
+  },
+})
+export class UiToolbar implements UiEnvironmentSource {
+  readonly uiPlacement = input<UiToolbarPlacement>('top');
+  readonly uiToolbarBackground = input<UiToolbarBackground>('automatic');
+  readonly environment = uiEnvironment(() => ({
+    context: this.uiPlacement() === 'bottom' ? 'bottomBar' : 'topBar',
+    // A transparent bar adds nothing: what is behind it is what is behind
+    // the page (undefined inherits, as every unset key does).
+    backdrop: this.uiToolbarBackground() === 'hidden' ? undefined : 'surface',
+  }));
+}
+```
+
+An element, the button:
+
+```ts
+export type UiButtonStyle =
+  'automatic' | 'borderedProminent' | 'bordered' | 'strokedBorder' | 'plain' | 'glass';
+
+readonly uiButtonStyle = input<UiButtonStyle>('automatic');
+// Unset means «ask the environment»; today it defaults to 'regular'.
+readonly uiControlSize = input<UiControlSize | undefined>(undefined);
+private readonly environment = injectUiEnvironment();
+protected readonly look = computed(() =>
+  resolveButtonLook(
+    { buttonStyle: this.uiButtonStyle(), controlSize: this.uiControlSize() },
+    this.environment(),
+  ),
+);
+// host: '[attr.data-button-style]': 'look().buttonStyle', and so on, plus
+// '[attr.data-ui-context]': 'environment().context' — where it stands (§ 3.6).
+```
+
+`resolveButtonLook` is a pure function in `button.context.ts` beside the
+element, over a **total** table, `Record<UiContext, ButtonLook>`: adding a
+context does not compile until every element has decided how it looks
+there (the same guard `SHOP_SERVER` gives callables in the screens ADR).
+The table is also what the showcase prints (§ 7).
+
+**Environment modifiers.** SwiftUI sets a style on a container
+(`.controlSize(.small)` on a `VStack`). Creativo gets the same with
+provider directives in `@creativo/ui/environment`, under the names the
+elements already use: `[uiControlSize]`, `[uiButtonStyle]`,
+`[uiLabelStyle]`, `[uiTint]` on any element. On a control they sit beside
+the control's own input of the same name (Angular gives both directives
+the binding), so on a button `uiControlSize="large"` sizes the button _and_
+everything inside it, as in SwiftUI. One clash, settled by § 8, Q6:
+`ui-avatar`'s `uiControlSize` also takes its two display tiers, `tile`
+(64) and `extraLarge` (112, the portrait), which no control has. They move
+to their own input, `uiDisplaySize`, so `uiControlSize` takes the shared
+scale only, everywhere.
+
+### 3.4 Precedence, spelled out
+
+For each property an element resolves, the first of these that is set:
+
+1. **The element's own input** (`uiButtonStyle="bordered"`): an explicit
+   modifier on the view, innermost of all.
+2. **The nearest environment value** a caller set on an ancestor
+   (`uiButtonStyle` on a `ui-stack`, or on the toolbar itself). A context
+   that SwiftUI resets (a menu, an alert, the tab bar) clears these for
+   its subtree, as `[data-popover-surface]` clears the
+   backdrop today.
+3. **The theme's looks** (`provideUiLooks`, § 3.6) at that context, where
+   the app's theme names one.
+4. **The element's context table** at the nearest container's `context`.
+5. **The element's default** (`content`).
+
+The values a look paints with follow the same order (§ 3.6): a knob a
+caller sets on the element itself, then the theme's block for the
+element's context, then the element's fallback (today's token).
+
+Feature CSS stays unlayered and still beats every layer, so a one-off is
+still possible. It is the thing the new stylesheet lint (§ 6.2) reports.
+
+### 3.5 What DI follows, and where it differs from the DOM
+
+DI follows the **declaration** tree: projected content injects from the
+component whose template wrote it, then up through that component's host.
+So `<ui-sheet-header><button uiButton uiTrailing>` reads the sheet
+header's environment, not that of a toolbar the header might draw inside
+its own template. That is SwiftUI's rule too (the environment follows the
+view hierarchy as written). Three consequences, each with a spec:
+
+- A DS container that wraps projected content in an internal container
+  provides the environment itself.
+- `ngTemplateOutlet` and `@defer` keep the injector of the place the
+  template was declared; a DS element that renders a consumer's template
+  (`ui-choice-menu`'s `uiChoiceLeading`) passes `ngTemplateOutletInjector`
+  where the context must change.
+- A popover is in the top layer but keeps its DOM parent, so it inherits
+  the trigger's CSS values and the trigger's injector. `ui-menu` therefore
+  provides `context: 'menu'` and resets the inherited values, as
+  `[data-popover-surface]` already does for the backdrop.
+
+### 3.6 Theming: a theme says how each context looks
+
+A theme today is token values. `theme-light.css` and `theme-dark.css` set
+the `--sys-*` palette on `:root` (layer `sys-tokens`), `[data-density]`
+scales the spacing unit, and `prefers-contrast: more` lifts the inks; the
+light file's header promises that a future brand is «one override block».
+What a theme cannot say today is «toolbar buttons». A bar button's look is
+chosen at each of its 17 uses, and `button.css` reads only global tokens
+(`--control-size-*`, `--control-radius-regular`, `--sys-font-callout`, the
+accent wash), so a value changed for the bar changes every button in the
+product. The environment gives «a button in a top bar» a name, and a theme
+speaks to it in two halves, each in the channel § 3.2 already gives it:
+
+| Half                        | What it says                                                                                                    | Where it lives                                                                                                                                     | Schemes, density, contrast                                                                     |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| **Which look**              | The style, size, label style and tint an element takes in each context: its context table (§ 5)                 | TypeScript. The element's `*.context.ts` is the default; an app overrides entries with `provideUiLooks` at its root                                | One answer in every scheme, as in SwiftUI: a toolbar button does not change style in dark mode |
+| **What that look is there** | The radius, padding, font, fill and ink of the look in that context, and the surface of the container around it | CSS. One context sheet, `libs/ui/tokens/theme-contexts.css`, sets each element's `--ui-*` knobs on the element, keyed on its own `data-ui-context` | They follow by themselves: every knob points at a `--sys-*` token, which each scheme re-points |
+
+**Which look.** The tables of § 5 are the default theme. An app changes
+only the entries that differ:
+
+```ts
+// apps/web/src/app/app.config.ts — a brand that wants glass bars
+providers: [
+  provideUiLooks({
+    button: {
+      topBar: { buttonStyle: 'glass' },
+      bottomBar: { buttonStyle: 'glass' },
+    },
+  }),
+],
+```
+
+`provideUiLooks` lives in `@creativo/ui/environment`. Its argument is typed
+from each element's look type (`Partial<Record<UiContext,
+Partial<ButtonLook>>>` for the button, and so on), so a theme can name only
+contexts and looks that exist. It merges over the looks provided above it,
+so the nearest wins, as with every provider, and it may be a function read
+in an injection context, so a switch (the showcase's, § 7.1) can change it
+while the page runs. An app sets it once at its root. It stands between
+what a caller set and the element's own table (§ 3.4). The choice stays in
+TypeScript for the reason the environment does (§ 3.2): a look changes
+markup and names (a bar's label keeps its title only as the name, a picker
+in a bar becomes a menu), and CSS cannot hand a choice back to a template.
+
+**What that look is there.** Each element reads a knob for each value a
+context varies, with today's token as the fallback, so adding a knob
+changes no pixel:
+
+```css
+/* button.css — the element paints, reading its knobs */
+.ui-button {
+  border-radius: var(--ui-button-radius, var(--control-radius-regular));
+  font: var(--ui-button-font, var(--sys-font-callout));
+}
+```
+
+The context sheet is the one place that sets them. The default sheet holds
+the values the product has today, taken out of the ancestor rules and the
+containers' own copies of a control that hold them now:
+
+```css
+/* libs/ui/tokens/theme-contexts.css — how each context looks, in one file */
+@layer sys-tokens {
+  .ui-button {
+    &[data-ui-context='alert'] {
+      /* today's .ui-alert__action cell, once ui-alert draws uiButton */
+      --ui-button-radius: 0;
+      --ui-button-font: var(--sys-font-body);
+    }
+  }
+}
+```
+
+The knob names here are illustrative: each element's phase (§ 6) settles
+its own and lists them in its docblock, as `styling-conventions.md` asks of
+every knob. A container's own surface is themed the same way, by a block on
+the container's class (the bar's scrim is `--ui-toolbar-scrim` today).
+
+Four rules keep the sheet honest:
+
+1. **A block sets knobs on the element that reads them**, never on an
+   ancestor. Its selector is one DS element's class with
+   `[data-ui-context]`, optionally narrowed by that element's own look
+   attributes (`[data-button-style='plain']`), with no combinator. Custom
+   properties inherit, and a popover keeps its DOM parent (§ 3.5), so a
+   knob set on a toolbar would reach the buttons of a menu opened from it.
+   Set on the element itself, nothing inherits it but the element's own
+   parts. (`@property` with `inherits: false` would stop the leak as well,
+   but Firefox has it only from 128, above Angular's 119 floor.)
+2. **Knobs only.** A block declares the `--ui-*` knobs its element
+   documents. It writes no property (`border-radius:`) and re-points no
+   `--sys-*` token: the element's own stylesheet stays the only thing that
+   paints it, and a token keeps one meaning across the product.
+3. **Tokens only.** A value is a `--sys-*` or `--control-*` token, a
+   `color-mix()` of them, or `0`. Light, dark, density and increased
+   contrast then follow with no block per scheme; a value that must differ
+   by scheme becomes a new `--sys-*` token in both scheme files.
+4. **In `sys-tokens`, after the scheme files.** The element's sheet
+   (`sys-components`) only reads the knobs, so the two layers never
+   compete, and feature CSS, unlayered, still wins for a one-off knob set on
+   its own element.
+
+**Structure stays with the element.** What holds an element together in a
+context, as opposed to how it looks, is not a theme's to change. The
+section header's action keeps a 44-pixel target around its 36-pixel paint
+and stands above the card below it (`section-header.css:128-157`). Rules
+like those move from the container's sheet into the element's own, keyed
+on the element's `data-ui-context` (§ 6.2's stylesheet lint), and the
+context sheet holds only knobs.
+
+**Two attributes.** Rule 1 needs an element to say where it stands, and a
+list row is both an element and a provider, so the two get different
+names:
+
+- `data-ui-context` on every element that reads the environment: the
+  context it stands in (a row: `list`).
+- `data-ui-provides` on every provider: the context it gives its content (a
+  row: `listRow`).
+
+The element's sheet and the context sheets key only on `data-ui-context`.
+
+**A brand is three files and one provider**, and nothing in `libs/ui`
+changes: its two scheme files (the `--sys-*` palette), its own context
+sheet holding only the blocks that differ (imported after the default
+sheet, same selectors, so it wins by order), and `provideUiLooks` in its
+app config:
+
+```css
+/* a brand's context sheet: capsule bar buttons, nothing else */
+@layer sys-tokens {
+  .ui-button {
+    &[data-ui-context='topBar'],
+    &[data-ui-context='bottomBar'] {
+      --ui-button-radius: var(--control-radius-capsule);
+    }
+  }
+}
+```
+
+**What a theme cannot change.** Meaning stays with the callers (role,
+`uiPrimary`, selection, ARIA), and the floors the token specs hold stay
+floors. The accent and contrast specs in `libs/ui/tokens` read `button.css`
+and `modifiers.css` by path today; they read the context sheets the same
+way, so no theme makes a word orange or drops a context's ink below 4.5:1
+on its fill (§ 6.2).
+
+## 4. Containers that become providers
+
+Each provider sets `context` and `backdrop`, stamps it as
+`data-ui-provides` (§ 3.6), may reset what a caller set above it, and
+writes the CSS-inherited values from the same signal. «Caller
+declares» is what stays on the element because it is meaning, not look.
+
+| Container                                                     | `context`       | `backdrop`                                                                  | Resets for its subtree                             | CSS it writes for the subtree                                   | Caller declares                                                                                       | SwiftUI                                                                  |
+| ------------------------------------------------------------- | --------------- | --------------------------------------------------------------------------- | -------------------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `ui-toolbar` (top)                                            | `topBar`        | `surface` (`automatic`, `scrim`); inherited (`hidden`, a bar over media)    | —                                                  | `--ui-control-backdrop` when sticky over scrolling content      | Placement of each item: leading, principal (title), trailing; `uiRole="confirm"`/`"cancel"`/`"close"` | `.toolbar` with `ToolbarItem(placement:)`, navigation bar                |
+| `ui-toolbar uiPlacement="bottom"`                             | `bottomBar`     | as above                                                                    | —                                                  | as above                                                        | as above; spacing between groups                                                                      | `ToolbarItem(placement: .bottomBar)`, `ToolbarSpacer`                    |
+| `ui-sheet-header`                                             | `topBar`        | `surface` at rest, `material` once landed                                   | —                                                  | `--ui-control-backdrop` (page form, today)                      | `[uiLeading]` / `[uiTrailing]` slot; role `close`/`confirm`                                           | A sheet's navigation bar                                                 |
+| `ui-page-action-bar`, `ui-sheet-action-bar`                   | `floatingBar`   | inherited (they are chromeless)                                             | —                                                  | `--ui-control-backdrop` (today)                                 | **`uiPrimary`** on the one primary (today the bar guesses it from the look)                           | `.safeAreaInset(edge: .bottom)` with glass controls, `.bottomBar`        |
+| `ui-section-header`                                           | `sectionHeader` | inherited                                                                   | —                                                  | —                                                               | `uiSectionAction`, `uiSectionDetail` slots                                                            | `Section` header, `.headerProminence`                                    |
+| `ui-card`, `a[uiCard]`, `button[uiCard]`                      | `card`          | `surface`; `backgroundProminence: increased` for `uiTone="accent"`          | —                                                  | —                                                               | Whether the card is one press (`a`/`button` form)                                                     | `GroupBox`, a `NavigationLink` label                                     |
+| `ui-list-group`                                               | `list`          | `surface`                                                                   | —                                                  | —                                                               | —                                                                                                     | `List` with `.listStyle(.insetGrouped)`                                  |
+| `ui-list-row`                                                 | `listRow`       | inherited; `backgroundProminence: increased` when `uiSelected` or prominent | —                                                  | the row's inks (today)                                          | `uiLeading` / `uiTrailing` slots; `uiRole="destructive"`                                              | A `List` row, `LabeledContent`, `.listRowBackground`                     |
+| `form[uiForm]` (**new directive**, on the native `form`)      | `form`          | inherited                                                                   | —                                                  | —                                                               | Labels and errors bound to fields (unchanged)                                                         | `Form` with `.formStyle(.grouped)`                                       |
+| `ui-menu`, the surface of `ui-choice-menu` and `ui-date-pill` | `menu`          | `material`                                                                  | `buttonStyle`, `controlSize`, `labelStyle`, `tint` | `--ui-control-backdrop: none` (today, `[data-popover-surface]`) | `uiMenuItem` and its role (unchanged: an ARIA role is meaning)                                        | `Menu`; `.contextMenu`                                                   |
+| `ui-alert`                                                    | `alert`         | `material`                                                                  | `buttonStyle`, `controlSize`, `labelStyle`, `tint` | —                                                               | Each action's `role` and `preferred` (unchanged: `UiAlertAction`)                                     | `.alert` with `Button(role:)`                                            |
+| `nav[uiTabBar]`                                               | `tabBar`        | `material`                                                                  | `buttonStyle`, `controlSize`, `labelStyle`, `tint` | —                                                               | Which tab is current (`aria-current`)                                                                 | `TabView` tab bar                                                        |
+| `ui-notice`                                                   | `notice`        | inherited                                                                   | —                                                  | —                                                               | The one action                                                                                        | — (an app pattern)                                                       |
+| `ui-media-card`, and `[uiBackdrop="media"]` on any element    | — (unchanged)   | **`media`**                                                                 | —                                                  | the on-media inks                                               | That the ground is a photograph or video                                                              | Liquid Glass adapting to what is under it; `.environment(\.colorScheme)` |
+| `ui-modal-sheet`, `ui-detail-sheet` (their body)              | `content`       | `surface`                                                                   | —                                                  | —                                                               | —                                                                                                     | A sheet sets `headerProminence` for its sections                         |
+
+Notes:
+
+- **`uiBackdrop="media"` replaces `uiOnMedia`.** Fourteen product uses
+  pass `uiOnMedia` element by element today; the hero, the film card and
+  the map overlay say it once, and every element inside resolves its
+  on-media look. Greenfield: the per-element input is deleted, not kept.
+- **`uiPrimary` replaces the action bars' guess.** The bars find their
+  primary by the child's look (`data-spread`, the prominent style). With
+  an environment the dependency turns round: the caller marks the primary
+  (≙ `.primaryAction`/`.confirmationAction`), and the bar's context gives
+  it the prominent, large look.
+- **The form directive is new.** There is no form element today; native
+  `<form>` already carries the semantics, so the provider is a directive on
+  it (`form[uiForm]`), not a wrapper. Ruled yes (§ 8, Q4).
+- **`ui-sheet` and `ui-detent-sheet`** need no context of their own: what
+  is in them is content, and their headers and bars are the providers
+  above.
+- **Not providers:** `ui-swipe-actions` (its actions are their own
+  element, `button[uiSwipeAction]`, already drawn the way SwiftUI resolves
+  a swipe action, so a context would only restate it) and `ui-empty-state`
+  (it leaves its action's style to the caller on purpose,
+  `empty-state.ts:28-30`).
+- **A trigger is not inside its menu.** `ui-menu`, `ui-choice-menu` and
+  `ui-date-pill` project their trigger and their items through the same
+  host, so DI would hand the trigger the menu's context. `uiMenuTrigger`
+  therefore re-provides the environment from _above_ the menu on its own
+  element, and the trigger keeps the look of the bar or row it stands in.
+  A spec per menu-like element holds it.
+
+## 5. Element by element
+
+**The first rule of every table: phase one resolves each context to what
+the product already writes there.** Deleting the hand-written inputs must
+change no pixel; a look that should change (glass groups in the top bar,
+say) is a separate owner call, made once in the element's table, after the
+migration. Rows marked **«new»** are contexts where the product has no
+settled recipe yet, and the plan proposes one.
+
+Tokens named are the ones the look reads; none is new unless marked.
+
+### 5.1 Button (`uiButton`): `uiButtonStyle` gains `automatic`, the new default
+
+| Context                                    | SwiftUI there                                                                                 | Creativo look when `automatic`                                                                                                                                                                                                                                                | Size · hit target          | Tokens                                                                                                   |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `content`                                  | Borderless (iOS)                                                                              | `borderedProminent`, capsule: today's default, kept                                                                                                                                                                                                                           | `regular` 44 · 44          | `--sys-color-primary`, `--sys-color-on-primary`, `--control-size-regular`, `--control-radius-capsule`    |
+| `topBar` (toolbar, sheet header)           | Glass group, icon only, outline glyph; the primary action tinted and apart                    | `bordered` + `neutral`, a circle when its label resolves icon-only (any label with a glyph does), the title kept as its name; a text-only label (Done, Edit) stays a capsule with its word. `uiRole="confirm"` → `borderedProminent`                                          | `regular` 44 · 44          | `--sys-alpha-interactive`, `--control-size-regular`, `--ui-control-backdrop` (thin material when sticky) |
+| `bottomBar`                                | As the top bar, at the bottom edge                                                            | As `topBar`                                                                                                                                                                                                                                                                   | `regular` 44 · 44          | as `topBar`                                                                                              |
+| `floatingBar` (page and sheet action bars) | Prominent style for the one key action; extra-large buttons new in iOS 26                     | `uiPrimary` → `borderedProminent`, trailing. Others → `bordered` + `neutral`                                                                                                                                                                                                  | `large` 52 · 52            | `--control-size-large`, `--control-radius-capsule`, `--ui-icon-large`, `--ui-control-backdrop`           |
+| `sectionHeader`                            | A borderless text button in the header                                                        | `plain`, trailing (today's contract, now resolved instead of warned)                                                                                                                                                                                                          | `small` 36 · 44 (the slop) | `--control-size-small`, `--sys-font-subheadline`, `--sys-color-secondary-label`                          |
+| `listRow` (an accessory)                   | An accessory needs an explicit bordered/borderless style, or the whole row becomes the button | `bordered` + `neutral`, a circle when icon-only                                                                                                                                                                                                                               | `small` 36 · 44            | `--control-size-small`, `--sys-alpha-interactive`                                                        |
+| `list`, `form` (the button _is_ a row)     | An action row: the whole row, the title tinted                                                | Not a `uiButton`: the row form `button[uiListRow]`. Lint reports a `uiButton` that is a direct row                                                                                                                                                                            | the row's                  | —                                                                                                        |
+| `notice`                                   | —                                                                                             | `bordered` + `neutral` (the notice's contract, «never small», now resolved)                                                                                                                                                                                                   | `regular` 44 · 44          | `--sys-alpha-interactive`                                                                                |
+| `card`                                     | No resolved style                                                                             | As `content` (no product recipe to keep)                                                                                                                                                                                                                                      | `regular`                  | as `content`                                                                                             |
+| `menu`                                     | Becomes a menu item: title and icon, `destructive` red                                        | Not a `uiButton`: `uiMenuItem`. A trigger keeps its outer context (§ 4)                                                                                                                                                                                                       | the item's                 | —                                                                                                        |
+| `alert`                                    | The alert's action; the default one more prominent; reordered by role                         | Today's `.ui-alert__action` look, moved into the button's alert context so `ui-alert` draws `uiButton`: a full-width text cell between hairlines, body type, `preferred` semibold, `destructive` in the role's ink. (iOS 26's capsule answers would be a later call, § 8, Q8) | `large` 52 min · the cell  | `--sys-font-body`, `--sys-color-separator`, `--sys-color-destructive-label`, `--control-size-large`      |
+| any, `backdrop: media`                     | Glass adapts to the media under it                                                            | `glass` resolves to its on-media film; `borderedProminent` to the white pill (today's `uiOnMedia` looks, now from the backdrop)                                                                                                                                               | unchanged                  | `--sys-color-on-media`, `--sys-material-regular-blur`                                                    |
+
+Roles (`destructive`, and the new `confirm`, `cancel`, `close`) stay
+caller-declared and recolour any resolved style, as today. A `close` or
+`confirm` button with no label of its own draws the standard glyph
+(`xmark`, `checkmark`) and the localised name, as iOS 26 does. `uiSpread`
+stays explicit: it is geometry the caller asks for. The busy ring takes the
+resolved size (today `button.ts` maps it by hand). The count badge
+(`uiBadgeCount`) is the corner badge of § 5.3.
+
+### 5.2 Label and icon: a new `ui-label` (≙ `Label`), and `ui-icon`
+
+There is no `Label` today: a button's content is a `ui-icon` and a word,
+and an icon-only button is `[uiIconOnly]="true"` plus an `aria-label` (90
+and 83 uses). A label element is what lets a context hide the title and
+keep it as the name. **New element, ruled yes (§ 8, Q5).**
+
+| Context                     | SwiftUI there                                       | `ui-label` look when `uiLabelStyle` is `automatic`                                      | `ui-icon` there                                                                             | Tokens                                            |
+| --------------------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `content`, `card`, `notice` | Title and icon                                      | `titleAndIcon`, glyph leading                                                           | Sized by the font it sits in (today)                                                        | `--ui-icon-medium`                                |
+| `topBar`, `bottomBar`       | Icon only; outline variant; monochrome              | `iconOnly`: the title is visually hidden and names the control (no `aria-label` needed) | Outline glyph, the bar's ink                                                                | `--ui-icon-medium`, `--sys-color-foreground`      |
+| `floatingBar`               | (not specified)                                     | `titleAndIcon`; an explicit `iconOnly` for the secondary glyph buttons                  | The large step                                                                              | `--ui-icon-large`                                 |
+| `listRow`                   | (not specified in the docs)                         | `titleAndIcon`, glyph leading in the row's glyph column                                 | Medium, the row's glyph ink (today `list-row.css:255`)                                      | `--ui-icon-medium`, `--sys-color-secondary-label` |
+| `menu`                      | Title and icon; sources disagree on the icon's edge | `titleAndIcon`, glyph leading (the WWDC25 reading, and today's `uiMenuItem` layout)     | Small, secondary ink                                                                        | `--ui-icon-small`, `--sys-color-secondary-label`  |
+| `tabBar`                    | Icon over title (compact); **fill** variant         | Icon over title                                                                         | **Filled variant** when the registry has one; accent when current (today `tab-bar.css:105`) | `--ui-icon-large`, `--sys-color-accent`           |
+| `sectionHeader`             | Header styling                                      | `titleAndIcon` (the header's glyph is `increased`'s alone, unchanged)                   | Medium                                                                                      | `--ui-icon-medium`                                |
+
+`ui-icon` keeps `uiScale` as its explicit override; the 35 redundant
+`uiScale` uses inside buttons and rows (§ 1.2) go. The filled variant needs
+a registry convention (`tab.home` / `tab.home.fill`, or a `fill` key per
+entry) — part of Phase 4.
+
+### 5.3 Badge (`uiBadge`, and `uiBadgeCount` on a control)
+
+SwiftUI's `.badge` renders by where it is: supplementary text in a list
+row (with `badgeProminence`), a red oval on a tab, a count on a toolbar
+item. Creativo's badge today is one capsule, styled per use.
+
+| Context                                                       | SwiftUI there                         | Creativo look                                                                                                                                   | Tokens                                                                    |
+| ------------------------------------------------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| On a control's corner (`uiBadgeCount` on `uiButton`, `uiTab`) | Toolbar item count; tab bar red oval  | `accent` + `increased`, on the top-trailing corner, ringed in the ground: today's look, now drawn by one shared part instead of two copies      | `--sys-color-primary`, `--sys-color-on-primary`, `--sys-color-background` |
+| `listRow` trailing                                            | Supplementary text; `badgeProminence` | **new**: a count is `standard` + `accent`; `badgeProminence` (`decreased`/`increased`) settable on the list group. Ends today's three-way split | `--sys-color-accent`, `--sys-tone-ink-strength`                           |
+| `card`, `content`                                             | —                                     | `standard`, the caller's tone (a status is meaning: tone stays caller-declared)                                                                 | the tone's wash and ink                                                   |
+| `backdrop: media` (media card overlay, hero)                  | —                                     | The on-media capsule, without `uiOnMedia` (fixes the media card's broken promise)                                                               | `--sys-color-on-media`                                                    |
+| `menu` item trailing                                          | Badges appear in menus                | `decreased` (a quiet count beside a row's word)                                                                                                 | `--sys-color-secondary-label`                                             |
+
+### 5.4 Text fields (`uiTextField`, `ui-search-field`, the typed fields)
+
+| Context                            | SwiftUI there                                                                               | Creativo look                                                                                                                         | Size       | Tokens                                          |
+| ---------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ----------------------------------------------- |
+| `content`, sheet body              | `.automatic`: plain on iOS unless a container styles it                                     | The bordered field, today's default                                                                                                   | `regular`  | `--sys-color-fill`, `--control-size-regular`    |
+| `form` row                         | Grouped form: label leading, the field plain in the row; the label or prompt as placeholder | **new**: plain (no frame) inside the row, trailing-aligned value fields (`ui-unit-field`, `ui-time-field`); the row draws the segment | the row's  | `--sys-color-secondary-label` (placeholder)     |
+| `floatingBar`                      | Search in the bottom toolbar on iPhone (iOS 26), may minimise to a button                   | `ui-search-field` `large`, fills the room between (`uiFill` resolved), frosted                                                        | `large` 52 | `--control-size-large`, `--ui-control-backdrop` |
+| `topBar`                           | Search top-trailing on iPad and Mac                                                         | `ui-search-field` `regular`, material frame (`uiPinned`'s look)                                                                       | `regular`  | `--sys-material-regular-blur`                   |
+| `menu` (a search inside a popover) | —                                                                                           | No backdrop (reset)                                                                                                                   | `regular`  | —                                               |
+
+`uiInvalid`, labels and errors stay bound by the caller (meaning, and
+WCAG's job).
+
+### 5.5 Toggles (`uiSwitch`, `uiChip`)
+
+| Context               | SwiftUI there                             | Creativo look                                                                                                            | Tokens                                          |
+| --------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------- |
+| `listRow`, `form`     | `.switch`: leading label, trailing switch | `uiSwitch` trailing in the row's trailing slot, the row's label naming it (today's composition, now the default)         | `--sys-color-accent` (on), `--sys-color-fill`   |
+| `menu`                | A toggle becomes a checkmark item         | `uiMenuItem [uiChecked]` (exists); a `uiSwitch` inside a menu is a lint error                                            | —                                               |
+| `topBar`, `bottomBar` | (a toggle in a toolbar: not documented)   | `uiChip` → `small`, frosted; `uiButton [uiSelected]` for an icon toggle                                                  | `--control-size-small`, `--ui-control-backdrop` |
+| `floatingBar`         | —                                         | `uiChip` → `regular`, frosted, `accent` tint when on (**new input `uiTint`** on the chip, replacing the raw `data-tint`) | `--sys-color-accent`, `--ui-control-backdrop`   |
+| `content`             | `.switch` default                         | Today's defaults                                                                                                         | —                                               |
+
+### 5.6 Pickers (`ui-segmented-control`, `ui-choice-menu`, `ui-date-pill`, `ui-date-row`)
+
+| Context                          | SwiftUI there                                                                 | Creativo look                                                                                                | Tokens                                                 |
+| -------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
+| `content`                        | `.automatic` is a wheel on iOS; segmented is asked for                        | Segmented `small` (today's default)                                                                          | `--control-size-small`, `--sys-alpha-segment-selected` |
+| `topBar` (toolbar, sheet header) | A segmented picker in the principal placement adopts the bar's glass          | Segmented `regular` (the three hand overrides of § 1.2), frosted track                                       | `--control-size-regular`, `--ui-control-backdrop`      |
+| `form`, `listRow`                | A row with the label, the chosen value and a chevron (`.menu`)                | `ui-choice-menu` and `ui-date-pill` as the row's trailing value (the `ui-date-row` composition, generalised) | `--sys-color-secondary-label`                          |
+| `menu`                           | Options inline with a checkmark; `.menu` style → a submenu; `palette` → a row | A picker inside a menu is its items (`uiMenuItem [uiSelected]`), not a nested picker                         | —                                                      |
+| `tabBar`                         | —                                                                             | Not allowed (a tab bar holds destinations only)                                                              | —                                                      |
+
+### 5.7 Menu (`ui-menu` and `uiMenuItem`)
+
+The menu is both an element (its trigger and surface) and a provider (§ 4).
+
+| Context               | SwiftUI there                           | Creativo look                                                                                                    | Tokens                                               |
+| --------------------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `topBar`, `bottomBar` | A menu in a toolbar is an icon button   | Its trigger resolves as a bar button (§ 5.1); the surface opens below (top bar) or above (bottom bar) by default | as § 5.1                                             |
+| `listRow`             | A picker-like row value                 | Its trigger is the row's trailing value                                                                          | `--sys-color-secondary-label`                        |
+| `menu` (nested)       | A submenu                               | A submenu row (`uiKeepsOpen` + chevron) instead of a second popover                                              | —                                                    |
+| any                   | Items take the menu's size; `menuOrder` | Items read the menu's `controlSize` (today `menu.css:310`), the surface is `material`                            | `--sys-material-fill`, `--sys-material-regular-blur` |
+
+### 5.8 List row (`ui-list-row`)
+
+The row reads the `list` context of its group (or `card`, or `menu`) for
+its own look, and provides `listRow` to its accessories.
+
+| Context (of the row)        | SwiftUI there                                          | Creativo look                                                                                                                                         | Tokens                                                          |
+| --------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `list` (in `ui-list-group`) | `.insetGrouped`: a segment with seams                  | Today's segment, seams and corners, now from `data-ui-context="list"` on the row instead of `.ui-list-group > .ui-list-row` ancestor rules            | `--sys-color-surface-secondary`, `--sys-color-separator`        |
+| `card`                      | —                                                      | Today's squared rows with the card's edge corners (`list-row.css:77-140`), from the row's own attribute                                               | `--sys-color-surface`                                           |
+| `menu` (a popover)          | Menu items                                             | Today's translucent segments (`list-group.css:199-335`), from the row's own attribute; fixes the rebuild in `staff-visit-editor.rows.css:55-70`       | `--sys-material-fill`                                           |
+| `form`                      | Grouped form row: label leading, control trailing      | **new**: the label column and the trailing control column at the form's widths                                                                        | `--sys-space-regular`                                           |
+| selected or `prominent`     | `backgroundProminence = .increased`: foregrounds adapt | Provides `backgroundProminence: increased`, so accessories (a badge, a chevron, a trailing word) take their on-fill inks without a rule per accessory | `--sys-color-secondary-label-on-fill`, `--sys-color-on-primary` |
+
+### 5.9 Section header (`ui-section-header`)
+
+| Context                                        | SwiftUI there                       | Creativo look                                                              | Tokens                                   |
+| ---------------------------------------------- | ----------------------------------- | -------------------------------------------------------------------------- | ---------------------------------------- |
+| `content` with no `headerProminence` (landing) | —                                   | The eyebrow, title and lede trio (today's default)                         | `--sys-font-title`, `--sys-color-accent` |
+| A sheet body (`headerProminence: standard`)    | `Section` header styled by the list | The list label (today `uiHeaderProminence="standard"`, now from the sheet) | `--sys-font-footnote`                    |
+| `increased` set on a container                 | `headerProminence(.increased)`      | The module heading (today `uiHeaderProminence="increased"`)                | `--sys-font-title3`                      |
+| `backdrop: media`                              | —                                   | The on-media words (today `uiOnMedia` by hand, 3 product uses)             | `--sys-color-on-media`                   |
+
+### 5.10 Images (`ui-avatar`, `ui-async-image`)
+
+| Context               | SwiftUI there                          | Creativo look                                                                                 | Tokens                   |
+| --------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------ |
+| `topBar`, `bottomBar` | An image in a toolbar sizes to the bar | `ui-avatar` `regular`, filling a bar button's box (the account face in `site-header.html:65`) | `--control-size-regular` |
+| `listRow` leading     | Leading image in a row                 | `regular`                                                                                     | `--control-size-regular` |
+| `menu`                | —                                      | **new**: `small`, the menu's leading column (`uiChoiceLeading`)                               | `--control-size-small`   |
+| `backdrop: media`     | —                                      | The ring in the on-media ink                                                                  | `--sys-color-on-media`   |
+
+The avatar's display tiers, `tile` and `extraLarge`, stay explicit, on
+their own input `uiDisplaySize`, which wins over the context's size (§ 8,
+Q6).
+`ui-async-image` has no contextual look: a cover is content.
+
+### 5.11 Progress (`ui-progress-view`)
+
+| Context                  | SwiftUI there                      | Creativo look                                                                                     | Tokens                                  |
+| ------------------------ | ---------------------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| Inside a busy `uiButton` | `controlSize` from the environment | The button's resolved size, one step down for `large` (today's mapping, now from the environment) | `--ui-progress-view-tint: currentColor` |
+| `topBar`, `listRow`      | —                                  | **new**: `small`                                                                                  | `--control-size-small`                  |
+| `content`                | —                                  | `regular`                                                                                         | —                                       |
+
+### 5.12 Tab bar and tab (`nav[uiTabBar]`, `uiTab`)
+
+The tab bar is the clearest case of a context SwiftUI applies by itself,
+and the newest element; it already copies the button's badge and the
+segmented control's spring. With the environment:
+
+| Piece         | SwiftUI there                                               | Creativo look                                                                                               | Tokens                                               |
+| ------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| The bar       | Floating Liquid Glass; may minimise on scroll               | Unchanged: the house glass, regular thickness; provides `tabBar`, `material`                                | `--sys-material-fill`, `--sys-material-regular-blur` |
+| A tab's glyph | **Fill** variant; accent when selected                      | `ui-icon` resolves the filled variant from the context (no `uiScale="large"` written in the tab's template) | `--ui-icon-large`, `--sys-color-accent`              |
+| A tab's count | Red oval, white text, unstyleable                           | The shared corner badge of § 5.3 (one part, not a copy)                                                     | `--sys-color-primary`, `--sys-color-on-primary`      |
+| A tab's word  | Under the icon in compact width, beside it in regular width | Under the icon (phones only, by ruling)                                                                     | `--sys-font-caption`                                 |
+
+### 5.13 Elements with no contextual look
+
+`ui-divider`, `ui-spacer`, `ui-stack` and the layout elements, the charts,
+`ui-rich-text`, `ui-map`, the cameras and the loyalty art draw the same
+everywhere. Each says so in its docs (§ 7) so «no context» is a decision,
+not an omission.
+
+## 6. Migration, in order
+
+Each phase is one pull request that leaves `main` green, adds its rows to
+the showcase's Contexts page (§ 7) in the same change, and is judged
+against the Screens chapter: all 27 screens, lived-in and empty, light and
+dark, captured before and after (`/frame`, Playwright), with **no pixel
+changed** unless the phase says which and the owner has seen it.
+
+From Phase 3 on, each phase that teaches an element its contexts also
+stamps the element's `data-ui-context`, gives it a knob for each value its
+contexts vary (today's token as the fallback) and moves those values out
+of the ancestor rules that hold them into the context sheet (§ 3.6).
+
+| Phase | Pull request (Conventional Commit title)                                                   | What changes                                                                                                                                                                                                                                                                                                                                                                                                                                       | Product uses that lose hand styling                                                                                                                                                                                                                                                                                                                                                        |
+| ----- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 0     | `docs(architecture): contextual styling is ruled` (owner)                                  | The ADR from § 8's rulings, written on 2026-12-15 with this plan, and the two corrections below; it lands as one docs pull request. The composition reference's line against «a global design-environment service» gains its exception (a hierarchical environment provided only by DS containers and environment modifiers). The style-query note in `styling-conventions.md` § Breakpoints is corrected (§ 3.1).                                 | —                                                                                                                                                                                                                                                                                                                                                                                          |
+| 1     | `feat(ui): an environment that containers provide and elements read`                       | `libs/ui/environment` (made with `nx-generate`): the types, `injectUiEnvironment`, `uiEnvironment`, `provideUiEnvironment`, the four environment modifiers, `provideUiLooks`, a spec harness that renders an element in each context. An empty `libs/ui/tokens/theme-contexts.css`, imported by both apps after the scheme files. `uiButton`, `uiBadge` and `ui-progress-view` move below `patterns` (§ 8, Q3). Nothing reads the environment yet. | —                                                                                                                                                                                                                                                                                                                                                                                          |
+| 2     | `feat(ui): every container says where its content stands`                                  | The providers of § 4, each with `data-ui-provides` and its CSS values; `uiMenuTrigger` re-provides the outer context; `uiPrimary` on the action bars, which now dock by it (and keep the old detection until Phase 3 marks every primary). The Contexts page ships with its columns and the button row as it is today.                                                                                                                             | —                                                                                                                                                                                                                                                                                                                                                                                          |
+| 3     | `feat(ui): a button takes its look from where it stands`                                   | `automatic` and `button.context.ts`; the busy ring and the corner badge read the environment; `uiBackdrop="media"` replaces the button's `uiOnMedia`; `ui-alert` and `ui-toast` draw `uiButton`. The button's knobs, and its first context blocks (the alert's cell, the section header's action); `theme-contexts.spec.ts`. A codemod (the lint's autofix) deletes every explicit input equal to the resolved look.                               | The 17 bar buttons (four inputs each); at least 42 of the 69 action-bar buttons that follow their bar's recipe (style and size; each primary gains `uiPrimary`); 18 notice actions, 12 row accessories, 6 section-header actions; the button's share of the 14 `uiOnMedia`. **Visible, for the owner:** the 3 notice actions that were `small` become `regular` (the contract they broke). |
+| 4     | `feat(ui): a label shows its icon, its title or both by where it stands`                   | `ui-label` and `[uiLabelStyle]` (Q5); `ui-icon`'s filled variant in the tab bar and a registry convention for it.                                                                                                                                                                                                                                                                                                                                  | 90 `[uiIconOnly]="true"` and their 83 `aria-label`s become a `ui-label` whose title is the name; 35 redundant `uiScale`; the tab's `uiScale="large"`.                                                                                                                                                                                                                                      |
+| 5     | `feat(ui): badges, avatars, progress and section headers take their context`               | The tables of §§ 5.3, 5.9–5.11; `uiOnMedia` deleted from badge and section header; the media card's on-media promise kept.                                                                                                                                                                                                                                                                                                                         | 3 list-row counts (one look instead of three), 2 media-card overlays, 3 section headers over media, the account face in the site header (`uiControlSize="regular"`).                                                                                                                                                                                                                       |
+| 6     | `feat(ui): fields, toggles, pickers and menus take their context, and forms are a context` | §§ 5.4–5.7; `form[uiForm]` (Q4); `uiTint` on the chip. The **new** looks (a form row's plain field, a chip in a bar) are shown on the Contexts page for the owner before any screen adopts them.                                                                                                                                                                                                                                                   | 3 segmented controls set to `regular` by hand, 5 search fields (`uiControlSize`, `uiFill`), 3 raw `data-tint="accent"` attributes; the 7 `uiMaterial` uses reviewed one by one.                                                                                                                                                                                                            |
+| 7     | `refactor(ui): rows and cards read their context instead of ancestor selectors`            | `list-row.css` and `list-group.css` read the row's own `data-ui-context` instead of `.ui-card .ui-list-row`, `.ui-list-group > .ui-list-row` and `[data-popover-surface] …`; the medal's `closest()` walk goes.                                                                                                                                                                                                                                    | Feature CSS that rebuilt a context: `staff-visit-editor.rows.css:55-70` (seams inside a menu), the docking copies in `booking-bag-sheet.css:262`, `booking-review-step.css:151`, `booking-schedule-step.css:138`.                                                                                                                                                                          |
+| 8     | `chore(ui): the environment's guards are on and the old inputs are gone`                   | The lint rules below leave warning for error; the ratchet lists start; `docs/ui-elements.md`, the composition reference and `styling-conventions.md` describe the environment, and `styling-conventions.md` gains «Theming by context» (§ 3.6's rules).                                                                                                                                                                                            | Whatever explicit input the codemods left that still equals the resolved look.                                                                                                                                                                                                                                                                                                             |
+
+### 6.1 Risks
+
+| Risk                                                                                                                                | Mitigation                                                                                                                                                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **DI and the DOM disagree** (projection through a container's internal template, `ngTemplateOutlet`, `@defer`, a popover's trigger) | § 3.5's rules; a spec per container for each case; the Contexts page's nested section renders them with real projection.                                                                                                                                  |
+| **Changing the default from `borderedProminent` to `automatic` restyles a button nobody touched**                                   | Before Phase 3 flips it, the template census (the parser behind § 1.2, kept as `tools/ui-index/contexts-census.mjs`) lists every unstyled button inside a container. Each is either covered by the table or pinned with an explicit style in the same PR. |
+| **The look becomes implicit** («why is this one grey?»)                                                                             | The resolved values are attributes in the DOM; the context table is one file per element; the showcase prints both (§ 7).                                                                                                                                 |
+| **A stale explicit input pins an old look** after a table changes                                                                   | The `contextual-defaults` lint reports explicit inputs equal to the resolved look, and the census reports those that differ, for review.                                                                                                                  |
+| **The two channels disagree** (a stamped attribute says one context, an inherited CSS value another)                                | Both come from one signal on the container; the container spec asserts both.                                                                                                                                                                              |
+| **Moving `uiButton` below `patterns`** changes import paths across the product                                                      | One mechanical PR (Phase 1) with `nx` affected checks; no behaviour change.                                                                                                                                                                               |
+| **Cost per element** (one `inject` and one `computed`)                                                                              | Negligible next to the host bindings each element already has; the design check measures frames on the staff schedule (the screen with the most controls) with the CPU slowed 4×, before and after Phase 3.                                               |
+| **jsdom cannot see the CSS channel**                                                                                                | The showcase's Playwright scan reads computed styles of a few cells on the Contexts page (the backdrop filter in a bar, none in a menu).                                                                                                                  |
+| **Knobs multiply** until an element is a bag of variables                                                                           | A knob exists only for a value some context varies today, or one the owner names; each is in the element's docblock and printed on the Contexts page.                                                                                                     |
+| **A knob leaks into a nested context** (a top bar's value reaching the buttons of a menu opened from it)                            | Rule 1 of § 3.6: a block sits on the element, never on an ancestor; `theme-contexts.spec.ts` refuses a combinator.                                                                                                                                        |
+| **A theme makes a context unreadable**                                                                                              | The accent and contrast specs read the context sheets; the showcase's accessibility scan reads the sample theme's cells.                                                                                                                                  |
+| **Semantics creep into context** (a container deciding a button is destructive or primary)                                          | Roles, `uiPrimary`, selection and ARIA stay inputs; the context table's type has no field for them.                                                                                                                                                       |
+
+### 6.2 What will guard it
+
+- **Specs.** `environment.spec.ts` (nearest wins, merge, reset, `skipSelf`,
+  the trigger, an outlet's injector). A `*.context.spec.ts` beside each
+  element: every context × explicit and unset → the stamped attributes. A
+  spec per provider: the environment it provides and the CSS values it
+  writes. In the showcase, `contexts.spec.ts`: every element with a
+  context table is on the Contexts page, every `UiContext` is a column, and
+  each cell's attributes equal its table entry, so the page cannot drift
+  from the code.
+- **Specs, the theme.** `theme-contexts.spec.ts` in `libs/ui/tokens` (Node,
+  as the token specs are) reads every context sheet: each selector is one
+  DS element's class with a `[data-ui-context]` that names a real
+  `UiContext` and no combinator; each declaration is a knob that element's
+  docblock lists; each value is a token, a `color-mix()` of tokens, or `0`.
+  `accent-rule.spec.ts` and the contrast specs add the context sheets to
+  the files they read. `environment.spec.ts` holds `provideUiLooks` (merge,
+  nearest wins), and the showcase's `contexts.spec.ts` renders the sample
+  theme's cells against the merged table.
+- **Types.** Each context table is `satisfies Record<UiContext, …>`: a new
+  context does not compile until every element has decided. A theme's
+  looks are typed from the same look types, so it can name nothing that
+  does not exist.
+- **Lint, templates** (`creativo/contextual-defaults`, features and
+  `apps/web`): an explicit input equal to what the nearest DS container
+  resolves (autofix deletes it); a `uiButton` that is a direct row of a
+  list group; a `uiSwitch` or a picker inside a menu.
+- **Lint, stylesheets** (stylelint, `libs/ui/**`): a DS sheet's selectors
+  name its own element and parts only; another DS element is reached
+  through an inherited custom property (what stands behind it) or the
+  context sheet (how it looks there, § 3.6). The ancestor rules of § 1.1 go on a
+  ratchet list that only shrinks, as `legacy-pages.json` does.
+- **Lint, feature stylesheets** (stylelint, `libs/features/**`,
+  `apps/web`): no selector targets a `.ui-*` class. The 105 lines of § 1.2
+  start on a ratchet list.
+
+## 7. The showcase
+
+Two views of one truth: a page that puts one element in every context side
+by side, and on each element's page the contexts that element has. Both
+read the elements' context tables, so neither can say something the code
+does not do.
+
+### 7.1 A «Contexts» page (`/foundations/contexts`)
+
+In the Foundations chapter, after Materials: «Contexts — how an element
+takes its look from where it stands». Three sections.
+
+1. **One element, every place.** The owner's example first. Above the
+   matrix, the one piece of markup every cell uses, in a code view:
+
+   ```html
+   <button uiButton><ui-label uiIcon="action.add">Добави</ui-label></button>
+   ```
+
+   Below it, a row of real containers, each holding exactly that markup:
+   content, top bar, bottom bar, sheet header, floating bar, section header,
+   card, list row, form row, notice, and over a photograph. The menu and the
+   alert open from their own cells (both are top-layer surfaces). Under
+   each cell, its context's name and the values the element resolved, read
+   from its attributes at run time («bordered · neutral · regular ·
+   icon-only»), and the knobs a theme set on it, read from its computed
+   style («radius: capsule»). The page's bar has:
+   - **an element picker** (a `ui-segmented-control` or `ui-choice-menu`):
+     button, label, badge, text field, search field, switch, chip,
+     segmented control, choice menu, avatar, progress view. The columns are
+     the contexts that element's table names;
+   - **«Override»**: adds one explicit input to every cell
+     (`uiButtonStyle="bordered"` for the button) to show that it wins
+     everywhere, except where a context resets it (the menu, the alert);
+   - **«Sample theme»**: switches the matrix to a showcase-only theme
+     (`sample-theme.ts` with `provideUiLooks`, `sample-theme.css` with its
+     context blocks) that makes the bar buttons glass capsules and a list
+     row's accessory plain. Every cell keeps the same markup; only the two
+     theme files differ, which is the proof that a theme restyles a context
+     from one place (§ 3.6). The sample sheet scopes its blocks under the
+     page's `[data-sample-theme]`, the one prefix `theme-contexts.spec.ts`
+     allows, because the page is the subtree the switch changes;
+   - light and dark, and language, as every page has.
+
+2. **Contexts inside contexts.** The cases of § 3.5, each a small live
+   composition: a menu opened from a top-bar button (the trigger keeps the
+   bar's look, the items take the menu's), a list inside a card, a button
+   and a badge over a media card, a chosen row raising its accessories' ink.
+3. **In the app.** For each context, the screens of the Screens chapter
+   where it appears, as lazy `sc-phone-frame`s (three to start: `visits` for the top bar and the segmented
+   control, `profile` for list rows and badges, `book` for the floating
+   bar), each linking to
+   `/screens/<slug>`. After the migration those screens carry no styling
+   inputs for these looks, so they are the proof in the real app.
+
+The words are paired in a new `catalog/words/contexts.words.ts`: no check
+reports a missing pair, and the page would mix Bulgarian and English.
+
+### 7.2 Each element's page: an «In context» section
+
+The element-docs ADR (2026-12-09) fixes a page's layout to named fields
+and asks for an owner decision to add one; the owner added `contexts`
+(§ 8, Q7):
+
+- **A generated table, not prose.** `build-element-docs.mjs` reads the
+  element's `*.context.ts` and prints «In context»: context · look · size,
+  and the knobs the default context sheet sets there, after the examples,
+  the way it prints the API from the source.
+- **A live strip.** The docs record names one example,
+  `contexts: { example: 'in-context' }`, whose component draws the element
+  in each of its contexts with the shared `sc-context-strip` (the same part
+  the Contexts page uses for a row of its matrix).
+- **Containers get the inverse table.** The pages of the providers
+  (toolbar, sheet header, the two action bars, section header, card, list
+  group, menu, alert, tab bar, notice) print «What it gives its content»:
+  context, backdrop and what it resets, read from the provider.
+- **Elements without a context** print one line saying so (§ 5.13).
+- **Hand-written pages** get the section when they convert under the ADR,
+  not as a new hand-written section; until then the Contexts page shows
+  their contexts. The four converted pages (button, menu, modal sheet, tab
+  bar) get it in the phases that touch them.
+
+### 7.3 Checks
+
+`contexts.spec.ts` (§ 6.2); `examples/examples.spec.ts` renders each
+strip; the showcase's accessibility scan reads `/foundations/contexts`;
+the catalogue row and page icon are held by the specs that hold every
+page's.
+
+## 8. Rulings
+
+Each question was put with a recommendation; on 2026-12-15 the owner took
+every one. The decision record repeats them.
+
+| #   | Question                                                                                                                                                                        | Ruling                                                                                                                                                                                                                                                                                                  |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Q1  | The mechanism: DI resolution with CSS inheritance (§ 3.2), or CSS style queries?                                                                                                | **DI with CSS inheritance.** Style queries only once Baseline widely available (about November 2028) or if the browser targets narrow.                                                                                                                                                                  |
+| Q2  | May `uiButtonStyle` (and the other style inputs) default to `automatic`?                                                                                                        | **Yes.** It is SwiftUI's name, and the only way a container can choose. Plain content keeps `borderedProminent`.                                                                                                                                                                                        |
+| Q3  | Where do `uiButton`, `uiBadge` and `ui-progress-view` move so `patterns` can use them?                                                                                          | **A new `libs/ui/button` library** (`@creativo/ui/button`) under `patterns`, re-exported by nothing. Then `ui-alert` and `ui-toast` draw the one button. Not taken: move `alert` and `toast` up into `controls`.                                                                                        |
+| Q4  | Is a form a context (`form[uiForm]` on the native form)?                                                                                                                        | **Yes**, as a directive on `<form>`, not a wrapper element. Its looks (§§ 5.4–5.6, **new**) are judged on the Contexts page before a screen adopts them.                                                                                                                                                |
+| Q5  | A new element, `ui-label` (≙ `Label`)?                                                                                                                                          | **Yes.** It is what lets a bar show only the glyph and keep the word as the name, retiring 90 `[uiIconOnly]` + `aria-label` pairs.                                                                                                                                                                      |
+| Q6  | `ui-avatar`'s display tiers, `tile` (64) and `extraLarge` (112), which are not on the shared control scale                                                                      | **Their own input, `uiDisplaySize`,** which wins over the context's size, so `uiControlSize` and `[uiControlSize]` mean one thing everywhere. The shared scale does not gain `extraLarge`: `--control-size-extraLarge` is a portrait's 112, and no control renders at that scale (`avatar.ts`).         |
+| Q7  | A new named field, `contexts`, in the element-docs record                                                                                                                       | **Yes**, generated from the context table with one example per page (§ 7.2).                                                                                                                                                                                                                            |
+| Q8  | After the zero-pixel migration, should the bars and the alert move toward iOS 26 (glass groups, outline glyphs, the Done action tinted and apart; capsule answers in an alert)? | **Deferred** to a separate decision, made once in the button's and label's tables and seen on the Contexts page first. Not part of this plan.                                                                                                                                                           |
+| Q9  | New roles `confirm`, `cancel` and `close` on `uiButton` (iOS 26's `ButtonRole`)                                                                                                 | **Yes**: a bar's close and done buttons then need no glyph or name written at the use.                                                                                                                                                                                                                  |
+| Q10 | May a theme change which look a context takes (`provideUiLooks`), or only what that look measures and paints (the knobs)?                                                       | **Both, built with the environment in Phase 1.** The override is one step in the resolver, and the showcase's sample theme keeps it working while Creativo has one brand. Not taken: knobs only, until a second brand exists.                                                                           |
+| Q11 | Where do the context blocks live?                                                                                                                                               | **One sheet, `libs/ui/tokens/theme-contexts.css`,** beside the scheme files: one file shows how every context looks, and a brand overrides one file. Not taken: each element sets its own context knobs in its own sheet, nearer the element, but a brand would then need to know every element's file. |
+
+## Sources
+
+Apple (checked 2026-12-15; the live documentation lists iOS 27 symbols):
+
+- SwiftUI environment: [EnvironmentValues](https://developer.apple.com/documentation/swiftui/environmentvalues),
+  [environment(\_:\_:)](<https://developer.apple.com/documentation/swiftui/view/environment(_:_:)>),
+  [Configuring views](https://developer.apple.com/documentation/swiftui/configuring-views),
+  [View styles](https://developer.apple.com/documentation/swiftui/view-styles).
+- Buttons: [Button](https://developer.apple.com/documentation/swiftui/button),
+  [buttonStyle(\_:)](<https://developer.apple.com/documentation/swiftui/view/buttonstyle(_:)>),
+  [PrimitiveButtonStyle.automatic](https://developer.apple.com/documentation/swiftui/primitivebuttonstyle/automatic),
+  [ButtonRole](https://developer.apple.com/documentation/swiftui/buttonrole),
+  [ButtonStyleConfiguration](https://developer.apple.com/documentation/swiftui/buttonstyleconfiguration),
+  [ButtonBorderShape](https://developer.apple.com/documentation/swiftui/buttonbordershape),
+  [ControlSize](https://developer.apple.com/documentation/swiftui/controlsize).
+- Toolbars: [ToolbarItemPlacement](https://developer.apple.com/documentation/swiftui/toolbaritemplacement),
+  [sharedBackgroundVisibility(\_:)](<https://developer.apple.com/documentation/swiftui/toolbarcontent/sharedbackgroundvisibility(_:)>),
+  [ToolbarSpacer](https://developer.apple.com/documentation/swiftui/toolbarspacer).
+- Other styles and containers: [Label](https://developer.apple.com/documentation/swiftui/label),
+  [List](https://developer.apple.com/documentation/swiftui/list),
+  [Form](https://developer.apple.com/documentation/swiftui/form),
+  [Picker](https://developer.apple.com/documentation/swiftui/picker),
+  [ToggleStyle](https://developer.apple.com/documentation/swiftui/togglestyle),
+  [TextFieldStyle](https://developer.apple.com/documentation/swiftui/textfieldstyle),
+  [Populating SwiftUI menus with adaptive controls](https://developer.apple.com/documentation/swiftui/populating-swiftui-menus-with-adaptive-controls),
+  [alert(\_:isPresented:actions:message:)](<https://developer.apple.com/documentation/swiftui/view/alert(_:ispresented:actions:message:)>),
+  [swipeActions(edge:allowsFullSwipe:content:)](<https://developer.apple.com/documentation/swiftui/view/swipeactions(edge:allowsfullswipe:content:)>),
+  [SymbolVariants](https://developer.apple.com/documentation/swiftui/symbolvariants),
+  [badge(\_:)](<https://developer.apple.com/documentation/swiftui/view/badge(_:)>),
+  [Material](https://developer.apple.com/documentation/swiftui/material),
+  [Adopting Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass).
+- Human Interface Guidelines: [Toolbars](https://developer.apple.com/design/human-interface-guidelines/toolbars),
+  [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons),
+  [Tab bars](https://developer.apple.com/design/human-interface-guidelines/tab-bars),
+  [Menus](https://developer.apple.com/design/human-interface-guidelines/menus),
+  [Materials](https://developer.apple.com/design/human-interface-guidelines/materials),
+  [SF Symbols](https://developer.apple.com/design/human-interface-guidelines/sf-symbols).
+- WWDC25: [Build a SwiftUI app with the new design (323)](https://developer.apple.com/videos/play/wwdc2025/323/),
+  [Get to know the new design system (356)](https://developer.apple.com/videos/play/wwdc2025/356/),
+  [Meet Liquid Glass (219)](https://developer.apple.com/videos/play/wwdc2025/219/),
+  [What's new in SwiftUI (256)](https://developer.apple.com/videos/play/wwdc2025/256/).
+
+Where the sources disagree or say nothing, the plan says so: the menu
+icon's edge (§ 2.2), whether `confirmationAction` turns prominent by itself
+(the reference pages do not say; HIG and session 356 describe the tinted
+Done action), the default control size in a toolbar, and a toggle or a
+picker in an iOS toolbar.
+
+The web platform (checked 2026-12-15 on [webstatus.dev](https://webstatus.dev)
+and MDN's compatibility data):
+[@container style queries](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@container)
+(Chrome 111, Safari 18, Firefox 151; Baseline newly available since
+2026-05-19), `@scope` (Chrome 118, Firefox 146, Safari 26.4), `if()`
+(Chrome 137 only), `@property` (Baseline newly available since 2024-07-09),
+`:has()` (Baseline widely available since 2026-06-19). Angular 22.3's
+default targets are read from `@angular/build/src/utils/supported-browsers.js`
+(`baseline widely available on 2026-05-07`); the repository has no
+browserslist of its own.
+
+In the repository: the element index (`docs/ui-elements.md`), the
+composition reference (`.claude/skills/creativo-design/references/composition.md`),
+`docs/styling-conventions.md`, the tab bar ADR (2026-12-14), the screens
+ADR (2026-12-15), the element-docs ADR (2026-12-09), and the
+styling-typography case study (Phase 4, the reverted style-query
+attempt).
