@@ -11,7 +11,8 @@ import {
   type Srgb,
   type UiTheme,
 } from '@creativo/ui/tokens';
-import { UiAvatar, type UiAvatarSize } from './avatar';
+import { UiAvatar } from './avatar';
+import type { UiAvatarSize } from './avatar.context';
 
 @Component({
   imports: [UiAvatar],

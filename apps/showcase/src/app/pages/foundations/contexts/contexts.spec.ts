@@ -1,8 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { BUTTON_LOOKS } from '@creativo/ui/button';
+import {
+  BADGE_LOOKS,
+  BUTTON_LOOKS,
+  PROGRESS_VIEW_LOOKS,
+} from '@creativo/ui/button';
+import { AVATAR_LOOKS } from '@creativo/ui/controls';
 import { UI_CONTEXTS, type UiContext } from '@creativo/ui/environment';
+import { SECTION_HEADER_LOOKS } from '@creativo/ui/patterns';
 import { LABEL_LOOKS } from '@creativo/ui/icons';
 import { ContextsPage } from './contexts.page';
 
@@ -193,6 +199,128 @@ describe('the Contexts page', () => {
     const nested = sectionOf(page, 'contexts-inside-contexts');
     expect(readingOf(nested, 'trigger')).toBe('topBar');
     expect(readingOf(nested, 'surface')).toBe('menu');
+  });
+
+  describe('the badge, the avatar, the progress view and the heading', () => {
+    const SECTION = 'badges-avatars-progress-and-headings';
+
+    /** What `selector` in `scope` stamped, one entry per element. */
+    const stampsOf = (scope: HTMLElement, selector: string, name: string) =>
+      Array.from(
+        scope.querySelectorAll<HTMLElement>(`${selector}[data-sc-probe]`),
+      ).map((element) => element.getAttribute(name));
+
+    it('reads each cell’s context, and draws each element with its table’s look there', () => {
+      const cells = Array.from(
+        sectionOf(page, SECTION).querySelectorAll<HTMLElement>(
+          '[data-context]',
+        ),
+      );
+      expect(cells.map((cell) => cell.dataset['context'])).toEqual([
+        'content',
+        'topBar',
+        'card',
+        'listRow',
+        'menu',
+      ]);
+      for (const cell of cells) {
+        const context = cell.dataset['context'] as UiContext;
+        const readings = Array.from(
+          cell.querySelectorAll<HTMLElement>('[data-reads]'),
+        ).map((reading) => reading.dataset['reads']);
+        expect(readings.length).toBeGreaterThan(0);
+        expect(readings).toEqual(readings.map(() => context));
+
+        for (const prominence of stampsOf(
+          cell,
+          '.ui-badge',
+          'data-prominence',
+        )) {
+          expect(prominence).toBe(BADGE_LOOKS[context].prominence);
+        }
+        for (const tone of stampsOf(cell, '.ui-badge', 'data-tone')) {
+          expect(tone).toBe(BADGE_LOOKS[context].tone);
+        }
+        for (const size of stampsOf(cell, '.ui-avatar', 'data-control-size')) {
+          expect(size).toBe(AVATAR_LOOKS[context].controlSize);
+        }
+        for (const size of stampsOf(
+          cell,
+          '.ui-progress-view',
+          'data-control-size',
+        )) {
+          expect(size).toBe(PROGRESS_VIEW_LOOKS[context].controlSize);
+        }
+        for (const prominence of stampsOf(
+          cell,
+          '.ui-section-header',
+          'data-header-prominence',
+        )) {
+          expect(prominence).toBe(
+            SECTION_HEADER_LOOKS[context].headerProminence,
+          );
+        }
+      }
+    });
+
+    it('draws a list row’s count in the accent and a menu’s quiet: not one look everywhere', () => {
+      const section = sectionOf(page, SECTION);
+      const cell = (context: UiContext) =>
+        section.querySelector<HTMLElement>(`[data-context="${context}"]`)!;
+      expect(stampsOf(cell('listRow'), '.ui-badge', 'data-tone')).toEqual([
+        'accent',
+      ]);
+      expect(stampsOf(cell('menu'), '.ui-badge', 'data-prominence')).toEqual([
+        'decreased',
+      ]);
+      expect(stampsOf(cell('menu'), '.ui-avatar', 'data-control-size')).toEqual(
+        ['small'],
+      );
+      expect(
+        stampsOf(
+          cell('content'),
+          '.ui-section-header',
+          'data-header-prominence',
+        ),
+      ).toEqual([null]);
+    });
+
+    /** The compositions of the matrix, each by what it holds. */
+    const compositionHolding = (selector: string): HTMLElement => {
+      const cells = Array.from(
+        sectionOf(page, SECTION).querySelectorAll<HTMLElement>(
+          '.sc-context-cell:not([data-context])',
+        ),
+      ).filter((cell) => cell.querySelector(selector) !== null);
+      expect(cells).toHaveLength(1);
+      return cells[0]!;
+    };
+
+    it('makes a heading the list label in a sheet’s body, which says so, where it stands', () => {
+      const sheet = compositionHolding('[uiheaderprominence]');
+      expect(readingOf(sheet, 'heading')).toBe('content');
+      expect(
+        stampsOf(sheet, '.ui-section-header', 'data-header-prominence'),
+      ).toEqual(['standard']);
+    });
+
+    it('puts what a media card holds on its photograph, where the card stands', () => {
+      const photo = compositionHolding('.ui-media-card');
+      expect(readingOf(photo, 'badge')).toBe('content');
+      expect(readingOf(photo, 'heading')).toBe('content');
+      for (const selector of ['.ui-badge', '.ui-section-header']) {
+        const element = photo.querySelector<HTMLElement>(
+          `${selector}[data-sc-probe]`,
+        );
+        expect(element?.hasAttribute('data-on-media')).toBe(true);
+      }
+      // The reading says so too.
+      expect(
+        photo
+          .querySelector('[data-probe="badge"] code')
+          ?.textContent?.includes('on media'),
+      ).toBe(true);
+    });
   });
 
   it('stands a row in a card, and the row’s accessory in the row', () => {

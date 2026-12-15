@@ -1130,9 +1130,12 @@ test.describe('a team member’s page', () => {
     // share the emulator, so the count is at least this one.
     await page.goto('/staff/schedule', { waitUntil: 'commit' });
     const chart = page.getByTestId('staff-analytics-open');
-    await expect(chart.locator('.ui-button__badge')).toHaveText(/^[1-9]\d*$/, {
-      timeout: 60_000,
-    });
+    await expect(chart.locator('.ui-badge[data-corner]')).toHaveText(
+      /^[1-9]\d*$/,
+      {
+        timeout: 60_000,
+      },
+    );
     // Its name is its label's title, which carries the count.
     await expect(chart).toHaveAccessibleName(/за решаване/);
     await expect(

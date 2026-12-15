@@ -55,7 +55,7 @@ export class UiHeadlineMedia {}
 /**
  * THE FACE'S PLATE (revision 3, hero only) — one white capsule on the
  * face's lower rim, half over it: a client's tier. It is the consumer's
- * `span[uiBadge uiOnMedia]` (a pattern imports no control) and it is
+ * `span[uiBadge uiBackdrop="media"]` (a pattern imports no control) and it is
  * projected INSIDE the media, so whatever happens to the face happens to
  * it: it rises with it, it leaves with it, it is `aria-hidden` with it.
  * The consumer says its words in a visually hidden `span` after the quiet
@@ -157,8 +157,8 @@ interface HeadlineRing {
  *   <h2 uiSheetLargeTitle id="page-title" uiText uiFont="title">…</h2>
  *   <p uiText uiFont="callout" uiForegroundStyle="secondary">…</p>
  *   <span uiVisuallyHidden>Злато, още 7 посещения до Платина</span>
- *   <ui-avatar uiHeadlineMedia uiControlSize="extraLarge" [uiName]="name()" />
- *   <span uiHeadlinePlate uiBadge [uiOnMedia]="true" uiIcon="loyalty.tier">Злато</span>
+ *   <ui-avatar uiHeadlineMedia uiDisplaySize="extraLarge" [uiName]="name()" />
+ *   <span uiHeadlinePlate uiBadge uiBackdrop="media" uiIcon="loyalty.tier">Злато</span>
  * </ui-sheet-headline>
  * ```
  *

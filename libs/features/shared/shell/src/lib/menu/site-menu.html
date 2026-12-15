@@ -110,7 +110,7 @@
         >
           <ui-stack uiSpacing="regular" uiAlignment="center">
             <ui-avatar
-              uiControlSize="extraLarge"
+              uiDisplaySize="extraLarge"
               [uiSrc]="identity.avatarUrl()"
               [uiName]="identity.displayName()"
               data-testid="menu-identity-avatar"
@@ -395,11 +395,7 @@
                   <ui-icon uiTrailing uiName="auth.locked" uiScale="small" />
                   } @else if (row.id === MENU_ROWS.bookings.id &&
                   upcomingCount()) {
-                  <span
-                    uiTrailing
-                    uiBadge
-                    uiProminence="decreased"
-                    data-testid="menu-bookings-count"
+                  <span uiTrailing uiBadge data-testid="menu-bookings-count"
                     >{{ upcomingCount() }}</span
                   >
                   } @else if (row.id === MENU_ROWS.notifications.id &&
@@ -407,8 +403,6 @@
                   <span
                     uiTrailing
                     uiBadge
-                    uiTone="accent"
-                    uiProminence="increased"
                     data-testid="menu-notifications-count"
                     >{{ unreadNotifications() }}</span
                   >

@@ -45,7 +45,7 @@ import { UiAvatar } from '../avatar/avatar';
   imports: [UiAvatar, UiIcon],
   template: `
     <span class="ui-person-tile__face" aria-hidden="true">
-      <ui-avatar uiControlSize="tile" [uiSrc]="uiSrc()" [uiName]="uiName()" />
+      <ui-avatar uiDisplaySize="tile" [uiSrc]="uiSrc()" [uiName]="uiName()" />
       @if (uiSelected() !== null) {
         <span
           class="ui-person-tile__check"

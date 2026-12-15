@@ -65,11 +65,11 @@
       <span uiVisuallyHidden>{{ person.words }}</span>
       <ui-avatar
         uiHeadlineMedia
-        uiControlSize="extraLarge"
+        uiDisplaySize="extraLarge"
         [uiSrc]="person.src"
         [uiName]="person.name"
       />
-      <span uiHeadlinePlate uiBadge [uiOnMedia]="true" uiIcon="loyalty.tier"
+      <span uiHeadlinePlate uiBadge uiBackdrop="media" uiIcon="loyalty.tier"
         >{{ person.tier }}</span
       >
     </ui-sheet-headline>
@@ -308,7 +308,7 @@
                 <span
                   uiPassBadge
                   uiBadge
-                  [uiOnMedia]="true"
+                  uiBackdrop="media"
                   uiIcon="loyalty.tier"
                   >Злато</span
                 >

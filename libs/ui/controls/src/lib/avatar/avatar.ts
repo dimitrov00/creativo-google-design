@@ -5,28 +5,37 @@ import {
   computed,
   input,
 } from '@angular/core';
-import type { UiControlSize } from '@creativo/ui/environment';
+import {
+  injectUiEnvironment,
+  injectUiLooks,
+  uiLookAt,
+  type UiControlSize,
+} from '@creativo/ui/environment';
 import { UiAsyncImage } from '../async-image/async-image';
 import { UiIcon } from '@creativo/ui/icons';
 import type { UiIconName } from '@creativo/ui/icons';
-
-/**
- * Avatar sizes extend the shared control vocabulary with a `display` tier —
- * the large profile portrait (112px) used by detail sheets. It's avatar-only:
- * no button/chip ever renders at portrait scale.
- */
-/**
- * Avatar's display tiers: `tile` (64, the face of a person tile in a grid —
- * `--control-size-tile`, the rung the action and choice tiles stand on) and
- * `extraLarge` (112, the portrait ≙ .controlSize(.extraLarge)).
- */
-export type UiAvatarSize = UiControlSize | 'tile' | 'extraLarge';
+import {
+  AVATAR_LOOKS,
+  resolveAvatarLook,
+  type UiAvatarDisplaySize,
+} from './avatar.context';
 
 /**
  * Custom element — composes `ui-async-image` internally, mirroring SwiftUI
  * `AsyncImage(url:) { image } placeholder: { monogram }`: the initial IS
  * the placeholder, shown while bytes load, kept on error, and permanent
  * for a null src.
+ *
+ * WHERE IT STANDS (docs/designs/contextual-styling.md § 5.10). Unset, the
+ * disc is the size where it stands asks for (`avatar.context.ts`): regular,
+ * filling a bar button's box and a row's leading column; small in a menu's
+ * leading column. Its own `uiControlSize` wins, then a size a caller set on
+ * an ancestor (`[uiControlSize]`), then the theme's looks, then the table.
+ * The display tiers are written, never chosen by a context: `uiDisplaySize`
+ * (`tile`, 64; `extraLarge`, the 112 portrait) wins over all of them.
+ * Over media (`uiBackdrop="media"`) it stamps `data-on-media`, and the
+ * shared grammar rings it, and any ring inside it, in the on-media ink.
+ * `data-ui-context` says where it stands.
  *
  * @uiPurpose One person as a round disc: their photo, or their initial while
  *   it loads or when there is none.
@@ -67,13 +76,21 @@ export type UiAvatarSize = UiControlSize | 'tile' | 'extraLarge';
   encapsulation: ViewEncapsulation.None,
   host: {
     class: 'ui-avatar',
-    '[attr.data-control-size]': 'uiControlSize()',
+    '[attr.data-ui-context]': 'environment().context',
+    '[attr.data-control-size]': 'look().size',
+    '[attr.data-on-media]': "look().onMedia ? '' : null",
   },
 })
 export class UiAvatar {
   readonly uiSrc = input<string | null>(null);
   readonly uiName = input('');
-  readonly uiControlSize = input<UiAvatarSize>('regular');
+  /** `.controlSize(_:)` — the disc on the control scale (36 / 44 / 52).
+   *  Unset, the size where it stands asks for (`regular` in plain content). */
+  readonly uiControlSize = input<UiControlSize | undefined>(undefined);
+  /** A display tier, past the control scale: `tile` (64, a person tile's
+   *  face) or `extraLarge` (112, the portrait a page is about). Wins over
+   *  `uiControlSize` and the context (§ 8, Q6). */
+  readonly uiDisplaySize = input<UiAvatarDisplaySize | undefined>(undefined);
 
   /**
    * A GLYPH in place of the monogram — for a disc that stands for something
@@ -86,7 +103,7 @@ export class UiAvatar {
    * this input made them the same control.
    *
    * The glyph rides the tier's own font (icons inherit font size), so it
-   * scales with `uiControlSize` for free, and takes the avatar's ink, so
+   * scales with the disc's size for free, and takes the avatar's ink, so
    * `--ui-avatar-ink` tints it exactly as it tints a monogram.
    *
    * It is a PLACEHOLDER, like the monogram: a real `uiSrc` still wins.
@@ -103,6 +120,23 @@ export class UiAvatar {
    * name yet. The template falls back to the person silhouette, which is what
    * every system avatar shows for an unknown someone.
    */
+  /** Where it stands: the nearest container's environment. */
+  protected readonly environment = injectUiEnvironment();
+  private readonly looks = injectUiLooks();
+
+  /** The look it draws (docs/designs/contextual-styling.md § 3.4). */
+  protected readonly look = computed(() => {
+    const environment = this.environment();
+    return resolveAvatarLook(
+      {
+        controlSize: this.uiControlSize(),
+        displaySize: this.uiDisplaySize(),
+      },
+      environment,
+      uiLookAt(AVATAR_LOOKS, this.looks().avatar, environment.context),
+    );
+  });
+
   protected readonly initial = computed(() => {
     const words = this.uiName().trim().split(/\s+/).filter(Boolean);
     if (words.length === 0) return '';

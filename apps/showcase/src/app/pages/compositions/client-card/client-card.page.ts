@@ -37,6 +37,7 @@ import {
   type UiMedalState,
 } from '@creativo/ui/patterns';
 import { ScPage } from '@showcase/shared/page';
+import { UiBackdropDirective } from '@creativo/ui/environment';
 
 /**
  * The no-break space: BEFORE a separator, so a quiet line that wraps ends
@@ -215,6 +216,7 @@ const REPEAT: Verb = {
   selector: 'cr-client-card-composition-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    UiBackdropDirective,
     NgTemplateOutlet,
     ScPage,
     UI_SHEET_HEADLINE,

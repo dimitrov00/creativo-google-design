@@ -9,11 +9,11 @@ import {
 } from '@angular/core';
 import { UiBadge } from '@creativo/ui/button';
 import { UiAvatar, UiMediaCard } from '@creativo/ui/controls';
+import type { UiHeaderProminence } from '@creativo/ui/environment';
 import {
   UiCard,
   type UiCardPadding,
   type UiCardTone,
-  type UiSectionHeaderProminence,
 } from '@creativo/ui/patterns';
 import {
   UiForegroundStyleDirective,
@@ -40,16 +40,16 @@ export * from './visit-card.presenter';
  * heading (the staff glance); `increased` where no heading stands above
  * the card (`/account`), so the label is the heading.
  */
-export type VisitCardHeaderProminence = UiSectionHeaderProminence;
+export type VisitCardHeaderProminence = UiHeaderProminence;
 /**
  * The two steps by name. Values: external contract — the DS section
- * header's own (`UiSectionHeaderProminence`), which hosts set as a static
+ * header's own (`UiHeaderProminence`), which hosts set as a static
  * template attribute (`headerProminence="increased"`) (pass D, D-8.8).
  */
 export const VisitCardHeaderProminence = {
   Standard: 'standard',
   Increased: 'increased',
-} as const satisfies Record<string, UiSectionHeaderProminence>;
+} as const satisfies Record<string, UiHeaderProminence>;
 
 /** The static card's sentence needs an id to be named by; one per card on the page. */
 let nextCard = 0;

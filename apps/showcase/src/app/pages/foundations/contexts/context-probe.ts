@@ -11,8 +11,9 @@ import {
 import { type UiContext, injectUiEnvironment } from '@creativo/ui/environment';
 
 /**
- * The attributes `uiButton` and `ui-label` stamp their looks with, in the
- * order a reading prints them. A value prints itself; a flag
+ * The attributes an element stamps its look with (`uiButton`, `ui-label`,
+ * then the badge's prominence and tone and the heading's prominence), in
+ * the order a reading prints them. A value prints itself; a flag
  * (`data-icon-only=""`) prints its name.
  */
 const LOOK: readonly (readonly [attribute: string, flag: string | null])[] = [
@@ -20,6 +21,9 @@ const LOOK: readonly (readonly [attribute: string, flag: string | null])[] = [
   ['data-button-style', null],
   ['data-tint', null],
   ['data-control-size', null],
+  ['data-prominence', null],
+  ['data-tone', null],
+  ['data-header-prominence', null],
   ['data-icon-only', 'icon-only'],
   ['data-role', null],
   ['data-primary-action', 'primary action'],

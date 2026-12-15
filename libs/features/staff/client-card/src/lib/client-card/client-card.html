@@ -55,7 +55,7 @@
     }
     <ui-avatar
       uiHeadlineMedia
-      uiControlSize="extraLarge"
+      uiDisplaySize="extraLarge"
       [uiSrc]="hero().avatarSrc"
       [uiName]="hero().initialsFrom"
       data-testid="client-head-avatar"
@@ -65,7 +65,7 @@
     <span
       uiHeadlinePlate
       uiBadge
-      [uiOnMedia]="true"
+      uiBackdrop="media"
       uiIcon="loyalty.tier"
       data-testid="client-head-tier"
       >{{ tier.name }}</span
@@ -546,9 +546,7 @@
         [uiSrc]="photo.url"
         [uiScrim]="false"
       >
-        <span uiBadge uiCaption [uiOnMedia]="true" aria-hidden="true"
-          >{{ photo.dateLabel }}</span
-        >
+        <span uiBadge uiCaption aria-hidden="true">{{ photo.dateLabel }}</span>
       </ui-media-card>
     </button>
     }

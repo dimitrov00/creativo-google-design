@@ -905,7 +905,6 @@
           <ui-avatar
             [uiSrc]="chair.avatarSrc"
             [uiName]="chair.label"
-            uiControlSize="regular"
             data-testid="staff-visit-photo-chair-face"
           />
           @if (chair.tone !== null) {
@@ -934,7 +933,6 @@
           <ui-avatar
             [uiSrc]="photoClientFace(photo)"
             [uiName]="photo.clientLabel"
-            uiControlSize="regular"
             data-testid="staff-visit-photo-client-face"
           />
         </span>
@@ -1238,11 +1236,7 @@
         [attr.data-testid]="'staff-visit-barber-' + barber.id"
       >
         <span uiLeading class="staff-visit__face">
-          <ui-avatar
-            [uiSrc]="barber.avatarSrc"
-            [uiName]="barber.label"
-            uiControlSize="regular"
-          />
+          <ui-avatar [uiSrc]="barber.avatarSrc" [uiName]="barber.label" />
           <span
             class="staff-visit__swatch"
             [attr.data-barber-tone]="barber.tone"
@@ -1275,11 +1269,7 @@
                  grammar the scope switcher uses, so the colours mean the same
                  thing in both places. -->
             <span uiLeading class="staff-visit__face">
-              <ui-avatar
-                [uiSrc]="barber.avatarSrc"
-                [uiName]="barber.label"
-                uiControlSize="regular"
-              />
+              <ui-avatar [uiSrc]="barber.avatarSrc" [uiName]="barber.label" />
               <span
                 class="staff-visit__swatch"
                 [attr.data-barber-tone]="barber.tone"
@@ -1809,7 +1799,7 @@
           [uiInteractive]="true"
         >
           <span uiLeading>
-            <ui-avatar [uiName]="client.label" uiControlSize="regular" />
+            <ui-avatar [uiName]="client.label" />
           </span>
           <button
             type="button"
@@ -1867,7 +1857,7 @@
             <!-- The SAME face as the barber row above it: a participant is
                  a participant, and two avatar sizes in one run read as two
                  kinds of person. -->
-            <ui-avatar [uiName]="client.label" uiControlSize="regular" />
+            <ui-avatar [uiName]="client.label" />
           </span>
           <ng-container
             *ngTemplateOutlet="clientLines; context: { $implicit: client }"
@@ -1942,7 +1932,7 @@
             (click)="peerPicked.emit(peer.rowId)"
           >
             <span uiLeading class="staff-visit__face">
-              <ui-avatar [uiName]="peer.clientLabel" uiControlSize="regular" />
+              <ui-avatar [uiName]="peer.clientLabel" />
               <span
                 class="staff-visit__swatch"
                 [attr.data-barber-tone]="peer.chairTone"
@@ -2323,7 +2313,7 @@
             </span>
             {{ t('staff.visit.addPhoto') }} @if (vm().photoBusy === true) {
             <span uiTrailing>
-              <ui-progress-view uiControlSize="small" />
+              <ui-progress-view />
             </span>
             }
           </button>

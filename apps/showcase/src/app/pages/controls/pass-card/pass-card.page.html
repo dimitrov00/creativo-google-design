@@ -22,7 +22,7 @@
       uiLabel="Loyalty card: Georgi Petrov, Gold, 371 points"
     >
       <ui-logo uiPassMark />
-      <span uiPassBadge uiBadge [uiOnMedia]="true" uiIcon="loyalty.tier"
+      <span uiPassBadge uiBadge uiBackdrop="media" uiIcon="loyalty.tier"
         >Gold</span
       >
     </ui-pass-card>
@@ -55,7 +55,7 @@
       field takes 62 % of the height, the foot 38 %. Only display sizes stand on
       the orange: the figure at 36/800 and its unit at 20/700, on one baseline.
       The mark is the shop's <code>ui-logo</code>; the one plate is a
-      <code>span[uiBadge]</code> with <code>uiOnMedia</code>, the tier.
+      <code>span[uiBadge]</code> with <code>uiBackdrop="media"</code>, the tier.
     </ng-container>
     <ui-stack uiSpacing="compact" uiAlignment="stretch">
       <div class="pass-card__sheet">
@@ -68,7 +68,7 @@
           uiTestId="pass"
         >
           <ui-logo uiPassMark />
-          <span uiPassBadge uiBadge [uiOnMedia]="true" uiIcon="loyalty.tier"
+          <span uiPassBadge uiBadge uiBackdrop="media" uiIcon="loyalty.tier"
             >Злато</span
           >
         </ui-pass-card>
@@ -100,7 +100,7 @@
           uiLabel="Карта за лоялност: Георги Петров, Злато, 371 точки за размяна, клиент от март 2025 г."
         >
           <ui-logo uiPassMark />
-          <span uiPassBadge uiBadge [uiOnMedia]="true" uiIcon="loyalty.tier"
+          <span uiPassBadge uiBadge uiBackdrop="media" uiIcon="loyalty.tier"
             >Злато</span
           >
         </ui-pass-card>
@@ -113,7 +113,7 @@
           uiLabel="Карта за лоялност: Мартин Илиев, Платина, 1 250 точки за размяна, клиент от септември 2019 г."
         >
           <ui-logo uiPassMark />
-          <span uiPassBadge uiBadge [uiOnMedia]="true" uiIcon="loyalty.tier"
+          <span uiPassBadge uiBadge uiBackdrop="media" uiIcon="loyalty.tier"
             >Платина</span
           >
         </ui-pass-card>
@@ -140,7 +140,7 @@
           uiLabel="Карта за лоялност: Георги Петров, Злато, 371 точки за размяна, клиент от март 2025 г."
         >
           <ui-logo uiPassMark />
-          <span uiPassBadge uiBadge [uiOnMedia]="true" uiIcon="loyalty.tier"
+          <span uiPassBadge uiBadge uiBackdrop="media" uiIcon="loyalty.tier"
             >Злато</span
           >
         </ui-pass-card>
@@ -180,7 +180,7 @@
           uiLabel="Карта за лоялност: Александър-Константин Димитров-Станиславов, Платина, 1 250 точки за размяна, клиент от септември 2019 г."
         >
           <ui-logo uiPassMark />
-          <span uiPassBadge uiBadge [uiOnMedia]="true" uiIcon="loyalty.tier"
+          <span uiPassBadge uiBadge uiBackdrop="media" uiIcon="loyalty.tier"
             >Платина</span
           >
         </ui-pass-card>
@@ -208,7 +208,7 @@
           uiLabel="Карта за лоялност: Георги Петров, Сребро, дължи 40 точки, клиент от март 2025 г."
         >
           <ui-logo uiPassMark />
-          <span uiPassBadge uiBadge [uiOnMedia]="true" uiIcon="loyalty.tier"
+          <span uiPassBadge uiBadge uiBackdrop="media" uiIcon="loyalty.tier"
             >Сребро</span
           >
         </ui-pass-card>
@@ -233,7 +233,7 @@
           uiLabel="Карта за лоялност: Георги Петров, Злато, 371 точки за размяна, клиент от март 2025 г."
         >
           <ui-logo uiPassMark />
-          <span uiPassBadge uiBadge [uiOnMedia]="true" uiIcon="loyalty.tier"
+          <span uiPassBadge uiBadge uiBackdrop="media" uiIcon="loyalty.tier"
             >Злато</span
           >
         </ui-pass-card>
@@ -246,7 +246,7 @@
           uiLabel="Карта за лоялност: Георги Петров, Злато, 371 точки за размяна, клиент от март 2025 г."
         >
           <ui-logo uiPassMark />
-          <span uiPassBadge uiBadge [uiOnMedia]="true" uiIcon="loyalty.tier"
+          <span uiPassBadge uiBadge uiBackdrop="media" uiIcon="loyalty.tier"
             >Злато</span
           >
         </ui-pass-card>
@@ -258,7 +258,7 @@
           uiLabel="Карта за лоялност: Александър-Константин Димитров, Платина, 12 500 точки за размяна, клиент от септември 2019 г."
         >
           <ui-logo uiPassMark />
-          <span uiPassBadge uiBadge [uiOnMedia]="true" uiIcon="loyalty.tier"
+          <span uiPassBadge uiBadge uiBackdrop="media" uiIcon="loyalty.tier"
             >Платина</span
           >
         </ui-pass-card>
@@ -290,7 +290,7 @@
         >
           <ui-logo uiPassMark />
           @if (pass.tier; as tier) {
-          <span uiPassBadge uiBadge [uiOnMedia]="true" uiIcon="loyalty.tier"
+          <span uiPassBadge uiBadge uiBackdrop="media" uiIcon="loyalty.tier"
             >{{ tier }}</span
           >
           }
@@ -321,7 +321,7 @@
           uiLabel="Карта за лоялност: Георги Петров, Злато, 371 точки за размяна, клиент от март 2025 г."
         >
           <ui-logo uiPassMark />
-          <span uiPassBadge uiBadge [uiOnMedia]="true" uiIcon="loyalty.tier"
+          <span uiPassBadge uiBadge uiBackdrop="media" uiIcon="loyalty.tier"
             >Злато</span
           >
         </ui-pass-card>
@@ -334,7 +334,7 @@
           uiLabel="Карта за лоялност: Георги Петров, Злато, 371 точки за размяна, клиент от март 2025 г."
         >
           <ui-logo uiPassMark />
-          <span uiPassBadge uiBadge [uiOnMedia]="true" uiIcon="loyalty.tier"
+          <span uiPassBadge uiBadge uiBackdrop="media" uiIcon="loyalty.tier"
             >Злато</span
           >
         </ui-pass-card>

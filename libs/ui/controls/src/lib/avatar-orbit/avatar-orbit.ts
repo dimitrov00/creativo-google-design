@@ -77,7 +77,7 @@ const INNER_SEATS = 3;
     </span>
     <ui-avatar
       class="ui-avatar-orbit__center"
-      uiControlSize="extraLarge"
+      uiDisplaySize="extraLarge"
       aria-hidden="true"
       [uiSrc]="uiCenter().avatarSrc"
       [uiName]="uiCenter().name"

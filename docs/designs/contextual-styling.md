@@ -9,7 +9,9 @@
   provide) is built as § 4 says, with the departures listed under its
   table. Phase 3 (the button) is built as § 5.1 says, with the departures
   listed under its table. Phase 4 (the label) is built as § 5.2 says, with
-  the departures listed under its table.
+  the departures listed under its table. Phase 5 (the badge, the avatar,
+  the progress view and the section header) is built as §§ 5.3 and 5.9–5.11
+  say, with the departures listed after § 5.11's table.
 - **Date:** 2026-12-15
 
 ## Summary
@@ -956,6 +958,70 @@ Q6).
 | Inside a busy `uiButton` | `controlSize` from the environment | The button's resolved size, one step down for `large` (today's mapping, now from the environment) | `--ui-progress-view-tint: currentColor` |
 | `topBar`, `listRow`      | —                                  | **new**: `small`                                                                                  | `--control-size-small`                  |
 | `content`                | —                                  | `regular`                                                                                         | —                                       |
+
+As built in Phase 5 (§§ 5.3, 5.9–5.11), where it departs from the plan:
+
+- **`badgeProminence` is an environment value with its own modifier,**
+  `[uiBadgeProminence]` (≙ `.badgeProminence(_:)`), settable on any
+  container, not an input of the list group. A menu, an alert and a tab bar
+  start over. The badge's own input stays `uiProminence`.
+- **`[uiHeaderProminence]` is a new environment modifier** (≙
+  `.headerProminence(_:)`): it is how «`increased` set on a container»
+  (§ 5.9) is written. The sheets keep providing `standard`. A menu keeps
+  what is set around it, because a heading's prominence is a voice, not a
+  style.
+- **The corner count is `span[uiBadge uiCorner]`.** The button and the tab
+  bar draw that one part. Its look is two fields of the badge's table,
+  `cornerProminence` and `cornerTone` (`increased`, `accent` in every
+  context), and it ignores a `badgeProminence` set around it. Where it
+  hangs stays in `badge.css`, keyed on `data-corner` and, for the tab
+  bar's wider offset, on `data-ui-context`.
+- **The section header's table is the trio in every context.** No place
+  asks for a voice: the list label comes from a sheet's body or
+  `[uiHeaderProminence]`, through the environment. A `list` row was tried
+  and dropped: a list group lays out rows only, so a heading inside one is
+  not drawn.
+- **The avatar reads `controlSize` from the environment,** so
+  `[uiControlSize]` set around it sizes it as it sizes a button.
+  `UiAvatarSize` and `UiAvatarDisplaySize` live in `avatar.context.ts`.
+- **The avatar's on-media look is its `data-on-media` stamp alone.** It
+  draws no ring of its own, so over media only the shared focus ring
+  (`--sys-color-ring`) re-inks; nothing changes at rest.
+- **A busy button's ring keeps the button's own size,** bound as before
+  (one step down from `large`), rather than reading it from the
+  environment: the button knows its resolved size, and the environment
+  around the ring is the button's, not the button's look.
+- **No context-sheet blocks and no knobs.** None of the four varies a
+  painted value by context: each place picks a prominence, a tone or a
+  size, which the element's own CSS already draws (§ 3.6). The tab bar's
+  corner offset is structure, so it stays in `badge.css`.
+- **The media card provides `backdrop: media`** to what it holds; its
+  static `data-on-media` stays for the shared ring grammar.
+- **Type homes moved.** `UiSectionHeaderProminence` is gone for
+  `UiHeaderProminence`, and `UiBadgeProminence` moved, both to
+  `@creativo/ui/environment`; `UiBadgeTone` lives in `badge.context.ts`.
+- **`ui-async-image` gets no table,** as § 5.10 says: a cover is content.
+- **«In context» on the four hand-written pages (badge, avatar, progress
+  view, section header):** a live strip and a table read at run time from
+  the element's own table (`sc-context-table`), until each page converts
+  and `pnpm ui:docs` prints the table from the same source (§ 7.2 deferred
+  hand-written pages to their conversion). The table has no sheet column,
+  having no blocks to show.
+- **The Contexts page gains one matrix,** «Badges, avatars, progress and
+  headings», with a labelled probe per element in each cell. It stands in
+  for § 7.1's element picker, which is not built yet.
+- **The lint and the census cover the four elements**
+  (`ELEMENT_CONTEXTS` in `tools/lint-rules/ui-contexts.mjs`). The lint's
+  autofix and a hand pass deleted the inputs that equalled their place:
+  4 badge tones, 18 avatar sizes, 1 progress size and 4 sheet-heading
+  prominences. Three avatar sizes stay in `choice-menu.ts`: the lint does
+  not judge `libs/ui`, which writes its inputs out.
+- **The visible change is the three list-row counts.** The site menu's
+  bookings (`decreased`) and notifications (`increased` `accent`) counts
+  and the profile menu's notifications count are now `standard` `accent`.
+  The section headers over media, the media cards' overlays and the
+  account face in the site header lose their hand styling with no pixel
+  changed.
 
 ### 5.12 Tab bar and tab (`nav[uiTabBar]`, `uiTab`)
 

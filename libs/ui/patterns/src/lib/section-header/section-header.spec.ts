@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import type { UiHeaderProminence } from '@creativo/ui/environment';
 import type { UiIconName } from '@creativo/ui/icons';
 import {
   afterEach,
@@ -12,10 +13,7 @@ import {
   vi,
   type MockInstance,
 } from 'vitest';
-import {
-  UiSectionHeader,
-  type UiSectionHeaderProminence,
-} from './section-header';
+import { UiSectionHeader } from './section-header';
 
 /** The landing trio — the default, which the sheet headings must not move. */
 @Component({
@@ -49,7 +47,7 @@ class TrioHost {}
   `,
 })
 class HeadingHost {
-  readonly prominence = signal<UiSectionHeaderProminence | null>('increased');
+  readonly prominence = signal<UiHeaderProminence | undefined>('increased');
   readonly icon = signal<UiIconName | null>('client.visits');
   readonly pinned = signal(false);
   readonly action = signal(true);
@@ -85,7 +83,7 @@ class HeadingHost {
   `,
 })
 class ActionHost {
-  readonly prominence = signal<UiSectionHeaderProminence | null>('increased');
+  readonly prominence = signal<UiHeaderProminence | undefined>('increased');
   readonly style = signal<'plain' | 'bordered'>('plain');
   readonly size = signal<'small' | 'regular' | 'large'>('small');
   readonly loaded = signal(true);
@@ -250,7 +248,7 @@ describe('UiSectionHeader', () => {
 
     it('never speaks for the landing trio', async () => {
       await render((host) => {
-        host.prominence.set(null);
+        host.prominence.set(undefined);
         host.size.set('large');
       });
       expect(warn).not.toHaveBeenCalled();

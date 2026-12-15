@@ -89,21 +89,30 @@ describe('UiTabBar', () => {
   });
 
   it('hangs a count on the glyph only while there is one, hidden from a reader', async () => {
-    expect(bar.querySelector('.ui-tab-bar__badge')).toBeNull();
+    expect(bar.querySelector('.ui-badge[data-corner]')).toBeNull();
 
     fixture.componentInstance.count.set(3);
     await fixture.whenStable();
 
-    const badge = bar.querySelector('.ui-tab-bar__glyph .ui-tab-bar__badge');
+    const badge = bar.querySelector<HTMLElement>(
+      '.ui-tab-bar__glyph .ui-badge[data-corner]',
+    );
     expect(badge?.textContent?.trim()).toBe('3');
     expect(badge?.getAttribute('aria-hidden')).toBe('true');
+    // The button's corner count, standing in the tab bar: the solid accent
+    // oval, placed further out by where it stands (badge.css).
+    expect(badge?.dataset).toMatchObject({
+      uiContext: 'tabBar',
+      prominence: 'increased',
+      tone: 'accent',
+    });
   });
 
   it('writes the word before its count, so a label that words the count starts with what is drawn', async () => {
     fixture.componentInstance.count.set(3);
     await fixture.whenStable();
 
-    const badge = bar.querySelector('.ui-tab-bar__badge');
+    const badge = bar.querySelector('.ui-badge[data-corner]');
     const word = badge
       ?.closest('.ui-tab-bar__tab')
       ?.querySelector('.ui-tab-bar__word');

@@ -43,6 +43,7 @@ import {
   WalletHoldings,
   type WalletHoldingsWords,
 } from '../wallet-holdings/wallet-holdings';
+import { UiBackdropDirective } from '@creativo/ui/environment';
 
 /**
  * A section of the page that is headed, anchored or failed by id: a
@@ -110,6 +111,7 @@ const PLACEHOLDER_HEIGHTS = {
 @Component({
   selector: 'lib-client-loyalty',
   imports: [
+    UiBackdropDirective,
     ActivityList,
     NgTemplateOutlet,
     RhythmCard,

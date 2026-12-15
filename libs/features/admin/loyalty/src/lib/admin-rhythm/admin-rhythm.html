@@ -229,9 +229,7 @@
                 <h2 uiText uiFont="headline" [id]="id('preview')">
                   {{ t('admin.rhythm.preview.title') }}
                 </h2>
-                <span uiBadge uiTone="neutral"
-                  >{{ t('admin.rhythm.preview.estimate') }}</span
-                >
+                <span uiBadge>{{ t('admin.rhythm.preview.estimate') }}</span>
               </div>
               @switch (previewSlice.loadState) { @case (LoadState.Loading) {
               <ui-skeleton

@@ -533,6 +533,31 @@ describe('SiteMenuComponent', () => {
     ).toContain('2');
   });
 
+  it('gives both row counts the list row’s one look, written nowhere (contextual styling § 5.3)', async () => {
+    const fixture = await render({
+      open: true,
+      isAuthed: true,
+      upcoming: [TEN_O_CLOCK],
+      unread: 4,
+    });
+    const host: HTMLElement = fixture.nativeElement;
+    const looks = ['menu-bookings-count', 'menu-notifications-count'].map(
+      (id) => {
+        const badge = host.querySelector<HTMLElement>(`[data-testid="${id}"]`);
+        return {
+          context: badge?.dataset['uiContext'],
+          prominence: badge?.dataset['prominence'],
+          tone: badge?.dataset['tone'],
+        };
+      },
+    );
+
+    expect(looks).toEqual([
+      { context: 'listRow', prominence: 'standard', tone: 'accent' },
+      { context: 'listRow', prominence: 'standard', tone: 'accent' },
+    ]);
+  });
+
   it('shows no badge at zero — the absence already says nothing is upcoming', async () => {
     const fixture = await render({ open: true, isAuthed: true, upcoming: [] });
 

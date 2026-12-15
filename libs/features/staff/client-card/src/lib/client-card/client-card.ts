@@ -55,6 +55,7 @@ import { LoyaltyGlance } from '../loyalty-glance/loyalty-glance';
 import { MedalsGlance } from '../medals-glance/medals-glance';
 import { regularSheetWidth } from '../sheet-width';
 import { formatCount } from '@creativo/ui/wall-clock';
+import { UiBackdropDirective } from '@creativo/ui/environment';
 
 /** A module of the glance that reads data of its own, and can fail on its own. */
 type GlanceModule = Exclude<
@@ -134,6 +135,7 @@ const PLACEHOLDER = {
 @Component({
   selector: 'lib-client-card',
   imports: [
+    UiBackdropDirective,
     BirthdayCard,
     LoyaltyGlance,
     MedalsGlance,

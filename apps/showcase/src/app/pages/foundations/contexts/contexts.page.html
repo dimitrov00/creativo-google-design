@@ -376,6 +376,146 @@
     </div>
   </sc-section>
 
+  <sc-section scTitle="Badges, avatars, progress and headings">
+    <ng-container scAbout>
+      The button is not alone. A badge, an avatar, a progress view and a section
+      header read where they stand the same way, each from its own table, with
+      nothing written on them. A list row's count takes the accent, a menu's
+      goes quiet; a menu's avatar is small; a bar's or a row's spinner is small.
+      A heading keeps the trio wherever it stands, and is the list's label in a
+      sheet's body, which says so to every heading in it. Over a photograph the
+      badge and the heading take their on-media words. Under each cell is what
+      each element read and stamped.
+    </ng-container>
+    <sc-code [scCode]="othersMarkup()" />
+
+    <div class="contexts__matrix">
+      <sc-context-cell scContext="content" scStage="fill">
+        <div class="contexts__others">
+          <ui-section-header scContextProbe="heading">
+            <h3 uiTitle>Услуги</h3>
+          </ui-section-header>
+          <div class="contexts__pair">
+            <ui-avatar uiName="Мартин Илиев" scContextProbe="avatar" />
+            <span uiBadge scContextProbe="badge">Ново</span>
+            <ui-progress-view scContextProbe="progress" />
+          </div>
+        </div>
+      </sc-context-cell>
+
+      <sc-context-cell
+        scContext="topBar"
+        scContainer="ui-toolbar"
+        scStage="top"
+      >
+        <ui-toolbar>
+          <ui-avatar uiName="Мартин Илиев" scContextProbe="avatar" />
+          <ui-progress-view scContextProbe="progress" />
+        </ui-toolbar>
+      </sc-context-cell>
+
+      <sc-context-cell scContext="card" scContainer="ui-card" scStage="fill">
+        <ui-card>
+          <div class="contexts__others">
+            <ui-section-header scContextProbe="heading">
+              <h3 uiTitle>Посещения</h3>
+            </ui-section-header>
+            <div class="contexts__pair">
+              <ui-avatar uiName="Мартин Илиев" scContextProbe="avatar" />
+              <span uiBadge scContextProbe="badge">Ново</span>
+            </div>
+          </div>
+        </ui-card>
+      </sc-context-cell>
+
+      <sc-context-cell
+        scContext="listRow"
+        scContainer="ui-list-row [uiLeading] [uiTrailing]"
+        scStage="fill"
+      >
+        <ui-list-group>
+          <ui-list-row>
+            <ui-avatar
+              uiLeading
+              uiName="Мартин Илиев"
+              scContextProbe="avatar"
+            />
+            Известия
+            <span uiTrailing uiBadge scContextProbe="badge">3</span>
+          </ui-list-row>
+          <ui-list-row>
+            Снимки
+            <ui-progress-view uiTrailing scContextProbe="progress" />
+          </ui-list-row>
+        </ui-list-group>
+      </sc-context-cell>
+
+      <sc-context-cell scContext="menu" scContainer="ui-menu">
+        <ui-menu
+          uiRole="dialog"
+          uiLabel="Профил"
+          [uiPresented]="othersMenuOpen()"
+          (uiDismissed)="othersMenuOpen.set(false)"
+        >
+          <button
+            uiButton
+            uiMenuTrigger
+            (click)="othersMenuOpen.set(!othersMenuOpen())"
+          >
+            Още
+          </button>
+          <div class="contexts__pair">
+            <ui-avatar uiName="Мартин Илиев" scContextProbe="avatar" />
+            <span uiBadge scContextProbe="badge">3</span>
+          </div>
+        </ui-menu>
+        <p scNote class="contexts__note">
+          Opens from its cell: what stands on the surface stands in the menu.
+        </p>
+      </sc-context-cell>
+
+      <sc-context-cell
+        scName="A sheet's body"
+        scContainer='uiHeaderProminence="standard"'
+        scStage="scroll"
+      >
+        <div uiHeaderProminence="standard" class="contexts__sheet">
+          <ui-section-header scContextProbe="heading">
+            <h3 uiTitle>Днес</h3>
+          </ui-section-header>
+          <ui-list-group>
+            <ui-list-row>Подстригване</ui-list-row>
+          </ui-list-group>
+        </div>
+        <p scNote class="contexts__note">
+          A sheet says <code>standard</code> for every heading in its body, as
+          this modifier does here: the heading is the list's label.
+        </p>
+      </sc-context-cell>
+
+      <sc-context-cell
+        scName="Over a photograph"
+        scContainer="ui-media-card"
+        scStage="fill"
+      >
+        <ui-media-card
+          uiRatio="4 / 3"
+          uiRadius="regular"
+          uiSrc="/work/fade-styling.jpg"
+        >
+          <span uiOverlayTrailing uiBadge scContextProbe="badge">Ново</span>
+          <ui-section-header uiCaption scContextProbe="heading">
+            <h3 uiTitle>Фейд</h3>
+          </ui-section-header>
+        </ui-media-card>
+        <p scNote class="contexts__note">
+          The card says a photograph is behind what it holds; where they stand
+          is where the card stands.
+        </p>
+      </sc-context-cell>
+    </div>
+  </sc-section>
+
   <sc-section scTitle="Contexts inside contexts">
     <ng-container scAbout>
       A context holds until the next container. A menu's trigger is not inside

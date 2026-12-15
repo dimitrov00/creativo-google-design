@@ -1,8 +1,14 @@
 import { TitleCasePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import type { UiControlSize } from '@creativo/ui/environment';
-import { UiButton, UiProgressView } from '@creativo/ui/button';
-import { UiStack } from '@creativo/ui/layout';
+import {
+  PROGRESS_VIEW_LOOKS,
+  UiButton,
+  UiProgressView,
+} from '@creativo/ui/button';
+import { UiStack, UiToolbar } from '@creativo/ui/layout';
+import { UiListGroup, UiListRow } from '@creativo/ui/patterns';
+import { ScContextTable } from '@showcase/shared/context-table';
 import { ScDemo } from '@showcase/shared/demo';
 import {
   ScAnatomy,
@@ -18,6 +24,10 @@ import { ScSection } from '@showcase/shared/section';
   selector: 'cr-progress-view-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScContextTable,
+    UiListGroup,
+    UiListRow,
+    UiToolbar,
     ScAnatomy,
     ScDemo,
     ScFigure,
@@ -34,6 +44,9 @@ import { ScSection } from '@showcase/shared/section';
   styleUrl: './progress-view.page.css',
 })
 export class ProgressViewPage {
+  /** The «In context» table: the element's own, read as it resolves. */
+  protected readonly looks = PROGRESS_VIEW_LOOKS;
+
   /** The element's pieces, found on the live element by selector. */
   protected readonly anatomyParts: readonly ScAnatomyPart[] = [
     {

@@ -14,6 +14,7 @@ import { ScDemo } from '@showcase/shared/demo';
 import { ScPage } from '@showcase/shared/page';
 import { ScPractice } from '@showcase/shared/practice';
 import { ScSection } from '@showcase/shared/section';
+import { UiBackdropDirective } from '@creativo/ui/environment';
 
 /**
  * The film and its poster are the product's own (`apps/web/public/hero.mp4`
@@ -24,6 +25,7 @@ import { ScSection } from '@showcase/shared/section';
   selector: 'cr-ambient-video-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    UiBackdropDirective,
     ScAnatomy,
     ScCaption,
     ScDemo,
