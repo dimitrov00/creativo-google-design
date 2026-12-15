@@ -121,7 +121,7 @@
   /* The fill (Mail's bottom search field): the room between the leading
      controls and the primary. Two attribute matches, so it outranks the
      intrinsic-box rule above. */
-  .ui-page-action-bar > [uifill][uifill] {
+  .ui-page-action-bar > :is([uifill], [data-fill]):is([uifill], [data-fill]) {
     flex: 1 1 auto;
     min-inline-size: 0;
   }

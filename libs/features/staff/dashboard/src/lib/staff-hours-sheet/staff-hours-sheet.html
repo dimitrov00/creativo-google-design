@@ -43,7 +43,6 @@
         {{ t('staff.hours.chair') }}
         <span uiTrailing>
           <ui-choice-menu
-            uiAlignment="trailing"
             [uiOptions]="chairOptions()"
             [uiSelectedId]="chairId()"
             [uiLabel]="t('staff.hours.chair')"
@@ -69,8 +68,6 @@
         {{ t('staff.hours.from') }}
         <span uiTrailing>
           <ui-date-pill
-            uiAlignment="trailing"
-            uiControlSize="small"
             [uiSelected]="fromDay()"
             [uiToday]="uiToday()"
             [uiLocale]="uiLocale()"

@@ -6,25 +6,75 @@ import {
   BUTTON_LOOKS,
   PROGRESS_VIEW_LOOKS,
 } from '@creativo/ui/button';
-import { AVATAR_LOOKS } from '@creativo/ui/controls';
+import {
+  AVATAR_LOOKS,
+  CHIP_LOOKS,
+  CHOICE_MENU_INSTEAD,
+  CHOICE_MENU_LOOKS,
+  DATE_PILL_INSTEAD,
+  DATE_PILL_LOOKS,
+  DATE_ROW_INSTEAD,
+  SEARCH_FIELD_LOOKS,
+  SEGMENTED_CONTROL_INSTEAD,
+  SEGMENTED_CONTROL_LOOKS,
+  SWITCH_INSTEAD,
+  TEXT_FIELD_LOOKS,
+  VALUE_FIELD_LOOKS,
+} from '@creativo/ui/controls';
 import { UI_CONTEXTS, type UiContext } from '@creativo/ui/environment';
 import { SECTION_HEADER_LOOKS } from '@creativo/ui/patterns';
 import { LABEL_LOOKS } from '@creativo/ui/icons';
+import { MENU_LOOKS } from '@creativo/ui/patterns';
 import { ContextsPage } from './contexts.page';
+import { SC_CONTEXT_ELEMENTS, type ScContextElement } from './context-sample';
 
 /**
- * The contexts no design-system container gives yet: their column says so
- * and holds no probe. `form[uiForm]` arrives in Phase 6
- * (docs/designs/contextual-styling.md § 6); when it does, its column takes
- * a probe and leaves this list.
+ * What each element of the second matrix prints in a cell after its
+ * context, from its own table, in the order a reading prints stamps: null
+ * where the table says it is not drawn.
  */
-const WITHOUT_CONTAINER: readonly UiContext[] = ['form'];
+const READS: Readonly<
+  Record<ScContextElement, (context: UiContext) => readonly string[] | null>
+> = {
+  textField: (c) => [
+    TEXT_FIELD_LOOKS[c].textFieldStyle,
+    TEXT_FIELD_LOOKS[c].controlSize,
+  ],
+  searchField: (c) => [
+    SEARCH_FIELD_LOOKS[c].controlSize,
+    ...(SEARCH_FIELD_LOOKS[c].fill ? ['fill'] : []),
+  ],
+  unitField: (c) => [VALUE_FIELD_LOOKS[c].controlSize],
+  timeField: (c) => [VALUE_FIELD_LOOKS[c].controlSize],
+  switch: (c) => (SWITCH_INSTEAD[c] === null ? [] : null),
+  chip: (c) => [
+    ...(CHIP_LOOKS[c].tint === 'accent' ? ['accent'] : []),
+    CHIP_LOOKS[c].controlSize,
+  ],
+  segmentedControl: (c) =>
+    SEGMENTED_CONTROL_INSTEAD[c] === null
+      ? [SEGMENTED_CONTROL_LOOKS[c].controlSize]
+      : null,
+  choiceMenu: (c) =>
+    CHOICE_MENU_INSTEAD[c] === null
+      ? [CHOICE_MENU_LOOKS[c].alignment, MENU_LOOKS[c].placement]
+      : null,
+  datePill: (c) =>
+    DATE_PILL_INSTEAD[c] === null
+      ? [DATE_PILL_LOOKS[c].controlSize, DATE_PILL_LOOKS[c].alignment]
+      : null,
+  dateRow: (c) => (DATE_ROW_INSTEAD[c] === null ? [] : null),
+  menu: (c) => [MENU_LOOKS[c].placement],
+};
 
 /**
  * The page at its own route, so it finds its catalogue entry, drawn with
  * every probe's reading printed.
  */
-async function render(): Promise<HTMLElement> {
+async function render(): Promise<{
+  page: HTMLElement;
+  pick: (element: ScContextElement) => Promise<void>;
+}> {
   TestBed.configureTestingModule({
     providers: [
       provideRouter([
@@ -36,7 +86,14 @@ async function render(): Promise<HTMLElement> {
   await harness.navigateByUrl('/foundations/contexts', ContextsPage);
   harness.detectChanges();
   await harness.fixture.whenStable();
-  return harness.routeNativeElement as HTMLElement;
+  const component = harness.routeDebugElement?.componentInstance as
+    ContextsPage | undefined;
+  const pick = async (element: ScContextElement): Promise<void> => {
+    component?.['pickElement'](element);
+    harness.detectChanges();
+    await harness.fixture.whenStable();
+  };
+  return { page: harness.routeNativeElement as HTMLElement, pick };
 }
 
 function sectionOf(page: HTMLElement, id: string): HTMLElement {
@@ -65,9 +122,10 @@ function readingOf(scope: HTMLElement, label: string): string | null {
 
 describe('the Contexts page', () => {
   let page: HTMLElement;
+  let pick: (element: ScContextElement) => Promise<void>;
 
   beforeEach(async () => {
-    page = await render();
+    ({ page, pick } = await render());
   });
 
   it('is titled', () => {
@@ -79,30 +137,56 @@ describe('the Contexts page', () => {
     expect([...new Set(contexts)]).toEqual([...UI_CONTEXTS]);
   });
 
-  it.each(
-    UI_CONTEXTS.filter((context) => !WITHOUT_CONTAINER.includes(context)),
-  )('reads %s in its own column, from the container there', (context) => {
-    const columns = columnsOf(page).filter(
-      (column) => column.dataset['context'] === context,
-    );
-    for (const column of columns) {
-      // A trigger reads the context its menu stands in (below).
-      const readings = Array.from(
-        column.querySelectorAll<HTMLElement>(
-          '[data-reads]:not([data-probe="trigger"])',
-        ),
-      ).map((reading) => reading.dataset['reads']);
-      expect(readings.length).toBeGreaterThan(0);
-      expect(readings).toEqual(readings.map(() => context));
-    }
-  });
+  it.each(UI_CONTEXTS)(
+    'reads %s in its own column, from the container there',
+    (context) => {
+      const columns = columnsOf(page).filter(
+        (column) => column.dataset['context'] === context,
+      );
+      for (const column of columns) {
+        // A trigger reads the context its menu stands in (below).
+        const readings = Array.from(
+          column.querySelectorAll<HTMLElement>(
+            '[data-reads]:not([data-probe="trigger"])',
+          ),
+        ).map((reading) => reading.dataset['reads']);
+        expect(readings.length).toBeGreaterThan(0);
+        expect(readings).toEqual(readings.map(() => context));
+      }
+    },
+  );
 
-  it.each(WITHOUT_CONTAINER)('says %s has no container yet', (context) => {
-    const column = columnsOf(page).find(
-      (candidate) => candidate.dataset['context'] === context,
-    );
-    expect(column?.querySelectorAll('[data-reads]').length).toBe(0);
-  });
+  it.each(SC_CONTEXT_ELEMENTS.map(({ id }) => id))(
+    'puts %s in every place, and prints the look its table gives there',
+    async (element) => {
+      await pick(element);
+      const cells = Array.from(
+        page.querySelectorAll<HTMLElement>(
+          '[data-testid="contexts-elements"] [data-context]',
+        ),
+      );
+      expect(cells.map((cell) => cell.dataset['context'])).toEqual([
+        ...UI_CONTEXTS,
+      ]);
+      for (const cell of cells) {
+        const context = cell.dataset['context'] as UiContext;
+        const expected = READS[element](context);
+        const readings = Array.from(
+          cell.querySelectorAll<HTMLElement>('[data-reads]'),
+        );
+        if (expected === null) {
+          // Not drawn there: the cell says what stands instead.
+          expect(readings).toHaveLength(0);
+          expect(cell.textContent).toContain('Not drawn here');
+          continue;
+        }
+        expect(readings).toHaveLength(1);
+        expect(readings[0]?.querySelector('code')?.textContent?.trim()).toBe(
+          [context, ...expected].join(' · '),
+        );
+      }
+    },
+  );
 
   it('prints the look each button stamps, read off its attributes', () => {
     const buttons = Array.from(

@@ -1105,11 +1105,11 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       {
         name: 'uiAlignment',
         apiKind: 'INPUT',
-        valueType: 'UiMenuAlignment',
+        valueType: 'UiMenuAlignment | undefined',
         values: '',
-        default: "'leading'",
+        default: 'undefined',
         required: false,
-        doc: '',
+        doc: "Which edge of the picker the menu lines up with. Unset, where it stands decides: `trailing` as a row's value, else `leading`.",
       },
       {
         name: 'uiPresented',
@@ -1152,7 +1152,25 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     cssVars: [],
     hostAttrs: [
       {
+        name: 'data-ui-context',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
         name: 'data-ui-provides',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-alignment',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-placement',
         values: '',
         inputs: [],
         doc: '',
@@ -1786,20 +1804,20 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       {
         name: 'uiControlSize',
         apiKind: 'INPUT',
-        valueType: "'small' | 'regular'",
+        valueType: 'UiDatePillSize | undefined',
         values: '',
-        default: "'regular'",
+        default: 'undefined',
         required: false,
-        doc: "`regular` in a frame's head, beside the 44px step arrows; `small` as a FORM ROW's value, the 36px tier every other pill in a row wears.",
+        doc: "`regular` in a frame's head, beside the 44px step arrows; `small` as a FORM ROW's value, the 36px tier every other pill in a row wears. Unset, the rung where it stands asks for (`date-pill.context.ts`): `small` as a list row's or a form row's value, else `regular`.",
       },
       {
         name: 'uiAlignment',
         apiKind: 'INPUT',
-        valueType: "'leading' | 'trailing'",
+        valueType: 'UiDatePillAlignment | undefined',
         values: '',
-        default: "'leading'",
+        default: 'undefined',
         required: false,
-        doc: 'Which edge of the capsule the month opens from.',
+        doc: "Which edge of the capsule the month opens from. Unset, where it stands decides: `trailing` as a row's value, else `leading`.",
       },
       {
         name: 'uiLabel',
@@ -1896,9 +1914,21 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     cssVars: [],
     hostAttrs: [
       {
+        name: 'data-ui-context',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
         name: 'data-size',
-        values: "'small' | 'regular'",
-        inputs: ['uiControlSize'],
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-alignment',
+        values: '',
+        inputs: [],
         doc: '',
       },
     ],
@@ -2080,7 +2110,14 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     ],
     slots: [],
     cssVars: [],
-    hostAttrs: [],
+    hostAttrs: [
+      {
+        name: 'data-ui-context',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+    ],
   },
   {
     name: 'ui-detail-sheet',
@@ -3426,11 +3463,20 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       {
         name: 'uiControlSize',
         apiKind: 'INPUT',
-        valueType: 'UiControlSize',
+        valueType: 'UiControlSize | undefined',
         values: '',
-        default: "'regular'",
+        default: 'undefined',
         required: false,
-        doc: "The field's rung and its ✕'s — `large` beside a bottom bar's other controls.",
+        doc: "The field's rung and its ✕'s. Unset, the rung where it stands asks for: `large` beside a floating bar's other controls, else `regular`.",
+      },
+      {
+        name: 'uiFill',
+        apiKind: 'INPUT',
+        valueType: 'boolean | undefined',
+        values: '',
+        default: 'undefined',
+        required: false,
+        doc: "Takes the room between a bar's leading controls and its primary. Unset, where it stands decides: a floating bar's search fills.",
       },
       {
         name: 'uiDismissLabel',
@@ -3621,9 +3667,21 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
       {
+        name: 'data-ui-context',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
         name: 'data-control-size',
-        values: 'UiControlSize',
-        inputs: ['uiControlSize'],
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-fill',
+        values: '',
+        inputs: [],
         doc: '',
       },
       {
@@ -3716,11 +3774,11 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       {
         name: 'uiControlSize',
         apiKind: 'INPUT',
-        valueType: 'UiSegmentedControlSize',
-        values: "'small' | 'regular'",
-        default: "'small'",
+        valueType: 'UiSegmentedControlSize | undefined',
+        values: '',
+        default: 'undefined',
         required: false,
-        doc: '`small` is the 36px control, `regular` the 44px one.',
+        doc: '`small` is the 36px control, `regular` the 44px one. Unset, the rung where it stands asks for (`segmented-control.context.ts`): `regular` in a top bar, beside its 44 glyph buttons, else `small`.',
       },
       {
         name: 'uiPicked',
@@ -3736,9 +3794,15 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     cssVars: [],
     hostAttrs: [
       {
+        name: 'data-ui-context',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
         name: 'data-control-size',
-        values: "'small' | 'regular'",
-        inputs: ['uiControlSize'],
+        values: '',
+        inputs: [],
         doc: '',
       },
       {
@@ -4008,11 +4072,11 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       {
         name: 'uiControlSize',
         apiKind: 'INPUT',
-        valueType: "'small' | 'regular'",
+        valueType: 'UiValueFieldSize | undefined',
         values: '',
-        default: "'regular'",
+        default: 'undefined',
         required: false,
-        doc: "The size rung of the surface the owner draws around the field. The field paints no surface of its own, so both rungs keep the small rung's box (a taller one would grow every pill that holds a field) and both answer a tap across the 44 floor.",
+        doc: "The size rung of the surface the owner draws around the field. The field paints no surface of its own, so both rungs keep the small rung's box (a taller one would grow every pill that holds a field) and both answer a tap across the 44 floor. Unset, the rung where it stands asks for (`unit-field.context.ts`): `small` as a row's trailing value, else `regular`.",
       },
       {
         name: 'uiValueChange',
@@ -4035,9 +4099,15 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     ],
     hostAttrs: [
       {
+        name: 'data-ui-context',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
         name: 'data-control-size',
-        values: "'small' | 'regular'",
-        inputs: ['uiControlSize'],
+        values: '',
+        inputs: [],
         doc: '',
       },
     ],
@@ -4157,11 +4227,11 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       {
         name: 'uiControlSize',
         apiKind: 'INPUT',
-        valueType: "'small' | 'regular'",
+        valueType: 'UiValueFieldSize | undefined',
         values: '',
-        default: "'regular'",
+        default: 'undefined',
         required: false,
-        doc: "The size rung of the surface the owner draws around the field. The field paints no surface of its own, so both rungs keep the small rung's box (a taller one would grow every pill that holds a field) and both answer a tap across the 44 floor.",
+        doc: "The size rung of the surface the owner draws around the field. The field paints no surface of its own, so both rungs keep the small rung's box (a taller one would grow every pill that holds a field) and both answer a tap across the 44 floor. Unset, the rung where it stands asks for (`unit-field.context.ts`): `small` as a row's trailing value, else `regular`.",
       },
       {
         name: 'uiInput',
@@ -4199,9 +4269,15 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     ],
     hostAttrs: [
       {
+        name: 'data-ui-context',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
         name: 'data-control-size',
-        values: "'small' | 'regular'",
-        inputs: ['uiControlSize'],
+        values: '',
+        inputs: [],
         doc: '',
       },
     ],
@@ -4312,11 +4388,20 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       {
         name: 'uiControlSize',
         apiKind: 'INPUT',
-        valueType: 'UiControlSize',
+        valueType: 'UiControlSize | undefined',
         values: '',
-        default: "'regular'",
+        default: 'undefined',
         required: false,
-        doc: '',
+        doc: '`.controlSize(_:)`. Unset, the rung where it stands asks for.',
+      },
+      {
+        name: 'uiTint',
+        apiKind: 'INPUT',
+        valueType: 'UiButtonTint | undefined',
+        values: '',
+        default: 'undefined',
+        required: false,
+        doc: '`.tint(_:)` — what the chip wears when on: `neutral`, the ink fill; `accent`, the accent wash. Unset, where it stands decides.',
       },
       {
         name: 'uiToggle',
@@ -4337,6 +4422,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     cssVars: [],
     hostAttrs: [
       {
+        name: 'data-ui-context',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
         name: 'data-selected',
         values: '',
         inputs: ['uiSelected'],
@@ -4344,8 +4435,14 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       },
       {
         name: 'data-control-size',
-        values: 'UiControlSize',
-        inputs: ['uiControlSize'],
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-tint',
+        values: "'accent'",
+        inputs: [],
         doc: '',
       },
     ],
@@ -4469,6 +4566,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     slots: [],
     cssVars: [],
     hostAttrs: [
+      {
+        name: 'data-ui-context',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
       {
         name: 'data-on',
         values: '',
@@ -4597,13 +4700,22 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     partOf: null,
     api: [
       {
+        name: 'uiTextFieldStyle',
+        apiKind: 'INPUT',
+        valueType: 'UiTextFieldStyle',
+        values: '',
+        default: "'automatic'",
+        required: false,
+        doc: '`.textFieldStyle(_:)` — `roundedBorder` (the bordered field) or `plain` (the words alone). `automatic` (the default) takes the look where it stands asks for.',
+      },
+      {
         name: 'uiControlSize',
         apiKind: 'INPUT',
-        valueType: 'UiControlSize',
+        valueType: 'UiControlSize | undefined',
         values: '',
-        default: "'regular'",
+        default: 'undefined',
         required: false,
-        doc: '',
+        doc: '`.controlSize(_:)` — the 36 / 44 / 52 tier. Unset, the size where it stands asks for (`regular` in plain content).',
       },
       {
         name: 'uiInvalid',
@@ -4619,9 +4731,21 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     cssVars: [],
     hostAttrs: [
       {
+        name: 'data-ui-context',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-text-field-style',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
         name: 'data-control-size',
-        values: 'UiControlSize',
-        inputs: ['uiControlSize'],
+        values: '',
+        inputs: [],
         doc: '',
       },
       {
@@ -6961,11 +7085,11 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       {
         name: 'uiPlacement',
         apiKind: 'INPUT',
-        valueType: "'automatic' | MenuSide",
+        valueType: 'UiMenuPlacement | undefined',
         values: '',
-        default: "'automatic'",
+        default: 'undefined',
         required: false,
-        doc: "`automatic` flips above the trigger when the surface wouldn't fit below.",
+        doc: "`automatic` flips above the trigger when the surface wouldn't fit below. Unset, where the menu stands decides (`menu.context.ts`): below a top bar, above a bar at the foot of the screen, else `automatic`.",
       },
       {
         name: 'uiAlignment',
@@ -7006,11 +7130,11 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       {
         name: 'uiControlSize',
         apiKind: 'INPUT',
-        valueType: 'UiMenuControlSize',
-        values: "'small' | 'regular'",
-        default: "'regular'",
+        valueType: 'UiMenuControlSize | undefined',
+        values: '',
+        default: 'undefined',
         required: false,
-        doc: '`small`: compact command rows under a fine pointer.',
+        doc: "`small`: compact command rows under a fine pointer. Unset, the table's (`regular`).",
       },
       {
         name: 'uiDismissed',
@@ -7042,7 +7166,19 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     ],
     hostAttrs: [
       {
+        name: 'data-ui-context',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
         name: 'data-ui-provides',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-placement',
         values: '',
         inputs: [],
         doc: '',
@@ -8966,6 +9102,37 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     ],
   },
   {
+    name: 'uiForm',
+    names: ['uiForm'],
+    selector: 'form[uiForm]',
+    library: 'patterns',
+    className: 'UiForm',
+    file: 'libs/ui/patterns/src/lib/form/form.ts',
+    purpose:
+      'Makes a native form a context: the fields, toggles and pickers in it take their form look.',
+    swiftUI: '`Form` with `.formStyle(.grouped)`',
+    aliases: [
+      'form',
+      'form context',
+      'grouped form',
+      'settings form',
+      'fields',
+    ],
+    notThis: 'The rows a form groups are `ui-list-group` and `ui-list-row`.',
+    partOf: null,
+    api: [],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-ui-provides',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+    ],
+  },
+  {
     name: 'uiHeadlineMedia',
     names: ['uiHeadlineMedia'],
     selector: '[uiHeadlineMedia]',
@@ -9055,6 +9222,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     slots: [],
     cssVars: [],
     hostAttrs: [
+      {
+        name: 'data-ui-context',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
       {
         name: 'data-keeps-open',
         values: '',

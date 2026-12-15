@@ -62,6 +62,24 @@
     </span>
     } @case ('text-field') {
     <input uiTextField placeholder="Your name" tabindex="-1" />
+    } @case ('form') {
+    <form uiForm class="sc-thumb__form">
+      <ui-list-group>
+        <ui-list-row>
+          Start
+          <ui-time-field uiTrailing uiValue="09:30" uiLabel="Start" />
+        </ui-list-row>
+        <ui-list-row>
+          Duration
+          <ui-unit-field
+            uiTrailing
+            uiValue="30"
+            uiUnit="min"
+            uiLabel="Duration"
+          />
+        </ui-list-row>
+      </ui-list-group>
+    </form>
     } @case ('slider') {
     <ui-slider
       [uiValue]="60"

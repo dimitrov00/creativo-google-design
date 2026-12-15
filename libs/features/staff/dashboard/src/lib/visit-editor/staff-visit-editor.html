@@ -625,7 +625,6 @@
         {{ t('staff.visit.discountKind') }} @if (discountKinds().length > 1) {
         <span uiTrailing>
           <ui-choice-menu
-            uiAlignment="trailing"
             [uiOptions]="discountKinds()"
             [uiSelectedId]="discountKind()"
             [uiLabel]="t('staff.visit.discountKind')"
@@ -1369,7 +1368,6 @@
                  either. An added seat offers both. -->
             @if (!leg.stored && draft().clients.length > 1) {
             <ui-choice-menu
-              uiAlignment="trailing"
               [uiOptions]="legClientOptions()"
               [uiSelectedId]="leg.clientId"
               [uiLabel]="t('staff.visit.forWhom')"
@@ -1398,7 +1396,6 @@
             </ui-choice-menu>
             } @if (!leg.stored && leg.variantChoices.length > 0) {
             <ui-choice-menu
-              uiAlignment="trailing"
               [uiOptions]="leg.variantChoices"
               [uiSelectedId]="leg.variantKey"
               [uiLabel]="t('staff.visit.variant')"
@@ -2291,7 +2288,6 @@
            «От галерията», the shop's own pictures as a page. -->
       <li>
         <ui-choice-menu
-          uiAlignment="leading"
           [uiOptions]="photoDoors()"
           [uiLabel]="t('staff.visit.photoMenu')"
           [(uiPresented)]="photoMenuOpen"
@@ -2652,8 +2648,6 @@
          magnifier for a name, the handset for a number, the envelope for
          a mail — detection the desk can see, never a mode to pick. -->
     <ui-search-field
-      uiFill
-      uiControlSize="large"
       [uiValue]="query()"
       [uiPlaceholder]="
         t('staff.search.scopedPlaceholder', {
@@ -2825,8 +2819,6 @@
          and the ✓ — the same glyph whether it applies the ticks or only
          closes a page that was read. -->
     <ui-search-field
-      uiFill
-      uiControlSize="large"
       [uiValue]="query()"
       [uiPlaceholder]="
         t('staff.search.scopedPlaceholder', {
@@ -2854,7 +2846,6 @@
           type="button"
           uiChip
           [uiSelected]="person.selected"
-          [attr.data-tint]="person.selected ? 'accent' : null"
           [attr.aria-pressed]="person.selected"
           data-testid="staff-visit-service-person"
           [attr.data-person]="person.id"

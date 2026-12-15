@@ -126,6 +126,7 @@ const PAGE_ICONS: Readonly<Record<string, UiIconName>> = {
   'page-action-bar': 'docs.page.toolbar',
   'media-card': 'docs.page.asyncImage',
   'progress-ring': 'docs.page.progressView',
+  form: 'docs.page.textField',
 };
 
 const control = (
@@ -493,6 +494,7 @@ export const CATALOG: readonly CatalogGroup[] = [
     components: true,
     entries: [
       control('text-field', 'Text field', 'uiTextField'),
+      docs('form'),
       control('unit-field', 'Unit field', 'ui-unit-field'),
       control('amount-field', 'Amount field', 'ui-amount-field'),
       control('code-field', 'Code field', 'ui-code-field'),

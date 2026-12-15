@@ -56,6 +56,19 @@
   gap: var(--sys-space-compact);
 }
 
+/* The element picker over the second matrix. */
+.contexts__picker {
+  display: flex;
+  margin-block-end: var(--sys-space-compact);
+}
+
+/* A form in a cell: a column the width of the stage. */
+.contexts__form {
+  display: grid;
+  gap: var(--sys-space-compact);
+  justify-items: stretch;
+}
+
 /* The other elements' cells: a heading over a row of the small ones. */
 .contexts__others {
   display: grid;

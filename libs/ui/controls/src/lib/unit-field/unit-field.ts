@@ -2,9 +2,20 @@ import {
   ChangeDetectionStrategy,
   Component,
   ViewEncapsulation,
+  computed,
   input,
   output,
 } from '@angular/core';
+import {
+  injectUiEnvironment,
+  injectUiLooks,
+  uiLookAt,
+} from '@creativo/ui/environment';
+import {
+  VALUE_FIELD_LOOKS,
+  resolveValueFieldLook,
+  type UiValueFieldSize,
+} from './unit-field.context';
 
 let nextUnitId = 0;
 
@@ -79,7 +90,8 @@ let nextUnitId = 0;
   encapsulation: ViewEncapsulation.None,
   host: {
     class: 'ui-unit-field',
-    '[attr.data-control-size]': 'uiControlSize()',
+    '[attr.data-ui-context]': 'environment().context',
+    '[attr.data-control-size]': 'look().controlSize',
   },
 })
 export class UiUnitField {
@@ -104,9 +116,25 @@ export class UiUnitField {
    * The size rung of the surface the owner draws around the field. The field
    * paints no surface of its own, so both rungs keep the small rung's box (a
    * taller one would grow every pill that holds a field) and both answer a
-   * tap across the 44 floor.
+   * tap across the 44 floor. Unset, the rung where it stands asks for
+   * (`unit-field.context.ts`): `small` as a row's trailing value, else
+   * `regular`.
    */
-  readonly uiControlSize = input<'small' | 'regular'>('regular');
+  readonly uiControlSize = input<UiValueFieldSize | undefined>(undefined);
+
+  /** Where the field stands: the nearest container's environment. */
+  protected readonly environment = injectUiEnvironment();
+  private readonly looks = injectUiLooks();
+
+  /** The rung the field says (docs/designs/contextual-styling.md § 3.4). */
+  protected readonly look = computed(() => {
+    const environment = this.environment();
+    return resolveValueFieldLook(
+      this.uiControlSize(),
+      environment,
+      uiLookAt(VALUE_FIELD_LOOKS, this.looks().valueField, environment.context),
+    );
+  });
   /** Every keystroke, raw — for an owner that wants to be dirty while typing. */
   readonly uiInput = output<string>();
   /** What was typed, raw, when the field is left. */

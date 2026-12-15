@@ -61,6 +61,26 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
     {
       code: '<ui-list-row><span uiChip uiControlSize="small">Нов</span></ui-list-row>',
     },
+    // Phase 6 (§§ 5.4–5.7): an input that differs from the place's look
+    // stays — a picker in a row hanging its menu from the leading edge.
+    {
+      code: '<ui-list-row><ui-choice-menu uiTrailing uiAlignment="leading" [uiOptions]="options()" /></ui-list-row>',
+    },
+    // A field this template does not place: never judged.
+    {
+      code: '<ui-search-field uiControlSize="large" uiFill />',
+    },
+    // A switch in a row and a picker in a top bar are drawn there.
+    {
+      code: '<ui-list-row>Напомняния<button uiSwitch uiTrailing aria-label="Напомняния"></button></ui-list-row>',
+    },
+    {
+      code: '<ui-toolbar><ui-segmented-control [uiSegments]="views" /></ui-toolbar>',
+    },
+    // A menu's trigger stands where the menu stands, not in it.
+    {
+      code: '<ui-list-row><ui-menu><button uiSwitch uiMenuTrigger aria-label="Още"></button></ui-menu></ui-list-row>',
+    },
     // A badge whose tone differs from its place's (a card's is neutral).
     {
       code: '<ui-card><span uiBadge uiTone="accent">Ново</span></ui-card>',
@@ -341,6 +361,163 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
             contexts: 'topBar',
             element: 'button',
             section: '5.1',
+          },
+        },
+      ],
+    },
+    // Phase 6: the floating bar's search, written out by hand, takes it all
+    // from where it stands.
+    {
+      code: '<ui-page-action-bar><ui-search-field uiControlSize="large" uiFill uiPlaceholder="Търси" /></ui-page-action-bar>',
+      output:
+        '<ui-page-action-bar><ui-search-field uiPlaceholder="Търси" /></ui-page-action-bar>',
+      errors: [
+        {
+          messageId: 'redundant',
+          data: {
+            input: 'uiControlSize',
+            value: 'large',
+            element: 'ui-search-field',
+            section: '5.4',
+            contexts: 'floatingBar',
+          },
+        },
+        {
+          messageId: 'redundant',
+          data: {
+            input: 'uiFill',
+            value: '',
+            element: 'ui-search-field',
+            section: '5.4',
+            contexts: 'floatingBar',
+          },
+        },
+      ],
+    },
+    // A row's picker hangs its menu from the trailing edge; a row's date
+    // pill is small and trailing; a top bar's segmented control regular.
+    {
+      code: '<ui-list-row><ui-choice-menu uiTrailing uiAlignment="trailing" [uiOptions]="options()" /></ui-list-row>',
+      output:
+        '<ui-list-row><ui-choice-menu uiTrailing [uiOptions]="options()" /></ui-list-row>',
+      errors: [
+        {
+          messageId: 'redundant',
+          data: {
+            input: 'uiAlignment',
+            value: 'trailing',
+            element: 'ui-choice-menu',
+            section: '5.6',
+            contexts: 'listRow',
+          },
+        },
+      ],
+    },
+    {
+      code: '<ui-list-row><ui-date-pill uiTrailing uiControlSize="small" uiAlignment="trailing" [uiSelected]="day()" /></ui-list-row>',
+      output:
+        '<ui-list-row><ui-date-pill uiTrailing [uiSelected]="day()" /></ui-list-row>',
+      errors: [
+        {
+          messageId: 'redundant',
+          data: {
+            input: 'uiControlSize',
+            value: 'small',
+            element: 'ui-date-pill',
+            section: '5.6',
+            contexts: 'listRow',
+          },
+        },
+        {
+          messageId: 'redundant',
+          data: {
+            input: 'uiAlignment',
+            value: 'trailing',
+            element: 'ui-date-pill',
+            section: '5.6',
+            contexts: 'listRow',
+          },
+        },
+      ],
+    },
+    {
+      code: '<ui-toolbar><ui-segmented-control uiControlSize="regular" [uiSegments]="views" /></ui-toolbar>',
+      output:
+        '<ui-toolbar><ui-segmented-control [uiSegments]="views" /></ui-toolbar>',
+      errors: [
+        {
+          messageId: 'redundant',
+          data: {
+            input: 'uiControlSize',
+            value: 'regular',
+            element: 'ui-segmented-control',
+            section: '5.6',
+            contexts: 'topBar',
+          },
+        },
+      ],
+    },
+    // A field's own size is its input, not a size set around it.
+    {
+      code: '<ui-list-row><ui-unit-field uiTrailing uiControlSize="small" uiUnit="мин" /></ui-list-row>',
+      output:
+        '<ui-list-row><ui-unit-field uiTrailing uiUnit="мин" /></ui-list-row>',
+      errors: [
+        {
+          messageId: 'redundant',
+          data: {
+            input: 'uiControlSize',
+            value: 'small',
+            element: 'ui-unit-field',
+            section: '5.4',
+            contexts: 'listRow',
+          },
+        },
+      ],
+    },
+    // A switch in a menu is a checkmark item; a picker its options; and a
+    // tab bar holds destinations only. Reported, never fixed.
+    {
+      code: '<ui-menu><button uiSwitch aria-label="Напомняния"></button></ui-menu>',
+      output: null,
+      errors: [
+        {
+          messageId: 'notDrawnHere',
+          data: {
+            element: 'uiSwitch',
+            section: '5.5',
+            context: 'menu',
+            instead: '`uiMenuItem [uiChecked]`',
+          },
+        },
+      ],
+    },
+    {
+      code: '<ui-menu><ui-segmented-control [uiSegments]="views" /></ui-menu>',
+      output: null,
+      errors: [
+        {
+          messageId: 'notDrawnHere',
+          data: {
+            element: 'ui-segmented-control',
+            section: '5.6',
+            context: 'menu',
+            instead: 'its options as `uiMenuItem [uiSelected]`',
+          },
+        },
+      ],
+    },
+    {
+      code: '<nav uiTabBar><ui-choice-menu [uiOptions]="options()" /></nav>',
+      output: null,
+      errors: [
+        {
+          messageId: 'notDrawnHere',
+          data: {
+            element: 'ui-choice-menu',
+            section: '5.6',
+            context: 'tabBar',
+            instead: 'a destination, `uiTab`',
           },
         },
       ],

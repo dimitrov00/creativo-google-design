@@ -3,7 +3,8 @@
  * § 6.1): every `uiButton` and every `ui-label` in the product's templates,
  * where it stands and the look it takes there; then every other element
  * that reads where it stands (`CONTEXTUAL_ELEMENTS`: the badge, the avatar,
- * the progress view, the section header), the same way.
+ * the progress view, the section header, and the fields, toggles, pickers
+ * and menu), the same way.
  *
  *   node tools/ui-index/contexts-census.mjs            a summary and the lists
  *   node tools/ui-index/contexts-census.mjs --json     every button, every
@@ -35,6 +36,9 @@
  * - **bound**: a style input set by a binding, resolved at run time;
  * - **labels**: every `ui-label`, the style it shows where it stands, and a
  *   `uiLabelStyle` it writes that its place already gives (redundant).
+ * - per other element, the same three lists, and for a switch or a picker
+ *   the uses where it is **not drawn** (a switch in a menu, a picker in a
+ *   tab bar) with what stands there instead.
  */
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -50,10 +54,12 @@ import {
   contextualElementOf,
   distinct,
   elementInputsOf,
+  elementLookBefore,
   isLabel,
   labelStyleRedundant,
   loadButtonContext,
   loadLabelContext,
+  misplacedContexts,
   redundantElementInputs,
   redundantInputs,
   resolveElementEverywhere,
@@ -273,7 +279,7 @@ function census() {
         describeLabel(label, entry, distinct(entry.environments)),
       ),
     elements: entries
-      .filter((entry) => entry.name !== 'button' && entry.name !== 'label')
+      .filter((entry) => entry.name in ELEMENT_CONTEXTS)
       .map((entry) => describeElement(entry, distinct(entry.environments))),
   };
 }
@@ -302,6 +308,14 @@ function flagOf(element, name) {
  */
 function beforeOf(entry) {
   const { element, name } = entry;
+  const spec = ELEMENT_CONTEXTS[name];
+  if (spec.table === undefined) return null;
+  if (spec.before !== undefined) {
+    // A field, a toggle, a picker or a menu (Phase 6): its written inputs
+    // over its old defaults.
+    const look = elementLookBefore(name, element);
+    return look === null ? null : [resolvedText(look)];
+  }
   const written = (input) => {
     const value = valueOf(element, input);
     if (value === null) return undefined;
@@ -344,7 +358,8 @@ function beforeOf(entry) {
 function describeElement(entry, environments) {
   const { element, name } = entry;
   const written = elementInputsOf(name, element);
-  const inputs = Object.keys(ELEMENT_CONTEXTS[name].inputs);
+  const spec = ELEMENT_CONTEXTS[name];
+  const inputs = Object.keys(spec.inputs ?? {});
   const looks = resolveElementEverywhere(
     ROOT,
     name,
@@ -401,6 +416,8 @@ function describeElement(entry, environments) {
     redundant,
     differs,
     bound: inputs.filter((input) => written[input]?.bound),
+    // Where it is not drawn, and what stands there instead (§§ 5.5–5.6).
+    misplaced: misplacedContexts(ROOT, name, environments),
   };
 }
 
@@ -612,7 +629,15 @@ if (args.has('--json')) {
       row.resolved.some((look) => !row.before.includes(look)));
   for (const name of Object.keys(ELEMENT_CONTEXTS)) {
     const picked = elements.filter((row) => row.element === name);
-    console.log(`\n# ${name}: ${picked.length} uses`);
+    const uses = new Map();
+    for (const row of picked) {
+      for (const context of row.contexts) {
+        uses.set(context, (uses.get(context) ?? 0) + 1);
+      }
+    }
+    console.log(
+      `\n# ${name}: ${picked.length} uses (${[...uses].map(([context, count]) => `${context} ${count}`).join(' · ')})`,
+    );
     const inputsText = (row, names) =>
       names.map((input) => `${input}="${row.written[input]}"`).join(' ');
     list(
@@ -631,6 +656,14 @@ if (args.has('--json')) {
       picked.filter((row) => row.bound.length > 0),
       (row) => `${where(row)} ${row.bound.join(', ')}`,
     );
+    if (ELEMENT_CONTEXTS[name].instead !== undefined) {
+      list(
+        `${name} · not drawn there`,
+        picked.filter((row) => row.misplaced.length > 0),
+        (row) =>
+          `${where(row)} ${row.misplaced.map((m) => `${m.context}: ${m.instead}`).join('; ')}`,
+      );
+    }
     if (args.has('--before')) {
       list(
         `${name} · changed by its table`,

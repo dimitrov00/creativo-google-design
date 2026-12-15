@@ -158,10 +158,14 @@
       </sc-context-cell>
 
       <sc-context-cell scContext="form" scContainer="form[uiForm]">
-        <p class="contexts__pending" data-sc-prose>Not a container yet</p>
+        <form uiForm class="contexts__form" (submit)="$event.preventDefault()">
+          <button uiButton type="button" scContextProbe>
+            <ui-label uiIcon="action.add">Добави</ui-label>
+          </button>
+        </form>
         <p scNote class="contexts__note">
-          A form becomes a context with <code>form[uiForm]</code>, in a later
-          phase.
+          A form's own action is a row, as a list's is:
+          <code>button[uiListRow]</code>.
         </p>
       </sc-context-cell>
 
@@ -323,6 +327,178 @@
           An alert's answers are words: a label made in the alert shows its
           title alone, as SwiftUI draws an alert button's title.
         </p>
+      </sc-context-cell>
+    </div>
+  </sc-section>
+
+  <sc-section scTitle="Fields, toggles, pickers and menus">
+    <ng-container scAbout>
+      The other elements read where they stand the same way, each from its own
+      table (<code>text-field.context.ts</code>,
+      <code>chip.context.ts</code>, …). Pick one: every cell draws it with
+      nothing written for its look. A form's field is plain, the floating bar's
+      search large and filling the room between, a row's picker and date its
+      small trailing value, a top bar's segmented control regular, the floating
+      bar's chip on in the accent. Where an element's table says it is not drawn
+      — a switch or a picker in a menu, a picker in a tab bar — the cell says
+      what stands there instead.
+    </ng-container>
+
+    <div class="contexts__picker">
+      <ui-choice-menu
+        uiLabel="Element"
+        [uiOptions]="elementOptions"
+        [uiSelectedId]="element()"
+        [(uiPresented)]="elementOpen"
+        (uiPicked)="pickElement($event)"
+      >
+        <button
+          uiMenuTrigger
+          type="button"
+          uiButton
+          data-testid="contexts-element"
+          (click)="elementOpen.set(!elementOpen())"
+        >
+          <code>{{ elementLabel() }}</code>
+        </button>
+      </ui-choice-menu>
+    </div>
+    <sc-code [scCode]="elementMarkup()" />
+
+    <div class="contexts__matrix" data-testid="contexts-elements">
+      <sc-context-cell scContext="content" scStage="fill">
+        <sc-context-sample [scElement]="element()" />
+      </sc-context-cell>
+
+      <sc-context-cell
+        scContext="topBar"
+        scContainer="ui-toolbar"
+        scStage="top"
+      >
+        <ui-toolbar>
+          <sc-context-sample [scElement]="element()" />
+        </ui-toolbar>
+      </sc-context-cell>
+
+      <sc-context-cell
+        scContext="bottomBar"
+        scContainer='ui-toolbar uiPlacement="bottom"'
+        scStage="bottom"
+      >
+        <ui-toolbar uiPlacement="bottom">
+          <sc-context-sample [scElement]="element()" />
+        </ui-toolbar>
+      </sc-context-cell>
+
+      <sc-context-cell
+        scContext="floatingBar"
+        scContainer="ui-page-action-bar"
+        scStage="pane"
+      >
+        <ui-page-action-bar uiAnchor="pane">
+          <sc-context-sample [scElement]="element()" />
+        </ui-page-action-bar>
+      </sc-context-cell>
+
+      <sc-context-cell
+        scContext="sectionHeader"
+        scContainer="ui-section-header [uiSectionAction]"
+        scStage="fill"
+      >
+        <ui-section-header uiHeaderProminence="increased">
+          <h3 uiTitle>Услуги</h3>
+          <sc-context-sample uiSectionAction [scElement]="element()" />
+        </ui-section-header>
+      </sc-context-cell>
+
+      <sc-context-cell scContext="card" scContainer="ui-card" scStage="fill">
+        <ui-card>
+          <sc-context-sample [scElement]="element()" />
+        </ui-card>
+      </sc-context-cell>
+
+      <sc-context-cell
+        scContext="list"
+        scContainer="ui-list-group"
+        scStage="fill"
+      >
+        <ui-list-group>
+          <sc-context-sample [scElement]="element()" />
+        </ui-list-group>
+      </sc-context-cell>
+
+      <sc-context-cell
+        scContext="listRow"
+        scContainer="ui-list-row [uiTrailing]"
+        scStage="fill"
+      >
+        <ui-list-group>
+          <ui-list-row>
+            Брада
+            <sc-context-sample uiTrailing [scElement]="element()" />
+          </ui-list-row>
+        </ui-list-group>
+      </sc-context-cell>
+
+      <sc-context-cell
+        scContext="form"
+        scContainer="form[uiForm]"
+        scStage="fill"
+      >
+        <form uiForm class="contexts__form" (submit)="$event.preventDefault()">
+          <sc-context-sample [scElement]="element()" />
+        </form>
+      </sc-context-cell>
+
+      <sc-context-cell
+        scContext="notice"
+        scContainer="ui-notice [uiNoticeActions]"
+        scStage="fill"
+      >
+        <ui-notice uiLabel="Услуги">
+          <p>Още няма услуги.</p>
+          <sc-context-sample uiNoticeActions [scElement]="element()" />
+        </ui-notice>
+      </sc-context-cell>
+
+      <sc-context-cell scContext="menu" scContainer="ui-menu">
+        <ui-menu
+          uiRole="dialog"
+          uiLabel="Действия"
+          [uiPresented]="elementMenuOpen()"
+          (uiDismissed)="elementMenuOpen.set(false)"
+        >
+          <button
+            uiButton
+            uiMenuTrigger
+            type="button"
+            (click)="elementMenuOpen.set(!elementMenuOpen())"
+          >
+            Още
+          </button>
+          <sc-context-sample [scElement]="element()" />
+        </ui-menu>
+        <p scNote class="contexts__note">Opens from its cell.</p>
+      </sc-context-cell>
+
+      <sc-context-cell scContext="alert" scContainer="ui-alert">
+        <ui-alert
+          [uiPresented]="false"
+          uiTitle="Добави услугата?"
+          [uiActions]="alertActions"
+        >
+          <sc-context-sample [scElement]="element()" />
+        </ui-alert>
+        <p scNote class="contexts__note">
+          An alert draws only its answers: an element written in it is made in
+          its injector, and read here, but never shown.
+        </p>
+      </sc-context-cell>
+
+      <sc-context-cell scContext="tabBar" scContainer="nav[uiTabBar]">
+        <nav uiTabBar aria-label="Основна навигация">
+          <sc-context-sample [scElement]="element()" />
+        </nav>
       </sc-context-cell>
     </div>
   </sc-section>

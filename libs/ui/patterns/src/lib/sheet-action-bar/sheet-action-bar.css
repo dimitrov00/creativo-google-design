@@ -177,17 +177,17 @@
      controls and the primary, two attribute matches so it outranks the
      intrinsic-box rule above. Beside it the primary keeps its label whole:
      it is the fill that gives way. */
-  .ui-sheet-action-bar > [uifill][uifill] {
+  .ui-sheet-action-bar > :is([uifill], [data-fill]):is([uifill], [data-fill]) {
     flex: 1 1 auto;
     min-inline-size: 0;
   }
   /* Beside a fill the row sits on its FLOOR, as the page bar's does: a
      field carrying chips over it is taller than a button, and centred the
      button floated between the chips and the field. */
-  .ui-sheet-action-bar:has(> [uifill]) {
+  .ui-sheet-action-bar:has(> :is([uifill], [data-fill])) {
     align-items: flex-end;
   }
-  .ui-sheet-action-bar:has(> [uifill])
+  .ui-sheet-action-bar:has(> :is([uifill], [data-fill]))
     > :is([uiprimaryaction], [data-primary-action]) {
     flex-shrink: 0;
     white-space: nowrap;

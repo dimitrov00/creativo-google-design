@@ -2,11 +2,15 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  contentChildren,
   input,
+  signal,
 } from '@angular/core';
 import type { UiContext } from '@creativo/ui/environment';
-import { ScContextProbe } from './context-probe';
+import {
+  SC_CONTEXT_READINGS,
+  type ScContextProbe,
+  type ScContextReadings,
+} from './context-probe';
 
 /**
  * Each context's name as a column heads it. Total over `UiContext`, so a
@@ -41,7 +45,9 @@ export type ScContextStage =
  * One cell of the Contexts page: a real container on a stage, headed by the
  * context it stands for and the container that gives it, and under it what
  * each `scContextProbe` inside reads at run time: the context from DI and
- * the look its element stamps. A cell with a context is a column of the
+ * the look its element stamps. A probe registers with the cell it is made
+ * under (`SC_CONTEXT_READINGS`), so one in a sample's own template counts
+ * as one written in the cell. A cell with a context is a column of the
  * matrix (`data-context`); one without is a composition of its own.
  */
 @Component({
@@ -166,8 +172,9 @@ export type ScContextStage =
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [{ provide: SC_CONTEXT_READINGS, useExisting: ScContextCell }],
 })
-export class ScContextCell {
+export class ScContextCell implements ScContextReadings {
   /** The context this cell is the column of; none for a composition. */
   readonly scContext = input<UiContext | null>(null);
   /** The heading, when it is not the context's own name. */
@@ -176,9 +183,16 @@ export class ScContextCell {
   readonly scContainer = input<string | null>(null);
   readonly scStage = input<ScContextStage>('center');
 
-  protected readonly probes = contentChildren(ScContextProbe, {
-    descendants: true,
-  });
+  /** The probes made under the cell, in the order they were made. */
+  protected readonly probes = signal<readonly ScContextProbe[]>([]);
+
+  register(probe: ScContextProbe): void {
+    this.probes.update((probes) => [...probes, probe]);
+  }
+
+  unregister(probe: ScContextProbe): void {
+    this.probes.update((probes) => probes.filter((each) => each !== probe));
+  }
 
   protected readonly name = computed(() => {
     const context = this.scContext();

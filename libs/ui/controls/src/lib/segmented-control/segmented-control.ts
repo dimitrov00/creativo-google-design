@@ -12,8 +12,16 @@ import { UiInteractiveDirective } from '@creativo/ui/modifiers';
 import { UiIcon } from '@creativo/ui/icons';
 import type { UiIconName } from '@creativo/ui/icons';
 import { radioGroupStep, radioGroupTabStop } from '../radio-group/radio-group';
-
-export type UiSegmentedControlSize = 'small' | 'regular';
+import {
+  injectUiEnvironment,
+  injectUiLooks,
+  uiLookAt,
+} from '@creativo/ui/environment';
+import {
+  SEGMENTED_CONTROL_LOOKS,
+  resolveSegmentedControlLook,
+  type UiSegmentedControlSize,
+} from './segmented-control.context';
 
 /**
  * One segment. `label` is ALWAYS the accessible name — an icon-only segment
@@ -118,7 +126,8 @@ export interface UiSegment {
     class: 'ui-segmented-control',
     role: 'radiogroup',
     '[attr.aria-label]': 'uiLabel() || null',
-    '[attr.data-control-size]': 'uiControlSize()',
+    '[attr.data-ui-context]': 'environment().context',
+    '[attr.data-control-size]': 'look().controlSize',
     '[attr.data-empty]': "selectedIndex() < 0 ? '' : null",
     '[style.--ui-segmented-count]': 'uiSegments().length',
     '[style.--ui-segmented-index]': 'thumbIndex()',
@@ -131,8 +140,28 @@ export class UiSegmentedControl {
   readonly uiSelectedId = input<string | null>(null);
   /** The group's accessible name. */
   readonly uiLabel = input('');
-  /** `small` is the 36px control, `regular` the 44px one. */
-  readonly uiControlSize = input<UiSegmentedControlSize>('small');
+  /** `small` is the 36px control, `regular` the 44px one. Unset, the rung
+   *  where it stands asks for (`segmented-control.context.ts`): `regular`
+   *  in a top bar, beside its 44 glyph buttons, else `small`. */
+  readonly uiControlSize = input<UiSegmentedControlSize | undefined>(undefined);
+
+  /** Where the control stands: the nearest container's environment. */
+  protected readonly environment = injectUiEnvironment();
+  private readonly looks = injectUiLooks();
+
+  /** The rung the control draws (docs/designs/contextual-styling.md § 3.4). */
+  protected readonly look = computed(() => {
+    const environment = this.environment();
+    return resolveSegmentedControlLook(
+      { controlSize: this.uiControlSize() },
+      environment,
+      uiLookAt(
+        SEGMENTED_CONTROL_LOOKS,
+        this.looks().segmentedControl,
+        environment.context,
+      ),
+    );
+  });
   readonly uiPicked = output<string>();
 
   /** The chosen slot, `-1` for none — the thumb hides off the first slot. */

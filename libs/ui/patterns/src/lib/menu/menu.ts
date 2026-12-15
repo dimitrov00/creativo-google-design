@@ -18,9 +18,12 @@ import {
   viewChild,
 } from '@angular/core';
 import {
+  injectUiEnvironment,
+  injectUiLooks,
   provideUiEnvironment,
   provideUiOuterEnvironment,
   uiEnvironment,
+  uiLookAt,
   type UiEnvironmentSource,
 } from '@creativo/ui/environment';
 import { uiControlBackdrop } from '../floating-chrome/control-backdrop';
@@ -30,8 +33,12 @@ import {
   resolveMenuGeometry,
   windowClearOf,
 } from './menu-geometry';
-
-export type UiMenuPlacement = 'automatic' | 'bottom' | 'top';
+import {
+  MENU_LOOKS,
+  resolveMenuLook,
+  type UiMenuControlSize,
+  type UiMenuPlacement,
+} from './menu.context';
 export type UiMenuAlignment = 'leading' | 'trailing' | 'center';
 export type UiMenuItemRole = 'default' | 'destructive';
 /**
@@ -48,9 +55,6 @@ export type UiMenuItemRole = 'default' | 'destructive';
  * shows and hides it, and the page behind it stays live.
  */
 export type UiMenuRole = 'menu' | 'dialog' | 'listbox' | 'toolbar';
-
-/** How tall a menu's command rows are: `small` is the compact desktop row. */
-export type UiMenuControlSize = 'small' | 'regular';
 
 /**
  * A box of the page the surface hangs from instead of its host — a caret,
@@ -116,6 +120,7 @@ export class UiMenuTrigger {
     'button[uiMenuItem], a[uiMenuItem], label[uiMenuItem], [uiMenuItem]',
   host: {
     class: 'ui-menu__item',
+    '[attr.data-ui-context]': 'environment().context',
     '[attr.role]':
       "option() ? 'option' : uiChecked() !== undefined ? 'menuitemcheckbox' : uiSelected() === undefined ? 'menuitem' : 'menuitemradio'",
     '[attr.aria-checked]':
@@ -160,6 +165,9 @@ export class UiMenuItem {
    */
   readonly uiKeepsOpen = input(false);
   readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
+  /** Where the item stands: `menu` on a menu's surface. Its rows take the
+   *  menu's size (`menu.css`), so this only says where. */
+  protected readonly environment = injectUiEnvironment();
 }
 
 /**
@@ -298,7 +306,7 @@ const SHEET_SURFACE_SELECTOR = '.ui-sheet__surface';
       popover="manual"
       [id]="surfaceId"
       [attr.role]="uiRole()"
-      [attr.data-control-size]="uiControlSize()"
+      [attr.data-control-size]="look().controlSize"
       [attr.aria-modal]="uiRole() === 'dialog' ? 'false' : null"
       [attr.aria-label]="uiLabel() || null"
       [attr.data-alignment]="uiAlignment()"
@@ -318,7 +326,9 @@ const SHEET_SURFACE_SELECTOR = '.ui-sheet__surface';
   host: {
     '(keydown)': 'onHostKeydown($event)',
     class: 'ui-menu',
+    '[attr.data-ui-context]': 'standing().context',
     '[attr.data-ui-provides]': 'environment().context',
+    '[attr.data-placement]': 'look().placement',
     '[attr.data-open]': "uiPresented() ? '' : null",
   },
 })
@@ -330,8 +340,10 @@ export class UiMenu implements UiEnvironmentSource {
   /** Whether the surface is open. The consumer owns it: set it from the
    *  trigger's press and clear it on `uiDismissed`. */
   readonly uiPresented = input(false);
-  /** `automatic` flips above the trigger when the surface wouldn't fit below. */
-  readonly uiPlacement = input<'automatic' | MenuSide>('automatic');
+  /** `automatic` flips above the trigger when the surface wouldn't fit
+   *  below. Unset, where the menu stands decides (`menu.context.ts`): below
+   *  a top bar, above a bar at the foot of the screen, else `automatic`. */
+  readonly uiPlacement = input<UiMenuPlacement | undefined>(undefined);
   /** Which edge of the surface lines up with the trigger: its leading
    *  edge, its trailing edge or its centre. */
   readonly uiAlignment = input<UiMenuAlignment>('leading');
@@ -344,13 +356,29 @@ export class UiMenu implements UiEnvironmentSource {
   readonly uiRole = input<UiMenuRole>('menu');
   /** A box to hang from instead of the host — a caret — read every frame while open. */
   readonly uiAnchor = input<UiMenuAnchor | null>(null);
-  /** `small`: compact command rows under a fine pointer. */
-  readonly uiControlSize = input<UiMenuControlSize>('regular');
+  /** `small`: compact command rows under a fine pointer. Unset, the
+   *  table's (`regular`). */
+  readonly uiControlSize = input<UiMenuControlSize | undefined>(undefined);
   /** The menu asks to close: an item was chosen, Escape, a press outside
    *  or focus leaving the surface. */
   readonly uiDismissed = output<void>();
   /** The surface's id — what a field's `aria-controls` names. */
   readonly surfaceId = `ui-menu-surface-${nextSurfaceId++}`;
+
+  /** Where the menu itself stands: its trigger's place. */
+  protected readonly standing = injectUiEnvironment();
+  private readonly looks = injectUiLooks();
+
+  /** The look the menu takes (docs/designs/contextual-styling.md § 3.4). */
+  protected readonly look = computed(() =>
+    resolveMenuLook(
+      {
+        placement: this.uiPlacement(),
+        controlSize: this.uiControlSize(),
+      },
+      uiLookAt(MENU_LOOKS, this.looks().menu, this.standing().context),
+    ),
+  );
 
   /** What the menu gives what opens in it: the menu, on its material. */
   readonly environment = uiEnvironment(() => ({
@@ -632,7 +660,7 @@ export class UiMenu implements UiEnvironmentSource {
       anchor,
       surface: this.natural,
       window,
-      placement: this.uiPlacement(),
+      placement: this.look().placement,
       alignment: this.uiAlignment(),
       current: this.side,
       gap: this.gapPx,

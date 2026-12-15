@@ -12,7 +12,6 @@
   -->
   <ng-template #pulldown let-select let-line="line" let-seat="seat">
     <ui-choice-menu
-      uiAlignment="leading"
       [uiOptions]="select.choices"
       [uiPresented]="openMenu() === select.key"
       [uiLabel]="select.ariaLabel"

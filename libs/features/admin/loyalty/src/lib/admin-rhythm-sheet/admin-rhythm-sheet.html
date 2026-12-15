@@ -109,7 +109,6 @@
               <span>{{ t('admin.rhythm.protections.every') }}</span>
               <span uiTrailing>
                 <ui-choice-menu
-                  uiAlignment="trailing"
                   [uiOptions]="earnEveryOptions()"
                   [uiSelectedId]="text(draft.protectionsEarnEvery)"
                   [uiLabel]="t('admin.rhythm.protections.every')"
@@ -219,7 +218,6 @@
             <span>{{ t('admin.rhythm.pause.days') }}</span>
             <span uiTrailing>
               <ui-choice-menu
-                uiAlignment="trailing"
                 [uiOptions]="pauseDaysOptions()"
                 [uiSelectedId]="text(draft.clientPauseMaxDaysPerYear)"
                 [uiLabel]="t('admin.rhythm.pause.days')"
@@ -262,7 +260,6 @@
             <span>{{ t('admin.rhythm.onBreak.label') }}</span>
             <span uiTrailing>
               <ui-choice-menu
-                uiAlignment="trailing"
                 [uiOptions]="onBreakOptions()"
                 [uiSelectedId]="onBreakChoice()"
                 [uiLabel]="t('admin.rhythm.onBreak.label')"
@@ -307,7 +304,6 @@
             <span>{{ t('admin.rhythm.repair.window') }}</span>
             <span uiTrailing>
               <ui-choice-menu
-                uiAlignment="trailing"
                 [uiOptions]="repairWindowOptions()"
                 [uiSelectedId]="text(draft.repairWindowDays)"
                 [uiLabel]="t('admin.rhythm.repair.window')"
@@ -335,7 +331,6 @@
             <span>{{ t('admin.rhythm.repair.perYear') }}</span>
             <span uiTrailing>
               <ui-choice-menu
-                uiAlignment="trailing"
                 [uiOptions]="repairPerYearOptions()"
                 [uiSelectedId]="text(draft.repairPerYear)"
                 [uiLabel]="t('admin.rhythm.repair.perYear')"
@@ -390,8 +385,6 @@
          field never jumps. -->
     <ui-sheet-action-bar sheet-overlay [uiVisible]="true">
       <ui-search-field
-        uiFill
-        uiControlSize="large"
         [uiValue]="query()"
         [uiPlaceholder]="
           t('staff.search.scopedPlaceholder', {

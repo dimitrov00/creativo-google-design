@@ -49,7 +49,6 @@
                drawn and the lanes sit in their loading state. -->
           @if (store.ready()) {
           <ui-date-pill
-            uiAlignment="leading"
             [uiSelected]="store.dayKey()"
             [uiToday]="store.todayKey()"
             [uiLocale]="content.locale()"
@@ -94,7 +93,6 @@
                choice; both are in the DOM, one is hidden. -->
           <ui-segmented-control
             class="staff-view-segments"
-            uiControlSize="regular"
             [uiSegments]="viewSegments()"
             [uiSelectedId]="store.view()"
             [uiLabel]="t('staff.day.viewLabel')"

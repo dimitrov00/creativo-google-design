@@ -11,7 +11,9 @@
   listed under its table. Phase 4 (the label) is built as § 5.2 says, with
   the departures listed under its table. Phase 5 (the badge, the avatar,
   the progress view and the section header) is built as §§ 5.3 and 5.9–5.11
-  say, with the departures listed after § 5.11's table.
+  say, with the departures listed after § 5.11's table. Phase 6 (fields,
+  toggles, pickers, menus and the form) is built as §§ 5.4–5.7 say, with the
+  departures listed under § 5.7.
 - **Date:** 2026-12-15
 
 ## Summary
@@ -914,6 +916,67 @@ The menu is both an element (its trigger and surface) and a provider (§ 4).
 | `listRow`             | A picker-like row value                 | Its trigger is the row's trailing value                                                                          | `--sys-color-secondary-label`                        |
 | `menu` (nested)       | A submenu                               | A submenu row (`uiKeepsOpen` + chevron) instead of a second popover                                              | —                                                    |
 | any                   | Items take the menu's size; `menuOrder` | Items read the menu's `controlSize` (today `menu.css:310`), the surface is `material`                            | `--sys-material-fill`, `--sys-material-regular-blur` |
+
+As built in Phase 6, where it departs from §§ 5.4–5.7:
+
+- **Each element's table is its own file**: `text-field.context.ts`,
+  `search-field.context.ts`, `unit-field.context.ts`, `chip.context.ts`,
+  `segmented-control.context.ts`, `choice-menu.context.ts`,
+  `date-pill.context.ts`, `menu.context.ts`; the switch and the date row
+  hold only where they are not drawn (`SWITCH_INSTEAD`,
+  `DATE_ROW_INSTEAD`), as do the segmented control, the choice menu and the
+  date pill beside their looks. Each stamps `data-ui-context`.
+- **No knobs, and nothing in `theme-contexts.css`.** Every difference these
+  tables make is a value the element already draws by an attribute (its
+  style, size, tint, alignment, placement or fill); no context varies a
+  value a knob would carry. The form's plain text field is drawn in
+  `text-field.css` (`[data-text-field-style='plain']`).
+- **The text field's style is `uiTextFieldStyle`** (`automatic`,
+  `roundedBorder`, `plain`), after SwiftUI's `.textFieldStyle`. The phone
+  field's own search box pins `roundedBorder`, so a phone field in a form
+  keeps its country search bordered.
+- **`uiFill` is a search-field input**, stamped `data-fill`; the action
+  bars match `:is([uifill], [data-fill])`, so the floating bar's search
+  fills the room between with nothing written. The **top bar's material
+  frame is not built**: no top bar holds a search field, and the field's
+  frost comes from `--ui-control-backdrop`, which no top bar writes; it
+  draws `regular` there. In a menu it draws `regular`, with no backdrop to
+  reset.
+- **The value fields share one table**, `VALUE_FIELD_LOOKS` in
+  `unit-field.context.ts`, read by `ui-unit-field` and `ui-time-field`:
+  `small` in a row and a form, `regular` elsewhere, the environment's
+  `large` read as `regular` (they have two sizes). Their CSS draws no size
+  yet, so the row fields that now say `small` change no pixel. The other
+  typed fields (date, phone, code, amount, one-time code) take no table of
+  their own: their inner `uiTextField` reads where it stands.
+- **The chip's `uiTint`** is a `UiButtonTint`; the chip stamps `data-tint`
+  only for `accent`, which it draws when on. Its frost in a bar is the
+  bar's `--ui-control-backdrop`, as before.
+- **The segmented control in a top bar is `regular`**, and the one top bar
+  segmented control that was `small` (the client's appointments) pins
+  `small` until the owner moves it. An environment's `large` reads as
+  `regular`.
+- **The choice menu and the date pill** draw `trailing` (the pill also
+  `small`) in a row and a form, `leading` elsewhere; the choice menu hands
+  its menu the placement its own place gives. The date row's pill no
+  longer pins `small` and `trailing`: it reads the row.
+- **The menu opens above in a floating bar too**, which stands at the foot
+  as a bottom bar does; below in a top bar; `automatic` elsewhere. It does
+  not read the environment's `controlSize`: its `small` is the
+  fine-pointer density, written by hand. `uiMenuItem` has no table: it
+  stamps its context and takes its size from its menu (`menu.css`). In a
+  row the trigger is the caller's own control, which reads the row
+  (§ 5.1). **Nested menus are not built**: no product menu nests one, and
+  no lint asks for a submenu yet.
+- **The lint** (`creativo/contextual-defaults`, warning until Phase 8)
+  reports a `uiSwitch` or a picker in a menu, and a picker in a tab bar,
+  by the `*_INSTEAD` tables, with no fix; and an input that says what the
+  place already gives, with a fix. `contexts-census.mjs` counts the same
+  for every element, with each one's uses by context.
+- **`form[uiForm]` has a page of its own** (`/controls/form`), as every
+  new element must. The other elements' pages are written by hand, so they
+  show their contexts on the Contexts page's second matrix (§ 7.2); the
+  menu's generated page gains «In context».
 
 ### 5.8 List row (`ui-list-row`)
 

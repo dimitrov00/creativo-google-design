@@ -55,6 +55,11 @@ export const DOCS: ElementPageDocs = {
         'A sheet’s action bar floats over the body’s last rows, and the viewport knows nothing of it. A month opened from a pill low in the block sheet fitted "below" by the window’s measure and landed under «Запази», its last week showing through the material. On every measure the surface finds the docked bars of the sheet its trigger lives in (`ui-sheet-action-bar` while visible, or a page’s `ui-page-action-bar`) and raises the window’s floor to the highest one, so the room below is the room above the dock. A month that no longer fits there flips above its pill.',
     },
   ],
+  contexts: {
+    example: 'in-context',
+    about:
+      'With no `uiPlacement` written, the menu opens to the side its place gives it, read where its trigger stands: below a top bar, above a bar at the foot of the screen (a bottom bar, a floating bar), and everywhere else by the room it finds (`automatic`). Its rows stay regular; `uiControlSize="small"` makes them compact under a fine pointer. What opens in it stands in the menu: a toggle there is a checkmark item and a picker its options. An input written on the menu wins. The table is the menu’s own (`menu.context.ts`).',
+  },
   keyboard: {
     about:
       'The menu-button model of the ARIA Authoring Practices. Focus moves into the menu when it opens, with no visible ring for pointer users (items style `:focus-visible` only). While closed the surface is `visibility: hidden`, which keeps every item out of the tab order. A `dialog` surface keeps Escape and the focus return, and leaves the arrows and Tab to its content.',

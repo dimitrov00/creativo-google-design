@@ -34,6 +34,18 @@
     font: var(--sys-font-callout);
   }
 
+  /* The plain field (≙ `.textFieldStyle(.plain)`, a field in a grouped
+     form's row — text-field.context.ts): the words alone. No frame, no
+     fill and no inset of its own: the row draws the segment and its
+     margins. After the tier rules (same 0-2-0) so it wins their inset at
+     every size. */
+  .ui-text-field[data-text-field-style='plain'] {
+    padding-inline: 0;
+    border-color: transparent;
+    border-radius: 0;
+    background: transparent;
+  }
+
   /* iOS Safari zooms the whole page when a focused text control's COMPUTED
      font-size is under 16px (its legibility heuristic — the canonical fix
      is the size itself, never viewport maximum-scale, which Android honors
@@ -95,6 +107,19 @@
         var(--sys-color-destructive) var(--sys-focus-glow-alpha),
         transparent
       );
+  }
+
+  /* A plain field draws no frame for focus to light: the caret is the
+     focus, as in a grouped form's row, and an invalid one says so in its
+     caret (the row's footer words the reason). 0-3-0, after the bordered
+     field's focus and invalid rules. */
+  .ui-text-field[data-text-field-style='plain']:focus-visible,
+  .ui-text-field[data-text-field-style='plain'][data-invalid] {
+    border-color: transparent;
+    box-shadow: none;
+  }
+  .ui-text-field[data-text-field-style='plain'][data-invalid] {
+    caret-color: var(--sys-color-destructive);
   }
 
   .ui-text-field:disabled {

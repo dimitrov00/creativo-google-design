@@ -20,17 +20,25 @@ import {
 } from '@angular/core';
 import {
   createUiEnvironmentInjector,
+  injectUiEnvironment,
+  injectUiLooks,
   provideUiEnvironment,
   uiEnvironment,
+  uiLookAt,
   type UiEnvironmentSource,
 } from '@creativo/ui/environment';
 import {
+  MENU_LOOKS,
   UiListGroup,
   UiListRow,
   UiMenu,
   UiMenuAlignment,
   UiMenuItem,
 } from '@creativo/ui/patterns';
+import {
+  CHOICE_MENU_LOOKS,
+  resolveChoiceMenuLook,
+} from './choice-menu.context';
 import {
   UiForegroundStyleDirective,
   UiInteractiveDirective,
@@ -159,6 +167,14 @@ export class UiChoiceLeading {
  * in a row's leading slot, so it is handed the row's environment, as the
  * picker's own portrait and glyph there read it.
  *
+ * WHERE IT STANDS (docs/designs/contextual-styling.md § 5.6). An unset
+ * `uiAlignment` lines the menu up with the picker's trailing edge as a
+ * row's value (a list row, a form row) and with its leading edge elsewhere
+ * (`choice-menu.context.ts`); where the menu opens is the menu's own table,
+ * read where the picker stands (its own menu stands in the `menu` the
+ * picker provides, so the picker hands it the side). The host stamps
+ * `data-ui-context` and the resolved `data-alignment`.
+ *
  * `uiPresented` is a model: the consumer opens it from the trigger's click
  * and may close it when another popover opens; a pick closes it here.
  *
@@ -186,7 +202,8 @@ export class UiChoiceLeading {
   ],
   template: `
     <ui-menu
-      [uiAlignment]="uiAlignment()"
+      [uiAlignment]="look().alignment"
+      [uiPlacement]="placement()"
       [uiPresented]="uiPresented()"
       [uiLabel]="uiLabel()"
       (uiDismissed)="uiPresented.set(false)"
@@ -435,7 +452,10 @@ export class UiChoiceLeading {
   providers: [provideUiEnvironment(UiChoiceMenu)],
   host: {
     class: 'ui-choice-menu',
+    '[attr.data-ui-context]': 'standing().context',
     '[attr.data-ui-provides]': 'environment().context',
+    '[attr.data-alignment]': 'look().alignment',
+    '[attr.data-placement]': 'placement()',
   },
 })
 export class UiChoiceMenu implements UiEnvironmentSource {
@@ -443,7 +463,32 @@ export class UiChoiceMenu implements UiEnvironmentSource {
   readonly uiSelectedId = input<string | null>(null);
   /** The menu's accessible name — what the choice is OF. */
   readonly uiLabel = input('');
-  readonly uiAlignment = input<UiMenuAlignment>('leading');
+  /** Which edge of the picker the menu lines up with. Unset, where it
+   *  stands decides: `trailing` as a row's value, else `leading`. */
+  readonly uiAlignment = input<UiMenuAlignment | undefined>(undefined);
+
+  /** Where the picker itself stands (it provides `menu` to its content). */
+  protected readonly standing = injectUiEnvironment();
+  private readonly looks = injectUiLooks();
+
+  /** The look the picker draws (docs/designs/contextual-styling.md § 3.4). */
+  protected readonly look = computed(() =>
+    resolveChoiceMenuLook(
+      { alignment: this.uiAlignment() },
+      uiLookAt(
+        CHOICE_MENU_LOOKS,
+        this.looks().choiceMenu,
+        this.standing().context,
+      ),
+    ),
+  );
+
+  /** Where its menu opens: the menu's table, where the picker stands. */
+  protected readonly placement = computed(
+    () =>
+      uiLookAt(MENU_LOOKS, this.looks().menu, this.standing().context)
+        .placement,
+  );
 
   /** The options cut into sections at each change of `group`. */
   protected readonly sections = computed<readonly UiChoiceSection[]>(() => {

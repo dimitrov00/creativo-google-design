@@ -8,6 +8,7 @@ import {
   viewChild,
 } from '@angular/core';
 import type { LocalDate } from '@core/primitives';
+import { injectUiEnvironment } from '@creativo/ui/environment';
 import { UiListRow } from '@creativo/ui/patterns';
 import { UiDatePill } from '../date-pill/date-pill';
 
@@ -61,8 +62,6 @@ import { UiDatePill } from '../date-pill/date-pill';
       <span>{{ uiLabel() }}</span>
       <ui-date-pill
         uiTrailing
-        uiAlignment="trailing"
-        uiControlSize="small"
         [uiSelected]="uiSelected()"
         [uiPlaceholder]="uiPlaceholder()"
         [uiOpensOn]="uiOpensOn() ?? uiMin() ?? uiToday()"
@@ -86,9 +85,16 @@ import { UiDatePill } from '../date-pill/date-pill';
   changeDetection: ChangeDetectionStrategy.OnPush,
   // Unscoped like every control.
   encapsulation: ViewEncapsulation.None,
-  host: { class: 'ui-date-row' },
+  host: {
+    class: 'ui-date-row',
+    '[attr.data-ui-context]': 'environment().context',
+  },
 })
 export class UiDateRow {
+  /** Where the row stands (`date-row.context.ts`); its pill takes the
+   *  row's look from the row it stands in. */
+  protected readonly environment = injectUiEnvironment();
+
   /** What the date is: the row's label, and the month's name. */
   readonly uiLabel = input.required<string>();
   /** The day the row holds; `null` for a date not chosen yet. */

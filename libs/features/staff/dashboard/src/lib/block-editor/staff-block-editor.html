@@ -94,7 +94,6 @@
         {{ t('staff.block.repeatFrequency') }}
         <span uiTrailing>
           <ui-choice-menu
-            uiAlignment="trailing"
             [uiOptions]="frequencyOptions()"
             [uiSelectedId]="rule.recurrenceFrequency"
             [uiLabel]="t('staff.block.repeatFrequency')"
@@ -159,7 +158,6 @@
         {{ t('staff.block.repeatMonthDay') }}
         <span uiTrailing>
           <ui-choice-menu
-            uiAlignment="trailing"
             [uiOptions]="monthlyOptions()"
             [uiSelectedId]="monthlySelectedId()"
             [uiLabel]="t('staff.block.repeatMonthDay')"
@@ -201,7 +199,6 @@
         {{ t('staff.block.repeatEnd') }}
         <span uiTrailing>
           <ui-choice-menu
-            uiAlignment="trailing"
             [uiOptions]="endOptions()"
             [uiSelectedId]="endSelectedId()"
             [uiLabel]="t('staff.block.repeatEnd')"
@@ -229,8 +226,6 @@
         {{ t('staff.block.repeatEndDate') }}
         <span uiTrailing>
           <ui-date-pill
-            uiAlignment="trailing"
-            uiControlSize="small"
             [uiSelected]="until"
             [uiToday]="todayKey()"
             [uiLocale]="locale()"
@@ -369,7 +364,6 @@
            options that big? reuse how they are in the other barber select"). -->
       <li>
         <ui-choice-menu
-          uiAlignment="leading"
           [uiOptions]="chairChoices()"
           [uiLabel]="t('staff.block.addBarber')"
           [(uiPresented)]="chairMenu"
