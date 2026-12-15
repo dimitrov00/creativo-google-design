@@ -135,7 +135,8 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
     },
     {
       code: '<ui-card><ui-label uiIcon="action.add" uiLabelStyle="automatic">Добави</ui-label></ui-card>',
-      output: '<ui-card><ui-label uiIcon="action.add">Добави</ui-label></ui-card>',
+      output:
+        '<ui-card><ui-label uiIcon="action.add">Добави</ui-label></ui-card>',
       errors: [
         {
           messageId: 'redundantLabel',
