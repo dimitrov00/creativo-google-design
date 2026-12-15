@@ -159,7 +159,9 @@
 
       <sc-context-cell scContext="form" scContainer="form[uiForm]">
         <form uiForm class="contexts__form" (submit)="$event.preventDefault()">
-          <button uiButton type="button" scContextProbe>Добави</button>
+          <button uiButton type="button" scContextProbe>
+            <ui-label uiIcon="action.add">Добави</ui-label>
+          </button>
         </form>
         <p scNote class="contexts__note">
           A form's own action is a row, as a list's is:
