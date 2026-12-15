@@ -17,7 +17,7 @@ import {
   ShopZoneService,
 } from '@creativo/infrastructure/port-tokens';
 import { UiIcon } from '@creativo/ui/icons';
-import { UiDivider, UiGrid, UiStack } from '@creativo/ui/layout';
+import { UiDivider, UiFlow, UiGrid, UiStack } from '@creativo/ui/layout';
 import { UiFrameDirective, UiTextDirective } from '@creativo/ui/modifiers';
 import { LocaleThemeToggleComponent } from '../prefs/locale-theme-toggle';
 import { SiteSectionsService } from '../site-sections/site-sections.service';
@@ -78,6 +78,7 @@ export interface FooterFlagshipLocation {
     RouterLink,
     TranslocoDirective,
     UiDivider,
+    UiFlow,
     UiFrameDirective,
     UiGrid,
     UiIcon,

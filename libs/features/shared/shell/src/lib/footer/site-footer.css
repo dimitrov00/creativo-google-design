@@ -37,6 +37,14 @@
   gap: var(--sys-space-compact);
 }
 
+/* The legal bar's two links, side by side: a comfortable step apart, so
+   each small caption link keeps its own target. */
+.cr-footer__legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sys-space-comfortable);
+}
+
 /* Sitemap rows are plain text Links (SwiftUI parity), not buttons.
    Typography/ink come from the stamped uiText modifiers (subheadline +
    secondary); only link plumbing lives here. */

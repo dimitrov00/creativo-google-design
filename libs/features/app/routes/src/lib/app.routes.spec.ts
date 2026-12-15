@@ -1,6 +1,17 @@
+import {
+  type EnvironmentProviders,
+  Injectable,
+  type Provider,
+} from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
-import { BehaviorSubject } from 'rxjs';
+import { RouterTestingHarness } from '@angular/router/testing';
+import {
+  type Translation,
+  type TranslocoLoader,
+  provideTransloco,
+} from '@jsverse/transloco';
+import { BehaviorSubject, type Observable } from 'rxjs';
 import { type Principal, Role, StaffPermissions } from '@core/components';
 import type { User } from '@core/entities';
 import { RepositoryError } from '@core/errors';
@@ -42,28 +53,36 @@ type Stored = {
 function routerFor(principal: Principal, stored: Stored = {}): Router {
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
-    providers: [
-      provideRouter(appRoutes),
-      {
-        provide: AUTH_SESSION_PORTS,
-        useValue: memoryAuthSessionPorts({
-          principals$: new BehaviorSubject<Principal>(principal),
-        }),
-      },
-      { provide: TIMER_PORTS, useValue: immediateTimerPorts() },
-      {
-        provide: PROFILE_PORTS,
-        useValue: memoryProfilePorts(
-          new Map((stored.accounts ?? []).map((user) => [user.id, user])),
-        ),
-      },
-      {
-        provide: STAFF_PERMISSIONS_PORTS,
-        useValue: stored.permissions ?? memoryStaffPermissionsStreamPorts(),
-      },
-    ],
+    providers: providersFor(principal, stored),
   });
   return TestBed.inject(Router);
+}
+
+/** The route table and what its guards read, the session settled on `principal`. */
+function providersFor(
+  principal: Principal,
+  stored: Stored = {},
+): (Provider | EnvironmentProviders)[] {
+  return [
+    provideRouter(appRoutes),
+    {
+      provide: AUTH_SESSION_PORTS,
+      useValue: memoryAuthSessionPorts({
+        principals$: new BehaviorSubject<Principal>(principal),
+      }),
+    },
+    { provide: TIMER_PORTS, useValue: immediateTimerPorts() },
+    {
+      provide: PROFILE_PORTS,
+      useValue: memoryProfilePorts(
+        new Map((stored.accounts ?? []).map((user) => [user.id, user])),
+      ),
+    },
+    {
+      provide: STAFF_PERMISSIONS_PORTS,
+      useValue: stored.permissions ?? memoryStaffPermissionsStreamPorts(),
+    },
+  ];
 }
 
 /** Where `url` lands: the router's URL once the navigation and its redirects settle. */
@@ -418,6 +437,76 @@ describe('appRoutes — /staff/analytics', () => {
     expect(
       await landingOf(principalFixture.anonymous(), '/staff/analytics'),
     ).toBe('/auth?redirect=%2Fstaff%2Fanalytics');
+  });
+});
+
+/** Words are not under test here: every key reads as itself. */
+@Injectable()
+class NoWords implements TranslocoLoader {
+  getTranslation(): Observable<Translation> {
+    return of({});
+  }
+}
+
+/** The page `url` draws for `principal`, settled. */
+async function pageAt(principal: Principal, url: string): Promise<HTMLElement> {
+  TestBed.resetTestingModule();
+  TestBed.configureTestingModule({
+    providers: [
+      ...providersFor(principal),
+      ...provideTransloco({
+        config: {
+          availableLangs: ['bg', 'en'],
+          defaultLang: 'bg',
+          missingHandler: { logMissingKey: false },
+        },
+        loader: NoWords,
+      }),
+    ],
+  });
+  const harness = await RouterTestingHarness.create(url);
+  await harness.fixture.whenStable();
+  harness.detectChanges();
+  return harness.routeNativeElement as HTMLElement;
+}
+
+/*
+ * The catch-all used to redirect to `/` in silence: a mistyped link, and
+ * the sign-in screen's links to `/terms` and `/privacy` before those pages
+ * existed, opened the landing page as if nothing were wrong (2026-12-15).
+ */
+describe('appRoutes — /terms, /privacy and an address no route answers', () => {
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  test('the terms and the privacy policy are public: anyone opens them, signed in or not', async () => {
+    for (const principal of [principalFixture.anonymous(), BARBER]) {
+      expect(await landingOf(principal, '/terms')).toBe('/terms');
+      expect(await landingOf(principal, '/privacy')).toBe('/privacy');
+    }
+  }, 30_000);
+
+  test('an unknown address keeps its URL and draws the not-found page', async () => {
+    expect(await landingOf(principalFixture.anonymous(), '/no-such-page')).toBe(
+      '/no-such-page',
+    );
+    expect(await landingOf(principalFixture.client(), '/account/nope')).toBe(
+      '/account/nope',
+    );
+    const page = await pageAt(principalFixture.anonymous(), '/no-such-page');
+    expect(page.getAttribute('data-testid')).toBe('not-found-page');
+  });
+
+  test('its one link goes home: the landing page for a visitor, the person’s own home once signed in', async () => {
+    const homeOf = async (principal: Principal) =>
+      (await pageAt(principal, '/no-such-page'))
+        .querySelector('[data-testid="not-found-home"]')
+        ?.getAttribute('href');
+
+    expect(await homeOf(principalFixture.anonymous())).toBe('/');
+    expect(await homeOf(principalFixture.client())).toBe('/account');
+    expect(await homeOf(BARBER)).toBe('/staff/schedule');
   });
 });
 

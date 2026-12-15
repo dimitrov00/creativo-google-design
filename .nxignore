@@ -27,6 +27,7 @@ libs/features/marketing/careers/src/package.json
 libs/features/marketing/courses/src/package.json
 libs/features/marketing/events/src/package.json
 libs/features/marketing/landing/src/package.json
+libs/features/marketing/legal/src/package.json
 libs/features/shared/catalog/src/package.json
 libs/features/shared/shell/src/package.json
 libs/features/shared/visits/src/package.json

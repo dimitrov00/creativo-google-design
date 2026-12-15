@@ -269,6 +269,11 @@
       "body": "You don't have access to this page.",
       "home": "Go to the start"
     },
+    "notFound": {
+      "title": "This page doesn’t exist",
+      "body": "The address may be mistyped, or the page is no longer here.",
+      "home": "Go to the start"
+    },
     "readAs": {
       "actingAs": "Acting as {{name}}",
       "someone": "this account",
@@ -830,6 +835,11 @@
     },
     "footer": {
       "rights": "All rights reserved.",
+      "legal": {
+        "label": "Legal",
+        "terms": "Terms",
+        "privacy": "Privacy"
+      },
       "cols": {
         "explore": "Explore",
         "visit": "Visit",
@@ -1052,6 +1062,124 @@
       "finalEyebrow": "You know the direction",
       "finalTitle": "Leave the rest to us.",
       "finalCta": "Book your chair"
+    }
+  },
+  "legal": {
+    "draft": {
+      "title": "Draft — not in force yet",
+      "body": "This text is a draft for the owner and a lawyer to review. The details in square brackets are still to be filled in."
+    },
+    "terms": {
+      "title": "Terms of use",
+      "lede": "The rules for using the app and for booking at Creativo.",
+      "sections": {
+        "provider": {
+          "title": "Who we are",
+          "body": "The app is provided by **[COMPANY NAME]**, company ID (EIK) **[EIK]**, registered at **[ADDRESS]**, e-mail **[CONTACT E-MAIL]**, phone **[PHONE]** (“Creativo”, “we”).\n\nBy creating an account or booking, you accept these terms. If you don’t agree with them, don’t use the app."
+        },
+        "service": {
+          "title": "What the app offers",
+          "body": "With the app you can:\n\n- book or cancel a visit at our shops;\n- see your visits ahead and behind;\n- collect points and rewards in the loyalty programme;\n- get notices in the app, for example when a time from the waitlist frees up;\n- find out about our courses, events and open positions.\n\nThe app is free to use. You pay only for the services you receive at the shop, and you pay there."
+        },
+        "account": {
+          "title": "Your account and signing in",
+          "body": "- You sign in with your e-mail address and a one-time code we send you. Keep your e-mail safe: whoever has the code gets into your account.\n- The details in your account must be true, so we can reach you about your visit.\n- One account is for one person. You can book for a child or another person from your own account.\n- You can ask us to close your account at any time. How, you can read in the [Privacy Policy](/privacy).\n- We may restrict an account for a time, or close it, if it is misused — for example for repeated bookings that go unused."
+        },
+        "booking": {
+          "title": "Bookings",
+          "body": "- A visit is booked once the app confirms it. You will see it under “Visits”.\n- The price and length are those you see when you book. If you choose another service at the shop, the price follows that service.\n- You pay at the shop, **[payment methods]**. The app takes no payments.\n- If your barber can’t see you for a reason no one could foresee, we will tell you as early as we can and offer you another time."
+        },
+        "cancellation": {
+          "title": "Cancelling, running late and not coming",
+          "body": "- You can cancel a visit in the app up to **[PERIOD]** before it starts. After that, call the shop.\n- If you are more than **[MINUTES]** minutes late, we may have to shorten the service or move your visit.\n- Visits missed and late cancellations are recorded. After **[NUMBER]** missed visits we may restrict online booking for you for a time."
+        },
+        "loyalty": {
+          "title": "The loyalty programme",
+          "body": "- Your visits earn you points, stamps or a tier, by the rules you see in the app.\n- Rewards, coupons and gift vouchers have no cash value, are not paid out in money and are valid until the date shown on them.\n- Points can expire. When they do is shown in the app.\n- We may change the programme’s rules for the future. Rewards already earned stay valid until they expire."
+        },
+        "programs": {
+          "title": "Courses, events and careers",
+          "body": "The pages for courses, events and open positions are for information. Signing up for a course or an event, and applying for a job, go through the contacts given on each page, and may come with terms of their own."
+        },
+        "conduct": {
+          "title": "How to use the app",
+          "body": "Don’t use the app to:\n\n- make bookings you don’t mean to keep;\n- pretend to be someone else;\n- try to reach other people’s data or disturb how the app works."
+        },
+        "liability": {
+          "title": "Liability",
+          "body": "We work to keep the app running without breaks, but we can’t promise it: there will sometimes be maintenance or technical problems. We are not liable for harm from breaks we could not reasonably prevent. Nothing in these terms limits your statutory rights as a consumer."
+        },
+        "changes": {
+          "title": "Changes to these terms",
+          "body": "We may change these terms. We publish the new version on this page, and we tell you in the app ahead of any important change.\n\nLast changed: **[DATE]**."
+        },
+        "law": {
+          "title": "Governing law and disputes",
+          "body": "These terms are governed by Bulgarian law. If a dispute arises, we will first try to settle it together — write to us. If we can’t, you can turn to the Bulgarian Commission for Consumer Protection or the competent Bulgarian court."
+        },
+        "contact": {
+          "title": "Contact us",
+          "body": "**[COMPANY NAME]**, **[ADDRESS]**, e-mail **[CONTACT E-MAIL]**, phone **[PHONE]**.\n\nHow we keep your personal data is in the [Privacy Policy](/privacy)."
+        }
+      }
+    },
+    "privacy": {
+      "title": "Privacy Policy",
+      "lede": "What the app keeps about you, why, who sees it and for how long — and what your rights are.",
+      "sections": {
+        "controller": {
+          "title": "Who is responsible for your data",
+          "body": "The controller of your personal data is **[COMPANY NAME]**, company ID (EIK) **[EIK]**, registered at **[ADDRESS]** (“Creativo”, “we”). We run the shops and this app.\n\nFor anything about your personal data, write to us at **[CONTACT E-MAIL]**. **[Data protection officer, if one is appointed, and their contact details.]**"
+        },
+        "data": {
+          "title": "What we collect",
+          "body": "We collect what we need to book you in, look after you and keep the history of your visits.\n\n- **Your account:** first and last name, e-mail address, phone number and — if you choose to add them — your birthday and a profile photo.\n- **Visits:** when and with whom you are booked, the services, prices, tip, discounts and vouchers, whether you came, whether and why a visit was cancelled, and the note you leave when booking, if any.\n- **Visit notes and photos:** notes the team writes about your visits, and photos of your cut taken at the shop. Only staff see them.\n- **Loyalty:** points, stamps, visits in a row, tier, badges, coupons (the birthday one included), gift vouchers and invitations to friends.\n- **Summaries:** how many visits, missed visits and late cancellations, how often you come, your usual barber and services, and how much you have spent in all.\n- **Notices:** the messages in your in-app inbox and your requests on the waitlist.\n- **Technical data:** security and error records (for example an IP address and the kind of device) that our providers’ servers keep for a short time.\n\nWe collect no card details: the app takes no payments."
+        },
+        "sources": {
+          "title": "Where the data comes from",
+          "body": "- **From you** — when you create an account, book or change your details.\n- **From the team** — when someone at the shop books you in person or by phone, records your visit, writes a note or takes a photo.\n- **From another client** — when someone books a visit for you too, for example a parent for a child.\n- **From the app itself** — the summaries and loyalty points are worked out from your visits."
+        },
+        "purposes": {
+          "title": "What we use it for, and on what basis",
+          "body": "- **Booking and looking after you** — to keep your time, welcome you and keep the history of your visits. Basis: our contract (GDPR Art. 6(1)(b)).\n- **Signing in** — to send you a one-time code by e-mail and keep your account safe. Basis: our contract.\n- **The loyalty programme** — so you collect points and rewards, and a birthday gift if you added your birthday. Basis: our contract; the birthday is your choice.\n- **Visit notes and photos** — so your next barber knows what you liked. Basis: our legitimate interest in consistent service (Art. 6(1)(f)). **[For the lawyer: whether photos need consent.]**\n- **Accounting** — we keep the payment records the law requires. Basis: a legal obligation (Art. 6(1)(c)).\n- **Security** — to find misuse and errors. Basis: our legitimate interest.\n\nWe don’t use your data for advertising, we don’t sell it, and we make no automated decisions with legal effects on you. Your phone number is only for reaching you about your visits."
+        },
+        "access": {
+          "title": "Who sees your data",
+          "body": "- **You** — your account, your visits and your notices.\n- **The shop’s team** — the barbers, the front desk and the owner see what they need to look after you. The people who keep the courses, events and open positions see no client data. Only the owner sees how much you have spent in all.\n- **The app’s technical support** — at the shop’s request, may see the app as you see it: read-only, and for 15 minutes at most. Every such visit is recorded.\n\n**[For review: profile photos are kept at an address that opens without signing in, if it is known. Barbers’ photos are public by design.]**"
+        },
+        "processors": {
+          "title": "Providers who process data for us",
+          "body": "- **Google (Firebase and Google Cloud)** — hosting, the database, photo storage, sign-in and the server logic. The data is stored in the europe-west8 region (Milan, Italy).\n- **Postmark** — sends the e-mails with your sign-in codes. It receives your e-mail address and the code.\n- **OpenFreeMap** — draws the map of our shops. Your browser loads the map straight from this service and passes it your IP address.\n- **Google reCAPTCHA** — **[if it is switched on]** protects the app from automated misuse.\n\nThe “Directions” button opens Google Maps, and the Instagram links open Instagram. There, that service’s own rules apply.\n\nWhere a provider processes data outside the European Economic Area, the transfer rests on a European Commission adequacy decision or on standard contractual clauses. **[For the lawyer: to be confirmed for each provider.]**"
+        },
+        "retention": {
+          "title": "How long we keep it",
+          "body": "- **Your account and visit history** — while your account is active and **[PERIOD]** after your last visit, unless you ask us to erase them sooner.\n- **Data the law requires us to keep** (for example about payments) — for the period set by the Bulgarian Accountancy Act: **[PERIOD]**.\n- **Inbox notices** — 90 days.\n- **Waitlist requests** — up to 7 days after the last day they were for.\n- **Sign-in codes** — up to 24 hours after they expire.\n- **Records of support visits** — 30 days.\n- **Technical records** — up to 30 days **[to be confirmed]**.\n- **Backups** — up to 28 days **[to be confirmed]**. Erased data leaves them too, as the copies expire."
+        },
+        "rights": {
+          "title": "Your rights",
+          "body": "Under the General Data Protection Regulation (GDPR) you have the right:\n\n- to get a copy of your data — we send it as one file;\n- to correct data that is wrong — you can change most of it yourself under “Profile”;\n- to ask us to erase your data;\n- to restrict its processing, or to object to it where it rests on our legitimate interest;\n- to get your data in a machine-readable format, to take it elsewhere;\n- to withdraw consent where processing rests on consent, without affecting what was done before.\n\nTo use your rights, write to us at **[CONTACT E-MAIL]** or tell us at the shop. We answer within one month.\n\n**When you are erased** your name, phone, e-mail, birthday and photo are removed, the notes and photos from your visits are deleted, and your sign-in account is closed. Your visits, payments, summaries and points stay, but no longer tied to a name, phone or e-mail.\n\nIf you think we are breaching your rights, you can complain to the Bulgarian Commission for Personal Data Protection ([www.cpdp.bg](https://www.cpdp.bg))."
+        },
+        "children": {
+          "title": "Children",
+          "body": "You can have an account in the app from the age of **[16]**. A parent or guardian books a younger child’s visit from their own account."
+        },
+        "storage": {
+          "title": "Cookies and data in your browser",
+          "body": "We use no advertising or analytics cookies, and we don’t follow what you do on other sites. The app keeps in your browser only what it cannot work without:\n\n- your sign-in, for up to 30 days;\n- the language, theme and density you chose;\n- an unfinished booking, while its tab is open;\n- for staff — the schedule’s view and filters, and recent searches.\n\nThis data stays on your device. It is strictly necessary for the service you asked for, so we don’t ask for separate consent to it."
+        },
+        "security": {
+          "title": "Security",
+          "body": "Data travels encrypted and is kept on Google’s infrastructure in the European Union. What each member of staff sees depends on their role, and the access rules are checked on the server, not only in the app. A sign-in code is valid for 5 minutes. If we learn of a breach that puts your rights at risk, we will tell the Commission for Personal Data Protection and you, as the law requires."
+        },
+        "changes": {
+          "title": "Changes to this policy",
+          "body": "When we change this policy, we publish the new version on this page, and we tell you in the app about any important change.\n\nLast changed: **[DATE]**."
+        },
+        "contact": {
+          "title": "Contact us",
+          "body": "**[COMPANY NAME]**, **[ADDRESS]**, e-mail **[CONTACT E-MAIL]**, phone **[PHONE]**.\n\nThe rules for using the app are in the [Terms of use](/terms)."
+        }
+      }
     }
   },
   "appointments": {

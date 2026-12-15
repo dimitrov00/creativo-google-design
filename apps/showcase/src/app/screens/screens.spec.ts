@@ -27,7 +27,7 @@ import { DataState, FrameSettings, type Persona } from './world/frame-settings';
  * route, open for every person it lists, and stand in the catalogue.
  */
 
-/** The app's routes that load a page: not a redirect, not the `**` catch-all, not the `admin` door. */
+/** The app's routes that load a page: not a redirect, not the `admin` door. The `**` catch-all is one: the not-found page. */
 const PAGE_ROUTES: readonly Route[] = appRoutes.filter(
   (route) => route.loadComponent !== undefined || route.component !== undefined,
 );
@@ -35,8 +35,17 @@ const PAGE_ROUTES: readonly Route[] = appRoutes.filter(
 const pathsOf = (routes: readonly Route[]) =>
   routes.map((route) => route.path ?? '');
 
-/** Whether `url` is an address of the route `path` (`staff/analytics/:card`). */
+/**
+ * Whether `url` is an address of the route `path` (`staff/analytics/:card`).
+ * The catch-all `**` owns only an address no other page route answers, so
+ * its sample cannot quietly be a real page's.
+ */
 function opens(path: string, url: string): boolean {
+  if (path === '**') {
+    return PAGE_ROUTES.every(
+      (route) => route.path === '**' || !opens(route.path ?? '', url),
+    );
+  }
   const wanted = path === '' ? [] : path.split('/');
   const given = url.split('?')[0]?.split('/').filter(Boolean) ?? [];
   return (

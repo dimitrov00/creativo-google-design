@@ -36,7 +36,7 @@ const Exit = {
   Flow: 'FLOW',
   /** A redirect: never drawn, so it has no chrome of its own. */
   Redirect: 'REDIRECT',
-  /** `/forbidden`: one link home. */
+  /** `/forbidden`, and the page an unknown address opens: one link home. */
   Home: 'HOME',
 } as const;
 type Exit = (typeof Exit)[keyof typeof Exit];
@@ -58,6 +58,8 @@ const ROUTES: Readonly<Record<string, { exit: Exit; visit: string | null }>> = {
   careers: { exit: Exit.Menu, visit: null },
   courses: { exit: Exit.Menu, visit: null },
   events: { exit: Exit.Menu, visit: null },
+  terms: { exit: Exit.Menu, visit: '/terms' },
+  privacy: { exit: Exit.Menu, visit: '/privacy' },
   account: { exit: Exit.Tab, visit: '/account' },
   'account/appointments': { exit: Exit.Tab, visit: '/account/appointments' },
   'account/notifications': {
@@ -90,7 +92,7 @@ const ROUTES: Readonly<Record<string, { exit: Exit; visit: string | null }>> = {
   'admin/loyalty/rhythm': { exit: Exit.Back, visit: '/admin/loyalty/rhythm' },
   support: { exit: Exit.Menu, visit: null },
   forbidden: { exit: Exit.Home, visit: null },
-  '**': { exit: Exit.Redirect, visit: null },
+  '**': { exit: Exit.Home, visit: null },
 };
 
 /** The paths `app.routes.ts` declares, read off its source. */
@@ -324,6 +326,38 @@ test.describe('no page is a dead end', () => {
       await expect(menu).toHaveCount(0);
       await expect(page).toHaveURL(/\/staff\/schedule/);
     });
+  });
+
+  test('an address no route answers says so where it was typed, and its one link goes home', async ({
+    page,
+  }) => {
+    // A visitor: home is the landing page.
+    await page.goto('/no-such-page');
+    await expect(page.getByTestId('not-found-page')).toBeVisible();
+    await expect(page).toHaveURL(/\/no-such-page$/);
+    await page.getByTestId('not-found-home').click();
+    await expect(page).toHaveURL((url) => url.pathname === '/');
+
+    // Signed in, as the installed app opens it: home is the person's own.
+    await signInAsOwner(page);
+    await page.goto('/staff/no-such-page');
+    await expect(page.getByTestId('not-found-page')).toBeVisible();
+    await page.getByTestId('not-found-home').click();
+    await expect(page).toHaveURL(/\/staff\/schedule/);
+  });
+
+  test('the sign-in screen’s Terms and Privacy open their own pages', async ({
+    page,
+  }) => {
+    await page.goto('/auth');
+    await page.getByTestId('auth-terms-link').click();
+    await expect(page).toHaveURL(/\/terms$/);
+    await expect(page.getByTestId('terms-page')).toBeVisible();
+
+    await page.goto('/auth');
+    await page.getByTestId('auth-privacy-link').click();
+    await expect(page).toHaveURL(/\/privacy$/);
+    await expect(page.getByTestId('privacy-page')).toBeVisible();
   });
 
   test('/forbidden ends in one link home, which the installed app follows to the account', async ({

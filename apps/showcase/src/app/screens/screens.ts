@@ -59,14 +59,17 @@ export const SCREEN_AREAS: readonly ScreenAreaInfo[] = [
   {
     area: ScreenArea.Support,
     title: 'Support',
-    lede: 'The vendor’s support, and the page a refusal ends on.',
+    lede: 'The vendor’s support, and the pages a refused or unknown address ends on.',
   },
 ];
 
 export type Screen = {
   /** The screen's own address in the showcase: `/screens/<slug>`. */
   readonly slug: string;
-  /** The route's `path` in the app's table, as written there (`staff/analytics/:card`). */
+  /**
+   * The route's `path` in the app's table, as written there
+   * (`staff/analytics/:card`; `**` for the page any other address opens).
+   */
   readonly route: string;
   /** The app address the phone opens: the route with its parameters filled in. */
   readonly url: string;
@@ -144,6 +147,26 @@ export const SCREENS: readonly Screen[] = [
     summary: 'What is on at the shop.',
     personas: [Persona.Visitor, Persona.Client],
     data: READS,
+  },
+  {
+    slug: 'terms',
+    route: 'terms',
+    url: '/terms',
+    name: 'Terms',
+    area: ScreenArea.Public,
+    summary: 'The terms the sign-in screen asks to accept — a draft for now.',
+    personas: [Persona.Visitor, Persona.Client],
+    data: STILL,
+  },
+  {
+    slug: 'privacy',
+    route: 'privacy',
+    url: '/privacy',
+    name: 'Privacy',
+    area: ScreenArea.Public,
+    summary: 'What the app keeps about a person, and their rights — a draft.',
+    personas: [Persona.Visitor, Persona.Client],
+    data: STILL,
   },
   {
     slug: 'sign-in',
@@ -336,6 +359,16 @@ export const SCREENS: readonly Screen[] = [
     area: ScreenArea.Support,
     summary: 'Where a refused address ends.',
     personas: [Persona.Client, Persona.Barber],
+    data: STILL,
+  },
+  {
+    slug: 'not-found',
+    route: '**',
+    url: '/no-such-page',
+    name: 'Not found',
+    area: ScreenArea.Support,
+    summary: 'Where an address no route answers ends — here a mistyped one.',
+    personas: [Persona.Visitor, Persona.Client],
     data: STILL,
   },
 ];

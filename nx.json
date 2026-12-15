@@ -66,6 +66,7 @@
         "libs/features/marketing/courses/**/*",
         "libs/features/marketing/events/**/*",
         "libs/features/marketing/landing/**/*",
+        "libs/features/marketing/legal/**/*",
         "libs/features/shared/catalog/**/*",
         "libs/features/shared/shell/**/*",
         "libs/features/shared/visits/**/*",
