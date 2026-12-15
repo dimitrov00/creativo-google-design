@@ -3,6 +3,12 @@ import {
   Component,
   ViewEncapsulation,
 } from '@angular/core';
+import {
+  injectUiEnvironment,
+  provideUiEnvironment,
+  uiEnvironment,
+  type UiEnvironmentSource,
+} from '@creativo/ui/environment';
 
 /**
  * List group — the segmented grouped list (M3-expressive "list group",
@@ -59,8 +65,28 @@ import {
   // Unscoped like every pattern: bare `.ui-*` selectors are the styling
   // contract and must reach projected children (see list-row.ts).
   encapsulation: ViewEncapsulation.None,
+  providers: [provideUiEnvironment(UiListGroup)],
   host: {
     class: 'ui-list-group',
+    '[attr.data-ui-provides]': 'environment().context',
   },
 })
-export class UiListGroup {}
+export class UiListGroup implements UiEnvironmentSource {
+  /** Where the group itself stands. */
+  private readonly standsIn = injectUiEnvironment();
+
+  /**
+   * What the group gives its rows (stamped as `data-ui-provides`): the list,
+   * its rows on the surface they paint. In a menu the rows are translucent
+   * segments over the menu's material (list-group.css), so there the
+   * material stays what is behind them.
+   */
+  readonly environment = uiEnvironment(() => {
+    const inMenu = this.standsIn().context === 'menu';
+    return {
+      context: 'list',
+      backdrop: inMenu ? undefined : 'surface',
+      backgroundProminence: inMenu ? undefined : 'standard',
+    };
+  });
+}

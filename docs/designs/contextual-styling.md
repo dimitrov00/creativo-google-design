@@ -4,7 +4,10 @@
 - **Status:** Ruled by the owner on 2026-12-15, who took every
   recommendation in § 8. The decision record is
   [2026-12-15-contextual-styling](../architecture/decisions/2026-12-15-contextual-styling.md).
-  Phase 0 (§ 6) is this document and that record; Phase 1 is next.
+  Phase 0 (§ 6) is this document and that record. Phase 1 (the
+  environment and the one button) landed in #219; Phase 2 (the containers
+  provide) is built as § 4 says, with the departures listed under its
+  table.
 - **Date:** 2026-12-15
 
 ## Summary
@@ -617,6 +620,33 @@ declares» is what stays on the element because it is meaning, not look.
 | `ui-notice`                                                   | `notice`        | inherited                                                                   | —                                                  | —                                                               | The one action                                                                                        | — (an app pattern)                                                       |
 | `ui-media-card`, and `[uiBackdrop="media"]` on any element    | — (unchanged)   | **`media`**                                                                 | —                                                  | the on-media inks                                               | That the ground is a photograph or video                                                              | Liquid Glass adapting to what is under it; `.environment(\.colorScheme)` |
 | `ui-modal-sheet`, `ui-detail-sheet` (their body)              | `content`       | `surface`                                                                   | —                                                  | —                                                               | —                                                                                                     | A sheet sets `headerProminence` for its sections                         |
+
+As built in Phase 2, where it departs from the table:
+
+- **A container that paints its own fill resets the prominence** to
+  `backgroundProminence: standard` (the toolbar unless hidden, the sheet
+  header, the list, the sheets' bodies, the menu, the alert, the tab bar),
+  so a sheet or a menu declared inside a chosen row does not stand its
+  content on the row's raised fill.
+- **The toolbar writes no `--ui-control-backdrop`.** No bar writes it
+  today; adding it when sticky would change pixels, which Phase 2 may not.
+- **The sheet header is `material` once landed in a sheet only.** On a page
+  the landed chrome is the page's own ground (the fade), so it stays
+  `surface`; the page form writes the frosted `--ui-control-backdrop`
+  instead, as `sheet-header.css` did.
+- **A list in a menu keeps the menu's `material`.** Its rows are
+  translucent segments over the menu, not a surface of their own.
+- **`ui-choice-menu` provides `menu` on its own host,** because the
+  consumer's trigger and extra content are projected through it;
+  `ui-date-pill` does not, because its trigger sits in its own template,
+  under its internal `ui-menu`, which provides.
+- **Two slot markers carry § 3.5's projection case:** `UiSheetLeading`
+  (`[sheet-leading]`, the header's `topBar`) and `UiDetailSheetActions`
+  (`[sheet-actions]`, the docked bar's `floatingBar`). A consumer imports
+  the marker beside the sheet. `[sheet-title]` and `[sheet-accessory]` are
+  not re-contexted yet.
+- **`[data-popover-surface]` keeps its `--ui-control-backdrop: none`** for
+  the search field's suggestions, which are not a `ui-menu`.
 
 Notes:
 

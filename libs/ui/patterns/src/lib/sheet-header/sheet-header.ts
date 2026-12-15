@@ -11,7 +11,16 @@ import {
   input,
   signal,
 } from '@angular/core';
+import {
+  provideUiEnvironment,
+  uiEnvironment,
+  type UiEnvironmentSource,
+} from '@creativo/ui/environment';
 import { nearestScroller } from '@creativo/ui/layout';
+import {
+  UI_CONTROL_BACKDROP_FROSTED,
+  uiControlBackdrop,
+} from '../floating-chrome/control-backdrop';
 
 /**
  * DOM form of the large-title sentinel marker (the HTML parser lowercases
@@ -84,6 +93,14 @@ const LARGE_TITLE_SELECTOR = '[uisheetlargetitle]';
  * page painted a sheet's bar — grabber shown, compact title in — for a
  * frame or two. `uiPage` stamps `data-page` on the first render.
  *
+ * WHERE ITS CONTENT STANDS (docs/designs/contextual-styling.md § 4): the
+ * header gives what is projected into its slots `topBar`, on the sheet's
+ * surface at rest and on its material once the bar has landed. On a page the
+ * landed chrome is the page's own ground (the fade), so the surface stays;
+ * the page scrolls under the bar instead, so the header writes the frosted
+ * `--ui-control-backdrop` for its controls (modifiers.css, «Floating
+ * chrome») from the same signal it stamps as `data-ui-provides`.
+ *
  * @uiPurpose The top bar of a sheet or a page: the grabber, a compact
  *   title that lands when the large title scrolls under it, and trailing
  *   actions.
@@ -111,13 +128,16 @@ const LARGE_TITLE_SELECTOR = '[uisheetlargetitle]';
   // own HOST element under emulated encapsulation (see avatar.ts) — and
   // global `.ui-*` classes are this system's actual styling contract (§3.1).
   encapsulation: ViewEncapsulation.None,
+  providers: [provideUiEnvironment(UiSheetHeader)],
   host: {
     class: 'ui-sheet-header',
+    '[attr.data-ui-provides]': 'environment().context',
+    '[style.--ui-control-backdrop]': 'controlBackdrop()',
     '[attr.data-collapsed]': "collapsed() ? '' : null",
     '[attr.data-page]': "onPage() ? '' : null",
   },
 })
-export class UiSheetHeader {
+export class UiSheetHeader implements UiEnvironmentSource {
   /**
    * Owner-driven collapse override. Leave unset (`undefined`) to use the
    * built-in sentinel observation; pass a boolean to drive the collapsed
@@ -142,6 +162,21 @@ export class UiSheetHeader {
   );
   protected readonly collapsed = computed(
     () => this.uiCollapsed() ?? this.observedCollapsed(),
+  );
+
+  /** What the bar gives its slots: the top bar, on its surface at rest and
+   *  on its material once landed in a sheet. */
+  readonly environment = uiEnvironment(() => ({
+    context: 'topBar',
+    backdrop: this.collapsed() && !this.onPage() ? 'material' : 'surface',
+    backgroundProminence: 'standard',
+  }));
+
+  /** The CSS channel, from the same signal: a page scrolls under its header. */
+  protected readonly controlBackdrop = computed(() =>
+    this.onPage()
+      ? UI_CONTROL_BACKDROP_FROSTED
+      : uiControlBackdrop(this.environment()),
   );
 
   private scroller: HTMLElement | null = null;

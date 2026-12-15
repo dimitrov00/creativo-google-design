@@ -10,6 +10,11 @@ import {
   input,
   isDevMode,
 } from '@angular/core';
+import {
+  provideUiEnvironment,
+  uiEnvironment,
+  type UiEnvironmentSource,
+} from '@creativo/ui/environment';
 import { UiIcon, type UiIconName } from '@creativo/ui/icons';
 
 export type UiSectionHeaderAlign = 'leading' | 'center';
@@ -110,8 +115,10 @@ export type UiSectionHeaderEyebrowTone = 'accent' | 'secondary';
   // own HOST element under emulated encapsulation (see avatar.ts) — and
   // global `.ui-*` classes are this system's actual styling contract (§3.1).
   encapsulation: ViewEncapsulation.None,
+  providers: [provideUiEnvironment(UiSectionHeader)],
   host: {
     class: 'ui-section-header',
+    '[attr.data-ui-provides]': 'environment().context',
     '[attr.data-alignment]': 'uiAlignment()',
     '[attr.data-on-media]': "uiOnMedia() ? '' : null",
     '[attr.data-eyebrow-tone]': 'uiEyebrowTone()',
@@ -119,7 +126,7 @@ export type UiSectionHeaderEyebrowTone = 'accent' | 'secondary';
     '[attr.data-pinned]': "pinned() ? '' : null",
   },
 })
-export class UiSectionHeader {
+export class UiSectionHeader implements UiEnvironmentSource {
   readonly uiAlignment = input<UiSectionHeaderAlign>('leading');
   readonly uiOnMedia = input(false);
   readonly uiEyebrowTone = input<UiSectionHeaderEyebrowTone>('accent');
@@ -139,6 +146,10 @@ export class UiSectionHeader {
   protected readonly pinned = computed(
     () => this.uiHeaderProminence() === 'standard' && this.uiPinned(),
   );
+
+  /** What the heading gives its action and its detail (stamped as
+   *  `data-ui-provides`); what is behind them is inherited. */
+  readonly environment = uiEnvironment(() => ({ context: 'sectionHeader' }));
 
   constructor() {
     if (isDevMode()) {

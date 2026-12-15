@@ -64,6 +64,7 @@ import {
   UiDateFieldParts,
   UiPhoneField,
   UiTextField,
+  UiDetailSheetActions,
 } from '@creativo/ui/controls';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiGrid, UiSpacer, UiStack, UiToolbar } from '@creativo/ui/layout';
@@ -141,6 +142,7 @@ const ONBOARDING_STEP_WORDS = {
     TranslocoDirective,
     ServiceCardComponent,
     ServiceDetailSheetComponent,
+    UiDetailSheetActions,
     UiAvatar,
     UiButton,
     UiRewardMoment,

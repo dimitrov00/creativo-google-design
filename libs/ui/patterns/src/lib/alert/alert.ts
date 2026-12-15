@@ -16,6 +16,11 @@ import {
   viewChild,
 } from '@angular/core';
 import {
+  provideUiEnvironment,
+  uiEnvironment,
+  type UiEnvironmentSource,
+} from '@creativo/ui/environment';
+import {
   UiInteractiveDirective,
   UiMaterialDirective,
 } from '@creativo/ui/modifiers';
@@ -146,12 +151,14 @@ let sequence = 0;
   // Unscoped on purpose, like every DS pattern: the stylesheet is
   // `.ui-alert`-prefixed and reaches the native dialog and its backdrop.
   encapsulation: ViewEncapsulation.None,
+  providers: [provideUiEnvironment(UiAlert)],
   host: {
     class: 'ui-alert',
+    '[attr.data-ui-provides]': 'environment().context',
     '[attr.data-presented]': "uiPresented() ? '' : null",
   },
 })
-export class UiAlert {
+export class UiAlert implements UiEnvironmentSource {
   readonly uiPresented = input(false);
   /** The question, in a few words. */
   readonly uiTitle = input.required<string>();
@@ -163,6 +170,15 @@ export class UiAlert {
   readonly uiPicked = output<string>();
   /** Escape or the scrim — the `cancel` answer without a press. */
   readonly uiDismissed = output<void>();
+
+  /** What the alert gives its answers (stamped as `data-ui-provides`): the
+   *  alert, on its thick material. It resets the styles a caller set above
+   *  it (`UI_CONTEXT_RESETS_STYLES`). */
+  readonly environment = uiEnvironment(() => ({
+    context: 'alert',
+    backdrop: 'material',
+    backgroundProminence: 'standard',
+  }));
 
   readonly titleId = `ui-alert-title-${++sequence}`;
   readonly messageId = `ui-alert-message-${sequence}`;

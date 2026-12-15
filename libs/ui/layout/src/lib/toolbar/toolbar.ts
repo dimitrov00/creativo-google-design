@@ -5,6 +5,11 @@ import {
   booleanAttribute,
   input,
 } from '@angular/core';
+import {
+  provideUiEnvironment,
+  uiEnvironment,
+  type UiEnvironmentSource,
+} from '@creativo/ui/environment';
 
 /** SwiftUI parity: `ToolbarItemPlacement` top bar vs `.bottomBar`. */
 export type UiToolbarPlacement = 'top' | 'bottom';
@@ -25,6 +30,14 @@ export type UiToolbarBackground = 'automatic' | 'hidden' | 'scrim';
 /**
  * Horizontal bar — app header / action bar (top), or a bottom action bar.
  *
+ * It says where its content stands (≙ SwiftUI's toolbar placement): a top
+ * bar gives its items `topBar`, a bottom one `bottomBar`, and both stand
+ * them on the bar's surface — except a `hidden` bar, which adds nothing, so
+ * what is behind its items is what is behind the page. It stamps that
+ * context as `data-ui-provides`. A transparent bar over media writes no
+ * `--ui-control-backdrop` (today's look; docs/designs/contextual-styling.md
+ * § 4).
+ *
  * @uiPurpose A horizontal bar for a page header or a bottom action bar that
  *   holds its title and actions.
  * @uiSwiftUI `.toolbar` with `ToolbarItem`
@@ -41,15 +54,28 @@ export type UiToolbarBackground = 'automatic' | 'hidden' | 'scrim';
   // own HOST element under emulated encapsulation (see avatar.ts) — and
   // global `.ui-*` classes are this system's actual styling contract (§3.1).
   encapsulation: ViewEncapsulation.None,
+  providers: [provideUiEnvironment(UiToolbar)],
   host: {
     class: 'ui-toolbar',
+    '[attr.data-ui-provides]': 'environment().context',
     '[attr.data-sticky]': "uiSticky() ? '' : null",
     '[attr.data-placement]': 'uiPlacement()',
     '[attr.data-toolbar-background]': 'uiToolbarBackground()',
   },
 })
-export class UiToolbar {
+export class UiToolbar implements UiEnvironmentSource {
   readonly uiSticky = input(false, { transform: booleanAttribute });
   readonly uiPlacement = input<UiToolbarPlacement>('top');
   readonly uiToolbarBackground = input<UiToolbarBackground>('automatic');
+
+  /** What the bar gives its items: where they stand and what is behind
+   *  them, the bar's own fill (not raised) unless its background is hidden. */
+  readonly environment = uiEnvironment(() => {
+    const paints = this.uiToolbarBackground() !== 'hidden';
+    return {
+      context: this.uiPlacement() === 'bottom' ? 'bottomBar' : 'topBar',
+      backdrop: paints ? 'surface' : undefined,
+      backgroundProminence: paints ? 'standard' : undefined,
+    };
+  });
 }

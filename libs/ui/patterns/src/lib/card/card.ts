@@ -4,6 +4,11 @@ import {
   ViewEncapsulation,
   input,
 } from '@angular/core';
+import {
+  provideUiEnvironment,
+  uiEnvironment,
+  type UiEnvironmentSource,
+} from '@creativo/ui/environment';
 
 export type UiCardPadding =
   | 'none'
@@ -69,15 +74,28 @@ export type UiCardTone = 'plain' | 'accent' | 'muted' | 'elevated';
   // own HOST element under emulated encapsulation (see avatar.ts) — and
   // global `.ui-*` classes are this system's actual styling contract (§3.1).
   encapsulation: ViewEncapsulation.None,
+  providers: [provideUiEnvironment(UiCard)],
   host: {
     class: 'ui-card',
+    '[attr.data-ui-provides]': 'environment().context',
     '[attr.data-padding]': 'uiPadding()',
     '[attr.data-tone]': 'uiTone()',
     '[attr.data-interactive]': "uiInteractive() ? '' : null",
   },
 })
-export class UiCard {
+export class UiCard implements UiEnvironmentSource {
   readonly uiPadding = input<UiCardPadding>('comfortable');
   readonly uiTone = input<UiCardTone>('plain');
   readonly uiInteractive = input(false);
+
+  /**
+   * What the card gives its content (stamped as `data-ui-provides`): the
+   * card, on its own surface, raised (≙ `backgroundProminence = .increased`)
+   * on the accent tint it paints.
+   */
+  readonly environment = uiEnvironment(() => ({
+    context: 'card',
+    backdrop: 'surface',
+    backgroundProminence: this.uiTone() === 'accent' ? 'increased' : 'standard',
+  }));
 }

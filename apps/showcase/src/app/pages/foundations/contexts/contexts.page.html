@@ -1,0 +1,273 @@
+<sc-page
+  scTitle="Contexts"
+  scAbstract="How an element takes its look from where it stands."
+>
+  @if (mark; as name) {
+  <div scHero class="contexts__hero sc-plate" aria-hidden="true">
+    <ui-icon [uiName]="name" class="contexts__mark" />
+  </div>
+  }
+
+  <ng-container scLede>
+    A design-system container says where its content stands. A toolbar gives the
+    controls in it the top bar, a card gives its content the card, and a menu
+    gives its surface the menu. It hands this down through Angular's injector,
+    the way SwiftUI hands its environment down the view tree. An element reads
+    the nearest container with
+    <code>injectUiEnvironment()</code>, and with no container above it, on a
+    page or in a sheet's scrolling body, it stands in <code>content</code>.
+    Elements will take their look from it, so the same markup draws the look
+    each place asks for without an input written there. Today every container
+    says where its content stands and no element reads it yet: the button below
+    looks the same in every cell.
+  </ng-container>
+
+  <sc-section scTitle="One element, every place">
+    <ng-container scAbout>
+      Every cell holds this one piece of markup inside a real container, named
+      over the cell. Under each cell is what the button reads at run time: the
+      context, from the injector, then the look it stamps on itself
+      (<code>data-button-style</code>, <code>data-tint</code>,
+      <code>data-control-size</code>).
+    </ng-container>
+    <sc-code [scCode]="markup()" />
+
+    <div class="contexts__matrix">
+      <sc-context-cell scContext="content">
+        <button uiButton scContextProbe>Добави</button>
+        <p scNote class="contexts__note">
+          No container: a page, or a sheet's scrolling body.
+        </p>
+      </sc-context-cell>
+
+      <sc-context-cell
+        scContext="topBar"
+        scContainer="ui-toolbar"
+        scStage="top"
+      >
+        <ui-toolbar>
+          <button uiButton scContextProbe>Добави</button>
+        </ui-toolbar>
+      </sc-context-cell>
+
+      <sc-context-cell
+        scContext="topBar"
+        scName="Sheet header"
+        scContainer="ui-sheet-header [uiTrailing]"
+        scStage="scroll"
+      >
+        <ui-sheet-header>
+          <button uiButton uiTrailing scContextProbe>Добави</button>
+        </ui-sheet-header>
+        <p scNote class="contexts__note">
+          In a box that scrolls, as a sheet's body does.
+        </p>
+      </sc-context-cell>
+
+      <sc-context-cell
+        scContext="bottomBar"
+        scContainer='ui-toolbar uiPlacement="bottom"'
+        scStage="bottom"
+      >
+        <ui-toolbar uiPlacement="bottom">
+          <button uiButton scContextProbe>Добави</button>
+        </ui-toolbar>
+      </sc-context-cell>
+
+      <sc-context-cell
+        scContext="floatingBar"
+        scContainer="ui-page-action-bar"
+        scStage="pane"
+      >
+        <ui-page-action-bar uiAnchor="pane">
+          <button uiButton scContextProbe>Добави</button>
+        </ui-page-action-bar>
+        <p scNote class="contexts__note">
+          <code>uiAnchor="pane"</code> pins the bar to this box. On a page it
+          sticks to the bottom edge.
+        </p>
+      </sc-context-cell>
+
+      <sc-context-cell
+        scContext="sectionHeader"
+        scContainer="ui-section-header [uiSectionAction]"
+        scStage="fill"
+      >
+        <ui-section-header uiHeaderProminence="increased">
+          <h3 uiTitle>Услуги</h3>
+          <button uiButton uiSectionAction scContextProbe>Добави</button>
+        </ui-section-header>
+      </sc-context-cell>
+
+      <sc-context-cell scContext="card" scContainer="ui-card" scStage="fill">
+        <ui-card>
+          <button uiButton scContextProbe>Добави</button>
+        </ui-card>
+      </sc-context-cell>
+
+      <sc-context-cell
+        scContext="list"
+        scContainer="ui-list-group"
+        scStage="fill"
+      >
+        <ui-list-group>
+          <button uiListRow [uiInteractive]="true" scContextProbe>
+            Добави услуга
+          </button>
+        </ui-list-group>
+        <p scNote class="contexts__note">
+          A button is not a row: the row form is
+          <code>button[uiListRow]</code>.
+        </p>
+      </sc-context-cell>
+
+      <sc-context-cell
+        scContext="listRow"
+        scContainer="ui-list-row [uiTrailing]"
+        scStage="fill"
+      >
+        <ui-list-group>
+          <ui-list-row>
+            Брада
+            <button uiButton uiTrailing scContextProbe>Добави</button>
+          </ui-list-row>
+        </ui-list-group>
+      </sc-context-cell>
+
+      <sc-context-cell scContext="form" scContainer="form[uiForm]">
+        <p class="contexts__pending" data-sc-prose>Not a container yet</p>
+        <p scNote class="contexts__note">
+          A form becomes a context with <code>form[uiForm]</code>, in a later
+          phase.
+        </p>
+      </sc-context-cell>
+
+      <sc-context-cell
+        scContext="notice"
+        scContainer="ui-notice [uiNoticeActions]"
+        scStage="fill"
+      >
+        <ui-notice uiLabel="Услуги">
+          <p>Още няма услуги.</p>
+          <button uiButton uiNoticeActions scContextProbe>Добави</button>
+        </ui-notice>
+      </sc-context-cell>
+
+      <sc-context-cell scContext="menu" scContainer="ui-menu">
+        <ui-menu
+          uiRole="dialog"
+          uiLabel="Действия"
+          [uiPresented]="menuOpen()"
+          (uiDismissed)="menuOpen.set(false)"
+        >
+          <button
+            uiButton
+            uiMenuTrigger
+            scContextProbe="trigger"
+            (click)="menuOpen.set(!menuOpen())"
+          >
+            Още
+          </button>
+          <button uiButton scContextProbe="surface">Добави</button>
+        </ui-menu>
+        <p scNote class="contexts__note">
+          Opens from its cell. The trigger stands where the menu stands; the
+          button on the surface stands in the menu.
+        </p>
+      </sc-context-cell>
+
+      <sc-context-cell scContext="alert" scContainer="ui-alert [uiActions]">
+        <button uiButton (click)="alertOpen.set(true)">Покажи</button>
+        <ui-alert
+          [uiPresented]="alertOpen()"
+          uiTitle="Добави услугата?"
+          [uiActions]="alertActions"
+          (uiPicked)="alertOpen.set(false)"
+          (uiDismissed)="alertOpen.set(false)"
+        >
+          <!-- The alert projects nothing, but Angular still makes what is
+               written inside it in the alert's injector. -->
+          <span scContextProbe></span>
+        </ui-alert>
+        <p scNote class="contexts__note">
+          An alert takes its answers as data and draws them itself, so the cell
+          shows its own answers. A probe inside the alert reads its context.
+        </p>
+      </sc-context-cell>
+
+      <sc-context-cell scContext="tabBar" scContainer="nav[uiTabBar]">
+        <nav uiTabBar aria-label="Основна навигация">
+          <button
+            uiTab
+            uiIcon="tab.visits"
+            [uiSelected]="true"
+            type="button"
+            scContextProbe
+          >
+            Посещения
+          </button>
+          <button uiTab uiIcon="tab.profile" type="button">Профил</button>
+        </nav>
+        <p scNote class="contexts__note">
+          A tab bar holds <code>uiTab</code> destinations only: a button is not
+          allowed there. The probe reads a tab.
+        </p>
+      </sc-context-cell>
+    </div>
+  </sc-section>
+
+  <sc-section scTitle="Contexts inside contexts">
+    <ng-container scAbout>
+      A context holds until the next container. A menu's trigger is not inside
+      its menu: it keeps the context of the bar or the row it stands in, while
+      the surface gives its content the menu. A row in a card stands in the
+      card, and its accessory stands in the row.
+    </ng-container>
+
+    <div class="contexts__nested">
+      <sc-context-cell
+        scName="A menu opened from a top bar"
+        scContainer="ui-toolbar › ui-menu"
+        scStage="top"
+      >
+        <ui-toolbar>
+          <ui-menu
+            uiRole="dialog"
+            uiLabel="Действия"
+            [uiPresented]="barMenuOpen()"
+            (uiDismissed)="barMenuOpen.set(false)"
+          >
+            <button
+              uiButton
+              uiMenuTrigger
+              scContextProbe="trigger"
+              (click)="barMenuOpen.set(!barMenuOpen())"
+            >
+              Още
+            </button>
+            <button uiButton scContextProbe="surface">Добави</button>
+          </ui-menu>
+        </ui-toolbar>
+      </sc-context-cell>
+
+      <sc-context-cell
+        scName="A row in a card"
+        scContainer="ui-card › ui-list-row"
+        scStage="fill"
+      >
+        <ui-card uiPadding="none">
+          <ui-list-row scContextProbe="row">
+            Подстригване
+            <button uiButton uiTrailing scContextProbe="accessory">
+              Добави
+            </button>
+          </ui-list-row>
+          <ui-list-row>
+            Брада
+            <button uiButton uiTrailing>Добави</button>
+          </ui-list-row>
+        </ui-card>
+      </sc-context-cell>
+    </div>
+  </sc-section>
+</sc-page>

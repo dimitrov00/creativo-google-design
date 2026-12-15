@@ -101,6 +101,7 @@ import {
   UiChip,
   UiDatePill,
   UiModalSheet,
+  UiSheetLeading,
   UiSwitch,
   UiTextField,
 } from '@creativo/ui/controls';
@@ -315,6 +316,7 @@ const ANCHOR_TOLERANCE = 2;
     UiMenuItem,
     UiMenuTrigger,
     UiModalSheet,
+    UiSheetLeading,
     UiNotice,
     UiPaddingDirective,
     UiPageActionBar,

@@ -9,6 +9,11 @@ import {
   input,
   signal,
 } from '@angular/core';
+import {
+  provideUiEnvironment,
+  uiEnvironment,
+  type UiEnvironmentSource,
+} from '@creativo/ui/environment';
 import { UiIcon, type UiIconName } from '@creativo/ui/icons';
 
 /**
@@ -100,15 +105,17 @@ let nextTitleId = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
   // Unscoped like every pattern: `.ui-notice__*` is the styling contract.
   encapsulation: ViewEncapsulation.None,
+  providers: [provideUiEnvironment(UiNotice)],
   host: {
     class: 'ui-notice',
+    '[attr.data-ui-provides]': 'environment().context',
     '[attr.data-tone]': 'uiTone()',
     '[attr.role]': 'role()',
     '[attr.aria-labelledby]': 'titleId()',
     '[attr.aria-label]': 'titleId() ? null : uiLabel()',
   },
 })
-export class UiNotice {
+export class UiNotice implements UiEnvironmentSource {
   readonly uiTone = input<UiNoticeTone>('neutral');
   /**
    * The glyph, leading, aligned to the first line. Left out, a warning and
@@ -131,6 +138,10 @@ export class UiNotice {
   protected readonly glyph = computed(
     () => this.uiIcon() ?? TONE_GLYPH[this.uiTone()],
   );
+
+  /** What the notice gives its action (stamped as `data-ui-provides`); what
+   *  is behind it is inherited. */
+  readonly environment = uiEnvironment(() => ({ context: 'notice' }));
 
   protected readonly role = computed(() => {
     switch (this.uiAnnounce()) {

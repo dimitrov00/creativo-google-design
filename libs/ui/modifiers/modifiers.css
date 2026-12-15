@@ -638,6 +638,15 @@
      was tuned for still holds). Outside a bar the variable is unset and the
      backdrop is `none`.
 
+     WHO WRITES IT (contextual styling, 2026-12-15). The containers write it
+     on their own host, from the environment they provide, so the context
+     they stamp (`data-ui-provides`) and the backdrop CSS inherits cannot
+     disagree (docs/designs/contextual-styling.md § 3.2;
+     `libs/ui/patterns/src/lib/floating-chrome/control-backdrop.ts`): the
+     page and sheet action bars, a page's sheet header, and a menu's surface,
+     which sets it back to `none`. The rule below resets it on every other
+     popover surface (a search field's suggestions) the same way.
+
      COST. A backdrop filter is a compositing layer re-sampled every frame
      the content under it moves, priced by its AREA. So it is scoped to the
      chrome content passes under — a bar holds a handful of 36–52px controls
@@ -651,11 +660,6 @@
      every engine (the bar's ✕ and chips frosted, the field beside them
      showed the text under it, 2026-11-05). Zero specificity, so a
      control's own material (`glass`, `uiMaterial`) always wins. */
-  :where(.ui-page-action-bar, .ui-sheet-action-bar) {
-    --ui-control-backdrop: blur(var(--sys-material-thin-blur))
-      saturate(var(--sys-material-saturation));
-  }
-
   :where([data-popover-surface]) {
     --ui-control-backdrop: none;
   }

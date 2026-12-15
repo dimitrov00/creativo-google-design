@@ -5,6 +5,11 @@ import {
   booleanAttribute,
   input,
 } from '@angular/core';
+import {
+  provideUiEnvironment,
+  uiEnvironment,
+  type UiEnvironmentSource,
+} from '@creativo/ui/environment';
 
 /**
  * Row heights ride the control-size ladder (≙ .controlSize naming). On a
@@ -121,8 +126,10 @@ export type UiListRowTrailingProminence = 'secondary' | 'primary';
   // own HOST element under emulated encapsulation (see avatar.ts) — and
   // global `.ui-*` classes are this system's actual styling contract (§3.1).
   encapsulation: ViewEncapsulation.None,
+  providers: [provideUiEnvironment(UiListRow)],
   host: {
     class: 'ui-list-row',
+    '[attr.data-ui-provides]': 'environment().context',
     '[attr.data-size]': 'uiSize()',
     '[attr.data-alignment]': 'uiAlignment()',
     '[attr.data-variant]': 'uiVariant()',
@@ -135,7 +142,7 @@ export type UiListRowTrailingProminence = 'secondary' | 'primary';
     '[attr.data-trailing-wraps]': "uiTrailingWraps() ? '' : null",
   },
 })
-export class UiListRow {
+export class UiListRow implements UiEnvironmentSource {
   readonly uiSize = input<UiListRowSize>('large');
   readonly uiAlignment = input<UiListRowAlignment>('center');
   readonly uiVariant = input<UiListRowVariant>('plain');
@@ -196,4 +203,18 @@ export class UiListRow {
    * reach the cap.
    */
   readonly uiTrailingWraps = input(false, { transform: booleanAttribute });
+
+  /**
+   * What the row gives its accessories (stamped as `data-ui-provides`): the
+   * row, over what is behind it, raised (≙ `backgroundProminence =
+   * .increased`) where it paints the chosen or the prominent fill. A row
+   * stands in its group's `list` (or a card, or a menu) itself.
+   */
+  readonly environment = uiEnvironment(() => ({
+    context: 'listRow',
+    backgroundProminence:
+      this.uiSelected() || this.uiVariant() === 'prominent'
+        ? 'increased'
+        : 'standard',
+  }));
 }

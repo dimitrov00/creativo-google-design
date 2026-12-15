@@ -50,6 +50,7 @@ import {
   UiChoiceMenu,
   type UiChoiceOption,
   UiTextField,
+  UiDetailSheetActions,
 } from '@creativo/ui/controls';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiGrid, UiScrollRow, UiStack } from '@creativo/ui/layout';
@@ -133,6 +134,7 @@ const SEAT_MENU_GUTTER = 16;
     BookingStepTitle,
     ServiceCardComponent,
     ServiceDetailSheetComponent,
+    UiDetailSheetActions,
     TranslocoDirective,
     UiAvatar,
     UiBadge,

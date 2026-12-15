@@ -26,5 +26,10 @@
     "src/**/*.test.jsx",
     "src/**/*.spec.jsx",
     "src/test-setup.ts"
+  ],
+  "references": [
+    {
+      "path": "../environment/tsconfig.lib.json"
+    }
   ]
 }

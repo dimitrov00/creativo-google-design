@@ -9,6 +9,7 @@ import {
   PLATFORM_ID,
   ViewEncapsulation,
   afterNextRender,
+  computed,
   effect,
   inject,
   input,
@@ -16,6 +17,13 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import {
+  provideUiEnvironment,
+  provideUiOuterEnvironment,
+  uiEnvironment,
+  type UiEnvironmentSource,
+} from '@creativo/ui/environment';
+import { uiControlBackdrop } from '../floating-chrome/control-backdrop';
 import {
   type MenuBox,
   type MenuSide,
@@ -62,12 +70,20 @@ let nextSurfaceId = 0;
  * restates `aria-haspopup` from its `uiRole`, so a trigger that opens a
  * dialog surface says so.
  *
+ * A trigger is not inside its menu. The menu projects its trigger and its
+ * items through one host, so DI would hand the trigger the menu's
+ * environment; the trigger re-provides the one the menu stands in, and keeps
+ * the look of the bar or the row around it (docs/designs/contextual-styling.md
+ * § 4). It is always projected straight into the menu (or the picker that
+ * wraps one), which is what makes that hold.
+ *
  * @uiPartOf ui-menu
  * @uiPurpose Marks the control that opens the menu, so the surface anchors to
  *   it and the control announces what it opens.
  */
 @Directive({
   selector: '[uiMenuTrigger]',
+  providers: [provideUiOuterEnvironment()],
   host: {
     'aria-haspopup': 'menu',
     '[attr.aria-expanded]': 'expanded()',
@@ -254,6 +270,11 @@ const SHEET_SURFACE_SELECTOR = '.ui-sheet__surface';
  * ui-menu — the anchored action list. Its full account is the docblock above
  * the constants that stand over this decorator.
  *
+ * It gives what opens in it `menu`, on its material (stamped as
+ * `data-ui-provides`), which resets the styles a caller set above it
+ * (`UI_CONTEXT_RESETS_STYLES`), and, from the same signal, sets
+ * `--ui-control-backdrop` back to `none` on its surface.
+ *
  * @uiPurpose A list of actions that opens next to the control that summoned it,
  *   without dimming the page, and closes on any outside press.
  * @uiSwiftUI `Menu`
@@ -272,6 +293,7 @@ const SHEET_SURFACE_SELECTOR = '.ui-sheet__surface';
       #surface
       class="ui-menu__surface"
       data-popover-surface
+      [style.--ui-control-backdrop]="controlBackdrop()"
       tabindex="-1"
       popover="manual"
       [id]="surfaceId"
@@ -292,13 +314,15 @@ const SHEET_SURFACE_SELECTOR = '.ui-sheet__surface';
   // own host under emulated encapsulation, and the global `.ui-*` cascade
   // IS this system's styling contract (§3.1).
   encapsulation: ViewEncapsulation.None,
+  providers: [provideUiEnvironment(UiMenu)],
   host: {
     '(keydown)': 'onHostKeydown($event)',
     class: 'ui-menu',
+    '[attr.data-ui-provides]': 'environment().context',
     '[attr.data-open]': "uiPresented() ? '' : null",
   },
 })
-export class UiMenu {
+export class UiMenu implements UiEnvironmentSource {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly hostRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
@@ -327,6 +351,19 @@ export class UiMenu {
   readonly uiDismissed = output<void>();
   /** The surface's id — what a field's `aria-controls` names. */
   readonly surfaceId = `ui-menu-surface-${nextSurfaceId++}`;
+
+  /** What the menu gives what opens in it: the menu, on its material. */
+  readonly environment = uiEnvironment(() => ({
+    context: 'menu',
+    backdrop: 'material',
+    backgroundProminence: 'standard',
+  }));
+
+  /** The CSS channel, from the same signal, on the surface (the trigger
+   *  stands outside it and keeps the bar's backdrop). */
+  protected readonly controlBackdrop = computed(() =>
+    uiControlBackdrop(this.environment()),
+  );
 
   private readonly surface =
     viewChild.required<ElementRef<HTMLElement>>('surface');

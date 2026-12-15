@@ -393,3 +393,12 @@ theme's looks, and the vocabulary they carry (`UiControlSize`,
 `libs/ui/patterns` can draw the one button; no library re-exports it. No
 `depConstraints` row changed. The design is
 `docs/designs/contextual-styling.md`.
+
+**2026-12-15 — contextual styling, Phase 2.** The containers became the
+environment's providers, so two more design-system libraries import
+`ui-environment`: `layout` (`ui-toolbar`) and `patterns` (the bars, the
+section header, the card, the list, the menu, the notice, the alert);
+`controls` already did. Each lists `libs/ui/environment/tsconfig.lib.json`
+among its TypeScript project references by hand (the workspace has no sync
+generator for them). No project joined and no `depConstraints` row
+changed.

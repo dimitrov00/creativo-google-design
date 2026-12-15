@@ -288,9 +288,8 @@
     touch-action: auto;
     cursor: auto;
     /* Its controls ride a bar the page scrolls under (modifiers.css,
-       «Floating chrome»): the thin backdrop. */
-    --ui-control-backdrop: blur(var(--sys-material-thin-blur))
-      saturate(var(--sys-material-saturation));
+       «Floating chrome»): the header writes the thin backdrop on its host
+       from the environment it provides (sheet-header.ts). */
   }
 
   .ui-sheet-header[data-page] > .ui-sheet-header__grabber {

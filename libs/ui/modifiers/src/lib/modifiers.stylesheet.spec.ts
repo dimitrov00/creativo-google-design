@@ -57,9 +57,13 @@ describe('modifiers.css · the interactive surface’s press', () => {
 });
 
 describe('modifiers.css · floating chrome (a bar lends its controls a backdrop)', () => {
-  it('sets the backdrop on the bars content scrolls under, at the thin tier, at zero specificity', () => {
-    expect(block(':where(.ui-page-action-bar, .ui-sheet-action-bar) {')).toBe(
-      '--ui-control-backdrop: blur(var(--sys-material-thin-blur)) saturate(var(--sys-material-saturation));',
+  it('leaves setting it to the bars themselves: no ancestor rule names a bar', () => {
+    // The page and sheet action bars write it on their own host from the
+    // environment they provide (contextual styling, Phase 2), so the
+    // context they stamp and the backdrop CSS inherits come from one
+    // signal (`floating-chrome/control-backdrop.spec.ts` holds the value).
+    expect(css).not.toMatch(
+      /\.ui-(page|sheet)-action-bar[^{]*\{[^}]*--ui-control-backdrop/,
     );
   });
 
