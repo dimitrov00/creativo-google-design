@@ -126,6 +126,13 @@ const BROWSER_JOBS = [
   ['csp-smoke', 'pnpm run verify:csp'],
 ];
 
+/**
+ * Microsoft's apt repository answered the runner 403 on 2026-12-15 and failed
+ * `playwright install --with-deps`; no browser job installs anything from it.
+ */
+const DROP_MICROSOFT_APT =
+  "sudo find /etc/apt/sources.list.d -type f -exec grep -q packages.microsoft.com {} ';' -print -delete";
+
 /** Text no step may hold (the skips, the deploys, the swallowed failures). */
 const FORBIDDEN = [
   '--update-snapshots',
@@ -357,6 +364,11 @@ describe('the CI workflow', () => {
       );
       assert.ok(install >= 0, `${name} installs the browser`);
       assert.ok(runs.indexOf(command) > install, `${name} installs it first`);
+      const drop = runs.indexOf(DROP_MICROSOFT_APT);
+      assert.ok(
+        drop >= 0 && drop < install,
+        `${name} drops Microsoft's apt repository before apt is updated`,
+      );
     }
   });
 

@@ -313,6 +313,12 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      # The image lists Microsoft's apt repository, which no package this
+      # job installs comes from. It refused the runner with 403 Forbidden
+      # on 2026-12-15 (e2e-web shard 2, two runs in a row), and apt-get
+      # update failed the browser's install with it; so it is dropped
+      # before `--with-deps` updates apt.
+      - run: sudo find /etc/apt/sources.list.d -type f -exec grep -q packages.microsoft.com {} ';' -print -delete
       - run: pnpm exec playwright install --with-deps chromium
       # The screenshot baselines are macOS renders (`-chromium-darwin.png`):
       # the owner's macOS full gate is the screenshot gate, so this job runs
@@ -369,6 +375,8 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      # As in e2e-web: Microsoft's apt repository is dropped first.
+      - run: sudo find /etc/apt/sources.list.d -type f -exec grep -q packages.microsoft.com {} ';' -print -delete
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm run e2e:showcase:a11y --shard=${{ matrix.shard }}/2
         env:
@@ -408,6 +416,8 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      # As in e2e-web: Microsoft's apt repository is dropped first.
+      - run: sudo find /etc/apt/sources.list.d -type f -exec grep -q packages.microsoft.com {} ';' -print -delete
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm run verify:csp
       - uses: actions/upload-artifact@v4
