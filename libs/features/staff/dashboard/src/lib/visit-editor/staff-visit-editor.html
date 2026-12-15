@@ -1155,8 +1155,6 @@
       <button
         type="button"
         uiButton
-        uiButtonStyle="borderedProminent"
-        uiControlSize="regular"
         class="staff-visit__verb"
         [uiLoading]="vm().acting"
         data-testid="staff-visit-confirm"
@@ -1392,9 +1390,6 @@
               <button
                 type="button"
                 uiButton
-                uiButtonStyle="bordered"
-                uiTint="neutral"
-                uiControlSize="small"
                 [uiIconOnly]="true"
                 uiMenuTrigger
                 class="staff-visit__leg-face-chip"
@@ -1420,9 +1415,6 @@
               <button
                 type="button"
                 uiButton
-                uiButtonStyle="bordered"
-                uiTint="neutral"
-                uiControlSize="small"
                 [uiIconOnly]="true"
                 uiMenuTrigger
                 class="staff-visit__leg-variant-chip"
@@ -1441,9 +1433,6 @@
             <button
               type="button"
               uiButton
-              uiButtonStyle="bordered"
-              uiTint="neutral"
-              uiControlSize="small"
               [uiIconOnly]="true"
               class="staff-visit__leg-remove"
               [attr.aria-label]="leg.removeName"
@@ -1835,9 +1824,6 @@
             <button
               type="button"
               uiButton
-              uiButtonStyle="bordered"
-              uiTint="neutral"
-              uiControlSize="small"
               [uiIconOnly]="true"
               class="staff-visit__leg-remove"
               [attr.aria-label]="removeClientName(client)"
@@ -2624,9 +2610,6 @@
     <a
       class="staff-visit__dock-aside"
       uiButton
-      uiButtonStyle="bordered"
-      uiTint="neutral"
-      uiControlSize="large"
       [uiIconOnly]="true"
       [href]="'tel:' + (vm().phoneHref ?? phone)"
       [attr.aria-label]="callName()"
@@ -2638,9 +2621,7 @@
     <button
       type="button"
       uiButton
-      uiPrimary
-      uiButtonStyle="borderedProminent"
-      uiControlSize="large"
+      uiPrimaryAction
       data-testid="staff-visit-rebook"
       (click)="rebooked.emit()"
     >
@@ -2650,9 +2631,7 @@
     <button
       type="button"
       uiButton
-      uiPrimary
-      uiButtonStyle="borderedProminent"
-      uiControlSize="large"
+      uiPrimaryAction
       [uiLoading]="vm().acting"
       data-testid="staff-visit-save"
       (click)="save()"
@@ -2667,7 +2646,6 @@
       type="button"
       uiButton
       uiButtonStyle="bordered"
-      uiControlSize="large"
       data-testid="staff-visit-choose-service"
       (click)="goToServices()"
     >
@@ -2707,9 +2685,6 @@
     <button
       type="button"
       uiButton
-      uiButtonStyle="bordered"
-      uiTint="neutral"
-      uiControlSize="large"
       [uiIconOnly]="true"
       class="staff-visit__dock-aside"
       [attr.aria-label]="createRowName()"
@@ -2723,9 +2698,7 @@
     <button
       type="button"
       uiButton
-      uiPrimary
-      uiButtonStyle="borderedProminent"
-      uiControlSize="large"
+      uiPrimaryAction
       [uiIconOnly]="true"
       [disabled]="!newClientReady()"
       [attr.aria-label]="t('staff.visit.addPerson')"
@@ -2742,9 +2715,6 @@
     <button
       type="button"
       uiButton
-      uiButtonStyle="bordered"
-      uiTint="neutral"
-      uiControlSize="large"
       data-testid="staff-visit-camera-upload"
       (click)="pop(); openPhotoDoor(PhotoDoor.Upload)"
     >
@@ -2755,9 +2725,7 @@
     <button
       type="button"
       uiButton
-      uiPrimary
-      uiButtonStyle="borderedProminent"
-      uiControlSize="large"
+      uiPrimaryAction
       [uiIconOnly]="true"
       [disabled]="cameraState() !== 'ready'"
       [uiLoading]="shutterBusy()"
@@ -2798,9 +2766,7 @@
     <button
       type="button"
       uiButton
-      uiPrimary
-      uiButtonStyle="borderedProminent"
-      uiControlSize="large"
+      uiPrimaryAction
       [uiLoading]="vm().photoBusy === true"
       data-testid="staff-visit-library-add"
       (click)="adoptSelected()"
@@ -2822,7 +2788,6 @@
       uiButton
       uiButtonStyle="bordered"
       uiRole="destructive"
-      uiControlSize="large"
       [uiLoading]="vm().photoBusy === true"
       data-testid="staff-visit-photo-remove"
       (click)="removePhoto()"
@@ -2836,9 +2801,6 @@
     <button
       type="button"
       uiButton
-      uiButtonStyle="bordered"
-      uiTint="neutral"
-      uiControlSize="large"
       data-testid="staff-visit-scan-type"
       (click)="pop()"
     >
@@ -2855,9 +2817,7 @@
     <button
       type="button"
       uiButton
-      uiPrimary
-      uiButtonStyle="borderedProminent"
-      uiControlSize="large"
+      uiPrimaryAction
       [disabled]="apply.disabled"
       [uiLoading]="codeState() === DiscountCodeState.Checking"
       data-testid="staff-visit-discount-apply"
@@ -2927,9 +2887,6 @@
     <button
       type="button"
       uiButton
-      uiButtonStyle="bordered"
-      uiTint="neutral"
-      uiControlSize="large"
       [uiIconOnly]="true"
       class="staff-visit__dock-aside"
       [attr.aria-label]="t('staff.visit.addClient')"
@@ -2947,9 +2904,7 @@
     <button
       type="button"
       uiButton
-      uiPrimary
-      uiButtonStyle="borderedProminent"
-      uiControlSize="large"
+      uiPrimaryAction
       [uiIconOnly]="true"
       [attr.aria-label]="apply.label"
       [title]="apply.label"
@@ -2974,7 +2929,6 @@
       type="button"
       uiButton
       uiButtonStyle="bordered"
-      uiControlSize="large"
       [uiMultiline]="true"
       class="staff-visit__detail-add"
       [attr.aria-label]="action.accessibleName"
@@ -3019,7 +2973,6 @@
     <button
       type="button"
       uiButton
-      uiButtonStyle="borderedProminent"
       uiControlSize="large"
       [uiIconOnly]="true"
       [attr.aria-label]="t('staff.visit.confirm')"
@@ -3254,7 +3207,6 @@
       <span
         uiCouponAction
         uiButton
-        uiButtonStyle="borderedProminent"
         uiControlSize="small"
         [attr.data-testid]="offer.testId + '-use'"
         >{{ t('staff.visit.useNow') }}</span

@@ -386,6 +386,42 @@ describe('section-header.css · sheet headings', () => {
     );
   });
 
+  /*
+   * THE ACTION'S OWN RULES (contextual-styling Phase 3): what holds the
+   * action together in a heading is the button's, keyed on the context it
+   * stands in here (`button.css`, `data-ui-context='sectionHeader'`); its
+   * face is the context sheet's (`theme-contexts.css`). The heading's sheet
+   * keeps only its row.
+   */
+  const buttonCss = readFileSync(
+    resolve(__dirname, '../../../../button/src/lib/button/button.css'),
+    'utf8',
+  )
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\(\s/g, '(')
+    .replace(/\s\)/g, ')');
+  /** One rule of button.css, as `rule` reads this sheet. */
+  function buttonRule(selector: string): Map<string, string> {
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    // eslint-disable-next-line security/detect-non-literal-regexp -- an escaped selector from this spec, over the DS's own stylesheet.
+    const match = new RegExp(
+      `(?:^|[{};])\\s*${escaped}\\s*\\{([^{}]*)\\}`,
+    ).exec(buttonCss);
+    if (!match) throw new Error(`no rule «${selector}» in button.css`);
+    const found = new Map<string, string>();
+    for (const declaration of (match[1] as string).split(';')) {
+      const colon = declaration.indexOf(':');
+      if (colon < 0) continue;
+      found.set(
+        declaration.slice(0, colon).trim(),
+        declaration.slice(colon + 1).trim(),
+      );
+    }
+    return found;
+  }
+  const IN_HEADER = ".ui-button[data-ui-context='sectionHeader']";
+
   it('keeps the action inside the column: no margin of a sheet heading is negative, on either axis', () => {
     // F4 (owner): «Всички ›» hung 16 past the column and folded its 44 box
     // out of the row by −52, so hover, press and the ring overhung with it.
@@ -398,18 +434,28 @@ describe('section-header.css · sheet headings', () => {
     for (const margin of margins) {
       expect(margin).toMatch(/^margin[a-z-]*: 0$/);
     }
-    expect(
-      rule(`${ACTION}.ui-button[data-button-style='plain']`).get('margin'),
-    ).toBe('0');
-    // The rules of the overhang are gone, every rung of them.
+    // The button's own rules in a heading write no margin at all.
+    const inHeader = buttonCss.match(
+      /[^{};]*\[data-ui-context='sectionHeader'\][^{]*\{[^}]*\}/g,
+    );
+    expect(inHeader?.length).toBeGreaterThan(0);
+    for (const own of inHeader ?? []) {
+      expect(own).not.toMatch(/margin/);
+    }
+    // The rules of the overhang are gone, every rung of them, and the
+    // heading no longer styles the button at all.
     for (const retired of [
       `${ACTION}.ui-button[data-button-style='plain'][data-control-size='small']`,
       `${ACTION}.ui-button[data-button-style='plain'][data-control-size='large']`,
       `${ACTION}.ui-button[data-button-style='plain'][data-icon-only]`,
+      `${ACTION}.ui-button[data-button-style='plain']`,
+      `${ACTION}.ui-button::before`,
+      `${ACTION}.ui-button`,
       ".ui-section-header[data-header-prominence='increased'] > [uisectionaction]",
     ]) {
       expect(() => rule(retired)).toThrow(/no rule/);
     }
+    expect(css).not.toContain('.ui-button');
     expect(css).not.toContain('calc(-1 * var(--control-size');
     expect(css).not.toContain('calc(-1 * var(--sys-space-regular)');
   });
@@ -418,27 +464,31 @@ describe('section-header.css · sheet headings', () => {
     // The capsule ends on the edge the cards end on, and the words and the
     // chevron stand where they stood: the glyph's box was on that edge
     // already. The leading padding stays the small button's own (compact).
-    const hugged = rule(
-      `${ACTION}.ui-button[data-button-style='plain']:has(> .ui-icon:last-child)`,
+    const hugged = buttonRule(
+      `${IN_HEADER}[data-button-style='plain']:has(> .ui-icon:last-child)`,
     );
     expect([...hugged.entries()]).toEqual([['padding-inline-end', '0']]);
-    // A label without a glyph keeps both paddings: nothing else is zeroed.
-    expect(css.match(/padding-inline[a-z-]*\s*:\s*0\b/g)).toHaveLength(1);
-    const button = readFileSync(
-      resolve(__dirname, '../../../../button/src/lib/button/button.css'),
-      'utf8',
-    ).replace(/\s+/g, ' ');
-    expect(button).toMatch(
-      /\.ui-button\[data-control-size='small'\] \{[^}]*padding-inline: var\(--sys-space-compact\);/,
-    );
+    // A label without a glyph keeps both paddings: nothing else is zeroed,
+    // here or in the heading's sheet.
+    expect(css.match(/padding-inline[a-z-]*\s*:\s*0\b/g)).toBeNull();
+    expect(
+      buttonCss.match(
+        /\[data-ui-context='sectionHeader'\][^{]*\{[^}]*padding-inline[a-z-]*\s*:\s*0\b/g,
+      ),
+    ).toHaveLength(1);
+    expect(
+      buttonRule(".ui-button[data-control-size='small']").get('padding-inline'),
+    ).toBe('var(--ui-button-padding-inline, var(--sys-space-compact))');
   });
 
   it('makes the 44 floor a target that paints nothing, anchored on the action itself', () => {
-    const slop = rule(`${ACTION}.ui-button::before`);
+    const slop = buttonRule(
+      `${IN_HEADER}::before, ${IN_HEADER}[data-icon-only]::before`,
+    );
     expect(slop.get('content')).toBe("''");
     expect(slop.get('position')).toBe('absolute');
     // (36 − 44) / 2 = −4 either side on the block axis; the column's edge
-    // on the inline one.
+    // on the inline one — for an icon-only action too.
     expect(slop.get('inset')).toBe(
       'calc((var(--control-size-small) - var(--control-size-regular)) / 2) 0',
     );
@@ -453,21 +503,35 @@ describe('section-header.css · sheet headings', () => {
     // would otherwise hang from whatever positioned box is up the tree —
     // and paints above the card that follows, so its focus ring (2 + 2
     // round the box, into the compact rung under the row) is never cut.
-    const anchor = rule(`${ACTION}.ui-button`);
+    const anchor = buttonRule(IN_HEADER);
     expect(anchor.get('position')).toBe('relative');
     expect(anchor.get('z-index')).toBe('1');
     expect(tokens).toMatch(/--sys-focus-ring-width: 2px;/);
     expect(tokens).toMatch(/--sys-focus-ring-offset: 2px;/);
-    // The small button now carries the same slop itself (button.css, the
-    // 44 floor for every small control). It is written at zero specificity
-    // beyond the size, so this header's rule, which says the same three
-    // things from a stronger selector, is the one that holds here.
-    const button = readFileSync(
-      resolve(__dirname, '../../../../button/src/lib/button/button.css'),
+    // The small button carries the same slop (the 44 floor for every small
+    // control); the heading's comes after it in the same sheet, so it is
+    // the one that holds here — its icon-only twin ties the small
+    // icon-only rule and wins by that order.
+    expect(
+      buttonCss.indexOf(
+        `${IN_HEADER}::before, ${IN_HEADER}[data-icon-only]::before {`,
+      ),
+    ).toBeGreaterThan(
+      buttonCss.indexOf(
+        ".ui-button[data-control-size='small'][data-icon-only]:where(button, a)::before {",
+      ),
+    );
+  });
+
+  it('takes its face from the context sheet: the subheadline in the secondary ink', () => {
+    const sheet = readFileSync(
+      resolve(__dirname, '../../../../tokens/theme-contexts.css'),
       'utf8',
-    ).replace(/\/\*[\s\S]*?\*\//g, '');
-    expect(button).toMatch(
-      /\.ui-button\[data-control-size='small'\][^{]*::before\s*\{/,
+    )
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ');
+    expect(sheet).toContain(
+      `${IN_HEADER} { --ui-button-font: var(--sys-font-subheadline); --ui-button-ink: var(--sys-color-secondary-label); }`,
     );
   });
 

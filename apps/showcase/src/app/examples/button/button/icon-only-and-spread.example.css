@@ -1,5 +1,0 @@
-/* Demo prop only — a fixed rail so the infinity-frame spread row has an
-   edge to spread against. */
-.button__rail {
-  inline-size: min(26rem, 100%);
-}

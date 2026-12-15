@@ -1,6 +1,7 @@
 export type {
   AnatomyDocs,
   AnatomyPartDocs,
+  ContextsDocs,
   DoDontDocs,
   ElementPageDocs,
   ExampleDocs,

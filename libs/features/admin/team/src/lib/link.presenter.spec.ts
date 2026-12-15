@@ -147,7 +147,6 @@ describe('the questions before a link changes', () => {
         {
           id: LinkAnswer.Confirm,
           label: 'Свържи',
-          role: 'default',
           testId: 'member-link-confirm',
         },
         {

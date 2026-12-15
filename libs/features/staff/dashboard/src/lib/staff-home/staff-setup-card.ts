@@ -43,9 +43,6 @@ import { setupCardVm } from './staff-setup-card.presenter';
           uiNoticeActions
           type="button"
           uiButton
-          uiButtonStyle="bordered"
-          uiTint="neutral"
-          uiControlSize="regular"
           data-testid="staff-setup-card-open"
           (click)="open()"
         >

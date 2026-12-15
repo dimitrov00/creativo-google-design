@@ -14,7 +14,9 @@ import { UiPageActionBar } from './page-action-bar';
     <ui-context-stage uiContext="card">
       <ui-page-action-bar>
         <button type="button" data-testid="secondary">Отказ</button>
-        <button type="button" uiPrimary data-testid="primary">Запази</button>
+        <button type="button" uiPrimaryAction data-testid="primary">
+          Запази
+        </button>
       </ui-page-action-bar>
     </ui-context-stage>
   `,

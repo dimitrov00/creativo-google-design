@@ -161,7 +161,7 @@
 
   /* A LABEL OVER MEDIA (2026-09-28) — the white capsule in the caption
      face, in both themes: the white-on-media pair the prominent
-     `uiButton uiOnMedia` pill wears, from the theme-independent media
+     `uiButton` pill wears over media (`uiBackdrop="media"`), from the theme-independent media
      tokens (white, and the media canvas's near-black as the ink). It
      replaces the standard face whatever the tone — a tint of a tone is a
      wash of the photo beneath, not a colour — and comes after the tones so

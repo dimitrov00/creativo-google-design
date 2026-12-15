@@ -192,13 +192,7 @@
       [uiVisible]="true"
     >
       @if (activeBarber()) {
-      <a
-        href="/client"
-        uiButton
-        uiPrimary
-        uiButtonStyle="borderedProminent"
-        [uiSpread]="true"
-      >
+      <a href="/client" uiButton uiPrimaryAction>
         <span>{{ t('landing.barbers.book') }}</span>
         <ui-icon uiName="appointment.launch" />
       </a>

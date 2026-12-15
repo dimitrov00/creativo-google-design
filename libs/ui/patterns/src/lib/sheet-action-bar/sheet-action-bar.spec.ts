@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UiSheetActionBar } from './sheet-action-bar';
@@ -10,7 +12,9 @@ import { UiSheetActionBar } from './sheet-action-bar';
     [uiAnchor]="anchor()"
   >
     <button type="button" data-testid="secondary">Call</button>
-    <button type="button" data-testid="primary" data-spread>Book now</button>
+    <button type="button" data-testid="primary" data-primary-action>
+      Book now
+    </button>
   </ui-sheet-action-bar>`,
 })
 class HostComponent {
@@ -84,7 +88,7 @@ describe('UiSheetActionBar', () => {
     expect(el.hasAttribute('inert')).toBe(true);
   });
 
-  it('projects controls in order — CSS docks the [data-spread] primary trailing', () => {
+  it('projects controls in order — CSS docks the marked primary trailing', () => {
     // Leading/trailing composition is a CSS contract (margin-inline-start:
     // auto on the primary selector); the DOM keeps projection order so the
     // spec pins the contract's INPUT: order + the primary marker attribute.
@@ -95,6 +99,19 @@ describe('UiSheetActionBar', () => {
     const buttons = el.querySelectorAll('button');
     expect(buttons).toHaveLength(2);
     expect(buttons[0]?.getAttribute('data-testid')).toBe('secondary');
-    expect(buttons[1]?.hasAttribute('data-spread')).toBe(true);
+    expect(buttons[1]?.hasAttribute('data-primary-action')).toBe(true);
+  });
+
+  it('docks the primary by its marker alone, never by how it looks', () => {
+    const css = readFileSync(resolve(__dirname, 'sheet-action-bar.css'), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ');
+    expect(css).toContain(
+      '.ui-sheet-action-bar > :is([uiprimaryaction], [data-primary-action]) {',
+    );
+    expect(css).toContain(
+      '.ui-sheet-action-bar > :not([uiprimaryaction], [data-primary-action]) {',
+    );
+    expect(css).not.toMatch(/data-button-style/);
   });
 });

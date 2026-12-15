@@ -27,7 +27,7 @@
           routerLink="/auth"
           uiButton
           [uiButtonStyle]="isSolid() ? 'bordered' : 'glass'"
-          [uiOnMedia]="!isSolid()"
+          [uiBackdrop]="isSolid() ? undefined : 'media'"
           uiControlSize="regular"
           data-testid="site-login-pill"
         >
@@ -40,7 +40,7 @@
           type="button"
           uiButton
           [uiButtonStyle]="isSolid() ? 'bordered' : 'glass'"
-          [uiOnMedia]="!isSolid()"
+          [uiBackdrop]="isSolid() ? undefined : 'media'"
           uiControlSize="regular"
           [uiIconOnly]="true"
           [uiSelected]="menuOpen()"

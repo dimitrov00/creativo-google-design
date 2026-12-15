@@ -174,7 +174,7 @@ Unchanged from the font era, now applied to a `1em` `<svg>`:
 | `'large'`  | `--ui-icon-large`  | 1.5rem — 24px                     |
 
 Button tiers set `font-size` on the host (`button.css`), which the unscaled
-glyph inherits: `compact`/`regular` → medium, `large`/`data-spread` → large.
+glyph inherits: `compact`/`regular` → medium, `large` → large.
 An explicit `uiScale` still wins. **No glyph renders off-ladder inside a
 control.**
 

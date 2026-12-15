@@ -9,6 +9,7 @@
  */
 import { iconRegistryOnly } from './icon-registry-only.mjs';
 import { dsControlsOnly } from './ds-controls-only.mjs';
+import { contextualDefaults } from './contextual-defaults.mjs';
 import { noRestrictedImportExpressions } from './restricted-import-expressions.mjs';
 import { noAmbientClock } from './no-ambient-clock.mjs';
 import { noGenericDiscriminator } from './no-generic-discriminator.mjs';
@@ -56,6 +57,7 @@ const plugin = {
   rules: {
     'icon-registry-only': iconRegistryOnly,
     'ds-controls-only': dsControlsOnly,
+    'contextual-defaults': contextualDefaults,
     'no-restricted-import-expressions': noRestrictedImportExpressions,
     'no-ambient-clock': noAmbientClock,
     'no-generic-discriminator': noGenericDiscriminator,

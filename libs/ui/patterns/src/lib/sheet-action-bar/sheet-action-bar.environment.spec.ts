@@ -14,7 +14,9 @@ import { UiSheetActionBar } from './sheet-action-bar';
     <ui-context-stage uiContext="card">
       <ui-sheet-action-bar [uiVisible]="true">
         <button type="button" data-testid="secondary">Отказ</button>
-        <button type="button" uiPrimary data-testid="primary">Запази</button>
+        <button type="button" uiPrimaryAction data-testid="primary">
+          Запази
+        </button>
       </ui-sheet-action-bar>
     </ui-context-stage>
   `,

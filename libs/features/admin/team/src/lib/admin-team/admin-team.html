@@ -12,9 +12,6 @@
         uiLeading
         uiButton
         routerLink="/staff/schedule"
-        uiButtonStyle="bordered"
-        uiTint="neutral"
-        uiControlSize="regular"
         [uiIconOnly]="true"
         [attr.aria-label]="t('admin.team.back')"
         data-testid="admin-team-back"
@@ -38,7 +35,6 @@
           type="button"
           uiButton
           uiButtonStyle="borderedProminent"
-          uiControlSize="regular"
           [uiIconOnly]="true"
           [attr.aria-label]="t('admin.team.add.open')"
           data-testid="admin-team-add"
@@ -69,7 +65,6 @@
         type="button"
         uiButton
         uiButtonStyle="borderedProminent"
-        uiControlSize="regular"
         [uiIconOnly]="true"
         [attr.aria-label]="t('admin.team.add.open')"
         data-testid="admin-team-add"
@@ -115,7 +110,6 @@
           type="button"
           uiButton
           uiButtonStyle="bordered"
-          uiControlSize="small"
           data-testid="admin-team-retry"
           (click)="retry()"
         >
@@ -137,9 +131,6 @@
           uiNoticeActions
           type="button"
           uiButton
-          uiButtonStyle="bordered"
-          uiTint="neutral"
-          uiControlSize="regular"
           [uiLoading]="roles.pending()"
           [disabled]="roles.pending()"
           data-testid="admin-team-sessions-retry"
@@ -170,9 +161,6 @@
             uiNoticeActions
             type="button"
             uiButton
-            uiButtonStyle="bordered"
-            uiTint="neutral"
-            uiControlSize="regular"
             [uiLoading]="store.ending() === notice.barberId"
             [disabled]="store.ending() !== null"
             data-testid="team-owing-retry"
@@ -194,9 +182,6 @@
           <a
             uiNoticeActions
             uiButton
-            uiButtonStyle="bordered"
-            uiTint="neutral"
-            uiControlSize="regular"
             [routerLink]="['/admin/team/account', notice.accountUserId]"
             data-testid="team-kept-roles"
           >
@@ -222,9 +207,6 @@
             uiNoticeActions
             type="button"
             uiButton
-            uiButtonStyle="bordered"
-            uiTint="neutral"
-            uiControlSize="regular"
             data-testid="team-reminder-extend"
             (click)="extend(notice.barberId)"
           >

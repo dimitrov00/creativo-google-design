@@ -489,7 +489,7 @@ export function discardActionsOf(
       id: DiscardAnswer.Keep,
       label: words.keepEditing,
       role: 'cancel',
-      preferred: true,
+      defaultAction: true,
       testId: 'staff-discard-keep',
     },
   ];
@@ -504,7 +504,7 @@ export function zoneActionsOf(
       id: 'close',
       label: words.dismiss,
       role: 'cancel',
-      preferred: true,
+      defaultAction: true,
       testId: 'staff-zone-close',
     },
   ];

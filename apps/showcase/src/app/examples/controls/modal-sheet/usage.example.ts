@@ -86,8 +86,8 @@ import {
         <button
           type="button"
           uiButton
+          uiPrimaryAction
           uiButtonStyle="borderedProminent"
-          [uiSpread]="true"
           (click)="addOpen.set(false)"
         >
           Add

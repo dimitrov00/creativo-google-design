@@ -67,13 +67,7 @@
   @if (gift.stack; as stack) {
   <span uiBadge uiCouponBadge uiProminence="increased">{{ stack }}</span>
   }
-  <span
-    uiCouponAction
-    uiButton
-    uiButtonStyle="borderedProminent"
-    uiControlSize="small"
-    >{{ w.reward.use }}</span
-  >
+  <span uiCouponAction uiButton uiControlSize="small">{{ w.reward.use }}</span>
 </button>
 } } @else {
 <!-- (b) · TODAY, NOTHING TO USE — the band alone, fully rounded: a

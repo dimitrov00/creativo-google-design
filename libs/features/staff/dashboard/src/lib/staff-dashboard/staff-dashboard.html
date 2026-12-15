@@ -127,9 +127,6 @@
               <button
                 type="button"
                 uiButton
-                uiButtonStyle="bordered"
-                uiTint="neutral"
-                uiControlSize="regular"
                 [uiIconOnly]="true"
                 uiMenuTrigger
                 class="staff-cluster__item"
@@ -181,9 +178,6 @@
             <button
               type="button"
               uiButton
-              uiButtonStyle="bordered"
-              uiTint="neutral"
-              uiControlSize="regular"
               [uiIconOnly]="true"
               [uiBadgeCount]="analytics.pending()"
               class="staff-cluster__item staff-analytics-open"
@@ -213,9 +207,6 @@
             <button
               type="button"
               uiButton
-              uiButtonStyle="bordered"
-              uiTint="neutral"
-              uiControlSize="regular"
               [uiIconOnly]="true"
               class="staff-cluster__item staff-search-open"
               [attr.aria-label]="t('staff.day.searchLabel')"
@@ -238,9 +229,6 @@
             <button
               type="button"
               uiButton
-              uiButtonStyle="bordered"
-              uiTint="neutral"
-              uiControlSize="regular"
               [uiIconOnly]="true"
               [uiDotBadge]="statusFilter.filtering()"
               class="staff-cluster__item staff-filter__trigger"
@@ -380,9 +368,6 @@
           uiNoticeActions
           type="button"
           uiButton
-          uiButtonStyle="bordered"
-          uiTint="neutral"
-          uiControlSize="regular"
           data-testid="staff-day-retry"
           (click)="store.retry()"
         >
@@ -1032,9 +1017,6 @@
         <button
           type="button"
           uiButton
-          uiButtonStyle="bordered"
-          uiTint="neutral"
-          uiControlSize="large"
           [uiIconOnly]="true"
           class="staff-cluster__item"
           [attr.aria-label]="
@@ -1059,9 +1041,6 @@
       <button
         type="button"
         uiButton
-        uiButtonStyle="bordered"
-        uiTint="neutral"
-        uiControlSize="large"
         uiFill
         class="staff-search-entry"
         [attr.data-searching]="store.searching() ? '' : null"
@@ -1073,13 +1052,13 @@
           >{{ t('staff.day.searchLabel') }}</span
         >
       </button>
-      <!-- `uiPrimary` on the HOST: the bar docks its primary child trailing
+      <!-- `uiPrimaryAction` on the HOST: the bar docks its primary child trailing
            by that marker, and the prominent button sits inside this menu
            host, not as the bar's own child. Without it the ＋ clustered
            leading beside the filter (owner, 2026-09-09; HIG: the primary
            action on the thumb rail, rightmost). -->
       <ui-menu
-        uiPrimary
+        uiPrimaryAction
         [uiPresented]="createMenu()"
         uiAlignment="trailing"
         [uiLabel]="t('staff.day.fab.open')"
@@ -1089,7 +1068,6 @@
           type="button"
           uiButton
           uiButtonStyle="borderedProminent"
-          uiControlSize="large"
           [uiIconOnly]="true"
           uiMenuTrigger
           [attr.aria-label]="t('staff.day.fab.open')"
@@ -1345,9 +1323,6 @@
         <button
           type="button"
           uiButton
-          uiButtonStyle="bordered"
-          uiTint="neutral"
-          uiControlSize="large"
           [uiIconOnly]="true"
           class="staff-cluster__item"
           [attr.aria-label]="t('staff.day.fieldsReset')"
@@ -1410,9 +1385,6 @@
       sheet-leading
       type="button"
       uiButton
-      uiButtonStyle="bordered"
-      uiTint="neutral"
-      uiControlSize="regular"
       [uiIconOnly]="true"
       [attr.aria-label]="t('staff.visit.back')"
       data-testid="staff-visit-back"
@@ -1498,9 +1470,6 @@
       sheet-leading
       type="button"
       uiButton
-      uiButtonStyle="bordered"
-      uiTint="neutral"
-      uiControlSize="regular"
       [uiIconOnly]="true"
       [attr.aria-label]="t('staff.visit.back')"
       data-testid="staff-visit-back"
@@ -1567,9 +1536,6 @@
       sheet-leading
       type="button"
       uiButton
-      uiButtonStyle="bordered"
-      uiTint="neutral"
-      uiControlSize="regular"
       [uiIconOnly]="true"
       [attr.aria-label]="t('staff.visit.back')"
       data-testid="staff-block-back"
@@ -1712,10 +1678,8 @@
       <button
         type="button"
         uiButton
-        uiPrimary
-        uiButtonStyle="borderedProminent"
+        uiPrimaryAction
         uiRole="destructive"
-        [uiSpread]="true"
         [uiLoading]="cancelId() !== null && store.isPending(cancelId()!)"
         data-testid="staff-cancel-confirm"
         (click)="confirmCancel()"
@@ -1735,8 +1699,8 @@
        one red, the safe one bold and last. Mounted always, so its exit can
        play; it draws nothing until asked. -->
   <!-- HOW FAR A BREAK EDIT REACHES (owner, 2026-11-06): a tapped or
-       dragged roster break — Apple Calendar's question, the smaller act
-       preferred. -->
+       dragged roster break — Apple Calendar's question, the smaller act the
+       default action. -->
   <ui-alert
     [uiPresented]="breakFlow.question() !== null"
     [uiTitle]="t('staff.day.breakTitle')"

@@ -39,7 +39,8 @@ export type UiBadgeProminence = 'decreased' | 'standard' | 'increased';
  * say it the same way — never a hand-projected `ui-icon`.
  *
  * `uiOnMedia` is a LABEL over media — the white capsule in the caption
- * face, the white-on-media pair a `uiButton uiOnMedia` wears. It exists so
+ * face, the white-on-media pair a `uiButton` wears over media
+ * (`uiBackdrop="media"`). It exists so
  * the system keeps "a label over media" apart from "a control over media":
  * a date on a photo tile is a label, and a button look on it would be a
  * second, smaller target inside the tappable tile.

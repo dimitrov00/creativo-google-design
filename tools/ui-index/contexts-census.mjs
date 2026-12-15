@@ -1,0 +1,413 @@
+/**
+ * The template census of contextual styling (docs/designs/contextual-styling.md
+ * § 6.1): every `uiButton` in the product's templates, where it stands and
+ * the look it takes there.
+ *
+ *   node tools/ui-index/contexts-census.mjs            a summary and the lists
+ *   node tools/ui-index/contexts-census.mjs --json     every button, as JSON
+ *   node tools/ui-index/contexts-census.mjs --showcase also the showcase's
+ *       demos (`apps/showcase/src`)
+ *   node tools/ui-index/contexts-census.mjs --before   also the look each
+ *       button drew before `automatic` was the default (a filled regular
+ *       capsule, the accent, `uiOnMedia` by hand), and the buttons whose look
+ *       the flip changes: each is covered by the table or pinned
+ *
+ * It parses every component template of `apps/web/src`, `libs/features` and
+ * `libs/ui` with `@angular/compiler` and walks it with the model the
+ * `creativo/contextual-defaults` lint uses (`tools/lint-rules/ui-contexts.mjs`).
+ * Unlike the lint it follows a component's host across templates: a button
+ * at the root of a feature component's template stands wherever that
+ * component's host is written, so it is resolved in every one of those
+ * places (a component written nowhere, a routed page, stands in content).
+ *
+ * The lists, for review:
+ * - **redundant**: a style input that equals the look the button resolves
+ *   everywhere it stands (the lint's autofix deletes those it can see);
+ * - **differs**: a style input that differs from the resolved look somewhere
+ *   (a deliberate one-off, or a look the table should learn);
+ * - **bound**: a style input set by a binding, resolved at run time.
+ */
+import { execSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join, relative } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import {
+  BUTTON_STYLE_INPUTS,
+  CONTENT_FRAME,
+  buttonInputsOf,
+  containerValues,
+  distinct,
+  isButton,
+  loadButtonContext,
+  redundantInputs,
+  resolveEverywhere,
+  valueOf,
+  walkTemplate,
+} from '../lint-rules/ui-contexts.mjs';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const args = new Set(process.argv.slice(2));
+const SOURCES = [
+  'apps/web/src',
+  'libs/features',
+  'libs/ui',
+  ...(args.has('--showcase') ? ['apps/showcase/src'] : []),
+];
+
+const require = createRequire(join(ROOT, 'package.json'));
+const ts = require('typescript');
+// The workspace's own `@angular/compiler`, resolved above — not user input.
+// eslint-disable-next-line no-unsanitized/method
+const compiler = await import(
+  pathToFileURL(require.resolve('@angular/compiler')).href
+);
+
+/** Every component of the sources: its selector and its template. */
+function components() {
+  const files = execSync(
+    `git ls-files ${SOURCES.map((s) => `'${s}/**/*.ts'`).join(' ')}`,
+    { cwd: ROOT, encoding: 'utf8' },
+  )
+    .split('\n')
+    .filter((file) => file && !/\.(spec|type-spec)\.ts$/.test(file));
+  const found = [];
+  for (const file of files) {
+    const source = readFileSync(join(ROOT, file), 'utf8');
+    if (!source.includes('@Component')) continue;
+    const tree = ts.createSourceFile(
+      file,
+      source,
+      ts.ScriptTarget.Latest,
+      true,
+    );
+    const visit = (node) => {
+      if (
+        ts.isDecorator(node) &&
+        ts.isCallExpression(node.expression) &&
+        node.expression.expression.getText(tree) === 'Component'
+      ) {
+        const options = node.expression.arguments[0];
+        if (options && ts.isObjectLiteralExpression(options)) {
+          found.push(componentOf(file, source, tree, options));
+        }
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(tree);
+  }
+  return found.filter((component) => component.text !== null);
+}
+
+const literalText = (node) =>
+  node && (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node))
+    ? node.text
+    : null;
+
+function componentOf(file, source, tree, options) {
+  const property = (name) =>
+    options.properties.find(
+      (p) => ts.isPropertyAssignment(p) && p.name.getText(tree) === name,
+    )?.initializer;
+  const selector = literalText(property('selector'));
+  const inline = property('template');
+  const url = literalText(property('templateUrl'));
+  if (inline && literalText(inline) !== null) {
+    return {
+      file,
+      selector,
+      text: literalText(inline),
+      full: source,
+      // Where the template's first character sits in the file.
+      offset: inline.getStart(tree) + 1,
+    };
+  }
+  if (url !== null) {
+    const path = join(dirname(file), url);
+    const text = readFileSync(join(ROOT, path), 'utf8');
+    return { file: path, selector, text, full: text, offset: 0 };
+  }
+  return { file, selector, text: null };
+}
+
+const lineOf = (component, offset) =>
+  component.full.slice(0, component.offset + offset).split('\n').length;
+
+/** A matcher of every component's selector. */
+function matcherOf(all) {
+  const matcher = new compiler.SelectorMatcher();
+  for (const component of all) {
+    if (component.selector === null) continue;
+    matcher.addSelectables(
+      compiler.CssSelector.parse(component.selector),
+      component,
+    );
+  }
+  return matcher;
+}
+
+/** The components an element's own tag and attributes select. */
+function matches(matcher, element) {
+  const selector = new compiler.CssSelector();
+  selector.setElement(element.name);
+  for (const attribute of element.attributes) {
+    if (attribute.name === 'class') {
+      for (const name of attribute.value.split(/\s+/).filter(Boolean)) {
+        selector.addClassName(name);
+      }
+    } else {
+      selector.addAttribute(attribute.name, attribute.value);
+    }
+  }
+  for (const input of element.inputs) {
+    // `[name]` selects `[name]`; `[attr.x]`, `[class.x]` and `[style.x]` do not.
+    if (input.type === 0) selector.addAttribute(input.name, '');
+  }
+  const found = [];
+  matcher.match(selector, (_, component) => found.push(component));
+  return found;
+}
+
+const keyOfFrame = (frame) => JSON.stringify([frame.environments, frame.outer]);
+
+/**
+ * Walks every template from where its component's host stands, until no
+ * component gains a place: a component's frames are those of every element
+ * that selects it (through the container it is, when it is one), or plain
+ * content when nothing does.
+ */
+function census() {
+  const all = components();
+  const matcher = matcherOf(all);
+  const parsed = new Map(
+    all.map((component) => [
+      component,
+      compiler.parseTemplate(component.text, component.file, {
+        preserveWhitespaces: false,
+      }).nodes,
+    ]),
+  );
+  const framesOf = new Map(all.map((component) => [component, new Map()]));
+  const button = loadButtonContext(ROOT);
+
+  const pass = (record) => {
+    let grew = false;
+    const usages = new Map(all.map((component) => [component, new Map()]));
+    for (const component of all) {
+      const known = [...framesOf.get(component).values()];
+      const frames = known.length === 0 ? [CONTENT_FRAME] : known;
+      for (const frame of frames) {
+        walkTemplate(parsed.get(component), frame, (element, place) => {
+          for (const host of matches(matcher, element)) {
+            const own =
+              containerValues(element) === null
+                ? { environments: place.standing, outer: place.outer }
+                : { environments: place.environments, outer: place.standing };
+            usages.get(host).set(keyOfFrame(own), own);
+          }
+          if (record && isButton(element)) record(component, element, place);
+        });
+      }
+    }
+    for (const component of all) {
+      const frames = framesOf.get(component);
+      for (const [key, frame] of usages.get(component)) {
+        if (!frames.has(key)) {
+          frames.set(key, frame);
+          grew = true;
+        }
+      }
+    }
+    return grew;
+  };
+  for (let round = 0; round < 12 && pass(null); round++);
+
+  const buttons = new Map();
+  pass((component, element, place) => {
+    const at = `${relative(ROOT, join(ROOT, component.file))}:${lineOf(
+      component,
+      element.startSourceSpan.start.offset,
+    )}`;
+    const entry = buttons.get(at) ?? {
+      at,
+      component,
+      element,
+      environments: [],
+    };
+    entry.environments.push(...place.standing);
+    buttons.set(at, entry);
+  });
+
+  return [...buttons.values()].map((entry) =>
+    describe(button, entry, distinct(entry.environments)),
+  );
+}
+
+const lookText = (look) =>
+  [
+    look.buttonStyle,
+    look.tint === 'neutral' ? 'neutral' : null,
+    look.controlSize,
+    look.onMedia ? 'onMedia' : null,
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+/** One button: where it stands, what it writes, what it resolves to. */
+function describe(button, entry, environments) {
+  const { written, primaries } = buttonInputsOf(entry.element);
+  // Before Phase 3 the button took `uiOnMedia`; `walkTemplate` already
+  // reads the `uiBackdrop` that replaced it.
+  const onMedia = valueOf(entry.element, 'uiOnMedia');
+  const standing =
+    onMedia === null
+      ? environments
+      : distinct(
+          environments.flatMap((environment) =>
+            onMedia.bound
+              ? [environment, { ...environment, backdrop: 'media' }]
+              : [{ ...environment, backdrop: 'media' }],
+          ),
+        );
+  const looks = resolveEverywhere(button, standing, written, primaries);
+  const writtenText = Object.fromEntries(
+    BUTTON_STYLE_INPUTS.filter((name) => written[name] !== null).map((name) => [
+      name,
+      written[name].bound ? '(bound)' : written[name].value,
+    ]),
+  );
+  const bound = BUTTON_STYLE_INPUTS.filter((name) => written[name]?.bound);
+  const redundant = redundantInputs(button, standing, written, primaries);
+  const differs =
+    looks === null
+      ? []
+      : BUTTON_STYLE_INPUTS.filter((name) => {
+          const value = written[name];
+          if (value === null || value.bound || redundant.includes(name)) {
+            return false;
+          }
+          const field = {
+            uiButtonStyle: 'buttonStyle',
+            uiControlSize: 'controlSize',
+            uiTint: 'tint',
+          }[name];
+          // What the button would take if this input were not written.
+          const without = resolveEverywhere(
+            button,
+            standing,
+            written,
+            primaries,
+            new Set([name]),
+          );
+          return (
+            without !== null &&
+            without.some((look) => look[field] !== value.value)
+          );
+        });
+  return {
+    at: entry.at,
+    contexts: [...new Set(standing.map((e) => e.context))],
+    media: standing.some((e) => e.backdrop === 'media'),
+    primary: primaries.includes(true),
+    written: writtenText,
+    resolved: looks === null ? null : [...new Set(looks.map(lookText))],
+    before: beforeFlip(
+      written,
+      onMedia ?? valueOf(entry.element, 'uiBackdrop'),
+    ),
+    redundant,
+    differs,
+    bound,
+    iconOnly: valueOf(entry.element, 'uiIconOnly') !== null,
+  };
+}
+
+/** The look a button drew before `automatic` was its default. */
+function beforeFlip(written, onMedia) {
+  const value = (name, fallback) => {
+    const v = written[name];
+    if (v === null) return [fallback];
+    if (v.bound) return null;
+    return [v.value];
+  };
+  const style = value('uiButtonStyle', 'borderedProminent');
+  const size = value('uiControlSize', 'regular');
+  const tint = value('uiTint', 'accent');
+  if (style === null || size === null || tint === null) return null;
+  const media =
+    onMedia === null
+      ? [false]
+      : onMedia.bound
+        ? [false, true]
+        : [
+            onMedia.value !== 'false' &&
+              onMedia.value !== 'surface' &&
+              onMedia.value !== 'material',
+          ];
+  return media.map((m) =>
+    lookText({
+      buttonStyle: style[0],
+      tint: tint[0],
+      controlSize: size[0],
+      onMedia: m,
+    }),
+  );
+}
+
+const rows = census();
+if (args.has('--json')) {
+  console.log(JSON.stringify(rows, null, 2));
+} else {
+  const inContainer = rows.filter((row) =>
+    row.contexts.some((context) => context !== 'content'),
+  );
+  console.log(
+    `${rows.length} uiButton uses; ${inContainer.length} stand in a container.`,
+  );
+  const byContext = new Map();
+  for (const row of rows) {
+    for (const context of row.contexts) {
+      byContext.set(context, (byContext.get(context) ?? 0) + 1);
+    }
+  }
+  console.log(
+    [...byContext].map(([context, count]) => `${context} ${count}`).join(' · '),
+  );
+  const list = (title, picked, line) => {
+    console.log(`\n## ${title} (${picked.length})`);
+    for (const row of picked) console.log(`- ${row.at} ${line(row)}`);
+  };
+  const where = (row) =>
+    `[${row.contexts.join(', ')}${row.media ? ', media' : ''}${row.primary ? ', primary' : ''}]`;
+  list(
+    'redundant',
+    rows.filter((row) => row.redundant.length > 0),
+    (row) =>
+      `${where(row)} ${row.redundant.map((name) => `${name}="${row.written[name]}"`).join(' ')}`,
+  );
+  list(
+    'differs',
+    rows.filter((row) => row.differs.length > 0),
+    (row) =>
+      `${where(row)} ${row.differs.map((name) => `${name}="${row.written[name]}"`).join(' ')} → resolves ${row.resolved?.join(' | ')}`,
+  );
+  list(
+    'bound',
+    rows.filter((row) => row.bound.length > 0),
+    (row) => `${where(row)} ${row.bound.join(', ')}`,
+  );
+  if (args.has('--before')) {
+    list(
+      'changed by the flip',
+      rows.filter(
+        (row) =>
+          row.before !== null &&
+          row.resolved !== null &&
+          (row.resolved.length !== row.before.length ||
+            row.resolved.some((look) => !row.before.includes(look))),
+      ),
+      (row) =>
+        `${where(row)} ${JSON.stringify(row.written)} was ${row.before.join(' | ')} → ${row.resolved.join(' | ')}`,
+    );
+  }
+}

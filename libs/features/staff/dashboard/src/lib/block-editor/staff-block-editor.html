@@ -104,9 +104,6 @@
             <button
               type="button"
               uiButton
-              uiButtonStyle="bordered"
-              uiTint="neutral"
-              uiControlSize="small"
               uiMenuTrigger
               [attr.aria-label]="
                 t('staff.block.repeatFrequency') +
@@ -172,9 +169,6 @@
             <button
               type="button"
               uiButton
-              uiButtonStyle="bordered"
-              uiTint="neutral"
-              uiControlSize="small"
               uiMenuTrigger
               [attr.aria-label]="t('staff.block.repeatMonthDay') + ': ' + monthlyLabel()"
               data-testid="staff-block-repeat-month-day"
@@ -217,9 +211,6 @@
             <button
               type="button"
               uiButton
-              uiButtonStyle="bordered"
-              uiTint="neutral"
-              uiControlSize="small"
               uiMenuTrigger
               [attr.aria-label]="t('staff.block.repeatEnd') + ': ' + endKindLabel()"
               data-testid="staff-block-repeat-end-kind"
@@ -747,9 +738,7 @@
     <button
       type="button"
       uiButton
-      uiPrimary
-      uiButtonStyle="borderedProminent"
-      uiControlSize="large"
+      uiPrimaryAction
       [uiIconOnly]="true"
       [attr.aria-label]="t('staff.visit.confirm')"
       data-testid="staff-block-page-done"
@@ -761,9 +750,7 @@
     <button
       type="button"
       uiButton
-      uiPrimary
-      uiButtonStyle="borderedProminent"
-      uiControlSize="large"
+      uiPrimaryAction
       [uiLoading]="vm().acting"
       data-testid="staff-block-save"
       (click)="save()"
@@ -775,7 +762,6 @@
       type="button"
       uiButton
       uiButtonStyle="bordered"
-      uiControlSize="large"
       data-testid="staff-block-repeat-fix"
       (click)="openRepeatPage()"
     >

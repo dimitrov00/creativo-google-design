@@ -215,7 +215,7 @@ describe('clientErasureVm — the erasure’s rows and its ONE alert (audit-hard
     expect(resweep.eraseStatus).toBeNull();
   });
 
-  it('words the alert: the question, the five figures, the destructive answer first and the safe one last and preferred', () => {
+  it('words the alert: the question, the five figures, the destructive answer first and the safe one last and the default action', () => {
     const bg = clientErasureVm(
       erasureInputOf('bg', {
         alertOpen: true,
@@ -237,14 +237,14 @@ describe('clientErasureVm — the erasure’s rows and its ONE alert (audit-hard
           id: ErasureAlertAnswer.Erase,
           label: 'Изтрий',
           role: 'destructive',
-          preferred: false,
+          defaultAction: false,
           testId: 'client-privacy-erase-confirm',
         },
         {
           id: ErasureAlertAnswer.Keep,
           label: 'Отказ',
           role: 'cancel',
-          preferred: true,
+          defaultAction: true,
           testId: 'client-privacy-erase-keep',
         },
       ],

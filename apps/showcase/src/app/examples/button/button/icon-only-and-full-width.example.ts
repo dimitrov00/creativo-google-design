@@ -7,7 +7,7 @@ import { UiFrameDirective } from '@creativo/ui/modifiers';
 import { ScFigure, ScFigures } from '@showcase/shared/figure';
 
 @Component({
-  selector: 'sc-ex-button-icon-only-and-spread',
+  selector: 'sc-ex-button-icon-only-and-full-width',
   imports: [ScFigure, ScFigures, UiButton, UiFrameDirective, UiIcon, UiStack],
   template: `
     <ui-stack uiSpacing="loose">
@@ -35,30 +35,28 @@ import { ScFigure, ScFigures } from '@showcase/shared/figure';
         }
       </sc-figures>
       <sc-figure
-        scCaption="Spread"
-        scCode='[uiSpread]="true" uiFrameMaxWidth="infinity"'
+        scCaption="Full width"
+        scCode='uiFrame uiFrameMaxWidth="infinity"'
       >
         <div class="button__rail">
           <button
             uiButton
             uiButtonStyle="borderedProminent"
             uiControlSize="large"
-            [uiSpread]="true"
             uiFrame
             uiFrameMaxWidth="infinity"
             type="button"
           >
             <ui-icon uiName="appointment.book" />
             <span>Book appointment</span>
-            <ui-icon uiName="appointment.launch" />
           </button>
         </div>
       </sc-figure>
     </ui-stack>
   `,
-  styleUrl: './icon-only-and-spread.example.css',
+  styleUrl: './icon-only-and-full-width.example.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ButtonIconOnlyAndSpreadExample {
+export class ButtonIconOnlyAndFullWidthExample {
   protected readonly sizes: UiControlSize[] = ['small', 'regular', 'large'];
 }

@@ -17,9 +17,6 @@
       sheet-leading
       type="button"
       uiButton
-      uiButtonStyle="bordered"
-      uiTint="neutral"
-      uiControlSize="regular"
       [uiIconOnly]="true"
       [attr.aria-label]="t('admin.team.offerings.back')"
       data-testid="member-offerings-back"
@@ -164,9 +161,7 @@
       <button
         type="button"
         uiButton
-        uiPrimary
-        uiButtonStyle="borderedProminent"
-        [uiSpread]="true"
+        uiPrimaryAction
         data-testid="member-offerings-done"
         (click)="openServiceId.set(null)"
       >
@@ -176,9 +171,7 @@
       <button
         type="button"
         uiButton
-        uiPrimary
-        uiButtonStyle="borderedProminent"
-        [uiSpread]="true"
+        uiPrimaryAction
         [uiLoading]="store.pending()"
         [disabled]="!canSave() || store.pending()"
         data-testid="member-offerings-save"

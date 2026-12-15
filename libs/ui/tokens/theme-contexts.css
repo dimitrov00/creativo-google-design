@@ -8,8 +8,9 @@
    files; a brand's own context sheet, imported after this one, wins by
    order.
 
-   Empty until an element reads its context (from contextual-styling
-   Phase 3, each phase moves its values here). Four rules for a block:
+   Each phase of contextual-styling moves an element's values here; the
+   button's came first (Phase 3). Four rules for a block, held by
+   `src/lib/theme-contexts.spec.ts`:
    1. It sets knobs on the element that reads them, never on an
       ancestor: one design-system element's class with
       `[data-ui-context]`, optionally narrowed by that element's own look
@@ -24,4 +25,29 @@
       (`sys-components`) only reads the knobs.
    ════════════════════════════════════════════════════════════════ */
 @layer sys-tokens {
+  /* ── uiButton (knobs: button.ts «KNOBS») ─────────────────────────── */
+
+  /* An alert's answers: a cell of the alert's grid, not a pill — square,
+     in the body face and the label ink, regular; the default action
+     (`data-primary-action`) semibold. The destructive one keeps its
+     role's ink, which the button paints. */
+  .ui-button[data-ui-context='alert'] {
+    --ui-button-radius: 0;
+    --ui-button-font: var(--sys-font-body);
+    --ui-button-font-weight: var(--sys-font-weight-regular);
+    --ui-button-ink: var(--sys-color-foreground);
+    --ui-button-padding-block: var(--sys-space-compact);
+    --ui-button-padding-inline: var(--sys-space-regular);
+  }
+  .ui-button[data-ui-context='alert'][data-primary-action] {
+    --ui-button-font-weight: var(--sys-font-weight-semibold);
+  }
+
+  /* A section header's action: the heading's quiet link, the subheadline
+     face in the secondary ink — said here, so a theme can restyle the
+     heading's action without touching every small plain button. */
+  .ui-button[data-ui-context='sectionHeader'] {
+    --ui-button-font: var(--sys-font-subheadline);
+    --ui-button-ink: var(--sys-color-secondary-label);
+  }
 }

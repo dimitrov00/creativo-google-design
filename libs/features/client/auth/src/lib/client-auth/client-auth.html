@@ -21,9 +21,6 @@
         <button
           type="button"
           uiButton
-          uiButtonStyle="bordered"
-          uiTint="neutral"
-          uiControlSize="regular"
           [uiIconOnly]="true"
           data-testid="auth-back-home"
           [attr.aria-label]="t('auth.identify.back')"
@@ -202,9 +199,7 @@
       <button
         type="button"
         uiButton
-        uiPrimary
-        uiButtonStyle="borderedProminent"
-        uiControlSize="large"
+        uiPrimaryAction
         data-testid="auth-submit-identifier"
         [uiLoading]="store.sending()"
         [disabled]="!identifierResult()?.ok"
@@ -273,9 +268,6 @@
         <button
           type="button"
           uiButton
-          uiButtonStyle="bordered"
-          uiTint="neutral"
-          uiControlSize="regular"
           [uiIconOnly]="true"
           data-testid="auth-back"
           [attr.aria-label]="t('auth.code.back')"
@@ -485,9 +477,8 @@
     <ui-page-action-bar uiReveal="fade" uiRevealTrigger="mount">
       <a
         uiButton
-        uiPrimary
+        uiPrimaryAction
         uiButtonStyle="bordered"
-        uiControlSize="large"
         target="_blank"
         rel="noopener noreferrer"
         data-testid="auth-open-webmail"

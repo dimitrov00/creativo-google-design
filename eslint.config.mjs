@@ -724,6 +724,19 @@ export default [
     languageOptions: { parser: templateParser },
     rules: { 'creativo/ds-controls-only': 'error' },
   },
+  // ── A button follows its place ──────────────────────────────────────
+  // `creativo/contextual-defaults` (templates, inline ones included): a
+  // `uiButton` style input that equals the look its place gives it is
+  // deleted, so the button follows the table (button.context.ts) when the
+  // table changes. A warning with an autofix — redundant, not wrong
+  // (docs/designs/contextual-styling.md § 6.2). Features and the web app:
+  // the showcase writes inputs out to demonstrate them.
+  {
+    files: ['libs/features/**/*.html', 'apps/web/**/*.html'],
+    plugins: { creativo },
+    languageOptions: { parser: templateParser },
+    rules: { 'creativo/contextual-defaults': 'warn' },
+  },
   // ── Every production Angular component uses OnPush ──────────────────
   // Even in zoneless Angular, omitting OnPush causes parent/event-triggered
   // checks to walk Default subtrees unnecessarily. Specs and test fixtures

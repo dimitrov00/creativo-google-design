@@ -1,6 +1,7 @@
 import { Directive, computed, input } from '@angular/core';
 import {
   provideUiEnvironmentModifier,
+  type UiBackdrop,
   type UiButtonStyle,
   type UiButtonTint,
   type UiControlSize,
@@ -43,7 +44,8 @@ export class UiControlSizeDirective implements UiEnvironmentModifier {
 
 /**
  * ≙ SwiftUI `.buttonStyle(_:)` on a container: the style every button inside
- * takes unless it names its own.
+ * takes unless it names its own. `automatic` sets nothing: the buttons ask
+ * where they stand, as they do with no modifier.
  *
  * @uiPurpose Sets the button style for every button inside an element.
  * @uiSwiftUI `.buttonStyle(_:)`
@@ -55,9 +57,10 @@ export class UiControlSizeDirective implements UiEnvironmentModifier {
 })
 export class UiButtonStyleDirective implements UiEnvironmentModifier {
   readonly uiButtonStyle = input<UiButtonStyle | undefined>(undefined);
-  readonly environmentValues = computed(() => ({
-    buttonStyle: this.uiButtonStyle(),
-  }));
+  readonly environmentValues = computed(() => {
+    const style = this.uiButtonStyle();
+    return { buttonStyle: style === 'automatic' ? undefined : style };
+  });
 }
 
 /**
@@ -95,4 +98,29 @@ export class UiLabelStyleDirective implements UiEnvironmentModifier {
 export class UiTintDirective implements UiEnvironmentModifier {
   readonly uiTint = input<UiButtonTint | undefined>(undefined);
   readonly environmentValues = computed(() => ({ tint: this.uiTint() }));
+}
+
+/**
+ * ≙ what is behind a view (`backgroundStyle`, Liquid Glass adapting to what
+ * is under it): says once that an element and everything inside it stand
+ * over a photograph or a video (`media`), so each element inside resolves
+ * its on-media look (a button's white pill and film) instead of being told
+ * one by one. Unset (or undefined) sets nothing: the subtree keeps what it
+ * inherits, so a binding can turn it on and off
+ * (`[uiBackdrop]="solid() ? undefined : 'media'"`).
+ *
+ * @uiPurpose Says that an element and everything inside it stand over a
+ *   photograph or a video, so the controls inside take their on-media look.
+ * @uiSwiftUI `.backgroundStyle(_:)`
+ * @uiAliases backdrop, on media, over photo, over video, hero, environment
+ */
+@Directive({
+  selector: '[uiBackdrop]',
+  providers: [provideUiEnvironmentModifier(UiBackdropDirective)],
+})
+export class UiBackdropDirective implements UiEnvironmentModifier {
+  readonly uiBackdrop = input<UiBackdrop | undefined>(undefined);
+  readonly environmentValues = computed(() => ({
+    backdrop: this.uiBackdrop(),
+  }));
 }

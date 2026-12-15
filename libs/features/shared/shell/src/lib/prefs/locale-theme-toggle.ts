@@ -10,6 +10,7 @@ import { UiButton } from '@creativo/ui/button';
 import { UiIcon } from '@creativo/ui/icons';
 import { LanguageService } from '../language.service';
 import { ThemeService } from './theme.service';
+import { UiBackdropDirective } from '@creativo/ui/environment';
 
 /**
  * Locale + theme control pair — v2 `locale-theme-toggle.tsx`.
@@ -24,7 +25,7 @@ import { ThemeService } from './theme.service';
 @Component({
   selector: 'cr-locale-theme-toggle',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective, UiButton, UiIcon],
+  imports: [UiBackdropDirective, TranslocoDirective, UiButton, UiIcon],
   host: { class: 'cr-prefs', '[attr.data-variant]': 'variant()' },
   template: `
     <ng-container *transloco="let t">
@@ -32,7 +33,7 @@ import { ThemeService } from './theme.service';
         type="button"
         uiButton
         [uiButtonStyle]="variant() === 'overlay' ? 'glass' : 'bordered'"
-        [uiOnMedia]="variant() === 'overlay'"
+        [uiBackdrop]="variant() === 'overlay' ? 'media' : undefined"
         uiButtonBorderShape="capsule"
         uiControlSize="regular"
         data-testid="landing-locale-toggle"
@@ -55,7 +56,7 @@ import { ThemeService } from './theme.service';
         type="button"
         uiButton
         [uiButtonStyle]="variant() === 'overlay' ? 'glass' : 'bordered'"
-        [uiOnMedia]="variant() === 'overlay'"
+        [uiBackdrop]="variant() === 'overlay' ? 'media' : undefined"
         uiButtonBorderShape="capsule"
         uiControlSize="regular"
         [uiIconOnly]="true"

@@ -1,0 +1,70 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { UiButton } from '@creativo/ui/button';
+import { UiToolbar } from '@creativo/ui/layout';
+import {
+  UiCard,
+  UiListGroup,
+  UiListRow,
+  UiNotice,
+  UiSectionHeader,
+} from '@creativo/ui/patterns';
+import { ScFigure, ScFigures } from '@showcase/shared/figure';
+
+/**
+ * One piece of markup, `<button uiButton>`, in the containers a button
+ * stands in most: each draws the look its context gives it. Nothing here
+ * names a style or a size.
+ */
+@Component({
+  selector: 'sc-ex-button-in-context',
+  imports: [
+    ScFigure,
+    ScFigures,
+    UiButton,
+    UiCard,
+    UiListGroup,
+    UiListRow,
+    UiNotice,
+    UiSectionHeader,
+    UiToolbar,
+  ],
+  template: `
+    <sc-figures>
+      <sc-figure scCaption="Content" scCode="no container">
+        <button uiButton type="button">Добави</button>
+      </sc-figure>
+      <sc-figure scCaption="Top bar" scCode="ui-toolbar">
+        <ui-toolbar>
+          <button uiButton type="button">Добави</button>
+        </ui-toolbar>
+      </sc-figure>
+      <sc-figure scCaption="Section header" scCode="ui-section-header">
+        <ui-section-header uiHeaderProminence="increased">
+          <h3 uiTitle>Услуги</h3>
+          <button uiButton uiSectionAction type="button">Добави</button>
+        </ui-section-header>
+      </sc-figure>
+      <sc-figure scCaption="List row" scCode="ui-list-row [uiTrailing]">
+        <ui-list-group>
+          <ui-list-row>
+            Брада
+            <button uiButton uiTrailing type="button">Добави</button>
+          </ui-list-row>
+        </ui-list-group>
+      </sc-figure>
+      <sc-figure scCaption="Notice" scCode="ui-notice [uiNoticeActions]">
+        <ui-notice uiLabel="Услуги">
+          <p>Още няма услуги.</p>
+          <button uiButton uiNoticeActions type="button">Добави</button>
+        </ui-notice>
+      </sc-figure>
+      <sc-figure scCaption="Card" scCode="ui-card">
+        <ui-card>
+          <button uiButton type="button">Добави</button>
+        </ui-card>
+      </sc-figure>
+    </sc-figures>
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ButtonInContextExample {}

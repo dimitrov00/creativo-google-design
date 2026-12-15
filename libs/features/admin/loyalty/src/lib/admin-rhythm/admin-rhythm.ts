@@ -641,7 +641,7 @@ export class AdminRhythm implements AdminRhythmLeaving {
       id: RhythmAlertAnswer.Keep,
       label: translate('admin.rhythm.confirm.discardKeep'),
       role: 'cancel',
-      preferred: confirm === RhythmConfirmation.Discard,
+      defaultAction: confirm === RhythmConfirmation.Discard,
       testId: 'admin-rhythm-confirm-keep',
     };
     if (confirm === RhythmConfirmation.Discard) {
@@ -659,7 +659,6 @@ export class AdminRhythm implements AdminRhythmLeaving {
       {
         id: RhythmAlertAnswer.Save,
         label: translate('admin.rhythm.save'),
-        role: 'default',
         testId: 'admin-rhythm-confirm-save',
       },
       keep,

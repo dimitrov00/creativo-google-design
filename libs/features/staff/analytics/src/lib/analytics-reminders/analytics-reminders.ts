@@ -60,9 +60,6 @@ import type { AnalyticsReminderVm } from './analytics-reminders.vm';
           uiNoticeActions
           type="button"
           uiButton
-          uiButtonStyle="bordered"
-          uiTint="neutral"
-          uiControlSize="regular"
           data-testid="analytics-reminder-extend"
           (click)="extend(row.barberId)"
         >

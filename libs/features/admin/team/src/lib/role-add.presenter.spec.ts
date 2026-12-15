@@ -187,7 +187,6 @@ describe('roleAddQuestionVm — the question a row asks', () => {
       {
         id: LinkAnswer.Confirm,
         label: 'Добави',
-        role: 'default',
         testId: 'team-role-confirm',
       },
       {

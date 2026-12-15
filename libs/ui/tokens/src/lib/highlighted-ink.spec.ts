@@ -155,7 +155,9 @@ const MEDAL = 'libs/ui/patterns/src/lib/medal/medal.css';
 const BADGE = 'libs/ui/button/src/lib/badge/badge.css';
 const STATUS_INDICATOR =
   'libs/ui/patterns/src/lib/status-indicator/status-indicator.css';
-const ALERT = 'libs/ui/patterns/src/lib/alert/alert.css';
+// An alert's answers are the one button (contextual styling, Phase 3): its
+// destructive answer is the button's destructive ink.
+const BUTTON = 'libs/ui/button/src/lib/button/button.css';
 const MODIFIERS = 'libs/ui/modifiers/modifiers.css';
 
 /**
@@ -1274,9 +1276,9 @@ describe('a tone word reads an ink the grammar steps', () => {
       'destructive',
     ],
     [
-      'an alert’s destructive action',
-      ALERT,
-      ".ui-alert__action[data-role='destructive']",
+      'an alert’s destructive answer, the button’s destructive ink',
+      BUTTON,
+      ".ui-button[data-role='destructive']",
       'destructive',
     ],
     [

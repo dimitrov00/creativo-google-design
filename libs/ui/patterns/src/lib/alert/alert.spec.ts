@@ -29,7 +29,7 @@ class Host {
       id: 'keep',
       label: 'Продължи редакцията',
       role: 'cancel',
-      preferred: true,
+      defaultAction: true,
       testId: 'keep',
     },
   ]);
@@ -88,7 +88,7 @@ describe('UiAlert', () => {
 
     fixture.componentInstance.actions.set([
       { id: 'delete', label: 'Изтрий', role: 'destructive' },
-      { id: 'cancel', label: 'Отказ', role: 'cancel', preferred: true },
+      { id: 'cancel', label: 'Отказ', role: 'cancel', defaultAction: true },
     ]);
     fixture.detectChanges();
     expect(
@@ -97,13 +97,44 @@ describe('UiAlert', () => {
         ?.getAttribute('data-layout'),
     ).toBe('row');
     expect(labels()).toEqual(['Отказ', 'Изтрий']);
-    const cancel = dialog()?.querySelector('.ui-alert__action');
-    expect(cancel?.hasAttribute('data-preferred')).toBe(true);
-    expect(
-      dialog()
-        ?.querySelectorAll('.ui-alert__action')[1]
-        ?.getAttribute('data-role'),
-    ).toBe('destructive');
+    // The default action is the button's primary action; the roles are
+    // the button's own.
+    const [cancel, destructive] = [
+      ...(dialog()?.querySelectorAll<HTMLElement>('.ui-alert__action') ?? []),
+    ];
+    expect(cancel?.hasAttribute('data-primary-action')).toBe(true);
+    expect(cancel?.getAttribute('data-role')).toBe('cancel');
+    expect(destructive?.hasAttribute('data-primary-action')).toBe(false);
+    expect(destructive?.getAttribute('data-role')).toBe('destructive');
+  });
+
+  // An answer is the one button standing in the alert's context: its table
+  // draws it plain and large, and the context sheet keys on where it
+  // stands. An answer with no role (SwiftUI's `nil`) stamps none.
+  it('draws every answer as the button in the alert’s context: plain, large, on the state layer', async () => {
+    fixture.componentInstance.actions.set([
+      { id: 'later', label: 'По-късно' },
+      { id: 'now', label: 'Сега', defaultAction: true },
+    ]);
+    fixture.componentInstance.presented.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const answers = [
+      ...(dialog()?.querySelectorAll<HTMLElement>('.ui-alert__action') ?? []),
+    ];
+    expect(answers).toHaveLength(2);
+    for (const answer of answers) {
+      expect(answer.classList.contains('ui-button')).toBe(true);
+      expect(answer.dataset['uiContext']).toBe('alert');
+      expect(answer.dataset['buttonStyle']).toBe('plain');
+      expect(answer.dataset['controlSize']).toBe('large');
+      expect(answer.hasAttribute('data-interactive')).toBe(true);
+      expect(answer.hasAttribute('data-role')).toBe(false);
+    }
+    expect(answers.map((a) => a.hasAttribute('data-primary-action'))).toEqual([
+      false,
+      true,
+    ]);
   });
 
   it('reports the answer pressed, and Escape as a dismissal', async () => {
@@ -119,7 +150,7 @@ describe('UiAlert', () => {
     expect(cancel.defaultPrevented).toBe(true);
   });
 
-  it('gives the preferred answer on Return at the surface, and keeps Escape to itself', async () => {
+  it('gives the default action on Return at the surface, and keeps Escape to itself', async () => {
     fixture.componentInstance.presented.set(true);
     fixture.detectChanges();
     await fixture.whenStable();

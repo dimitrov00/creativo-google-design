@@ -21,6 +21,7 @@ import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import { UiOverlayDirective, UiRevealDirective } from '@creativo/ui/modifiers';
 import { UiSectionHeader } from '@creativo/ui/patterns';
+import { UiBackdropDirective } from '@creativo/ui/environment';
 
 /**
  * Careers — v2 `hiring-section.tsx`: a dark video card whose only
@@ -33,6 +34,7 @@ import { UiSectionHeader } from '@creativo/ui/patterns';
   selector: 'cr-hiring-section',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    UiBackdropDirective,
     RouterLink,
     TranslocoDirective,
     UiAmbientVideo,

@@ -86,7 +86,6 @@
       uiButton
       uiButtonStyle="plain"
       uiRole="destructive"
-      uiControlSize="regular"
       class="analytics-goal-sheet__remove"
       data-testid="analytics-goal-remove"
       [disabled]="goal.saving"
@@ -101,9 +100,7 @@
     <button
       type="button"
       uiButton
-      uiPrimary
-      uiButtonStyle="borderedProminent"
-      uiControlSize="large"
+      uiPrimaryAction
       [disabled]="!goal.saveEnabled"
       [uiLoading]="goal.saving"
       data-testid="analytics-goal-save"

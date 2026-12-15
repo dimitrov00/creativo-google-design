@@ -86,7 +86,6 @@ export function roleAddQuestionVm(
       {
         id: LinkAnswer.Confirm,
         label: roleAddWords.addLabel,
-        role: 'default',
         testId: 'team-role-confirm',
       },
       {

@@ -17,7 +17,6 @@
       routerLink="/staff/schedule"
       uiButtonStyle="bordered"
       uiTint="neutral"
-      uiControlSize="regular"
       [uiIconOnly]="true"
       [attr.aria-label]="vm.backLabel"
       [class.staff-analytics__back--tab]="backIsTab()"
@@ -97,7 +96,6 @@
           uiButton
           uiButtonStyle="bordered"
           uiTint="neutral"
-          uiControlSize="regular"
           uiMenuTrigger
           class="staff-analytics__scope-trigger"
           [attr.aria-label]="scope.menuLabel + ': ' + scope.label"
@@ -132,7 +130,6 @@
           uiButton
           uiButtonStyle="bordered"
           uiTint="neutral"
-          uiControlSize="regular"
           uiMenuTrigger
           aria-live="polite"
           [attr.aria-label]="vm.period.menuLabel + ': ' + vm.period.label"
@@ -164,7 +161,6 @@
         type="button"
         uiButton
         uiButtonStyle="bordered"
-        uiControlSize="small"
         data-testid="analytics-retry"
         (click)="store.retry()"
       >
@@ -323,9 +319,6 @@
         uiNoticeActions
         type="button"
         uiButton
-        uiButtonStyle="bordered"
-        uiTint="neutral"
-        uiControlSize="regular"
         data-testid="analytics-zone-retry"
         (click)="store.retryZone()"
       >

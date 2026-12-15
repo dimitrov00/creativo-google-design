@@ -44,7 +44,7 @@ content stands, and an element's `.automatic` style resolves from it.
   looks, then the element's context table, then its default. The values a
   look paints with follow the same order: a knob set on the element, the
   theme's block for its context, the element's fallback token.
-- **Meaning never comes from a context.** Role, `uiPrimary`, selection and
+- **Meaning never comes from a context.** Role, `uiPrimaryAction`, selection and
   ARIA stay on the element, written by the caller.
 - **Only design-system containers provide a context**, and each element's
   context table is total over `UiContext`, so a new context does not

@@ -13,7 +13,6 @@ import { UiButton } from './button';
     [uiControlSize]="'small'"
     [uiLoading]="loading"
     [uiMultiline]="multiline"
-    [uiSpread]="spread"
   >
     Save
   </button>`,
@@ -21,7 +20,6 @@ import { UiButton } from './button';
 class HostComponent {
   loading = false;
   multiline = false;
-  spread = false;
 }
 
 @Component({
@@ -104,7 +102,6 @@ describe('UiButton', () => {
     expect(el.hasAttribute('data-selected')).toBe(false);
     expect(el.hasAttribute('data-icon-only')).toBe(false);
     expect(el.hasAttribute('data-multiline')).toBe(false);
-    expect(el.hasAttribute('data-spread')).toBe(false);
   });
 
   it('stamps data-multiline for wrapping labels', () => {
@@ -112,13 +109,6 @@ describe('UiButton', () => {
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement.querySelector('button');
     expect(el.getAttribute('data-multiline')).toBe('');
-  });
-
-  it('stamps data-spread as a bare attribute (full-width sheet-CTA row)', () => {
-    fixture.componentInstance.spread = true;
-    fixture.detectChanges();
-    const el: HTMLElement = fixture.nativeElement.querySelector('button');
-    expect(el.getAttribute('data-spread')).toBe('');
   });
 });
 
@@ -326,45 +316,36 @@ describe('button.css · targets and the ring', () => {
   });
 
   /*
-   * The section header's action wears the same recipe from its own sheet —
-   * for every size, and held inside the column on the inline axis. Its
-   * rule is the more specific one (four simple selectors against these
-   * two and three) and writes exactly the properties these write, so
-   * there it replaces the button's slop whole, whichever sheet loads
-   * first: nothing of this one shows through for it to fight.
+   * The section header's action (`data-ui-context='sectionHeader'`) wears
+   * the same recipe — for every size, and held inside the column on the
+   * inline axis. The rule is the button's own for that context, after the
+   * small rules, writing exactly the properties they write, so there it
+   * replaces the button's slop whole; its icon-only twin ties the small
+   * icon-only rule and wins by that order.
    */
-  it('writes only what the section header’s own slop writes, so that rule replaces it whole', () => {
-    const header = readFileSync(
-      resolve(
-        __dirname,
-        '../../../../patterns/src/lib/section-header/section-header.css',
-      ),
-      'utf8',
-    )
-      .replace(/\/\*[\s\S]*?\*\//g, '')
-      .replace(/\s+/g, ' ');
-    const selector =
-      '.ui-section-header[data-header-prominence] > [uisectionaction].ui-button::before';
-    const start = header.indexOf(`${selector} {`);
-    expect(start).toBeGreaterThan(-1);
+  const HEADER = ".ui-button[data-ui-context='sectionHeader']";
+  it('writes only what the small slop writes in a section header, after it, so it replaces it whole', () => {
     const names = (body: string): string[] =>
       body
         .split(';')
         .map((declaration) => declaration.split(':')[0]?.trim() ?? '')
         .filter((name) => name !== '')
         .sort();
-    const theirs = names(
-      header.slice(header.indexOf('{', start) + 1, header.indexOf('}', start)),
+    const group = `${HEADER}::before, ${HEADER}[data-icon-only]::before`;
+    const theirs = rule(group);
+    expect(theirs).toContain(`inset: ${SLOP} 0;`);
+    expect(names(theirs)).toEqual(['content', 'inset', 'position']);
+    expect(names(rule(`${SMALL}:where(button, a)::before`))).toEqual(
+      names(theirs),
     );
-    expect(theirs).toEqual(['content', 'inset', 'position']);
-    expect(names(rule(`${SMALL}:where(button, a)::before`))).toEqual(theirs);
     expect(
       names(rule(`${SMALL}[data-icon-only]:where(button, a)::before`)),
     ).toEqual(['inset']);
-    // …and the anchor there is a real rule, over this sheet's `:where()`.
-    expect(header).toMatch(
-      /\.ui-section-header\[data-header-prominence\] > \[uisectionaction\]\.ui-button \{ position: relative; z-index: 1; \}/,
+    expect(css.indexOf(`${group} {`)).toBeGreaterThan(
+      css.indexOf(`${SMALL}[data-icon-only]:where(button, a)::before {`),
     );
+    // …and the anchor there is a real rule, over the small rung's `:where()`.
+    expect(rule(HEADER)).toBe('position: relative; z-index: 1;');
   });
 
   it('leaves the decorative span without a target of its own', () => {
@@ -420,7 +401,7 @@ describe('button.css · bordered', () => {
   }
 
   const BORDERED = ".ui-button[data-button-style='bordered']";
-  const GLYPH = `${BORDERED}:not([data-tint]):not([data-icon-only]):not([data-role]) .ui-icon`;
+  const GLYPH = `${BORDERED}:not([data-tint]):not([data-icon-only]):not([data-role='destructive']) .ui-icon`;
 
   it('labels the accent wash in the primary ink, the wash unchanged at 12%', () => {
     const rest = rule(BORDERED);
@@ -477,6 +458,12 @@ describe('button.css · bordered', () => {
 
     button.dataset['role'] = 'destructive';
     expect(glyph.matches(GLYPH)).toBe(false);
+    // Only the destructive role has an ink of its own: a confirm, cancel or
+    // close button keeps the accent glyph beside its label.
+    for (const role of ['confirm', 'cancel', 'close']) {
+      button.dataset['role'] = role;
+      expect(glyph.matches(GLYPH)).toBe(true);
+    }
     delete button.dataset['role'];
 
     // Another style's glyph rides its label's ink.

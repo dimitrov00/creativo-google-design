@@ -47,3 +47,11 @@
   color: var(--sys-color-secondary-label);
   text-align: center;
 }
+
+/* Content's pair: the two buttons side by side, as a bar would set them. */
+.contexts__pair {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sys-space-compact);
+}

@@ -1,0 +1,7 @@
+/* Demo prop only — a rail wider than the label, so the infinity frame has
+   a row to fill. A fixed width, because the figure sizes to its content
+   and a percentage of that is the label's own width again. */
+.button__rail {
+  inline-size: 18rem;
+  max-inline-size: 100%;
+}

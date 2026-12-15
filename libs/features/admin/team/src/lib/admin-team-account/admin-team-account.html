@@ -11,9 +11,6 @@
         uiLeading
         uiButton
         routerLink="/admin/team"
-        uiButtonStyle="bordered"
-        uiTint="neutral"
-        uiControlSize="regular"
         [uiIconOnly]="true"
         [attr.aria-label]="t('admin.team.member.back')"
         data-testid="admin-team-account-back"
@@ -71,9 +68,6 @@
           uiNoticeActions
           type="button"
           uiButton
-          uiButtonStyle="bordered"
-          uiTint="neutral"
-          uiControlSize="regular"
           [uiLoading]="store.pending()"
           [disabled]="store.pending()"
           data-testid="account-sessions-retry"
@@ -214,9 +208,7 @@
       <button
         type="button"
         uiButton
-        uiPrimary
-        uiButtonStyle="borderedProminent"
-        uiControlSize="large"
+        uiPrimaryAction
         [uiLoading]="store.pending()"
         data-testid="account-save"
         (click)="save()"

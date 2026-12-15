@@ -95,14 +95,17 @@
   }
 
   /* Slot contract — shared with ui-sheet-action-bar: the PRIMARY child
-     (spread geometry, prominent variant, or explicit `uiPrimary` marker —
-     DOM lowercases slot attributes) docks trailing via the bar's own
-     Spacer; secondaries cluster leading at their intrinsic box. The primary
-     HUGS its label at EVERY viewport (SwiftUI bottom-bar trailing
-     placement; owner ruling 2026-07-25 — no full-width spread anywhere). */
-  .ui-page-action-bar > [data-spread],
-  .ui-page-action-bar > [data-button-style='borderedProminent'],
-  .ui-page-action-bar > [uiprimary] {
+     docks trailing via the bar's own Spacer; secondaries cluster leading at
+     their intrinsic box. The caller says which child is primary
+     (≙ `.primaryAction`): `uiPrimaryAction` written on it (the DOM
+     lowercases the attribute; a host that is no button, a menu, carries it
+     as is), or the button's own `data-primary-action`, which a bound
+     `[uiPrimaryAction]` and `uiRole="confirm"` stamp. The bar no longer
+     guesses it from the look (contextual-styling Phase 3): the look is
+     what the bar gives its primary. The primary HUGS its label at EVERY
+     viewport (SwiftUI bottom-bar trailing placement; owner ruling
+     2026-07-25 — no full-width spread anywhere). */
+  .ui-page-action-bar > :is([uiprimaryaction], [data-primary-action]) {
     margin-inline-start: auto;
     /* The primary keeps its label whole: beside a fill it is the fill that
        gives way, never the action (a squeezed «Приложи (2)» wrapped onto
@@ -111,12 +114,7 @@
     white-space: nowrap;
   }
 
-  .ui-page-action-bar
-    > :not(
-      [data-spread],
-      [data-button-style='borderedProminent'],
-      [uiprimary]
-    ) {
+  .ui-page-action-bar > :not([uiprimaryaction], [data-primary-action]) {
     flex: 0 0 auto;
   }
 
@@ -142,10 +140,8 @@
     justify-content: center;
   }
 
-  .ui-page-action-bar[data-layout='stacked'] > [data-spread],
   .ui-page-action-bar[data-layout='stacked']
-    > [data-button-style='borderedProminent'],
-  .ui-page-action-bar[data-layout='stacked'] > [uiprimary] {
+    > :is([uiprimaryaction], [data-primary-action]) {
     margin-inline-start: 0;
   }
 }

@@ -14,13 +14,14 @@ import { ScInline } from '@showcase/shared/inline';
 import { ScKeys } from '@showcase/shared/keys';
 import { ScPage } from '@showcase/shared/page';
 import { ScPractice } from '@showcase/shared/practice';
+import { ScReferenceTable } from '@showcase/shared/reference-table';
 import { ScSection } from '@showcase/shared/section';
 
 /**
  * The page of every element whose documentation is a docs file beside it
  * (`<slug>.docs.ts`, `@creativo/ui/docs`). One layout for all of them, in
  * one order: the overview, the anatomy, the practices with their do and
- * don't, the examples, the keys — then what `sc-page` prints from the
+ * don't, the examples, «In context», the keys — then what `sc-page` prints from the
  * element's own source (API, slots, custom properties, state attributes,
  * resources, change log).
  *
@@ -41,6 +42,7 @@ import { ScSection } from '@showcase/shared/section';
     ScKeys,
     ScPage,
     ScPractice,
+    ScReferenceTable,
     ScSection,
     UiStack,
   ],
@@ -70,6 +72,23 @@ export class ElementDocsPage {
     ...example,
     component: this.componentOf(example.id),
   }));
+
+  /**
+   * «In context»: the strip, then the table `pnpm ui:docs` read from the
+   * element's context file and the context sheet.
+   */
+  protected readonly inContext =
+    this.docs.contexts === undefined || this.content.contexts === undefined
+      ? null
+      : {
+          about: this.docs.contexts.about,
+          component: this.componentOf(this.docs.contexts.example),
+          columns: this.content.contexts.columns,
+          rows: this.content.contexts.rows.map((row) => ({
+            name: row.context,
+            cells: row.cells.map((cell) => (cell === '' ? {} : { code: cell })),
+          })),
+        };
 
   private componentOf(id: string) {
     return this.content.examples[id] ?? null;

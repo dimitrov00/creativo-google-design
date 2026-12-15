@@ -4,20 +4,35 @@ import {
   DestroyRef,
   ElementRef,
   ViewEncapsulation,
+  booleanAttribute,
+  computed,
   inject,
   input,
 } from '@angular/core';
-import type {
-  UiButtonStyle,
-  UiButtonTint,
-  UiControlSize,
+import {
+  injectUiEnvironment,
+  injectUiLooks,
+  uiLookAt,
+  type UiButtonStyle,
+  type UiButtonTint,
+  type UiControlSize,
 } from '@creativo/ui/environment';
 import { UiPaddingDirective } from '@creativo/ui/modifiers';
 import { UiBadge } from '../badge/badge';
 import { UiProgressView } from '../progress-view/progress-view';
+import { BUTTON_LOOKS, resolveButtonLook } from './button.context';
 
 /**
- * ≙ SwiftUI `ButtonRole` — recolors any style, exactly like `Button(role:)`.
+ * ≙ SwiftUI `ButtonRole` (iOS 26's four) — what the button MEANS, said by its
+ * caller; a context never gives one (docs/designs/contextual-styling.md § 4).
+ *
+ * - `destructive` recolors any style, exactly like `Button(role:)`.
+ * - `confirm` is the action that completes what the place is for (a bar's
+ *   Done): where it stands asks for it, it takes the place's primary look,
+ *   as `uiPrimaryAction` does (a top bar draws it prominent).
+ * - `cancel` and `close` back out and dismiss: they take the place's look
+ *   and say what they are to assistive technology and to the platform's
+ *   ordering (an alert leads with `cancel`).
  *
  * There is deliberately no `warning` tier. HIG does not tint primary buttons
  * by severity — a filled prominent button is the tint colour, and even a
@@ -25,7 +40,7 @@ import { UiProgressView } from '../progress-view/progress-view';
  * amber CTA. An action that trades one thing for another says so in its
  * LABEL ("Replace"), which is the rule about never relying on colour alone.
  */
-export type UiButtonRole = 'destructive';
+export type UiButtonRole = 'destructive' | 'confirm' | 'cancel' | 'close';
 /**
  * ≙ SwiftUI `.buttonBorderShape(_:)`.
  *
@@ -51,6 +66,27 @@ export type UiButtonBorderShape = 'roundedRectangle' | 'capsule';
  * it prints (WCAG 2.5.3), and hide it with `aria-hidden` only inside a
  * cluster a reader is told about in other words.
  *
+ *
+ * WHERE IT STANDS (≙ `PrimitiveButtonStyle.automatic`,
+ * docs/designs/contextual-styling.md § 5.1). The style, tint and size
+ * default to `automatic`: the button takes the look the container it stands
+ * in asks for (`button.context.ts`), so a bar button, an action bar's
+ * primary, a notice's action and a row's accessory need no input written.
+ * For each, the button's own input wins, then what a caller set on an
+ * ancestor (`[uiButtonStyle]`, `[uiControlSize]`, `[uiTint]`), then the
+ * theme's looks (`provideUiLooks`), then the table. Plain content keeps the
+ * filled capsule. The resolved look lands on the `data-*` attributes the
+ * stylesheet reads, and `data-ui-context` says where it stands.
+ * `uiPrimaryAction` marks the action a place is for; what is behind the button
+ * (`uiBackdrop="media"` on it or around it) gives it its on-media look.
+ *
+ * KNOBS (set by `libs/ui/tokens/theme-contexts.css` on the button by its
+ * `data-ui-context`, or by a caller on the button itself; each falls back to
+ * today's token): `--ui-button-radius` (the corner radius),
+ * `--ui-button-font` and `--ui-button-font-weight` (the label's type),
+ * `--ui-button-ink` (the label's ink in the `plain` style),
+ * `--ui-button-padding-block` and `--ui-button-padding-inline`.
+ *
  * @uiPurpose The button: a press that does something or goes somewhere, in the
  *   plain, bordered, prominent or glass style, with its own busy spinner.
  * @uiSwiftUI `Button` with `.buttonStyle(_:)`, `.controlSize(_:)` and
@@ -59,6 +95,12 @@ export type UiButtonBorderShape = 'roundedRectangle' | 'capsule';
  * @uiNotThis A pill that stays on or off is `uiChip`; an on/off setting is
  *   `uiSwitch`.
  * @uiSlot default The label: a short verb phrase, with a `ui-icon` before or after it when a glyph helps.
+ * @uiCssVar --ui-button-radius The corner radius, in place of the shape's own (the capsule's, or the large rounded rectangle's). A context block sets it; an alert's answers are square cells.
+ * @uiCssVar --ui-button-font The label's type, in place of the size's own (callout; subheadline when small).
+ * @uiCssVar --ui-button-font-weight The label's weight, in place of semibold.
+ * @uiCssVar --ui-button-ink The label's ink in the `plain` style, in place of the secondary label: a section header's link, an alert's answer.
+ * @uiCssVar --ui-button-padding-block The room above and below the label, in place of none: the height is the size's own.
+ * @uiCssVar --ui-button-padding-inline The room beside the label, in place of the size's own (compact, regular or comfortable).
  */
 @Component({
   selector: 'button[uiButton], a[uiButton], span[uiButton]',
@@ -88,9 +130,7 @@ export type UiButtonBorderShape = 'roundedRectangle' | 'capsule';
     }
     @if (uiLoading()) {
       <span class="ui-button__progress" aria-hidden="true">
-        <ui-progress-view
-          [uiControlSize]="uiControlSize() === 'large' ? 'regular' : 'small'"
-        />
+        <ui-progress-view [uiControlSize]="ringSize()" />
       </span>
     }`,
   imports: [UiBadge, UiProgressView],
@@ -102,14 +142,15 @@ export type UiButtonBorderShape = 'roundedRectangle' | 'capsule';
   encapsulation: ViewEncapsulation.None,
   host: {
     class: 'ui-button',
-    '[attr.data-button-style]': 'uiButtonStyle()',
+    '[attr.data-ui-context]': 'environment().context',
+    '[attr.data-button-style]': 'look().buttonStyle',
     '[attr.data-role]': 'uiRole() ?? null',
-    '[attr.data-tint]': 'uiTint() ?? null',
-    '[attr.data-control-size]': 'uiControlSize()',
+    '[attr.data-tint]': "look().tint === 'neutral' ? 'neutral' : null",
+    '[attr.data-control-size]': 'look().controlSize',
+    '[attr.data-primary-action]': "primaryAction() ? '' : null",
     '[attr.data-border-shape]': 'uiButtonBorderShape()',
     '[attr.data-state]': 'uiLoading() ? "loading" : null',
-    '[attr.data-spread]': "uiSpread() ? '' : null",
-    '[attr.data-on-media]': "uiOnMedia() ? '' : null",
+    '[attr.data-on-media]': "look().onMedia ? '' : null",
     '[attr.data-icon-only]': "uiIconOnly() ? '' : null",
     '[attr.data-multiline]': "uiMultiline() ? '' : null",
     '[attr.data-selected]': "uiSelected() ? '' : null",
@@ -123,31 +164,30 @@ export type UiButtonBorderShape = 'roundedRectangle' | 'capsule';
 export class UiButton {
   /** `.buttonStyle(_:)` — how loudly the button asks: `plain` words, a
    *  tinted or stroked box, the filled `borderedProminent`, or `glass`
-   *  chrome over media. */
-  readonly uiButtonStyle = input<UiButtonStyle>('borderedProminent');
-  /** `Button(role: .destructive)` — composes with any uiButtonStyle. */
+   *  chrome over media. `automatic` (the default) takes the look where it
+   *  stands asks for. */
+  readonly uiButtonStyle = input<UiButtonStyle>('automatic');
+  /** `Button(role:)` — `destructive` recolors any style; `confirm` takes
+   *  the place's primary look; `cancel` and `close` say what they do. */
   readonly uiRole = input<UiButtonRole | undefined>(undefined);
-  /** `.tint(_:)` — unset keeps the accent tint; `neutral` is the gray
-   *  utility chip (sheet closes, layout toggles). */
+  /** `.tint(_:)` — `accent` or `neutral` (the gray utility chip). Unset,
+   *  the tint goes with the style: the one where it stands asks for, or the
+   *  accent for a style written here. */
   readonly uiTint = input<UiButtonTint | undefined>(undefined);
   /** `.controlSize(_:)` — the 36 / 44 / 52 height tier every control
-   *  shares. */
-  readonly uiControlSize = input<UiControlSize>('regular');
+   *  shares. Unset, the size where it stands asks for (`regular` in plain
+   *  content). */
+  readonly uiControlSize = input<UiControlSize | undefined>(undefined);
+  /** ≙ `.primaryAction` / `.confirmationAction`: the one action this place
+   *  is for. Meaning, said by the caller: an action bar docks it trailing
+   *  and draws it filled, a bar draws it prominent. */
+  readonly uiPrimaryAction = input(false, { transform: booleanAttribute });
   /** `.buttonBorderShape(_:)` — a capsule unless `roundedRectangle` is
    *  asked for. */
   readonly uiButtonBorderShape = input<UiButtonBorderShape>('capsule');
   /** Busy: the button's own ring turns in the label's place, a press does
    *  nothing and `aria-busy` says so. */
   readonly uiLoading = input(false);
-  /** Sheet-CTA ROW GRAMMAR: tall pill, leading content clustered, trailing
-   *  glyph at the far edge. Width is NOT part of the grammar — like every
-   *  button it hugs its content; compose with
-   *  `uiFrame uiFrameMaxWidth="infinity"` (.frame(maxWidth: .infinity))
-   *  when the row should fill. */
-  readonly uiSpread = input(false);
-  /** Over video/photography: prominent renders white-on-media in both
-   *  themes (a theme-colored pill sinks into dark footage). */
-  readonly uiOnMedia = input(false);
   /** SwiftUI `.labelStyle(.iconOnly)`: square glyph box at the exact
    *  size tier (36/44/52) — the circular icon button hand-rolled across
    *  the landing (header trigger, sheet closes, layout toggles…). */
@@ -172,6 +212,35 @@ export class UiButton {
    *  noise. Decoration, like the dot: say the count in the accessible name
    *  too. */
   readonly uiBadgeCount = input<number | null>(null);
+
+  /** Where the button stands: the nearest container's environment. */
+  protected readonly environment = injectUiEnvironment();
+  private readonly looks = injectUiLooks();
+
+  /** The action its place is for: marked `uiPrimaryAction`, or `confirm`. */
+  protected readonly primaryAction = computed(
+    () => this.uiPrimaryAction() || this.uiRole() === 'confirm',
+  );
+
+  /** The look the button draws (docs/designs/contextual-styling.md § 3.4). */
+  protected readonly look = computed(() => {
+    const environment = this.environment();
+    return resolveButtonLook(
+      {
+        buttonStyle: this.uiButtonStyle(),
+        controlSize: this.uiControlSize(),
+        tint: this.uiTint(),
+        primaryAction: this.primaryAction(),
+      },
+      environment,
+      uiLookAt(BUTTON_LOOKS, this.looks().button, environment.context),
+    );
+  });
+
+  /** The busy ring: the button's resolved size, a step down for `large`. */
+  protected readonly ringSize = computed<UiControlSize>(() =>
+    this.look().controlSize === 'large' ? 'regular' : 'small',
+  );
 
   constructor() {
     // BUSY REFUSES THE CLICK, NOT ONLY THE POINTER. `aria-busy` blocks

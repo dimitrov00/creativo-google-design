@@ -535,10 +535,6 @@ const DESTRUCTIVE_READERS = [
     ".ui-menu__item:not(.ui-list-row)[data-role='destructive']",
   ],
   [
-    'libs/ui/patterns/src/lib/alert/alert.css',
-    ".ui-alert__action[data-role='destructive']",
-  ],
-  [
     'libs/ui/patterns/src/lib/status-indicator/status-indicator.css',
     ".ui-status-indicator[data-tone='destructive']",
   ],

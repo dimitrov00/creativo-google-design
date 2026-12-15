@@ -54,7 +54,7 @@ export type UiIconScale = 'small' | 'medium' | 'large';
  * and becomes `role="img"` with that name. A glyph that names the action
  * leads its words (SwiftUI's `Label`) in buttons and rows; accessory glyphs
  * trail: `field.popUp`, `field.expand`, `nav.disclosure`, `link.external`,
- * and the `uiSpread` row's trailing glyph.
+ * and a call to action's `appointment.launch`.
  *
  * Failure — a key that cannot resolve renders an empty em box stamped
  * `data-missing` (dashed in development) and is reported once through

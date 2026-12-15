@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { UiButton } from '@creativo/ui/button';
+import { UiBackdropDirective } from '@creativo/ui/environment';
 
 /**
  * The page's booking chord — the capsule `/auth → /book` CTA the landing
@@ -12,7 +13,7 @@ import { UiButton } from '@creativo/ui/button';
 @Component({
   selector: 'cr-booking-cta',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, TranslocoDirective, UiButton],
+  imports: [UiBackdropDirective, RouterLink, TranslocoDirective, UiButton],
   host: { class: 'cr-booking-cta' },
   template: `
     <ng-container *transloco="let t">
@@ -20,10 +21,9 @@ import { UiButton } from '@creativo/ui/button';
         routerLink="/auth"
         [queryParams]="{ redirect: '/book' }"
         uiButton
-        uiButtonStyle="borderedProminent"
         uiControlSize="large"
         uiButtonBorderShape="capsule"
-        [uiOnMedia]="onMedia()"
+        [uiBackdrop]="onMedia() ? 'media' : undefined"
         [attr.data-testid]="testId() ?? null"
       >
         {{ t(labelKey()) }}

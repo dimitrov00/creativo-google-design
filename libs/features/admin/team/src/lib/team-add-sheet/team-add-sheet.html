@@ -121,9 +121,7 @@
       <button
         type="button"
         uiButton
-        uiPrimary
-        uiButtonStyle="borderedProminent"
-        [uiSpread]="true"
+        uiPrimaryAction
         [uiLoading]="busy()"
         [disabled]="(!canAdd() && !linkFailed()) || busy()"
         data-testid="team-add-save"

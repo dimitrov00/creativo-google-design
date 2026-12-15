@@ -42,7 +42,7 @@ export class AlertPage {
     },
     {
       keys: ['Return'],
-      does: 'On the card, give the preferred answer, or the cancel answer when none is preferred. On an answer, give that answer.',
+      does: 'On the card, give the default action, or the cancel answer when there is none. On an answer, give that answer.',
     },
     {
       keys: ['Esc'],
@@ -75,7 +75,7 @@ export class AlertPage {
       id: 'keep',
       label: this.samples.say('Продължи редакцията', 'Keep editing'),
       role: 'cancel',
-      preferred: true,
+      defaultAction: true,
     },
   ]);
 }

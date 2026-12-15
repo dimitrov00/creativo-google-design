@@ -122,8 +122,8 @@ import { ScCaption } from '@showcase/shared/caption';
           <button
             type="button"
             uiButton
+            uiPrimaryAction
             uiButtonStyle="borderedProminent"
-            [uiSpread]="true"
             (click)="saves.set(saves() + 1)"
           >
             Save

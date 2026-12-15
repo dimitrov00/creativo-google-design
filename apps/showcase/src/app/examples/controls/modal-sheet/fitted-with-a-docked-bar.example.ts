@@ -91,6 +91,7 @@ import {
           type="button"
           uiButton
           uiButtonStyle="bordered"
+          uiControlSize="regular"
           uiTint="neutral"
           (click)="resetFilter()"
         >
@@ -99,7 +100,9 @@ import {
         <button
           type="button"
           uiButton
+          uiPrimaryAction
           uiButtonStyle="borderedProminent"
+          uiControlSize="regular"
           (click)="filterOpen.set(false)"
         >
           Apply

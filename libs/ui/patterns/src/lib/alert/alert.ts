@@ -15,6 +15,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { UiButton } from '@creativo/ui/button';
 import {
   provideUiEnvironment,
   uiEnvironment,
@@ -33,15 +34,16 @@ import {
  * last in a stack. `destructive` wears the destructive ink — the ONLY
  * coloured answer: the rest are label ink, because this app's orange
  * accent is a neighbour of red and two tinted answers read as one colour
- * (owner, 2026-09-23). `preferred` draws bold: the answer the platform
- * would give on Return, which for an alert about losing something is the
- * one that keeps it.
+ * (owner, 2026-09-23). An answer with no `role` is SwiftUI's `nil` role:
+ * label ink. `defaultAction` (≙ `.keyboardShortcut(.defaultAction)`)
+ * draws bold and is the answer Return gives, which for an alert about
+ * losing something is the one that keeps it.
  */
 export interface UiAlertAction {
   readonly id: string;
   readonly label: string;
-  readonly role?: 'cancel' | 'destructive' | 'default';
-  readonly preferred?: boolean;
+  readonly role?: 'cancel' | 'destructive';
+  readonly defaultAction?: boolean;
   /** The button's `data-testid`, when a test needs to find it. */
   readonly testId?: string;
 }
@@ -82,8 +84,13 @@ let sequence = 0;
  * consumer flips `uiPresented`; the alert owns nothing but its own surface
  * and its exit.
  *
- * Built from the modifiers alone — controls depend on patterns, so a
- * pattern's buttons are its own plain buttons, as the toast's are.
+ * Its answers are the one button (`@creativo/ui/button` sits below
+ * patterns) standing in the alert's context: the button's table draws an
+ * answer `plain` and `large`, the context sheet makes it a square cell in
+ * the body face (`libs/ui/tokens/theme-contexts.css`), `defaultAction` is
+ * the button's `uiPrimaryAction`, and the modifier's state layer is its hover
+ * and press. The hairlines between answers and the row-or-stack choice
+ * stay the alert's.
  *
  * @uiPurpose Asks one short question the person must answer before anything
  *   else happens, with a few answers to pick from.
@@ -94,7 +101,7 @@ let sequence = 0;
  */
 @Component({
   selector: 'ui-alert',
-  imports: [UiInteractiveDirective, UiMaterialDirective],
+  imports: [UiButton, UiInteractiveDirective, UiMaterialDirective],
   template: `
     @if (shown()) {
       <dialog
@@ -129,12 +136,17 @@ let sequence = 0;
           </div>
           <div class="ui-alert__actions" [attr.data-layout]="layout()">
             @for (action of ordered(); track action.id) {
+              <!-- The one button, in the alert's context: its table draws
+                   an answer plain and large, the context sheet makes it a
+                   cell (theme-contexts.css). The state layer is the
+                   modifier's, as on every row. -->
               <button
                 type="button"
-                class="ui-alert__action"
+                uiButton
                 uiInteractive
-                [attr.data-role]="action.role ?? 'default'"
-                [attr.data-preferred]="action.preferred ? '' : null"
+                class="ui-alert__action"
+                [uiRole]="action.role"
+                [uiPrimaryAction]="action.defaultAction === true"
                 [attr.data-testid]="action.testId ?? null"
                 (click)="pick(action)"
               >
@@ -205,10 +217,10 @@ export class UiAlert implements UiEnvironmentSource {
       : 'stacked';
   });
 
-  /** The answer Return gives: the preferred one, else the safe one. */
+  /** The answer Return gives: the default action, else the safe one. */
   private readonly onReturn = computed(
     () =>
-      this.uiActions().find((action) => action.preferred) ??
+      this.uiActions().find((action) => action.defaultAction) ??
       this.uiActions().find((action) => action.role === 'cancel') ??
       null,
   );
@@ -268,7 +280,7 @@ export class UiAlert implements UiEnvironmentSource {
    * The dialog owns its keys. Escape and Tab stop here so a sheet the
    * alert was declared inside never hears them (its own Escape would
    * dismiss it under the card); Return on the surface — not on an answer,
-   * which activates itself — gives the preferred answer, as the platform
+   * which activates itself — gives the default action, as the platform
    * does.
    */
   protected onKeydown(event: KeyboardEvent): void {

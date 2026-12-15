@@ -85,8 +85,7 @@
               <span uiTrailing class="location-card__actions">
                 <a
                   uiButton
-                  uiButtonStyle="bordered"
-                  uiTint="neutral"
+                  uiControlSize="regular"
                   [uiIconOnly]="true"
                   [href]="location.callHref"
                   [attr.aria-label]="
@@ -101,6 +100,7 @@
                 <a
                   uiButton
                   uiButtonStyle="bordered"
+                  uiControlSize="regular"
                   [uiIconOnly]="true"
                   class="location-card__maps"
                   [href]="location.directionsHref"
@@ -332,7 +332,6 @@
       <a
         uiButton
         uiButtonStyle="strokedBorder"
-        uiControlSize="large"
         uiMaterial="regular"
         [uiIconOnly]="true"
         [href]="location.callHref"
@@ -347,7 +346,6 @@
       <a
         uiButton
         uiButtonStyle="strokedBorder"
-        uiControlSize="large"
         uiMaterial="regular"
         [uiIconOnly]="true"
         [href]="location.directionsHref"
@@ -368,10 +366,7 @@
         class="location-sheet__toolbar-book"
         href="/client"
         uiButton
-        uiPrimary
-        uiButtonStyle="borderedProminent"
-        uiControlSize="large"
-        [uiSpread]="true"
+        uiPrimaryAction
       >
         <span>{{ t('landing.location.book') }}</span>
         <ui-icon uiName="appointment.launch" />

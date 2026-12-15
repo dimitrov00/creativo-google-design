@@ -41,6 +41,7 @@ import {
 } from 'node:fs';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import vm from 'node:vm';
 import prettier from 'prettier';
 import ts from 'typescript';
 import {
@@ -63,6 +64,8 @@ export const INDEX_OUTPUT =
 export const LOADERS_OUTPUT =
   'apps/showcase/src/app/catalog/element-pages.loaders.generated.ts';
 export const PAGE_OUTPUTS = 'apps/showcase/src/app/catalog/pages';
+/** The context sheet: the knobs each element takes in each context. */
+export const CONTEXT_SHEET = 'libs/ui/tokens/theme-contexts.css';
 
 const DOCS_SUFFIX = '.docs.ts';
 const EXAMPLE_SUFFIX = '.example.ts';
@@ -118,7 +121,8 @@ export function libraryOf(file) {
 
 /**
  * Every example a docs record draws, once each, in the order the page
- * shows them: the anatomy's, the do and the don't, then the sections.
+ * shows them: the anatomy's, the do and the don't, the sections, then the
+ * «In context» strip.
  */
 export function exampleIdsOf(docs) {
   const ids = [
@@ -128,6 +132,7 @@ export function exampleIdsOf(docs) {
     ...(Array.isArray(docs.examples) ? docs.examples : []).map(
       (example) => example?.id,
     ),
+    docs.contexts?.example,
   ].filter((id) => typeof id === 'string' && id !== '');
   return [...new Set(ids)];
 }
@@ -216,6 +221,7 @@ export function validate({
   handPages = [],
   customProperties = new Set(),
   markers = new Set(),
+  contextFiles = [],
 }) {
   const problems = [];
   const nameOf = (element) => selectorNames(element.selector)[0];
@@ -401,6 +407,14 @@ export function validate({
         `${file}: \`anatomy.parts\` is empty; a diagram names at least one piece`,
       );
     }
+    if (docs.contexts !== undefined) {
+      const table = contextTableFile(file, slug);
+      if (!contextFiles.includes(table)) {
+        problems.push(
+          `${file}: \`contexts\` prints the element's context table, and there is none: write ${table}`,
+        );
+      }
+    }
   }
   for (const example of examples) {
     if (drawn.has(example.file)) continue;
@@ -560,14 +574,15 @@ export function validate({
  * The pages ready to write: each loaded record with what the generator
  * adds to it. Only called on pages `validate` found no fault in.
  */
-export function describe(pages, elements) {
+export function describe(pages, elements, root = WORKSPACE_ROOT) {
   const byName = new Map(
     elements.map((element) => [selectorNames(element.selector)[0], element]),
   );
   return pages
     .map(({ file, docs }) => {
       const slug = slugOf(docs.path);
-      const library = libraryOf(byName.get(docs.elements[0]).file);
+      const primary = byName.get(docs.elements[0]);
+      const library = libraryOf(primary.file);
       return {
         file,
         docs,
@@ -575,9 +590,138 @@ export function describe(pages, elements) {
         folder: examplesFolder(library, slug),
         importFrom: `@showcase/examples/${library}/${slug}`,
         exampleIds: exampleIdsOf(docs),
+        contexts:
+          docs.contexts === undefined
+            ? null
+            : contextTableOf(root, file, slug, primary.file),
       };
     })
     .sort((a, b) => a.slug.localeCompare(b.slug));
+}
+
+// ── «In context» ─────────────────────────────────────────────────────
+
+/** The element's context table beside its docs file: `<slug>.context.ts`. */
+export function contextTableFile(docsFile, slug) {
+  return `${dirname(docsFile)}/${slug}.context.ts`;
+}
+
+/**
+ * The table a context file exports: the one record keyed by every context
+ * (`content` first), each entry a flat look. The file imports types only,
+ * so it runs once transpiled, as the lint and the census read it
+ * (`tools/lint-rules/ui-contexts.mjs`).
+ */
+export function readContextTable(sourceText, file) {
+  const { outputText } = ts.transpileModule(sourceText, {
+    fileName: file,
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2022,
+    },
+  });
+  const module = { exports: {} };
+  vm.runInNewContext(outputText, {
+    module,
+    exports: module.exports,
+    require: (name) => {
+      throw new Error(`${file} must import types only (it imported ${name})`);
+    },
+  });
+  const tables = Object.values(module.exports).filter(
+    (value) =>
+      value !== null &&
+      typeof value === 'object' &&
+      Object.keys(value)[0] === 'content' &&
+      Object.values(value).every(
+        (look) => look !== null && typeof look === 'object',
+      ),
+  );
+  if (tables.length !== 1) {
+    throw new Error(
+      `${file}: exports ${tables.length} context tables; the «In context» table reads exactly one`,
+    );
+  }
+  return tables[0];
+}
+
+/** A look's field, as a column of the table names it. */
+const PRIMARY_ACTION = /^primaryAction(.)(.*)$/;
+
+/**
+ * The columns of the table, from the fields of a look: the look itself
+ * (every field but the size and the primary action's), the primary
+ * action's look (`primaryAction*`), the size (`controlSize`).
+ */
+function contextColumnsOf(look) {
+  const keys = Object.keys(look);
+  const own = keys.filter(
+    (key) => key !== 'controlSize' && !PRIMARY_ACTION.test(key),
+  );
+  const primary = keys.filter((key) => PRIMARY_ACTION.test(key));
+  return [
+    { title: 'Look', keys: own },
+    ...(primary.length > 0 ? [{ title: 'Primary action', keys: primary }] : []),
+    ...(keys.includes('controlSize')
+      ? [{ title: 'Size', keys: ['controlSize'] }]
+      : []),
+  ];
+}
+
+/**
+ * What the context sheet sets on an element in one context: each block on
+ * `.<class>[data-ui-context='<context>']`, its narrowing attributes first
+ * (`[data-primary-action]`), as `knob: value` pairs.
+ */
+export function sheetKnobsOf(sheet, className, context) {
+  const css = sheet.replace(/\/\*[\s\S]*?\*\//g, '');
+  const head = `.${className}[data-ui-context='${context}']`;
+  const said = [];
+  for (const [, selectors, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    for (const selector of selectors.split(',').map((one) => one.trim())) {
+      if (!selector.startsWith(head)) continue;
+      const narrowing = selector.slice(head.length);
+      const knobs = body
+        .split(';')
+        .map((declaration) => declaration.replace(/\s+/g, ' ').trim())
+        .filter(Boolean);
+      said.push(
+        narrowing === ''
+          ? knobs.join('; ')
+          : `${narrowing} ${knobs.join('; ')}`,
+      );
+    }
+  }
+  return said.join(' · ');
+}
+
+/** The «In context» table of a page, as `ElementPageContent.contexts`. */
+export function contextTableOf(root, docsFile, slug, elementFile) {
+  const file = contextTableFile(docsFile, slug);
+  const table = readContextTable(readFileSync(join(root, file), 'utf8'), file);
+  const className = /class: '(ui-[a-z0-9-]+)'/.exec(
+    readFileSync(join(root, elementFile), 'utf8'),
+  )?.[1];
+  const sheet = existsSync(join(root, CONTEXT_SHEET))
+    ? readFileSync(join(root, CONTEXT_SHEET), 'utf8')
+    : '';
+  const columns = contextColumnsOf(Object.values(table)[0]);
+  return {
+    columns: [
+      'Context',
+      ...columns.map((column) => column.title),
+      'Context sheet',
+    ],
+    rows: Object.entries(table).map(([context, look]) => ({
+      context,
+      cells: [
+        ...columns.map((column) =>
+          column.keys.map((key) => String(look[key])).join(' · '),
+        ),
+        className === undefined ? '' : sheetKnobsOf(sheet, className, context),
+      ],
+    })),
+  };
 }
 
 const HEADER = (from) => [
@@ -632,9 +776,14 @@ export function renderPage({
   folder,
   importFrom,
   exampleIds,
+  contexts = null,
 }) {
   return [
-    ...HEADER(`${file} and ${folder}`),
+    ...HEADER(
+      contexts === null
+        ? `${file} and ${folder}`
+        : `${file}, ${folder}, ${contextTableFile(file, slug)} and ${CONTEXT_SHEET}`,
+    ),
     ...exampleIds.map(
       (id) =>
         `import { ${exampleClassName(slug, id)} } from '${importFrom}/${id}.example';`,
@@ -648,6 +797,9 @@ export function renderPage({
       (id) => `    ${JSON.stringify(id)}: ${exampleClassName(slug, id)},`,
     ),
     '  },',
+    ...(contexts === null
+      ? []
+      : [`  contexts: ${JSON.stringify(contexts, null, 2)},`]),
     '};',
     '',
   ].join('\n');
@@ -760,12 +912,15 @@ export async function collect(root = WORKSPACE_ROOT) {
     ),
     customProperties,
     markers,
+    contextFiles: filesUnder(library, '.context.ts').map((file) =>
+      relative(root, file),
+    ),
   };
 }
 
 /** The generated files as they should be: `[file, text]`, Prettier-set. */
 export async function outputs(collected, root = WORKSPACE_ROOT) {
-  const described = describe(collected.pages, collected.elements);
+  const described = describe(collected.pages, collected.elements, root);
   return Promise.all(
     render(described).map(async ([file, source]) => [
       file,

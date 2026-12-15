@@ -116,9 +116,6 @@
     uiNoticeActions
     type="button"
     uiButton
-    uiButtonStyle="bordered"
-    uiTint="neutral"
-    uiControlSize="regular"
     data-testid="achievements-retry"
     (click)="retry()"
   >
@@ -144,8 +141,6 @@
       uiSectionAction
       type="button"
       uiButton
-      uiButtonStyle="plain"
-      uiControlSize="small"
       class="client-achievements__origin"
       [attr.aria-label]="copy.achievements.recordsAllName"
       data-testid="achievements-records-all"
@@ -454,7 +449,6 @@
         type="button"
         uiButton
         uiButtonStyle="plain"
-        uiControlSize="regular"
         class="client-achievements__fold"
         [attr.data-testid]="'achievements-shelf-' + section.categoryId + '-all'"
         (click)="showAll(section.categoryId)"

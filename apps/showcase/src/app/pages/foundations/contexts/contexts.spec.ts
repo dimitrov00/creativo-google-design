@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { BUTTON_LOOKS } from '@creativo/ui/button';
 import { UI_CONTEXTS, type UiContext } from '@creativo/ui/environment';
 import { ContextsPage } from './contexts.page';
 
@@ -115,11 +116,68 @@ describe('the Contexts page', () => {
         button.getAttribute('data-control-size'),
         flag('data-icon-only', 'icon-only'),
         button.getAttribute('data-role'),
+        flag('data-primary-action', 'primary action'),
+        flag('data-on-media', 'on media'),
       ].filter((stamp): stamp is string => stamp !== null);
       expect(button.getAttribute('data-button-style')).not.toBeNull();
       expect(reading?.querySelector('code')?.textContent?.trim()).toBe(
         look.join(' · '),
       );
+    }
+  });
+
+  it('draws the one markup with each place’s look, as the button’s table says', () => {
+    for (const column of columnsOf(page)) {
+      const context = column.dataset['context'] as UiContext;
+      const look = BUTTON_LOOKS[context];
+      for (const button of Array.from(
+        column.querySelectorAll<HTMLElement>(
+          '.ui-button[data-sc-probe]:not([data-sc-probe="trigger"])',
+        ),
+      )) {
+        expect(button.dataset['uiContext']).toBe(context);
+        expect(button.dataset['buttonStyle']).toBe(look.buttonStyle);
+        expect(button.dataset['tint'] ?? 'accent').toBe(look.tint);
+        expect(button.dataset['controlSize']).toBe(look.controlSize);
+      }
+    }
+    // Not one look everywhere: the places differ.
+    const styles = new Set(
+      Array.from(
+        sectionOf(
+          page,
+          'one-element-every-place',
+        ).querySelectorAll<HTMLElement>('.ui-button[data-sc-probe=""]'),
+      ).map((button) => button.dataset['buttonStyle']),
+    );
+    expect(styles.size).toBeGreaterThan(1);
+  });
+
+  it('draws the action a place is for with the place’s primary look', () => {
+    const section = sectionOf(page, 'the-action-a-place-is-for');
+    const cells = Array.from(
+      section.querySelectorAll<HTMLElement>('[data-context]'),
+    );
+    expect(cells.map((cell) => cell.dataset['context'])).toEqual([
+      'content',
+      'topBar',
+      'floatingBar',
+    ]);
+    for (const cell of cells) {
+      const look = BUTTON_LOOKS[cell.dataset['context'] as UiContext];
+      const primary = cell.querySelector<HTMLElement>(
+        '.ui-button[data-sc-probe="primary"]',
+      );
+      const other = cell.querySelector<HTMLElement>(
+        '.ui-button[data-sc-probe="other"]',
+      );
+      expect(primary?.hasAttribute('data-primary-action')).toBe(true);
+      expect(primary?.dataset['buttonStyle']).toBe(
+        look.primaryActionButtonStyle,
+      );
+      expect(primary?.dataset['tint'] ?? 'accent').toBe(look.primaryActionTint);
+      expect(other?.hasAttribute('data-primary-action')).toBe(false);
+      expect(other?.dataset['buttonStyle']).toBe(look.buttonStyle);
     }
   });
 

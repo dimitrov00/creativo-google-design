@@ -1364,7 +1364,7 @@ describe('lib-client-card — the admin’s erasure', () => {
     expect(byId('client-erase-status')).toBeNull();
   });
 
-  it('opens ONE alert worded with the census: the destructive answer first, the safe one last and preferred', async () => {
+  it('opens ONE alert worded with the census: the destructive answer first, the safe one last and the default action', async () => {
     const calls = bindErasure();
     const { click, fixture, store } = await asAdmin();
 
@@ -1387,14 +1387,14 @@ describe('lib-client-card — the admin’s erasure', () => {
         id: 'ERASE',
         label: 'Изтрий',
         role: 'destructive',
-        preferred: false,
+        defaultAction: false,
         testId: 'client-privacy-erase-confirm',
       },
       {
         id: 'KEEP',
         label: 'Отказ',
         role: 'cancel',
-        preferred: true,
+        defaultAction: true,
         testId: 'client-privacy-erase-keep',
       },
     ]);

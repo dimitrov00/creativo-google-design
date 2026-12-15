@@ -877,7 +877,7 @@ As built (2026-11-09):
   an optional third parameter, the `{ navigator, document }` it reaches (the page's
   `window` by default; specs hand a stand-in).
 - **The dock** is `ui-page-action-bar` with one bordered, neutral, large «Експорт» marked
-  `uiPrimary` (trailing, hugged), busy (`uiLoading`) while the share sheet is open; it is
+  `uiPrimaryAction` (trailing, hugged), busy (`uiLoading`) while the share sheet is open; it is
   absent while the screen has no figures. No share glyph exists in the icon vocabulary,
   so the label stands alone.
 - The client card's «Изтегли данните» keeps its «Файлът е изтеглен.» line on every

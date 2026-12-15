@@ -55,7 +55,8 @@ describe('pages written from docs files', () => {
   it.each(ELEMENT_PAGE_SLUGS)(
     '%s renders, and each example draws an element the page documents',
     async (slug) => {
-      const { docs } = await ELEMENT_PAGE_LOADERS[slug]();
+      const content = await ELEMENT_PAGE_LOADERS[slug]();
+      const { docs } = content;
       const harness = await RouterTestingHarness.create(docs.path);
       harness.detectChanges();
       await harness.fixture.whenStable();
@@ -81,8 +82,18 @@ describe('pages written from docs files', () => {
       const drawn =
         docs.examples.length +
         (docs.anatomy === undefined ? 0 : 1) +
-        (docs.doDont === undefined ? 0 : 2);
+        (docs.doDont === undefined ? 0 : 2) +
+        (docs.contexts === undefined ? 0 : 1);
       expect(mounted).toHaveLength(drawn);
+      // «In context»: its section, and the table the generator read from
+      // the element's context file, one row per context.
+      const inContext = host.querySelector('[id="in-context"]');
+      expect(inContext !== null).toBe(docs.contexts !== undefined);
+      if (docs.contexts !== undefined) {
+        expect(inContext?.querySelectorAll('tbody tr').length).toBe(
+          content.contexts?.rows.length,
+        );
+      }
       for (const example of mounted) {
         expect(
           example.querySelector(subjects),

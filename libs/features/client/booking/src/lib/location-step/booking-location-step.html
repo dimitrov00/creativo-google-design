@@ -49,9 +49,6 @@
             uiNoticeActions
             type="button"
             uiButton
-            uiButtonStyle="bordered"
-            uiTint="neutral"
-            uiControlSize="regular"
             data-testid="booking-location-retry"
             (click)="catalog.retryLocations()"
           >
@@ -112,9 +109,7 @@
       <button
         type="button"
         uiButton
-        uiPrimary
-        uiButtonStyle="borderedProminent"
-        uiControlSize="large"
+        uiPrimaryAction
         data-testid="booking-location-continue"
         (click)="store.next()"
       >

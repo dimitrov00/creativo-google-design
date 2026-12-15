@@ -22,7 +22,7 @@ SwiftUI-parity rulings). Exceptions belong in
   attribute (`data-button-style="bordered"`, `data-control-size="large"`,
   `data-font="title"`). Exclusive state machines use `data-state`
   (`data-state="loading"` on a busy `ui-button`); independent booleans use
-  presence attributes (`data-spread`, `data-selected`, bound as
+  presence attributes (`data-icon-only`, `data-selected`, bound as
   `'cond ? "" : null'`). `is-*` state classes are banned — one grammar,
   greppable everywhere, shared by templates, host bindings, and CSS alike.
 - **ARIA carries semantics, and only real semantics.** Never mirror state

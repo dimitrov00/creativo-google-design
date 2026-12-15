@@ -281,8 +281,7 @@
       stepActions
       type="button"
       uiButton
-      uiPrimary
-      uiButtonStyle="borderedProminent"
+      uiPrimaryAction
       uiControlSize="large"
       [disabled]="forwardBlocked()"
       data-testid="booking-services-continue"
@@ -367,7 +366,6 @@
           type="button"
           uiButton
           uiButtonStyle="glass"
-          uiControlSize="large"
           class="booking-pick"
           [attr.data-unset]="draftVariantId() === null ? '' : null"
           data-testid="booking-variant-menu"
@@ -392,7 +390,6 @@
           type="button"
           uiButton
           uiButtonStyle="glass"
-          uiControlSize="large"
           class="booking-pick"
           [attr.data-unset]="barberAnswered() ? null : ''"
           [disabled]="!variantAnswered()"
@@ -432,7 +429,6 @@
           uiButton
           uiButtonStyle="glass"
           uiRole="destructive"
-          uiControlSize="large"
           [uiIconOnly]="true"
           class="booking-commit__remove"
           data-testid="booking-remove-line"
@@ -449,7 +445,6 @@
           type="button"
           uiButton
           uiButtonStyle="borderedProminent"
-          uiControlSize="large"
           [disabled]="!canAdd()"
           data-testid="booking-add-to-bag"
           [attr.aria-label]="primaryAria()"

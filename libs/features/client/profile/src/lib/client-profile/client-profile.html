@@ -387,9 +387,7 @@
       <button
         type="button"
         uiButton
-        uiPrimary
-        uiButtonStyle="borderedProminent"
-        [uiSpread]="true"
+        uiPrimaryAction
         [uiLoading]="store.pending()"
         [disabled]="!canSave() || store.pending()"
         data-testid="profile-sheet-save"

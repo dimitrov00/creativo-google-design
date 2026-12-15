@@ -41,9 +41,6 @@
         <button
           type="button"
           uiButton
-          uiButtonStyle="bordered"
-          uiTint="neutral"
-          uiControlSize="regular"
           [uiIconOnly]="true"
           data-testid="onboarding-sign-out"
           [attr.aria-label]="t('onboarding.about.signOut')"
@@ -203,9 +200,7 @@
       <button
         type="button"
         uiButton
-        uiPrimary
-        uiButtonStyle="borderedProminent"
-        uiControlSize="large"
+        uiPrimaryAction
         data-testid="onboarding-submit-about"
         [uiLoading]="store.pending()"
         [disabled]="!canSubmitAbout()"
@@ -265,9 +260,7 @@
       <button
         type="button"
         uiButton
-        uiPrimary
-        uiButtonStyle="borderedProminent"
-        uiControlSize="large"
+        uiPrimaryAction
         data-testid="onboarding-personalize"
         (click)="store.personalize()"
       >
@@ -312,9 +305,6 @@
         <button
           type="button"
           uiButton
-          uiButtonStyle="bordered"
-          uiTint="neutral"
-          uiControlSize="regular"
           [uiIconOnly]="true"
           data-testid="onboarding-back"
           [attr.aria-label]="t('auth.identify.back')"
@@ -442,12 +432,11 @@
         sheet-actions
         type="button"
         uiButton
-        uiPrimary
+        uiPrimaryAction
         [uiButtonStyle]="
           isServiceSelected(details.id) ? 'bordered' : 'borderedProminent'
         "
         [uiTint]="isServiceSelected(details.id) ? 'neutral' : undefined"
-        [uiSpread]="true"
         uiControlSize="large"
         data-testid="onboarding-service-sheet-toggle"
         [disabled]="capReached() && !isServiceSelected(details.id)"
@@ -471,9 +460,7 @@
       <button
         type="button"
         uiButton
-        uiPrimary
-        uiButtonStyle="borderedProminent"
-        uiControlSize="large"
+        uiPrimaryAction
         data-testid="onboarding-submit-services"
         (click)="submitServices()"
       >
@@ -518,9 +505,6 @@
         <button
           type="button"
           uiButton
-          uiButtonStyle="bordered"
-          uiTint="neutral"
-          uiControlSize="regular"
           [uiIconOnly]="true"
           data-testid="onboarding-back"
           [attr.aria-label]="t('auth.identify.back')"
@@ -628,9 +612,7 @@
       <button
         type="button"
         uiButton
-        uiPrimary
-        uiButtonStyle="borderedProminent"
-        uiControlSize="large"
+        uiPrimaryAction
         data-testid="onboarding-submit-birthday"
         [uiLoading]="store.pending()"
         [disabled]="!canSubmitBirthday()"
@@ -675,9 +657,6 @@
         <button
           type="button"
           uiButton
-          uiButtonStyle="bordered"
-          uiTint="neutral"
-          uiControlSize="regular"
           [uiIconOnly]="true"
           data-testid="onboarding-back"
           [attr.aria-label]="t('auth.identify.back')"
@@ -802,9 +781,7 @@
       <button
         type="button"
         uiButton
-        uiPrimary
-        uiButtonStyle="borderedProminent"
-        uiControlSize="large"
+        uiPrimaryAction
         data-testid="onboarding-avatar-enter-app"
         [uiLoading]="store.pending()"
         [disabled]="!avatarFile()"
@@ -854,7 +831,6 @@
       <button
         type="button"
         uiButton
-        uiButtonStyle="borderedProminent"
         uiControlSize="large"
         data-testid="onboarding-retry-entering"
         (click)="retryEntering()"

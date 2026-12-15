@@ -70,7 +70,6 @@
             type="button"
             uiButton
             uiButtonStyle="bordered"
-            uiControlSize="regular"
             data-testid="booking-shop-scope-switch"
             (click)="switchShop(reach.target?.locationId ?? null)"
           >
@@ -98,7 +97,6 @@
             type="button"
             uiButton
             uiButtonStyle="bordered"
-            uiControlSize="regular"
             data-testid="booking-shop-scope-services"
             (click)="store.back()"
           >
@@ -235,7 +233,6 @@
         <button
           type="button"
           uiButton
-          uiButtonStyle="borderedProminent"
           uiControlSize="large"
           [disabled]="forwardBlocked()"
           data-testid="booking-schedule-continue"

@@ -17,7 +17,7 @@ export const DOCS: ElementPageDocs = {
       {
         target: '.button__label',
         label: 'Label',
-        note: 'A short verb phrase. With uiSpread it clusters at the leading edge.',
+        note: 'A short verb phrase, centred in the button.',
       },
       {
         target: 'button',
@@ -73,7 +73,7 @@ export const DOCS: ElementPageDocs = {
       id: 'glass-and-on-media',
       title: 'Glass and on media',
       about:
-        '`uiButtonStyle="glass"` is iOS 26 Liquid Glass chrome over media. `uiOnMedia` is the white-on-media prominent pill. Glass also composes on a `uiMaterial` panel.',
+        '`uiButtonStyle="glass"` is iOS 26 Liquid Glass chrome over media. `uiBackdrop="media"`, on the button or anything around it, says a photograph is behind it: the prominent pill turns white-on-media. Glass also composes on a `uiMaterial` panel.',
       onMedia: true,
     },
     {
@@ -83,10 +83,15 @@ export const DOCS: ElementPageDocs = {
         '`uiLoading` turns the button’s own ring in the label’s place, in the button’s ink and at the label’s width, and announces it through `aria-busy`, so there is nothing to compose. Disabled is the native attribute. `uiButtonBorderShape` matches `.buttonBorderShape(_:)`: capsule is the default, so `roundedRectangle` is the one you ask for.',
     },
     {
-      id: 'icon-only-and-spread',
-      title: 'Icon only and spread',
+      id: 'icon-only-and-full-width',
+      title: 'Icon only and full width',
       about:
-        '`uiIconOnly` matches `.labelStyle(.iconOnly)`: a square glyph box at the exact size tier. `uiSpread` is the sheet call-to-action row: leading content clustered, trailing glyph at the far edge. Its width comes from composing `uiFrameMaxWidth="infinity"`.',
+        '`uiIconOnly` matches `.labelStyle(.iconOnly)`: a square glyph box at the exact size tier. A button hugs its label, as SwiftUI’s do; `uiFrame uiFrameMaxWidth="infinity"` matches `.frame(maxWidth: .infinity)` and fills the row, the label centred. A sheet’s call to action needs neither: the bar gives it the large size.',
     },
   ],
+  contexts: {
+    example: 'in-context',
+    about:
+      'With no style written, `uiButtonStyle` is `automatic`: the button takes the look its place gives it, as SwiftUI’s `.automatic` does. A bar draws a gray chip, a section header a small link, a list row a small chip, and plain content keeps the filled capsule. The action a place is for, marked `uiPrimaryAction` or `uiRole="confirm"`, takes the place’s primary look. An input written on the button, or a modifier set around it, wins; `uiBackdrop="media"` around it turns it white-on-media wherever it stands. The table is the button’s own (`button.context.ts`), with the knobs the context sheet sets there.',
+  },
 };

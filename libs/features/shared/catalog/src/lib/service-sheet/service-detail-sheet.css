@@ -17,7 +17,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Size comes from the DS button tier (1.5rem on the spread box in
+/* Size comes from the DS button tier (1.5rem at the bar's large size, in
    button.css); only the no-shrink guard is local. */
 .service-sheet__cta-glyph {
   flex: 0 0 auto;

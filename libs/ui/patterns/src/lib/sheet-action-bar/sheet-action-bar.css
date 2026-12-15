@@ -149,17 +149,17 @@
   }
 
   /* Slot contract — the PRIMARY child docks trailing (thumb side); every
-     other child clusters leading in projection order. Primary is content-
-     driven: the sheet-CTA geometry (`[data-spread]`), the prominent
-     variant, or an explicit `uiPrimary` marker (DOM lowercases slot
-     attributes — selector uses the parsed form). Like every control the
+     other child clusters leading in projection order. The caller says
+     which child is primary (≙ `.primaryAction`): `uiPrimaryAction` written
+     on it (DOM lowercases slot attributes — the selector uses the parsed
+     form), or the button's own `data-primary-action`, which a bound
+     `[uiPrimaryAction]` and `uiRole="confirm"` stamp; the bar no longer
+     guesses it from the look (contextual-styling Phase 3). Like every control the
      primary HUGS its label by default; a consumer that wants the
      full-width row composes `uiFrame uiFrameMaxWidth="infinity"` on it
      (.frame(maxWidth: .infinity)) — in this flex row the 100% basis
      shrinks back to the leftover space next to the leading icons. */
-  .ui-sheet-action-bar > [data-spread],
-  .ui-sheet-action-bar > [data-button-style='borderedProminent'],
-  .ui-sheet-action-bar > [uiprimary] {
+  .ui-sheet-action-bar > :is([uiprimaryaction], [data-primary-action]) {
     /* Sanctioned internal contract: this auto margin is the bar's own
        Spacer, docking the primary trailing over PROJECTED children — the
        slot contract cannot ask consumers to interleave ui-spacer. */
@@ -168,12 +168,7 @@
 
   /* Secondaries hold their intrinsic box — the primary is the flexible /
      ellipsizing one when a long localized label competes for the row. */
-  .ui-sheet-action-bar
-    > :not(
-      [data-spread],
-      [data-button-style='borderedProminent'],
-      [uiprimary]
-    ) {
+  .ui-sheet-action-bar > :not([uiprimaryaction], [data-primary-action]) {
     flex: 0 0 auto;
   }
 
@@ -193,8 +188,7 @@
     align-items: flex-end;
   }
   .ui-sheet-action-bar:has(> [uifill])
-    > [data-button-style='borderedProminent'],
-  .ui-sheet-action-bar:has(> [uifill]) > [uiprimary] {
+    > :is([uiprimaryaction], [data-primary-action]) {
     flex-shrink: 0;
     white-space: nowrap;
   }
@@ -207,9 +201,7 @@
     .ui-sheet-action-bar {
       justify-content: center;
     }
-    .ui-sheet-action-bar > [data-spread],
-    .ui-sheet-action-bar > [data-button-style='borderedProminent'],
-    .ui-sheet-action-bar > [uiprimary] {
+    .ui-sheet-action-bar > :is([uiprimaryaction], [data-primary-action]) {
       margin-inline-start: 0;
     }
   }

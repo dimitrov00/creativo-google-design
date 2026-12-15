@@ -108,7 +108,6 @@ describe('periodOutlookVm', () => {
         {
           id: LinkAnswer.Confirm,
           label: 'Напуска',
-          role: 'default',
           testId: 'member-period-leave-confirm',
         },
         {

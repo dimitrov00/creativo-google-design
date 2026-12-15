@@ -307,7 +307,6 @@
               uiButton
               uiButtonStyle="bordered"
               uiTint="neutral"
-              uiControlSize="regular"
               [disabled]="saving()"
               data-testid="admin-contact-add"
               (click)="contactMenu.set(!contactMenu())"
@@ -477,7 +476,6 @@
                 uiButton
                 uiButtonStyle="bordered"
                 uiTint="neutral"
-                uiControlSize="regular"
                 [disabled]="saving()"
                 data-testid="admin-language-copy"
                 (click)="copyFromDefault()"
@@ -651,7 +649,6 @@
                   uiButton
                   uiButtonStyle="bordered"
                   uiTint="neutral"
-                  uiControlSize="regular"
                   uiMenuTrigger
                   [attr.aria-label]="
                     t('admin.programs.event.shop') + ': ' + eventShopLabel()
@@ -680,9 +677,7 @@
           <button
             type="button"
             uiButton
-            uiPrimary
-            uiButtonStyle="borderedProminent"
-            [uiSpread]="true"
+            uiPrimaryAction
             [uiLoading]="saving()"
             [disabled]="saving()"
             data-testid="admin-save"
@@ -706,9 +701,6 @@
       <button
         type="button"
         uiButton
-        uiButtonStyle="bordered"
-        uiTint="neutral"
-        uiControlSize="large"
         data-testid="admin-order-done"
         (click)="stopArranging()"
       >
@@ -718,9 +710,6 @@
       <button
         type="button"
         uiButton
-        uiButtonStyle="bordered"
-        uiTint="neutral"
-        uiControlSize="large"
         [uiIconOnly]="true"
         [attr.aria-label]="t('admin.programs.order.start')"
         data-testid="admin-order-start"
@@ -732,9 +721,7 @@
       <button
         type="button"
         uiButton
-        uiPrimary
-        uiButtonStyle="borderedProminent"
-        uiControlSize="large"
+        uiPrimaryAction
         [uiIconOnly]="true"
         [attr.aria-label]="t('admin.programs.add')"
         data-testid="admin-new"

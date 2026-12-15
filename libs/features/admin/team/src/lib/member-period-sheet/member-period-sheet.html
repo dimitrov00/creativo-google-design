@@ -106,9 +106,7 @@
       <button
         type="button"
         uiButton
-        uiPrimary
-        uiButtonStyle="borderedProminent"
-        [uiSpread]="true"
+        uiPrimaryAction
         [uiLoading]="store.pending()"
         [disabled]="!canSave() || store.pending()"
         data-testid="member-period-save"

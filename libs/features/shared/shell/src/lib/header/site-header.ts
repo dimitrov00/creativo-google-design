@@ -23,6 +23,7 @@ import {
 import { MenuIconComponent } from '../icons/icons';
 import { SessionIdentityService } from '../identity/session-identity.service';
 import { SiteMenuComponent } from '../menu/site-menu';
+import { UiBackdropDirective } from '@creativo/ui/environment';
 
 /**
  * The fixed top bar — v2 `app-header.tsx` with `surface="hero"`:
@@ -42,6 +43,7 @@ import { SiteMenuComponent } from '../menu/site-menu';
   selector: 'cr-site-header',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    UiBackdropDirective,
     SiteMenuComponent,
     MenuIconComponent,
     RouterLink,
