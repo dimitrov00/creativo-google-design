@@ -54,61 +54,65 @@ const PERSONAS: readonly Persona[] = Object.values(Persona);
   ],
   template: `
     <div class="sc-screen-settings" data-testid="screen-settings">
-      <div class="sc-screen-settings__field">
-        <span uiText uiFont="footnote" uiForegroundStyle="secondary"
-          >Person</span
-        >
-        <ui-choice-menu
-          uiLabel="Person"
-          [uiOptions]="people()"
-          [uiSelectedId]="scChoice().persona ?? own"
-          [(uiPresented)]="peopleOpen"
-          (uiPicked)="pickPerson($event)"
-        >
-          <button
-            uiMenuTrigger
-            type="button"
-            uiButton
-            uiButtonStyle="bordered"
-            uiTint="neutral"
-            uiControlSize="small"
-            data-testid="screen-person"
-            [attr.aria-label]="'Person: ' + personLabel()"
-            (click)="peopleOpen.set(true)"
-          >
-            <span>{{ personLabel() }}</span>
-            <ui-icon uiName="field.popUp" />
-          </button>
-        </ui-choice-menu>
-      </div>
-
-      @if (staffMayBeLooking()) {
+      @if (!scLookOnly()) {
         <div class="sc-screen-settings__field">
-          <span uiText uiFont="footnote" uiForegroundStyle="secondary">
-            Staff permissions
-          </span>
+          <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+            >Person</span
+          >
+          <ui-choice-menu
+            uiLabel="Person"
+            [uiOptions]="people()"
+            [uiSelectedId]="scChoice().persona ?? own"
+            [(uiPresented)]="peopleOpen"
+            (uiPicked)="pickPerson($event)"
+          >
+            <button
+              uiMenuTrigger
+              type="button"
+              uiButton
+              uiButtonStyle="bordered"
+              uiTint="neutral"
+              uiControlSize="small"
+              data-testid="screen-person"
+              [attr.aria-label]="'Person: ' + personLabel()"
+              (click)="peopleOpen.set(true)"
+            >
+              <span>{{ personLabel() }}</span>
+              <ui-icon uiName="field.popUp" />
+            </button>
+          </ui-choice-menu>
+        </div>
+
+        @if (staffMayBeLooking()) {
+          <div class="sc-screen-settings__field">
+            <span uiText uiFont="footnote" uiForegroundStyle="secondary">
+              Staff permissions
+            </span>
+            <ui-segmented-control
+              uiLabel="Staff permissions"
+              class="sc-screen-settings__permissions"
+              data-testid="screen-permissions"
+              [uiSegments]="permissions"
+              [uiSelectedId]="scChoice().permissions"
+              (uiPicked)="pickFrom('permissions', $event)"
+            />
+          </div>
+        }
+
+        <div class="sc-screen-settings__field">
+          <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+            >Data</span
+          >
           <ui-segmented-control
-            uiLabel="Staff permissions"
-            class="sc-screen-settings__permissions"
-            data-testid="screen-permissions"
-            [uiSegments]="permissions"
-            [uiSelectedId]="scChoice().permissions"
-            (uiPicked)="pickFrom('permissions', $event)"
+            uiLabel="Data"
+            class="sc-screen-settings__data"
+            data-testid="screen-data"
+            [uiSegments]="dataSegments()"
+            [uiSelectedId]="scChoice().data"
+            (uiPicked)="pickFrom('data', $event)"
           />
         </div>
       }
-
-      <div class="sc-screen-settings__field">
-        <span uiText uiFont="footnote" uiForegroundStyle="secondary">Data</span>
-        <ui-segmented-control
-          uiLabel="Data"
-          class="sc-screen-settings__data"
-          data-testid="screen-data"
-          [uiSegments]="dataSegments()"
-          [uiSelectedId]="scChoice().data"
-          (uiPicked)="pickFrom('data', $event)"
-        />
-      </div>
 
       <div class="sc-screen-settings__field">
         <span uiText uiFont="footnote" uiForegroundStyle="secondary"
@@ -182,6 +186,11 @@ export class ScScreenSettings {
   readonly scPersonas = input<readonly Persona[]>([]);
   /** The data states that apply; every state when the page shows many screens. */
   readonly scData = input<readonly DataState[]>(Object.values(DataState));
+  /**
+   * Only the look of the app inside: its language and theme. A journey's
+   * steps fix who is looking and the shop, so its pages offer only these.
+   */
+  readonly scLookOnly = input(false);
   readonly scChoiceChange = output<ScreenChoice>();
 
   protected readonly own = OWN;

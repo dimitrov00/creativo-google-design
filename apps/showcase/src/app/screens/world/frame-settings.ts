@@ -102,6 +102,12 @@ export type FrameSettings = {
   readonly data: DataState;
   readonly language: FrameLanguage;
   readonly theme: FrameTheme;
+  /**
+   * The acts the phone opens after, by name (`shop-acts.ts`) — a journey's
+   * steps so far. None: the phone opens after the tab's own saves
+   * (`shop-journal.ts`), and keeps its own there.
+   */
+  readonly acts: readonly string[];
 };
 
 export const FrameSettings = {
@@ -111,6 +117,7 @@ export const FrameSettings = {
     data: DataState.LivedIn,
     language: FrameLanguage.Bg,
     theme: FrameTheme.Light,
+    acts: [],
   } satisfies FrameSettings as FrameSettings,
 
   /** The settings a frame address carries; a missing or unknown word keeps the default. */
@@ -134,6 +141,7 @@ export const FrameSettings = {
       data: pick('data', DataState, base.data),
       language: pick('lang', FrameLanguage, base.language),
       theme: pick('theme', FrameTheme, base.theme),
+      acts: (query.get('acts') ?? '').split(',').filter(Boolean),
     };
   },
 
@@ -146,6 +154,7 @@ export const FrameSettings = {
       lang: settings.language,
       theme: settings.theme,
     });
+    if (settings.acts.length > 0) query.set('acts', settings.acts.join(','));
     return `/frame?${query.toString()}#${url}`;
   },
 } as const;

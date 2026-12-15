@@ -4,6 +4,7 @@ import {
   ELEMENT_PAGE_SLUGS,
 } from './catalog/element-pages.index.generated';
 import { ELEMENT_PAGE_LOADERS } from './catalog/element-pages.loaders.generated';
+import { JOURNEYS, journeyPath } from './screens/journeys';
 import { SCREENS, screenPath } from './screens/screens';
 
 /**
@@ -31,6 +32,14 @@ const screenRoutes: Route[] = SCREENS.map((screen) => ({
   data: { screen: screen.slug },
   loadComponent: () =>
     import('./pages/screens/screen.page').then((m) => m.ScreenPage),
+}));
+
+/** The app's journeys (`screens/journeys.ts`): one route each, drawn by the one journey page. */
+const journeyRoutes: Route[] = JOURNEYS.map((journey) => ({
+  path: journeyPath(journey.slug).slice(1),
+  data: { journey: journey.slug },
+  loadComponent: () =>
+    import('./pages/screens/journeys.page').then((m) => m.JourneyPage),
 }));
 
 export const appRoutes: Route[] = [
@@ -616,4 +625,10 @@ export const appRoutes: Route[] = [
       ),
   },
   ...screenRoutes,
+  {
+    path: 'journeys',
+    loadComponent: () =>
+      import('./pages/screens/journeys.page').then((m) => m.JourneysPage),
+  },
+  ...journeyRoutes,
 ];

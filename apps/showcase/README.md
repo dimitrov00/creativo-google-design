@@ -50,3 +50,14 @@ memory (`src/app/screens/world/`, `src/app/screens/frame/`). Only
 A new page in the app needs its row in `screens.ts`:
 `src/app/screens/screens.spec.ts` fails by the page's path until it has one,
 and fails a screen that does not open for a person it lists.
+
+A save made in a phone is kept: the server's own pipelines run over the shop
+(`src/app/screens/world/shop-server.ts`), and the act is kept for the browser
+tab, so every phone of the tab reads it. «Start over» forgets them. A new
+callable needs its entry in `SHOP_SERVER`: performed, or the reason it is
+not.
+
+`src/app/screens/journeys.ts` lists the journeys: what people do across
+screens, a phone per step, each opened after the named acts of
+`src/app/screens/world/shop-acts.ts`. `screens.spec.ts` replays every journey
+over the real pipelines and opens each step for its person.

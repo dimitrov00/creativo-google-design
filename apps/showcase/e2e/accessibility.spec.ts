@@ -7,6 +7,7 @@ import {
   SHOWCASE_PAGE_WAIVERS,
 } from '@creativo/shared/axe-scan';
 import { ELEMENT_PAGE_INDEX } from '../src/app/catalog/element-pages.index.generated';
+import { JOURNEYS } from '../src/app/screens/journeys';
 import { SCREENS } from '../src/app/screens/screens';
 
 /**
@@ -48,7 +49,8 @@ const THE_APP_INSIDE = {
 /**
  * The pages `app.routes.ts` declares (the redirect at `''` is not one), the
  * pages generated from a docs file, whose routes it spreads in, and one of
- * the app's screens: they are one page drawn with each screen's words.
+ * the app's screens and of its journeys: each is one page drawn with each
+ * row's words.
  */
 function declaredPages(): readonly string[] {
   // eslint-disable-next-line security/detect-non-literal-fs-filename -- a fixed path to the showcase's own route table.
@@ -62,6 +64,7 @@ function declaredPages(): readonly string[] {
     ),
     ...Object.values(ELEMENT_PAGE_INDEX).map((page) => page.path.slice(1)),
     ...SCREENS.slice(0, 1).map((screen) => `screens/${screen.slug}`),
+    ...JOURNEYS.slice(0, 1).map((journey) => `journeys/${journey.slug}`),
   ];
 }
 
@@ -108,7 +111,10 @@ test.describe('showcase accessibility', () => {
         await page.evaluate(() => document.fonts.ready.then(() => undefined));
         await expectNoAxeViolations(page, {
           waivers: SHOWCASE_PAGE_WAIVERS[route] ?? [],
-          exclude: route.startsWith('screens') ? [THE_APP_INSIDE] : [],
+          exclude:
+            route.startsWith('screens') || route.startsWith('journeys')
+              ? [THE_APP_INSIDE]
+              : [],
         });
       });
     }

@@ -15,6 +15,7 @@ import { provideI18n } from '@creativo/infrastructure/i18n';
 import { provideUiScrollbarWidth } from '@creativo/ui/layout';
 import type { FrameSettings } from '../world/frame-settings';
 import { framePorts } from './frame-ports';
+import type { FrameShop } from './frame-shop';
 import { FRAME_SETTINGS } from './frame-settings.token';
 
 /**
@@ -24,29 +25,33 @@ import { FRAME_SETTINGS } from './frame-settings.token';
  * location (`/frame?…#/staff/schedule`) so a link inside the page
  * (`/account`) moves the frame and never the showcase around it.
  */
-export function frameConfig(settings: FrameSettings): ApplicationConfig {
+export function frameConfig(
+  settings: FrameSettings,
+  shop: FrameShop,
+): ApplicationConfig {
   return {
     providers: [
       provideBrowserGlobalErrorListeners(),
       provideHttpClient(),
       ...provideI18n(),
       provideRouter(appRoutes, withHashLocation(), withComponentInputBinding()),
-      ...frameWorld(settings),
+      ...frameWorld(settings, shop),
     ],
   };
 }
 
 /**
  * What a screen needs beyond the router and the words: the world of
- * `settings` and the services the app's root provides. `screens.spec.ts`
- * boots the routes over exactly this.
+ * `settings` over its opened shop, and the services the app's root
+ * provides. `screens.spec.ts` boots the routes over exactly this.
  */
 export function frameWorld(
   settings: FrameSettings,
+  shop: FrameShop,
 ): (Provider | EnvironmentProviders)[] {
   return [
     provideUiScrollbarWidth(),
     { provide: FRAME_SETTINGS, useValue: settings },
-    ...framePorts(settings),
+    ...framePorts(settings, shop),
   ];
 }

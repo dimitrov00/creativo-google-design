@@ -12,13 +12,20 @@ import {
   type TranslocoLoader,
   provideTransloco,
 } from '@jsverse/transloco';
-import { of } from 'rxjs';
+import { firstValueFrom, of } from 'rxjs';
+import { BookingLifecycle } from '@core/components';
+import { Callables } from '@core/ports';
+import { ANALYTICS_FIXTURE_BARBERS, at, sequentialIds } from '@core/testing';
 import { appRoutes } from '@creativo/features/app/routes';
 import { CATALOG } from '@showcase/catalog/catalog';
 import { appRoutes as showcaseRoutes } from '../app.routes';
 import { frameWorld } from './frame/frame.config';
-import { SCREENS, type Screen, screenPath } from './screens';
-import { DataState, FrameSettings, type Persona } from './world/frame-settings';
+import { type FrameShop, openFrameShop } from './frame/frame-shop';
+import { JOURNEYS, actsUpTo, journeyPath } from './journeys';
+import { SCREENS, screenOf, screenPath } from './screens';
+import { DataState, FrameSettings, Persona } from './world/frame-settings';
+import { SHOP_ACTS, type ShopAct, actsNamed } from './world/shop-acts';
+import { SHOP_SERVER } from './world/shop-server';
 
 /**
  * EVERY PAGE OF THE APP HAS ITS SCREEN — the app's pages held to the
@@ -55,12 +62,31 @@ class NoWords implements TranslocoLoader {
   }
 }
 
-/** The router of the app over the world of `settings`, as the frame boots it. */
-async function boot(
-  screen: Screen,
+/** A phone's shop, as the frame opens it: the acts before it replayed, its saves kept to itself. */
+function shopFor(
   persona: Persona,
   data: DataState,
+  before: readonly ShopAct[] = [],
+): Promise<FrameShop> {
+  return openFrameShop(
+    { ...FrameSettings.DEFAULT, persona, data },
+    {
+      before,
+      ids: { nextId: sequentialIds('spec-call-operation') },
+      journal: null,
+    },
+  );
+}
+
+/** The router of the app over the world of `settings`, as the frame boots it. */
+async function boot(
+  url: string,
+  persona: Persona,
+  data: DataState,
+  before: readonly ShopAct[] = [],
 ): Promise<{ landed: string; harness: RouterTestingHarness }> {
+  const settings = { ...FrameSettings.DEFAULT, persona, data };
+  const shop = await shopFor(persona, data, before);
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     providers: [
@@ -73,10 +99,10 @@ async function boot(
         },
         loader: NoWords,
       }),
-      ...frameWorld({ ...FrameSettings.DEFAULT, persona, data }),
+      ...frameWorld(settings, shop),
     ],
   });
-  const harness = await RouterTestingHarness.create(screen.url);
+  const harness = await RouterTestingHarness.create(url);
   return { landed: TestBed.inject(Router).url, harness };
 }
 
@@ -143,7 +169,7 @@ describe('the app’s screens', () => {
         'opens for %s',
         async (persona) => {
           const { landed, harness } = await boot(
-            screen,
+            screen.url,
             persona,
             screen.data[0] ?? DataState.LivedIn,
           );
@@ -158,8 +184,185 @@ describe('the app’s screens', () => {
         async (data) => {
           const persona = screen.personas[0];
           if (persona === undefined) throw new Error('a screen for nobody');
-          const { landed, harness } = await boot(screen, persona, data);
+          const { landed, harness } = await boot(screen.url, persona, data);
           expect(landed.split('?')[0]).toBe(screen.url);
+          expect(harness.routeDebugElement).not.toBeNull();
+        },
+        30_000,
+      );
+    },
+  );
+});
+
+describe('the shop keeps what the app saves', () => {
+  const book = SHOP_ACTS['petar-books-a-fade'];
+
+  it('says why of every callable it does not perform', () => {
+    expect(
+      Object.entries(SHOP_SERVER)
+        .filter(
+          ([, entry]) =>
+            typeof entry !== 'function' && entry.notKept.trim() === '',
+        )
+        .map(([callable]) => callable),
+    ).toEqual([]);
+  });
+
+  it('books through the server, and the next read has the visit, its chair taken', async () => {
+    const shop = await shopFor(Persona.Client, DataState.LivedIn);
+    const ticks: number[] = [];
+    shop.changes.subscribe((tick) => ticks.push(tick));
+    if (book.callable !== Callables.CommitBooking) throw new Error('a book');
+
+    const answer = await shop.call(book.callable, book.input);
+
+    expect(answer.ok).toBe(true);
+    const visit = shop.tables.visits.find(
+      (entry) => entry.id === 'journey-petar-books-a-fade',
+    );
+    expect(visit?.localDate).toBe('2026-09-29');
+    expect(visit?.contactName).toBe('Petar Ivanov');
+    expect(visit?.startMinutes).toBe(at(15));
+    expect(visit !== undefined && BookingLifecycle.isLive(visit)).toBe(true);
+    const busy = shop.tables.busyDays.find(
+      (day) =>
+        day.barberId === ANALYTICS_FIXTURE_BARBERS.ivan &&
+        day.localDate === visit?.localDate,
+    );
+    expect(busy?.blocks.some((block) => block.startMinutes === at(15))).toBe(
+      true,
+    );
+    expect(ticks).toEqual([0, 1]);
+    shop.close();
+  });
+
+  it('refuses the same chair twice and writes nothing', async () => {
+    const shop = await shopFor(Persona.Client, DataState.LivedIn, [book]);
+    if (book.callable !== Callables.CommitBooking) throw new Error('a book');
+    const before = new Map(shop.store);
+
+    const answer = await shop.call(book.callable, {
+      ...book.input,
+      attemptId: 'journey-petar-books-again' as typeof book.input.attemptId,
+    });
+
+    expect(answer.ok).toBe(false);
+    expect(new Map(shop.store)).toEqual(before);
+    shop.close();
+  });
+
+  it('frees the chair when the client cancels', async () => {
+    const shop = await shopFor(
+      Persona.Barber,
+      DataState.LivedIn,
+      actsNamed(['petar-books-a-fade', 'petar-cancels-the-fade']),
+    );
+    const visit = shop.tables.visits.find(
+      (entry) => entry.id === 'journey-petar-books-a-fade',
+    );
+    expect(visit !== undefined && BookingLifecycle.isLive(visit)).toBe(false);
+    const tuesday = shop.tables.busyDays.find(
+      (day) =>
+        day.barberId === ANALYTICS_FIXTURE_BARBERS.ivan &&
+        day.localDate === visit?.localDate,
+    );
+    expect(
+      tuesday?.blocks.some((block) => block.startMinutes === at(15)) ?? false,
+    ).toBe(false);
+  });
+
+  it('replays an act sent through JSON as the act itself', async () => {
+    const acts = actsNamed(['petar-books-a-fade', 'petar-cancels-the-fade']);
+    const direct = await shopFor(Persona.Barber, DataState.LivedIn, acts);
+    const parsed = await shopFor(
+      Persona.Barber,
+      DataState.LivedIn,
+      JSON.parse(JSON.stringify(acts)) as ShopAct[],
+    );
+    expect(parsed.refused).toEqual([]);
+    expect([...parsed.store]).toEqual([...direct.store]);
+  });
+
+  it('reads the profile a save changed', async () => {
+    const shop = await shopFor(Persona.Client, DataState.LivedIn);
+    const answer = await shop.call(Callables.UpdateProfile, {
+      firstName: 'Pétar',
+      lastName: null,
+      birthDate: null,
+    });
+    expect(answer.ok).toBe(true);
+    expect(
+      shop.tables.users.find((user) => user.id === 'u-petar')?.firstName,
+    ).toBe('Pétar');
+    expect(await firstValueFrom(shop.changes)).toBe(1);
+  });
+});
+
+describe('the app’s journeys', () => {
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  it('names screens and acts that exist, each journey once', () => {
+    const slugs = JOURNEYS.map((journey) => journey.slug);
+    expect(slugs.filter((slug, at) => slugs.indexOf(slug) !== at)).toEqual([]);
+    expect(
+      JOURNEYS.flatMap((journey) =>
+        journey.steps
+          .filter(
+            (step) =>
+              screenOf(step.screen) === null ||
+              step.acts.some((name) => !(name in SHOP_ACTS)),
+          )
+          .map(() => journey.slug),
+      ),
+    ).toEqual([]);
+  });
+
+  it('lists every journey in the catalogue, each with its showcase route', () => {
+    const listed = (
+      CATALOG.find((group) => group.id === 'screens')?.entries ?? []
+    ).map((entry) => entry.path);
+    const routed = showcaseRoutes.map((route) => `/${route.path ?? ''}`);
+    expect(
+      JOURNEYS.map((journey) => journeyPath(journey.slug)).filter(
+        (path) => !listed.includes(path) || !routed.includes(path),
+      ),
+    ).toEqual([]);
+  });
+
+  describe.each(JOURNEYS.map((journey) => [journey.slug, journey] as const))(
+    '%s',
+    (_slug, journey) => {
+      it('lands every act on the shop the steps before it left', async () => {
+        const shop = await shopFor(
+          Persona.Visitor,
+          DataState.LivedIn,
+          actsNamed(actsUpTo(journey, journey.steps.length - 1)),
+        );
+        expect(
+          shop.refused.map(({ act, error }) => ({
+            act: act.operationId,
+            error: error.serverErrorCode ?? error.errorCode,
+          })),
+        ).toEqual([]);
+      });
+
+      it.each(
+        journey.steps.map((step, index) => [index + 1, step, index] as const),
+      )(
+        'opens step %i for its person',
+        async (_n, step, index) => {
+          const screen = screenOf(step.screen);
+          if (screen === null) throw new Error(`no screen ${step.screen}`);
+          const url = step.url ?? screen.url;
+          const { landed, harness } = await boot(
+            url,
+            step.persona,
+            DataState.LivedIn,
+            actsNamed(actsUpTo(journey, index)),
+          );
+          expect(landed.split('?')[0]).toBe(url.split('?')[0]);
           expect(harness.routeDebugElement).not.toBeNull();
         },
         30_000,

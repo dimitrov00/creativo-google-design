@@ -1,0 +1,683 @@
+import {
+  Actor,
+  type BookingPolicy,
+  MarkArrivalAction,
+  Placement,
+  type Role,
+  Roles,
+} from '@core/components';
+import {
+  BookingError,
+  BookingErrorCode,
+  CancellationRefusal,
+  HttpsStatus,
+  PipelineError,
+  PipelineErrorCode,
+  SchedulingError,
+  AccessError,
+  AccountsError,
+  StaffEditError,
+  StaffEditErrorCode,
+} from '@core/errors';
+import type {
+  AccountContact,
+  Appointment,
+  ShopLocation,
+  User,
+} from '@core/entities';
+import { Collections } from '@core/entities';
+import {
+  activateBarber,
+  addBarber,
+  admitPermissionsCaller,
+  admitTeamCaller,
+  amendRosterBreaks,
+  bookAppointment,
+  cancelAppointment,
+  deleteDraftBarber,
+  editAppointment,
+  editBarber,
+  listTeam,
+  markArrival,
+  rebuildBusy,
+  recordSeatTip,
+  rescheduleAppointment,
+  setBarberOfferings,
+  setDayExceptions,
+  setRosterWeek,
+  setStaffPermissions,
+  transitionAppointment,
+  updateProfile,
+} from '@core/pipelines';
+import {
+  Callables,
+  type CallableName,
+  type CallableWire,
+  OPERATION_ID_FIELD,
+} from '@core/ports';
+import {
+  AppointmentId,
+  ClientOperationId,
+  type LocationId,
+  OperationId,
+  Result,
+  type UserId,
+} from '@core/primitives';
+import {
+  type MemoryStore,
+  fixtureWalkInHash,
+  memoryDefaultLocationPorts,
+  memoryTxPorts,
+  sequentialIds,
+} from '@core/testing';
+
+/**
+ * THE SHOP'S SERVER — the app's callables answered by the server's own
+ * pipelines (`@core/pipelines`) over the shop's in-memory store
+ * (`shop-store.ts`), the store their specs run on. A booking is decided by
+ * `bookAppointment` as in production, refused for a taken chair as in
+ * production, and written where the next screen reads it.
+ *
+ * What it leaves to `apps/functions`: decoding raw JSON (the app sends the
+ * typed call, so the call is taken as it is), App Check, and the triggers
+ * beyond the busy days. The gate each callable's wire keeps (who may work
+ * the book, who is staff) is kept here too, so a person the server would
+ * turn away is turned away.
+ *
+ * {@link SHOP_SERVER} is total over the callables: each is answered, or
+ * says why the showcase does not keep it — a new callable is a compile
+ * error here until it is one or the other.
+ */
+
+/** Who calls: the session's account and its roles, as the verified token carries them. */
+export type ShopCaller = {
+  readonly userId: UserId | null;
+  readonly roles: readonly Role[];
+};
+
+/**
+ * Every port the kept pipelines take, over one store. One bundle per act:
+ * its ids come from the act's own name (`<operation>-1`, …), so the same
+ * act replayed on another phone mints the same seat ids.
+ */
+function serverPorts(
+  store: MemoryStore,
+  policy: BookingPolicy,
+  operationId: string,
+) {
+  const tx = memoryTxPorts(store, { nextId: sequentialIds(operationId) });
+  const usersById = (id: UserId): User | null => {
+    const body = store.get(`${Collections.Users}/${id}`);
+    return body === undefined ? null : ({ id, ...body } as User);
+  };
+  return {
+    ...tx,
+    ...memoryDefaultLocationPorts(),
+    log: () => undefined,
+    trackError: (error: unknown) => console.error(error),
+    loadPolicy: async () => Result.ok(policy),
+    walkInHash: fixtureWalkInHash,
+    findCouponByCode: async () => Result.ok(null),
+    loadAccountContacts: async (ids: readonly UserId[]) =>
+      Result.ok(
+        new Map(
+          ids.flatMap((id): [UserId, AccountContact][] => {
+            const user = usersById(id);
+            return user === null
+              ? []
+              : [
+                  [
+                    id,
+                    {
+                      phone: user.phone,
+                      firstName: user.firstName,
+                      lastName: user.lastName,
+                      email: user.email,
+                    },
+                  ],
+                ];
+          }),
+        ),
+      ),
+    loadLocation: async (id: LocationId) => {
+      const body = store.get(`${Collections.Locations}/${id}`);
+      return Result.ok(
+        body === undefined ? null : ({ id, ...body } as ShopLocation),
+      );
+    },
+    revokeRefreshTokens: async () => Result.ok(undefined),
+  };
+}
+
+export type ServerPorts = ReturnType<typeof serverPorts>;
+
+/** A refusal as the callable edge words it: the domain's struct rides as the wire's details. */
+function refused(error: { readonly errorCode: string }): PipelineError {
+  return PipelineError.fromWire(HttpsStatus.FailedPrecondition, error);
+}
+
+/** A pipeline's answer on the wire: its value projected, its refusal worded. */
+function answered<T, A>(
+  result: Result<T, { readonly errorCode: string }>,
+  project: (value: T) => A,
+): Result<A, PipelineError> {
+  return result.ok
+    ? Result.ok(project(result.value))
+    : Result.err(refused(result.error));
+}
+
+const same = <T>(value: T): T => value;
+
+/** The act's name as the server reads it: the operation id it carries. */
+function opOf(text: string): OperationId {
+  const parsed = OperationId.parse(text);
+  if (!parsed.ok) throw new Error(`an act named ${text}`);
+  return parsed.value;
+}
+
+/** One callable, answered over the store for `caller`. */
+type Handler<N extends CallableName> = (
+  input: CallableWire[N]['input'],
+  caller: ShopCaller,
+  ports: ServerPorts,
+  operationId: OperationId,
+) => Promise<Result<CallableWire[N]['answer'], PipelineError>>;
+
+/** A callable the showcase does not perform, and why. */
+export type NotKept = { readonly notKept: string };
+
+export type ShopServer = {
+  readonly [N in CallableName]: Handler<N> | NotKept;
+};
+
+const actorOf = (caller: ShopCaller): Actor | null =>
+  caller.userId === null ? null : Actor.forCaller(caller.userId, caller.roles);
+
+const teamCaller = (caller: ShopCaller) => ({
+  callerUserId: caller.userId,
+  callerRoles: caller.roles,
+});
+
+/**
+ * The wire's gate on the book's staff acts: a signed-in token, then one
+ * that may work the book — each refused in the callable's own code.
+ */
+function worksTheBook(
+  caller: ShopCaller,
+  unauthenticated: { readonly errorCode: string },
+  forbidden: { readonly errorCode: string },
+): Result.Err<PipelineError> | null {
+  if (caller.userId === null) return Result.err(refused(unauthenticated));
+  return Roles.mayBook(caller.roles) ? null : Result.err(refused(forbidden));
+}
+
+/** The roster's gate: a staff token. */
+function rosterCaller(caller: ShopCaller): Result<UserId, PipelineError> {
+  if (caller.userId === null) {
+    return Result.err(refused(SchedulingError.rosterUnauthenticated()));
+  }
+  return Roles.isStaff(caller.roles)
+    ? Result.ok(caller.userId)
+    : Result.err(refused(AccessError.notStaff()));
+}
+
+export const SHOP_SERVER: ShopServer = {
+  // ── The way in: the frame's persona IS the session ──
+  [Callables.RequestOtpChallenge]: {
+    notKept: 'Signing in is the persona switch; the code is never sent.',
+  },
+  [Callables.VerifyOtpChallenge]: {
+    notKept: 'Signing in is the persona switch; the code is never sent.',
+  },
+  [Callables.CompleteRegistration]: {
+    notKept:
+      'A new account would change who is signed in; pick Client instead.',
+  },
+  [Callables.UpdateProfile]: async (input, caller, ports, operationId) => {
+    if (caller.userId === null) {
+      return Result.err(refused(AccountsError.updateProfileUnauthenticated()));
+    }
+    return answered(
+      await updateProfile(ports)({
+        callerUserId: caller.userId,
+        edits: input,
+        operationId,
+      }),
+      same,
+    );
+  },
+
+  // ── The book ──
+  [Callables.CommitBooking]: async (input, caller, ports, operationId) => {
+    const staffPlacement =
+      input.placement === Placement.Staff || input.onBehalfOfUserId !== null;
+    if (staffPlacement) {
+      const gate = worksTheBook(
+        caller,
+        BookingError.unauthenticated(),
+        BookingError.bare(BookingErrorCode.CommitForbidden),
+      );
+      if (gate !== null) return gate;
+    } else if (caller.userId === null) {
+      return Result.err(refused(BookingError.unauthenticated()));
+    }
+    return answered(
+      await bookAppointment(ports)({
+        locationId: input.locationId,
+        localDate: input.localDate,
+        seats: input.seats,
+        attemptId: AppointmentId.of(input.attemptId),
+        operationId,
+        bookedFromAppointmentId: input.bookedFromAppointmentId,
+        contact: input.contact,
+        ownerUserId: staffPlacement ? input.onBehalfOfUserId : caller.userId,
+        staffPlacement,
+        actor: actorOf(caller),
+      }),
+      (answer) => ({ appointmentId: answer.appointmentId }),
+    );
+  },
+  [Callables.CancelAppointment]: async (input, caller, ports, operationId) => {
+    if (caller.userId === null) {
+      return Result.err(refused(CancellationRefusal.unauthenticated()));
+    }
+    return answered(
+      await cancelAppointment(ports)({
+        appointmentId: input.appointmentId,
+        callerUserId: caller.userId,
+        reason: input.reason,
+        operationId,
+        actor: actorOf(caller),
+      }),
+      same,
+    );
+  },
+  [Callables.RescheduleAppointment]: async (
+    input,
+    caller,
+    ports,
+    operationId,
+  ) => {
+    if (caller.userId === null) {
+      return Result.err(refused(BookingError.unauthenticated()));
+    }
+    return answered(
+      await rescheduleAppointment(ports)({
+        appointmentId: input.appointmentId,
+        callerUserId: caller.userId,
+        locationId: input.locationId,
+        localDate: input.localDate,
+        seats: input.seats,
+        attemptId: input.attemptId,
+        operationId,
+        actor: actorOf(caller),
+      }),
+      (answer) => ({ appointmentId: answer.appointmentId }),
+    );
+  },
+  [Callables.TransitionAppointment]: async (
+    input,
+    caller,
+    ports,
+    operationId,
+  ) => {
+    const gate = worksTheBook(
+      caller,
+      BookingError.bare(BookingErrorCode.TransitionUnauthenticated),
+      BookingError.bare(BookingErrorCode.TransitionForbidden),
+    );
+    if (gate !== null) return gate;
+    return answered(
+      await transitionAppointment(ports)({
+        appointmentId: input.appointmentId,
+        to: input.toBookingStatus,
+        seatId: input.seatId,
+        reason: input.cancellationReason,
+        operationId,
+        actor: actorOf(caller),
+      }),
+      same,
+    );
+  },
+  [Callables.MarkArrived]: async (input, caller, ports, operationId) => {
+    const gate = worksTheBook(
+      caller,
+      BookingError.bare(BookingErrorCode.ArrivedUnauthenticated),
+      BookingError.bare(BookingErrorCode.ArrivedForbidden),
+    );
+    if (gate !== null) return gate;
+    return answered(
+      await markArrival(ports)({
+        markArrivalAction: MarkArrivalAction.Arrive,
+        appointmentId: input.appointmentId,
+        operationId,
+        actor: actorOf(caller),
+      }),
+      (answer) => ({
+        appointmentId: answer.appointmentId,
+        alreadyArrived: answer.unchanged,
+      }),
+    );
+  },
+  [Callables.ClearArrival]: async (input, caller, ports, operationId) => {
+    const gate = worksTheBook(
+      caller,
+      BookingError.bare(BookingErrorCode.ArrivedUnauthenticated),
+      BookingError.bare(BookingErrorCode.ArrivedForbidden),
+    );
+    if (gate !== null) return gate;
+    return answered(
+      await markArrival(ports)({
+        markArrivalAction: MarkArrivalAction.Clear,
+        appointmentId: input.appointmentId,
+        operationId,
+        actor: actorOf(caller),
+      }),
+      (answer) => ({
+        appointmentId: answer.appointmentId,
+        alreadyClear: answer.unchanged,
+      }),
+    );
+  },
+  [Callables.RecordSeatTip]: async (input, caller, ports, operationId) => {
+    const gate = worksTheBook(
+      caller,
+      BookingError.bare(BookingErrorCode.TipUnauthenticated),
+      BookingError.bare(BookingErrorCode.TipForbidden),
+    );
+    if (gate !== null) return gate;
+    return answered(
+      await recordSeatTip(ports)({
+        appointmentId: input.appointmentId,
+        seatId: input.seatId,
+        tipCents: input.amountCents,
+        operationId,
+        actor: actorOf(caller),
+      }),
+      same,
+    );
+  },
+  [Callables.StaffEditAppointment]: async (
+    input,
+    caller,
+    ports,
+    operationId,
+  ) => {
+    const gate = worksTheBook(
+      caller,
+      { errorCode: StaffEditErrorCode.Unauthenticated },
+      StaffEditError.forbidden(),
+    );
+    if (gate !== null) return gate;
+    return answered(
+      await editAppointment(ports)({
+        appointmentId: input.appointmentId,
+        actorRoles: caller.roles,
+        commands: input.commands,
+        acknowledgedOverlap: input.acknowledgedOverlap,
+        expectedVersion: input.expectedVersion,
+        operationId,
+        actor: actorOf(caller),
+      }),
+      (answer) => ({
+        appointmentId: answer.appointmentId,
+        revision: answer.revision,
+      }),
+    );
+  },
+  [Callables.RequestWaitlist]: {
+    notKept: 'The waitlist is read empty; a request is not kept yet.',
+  },
+  [Callables.CancelWaitlist]: {
+    notKept: 'The waitlist is read empty; a request is not kept yet.',
+  },
+
+  // ── The chairs' hours ──
+  [Callables.AmendRosterBreaks]: async (input, caller, ports, operationId) => {
+    const admitted = rosterCaller(caller);
+    if (!admitted.ok) return admitted;
+    return answered(
+      await amendRosterBreaks(ports)({
+        ...input,
+        callerUserId: admitted.value,
+        operationId,
+      }),
+      same,
+    );
+  },
+  [Callables.SetRosterWeek]: async (input, caller, ports, operationId) => {
+    const admitted = rosterCaller(caller);
+    if (!admitted.ok) return admitted;
+    return answered(
+      await setRosterWeek(ports)({
+        ...input,
+        callerUserId: admitted.value,
+        operationId,
+      }),
+      same,
+    );
+  },
+  [Callables.SetDayExceptions]: async (input, caller, ports, operationId) => {
+    const admitted = rosterCaller(caller);
+    if (!admitted.ok) return admitted;
+    return answered(
+      await setDayExceptions(ports)({
+        ...input,
+        callerUserId: admitted.value,
+        operationId,
+      }),
+      same,
+    );
+  },
+
+  // ── The team ──
+  [Callables.ListTeam]: async (_input, caller, ports) => {
+    const admitted = admitTeamCaller(teamCaller(caller));
+    if (!admitted.ok) return Result.err(refused(admitted.error));
+    return answered(await listTeam(ports)(teamCaller(caller)), same);
+  },
+  [Callables.AddBarber]: async (input, caller, ports, operationId) => {
+    const admitted = admitTeamCaller(teamCaller(caller));
+    if (!admitted.ok) return Result.err(refused(admitted.error));
+    return answered(
+      await addBarber(ports)({ ...input, ...teamCaller(caller), operationId }),
+      same,
+    );
+  },
+  [Callables.EditBarber]: async (input, caller, ports, operationId) => {
+    const admitted = admitTeamCaller(teamCaller(caller));
+    if (!admitted.ok) return Result.err(refused(admitted.error));
+    return answered(
+      await editBarber(ports)({ ...input, ...teamCaller(caller), operationId }),
+      same,
+    );
+  },
+  [Callables.SetBarberOfferings]: async (input, caller, ports, operationId) => {
+    const admitted = admitTeamCaller(teamCaller(caller));
+    if (!admitted.ok) return Result.err(refused(admitted.error));
+    return answered(
+      await setBarberOfferings(ports)({
+        ...input,
+        ...teamCaller(caller),
+        operationId,
+      }),
+      same,
+    );
+  },
+  [Callables.ActivateBarber]: async (input, caller, ports, operationId) => {
+    const admitted = admitTeamCaller(teamCaller(caller));
+    if (!admitted.ok) return Result.err(refused(admitted.error));
+    return answered(
+      await activateBarber(ports)({
+        barberId: input.barberId,
+        ...teamCaller(caller),
+        operationId,
+      }),
+      same,
+    );
+  },
+  [Callables.DeleteDraftBarber]: async (input, caller, ports, operationId) => {
+    const admitted = admitTeamCaller(teamCaller(caller));
+    if (!admitted.ok) return Result.err(refused(admitted.error));
+    return answered(
+      await deleteDraftBarber(ports)({
+        barberId: input.barberId,
+        ...teamCaller(caller),
+        operationId,
+      }),
+      same,
+    );
+  },
+  [Callables.SetBarberPhoto]: {
+    notKept: 'A photo is an upload; the showcase stores no pictures.',
+  },
+  [Callables.SetStaffPermissions]: async (
+    input,
+    caller,
+    ports,
+    operationId,
+  ) => {
+    const admitted = admitPermissionsCaller(caller.userId, caller.roles);
+    if (!admitted.ok) return Result.err(refused(admitted.error));
+    return answered(
+      await setStaffPermissions(ports)({
+        changes: input.changes,
+        adminUserId: admitted.value,
+        adminRoles: caller.roles,
+        operationId,
+      }),
+      same,
+    );
+  },
+  [Callables.SetRoles]: {
+    notKept: 'Roles are the personas; change who is looking instead.',
+  },
+
+  // ── The figures: `ANALYTICS_CALL_PORTS` answers them over the fixture month ──
+  [Callables.StaffAnalytics]: {
+    notKept: 'Answered by the analytics port over the fixture month.',
+  },
+  [Callables.SetAnalyticsGoal]: {
+    notKept: 'A goal is not kept yet; the figures are the fixture month’s.',
+  },
+
+  // ── Support, privacy and the vendor's tools ──
+  [Callables.StartImpersonation]: {
+    notKept: 'Reading as someone is the persona switch here.',
+  },
+  [Callables.EndImpersonation]: {
+    notKept: 'Reading as someone is the persona switch here.',
+  },
+  [Callables.RedeemInvitation]: {
+    notKept: 'An invitation arrives by message; the showcase sends none.',
+  },
+  [Callables.ExportClientData]: {
+    notKept: 'An export downloads a file; the showcase makes none.',
+  },
+  [Callables.PreviewClientErasure]: {
+    notKept: 'Erasure is not rehearsed in the showcase.',
+  },
+  [Callables.EraseClient]: {
+    notKept: 'Erasure is not rehearsed in the showcase.',
+  },
+  [Callables.ReportClientIssues]: {
+    notKept: 'The app’s error reports go nowhere in the showcase.',
+  },
+  [Callables.RunBackfill]: {
+    notKept: 'A backfill is an operator’s job, not a screen’s.',
+  },
+  [Callables.PublishStreakDefinition]: {
+    notKept: 'The rhythm editor publishes through its own in-memory port.',
+  },
+  [Callables.AddProgramImage]: {
+    notKept: 'A picture is an upload; the showcase stores no pictures.',
+  },
+};
+
+/** Whether `entry` performs its callable. */
+function isKept<N extends CallableName>(
+  entry: Handler<N> | NotKept,
+): entry is Handler<N> {
+  return typeof entry === 'function';
+}
+
+/** Whether the showcase performs `callable` — else it answers `PIPELINE_UNKNOWN`. */
+export function keeps(callable: CallableName): boolean {
+  return typeof SHOP_SERVER[callable] === 'function';
+}
+
+/**
+ * The name an act goes by: the operation id its call carries
+ * (`OPERATION_ID_FIELD`), else a fresh one — the app's callable client
+ * adds one where the call names none.
+ */
+export function operationIdOf(
+  callable: CallableName,
+  input: unknown,
+  mint: () => string,
+): string {
+  const field = OPERATION_ID_FIELD[callable];
+  const carried =
+    field === null ? null : ClientOperationId.inPayload(input, field);
+  return carried ?? mint();
+}
+
+/** What one act did to the appointments: each one written, as it was and as it is. */
+function appointmentChanges(
+  before: ReadonlyMap<string, unknown>,
+  after: MemoryStore,
+): readonly {
+  readonly before: Appointment | null;
+  readonly after: Appointment | null;
+}[] {
+  const prefix = `${Collections.Appointments}/`;
+  const keys = new Set<string>();
+  for (const [key, body] of after) {
+    if (key.startsWith(prefix) && before.get(key) !== body) keys.add(key);
+  }
+  for (const key of before.keys()) {
+    if (key.startsWith(prefix) && !after.has(key)) keys.add(key);
+  }
+  const entity = (key: string, body: unknown): Appointment | null =>
+    body === undefined
+      ? null
+      : ({ id: key.slice(prefix.length), ...(body as object) } as Appointment);
+  return [...keys].map((key) => ({
+    before: entity(key, before.get(key)),
+    after: entity(key, after.get(key)),
+  }));
+}
+
+/**
+ * Performs one act over `store`: its callable's pipeline, then what the
+ * store's triggers would run on the write — each changed visit's busy days
+ * rebuilt (`rebuildBusy`), so a cancelled chair is free on the next read.
+ * A callable the showcase does not keep answers `PIPELINE_UNKNOWN`.
+ */
+export async function perform<N extends CallableName>(
+  store: MemoryStore,
+  policy: BookingPolicy,
+  act: {
+    readonly callable: N;
+    readonly input: CallableWire[N]['input'];
+    readonly operationId: string;
+  },
+  caller: ShopCaller,
+): Promise<Result<CallableWire[N]['answer'], PipelineError>> {
+  const entry = SHOP_SERVER[act.callable] as Handler<N> | NotKept;
+  if (!isKept(entry)) {
+    return Result.err(PipelineError.bare(PipelineErrorCode.Unknown));
+  }
+  const ports = serverPorts(store, policy, act.operationId);
+  const before = new Map(store);
+  const answer = await entry(act.input, caller, ports, opOf(act.operationId));
+  for (const change of appointmentChanges(before, store)) {
+    await rebuildBusy(ports)({
+      ...change,
+      salvagedKeys: [],
+      salvagedLocationId: null,
+      refusal: null,
+    });
+  }
+  return answer;
+}
