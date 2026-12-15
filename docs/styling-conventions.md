@@ -650,8 +650,15 @@ phone's bottom sheet (`max-width: 760px` pairs with `min-width: 761px`),
 normalize on touch. Prefer size container queries when a component responds
 to its container rather than the viewport; the staff schedule's named
 containers are the reference (`@container staff-column (width < 5.5rem)`).
-Container _style_ queries were tried and reverted (a silent no-op in
-embedded Chromium — case study, Phase 4).
+Container _style_ queries were tried and reverted as a silent no-op in
+embedded Chromium (case study, Phase 4). That probe flipped the property
+inline, most likely on the element it styled, and a style query never
+reads that element, only its container; re-probed on 2026-12-15 with the
+property on the parent, they match in embedded Chromium 156. They stay
+unused because Angular 22's default browser targets (Safari 17.0,
+Firefox 119) lack them: context reaches an element through the
+design-system environment instead
+([contextual styling](./architecture/decisions/2026-12-15-contextual-styling.md)).
 
 A date in a row's second line, or beside space a row reserves, uses the short
 weekday («чт, 17 септември», not «четвъртък, 17 септември»), and the longest

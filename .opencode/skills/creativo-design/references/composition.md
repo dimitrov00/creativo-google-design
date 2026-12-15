@@ -49,7 +49,13 @@ For example, saving from a sheet header and from a content action area can use
 the same button and busy behavior. Its container supplies placement/backdrop;
 its caller supplies meaning/prominence. A separate component per context would
 duplicate responsibility. Do not infer semantic meaning from ancestor selectors
-or add a global design-environment service to solve local presentation.
+or add a global design-environment service to solve local presentation. The one
+exception is ruled: a hierarchical environment that only design-system
+containers provide and design-system elements read, so an element takes its
+look from where it stands while its caller keeps meaning (role, primary,
+selection) ([contextual styling](../../../../docs/architecture/decisions/2026-12-15-contextual-styling.md)).
+It is built in phases; until an element's phase lands, follow its current
+contract.
 
 In cards and rows, make the main action and any secondary control unambiguous;
 avoid nested interactive elements. In forms, bind labels and errors to fields.
