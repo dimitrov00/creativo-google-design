@@ -179,12 +179,14 @@
 
   <sc-demo scTitle="On media" scTone="media">
     <ng-container scAbout>
-      <code>uiOnMedia</code> flips the ink to the theme-independent
-      white-overlay ramp, for headers over video or photography. The dot keeps
-      the accent: the same orange in both themes and over footage.
+      Over video or photography the ink takes the theme-independent
+      white-overlay ramp. The header reads what is behind it from where it
+      stands: <code>uiBackdrop="media"</code> on it, or on the box its copy sits
+      in, says so. The dot keeps the accent: the same orange in both themes and
+      over footage.
     </ng-container>
     <ui-stack uiSpacing="tight" uiAlignment="leading">
-      <ui-section-header [uiOnMedia]="true">
+      <ui-section-header uiBackdrop="media">
         <p uiEyebrow>Visit us</p>
         <h3 uiTitle>Two studios, one booking</h3>
         <p uiLede>
@@ -192,7 +194,7 @@
           closer.
         </p>
       </ui-section-header>
-      <p scCaption scTone="media">uiOnMedia</p>
+      <p scCaption scTone="media">uiBackdrop="media"</p>
     </ui-stack>
   </sc-demo>
 
@@ -417,4 +419,48 @@
       <p scCaption>standard · uiPinned</p>
     </ui-stack>
   </sc-demo>
+
+  <sc-section scTitle="In context">
+    <ng-container scAbout>
+      With no prominence written, a heading speaks as a container above it says.
+      A sheet's body says <code>standard</code> for every heading in it, so a
+      sheet's list labels need nothing written, and
+      <code>uiHeaderProminence</code> set on a container says either for what it
+      holds. With nothing set around it, the place asks for no voice: the trio,
+      wherever it stands. Over a photograph the words take the on-media ink. The
+      table is the header's own (<code>section-header.context.ts</code>).
+    </ng-container>
+    <ui-stack uiSpacing="regular">
+      <sc-figures>
+        <sc-figure scCaption="Content" scCode="no container">
+          <ui-section-header>
+            <p uiEyebrow>Нашият занаят</p>
+            <h3 uiTitle>Услуги</h3>
+          </ui-section-header>
+        </sc-figure>
+        <sc-figure
+          scCaption="A sheet's body"
+          scCode='uiHeaderProminence="standard"'
+        >
+          <div uiHeaderProminence="standard">
+            <ui-section-header><h3 uiTitle>Днес</h3></ui-section-header>
+          </div>
+        </sc-figure>
+        <sc-figure
+          scTone="media"
+          scCaption="Over a photograph"
+          scCode='uiBackdrop="media"'
+        >
+          <div uiBackdrop="media">
+            <ui-section-header><h3 uiTitle>Услуги</h3></ui-section-header>
+          </div>
+        </sc-figure>
+      </sc-figures>
+      <sc-context-table
+        [scLooks]="looks"
+        scLabel="Section header in context"
+        scNone="trio"
+      />
+    </ui-stack>
+  </sc-section>
 </sc-page>

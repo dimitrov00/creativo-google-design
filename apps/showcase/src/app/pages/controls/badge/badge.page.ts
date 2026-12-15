@@ -1,10 +1,11 @@
 import { TitleCasePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import {
-  type UiBadgeProminence,
+  BADGE_LOOKS,
   type UiBadgeSize,
   type UiBadgeTone,
   UiBadge,
+  UiButton,
 } from '@creativo/ui/button';
 import { UiMediaCard } from '@creativo/ui/controls';
 import { UiFlow, UiStack } from '@creativo/ui/layout';
@@ -13,7 +14,7 @@ import {
   UiFrameDirective,
   UiTextDirective,
 } from '@creativo/ui/modifiers';
-import { UiListGroup, UiListRow } from '@creativo/ui/patterns';
+import { UiCard, UiListGroup, UiListRow } from '@creativo/ui/patterns';
 import { UiIcon, type UiIconName } from '@creativo/ui/icons';
 import { ScDemo } from '@showcase/shared/demo';
 import { ScDoDont } from '@showcase/shared/do-dont';
@@ -24,9 +25,14 @@ import {
   type ScAnatomyPart,
 } from '@showcase/shared/anatomy';
 import { ScCaption } from '@showcase/shared/caption';
+import { ScContextTable } from '@showcase/shared/context-table';
 import { ScPage } from '@showcase/shared/page';
 import { ScPractice } from '@showcase/shared/practice';
 import { ScSection } from '@showcase/shared/section';
+import {
+  type UiBadgeProminence,
+  UiBackdropDirective,
+} from '@creativo/ui/environment';
 
 interface BadgeSample {
   readonly tone: UiBadgeTone;
@@ -37,6 +43,10 @@ interface BadgeSample {
   selector: 'cr-badge-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScContextTable,
+    UiButton,
+    UiCard,
+    UiBackdropDirective,
     ScCaption,
     ScDoDont,
     UiIcon,
@@ -62,6 +72,9 @@ interface BadgeSample {
   styleUrl: './badge.page.css',
 })
 export class BadgePage {
+  /** The «In context» table: the element's own, read as it resolves. */
+  protected readonly looks = BADGE_LOOKS;
+
   /** The element's pieces, found on the live element by selector. */
   protected readonly anatomyParts: readonly ScAnatomyPart[] = [
     {

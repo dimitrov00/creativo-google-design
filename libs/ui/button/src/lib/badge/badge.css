@@ -160,8 +160,9 @@
   }
 
   /* A LABEL OVER MEDIA (2026-09-28) — the white capsule in the caption
-     face, in both themes: the white-on-media pair the prominent
-     `uiButton` pill wears over media (`uiBackdrop="media"`), from the theme-independent media
+     face, in both themes, wherever the badge stands over a photograph or a
+     video (`uiBackdrop="media"`, a `ui-media-card`): the white-on-media
+     pair the prominent `uiButton` pill wears there, from the theme-independent media
      tokens (white, and the media canvas's near-black as the ink). It
      replaces the standard face whatever the tone — a tint of a tone is a
      wash of the photo beneath, not a colour — and comes after the tones so
@@ -211,5 +212,27 @@
      line on a photo does — the page's grey would vanish into it. */
   .ui-badge[data-prominence='decreased'][data-on-media] {
     color: var(--sys-color-on-media-muted);
+  }
+
+  /* ON A CONTROL'S CORNER (`uiCorner`: `uiBadgeCount` on a `uiButton` or a
+     `uiTab`, SwiftUI `.badge(_:)` with a number). One part, where the
+     button and the tab each kept a copy: the solid count hung on the
+     top-trailing corner, half outside it as iOS hangs a toolbar item's
+     count, ringed in the page's ground so it reads as cut out of the
+     control. Its face — the primary fill, the on-primary ink, the square
+     minimum that keeps one digit round — is `increased`'s above. The host
+     is positioned by its control. */
+  .ui-badge[data-corner] {
+    position: absolute;
+    inset-block-start: calc(var(--sys-space-tight) * -1);
+    inset-inline-end: calc(var(--sys-space-tight) * -1);
+    box-shadow: 0 0 0 2px var(--sys-color-background);
+    pointer-events: none;
+  }
+  /* A tab's count hangs on its 28-point glyph, further out than a
+     button's: past the glyph's own trailing edge, as the tab bar's oval
+     does. Structure, keyed on where it stands (§ 3.6). */
+  .ui-badge[data-corner][data-ui-context='tabBar'] {
+    inset-inline-end: calc(var(--sys-space-regular) * -1);
   }
 }

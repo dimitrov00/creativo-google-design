@@ -4,11 +4,16 @@ import { UiSkeleton } from '@creativo/ui/controls';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
+  SECTION_HEADER_LOOKS,
   UiCard,
   UiListGroup,
   UiListRow,
   UiSectionHeader,
 } from '@creativo/ui/patterns';
+import {
+  UiBackdropDirective,
+  UiHeaderProminenceDirective,
+} from '@creativo/ui/environment';
 import { UiFrameDirective, UiTextDirective } from '@creativo/ui/modifiers';
 import { ScDemo } from '@showcase/shared/demo';
 import {
@@ -16,7 +21,9 @@ import {
   type ScAnatomyMeasure,
   type ScAnatomyPart,
 } from '@showcase/shared/anatomy';
+import { ScContextTable } from '@showcase/shared/context-table';
 import { ScDoDont } from '@showcase/shared/do-dont';
+import { ScFigure, ScFigures } from '@showcase/shared/figure';
 import { ScCaption } from '@showcase/shared/caption';
 import { ScPage } from '@showcase/shared/page';
 import { ScPractice } from '@showcase/shared/practice';
@@ -50,6 +57,11 @@ interface ActionSample {
   selector: 'cr-section-header-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScContextTable,
+    ScFigure,
+    ScFigures,
+    UiHeaderProminenceDirective,
+    UiBackdropDirective,
     ScCaption,
     ScAnatomy,
     ScDemo,
@@ -72,6 +84,9 @@ interface ActionSample {
   styleUrl: './section-header.page.css',
 })
 export class SectionHeaderPage {
+  /** The «In context» table: the element's own, read as it resolves. */
+  protected readonly looks = SECTION_HEADER_LOOKS;
+
   /** The element's pieces, found on the live element by selector. */
   protected readonly anatomyParts: readonly ScAnatomyPart[] = [
     { target: '[uiEyebrow]', label: 'Eyebrow', at: 0.1 },

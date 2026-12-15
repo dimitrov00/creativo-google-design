@@ -83,7 +83,7 @@ export const UI_OCCASION_FLECKS: readonly UiOccasionFleck[] = [
  *
  * Slots (projected, so this pattern imports no control):
  * `[uiOccasionGlyph]`, a `ui-icon` on the white disc; `[uiOccasionDetail]`,
- * ONE `span[uiBadge uiOnMedia]` under the title, for a consumer that
+ * ONE `span[uiBadge uiBackdrop="media"]` under the title, for a consumer that
  * needs it.
  *
  * THE FLECKS are fourteen shapes in two inks at full strength, white and

@@ -4,6 +4,11 @@ import {
   ViewEncapsulation,
   input,
 } from '@angular/core';
+import {
+  provideUiEnvironment,
+  uiEnvironment,
+  type UiEnvironmentSource,
+} from '@creativo/ui/environment';
 import { UiAsyncImage } from '../async-image/async-image';
 import { UiOverlayDirective, UiRadiusDirective } from '@creativo/ui/modifiers';
 
@@ -26,6 +31,13 @@ import { UiOverlayDirective, UiRadiusDirective } from '@creativo/ui/modifiers';
  *   white rung instead of the page's grey (which would vanish on a photo).
  * - `[uiOverlayLeading]` / `[uiOverlayTrailing]` — the top corner
  *   accessories (a selection chip, a bundle tell, a quiet info pill).
+ *
+ * EVERYTHING IN IT STANDS ON ITS PICTURE (docs/designs/contextual-styling.md
+ * § 4, § 5.3): the card says `backdrop: 'media'` to what it holds, so a
+ * badge in the caption is the white label capsule, a `uiButton` accessory
+ * its on-media pill and a heading the on-media words, with nothing written
+ * on them. Where it stands is the place it was put; only what is behind
+ * changes.
  *
  * ```html
  * <ui-media-card [uiSrc]="service.coverSrc" uiRadius="prominent">
@@ -91,14 +103,16 @@ import { UiOverlayDirective, UiRadiusDirective } from '@creativo/ui/modifiers';
   // Radius rides the shared modifier rather than a private input — the
   // skeleton precedent.
   hostDirectives: [{ directive: UiRadiusDirective, inputs: ['uiRadius'] }],
+  providers: [provideUiEnvironment(UiMediaCard)],
   host: {
     class: 'ui-media-card',
-    // Everything inside sits ON media: nested rings and `uiButton`
-    // accessories flip to the theme-independent white ramp for free.
+    // Everything inside sits ON media: nested rings flip to the
+    // theme-independent white ramp (modifiers.css), and the elements inside
+    // read it from the environment below.
     'data-on-media': '',
   },
 })
-export class UiMediaCard {
+export class UiMediaCard implements UiEnvironmentSource {
   readonly uiSrc = input<string | null>(null);
   readonly uiAlt = input('');
   /** Raw CSS aspect-ratio ('4 / 5', '1 / 1') — see UiAsyncImage. */
@@ -107,4 +121,7 @@ export class UiMediaCard {
   readonly uiRing = input(true);
   /** Drop the grade on cards that carry no inset copy. */
   readonly uiScrim = input(true);
+
+  /** What the card gives what it holds: its picture behind them. */
+  readonly environment = uiEnvironment(() => ({ backdrop: 'media' }));
 }

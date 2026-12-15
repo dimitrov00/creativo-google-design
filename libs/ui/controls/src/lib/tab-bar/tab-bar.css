@@ -106,22 +106,12 @@
     color: var(--sys-color-accent);
   }
 
-  /* The glyph is the badge's anchor, so the count sits on the icon's corner
-     whatever the word below it measures. */
+  /* The glyph is the count's anchor, so it sits on the icon's corner
+     whatever the word below it measures. The count is the badge's corner
+     part (`uiCorner`), as `uiButton`'s is: it places and rings itself. */
   .ui-tab-bar__glyph {
     position: relative;
     display: inline-flex;
-  }
-
-  /* Placed as `uiButton` places its own (`uiBadgeCount`): top-trailing,
-     half outside, cut out of what is under it by a ring of the page's
-     ground. */
-  .ui-tab-bar__badge {
-    position: absolute;
-    inset-block-start: calc(var(--sys-space-tight) * -1);
-    inset-inline-end: calc(var(--sys-space-regular) * -1);
-    box-shadow: 0 0 0 2px var(--sys-color-background);
-    pointer-events: none;
   }
 
   @media (hover: hover) {

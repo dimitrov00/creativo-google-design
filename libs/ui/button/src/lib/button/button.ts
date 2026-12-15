@@ -114,19 +114,12 @@ export type UiButtonBorderShape = 'roundedRectangle' | 'capsule';
   // the class refuses the click itself (the constructor says why).
   //
   // A COUNT (`uiBadgeCount`, SwiftUI `.badge(_:)` with a number): the DS's
-  // own solid badge, on the top-trailing corner — never a feature's
-  // hand-placed copy. Hidden from assistive tech like the dot: the count
+  // corner count (`uiCorner`), the part `uiTab` draws too — never a
+  // feature's hand-placed copy. Hidden from assistive tech like the dot: the count
   // belongs in the button's accessible name.
   template: `<ng-content />
     @if (uiBadgeCount(); as count) {
-      <span
-        uiBadge
-        uiTone="accent"
-        uiProminence="increased"
-        class="ui-button__badge"
-        aria-hidden="true"
-        >{{ count }}</span
-      >
+      <span uiBadge uiCorner aria-hidden="true">{{ count }}</span>
     }
     @if (uiLoading()) {
       <span class="ui-button__progress" aria-hidden="true">

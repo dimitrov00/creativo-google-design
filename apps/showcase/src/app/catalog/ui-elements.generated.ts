@@ -27,11 +27,11 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       {
         name: 'uiControlSize',
         apiKind: 'INPUT',
-        valueType: 'UiControlSize',
+        valueType: 'UiControlSize | undefined',
         values: '',
-        default: "'regular'",
+        default: 'undefined',
         required: false,
-        doc: '',
+        doc: "`.controlSize(_:)` — the spinner's 16 / 24 / 40. Unset, the size where it stands asks for (`regular` in plain content).",
       },
       {
         name: 'uiLabel',
@@ -69,9 +69,15 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     ],
     hostAttrs: [
       {
+        name: 'data-ui-context',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
         name: 'data-control-size',
-        values: 'UiControlSize',
-        inputs: ['uiControlSize'],
+        values: '',
+        inputs: [],
         doc: '',
       },
       {
@@ -106,11 +112,11 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       {
         name: 'uiTone',
         apiKind: 'INPUT',
-        valueType: 'UiBadgeTone',
-        values: "'neutral' | 'accent' | 'success' | 'warning' | 'destructive'",
-        default: "'neutral'",
+        valueType: 'UiBadgeTone | undefined',
+        values: '',
+        default: 'undefined',
         required: false,
-        doc: '',
+        doc: "What it means: the colour. Unset, the one where it stands asks for (neutral; the accent as a list row's count).",
       },
       {
         name: 'uiSize',
@@ -124,11 +130,11 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       {
         name: 'uiProminence',
         apiKind: 'INPUT',
-        valueType: 'UiBadgeProminence',
-        values: "'decreased' | 'standard' | 'increased'",
-        default: "'standard'",
+        valueType: 'UiBadgeProminence | undefined',
+        values: '',
+        default: 'undefined',
         required: false,
-        doc: '',
+        doc: '≙ `.badgeProminence(_:)`: how loudly it asks. Unset, what a caller set around it, else the one where it stands asks for (`standard`).',
       },
       {
         name: 'uiIcon',
@@ -140,13 +146,13 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: "Leading glyph (registry key): caption-sized, the tone's ink.",
       },
       {
-        name: 'uiOnMedia',
+        name: 'uiCorner',
         apiKind: 'INPUT',
         valueType: 'boolean',
         values: '',
         default: 'false',
         required: false,
-        doc: 'A label over media: the white capsule, both themes.',
+        doc: "The count on a control's top-trailing corner (`uiBadgeCount`): the solid accent count, placed and ringed.",
       },
     ],
     slots: [
@@ -158,9 +164,15 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     cssVars: [],
     hostAttrs: [
       {
+        name: 'data-ui-context',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
         name: 'data-tone',
-        values: "'neutral' | 'accent' | 'success' | 'warning' | 'destructive'",
-        inputs: ['uiTone'],
+        values: '',
+        inputs: [],
         doc: '',
       },
       {
@@ -171,14 +183,20 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       },
       {
         name: 'data-prominence',
-        values: "'decreased' | 'standard' | 'increased'",
-        inputs: ['uiProminence'],
+        values: '',
+        inputs: [],
         doc: '',
       },
       {
         name: 'data-on-media',
         values: '',
-        inputs: ['uiOnMedia'],
+        inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-corner',
+        values: '',
+        inputs: ['uiCorner'],
         doc: '',
       },
     ],
@@ -851,11 +869,20 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       {
         name: 'uiControlSize',
         apiKind: 'INPUT',
-        valueType: 'UiAvatarSize',
-        values: "UiControlSize | 'tile' | 'extraLarge'",
-        default: "'regular'",
+        valueType: 'UiControlSize | undefined',
+        values: '',
+        default: 'undefined',
         required: false,
-        doc: '',
+        doc: '`.controlSize(_:)` — the disc on the control scale (36 / 44 / 52). Unset, the size where it stands asks for (`regular` in plain content).',
+      },
+      {
+        name: 'uiDisplaySize',
+        apiKind: 'INPUT',
+        valueType: 'UiAvatarDisplaySize | undefined',
+        values: '',
+        default: 'undefined',
+        required: false,
+        doc: "A display tier, past the control scale: `tile` (64, a person tile's face) or `extraLarge` (112, the portrait a page is about). Wins over `uiControlSize` and the context (§ 8, Q6).",
       },
       {
         name: 'uiIcon',
@@ -864,7 +891,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         default: 'null',
         required: false,
-        doc: 'A GLYPH in place of the monogram — for a disc that stands for something other than a person: "anyone", a team, an unassigned lane. It exists so that "a face-shaped mark where a face would go" is one recipe rather than a hand-rolled capsule per feature. Both the booking flow\'s "Anyone" and the staff scope picker\'s "All barbers" drew their own disc — same radius, same fill, same size ladder, two definitions — until this input made them the same control. The glyph rides the tier\'s own font (icons inherit font size), so it scales with `uiControlSize` for free, and takes the avatar\'s ink, so `--ui-avatar-ink` tints it exactly as it tints a monogram. It is a PLACEHOLDER, like the monogram: a real `uiSrc` still wins.',
+        doc: 'A GLYPH in place of the monogram — for a disc that stands for something other than a person: "anyone", a team, an unassigned lane. It exists so that "a face-shaped mark where a face would go" is one recipe rather than a hand-rolled capsule per feature. Both the booking flow\'s "Anyone" and the staff scope picker\'s "All barbers" drew their own disc — same radius, same fill, same size ladder, two definitions — until this input made them the same control. The glyph rides the tier\'s own font (icons inherit font size), so it scales with the disc\'s size for free, and takes the avatar\'s ink, so `--ui-avatar-ink` tints it exactly as it tints a monogram. It is a PLACEHOLDER, like the monogram: a real `uiSrc` still wins.',
       },
     ],
     slots: [],
@@ -878,9 +905,21 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     ],
     hostAttrs: [
       {
+        name: 'data-ui-context',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
         name: 'data-control-size',
-        values: "UiControlSize | 'tile' | 'extraLarge'",
-        inputs: ['uiControlSize'],
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-on-media',
+        values: '',
+        inputs: [],
         doc: '',
       },
     ],
@@ -7940,15 +7979,6 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
       {
-        name: 'uiOnMedia',
-        apiKind: 'INPUT',
-        valueType: 'boolean',
-        values: '',
-        default: 'false',
-        required: false,
-        doc: '',
-      },
-      {
         name: 'uiEyebrowTone',
         apiKind: 'INPUT',
         valueType: 'UiSectionHeaderEyebrowTone',
@@ -7960,11 +7990,11 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       {
         name: 'uiHeaderProminence',
         apiKind: 'INPUT',
-        valueType: 'UiSectionHeaderProminence | null',
-        values: "'standard' | 'increased'",
-        default: 'null',
+        valueType: 'UiHeaderProminence | undefined',
+        values: '',
+        default: 'undefined',
         required: false,
-        doc: '≙ `.headerProminence`. `null` (default) = the landing trio, unchanged.',
+        doc: '≙ `.headerProminence(_:)`. Unset, what a container set above it (a sheet: `standard`), else what the place asks for: the landing trio on a page.',
       },
       {
         name: 'uiIcon',
@@ -8007,6 +8037,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     ],
     hostAttrs: [
       {
+        name: 'data-ui-context',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
         name: 'data-ui-provides',
         values: '',
         inputs: [],
@@ -8021,7 +8057,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       {
         name: 'data-on-media',
         values: '',
-        inputs: ['uiOnMedia'],
+        inputs: [],
         doc: '',
       },
       {
@@ -8032,8 +8068,8 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       },
       {
         name: 'data-header-prominence',
-        values: "'standard' | 'increased'",
-        inputs: ['uiHeaderProminence'],
+        values: '',
+        inputs: [],
         doc: '',
       },
       {

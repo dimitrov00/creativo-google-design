@@ -13,9 +13,9 @@
  * environment it can stand in. Bound values that pick a context (a toolbar's
  * `[uiPlacement]`, a `[uiBackdrop]`) count every value they can take.
  *
- * The button's own table and resolver are read from
- * `libs/ui/button/src/lib/button/button.context.ts` itself, so neither tool
- * keeps a copy that could drift from what the element does.
+ * Each element's own table and resolver are read from its `*.context.ts`
+ * itself (`button.context.ts`, and the files `ELEMENT_CONTEXTS` names), so
+ * neither tool keeps a copy that could drift from what the element does.
  */
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -29,9 +29,11 @@ export const BUTTON_CONTEXT_FILE =
 export const DEFAULT_ENVIRONMENT = Object.freeze({
   context: 'content',
   backdrop: 'surface',
+  headerProminence: undefined,
   buttonStyle: undefined,
   controlSize: undefined,
   tint: undefined,
+  badgeProminence: undefined,
 });
 
 /** The contexts that clear a caller's styles (`UI_CONTEXT_RESETS_STYLES`). */
@@ -45,9 +47,11 @@ export function mergeEnvironment(base, values) {
   return {
     context: values.context ?? base.context,
     backdrop: values.backdrop ?? base.backdrop,
+    headerProminence: values.headerProminence ?? base.headerProminence,
     buttonStyle: pick('buttonStyle'),
     controlSize: pick('controlSize'),
     tint: pick('tint'),
+    badgeProminence: pick('badgeProminence'),
   };
 }
 
@@ -115,6 +119,27 @@ export const isButton = (element) =>
   ['button', 'a', 'span'].includes(element.name) &&
   carries(element, 'uiButton');
 
+/**
+ * The other elements that read where they stand, by the name each one's
+ * context table registers in `UiLooks`: the element's selector, as a test on
+ * a parsed element (contextual-styling Phase 5, §§ 5.3, 5.9–5.11).
+ */
+export const CONTEXTUAL_ELEMENTS = Object.freeze({
+  badge: (element) => element.name === 'span' && carries(element, 'uiBadge'),
+  avatar: (element) => element.name === 'ui-avatar',
+  progressView: (element) => element.name === 'ui-progress-view',
+  sectionHeader: (element) => element.name === 'ui-section-header',
+});
+
+/** The name of the contextual element `element` is, or null. */
+export function contextualElementOf(element) {
+  if (isButton(element)) return 'button';
+  for (const [name, test] of Object.entries(CONTEXTUAL_ELEMENTS)) {
+    if (test(element)) return name;
+  }
+  return null;
+}
+
 /** The values a container gives its content, one per value a binding can
  *  pick; null for an element that is no container. */
 export function containerValues(element) {
@@ -167,8 +192,12 @@ export function containerValues(element) {
     return [{ context: 'tabBar', backdrop: 'material' }];
   }
   if (name === 'ui-modal-sheet' || name === 'ui-detail-sheet') {
-    return [{ context: 'content', backdrop: 'surface' }];
+    return [
+      { context: 'content', backdrop: 'surface', headerProminence: 'standard' },
+    ];
   }
+  // Everything in a media card stands on its picture.
+  if (name === 'ui-media-card') return [{ backdrop: 'media' }];
   return null;
 }
 
@@ -184,18 +213,41 @@ export const SET_AROUND = '(set around it)';
 
 /** The values the environment modifiers on an element set for it and its
  *  subtree, one per value a binding can pick (the sheets' slot markers, a
- *  style modifier on anything but a button, and `uiBackdrop`). */
+ *  style modifier on anything but a button, `uiBadgeProminence`,
+ *  `uiHeaderProminence` on anything but a section header, and
+ *  `uiBackdrop`). */
 export function modifierValues(element) {
   let values = [{}];
-  if (!isButton(element)) {
-    for (const name of BUTTON_STYLE_INPUTS) {
-      if (carries(element, name)) {
-        values = values.map((value) => ({
-          ...value,
-          [FIELD_OF[name]]: SET_AROUND,
-        }));
-      }
+  // On a contextual element its own input by the same name is what it
+  // means (a button's or an avatar's `uiControlSize`).
+  const named = contextualElementOf(element);
+  const own =
+    named === null
+      ? []
+      : named === 'button'
+        ? BUTTON_STYLE_INPUTS
+        : Object.keys(ELEMENT_CONTEXTS[named].inputs);
+  for (const name of BUTTON_STYLE_INPUTS) {
+    if (!own.includes(name) && carries(element, name)) {
+      values = values.map((value) => ({
+        ...value,
+        [FIELD_OF[name]]: SET_AROUND,
+      }));
     }
+  }
+  // Modifiers no element takes as an input of its own: a static value is
+  // the value, a bound one a value this model cannot know.
+  const prominences = [['uiBadgeProminence', 'badgeProminence']];
+  if (element.name !== 'ui-section-header') {
+    prominences.push(['uiHeaderProminence', 'headerProminence']);
+  }
+  for (const [name, field] of prominences) {
+    const set = valueOf(element, name);
+    if (set === null) continue;
+    values = values.map((value) => ({
+      ...value,
+      [field]: set.bound ? SET_AROUND : set.value,
+    }));
   }
   if (staticAttribute(element, 'sheet-leading') !== null) {
     values = values.map((value) => ({ ...value, context: 'topBar' }));
@@ -340,17 +392,19 @@ export function resolverInputs(written, primaryAction, omit = new Set()) {
   return inputs;
 }
 
-let cache = null;
+const cache = new Map();
 
 /**
- * The button's table and resolver, read from `button.context.ts` (types
- * only, so it runs once transpiled): `{ BUTTON_LOOKS, resolveButtonLook }`.
+ * An element's context table and resolver, read from its `*.context.ts`
+ * (types only, so it runs once transpiled): its exports.
  */
-export function loadButtonContext(root) {
-  if (cache !== null && cache.root === root) return cache.module;
+export function loadContextModule(root, file) {
+  const key = join(root, file);
+  const cached = cache.get(key);
+  if (cached !== undefined) return cached;
   const require = createRequire(join(root, 'package.json'));
   const ts = require('typescript');
-  const source = readFileSync(join(root, BUTTON_CONTEXT_FILE), 'utf8');
+  const source = readFileSync(key, 'utf8');
   const { outputText } = ts.transpileModule(source, {
     compilerOptions: {
       module: ts.ModuleKind.CommonJS,
@@ -362,13 +416,19 @@ export function loadButtonContext(root) {
     module,
     exports: module.exports,
     require: (name) => {
-      throw new Error(
-        `${BUTTON_CONTEXT_FILE} must import types only (it imported ${name})`,
-      );
+      throw new Error(`${file} must import types only (it imported ${name})`);
     },
   });
-  cache = { root, module: module.exports };
+  cache.set(key, module.exports);
   return module.exports;
+}
+
+/**
+ * The button's table and resolver, read from `button.context.ts`:
+ * `{ BUTTON_LOOKS, resolveButtonLook }`.
+ */
+export function loadButtonContext(root) {
+  return loadContextModule(root, BUTTON_CONTEXT_FILE);
 }
 
 const sameLook = (a, b) =>
@@ -436,4 +496,135 @@ export function redundantInputs(button, environments, written, primaries) {
     for (const name of candidates) tryOmit([name]);
   }
   return candidates.filter((name) => omit.has(name));
+}
+
+// ── The other contextual elements ────────────────────────────────────
+
+/**
+ * How each contextual element but the button resolves its look, from its own
+ * `*.context.ts`: the table and the resolver it exports, the inputs that
+ * choose a look (as the element names them, and the resolver's field for
+ * each), and the flags that are no look but steer it (a badge's
+ * `uiCorner`). The codemod deletes only `inputs`.
+ */
+export const ELEMENT_CONTEXTS = Object.freeze({
+  badge: {
+    file: 'libs/ui/button/src/lib/badge/badge.context.ts',
+    table: 'BADGE_LOOKS',
+    resolve: 'resolveBadgeLook',
+    inputs: { uiProminence: 'prominence', uiTone: 'tone' },
+    flags: (element) => ({ corner: carries(element, 'uiCorner') }),
+  },
+  avatar: {
+    file: 'libs/ui/controls/src/lib/avatar/avatar.context.ts',
+    table: 'AVATAR_LOOKS',
+    resolve: 'resolveAvatarLook',
+    inputs: { uiControlSize: 'controlSize', uiDisplaySize: 'displaySize' },
+    flags: () => ({}),
+  },
+  progressView: {
+    file: 'libs/ui/button/src/lib/progress-view/progress-view.context.ts',
+    table: 'PROGRESS_VIEW_LOOKS',
+    resolve: 'resolveProgressViewLook',
+    inputs: { uiControlSize: 'controlSize' },
+    flags: () => ({}),
+  },
+  sectionHeader: {
+    file: 'libs/ui/patterns/src/lib/section-header/section-header.context.ts',
+    table: 'SECTION_HEADER_LOOKS',
+    resolve: 'resolveSectionHeaderLook',
+    inputs: { uiHeaderProminence: 'headerProminence' },
+    flags: () => ({}),
+  },
+});
+
+/** What a caller wrote on a contextual element: per look input its static
+ *  value, `bound`, or null. */
+export function elementInputsOf(name, element) {
+  const written = {};
+  for (const input of Object.keys(ELEMENT_CONTEXTS[name].inputs)) {
+    written[input] = valueOf(element, input);
+  }
+  return written;
+}
+
+/**
+ * The look an element resolves to in each environment, with the inputs in
+ * `omit` taken away; null when a remaining input is bound (its value is not
+ * known here).
+ */
+export function resolveElementEverywhere(
+  root,
+  name,
+  element,
+  environments,
+  written,
+  omit = new Set(),
+) {
+  const spec = ELEMENT_CONTEXTS[name];
+  const module = loadContextModule(root, spec.file);
+  const inputs = { ...spec.flags(element) };
+  for (const [input, field] of Object.entries(spec.inputs)) {
+    inputs[field] = undefined;
+    const value = written[input];
+    if (value === null || omit.has(input)) continue;
+    if (value.bound) return null;
+    inputs[field] = value.value;
+  }
+  return environments.map((environment) =>
+    module[spec.resolve](
+      inputs,
+      environment,
+      module[spec.table][environment.context],
+    ),
+  );
+}
+
+const sameResolved = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+/**
+ * The static look inputs of a contextual element that can go: deleting them
+ * leaves the look the same in every environment it can stand in. All
+ * together first, then one by one, in the order the element names them.
+ */
+export function redundantElementInputs(
+  root,
+  name,
+  element,
+  environments,
+  written,
+) {
+  const kept = resolveElementEverywhere(
+    root,
+    name,
+    element,
+    environments,
+    written,
+  );
+  if (kept === null) return [];
+  const omit = new Set();
+  const candidates = Object.keys(ELEMENT_CONTEXTS[name].inputs).filter(
+    (input) => written[input] !== null && !written[input].bound,
+  );
+  const tryOmit = (inputs) => {
+    const next = new Set([...omit, ...inputs]);
+    const looks = resolveElementEverywhere(
+      root,
+      name,
+      element,
+      environments,
+      written,
+      next,
+    );
+    if (looks === null) return false;
+    if (!looks.every((look, index) => sameResolved(look, kept[index]))) {
+      return false;
+    }
+    for (const input of inputs) omit.add(input);
+    return true;
+  };
+  if (!tryOmit(candidates)) {
+    for (const input of candidates) tryOmit([input]);
+  }
+  return candidates.filter((input) => omit.has(input));
 }

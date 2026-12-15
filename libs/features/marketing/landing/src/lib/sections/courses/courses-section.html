@@ -13,8 +13,10 @@
       />
       <div uiOverlay="scrim-media" aria-hidden="true"></div>
 
-      <div class="cr-courses__content">
-        <ui-section-header uiAlignment="center" [uiOnMedia]="true">
+      <!-- Everything here stands on the photo: the heading's words and the
+           glass CTA take it from this wrapper. -->
+      <div class="cr-courses__content" uiBackdrop="media">
+        <ui-section-header uiAlignment="center">
           <p uiEyebrow uiReveal="fade-up" [uiRevealDelay]="50">
             {{ t('landing.courses.eyebrow') }}
           </p>
@@ -28,7 +30,6 @@
           <a
             uiButton
             uiButtonStyle="glass"
-            uiBackdrop="media"
             uiControlSize="large"
             class="cr-courses__cta"
             routerLink="/courses"

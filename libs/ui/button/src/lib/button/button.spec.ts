@@ -145,11 +145,11 @@ describe('UiButton toggles (uiIconOnly / uiSelected)', () => {
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement.querySelector('button');
     expect(el.hasAttribute('data-badge-count')).toBe(false);
-    expect(el.querySelector('.ui-button__badge')).toBeNull();
+    expect(el.querySelector('.ui-badge[data-corner]')).toBeNull();
     fixture.componentInstance.count = 0;
     fixture.detectChanges();
     expect(el.hasAttribute('data-badge-count')).toBe(false);
-    expect(el.querySelector('.ui-button__badge')).toBeNull();
+    expect(el.querySelector('.ui-badge[data-corner]')).toBeNull();
   });
 
   it('hangs the DS’s solid badge on the corner while uiBadgeCount is above 0, hidden from assistive tech', () => {
@@ -157,7 +157,7 @@ describe('UiButton toggles (uiIconOnly / uiSelected)', () => {
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement.querySelector('button');
     expect(el.getAttribute('data-badge-count')).toBe('2');
-    const badge = el.querySelector<HTMLElement>('.ui-button__badge');
+    const badge = el.querySelector<HTMLElement>('.ui-badge[data-corner]');
     expect(badge?.classList.contains('ui-badge')).toBe(true);
     expect(badge?.getAttribute('data-prominence')).toBe('increased');
     expect(badge?.getAttribute('data-tone')).toBe('accent');

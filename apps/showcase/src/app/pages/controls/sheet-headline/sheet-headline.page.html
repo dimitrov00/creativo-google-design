@@ -122,11 +122,11 @@
           }
           <ui-avatar
             uiHeadlineMedia
-            uiControlSize="extraLarge"
+            uiDisplaySize="extraLarge"
             [uiName]="sample.name"
           />
           @if (sample.plate; as plate) {
-          <span uiHeadlinePlate uiBadge [uiOnMedia]="true" uiIcon="loyalty.tier"
+          <span uiHeadlinePlate uiBadge uiBackdrop="media" uiIcon="loyalty.tier"
             >{{ plate }}</span
           >
           }
@@ -150,8 +150,8 @@
       (<code>uiMediaValue</code>, 0 … 1) is the circular <code>ui-gauge</code>,
       stroke 6, a gap of 2 to the face, from 12 o'clock. The plate
       (<code>[uiHeadlinePlate]</code>, a <code>span[uiBadge]</code> with
-      <code>uiOnMedia</code>) stands on the ring box's bottom edge. The name is
-      <code>title</code> 28/700, the page's one 28; the line
+      <code>uiBackdrop="media"</code>) stands on the ring box's bottom edge. The
+      name is <code>title</code> 28/700, the page's one 28; the line
       <code>callout</code> 14 in the quiet ink, its facts in the primary ink at
       500. The head rises into the bar's row
       (<code>--ui-sheet-headline-rise</code>, the consumer's), between ‹ and ✕;
@@ -640,10 +640,10 @@
       <span uiVisuallyHidden>{{ georgi.words }}</span>
       <ui-avatar
         uiHeadlineMedia
-        uiControlSize="extraLarge"
+        uiDisplaySize="extraLarge"
         [uiName]="georgi.name"
       />
-      <span uiHeadlinePlate uiBadge [uiOnMedia]="true" uiIcon="loyalty.tier"
+      <span uiHeadlinePlate uiBadge uiBackdrop="media" uiIcon="loyalty.tier"
         >{{ georgi.plate }}</span
       >
     </ui-sheet-headline>

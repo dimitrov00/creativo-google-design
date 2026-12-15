@@ -59,6 +59,26 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
     {
       code: '<ui-list-row><span uiChip uiControlSize="small">Нов</span></ui-list-row>',
     },
+    // A badge whose tone differs from its place's (a card's is neutral).
+    {
+      code: '<ui-card><span uiBadge uiTone="accent">Ново</span></ui-card>',
+    },
+    // A prominence set around it: the badge keeps what it wrote.
+    {
+      code: '<ui-list-group uiBadgeProminence="decreased"><ui-list-row><span uiBadge uiProminence="standard">3</span></ui-list-row></ui-list-group>',
+    },
+    // An avatar's display size is never the place's: it stays.
+    {
+      code: '<ui-card><ui-avatar uiDisplaySize="extraLarge" uiName="Ана" /></ui-card>',
+    },
+    // A heading's trio is the page's: a module heading on a page stays.
+    {
+      code: '<ui-card><ui-section-header uiHeaderProminence="increased"><h3 uiTitle>Снимки</h3></ui-section-header></ui-card>',
+    },
+    // A progress view whose size differs from its place's.
+    {
+      code: '<ui-list-row><ui-progress-view uiControlSize="regular" /></ui-list-row>',
+    },
   ],
   invalid: [
     // The section header's action, written out in full: all three go.
@@ -73,6 +93,8 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
             input: 'uiButtonStyle',
             value: 'plain',
             contexts: 'sectionHeader',
+            element: 'button',
+            section: '5.1',
           },
         },
         {
@@ -81,11 +103,19 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
             input: 'uiControlSize',
             value: 'small',
             contexts: 'sectionHeader',
+            element: 'button',
+            section: '5.1',
           },
         },
         {
           messageId: 'redundant',
-          data: { input: 'uiTint', value: 'accent', contexts: 'sectionHeader' },
+          data: {
+            input: 'uiTint',
+            value: 'accent',
+            contexts: 'sectionHeader',
+            element: 'button',
+            section: '5.1',
+          },
         },
       ],
     },
@@ -115,15 +145,29 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
             input: 'uiButtonStyle',
             value: 'bordered',
             contexts: 'listRow',
+            element: 'button',
+            section: '5.1',
           },
         },
         {
           messageId: 'redundant',
-          data: { input: 'uiTint', value: 'neutral', contexts: 'listRow' },
+          data: {
+            input: 'uiTint',
+            value: 'neutral',
+            contexts: 'listRow',
+            element: 'button',
+            section: '5.1',
+          },
         },
         {
           messageId: 'redundant',
-          data: { input: 'uiControlSize', value: 'small', contexts: 'listRow' },
+          data: {
+            input: 'uiControlSize',
+            value: 'small',
+            contexts: 'listRow',
+            element: 'button',
+            section: '5.1',
+          },
         },
       ],
     },
@@ -136,7 +180,13 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
       errors: [
         {
           messageId: 'redundant',
-          data: { input: 'uiTint', value: 'accent', contexts: 'floatingBar' },
+          data: {
+            input: 'uiTint',
+            value: 'accent',
+            contexts: 'floatingBar',
+            element: 'button',
+            section: '5.1',
+          },
         },
       ],
     },
@@ -153,6 +203,8 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
             input: 'uiControlSize',
             value: 'large',
             contexts: 'floatingBar',
+            element: 'button',
+            section: '5.1',
           },
         },
       ],
@@ -169,6 +221,8 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
             input: 'uiControlSize',
             value: 'regular',
             contexts: 'topBar, bottomBar',
+            element: 'button',
+            section: '5.1',
           },
         },
       ],
@@ -184,6 +238,8 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
             input: 'uiButtonStyle',
             value: 'automatic',
             contexts: 'card',
+            element: 'button',
+            section: '5.1',
           },
         },
       ],
@@ -200,6 +256,8 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
             input: 'uiControlSize',
             value: 'regular',
             contexts: 'topBar',
+            element: 'button',
+            section: '5.1',
           },
         },
       ],
@@ -216,6 +274,77 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
             input: 'uiControlSize',
             value: 'regular',
             contexts: 'notice',
+            element: 'button',
+            section: '5.1',
+          },
+        },
+      ],
+    },
+    // A list row's count, written out: its accent is the row's (§ 5.3).
+    {
+      code: '<ui-list-row><span uiBadge uiTone="accent">3</span></ui-list-row>',
+      output: '<ui-list-row><span uiBadge>3</span></ui-list-row>',
+      errors: [
+        {
+          messageId: 'redundant',
+          data: {
+            input: 'uiTone',
+            value: 'accent',
+            contexts: 'listRow',
+            element: 'badge',
+            section: '5.3',
+          },
+        },
+      ],
+    },
+    // A sheet's body asks for the list label: `standard` goes (§ 5.9).
+    {
+      code: '<ui-modal-sheet><ui-section-header uiHeaderProminence="standard"><h3 uiTitle>2026</h3></ui-section-header></ui-modal-sheet>',
+      output:
+        '<ui-modal-sheet><ui-section-header><h3 uiTitle>2026</h3></ui-section-header></ui-modal-sheet>',
+      errors: [
+        {
+          messageId: 'redundant',
+          data: {
+            input: 'uiHeaderProminence',
+            value: 'standard',
+            contexts: 'content',
+            element: 'section header',
+            section: '5.9',
+          },
+        },
+      ],
+    },
+    // A row's avatar is regular already (§ 5.10).
+    {
+      code: '<ui-list-row><ui-avatar uiControlSize="regular" uiName="Ана" /></ui-list-row>',
+      output: '<ui-list-row><ui-avatar uiName="Ана" /></ui-list-row>',
+      errors: [
+        {
+          messageId: 'redundant',
+          data: {
+            input: 'uiControlSize',
+            value: 'regular',
+            contexts: 'listRow',
+            element: 'avatar',
+            section: '5.10',
+          },
+        },
+      ],
+    },
+    // A row's progress view is small already (§ 5.11).
+    {
+      code: '<ui-list-row><ui-progress-view uiControlSize="small" /></ui-list-row>',
+      output: '<ui-list-row><ui-progress-view /></ui-list-row>',
+      errors: [
+        {
+          messageId: 'redundant',
+          data: {
+            input: 'uiControlSize',
+            value: 'small',
+            contexts: 'listRow',
+            element: 'progress view',
+            section: '5.11',
           },
         },
       ],

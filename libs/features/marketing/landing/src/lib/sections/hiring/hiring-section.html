@@ -36,11 +36,12 @@
         aria-hidden="true"
       ></div>
 
-      <!-- ── Content ── -->
-      <div class="cr-hiring__content">
+      <!-- ── Content ── stands on the film: the heading's words and the
+           glass CTA take it from this wrapper. -->
+      <div class="cr-hiring__content" uiBackdrop="media">
         <!-- Loose gap = the CTA's clearance under the section header. -->
         <ui-stack uiSpacing="loose">
-          <ui-section-header uiAlignment="center" [uiOnMedia]="true">
+          <ui-section-header uiAlignment="center">
             <p uiEyebrow uiReveal="fade-up" [uiRevealDelay]="50">
               {{ t('landing.hiring.eyebrow') }}
             </p>
@@ -68,7 +69,6 @@
             <a
               uiButton
               uiButtonStyle="glass"
-              uiBackdrop="media"
               uiControlSize="large"
               class="cr-hiring__cta"
               routerLink="/careers"

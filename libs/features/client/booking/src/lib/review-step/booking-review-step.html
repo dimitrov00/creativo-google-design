@@ -210,11 +210,7 @@
             <ui-stack uiSpacing="tight" class="booking-review-line__identity">
               <span uiText uiFont="headline">{{ line.serviceName }}</span>
               @if (line.variantName) {
-              <span
-                uiBadge
-                uiTone="neutral"
-                class="booking-review-line__variant"
-              >
+              <span uiBadge class="booking-review-line__variant">
                 {{ line.variantName }}
               </span>
               }
@@ -271,7 +267,7 @@
           <ui-stack uiSpacing="tight" class="booking-review-line__identity">
             <span uiText uiFont="headline">{{ line.serviceName }}</span>
             @if (line.variantName) {
-            <span uiBadge uiTone="neutral" class="booking-review-line__variant">
+            <span uiBadge class="booking-review-line__variant">
               {{ line.variantName }}
             </span>
             }
@@ -391,12 +387,7 @@
         <!-- A stated fact now, not a control: the pencil above is the way
              out, so the row carries no chevron and no press ink. -->
         <ui-list-row uiSize="large" data-testid="booking-review-contact-row">
-          <ui-avatar
-            uiLeading
-            [uiSrc]="avatarUrl()"
-            [uiName]="bookerName()"
-            uiControlSize="regular"
-          />
+          <ui-avatar uiLeading [uiSrc]="avatarUrl()" [uiName]="bookerName()" />
           <ui-stack uiSpacing="none" class="booking-review-line__identity">
             <span uiText uiFont="body" uiWeight="semibold">
               {{ contactName() }}

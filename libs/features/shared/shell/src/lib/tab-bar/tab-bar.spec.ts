@@ -198,7 +198,7 @@ describe('TabBar', () => {
       'Анализи, 2 за решаване',
     );
     // The other tabs carry none.
-    expect(host.querySelectorAll('.ui-tab-bar__badge')).toHaveLength(1);
+    expect(host.querySelectorAll('.ui-badge[data-corner]')).toHaveLength(1);
   });
 
   it('goes back to the top when the tab you are on is tapped, and only then', async () => {

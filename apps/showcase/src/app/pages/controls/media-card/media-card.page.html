@@ -10,7 +10,7 @@
 
   <sc-anatomy scHero [scParts]="anatomyParts" [scZoom]="1.5" scWidth="11rem">
     <ui-media-card [uiSrc]="covers.bundle" uiRadius="prominent">
-      <span uiBadge uiOverlayLeading [uiOnMedia]="true">Bundle</span>
+      <span uiBadge uiOverlayLeading>Bundle</span>
       <span uiCaption uiText uiFont="callout" uiWeight="bold"
         >Fade and beard</span
       >
@@ -177,9 +177,7 @@
           uiFrame
           uiFrameWidth="9rem"
         >
-          <span uiBadge uiCaption [uiOnMedia]="true" aria-hidden="true"
-            >12.08</span
-          >
+          <span uiBadge uiCaption aria-hidden="true">12.08</span>
         </ui-media-card>
       </sc-figure>
     </sc-figures>
@@ -216,9 +214,9 @@
       The two top corners are slots. What is projected into
       <code>[uiOverlayLeading]</code> or <code>[uiOverlayTrailing]</code> is
       placed by the card, a compact step in from the corner. Everything inside
-      the card sits on media: a nested ring or a <code>uiButton</code> there
-      takes the white ramp in both themes, and a badge says so itself with
-      <code>uiOnMedia</code>.
+      the card sits on media: the card says so to what it holds, so a nested
+      ring, a <code>uiButton</code>, a badge or a heading there takes its
+      on-media look in both themes, with nothing written on it.
     </ng-container>
     <sc-figures class="media-card__figures">
       <sc-figure scCaption="Leading" scCode="uiOverlayLeading">
@@ -228,7 +226,7 @@
           uiFrame
           uiFrameWidth="9rem"
         >
-          <span uiBadge uiOverlayLeading [uiOnMedia]="true">Bundle</span>
+          <span uiBadge uiOverlayLeading>Bundle</span>
           <span uiCaption uiText uiFont="callout" uiWeight="bold"
             >Fade and beard</span
           >
@@ -241,7 +239,7 @@
           uiFrame
           uiFrameWidth="9rem"
         >
-          <span uiBadge uiOverlayTrailing [uiOnMedia]="true">Bundle</span>
+          <span uiBadge uiOverlayTrailing>Bundle</span>
           <span uiCaption uiText uiFont="callout" uiWeight="bold"
             >Fade and beard</span
           >
@@ -273,9 +271,7 @@
           uiRadius="regular"
           [uiScrim]="false"
         >
-          <span uiBadge uiCaption [uiOnMedia]="true" aria-hidden="true"
-            >12.08</span
-          >
+          <span uiBadge uiCaption aria-hidden="true">12.08</span>
         </ui-media-card>
       </button>
       <p scCaption scLive>pressed {{ opened() }} times</p>

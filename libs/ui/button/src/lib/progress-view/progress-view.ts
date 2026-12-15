@@ -5,13 +5,29 @@ import {
   computed,
   input,
 } from '@angular/core';
-import type { UiControlSize } from '@creativo/ui/environment';
+import {
+  injectUiEnvironment,
+  injectUiLooks,
+  uiLookAt,
+  type UiControlSize,
+} from '@creativo/ui/environment';
+import {
+  PROGRESS_VIEW_LOOKS,
+  resolveProgressViewLook,
+} from './progress-view.context';
 
 /**
  * ≙ SwiftUI `ProgressView()` / `ProgressView(value:)` — the indeterminate
  * spinner ring by default; binding `uiValue` (0…1) switches to the linear
  * determinate bar, exactly like SwiftUI's value-initialized form. The bar
  * fills its container's inline size — consumers own placement/measure.
+ *
+ * WHERE IT STANDS (docs/designs/contextual-styling.md § 5.11). Unset, the
+ * spinner's size is the one where it stands asks for
+ * (`progress-view.context.ts`): small in a top bar and beside a row's words,
+ * regular elsewhere. Its own input wins, then a size a caller set on an
+ * ancestor (`[uiControlSize]`), then the theme's looks, then the table.
+ * `data-ui-context` says where it stands.
  *
  * @uiPurpose The loading indicator: a spinner while the length is unknown, a
  *   linear bar once a value is bound.
@@ -34,7 +50,8 @@ import type { UiControlSize } from '@creativo/ui/environment';
   encapsulation: ViewEncapsulation.None,
   host: {
     class: 'ui-progress-view',
-    '[attr.data-control-size]': 'uiControlSize()',
+    '[attr.data-ui-context]': 'environment().context',
+    '[attr.data-control-size]': 'look().controlSize',
     '[attr.data-determinate]': "uiValue() !== undefined ? '' : null",
     '[style.--ui-progress-value]': 'uiValue() ?? null',
     '[attr.role]': "uiValue() !== undefined ? 'progressbar' : 'status'",
@@ -49,7 +66,9 @@ import type { UiControlSize } from '@creativo/ui/environment';
   },
 })
 export class UiProgressView {
-  readonly uiControlSize = input<UiControlSize>('regular');
+  /** `.controlSize(_:)` — the spinner's 16 / 24 / 40. Unset, the size where
+   *  it stands asks for (`regular` in plain content). */
+  readonly uiControlSize = input<UiControlSize | undefined>(undefined);
   /**
    * What is loading, for assistive technology — in the page's language.
    * The spinner answers «Loading» when it is given no name; the bar has no
@@ -69,4 +88,22 @@ export class UiProgressView {
   protected readonly name = computed(
     () => this.uiLabel() || (this.uiValue() === undefined ? 'Loading' : null),
   );
+
+  /** Where it stands: the nearest container's environment. */
+  protected readonly environment = injectUiEnvironment();
+  private readonly looks = injectUiLooks();
+
+  /** The look it draws (docs/designs/contextual-styling.md § 3.4). */
+  protected readonly look = computed(() => {
+    const environment = this.environment();
+    return resolveProgressViewLook(
+      { controlSize: this.uiControlSize() },
+      environment,
+      uiLookAt(
+        PROGRESS_VIEW_LOOKS,
+        this.looks().progressView,
+        environment.context,
+      ),
+    );
+  });
 }

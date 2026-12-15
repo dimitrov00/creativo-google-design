@@ -42,15 +42,9 @@ import {
     <span class="ui-tab-bar__glyph">
       <ui-icon [uiName]="uiIcon()" uiScale="large" aria-hidden="true" />
       @if (uiBadgeCount() > 0) {
-        <span
-          uiBadge
-          uiTone="accent"
-          uiProminence="increased"
-          class="ui-tab-bar__badge"
-          aria-hidden="true"
-          data-testid="ui-tab-count"
-          >{{ uiBadgeCount() }}</span
-        >
+        <span uiBadge uiCorner aria-hidden="true" data-testid="ui-tab-count">{{
+          uiBadgeCount()
+        }}</span>
       }
     </span>
   `,

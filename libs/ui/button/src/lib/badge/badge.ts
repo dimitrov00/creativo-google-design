@@ -2,33 +2,27 @@ import {
   ChangeDetectionStrategy,
   Component,
   ViewEncapsulation,
+  booleanAttribute,
+  computed,
   input,
 } from '@angular/core';
+import {
+  injectUiEnvironment,
+  injectUiLooks,
+  uiLookAt,
+  type UiBadgeProminence,
+} from '@creativo/ui/environment';
 import { UiIcon, type UiIconName } from '@creativo/ui/icons';
+import {
+  BADGE_LOOKS,
+  resolveBadgeLook,
+  type UiBadgeTone,
+} from './badge.context';
 
-export type UiBadgeTone =
-  'neutral' | 'accent' | 'success' | 'warning' | 'destructive';
 /** House size axis (list-row precedent): `regular` is the caption-tight
  *  status token; `large` is the chunky display capsule (sheet variant /
  *  bundle lists). */
 export type UiBadgeSize = 'regular' | 'large';
-
-/**
- * ≙ SwiftUI `.badgeProminence(_:)` — how loudly the badge asks to be
- * noticed. Orthogonal to `uiTone`, which says what it MEANS: tone picks
- * the colour, prominence picks how much of it you get.
- *
- * - `decreased` — quiet secondary text, no capsule. SwiftUI's own
- *   `.decreased`, and what a plain informational count looks like
- *   ("1,234 photos").
- * - `standard` — the tinted capsule (14% fill, tone ink). The default.
- * - `increased` — the SOLID badge: saturated fill, the ink made for that
- *   fill (white on the red; a near-black on the green and the amber, where
- *   white falls under AA), circular at one digit. This is the iOS
- *   notification badge, and it is the tier for a count someone is meant
- *   to ACT on.
- */
-export type UiBadgeProminence = 'decreased' | 'standard' | 'increased';
 
 /**
  * Native `<span>` element — a static status token, non-interactive.
@@ -38,12 +32,28 @@ export type UiBadgeProminence = 'decreased' | 'standard' | 'increased';
  * and the tone's ink, so a tier capsule («★ Злато») and a variant capsule
  * say it the same way — never a hand-projected `ui-icon`.
  *
- * `uiOnMedia` is a LABEL over media — the white capsule in the caption
- * face, the white-on-media pair a `uiButton` wears over media
- * (`uiBackdrop="media"`). It exists so
- * the system keeps "a label over media" apart from "a control over media":
- * a date on a photo tile is a label, and a button look on it would be a
- * second, smaller target inside the tappable tile.
+ * WHERE IT STANDS (docs/designs/contextual-styling.md § 5.3). Unset, the
+ * prominence and the tone are the ones where the badge stands asks for
+ * (`badge.context.ts`): the neutral tinted capsule in content and on a card,
+ * the accent's tinted capsule as a list row's count, quiet words in a menu.
+ * For each, the badge's own input wins, then what a caller set on an
+ * ancestor (`[uiBadgeProminence]`, ≙ `.badgeProminence(_:)`), then the
+ * theme's looks (`provideUiLooks`), then the table. A status is meaning:
+ * success, warning and destructive are only ever written by the caller.
+ * `data-ui-context` says where it stands.
+ *
+ * OVER MEDIA (`uiBackdrop="media"` on it or around it; a `ui-media-card`
+ * says so itself) it is a LABEL over media — the white capsule in the
+ * caption face, the white-on-media pair a `uiButton` wears over media. It
+ * keeps "a label over media" apart from "a control over media": a date on a
+ * photo tile is a label, and a button look on it would be a second, smaller
+ * target inside the tappable tile.
+ *
+ * ON A CONTROL'S CORNER (`uiCorner`, what `uiBadgeCount` on a `uiButton` and
+ * a `uiTab` draw): the solid count hung half outside the top-trailing corner
+ * and cut out of the control by a ring of the page's ground (≙ a toolbar
+ * item's count, the tab bar's oval). One part, so the button and the tab
+ * draw the same one; its host must be positioned.
  *
  * Two or more static capsules form a `ui-flow` list; a single badge stands
  * alone.
@@ -84,18 +94,43 @@ export type UiBadgeProminence = 'decreased' | 'standard' | 'increased';
   encapsulation: ViewEncapsulation.None,
   host: {
     class: 'ui-badge',
-    '[attr.data-tone]': 'uiTone()',
+    '[attr.data-ui-context]': 'environment().context',
+    '[attr.data-tone]': 'look().tone',
     '[attr.data-size]': 'uiSize()',
-    '[attr.data-prominence]': 'uiProminence()',
-    '[attr.data-on-media]': "uiOnMedia() ? '' : null",
+    '[attr.data-prominence]': 'look().prominence',
+    '[attr.data-on-media]': "look().onMedia ? '' : null",
+    '[attr.data-corner]': "uiCorner() ? '' : null",
   },
 })
 export class UiBadge {
-  readonly uiTone = input<UiBadgeTone>('neutral');
+  /** What it means: the colour. Unset, the one where it stands asks for
+   *  (neutral; the accent as a list row's count). */
+  readonly uiTone = input<UiBadgeTone | undefined>(undefined);
   readonly uiSize = input<UiBadgeSize>('regular');
-  readonly uiProminence = input<UiBadgeProminence>('standard');
+  /** ≙ `.badgeProminence(_:)`: how loudly it asks. Unset, what a caller set
+   *  around it, else the one where it stands asks for (`standard`). */
+  readonly uiProminence = input<UiBadgeProminence | undefined>(undefined);
   /** Leading glyph (registry key): caption-sized, the tone's ink. */
   readonly uiIcon = input<UiIconName | null>(null);
-  /** A label over media: the white capsule, both themes. */
-  readonly uiOnMedia = input(false);
+  /** The count on a control's top-trailing corner (`uiBadgeCount`): the
+   *  solid accent count, placed and ringed. */
+  readonly uiCorner = input(false, { transform: booleanAttribute });
+
+  /** Where the badge stands: the nearest container's environment. */
+  protected readonly environment = injectUiEnvironment();
+  private readonly looks = injectUiLooks();
+
+  /** The look the badge draws (docs/designs/contextual-styling.md § 3.4). */
+  protected readonly look = computed(() => {
+    const environment = this.environment();
+    return resolveBadgeLook(
+      {
+        prominence: this.uiProminence(),
+        tone: this.uiTone(),
+        corner: this.uiCorner(),
+      },
+      environment,
+      uiLookAt(BADGE_LOOKS, this.looks().badge, environment.context),
+    );
+  });
 }

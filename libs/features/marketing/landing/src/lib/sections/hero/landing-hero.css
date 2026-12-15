@@ -6,7 +6,8 @@
 
    Layering, typography, scrim, media loading, entrance motion, spacers and
    insets all come from DS primitives (ui-stack z-axis, ui-spacer,
-   uiPaddingHorizontal, ui-section-header[uiOnMedia], uiOverlay="vignette",
+   uiPaddingHorizontal, ui-section-header under uiBackdrop="media",
+   uiOverlay="vignette",
    ui-ambient-video, uiReveal) — only the host's viewport-column geometry,
    the safe-area toolbar inset, and the scroll-exit parallax live here. */
 

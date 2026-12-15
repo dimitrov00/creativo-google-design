@@ -5,13 +5,13 @@ import {
   UiContextStage,
   uiEnvironmentAt,
 } from '@creativo/ui/environment/testing';
-import { UiSheetHeader } from '@creativo/ui/patterns';
+import { UiSectionHeader, UiSheetHeader } from '@creativo/ui/patterns';
 import { UiModalSheet, UiSheetLeading } from './modal-sheet';
 
 /** Declared inside a chosen row, as a feature declares a sheet beside the
  *  row that opens it: the sheet's body must not stand in the row. */
 @Component({
-  imports: [UiModalSheet, UiSheetLeading, UiContextStage],
+  imports: [UiModalSheet, UiSheetLeading, UiContextStage, UiSectionHeader],
   template: `
     <ui-context-stage
       uiContext="listRow"
@@ -27,6 +27,9 @@ import { UiModalSheet, UiSheetLeading } from './modal-sheet';
         <button sheet-leading type="button" data-testid="back">Назад</button>
         <p sheet-title>Услуги</p>
         <p data-testid="body">Подстригване</p>
+        <ui-section-header data-testid="heading">
+          <h3 uiTitle>2026</h3>
+        </ui-section-header>
       </ui-modal-sheet>
     </ui-context-stage>
   `,
@@ -60,6 +63,16 @@ describe('UiModalSheet — where its content stands', () => {
       headerProminence: 'standard',
     });
     expect(element.dataset['uiProvides']).toBe('content');
+  });
+
+  it('makes every heading in its body the list label, with nothing written on it (§ 5.9)', async () => {
+    const { fixture } = await render();
+    const heading = (fixture.nativeElement as HTMLElement).querySelector(
+      '[data-testid="heading"]',
+    ) as HTMLElement;
+
+    expect(heading.dataset['uiContext']).toBe('content');
+    expect(heading.dataset['headerProminence']).toBe('standard');
   });
 
   it('stands its own close control in the header’s top bar', async () => {

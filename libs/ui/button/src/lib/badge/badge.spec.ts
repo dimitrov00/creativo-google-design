@@ -2,10 +2,11 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { UiBackdropDirective } from '@creativo/ui/environment';
 import type { UiIconName } from '@creativo/ui/icons';
 import { contrastRatio, parseHex, UI_THEMES } from '@creativo/ui/tokens';
 import { UiBadge } from './badge';
-import type { UiBadgeTone } from './badge';
+import type { UiBadgeTone } from './badge.context';
 
 @Component({
   imports: [UiBadge],
@@ -51,16 +52,17 @@ describe('UiBadge', () => {
   });
 });
 
-/** The glyph grammar and the label over media (2026-09-28). */
+/** The glyph grammar and the label over media (2026-09-28): what is
+ *  behind it, said on it or around it (`uiBackdrop`). */
 @Component({
-  imports: [UiBadge],
+  imports: [UiBadge, UiBackdropDirective],
   template: `
     <span
       uiBadge
       data-testid="badge"
       uiTone="accent"
       [uiIcon]="icon()"
-      [uiOnMedia]="onMedia()"
+      [uiBackdrop]="onMedia() ? 'media' : undefined"
       >Злато</span
     >
   `,
@@ -100,7 +102,7 @@ describe('UiBadge · glyph and media', () => {
     expect(badge().querySelector('ui-icon')).toBeNull();
   });
 
-  it('stamps data-on-media for a label over media', () => {
+  it('stamps data-on-media for a label over media, from what is behind it', () => {
     expect(badge().hasAttribute('data-on-media')).toBe(false);
     fixture.componentInstance.onMedia.set(true);
     fixture.detectChanges();

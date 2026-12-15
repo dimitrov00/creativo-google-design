@@ -55,3 +55,17 @@
   justify-content: center;
   gap: var(--sys-space-compact);
 }
+
+/* The other elements' cells: a heading over a row of the small ones. */
+.contexts__others {
+  display: grid;
+  gap: var(--sys-space-compact);
+  justify-items: start;
+}
+
+/* A sheet's body in its cell: the heading over the group, a sheet's rhythm. */
+.contexts__sheet {
+  display: grid;
+  gap: var(--sys-space-compact);
+  padding: var(--sys-space-regular);
+}

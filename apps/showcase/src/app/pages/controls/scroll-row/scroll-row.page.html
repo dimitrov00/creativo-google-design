@@ -136,8 +136,8 @@
       <code>containerRelativeFrame(.horizontal, count: 7, span: 2)</code>. Each
       item is two of seven columns across the column, gaps counted: three and a
       half across, and the half says there is more. The client card's photo
-      rail: 4 / 5 tiles, the date a <code>span[uiBadge] uiOnMedia</code> label,
-      never a button look inside the tappable tile.
+      rail: 4 / 5 tiles, the date a <code>span[uiBadge]</code> label (on media,
+      as the card says), never a button look inside the tappable tile.
     </ng-container>
     <ui-stack uiSpacing="tight" uiAlignment="leading">
       <div class="scroll-row__sheet" uiFrame [uiFrameWidth]="'22rem'">
@@ -164,7 +164,7 @@
               [uiScrim]="false"
             >
               <span uiCaption>
-                <span uiBadge [uiOnMedia]="true">{{ photo.date }}</span>
+                <span uiBadge>{{ photo.date }}</span>
               </span>
             </ui-media-card>
           </button>

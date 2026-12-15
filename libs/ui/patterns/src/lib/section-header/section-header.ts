@@ -11,27 +11,21 @@ import {
   isDevMode,
 } from '@angular/core';
 import {
+  injectUiEnvironment,
+  injectUiLooks,
   provideUiEnvironment,
   uiEnvironment,
+  uiLookAt,
   type UiEnvironmentSource,
+  type UiHeaderProminence,
 } from '@creativo/ui/environment';
 import { UiIcon, type UiIconName } from '@creativo/ui/icons';
+import {
+  SECTION_HEADER_LOOKS,
+  resolveSectionHeaderLook,
+} from './section-header.context';
 
 export type UiSectionHeaderAlign = 'leading' | 'center';
-
-/**
- * ≙ SwiftUI `.headerProminence(_:)` — SwiftUI's own two values, for a
- * heading INSIDE a sheet (2026-09-28). `null` (the default) is the landing
- * trio, untouched.
- *
- * - `increased` — a module heading, always the small rung (36) tall: an
- *   optional leading glyph, the title in the title3 role (20/600), an
- *   optional detail, and at most one hugged trailing action («24 ›»,
- *   «Всички ›») that names where it goes and stays inside the column.
- * - `standard` — a list-section label: one quiet footnote line, title and
- *   detail, flush with the group's outer edge; it may pin under the bar.
- */
-export type UiSectionHeaderProminence = 'standard' | 'increased';
 
 /**
  * Eyebrow tone. `accent` (default) is the marketing brand-moment eyebrow
@@ -58,13 +52,20 @@ export type UiSectionHeaderEyebrowTone = 'accent' | 'secondary';
  *   <p uiLede>{{ lede }}</p>
  * </ui-section-header>
  * ```
- * `uiOnMedia` flips the ink to the media-overlay ramp (text over video or
- * photography). Every slot is optional.
+ * Every slot is optional. Over a photograph or a video (`uiBackdrop="media"`
+ * on it or around it) the ink rides the media-overlay ramp.
  *
  * INSIDE A SHEET the trio is the wrong size — an 11 px uppercase eyebrow
- * and a display title are a landing's voice. `uiHeaderProminence` gives the
- * sheet its own two headings (the house's hand-rolled footnote labels and
- * the client card's module heads, said once), with their own slots:
+ * and a display title are a landing's voice. `uiHeaderProminence`
+ * (≙ `.headerProminence(_:)`, `UiHeaderProminence`) gives the sheet its own
+ * two headings (the house's hand-rolled footnote labels and the client
+ * card's module heads, said once), with their own slots:
+ * - `increased` — a module heading, always the small rung (36) tall: an
+ *   optional leading glyph, the title in the title3 role (20/600), an
+ *   optional detail, and at most one hugged trailing action («24 ›»,
+ *   «Всички ›») that names where it goes and stays inside the column.
+ * - `standard` — a list-section label: one quiet footnote line, title and
+ *   detail, flush with the group's outer edge; it may pin under the bar.
  * ```html
  * <ui-section-header uiHeaderProminence="increased">
  *   <h3 uiTitle>Посещения</h3>
@@ -81,6 +82,15 @@ export type UiSectionHeaderEyebrowTone = 'accent' | 'secondary';
  * Never uppercase, never tracked. The glyph is `increased`'s alone (a list
  * label carries none); the action is projected, so it names its own
  * destination; one action at most.
+ *
+ * WHERE IT STANDS (docs/designs/contextual-styling.md § 5.9). Unset, the
+ * heading speaks as a container above it says: a sheet's body says
+ * `standard` for every heading in it, so a sheet's list labels need nothing
+ * written, and `[uiHeaderProminence]` says either on any container. With
+ * nothing set around it, it keeps the trio wherever it stands
+ * (`section-header.context.ts`). Its own input wins, then what a container
+ * set, then the theme's looks, then the table. `data-ui-context` says
+ * where it stands.
  *
  * THE ACTION'S CONTRACT (2026-09-29): a plain action is
  * `uiControlSize="small"`. Its 36 box is the row's height and the whole of
@@ -122,20 +132,24 @@ export type UiSectionHeaderEyebrowTone = 'accent' | 'secondary';
   providers: [provideUiEnvironment(UiSectionHeader)],
   host: {
     class: 'ui-section-header',
+    '[attr.data-ui-context]': 'standsIn().context',
     '[attr.data-ui-provides]': 'environment().context',
     '[attr.data-alignment]': 'uiAlignment()',
-    '[attr.data-on-media]': "uiOnMedia() ? '' : null",
+    '[attr.data-on-media]': "look().onMedia ? '' : null",
     '[attr.data-eyebrow-tone]': 'uiEyebrowTone()',
-    '[attr.data-header-prominence]': 'uiHeaderProminence()',
+    '[attr.data-header-prominence]': 'look().headerProminence',
     '[attr.data-pinned]': "pinned() ? '' : null",
   },
 })
 export class UiSectionHeader implements UiEnvironmentSource {
   readonly uiAlignment = input<UiSectionHeaderAlign>('leading');
-  readonly uiOnMedia = input(false);
   readonly uiEyebrowTone = input<UiSectionHeaderEyebrowTone>('accent');
-  /** ≙ `.headerProminence`. `null` (default) = the landing trio, unchanged. */
-  readonly uiHeaderProminence = input<UiSectionHeaderProminence | null>(null);
+  /** ≙ `.headerProminence(_:)`. Unset, what a container set above it (a
+   *  sheet: `standard`), else what the place asks for: the landing trio on
+   *  a page. */
+  readonly uiHeaderProminence = input<UiHeaderProminence | undefined>(
+    undefined,
+  );
   /** Leading glyph, `increased` only (secondary ink, 20 px). */
   readonly uiIcon = input<UiIconName | null>(null);
   /**
@@ -144,11 +158,29 @@ export class UiSectionHeader implements UiEnvironmentSource {
    */
   readonly uiPinned = input(false, { transform: booleanAttribute });
 
+  /** Where the heading itself stands: its parent's environment. */
+  protected readonly standsIn = injectUiEnvironment();
+  private readonly looks = injectUiLooks();
+
+  /** How it speaks (docs/designs/contextual-styling.md § 3.4). */
+  protected readonly look = computed(() => {
+    const environment = this.standsIn();
+    return resolveSectionHeaderLook(
+      { headerProminence: this.uiHeaderProminence() },
+      environment,
+      uiLookAt(
+        SECTION_HEADER_LOOKS,
+        this.looks().sectionHeader,
+        environment.context,
+      ),
+    );
+  });
+
   protected readonly glyph = computed(() =>
-    this.uiHeaderProminence() === 'increased' ? this.uiIcon() : null,
+    this.look().headerProminence === 'increased' ? this.uiIcon() : null,
   );
   protected readonly pinned = computed(
-    () => this.uiHeaderProminence() === 'standard' && this.uiPinned(),
+    () => this.look().headerProminence === 'standard' && this.uiPinned(),
   );
 
   /** What the heading gives its action and its detail (stamped as
@@ -165,7 +197,7 @@ export class UiSectionHeader implements UiEnvironmentSource {
       let warned = false;
       afterEveryRender({
         read: () => {
-          if (warned || this.uiHeaderProminence() === null) return;
+          if (warned || this.look().headerProminence === null) return;
           const action = host.querySelector(OVERSIZED_PLAIN_ACTION);
           if (!action) return;
           warned = true;

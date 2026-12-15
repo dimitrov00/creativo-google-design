@@ -89,4 +89,38 @@
       </sc-figure>
     </sc-figures>
   </sc-demo>
+
+  <sc-section scTitle="In context">
+    <ng-container scAbout>
+      With no size written, a spinner takes the size of the place it stands in:
+      regular on a page and on a card, small in a bar and beside a row. Inside a
+      busy <code>uiButton</code> it takes the button's own size, one step down
+      from large. A linear bar fills its container whatever its size. The table
+      is the progress view's own (<code>progress-view.context.ts</code>).
+    </ng-container>
+    <ui-stack uiSpacing="regular">
+      <sc-figures>
+        <sc-figure scCaption="Content" scCode="no container">
+          <ui-progress-view uiLabel="Зареждане" />
+        </sc-figure>
+        <sc-figure scCaption="Top bar" scCode="ui-toolbar">
+          <ui-toolbar>
+            <ui-progress-view uiLabel="Зареждане" />
+          </ui-toolbar>
+        </sc-figure>
+        <sc-figure scCaption="List row" scCode="ui-list-row [uiTrailing]">
+          <ui-list-group>
+            <ui-list-row>
+              Снимки
+              <ui-progress-view uiTrailing uiLabel="Зареждане" />
+            </ui-list-row>
+          </ui-list-group>
+        </sc-figure>
+        <sc-figure scCaption="A busy button" scCode="uiButton [uiLoading]">
+          <button uiButton type="button" [uiLoading]="true">Запази</button>
+        </sc-figure>
+      </sc-figures>
+      <sc-context-table [scLooks]="looks" scLabel="Progress view in context" />
+    </ui-stack>
+  </sc-section>
 </sc-page>

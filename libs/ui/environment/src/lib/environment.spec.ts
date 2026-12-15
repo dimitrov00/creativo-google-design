@@ -30,8 +30,10 @@ import {
 } from './environment';
 import {
   UiBackdropDirective,
+  UiBadgeProminenceDirective,
   UiButtonStyleDirective,
   UiControlSizeDirective,
+  UiHeaderProminenceDirective,
   UiLabelStyleDirective,
   UiTintDirective,
 } from './environment-modifiers';
@@ -164,6 +166,8 @@ const MODIFIERS = [
   UiButtonStyleDirective,
   UiLabelStyleDirective,
   UiTintDirective,
+  UiBadgeProminenceDirective,
+  UiHeaderProminenceDirective,
 ];
 
 function render(
@@ -263,6 +267,26 @@ describe('the environment', () => {
         controlSize: 'small',
         context: 'content',
       });
+    });
+
+    it('`uiBadgeProminence` and `uiHeaderProminence` reach the element and everything inside it', () => {
+      const fixture = render(`
+        <section uiBadgeProminence="decreased" uiHeaderProminence="increased">
+          <ui-probe id="inside" />
+          <div uiBadgeProminence="increased" [uiHeaderProminence]="undefined">
+            <ui-probe id="nearer" />
+          </div>
+        </section>
+        <ui-probe id="outside" />`);
+      expect(read(fixture, '#inside')).toMatchObject({
+        badgeProminence: 'decreased',
+        headerProminence: 'increased',
+      });
+      expect(read(fixture, '#nearer')).toMatchObject({
+        badgeProminence: 'increased',
+        headerProminence: 'increased',
+      });
+      expect(read(fixture, '#outside')).toEqual(UI_DEFAULT_ENVIRONMENT);
     });
 
     it('`uiBackdrop` says what stands behind, on the element and everything inside it', () => {
@@ -380,7 +404,7 @@ describe('the environment', () => {
       (context) => {
         const fixture = render(`
           <ui-context-stage uiContext="card" uiBackdrop="media">
-            <div uiControlSize="large" uiButtonStyle="plain" uiLabelStyle="iconOnly" uiTint="neutral">
+            <div uiControlSize="large" uiButtonStyle="plain" uiLabelStyle="iconOnly" uiTint="neutral" uiBadgeProminence="increased">
               <ui-context-stage uiContext="${context}">
                 <ui-probe id="in" />
                 <div uiControlSize="small"><ui-probe id="set-again" /></div>
@@ -398,10 +422,21 @@ describe('the environment', () => {
 
     it('a container that does not reset keeps them', () => {
       const fixture = render(`
-        <div uiControlSize="large">
+        <div uiControlSize="large" uiBadgeProminence="decreased">
           <ui-context-stage uiContext="topBar"><ui-probe id="p" /></ui-context-stage>
         </div>`);
-      expect(read(fixture, '#p').controlSize).toBe('large');
+      expect(read(fixture, '#p')).toMatchObject({
+        controlSize: 'large',
+        badgeProminence: 'decreased',
+      });
+    });
+
+    it('the header prominence is no style: a menu keeps it', () => {
+      const fixture = render(`
+        <div uiHeaderProminence="standard">
+          <ui-context-stage uiContext="menu"><ui-probe id="p" /></ui-context-stage>
+        </div>`);
+      expect(read(fixture, '#p').headerProminence).toBe('standard');
     });
   });
 

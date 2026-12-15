@@ -1,25 +1,31 @@
 /**
  * `creativo/contextual-defaults` — a template rule (angular-eslint template
- * parser) for feature and app templates: a `uiButton` input that says what
- * the button already takes where it stands is noise, and it pins the button
- * against the next change of the table (docs/designs/contextual-styling.md
- * § 6.2). It reports every static `uiButtonStyle`, `uiControlSize` or
- * `uiTint` whose removal leaves the look the same in every place this
- * template can put the button, and its autofix deletes it.
+ * parser) for feature and app templates: an input on an element that reads
+ * where it stands, saying what the element already takes there, is noise,
+ * and it pins the element against the next change of its table
+ * (docs/designs/contextual-styling.md § 6.2). It reports every static look
+ * input whose removal leaves the look the same in every place this template
+ * can put the element, and its autofix deletes it:
  *
- * The look is the button's own: the table and the resolver are read from
- * `button.context.ts` (`./ui-contexts.mjs`), so the rule and the element
- * cannot disagree. It is deliberately cautious:
+ * - `uiButton`: `uiButtonStyle`, `uiControlSize`, `uiTint` (§ 5.1);
+ * - `uiBadge`: `uiProminence`, `uiTone` (§ 5.3);
+ * - `ui-section-header`: `uiHeaderProminence` (§ 5.9);
+ * - `ui-avatar`: `uiControlSize`, `uiDisplaySize` (§ 5.10);
+ * - `ui-progress-view`: `uiControlSize` (§ 5.11).
  *
- * - it judges only a button this template places (a container or a slot
- *   marker above it or on it). A button at the root of a component's
+ * The look is the element's own: each table and resolver is read from the
+ * element's `*.context.ts` (`./ui-contexts.mjs`), so the rule and the
+ * element cannot disagree. It is deliberately cautious:
+ *
+ * - it judges only an element this template places (a container or a slot
+ *   marker above it or on it). An element at the root of a component's
  *   template stands wherever that component's host is written, which one
  *   template cannot see — the census (`tools/ui-index/contexts-census.mjs`)
  *   follows hosts across templates;
  * - a bound input, a bound role and a bound `uiPrimaryAction` count every
- *   value they can take, and a bound style input is never reported;
- * - a style modifier set around the button on another element keeps every
- *   input the button wrote (`SET_AROUND`);
+ *   value they can take, and a bound look input is never reported;
+ * - a modifier set around the element on another element keeps every input
+ *   the element wrote (`SET_AROUND`);
  * - a theme's `provideUiLooks` is not read: the rule judges the table.
  *
  * Warning level: a reported input is not wrong, only redundant.
@@ -30,9 +36,12 @@ import { fileURLToPath } from 'node:url';
 import {
   BUTTON_STYLE_INPUTS,
   CONTENT_FRAME,
+  ELEMENT_CONTEXTS,
   buttonInputsOf,
-  isButton,
+  contextualElementOf,
+  elementInputsOf,
   loadButtonContext,
+  redundantElementInputs,
   redundantInputs,
   staticAttribute,
   walkTemplate,
@@ -44,7 +53,16 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 const messages = {
   redundant:
-    '{{input}}="{{value}}" is the look this button already takes where it stands ({{contexts}}): delete it, so the button follows its place (docs/designs/contextual-styling.md § 5.1).',
+    '{{input}}="{{value}}" is the look this {{element}} already takes where it stands ({{contexts}}): delete it, so it follows its place (docs/designs/contextual-styling.md § {{section}}).',
+};
+
+/** How the message names each element, and the plan's section for it. */
+const NAMED = {
+  button: { element: 'button', section: '5.1' },
+  badge: { element: 'badge', section: '5.3' },
+  sectionHeader: { element: 'section header', section: '5.9' },
+  avatar: { element: 'avatar', section: '5.10' },
+  progressView: { element: 'progress view', section: '5.11' },
 };
 
 /** The text from the whitespace before `start` up to `end`. */
@@ -70,17 +88,28 @@ export const contextualDefaults = {
     const text = context.sourceCode.text;
     const button = loadButtonContext(ROOT);
 
+    /** The inputs of a placed element that can go, in its own order. */
+    const redundantOf = (name, element, standing) => {
+      if (name === 'button') {
+        const { written, primaries } = buttonInputsOf(element);
+        const redundant = redundantInputs(button, standing, written, primaries);
+        return BUTTON_STYLE_INPUTS.filter((input) => redundant.includes(input));
+      }
+      return redundantElementInputs(
+        ROOT,
+        name,
+        element,
+        standing,
+        elementInputsOf(name, element),
+      ).filter((input) => input in ELEMENT_CONTEXTS[name].inputs);
+    };
+
     return {
       Program(program) {
         walkTemplate(program.templateNodes, CONTENT_FRAME, (element, place) => {
-          if (!isButton(element) || !place.placed) return;
-          const { written, primaries } = buttonInputsOf(element);
-          const redundant = redundantInputs(
-            button,
-            place.standing,
-            written,
-            primaries,
-          );
+          const name = contextualElementOf(element);
+          if (name === null || !place.placed) return;
+          const redundant = redundantOf(name, element, place.standing);
           if (redundant.length === 0) return;
           const contexts = [
             ...new Set(
@@ -89,14 +118,19 @@ export const contextualDefaults = {
           ].join(', ');
           // One fix per element, so two inputs that go only together (a
           // style and the tint it implies) are deleted together.
-          const attributes = BUTTON_STYLE_INPUTS.filter((name) =>
-            redundant.includes(name),
-          ).map((name) => staticAttribute(element, name));
+          const attributes = redundant.map((input) =>
+            staticAttribute(element, input),
+          );
           attributes.forEach((attribute, index) => {
             context.report({
               loc: services.convertNodeSourceSpanToLoc(attribute.sourceSpan),
               messageId: 'redundant',
-              data: { input: attribute.name, value: attribute.value, contexts },
+              data: {
+                input: attribute.name,
+                value: attribute.value,
+                contexts,
+                ...NAMED[name],
+              },
               fix:
                 index === 0
                   ? (fixer) =>

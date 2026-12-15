@@ -168,7 +168,7 @@
       @if (shifts().length > 0) { @for (list of lists; track list) {
       <!-- A heading over each list, never a label in its rows: a row holds
            the two times and its −, and nothing else fits a phone. -->
-      <ui-section-header uiHeaderProminence="standard">
+      <ui-section-header>
         <h3 uiTitle>{{ t('staff.hours.' + list) }}</h3>
       </ui-section-header>
       <ul
@@ -231,7 +231,7 @@
       } }
 
       <!-- «Приложи и за» (Turo): the same day on other weekdays, at «Готово». -->
-      <ui-section-header uiHeaderProminence="standard">
+      <ui-section-header>
         <h3 uiTitle>{{ t('staff.hours.copyTo') }}</h3>
       </ui-section-header>
       <ul
