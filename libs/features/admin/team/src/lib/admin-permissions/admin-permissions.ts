@@ -14,7 +14,7 @@ import {
 } from '@core/components';
 import { TeamRosterSystem } from '@core/systems';
 import { UiButton } from '@creativo/ui/button';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
@@ -52,6 +52,7 @@ import type { LevelsVm } from '../team.vm';
     UiButton,
     UiForegroundStyleDirective,
     UiIcon,
+    UiLabel,
     UiListGroup,
     UiListRow,
     UiNotice,

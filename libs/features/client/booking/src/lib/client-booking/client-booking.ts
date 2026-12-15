@@ -33,7 +33,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { UiButton } from '@creativo/ui/button';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiSpacer, UiStack, UiToolbar } from '@creativo/ui/layout';
 import {
   UiFrameDirective,
@@ -112,6 +112,7 @@ import { BookingStepLayout } from '../step-layout/booking-step-layout';
     UiFrameDirective,
     UiMaterialDirective,
     UiIcon,
+    UiLabel,
     UiSpacer,
     UiStack,
     UiStepper,

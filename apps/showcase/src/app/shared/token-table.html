@@ -121,11 +121,11 @@
               uiTint="neutral"
               uiControlSize="small"
               type="button"
-              [attr.aria-label]="'Play ' + token.name"
-              [uiIconOnly]="true"
               (click)="play(token.name)"
             >
-              <ui-icon uiName="docs.play" />
+              <ui-label uiIcon="docs.play" uiLabelStyle="iconOnly"
+                >{{ 'Play ' + token.name }}</ui-label
+              >
             </button>
             <span class="sc-tokens__track" aria-hidden="true">
               <span

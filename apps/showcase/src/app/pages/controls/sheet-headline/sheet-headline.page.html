@@ -49,10 +49,9 @@
         uiButtonStyle="bordered"
         uiTint="neutral"
         uiControlSize="regular"
-        [uiIconOnly]="true"
         aria-hidden="true"
       >
-        <ui-icon uiName="nav.back" />
+        <ui-label uiIcon="nav.back">Назад</ui-label>
       </span>
       <div uiTitle aria-hidden="true">{{ title }}</div>
       <span
@@ -61,10 +60,9 @@
         uiButtonStyle="bordered"
         uiTint="neutral"
         uiControlSize="regular"
-        [uiIconOnly]="true"
         aria-hidden="true"
       >
-        <ui-icon uiName="sheet.close" />
+        <ui-label uiIcon="sheet.close">Затвори</ui-label>
       </span>
     </ui-sheet-header>
   </ng-template>
@@ -606,11 +604,9 @@
     uiButtonStyle="bordered"
     uiTint="neutral"
     uiControlSize="regular"
-    [uiIconOnly]="true"
-    aria-label="Назад"
     (click)="sheetOpen.set(false)"
   >
-    <ui-icon uiName="nav.back" />
+    <ui-label uiIcon="nav.back">Назад</ui-label>
   </button>
   <div class="sheet-headline__live">
     <ui-sheet-headline

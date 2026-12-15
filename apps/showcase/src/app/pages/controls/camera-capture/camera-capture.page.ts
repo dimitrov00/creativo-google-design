@@ -7,7 +7,7 @@ import {
 } from '@angular/core';
 import { UiButton } from '@creativo/ui/button';
 import { UiAsyncImage } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   type CameraCaptureState,
@@ -46,6 +46,7 @@ const KILOBYTE = 1024;
     UiButton,
     UiCameraCapture,
     UiIcon,
+    UiLabel,
     UiStack,
   ],
   templateUrl: './camera-capture.page.html',

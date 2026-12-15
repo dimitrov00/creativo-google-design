@@ -696,12 +696,12 @@
           uiButtonStyle="plain"
           uiTint="neutral"
           uiControlSize="small"
-          [uiIconOnly]="true"
-          [attr.aria-label]="t('staff.visit.scan')"
           data-testid="staff-visit-discount-scan"
           (click)="openScanner()"
         >
-          <ui-icon uiName="action.scan" />
+          <ui-label uiIcon="action.scan" uiLabelStyle="iconOnly"
+            >{{ t('staff.visit.scan') }}</ui-label
+          >
         </button>
         }
       </ui-code-field>
@@ -1390,14 +1390,20 @@
               <button
                 type="button"
                 uiButton
-                [uiIconOnly]="true"
                 uiMenuTrigger
                 class="staff-visit__leg-face-chip"
-                [attr.aria-label]="leg.forWhomName"
                 [attr.data-testid]="'staff-visit-leg-person-' + leg.seatId"
                 (click)="setLegMenu(leg.seatId, LegMenuFace.Client, true)"
               >
-                <ui-avatar [uiName]="leg.clientLabel" uiControlSize="small" />
+                <ui-label uiLabelStyle="iconOnly">
+                  <ui-avatar
+                    uiLabelIcon
+                    aria-hidden="true"
+                    [uiName]="leg.clientLabel"
+                    uiControlSize="small"
+                  />
+                  {{ leg.forWhomName }}
+                </ui-label>
               </button>
             </ui-choice-menu>
             } @if (!leg.stored && leg.variantChoices.length > 0) {
@@ -1415,14 +1421,14 @@
               <button
                 type="button"
                 uiButton
-                [uiIconOnly]="true"
                 uiMenuTrigger
                 class="staff-visit__leg-variant-chip"
-                [attr.aria-label]="leg.variantName"
                 [attr.data-testid]="'staff-visit-leg-variant-' + leg.seatId"
                 (click)="setLegMenu(leg.seatId, LegMenuFace.Variant, true)"
               >
-                <ui-icon uiName="service.variants" />
+                <ui-label uiIcon="service.variants" uiLabelStyle="iconOnly"
+                  >{{ leg.variantName }}</ui-label
+                >
               </button>
             </ui-choice-menu>
             }
@@ -1433,13 +1439,13 @@
             <button
               type="button"
               uiButton
-              [uiIconOnly]="true"
               class="staff-visit__leg-remove"
-              [attr.aria-label]="leg.removeName"
               [attr.data-testid]="'staff-visit-remove-leg-' + leg.seatId"
               (click)="removeLeg(leg.seatId)"
             >
-              <ui-icon uiName="action.remove" />
+              <ui-label uiIcon="action.remove" uiLabelStyle="iconOnly"
+                >{{ leg.removeName }}</ui-label
+              >
             </button>
           </span>
         </ui-list-row>
@@ -1549,12 +1555,12 @@
                 uiButtonStyle="bordered"
                 uiTint="neutral"
                 uiControlSize="small"
-                [uiIconOnly]="true"
-                [attr.aria-label]="t('staff.visit.dayPrevious')"
                 data-testid="staff-visit-day-prev"
                 (click)="stepDay(-1)"
               >
-                <ui-icon uiName="calendar.previous" />
+                <ui-label uiIcon="calendar.previous" uiLabelStyle="iconOnly"
+                  >{{ t('staff.visit.dayPrevious') }}</ui-label
+                >
               </button>
               <button
                 type="button"
@@ -1562,12 +1568,12 @@
                 uiButtonStyle="bordered"
                 uiTint="neutral"
                 uiControlSize="small"
-                [uiIconOnly]="true"
-                [attr.aria-label]="t('staff.visit.dayNext')"
                 data-testid="staff-visit-day-next"
                 (click)="stepDay(1)"
               >
-                <ui-icon uiName="calendar.next" />
+                <ui-label uiIcon="calendar.next" uiLabelStyle="iconOnly"
+                  >{{ t('staff.visit.dayNext') }}</ui-label
+                >
               </button>
             </span>
             <span uiTrailing class="staff-frame__day">
@@ -1596,22 +1602,17 @@
                 uiButtonStyle="bordered"
                 uiTint="neutral"
                 uiControlSize="small"
-                [uiIconOnly]="true"
                 class="staff-frame__expand"
-                [attr.aria-label]="
-                t(
-                  fullscreen.expanded()
-                    ? 'staff.visit.frameCollapse'
-                    : 'staff.visit.frameExpand'
-                )
-              "
                 [attr.aria-pressed]="fullscreen.expanded()"
                 data-testid="staff-visit-frame-expand"
                 (click)="fullscreen.toggle()"
               >
-                <ui-icon
-                  [uiName]="fullscreen.expanded() ? 'frame.collapse' : 'frame.expand'"
-                />
+                <ui-label
+                  [uiIcon]="fullscreen.expanded() ? 'frame.collapse' : 'frame.expand'"
+                  uiLabelStyle="iconOnly"
+                  >{{ t( fullscreen.expanded() ? 'staff.visit.frameCollapse' :
+                  'staff.visit.frameExpand' ) }}</ui-label
+                >
               </button>
             </span>
           </header>
@@ -1824,13 +1825,13 @@
             <button
               type="button"
               uiButton
-              [uiIconOnly]="true"
               class="staff-visit__leg-remove"
-              [attr.aria-label]="removeClientName(client)"
               [attr.data-testid]="'staff-visit-remove-client-' + client.id"
               (click)="removeClient(client.id)"
             >
-              <ui-icon uiName="action.remove" />
+              <ui-label uiIcon="action.remove" uiLabelStyle="iconOnly"
+                >{{ removeClientName(client) }}</ui-label
+              >
             </button>
           </span>
         </ui-list-row>
@@ -2610,12 +2611,12 @@
     <a
       class="staff-visit__dock-aside"
       uiButton
-      [uiIconOnly]="true"
       [href]="'tel:' + (vm().phoneHref ?? phone)"
-      [attr.aria-label]="callName()"
       data-testid="staff-visit-call"
     >
-      <ui-icon uiName="location.call" />
+      <ui-label uiIcon="location.call" uiLabelStyle="iconOnly"
+        >{{ callName() }}</ui-label
+      >
     </a>
     } @if (gone()) {
     <button
@@ -2685,13 +2686,13 @@
     <button
       type="button"
       uiButton
-      [uiIconOnly]="true"
       class="staff-visit__dock-aside"
-      [attr.aria-label]="createRowName()"
       data-testid="staff-visit-new-client-dock"
       (click)="openNewClient()"
     >
-      <ui-icon uiName="party.addGuest" />
+      <ui-label uiIcon="party.addGuest" uiLabelStyle="iconOnly"
+        >{{ createRowName() }}</ui-label
+      >
     </button>
     <!-- The ✓ beside it comes from the every-page fallback below. -->
     } @if (dockPage === EditorPage.ClientNew) {
@@ -2699,13 +2700,13 @@
       type="button"
       uiButton
       uiPrimaryAction
-      [uiIconOnly]="true"
       [disabled]="!newClientReady()"
-      [attr.aria-label]="t('staff.visit.addPerson')"
       data-testid="staff-visit-new-client-save"
       (click)="saveNewClient()"
     >
-      <ui-icon uiName="checklist.done" />
+      <ui-label uiIcon="checklist.done" uiLabelStyle="iconOnly"
+        >{{ t('staff.visit.addPerson') }}</ui-label
+      >
     </button>
     } @else if (dockPage === EditorPage.Camera) {
     <!-- THE SHUTTER — prominent, the camera's glyph, where «Запази»
@@ -2726,14 +2727,14 @@
       type="button"
       uiButton
       uiPrimaryAction
-      [uiIconOnly]="true"
       [disabled]="cameraState() !== 'ready'"
       [uiLoading]="shutterBusy()"
-      [attr.aria-label]="t('staff.visit.photoShutter')"
       data-testid="staff-visit-shutter"
       (click)="shoot()"
     >
-      <ui-icon uiName="media.camera" />
+      <ui-label uiIcon="media.camera" uiLabelStyle="iconOnly"
+        >{{ t('staff.visit.photoShutter') }}</ui-label
+      >
     </button>
     } } @else if (dockPage === EditorPage.Library) {
     <!-- SELECTING, AS PHOTOS DOES (owner, 2026-09-17): the count at the
@@ -2887,14 +2888,14 @@
     <button
       type="button"
       uiButton
-      [uiIconOnly]="true"
       class="staff-visit__dock-aside"
-      [attr.aria-label]="t('staff.visit.addClient')"
       [title]="t('staff.visit.addClient')"
       data-testid="staff-visit-service-add-client"
       (click)="push(EditorPage.ClientSearch, null, 'staff-visit-service-add-client')"
     >
-      <ui-icon uiName="party.addGuest" />
+      <ui-label uiIcon="party.addGuest" uiLabelStyle="iconOnly"
+        >{{ t('staff.visit.addClient') }}</ui-label
+      >
     </button>
     @if (serviceApply(); as apply) {
     <!-- THE ✓ THAT APPLIES (owner, 2026-11-06: "the check icon is enough —
@@ -2905,13 +2906,13 @@
       type="button"
       uiButton
       uiPrimaryAction
-      [uiIconOnly]="true"
-      [attr.aria-label]="apply.label"
       [title]="apply.label"
       data-testid="staff-visit-service-apply"
       (click)="applyServices()"
     >
-      <ui-icon uiName="checklist.done" />
+      <ui-label uiIcon="checklist.done" uiLabelStyle="iconOnly"
+        >{{ apply.label }}</ui-label
+      >
     </button>
     } @else {
     <ng-container *ngTemplateOutlet="pageDone" />
@@ -2974,12 +2975,12 @@
       type="button"
       uiButton
       uiControlSize="large"
-      [uiIconOnly]="true"
-      [attr.aria-label]="t('staff.visit.confirm')"
       data-testid="staff-visit-page-done"
       (click)="confirmPage()"
     >
-      <ui-icon uiName="checklist.done" />
+      <ui-label uiIcon="checklist.done" uiLabelStyle="iconOnly"
+        >{{ t('staff.visit.confirm') }}</ui-label
+      >
     </button>
   </ng-template>
 

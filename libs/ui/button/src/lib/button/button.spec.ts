@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { UiLabel } from '@creativo/ui/icons';
 import { UiButton } from './button';
 
 @Component({
@@ -23,16 +24,15 @@ class HostComponent {
 }
 
 @Component({
-  imports: [UiButton],
+  imports: [UiButton, UiLabel],
   template: `<button
     uiButton
     [uiButtonStyle]="'bordered'"
-    [uiIconOnly]="true"
     [uiSelected]="selected"
     [uiDotBadge]="dot"
     [uiBadgeCount]="count"
   >
-    close
+    <ui-label uiIcon="sheet.close" uiLabelStyle="iconOnly">close</ui-label>
   </button>`,
 })
 class ToggleHostComponent {
@@ -112,7 +112,7 @@ describe('UiButton', () => {
   });
 });
 
-describe('UiButton toggles (uiIconOnly / uiSelected)', () => {
+describe('UiButton toggles (an icon-only label / uiSelected)', () => {
   let fixture: ComponentFixture<ToggleHostComponent>;
 
   beforeEach(async () => {
@@ -122,7 +122,7 @@ describe('UiButton toggles (uiIconOnly / uiSelected)', () => {
     fixture = TestBed.createComponent(ToggleHostComponent);
   });
 
-  it('stamps data-icon-only as a bare attribute', () => {
+  it('stamps data-icon-only as a bare attribute when its label shows the glyph alone', () => {
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement.querySelector('button');
     expect(el.getAttribute('data-icon-only')).toBe('');

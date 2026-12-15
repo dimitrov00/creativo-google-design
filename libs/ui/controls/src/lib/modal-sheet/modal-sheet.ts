@@ -25,7 +25,7 @@ import {
   type UiEnvironmentModifier,
   type UiEnvironmentSource,
 } from '@creativo/ui/environment';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiLabel } from '@creativo/ui/icons';
 import {
   UiSheet,
   type UiSheetBehavior,
@@ -81,7 +81,7 @@ export type ModalSheetScrollEvent = UiSheetScrollEvent;
  */
 @Component({
   selector: 'ui-modal-sheet',
-  imports: [UiButton, UiIcon, UiMaterialDirective, UiSheet, UiSheetHeader],
+  imports: [UiButton, UiLabel, UiMaterialDirective, UiSheet, UiSheetHeader],
   templateUrl: './modal-sheet.html',
   styleUrl: './modal-sheet.css',
   // Internals converged on the DS sheet primitives: ui-sheet hosts the

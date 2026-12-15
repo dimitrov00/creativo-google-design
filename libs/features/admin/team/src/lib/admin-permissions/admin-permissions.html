@@ -9,11 +9,9 @@
         uiLeading
         uiButton
         routerLink="/admin/team"
-        [uiIconOnly]="true"
-        [attr.aria-label]="t('admin.permissions.back')"
         data-testid="admin-permissions-back"
       >
-        <ui-icon uiName="nav.back" />
+        <ui-label uiIcon="nav.back">{{ t('admin.permissions.back') }}</ui-label>
       </a>
       <span uiTitle>{{ t('admin.permissions.title') }}</span>
     </ui-sheet-header>

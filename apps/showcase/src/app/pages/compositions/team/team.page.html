@@ -27,10 +27,9 @@
         uiButtonStyle="bordered"
         uiTint="neutral"
         uiControlSize="regular"
-        [uiIconOnly]="true"
         aria-hidden="true"
       >
-        <ui-icon uiName="nav.back" />
+        <ui-label uiIcon="nav.back">Назад</ui-label>
       </span>
       }
       <div uiTitle aria-hidden="true">{{ title }}</div>
@@ -40,11 +39,10 @@
         uiButton
         uiButtonStyle="borderedProminent"
         uiControlSize="regular"
-        [uiIconOnly]="true"
         aria-hidden="true"
         data-testid="composition-team-add"
       >
-        <ui-icon uiName="action.add" />
+        <ui-label uiIcon="action.add">Добави</ui-label>
       </span>
       } @if (close === true) {
       <span
@@ -53,10 +51,9 @@
         uiButtonStyle="bordered"
         uiTint="neutral"
         uiControlSize="regular"
-        [uiIconOnly]="true"
         aria-hidden="true"
       >
-        <ui-icon uiName="sheet.close" />
+        <ui-label uiIcon="sheet.close">Затвори</ui-label>
       </span>
       }
     </ui-sheet-header>

@@ -2,7 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { UiBadge, UiButton } from '@creativo/ui/button';
 import { UiAvatar, UiModalSheet, UiSheetLeading } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiLabel } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
@@ -71,7 +71,7 @@ interface HeroSample {
     UiButton,
     UiCard,
     UiForegroundStyleDirective,
-    UiIcon,
+    UiLabel,
     UiMedal,
     UiMetric,
     UiModalSheet,

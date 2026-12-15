@@ -119,9 +119,11 @@ describe('AdminTeam — «Екип»', () => {
 
   it('whoever manages the team finds the ＋ in the bar; a content editor does not', async () => {
     const { piece, lookingAs, settle } = await render({ members: TEAM });
-    expect(piece('admin-team-add')?.getAttribute('aria-label')).toBe(
-      'Добави човек в екипа',
-    );
+    expect(
+      piece('admin-team-add')
+        ?.querySelector('.ui-label__title')
+        ?.textContent?.trim(),
+    ).toBe('Добави човек в екипа');
     expect(piece('team-add-sheet')).toBeNull();
 
     lookingAs([Role.ContentManager]);

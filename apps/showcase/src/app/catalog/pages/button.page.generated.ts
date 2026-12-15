@@ -98,7 +98,7 @@ export const PAGE: ElementPageContent = {
         id: 'icon-only-and-full-width',
         title: 'Icon only and full width',
         about:
-          '`uiIconOnly` matches `.labelStyle(.iconOnly)`: a square glyph box at the exact size tier. A button hugs its label, as SwiftUI’s do; `uiFrame uiFrameMaxWidth="infinity"` matches `.frame(maxWidth: .infinity)` and fills the row, the label centred. A sheet’s call to action needs neither: the bar gives it the large size.',
+          'A button whose `ui-label` shows its glyph alone, `uiLabelStyle="iconOnly"` (≙ `.labelStyle(.iconOnly)`), is a square glyph box at the exact size tier, and the label’s title stays the button’s name; in a bar the label shows the glyph alone by itself. A button hugs its label, as SwiftUI’s do; `uiFrame uiFrameMaxWidth="infinity"` matches `.frame(maxWidth: .infinity)` and fills the row, the label centred. A sheet’s call to action needs neither: the bar gives it the large size.',
       },
     ],
     contexts: {

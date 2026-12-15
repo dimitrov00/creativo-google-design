@@ -6,6 +6,7 @@ import {
   ViewEncapsulation,
   booleanAttribute,
   computed,
+  contentChild,
   inject,
   input,
 } from '@angular/core';
@@ -17,6 +18,7 @@ import {
   type UiButtonTint,
   type UiControlSize,
 } from '@creativo/ui/environment';
+import { UiLabel } from '@creativo/ui/icons';
 import { UiPaddingDirective } from '@creativo/ui/modifiers';
 import { UiBadge } from '../badge/badge';
 import { UiProgressView } from '../progress-view/progress-view';
@@ -80,6 +82,13 @@ export type UiButtonBorderShape = 'roundedRectangle' | 'capsule';
  * `uiPrimaryAction` marks the action a place is for; what is behind the button
  * (`uiBackdrop="media"` on it or around it) gives it its on-media look.
  *
+ * ITS LABEL (≙ a `Button` whose label is a `Label`): a `ui-label` inside
+ * says what the button does in words and a glyph, and shows what its place
+ * asks for. Where the label shows its glyph alone (a bar, or
+ * `uiLabelStyle="iconOnly"`) the button is the square glyph box at its size
+ * tier, a circle as a capsule, and the label's title is its name: no
+ * `aria-label` is written. A button of words alone needs no label.
+ *
  * KNOBS (set by `libs/ui/tokens/theme-contexts.css` on the button by its
  * `data-ui-context`, or by a caller on the button itself; each falls back to
  * today's token): `--ui-button-radius` (the corner radius),
@@ -94,7 +103,8 @@ export type UiButtonBorderShape = 'roundedRectangle' | 'capsule';
  * @uiAliases button, cta, link button, icon button, submit, action
  * @uiNotThis A pill that stays on or off is `uiChip`; an on/off setting is
  *   `uiSwitch`.
- * @uiSlot default The label: a short verb phrase, with a `ui-icon` before or after it when a glyph helps.
+ * @uiSlot default The label: a short verb phrase, with a `ui-icon` before or after it when a glyph helps, or a `ui-label` whose glyph shows alone where the button stands in a bar.
+ * @uiState data-icon-only Its label shows the glyph alone: the square glyph box at the size tier.
  * @uiCssVar --ui-button-radius The corner radius, in place of the shape's own (the capsule's, or the large rounded rectangle's). A context block sets it; an alert's answers are square cells.
  * @uiCssVar --ui-button-font The label's type, in place of the size's own (callout; subheadline when small).
  * @uiCssVar --ui-button-font-weight The label's weight, in place of semibold.
@@ -151,7 +161,7 @@ export type UiButtonBorderShape = 'roundedRectangle' | 'capsule';
     '[attr.data-border-shape]': 'uiButtonBorderShape()',
     '[attr.data-state]': 'uiLoading() ? "loading" : null',
     '[attr.data-on-media]': "look().onMedia ? '' : null",
-    '[attr.data-icon-only]': "uiIconOnly() ? '' : null",
+    '[attr.data-icon-only]': "iconOnly() ? '' : null",
     '[attr.data-multiline]': "uiMultiline() ? '' : null",
     '[attr.data-selected]': "uiSelected() ? '' : null",
     '[attr.data-dot-badge]': "uiDotBadge() ? '' : null",
@@ -188,10 +198,6 @@ export class UiButton {
   /** Busy: the button's own ring turns in the label's place, a press does
    *  nothing and `aria-busy` says so. */
   readonly uiLoading = input(false);
-  /** SwiftUI `.labelStyle(.iconOnly)`: square glyph box at the exact
-   *  size tier (36/44/52) — the circular icon button hand-rolled across
-   *  the landing (header trigger, sheet closes, layout toggles…). */
-  readonly uiIconOnly = input(false);
   /** Toggle-style `isOn` state for triggers/toggles. Unset (undefined)
    *  omits BOTH attributes — a plain button must never announce as an
    *  unpressed toggle; bind it (even to `false`) only on real toggles,
@@ -216,6 +222,15 @@ export class UiButton {
   /** Where the button stands: the nearest container's environment. */
   protected readonly environment = injectUiEnvironment();
   private readonly looks = injectUiLooks();
+
+  /** The button's label, when it says what it does with a `ui-label`. */
+  private readonly label = contentChild(UiLabel);
+
+  /** Its label shows the glyph alone (≙ `.labelStyle(.iconOnly)`): the
+   *  square glyph box at the size tier, the circle as a capsule. */
+  protected readonly iconOnly = computed(
+    () => this.label()?.labelStyle() === 'iconOnly',
+  );
 
   /** The action its place is for: marked `uiPrimaryAction`, or `confirm`. */
   protected readonly primaryAction = computed(

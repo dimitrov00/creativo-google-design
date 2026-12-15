@@ -178,13 +178,17 @@
               uiButtonStyle="plain"
               uiRole="destructive"
               uiControlSize="regular"
-              [uiIconOnly]="true"
               class="bag-line__remove"
-              [attr.aria-label]="line.removeLabel"
               [attr.data-testid]="'booking-bag-remove-' + line.key"
               (click)="remove(group.seat, line)"
             >
-              <ui-icon uiName="booking.removeLine" uiScale="small" />
+              <ui-label uiLabelStyle="iconOnly"
+                ><ui-icon
+                  uiLabelIcon
+                  uiName="booking.removeLine"
+                  uiScale="small"
+                />{{ line.removeLabel }}</ui-label
+              >
             </button>
 
             <!--

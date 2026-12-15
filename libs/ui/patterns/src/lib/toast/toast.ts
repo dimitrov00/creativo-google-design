@@ -18,7 +18,7 @@ import {
   UiMaterialDirective,
 } from '@creativo/ui/modifiers';
 import { UiButton } from '@creativo/ui/button';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiReference } from '../reference/reference';
 
 /**
@@ -137,6 +137,7 @@ function isUndoLetter(event: KeyboardEvent): boolean {
     UiButton,
     UiIcon,
     UiInteractiveDirective,
+    UiLabel,
     UiMaterialDirective,
     UiReference,
   ],
@@ -197,10 +198,8 @@ function isUndoLetter(event: KeyboardEvent): boolean {
           uiButton
           uiButtonStyle="plain"
           uiControlSize="small"
-          [uiIconOnly]="true"
           uiInteractive
           class="ui-toast__dismiss"
-          [attr.aria-label]="uiDismissLabel()"
           (click)="dismiss()"
         >
           <svg class="ui-toast__clock" viewBox="0 0 24 24" aria-hidden="true">
@@ -216,11 +215,10 @@ function isUndoLetter(event: KeyboardEvent): boolean {
               />
             }
           </svg>
-          <ui-icon
-            class="ui-toast__dismiss-glyph"
-            uiName="toast.dismiss"
-            uiScale="small"
-          />
+          <ui-label class="ui-toast__dismiss-glyph" uiLabelStyle="iconOnly">
+            <ui-icon uiLabelIcon uiName="toast.dismiss" uiScale="small" />
+            {{ uiDismissLabel() }}
+          </ui-label>
         </button>
       </div>
     }

@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { BUTTON_LOOKS } from '@creativo/ui/button';
 import { UI_CONTEXTS, type UiContext } from '@creativo/ui/environment';
+import { LABEL_LOOKS } from '@creativo/ui/icons';
 import { ContextsPage } from './contexts.page';
 
 /**
@@ -198,5 +199,75 @@ describe('the Contexts page', () => {
     const nested = sectionOf(page, 'contexts-inside-contexts');
     expect(readingOf(nested, 'row')).toBe('card');
     expect(readingOf(nested, 'accessory')).toBe('listRow');
+  });
+
+  it('draws the bar’s button as the glyph box its label asks for, and the content’s with its title', () => {
+    for (const column of columnsOf(page)) {
+      const context = column.dataset['context'] as UiContext;
+      for (const button of Array.from(
+        column.querySelectorAll<HTMLElement>(
+          '.ui-button[data-sc-probe=""], .ui-button[data-sc-probe="surface"]',
+        ),
+      )) {
+        const label = button.querySelector<HTMLElement>('ui-label');
+        expect(label?.dataset['labelStyle']).toBe(
+          LABEL_LOOKS[context].labelStyle,
+        );
+        expect(button.hasAttribute('data-icon-only')).toBe(
+          LABEL_LOOKS[context].labelStyle === 'iconOnly',
+        );
+        // The title is the button's name wherever the glyph stands alone.
+        expect(
+          label?.querySelector('.ui-label__title')?.textContent?.trim(),
+        ).toBe('Добави');
+      }
+    }
+    const [topBar] = columnsOf(page).filter(
+      (column) => column.dataset['context'] === 'topBar',
+    );
+    expect(
+      topBar
+        ?.querySelector('.ui-button[data-sc-probe=""]')
+        ?.hasAttribute('data-icon-only'),
+    ).toBe(true);
+  });
+
+  it('shows each label as the label’s table says where it stands, and prints it', () => {
+    const section = sectionOf(page, 'a-label-every-place');
+    const cells = Array.from(
+      section.querySelectorAll<HTMLElement>('[data-context]'),
+    );
+    expect(cells.map((cell) => cell.dataset['context'])).toEqual([
+      'content',
+      'topBar',
+      'bottomBar',
+      'floatingBar',
+      'listRow',
+      'card',
+      'alert',
+    ]);
+    for (const cell of cells) {
+      const context = cell.dataset['context'] as UiContext;
+      const style = LABEL_LOOKS[context].labelStyle;
+      expect(readingOf(cell, '')).toBe(context);
+      expect(
+        cell
+          .querySelector<HTMLElement>('[data-probe=""] code')
+          ?.textContent?.trim(),
+      ).toBe(`${context} · ${style}`);
+      // The alert makes its label without projecting it: only its reading
+      // shows.
+      const label = cell.querySelector<HTMLElement>('ui-label[data-sc-probe]');
+      if (context !== 'alert') expect(label?.dataset['labelStyle']).toBe(style);
+    }
+    // Not one style everywhere: a bar, an alert and content differ.
+    expect(
+      new Set(
+        cells.map(
+          (cell) =>
+            LABEL_LOOKS[cell.dataset['context'] as UiContext].labelStyle,
+        ),
+      ).size,
+    ).toBe(3);
   });
 });

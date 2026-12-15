@@ -518,12 +518,12 @@
             uiButtonStyle="bordered"
             uiTint="neutral"
             uiControlSize="small"
-            [uiIconOnly]="true"
-            [attr.aria-label]="t('staff.visit.dayPrevious')"
             data-testid="staff-block-day-prev"
             (click)="stepDay(-1)"
           >
-            <ui-icon uiName="calendar.previous" />
+            <ui-label uiIcon="calendar.previous" uiLabelStyle="iconOnly"
+              >{{ t('staff.visit.dayPrevious') }}</ui-label
+            >
           </button>
           <button
             type="button"
@@ -531,12 +531,12 @@
             uiButtonStyle="bordered"
             uiTint="neutral"
             uiControlSize="small"
-            [uiIconOnly]="true"
-            [attr.aria-label]="t('staff.visit.dayNext')"
             data-testid="staff-block-day-next"
             (click)="stepDay(1)"
           >
-            <ui-icon uiName="calendar.next" />
+            <ui-label uiIcon="calendar.next" uiLabelStyle="iconOnly"
+              >{{ t('staff.visit.dayNext') }}</ui-label
+            >
           </button>
         </span>
         <span uiTrailing class="staff-frame__day">
@@ -561,22 +561,17 @@
             uiButtonStyle="bordered"
             uiTint="neutral"
             uiControlSize="small"
-            [uiIconOnly]="true"
             class="staff-frame__expand"
-            [attr.aria-label]="
-              t(
-                fullscreen.expanded()
-                  ? 'staff.visit.frameCollapse'
-                  : 'staff.visit.frameExpand'
-              )
-            "
             [attr.aria-pressed]="fullscreen.expanded()"
             data-testid="staff-block-frame-expand"
             (click)="fullscreen.toggle()"
           >
-            <ui-icon
-              [uiName]="fullscreen.expanded() ? 'frame.collapse' : 'frame.expand'"
-            />
+            <ui-label
+              [uiIcon]="fullscreen.expanded() ? 'frame.collapse' : 'frame.expand'"
+              uiLabelStyle="iconOnly"
+              >{{ t( fullscreen.expanded() ? 'staff.visit.frameCollapse' :
+              'staff.visit.frameExpand' ) }}</ui-label
+            >
           </button>
         </span>
       </header>
@@ -739,12 +734,12 @@
       type="button"
       uiButton
       uiPrimaryAction
-      [uiIconOnly]="true"
-      [attr.aria-label]="t('staff.visit.confirm')"
       data-testid="staff-block-page-done"
       (click)="pop()"
     >
-      <ui-icon uiName="checklist.done" />
+      <ui-label uiIcon="checklist.done" uiLabelStyle="iconOnly"
+        >{{ t('staff.visit.confirm') }}</ui-label
+      >
     </button>
     } @else if (dirty()) { @if (saveable()) {
     <button

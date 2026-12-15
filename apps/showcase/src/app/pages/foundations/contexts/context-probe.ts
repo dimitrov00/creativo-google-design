@@ -11,11 +11,12 @@ import {
 import { type UiContext, injectUiEnvironment } from '@creativo/ui/environment';
 
 /**
- * The attributes `uiButton` stamps its look with, in the order a reading
- * prints them. A value prints itself; a flag (`data-icon-only=""`) prints
- * its name.
+ * The attributes `uiButton` and `ui-label` stamp their looks with, in the
+ * order a reading prints them. A value prints itself; a flag
+ * (`data-icon-only=""`) prints its name.
  */
 const LOOK: readonly (readonly [attribute: string, flag: string | null])[] = [
+  ['data-label-style', null],
   ['data-button-style', null],
   ['data-tint', null],
   ['data-control-size', null],

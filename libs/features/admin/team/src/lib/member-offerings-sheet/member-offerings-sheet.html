@@ -17,12 +17,12 @@
       sheet-leading
       type="button"
       uiButton
-      [uiIconOnly]="true"
-      [attr.aria-label]="t('admin.team.offerings.back')"
       data-testid="member-offerings-back"
       (click)="openServiceId.set(null)"
     >
-      <ui-icon uiName="nav.back" />
+      <ui-label uiIcon="nav.back"
+        >{{ t('admin.team.offerings.back') }}</ui-label
+      >
     </button>
     }
     <span sheet-title id="member-offerings-sheet-title"

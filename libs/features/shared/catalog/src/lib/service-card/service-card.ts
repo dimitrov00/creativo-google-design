@@ -9,7 +9,7 @@ import {
 import type { ServiceId } from '@core/primitives';
 import { UiButton } from '@creativo/ui/button';
 import { UiMediaCard } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import {
   UiInteractiveDirective,
   UiMaterialDirective,
@@ -56,6 +56,7 @@ import {
   imports: [
     UiButton,
     UiIcon,
+    UiLabel,
     UiInteractiveDirective,
     UiMaterialDirective,
     UiMediaCard,

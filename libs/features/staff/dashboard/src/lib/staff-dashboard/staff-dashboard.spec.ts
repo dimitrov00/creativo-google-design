@@ -603,6 +603,13 @@ function refusal(
   };
 }
 
+/**
+ * A control's accessible name: its `ui-label`'s title. A glyph-alone button
+ * carries no `aria-label`; the title, visually hidden, names it.
+ */
+const nameOf = (el: Element | null | undefined): string | null =>
+  el?.querySelector('.ui-label__title')?.textContent?.trim() ?? null;
+
 describe('StaffDashboard', () => {
   let fixture: ComponentFixture<StaffDashboard>;
   /** How many staff intents `ID_PORTS` has named — see the fixture. */
@@ -2509,7 +2516,7 @@ describe('StaffDashboard', () => {
     const call = sheet?.querySelector('[data-testid="staff-visit-call"]');
     expect(call?.closest('ui-sheet-action-bar')).not.toBeNull();
     expect(call?.getAttribute('href')).toMatch(/^tel:/);
-    expect(call?.getAttribute('aria-label')).toContain('staff.day.visitCall');
+    expect(nameOf(call)).toContain('staff.day.visitCall');
     expect(
       sheet?.querySelector('[data-testid^="staff-visit-call-"]'),
     ).toBeNull();
@@ -2791,9 +2798,7 @@ describe('StaffDashboard', () => {
       ).not.toBeNull();
       expect(funnel()?.hasAttribute('data-dot-badge')).toBe(true);
       expect(funnel()?.getAttribute('data-tint')).toBe('neutral');
-      expect(funnel()?.getAttribute('aria-label')).toBe(
-        'staff.day.filterLabelOn',
-      );
+      expect(nameOf(funnel())).toBe('staff.day.filterLabelOn');
       statusFilter.showAll();
       fixture.detectChanges();
 
@@ -4305,9 +4310,7 @@ describe('StaffDashboard', () => {
     // reads off the icon — otherwise the control is unnameable.
     // The stub loader returns raw keys, so assert the SHAPE: the label names
     // the current view rather than being a bare "View".
-    expect(trigger.getAttribute('aria-label')).toContain(
-      'staff.day.view.agenda',
-    );
+    expect(nameOf(trigger)).toContain('staff.day.view.agenda');
     expect(trigger.querySelector('ui-icon')).not.toBeNull();
 
     trigger.click();
@@ -4340,7 +4343,7 @@ describe('StaffDashboard', () => {
     expect(trigger.querySelector('ui-icon')?.getAttribute('data-name')).toBe(
       'action.filter',
     );
-    expect(trigger.getAttribute('aria-label')).toBe('staff.day.filterLabel');
+    expect(nameOf(trigger)).toBe('staff.day.filterLabel');
 
     trigger.click();
     fixture.detectChanges();
@@ -8225,7 +8228,7 @@ describe('StaffDashboard', () => {
     const button = host().querySelector('[data-testid="staff-day-today"]');
     expect(button).not.toBeNull();
     // A button that scrolls must not say it jumps.
-    expect(button?.getAttribute('aria-label')).toBe('staff.day.backToNow');
+    expect(nameOf(button)).toBe('staff.day.backToNow');
     component.grid()?.nowInView.emit(true);
     fixture.detectChanges();
     expect(host().querySelector('[data-testid="staff-day-today"]')).toBeNull();

@@ -21,7 +21,7 @@ import {
   UiDetailSheet,
   UiDetailSheetActions,
 } from '@creativo/ui/controls';
-import { UiIcon, type UiIconName } from '@creativo/ui/icons';
+import { UiIcon, type UiIconName, UiLabel } from '@creativo/ui/icons';
 import { UiGrid, UiSpacer, UiStack } from '@creativo/ui/layout';
 import {
   UiMultilineTextAlignmentDirective,
@@ -85,6 +85,7 @@ interface PerformerVm {
     UiDetailSheetActions,
     UiGrid,
     UiIcon,
+    UiLabel,
     UiListGroup,
     UiListRow,
     UiMultilineTextAlignmentDirective,

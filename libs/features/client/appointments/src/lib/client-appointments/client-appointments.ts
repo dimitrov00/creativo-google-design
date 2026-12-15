@@ -58,7 +58,7 @@ import {
   type UiSegment,
   UiSkeleton,
 } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiSpacer, UiStack, UiToolbar } from '@creativo/ui/layout';
 import {
   UiCalendarGrid,
@@ -256,6 +256,7 @@ interface VisitMonthVm {
     UiForegroundStyleDirective,
     UiFrameDirective,
     UiIcon,
+    UiLabel,
     UiInteractiveDirective,
     UiListGroup,
     UiListRow,

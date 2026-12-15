@@ -102,6 +102,10 @@ async function mount(options: Partial<MountOptions> = {}) {
   return { ...mounted, click, rows, sections, pills, visibleFacts };
 }
 
+/** A control's accessible name: its label's title (the glyph shows alone). */
+const nameOf = (el: Element | null | undefined) =>
+  el?.querySelector('.ui-label__title')?.textContent?.trim() ?? null;
+
 const ADMIN = { userId: UserId.of('dev-admin'), roles: ['admin'] } as const;
 
 afterEach(() => {
@@ -296,7 +300,7 @@ describe('lib-client-history — the browser', () => {
       must(byId('history-pills')).closest('nav'),
     );
     expect(funnel.getAttribute('data-control-size')).toBe('small');
-    expect(funnel.getAttribute('aria-label')).toBe('Филтър: Всички');
+    expect(nameOf(funnel)).toBe('Филтър: Всички');
     expect(funnel.hasAttribute('data-filtering')).toBe(false);
     await click('history-filter');
     // Георги's book, read to its end, holds no no-show and no cancellation:
@@ -315,9 +319,7 @@ describe('lib-client-history — the browser', () => {
     expect(rows()).toEqual([`history-row-${GEORGI_NEXT_ID}`]);
     expect(pills()).toEqual(['Предстоящи']);
     expect(byId('history-filter')?.hasAttribute('data-filtering')).toBe(true);
-    expect(byId('history-filter')?.getAttribute('aria-label')).toBe(
-      'Филтър: Предстоящи',
-    );
+    expect(nameOf(byId('history-filter'))).toBe('Филтър: Предстоящи');
   });
 
   it('shows no funnel when no choice would narrow the book — every visit worked, none ahead — and the pills stay', async () => {

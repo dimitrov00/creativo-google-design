@@ -327,7 +327,9 @@ describe('SiteMenuComponent', () => {
     const glyph = cta!.firstElementChild;
     expect(glyph?.tagName.toLowerCase()).toBe('ui-icon');
     expect(glyph?.hasAttribute('uileading')).toBe(true);
-    expect(glyph?.getAttribute('data-scale')).toBe('medium');
+    // The row draws its leading glyph at the medium step (list-row.css);
+    // the glyph writes no step of its own.
+    expect(glyph?.hasAttribute('data-scale')).toBe(false);
     expect(cta!.textContent).toContain('Запази час');
     // No CTA-local styling classes — the row variant owns the look.
     expect(cta!.querySelector('.cr-menu__glyph')).toBeNull();
@@ -342,11 +344,13 @@ describe('SiteMenuComponent', () => {
     expect(host.querySelector('.cr-menu__trail')).toBeNull();
 
     // Leading glyphs (rows AND the book CTA) sit on the list-row leading
-    // step of the fixed ladder: uiScale="medium" → 20px.
+    // step of the fixed ladder, 20px, which the row draws (list-row.css):
+    // each is the row's own leading glyph and writes no step of its own.
     const leading = host.querySelectorAll('.ui-list-row ui-icon[uileading]');
     expect(leading.length).toBeGreaterThan(0);
     for (const icon of Array.from(leading)) {
-      expect(icon.getAttribute('data-scale')).toBe('medium');
+      expect(icon.parentElement?.classList.contains('ui-list-row')).toBe(true);
+      expect(icon.hasAttribute('data-scale')).toBe(false);
     }
 
     // Guest trailing locks are status accessories: uiScale="small" → 16px;
@@ -1017,7 +1021,9 @@ describe('SiteMenuComponent', () => {
       expect(row?.textContent).toContain('Екип');
       const glyph = row?.firstElementChild;
       expect(glyph?.getAttribute('data-name')).toBe('nav.team');
-      expect(glyph?.getAttribute('data-scale')).toBe('medium');
+      // The row draws its leading glyph at the medium step (list-row.css);
+      // the glyph writes no step of its own.
+      expect(glyph?.hasAttribute('data-scale')).toBe(false);
       // One group with the loyalty row, and ahead of it.
       const loyalty = host.querySelector('[data-testid="menu-admin-loyalty"]');
       expect(row?.closest('ui-list-group')).toBe(
@@ -1114,7 +1120,9 @@ describe('SiteMenuComponent', () => {
       expect(row!.textContent).toContain('Програми');
       const glyph = row!.firstElementChild;
       expect(glyph?.getAttribute('data-name')).toBe('admin.programs');
-      expect(glyph?.getAttribute('data-scale')).toBe('medium');
+      // The row draws its leading glyph at the medium step (list-row.css);
+      // the glyph writes no step of its own.
+      expect(glyph?.hasAttribute('data-scale')).toBe(false);
       expect(row!.closest('ui-list-group')).not.toBeNull();
       // No other managed row: the group stands for this one alone.
       expect(
@@ -1149,7 +1157,9 @@ describe('SiteMenuComponent', () => {
       );
       expect(close).not.toBeNull();
       expect(close!.tagName).toBe('BUTTON');
-      expect(close!.getAttribute('aria-label')).toBe('Затвори');
+      expect(
+        close!.querySelector('.ui-label__title')?.textContent?.trim(),
+      ).toBe('Затвори');
       close!.click();
       expect(closed).toBe(1);
     });
@@ -1213,7 +1223,9 @@ describe('SiteMenuComponent', () => {
       expect(glyph?.tagName.toLowerCase()).toBe('ui-icon');
       expect(glyph?.hasAttribute('uileading')).toBe(true);
       expect(glyph?.getAttribute('data-name')).toBe('admin.loyalty');
-      expect(glyph?.getAttribute('data-scale')).toBe('medium');
+      // The row draws its leading glyph at the medium step (list-row.css);
+      // the glyph writes no step of its own.
+      expect(glyph?.hasAttribute('data-scale')).toBe(false);
 
       expect(
         host.querySelectorAll('a[href="/admin/loyalty/rhythm"]').length,
@@ -1309,7 +1321,9 @@ describe('SiteMenuComponent', () => {
       expect(row!.getAttribute('data-variant')).toBe('plain');
       const glyph = row!.firstElementChild;
       expect(glyph?.getAttribute('data-name')).toBe('loyalty.category.rhythm');
-      expect(glyph?.getAttribute('data-scale')).toBe('medium');
+      // The row draws its leading glyph at the medium step (list-row.css);
+      // the glyph writes no step of its own.
+      expect(glyph?.hasAttribute('data-scale')).toBe(false);
 
       // Under the schedule, before booking.
       const schedule = host.querySelector('[data-testid="menu-staff-day"]')!;
@@ -1368,7 +1382,9 @@ describe('SiteMenuComponent', () => {
       expect(row?.getAttribute('data-variant')).toBe('plain');
       const glyph = row?.firstElementChild;
       expect(glyph?.getAttribute('data-name')).toBe('account.profile');
-      expect(glyph?.getAttribute('data-scale')).toBe('medium');
+      // The row draws its leading glyph at the medium step (list-row.css);
+      // the glyph writes no step of its own.
+      expect(glyph?.hasAttribute('data-scale')).toBe(false);
 
       // One group with «Анализи», after it; both before booking.
       const analytics = host.querySelector(

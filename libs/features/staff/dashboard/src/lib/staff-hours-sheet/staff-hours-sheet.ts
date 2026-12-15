@@ -33,7 +33,7 @@ import {
   UiTimeField,
   UiWeekdayPicker,
 } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
@@ -81,6 +81,7 @@ type DayList = 'shifts' | 'breaks';
     UiChoiceMenu,
     UiForegroundStyleDirective,
     UiIcon,
+    UiLabel,
     UiListGroup,
     UiListRow,
     UiMenuTrigger,

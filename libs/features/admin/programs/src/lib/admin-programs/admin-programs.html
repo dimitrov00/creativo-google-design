@@ -104,12 +104,13 @@
                 uiButtonStyle="plain"
                 uiTint="neutral"
                 uiControlSize="regular"
-                [uiIconOnly]="true"
-                [attr.aria-label]="t('admin.programs.order.place', { name: row.title })"
                 [attr.data-testid]="'admin-order-place-' + row.id"
                 (click)="orderMenu.set(orderMenu() === row.id ? null : row.id)"
               >
-                <ui-icon uiName="field.popUp" />
+                <ui-label uiIcon="field.popUp" uiLabelStyle="iconOnly"
+                  >{{ t('admin.programs.order.place', { name: row.title })
+                  }}</ui-label
+                >
               </button>
               <ui-list-group>
                 <button
@@ -167,11 +168,12 @@
               uiButtonStyle="plain"
               uiTint="neutral"
               uiControlSize="regular"
-              [uiIconOnly]="true"
-              [attr.aria-label]="t('admin.programs.order.handle', { name: row.title })"
               [attr.data-testid]="'admin-order-handle-' + row.id"
             >
-              <ui-icon uiName="list.reorder" />
+              <ui-label uiIcon="list.reorder" uiLabelStyle="iconOnly"
+                >{{ t('admin.programs.order.handle', { name: row.title })
+                }}</ui-label
+              >
             </button>
           </ui-list-row>
           } @else {
@@ -278,19 +280,17 @@
             uiButtonStyle="plain"
             uiTint="neutral"
             uiControlSize="large"
-            [uiIconOnly]="true"
             [disabled]="saving()"
-            [attr.aria-label]="
-              t('admin.programs.contact.remove', {
-                name: t('programs.contact.name.' + contact.contactMethod)
-              })
-            "
             [attr.data-testid]="
               'admin-contact-remove-' + contact.contactMethod
             "
             (click)="removeContact(contact.contactMethod)"
           >
-            <ui-icon uiName="field.clear" />
+            <ui-label uiIcon="field.clear" uiLabelStyle="iconOnly"
+              >{{ t('admin.programs.contact.remove', { name:
+              t('programs.contact.name.' + contact.contactMethod) })
+              }}</ui-label
+            >
           </button>
         </div>
         } @if (contactsLeft().length > 0) {
@@ -710,24 +710,26 @@
       <button
         type="button"
         uiButton
-        [uiIconOnly]="true"
-        [attr.aria-label]="t('admin.programs.order.start')"
         data-testid="admin-order-start"
         (click)="startArranging()"
       >
-        <ui-icon uiName="list.arrange" uiScale="medium" />
+        <ui-label uiLabelStyle="iconOnly"
+          ><ui-icon uiLabelIcon uiName="list.arrange" uiScale="medium" />{{
+          t('admin.programs.order.start') }}</ui-label
+        >
       </button>
       }
       <button
         type="button"
         uiButton
         uiPrimaryAction
-        [uiIconOnly]="true"
-        [attr.aria-label]="t('admin.programs.add')"
         data-testid="admin-new"
         (click)="startCreate()"
       >
-        <ui-icon uiName="action.add" uiScale="medium" />
+        <ui-label uiLabelStyle="iconOnly"
+          ><ui-icon uiLabelIcon uiName="action.add" uiScale="medium" />{{
+          t('admin.programs.add') }}</ui-label
+        >
       </button>
     </ui-page-action-bar>
   </main>

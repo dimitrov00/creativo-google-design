@@ -16,14 +16,14 @@
       >
         <a
           uiButton
-          [uiIconOnly]="true"
           [routerLink]="backPath() ?? '/account'"
           class="appointments__back"
           [class.appointments__back--tab]="backPath() === null"
-          [attr.aria-label]="t('appointments.header.back')"
           data-testid="appointments-back"
         >
-          <ui-icon uiName="nav.back" />
+          <ui-label uiIcon="nav.back"
+            >{{ t('appointments.header.back') }}</ui-label
+          >
         </a>
 
         <ui-spacer />
@@ -63,14 +63,14 @@
         <a
           uiButton
           uiButtonStyle="bordered"
-          [uiIconOnly]="true"
           class="appointments__add"
           routerLink="/book"
-          [attr.aria-label]="t('appointments.bookCta')"
           [title]="t('appointments.bookCta')"
           data-testid="appointments-book-cta"
         >
-          <ui-icon uiName="action.add" />
+          <ui-label uiIcon="action.add"
+            >{{ t('appointments.bookCta') }}</ui-label
+          >
         </a>
       </ui-stack>
 
@@ -319,13 +319,14 @@
         type="button"
         uiButton
         uiButtonStyle="glass"
-        [uiIconOnly]="true"
         data-testid="appointments-scroll-today"
-        [attr.aria-label]="t('appointments.calendar.today')"
         [title]="t('appointments.calendar.today')"
         (click)="scrollToToday(true)"
       >
-        <ui-icon uiName="calendar.today" uiScale="medium" />
+        <ui-label uiLabelStyle="iconOnly"
+          ><ui-icon uiLabelIcon uiName="calendar.today" uiScale="medium" />{{
+          t('appointments.calendar.today') }}</ui-label
+        >
       </button>
     </ui-page-action-bar>
     } } }
