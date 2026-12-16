@@ -273,6 +273,7 @@ describe('icon.css · a trailing accessory’s side bearing', () => {
 
   it.each([
     ['nav.disclosure', 'chevron_right', '0.375em'],
+    ['list.checkmark', 'check', '0.178em'],
     ['field.popUp', 'unfold_more', '0.33em'],
   ] as const)(
     'gives back %s’s trailing bearing, in the glyph’s own em',
@@ -293,7 +294,7 @@ describe('icon.css · a trailing accessory’s side bearing', () => {
     // would be squeezed to the host and its artwork drawn at 62.5% (the
     // chevron) or 67% (the pop-up pair). jsdom lays nothing out, so the
     // declaration itself is the guard.
-    for (const intent of ['nav.disclosure', 'field.popUp']) {
+    for (const intent of ['nav.disclosure', 'list.checkmark', 'field.popUp']) {
       expect(
         rule(`.ui-icon[data-name='${intent}'] > .ui-icon__glyph`),
       ).toContain('max-inline-size: none;');
@@ -313,6 +314,7 @@ describe('icon.css · a trailing accessory’s side bearing', () => {
     ].map(([, selector]) => (selector as string).trim());
     expect(lifts).toEqual([
       ".ui-icon[data-name='nav.disclosure'] > .ui-icon__glyph",
+      ".ui-icon[data-name='list.checkmark'] > .ui-icon__glyph",
       ".ui-icon[data-name='field.popUp'] > .ui-icon__glyph",
     ]);
   });
@@ -323,13 +325,14 @@ describe('icon.css · a trailing accessory’s side bearing', () => {
     ].map(([, selector]) => (selector as string).trim());
     expect(trims).toEqual([
       ".ui-icon[data-name='nav.disclosure'] > .ui-icon__glyph",
+      ".ui-icon[data-name='list.checkmark'] > .ui-icon__glyph",
       ".ui-icon[data-name='field.popUp'] > .ui-icon__glyph",
     ]);
   });
 });
 
 describe('UiIcon · a trailing accessory trims itself wherever it stands', () => {
-  it.each(['nav.disclosure', 'field.popUp'] as const)(
+  it.each(['nav.disclosure', 'list.checkmark', 'field.popUp'] as const)(
     '%s meets its trim in every context, a row’s, a header’s and a bar’s alike',
     (intent) => {
       const matrix = renderInEachContext({

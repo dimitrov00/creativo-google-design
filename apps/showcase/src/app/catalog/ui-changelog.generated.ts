@@ -1866,6 +1866,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
+        "fix(ui): a settled item is the filled disc, three days are line art, an amount sits on the time's baseline",
+    },
+    {
+      date: '2026-12-16',
+      subject:
         "fix(ui): patterns review — the streak glyph sizes through the icon's knob; the action-bar scrim and the empty state's hug are pinned",
     },
     {

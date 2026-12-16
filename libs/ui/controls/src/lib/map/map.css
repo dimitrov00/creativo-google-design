@@ -246,8 +246,12 @@
    focus ring, and keeps its fill in forced colours (where it takes the
    system's text colour the strip inherits, not the canvas a forced
    background would paint). The `.maplibregl-ctrl` form out-specifies the
-   vendor's compact and compact-show rules regardless of import order. */
-.ui-map .maplibregl-ctrl.maplibregl-ctrl-attrib {
+   vendor's compact and compact-show rules regardless of import order.
+   Keyed on MapLibre's own container, not on `ui-map`: every map the house
+   draws through MapLibreLoader wears it, the landing's locations map (a
+   MapLibre instance of its own until it moves onto `ui-map`) included, so
+   the two maps never disagree. */
+.maplibregl-map .maplibregl-ctrl.maplibregl-ctrl-attrib {
   background-color: color-mix(
     in srgb,
     var(--sys-color-background) 70%,
@@ -255,14 +259,16 @@
   );
   color: var(--sys-color-secondary-label);
 }
-.ui-map .maplibregl-ctrl-attrib a {
+.maplibregl-map .maplibregl-ctrl-attrib a {
   color: inherit;
 }
-.ui-map .maplibregl-ctrl.maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button {
+.maplibregl-map
+  .maplibregl-ctrl.maplibregl-ctrl-attrib
+  .maplibregl-ctrl-attrib-button {
   background-image: none;
   background-color: transparent;
 }
-.ui-map .maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button::before {
+.maplibregl-map .maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button::before {
   content: '';
   position: absolute;
   inset: 0;

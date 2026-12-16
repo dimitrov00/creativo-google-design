@@ -1534,7 +1534,9 @@ describe('lib-client-card — the admin’s roles block', () => {
       must(byId('client-roles-client'))
         .querySelector('[uitrailing] ui-icon')
         ?.getAttribute('uiName'),
-    ).toBe('checklist.done');
+      // The row's trailing selection checkmark (≙ an inline Picker's),
+      // trimmed to end where a disclosure chevron ends.
+    ).toBe('list.checkmark');
     const save = must(byId<HTMLButtonElement>('client-roles-save'));
     expect(text(save)).toBe('Запази ролите');
     expect(save.disabled).toBe(true);

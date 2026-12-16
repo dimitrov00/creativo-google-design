@@ -271,6 +271,13 @@ export const UI_ICON_REGISTRY = {
    *  the button that turns rows into movable ones, never on a row itself
    *  (a row's grip is `list.reorder`). */
   'list.arrange': 'swap_vert',
+  /** A list row's selection checkmark at its trailing edge — the row that
+   *  is chosen in a pick-one or pick-many list (≙ an inline Picker's
+   *  checkmark, UITableViewCell's `.checkmark` accessory). A trailing
+   *  accessory, so it ends where the disclosure chevron ends (icon.css
+   *  trims its bearing); a check that stands centred (a stepper, a gauge,
+   *  a badge, a menu's leading column) stays `checklist.done`. */
+  'list.checkmark': 'check',
   /** Take a program off the public site / put it back — a closed role is
    *  not shown there. The eye, struck and open: the two halves of one
    *  quick action on a row. */

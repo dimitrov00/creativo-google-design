@@ -154,21 +154,6 @@
   .locations-map__pin[data-active] .locations-map__pin-icon {
     color: var(--sys-color-background);
   }
-
-  /* MapLibre's own attribution strip — token-themed so it doesn't glare
-     white over the dark basemap (MapLibre injects this DOM; like the pins,
-     only global CSS can reach it). */
-  .maplibregl-ctrl-attrib {
-    background: color-mix(
-      in srgb,
-      var(--sys-color-background) 70%,
-      transparent
-    );
-  }
-  .maplibregl-ctrl-attrib,
-  .maplibregl-ctrl-attrib a {
-    color: var(--sys-color-secondary-label);
-  }
 }
 
 /* MapLibre-created glyphs (pin head, indicator arrow) are the icon

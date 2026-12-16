@@ -432,20 +432,27 @@ describe('UiMap · the attribution wears the house’s ink', () => {
   it('themes the strip outside every layer, where it can beat MapLibre’s own', () => {
     expect(layer).not.toContain('maplibregl-ctrl-attrib');
     expect(unlayered).toContain(
-      '.ui-map .maplibregl-ctrl.maplibregl-ctrl-attrib { background-color: color-mix( in srgb, var(--sys-color-background) 70%, transparent ); color: var(--sys-color-secondary-label); }',
+      '.maplibregl-map .maplibregl-ctrl.maplibregl-ctrl-attrib { background-color: color-mix( in srgb, var(--sys-color-background) 70%, transparent ); color: var(--sys-color-secondary-label); }',
     );
   });
 
   it('draws the (i) in the strip’s ink, never MapLibre’s black image on a white puck', () => {
     expect(unlayered).toContain(
-      '.ui-map .maplibregl-ctrl.maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button { background-image: none; background-color: transparent; }',
+      '.maplibregl-map .maplibregl-ctrl.maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button { background-image: none; background-color: transparent; }',
     );
     const glyph = unlayered.slice(
       unlayered.indexOf(
-        '.ui-map .maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button::before {',
+        '.maplibregl-map .maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button::before {',
       ),
     );
     expect(glyph).toMatch(/^[^}]*background-color: currentColor;/);
     expect(glyph).toMatch(/^[^}]*mask: url\("data:image\/svg\+xml/);
+  });
+
+  it('themes every MapLibre map the house draws, not only a ui-map', () => {
+    // The landing's locations map is a MapLibre instance of its own: keyed
+    // on `.ui-map`, its strip stayed MapLibre's white puck beside a themed
+    // booking map.
+    expect(unlayered).not.toMatch(/\.ui-map [^{]*maplibregl-ctrl-attrib/);
   });
 });
