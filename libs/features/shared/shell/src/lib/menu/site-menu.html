@@ -184,16 +184,9 @@
                   data-testid="menu-complete-profile-bar"
                 />
               </ui-stack>
-              <ng-container ngProjectAs="[uiTrailing]">
-                <span uiTrailing uiText uiFont="footnote"
-                  >{{ progress.done }}/{{ progress.total }}</span
-                >
-                <ui-icon
-                  uiTrailing
-                  uiName="nav.disclosure"
-                  aria-hidden="true"
-                />
-              </ng-container>
+              <span uiTrailing uiText uiFont="footnote"
+                >{{ progress.done }}/{{ progress.total }}</span
+              >
             </a>
           </ui-list-group>
         </div>
@@ -324,11 +317,6 @@
               >
                 <ui-icon uiLeading [uiName]="row.glyph" />
                 {{ t(row.word) }}
-                <ui-icon
-                  uiTrailing
-                  uiName="nav.disclosure"
-                  aria-hidden="true"
-                />
               </a>
               }
             </ui-list-group>
@@ -428,11 +416,6 @@
                     >{{ unreadNotifications() }}</span
                   >
                   }
-                  <ui-icon
-                    uiTrailing
-                    uiName="nav.disclosure"
-                    aria-hidden="true"
-                  />
                 </ng-container>
               </a>
               }
@@ -468,11 +451,6 @@
               >
                 <ui-icon uiLeading [uiName]="row.glyph" />
                 {{ t(row.word) }}
-                <ui-icon
-                  uiTrailing
-                  uiName="nav.disclosure"
-                  aria-hidden="true"
-                />
               </a>
               }
             </ui-list-group>
@@ -480,11 +458,12 @@
           }
 
           <!-- Site — in-page anchors, then the site's pages. A row that
-               pushes a page of its own carries the disclosure › (≙ a
+               pushes a page of its own ends in the disclosure › (≙ a
                NavigationLink in a List; the project's ruling I27:
                `nav.disclosure` means «goes to a new page»), here and in
-               every run above; an anchor that scrolls the landing, the
-               book CTA and sign-out carry none. -->
+               every run above — the row draws it itself, as a router link
+               in a list; an anchor that scrolls the landing, the book CTA
+               and sign-out carry none. -->
           <div
             class="cr-menu__section"
             [uiReveal]="'fade-up'"
@@ -517,11 +496,6 @@
               >
                 <ui-icon uiLeading [uiName]="row.glyph" />
                 {{ t(row.word) }}
-                <ui-icon
-                  uiTrailing
-                  uiName="nav.disclosure"
-                  aria-hidden="true"
-                />
               </a>
               }
             </ui-list-group>

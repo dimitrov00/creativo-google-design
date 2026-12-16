@@ -657,6 +657,71 @@
     color: var(--ui-quiet-ink, var(--sys-color-secondary-label));
   }
 
+  /* THE DISCLOSURE'S INK (owner, 2026-12-16; ≙ the tertiary ink iOS draws
+     a cell's disclosure indicator in). The chevron that says «goes to a new
+     page» is a MARK, not a word: the tertiary ink, the ink of a mark
+     (docs/styling-conventions.md «Color»), wherever a row ends in one — the
+     row's own (a router link in a list draws it, below) and one a caller
+     wrote as the trailing slot or directly in it (a value's run: «Ежеседмично
+     ›»). On a plain, a chosen and a disabled row alike, as iOS keeps a
+     selected cell's indicator grey; under the hover and press layer the
+     token steps to its highlighted twin with every tertiary mark
+     (modifiers.css). Keyed on the INTENT the glyph stamps
+     (`data-name`, the key icon.css trims its bearing by), never the
+     artwork. Left out: a prominent row, whose slot inherits the on-primary
+     ink. One class or attribute of weight: over the slot's quiet ink
+     (above, a type selector), under a glyph's own `uiForegroundStyle`
+     stamp, which a caller who inks it on purpose keeps. */
+  :where(.ui-list-row:not([data-variant='prominent']))
+    > .ui-list-row__disclosure,
+  :where(
+    .ui-list-row:not([data-variant='prominent']) > [uitrailing]
+  )[data-name='nav.disclosure'],
+  :where(.ui-list-row:not([data-variant='prominent']) > [uitrailing])
+    > [data-name='nav.disclosure'] {
+    color: var(--sys-color-tertiary-label);
+  }
+
+  /* THE ROW THAT PUSHES ENDS IN ITS OWN DISCLOSURE (≙ a `NavigationLink`
+     in a `List`, list-row.ts «A ROW THAT PUSHES»): after whatever the
+     trailing slot holds, a tight step after it — the gap a value run keeps
+     before the mark that says what the row does (`uiTrailingWraps`, below)
+     — and centred on the row like every accessory, on a stacked label too.
+     The row's glyph box (20) and the slot's floor: a 20 glyph never pushes
+     a row past its floor, so it takes no give-back. */
+  .ui-list-row__disclosure {
+    align-self: center;
+    --ui-icon-size: var(--ui-icon-medium);
+  }
+  .ui-list-row > [uitrailing] + .ui-list-row__disclosure {
+    margin-inline-start: calc(
+      var(--sys-space-tight) - var(--sys-space-regular)
+    );
+  }
+
+  /* WHAT THE ROW TELLS ITS TRAILING CONTROL (list-row.ts «WHAT IT TELLS
+     ITS TRAILING CONTROL»): the block padding still standing round the
+     slot. None where the slot gave it back itself (the rule above), the
+     compact step on a value row and in a form's columns, which keep it
+     round their value. A control that rides the row's floor (a picker's
+     row value, choice-menu.css) gives back exactly this much, so the
+     padding is given back once whichever row it stands in. Written on the
+     slot, at zero weight; each slot writes its own, so a row nested in one
+     (a menu opened from it) never reads the outer row's. */
+  :where(.ui-list-row > [uitrailing]) {
+    --ui-list-row-accessory-padding: 0px;
+  }
+  :where(
+    .ui-list-row:is(
+        [data-trailing-wraps],
+        [data-trailing-drops],
+        [data-row-layout='columns']
+      )
+      > [uitrailing]
+  ) {
+    --ui-list-row-accessory-padding: var(--sys-space-compact);
+  }
+
   /* `uiLabelWraps` ≙ `.lineLimit(nil)` — the label's words wrap onto more
      lines instead of ending in an ellipsis (a reward's name beside its
      cost on a 330 phone; a ledger line naming a medal); only a word too

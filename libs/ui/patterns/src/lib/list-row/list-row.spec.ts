@@ -2,7 +2,10 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter, RouterLink } from '@angular/router';
+import { UiIcon } from '@creativo/ui/icons';
 import { UiForm } from '../form/form';
+import { UiListGroup } from '../list-group/list-group';
 import { UiListRow, type UiListRowRole } from './list-row';
 
 @Component({
@@ -302,9 +305,56 @@ describe('UiListRow · figure, wrapping label, leading glyph', () => {
     }));
     const trailingInks = rules
       .filter(({ selector }) => selector.includes('[uitrailing]'))
+      // The disclosure is a mark the slot holds, not the slot's words: its
+      // own rule, below.
+      .filter(({ selector }) => !selector.includes('nav.disclosure'))
       .filter(({ declarations }) => /(?:^|;)\s*color:/.test(declarations))
       .map(({ selector }) => selector);
     expect(trailingInks).toEqual([TRAILING_INK]);
+  });
+
+  /*
+   * THE DISCLOSURE'S INK (owner, 2026-12-16; ≙ iOS's grey disclosure
+   * indicator): every `nav.disclosure` a row ends in — its own, one a
+   * caller wrote as the slot or in it — in the tertiary ink, on every row
+   * but a prominent one; one class or attribute of weight, so it beats
+   * the slot's quiet ink and loses to a glyph's own `uiForegroundStyle`.
+   */
+  const DISCLOSURE_INK =
+    ":where(.ui-list-row:not([data-variant='prominent'])) > .ui-list-row__disclosure, :where(.ui-list-row:not([data-variant='prominent']) > [uitrailing])[data-name='nav.disclosure'], :where(.ui-list-row:not([data-variant='prominent']) > [uitrailing]) > [data-name='nav.disclosure']";
+
+  it('draws every disclosure a row ends in in the tertiary ink, a prominent row’s aside', () => {
+    expect(body(DISCLOSURE_INK)).toContain(
+      'color: var(--sys-color-tertiary-label)',
+    );
+    const row = document.createElement('a');
+    row.className = 'ui-list-row';
+    const own = document.createElement('ui-icon');
+    own.className = 'ui-list-row__disclosure';
+    const slot = document.createElement('ui-icon');
+    slot.setAttribute('uitrailing', '');
+    slot.setAttribute('data-name', 'nav.disclosure');
+    const run = document.createElement('span');
+    run.setAttribute('uitrailing', '');
+    const inRun = document.createElement('ui-icon');
+    inRun.setAttribute('data-name', 'nav.disclosure');
+    const other = document.createElement('ui-icon');
+    other.setAttribute('data-name', 'nav.explore');
+    run.append(inRun, other);
+    row.append(own, slot, run);
+    for (const variant of [null, 'plain', 'neutral']) {
+      if (variant === null) row.removeAttribute('data-variant');
+      else row.setAttribute('data-variant', variant);
+      row.toggleAttribute('data-selected', variant === 'neutral');
+      expect(own.matches(DISCLOSURE_INK)).toBe(true);
+      expect(slot.matches(DISCLOSURE_INK)).toBe(true);
+      expect(inRun.matches(DISCLOSURE_INK)).toBe(true);
+      expect(other.matches(DISCLOSURE_INK)).toBe(false);
+    }
+    row.setAttribute('data-variant', 'prominent');
+    for (const mark of [own, slot, inRun]) {
+      expect(mark.matches(DISCLOSURE_INK)).toBe(false);
+    }
   });
 
   it('names no other element: the slot rules key on the row and its slots alone', () => {
@@ -679,6 +729,42 @@ describe('UiListRow · the accessory and the floor', () => {
     );
   });
 
+  /*
+   * What the row tells a control that rides its floor (a picker's row
+   * value): the padding still standing round its trailing slot — none
+   * where the slot gave it back, the compact step where the slot keeps it.
+   */
+  it('tells its trailing control the padding still standing round the slot', () => {
+    const at = css.indexOf(':where(.ui-list-row > [uitrailing]) {');
+    expect(css.slice(at, css.indexOf('}', at))).toContain(
+      '--ui-list-row-accessory-padding: 0px',
+    );
+    const kept =
+      ":where(.ui-list-row:is([data-trailing-wraps], [data-trailing-drops], [data-row-layout='columns']) > [uitrailing])";
+    const keptAt = css.indexOf(`${kept} {`);
+    expect(keptAt).toBeGreaterThan(at);
+    expect(css.slice(keptAt, css.indexOf('}', keptAt))).toContain(
+      '--ui-list-row-accessory-padding: var(--sys-space-compact)',
+    );
+    const row = document.createElement('div');
+    row.className = 'ui-list-row';
+    const slot = document.createElement('span');
+    slot.setAttribute('uitrailing', '');
+    row.append(slot);
+    // Kept exactly where the slot does not give it back.
+    expect(slot.matches(kept)).toBe(slot.matches(GIVE_BACK) === false);
+    for (const [name, value] of [
+      ['data-trailing-wraps', ''],
+      ['data-trailing-drops', ''],
+      ['data-row-layout', 'columns'],
+    ] as const) {
+      row.setAttribute(name, value);
+      expect(slot.matches(kept)).toBe(true);
+      expect(slot.matches(GIVE_BACK)).toBe(false);
+      row.removeAttribute(name);
+    }
+  });
+
   it('leaves a value row’s value and a form’s column their padding', () => {
     const row = document.createElement('div');
     row.className = 'ui-list-row';
@@ -799,5 +885,91 @@ describe('UiListRow · uiSelected', () => {
 
     expect(row('pick').hasAttribute('data-selected')).toBe(true);
     expect(row('pick').getAttribute('aria-pressed')).toBe('true');
+  });
+});
+
+/*
+ * A ROW THAT PUSHES (≙ a `NavigationLink` in a `List`, which draws its
+ * chevron by itself): a router link standing in a list ends in
+ * `nav.disclosure`, once — never beside one its caller wrote, never on a
+ * standalone row, an in-page anchor or a button.
+ */
+@Component({
+  imports: [UiIcon, UiListGroup, UiListRow, RouterLink],
+  template: `
+    <ul uiListGroup>
+      <li>
+        <a uiListRow routerLink="/a" data-testid="pushes">Профил</a>
+      </li>
+      <li>
+        <a uiListRow routerLink="/b" data-testid="with-detail">
+          Известия
+          <span uiTrailing>3</span>
+        </a>
+      </li>
+      <li>
+        <a uiListRow routerLink="/c" data-testid="caller-drew">
+          Часове
+          <ui-icon uiTrailing uiName="nav.disclosure" />
+        </a>
+      </li>
+      <li>
+        <a uiListRow href="#anchor" data-testid="anchor">Помощ</a>
+      </li>
+      <li>
+        <button uiListRow type="button" data-testid="button">Език</button>
+      </li>
+    </ul>
+    <a uiListRow uiVariant="prominent" routerLink="/d" data-testid="standalone"
+      >Запази час</a
+    >
+  `,
+})
+class PushHost {}
+
+describe('UiListRow · a row that pushes', () => {
+  let fixture: ComponentFixture<PushHost>;
+  const marks = (id: string): NodeListOf<Element> =>
+    fixture.nativeElement.querySelectorAll(
+      `[data-testid="${id}"] [data-name="nav.disclosure"]`,
+    );
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [PushHost],
+      providers: [provideRouter([])],
+      errorOnUnknownElements: true,
+      errorOnUnknownProperties: true,
+    }).compileComponents();
+    fixture = TestBed.createComponent(PushHost);
+    fixture.detectChanges();
+  });
+
+  it('ends a router link in a list in its own disclosure, after its trailing slot', () => {
+    expect(marks('pushes')).toHaveLength(1);
+    expect(marks('pushes')[0]?.classList).toContain('ui-list-row__disclosure');
+    const row = fixture.nativeElement.querySelector(
+      '[data-testid="with-detail"]',
+    ) as HTMLElement;
+    expect(marks('with-detail')).toHaveLength(1);
+    expect(row.lastElementChild?.classList).toContain(
+      'ui-list-row__disclosure',
+    );
+    expect(row.lastElementChild?.previousElementSibling?.textContent).toBe('3');
+  });
+
+  it('draws one disclosure, the caller’s, where the caller wrote one', () => {
+    expect(marks('caller-drew')).toHaveLength(1);
+    expect(
+      fixture.nativeElement.querySelector(
+        '[data-testid="caller-drew"] .ui-list-row__disclosure',
+      ),
+    ).toBeNull();
+  });
+
+  it('draws none on an in-page anchor, a button or a standalone row', () => {
+    for (const id of ['anchor', 'button', 'standalone']) {
+      expect(marks(id)).toHaveLength(0);
+    }
   });
 });

@@ -4,8 +4,11 @@ import {
   ViewEncapsulation,
   booleanAttribute,
   computed,
+  contentChildren,
+  inject,
   input,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import {
   injectUiEnvironment,
   injectUiLooks,
@@ -14,6 +17,7 @@ import {
   uiLookAt,
   type UiEnvironmentSource,
 } from '@creativo/ui/environment';
+import { UiIcon } from '@creativo/ui/icons';
 import { LIST_ROW_LOOKS, resolveListRowLook } from './list-row.context';
 
 /**
@@ -134,6 +138,27 @@ export type UiListRowTrailingProminence = 'secondary' | 'primary';
  * trigger's ⌃⌄, a menu opened from the slot) rides its own font, and a
  * button keeps its own tier. An explicit `uiImageScale` still wins.
  *
+ * A ROW THAT PUSHES DRAWS ITS OWN DISCLOSURE (≙ a `NavigationLink` in a
+ * `List`, which draws its chevron by itself, by its place). A row that is a
+ * router link (`routerLink` on the row) and stands in a list
+ * (`ui-list-group`) ends in the disclosure chevron, `nav.disclosure`, after
+ * whatever its trailing slot holds, a tight step after it (the gap a value
+ * run keeps before its mark). Nowhere else: a standalone row (the filled
+ * booking row), an in-page anchor (`href`, ≙ a `Link`), a button that
+ * opens a sheet (≙ a `Button`, which SwiftUI draws bare) and a static row
+ * draw none — a caller who means «goes to a new page» there writes the
+ * glyph in the trailing slot itself. A caller who already wrote
+ * `nav.disclosure` in the row gets that one alone: the row never draws a
+ * second.
+ *
+ * THE DISCLOSURE'S INK (≙ the tertiary ink iOS draws a cell's disclosure
+ * indicator in): every `nav.disclosure` a row ends in — its own, and one a
+ * caller wrote as the trailing slot or directly in it — is a mark, in the
+ * tertiary ink, on a plain, a chosen and a disabled row alike, stepped
+ * under the hover and press layer as every tertiary mark is. A prominent
+ * row keeps its on-primary ink; a glyph a caller inks itself
+ * (`uiForegroundStyle`) keeps its own.
+ *
  * DISABLED (≙ `.disabled(true)` on a row's Button): a disabled `button`
  * row, or one marked `aria-disabled="true"`, draws its words in the
  * tertiary ink, the ink of a disabled control's words; a menu draws its own
@@ -152,6 +177,16 @@ export type UiListRowTrailingProminence = 'secondary' | 'primary';
  * (`--ui-list-row-end-radius`) and pressed
  * (`--ui-list-row-press-end-radius`). The two at rest are not index knobs:
  * the row's own sheet writes them in a form.
+ *
+ * WHAT IT TELLS ITS TRAILING CONTROL (written by the row on its trailing
+ * slot, read by a control that rides the row's floor; no index knob, the
+ * row's own sheet writes it): `--ui-list-row-accessory-padding`, the block
+ * padding still standing round the slot. None where the slot gives the
+ * row's padding back itself (a centred or a leading row), the compact step
+ * where it keeps it (a value row, `uiTrailingWraps` / `uiTrailingDrops`, and
+ * a form's columns). A picker's row value (`ui-choice-menu`) gives that much
+ * back, so it rides the floor in every row, and the padding is given back
+ * once.
  *
  * @uiPurpose One row of a list: a leading glyph or avatar, a label and a
  *   trailing detail, as a link, a button or a static row.
@@ -172,7 +207,11 @@ export type UiListRowTrailingProminence = 'secondary' | 'primary';
     <ng-content select="[uiLeading]" />
     <span class="ui-list-row__label"><ng-content /></span>
     <ng-content select="[uiTrailing]" />
+    @if (pushes()) {
+      <ui-icon class="ui-list-row__disclosure" uiName="nav.disclosure" />
+    }
   `,
+  imports: [UiIcon],
   styleUrl: './list-row.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   // Unscoped: bare `.ui-*`/`[data-*]` selectors never match a component's
@@ -287,6 +326,23 @@ export class UiListRow implements UiEnvironmentSource {
   /** Where the row itself stands: its group's `list`, a card, a form, … */
   protected readonly standing = injectUiEnvironment();
   private readonly looks = injectUiLooks();
+
+  /** The router link on the row itself, when the row navigates. */
+  private readonly link = inject(RouterLink, { self: true, optional: true });
+  /** The glyphs the caller wrote in the row. */
+  private readonly glyphs = contentChildren(UiIcon, { descendants: true });
+
+  /**
+   * Whether the row draws the disclosure chevron itself (≙ a
+   * `NavigationLink` in a `List`): a router link standing in a list, whose
+   * caller wrote no `nav.disclosure` of their own.
+   */
+  protected readonly pushes = computed(
+    () =>
+      this.link !== null &&
+      this.standing().context === 'list' &&
+      !this.glyphs().some((glyph) => glyph.uiName() === 'nav.disclosure'),
+  );
 
   /** The look the row draws there (docs/designs/contextual-styling.md § 3.4). */
   protected readonly look = computed(() =>
