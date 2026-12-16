@@ -52,7 +52,7 @@ interface TertiaryAllowed {
 }
 
 /**
- * The rules that may ink in tertiary: seven marks that set `color`, the
+ * The rules that may ink in tertiary: six marks that set `color`, the
  * stamp's own rule, and three inactive controls' words. Matched on the file
  * and the folded selector.
  */
@@ -78,12 +78,6 @@ const TERTIARY_ALLOWED: readonly TertiaryAllowed[] = [
     selector: '.bag-line__art',
     reason:
       'A mark: the placeholder glyph of a bag line whose service has no photo.',
-  },
-  {
-    file: 'libs/features/staff/dashboard/src/lib/staff-dashboard/staff-dashboard.css',
-    selector: '.staff-run__open',
-    reason:
-      'A mark: a run row’s disclosure chevron (a staff-run block no template draws today).',
   },
   {
     file: 'libs/features/staff/dashboard/src/lib/visit-editor/staff-visit-editor.rows.css',

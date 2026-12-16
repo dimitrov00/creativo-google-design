@@ -1,75 +1,4 @@
 @import '../shared/staff-event-tag.css';
-/*
- * The run's leading time column.
- *
- * Tabular figures are not a nicety here: the times are the leftmost thing on
- * every row, and proportional digits do not align down a column — which is
- * the whole reason the eye can scan a run for a hole.
- */
-.staff-run__time {
-  font-variant-numeric: tabular-nums;
-  min-inline-size: 3.5em;
-}
-
-/*
- * GONE — the other half of the greying, and the one that hid.
- *
- * A host-level `color` on the <li>, so every descendant that did not set its
- * own ink inherited grey. It was keyed on `data-testid`, which styles the run
- * through its test hook: rename the hook and the design silently changes.
- *
- * Cancelled now carries the strike and nothing else — see
- * `.agenda-card[data-status='cancelled']` below. No-show still recedes, but
- * on the elements that should recede, keyed on `data-status`.
- */
-
-/*
- * A gap is a row with NO segment fill.
- *
- * Deliberately no dashes, no hatching, no new texture: the absence of the
- * fill IS the gap, and this system has no vocabulary for either.
- */
-.staff-gap {
-  background: transparent;
-}
-
-.staff-lane__extent {
-  font-variant-numeric: tabular-nums;
-}
-
-/* The name may ellipsize; the hours line under it must not wrap mid-figure. */
-.staff-lane__identity {
-  min-inline-size: 0;
-}
-
-.staff-lane__identity > span {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.staff-run__glyph {
-  color: var(--sys-color-secondary-label);
-}
-
-/* ── Constant row height ───────────────────────────────────────────────
- *
- * Cadence is what lets a run be scanned at arm's length; when every row is a
- * different height the eye loses its stride and starts READING. Both lines
- * clamp to one, and `line-clamp` rather than `nowrap` + ellipsis on purpose:
- * the box still grows with the font, so a barber at 200% text zoom gets a
- * taller row rather than a truncated one that never reflows. The full record
- * is one tap away in the visit sheet either way. */
-.staff-run__client,
-.staff-run__service {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 1;
-  line-clamp: 1;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-}
-
 /* ══════════════════════════════════════════════════════════════════════
    THE AGENDA
    ══════════════════════════════════════════════════════════════════════
@@ -798,68 +727,6 @@
  * What the mark was also doing — deciding where the run opens — survives as
  * `[data-now-anchor]` on the group the line would have preceded. */
 
-/* ── Where the day already went ────────────────────────────────────────
- *
- * A finished hour recedes so the live run reads first. Deliberately gentle,
- * because a past visit is still a record a barber reads back ("who was the
- * ten o'clock?") — a step down in emphasis, not a disabling.
- *
- * The TEXT only, never the row. Dimming the whole row took its verb with it,
- * and a past row that still carries a verb is precisely the one that needs
- * acting on: a cut that ran twenty minutes over is behind the clock and
- * still in the chair, and its "Готово" must not look switched off. */
-.staff-run__row[data-past]:not([data-next]) .staff-run__time,
-.staff-run__row[data-past]:not([data-next]) .staff-run__client,
-.staff-run__row[data-past]:not([data-next]) .staff-run__service {
-  opacity: 0.62;
-}
-
-/* ── Separation in dark has to be BUILT ────────────────────────────────
- *
- * A row's shape in light comes from grey-on-white, which survives the token
- * flip arithmetically and dies optically: the same delta on near-black reads
- * as one undifferentiated field. The fix is not more fill — that greys the
- * whole run — but an edge, at an alpha low enough to be felt rather than
- * seen. Light needs none, so it gets none.
- *
- * Keyed to `[data-theme='dark']`, which is how this app selects its theme
- * (stamped on `<html>` pre-paint from `localStorage['ui-theme']`) — a bare
- * `prefers-color-scheme` query would miss every viewer who chose dark on a
- * light OS, which is most of the ones who chose at all. */
-:root[data-theme='dark'] .staff-run__row,
-:root[data-theme='dark'] .staff-gap {
-  box-shadow: inset 0 0 0 1px
-    color-mix(in srgb, var(--sys-color-foreground) 6%, transparent);
-}
-
-/* ── The next chair ────────────────────────────────────────────────────
- *
- * ONE row per lane carries a leading accent rail — the answer to the
- * between-cuts glance, found without reading a single time. A rail rather
- * than a fill: the row keeps its surface, so the run's rhythm is untouched
- * and only the edge changes. */
-.staff-run__row[data-next] {
-  position: relative;
-}
-
-.staff-run__row[data-next]::before {
-  content: '';
-  position: absolute;
-  inset-block: var(--sys-space-tight);
-  inset-inline-start: 0;
-  inline-size: 3px;
-  border-radius: 0 3px 3px 0;
-  background: var(--sys-color-accent);
-}
-
-/* The row's disclosure. Quieter than the tertiary label, because it says
-   "there is more here" on EVERY row and must not read as a control competing
-   with the one verb beside it — HIG's own list chevron is barely there. */
-.staff-run__open {
-  color: var(--sys-color-tertiary-label, var(--sys-color-secondary-label));
-  opacity: 0.55;
-}
-
 /* A sheet's head in a body spaced `loose`: the fold takes THAT gap with it
    (the DS default is the pages' `comfortable`). */
 .staff-sheet__headline {
@@ -873,13 +740,6 @@
     --ui-sheet-action-bar-clearance,
     var(--sys-space-spacious)
   );
-}
-
-/* From/To share the row evenly — a time field has a fixed intrinsic width
-   and would otherwise hug, leaving the pair floating at the leading edge. */
-.staff-block__field {
-  flex: 1 1 0;
-  min-inline-size: 0;
 }
 
 /* ── THE DAY'S HEALTH (OR-2) ────────────────────────────────────────────
