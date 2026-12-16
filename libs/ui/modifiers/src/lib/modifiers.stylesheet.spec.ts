@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 
 /*
  * modifiers.css, READ AS IT IS WRITTEN. jsdom applies no cascade layers and
@@ -175,5 +175,63 @@ describe('modifiers.css · a native button or link that is a surface (≙ .butto
     ).toBe(
       'padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: none;',
     );
+  });
+});
+
+describe('modifiers.css · a type role sets type only (≙ .font(_:), owner ruling R9)', () => {
+  const roles = rules(css).filter((rule) =>
+    rule.selector.startsWith('[data-font='),
+  );
+
+  it('finds the roles it is about', () => {
+    expect(roles.map((rule) => rule.selector)).toContain(
+      "[data-font='caption']",
+    );
+  });
+
+  it('leaves the foreground alone in every role, the caption included', () => {
+    // A caption that reads quiet says `uiForegroundStyle="secondary"`
+    // beside it; the role never paints.
+    for (const rule of roles) {
+      expect(rule.body).not.toMatch(/(^|[;\s])color\s*:/);
+    }
+    expect(block("[data-font='caption'] {")).toBe(
+      'font: var(--sys-font-caption); letter-spacing: var(--sys-tracking-caption);',
+    );
+  });
+});
+
+describe('the disabled cursor is the arrow (owner ruling R8)', () => {
+  it('is one recipe in modifiers.css, for all three forms disabled takes', () => {
+    expect(
+      block(
+        ":is(button, input, select, textarea, fieldset, optgroup, option):disabled, [aria-disabled='true'], [data-disabled] {",
+      ),
+    ).toBe('pointer-events: auto; cursor: default;');
+  });
+
+  /** Every stylesheet and component source the design system, the features
+   *  and the two apps hold (inline `styles:` included), specs left out. */
+  const SOURCE_ROOTS = [
+    'libs/ui',
+    'libs/features',
+    'apps/web/src',
+    'apps/showcase/src',
+  ];
+
+  it('is drawn by no sheet anywhere as «not allowed»: macOS keeps the arrow over a disabled control', () => {
+    const signs = SOURCE_ROOTS.flatMap((root) =>
+      // eslint-disable-next-line security/detect-non-literal-fs-filename -- the repository's own source trees, named by this spec.
+      readdirSync(resolve(ROOT, root), { recursive: true, encoding: 'utf8' })
+        .filter(
+          (path) =>
+            !path.split(/[\\/]/).includes('node_modules') &&
+            (path.endsWith('.css') ||
+              (path.endsWith('.ts') && !path.endsWith('.spec.ts'))),
+        )
+        .map((path) => join(root, path))
+        .filter((path) => /cursor\s*:\s*not-allowed/.test(sheet(path))),
+    );
+    expect(signs).toEqual([]);
   });
 });
