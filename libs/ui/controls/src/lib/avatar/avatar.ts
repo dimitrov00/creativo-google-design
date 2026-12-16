@@ -58,6 +58,12 @@ import {
  *   them: an opaque ground under the film and a ring of it round the disc.
  * - `--ui-avatar-glyph-size` sizes a glyph placeholder on the icon ladder
  *   in place of its 55% of the disc (a caller's emblem).
+ * - `--ui-avatar-monogram-font` is the monogram's type, a `font` shorthand
+ *   (≙ `.font(.system(size:weight:))` on the monogram's `Text`), for a disc
+ *   at a fit of its own whose letters the size's role overfills (the staff
+ *   day's 22px barber mark: `700 0.5625rem/1.35 var(--sys-font-family-text)`).
+ *   Unset, the monogram takes its size's role. The caller answers for the
+ *   contrast of the ink it pairs with it.
  *
  * `--ui-avatar-disc` is not a knob: it is the disc's resolved diameter,
  * published on the host for what lays faces out to read (the group's
@@ -77,6 +83,7 @@ import {
  * @uiCssVar --ui-avatar-ground The opaque ground under the disc's film, for a face laid over another face or a line (a group, an orbit); unset, the film is see-through.
  * @uiCssVar --ui-avatar-ring The disc's ring, as a box-shadow: a ring of the ground that cuts the face out of what it overlaps; unset, none.
  * @uiCssVar --ui-avatar-glyph-size The glyph placeholder's size, in place of 55% of the disc: a caller's emblem sets a step of the icon ladder (`var(--ui-icon-large)`).
+ * @uiCssVar --ui-avatar-monogram-font The monogram's type, a `font` shorthand (`700 0.5625rem/1.35 var(--sys-font-family-text)`), in place of its size's role: for a disc at a fit of its own whose letters the role overfills. Inherited; set on the avatar's own class.
  */
 @Component({
   selector: 'ui-avatar',
