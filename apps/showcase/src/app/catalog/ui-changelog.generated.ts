@@ -322,6 +322,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
+        "fix(ui): a choice menu's row value takes the room its row gives it",
+    },
+    {
+      date: '2026-12-16',
+      subject:
         "feat(ui): a choice menu draws its own trigger as a list row's value",
     },
     {
@@ -352,11 +357,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-01',
       subject:
         "feat(ui): the rich text editor takes Notion's look — a bare page, tools over the selection and a «/» menu of blocks (#167)",
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
     },
   ],
   'libs/ui/controls/src/lib/choice-tiles/choice-tiles.ts': [
@@ -1793,7 +1793,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject: 'feat(booking): the /book flow, end to end',
     },
   ],
-  'libs/ui/patterns/src/lib/disclosure-group/disclosure-group.ts': [],
+  'libs/ui/patterns/src/lib/disclosure-group/disclosure-group.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): ui-disclosure-group, a list row that folds its content beneath it',
+    },
+  ],
   'libs/ui/patterns/src/lib/empty-state/empty-state.ts': [
     {
       date: '2026-12-16',
@@ -1846,6 +1852,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
+        'feat(ui): a section footer part, and a section header title that wraps',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
@@ -1874,11 +1885,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-    {
-      date: '2026-12-02',
-      subject:
-        'fix(ui): cards lift without greying, and list rows press as one surface (#168)',
     },
   ],
   'libs/ui/patterns/src/lib/list-row/list-row.ts': [
@@ -2351,6 +2357,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
+        'feat(ui): a section footer part, and a section header title that wraps',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
@@ -2380,11 +2391,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-01',
       subject:
         "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
     },
   ],
   'libs/ui/patterns/src/lib/sheet-action-bar/sheet-action-bar.ts': [
