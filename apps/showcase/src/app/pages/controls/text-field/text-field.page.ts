@@ -24,11 +24,14 @@ import {
 import { ScPage } from '@showcase/shared/page';
 import { ScPractice } from '@showcase/shared/practice';
 import { ScSection } from '@showcase/shared/section';
+import { TEXT_FIELD_LOOKS } from '@creativo/ui/controls';
+import { ScContextTable } from '@showcase/shared/context-table';
 
 @Component({
   selector: 'cr-input-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScContextTable,
     ScAnatomy,
     ScDemo,
     ScFigure,
@@ -46,6 +49,9 @@ import { ScSection } from '@showcase/shared/section';
   styleUrl: './text-field.page.css',
 })
 export class TextFieldPage {
+  /** Its context table, as the element resolves with it. */
+  protected readonly contextLooks = TEXT_FIELD_LOOKS;
+
   /** The element's pieces, found on the live element by selector. */
   protected readonly anatomyParts: readonly ScAnatomyPart[] = [
     {

@@ -388,4 +388,18 @@
       <p scCaption>uiAnchor="pane"</p>
     </ui-stack>
   </sc-demo>
+
+  <sc-section scTitle="What it gives its content">
+    <ng-container scAbout>
+      Read from DI inside the two real bars: a page's and a sheet's action bar
+      both give the floating bar, and under it what every element takes there
+      from its own table.
+    </ng-container>
+    <sc-gives-table scLabel="A page's action bar gives">
+      <ui-page-action-bar><span scGivesProbe></span></ui-page-action-bar>
+    </sc-gives-table>
+    <sc-gives-table scLabel="A sheet's action bar gives">
+      <ui-sheet-action-bar><span scGivesProbe></span></ui-sheet-action-bar>
+    </sc-gives-table>
+  </sc-section>
 </sc-page>

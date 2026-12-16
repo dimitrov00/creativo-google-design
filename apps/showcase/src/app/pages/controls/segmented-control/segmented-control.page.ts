@@ -12,11 +12,18 @@ import { ScCaption } from '@showcase/shared/caption';
 import { ScPage } from '@showcase/shared/page';
 import { ScPractice } from '@showcase/shared/practice';
 import { ScSection } from '@showcase/shared/section';
+import {
+  SEGMENTED_CONTROL_LOOKS,
+  SEGMENTED_CONTROL_INSTEAD,
+} from '@creativo/ui/controls';
+import { ScContextTable } from '@showcase/shared/context-table';
+import { looksOrInstead } from '@showcase/catalog/context-looks';
 
 @Component({
   selector: 'cr-segmented-control-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScContextTable,
     ScCaption,
     ScAnatomy,
     ScDemo,
@@ -31,6 +38,12 @@ import { ScSection } from '@showcase/shared/section';
   styleUrl: './segmented-control.page.css',
 })
 export class SegmentedControlPage {
+  /** Its context table, as the element resolves with it. */
+  protected readonly contextLooks = looksOrInstead(
+    SEGMENTED_CONTROL_LOOKS,
+    SEGMENTED_CONTROL_INSTEAD,
+  );
+
   /** The element's pieces, found on the live element by selector. */
   protected readonly anatomyParts: readonly ScAnatomyPart[] = [
     {

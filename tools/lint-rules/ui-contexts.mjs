@@ -402,7 +402,12 @@ export function walkTemplate(nodes, frame, visit) {
                 placed: true,
                 outerPlaced: placed,
               };
-      const descend = visit(node, { standing, above: standsIn, ...inner, placed });
+      const descend = visit(node, {
+        standing,
+        above: standsIn,
+        ...inner,
+        placed,
+      });
       if (descend !== false) walkTemplate(node.children, inner, visit);
       continue;
     }

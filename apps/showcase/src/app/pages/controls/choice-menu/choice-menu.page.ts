@@ -26,6 +26,9 @@ import { type ScKey, ScKeys } from '@showcase/shared/keys';
 import { ScPage } from '@showcase/shared/page';
 import { ScPractice } from '@showcase/shared/practice';
 import { ScSection } from '@showcase/shared/section';
+import { CHOICE_MENU_LOOKS, CHOICE_MENU_INSTEAD } from '@creativo/ui/controls';
+import { ScContextTable } from '@showcase/shared/context-table';
+import { looksOrInstead } from '@showcase/catalog/context-looks';
 
 /** The label of the chosen option, for a trigger that prints its value. */
 function labelOf(options: readonly UiChoiceOption[], id: string): string {
@@ -68,6 +71,7 @@ const TEAM: readonly UiChoiceOption[] = [
   selector: 'cr-choice-menu-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScContextTable,
     ScCaption,
     ScDemo,
     ScKeys,
@@ -90,6 +94,12 @@ const TEAM: readonly UiChoiceOption[] = [
   styleUrl: './choice-menu.page.css',
 })
 export class ChoiceMenuPage {
+  /** Its context table, as the element resolves with it. */
+  protected readonly contextLooks = looksOrInstead(
+    CHOICE_MENU_LOOKS,
+    CHOICE_MENU_INSTEAD,
+  );
+
   /** The keys of `ui-menu`, which the choice menu composes. */
   protected readonly keys: readonly ScKey[] = [
     {

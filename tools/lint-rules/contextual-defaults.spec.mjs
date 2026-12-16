@@ -142,7 +142,7 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
     },
     // A bound backdrop may be either.
     {
-      code: '<span uiPassBadge uiBadge [uiBackdrop]="onMedia() ? \'media\' : \'surface\'">Злато</span>',
+      code: "<span uiPassBadge uiBadge [uiBackdrop]=\"onMedia() ? 'media' : 'surface'\">Злато</span>",
     },
     // A button, a chip and an avatar group give what they hold their size,
     // which this model cannot know: a face inside keeps the size it wrote.

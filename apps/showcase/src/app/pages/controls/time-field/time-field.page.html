@@ -201,4 +201,18 @@
       the pill takes the ring over.
     </ng-container>
   </sc-section>
+
+  <sc-section scTitle="In context">
+    <ng-container scAbout>
+      With no size written, a time field takes the size of the place it stands
+      in: its small trailing value in a row and a form, the regular field
+      elsewhere. A size written on it wins. It shares the unit field’s table
+      (<code>unit-field.context.ts</code>); the Contexts page draws it in every
+      place.
+    </ng-container>
+    <sc-context-table
+      [scLooks]="contextLooks"
+      scLabel="Time field in context"
+    />
+  </sc-section>
 </sc-page>

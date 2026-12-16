@@ -393,4 +393,18 @@
     </ng-container>
     <sc-keys [scKeys]="keys" scLabel="Choice menu keys" />
   </sc-section>
+
+  <sc-section scTitle="In context">
+    <ng-container scAbout>
+      With nothing written for its look, a choice menu’s trigger takes the look
+      of the place it stands in. In a menu its options are drawn inline with a
+      check, and a tab bar holds destinations only. The table is the picker’s
+      own (<code>choice-menu.context.ts</code>); the Contexts page draws it in
+      every place.
+    </ng-container>
+    <sc-context-table
+      [scLooks]="contextLooks"
+      scLabel="Choice menu in context"
+    />
+  </sc-section>
 </sc-page>

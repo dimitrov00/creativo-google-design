@@ -8,6 +8,7 @@ import { ModalSheetBareHeaderExample } from '@showcase/examples/controls/modal-s
 import { ModalSheetFullScreenExample } from '@showcase/examples/controls/modal-sheet/full-screen.example';
 import { ModalSheetACloseThatCompletesExample } from '@showcase/examples/controls/modal-sheet/a-close-that-completes.example';
 import { ModalSheetTheBarAndTheDockOnTheirOwnExample } from '@showcase/examples/controls/modal-sheet/the-bar-and-the-dock-on-their-own.example';
+import { ModalSheetWhatItGivesExample } from '@showcase/examples/controls/modal-sheet/what-it-gives.example';
 import type { ElementPageContent } from '../element-page';
 
 export const PAGE: ElementPageContent = {
@@ -97,6 +98,12 @@ export const PAGE: ElementPageContent = {
           'Both parts also stand outside the shell. `ui-sheet-header` watches its nearest scrolling ancestor: when the element marked `uiSheetLargeTitle` slides under the bar, the compact `[uiTitle]` lands with the bar’s fill and hairline. An owner that is not a `ui-sheet` declares `timeline-scope: --ui-sheet-headline` on its root for the scroll-linked version. `ui-sheet-action-bar` with `uiAnchor="scroll"` is the last child of the scrolling body and pins itself with `position: sticky`. Scroll the sample.',
       },
     ],
+    contexts: {
+      example: 'what-it-gives',
+      gives: true,
+      about:
+        'Read from DI inside a real sheet that stays closed: its body is plain content on the sheet’s surface, its section headers at the `standard` prominence, and its header’s slots stand in the top bar. Under each, what each element takes there from its own table.',
+    },
     keyboard: {
       about:
         'The sheet shares one behaviour with every sheet surface: the body scroll lock, the focus trap and the focus restore on close. Focus lands on the surface when the sheet opens, so no control wears a ring at every open, unless the content marks a field `data-sheet-autofocus`. Both keys stop at the sheet, so a sheet stacked on another closes alone.',
@@ -122,5 +129,6 @@ export const PAGE: ElementPageContent = {
     'a-close-that-completes': ModalSheetACloseThatCompletesExample,
     'the-bar-and-the-dock-on-their-own':
       ModalSheetTheBarAndTheDockOnTheirOwnExample,
+    'what-it-gives': ModalSheetWhatItGivesExample,
   },
 };

@@ -82,6 +82,12 @@ export type ScContextStage =
               >{{ tailOf(probe.stamps()) }}</code
             >
           </p>
+          @if (probe.knobs().length > 0) {
+            <p class="sc-context-cell__reading sc-context-cell__knobs">
+              <span class="sc-context-cell__label">knobs</span>
+              <code>{{ probe.knobs().join(' · ') }}</code>
+            </p>
+          }
         }
         <ng-content select="[scNote]" />
       </div>

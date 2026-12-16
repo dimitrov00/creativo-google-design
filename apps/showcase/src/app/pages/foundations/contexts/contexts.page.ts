@@ -10,12 +10,17 @@ import {
   UiAvatar,
   UiChoiceMenu,
   UiMediaCard,
+  UiSwitch,
   UiTab,
   UiTabBar,
   UiTextField,
 } from '@creativo/ui/controls';
 import { UiIcon, UiLabel } from '@creativo/ui/icons';
-import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
+import {
+  type UiButtonStyle,
+  UiButtonStyleDirective,
+  UiHeaderProminenceDirective,
+} from '@creativo/ui/environment';
 import { UiToolbar } from '@creativo/ui/layout';
 import {
   UiAlert,
@@ -35,9 +40,11 @@ import { placeOf } from '@showcase/catalog/catalog';
 import { SampleLanguage } from '@showcase/catalog/sample-language.service';
 import { ScCode } from '@showcase/shared/code';
 import { ScPage } from '@showcase/shared/page';
+import { ScScreenPhones } from '@showcase/shared/screen-phones';
 import { ScSection } from '@showcase/shared/section';
 import { ScContextCell } from './context-cell';
 import { ScContextProbe } from './context-probe';
+import { ScSampleTheme } from './sample-theme';
 import {
   SC_CONTEXT_ELEMENTS,
   ScContextSample,
@@ -105,11 +112,14 @@ const ALERT_ACTIONS: readonly UiAlertAction[] = [
     ScContextProbe,
     ScContextSample,
     ScPage,
+    ScSampleTheme,
+    ScScreenPhones,
     ScSection,
     UiAlert,
     UiAvatar,
     UiBadge,
     UiButton,
+    UiButtonStyleDirective,
     UiCard,
     UiChoiceMenu,
     UiForm,
@@ -126,6 +136,7 @@ const ALERT_ACTIONS: readonly UiAlertAction[] = [
     UiProgressView,
     UiSectionHeader,
     UiSheetHeader,
+    UiSwitch,
     UiTab,
     UiTabBar,
     UiTextField,
@@ -179,6 +190,20 @@ export class ContextsPage {
   }
 
   /** The menu of the matrix, and the one opened from a top bar. */
+  /** «Override»: an input written on each button, a modifier set around them. */
+  protected readonly writtenOn = signal(false);
+  protected readonly aroundOn = signal(false);
+  protected readonly written = computed<UiButtonStyle>(() =>
+    this.writtenOn() ? 'bordered' : 'automatic',
+  );
+  protected readonly overrideMenuOpen = signal(false);
+
+  /** «Sample theme»: whether the sample's looks and sheet reach the cells. */
+  protected readonly themeOn = signal(false);
+
+  /** «In the app»: the screens where the tables show most. */
+  protected readonly appScreens = ['visits', 'profile', 'book'] as const;
+
   protected readonly menuOpen = signal(false);
   protected readonly barMenuOpen = signal(false);
   protected readonly alertOpen = signal(false);

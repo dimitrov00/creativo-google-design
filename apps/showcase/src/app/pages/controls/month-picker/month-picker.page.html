@@ -333,6 +333,23 @@
     </sc-figures>
   </sc-demo>
 
+  <sc-section scTitle="In context">
+    <ng-container scAbout>
+      The capsule (<code>ui-date-pill</code>) takes the look of the place it
+      stands in: its small trailing value in a row and a form, the regular
+      capsule elsewhere; in a menu it is not drawn. The date row
+      (<code>ui-date-row</code>) is a row of a list or a form, so its table says
+      only where it is drawn and what to write where it is not. Both tables are
+      the elements’ own (<code>date-pill.context.ts</code>,
+      <code>date-row.context.ts</code>); the Contexts page draws them in every
+      place.
+    </ng-container>
+    <ui-stack uiSpacing="regular">
+      <sc-context-table [scLooks]="pillLooks" scLabel="Date pill in context" />
+      <sc-context-table [scLooks]="rowLooks" scLabel="Date row in context" />
+    </ui-stack>
+  </sc-section>
+
   <sc-section scTitle="Keyboard">
     <ng-container scAbout>
       A month is one stop in the tab order, and the arrows walk it. That is

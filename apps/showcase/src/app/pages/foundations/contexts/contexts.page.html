@@ -841,4 +841,204 @@
       </sc-context-cell>
     </div>
   </sc-section>
+  <sc-section scTitle="Override">
+    <ng-container scAbout>
+      A context sets a default, never a lock. The same four cells as above, with
+      two switches. «Written on each button» puts
+      <code>uiButtonStyle="bordered"</code> on every button: an input written on
+      the element wins in every place, the menu's surface included. «Set around
+      them» puts the modifier on the box that holds the cells (<code
+        >[uiButtonStyle]</code
+      >
+      ≙ <code>.buttonStyle(.bordered)</code>): it reaches the content, the bar
+      and the row, but a menu sets its own style for what it holds, so its
+      surface keeps the menu's look, as an alert and a tab bar keep theirs.
+    </ng-container>
+
+    <ui-list-group class="contexts__switches">
+      <ui-list-row>
+        Written on each button
+        <button
+          uiSwitch
+          uiTrailing
+          data-testid="contexts-override-written"
+          [(uiOn)]="writtenOn"
+          aria-label="Written on each button"
+        ></button>
+      </ui-list-row>
+      <ui-list-row>
+        Set around them
+        <button
+          uiSwitch
+          uiTrailing
+          data-testid="contexts-override-around"
+          [(uiOn)]="aroundOn"
+          aria-label="Set around them"
+        ></button>
+      </ui-list-row>
+    </ui-list-group>
+
+    <div
+      class="contexts__matrix"
+      data-testid="contexts-override"
+      [uiButtonStyle]="aroundOn() ? 'bordered' : 'automatic'"
+    >
+      <sc-context-cell scContext="content">
+        <button uiButton [uiButtonStyle]="written()" scContextProbe>
+          <ui-label uiIcon="action.add">Добави</ui-label>
+        </button>
+      </sc-context-cell>
+
+      <sc-context-cell
+        scContext="topBar"
+        scContainer="ui-toolbar"
+        scStage="top"
+      >
+        <ui-toolbar>
+          <button uiButton [uiButtonStyle]="written()" scContextProbe>
+            <ui-label uiIcon="action.add">Добави</ui-label>
+          </button>
+        </ui-toolbar>
+      </sc-context-cell>
+
+      <sc-context-cell
+        scContext="listRow"
+        scContainer="ui-list-row [uiTrailing]"
+        scStage="fill"
+      >
+        <ui-list-group>
+          <ui-list-row>
+            Брада
+            <button
+              uiButton
+              uiTrailing
+              [uiButtonStyle]="written()"
+              scContextProbe
+            >
+              <ui-label uiIcon="action.add">Добави</ui-label>
+            </button>
+          </ui-list-row>
+        </ui-list-group>
+      </sc-context-cell>
+
+      <sc-context-cell scContext="menu" scContainer="ui-menu">
+        <ui-menu
+          uiRole="dialog"
+          uiLabel="Действия"
+          [uiPresented]="overrideMenuOpen()"
+          (uiDismissed)="overrideMenuOpen.set(false)"
+        >
+          <button
+            uiButton
+            uiMenuTrigger
+            scContextProbe="trigger"
+            (click)="overrideMenuOpen.set(!overrideMenuOpen())"
+          >
+            Още
+          </button>
+          <button uiButton [uiButtonStyle]="written()" scContextProbe="surface">
+            <ui-label uiIcon="action.add">Добави</ui-label>
+          </button>
+        </ui-menu>
+      </sc-context-cell>
+    </div>
+  </sc-section>
+
+  <sc-section scTitle="Sample theme">
+    <ng-container scAbout>
+      A theme restyles a context from two places and nowhere else: its looks,
+      handed to <code>provideUiLooks</code> per element and per context, and its
+      context sheet, blocks keyed on each element's own
+      <code>data-ui-context</code> that turn the knobs the element documents.
+      This sample (<code>sample-theme.ts</code>, <code>sample-theme.css</code>)
+      makes the bars' buttons glass capsules and a row's accessory plain, in the
+      foreground ink. The markup of the cells does not change when the switch
+      does. Under each cell, «knobs» reads the element's computed style: what
+      the app's context sheet and the theme's set on it there.
+    </ng-container>
+
+    <ui-list-group class="contexts__switches">
+      <ui-list-row>
+        Sample theme
+        <button
+          uiSwitch
+          uiTrailing
+          data-testid="contexts-sample-theme"
+          [(uiOn)]="themeOn"
+          aria-label="Sample theme"
+        ></button>
+      </ui-list-row>
+    </ui-list-group>
+
+    <sc-sample-theme [scOn]="themeOn()">
+      <div class="contexts__matrix" data-testid="contexts-themed">
+        <sc-context-cell scContext="content">
+          <button uiButton scContextProbe>
+            <ui-label uiIcon="action.add">Добави</ui-label>
+          </button>
+        </sc-context-cell>
+
+        <sc-context-cell
+          scContext="topBar"
+          scContainer="ui-toolbar"
+          scStage="top"
+        >
+          <ui-toolbar>
+            <button uiButton scContextProbe>
+              <ui-label uiIcon="action.add">Добави</ui-label>
+            </button>
+          </ui-toolbar>
+        </sc-context-cell>
+
+        <sc-context-cell
+          scContext="bottomBar"
+          scContainer="ui-toolbar [uiPlacement=bottom]"
+          scStage="bottom"
+        >
+          <ui-toolbar uiPlacement="bottom">
+            <button uiButton scContextProbe>
+              <ui-label uiIcon="action.add">Добави</ui-label>
+            </button>
+          </ui-toolbar>
+        </sc-context-cell>
+
+        <sc-context-cell
+          scContext="listRow"
+          scContainer="ui-list-row [uiTrailing]"
+          scStage="fill"
+        >
+          <ui-list-group>
+            <ui-list-row scContextProbe="row">
+              Брада
+              <button uiButton uiTrailing scContextProbe="accessory">
+                <ui-label uiIcon="action.add">Добави</ui-label>
+              </button>
+            </ui-list-row>
+          </ui-list-group>
+        </sc-context-cell>
+
+        <sc-context-cell scContext="card" scContainer="ui-card" scStage="fill">
+          <ui-card uiPadding="none">
+            <ui-list-row scContextProbe="row">
+              Подстригване
+              <button uiButton uiTrailing scContextProbe="accessory">
+                Добави
+              </button>
+            </ui-list-row>
+          </ui-card>
+        </sc-context-cell>
+      </div>
+    </sc-sample-theme>
+  </sc-section>
+
+  <sc-section scTitle="In the app">
+    <ng-container scAbout>
+      The same tables at work in the product. Visits: a list group's rows and
+      their date tiles on the list's grey (a past visit's tile steps off it).
+      Profile: the account's list groups and what their rows hold. Book: the
+      booking flow, its rows and its floating action bar. Each phone runs the
+      app itself, so what it draws is what ships.
+    </ng-container>
+    <sc-screen-phones [scSlugs]="appScreens" />
+  </sc-section>
 </sc-page>

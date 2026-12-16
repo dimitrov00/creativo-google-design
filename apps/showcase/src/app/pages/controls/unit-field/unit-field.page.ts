@@ -16,6 +16,8 @@ import { type ScKey, ScKeys } from '@showcase/shared/keys';
 import { ScPage } from '@showcase/shared/page';
 import { ScPractice } from '@showcase/shared/practice';
 import { ScSection } from '@showcase/shared/section';
+import { VALUE_FIELD_LOOKS } from '@creativo/ui/controls';
+import { ScContextTable } from '@showcase/shared/context-table';
 
 /** The grain the «What the owner accepts» sample keeps its minutes on. */
 const SNAP_MINUTES = 5;
@@ -24,6 +26,7 @@ const SNAP_MINUTES = 5;
   selector: 'cr-unit-field-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScContextTable,
     ScAnatomy,
     ScCaption,
     ScDemo,
@@ -44,6 +47,9 @@ const SNAP_MINUTES = 5;
   styleUrl: './unit-field.page.css',
 })
 export class UnitFieldPage {
+  /** Its context table, as the element resolves with it. */
+  protected readonly contextLooks = VALUE_FIELD_LOOKS;
+
   /** The element's pieces, found on the live element by selector. */
   protected readonly anatomyParts: readonly ScAnatomyPart[] = [
     {

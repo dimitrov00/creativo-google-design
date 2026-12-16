@@ -19,6 +19,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
+        'feat(ui): the badge and the date tile read the grey they stand on',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'feat(ui): badges, avatars, progress and section headers take their context (#224)',
     },
     {
@@ -1608,6 +1613,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/patterns/src/lib/date-tile/date-tile.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): the badge and the date tile read the grey they stand on',
+    },
     {
       date: '2026-12-16',
       subject:

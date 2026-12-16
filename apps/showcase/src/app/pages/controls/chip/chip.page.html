@@ -105,4 +105,16 @@
       </p>
     </ui-stack>
   </sc-demo>
+
+  <sc-section scTitle="In context">
+    <ng-container scAbout>
+      With no size or tint written, a chip takes the look of the place it stands
+      in: regular with the ink fill when on, the small rung in a top or bottom
+      bar, and the accent wash in a floating bar (the bar’s filters). A face it
+      holds takes one rung under its size. An input written on it wins, then a
+      value set around it. The table is the chip’s own
+      (<code>chip.context.ts</code>).
+    </ng-container>
+    <sc-context-table [scLooks]="contextLooks" scLabel="Chip in context" />
+  </sc-section>
 </sc-page>

@@ -31,6 +31,13 @@ import { type ScKey, ScKeys } from '@showcase/shared/keys';
 import { ScPage } from '@showcase/shared/page';
 import { ScPractice } from '@showcase/shared/practice';
 import { ScSection } from '@showcase/shared/section';
+import {
+  DATE_PILL_INSTEAD,
+  DATE_PILL_LOOKS,
+  DATE_ROW_INSTEAD,
+} from '@creativo/ui/controls';
+import { ScContextTable } from '@showcase/shared/context-table';
+import { drawnWhere, looksOrInstead } from '@showcase/catalog/context-looks';
 
 interface BadgeSample {
   /** The state as a caption says it. */
@@ -55,6 +62,7 @@ const TODAY = october(6);
   selector: 'cr-month-picker-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScContextTable,
     ScAnatomy,
     ScCaption,
     ScDemo,
@@ -78,6 +86,13 @@ const TODAY = october(6);
   styleUrl: './month-picker.page.css',
 })
 export class MonthPickerPage {
+  /** The capsule's and the row's context tables, as each resolves with its own. */
+  protected readonly pillLooks = looksOrInstead(
+    DATE_PILL_LOOKS,
+    DATE_PILL_INSTEAD,
+  );
+  protected readonly rowLooks = drawnWhere(DATE_ROW_INSTEAD);
+
   /** The samples' language: the month names follow it. */
   protected readonly samples = inject(SampleLanguage);
   /** The element's pieces, found on the live element by selector. */

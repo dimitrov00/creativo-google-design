@@ -16,7 +16,11 @@
   departures listed under § 5.7. Phase 7 (rows and cards) is built as § 5.8
   says, with the departures listed under its table. Phase 8 (the guards)
   is built as § 6.2 says, with the departures listed under it: every phase
-  of § 6 is done.
+  of § 6 is done. The completion pass builds what the phases left (the
+  roles' own labels, the form's header and the list row's field, the media
+  slots, the size a control hands what it holds, the secondary surface read
+  by the badge and the date tile, and the showcase of § 7), with its
+  departures listed after § 7.3.
 - **Date:** 2026-12-15
 
 ## Summary
@@ -1454,6 +1458,78 @@ and asks for an owner decision to add one; the owner added `contexts`
 strip; the showcase's accessibility scan reads `/foundations/contexts`;
 the catalogue row and page icon are held by the specs that hold every
 page's.
+
+As built in the completion pass, where it departs from the plan:
+
+- **Roles draw themselves.** A `uiButton` with `uiRole="close"` or
+  `"confirm"` and nothing inside draws the role's standard label: its glyph,
+  named in the app's words (`provideUiWords`; the web app and the showcase's
+  frames hand over `shell.ui` from the translations). A caller's `ui-label`
+  with words and no glyph keeps its name and takes the role's glyph. The
+  modal sheet's close, the site menu, the gallery lightbox and the features'
+  done buttons adopt the roles.
+- **A form's section header is the list label**
+  (`SECTION_HEADER_LOOKS.form`, the row added to § 5.9's table).
+- **A text field in a list row is plain** (`TEXT_FIELD_LOOKS.listRow`, the
+  row added to § 5.4's table), as in a form row: the row draws the segment.
+  The hover cue that darkens a bordered field's frame skips a plain one,
+  which has no frame (`text-field.spec.ts`). The one product field in a row,
+  the visit editor's team note, loses its frame and its inset; no screen of
+  the Screens chapter shows it, so it was captured on its own.
+- **The media slots give `backdrop: media`** (`UI_MEDIA_SLOT_ENVIRONMENT` in
+  `media-slot.ts`): `[uiHeadlinePlate]`, `[uiPassBadge]` and
+  `[uiOccasionDetail]` provide it, so a badge there is the on-media plate
+  with nothing written. `creativo/contextual-defaults` reports, and its fix
+  deletes, a `uiBackdrop="media"` that a slot or a container already gives.
+  Four photo overlays keep theirs (the courses and hiring sections, the
+  landing hero, the gallery lightbox's close): they stand on a photograph no
+  container of the design system draws.
+- **A control's size reaches what it holds.** `uiButton`, `button[uiChip]`
+  and `ui-avatar-group` provide `controlSize` (a chip one rung under its
+  own: its face is smaller than its capsule), which is `containerValues`'s
+  `SET_AROUND` in the lint model. The glyph's size is a knob,
+  `--ui-icon-size`, that the button sets per size; the avatar reads
+  `--ui-avatar-fit` before its tier, the knob three feature sheets now set
+  on their own triggers. Eight ratchet entries go, and two more with the
+  badge and the date tile (below): the list is 109 design-system and 129
+  feature selectors (from 115 and 133).
+- **The badge and the date tile read `surfaceSecondary`** (§ 5.8's as-built
+  note). Visible: a past visit's tile in a list group's row is the surface
+  chip a muted card already gave it (visits, the analytics card), lighter
+  than the grey in light and darker in dark.
+- **The Contexts page, § 7.1.** «Override» and «Sample theme» are sections
+  of their own, each over its own matrix, with switches, not controls in the
+  page's bar. «Override» has two switches, because only one of them is
+  reset: an input written on the button wins in every place, the menu's
+  surface included; a modifier set around the cells reaches the content, the
+  bar and the row, and a menu sets its own style for its surface. Under
+  every cell, «knobs» reads the element's computed style (`--ui-button-*`,
+  `--ui-list-row-*`): a registered property prints its resolved value
+  (`radius: 9999px`, `ink: #121212`), another its token by name. The sample
+  sheet is held by the showcase's `sample-theme.spec.ts` (its blocks under
+  `[data-sample-theme]`, the element index's `@uiCssVar` names as each
+  element's knobs), not by `theme-contexts.spec.ts`, which holds the app's
+  sheet alone. «In the app» is `sc-screen-phones`: lazy phones of `visits`,
+  `profile` and `book`, each linking to its screen's page.
+- **«In context» on hand-written pages**, as the earlier phases did for the
+  badge, the avatar, the progress view, the section header and the list row,
+  ahead of their conversion: `sc-context-table` on the text, search, unit
+  and time fields, the switch, the chip, the segmented control, the choice
+  menu, and the date pill and date row (on the month picker's page). Where
+  an element is not drawn, the cell says what to write instead
+  (`looksOrInstead`, `drawnWhere`).
+- **«What it gives its content» is read at run time.** `sc-gives-table`
+  holds a hidden probe inside a real container, and sets a value of every
+  key around it: it prints the context and backdrop the container gives, the
+  keys it resets and those it sets, then each element's look there from its
+  own table. On hand-written pages: the toolbar (top and bottom), the card
+  (plain and muted), the notice, the alert, the list group and a row in it
+  (on the list row's page) and the two action bars. On generated pages, a
+  docs file names it with `contexts: { example,
+gives: true }`, for which the builder prints no table: the form, the tab
+  bar and the modal sheet (its body, and its header's slots in the top
+  bar). The menu's and the section header's pages keep their element
+  tables; the sheet header is the modal sheet's header.
 
 ## 8. Rulings
 

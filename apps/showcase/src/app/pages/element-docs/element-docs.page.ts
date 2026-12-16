@@ -77,18 +77,36 @@ export class ElementDocsPage {
    * «In context»: the strip, then the table `pnpm ui:docs` read from the
    * element's context file and the context sheet.
    */
-  protected readonly inContext =
-    this.docs.contexts === undefined || this.content.contexts === undefined
-      ? null
-      : {
-          about: this.docs.contexts.about,
-          component: this.componentOf(this.docs.contexts.example),
-          columns: this.content.contexts.columns,
-          rows: this.content.contexts.rows.map((row) => ({
-            name: row.context,
-            cells: row.cells.map((cell) => (cell === '' ? {} : { code: cell })),
-          })),
-        };
+  protected readonly inContext = this.inContextOf();
+
+  /**
+   * A container's section (`gives`) is «What it gives its content», and its
+   * strip draws the table itself, read at run time; an element's is «In
+   * context», with the table `pnpm ui:docs` printed under the strip.
+   */
+  private inContextOf() {
+    const docs = this.docs.contexts;
+    if (docs === undefined) return null;
+    const table = this.content.contexts;
+    if (docs.gives !== true && table === undefined) return null;
+    return {
+      title: docs.gives === true ? 'What it gives its content' : 'In context',
+      about: docs.about,
+      component: this.componentOf(docs.example),
+      table:
+        docs.gives === true || table === undefined
+          ? null
+          : {
+              columns: table.columns,
+              rows: table.rows.map((row) => ({
+                name: row.context,
+                cells: row.cells.map((cell) =>
+                  cell === '' ? {} : { code: cell },
+                ),
+              })),
+            },
+    };
+  }
 
   private componentOf(id: string) {
     return this.content.examples[id] ?? null;

@@ -152,4 +152,19 @@
       </sc-figure>
     </sc-figures>
   </sc-demo>
+
+  <sc-section scTitle="What it gives its content">
+    <ng-container scAbout>
+      Read from DI inside a real card: the card's context on its surface, a
+      muted card's on the secondary surface (the grey a neutral badge and a past
+      date tile step off), and under each what every element takes there from
+      its own table.
+    </ng-container>
+    <sc-gives-table scLabel="A card gives">
+      <ui-card><span scGivesProbe></span></ui-card>
+    </sc-gives-table>
+    <sc-gives-table scLabel="A muted card gives">
+      <ui-card uiTone="muted"><span scGivesProbe></span></ui-card>
+    </sc-gives-table>
+  </sc-section>
 </sc-page>

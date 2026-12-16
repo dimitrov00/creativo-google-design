@@ -675,6 +675,17 @@ describe('build-element-docs: «In context»', () => {
     ).toEqual([]);
   });
 
+  it('asks a container that prints what it gives for no context table: it has none', () => {
+    const page = withDocs({
+      contexts: {
+        example: 'usage',
+        about: 'What the form gives the fields, toggles and pickers in it.',
+        gives: true,
+      },
+    });
+    expect(validate(page)).toEqual([]);
+  });
+
   it('reads the one table a context file exports, and refuses a file that imports a value', () => {
     const source = `
       import type { UiContext } from '@creativo/ui/environment';

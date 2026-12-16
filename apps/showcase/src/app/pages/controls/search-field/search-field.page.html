@@ -174,4 +174,17 @@
       </ui-search-field>
     </div>
   </sc-demo>
+
+  <sc-section scTitle="In context">
+    <ng-container scAbout>
+      With no size written, a search field takes the size of the place it stands
+      in. A size written on it wins, and so does one set on a container around
+      it. The table is the field’s own (<code>search-field.context.ts</code>);
+      the Contexts page draws it in every place.
+    </ng-container>
+    <sc-context-table
+      [scLooks]="contextLooks"
+      scLabel="Search field in context"
+    />
+  </sc-section>
 </sc-page>

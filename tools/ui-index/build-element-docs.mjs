@@ -407,7 +407,7 @@ export function validate({
         `${file}: \`anatomy.parts\` is empty; a diagram names at least one piece`,
       );
     }
-    if (docs.contexts !== undefined) {
+    if (docs.contexts !== undefined && docs.contexts.gives !== true) {
       const table = contextTableFile(file, slug);
       if (!contextFiles.includes(table)) {
         problems.push(
@@ -591,7 +591,7 @@ export function describe(pages, elements, root = WORKSPACE_ROOT) {
         importFrom: `@showcase/examples/${library}/${slug}`,
         exampleIds: exampleIdsOf(docs),
         contexts:
-          docs.contexts === undefined
+          docs.contexts === undefined || docs.contexts.gives === true
             ? null
             : contextTableOf(root, file, slug, primary.file),
       };

@@ -55,17 +55,19 @@
     </div>
   </sc-demo>
   } @if (inContext; as context) {
-  <sc-section scTitle="In context">
+  <sc-section [scTitle]="context.title">
     <ng-container scAbout><sc-inline [scText]="context.about" /></ng-container>
     <ui-stack uiSpacing="regular">
       <div class="sc-example">
         <ng-container *ngComponentOutlet="context.component" />
       </div>
+      @if (context.table; as table) {
       <sc-reference-table
-        [scColumns]="context.columns"
-        [scRows]="context.rows"
+        [scColumns]="table.columns"
+        [scRows]="table.rows"
         [scLabel]="docs.title + ' in context'"
       />
+      }
     </ui-stack>
   </sc-section>
   } @if (docs.keyboard; as keyboard) {
