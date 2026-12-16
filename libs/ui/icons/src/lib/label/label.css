@@ -14,6 +14,24 @@
     min-inline-size: 0;
   }
 
+  /* `uiAlignment="firstTextBaseline"` (≙ a LabelStyle's
+     `HStack(alignment: .firstTextBaseline)`): the glyph sits on the title's
+     FIRST line, and a title that wraps hangs its later lines under itself
+     (a Form row's wrapped address keeps its pin up top). The glyph's box
+     has no baseline of its own, so its foot stands on the line's; then it
+     drops an eighth of its em, the seat a glyph takes in running text
+     (`ui-icon`'s inline `vertical-align: -0.125em`), so a glyph beside one
+     line sits where it would sit inside one. The label's own glyph and one
+     projected as `uiLabelIcon`; the title is untouched. */
+  .ui-label[data-alignment='firstTextBaseline'] {
+    align-items: first baseline;
+  }
+
+  .ui-label[data-alignment='firstTextBaseline']
+    > :is(.ui-label__glyph, .ui-label__standard-glyph, [uilabelicon]) {
+    translate: 0 0.125em;
+  }
+
   /* `titleOnly`: the glyph is not drawn. The label leaves its own (`uiIcon`,
      a role's standard glyph) out of its template; a glyph the caller
      projected in its slot is hidden here. (`iconOnly` hides the title with
