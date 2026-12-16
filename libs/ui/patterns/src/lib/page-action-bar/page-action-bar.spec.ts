@@ -62,6 +62,28 @@ describe('UiPageActionBar', () => {
     expect(css).not.toMatch(/data-button-style/);
   });
 
+  it('fades into the ground its ancestors say through `--ui-action-bar-scrim`, and never declares the knob itself', () => {
+    // A declaration on the bar would mask the surface a sheet publishes on
+    // its own surface: the fade would rise from the page background again.
+    const css = readFileSync(resolve(__dirname, 'page-action-bar.css'), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ');
+    expect(css).not.toMatch(/--ui-action-bar-scrim\s*:/);
+    const at = css.indexOf('.ui-page-action-bar::before {');
+    if (at < 0) throw new Error('page-action-bar.css has no ::before rule');
+    const scrim = css.slice(at, css.indexOf('}', at));
+    expect(scrim).toContain(
+      '--ui-page-action-bar-fade: var( --ui-action-bar-scrim, var(--sys-color-background) );',
+    );
+    expect(scrim).toContain(
+      'background: linear-gradient( to top, var(--ui-page-action-bar-fade) 0%,',
+    );
+    // Every stop of the ramp (0% and the seven mixes) reads the same
+    // ground; only the fade itself reads the knob.
+    expect(scrim.match(/var\(--ui-page-action-bar-fade\)/g)).toHaveLength(8);
+    expect(css.match(/--ui-action-bar-scrim/g)).toHaveLength(1);
+  });
+
   it('stays fully visible to assistive tech — pages never hide their bar', () => {
     expect(bar().getAttribute('aria-hidden')).toBeNull();
   });

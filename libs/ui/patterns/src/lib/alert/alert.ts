@@ -82,7 +82,9 @@ let sequence = 0;
  * Escape and a press on the scrim mean the `cancel` answer, reported as
  * `uiDismissed`; every answer reports through `uiPicked` with its id. The
  * consumer flips `uiPresented`; the alert owns nothing but its own surface
- * and its exit.
+ * and its exit. Its host is no box (`display: contents`, ≙ `.alert` is a
+ * modifier and takes no layout): it never adds a stack's gap where it is
+ * written.
  *
  * Its answers are the one button (`@creativo/ui/button` sits below
  * patterns) standing in the alert's context: the button's table draws an

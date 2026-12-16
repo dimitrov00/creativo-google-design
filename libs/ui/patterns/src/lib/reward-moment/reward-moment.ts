@@ -50,6 +50,7 @@ import { UiProgressDisc } from '../progress-disc/progress-disc';
   template: `
     <span class="ui-reward-moment__burst">
       <ui-confetti
+        class="ui-reward-moment__confetti"
         [uiCount]="uiConfettiCount()"
         [uiDelay]="uiConfettiDelay()"
       />

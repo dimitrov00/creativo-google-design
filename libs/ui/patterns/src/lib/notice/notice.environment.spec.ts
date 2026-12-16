@@ -39,8 +39,10 @@ describe('UiNotice — what its content stands in', () => {
         tint: 'neutral',
         controlSize: 'regular',
       });
-      // No context of its own, so nothing to stamp.
+      // No context of its own, so nothing to stamp as provided; where it
+      // stands is stamped, for a place to step its neutral fill.
       expect(element.hasAttribute('data-ui-provides')).toBe(false);
+      expect(element.getAttribute('data-ui-context')).toBe(context);
       expect(
         uiEnvironmentAt(
           matrix.fixture,

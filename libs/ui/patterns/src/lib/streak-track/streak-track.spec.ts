@@ -39,6 +39,7 @@ const RUN: readonly UiStreakPeriod[] = [
       [uiCount]="24"
       [uiCountUnit]="unit()"
       [uiCountWord]="word()"
+      [uiCountHidden]="countHidden()"
       uiCountLabel="в ритъм"
       uiLabel="24 посещения в ритъм, следващото до 26 октомври"
       uiProtectedIcon="loyalty.freeze"
@@ -54,6 +55,7 @@ class Host {
   readonly size = signal<UiStreakTrackControlSize>('regular');
   readonly unit = signal<string | null>('посещения');
   readonly word = signal<string | null>(null);
+  readonly countHidden = signal(false);
 }
 
 function render(setup?: (host: Host) => void) {
@@ -176,6 +178,27 @@ describe('UiStreakTrack', () => {
     ).toBe('24 посещения в ритъм, следващото до 26 октомври');
   });
 
+  it('leaves the count out when the caller prints it beside the track (≙ a Gauge without its currentValueLabel) — the drawing keeps its sentence', () => {
+    for (const size of ['regular', 'small'] as const) {
+      TestBed.resetTestingModule();
+      const { track, periods } = render((h) => {
+        h.size.set(size);
+        h.countHidden.set(true);
+      });
+      expect([size, track.querySelector('ui-metric')]).toEqual([size, null]);
+      expect(track.hasAttribute('data-count-hidden')).toBe(true);
+      const figure = track.querySelector('[role="img"]') as HTMLElement;
+      expect(figure.getAttribute('aria-label')).toBe(
+        '24 посещения в ритъм, следващото до 26 октомври',
+      );
+      expect(periods()).toHaveLength(RUN.length);
+    }
+    TestBed.resetTestingModule();
+    const { track } = render();
+    expect(track.hasAttribute('data-count-hidden')).toBe(false);
+    expect(track.querySelector('ui-metric')).not.toBeNull();
+  });
+
   it('marks every period by its kind, captions each at the regular size, and the open one with its date', () => {
     const { periods } = render();
     expect(periods().map((p) => p.dataset['mark'])).toEqual([
@@ -236,6 +259,33 @@ describe('UiStreakTrack', () => {
     fixture.detectChanges();
     expect(track.hasAttribute('data-frozen')).toBe(true);
     expect(glyphs()).toEqual([false, false, true, false, false, true]);
+  });
+
+  it('sizes the freeze glyph through the icon’s size knob, never a font-size that ties with the icon’s own', () => {
+    // `.ui-icon { font-size: var(--ui-icon-size, 1em) }` is (0,1,0) in the
+    // same layer: a `font-size` on `.ui-streak-track__glyph` beside it won
+    // or lost by the order Angular inserted the two sheets in, and a track
+    // drawn before any other icon fell back to 1em.
+    const flat = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ');
+    const body = (selector: string) => {
+      const at = flat.indexOf(`${selector} {`);
+      if (at < 0) throw new Error(`streak-track.css has no "${selector}" rule`);
+      return flat.slice(at + selector.length + 2, flat.indexOf('}', at));
+    };
+    expect(body('.ui-streak-track__glyph')).toBe(
+      ' --ui-icon-size: var(--ui-icon-small); ',
+    );
+    expect(
+      body(
+        ".ui-streak-track[data-control-size='small'] .ui-streak-track__glyph",
+      ),
+    ).toBe(' --ui-icon-size: calc(var(--ui-streak-mark) * 0.66); ');
+    for (const [, selector = '', declarations = ''] of flat.matchAll(
+      /([^{}]*)\{([^{}]*)\}/g,
+    )) {
+      if (selector.includes('__glyph'))
+        expect(declarations).not.toMatch(/(^|;)\s*font-size:/);
+    }
   });
 
   it('drops the captions at the small size', () => {

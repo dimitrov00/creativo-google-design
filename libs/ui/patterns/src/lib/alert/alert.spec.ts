@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -179,5 +181,15 @@ describe('UiAlert', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     expect(dialog()).toBeNull();
+  });
+});
+
+describe('alert.css', () => {
+  const css = readFileSync(resolve(__dirname, 'alert.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ');
+
+  it('takes no layout where it is written: the host is no box, so a stack adds no gap for it', () => {
+    expect(css).toContain('.ui-alert { display: contents; }');
   });
 });

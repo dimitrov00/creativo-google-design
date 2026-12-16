@@ -7,6 +7,7 @@ import {
 import {
   provideUiEnvironment,
   uiEnvironment,
+  type UiBackdrop,
   type UiEnvironmentSource,
 } from '@creativo/ui/environment';
 
@@ -31,6 +32,14 @@ export type UiCardPadding =
  * inside a sheet), where a `plain` card would be invisible in dark mode.
  */
 export type UiCardTone = 'plain' | 'accent' | 'muted' | 'elevated';
+
+/** What each tone paints behind the card's content (≙ `backgroundStyle`). */
+const CARD_BACKDROP: Readonly<Record<UiCardTone, UiBackdrop>> = {
+  plain: 'surface',
+  accent: 'surface',
+  muted: 'surfaceSecondary',
+  elevated: 'surfaceElevated',
+};
 
 /**
  * Elevated content surface — the base card pattern.
@@ -90,12 +99,13 @@ export class UiCard implements UiEnvironmentSource {
 
   /**
    * What the card gives its content (stamped as `data-ui-provides`): the
-   * card, on its own surface (the grey one when muted), raised (≙
-   * `backgroundProminence = .increased`) on the accent tint it paints.
+   * card, on its own surface (the grey one when muted, the lighter
+   * elevated one when elevated, ≙ the elevated background level), raised
+   * (≙ `backgroundProminence = .increased`) on the accent tint it paints.
    */
   readonly environment = uiEnvironment(() => ({
     context: 'card',
-    backdrop: this.uiTone() === 'muted' ? 'surfaceSecondary' : 'surface',
+    backdrop: CARD_BACKDROP[this.uiTone()],
     backgroundProminence: this.uiTone() === 'accent' ? 'increased' : 'standard',
   }));
 }

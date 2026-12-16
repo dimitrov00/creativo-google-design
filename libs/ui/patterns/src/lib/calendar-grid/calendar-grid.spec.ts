@@ -3,7 +3,11 @@ import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { UiCalendarGrid, type UiCalendarGridEdge } from './calendar-grid';
+import {
+  UiCalendarGrid,
+  type UiCalendarDayLayout,
+  type UiCalendarGridEdge,
+} from './calendar-grid';
 
 @Component({
   imports: [UiCalendarGrid],
@@ -69,6 +73,45 @@ describe('UiCalendarGrid — size', () => {
     fixture.componentInstance.size.set('large');
     fixture.detectChanges();
     expect(grid().getAttribute('data-size')).toBe('large');
+  });
+});
+
+@Component({
+  imports: [UiCalendarGrid],
+  template: `<ui-calendar-grid
+    data-testid="laid"
+    uiSize="large"
+    [uiDayLayout]="layout()"
+  >
+    <button uiDay type="button">1</button>
+  </ui-calendar-grid>`,
+})
+class LaidOutHostComponent {
+  layout = signal<UiCalendarDayLayout>('square');
+}
+
+describe('UiCalendarGrid — day layout', () => {
+  let fixture: ComponentFixture<LaidOutHostComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [LaidOutHostComponent],
+    }).compileComponents();
+    fixture = TestBed.createComponent(LaidOutHostComponent);
+  });
+
+  const grid = (): HTMLElement =>
+    fixture.nativeElement.querySelector('[data-testid="laid"]');
+
+  it('stamps nothing for the square day, the default', () => {
+    fixture.detectChanges();
+    expect(grid().hasAttribute('data-day-layout')).toBe(false);
+  });
+
+  it('stamps the tall day, a mark under the date, which the stylesheet keys the cell off', () => {
+    fixture.componentInstance.layout.set('tall');
+    fixture.detectChanges();
+    expect(grid().getAttribute('data-day-layout')).toBe('tall');
   });
 });
 
@@ -483,5 +526,39 @@ describe('calendar-grid.css · the day target', () => {
       'inset-inline-start: 0;',
     );
     expect(rule(`${DAY}:nth-child(7n)::before`)).toBe('inset-inline-end: 0;');
+  });
+});
+
+/*
+ * TALL DAYS, read from the stylesheet: every cell the same tall box, the
+ * date at its top and room for a mark beneath it (iOS Calendar's month).
+ */
+describe('calendar-grid.css · tall days', () => {
+  const css = readFileSync(resolve(__dirname, 'calendar-grid.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ');
+
+  const TALL =
+    ".ui-calendar-grid[data-day-layout='tall'] > button[uiday], .ui-calendar-grid[data-day-layout='tall'] > span[uiday]";
+  const LARGE =
+    ".ui-calendar-grid[data-size='large'] > button[uiday], .ui-calendar-grid[data-size='large'] > span[uiday]";
+
+  it('draws the date at the regular control size', () => {
+    expect(css).toContain(
+      ".ui-calendar-grid[data-day-layout='tall'] { --ui-date-badge-size: var(--control-size-regular); }",
+    );
+  });
+
+  it('gives every day the same tall cell, the date at its top', () => {
+    expect(css).toContain(
+      `${TALL} { aspect-ratio: auto; block-size: calc(var(--sys-space-unit) * 18); flex-direction: column; justify-content: flex-start; gap: calc(var(--sys-space-unit) / 2); }`,
+    );
+  });
+
+  it('comes after the size rules, which it ties in specificity', () => {
+    expect(css.indexOf(`${TALL} {`)).toBeGreaterThan(css.indexOf(`${LARGE} {`));
+    expect(
+      css.indexOf(".ui-calendar-grid[data-day-layout='tall'] {"),
+    ).toBeGreaterThan(css.indexOf(".ui-calendar-grid[data-size='large'] {"));
   });
 });

@@ -579,7 +579,7 @@ describe('UiMedal', () => {
 
     it('cuts the chip out of the ring by a ring of the ground', () => {
       const chip = ownRule('.ui-medal__level');
-      const ground = 'var(--ui-medal-stack-ring, var(--sys-color-surface))';
+      const ground = 'var(--ui-medal-stack-ring, var(--ui-medal-ground))';
       expect(declared(chip, 'background')).toBe(ground);
       expect(declared(chip, 'box-shadow')).toBe(
         `inset 0 0 0 var(--sys-stroke-mark) var(--sys-color-separator), 0 0 0 var(--sys-stroke-emphasis) ${ground}`,
@@ -752,38 +752,7 @@ describe('UiMedal', () => {
       }
     });
 
-    it('takes the tracks from a rail or a grid, through the list item that wraps it', () => {
-      // The wrapper (a component host, a div[role=listitem]) passes them on.
-      expect(
-        ownRule(':is(.ui-scroll-row, .ui-grid) > :has(> .ui-medal[data-tile])'),
-      ).toBe(
-        'display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0;',
-      );
-      // A rail becomes one band of the three tracks, its columns the share
-      // the row gives its items — one formula, published by scroll-row.css.
-      const rail =
-        '.ui-scroll-row:has(> .ui-medal[data-tile], > * > .ui-medal[data-tile])';
-      expect(ownRule(rail)).toBe(
-        'display: grid; grid-auto-flow: column; grid-template-rows: repeat(3, auto); row-gap: 0;',
-      );
-      const relative = rail.replace(
-        '.ui-scroll-row',
-        '.ui-scroll-row[data-relative]',
-      );
-      expect(ownRule(relative)).toBe(
-        'grid-auto-columns: var(--ui-scroll-row-item);',
-      );
-      expect(ownRule(`${relative} > *`)).toBe('inline-size: auto;');
-      const row = readFileSync(
-        resolve(
-          __dirname,
-          '../../../../layout/src/lib/scroll-row/scroll-row.css',
-        ),
-        'utf8',
-      ).replace(/\s+/g, ' ');
-      expect(row).toMatch(
-        /\.ui-scroll-row\[data-relative\] \{ --ui-scroll-row-item: calc\(/,
-      );
+    it('takes the tracks from the grid it stands in, and names no row, rail or wrapper of its caller', () => {
       // A grid lays each tile over three of its rows as it is: auto rows.
       const grid = readFileSync(
         resolve(__dirname, '../../../../layout/src/lib/grid/grid.css'),
@@ -792,6 +761,18 @@ describe('UiMedal', () => {
       expect(grid).toMatch(
         /\.ui-grid \{ display: grid;[^}]*grid-auto-rows: max-content;/,
       );
+      // A wrapper between the grid and the tile (a component host, a
+      // div[role=listitem]) is the caller's box: it hands the tracks down
+      // from its own sheet. The medal's sheet reaches no row, rail or
+      // wrapper round it (SwiftUI's Grid shares row heights itself; a
+      // ScrollView never re-lays what it holds).
+      for (const sheet of [flat, flatten(css)]) {
+        expect(sheet).not.toMatch(
+          /\.ui-(scroll-row|grid|card|sheet-headline)\b/,
+        );
+        expect(sheet).not.toMatch(/:has\(> \.ui-medal(?![\w-])/);
+        expect(sheet).not.toContain('data-medal-row');
+      }
     });
 
     it('keeps the parts in order: the marker’s band, the ring, the title, the caption', () => {
@@ -892,14 +873,12 @@ describe('UiMedal', () => {
       expect(ownRule('.ui-medal__marker:empty')).toBe('display: none;');
     });
 
-    it('sets the ring under the band: its own marker’s, or the one its row keeps', () => {
+    it('sets the ring under its own marker’s band, and on the foot of its track', () => {
       const figure = ownRule('.ui-medal__figure');
       // On the foot of its track: beside a marked neighbour a ring stands
       // on the same line.
       expect(declared(figure, 'align-self')).toBe('end');
-      expect(declared(figure, 'margin-block-start')).toBe(
-        'var(--ui-medal-marker-room, 0px)',
-      );
+      expect(figure).not.toContain('margin-block-start');
       const marked =
         '.ui-medal:has(> .ui-medal__marker:not(:empty)) > .ui-medal__figure';
       expect(ownRule(marked)).toBe(
@@ -910,72 +889,35 @@ describe('UiMedal', () => {
       host.isNew.set(false);
       fixture.detectChanges();
       expect(part('figure')?.matches(marked)).toBe(false);
-      // The medal itself pads nothing for it any more.
-      expect(ownRule('.ui-medal')).not.toContain('--ui-medal-marker-room');
-      expect(ownRule('button.ui-medal')).not.toContain(
-        '--ui-medal-marker-room',
-      );
     });
 
     it('keeps no count slot in the stylesheet', () => {
       expect(css).not.toContain('ui-medal__count');
     });
 
-    it('reserves the band itself for a row that carries a marker — a rail, a grid, or a row marked data-medal-row', () => {
-      // Wave D r3: the `:has()` was copied into two feature files, each
-      // naming the DS-internal `.ui-medal__marker`. The DS writes it once.
-      expect(
-        ownRule(
-          ':where(:is(.ui-scroll-row, .ui-grid, [data-medal-row]):has(.ui-medal__marker:not(:empty)))',
-        ),
-      ).toBe('--ui-medal-marker-room: var(--ui-medal-marker-clearance);');
+    it('keeps the band its own: no row reserves it for the medals beside it', () => {
       // The badge's box (22.3) and the tight step under it: 24 + 4.
       expect(ownRule(':root')).toBe(
         '--ui-medal-marker-clearance: calc(var(--sys-space-comfortable) + var(--sys-space-tight));',
       );
-      // What the rule keys on: a row holding a projected marker, not one
-      // whose markers are all empty.
-      const { fixture, host, medal } = render();
-      const row = document.createElement('div');
-      row.setAttribute('data-medal-row', '');
-      medal.replaceWith(row);
-      row.append(medal);
-      const reserves =
-        ':is(.ui-scroll-row, .ui-grid, [data-medal-row]):has(.ui-medal__marker:not(:empty))';
-      expect(row.matches(reserves)).toBe(true);
-      host.isNew.set(false);
-      fixture.detectChanges();
-      expect(row.matches(reserves)).toBe(false);
+      // SwiftUI has no row that keeps room for a child's decoration: a row
+      // of bare medals stands them on one foot (≙ HStack(alignment:
+      // .bottom)), a grid's tiles share the ring's track. Nothing sets or
+      // reads a room a row keeps.
+      expect(css).not.toContain('--ui-medal-marker-room');
+      expect(css).not.toContain('data-medal-row');
     });
 
-    it('pays for a marker in ITS row only: in a grid or a rail the row’s tiles share the ring’s track', () => {
+    it('pays for a marker in ITS row only: a grid row’s tiles share the ring’s track', () => {
       // Reserved over the whole grid, three rows of medals carried 56 pt of
       // air for one «Ново». The marked tile makes the shared track taller
-      // and its neighbours stand on the track's foot, so the grid-wide room
-      // is switched off for tiles.
-      const perRow =
-        ':is(.ui-scroll-row, .ui-grid) > .ui-medal[data-tile], :is(.ui-scroll-row, .ui-grid) > * > .ui-medal[data-tile]';
-      expect(ownRule(perRow)).toBe('--ui-medal-marker-room: 0px;');
-      // After the rule that reserves, and more specific than its zero.
-      expect(flat.indexOf(`${perRow} {`)).toBeGreaterThan(
-        flat.indexOf(
-          '--ui-medal-marker-room: var(--ui-medal-marker-clearance)',
-        ),
+      // (its own band over its ring) and its neighbours stand on the
+      // track's foot: one top line, in that row and no other.
+      expect(ownRule('.ui-medal[data-tile]')).toBe(
+        'grid-row: span 3; grid-template-rows: subgrid;',
       );
-      const { medal, fixture, host } = render();
-      const grid = document.createElement('div');
-      grid.className = 'ui-grid';
-      const item = document.createElement('div');
-      medal.replaceWith(grid);
-      item.append(medal);
-      grid.append(item);
-      expect(medal.matches(perRow)).toBe(true);
-      // The medal alone in a grid still takes the row's room: it shares no
-      // track with its neighbours.
-      host.title.set(null);
-      host.caption.set(null);
-      fixture.detectChanges();
-      expect(medal.matches(perRow)).toBe(false);
+      expect(declared(ownRule('.ui-medal__figure'), 'align-self')).toBe('end');
+      expect(declared(ownRule('.ui-medal__marker'), 'grid-area')).toBe('1 / 1');
     });
   });
 
@@ -1002,7 +944,7 @@ describe('UiMedal', () => {
       expect(stack).toContain('isolation: isolate;');
       // The ground under the front ring is the ring's own box, and the cut
       // round it: its track is translucent, it needs the ground.
-      const ground = 'var(--ui-medal-stack-ring, var(--sys-color-surface))';
+      const ground = 'var(--ui-medal-stack-ring, var(--ui-medal-ground))';
       const plate = ownRule('.ui-medal[data-stacked] .ui-medal__ring');
       expect(declared(plate, 'background')).toBe(ground);
       expect(declared(plate, 'box-shadow')).toBe(
@@ -1053,7 +995,7 @@ describe('UiMedal', () => {
           css,
         )?.[1] ?? '';
       expect(front.replace(/\s+/g, ' ')).toContain(
-        'background: linear-gradient(var(--sys-color-fill), var(--sys-color-fill)) var(--ui-medal-stack-ring, var(--sys-color-surface));',
+        'background: linear-gradient(var(--sys-color-fill), var(--sys-color-fill)) var(--ui-medal-stack-ring, var(--ui-medal-ground));',
       );
     });
 
@@ -1076,15 +1018,33 @@ describe('UiMedal', () => {
   });
 
   describe('the ground', () => {
-    it('names the elevated card’s and the stage’s colour itself, where a consumer can still say otherwise', () => {
-      // Zero specificity, and set on the ground, not on the medal: a
-      // consumer's own value, there or nearer the medal, wins.
-      expect(
-        ownRule(
-          ":where(.ui-card[data-tone='elevated'], .ui-sheet-headline[data-media-stage])",
-        ),
-      ).toBe('--ui-medal-stack-ring: var(--sys-color-surface-elevated);');
+    it('takes its ground from where it stands — the elevated card says so through the environment — and a consumer can still say otherwise', () => {
+      // The surface where nothing says otherwise…
+      expect(declared(ownRule('.ui-medal'), '--ui-medal-ground')).toBe(
+        'var(--sys-color-surface)',
+      );
+      // …the elevated surface where the environment says the medal stands
+      // on it (≙ the backgroundStyle a container sets for its content)…
+      expect(ownRule(".ui-medal[data-backdrop='surfaceElevated']")).toBe(
+        '--ui-medal-ground: var(--sys-color-surface-elevated);',
+      );
+      // …read under the consumer's ring, which the medal never sets: a
+      // value on any ancestor (a headline's stage) wins.
       expect(flat).not.toMatch(/\.ui-medal[^{]*\{[^}]*--ui-medal-stack-ring:/);
+      expect(flat).toContain(
+        'var(--ui-medal-stack-ring, var(--ui-medal-ground))',
+      );
+      // No rule reaches up the page for the card or the stage.
+      expect(flat).not.toMatch(/\.ui-card|\.ui-sheet-headline/);
+    });
+
+    it('stamps what is behind it: the elevated surface on an elevated card, the surface on a plain one', () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const elevated = renderOn((h) => h.tone.set('elevated'));
+      expect(elevated.getAttribute('data-backdrop')).toBe('surfaceElevated');
+      TestBed.resetTestingModule();
+      const plain = renderOn((h) => h.tone.set('plain'));
+      expect(plain.getAttribute('data-backdrop')).toBe('surface');
     });
 
     it('stands quietly on an elevated card, a plain one and the sheet', () => {
@@ -1239,12 +1199,16 @@ describe('UiMedal', () => {
     });
 
     it('puts the emblem on the icon ladder — 24 in the large disc, 20 in the regular — and sizes the monogram by the disc', () => {
-      expect(css).toMatch(
-        /\.ui-medal__glyph\s*\{\s*font-size: var\(--ui-icon-large\);/,
+      // Through the icon's own size knob: a `font-size` on the part ties
+      // with the icon's `.ui-icon { font-size: var(--ui-icon-size, 1em) }`,
+      // and whichever sheet Angular inserted last won.
+      expect(ownRule('.ui-medal__glyph')).toBe(
+        '--ui-icon-size: var(--ui-icon-large);',
       );
-      expect(css).toMatch(
-        /\.ui-medal\[data-control-size='regular'\] \.ui-medal__glyph\s*\{\s*font-size: var\(--ui-icon-medium\);/,
-      );
+      expect(
+        ownRule(".ui-medal[data-control-size='regular'] .ui-medal__glyph"),
+      ).toBe('--ui-icon-size: var(--ui-icon-medium);');
+      expect(css).not.toMatch(/\.ui-medal__glyph[^{]*\{[^}]*font-size/);
       expect(css).toMatch(
         /\.ui-medal__monogram\s*\{\s*font-size: calc\(var\(--ui-medal-disc\) \* 0\.5\);/,
       );
@@ -1280,7 +1244,7 @@ describe('UiMedal', () => {
         ".ui-medal[data-control-size='extraLarge'] .ui-medal__glyph",
       );
       expect(hero).toBe(
-        'font-size: calc(var(--control-size-extraLarge) * 0.5);',
+        '--ui-icon-size: calc(var(--control-size-extraLarge) * 0.5);',
       );
       // The monogram's share, so an emblem and a letter are one size there.
       expect(tokenPoints('--control-size-extraLarge') * 0.5).toBe(56);

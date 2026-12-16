@@ -9,36 +9,6 @@
     );
   }
 
-  /* THE ROW RESERVES IT (2026-09-28): while any medal of a row carries a
-     marker, every medal in it, marked or not, holds the band at its top,
-     so the rings keep one top line. The DS writes this `:has()` once, for
-     the rows it owns — a rail (`ui-scroll-row`) and a grid (`ui-grid`) —
-     and for any other row that says it is one (`data-medal-row`, e.g. a
-     row of three medals alone); no consumer copies it, nor names a medal
-     part. Zero specificity: a host that needs otherwise overrides it.
-     TILES in a rail or a grid need none of it (see ONE ROW, SHARED
-     TRACKS): the track they share makes the room, in the marker's own row
-     and in no other. */
-  :where(
-    :is(.ui-scroll-row, .ui-grid, [data-medal-row]):has(
-      .ui-medal__marker:not(:empty)
-    )
-  ) {
-    --ui-medal-marker-room: var(--ui-medal-marker-clearance);
-  }
-
-  /* THE GROUND (revision 3). The rim chip and the stack are cut out of
-     what is behind them by a ring of the ground's own colour,
-     `--ui-medal-stack-ring`: the surface where nothing says otherwise. An
-     elevated card and a headline's stage are a LIGHTER surface in dark, and
-     the medals of revision 3 stand on them, so the DS names their colour
-     once, here; any other ground is its consumer's to name. Zero
-     specificity, and set on the ground, not on the medal: whatever a
-     consumer sets, there or nearer the medal, wins. */
-  :where(.ui-card[data-tone='elevated'], .ui-sheet-headline[data-media-stage]) {
-    --ui-medal-stack-ring: var(--sys-color-surface-elevated);
-  }
-
   /* THE MEDAL — three tracks, all centred on the ring: the ring with its
      disc (and the marker's band over it), the title, the caption. The
      tracks touch: the room between them is each part's own.
@@ -50,6 +20,12 @@
     --ui-medal-disc: var(--control-size-large);
     --ui-medal-rim: calc(var(--sys-space-unit) * 1.5);
     --ui-medal-chip: calc(var(--sys-space-unit) * 4.5);
+    /* THE GROUND (revision 3). The rim chip and the stack are cut out of
+       what is behind them by a ring of the ground's own colour: the
+       surface where nothing says otherwise. `--ui-medal-stack-ring`,
+       inherited, names another ground (a headline's stage says its own);
+       the medal never sets it, so a value on any ancestor wins. */
+    --ui-medal-ground: var(--sys-color-surface);
 
     display: inline-grid;
     grid-template-columns: minmax(0, 1fr);
@@ -77,6 +53,14 @@
     --ui-medal-chip: calc(var(--sys-space-unit) * 7);
   }
 
+  /* …and where it stands on an elevated card, the LIGHTER surface in dark:
+     what is behind it is the environment's to say (`data-backdrop`, the
+     card's `surfaceElevated`, ≙ the elevated background level), never a
+     selector reaching up the page. */
+  .ui-medal[data-backdrop='surfaceElevated'] {
+    --ui-medal-ground: var(--sys-color-surface-elevated);
+  }
+
   /* THE BUTTON FORM — a plain tile carrying the state layer and the ring
      of the one hover/press grammar, round the whole tile: a compact step
      over the ring and under the words, a tight one beside the ring. The
@@ -99,8 +83,9 @@
 
   /* A button with no words holds the chip inside its own box, won or not:
      the state layer never cuts a numeral, and a row of bare buttons is one
-     height whatever each has won. Even above and under, so the ring stays
-     in the middle of what lights up. */
+     height whatever each has won (a marker adds its band to its own button
+     only). Even above and under, so the ring stays in the middle of what
+     lights up. */
   button.ui-medal:not([data-tile]) {
     padding-block: calc(var(--ui-medal-chip) / 2 + var(--sys-space-tight));
   }
@@ -109,12 +94,11 @@
      cell: the ring is drawn first and the disc over it, so nothing of the
      disc is ever under the stroke and the gap between them is the real
      ground. The chip hangs on this box. It stands on the FOOT of its
-     track, under the band of a marker: its own, or the one its row keeps
-     (see THE MARKER). */
+     track, under the band of its own marker if it carries one (see THE
+     MARKER). */
   .ui-medal__figure {
     grid-area: 1 / 1;
     align-self: end;
-    margin-block-start: var(--ui-medal-marker-room, 0px);
     display: grid;
     grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     place-items: center;
@@ -178,20 +162,23 @@
 
   /* The emblem sits on the icon ladder (16 · 20 · 24), never a fraction of
      the disc: 20 in the 44 disc, 24 in the 52 one — the rungs the button
-     glyph tiers use at those sizes. */
+     glyph tiers use at those sizes. Said through the icon's own size knob,
+     never as a `font-size` beside the icon's: the two tie, and the sheet
+     Angular inserted last won (a medal drawn before any other icon fell
+     back to 1em of the disc's font). */
   .ui-medal__glyph {
-    font-size: var(--ui-icon-large);
+    --ui-icon-size: var(--ui-icon-large);
   }
 
   .ui-medal[data-control-size='regular'] .ui-medal__glyph {
-    font-size: var(--ui-icon-medium);
+    --ui-icon-size: var(--ui-icon-medium);
   }
 
   /* …but the PORTRAIT rung is past the ladder's top: a 24 glyph is a speck
      on a 112 disc. There the emblem is drawn at the disc's scale, the
      monogram's — 56, the face of a page. */
   .ui-medal[data-control-size='extraLarge'] .ui-medal__glyph {
-    font-size: calc(var(--control-size-extraLarge) * 0.5);
+    --ui-icon-size: calc(var(--control-size-extraLarge) * 0.5);
   }
 
   /* A monogram is TYPE, not a glyph: it is sized by the disc — half of it,
@@ -257,16 +244,16 @@
   .ui-medal[data-stacked] .ui-medal__ring {
     border-radius: var(--control-radius-capsule);
     corner-shape: round;
-    background: var(--ui-medal-stack-ring, var(--sys-color-surface));
+    background: var(--ui-medal-stack-ring, var(--ui-medal-ground));
     box-shadow: 0 0 0 var(--sys-stroke-emphasis)
-      var(--ui-medal-stack-ring, var(--sys-color-surface));
+      var(--ui-medal-stack-ring, var(--ui-medal-ground));
   }
 
   /* The fill is translucent, so short of earned the front disc lays it on
      the ground's colour: the disc behind takes that fill whole. */
   .ui-medal[data-stacked]:not([data-state='earned']) .ui-medal__disc {
     background: linear-gradient(var(--sys-color-fill), var(--sys-color-fill))
-      var(--ui-medal-stack-ring, var(--sys-color-surface));
+      var(--ui-medal-stack-ring, var(--ui-medal-ground));
   }
 
   .ui-medal[data-stacked] .ui-medal__disc::before {
@@ -316,11 +303,11 @@
     padding: 0 var(--sys-space-tight);
     border-radius: var(--control-radius-capsule);
     corner-shape: round;
-    background: var(--ui-medal-stack-ring, var(--sys-color-surface));
+    background: var(--ui-medal-stack-ring, var(--ui-medal-ground));
     box-shadow:
       inset 0 0 0 var(--sys-stroke-mark) var(--sys-color-separator),
       0 0 0 var(--sys-stroke-emphasis)
-        var(--ui-medal-stack-ring, var(--sys-color-surface));
+        var(--ui-medal-stack-ring, var(--ui-medal-ground));
     color: var(--sys-color-foreground);
     font: var(--sys-font-caption);
     font-weight: 600;
@@ -348,10 +335,12 @@
 
      THE BAND (the clearance contract above) is the head of the ring's own
      track: in flow, inside the medal's box, so a tile's state layer and
-     focus ring take the marker in and a rail (which clips what overflows
-     it) never cuts it. A medal that carries a marker sets its ring under
-     the band; one that carries none sets it under the band its row keeps,
-     if it keeps one. */
+     focus ring take the marker in and a scroller (which clips what
+     overflows it) never cuts it. The band is the marked medal's own: it
+     sets its ring under it. A row of bare medals stands them on one foot
+     (a horizontal stack aligned to its end, ≙ `HStack(alignment:
+     .bottom)`), so the rings keep one line; a grid's tiles share the
+     ring's track (see ONE ROW, SHARED TRACKS). */
   .ui-medal__marker {
     grid-area: 1 / 1;
     align-self: start;
@@ -446,8 +435,8 @@
   /* ONE ROW, SHARED TRACKS (2026-09-28) — a row of tiles aligns per ROW,
      not per tile. Each title held two lines of its own, so a row where
      none wraps («21.08», «14.07», «Години с нас») showed a blank line in
-     every tile. In a rail or a grid a tile takes its three tracks — ring,
-     title, caption — from the row (`subgrid`), so every track is as tall
+     every tile. In a grid a tile takes its three tracks — ring, title,
+     caption — from the row (`subgrid`), so every track is as tall
      as the row's tallest: a row where one title wraps sets every caption
      under it, a row where none does sets them straight under their
      titles, and a two-line caption never pushes its neighbours' words
@@ -460,53 +449,17 @@
      with «Ново» in it is the only one that makes room for it. The marked
      tile makes its ring's track taller by the band, and its neighbours in
      that row stand their rings on the track's foot: one top line, no
-     reservation. So the grid-wide room is switched off for tiles.
-     (Reserved over every row, three rows of medals carried 56 pt of air
-     for one marker.) */
+     reservation. (Reserved over every row, three rows of medals carried
+     56 pt of air for one marker.)
+
+     A grid of tiles (`ui-grid`) lays each one over three of its rows as it
+     is. A wrapper between the grid and the tile (a component host, a
+     `div[role=listitem]`) is its caller's box, so the caller hands the
+     tracks down from its own sheet: `grid-row: span 3;
+     grid-template-rows: subgrid`, as a record card's host does. */
   .ui-medal[data-tile] {
     grid-row: span 3;
     grid-template-rows: subgrid;
-  }
-
-  :is(.ui-scroll-row, .ui-grid) > .ui-medal[data-tile],
-  :is(.ui-scroll-row, .ui-grid) > * > .ui-medal[data-tile] {
-    --ui-medal-marker-room: 0px;
-  }
-
-  /* The rows hand the tracks down. A tile wrapped in a list item (a
-     component host, a `div[role=listitem]`) passes them on: the wrapper
-     spans the three tracks and subgrids them too. */
-  :is(.ui-scroll-row, .ui-grid) > :has(> .ui-medal[data-tile]) {
-    display: grid;
-    grid-row: span 3;
-    grid-template-rows: subgrid;
-    row-gap: 0;
-  }
-
-  /* A grid of tiles (`ui-grid`) lays each one over three of its rows as it
-     is. A rail (`ui-scroll-row`, a flex row) of tiles becomes ONE band of
-     the three tracks, its columns the width the row gives its items
-     (`--ui-scroll-row-item`, scroll-row.css), so the peek is unchanged. */
-  .ui-scroll-row:has(> .ui-medal[data-tile], > * > .ui-medal[data-tile]) {
-    display: grid;
-    grid-auto-flow: column;
-    grid-template-rows: repeat(3, auto);
-    row-gap: 0;
-  }
-
-  .ui-scroll-row[data-relative]:has(
-      > .ui-medal[data-tile],
-      > * > .ui-medal[data-tile]
-    ) {
-    grid-auto-columns: var(--ui-scroll-row-item);
-  }
-
-  .ui-scroll-row[data-relative]:has(
-      > .ui-medal[data-tile],
-      > * > .ui-medal[data-tile]
-    )
-    > * {
-    inline-size: auto;
   }
 
   /* M16 — a live change to earned cross-fades the disc to its fill, as the

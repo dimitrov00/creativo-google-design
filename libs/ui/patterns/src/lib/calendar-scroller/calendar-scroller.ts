@@ -66,6 +66,14 @@ import {
  *   date range
  * @uiNotThis One month on its own is `ui-month-picker`; the cells of each month
  *   go in a `ui-calendar-grid`.
+ * @uiCssVar --ui-calendar-scroller-ceiling The height of the chrome floating
+ *   over the box, added to each month's scroll margin so «jump to today»
+ *   lands the month's label clear of it. Inherited; none where unset.
+ * @uiCssVar --ui-calendar-scroller-floor The room after the last month, so
+ *   its last week scrolls clear of a docked bar. Inherited; the spacious
+ *   step where unset.
+ * @uiCssVar --ui-calendar-scroller-month-gap The gap between months, for
+ *   cells larger than the default. Inherited; the loose step where unset.
  */
 @Component({
   selector: 'ui-calendar-scroller',

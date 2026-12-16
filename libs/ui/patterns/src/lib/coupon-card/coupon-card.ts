@@ -49,8 +49,9 @@ import { UiOccasionBand } from './occasion-band';
  *
  * THE CALL is dress, projected: every ticket that offers something wears
  * the SAME pill in `[uiCouponAction]`, a decorative
- * `span[uiButton uiButtonStyle="borderedProminent" uiControlSize="small"]`
- * (the house form for button chrome inside a larger tappable surface). The
+ * `span[uiButton uiControlSize="small"]` (the house form for button chrome
+ * inside a larger tappable surface; it draws `borderedProminent` there, as
+ * content resolves it, so the style is not restated). The
  * ticket is the control; the pill is what it wears, and its word is part
  * of the ticket's name, so it is never hidden from a reader. A ticket that
  * offers nothing where it stands (a voucher, a ticket in the wallet)

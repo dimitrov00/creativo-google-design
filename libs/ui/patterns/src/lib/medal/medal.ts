@@ -79,10 +79,11 @@ const clamp01 = (value: number): number =>
  * medal stands on a white or elevated card, on the sheet's surface or on
  * the stage's spotlight, never on a muted card nor inside a list group
  * (development warns). The chip's cut-out and the stack's are painted in
- * the ground's colour, `--ui-medal-stack-ring`: the surface, or the
- * elevated surface inside an elevated card and on a headline's stage
- * (the stylesheet says so itself); any other ground is the consumer's to
- * name.
+ * the ground's colour: the surface, or the elevated surface where the
+ * environment says so (an elevated card provides the `surfaceElevated`
+ * backdrop, stamped as `data-backdrop`); a headline's stage names its own
+ * in `--ui-medal-stack-ring`, and any other ground is the consumer's to
+ * name there.
  *
  * Two lives. `ui-medal` is an image (`role="img"`); `button[uiMedal]` opens
  * the family's detail, with the one hover/press grammar and a focus ring
@@ -98,13 +99,14 @@ const clamp01 = (value: number): number =>
  * `span[uiBadge]` (a pattern cannot import the badge control), and it
  * never covers the glyph: the «Ново» marker, projected `[uiMedalMarker]`,
  * stands OVER the ring, top-trailing, a tight step above it (a label's
- * spacing), in a band of its own. A row carrying one keeps the band over
- * all its medals, so the rings keep one top line, and ONLY that row does:
- * in a grid or a rail the tiles of one row share the ring's track, so a
- * grid of forty medals pays for a marker once, where it stands. A row of
- * medals alone says it is one with `data-medal-row`; a consumer writes no
- * rule for it. A count («3 нива», a day's levels) is words in
- * `uiCaption`, never a second mark.
+ * spacing), in a band of its own. The band is the marked medal's own: in
+ * a grid the tiles of one row share the ring's track, so a grid of forty
+ * medals pays for a marker once, in the row where it stands. A row of bare
+ * medals keeps one ring line by standing them on one foot (a horizontal
+ * `ui-stack` with `uiAlignment="trailing"`, ≙ `HStack(alignment:
+ * .bottom)`), and a grid of bare medals aligns its items to the end. A
+ * count («3 нива», a day's levels) is words in `uiCaption`, never a second
+ * mark.
  *
  * THE STACK. `uiStacked` draws several medals as ONE item (a day's
  * levels, a tap that opens their scope, not one family's detail): the
@@ -118,11 +120,17 @@ const clamp01 = (value: number): number =>
  * caption. With a title or a caption (the tile form, host `data-tile`) it
  * keeps the chip's room under the ring in every state, so a grid of mixed
  * states sets every title on one line, and the captions align PER ROW: a
- * tile takes its tracks from the row it sits in. The medal alone
+ * tile takes its tracks from the grid row it sits in. A wrapper between
+ * the grid and the tile (a component host, a list item) is the caller's
+ * box and hands the three tracks down itself (`grid-row: span 3;
+ * grid-template-rows: subgrid`). The medal alone
  * (a headline, a ladder's row) is the ring's box and nothing more: the
  * chip hangs half its height under it, and whoever mounts it leaves that
  * room.
  *
+ * @uiCssVar --ui-medal-stack-ring The ground the rim chip and a stack are cut
+ *   out of, inherited, in place of the surface the environment says is
+ *   behind the medal: a headline's stage names its elevated surface.
  * @uiPurpose Shows one achievement family as a disc of art inside a progress
  *   ring, the level won on its rim, a title and a caption under it.
  * @uiSwiftUI none
@@ -198,6 +206,9 @@ const clamp01 = (value: number): number =>
     '[attr.data-interactive]': "isButton ? '' : null",
     '[attr.data-tile]': "tile() ? '' : null",
     '[attr.data-stacked]': "uiStacked() ? '' : null",
+    // What is behind it (≙ the backgroundStyle a container sets): the
+    // elevated card's lighter surface paints the chip's and the stack's cut.
+    '[attr.data-backdrop]': 'standing().backdrop',
   },
 })
 export class UiMedal {
@@ -238,8 +249,8 @@ export class UiMedal {
   private readonly host =
     inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
-  /** Where the medal stands, and on what (its ground's grey, below). */
-  private readonly standing = injectUiEnvironment();
+  /** Where the medal stands, and on what (its ground, stamped; its grey, below). */
+  protected readonly standing = injectUiEnvironment();
 
   /** A button opens the detail; anything else is an image. */
   protected readonly isButton = this.host.tagName === 'BUTTON';
