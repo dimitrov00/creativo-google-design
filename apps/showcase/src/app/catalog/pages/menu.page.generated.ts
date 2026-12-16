@@ -144,10 +144,6 @@ export const PAGE: ElementPageContent = {
         cells: ['automatic', 'regular', ''],
       },
       {
-        context: 'notice',
-        cells: ['automatic', 'regular', ''],
-      },
-      {
         context: 'menu',
         cells: ['automatic', 'regular', ''],
       },

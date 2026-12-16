@@ -117,10 +117,6 @@ export const PAGE: ElementPageContent = {
         cells: ['titleAndIcon', ''],
       },
       {
-        context: 'notice',
-        cells: ['titleAndIcon', ''],
-      },
-      {
         context: 'menu',
         cells: ['titleAndIcon', ''],
       },

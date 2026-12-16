@@ -206,10 +206,6 @@ export const PAGE: ElementPageContent = {
         ],
       },
       {
-        context: 'notice',
-        cells: ['bordered · neutral', 'bordered · neutral', 'regular', ''],
-      },
-      {
         context: 'menu',
         cells: [
           'borderedProminent · accent',

@@ -7,6 +7,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
+        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'feat(ui): badges, avatars, progress and section headers take their context (#224)',
     },
     {
@@ -19,7 +24,27 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        'feat(ui): the badge and the date tile read the grey they stand on',
+        "fix(ui): each element sizes its own glyph, and a row's accessory gives back the row's padding",
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        "fix(ui): the accessory's bearing is the glyph's own; a pending item is a ring; the file picker answers 44",
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): buttons and icons say their own looks; three ratchet selectors retire',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): finish contextual styling — roles draw themselves, slots and controls provide their context (#229)',
     },
     {
       date: '2026-12-16',
@@ -39,12 +64,28 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   'libs/ui/button/src/lib/button/button.ts': [
     {
       date: '2026-12-16',
-      subject: "feat(ui): a control's size reaches the face it holds",
+      subject:
+        'refactor(ui): the control backdrop lives in environment; one popover token, told by the list group',
     },
     {
       date: '2026-12-16',
       subject:
-        "feat(ui): close and confirm buttons draw their own label, and a form's section header is the list label",
+        "fix(ui): the accessory's bearing is the glyph's own; a pending item is a ring; the file picker answers 44",
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): buttons and icons say their own looks; three ratchet selectors retire',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): finish contextual styling — roles draw themselves, slots and controls provide their context (#229)',
     },
     {
       date: '2026-12-16',
@@ -60,15 +101,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-16',
       subject:
         'feat(ui): a label shows its icon, its title or both by where it stands (#223)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): a button takes its look from where it stands (#221)',
-    },
-    {
-      date: '2026-12-15',
-      subject:
-        'feat(ui): an environment that containers provide and elements read (#219)',
     },
   ],
   'libs/ui/controls/src/lib/detail-sheet/detail-sheet.ts': [
@@ -100,7 +132,22 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        "feat(ui): close and confirm buttons draw their own label, and a form's section header is the list label",
+        "feat(ui): the modal sheet hides its bar and pins its title through the header's own inputs",
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): the modal sheet, the media card and the phone field hand their outside rules to the elements they named',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): controls style only their own parts; knobs and inputs replace the outside rules',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): finish contextual styling — roles draw themselves, slots and controls provide their context (#229)',
     },
     {
       date: '2026-12-16',
@@ -120,21 +167,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-15',
       subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-15',
-      subject:
-        'feat(ui): an environment that containers provide and elements read (#219)',
-    },
-    {
-      date: '2026-12-09',
-      subject:
-        'refactor(showcase): button, menu and modal-sheet pages are generated from docs beside the element (#185)',
-    },
-    {
-      date: '2026-12-09',
-      subject:
-        'refactor(workspace): apply P0 and P1 architecture review improvements (#180)',
     },
   ],
   'libs/ui/controls/src/lib/ambient-video/ambient-video.ts': [
@@ -193,6 +225,16 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/async-image/async-image.ts': [
     {
+      date: '2026-12-16',
+      subject:
+        'fix(ui): the switch keeps one size in a row; the image zoom stays on its own host; the run query reads direct children',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): controls style only their own parts; knobs and inputs replace the outside rules',
+    },
+    {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
     },
@@ -210,7 +252,18 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   'libs/ui/controls/src/lib/avatar/avatar.ts': [
     {
       date: '2026-12-16',
-      subject: "feat(ui): a control's size reaches the face it holds",
+      subject:
+        'refactor(ui): avatars, chips, the choice menu, the stepper and the date pill style only themselves',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): finish contextual styling — roles draw themselves, slots and controls provide their context (#229)',
     },
     {
       date: '2026-12-16',
@@ -236,21 +289,22 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(ds): ui-person-tile; the search shows barbers as faces over their names',
     },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
-    },
-    {
-      date: '2026-09-24',
-      subject:
-        'feat(ui): the icon and logo registry — inline SVG from a pinned Material revision, a manifest seam, lint guards; the ligature font is gone',
-    },
   ],
   'libs/ui/controls/src/lib/avatar-group/avatar-group.ts': [
     {
       date: '2026-12-16',
-      subject: "feat(ui): a control's size reaches the face it holds",
+      subject:
+        'fix(ui): the date pill keeps its own menu a flex box; the group documents the fit it reads',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): avatars, chips, the choice menu, the stepper and the date pill style only themselves',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): finish contextual styling — roles draw themselves, slots and controls provide their context (#229)',
     },
     {
       date: '2026-12-15',
@@ -277,6 +331,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
+        'refactor(ui): avatars, chips, the choice menu, the stepper and the date pill style only themselves',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'feat(ui): badges, avatars, progress and section headers take their context (#224)',
     },
     {
@@ -291,6 +350,26 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/controls/src/lib/choice-menu/choice-menu.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        "fix(ui): the notice stands in no place, menu captions draw themselves, a bar's spacer grows, the coupon check takes its ink",
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        "fix(ui): each element sizes its own glyph, and a row's accessory gives back the row's padding",
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): avatars, chips, the choice menu, the stepper and the date pill style only themselves',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+    },
     {
       date: '2026-12-16',
       subject:
@@ -309,26 +388,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-01',
       subject:
         "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the rich text editor takes Notion's look — a bare page, tools over the selection and a «/» menu of blocks (#167)",
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-09',
-      subject:
-        'fix(ui): the choice menu finds its submenu row by dataset, not CSS.escape',
-    },
-    {
-      date: '2026-11-09',
-      subject:
-        'fix(analytics): the scope menu is two filters, not a choice between them',
     },
   ],
   'libs/ui/controls/src/lib/choice-tiles/choice-tiles.ts': [
@@ -364,6 +423,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/code-field/code-field.ts': [
     {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): controls style only their own parts; knobs and inputs replace the outside rules',
+    },
+    {
       date: '2026-12-15',
       subject:
         'feat(ui): an environment that containers provide and elements read (#219)',
@@ -384,6 +448,16 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/controls/src/lib/count-stepper/count-stepper.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        "fix(ui): each element sizes its own glyph, and a row's accessory gives back the row's padding",
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): avatars, chips, the choice menu, the stepper and the date pill style only themselves',
+    },
     {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
@@ -415,6 +489,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/controls/src/lib/date-field/date-field.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): controls style only their own parts; knobs and inputs replace the outside rules',
+    },
     {
       date: '2026-12-15',
       subject:
@@ -449,13 +528,23 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(app): profile editing, resumable onboarding, ui-menu, one app scope',
     },
-    {
-      date: '2026-07-27',
-      subject:
-        'feat(ui): auth-flow DS pieces — phone field, date field, modal sheet, stepper, confetti',
-    },
   ],
   'libs/ui/controls/src/lib/date-pill/date-pill.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'fix(ui): the date pill keeps its own menu a flex box; the group documents the fit it reads',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): avatars, chips, the choice menu, the stepper and the date pill style only themselves',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+    },
     {
       date: '2026-12-16',
       subject:
@@ -480,23 +569,18 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'fix(a11y): bar charts expose their bars, a scroll column scrolls from the keyboard, and a schedule day is named as a person says it (#144)',
     },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-16',
-      subject:
-        'fix(team): the working period redone — «no last day» inside the month, dots explained, one notice; «Виж записите» opens the schedule search (#95)',
-    },
-    {
-      date: '2026-11-16',
-      subject:
-        'fix(ui): notices built like Apple and Revolut; dates are capsules that pop the month; the leftover rows and copy (#94)',
-    },
   ],
   'libs/ui/controls/src/lib/date-row/date-row.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): avatars, chips, the choice menu, the stepper and the date pill style only themselves',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+    },
     {
       date: '2026-12-16',
       subject:
@@ -530,6 +614,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/map/map.ts': [
     {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): controls style only their own parts; knobs and inputs replace the outside rules',
+    },
+    {
       date: '2026-12-10',
       subject:
         'refactor(features): retire remaining .component filenames across 3 libraries (#198)',
@@ -562,13 +651,23 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(ui): the accent law and the client-card design language — one orange, words are ink',
     },
-    {
-      date: '2026-09-24',
-      subject:
-        'feat(ui): the icon and logo registry — inline SVG from a pinned Material revision, a manifest seam, lint guards; the ligature font is gone',
-    },
   ],
   'libs/ui/controls/src/lib/media-card/media-card.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'fix(ui): the switch keeps one size in a row; the image zoom stays on its own host; the run query reads direct children',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): the modal sheet, the media card and the phone field hand their outside rules to the elements they named',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): controls style only their own parts; knobs and inputs replace the outside rules',
+    },
     {
       date: '2026-12-16',
       subject:
@@ -593,11 +692,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-07-29',
       subject:
         'fix(catalog): euro pricing through the Money VO, white on-media info pill',
-    },
-    {
-      date: '2026-07-29',
-      subject:
-        'feat(landing): one-surface catalog sheet, media-card, richer home sections',
     },
   ],
   'libs/ui/controls/src/lib/month-picker/month-picker.ts': [
@@ -698,6 +792,21 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
+        'refactor(ui): the modal sheet, the media card and the phone field hand their outside rules to the elements they named',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): controls style only their own parts; knobs and inputs replace the outside rules',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'feat(ui): fields, toggles, pickers and menus take their context, and forms are a context (#222)',
     },
     {
@@ -718,21 +827,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-01',
       subject:
         "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-06',
-      subject:
-        "fix(visit): «(по желание)» follows each label's word; the name stays optional",
-    },
-    {
-      date: '2026-11-06',
-      subject:
-        'feat(visit): every «Нов клиент» label says «по желание»; the subtitle goes',
     },
   ],
   'libs/ui/controls/src/lib/progress-ring/progress-ring.ts': [
@@ -756,6 +850,26 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
+        'refactor(ui): the control backdrop lives in environment; one popover token, told by the list group',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'fix(ui): the switch keeps one size in a row; the image zoom stays on its own host; the run query reads direct children',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): controls style only their own parts; knobs and inputs replace the outside rules',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
     },
     {
@@ -773,27 +887,23 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(ui): an environment that containers provide and elements read (#219)',
     },
-    {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-05',
-      subject:
-        'fix(ds): the search capsule frosts in a bar and drops its hairline',
-    },
   ],
   'libs/ui/controls/src/lib/segmented-control/segmented-control.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): the control backdrop lives in environment; one popover token, told by the list group',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): controls style only their own parts; knobs and inputs replace the outside rules',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+    },
     {
       date: '2026-12-16',
       subject:
@@ -818,21 +928,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         "feat(admin): the programs editor shows one language at a time, and a role's shops are a switch and rows (#151)",
     },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        "feat(ui): the segmented pill glides on SwiftUI's snappy spring, and the programs status toggle is captioned (#148)",
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'refactor(ui): the segmented control is one capsule shape, and the admin programs page uses it (#146)',
-    },
   ],
   'libs/ui/controls/src/lib/skeleton/skeleton.ts': [
     {
@@ -847,6 +942,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/controls/src/lib/slider/slider.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+    },
     {
       date: '2026-12-01',
       subject:
@@ -877,10 +977,20 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
+        "fix(ui): the notice stands in no place, menu captions draw themselves, a bar's spacer grows, the coupon check takes its ink",
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'feat(ui): text editor and rich text pages; the multiline field grows (#228)',
     },
   ],
   'libs/ui/controls/src/lib/time-field/time-field.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): controls style only their own parts; knobs and inputs replace the outside rules',
+    },
     {
       date: '2026-12-16',
       subject:
@@ -913,6 +1023,16 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/controls/src/lib/unit-field/unit-field.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): controls style only their own parts; knobs and inputs replace the outside rules',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+    },
     {
       date: '2026-12-16',
       subject:
@@ -969,7 +1089,28 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   'libs/ui/controls/src/lib/chip/chip.ts': [
     {
       date: '2026-12-16',
-      subject: "feat(ui): a control's size reaches the face it holds",
+      subject:
+        "fix(ui): each element sizes its own glyph, and a row's accessory gives back the row's padding",
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): the control backdrop lives in environment; one popover token, told by the list group',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): avatars, chips, the choice menu, the stepper and the date pill style only themselves',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): finish contextual styling — roles draw themselves, slots and controls provide their context (#229)',
     },
     {
       date: '2026-12-16',
@@ -985,25 +1126,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-11',
       subject:
         'fix(ui): composite avatar-group discs over opaque ground (#207)',
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-05',
-      subject:
-        'feat(search): several barbers are one face group; every value tap applies',
-    },
-    {
-      date: '2026-11-04',
-      subject: 'feat(search): keyed filter tokens and a filter dropdown',
     },
   ],
   'libs/ui/controls/src/lib/person-tile/person-tile.ts': [
@@ -1036,6 +1158,21 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
+        'fix(ui): the switch keeps one size in a row; the image zoom stays on its own host; the run query reads direct children',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): controls style only their own parts; knobs and inputs replace the outside rules',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'feat(ui): fields, toggles, pickers and menus take their context, and forms are a context (#222)',
     },
     {
@@ -1059,6 +1196,16 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/controls/src/lib/tab-bar/tab-bar.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): controls style only their own parts; knobs and inputs replace the outside rules',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): finish contextual styling — roles draw themselves, slots and controls provide their context (#229)',
+    },
     {
       date: '2026-12-16',
       subject:
@@ -1088,7 +1235,22 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        'feat(ui): a text field in a list row is plain, and the media slots give their content the media behind it',
+        'refactor(ui): the control backdrop lives in environment; one popover token, told by the list group',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): controls style only their own parts; knobs and inputs replace the outside rules',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): finish contextual styling — roles draw themselves, slots and controls provide their context (#229)',
     },
     {
       date: '2026-12-16',
@@ -1109,23 +1271,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
     },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-07-28',
-      subject:
-        'feat(app): profile editing, resumable onboarding, ui-menu, one app scope',
-    },
-    {
-      date: '2026-07-27',
-      subject:
-        'feat(ui): auth-flow DS pieces — phone field, date field, modal sheet, stepper, confetti',
-    },
   ],
   'libs/ui/layout/src/lib/divider/divider.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+    },
     {
       date: '2026-12-07',
       subject:
@@ -1195,6 +1347,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/layout/src/lib/scroll-row/scroll-row.ts': [
     {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+    },
+    {
       date: '2026-11-26',
       subject:
         'fix(a11y): bar charts expose their bars, a scroll column scrolls from the keyboard, and a schedule day is named as a person says it (#144)',
@@ -1221,6 +1378,16 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/layout/src/lib/sheet/sheet.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        "fix(ui): a sheet's presentation modifiers stay its own; fitted leaves the compact bottom card edge to edge",
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): sheets draw their own parts; placement reaches them only as knobs and modifiers',
+    },
     {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
@@ -1249,16 +1416,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-05',
       subject:
         'feat(search): full screen, grown from the bar; filters float over the field',
-    },
-    {
-      date: '2026-09-24',
-      subject:
-        "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
-    },
-    {
-      date: '2026-07-27',
-      subject:
-        'feat(ui): auth-flow DS pieces — phone field, date field, modal sheet, stepper, confetti',
     },
   ],
   'libs/ui/layout/src/lib/spacer/spacer.ts': [
@@ -1297,6 +1454,16 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/layout/src/lib/toolbar/toolbar.ts': [
     {
+      date: '2026-12-16',
+      subject:
+        "fix(ui): pin the menu's lone destructive rule; modifiers' spec sees the sheets it reads; the principal goes on a wrapper",
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+    },
+    {
       date: '2026-12-15',
       subject: 'feat(ui): every container says where its content stands (#220)',
     },
@@ -1324,13 +1491,18 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(marketing+ui): landing case-study backlog batch D — hero redesign',
     },
-    {
-      date: '2026-07-22',
-      subject:
-        'feat(ui): Phase 1 design system — tokens, modifiers, controls, showcase',
-    },
   ],
   'libs/ui/layout/src/lib/sheet/sheet-behavior.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        "fix(ui): a sheet's presentation modifiers stay its own; fitted leaves the compact bottom card edge to edge",
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): sheets draw their own parts; placement reaches them only as knobs and modifiers',
+    },
     {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
@@ -1360,18 +1532,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(search): full screen, grown from the bar; filters float over the field',
     },
-    {
-      date: '2026-09-24',
-      subject:
-        "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
-    },
-    {
-      date: '2026-07-27',
-      subject:
-        'feat(ui): auth-flow DS pieces — phone field, date field, modal sheet, stepper, confetti',
-    },
   ],
   'libs/ui/patterns/src/lib/alert/alert.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): patterns style only their own parts; menus, medals and notices key on their own stamps',
+    },
     {
       date: '2026-12-15',
       subject: 'feat(ui): a button takes its look from where it stands (#221)',
@@ -1401,6 +1568,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/patterns/src/lib/calendar-grid/calendar-grid.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): patterns style only their own parts; menus, medals and notices key on their own stamps',
+    },
     {
       date: '2026-12-01',
       subject:
@@ -1432,6 +1604,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/patterns/src/lib/calendar-scroller/calendar-scroller.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): patterns style only their own parts; menus, medals and notices key on their own stamps',
+    },
     {
       date: '2026-11-26',
       subject:
@@ -1473,6 +1650,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
+        'feat(ui): patterns style only their own parts; menus, medals and notices key on their own stamps',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
     },
     {
@@ -1502,11 +1684,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-08-05',
-      subject:
-        'feat(ui): a switch, a fluid month grid, and a scrolling run of months',
     },
   ],
   'libs/ui/patterns/src/lib/check-list/check-list.ts': [
@@ -1552,6 +1729,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/patterns/src/lib/confetti/confetti.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+    },
     {
       date: '2026-12-01',
       subject:
@@ -1616,7 +1798,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        'feat(ui): the badge and the date tile read the grey they stand on',
+        'feat(ui): finish contextual styling — roles draw themselves, slots and controls provide their context (#229)',
     },
     {
       date: '2026-12-16',
@@ -1645,6 +1827,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/detent-sheet/detent-sheet.ts': [
     {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): sheets draw their own parts; placement reaches them only as knobs and modifiers',
+    },
+    {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
     },
@@ -1665,6 +1852,16 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/empty-state/empty-state.ts': [
     {
+      date: '2026-12-16',
+      subject:
+        "fix(ui): patterns review — the streak glyph sizes through the icon's knob; the action-bar scrim and the empty state's hug are pinned",
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): patterns style only their own parts; menus, medals and notices key on their own stamps',
+    },
+    {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
@@ -1676,6 +1873,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/patterns/src/lib/gauge/gauge.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): patterns style only their own parts; menus, medals and notices key on their own stamps',
+    },
     {
       date: '2026-12-16',
       subject:
@@ -1705,6 +1907,21 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
+        'refactor(ui): the control backdrop lives in environment; one popover token, told by the list group',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        "fix(ui): a disabled row dims whole, a dropped value leaves a form's column, a focused static row keeps its ring",
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): list rows, groups, swipes and section headings name only themselves',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
     },
     {
@@ -1725,22 +1942,28 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'docs: design rulings move into the repo; springs leave the trial (#177)',
     },
-    {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-    {
-      date: '2026-12-02',
-      subject:
-        'fix(ui): cards lift without greying, and list rows press as one surface (#168)',
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
   ],
   'libs/ui/patterns/src/lib/list-row/list-row.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        "fix(ui): each element sizes its own glyph, and a row's accessory gives back the row's padding",
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        "fix(ui): a disabled row dims whole, a dropped value leaves a form's column, a focused static row keeps its ring",
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): list rows, groups, swipes and section headings name only themselves',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+    },
     {
       date: '2026-12-16',
       subject:
@@ -1758,26 +1981,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-    {
-      date: '2026-12-02',
-      subject:
-        'fix(ui): cards lift without greying, and list rows press as one surface (#168)',
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'test(a11y): the scan opens sheets, menus and alerts, and reads the five routes it had left pending (#147)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'fix(a11y): bar charts expose their bars, a scroll column scrolls from the keyboard, and a schedule day is named as a person says it (#144)',
     },
   ],
   'libs/ui/patterns/src/lib/mark-scale/mark-scale.ts': [
@@ -1812,6 +2015,25 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   'libs/ui/patterns/src/lib/medal/medal.ts': [
     {
       date: '2026-12-16',
+      subject: 'chore(ui): merge the patterns packet',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        "fix(ui): the specs name the choice menu's tick and the display fit; the search chips lead with their glyph",
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        "fix(ui): patterns review — the streak glyph sizes through the icon's knob; the action-bar scrim and the empty state's hug are pinned",
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): patterns style only their own parts; menus, medals and notices key on their own stamps',
+    },
+    {
+      date: '2026-12-16',
       subject:
         "chore(ui): the environment's guards are on and the old inputs are gone (#226)",
     },
@@ -1829,18 +2051,28 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
     },
-    {
-      date: '2026-11-20',
-      subject:
-        'fix(a11y): controls are named by the words they print, and axe-core moves to 4.14 (#125)',
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
-    },
   ],
   'libs/ui/patterns/src/lib/menu/menu.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): the control backdrop lives in environment; one popover token, told by the list group',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        "fix(ui): patterns review — the streak glyph sizes through the icon's knob; the action-bar scrim and the empty state's hug are pinned",
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): patterns style only their own parts; menus, medals and notices key on their own stamps',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+    },
     {
       date: '2026-12-16',
       subject:
@@ -1860,27 +2092,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
     },
-    {
-      date: '2026-12-09',
-      subject:
-        'refactor(showcase): button, menu and modal-sheet pages are generated from docs beside the element (#185)',
-    },
-    {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the rich text editor takes Notion's look — a bare page, tools over the selection and a «/» menu of blocks (#167)",
-    },
   ],
   'libs/ui/patterns/src/lib/metric/metric.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+    },
     {
       date: '2026-12-16',
       subject:
@@ -1908,6 +2126,26 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/notice/notice.ts': [
     {
+      date: '2026-12-16',
+      subject:
+        "fix(ui): the notice stands in no place, menu captions draw themselves, a bar's spacer grows, the coupon check takes its ink",
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): patterns style only their own parts; menus, medals and notices key on their own stamps',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        "fix(ui): the seven notice retries keep the accent chip; specs pin the notice's tints, a recents header and a row spinner",
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+    },
+    {
       date: '2026-12-15',
       subject: 'feat(ui): every container says where its content stands (#220)',
     },
@@ -1925,22 +2163,22 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'fix(ui): notices built like Apple and Revolut; dates are capsules that pop the month; the leftover rows and copy (#94)',
     },
-    {
-      date: '2026-11-15',
-      subject:
-        'feat(team): the bookings a last working day leaves behind — dotted on the calendar, counted in a warning, listed and linked; one date row for every form (#92)',
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
-    },
   ],
   'libs/ui/patterns/src/lib/coupon-card/occasion-band.ts': [
     {
       date: '2026-12-16',
       subject:
-        'feat(ui): a text field in a list row is plain, and the media slots give their content the media behind it',
+        "fix(ui): the notice stands in no place, menu captions draw themselves, a bar's spacer grows, the coupon check takes its ink",
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): patterns style only their own parts; menus, medals and notices key on their own stamps',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): finish contextual styling — roles draw themselves, slots and controls provide their context (#229)',
     },
     {
       date: '2026-12-16',
@@ -1966,18 +2204,28 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'fix(a11y): controls are named by the words they print, and axe-core moves to 4.14 (#125)',
     },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
-    },
-    {
-      date: '2026-09-24',
-      subject:
-        "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
-    },
   ],
   'libs/ui/patterns/src/lib/page-action-bar/page-action-bar.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        "fix(ui): the notice stands in no place, menu captions draw themselves, a bar's spacer grows, the coupon check takes its ink",
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): the control backdrop lives in environment; one popover token, told by the list group',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        "fix(ui): patterns review — the streak glyph sizes through the icon's knob; the action-bar scrim and the empty state's hug are pinned",
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): patterns style only their own parts; menus, medals and notices key on their own stamps',
+    },
     {
       date: '2026-12-16',
       subject:
@@ -1996,31 +2244,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-15',
       subject: 'feat(ui): every container says where its content stands (#220)',
     },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-17',
-      subject:
-        'feat(team): a newly linked barber is welcomed — their face at the centre of the team, orbiting — and their own profile opens for them (#100)',
-    },
-    {
-      date: '2026-11-05',
-      subject: 'feat(search): tick a barber/service/status set, then «Приложи»',
-    },
-    {
-      date: '2026-11-05',
-      subject:
-        "feat(search): the page's own bar on the floor, a card of keys on focus",
-    },
   ],
   'libs/ui/patterns/src/lib/pass-card/pass-card.ts': [
     {
       date: '2026-12-16',
       subject:
-        'feat(ui): a text field in a list row is plain, and the media slots give their content the media behind it',
+        'feat(ui): patterns style only their own parts; menus, medals and notices key on their own stamps',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): finish contextual styling — roles draw themselves, slots and controls provide their context (#229)',
     },
     {
       date: '2026-12-16',
@@ -2065,6 +2299,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/patterns/src/lib/quick-actions/quick-actions.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+    },
     {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
@@ -2136,6 +2375,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/reward-moment/reward-moment.ts': [
     {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): patterns style only their own parts; menus, medals and notices key on their own stamps',
+    },
+    {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
@@ -2175,7 +2419,22 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        "feat(ui): close and confirm buttons draw their own label, and a form's section header is the list label",
+        "fix(ui): each element sizes its own glyph, and a row's accessory gives back the row's padding",
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): list rows, groups, swipes and section headings name only themselves',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): finish contextual styling — roles draw themselves, slots and controls provide their context (#229)',
     },
     {
       date: '2026-12-16',
@@ -2195,22 +2454,23 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(ui): an environment that containers provide and elements read (#219)',
     },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-10-25',
-      subject: 'chore: pass E — the leftovers, and a gate with no red baseline',
-    },
   ],
   'libs/ui/patterns/src/lib/sheet-action-bar/sheet-action-bar.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): the control backdrop lives in environment; one popover token, told by the list group',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        "fix(ui): a sheet's presentation modifiers stay its own; fitted leaves the compact bottom card edge to edge",
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): sheets draw their own parts; placement reaches them only as knobs and modifiers',
+    },
     {
       date: '2026-12-16',
       subject:
@@ -2234,23 +2494,23 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'refactor(showcase): button, menu and modal-sheet pages are generated from docs beside the element (#185)',
     },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-06',
-      subject:
-        "fix(visit): the catalogue's cards name the service and variant only; the dock's ✓ sits level with the search",
-    },
   ],
   'libs/ui/patterns/src/lib/sheet-header/sheet-header.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        "feat(ui): the modal sheet hides its bar and pins its title through the header's own inputs",
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): the control backdrop lives in environment; one popover token, told by the list group',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): sheets draw their own parts; placement reaches them only as knobs and modifiers',
+    },
     {
       date: '2026-12-15',
       subject: 'feat(ui): every container says where its content stands (#220)',
@@ -2275,27 +2535,22 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(analytics): Apple Health columns, Screen Time rows, carded modules',
     },
-    {
-      date: '2026-11-09',
-      subject:
-        'feat(ui): ui-sheet-header heads a page too; the card screen reuses it',
-    },
-    {
-      date: '2026-11-07',
-      subject:
-        'perf(sheets): no forced layout on open, and the block sheet staged',
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
-    },
   ],
   'libs/ui/patterns/src/lib/sheet-headline/sheet-headline.ts': [
     {
       date: '2026-12-16',
       subject:
-        'feat(ui): a text field in a list row is plain, and the media slots give their content the media behind it',
+        "fix(ui): a sheet's presentation modifiers stay its own; fitted leaves the compact bottom card edge to edge",
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): sheets draw their own parts; placement reaches them only as knobs and modifiers',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): finish contextual styling — roles draw themselves, slots and controls provide their context (#229)',
     },
     {
       date: '2026-12-16',
@@ -2375,6 +2630,16 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
+        "fix(ui): patterns review — the streak glyph sizes through the icon's knob; the action-bar scrim and the empty state's hug are pinned",
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): patterns style only their own parts; menus, medals and notices key on their own stamps',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         "chore(ui): the environment's guards are on and the old inputs are gone (#226)",
     },
     {
@@ -2395,6 +2660,16 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/swipe-actions/swipe-actions.ts': [
     {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): list rows, groups, swipes and section headings name only themselves',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+    },
+    {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
     },
@@ -2410,6 +2685,16 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/patterns/src/lib/toast/toast.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): sheets draw their own parts; placement reaches them only as knobs and modifiers',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+    },
     {
       date: '2026-12-16',
       subject:
@@ -2439,22 +2724,22 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         "fix(ui): the reference line is a 24 px target and no live region inside the toast's",
     },
-    {
-      date: '2026-10-27',
-      subject:
-        'feat(observability): one operation id traceable from the UI to the callable, its writes, its audit rows and its triggers (audit-hardening WS-4.2–4.6)',
-    },
-    {
-      date: '2026-10-23',
-      subject:
-        'refactor(ui): UI residue cleanup — the visit shim, the kind unions, the stray classes, the ambient clock',
-    },
   ],
   'libs/ui/patterns/src/lib/coupon-card/coupon-card.ts': [
     {
       date: '2026-12-16',
       subject:
-        'feat(ui): a text field in a list row is plain, and the media slots give their content the media behind it',
+        "fix(ui): the notice stands in no place, menu captions draw themselves, a bar's spacer grows, the coupon check takes its ink",
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): patterns style only their own parts; menus, medals and notices key on their own stamps',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): finish contextual styling — roles draw themselves, slots and controls provide their context (#229)',
     },
     {
       date: '2026-12-16',
@@ -2480,18 +2765,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'fix(a11y): controls are named by the words they print, and axe-core moves to 4.14 (#125)',
     },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
-    },
-    {
-      date: '2026-09-24',
-      subject:
-        "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
-    },
   ],
   'libs/ui/patterns/src/lib/form/form.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): finish contextual styling — roles draw themselves, slots and controls provide their context (#229)',
+    },
     {
       date: '2026-12-16',
       subject:
@@ -2502,6 +2782,16 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
+        'feat(ui): a line limit takes a written count, and has its own page',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
     },
     {
@@ -2527,22 +2817,22 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'test(a11y): axe scans every showcase page and every web route, in both themes (#143)',
     },
   ],
   'libs/ui/modifiers/src/lib/foreground.directive.ts': [
     {
       date: '2026-12-16',
       subject:
+        'feat(ui): a line limit takes a written count, and has its own page',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
     },
     {
@@ -2568,22 +2858,22 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'test(a11y): axe scans every showcase page and every web route, in both themes (#143)',
     },
   ],
   'libs/ui/modifiers/src/lib/frame.directive.ts': [
     {
       date: '2026-12-16',
       subject:
+        'feat(ui): a line limit takes a written count, and has its own page',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
     },
     {
@@ -2609,22 +2899,22 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'test(a11y): axe scans every showcase page and every web route, in both themes (#143)',
     },
   ],
   'libs/ui/modifiers/src/lib/interactive.directive.ts': [
     {
       date: '2026-12-16',
       subject:
+        'feat(ui): a line limit takes a written count, and has its own page',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
     },
     {
@@ -2651,21 +2941,62 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
     },
+  ],
+  'libs/ui/modifiers/src/lib/line-limit.directive.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): a line limit takes a written count, and has its own page',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
+    },
+    {
+      date: '2026-12-15',
+      subject: 'feat(ui): every container says where its content stands (#220)',
+    },
+    {
+      date: '2026-12-14',
+      subject:
+        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
+    },
+    {
+      date: '2026-12-10',
+      subject:
+        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
+    },
+    {
+      date: '2026-12-07',
+      subject:
+        'docs: design rulings move into the repo; springs leave the trial (#177)',
+    },
     {
       date: '2026-11-27',
       subject:
-        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'test(a11y): axe scans every showcase page and every web route, in both themes (#143)',
+        'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
     },
   ],
   'libs/ui/modifiers/src/lib/link.directive.ts': [
     {
       date: '2026-12-16',
       subject:
+        'feat(ui): a line limit takes a written count, and has its own page',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
     },
     {
@@ -2691,22 +3022,22 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'test(a11y): axe scans every showcase page and every web route, in both themes (#143)',
     },
   ],
   'libs/ui/modifiers/src/lib/material.directive.ts': [
     {
       date: '2026-12-16',
       subject:
+        'feat(ui): a line limit takes a written count, and has its own page',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
     },
     {
@@ -2732,22 +3063,22 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'test(a11y): axe scans every showcase page and every web route, in both themes (#143)',
     },
   ],
   'libs/ui/modifiers/src/lib/multiline-text-alignment.directive.ts': [
     {
       date: '2026-12-16',
       subject:
+        'feat(ui): a line limit takes a written count, and has its own page',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
     },
     {
@@ -2773,22 +3104,22 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'test(a11y): axe scans every showcase page and every web route, in both themes (#143)',
     },
   ],
   'libs/ui/modifiers/src/lib/overlay.directive.ts': [
     {
       date: '2026-12-16',
       subject:
+        'feat(ui): a line limit takes a written count, and has its own page',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
     },
     {
@@ -2814,22 +3145,22 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'test(a11y): axe scans every showcase page and every web route, in both themes (#143)',
     },
   ],
   'libs/ui/modifiers/src/lib/padding.directive.ts': [
     {
       date: '2026-12-16',
       subject:
+        'feat(ui): a line limit takes a written count, and has its own page',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
     },
     {
@@ -2855,22 +3186,22 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'test(a11y): axe scans every showcase page and every web route, in both themes (#143)',
     },
   ],
   'libs/ui/modifiers/src/lib/radius.directive.ts': [
     {
       date: '2026-12-16',
       subject:
+        'feat(ui): a line limit takes a written count, and has its own page',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
     },
     {
@@ -2896,22 +3227,22 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'test(a11y): axe scans every showcase page and every web route, in both themes (#143)',
     },
   ],
   'libs/ui/modifiers/src/lib/reorder.directive.ts': [
     {
       date: '2026-12-16',
       subject:
+        'feat(ui): a line limit takes a written count, and has its own page',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
     },
     {
@@ -2937,22 +3268,22 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'test(a11y): axe scans every showcase page and every web route, in both themes (#143)',
     },
   ],
   'libs/ui/modifiers/src/lib/reveal.directive.ts': [
     {
       date: '2026-12-16',
       subject:
+        'feat(ui): a line limit takes a written count, and has its own page',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
     },
     {
@@ -2978,22 +3309,22 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'test(a11y): axe scans every showcase page and every web route, in both themes (#143)',
     },
   ],
   'libs/ui/modifiers/src/lib/text.directive.ts': [
     {
       date: '2026-12-16',
       subject:
+        'feat(ui): a line limit takes a written count, and has its own page',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
     },
     {
@@ -3019,60 +3350,19 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'test(a11y): axe scans every showcase page and every web route, in both themes (#143)',
     },
   ],
   'libs/ui/modifiers/src/lib/visually-hidden.directive.ts': [
     {
       date: '2026-12-16',
       subject:
-        'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
+        'feat(ui): a line limit takes a written count, and has its own page',
     },
     {
-      date: '2026-12-15',
-      subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-14',
+      date: '2026-12-16',
       subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
+        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
     },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
-    },
-    {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'test(a11y): axe scans every showcase page and every web route, in both themes (#143)',
-    },
-  ],
-  'libs/ui/modifiers/src/lib/weight.directive.ts': [
     {
       date: '2026-12-16',
       subject:
@@ -3102,18 +3392,54 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
     },
+  ],
+  'libs/ui/modifiers/src/lib/weight.directive.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): a line limit takes a written count, and has its own page',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): rows and cards read their context instead of ancestor selectors (#225)',
+    },
+    {
+      date: '2026-12-15',
+      subject: 'feat(ui): every container says where its content stands (#220)',
+    },
+    {
+      date: '2026-12-14',
+      subject:
+        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
+    },
+    {
+      date: '2026-12-10',
+      subject:
+        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
+    },
+    {
+      date: '2026-12-07',
+      subject:
+        'docs: design rulings move into the repo; springs leave the trial (#177)',
+    },
     {
       date: '2026-11-27',
       subject:
-        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'test(a11y): axe scans every showcase page and every web route, in both themes (#143)',
+        'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
     },
   ],
   'libs/ui/charts/src/lib/bar-chart/bar-chart.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+    },
     {
       date: '2026-12-10',
       subject:
@@ -3148,13 +3474,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-09',
       subject: 'feat(charts): bars and rings read by touch, like the line',
     },
-    {
-      date: '2026-11-09',
-      subject:
-        "fix(analytics): bars in their member's colour, no dot for nothing, «МАКС» whole",
-    },
   ],
   'libs/ui/charts/src/lib/heatmap/heatmap.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+    },
     {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
@@ -3176,6 +3502,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/charts/src/lib/line-chart/line-chart.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+    },
     {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
@@ -3209,12 +3540,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-09',
       subject: 'feat(charts): a grid that means something; quiet salon toggles',
     },
-    {
-      date: '2026-11-09',
-      subject: "feat(analytics): «Салони» — how the shop's locations compete",
-    },
   ],
   'libs/ui/charts/src/lib/radar/radar.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+    },
     {
       date: '2026-12-01',
       subject:
@@ -3242,6 +3574,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/charts/src/lib/ring-chart/ring-chart.ts': [
     {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+    },
+    {
       date: '2026-12-01',
       subject:
         "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
@@ -3263,6 +3600,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/charts/src/lib/spark-bars/spark-bars.ts': [
     {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+    },
+    {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
@@ -3279,6 +3621,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/charts/src/lib/spark-line/spark-line.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+    },
     {
       date: '2026-11-26',
       subject:
@@ -3302,7 +3649,23 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   'libs/ui/icons/src/lib/icon/icon.ts': [
     {
       date: '2026-12-16',
-      subject: "feat(ui): a control's size reaches the face it holds",
+      subject:
+        "fix(ui): the accessory's bearing is the glyph's own; a pending item is a ring; the file picker answers 44",
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): buttons and icons say their own looks; three ratchet selectors retire',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): finish contextual styling — roles draw themselves, slots and controls provide their context (#229)',
     },
     {
       date: '2026-12-16',
@@ -3323,27 +3686,22 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
     },
-    {
-      date: '2026-11-06',
-      subject:
-        "fix(ui): a row's trailing mark takes the 20 rung its leading glyph does",
-    },
-    {
-      date: '2026-10-25',
-      subject:
-        'refactor: pass D — brands, the staff day on the wall clock, one-name data files, dictionaries, error homes',
-    },
-    {
-      date: '2026-09-24',
-      subject:
-        'feat(ui): the icon and logo registry — inline SVG from a pinned Material revision, a manifest seam, lint guards; the ligature font is gone',
-    },
   ],
   'libs/ui/icons/src/lib/label/label.ts': [
     {
       date: '2026-12-16',
       subject:
-        "feat(ui): close and confirm buttons draw their own label, and a form's section header is the list label",
+        'feat(ui): buttons and icons say their own looks; three ratchet selectors retire',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): finish contextual styling — roles draw themselves, slots and controls provide their context (#229)',
     },
     {
       date: '2026-12-16',
@@ -3352,6 +3710,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/icons/src/lib/logo/logo.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): buttons and icons say their own looks; three ratchet selectors retire',
+    },
     {
       date: '2026-11-26',
       subject:
