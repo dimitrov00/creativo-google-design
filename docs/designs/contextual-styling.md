@@ -944,7 +944,7 @@ WCAG's job).
 | Context                          | SwiftUI there                                                                 | Creativo look                                                                                                | Tokens                                                 |
 | -------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
 | `content`                        | `.automatic` is a wheel on iOS; segmented is asked for                        | Segmented `small` (today's default)                                                                          | `--control-size-small`, `--sys-alpha-segment-selected` |
-| `topBar` (toolbar, sheet header) | A segmented picker in the principal placement adopts the bar's glass          | Segmented `small` (R4, 2026-12-16; was `regular`, the three hand overrides of § 1.2), frosted track          | `--control-size-regular`, `--ui-control-backdrop`      |
+| `topBar` (toolbar, sheet header) | A segmented picker in the principal placement adopts the bar's glass          | Segmented `small` (R4, 2026-12-16; was `regular`, the three hand overrides of § 1.2), frosted track          | `--control-size-small`, `--ui-control-backdrop`        |
 | `form`, `listRow`                | A row with the label, the chosen value and a chevron (`.menu`)                | `ui-choice-menu` and `ui-date-pill` as the row's trailing value (the `ui-date-row` composition, generalised) | `--sys-color-secondary-label`                          |
 | `menu`                           | Options inline with a checkmark; `.menu` style → a submenu; `palette` → a row | A picker inside a menu is its items (`uiMenuItem [uiSelected]`), not a nested picker                         | —                                                      |
 | `tabBar`                         | —                                                                             | Not allowed (a tab bar holds destinations only)                                                              | —                                                      |
@@ -996,13 +996,12 @@ As built in Phase 6, where it departs from §§ 5.4–5.7:
 - **The chip's `uiTint`** is a `UiButtonTint`; the chip stamps `data-tint`
   only for `accent`, which it draws when on. Its frost in a bar is the
   bar's `--ui-control-backdrop`, as before.
-- **The segmented control in a top bar is `regular`**, and the one top bar
-  segmented control that was `small` (the client's appointments) pins
-  `small` until the owner moves it. An environment's `large` reads as
-  `regular`. _Ruled 2026-12-16 (R4):_ a bar's segmented switch is `small`
-  (≙ `UISegmentedControl`'s compact height in a navigation bar); the
-  appointments' pin is gone, and the analytics card's and the schedule's
-  bar switches take the small rung too.
+- **The segmented control in a top bar is `small`** (_ruled 2026-12-16,
+  R4_; ≙ `UISegmentedControl`'s compact height in a navigation bar). As
+  first built it was `regular`, and the one top bar segmented control that
+  was `small` (the client's appointments) pinned `small`; that pin is gone,
+  and the analytics card's and the schedule's bar switches take the small
+  rung too. An environment's `large` reads as `regular`.
 - **The choice menu and the date pill** draw `trailing` (the pill also
   `small`) in a row and a form, `leading` elsewhere; the choice menu hands
   its menu the placement its own place gives. The date row's pill no

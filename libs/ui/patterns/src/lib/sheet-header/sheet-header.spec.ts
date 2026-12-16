@@ -681,10 +681,13 @@ describe('sheet-header.css · the collapse', () => {
     ).toBe('0 0 -3rem');
   });
 
-  it('centres a landed page title between equal, zero-floored sides (≙ UINavigationBar)', () => {
+  it('centres a shown page title — landed, or inline from rest — between equal, zero-floored sides (≙ UINavigationBar)', () => {
     expect(
       declarations(
-        block(layer, '.ui-sheet-header[data-page][data-collapsed]'),
+        block(
+          layer,
+          ".ui-sheet-header[data-page]:is([data-collapsed], [data-title-display-mode='inline'])",
+        ),
       ).get('grid-template-columns'),
     ).toBe('minmax(0, 1fr) auto minmax(0, 1fr)');
     // At rest the sides keep their content's floor: an item keeps its room.

@@ -145,10 +145,11 @@ export type UiSheetHeaderTitleDisplayMode = 'automatic' | 'inline';
  *   washes it — the bar's standing height plus the fade's 3rem, the same
  *   whether the bar has landed or not (≙ the top safe-area inset a
  *   navigation bar adds, which a pinned view sits below).
- * - Landed, the compact title stands on the screen's centre: the two sides
- *   are equal and floored at zero (≙ UINavigationBar centring an inline
- *   title whatever its items weigh), so an item too wide for its side once
- *   landed is the page's to drop.
+ * - Wherever the compact title shows — landed, or from rest on an inline
+ *   bar — it stands on the screen's centre: the two sides are equal and
+ *   floored at zero (≙ UINavigationBar centring an inline title whatever
+ *   its items weigh), so an item too wide for its side then is the page's
+ *   to drop.
  * - `(uiLandedChange)` says when the bar lands (`true`) and when it rests
  *   again (`false`), so the page can take an item out of the bar once its
  *   large title is under it — the chart switch, whose chart has scrolled
@@ -167,7 +168,7 @@ export type UiSheetHeaderTitleDisplayMode = 'automatic' | 'inline';
  * @uiSlot [uiLeading] A control at the bar's leading edge: a back button.
  * @uiSlot [uiTitle] The compact title, centred in the bar, which lands when the large title scrolls under it.
  * @uiSlot [uiTrailing] The actions at the bar's trailing edge: a close control.
- * @uiState data-collapsed The bar has landed: the large title is under it, the compact title shows and the landed chrome is drawn; on a page the title stands on the screen's centre.
+ * @uiState data-collapsed The bar has landed: the large title is under it, the compact title shows and the landed chrome is drawn; on a page the title stands on the screen's centre, as an inline title does from rest.
  * @uiCssVar --ui-sheet-header-clearance The room a page leaves above what it pins under its bar (`inset-block-start` of a sticky aside): the bar's standing height and its fade, in every state. Published on `:root`.
  */
 @Component({

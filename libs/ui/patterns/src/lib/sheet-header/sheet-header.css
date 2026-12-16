@@ -401,17 +401,23 @@
     opacity: 1;
   }
 
-  /* LANDED, THE TITLE STANDS ON THE SCREEN'S CENTRE (A.15, 2026-12-16):
+  /* A SHOWN TITLE STANDS ON THE SCREEN'S CENTRE (A.15, 2026-12-16):
      ≙ UINavigationBar, which centres an inline title on the bar whatever
      its items weigh. Plain `1fr` sides grow to hold their items (a `1fr`
      track's floor is its content), so a wide trailing item (a chart
-     switch) pushed the landed title off centre; zero-floored, the two
-     sides are equal and the title sits on the bar's middle. Only landed:
-     at rest the compact title is not shown, and an item keeps the room it
-     needs beside the title's invisible column. An item wider than its side
-     once landed is dropped by the page, as a navigation bar's item is
-     removed (`uiLandedChange`, sheet-header.ts). */
-  .ui-sheet-header[data-page][data-collapsed] {
+     switch) pushed the title off centre; zero-floored, the two sides are
+     equal and the title sits on the bar's middle. Whenever the compact
+     title shows: landed, or from rest on an inline bar
+     (`uiTitleDisplayMode="inline"`, ≙ `.navigationBarTitleDisplayMode
+     (.inline)`). At rest on a large-title page the compact title is not
+     shown, and an item keeps the room it needs beside the title's
+     invisible column. An item wider than its side once the title shows is
+     dropped by the page, as a navigation bar's item is removed
+     (`uiLandedChange`, sheet-header.ts). */
+  .ui-sheet-header[data-page]:is(
+      [data-collapsed],
+      [data-title-display-mode='inline']
+    ) {
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   }
 }
