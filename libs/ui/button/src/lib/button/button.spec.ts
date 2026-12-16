@@ -112,6 +112,80 @@ describe('UiButton', () => {
   });
 });
 
+/*
+ * THE TRAILING ACCESSORY (`[uiTrailing]`: the › of «Всички ›», a ⌃⌄, a ↗)
+ * is a slot of its own, projected after the words whatever order it was
+ * written in and before the count and the busy ring, so the button's own
+ * structure keys on the slot (a section header's flush end) instead of on
+ * another element's class.
+ */
+@Component({
+  imports: [UiButton],
+  template: `<button
+    uiButton
+    [uiLoading]="loading()"
+    [uiBadgeCount]="count()"
+    uiButtonStyle="plain"
+  >
+    <span uiTrailing class="accessory">›</span>
+    <span class="words">Всички</span>
+  </button>`,
+})
+class TrailingHostComponent {
+  readonly loading = signal(false);
+  readonly count = signal<number | null>(null);
+}
+
+describe('UiButton · the trailing accessory', () => {
+  it('projects `[uiTrailing]` after the words, before the count and the ring', async () => {
+    await TestBed.configureTestingModule({
+      imports: [TrailingHostComponent],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(TrailingHostComponent);
+    fixture.detectChanges();
+    const button: HTMLElement = fixture.nativeElement.querySelector('button');
+    const order = (): string[] =>
+      [...button.children].map((child) => child.className);
+
+    expect(order()).toEqual(['words', 'accessory']);
+
+    fixture.componentInstance.count.set(3);
+    fixture.componentInstance.loading.set(true);
+    fixture.detectChanges();
+    expect(order().slice(0, 2)).toEqual(['words', 'accessory']);
+    expect(button.lastElementChild?.className).toBe('ui-button__progress');
+  });
+
+  it('ends a section header’s plain action on the accessory’s ink, keyed on the slot', () => {
+    const css = readFileSync(resolve(__dirname, 'button.css'), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ')
+      .replace(/\(\s/g, '(')
+      .replace(/\s\)/g, ')');
+    const selector =
+      ".ui-button[data-ui-context='sectionHeader'][data-button-style='plain']:has(> [uitrailing])";
+    const start = css.indexOf(`${selector} {`);
+    expect(start).toBeGreaterThanOrEqual(0);
+    expect(
+      css.slice(css.indexOf('{', start) + 1, css.indexOf('}', start)).trim(),
+    ).toBe('padding-inline-end: 0;');
+
+    const button = document.createElement('button');
+    button.className = 'ui-button';
+    button.dataset['uiContext'] = 'sectionHeader';
+    button.dataset['buttonStyle'] = 'plain';
+    button.append('Всички');
+    expect(button.matches(selector)).toBe(false);
+    const accessory = button.appendChild(document.createElement('ui-icon'));
+    accessory.setAttribute('uitrailing', '');
+    expect(button.matches(selector)).toBe(true);
+    // Busy: the ring appended after the accessory keeps the flush end.
+    button.appendChild(document.createElement('span')).className =
+      'ui-button__progress';
+    expect(button.matches(selector)).toBe(true);
+  });
+});
+
 describe('UiButton toggles (an icon-only label / uiSelected)', () => {
   let fixture: ComponentFixture<ToggleHostComponent>;
 
@@ -401,7 +475,8 @@ describe('button.css · bordered', () => {
   }
 
   const BORDERED = ".ui-button[data-button-style='bordered']";
-  const GLYPH = `${BORDERED}:not([data-tint]):not([data-icon-only]):not([data-role='destructive']) .ui-icon`;
+  /** The bordered button whose glyph beside a label is the accent. */
+  const GLYPH = `${BORDERED}:not([data-tint]):not([data-icon-only]):not([data-role='destructive'])`;
 
   it('labels the accent wash in the primary ink, the wash unchanged at 12%', () => {
     const rest = rule(BORDERED);
@@ -434,53 +509,229 @@ describe('button.css · bordered', () => {
     expect(press).toBeGreaterThan(close);
   });
 
-  it('tints the glyph beside a label with the main accent', () => {
-    expect(rule(GLYPH)).toBe('color: var(--sys-color-accent);');
+  it('tints the glyph beside a label with the main accent, through the knob `ui-icon` reads', () => {
+    // Said on the button as `--ui-icon-ink`, never by reaching for a glyph
+    // inside it: the glyph reads the knob (icon.css), at zero specificity,
+    // so its own `uiForegroundStyle` still wins.
+    expect(rule(GLYPH)).toBe('--ui-icon-ink: var(--sys-color-accent);');
+    expect(css).not.toMatch(/\.ui-icon\s*\{/);
+    const icon = readFileSync(
+      resolve(__dirname, '../../../../icons/src/lib/icon/icon.css'),
+      'utf8',
+    ).replace(/\s+/g, ' ');
+    expect(icon).toContain(
+      ':where(.ui-icon) { color: var(--ui-icon-ink, currentColor); }',
+    );
   });
 
   it('keeps a lone glyph, the neutral tint and the destructive role in their own ink', () => {
+    // The knob is set on the button, so the rule matches the button.
     const button = document.createElement('button');
     button.className = 'ui-button';
     button.dataset['buttonStyle'] = 'bordered';
-    const glyph = button.appendChild(document.createElement('ui-icon'));
-    glyph.className = 'ui-icon';
-    expect(glyph.matches(GLYPH)).toBe(true);
+    expect(button.matches(GLYPH)).toBe(true);
 
     // Icon-only: nothing else names the control, so the glyph is ink
     // (the accent on its own wash is 2.67:1 in light).
     button.dataset['iconOnly'] = '';
-    expect(glyph.matches(GLYPH)).toBe(false);
+    expect(button.matches(GLYPH)).toBe(false);
     delete button.dataset['iconOnly'];
 
     button.dataset['tint'] = 'neutral';
-    expect(glyph.matches(GLYPH)).toBe(false);
+    expect(button.matches(GLYPH)).toBe(false);
     delete button.dataset['tint'];
 
     button.dataset['role'] = 'destructive';
-    expect(glyph.matches(GLYPH)).toBe(false);
+    expect(button.matches(GLYPH)).toBe(false);
     // Only the destructive role has an ink of its own: a confirm, cancel or
     // close button keeps the accent glyph beside its label.
     for (const role of ['confirm', 'cancel', 'close']) {
       button.dataset['role'] = role;
-      expect(glyph.matches(GLYPH)).toBe(true);
+      expect(button.matches(GLYPH)).toBe(true);
     }
     delete button.dataset['role'];
 
     // Another style's glyph rides its label's ink.
     button.dataset['buttonStyle'] = 'plain';
-    expect(glyph.matches(GLYPH)).toBe(false);
+    expect(button.matches(GLYPH)).toBe(false);
   });
 
-  it('paints the accent as `color` on glyphs only: the bordered glyph and the selected glass toggle', () => {
+  it('paints the accent as `color` only on the selected glass toggle; the bordered glyph takes it as its ink knob', () => {
     const painted = [
       ...css.matchAll(
         /([^{}]+)\{[^{}]*(?<![\w-])color: var\(--sys-color-accent\)[^{}]*\}/g,
       ),
     ].map(([, selector]) => (selector as string).trim());
     expect(painted).toEqual([
-      GLYPH,
       ".ui-button[data-button-style='glass'][data-selected]",
     ]);
+  });
+
+  /*
+   * FLOATING CHROME: the translucent fill frosts from the bar's
+   * `--ui-control-backdrop` (floating-chrome/control-backdrop.ts), none
+   * where unset, at zero specificity so `glass` and `uiMaterial` keep their
+   * own backdrop.
+   */
+  it('reads the bar’s control backdrop behind its fill, none where unset, at zero specificity', () => {
+    expect(rule(`:where(${BORDERED})`)).toBe(
+      '-webkit-backdrop-filter: var(--ui-control-backdrop, none); backdrop-filter: var(--ui-control-backdrop, none);',
+    );
+    // The button never writes the knob: a container does.
+    expect(css).not.toMatch(/--ui-control-backdrop\s*:/);
+  });
+});
+
+/*
+ * THE FILLED STYLE'S ONE-OFF (≙ `.tint(_:)` written on one prominent
+ * item): `--ui-button-prominent-fill` and `--ui-button-prominent-ink`, read
+ * with the primary pair as their fallbacks, at rest and in the hover and
+ * press mixes; the button never sets them.
+ */
+describe('button.css · the prominent knobs', () => {
+  const css = readFileSync(resolve(__dirname, 'button.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\(\s/g, '(')
+    .replace(/\s\)/g, ')');
+
+  /** Every rule with exactly this selector, their bodies joined. */
+  function rule(selector: string): string {
+    const bodies: string[] = [];
+    for (
+      let start = css.indexOf(`${selector} {`);
+      start >= 0;
+      start = css.indexOf(`${selector} {`, start + 1)
+    ) {
+      bodies.push(
+        css.slice(css.indexOf('{', start) + 1, css.indexOf('}', start)),
+      );
+    }
+    if (bodies.length === 0) throw new Error(`no rule «${selector}»`);
+    return bodies.join(' ');
+  }
+
+  const PROMINENT = ".ui-button[data-button-style='borderedProminent']";
+  const FILL = 'var(--ui-button-prominent-fill, var(--sys-color-primary))';
+
+  it('fills with the knob, the primary pair when unset', () => {
+    const rest = rule(PROMINENT);
+    expect(rest).toContain(`background: ${FILL};`);
+    expect(rest).toContain(
+      'color: var(--ui-button-prominent-ink, var(--sys-color-on-primary));',
+    );
+  });
+
+  it('mixes the same fill under the pointer and pressed', () => {
+    const mix = `background: color-mix(in srgb, ${FILL} 85%, var(--sys-color-background));`;
+    expect(rule(`${PROMINENT}:hover:not(:disabled)`)).toContain(mix);
+    expect(rule(`${PROMINENT}:active:not(:disabled)`)).toContain(mix);
+    // No mix of the bare primary is left to disagree with a one-off.
+    expect(css).not.toContain(
+      'color-mix(in srgb, var(--sys-color-primary) 85%',
+    );
+  });
+
+  it('never sets either knob itself', () => {
+    expect(css).not.toMatch(/--ui-button-prominent-(?:fill|ink)\s*:/);
+  });
+});
+
+/*
+ * THE FILE PICKER (≙ `PhotosPicker`, a `Button` presenting
+ * `.fileImporter`): a `span[uiButton]` in a `<label>` holds the file input
+ * it opens; the button hides it and draws its focus and its disabled state
+ * as its own — never dimmed while busy (the BUSY ruling).
+ */
+describe('button.css · the file picker', () => {
+  const css = readFileSync(resolve(__dirname, 'button.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\(\s/g, '(')
+    .replace(/\s\)/g, ')');
+
+  /** One rule's body, found by its exact (whitespace-folded) selector. */
+  function rule(selector: string): string {
+    const start = css.indexOf(`${selector} {`);
+    if (start < 0) throw new Error(`no rule «${selector}» in button.css`);
+    return css
+      .slice(css.indexOf('{', start) + 1, css.indexOf('}', start))
+      .trim();
+  }
+
+  const HOLDS = ":has(> input[type='file']";
+
+  it('hides the input it holds with the clip recipe, anchored inside the pill', () => {
+    expect(rule(".ui-button > input[type='file']")).toBe(
+      'position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;',
+    );
+    // Zero specificity, so a positioned button keeps its own `position`.
+    expect(rule(`:where(.ui-button${HOLDS}))`)).toBe('position: relative;');
+  });
+
+  it('draws the house ink ring while the input has keyboard focus, the white one over media', () => {
+    expect(rule(`.ui-button${HOLDS}:focus-visible)`)).toBe(
+      'outline: var(--sys-focus-ring-width) solid var(--sys-color-ring); outline-offset: var(--sys-focus-ring-offset);',
+    );
+    expect(rule(`.ui-button[data-on-media]${HOLDS}:focus-visible)`)).toBe(
+      'outline-color: var(--sys-color-on-media);',
+    );
+    expect(
+      css.indexOf(`.ui-button[data-on-media]${HOLDS}:focus-visible) {`),
+    ).toBeGreaterThan(css.indexOf(`.ui-button${HOLDS}:focus-visible) {`));
+  });
+
+  it('dims with a disabled input and takes no pointer, never while busy', () => {
+    const dim = `.ui-button:not([data-state='loading'])${HOLDS}:disabled)`;
+    // No pointer (≙ `.disabled(_:)`, no highlight): the span never matches
+    // the `:not(:disabled)` that gates the hover and press rules.
+    expect(rule(dim)).toBe(
+      'opacity: var(--sys-opacity-disabled); pointer-events: none;',
+    );
+    expect(document.createElement('span').matches(':disabled')).toBe(false);
+
+    const pill = document.createElement('span');
+    pill.className = 'ui-button';
+    const input = pill.appendChild(document.createElement('input'));
+    input.type = 'file';
+    expect(pill.matches(dim)).toBe(false);
+    input.disabled = true;
+    expect(pill.matches(dim)).toBe(true);
+    // A busy pill whose input is disabled for the upload keeps its ring
+    // undimmed: «a button at work is not a button asleep».
+    pill.dataset['state'] = 'loading';
+    expect(pill.matches(dim)).toBe(false);
+    // Only an input it holds itself counts.
+    delete pill.dataset['state'];
+    const nested = document.createElement('span');
+    nested.className = 'ui-button';
+    nested.appendChild(document.createElement('span')).appendChild(input);
+    expect(nested.matches(dim)).toBe(false);
+  });
+
+  it('answers 44 when small, past its 36 paint on the block axis, as any small button does', () => {
+    const SLOP =
+      'calc((var(--control-size-small) - var(--control-size-regular)) / 2)';
+    const target = `.ui-button[data-control-size='small']${HOLDS})::before`;
+    expect(rule(target)).toBe(
+      `content: ''; position: absolute; inset: ${SLOP} 0;`,
+    );
+    // The same box the small button's own slop draws, anchored by the
+    // picker's zero-specificity `position: relative`.
+    expect(
+      rule(".ui-button[data-control-size='small']:where(button, a)::before"),
+    ).toBe(rule(target));
+
+    const host = `.ui-button[data-control-size='small']${HOLDS})`;
+    const pill = document.createElement('span');
+    pill.className = 'ui-button';
+    pill.dataset['controlSize'] = 'small';
+    expect(pill.matches(host)).toBe(false);
+    const input = pill.appendChild(document.createElement('input'));
+    input.type = 'file';
+    expect(pill.matches(host)).toBe(true);
+    pill.dataset['controlSize'] = 'regular';
+    expect(pill.matches(host)).toBe(false);
   });
 });
 

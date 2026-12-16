@@ -86,6 +86,30 @@
     border-radius: 2px;
   }
 
+  /* ── A TRAILING ACCESSORY'S BOUNDS HUG ITS INK ──────────────────────
+   *
+   * ≙ an SF Symbol, whose bounds hug its ink wherever it stands: a List
+   * row's disclosure indicator and a menu Picker's ⌃⌄ end on the row's
+   * trailing margin, where a Toggle ends, and a button's padding is the
+   * only room after them. The Material grid pads every glyph to its
+   * square, so the disclosure chevron (`chevron_right`) ends 0.375 of its
+   * box short of the box's end and the pop-up pair (`unfold_more`) 0.33.
+   * Those two trailing accessories give that bearing back, everywhere:
+   * the glyph's own trait, never its place.
+   *
+   * The margin is the glyph's own (`.ui-icon__glyph`), in ITS em, so a
+   * stepped glyph (`uiImageScale`) trims its own size's bearing; the host
+   * shrinks by it, a negative inline margin clips no ink, and it mirrors
+   * itself in RTL. Keyed on the intent, as the expand chevron below is:
+   * the values are the bundled artwork's, measured from its paths
+   * (material-glyphs.generated.ts). */
+  .ui-icon[data-name='nav.disclosure'] > .ui-icon__glyph {
+    margin-inline-end: -0.375em;
+  }
+  .ui-icon[data-name='field.popUp'] > .ui-icon__glyph {
+    margin-inline-end: -0.33em;
+  }
+
   /* ── THE DISCLOSURE CHEVRON ANSWERS ITS TRIGGER ─────────────────────
    *
    * One rule, house-wide: a `field.expand` chevron inside anything that

@@ -36,7 +36,11 @@ describe('uiButton · roles that draw their standard label', () => {
     });
     for (const context of matrix.contexts) {
       const button = matrix.at(context);
-      expect(glyphs(button)).toEqual(['role.close']);
+      // Where the place shows titles alone (an alert's answers), the label
+      // draws no glyph at all rather than drawing one to hide.
+      expect(glyphs(button)).toEqual(
+        LABEL_LOOKS[context].labelStyle === 'titleOnly' ? [] : ['role.close'],
+      );
       expect(title(button)).toBe(UI_DEFAULT_WORDS.close);
       const label = button.querySelector('ui-label') as HTMLElement;
       expect(label.dataset['labelStyle']).toBe(LABEL_LOOKS[context].labelStyle);

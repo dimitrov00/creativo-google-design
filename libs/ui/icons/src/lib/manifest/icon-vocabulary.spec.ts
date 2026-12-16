@@ -75,6 +75,30 @@ describe('the bundled vocabulary', () => {
 });
 
 /**
+ * The completion checklist (≙ `Label(item, systemImage: done ?
+ * "checkmark.circle.fill" : "circle")`): a pending item is an empty ring.
+ * The house cut is FILL 1, which draws `radio_button_unchecked` as a solid
+ * disc that reads as done, so the ring is drawn by hand, stroked.
+ */
+describe('the completion checklist', () => {
+  it('draws a pending item as an empty ring of Material’s own diameter, never a fill', () => {
+    expect('checklist.pending' in UI_ICON_REGISTRY).toBe(false);
+    const ring = UI_ICON_VECTORS['checklist.pending'];
+    expect(ring.viewBox).toBe('0 0 24 24');
+    expect(ring.paths).toEqual([
+      {
+        // A circle of radius 9 about the box's centre: 20 units across at
+        // its outer edge with the 2-unit stroke, as Material's ring is.
+        d: 'M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0z',
+        fill: 'none',
+        stroke: 'currentColor',
+        strokeWidth: 2,
+      },
+    ]);
+  });
+});
+
+/**
  * The staff client card's keys, pinned one by one
  * (docs/design-research/client-card-redesign.md §8.2).
  *

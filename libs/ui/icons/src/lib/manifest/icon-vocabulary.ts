@@ -104,9 +104,9 @@ export const UI_ICON_REGISTRY = {
    *  (what you earned). Its own key so an unread/read mark can diverge
    *  later without touching a call site. */
   'account.notifications': 'notifications',
-  /** Profile-completion checklist: item done / still pending. */
+  /** Profile-completion checklist: item done. Its still-pending twin,
+   *  `checklist.pending`, is a hand-drawn ring (UI_ICON_VECTORS below). */
   'checklist.done': 'check',
-  'checklist.pending': 'radio_button_unchecked',
   /** Guest-locked affordance — login pill, locked menu rows. */
   'auth.locked': 'lock',
 
@@ -171,8 +171,10 @@ export const UI_ICON_REGISTRY = {
    *  account a session is opened for. Shares `manage_accounts` with the
    *  profile intents; this one is where support opens one. */
   'admin.support': 'manage_accounts',
-  /** Marker on links that leave the site (footer external links). */
-  'link.external': 'arrow_forward',
+  /** Marker on links that leave the site (≙ a SwiftUI `Link`'s
+   *  `arrow.up.right`), wherever it stands: ↗, never `nav.explore`'s →,
+   *  which goes on inside the app. */
+  'link.external': 'arrow_outward',
   /** Apply-via-Instagram CTA on the hiring section. */
   'hiring.apply': 'arrow_right_alt',
 
@@ -452,8 +454,12 @@ export const UI_ICON_REGISTRY = {
   /* The staff schedule's four renderings. Separate intents rather than one
      `calendar.view` key, because the switcher shows the CURRENT one and the
      four must be distinguishable at a glance in a 44pt target. */
-  /** The complete run as a list — visits and sellable gaps in clock order. */
-  'calendar.viewAgenda': 'view_agenda',
+  /** The complete run as a list — visits and sellable gaps in clock order.
+   *  A bulleted list (≙ `list.bullet`), open line art like the toolbar's
+   *  search and filter beside it: FILL 1's `view_agenda` is two solid
+   *  slabs, the heaviest thing in the bar, as if it were selected (the
+   *  `stairs` → `signpost` precedent below). */
+  'calendar.viewAgenda': 'format_list_bulleted',
   /** One day, one column per barber. */
   'calendar.viewDay': 'calendar_view_day',
   /** Three days side by side. */
@@ -882,11 +888,33 @@ export const UI_ICON_REGISTRY = {
 
 /* ── Vector icons — marks Material Symbols does not carry ────────────── */
 /**
- * Brand and signature marks as inert path data. Same rendering path as a
- * remote override, so this table is also the worked example of what a
- * backend may send for a key (see `icon-manifest.ts`).
+ * Brand and signature marks, and the marks the house cut (FILL 1) cannot
+ * draw hollow, as inert path data. Same rendering path as a remote
+ * override, so this table is also the worked example of what a backend
+ * may send for a key (see `icon-manifest.ts`).
  */
 export const UI_ICON_VECTORS = {
+  /** Profile-completion checklist: item still pending (≙ SF Symbols'
+   *  `circle` beside a done item): an empty ring, never a filled mark,
+   *  which reads as done or selected in every checklist. Material's own
+   *  ring geometry, 20 units across on a 24-unit box, stroked here because
+   *  the house cut is FILL 1 and FILL 1 draws `radio_button_unchecked` as a
+   *  solid disc. The done item rides `checklist.done`'s bare check until
+   *  the glyph table carries `check_circle` (`pnpm icons:glyphs`), when a
+   *  completion-only done key takes the filled check-circle of this same
+   *  diameter. */
+  'checklist.pending': {
+    iconAsset: UiIconAsset.Vector,
+    viewBox: '0 0 24 24',
+    paths: [
+      {
+        d: 'M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0z',
+        fill: 'none',
+        stroke: 'currentColor',
+        strokeWidth: 2,
+      },
+    ],
+  },
   /** Instagram — Material carries no brand glyphs. The v2 stroke mark:
    *  rounded square, lens, dot; 2-unit strokes on a 24-unit box. */
   'social.instagram': {

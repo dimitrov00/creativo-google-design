@@ -2,7 +2,10 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { UiBackdropDirective } from '@creativo/ui/environment';
+import {
+  UiBackdropDirective,
+  type UiBadgeProminence,
+} from '@creativo/ui/environment';
 import type { UiIconName } from '@creativo/ui/icons';
 import { contrastRatio, parseHex, UI_THEMES } from '@creativo/ui/tokens';
 import { UiBadge } from './badge';
@@ -107,6 +110,68 @@ describe('UiBadge · glyph and media', () => {
     fixture.componentInstance.onMedia.set(true);
     fixture.detectChanges();
     expect(badge().getAttribute('data-on-media')).toBe('');
+  });
+});
+
+/*
+ * OVER A PRESSABLE SURFACE'S LAYER (owner, 2026-12-11: «Yes, solid
+ * capsules»): the capsule says on itself that it stands over the hover and
+ * press layer — a solid green, amber or red one, from its own resolved
+ * look — and the shared grammar lifts what carries the stamp
+ * (modifiers.css), naming no element.
+ */
+@Component({
+  imports: [UiBadge],
+  template: `<span
+    uiBadge
+    data-testid="badge"
+    [uiTone]="tone()"
+    [uiProminence]="prominence()"
+    >3</span
+  >`,
+})
+class LayerHost {
+  readonly tone = signal<UiBadgeTone>('neutral');
+  readonly prominence = signal<UiBadgeProminence | undefined>(undefined);
+}
+
+describe('UiBadge · over the state layer', () => {
+  it('stamps data-over-state-layer exactly on a solid success, warning or destructive capsule', async () => {
+    await TestBed.configureTestingModule({
+      imports: [LayerHost],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(LayerHost);
+    const badge = (): HTMLElement =>
+      fixture.nativeElement.querySelector('[data-testid="badge"]');
+    const tones: readonly UiBadgeTone[] = [
+      'neutral',
+      'accent',
+      'success',
+      'warning',
+      'destructive',
+    ];
+    const prominences: readonly (UiBadgeProminence | undefined)[] = [
+      undefined,
+      'decreased',
+      'standard',
+      'increased',
+    ];
+    for (const tone of tones) {
+      for (const prominence of prominences) {
+        fixture.componentInstance.tone.set(tone);
+        fixture.componentInstance.prominence.set(prominence);
+        fixture.detectChanges();
+        const lifted =
+          prominence === 'increased' &&
+          (tone === 'success' || tone === 'warning' || tone === 'destructive');
+        expect(
+          badge().getAttribute('data-over-state-layer'),
+          `${tone} · ${prominence ?? 'unset'}`,
+        ).toBe(lifted ? '' : null);
+        // The stamp follows the look it is drawn with.
+        expect(badge().getAttribute('data-tone')).toBe(tone);
+      }
+    }
   });
 });
 
