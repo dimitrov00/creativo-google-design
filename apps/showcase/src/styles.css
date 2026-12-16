@@ -150,12 +150,14 @@
   }
 
   /* Bare prose links only — never anchors acting as DS controls (uiButton,
-     uiCard, uiListRow, anything uiInteractive: every DS host wears a `ui-*`
-     class), carrying an explicit uiForegroundStyle stamp, or riding the
-     uiLink inline-link recipe (mirrors apps/web/src/styles.css).
+     uiCard, uiListRow, anything uiInteractive: every DS host wears a class
+     that starts `ui-`, matched as the whole first class or after a space,
+     so a class with `ui-` inside a word keeps the prose look), carrying an
+     explicit uiForegroundStyle stamp, or riding the uiLink inline-link
+     recipe (mirrors apps/web/src/styles.css).
      THE ACCENT LAW (2026-09-29): a prose link is the ink around it on an
      accent underline; the orange is the rule under the word. */
-  a:not(.ui-button):not([class*='ui-']):not([data-foreground-style]):not(
+  a:not([class^='ui-'], [class*=' ui-']):not([data-foreground-style]):not(
       [data-interactive]
     ):not([data-link]) {
     color: inherit;
