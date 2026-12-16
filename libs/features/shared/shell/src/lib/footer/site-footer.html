@@ -11,11 +11,15 @@
     <!-- Preferences lead — mirrors the nav menu's controls. -->
     <cr-locale-theme-toggle variant="toolbar" />
 
-    <!-- ── Sitemap columns — one template over the typed column model ── -->
+    <!-- ── Sitemap columns — one template over the typed column model ──
+         As many columns as fit with each at least the longest link's width
+         (≙ `GridItem(.adaptive(minimum: 96))`): three on a phone that holds
+         them, two on a narrower one, where a third would cut «Работно
+         време» in two. -->
     <nav [attr.aria-label]="t('landing.nav.primary')">
       <ui-grid
         class="cr-footer__grid"
-        [uiColumns]="3"
+        uiAdaptiveMinimum="6rem"
         uiSpacing="comfortable"
         uiRowSpacing="loose"
       >

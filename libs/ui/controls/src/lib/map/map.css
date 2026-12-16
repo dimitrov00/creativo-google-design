@@ -233,3 +233,16 @@
 .maplibregl-map .maplibregl-cooperative-gesture-screen {
   z-index: 3;
 }
+
+/* ── MapLibre's bottom corners stand above what covers the map ──────────
+   The attribution (OpenFreeMap / OpenStreetMap, the compact (i)) is the
+   tiles' licence terms, so it is never left under a sheet: the owner says
+   how much of the map's bottom edge is covered (`uiBottomInsetFraction`,
+   published as `--ui-map-bottom-inset`, a share of the map's height) and
+   the corners stand on that line (≙ MapKit's Legal label, inside the map's
+   safe area). Unlayered for the same reason as the blocks above; the
+   descendant form out-specifies the vendor's single class. */
+.ui-map .maplibregl-ctrl-bottom-left,
+.ui-map .maplibregl-ctrl-bottom-right {
+  bottom: var(--ui-map-bottom-inset, 0%);
+}

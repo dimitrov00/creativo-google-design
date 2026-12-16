@@ -1,8 +1,8 @@
 /* v2 landing-footer.tsx — compact sitemap footer in the e-commerce register.
    Structure and typography ride the DS primitives (ui-divider hairlines,
-   ui-grid columns, ui-stack rhythm, plain uiText anchor rows); only the page
-   gutters, the narrow grid override, the text-link hover exception and the
-   arrow embellishment stay local. */
+   ui-grid columns — how many, the template's adaptive minimum — ui-stack
+   rhythm, plain uiText anchor rows); only the page gutters, the text-link
+   hover exception and the arrow embellishment stay local. */
 
 :host {
   display: block;
@@ -14,13 +14,6 @@
 .cr-footer__inner {
   padding-inline: var(--landing-gutter);
   padding-block-start: var(--sys-space-spacious);
-}
-
-/* 3-up sitemap collapses to 2-up under the v2 sm breakpoint (40rem). */
-@media (width < 40rem) {
-  .cr-footer__grid {
-    --ui-grid-columns: 2;
-  }
 }
 
 /* The column header's pitch above its rows is the compact stack gap in the

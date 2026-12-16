@@ -175,21 +175,27 @@ describe('mark-scale.css', () => {
     return found[0]?.[2] ?? '';
   }
 
-  it('starts a word at its ratio along the scale and steps it back by that share of its own width', () => {
+  it('starts a word at its ratio along the scale and centres it under its point, never past the scale and its inset', () => {
     const mark = rule('.ui-mark-scale__mark');
     expect(mark).toContain(
       'margin-inline-start: calc(var(--ui-mark-scale-ratio, 0) * 100%);',
     );
+    // Half its own width back (centred), held between the scale's start
+    // and end — inset included — measured in the scale's width (`cqi`).
+    // A ruler's «26» used to step back 0.96 of itself and stand left of
+    // its tick, over the one before it.
     expect(mark).toContain(
-      'translate: calc(var(--ui-mark-scale-ratio, 0) * -100%) 0;',
+      'translate: clamp( calc( var(--ui-mark-scale-ratio, 0) * -100cqi - var(--ui-mark-scale-inset, 0px) ), -50%, calc( (1 - var(--ui-mark-scale-ratio, 0)) * 100cqi + var(--ui-mark-scale-inset, 0px) - 100% ) ) 0;',
     );
+    // The words measure the scale itself, never a container further out.
+    expect(rule('.ui-mark-scale')).toContain('container-type: inline-size;');
   });
 
-  it('steps back the other way in a right-to-left page, where the scale starts on the right', () => {
+  it('centres and holds the other way in a right-to-left page, where the scale starts on the right', () => {
     // The margin is logical and `translate` is not: without the twin every
-    // word past the start hung off its point, towards the far end.
+    // word hung off its point, towards the far end.
     expect(rule('.ui-mark-scale__mark:dir(rtl)')).toContain(
-      'translate: calc(var(--ui-mark-scale-ratio, 0) * 100%) 0;',
+      'translate: clamp( calc( (1 - var(--ui-mark-scale-ratio, 0)) * -100cqi - var(--ui-mark-scale-inset, 0px) + 100% ), 50%, calc( var(--ui-mark-scale-ratio, 0) * 100cqi + var(--ui-mark-scale-inset, 0px) ) ) 0;',
     );
   });
 });

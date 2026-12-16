@@ -74,16 +74,20 @@ export function visibleMarks(
  * THE MARK SCALE — the words under a drawn range, each under its point.
  *
  * Placement is CSS only: every label sits at its ratio `r` along the scale
- * and shifts back by `r` of its OWN width, so the first word starts where
- * the range starts, the last ends where it ends and a middle one centres on
- * its point — no label ever hangs past the track it names (the slider's
- * end labels used to, by half a word). The words stack in one grid cell,
- * so the scale is as tall as its tallest label and nobody measures text.
+ * and centres on its point (≙ a tick label under its tick), stopping at the
+ * scale's end only where centring would hang it past it — no label ever
+ * hangs past the track it names (the slider's end labels used to, by half
+ * a word), and none stands beside its point (a middle word used to step
+ * back `r` of its own width and stood over the point before it). The words
+ * stack in one grid cell, so the scale is as tall as its tallest label and
+ * nobody measures text.
  *
  * `--ui-mark-scale-inset` lets an owner pull both ends in — the slider
  * keeps its thumb's half-width, so a point's word sits under the thumb's
- * centre at that value. The scale is decoration to a reader (`aria-hidden`):
- * the meter or slider that owns it says the value in words.
+ * centre at that value, the end words too wherever half of them fits in the
+ * inset; an un-inset scale (a gauge) hugs its first and last words to its
+ * edges. The scale is decoration to a reader (`aria-hidden`): the meter or
+ * slider that owns it says the value in words.
  *
  * @uiPurpose Prints the labels under a drawn range, each one placed under its
  *   own point of the track.

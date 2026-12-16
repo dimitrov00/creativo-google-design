@@ -603,6 +603,82 @@ describe('fitLabel — a row’s word beside its figure', () => {
   it('leaves at least the ellipsis on a row too narrow for any word', () => {
     expect(fitLabel('Фейд', '618,00 € · 36 пъти', 100)).toBe('…');
   });
+
+  it('cuts the word exactly where a measured line needs the room, not where the estimate would', () => {
+    // The caption face draws about 5.8 px a glyph; the estimate says 7.
+    const measured = (text: string) => text.length * 5.8;
+    const name = 'Оформяне на брада';
+    // 17 + 1 + 14 glyphs beside a 19-glyph figure: 185.6 of the 203.8 px the
+    // figure leaves a 326 px row. The estimate (224 of 181) cut it.
+    expect(fitLabel(name, '1234,00 € · 22 пъти', 326, '52,67 € на час')).toBe(
+      'Оформяне…',
+    );
+    expect(
+      fitLabel(name, '1234,00 € · 22 пъти', 326, '52,67 € на час', measured),
+    ).toBe(name);
+    // Where it does not fit, the longest start that does, with its ellipsis:
+    // 157.8 px of room holds «Оформяне на…» and its detail (156.6), and not
+    // «Оформяне на б…» (168.2).
+    const room = 280 - (19 * 5.8 + 12);
+    expect(
+      fitLabel(name, '1234,00 € · 22 пъти', 280, '52,67 € на час', measured),
+    ).toBe('Оформяне на…');
+    expect(measured('Оформяне на… 52,67 € на час')).toBeLessThanOrEqual(room);
+    expect(measured('Оформяне на б… 52,67 € на час')).toBeGreaterThan(room);
+  });
+});
+
+/*
+ * THE ROW MEASURES ITS OWN WORDS. jsdom lays nothing out, so the drawing's
+ * `getComputedTextLength` is stood in for: 5.8 px a glyph, the caption
+ * face's own pitch. Once the drawing is on screen a row's word is fitted on
+ * that, not on the estimate.
+ */
+describe('UiBarChart · a row measures its words where they are drawn', () => {
+  it('fits a horizontal row’s word on the drawing’s measurement', async () => {
+    const proto = SVGElement.prototype as SVGElement & {
+      getComputedTextLength?: () => number;
+    };
+    proto.getComputedTextLength = function (this: SVGElement) {
+      return (this.textContent ?? '').length * 5.8;
+    };
+    try {
+      const name = 'Оформяне на брада';
+      const { chart, fixture } = render((host) => {
+        host.orientation.set('horizontal');
+        host.bars.set([
+          {
+            label: name,
+            detail: '52,67 € на час',
+            parts: [{ part: UiChartPart.Worked, value: 1 }],
+          },
+        ]);
+        host.valueText.set(['1234,00 € · 22 пъти']);
+      });
+      const word = () =>
+        chart
+          .querySelector('.ui-bar-chart__label')
+          ?.firstChild?.textContent?.trim();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      // On screen, the measured line fits whole in the 320 px the drawing
+      // has here, where the estimate cut it.
+      expect(fitLabel(name, '1234,00 € · 22 пъти', 320, '52,67 € на час')).toBe(
+        'Оформяне…',
+      );
+      expect(word()).toBe(name);
+      // The probe is never painted and never read.
+      const probe = chart.querySelector('.ui-bar-chart__probe');
+      expect(probe?.getAttribute('aria-hidden')).toBe('true');
+    } finally {
+      delete proto.getComputedTextLength;
+    }
+  });
+
+  it('draws no probe on a vertical chart', () => {
+    const { chart } = render();
+    expect(chart.querySelector('.ui-bar-chart__probe')).toBeNull();
+  });
 });
 
 /*

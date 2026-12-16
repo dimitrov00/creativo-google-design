@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   ViewEncapsulation,
   afterNextRender,
@@ -108,8 +109,11 @@ const PICK_PITCH = 44;
  * A caption glyph's width, near enough, for the one layout decision SVG
  * cannot make itself: on a horizontal row the word and the figure share one
  * line, so a word longer than the room the figure leaves is ellipsized
- * (the accessible name keeps it whole). An estimate, not a measurement —
- * the kit draws from numbers alone.
+ * (the accessible name keeps it whole). Only the ESTIMATE, used until the
+ * drawing is on screen and can measure its own words (`fitLabel`'s
+ * `measure`), and where it never can (no layout: a server, a test). It
+ * runs wide on purpose (the caption face draws about 5.8 a glyph), so an
+ * estimate cuts too early and never runs a word into its figure.
  */
 const CHAR_WIDTH = 7;
 const TEXT_GAP = 12;
@@ -127,26 +131,42 @@ function toneOf(tone: number | null | undefined): number | null {
     : null;
 }
 
+/** How wide a line of a row's words is drawn, in px. */
+export type UiTextMeasure = (text: string) => number;
+
+/** The estimate: every glyph `CHAR_WIDTH` wide. */
+const estimate: UiTextMeasure = (text) => text.length * CHAR_WIDTH;
+
 /**
  * The word as it fits beside its figure on a row of `width`, and beside its
  * `detail` when it has one: the detail is drawn whole after the word (one
- * space between them), so only the word yields.
+ * space between them), so only the word yields — the longest start of it
+ * that fits with its ellipsis (≙ `Text(name).lineLimit(1)` beside a figure
+ * that is `fixedSize()`). `measure` says how wide a line is drawn: the
+ * drawing's own measurement once it is on screen, else the estimate.
  */
 export function fitLabel(
   label: string,
   valueText: string,
   width: number,
   detail = '',
+  measure: UiTextMeasure = estimate,
 ): string {
-  const room = Math.floor(
-    (width -
-      valueText.length * CHAR_WIDTH -
-      (valueText ? TEXT_GAP : 0) -
-      (detail ? (detail.length + 1) * CHAR_WIDTH : 0)) /
-      CHAR_WIDTH,
-  );
-  if (label.length <= room) return label;
-  return room <= 1 ? '…' : `${label.slice(0, room - 1).trimEnd()}…`;
+  const room = width - (valueText ? measure(valueText) + TEXT_GAP : 0);
+  const line = (word: string): string => (detail ? `${word} ${detail}` : word);
+  if (measure(line(label)) <= room) return label;
+  const cut = (length: number): string =>
+    `${label.slice(0, length).trimEnd()}…`;
+  // The cut's width only grows with its length, so the longest that fits
+  // is found by halving: one measurement per halving, never one per glyph.
+  let fits = 0;
+  let over = label.length;
+  while (over - fits > 1) {
+    const length = Math.floor((fits + over) / 2);
+    if (measure(line(cut(length))) <= room) fits = length;
+    else over = length;
+  }
+  return fits === 0 ? '…' : cut(fits);
 }
 
 type BarSegment = {
@@ -277,8 +297,13 @@ export class UiBarChart {
 
   private readonly host =
     inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly destroyRef = inject(DestroyRef);
   private readonly svg = viewChild<ElementRef<SVGSVGElement>>('drawing');
   private readonly measured = elementWidth(this.svg);
+  /** An unseen line in the words' own face, which a row's words are measured on. */
+  private readonly probe = viewChild<ElementRef<SVGTextElement>>('probe');
+  /** Bumped when the page's fonts finish loading: what was measured in a fallback face is measured again. */
+  private readonly fontsLoaded = signal(0);
 
   /** Set once the first frame is on screen: nothing glides before it. */
   protected readonly settled = signal(false);
@@ -286,6 +311,37 @@ export class UiBarChart {
   private readonly focused = signal(0);
 
   protected readonly width = computed(() => this.measured() || FALLBACK_WIDTH);
+
+  /**
+   * HOW WIDE A ROW'S WORDS ARE DRAWN, measured where they are drawn: the
+   * unseen probe line takes each candidate and the drawing says its length
+   * (`getComputedTextLength`), in the face, size and figures the words
+   * really have, so a word is cut exactly where its figure needs the room
+   * and not some 70 px early. `null` before the drawing is on screen and
+   * where nothing is laid out (a server, a test): the row then fits on the
+   * estimate. One cache per face, as a load swaps the face under it.
+   */
+  private readonly measure = computed<UiTextMeasure | null>(() => {
+    this.fontsLoaded();
+    const probe = this.probe()?.nativeElement;
+    if (
+      !this.settled() ||
+      probe === undefined ||
+      typeof probe.getComputedTextLength !== 'function'
+    ) {
+      return null;
+    }
+    const widths = new Map<string, number>();
+    return (text) => {
+      let width = widths.get(text);
+      if (width === undefined) {
+        probe.textContent = text;
+        width = probe.getComputedTextLength();
+        widths.set(text, width);
+      }
+      return width;
+    };
+  });
 
   private readonly vertical = computed(
     () => this.uiOrientation() === 'vertical',
@@ -416,6 +472,7 @@ export class UiBarChart {
     const pitch = this.rowPitch();
     const gap = this.rowGap();
     const pickable = this.uiPickable();
+    const measure = horizontal ? (this.measure() ?? undefined) : undefined;
 
     return order.flatMap((index, position) => {
       const bar = bars.at(index);
@@ -446,7 +503,7 @@ export class UiBarChart {
       const mark: BarMark = {
         index,
         label: horizontal
-          ? fitLabel(bar.label, valueText, width, detail)
+          ? fitLabel(bar.label, valueText, width, detail, measure)
           : bar.label,
         detail,
         valueText,
@@ -496,7 +553,19 @@ export class UiBarChart {
   );
 
   constructor() {
-    afterNextRender(() => this.settled.set(true));
+    afterNextRender(() => {
+      this.settled.set(true);
+      // A web font that lands after the first frame changes every word's
+      // width: the rows are fitted again in the face they are drawn in.
+      const fonts = this.host.ownerDocument.fonts as FontFaceSet | undefined;
+      if (fonts === undefined) return;
+      const loaded = (): void => this.fontsLoaded.update((n) => n + 1);
+      void fonts.ready.then(loaded);
+      fonts.addEventListener('loadingdone', loaded);
+      this.destroyRef.onDestroy(() =>
+        fonts.removeEventListener('loadingdone', loaded),
+      );
+    });
   }
 
   /** The roving tab stop of a pickable chart; a drawing takes none. */

@@ -11,6 +11,7 @@ import {
   UiBackdropDirective,
   UiButtonStyleDirective,
   UiControlSizeDirective,
+  UiTintDirective,
 } from '@creativo/ui/environment';
 import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
@@ -20,15 +21,18 @@ import { ThemeService } from './theme.service';
 /**
  * Locale + theme control pair — v2 `locale-theme-toggle.tsx`.
  *   overlay — chrome-media chips over the dark hero video;
- *   toolbar — track chips on solid surfaces (menu, footer), toolbar-tinted
- *             ink (accent in light / foreground in dark) like v2's
- *             `toolbarControl({ surface: 'track' })`.
+ *   toolbar — the gray utility chips on solid surfaces (menu, footer):
+ *             bordered and neutral, the header's own chips, so both glyphs
+ *             take one ink (≙ `.tint(.gray)` on the pair). Accent-tinted,
+ *             the labelled chip inked its globe the one orange and the
+ *             glyph-only chip beside it stayed ink: two inks in one group.
  * Chips ride uiButton whole: base typography (callout 600), the bordered /
  * glass hover tiers, and the exact 44px regular size — the theme chip is
  * a square member of the header chip group, its label the glyph alone.
- * The pair's style, backdrop and size are said ONCE, on the stack that holds
- * them (≙ `.buttonStyle(_:)` and `.controlSize(.regular)` on their HStack);
- * the size is pinned because the toggle stands wherever its host is written.
+ * The pair's style, tint, backdrop and size are said ONCE, on the stack
+ * that holds them (≙ `.buttonStyle(_:)`, `.tint(_:)` and
+ * `.controlSize(.regular)` on their HStack); the size is pinned because the
+ * toggle stands wherever its host is written.
  */
 @Component({
   selector: 'cr-locale-theme-toggle',
@@ -42,6 +46,7 @@ import { ThemeService } from './theme.service';
     UiIcon,
     UiLabel,
     UiStack,
+    UiTintDirective,
   ],
   host: { class: 'cr-prefs', '[attr.data-variant]': 'variant()' },
   template: `
@@ -51,6 +56,7 @@ import { ThemeService } from './theme.service';
         uiAlignment="center"
         uiSpacing="tight"
         [uiButtonStyle]="variant() === 'overlay' ? 'glass' : 'bordered'"
+        [uiTint]="variant() === 'overlay' ? undefined : 'neutral'"
         [uiBackdrop]="variant() === 'overlay' ? 'media' : undefined"
         uiControlSize="regular"
       >
@@ -65,8 +71,7 @@ import { ThemeService } from './theme.service';
         >
           <!-- Locale glyph: no local sizing and no ink of its own — the
                button's tier gives it the same medium (20px) glyph as the
-               theme chip beside it, and a labelled bordered button inks it
-               the one orange, at full strength. -->
+               theme chip beside it, and the pair's tint the same ink. -->
           <ui-icon uiName="prefs.language" />
           {{ t('landing.prefs.localeCode') }}
         </button>

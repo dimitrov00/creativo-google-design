@@ -53,6 +53,11 @@
     display: block;
     inline-size: 1em;
     block-size: 1em;
+    /* The reset caps every svg at its container (max-inline-size: 100%);
+       the glyph is always its own 1em square, and a trimmed trailing
+       accessory (below) hangs its blank bearing past a host that the trim
+       has narrowed on purpose — capped, it would shrink to fit instead. */
+    max-inline-size: none;
     font-size: 1em;
     fill: currentColor;
   }

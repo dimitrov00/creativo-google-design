@@ -104,8 +104,9 @@ export const UI_ICON_REGISTRY = {
    *  (what you earned). Its own key so an unread/read mark can diverge
    *  later without touching a call site. */
   'account.notifications': 'notifications',
-  /** Profile-completion checklist: item done. Its still-pending twin,
-   *  `checklist.pending`, is a hand-drawn ring (UI_ICON_VECTORS below). */
+  /** A check: an item done, a choice made. The completion checklist's
+   *  done item is `checklist.complete`, the filled disc of its pending
+   *  ring's diameter (UI_ICON_VECTORS below). */
   'checklist.done': 'check',
   /** Guest-locked affordance — login pill, locked menu rows. */
   'auth.locked': 'lock',
@@ -460,12 +461,14 @@ export const UI_ICON_REGISTRY = {
    *  slabs, the heaviest thing in the bar, as if it were selected (the
    *  `stairs` → `signpost` precedent below). */
   'calendar.viewAgenda': 'format_list_bulleted',
-  /** One day, one column per barber. */
-  'calendar.viewDay': 'calendar_view_day',
-  /** Three days side by side. */
+  /* One day (`calendar.viewDay`) and a Monday-first week
+     (`calendar.viewWeek`) are drawn by hand, open line art for the same
+     reason (UI_ICON_VECTORS below). */
+  /** Three days side by side. FILL 1's `view_column` is three solid bars;
+   *  its line art waits on the showcase's page table taking `view_column`
+   *  for the segmented-control page's mark, which draws it from this table
+   *  today (`docs.page.segmentedControl`). */
   'calendar.viewThreeDay': 'view_column',
-  /** A Monday-first week. */
-  'calendar.viewWeek': 'calendar_view_week',
   /** Which facts each agenda card carries — several dials, the sliders
    *  (distinct from `action.filter`'s funnel, which narrows WHAT is drawn). */
   'calendar.cardFields': 'tune',
@@ -899,16 +902,68 @@ export const UI_ICON_VECTORS = {
    *  which reads as done or selected in every checklist. Material's own
    *  ring geometry, 20 units across on a 24-unit box, stroked here because
    *  the house cut is FILL 1 and FILL 1 draws `radio_button_unchecked` as a
-   *  solid disc. The done item rides `checklist.done`'s bare check until
-   *  the glyph table carries `check_circle` (`pnpm icons:glyphs`), when a
-   *  completion-only done key takes the filled check-circle of this same
-   *  diameter. */
+   *  solid disc. Its done twin is `checklist.complete`. */
   'checklist.pending': {
     iconAsset: UiIconAsset.Vector,
     viewBox: '0 0 24 24',
     paths: [
       {
         d: 'M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0z',
+        fill: 'none',
+        stroke: 'currentColor',
+        strokeWidth: 2,
+      },
+    ],
+  },
+  /** Profile-completion checklist: item done (≙ SF Symbols'
+   *  `checkmark.circle.fill` beside `circle`): a filled disc of the pending
+   *  ring's own 20-unit diameter, so one column holds one size, with the
+   *  check knocked out of it — Material's `check_circle` geometry, a
+   *  2-unit stroke with round ends, wound against the disc so the
+   *  non-zero rule leaves it open. Not `checklist.done`'s bare check,
+   *  which a menu, a stepper and a badge draw as a mark of its own. */
+  'checklist.complete': {
+    iconAsset: UiIconAsset.Vector,
+    viewBox: '0 0 24 24',
+    paths: [
+      {
+        d: 'M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0zM8.457 11.643a1 1 0 0 0-1.414 1.414l2.85 2.85a1 1 0 0 0 1.414 0l5.65-5.65a1 1 0 0 0-1.414-1.414L10.6 13.786z',
+      },
+    ],
+  },
+  /** The staff schedule's one day, one column per barber: the day's slab
+   *  between its two rules, as open line art at the house stroke (2 units
+   *  on 24, round ends) beside the toolbar's search and filter. FILL 1's
+   *  `calendar_view_day` is a solid slab, the heaviest thing in the bar,
+   *  as if it were selected (`calendar.viewAgenda`'s precedent). */
+  'calendar.viewDay': {
+    iconAsset: UiIconAsset.Vector,
+    viewBox: '0 0 24 24',
+    paths: [
+      {
+        d: 'M4 4h16M4 20h16',
+        fill: 'none',
+        stroke: 'currentColor',
+        strokeWidth: 2,
+        strokeLinecap: 'round',
+      },
+      {
+        d: 'M5 8h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z',
+        fill: 'none',
+        stroke: 'currentColor',
+        strokeWidth: 2,
+      },
+    ],
+  },
+  /** The staff schedule's Monday-first week: a frame cut in four columns,
+   *  open line art at the house stroke, where FILL 1's
+   *  `calendar_view_week` is four solid bars (as `calendar.viewDay`). */
+  'calendar.viewWeek': {
+    iconAsset: UiIconAsset.Vector,
+    viewBox: '0 0 24 24',
+    paths: [
+      {
+        d: 'M5 6h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM8 7v10M12 7v10M16 7v10',
         fill: 'none',
         stroke: 'currentColor',
         strokeWidth: 2,

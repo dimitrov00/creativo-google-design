@@ -7,6 +7,7 @@ import {
   PLATFORM_ID,
   ViewEncapsulation,
   afterNextRender,
+  computed,
   effect,
   inject,
   input,
@@ -112,7 +113,10 @@ const BOTTOM_EDGE_PADDING = 56;
   // pin/indicator DOM below is created imperatively for MapLibre, so it never
   // receives Angular's `_ngcontent-*` attribute at all.
   encapsulation: ViewEncapsulation.None,
-  host: { class: 'ui-map' },
+  host: {
+    class: 'ui-map',
+    '[style.--ui-map-bottom-inset]': 'coveredShare()',
+  },
 })
 export class UiMap {
   private readonly platformId = inject(PLATFORM_ID);
@@ -155,6 +159,17 @@ export class UiMap {
    * this layout goes wrong.
    */
   readonly uiBottomInsetFraction = input(0);
+  /**
+   * The covered strip as a share of the map's height, for MapLibre's own
+   * corners (map.css): the attribution keeps its licence terms in sight
+   * just above the sheet (≙ MapKit's Legal label, which stays inside the
+   * map's safe area over a presented sheet). Capped at half, as the camera's
+   * padding is: a sheet at its tallest covers the corner as it covers the
+   * map.
+   */
+  protected readonly coveredShare = computed(
+    () => `${Math.min(Math.max(this.uiBottomInsetFraction(), 0), 0.5) * 100}%`,
+  );
   /**
    * Pixels of the map's TOP edge covered by something else — a toolbar
    * floating over it.

@@ -287,6 +287,17 @@ describe('icon.css · a trailing accessory’s side bearing', () => {
     },
   );
 
+  it('keeps a trimmed glyph its full 1em: the reset’s svg cap never fits it to its narrowed host', () => {
+    // reset.css caps every svg at `max-inline-size: 100%`; the trim narrows
+    // the host below the glyph's 1em on purpose, so without this the glyph
+    // would be squeezed to the host and its artwork drawn at 62.5% (the
+    // chevron) or 67% (the pop-up pair). jsdom lays nothing out, so the
+    // declaration itself is the guard.
+    const glyph = rule('.ui-icon .ui-icon__glyph');
+    expect(glyph).toContain('inline-size: 1em;');
+    expect(glyph).toContain('max-inline-size: none;');
+  });
+
   it('keys the trim on the intent alone, never on where the glyph stands', () => {
     const trims = [
       ...css.matchAll(/([^{}]+)\{[^{}]*margin-inline-end[^{}]*\}/g),
