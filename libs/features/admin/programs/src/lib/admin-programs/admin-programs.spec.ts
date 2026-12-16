@@ -792,6 +792,8 @@ describe('AdminPrograms', () => {
       const top = host.querySelector<HTMLButtonElement>(
         '[data-testid="admin-order-row-pos_c"] [data-testid="admin-order-top"]',
       );
+      // Each place is a command, drawn by the menu (≙ a Button in a Menu).
+      expect(top?.getAttribute('data-menu-item-style')).toBe('command');
       top?.click();
       fixture.detectChanges();
       // The list shows the move at once, ahead of the save.
@@ -1022,6 +1024,13 @@ describe('AdminPrograms', () => {
         'admin-contact-add-EMAIL',
         'admin-contact-add-INSTAGRAM',
       ]);
+      // Each way to add is a command, drawn by the menu (≙ a Button in a
+      // Menu, its glyph and its word).
+      for (const item of host.querySelectorAll(
+        '[data-testid^="admin-contact-add-"]',
+      )) {
+        expect(item.getAttribute('data-menu-item-style')).toBe('command');
+      }
 
       click(host, 'admin-contact-add-EMAIL');
       await settle(fixture);
