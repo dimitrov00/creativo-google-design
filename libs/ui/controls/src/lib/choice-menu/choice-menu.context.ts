@@ -51,6 +51,32 @@ export const CHOICE_MENU_LOOKS = {
 } as const satisfies Record<UiContext, ChoiceMenuLook>;
 
 /**
+ * The trigger the picker draws itself where it stands, when the consumer
+ * projects none (`[uiMenuTrigger]`): `rowValue` as a row's value (≙ a
+ * `Picker` with `.pickerStyle(.menu)` in a `Form` or `List` row, which
+ * draws its selection and the ⌃⌄ at the row's trailing edge — SwiftUI
+ * changes the picker by its place there), `null` everywhere else, where the
+ * trigger stays the consumer's (a pill, a chip, an avatar button).
+ */
+export type ChoiceMenuTrigger = 'rowValue' | null;
+
+/** Per context: the trigger the picker draws when the consumer brings none. */
+export const CHOICE_MENU_TRIGGERS = {
+  content: null,
+  topBar: null,
+  bottomBar: null,
+  floatingBar: null,
+  sectionHeader: null,
+  card: null,
+  list: null,
+  listRow: 'rowValue',
+  form: 'rowValue',
+  menu: null,
+  alert: null,
+  tabBar: null,
+} as const satisfies Record<UiContext, ChoiceMenuTrigger>;
+
+/**
  * Per context: null where the picker is drawn, or what to write instead
  * where it is not.
  */

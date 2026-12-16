@@ -24,6 +24,52 @@
     display: block;
   }
 
+  /* THE ROW'S VALUE (choice-menu.ts «AS A ROW'S VALUE»; ≙ a menu Picker in
+     a Form or List row): the chosen option's words, then the ⌃⌄, in the
+     ink of the row's trailing slot (inherited: the quiet ink, the row's own
+     on a chosen row, the tertiary on a disabled one). Its face is the
+     small rung (36), a capsule, which is the whole of what hover, press
+     (`uiInteractive`) and the focus ring paint; a transparent box past its
+     edges answers 44, a target that never paints (the house 44 floor, ≙ a
+     menu Picker taking taps across its row's height). Its trailing padding
+     hangs into the row's inset, so the ⌃⌄ — whose bounds hug its ink
+     (icon.css) — ends where the row's content ends. It gives back the
+     block padding its row still keeps round the slot
+     (`--ui-list-row-accessory-padding`: none where the slot gave it back
+     itself, the compact step on a value row and in a form's columns), so
+     the row stays its own floor whether the value stands on the label's
+     line or drops under it, and the padding is given back once. The ⌃⌄ is
+     the row's glyph step (20), the step every mark a row ends in takes
+     (owner, 2026-11-06), not the picker's own font. */
+  .ui-choice-menu__trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sys-space-tight);
+    min-block-size: var(--control-size-small);
+    max-inline-size: 100%;
+    margin-block: calc(-1 * var(--ui-list-row-accessory-padding, 0px));
+    margin-inline-end: calc(-1 * var(--sys-space-compact));
+    padding-inline: var(--sys-space-compact);
+    border-radius: var(--control-radius-capsule);
+    corner-shape: round;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    --ui-icon-size: var(--ui-icon-medium);
+  }
+
+  .ui-choice-menu__trigger::before {
+    content: '';
+    position: absolute;
+    inset: calc((var(--control-size-small) - var(--control-size-regular)) / 2) 0;
+  }
+
+  .ui-choice-menu__trigger-value {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   /* A PICKER's leading column, held open by the RUN when portraits are in
      it (`data-rail`, choice-menu.ts): a row WITHOUT a face in a run that
      has them still owes the same rail, or every name below it steps
@@ -72,15 +118,13 @@
   /* A SUBMENU ROW (owner review 2026-11-09): a filter, not a choice —
      the dimension's name, its value under it in the secondary ink, and a
      quiet chevron where a chosen row would put its check. No tint, no
-     check: two of these are two filters in force at once. */
+     check: two of these are two filters in force at once. The chevron is
+     the row's disclosure, in the tertiary ink every row's disclosure takes
+     (list-row.css «THE DISCLOSURE'S INK»). */
   .ui-choice-menu__value {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-
-  .ui-choice-menu__chevron {
-    color: var(--sys-color-tertiary-label);
   }
 
   /* THE SUBMENU's back row: the list's title after a back chevron. */
