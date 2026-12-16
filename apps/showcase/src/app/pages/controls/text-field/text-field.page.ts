@@ -1,5 +1,10 @@
 import { TitleCasePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+} from '@angular/core';
 import type { UiControlSize } from '@creativo/ui/environment';
 import { UiTextField } from '@creativo/ui/controls';
 import { UiStack } from '@creativo/ui/layout';
@@ -7,6 +12,8 @@ import {
   UiForegroundStyleDirective,
   UiTextDirective,
 } from '@creativo/ui/modifiers';
+import { SampleLanguage } from '@showcase/catalog/sample-language.service';
+import type { SampleLanguageCode } from '@showcase/catalog/sample-words';
 import { ScDemo } from '@showcase/shared/demo';
 import { ScFigure, ScFigures } from '@showcase/shared/figure';
 import {
@@ -54,4 +61,19 @@ export class TextFieldPage {
   ];
 
   protected readonly sizes: UiControlSize[] = ['small', 'regular', 'large'];
+
+  private readonly samples = inject(SampleLanguage);
+  /** A note long enough to grow the field past its two rows. */
+  protected readonly grownNote = computed(
+    () => GROWN_NOTE[this.samples.language()],
+  );
 }
+
+/**
+ * The grown field's words in each of the samples' languages: a field's
+ * value is no text the site's word swap reaches.
+ */
+const GROWN_NOTE: Readonly<Record<SampleLanguageCode, string>> = {
+  bg: 'Късо отстрани и по-дълго отгоре, без граница помежду им. Остави брадата и оформи врата, както миналия път.',
+  en: 'Short at the sides and longer on top, with no line between them. Keep the beard and trim the neck, the same as last time.',
+};

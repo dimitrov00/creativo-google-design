@@ -25,7 +25,7 @@
   /* A line break typed in a paragraph or a quote is a line break. */
   .ui-rich-text__paragraph,
   .ui-rich-text__quote {
-    white-space: pre-line;
+    white-space: var(--ui-rich-text-white-space, pre-line);
     text-wrap: pretty;
   }
 

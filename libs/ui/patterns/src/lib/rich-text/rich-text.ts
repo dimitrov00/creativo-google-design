@@ -58,6 +58,7 @@ export type UiRichImageSource = (imageId: string) => string | null;
   encapsulation: ViewEncapsulation.None,
 })
 export class UiRichTextRuns {
+  /** The runs of one line, in reading order: their words, how they are set and where they link. */
   readonly uiSpans = input.required<readonly RichText.Span[]>();
 
   protected readonly Style = RichSpanStyle;
@@ -108,7 +109,9 @@ export class UiRichTextRuns {
  * @uiSwiftUI `Text` drawn from a Markdown `AttributedString`
  * @uiAliases rich text, markdown, prose, article, formatted text, wysiwyg,
  *   description, body copy
- * @uiNotThis A search match inside one line is `ui-marked-text`.
+ * @uiNotThis A search match inside one line is `ui-marked-text`; writing a
+ *   description is `ui-text-editor`.
+ * @uiCssVar --ui-rich-text-white-space How a paragraph or a quote keeps its white space, in place of folding runs of spaces: the text editor keeps every space as typed (`pre-wrap`).
  */
 @Component({
   selector: 'ui-rich-text',

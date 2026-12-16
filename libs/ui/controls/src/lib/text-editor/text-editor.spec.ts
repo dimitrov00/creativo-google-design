@@ -1,14 +1,11 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import {
-  UiRichTextEditor,
-  type UiRichTextEditorWords,
-} from './rich-text-editor';
+import { UiTextEditor, type UiTextEditorWords } from './text-editor';
 import type { Editor } from '@tiptap/core';
 import { ProgramImageId } from '@core/primitives';
-import type { UiRichImageUpload } from './rich-text-editor.model';
+import type { UiRichImageUpload } from './text-editor.model';
 
-const WORDS: UiRichTextEditorWords = {
+const WORDS: UiTextEditorWords = {
   toolbar: 'Formatting',
   paragraph: 'Text',
   heading1: 'Heading',
@@ -58,8 +55,8 @@ function touchScreen(): () => void {
 }
 
 @Component({
-  imports: [UiRichTextEditor],
-  template: `<ui-rich-text-editor
+  imports: [UiTextEditor],
+  template: `<ui-text-editor
     [uiMarkdown]="markdown()"
     [uiWords]="words"
     [uiMaxChars]="max()"
@@ -94,7 +91,7 @@ class HostComponent {
   }
 }
 
-describe('UiRichTextEditor', () => {
+describe('UiTextEditor', () => {
   let fixture: ComponentFixture<HostComponent>;
   let host: HTMLElement;
 
@@ -119,7 +116,7 @@ describe('UiRichTextEditor', () => {
     fixture = TestBed.createComponent(HostComponent);
     fixture.componentInstance.markdown.set(markdown);
     fixture.detectChanges();
-    host = fixture.nativeElement.querySelector('ui-rich-text-editor');
+    host = fixture.nativeElement.querySelector('ui-text-editor');
     await vi.waitFor(() => {
       fixture.detectChanges();
       expect(host.hasAttribute('data-ready')).toBe(true);
@@ -127,7 +124,7 @@ describe('UiRichTextEditor', () => {
   }
 
   const content = (): HTMLElement =>
-    host.querySelector('.ui-rich-text-editor__content') as HTMLElement;
+    host.querySelector('.ui-text-editor__content') as HTMLElement;
   const tool = (id: string): HTMLButtonElement =>
     host.querySelector(`[data-testid="rich-tool-${id}"]`) as HTMLButtonElement;
   /** The tools: `ui-menu`'s toolbar, over the selection or the keyboard. */
@@ -439,7 +436,7 @@ describe('UiRichTextEditor', () => {
       );
       expect(fixture.componentInstance.uploaded).toEqual([PNG]);
       const frame = content().querySelector<HTMLElement>(
-        '.ui-rich-text-editor__image',
+        '.ui-text-editor__image',
       );
       expect(frame?.style.aspectRatio).toBe('1600 / 900');
       expect(frame?.querySelector('img')?.getAttribute('src')).toBe(
@@ -459,15 +456,13 @@ describe('UiRichTextEditor', () => {
         expect(lastAnswer()).toContain('![](act-0123_1600x900)'),
       );
       expect(lastAnswer()).toContain('- Fades\n- Beards');
-      expect(
-        content().querySelector('li .ui-rich-text-editor__image'),
-      ).toBeNull();
+      expect(content().querySelector('li .ui-text-editor__image')).toBeNull();
     });
 
     it('holds a stored picture’s place, and draws it when its address arrives', async () => {
       await ready('![The chair](act-0123_1600x900)');
       const frame = content().querySelector<HTMLElement>(
-        '.ui-rich-text-editor__image',
+        '.ui-text-editor__image',
       );
       expect(frame?.hasAttribute('data-pending')).toBe(true);
       expect(frame?.querySelector('img')?.getAttribute('alt')).toBe(
@@ -499,7 +494,7 @@ describe('UiRichTextEditor', () => {
           host.querySelector('[data-testid="rich-image-refusal"]')?.textContent,
         ).toContain('This picture cannot be used.'),
       );
-      expect(content().querySelector('.ui-rich-text-editor__image')).toBeNull();
+      expect(content().querySelector('.ui-text-editor__image')).toBeNull();
       expect(lastAnswer()).toBeUndefined();
     });
 
@@ -586,7 +581,7 @@ describe('UiRichTextEditor', () => {
     const offered = (): string[] =>
       Array.from(
         menu().querySelectorAll(
-          '[role="option"]:not([data-testid="rich-slash-close"]) .ui-rich-text-editor__slash-label',
+          '[role="option"]:not([data-testid="rich-slash-close"]) .ui-text-editor__slash-label',
         ),
         (label) => label.textContent?.trim() ?? '',
       );
@@ -630,7 +625,7 @@ describe('UiRichTextEditor', () => {
       // A quiet «Type to search…» after the /, until something is typed.
       expect(
         content()
-          .querySelector('.ui-rich-text-editor__slash-ghost')
+          .querySelector('.ui-text-editor__slash-ghost')
           ?.getAttribute('data-placeholder'),
       ).toBe('Type to search…');
       // The combobox pattern, on the text itself.
@@ -652,7 +647,7 @@ describe('UiRichTextEditor', () => {
       // The rows found stand on their own, uncaptioned; no ghost any more.
       expect(menu().querySelector('[role="group"]')).toBeNull();
       expect(
-        content().querySelector('.ui-rich-text-editor__slash-ghost'),
+        content().querySelector('.ui-text-editor__slash-ghost'),
       ).toBeNull();
 
       key('Backspace');

@@ -1,9 +1,12 @@
 <sc-page scTitle="Text Field">
   <ng-container scLede>
-    Matches SwiftUI's <code>TextField</code>, and <code>TextEditor</code> in its
-    multiline form. It is one directive on native
+    Matches SwiftUI's <code>TextField</code>, and on a textarea
+    <code>TextField(axis: .vertical)</code>: plain text over a few lines. It is
+    one directive on native
     <code>input[uiTextField] / textarea[uiTextField]</code> elements, so labels,
-    autofill and validation semantics stay native.
+    autofill and validation semantics stay native. Formatted text (headings,
+    lists, links) is <code>ui-text-editor</code>, SwiftUI's
+    <code>TextEditor</code> bound to an <code>AttributedString</code>.
   </ng-container>
 
   <sc-anatomy
@@ -151,9 +154,12 @@
 
   <sc-demo scTitle="Multiline">
     <ng-container scAbout>
-      <code>textarea[uiTextField]</code> matches <code>TextEditor</code>. It
-      opens at 2× its tier's min height, so the ladder must visibly step: large
-      &gt; regular &gt; small.
+      <code>textarea[uiTextField]</code> matches
+      <code>TextField(axis: .vertical)</code>, or a <code>TextEditor</code> over
+      a plain <code>String</code>: a note, a reason, a short bio. It opens at 2×
+      its tier's min height, so the ladder must visibly step: large &gt; regular
+      &gt; small. It grows with its text, a line at a time, and has no drag
+      handle.
     </ng-container>
     <sc-figures>
       @for (size of sizes; track size) {
@@ -170,6 +176,34 @@
         ></textarea>
       </sc-figure>
       }
+    </sc-figures>
+  </sc-demo>
+
+  <sc-demo scTitle="Room for lines">
+    <ng-container scAbout>
+      The native <code>rows</code> is the room the field keeps while it holds
+      fewer lines, like <code>.lineLimit(4, reservesSpace: true)</code>; past
+      it, the field grows with the text. Without <code>rows</code> it keeps two
+      rows of its tier. Type in either to watch it grow.
+    </ng-container>
+    <sc-figures>
+      <sc-figure scCaption="Room for four lines" scCode='textarea rows="4"'>
+        <textarea
+          uiTextField
+          rows="4"
+          placeholder="Notes for your stylist"
+          aria-label="Notes for your stylist"
+          class="text-field__control"
+        ></textarea>
+      </sc-figure>
+      <sc-figure scCaption="Grown with its text" scCode="textarea">
+        <textarea
+          uiTextField
+          aria-label="Notes for your stylist"
+          class="text-field__control"
+          [value]="grownNote()"
+        ></textarea>
+      </sc-figure>
     </sc-figures>
   </sc-demo>
 </sc-page>

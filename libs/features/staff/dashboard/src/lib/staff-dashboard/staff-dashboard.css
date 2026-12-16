@@ -882,11 +882,6 @@
   min-inline-size: 0;
 }
 
-.staff-cancel__body textarea[uiTextField] {
-  resize: vertical;
-  min-block-size: 5rem;
-}
-
 /* ── THE DAY'S HEALTH (OR-2) ────────────────────────────────────────────
  *
  * A chair the sheet could not read in full is an all-day row built from the

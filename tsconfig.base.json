@@ -32,8 +32,8 @@
       "@creativo/ui/modifiers": ["./libs/ui/modifiers/src/index.ts"],
       "@creativo/ui/charts": ["./libs/ui/charts/src/index.ts"],
       "@creativo/ui/controls": ["./libs/ui/controls/src/index.ts"],
-      "@creativo/ui/controls/rich-text-editor": [
-        "./libs/ui/controls/src/rich-text-editor.ts"
+      "@creativo/ui/controls/text-editor": [
+        "./libs/ui/controls/src/text-editor.ts"
       ],
       "@creativo/ui/docs": ["./libs/ui/docs/src/index.ts"],
       "@creativo/ui/layout": ["./libs/ui/layout/src/index.ts"],

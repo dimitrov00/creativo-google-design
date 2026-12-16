@@ -76,11 +76,6 @@
       ".ui-phone-field__options .ui-list-group > .ui-list-row[data-selected]",
       ".ui-phone-field__options .ui-list-row[data-active]"
     ],
-    "libs/ui/controls/src/lib/rich-text-editor/rich-text-editor.css": [
-      ".ui-rich-text-editor__row > .ui-text-field",
-      ".ui-rich-text-editor__content .ui-rich-text__paragraph",
-      ".ui-rich-text-editor__content .ui-rich-text__quote"
-    ],
     "libs/ui/controls/src/lib/search-field/search-field.css": [
       ".ui-search-field .ui-search-field__native.ui-text-field:hover:not(:focus-visible):not(:disabled)",
       ".ui-search-field__faces .ui-avatar[data-control-size='small']",
@@ -239,17 +234,13 @@
     "libs/features/client/booking/src/lib/chrome/booking-select.css": [
       ".booking-pick:has(.ui-avatar)"
     ],
-    "libs/features/client/booking/src/lib/contact-sheet/booking-contact-sheet.css": [
-      ".booking-contact__body textarea[uiTextField]"
-    ],
     "libs/features/client/booking/src/lib/location-step/booking-location-step.css": [
       ".booking-location ui-detent-sheet",
       ".booking-location ui-page-action-bar"
     ],
     "libs/features/client/booking/src/lib/review-step/booking-review-step.css": [
       ".booking-review__map > ui-map",
-      ".booking-review__place > a[uiButton]",
-      ".booking-note__body textarea[uiTextField]"
+      ".booking-review__place > a[uiButton]"
     ],
     "libs/features/client/booking/src/lib/schedule-step/booking-schedule-step.css": [
       "ui-calendar-scroller",
@@ -358,8 +349,7 @@
       "ui-toast"
     ],
     "libs/features/staff/dashboard/src/lib/staff-dashboard/staff-dashboard.css": [
-      ".agenda-card__party ui-icon",
-      ".staff-cancel__body textarea[uiTextField]"
+      ".agenda-card__party ui-icon"
     ],
     "libs/features/staff/dashboard/src/lib/staff-home/staff-home.css": [
       ".staff-home__notices:has(ui-notice)"

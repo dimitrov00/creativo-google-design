@@ -35,6 +35,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
+        "feat(ui): close and confirm buttons draw their own label, and a form's section header is the list label",
+    },
+    {
+      date: '2026-12-16',
+      subject:
         "chore(ui): the environment's guards are on and the old inputs are gone (#226)",
     },
     {
@@ -86,6 +91,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
+        "feat(ui): close and confirm buttons draw their own label, and a form's section header is the list label",
+    },
+    {
+      date: '2026-12-16',
+      subject:
         "chore(ui): the environment's guards are on and the old inputs are gone (#226)",
     },
     {
@@ -116,11 +126,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-09',
       subject:
         'refactor(workspace): apply P0 and P1 architecture review improvements (#180)',
-    },
-    {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
     },
   ],
   'libs/ui/controls/src/lib/ambient-video/ambient-video.ts': [
@@ -735,46 +740,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
         'feat(app): profile editing, resumable onboarding, ui-menu, one app scope',
     },
   ],
-  'libs/ui/controls/src/lib/rich-text-editor/rich-text-editor.ts': [
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): a label shows its icon, its title or both by where it stands (#223)',
-    },
-    {
-      date: '2026-12-15',
-      subject:
-        'feat(ui): an environment that containers provide and elements read (#219)',
-    },
-    {
-      date: '2026-12-14',
-      subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-08',
-      subject: 'fix: defects the rulings audit found (#178)',
-    },
-    {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the rich text editor takes Notion's look — a bare page, tools over the selection and a «/» menu of blocks (#167)",
-    },
-    {
-      date: '2026-11-30',
-      subject:
-        "feat(programs): staff put pictures in a role's description (#159)",
-    },
-    {
-      date: '2026-11-30',
-      subject:
-        "feat(programs): staff write a role's description in a rich text editor (#158)",
-    },
-  ],
   'libs/ui/controls/src/lib/search-field/search-field.ts': [
     {
       date: '2026-12-16',
@@ -896,6 +861,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
         "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
     },
   ],
+  'libs/ui/controls/src/lib/text-editor/text-editor.ts': [],
   'libs/ui/controls/src/lib/time-field/time-field.ts': [
     {
       date: '2026-12-16',
@@ -2167,6 +2133,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
+        "feat(ui): close and confirm buttons draw their own label, and a form's section header is the list label",
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'feat(ui): badges, avatars, progress and section headers take their context (#224)',
     },
     {
@@ -2195,11 +2166,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-10-25',
       subject: 'chore: pass E — the leftovers, and a gate with no red baseline',
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
     },
   ],
   'libs/ui/patterns/src/lib/sheet-action-bar/sheet-action-bar.ts': [
@@ -3318,6 +3284,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/icons/src/lib/label/label.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        "feat(ui): close and confirm buttons draw their own label, and a form's section header is the list label",
+    },
     {
       date: '2026-12-16',
       subject:

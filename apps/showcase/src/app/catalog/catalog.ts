@@ -127,6 +127,8 @@ const PAGE_ICONS: Readonly<Record<string, UiIconName>> = {
   'media-card': 'docs.page.asyncImage',
   'progress-ring': 'docs.page.progressView',
   form: 'docs.page.textField',
+  'text-editor': 'docs.page.textEditor',
+  'rich-text': 'docs.page.richText',
 };
 
 const control = (
@@ -398,6 +400,7 @@ export const CATALOG: readonly CatalogGroup[] = [
       control('ambient-video', 'Ambient video', 'ui-ambient-video'),
       control('map', 'Map', 'ui-map'),
       control('marked-text', 'Marked text', 'ui-marked-text'),
+      docs('rich-text'),
       control('date-tile', 'Date tile', 'ui-date-tile'),
       control(
         'charts',
@@ -494,6 +497,7 @@ export const CATALOG: readonly CatalogGroup[] = [
     components: true,
     entries: [
       control('text-field', 'Text field', 'uiTextField'),
+      docs('text-editor'),
       docs('form'),
       control('unit-field', 'Unit field', 'ui-unit-field'),
       control('amount-field', 'Amount field', 'ui-amount-field'),

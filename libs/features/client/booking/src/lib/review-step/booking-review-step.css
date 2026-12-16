@@ -157,8 +157,3 @@
     var(--sys-space-spacious)
   );
 }
-
-.booking-note__body textarea[uiTextField] {
-  resize: vertical;
-  min-block-size: 6rem;
-}

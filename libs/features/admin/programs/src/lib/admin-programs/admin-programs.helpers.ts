@@ -9,7 +9,7 @@ import {
 import type { Course, Position, ShopEvent } from '@core/entities';
 import type { ProgramSaveError } from '@core/errors';
 import type { Locale, LocationId, Result } from '@core/primitives';
-import type { UiRichTextEditorWords } from '@creativo/ui/controls/rich-text-editor';
+import type { UiTextEditorWords } from '@creativo/ui/controls/text-editor';
 import type { UiIconName } from '@creativo/ui/icons';
 import { ProgramsTab } from '../admin-programs.store';
 
@@ -335,8 +335,8 @@ export function buildTranslatedInputs(
 export function buildEditorWords(
   transloco: TranslocoService,
   lang: string | undefined,
-): UiRichTextEditorWords {
-  const word = (key: keyof UiRichTextEditorWords): string =>
+): UiTextEditorWords {
+  const word = (key: keyof UiTextEditorWords): string =>
     transloco.translate(`admin.programs.richText.${key}`, {}, lang);
   return {
     toolbar: word('toolbar'),
