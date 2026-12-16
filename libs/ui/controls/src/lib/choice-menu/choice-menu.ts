@@ -182,7 +182,13 @@ export class UiChoiceLeading {
  * `regular`), its value on the label's line or dropped under it
  * (`uiTrailingDrops`). Opening it is the picker's own: a press presents
  * the menu. Its accessible name is `uiLabel`, then the value («Брои се:
- * Всяко посещение»). The row's label says what the choice is of:
+ * Всяко посещение»). A VALUE THAT MAY RUN LONG wants its row to say
+ * `uiTrailingDrops` (≙ the `ViewThatFits` a value row is): the value then
+ * drops under the label when the two cannot share a line, and ends in «…»
+ * only where it is wider than the whole row. A plain row never shrinks its
+ * trailing slot (list-row.ts), so there a value wider than the room the
+ * row leaves would push the label out. The row's label says what the
+ * choice is of:
  * ```html
  * <li uiListRow uiSize="regular" uiTrailingDrops>
  *   Брои се
@@ -218,7 +224,8 @@ export class UiChoiceLeading {
  * and may close it when another popover opens; a pick closes it here.
  *
  * @uiPurpose The select: one option out of a list, picked from a popover that
- *   opens from the consumer's own trigger.
+ *   opens from the consumer's own trigger, or, as a list row's value, from the
+ *   value and ⌃⌄ it draws itself.
  * @uiSwiftUI `Picker` with `.pickerStyle(.menu)`
  * @uiAliases select, dropdown, combobox, picker, option list, popover menu
  * @uiNotThis Two to five short answers all worth seeing are

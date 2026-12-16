@@ -40,8 +40,11 @@
      the row stays its own floor whether the value stands on the label's
      line or drops under it, and the padding is given back once. No cap of
      its own on its width: one at its box's 100% would undo the overhang
-     and cut the words short of the room the row gives them; in a narrow
-     row it shrinks as the menu's item, its words ending in «…». The ⌃⌄ is
+     and cut the words short of the room the row gives them. Its words end
+     in «…» only where the picker's box is capped at its column (above): on
+     a row that drops its value (`uiTrailingDrops`), a value wider than the
+     whole row. A plain row never shrinks its trailing slot, so a value
+     that may run long wants that row (choice-menu.ts). The ⌃⌄ is
      the row's glyph step (20), the step every mark a row ends in takes
      (owner, 2026-11-06), not the picker's own font. */
   .ui-choice-menu__trigger {

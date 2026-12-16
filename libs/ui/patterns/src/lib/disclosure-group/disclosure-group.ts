@@ -83,7 +83,9 @@ let nextContentId = 0;
  *   uiListRow`.
  * @uiSlot [uiLeading] A glyph before the label, in the label row's leading slot.
  * @uiSlot [uiTrailing] The value the folded content comes to («2 приложени»,
- *   «Няма»), before the chevron; it gives way as a value row's does.
+ *   «Няма»), before the chevron; it gives way as a value row's does. A value
+ *   shown only while folded is the caller's to drop, under `@if` on the
+ *   `uiExpanded` it binds (≙ a label that reads `isExpanded`).
  * @uiSlot default What unfolds under the label, inset as a row's words are.
  * @uiCssVar --ui-list-row-start-radius The segment's top corners in a list,
  *   which the run writes on its first cell (`ui-list-group`); the subtle rung
