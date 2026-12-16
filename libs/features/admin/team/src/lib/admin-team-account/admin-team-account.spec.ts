@@ -89,6 +89,17 @@ describe('AdminTeamAccount — someone else’s account, to the owner', () => {
     expect(piece('account-dock')).toBeNull();
   });
 
+  it('speaks every module heading as one: `uiHeaderProminence="increased"` on its modules reaches them', async () => {
+    // ≙ `.headerProminence(.increased)` on a container: the page writes it once
+    // on its modules, and every heading inside takes it.
+    const { root } = await render('u-elena');
+    const headers = [...root.querySelectorAll('ui-section-header')];
+    expect(headers.length).toBeGreaterThan(0);
+    for (const header of headers) {
+      expect(header.getAttribute('data-header-prominence')).toBe('increased');
+    }
+  });
+
   it('a tick turned raises «Запази»; saved, the whole set is sent, the page says so and the dock leaves', async () => {
     const { piece, press, text, calls, listAnswers } = await render('u-elena');
 

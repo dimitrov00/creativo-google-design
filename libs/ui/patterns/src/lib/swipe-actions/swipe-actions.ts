@@ -11,6 +11,11 @@ import {
   input,
   signal,
 } from '@angular/core';
+import {
+  provideUiEnvironment,
+  uiEnvironment,
+  type UiEnvironmentSource,
+} from '@creativo/ui/environment';
 
 /** The edge of a row an action waits behind. */
 export type UiSwipeEdge = 'leading' | 'trailing';
@@ -76,12 +81,19 @@ let closeOpenRow: (() => void) | null = null;
  * behind. The FIRST action of an edge is its primary — the outermost one,
  * and the one a full swipe runs.
  *
+ * Its glyph draws its intent's filled variant (≙ SwiftUI, which draws a
+ * swipe action's image `.fill`): the action gives what it holds
+ * `symbolVariant: 'fill'`. Each action gives it, never `ui-swipe-actions`,
+ * whose content includes the row, and SwiftUI does not fill the row's own
+ * glyphs.
+ *
  * @uiPartOf ui-swipe-actions
  * @uiPurpose One quick action revealed by swiping a row: a tinted segment
  *   with a glyph over a short word.
  */
 @Directive({
   selector: 'button[uiSwipeAction]',
+  providers: [provideUiEnvironment(UiSwipeAction)],
   host: {
     class: 'ui-swipe-action',
     type: 'button',
@@ -89,8 +101,12 @@ let closeOpenRow: (() => void) | null = null;
     '[attr.data-edge]': 'edge',
   },
 })
-export class UiSwipeAction {
+export class UiSwipeAction implements UiEnvironmentSource {
   readonly uiTint = input<UiSwipeActionTint>('neutral');
+
+  /** What the action gives its glyph: the filled variant, as SwiftUI draws
+   *  a swipe action's image; the rest is where the action stands. */
+  readonly environment = uiEnvironment(() => ({ symbolVariant: 'fill' }));
 
   readonly element =
     inject<ElementRef<HTMLButtonElement>>(ElementRef).nativeElement;

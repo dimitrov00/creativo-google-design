@@ -52,7 +52,6 @@ export const VALUE_FIELD_LOOKS = {
   list: REGULAR,
   listRow: IN_A_ROW,
   form: IN_A_ROW,
-  notice: REGULAR,
   menu: REGULAR,
   alert: REGULAR,
   tabBar: REGULAR,

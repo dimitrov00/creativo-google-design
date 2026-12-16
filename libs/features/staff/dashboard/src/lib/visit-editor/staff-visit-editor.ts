@@ -178,6 +178,7 @@ import {
   UiSheetActionBar,
   UiSheetHeadline,
 } from '@creativo/ui/patterns';
+import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
 import {
   type GridColumn,
   type GridCommit,
@@ -244,6 +245,7 @@ const TRACK_DAY_END: TrackMinute = TrackMinute.ofProven(DAY_MINUTES);
     UiChoiceTiles,
     UiDatePill,
     UiForegroundStyleDirective,
+    UiHeaderProminenceDirective,
     UiIcon,
     UiLabel,
     UiMap,

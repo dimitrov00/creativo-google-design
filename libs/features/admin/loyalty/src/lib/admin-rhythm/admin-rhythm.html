@@ -25,7 +25,7 @@
       </a>
     </div>
 
-    <div class="admin-rhythm__modules">
+    <div class="admin-rhythm__modules" uiHeaderProminence="increased">
       <!-- MA · MB -->
       <header class="admin-rhythm__module admin-rhythm__module--head">
         <h1 uiText uiFont="largeTitle" data-testid="admin-rhythm-title">
@@ -67,7 +67,6 @@
           uiNoticeActions
           type="button"
           uiButton
-          uiButtonStyle="bordered"
           data-testid="admin-rhythm-retry"
           (click)="retry()"
         >
@@ -247,7 +246,6 @@
                   uiNoticeActions
                   type="button"
                   uiButton
-                  uiButtonStyle="bordered"
                   data-testid="admin-rhythm-preview-retry"
                   (click)="retry()"
                 >
@@ -311,7 +309,7 @@
         class="admin-rhythm__module admin-rhythm__module--counts"
         [attr.aria-labelledby]="id('counts')"
       >
-        <ui-section-header uiHeaderProminence="increased">
+        <ui-section-header>
           <h2 uiTitle [id]="id('counts')">
             {{ t('admin.rhythm.counts.title') }}
           </h2>
@@ -444,7 +442,7 @@
         class="admin-rhythm__module admin-rhythm__module--interval"
         [attr.aria-labelledby]="id('interval')"
       >
-        <ui-section-header uiHeaderProminence="increased">
+        <ui-section-header>
           <h2 uiTitle [id]="id('interval')">
             {{ t('admin.rhythm.interval.title') }}
           </h2>
@@ -618,7 +616,7 @@
         class="admin-rhythm__module admin-rhythm__module--grace"
         [attr.aria-labelledby]="id('grace')"
       >
-        <ui-section-header uiHeaderProminence="increased">
+        <ui-section-header>
           <h2 uiTitle [id]="id('grace')">
             {{ t('admin.rhythm.grace.title') }}
           </h2>
@@ -690,7 +688,7 @@
         class="admin-rhythm__module admin-rhythm__module--more"
         [attr.aria-labelledby]="id('more')"
       >
-        <ui-section-header uiHeaderProminence="increased">
+        <ui-section-header>
           <h2 uiTitle [id]="id('more')">{{ t('admin.rhythm.more.title') }}</h2>
         </ui-section-header>
         <ui-list-group>
@@ -756,7 +754,7 @@
         [attr.aria-labelledby]="id('effective')"
         data-testid="admin-rhythm-effective"
       >
-        <ui-section-header uiHeaderProminence="increased">
+        <ui-section-header>
           <h2 uiTitle [id]="id('effective')">
             {{ t('admin.rhythm.effective.title') }}
           </h2>
@@ -823,7 +821,7 @@
         class="admin-rhythm__module admin-rhythm__module--history"
         [attr.aria-labelledby]="id('history')"
       >
-        <ui-section-header uiHeaderProminence="increased">
+        <ui-section-header>
           <h2 uiTitle [id]="id('history')">
             {{ t('admin.rhythm.history.title') }}
           </h2>
@@ -871,7 +869,6 @@
               uiNoticeActions
               type="button"
               uiButton
-              uiButtonStyle="bordered"
               data-testid="admin-rhythm-history-retry"
               (click)="retry()"
             >

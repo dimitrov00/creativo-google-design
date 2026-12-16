@@ -19,7 +19,7 @@
     </ui-sheet-header>
 
     @if (vm(); as page) {
-    <div class="team-page__modules">
+    <div class="team-page__modules" uiHeaderProminence="increased">
       <!-- THE HEAD: who it is and how the record stands. -->
       <ui-sheet-headline uiHeadlineStyle="hero">
         <h1 uiSheetLargeTitle uiText uiFont="title" data-testid="member-name">
@@ -166,7 +166,7 @@
       <!-- IN PREPARATION: what bookings need leads the page. -->
       @if (page.setup.length > 0) {
       <section class="team-page__module" aria-labelledby="member-setup-title">
-        <ui-section-header uiHeaderProminence="increased">
+        <ui-section-header>
           <h2 uiTitle id="member-setup-title">
             {{ t('admin.team.member.setupTitle') }}
           </h2>
@@ -232,7 +232,7 @@
 
       <!-- THE PROFILE: the same rows at rest, and who may book the person. -->
       <section class="team-page__module" aria-labelledby="member-profile-title">
-        <ui-section-header uiHeaderProminence="increased">
+        <ui-section-header>
           <h2 uiTitle id="member-profile-title">
             {{ t('admin.team.member.profileTitle') }}
           </h2>
@@ -348,7 +348,7 @@
       <!-- THE ACCOUNT beside the record, for whoever manages the team. -->
       @if (page.account; as account) {
       <section class="team-page__module" aria-labelledby="member-account-title">
-        <ui-section-header uiHeaderProminence="increased">
+        <ui-section-header>
           <h2 uiTitle id="member-account-title">
             {{ t('admin.team.member.accountTitle') }}
           </h2>
@@ -446,7 +446,7 @@
       <!-- THE LEVELS the linked account holds: the way to «Права». -->
       @if (page.levels.length > 0) {
       <section class="team-page__module" aria-labelledby="member-access-title">
-        <ui-section-header uiHeaderProminence="increased">
+        <ui-section-header>
           <h2 uiTitle id="member-access-title">
             {{ t('admin.team.member.accessTitle') }}
           </h2>

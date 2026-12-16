@@ -112,6 +112,7 @@ async function mount(options: WalletMountOptions = {}) {
     inputs:
       options.anchor === undefined ? undefined : { anchor: options.anchor },
     rig: { ...rig, vouchers, activity },
+    headerProminence: 'increased',
   });
   const page = mounted.fixture.componentInstance;
   const emitted: Emitted = { rewards: [], removed: [], code: 0, ledger: 0 };

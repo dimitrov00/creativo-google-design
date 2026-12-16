@@ -322,7 +322,7 @@
      visit count prints. -->
 @if (overview().visits; as visits) {
 <ui-stack uiSpacing="compact" data-testid="client-visits">
-  <ui-section-header uiHeaderProminence="increased">
+  <ui-section-header>
     <!-- prettier-ignore -->
     <h3 uiTitle [id]="headingId(ClientCardRegion.Visits)">{{ w.visitsModule.title }}</h3>
     @if (visitsAction(); as action) {
@@ -395,7 +395,7 @@
        button to the wallet; «Всички» does the same. -->
   @if (overview().loyalty; as loyalty) {
   <ui-stack uiSpacing="compact" data-testid="client-loyalty">
-    <ui-section-header uiHeaderProminence="increased">
+    <ui-section-header>
       <!-- prettier-ignore -->
       <h3 uiTitle [id]="headingId(ClientCardRegion.Loyalty)">{{ w.loyalty.title }}</h3>
       @if (loyalty.loadState === LoadState.Ready) {
@@ -445,7 +445,7 @@
        is one push away, its size on the heading. -->
   @if (overview().medals; as medals) {
   <ui-stack uiSpacing="compact" data-testid="client-achievements">
-    <ui-section-header uiHeaderProminence="increased">
+    <ui-section-header>
       <h3 uiTitle [id]="headingId(ClientCardRegion.Achievements)">
         {{ w.achievements.title }}
       </h3>
@@ -499,7 +499,7 @@
      edge. The date is a label on the picture, never a second target. -->
 @if (overview().photos; as photos) {
 <ui-stack uiSpacing="compact" data-testid="client-photos">
-  <ui-section-header uiHeaderProminence="increased">
+  <ui-section-header>
     <!-- prettier-ignore -->
     <h3 uiTitle [id]="headingId(ClientCardRegion.Photos)">{{ w.photos.title }}</h3>
   </ui-section-header>

@@ -35,7 +35,7 @@ import { ScCaption } from '@showcase/shared/caption';
           Change photo
         </button>
         <button uiMenuItem type="button" (click)="run('Choose photo')">
-          <ui-icon uiName="account.photo" uiScale="small" />
+          <ui-icon uiName="account.photo" uiImageScale="small" />
           Choose photo
         </button>
         <button
@@ -44,7 +44,7 @@ import { ScCaption } from '@showcase/shared/caption';
           type="button"
           (click)="run('Remove photo')"
         >
-          <ui-icon uiName="account.photoRemove" uiScale="small" />
+          <ui-icon uiName="account.photoRemove" uiImageScale="small" />
           Remove photo
         </button>
       </ui-menu>

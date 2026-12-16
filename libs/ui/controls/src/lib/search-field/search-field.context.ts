@@ -47,7 +47,6 @@ export const SEARCH_FIELD_LOOKS = {
   list: REGULAR,
   listRow: REGULAR,
   form: REGULAR,
-  notice: REGULAR,
   menu: REGULAR,
   alert: REGULAR,
   tabBar: REGULAR,

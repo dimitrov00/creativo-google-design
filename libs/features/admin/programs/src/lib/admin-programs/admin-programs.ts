@@ -66,6 +66,7 @@ import {
   UiTextDirective,
   UiVisuallyHiddenDirective,
 } from '@creativo/ui/modifiers';
+import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
 import { AdminProgramsStore, ProgramsTab } from '../admin-programs.store';
 import { createAdminProgramsForm } from './admin-programs-form';
 import {
@@ -113,6 +114,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     NgTemplateOutlet,
+    UiHeaderProminenceDirective,
     UiPhoneField,
     UiTextEditor,
     SiteHeaderComponent,

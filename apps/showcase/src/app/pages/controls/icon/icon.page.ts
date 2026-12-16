@@ -1,7 +1,8 @@
 import { TitleCasePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { UiIcon, UiLogo } from '@creativo/ui/icons';
-import type { UiIconName, UiIconScale } from '@creativo/ui/icons';
+import type { UiImageScale } from '@creativo/ui/environment';
+import type { UiIconName } from '@creativo/ui/icons';
 import { UiFlow, UiStack } from '@creativo/ui/layout';
 import { UiTextDirective } from '@creativo/ui/modifiers';
 import type { UiFontStyle } from '@creativo/ui/modifiers';
@@ -13,7 +14,7 @@ import { ScPractice } from '@showcase/shared/practice';
 import { ScSection } from '@showcase/shared/section';
 
 interface IconScaleSample {
-  readonly scale: UiIconScale;
+  readonly scale: UiImageScale;
   readonly px: number;
 }
 

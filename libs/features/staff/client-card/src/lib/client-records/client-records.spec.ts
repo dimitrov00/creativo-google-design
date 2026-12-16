@@ -89,6 +89,7 @@ async function mount(options: Partial<MountOptions> = {}) {
   const mounted = await mountAchievementsPage(ClientRecordsPage, {
     subject: subjectOf(GEORGI),
     context: georgiContext(),
+    headerProminence: 'increased',
     ...options,
   });
   /** A row as drawn: its title, its quiet line, its figure, and what leads it. */

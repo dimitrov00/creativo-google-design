@@ -2,7 +2,7 @@
    chrome over the hero video). Typography, geometry and states all come
    from button.css (base callout 600, capsule, 44px regular, the square
    theme chip of an icon-only label). Glyph sizes sit on the fixed icon ladder, NOT on
-   local font-size overrides: the locale accessory takes uiScale="small"
+   local font-size overrides: the locale accessory takes uiImageScale="small"
    (16px) in the template, the theme glyph takes the button tier's medium
    (20px) with no local sizing at all. */
 

@@ -19,7 +19,7 @@
     </ui-sheet-header>
 
     @if (vm(); as page) {
-    <div class="team-page__modules">
+    <div class="team-page__modules" uiHeaderProminence="increased">
       <!-- THE HEAD: who it is and what they are on the team. -->
       <ui-sheet-headline uiHeadlineStyle="hero">
         <h1 uiSheetLargeTitle uiText uiFont="title" data-testid="account-name">
@@ -80,7 +80,7 @@
            and the change, so not a switch). Read where they are not the
            viewer's to change. -->
       <section class="team-page__module" aria-labelledby="account-roles-title">
-        <ui-section-header uiHeaderProminence="increased">
+        <ui-section-header>
           <h2 uiTitle id="account-roles-title">
             {{ t('admin.team.account.rolesTitle') }}
           </h2>
@@ -143,7 +143,7 @@
       <!-- THE LEVELS the account holds: the way to «Права». -->
       @if (page.levels.length > 0) {
       <section class="team-page__module" aria-labelledby="account-access-title">
-        <ui-section-header uiHeaderProminence="increased">
+        <ui-section-header>
           <h2 uiTitle id="account-access-title">
             {{ t('admin.team.member.accessTitle') }}
           </h2>

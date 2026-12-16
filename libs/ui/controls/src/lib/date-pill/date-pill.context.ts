@@ -56,7 +56,6 @@ export const DATE_PILL_LOOKS = {
   list: REGULAR,
   listRow: ROW_VALUE,
   form: ROW_VALUE,
-  notice: REGULAR,
   menu: REGULAR,
   alert: REGULAR,
   tabBar: REGULAR,
@@ -76,7 +75,6 @@ export const DATE_PILL_INSTEAD = {
   list: null,
   listRow: null,
   form: null,
-  notice: null,
   // A popover in a popover: the month itself is the menu's content.
   menu: 'the month itself, `ui-month-picker`',
   alert: null,

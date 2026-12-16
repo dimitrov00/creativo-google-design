@@ -23,6 +23,7 @@ async function mount(seriesId: string, options: Partial<MountOptions> = {}) {
     subject: subjectOf(GEORGI),
     context: georgiContext(),
     inputs: { seriesId },
+    headerProminence: 'increased',
     ...options,
   });
   const medals: string[] = [];

@@ -33,6 +33,7 @@
          labelled by it. The card writes nothing; each output is a push, a
          draft change or the way back to the visit. -->
     <lib-client-card
+      uiHeaderProminence="increased"
       titleId="staff-visit-page-title"
       (openLoyalty)="openLoyalty($event)"
       (openAchievements)="openAchievements()"
@@ -96,6 +97,7 @@
          pass stands straight under the bar. «Код» opens the discount page
          clean; «История» and «Всички ›» push the ledger. -->
     <lib-client-loyalty
+      uiHeaderProminence="increased"
       titleId="staff-visit-page-title"
       [anchor]="loyaltyAnchor()"
       (openReward)="openReward($event)"
@@ -109,6 +111,7 @@
     <lib-client-ledger titleId="staff-visit-page-title" />
     } @case (EditorPage.ClientAchievements) {
     <lib-client-achievements
+      uiHeaderProminence="increased"
       titleId="staff-visit-page-title"
       (openScope)="openScope($event)"
       (openMedal)="openMedal($event)"
@@ -117,7 +120,10 @@
     } @case (EditorPage.ClientRecords) {
     <!-- «РЕКОРДИ» (§2.3.4): from the glance's line (two deep) or from
          «Постижения» (three); a leaf. -->
-    <lib-client-records titleId="staff-visit-page-title" />
+    <lib-client-records
+      uiHeaderProminence="increased"
+      titleId="staff-visit-page-title"
+    />
     } @case (EditorPage.AchievementCategory) { @if (currentScope(); as scope) {
     <lib-achievement-category
       titleId="staff-visit-page-title"
@@ -131,6 +137,7 @@
          Its category link opens «Постижения» on that chip (revision 3 §5.2);
          the page's one verb is the DOCK's, not the body's (DV-C). -->
     <lib-achievement-detail
+      uiHeaderProminence="increased"
       titleId="staff-visit-page-title"
       [seriesId]="seriesId"
       (openMedal)="replaceMedal($event)"
@@ -1185,7 +1192,7 @@
       <span class="staff-visit__state-glyph" aria-hidden="true">
         <ui-icon
           [uiName]="resolutionHead()?.icon ?? 'visit.cancelled'"
-          uiScale="large"
+          uiImageScale="large"
         />
       </span>
       <p
@@ -2309,7 +2316,7 @@
             </span>
             {{ t('staff.visit.addPhoto') }} @if (vm().photoBusy === true) {
             <span uiTrailing>
-              <ui-progress-view />
+              <ui-progress-view uiControlSize="small" />
             </span>
             }
           </button>

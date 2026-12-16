@@ -521,7 +521,7 @@
   /* A bare leading GLYPH takes the ladder's control rung, 20 (≙ a List
      row's SF Symbol at .body), the way button tiers stamp theirs — not the
      callout's 14 it inherited (2026-09-28: a catalogue row's gift measured
-     ≈12 px of ink beside a 20 pt section glyph). An explicit `uiScale` on
+     ≈12 px of ink beside a 20 pt section glyph). An explicit `uiImageScale` on
      the glyph still wins. The wrapped form (`span[uiLeading] > ui-icon`,
      the visit sheet's exits) is the same glyph. */
   .ui-list-row > .ui-icon[uileading],

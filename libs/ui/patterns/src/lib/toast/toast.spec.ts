@@ -77,6 +77,32 @@ describe('UiToast', () => {
   });
 
   /*
+   * ── ONE STYLE, WRITTEN ON THE SURFACE (2026-12-16) ────────────────────
+   * SwiftUI has no toast placement, so the toast is no context: it writes
+   * its buttons' style once on its surface, as a custom view does inside
+   * itself, and each button resolves it from there.
+   */
+  it('draws both buttons plain on the small rung, from the style its surface sets', () => {
+    fixture.componentInstance.presented.set(true);
+    fixture.detectChanges();
+    const buttons = Array.from(
+      surface().querySelectorAll<HTMLElement>('.ui-button'),
+    );
+    expect(buttons.map((button) => button.className)).toEqual([
+      expect.stringContaining('ui-toast__action'),
+      expect.stringContaining('ui-toast__dismiss'),
+    ]);
+    for (const button of buttons) {
+      expect(button.dataset['buttonStyle']).toBe('plain');
+      expect(button.dataset['controlSize']).toBe('small');
+    }
+    const glyph = surface().querySelector<HTMLElement>(
+      '.ui-toast__dismiss ui-icon',
+    );
+    expect(glyph?.dataset['scale']).toBe('small');
+  });
+
+  /*
    * ── THE DISMISS AND THE VISIBLE CLOCK (2026-09-11) ────────────────────
    * A ✕ that closes the toast at once, whose ring is the clock: it carries
    * the duration the timer runs on and freezes with the toast's own hold.
@@ -572,7 +598,10 @@ describe('toast.css', () => {
 
   it('prints the one action in the primary ink at weight 600, on the small rung', () => {
     expect(template).toContain(
-      'uiButton uiButtonStyle="plain" uiControlSize="small" uiInteractive class="ui-toast__action"',
+      'class="ui-toast__surface" uiMaterial="thick" uiButtonStyle="plain" uiControlSize="small"',
+    );
+    expect(template).toContain(
+      'uiButton uiInteractive class="ui-toast__action"',
     );
     const action = rule('.ui-toast__action');
     expect(action).toContain('--ui-button-ink: var(--sys-color-foreground);');
@@ -592,7 +621,7 @@ describe('toast.css', () => {
   it('keeps the way out quieter than the way back', () => {
     // The ✕ sets no ink: the plain button's own, the secondary label.
     expect(template).toContain(
-      'uiButton uiButtonStyle="plain" uiControlSize="small" uiInteractive class="ui-toast__dismiss"',
+      'uiButton uiInteractive class="ui-toast__dismiss"',
     );
     expect(rule('.ui-toast__dismiss')).not.toContain('--ui-button-ink');
     expect(rule('.ui-toast__dismiss')).not.toContain('color');

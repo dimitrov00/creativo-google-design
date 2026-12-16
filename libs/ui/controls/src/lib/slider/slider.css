@@ -8,7 +8,8 @@
        drawn 28. Where an engine moves the value only from its thumb (iOS
        Safari ignores a tap on the track), the thumb is the whole target. */
     --ui-slider-target: var(--control-size-regular);
-    --ui-slider-tint: var(--sys-color-accent);
+    /* The tint's ink, which a caller's `--ui-slider-tint` overrides. */
+    --ui-slider-tone: var(--sys-color-accent);
     --ui-slider-fill: 0;
     --ui-slider-quiet: color-mix(
       in srgb,
@@ -19,6 +20,14 @@
     position: relative;
     display: block;
     inline-size: 100%;
+  }
+
+  /* ≙ `.tint(.neutral)` reaching a Slider: the lit track in the foreground
+     ink instead of the accent (`data-tint`, its own input or a container's
+     `[uiTint]`). A caller's `--ui-slider-tint` on its own class still wins:
+     the lit parts read it first. */
+  .ui-slider[data-tint='neutral'] {
+    --ui-slider-tone: var(--sys-color-foreground);
   }
 
   /* The track is a regular control tall — the whole band is the target. */
@@ -44,7 +53,7 @@
     color: var(--ui-slider-quiet);
   }
   .ui-slider__ticks--lit {
-    color: var(--ui-slider-tint);
+    color: var(--ui-slider-tint, var(--ui-slider-tone));
     clip-path: inset(0 calc((1 - var(--ui-slider-fill)) * 100%) 0 0);
   }
   /* Right-to-left the value grows from the right, as the thumb and the lit
@@ -77,7 +86,7 @@
   .ui-slider__rail--lit {
     inset-inline-end: auto;
     inline-size: calc(var(--ui-slider-fill) * (100% - var(--ui-slider-thumb)));
-    background: var(--ui-slider-tint);
+    background: var(--ui-slider-tint, var(--ui-slider-tone));
   }
 
   /* THE THUMB — white in both appearances, as the platform's is, lifted a

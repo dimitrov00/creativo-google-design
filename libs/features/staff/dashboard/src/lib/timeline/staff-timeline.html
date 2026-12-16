@@ -194,7 +194,7 @@
       (keydown)="onHandleKey($event, ResizeEdge.Start, band)"
       data-testid="staff-timeline-handle-start"
     >
-      <ui-icon uiName="calendar.previous" uiScale="small" />
+      <ui-icon uiName="calendar.previous" uiImageScale="small" />
     </button>
     <button
       type="button"
@@ -215,7 +215,7 @@
       (keydown)="onHandleKey($event, ResizeEdge.End, band)"
       data-testid="staff-timeline-handle-end"
     >
-      <ui-icon uiName="calendar.next" uiScale="small" />
+      <ui-icon uiName="calendar.next" uiImageScale="small" />
     </button>
     } }
   </div>
@@ -232,7 +232,7 @@
 >
   <ui-icon
     [uiName]="edge === OffscreenEdge.Before ? 'calendar.previous' : 'calendar.next'"
-    uiScale="small"
+    uiImageScale="small"
   />
   <span class="staff-timeline__recenter-time">{{ editableTimeLabel() }}</span>
 </button>

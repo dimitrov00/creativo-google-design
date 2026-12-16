@@ -98,6 +98,19 @@ describe('AdminTeam — «Екип»', () => {
     expect(text(piece('team-member-stefan'))).toContain('Напусна на 30.09');
   });
 
+  it('speaks every module heading as one: `uiHeaderProminence="increased"` on its modules reaches them', async () => {
+    // ≙ `.headerProminence(.increased)` on a container: the page writes it once
+    // on its modules, and every heading inside takes it.
+    const { root } = await render();
+    const headers = [
+      ...root.querySelectorAll('.team-page__modules ui-section-header'),
+    ];
+    expect(headers.length).toBeGreaterThan(0);
+    for (const header of headers) {
+      expect(header.getAttribute('data-header-prominence')).toBe('increased');
+    }
+  });
+
   it('a barber record’s row leads to its page, and an account with no record to its own', async () => {
     const { root, piece } = await render({ members: TEAM });
     const rows = [

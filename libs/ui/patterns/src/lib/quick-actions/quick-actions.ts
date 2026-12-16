@@ -153,7 +153,7 @@ export class UiQuickActions {
       ><ui-icon
         class="ui-quick-action__glyph"
         [uiName]="uiIcon()"
-        uiScale="large" /><span class="ui-quick-action__badge"
+        uiImageScale="large" /><span class="ui-quick-action__badge"
         ><ng-content select="[uiQuickActionBadge]" /></span
     ></span>
     <span class="ui-quick-action__label"><ng-content /></span>

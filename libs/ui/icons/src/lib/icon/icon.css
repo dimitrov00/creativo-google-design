@@ -29,6 +29,14 @@
     font-size: var(--ui-icon-size, 1em);
   }
 
+  /* The glyph's ink: the words' (`currentColor`) unless `--ui-icon-ink`
+     says otherwise — the knob for a glyph whose ink differs from its words,
+     set on the element that holds it. Zero specificity, so a caller's own
+     class on the glyph (`uiForegroundStyle`) still wins. */
+  :where(.ui-icon) {
+    color: var(--ui-icon-ink, currentColor);
+  }
+
   /* The glyph is an inline <svg> on the em box — `1em` square, filled with
      the current ink. Scale mapping, all in `font-size` so the ladder and the
      unscaled regime are one mechanism:
@@ -38,9 +46,9 @@
        data-scale='medium' → var(--ui-icon-medium) 1.25rem (20px)
        data-scale='large'  → var(--ui-icon-large)  1.5rem (24px)
      Inside a control the tier sets `--ui-icon-size` on the control
-     (button.css), which the unscaled glyph's host reads; an explicit step on
-     the glyph itself still wins, which is the documented "uiScale beats the
-     tier" rule. */
+     (button.css), which the unscaled glyph's host reads; a step resolved on
+     the glyph (its own `uiImageScale`, or `[uiImageScale]` on an ancestor)
+     still wins, which is the documented "a step beats the tier" rule. */
   .ui-icon .ui-icon__glyph {
     display: block;
     inline-size: 1em;

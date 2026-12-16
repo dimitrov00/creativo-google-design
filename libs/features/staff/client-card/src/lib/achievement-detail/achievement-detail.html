@@ -189,7 +189,7 @@
     [attr.aria-labelledby]="ids.how"
     data-testid="achievements-detail-how"
   >
-    <ui-section-header uiHeaderProminence="increased">
+    <ui-section-header>
       <h3 uiTitle [id]="ids.how">{{ words.achievement.howTitle }}</h3>
     </ui-section-header>
     <ui-card uiTone="elevated" uiPadding="comfortable">
@@ -291,7 +291,7 @@
     [attr.aria-labelledby]="ids.levels"
     data-testid="achievements-detail-ladder"
   >
-    <ui-section-header uiHeaderProminence="increased">
+    <ui-section-header>
       <h3 uiTitle [id]="ids.levels">{{ words.achievement.levelsTitle }}</h3>
     </ui-section-header>
     <ui-card uiTone="elevated" uiPadding="comfortable">
@@ -360,7 +360,7 @@
     class="achievement-detail__module"
     [attr.aria-labelledby]="ids.visits"
   >
-    <ui-section-header uiHeaderProminence="increased">
+    <ui-section-header>
       <h3 uiTitle [id]="ids.visits">{{ words.achievement.visitsTitle }}</h3>
     </ui-section-header>
     <ul
@@ -385,7 +385,7 @@
   [attr.aria-labelledby]="ids.related"
   data-testid="achievements-detail-related"
 >
-  <ui-section-header uiHeaderProminence="increased">
+  <ui-section-header>
     <h3 uiTitle [id]="ids.related">{{ related.title }}</h3>
     @if (vm.categoryId; as categoryId) {
     <button

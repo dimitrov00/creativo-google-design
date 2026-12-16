@@ -93,7 +93,7 @@
                      affordance, which makes it a secret. -->
             @if (seat.seatKey.seatKeyRole === SeatKeyRole.Guest &&
             activeSeat().key === seat.key) {
-            <ui-icon uiName="field.expand" uiScale="small" />
+            <ui-icon uiName="field.expand" uiImageScale="small" />
             }
           </button>
           } @if (seat.lineCount > 0) {
@@ -233,7 +233,7 @@
       (click)="addGuest()"
     >
       <ui-label uiLabelStyle="iconOnly"
-        ><ui-icon uiLabelIcon uiName="party.addGuest" uiScale="medium" />{{
+        ><ui-icon uiLabelIcon uiName="party.addGuest" uiImageScale="medium" />{{
         t('booking.party.add') }}</ui-label
       >
     </button>
@@ -250,7 +250,7 @@
         (click)="bagOpen.set(true)"
       >
         <ui-label uiLabelStyle="iconOnly"
-          ><ui-icon uiLabelIcon uiName="booking.bag" uiScale="medium" />{{
+          ><ui-icon uiLabelIcon uiName="booking.bag" uiImageScale="medium" />{{
           bagLabel() }}</ui-label
         >
       </button>
@@ -341,7 +341,7 @@
       >
         <ui-icon
           uiName="booking.blocked"
-          uiScale="medium"
+          uiImageScale="medium"
           class="booking-notice__glyph"
         />
         <ui-stack uiSpacing="none" class="booking-notice__body">
@@ -374,7 +374,7 @@
           (click)="variantMenuOpen.set(!variantMenuOpen())"
         >
           <span class="booking-pick__value">{{ variantLabel() }}</span>
-          <ui-icon uiName="field.popUp" uiScale="small" />
+          <ui-icon uiName="field.popUp" uiImageScale="small" />
         </button>
       </ui-choice-menu>
       }
@@ -412,7 +412,7 @@
           <ui-avatar uiIcon="booking.anyBarber" uiControlSize="small" />
           }
           <span class="booking-pick__value">{{ barberLabel() }}</span>
-          <ui-icon uiName="field.popUp" uiScale="small" />
+          <ui-icon uiName="field.popUp" uiImageScale="small" />
         </button>
       </ui-choice-menu>
 

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { UiIcon } from '@creativo/ui/icons';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { UiSwipeAction, UiSwipeActions } from './swipe-actions';
 
@@ -166,6 +167,44 @@ describe('ui-swipe-actions', () => {
       .querySelector('.elsewhere')
       ?.dispatchEvent(new Event('pointerdown', { bubbles: true }));
     expect(offset()).toBe('0px');
+  });
+});
+
+/*
+ * ≙ SwiftUI, which draws a swipe action's image filled: each action gives
+ * its glyph `symbolVariant: 'fill'`, and the row's own glyphs keep theirs.
+ */
+@Component({
+  imports: [UiSwipeActions, UiSwipeAction, UiIcon],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <ui-swipe-actions>
+      <button type="button" class="row">
+        <ui-icon id="in-row" uiName="tab.home" /> Row
+      </button>
+      <button uiSwipeAction uiTrailing>
+        <ui-icon id="in-action" uiName="tab.home" /> Act
+      </button>
+      <button uiSwipeAction uiLeading>
+        <span><ui-icon id="deeper" uiName="tab.home" /></span> Pin
+      </button>
+    </ui-swipe-actions>
+  `,
+})
+class GlyphHost {}
+
+describe('ui-swipe-actions · glyphs', () => {
+  it('draws an action’s glyph in its filled variant, and leaves the row’s alone', () => {
+    const fixture = TestBed.createComponent(GlyphHost);
+    fixture.detectChanges();
+    const at = (id: string) =>
+      (fixture.nativeElement as HTMLElement).querySelector(
+        `#${id}`,
+      ) as HTMLElement;
+
+    expect(at('in-action').dataset['symbolVariant']).toBe('fill');
+    expect(at('deeper').dataset['symbolVariant']).toBe('fill');
+    expect(at('in-row').hasAttribute('data-symbol-variant')).toBe(false);
   });
 });
 

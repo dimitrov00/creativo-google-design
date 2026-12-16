@@ -71,7 +71,7 @@
       }
     </ui-sheet-header>
 
-    <div class="team-page__modules">
+    <div class="team-page__modules" uiHeaderProminence="increased">
       <header class="team-page__head">
         <h1
           uiSheetLargeTitle
@@ -105,7 +105,6 @@
           uiNoticeActions
           type="button"
           uiButton
-          uiButtonStyle="bordered"
           data-testid="admin-team-retry"
           (click)="retry()"
         >
@@ -237,7 +236,7 @@
         [attr.aria-labelledby]="'admin-team-run-' + run.teamRun"
         [attr.data-testid]="'admin-team-run-' + run.teamRun"
       >
-        <ui-section-header uiHeaderProminence="increased">
+        <ui-section-header>
           <h2 uiTitle [id]="'admin-team-run-' + run.teamRun">
             {{ run.title }}
           </h2>
@@ -304,7 +303,7 @@
            list's own read says, since it does not depend on it. -->
       @if (editsPermissions()) {
       <section class="team-page__module" aria-labelledby="admin-team-access">
-        <ui-section-header uiHeaderProminence="increased">
+        <ui-section-header>
           <h2 uiTitle id="admin-team-access">
             {{ t('admin.team.groups.access') }}
           </h2>

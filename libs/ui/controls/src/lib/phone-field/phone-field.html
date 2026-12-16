@@ -35,7 +35,7 @@
       />
       }
       <span class="ui-phone-field__dial">{{ triggerDial() }}</span>
-      <ui-icon uiName="field.popUp" uiScale="small" />
+      <ui-icon uiName="field.popUp" uiImageScale="small" />
     </button>
 
     <input
@@ -178,7 +178,7 @@
         {{ option.name }}
         <span uiTrailing class="ui-phone-field__option-dial">
           @if (option.code === effectiveCountry()) {
-          <ui-icon uiName="checklist.done" uiScale="small" />
+          <ui-icon uiName="checklist.done" uiImageScale="small" />
           } +{{ option.dialCode }}
         </span>
       </ui-list-row>

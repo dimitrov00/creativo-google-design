@@ -47,7 +47,6 @@ export const SEGMENTED_CONTROL_LOOKS = {
   list: SMALL,
   listRow: SMALL,
   form: SMALL,
-  notice: SMALL,
   menu: SMALL,
   alert: SMALL,
   tabBar: SMALL,
@@ -67,7 +66,6 @@ export const SEGMENTED_CONTROL_INSTEAD = {
   list: null,
   listRow: null,
   form: null,
-  notice: null,
   // ≙ SwiftUI: a picker in a `Menu` is its options, inline, with a check.
   menu: 'its options as `uiMenuItem [uiSelected]`',
   alert: null,

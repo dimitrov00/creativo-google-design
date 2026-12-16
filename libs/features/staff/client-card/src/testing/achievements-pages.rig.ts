@@ -58,6 +58,10 @@ import {
   WAITLIST_READ_PORTS,
   provideFlags,
 } from '@creativo/infrastructure/port-tokens';
+import {
+  UiHeaderProminenceDirective,
+  type UiHeaderProminence,
+} from '@creativo/ui/environment';
 import type {
   ClientCardContext,
   ClientCardSubject,
@@ -345,17 +349,38 @@ export interface MountOptions {
   readonly lang?: 'bg' | 'en';
   /** `false` renders before any read has answered. */
   readonly settle?: boolean;
+  /**
+   * The `uiHeaderProminence` the editor writes on the page's host
+   * (`staff-visit-editor.html`): the card, the wallet, «Постижения»,
+   * «Рекорди» and a medal's page are module pages, so their headings are
+   * module headings (≙ `.headerProminence(.increased)` on the container).
+   */
+  readonly headerProminence?: UiHeaderProminence;
 }
 
 /**
  * Mounts one page as the editor does: the store opened on the person, the
- * page given its `titleId` and its own inputs, strict about unknown
- * elements and properties (templates are proven here, not only by `ngc`).
+ * page given its `titleId`, its own inputs and the header prominence the
+ * editor writes on its host, strict about unknown elements and properties
+ * (templates are proven here, not only by `ngc`).
  */
 export async function mountAchievementsPage<T>(
   page: Type<T>,
   options: MountOptions,
 ): Promise<MountedPage<T>> {
+  if (options.headerProminence !== undefined) {
+    // The editor's modifier on the page's host, as the editor writes it.
+    TestBed.overrideComponent(page, {
+      add: {
+        hostDirectives: [
+          {
+            directive: UiHeaderProminenceDirective,
+            inputs: ['uiHeaderProminence'],
+          },
+        ],
+      },
+    });
+  }
   await TestBed.configureTestingModule({
     imports: [page],
     providers: achievementsPageProviders(options.rig),
@@ -370,6 +395,12 @@ export async function mountAchievementsPage<T>(
   store.open(options.subject, options.context);
   const fixture = TestBed.createComponent(page);
   fixture.componentRef.setInput('titleId', PAGE_TITLE_ID);
+  if (options.headerProminence !== undefined) {
+    fixture.componentRef.setInput(
+      'uiHeaderProminence',
+      options.headerProminence,
+    );
+  }
   for (const [name, value] of Object.entries(options.inputs ?? {})) {
     fixture.componentRef.setInput(name, value);
   }

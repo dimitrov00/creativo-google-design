@@ -656,12 +656,16 @@ element's sheet.
   `@creativo/ui/environment`) and stamps it on itself as `data-ui-provides`:
   a top or bottom toolbar, the page and sheet action bars (`floatingBar`),
   a section header, a card, a list group and the row inside it, a form, a
-  notice, a menu, an alert, a tab bar. An element that reads the
-  environment resolves each look in this order: its own explicit input,
-  the nearest environment that sets that value (a container's modifier:
-  `uiControlSize`, `uiButtonStyle`, `uiLabelStyle`, `uiTint`, `uiBackdrop`,
-  `uiBadgeProminence`, `uiHeaderProminence`, ≙ `.controlSize(.large)` on a
-  stack), the app's theme (`provideUiLooks` at its root), the element's own
+  menu, an alert, a tab bar. A look depends on where an element stands only
+  where SwiftUI itself changes that view by its place; anywhere else it is
+  an explicit input or an environment value a container writes (a notice
+  writes bordered, neutral, regular buttons inside itself, as a SwiftUI
+  view would with `.buttonStyle`, `.tint` and `.controlSize`). An element
+  that reads the environment resolves each look in this order: its own
+  explicit input, the nearest environment that sets that value (a
+  container's modifier: `uiControlSize`, `uiButtonStyle`, `uiLabelStyle`,
+  `uiTint`, `uiBackdrop`, `uiBadgeProminence`, `uiHeaderProminence`,
+  `uiImageScale`, `uiSymbolVariant`, ≙ `.controlSize(.large)` on a stack), the app's theme (`provideUiLooks` at its root), the element's own
   table (its `*.context.ts`), its default. It stamps where it stands as
   `data-ui-context` and what it resolved as its own look attributes
   (`data-button-style`, `data-control-size`, …), and its own sheet draws

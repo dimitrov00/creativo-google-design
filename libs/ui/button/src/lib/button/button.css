@@ -473,9 +473,9 @@
      icon-only neighbors.
 
      Plumbed onto the FIXED icon ladder (--ui-icon-* in icon.css) so the
-     tiers and explicit uiScale steps are the SAME three numbers:
+     tiers and explicit uiImageScale steps are the SAME three numbers:
      compact/regular → medium (20px), large → large (24px).
-     An explicit uiScale inside a button also snaps to that ladder (it
+     An explicit uiImageScale inside a button also snaps to that ladder (it
      sets the glyph's own font-size in icon.css), so no glyph can render
      off-ladder inside a control — but it should be rare here since the
      tier already picks the right step. Said as `--ui-icon-size`, the

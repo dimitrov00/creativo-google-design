@@ -75,7 +75,7 @@
             [disabled]="store.pending()"
             (change)="onPhotoPicked($event)"
           />
-          <ui-icon uiName="account.photo" uiScale="small" />
+          <ui-icon uiName="account.photo" uiImageScale="small" />
           {{ t('account.profile.photo.choose') }}
         </label>
         <!-- Destructive LAST and red — the menu convention (an action
@@ -89,7 +89,7 @@
           data-testid="profile-photo-remove"
           (click)="removePhoto()"
         >
-          <ui-icon uiName="account.photoRemove" uiScale="small" />
+          <ui-icon uiName="account.photoRemove" uiImageScale="small" />
           {{ t('account.profile.photo.remove') }}
         </button>
       </ui-menu>

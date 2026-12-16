@@ -1,3 +1,4 @@
+import type { UiSymbolVariant } from '@creativo/ui/environment';
 import {
   UI_ICON_MANIFEST_SCHEMA_VERSION,
   UiIconAsset,
@@ -939,10 +940,10 @@ export const UI_ICON_ALIASES = {
   /*
    * THE FILLED VARIANT (≙ SF Symbols' `house` / `house.fill`, and the tab
    * bar's `.symbolVariant(.fill)`): an intent's filled cut is the sibling key
-   * `<intent>.fill`. A `ui-icon` that stands where the filled variant is
-   * asked for (the tab bar, `icon.context.ts`) draws that key when the
-   * vocabulary has it, and the intent itself when it does not
-   * (`filledVariantOf`). The house cut is FILL 1 throughout, so today each
+   * `<intent>.fill`. A `ui-icon` asked for the filled variant (the tab bar,
+   * `icon.context.ts`; `[uiSymbolVariant]="fill"` on a container; its own
+   * `uiSymbolVariant`) draws that key when the vocabulary has it, and the
+   * intent itself when it does not (`symbolVariantOf`). The house cut is FILL 1 throughout, so today each
    * filled tab IS its tab, an alias that follows it; a remote manifest can
    * already give one artwork of its own, and when a context takes an outline
    * cut (contextual styling § 8, Q8) the intent changes and its `.fill`
@@ -983,13 +984,18 @@ export function isUiIconName(value: unknown): value is UiIconName {
 }
 
 /**
- * The filled sibling of an intent, `<intent>.fill`, when the vocabulary has
- * one (the convention above `'tab.home.fill'`); `null` when it does not, and
- * the intent is drawn as it is.
+ * The key an intent draws in a symbol variant (≙ SwiftUI `SymbolVariants`):
+ * `fill` is its filled sibling, `<intent>.fill`, when the vocabulary has one
+ * (the convention above `'tab.home.fill'`), and the intent itself when it
+ * does not; `none` is the intent itself.
  */
-export function filledVariantOf(name: UiIconName): UiIconName | null {
+export function symbolVariantOf(
+  name: UiIconName,
+  variant: UiSymbolVariant,
+): UiIconName {
+  if (variant === 'none') return name;
   const filled = `${name}.fill`;
-  return isUiIconName(filled) ? filled : null;
+  return isUiIconName(filled) ? filled : name;
 }
 
 /* ── The logo ────────────────────────────────────────────────────────── */

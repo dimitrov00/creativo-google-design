@@ -118,7 +118,7 @@ export type UiSectionHeaderEyebrowTone = 'accent' | 'secondary';
       <ui-icon
         class="ui-section-header__glyph"
         [uiName]="glyph"
-        uiScale="medium"
+        uiImageScale="medium"
       />
     }
     <ng-content />

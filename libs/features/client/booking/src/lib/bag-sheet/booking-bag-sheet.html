@@ -45,7 +45,7 @@
         <ui-avatar uiIcon="booking.anyBarber" uiControlSize="small" />
         }
         <span class="booking-pick__value">{{ select.label }}</span>
-        <ui-icon uiName="field.popUp" uiScale="small" />
+        <ui-icon uiName="field.popUp" uiImageScale="small" />
       </button>
     </ui-choice-menu>
   </ng-template>
@@ -143,7 +143,7 @@
               @if (line.coverSrc) {
               <ui-async-image [uiSrc]="line.coverSrc" uiAlt="" />
               } @else {
-              <ui-icon uiName="service.placeholder" uiScale="medium" />
+              <ui-icon uiName="service.placeholder" uiImageScale="medium" />
               }
             </span>
 
@@ -185,7 +185,7 @@
                 ><ui-icon
                   uiLabelIcon
                   uiName="booking.removeLine"
-                  uiScale="small"
+                  uiImageScale="small"
                 />{{ line.removeLabel }}</ui-label
               >
             </button>

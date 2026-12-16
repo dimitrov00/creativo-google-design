@@ -357,7 +357,7 @@ describe('SiteMenuComponent', () => {
       expect(icon.hasAttribute('data-scale')).toBe(false);
     }
 
-    // Guest trailing locks are status accessories: uiScale="small" → 16px;
+    // Guest trailing locks are status accessories: uiImageScale="small" → 16px;
     // secondary ink comes from the list-row [uiTrailing] slot contract.
     const trails = host.querySelectorAll('.ui-list-row ui-icon[uitrailing]');
     // Bookings, rewards, notifications — every account row is

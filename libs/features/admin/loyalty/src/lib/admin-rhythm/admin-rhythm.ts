@@ -129,6 +129,7 @@ import {
   weekMarks,
 } from './admin-rhythm.words';
 import { formatDayShort } from '@creativo/ui/wall-clock';
+import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
 
 /** A word the page prints that is not a bare key: built once the catalogue has loaded. */
 type Translate = AdminRhythmContext['translate'];
@@ -203,6 +204,7 @@ let sequence = 0;
     UiForegroundStyleDirective,
     UiFrameDirective,
     UiGrid,
+    UiHeaderProminenceDirective,
     UiIcon,
     UiLabel,
     UiInteractiveDirective,

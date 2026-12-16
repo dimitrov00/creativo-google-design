@@ -21,7 +21,7 @@
       }
     </ui-sheet-header>
 
-    <div class="team-page__modules">
+    <div class="team-page__modules" uiHeaderProminence="increased">
       @if (vm(); as page) {
       <header class="team-page__head">
         <h1
@@ -57,7 +57,7 @@
         class="team-page__module"
         [attr.aria-labelledby]="'permission-group-' + group.id"
       >
-        <ui-section-header uiHeaderProminence="increased">
+        <ui-section-header>
           <h2 uiTitle [id]="'permission-group-' + group.id">
             {{ group.title }}
           </h2>

@@ -69,7 +69,6 @@ export const TEXT_FIELD_LOOKS = {
   list: BORDERED,
   listRow: PLAIN,
   form: PLAIN,
-  notice: BORDERED,
   menu: BORDERED,
   alert: BORDERED,
   tabBar: BORDERED,

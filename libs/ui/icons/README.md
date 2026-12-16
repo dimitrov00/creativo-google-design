@@ -166,17 +166,30 @@ recipe (a `settings/branding` reader over `KEY_VALUE_STORE`) is in
 
 Unchanged from the font era, now applied to a `1em` `<svg>`:
 
-| `uiScale`  | Custom property    | Size                              |
-| ---------- | ------------------ | --------------------------------- |
-| absent     | —                  | 1em, rides the font (inline text) |
-| `'small'`  | `--ui-icon-small`  | 1rem — 16px                       |
-| `'medium'` | `--ui-icon-medium` | 1.25rem — 20px                    |
-| `'large'`  | `--ui-icon-large`  | 1.5rem — 24px                     |
+| `uiImageScale` | Custom property    | Size                              |
+| -------------- | ------------------ | --------------------------------- |
+| absent         | —                  | 1em, rides the font (inline text) |
+| `'small'`      | `--ui-icon-small`  | 1rem — 16px                       |
+| `'medium'`     | `--ui-icon-medium` | 1.25rem — 20px                    |
+| `'large'`      | `--ui-icon-large`  | 1.5rem — 24px                     |
 
-Button tiers set `font-size` on the host (`button.css`), which the unscaled
-glyph inherits: `compact`/`regular` → medium, `large` → large.
-An explicit `uiScale` still wins. **No glyph renders off-ladder inside a
-control.**
+Button tiers set `--ui-icon-size` on the host (`button.css`), which the
+unscaled glyph inherits: `compact`/`regular` → medium, `large` → large.
+A step written on the glyph (`uiImageScale`) or on an ancestor
+(`[uiImageScale]`, ≙ SwiftUI `.imageScale(_:)`) still wins; the theme and the
+context table come next (the tab bar's large step). **No glyph renders
+off-ladder inside a control.**
+
+## Variant and ink
+
+`uiSymbolVariant="fill"` on the glyph, or `[uiSymbolVariant]="fill"` on an
+ancestor (≙ SwiftUI `.symbolVariant(.fill)`), draws `<intent>.fill` where the
+vocabulary has one and the intent itself otherwise (`symbolVariantOf`). The
+tab bar asks for it by itself.
+
+The glyph's ink is the words' (`currentColor`) unless `--ui-icon-ink` says
+otherwise: the knob for a glyph whose ink differs from its words, set on the
+element that holds it.
 
 ## Accessibility
 

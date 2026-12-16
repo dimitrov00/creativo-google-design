@@ -34,6 +34,7 @@ import {
   UiSheetHeader,
   UiToast,
 } from '@creativo/ui/patterns';
+import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
 import { PermissionsStore } from '../permissions.store';
 import { TeamWording } from '../team-wording.service';
 import { levelPageVm } from '../team.presenter';
@@ -59,6 +60,7 @@ import type { LevelPageVm } from '../team.vm';
     UiButton,
     UiChoiceMenu,
     UiForegroundStyleDirective,
+    UiHeaderProminenceDirective,
     UiIcon,
     UiLabel,
     UiInteractiveDirective,

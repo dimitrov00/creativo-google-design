@@ -54,7 +54,6 @@ export const CHIP_LOOKS = {
   list: REGULAR,
   listRow: REGULAR,
   form: REGULAR,
-  notice: REGULAR,
   menu: REGULAR,
   alert: REGULAR,
   tabBar: REGULAR,

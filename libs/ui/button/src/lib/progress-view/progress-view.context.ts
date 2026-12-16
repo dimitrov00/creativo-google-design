@@ -12,6 +12,11 @@ import type {
  * spinner's: the determinate bar fills its container's width at its own
  * thickness in every context.
  *
+ * Every entry is regular: SwiftUI's ProgressView changes size only with
+ * `.controlSize`, never by where it stands, so a spinner beside a bar's
+ * title or a row's words that should be small says so
+ * (`uiControlSize="small"`, on itself or a container).
+ *
  * This file imports types only, so the template census and the
  * `creativo/contextual-defaults` lint read the same table the element does
  * (`tools/lint-rules/ui-contexts.mjs`).
@@ -29,24 +34,21 @@ declare module '@creativo/ui/environment' {
   }
 }
 
+/** ≙ `ProgressView` with no `.controlSize`: the regular spinner. */
 const REGULAR: ProgressViewLook = { controlSize: 'regular' };
-/** Beside a bar's title or a row's words, the spinner is the small one, a
- *  glyph's size. */
-const SMALL: ProgressViewLook = { controlSize: 'small' };
 
 /** The progress view's look in each context. A busy `uiButton` sizes its
  *  own ring from the size it resolved (`button.ts`). */
 export const PROGRESS_VIEW_LOOKS = {
   content: REGULAR,
-  topBar: SMALL,
+  topBar: REGULAR,
   bottomBar: REGULAR,
   floatingBar: REGULAR,
   sectionHeader: REGULAR,
   card: REGULAR,
   list: REGULAR,
-  listRow: SMALL,
+  listRow: REGULAR,
   form: REGULAR,
-  notice: REGULAR,
   menu: REGULAR,
   alert: REGULAR,
   tabBar: REGULAR,

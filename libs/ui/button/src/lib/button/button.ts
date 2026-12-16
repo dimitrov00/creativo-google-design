@@ -97,7 +97,8 @@ export type UiButtonBorderShape = 'roundedRectangle' | 'capsule';
  * docs/designs/contextual-styling.md § 5.1). The style, tint and size
  * default to `automatic`: the button takes the look the container it stands
  * in asks for (`button.context.ts`), so a bar button, an action bar's
- * primary, a notice's action and a row's accessory need no input written.
+ * primary and a row's accessory need no input written (a notice writes its
+ * action's style once inside itself, as a custom SwiftUI view would).
  * For each, the button's own input wins, then what a caller set on an
  * ancestor (`[uiButtonStyle]`, `[uiControlSize]`, `[uiTint]`), then the
  * theme's looks (`provideUiLooks`), then the table. Plain content keeps the

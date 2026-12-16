@@ -169,19 +169,6 @@
         </p>
       </sc-context-cell>
 
-      <sc-context-cell
-        scContext="notice"
-        scContainer="ui-notice [uiNoticeActions]"
-        scStage="fill"
-      >
-        <ui-notice uiLabel="Услуги">
-          <p>Още няма услуги.</p>
-          <button uiButton uiNoticeActions scContextProbe>
-            <ui-label uiIcon="action.add">Добави</ui-label>
-          </button>
-        </ui-notice>
-      </sc-context-cell>
-
       <sc-context-cell scContext="menu" scContainer="ui-menu">
         <ui-menu
           uiRole="dialog"
@@ -448,17 +435,6 @@
         <form uiForm class="contexts__form" (submit)="$event.preventDefault()">
           <sc-context-sample [scElement]="element()" />
         </form>
-      </sc-context-cell>
-
-      <sc-context-cell
-        scContext="notice"
-        scContainer="ui-notice [uiNoticeActions]"
-        scStage="fill"
-      >
-        <ui-notice uiLabel="Услуги">
-          <p>Още няма услуги.</p>
-          <sc-context-sample uiNoticeActions [scElement]="element()" />
-        </ui-notice>
       </sc-context-cell>
 
       <sc-context-cell scContext="menu" scContainer="ui-menu">

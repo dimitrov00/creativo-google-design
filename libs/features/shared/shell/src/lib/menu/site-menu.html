@@ -320,7 +320,7 @@
                  same shape as the rows below). `prominent` owns the fill,
                  on-primary ink, standalone radius and the 52px box; the
                  anchor form is already full-width. Leading glyph on the
-                 SAME ladder step as every row glyph (uiScale="medium").
+                 SAME ladder step as every row glyph (uiImageScale="medium").
 
                  `neutral` for a staff session — the schedule above already
                  holds the fill. Neutral is not "plain": a plain row is
@@ -351,9 +351,9 @@
           <!-- Your account — guest-locked rows route through /auth.
                  Icon scale scheme (one grammar for the whole menu, exactly
                  two rungs of the FIXED icon ladder): leading glyphs — rows
-                 and the book CTA alike — sit at uiScale="medium" (20px,
+                 and the book CTA alike — sit at uiImageScale="medium" (20px,
                  the list-row leading step), trailing lock accessories at
-                 uiScale="small" (16px) with secondary ink from the
+                 uiImageScale="small" (16px) with secondary ink from the
                  list-row [uiTrailing] contract. -->
 
           <div
@@ -390,7 +390,11 @@
                 {{ t(row.word) }}
                 <ng-container ngProjectAs="[uiTrailing]">
                   @if (!isAuthed()) {
-                  <ui-icon uiTrailing uiName="auth.locked" uiScale="small" />
+                  <ui-icon
+                    uiTrailing
+                    uiName="auth.locked"
+                    uiImageScale="small"
+                  />
                   } @else if (row.id === MENU_ROWS.bookings.id &&
                   upcomingCount()) {
                   <span uiTrailing uiBadge data-testid="menu-bookings-count"

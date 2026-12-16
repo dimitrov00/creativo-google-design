@@ -16,7 +16,7 @@ export const CONTEXTS_WORDS: readonly WordPair[] = [
   ['Покажи', 'Show'],
   ['Добави услугата?', 'Add the service?'],
 
-  // ── The notice's cell ─────────────────────────────────────────────────
+  // ── A notice's fact (the button's in-context example) ────────────────
   ['Още няма услуги.', 'No services yet.'],
 
   // ── Fields, toggles, pickers and menus ────────────────────────────────

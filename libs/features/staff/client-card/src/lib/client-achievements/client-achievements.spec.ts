@@ -64,6 +64,7 @@ const STREAKS_OFF = {
 async function mount(options: Partial<MountOptions> = {}) {
   const mounted = await mountAchievementsPage(ClientAchievementsPage, {
     ...GEORGI_CARD,
+    headerProminence: 'increased',
     ...options,
   });
   const scopes: AchievementScope[] = [];

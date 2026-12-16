@@ -18,6 +18,10 @@ import {
   UiMaterialDirective,
 } from '@creativo/ui/modifiers';
 import { UiButton } from '@creativo/ui/button';
+import {
+  UiButtonStyleDirective,
+  UiControlSizeDirective,
+} from '@creativo/ui/environment';
 import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiReference } from '../reference/reference';
 
@@ -135,6 +139,8 @@ function isUndoLetter(event: KeyboardEvent): boolean {
   selector: 'ui-toast',
   imports: [
     UiButton,
+    UiButtonStyleDirective,
+    UiControlSizeDirective,
     UiIcon,
     UiInteractiveDirective,
     UiLabel,
@@ -143,10 +149,16 @@ function isUndoLetter(event: KeyboardEvent): boolean {
   ],
   template: `
     @if (shown()) {
+      <!-- The style its buttons share, written once on the surface (≙ a
+           custom SwiftUI view's \`.buttonStyle(.plain)\` and
+           \`.controlSize(.small)\` inside itself): SwiftUI has no toast
+           placement, so the toast is no context. -->
       <div
         #surface
         class="ui-toast__surface"
         uiMaterial="thick"
+        uiButtonStyle="plain"
+        uiControlSize="small"
         [attr.data-paused]="paused() ? '' : null"
         [attr.data-leaving]="leaving() ? '' : null"
         [style.--ui-toast-duration.ms]="uiDuration()"
@@ -171,14 +183,12 @@ function isUndoLetter(event: KeyboardEvent): boolean {
         </div>
         @if (uiActionLabel()) {
           <!-- The one button (\`@creativo/ui/button\` sits below
-               patterns), plain at the small rung, in the sentence's own
-               face and ink (toast.css sets its knobs). Hover and press are
-               the modifier's state layer, as on the rows. -->
+               patterns), plain at the small rung the surface sets, in the
+               sentence's own face and ink (toast.css sets its knobs). Hover
+               and press are the modifier's state layer, as on the rows. -->
           <button
             type="button"
             uiButton
-            uiButtonStyle="plain"
-            uiControlSize="small"
             uiInteractive
             class="ui-toast__action"
             aria-keyshortcuts="Control+Z Meta+Z"
@@ -196,8 +206,6 @@ function isUndoLetter(event: KeyboardEvent): boolean {
         <button
           type="button"
           uiButton
-          uiButtonStyle="plain"
-          uiControlSize="small"
           uiInteractive
           class="ui-toast__dismiss"
           (click)="dismiss()"
@@ -216,7 +224,7 @@ function isUndoLetter(event: KeyboardEvent): boolean {
             }
           </svg>
           <ui-label class="ui-toast__dismiss-glyph" uiLabelStyle="iconOnly">
-            <ui-icon uiLabelIcon uiName="toast.dismiss" uiScale="small" />
+            <ui-icon uiLabelIcon uiName="toast.dismiss" uiImageScale="small" />
             {{ uiDismissLabel() }}
           </ui-label>
         </button>

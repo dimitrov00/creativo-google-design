@@ -73,6 +73,7 @@ import {
   UiSectionHeader,
   UiSheetHeadline,
 } from '@creativo/ui/patterns';
+import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
 import { guestLabelOf } from '../staff-dashboard/staff-day-guest.words';
 import {
   type SearchServiceArt,
@@ -140,6 +141,7 @@ function deviceStorage(): Storage | null {
   imports: [
     UiAvatar,
     UiAvatarGroup,
+    UiHeaderProminenceDirective,
     UiPersonTile,
     UiButton,
     UiChip,

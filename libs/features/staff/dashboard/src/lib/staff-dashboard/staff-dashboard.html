@@ -1018,9 +1018,12 @@
           (click)="backToNow()"
         >
           <ui-label uiLabelStyle="iconOnly"
-            ><ui-icon uiLabelIcon uiName="calendar.today" uiScale="medium" />{{
-            t(store.isToday() ? 'staff.day.backToNow' : 'staff.day.backToToday')
-            }}</ui-label
+            ><ui-icon
+              uiLabelIcon
+              uiName="calendar.today"
+              uiImageScale="medium"
+            />{{ t(store.isToday() ? 'staff.day.backToNow' :
+            'staff.day.backToToday') }}</ui-label
           >
         </button>
       </div>
@@ -1040,7 +1043,11 @@
         data-testid="staff-search-entry"
         (click)="store.openSearch()"
       >
-        <ui-icon uiName="action.search" uiScale="medium" aria-hidden="true" />
+        <ui-icon
+          uiName="action.search"
+          uiImageScale="medium"
+          aria-hidden="true"
+        />
         <span class="staff-search-entry__label"
           >{{ t('staff.day.searchLabel') }}</span
         >
@@ -1068,7 +1075,7 @@
           (click)="createMenu.set(!createMenu())"
         >
           <ui-label uiLabelStyle="iconOnly"
-            ><ui-icon uiLabelIcon uiName="action.add" uiScale="medium" />{{
+            ><ui-icon uiLabelIcon uiName="action.add" uiImageScale="medium" />{{
             t('staff.day.fab.open') }}</ui-label
           >
         </button>
@@ -1329,8 +1336,11 @@
           (click)="fields.reset()"
         >
           <ui-label uiLabelStyle="iconOnly"
-            ><ui-icon uiLabelIcon uiName="visit.repeat" uiScale="medium" />{{
-            t('staff.day.fieldsReset') }}</ui-label
+            ><ui-icon
+              uiLabelIcon
+              uiName="visit.repeat"
+              uiImageScale="medium"
+            />{{ t('staff.day.fieldsReset') }}</ui-label
           >
         </button>
       </div>

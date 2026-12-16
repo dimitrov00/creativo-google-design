@@ -502,6 +502,22 @@ describe('AdminPrograms', () => {
     expect(formOpen(fixture)).toBe(false);
   });
 
+  it('speaks the form’s sections as module headings: `uiHeaderProminence="increased"` on the form reaches them over the sheet’s `standard`', async () => {
+    // ≙ `.headerProminence(.increased)` on a container, nearer than the
+    // sheet's body: the form writes it once, and every heading inside takes it.
+    const { fixture, host } = await configure();
+    click(host, 'admin-new');
+    fixture.detectChanges();
+
+    const headers = [
+      ...host.querySelectorAll('.lib-admin-programs__form ui-section-header'),
+    ];
+    expect(headers.length).toBeGreaterThan(0);
+    for (const header of headers) {
+      expect(header.getAttribute('data-header-prominence')).toBe('increased');
+    }
+  });
+
   it('asks for the missing translations and sends nothing, the fields of the language in view marked', async () => {
     const { fixture, host, world } = await configure();
 

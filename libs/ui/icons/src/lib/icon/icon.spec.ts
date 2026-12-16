@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { UiIcon, UiIconScale } from './icon';
+import type { UiImageScale } from '@creativo/ui/environment';
+import { UiIcon } from './icon';
 import { MATERIAL_GLYPHS } from '../material/material-glyphs.generated';
 import { UiIconAsset } from '../manifest/icon-manifest';
 import { UiIconName } from '../manifest/icon-vocabulary';
@@ -12,10 +13,10 @@ import {
 
 @Component({
   imports: [UiIcon],
-  template: `<ui-icon uiName="appointment.book" [uiScale]="scale()" />`,
+  template: `<ui-icon uiName="appointment.book" [uiImageScale]="scale()" />`,
 })
 class HostComponent {
-  readonly scale = signal<UiIconScale | null>('medium');
+  readonly scale = signal<UiImageScale | undefined>('medium');
 }
 
 @Component({
@@ -102,7 +103,7 @@ describe('UiIcon', () => {
     expect(el.hasAttribute('data-scale')).toBe(false);
   });
 
-  it('stamps every fixed-ladder step and un-stamps when reset to null', () => {
+  it('stamps every fixed-ladder step and un-stamps when unset', () => {
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement.querySelector('ui-icon');
     expect(el.getAttribute('data-scale')).toBe('medium');
@@ -112,7 +113,7 @@ describe('UiIcon', () => {
     fixture.componentInstance.scale.set('large');
     fixture.detectChanges();
     expect(el.getAttribute('data-scale')).toBe('large');
-    fixture.componentInstance.scale.set(null);
+    fixture.componentInstance.scale.set(undefined);
     fixture.detectChanges();
     expect(el.hasAttribute('data-scale')).toBe(false);
   });

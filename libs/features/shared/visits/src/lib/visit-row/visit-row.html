@@ -19,7 +19,11 @@
        column at the list's rung, so its title lines up with the visits
        around it. -->
   <span uiLeading class="visit-row__lead" data-glyph aria-hidden="true">
-    <ui-icon [uiName]="icon" uiScale="medium" uiForegroundStyle="secondary" />
+    <ui-icon
+      [uiName]="icon"
+      uiImageScale="medium"
+      uiForegroundStyle="secondary"
+    />
   </span>
   }
 </ng-template>
@@ -88,7 +92,11 @@
     <span class="visit-row__marks" uiForegroundStyle="secondary">
       @for (mark of vm().marks; track mark.icon) {
       <span class="visit-row__mark" [attr.data-mark]="mark.icon">
-        <ui-icon [uiName]="mark.icon" uiScale="small" [uiLabel]="mark.label" />
+        <ui-icon
+          [uiName]="mark.icon"
+          uiImageScale="small"
+          [uiLabel]="mark.label"
+        />
         @if (mark.count !== null) {
         <span uiText uiFont="caption">{{ mark.count }}</span>
         }

@@ -73,7 +73,6 @@ export const BADGE_LOOKS = {
   list: STANDARD,
   listRow: { ...STANDARD, tone: 'accent' },
   form: STANDARD,
-  notice: STANDARD,
   menu: { ...STANDARD, prominence: 'decreased' },
   alert: STANDARD,
   tabBar: STANDARD,

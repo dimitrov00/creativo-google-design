@@ -23,7 +23,11 @@
     <span sheet-title data-testid="staff-search-bar-title"
       >{{ t('staff.day.searchLabel') }}</span
     >
-    <ui-stack uiSpacing="comfortable" class="staff-search-sheet__body">
+    <ui-stack
+      uiSpacing="comfortable"
+      class="staff-search-sheet__body"
+      uiHeaderProminence="increased"
+    >
       <!-- THE LARGE TITLE and what the search reaches, the sheets' one head;
            it folds into the bar as the page scrolls. -->
       <ui-sheet-headline>
@@ -112,7 +116,7 @@
         <!-- The page's own suggestions, headed like «Скорошни»; a group that
              leaves some of its key's values out opens the rest (Mail's and
              Photos' «See All»). -->
-        <ui-section-header uiHeaderProminence="increased">
+        <ui-section-header>
           <h3 uiTitle>{{ section.heading }}</h3>
           @if (section.seeAll; as seeAll) {
           <button
@@ -271,7 +275,7 @@
         class="staff-search-sheet__section"
         data-testid="staff-search-recents"
       >
-        <ui-section-header uiHeaderProminence="increased">
+        <ui-section-header>
           <h3 uiTitle>{{ t('staff.search.recents') }}</h3>
           <button
             uiSectionAction

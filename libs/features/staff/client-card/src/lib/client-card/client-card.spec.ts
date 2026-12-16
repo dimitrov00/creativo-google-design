@@ -95,6 +95,7 @@ async function mount(options: Partial<MountOptions> = {}) {
   const mounted = await mountAchievementsPage(ClientCard, {
     subject: subjectOf(GEORGI),
     context: georgiOpenContext(),
+    headerProminence: 'increased',
     ...options,
   });
   const card = mounted.fixture.componentInstance;

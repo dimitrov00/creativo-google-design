@@ -129,6 +129,27 @@ describe('AdminTeamMember — a record in preparation', () => {
     expect(piece('member-setup-HOURS')?.hasAttribute('data-done')).toBe(false);
   });
 
+  it('speaks every module heading as one, the profile sheet’s too: `uiHeaderProminence="increased"` on its modules reaches them', async () => {
+    // ≙ `.headerProminence(.increased)` on a container: the page writes it once
+    // on its modules, and every heading inside takes it.
+    const { root, press, piece } = await render('nikolay');
+    const prominences = (scope: Element | null) => [
+      ...new Set(
+        [...(scope?.querySelectorAll('ui-section-header') ?? [])].map((h) =>
+          h.getAttribute('data-header-prominence'),
+        ),
+      ),
+    ];
+    expect(prominences(root.querySelector('.team-page__modules'))).toEqual([
+      'increased',
+    ]);
+
+    // The profile sheet: a sheet's body says `standard`, and its form says
+    // `increased` from closer in.
+    await press('member-setup-NAME');
+    expect(prominences(piece('member-profile-sheet'))).toEqual(['increased']);
+  });
+
   it('each needed item is a way into its editor', async () => {
     const { piece } = await render('nikolay');
     expect(piece('member-setup-NAME')?.tagName).toBe('BUTTON');

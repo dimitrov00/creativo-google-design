@@ -72,7 +72,6 @@ export const LIST_ROW_LOOKS = {
   list: { background: 'segment', layout: 'inline' },
   listRow: PLAIN,
   form: { background: 'segment', layout: 'columns' },
-  notice: PLAIN,
   menu: PLAIN,
   alert: PLAIN,
   tabBar: PLAIN,

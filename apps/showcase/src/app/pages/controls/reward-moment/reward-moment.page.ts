@@ -121,7 +121,7 @@ export class RewardMomentPage {
   protected readonly aloneCode = [
     '<!-- The wrapper is position: relative. -->',
     '<span class="reward-badge">',
-    '  <ui-icon uiName="checklist.done" uiScale="large" />',
+    '  <ui-icon uiName="checklist.done" uiImageScale="large" />',
     '  <ui-confetti [uiDelay]="260" />',
     '</span>',
   ].join('\n');

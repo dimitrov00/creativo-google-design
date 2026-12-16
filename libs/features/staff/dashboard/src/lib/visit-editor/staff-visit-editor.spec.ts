@@ -8287,6 +8287,48 @@ describe('StaffVisitEditor — the client card (client.profile on)', () => {
     expect(find('client-achievements-all')).not.toBeNull();
   });
 
+  it('makes the module pages’ headings module headings: `uiHeaderProminence="increased"` on each page’s host reaches its headers (≙ `.headerProminence` on a container)', async () => {
+    render();
+    /** What the page's own headings resolved: a list's label inside it
+     *  (the activity list, a medal family) names `standard` itself. */
+    const prominences = (page: string) => {
+      const headers = Array.from(
+        host().querySelectorAll<HTMLElement>(`${page} ui-section-header`),
+      ).filter(
+        (h) =>
+          h.closest('lib-activity-list, lib-achievement-category') === null,
+      );
+      expect(headers.length).toBeGreaterThan(0);
+      return [
+        ...new Set(
+          headers.map((h) => h.getAttribute('data-header-prominence')),
+        ),
+      ];
+    };
+
+    await openCard();
+    expect(prominences('lib-client-card')).toEqual(['increased']);
+
+    child(ClientCard).openLoyalty.emit(null);
+    await settle();
+    expect(prominences('lib-client-loyalty')).toEqual(['increased']);
+    await back();
+
+    child(ClientCard).openAchievements.emit();
+    await settle();
+    expect(prominences('lib-client-achievements')).toEqual(['increased']);
+    child(ClientAchievementsPage).openRecords.emit();
+    await settle();
+    expect(prominences('lib-client-records')).toEqual(['increased']);
+    await back();
+    await back();
+
+    child(ClientCard).openMedal.emit('series-visits');
+    await settle();
+    expect(pageKind()).toBe('achievementDetail');
+    expect(prominences('lib-achievement-detail')).toEqual(['increased']);
+  });
+
   it('hands a walk-in’s card the RECORD id the pick or the seat carried, and a typed guest’s none (S-WS-F, S-RU-15)', async () => {
     const walkInId = CustomerId.of('cus_7070707070707070707a');
     const walkInKey = draftPersonKey(`guest-${walkInId}`);

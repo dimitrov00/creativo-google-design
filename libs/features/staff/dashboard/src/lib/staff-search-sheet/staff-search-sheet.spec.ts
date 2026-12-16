@@ -172,6 +172,13 @@ describe('StaffSearchSheet', () => {
         h.textContent?.trim(),
       ),
     ).toEqual(['staff.search.key.when', 'staff.search.key.barber']);
+    // Module headings: `uiHeaderProminence="increased"` on the sheet's body
+    // reaches them over the sheet's own `standard` (≙ `.headerProminence`).
+    expect(
+      all('[data-suggest-mode] ui-section-header').map((h) =>
+        h.getAttribute('data-header-prominence'),
+      ),
+    ).toEqual(['increased', 'increased']);
     expect(
       all('[data-testid="staff-search-see-all"]').map((b) =>
         b.getAttribute('data-field'),

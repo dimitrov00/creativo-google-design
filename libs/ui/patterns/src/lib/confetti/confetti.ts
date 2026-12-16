@@ -95,7 +95,7 @@ const MAX_PARTICLES = 240;
  *
  * ```html
  * <span class="reward-badge">          <!-- position: relative -->
- *   <ui-icon uiName="checklist.done" uiScale="large" />
+ *   <ui-icon uiName="checklist.done" uiImageScale="large" />
  *   <ui-confetti [uiDelay]="260" />
  * </span>
  * ```

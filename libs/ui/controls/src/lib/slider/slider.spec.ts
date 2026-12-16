@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { UiTintDirective, type UiButtonTint } from '@creativo/ui/environment';
+import { UiContextStage } from '@creativo/ui/environment/testing';
 import { UiSlider } from './slider';
 
 @Component({
@@ -128,6 +130,49 @@ describe('UiSlider', () => {
 });
 
 /*
+ * THE TINT (≙ SwiftUI: a Slider draws its filled track in `.tint`, and a
+ * container's `.tint` reaches it): its own input, then the environment's,
+ * then the accent. Nothing else comes from where it stands.
+ */
+@Component({
+  imports: [UiSlider, UiTintDirective, UiContextStage],
+  template: `
+    <ui-slider id="plain" [uiValue]="10" />
+    <div uiTint="neutral">
+      <ui-slider id="inherits" [uiValue]="10" />
+      <ui-slider id="own" [uiValue]="10" [uiTint]="own()" />
+    </div>
+    <ui-context-stage uiContext="topBar">
+      <ui-slider id="bar" [uiValue]="10" />
+    </ui-context-stage>
+  `,
+})
+class TintHost {
+  readonly own = signal<UiButtonTint | undefined>('accent');
+}
+
+describe('UiSlider · its tint', () => {
+  it('takes its own tint, then the one a caller set above it, then the accent', () => {
+    const fixture = TestBed.createComponent(TintHost);
+    fixture.detectChanges();
+    const tint = (id: string) =>
+      (fixture.nativeElement as HTMLElement)
+        .querySelector(`#${id}`)
+        ?.getAttribute('data-tint');
+
+    expect(tint('plain')).toBe('accent');
+    expect(tint('inherits')).toBe('neutral');
+    expect(tint('own')).toBe('accent');
+    // A place gives it no tint of its own.
+    expect(tint('bar')).toBe('accent');
+
+    fixture.componentInstance.own.set(undefined);
+    fixture.detectChanges();
+    expect(tint('own')).toBe('neutral');
+  });
+});
+
+/*
  * THE TRACK, READ FROM THE STYLESHEET (jsdom lays nothing out and cascades
  * no layers).
  */
@@ -145,6 +190,23 @@ describe('slider.css', () => {
       .slice(css.indexOf('{', start) + 1, css.indexOf('}', start))
       .trim();
   }
+
+  it('lights the track in the tint, neutral in the foreground ink, under a caller’s `--ui-slider-tint`', () => {
+    expect(rule('.ui-slider')).toContain(
+      '--ui-slider-tone: var(--sys-color-accent);',
+    );
+    expect(rule(".ui-slider[data-tint='neutral']")).toBe(
+      '--ui-slider-tone: var(--sys-color-foreground);',
+    );
+    expect(rule('.ui-slider__ticks--lit')).toContain(
+      'color: var(--ui-slider-tint, var(--ui-slider-tone));',
+    );
+    expect(rule('.ui-slider__rail--lit')).toContain(
+      'background: var(--ui-slider-tint, var(--ui-slider-tone));',
+    );
+    // The knob is the caller's alone: the sheet only reads it.
+    expect(css).not.toMatch(/--ui-slider-tint\s*:/);
+  });
 
   it('dims a disabled slider once, on the host', () => {
     // `[data-disabled]` (modifiers.css) dims the host; the track dimmed again.

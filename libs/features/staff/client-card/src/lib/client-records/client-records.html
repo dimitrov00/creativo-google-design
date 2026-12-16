@@ -144,7 +144,7 @@
     uiSpacing="compact"
     [attr.data-testid]="'records-group-' + group.theme"
   >
-    <ui-section-header uiHeaderProminence="increased">
+    <ui-section-header>
       <h3 uiTitle [id]="ids.group(group.theme)">{{ group.title }}</h3>
     </ui-section-header>
     <ul uiListGroup [attr.aria-labelledby]="ids.group(group.theme)">
@@ -198,7 +198,7 @@
      loaded (no cursor left), so a year is never under-counted. -->
 @if (vm.years; as years) {
 <ui-stack uiSpacing="compact" data-testid="records-years">
-  <ui-section-header uiHeaderProminence="increased">
+  <ui-section-header>
     <h3 uiTitle [id]="ids.years">{{ copy?.records.byYear }}</h3>
   </ui-section-header>
   <ui-card
@@ -232,7 +232,7 @@
         <ui-icon
           uiName="loyalty.record.mostVisitsInYear"
           uiForegroundStyle="accent"
-          uiScale="small"
+          uiImageScale="small"
           class="client-records__year-mark"
         />
         }

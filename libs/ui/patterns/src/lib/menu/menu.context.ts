@@ -53,7 +53,6 @@ export const MENU_LOOKS = {
   list: AUTOMATIC,
   listRow: AUTOMATIC,
   form: AUTOMATIC,
-  notice: AUTOMATIC,
   menu: AUTOMATIC,
   alert: AUTOMATIC,
   tabBar: AUTOMATIC,
