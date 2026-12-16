@@ -5,29 +5,6 @@
     "apps/web/src/styles.css": [
       "a:not(.ui-button):not([class*='ui-']):not([data-foreground-style]):not([data-interactive]):not([data-link])"
     ],
-    "libs/features/admin/loyalty/src/lib/admin-rhythm-sheet/admin-rhythm-sheet.css": [
-      ".admin-rhythm-sheet__row.ui-list-row",
-      ".admin-rhythm-sheet__row.ui-list-row > .ui-list-row__label",
-      ".admin-rhythm-sheet__row.ui-list-row > [uitrailing]"
-    ],
-    "libs/features/admin/loyalty/src/lib/admin-rhythm/admin-rhythm.css": [
-      ".admin-rhythm__sample .ui-streak-track__figure > .ui-metric",
-      ".admin-rhythm__row.ui-list-row",
-      ".admin-rhythm__row.ui-list-row > .ui-list-row__label",
-      ".admin-rhythm__row.ui-list-row > [uitrailing]",
-      ".admin-rhythm__pill:has(.ui-unit-field__native:focus-visible)",
-      ".admin-rhythm__pill .ui-unit-field__unit",
-      ".admin-rhythm .ui-list-row[data-withdrawn] .admin-rhythm__history-title",
-      ".admin-rhythm .ui-list-row[data-armed]"
-    ],
-    "libs/features/admin/team/src/lib/team-pages.css": [
-      ".team-page__permission.ui-list-row",
-      ".team-page__permission.ui-list-row > .ui-list-row__label",
-      ".team-page__permission.ui-list-row > [uitrailing]",
-      ".team-page__pill:has(.ui-unit-field__native:focus-visible)",
-      ".team-page__pill .ui-unit-field__unit",
-      ".team-page__photo-input:focus-visible ~ .ui-button"
-    ],
     "libs/features/client/account/src/lib/client-account/client-account.css": [
       ".account-completion__item .ui-icon"
     ],

@@ -2717,6 +2717,8 @@
         "periodRange": "{{from}} – {{to}}",
         "periodEarlier": "Earlier: {{periods}}",
         "poolRow": "Takes “Anyone”",
+        "poolOn": "Yes",
+        "poolOff": "No",
         "bookedByRow": "Who can book",
         "bookedBy": {
           "PUBLIC": "Everyone",
@@ -3251,7 +3253,21 @@
         "bodyHint": "Tell the event's story: what will happen, who is invited, what to bring."
       },
       "shopHidden": "{{name}} (hidden)",
-      "shopMissing": "Deleted shop"
+      "shopMissing": "Deleted shop",
+      "empty": {
+        "positions": {
+          "title": "No positions yet",
+          "body": "Add the first one with ＋."
+        },
+        "courses": {
+          "title": "No courses yet",
+          "body": "Add the first one with ＋."
+        },
+        "events": {
+          "title": "No events yet",
+          "body": "Add the first one with ＋."
+        }
+      }
     }
   },
   "operation": {

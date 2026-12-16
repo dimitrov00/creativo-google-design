@@ -17,6 +17,9 @@
   min-block-size: 100dvh;
   margin-inline: auto;
   padding-block-start: var(--sys-space-regular);
+  /* The bar and the large title it lands share the headline's timeline:
+     the page holds both (ui-sheet-header, ON A PAGE). */
+  timeline-scope: --ui-sheet-headline;
 }
 
 /* THE BAR is the DS's collapsing title (ui-sheet-header on a page). The
@@ -94,26 +97,6 @@
   gap: var(--sys-space-compact);
 }
 
-/* ── a permission row ────────────────────────────────────────────────── */
-
-/* The label wraps beside its control; the control keeps the trailing edge
-   and its own line (the rhythm page's row grammar). */
-.team-page__permission.ui-list-row {
-  flex-wrap: wrap;
-  row-gap: var(--sys-space-tight);
-}
-
-.team-page__permission.ui-list-row > .ui-list-row__label {
-  flex: 1 1 auto;
-  white-space: normal;
-  text-wrap: pretty;
-}
-
-.team-page__permission.ui-list-row > [uitrailing] {
-  margin-inline-start: auto;
-  white-space: nowrap;
-}
-
 /* A CHANGED ROW'S MARK, and a level's with unsaved changes: one orange dot
    before the words. Colour as a shape; the words stay ink. */
 .team-page__dot {
@@ -127,15 +110,19 @@
 }
 
 /* THE VALUE as the row's control (the rhythm page's «Брои се» grammar): a
-   quiet run with the pop-up glyph, its focus ring inside the row. The
-   trailing padding is folded into the row's inset so the glyph ends where
-   the segment's content ends. */
+   quiet run with the pop-up glyph, its focus ring inside the row. It
+   paints the small rung (36) riding the row's block padding, so the row
+   stays the 44 of its neighbours, also where its value drops under the
+   label; a transparent box past its edges answers 44, a target and never
+   paint (the house 44 floor). The trailing padding is folded into the
+   row's inset so the glyph ends where the segment's content ends. */
 .team-page__choice {
   display: inline-flex;
   align-items: center;
   gap: var(--sys-space-tight);
   min-block-size: var(--control-size-small);
   max-inline-size: 100%;
+  margin-block: calc(-1 * var(--sys-space-compact));
   margin-inline-end: calc(-1 * var(--sys-space-compact));
   padding-inline: var(--sys-space-compact);
   border: 0;
@@ -149,6 +136,12 @@
 
 .team-page__choice > span {
   white-space: nowrap;
+}
+
+.team-page__choice::before {
+  content: '';
+  position: absolute;
+  inset: calc((var(--control-size-small) - var(--control-size-regular)) / 2) 0;
 }
 
 /* ── a form in a sheet ───────────────────────────────────────────────── */
@@ -180,9 +173,13 @@
 
 /* THE FIGURE'S PILL: a price or a time typed at a row's trailing edge sits
    on a capsule of the row's own ink at the interactive alpha — the rhythm
-   page's «Брои се» pill and the schedule's time pills are this same
-   recipe, each still said by its own page until the DS owns it. The ring
-   is the pill's, not the input's inside it (the DS field's hook). */
+   page's pill and the schedule's time pills are this same recipe, each
+   still said by its own page. The field inside takes two of its knobs and
+   nothing else: the ring is the pill's, not the input's inside it
+   (`--ui-field-ring`), and the unit reads at the pill's own ink
+   (`--ui-unit-field-unit-ink`): the field greys it by the secondary
+   on-fill rung, right on a bare surface and too faint on the pill's lifted
+   ground (the rhythm page's finding, review 2). */
 .team-page__pill {
   display: inline-flex;
   align-items: center;
@@ -196,47 +193,38 @@
     transparent
   );
   --ui-field-ring: none;
+  --ui-unit-field-unit-ink: currentColor;
   transition: background-color var(--sys-motion-duration-regular)
     var(--sys-motion-ease-standard);
 }
 
-.team-page__pill:focus-within {
+/* Being edited: the open wash, and the ungated `:active` mirror every
+   hover-only effect needs on a phone (the rhythm page's pill). */
+.team-page__pill:focus-within,
+.team-page__pill:active {
   background: color-mix(in srgb, var(--sys-color-accent) 18%, transparent);
 }
 
-.team-page__pill:has(.ui-unit-field__native:focus-visible) {
+/* The ring follows the capsule the eye sees, in the field's own accent:
+   the field's input is the one focusable in the pill. */
+.team-page__pill:has(:focus-visible) {
   outline: var(--sys-focus-ring-width) solid var(--sys-color-accent);
   outline-offset: 2px;
 }
 
-/* The unit reads at the pill's own ink: the DS field greys it by the
-   secondary rung, which is right on a bare surface and too faint on the
-   pill's lifted ground (the rhythm page's finding, review 2). */
-.team-page__pill .ui-unit-field__unit {
-  color: inherit;
-}
-
-/* THE PHOTO PICKER under a member's head: a label around a hidden file
-   field, centred with the head. The field keeps the keyboard, so the focus
-   ring is drawn on the pill beside it (the account page's own recipe). */
+/* THE PHOTO PICKER under a member's head: the label round the button's
+   file-picker form, centred with the head and hugging the pill, so only
+   the pill (and its 44 target, the button's own) opens the picker — no
+   dead strip across the column. The button hides its input and draws the
+   input's focus ring and disabled look itself. */
 .team-page__photo {
   display: flex;
-  justify-content: center;
+  align-self: center;
   cursor: pointer;
 }
 
-.team-page__photo-input {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.team-page__photo-input:focus-visible ~ .ui-button {
-  outline: var(--sys-focus-ring-width) solid var(--sys-color-accent);
-  outline-offset: var(--sys-focus-ring-offset);
+.team-page__photo:has(input:disabled) {
+  cursor: default;
 }
 
 /* ── support's read-as page (OR-24) ───────────────────────────────────── */

@@ -468,6 +468,23 @@ describe('AdminPrograms', () => {
     });
 
     expect(rowsOf(host, 'admin-positions-list').length).toBe(2);
+    expect(
+      host.querySelector('[data-testid="admin-programs-empty"]'),
+    ).toBeNull();
+  });
+
+  it('says a tab that answered empty has nothing yet, and where the first one comes from', async () => {
+    const { fixture, host } = await configure();
+
+    expect(
+      host.querySelector('[data-testid="admin-positions-list"]'),
+    ).toBeNull();
+    expect(textOf(host, 'admin-programs-empty')).toContain('No positions yet');
+
+    click(host, 'admin-tab-events');
+    fixture.detectChanges();
+
+    expect(textOf(host, 'admin-programs-empty')).toContain('No events yet');
   });
 
   it('opens a blank create form and saves a new position', async () => {
@@ -629,6 +646,7 @@ describe('AdminPrograms', () => {
   it('switches tabs and clears any open form', async () => {
     const { fixture, host } = await configure({
       positions: [positionOf('pos_1')],
+      courses: [courseOf('course_1')],
     });
 
     click(host, 'admin-new');
@@ -1672,6 +1690,10 @@ describe('AdminPrograms', () => {
       fixture.detectChanges();
 
       expect(rowsOf(host, 'admin-events-list')).toHaveLength(0);
+      // A refused read is not an empty shop: nothing says «none yet».
+      expect(
+        host.querySelector('[data-testid="admin-programs-empty"]'),
+      ).toBeNull();
     });
   });
 });

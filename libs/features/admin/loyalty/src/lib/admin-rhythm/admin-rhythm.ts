@@ -71,6 +71,7 @@ import {
   UiNotice,
   UiPageActionBar,
   UiSectionHeader,
+  UiSheetHeader,
   UiStreakTrack,
   UiToast,
 } from '@creativo/ui/patterns';
@@ -217,6 +218,7 @@ let sequence = 0;
     UiPageActionBar,
     UiRadiusDirective,
     UiSectionHeader,
+    UiSheetHeader,
     UiSkeleton,
     UiSlider,
     UiStack,
@@ -230,9 +232,9 @@ let sequence = 0;
   templateUrl: './admin-rhythm.html',
   styleUrl: './admin-rhythm.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  // Unscoped, as the visit editor is: the page lays out DS rows it holds
-  // (a value under its label at 330), which emulated scoping cannot reach.
-  // Every selector in the stylesheet is `admin-rhythm`-prefixed.
+  // Unscoped, as the team pages are: the sheet keys its own host by its tag
+  // (`lib-admin-rhythm`). Every selector in the stylesheet is
+  // `admin-rhythm`-prefixed and names no DS element.
   encapsulation: ViewEncapsulation.None,
   host: {
     class: 'admin-rhythm-host',

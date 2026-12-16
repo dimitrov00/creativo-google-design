@@ -77,6 +77,20 @@
           >{{ orderAnnouncement() }}</span
         >
 
+        <!-- A TAB WITH NOTHING IN IT says so, and where the first one comes
+             from (≙ ContentUnavailableView): only once its list answered
+             empty, never while it loads or after a failed read. -->
+        @if (emptyWords(); as empty) {
+        <ui-empty-state
+          [uiTitle]="t(empty.titleKey)"
+          role="status"
+          data-testid="admin-programs-empty"
+        >
+          <span uiText uiFont="callout" uiForegroundStyle="secondary"
+            >{{ t(empty.bodyKey) }}</span
+          >
+        </ui-empty-state>
+        } @else {
         <!-- ONE LIST for the tab in view. While it is arranged a row does not
              open. Its trailing HANDLE only drags (and steps with the arrow
              keys); its leading pop-up mark opens the menu of places, so a
@@ -205,6 +219,7 @@
           </ui-swipe-actions>
           } }
         </ui-list-group>
+        }
       </ui-stack>
 
       <!-- THE EDITOR IS A SHEET (owner, 2026-11-27): the house form sheet,
