@@ -1742,7 +1742,6 @@ export class StaffVisitEditor {
   protected readonly discountKind = this.billing.discountKind;
   protected readonly DiscountKind = DiscountKind;
   protected readonly discountKindLabel = this.billing.discountKindLabel;
-  protected readonly discountKindName = this.billing.discountKindName;
   protected pickDiscountKind(id: string): void {
     this.billing.pickDiscountKind(id);
   }

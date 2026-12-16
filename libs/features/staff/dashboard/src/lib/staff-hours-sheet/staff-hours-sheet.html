@@ -39,29 +39,17 @@
 
     <ul uiListGroup class="staff-visit__group">
       @if (uiChairs().length > 1) {
-      <li uiListRow uiSize="regular">
+      <li uiListRow uiSize="regular" uiTrailingDrops>
         {{ t('staff.hours.chair') }}
-        <span uiTrailing>
-          <ui-choice-menu
-            [uiOptions]="chairOptions()"
-            [uiSelectedId]="chairId()"
-            [uiLabel]="t('staff.hours.chair')"
-            [(uiPresented)]="chairMenu"
-            (uiPicked)="pickChair($event)"
-          >
-            <button
-              type="button"
-              uiButton
-              uiMenuTrigger
-              [attr.aria-label]="t('staff.hours.chair') + ': ' + chairLabel()"
-              data-testid="staff-hours-chair"
-              (click)="chairMenu.set(true)"
-            >
-              <span>{{ chairLabel() }}</span>
-              <ui-icon uiTrailing uiName="field.popUp" />
-            </button>
-          </ui-choice-menu>
-        </span>
+        <ui-choice-menu
+          uiTrailing
+          [uiOptions]="chairOptions()"
+          [uiSelectedId]="chairId()"
+          [uiLabel]="t('staff.hours.chair')"
+          uiTestId="staff-hours-chair"
+          [(uiPresented)]="chairMenu"
+          (uiPicked)="pickChair($event)"
+        />
       </li>
       }
       <li uiListRow uiSize="regular">

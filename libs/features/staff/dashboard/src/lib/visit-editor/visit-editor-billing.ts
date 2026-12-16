@@ -45,7 +45,6 @@ import {
   codeNoteOf,
   discountApplyVm,
   discountKindLabelOf,
-  discountKindName,
   discountKindOptions,
   discountLineVm,
   discountRowName,
@@ -454,9 +453,6 @@ export function createVisitEditorBilling(deps: VisitEditorBillingDeps) {
 
   const discountKindLabel = computed(() =>
     discountKindLabelOf(discountKinds(), discountKind()),
-  );
-  const discountKindNameVm = computed(() =>
-    discountKindName(discountKindLabel(), deps.words()),
   );
 
   const figureRead = computed<
@@ -956,7 +952,6 @@ export function createVisitEditorBilling(deps: VisitEditorBillingDeps) {
     discountKinds,
     discountKind,
     discountKindLabel,
-    discountKindName: discountKindNameVm,
     pickDiscountKind,
     openDiscountPage,
     resetDiscountEntry,

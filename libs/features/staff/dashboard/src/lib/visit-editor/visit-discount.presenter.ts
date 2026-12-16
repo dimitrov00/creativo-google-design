@@ -643,11 +643,3 @@ export function discountKindLabelOf(
 ): string {
   return kinds.find((option) => option.id === kind)?.label ?? '';
 }
-
-/** The pop-up's trigger, spoken: «Вид: Процент». */
-export function discountKindName(
-  label: string,
-  words: VisitEditorWords,
-): string {
-  return `${words.discountKind}: ${label}`;
-}

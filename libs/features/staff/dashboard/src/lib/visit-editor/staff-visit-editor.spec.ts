@@ -5765,15 +5765,20 @@ describe('StaffVisitEditor', () => {
         uiMayDiscount: true,
       });
       openPage(host);
-      // «Вид»: the label leads, the VALUE is the trigger — plain, the
-      // root's own duration grammar — on the page's own group.
+      // «Вид»: the label leads, the VALUE is the trigger — the picker's
+      // own as a row's value (A.1: ≙ a menu Picker in a Form row), drawn
+      // by the picker standing in the row's trailing slot — on the page's
+      // own group.
       const trigger = find(host, 'staff-visit-discount-kind');
       expect(trigger?.tagName).toBe('BUTTON');
       expect(trigger?.closest('li')?.textContent).toContain('Вид');
       expect(
         trigger?.closest('[data-testid="staff-visit-page"]'),
       ).not.toBeNull();
-      expect(trigger?.classList.contains('staff-visit__row-title')).toBe(true);
+      expect(
+        trigger?.closest('ui-choice-menu')?.getAttribute('data-ui-context'),
+      ).toBe('listRow');
+      expect(trigger?.classList.contains('staff-visit__row-title')).toBe(false);
       expect(
         trigger?.querySelector('ui-icon[data-name="field.popUp"]'),
       ).not.toBeNull();

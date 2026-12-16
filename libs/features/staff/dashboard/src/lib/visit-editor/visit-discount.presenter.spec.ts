@@ -24,7 +24,6 @@ import {
   couponValueLine,
   discountApplyVm,
   discountKindLabelOf,
-  discountKindName,
   discountKindOptions,
   discountLineVm,
   discountRowName,
@@ -544,13 +543,12 @@ describe('the «Вид» pop-up', () => {
     expect(all[2]?.description).toBe('Отстъпка за целия час');
   });
 
-  it('reads the kind in force, spoken too', () => {
+  it('reads the kind in force', () => {
     const kinds = discountKindOptions(EN.words, {
       hasPromos: false,
       mayDiscount: true,
     });
     expect(discountKindLabelOf(kinds, DiscountKind.Percent)).toBe('Percent');
     expect(discountKindLabelOf(kinds, DiscountKind.Promo)).toBe('');
-    expect(discountKindName('Percent', EN.words)).toBe('Kind: Percent');
   });
 });

@@ -90,36 +90,17 @@
       [attr.aria-label]="t('staff.block.repeatRule')"
       data-testid="staff-block-repeat-rule"
     >
-      <li uiListRow uiSize="regular">
+      <li uiListRow uiSize="regular" uiTrailingDrops>
         {{ t('staff.block.repeatFrequency') }}
-        <span uiTrailing>
-          <ui-choice-menu
-            [uiOptions]="frequencyOptions()"
-            [uiSelectedId]="rule.recurrenceFrequency"
-            [uiLabel]="t('staff.block.repeatFrequency')"
-            [(uiPresented)]="frequencyMenu"
-            (uiPicked)="setFrequency($event)"
-          >
-            <button
-              type="button"
-              uiButton
-              uiMenuTrigger
-              [attr.aria-label]="
-                t('staff.block.repeatFrequency') +
-                ': ' +
-                t('staff.block.repeatFrequencies.' + frequencyWord(rule))
-              "
-              data-testid="staff-block-repeat-frequency"
-              (click)="frequencyMenu.set(true)"
-            >
-              <span
-                >{{ t('staff.block.repeatFrequencies.' + frequencyWord(rule))
-                }}</span
-              >
-              <ui-icon uiTrailing uiName="field.popUp" />
-            </button>
-          </ui-choice-menu>
-        </span>
+        <ui-choice-menu
+          uiTrailing
+          [uiOptions]="frequencyOptions()"
+          [uiSelectedId]="rule.recurrenceFrequency"
+          [uiLabel]="t('staff.block.repeatFrequency')"
+          uiTestId="staff-block-repeat-frequency"
+          [(uiPresented)]="frequencyMenu"
+          (uiPicked)="setFrequency($event)"
+        />
       </li>
       <li uiListRow uiSize="regular">
         <label for="staff-block-repeat-interval"
@@ -152,29 +133,17 @@
         />
       </li>
       } @if (rule.recurrenceFrequency === Frequency.Monthly) {
-      <li uiListRow uiSize="regular">
+      <li uiListRow uiSize="regular" uiTrailingDrops>
         {{ t('staff.block.repeatMonthDay') }}
-        <span uiTrailing>
-          <ui-choice-menu
-            [uiOptions]="monthlyOptions()"
-            [uiSelectedId]="monthlySelectedId()"
-            [uiLabel]="t('staff.block.repeatMonthDay')"
-            [(uiPresented)]="monthlyMenu"
-            (uiPicked)="setMonthly($event)"
-          >
-            <button
-              type="button"
-              uiButton
-              uiMenuTrigger
-              [attr.aria-label]="t('staff.block.repeatMonthDay') + ': ' + monthlyLabel()"
-              data-testid="staff-block-repeat-month-day"
-              (click)="monthlyMenu.set(true)"
-            >
-              <span>{{ monthlyLabel() }}</span>
-              <ui-icon uiTrailing uiName="field.popUp" />
-            </button>
-          </ui-choice-menu>
-        </span>
+        <ui-choice-menu
+          uiTrailing
+          [uiOptions]="monthlyOptions()"
+          [uiSelectedId]="monthlySelectedId()"
+          [uiLabel]="t('staff.block.repeatMonthDay')"
+          uiTestId="staff-block-repeat-month-day"
+          [(uiPresented)]="monthlyMenu"
+          (uiPicked)="setMonthly($event)"
+        />
       </li>
       }
     </ul>
@@ -193,29 +162,17 @@
       [attr.aria-label]="t('staff.block.repeatEnd')"
       data-testid="staff-block-repeat-end"
     >
-      <li uiListRow uiSize="regular">
+      <li uiListRow uiSize="regular" uiTrailingDrops>
         {{ t('staff.block.repeatEnd') }}
-        <span uiTrailing>
-          <ui-choice-menu
-            [uiOptions]="endOptions()"
-            [uiSelectedId]="endSelectedId()"
-            [uiLabel]="t('staff.block.repeatEnd')"
-            [(uiPresented)]="endMenu"
-            (uiPicked)="setEndKind($event)"
-          >
-            <button
-              type="button"
-              uiButton
-              uiMenuTrigger
-              [attr.aria-label]="t('staff.block.repeatEnd') + ': ' + endKindLabel()"
-              data-testid="staff-block-repeat-end-kind"
-              (click)="endMenu.set(true)"
-            >
-              <span>{{ endKindLabel() }}</span>
-              <ui-icon uiTrailing uiName="field.popUp" />
-            </button>
-          </ui-choice-menu>
-        </span>
+        <ui-choice-menu
+          uiTrailing
+          [uiOptions]="endOptions()"
+          [uiSelectedId]="endSelectedId()"
+          [uiLabel]="t('staff.block.repeatEnd')"
+          uiTestId="staff-block-repeat-end-kind"
+          [(uiPresented)]="endMenu"
+          (uiPicked)="setEndKind($event)"
+        />
       </li>
       @if (standing() !== null) {
       <!-- «Без край»: a break of the weekly roster — no last day, no count. -->

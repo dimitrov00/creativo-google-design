@@ -633,35 +633,20 @@
            mutually exclusive options … a choice that affects the
            surrounding view", predictable from "an introductory label", with
            "a useful default selection". The label leads; the VALUE is the
-           trigger, plain, the root's own «Времетраене» grammar (owner,
-           2026-09-16). What the kind needs appears in place, beneath. -->
+           trigger, the picker's own as a row's value (≙ a menu `Picker` in
+           a `Form` row, A.1): the chosen kind and its ⌃⌄. What the kind
+           needs appears in place, beneath. -->
       <li uiListRow uiSize="large">
         {{ t('staff.visit.discountKind') }} @if (discountKinds().length > 1) {
-        <span uiTrailing>
-          <ui-choice-menu
-            [uiOptions]="discountKinds()"
-            [uiSelectedId]="discountKind()"
-            [uiLabel]="t('staff.visit.discountKind')"
-            [(uiPresented)]="discountKindMenu"
-            (uiPicked)="pickDiscountKind($event)"
-          >
-            <button
-              type="button"
-              uiInteractive
-              uiRadius="capsule"
-              uiMenuTrigger
-              class="staff-visit__row-title staff-visit__row-choice"
-              [attr.aria-label]="discountKindName()"
-              data-testid="staff-visit-discount-kind"
-              (click)="discountKindMenu.set(true)"
-            >
-              <span data-testid="staff-visit-discount-kind-value"
-                >{{ discountKindLabel() }}</span
-              >
-              <ui-icon uiName="field.popUp" uiForegroundStyle="secondary" />
-            </button>
-          </ui-choice-menu>
-        </span>
+        <ui-choice-menu
+          uiTrailing
+          [uiOptions]="discountKinds()"
+          [uiSelectedId]="discountKind()"
+          [uiLabel]="t('staff.visit.discountKind')"
+          uiTestId="staff-visit-discount-kind"
+          [(uiPresented)]="discountKindMenu"
+          (uiPicked)="pickDiscountKind($event)"
+        />
         } @else {
         <!-- One kind on offer is a fact, not a choice: said, not opened
              (HIG: a pop-up needs options). -->

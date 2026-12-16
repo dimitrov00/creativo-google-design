@@ -788,13 +788,6 @@ export class StaffBlockEditor {
       : null;
   });
 
-  protected readonly monthlyLabel = computed(
-    () =>
-      this.monthlyOptions().find(
-        (option) => option.id === this.monthlySelectedId(),
-      )?.label ?? '',
-  );
-
   protected setMonthly(id: string): void {
     this.monthlyMenu.set(false);
     const rule = this.draft().repeat;
@@ -843,12 +836,6 @@ export class StaffBlockEditor {
     this.standing() !== null
       ? ENDLESS
       : (this.draft().repeat?.recurrenceEnd ?? null),
-  );
-
-  protected readonly endKindLabel = computed(
-    () =>
-      this.endOptions().find((option) => option.id === this.endSelectedId())
-        ?.label ?? '',
   );
 
   protected setEndKind(id: string): void {
