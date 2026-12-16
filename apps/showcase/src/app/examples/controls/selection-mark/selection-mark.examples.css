@@ -1,0 +1,29 @@
+/* A cover at the width a catalogue grid gives one card on a phone. */
+.sc-selection-mark-cover {
+  display: block;
+  inline-size: 9rem;
+}
+
+/* A row of pictures to choose from, as a photo picker lays them out. */
+.sc-selection-mark-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 7rem);
+  gap: var(--sys-space-tight);
+}
+
+/* The tile is the control: a bare button the picture fills, the mark
+   seated in its bottom-trailing corner. */
+.sc-selection-mark-tile {
+  position: relative;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.sc-selection-mark-tile__mark {
+  position: absolute;
+  inset-block-end: var(--sys-space-compact);
+  inset-inline-end: var(--sys-space-compact);
+}

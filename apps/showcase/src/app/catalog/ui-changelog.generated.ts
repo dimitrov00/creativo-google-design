@@ -7,7 +7,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -24,27 +24,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        "docs(ui): the badge lift, the glyph-size knob, a row's give-back and the popover backdrop say what the code does",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        "fix(ui): each element sizes its own glyph, and a row's accessory gives back the row's padding",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        "fix(ui): the accessory's bearing is the glyph's own; a pending item is a ring; the file picker answers 44",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): buttons and icons say their own looks; three ratchet selectors retire',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -60,27 +40,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-15',
       subject: 'feat(ui): a button takes its look from where it stands (#221)',
     },
+    {
+      date: '2026-12-15',
+      subject:
+        'feat(ui): an environment that containers provide and elements read (#219)',
+    },
   ],
   'libs/ui/button/src/lib/button/button.ts': [
     {
       date: '2026-12-16',
       subject:
-        'refactor(ui): the control backdrop lives in environment; one popover token, told by the list group',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        "fix(ui): the accessory's bearing is the glyph's own; a pending item is a ring; the file picker answers 44",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): buttons and icons say their own looks; three ratchet selectors retire',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -101,6 +71,15 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-16',
       subject:
         'feat(ui): a label shows its icon, its title or both by where it stands (#223)',
+    },
+    {
+      date: '2026-12-15',
+      subject: 'feat(ui): a button takes its look from where it stands (#221)',
+    },
+    {
+      date: '2026-12-15',
+      subject:
+        'feat(ui): an environment that containers provide and elements read (#219)',
     },
   ],
   'libs/ui/controls/src/lib/detail-sheet/detail-sheet.ts': [
@@ -132,22 +111,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        'fix(ui): a hidden sheet bar is gone at every width, slots and all',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        "feat(ui): the modal sheet hides its bar and pins its title through the header's own inputs",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): the modal sheet, the media card and the phone field hand their outside rules to the elements they named',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): controls style only their own parts; knobs and inputs replace the outside rules',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -168,6 +132,20 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-16',
       subject:
         'feat(ui): a label shows its icon, its title or both by where it stands (#223)',
+    },
+    {
+      date: '2026-12-15',
+      subject: 'feat(ui): every container says where its content stands (#220)',
+    },
+    {
+      date: '2026-12-15',
+      subject:
+        'feat(ui): an environment that containers provide and elements read (#219)',
+    },
+    {
+      date: '2026-12-09',
+      subject:
+        'refactor(showcase): button, menu and modal-sheet pages are generated from docs beside the element (#185)',
     },
   ],
   'libs/ui/controls/src/lib/ambient-video/ambient-video.ts': [
@@ -228,12 +206,12 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        'fix(ui): the switch keeps one size in a row; the image zoom stays on its own host; the run query reads direct children',
+        "feat(ui): the image zoom is a hover's, and the media card hands it on",
     },
     {
       date: '2026-12-16',
       subject:
-        'refactor(ui): controls style only their own parts; knobs and inputs replace the outside rules',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-06',
@@ -253,13 +231,12 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   'libs/ui/controls/src/lib/avatar/avatar.ts': [
     {
       date: '2026-12-16',
-      subject:
-        'refactor(ui): avatars, chips, the choice menu, the stepper and the date pill style only themselves',
+      subject: "feat(ui): the avatar's monogram takes a type knob",
     },
     {
       date: '2026-12-16',
       subject:
-        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -295,12 +272,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        'fix(ui): the date pill keeps its own menu a flex box; the group documents the fit it reads',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): avatars, chips, the choice menu, the stepper and the date pill style only themselves',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -332,7 +304,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        'refactor(ui): avatars, chips, the choice menu, the stepper and the date pill style only themselves',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -354,22 +326,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        "fix(ui): the notice stands in no place, menu captions draw themselves, a bar's spacer grows, the coupon check takes its ink",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        "fix(ui): each element sizes its own glyph, and a row's accessory gives back the row's padding",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): avatars, chips, the choice menu, the stepper and the date pill style only themselves',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -389,6 +346,21 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-01',
       subject:
         "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
+    },
+    {
+      date: '2026-12-01',
+      subject:
+        "feat(ui): the rich text editor takes Notion's look — a bare page, tools over the selection and a «/» menu of blocks (#167)",
+    },
+    {
+      date: '2026-11-26',
+      subject:
+        'feat(ui): an element index says which design-system element to use (#138)',
+    },
+    {
+      date: '2026-11-09',
+      subject:
+        'fix(ui): the choice menu finds its submenu row by dataset, not CSS.escape',
     },
   ],
   'libs/ui/controls/src/lib/choice-tiles/choice-tiles.ts': [
@@ -426,7 +398,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        'refactor(ui): controls style only their own parts; knobs and inputs replace the outside rules',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-15',
@@ -452,12 +424,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        "fix(ui): each element sizes its own glyph, and a row's accessory gives back the row's padding",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): avatars, chips, the choice menu, the stepper and the date pill style only themselves',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-06',
@@ -493,7 +460,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        'refactor(ui): controls style only their own parts; knobs and inputs replace the outside rules',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-15',
@@ -534,17 +501,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        'fix(ui): the date pill keeps its own menu a flex box; the group documents the fit it reads',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): avatars, chips, the choice menu, the stepper and the date pill style only themselves',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -570,17 +527,22 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'fix(a11y): bar charts expose their bars, a scroll column scrolls from the keyboard, and a schedule day is named as a person says it (#144)',
     },
+    {
+      date: '2026-11-26',
+      subject:
+        'feat(ui): an element index says which design-system element to use (#138)',
+    },
+    {
+      date: '2026-11-16',
+      subject:
+        'fix(team): the working period redone — «no last day» inside the month, dots explained, one notice; «Виж записите» opens the schedule search (#95)',
+    },
   ],
   'libs/ui/controls/src/lib/date-row/date-row.ts': [
     {
       date: '2026-12-16',
       subject:
-        'refactor(ui): avatars, chips, the choice menu, the stepper and the date pill style only themselves',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -617,17 +579,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        "fix(ui): only a trimmed glyph lifts the svg cap; the menu row and the map attribution take the house's ink",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'fix(ui): a trimmed accessory keeps its full glyph; words fit where they are drawn',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): controls style only their own parts; knobs and inputs replace the outside rules',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-10',
@@ -653,22 +605,26 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'fix(deps): pnpm audit --audit-level=high green — Nx 23.1.3, Angular 22.2.3, maplibre-gl 6, scoped overrides',
     },
+    {
+      date: '2026-10-24',
+      subject: 'refactor: pass B — dead code, old-style leftovers, stale docs',
+    },
+    {
+      date: '2026-10-07',
+      subject:
+        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
+    },
   ],
   'libs/ui/controls/src/lib/media-card/media-card.ts': [
     {
       date: '2026-12-16',
       subject:
-        'fix(ui): the switch keeps one size in a row; the image zoom stays on its own host; the run query reads direct children',
+        "feat(ui): the image zoom is a hover's, and the media card hands it on",
     },
     {
       date: '2026-12-16',
       subject:
-        'refactor(ui): the modal sheet, the media card and the phone field hand their outside rules to the elements they named',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): controls style only their own parts; knobs and inputs replace the outside rules',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -694,6 +650,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-07-29',
       subject:
         'fix(catalog): euro pricing through the Money VO, white on-media info pill',
+    },
+    {
+      date: '2026-07-29',
+      subject:
+        'feat(landing): one-surface catalog sheet, media-card, richer home sections',
     },
   ],
   'libs/ui/controls/src/lib/month-picker/month-picker.ts': [
@@ -794,17 +755,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        'refactor(ui): the modal sheet, the media card and the phone field hand their outside rules to the elements they named',
+        'feat(ui): the phone field gives its picker its own control size',
     },
     {
       date: '2026-12-16',
       subject:
-        'refactor(ui): controls style only their own parts; knobs and inputs replace the outside rules',
+        'feat(ui): a type role sets no colour, and a disabled control keeps the arrow',
     },
     {
       date: '2026-12-16',
       subject:
-        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -852,22 +813,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        'refactor(ui): the control backdrop lives in environment; one popover token, told by the list group',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'fix(ui): the switch keeps one size in a row; the image zoom stays on its own host; the run query reads direct children',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): controls style only their own parts; knobs and inputs replace the outside rules',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -889,22 +835,26 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(ui): an environment that containers provide and elements read (#219)',
     },
+    {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
+    {
+      date: '2026-12-01',
+      subject:
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
+    },
+    {
+      date: '2026-11-26',
+      subject:
+        'feat(ui): an element index says which design-system element to use (#138)',
+    },
   ],
   'libs/ui/controls/src/lib/segmented-control/segmented-control.ts': [
     {
       date: '2026-12-16',
       subject:
-        'refactor(ui): the control backdrop lives in environment; one popover token, told by the list group',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): controls style only their own parts; knobs and inputs replace the outside rules',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -930,7 +880,18 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         "feat(admin): the programs editor shows one language at a time, and a role's shops are a switch and rows (#151)",
     },
+    {
+      date: '2026-11-27',
+      subject:
+        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
+    },
+    {
+      date: '2026-11-27',
+      subject:
+        "feat(ui): the segmented pill glides on SwiftUI's snappy spring, and the programs status toggle is captioned (#148)",
+    },
   ],
+  'libs/ui/controls/src/lib/selection-mark/selection-mark.ts': [],
   'libs/ui/controls/src/lib/skeleton/skeleton.ts': [
     {
       date: '2026-11-26',
@@ -947,12 +908,12 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        "fix(ui): only a trimmed glyph lifts the svg cap; the menu row and the map attribution take the house's ink",
+        'feat(ui): a type role sets no colour, and a disabled control keeps the arrow',
     },
     {
       date: '2026-12-16',
       subject:
-        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-01',
@@ -984,7 +945,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        "fix(ui): the notice stands in no place, menu captions draw themselves, a bar's spacer grows, the coupon check takes its ink",
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -996,7 +957,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        'refactor(ui): controls style only their own parts; knobs and inputs replace the outside rules',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -1033,12 +994,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        'refactor(ui): controls style only their own parts; knobs and inputs replace the outside rules',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -1097,22 +1053,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        "fix(ui): each element sizes its own glyph, and a row's accessory gives back the row's padding",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): the control backdrop lives in environment; one popover token, told by the list group',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): avatars, chips, the choice menu, the stepper and the date pill style only themselves',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -1134,8 +1075,28 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'fix(ui): composite avatar-group discs over opaque ground (#207)',
     },
+    {
+      date: '2026-12-01',
+      subject:
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
+    },
+    {
+      date: '2026-11-26',
+      subject:
+        'feat(ui): an element index says which design-system element to use (#138)',
+    },
+    {
+      date: '2026-11-05',
+      subject:
+        'feat(search): several barbers are one face group; every value tap applies',
+    },
   ],
   'libs/ui/controls/src/lib/person-tile/person-tile.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): a type role sets no colour, and a disabled control keeps the arrow',
+    },
     {
       date: '2026-12-16',
       subject:
@@ -1165,17 +1126,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        'fix(ui): the switch keeps one size in a row; the image zoom stays on its own host; the run query reads direct children',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): controls style only their own parts; knobs and inputs replace the outside rules',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -1206,7 +1157,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        'refactor(ui): controls style only their own parts; knobs and inputs replace the outside rules',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -1242,17 +1193,12 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        'refactor(ui): the control backdrop lives in environment; one popover token, told by the list group',
+        'feat(ui): a type role sets no colour, and a disabled control keeps the arrow',
     },
     {
       date: '2026-12-16',
       subject:
-        'refactor(ui): controls style only their own parts; knobs and inputs replace the outside rules',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -1278,12 +1224,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
     },
+    {
+      date: '2026-11-26',
+      subject:
+        'feat(ui): an element index says which design-system element to use (#138)',
+    },
   ],
   'libs/ui/layout/src/lib/divider/divider.ts': [
     {
       date: '2026-12-16',
       subject:
-        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-07',
@@ -1322,7 +1273,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        'fix(ui): a trimmed accessory keeps its full glyph; words fit where they are drawn',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-11-26',
@@ -1361,7 +1312,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-11-26',
@@ -1393,12 +1344,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        "fix(ui): a sheet's presentation modifiers stay its own; fitted leaves the compact bottom card edge to edge",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): sheets draw their own parts; placement reaches them only as knobs and modifiers',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-06',
@@ -1428,6 +1374,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-05',
       subject:
         'feat(search): full screen, grown from the bar; filters float over the field',
+    },
+    {
+      date: '2026-09-24',
+      subject:
+        "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
     },
   ],
   'libs/ui/layout/src/lib/spacer/spacer.ts': [
@@ -1468,12 +1419,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        "fix(ui): pin the menu's lone destructive rule; modifiers' spec sees the sheets it reads; the principal goes on a wrapper",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-15',
@@ -1503,17 +1449,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(marketing+ui): landing case-study backlog batch D — hero redesign',
     },
+    {
+      date: '2026-07-22',
+      subject:
+        'feat(ui): Phase 1 design system — tokens, modifiers, controls, showcase',
+    },
   ],
   'libs/ui/layout/src/lib/sheet/sheet-behavior.ts': [
     {
       date: '2026-12-16',
       subject:
-        "fix(ui): a sheet's presentation modifiers stay its own; fitted leaves the compact bottom card edge to edge",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): sheets draw their own parts; placement reaches them only as knobs and modifiers',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-06',
@@ -1544,12 +1490,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(search): full screen, grown from the bar; filters float over the field',
     },
+    {
+      date: '2026-09-24',
+      subject:
+        "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
+    },
   ],
   'libs/ui/patterns/src/lib/alert/alert.ts': [
     {
       date: '2026-12-16',
       subject:
-        'feat(ui): patterns style only their own parts; menus, medals and notices key on their own stamps',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-15',
@@ -1583,7 +1534,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        'feat(ui): patterns style only their own parts; menus, medals and notices key on their own stamps',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-01',
@@ -1619,7 +1570,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        'feat(ui): patterns style only their own parts; menus, medals and notices key on their own stamps',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-11-26',
@@ -1662,7 +1613,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        'feat(ui): patterns style only their own parts; menus, medals and notices key on their own stamps',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -1744,7 +1695,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-01',
@@ -1841,7 +1792,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        'feat(ui): sheets draw their own parts; placement reaches them only as knobs and modifiers',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-06',
@@ -1866,17 +1817,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        "fix(ui): a settled item is the filled disc, three days are line art, an amount sits on the time's baseline",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        "fix(ui): patterns review — the streak glyph sizes through the icon's knob; the action-bar scrim and the empty state's hug are pinned",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): patterns style only their own parts; menus, medals and notices key on their own stamps',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-11-26',
@@ -1893,7 +1834,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        'feat(ui): patterns style only their own parts; menus, medals and notices key on their own stamps',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -1924,17 +1865,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        'refactor(ui): the control backdrop lives in environment; one popover token, told by the list group',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        "fix(ui): a disabled row dims whole, a dropped value leaves a form's column, a focused static row keeps its ring",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): list rows, groups, swipes and section headings name only themselves',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -1959,32 +1890,21 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'docs: design rulings move into the repo; springs leave the trial (#177)',
     },
+    {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
+    {
+      date: '2026-12-02',
+      subject:
+        'fix(ui): cards lift without greying, and list rows press as one surface (#168)',
+    },
   ],
   'libs/ui/patterns/src/lib/list-row/list-row.ts': [
     {
       date: '2026-12-16',
       subject:
-        "docs(ui): the badge lift, the glyph-size knob, a row's give-back and the popover backdrop say what the code does",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        "fix(ui): each element sizes its own glyph, and a row's accessory gives back the row's padding",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        "fix(ui): a disabled row dims whole, a dropped value leaves a form's column, a focused static row keeps its ring",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): list rows, groups, swipes and section headings name only themselves',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -2000,12 +1920,31 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
     },
+    {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
+    {
+      date: '2026-12-02',
+      subject:
+        'fix(ui): cards lift without greying, and list rows press as one surface (#168)',
+    },
+    {
+      date: '2026-12-01',
+      subject:
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
+    },
+    {
+      date: '2026-11-26',
+      subject:
+        'test(a11y): the scan opens sheets, menus and alerts, and reads the five routes it had left pending (#147)',
+    },
   ],
   'libs/ui/patterns/src/lib/mark-scale/mark-scale.ts': [
     {
       date: '2026-12-16',
       subject:
-        'fix(ui): a trimmed accessory keeps its full glyph; words fit where they are drawn',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-01',
@@ -2038,22 +1977,8 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   'libs/ui/patterns/src/lib/medal/medal.ts': [
     {
       date: '2026-12-16',
-      subject: 'chore(ui): merge the patterns packet',
-    },
-    {
-      date: '2026-12-16',
       subject:
-        "fix(ui): the specs name the choice menu's tick and the display fit; the search chips lead with their glyph",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        "fix(ui): patterns review — the streak glyph sizes through the icon's knob; the action-bar scrim and the empty state's hug are pinned",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): patterns style only their own parts; menus, medals and notices key on their own stamps',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -2074,27 +1999,22 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
     },
+    {
+      date: '2026-11-20',
+      subject:
+        'fix(a11y): controls are named by the words they print, and axe-core moves to 4.14 (#125)',
+    },
+    {
+      date: '2026-10-07',
+      subject:
+        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
+    },
   ],
   'libs/ui/patterns/src/lib/menu/menu.ts': [
     {
       date: '2026-12-16',
       subject:
-        'refactor(ui): the control backdrop lives in environment; one popover token, told by the list group',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        "fix(ui): patterns review — the streak glyph sizes through the icon's knob; the action-bar scrim and the empty state's hug are pinned",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): patterns style only their own parts; menus, medals and notices key on their own stamps',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -2115,12 +2035,26 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
     },
+    {
+      date: '2026-12-09',
+      subject:
+        'refactor(showcase): button, menu and modal-sheet pages are generated from docs beside the element (#185)',
+    },
+    {
+      date: '2026-12-06',
+      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
+    },
+    {
+      date: '2026-12-01',
+      subject:
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
+    },
   ],
   'libs/ui/patterns/src/lib/metric/metric.ts': [
     {
       date: '2026-12-16',
       subject:
-        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -2151,22 +2085,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        "fix(ui): the notice stands in no place, menu captions draw themselves, a bar's spacer grows, the coupon check takes its ink",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): patterns style only their own parts; menus, medals and notices key on their own stamps',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        "fix(ui): the seven notice retries keep the accent chip; specs pin the notice's tints, a recents header and a row spinner",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-15',
@@ -2186,17 +2105,22 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'fix(ui): notices built like Apple and Revolut; dates are capsules that pop the month; the leftover rows and copy (#94)',
     },
+    {
+      date: '2026-11-15',
+      subject:
+        'feat(team): the bookings a last working day leaves behind — dotted on the calendar, counted in a warning, listed and linked; one date row for every form (#92)',
+    },
+    {
+      date: '2026-10-07',
+      subject:
+        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
+    },
   ],
   'libs/ui/patterns/src/lib/coupon-card/occasion-band.ts': [
     {
       date: '2026-12-16',
       subject:
-        "fix(ui): the notice stands in no place, menu captions draw themselves, a bar's spacer grows, the coupon check takes its ink",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): patterns style only their own parts; menus, medals and notices key on their own stamps',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -2227,27 +2151,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'fix(a11y): controls are named by the words they print, and axe-core moves to 4.14 (#125)',
     },
+    {
+      date: '2026-10-07',
+      subject:
+        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
+    },
   ],
   'libs/ui/patterns/src/lib/page-action-bar/page-action-bar.ts': [
     {
       date: '2026-12-16',
       subject:
-        "fix(ui): the notice stands in no place, menu captions draw themselves, a bar's spacer grows, the coupon check takes its ink",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): the control backdrop lives in environment; one popover token, told by the list group',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        "fix(ui): patterns review — the streak glyph sizes through the icon's knob; the action-bar scrim and the empty state's hug are pinned",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): patterns style only their own parts; menus, medals and notices key on their own stamps',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -2267,12 +2181,26 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-15',
       subject: 'feat(ui): every container says where its content stands (#220)',
     },
+    {
+      date: '2026-11-26',
+      subject:
+        'feat(ui): an element index says which design-system element to use (#138)',
+    },
+    {
+      date: '2026-11-17',
+      subject:
+        'feat(team): a newly linked barber is welcomed — their face at the centre of the team, orbiting — and their own profile opens for them (#100)',
+    },
+    {
+      date: '2026-11-05',
+      subject: 'feat(search): tick a barber/service/status set, then «Приложи»',
+    },
   ],
   'libs/ui/patterns/src/lib/pass-card/pass-card.ts': [
     {
       date: '2026-12-16',
       subject:
-        'feat(ui): patterns style only their own parts; menus, medals and notices key on their own stamps',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -2325,7 +2253,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-06',
@@ -2400,7 +2328,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        'feat(ui): patterns style only their own parts; menus, medals and notices key on their own stamps',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-11-26',
@@ -2441,22 +2369,8 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   'libs/ui/patterns/src/lib/section-header/section-header.ts': [
     {
       date: '2026-12-16',
-      subject: 'docs(ui): the section header documents its inset knob',
-    },
-    {
-      date: '2026-12-16',
       subject:
-        "fix(ui): each element sizes its own glyph, and a row's accessory gives back the row's padding",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): list rows, groups, swipes and section headings name only themselves',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -2476,22 +2390,27 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-15',
       subject: 'feat(ui): every container says where its content stands (#220)',
     },
+    {
+      date: '2026-12-15',
+      subject:
+        'feat(ui): an environment that containers provide and elements read (#219)',
+    },
+    {
+      date: '2026-12-01',
+      subject:
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
+    },
+    {
+      date: '2026-11-26',
+      subject:
+        'feat(ui): an element index says which design-system element to use (#138)',
+    },
   ],
   'libs/ui/patterns/src/lib/sheet-action-bar/sheet-action-bar.ts': [
     {
       date: '2026-12-16',
       subject:
-        'refactor(ui): the control backdrop lives in environment; one popover token, told by the list group',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        "fix(ui): a sheet's presentation modifiers stay its own; fitted leaves the compact bottom card edge to edge",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): sheets draw their own parts; placement reaches them only as knobs and modifiers',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -2516,27 +2435,22 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'refactor(showcase): button, menu and modal-sheet pages are generated from docs beside the element (#185)',
     },
+    {
+      date: '2026-12-01',
+      subject:
+        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
+    },
+    {
+      date: '2026-11-26',
+      subject:
+        'feat(ui): an element index says which design-system element to use (#138)',
+    },
   ],
   'libs/ui/patterns/src/lib/sheet-header/sheet-header.ts': [
     {
       date: '2026-12-16',
       subject:
-        'fix(ui): a hidden sheet bar is gone at every width, slots and all',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        "feat(ui): the modal sheet hides its bar and pins its title through the header's own inputs",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): the control backdrop lives in environment; one popover token, told by the list group',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): sheets draw their own parts; placement reaches them only as knobs and modifiers',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-15',
@@ -2557,17 +2471,27 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
     },
+    {
+      date: '2026-11-10',
+      subject:
+        'feat(analytics): Apple Health columns, Screen Time rows, carded modules',
+    },
+    {
+      date: '2026-11-09',
+      subject:
+        'feat(ui): ui-sheet-header heads a page too; the card screen reuses it',
+    },
+    {
+      date: '2026-11-07',
+      subject:
+        'perf(sheets): no forced layout on open, and the block sheet staged',
+    },
   ],
   'libs/ui/patterns/src/lib/sheet-headline/sheet-headline.ts': [
     {
       date: '2026-12-16',
       subject:
-        "fix(ui): a sheet's presentation modifiers stay its own; fitted leaves the compact bottom card edge to edge",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): sheets draw their own parts; placement reaches them only as knobs and modifiers',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -2652,12 +2576,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        "fix(ui): patterns review — the streak glyph sizes through the icon's knob; the action-bar scrim and the empty state's hug are pinned",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): patterns style only their own parts; menus, medals and notices key on their own stamps',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -2684,12 +2603,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        'refactor(ui): list rows, groups, swipes and section headings name only themselves',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-06',
@@ -2710,12 +2624,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        'feat(ui): sheets draw their own parts; placement reaches them only as knobs and modifiers',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -2746,17 +2655,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         "fix(ui): the reference line is a 24 px target and no live region inside the toast's",
     },
+    {
+      date: '2026-10-27',
+      subject:
+        'feat(observability): one operation id traceable from the UI to the callable, its writes, its audit rows and its triggers (audit-hardening WS-4.2–4.6)',
+    },
   ],
   'libs/ui/patterns/src/lib/coupon-card/coupon-card.ts': [
     {
       date: '2026-12-16',
       subject:
-        "fix(ui): the notice stands in no place, menu captions draw themselves, a bar's spacer grows, the coupon check takes its ink",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): patterns style only their own parts; menus, medals and notices key on their own stamps',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -2787,6 +2696,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'fix(a11y): controls are named by the words they print, and axe-core moves to 4.14 (#125)',
     },
+    {
+      date: '2026-10-07',
+      subject:
+        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
+    },
   ],
   'libs/ui/patterns/src/lib/form/form.ts': [
     {
@@ -2804,12 +2718,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        'feat(ui): a line limit takes a written count, and has its own page',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -2839,18 +2748,18 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
+    },
+    {
+      date: '2026-11-27',
+      subject:
+        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
     },
   ],
   'libs/ui/modifiers/src/lib/foreground.directive.ts': [
     {
       date: '2026-12-16',
       subject:
-        'feat(ui): a line limit takes a written count, and has its own page',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -2880,18 +2789,18 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
+    },
+    {
+      date: '2026-11-27',
+      subject:
+        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
     },
   ],
   'libs/ui/modifiers/src/lib/frame.directive.ts': [
     {
       date: '2026-12-16',
       subject:
-        'feat(ui): a line limit takes a written count, and has its own page',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -2921,18 +2830,18 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
+    },
+    {
+      date: '2026-11-27',
+      subject:
+        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
     },
   ],
   'libs/ui/modifiers/src/lib/interactive.directive.ts': [
     {
       date: '2026-12-16',
       subject:
-        'feat(ui): a line limit takes a written count, and has its own page',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -2962,18 +2871,18 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
+    },
+    {
+      date: '2026-11-27',
+      subject:
+        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
     },
   ],
   'libs/ui/modifiers/src/lib/line-limit.directive.ts': [
     {
       date: '2026-12-16',
       subject:
-        'feat(ui): a line limit takes a written count, and has its own page',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -3003,18 +2912,18 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
+    },
+    {
+      date: '2026-11-27',
+      subject:
+        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
     },
   ],
   'libs/ui/modifiers/src/lib/link.directive.ts': [
     {
       date: '2026-12-16',
       subject:
-        'feat(ui): a line limit takes a written count, and has its own page',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -3044,18 +2953,18 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
+    },
+    {
+      date: '2026-11-27',
+      subject:
+        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
     },
   ],
   'libs/ui/modifiers/src/lib/material.directive.ts': [
     {
       date: '2026-12-16',
       subject:
-        'feat(ui): a line limit takes a written count, and has its own page',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -3085,18 +2994,18 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
+    },
+    {
+      date: '2026-11-27',
+      subject:
+        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
     },
   ],
   'libs/ui/modifiers/src/lib/multiline-text-alignment.directive.ts': [
     {
       date: '2026-12-16',
       subject:
-        'feat(ui): a line limit takes a written count, and has its own page',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -3126,18 +3035,18 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
+    },
+    {
+      date: '2026-11-27',
+      subject:
+        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
     },
   ],
   'libs/ui/modifiers/src/lib/overlay.directive.ts': [
     {
       date: '2026-12-16',
       subject:
-        'feat(ui): a line limit takes a written count, and has its own page',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -3167,18 +3076,18 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
+    },
+    {
+      date: '2026-11-27',
+      subject:
+        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
     },
   ],
   'libs/ui/modifiers/src/lib/padding.directive.ts': [
     {
       date: '2026-12-16',
       subject:
-        'feat(ui): a line limit takes a written count, and has its own page',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -3208,18 +3117,18 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
+    },
+    {
+      date: '2026-11-27',
+      subject:
+        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
     },
   ],
   'libs/ui/modifiers/src/lib/radius.directive.ts': [
     {
       date: '2026-12-16',
       subject:
-        'feat(ui): a line limit takes a written count, and has its own page',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -3249,18 +3158,18 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
+    },
+    {
+      date: '2026-11-27',
+      subject:
+        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
     },
   ],
   'libs/ui/modifiers/src/lib/reorder.directive.ts': [
     {
       date: '2026-12-16',
       subject:
-        'feat(ui): a line limit takes a written count, and has its own page',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -3290,18 +3199,18 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
+    },
+    {
+      date: '2026-11-27',
+      subject:
+        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
     },
   ],
   'libs/ui/modifiers/src/lib/reveal.directive.ts': [
     {
       date: '2026-12-16',
       subject:
-        'feat(ui): a line limit takes a written count, and has its own page',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -3331,18 +3240,18 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
+    },
+    {
+      date: '2026-11-27',
+      subject:
+        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
     },
   ],
   'libs/ui/modifiers/src/lib/text.directive.ts': [
     {
       date: '2026-12-16',
       subject:
-        'feat(ui): a line limit takes a written count, and has its own page',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -3372,18 +3281,18 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
+    },
+    {
+      date: '2026-11-27',
+      subject:
+        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
     },
   ],
   'libs/ui/modifiers/src/lib/visually-hidden.directive.ts': [
     {
       date: '2026-12-16',
       subject:
-        'feat(ui): a line limit takes a written count, and has its own page',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -3413,18 +3322,18 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
+    },
+    {
+      date: '2026-11-27',
+      subject:
+        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
     },
   ],
   'libs/ui/modifiers/src/lib/weight.directive.ts': [
     {
       date: '2026-12-16',
       subject:
-        'feat(ui): a line limit takes a written count, and has its own page',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -3455,22 +3364,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
     },
+    {
+      date: '2026-11-27',
+      subject:
+        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
+    },
   ],
   'libs/ui/charts/src/lib/bar-chart/bar-chart.ts': [
     {
       date: '2026-12-16',
       subject:
-        "fix(ui): only a trimmed glyph lifts the svg cap; the menu row and the map attribution take the house's ink",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'fix(ui): a trimmed accessory keeps its full glyph; words fit where they are drawn',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-10',
@@ -3497,12 +3401,21 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(analytics): Apple Health columns, Screen Time rows, carded modules',
     },
+    {
+      date: '2026-11-09',
+      subject:
+        'feat(analytics): takings stacked by service; the rows behind the figure under the chart',
+    },
+    {
+      date: '2026-11-09',
+      subject: 'feat(charts): bars and rings read by touch, like the line',
+    },
   ],
   'libs/ui/charts/src/lib/heatmap/heatmap.ts': [
     {
       date: '2026-12-16',
       subject:
-        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-06',
@@ -3528,7 +3441,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-06',
@@ -3568,7 +3481,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-01',
@@ -3599,7 +3512,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-01',
@@ -3625,7 +3538,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-11-26',
@@ -3647,7 +3560,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-11-26',
@@ -3673,32 +3586,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        "fix(ui): only a trimmed glyph lifts the svg cap; the menu row and the map attribution take the house's ink",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'fix(ui): a trimmed accessory keeps its full glyph; words fit where they are drawn',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        "docs(ui): the badge lift, the glyph-size knob, a row's give-back and the popover backdrop say what the code does",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        "fix(ui): the accessory's bearing is the glyph's own; a pending item is a ring; the file picker answers 44",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): buttons and icons say their own looks; three ratchet selectors retire',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -3710,17 +3598,40 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(ui): a label shows its icon, its title or both by where it stands (#223)',
     },
+    {
+      date: '2026-12-15',
+      subject: 'feat(ui): a button takes its look from where it stands (#221)',
+    },
+    {
+      date: '2026-12-07',
+      subject:
+        'docs: design rulings move into the repo; springs leave the trial (#177)',
+    },
+    {
+      date: '2026-11-26',
+      subject:
+        'feat(ui): an element index says which design-system element to use (#138)',
+    },
+    {
+      date: '2026-11-06',
+      subject:
+        "fix(ui): a row's trailing mark takes the 20 rung its leading glyph does",
+    },
+    {
+      date: '2026-10-25',
+      subject:
+        'refactor: pass D — brands, the staff day on the wall clock, one-name data files, dictionaries, error homes',
+    },
   ],
   'libs/ui/icons/src/lib/label/label.ts': [
     {
       date: '2026-12-16',
-      subject:
-        'feat(ui): buttons and icons say their own looks; three ratchet selectors retire',
+      subject: "feat(ui): a label can keep its glyph on the title's first line",
     },
     {
       date: '2026-12-16',
       subject:
-        'feat(ui): icons take their scale and variant from the environment; containers write header prominence once; the notice context is gone',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-12-16',
@@ -3737,7 +3648,7 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
-        'feat(ui): buttons and icons say their own looks; three ratchet selectors retire',
+        'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
       date: '2026-11-26',

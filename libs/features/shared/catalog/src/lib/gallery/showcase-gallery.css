@@ -66,8 +66,9 @@ figure {
   cursor: pointer;
 }
 
-/* PICKED, as Photos marks it: a light veil over the picture and a filled
-   check in a white-ringed circle at the tile's bottom-right corner. */
+/* PICKED, as Photos marks it: a light veil over the picture and the
+   selection mark (`ui-selection-mark`, ≙ `checkmark.circle.fill`; owner
+   ruling R12) at the tile's bottom-right corner. */
 .showcase-gallery__pick[aria-checked='true']::after {
   content: '';
   position: absolute;
@@ -77,20 +78,13 @@ figure {
 }
 
 .showcase-gallery__check {
+  /* The mark draws itself; the tile only seats it. Its white ring is part
+     of its own 28px box, so the corner inset gives back the ring's 2px: the
+     mark's outer edge stands where the ring stood. */
   position: absolute;
-  inset-block-end: var(--sys-space-tight);
-  inset-inline-end: var(--sys-space-tight);
+  inset-block-end: calc(var(--sys-space-tight) - 2px);
+  inset-inline-end: calc(var(--sys-space-tight) - 2px);
   z-index: 1;
-  display: grid;
-  place-items: center;
-  inline-size: calc(var(--sys-space-unit) * 6);
-  block-size: calc(var(--sys-space-unit) * 6);
-  border-radius: var(--control-radius-capsule);
-  corner-shape: round;
-  background: var(--sys-color-accent);
-  color: var(--sys-color-on-accent);
-  box-shadow: 0 0 0 2px
-    color-mix(in srgb, var(--sys-color-on-media) 90%, transparent);
 }
 
 .showcase-gallery__pick:focus-visible {

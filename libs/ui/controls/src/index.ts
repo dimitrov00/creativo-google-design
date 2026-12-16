@@ -19,6 +19,7 @@ export * from './lib/avatar/avatar.context';
 export * from './lib/avatar-group/avatar-group';
 export * from './lib/avatar-orbit/avatar-orbit';
 export * from './lib/person-tile/person-tile';
+export * from './lib/selection-mark/selection-mark';
 export * from './lib/skeleton/skeleton';
 export * from './lib/otp-field/otp-field';
 export * from './lib/detail-sheet/detail-sheet';

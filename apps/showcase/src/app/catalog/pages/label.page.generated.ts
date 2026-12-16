@@ -5,6 +5,7 @@ import { LabelDontAriaLabelExample } from '@showcase/examples/icons/label/dont-a
 import { LabelUsageExample } from '@showcase/examples/icons/label/usage.example';
 import { LabelLabelStylesExample } from '@showcase/examples/icons/label/label-styles.example';
 import { LabelInAButtonExample } from '@showcase/examples/icons/label/in-a-button.example';
+import { LabelFirstLineExample } from '@showcase/examples/icons/label/first-line.example';
 import { LabelInContextExample } from '@showcase/examples/icons/label/in-context.example';
 import type { ElementPageContent } from '../element-page';
 
@@ -62,6 +63,12 @@ export const PAGE: ElementPageContent = {
         about:
           'A button whose label shows its glyph alone draws the square glyph box at its size, and its title stays the button’s name. A glyph with a size of its own, or a face, is projected with `uiLabelIcon`.',
       },
+      {
+        id: 'first-line',
+        title: 'A title that wraps',
+        about:
+          '`uiAlignment` is the alignment of the label style’s row (≙ `HStack(alignment:)` in a `LabelStyle`). `center`, the default, centres the glyph on the whole title. `firstTextBaseline` keeps it on the first line, at the seat a glyph takes in running text, and the lines after it hang under the title: an address in a sheet keeps its pin up top. The label says it; no place sets it.',
+      },
     ],
     contexts: {
       example: 'in-context',
@@ -75,6 +82,7 @@ export const PAGE: ElementPageContent = {
     usage: LabelUsageExample,
     'label-styles': LabelLabelStylesExample,
     'in-a-button': LabelInAButtonExample,
+    'first-line': LabelFirstLineExample,
     'in-context': LabelInContextExample,
   },
   contexts: {

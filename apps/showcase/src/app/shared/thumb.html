@@ -438,6 +438,15 @@
       uiAllLabel="All shops"
       uiLabel="Shops"
     />
+    } @case ('selection-mark') {
+    <ui-media-card
+      [uiSrc]="null"
+      uiRatio="1 / 1"
+      uiRadius="regular"
+      [uiScrim]="false"
+    >
+      <ui-selection-mark uiOverlayTrailing uiSelected />
+    </ui-media-card>
     } @case ('count-stepper') {
     <ui-count-stepper [uiValue]="2" uiLabel="protection" />
     } @case ('unit-field') {

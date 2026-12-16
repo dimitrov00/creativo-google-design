@@ -12,7 +12,7 @@ import {
   output,
 } from '@angular/core';
 import { UiButton } from '@creativo/ui/button';
-import { UiAsyncImage } from '@creativo/ui/controls';
+import { UiAsyncImage, UiSelectionMark } from '@creativo/ui/controls';
 import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiGrid, UiScrollRow, UiSpacer, UiStack } from '@creativo/ui/layout';
 import { UiFrameDirective, UiRadiusDirective } from '@creativo/ui/modifiers';
@@ -34,6 +34,7 @@ const MORPH_EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
     UiFrameDirective,
     UiRadiusDirective,
     UiScrollRow,
+    UiSelectionMark,
     UiSpacer,
     UiStack,
   ],

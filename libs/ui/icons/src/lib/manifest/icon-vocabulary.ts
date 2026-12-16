@@ -108,6 +108,11 @@ export const UI_ICON_REGISTRY = {
    *  done item is `checklist.complete`, the filled disc of its pending
    *  ring's diameter (UI_ICON_VECTORS below). */
   'checklist.done': 'check',
+  /** The selection mark's «cannot be chosen now» (`ui-selection-mark`
+   *  `uiUnavailable`): the ring that holds the check holds this instead
+   *  (≙ SF Symbols' `nosign`). The mark's own key, so the design system
+   *  never draws a feature's intent (`booking.blocked` shares the glyph). */
+  'selection.unavailable': 'block',
   /** Guest-locked affordance — login pill, locked menu rows. */
   'auth.locked': 'lock',
 

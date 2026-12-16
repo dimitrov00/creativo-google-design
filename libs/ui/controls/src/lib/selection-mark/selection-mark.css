@@ -1,0 +1,78 @@
+@layer sys-components {
+  /*
+   * THE SELECTION MARK (≙ Photos' `checkmark.circle.fill` over a chosen
+   * picture, its empty `circle` over the rest).
+   *
+   * A true circle: the icon ladder's large step (24px) inside a 2px white
+   * ring, 28px across. The ring is the white ramp of media at 85% in every
+   * state, so the mark reads the same over a light photo and a dark one;
+   * the inside is what changes: a light film at rest, the accent when
+   * chosen, the scrim when the picture cannot be chosen. It holds a glyph,
+   * never a number. It takes no pointer events: the press belongs to the
+   * control the picture is the face of.
+   */
+  .ui-selection-mark {
+    box-sizing: border-box;
+    display: inline-grid;
+    place-items: center;
+    inline-size: calc(var(--ui-icon-large) + 4px);
+    block-size: calc(var(--ui-icon-large) + 4px);
+    flex-shrink: 0;
+    border: 2px solid
+      color-mix(in srgb, var(--sys-color-on-media) 85%, transparent);
+    border-radius: var(--control-radius-capsule);
+    corner-shape: round;
+    background: rgb(0 0 0 / 25%);
+    color: var(--sys-color-on-media);
+    pointer-events: none;
+    transition: background-color var(--sys-motion-duration-regular)
+      var(--sys-motion-ease-standard);
+  }
+
+  /* The glyph is drawn in every state and shown only when it says
+     something: at rest it is clear, so choosing fades the check in with the
+     fill rather than popping it. Opacity rather than a transparent ink,
+     which forced colours would repaint visible. */
+  .ui-selection-mark__glyph {
+    opacity: 0;
+    transition: opacity var(--sys-motion-duration-regular)
+      var(--sys-motion-ease-standard);
+  }
+
+  .ui-selection-mark[data-selected] > .ui-selection-mark__glyph,
+  .ui-selection-mark[data-unavailable] > .ui-selection-mark__glyph {
+    opacity: 1;
+  }
+
+  /* Chosen: the accent disc inside the white ring, the check white on it
+     (on-accent, which is white). The disc stops at the ring's inner edge,
+     so the ring stays white over the picture rather than tinted by the
+     accent under it, as Photos draws it. */
+  .ui-selection-mark[data-selected] {
+    background: var(--sys-color-accent);
+    background-clip: padding-box;
+    color: var(--sys-color-on-accent);
+  }
+
+  /* Cannot be chosen now: the ring dims, the inside takes the scrim, and
+     `nosign` stands in the check's place at the ring's own dimmed white. */
+  .ui-selection-mark[data-unavailable] {
+    border-color: color-mix(
+      in srgb,
+      var(--sys-color-on-media) 55%,
+      transparent
+    );
+    background: var(--sys-color-scrim);
+    color: color-mix(in srgb, var(--sys-color-on-media) 85%, transparent);
+  }
+
+  /* Forced colours clear every background: the chosen disc keeps its fill
+     in the system's highlight so the state survives. */
+  @media (forced-colors: active) {
+    .ui-selection-mark[data-selected] {
+      background: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+  }
+}
