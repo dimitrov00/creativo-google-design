@@ -1350,12 +1350,15 @@ As built in Phase 8, where it departs from § 6.2:
   - the visit editor's shop list, two rules painting each row's fill and
     its chosen wash: the list sets `--ui-list-row-fill` on its own group,
     and the row composes its wash over it.
-- **Found and left for the owner:** the visit editor's dock no longer sits
-  on its floor beside the service search (owner, 2026-11-06). Since Phase 6
-  the field takes its fill from the bar and stamps `data-fill`, so the
-  dock's `:has(> [uifill])` matches nothing and its own unlayered
-  `align-items: center` beats the bar's floor rule. Deleting both lines
-  restores it; it moves pixels, so it is not in this phase.
+- **Found, and fixed in a follow-up of its own:** the visit editor's dock
+  had stopped sitting on its floor beside its searches (owner, 2026-11-06).
+  Since Phase 6 the field takes its fill from the bar and stamps
+  `data-fill`, so the dock's `:has(> [uifill])` matched nothing and its own
+  unlayered `align-items: center` beat the bar's floor rule: with the
+  visit's people over the service search, the ✓ floated between them and
+  the field. The follow-up deletes both rules (the list's first shrink,
+  to 136 feature selectors); it moves those pixels, so it is not in this
+  phase.
 
 ## 7. The showcase
 
