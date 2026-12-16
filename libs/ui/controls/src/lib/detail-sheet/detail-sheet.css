@@ -5,9 +5,14 @@
 
   /* Story blocks own the safe gutters (as padding — `--modal-sheet-safe`
      is sheet-shell geometry, not a scale token, so uiPadding can't carry
-     it); media between them may run full-bleed and pad itself. Consumers
-     stamp this class on their own gutter-padded projected blocks. */
-  .ui-detail-sheet__story {
+     it); media between them may run full-bleed and pad itself. The
+     SECTIONS SLOT TAKES THE GUTTER ITSELF (2026-12-16): every block a
+     consumer projects as `[sheet-sections]` stands on it, the slot's
+     contract rather than a class of this element stamped from outside
+     (≙ a sheet's `ScrollView` content under its own horizontal padding).
+     A media block that should sit in the gutters still takes the class. */
+  .ui-detail-sheet__story,
+  .ui-detail-sheet__body > [sheet-sections] {
     min-inline-size: 0;
     padding-inline: var(--modal-sheet-safe);
   }

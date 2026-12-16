@@ -83,6 +83,12 @@ const ROLE_ICONS = {
  */
 export type UiButtonBorderShape = 'roundedRectangle' | 'capsule';
 
+/**
+ * ≙ SwiftUI `.sharedBackgroundVisibility(_:)` (`Visibility`, iOS 26): whether
+ * a bar item draws the chrome it would share. `hidden` drops it.
+ */
+export type UiButtonSharedBackground = 'automatic' | 'hidden';
+
 /** Native `<button>`/`<a>` element — free a11y semantics, zero ARIA
  * hand-rolling. The `span[uiButton]` form is the DECORATIVE affordance:
  * button chrome on a non-interactive element inside a larger tappable
@@ -133,9 +139,18 @@ export type UiButtonBorderShape = 'roundedRectangle' | 'capsule';
  * tier, a circle as a capsule, and the label's title is its name: no
  * `aria-label` is written. A button of words alone needs no label.
  *
+ * NO SHARED CHROME (`uiSharedBackgroundVisibility="hidden"`, 2026-12-16;
+ * ≙ `ToolbarItem.sharedBackgroundVisibility(.hidden)`): a bar item whose
+ * content is its own surface — a signed-in face that IS the button — drops
+ * the button's chrome in every state: no fill, no edge, no frost, hovered,
+ * pressed or selected alike. What stays is the button's: its box and target,
+ * its press scale and its focus ring. `automatic` (the default) draws the
+ * chrome its look asks for.
+ *
  * KNOBS (set by `libs/ui/tokens/theme-contexts.css` on the button by its
  * `data-ui-context`, or by a caller on the button itself; each falls back to
- * today's token): `--ui-button-radius` (the corner radius),
+ * today's token): `--ui-button-radius` (the corner radius) and
+ * `--ui-button-corner-shape` (its shape, where corners mix round and squircle),
  * `--ui-button-font` and `--ui-button-font-weight` (the label's type),
  * `--ui-button-ink` (the label's ink in the `plain` style),
  * `--ui-button-padding-block` and `--ui-button-padding-inline`,
@@ -152,7 +167,9 @@ export type UiButtonBorderShape = 'roundedRectangle' | 'capsule';
  * @uiSlot default The label: a short verb phrase, with a `ui-icon` before it when a glyph helps, or a `ui-label` whose glyph shows alone where the button stands in a bar. Left empty on a `close` or `confirm` button, the role's standard label: its glyph, and the app's word for it as the name. On a `span[uiButton]` in a `<label>`, the `<input type="file">` it opens comes first (the file picker).
  * @uiSlot [uiTrailing] An accessory glyph after the words (a disclosure ›, a pop-up ⌃⌄, an external link ↗); in a section header the button takes no trailing padding after it, so its ink ends on the column's edge (its bounds hug its ink, as an SF Symbol's do).
  * @uiState data-icon-only Its label shows the glyph alone: the square glyph box at the size tier.
+ * @uiState data-shared-background `hidden`: the button draws none of its chrome in any state (`uiSharedBackgroundVisibility`).
  * @uiCssVar --ui-button-radius The corner radius, in place of the shape's own (the capsule's, or the large rounded rectangle's). A context block sets it; an alert's answers are square cells.
+ * @uiCssVar --ui-button-corner-shape The corner shape, in place of the shape's own (round for the capsule, the house squircle otherwise), set with `--ui-button-radius` where corners mix the two: a toolbar group's round ends and squircle seams. One to four values, as `corner-shape` takes them.
  * @uiCssVar --ui-button-font The label's type, in place of the size's own (callout; subheadline when small).
  * @uiCssVar --ui-button-font-weight The label's weight, in place of semibold.
  * @uiCssVar --ui-button-ink The label's ink in the `plain` style, in place of the secondary label: a section header's link, an alert's answer.
@@ -222,6 +239,8 @@ export type UiButtonBorderShape = 'roundedRectangle' | 'capsule';
     '[attr.data-control-size]': 'look().controlSize',
     '[attr.data-primary-action]': "primaryAction() ? '' : null",
     '[attr.data-border-shape]': 'uiButtonBorderShape()',
+    '[attr.data-shared-background]':
+      "uiSharedBackgroundVisibility() === 'hidden' ? 'hidden' : null",
     '[attr.data-state]': 'uiLoading() ? "loading" : null',
     '[attr.data-on-media]': "look().onMedia ? '' : null",
     '[attr.data-icon-only]': "iconOnly() ? '' : null",
@@ -258,6 +277,12 @@ export class UiButton {
   /** `.buttonBorderShape(_:)` — a capsule unless `roundedRectangle` is
    *  asked for. */
   readonly uiButtonBorderShape = input<UiButtonBorderShape>('capsule');
+  /** ≙ `.sharedBackgroundVisibility(_:)` on a bar item: `hidden` draws
+   *  none of the button's chrome (fill, edge, frost) in any state, for an
+   *  item whose content is its own surface (a face); `automatic` draws what
+   *  its look asks for. Box, target, press scale and focus ring stay. */
+  readonly uiSharedBackgroundVisibility =
+    input<UiButtonSharedBackground>('automatic');
   /** Busy: the button's own ring turns in the label's place, a press does
    *  nothing and `aria-busy` says so. */
   readonly uiLoading = input(false);

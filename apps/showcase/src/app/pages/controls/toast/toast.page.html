@@ -228,6 +228,67 @@
     />
   </sc-demo>
 
+  <sc-demo scTitle="Over an open sheet">
+    <ng-container scAbout>
+      While a sheet is up on a phone the toast stands over the sheet, not the
+      page: the sheet says it is up (<code>UiSheetPresentations</code>), the
+      toast stamps its own <code>data-over-sheet</code>, and it keeps clear of
+      the sheet's docked action bar, <code>--ui-toast-sheet-clearance</code>, in
+      place of the page's <code>--ui-toast-clearance</code> (the app's tab bar),
+      settling back onto the page's room as the sheet leaves. Wider, the sheet
+      is a centred dialog whose bar stands mid-screen, and the toast keeps the
+      page's room. A page writes only its own room. On a phone, open the sheet
+      and save: the receipt rises above Save, then drops when the sheet is
+      closed.
+    </ng-container>
+    <button
+      type="button"
+      uiButton
+      uiButtonStyle="bordered"
+      uiTint="neutral"
+      (click)="sheetOpen.set(true)"
+    >
+      Working hours
+    </button>
+    <ui-modal-sheet
+      sheetId="sc-toast-over-a-sheet"
+      labelledBy="sc-toast-over-a-sheet-title"
+      closeLabel="Close"
+      [fitted]="true"
+      [open]="sheetOpen()"
+      (dismissed)="sheetOpen.set(false)"
+    >
+      <span sheet-title>Working hours</span>
+      <div class="toast-page__sheet-body">
+        <h2
+          id="sc-toast-over-a-sheet-title"
+          uiSheetLargeTitle
+          uiText
+          uiFont="largeTitle"
+        >
+          Working hours
+        </h2>
+      </div>
+      <ui-sheet-action-bar sheet-overlay [uiVisible]="true">
+        <button
+          type="button"
+          uiButton
+          uiPrimaryAction
+          uiButtonStyle="borderedProminent"
+          (click)="shown.set('overSheet')"
+        >
+          Save
+        </button>
+      </ui-sheet-action-bar>
+    </ui-modal-sheet>
+    <ui-toast
+      [uiPresented]="shown() === 'overSheet'"
+      uiLabel="Working hours saved"
+      uiDismissLabel="Close"
+      (uiDismissed)="shown.set(null)"
+    />
+  </sc-demo>
+
   <sc-demo scTitle="A reference on its own">
     <ng-container scAbout>
       Outside a toast the line is <code>ui-reference</code> itself, under the

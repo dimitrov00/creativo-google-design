@@ -40,18 +40,20 @@ describe('ui-segmented-control · where it stands', () => {
         ...SEGMENTED_CONTROL_LOOKS[context],
       });
     }
-    // The two hand overrides of a top bar, now the default there.
-    expect(stamped(matrix.at('topBar')).controlSize).toBe('regular');
+    // A bar's switch is the small rung (owner ruling R4, ≙ a
+    // UISegmentedControl in a navigation bar): the visits' switch no longer
+    // says it by hand.
+    expect(stamped(matrix.at('topBar')).controlSize).toBe('small');
     expect(stamped(matrix.at('content')).controlSize).toBe('small');
   });
 
   it('lets its own size win, then one set around it, and a theme’s looks over the table', () => {
     const own = renderInEachContext({
-      template: SEGMENTED.replace('uiLabel', 'uiControlSize="small" uiLabel'),
+      template: SEGMENTED.replace('uiLabel', 'uiControlSize="regular" uiLabel'),
       imports: [UiSegmentedControl],
       contexts: ['topBar'],
     });
-    expect(stamped(own.at('topBar')).controlSize).toBe('small');
+    expect(stamped(own.at('topBar')).controlSize).toBe('regular');
 
     const around = renderInEachContext({
       template: `<div uiControlSize="large">${SEGMENTED}</div>`,

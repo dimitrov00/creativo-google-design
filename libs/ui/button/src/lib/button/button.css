@@ -19,17 +19,23 @@
     padding-inline: var(--ui-button-padding-inline, var(--sys-space-regular));
     border: 0;
     border-radius: var(--ui-button-radius, var(--control-radius-regular));
-    corner-shape: var(--sys-corner-shape);
+    corner-shape: var(--ui-button-corner-shape, var(--sys-corner-shape));
     font: var(--ui-button-font, var(--sys-font-callout));
     font-weight: var(--ui-button-font-weight, var(--sys-font-weight-semibold));
     background: transparent;
     color: var(--sys-color-foreground);
     cursor: pointer;
     text-decoration: none;
+    /* The corners ease too: a caller that reshapes them by state through
+       the radius knob (a toolbar group's item rounding whole under the
+       press) morphs rather than snaps. Reduced motion is the global
+       kill-switch's (reduced-motion.css). */
     transition:
       background-color var(--sys-motion-duration-regular)
         var(--sys-motion-ease-standard),
       transform var(--sys-motion-duration-instant)
+        var(--sys-motion-ease-standard),
+      border-radius var(--sys-motion-duration-regular)
         var(--sys-motion-ease-standard);
   }
 
@@ -365,11 +371,11 @@
       var(--sys-space-comfortable)
     );
     border-radius: var(--ui-button-radius, var(--control-radius-prominent));
-    corner-shape: var(--sys-corner-shape);
+    corner-shape: var(--ui-button-corner-shape, var(--sys-corner-shape));
   }
   .ui-button[data-border-shape='capsule'] {
     border-radius: var(--ui-button-radius, var(--control-radius-capsule));
-    corner-shape: round;
+    corner-shape: var(--ui-button-corner-shape, round);
   }
 
   /* THE 44 FLOOR IS A TARGET, NEVER PAINT. The small rung shows 36 and
@@ -690,5 +696,22 @@
     .ui-button:active:not(:disabled) {
       transform: none;
     }
+  }
+}
+
+/* NO SHARED CHROME (`uiSharedBackgroundVisibility="hidden"`, ≙
+   `.sharedBackgroundVisibility(.hidden)`): an item whose content is its own
+   surface (a face that IS the button) draws none of the button's chrome, in
+   every state — rest, hover, press, selected, on media. An invariant over
+   every state rule above, so it stands in `sys-overrides`, the layer for
+   what must survive the component rules (docs/styling-conventions.md
+   «Layers»), rather than outranking each by specificity. The box, the
+   target, the press scale and the focus ring are untouched. */
+@layer sys-overrides {
+  .ui-button[data-shared-background='hidden'] {
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }

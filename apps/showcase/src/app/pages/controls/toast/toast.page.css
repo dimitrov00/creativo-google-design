@@ -1,3 +1,13 @@
 :host {
   display: block;
 }
+
+/* The sample sheet's body: on the sheet's own gutter, clear of its dock. */
+.toast-page__sheet-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sys-space-regular);
+  padding-inline: var(--modal-sheet-safe);
+  padding-block: var(--sys-space-comfortable)
+    var(--ui-sheet-action-bar-clearance);
+}

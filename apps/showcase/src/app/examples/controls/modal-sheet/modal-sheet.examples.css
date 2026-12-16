@@ -70,3 +70,37 @@
   padding: var(--sys-space-compact) var(--sys-space-comfortable)
     var(--sys-space-comfortable);
 }
+
+/* A STAND-IN FOR A PAGE: the page's own ground under a bar that lands with
+   the house fade (`uiPage`), in a box that scrolls as the document would —
+   a block, as a document is: a flex column would shrink the bar to its
+   floor (no dock here needs the column's auto margin). */
+.modal-sheet-page__scroller--page {
+  display: block;
+  background: var(--sys-color-background);
+}
+
+/* What the page pins under its bar: as far down as the bar publishes
+   (`--ui-sheet-header-clearance`), so neither the bar nor its fade ever
+   covers it, landed or not. On the page's ground, so the rows pass under
+   it. */
+.modal-sheet-page__pinned {
+  position: sticky;
+  inset-block-start: var(--ui-sheet-header-clearance);
+  margin: 0;
+  padding-block: var(--sys-space-tight);
+  background: var(--sys-color-background);
+}
+
+/* A ROW OF A GIVEN WIDTH for the docked bar (the width is the sample's
+   own), on the sheet's surface, outlined so the row's edge shows. The bar
+   stands in it on its scroll anchor (`uiAnchor="scroll"`), as in a sheet's
+   body, so the box is its row. */
+.modal-sheet-page__narrow {
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  border: 1px dashed var(--sys-color-separator);
+  border-radius: var(--control-radius-prominent);
+  corner-shape: var(--sys-corner-shape);
+  background: var(--sys-color-surface);
+}

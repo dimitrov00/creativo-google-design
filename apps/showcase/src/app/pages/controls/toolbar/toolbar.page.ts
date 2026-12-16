@@ -1,6 +1,9 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { UiButton } from '@creativo/ui/button';
-import { UiStack, UiToolbar } from '@creativo/ui/layout';
+import { UiChoiceMenu, type UiChoiceOption } from '@creativo/ui/controls';
+import { UiLabel } from '@creativo/ui/icons';
+import { UiStack, UiToolbar, UiToolbarItemGroup } from '@creativo/ui/layout';
+import { UiMenuTrigger } from '@creativo/ui/patterns';
 import { UiTextDirective } from '@creativo/ui/modifiers';
 import { ScDemo } from '@showcase/shared/demo';
 import {
@@ -27,8 +30,12 @@ import { ScGivesProbe, ScGivesTable } from '@showcase/shared/gives-table';
     ScPractice,
     ScSection,
     UiButton,
+    UiChoiceMenu,
+    UiLabel,
+    UiMenuTrigger,
     UiStack,
     UiToolbar,
+    UiToolbarItemGroup,
     UiTextDirective,
   ],
   templateUrl: './toolbar.page.html',
@@ -56,4 +63,13 @@ export class ToolbarPage {
   ];
 
   protected readonly scrollLines = Array.from({ length: 10 }, (_, i) => i + 1);
+
+  /** The item group's view menu: the reading, and whether its menu is open. */
+  protected readonly view = signal('day');
+  protected readonly viewMenuOpen = signal(false);
+  protected readonly views: readonly UiChoiceOption[] = [
+    { id: 'day', label: 'Day', icon: 'calendar.viewDay' },
+    { id: 'week', label: 'Week', icon: 'calendar.viewWeek' },
+    { id: 'list', label: 'List', icon: 'calendar.viewAgenda' },
+  ];
 }

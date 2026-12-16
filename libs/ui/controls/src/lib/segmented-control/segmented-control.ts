@@ -145,8 +145,9 @@ export class UiSegmentedControl {
   /** The group's accessible name. */
   readonly uiLabel = input('');
   /** `small` is the 36px control, `regular` the 44px one. Unset, the rung
-   *  where it stands asks for (`segmented-control.context.ts`): `regular`
-   *  in a top bar, beside its 44 glyph buttons, else `small`. */
+   *  where it stands asks for (`segmented-control.context.ts`): `small`
+   *  everywhere it is drawn, a bar included (≙ `UISegmentedControl` in a
+   *  navigation bar). */
   readonly uiControlSize = input<UiSegmentedControlSize | undefined>(undefined);
 
   /** Where the control stands: the nearest container's environment. */

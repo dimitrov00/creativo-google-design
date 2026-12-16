@@ -9,6 +9,7 @@ import { ButtonGlassAndOnMediaExample } from '@showcase/examples/button/button/g
 import { ButtonStatesAndShapeExample } from '@showcase/examples/button/button/states-and-shape.example';
 import { ButtonCloseAndConfirmExample } from '@showcase/examples/button/button/close-and-confirm.example';
 import { ButtonIconOnlyAndFullWidthExample } from '@showcase/examples/button/button/icon-only-and-full-width.example';
+import { ButtonAFaceInABarExample } from '@showcase/examples/button/button/a-face-in-a-bar.example';
 import { ButtonInContextExample } from '@showcase/examples/button/button/in-context.example';
 import type { ElementPageContent } from '../element-page';
 
@@ -107,6 +108,12 @@ export const PAGE: ElementPageContent = {
         about:
           'A button whose `ui-label` shows its glyph alone, `uiLabelStyle="iconOnly"` (≙ `.labelStyle(.iconOnly)`), is a square glyph box at the exact size tier, and the label’s title stays the button’s name; in a bar the label shows the glyph alone by itself. A button hugs its label, as SwiftUI’s do; `uiFrame uiFrameMaxWidth="infinity"` matches `.frame(maxWidth: .infinity)` and fills the row, the label centred. A sheet’s call to action needs neither: the bar gives it the large size.',
       },
+      {
+        id: 'a-face-in-a-bar',
+        title: 'A face in a bar',
+        about:
+          '`uiSharedBackgroundVisibility="hidden"` matches a bar item’s `.sharedBackgroundVisibility(.hidden)`: an item whose content is its own surface, a signed-in face that is the button, draws none of the button’s chrome in any state — no fill, no edge, no frost, hovered, pressed or selected alike. The button keeps its box and target, its press and its focus ring. `automatic`, the default, draws the chrome its place asks for.',
+      },
     ],
     contexts: {
       example: 'in-context',
@@ -124,6 +131,7 @@ export const PAGE: ElementPageContent = {
     'states-and-shape': ButtonStatesAndShapeExample,
     'close-and-confirm': ButtonCloseAndConfirmExample,
     'icon-only-and-full-width': ButtonIconOnlyAndFullWidthExample,
+    'a-face-in-a-bar': ButtonAFaceInABarExample,
     'in-context': ButtonInContextExample,
   },
   contexts: {

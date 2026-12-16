@@ -137,3 +137,35 @@ export class UiToolbar implements UiEnvironmentSource {
   host: { class: 'ui-toolbar__principal' },
 })
 export class UiToolbarPrincipal {}
+
+/**
+ * A run of the bar's items that read as one control (≙ `ToolbarItemGroup`,
+ * whose items iOS 26 draws as one shared capsule in the bar): the items
+ * stand half a unit apart, each keeps its own surface, and together they are
+ * one capsule cut into segments — the subtle rung on the inner corners, in
+ * the house squircle as every rounded rectangle is, the capsule's round ends
+ * on the group's outer ones, and an item pressed eases whole into the
+ * group's own shape and back (the morph). Three separate acts that
+ * belong together (a view menu, a search, a filter), never one choice: that
+ * is `ui-segmented-control`.
+ *
+ * WHERE IT GOES. A wrapper the caller owns, as SwiftUI's
+ * `ToolbarItemGroup { … }` is: `<div uiToolbarItemGroup>` round the bar's
+ * buttons. An item may be the button itself or an element that holds one (a
+ * choice menu round its trigger): the group shapes the item through the
+ * button's own corner knobs (`--ui-button-radius` and
+ * `--ui-button-corner-shape`), which reach the button inside, never through
+ * a rule of its own on the button, and resets them on what opens from an
+ * item (a menu's popover keeps its own corners). The shape is said in
+ * physical corners and mirrored in a right-to-left bar.
+ *
+ * @uiPartOf ui-toolbar
+ * @uiPurpose Draws a run of the toolbar's buttons as one segmented capsule
+ *   (≙ `ToolbarItemGroup`): subtle squircle seams, round ends, a press that
+ *   eases the item round.
+ */
+@Directive({
+  selector: '[uiToolbarItemGroup]',
+  host: { class: 'ui-toolbar__group' },
+})
+export class UiToolbarItemGroup {}

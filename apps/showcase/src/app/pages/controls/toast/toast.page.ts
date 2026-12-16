@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { UiButton } from '@creativo/ui/button';
+import { UiModalSheet } from '@creativo/ui/controls';
 import { UiStack } from '@creativo/ui/layout';
 import { UiTextDirective } from '@creativo/ui/modifiers';
-import { UiReference, UiToast } from '@creativo/ui/patterns';
+import { UiReference, UiSheetActionBar, UiToast } from '@creativo/ui/patterns';
 import { ScCaption } from '@showcase/shared/caption';
 import { ScDemo } from '@showcase/shared/demo';
 import { type ScKey, ScKeys } from '@showcase/shared/keys';
@@ -11,7 +12,8 @@ import { ScPractice } from '@showcase/shared/practice';
 import { ScSection } from '@showcase/shared/section';
 
 /** The page's toasts. One is up at a time, as on any page. */
-type ToastSample = 'saved' | 'arrived' | 'stamp' | 'roles' | 'refused';
+type ToastSample =
+  'saved' | 'arrived' | 'stamp' | 'roles' | 'refused' | 'overSheet';
 
 @Component({
   selector: 'cr-toast-page',
@@ -24,7 +26,9 @@ type ToastSample = 'saved' | 'arrived' | 'stamp' | 'roles' | 'refused';
     ScPractice,
     ScSection,
     UiButton,
+    UiModalSheet,
     UiReference,
+    UiSheetActionBar,
     UiStack,
     UiTextDirective,
     UiToast,
@@ -46,6 +50,9 @@ export class ToastPage {
 
   /** The undo demo's state: what the action takes back. */
   protected readonly arrived = signal(false);
+
+  /** The sheet the over-a-sheet demo opens, with a docked Save. */
+  protected readonly sheetOpen = signal(false);
 
   /** The sentence of the replaced-message demo's one toast. */
   protected readonly stamp = signal('');

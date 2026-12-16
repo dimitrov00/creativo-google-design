@@ -3,6 +3,11 @@ import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { afterEach, vi } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {
+  UiSheet,
+  UiSheetPresentations,
+  type UiSheetPlacement,
+} from '@creativo/ui/layout';
 import { UiToast } from './toast';
 
 /**
@@ -556,6 +561,59 @@ describe('UiToast — the voice, the clock and the way back', () => {
  * THE ACTION'S INK, READ FROM THE STYLESHEET. The accent law (2026-09-29):
  * words are ink. A toast holds one action, and its weight finds it.
  */
+/** A toast and a sheet on one page, as the app holds them. */
+@Component({
+  imports: [UiSheet, UiToast],
+  template: `
+    <ui-sheet [uiIsPresented]="sheet()" [uiPlacement]="placement()"
+      >Body</ui-sheet
+    >
+    <ui-toast
+      [uiPresented]="true"
+      uiLabel="Запазено"
+      uiDismissLabel="Затвори"
+      [uiDuration]="0"
+    />
+  `,
+})
+class SheetHost {
+  readonly sheet = signal(false);
+  readonly placement = signal<UiSheetPlacement>('bottom');
+}
+
+describe('UiToast · over a sheet', () => {
+  it('stamps data-over-sheet while a sheet is up at the bottom placement, and not for a centred one', async () => {
+    await TestBed.configureTestingModule({
+      imports: [SheetHost],
+    }).compileComponents();
+    const host = TestBed.createComponent(SheetHost);
+    host.detectChanges();
+    const toast: HTMLElement = host.nativeElement.querySelector('ui-toast');
+    expect(toast.hasAttribute('data-over-sheet')).toBe(false);
+
+    host.componentInstance.sheet.set(true);
+    host.detectChanges();
+    expect(toast.hasAttribute('data-over-sheet')).toBe(true);
+
+    host.componentInstance.sheet.set(false);
+    host.detectChanges();
+    expect(toast.hasAttribute('data-over-sheet')).toBe(false);
+
+    // A centred dialog's bar stands mid-screen: nothing to clear.
+    host.componentInstance.placement.set('center');
+    host.componentInstance.sheet.set(true);
+    host.detectChanges();
+    expect(toast.hasAttribute('data-over-sheet')).toBe(false);
+
+    // A sheet that goes away while up takes its word back.
+    host.componentInstance.placement.set('bottom');
+    host.detectChanges();
+    expect(toast.hasAttribute('data-over-sheet')).toBe(true);
+    host.destroy();
+    expect(TestBed.inject(UiSheetPresentations).bottomSheetUp()).toBe(false);
+  });
+});
+
 describe('toast.css', () => {
   // Comments out, whitespace to one space, and none just inside a bracket:
   // how the formatter wraps a long `calc()` is not what is under test.
@@ -671,6 +729,43 @@ describe('toast.css', () => {
     expect(rule('.ui-toast__reference')).toContain(
       '--ui-reference-target-start: calc(-1 * var(--sys-space-tight));',
     );
+  });
+
+  /*
+   * PAGE OR SHEET (A.16, 2026-12-16): over the page the toast keeps the
+   * page's room; while a sheet is up on a phone, the sheet's docked bar's
+   * instead — never the two added — and it settles between them. It keys
+   * on its own stamp, never on a sheet's.
+   */
+  it('keeps the page’s room over the page, and the sheet’s bar’s in its place while a sheet is up on a phone', () => {
+    const page = rule('.ui-toast');
+    expect(page).toContain(
+      'inset-block-end: calc(var(--sys-space-regular) + env(safe-area-inset-bottom, 0px) + var(--ui-toast-clearance, 0px));',
+    );
+    const compact = '@media (max-width: 760px) {';
+    const at = css.indexOf(compact);
+    expect(at).toBeGreaterThan(-1);
+    expect(
+      css
+        .slice(at + compact.length)
+        .trim()
+        .startsWith('.ui-toast[data-over-sheet] {'),
+    ).toBe(true);
+    const overSheet = rule('.ui-toast[data-over-sheet]');
+    expect(overSheet).toContain(
+      'inset-block-end: calc(var(--sys-space-regular) + env(safe-area-inset-bottom, 0px) + var(--ui-toast-sheet-clearance, calc(var(--control-size-large) + 2 * var(--sys-space-compact))));',
+    );
+    // In place of the page's room, never on top of it.
+    expect(overSheet).not.toContain('--ui-toast-clearance,');
+    expect(page).toContain(
+      'transition: inset-block-end var(--sys-motion-duration-regular) var(--sys-motion-ease-standard);',
+    );
+  });
+
+  it('names no other element’s stamps: the sheets say they are up, and the toast stamps itself', () => {
+    expect(css).not.toContain('ui-sheet');
+    expect(css).not.toContain('role=');
+    expect(css).not.toMatch(/:root|:has\(/);
   });
 
   it('arrives inside control motion’s 300 ms, not on the marketing tier', () => {

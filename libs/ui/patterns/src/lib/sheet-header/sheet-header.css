@@ -1,4 +1,24 @@
 @layer sys-components {
+  /* THE ROOM UNDER A PAGE'S BAR (`--ui-sheet-header-clearance`, A.4,
+     2026-12-16) — the published twin of `--ui-sheet-action-bar-clearance`:
+     how far below the top of the screen something the page pins with
+     `position: sticky` must stand so the bar never covers it and the bar's
+     fade never washes it. The bar's standing height — its regular-rung
+     items (the way back, a trailing action: ≙ a navigation bar's 44-point
+     buttons) and its block padding — plus the 3rem the house fade hangs
+     below it once the large title is under the bar (ON A PAGE, below).
+     The same in every state, so nothing pinned moves when the bar lands:
+     the fade's room is kept at rest too, a page bar shows no grabber, and
+     a sheet's grabber floats in the bar's own padding. A bar with nothing
+     at the regular rung stands shorter (the 52 floor), and this still
+     clears it. On `:root`, as the dock's is, because what reads it is a
+     sibling of the bar, never inside it. */
+  :root {
+    --ui-sheet-header-clearance: calc(
+      var(--control-size-regular) + 2 * var(--sys-space-compact) + 3rem
+    );
+  }
+
   .ui-sheet-header {
     position: sticky;
     inset-block-start: 0;
@@ -379,5 +399,25 @@
 
   .ui-sheet-header[data-page][data-collapsed]::before {
     opacity: 1;
+  }
+
+  /* A SHOWN TITLE STANDS ON THE SCREEN'S CENTRE (A.15, 2026-12-16):
+     ≙ UINavigationBar, which centres an inline title on the bar whatever
+     its items weigh. Plain `1fr` sides grow to hold their items (a `1fr`
+     track's floor is its content), so a wide trailing item (a chart
+     switch) pushed the title off centre; zero-floored, the two sides are
+     equal and the title sits on the bar's middle. Whenever the compact
+     title shows: landed, or from rest on an inline bar
+     (`uiTitleDisplayMode="inline"`, ≙ `.navigationBarTitleDisplayMode
+     (.inline)`). At rest on a large-title page the compact title is not
+     shown, and an item keeps the room it needs beside the title's
+     invisible column. An item wider than its side once the title shows is
+     dropped by the page, as a navigation bar's item is removed
+     (`uiLandedChange`, sheet-header.ts). */
+  .ui-sheet-header[data-page]:is(
+      [data-collapsed],
+      [data-title-display-mode='inline']
+    ) {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   }
 }

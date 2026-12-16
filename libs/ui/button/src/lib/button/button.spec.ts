@@ -784,3 +784,90 @@ describe('button.css and icon.css · the glyph tier', () => {
     );
   });
 });
+
+/*
+ * NO SHARED CHROME (≙ `.sharedBackgroundVisibility(.hidden)`, 2026-12-16):
+ * an item whose content is its own surface drops the button's chrome in
+ * every state; the box, the press and the focus ring stay.
+ */
+@Component({
+  imports: [UiButton],
+  template: `<button uiButton [uiSharedBackgroundVisibility]="visibility()">
+    Профил
+  </button>`,
+})
+class SharedBackgroundHostComponent {
+  readonly visibility = signal<'automatic' | 'hidden'>('automatic');
+}
+
+describe('UiButton · its shared background', () => {
+  it('stamps nothing for automatic, and hidden while the chrome is hidden', async () => {
+    await TestBed.configureTestingModule({
+      imports: [SharedBackgroundHostComponent],
+    }).compileComponents();
+    const host = TestBed.createComponent(SharedBackgroundHostComponent);
+    host.detectChanges();
+    const button: HTMLElement = host.nativeElement.querySelector('button');
+    expect(button.hasAttribute('data-shared-background')).toBe(false);
+
+    host.componentInstance.visibility.set('hidden');
+    host.detectChanges();
+    expect(button.getAttribute('data-shared-background')).toBe('hidden');
+    // The look is untouched: the chrome is dropped by the sheet, not the style.
+    expect(button.getAttribute('data-button-style')).not.toBeNull();
+  });
+
+  it('drops fill, edge and frost in every state from the overrides layer, and keeps the press and the ring', () => {
+    const css = readFileSync(resolve(__dirname, 'button.css'), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ');
+    const layer = css.indexOf('@layer sys-overrides {');
+    expect(layer).toBeGreaterThan(-1);
+    const inside = css.slice(layer);
+    const head = ".ui-button[data-shared-background='hidden'] {";
+    const at = inside.indexOf(head);
+    expect(at).toBeGreaterThan(-1);
+    const body = inside.slice(at + head.length, inside.indexOf('}', at)).trim();
+    expect(body).toBe(
+      'background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;',
+    );
+    // Nothing that is the button's own: no transform, outline or size.
+    expect(body).not.toMatch(/transform|outline|size|padding/);
+  });
+});
+
+/*
+ * THE CORNERS A CALLER RESHAPES (2026-12-16): a toolbar group's item rounds
+ * whole under the press through the radius knob, and its ends and seams mix
+ * round and squircle through the corner knob. The button eases the radius
+ * (the morph, never a snap) and reads the shape, its own the fallback.
+ */
+describe('button.css · the corner knobs', () => {
+  const css = readFileSync(resolve(__dirname, 'button.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ');
+  const body = (selector: string): string => {
+    const head = `${selector} {`;
+    const at = css.indexOf(head);
+    if (at < 0) throw new Error(`no rule «${selector}» in button.css`);
+    return css.slice(at + head.length, css.indexOf('}', at)).trim();
+  };
+
+  it('eases its corners with its fill, at the regular tier', () => {
+    expect(body('.ui-button')).toContain(
+      'transition: background-color var(--sys-motion-duration-regular) var(--sys-motion-ease-standard), transform var(--sys-motion-duration-instant) var(--sys-motion-ease-standard), border-radius var(--sys-motion-duration-regular) var(--sys-motion-ease-standard);',
+    );
+  });
+
+  it('reads the corner knob over each shape’s own: the squircle for a rounded rectangle, round for the capsule', () => {
+    expect(body('.ui-button')).toContain(
+      'corner-shape: var(--ui-button-corner-shape, var(--sys-corner-shape));',
+    );
+    expect(body(".ui-button[data-control-size='large']")).toContain(
+      'corner-shape: var(--ui-button-corner-shape, var(--sys-corner-shape));',
+    );
+    expect(body(".ui-button[data-border-shape='capsule']")).toBe(
+      'border-radius: var(--ui-button-radius, var(--control-radius-capsule)); corner-shape: var(--ui-button-corner-shape, round);',
+    );
+  });
+});

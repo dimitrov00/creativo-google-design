@@ -17,6 +17,35 @@
   justify-content: center;
   padding-inline: var(--sys-space-regular);
   pointer-events: none;
+  /* It settles onto the page's room as a sheet leaves, as SwiftUI animates
+     a change of the safe area its overlay stands on. */
+  transition: inset-block-end var(--sys-motion-duration-regular)
+    var(--sys-motion-ease-standard);
+}
+
+/* OVER AN OPEN SHEET IT CLEARS THE SHEET'S BAR, NOT THE PAGE'S (A.16,
+   2026-12-16). While a sheet is up at the bottom placement the toast stamps
+   its own `data-over-sheet` (the sheets say so themselves, toast.ts). On a
+   phone that card rises from the bottom edge and covers the page's bottom
+   chrome (the app's tab bar), so the room the toast keeps is the sheet's
+   docked action bar, `--ui-toast-sheet-clearance` (the bar's own box above
+   the safe-area floor — one large control and its compact padding — unless
+   the page names another), in place of the page's `--ui-toast-clearance`,
+   never added to it. ≙ an `.overlay(alignment: .bottom)` inside a sheet,
+   which stands on the safe area the sheet's own `.safeAreaInset(edge:
+   .bottom)` bar adds, not on the presenting view's. Compact width only:
+   wider, the sheet is a centred dialog whose bar stands mid-screen, and the
+   page's room is still the one under the toast. */
+@media (max-width: 760px) {
+  .ui-toast[data-over-sheet] {
+    inset-block-end: calc(
+      var(--sys-space-regular) + env(safe-area-inset-bottom, 0px) +
+        var(
+          --ui-toast-sheet-clearance,
+          calc(var(--control-size-large) + 2 * var(--sys-space-compact))
+        )
+    );
+  }
 }
 
 .ui-toast__surface {
@@ -192,5 +221,9 @@
 @media (prefers-reduced-motion: reduce) {
   .ui-toast__surface {
     animation: none;
+  }
+
+  .ui-toast {
+    transition: none;
   }
 }

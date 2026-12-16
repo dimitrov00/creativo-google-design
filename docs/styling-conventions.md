@@ -821,7 +821,9 @@ regardless of specificity:
   `sys-components` so a field's own `outline: none` and glow win.
 - `sys-components` holds the DS sheets and `modifiers.css`;
   `sys-overrides` holds the invariants that must survive them (tabular
-  figures on every element, which the `font` shorthand would reset).
+  figures on every element, which the `font` shorthand would reset; a
+  button with `uiSharedBackgroundVisibility="hidden"`, which draws no chrome
+  in any of the states its own sheet paints, button.css).
 - Feature component CSS stays **unlayered** — encapsulation-scoped, and it
   deliberately beats every layer. It never restates type or ink that a
   `uiText`/`uiForegroundStyle` stamp on the same element already says. A

@@ -683,9 +683,10 @@ Import from `@creativo/ui/layout`.
 | `ui-toolbar`        | A horizontal bar for a page header or a bottom action bar that holds its title and actions.                                            | `.toolbar` with `ToolbarItem`                                                                                    | A sheet's own top bar is `ui-sheet-header`; a page's docked actions are `ui-page-action-bar`.                         |
 | `[uiSheetBehavior]` | The shared modal behaviour a sheet surface hosts: scroll lock, focus trap and restore, Escape and backdrop dismissal, drag to dismiss. | App pattern                                                                                                      | Features never host it themselves; present `ui-modal-sheet`, which already carries it.                                |
 
-| Part                   | Belongs to   | What it is for                                                                                            |
-| ---------------------- | ------------ | --------------------------------------------------------------------------------------------------------- |
-| `[uiToolbarPrincipal]` | `ui-toolbar` | Centres one item, a title or a view switch, on the toolbar whatever the leading and trailing items weigh. |
+| Part                   | Belongs to   | What it is for                                                                                                                                              |
+| ---------------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `[uiToolbarItemGroup]` | `ui-toolbar` | Draws a run of the toolbar's buttons as one segmented capsule (≙ `ToolbarItemGroup`): subtle squircle seams, round ends, a press that eases the item round. |
+| `[uiToolbarPrincipal]` | `ui-toolbar` | Centres one item, a title or a view switch, on the toolbar whatever the leading and trailing items weigh.                                                   |
 
 ## patterns
 
