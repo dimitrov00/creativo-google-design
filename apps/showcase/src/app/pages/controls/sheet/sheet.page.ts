@@ -11,8 +11,8 @@ import { ScPage } from '@showcase/shared/page';
 import { ScPractice } from '@showcase/shared/practice';
 import { ScSection } from '@showcase/shared/section';
 
-/** The three placements plus the wide `.page` set-piece demo. */
-type SheetDemoKey = UiSheetPlacement | 'page';
+/** The three placements, the wide `.page` set-piece and the fitted card. */
+type SheetDemoKey = UiSheetPlacement | 'page' | 'fitted';
 
 @Component({
   selector: 'cr-sheet-page',

@@ -47,6 +47,7 @@ export const BASICS_WORDS: readonly WordPair[] = [
   ['Действие', 'Action'],
   ['Основно', 'Primary'],
   ['Закачена лента', 'Sticky toolbar'],
+  ['Декември 2026', 'December 2026'],
   [
     'Ред {n} от съдържанието — лентата отгоре стои закачена за горния ръб на кутията, докато превърташ.',
     'Scrollable content line {n} — the toolbar above stays pinned to the top of this box while you scroll.',
@@ -66,6 +67,7 @@ export const BASICS_WORDS: readonly WordPair[] = [
   ],
   ['Отвори лист страница', 'Open page sheet'],
   ['Лист страница', 'Page sheet'],
+  ['Отвори снимката', 'Open the photo'],
   // The sentence is split by <code>page</code>: «Размерът page разширява…».
   [
     'разширява листа до цяла сцена — същото модално поведение, повече място за работа.',

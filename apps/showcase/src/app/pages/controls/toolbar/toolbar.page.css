@@ -25,3 +25,26 @@
 .toolbar__scroll-content {
   padding: var(--sys-space-regular);
 }
+
+/* A stand-in for a screen: the containing block of the bar it holds, which
+   a sticky scrim bar fixes to (layout containment), so the bar stays on the
+   frame's top edge while the box inside it scrolls. */
+.toolbar__frame {
+  position: relative;
+  contain: layout;
+  block-size: 220px;
+  overflow: hidden;
+  border: 1px solid var(--sys-color-separator);
+  border-radius: var(--control-radius-regular);
+  corner-shape: var(--sys-corner-shape);
+  background: var(--sys-color-background);
+}
+
+/* The screen's content clears the bar it scrolls under. */
+.toolbar__frame-scroll {
+  box-sizing: border-box;
+  block-size: 100%;
+  overflow-y: auto;
+  padding: var(--control-size-large) var(--sys-space-regular)
+    var(--sys-space-regular);
+}

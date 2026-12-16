@@ -51,7 +51,7 @@ export class TimeFieldPage {
       note: 'HH:mm in tabular figures. Empty, it draws ––:––.',
     },
     {
-      target: '.ui-time-field__face .ui-icon',
+      target: '.ui-time-field__glyph',
       label: 'Clock glyph',
       note: 'A unit on the figure, quieter by a role.',
     },

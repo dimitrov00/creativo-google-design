@@ -27,8 +27,16 @@
   }
 }
 
-/* A list item holding one tile: the tile takes the slot's width. */
+/* A list item holding one tile: the tile takes the slot's width, and the
+   slot hands the grid row's three tracks (ring, title, caption) down to
+   it, so the titles and captions of one row share their lines (≙ a Grid
+   sharing row heights; the wrapper is this page's own box, so it says so
+   itself). */
 .medal__slot {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 0;
   min-inline-size: 0;
 }
 

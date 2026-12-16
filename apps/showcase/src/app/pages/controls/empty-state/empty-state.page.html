@@ -169,7 +169,11 @@
     <ng-container scAbout>
       Two actions stand in one <code>ui-stack</code> that carries
       <code>uiActions</code>, so the pair steps away from the copy together. The
-      booking flow does this where a visit cannot be moved online.
+      booking flow does this where a visit cannot be moved online. The stack
+      hugs its widest button, as every action here does; a screen that wants the
+      pair across the column says so on the stack with
+      <code>uiFrame uiFrameMaxWidth="infinity"</code> (≙
+      <code>.frame(maxWidth: .infinity)</code>).
     </ng-container>
     <div class="empty-state__column">
       <ui-empty-state uiTitle="The shop moves this visit">

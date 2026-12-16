@@ -412,7 +412,7 @@
                   (click)="act('Всички посещения')"
                 >
                   23
-                  <ui-icon uiName="nav.disclosure" />
+                  <ui-icon uiTrailing uiName="nav.disclosure" />
                 </button>
               </ui-section-header>
               <ui-stack uiSpacing="regular" uiAlignment="stretch">
@@ -529,7 +529,7 @@
                   (click)="act('Лоялност')"
                 >
                   Всички
-                  <ui-icon uiName="nav.disclosure" />
+                  <ui-icon uiTrailing uiName="nav.disclosure" />
                 </button>
               </ui-section-header>
               <button
@@ -659,7 +659,7 @@
                   (click)="act('Всички рекорди')"
                 >
                   Всички
-                  <ui-icon uiName="nav.disclosure" />
+                  <ui-icon uiTrailing uiName="nav.disclosure" />
                 </button>
               </ui-section-header>
               <ui-grid
@@ -777,7 +777,10 @@
                     data-testid="composition-medal-grid"
                   >
                     @for (medal of medals; track medal.id) {
-                    <div role="listitem" class="client-card__slot">
+                    <div
+                      role="listitem"
+                      class="client-card__slot client-card__medal-slot"
+                    >
                       <button
                         type="button"
                         uiMedal

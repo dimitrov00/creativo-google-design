@@ -86,7 +86,10 @@
     <ng-container scAbout>
       Matches SwiftUI's <code>.presentationSizing(.page)</code>: the wide
       surface for content that needs a full working canvas rather than a compact
-      dialog.
+      dialog. <code>.presentationSizing(.fitted)</code> is its opposite, a
+      surface that hugs what it holds, and
+      <code>.presentationBackground(.clear)</code> draws no surface at all, so
+      the content is the card: a photograph opened on its own.
     </ng-container>
     <sc-figures>
       <sc-figure scCaption="Page" scCode='uiPresentationSizing="page"'>
@@ -98,7 +101,45 @@
           Open page sheet
         </button>
       </sc-figure>
+      <sc-figure
+        scCaption="Fitted, clear"
+        scCode='uiPresentationSizing="fitted" uiPresentationBackground="clear"'
+      >
+        <button
+          uiButton
+          uiButtonStyle="strokedBorder"
+          (click)="presented.set('fitted')"
+        >
+          Open the photo
+        </button>
+      </sc-figure>
     </sc-figures>
+    <ui-sheet
+      [uiIsPresented]="presented() === 'fitted'"
+      uiPlacement="center"
+      uiPresentationSizing="fitted"
+      uiPresentationBackground="clear"
+      (uiOnDismiss)="presented.set(null)"
+    >
+      <div class="sheet__photo">
+        <img
+          class="sheet__photo-image"
+          src="/work/fade-styling.jpg"
+          alt="Fade"
+          width="1100"
+          height="1400"
+        />
+        <button
+          uiButton
+          uiButtonStyle="glass"
+          uiControlSize="small"
+          class="sheet__photo-close"
+          (click)="presented.set(null)"
+        >
+          Close
+        </button>
+      </div>
+    </ui-sheet>
     <ui-sheet
       [uiIsPresented]="presented() === 'page'"
       uiPlacement="center"
