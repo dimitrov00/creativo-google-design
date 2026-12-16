@@ -334,6 +334,37 @@ describe('BookingReviewStep — a move somebody on the visit cannot follow', () 
     expect(riders[0]?.textContent).toContain('14:00');
   });
 
+  it('heads every section with an increased section header, its one action plain and small from the place (O15)', async () => {
+    const { fixture } = await render(gateway);
+    const host = fixture.nativeElement as HTMLElement;
+
+    const sections = [
+      'booking-review-lines',
+      'booking-review-riders',
+      'booking-review-note-section',
+      'booking-review-contact',
+    ]
+      .map((id) => query(fixture, id))
+      .filter((section) => section !== null);
+    expect(sections.length).toBeGreaterThanOrEqual(2);
+    for (const section of sections) {
+      const head = section.querySelector('ui-section-header');
+      expect(head?.getAttribute('data-header-prominence')).toBe('increased');
+      expect(head?.querySelector('h2[uititle]')).not.toBeNull();
+      const action = head?.querySelector('button[uisectionaction]');
+      if (action) {
+        expect(action.getAttribute('data-button-style')).toBe('plain');
+        expect(action.getAttribute('data-control-size')).toBe('small');
+      }
+    }
+    // The step's own title keeps the wizard's one heading recipe.
+    expect(
+      host
+        .querySelector('ui-section-header')
+        ?.getAttribute('data-header-prominence'),
+    ).not.toBe('increased');
+  });
+
   it('says why in the refusal’s OWN words and puts the shop one tap away', async () => {
     // Built by hand on purpose: on the wire a busy barber is a lost slot
     // (`PipelineError.fromWire`, below), so only a refusal that STAYS on

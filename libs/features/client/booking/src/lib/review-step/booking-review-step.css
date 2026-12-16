@@ -109,23 +109,6 @@
 }
 
 /*
- * A section head with a trailing Edit — the iOS Settings header anatomy.
- *
- * The button is `small` (36px) so the header row reads as a header rather
- * than a control strip, and its BOX stays inside the column the cards below
- * occupy. An optical pull (negative margin) put the glyph exactly on the
- * card's edge but hung the hit area — and its press ink — over the outside,
- * which is visible the moment anyone hovers it. A control that paints
- * outside its own container is worse than a glyph 8px shy of an edge.
- */
-.booking-review__section-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sys-space-compact);
-}
-
-/*
  * The line's identity stack WRAPS — a service name qualified by a variant is
  * routinely wider than the column left beside a price, and the alternative to
  * wrapping here was a name CLIPPED mid-glyph ("Класическа подстрı"). (A list
