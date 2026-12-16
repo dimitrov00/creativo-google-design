@@ -45,16 +45,17 @@ import { UiForegroundStyleDirective } from '@creativo/ui/modifiers';
  * focus — its picker is up — as a compact `DatePicker` tints its value
  * while it is being edited.
  *
- * THE CAPSULE (`uiValueFieldStyle="bordered"`, owner ruling R18; ≙ the
- * grey capsule a compact `DatePicker` draws round its time in a `Form`
- * row): the field draws the value's capsule itself, because the capsule is
- * the control's own look — the bordered button's neutral face (the date
- * pill's, beside it on a sheet), the small rung's height in a row, the
- * accent's open wash while its picker is up or it is pressed, and its own
- * ring round the capsule. ONE recipe with the unit field's
- * (`value-field.css`), so a start time and a duration read as one pair.
- * `plain` (the default) draws the face alone, for an owner that draws its
- * own surface. `uiDisabled` (≙ `.disabled(_:)`) dims it and keeps the
+ * THE CAPSULE (`uiValueFieldStyle`, `bordered` by default; owner ruling
+ * R18; ≙ the grey capsule a compact `DatePicker` draws round its time in a
+ * `Form` row, wherever the picker stands): the field draws the value's
+ * capsule itself, unasked, because the capsule is the control's own look —
+ * the bordered button's neutral face (the date pill's, beside it on a
+ * sheet), the small rung's height in a row, the accent's open wash while
+ * its picker is up or it is pressed, and its own ring round the capsule.
+ * ONE recipe with the unit field's (`value-field.css`), so a start time and
+ * a duration read as one pair; no caller draws a pill of its own round
+ * either. `plain` draws the face alone, the opt-out for an owner that draws
+ * its own surface. `uiDisabled` (≙ `.disabled(_:)`) dims it and keeps the
  * picker shut.
  *
  * @uiPurpose A time of day as HH:mm, picked with the platform's own time
@@ -63,7 +64,7 @@ import { UiForegroundStyleDirective } from '@creativo/ui/modifiers';
  * @uiAliases time picker, time input, clock, hour, timepicker, value pill,
  *   value capsule
  * @uiNotThis A length of time in minutes is `ui-unit-field`.
- * @uiState data-value-field-style What it draws round the value: `plain`, the face alone; `bordered`, the capsule (`uiValueFieldStyle`).
+ * @uiState data-value-field-style What it draws round the value: `bordered`, the capsule (the default); `plain`, the face alone (`uiValueFieldStyle`).
  * @uiState data-disabled Present while the field is disabled (`uiDisabled`): dimmed, its picker shut.
  * @uiCssVar --ui-field-ring The field's focus ring, in place of the accent ring: a plain field's owner that draws the surface sets it to none and rings itself.
  */
@@ -129,10 +130,10 @@ export class UiTimeField {
    * `regular`.
    */
   readonly uiControlSize = input<UiValueFieldSize | undefined>(undefined);
-  /** What it draws round the value: `plain`, the face alone (an owner
-   *  draws the surface); `bordered`, the value's capsule (≙ a compact
-   *  `DatePicker`'s). */
-  readonly uiValueFieldStyle = input<UiValueFieldStyle>('plain');
+  /** What it draws round the value: `bordered`, the default, the value's
+   *  capsule (≙ a compact `DatePicker`'s); `plain`, the face alone, for an
+   *  owner that draws the surface. */
+  readonly uiValueFieldStyle = input<UiValueFieldStyle>('bordered');
   /** ≙ `.disabled(_:)`: dimmed, and the picker stays shut. */
   readonly uiDisabled = input(false, { transform: booleanAttribute });
 

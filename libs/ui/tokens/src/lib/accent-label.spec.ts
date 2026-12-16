@@ -511,7 +511,7 @@ describe('the words printed on a fill read the fill’s ink', () => {
     },
   );
 
-  it('a value capsule paints the value pill measured above, its unit at its own ink', () => {
+  it('a value capsule paints the value pill measured above, its unit at its own ink, its prompt the pill’s quiet word', () => {
     const body = ruleBody(valueFieldCss, VALUE_CAPSULE);
     expect(declared(body, 'color')).toBe('var(--sys-color-foreground)');
     // `currentColor` is the foreground the rule sets: the pill above.
@@ -522,11 +522,23 @@ describe('the words printed on a fill read the fill’s ink', () => {
       declared(
         ruleBody(
           unitFieldCss,
-          ".ui-unit-field[data-value-field-style='bordered'] .ui-unit-field__unit, .ui-unit-field[data-value-field-style='bordered'] .ui-unit-field__native::placeholder",
+          ".ui-unit-field[data-value-field-style='bordered'] .ui-unit-field__unit",
         ),
         'color',
       ),
     ).toBe('currentColor');
+    // The prompt is the on-fill rung, measured on «a value pill» over every
+    // ground above (and on the capsule's open wash in accent-rule.spec.ts),
+    // so «0,00 €» never reads as a typed figure.
+    expect(
+      declared(
+        ruleBody(
+          unitFieldCss,
+          ".ui-unit-field[data-value-field-style='bordered'] .ui-unit-field__native::placeholder",
+        ),
+        'color',
+      ),
+    ).toBe('var(--sys-color-secondary-label-on-fill)');
   });
 
   it('draws a past date tile’s day — the figure — in the primary ink', () => {

@@ -71,7 +71,7 @@ export class UnitFieldPage {
     {
       target: '.ui-value-field',
       label: 'Capsule',
-      note: 'Bordered: the value’s capsule, drawn by the field. Plain draws none.',
+      note: 'The value’s capsule, drawn by the field unasked (bordered, the default). Plain draws none.',
       side: 'bottom',
       at: 0.9,
     },

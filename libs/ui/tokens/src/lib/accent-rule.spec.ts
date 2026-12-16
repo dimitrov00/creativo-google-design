@@ -299,6 +299,22 @@ describe.each(THEMES)('3 · ink on the accent’s washes, %s theme', (theme) => 
       ).toBeGreaterThanOrEqual(FLOOR);
     }
   });
+
+  // An empty value capsule's prompt stays the quiet on-fill word while the
+  // field is typed in (unit-field.css): it reads on the capsule's open
+  // wash, the accent at its rung straight over the ground.
+  it(`the value capsule’s prompt, in the fill’s secondary ink, reads at ${FLOOR}:1 on its open wash`, () => {
+    const word = opaque('--sys-color-secondary-label-on-fill', tokens);
+    const share =
+      WASHES['the value field’s capsule, being edited or pressed']?.(theme) ??
+      NaN;
+    expect(share).toBeGreaterThan(0);
+    for (const [, ground] of grounds) {
+      expect(
+        contrastRatio(word, composite(accent, share, ground)),
+      ).toBeGreaterThanOrEqual(FLOOR);
+    }
+  });
 });
 
 /**

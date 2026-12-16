@@ -6,11 +6,11 @@
     <code>displayedComponents: .hourAndMinute</code>. The native
     <code>input[type=time]</code> stays, for the wheel on iOS and the dial on
     Android, but it is transparent and lies over the face: the value in tabular
-    figures and the clock glyph, the same on every engine. With
-    <code>uiValueFieldStyle="bordered"</code> it draws the grey capsule a
-    compact <code>DatePicker</code> draws round its time, one recipe with the
-    unit field's; plain, the default, it draws the face alone. A length of time
-    in minutes is <code>ui-unit-field</code>.
+    figures and the clock glyph, the same on every engine. It draws the grey
+    capsule a compact <code>DatePicker</code> draws round its time itself,
+    unasked, one recipe with the unit field's;
+    <code>uiValueFieldStyle="plain"</code> draws the face alone. A length of
+    time in minutes is <code>ui-unit-field</code>.
   </ng-container>
 
   <sc-anatomy
@@ -19,11 +19,7 @@
     [scMeasures]="anatomyMeasures"
     [scZoom]="3"
   >
-    <ui-time-field
-      uiValue="09:30"
-      uiLabel="Start"
-      uiValueFieldStyle="bordered"
-    />
+    <ui-time-field uiValue="09:30" uiLabel="Start" />
   </sc-anatomy>
 
   <sc-section scTitle="Best practices">
@@ -53,12 +49,13 @@
         says otherwise.
       </sc-practice>
       <sc-practice scLead="Let the field draw its capsule, and its ring.">
-        <code>uiValueFieldStyle="bordered"</code> is the time's capsule: the
-        bordered button's neutral face, the date pill's beside it on a sheet,
-        washed in the accent while the picker is up. Focus lands on a control
-        nobody can see, so the ring is drawn round the capsule. Plain, the
-        default, draws the face alone for an owner that draws the surface; that
-        owner sets <code>--ui-field-ring: none</code> and rings its surface.
+        The capsule is the field's own look and its default,
+        <code>uiValueFieldStyle="bordered"</code>: the bordered button's neutral
+        face, the date pill's beside it on a sheet, washed in the accent while
+        the picker is up. Focus lands on a control nobody can see, so the ring
+        is drawn round the capsule. <code>uiValueFieldStyle="plain"</code> draws
+        the face alone for an owner that draws the surface; that owner sets
+        <code>--ui-field-ring: none</code> and rings its surface.
       </sc-practice>
       <sc-practice scLead="Name the field.">
         A <code>&lt;label for&gt;</code> that points at <code>uiId</code> names
@@ -94,7 +91,6 @@
           <ui-time-field
             uiTrailing
             uiId="sc-time-field-from"
-            uiValueFieldStyle="bordered"
             [uiValue]="from()"
             (uiValueChange)="from.set($event)"
           />
@@ -104,7 +100,6 @@
           <ui-time-field
             uiTrailing
             uiId="sc-time-field-to"
-            uiValueFieldStyle="bordered"
             [uiValue]="to()"
             (uiValueChange)="to.set($event)"
           />
@@ -130,14 +125,12 @@
           <span class="time-field__range">
             <ui-time-field
               uiLabel="From"
-              uiValueFieldStyle="bordered"
               [uiValue]="opens()"
               (uiValueChange)="opens.set($event)"
             />
             <span aria-hidden="true">–</span>
             <ui-time-field
               uiLabel="To"
-              uiValueFieldStyle="bordered"
               [uiValue]="closes()"
               (uiValueChange)="closes.set($event)"
             />
@@ -156,7 +149,6 @@
       <sc-figure scCaption="Empty" scCode='uiValue=""'>
         <ui-time-field
           uiLabel="Start"
-          uiValueFieldStyle="bordered"
           [uiValue]="unset()"
           (uiValueChange)="unset.set($event)"
         />
@@ -164,7 +156,6 @@
       <sc-figure scCaption="A time" scCode='uiValue="14:30"'>
         <ui-time-field
           uiLabel="End"
-          uiValueFieldStyle="bordered"
           [uiValue]="picked()"
           (uiValueChange)="picked.set($event)"
         />
@@ -182,7 +173,6 @@
     <ui-stack uiSpacing="comfortable" uiAlignment="center">
       <ui-time-field
         uiLabel="Start"
-        uiValueFieldStyle="bordered"
         uiMin="09:00"
         uiMax="20:00"
         [uiStep]="900"
@@ -197,35 +187,33 @@
 
   <sc-demo scTitle="Styles and states">
     <ng-container scAbout>
-      <code>bordered</code> is the capsule, washed in the accent while the
-      picker is up or the field is pressed; the clock glyph takes the accent
-      then. <code>plain</code> draws the face alone, for an owner that draws the
-      surface. <code>uiDisabled</code> dims the field, keeps the picker shut and
-      shows no wash.
+      <code>bordered</code>, the default, is the capsule, washed in the accent
+      while the picker is up or the field is pressed; the clock glyph takes the
+      accent then. <code>plain</code> draws the face alone on the surface its
+      owner draws: here a fill under the primary ink that takes the ring over.
+      <code>uiDisabled</code> dims the field, keeps the picker shut and shows no
+      wash.
     </ng-container>
     <sc-figures>
-      <sc-figure scCaption="Bordered" scCode='uiValueFieldStyle="bordered"'>
+      <sc-figure scCaption="Bordered, the default" scCode="no style written">
         <ui-time-field
           uiLabel="Start"
-          uiValueFieldStyle="bordered"
           [uiValue]="bordered()"
           (uiValueChange)="bordered.set($event)"
         />
       </sc-figure>
       <sc-figure scCaption="Plain" scCode='uiValueFieldStyle="plain"'>
-        <ui-time-field
-          uiLabel="Start"
-          [uiValue]="plain()"
-          (uiValueChange)="plain.set($event)"
-        />
+        <span class="time-field__owner">
+          <ui-time-field
+            uiValueFieldStyle="plain"
+            uiLabel="Start"
+            [uiValue]="plain()"
+            (uiValueChange)="plain.set($event)"
+          />
+        </span>
       </sc-figure>
       <sc-figure scCaption="Disabled" scCode="uiDisabled">
-        <ui-time-field
-          uiLabel="Start"
-          uiValueFieldStyle="bordered"
-          uiValue="09:30"
-          uiDisabled
-        />
+        <ui-time-field uiLabel="Start" uiValue="09:30" uiDisabled />
       </sc-figure>
     </sc-figures>
   </sc-demo>

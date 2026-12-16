@@ -63,7 +63,7 @@ export class TimeFieldPage {
     {
       target: '.ui-value-field',
       label: 'Capsule',
-      note: 'Bordered: the time’s capsule, drawn by the field. Plain draws none.',
+      note: 'The time’s capsule, drawn by the field unasked (bordered, the default). Plain draws none.',
       side: 'bottom',
       at: 0.92,
     },

@@ -112,14 +112,33 @@
   }
 
   /* THE UNIT AT THE CAPSULE'S INK: inside its own capsule (`bordered`,
-     `value-field.css`) the unit and the placeholder read the capsule's
-     ink, so «14 дни» reads as ONE figure, as the time field's value reads
-     with its clock — the quiet unit read 3.28:1 on that lift in dark (axe,
-     the rhythm page, 2026-10-06). */
-  .ui-unit-field[data-value-field-style='bordered'] .ui-unit-field__unit,
+     `value-field.css`) the unit reads the capsule's ink, so «14 дни» reads
+     as ONE figure, as the time field's value reads with its clock — the
+     plain secondary ink read 3.28:1 on that lift in dark (axe, the rhythm
+     page, 2026-10-06). */
+  .ui-unit-field[data-value-field-style='bordered'] .ui-unit-field__unit {
+    color: currentColor;
+  }
+
+  /* THE PROMPT STAYS A PROMPT: an empty capsule's placeholder is never the
+     capsule's ink, or «0,00 €» would read as a value someone typed (≙ a
+     SwiftUI `TextField`'s prompt, always drawn in the placeholder style).
+     It is the quiet word on a value pill, the on-fill rung — held at 4.6:1
+     on the capsule at rest and on its open wash, over every ground, in both
+     themes (accent-label.spec.ts, accent-rule.spec.ts). The capsule says it
+     itself: the owner's `--ui-unit-field-unit-ink` is a plain field's. */
   .ui-unit-field[data-value-field-style='bordered']
     .ui-unit-field__native::placeholder {
-    color: currentColor;
+    color: var(--sys-color-secondary-label-on-fill);
+  }
+
+  /* Disabled (`uiDisabled`): the HOST carries the house dimming, once
+     (`[data-disabled]`, modifiers.css), over the capsule, the figure and
+     the unit together. An input that dimmed as well read at 0.4 of 0.4. It
+     says 1 rather than nothing, because iOS Safari's own sheet dims a
+     disabled input and would bring the second dimming back. */
+  .ui-unit-field__native:disabled {
+    opacity: 1;
   }
 
   /* The same ring the time field wears. */

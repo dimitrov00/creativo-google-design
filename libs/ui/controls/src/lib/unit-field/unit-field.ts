@@ -44,18 +44,20 @@ let nextUnitId = 0;
  * Focus is drawn on the whole field, the way the time field draws it, so
  * the three fields of a sheet wear one ring.
  *
- * THE CAPSULE (`uiValueFieldStyle="bordered"`, owner ruling R18; ≙ the
- * grey capsule a compact `DatePicker` draws round its value in a `Form`
- * row): the field draws the value's capsule itself, because the capsule is
- * the control's own look — the bordered button's neutral face, the small
- * rung's height in a row, the accent's open wash while it is typed in or
- * pressed, its own ring round the capsule, and the unit at the capsule's
- * ink so «14 дни» reads as one figure (the quiet unit read 3.28:1 on the
- * lift in dark). ONE recipe with the time field's (`value-field.css`), so
- * a start time and a duration on one sheet are one pair. `plain` (the
- * default) draws the words alone, for an owner that draws its own surface
- * (a bordered form field). `uiDisabled` (≙ `.disabled(_:)`) dims it and
- * takes the input out of reach.
+ * THE CAPSULE (`uiValueFieldStyle`, `bordered` by default; owner ruling
+ * R18; ≙ the grey capsule a compact `DatePicker` draws round its value in a
+ * `Form` row): the field draws the value's capsule itself, unasked,
+ * because the capsule is the control's own look — the bordered button's
+ * neutral face, the small rung's height in a row, the accent's open wash
+ * while it is typed in or pressed, its own ring round the capsule, and the
+ * unit at the capsule's ink so «14 дни» reads as one figure (the quiet unit
+ * read 3.28:1 on the lift in dark). An empty field's prompt stays the quiet
+ * on-fill word, so it never reads as a typed value (≙ a `TextField`'s
+ * prompt). ONE recipe with the time field's (`value-field.css`), so a start
+ * time and a duration on one sheet are one pair; no caller draws a pill of
+ * its own round either. `plain` draws the words alone, the opt-out for an
+ * owner that draws its own surface. `uiDisabled` (≙ `.disabled(_:)`) dims
+ * it once, on the host, and takes the input out of reach.
  *
  * THE WHOLE FIELD TAKES THE TAP, not the digits alone: the figure and its
  * unit sit in a `<label>` around the native input, so a tap on the unit, or
@@ -70,7 +72,7 @@ let nextUnitId = 0;
  *   value pill, value capsule
  * @uiNotThis A sum that is the whole screen is `ui-amount-field`; a time of
  *   day is `ui-time-field`; a bounded value is `ui-slider`.
- * @uiState data-value-field-style What it draws round the value: `plain`, the words alone; `bordered`, the capsule (`uiValueFieldStyle`).
+ * @uiState data-value-field-style What it draws round the value: `bordered`, the capsule (the default); `plain`, the words alone (`uiValueFieldStyle`).
  * @uiState data-disabled Present while the field is disabled (`uiDisabled`): dimmed, out of reach.
  * @uiCssVar --ui-field-ring The field's focus ring, in place of the accent ring: a plain field's owner that draws the surface sets it to none and rings itself.
  * @uiCssVar --ui-unit-field-unit-ink The unit's (and the placeholder's) ink, in place of the secondary on-fill rung: a plain field's owner that reads the figure and its unit as one sets currentColor (the capsule does so itself).
@@ -145,10 +147,10 @@ export class UiUnitField {
    * `regular`.
    */
   readonly uiControlSize = input<UiValueFieldSize | undefined>(undefined);
-  /** What it draws round the value: `plain`, the words alone (an owner
-   *  draws the surface); `bordered`, the value's capsule (≙ a compact
-   *  `DatePicker`'s). */
-  readonly uiValueFieldStyle = input<UiValueFieldStyle>('plain');
+  /** What it draws round the value: `bordered`, the default, the value's
+   *  capsule (≙ a compact `DatePicker`'s); `plain`, the words alone, for an
+   *  owner that draws the surface. */
+  readonly uiValueFieldStyle = input<UiValueFieldStyle>('bordered');
   /** ≙ `.disabled(_:)`: dimmed, and the input takes no entry. */
   readonly uiDisabled = input(false, { transform: booleanAttribute });
 

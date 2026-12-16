@@ -11,7 +11,8 @@ import type { UiValueFieldStyle } from './unit-field.context';
  * THE VALUE FIELD'S CAPSULE (A.3, owner ruling R18; ≙ the grey capsule a
  * compact `DatePicker` draws round its value in a `Form` row). One recipe
  * for both value fields: each host carries the part's class and stamps the
- * style it draws, and both load the one sheet.
+ * style it draws, and both load the one sheet. The capsule is the
+ * control's own look, so it is the default; `plain` is the owner's opt-out.
  */
 @Component({
   imports: [UiTimeField, UiUnitField],
@@ -32,12 +33,13 @@ import type { UiValueFieldStyle } from './unit-field.context';
       [uiDisabled]="disabled()"
     />
     <ui-unit-field class="bare" uiUnit="€" uiLabel="Цена" uiDisabled />
+    <ui-time-field class="unset" uiLabel="Край" />
   `,
 })
 class Host {
   readonly minutes = signal('45');
   readonly start = signal('09:30');
-  readonly fieldStyle = signal<UiValueFieldStyle>('plain');
+  readonly fieldStyle = signal<UiValueFieldStyle>('bordered');
   readonly disabled = signal(false);
 }
 
@@ -52,18 +54,23 @@ describe('the value field’s capsule', () => {
     return { fixture, field };
   }
 
-  it('is one part on both value fields: plain by default, the capsule when asked', () => {
+  it('is one part on both value fields: the capsule unasked, plain when the owner draws the surface', () => {
     const { fixture, field } = render();
+    // Nothing written: the capsule, the control's own look.
+    for (const name of ['bare', 'unset']) {
+      expect(field(name).classList.contains('ui-value-field')).toBe(true);
+      expect(field(name).dataset['valueFieldStyle']).toBe('bordered');
+    }
     for (const name of ['duration', 'start']) {
       expect(field(name).classList.contains('ui-value-field')).toBe(true);
-      expect(field(name).dataset['valueFieldStyle']).toBe('plain');
-    }
-    fixture.componentInstance.fieldStyle.set('bordered');
-    fixture.detectChanges();
-    for (const name of ['duration', 'start']) {
       expect(field(name).dataset['valueFieldStyle']).toBe('bordered');
       // Away from a row, the regular rung: the capsule's height there.
       expect(field(name).dataset['controlSize']).toBe('regular');
+    }
+    fixture.componentInstance.fieldStyle.set('plain');
+    fixture.detectChanges();
+    for (const name of ['duration', 'start']) {
+      expect(field(name).dataset['valueFieldStyle']).toBe('plain');
     }
   });
 
@@ -202,7 +209,7 @@ describe('value-field.css', () => {
     );
   });
 
-  it('prints the unit and the placeholder at the capsule’s ink, in the unit field’s own sheet', () => {
+  it('prints the unit at the capsule’s ink, in the unit field’s own sheet', () => {
     // The knob stays the plain field's owner's: no sheet of the field sets
     // it, so the capsule says the unit's ink on the unit field's own parts.
     expect(css).not.toContain('--ui-unit-field-unit-ink:');
@@ -211,9 +218,32 @@ describe('value-field.css', () => {
     expect(
       rule(
         unit,
-        ".ui-unit-field[data-value-field-style='bordered'] .ui-unit-field__unit, .ui-unit-field[data-value-field-style='bordered'] .ui-unit-field__native::placeholder",
+        ".ui-unit-field[data-value-field-style='bordered'] .ui-unit-field__unit",
       ).get('color'),
     ).toBe('currentColor');
+  });
+
+  it('keeps an empty capsule’s prompt the quiet on-fill word, never the value’s ink (≙ a TextField’s prompt)', () => {
+    const unit = folded(resolve(__dirname, 'unit-field.css'));
+    // The capsule's own rung, not the plain field's knob: an owner's
+    // `--ui-unit-field-unit-ink` never turns a prompt into a figure.
+    expect(
+      rule(
+        unit,
+        ".ui-unit-field[data-value-field-style='bordered'] .ui-unit-field__native::placeholder",
+      ).get('color'),
+    ).toBe('var(--sys-color-secondary-label-on-fill)');
+  });
+
+  it('dims a disabled unit field once, on the host: its input never dims again', () => {
+    const unit = folded(resolve(__dirname, 'unit-field.css'));
+    // `[data-disabled]` (modifiers.css) dims the host; iOS Safari's own
+    // sheet would dim the disabled input a second time.
+    expect(unit).not.toContain('--sys-opacity-disabled');
+    expect(css).not.toContain('--sys-opacity-disabled');
+    expect(rule(unit, '.ui-unit-field__native:disabled').get('opacity')).toBe(
+      '1',
+    );
   });
 
   it('names only its own part: no field, no other element', () => {

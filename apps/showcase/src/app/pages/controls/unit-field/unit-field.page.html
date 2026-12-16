@@ -4,11 +4,11 @@
     it: 30 min, 10,00 €. It matches SwiftUI's
     <code>TextField(_:value:format:)</code>. The unit is not part of the value:
     the field holds <code>10,00</code> and says <code>€</code> after it as a
-    quieter word. With <code>uiValueFieldStyle="bordered"</code> it draws its
-    value's capsule itself, as a compact <code>DatePicker</code> draws the grey
-    capsule round its value in a <code>Form</code> row; plain, the default, it
-    draws the words alone for an owner that draws the surface. A sum that is the
-    whole screen is <code>ui-amount-field</code>, a time of day is
+    quieter word. It draws its value's capsule itself, unasked, as a compact
+    <code>DatePicker</code> draws the grey capsule round its value in a
+    <code>Form</code> row; <code>uiValueFieldStyle="plain"</code> draws the
+    words alone for an owner that draws the surface. A sum that is the whole
+    screen is <code>ui-amount-field</code>, a time of day is
     <code>ui-time-field</code> and a bounded value is <code>ui-slider</code>.
   </ng-container>
 
@@ -18,12 +18,7 @@
     [scMeasures]="anatomyMeasures"
     [scZoom]="3"
   >
-    <ui-unit-field
-      uiValue="30"
-      uiUnit="min"
-      uiLabel="Duration"
-      uiValueFieldStyle="bordered"
-    />
+    <ui-unit-field uiValue="30" uiUnit="min" uiLabel="Duration" />
   </sc-anatomy>
 
   <sc-section scTitle="Best practices">
@@ -51,17 +46,21 @@
         springs back, so nothing sits there looking saved.
       </sc-practice>
       <sc-practice scLead="Let the field draw its capsule.">
-        <code>uiValueFieldStyle="bordered"</code> is the value's capsule: the
-        bordered button's neutral face, the accent's wash while someone types,
-        and the unit at the capsule's ink, so «14 days» reads as one figure. It
-        is one recipe with the time field's, so a start time and a duration on
-        one sheet are one pair, and no caller draws a pill of its own round it.
+        The capsule is the field's own look and its default,
+        <code>uiValueFieldStyle="bordered"</code>: the bordered button's neutral
+        face, the accent's wash while someone types, and the unit at the
+        capsule's ink, so «14 days» reads as one figure. An empty field's prompt
+        stays a step quieter, so it never reads as a typed figure. It is one
+        recipe with the time field's, so a start time and a duration on one
+        sheet are one pair, and no caller draws a pill of its own round it.
       </sc-practice>
-      <sc-practice scLead="Keep plain for an owner that draws the surface.">
-        Plain, the default, draws the words alone. Its owner is a fill that
-        lifts the ground under the unit, which is why a plain field's unit wears
-        the on-fill secondary ink, and it may hand the unit its own ink through
-        <code>--ui-unit-field-unit-ink</code>.
+      <sc-practice
+        scLead="Write plain only for an owner that draws the surface."
+      >
+        <code>uiValueFieldStyle="plain"</code> draws the words alone. Its owner
+        is a fill that lifts the ground under the unit, which is why a plain
+        field's unit wears the on-fill secondary ink, and it may hand the unit
+        its own ink through <code>--ui-unit-field-unit-ink</code>.
       </sc-practice>
       <sc-practice scLead="Ring the capsule, not the box inside it.">
         Focus is drawn on the whole field, so the capsule wears the ring. An
@@ -85,19 +84,10 @@
         scDont="Write the unit into the value."
       >
         <ng-container scDoSample>
-          <ui-unit-field
-            uiValue="10,00"
-            uiUnit="€"
-            uiLabel="Price"
-            uiValueFieldStyle="bordered"
-          />
+          <ui-unit-field uiValue="10,00" uiUnit="€" uiLabel="Price" />
         </ng-container>
         <ng-container scDontSample>
-          <ui-unit-field
-            uiValue="10,00 €"
-            uiLabel="Price"
-            uiValueFieldStyle="bordered"
-          />
+          <ui-unit-field uiValue="10,00 €" uiLabel="Price" />
         </ng-container>
       </sc-do-dont>
     </ui-stack>
@@ -124,7 +114,6 @@
           <ui-unit-field
             uiTrailing
             uiId="sc-unit-field-price"
-            uiValueFieldStyle="bordered"
             uiUnit="€"
             uiPlaceholder="0,00"
             [uiValue]="price()"
@@ -136,7 +125,6 @@
           <ui-unit-field
             uiTrailing
             uiId="sc-unit-field-minutes"
-            uiValueFieldStyle="bordered"
             uiInputMode="numeric"
             uiUnit="min"
             uiPlaceholder="0"
@@ -167,7 +155,6 @@
           <ui-unit-field
             uiTrailing
             uiId="sc-unit-field-snapped"
-            uiValueFieldStyle="bordered"
             uiInputMode="numeric"
             uiUnit="min"
             uiPlaceholder="0"
@@ -184,18 +171,14 @@
 
   <sc-demo scTitle="Empty">
     <ng-container scAbout>
-      An empty field reads its <code>uiPlaceholder</code> in the unit's ink, and
-      is as wide as that figure. With a value it is as wide as its digits and
-      grows while someone types.
+      An empty field reads its <code>uiPlaceholder</code> a step quieter than a
+      value, in the quiet ink of a value pill, so a prompt never passes for a
+      figure someone typed. It is as wide as that figure. With a value it is as
+      wide as its digits and grows while someone types.
     </ng-container>
     <sc-figures>
       <sc-figure scCaption="Empty" scCode='uiPlaceholder="0,00"'>
-        <ui-unit-field
-          uiUnit="€"
-          uiPlaceholder="0,00"
-          uiLabel="Price"
-          uiValueFieldStyle="bordered"
-        />
+        <ui-unit-field uiUnit="€" uiPlaceholder="0,00" uiLabel="Price" />
       </sc-figure>
       <sc-figure scCaption="A figure" scCode='uiValue="10,00"'>
         <ui-unit-field
@@ -203,7 +186,6 @@
           uiPlaceholder="0,00"
           uiValue="10,00"
           uiLabel="Price"
-          uiValueFieldStyle="bordered"
         />
       </sc-figure>
     </sc-figures>
@@ -224,7 +206,6 @@
           uiUnit="€"
           uiPlaceholder="0,00"
           uiLabel="Price"
-          uiValueFieldStyle="bordered"
           [uiValue]="decimal()"
           (uiValueChange)="decimal.set($event)"
         />
@@ -235,7 +216,6 @@
           uiUnit="min"
           uiPlaceholder="0"
           uiLabel="Duration"
-          uiValueFieldStyle="bordered"
           [uiValue]="numeric()"
           (uiValueChange)="numeric.set($event)"
         />
@@ -250,7 +230,6 @@
           uiUnit="weeks"
           uiPlaceholder="1"
           uiLabel="Every"
-          uiValueFieldStyle="bordered"
           [uiMin]="1"
           [uiStep]="1"
           [uiValue]="interval()"
@@ -262,39 +241,41 @@
 
   <sc-demo scTitle="Styles and states">
     <ng-container scAbout>
-      <code>bordered</code> is the capsule: the bordered button's neutral face,
-      washed in the accent while the field holds the focus or is pressed, the
-      value and the unit at the capsule's ink. <code>plain</code> draws the
-      words alone, the unit a role quieter, for an owner that draws the surface.
-      <code>uiDisabled</code> dims the field, takes the input out of reach and
-      shows no wash.
+      <code>bordered</code>, the default, is the capsule: the bordered button's
+      neutral face, washed in the accent while the field holds the focus or is
+      pressed, the value and the unit at the capsule's ink.
+      <code>plain</code> draws the words alone, the unit a role quieter, on the
+      surface its owner draws: here a fill under the primary ink that takes the
+      ring over. <code>uiDisabled</code> dims the field once, takes the input
+      out of reach and shows no wash.
     </ng-container>
     <sc-figures>
-      <sc-figure scCaption="Bordered" scCode='uiValueFieldStyle="bordered"'>
+      <sc-figure scCaption="Bordered, the default" scCode="no style written">
         <ui-unit-field
           uiInputMode="numeric"
           uiUnit="days"
           uiLabel="Up to how many days past due"
-          uiValueFieldStyle="bordered"
           [uiValue]="bordered()"
           (uiValueChange)="bordered.set($event)"
         />
       </sc-figure>
       <sc-figure scCaption="Plain" scCode='uiValueFieldStyle="plain"'>
-        <ui-unit-field
-          uiInputMode="numeric"
-          uiUnit="days"
-          uiLabel="Up to how many days past due"
-          [uiValue]="plain()"
-          (uiValueChange)="plain.set($event)"
-        />
+        <span class="unit-field__owner">
+          <ui-unit-field
+            uiValueFieldStyle="plain"
+            uiInputMode="numeric"
+            uiUnit="days"
+            uiLabel="Up to how many days past due"
+            [uiValue]="plain()"
+            (uiValueChange)="plain.set($event)"
+          />
+        </span>
       </sc-figure>
       <sc-figure scCaption="Disabled" scCode="uiDisabled">
         <ui-unit-field
           uiInputMode="numeric"
           uiUnit="days"
           uiLabel="Up to how many days past due"
-          uiValueFieldStyle="bordered"
           uiValue="7"
           uiDisabled
         />

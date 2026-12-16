@@ -4355,9 +4355,9 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         apiKind: 'INPUT',
         valueType: 'UiValueFieldStyle',
         values: '',
-        default: "'plain'",
+        default: "'bordered'",
         required: false,
-        doc: "What it draws round the value: `plain`, the face alone (an owner draws the surface); `bordered`, the value's capsule (≙ a compact `DatePicker`'s).",
+        doc: "What it draws round the value: `bordered`, the default, the value's capsule (≙ a compact `DatePicker`'s); `plain`, the face alone, for an owner that draws the surface.",
       },
       {
         name: 'uiDisabled',
@@ -4404,7 +4404,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         name: 'data-value-field-style',
         values: 'UiValueFieldStyle',
         inputs: ['uiValueFieldStyle'],
-        doc: 'What it draws round the value: `plain`, the face alone; `bordered`, the capsule (`uiValueFieldStyle`).',
+        doc: 'What it draws round the value: `bordered`, the capsule (the default); `plain`, the face alone (`uiValueFieldStyle`).',
       },
       {
         name: 'data-disabled',
@@ -4543,9 +4543,9 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         apiKind: 'INPUT',
         valueType: 'UiValueFieldStyle',
         values: '',
-        default: "'plain'",
+        default: "'bordered'",
         required: false,
-        doc: "What it draws round the value: `plain`, the words alone (an owner draws the surface); `bordered`, the value's capsule (≙ a compact `DatePicker`'s).",
+        doc: "What it draws round the value: `bordered`, the default, the value's capsule (≙ a compact `DatePicker`'s); `plain`, the words alone, for an owner that draws the surface.",
       },
       {
         name: 'uiDisabled',
@@ -4607,7 +4607,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         name: 'data-value-field-style',
         values: 'UiValueFieldStyle',
         inputs: ['uiValueFieldStyle'],
-        doc: 'What it draws round the value: `plain`, the words alone; `bordered`, the capsule (`uiValueFieldStyle`).',
+        doc: 'What it draws round the value: `bordered`, the capsule (the default); `plain`, the words alone (`uiValueFieldStyle`).',
       },
       {
         name: 'data-disabled',

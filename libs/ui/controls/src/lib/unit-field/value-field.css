@@ -12,9 +12,10 @@
      that drifted apart (the visit editor's, the rhythm page's, the team's
      offerings) and the showcase's two.
 
-     `plain` (the default) draws the words alone, for an owner that draws
-     its own surface. `bordered` is the capsule; inside it the unit field
-     takes its unit to the capsule's ink (unit-field.css). */
+     `bordered`, the default, is the capsule: a field draws it unasked;
+     inside it the unit field takes its unit to the capsule's ink and keeps
+     its prompt the quiet on-fill word (unit-field.css). `plain` draws the
+     words alone, the opt-out for an owner that draws its own surface. */
   .ui-value-field[data-value-field-style='bordered'] {
     /* The face of the bordered button's NEUTRAL tint, the one the date pill
        wears beside these fields (≙ `.buttonStyle(.bordered)` with

@@ -206,6 +206,19 @@ describe('creativo/feature-sheet-scope', () => {
     ).toEqual(['ui-sheet-header', '[data-toolbar-visibility]']);
   });
 
+  it("names the value fields' capsule (A.3): a feature never keys on the look they draw", async () => {
+    expect(featureReach(".x [data-value-field-style='bordered']")).toEqual([
+      '[data-value-field-style]',
+    ]);
+    const found = await reports(
+      FEATURE,
+      `.bag__price[data-value-field-style='bordered'] { background: none; }`,
+    );
+    expect(found.map(({ rule }) => rule)).toEqual([
+      'creativo/feature-sheet-scope',
+    ]);
+  });
+
   it('leaves `data-active` to the features that stamp it on their own markup', () => {
     // A list row stamps it (`uiActive`), and so do a feature's own map pins
     // (the landing's locations map): a shared name, like `data-selected`.

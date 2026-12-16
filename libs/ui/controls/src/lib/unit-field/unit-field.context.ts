@@ -7,10 +7,11 @@ import type {
 /*
  * THE VALUE FIELDS' CONTEXT TABLE (docs/designs/contextual-styling.md
  * § 5.4): the rung an unset `uiControlSize` takes on `ui-unit-field` and
- * `ui-time-field`, the two fields that are a row's trailing value. Plain,
- * both paint no surface and keep the small rung's box at either size, so
- * the rung is what they say to the surface around them; their capsule
- * (`bordered`, `value-field.css`) is the rung's height. Total over
+ * `ui-time-field`, the two fields that are a row's trailing value. Their
+ * capsule (`bordered`, the default, `value-field.css`) is the rung's
+ * height; plain, both paint no surface and keep the small rung's box at
+ * either size, so the rung is what they say to the surface their owner
+ * draws round them. Total over
  * `UiContext`, so a context the environment
  * gains does not compile until the fields have decided. Every entry is
  * what the product writes or draws there today: in a row the small rung
@@ -26,12 +27,13 @@ export type UiValueFieldSize = 'small' | 'regular';
 
 /**
  * What a value field draws round its value (`uiValueFieldStyle`, one recipe
- * for both fields: `value-field.css`). `plain` is the words alone, for an
- * owner that draws its own surface; `bordered` is the capsule a compact
- * `DatePicker` draws round its value in a `Form` row (the bordered
- * button's neutral face), with its open wash while the field is edited.
- * No context picks it: SwiftUI draws the compact capsule wherever the
- * picker stands.
+ * for both fields: `value-field.css`). `bordered`, THE DEFAULT, is the
+ * capsule a compact `DatePicker` draws round its value in a `Form` row
+ * (the bordered button's neutral face), with its open wash while the field
+ * is edited: the capsule is the control's own look, so a field draws it
+ * unasked. No context picks it: SwiftUI draws the compact capsule wherever
+ * the picker stands. `plain` is the words alone, the opt-out for an owner
+ * that draws its own surface round the field.
  */
 export type UiValueFieldStyle = 'plain' | 'bordered';
 
