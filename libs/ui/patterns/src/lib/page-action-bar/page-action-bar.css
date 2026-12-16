@@ -6,12 +6,6 @@
      or hairline, but the bar carries the Apple-light bottom scrim below —
      content dissolves as it scrolls under the controls. */
   .ui-page-action-bar {
-    /* The colour the scrim ramps FROM — whatever surface the bar floats over.
-       Defaults to the page background, which is right for a page. A bar
-       anchored over a sheet must be told the sheet's surface, or the ramp
-       fades to the wrong colour and reads as a smudge instead of as content
-       dissolving. */
-    --ui-action-bar-scrim: var(--sys-color-background);
     position: sticky;
     inset-block-end: 0;
     /* Sticky alone does NOT floor the bar. `inset-block-end: 0` only ever
@@ -69,6 +63,17 @@
   }
 
   .ui-page-action-bar::before {
+    /* The colour the scrim ramps FROM — whatever surface the bar floats
+       over: `--ui-action-bar-scrim`, inherited, so the element that paints
+       the ground says it (a sheet's surface), or the caller sets it on the
+       bar. The page background where nothing does, which is right for a
+       page. Read here, never declared on the bar, so a value set on an
+       ancestor reaches it. Over a sheet the wrong colour reads as a smudge
+       instead of as content dissolving. */
+    --ui-page-action-bar-fade: var(
+      --ui-action-bar-scrim,
+      var(--sys-color-background)
+    );
     content: '';
     position: absolute;
     inset-inline: 0;
@@ -76,18 +81,18 @@
     block-size: calc(100% + 3rem);
     /* THE house chrome fade — quintic smootherstep alpha (6t⁵−15t⁴+10t³
        sampled every 12.5%; owner ruling 2026-07-27). IDENTICAL ramp to
-       the sheet chrome fade and ui-sheet-action-bar, keyed to the PAGE
-       background (this bar's own surface). */
+       the sheet chrome fade and ui-sheet-action-bar, keyed to the ground
+       the bar floats over (above). */
     background: linear-gradient(
       to top,
-      var(--ui-action-bar-scrim) 0%,
-      color-mix(in srgb, var(--ui-action-bar-scrim) 98%, transparent) 12.5%,
-      color-mix(in srgb, var(--ui-action-bar-scrim) 90%, transparent) 25%,
-      color-mix(in srgb, var(--ui-action-bar-scrim) 73%, transparent) 37.5%,
-      color-mix(in srgb, var(--ui-action-bar-scrim) 50%, transparent) 50%,
-      color-mix(in srgb, var(--ui-action-bar-scrim) 27%, transparent) 62.5%,
-      color-mix(in srgb, var(--ui-action-bar-scrim) 10%, transparent) 75%,
-      color-mix(in srgb, var(--ui-action-bar-scrim) 2%, transparent) 87.5%,
+      var(--ui-page-action-bar-fade) 0%,
+      color-mix(in srgb, var(--ui-page-action-bar-fade) 98%, transparent) 12.5%,
+      color-mix(in srgb, var(--ui-page-action-bar-fade) 90%, transparent) 25%,
+      color-mix(in srgb, var(--ui-page-action-bar-fade) 73%, transparent) 37.5%,
+      color-mix(in srgb, var(--ui-page-action-bar-fade) 50%, transparent) 50%,
+      color-mix(in srgb, var(--ui-page-action-bar-fade) 27%, transparent) 62.5%,
+      color-mix(in srgb, var(--ui-page-action-bar-fade) 10%, transparent) 75%,
+      color-mix(in srgb, var(--ui-page-action-bar-fade) 2%, transparent) 87.5%,
       transparent 100%
     );
     pointer-events: none;

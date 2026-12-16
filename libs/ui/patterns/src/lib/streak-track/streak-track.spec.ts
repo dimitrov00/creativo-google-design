@@ -39,6 +39,7 @@ const RUN: readonly UiStreakPeriod[] = [
       [uiCount]="24"
       [uiCountUnit]="unit()"
       [uiCountWord]="word()"
+      [uiCountHidden]="countHidden()"
       uiCountLabel="в ритъм"
       uiLabel="24 посещения в ритъм, следващото до 26 октомври"
       uiProtectedIcon="loyalty.freeze"
@@ -54,6 +55,7 @@ class Host {
   readonly size = signal<UiStreakTrackControlSize>('regular');
   readonly unit = signal<string | null>('посещения');
   readonly word = signal<string | null>(null);
+  readonly countHidden = signal(false);
 }
 
 function render(setup?: (host: Host) => void) {
@@ -174,6 +176,27 @@ describe('UiStreakTrack', () => {
     expect(
       track.querySelector('[role="img"]')?.getAttribute('aria-label'),
     ).toBe('24 посещения в ритъм, следващото до 26 октомври');
+  });
+
+  it('leaves the count out when the caller prints it beside the track (≙ a Gauge without its currentValueLabel) — the drawing keeps its sentence', () => {
+    for (const size of ['regular', 'small'] as const) {
+      TestBed.resetTestingModule();
+      const { track, periods } = render((h) => {
+        h.size.set(size);
+        h.countHidden.set(true);
+      });
+      expect([size, track.querySelector('ui-metric')]).toEqual([size, null]);
+      expect(track.hasAttribute('data-count-hidden')).toBe(true);
+      const figure = track.querySelector('[role="img"]') as HTMLElement;
+      expect(figure.getAttribute('aria-label')).toBe(
+        '24 посещения в ритъм, следващото до 26 октомври',
+      );
+      expect(periods()).toHaveLength(RUN.length);
+    }
+    TestBed.resetTestingModule();
+    const { track } = render();
+    expect(track.hasAttribute('data-count-hidden')).toBe(false);
+    expect(track.querySelector('ui-metric')).not.toBeNull();
   });
 
   it('marks every period by its kind, captions each at the regular size, and the open one with its date', () => {

@@ -1,0 +1,52 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { Component } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { UiEmptyState } from './empty-state';
+
+@Component({
+  imports: [UiEmptyState],
+  template: `
+    <ui-empty-state uiTitle="Nothing open right now.">
+      <p>New roles post here the moment a chair opens up.</p>
+      <button uiActions type="button">Ask on Instagram</button>
+    </ui-empty-state>
+  `,
+})
+class Host {}
+
+describe('UiEmptyState', () => {
+  it('sets the title, then the copy, then the action, in that order', async () => {
+    await TestBed.configureTestingModule({
+      imports: [Host],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+    const host = (fixture.nativeElement as HTMLElement).querySelector(
+      '.ui-empty-state',
+    );
+    if (host === null) throw new Error('no ui-empty-state');
+
+    const children = Array.from(host.children).map((child) => child.tagName);
+    expect(children).toEqual(['P', 'P', 'BUTTON']);
+    expect(host.firstElementChild?.classList).toContain(
+      'ui-empty-state__title',
+    );
+  });
+});
+
+/*
+ * THE ACTION HUGS, read from the stylesheet (jsdom lays nothing out): the
+ * column stretches the copy, never the action (≙ ContentUnavailableView).
+ */
+describe('empty-state.css', () => {
+  const css = readFileSync(resolve(__dirname, 'empty-state.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ');
+
+  it('sizes the action to its label, a compact step under the copy, at zero specificity', () => {
+    expect(css).toContain(
+      '.ui-empty-state > :where([uiActions]) { align-self: flex-start; margin-block-start: var(--sys-space-compact); }',
+    );
+  });
+});

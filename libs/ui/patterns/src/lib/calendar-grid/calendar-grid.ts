@@ -23,6 +23,16 @@ import {
 export type UiCalendarGridSize = 'regular' | 'large';
 
 /**
+ * What a day cell holds. `square` is the date alone, in a square cell.
+ * `tall` is a month whose days carry a mark under the date (a face, a dot),
+ * as in iOS Calendar's month view: every cell is the same tall box, the
+ * date at its top and room beneath it whether or not the day has a mark,
+ * so the rows keep one rhythm. The date draws at the regular control size
+ * there, leaving the room to the mark.
+ */
+export type UiCalendarDayLayout = 'square' | 'tall';
+
+/**
  * A step the keyboard asked for that the days on screen cannot answer: an
  * arrow past the first or the last of them, or a page key. The grid knows
  * cells, not dates, so it does not guess what lies beyond — it says what was
@@ -99,6 +109,10 @@ const COLUMNS = 7;
  * input through forty-two badges. A `ui-date-badge` used outside a grid keeps
  * its own standing size, so nothing depends on being inside one.
  *
+ * `uiDayLayout="tall"` is a month whose days carry a mark under the date
+ * (≙ iOS Calendar's month view): every cell the same tall box, the date
+ * at its top, room beneath it.
+ *
  * The weekday header row is projected rather than generated because the
  * labels are localized and Monday-first is a product decision, not a layout
  * one — generating them would mean taking a locale, which is exactly the date
@@ -125,12 +139,15 @@ const COLUMNS = 7;
   host: {
     class: 'ui-calendar-grid',
     '[attr.data-size]': 'uiSize()',
+    '[attr.data-day-layout]': "uiDayLayout() === 'tall' ? 'tall' : null",
     '(keydown)': 'onKeydown($event)',
     '(focusin)': 'onFocusIn($event)',
   },
 })
 export class UiCalendarGrid {
   readonly uiSize = input<UiCalendarGridSize>('regular');
+  /** `tall`: the days carry a mark under the date (a face, a dot). */
+  readonly uiDayLayout = input<UiCalendarDayLayout>('square');
 
   /**
    * A key asked for a day that is not on screen — past either end of the

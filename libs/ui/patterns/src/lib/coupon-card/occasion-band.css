@@ -11,8 +11,16 @@
      The hooks, each read with its default AT THE USE SITE, never declared
      on the host, so an ancestor may set them:
 
-     --ui-occasion-band-height    the band's block size    6rem
-     --ui-occasion-band-surface   the band's fill          var(--sys-color-accent)
+     --ui-occasion-band-height       the band's block size     6rem
+     --ui-occasion-band-surface      the band's fill           var(--sys-color-accent)
+     --ui-occasion-band-foot-radius  its bottom corners        the prominent radius
+     --ui-occasion-band-shadow       its lift                  var(--sys-elevation-raised)
+     --ui-occasion-band-mask         a mask on its box         none
+
+     A ticket holding the band sets the last three on itself: it squares
+     the band's foot, takes its lift (the ticket's shadow is the one
+     shadow) and cuts its notches into the band's foot, where the seam
+     runs. The mask is `none` alone: any mask clips the band's own shadow.
 
      ⚠ Inside a ticket the TICKET places its tear at the band's height,
      and a custom property set on the band is invisible to its parent: the
@@ -24,12 +32,26 @@
     box-sizing: border-box;
     block-size: var(--ui-occasion-band-height, 6rem);
     padding: var(--sys-space-regular);
+    /* Its height is its own: it never shrinks in a flex parent. */
+    flex: none;
     /* STANDALONE: a card of its own, the ticket's corner and the card's
-       lift. The ticket squares its foot (coupon-card.css). */
+       lift. A ticket squares its foot, takes the lift and cuts its notches
+       through the three hooks above (coupon-card.css). */
     border-radius: var(--control-radius-prominent);
+    border-end-start-radius: var(
+      --ui-occasion-band-foot-radius,
+      var(--control-radius-prominent)
+    );
+    border-end-end-radius: var(
+      --ui-occasion-band-foot-radius,
+      var(--control-radius-prominent)
+    );
     corner-shape: var(--sys-corner-shape);
     background: var(--ui-occasion-band-surface, var(--sys-color-accent));
-    box-shadow: var(--sys-elevation-raised);
+    box-shadow: var(--ui-occasion-band-shadow, var(--sys-elevation-raised));
+    mask-image: var(--ui-occasion-band-mask, none);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
     /* The flecks end at the band's edge, and the map is answered by the
        band's own width, wherever it is mounted. */
     overflow: clip;

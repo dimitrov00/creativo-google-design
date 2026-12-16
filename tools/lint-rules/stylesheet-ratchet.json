@@ -95,12 +95,6 @@
       ":where(.ui-button[data-button-style='bordered'], .ui-chip, .ui-text-field, .ui-segmented-control__track, .ui-search-field .ui-search-field__frame)",
       ".ui-divider"
     ],
-    "libs/ui/patterns/src/lib/coupon-card/coupon-card.css": [
-      ".ui-coupon-card > .ui-occasion-band"
-    ],
-    "libs/ui/patterns/src/lib/gauge/gauge.css": [
-      ".ui-gauge__current > .ui-icon"
-    ],
     "libs/ui/patterns/src/lib/list-group/list-group.css": [
       ".ui-list-group > :not(.ui-list-row)",
       ".ui-list-group:has(.ui-list-row:focus-visible)",
@@ -119,32 +113,6 @@
       ".ui-list-row[data-trailing-prominence='primary'] > [uitrailing]:not(.ui-button):not([data-foreground-style])",
       ".ui-list-row[data-trailing-wraps] > [uitrailing] > :not(.ui-icon)",
       ".ui-list-row[data-trailing-wraps] > [uitrailing] > .ui-icon"
-    ],
-    "libs/ui/patterns/src/lib/medal/medal.css": [
-      ":where(:is(.ui-scroll-row, .ui-grid, [data-medal-row]):has(.ui-medal__marker:not(:empty)))",
-      ":where(.ui-card[data-tone='elevated'], .ui-sheet-headline[data-media-stage])",
-      ":is(.ui-scroll-row, .ui-grid) > .ui-medal[data-tile]",
-      ":is(.ui-scroll-row, .ui-grid) > * > .ui-medal[data-tile]",
-      ":is(.ui-scroll-row, .ui-grid) > :has(> .ui-medal[data-tile])",
-      ".ui-scroll-row:has(> .ui-medal[data-tile], > * > .ui-medal[data-tile])",
-      ".ui-scroll-row[data-relative]:has(> .ui-medal[data-tile], > * > .ui-medal[data-tile])",
-      ".ui-scroll-row[data-relative]:has(> .ui-medal[data-tile], > * > .ui-medal[data-tile]) > *"
-    ],
-    "libs/ui/patterns/src/lib/menu/menu.css": [
-      ".ui-menu__item:not(.ui-list-row, .ui-coupon-card)",
-      ".ui-menu__item[data-role='destructive'] .ui-list-row__label",
-      ".ui-menu__item:not(.ui-list-row)[data-role='destructive']",
-      ".ui-menu__item:not(.ui-list-row, .ui-coupon-card, [role='option'], [disabled], [aria-disabled='true']):hover",
-      ".ui-menu__item[role='option']:not(.ui-list-row)[aria-selected='true']",
-      ".ui-menu__surface[data-control-size='small'] .ui-menu__item:not(.ui-list-row, .ui-coupon-card)",
-      ".ui-menu__item:not(.ui-list-row, .ui-coupon-card, [disabled], [aria-disabled='true']):active",
-      ".ui-menu__item:not(.ui-coupon-card):focus-visible"
-    ],
-    "libs/ui/patterns/src/lib/pass-card/pass-card.css": [
-      ".ui-pass-card__mark > .ui-logo"
-    ],
-    "libs/ui/patterns/src/lib/reward-moment/reward-moment.css": [
-      ".ui-reward-moment__burst > .ui-confetti"
     ],
     "libs/ui/patterns/src/lib/section-header/section-header.css": [
       ":where(:has(> .ui-section-header[data-header-prominence='standard'][data-pinned]))"

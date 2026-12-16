@@ -82,7 +82,7 @@ export type UiPageActionBarAnchor = 'page' | 'pane';
  * ### Where its content stands
  * The bar gives its controls `floatingBar` (stamped as `data-ui-provides`)
  * and, from the same signal, the frosted `--ui-control-backdrop` its
- * translucent controls read (modifiers.css, «Floating chrome»): content
+ * translucent controls read (floating-chrome/control-backdrop.ts): content
  * scrolls under it. What is behind them is inherited: the bar is chromeless.
  *
  * Chrome: NONE — no material, no fill, no hairline (the sheet-action-bar's
@@ -113,6 +113,17 @@ export type UiPageActionBarAnchor = 'page' | 'pane';
  * </ui-page-action-bar>
  * ```
  *
+ * ### The ground its fade rises from
+ * Content dissolves into the ground the bar floats over: the page
+ * background unless something says otherwise (≙ SwiftUI's scroll edge
+ * effect, which blends into whatever is behind the bar). The knob is
+ * inherited and the bar never declares it, so the element that paints the
+ * ground says it on itself (a sheet's surface), or a caller sets it on the
+ * bar for a pane that stands on another surface.
+ *
+ * @uiCssVar --ui-action-bar-scrim The colour the bar's fade rises from:
+ *   the ground it floats over. Inherited; the page background where nothing
+ *   sets it, a sheet's surface where the sheet says so.
  * @uiPurpose The bottom action row of a full-height page, pinned in the
  *   thumb zone with the primary action at the trailing edge.
  * @uiSwiftUI `.safeAreaInset(edge: .bottom)` on a page, or a

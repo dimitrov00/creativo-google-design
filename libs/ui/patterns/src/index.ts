@@ -22,6 +22,7 @@ export * from './lib/marked-text/marked-text';
 export * from './lib/medal/medal';
 export * from './lib/menu/menu';
 export * from './lib/menu/menu.context';
+export * from './lib/menu/popover-surface';
 export * from './lib/metric/metric';
 export * from './lib/form/form';
 export * from './lib/notice/notice';

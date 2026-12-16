@@ -10,6 +10,7 @@ import {
   signal,
 } from '@angular/core';
 import {
+  injectUiEnvironment,
   provideUiEnvironment,
   uiEnvironment,
   type UiEnvironmentSource,
@@ -76,6 +77,11 @@ let nextTitleId = 0;
  * and `uiLabel` names it («Закачена бележка»); with one, the title names
  * it (`aria-labelledby`, the title's own id or one the notice gives it).
  *
+ * It stamps where it stands (`data-ui-context`), so a place may step its
+ * neutral fill one level up from its own ground, as SwiftUI steps a
+ * GroupBox nested in a GroupBox to the next background level (a card's,
+ * libs/ui/tokens/theme-contexts.css). A tone's wash stays the tone's.
+ *
  * It never dismisses itself, never floats and never holds a disabled
  * action: a notice with nothing left for the viewer to do shows its facts
  * alone. It does not animate itself either — a consumer inserting one
@@ -87,6 +93,9 @@ let nextTitleId = 0;
  * @uiAliases banner, callout, inline alert, info box, error message, retry
  * @uiNotThis A receipt that leaves by itself is `ui-toast`; a question that
  *   blocks the screen until it is answered is `ui-alert`.
+ * @uiCssVar --ui-notice-fill The neutral notice's fill, the ground its words
+ *   are measured against. Inherited; the segment grey where unset. A tone's
+ *   wash ignores it.
  */
 @Component({
   selector: 'ui-notice',
@@ -110,6 +119,7 @@ let nextTitleId = 0;
   providers: [provideUiEnvironment(UiNotice)],
   host: {
     class: 'ui-notice',
+    '[attr.data-ui-context]': 'standsIn().context',
     '[attr.data-tone]': 'uiTone()',
     '[attr.role]': 'role()',
     '[attr.aria-labelledby]': 'titleId()',
@@ -131,6 +141,10 @@ export class UiNotice implements UiEnvironmentSource {
 
   private readonly host =
     inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
+  /** Where the notice stands (stamped as `data-ui-context`): a place may
+   *  step its neutral fill (`--ui-notice-fill`) from there. */
+  protected readonly standsIn = injectUiEnvironment();
 
   /** The projected title's id, once it is there; the title then names the notice. */
   protected readonly titleId = signal<string | null>(null);

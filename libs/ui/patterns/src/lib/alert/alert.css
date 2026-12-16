@@ -4,6 +4,14 @@
    Unlayered, as the toast's sheet is, so the near-solid fill below beats the
    modifier's generic material rule by specificity alone. */
 
+/* THE HOST IS NO BOX (≙ SwiftUI's `.alert` is a modifier and takes no
+   layout). Unasked it holds nothing; asked, its dialog sits in the top
+   layer, fixed and out of flow. So it is never an item of the stack it is
+   written in, and never adds that stack's gap. */
+.ui-alert {
+  display: contents;
+}
+
 /* THE DIALOG IS THE VIEWPORT. The UA's dialog box — a fitted, bordered,
    padded block centred by auto margins — is overruled to a full-viewport
    grid, so the card sits at the centre and any press outside it lands on

@@ -14,14 +14,16 @@
     font: var(--sys-font-headline);
   }
 
-  /* The action steps away from the copy it answers — and takes NO position
-     of its own. Both call sites stretched their CTA to the column's width
-     (they sat in a `ui-stack`, which stretches), and an extraction that
-     quietly starts hugging is a design change smuggled inside a refactor.
-     Whether these buttons should hug is a real question; it is just not this
-     commit's question. `:where` keeps the rule at zero specificity so a
-     projected button's own rules always win. */
+  /* The action steps away from the copy it answers, and HUGS its label on
+     the copy's leading edge (≙ ContentUnavailableView's actions; a
+     `.bordered` Button sizes to its label unless it is given
+     `.frame(maxWidth: .infinity)`). The owner's ruling, 2026-07-23: a
+     button sizes to its label; full width is a consumer's explicit
+     `uiFrame`. The column stretches the copy, never the action. `:where`
+     keeps the rule at zero specificity so a projected button's own rules
+     (its frame included) always win. */
   .ui-empty-state > :where([uiActions]) {
+    align-self: flex-start;
     margin-block-start: var(--sys-space-compact);
   }
 }

@@ -131,16 +131,16 @@
   }
 
   /* THE MARK — the shop's wordmark, 20 tall, in the field's ink: a mark
-     on the solid accent. The logo draws in `currentColor`. */
+     on the solid accent. The logo draws in `currentColor`, and its height
+     is the logo's inherited knob, set on the slot (≙ the pass view's
+     `.frame(height: 20)` on its one logo image). */
   .ui-pass-card__mark {
+    --ui-logo-size: calc(var(--sys-space-unit) * 5);
+
     display: inline-flex;
     align-items: center;
     min-inline-size: 0;
     color: var(--ui-pass-card-ink, var(--sys-color-on-accent));
-  }
-
-  .ui-pass-card__mark > .ui-logo {
-    --ui-logo-size: calc(var(--sys-space-unit) * 5);
   }
 
   /* THE PLATE — one, the consumer's white capsule. It may lie over the

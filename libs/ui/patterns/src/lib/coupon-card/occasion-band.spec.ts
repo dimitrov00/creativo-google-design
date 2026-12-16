@@ -320,16 +320,41 @@ describe('the band’s stylesheet', () => {
     );
   });
 
-  it('stands alone as a card: fully rounded, lifted', () => {
+  it('stands alone as a card: fully rounded, lifted, unmasked — the defaults of the hooks a ticket sets', () => {
     const band = rule('.ui-occasion-band');
     expect(band).toContain('border-radius: var(--control-radius-prominent)');
-    expect(band).toContain('box-shadow: var(--sys-elevation-raised)');
+    for (const corner of ['end-start', 'end-end']) {
+      expect(band).toContain(
+        `border-${corner}-radius: var(--ui-occasion-band-foot-radius, var(--control-radius-prominent))`,
+      );
+    }
+    expect(band).toContain(
+      'box-shadow: var(--ui-occasion-band-shadow, var(--sys-elevation-raised))',
+    );
+    // Any mask clips the band's own shadow: none, alone.
+    expect(band).toContain('mask-image: var(--ui-occasion-band-mask, none)');
+    // Its height is its own in a flex parent.
+    expect(band).toContain('flex: none');
   });
 
-  it('declares neither hook on the host: each is read with its default, so an ancestor may set it', () => {
+  it('declares no hook on the host: each is read with its default, so an ancestor may set it', () => {
     for (const one of rules) {
-      expect(one.body).not.toMatch(/(?<![\w(-])--ui-occasion-band-height\s*:/);
-      expect(one.body).not.toMatch(/(?<![\w(-])--ui-occasion-band-surface\s*:/);
+      for (const hook of [
+        'height',
+        'surface',
+        'foot-radius',
+        'shadow',
+        'mask',
+      ]) {
+        // eslint-disable-next-line security/detect-non-literal-regexp -- a hook name from this spec, over the band's own stylesheet.
+        const declares = new RegExp(
+          `(?<![\\w(-])--ui-occasion-band-${hook}\\s*:`,
+        );
+        expect([one.selector, declares.test(one.body)]).toEqual([
+          one.selector,
+          false,
+        ]);
+      }
     }
   });
 
