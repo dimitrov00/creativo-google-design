@@ -1205,6 +1205,15 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: "Which edge of the picker the menu lines up with. Unset, where it stands decides: `trailing` as a row's value, else `leading`.",
       },
       {
+        name: 'uiTestId',
+        apiKind: 'INPUT',
+        valueType: 'string | null',
+        values: '',
+        default: 'null',
+        required: false,
+        doc: "The test hook of the trigger the picker draws as a row's value: the trigger takes it as its `data-testid`, its value `<id>-value`. Unused where the trigger is the consumer's, which carries its own.",
+      },
+      {
         name: 'uiPresented',
         apiKind: 'MODEL',
         valueType: 'boolean',
@@ -1242,7 +1251,14 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
     ],
-    cssVars: [],
+    cssVars: [
+      {
+        name: '--ui-list-row-accessory-padding',
+        cssVarAccess: 'SET',
+        value: '0px',
+        doc: '',
+      },
+    ],
     hostAttrs: [
       {
         name: 'data-ui-context',
@@ -6643,6 +6659,110 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     ],
   },
   {
+    name: 'ui-disclosure-group',
+    names: ['ui-disclosure-group'],
+    selector: 'ui-disclosure-group',
+    library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
+    className: 'UiDisclosureGroup',
+    file: 'libs/ui/patterns/src/lib/disclosure-group/disclosure-group.ts',
+    purpose:
+      'Shows or hides the content under a label row, with a chevron that turns as it opens.',
+    swiftUI: '`DisclosureGroup(_:isExpanded:content:)`',
+    aliases: [
+      'accordion',
+      'collapsible',
+      'expander',
+      'expandable row',
+      'fold',
+      'details',
+      'show more',
+    ],
+    notThis:
+      'A row that opens a page of its own is a router-link `ui-list-row` (it draws the push chevron); one that opens a sheet is a `button uiListRow`.',
+    partOf: null,
+    api: [
+      {
+        name: 'uiLabel',
+        apiKind: 'INPUT',
+        valueType: 'string',
+        values: '',
+        default: null,
+        required: true,
+        doc: "What is folded away: the label row's words.",
+      },
+      {
+        name: 'uiExpanded',
+        apiKind: 'MODEL',
+        valueType: 'boolean',
+        values: '',
+        default: 'false',
+        required: false,
+        doc: '≙ `isExpanded:` — whether the content shows. Two-way: the group toggles it on a press, and a caller may open or shut it.',
+      },
+      {
+        name: 'uiDisabled',
+        apiKind: 'INPUT',
+        valueType: 'boolean',
+        values: '',
+        default: 'false',
+        required: false,
+        doc: '≙ `.disabled(true)` on the group: the row takes no press and dims.',
+      },
+      {
+        name: 'uiTestId',
+        apiKind: 'INPUT',
+        valueType: 'string | null',
+        values: '',
+        default: 'null',
+        required: false,
+        doc: 'The test hook: the label row takes it as its `data-testid`, the content `<id>-content`.',
+      },
+    ],
+    slots: [
+      {
+        select: '[uiLeading]',
+        doc: "A glyph before the label, in the label row's leading slot.",
+      },
+      {
+        select: '[uiTrailing]',
+        doc: "The value the folded content comes to («2 приложени», «Няма»), before the chevron; it gives way as a value row's does.",
+      },
+      {
+        select: '',
+        doc: "What unfolds under the label, inset as a row's words are.",
+      },
+    ],
+    cssVars: [
+      {
+        name: '--ui-list-row-start-radius',
+        cssVarAccess: 'SET',
+        value: 'var(--control-radius-subtle)',
+        doc: "The segment's top corners in a list, which the run writes on its first cell (`ui-list-group`); the subtle rung when unset. Set it only on a group whose segment goes on above it.",
+      },
+    ],
+    hostAttrs: [
+      {
+        name: 'data-ui-context',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-group-background',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-expanded',
+        values: '',
+        inputs: ['uiExpanded'],
+        doc: '',
+      },
+    ],
+  },
+  {
     name: 'ui-empty-state',
     names: ['ui-empty-state'],
     selector: 'ui-empty-state',
@@ -9975,6 +10095,25 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
     ],
+  },
+  {
+    name: 'uiSectionFooter',
+    names: ['uiSectionFooter'],
+    selector: '[uiSectionFooter]',
+    library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
+    className: 'UiSectionFooter',
+    file: 'libs/ui/patterns/src/lib/list-group/list-group.ts',
+    purpose:
+      "The footnote under a group of rows: what the section does or what follows from it, in the secondary ink, inset to the rows' content.",
+    swiftUI: '',
+    aliases: [],
+    notThis: '',
+    partOf: 'ui-list-group',
+    api: [],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [],
   },
   {
     name: 'uiSwipeAction',

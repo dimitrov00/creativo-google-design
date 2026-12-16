@@ -11,6 +11,7 @@ export * from './lib/coupon-card/occasion-band';
 export * from './lib/date-badge/date-badge';
 export * from './lib/date-tile/date-tile';
 export * from './lib/detent-sheet/detent-sheet';
+export * from './lib/disclosure-group/disclosure-group';
 export * from './lib/gauge/gauge';
 export * from './lib/list-group/list-group';
 export * from './lib/list-row/list-row';

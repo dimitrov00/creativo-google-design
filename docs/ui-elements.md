@@ -17,6 +17,7 @@ styles a native control or builds its own; a new element is added to
 | absolute                | `uiOverlay`                                                        |
 | accessibility           | `uiVisuallyHidden`                                                 |
 | accessible name         | `ui-label`                                                         |
+| accordion               | `ui-disclosure-group`                                              |
 | achievement             | `ui-medal`                                                         |
 | action                  | `uiButton`                                                         |
 | action bar              | `ui-page-action-bar`, `ui-sheet-action-bar`, `ui-toolbar`          |
@@ -98,6 +99,7 @@ styles a native control or builds its own; a new element is added to
 | clip                    | `uiRadius`                                                         |
 | clock                   | `ui-time-field`                                                    |
 | code input              | `ui-code-field`                                                    |
+| collapsible             | `ui-disclosure-group`                                              |
 | collapsing title        | `ui-sheet-header`                                                  |
 | color                   | `uiForegroundStyle`                                                |
 | column                  | `ui-stack`                                                         |
@@ -150,6 +152,7 @@ styles a native control or builds its own; a new element is added to
 | density grid            | `ui-heatmap`                                                       |
 | description             | `ui-rich-text`                                                     |
 | detail sheet            | `ui-detail-sheet`                                                  |
+| details                 | `ui-disclosure-group`                                              |
 | dialog                  | `ui-alert`, `ui-modal-sheet`, `ui-sheet`                           |
 | discount                | `uiCouponCard`                                                     |
 | divider                 | `ui-divider`                                                       |
@@ -173,6 +176,8 @@ styles a native control or builds its own; a new element is added to
 | error id                | `ui-reference`                                                     |
 | error message           | `ui-notice`                                                        |
 | escape key              | `uiSheetBehavior`                                                  |
+| expandable row          | `ui-disclosure-group`                                              |
+| expander                | `ui-disclosure-group`                                              |
 | eyebrow                 | `ui-section-header`                                                |
 | face                    | `ui-avatar`                                                        |
 | face tile               | `uiPersonTile`                                                     |
@@ -190,6 +195,7 @@ styles a native control or builds its own; a new element is added to
 | floating toolbar        | `ui-text-editor`                                                   |
 | flow layout             | `ui-flow`                                                          |
 | focus trap              | `uiSheetBehavior`                                                  |
+| fold                    | `ui-disclosure-group`                                              |
 | font                    | `uiFont`                                                           |
 | font-size               | `uiFont`                                                           |
 | font-weight             | `uiWeight`                                                         |
@@ -461,6 +467,7 @@ styles a native control or builds its own; a new element is added to
 | sheet header            | `ui-sheet-header`                                                  |
 | shimmer                 | `ui-skeleton`                                                      |
 | shortcut buttons        | `ui-quick-actions`                                                 |
+| show more               | `ui-disclosure-group`                                              |
 | size                    | `uiFrame`                                                          |
 | skeleton                | `ui-skeleton`                                                      |
 | slash command           | `ui-text-editor`                                                   |
@@ -697,6 +704,7 @@ Import from `@creativo/ui/patterns`.
 | `ui-date-badge`                                               | Shows one calendar day number with its selected, today and unavailable looks and an optional events dot.                                                      | App pattern                                                                                                       | A captioned date stamp at the start of a row is `ui-date-tile`; a status capsule is `uiBadge`.                                                                       |
 | `ui-date-tile`                                                | A square date stamp at the leading edge of a row: a short word such as the weekday or the month, over the day number.                                         | App pattern                                                                                                       | A day inside a calendar grid is `ui-date-badge`.                                                                                                                     |
 | `ui-detent-sheet`                                             | A non-modal bottom panel that rests at set heights and is dragged between them while what is behind it stays usable.                                          | `.sheet` with `.presentationDetents` and `.presentationBackgroundInteraction(.enabled)`                           | A sheet that interrupts and needs an answer before the person continues is the modal `ui-modal-sheet`.                                                               |
+| `ui-disclosure-group`                                         | Shows or hides the content under a label row, with a chevron that turns as it opens.                                                                          | `DisclosureGroup(_:isExpanded:content:)`                                                                          | A row that opens a page of its own is a router-link `ui-list-row` (it draws the push chevron); one that opens a sheet is a `button uiListRow`.                       |
 | `ui-empty-state`                                              | Says that a list or a section has nothing in it: an optional title, a line of copy and a projected call to action.                                            | `ContentUnavailableView`                                                                                          | A load that failed, with its retry, is `ui-notice`; content still loading is `ui-skeleton`.                                                                          |
 | `ui-gauge`                                                    | Draws where a lasting value stands in its range, as a bar, a stamp card, a row of steps or a ring.                                                            | `Gauge`; the ring is its `.accessoryCircularCapacity` style                                                       | Work that is loading or under way is `ui-progress-view`.                                                                                                             |
 | `ui-list-group, ul[uiListGroup], nav[uiListGroup]`            | Groups list rows into one segmented run, each row its own surface with a hairline seam between them.                                                          | `List` with `Section`, in the `.insetGrouped` list style                                                          | Free content on one surface is `ui-card`.                                                                                                                            |
@@ -728,18 +736,19 @@ Import from `@creativo/ui/patterns`.
 | `button[uiCouponCard], article[uiCouponCard]`                 | A ticket-shaped card for one offer: its value, name and code over a tear line, with its conditions and the call to use it.                                    | App pattern                                                                                                       | A plain content surface is `ui-card`.                                                                                                                                |
 | `form[uiForm]`                                                | Makes a native form a context: the fields, toggles and pickers in it take their form look.                                                                    | `Form` with `.formStyle(.grouped)`                                                                                | The rows a form groups are `ui-list-group` and `ui-list-row`.                                                                                                        |
 
-| Part                                                                 | Belongs to           | What it is for                                                                                                                |
-| -------------------------------------------------------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `ui-rich-text-runs`                                                  | `ui-rich-text`       | Prints one block's runs: plain, bold, italic, and links.                                                                      |
-| `[uiHeadlineMedia]`                                                  | `ui-sheet-headline`  | Marks the one projected avatar or medal as the headline's face.                                                               |
-| `[uiHeadlinePlate]`                                                  | `ui-sheet-headline`  | Marks the badge that stands on the lower rim of a hero headline's face, such as a client's tier.                              |
-| `button[uiMenuItem], a[uiMenuItem], label[uiMenuItem], [uiMenuItem]` | `ui-menu`            | One action of the menu, on a button, a link or a file-picker label; an option or a tick box when the menu expresses a choice. |
-| `[uiMenuTrigger]`                                                    | `ui-menu`            | Marks the control that opens the menu, so the surface anchors to it and the control announces what it opens.                  |
-| `[uiOccasionDetail]`                                                 | `ui-occasion-band`   | Marks the one badge under an occasion band's title and draws it on-media.                                                     |
-| `[uiPageActions]`                                                    | `ui-page-action-bar` | Holds a run of the bar's controls in a layout of the caller's own, standing them in the bar and docking its primary trailing. |
-| `[uiPassBadge]`                                                      | `ui-pass-card`       | Marks the one plate on a pass card's field, such as a client's tier, and draws it on-media.                                   |
-| `a[uiQuickAction], button[uiQuickAction]`                            | `ui-quick-actions`   | One verb of the run: a link or a button drawn as a glyph on a round disc with its word under it.                              |
-| `button[uiSwipeAction]`                                              | `ui-swipe-actions`   | One quick action revealed by swiping a row: a tinted segment with a glyph over a short word.                                  |
+| Part                                                                 | Belongs to           | What it is for                                                                                                                       |
+| -------------------------------------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `ui-rich-text-runs`                                                  | `ui-rich-text`       | Prints one block's runs: plain, bold, italic, and links.                                                                             |
+| `[uiHeadlineMedia]`                                                  | `ui-sheet-headline`  | Marks the one projected avatar or medal as the headline's face.                                                                      |
+| `[uiHeadlinePlate]`                                                  | `ui-sheet-headline`  | Marks the badge that stands on the lower rim of a hero headline's face, such as a client's tier.                                     |
+| `button[uiMenuItem], a[uiMenuItem], label[uiMenuItem], [uiMenuItem]` | `ui-menu`            | One action of the menu, on a button, a link or a file-picker label; an option or a tick box when the menu expresses a choice.        |
+| `[uiMenuTrigger]`                                                    | `ui-menu`            | Marks the control that opens the menu, so the surface anchors to it and the control announces what it opens.                         |
+| `[uiOccasionDetail]`                                                 | `ui-occasion-band`   | Marks the one badge under an occasion band's title and draws it on-media.                                                            |
+| `[uiPageActions]`                                                    | `ui-page-action-bar` | Holds a run of the bar's controls in a layout of the caller's own, standing them in the bar and docking its primary trailing.        |
+| `[uiPassBadge]`                                                      | `ui-pass-card`       | Marks the one plate on a pass card's field, such as a client's tier, and draws it on-media.                                          |
+| `a[uiQuickAction], button[uiQuickAction]`                            | `ui-quick-actions`   | One verb of the run: a link or a button drawn as a glyph on a round disc with its word under it.                                     |
+| `[uiSectionFooter]`                                                  | `ui-list-group`      | The footnote under a group of rows: what the section does or what follows from it, in the secondary ink, inset to the rows' content. |
+| `button[uiSwipeAction]`                                              | `ui-swipe-actions`   | One quick action revealed by swiping a row: a tinted segment with a glyph over a short word.                                         |
 
 ## modifiers
 
