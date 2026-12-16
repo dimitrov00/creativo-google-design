@@ -128,7 +128,9 @@
 }
 
 /* THE DAYS AHEAD: the hours, the line under them, the seven bars (the
-   stack in the card's template). */
+   stack in the card's template). The card's own `.staff-analytics__ahead`
+   carries no style: it is the hook the decided axe waiver names
+   (libs/shared/axe-scan/src/decided-waivers.ts, `staff/analytics`). */
 .staff-analytics__ahead-bars {
   display: block;
   margin-block-start: var(--sys-space-compact);

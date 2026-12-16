@@ -108,11 +108,18 @@ describe('AnalyticsCardPage — a card’s own screen (staff-analytics-v3)', () 
     const lines = () => host.querySelectorAll('.ui-line-chart__series');
     const pick = (id: string) =>
       byTestId(host, `analytics-location-pick-${id}`) as HTMLButtonElement;
+    // A hidden salon's dot fades on the feature's own `data-off`.
+    const dotOff = (id: string) =>
+      pick(id)
+        .querySelector('.analytics-card__pick-dot')
+        ?.hasAttribute('data-off');
     expect(lines()).toHaveLength(2);
+    expect(dotOff('loc-centre')).toBe(false);
     pick('loc-centre').click();
     await settle(fixture);
     expect(lines()).toHaveLength(1);
     expect(pick('loc-centre').getAttribute('aria-pressed')).toBe('false');
+    expect(dotOff('loc-centre')).toBe(true);
     // The last line stays.
     pick('loc-mladost').click();
     await settle(fixture);
@@ -121,6 +128,7 @@ describe('AnalyticsCardPage — a card’s own screen (staff-analytics-v3)', () 
     pick('loc-centre').click();
     await settle(fixture);
     expect(lines()).toHaveLength(2);
+    expect(dotOff('loc-centre')).toBe(false);
 
     const rows = byTestId(host, 'analytics-locations');
     expect(rows?.querySelectorAll('a[uiListRow]')).toHaveLength(2);
