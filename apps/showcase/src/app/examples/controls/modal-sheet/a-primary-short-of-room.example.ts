@@ -28,6 +28,25 @@ import { UiSheetActionBar } from '@creativo/ui/patterns';
             </button>
           </ui-sheet-action-bar>
         </div>
+        <!-- The same words written straight in the button: no box of their
+             own to cut, so the primary keeps their floor and wraps them. -->
+        <div class="modal-sheet-page__narrow" [style.inline-size.px]="width">
+          <ui-sheet-action-bar uiAnchor="scroll" [uiVisible]="true">
+            <button type="button" uiButton>
+              <ui-label uiIcon="contact.phone" uiLabelStyle="iconOnly"
+                >Call</ui-label
+              >
+            </button>
+            <button
+              type="button"
+              uiButton
+              uiPrimaryAction
+              uiButtonStyle="borderedProminent"
+            >
+              Book an appointment
+            </button>
+          </ui-sheet-action-bar>
+        </div>
       }
     </ui-stack>
   `,
@@ -35,6 +54,9 @@ import { UiSheetActionBar } from '@creativo/ui/patterns';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ModalSheetAPrimaryShortOfRoomExample {
-  /** A roomy row, a phone's, and a narrow one: only the last cuts. */
+  /**
+   * A roomy row, a phone's, and a narrow one: only the last cuts, and only
+   * the words in a label; the same words written bare wrap instead.
+   */
   protected readonly widths = [360, 300, 240] as const;
 }
