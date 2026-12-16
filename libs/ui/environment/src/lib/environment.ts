@@ -159,8 +159,13 @@ export type UiContext =
 /** What is behind the element (≙ `backgroundStyle`, Liquid Glass adapting to
  *  what is under it). `surfaceSecondary` is the grey a muted card and a list
  *  group's segments paint (≙ `secondarySystemGroupedBackground`): a page's
- *  surface one step down, where a graphic cut for white loses contrast. */
-export type UiBackdrop = 'surface' | 'surfaceSecondary' | 'material' | 'media';
+ *  surface one step down, where a graphic cut for white loses contrast.
+ *  `surfaceElevated` is the elevated surface an elevated card paints,
+ *  lighter than the surface in dark (≙ the system background resolved at
+ *  `UIUserInterfaceLevel.elevated`): a cut-out painted in the ground takes
+ *  that colour there. */
+export type UiBackdrop =
+  'surface' | 'surfaceSecondary' | 'surfaceElevated' | 'material' | 'media';
 
 export type UiEnvironment = {
   readonly context: UiContext;

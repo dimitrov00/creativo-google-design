@@ -1,5 +1,10 @@
 @layer sys-components {
+  /* A block of its own (≙ `Divider()`, which draws in any container): a
+     custom element is inline by default, and an empty inline box has no
+     area, so outside a flex or grid parent the hairline was never drawn
+     (the site footer's, 2026-12-16). In a stack it is a flex item anyway. */
   .ui-divider {
+    display: block;
     flex-shrink: 0;
     background: var(--sys-color-separator);
   }
@@ -21,5 +26,15 @@
      sibling spacing a consumer should own. */
   .ui-divider[data-inset] {
     margin-inline-start: var(--sys-space-spacious);
+  }
+
+  /* Forced colours (Windows High Contrast) repaint the separator fill to
+     the canvas, so the hairline would vanish: it is drawn in the system's
+     text colour instead (≙ a Divider following the system's contrast
+     settings). After the base rule, which it beats by source order. */
+  @media (forced-colors: active) {
+    .ui-divider {
+      background: CanvasText;
+    }
   }
 }

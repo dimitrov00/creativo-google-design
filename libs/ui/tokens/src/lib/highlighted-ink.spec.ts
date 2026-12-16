@@ -661,10 +661,10 @@ const MENU = 'libs/ui/patterns/src/lib/menu/menu.css';
  */
 const COMMAND_LAYERS = {
   hovered:
-    ".ui-menu__item:not(.ui-list-row, .ui-coupon-card, [role='option'], [disabled], [aria-disabled='true']):hover",
-  lit: ".ui-menu__item[role='option']:not(.ui-list-row)[aria-selected='true']",
+    ".ui-menu__item[data-menu-item-style='command']:not([role='option'], [disabled], [aria-disabled='true']):hover",
+  lit: ".ui-menu__item[data-menu-item-style='command'][role='option'][aria-selected='true']",
   pressed:
-    ".ui-menu__item:not(.ui-list-row, .ui-coupon-card, [disabled], [aria-disabled='true']):active",
+    ".ui-menu__item[data-menu-item-style='command']:not([aria-selected='true'], [disabled], [aria-disabled='true']):active",
 } as const;
 
 it('no card, tile, capsule or indicator restates the rule: outside the grammar a chosen row re-points inks for its wash (case 9), and a command for the layer it paints itself (case 11)', () => {
@@ -1598,10 +1598,13 @@ describe('why a solid tone capsule stands above the layer', () => {
   });
 });
 
-/** The capsules the grammar stands above its layer: a solid one in a tone. */
-const LIFTED = `.ui-badge[data-prominence='increased']:is(${TONES.map(
-  (tone) => `[data-tone='${tone}']`,
-).join(', ')})`;
+/**
+ * What the grammar stands above its layer: any element that stamps the
+ * attribute on itself. The solid tone capsule does (badge.ts, for an
+ * `increased` success, warning or destructive tone; badge.spec.ts holds
+ * which capsules stamp it), and the grammar names no element.
+ */
+const LIFTED = '[data-over-state-layer]';
 
 /** Every property a rule's body declares, custom ones included. */
 const propertiesOf = (body: string): string[] =>
@@ -1610,8 +1613,7 @@ const propertiesOf = (body: string): string[] =>
     .map((declaration) => declaration.split(':')[0]?.trim() ?? '')
     .filter((name) => name !== '');
 
-const namesCapsule = (rule: CssRule): boolean =>
-  /\.ui-badge(?![\w-])/.test(rule.selector);
+const namesCapsule = (rule: CssRule): boolean => rule.selector.includes(LIFTED);
 
 describe('modifiers.css · a solid tone capsule stands above the layer', () => {
   const levels = grammar.filter(
@@ -1664,13 +1666,11 @@ describe('modifiers.css · a solid tone capsule stands above the layer', () => {
     }
   });
 
-  it('lifts no other capsule: the neutral and the accent one stay under the layer', () => {
-    const lifted = grammar
-      .filter(namesCapsule)
-      .flatMap((rule) => rule.selector.match(/data-tone='[\w-]+'/g) ?? []);
-    expect([...new Set(lifted)].sort()).toEqual(
-      TONES.map((tone) => `data-tone='${tone}'`).sort(),
-    );
+  it('keys on the attribute alone: no capsule, tone or prominence is named, so which capsule lifts is the badge’s to say', () => {
+    for (const rule of grammar.filter(namesCapsule)) {
+      expect(rule.selector).not.toMatch(/\.ui-badge|data-tone|data-prominence/);
+    }
+    expect(grammar.filter(namesCapsule)).toHaveLength(2);
   });
 });
 
@@ -2626,8 +2626,9 @@ const FINE_POINTER = '@media (hover: hover) and (pointer: fine)';
  * the closing one.
  */
 const SLASH_HINT = '.ui-text-editor__slash-markdown';
+/** The menu's one destructive rule: a command's words and its leading glyph. */
 const DESTRUCTIVE_COMMAND =
-  ".ui-menu__item:not(.ui-list-row)[data-role='destructive']";
+  ".ui-menu__item[data-role='destructive'], .ui-menu__item[data-role='destructive'] > [uileading]";
 
 describe('menu.css · a command steps its quiet inks where it paints its layer', () => {
   const layers = (

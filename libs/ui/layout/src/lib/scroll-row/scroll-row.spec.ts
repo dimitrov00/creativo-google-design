@@ -210,8 +210,8 @@ describe('scroll-row.css · bleeds and the relative width', () => {
     ).toBe(
       'calc((100% - (var(--ui-scroll-row-count) - 1) * var(--ui-scroll-row-gap)) / var(--ui-scroll-row-count) * var(--ui-scroll-row-span) + (var(--ui-scroll-row-span) - 1) * var(--ui-scroll-row-gap))',
     );
-    // Published, so a row that lays its items on tracks (a rail of medal
-    // tiles, medal.css) sizes its columns by the same share — one formula.
+    // Published, so the items, or a caller that lays them on tracks of its
+    // own, size by the same share — one formula.
     expect(rule('.ui-scroll-row[data-relative] > *').get('inline-size')).toBe(
       'var(--ui-scroll-row-item)',
     );

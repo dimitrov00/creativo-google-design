@@ -14,6 +14,8 @@ export type UiMaterialTier = 'thin' | 'regular' | 'thick';
  * @uiSwiftUI `.background(.thinMaterial)` / `.background(.regularMaterial)` /
  *   `.background(.thickMaterial)`
  * @uiAliases blur, glass, backdrop-filter, frosted, translucent, material
+ * @uiNotThis A button's glass is `uiButtonStyle="glass"` (≙
+ *   `.buttonStyle(.glass)`); in a bar, the bar frosts its controls.
  */
 @Directive({
   selector: '[uiMaterial]',

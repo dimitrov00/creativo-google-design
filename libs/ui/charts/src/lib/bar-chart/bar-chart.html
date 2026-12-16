@@ -107,14 +107,18 @@
       />
       } }
     </g>
-    @if (mark.label) {
+    @if (mark.label || mark.detail) {
+    <!-- The word, then its detail whole after one space (the collapsed
+         whitespace before the tspan), in the quiet ink. -->
     <text
       class="ui-bar-chart__label"
       aria-hidden="true"
       [attr.x]="mark.labelX"
       [attr.y]="mark.labelY"
     >
-      {{ mark.label }}
+      {{ mark.label }} @if (mark.detail) {
+      <tspan class="ui-bar-chart__detail">{{ mark.detail }}</tspan>
+      }
     </text>
     } @if (uiOrientation() === 'horizontal' && mark.valueText) {
     <text

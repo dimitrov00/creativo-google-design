@@ -43,7 +43,10 @@
    * three bars in one app must dissolve the same way or they read as three
    * different systems.
    */
-  .ui-toolbar[data-toolbar-background='scrim'] {
+  .ui-toolbar:is(
+    [data-toolbar-background='scrim'],
+    [data-toolbar-background='pinnedHeader']
+  ) {
     --ui-toolbar-scrim: var(--sys-color-background);
     position: relative;
     background: transparent;
@@ -51,7 +54,10 @@
     isolation: isolate;
   }
 
-  .ui-toolbar[data-toolbar-background='scrim']::before {
+  .ui-toolbar:is(
+      [data-toolbar-background='scrim'],
+      [data-toolbar-background='pinnedHeader']
+    )::before {
     content: '';
     position: absolute;
     inset-inline: 0;
@@ -77,6 +83,22 @@
     );
   }
 
+  /* A PINNED HEADER (a bar carrying a weekday key) is a header, and a
+     header is solid: its own box takes the page ground, so no row of
+     figures shows through its controls, and the SAME ramp hangs off its
+     bottom edge over the 3 rem overhang, so content scrolling up fades out
+     under the key instead of being cut at it. Two geometry properties on
+     the scrim's own pseudo-element; the gradient is not restated. Both
+     after the shared rules they override, at their specificity. */
+  .ui-toolbar[data-toolbar-background='pinnedHeader'] {
+    background: var(--ui-toolbar-scrim);
+  }
+
+  .ui-toolbar[data-toolbar-background='pinnedHeader']::before {
+    inset-block-start: 100%;
+    block-size: 3rem;
+  }
+
   /*
    * A scrim bar OVERLAYS its content rather than sitting above it — that is
    * the whole point: a bar that reserves its own strip has nothing passing
@@ -90,11 +112,36 @@
    *
    * The owner clears the bar's height on whatever must not start under it.
    */
-  .ui-toolbar[data-toolbar-background='scrim'][data-sticky] {
+  .ui-toolbar:is(
+      [data-toolbar-background='scrim'],
+      [data-toolbar-background='pinnedHeader']
+    )[data-sticky] {
     position: fixed;
     inset-block-start: 0;
     inset-inline: 0;
+  }
+
+  .ui-toolbar[data-toolbar-background='scrim'][data-sticky] {
     background: transparent;
+  }
+
+  /* THE PRINCIPAL ITEM (≙ ToolbarItem(placement: .principal)): centred on
+     the bar whatever the items around it weigh. Out of the row's inline
+     flow, both inline insets 0 and auto margins centre it in the bar's
+     padding box in either writing direction; its block insets stay auto,
+     so it keeps the place its row gives it (a flex row's alignment). The
+     bar is its containing block: a bar that is not positioned already
+     (sticky, fixed, a scrim) becomes relative, at zero specificity. */
+  :where(.ui-toolbar:has(.ui-toolbar__principal)) {
+    position: relative;
+  }
+
+  .ui-toolbar__principal {
+    position: absolute;
+    inset-inline: 0;
+    margin-inline: auto;
+    inline-size: fit-content;
+    max-inline-size: 100%;
   }
 
   .ui-toolbar[data-sticky] {

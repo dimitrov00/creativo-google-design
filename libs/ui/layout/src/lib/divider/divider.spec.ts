@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UiDivider } from './divider';
@@ -54,5 +56,24 @@ describe('UiDivider', () => {
       '[data-testid="divider"]',
     );
     expect(el.getAttribute('data-inset')).toBe('');
+  });
+});
+
+describe('divider.css', () => {
+  const css = readFileSync(resolve(__dirname, 'divider.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ');
+
+  it('is a block of its own, so it draws in any parent (≙ Divider())', () => {
+    expect(css).toMatch(/\.ui-divider \{ display: block;/);
+  });
+
+  it('draws in the system text colour under forced colours, after its base fill', () => {
+    const base = css.indexOf('background: var(--sys-color-separator);');
+    const forced = css.indexOf(
+      '@media (forced-colors: active) { .ui-divider { background: CanvasText; } }',
+    );
+    expect(base).toBeGreaterThan(-1);
+    expect(forced).toBeGreaterThan(base);
   });
 });

@@ -5,15 +5,6 @@
       ".ui-button[data-button-style='bordered']:not([data-tint]):not([data-icon-only]):not([data-role='destructive']) .ui-icon",
       ".ui-button[data-ui-context='sectionHeader'][data-button-style='plain']:has(> .ui-icon:last-child)"
     ],
-    "libs/ui/charts/src/lib/charts.css": [
-      ".ui-heatmap__cell[data-cell]",
-      ".ui-bar-chart__segment",
-      ".ui-line-chart__path",
-      ".ui-line-chart__area",
-      ".ui-radar__polygon",
-      ".ui-spark-bars__bars",
-      ".ui-ring-chart__segments"
-    ],
     "libs/ui/controls/src/lib/avatar-group/avatar-group.css": [
       ".ui-avatar-group > .ui-avatar",
       ".ui-avatar-group > .ui-avatar + .ui-avatar",
@@ -82,18 +73,6 @@
     ],
     "libs/ui/icons/src/lib/label/label.css": [
       ".ui-label[data-label-style='titleOnly'] > .ui-icon"
-    ],
-    "libs/ui/modifiers/modifiers.css": [
-      "[data-interactive]:has(.ui-badge[data-prominence='increased']:is([data-tone='success'], [data-tone='warning'], [data-tone='destructive']))",
-      ":where([data-interactive] .ui-badge[data-prominence='increased']:is([data-tone='success'], [data-tone='warning'], [data-tone='destructive']))",
-      ".ui-button[data-material]",
-      ".ui-button[data-material][data-button-style='strokedBorder']:hover:not(:disabled)",
-      ".ui-button[data-material][data-button-style='plain']:hover:not(:disabled)",
-      ".ui-button[data-material][data-button-style='strokedBorder']:active:not(:disabled)",
-      ".ui-button[data-material][data-button-style='plain']:active:not(:disabled)",
-      ":where([data-popover-surface])",
-      ":where(.ui-button[data-button-style='bordered'], .ui-chip, .ui-text-field, .ui-segmented-control__track, .ui-search-field .ui-search-field__frame)",
-      ".ui-divider"
     ],
     "libs/ui/patterns/src/lib/coupon-card/coupon-card.css": [
       ".ui-coupon-card > .ui-occasion-band"

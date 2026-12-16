@@ -62,18 +62,17 @@
   }
 
   /* MOTION — a new ring fades in over the old one fading out, after the
-     first frame only; the global switch (reduced-motion.css) and charts.css
-     hold both still under reduced motion. */
-  @media (prefers-reduced-motion: no-preference) {
-    .ui-ring-chart[data-settled] .ui-ring-chart__segments[data-enter] {
-      animation: ui-ring-chart-enter var(--sys-motion-duration-deliberate)
-        var(--sys-motion-ease-standard);
-    }
+     first frame only. Under reduced motion the global switch
+     (reduced-motion.css) cuts the fade to 1 ms, so the old ring still drops
+     on its animationend (ring-chart.html). */
+  .ui-ring-chart[data-settled] .ui-ring-chart__segments[data-enter] {
+    animation: ui-ring-chart-enter var(--sys-motion-duration-deliberate)
+      var(--sys-motion-ease-standard);
+  }
 
-    .ui-ring-chart[data-settled] .ui-ring-chart__segments[data-leave] {
-      animation: ui-ring-chart-leave var(--sys-motion-duration-deliberate)
-        var(--sys-motion-ease-standard) forwards;
-    }
+  .ui-ring-chart[data-settled] .ui-ring-chart__segments[data-leave] {
+    animation: ui-ring-chart-leave var(--sys-motion-duration-deliberate)
+      var(--sys-motion-ease-standard) forwards;
   }
 
   @keyframes ui-ring-chart-enter {
