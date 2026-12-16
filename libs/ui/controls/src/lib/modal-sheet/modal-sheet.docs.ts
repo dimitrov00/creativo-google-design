@@ -91,6 +91,12 @@ export const DOCS: ElementPageDocs = {
         'Both parts also stand outside the shell. `ui-sheet-header` watches its nearest scrolling ancestor: when the element marked `uiSheetLargeTitle` slides under the bar, the compact `[uiTitle]` lands with the bar’s fill and hairline. For the scroll-linked version, whoever composes the header and the content declares `timeline-scope: --ui-sheet-headline` on its own element that holds both: this shell does it on its scroller, and a page on its root. `ui-sheet-action-bar` with `uiAnchor="scroll"` is the last child of the scrolling body and pins itself with `position: sticky`. Scroll the sample.',
     },
     {
+      id: 'a-primary-short-of-room',
+      title: 'A primary short of room',
+      about:
+        'The same docked row at three widths. With room the primary hugs its label; short of room the secondary keeps its box, and the primary gives way and ends its words in «…» on one line (≙ a `Text`’s tail truncation). The cut is on the words’ own box, never the button, so the count lifted onto its corner stays whole.',
+    },
+    {
       id: 'on-a-page',
       title: 'The bar on a page',
       about:

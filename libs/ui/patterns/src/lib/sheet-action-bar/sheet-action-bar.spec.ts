@@ -284,4 +284,37 @@ describe('sheet-action-bar.css · the sheet it stands in', () => {
     expect(secondary.has('flex')).toBe(false);
     expect(secondary.has('flex-grow')).toBe(false);
   });
+
+  it('lets the primary give way and cut its words at the tail on one line, never clipping a lifted badge (≙ a Text’s tail truncation)', () => {
+    const primary = rule(
+      '.ui-sheet-action-bar > :is([uiprimaryaction], [data-primary-action])',
+    );
+    expect(primary.get('margin-inline-start')).toBe('auto');
+    expect(primary.get('min-inline-size')).toBe('0');
+    // Never an overflow on the button: a corner count or dot hangs outside.
+    expect(primary.has('overflow')).toBe(false);
+    // One line at zero specificity, so a uiMultiline primary still wraps.
+    expect(
+      rule(
+        ':where(.ui-sheet-action-bar > :is([uiprimaryaction], [data-primary-action]))',
+      ).get('white-space'),
+    ).toBe('nowrap');
+    // Every box inside may shrink, and a box of words cuts them with «…».
+    expect(
+      rule(
+        ':where(.ui-sheet-action-bar > :is([uiprimaryaction], [data-primary-action]) *)',
+      ).get('min-inline-size'),
+    ).toBe('0');
+    const words = rule(
+      ':where(.ui-sheet-action-bar > :is([uiprimaryaction], [data-primary-action]) :not(:has(*)))',
+    );
+    expect(words.get('overflow')).toBe('hidden');
+    expect(words.get('text-overflow')).toBe('ellipsis');
+    // Beside a fill the primary keeps its label whole: the fill gives way.
+    expect(
+      rule(
+        '.ui-sheet-action-bar:has(> :is([uifill], [data-fill])) > :is([uiprimaryaction], [data-primary-action])',
+      ).get('flex-shrink'),
+    ).toBe('0');
+  });
 });

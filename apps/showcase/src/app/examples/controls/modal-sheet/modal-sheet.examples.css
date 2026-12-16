@@ -88,3 +88,14 @@
   padding-block: var(--sys-space-tight);
   background: var(--sys-color-background);
 }
+
+/* A ROW OF A GIVEN WIDTH for the docked bar (the width is the sample's
+   own), on the sheet's surface, outlined so the row's edge shows. */
+.modal-sheet-page__narrow {
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  border: 1px dashed var(--sys-color-separator);
+  border-radius: var(--control-radius-prominent);
+  corner-shape: var(--sys-corner-shape);
+  background: var(--sys-color-surface);
+}
