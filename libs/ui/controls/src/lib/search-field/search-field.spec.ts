@@ -3,7 +3,12 @@ import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { UiSearchField, type UiSearchFieldToken } from './search-field';
+import { UiListGroup } from '@creativo/ui/patterns';
+import {
+  UiSearchDropdown,
+  UiSearchField,
+  type UiSearchFieldToken,
+} from './search-field';
 
 /**
  * A button's accessible name: its `ui-label`'s title, which stays in the
@@ -284,6 +289,17 @@ describe('UiSearchField', () => {
       expect(text(barbers, 'key')).toBe('Бръснар');
       expect(text(barbers, 'text')).toBe('Николай, Иван');
       expect(barbers?.querySelectorAll('ui-avatar').length).toBe(2);
+      // The faces are the DS's group at the small rung; the faces write no
+      // size of their own.
+      const faces = barbers?.querySelector('.ui-search-field__faces');
+      expect(faces?.tagName).toBe('UI-AVATAR-GROUP');
+      expect(faces?.getAttribute('aria-hidden')).toBe('true');
+      expect(faces?.getAttribute('data-control-size')).toBe('small');
+      for (const face of Array.from(
+        faces?.querySelectorAll('ui-avatar') ?? [],
+      )) {
+        expect(face.getAttribute('data-control-size')).toBe('small');
+      }
       expect(text(when, 'key')).toBe('Кога');
       expect(text(when, 'text')).toBe('Тази седмица');
       expect(when?.querySelectorAll('ui-avatar').length).toBe(0);
@@ -391,6 +407,15 @@ describe('UiSearchField', () => {
       expect(fixture.componentInstance.focused()).toBe(false);
     });
 
+    it('wears the popover list recipe only when a run is the dropdown', () => {
+      fixture.componentInstance.dropdown.set(true);
+      fixture.detectChanges();
+      // A plain block of the owner's: the elevated card.
+      expect(
+        el('[data-testid="probe-dropdown"]')?.hasAttribute('data-holds-list'),
+      ).toBe(false);
+    });
+
     it('closes on Escape before the sheet does', () => {
       const input = el('[data-testid="probe"]') as HTMLInputElement;
       const closed = new KeyboardEvent('keydown', {
@@ -410,6 +435,34 @@ describe('UiSearchField', () => {
       expect(fixture.componentInstance.escaped).toBe(1);
       expect(open.defaultPrevented).toBe(true);
     });
+  });
+});
+
+/** A run of the owner's projected as the dropdown, as the staff search does. */
+@Component({
+  imports: [UiSearchField, UiSearchDropdown, UiListGroup],
+  template: `
+    <ui-search-field uiTestId="runs" [uiDropdownOpen]="true">
+      <ui-list-group uiSearchDropdown>
+        <button type="button">Бръснар</button>
+      </ui-list-group>
+    </ui-search-field>
+  `,
+})
+class RunHost {}
+
+describe('UiSearchField — a run as the dropdown', () => {
+  it('stamps the recipe on its own card', async () => {
+    await TestBed.configureTestingModule({
+      imports: [RunHost],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(RunHost);
+    fixture.detectChanges();
+    const dropdown = (fixture.nativeElement as HTMLElement).querySelector(
+      '[data-testid="runs-dropdown"]',
+    );
+    expect(dropdown?.hasAttribute('data-holds-list')).toBe(true);
+    expect(dropdown?.querySelector(':scope > ui-list-group')).not.toBeNull();
   });
 });
 
@@ -453,6 +506,42 @@ describe('search-field.css', () => {
     expect(
       rule('.ui-search-field[data-has-tokens] .ui-search-field__clear'),
     ).toContain('position: relative;');
+  });
+
+  it('keeps the capsule hairless through the text field’s own edge knob', () => {
+    expect(rule('.ui-search-field .ui-search-field__native')).toContain(
+      '--ui-text-field-edge: transparent;',
+    );
+    // No second fight with the text field's hover and rest edges.
+    expect(css).not.toMatch(/__native[^{]*:not\(:focus-visible\)/);
+  });
+
+  it('draws the popover list recipe on its own card, and resets the bar’s frost there', () => {
+    expect(rule('.ui-search-field__dropdown')).toContain(
+      '--ui-control-backdrop: none;',
+    );
+    const recipe = rule('.ui-search-field__dropdown[data-holds-list]');
+    expect(recipe).toContain('padding: var(--sys-space-tight);');
+    expect(recipe).toContain(
+      'border-radius: calc(var(--control-radius-prominent) + var(--sys-space-tight));',
+    );
+    expect(recipe).toContain('background-color: var(--sys-material-fill);');
+    expect(recipe).toContain(
+      'backdrop-filter: blur(var(--sys-material-regular-blur)) saturate(var(--sys-material-saturation));',
+    );
+  });
+
+  it('frosts its frame from a bar, at no specificity', () => {
+    expect(rule(':where(.ui-search-field__frame)')).toBe(
+      '-webkit-backdrop-filter: var(--ui-control-backdrop, none); backdrop-filter: var(--ui-control-backdrop, none);',
+    );
+  });
+
+  it('fits the faces through the avatar’s own knob and names no other element', () => {
+    expect(rule('.ui-search-field__faces')).toContain(
+      '--ui-avatar-fit: calc(var(--sys-space-unit) * 6);',
+    );
+    expect(css).not.toMatch(/\.ui-avatar\b/);
   });
 
   it('makes the bare input the regular control tall without growing its row', () => {

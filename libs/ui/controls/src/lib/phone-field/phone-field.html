@@ -127,9 +127,14 @@
      Only one presentation renders at a time, so the ids stay unique. -->
 <ng-template #searchBox>
   <label uiVisuallyHidden [attr.for]="searchId">{{ searchLabel() }}</label>
+  <!-- Pinned under the sheet's bar, rows scroll beneath it: the field wears
+       the regular material (≙ `.background(.regularMaterial)` on this one
+       view, owner ruling: lighter than thick, on the system material fill)
+       and keeps its hairline. Inline in the popover it is a plain field. -->
   <input
     uiTextField
     uiTextFieldStyle="roundedBorder"
+    [attr.data-material]="presentation() === 'sheet' ? 'regular' : null"
     type="text"
     autocomplete="off"
     class="ui-phone-field__search"
@@ -154,6 +159,9 @@
     [attr.aria-activedescendant]="activeOptionId()"
     (keydown)="onPickerKeydown($event)"
   >
+    <!-- No results is said outside the run, under the search (≙
+         ContentUnavailableView.search): a run holds rows only. -->
+    @if (filteredCountries().length > 0) {
     <ui-list-group>
       @for (option of filteredCountries(); track option.code) {
       <ui-list-row
@@ -182,9 +190,10 @@
           } +{{ option.dialCode }}
         </span>
       </ui-list-row>
-      } @empty {
-      <p class="ui-phone-field__empty">{{ noResultsLabel() }}</p>
       }
     </ui-list-group>
+    } @else {
+    <p class="ui-phone-field__empty">{{ noResultsLabel() }}</p>
+    }
   </div>
 </ng-template>

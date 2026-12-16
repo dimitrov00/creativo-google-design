@@ -30,6 +30,7 @@ export type UiAsyncImageState = 'idle' | 'loaded' | 'error';
  * @uiAliases image, img, picture, photo, lazy image, cover
  * @uiNotThis A person's face is `ui-avatar`; a picture with a caption over it
  *   is `ui-media-card`.
+ * @uiCssVar --ui-async-image-zoom How far the picture is scaled inside its frame, in place of none: a gallery tile's hover zoom (the frame, its ring and its corners stay put).
  */
 @Component({
   selector: 'ui-async-image',

@@ -102,7 +102,9 @@
     font-weight: 600;
   }
 
-  .ui-tab-bar__tab[data-selected] .ui-icon {
+  /* The current tab's glyph in the accent, on the tab's own glyph part:
+     the icon inside inherits it, and the corner count keeps its own ink. */
+  .ui-tab-bar__tab[data-selected] .ui-tab-bar__glyph {
     color: var(--sys-color-accent);
   }
 
@@ -124,8 +126,9 @@
     transform: scale(var(--sys-press-scale-control, 0.97));
   }
 
+  /* The house focus ring, the one every control wears. */
   .ui-tab-bar__tab:focus-visible {
-    outline: var(--sys-focus-ring-width) solid var(--sys-color-accent);
+    outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);
     outline-offset: calc(-1 * var(--sys-focus-ring-width));
   }
 

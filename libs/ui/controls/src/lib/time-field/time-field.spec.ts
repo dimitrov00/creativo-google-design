@@ -62,6 +62,13 @@ describe('UiTimeField', () => {
     );
   });
 
+  it('draws its clock as its own part, quieter by a role', async () => {
+    const { host } = await render();
+    const glyph = host.querySelector('.ui-time-field__face > .ui-icon');
+    expect(glyph?.classList.contains('ui-time-field__glyph')).toBe(true);
+    expect(glyph?.getAttribute('data-foreground-style')).toBe('secondary');
+  });
+
   it('draws a placeholder for no value', async () => {
     const { fixture, host } = await render();
     fixture.componentInstance.value.set('');
@@ -90,6 +97,14 @@ describe('time-field.css', () => {
       .slice(css.indexOf('{', start) + 1, css.indexOf('}', start))
       .trim();
   }
+
+  it('tints its glyph with the accent while it holds the focus, on its own part', () => {
+    expect(rule('.ui-time-field:focus-within .ui-time-field__glyph')).toBe(
+      'color: var(--sys-color-accent);',
+    );
+    // It names no other element: the quiet ink is the template's word.
+    expect(css).not.toMatch(/\.ui-icon/);
+  });
 
   it('reaches the 44 floor and the pill’s padding, and hands the room back', () => {
     const native = rule('.ui-time-field__native');

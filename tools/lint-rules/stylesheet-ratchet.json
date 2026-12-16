@@ -44,7 +44,6 @@
       ".ui-date-pill__calendar ui-calendar-grid"
     ],
     "libs/ui/controls/src/lib/media-card/media-card.css": [
-      ".ui-media-card__caption > .ui-badge",
       ":is(button, a):has(> .ui-media-card:only-child)"
     ],
     "libs/ui/controls/src/lib/modal-sheet/modal-sheet.css": [
@@ -58,27 +57,11 @@
       ".modal-sheet[data-dragging] .ui-sheet__surface",
       ".modal-sheet__scroll:is(:has(> * > .ui-sheet-action-bar[data-anchor='scroll']), :has(> .ui-page-action-bar))",
       ".modal-sheet__scroll:is(:has(> * > .ui-sheet-action-bar[data-anchor='scroll']), :has(> .ui-page-action-bar)) > .modal-sheet__chrome",
-      ".ui-sheet__surface[data-ui-sheet-stacked] > .modal-sheet__scroll",
-      "ui-sheet.modal-sheet[data-presentation-sizing='automatic']",
-      "ui-sheet.modal-sheet[data-full-screen] .modal-sheet__scroll",
       "ui-sheet.modal-sheet[data-full-screen] .ui-sheet-header__grabber",
       ".modal-sheet .ui-page-action-bar"
     ],
     "libs/ui/controls/src/lib/phone-field/phone-field.css": [
-      ".modal-sheet__accessory .ui-phone-field__search",
-      ".ui-phone-field__options .ui-list-group > .ui-list-row[data-selected]",
       ".ui-phone-field__options .ui-list-row[data-active]"
-    ],
-    "libs/ui/controls/src/lib/search-field/search-field.css": [
-      ".ui-search-field .ui-search-field__native.ui-text-field:hover:not(:focus-visible):not(:disabled)",
-      ".ui-search-field__faces .ui-avatar[data-control-size='small']",
-      ".ui-search-field__faces .ui-avatar + .ui-avatar"
-    ],
-    "libs/ui/controls/src/lib/tab-bar/tab-bar.css": [
-      ".ui-tab-bar__tab[data-selected] .ui-icon"
-    ],
-    "libs/ui/controls/src/lib/time-field/time-field.css": [
-      ".ui-time-field__face > .ui-icon"
     ],
     "libs/ui/icons/src/lib/label/label.css": [
       ".ui-label[data-label-style='titleOnly'] > .ui-icon"

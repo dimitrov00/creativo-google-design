@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { UiControlSizeDirective } from '@creativo/ui/environment';
 import {
   UiDateField,
   UiDateFieldBlurEvent,
@@ -280,5 +281,36 @@ describe('date-field.css', () => {
     expect(css).not.toContain('--sys-opacity-disabled');
     // 1, not nothing: iOS Safari dims a disabled input on its own.
     expect(rule('.ui-date-field__slot:disabled')).toBe('opacity: 1;');
+  });
+});
+
+/** ≙ `.controlSize(.large)` on a container: it reaches the field inside. */
+@Component({
+  imports: [UiDateField, UiControlSizeDirective],
+  template: `
+    <div uiControlSize="large">
+      <ui-date-field label="Birthday" data-testid="inherits" />
+      <ui-date-field label="Birthday" uiControlSize="small" data-testid="own" />
+    </div>
+    <ui-date-field label="Birthday" data-testid="alone" />
+  `,
+})
+class SizedHostComponent {}
+
+describe('UiDateField — the size a container sets', () => {
+  it('takes its own size, then its container’s, then regular', async () => {
+    await TestBed.configureTestingModule({
+      imports: [SizedHostComponent],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(SizedHostComponent);
+    fixture.detectChanges();
+    const size = (testId: string) =>
+      (fixture.nativeElement as HTMLElement)
+        .querySelector(`[data-testid="${testId}"]`)
+        ?.getAttribute('data-control-size');
+
+    expect(size('inherits')).toBe('large');
+    expect(size('own')).toBe('small');
+    expect(size('alone')).toBe('regular');
   });
 });

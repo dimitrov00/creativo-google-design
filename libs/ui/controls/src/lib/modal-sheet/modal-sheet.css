@@ -10,6 +10,11 @@
    never matches outside a shadow/emulated context. */
 ui-modal-sheet {
   display: contents;
+  /* Fluid sheet gutter contract — consumers (intro blocks, galleries) pad
+     themselves with this instead of a root gutter that would double up
+     where the gallery already carries one. Declared on the shell's own
+     host, which every part inherits from through `display: contents`. */
+  --modal-sheet-safe: clamp(1.25rem, 4vw, 4rem);
 }
 
 /* The DS bottom placement pins the surface inline-start once the viewport
@@ -28,10 +33,6 @@ ui-sheet.modal-sheet:not([data-presented]):not([data-closing]) {
 }
 
 .modal-sheet {
-  /* Fluid sheet gutter contract — consumers (intro blocks, galleries) pad
-     themselves with this instead of a root gutter that would double up
-     where the gallery already carries one. */
-  --modal-sheet-safe: clamp(1.25rem, 4vw, 4rem);
   /* The sheet can sit inside on-media sections (team-showcase) whose ink
      is the white overlay ramp — the surface resets to app foreground. */
   color: var(--sys-color-foreground);
@@ -163,8 +164,9 @@ ui-sheet.modal-sheet:not([data-presented]):not([data-closing]) {
    a full fade over an empty bar. Scroll-linked, it ramps across the large
    title's WHOLE exit (sheet-header.css insets that timeline to the bar's
    bottom), so it is full exactly when the compact title is and the flag
-   above flips. The scope is the DS surface's `timeline-scope`, which
-   already covers the headline and this chrome. Where the timeline is
+   above flips. The scope is the scroller's own `timeline-scope` (below):
+   the shell composes the header, so it declares the scope on its own part,
+   the common ancestor of this chrome and the headline. Where the timeline is
    inactive — an always-titled shell (it has no large title), a folded
    headline, no scroll-driven animations, reduced motion — the animation is
    inert and the binary rules above decide, as before (on the always-titled
@@ -236,6 +238,10 @@ ui-sheet.modal-sheet:not([data-presented]):not([data-closing]) {
    cancels that padding and owns the box. Height is viewport-capped so the
    sticky header and any floating action bar stay reachable. */
 .modal-sheet__scroll {
+  /* The headline's view timeline (`uiSheetLargeTitle`, sheet-header.css)
+     reaches this chrome's fade, the compact title and the hero media: the
+     shell that composes the header declares the scope on its own part. */
+  timeline-scope: --ui-sheet-headline;
   /* Sanctioned negative-margin keep: full-bleed cancellation of exactly
      what the DS surface pads (comfortable block padding, `--ui-sheet-inset`
      inline padding) — no DS composition expresses "un-pad my parent". */
@@ -326,8 +332,9 @@ ui-sheet.modal-sheet:not([data-presented]):not([data-closing]) {
 /* ── The content RECEDES under a sheet stacked on this one (2026-09-16) ──
  *
  * A sheet presented INSIDE this shell — a card over the visit editor —
- * marks the surface it sits in (`data-ui-sheet-stacked`, see sheet.ts) and
- * the scroller steps back a shade — scaled from its top edge, the way the
+ * marks the surface it sits in (`data-ui-sheet-stacked`, see sheet.ts); the
+ * shell mirrors that onto its own scroller (`data-covered`) and the
+ * scroller steps back a shade — scaled from its top edge, the way the
  * first sheet recedes behind a second on iOS — while the card rises over it
  * and its scrim dims it. Only where the card can be in the top layer:
  * elsewhere it is a fixed box INSIDE this surface, and a transform here
@@ -340,7 +347,7 @@ ui-sheet.modal-sheet:not([data-presented]):not([data-closing]) {
       var(--sys-motion-ease-standard);
   }
 
-  .ui-sheet__surface[data-ui-sheet-stacked] > .modal-sheet__scroll {
+  .modal-sheet__scroll[data-covered] {
     transform: scale(0.96);
     transition: transform var(--sys-motion-duration-slow)
       var(--sys-motion-ease-entrance);
@@ -348,7 +355,7 @@ ui-sheet.modal-sheet:not([data-presented]):not([data-closing]) {
 
   @media (prefers-reduced-motion: reduce) {
     .modal-sheet__scroll,
-    .ui-sheet__surface[data-ui-sheet-stacked] > .modal-sheet__scroll {
+    .modal-sheet__scroll[data-covered] {
       transform: none;
       transition: none;
     }
@@ -366,16 +373,16 @@ ui-sheet.modal-sheet:not([data-presented]):not([data-closing]) {
  *
  * For confirmations and short notices only. A sheet whose content grows
  * with data must stay unfitted, or its height jumps around as it loads. */
-[data-fitted] .modal-sheet__scroll {
+.modal-sheet__scroll[data-fitted] {
   block-size: auto;
   max-block-size: min(90svh, 58rem);
 }
 
-/* No timeline plumbing here: consumers label their large title
-   `uiSheetLargeTitle`, which both names the `--ui-sheet-headline`
-   view-timeline (scoped by the DS's own `.ui-sheet__surface:has(...)`
-   rule) and feeds ui-sheet-header's sentinel observation. The legacy
-   `--modal-sheet-headline` re-point died with its last consumer. */
+/* Consumers label their large title `uiSheetLargeTitle`, which both names
+   the `--ui-sheet-headline` view-timeline (scoped by the scroller's own
+   `timeline-scope`, above) and feeds ui-sheet-header's sentinel
+   observation. The legacy `--modal-sheet-headline` re-point died with its
+   last consumer. */
 
 /* Regular widths present the DS bottom sheet as a centered dialog (full
    rounding) — the full-bleed scroller must clip inside the bottom corners
@@ -393,13 +400,13 @@ ui-sheet.modal-sheet:not([data-presented]):not([data-closing]) {
      them. An `automatic` sheet (a form ladder, the visit sheet) keeps the
      comfortable rung instead — a 528 column in the 576 dialog — so the
      column starts on the inset family its bar controls sit on. */
-  ui-sheet.modal-sheet[data-presentation-sizing='automatic'] {
+  ui-modal-sheet[data-presentation-sizing='automatic'] {
     --modal-sheet-safe: var(--sys-space-comfortable);
   }
 }
 
 @media (max-width: 760px) {
-  .modal-sheet {
+  ui-modal-sheet {
     --modal-sheet-safe: 1.1rem;
   }
 
@@ -407,7 +414,7 @@ ui-sheet.modal-sheet:not([data-presented]):not([data-closing]) {
     block-size: min(96svh, 60rem);
   }
 
-  [data-fitted] .modal-sheet__scroll {
+  .modal-sheet__scroll[data-fitted] {
     block-size: auto;
     max-block-size: min(96svh, 60rem);
   }
@@ -426,8 +433,9 @@ ui-sheet.modal-sheet:not([data-presented]):not([data-closing]) {
 /* FULL SCREEN (`fullScreen`, ≙ `.fullScreenCover`): the scroller IS the
    screen — the surface pads nothing, so nothing is cancelled; no cap, no
    rounding, the top safe area under the chrome. The grabber goes with the
-   drag it stood for. */
-ui-sheet.modal-sheet[data-full-screen] .modal-sheet__scroll {
+   drag it stood for. Stamped on the scroller itself, and after the fitted
+   rules, so it wins them and reaches no sheet nested in its body. */
+.modal-sheet__scroll[data-full-screen] {
   margin: 0;
   block-size: 100%;
   max-block-size: none;

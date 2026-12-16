@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { TestBed } from '@angular/core/testing';
+import { UI_SHEET_STACKED_ATTRIBUTE } from '@creativo/ui/layout';
 import { UiModalSheet } from './modal-sheet';
 
 /** The title of a button's `ui-label` — the text that names the button. */
@@ -91,6 +92,62 @@ describe('UiModalSheet', () => {
     fixture.detectChanges();
     expect(sheet?.hasAttribute('data-dragging')).toBe(false);
     expect(surface?.style.getPropertyValue('--ui-sheet-drag-y')).toBe('');
+  });
+
+  it('stamps its own state on its own parts: the gutter rung on the host, fitted and full screen on the scroller', async () => {
+    await TestBed.configureTestingModule({
+      imports: [UiModalSheet],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(UiModalSheet);
+    fixture.componentRef.setInput('sheetId', 'test-sheet');
+    fixture.componentRef.setInput('labelledBy', 'test-title');
+    fixture.componentRef.setInput('closeLabel', 'Close');
+    fixture.componentRef.setInput('open', true);
+    fixture.detectChanges();
+    const host: HTMLElement = fixture.nativeElement;
+    const scroller = host.querySelector('.modal-sheet__scroll');
+
+    expect(host.getAttribute('data-presentation-sizing')).toBe('page');
+    expect(scroller?.hasAttribute('data-fitted')).toBe(false);
+    expect(scroller?.hasAttribute('data-full-screen')).toBe(false);
+
+    fixture.componentRef.setInput('uiPresentationSizing', 'automatic');
+    fixture.componentRef.setInput('fitted', true);
+    fixture.componentRef.setInput('fullScreen', true);
+    fixture.detectChanges();
+    expect(host.getAttribute('data-presentation-sizing')).toBe('automatic');
+    expect(scroller?.hasAttribute('data-fitted')).toBe(true);
+    expect(scroller?.hasAttribute('data-full-screen')).toBe(true);
+  });
+
+  it('steps its scroller back while a sheet stacked on it is up', async () => {
+    await TestBed.configureTestingModule({
+      imports: [UiModalSheet],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(UiModalSheet);
+    fixture.componentRef.setInput('sheetId', 'test-sheet');
+    fixture.componentRef.setInput('labelledBy', 'test-title');
+    fixture.componentRef.setInput('closeLabel', 'Close');
+    fixture.componentRef.setInput('open', true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const host: HTMLElement = fixture.nativeElement;
+    const surface = host.querySelector('.ui-sheet__surface') as HTMLElement;
+    const scroller = host.querySelector('.modal-sheet__scroll');
+    expect(scroller?.hasAttribute('data-covered')).toBe(false);
+
+    // What a sheet stacked on this one writes on the surface it sits in.
+    surface.setAttribute(UI_SHEET_STACKED_ATTRIBUTE, '');
+    await Promise.resolve();
+    fixture.detectChanges();
+    expect(scroller?.hasAttribute('data-covered')).toBe(true);
+
+    surface.removeAttribute(UI_SHEET_STACKED_ATTRIBUTE);
+    await Promise.resolve();
+    fixture.detectChanges();
+    expect(scroller?.hasAttribute('data-covered')).toBe(false);
   });
 
   describe('the close completes once, even when no fade ends', () => {
@@ -501,17 +558,49 @@ describe('modal-sheet.css · the top fade', () => {
   });
 
   it('gives a form dialog the comfortable gutter at regular widths, the set-piece keeps the fluid one', () => {
+    // On the shell's own host, which every part inherits from.
     const regular = block(css, '@media (min-width: 761px)');
     expect(
       declarations(
-        block(
-          regular,
-          "ui-sheet.modal-sheet[data-presentation-sizing='automatic']",
-        ),
+        block(regular, "ui-modal-sheet[data-presentation-sizing='automatic']"),
       ).get('--modal-sheet-safe'),
     ).toBe('var(--sys-space-comfortable)');
     expect(
-      declarations(block(css, '.modal-sheet')).get('--modal-sheet-safe'),
+      declarations(block(css, 'ui-modal-sheet')).get('--modal-sheet-safe'),
     ).toBe('clamp(1.25rem, 4vw, 4rem)');
+    expect(
+      declarations(
+        block(block(css, '@media (max-width: 760px)'), 'ui-modal-sheet'),
+      ).get('--modal-sheet-safe'),
+    ).toBe('1.1rem');
+  });
+
+  it('scopes the headline’s timeline on its own scroller, the common ancestor of the chrome and the headline', () => {
+    expect(scrollerPublishing('timeline-scope')?.get('timeline-scope')).toBe(
+      '--ui-sheet-headline',
+    );
+  });
+
+  it('keys the receding scroller, fitted and full screen on its own part', () => {
+    const stacked = block(css, '@supports selector(:popover-open)');
+    expect(
+      declarations(block(stacked, '.modal-sheet__scroll[data-covered]')).get(
+        'transform',
+      ),
+    ).toBe('scale(0.96)');
+    expect(
+      declarations(block(css, '.modal-sheet__scroll[data-fitted]')).get(
+        'block-size',
+      ),
+    ).toBe('auto');
+    const full = declarations(
+      block(css, '.modal-sheet__scroll[data-full-screen]'),
+    );
+    expect(full.get('block-size')).toBe('100%');
+    // After the fitted rules, so it wins them at the same weight.
+    expect(css.lastIndexOf('.modal-sheet__scroll[data-fitted]')).toBeLessThan(
+      css.indexOf('.modal-sheet__scroll[data-full-screen]'),
+    );
+    expect(css).not.toContain('data-ui-sheet-stacked');
   });
 });

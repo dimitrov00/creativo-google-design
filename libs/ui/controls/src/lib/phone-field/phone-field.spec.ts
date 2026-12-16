@@ -4,6 +4,7 @@ import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CountryIso2 } from '@core/components';
 import { PhoneSystem } from '@core/systems';
+import { UiControlSizeDirective } from '@creativo/ui/environment';
 import { afterEach, vi } from 'vitest';
 import { UiPhoneField } from './phone-field';
 
@@ -41,6 +42,38 @@ class HostComponent {
 class BulgarianHostComponent {
   defaultCountry = BG;
 }
+
+/** ≙ `.controlSize(.large)` on a container: it reaches the field inside. */
+@Component({
+  imports: [UiPhoneField, UiControlSizeDirective],
+  template: `
+    <div uiControlSize="large">
+      <ui-phone-field label="Phone" data-testid="inherits" />
+      <ui-phone-field label="Phone" uiControlSize="small" data-testid="own" />
+    </div>
+    <ui-phone-field label="Phone" data-testid="alone" />
+  `,
+})
+class SizedHostComponent {}
+
+describe('UiPhoneField — the size a container sets', () => {
+  it('takes its own size, then its container’s, then regular', async () => {
+    await TestBed.configureTestingModule({
+      imports: [SizedHostComponent],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(SizedHostComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const size = (testId: string) =>
+      (fixture.nativeElement as HTMLElement)
+        .querySelector(`[data-testid="${testId}"]`)
+        ?.getAttribute('data-control-size');
+
+    expect(size('inherits')).toBe('large');
+    expect(size('own')).toBe('small');
+    expect(size('alone')).toBe('regular');
+  });
+});
 
 describe('UiPhoneField', () => {
   let fixture: ComponentFixture<HostComponent>;
@@ -269,6 +302,25 @@ describe('UiPhoneField', () => {
     );
   });
 
+  it('says no results outside the run, under the search', async () => {
+    await openPicker();
+    const search: HTMLInputElement = fixture.nativeElement.querySelector(
+      '[data-testid="phone-field-search"]',
+    );
+    search.value = 'zzzz';
+    search.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    const empty: HTMLElement | null = fixture.nativeElement.querySelector(
+      '.ui-phone-field__empty',
+    );
+    expect(empty).not.toBeNull();
+    // Not a child of a list group, whose flatten would drop its padding.
+    expect(empty?.closest('ui-list-group')).toBeNull();
+    expect(empty?.closest('[role="listbox"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('[role="option"]')).toBeNull();
+  });
+
   it('renders aria-hidden SVG flag images on the trigger and picker rows', async () => {
     const triggerFlag = trigger().querySelector(
       '.ui-phone-field__flag',
@@ -448,6 +500,25 @@ describe('UiPhoneField', () => {
       expect(document.activeElement).toBe(trigger());
     });
 
+    it('frosts the search pinned under the sheet’s bar, and only there', async () => {
+      const search = (): HTMLInputElement | null =>
+        fixture.nativeElement.querySelector(
+          '[data-testid="phone-field-search"]',
+        );
+      stubViewport(true);
+      await openPicker();
+      // ≙ `.background(.regularMaterial)` on the one view: the material's
+      // own stamp, which text-field.css fills and modifiers.css frosts.
+      expect(search()?.getAttribute('data-material')).toBe('regular');
+
+      trigger().click();
+      fixture.detectChanges();
+      stubViewport(false);
+      await openPicker();
+      expect(popover()).toBeTruthy();
+      expect(search()?.hasAttribute('data-material')).toBe(false);
+    });
+
     it('an outside press closes the popover', async () => {
       stubViewport(false);
       await openPicker();
@@ -518,6 +589,11 @@ describe('phone-field.css', () => {
     );
     // The house rule: `:focus-visible`, never a bare `:focus`.
     expect(css).not.toMatch(/:focus(?![-\w])/);
+  });
+
+  it('names no other element’s part: the search’s material and the rows’ shapes are theirs', () => {
+    expect(css).not.toContain('.modal-sheet__accessory');
+    expect(css).not.toMatch(/\.ui-list-row\[data-selected\]/);
   });
 
   it('dims a disabled field once, on the host', () => {

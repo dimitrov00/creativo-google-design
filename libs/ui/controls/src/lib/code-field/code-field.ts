@@ -39,6 +39,7 @@ export type UiCodeFieldAppearance = 'bordered' | 'plain';
  * @uiSwiftUI `TextField` with `.textInputAutocapitalization(.characters)`
  * @uiAliases promo code, coupon, voucher code, gift code, code input
  * @uiNotThis A one-time sign-in code is `ui-otp-field`.
+ * @uiCssVar --ui-field-ring The field's focus ring, in place of the accent ring: an owner that draws the surface (a pill) sets it to none and rings itself.
  */
 @Component({
   selector: 'ui-code-field',

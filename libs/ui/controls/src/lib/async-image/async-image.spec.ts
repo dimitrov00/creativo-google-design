@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UiAsyncImage } from './async-image';
@@ -76,5 +78,23 @@ describe('UiAsyncImage', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     expect(host().getAttribute('data-state')).toBe('idle');
+  });
+});
+
+describe('async-image.css · the zoom knob', () => {
+  const css = readFileSync(resolve(__dirname, 'async-image.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ');
+
+  it('scales the picture by its knob, none by default, and eases it on the slowest rung', () => {
+    const image = /\.ui-async-image__image \{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(image).toContain('scale: var(--ui-async-image-zoom, none);');
+    expect(image).toContain(
+      'scale var(--sys-motion-duration-slowest) var(--sys-motion-ease-standard)',
+    );
+    // Reduced motion drops the whole transition, the zoom's included.
+    expect(css).toMatch(
+      /prefers-reduced-motion: reduce\) \{ \.ui-async-image__placeholder, \.ui-async-image__image \{ transition: none; \}/,
+    );
   });
 });

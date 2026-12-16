@@ -27,8 +27,14 @@
     block-size: 100%;
     object-fit: cover;
     opacity: 0;
-    transition: opacity var(--sys-motion-duration-regular)
-      var(--sys-motion-ease-standard);
+    /* How far the picture is scaled inside its frame (`--ui-async-image-zoom`,
+       documented on the element): a gallery tile's hover zoom, the frame,
+       its ring and its corners staying put. `none` by default, which makes
+       no stacking context; the zoom eases on the slowest rung. */
+    scale: var(--ui-async-image-zoom, none);
+    transition:
+      opacity var(--sys-motion-duration-regular) var(--sys-motion-ease-standard),
+      scale var(--sys-motion-duration-slowest) var(--sys-motion-ease-standard);
   }
   .ui-async-image[data-state='loaded'] .ui-async-image__image {
     opacity: 1;

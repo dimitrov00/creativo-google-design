@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
+import { UiListRow } from '@creativo/ui/patterns';
 import { UiSwitch } from './switch';
 
 @Component({
@@ -81,6 +82,15 @@ describe('switch.css', () => {
       .trim();
   }
 
+  it('keeps a row at its 44 rung: in a row the switch hands back what its track overshoots', () => {
+    // (44 − 2 × 8 − 31) / 2 = −1.5 a side: a row of a switch is as tall as
+    // its neighbours, and the track still paints at 31 (≙ a Toggle in a Form).
+    expect(rule(".ui-switch[data-ui-context='listRow']")).toBe(
+      'margin-block: calc((var(--control-size-regular) - 2 * var(--sys-space-compact) - var(--ui-switch-track-block)) / 2);',
+    );
+    expect(rule('.ui-switch')).toContain('--ui-switch-track-block: 1.9375rem;');
+  });
+
   it('dims a switch that cannot be flipped', () => {
     expect(rule('.ui-switch:disabled')).toBe(
       'opacity: var(--sys-opacity-disabled);',
@@ -111,5 +121,26 @@ describe('switch.css', () => {
     expect(rule('.ui-switch[data-on]:dir(rtl) .ui-switch__knob')).toBe(
       'transform: translateX(calc(var(--ui-switch-track-block) - var(--ui-switch-track-inline)));',
     );
+  });
+});
+
+/** A switch as a row's trailing control, where a Form row stands. */
+@Component({
+  imports: [UiSwitch, UiListRow],
+  template: `<ui-list-row>
+    Приема
+    <button uiSwitch uiTrailing aria-label="Приема"></button>
+  </ui-list-row>`,
+})
+class RowHost {}
+
+describe('UiSwitch in a row', () => {
+  it('says it stands in the row, which its sheet keys the row’s rung on', () => {
+    const fixture = TestBed.createComponent(RowHost);
+    fixture.detectChanges();
+    const button = (fixture.nativeElement as HTMLElement).querySelector(
+      'button',
+    );
+    expect(button?.getAttribute('data-ui-context')).toBe('listRow');
   });
 });

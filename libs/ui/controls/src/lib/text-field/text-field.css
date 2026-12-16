@@ -10,7 +10,11 @@
     inline-size: 100%;
     min-block-size: var(--ui-text-field-size);
     padding-inline: var(--sys-space-regular);
-    border: 1px solid var(--sys-color-separator);
+    /* The hairline is a knob (`--ui-text-field-edge`, documented on the
+       field): a control that draws its own frame around the field (the
+       search field's capsule) sets it transparent; focus and an invalid
+       field keep their own edges. */
+    border: 1px solid var(--ui-text-field-edge, var(--sys-color-separator));
     border-radius: var(--control-radius-regular);
     corner-shape: var(--sys-corner-shape);
     background: var(--sys-color-fill);
@@ -21,6 +25,26 @@
         var(--sys-motion-ease-standard),
       box-shadow var(--sys-motion-duration-regular)
         var(--sys-motion-ease-standard);
+  }
+
+  /* THE FLOATING CHROME (≙ iOS 26: a control in a bar that content scrolls
+     under is glass). The bar writes `--ui-control-backdrop`
+     (floating-chrome/control-backdrop.ts); the field's translucent fill
+     frosts from it, and from nothing elsewhere. Zero specificity, so a
+     material of the field's own (`[data-material]`, below) still wins. */
+  :where(.ui-text-field) {
+    -webkit-backdrop-filter: var(--ui-control-backdrop, none);
+    backdrop-filter: var(--ui-control-backdrop, none);
+  }
+
+  /* A MATERIAL OF ITS OWN (`uiMaterial`, or the material's own
+     `data-material` stamp — ≙ `.background(.regularMaterial)` on the one
+     view): the base rule's `background` lands after the global modifier in
+     this layer, so the material's fill is restated at the field's own
+     specificity (as `.ui-button[data-material]` does); its blur is the
+     modifier's. The plain field, below, still draws no fill. */
+  .ui-text-field[data-material] {
+    background-color: var(--ui-material-fill);
   }
 
   .ui-text-field[data-control-size='small'] {
@@ -104,7 +128,7 @@
         [data-invalid],
         [data-text-field-style='plain']
       ) {
-      border-color: var(--sys-color-foreground);
+      border-color: var(--ui-text-field-edge, var(--sys-color-foreground));
     }
   }
 

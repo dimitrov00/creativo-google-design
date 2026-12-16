@@ -36,6 +36,16 @@
     isolation: isolate;
   }
 
+  /* THE FLOATING CHROME (≙ iOS 26: a control in a bar that content scrolls
+     under is glass): the track's translucent fill frosts from the bar's
+     `--ui-control-backdrop` (floating-chrome/control-backdrop.ts), and from
+     nothing elsewhere. Zero specificity: any rule of the control's own
+     wins. */
+  :where(.ui-segmented-control__track) {
+    -webkit-backdrop-filter: var(--ui-control-backdrop, none);
+    backdrop-filter: var(--ui-control-backdrop, none);
+  }
+
   /* On a material host (`uiMaterial` — over a map, a picture) the material
      is the backdrop and the track keeps only its quiet film, the glass
      button's own recipe: the fill's alpha of the current ink over it. */

@@ -12,6 +12,7 @@ import {
   output,
   PLATFORM_ID,
   ElementRef,
+  signal,
   untracked,
   viewChild,
   ViewEncapsulation,
@@ -27,6 +28,7 @@ import {
 } from '@creativo/ui/environment';
 import { UiLabel } from '@creativo/ui/icons';
 import {
+  UI_SHEET_STACKED_ATTRIBUTE,
   UiSheet,
   type UiSheetBehavior,
   type UiSheetPresentationSizing,
@@ -100,11 +102,12 @@ export type ModalSheetScrollEvent = UiSheetScrollEvent;
   providers: [provideUiEnvironment(UiModalSheet)],
   host: {
     '[attr.data-ui-provides]': 'environment().context',
-    // The sheet stamps its own open state — consumers' content-in
-    // animations key off `ui-modal-sheet[data-open]`, and state a component
-    // owns belongs on its own host, not on each consumer's template
-    // (locations' sheet animations were silently dead because only
-    // services.page.html remembered to bind this).
+    // The sheet stamps its own open state — a consumer's content-in
+    // animation keys off its own class on the shell with `[data-open]`
+    // (`.location-detail-sheet[data-open]`), never the shell's tag, and
+    // state a component owns belongs on its own host, not on each
+    // consumer's template (locations' sheet animations were silently dead
+    // because only services.page.html remembered to bind this).
     '[attr.data-open]': "open() ? '' : null",
     // Generic, reusable-shell testid/state — this component is used by
     // several consumers (services, team-showcase, …), so this stays
@@ -112,7 +115,8 @@ export type ModalSheetScrollEvent = UiSheetScrollEvent;
     // own sheet content element instead of overloading this one.
     'data-testid': 'modal-sheet',
     '[attr.data-state]': "open() ? 'open' : closing() ? 'closing' : 'closed'",
-    '[attr.data-fitted]': "fitted() ? '' : null",
+    // The gutter rung its sheet keys on (modal-sheet.css), on its own host.
+    '[attr.data-presentation-sizing]': 'uiPresentationSizing()',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -244,6 +248,8 @@ export class UiModalSheet implements UiEnvironmentSource {
   private readonly scroller = viewChild<ElementRef<HTMLElement>>('scroller');
   private readonly destroyRef = inject(DestroyRef);
   private readonly chrome = viewChild<ElementRef<HTMLElement>>('chrome');
+  /** A sheet stacked on this one is up: the scroller steps back. */
+  protected readonly covered = signal(false);
 
   constructor() {
     /*
@@ -266,6 +272,25 @@ export class UiModalSheet implements UiEnvironmentSource {
       publish();
       const observer = new ResizeObserver(publish);
       observer.observe(chrome);
+      this.destroyRef.onDestroy(() => observer.disconnect());
+    });
+    /*
+     * COVERED BY A STACKED SHEET. A sheet presented inside this one marks
+     * the surface it sits in (`UI_SHEET_STACKED_ATTRIBUTE`, sheet.ts); the
+     * shell mirrors that onto its own scroller (`data-covered`), which
+     * recedes under it (modal-sheet.css).
+     */
+    afterNextRender(() => {
+      const surface = this.scroller()?.nativeElement.parentElement;
+      if (!surface || typeof MutationObserver === 'undefined') return;
+      const read = () =>
+        this.covered.set(surface.hasAttribute(UI_SHEET_STACKED_ATTRIBUTE));
+      read();
+      const observer = new MutationObserver(read);
+      observer.observe(surface, {
+        attributes: true,
+        attributeFilter: [UI_SHEET_STACKED_ATTRIBUTE],
+      });
       this.destroyRef.onDestroy(() => observer.disconnect());
     });
     // ui-sheet re-exposes only `uiOnDismiss`; scroll progress is forwarded

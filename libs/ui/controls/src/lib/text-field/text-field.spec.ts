@@ -101,7 +101,7 @@ describe('text-field.css · the plain field', () => {
 
   it('takes no hover frame: the hover cue excludes it', () => {
     const hover =
-      /\.ui-text-field:hover[^{]*\{ border-color: var\(--sys-color-foreground\);/.exec(
+      /\.ui-text-field:hover[^{]*\{ border-color: var\(--ui-text-field-edge, var\(--sys-color-foreground\)\);/.exec(
         css,
       )?.[0];
     expect(hover).toBeDefined();
@@ -113,5 +113,53 @@ describe('text-field.css · the plain field', () => {
     expect(field.matches(selector)).toBe(false);
     field.dataset['textFieldStyle'] = 'roundedBorder';
     expect(field.matches(selector)).toBe(true);
+  });
+});
+
+/*
+ * THE FIELD'S KNOBS AND ITS GLASS, READ FROM THE STYLESHEET: one edge knob
+ * read at rest and under the pointer, a material of its own that fills it,
+ * and a bar's frost read at no specificity.
+ */
+describe('text-field.css · its edge and its glass', () => {
+  const css = readFileSync(resolve(__dirname, 'text-field.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\(\s/g, '(')
+    .replace(/\s\)/g, ')');
+  const rule = (selector: string): string => {
+    const start = css.indexOf(`${selector} {`);
+    if (start < 0) throw new Error(`no rule «${selector}» in text-field.css`);
+    return css
+      .slice(css.indexOf('{', start) + 1, css.indexOf('}', start))
+      .trim();
+  };
+
+  it('reads its hairline from the edge knob, the separator by default', () => {
+    expect(rule('.ui-text-field')).toContain(
+      'border: 1px solid var(--ui-text-field-edge, var(--sys-color-separator));',
+    );
+    // Focus and an invalid field keep their own edges.
+    expect(rule('.ui-text-field:focus-visible')).toContain(
+      'border-color: var(--sys-color-accent);',
+    );
+    expect(rule('.ui-text-field[data-invalid]')).toBe(
+      'border-color: var(--sys-color-destructive);',
+    );
+  });
+
+  it('fills a material of its own, and the plain field still draws none', () => {
+    expect(rule('.ui-text-field[data-material]')).toBe(
+      'background-color: var(--ui-material-fill);',
+    );
+    expect(css.indexOf('.ui-text-field[data-material] {')).toBeLessThan(
+      css.indexOf(".ui-text-field[data-text-field-style='plain'] {"),
+    );
+  });
+
+  it('frosts from a bar at no specificity', () => {
+    expect(rule(':where(.ui-text-field)')).toBe(
+      '-webkit-backdrop-filter: var(--ui-control-backdrop, none); backdrop-filter: var(--ui-control-backdrop, none);',
+    );
   });
 });

@@ -23,6 +23,9 @@
   <div
     #scroller
     class="modal-sheet__scroll"
+    [attr.data-fitted]="fitted() ? '' : null"
+    [attr.data-full-screen]="fullScreen() ? '' : null"
+    [attr.data-covered]="covered() ? '' : null"
     (scroll)="sheetBehavior.onScroll($event)"
   >
     <!-- The header bar doubles as the mobile drag-to-dismiss handle —

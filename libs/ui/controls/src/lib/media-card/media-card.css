@@ -36,23 +36,25 @@
     inset-block-end: var(--sys-space-compact);
     display: grid;
     gap: var(--sys-space-tight);
+    /* A LEADING STACK (≙ VStack(alignment: .leading), 2026-09-28): every
+       line sits at the leading edge at its own width, so a capsule (the
+       photo rail's «7.08») hugs its label instead of being stretched across
+       the tile; text that wraps still fills the track. */
+    justify-items: start;
     /* The card surface is the control (or sits inside one) — the caption
        is copy, never a hit target. */
     pointer-events: none;
     color: var(--sys-color-on-media);
   }
 
-  .ui-media-card__caption:empty {
-    display: none;
+  /* No line runs past the track: a nowrap or ellipsized line stays inside
+     it as it did when stretched. */
+  .ui-media-card__caption > * {
+    max-inline-size: 100%;
   }
 
-  /* A capsule HUGS its label (2026-09-28). A grid item stretches across
-     its track by default, so a badge projected straight into the caption
-     (the photo rail's «7.08») was blockified to the tile's whole width. The
-     copy lines keep the track; a capsule sits at the leading edge at its
-     own width. */
-  .ui-media-card__caption > .ui-badge {
-    justify-self: start;
+  .ui-media-card__caption:empty {
+    display: none;
   }
 
   /* A wrapped overlay title has to cohere as ONE block. The text scale's

@@ -128,15 +128,16 @@ describe('media-card.css · the tap target', () => {
     }
   });
 
-  it('lets an on-media badge in the caption hug its label, never stretch across the tile', () => {
+  it('stacks the caption at the leading edge: a badge hugs its label, never stretching across the tile', () => {
     // The caption is a grid, and a grid item stretches by default: the
-    // photo rail's «7.08» ran edge to edge. jsdom lays nothing out, so the
-    // stylesheet is the contract, and the selector is checked against the
-    // badge exactly as a consumer projects it.
-    const selector = '.ui-media-card__caption > .ui-badge';
-    const body =
-      /\.ui-media-card__caption > \.ui-badge \{([^}]*)\}/.exec(css)?.[1] ?? '';
-    expect(body).toContain('justify-self: start;');
+    // photo rail's «7.08» ran edge to edge. ≙ VStack(alignment: .leading),
+    // said once for the slot, so no rule names what is projected.
+    const caption = /\.ui-media-card__caption \{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(caption).toContain('justify-items: start;');
+    expect(
+      /\.ui-media-card__caption > \* \{([^}]*)\}/.exec(css)?.[1] ?? '',
+    ).toContain('max-inline-size: 100%;');
+    expect(css).not.toMatch(/\.ui-badge/);
 
     TestBed.configureTestingModule({
       imports: [PhotoTileHost],
@@ -149,10 +150,7 @@ describe('media-card.css · the tap target', () => {
     const badge = root.querySelector('.date') as HTMLElement;
     expect(badge.classList.contains('ui-badge')).toBe(true);
     expect(badge.hasAttribute('data-on-media')).toBe(true);
-    expect(badge.matches(selector)).toBe(true);
-    expect((root.querySelector('.line') as HTMLElement).matches(selector)).toBe(
-      false,
-    );
+    expect(badge.parentElement?.classList).toContain('ui-media-card__caption');
   });
 
   it('matches only a wrapper whose one child is the card', () => {
