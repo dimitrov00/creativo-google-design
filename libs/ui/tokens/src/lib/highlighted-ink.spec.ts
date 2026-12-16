@@ -654,11 +654,18 @@ const STATUS_DETAIL = '.ui-status-indicator > [uidetail]';
  */
 const TRAILING_DETAIL =
   ":where(.ui-list-row:not([data-variant='prominent'], [data-selected], [data-trailing-prominence='primary']) > [uitrailing]):not(svg)";
+/**
+ * A quiet capsule's words (`decreased`, no capsule drawn): the badge's own
+ * foreground at that prominence is a quiet line, so it reads the channel a
+ * row writes under it (badge.ts «ITS WORDS ARE ITS OWN FOREGROUND»).
+ */
+const QUIET_BADGE = ".ui-badge[data-prominence='decreased']";
 /** The quiet lines: they read the quiet channel. */
 const QUIET_READERS: readonly string[] = [
   QUIET_STAMP,
   STATUS_DETAIL,
   TRAILING_DETAIL,
+  QUIET_BADGE,
 ];
 /** The rows that paint a fill under a quiet line: they write the channel. */
 const QUIET_WRITERS: readonly string[] = [CHOSEN_ROW, GLASS_ROW];
@@ -834,9 +841,9 @@ describe('a card, a row and a tile under the grammar', () => {
     ],
     ['a medal tile’s caption', MEDAL, '.ui-medal__caption', WORD],
     [
-      'a quiet capsule’s words (no capsule drawn)',
+      'a quiet capsule’s words (no capsule drawn), through the channel',
       BADGE,
-      ".ui-badge[data-prominence='decreased']",
+      QUIET_BADGE,
       WORD,
     ],
     [

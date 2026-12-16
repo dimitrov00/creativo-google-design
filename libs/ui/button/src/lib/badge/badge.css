@@ -205,10 +205,16 @@
   /* ≙ .badgeProminence(.decreased) — no capsule at all, just quiet
      trailing text. This is what an INFORMATIONAL count looks like on iOS
      ("1,234 photos"), and why a plain number can still be a badge in the
-     markup: the vocabulary survives even when the chrome doesn't. */
+     markup: the vocabulary survives even when the chrome doesn't.
+
+     Its words are a QUIET LINE, so they read the channel a row writes under
+     a quiet line (`--ui-quiet-ink`, list-row.css): the secondary ink made
+     for a fill on a chosen row's wash or a menu's glass (the plain one read
+     4.20:1 on a glass segment in dark), the tertiary on a disabled row; the
+     plain secondary ink where nothing writes it, as before. */
   .ui-badge[data-prominence='decreased'] {
     background: none;
-    color: var(--sys-color-secondary-label);
+    color: var(--ui-quiet-ink, var(--sys-color-secondary-label));
     padding-inline: 0;
     font-weight: 500;
   }
