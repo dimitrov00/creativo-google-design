@@ -895,6 +895,16 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
+        'docs(showcase): each picture tile in the choosing example is named by what it shows',
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'docs(ui): the selection mark says a face is not its picture; the person tile keeps its own badge',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'feat(ui): one selection mark for every picture that can be chosen',
     },
   ],
