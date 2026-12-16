@@ -35,14 +35,14 @@ import {
   type UiRichImageSource,
   type UiRichImageUpload,
   type UiRichSlash,
-} from './rich-text-editor.model';
+} from './text-editor.model';
 import { slashCloses, slashMatches } from './rich-text-slash';
 
 /** The picture types a description takes — what the file picker offers. */
 const IMAGE_TYPES = 'image/jpeg,image/png,image/webp';
 
 /** The words the editor prints and reads out — the host's, in its language. */
-export type UiRichTextEditorWords = {
+export type UiTextEditorWords = {
   /** The toolbar's accessible name: «Форматиране». */
   readonly toolbar: string;
   /** The «/» menu's row that makes plain text: «Текст». */
@@ -91,7 +91,7 @@ export type UiRichTextEditorWords = {
 type Tool = {
   readonly command: UiRichCommand;
   readonly icon: UiIconName;
-  readonly label: keyof UiRichTextEditorWords;
+  readonly label: keyof UiTextEditorWords;
   readonly on: keyof UiRichEditorState | null;
   /** Names the button in test ids: `rich-tool-<id>`. */
   readonly id: string;
@@ -171,7 +171,7 @@ type SlashRow = {
   readonly does: UiRichCommand | SlashOpens;
   readonly section: SlashSection;
   readonly icon: UiIconName;
-  readonly word: keyof UiRichTextEditorWords;
+  readonly word: keyof UiTextEditorWords;
   /** The Markdown that makes the same block as it is typed — shown at the row's end. */
   readonly markdown: string | null;
   /** What else it is found by: its Markdown, and the short names editors know it by. */
@@ -313,11 +313,19 @@ const HISTORY: readonly Tool[] = [
 ];
 
 /**
- * The rich text editor — where staff write a description: headings, bold
- * and italic, bulleted and numbered lists, quotes, links and pictures,
- * shown as the page will show them (the text wears `ui-rich-text`'s own
- * type). It reads and answers MARKDOWN — the subset `RichTextSystem`
- * parses — so what is typed is what is stored.
+ * The text editor — where staff write a description: headings, bold and
+ * italic, bulleted and numbered lists, quotes, links and pictures, shown as
+ * the page will show them (the text wears `ui-rich-text`'s own type). It
+ * reads and answers MARKDOWN — the subset `RichTextSystem` parses — so what
+ * is typed is what is stored.
+ *
+ * SWIFTUI'S NAME. SwiftUI has no rich text editor of its own: since iOS 26
+ * its `TextEditor` edits rich text when it is bound to an `AttributedString`
+ * instead of a `String`, and `Text` draws the same value. Here the Markdown
+ * is that value, `ui-rich-text` the `Text` that draws it. A plain-text
+ * `TextEditor` (and `TextField(axis: .vertical)`) is the native
+ * `textarea[uiTextField]`: on the web the two bindings are two different
+ * elements, so the host says which one is meant.
  *
  * NOTION'S LOOK (owner, 2026-12-01). The text sits bare on the surface it
  * is written on — no box, no fill, no ring, no standing toolbar. Hints are
@@ -363,7 +371,7 @@ const HISTORY: readonly Tool[] = [
  *
  * Markup contract:
  * ```html
- * <ui-rich-text-editor
+ * <ui-text-editor
  *   [uiMarkdown]="body()"
  *   [uiWords]="words"
  *   uiLabel="Описание"
@@ -374,16 +382,17 @@ const HISTORY: readonly Tool[] = [
  *
  * @uiPurpose The editor a description is written in, Notion's way: a bare
  *   page, tools over the selection, a «/» menu of blocks, as Markdown.
- * @uiSwiftUI `TextEditor` over an `AttributedString` with a keyboard `.toolbar`
+ * @uiSwiftUI `TextEditor` bound to an `AttributedString`, with a keyboard
+ *   `.toolbar`
  * @uiAliases rich text editor, wysiwyg, markdown editor, text editor,
  *   formatting toolbar, content editor, tiptap, prosemirror, slash command,
  *   slash menu, command menu, insert block menu, notion editor, bubble menu,
  *   selection toolbar, floating toolbar, keyboard toolbar
- * @uiNotThis A few plain lines are `textarea[uiTextField]`; a description
- *   only shown is `ui-rich-text`.
+ * @uiNotThis Plain text over a few lines is `textarea[uiTextField]`; a
+ *   description only shown is `ui-rich-text`.
  */
 @Component({
-  selector: 'ui-rich-text-editor',
+  selector: 'ui-text-editor',
   imports: [
     UiButton,
     UiForegroundStyleDirective,
@@ -398,7 +407,7 @@ const HISTORY: readonly Tool[] = [
   template: `
     <div
       #surface
-      class="ui-rich-text-editor__surface"
+      class="ui-text-editor__surface"
       data-testid="rich-surface"
       (pointerdown)="startSelecting($event)"
     ></div>
@@ -407,7 +416,7 @@ const HISTORY: readonly Tool[] = [
          touch screen they ride the keyboard while the text is focused. The
          text keeps the focus either way. -->
     <ui-menu
-      class="ui-rich-text-editor__tools"
+      class="ui-text-editor__tools"
       uiRole="toolbar"
       uiPlacement="top"
       [uiPresented]="toolsShown()"
@@ -419,7 +428,7 @@ const HISTORY: readonly Tool[] = [
     >
       @if (linkOpen()) {
         <form
-          class="ui-rich-text-editor__row"
+          class="ui-text-editor__row"
           novalidate
           data-testid="rich-link"
           (submit)="applyLink($event)"
@@ -466,13 +475,13 @@ const HISTORY: readonly Tool[] = [
             {{ uiWords().linkApply }}
           </button>
           @if (linkRefused()) {
-            <p class="ui-rich-text-editor__refusal" role="alert">
+            <p class="ui-text-editor__refusal" role="alert">
               {{ uiWords().linkInvalid }}
             </p>
           }
         </form>
       } @else if (state().imageAlt !== null) {
-        <div class="ui-rich-text-editor__row" data-testid="rich-image">
+        <div class="ui-text-editor__row" data-testid="rich-image">
           <input
             uiTextField
             uiControlSize="small"
@@ -500,7 +509,7 @@ const HISTORY: readonly Tool[] = [
         </div>
       } @else {
         @for (group of groups; track $index) {
-          <div class="ui-rich-text-editor__group">
+          <div class="ui-text-editor__group">
             @for (tool of group; track tool.id) {
               <button
                 type="button"
@@ -520,7 +529,7 @@ const HISTORY: readonly Tool[] = [
             }
           </div>
         }
-        <div class="ui-rich-text-editor__group">
+        <div class="ui-text-editor__group">
           <button
             type="button"
             uiButton
@@ -555,7 +564,7 @@ const HISTORY: readonly Tool[] = [
           }
         </div>
         @if (touch()) {
-          <div class="ui-rich-text-editor__group ui-rich-text-editor__history">
+          <div class="ui-text-editor__group ui-text-editor__history">
             @for (tool of history; track tool.id) {
               <button
                 type="button"
@@ -583,7 +592,7 @@ const HISTORY: readonly Tool[] = [
          row that closes it. It keeps the rows it showed while it fades. -->
     <ui-menu
       #slashMenu
-      class="ui-rich-text-editor__slash"
+      class="ui-text-editor__slash"
       uiRole="listbox"
       uiControlSize="small"
       [uiPresented]="slashOpen()"
@@ -594,7 +603,7 @@ const HISTORY: readonly Tool[] = [
     >
       @for (section of slashView(); track section.id) {
         <div
-          class="ui-rich-text-editor__slash-section"
+          class="ui-text-editor__slash-section"
           [attr.role]="section.labelId === null ? null : 'group'"
           [attr.aria-labelledby]="section.labelId"
         >
@@ -620,12 +629,12 @@ const HISTORY: readonly Tool[] = [
               (click)="pickSlash(item.option)"
             >
               <ui-icon [uiName]="item.option.icon" aria-hidden="true" />
-              <span class="ui-rich-text-editor__slash-label">{{
+              <span class="ui-text-editor__slash-label">{{
                 item.option.label
               }}</span>
               @if (item.option.markdown !== null) {
                 <span
-                  class="ui-rich-text-editor__slash-markdown"
+                  class="ui-text-editor__slash-markdown"
                   aria-hidden="true"
                   >{{ item.option.markdown }}</span
                 >
@@ -636,14 +645,14 @@ const HISTORY: readonly Tool[] = [
       }
       @if (slashOptions().length === 0) {
         <p
-          class="ui-rich-text-editor__slash-empty"
+          class="ui-text-editor__slash-empty"
           role="presentation"
           data-testid="rich-slash-empty"
         >
           {{ uiWords().slashEmpty }}
         </p>
       }
-      <div class="ui-rich-text-editor__slash-foot">
+      <div class="ui-text-editor__slash-foot">
         <button
           uiMenuItem
           type="button"
@@ -653,11 +662,11 @@ const HISTORY: readonly Tool[] = [
           (pointermove)="pointSlash(slashOptions().length, $event)"
           (click)="dismissSlash()"
         >
-          <span class="ui-rich-text-editor__slash-label">{{
+          <span class="ui-text-editor__slash-label">{{
             uiWords().slashClose
           }}</span>
           <span
-            class="ui-rich-text-editor__slash-markdown ui-rich-text-editor__slash-key"
+            class="ui-text-editor__slash-markdown ui-text-editor__slash-key"
             aria-hidden="true"
             >esc</span
           >
@@ -675,10 +684,10 @@ const HISTORY: readonly Tool[] = [
         (change)="pickFiles($event)"
       />
     }
-    <div class="ui-rich-text-editor__foot">
+    <div class="ui-text-editor__foot">
       @if (imageRefusal(); as refusal) {
         <p
-          class="ui-rich-text-editor__refusal ui-rich-text-editor__refusal--foot"
+          class="ui-text-editor__refusal ui-text-editor__refusal--foot"
           role="alert"
           data-testid="rich-image-refusal"
         >
@@ -689,7 +698,7 @@ const HISTORY: readonly Tool[] = [
         <ui-progress-view uiControlSize="small" data-testid="rich-image-busy" />
       }
       <span
-        class="ui-rich-text-editor__count"
+        class="ui-text-editor__count"
         [attr.data-over]="over() ? '' : null"
         data-testid="rich-count"
         >{{ count() }} / {{ uiMaxChars() }}</span
@@ -700,10 +709,10 @@ const HISTORY: readonly Tool[] = [
   // what is typed looks as the page will draw it — beside the editor's own.
   styleUrls: [
     '../../../../patterns/src/lib/rich-text/rich-text.css',
-    './rich-text-editor.css',
+    './text-editor.css',
   ],
   host: {
-    class: 'ui-rich-text-editor',
+    class: 'ui-text-editor',
     tabindex: '-1',
     '[attr.data-ready]': "ready() ? '' : null",
     '[attr.data-focused]': "focused() ? '' : null",
@@ -722,13 +731,13 @@ const HISTORY: readonly Tool[] = [
   // bare `.ui-*` selectors are the system's styling contract (§3.1).
   encapsulation: ViewEncapsulation.None,
 })
-export class UiRichTextEditor {
+export class UiTextEditor {
   /** This editor's own prefix for the ids a reader is pointed to. */
-  private readonly idPrefix = `ui-rich-text-editor-${nextEditorId++}`;
+  private readonly idPrefix = `ui-text-editor-${nextEditorId++}`;
   /** The description, as the Markdown subset `RichTextSystem` reads. */
   readonly uiMarkdown = input('');
   /** The words the tools, the «/» menu and the hints print and read out. */
-  readonly uiWords = input.required<UiRichTextEditorWords>();
+  readonly uiWords = input.required<UiTextEditorWords>();
   /** The editing surface's accessible name. */
   readonly uiLabel = input.required<string>();
   /** Shown in the text while nothing is typed. */
@@ -739,6 +748,7 @@ export class UiRichTextEditor {
   readonly uiMaxChars = input<number>(RichText.BODY_MAX_CHARS);
   /** Marks the field as owing something. */
   readonly uiInvalid = input(false);
+  /** Locks the words: the tools and the «/» menu stay away, the text stays readable. */
   readonly uiDisabled = input(false);
   /**
    * Takes a picture file and answers the id the text names it by. With
@@ -950,7 +960,7 @@ export class UiRichTextEditor {
   }
 
   private async mount(): Promise<void> {
-    const { createRichTextEngine } = await import('./rich-text-editor.engine');
+    const { createRichTextEngine } = await import('./text-editor.engine');
     if (this.destroyed) return;
     const markdown = untracked(this.uiMarkdown);
     this.answered = markdown;

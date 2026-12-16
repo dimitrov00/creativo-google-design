@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { UiRichTextEditor } from '@creativo/ui/controls/rich-text-editor';
+import { UiTextEditor } from '@creativo/ui/controls/text-editor';
 import {
   Component,
   EnvironmentProviders,
@@ -1666,7 +1666,7 @@ describe('AdminPrograms — a role’s description (rich text)', () => {
 
   /** The description's editor in the sheet. */
   const editorOf = (fixture: ComponentFixture<AdminPrograms>) =>
-    fixture.debugElement.query(By.directive(UiRichTextEditor));
+    fixture.debugElement.query(By.directive(UiTextEditor));
 
   /** The editor answers `markdown`, as it does when its words change. */
   function typeBody(
@@ -1707,7 +1707,7 @@ describe('AdminPrograms — a role’s description (rich text)', () => {
     const { fixture, host } = await openStored({ positions: [stored] });
     expect(editorOf(fixture).componentInstance.uiMarkdown()).toBe('');
     expect(editorOf(fixture).componentInstance.uiDisabled()).toBe(false);
-    expect(host.querySelector('ui-rich-text-editor')).not.toBeNull();
+    expect(host.querySelector('ui-text-editor')).not.toBeNull();
   });
 
   it('saves the description beside the role, whole, in both languages', async () => {
@@ -1834,7 +1834,7 @@ describe('AdminPrograms — a course’s and an event’s description', () => {
   const text = textFixture('# What you learn', '# Какво учиш');
 
   const editorOf = (fixture: ComponentFixture<AdminPrograms>) =>
-    fixture.debugElement.query(By.directive(UiRichTextEditor));
+    fixture.debugElement.query(By.directive(UiTextEditor));
 
   function typeBody(
     fixture: ComponentFixture<AdminPrograms>,
@@ -1995,11 +1995,11 @@ describe('AdminPrograms — a description’s pictures', () => {
   const JPEG = new File(['x'], 'chair.jpg', { type: 'image/jpeg' });
 
   const editorOf = (fixture: ComponentFixture<AdminPrograms>) =>
-    fixture.debugElement.query(By.directive(UiRichTextEditor));
+    fixture.debugElement.query(By.directive(UiTextEditor));
 
   /** The editor hands the page a picked file, as its picture button does. */
   const upload = (fixture: ComponentFixture<AdminPrograms>, file: File) =>
-    (editorOf(fixture).componentInstance as UiRichTextEditor).uiImageUpload()?.(
+    (editorOf(fixture).componentInstance as UiTextEditor).uiImageUpload()?.(
       file,
     );
 

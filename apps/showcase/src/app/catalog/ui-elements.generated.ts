@@ -8,6 +8,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-progress-view'],
     selector: 'ui-progress-view',
     library: 'button',
+    importFrom: '@creativo/ui/button',
     className: 'UiProgressView',
     file: 'libs/ui/button/src/lib/progress-view/progress-view.ts',
     purpose:
@@ -99,6 +100,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiBadge'],
     selector: 'span[uiBadge]',
     library: 'button',
+    importFrom: '@creativo/ui/button',
     className: 'UiBadge',
     file: 'libs/ui/button/src/lib/badge/badge.ts',
     purpose:
@@ -206,6 +208,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiButton'],
     selector: 'button[uiButton], a[uiButton], span[uiButton]',
     library: 'button',
+    importFrom: '@creativo/ui/button',
     className: 'UiButton',
     file: 'libs/ui/button/src/lib/button/button.ts',
     purpose:
@@ -462,6 +465,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['sheet-actions'],
     selector: '[sheet-actions]',
     library: 'controls',
+    importFrom: '@creativo/ui/controls',
     className: 'UiDetailSheetActions',
     file: 'libs/ui/controls/src/lib/detail-sheet/detail-sheet.ts',
     purpose:
@@ -480,6 +484,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['sheet-leading'],
     selector: '[sheet-leading]',
     library: 'controls',
+    importFrom: '@creativo/ui/controls',
     className: 'UiSheetLeading',
     file: 'libs/ui/controls/src/lib/modal-sheet/modal-sheet.ts',
     purpose:
@@ -498,6 +503,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-ambient-video'],
     selector: 'ui-ambient-video',
     library: 'controls',
+    importFrom: '@creativo/ui/controls',
     className: 'UiAmbientVideo',
     file: 'libs/ui/controls/src/lib/ambient-video/ambient-video.ts',
     purpose:
@@ -560,6 +566,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-amount-field'],
     selector: 'ui-amount-field',
     library: 'controls',
+    importFrom: '@creativo/ui/controls',
     className: 'UiAmountField',
     file: 'libs/ui/controls/src/lib/amount-field/amount-field.ts',
     purpose:
@@ -748,6 +755,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-async-image'],
     selector: 'ui-async-image',
     library: 'controls',
+    importFrom: '@creativo/ui/controls',
     className: 'UiAsyncImage',
     file: 'libs/ui/controls/src/lib/async-image/async-image.ts',
     purpose:
@@ -822,6 +830,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-avatar'],
     selector: 'ui-avatar',
     library: 'controls',
+    importFrom: '@creativo/ui/controls',
     className: 'UiAvatar',
     file: 'libs/ui/controls/src/lib/avatar/avatar.ts',
     purpose:
@@ -920,6 +929,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-avatar-group'],
     selector: 'ui-avatar-group',
     library: 'controls',
+    importFrom: '@creativo/ui/controls',
     className: 'UiAvatarGroup',
     file: 'libs/ui/controls/src/lib/avatar-group/avatar-group.ts',
     purpose:
@@ -989,6 +999,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-avatar-orbit'],
     selector: 'ui-avatar-orbit',
     library: 'controls',
+    importFrom: '@creativo/ui/controls',
     className: 'UiAvatarOrbit',
     file: 'libs/ui/controls/src/lib/avatar-orbit/avatar-orbit.ts',
     purpose:
@@ -1058,6 +1069,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-choice-menu'],
     selector: 'ui-choice-menu',
     library: 'controls',
+    importFrom: '@creativo/ui/controls',
     className: 'UiChoiceMenu',
     file: 'libs/ui/controls/src/lib/choice-menu/choice-menu.ts',
     purpose:
@@ -1182,6 +1194,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-choice-tiles'],
     selector: 'ui-choice-tiles',
     library: 'controls',
+    importFrom: '@creativo/ui/controls',
     className: 'UiChoiceTiles',
     file: 'libs/ui/controls/src/lib/choice-tiles/choice-tiles.ts',
     purpose:
@@ -1253,6 +1266,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-code-field'],
     selector: 'ui-code-field',
     library: 'controls',
+    importFrom: '@creativo/ui/controls',
     className: 'UiCodeField',
     file: 'libs/ui/controls/src/lib/code-field/code-field.ts',
     purpose:
@@ -1433,6 +1447,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-count-stepper'],
     selector: 'ui-count-stepper',
     library: 'controls',
+    importFrom: '@creativo/ui/controls',
     className: 'UiCountStepper',
     file: 'libs/ui/controls/src/lib/count-stepper/count-stepper.ts',
     purpose:
@@ -1514,6 +1529,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-date-field'],
     selector: 'ui-date-field',
     library: 'controls',
+    importFrom: '@creativo/ui/controls',
     className: 'UiDateField',
     file: 'libs/ui/controls/src/lib/date-field/date-field.ts',
     purpose:
@@ -1695,6 +1711,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-date-pill'],
     selector: 'ui-date-pill',
     library: 'controls',
+    importFrom: '@creativo/ui/controls',
     className: 'UiDatePill',
     file: 'libs/ui/controls/src/lib/date-pill/date-pill.ts',
     purpose:
@@ -1938,6 +1955,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-date-row'],
     selector: 'ui-date-row',
     library: 'controls',
+    importFrom: '@creativo/ui/controls',
     className: 'UiDateRow',
     file: 'libs/ui/controls/src/lib/date-row/date-row.ts',
     purpose:
@@ -2124,6 +2142,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-detail-sheet'],
     selector: 'ui-detail-sheet',
     library: 'controls',
+    importFrom: '@creativo/ui/controls',
     className: 'UiDetailSheet',
     file: 'libs/ui/controls/src/lib/detail-sheet/detail-sheet.ts',
     purpose:
@@ -2224,6 +2243,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-map'],
     selector: 'ui-map',
     library: 'controls',
+    importFrom: '@creativo/ui/controls',
     className: 'UiMap',
     file: 'libs/ui/controls/src/lib/map/map.ts',
     purpose: 'An interactive map with pins, one of which can be selected.',
@@ -2332,6 +2352,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-media-card'],
     selector: 'ui-media-card',
     library: 'controls',
+    importFrom: '@creativo/ui/controls',
     className: 'UiMediaCard',
     file: 'libs/ui/controls/src/lib/media-card/media-card.ts',
     purpose:
@@ -2427,6 +2448,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-modal-sheet'],
     selector: 'ui-modal-sheet',
     library: 'controls',
+    importFrom: '@creativo/ui/controls',
     className: 'UiModalSheet',
     file: 'libs/ui/controls/src/lib/modal-sheet/modal-sheet.ts',
     purpose:
@@ -2637,6 +2659,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-month-picker'],
     selector: 'ui-month-picker',
     library: 'controls',
+    importFrom: '@creativo/ui/controls',
     className: 'UiMonthPicker',
     file: 'libs/ui/controls/src/lib/month-picker/month-picker.ts',
     purpose:
@@ -2771,6 +2794,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-otp-field'],
     selector: 'ui-otp-field',
     library: 'controls',
+    importFrom: '@creativo/ui/controls',
     className: 'UiOtpField',
     file: 'libs/ui/controls/src/lib/otp-field/otp-field.ts',
     purpose:
@@ -2878,6 +2902,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-page-control'],
     selector: 'ui-page-control',
     library: 'controls',
+    importFrom: '@creativo/ui/controls',
     className: 'UiPageControl',
     file: 'libs/ui/controls/src/lib/page-control/page-control.ts',
     purpose:
@@ -2930,6 +2955,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-phone-field'],
     selector: 'ui-phone-field',
     library: 'controls',
+    importFrom: '@creativo/ui/controls',
     className: 'UiPhoneField',
     file: 'libs/ui/controls/src/lib/phone-field/phone-field.ts',
     purpose:
@@ -3118,6 +3144,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-progress-ring'],
     selector: 'ui-progress-ring',
     library: 'controls',
+    importFrom: '@creativo/ui/controls',
     className: 'UiProgressRing',
     file: 'libs/ui/controls/src/lib/progress-ring/progress-ring.ts',
     purpose:
@@ -3185,174 +3212,11 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     ],
   },
   {
-    name: 'ui-rich-text-editor',
-    names: ['ui-rich-text-editor'],
-    selector: 'ui-rich-text-editor',
-    library: 'controls',
-    className: 'UiRichTextEditor',
-    file: 'libs/ui/controls/src/lib/rich-text-editor/rich-text-editor.ts',
-    purpose:
-      "The editor a description is written in, Notion's way: a bare page, tools over the selection, a «/» menu of blocks, as Markdown.",
-    swiftUI:
-      '`TextEditor` over an `AttributedString` with a keyboard `.toolbar`',
-    aliases: [
-      'rich text editor',
-      'wysiwyg',
-      'markdown editor',
-      'text editor',
-      'formatting toolbar',
-      'content editor',
-      'tiptap',
-      'prosemirror',
-      'slash command',
-      'slash menu',
-      'command menu',
-      'insert block menu',
-      'notion editor',
-      'bubble menu',
-      'selection toolbar',
-      'floating toolbar',
-      'keyboard toolbar',
-    ],
-    notThis:
-      'A few plain lines are `textarea[uiTextField]`; a description only shown is `ui-rich-text`.',
-    partOf: null,
-    api: [
-      {
-        name: 'uiMarkdown',
-        apiKind: 'INPUT',
-        valueType: 'string',
-        values: '',
-        default: "''",
-        required: false,
-        doc: 'The description, as the Markdown subset `RichTextSystem` reads.',
-      },
-      {
-        name: 'uiWords',
-        apiKind: 'INPUT',
-        valueType: 'UiRichTextEditorWords',
-        values:
-          "{ /** The toolbar's accessible name: «Форматиране». */ readonly toolbar: string; /** The «/» menu's row that makes plain text: «Текст». */ readonly paragraph: string; readonly heading1: string; readonly heading2: string; readonly bold: string; readonly italic: string; readonly bulletList: string; readonly orderedList: string; readonly quote: string; readonly link: string; readonly undo: string; readonly redo: string; /** The address field's name and its hint: «Адрес на връзката», «creativo.bg или имейл». */ readonly linkAddress: string; readonly linkPlaceholder: string; /** The address field's answers: «Готово», «Премахни връзката». */ readonly linkApply: string; readonly linkRemove: string; /** Said under the address field when what was typed is no address. */ readonly linkInvalid: string; /** The picture button: «Снимка». */ readonly image: string; /** The selected picture's description field and its hint: «Описание на снимката», «Какво се вижда на нея». */ readonly imageAlt: string; readonly imageAltPlaceholder: string; /** «Премахни снимката». */ readonly imageRemove: string; /** On the empty line the caret is on: «Пиши или натисни „/“ за команди…». */ readonly lineHint: string; /** The «/» menu's accessible name: «Команди». */ readonly slashMenu: string; /** The «/» menu's captions: «Основни блокове», «Вмъкване». */ readonly slashBlocks: string; readonly slashInsert: string; /** After the `/` until something is typed: «Търси…». */ readonly slashSearch: string; /** Said in the «/» menu when the words typed after the `/` find nothing: «Няма съвпадения.» */ readonly slashEmpty: string; /** The «/» menu's last row: «Затвори менюто». */ readonly slashClose: string; }",
-        default: null,
-        required: true,
-        doc: 'The words the tools, the «/» menu and the hints print and read out.',
-      },
-      {
-        name: 'uiLabel',
-        apiKind: 'INPUT',
-        valueType: 'string',
-        values: '',
-        default: null,
-        required: true,
-        doc: "The editing surface's accessible name.",
-      },
-      {
-        name: 'uiPlaceholder',
-        apiKind: 'INPUT',
-        valueType: 'string',
-        values: '',
-        default: "''",
-        required: false,
-        doc: 'Shown in the text while nothing is typed.',
-      },
-      {
-        name: 'uiHeadingLevel',
-        apiKind: 'INPUT',
-        valueType: 'number',
-        values: '',
-        default: '2',
-        required: false,
-        doc: "The heading level the body's first level takes (as `ui-rich-text`).",
-      },
-      {
-        name: 'uiMaxChars',
-        apiKind: 'INPUT',
-        valueType: 'number',
-        values: '',
-        default: 'RichText.BODY_MAX_CHARS',
-        required: false,
-        doc: 'The most characters the Markdown may hold; the counter says how many are used.',
-      },
-      {
-        name: 'uiInvalid',
-        apiKind: 'INPUT',
-        valueType: 'boolean',
-        values: '',
-        default: 'false',
-        required: false,
-        doc: 'Marks the field as owing something.',
-      },
-      {
-        name: 'uiDisabled',
-        apiKind: 'INPUT',
-        valueType: 'boolean',
-        values: '',
-        default: 'false',
-        required: false,
-        doc: '',
-      },
-      {
-        name: 'uiImageUpload',
-        apiKind: 'INPUT',
-        valueType: '((file: File) => Promise<UiRichImageUpload>) | null',
-        values: '',
-        default: 'null',
-        required: false,
-        doc: 'Takes a picture file and answers the id the text names it by. With none, the editor has no picture button and takes no picture files.',
-      },
-      {
-        name: 'uiImageSource',
-        apiKind: 'INPUT',
-        valueType: 'UiRichImageSource | null',
-        values: '',
-        default: 'null',
-        required: false,
-        doc: "Turns a picture's id into its address; `null` holds its place empty.",
-      },
-      {
-        name: 'uiMarkdownChange',
-        apiKind: 'OUTPUT',
-        valueType: 'string',
-        values: '',
-        default: null,
-        required: false,
-        doc: 'The words changed: the description as Markdown.',
-      },
-    ],
-    slots: [],
-    cssVars: [],
-    hostAttrs: [
-      {
-        name: 'data-ready',
-        values: '',
-        inputs: [],
-        doc: '',
-      },
-      {
-        name: 'data-focused',
-        values: '',
-        inputs: [],
-        doc: '',
-      },
-      {
-        name: 'data-invalid',
-        values: '',
-        inputs: ['uiInvalid'],
-        doc: '',
-      },
-      {
-        name: 'data-disabled',
-        values: '',
-        inputs: ['uiDisabled'],
-        doc: '',
-      },
-    ],
-  },
-  {
     name: 'ui-search-field',
     names: ['ui-search-field'],
     selector: 'ui-search-field',
     library: 'controls',
+    importFrom: '@creativo/ui/controls',
     className: 'UiSearchField',
     file: 'libs/ui/controls/src/lib/search-field/search-field.ts',
     purpose:
@@ -3727,6 +3591,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-segmented-control'],
     selector: 'ui-segmented-control',
     library: 'controls',
+    importFrom: '@creativo/ui/controls',
     className: 'UiSegmentedControl',
     file: 'libs/ui/controls/src/lib/segmented-control/segmented-control.ts',
     purpose:
@@ -3818,6 +3683,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-skeleton'],
     selector: 'ui-skeleton',
     library: 'controls',
+    importFrom: '@creativo/ui/controls',
     className: 'UiSkeleton',
     file: 'libs/ui/controls/src/lib/skeleton/skeleton.ts',
     purpose:
@@ -3853,6 +3719,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-slider'],
     selector: 'ui-slider',
     library: 'controls',
+    importFrom: '@creativo/ui/controls',
     className: 'UiSlider',
     file: 'libs/ui/controls/src/lib/slider/slider.ts',
     purpose:
@@ -3993,10 +3860,176 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     ],
   },
   {
+    name: 'ui-text-editor',
+    names: ['ui-text-editor'],
+    selector: 'ui-text-editor',
+    library: 'controls',
+    importFrom: '@creativo/ui/controls/text-editor',
+    className: 'UiTextEditor',
+    file: 'libs/ui/controls/src/lib/text-editor/text-editor.ts',
+    purpose:
+      "The editor a description is written in, Notion's way: a bare page, tools over the selection, a «/» menu of blocks, as Markdown.",
+    swiftUI:
+      '`TextEditor` bound to an `AttributedString`, with a keyboard `.toolbar`',
+    aliases: [
+      'rich text editor',
+      'wysiwyg',
+      'markdown editor',
+      'text editor',
+      'formatting toolbar',
+      'content editor',
+      'tiptap',
+      'prosemirror',
+      'slash command',
+      'slash menu',
+      'command menu',
+      'insert block menu',
+      'notion editor',
+      'bubble menu',
+      'selection toolbar',
+      'floating toolbar',
+      'keyboard toolbar',
+    ],
+    notThis:
+      'Plain text over a few lines is `textarea[uiTextField]`; a description only shown is `ui-rich-text`.',
+    partOf: null,
+    api: [
+      {
+        name: 'uiMarkdown',
+        apiKind: 'INPUT',
+        valueType: 'string',
+        values: '',
+        default: "''",
+        required: false,
+        doc: 'The description, as the Markdown subset `RichTextSystem` reads.',
+      },
+      {
+        name: 'uiWords',
+        apiKind: 'INPUT',
+        valueType: 'UiTextEditorWords',
+        values:
+          "{ /** The toolbar's accessible name: «Форматиране». */ readonly toolbar: string; /** The «/» menu's row that makes plain text: «Текст». */ readonly paragraph: string; readonly heading1: string; readonly heading2: string; readonly bold: string; readonly italic: string; readonly bulletList: string; readonly orderedList: string; readonly quote: string; readonly link: string; readonly undo: string; readonly redo: string; /** The address field's name and its hint: «Адрес на връзката», «creativo.bg или имейл». */ readonly linkAddress: string; readonly linkPlaceholder: string; /** The address field's answers: «Готово», «Премахни връзката». */ readonly linkApply: string; readonly linkRemove: string; /** Said under the address field when what was typed is no address. */ readonly linkInvalid: string; /** The picture button: «Снимка». */ readonly image: string; /** The selected picture's description field and its hint: «Описание на снимката», «Какво се вижда на нея». */ readonly imageAlt: string; readonly imageAltPlaceholder: string; /** «Премахни снимката». */ readonly imageRemove: string; /** On the empty line the caret is on: «Пиши или натисни „/“ за команди…». */ readonly lineHint: string; /** The «/» menu's accessible name: «Команди». */ readonly slashMenu: string; /** The «/» menu's captions: «Основни блокове», «Вмъкване». */ readonly slashBlocks: string; readonly slashInsert: string; /** After the `/` until something is typed: «Търси…». */ readonly slashSearch: string; /** Said in the «/» menu when the words typed after the `/` find nothing: «Няма съвпадения.» */ readonly slashEmpty: string; /** The «/» menu's last row: «Затвори менюто». */ readonly slashClose: string; }",
+        default: null,
+        required: true,
+        doc: 'The words the tools, the «/» menu and the hints print and read out.',
+      },
+      {
+        name: 'uiLabel',
+        apiKind: 'INPUT',
+        valueType: 'string',
+        values: '',
+        default: null,
+        required: true,
+        doc: "The editing surface's accessible name.",
+      },
+      {
+        name: 'uiPlaceholder',
+        apiKind: 'INPUT',
+        valueType: 'string',
+        values: '',
+        default: "''",
+        required: false,
+        doc: 'Shown in the text while nothing is typed.',
+      },
+      {
+        name: 'uiHeadingLevel',
+        apiKind: 'INPUT',
+        valueType: 'number',
+        values: '',
+        default: '2',
+        required: false,
+        doc: "The heading level the body's first level takes (as `ui-rich-text`).",
+      },
+      {
+        name: 'uiMaxChars',
+        apiKind: 'INPUT',
+        valueType: 'number',
+        values: '',
+        default: 'RichText.BODY_MAX_CHARS',
+        required: false,
+        doc: 'The most characters the Markdown may hold; the counter says how many are used.',
+      },
+      {
+        name: 'uiInvalid',
+        apiKind: 'INPUT',
+        valueType: 'boolean',
+        values: '',
+        default: 'false',
+        required: false,
+        doc: 'Marks the field as owing something.',
+      },
+      {
+        name: 'uiDisabled',
+        apiKind: 'INPUT',
+        valueType: 'boolean',
+        values: '',
+        default: 'false',
+        required: false,
+        doc: 'Locks the words: the tools and the «/» menu stay away, the text stays readable.',
+      },
+      {
+        name: 'uiImageUpload',
+        apiKind: 'INPUT',
+        valueType: '((file: File) => Promise<UiRichImageUpload>) | null',
+        values: '',
+        default: 'null',
+        required: false,
+        doc: 'Takes a picture file and answers the id the text names it by. With none, the editor has no picture button and takes no picture files.',
+      },
+      {
+        name: 'uiImageSource',
+        apiKind: 'INPUT',
+        valueType: 'UiRichImageSource | null',
+        values: '',
+        default: 'null',
+        required: false,
+        doc: "Turns a picture's id into its address; `null` holds its place empty.",
+      },
+      {
+        name: 'uiMarkdownChange',
+        apiKind: 'OUTPUT',
+        valueType: 'string',
+        values: '',
+        default: null,
+        required: false,
+        doc: 'The words changed: the description as Markdown.',
+      },
+    ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-ready',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-focused',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-invalid',
+        values: '',
+        inputs: ['uiInvalid'],
+        doc: '',
+      },
+      {
+        name: 'data-disabled',
+        values: '',
+        inputs: ['uiDisabled'],
+        doc: '',
+      },
+    ],
+  },
+  {
     name: 'ui-time-field',
     names: ['ui-time-field'],
     selector: 'ui-time-field',
     library: 'controls',
+    importFrom: '@creativo/ui/controls',
     className: 'UiTimeField',
     file: 'libs/ui/controls/src/lib/time-field/time-field.ts',
     purpose:
@@ -4117,6 +4150,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-unit-field'],
     selector: 'ui-unit-field',
     library: 'controls',
+    importFrom: '@creativo/ui/controls',
     className: 'UiUnitField',
     file: 'libs/ui/controls/src/lib/unit-field/unit-field.ts',
     purpose:
@@ -4287,6 +4321,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-weekday-picker'],
     selector: 'ui-weekday-picker',
     library: 'controls',
+    importFrom: '@creativo/ui/controls',
     className: 'UiWeekdayPicker',
     file: 'libs/ui/controls/src/lib/weekday-picker/weekday-picker.ts',
     purpose:
@@ -4366,6 +4401,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiChip'],
     selector: 'button[uiChip]',
     library: 'controls',
+    importFrom: '@creativo/ui/controls',
     className: 'UiChip',
     file: 'libs/ui/controls/src/lib/chip/chip.ts',
     purpose:
@@ -4452,6 +4488,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiChoiceLeading'],
     selector: 'ng-template[uiChoiceLeading]',
     library: 'controls',
+    importFrom: '@creativo/ui/controls',
     className: 'UiChoiceLeading',
     file: 'libs/ui/controls/src/lib/choice-menu/choice-menu.ts',
     purpose:
@@ -4470,6 +4507,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiPersonTile'],
     selector: 'button[uiPersonTile]',
     library: 'controls',
+    importFrom: '@creativo/ui/controls',
     className: 'UiPersonTile',
     file: 'libs/ui/controls/src/lib/person-tile/person-tile.ts',
     purpose:
@@ -4535,6 +4573,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiSearchDropdown'],
     selector: '[uiSearchDropdown]',
     library: 'controls',
+    importFrom: '@creativo/ui/controls',
     className: 'UiSearchDropdown',
     file: 'libs/ui/controls/src/lib/search-field/search-field.ts',
     purpose:
@@ -4553,6 +4592,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiSwitch'],
     selector: 'button[uiSwitch]',
     library: 'controls',
+    importFrom: '@creativo/ui/controls',
     className: 'UiSwitch',
     file: 'libs/ui/controls/src/lib/switch/switch.ts',
     purpose:
@@ -4603,6 +4643,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiTab'],
     selector: 'a[uiTab], button[uiTab]',
     library: 'controls',
+    importFrom: '@creativo/ui/controls',
     className: 'UiTab',
     file: 'libs/ui/controls/src/lib/tab-bar/tab-bar.ts',
     purpose:
@@ -4661,6 +4702,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiTabBar'],
     selector: 'nav[uiTabBar]',
     library: 'controls',
+    importFrom: '@creativo/ui/controls',
     className: 'UiTabBar',
     file: 'libs/ui/controls/src/lib/tab-bar/tab-bar.ts',
     purpose:
@@ -4707,14 +4749,16 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiTextField'],
     selector: 'input[uiTextField], textarea[uiTextField]',
     library: 'controls',
+    importFrom: '@creativo/ui/controls',
     className: 'UiTextField',
     file: 'libs/ui/controls/src/lib/text-field/text-field.ts',
     purpose:
       'The text field: the look and sizes of a native input or textarea for free text.',
-    swiftUI: '`TextField` and `TextEditor`',
+    swiftUI:
+      '`TextField`; on a `<textarea>`, `TextField(axis: .vertical)` (or a plain-text `TextEditor`)',
     aliases: ['input', 'text input', 'textarea', 'textbox', 'form field'],
     notThis:
-      'A search is `ui-search-field`, a figure with a unit `ui-unit-field`, a code `ui-code-field`, a phone number `ui-phone-field`.',
+      'A search is `ui-search-field`, a figure with a unit `ui-unit-field`, a code `ui-code-field`, a phone number `ui-phone-field`, formatted text (headings, lists, links) `ui-text-editor`.',
     partOf: null,
     api: [
       {
@@ -4779,6 +4823,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-divider'],
     selector: 'ui-divider',
     library: 'layout',
+    importFrom: '@creativo/ui/layout',
     className: 'UiDivider',
     file: 'libs/ui/layout/src/lib/divider/divider.ts',
     purpose: 'Draws the one hairline separator between two pieces of content.',
@@ -4829,6 +4874,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-flow'],
     selector: 'ui-flow',
     library: 'layout',
+    importFrom: '@creativo/ui/layout',
     className: 'UiFlow',
     file: 'libs/ui/layout/src/lib/flow/flow.ts',
     purpose:
@@ -4886,6 +4932,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-grid'],
     selector: 'ui-grid',
     library: 'layout',
+    importFrom: '@creativo/ui/layout',
     className: 'UiGrid',
     file: 'libs/ui/layout/src/lib/grid/grid.ts',
     purpose:
@@ -4967,6 +5014,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-scroll-column'],
     selector: 'ui-scroll-column',
     library: 'layout',
+    importFrom: '@creativo/ui/layout',
     className: 'UiScrollColumn',
     file: 'libs/ui/layout/src/lib/scroll-column/scroll-column.ts',
     purpose:
@@ -5044,6 +5092,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-scroll-row'],
     selector: 'ui-scroll-row',
     library: 'layout',
+    importFrom: '@creativo/ui/layout',
     className: 'UiScrollRow',
     file: 'libs/ui/layout/src/lib/scroll-row/scroll-row.ts',
     purpose:
@@ -5170,6 +5219,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-sheet'],
     selector: 'ui-sheet',
     library: 'layout',
+    importFrom: '@creativo/ui/layout',
     className: 'UiSheet',
     file: 'libs/ui/layout/src/lib/sheet/sheet.ts',
     purpose:
@@ -5271,6 +5321,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-spacer'],
     selector: 'ui-spacer',
     library: 'layout',
+    importFrom: '@creativo/ui/layout',
     className: 'UiSpacer',
     file: 'libs/ui/layout/src/lib/spacer/spacer.ts',
     purpose:
@@ -5289,6 +5340,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-stack'],
     selector: 'ui-stack',
     library: 'layout',
+    importFrom: '@creativo/ui/layout',
     className: 'UiStack',
     file: 'libs/ui/layout/src/lib/stack/stack.ts',
     purpose:
@@ -5362,6 +5414,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-toolbar'],
     selector: 'ui-toolbar',
     library: 'layout',
+    importFrom: '@creativo/ui/layout',
     className: 'UiToolbar',
     file: 'libs/ui/layout/src/lib/toolbar/toolbar.ts',
     purpose:
@@ -5439,6 +5492,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiSheetBehavior'],
     selector: '[uiSheetBehavior]',
     library: 'layout',
+    importFrom: '@creativo/ui/layout',
     className: 'UiSheetBehavior',
     file: 'libs/ui/layout/src/lib/sheet/sheet-behavior.ts',
     purpose:
@@ -5484,6 +5538,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-alert'],
     selector: 'ui-alert',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiAlert',
     file: 'libs/ui/patterns/src/lib/alert/alert.ts',
     purpose:
@@ -5578,6 +5633,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-calendar-grid'],
     selector: 'ui-calendar-grid',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiCalendarGrid',
     file: 'libs/ui/patterns/src/lib/calendar-grid/calendar-grid.ts',
     purpose:
@@ -5628,6 +5684,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-calendar-scroller'],
     selector: 'ui-calendar-scroller',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiCalendarScroller',
     file: 'libs/ui/patterns/src/lib/calendar-scroller/calendar-scroller.ts',
     purpose:
@@ -5681,6 +5738,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-camera-capture'],
     selector: 'ui-camera-capture',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiCameraCapture',
     file: 'libs/ui/patterns/src/lib/camera/camera-capture.ts',
     purpose:
@@ -5786,6 +5844,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-card', 'uiCard'],
     selector: 'ui-card, a[uiCard], button[uiCard]',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiCard',
     file: 'libs/ui/patterns/src/lib/card/card.ts',
     purpose:
@@ -5865,6 +5924,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-check-list'],
     selector: 'ui-check-list',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiCheckList',
     file: 'libs/ui/patterns/src/lib/check-list/check-list.ts',
     purpose:
@@ -5983,6 +6043,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-code-scanner'],
     selector: 'ui-code-scanner',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiCodeScanner',
     file: 'libs/ui/patterns/src/lib/code-scanner/code-scanner.ts',
     purpose:
@@ -6081,6 +6142,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-confetti'],
     selector: 'ui-confetti',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiConfetti',
     file: 'libs/ui/patterns/src/lib/confetti/confetti.ts',
     purpose:
@@ -6124,6 +6186,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-date-badge'],
     selector: 'ui-date-badge',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiDateBadge',
     file: 'libs/ui/patterns/src/lib/date-badge/date-badge.ts',
     purpose:
@@ -6212,6 +6275,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-date-tile'],
     selector: 'ui-date-tile',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiDateTile',
     file: 'libs/ui/patterns/src/lib/date-tile/date-tile.ts',
     purpose:
@@ -6286,6 +6350,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-detent-sheet'],
     selector: 'ui-detent-sheet',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiDetentSheet',
     file: 'libs/ui/patterns/src/lib/detent-sheet/detent-sheet.ts',
     purpose:
@@ -6370,6 +6435,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-empty-state'],
     selector: 'ui-empty-state',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiEmptyState',
     file: 'libs/ui/patterns/src/lib/empty-state/empty-state.ts',
     purpose:
@@ -6414,6 +6480,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-gauge'],
     selector: 'ui-gauge',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiGauge',
     file: 'libs/ui/patterns/src/lib/gauge/gauge.ts',
     purpose:
@@ -6579,6 +6646,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-list-group', 'uiListGroup'],
     selector: 'ui-list-group, ul[uiListGroup], nav[uiListGroup]',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiListGroup',
     file: 'libs/ui/patterns/src/lib/list-group/list-group.ts',
     purpose:
@@ -6622,6 +6690,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-list-row', 'uiListRow'],
     selector: 'ui-list-row, a[uiListRow], button[uiListRow], li[uiListRow]',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiListRow',
     file: 'libs/ui/patterns/src/lib/list-row/list-row.ts',
     purpose:
@@ -6841,6 +6910,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-mark-scale'],
     selector: 'ui-mark-scale',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiMarkScale',
     file: 'libs/ui/patterns/src/lib/mark-scale/mark-scale.ts',
     purpose:
@@ -6904,6 +6974,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-marked-text'],
     selector: 'ui-marked-text',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiMarkedText',
     file: 'libs/ui/patterns/src/lib/marked-text/marked-text.ts',
     purpose:
@@ -6938,6 +7009,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-medal', 'uiMedal'],
     selector: 'ui-medal, button[uiMedal]',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiMedal',
     file: 'libs/ui/patterns/src/lib/medal/medal.ts',
     purpose:
@@ -7118,6 +7190,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-menu'],
     selector: 'ui-menu',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiMenu',
     file: 'libs/ui/patterns/src/lib/menu/menu.ts',
     purpose:
@@ -7257,6 +7330,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-metric'],
     selector: 'ui-metric',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiMetric',
     file: 'libs/ui/patterns/src/lib/metric/metric.ts',
     purpose:
@@ -7412,6 +7486,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-notice'],
     selector: 'ui-notice',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiNotice',
     file: 'libs/ui/patterns/src/lib/notice/notice.ts',
     purpose:
@@ -7501,6 +7576,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-occasion-band'],
     selector: 'ui-occasion-band',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiOccasionBand',
     file: 'libs/ui/patterns/src/lib/coupon-card/occasion-band.ts',
     purpose:
@@ -7551,6 +7627,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-page-action-bar'],
     selector: 'ui-page-action-bar',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiPageActionBar',
     file: 'libs/ui/patterns/src/lib/page-action-bar/page-action-bar.ts',
     purpose:
@@ -7628,6 +7705,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-pass-card'],
     selector: 'ui-pass-card',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiPassCard',
     file: 'libs/ui/patterns/src/lib/pass-card/pass-card.ts',
     purpose:
@@ -7761,6 +7839,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-progress-disc'],
     selector: 'ui-progress-disc',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiProgressDisc',
     file: 'libs/ui/patterns/src/lib/progress-disc/progress-disc.ts',
     purpose:
@@ -7831,6 +7910,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-quick-actions'],
     selector: 'ui-quick-actions',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiQuickActions',
     file: 'libs/ui/patterns/src/lib/quick-actions/quick-actions.ts',
     purpose:
@@ -7904,6 +7984,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-rating'],
     selector: 'ui-rating',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiRating',
     file: 'libs/ui/patterns/src/lib/rating/rating.ts',
     purpose:
@@ -7946,6 +8027,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-reference'],
     selector: 'ui-reference',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiReference',
     file: 'libs/ui/patterns/src/lib/reference/reference.ts',
     purpose:
@@ -8014,6 +8096,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-reward-moment'],
     selector: 'ui-reward-moment',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiRewardMoment',
     file: 'libs/ui/patterns/src/lib/reward-moment/reward-moment.ts',
     purpose:
@@ -8058,6 +8141,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-rich-text'],
     selector: 'ui-rich-text',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiRichText',
     file: 'libs/ui/patterns/src/lib/rich-text/rich-text.ts',
     purpose:
@@ -8073,7 +8157,8 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       'description',
       'body copy',
     ],
-    notThis: 'A search match inside one line is `ui-marked-text`.',
+    notThis:
+      'A search match inside one line is `ui-marked-text`; writing a description is `ui-text-editor`.',
     partOf: null,
     api: [
       {
@@ -8113,6 +8198,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-rich-text-runs'],
     selector: 'ui-rich-text-runs',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiRichTextRuns',
     file: 'libs/ui/patterns/src/lib/rich-text/rich-text.ts',
     purpose: "Prints one block's runs: plain, bold, italic, and links.",
@@ -8128,7 +8214,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         default: null,
         required: true,
-        doc: '',
+        doc: 'The runs of one line, in reading order: their words, how they are set and where they link.',
       },
     ],
     slots: [],
@@ -8140,6 +8226,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-section-header'],
     selector: 'ui-section-header',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiSectionHeader',
     file: 'libs/ui/patterns/src/lib/section-header/section-header.ts',
     purpose:
@@ -8273,6 +8360,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-sheet-action-bar'],
     selector: 'ui-sheet-action-bar',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiSheetActionBar',
     file: 'libs/ui/patterns/src/lib/sheet-action-bar/sheet-action-bar.ts',
     purpose:
@@ -8360,6 +8448,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-sheet-header'],
     selector: 'ui-sheet-header',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiSheetHeader',
     file: 'libs/ui/patterns/src/lib/sheet-header/sheet-header.ts',
     purpose:
@@ -8438,6 +8527,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-sheet-headline'],
     selector: 'ui-sheet-headline',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiSheetHeadline',
     file: 'libs/ui/patterns/src/lib/sheet-headline/sheet-headline.ts',
     purpose:
@@ -8580,6 +8670,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-status-indicator'],
     selector: 'ui-status-indicator',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiStatusIndicator',
     file: 'libs/ui/patterns/src/lib/status-indicator/status-indicator.ts',
     purpose:
@@ -8633,6 +8724,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-stepper'],
     selector: 'ui-stepper',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiStepper',
     file: 'libs/ui/patterns/src/lib/stepper/stepper.ts',
     purpose:
@@ -8695,6 +8787,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-streak-track'],
     selector: 'ui-streak-track',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiStreakTrack',
     file: 'libs/ui/patterns/src/lib/streak-track/streak-track.ts',
     purpose:
@@ -8821,6 +8914,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-swipe-actions'],
     selector: 'ui-swipe-actions',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiSwipeActions',
     file: 'libs/ui/patterns/src/lib/swipe-actions/swipe-actions.ts',
     purpose:
@@ -8892,6 +8986,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-toast'],
     selector: 'ui-toast',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiToast',
     file: 'libs/ui/patterns/src/lib/toast/toast.ts',
     purpose:
@@ -9025,6 +9120,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiCouponCard'],
     selector: 'button[uiCouponCard], article[uiCouponCard]',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiCouponCard',
     file: 'libs/ui/patterns/src/lib/coupon-card/coupon-card.ts',
     purpose:
@@ -9174,6 +9270,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiForm'],
     selector: 'form[uiForm]',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiForm',
     file: 'libs/ui/patterns/src/lib/form/form.ts',
     purpose:
@@ -9205,6 +9302,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiHeadlineMedia'],
     selector: '[uiHeadlineMedia]',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiHeadlineMedia',
     file: 'libs/ui/patterns/src/lib/sheet-headline/sheet-headline.ts',
     purpose: "Marks the one projected avatar or medal as the headline's face.",
@@ -9222,6 +9320,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiHeadlinePlate'],
     selector: '[uiHeadlinePlate]',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiHeadlinePlate',
     file: 'libs/ui/patterns/src/lib/sheet-headline/sheet-headline.ts',
     purpose:
@@ -9241,6 +9340,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     selector:
       'button[uiMenuItem], a[uiMenuItem], label[uiMenuItem], [uiMenuItem]',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiMenuItem',
     file: 'libs/ui/patterns/src/lib/menu/menu.ts',
     purpose:
@@ -9315,6 +9415,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiMenuTrigger'],
     selector: '[uiMenuTrigger]',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiMenuTrigger',
     file: 'libs/ui/patterns/src/lib/menu/menu.ts',
     purpose:
@@ -9333,6 +9434,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiPageActions'],
     selector: '[uiPageActions]',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiPageActions',
     file: 'libs/ui/patterns/src/lib/page-action-bar/page-action-bar.ts',
     purpose:
@@ -9351,6 +9453,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiQuickAction'],
     selector: 'a[uiQuickAction], button[uiQuickAction]',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiQuickAction',
     file: 'libs/ui/patterns/src/lib/quick-actions/quick-actions.ts',
     purpose:
@@ -9429,6 +9532,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiSwipeAction'],
     selector: 'button[uiSwipeAction]',
     library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
     className: 'UiSwipeAction',
     file: 'libs/ui/patterns/src/lib/swipe-actions/swipe-actions.ts',
     purpose:
@@ -9470,6 +9574,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiFont'],
     selector: '[uiFont]',
     library: 'modifiers',
+    importFrom: '@creativo/ui/modifiers',
     className: 'UiFontDirective',
     file: 'libs/ui/modifiers/src/lib/font.directive.ts',
     purpose:
@@ -9507,6 +9612,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiForegroundStyle'],
     selector: '[uiForegroundStyle]',
     library: 'modifiers',
+    importFrom: '@creativo/ui/modifiers',
     className: 'UiForegroundStyleDirective',
     file: 'libs/ui/modifiers/src/lib/foreground.directive.ts',
     purpose:
@@ -9543,6 +9649,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiFrame'],
     selector: '[uiFrame]',
     library: 'modifiers',
+    importFrom: '@creativo/ui/modifiers',
     className: 'UiFrameDirective',
     file: 'libs/ui/modifiers/src/lib/frame.directive.ts',
     purpose:
@@ -9606,6 +9713,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiInteractive'],
     selector: '[uiInteractive]',
     library: 'modifiers',
+    importFrom: '@creativo/ui/modifiers',
     className: 'UiInteractiveDirective',
     file: 'libs/ui/modifiers/src/lib/interactive.directive.ts',
     purpose:
@@ -9639,6 +9747,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiLink'],
     selector: 'a[uiLink], button[uiLink]',
     library: 'modifiers',
+    importFrom: '@creativo/ui/modifiers',
     className: 'UiLinkDirective',
     file: 'libs/ui/modifiers/src/lib/link.directive.ts',
     purpose:
@@ -9664,6 +9773,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiMaterial'],
     selector: '[uiMaterial]',
     library: 'modifiers',
+    importFrom: '@creativo/ui/modifiers',
     className: 'UiMaterialDirective',
     file: 'libs/ui/modifiers/src/lib/material.directive.ts',
     purpose:
@@ -9707,6 +9817,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiMultilineTextAlignment'],
     selector: '[uiMultilineTextAlignment]',
     library: 'modifiers',
+    importFrom: '@creativo/ui/modifiers',
     className: 'UiMultilineTextAlignmentDirective',
     file: 'libs/ui/modifiers/src/lib/multiline-text-alignment.directive.ts',
     purpose:
@@ -9743,6 +9854,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiOverlay'],
     selector: '[uiOverlay]',
     library: 'modifiers',
+    importFrom: '@creativo/ui/modifiers',
     className: 'UiOverlayDirective',
     file: 'libs/ui/modifiers/src/lib/overlay.directive.ts',
     purpose:
@@ -9785,6 +9897,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiPadding', 'uiPaddingHorizontal', 'uiPaddingVertical'],
     selector: '[uiPadding], [uiPaddingHorizontal], [uiPaddingVertical]',
     library: 'modifiers',
+    importFrom: '@creativo/ui/modifiers',
     className: 'UiPaddingDirective',
     file: 'libs/ui/modifiers/src/lib/padding.directive.ts',
     purpose:
@@ -9851,6 +9964,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiRadius'],
     selector: '[uiRadius]',
     library: 'modifiers',
+    importFrom: '@creativo/ui/modifiers',
     className: 'UiRadiusDirective',
     file: 'libs/ui/modifiers/src/lib/radius.directive.ts',
     purpose: "Rounds an element's corners with a token radius.",
@@ -9891,6 +10005,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiReorderHandle'],
     selector: '[uiReorderHandle]',
     library: 'modifiers',
+    importFrom: '@creativo/ui/modifiers',
     className: 'UiReorderHandle',
     file: 'libs/ui/modifiers/src/lib/reorder.directive.ts',
     purpose:
@@ -9916,6 +10031,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiReorderList'],
     selector: '[uiReorderList]',
     library: 'modifiers',
+    importFrom: '@creativo/ui/modifiers',
     className: 'UiReorderList',
     file: 'libs/ui/modifiers/src/lib/reorder.directive.ts',
     purpose:
@@ -9960,6 +10076,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiReveal'],
     selector: '[uiReveal]',
     library: 'modifiers',
+    importFrom: '@creativo/ui/modifiers',
     className: 'UiRevealDirective',
     file: 'libs/ui/modifiers/src/lib/reveal.directive.ts',
     purpose:
@@ -10028,6 +10145,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiText'],
     selector: '[uiText]',
     library: 'modifiers',
+    importFrom: '@creativo/ui/modifiers',
     className: 'UiTextDirective',
     file: 'libs/ui/modifiers/src/lib/text.directive.ts',
     purpose:
@@ -10047,6 +10165,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiVisuallyHidden'],
     selector: '[uiVisuallyHidden]',
     library: 'modifiers',
+    importFrom: '@creativo/ui/modifiers',
     className: 'UiVisuallyHiddenDirective',
     file: 'libs/ui/modifiers/src/lib/visually-hidden.directive.ts',
     purpose: 'Hides an element from sight while screen readers still read it.',
@@ -10077,6 +10196,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['uiWeight'],
     selector: '[uiWeight]',
     library: 'modifiers',
+    importFrom: '@creativo/ui/modifiers',
     className: 'UiWeightDirective',
     file: 'libs/ui/modifiers/src/lib/weight.directive.ts',
     purpose: "Overrides the font weight that an element's text style carries.",
@@ -10111,6 +10231,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-bar-chart'],
     selector: 'ui-bar-chart',
     library: 'charts',
+    importFrom: '@creativo/ui/charts',
     className: 'UiBarChart',
     file: 'libs/ui/charts/src/lib/bar-chart/bar-chart.ts',
     purpose:
@@ -10274,6 +10395,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-heatmap'],
     selector: 'ui-heatmap',
     library: 'charts',
+    importFrom: '@creativo/ui/charts',
     className: 'UiHeatmap',
     file: 'libs/ui/charts/src/lib/heatmap/heatmap.ts',
     purpose: 'A grid of cells tinted by value, such as weekday by hour.',
@@ -10334,6 +10456,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-line-chart'],
     selector: 'ui-line-chart',
     library: 'charts',
+    importFrom: '@creativo/ui/charts',
     className: 'UiLineChart',
     file: 'libs/ui/charts/src/lib/line-chart/line-chart.ts',
     purpose:
@@ -10506,6 +10629,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-radar'],
     selector: 'ui-radar',
     library: 'charts',
+    importFrom: '@creativo/ui/charts',
     className: 'UiRadar',
     file: 'libs/ui/charts/src/lib/radar/radar.ts',
     purpose:
@@ -10608,6 +10732,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-ring-chart'],
     selector: 'ui-ring-chart',
     library: 'charts',
+    importFrom: '@creativo/ui/charts',
     className: 'UiRingChart',
     file: 'libs/ui/charts/src/lib/ring-chart/ring-chart.ts',
     purpose:
@@ -10697,6 +10822,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-spark-bars'],
     selector: 'ui-spark-bars',
     library: 'charts',
+    importFrom: '@creativo/ui/charts',
     className: 'UiSparkBars',
     file: 'libs/ui/charts/src/lib/spark-bars/spark-bars.ts',
     purpose: 'A tiny bar graph without axes or words, for a card.',
@@ -10814,6 +10940,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-spark-line'],
     selector: 'ui-spark-line',
     library: 'charts',
+    importFrom: '@creativo/ui/charts',
     className: 'UiSparkLine',
     file: 'libs/ui/charts/src/lib/spark-line/spark-line.ts',
     purpose:
@@ -10890,6 +11017,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-icon'],
     selector: 'ui-icon',
     library: 'icons',
+    importFrom: '@creativo/ui/icons',
     className: 'UiIcon',
     file: 'libs/ui/icons/src/lib/icon/icon.ts',
     purpose:
@@ -10986,6 +11114,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-label'],
     selector: 'ui-label',
     library: 'icons',
+    importFrom: '@creativo/ui/icons',
     className: 'UiLabel',
     file: 'libs/ui/icons/src/lib/label/label.ts',
     purpose:
@@ -11054,6 +11183,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     names: ['ui-logo'],
     selector: 'ui-logo',
     library: 'icons',
+    importFrom: '@creativo/ui/icons',
     className: 'UiLogo',
     file: 'libs/ui/icons/src/lib/logo/logo.ts',
     purpose:

@@ -48,13 +48,13 @@ import {
   type UiRichEngine,
   type UiRichEngineOptions,
   type UiRichImageSource,
-} from './rich-text-editor.model';
+} from './text-editor.model';
 import { slashMayOpen } from './rich-text-slash';
 
 /*
  * THE ENGINE — Tiptap (ProseMirror) set up for exactly the subset a
  * description may hold, in its own module so it is fetched only when an
- * editor is drawn (`rich-text-editor.ts` imports it on demand).
+ * editor is drawn (`text-editor.ts` imports it on demand).
  *
  * NO HTML STRING EVER REACHES THE PAGE. The site's security header forbids
  * it (`require-trusted-types-for 'script'`), and the three places the
@@ -62,7 +62,7 @@ import { slashMayOpen } from './rich-text-slash';
  * - the document comes in and goes out as JSON (`documentOf`, `blocksOf`),
  *   never as an HTML string;
  * - the library's own style tag is off (`injectCSS: false`) — its rules are
- *   in `rich-text-editor.css`;
+ *   in `text-editor.css`;
  * - a paste or a drop from outside is taken as PLAIN TEXT before the
  *   library reads the clipboard's HTML. What was copied inside this editor
  *   is remembered here, so pasting it back keeps its formatting.
@@ -139,14 +139,14 @@ function richImage(source: UiRichImageSource, drawn: Set<DrawnImage>) {
       renderHTML({ node }) {
         return [
           'div',
-          { class: 'ui-rich-text-editor__image' },
+          { class: 'ui-text-editor__image' },
           String(node.attrs['imageAlt'] ?? ''),
         ];
       },
       addNodeView() {
         return ({ node }) => {
           const frame = document.createElement('figure');
-          frame.className = 'ui-rich-text-editor__image';
+          frame.className = 'ui-text-editor__image';
           const image = document.createElement('img');
           image.className = 'ui-rich-text__image';
           image.draggable = false;
@@ -296,7 +296,7 @@ function slashMenu(search: () => string) {
                   () => {
                     // Drawn as every hint of the editor is: a placeholder.
                     const ghost = document.createElement('span');
-                    ghost.className = 'ui-rich-text-editor__slash-ghost';
+                    ghost.className = 'ui-text-editor__slash-ghost';
                     ghost.setAttribute('aria-hidden', 'true');
                     ghost.setAttribute('data-placeholder', words);
                     return ghost;
@@ -474,7 +474,7 @@ export function createRichTextEngine(
       scrollThreshold: clearance,
       scrollMargin: clearance,
       attributes: {
-        class: 'ui-rich-text ui-rich-text-editor__content',
+        class: 'ui-rich-text ui-text-editor__content',
         role: 'textbox',
         'aria-multiline': 'true',
         'aria-label': options.label,

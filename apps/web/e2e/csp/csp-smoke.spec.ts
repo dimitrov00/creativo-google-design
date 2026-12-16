@@ -459,7 +459,7 @@ test.describe('the CSP smoke — the real artifact behind the real headers', () 
     });
     await expect(editor.getByTestId('rich-image-refusal')).toHaveCount(0);
     await expect(
-      editor.locator('.ui-rich-text-editor__image:not([data-pending]) img'),
+      editor.locator('.ui-text-editor__image:not([data-pending]) img'),
     ).toBeVisible({ timeout: 30_000 });
     await editor.getByTestId('rich-image-alt').fill('Столът');
     await text.press('ControlOrMeta+Z');
@@ -487,7 +487,7 @@ test.describe('the CSP smoke — the real artifact behind the real headers', () 
     const reopened = page.getByTestId('admin-position-body-bg');
     await expect(reopened).toContainText('Какво правиш', { timeout: 20_000 });
     await expect(
-      reopened.locator('.ui-rich-text-editor__image:not([data-pending]) img'),
+      reopened.locator('.ui-text-editor__image:not([data-pending]) img'),
     ).toBeVisible({ timeout: 20_000 });
 
     // The page: the role's sheet draws the description and its picture.

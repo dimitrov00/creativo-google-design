@@ -1,0 +1,10 @@
+/* A page's reading column. */
+.sc-rich-text-column {
+  inline-size: min(100%, 32rem);
+}
+
+/* A narrow column, so two pictures stand side by side. */
+.sc-rich-text-narrow {
+  inline-size: min(100%, 12rem);
+  text-align: start;
+}

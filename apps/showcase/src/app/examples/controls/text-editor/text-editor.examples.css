@@ -1,0 +1,18 @@
+/* A form's column, the width the admin writes a description in. */
+.sc-text-editor-column {
+  inline-size: min(100%, 32rem);
+}
+
+/* What the editor answered, as it is stored. */
+.sc-text-editor-markdown {
+  margin: 0;
+  padding: var(--sys-space-regular);
+  border-radius: var(--control-radius-subtle);
+  corner-shape: var(--sys-corner-shape);
+  background: var(--sys-color-fill);
+  font: var(--sys-font-footnote);
+  font-family: var(--sys-font-family-mono);
+  color: var(--sys-color-secondary-label);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

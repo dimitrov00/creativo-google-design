@@ -67,11 +67,31 @@
   /* Multiline form (≙ SwiftUI TextField(axis: .vertical)) — the single-line
      min-block-size would read as one squat row; the textarea instead opens
      at roughly two rows OF ITS OWN TIER (small/regular/large scale with the
-     control size) and grows by user drag on the block axis only. */
+     control size). Where content sizing is missing it keeps a fixed height
+     the reader can drag taller. */
   textarea.ui-text-field {
     min-block-size: calc(var(--ui-text-field-size) * 2);
     padding-block: var(--sys-space-compact);
     resize: vertical;
+  }
+
+  /* It grows with its text, a line at a time, and never needs a drag
+     handle: SwiftUI's vertical field has none. The markup's `rows` is the
+     room it keeps while it holds fewer lines, exactly that many
+     (≙ `.lineLimit(n, reservesSpace: true)`), in place of the two-row
+     floor: content sizing ignores `rows`, so the directive hands it over
+     as `--ui-text-field-rows`, counted in the field's own line height plus
+     its inset and its 1px frame. */
+  @supports (field-sizing: content) {
+    textarea.ui-text-field {
+      field-sizing: content;
+      resize: none;
+    }
+    textarea.ui-text-field[rows] {
+      min-block-size: calc(
+        var(--ui-text-field-rows, 2) * 1lh + 2 * var(--sys-space-compact) + 2px
+      );
+    }
   }
 
   /* Pointer-hover devices only — a pre-focus "this is clickable" cue with

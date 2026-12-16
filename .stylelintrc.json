@@ -54,7 +54,7 @@
         "libs/ui/controls/src/lib/month-picker/month-picker.css",
         "libs/ui/controls/src/lib/person-tile/person-tile.css",
         "libs/ui/controls/src/lib/phone-field/phone-field.css",
-        "libs/ui/controls/src/lib/rich-text-editor/rich-text-editor.css",
+        "libs/ui/controls/src/lib/text-editor/text-editor.css",
         "libs/ui/controls/src/lib/search-field/search-field.css",
         "libs/ui/controls/src/lib/segmented-control/segmented-control.css",
         "libs/ui/controls/src/lib/skeleton/skeleton.css",

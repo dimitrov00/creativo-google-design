@@ -1,8 +1,10 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  HostAttributeToken,
   ViewEncapsulation,
   computed,
+  inject,
   input,
 } from '@angular/core';
 import {
@@ -33,12 +35,19 @@ import {
  * system control that draws its own field (the search field, the phone
  * field's search) names the style, so its anatomy never follows a form.
  *
+ * ON A TEXTAREA (≙ `TextField(axis: .vertical)`) the field grows with its
+ * text, a line at a time, with no drag handle. The markup's `rows` is the
+ * room it keeps while it holds fewer lines (≙ `.lineLimit(n,
+ * reservesSpace: true)`); without it, it opens at two rows of its tier.
+ *
  * @uiPurpose The text field: the look and sizes of a native input or textarea
  *   for free text.
- * @uiSwiftUI `TextField` and `TextEditor`
+ * @uiSwiftUI `TextField`; on a `<textarea>`, `TextField(axis: .vertical)`
+ *   (or a plain-text `TextEditor`)
  * @uiAliases input, text input, textarea, textbox, form field
  * @uiNotThis A search is `ui-search-field`, a figure with a unit
- *   `ui-unit-field`, a code `ui-code-field`, a phone number `ui-phone-field`.
+ *   `ui-unit-field`, a code `ui-code-field`, a phone number `ui-phone-field`,
+ *   formatted text (headings, lists, links) `ui-text-editor`.
  */
 @Component({
   selector: 'input[uiTextField], textarea[uiTextField]',
@@ -56,6 +65,7 @@ import {
     '[attr.data-control-size]': 'look().controlSize',
     '[attr.data-invalid]': 'uiInvalid() ? "" : null',
     '[attr.aria-invalid]': 'uiInvalid() || null',
+    '[style.--ui-text-field-rows]': 'rows',
   },
 })
 export class UiTextField {
@@ -68,6 +78,14 @@ export class UiTextField {
   readonly uiControlSize = input<UiControlSize | undefined>(undefined);
   readonly uiInvalid = input(false);
 
+  /**
+   * The lines a textarea keeps room for, from the markup's `rows`: content
+   * sizing ignores the attribute itself (`text-field.css`). `null` on an
+   * input and on a textarea that names none.
+   */
+  protected readonly rows = rowsOf(
+    inject(new HostAttributeToken('rows'), { optional: true }),
+  );
   /** Where the field stands: the nearest container's environment. */
   protected readonly environment = injectUiEnvironment();
   private readonly looks = injectUiLooks();
@@ -84,4 +102,11 @@ export class UiTextField {
       uiLookAt(TEXT_FIELD_LOOKS, this.looks().textField, environment.context),
     );
   });
+}
+
+/** A positive whole `rows` attribute, or `null`. */
+function rowsOf(raw: string | null): number | null {
+  if (raw === null) return null;
+  const rows = Number(raw);
+  return Number.isInteger(rows) && rows > 0 ? rows : null;
 }

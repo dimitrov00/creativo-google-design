@@ -4,7 +4,7 @@
      standing toolbar. The tools come when there is something to act on
      (`ui-menu`'s toolbar, over the selection or over a phone's keyboard),
      and the hints are drawn in the text itself. */
-  .ui-rich-text-editor {
+  .ui-text-editor {
     display: flex;
     flex-direction: column;
     min-inline-size: 0;
@@ -12,24 +12,24 @@
     outline: none;
   }
 
-  .ui-rich-text-editor[data-disabled] {
+  .ui-text-editor[data-disabled] {
     opacity: var(--sys-opacity-disabled);
   }
 
   /* THE TOOLS — groups of tools parted by the toolbar's gap, never a
      hairline. On a phone's bar undo and redo keep the trailing end. */
-  .ui-rich-text-editor__group {
+  .ui-text-editor__group {
     display: flex;
     flex: none;
     align-items: center;
   }
 
-  .ui-rich-text-editor__history {
+  .ui-text-editor__history {
     margin-inline-start: auto;
   }
 
   /* The address row, and a picture's description, in the tools' place. */
-  .ui-rich-text-editor__row {
+  .ui-text-editor__row {
     display: flex;
     flex: 1 1 auto;
     flex-wrap: wrap;
@@ -38,12 +38,12 @@
     min-inline-size: min(18rem, 100%);
   }
 
-  .ui-rich-text-editor__row > .ui-text-field {
+  .ui-text-editor__row > .ui-text-field {
     flex: 1 1 10rem;
     inline-size: auto;
   }
 
-  .ui-rich-text-editor__refusal {
+  .ui-text-editor__refusal {
     flex: 1 0 100%;
     margin: 0;
     color: var(--sys-color-destructive-label);
@@ -52,12 +52,12 @@
 
   /* The text. A press anywhere on the page lands in it, so it is never a
      small target inside a large box. */
-  .ui-rich-text-editor__surface {
+  .ui-text-editor__surface {
     min-block-size: 8rem;
     cursor: text;
   }
 
-  .ui-rich-text-editor__content {
+  .ui-text-editor__content {
     min-block-size: 8rem;
     outline: none;
     white-space: pre-wrap;
@@ -67,24 +67,24 @@
   }
 
   /* The editor needs real white space kept where `ui-rich-text` folds it. */
-  .ui-rich-text-editor__content .ui-rich-text__paragraph,
-  .ui-rich-text-editor__content .ui-rich-text__quote {
+  .ui-text-editor__content .ui-rich-text__paragraph,
+  .ui-text-editor__content .ui-rich-text__quote {
     white-space: pre-wrap;
   }
 
-  .ui-rich-text-editor__content li > p,
-  .ui-rich-text-editor__content blockquote > p {
+  .ui-text-editor__content li > p,
+  .ui-text-editor__content blockquote > p {
     margin: 0;
   }
 
-  .ui-rich-text-editor__content blockquote > p + p {
+  .ui-text-editor__content blockquote > p + p {
     margin-block-start: var(--sys-space-tight);
   }
 
   /* Touch devices floor the text at 1rem so focusing never zooms the page
      (the same rule every text-entry control carries). */
   @media (hover: none) and (pointer: coarse) {
-    .ui-rich-text-editor__content {
+    .ui-text-editor__content {
       font-size: 1rem;
     }
   }
@@ -93,10 +93,8 @@
      it is focused, on the empty line the caret is on, the block's name in a
      heading or how to reach the «/» menu. Words, so the secondary ink: the
      placeholder ink of every house field (text-field.css). */
-  .ui-rich-text-editor__content .is-editor-empty:first-child::before,
-  .ui-rich-text-editor[data-focused]
-    .ui-rich-text-editor__content
-    .is-empty::before {
+  .ui-text-editor__content .is-editor-empty:first-child::before,
+  .ui-text-editor[data-focused] .ui-text-editor__content .is-empty::before {
     content: attr(data-placeholder);
     float: inline-start;
     block-size: 0;
@@ -105,27 +103,27 @@
   }
 
   /* An empty text the host is owed: its hint in the destructive ink. */
-  .ui-rich-text-editor[data-invalid]
-    .ui-rich-text-editor__content
+  .ui-text-editor[data-invalid]
+    .ui-text-editor__content
     .is-editor-empty::before {
     color: var(--sys-color-destructive-label);
   }
 
   /* After a `/` with nothing typed yet: «Търси…» — a placeholder, drawn
      as the editor's other hints are. */
-  .ui-rich-text-editor__slash-ghost {
+  .ui-text-editor__slash-ghost {
     pointer-events: none;
     user-select: none;
   }
 
-  .ui-rich-text-editor__slash-ghost::after {
+  .ui-text-editor__slash-ghost::after {
     content: attr(data-placeholder);
     color: var(--sys-color-secondary-label);
   }
 
   /* A picture: a frame that holds its place (the engine sets its
      aspect ratio from the id), filled while the address is on its way. */
-  .ui-rich-text-editor__image {
+  .ui-text-editor__image {
     display: block;
     margin: 0;
     overflow: hidden;
@@ -135,22 +133,22 @@
     cursor: default;
   }
 
-  .ui-rich-text-editor__image[data-pending] {
+  .ui-text-editor__image[data-pending] {
     min-block-size: 6rem;
   }
 
-  .ui-rich-text-editor__image[data-pending] > img {
+  .ui-text-editor__image[data-pending] > img {
     visibility: hidden;
   }
 
-  .ui-rich-text-editor__content .ProseMirror-selectednode {
+  .ui-text-editor__content .ProseMirror-selectednode {
     outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);
     outline-offset: var(--sys-focus-ring-offset);
   }
 
   /* The foot: why a picture did not land, the ring while one goes up, and
      the count — quiet, at the trailing edge. */
-  .ui-rich-text-editor__foot {
+  .ui-text-editor__foot {
     display: flex;
     align-items: center;
     justify-content: flex-end;
@@ -158,17 +156,17 @@
     padding-block-start: var(--sys-space-compact);
   }
 
-  .ui-rich-text-editor__refusal--foot {
+  .ui-text-editor__refusal--foot {
     flex: 1 1 auto;
   }
 
-  .ui-rich-text-editor__count {
+  .ui-text-editor__count {
     color: var(--sys-color-secondary-label);
     font: var(--sys-font-footnote);
     font-variant-numeric: tabular-nums;
   }
 
-  .ui-rich-text-editor__count[data-over] {
+  .ui-text-editor__count[data-over] {
     color: var(--sys-color-destructive-label);
   }
 
@@ -178,14 +176,14 @@
      ink: on the lit or pressed row the menu steps it to its highlighted
      twin with the layer (menu.css; owner, 2026-12-11: «Yes, fix the
      hints»), so it is never coloured by state here. */
-  .ui-rich-text-editor__slash-label {
+  .ui-text-editor__slash-label {
     flex: 1 1 auto;
     min-inline-size: 0;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  .ui-rich-text-editor__slash-markdown {
+  .ui-text-editor__slash-markdown {
     flex: none;
     color: var(--sys-color-secondary-label);
     font: var(--sys-font-footnote);
@@ -194,13 +192,13 @@
 
   /* A finger has no Esc key: the closing row says only what it does. */
   @media (hover: none) {
-    .ui-rich-text-editor__slash-key {
+    .ui-text-editor__slash-key {
       display: none;
     }
   }
 
   /* Nothing matches: one quiet line where the rows were. */
-  .ui-rich-text-editor__slash-empty {
+  .ui-text-editor__slash-empty {
     margin: 0;
     padding: var(--sys-space-compact) var(--sys-space-regular);
     color: var(--sys-color-secondary-label);
@@ -208,7 +206,7 @@
   }
 
   /* The closing row: its own section, parted by the menu's seam. */
-  .ui-rich-text-editor__slash-foot {
+  .ui-text-editor__slash-foot {
     margin-block-start: var(--sys-space-tight);
   }
 }

@@ -9,8 +9,14 @@ export interface UiElementDoc {
   /** Every name the selector answers to; the first is `name`. */
   readonly names: readonly string[];
   readonly selector: string;
-  /** The sub-library: imported from `@creativo/ui/<library>`. */
+  /** The sub-library it lives in (`libs/ui/<library>`). */
   readonly library: string;
+  /**
+   * What it is imported from: the sub-library's barrel,
+   * `@creativo/ui/<library>`, or an entry of its own beside it
+   * (`@creativo/ui/controls/text-editor`).
+   */
+  readonly importFrom: string;
   readonly className: string;
   /** The source file, relative to the workspace root. */
   readonly file: string;

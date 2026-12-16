@@ -292,13 +292,6 @@
   color: var(--sys-color-destructive-label);
 }
 
-/* The team note's textarea is the same lone row in its other face, so the
-   box must not add a second surface inside the segment it already has. */
-.staff-visit__note {
-  min-block-size: calc(var(--sys-space-unit) * 10);
-  resize: vertical;
-}
-
 /* ── THE DOCK ─────────────────────────────────────────────────────────
  *
  * No commit control: `staffEditAppointment` does not exist, so the label is

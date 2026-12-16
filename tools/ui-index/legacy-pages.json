@@ -103,5 +103,5 @@
     "/controls/coupon-card": ["uiCouponCard", "ui-occasion-band"],
     "/controls/medal": ["ui-medal"]
   },
-  "withoutPage": ["ui-rich-text", "ui-rich-text-editor"]
+  "withoutPage": []
 }

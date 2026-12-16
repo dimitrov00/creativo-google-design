@@ -638,6 +638,15 @@ export function render(libraries) {
     if (whole.length + parts.length === 0) continue;
     lines.push('', `## ${library.name}`, '');
     lines.push(`Import from \`@creativo/ui/${library.name}\`.`, '');
+    for (const element of whole) {
+      if (importFrom(library, element) === `@creativo/ui/${library.name}`) {
+        continue;
+      }
+      lines.push(
+        `${code(cell(element.selector))} has an entry of its own: import it from \`${importFrom(library, element)}\`.`,
+        '',
+      );
+    }
     if (whole.length > 0) {
       lines.push(
         '| Element | What it is for | SwiftUI | Not this when |',
@@ -665,6 +674,11 @@ export function render(libraries) {
   return `${lines.join('\n')}\n`;
 }
 
+/** The specifier an element is imported by; the barrel's when none is known. */
+function importFrom(library, element) {
+  return element.importFrom ?? `@creativo/ui/${library.name}`;
+}
+
 /**
  * The index as a TypeScript module for the showcase, before Prettier. One
  * record per exported element, parts included, in library then name order.
@@ -678,6 +692,7 @@ export function renderCatalog(libraries) {
         names,
         selector: element.selector,
         library: library.name,
+        importFrom: importFrom(library, element),
         className: element.className,
         file: element.file,
         purpose: element.tags.uiPurpose ?? '',
@@ -810,6 +825,17 @@ export function readStylesheet(file, seen = new Set()) {
   return [...imported, text].join('\n');
 }
 
+/**
+ * The specifier an entry of a sub-library is imported by: the barrel is
+ * `@creativo/ui/<library>`, an entry of its own beside it adds its name
+ * (`@creativo/ui/controls/text-editor`).
+ */
+export function importOf(library, entry) {
+  return entry === 'index.ts'
+    ? `@creativo/ui/${library}`
+    : `@creativo/ui/${library}/${entry.replace(/\.ts$/, '')}`;
+}
+
 /** Reads `libs/ui` under `root` and returns its elements by sub-library. */
 export function collect(root = WORKSPACE_ROOT) {
   const namedInCode = customPropertiesInCode(root);
@@ -817,7 +843,7 @@ export function collect(root = WORKSPACE_ROOT) {
     const source = join(root, 'libs/ui', name, 'src');
     // The barrel, and every entry of its own beside it (an element kept
     // out of the barrel so only the screens that mount it load it —
-    // `rich-text-editor.ts`).
+    // `text-editor.ts`).
     const entries = readdirSync(source)
       .filter(
         (file) =>
@@ -829,9 +855,11 @@ export function collect(root = WORKSPACE_ROOT) {
         a === 'index.ts' ? -1 : b === 'index.ts' ? 1 : a.localeCompare(b),
       );
     const specifiers = entries.flatMap((entry) =>
-      exportedFiles(readFileSync(join(source, entry), 'utf8')),
+      exportedFiles(readFileSync(join(source, entry), 'utf8')).map(
+        (specifier) => ({ specifier, importFrom: importOf(name, entry) }),
+      ),
     );
-    const elements = specifiers.flatMap((specifier) => {
+    const elements = specifiers.flatMap(({ specifier, importFrom }) => {
       const file = join(source, `${specifier}.ts`);
       if (!existsSync(file)) return [];
       const beside = (path) => resolve(dirname(file), path);
@@ -839,17 +867,20 @@ export function collect(root = WORKSPACE_ROOT) {
         readFileSync(file, 'utf8'),
         relative(root, file),
       ).map((element) =>
-        withReference(element, {
-          template:
-            element.templateUrl !== null &&
-            existsSync(beside(element.templateUrl))
-              ? readFileSync(beside(element.templateUrl), 'utf8')
-              : '',
-          css: element.styleUrls
-            .map((path) => readStylesheet(beside(path)))
-            .join('\n'),
-          namedInCode,
-        }),
+        withReference(
+          { ...element, importFrom },
+          {
+            template:
+              element.templateUrl !== null &&
+              existsSync(beside(element.templateUrl))
+                ? readFileSync(beside(element.templateUrl), 'utf8')
+                : '',
+            css: element.styleUrls
+              .map((path) => readStylesheet(beside(path)))
+              .join('\n'),
+            namedInCode,
+          },
+        ),
       );
     });
     return { name, elements };
