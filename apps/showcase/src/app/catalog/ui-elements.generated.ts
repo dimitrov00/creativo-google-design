@@ -196,6 +196,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
       {
+        name: 'data-backdrop',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
         name: 'data-corner',
         values: '',
         inputs: ['uiCorner'],
@@ -6354,6 +6360,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         name: 'data-control-size',
         values: "'regular' | 'large'",
         inputs: ['uiControlSize'],
+        doc: '',
+      },
+      {
+        name: 'data-backdrop',
+        values: '',
+        inputs: [],
         doc: '',
       },
     ],

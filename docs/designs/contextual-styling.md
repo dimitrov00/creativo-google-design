@@ -1010,9 +1010,12 @@ As built in Phase 7, where it departs from § 5.8:
 - **A new backdrop, `surfaceSecondary`** (≙ `secondarySystemGroupedBackground`):
   a list group gives it to its rows outside a menu, and a muted card to
   what it holds. The medal reads it for its contrast warning instead of
-  walking `closest('.ui-card')` and `closest('.ui-list-group')`. Nothing
-  else reads it yet: the button, the badge and the avatar ask only whether
-  it is `media`.
+  walking `closest('.ui-card')` and `closest('.ui-list-group')`. The badge
+  and the date tile stamp it (`data-backdrop`) and key their grey-ground
+  rules on that stamp: the neutral capsule takes the control fill, a past
+  tile the surface chip (both were `.ui-card[data-tone='muted'] …` rules,
+  so a list group's rows now get them too). The button and the avatar ask
+  only whether it is `media`.
 - **Two knobs, two context blocks.** `--ui-list-row-fill` is the segment's
   fill (`var(--sys-color-fill)` for a glass segment, the list's block
   narrowed by `[data-row-background='glass']`), and the chosen segment's

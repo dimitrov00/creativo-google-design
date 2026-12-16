@@ -145,16 +145,17 @@
     --ui-badge-on-solid: var(--sys-color-on-destructive);
   }
 
-  /* A NEUTRAL CAPSULE ON A MUTED CARD (2026-09-28). The neutral face IS
-     the muted card's colour (`surface-secondary` both), so there the
-     capsule vanished — the «Злато» tier on «Лоялност»'s summary card,
-     rescued by a feature repainting this file's private tint. On that card
-     both faces take the translucent control fill instead, composed over
-     the card — the list group's selected-segment precedent — a step off it
-     in either theme, and the tone ink stays the foreground. A capsule over
-     media keeps its white face. */
-  .ui-card[data-tone='muted']
-    .ui-badge[data-tone='neutral']:not([data-on-media]) {
+  /* A NEUTRAL CAPSULE ON THE SECONDARY SURFACE (2026-09-28). The neutral
+     face IS that grey (`surface-secondary` both), so there the capsule
+     vanished — the «Злато» tier on «Лоялност»'s summary card, rescued by a
+     feature repainting this file's private tint. Where the badge stands on
+     it — a muted card, a list group's rows: `data-backdrop`, what the
+     environment says is behind it — both faces take the translucent
+     control fill instead, composed over the grey — the list group's
+     selected-segment precedent — a step off it in either theme, and the
+     tone ink stays the foreground. Over media the backdrop is `media`,
+     and the capsule keeps its white face. */
+  .ui-badge[data-backdrop='surfaceSecondary'][data-tone='neutral'] {
     --ui-badge-tint: var(--sys-color-fill);
     --ui-badge-solid: var(--sys-color-fill);
   }

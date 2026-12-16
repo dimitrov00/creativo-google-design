@@ -324,7 +324,7 @@ describe('badge.css', () => {
     ).toBe('var(--sys-color-on-media-muted)');
   });
 
-  it('lifts a neutral capsule off a muted card with the control fill — the card’s own colour is its face', () => {
+  it('lifts a neutral capsule off the secondary surface with the control fill — that grey is its face', () => {
     // The neutral face and the muted card are both surface-secondary: the
     // «Злато» tier vanished there until a feature repainted the tint.
     expect(rule('.ui-badge').get('--ui-badge-tint')).toBe(
@@ -337,25 +337,45 @@ describe('badge.css', () => {
     expect(cardCss).toMatch(
       /\.ui-card\[data-tone='muted'\] \{ background: var\(--sys-color-surface-secondary\);/,
     );
-    const onMuted = rule(
-      ".ui-card[data-tone='muted'] .ui-badge[data-tone='neutral']:not([data-on-media])",
+    // Keyed on the badge's own stamp of what is behind it, never on the
+    // card around it: a muted card and a list group's rows alike.
+    const onSecondary = rule(
+      ".ui-badge[data-backdrop='surfaceSecondary'][data-tone='neutral']",
     );
-    expect(onMuted.get('--ui-badge-tint')).toBe('var(--sys-color-fill)');
-    expect(onMuted.get('--ui-badge-solid')).toBe('var(--sys-color-fill)');
-    // A capsule over media keeps its white face: the rule steps aside.
-    const card = document.createElement('div');
-    card.className = 'ui-card';
-    card.dataset['tone'] = 'muted';
-    const [plain, media] = [0, 1].map(() => {
-      const badge = document.createElement('span');
-      badge.className = 'ui-badge';
-      badge.dataset['tone'] = 'neutral';
-      return card.appendChild(badge);
-    }) as [HTMLElement, HTMLElement];
-    media.dataset['onMedia'] = '';
-    const selector =
-      ".ui-card[data-tone='muted'] .ui-badge[data-tone='neutral']:not([data-on-media])";
-    expect(plain.matches(selector)).toBe(true);
-    expect(media.matches(selector)).toBe(false);
+    expect(onSecondary.get('--ui-badge-tint')).toBe('var(--sys-color-fill)');
+    expect(onSecondary.get('--ui-badge-solid')).toBe('var(--sys-color-fill)');
+    expect(css).not.toContain('.ui-card');
+  });
+});
+
+/*
+ * WHAT IS BEHIND IT, read where it stands: the badge stamps the backdrop
+ * the environment says (`data-backdrop`), which the secondary-surface rule
+ * above keys on. Over media it is `media`, and that rule steps aside.
+ */
+@Component({
+  imports: [UiBadge, UiBackdropDirective],
+  template: `
+    <div uiBackdrop="surfaceSecondary">
+      <span uiBadge class="grey">Злато</span>
+    </div>
+    <div uiBackdrop="surfaceSecondary">
+      <div uiBackdrop="media"><span uiBadge class="photo">Ново</span></div>
+    </div>
+    <span uiBadge class="bare">Ново</span>
+  `,
+})
+class Grounds {}
+
+describe('UiBadge · what is behind it', () => {
+  it('stamps the backdrop it stands on: the surface where nothing says', () => {
+    const fixture = TestBed.createComponent(Grounds);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const at = (name: string) =>
+      host.querySelector<HTMLElement>(`.${name}`)?.dataset['backdrop'];
+    expect(at('grey')).toBe('surfaceSecondary');
+    expect(at('photo')).toBe('media');
+    expect(at('bare')).toBe('surface');
   });
 });

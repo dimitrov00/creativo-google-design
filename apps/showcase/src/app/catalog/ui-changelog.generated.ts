@@ -34,6 +34,10 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   'libs/ui/button/src/lib/button/button.ts': [
     {
       date: '2026-12-16',
+      subject: "feat(ui): a control's size reaches the face it holds",
+    },
+    {
+      date: '2026-12-16',
       subject:
         "feat(ui): close and confirm buttons draw their own label, and a form's section header is the list label",
     },
@@ -201,6 +205,10 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   'libs/ui/controls/src/lib/avatar/avatar.ts': [
     {
       date: '2026-12-16',
+      subject: "feat(ui): a control's size reaches the face it holds",
+    },
+    {
+      date: '2026-12-16',
       subject:
         'feat(ui): badges, avatars, progress and section headers take their context (#224)',
     },
@@ -233,13 +241,12 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(ui): the icon and logo registry — inline SVG from a pinned Material revision, a manifest seam, lint guards; the ligature font is gone',
     },
-    {
-      date: '2026-08-25',
-      subject:
-        'feat(staff): the day agenda, rebuilt around the card and the week strip',
-    },
   ],
   'libs/ui/controls/src/lib/avatar-group/avatar-group.ts': [
+    {
+      date: '2026-12-16',
+      subject: "feat(ui): a control's size reaches the face it holds",
+    },
     {
       date: '2026-12-15',
       subject:
@@ -957,6 +964,10 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   'libs/ui/controls/src/lib/chip/chip.ts': [
     {
       date: '2026-12-16',
+      subject: "feat(ui): a control's size reaches the face it holds",
+    },
+    {
+      date: '2026-12-16',
       subject:
         'feat(ui): fields, toggles, pickers and menus take their context, and forms are a context (#222)',
     },
@@ -988,11 +999,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-11-04',
       subject: 'feat(search): keyed filter tokens and a filter dropdown',
-    },
-    {
-      date: '2026-11-04',
-      subject:
-        'feat(search): the spotlight search sheet (stage 2 of staff search part 2)',
     },
   ],
   'libs/ui/controls/src/lib/person-tile/person-tile.ts': [
@@ -3284,6 +3290,10 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/icons/src/lib/icon/icon.ts': [
+    {
+      date: '2026-12-16',
+      subject: "feat(ui): a control's size reaches the face it holds",
+    },
     {
       date: '2026-12-16',
       subject:

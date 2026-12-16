@@ -75,6 +75,39 @@
     </ui-stack>
   </sc-demo>
 
+  <sc-demo scTitle="On the grey">
+    <ng-container scAbout>
+      A visit that happened is a fill. On the secondary surface (a muted card, a
+      list group's rows) that fill would sink into the grey, so the tile stands
+      off it as a chip of the surface instead. It reads what is behind it where
+      it stands; nothing is written on it.
+    </ng-container>
+    <sc-figures>
+      <sc-figure scCaption="Page" scCode="backdrop surface">
+        <ui-date-tile uiCaption="пт" uiDay="4" uiTone="past" />
+      </sc-figure>
+      <sc-figure
+        scCaption="Muted card"
+        scCode='ui-card uiTone="muted" · surfaceSecondary'
+      >
+        <ui-card uiTone="muted">
+          <ui-date-tile uiCaption="пт" uiDay="4" uiTone="past" />
+        </ui-card>
+      </sc-figure>
+      <sc-figure
+        scCaption="List group"
+        scCode="ul uiListGroup · surfaceSecondary"
+      >
+        <ul uiListGroup class="date-tile__group">
+          <li uiListRow>
+            <ui-date-tile uiLeading uiCaption="пт" uiDay="4" uiTone="past" />
+            Подстригване
+          </li>
+        </ul>
+      </sc-figure>
+    </sc-figures>
+  </sc-demo>
+
   <sc-demo scTitle="At the head of a row">
     <ng-container scAbout>
       The staff history under a year head: the tile says the month and the day,

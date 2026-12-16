@@ -2,7 +2,9 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import {
   type UiDateTileControlSize,
   type UiDateTileTone,
+  UiCard,
   UiDateTile,
+  UiListGroup,
   UiListRow,
 } from '@creativo/ui/patterns';
 import { UiFlow, UiStack } from '@creativo/ui/layout';
@@ -14,6 +16,7 @@ import {
   type ScAnatomyPart,
 } from '@showcase/shared/anatomy';
 import { ScCaption } from '@showcase/shared/caption';
+import { ScFigure, ScFigures } from '@showcase/shared/figure';
 import { ScPage } from '@showcase/shared/page';
 import { ScPractice } from '@showcase/shared/practice';
 import { ScSection } from '@showcase/shared/section';
@@ -36,8 +39,12 @@ interface VisitSample {
     ScPage,
     ScPractice,
     ScSection,
+    ScFigure,
+    ScFigures,
+    UiCard,
     UiDateTile,
     UiFlow,
+    UiListGroup,
     UiListRow,
     UiStack,
     UiTextDirective,

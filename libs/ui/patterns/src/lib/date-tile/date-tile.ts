@@ -4,6 +4,7 @@ import {
   ViewEncapsulation,
   input,
 } from '@angular/core';
+import { injectUiEnvironment } from '@creativo/ui/environment';
 
 /**
  * `upcoming` — still ahead: the shop's accent ink on its accent wash.
@@ -28,6 +29,11 @@ export type UiDateTileControlSize = 'regular' | 'large';
  * Decorative (`aria-hidden`): the row's own name carries the date in
  * words. The consumer passes the words; the tile formats nothing.
  *
+ * What is behind it lands on `data-backdrop` (`UiBackdrop`): on the
+ * secondary surface (a muted card's grey, a list group's rows) a `past`
+ * tile's fill would sink into the grey, so it stands off it as a chip of
+ * the surface instead.
+ *
  * @uiPurpose A square date stamp at the leading edge of a row: a short word
  *   such as the weekday or the month, over the day number.
  * @uiSwiftUI none
@@ -49,6 +55,7 @@ export type UiDateTileControlSize = 'regular' | 'large';
     'aria-hidden': 'true',
     '[attr.data-tone]': 'uiTone()',
     '[attr.data-control-size]': 'uiControlSize()',
+    '[attr.data-backdrop]': 'place().backdrop ?? null',
   },
 })
 export class UiDateTile {
@@ -58,4 +65,7 @@ export class UiDateTile {
   readonly uiCaption = input.required<string>();
   readonly uiTone = input<UiDateTileTone>('past');
   readonly uiControlSize = input<UiDateTileControlSize>('regular');
+
+  /** Where the tile stands: the nearest container's environment. */
+  protected readonly place = injectUiEnvironment();
 }
