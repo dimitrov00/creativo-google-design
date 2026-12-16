@@ -850,13 +850,17 @@
 }
 
 /* ── THE UNDO TOAST ────────────────────────────────────────────────────
-   Raised over a page that keeps a dock at the bottom (the visit sheet's
-   action bar, the agenda's own controls), so it clears one large control
-   plus a breath rather than sitting on top of `Запази`. The toast's own
+   Raised over the page's own room only: the bottom bar (`.staff-bar`, one
+   large control — «Към сега», ＋ — plus a breath) and, on a phone, the tab
+   bar it stands on (`--cr-tab-bar-inset`, the app's, 0 where there is
+   none), so a receipt never sits on ＋. An open sheet's docked Save is the
+   toast's own business (A.16): on a phone it clears the sheet's bar in
+   place of this, and wider the sheet is a centred dialog. The toast's own
    knob, set on this page's host: the page's toast inherits it. */
 :host {
   --ui-toast-clearance: calc(
-    var(--control-size-large) + var(--sys-space-comfortable)
+    var(--cr-tab-bar-inset, 0px) + var(--control-size-large) +
+      var(--sys-space-comfortable)
   );
 }
 
