@@ -570,6 +570,13 @@ describe('MarketingCareers', () => {
         .trim();
     expect(placeOf(rows[0])).toBe('От вкъщи');
     expect(placeOf(rows[1])).toBe('Хибридно · Център');
+    // A Label whose pin keeps to the first line when the shops wrap it.
+    const where = rows[1]?.querySelector('[data-testid="careers-row-where"]');
+    expect(where?.tagName).toBe('UI-LABEL');
+    expect(where?.getAttribute('data-alignment')).toBe('firstTextBaseline');
+    expect(where?.querySelector('ui-icon')?.getAttribute('data-name')).toBe(
+      'location.place',
+    );
   });
 
   it('names no shop at a one-shop tenant', async () => {
