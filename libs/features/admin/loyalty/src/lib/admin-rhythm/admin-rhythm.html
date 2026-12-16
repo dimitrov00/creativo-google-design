@@ -1,34 +1,38 @@
 <ng-container *transloco="let t">
   <!-- A ROUTED PAGE, not a sheet (§2.6): one column at the content measure,
-       the modules 32 apart, the dock floored by the column. The back chip
-       is icon-only (quiet HIG chrome) and leads to the schedule, as the
-       team page's does: `/admin` redirects HERE, so a back to /admin
-       reopened this same page and left the admin nowhere to go
-       (2026-11-24). -->
+       the modules 32 apart, the dock floored by the column. The bar is the
+       DS's collapsing title, as on the team pages (the bar draws its back
+       chip and lands «Ритъм» when the large title scrolls under it). The
+       back leads to the schedule, as the team page's does: `/admin`
+       redirects HERE, so a back to /admin reopened this same page and left
+       the admin nowhere to go (2026-11-24). -->
   <main
     class="admin-rhythm"
     uiPaddingHorizontal="regular"
     data-testid="admin-rhythm"
     [attr.data-state]="stateWord()"
   >
-    <div class="admin-rhythm__bar">
+    <ui-sheet-header uiPage class="admin-rhythm__bar">
       <a
+        uiLeading
         uiButton
         routerLink="/staff/schedule"
-        uiButtonStyle="bordered"
-        uiTint="neutral"
         data-testid="admin-rhythm-back"
       >
-        <ui-label uiIcon="nav.back" uiLabelStyle="iconOnly"
-          >{{ t('admin.rhythm.back') }}</ui-label
-        >
+        <ui-label uiIcon="nav.back">{{ t('admin.rhythm.back') }}</ui-label>
       </a>
-    </div>
+      <span uiTitle>{{ t('admin.rhythm.title') }}</span>
+    </ui-sheet-header>
 
-    <div class="admin-rhythm__modules">
+    <div class="admin-rhythm__modules" uiHeaderProminence="increased">
       <!-- MA · MB -->
       <header class="admin-rhythm__module admin-rhythm__module--head">
-        <h1 uiText uiFont="largeTitle" data-testid="admin-rhythm-title">
+        <h1
+          uiSheetLargeTitle
+          uiText
+          uiFont="largeTitle"
+          data-testid="admin-rhythm-title"
+        >
           {{ t('admin.rhythm.title') }}
         </h1>
         <p
@@ -67,7 +71,7 @@
           uiNoticeActions
           type="button"
           uiButton
-          uiButtonStyle="bordered"
+          uiTint="accent"
           data-testid="admin-rhythm-retry"
           (click)="retry()"
         >
@@ -126,7 +130,14 @@
                 ></button>
               </div>
               @if (!store.streaksOn) {
-              <ui-notice uiTone="neutral" data-testid="admin-rhythm-flag-off">
+              <!-- On the elevated card the notice's segment grey is the
+                   card's own ground in dark: it takes a fill one step
+                   above the card (its documented knob, the page's class). -->
+              <ui-notice
+                class="admin-rhythm__card-notice"
+                uiTone="neutral"
+                data-testid="admin-rhythm-flag-off"
+              >
                 {{ t('admin.rhythm.flagOff') }}
               </ui-notice>
               } @if (!store.published()) {
@@ -176,10 +187,10 @@
               <!-- The sample run is an ILLUSTRATION of the draft, never a
                    statistic (review 2: «7 / в ритъм» read as a live count
                    beside the preview's «В ритъм 9»). A figure with a quiet
-                   caption «Пример» over the track; the track's own figure
-                   is hidden by the page (admin-rhythm.css), so the one live
-                   count on the page is the preview's. A reader still gets
-                   the track's sentence. -->
+                   caption «Пример» over the track; the track draws its
+                   periods without its count (`uiCountHidden`), so the one
+                   live count on the page is the preview's. A reader still
+                   gets the track's sentence. -->
               <figure class="admin-rhythm__sample">
                 <figcaption
                   uiText
@@ -193,6 +204,7 @@
                 <ui-streak-track
                   class="admin-rhythm__sample-track"
                   uiControlSize="small"
+                  uiCountHidden
                   uiProtectedIcon="loyalty.freeze"
                   [uiPeriods]="sample.periods"
                   [uiCount]="sample.count"
@@ -247,7 +259,7 @@
                   uiNoticeActions
                   type="button"
                   uiButton
-                  uiButtonStyle="bordered"
+                  uiTint="accent"
                   data-testid="admin-rhythm-preview-retry"
                   (click)="retry()"
                 >
@@ -311,7 +323,7 @@
         class="admin-rhythm__module admin-rhythm__module--counts"
         [attr.aria-labelledby]="id('counts')"
       >
-        <ui-section-header uiHeaderProminence="increased">
+        <ui-section-header>
           <h2 uiTitle [id]="id('counts')">
             {{ t('admin.rhythm.counts.title') }}
           </h2>
@@ -319,7 +331,7 @@
         <ui-stack uiSpacing="compact">
           <ul uiListGroup>
             <!-- P2 «Брои се» — the label leads; the VALUE is the trigger. -->
-            <li uiListRow uiSize="regular" class="admin-rhythm__row">
+            <li uiListRow uiSize="regular" uiTrailingDrops>
               <span [id]="id('qualifier')"
                 >{{ t('admin.rhythm.counts.label') }}</span
               >
@@ -354,6 +366,7 @@
               type="button"
               uiListRow
               uiSize="regular"
+              uiTrailingDrops
               [uiInteractive]="true"
               data-testid="admin-rhythm-services"
               (click)="openSheet(RhythmSheet.Services)"
@@ -444,7 +457,7 @@
         class="admin-rhythm__module admin-rhythm__module--interval"
         [attr.aria-labelledby]="id('interval')"
       >
-        <ui-section-header uiHeaderProminence="increased">
+        <ui-section-header>
           <h2 uiTitle [id]="id('interval')">
             {{ t('admin.rhythm.interval.title') }}
           </h2>
@@ -452,7 +465,7 @@
         <ui-stack uiSpacing="regular">
           <ul uiListGroup>
             <!-- P5 -->
-            <li uiListRow uiSize="regular" class="admin-rhythm__row">
+            <li uiListRow uiSize="regular" uiTrailingDrops>
               <span>{{ t('admin.rhythm.interval.label') }}</span>
               <span uiTrailing>
                 <ui-choice-menu
@@ -491,6 +504,8 @@
             <ui-stack uiSpacing="regular">
               <ui-stack uiSpacing="tight" uiAlignment="center">
                 <p
+                  uiText
+                  uiFont="title"
                   class="admin-rhythm__readout"
                   aria-hidden="true"
                   data-testid="admin-rhythm-tolerance-readout"
@@ -588,6 +603,8 @@
           >
             <ui-stack uiSpacing="regular">
               <p
+                uiText
+                uiFont="title"
                 class="admin-rhythm__readout"
                 aria-hidden="true"
                 data-testid="admin-rhythm-interval-readout"
@@ -618,7 +635,7 @@
         class="admin-rhythm__module admin-rhythm__module--grace"
         [attr.aria-labelledby]="id('grace')"
       >
-        <ui-section-header uiHeaderProminence="increased">
+        <ui-section-header>
           <h2 uiTitle [id]="id('grace')">
             {{ t('admin.rhythm.grace.title') }}
           </h2>
@@ -631,6 +648,8 @@
           >
             <ui-stack uiSpacing="regular">
               <p
+                uiText
+                uiFont="title"
                 class="admin-rhythm__readout"
                 aria-hidden="true"
                 data-testid="admin-rhythm-grace-readout"
@@ -654,7 +673,7 @@
           </ui-card>
           <ul uiListGroup>
             <!-- P7 -->
-            <li uiListRow uiSize="regular" class="admin-rhythm__row">
+            <li uiListRow uiSize="regular" uiTrailingDrops>
               <span>{{ t('admin.rhythm.grace.lead') }}</span>
               <span uiTrailing>
                 <ui-choice-menu
@@ -690,7 +709,7 @@
         class="admin-rhythm__module admin-rhythm__module--more"
         [attr.aria-labelledby]="id('more')"
       >
-        <ui-section-header uiHeaderProminence="increased">
+        <ui-section-header>
           <h2 uiTitle [id]="id('more')">{{ t('admin.rhythm.more.title') }}</h2>
         </ui-section-header>
         <ui-list-group>
@@ -698,8 +717,8 @@
             type="button"
             uiListRow
             uiSize="regular"
+            uiTrailingDrops
             [uiInteractive]="true"
-            class="admin-rhythm__row"
             data-testid="admin-rhythm-row-protections"
             (click)="openSheet(RhythmSheet.Protections)"
           >
@@ -715,8 +734,8 @@
             type="button"
             uiListRow
             uiSize="regular"
+            uiTrailingDrops
             [uiInteractive]="true"
-            class="admin-rhythm__row"
             data-testid="admin-rhythm-row-excuses"
             (click)="openSheet(RhythmSheet.Excuses)"
           >
@@ -732,8 +751,8 @@
             type="button"
             uiListRow
             uiSize="regular"
+            uiTrailingDrops
             [uiInteractive]="true"
-            class="admin-rhythm__row"
             data-testid="admin-rhythm-row-afterMiss"
             (click)="openSheet(RhythmSheet.AfterMiss)"
           >
@@ -756,7 +775,7 @@
         [attr.aria-labelledby]="id('effective')"
         data-testid="admin-rhythm-effective"
       >
-        <ui-section-header uiHeaderProminence="increased">
+        <ui-section-header>
           <h2 uiTitle [id]="id('effective')">
             {{ t('admin.rhythm.effective.title') }}
           </h2>
@@ -764,7 +783,7 @@
         <ui-stack uiSpacing="compact">
           <ul uiListGroup>
             <!-- P13 -->
-            <li uiListRow uiSize="regular" class="admin-rhythm__row">
+            <li uiListRow uiSize="regular" uiTrailingDrops>
               <span>{{ t('admin.rhythm.effective.from') }}</span>
               <span uiTrailing>
                 <ui-choice-menu
@@ -797,7 +816,7 @@
             <li
               uiListRow
               uiSize="regular"
-              class="admin-rhythm__row"
+              uiTrailingDrops
               data-testid="admin-rhythm-transition"
             >
               {{ t('admin.rhythm.transition.label') }}
@@ -818,12 +837,16 @@
       </section>
       }
 
-      <!-- ML · HISTORY -->
+      <!-- ML · HISTORY. A section with nothing to list is left out, as a
+           Form leaves out an empty Section: a heading never stands over
+           nothing (no rule published yet means no versions). -->
+      @if (store.upcoming() || store.versions().loadState !== LoadState.Ready ||
+      history().length > 0) {
       <section
         class="admin-rhythm__module admin-rhythm__module--history"
         [attr.aria-labelledby]="id('history')"
       >
-        <ui-section-header uiHeaderProminence="increased">
+        <ui-section-header>
           <h2 uiTitle [id]="id('history')">
             {{ t('admin.rhythm.history.title') }}
           </h2>
@@ -871,7 +894,7 @@
               uiNoticeActions
               type="button"
               uiButton
-              uiButtonStyle="bordered"
+              uiTint="accent"
               data-testid="admin-rhythm-history-retry"
               (click)="retry()"
             >
@@ -885,22 +908,24 @@
               uiListRow
               uiSize="regular"
               uiAlignment="leading"
-              uiLabelWraps
-              class="admin-rhythm__row admin-rhythm__history-row"
-              [attr.data-withdrawn]="row.withdrawn ? '' : null"
+              uiTrailingDrops
               [attr.data-testid]="'admin-rhythm-version-' + row.version"
             >
-              <span class="admin-rhythm__history-title">{{ row.title }}</span>
-              <span uiTrailing class="admin-rhythm__history-by"
-                >{{ row.by }}</span
+              <!-- A version called off before its day stands quiet among
+                   the rest: secondary, struck. -->
+              <span
+                [uiForegroundStyle]="row.withdrawn ? 'secondary' : undefined"
+                [class.admin-rhythm__withdrawn]="row.withdrawn"
+                >{{ row.title }}</span
               >
+              <span uiTrailing uiText uiFont="footnote">{{ row.by }}</span>
             </li>
             }
           </ul>
           } } }
         </ui-stack>
       </section>
-      } }
+      } } }
     </div>
 
     <!-- MM · the dock: hugged, trailing; present only with a valid draft that differs. -->

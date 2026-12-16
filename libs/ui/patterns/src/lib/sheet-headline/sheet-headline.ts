@@ -37,8 +37,9 @@ export type UiHeadlineStyle = 'standard' | 'hero';
  * THE HEAD'S FACE (≙ a Contacts card photo, 2026-09-28) — exactly one per
  * headline: `ui-avatar`, `ui-medal`. In the `standard` layout it is a
  * `large` (52) control at the TRAILING edge, so the leading title edge
- * stays every other sheet page's edge, and it rides the large title's exit
- * fade (sheet-header.css), so the disc never ghosts behind the bar's chips.
+ * stays every other sheet page's edge, and it fades on the large title's
+ * exit timeline (sheet-headline.css), so the disc never ghosts behind the
+ * bar's chips.
  * In the `hero` layout it is `extraLarge` (112), centred over the name, and
  * leaves on a timeline of its OWN (sheet-headline.css).
  *
@@ -157,7 +158,13 @@ interface HeadlineRing {
  *   pass's two discs in its trailing part. A medal's page, not a person's.
  * - THE EXIT: the face, its ring, its plate and its stage leave together,
  *   on the media's OWN view-timeline, before they reach the bar; without
- *   scroll-driven animations they leave with the header's flip.
+ *   scroll-driven animations they leave with the bar's flip, which the
+ *   sheet holding the head says in `--ui-sheet-bar-landed` (1 once the bar
+ *   above has landed, else 0; ui-modal-sheet writes it on its scroller,
+ *   and a page writes none, so its face stays).
+ *
+ * A trailing face leaves with the large title, on the title's timeline and
+ * over the same first half of its exit (sheet-headline.css owns that fade).
  *
  * ```html
  * <ui-sheet-headline

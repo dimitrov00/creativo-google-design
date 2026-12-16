@@ -162,9 +162,11 @@
 
   /* The glyph takes the icon ladder's floor, 16 — never a share of the
      slot (2026-09-28: `min(1rem, 66cqi)` minted 14.5 in the glance tile's
-     22 pt slot and 12–13 at 330, the streak track's «mark × 0.66» defect). */
+     22 pt slot and 12–13 at 330, the streak track's «mark × 0.66» defect).
+     Said through the icon's own size knob, never as a `font-size` beside
+     the icon's: the two tie, and the sheet Angular inserted last won. */
   .ui-gauge__reward {
-    font-size: var(--ui-icon-small);
+    --ui-icon-size: var(--ui-icon-small);
   }
 
   /* THE REWARD NEVER DROPS ITS GLYPH (2026-09-28, wave D r4). A 16 glyph
@@ -238,7 +240,7 @@
 
   .ui-gauge[data-control-size='large'] .ui-gauge__slot .ui-gauge__check,
   .ui-gauge[data-control-size='large'] .ui-gauge__reward {
-    font-size: var(--ui-icon-large);
+    --ui-icon-size: var(--ui-icon-large);
   }
 
   /* The ordinal: the tile title's role, tabular, in the plain secondary
@@ -381,9 +383,10 @@
      on-accent ink — 3.04:1 on the tint, a graphic's 3:1 (SC 1.4.11), so
      the state holds by form on the muted card too, where the light fill's
      edge is 2.84:1. Which level it was stays in the owner's hidden level
-     list and in the words under the node. The icon ladder's floor, 16. */
+     list and in the words under the node. The icon ladder's floor, 16,
+     through the icon's size knob (see THE REWARD). */
   .ui-gauge__check {
-    font-size: var(--ui-icon-small);
+    --ui-icon-size: var(--ui-icon-small);
     color: var(--sys-color-on-accent);
   }
 
@@ -618,8 +621,16 @@
   /* THE CENTRE (`[uiCurrentValueLabel]`): one number or one check, always
      the headline role — a ring never sets two sizes of figure, and never a
      fraction («7», not «7/10»: the arc is the other half). Primary ink;
-     the ring carries the colour. */
+     the ring carries the colour.
+
+     A check in the centre is on the icon ladder — its 24 rung, the weight
+     of the numerals beside it — never the role's 18, which is no rung. The
+     slot says it through the icon's inherited size knob (≙ a circular
+     Gauge style sizing its own currentValueLabel); a glyph's own step
+     still wins. */
   .ui-gauge__current {
+    --ui-icon-size: var(--ui-icon-large);
+
     display: grid;
     grid-area: 1 / 1;
     place-items: center;
@@ -627,12 +638,6 @@
     font-variant-numeric: tabular-nums;
     line-height: 1;
     color: var(--sys-color-foreground);
-  }
-
-  /* A check in the centre is on the icon ladder — its 24 rung, the weight
-     of the numerals beside it — never the role's 18, which is no rung. */
-  .ui-gauge__current > .ui-icon {
-    font-size: var(--ui-icon-large);
   }
 
   /* ── motion — only a LIVE change after the first frame ──────────────── */

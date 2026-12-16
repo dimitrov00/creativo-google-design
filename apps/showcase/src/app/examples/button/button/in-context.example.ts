@@ -12,7 +12,10 @@ import { ScFigure, ScFigures } from '@showcase/shared/figure';
 
 /**
  * One piece of markup, `<button uiButton>`, in the containers a button
- * stands in most: each draws the look its context gives it. Nothing here
+ * stands in most: each draws the look its context gives it. The notice is
+ * no context (SwiftUI has none): it writes its own style once inside
+ * itself, the gray chip at the regular size, as a custom SwiftUI view
+ * writes `.buttonStyle(.bordered)` and `.tint(.neutral)`. Nothing here
  * names a style or a size.
  */
 @Component({
@@ -52,7 +55,10 @@ import { ScFigure, ScFigures } from '@showcase/shared/figure';
           </ui-list-row>
         </ui-list-group>
       </sc-figure>
-      <sc-figure scCaption="Notice" scCode="ui-notice [uiNoticeActions]">
+      <sc-figure
+        scCaption="Notice · writes its own style"
+        scCode="ui-notice [uiNoticeActions]"
+      >
         <ui-notice uiLabel="Услуги">
           <p>Още няма услуги.</p>
           <button uiButton uiNoticeActions type="button">Добави</button>

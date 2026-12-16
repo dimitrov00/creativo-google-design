@@ -69,10 +69,18 @@ let nextTitleId = 0;
  * Slots: `[uiNoticeTitle]` (the consumer's `h3` or `p`, in its outline —
  * with `tabindex="-1"` when focus may need to land on it), the default
  * slot for the fact lines, `[uiNoticeActions]` for the consumer's
- * `uiButton`s (bordered, neutral, regular: 44, never small). Without a
+ * `uiButton`s (bordered, neutral, regular: 44, never small — the style the
+ * notice writes once inside itself, as a custom SwiftUI view does: SwiftUI
+ * has no notice, so it is no context and stands wherever it is put). Without a
  * title the notice is COMPACT — one line of facts, its action beside it —
  * and `uiLabel` names it («Закачена бележка»); with one, the title names
  * it (`aria-labelledby`, the title's own id or one the notice gives it).
+ *
+ * Its neutral fill is a knob, never a place's (`--ui-notice-fill`): SwiftUI
+ * has no notice, so no container restyles one. A caller whose notice
+ * stands on a ground the segment grey matches (an elevated card in dark)
+ * sets the fill on its own element, as a custom view takes a
+ * `backgroundStyle`. A tone's wash stays the tone's.
  *
  * It never dismisses itself, never floats and never holds a disabled
  * action: a notice with nothing left for the viewer to do shows its facts
@@ -85,13 +93,16 @@ let nextTitleId = 0;
  * @uiAliases banner, callout, inline alert, info box, error message, retry
  * @uiNotThis A receipt that leaves by itself is `ui-toast`; a question that
  *   blocks the screen until it is answered is `ui-alert`.
+ * @uiCssVar --ui-notice-fill The neutral notice's fill, the ground its words
+ *   are measured against, set by a caller on its own element. Inherited;
+ *   the segment grey where unset. A tone's wash ignores it.
  */
 @Component({
   selector: 'ui-notice',
   imports: [UiIcon],
   template: `
     @if (glyph(); as icon) {
-      <ui-icon class="ui-notice__glyph" [uiName]="icon" uiScale="medium" />
+      <ui-icon class="ui-notice__glyph" [uiName]="icon" uiImageScale="medium" />
     }
     <div class="ui-notice__content">
       <ng-content select="[uiNoticeTitle]" />
@@ -108,7 +119,6 @@ let nextTitleId = 0;
   providers: [provideUiEnvironment(UiNotice)],
   host: {
     class: 'ui-notice',
-    '[attr.data-ui-provides]': 'environment().context',
     '[attr.data-tone]': 'uiTone()',
     '[attr.role]': 'role()',
     '[attr.aria-labelledby]': 'titleId()',
@@ -139,9 +149,14 @@ export class UiNotice implements UiEnvironmentSource {
     () => this.uiIcon() ?? TONE_GLYPH[this.uiTone()],
   );
 
-  /** What the notice gives its action (stamped as `data-ui-provides`); what
-   *  is behind it is inherited. */
-  readonly environment = uiEnvironment(() => ({ context: 'notice' }));
+  /** The style it writes for its action, once (≙ `.buttonStyle(.bordered)`,
+   *  `.tint(.neutral)` and `.controlSize(.regular)` inside a custom SwiftUI
+   *  view): where it stands and what is behind it are inherited. */
+  readonly environment = uiEnvironment(() => ({
+    buttonStyle: 'bordered',
+    tint: 'neutral',
+    controlSize: 'regular',
+  }));
 
   protected readonly role = computed(() => {
     switch (this.uiAnnounce()) {

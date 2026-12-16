@@ -58,6 +58,7 @@ import {
   UiSheetHeadline,
   UiToast,
 } from '@creativo/ui/patterns';
+import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
 import { LinkAnswer } from '../link.vm';
 import { MemberLinkSheet } from '../member-link-sheet/member-link-sheet';
 import { MemberOfferingsSheet } from '../member-offerings-sheet/member-offerings-sheet';
@@ -126,6 +127,7 @@ function hoursDesk(): HoursDesk {
     UiChoiceMenu,
     UiForegroundStyleDirective,
     UiFrameDirective,
+    UiHeaderProminenceDirective,
     UiIcon,
     UiLabel,
     UiInteractiveDirective,
@@ -250,6 +252,7 @@ export class AdminTeamMember implements OnInit {
       doneCount: this.store.doneCount(),
       servicesCount: this.store.servicesCount(),
       bookedBy: this.store.bookedBy(),
+      poolOn: this.store.poolOn(),
       shops: this.store.shops(),
       everyShop: this.store.everyShop(),
       multiShop: this.store.multiShop(),

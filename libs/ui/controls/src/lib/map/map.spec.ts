@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { UiMap, type UiMapPin } from './map';
@@ -114,7 +116,53 @@ class FakeMap {
   flyTo(): void {
     /* No camera to fly. */
   }
+
+  /* The style's own registry: what the map adds to the style it shows. */
+  readonly images = new Set<string>();
+  readonly sources = new Map<string, FakeSource>();
+  readonly layers: { readonly id: string; readonly layout: object }[] = [];
+  hasImage(id: string): boolean {
+    return this.images.has(id);
+  }
+  addImage(id: string): void {
+    this.images.add(id);
+  }
+  getSource(id: string): FakeSource | undefined {
+    return this.sources.get(id);
+  }
+  addSource(id: string, source: { readonly data: unknown }): void {
+    this.sources.set(id, new FakeSource(source.data));
+  }
+  getLayer(id: string): object | undefined {
+    return this.layers.find((layer) => layer.id === id);
+  }
+  addLayer(layer: { readonly id: string; readonly layout: object }): void {
+    this.layers.push(layer);
+  }
+  /** A scheme swap: the new style drops what was added to the last. */
+  swapStyle(): void {
+    this.images.clear();
+    this.sources.clear();
+    this.layers.length = 0;
+    this.fire('style.load');
+  }
 }
+
+/** A GeoJSON source: the data it was last given. */
+class FakeSource {
+  constructor(public data: unknown) {}
+  setData(data: unknown): void {
+    this.data = data;
+  }
+}
+
+/** The points a footprint's data stands on. */
+const pointsOf = (data: unknown): number[][] =>
+  (
+    data as {
+      readonly features: { readonly geometry: { coordinates: number[] } }[];
+    }
+  ).features.map((feature) => feature.geometry.coordinates);
 
 class FakeMarker {
   private readonly element: HTMLElement;
@@ -201,6 +249,36 @@ describe('UiMap · pins and edge chips', () => {
     await fixture.whenStable();
   });
 
+  it('stands an unseen footprint at every pin in the style’s labels, so a city label steps aside', () => {
+    map.fire('style.load');
+    const footprint = map.getLayer('ui-map-pin-footprint') as {
+      readonly type: string;
+      readonly layout: Record<string, unknown>;
+    };
+    // On top of the style (added last), placed whatever overlaps it, and
+    // the labels beneath that collide with it are not.
+    expect(map.layers.at(-1)).toBe(footprint);
+    expect(footprint.type).toBe('symbol');
+    expect(footprint.layout['icon-allow-overlap']).toBe(true);
+    expect(footprint.layout['icon-ignore-placement']).toBe(false);
+    expect(footprint.layout['icon-anchor']).toBe('bottom');
+    expect(map.hasImage('ui-map-pin-footprint')).toBe(true);
+    expect(pointsOf(map.getSource('ui-map-pins')?.data)).toEqual([
+      [200, 150],
+      [900, 150],
+    ]);
+
+    // It follows the pin set…
+    fixture.componentRef.setInput('uiPins', [NEAR]);
+    fixture.detectChanges();
+    expect(pointsOf(map.getSource('ui-map-pins')?.data)).toEqual([[200, 150]]);
+
+    // …and comes back on the next style.
+    map.swapStyle();
+    expect(map.getLayer('ui-map-pin-footprint')).toBeDefined();
+    expect(pointsOf(map.getSource('ui-map-pins')?.data)).toEqual([[200, 150]]);
+  });
+
   it('keeps the chip of a pin on screen out of the tab order and out of a reader’s way', () => {
     const near = chip('Център');
     expect(near.hasAttribute('data-visible')).toBe(false);
@@ -279,5 +357,111 @@ describe('UiMap · pins and edge chips', () => {
     pin('Център').click();
     chip('Младост').click();
     expect(asked).toEqual(['near', 'far']);
+  });
+});
+
+/*
+ * ── THE LICENCE TERMS STAY IN SIGHT ──────────────────────────────────
+ * MapLibre mounts its attribution in the canvas's bottom corner; under a
+ * sheet nobody could ever see it. The owner already says how much of the
+ * map the sheet covers (`uiBottomInsetFraction`), so the map stands its
+ * bottom corners on that line — the camera's half-height cap included.
+ */
+describe('UiMap · the bottom corners stand above what covers the map', () => {
+  beforeEach(() => {
+    const sources: MapLibreSources = {
+      // Never settles: the corners are the map's own, MapLibre or not.
+      library: () => new Promise<never>(() => undefined),
+      stylesheet: async () => '',
+    };
+    TestBed.configureTestingModule({
+      providers: [{ provide: MAPLIBRE_SOURCES, useValue: sources }],
+    });
+  });
+
+  function render(fraction?: number): HTMLElement {
+    const fixture = TestBed.createComponent(UiMap);
+    if (fraction !== undefined) {
+      fixture.componentRef.setInput('uiBottomInsetFraction', fraction);
+    }
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+  const inset = (host: HTMLElement) =>
+    host.style.getPropertyValue('--ui-map-bottom-inset');
+
+  it('publishes the covered share of its height, nothing when nothing covers it', () => {
+    expect(inset(render())).toBe('0%');
+    expect(inset(render(0.48))).toBe('48%');
+  });
+
+  it('never lifts them past half the map, as the camera never frames past it', () => {
+    expect(inset(render(0.92))).toBe('50%');
+    expect(inset(render(-1))).toBe('0%');
+  });
+
+  it('stands both of MapLibre’s bottom corners on that line', () => {
+    const css = readFileSync(resolve(__dirname, 'map.css'), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ');
+    expect(css).toContain(
+      '.ui-map .maplibregl-ctrl-bottom-left, .ui-map .maplibregl-ctrl-bottom-right { bottom: var(--ui-map-bottom-inset, 0%); }',
+    );
+  });
+});
+
+/*
+ * ── THE ATTRIBUTION WEARS THE HOUSE'S INK ────────────────────────────
+ * MapLibre's sheet is unlayered and paints the compact attribution a white
+ * pill with a black (i) on a half-white puck. A layered rule never beats
+ * it, so the theming lives unlayered and out-specifies the vendor's
+ * compact rules; the (i) is a mask over the strip's ink, so it follows
+ * the theme. jsdom cascades nothing, so the sheet itself is the guard.
+ */
+describe('UiMap · the attribution wears the house’s ink', () => {
+  const sheet = readFileSync(resolve(__dirname, 'map.css'), 'utf8').replace(
+    /\/\*[\s\S]*?\*\//g,
+    '',
+  );
+  const layer = sheet.slice(
+    sheet.indexOf('@layer sys-components {'),
+    sheet.indexOf('\n}\n') + 2,
+  );
+  const unlayered = sheet.replace(layer, '').replace(/\s+/g, ' ');
+
+  it('themes the strip outside every layer, where it can beat MapLibre’s own', () => {
+    expect(layer).not.toContain('maplibregl-ctrl-attrib');
+    expect(unlayered).toContain(
+      '.maplibregl-map .maplibregl-ctrl.maplibregl-ctrl-attrib { background-color: color-mix( in srgb, var(--sys-color-background) 70%, transparent ); color: var(--sys-color-secondary-label); }',
+    );
+  });
+
+  it('draws the (i) in the strip’s ink, never MapLibre’s black image on a white puck', () => {
+    expect(unlayered).toContain(
+      '.maplibregl-map .maplibregl-ctrl.maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button { background-image: none; background-color: transparent; }',
+    );
+    const glyph = unlayered.slice(
+      unlayered.indexOf(
+        '.maplibregl-map .maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button::before {',
+      ),
+    );
+    expect(glyph).toMatch(/^[^}]*background-color: currentColor;/);
+    expect(glyph).toMatch(/^[^}]*mask: url\("data:image\/svg\+xml/);
+  });
+
+  it('themes every MapLibre map the house draws, not only a ui-map', () => {
+    // The landing's locations map is a MapLibre instance of its own: keyed
+    // on `.ui-map`, its strip stayed MapLibre's white puck beside a themed
+    // booking map.
+    expect(unlayered).not.toMatch(/\.ui-map [^{]*maplibregl-ctrl-attrib/);
+  });
+
+  it('rings the (i) with the house focus ring, never MapLibre’s blue glow', () => {
+    const BUTTON =
+      '.maplibregl-map .maplibregl-ctrl.maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button';
+    expect(unlayered).toContain(`${BUTTON}:focus { box-shadow: none; }`);
+    expect(unlayered).toContain(
+      `${BUTTON}:focus-visible { outline: var(--sys-focus-ring-width) solid var(--sys-color-ring); outline-offset: var(--sys-focus-ring-offset); }`,
+    );
   });
 });

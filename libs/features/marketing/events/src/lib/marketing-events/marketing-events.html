@@ -54,14 +54,17 @@
           {{ t('programs.events.empty.title') }}
         </ui-card>
         } @case (LoadState.Ready) { @if (current.data.length === 0) {
+        <!-- NOTHING HERE (≙ ContentUnavailableView): the headline, then its
+             description in SECONDARY ink, so the two separate by more than
+             weight — `ui-empty-state` leaves a body's ink to its caller. -->
         <ui-card data-testid="events-empty">
-          <ui-stack uiSpacing="tight">
-            @if (tab() === EventsTab.Upcoming) {
-            <p uiText uiFont="headline">
-              {{ t('programs.events.empty.title') }}
+          @if (tab() === EventsTab.Upcoming) {
+          <ui-empty-state [uiTitle]="t('programs.events.empty.title')">
+            <p uiText uiFont="body" uiForegroundStyle="secondary">
+              {{ t('programs.events.empty.body') }}
             </p>
-            <p>{{ t('programs.events.empty.body') }}</p>
             <a
+              uiActions
               [href]="instagramUrl"
               target="_blank"
               rel="noopener"
@@ -71,22 +74,27 @@
               {{ t('programs.events.empty.cta') }}
               <ui-icon uiName="link.external" />
             </a>
-            } @else {
-            <p uiText uiFont="headline">
-              {{ t('programs.events.emptyPast.title') }}
+          </ui-empty-state>
+          } @else {
+          <ui-empty-state [uiTitle]="t('programs.events.emptyPast.title')">
+            <p uiText uiFont="body" uiForegroundStyle="secondary">
+              {{ t('programs.events.emptyPast.body') }}
             </p>
-            <p>{{ t('programs.events.emptyPast.body') }}</p>
-            }
-          </ui-stack>
+          </ui-empty-state>
+          }
         </ui-card>
         } @else {
         <ui-list-group data-testid="events-list">
           @for (row of current.data; track row.id) {
           <!-- AN EVENT IS A DOOR, as a role is: the row says what and when;
                a tap opens the event — its words in full and the ways to
-               answer it. -->
+               answer it. Its two lines wrap (≙ a List row's VStack), a stacked
+               label with its own padding, as the courses and careers rows
+               are. -->
           <button
             uiListRow
+            uiAlignment="leading"
+            uiLabelWraps
             type="button"
             [uiInteractive]="true"
             aria-haspopup="dialog"

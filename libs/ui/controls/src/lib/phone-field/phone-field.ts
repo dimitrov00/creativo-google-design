@@ -27,7 +27,10 @@ import type {
 import { UiListGroup, UiListRow } from '@creativo/ui/patterns';
 import { UiModalSheet } from '../modal-sheet/modal-sheet';
 import { UiVisuallyHiddenDirective } from '@creativo/ui/modifiers';
-import { UiControlSize } from '@creativo/ui/environment';
+import {
+  injectUiEnvironment,
+  type UiControlSize,
+} from '@creativo/ui/environment';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiTextField } from '../text-field/text-field';
 
@@ -202,7 +205,7 @@ function capDigits(raw: string, max: number): string {
   ],
   host: {
     class: 'ui-phone-field',
-    '[attr.data-control-size]': 'uiControlSize()',
+    '[attr.data-control-size]': 'controlSize()',
     '[attr.data-invalid]': 'error() ? "" : null',
     '[attr.data-disabled]': 'disabled() ? "" : null',
   },
@@ -224,7 +227,17 @@ export class UiPhoneField {
   readonly hint = input<string | null>(null);
   /** Consumer-decided error copy — renders destructive + `role="alert"`. */
   readonly error = input<string | null>(null);
-  readonly uiControlSize = input<UiControlSize>('regular');
+  /** `.controlSize(_:)` — the 36 / 44 / 52 rung. Unset, the size a
+   *  container set for its controls (`[uiControlSize]` on an ancestor, as
+   *  SwiftUI's `.controlSize` reaches every control below it), else
+   *  `regular`. */
+  readonly uiControlSize = input<UiControlSize | undefined>(undefined);
+  /** Where the field stands: the size an ancestor set for its controls. */
+  private readonly environment = injectUiEnvironment();
+  /** The rung the field draws: its own input, then the container's. */
+  protected readonly controlSize = computed<UiControlSize>(
+    () => this.uiControlSize() ?? this.environment().controlSize ?? 'regular',
+  );
   readonly disabled = input(false);
   readonly required = input(false);
   /** Locale for country names/sorting (`Intl.DisplayNames`/`Collator`). */

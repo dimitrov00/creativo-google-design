@@ -45,7 +45,6 @@ export const CHOICE_MENU_LOOKS = {
   list: LEADING,
   listRow: ROW_VALUE,
   form: ROW_VALUE,
-  notice: LEADING,
   menu: LEADING,
   alert: LEADING,
   tabBar: LEADING,
@@ -65,7 +64,6 @@ export const CHOICE_MENU_INSTEAD = {
   list: null,
   listRow: null,
   form: null,
-  notice: null,
   // ≙ SwiftUI: a picker in a `Menu` is its options, inline, with a check.
   menu: 'its options as `uiMenuItem [uiSelected]`',
   alert: null,

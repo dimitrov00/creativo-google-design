@@ -125,7 +125,7 @@
         uiNoticeActions
         type="button"
         uiButton
-        uiButtonStyle="bordered"
+        uiTint="accent"
         data-testid="analytics-retry"
         (click)="store.retry()"
       >
@@ -160,19 +160,16 @@
         [attr.data-view]="chart.chartView"
       />
       @if (chart.comparisonLegend; as legend) {
-      <p
-        uiText
-        uiFont="footnote"
-        uiForegroundStyle="secondary"
-        class="analytics-card__legend-line"
-      >
+      <!-- ≙ Label { Text(legend) } icon: { the comparison's swatch }. -->
+      <ui-label uiText uiFont="footnote" uiForegroundStyle="secondary">
         <span
+          uiLabelIcon
           class="ui-chart-swatch"
           data-part="comparison"
           aria-hidden="true"
         ></span>
         {{ legend }}
-      </p>
+      </ui-label>
       } @if (vm.locationPicks; as picks) {
       <!-- The locations' toggles: each one's line on or off, its tone's
            dot the legend — at least one line always stays. -->
@@ -191,12 +188,16 @@
           [attr.data-testid]="pick.testId"
           (click)="toggleLocation(pick.locationId)"
         >
-          <span
-            class="ui-chart-swatch"
-            [attr.data-tone]="pick.tone"
-            aria-hidden="true"
-          ></span>
-          {{ pick.label }}
+          <ui-label>
+            <span
+              uiLabelIcon
+              class="analytics-card__pick-dot"
+              [attr.data-off]="pick.selected ? null : ''"
+              aria-hidden="true"
+              ><span class="ui-chart-swatch" [attr.data-tone]="pick.tone"></span
+            ></span>
+            {{ pick.label }}
+          </ui-label>
         </button>
         }
       </div>
@@ -277,7 +278,7 @@
       @if (services.empty; as empty) {
       <p uiText uiFont="callout" uiForegroundStyle="secondary">{{ empty }}</p>
       } @else {
-      <ui-card uiTone="muted" uiPadding="regular" class="analytics-card__panel">
+      <ui-card uiTone="muted" uiPadding="regular">
         <ui-bar-chart
           uiOrientation="horizontal"
           uiStacking="single"
@@ -301,7 +302,7 @@
       <h2 uiText uiFont="title3" id="analytics-origins-title">
         {{ origins.title }}
       </h2>
-      <ui-card uiTone="muted" uiPadding="regular" class="analytics-card__panel">
+      <ui-card uiTone="muted" uiPadding="regular">
         <ui-bar-chart
           uiOrientation="horizontal"
           [uiBars]="origins.bars"
@@ -420,22 +421,24 @@
       <!-- The grid and what it says, on one card like every other figure
            of the screen (owner, 2026-11-09; the services and the origins
            joined it 2026-11-10: "shouldn't those be in cards/groups"). -->
-      <ui-card uiTone="muted" uiPadding="regular" class="analytics-card__panel">
-        <ui-heatmap
-          [uiRows]="busy.rows"
-          [uiColumns]="busy.columns"
-          [uiCells]="busy.cells"
-          [uiLabel]="busy.label"
-          data-testid="analytics-heatmap"
-        />
-        <p
-          uiText
-          uiFont="footnote"
-          uiForegroundStyle="secondary"
-          data-testid="analytics-busy-sentence"
-        >
-          {{ busy.sentence }}
-        </p>
+      <ui-card uiTone="muted" uiPadding="regular">
+        <ui-stack uiSpacing="regular">
+          <ui-heatmap
+            [uiRows]="busy.rows"
+            [uiColumns]="busy.columns"
+            [uiCells]="busy.cells"
+            [uiLabel]="busy.label"
+            data-testid="analytics-heatmap"
+          />
+          <p
+            uiText
+            uiFont="footnote"
+            uiForegroundStyle="secondary"
+            data-testid="analytics-busy-sentence"
+          >
+            {{ busy.sentence }}
+          </p>
+        </ui-stack>
       </ui-card>
     </section>
     }
@@ -459,14 +462,15 @@
           uiTone="muted"
           uiPadding="regular"
           [uiInteractive]="true"
-          class="analytics-card__tile"
           [attr.data-testid]="row.testId"
           (click)="openDrillOf(row.drill)"
         >
-          <span uiText uiFont="title3" uiWeight="bold">{{ row.value }}</span>
-          <span uiText uiFont="footnote" uiForegroundStyle="secondary"
-            >{{ row.label }}</span
-          >
+          <ui-stack uiSpacing="tight" uiAlignment="leading">
+            <span uiText uiFont="title3" uiWeight="bold">{{ row.value }}</span>
+            <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+              >{{ row.label }}</span
+            >
+          </ui-stack>
         </button>
         }
       </div>
@@ -578,34 +582,32 @@
       <ui-card
         uiTone="muted"
         uiPadding="regular"
-        class="analytics-card__radar"
         [attr.data-testid]="radar.testId"
       >
-        <span uiText uiFont="callout">{{ radar.name }}</span>
-        <ui-radar
-          [uiAxes]="radar.axes"
-          [uiValueText]="radar.valueText"
-          [uiComparisonText]="radar.comparisonText"
-          [uiColumnLabels]="radars.columnLabels"
-          [uiMissingText]="radars.missingText"
-          [uiTone]="radar.tone"
-          [uiLabel]="radar.label"
-        />
+        <ui-stack uiSpacing="tight">
+          <span uiText uiFont="callout">{{ radar.name }}</span>
+          <ui-radar
+            [uiAxes]="radar.axes"
+            [uiValueText]="radar.valueText"
+            [uiComparisonText]="radar.comparisonText"
+            [uiColumnLabels]="radars.columnLabels"
+            [uiMissingText]="radars.missingText"
+            [uiTone]="radar.tone"
+            [uiLabel]="radar.label"
+          />
+        </ui-stack>
       </ui-card>
       } @if (radars.comparisonLegend; as legend) {
-      <p
-        uiText
-        uiFont="footnote"
-        uiForegroundStyle="secondary"
-        class="analytics-card__legend-line"
-      >
+      <!-- ≙ Label { Text(legend) } icon: { the comparison's swatch }. -->
+      <ui-label uiText uiFont="footnote" uiForegroundStyle="secondary">
         <span
+          uiLabelIcon
           class="ui-chart-swatch"
           data-part="comparison"
           aria-hidden="true"
         ></span>
         {{ legend }}
-      </p>
+      </ui-label>
       }
     </section>
     } } @if (rows(); as rows) {

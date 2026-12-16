@@ -148,7 +148,7 @@
 }
 
 /* The decoration. An UNSCALED `ui-icon` rides the current font size (the
-   fixed small/medium/large ladder is opt-in via `uiScale`), so sizing it
+   fixed small/medium/large ladder is opt-in via `uiImageScale`), so sizing it
    here is one declaration and never fights the ladder.
 
    Tint via `color-mix`, not `opacity`: the system expresses de-emphasis
@@ -188,8 +188,8 @@
    (rows own the fill and radii); no card, no dividers, nothing local. */
 
 /* No local icon sizing: exactly two rungs of the fixed icon ladder —
-   leading glyphs (rows + CTA) uiScale="medium" (20px), trailing lock
-   accessories uiScale="small" (16px) + secondary ink from the [uiTrailing]
+   leading glyphs (rows + CTA) uiImageScale="medium" (20px), trailing lock
+   accessories uiImageScale="small" (16px) + secondary ink from the [uiTrailing]
    slot contract; the scheme is documented in the template. */
 
 /* THE MENU WITH ITS OWN ✕ — on a page with no site header (the schedule).

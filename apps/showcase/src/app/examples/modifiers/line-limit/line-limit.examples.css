@@ -1,0 +1,5 @@
+/* A narrow column, so the name needs more than one line. */
+.sc-line-limit-column {
+  inline-size: min(100%, 9rem);
+  text-align: start;
+}

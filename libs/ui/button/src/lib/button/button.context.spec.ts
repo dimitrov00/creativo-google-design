@@ -149,7 +149,7 @@ describe('uiButton · where it stands', () => {
       template:
         '<button type="button" uiButton uiButtonStyle="bordered">Филтри</button>',
       imports: [UiButton],
-      contexts: ['topBar', 'listRow', 'notice'],
+      contexts: ['topBar', 'bottomBar', 'listRow'],
     });
 
     for (const context of matrix.contexts) {

@@ -18,10 +18,6 @@ import {
 import { RichText } from '@core/components';
 import { RichTextSystem } from '@core/systems';
 import { UiIcon, type UiIconName, UiLabel } from '@creativo/ui/icons';
-import {
-  UiForegroundStyleDirective,
-  UiTextDirective,
-} from '@creativo/ui/modifiers';
 import { UiMenu, UiMenuItem } from '@creativo/ui/patterns';
 import { UiButton, UiProgressView } from '@creativo/ui/button';
 import { UiTextField } from '../text-field/text-field';
@@ -395,13 +391,11 @@ const HISTORY: readonly Tool[] = [
   selector: 'ui-text-editor',
   imports: [
     UiButton,
-    UiForegroundStyleDirective,
     UiIcon,
     UiLabel,
     UiMenu,
     UiMenuItem,
     UiProgressView,
-    UiTextDirective,
     UiTextField,
   ],
   template: `
@@ -610,14 +604,9 @@ const HISTORY: readonly Tool[] = [
           [attr.aria-labelledby]="section.labelId"
         >
           @if (section.labelId !== null) {
-            <span
-              class="ui-menu__caption"
-              uiText
-              uiFont="footnote"
-              uiForegroundStyle="secondary"
-              [id]="section.labelId"
-              >{{ section.title }}</span
-            >
+            <span class="ui-menu__caption" [id]="section.labelId">{{
+              section.title
+            }}</span>
           }
           @for (item of section.items; track item.option.id) {
             <button

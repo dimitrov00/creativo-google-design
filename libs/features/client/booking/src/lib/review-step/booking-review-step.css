@@ -31,7 +31,7 @@
   overflow: hidden;
 }
 
-.booking-review__map > ui-map {
+.booking-review__map-view {
   position: absolute;
   inset: 0;
 }
@@ -46,7 +46,7 @@
   padding: var(--sys-space-regular);
 }
 
-.booking-review__place > a[uiButton] {
+.booking-review__directions {
   margin-inline-start: auto;
 }
 
@@ -128,7 +128,8 @@
 /*
  * The line's identity stack WRAPS — a service name qualified by a variant is
  * routinely wider than the column left beside a price, and the alternative to
- * wrapping here was a name CLIPPED mid-glyph ("Класическа подстрı").
+ * wrapping here was a name CLIPPED mid-glyph ("Класическа подстрı"). (A list
+ * row's label says the same with `uiLabelWraps`.)
  */
 .booking-review-line__identity,
 .booking-review-line__identity > span {

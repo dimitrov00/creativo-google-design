@@ -24,9 +24,10 @@ import {
   provideUiOuterEnvironment,
   uiEnvironment,
   uiLookAt,
+  uiControlBackdrop,
   type UiEnvironmentSource,
 } from '@creativo/ui/environment';
-import { uiControlBackdrop } from '../floating-chrome/control-backdrop';
+import { UiListRow } from '../list-row/list-row';
 import {
   type MenuBox,
   type MenuSide,
@@ -39,6 +40,7 @@ import {
   type UiMenuControlSize,
   type UiMenuPlacement,
 } from './menu.context';
+import { UI_POPOVER_SURFACE, provideUiPopoverSurface } from './popover-surface';
 export type UiMenuAlignment = 'leading' | 'trailing' | 'center';
 export type UiMenuItemRole = 'default' | 'destructive';
 /**
@@ -106,10 +108,17 @@ export class UiMenuTrigger {
  * Space on a focused item that is neither a button nor a link clicks it.
  * Inside a `listbox` menu it is an `option` (a `button` still, out of the
  * tab order, that a press never focuses): `uiSelected` marks the one the
- * field holds (`aria-selected`), and that one is lit. A command (no
- * `uiListRow`) paints its hover, its lit and its pressed layer as its own
- * background, behind its words, and while it does a quiet word on it
- * reads the secondary ink's highlighted twin (owner, 2026-12-11).
+ * field holds (`aria-selected`), and that one is lit.
+ *
+ * The item says which part draws its row (`data-menu-item-style`): a
+ * COMMAND (`command`, no `uiListRow` on it) is drawn by the menu, ≙ a
+ * `Button` in a SwiftUI `Menu`; it paints its hover, its lit and its
+ * pressed layer as its own background, behind its words, and while it
+ * does a quiet word on it reads the secondary ink's highlighted twin
+ * (owner, 2026-12-11). A ROW (`row`, `uiListRow` on the same element) is
+ * the house picker's composition (owner, 2026-07-31): the list row draws
+ * it. That is what the item is made of, never where it stands. Its role is
+ * one: a row's own `uiRole` first, then `uiMenuItemRole`.
  *
  * @uiPartOf ui-menu
  * @uiPurpose One action of the menu, on a button, a link or a file-picker
@@ -128,13 +137,24 @@ export class UiMenuTrigger {
     '[attr.aria-selected]': 'option() ? uiSelected() === true : null',
     '[attr.data-keeps-open]':
       "uiKeepsOpen() || uiChecked() !== undefined ? '' : null",
-    '[attr.data-role]': 'uiMenuItemRole()',
+    '[attr.data-role]': 'role()',
+    '[attr.data-menu-item-style]': "row === null ? 'command' : 'row'",
     '[attr.tabindex]': '-1',
   },
 })
 export class UiMenuItem {
   /** The menu this item sits in — `null` for an item drawn on its own. */
   private readonly menu = inject(UiMenu, { optional: true });
+  /** The list row on this same element, which draws the item when present. */
+  protected readonly row = inject(UiListRow, { self: true, optional: true });
+  /**
+   * The ONE role the element carries (≙ a SwiftUI `Button` has one role):
+   * a row's own `uiRole` first, then the item's. The row binds the same
+   * attribute; the two agree.
+   */
+  protected readonly role = computed(
+    () => this.row?.uiRole() ?? this.uiMenuItemRole(),
+  );
   /** Whether this item is an option of a listbox rather than a command. */
   protected option(): boolean {
     return this.menu?.uiRole() === 'listbox';
@@ -290,7 +310,7 @@ const SHEET_SURFACE_SELECTOR = '.ui-sheet__surface';
  * @uiNotThis Choosing one value of a field is `ui-choice-menu`; a yes or no
  *   question is `ui-alert`.
  * @uiSlot default The surface's content: `[uiMenuItem]` commands, or anything else under `uiRole="dialog"`.
- * @uiCssVar --ui-menu-min-width The width the surface is placed at, for content that states its own (a month grid), set on the `ui-menu` host.
+ * @uiCssVar --ui-menu-min-width The width the surface is placed at, for content that states its own (a month grid). Inherited: set on the `ui-menu` host or on any element round it (a picker's, the caller's own).
  */
 @Component({
   selector: 'ui-menu',
@@ -301,6 +321,7 @@ const SHEET_SURFACE_SELECTOR = '.ui-sheet__surface';
       #surface
       class="ui-menu__surface"
       data-popover-surface
+      [attr.data-holds-list]="holdsList() ? '' : null"
       [style.--ui-control-backdrop]="controlBackdrop()"
       tabindex="-1"
       popover="manual"
@@ -322,7 +343,7 @@ const SHEET_SURFACE_SELECTOR = '.ui-sheet__surface';
   // own host under emulated encapsulation, and the global `.ui-*` cascade
   // IS this system's styling contract (§3.1).
   encapsulation: ViewEncapsulation.None,
-  providers: [provideUiEnvironment(UiMenu)],
+  providers: [provideUiEnvironment(UiMenu), provideUiPopoverSurface()],
   host: {
     '(keydown)': 'onHostKeydown($event)',
     class: 'ui-menu',
@@ -395,6 +416,18 @@ export class UiMenu implements UiEnvironmentSource {
    * template stands where projected content does.
    */
   readonly contentInjector: Injector = this.injector;
+
+  /**
+   * Whether a segmented run stands on the surface (`UI_POPOVER_SURFACE`): a
+   * run on it counts itself in while it lives (≙ a value its content hands
+   * up), and the surface paints the popover's list recipe on its own part
+   * (`data-holds-list`). The count is the menu's own record, read back from
+   * its providers: only the runs write it.
+   */
+  private readonly popoverSurface = inject(UI_POPOVER_SURFACE, { self: true });
+  protected readonly holdsList = computed(
+    () => this.popoverSurface.holdsList() > 0,
+  );
 
   /** The CSS channel, from the same signal, on the surface (the trigger
    *  stands outside it and keeps the bar's backdrop). */

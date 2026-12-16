@@ -25,7 +25,6 @@ export const SWITCH_INSTEAD = {
   list: null,
   listRow: null,
   form: null,
-  notice: null,
   // ≙ SwiftUI: a `Toggle` in a `Menu` is a checkmark item.
   menu: '`uiMenuItem [uiChecked]`',
   alert: null,

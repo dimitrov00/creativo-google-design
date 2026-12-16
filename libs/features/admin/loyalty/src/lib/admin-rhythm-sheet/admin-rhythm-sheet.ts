@@ -43,9 +43,10 @@ import {
   UiListRow,
   UiMenuTrigger,
   UiNotice,
+  UiSectionHeader,
   UiSheetActionBar,
 } from '@creativo/ui/patterns';
-import { UiIcon, UiLabel } from '@creativo/ui/icons';
+import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
@@ -152,7 +153,6 @@ let sequence = 0;
     UiCountStepper,
     UiForegroundStyleDirective,
     UiIcon,
-    UiLabel,
     UiInteractiveDirective,
     UiListGroup,
     UiListRow,
@@ -163,6 +163,7 @@ let sequence = 0;
     UiNotice,
     UiRadiusDirective,
     UiSearchField,
+    UiSectionHeader,
     UiSheetActionBar,
     UiStack,
     UiSwitch,

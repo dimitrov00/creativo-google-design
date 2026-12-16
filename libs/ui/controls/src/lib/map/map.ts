@@ -7,6 +7,7 @@ import {
   PLATFORM_ID,
   ViewEncapsulation,
   afterNextRender,
+  computed,
   effect,
   inject,
   input,
@@ -14,7 +15,12 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import type { Map as MapLibreMap, Marker as MapLibreMarker } from 'maplibre-gl';
+import type {
+  GeoJSONSource,
+  GeoJSONSourceSpecification,
+  Map as MapLibreMap,
+  Marker as MapLibreMarker,
+} from 'maplibre-gl';
 import { UI_ICON_OVERRIDES, UiIconRegistry } from '@creativo/ui/icons';
 import { MapLibreLoader, type MapLibreNamespace } from './maplibre-loader';
 
@@ -43,6 +49,23 @@ const STYLE_URLS: Readonly<Record<UiMapColorScheme, string>> = {
   light: 'https://tiles.openfreemap.org/styles/positron',
   dark: 'https://tiles.openfreemap.org/styles/dark',
 };
+
+/**
+ * THE PINS' FOOTPRINT in the basemap's own label placement. A pin is an HTML
+ * marker, which the style's symbol collision never sees, so a city label
+ * («София») was drawn under the pin and read around it. An unseen icon the
+ * pin's size (the 44 head over its tail, 48 tall, standing on its point) is
+ * placed at every pin in a symbol layer on top of the style: it is placed
+ * first, whatever overlaps it, and the labels beneath that collide with it
+ * step aside — as the map's own labels clear a `Marker` in MapKit.
+ */
+const PIN_FOOTPRINT = {
+  source: 'ui-map-pins',
+  layer: 'ui-map-pin-footprint',
+  image: 'ui-map-pin-footprint',
+  width: 44,
+  height: 48,
+} as const;
 
 /** Off-screen indicator geometry — extra clearance at the bottom for the attribution strip. */
 const EDGE_PADDING = 34;
@@ -90,7 +113,10 @@ const BOTTOM_EDGE_PADDING = 56;
   // pin/indicator DOM below is created imperatively for MapLibre, so it never
   // receives Angular's `_ngcontent-*` attribute at all.
   encapsulation: ViewEncapsulation.None,
-  host: { class: 'ui-map' },
+  host: {
+    class: 'ui-map',
+    '[style.--ui-map-bottom-inset]': 'coveredShare()',
+  },
 })
 export class UiMap {
   private readonly platformId = inject(PLATFORM_ID);
@@ -133,6 +159,17 @@ export class UiMap {
    * this layout goes wrong.
    */
   readonly uiBottomInsetFraction = input(0);
+  /**
+   * The covered strip as a share of the map's height, for MapLibre's own
+   * corners (map.css): the attribution keeps its licence terms in sight
+   * just above the sheet (≙ MapKit's Legal label, which stays inside the
+   * map's safe area over a presented sheet). Capped at half, as the camera's
+   * padding is: a sheet at its tallest covers the corner as it covers the
+   * map.
+   */
+  protected readonly coveredShare = computed(
+    () => `${Math.min(Math.max(this.uiBottomInsetFraction(), 0), 0.5) * 100}%`,
+  );
   /**
    * Pixels of the map's TOP edge covered by something else — a toolbar
    * floating over it.
@@ -273,6 +310,9 @@ export class UiMap {
       map.on('error', (event) =>
         console.error('[ui-map] map error:', event.error),
       );
+      // Every style that loads — the first, and each scheme swap, which
+      // drops what was added to the last — gets the pins' footprint.
+      map.on('style.load', () => this.addFootprint(map));
 
       // A map in a flexible pane is routinely constructed before its
       // container has its final size — here the pane starts at zero and grows
@@ -322,6 +362,10 @@ export class UiMap {
       this.markers.set(pin.id, { marker, element });
     }
 
+    map
+      .getSource<GeoJSONSource>(PIN_FOOTPRINT.source)
+      ?.setData(footprintOf(pins));
+
     if (this.uiOffscreenIndicators()) this.syncIndicators();
 
     // Frame the pins the FIRST time there are any. Re-framing on every later
@@ -339,6 +383,40 @@ export class UiMap {
     }
 
     this.paintSelection(this.uiSelectedPinId());
+  }
+
+  /** The pins' footprint on the style just loaded (see `PIN_FOOTPRINT`). */
+  private addFootprint(map: MapLibreMap): void {
+    const { source, layer, image, width, height } = PIN_FOOTPRINT;
+    if (!map.hasImage(image)) {
+      // Fully transparent: it takes room in the placement, and paints
+      // nothing.
+      map.addImage(image, {
+        width,
+        height,
+        data: new Uint8Array(width * height * 4),
+      });
+    }
+    if (map.getSource(source) === undefined) {
+      map.addSource(source, {
+        type: 'geojson',
+        data: footprintOf(this.uiPins()),
+      });
+    }
+    if (map.getLayer(layer) === undefined) {
+      // On top of the style, so it is placed first.
+      map.addLayer({
+        id: layer,
+        type: 'symbol',
+        source,
+        layout: {
+          'icon-image': image,
+          'icon-anchor': 'bottom',
+          'icon-allow-overlap': true,
+          'icon-ignore-placement': false,
+        },
+      });
+    }
   }
 
   /**
@@ -621,6 +699,20 @@ function boundsOf(
     [Math.min(...lngs), Math.min(...lats)],
     [Math.max(...lngs), Math.max(...lats)],
   ];
+}
+
+/** The pins as the points their footprint stands on. */
+function footprintOf(
+  pins: readonly UiMapPin[],
+): GeoJSONSourceSpecification['data'] {
+  return {
+    type: 'FeatureCollection',
+    features: pins.map((pin) => ({
+      type: 'Feature',
+      properties: {},
+      geometry: { type: 'Point', coordinates: [pin.lng, pin.lat] },
+    })),
+  };
 }
 
 function prefersReducedMotion(): boolean {

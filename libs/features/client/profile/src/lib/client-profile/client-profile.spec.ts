@@ -601,9 +601,10 @@ describe('ClientProfile', () => {
     // `label[uiButton]` selector, so a bare label renders as naked text.
     expect(pick?.classList.contains('ui-button')).toBe(true);
     expect(pick?.getAttribute('data-button-style')).toBe('plain');
-    // …wrapped by the label that owns the file input.
-    const label = pick?.closest('label');
-    expect(label?.querySelector('input[type="file"]')).not.toBeNull();
+    // …holding the file input it opens (the button's file-picker form),
+    // inside the label that makes a press on it open the picker.
+    expect(pick?.querySelector(':scope > input[type="file"]')).not.toBeNull();
+    expect(pick?.closest('label')).not.toBeNull();
   });
 
   it('offers a menu once a photo exists, with the destructive item last', async () => {

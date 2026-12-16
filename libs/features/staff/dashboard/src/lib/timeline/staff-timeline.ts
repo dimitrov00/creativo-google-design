@@ -20,6 +20,7 @@ import { UiIcon } from '@creativo/ui/icons';
 import {
   type UiForegroundStyle,
   UiTextDirective,
+  UiWeightDirective,
 } from '@creativo/ui/modifiers';
 import { ClockClosing, formatClock } from '@creativo/ui/wall-clock';
 import {
@@ -186,7 +187,7 @@ interface DragState {
  */
 @Component({
   selector: 'lib-staff-timeline',
-  imports: [UiAvatar, UiIcon, UiTextDirective],
+  imports: [UiAvatar, UiIcon, UiTextDirective, UiWeightDirective],
   templateUrl: './staff-timeline.html',
   styleUrls: ['./staff-timeline.css', './staff-timeline.band.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,

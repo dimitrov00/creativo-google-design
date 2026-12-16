@@ -33,6 +33,7 @@ import {
   UiSheetHeadline,
   UiToast,
 } from '@creativo/ui/patterns';
+import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
 import { accountPageVm } from '../account.presenter';
 import type { AccountPageVm } from '../account.vm';
 import { LinkAnswer } from '../link.vm';
@@ -64,6 +65,7 @@ import { TeamStore } from '../team.store';
     UiButton,
     UiForegroundStyleDirective,
     UiFrameDirective,
+    UiHeaderProminenceDirective,
     UiIcon,
     UiLabel,
     UiListGroup,

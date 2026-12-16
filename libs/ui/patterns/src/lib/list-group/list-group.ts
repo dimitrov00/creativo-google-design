@@ -1,7 +1,9 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ViewEncapsulation,
+  inject,
 } from '@angular/core';
 import {
   injectUiEnvironment,
@@ -9,6 +11,7 @@ import {
   uiEnvironment,
   type UiEnvironmentSource,
 } from '@creativo/ui/environment';
+import { UI_POPOVER_SURFACE } from '../menu/popover-surface';
 
 /**
  * List group — the segmented grouped list (M3-expressive "list group",
@@ -32,6 +35,15 @@ import {
  * Contract:
  * - Children are `ui-list-row`s (any form — `a`, `button`, `li`,
  *   element). NO `ui-divider`s — the seam IS the separator.
+ * - A row may arrive wrapped (an `li` holding a menu's trigger, a
+ *   component's host around the row it emits, `ui-swipe-actions`): the
+ *   wrapper is one cell of the run (≙ a List cell, whatever view the
+ *   ForEach yields), a block the row inside fills, and the run's corners
+ *   reach the row through it. A wrapper that wants another box (a grid, a
+ *   clip) says so in its own sheet.
+ * - In a menu (`ui-menu`, a search field's suggestions) the run registers
+ *   with the surface it stands on (`UI_POPOVER_SURFACE`), and the surface
+ *   paints the platter under it.
  * - Prominent rows stay STANDALONE (their primary fill + own radius);
  *   a group is a run of plain rows.
  * - A selected row lays the accent wash over its own fill, and every fill a
@@ -79,6 +91,18 @@ import {
 export class UiListGroup implements UiEnvironmentSource {
   /** Where the group itself stands (stamped as `data-ui-context`). */
   protected readonly standsIn = injectUiEnvironment();
+
+  constructor() {
+    // A run standing in a menu tells the surface it stands on, so the
+    // surface paints the platter under it (`UI_POPOVER_SURFACE`). Once, at
+    // birth: where a group stands is where it was declared.
+    const surface = inject(UI_POPOVER_SURFACE, { optional: true });
+    if (surface === null || this.standsIn().context !== 'menu') return;
+    surface.holdsList.update((count) => count + 1);
+    inject(DestroyRef).onDestroy(() =>
+      surface.holdsList.update((count) => count - 1),
+    );
+  }
 
   /**
    * What the group gives its rows (stamped as `data-ui-provides`): the list,

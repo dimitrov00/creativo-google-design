@@ -177,13 +177,16 @@
      (2026-09-28: `mark × 0.66` minted 15.8). The small track's 16 mark
      has no rung under it — a 16 glyph would run into its ring — so there
      the glyph stays the mark's two-thirds: a detail of a 16 pt drawing,
-     read by its shape, never a control glyph. */
+     read by its shape, never a control glyph. Said through the icon's own
+     size knob, never as a `font-size` beside the icon's: the two tie
+     (`.ui-icon` is one class in this layer too), and the sheet Angular
+     inserted last won. */
   .ui-streak-track__glyph {
-    font-size: var(--ui-icon-small);
+    --ui-icon-size: var(--ui-icon-small);
   }
 
   .ui-streak-track[data-control-size='small'] .ui-streak-track__glyph {
-    font-size: calc(var(--ui-streak-mark) * 0.66);
+    --ui-icon-size: calc(var(--ui-streak-mark) * 0.66);
   }
 
   .ui-streak-track__caption {

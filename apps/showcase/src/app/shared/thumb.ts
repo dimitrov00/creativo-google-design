@@ -159,6 +159,7 @@ const FITS: Readonly<Record<string, Fit>> = {
   'mark-scale': fit(0.7, '17rem'),
   'marked-text': fit(1),
   'rich-text': fit(0.62, '16rem'),
+  'line-limit': fit(0.9, '8rem'),
   'streak-track': fit(0.5, '22rem'),
   medal: fit(0.7),
   alert: fit(0.7, '15rem'),

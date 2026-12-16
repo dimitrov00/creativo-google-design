@@ -24,6 +24,11 @@
       <line class="ui-chart-hatch__line" x1="0" y1="0" x2="0" y2="6" />
     </pattern>
   </defs>
+  @if (uiOrientation() === 'horizontal') {
+  <!-- The unseen line a row's words are measured on (bar-chart.ts,
+       `measure`): their face, never painted, never read. -->
+  <text #probe class="ui-bar-chart__probe" aria-hidden="true"></text>
+  }
   <!-- Under the bars: the value grid, the column guides, the baseline;
        the ticks' words in their column at the right. -->
   @for (rule of grid(); track $index) {
@@ -107,14 +112,18 @@
       />
       } }
     </g>
-    @if (mark.label) {
+    @if (mark.label || mark.detail) {
+    <!-- The word, then its detail whole after one space (the collapsed
+         whitespace before the tspan), in the quiet ink. -->
     <text
       class="ui-bar-chart__label"
       aria-hidden="true"
       [attr.x]="mark.labelX"
       [attr.y]="mark.labelY"
     >
-      {{ mark.label }}
+      {{ mark.label }} @if (mark.detail) {
+      <tspan class="ui-bar-chart__detail">{{ mark.detail }}</tspan>
+      }
     </text>
     } @if (uiOrientation() === 'horizontal' && mark.valueText) {
     <text

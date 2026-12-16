@@ -44,9 +44,8 @@
           data-testid="onboarding-sign-out"
           (click)="signOutNow()"
         >
-          <ui-label
-            ><ui-icon uiLabelIcon uiName="auth.signOut" uiScale="small" />{{
-            t('onboarding.about.signOut') }}</ui-label
+          <ui-label uiIcon="auth.signOut"
+            >{{ t('onboarding.about.signOut') }}</ui-label
           >
         </button>
       </ui-stack>
@@ -721,22 +720,19 @@
         >
           <!-- Tapping the portrait itself also opens the picker — the
              label wraps both, so the pill and the avatar share the one
-             visually-hidden file input for free. -->
+             file input the pill holds (the button's file-picker form,
+             ≙ PhotosPicker: it hides the input, draws the house ring while
+             the input has keyboard focus and dims itself while it is
+             disabled). -->
           <label class="onboarding-avatar__picker">
-            <input
-              type="file"
-              accept="image/*"
-              class="onboarding-avatar__input"
-              data-testid="onboarding-avatar-input"
-              [disabled]="store.pending()"
-              (change)="onAvatarPicked($event)"
-            />
-            <ui-avatar
-              uiDisplaySize="extraLarge"
-              [uiSrc]="avatarPreviewUrl()"
-              [uiName]="fullName()"
-              data-testid="onboarding-avatar-preview"
-            />
+            <span class="onboarding-avatar__portrait">
+              <ui-avatar
+                uiDisplaySize="extraLarge"
+                [uiSrc]="avatarPreviewUrl()"
+                [uiName]="fullName()"
+                data-testid="onboarding-avatar-preview"
+              />
+            </span>
             <!-- Same quiet control, same words as /account/profile: one
                  affordance for "set your photo" wherever it appears. -->
             <span
@@ -745,6 +741,13 @@
               uiControlSize="small"
               data-testid="onboarding-avatar-pick"
             >
+              <input
+                type="file"
+                accept="image/*"
+                data-testid="onboarding-avatar-input"
+                [disabled]="store.pending()"
+                (change)="onAvatarPicked($event)"
+              />
               {{ t(avatarFile() ? 'onboarding.avatar.changePhoto' :
               'onboarding.avatar.addPhoto') }}
             </span>

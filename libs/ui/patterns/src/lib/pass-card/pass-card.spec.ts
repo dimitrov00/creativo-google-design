@@ -561,9 +561,12 @@ describe('pass-card.css', () => {
   });
 
   it('draws the mark 20 tall in the field’s ink', () => {
-    expect(rule('.ui-pass-card__mark > .ui-logo').get('--ui-logo-size')).toBe(
+    // The logo's inherited size knob, set on the slot: the card names no
+    // logo.
+    expect(rule('.ui-pass-card__mark').get('--ui-logo-size')).toBe(
       'calc(var(--sys-space-unit) * 5)',
     );
+    expect(css).not.toContain('.ui-logo');
     expect(rule('.ui-pass-card__mark').get('color')).toBe(INK);
   });
 

@@ -16,10 +16,10 @@
         Intents that share artwork today can diverge later by editing one
         manifest line.
       </sc-practice>
-      <sc-practice scLead="Leave uiScale off in running text.">
+      <sc-practice scLead="Leave uiImageScale off in running text.">
         An unscaled glyph is <code>1em</code> and rides the current font. Set
-        <code>uiScale</code> on control and accessory glyphs, where it snaps to
-        the fixed 16 / 20 / 24 ladder.
+        <code>uiImageScale</code> on control and accessory glyphs, where it
+        snaps to the fixed 16 / 20 / 24 ladder.
       </sc-practice>
       <sc-practice scLead="Give a glyph that is the information a uiLabel.">
         An icon is decorative by default (<code>aria-hidden</code>), which is
@@ -64,7 +64,7 @@
     <ui-flow uiSpacing="comfortable" uiAlignment="trailing">
       @for (name of names; track name) {
       <ui-stack uiSpacing="tight" uiAlignment="center" class="icon__sample">
-        <ui-icon [uiName]="name" uiScale="large" />
+        <ui-icon [uiName]="name" uiImageScale="large" />
         <p scCaption>{{ name }}</p>
       </ui-stack>
       }
@@ -119,7 +119,7 @@
     </sc-figures>
   </sc-demo>
 
-  <sc-demo scTitle="uiScale">
+  <sc-demo scTitle="uiImageScale">
     <ng-container scAbout>
       The fixed size ladder. Explicit scales snap to absolute rem steps, never
       font-derived fractions. This mode suits control and accessory glyphs.
@@ -128,9 +128,9 @@
       @for (sample of scales; track sample.scale) {
       <sc-figure
         [scCaption]="(sample.scale | titlecase) + ', ' + sample.px + 'px'"
-        [scCode]="'uiScale=&quot;' + sample.scale + '&quot;'"
+        [scCode]="'uiImageScale=&quot;' + sample.scale + '&quot;'"
       >
-        <ui-icon uiName="appointment.book" [uiScale]="sample.scale" />
+        <ui-icon uiName="appointment.book" [uiImageScale]="sample.scale" />
       </sc-figure>
       }
     </sc-figures>
@@ -138,7 +138,7 @@
 
   <sc-demo scTitle="Font inheritance (unscaled)">
     <ng-container scAbout>
-      Without <code>uiScale</code> the glyph rides the current font at 1em,
+      Without <code>uiImageScale</code> the glyph rides the current font at 1em,
       exactly like <code>Image(systemName:)</code> inline in a SwiftUI
       <code>Text</code>. This mode suits glyphs in running copy.
     </ng-container>

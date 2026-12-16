@@ -4,5 +4,22 @@
   "sourceRoot": "libs/ui/modifiers/src",
   "prefix": "ui",
   "projectType": "library",
-  "tags": ["scope:shared", "type:ui"]
+  "tags": ["scope:shared", "type:ui"],
+  "// targets": "modifiers.stylesheet.spec.ts reads the translucent controls' sheets (button, controls), which depend on modifiers and not the reverse: name them, or a reader deleted there leaves this spec cached green.",
+  "targets": {
+    "test": {
+      "inputs": [
+        "...",
+        "{workspaceRoot}/libs/ui/button/src/**/*.css",
+        "{workspaceRoot}/libs/ui/controls/src/**/*.css"
+      ]
+    },
+    "test-ci--src/lib/modifiers.stylesheet.spec.ts": {
+      "inputs": [
+        "...",
+        "{workspaceRoot}/libs/ui/button/src/**/*.css",
+        "{workspaceRoot}/libs/ui/controls/src/**/*.css"
+      ]
+    }
+  }
 }

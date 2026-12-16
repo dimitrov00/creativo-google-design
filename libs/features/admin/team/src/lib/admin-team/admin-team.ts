@@ -42,6 +42,7 @@ import {
   UiSectionHeader,
   UiSheetHeader,
 } from '@creativo/ui/patterns';
+import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
 import { TeamAddSheet } from '../team-add-sheet/team-add-sheet';
 import {
   type BarberAccountPick,
@@ -82,6 +83,7 @@ import type { TeamAddOptionVm, TeamPageVm } from '../team.vm';
     UiButton,
     UiForegroundStyleDirective,
     UiFrameDirective,
+    UiHeaderProminenceDirective,
     UiIcon,
     UiLabel,
     UiListGroup,

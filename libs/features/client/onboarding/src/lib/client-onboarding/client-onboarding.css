@@ -10,9 +10,10 @@
   text-align: center;
 }
 
-/* Avatar picker — the label binds portrait + pill to ONE visually-hidden
-   file input (tap either to pick). Keyboard: the input itself keeps focus,
-   so its ring is redrawn onto the pill. */
+/* Avatar picker — the label binds portrait + pill to ONE file input, held
+   by the pill (the button's file-picker form: its hide, its ring and its
+   dim are the pill's own). Tap either to pick. While the input is disabled
+   the portrait dims with the pill and nothing takes the pointer. */
 .onboarding-avatar__picker {
   display: flex;
   flex-direction: column;
@@ -21,23 +22,16 @@
   cursor: pointer;
 }
 
-.onboarding-avatar__input {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+.onboarding-avatar__portrait {
+  display: inline-flex;
 }
 
-.onboarding-avatar__input:focus-visible ~ .ui-button {
-  outline: var(--sys-focus-ring-width, 2px) solid var(--sys-color-accent);
-  outline-offset: 2px;
-}
-
-.onboarding-avatar__input:disabled ~ * {
-  opacity: var(--sys-opacity-disabled);
+.onboarding-avatar__picker:has(input:disabled) {
   pointer-events: none;
+}
+
+.onboarding-avatar__picker:has(input:disabled) .onboarding-avatar__portrait {
+  opacity: var(--sys-opacity-disabled);
 }
 
 /* Completion CTAs ride ui-page-action-bar's stacked variant — the ONE

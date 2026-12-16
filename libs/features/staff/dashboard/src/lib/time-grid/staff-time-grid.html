@@ -405,7 +405,7 @@
         (keydown)="onHandleKey($event, ResizeEdge.Start, block)"
         data-testid="staff-frame-handle-start"
       >
-        <ui-icon uiName="frame.handleStart" uiScale="small" />
+        <ui-icon uiName="frame.handleStart" uiImageScale="small" />
       </button>
       <button
         type="button"
@@ -427,7 +427,7 @@
         (keydown)="onHandleKey($event, ResizeEdge.End, block)"
         data-testid="staff-frame-handle-end"
       >
-        <ui-icon uiName="frame.handleEnd" uiScale="small" />
+        <ui-icon uiName="frame.handleEnd" uiImageScale="small" />
       </button>
 
       <!-- The readout. `aria-hidden` because it duplicates the slider's own
@@ -441,13 +441,9 @@
         aria-hidden="true"
         data-testid="staff-frame-readout"
       >
-        <span uiText uiFont="caption" uiWeight="semibold">
-          {{ readoutText() }}
-        </span>
+        <span uiWeight="semibold">{{ readoutText() }}</span>
         @if (readoutNote()) {
-        <span class="staff-frame__readout-note" uiText uiFont="caption">
-          {{ readoutNote() }}
-        </span>
+        <span class="staff-frame__readout-note">{{ readoutNote() }}</span>
         }
       </span>
       } } }
@@ -485,7 +481,7 @@
 >
   <ui-icon
     [uiName]="edge === OffscreenEdge.Before ? 'frame.handleStart' : 'frame.handleEnd'"
-    uiScale="small"
+    uiImageScale="small"
   />
   <span class="staff-grid__recenter-time">{{ editableTimeLabel() }}</span>
 </button>

@@ -17,6 +17,7 @@ import {
   type UiValueFieldSize,
 } from '../unit-field/unit-field.context';
 import { UiIcon } from '@creativo/ui/icons';
+import { UiForegroundStyleDirective } from '@creativo/ui/modifiers';
 
 /**
  * THE TIME FIELD — the platform's own picker behind a face that is ours.
@@ -37,19 +38,29 @@ import { UiIcon } from '@creativo/ui/icons';
  * that commits on blur makes the tap reaching for the save button the tap
  * that creates it. Empty draws `––:––`.
  *
+ * The clock glyph is a unit on the figure, quieter by a role (the secondary
+ * foreground style), and it takes the accent while the field holds the
+ * focus — its picker is up — as a compact `DatePicker` tints its value
+ * while it is being edited.
+ *
  * @uiPurpose A time of day as HH:mm, picked with the platform's own time
  *   picker behind the design system's face.
  * @uiSwiftUI `DatePicker` with `displayedComponents: .hourAndMinute`
  * @uiAliases time picker, time input, clock, hour, timepicker
  * @uiNotThis A length of time in minutes is `ui-unit-field`.
+ * @uiCssVar --ui-field-ring The field's focus ring, in place of the accent ring: an owner that draws the surface (a pill) sets it to none and rings itself.
  */
 @Component({
   selector: 'ui-time-field',
-  imports: [UiIcon],
+  imports: [UiIcon, UiForegroundStyleDirective],
   template: `
     <span class="ui-time-field__face" aria-hidden="true">
       <span class="ui-time-field__value">{{ uiValue() || '––:––' }}</span>
-      <ui-icon uiName="service.duration" />
+      <ui-icon
+        class="ui-time-field__glyph"
+        uiName="service.duration"
+        uiForegroundStyle="secondary"
+      />
     </span>
     <input
       #native

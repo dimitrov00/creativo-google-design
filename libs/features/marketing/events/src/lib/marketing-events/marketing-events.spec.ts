@@ -199,6 +199,19 @@ describe('MarketingEvents', () => {
     expect(
       host.querySelector('[data-testid="events-empty"] a[href*="instagram"]'),
     ).not.toBeNull();
+    // The design system's empty state (≙ ContentUnavailableView): the
+    // action stands apart from the copy as its `uiActions`.
+    expect(
+      host.querySelector(
+        '[data-testid="events-empty"] ui-empty-state a[uiactions]',
+      ),
+    ).not.toBeNull();
+    // Its description under the headline is secondary ink, as careers' is.
+    expect(
+      host
+        .querySelector('[data-testid="events-empty"] ui-empty-state p[uitext]')
+        ?.getAttribute('data-foreground-style'),
+    ).toBe('secondary');
   });
 
   it('lists upcoming events on the default tab', async () => {
@@ -231,6 +244,11 @@ describe('MarketingEvents', () => {
     expect(
       host.querySelector('[data-testid="events-empty"] a[href*="instagram"]'),
     ).toBeNull();
+    expect(
+      host
+        .querySelector('[data-testid="events-empty"] ui-empty-state p[uitext]')
+        ?.getAttribute('data-foreground-style'),
+    ).toBe('secondary');
     // The past tab re-queries the other side of the same pinned now.
     expect(asked).toEqual([
       { nowUtcMs: FIXTURE_NOW_UTC_MS, upcoming: true },

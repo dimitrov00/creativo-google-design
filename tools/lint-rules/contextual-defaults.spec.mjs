@@ -106,9 +106,10 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
     {
       code: '<ui-card><ui-section-header uiHeaderProminence="increased"><h3 uiTitle>Снимки</h3></ui-section-header></ui-card>',
     },
-    // A progress view whose size differs from its place's.
+    // A progress view whose size differs from its place's: SwiftUI's
+    // ProgressView keeps its size in a row, so a small one is a choice.
     {
-      code: '<ui-list-row><ui-progress-view uiControlSize="regular" /></ui-list-row>',
+      code: '<ui-list-row><ui-progress-view uiControlSize="small" /></ui-list-row>',
     },
     // A label asking for what its place does not give: the glyph alone in a
     // floating bar, both in a top bar.
@@ -656,7 +657,7 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
           data: {
             input: 'uiControlSize',
             value: 'regular',
-            contexts: 'notice',
+            contexts: 'content',
             element: 'button',
             section: '5.1',
           },
@@ -715,16 +716,16 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
         },
       ],
     },
-    // A row's progress view is small already (§ 5.11).
+    // A row's progress view is regular already (§ 5.11).
     {
-      code: '<ui-list-row><ui-progress-view uiControlSize="small" /></ui-list-row>',
+      code: '<ui-list-row><ui-progress-view uiControlSize="regular" /></ui-list-row>',
       output: '<ui-list-row><ui-progress-view /></ui-list-row>',
       errors: [
         {
           messageId: 'redundant',
           data: {
             input: 'uiControlSize',
-            value: 'small',
+            value: 'regular',
             contexts: 'listRow',
             element: 'progress view',
             section: '5.11',

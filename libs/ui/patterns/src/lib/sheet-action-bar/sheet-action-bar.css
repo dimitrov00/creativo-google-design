@@ -57,10 +57,41 @@
     pointer-events: none;
   }
 
+  /* Shown — and YIELDING TO A SHEET STACKED ON THE ONE IT STANDS IN
+     (2026-09-16): while another sheet is up over that sheet, the surface
+     publishes `--ui-sheet-covered: 1` (sheet.css) and the bar sinks out of
+     its way, the same slide it arrived by, so the card rises as the dock
+     falls and the two read as one motion (owner: "when the action sheet
+     appears the bottom action bar should fade down"). The nearest surface
+     decides, by inheritance: a bar inside the stacked sheet reads its own
+     surface's 0 and stays. A scroll-anchored bar keeps its row: it is
+     covered, not removed, so nothing behind the scrim reflows; the stacked
+     sheet's scrim takes the pointer meanwhile. The sink plays at the
+     deliberate tier and the return on the reveal's slow one, each read off
+     the state it goes to. */
   .ui-sheet-action-bar[data-visible] {
-    opacity: 1;
-    transform: translateY(0);
+    opacity: calc(1 - var(--ui-sheet-covered, 0));
+    transform: translateY(calc(100% * var(--ui-sheet-covered, 0)));
     pointer-events: auto;
+    transition-duration:
+      var(--sys-motion-duration-regular),
+      calc(
+        var(--sys-motion-duration-deliberate) * var(--ui-sheet-covered, 0) +
+          var(--sys-motion-duration-slow) * (1 - var(--ui-sheet-covered, 0))
+      );
+  }
+
+  /* …and the sink eases on the standard curve, the return keeping the
+     reveal's emphasized one. A curve cannot be mixed from a number, so the
+     covered state is read as a style query: every element is a style
+     container, and the bar's parent carries the knob it inherited from the
+     surface. Read off the state the bar goes to, as the durations are. An
+     engine without style queries sinks on the emphasized curve. */
+  @container style(--ui-sheet-covered: 1) {
+    .ui-sheet-action-bar[data-visible] {
+      transition-timing-function:
+        var(--sys-motion-ease-standard), var(--sys-motion-ease-standard);
+    }
   }
 
   /* `scroll` anchoring — a bar rendered INSIDE the scrolling body, as its
@@ -92,12 +123,14 @@
      z-index makes it a stacking context; -1 paints under the projected
      controls, and the scrim rides the bar's own reveal transition. */
   .ui-sheet-action-bar::before {
-    /* The colour the fade dissolves INTO: the sheet's surface, unless the
-       owner sits the bar on another and says so in
-       `--ui-sheet-action-bar-surface`. */
+    /* The colour the fade dissolves INTO: the ground the bar floats over
+       (≙ the edge effect blending into the presentation's background) —
+       `--ui-action-bar-scrim`, which a sheet's surface publishes as its own
+       colour — unless the owner sits the bar on another surface and says so
+       in `--ui-sheet-action-bar-surface`; with neither, the surface. */
     --ui-sheet-action-bar-fade: var(
       --ui-sheet-action-bar-surface,
-      var(--sys-color-surface)
+      var(--ui-action-bar-scrim, var(--sys-color-surface))
     );
     content: '';
     position: absolute;
@@ -126,28 +159,6 @@
     z-index: -1;
   }
 
-  /* ── YIELDING TO A SHEET STACKED ON THIS ONE (2026-09-16) ──────────────
-     While another sheet is up over a sheet surface (`data-ui-sheet-stacked`,
-     sheet.ts), the surface's own bars sink out of its way — the same slide
-     they arrived by, so the card rises as the dock falls and the two read
-     as one motion (owner: "when the action sheet appears the bottom action
-     bar should fade down"). The stacked sheet's own bar, inside the second
-     surface, is the one exception. A scroll-anchored bar keeps its row: it
-     is covered, not removed, so nothing behind the scrim reflows. Back up
-     on the base rule's own reveal transition once the mark goes. */
-  .ui-sheet__surface[data-ui-sheet-stacked]
-    .ui-sheet-action-bar[data-visible]:not(
-      .ui-sheet__surface .ui-sheet__surface *
-    ) {
-    opacity: 0;
-    transform: translateY(100%);
-    pointer-events: none;
-    transition:
-      opacity var(--sys-motion-duration-regular) var(--sys-motion-ease-standard),
-      transform var(--sys-motion-duration-deliberate)
-        var(--sys-motion-ease-standard);
-  }
-
   /* Slot contract — the PRIMARY child docks trailing (thumb side); every
      other child clusters leading in projection order. The caller says
      which child is primary (≙ `.primaryAction`): `uiPrimaryAction` written
@@ -166,10 +177,13 @@
     margin-inline-start: auto;
   }
 
-  /* Secondaries hold their intrinsic box — the primary is the flexible /
-     ellipsizing one when a long localized label competes for the row. */
+  /* Secondaries never shrink below their intrinsic box — the primary is
+     the flexible one when a long localized label competes for the row.
+     Only the shrink is the bar's: a child's own grow stays its own, so a
+     `ui-spacer` (≙ `Spacer()` in the bar's HStack) takes the room, and
+     what follows it travels with the primary on the thumb side. */
   .ui-sheet-action-bar > :not([uiprimaryaction], [data-primary-action]) {
-    flex: 0 0 auto;
+    flex-shrink: 0;
   }
 
   /* The fill — the page bar's slot, the same contract (a search at the

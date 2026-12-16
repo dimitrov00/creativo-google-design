@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { UiMenuTrigger } from '@creativo/ui/patterns';
+import { UiListGroup, UiListRow, UiMenuTrigger } from '@creativo/ui/patterns';
 import { describe, expect, it } from 'vitest';
 import {
   UiChoiceLeading,
@@ -167,11 +167,66 @@ describe('UiChoiceMenu', () => {
     expect(
       groups.map((group) => group.querySelectorAll('[uiMenuItem]').length),
     ).toEqual([2, 1]);
+    const captions = Array.from(
+      host.querySelectorAll('.ui-choice-menu__section'),
+    );
+    expect(captions.map((c) => c.textContent?.trim())).toEqual([
+      'Салони',
+      'Екип',
+    ]);
+    // The picker says which captions follow a run: every one but the
+    // first, which its sheet parts from the run above.
+    expect(captions.map((c) => c.hasAttribute('data-after-section'))).toEqual([
+      false,
+      true,
+    ]);
+  });
+
+  it('holds a run’s leading column open as a rail while portraits are in it, and only then', async () => {
+    const { host, q } = await render(false, [
+      {
+        id: 'any',
+        label: 'Всеки',
+        icon: 'nav.team',
+        group: 'Екип',
+        testId: 'pick-any',
+      },
+      {
+        id: 'ivan',
+        label: 'Иван',
+        avatarSrc: null,
+        group: 'Екип',
+        testId: 'pick-ivan',
+      },
+      {
+        id: 'loc',
+        label: 'Център',
+        icon: 'nav.visit',
+        group: 'Салони',
+        testId: 'pick-loc',
+      },
+    ]);
+    const lead = (id: string) =>
+      q(id)?.querySelector<HTMLElement>('.ui-choice-menu__leading');
+    // A glyph beside a face keeps the face's column.
+    expect(lead('pick-any')?.hasAttribute('uileading')).toBe(true);
+    expect(lead('pick-any')?.hasAttribute('data-rail')).toBe(true);
+    expect(lead('pick-ivan')?.hasAttribute('data-rail')).toBe(true);
+    expect(lead('pick-ivan')?.querySelector('ui-avatar')).not.toBeNull();
+    // A run of glyphs alone keeps no rail.
+    expect(lead('pick-loc')?.hasAttribute('data-rail')).toBe(false);
+    expect(host.querySelectorAll('.ui-choice-menu__leading')).toHaveLength(3);
+  });
+
+  it('rails every run when the consumer draws its own leading column', async () => {
+    const { q } = await render(true, [
+      { id: 'loc', label: 'Център', testId: 'pick-loc' },
+    ]);
     expect(
-      Array.from(host.querySelectorAll('.ui-choice-menu__section')).map((c) =>
-        c.textContent?.trim(),
-      ),
-    ).toEqual(['Салони', 'Екип']);
+      q('pick-loc')
+        ?.querySelector('.ui-choice-menu__leading')
+        ?.hasAttribute('data-rail'),
+    ).toBe(true);
   });
 
   it('keeps one run with no caption when no option names a group', async () => {
@@ -264,6 +319,13 @@ describe('UiChoiceMenu', () => {
     const niko = q('box-niko');
     expect(niko?.getAttribute('role')).toBe('menuitemcheckbox');
     expect(niko?.getAttribute('aria-checked')).toBe('true');
+    // The tick is the picker's own part, drawn only in a ticked box.
+    expect(
+      niko?.querySelector(
+        '.ui-choice-menu__box[data-checked] > .ui-choice-menu__check',
+      ),
+    ).not.toBeNull();
+    expect(q('box-ivan')?.querySelector('.ui-choice-menu__check')).toBeNull();
     expect(q('box-ivan')?.getAttribute('aria-checked')).toBe('false');
 
     q('box-ivan')?.click();
@@ -301,6 +363,47 @@ describe('UiChoiceMenu', () => {
   });
 });
 
+@Component({
+  imports: [UiChoiceMenu, UiListGroup, UiListRow, UiMenuTrigger],
+  template: `
+    <ul uiListGroup>
+      <li>
+        <ui-choice-menu [uiOptions]="options" uiLabel="Стол">
+          <button type="button" uiMenuTrigger uiListRow>Стол</button>
+        </ui-choice-menu>
+      </li>
+    </ul>
+    <ui-choice-menu [uiOptions]="options" uiLabel="Стол" class="loose">
+      <button type="button" uiMenuTrigger>Стол</button>
+    </ui-choice-menu>
+  `,
+})
+class InList {
+  readonly options: readonly UiChoiceOption[] = [{ id: 'a', label: 'А' }];
+}
+
+describe('UiChoiceMenu · standing in a list', () => {
+  const ROW = ".ui-choice-menu[data-ui-context='list']";
+
+  it('is the row: it and its own menu match the rule that fills the run, and only there', async () => {
+    await TestBed.configureTestingModule({
+      imports: [InList],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(InList);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const [inList, loose] = Array.from(
+      host.querySelectorAll<HTMLElement>('ui-choice-menu'),
+    );
+    expect(inList?.dataset['uiContext']).toBe('list');
+    expect(inList?.matches(ROW)).toBe(true);
+    const menu = inList?.querySelector(':scope > ui-menu');
+    expect(menu?.classList.contains('ui-choice-menu__menu')).toBe(true);
+    expect(menu?.matches(`${ROW} > .ui-choice-menu__menu`)).toBe(true);
+    expect(loose?.matches(ROW)).toBe(false);
+  });
+});
+
 /*
  * THE TICK BOX, READ FROM THE STYLESHEET (jsdom resolves no tokens). Its edge
  * is the only thing that says an unticked box is there.
@@ -320,11 +423,46 @@ describe('choice-menu.css', () => {
       .trim();
   }
 
+  it('sizes its own glyphs by its own font, so a row’s slot never reaches into the picker', () => {
+    expect(rule('.ui-choice-menu')).toContain('--ui-icon-size: 1em;');
+  });
+
   it('draws the unticked box in the secondary ink, which clears 3:1', () => {
     const box = rule('.ui-choice-menu__box');
     expect(box).toContain(
       'box-shadow: inset 0 0 0 1.5px var(--sys-color-secondary-label);',
     );
     expect(box).not.toContain('--sys-color-tertiary-label');
+  });
+
+  it('inks the tick white on the accent, on the picker’s own part', () => {
+    expect(rule('.ui-choice-menu__check')).toBe(
+      'color: var(--sys-color-on-accent);',
+    );
+  });
+
+  it('shrinks the picker with its column, and makes it the row in a list', () => {
+    expect(rule('.ui-choice-menu')).toBe(
+      'display: inline-block; max-inline-size: 100%; --ui-icon-size: 1em;',
+    );
+    expect(
+      rule(
+        ".ui-choice-menu[data-ui-context='list'], .ui-choice-menu[data-ui-context='list'] > .ui-choice-menu__menu",
+      ),
+    ).toBe('display: block;');
+  });
+
+  it('holds the rail open at the regular disc, and parts later sections', () => {
+    expect(rule('.ui-choice-menu__leading[data-rail]')).toBe(
+      'inline-size: var(--control-size-regular); block-size: var(--control-size-regular);',
+    );
+    expect(rule('.ui-choice-menu__section[data-after-section]')).toBe(
+      'margin-block-start: var(--sys-space-tight);',
+    );
+  });
+
+  it('names no other element: only the picker’s own parts and attributes', () => {
+    expect(css).not.toMatch(/\.ui-(?!choice-menu)[a-z]/);
+    expect(css).not.toContain('[data-popover-surface]');
   });
 });

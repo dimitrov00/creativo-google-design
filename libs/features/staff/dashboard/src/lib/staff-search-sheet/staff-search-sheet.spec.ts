@@ -172,6 +172,13 @@ describe('StaffSearchSheet', () => {
         h.textContent?.trim(),
       ),
     ).toEqual(['staff.search.key.when', 'staff.search.key.barber']);
+    // Module headings: `uiHeaderProminence="increased"` on the sheet's body
+    // reaches them over the sheet's own `standard` (≙ `.headerProminence`).
+    expect(
+      all('[data-suggest-mode] ui-section-header').map((h) =>
+        h.getAttribute('data-header-prominence'),
+      ),
+    ).toEqual(['increased', 'increased']);
     expect(
       all('[data-testid="staff-search-see-all"]').map((b) =>
         b.getAttribute('data-field'),
@@ -604,6 +611,13 @@ describe('StaffSearchSheet', () => {
       '[data-testid="staff-search-recent"]',
     ) as HTMLButtonElement;
     expect(recent.textContent).toContain('мартин');
+    // Its heading is a module heading too: the sheet body's
+    // `uiHeaderProminence="increased"` reaches it (≙ `.headerProminence`).
+    expect(
+      el(
+        '[data-testid="staff-search-recents"] ui-section-header',
+      )?.getAttribute('data-header-prominence'),
+    ).toBe('increased');
     recent.click();
     fixture.detectChanges();
     expect(cards()).toHaveLength(1);

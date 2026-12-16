@@ -45,6 +45,7 @@ const INSET = 5;
  * @uiAliases sparkline, spark line, mini chart, tiny line chart, trend line
  * @uiNotThis A chart with an average rule and printed values is
  *   `ui-line-chart`.
+ * @uiCssVar --ui-spark-line-height The drawing's height, in place of 64 px: a caller's one-off on its own element (≙ `.frame(height:)` on the chart).
  */
 @Component({
   selector: 'ui-spark-line',

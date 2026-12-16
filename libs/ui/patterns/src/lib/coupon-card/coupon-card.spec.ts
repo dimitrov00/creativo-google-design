@@ -397,6 +397,10 @@ describe('the ticket’s stylesheet', () => {
       expect(rule('.ui-coupon-card__badge')).toContain(
         `box-shadow: 0 0 0 2px ${PAPER}`,
       );
+      // The badge's mark takes the ink made for the solid green, never white.
+      expect(rule('.ui-coupon-card__badge')).toContain(
+        'color: var(--sys-color-on-success)',
+      );
       // The grey row fill left the ticket.
       expect(source).not.toContain('--sys-color-surface-secondary');
     });
@@ -585,7 +589,7 @@ describe('the ticket’s stylesheet', () => {
     it('moves to the seam under the band, by the band’s own height', () => {
       // Read on the ticket with the band's default: a property set on the
       // band is invisible to its parent.
-      expect(rule('.ui-coupon-card[data-occasion]')).toBe(
+      expect(rule('.ui-coupon-card[data-occasion]')).toContain(
         '--ui-coupon-card-tear: var(--ui-occasion-band-height, 6rem);',
       );
       // The notches follow, since the mask reads the same property.
@@ -614,18 +618,27 @@ describe('the ticket’s stylesheet', () => {
   });
 
   describe('with an occasion', () => {
-    it('squares the band’s foot, takes its lift and cuts the notches into it', () => {
-      const band = rule('.ui-coupon-card > .ui-occasion-band');
-      expect(band).toContain('border-end-start-radius: 0');
-      expect(band).toContain('border-end-end-radius: 0');
-      expect(band).toContain('box-shadow: none');
-      expect(band).toContain(
-        'radial-gradient(circle at 0 100%, transparent var(--ui-coupon-card-notch), #000 calc(var(--ui-coupon-card-notch) + 1px))',
+    it('squares the band’s foot, takes its lift and cuts the notches into it — through the hooks the band reads, never naming it', () => {
+      const ticket = rule('.ui-coupon-card[data-occasion]');
+      expect(ticket).toContain('--ui-occasion-band-foot-radius: 0;');
+      expect(ticket).toContain('--ui-occasion-band-shadow: none;');
+      expect(ticket).toContain(
+        '--ui-occasion-band-mask: radial-gradient(circle at 0 100%, transparent var(--ui-coupon-card-notch), #000 calc(var(--ui-coupon-card-notch) + 1px)), radial-gradient(circle at 100% 100%, transparent var(--ui-coupon-card-notch), #000 calc(var(--ui-coupon-card-notch) + 1px));',
       );
-      expect(band).toContain(
-        'radial-gradient(circle at 100% 100%, transparent var(--ui-coupon-card-notch), #000 calc(var(--ui-coupon-card-notch) + 1px))',
+      // The ticket's sheet names no other element.
+      expect(rules.map((one) => one.selector).join(' ')).not.toContain(
+        '.ui-occasion-band',
       );
-      expect(band).toContain('mask-composite: intersect');
+      // The band reads the three with its standalone defaults
+      // (occasion-band.spec.ts) and composes the two notches itself.
+      const band = readFileSync(
+        resolve(__dirname, 'occasion-band.css'),
+        'utf8',
+      );
+      expect(fold(band)).toContain(
+        'mask-image: var(--ui-occasion-band-mask, none);',
+      );
+      expect(fold(band)).toContain('mask-composite: intersect;');
     });
 
     it('draws no disc in the body: the band’s disc carries the glyph', () => {

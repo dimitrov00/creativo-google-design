@@ -80,10 +80,15 @@ describe('StaffEventHead', () => {
         line.querySelector('.staff-event-head__text')?.textContent?.trim(),
       ),
     ).toEqual(['georgi@test.local', 'Фейд']);
-    // The glyph leads only the line that asked for one, and never speaks.
+    // The glyph leads only the line that asked for one, never speaks, and
+    // is quieter than its line (≙ `.foregroundStyle(.tertiary)` on the
+    // Image of a Label).
     expect(
       lines[0]?.querySelector('ui-icon')?.getAttribute('aria-hidden'),
     ).toBe('true');
+    expect(
+      lines[0]?.querySelector('ui-icon')?.getAttribute('data-foreground-style'),
+    ).toBe('tertiary');
     expect(lines[1]?.querySelector('ui-icon')).toBeNull();
     expect(lines[0]?.getAttribute('data-testid')).toBe('email');
     const times = q('.staff-event-head__times');
@@ -224,13 +229,13 @@ describe('StaffEventHead', () => {
     expect(cssRule(css, '.staff-event-head__end').get('color')).toBe(
       'var(--sys-color-secondary-label)',
     );
+    // The glyphs take the tertiary themselves (`uiForegroundStyle`): no
+    // rule of the head inks anything in it.
     expect(
       rules
         .filter((rule) => /tertiary-label/.test(rule.body))
         .map((rule) => rule.selector),
-    ).toEqual([
-      '.staff-event-head__line ui-icon, .staff-event-head__quote ui-icon',
-    ]);
+    ).toEqual([]);
     expect(bare).not.toMatch(/disabled/);
     // A host that fades a head passes `receded`, and the lift reaches every
     // secondary run on it — the facts, the quote, the clock's end and the
@@ -302,6 +307,7 @@ describe('StaffEventHead', () => {
     const glyph = quote?.querySelector('ui-icon');
     expect(glyph?.getAttribute('aria-hidden')).toBe('true');
     expect(glyph?.getAttribute('data-name')).toBe('visit.note');
+    expect(glyph?.getAttribute('data-foreground-style')).toBe('tertiary');
     // The strike is the title's alone — the words are evidence, kept whole.
     expect(quote?.closest('.staff-event-head__title')).toBeNull();
     // It is not a fact line either: the facts are still exactly two.
@@ -404,7 +410,12 @@ describe('StaffEventHead', () => {
 
     const line = cssRule(css, '.staff-event-head__line');
     expect(line.get('align-items')).toBe('flex-start');
-    const glyph = cssRule(css, '.staff-event-head__line ui-icon');
+    // The glyph is sized off the line through the icon's own knob.
+    expect(line.get('--ui-icon-size')).toBe('var(--staff-event-icon-size)');
+    expect(cssRule(css, '.staff-event-head__quote').get('--ui-icon-size')).toBe(
+      'var(--staff-event-icon-size)',
+    );
+    const glyph = cssRule(css, '.staff-event-head__glyph');
     expect(glyph.get('margin-block-start')?.replace(/\s+/g, '')).toBe(
       'calc((var(--staff-event-line-size)*var(--staff-event-leading)-var(--staff-event-icon-size))/2)',
     );
@@ -484,56 +495,5 @@ describe('StaffEventHead', () => {
     const hold = declarations('.staff-event-head__hold');
     expect(hold.get('flex')).toBe('none');
     expect(hold.get('white-space')).toBe('pre');
-  });
-
-  /*
-   * The title's trailing slot (wave D r2): the glance's featured visit ends
-   * the title's line with its money, and the facts keep the whole width.
-   */
-  it('sets a projected `[uiTrailing]` right after the title, and draws nothing there without one', async () => {
-    @Component({
-      imports: [StaffEventHead],
-      template: `
-        <lib-staff-event-head
-          title="Фейд"
-          [lines]="[{ text: 'Център · Иван' }]"
-          quote="„Същото“"
-        >
-          @if (figure()) {
-            <span uiTrailing data-testid="figure">27,50 €</span>
-          }
-        </lib-staff-event-head>
-      `,
-    })
-    class SlotHost {
-      readonly figure = signal(true);
-    }
-    await TestBed.configureTestingModule({
-      imports: [SlotHost],
-      errorOnUnknownElements: true,
-      errorOnUnknownProperties: true,
-    }).compileComponents();
-    const fixture = TestBed.createComponent(SlotHost);
-    fixture.detectChanges();
-    const host = fixture.nativeElement as HTMLElement;
-    const lines = host.querySelector('.staff-event-head__lines');
-    const order = () =>
-      [...(lines?.children ?? [])].map(
-        (child) => child.getAttribute('data-testid') ?? child.className,
-      );
-    expect(order()).toEqual([
-      'staff-event-head__title',
-      'figure',
-      'staff-event-head__line',
-      'staff-event-head__quote',
-    ]);
-
-    fixture.componentInstance.figure.set(false);
-    fixture.detectChanges();
-    expect(order()).toEqual([
-      'staff-event-head__title',
-      'staff-event-head__line',
-      'staff-event-head__quote',
-    ]);
   });
 });

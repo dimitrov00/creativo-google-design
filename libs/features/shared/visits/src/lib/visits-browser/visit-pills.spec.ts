@@ -233,6 +233,18 @@ describe('VisitPills · a pill', () => {
     expect(pill.get('flex')).toBe('0 0 auto');
   });
 
+  it('is a 44 target round its 36 paint: a slop above and below, none beside', () => {
+    const slop = cssRule(pillsCss(), '.visit-pills__pill::before');
+    expect(slop.get('position')).toBe('absolute');
+    expect(slop.get('inset')?.replace(/\s+/g, ' ')).toBe(
+      'calc((var(--control-size-small) - var(--control-size-regular)) / 2) 0',
+    );
+    // The rail's own air holds it: its scroll box never cuts the slop.
+    expect(cssRule(pillsCss(), '.visit-pills__rail').get('padding-block')).toBe(
+      'var(--sys-space-tight)',
+    );
+  });
+
   it('inverts the current one: the primary fill under its own ink', () => {
     const current = cssRule(pillsCss(), '.visit-pills__pill[data-selected]');
     expect(current.get('background')).toBe('var(--sys-color-primary)');

@@ -22,35 +22,36 @@
     --ui-swipe-direction: -1;
   }
 
-  /* In a segmented group a wrapper is flattened (`display: contents`); this
-     one must stay a box — its edges are placed against it. The group's own
-     rules still shape the row inside it as a segment. */
-  .ui-list-group > .ui-swipe-actions.ui-swipe-actions {
-    display: grid;
-  }
-
   /* WHILE THE ROW IS AWAY FROM REST its place clips it: the row slides
      under the list's own edge instead of out over the page's gutter. The
      clip is the segment's own shape — the group's outer corners on its end
      rows — so the row keeps every corner it has while it slides, and the
      outermost action is rounded by the same curve. At rest nothing is
-     clipped, so a focus ring and the press scale are whole. */
+     clipped, so a focus ring and the press scale are whole. Standing in a
+     list, the corners are the ones the group writes for the row it wraps
+     (list-group.css): the prominent rung at the run's ends, the subtle one
+     between. */
   .ui-swipe-actions[data-swipe] {
     overflow: clip;
   }
 
-  .ui-list-group > .ui-swipe-actions[data-swipe] {
-    border-radius: var(--control-radius-subtle);
-    corner-shape: var(--sys-corner-shape);
-  }
-  .ui-list-group > .ui-swipe-actions[data-swipe]:first-child {
-    border-start-start-radius: var(--control-radius-prominent);
-    border-start-end-radius: var(--control-radius-prominent);
-    corner-shape: var(--sys-corner-shape);
-  }
-  .ui-list-group > .ui-swipe-actions[data-swipe]:last-child {
-    border-end-start-radius: var(--control-radius-prominent);
-    border-end-end-radius: var(--control-radius-prominent);
+  .ui-swipe-actions[data-ui-context='list'][data-swipe] {
+    border-start-start-radius: var(
+      --ui-list-row-start-radius,
+      var(--control-radius-subtle)
+    );
+    border-start-end-radius: var(
+      --ui-list-row-start-radius,
+      var(--control-radius-subtle)
+    );
+    border-end-start-radius: var(
+      --ui-list-row-end-radius,
+      var(--control-radius-subtle)
+    );
+    border-end-end-radius: var(
+      --ui-list-row-end-radius,
+      var(--control-radius-subtle)
+    );
     corner-shape: var(--sys-corner-shape);
   }
 
@@ -113,6 +114,9 @@
     --ui-swipe-action-press: var(--sys-state-layer-press);
     font: var(--sys-font-caption);
     font-weight: 600;
+    /* Its glyph is the control rung, 20, over the caption's word: said as
+       the knob `ui-icon` reads, as a button gives its tier. */
+    --ui-icon-size: var(--ui-icon-medium);
     white-space: nowrap;
     cursor: pointer;
     transition:
@@ -120,10 +124,6 @@
         var(--sys-motion-ease-emphasized),
       border-radius var(--sys-motion-duration-regular)
         var(--sys-motion-ease-standard);
-  }
-
-  .ui-swipe-action > .ui-icon {
-    font-size: 1.25rem;
   }
 
   /* ON THE RED the layer is mixed from the theme's ground, not from the

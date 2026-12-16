@@ -116,6 +116,12 @@ export type AnalyticsChartBarVm = {
     /** The part's own identity tone — a service's colour in a stacked column. */
     readonly tone?: number | null;
   }[];
+  /**
+   * A ranked row's figure that belongs to its word («42,00 € на час»),
+   * drawn whole after it in the quiet ink (`UiChartBar.detail`): only the
+   * word yields to an ellipsis. Absent where the row has none.
+   */
+  readonly detail?: string;
   /** A member's identity tone (`0…4`, the colour of its line and row), or none. */
   readonly tone: number | null;
 };

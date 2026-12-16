@@ -24,6 +24,16 @@
     corner-shape: round;
   }
 
+  /* THE FLOATING CHROME (≙ iOS 26: a field in a bar that content scrolls
+     under is glass): the frame frosts from the bar's
+     `--ui-control-backdrop` (control-backdrop.ts, `@creativo/ui/environment`), and from
+     nothing elsewhere. Zero specificity, so a pinned band's own material
+     still wins. */
+  :where(.ui-search-field__frame) {
+    -webkit-backdrop-filter: var(--ui-control-backdrop, none);
+    backdrop-filter: var(--ui-control-backdrop, none);
+  }
+
   /* THE MAGNIFIER at the control-glyph rung (20px), the size the ✕ button
      beside a field draws (≙ iOS 26, 2026-11-05) — set on the host, as a
      button's tier does, so the glyph's 1em reads it. */
@@ -40,30 +50,20 @@
   /* A CAPSULE (≙ iOS 26: every search field is one). Room for the glyph —
      its inset, its width and a gap. Two classes, so the text field's own
      inline padding and radius (one class and a size attribute, same layer)
-     never win on source order. */
+     never win on source order.
+
+     NO HAIRLINE (owner, 2026-11-05: "no border, so it matches the other
+     elements"): the capsule is its fill alone, as a chip and the ✕ beside it
+     are — at rest and under the pointer, through the text field's own edge
+     knob. The keyboard's focus keeps the text field's accent edge and
+     glow. */
   .ui-search-field .ui-search-field__native {
+    --ui-text-field-edge: transparent;
     grid-area: 1 / 1;
     inline-size: 100%;
     padding-inline-start: calc(var(--sys-space-unit) * 10);
     border-radius: var(--control-radius-capsule);
     corner-shape: round;
-  }
-
-  /* NO HAIRLINE (owner, 2026-11-05: "no border, so it matches the other
-     elements"): the capsule is its fill alone, as a chip and the ✕ beside it
-     are — at rest and under the pointer. The keyboard's focus keeps the
-     text field's accent edge and glow. */
-  .ui-search-field .ui-search-field__native:not(:focus-visible) {
-    border-color: transparent;
-  }
-
-  @media (hover: hover) {
-    .ui-search-field
-      .ui-search-field__native.ui-text-field:hover:not(:focus-visible):not(
-        :disabled
-      ) {
-      border-color: transparent;
-    }
   }
 
   /* The engine's own ✕ goes (a blue glyph in one browser, none in
@@ -360,20 +360,13 @@
     font-weight: 400;
   }
 
-  /* The faces lead the value, overlapped like ui-avatar-group's run, at a
-     disc that clears the token's block padding. */
+  /* The faces lead the value: the DS's avatar group (its overlap, its
+     rings, the first in front), its discs fitted to clear the token's block
+     padding through the avatar's own fit knob. */
   .ui-search-field__faces {
-    display: inline-flex;
+    --ui-avatar-fit: calc(var(--sys-space-unit) * 6);
     flex: none;
     margin-inline-start: calc(-1 * var(--sys-space-tight));
-  }
-  .ui-search-field__faces .ui-avatar[data-control-size='small'] {
-    --ui-avatar-disc: calc(var(--sys-space-unit) * 6);
-    font: var(--sys-font-caption);
-    box-shadow: 0 0 0 1.5px var(--sys-color-surface);
-  }
-  .ui-search-field__faces .ui-avatar + .ui-avatar {
-    margin-inline-start: calc(-1 * var(--sys-space-compact));
   }
 
   @media (hover: hover) {
@@ -413,12 +406,15 @@
   /* THE DROPDOWN — the suggestions of a filtered search, hung under the
      field on the ELEVATED surface, opaque. A `ui-list-group` projected as
      the dropdown takes the popover list recipe instead — the segmented run
-     on the regular material, the ＋ menu's look (list-group.css, keyed on
-     `data-popover-surface`). Not under a PINNED band: the band's own blur
-     makes it a backdrop root, and a blur nested inside it samples only the
-     band. It covers the list under the field and never moves it; it scrolls
-     inside itself, stopping at its own edge. */
+     on the regular material, the ＋ menu's look — stamped on this part
+     (`data-holds-list`, below). It covers the list under the field and
+     never moves it; it scrolls inside itself, stopping at its own edge.
+
+     A SURFACE OF ITS OWN: what it holds stands in a menu (UiSearchDropdown),
+     on a material of its own, so it resets the frost a bar writes for the
+     controls in it (`--ui-control-backdrop`), as ui-menu's surface does. */
   .ui-search-field__dropdown {
+    --ui-control-backdrop: none;
     position: absolute;
     inset-inline: 0;
     /* A clear gap under the field, so the list reads as its own surface
@@ -437,6 +433,25 @@
     animation: ui-search-field-drop var(--sys-motion-duration-instant)
       var(--sys-motion-ease-standard);
     transform-origin: top center;
+  }
+
+  /* A RUN AS THE DROPDOWN: the popover list recipe, the ＋ menu's — a
+     surface UNDER the segmented run, so no row shows what the card hangs
+     over; its corners are the group's outer corners PLUS the rim, so the two
+     curves are concentric, on the REGULAR material, the glass ladder the
+     field is on (owner ruling 2026-07-31). Under a PINNED band the blur
+     samples the band alone: the band's own blur makes it a backdrop root. */
+  .ui-search-field__dropdown[data-holds-list] {
+    padding: var(--sys-space-tight);
+    border-radius: calc(
+      var(--control-radius-prominent) + var(--sys-space-tight)
+    );
+    corner-shape: var(--sys-corner-shape);
+    background-color: var(--sys-material-fill);
+    -webkit-backdrop-filter: blur(var(--sys-material-regular-blur))
+      saturate(var(--sys-material-saturation));
+    backdrop-filter: blur(var(--sys-material-regular-blur))
+      saturate(var(--sys-material-saturation));
   }
 
   /* Pinned, the band pads the field by the sheet's inset and a tight block

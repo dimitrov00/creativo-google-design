@@ -62,7 +62,7 @@
 }
 
 /* The duration row's title is a menu trigger; it hugs its own words. */
-.staff-visit__leg-body > ui-choice-menu {
+.staff-visit__timing-menu {
   align-self: flex-start;
 }
 
@@ -73,27 +73,17 @@
   display: none;
 }
 
+/* 44 PX UNDER THE THUMB (2026-09-18, the order review): the chips keep
+   the small control's 36 px look and each takes HIG's 44 px hit box — the
+   small button's own transparent box, 4 px past every edge of an icon-only
+   chip (button.css) — so a wet thumb aiming at «−» does not have to be
+   exact. A compact gap, so those hit boxes meet without overlapping. */
 .staff-visit__leg-chips {
   display: inline-flex;
   align-items: center;
-  /* A compact gap, so the 44 px hit boxes below meet without overlapping. */
   gap: var(--sys-space-compact);
   flex-shrink: 0;
   margin-inline-start: auto;
-}
-
-/* 44 PX UNDER THE THUMB (2026-09-18, the order review): the chips keep
-   the small control's 36 px look and each takes HIG's 44 px hit box — a
-   transparent box 4 px past every edge, so a wet thumb aiming at «−» does
-   not have to be exact and does not land on the neighbour. */
-.staff-visit__leg-chips > .ui-button {
-  position: relative;
-}
-
-.staff-visit__leg-chips > .ui-button::before {
-  content: '';
-  position: absolute;
-  inset: -4px;
 }
 
 .staff-visit__leg-face-chip {
@@ -160,11 +150,6 @@
 .staff-visit__page[data-page='photo'] {
   flex: 1 0 auto;
   justify-content: center;
-}
-
-.staff-visit__photo-hero > .ui-async-image {
-  display: block;
-  inline-size: 100%;
 }
 
 /* The camera's viewfinder fills the page; the shop's gallery is the shared

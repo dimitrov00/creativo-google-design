@@ -216,7 +216,8 @@ The owner's third look, checked again against Photos and Mail on Mobbin:
   sets `--ui-control-backdrop` (the thin material tier: blur and
   saturation), and the translucent FILL controls read it as their
   backdrop — bordered buttons, chips, text fields, the segmented track, a
-  tokens frame (`modifiers.css`, «Floating chrome»). Their fills are
+  tokens frame (the «Floating chrome» contract, now in
+  `libs/ui/environment/src/lib/control-backdrop.ts`). Their fills are
   unchanged, so the contrast each was tuned for holds. It is an
   environment, not a per-screen fix: the schedule's own bottom bar (the
   search capsule, the filter) gets it too, and every page and sheet bar

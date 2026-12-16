@@ -41,8 +41,17 @@
                  on the trailing edge. `ui-spacer` end-pins the profile chip
                  — the house idiom for a trailing member (showcase-gallery,
                  onboarding's stepper bar); the toggle is inline-flex and
-                 never stretches, so the two ends stay put. -->
-          <ui-stack uiAxis="horizontal" uiAlignment="center" uiSpacing="none">
+                 never stretches, so the two ends stay put. Every chip on
+                 the row is the gray utility chip, said once for the row
+                 (≙ `.tint(.gray)` on its HStack): the prefs pair is neutral
+                 on its own, and the profile chip and the ✕ beside it take
+                 the same ink, never an orange chip beside gray ones. -->
+          <ui-stack
+            uiAxis="horizontal"
+            uiAlignment="center"
+            uiSpacing="none"
+            uiTint="neutral"
+          >
             <cr-locale-theme-toggle variant="toolbar" />
             <ui-spacer />
             @if (isAuthed()) {
@@ -179,6 +188,11 @@
                 <span uiTrailing uiText uiFont="footnote"
                   >{{ progress.done }}/{{ progress.total }}</span
                 >
+                <ui-icon
+                  uiTrailing
+                  uiName="nav.disclosure"
+                  aria-hidden="true"
+                />
               </ng-container>
             </a>
           </ui-list-group>
@@ -310,6 +324,11 @@
               >
                 <ui-icon uiLeading [uiName]="row.glyph" />
                 {{ t(row.word) }}
+                <ui-icon
+                  uiTrailing
+                  uiName="nav.disclosure"
+                  aria-hidden="true"
+                />
               </a>
               }
             </ui-list-group>
@@ -320,7 +339,7 @@
                  same shape as the rows below). `prominent` owns the fill,
                  on-primary ink, standalone radius and the 52px box; the
                  anchor form is already full-width. Leading glyph on the
-                 SAME ladder step as every row glyph (uiScale="medium").
+                 SAME ladder step as every row glyph (uiImageScale="medium").
 
                  `neutral` for a staff session — the schedule above already
                  holds the fill. Neutral is not "plain": a plain row is
@@ -351,9 +370,9 @@
           <!-- Your account — guest-locked rows route through /auth.
                  Icon scale scheme (one grammar for the whole menu, exactly
                  two rungs of the FIXED icon ladder): leading glyphs — rows
-                 and the book CTA alike — sit at uiScale="medium" (20px,
+                 and the book CTA alike — sit at uiImageScale="medium" (20px,
                  the list-row leading step), trailing lock accessories at
-                 uiScale="small" (16px) with secondary ink from the
+                 uiImageScale="small" (16px) with secondary ink from the
                  list-row [uiTrailing] contract. -->
 
           <div
@@ -390,7 +409,11 @@
                 {{ t(row.word) }}
                 <ng-container ngProjectAs="[uiTrailing]">
                   @if (!isAuthed()) {
-                  <ui-icon uiTrailing uiName="auth.locked" uiScale="small" />
+                  <ui-icon
+                    uiTrailing
+                    uiName="auth.locked"
+                    uiImageScale="small"
+                  />
                   } @else if (row.id === MENU_ROWS.bookings.id &&
                   upcomingCount()) {
                   <span uiTrailing uiBadge data-testid="menu-bookings-count"
@@ -405,6 +428,11 @@
                     >{{ unreadNotifications() }}</span
                   >
                   }
+                  <ui-icon
+                    uiTrailing
+                    uiName="nav.disclosure"
+                    aria-hidden="true"
+                  />
                 </ng-container>
               </a>
               }
@@ -440,13 +468,23 @@
               >
                 <ui-icon uiLeading [uiName]="row.glyph" />
                 {{ t(row.word) }}
+                <ui-icon
+                  uiTrailing
+                  uiName="nav.disclosure"
+                  aria-hidden="true"
+                />
               </a>
               }
             </ui-list-group>
           </div>
           }
 
-          <!-- Site — in-page anchors, then the site's pages. -->
+          <!-- Site — in-page anchors, then the site's pages. A row that
+               pushes a page of its own carries the disclosure › (≙ a
+               NavigationLink in a List; the project's ruling I27:
+               `nav.disclosure` means «goes to a new page»), here and in
+               every run above; an anchor that scrolls the landing, the
+               book CTA and sign-out carry none. -->
           <div
             class="cr-menu__section"
             [uiReveal]="'fade-up'"
@@ -479,6 +517,11 @@
               >
                 <ui-icon uiLeading [uiName]="row.glyph" />
                 {{ t(row.word) }}
+                <ui-icon
+                  uiTrailing
+                  uiName="nav.disclosure"
+                  aria-hidden="true"
+                />
               </a>
               }
             </ui-list-group>

@@ -277,6 +277,46 @@ describe('ProfileMenu', () => {
       ).toBeNull();
     });
 
+    it('marks every row that pushes a page with the disclosure chevron, and no other (ruling I27)', async () => {
+      const fixture = await render(ProfileMenuSection.Destinations, {
+        reach: {
+          worksTheBook: true,
+          readsAnalytics: true,
+          opensOwnProfile: true,
+          opensTeam: true,
+          isAdmin: true,
+          managesCatalog: true,
+          runsReadAs: true,
+        },
+        completion: { done: 2, total: 4 },
+      });
+      const host: HTMLElement = fixture.nativeElement;
+      const rows = Array.from(host.querySelectorAll('[uiListRow]'), (row) => ({
+        to: row.getAttribute('href') ?? row.getAttribute('data-testid'),
+        disclosed:
+          row.querySelector('ui-icon[data-name="nav.disclosure"]') !== null,
+      }));
+
+      // ≙ a NavigationLink in a List: › means «goes to a new page».
+      expect(rows.filter((row) => row.disclosed).map((row) => row.to)).toEqual([
+        '/onboarding?phase=personalize&step=birthday',
+        '/staff/profile',
+        '/account/appointments',
+        '/account',
+        '/account/notifications',
+        '/admin/team',
+        '/admin/loyalty/rhythm',
+        '/admin/programs',
+        '/support',
+        '/careers',
+      ]);
+      // The filled booking row, the in-page anchors (≙ a Link) and
+      // sign-out carry none.
+      expect(rows.filter((row) => !row.disclosed).map((row) => row.to)).toEqual(
+        ['/book', '/#team', '/#services', 'profile-menu-sign-out'],
+      );
+    });
+
     it('signs out through the session and then leaves for the front door', async () => {
       const signOut = vi.fn(() => Result.ok(undefined));
       const fixture = await render(ProfileMenuSection.Destinations, {

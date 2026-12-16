@@ -138,4 +138,26 @@
   .ui-calendar-grid[data-size='large'] > [uiweekday] {
     padding-block-end: var(--sys-space-compact);
   }
+
+  /* ── Tall days: a mark under the date (`uiDayLayout="tall"`) ─────────
+     iOS Calendar's month view: EVERY cell is the same box, a tall one, the
+     date at its top and room for a mark (a face, a dot) beneath it whether
+     or not this day has one. Letting only the days with a mark grow is
+     what a square grid does when one item outgrows it: that row got taller
+     than its neighbours and the month lost its rhythm. The content varies,
+     the cells do not. The date draws at the regular control size, leaving
+     the room to the mark. After the size rules: equal specificity, so the
+     order decides. */
+  .ui-calendar-grid[data-day-layout='tall'] {
+    --ui-date-badge-size: var(--control-size-regular);
+  }
+
+  .ui-calendar-grid[data-day-layout='tall'] > button[uiday],
+  .ui-calendar-grid[data-day-layout='tall'] > span[uiday] {
+    aspect-ratio: auto;
+    block-size: calc(var(--sys-space-unit) * 18);
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: calc(var(--sys-space-unit) / 2);
+  }
 }

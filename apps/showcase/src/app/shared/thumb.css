@@ -135,3 +135,10 @@
   display: block;
   inline-size: 100%;
 }
+
+/* The film's play mark, centred across the card's caption: the caption is
+   a leading stack (its lines hug the leading edge), so the mark says where
+   it stands itself. */
+.sc-thumb__play {
+  justify-self: center;
+}

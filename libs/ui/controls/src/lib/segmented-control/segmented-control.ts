@@ -65,6 +65,10 @@ export interface UiSegment {
  * track's own quiet film composes over the material, the glass button's
  * recipe.
  *
+ * In a bar that content scrolls under, the track's translucent fill frosts
+ * from the bar's `--ui-control-backdrop` (control-backdrop.ts, `@creativo/ui/environment`);
+ * none elsewhere.
+ *
  * A radiogroup to assistive tech: one tab stop, arrows move the choice.
  *
  * @uiPurpose Two to five short, exclusive answers side by side on one track: a

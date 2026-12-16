@@ -95,8 +95,9 @@ export class UiOccasionDetail implements UiEnvironmentModifier {
  * lifted, and the consumer gives it `role="note"`. INSIDE A TICKET it is
  * the first child of `[uiCouponCard]`, which finds it by this class
  * (`contentChild(UiOccasionBand)`), stamps `data-occasion` on itself,
- * squares the band's foot and moves its own tear and notches to the seam
- * under it.
+ * moves its own tear and notches to the seam under it and, through the
+ * band's hooks set on itself, squares the band's foot, takes its lift
+ * (the ticket's shadow is the one shadow) and cuts the notches into it.
  *
  * `uiTitle` is the occasion in a few words, on ONE line; a title the band
  * cannot hold ends in an ellipsis, it never wraps. It is the only text on
@@ -120,11 +121,21 @@ export class UiOccasionDetail implements UiEnvironmentModifier {
  * title a step smaller, still a display figure, so «Рожден ден · 34 г.»
  * stays whole. Decoration to a reader: the layer is `aria-hidden`.
  *
- * Custom properties, each read with its default at the use site:
- * `--ui-occasion-band-height` (6rem), `--ui-occasion-band-surface`
- * (`--sys-color-accent`). Inside a ticket the height is set on the
- * TICKET, which places its tear by it; the band inherits it.
+ * Custom properties, each read with its default at the use site and
+ * never declared on the band, so an ancestor may set them. Inside a ticket
+ * the height is set on the TICKET, which places its tear by it; the band
+ * inherits it.
  *
+ * @uiCssVar --ui-occasion-band-height The band's block size, in place of
+ *   6rem; a ticket places its tear by the same value.
+ * @uiCssVar --ui-occasion-band-surface The band's fill, in place of the solid
+ *   accent.
+ * @uiCssVar --ui-occasion-band-foot-radius The band's bottom corners, in
+ *   place of the prominent radius: a ticket squares them.
+ * @uiCssVar --ui-occasion-band-shadow The band's lift, in place of the
+ *   raised elevation: a ticket takes it (its own shadow is the one shadow).
+ * @uiCssVar --ui-occasion-band-mask A mask on the band's box, in place of
+ *   none: a ticket cuts its notches into the band's foot.
  * @uiPurpose A solid accent banner that announces a moment such as a birthday,
  *   as a card of its own or as the top of a coupon ticket.
  * @uiSwiftUI none

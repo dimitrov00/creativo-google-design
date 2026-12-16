@@ -84,7 +84,10 @@ interface StreakCell {
  * the figure recipe the page's other counts use (the LC balance, the
  * stamp card). The track never restates it: `regular` once built its own
  * one-line figure (title2 · callout · caption on one baseline), two
- * figure recipes in one component.
+ * figure recipes in one component. `uiCountHidden` leaves it out (≙ a
+ * `Gauge` drawn without its `currentValueLabel`): the periods stand
+ * alone where the caller prints the count beside the track, or draws the
+ * track as an illustration. The drawing keeps its sentence (`uiLabel`).
  *
  * `regular` — marks of 1.5rem, captions under them: the loyalty page.
  * `small` — marks of two dots, no captions: the glance tile, beside the
@@ -108,12 +111,14 @@ interface StreakCell {
       role="img"
       [attr.aria-label]="uiLabel()"
     >
-      <ui-metric
-        uiControlSize="regular"
-        [uiValue]="countText()"
-        [uiUnit]="uiCountUnit()"
-        [uiCaption]="uiCountLabel()"
-      />
+      @if (!uiCountHidden()) {
+        <ui-metric
+          uiControlSize="regular"
+          [uiValue]="countText()"
+          [uiUnit]="uiCountUnit()"
+          [uiCaption]="uiCountLabel()"
+        />
+      }
       <span class="ui-streak-track__periods">
         @for (cell of cells(); track cell.period.id) {
           <span
@@ -155,6 +160,7 @@ interface StreakCell {
     class: 'ui-streak-track',
     '[attr.data-control-size]': 'uiControlSize()',
     '[attr.data-frozen]': "uiFrozen() ? '' : null",
+    '[attr.data-count-hidden]': "uiCountHidden() ? '' : null",
     '[attr.data-settled]': "settled() ? '' : null",
     // The periods drawn: the pitch the marks spread over (edge to edge).
     '[style.--ui-streak-periods]': 'cells().length',
@@ -170,6 +176,12 @@ export class UiStreakTrack {
   readonly uiCountUnit = input<string | null>(null);
   /** A word in the figure's place («Винаги»): the count is said elsewhere on the page. */
   readonly uiCountWord = input<string | null>(null);
+  /**
+   * Leave the count out (≙ a `Gauge` without its `currentValueLabel`): the
+   * caller prints it beside the track, or the track is an illustration.
+   * The drawing keeps its sentence.
+   */
+  readonly uiCountHidden = input(false, { transform: booleanAttribute });
   /** One sentence for the whole drawing («24 посещения в ритъм, най-много 26, следващото до 26 октомври»). */
   readonly uiLabel = input.required<string>();
   /** The glyph of a protected period (and of the open one, frozen). */

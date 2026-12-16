@@ -11,10 +11,11 @@ import {
 } from 'rxjs';
 import {
   AuthDeployment,
+  NotificationPayload,
   type StaffPermissions,
   TenantConfig,
 } from '@core/components';
-import type { User } from '@core/entities';
+import type { Appointment, InboxNotification, User } from '@core/entities';
 import {
   PipelineError,
   PipelineErrorCode,
@@ -36,7 +37,12 @@ import {
   type StagedUploadPorts,
   type TeamBarberPorts,
 } from '@core/ports';
-import { Result } from '@core/primitives';
+import {
+  NotificationId,
+  Result,
+  type UserId,
+  UtcEpochMs,
+} from '@core/primitives';
 import {
   ANALYTICS_FIXTURE_BARBERS,
   analyticsFixturePorts,
@@ -244,6 +250,70 @@ function memoryBookingDraftPorts(): BookingDraftPorts {
  * seasons, ladders and rhythm, every date moved as the shop's are.
  */
 const LOYALTY_CATALOG = onShowcaseDay(loyaltyCatalogFixture());
+
+/**
+ * A lived-in account's inbox on the showcase's day, so a capture shows its
+ * rows, their age and the unread dot: an unread reminder of the account's
+ * next visit and an unread change to it (when it has one), and a read word
+ * from the shop three days back.
+ */
+function livedInbox(
+  userId: UserId,
+  visits: readonly Appointment[],
+  nowUtcMs: UtcEpochMs,
+): InboxNotification[] {
+  let next: Appointment | null = null;
+  for (const visit of visits) {
+    if (visit.ownerUserId !== userId) continue;
+    if (UtcEpochMs.compare(visit.utcEpochMs, nowUtcMs) < 0) continue;
+    if (
+      next === null ||
+      UtcEpochMs.compare(visit.utcEpochMs, next.utcEpochMs) < 0
+    ) {
+      next = visit;
+    }
+  }
+  const visitNotes: InboxNotification[] =
+    next === null
+      ? []
+      : [
+          {
+            id: NotificationId.of('showcase-reminder'),
+            sentAtUtcMs: UtcEpochMs.plusHours(nowUtcMs, -2),
+            readAtUtcMs: null,
+            ...NotificationPayload.appointmentReminder(
+              next.id,
+              next.localDate,
+              next.startMinutes,
+            ),
+          },
+          {
+            id: NotificationId.of('showcase-change'),
+            sentAtUtcMs: UtcEpochMs.plusHours(nowUtcMs, -26),
+            readAtUtcMs: null,
+            ...NotificationPayload.appointmentChanged(
+              next.id,
+              next.localDate,
+              next.startMinutes,
+            ),
+          },
+        ];
+  return [
+    ...visitNotes,
+    {
+      id: NotificationId.of('showcase-announcement'),
+      sentAtUtcMs: UtcEpochMs.plusHours(nowUtcMs, -72),
+      readAtUtcMs: UtcEpochMs.plusHours(nowUtcMs, -70),
+      ...NotificationPayload.announcement(
+        {
+          bg: 'Работим и в неделя през декември',
+          en: 'We are open on Sundays in December',
+        },
+        null,
+      ),
+    },
+  ];
+}
 
 /**
  * The analytics pipeline's ports for a frame: the fixture month's, with
@@ -504,7 +574,21 @@ export function framePorts(
     read(CUSTOMER_PORTS, memoryCustomerPorts(tables.customers)),
     read(USER_SEARCH_PORTS, memoryUserSearchPorts(tables.users)),
     read(CUSTOMER_SEARCH_PORTS, memoryCustomerSearchPorts(tables.customers)),
-    read(INBOX_PORTS, memoryInboxPorts(new Map())),
+    read(
+      INBOX_PORTS,
+      memoryInboxPorts(
+        new Map(
+          lived && client !== null
+            ? [
+                [
+                  client.id,
+                  livedInbox(client.id, tables.visits, SHOWCASE_CLOCK.nowUtcMs),
+                ],
+              ]
+            : [],
+        ),
+      ),
+    ),
     read(COUPON_VOUCHER_PORTS, memoryCouponVoucherPorts()),
     read(LOYALTY_ACCOUNT_READ_PORTS, memoryLoyaltyAccountReadPorts(loyalty)),
     read(

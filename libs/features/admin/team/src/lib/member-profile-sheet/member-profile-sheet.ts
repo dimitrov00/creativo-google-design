@@ -25,6 +25,7 @@ import {
   UiSectionHeader,
   UiSheetActionBar,
 } from '@creativo/ui/patterns';
+import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
 import { TeamMemberStore } from '../team-member.store';
 import { TeamWording } from '../team-wording.service';
 
@@ -56,6 +57,7 @@ function authored(bg: string, en: string): AuthoredText {
     TranslocoDirective,
     UiButton,
     UiForegroundStyleDirective,
+    UiHeaderProminenceDirective,
     UiModalSheet,
     UiNotice,
     UiSectionHeader,

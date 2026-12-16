@@ -3,7 +3,7 @@
     <!-- The heading→content step (3rem = spacious) is the stack's gap, not
          a heading margin. -->
     <ui-stack uiSpacing="spacious">
-      <ui-section-header class="locations__heading">
+      <ui-section-header>
         <p uiEyebrow>{{ t('landing.location.eyebrow') }}</p>
         <h2 id="locations-title" uiTitle>{{ t(headingKey()) }}</h2>
         <p uiLede>{{ t('landing.location.intro') }}</p>
@@ -24,7 +24,16 @@
           <ui-list-group class="locations__list">
             @for (location of shops(); track location.id; let index = $index) {
             @let status = statusFor(location);
-            <ui-list-row [uiInteractive]="true" class="location-card">
+            <!-- Three stacked lines (≙ a List row's VStack, which wraps):
+                 the label wraps (uiLabelWraps ≙ .lineLimit(nil)) and, as a
+                 stacked label (uiAlignment="leading"), takes the row's
+                 regular block padding; the trailing actions stay centred. -->
+            <ui-list-row
+              [uiInteractive]="true"
+              uiLabelWraps
+              uiAlignment="leading"
+              class="location-card"
+            >
               <!-- HIG Maps place-card register: identity leads (name at
                      headline, address secondary, status + closing detail),
                      actions as a trailing circular cluster — call quiet,
@@ -81,9 +90,15 @@
 
               <!-- The row's trailing slot IS the action cluster (no
                      ui-spacer needed — ui-list-row's label is the flexible
-                     column and the slot never shrinks). -->
-              <span uiTrailing class="location-card__actions">
-                <a uiButton uiControlSize="regular" [href]="location.callHref">
+                     column and the slot never shrinks). Its size is said once
+                     for both buttons (≙ .controlSize(.regular) on the
+                     HStack). -->
+              <span
+                uiTrailing
+                uiControlSize="regular"
+                class="location-card__actions"
+              >
+                <a uiButton [href]="location.callHref">
                   <ui-label uiIcon="location.call" uiLabelStyle="iconOnly"
                     >{{ t('landing.location.callAria', { location:
                     words.text(location.name), }) }}</ui-label
@@ -93,7 +108,6 @@
                 <a
                   uiButton
                   uiButtonStyle="bordered"
-                  uiControlSize="regular"
                   class="location-card__maps"
                   [href]="location.directionsHref"
                   target="_blank"
@@ -206,8 +220,9 @@
                     uiFont="caption"
                     [attr.href]="location.callHref"
                   >
-                    <ui-icon uiName="location.call" />
-                    {{ location.phoneDisplay }}
+                    <ui-label uiIcon="location.call"
+                      >{{ location.phoneDisplay }}</ui-label
+                    >
                   </a>
                 </ui-stack>
               </ui-stack>
@@ -319,12 +334,10 @@
       [uiVisible]="true"
     >
       @if (activeLocation(); as location) {
-      <a
-        uiButton
-        uiButtonStyle="strokedBorder"
-        uiMaterial="regular"
-        [href]="location.callHref"
-      >
+      <!-- The bar's secondaries take the bar's look (≙ a toolbar item's
+           glass): the floating bar resolves them bordered, neutral and
+           large over its own frosted backdrop. -->
+      <a uiButton [href]="location.callHref">
         <ui-label uiIcon="location.call" uiLabelStyle="iconOnly"
           >{{ t('landing.location.callAria', { location:
           words.text(location.name), }) }}</ui-label
@@ -332,8 +345,6 @@
       </a>
       <a
         uiButton
-        uiButtonStyle="strokedBorder"
-        uiMaterial="regular"
         [href]="location.directionsHref"
         target="_blank"
         rel="noopener"

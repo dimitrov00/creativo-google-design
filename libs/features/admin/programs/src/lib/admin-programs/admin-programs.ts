@@ -44,6 +44,7 @@ import { UiTextEditor } from '@creativo/ui/controls/text-editor';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiCheckList,
+  UiEmptyState,
   UiListGroup,
   UiListRow,
   UiMenu,
@@ -66,6 +67,7 @@ import {
   UiTextDirective,
   UiVisuallyHiddenDirective,
 } from '@creativo/ui/modifiers';
+import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
 import { AdminProgramsStore, ProgramsTab } from '../admin-programs.store';
 import { createAdminProgramsForm } from './admin-programs-form';
 import {
@@ -75,6 +77,7 @@ import {
   type ProgramRow,
   type TranslatedInput,
   buildProgramRows,
+  emptyTabWords,
   destinationIndexForPlace,
   readInputValue,
 } from './admin-programs.helpers';
@@ -113,6 +116,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     NgTemplateOutlet,
+    UiHeaderProminenceDirective,
     UiPhoneField,
     UiTextEditor,
     SiteHeaderComponent,
@@ -120,6 +124,7 @@ import {
     UiButton,
     UiCheckList,
     UiChoiceMenu,
+    UiEmptyState,
     UiForegroundStyleDirective,
     UiFrameDirective,
     UiIcon,
@@ -240,6 +245,17 @@ export class AdminPrograms {
         ? 'admin-courses-list'
         : 'admin-events-list';
   });
+
+  /** The words for a tab whose list answered empty (`emptyTabWords`); `null` while there is a list to show. */
+  protected readonly emptyWords = computed(() =>
+    this.rows().length > 0
+      ? null
+      : emptyTabWords(this.tab(), {
+          positions: this.store.positionsListed(),
+          courses: this.store.coursesListed(),
+          events: this.store.eventsListed(),
+        }),
+  );
 
   /** Is there an order to arrange: two or more positions or courses (an event's place is its date). */
   protected readonly canArrange = computed(() => {

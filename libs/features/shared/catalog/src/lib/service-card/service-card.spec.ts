@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -10,7 +12,7 @@ import { ServiceCardComponent } from './service-card';
       uiServiceId="haircut"
       uiName="Класическо подстригване"
       uiMeta="45 мин · 30 лв."
-      uiCoverUrl="/work/modern-cut.jpg"
+      [uiCoverUrl]="coverUrl()"
       uiDetailsLabel="Детайли"
       uiBlockedLabel="Не се комбинира"
       [uiSelected]="selected()"
@@ -31,6 +33,7 @@ class HostComponent {
   readonly showDetails = signal(true);
   readonly caption = signal<'overlay' | 'below'>('overlay');
   readonly ratio = signal('1 / 1');
+  readonly coverUrl = signal<string | null>('/work/modern-cut.jpg');
   presses = 0;
   detailPresses = 0;
 }
@@ -173,5 +176,92 @@ describe('ServiceCardComponent', () => {
 
     select?.click();
     expect(fixture.componentInstance.presses).toBe(1);
+    // Its title quiets with it, said on the title: secondary, the muted
+    // on-media white over the photo.
+    const title = host.querySelector(
+      'ui-media-card [uicaption][uifont="callout"]',
+    );
+    expect(title?.getAttribute('data-foreground-style')).toBe('secondary');
+  });
+
+  it('keeps a free card’s title at full ink', () => {
+    const title = host.querySelector(
+      'ui-media-card [uicaption][uifont="callout"]',
+    );
+    expect(title?.textContent?.trim()).toBe('Класическо подстригване');
+    expect(title?.hasAttribute('data-foreground-style')).toBe(false);
+  });
+
+  it('wraps the media card in the card’s own cover, the frame the ring and the scrim are drawn on', () => {
+    for (const caption of ['overlay', 'below'] as const) {
+      fixture.componentInstance.caption.set(caption);
+      fixture.detectChanges();
+      const cover = host.querySelector(
+        '.cr-service-card__select > .cr-service-card__cover',
+      );
+      expect(cover?.getAttribute('data-radius')).toBe('prominent');
+      expect(cover?.firstElementChild?.tagName.toLowerCase()).toBe(
+        'ui-media-card',
+      );
+      // The words under a below-caption cover stand outside it.
+      expect(
+        cover?.contains(host.querySelector('.cr-service-card__below')),
+      ).toBe(false);
+    }
+  });
+
+  it('quiets a blocked below-caption card’s name too', () => {
+    fixture.componentInstance.caption.set('below');
+    fixture.componentInstance.blocked.set(true);
+    fixture.detectChanges();
+    const name = host.querySelector('.cr-service-card__below > [uitext]');
+    expect(name?.getAttribute('data-foreground-style')).toBe('secondary');
+  });
+
+  it('draws the info pill as glass over the photo, no material of its own', () => {
+    const info = host.querySelector('.cr-service-card__info');
+    expect(info?.getAttribute('data-button-style')).toBe('glass');
+    expect(info?.hasAttribute('data-on-media')).toBe(true);
+    expect(info?.hasAttribute('data-material')).toBe(false);
+  });
+
+  it('draws the info pill as themed glass, not on-media, over a service with no photo', () => {
+    // The fallback is a light themed fill: the white on-media film would
+    // vanish on it.
+    fixture.componentInstance.coverUrl.set(null);
+    fixture.detectChanges();
+    const info = host.querySelector('.cr-service-card__info');
+    expect(info?.getAttribute('data-button-style')).toBe('glass');
+    expect(info?.hasAttribute('data-on-media')).toBe(false);
+  });
+
+  it('gives the cover fallback its glyph in secondary ink, sized by the knob on the card’s own element', () => {
+    const glyph = host.querySelector('.cr-service-card__fallback > ui-icon');
+    expect(glyph?.getAttribute('data-name')).toBe('service.placeholder');
+    expect(glyph?.getAttribute('data-foreground-style')).toBe('secondary');
+    expect(glyph?.className).toBe('ui-icon');
+    const css = readFileSync(resolve(__dirname, 'service-card.css'), 'utf8');
+    expect(css).toMatch(
+      /\.cr-service-card__fallback \{[^}]*--ui-icon-size: 2rem;/,
+    );
+  });
+
+  it('names no design-system element from its sheet', () => {
+    const css = readFileSync(
+      resolve(__dirname, 'service-card.css'),
+      'utf8',
+    ).replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(css).not.toMatch(/\.ui-|\[ui[a-z]/);
+    // The ring of a chosen below-caption card and the blocked scrim are on
+    // the card's own cover.
+    expect(css).toMatch(
+      /\[data-caption='below'\]\[data-selected\]\s+\.cr-service-card__cover \{[^}]*outline: 2px solid var\(--sys-color-accent\);/,
+    );
+    expect(css).toMatch(
+      /\[data-blocked\]\s+\.cr-service-card__cover::before \{[^}]*background: var\(--sys-color-scrim\);/,
+    );
+    expect(css).toMatch(
+      /\[data-blocked\]\s+\.cr-service-card__cover \{[^}]*filter: saturate\(0\.25\);/,
+    );
   });
 });

@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { UiButton } from '@creativo/ui/button';
 import { UiIcon } from '@creativo/ui/icons';
+import { UiStack } from '@creativo/ui/layout';
 import { UiOverlayDirective, UiRevealDirective } from '@creativo/ui/modifiers';
 import { UiSectionHeader } from '@creativo/ui/patterns';
 import { UiBackdropDirective } from '@creativo/ui/environment';
@@ -27,6 +28,7 @@ import { UiBackdropDirective } from '@creativo/ui/environment';
     UiOverlayDirective,
     UiRevealDirective,
     UiSectionHeader,
+    UiStack,
   ],
   templateUrl: './courses-section.html',
   styleUrl: './courses-section.css',

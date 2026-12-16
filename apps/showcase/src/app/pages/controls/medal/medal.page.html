@@ -485,9 +485,12 @@
       each opens its family. A bare button holds the chip inside its own box,
       won or not, so the state layer never cuts a numeral and the row is one
       height. «Ново» is the consumer's
-      <code>span[uiBadge] [uiMedalMarker]</code>. The DS reserves its band for a
-      grid by itself, and any other row says it is one with
-      <code>data-medal-row</code>.
+      <code>span[uiBadge] [uiMedalMarker]</code>; the band is the marked medal's
+      own. A row of bare medals stands them on one foot (<code
+        >uiAlignment="trailing"</code
+      >
+      on a horizontal stack, ≙ <code>HStack(alignment: .bottom)</code>), so
+      their rings share a line.
     </ng-container>
     <ui-card
       uiTone="elevated"
@@ -499,8 +502,7 @@
         <ui-stack
           uiAxis="horizontal"
           uiSpacing="compact"
-          uiAlignment="leading"
-          data-medal-row
+          uiAlignment="trailing"
         >
           <button
             uiMedal

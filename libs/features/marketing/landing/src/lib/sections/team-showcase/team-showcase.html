@@ -3,7 +3,7 @@
     <!-- Heading → grid rhythm = the stack gap (parent owns sibling
          spacing; the old heading margin-block-end is gone). -->
     <ui-stack uiSpacing="spacious">
-      <ui-section-header class="team__heading">
+      <ui-section-header>
         <p uiEyebrow>{{ t('landing.barbers.eyebrow') }}</p>
         <h2 id="team-title" uiTitle>{{ t('landing.barbers.title') }}</h2>
         <p uiLede>{{ t('landing.barbers.subtitle') }}</p>
@@ -24,10 +24,15 @@
           <!-- The card is named by what it draws — the title, the name,
                  the specialty — so what a person reads is what a voice
                  command says (WCAG 2.5.3); the photo adds no second copy
-                 of the name. The avatar as the catalogue resolved it; until it lands (or
-                 for a barber with no photo yet) the disc shows its media
-                 canvas. -->
-          <div class="team-card__media media-morph">
+                 of the name. The avatar as the catalogue resolved it; until
+                 it lands the disc shows its media canvas. A barber with no
+                 portrait STORED is a person placeholder on a visible fill
+                 (≙ a contact's person.crop.circle), never a bare dark disc —
+                 one whose portrait is still resolving is not. -->
+          <div
+            class="team-card__media media-morph"
+            [class.team-card__media--empty]="!barber.hasAvatar"
+          >
             @if (barber.avatarSrc) {
             <img
               [src]="barber.avatarSrc"
@@ -35,6 +40,8 @@
               [style.object-position]="barber.objectPosition"
               loading="lazy"
             />
+            } @else if (!barber.hasAvatar) {
+            <ui-icon uiName="contact.person" class="team-card__placeholder" />
             }
           </div>
 
@@ -58,7 +65,9 @@
             <ui-spacer />
             <!-- Decorative affordance cluster (the CARD is the control):
                    DS button chrome on span[uiButton] — stroked capsule
-                   label + circular icon chip, no hand-rolled recipe. -->
+                   label + circular icon chip, no hand-rolled recipe. It
+                   takes no pointer of its own (≙ .allowsHitTesting(false)):
+                   the card's one hover and press light the whole card. -->
             <ui-stack
               class="team-card__action"
               uiAxis="horizontal"
@@ -165,19 +174,26 @@
         class="barber-sheet__prices"
         aria-labelledby="barber-prices-title"
       >
-        <h3 id="barber-prices-title" uiText uiFont="title3">
-          {{ t('landing.services.priceList') }}
-        </h3>
-        <ui-list-group role="list">
-          @for ( offering of activeBarberPrices(); track offering.service.id ) {
-          <cr-service-row
-            [service]="offering.service"
-            [price]="words.price(termsPrice(offering.terms))"
-            [minutes]="offering.terms.minutes"
-            (pressed)="openService(offering.service)"
-          />
-          }
-        </ui-list-group>
+        <!-- ≙ Section { rows } header: { Text }: a module heading over its
+             run, the stack's compact rung between them. -->
+        <ui-stack uiSpacing="compact">
+          <ui-section-header uiHeaderProminence="increased">
+            <h3 id="barber-prices-title" uiTitle>
+              {{ t('landing.services.priceList') }}
+            </h3>
+          </ui-section-header>
+          <ui-list-group role="list">
+            @for ( offering of activeBarberPrices(); track offering.service.id )
+            {
+            <cr-service-row
+              [service]="offering.service"
+              [price]="words.price(termsPrice(offering.terms))"
+              [minutes]="offering.terms.minutes"
+              (pressed)="openService(offering.service)"
+            />
+            }
+          </ui-list-group>
+        </ui-stack>
       </section>
       }
     </ui-stack>

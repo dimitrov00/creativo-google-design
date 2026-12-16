@@ -166,10 +166,6 @@
   inline-size: calc(var(--staff-handle-in) + 22px);
 }
 
-.staff-timeline__handle .ui-icon {
-  pointer-events: none;
-}
-
 @media (hover: hover) {
   .staff-timeline__handle:hover {
     background: var(--sys-color-surface-secondary);
@@ -240,13 +236,14 @@
   corner-shape: round;
   background: var(--sys-color-foreground);
   color: var(--sys-color-background);
+  /* The words take the pill's caption and its ink, as the grid's do
+     (`staff-time-grid.block.css`); before the figures, which the shorthand
+     resets. */
+  font: var(--sys-font-caption);
+  letter-spacing: var(--sys-tracking-caption);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   pointer-events: none;
-}
-
-.staff-timeline__readout > [uitext] {
-  color: inherit;
 }
 
 .staff-timeline__readout[data-tone='destructive'] {

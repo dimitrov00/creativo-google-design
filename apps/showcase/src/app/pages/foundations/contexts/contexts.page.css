@@ -39,6 +39,12 @@
   color: var(--sys-color-secondary-label);
 }
 
+/* The heading over the photograph spans the caption's track, as a heading
+   row does: the caption is a leading stack whose lines hug their text. */
+.contexts__caption-heading {
+  justify-self: stretch;
+}
+
 /* A context with no container yet: its stage says so, in the quiet ink
    words read in (tertiary is for marks, and falls under 4.5:1). */
 .contexts__pending {

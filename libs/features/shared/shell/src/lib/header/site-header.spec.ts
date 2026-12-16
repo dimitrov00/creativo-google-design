@@ -181,6 +181,13 @@ describe('SiteHeaderComponent', () => {
     const logo = header?.querySelector('.cr-header__brand ui-logo');
     expect(logo?.querySelector('svg.ui-logo__mark path')).not.toBeNull();
     expect(header?.querySelector('.cr-header__brand img')).toBeNull();
+    // Over the hero both bar buttons are glass on the media, said once on
+    // their stack.
+    for (const id of ['site-login-pill', 'nav-menu-trigger']) {
+      const button = header?.querySelector(`[data-testid="${id}"]`);
+      expect(button?.getAttribute('data-button-style')).toBe('glass');
+      expect(button?.hasAttribute('data-on-media')).toBe(true);
+    }
   });
 
   it('is permanently solid, wordmark in the bar ink, when uiOverHero is false, even unscrolled', async () => {
@@ -196,6 +203,16 @@ describe('SiteHeaderComponent', () => {
     expect(
       header?.querySelector('.cr-header__brand ui-logo svg.ui-logo__mark'),
     ).not.toBeNull();
+    // On the solid bar both buttons take the bar's look (≙ a ToolbarItem):
+    // the gray chip, every glyph in one ink — never the accent wash.
+    for (const id of ['site-login-pill', 'nav-menu-trigger']) {
+      const button = header?.querySelector(`[data-testid="${id}"]`);
+      expect(button?.getAttribute('data-ui-context')).toBe('topBar');
+      expect(button?.getAttribute('data-button-style')).toBe('bordered');
+      expect(button?.getAttribute('data-tint')).toBe('neutral');
+      expect(button?.getAttribute('data-control-size')).toBe('regular');
+      expect(button?.hasAttribute('data-on-media')).toBe(false);
+    }
   });
 
   /**

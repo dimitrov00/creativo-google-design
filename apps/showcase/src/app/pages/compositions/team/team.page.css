@@ -72,7 +72,9 @@
    inset either side of the column. It publishes what the DS bar measures
    (the chrome's height: a 44 chip, 8 above and under it, its hairline), and
    it is a containing block so a head stays at rest while the showcase page
-   moves. `timeline-scope` is what the DS surface declares for a real one. */
+   moves. `timeline-scope` is the scroll-linked bar's scope, which whoever
+   composes the header and the content declares on its own element that
+   holds both (sheet-header.ts), as a real sheet's shell does. */
 .team__screen {
   --ui-sheet-inset: 1.1rem;
   --modal-sheet-chrome-height: calc(

@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
@@ -127,6 +129,27 @@ describe('AdminTeamMember — a record in preparation', () => {
     // What is done carries the mark; what is missing does not.
     expect(piece('member-setup-NAME')?.hasAttribute('data-done')).toBe(true);
     expect(piece('member-setup-HOURS')?.hasAttribute('data-done')).toBe(false);
+  });
+
+  it('speaks every module heading as one, the profile sheet’s too: `uiHeaderProminence="increased"` on its modules reaches them', async () => {
+    // ≙ `.headerProminence(.increased)` on a container: the page writes it once
+    // on its modules, and every heading inside takes it.
+    const { root, press, piece } = await render('nikolay');
+    const prominences = (scope: Element | null) => [
+      ...new Set(
+        [...(scope?.querySelectorAll('ui-section-header') ?? [])].map((h) =>
+          h.getAttribute('data-header-prominence'),
+        ),
+      ),
+    ];
+    expect(prominences(root.querySelector('.team-page__modules'))).toEqual([
+      'increased',
+    ]);
+
+    // The profile sheet: a sheet's body says `standard`, and its form says
+    // `increased` from closer in.
+    await press('member-setup-NAME');
+    expect(prominences(piece('member-profile-sheet'))).toEqual(['increased']);
   });
 
   it('each needed item is a way into its editor', async () => {
@@ -945,6 +968,32 @@ describe('AdminTeamMember — the photo (one photo per barber)', () => {
     expect(desk.piece('member-photo-pick')).toBeNull();
     expect(desk.piece('member-photo-input')).toBeNull();
   });
+
+  it('stands under the head it belongs to, a compact step down, not a module’s', async () => {
+    // ≙ Contacts' «Add Photo» right under the picture: 32 under the head
+    // and 32 over «Профил», it read as an orphan section. jsdom lays
+    // nothing out, so the sheet is the contract: the modules' `loose` gap
+    // pulled back to `compact` on the photo's own class.
+    const { piece } = await render('nikolay');
+    const photo = piece('member-photo-pick')?.closest('label');
+    expect(photo?.classList.contains('team-page__photo')).toBe(true);
+    expect(photo?.previousElementSibling?.tagName.toLowerCase()).toBe(
+      'ui-sheet-headline',
+    );
+    const sheet = readFileSync(
+      resolve(__dirname, '../team-pages.css'),
+      'utf8',
+    ).replace(/\/\*[\s\S]*?\*\//g, '');
+    const fold = (body: string | undefined) => body?.replace(/\s+/g, ' ');
+    expect(
+      fold(sheet.match(/(?:^|\})\s*\.team-page__modules\s*\{([^}]*)\}/)?.[1]),
+    ).toContain('gap: var(--sys-space-loose);');
+    expect(
+      fold(sheet.match(/(?:^|\})\s*\.team-page__photo\s*\{([^}]*)\}/)?.[1]),
+    ).toContain(
+      'margin-block-start: calc(var(--sys-space-compact) - var(--sys-space-loose));',
+    );
+  });
 });
 
 describe('AdminTeamMember — «Салони»', () => {
@@ -1391,7 +1440,7 @@ describe('AdminTeamMember — a record at work', () => {
   });
 
   it('for a content editor: the profile opens, the rest is read, and no account or level is shown', async () => {
-    const { piece } = await render('ivan', {
+    const { piece, text } = await render('ivan', {
       ...working,
       roles: [Role.ContentManager],
       members: RECORDS,
@@ -1401,7 +1450,10 @@ describe('AdminTeamMember — a record at work', () => {
     expect(piece('member-row-hours')?.tagName).not.toBe('BUTTON');
     expect(piece('member-row-services')?.tagName).not.toBe('BUTTON');
     expect(piece('member-row-period')?.tagName).not.toBe('BUTTON');
-    expect((piece('member-pool') as HTMLButtonElement).disabled).toBe(true);
+    // The answers they cannot change read as values (≙ LabeledContent),
+    // never as a control that refuses.
+    expect(piece('member-pool')?.tagName).not.toBe('BUTTON');
+    expect(text(piece('member-pool'))).toBe('Да');
     expect(piece('member-booked-by')?.tagName).not.toBe('BUTTON');
     expect(piece('member-account')).toBeNull();
     expect(piece('member-levels')).toBeNull();

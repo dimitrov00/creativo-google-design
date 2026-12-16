@@ -367,16 +367,10 @@ describe('lib-client-history — paging', () => {
       'Няма посещения за този филтър.',
     );
     expect(text(byId('history-filter-clear'))).toBe('Покажи всички');
-    // The way out hugs its words, as every button does.
-    expect(byId('history-filter-clear')?.classList).toContain(
-      'client-history__clear',
-    );
-    expect(
-      cssRule(
-        'client-history/client-history.css',
-        '.client-history__clear',
-      ).get('align-self'),
-    ).toBe('flex-start');
+    // The way out hugs its words, as every button does: the empty state
+    // hugs its own `uiActions`.
+    expect(byId('history-filter-clear')?.hasAttribute('uiactions')).toBe(true);
+    expect(byId('history-filter-clear')?.parentElement).toBe(empty);
     // No section, no pill — but the funnel keeps the band: the way back
     // out is on it.
     expect(byId('history-pills')).toBeNull();

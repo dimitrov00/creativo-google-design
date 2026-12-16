@@ -227,6 +227,20 @@ describe('AccountNotifications — the inbox page', () => {
     );
   });
 
+  it('wraps a long title or detail onto more lines on every row, a link or a static one, instead of cutting it off', async () => {
+    const inbox$ = new BehaviorSubject<InboxAnswer | null>(
+      Result.ok([MATCH, REMINDER, REWARD, NEWS]),
+    );
+    const { rows } = await render({ inbox$ });
+
+    // `uiLabelWraps` (≙ `.lineLimit(nil)`): the list row's own wrap, the
+    // stamp its sheet keys on — never a one-line clip on a phone.
+    expect(rows().length).toBe(4);
+    for (const row of rows()) {
+      expect(row.hasAttribute('data-label-wraps')).toBe(true);
+    }
+  });
+
   it('stamps ONE receipt on entry for what was unread, and keeps their dots after it lands', async () => {
     const inbox$ = new BehaviorSubject<InboxAnswer | null>(
       Result.ok([MATCH, REMINDER, REWARD, NEWS]),
@@ -371,9 +385,17 @@ describe('AccountNotifications — the inbox page', () => {
     expect(notice).not.toBeNull();
     expect(notice?.textContent?.trim().length).toBeGreaterThan(0);
     expect(notice?.textContent).not.toContain('errors.');
-    expect(
-      host.querySelector('[data-testid="notifications-retry"]')?.textContent,
-    ).toContain('Опитай пак');
+    const retry = host.querySelector<HTMLElement>(
+      '[data-testid="notifications-retry"]',
+    );
+    expect(retry?.textContent).toContain('Опитай пак');
+    // The accent chip: the notice writes the gray one inside itself, and
+    // this retry says `uiTint="accent"` on itself to stay the accent one.
+    expect(retry?.dataset).toMatchObject({
+      buttonStyle: 'bordered',
+      controlSize: 'regular',
+    });
+    expect(retry?.hasAttribute('data-tint')).toBe(false);
     expect(receipts).not.toHaveBeenCalled();
   });
 

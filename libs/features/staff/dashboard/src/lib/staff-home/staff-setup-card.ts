@@ -33,6 +33,7 @@ import { setupCardVm } from './staff-setup-card.presenter';
   template: `
     @if (card(); as card) {
       <ui-notice
+        class="staff-home__notice"
         uiTone="accent"
         uiIcon="account.profile"
         data-testid="staff-setup-card"

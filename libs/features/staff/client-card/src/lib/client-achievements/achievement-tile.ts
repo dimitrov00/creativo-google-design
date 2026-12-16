@@ -22,8 +22,9 @@ import type { AchievementTileVm } from '../client-pages.vm';
  *
  * The host IS the list item: a grid is a list of medals, and a component
  * element always sits between the list and the button it renders, so the
- * tiles go straight into `ui-grid role="list"`; the DS lays the host on
- * the row's shared tracks (medal.css, ONE ROW, SHARED TRACKS).
+ * tiles go straight into `ui-grid role="list"`. Being the box between the
+ * grid and the medal, the host hands its row's three tracks down to the
+ * medal itself (achievement-tile.css; medal.ts, ONE BASELINE).
  *
  * The one binding of a tile's VM to the medal, for every page that draws
  * one: the numeral rule, the art, the title, the caption, the ring's value

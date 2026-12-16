@@ -5,15 +5,47 @@
     z-index: var(--sys-layer-overlay);
     display: flex;
     background: var(--sys-color-scrim);
+    /* ONE shared inline inset for the whole sheet: the surface's padding,
+       ui-sheet-header, the bars and every body that pads itself read
+       `--ui-sheet-inset`, so chrome and body sit on one gutter. Declared on
+       the HOST, where an owner with a fluid gutter sets it on the element
+       it composes (`ui-modal-sheet`), and where a sheet stacked inside
+       another re-declares it rather than inheriting the outer gutter. */
+    --ui-sheet-inset: var(--sys-space-comfortable);
+    /* At rest the surface has no drag offset: each sheet starts from its
+       own, so a sheet stacked inside another never inherits the offset
+       UiSheetBehavior writes on the outer surface. */
+    --ui-sheet-drag-y: 0px;
     opacity: 0;
     pointer-events: none;
-    transition: opacity var(--sys-motion-duration-regular)
-      var(--sys-motion-ease-standard);
+    /* CLOSED IS GONE (≙ a dismissed `.sheet` leaving the hierarchy): hidden
+       once the fade has played, so nothing in a closed sheet stays in the
+       tab order or a reader's path, while its box keeps its layout (an
+       owner may measure the closed sheet). On the way down visibility
+       transitions over the fade and counts as visible until it ends; on
+       the way up the presented rule transitions opacity alone — the
+       after-change style decides — so the sheet is visible at once and the
+       surface can take focus on the next frame. */
+    visibility: hidden;
+    transition:
+      opacity var(--sys-motion-duration-regular) var(--sys-motion-ease-standard),
+      visibility var(--sys-motion-duration-regular);
   }
 
   .ui-sheet[data-presented] {
     opacity: 1;
     pointer-events: auto;
+    visibility: visible;
+    transition: opacity var(--sys-motion-duration-regular)
+      var(--sys-motion-ease-standard);
+  }
+
+  /* The bottom card is centred across the scrim at every width (≙ `.sheet`
+     places its card centred): on a phone it spans the width anyway, and
+     between the drawer measure and the regular breakpoint it would
+     otherwise hug the inline-start edge. */
+  .ui-sheet[data-placement='bottom'] {
+    justify-content: center;
   }
 
   /* STACKED (sheet.ts): declared inside another sheet's surface, the host
@@ -46,11 +78,13 @@
     border-start-start-radius: var(--control-radius-prominent);
     border-start-end-radius: var(--control-radius-prominent);
     corner-shape: var(--sys-corner-shape);
-    /* ONE shared inline inset for the whole sheet: content padding here and
-       ui-sheet-header's inline padding both consume `--ui-sheet-inset`, so
-       sheet chrome and sheet body always sit on the same gutter. Token-
-       backed default; shells with fluid gutters override the property. */
-    --ui-sheet-inset: var(--sys-space-comfortable);
+    /* What the surface publishes for what stands in it: the ground a bottom
+       bar's fade rises from (≙ the edge effect blending into the sheet's
+       presentation background), and whether a sheet stacked on this one
+       is up — 1 while covered, else 0 — for what stands in it to step
+       aside. A sheet stacked inside re-declares both on its own surface. */
+    --ui-action-bar-scrim: var(--sys-color-surface);
+    --ui-sheet-covered: 0;
     padding: var(--sys-space-comfortable) var(--ui-sheet-inset);
     transform: translateY(100%);
     transition:
@@ -67,8 +101,26 @@
     outline: none;
   }
 
+  /* Covered by a sheet stacked on this one (sheet.ts, `covered`). */
+  .ui-sheet__surface[data-ui-sheet-stacked] {
+    --ui-sheet-covered: 1;
+  }
+
+  /* Up, the surface follows the finger during drag-to-dismiss (≙ the
+     interactive dismissal built into `.sheet`): UiSheetBehavior writes the
+     offset on the surface as `--ui-sheet-drag-y`. Dragging lives only at
+     compact width, where this is the rule that holds; the regular-width,
+     centred and trailing placements and full screen below keep their own
+     transforms. */
   .ui-sheet[data-presented] .ui-sheet__surface {
-    transform: translateY(0);
+    transform: translateY(var(--ui-sheet-drag-y, 0px));
+  }
+
+  /* While a finger drags it the surface tracks 1:1. The surface is the
+     host's own child: a sheet stacked inside this one is not dragged with
+     it. */
+  .ui-sheet[data-dragging] > .ui-sheet__surface {
+    transition: none;
   }
 
   /* Adaptive placement — ≙ SwiftUI `.sheet`: the bottom card is a
@@ -79,7 +131,6 @@
   @media (min-width: 761px) {
     .ui-sheet[data-placement='bottom'] {
       align-items: center;
-      justify-content: center;
     }
     .ui-sheet[data-placement='bottom'] .ui-sheet__surface {
       /* Sanctioned internal contract: auto margins center the dialog
@@ -149,6 +200,42 @@
      placement rules so it wins their equal-specificity max-inline-size. */
   .ui-sheet[data-presentation-sizing='page'] .ui-sheet__surface {
     max-inline-size: var(--sys-container-sheet-wide);
+  }
+
+  /* Size: fitted (≙ `.presentationSizing(.fitted)`) — the surface hugs its
+     content, with no measure of its own. Presentation sizing shapes a
+     regular-width presentation: at compact width the bottom card keeps
+     spanning the screen (≙ an iPhone sheet, which stays edge to edge),
+     while the centred dialog and the trailing drawer hug at every width.
+     Like every presentation modifier it is this sheet's alone — the
+     surface is the host's own child, so a sheet stacked inside keeps its
+     own. `:where()` holds the placement test at zero weight, so full
+     screen below still wins. */
+  .ui-sheet[data-presentation-sizing='fitted']:where(
+      [data-placement='center'],
+      [data-placement='end']
+    )
+    > .ui-sheet__surface {
+    inline-size: fit-content;
+    max-inline-size: none;
+  }
+
+  @media (min-width: 761px) {
+    .ui-sheet[data-presentation-sizing='fitted'] > .ui-sheet__surface {
+      inline-size: fit-content;
+      max-inline-size: none;
+    }
+  }
+
+  /* Background: clear (≙ `.presentationBackground(.clear)`) — no surface is
+     drawn, so the content is the card. With nothing drawn the padding goes
+     too: an invisible band round the content would only take the taps
+     that should dismiss. This sheet's alone: a sheet stacked inside draws
+     its own surface. */
+  .ui-sheet[data-presentation-background='clear'] > .ui-sheet__surface {
+    padding: 0;
+    background: none;
+    box-shadow: none;
   }
 
   /* FULL SCREEN (≙ `.fullScreenCover`, 2026-11-05): the surface is the

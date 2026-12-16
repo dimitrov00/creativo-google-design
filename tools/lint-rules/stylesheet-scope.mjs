@@ -1,6 +1,5 @@
 /**
- * Where a stylesheet may reach — two stylelint rules, and the analysis the
- * ratchet check (`./stylesheet-ratchet.mjs`) shares with them
+ * Where a stylesheet may reach — two stylelint rules
  * (docs/designs/contextual-styling.md § 6.2; docs/styling-conventions.md
  * «Theming by context»).
  *
@@ -28,13 +27,18 @@
  *   a custom property the element documents, set on the feature's own
  *   element.
  *
- * What either rule finds today is listed in `stylesheet-ratchet.json`, the
- * list that only shrinks (as `tools/ui-index/legacy-pages.json` does for
- * hand-written pages): a listed selector is waived, a new one is an error,
- * and a listed one the sheet no longer has is an error too, so the list stays
- * exact. `stylesheet-ratchet.mjs --check` adds what one sheet cannot see: a
- * listed sheet that is gone, and an entry the base branch's list did not
- * have (the list grew).
+ * Either rule waives nothing: every selector it finds is an error, and the
+ * workspace config (`reportDisables` on both, `reportUnscopedDisables`)
+ * makes a disable comment that would hide one an error too. (The waiver
+ * list the two rules started with, `stylesheet-ratchet.json`, shrank to
+ * empty and is retired with its check, 2026-12-16.) Two reaches pass them
+ * still: a component's inline `styles:`, which stylelint never reads
+ * (`service-tile.ts` restyles `.ui-async-image__image` there), and a
+ * feature sheet keyed on an attribute only a design-system element stamps
+ * (`STAMPED_BY`, which `featureReach` does not consult: a feature's own
+ * markup may stamp the same name, as the visit editor's `[data-page]` does;
+ * `analytics-card.page.css` keys its `ui-sheet-header` on
+ * `[data-collapsed]`).
  *
  * Each rule decides its scope from the sheet's path, not a config glob, so
  * one plugin entry in `.stylelintrc.json` covers both and the showcase (which
@@ -47,7 +51,6 @@ import { fileURLToPath } from 'node:url';
 import stylelint from 'stylelint';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-export const RATCHET = 'tools/lint-rules/stylesheet-ratchet.json';
 
 /** The context sheet: it names elements on purpose, and its own spec holds
  *  it (`libs/ui/tokens/src/lib/theme-contexts.spec.ts`). */
@@ -75,7 +78,8 @@ export function scopeOf(path) {
   return null;
 }
 
-/** Whitespace as one space, none inside parentheses: the ratchet's key. */
+/** Whitespace as one space, none inside parentheses: one selector, one
+ *  spelling, so each is reported once. */
 export const normalize = (selector) =>
   selector
     .replace(/\s+/g, ' ')
@@ -122,16 +126,27 @@ export function blockOf(name) {
   return CLASS_ALIASES[block] ?? null;
 }
 
-/** An attribute only some elements stamp, and the elements that stamp it. */
+/** An attribute only some elements stamp, and the elements that stamp it:
+ *  another element's sheet that keys on it reaches into them (a retired
+ *  `.ui-sheet …` reach cannot come back as a bare `[data-ui-sheet-stacked]`
+ *  or through the modal shell's alias class). */
 const STAMPED_BY = {
   'data-popover-surface': ['ui-menu', 'ui-search-field'],
+  'data-holds-list': ['ui-menu', 'ui-search-field'],
+  'data-ui-sheet-stacked': ['ui-sheet'],
+  'data-presented': ['ui-sheet', 'ui-alert', 'ui-toast'],
+  'data-presentation-sizing': ['ui-sheet', 'ui-modal-sheet'],
+  'data-anchor': ['ui-page-action-bar', 'ui-sheet-action-bar'],
+  'data-collapsed': ['ui-sheet-header', 'ui-modal-sheet'],
+  'data-page': ['ui-sheet-header'],
+  'data-pinned': ['ui-section-header', 'ui-search-field'],
 };
 
 /**
  * What a design-system element stamps to say how it looks: a feature sheet
  * that keys on it restyles the element by its resolved look. Attributes a
- * feature's own markup uses too (`data-tone`, `data-selected`, `data-size`)
- * are not listed.
+ * feature's own markup uses too (`data-tone`, `data-selected`, `data-size`,
+ * `data-active`) are not listed.
  */
 export const LOOK_STAMPS = new Set([
   'data-ui-context',
@@ -146,6 +161,21 @@ export const LOOK_STAMPS = new Set([
   'data-icon-only',
   'data-primary-action',
   'data-on-media',
+  'data-over-state-layer',
+  'data-menu-item-style',
+  'data-day-layout',
+  'data-count-hidden',
+  'data-holds-list',
+  'data-backdrop',
+  'data-trailing-drops',
+  'data-trailing-wraps',
+  'data-label-wraps',
+  'data-drag-indicator',
+  'data-background-visibility',
+  'data-title-display-mode',
+  'data-toolbar-visibility',
+  'data-presentation-sizing',
+  'data-presentation-background',
 ]);
 
 /** Every sheet of `libs/ui`, repo-relative. */
@@ -345,31 +375,6 @@ export function reachesOf(root, path, scope, ownerRoot = ROOT) {
   return [...found.values()];
 }
 
-/** The same, for a sheet on disk (the ratchet check). */
-export function reachesOfFile(path, root = ROOT) {
-  const scope = scopeOf(path);
-  if (scope === null) return [];
-  const css = postcss.parse(readFileSync(join(root, path), 'utf8'));
-  return reachesOf(css, path, scope, root);
-}
-
-// ── The list that only shrinks ───────────────────────────────────────
-
-const EMPTY = { designSystem: {}, features: {} };
-
-/** The ratchet as data: `{ designSystem, features }`, each sheet → its
- *  waived selectors. */
-export function readRatchet(root = ROOT) {
-  let text;
-  try {
-    text = readFileSync(join(root, RATCHET), 'utf8');
-  } catch {
-    return EMPTY;
-  }
-  const { designSystem = {}, features = {} } = JSON.parse(text);
-  return { designSystem, features };
-}
-
 // ── The rules ────────────────────────────────────────────────────────
 
 const SECTION = 'docs/styling-conventions.md «Theming by context»';
@@ -378,43 +383,24 @@ function scopeRule(scope, name, says) {
   const ruleName = `creativo/${name}`;
   const messages = stylelint.utils.ruleMessages(ruleName, {
     reaches: (selector, reached) => says(selector, reached),
-    stale: (selector) =>
-      `${RATCHET} still waives "${selector}", which this sheet no longer has: delete the entry (the list only shrinks).`,
   });
-  /**
-   * Primary option `true`. Secondary `{ ratchet }`: the list to read instead
-   * of the file (the specs').
-   */
-  const rule = (enabled, options) => (root, result) => {
+  /** Primary option `true`; no waiver: every reach is reported. */
+  const rule = (enabled) => (root, result) => {
     if (!enabled) return;
     const file = root.source?.input?.file;
     if (file === undefined) return;
     const path = sheetPath(file);
     if (scopeOf(path) !== scope) return;
-    const ratchet = options?.ratchet ?? readRatchet()[scope];
-    const waived = new Set(ratchet[path] ?? []);
-    const seen = new Set();
     for (const { selector, reached, rule: node } of reachesOf(
       root,
       path,
       scope,
     )) {
-      seen.add(selector);
-      if (waived.has(selector)) continue;
       stylelint.utils.report({
         ruleName,
         result,
         node,
         message: messages.reaches(selector, reached.join(', ')),
-      });
-    }
-    for (const selector of waived) {
-      if (seen.has(selector)) continue;
-      stylelint.utils.report({
-        ruleName,
-        result,
-        node: root,
-        message: messages.stale(selector),
       });
     }
   };

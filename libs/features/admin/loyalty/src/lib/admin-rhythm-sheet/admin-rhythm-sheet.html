@@ -35,14 +35,11 @@
       <ui-stack uiSpacing="comfortable">
         @for (group of groups; track group.id) {
         <ui-stack uiSpacing="compact">
-          <h3
-            uiText
-            uiFont="footnote"
-            uiForegroundStyle="secondary"
-            class="admin-rhythm-sheet__group-title"
-          >
-            {{ group.name }}
-          </h3>
+          <!-- A category's heading over its run: the sheet's list label
+               (the sheet says `standard` for every heading in it). -->
+          <ui-section-header class="admin-rhythm-sheet__group-title">
+            <h3 uiTitle>{{ group.name }}</h3>
+          </ui-section-header>
           <cr-service-cover-grid
             [uiGrids]="group.grids"
             (uiPicked)="toggleService($event.serviceId)"
@@ -105,7 +102,7 @@
               />
             </li>
             <!-- P8b -->
-            <li uiListRow uiSize="regular" class="admin-rhythm-sheet__row">
+            <li uiListRow uiSize="regular" uiTrailingDrops>
               <span>{{ t('admin.rhythm.protections.every') }}</span>
               <span uiTrailing>
                 <ui-choice-menu
@@ -214,7 +211,7 @@
             ></button>
           </li>
           @if (draft.clientPauseEnabled) {
-          <li uiListRow uiSize="regular" class="admin-rhythm-sheet__row">
+          <li uiListRow uiSize="regular" uiTrailingDrops>
             <span>{{ t('admin.rhythm.pause.days') }}</span>
             <span uiTrailing>
               <ui-choice-menu
@@ -256,7 +253,7 @@
         </h2>
         <!-- P12 -->
         <ul uiListGroup>
-          <li uiListRow uiSize="regular" class="admin-rhythm-sheet__row">
+          <li uiListRow uiSize="regular" uiTrailingDrops>
             <span>{{ t('admin.rhythm.onBreak.label') }}</span>
             <span uiTrailing>
               <ui-choice-menu
@@ -300,7 +297,7 @@
             ></button>
           </li>
           @if (draft.repairEnabled) {
-          <li uiListRow uiSize="regular" class="admin-rhythm-sheet__row">
+          <li uiListRow uiSize="regular" uiTrailingDrops>
             <span>{{ t('admin.rhythm.repair.window') }}</span>
             <span uiTrailing>
               <ui-choice-menu
@@ -327,7 +324,7 @@
               </ui-choice-menu>
             </span>
           </li>
-          <li uiListRow uiSize="regular" class="admin-rhythm-sheet__row">
+          <li uiListRow uiSize="regular" uiTrailingDrops>
             <span>{{ t('admin.rhythm.repair.perYear') }}</span>
             <span uiTrailing>
               <ui-choice-menu
@@ -360,7 +357,10 @@
     </div>
     } @case (RhythmSheet.Day) {
     <!-- The day IS the answer: a tap chooses and closes; no dock. -->
-    <div class="admin-rhythm-sheet__body" data-testid="admin-rhythm-sheet-day">
+    <div
+      class="admin-rhythm-sheet__body admin-rhythm-sheet__body--undocked"
+      data-testid="admin-rhythm-sheet-day"
+    >
       <ui-stack uiSpacing="comfortable">
         <h2 uiSheetLargeTitle [id]="titleId" uiText uiFont="largeTitle">
           {{ title() }}

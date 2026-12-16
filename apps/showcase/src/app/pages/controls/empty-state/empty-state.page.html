@@ -47,9 +47,10 @@
         of its own: it steps away from the copy and fills the column's width.
       </sc-practice>
       <sc-practice scLead="Set the copy's ink on what you project.">
-        The element puts no ink on the body. Copy on a
-        <code>ui-card</code> inherits the card's foreground, and a bare line
-        carries <code>uiForegroundStyle="secondary"</code>.
+        The element puts no ink on the body, so the copy carries
+        <code>uiForegroundStyle="secondary"</code> itself, on a
+        <code>ui-card</code> or bare, as ContentUnavailableView draws its
+        description.
       </sc-practice>
       <sc-practice scLead="Keep it to words and an action.">
         There is no icon or illustration slot, and there are no alignment, tone
@@ -76,7 +77,7 @@
         </ng-container>
         <ng-container scDontSample>
           <ui-empty-state>
-            <ui-icon uiName="account.notifications" uiScale="large" />
+            <ui-icon uiName="account.notifications" uiImageScale="large" />
             <p uiText uiFont="callout" uiForegroundStyle="secondary">
               No notifications
             </p>
@@ -112,13 +113,14 @@
 
   <sc-demo scTitle="With a title">
     <ng-container scAbout>
-      <code>uiTitle</code> adds the headline over the copy. On a
-      <code>ui-card</code> the copy inherits the card's foreground, so nothing
-      sets its ink.
+      <code>uiTitle</code> adds the headline over the copy, and the copy reads
+      secondary under it, on a <code>ui-card</code> too.
     </ng-container>
     <ui-card class="empty-state__column">
       <ui-empty-state uiTitle="Nothing open right now.">
-        <p>New roles post here the moment a chair opens up.</p>
+        <p uiText uiFont="body" uiForegroundStyle="secondary">
+          New roles post here the moment a chair opens up.
+        </p>
         <button
           uiActions
           uiButton
@@ -169,7 +171,11 @@
     <ng-container scAbout>
       Two actions stand in one <code>ui-stack</code> that carries
       <code>uiActions</code>, so the pair steps away from the copy together. The
-      booking flow does this where a visit cannot be moved online.
+      booking flow does this where a visit cannot be moved online. The stack
+      hugs its widest button, as every action here does; a screen that wants the
+      pair across the column says so on the stack with
+      <code>uiFrame uiFrameMaxWidth="infinity"</code> (≙
+      <code>.frame(maxWidth: .infinity)</code>).
     </ng-container>
     <div class="empty-state__column">
       <ui-empty-state uiTitle="The shop moves this visit">

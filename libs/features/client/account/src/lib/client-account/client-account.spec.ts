@@ -903,6 +903,59 @@ describe('ClientAccount', () => {
     expect(done?.hasAttribute('data-interactive')).toBe(false);
   });
 
+  it('draws each checklist item as a one-line row on the 44 rung, open or settled', async () => {
+    const fixture = await configure(
+      accountStateStub({ accountLoading: false, account: user() }),
+      [],
+    );
+    await settle(fixture);
+
+    const host: HTMLElement = fixture.nativeElement;
+    // One line beside a status glyph and no disc: the `regular` rung, not
+    // a list row's default `large` (52) rung.
+    const rows = host.querySelectorAll(
+      '[data-testid="account-completion-items"] > [data-done]',
+    );
+    expect(rows.length).toBeGreaterThan(1);
+    for (const row of Array.from(rows)) {
+      expect(row.getAttribute('data-size')).toBe('regular');
+    }
+    expect(
+      Array.from(rows).map((row) => row.getAttribute('data-done')),
+    ).toEqual(expect.arrayContaining(['true', 'false']));
+    // ≙ Reminders: a settled item is the filled check disc of its pending
+    // ring, not a bare check beside an empty circle.
+    for (const row of Array.from(rows)) {
+      const glyph = row.querySelector('ui-icon[uiLeading]');
+      expect(glyph?.getAttribute('data-name')).toBe(
+        row.getAttribute('data-done') === 'true'
+          ? 'checklist.complete'
+          : 'checklist.pending',
+      );
+    }
+  });
+
+  it('heads the page twice, one per width: the account’s title wide, the Home tab’s large title on a phone (ruling I65)', async () => {
+    const fixture = await configure(
+      accountStateStub({ accountLoading: false, account: user() }),
+      [],
+    );
+    await settle(fixture);
+
+    const host: HTMLElement = fixture.nativeElement;
+    // Each width shows its own heading (the sheet hides the other at
+    // 760px): one font cannot be two roles.
+    const wide = host.querySelector('h1.account-title--wide');
+    expect(wide?.getAttribute('data-font')).toBe('title');
+    // The tab root's title stands where «Часове» and the inbox draw
+    // theirs: the large title, in the headline that heads a tab's page.
+    const phone = host.querySelector(
+      '.account-title--phone ui-sheet-headline h1',
+    );
+    expect(phone?.getAttribute('data-font')).toBe('largeTitle');
+    expect(phone?.textContent?.trim()).toBeTruthy();
+  });
+
   it('reports an open profile while an item is still missing', async () => {
     const fixture = await configure(
       accountStateStub({ accountLoading: false, account: user() }),

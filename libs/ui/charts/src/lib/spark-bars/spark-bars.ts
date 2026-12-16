@@ -65,6 +65,7 @@ type SparkBarsNode = SparkBarsShape & { readonly leaving: boolean };
  * @uiAliases sparkline, spark bars, mini chart, tiny bar chart, micro chart
  * @uiNotThis A chart with labels, a value grid or bars that can be picked is
  *   `ui-bar-chart`.
+ * @uiCssVar --ui-spark-bars-height The drawing's height, in place of 48 px: a caller's one-off on its own element (≙ `.frame(height:)` on the chart).
  */
 @Component({
   selector: 'ui-spark-bars',

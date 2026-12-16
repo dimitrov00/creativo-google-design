@@ -97,14 +97,6 @@ export const BUTTON_LOOKS = {
     primaryActionTint: 'neutral',
   },
   form: PROMINENT,
-  // The notice's one action: the gray chip, never small (its contract).
-  notice: {
-    buttonStyle: 'bordered',
-    tint: 'neutral',
-    controlSize: 'regular',
-    primaryActionButtonStyle: 'bordered',
-    primaryActionTint: 'neutral',
-  },
   menu: PROMINENT,
   // An alert's answer: a text cell (the alert's knobs in
   // theme-contexts.css); the default action is its primary.
@@ -138,7 +130,6 @@ export const BUTTON_INSTEAD = {
   list: 'a row that is the action, `button[uiListRow]`',
   listRow: null,
   form: 'a row that is the action, `button[uiListRow]`',
-  notice: null,
   menu: null,
   alert: null,
   tabBar: null,

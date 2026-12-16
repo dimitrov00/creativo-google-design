@@ -41,16 +41,15 @@ describe('ui-progress-view · where it stands', () => {
     }
   });
 
-  it('turns small in a top bar and beside a row’s words, regular in content', () => {
+  it('is regular wherever it stands, a bar and a row included: only `.controlSize` sizes it', () => {
     const matrix = renderInEachContext({
       template: '<ui-progress-view />',
       imports: [UiProgressView],
-      contexts: ['content', 'topBar', 'listRow'],
     });
 
-    expect(stamped(matrix.at('content')).controlSize).toBe('regular');
-    expect(stamped(matrix.at('topBar')).controlSize).toBe('small');
-    expect(stamped(matrix.at('listRow')).controlSize).toBe('small');
+    for (const context of matrix.contexts) {
+      expect(stamped(matrix.at(context)).controlSize).toBe('regular');
+    }
   });
 
   it('lets a size written on it win everywhere, and a size set around it win over the table', () => {
@@ -92,12 +91,12 @@ describe('ui-progress-view · where it stands', () => {
       imports: [UiProgressView],
       providers: [
         provideUiLooks({
-          progressView: { topBar: { controlSize: 'regular' } },
+          progressView: { topBar: { controlSize: 'small' } },
         }),
       ],
     });
 
-    expect(stamped(matrix.at('topBar')).controlSize).toBe('regular');
+    expect(stamped(matrix.at('topBar')).controlSize).toBe('small');
     for (const context of UI_CONTEXTS.filter((c) => c !== 'topBar')) {
       expect(stamped(matrix.at(context)).controlSize).toBe(
         PROGRESS_VIEW_LOOKS[context].controlSize,
@@ -142,6 +141,6 @@ describe('resolveProgressViewLook', () => {
         UI_DEFAULT_ENVIRONMENT,
         PROGRESS_VIEW_LOOKS.listRow,
       ),
-    ).toEqual({ controlSize: 'small' });
+    ).toEqual({ controlSize: 'regular' });
   });
 });

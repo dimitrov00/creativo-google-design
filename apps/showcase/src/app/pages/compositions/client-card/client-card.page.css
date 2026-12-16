@@ -139,6 +139,15 @@
   min-inline-size: 0;
 }
 
+/* …and a medal tile's slot hands the grid row's three tracks (ring,
+   title, caption) down to it, so one row's titles and captions share
+   their lines. The records' slots keep one track each. */
+.client-card__medal-slot {
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+}
+
 /* ── the discs' second fill (owner question Q2) ──────────────────────── */
 
 /* The two properties of the run are the whole difference: every disc

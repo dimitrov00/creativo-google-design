@@ -15,8 +15,16 @@ first.
 - `provideUiOuterEnvironment()` — a trigger stands where its menu stands.
 - `createUiEnvironmentInjector(environment, parent)` — for an
   `ngTemplateOutlet` that draws a caller's template in another context.
-- `[uiControlSize]`, `[uiButtonStyle]`, `[uiLabelStyle]`, `[uiTint]` — the
-  environment modifiers.
+- `[uiControlSize]`, `[uiButtonStyle]`, `[uiLabelStyle]`, `[uiTint]`,
+  `[uiBackdrop]`, `[uiBadgeProminence]`, `[uiHeaderProminence]`,
+  `[uiImageScale]`, `[uiSymbolVariant]` — the environment modifiers.
+- `UiBackdrop` — what stands behind: `surface`, `surfaceSecondary` (a muted
+  card, a list group's segment), `surfaceElevated` (an elevated card),
+  `material`, `media`.
+- `uiControlBackdrop(environment)`, `UI_CONTROL_BACKDROP_FROSTED` — the CSS
+  channel a container writes beside its environment: `--ui-control-backdrop`,
+  the frost its translucent controls read in a bar content scrolls under
+  (the contract is in `control-backdrop.ts`).
 - `provideUiLooks(looks)`, `injectUiLooks()`, `uiLookAt(table, theme,
 context)` — a theme's choice of look per element and context; an element's
   library adds its look type to `UiLooks` by module augmentation.

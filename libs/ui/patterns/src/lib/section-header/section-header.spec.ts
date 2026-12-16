@@ -458,14 +458,19 @@ describe('section-header.css · sheet headings', () => {
     expect(css).not.toContain('calc(-1 * var(--sys-space-regular)');
   });
 
-  it('lets the trailing glyph’s side bearing be a plain action’s trailing padding', () => {
-    // The capsule ends on the edge the cards end on, and the words and the
-    // chevron stand where they stood: the glyph's box was on that edge
-    // already. The leading padding stays the small button's own (compact).
+  it('ends a plain action’s capsule on the column edge when it carries a trailing glyph', () => {
+    // The capsule ends on the edge the cards end on. The disclosure is the
+    // button's `uiTrailing` accessory (the heading's docblock marks it so),
+    // and its glyph's ink ends on its own box (icon.css trims the ›'s side
+    // bearing, as an SF Symbol's bounds hug its ink): so the › now ends on
+    // the column edge too, about 0.375em nearer it than before. The leading
+    // padding stays the small button's own (compact).
     const hugged = buttonRule(
-      `${IN_HEADER}[data-button-style='plain']:has(> .ui-icon:last-child)`,
+      `${IN_HEADER}[data-button-style='plain']:has(> [uitrailing])`,
     );
     expect([...hugged.entries()]).toEqual([['padding-inline-end', '0']]);
+    // Keyed on the slot, never on a glyph's position in the label.
+    expect(buttonCss).not.toContain(':has(> .ui-icon:last-child)');
     // A label without a glyph keeps both paddings: nothing else is zeroed,
     // here or in the heading's sheet.
     expect(css.match(/padding-inline[a-z-]*\s*:\s*0\b/g)).toBeNull();
@@ -605,12 +610,15 @@ describe('section-header.css · sheet headings', () => {
       ),
     ].map(([, alpha]) => Number(alpha));
     expect(chromeAlphas.slice(0, 7)).toEqual(alphas);
-    // The section clips its top edge alone: an in-flow head hides nothing.
+    // The section clips its top edge alone, so an in-flow head hides
+    // nothing: the section is the caller's own box, and the caller writes
+    // the clip on it (the `uiPinned` contract). The heading's sheet names
+    // no box around the heading.
+    expect(css).not.toMatch(/:has\(> \.ui-section-header/);
+    expect(css).not.toContain('clip-path');
     expect(
-      rule(
-        ":where(:has(> .ui-section-header[data-header-prominence='standard'][data-pinned]))",
-      ).get('clip-path'),
-    ).toBe('inset(0 -100vmax -100vmax)');
+      readFileSync(resolve(__dirname, 'section-header.ts'), 'utf8'),
+    ).toContain('`clip-path: inset(0 -100vmax -100vmax)`');
   });
 
   it('never uppercases a sheet heading', () => {

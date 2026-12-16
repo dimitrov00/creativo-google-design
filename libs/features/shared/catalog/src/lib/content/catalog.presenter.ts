@@ -135,6 +135,7 @@ export function barberToVm(
     title: barber.title,
     bio: barber.bio,
     avatarSrc: avatarSrc ?? '',
+    hasAvatar: barber.avatarMediaId !== null,
     objectPosition: art?.objectPosition ?? DEFAULT_OBJECT_POSITION,
     // No `rating` — see the note at the top of this file. No title
     // stand-in for the specialty either: the title is the card's role line

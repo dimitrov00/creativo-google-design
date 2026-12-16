@@ -104,10 +104,12 @@ injectables. That permission ends at the framework boundary.
   (`creativo/feature-sheet-scope`); a design-system sheet names only its own
   element and parts (`creativo/ds-sheet-scope`). A one-off goes through a
   knob the element documents, set on the feature's own element; how a look
-  differs by place is a knob in `libs/ui/tokens/theme-contexts.css`. What
-  still breaks this is listed in `tools/lint-rules/stylesheet-ratchet.json`,
-  which only shrinks. `docs/styling-conventions.md` «Theming by context»
-  has the rules.
+  differs by place is a knob in `libs/ui/tokens/theme-contexts.css`. Both
+  rules waive nothing, and a disable comment naming them is itself an error.
+  They read `.css` files only, and a feature sheet keyed on an attribute
+  only a design-system element stamps (`[data-collapsed]`) passes them, so
+  inline `styles:` and such a selector are review's to refuse.
+  `docs/styling-conventions.md` «Theming by context» has the rules.
 
 ## Design-system taste rules still apply
 

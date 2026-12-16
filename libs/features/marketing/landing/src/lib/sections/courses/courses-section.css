@@ -25,6 +25,11 @@
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
+  /* Art direction: the still sits dimmed under the scrim, graded as the
+     hiring card grades its film, so the white heading and lede over the
+     card's upper half keep their contrast (the bottom scrim never reaches
+     them; the photo's bright wall read 1.8:1 against white undimmed). */
+  opacity: 0.38;
   /* Ken Burns breathe — very slow, alternating, so it never resolves to a
      jarring reset; reduced-motion.css's global kill-switch already stops
      this (not marked [data-motion-essential] — purely decorative). */
@@ -41,12 +46,10 @@
   }
 }
 
+/* The copy column is a centred ui-stack (template); only its inset and
+   the centred words stay local. */
 .cr-courses__content {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--sys-space-loose);
   padding: calc(var(--sys-space-spacious) + var(--sys-space-loose))
     var(--sys-space-loose);
   text-align: center;
@@ -56,8 +59,4 @@
     padding: calc(2 * var(--sys-space-spacious))
       calc(var(--sys-space-comfortable) + var(--sys-space-loose));
   }
-}
-
-.cr-courses__content [uilede] {
-  max-inline-size: 26rem;
 }

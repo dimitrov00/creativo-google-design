@@ -27,6 +27,9 @@ describe('ShowcaseGalleryComponent', () => {
     expect(picks.length).toBe(2);
     expect(picks[1]?.getAttribute('aria-label')).toBe('Example result');
     expect(picks[1]?.querySelector('ui-async-image')).not.toBeNull();
+    expect(
+      picks[1]?.querySelector<HTMLElement>('ui-async-image')?.style.blockSize,
+    ).toBe('100%');
     // The tiles say nothing: the picture is the whole control.
     expect(
       [...host.querySelectorAll('figure')].every(
@@ -77,6 +80,12 @@ describe('ShowcaseGalleryComponent', () => {
     expect(host.querySelectorAll('figure').length).toBe(3);
     expect(host.querySelectorAll('ui-async-image').length).toBe(3);
     expect(host.querySelectorAll('img[alt="Example result"]').length).toBe(3);
+    // Each picture fills its tile, said on the image itself (≙ `.frame(
+    // maxWidth: .infinity, maxHeight: .infinity)`), never from the sheet.
+    for (const image of host.querySelectorAll<HTMLElement>('ui-async-image')) {
+      expect(image.style.inlineSize).toBe('100%');
+      expect(image.style.blockSize).toBe('100%');
+    }
 
     // The layout toggle is a DS PLAIN icon button (HIG: presentation-only
     // controls stay borderless — owner ruling 2026-07-27), never

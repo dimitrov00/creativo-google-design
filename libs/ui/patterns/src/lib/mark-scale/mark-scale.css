@@ -7,16 +7,27 @@
     display: grid;
     /* One track the scale's width, never widened by a long word. */
     grid-template-columns: minmax(0, 1fr);
-    margin-inline: var(--ui-mark-scale-inset, 0);
+    margin-inline: var(--ui-mark-scale-inset, 0px);
+    /* The words measure the scale (`cqi`) to keep inside it. */
+    container-type: inline-size;
     font: var(--sys-font-caption);
     font-variant-numeric: tabular-nums;
     color: var(--sys-color-secondary-label);
   }
 
-  /* A word at ratio r starts r along the scale and steps back r of its own
-     width: start-aligned at the start, end-aligned at the end, centred in
-     between — never past the track. `margin-inline-start` resolves against
-     the grid area, i.e. the whole scale. */
+  /* A word at ratio r stands CENTRED UNDER ITS POINT (≙ a tick label under
+     its tick): it starts r along the scale (`margin-inline-start` resolves
+     against the grid area, the whole scale) and steps back half its own
+     width. Only where that would hang it past the scale's end, inset
+     included, does it stop at the end: an un-inset scale (a gauge) hugs its
+     first and last words to its edges, and one inset by half a thumb (the
+     slider) keeps every short word centred under its point, the ends too.
+     The bounds, in the scale's width (`cqi`) and the word's own (`%`):
+       start edge  ≥ −inset            → translate ≥ −r·W − inset
+       end edge    ≤ W + inset         → translate ≤ (1 − r)·W + inset − w
+     The step back used to be r of the word's width, which centred only the
+     word at the middle: a ruler's «26» stood 7.5 pt left of its tick, over
+     the one before it. */
   .ui-mark-scale__mark {
     grid-area: 1 / 1;
     justify-self: start;
@@ -26,17 +37,38 @@
     inline-size: max-content;
     max-inline-size: 100%;
     margin-inline-start: calc(var(--ui-mark-scale-ratio, 0) * 100%);
-    translate: calc(var(--ui-mark-scale-ratio, 0) * -100%) 0;
+    translate: clamp(
+        calc(
+          var(--ui-mark-scale-ratio, 0) * -100cqi -
+            var(--ui-mark-scale-inset, 0px)
+        ),
+        -50%,
+        calc(
+          (1 - var(--ui-mark-scale-ratio, 0)) * 100cqi +
+            var(--ui-mark-scale-inset, 0px) - 100%
+        )
+      )
+      0;
     white-space: nowrap;
   }
 
   /* RIGHT TO LEFT. The margin is logical — the word starts r along the
-     scale from the RIGHT — but `translate` is physical, so stepping "back"
-     by r of its own width means stepping right. Without the twin every
-     word past the start hangs off its point by its own width, towards the
-     far end. */
+     scale from the RIGHT — but `translate` is physical, so stepping back
+     towards the start means stepping right, and the bounds mirror. Without
+     the twin every word hangs off its point towards the far end. */
   .ui-mark-scale__mark:dir(rtl) {
-    translate: calc(var(--ui-mark-scale-ratio, 0) * 100%) 0;
+    translate: clamp(
+        calc(
+          (1 - var(--ui-mark-scale-ratio, 0)) * -100cqi -
+            var(--ui-mark-scale-inset, 0px) + 100%
+        ),
+        50%,
+        calc(
+          var(--ui-mark-scale-ratio, 0) * 100cqi +
+            var(--ui-mark-scale-inset, 0px)
+        )
+      )
+      0;
   }
 
   .ui-mark-scale__mark[data-align='start'] {

@@ -135,7 +135,7 @@
      a book that knows only the first visit shows that one card. -->
 @if (vm.records.length > 0) {
 <ui-stack uiSpacing="compact" data-testid="achievements-records">
-  <ui-section-header uiHeaderProminence="increased">
+  <ui-section-header>
     <h3 uiTitle [id]="ids.records">{{ copy.achievements.records }}</h3>
     <button
       uiSectionAction
@@ -147,7 +147,7 @@
       (click)="openRecords.emit()"
     >
       {{ copy.loyalty.all }}
-      <ui-icon uiName="nav.disclosure" />
+      <ui-icon uiTrailing uiName="nav.disclosure" />
     </button>
   </ui-section-header>
   <ui-grid
@@ -223,7 +223,7 @@
        completes first. Absent when nothing is under way. -->
   @if (vm.close.length > 0) {
   <ui-stack uiSpacing="compact" data-testid="achievements-close">
-    <ui-section-header uiHeaderProminence="increased">
+    <ui-section-header>
       <h3 uiTitle [id]="ids.close">{{ copy.achievements.close }}</h3>
     </ui-section-header>
     <ui-card
@@ -258,7 +258,7 @@
        its ring beside one sentence, then ALL its families, four across. -->
   @if (vm.season; as season) {
   <ui-stack uiSpacing="compact" data-testid="achievements-season">
-    <ui-section-header uiHeaderProminence="increased">
+    <ui-section-header>
       <h3 uiTitle>{{ season.title }}</h3>
       <span uiSectionDetail>{{ season.dates }}</span>
     </ui-section-header>
@@ -417,7 +417,7 @@
     uiSpacing="compact"
     [attr.data-testid]="'achievements-shelf-' + section.categoryId"
   >
-    <ui-section-header uiHeaderProminence="increased">
+    <ui-section-header>
       <h3 uiTitle [id]="ids.shelf(section)">{{ section.title }}</h3>
       <span uiSectionDetail>{{ section.count }}</span>
     </ui-section-header>

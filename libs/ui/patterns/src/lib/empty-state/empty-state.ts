@@ -26,12 +26,20 @@ import {
  * WHAT THIS DELIBERATELY DOES NOT DO. No icon or illustration slot — the app
  * has no empty-state art and inventing a hole for some invites seven
  * different fillings. No alignment, tone or size inputs. No built-in button:
- * callers project their own `uiButton`, so its style and size stay a
- * decision of the screen it sits on. And no ink on the body — the marketing
- * bodies inherit `.ui-card`'s primary foreground while the bare ones carry
- * `uiForegroundStyle="secondary"`, and a pattern that owned "the body
- * colour" would silently repaint three marketing screens. Ink stays with the
- * projected content until someone decides that repaint on purpose.
+ * callers project their own `uiButton`, so its style and control size stay a
+ * decision of the screen it sits on. And no ink on the body: the copy is
+ * projected content, not a part of this element, so every caller writes
+ * `uiForegroundStyle="secondary"` on it (≙ the secondary ink
+ * ContentUnavailableView gives its description), on a card or bare.
+ *
+ * THE ACTION HUGS. Whatever carries `uiActions` (one button, or a `ui-stack`
+ * holding several) sizes to its content on the copy's leading edge
+ * (≙ ContentUnavailableView's actions: a Button sizes to its label). The
+ * column stretches the copy, never the action, so a stack of two buttons is
+ * as wide as its widest one. Full width is the screen's explicit choice:
+ * `uiFrame uiFrameMaxWidth="infinity"` on the action (≙ `.frame(maxWidth:
+ * .infinity)`); on a stack, its own stretch then widens each button to the
+ * column.
  *
  * @uiPurpose Says that a list or a section has nothing in it: an optional
  *   title, a line of copy and a projected call to action.

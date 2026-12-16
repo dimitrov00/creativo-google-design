@@ -1,8 +1,8 @@
 /* v2 landing-footer.tsx — compact sitemap footer in the e-commerce register.
    Structure and typography ride the DS primitives (ui-divider hairlines,
-   ui-grid columns, ui-stack rhythm, plain uiText anchor rows); only the page
-   gutters, the narrow grid override, the text-link hover exception and the
-   arrow embellishment stay local. */
+   ui-grid columns — how many, the template's adaptive minimum — ui-stack
+   rhythm, plain uiText anchor rows); only the page gutters, the text-link
+   hover exception and the arrow embellishment stay local. */
 
 :host {
   display: block;
@@ -16,13 +16,6 @@
   padding-block-start: var(--sys-space-spacious);
 }
 
-/* 3-up sitemap collapses to 2-up under the v2 sm breakpoint (40rem). */
-@media (width < 40rem) {
-  .cr-footer__grid {
-    --ui-grid-columns: 2;
-  }
-}
-
 /* The column header's pitch above its rows is the compact stack gap in the
    template; the eyebrow role carries font/tracking/uppercase. */
 
@@ -34,11 +27,22 @@
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: var(--sys-space-compact);
+}
+
+/* A ROW IS A 44 TARGET (HIG: 44 pt for anything a thumb taps; these are
+   standalone links, not links in running text): the rows stand on a 44
+   pitch, each link centred in its own. A flex row, so the link stands on
+   no line box: a link led by a glyph (the Instagram mark) keeps the same
+   text line as one without, instead of riding up on the glyph's foot. */
+.cr-footer__list > li {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--control-size-regular);
 }
 
 /* The legal bar's two links, side by side: a comfortable step apart, so
-   each small caption link keeps its own target. */
+   each small caption link keeps its own target (its 44 slop reaches into
+   the air above and below it, never into its neighbour). */
 .cr-footer__legal {
   display: flex;
   flex-wrap: wrap;
@@ -49,6 +53,7 @@
    Typography/ink come from the stamped uiText modifiers (subheadline +
    secondary); only link plumbing lives here. */
 .cr-footer__link {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--sys-space-tight);
@@ -56,6 +61,17 @@
   text-decoration: none;
   transition: color var(--sys-motion-duration-instant)
     var(--sys-motion-ease-standard);
+}
+
+/* THE 44 FLOOR is a TARGET, never paint: the words and their focus ring
+   keep their own box, and the slop round them reaches 44 tall (a sitemap
+   row's full height; the legal links' air above and below) and at least
+   44 wide, centred on them. */
+.cr-footer__link::before {
+  content: '';
+  position: absolute;
+  inset-block: calc((100% - var(--control-size-regular)) / 2);
+  inset-inline: min(0px, calc((100% - var(--control-size-regular)) / 2));
 }
 
 /* The sanctioned text-link hover exception: color shift to the primary
@@ -76,11 +92,11 @@
   corner-shape: var(--sys-corner-shape);
 }
 
-/* Trailing ↗ on external links — the single signature embellishment:
-   rides its rotation into a nudge on row hover. */
+/* Trailing ↗ on external links (`link.external` draws the outward arrow
+   itself) — the single signature embellishment: a nudge up and out on row
+   hover. Its quiet ink is the template's (`uiForegroundStyle="tertiary"`),
+   never a sheet's. */
 .cr-footer__external {
-  transform: rotate(-45deg);
-  opacity: 0.5;
   transition: transform var(--sys-motion-duration-regular)
     var(--sys-motion-ease-standard);
 }
@@ -88,6 +104,6 @@
   /* Companion to the color-shift above — same gate, so the two fire (or
      don't) together instead of the nudge alone surviving on touch. */
   .cr-footer__link:hover .cr-footer__external {
-    transform: rotate(-45deg) translate(1px, -1px);
+    transform: translate(1px, -1px);
   }
 }

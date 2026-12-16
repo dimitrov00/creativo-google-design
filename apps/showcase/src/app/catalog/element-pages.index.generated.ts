@@ -7,6 +7,7 @@ export const ELEMENT_PAGE_SLUGS = [
   'button',
   'form',
   'label',
+  'line-limit',
   'menu',
   'modal-sheet',
   'rich-text',
@@ -33,6 +34,11 @@ export const ELEMENT_PAGE_INDEX: Readonly<
     path: '/controls/label',
     title: 'Label',
     elements: ['ui-label'],
+  },
+  'line-limit': {
+    path: '/controls/line-limit',
+    title: 'Line limit',
+    elements: ['uiLineLimit'],
   },
   menu: {
     path: '/controls/menu',

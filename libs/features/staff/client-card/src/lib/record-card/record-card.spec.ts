@@ -118,14 +118,13 @@ describe('RecordCard (§2.3.2 AE, §3.14)', () => {
     const glyph = emblem?.querySelector('.ui-avatar__fallback ui-icon');
     expect(glyph?.getAttribute('data-name')).toBe('loyalty.record.firstVisit');
     expect(emblem?.querySelector('.ui-avatar__media img')).toBeNull();
-    // The tint rides the avatar's own ink hook; the disc is the accent.
+    // The tint rides the avatar's own knobs: the disc is the accent, the
+    // glyph white at the prominent rung (24 on the 52 disc).
     const mark = rule('.record-card__emblem:not([data-picture])');
-    expect(mark.get('background')).toBe('var(--sys-color-accent)');
+    expect(mark.get('--ui-avatar-fill')).toBe('var(--sys-color-accent)');
     expect(mark.get('--ui-avatar-ink')).toBe('var(--sys-color-on-accent)');
-    // The glyph at the prominent rung (24 on the 52 disc).
-    expect(rule('.record-card__emblem .ui-icon').get('font-size')).toBe(
-      'var(--ui-icon-large)',
-    );
+    expect(mark.get('--ui-avatar-glyph-size')).toBe('var(--ui-icon-large)');
+    expect(mark.has('background')).toBe(false);
   });
 
   it('puts the SERVICE in the emblem’s place for a favourite: its cover, and no mark', async () => {

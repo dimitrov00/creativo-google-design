@@ -34,6 +34,7 @@ import {
 import { UiButton } from '@creativo/ui/button';
 import { UiChip, UiSegmentedControl, UiSkeleton } from '@creativo/ui/controls';
 import { UiIcon, UiLabel } from '@creativo/ui/icons';
+import { UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
   UiFrameDirective,
@@ -126,6 +127,7 @@ function homeQueryOf(params: ParamMap): Params {
     UiRingChart,
     UiSegmentedControl,
     UiSkeleton,
+    UiStack,
     UiTextDirective,
     UiWeightDirective,
   ],

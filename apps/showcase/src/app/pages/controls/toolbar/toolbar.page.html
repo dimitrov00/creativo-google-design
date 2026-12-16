@@ -135,6 +135,44 @@
     </ui-stack>
   </sc-demo>
 
+  <sc-demo scTitle="A bar that carries a pinned header">
+    <ng-container scAbout>
+      <code>uiToolbarBackground="pinnedHeader"</code> is a scrim bar holding a
+      pinned header row (a month's weekday key): a bar with a header in it is a
+      header, so its own box stands on the page ground and the scrim's ramp
+      hangs off its bottom edge, where the content scrolling up dissolves under
+      it instead of being cut (≙
+      <code>.toolbarBackgroundVisibility(.visible)</code>
+      over the soft scroll edge, as iOS Calendar's month view). Sticky, it
+      overlays the page as a scrim bar does, so the content clears its height.
+      Scroll the framed box.
+    </ng-container>
+    <ui-stack uiSpacing="tight" uiAlignment="stretch">
+      <div class="toolbar__frame">
+        <ui-toolbar [uiSticky]="true" uiToolbarBackground="pinnedHeader">
+          <span uiText uiFont="headline">December 2026</span>
+          <button uiButton uiButtonStyle="bordered" uiControlSize="small">
+            Today
+          </button>
+        </ui-toolbar>
+        <div
+          class="toolbar__frame-scroll"
+          tabindex="0"
+          role="region"
+          aria-label="December 2026"
+        >
+          @for (line of scrollLines; track line) {
+          <p uiText uiFont="body" uiForegroundStyle="secondary">
+            Scrollable content line {{ line }} — the toolbar above stays pinned
+            to the top of this box while you scroll.
+          </p>
+          }
+        </div>
+      </div>
+      <p scCaption>uiToolbarBackground=pinnedHeader · uiSticky=true</p>
+    </ui-stack>
+  </sc-demo>
+
   <sc-demo scTitle="Hidden background" scTone="media">
     <ng-container scAbout>
       Matches SwiftUI's <code>.toolbarBackground(.hidden)</code>: transparent

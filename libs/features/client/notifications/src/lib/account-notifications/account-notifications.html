@@ -51,7 +51,7 @@
         uiNoticeActions
         type="button"
         uiButton
-        uiButtonStyle="bordered"
+        uiTint="accent"
         data-testid="notifications-retry"
         (click)="store.retry()"
       >
@@ -72,13 +72,17 @@
          kept on a read row too, so every age lines up. A shape says nothing
          to a screen reader, and the row's name replaces what it holds, so
          each row is DESCRIBED by a hidden line in its trailing run: the
-         unread word on an unread row, then the age («Ново, преди 2 ч»). -->
+         unread word on an unread row, then the age («Ново, преди 2 ч»).
+         A title and its detail may run long on a 330 phone: they WRAP
+         (`uiLabelWraps` ≙ `.lineLimit(nil)`), so a freed time or an
+         announcement is never cut off mid-word. -->
     <ui-list-group data-testid="notifications-list">
       @for (row of rows(); track row.id) { @if (row.route; as route) {
       <a
         uiListRow
         uiSize="large"
         uiAlignment="leading"
+        uiLabelWraps
         [uiInteractive]="true"
         [routerLink]="route.path"
         [queryParams]="route.query"
@@ -89,7 +93,7 @@
         [attr.data-unread]="row.unread ? '' : null"
       >
         <ui-icon uiLeading [uiName]="row.glyph" uiForegroundStyle="secondary" />
-        <ui-stack uiSpacing="none" class="notifications__text">
+        <ui-stack uiSpacing="none">
           <span uiText uiFont="body" uiWeight="semibold">{{ row.title }}</span>
           @if (row.detail; as detail) {
           <span uiText uiFont="footnote" uiForegroundStyle="secondary">
@@ -113,6 +117,7 @@
       <ui-list-row
         uiSize="large"
         uiAlignment="leading"
+        uiLabelWraps
         role="group"
         [attr.aria-label]="row.label"
         [attr.aria-describedby]="'notification-' + row.id + '-meta'"
@@ -121,7 +126,7 @@
         [attr.data-unread]="row.unread ? '' : null"
       >
         <ui-icon uiLeading [uiName]="row.glyph" uiForegroundStyle="secondary" />
-        <ui-stack uiSpacing="none" class="notifications__text">
+        <ui-stack uiSpacing="none">
           <span uiText uiFont="body" uiWeight="semibold">{{ row.title }}</span>
           @if (row.detail; as detail) {
           <span uiText uiFont="footnote" uiForegroundStyle="secondary">

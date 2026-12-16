@@ -1,8 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { Component } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { UiContextStage } from '@creativo/ui/environment/testing';
 import { UiListGroup } from './list-group';
+import {
+  UI_POPOVER_SURFACE,
+  provideUiPopoverSurface,
+} from '../menu/popover-surface';
 import { UiListRow } from '../list-row/list-row';
 
 @Component({
@@ -85,17 +91,24 @@ describe('list-group.css', () => {
   it('paints a focused row above the row after it, so the next segment cannot cover its ring', () => {
     // The row steps up where it stands in a list: its own context, no
     // rule of the group's over its children.
-    expect(
-      rowRule(".ui-list-row[data-ui-context='list']:focus-visible"),
-    ).toContain('z-index: 1;');
+    const focused = rowRule(
+      ".ui-list-row[data-ui-context='list']:focus-visible",
+    );
+    expect(focused).toContain('z-index: 1;');
+    // A wrapped row is no flex item of the run (its cell is), so the step
+    // holds only on a positioned row: a focusable static one (a held
+    // shop's checkbox in its `li`) is made so while focused.
+    expect(focused).toContain('position: relative;');
     // The seam the ring crosses is the half unit this file sets.
     expect(rule('.ui-list-group')).toContain(
       'gap: calc(var(--sys-space-unit) / 2);',
     );
   });
 
-  it('keeps that step inside the run: it is its own stacking context only while a row is focused', () => {
-    expect(rule('.ui-list-group:has(.ui-list-row:focus-visible)')).toContain(
+  it('keeps that step inside the run: it is its own stacking context only while something in it is focused', () => {
+    // Whatever shows the ring — a row, or a control a row holds — and the
+    // group names none of them.
+    expect(rule('.ui-list-group:has(:focus-visible)')).toContain(
       'isolation: isolate;',
     );
     // At rest the run makes no stacking context of its own.
@@ -106,12 +119,24 @@ describe('list-group.css', () => {
     const group = rule('.ui-list-group');
     expect(group).toContain('--ui-list-row-start-radius: initial;');
     expect(group).toContain('--ui-list-row-end-radius: initial;');
+    // …and the pressed pair a caller may set on a row, so a run inside
+    // that row presses round.
+    expect(group).toContain('--ui-list-row-press-start-radius: initial;');
+    expect(group).toContain('--ui-list-row-press-end-radius: initial;');
     expect(rule('.ui-list-group > :first-child')).toContain(
       '--ui-list-row-start-radius: var(--control-radius-prominent);',
     );
     expect(rule('.ui-list-group > :last-child')).toContain(
       '--ui-list-row-end-radius: var(--control-radius-prominent);',
     );
+  });
+
+  it('starts its own quiet channel: a run nested in a chosen, glass or disabled row never reads the ink made for that row', () => {
+    // The channel a row writes for its quiet lines inherits; the run resets
+    // it, as it resets the corners, and its own rows write their own.
+    const group = rule('.ui-list-group');
+    expect(group).toContain('--ui-quiet-ink: initial;');
+    expect(group).toContain('--ui-quiet-ink-highlighted: initial;');
   });
 
   it('a selected row on a popover lays the wash over the glass: the segment’s own fill, which the menu’s context block sets', () => {
@@ -123,5 +148,118 @@ describe('list-group.css', () => {
     );
     // No rule of the group's reaches into a popover's rows any more.
     expect(css).not.toContain('[data-popover-surface] .ui-list');
+  });
+
+  /*
+   * A WRAPPED ROW IS A CELL (2026-12-16) ≙ a List cell, whatever view the
+   * ForEach yields. The group no longer flattens its non-row children to
+   * `display: contents`: a wrapper (an `li` holding a menu's trigger, a
+   * component's host, a swipe's wrapper) is a block the row inside fills,
+   * so a swipe needs no box of its own back, and a word the group holds
+   * keeps its padding (a picker's «no results»).
+   */
+  it('keeps a wrapper a box: no rule flattens it, and no rule names a row, a glyph or a portrait', () => {
+    expect(css).not.toContain('display: contents');
+    for (const reach of ['.ui-list-row', '.ui-avatar', '.ui-icon']) {
+      expect(css).not.toContain(reach);
+    }
+  });
+
+  it('paints nothing on the surface it stands on: the surface paints its own platter', () => {
+    expect(css).not.toContain('[data-popover-surface]');
+    expect(css).not.toContain('backdrop-filter');
+  });
+});
+
+/*
+ * THE PLATTER IS THE SURFACE'S (2026-12-16). A run standing in a menu
+ * registers with the floating surface it stands on (`UI_POPOVER_SURFACE`,
+ * provided by `ui-menu` and `ui-search-field`), and the surface stamps its
+ * own part and paints the platter in its own sheet. Registered while the
+ * run lives; a run that does not stand in a menu never registers.
+ */
+describe('UiListGroup · UI_POPOVER_SURFACE', () => {
+  @Component({
+    selector: 'ui-test-surface',
+    template: '<ng-content />',
+    providers: [provideUiPopoverSurface()],
+  })
+  class TestSurface {
+    readonly surface = inject(UI_POPOVER_SURFACE);
+  }
+
+  @Component({
+    imports: [TestSurface, UiContextStage, UiListGroup],
+    template: `
+      <ui-test-surface>
+        <ui-context-stage [uiContext]="context()">
+          @if (shown()) {
+            <ui-list-group>
+              <li>Ана</li>
+            </ui-list-group>
+          }
+          @if (twice()) {
+            <ui-list-group>
+              <li>Друго</li>
+            </ui-list-group>
+          }
+        </ui-context-stage>
+      </ui-test-surface>
+    `,
+  })
+  class SurfaceHost {
+    readonly context = signal<'menu' | 'card'>('menu');
+    readonly shown = signal(true);
+    readonly twice = signal(false);
+  }
+
+  const holds = (fixture: ComponentFixture<SurfaceHost>): number =>
+    fixture.debugElement
+      .query(By.directive(TestSurface))
+      .injector.get(TestSurface)
+      .surface.holdsList();
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [SurfaceHost],
+      errorOnUnknownElements: true,
+      errorOnUnknownProperties: true,
+    }).compileComponents();
+  });
+
+  it('counts the runs standing in the menu on it, while they live', () => {
+    const fixture = TestBed.createComponent(SurfaceHost);
+    fixture.detectChanges();
+    expect(holds(fixture)).toBe(1);
+
+    fixture.componentInstance.twice.set(true);
+    fixture.detectChanges();
+    expect(holds(fixture)).toBe(2);
+
+    fixture.componentInstance.shown.set(false);
+    fixture.componentInstance.twice.set(false);
+    fixture.detectChanges();
+    expect(holds(fixture)).toBe(0);
+  });
+
+  it('never registers a run that does not stand in a menu', () => {
+    const fixture = TestBed.createComponent(SurfaceHost);
+    fixture.componentInstance.context.set('card');
+    fixture.detectChanges();
+    expect(holds(fixture)).toBe(0);
+  });
+
+  it('stands alone without a surface: a run on a page registers nowhere', async () => {
+    @Component({
+      imports: [UiContextStage, UiListGroup],
+      template: `
+        <ui-context-stage uiContext="menu">
+          <ui-list-group><li>Ана</li></ui-list-group>
+        </ui-context-stage>
+      `,
+    })
+    class Bare {}
+    const fixture = TestBed.createComponent(Bare);
+    expect(() => fixture.detectChanges()).not.toThrow();
   });
 });

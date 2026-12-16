@@ -55,7 +55,6 @@ export const SECTION_HEADER_LOOKS = {
   list: TRIO,
   listRow: TRIO,
   form: LIST_LABEL,
-  notice: TRIO,
   menu: TRIO,
   alert: TRIO,
   tabBar: TRIO,

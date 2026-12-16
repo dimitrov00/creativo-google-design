@@ -96,24 +96,3 @@
 .client-card__origin {
   scroll-margin-block: var(--modal-sheet-origin-margin);
 }
-
-/* The reward ticket used stands stamped where it stood, an `article` the
-   editor focuses on ‹. A landing is not a control (the loyalty anchor's
-   rule): the DS's inset ring, drawn for `button, article` alike, boxed the
-   birthday card the same way (review 3, round 2). The button form keeps
-   its ring. */
-article.client-card__origin:focus-visible {
-  outline: none;
-}
-
-article.client-card__origin:focus-visible::before {
-  box-shadow: none;
-}
-
-/* L — the erasure's ONE alert draws nothing until asked, but its empty host
-   would still be an item of the privacy block's `compact` stack and add a
-   gap under the block's last line. The host is no box: unasked it holds
-   nothing, asked its dialog sits in the top layer (fixed, out of flow). */
-.client-card__privacy > ui-alert {
-  display: contents;
-}

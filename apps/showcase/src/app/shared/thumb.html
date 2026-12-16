@@ -304,6 +304,10 @@
     <span uiText uiFont="title3"><ui-marked-text [uiRuns]="runs" /></span>
     } @case ('rich-text') {
     <ui-rich-text [uiBlocks]="richBlocks" [uiHeadingLevel]="3" />
+    } @case ('line-limit') {
+    <span uiText uiFont="body" uiLineLimit="2"
+      >Free beard shaping with a hot towel</span
+    >
     } @case ('streak-track') {
     <ui-streak-track
       [uiPeriods]="periods"
@@ -581,7 +585,12 @@
       uiRadius="regular"
       [uiScrim]="false"
     >
-      <ui-icon uiCaption uiName="media.play" uiScale="large" />
+      <ui-icon
+        uiCaption
+        class="sc-thumb__play"
+        uiName="media.play"
+        uiImageScale="large"
+      />
     </ui-media-card>
     } @case ('progress-ring') {
     <ui-progress-ring [uiValue]="2 / 3" uiFrame uiFrameWidth="4.5rem">

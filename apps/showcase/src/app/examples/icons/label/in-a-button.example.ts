@@ -28,7 +28,7 @@ import { ScFigure, ScFigures } from '@showcase/shared/figure';
           type="button"
         >
           <ui-label uiLabelStyle="iconOnly">
-            <ui-icon uiLabelIcon uiName="action.add" uiScale="medium" />
+            <ui-icon uiLabelIcon uiName="action.add" uiImageScale="medium" />
             Добави
           </ui-label>
         </button>

@@ -223,7 +223,7 @@
                 aria-label="Всички посещения, 24"
               >
                 24
-                <ui-icon uiName="nav.disclosure" />
+                <ui-icon uiTrailing uiName="nav.disclosure" />
               </button>
             </ui-section-header>
             <ui-card uiTone="elevated">
@@ -278,13 +278,14 @@
       At most one trailing action, projected as <code>[uiSectionAction]</code>:
       a <code>uiButton</code> in the <code>plain</code> style, on the
       <code>small</code> rung, that names where it goes. It hugs its label
-      inside the column (the trailing glyph's own side bearing is its trailing
-      padding), so hover, press and the focus ring end on the edge the cards end
-      on, and no margin is negative on either axis. The 44 floor is a target
-      that paints nothing: 4 of slop over and under the 36 box. The ring paints
-      above the card that follows. A <code>regular</code> or
-      <code>large</code> plain action still renders inside the column, grows its
-      row, and warns in development.
+      inside the column: a trailing glyph marked <code>uiTrailing</code> (the
+      button's accessory slot) is its trailing padding, its bounds hugging its
+      ink, so hover, press and the focus ring end on the edge the cards end on,
+      and no margin is negative on either axis. The 44 floor is a target that
+      paints nothing: 4 of slop over and under the 36 box. The ring paints above
+      the card that follows. A <code>regular</code> or <code>large</code> plain
+      action still renders inside the column, grows its row, and warns in
+      development.
     </ng-container>
     <ui-stack uiSpacing="compact" uiAlignment="stretch">
       <div class="section-header__sheet">
@@ -306,7 +307,7 @@
                 [attr.aria-label]="sample.name"
               >
                 {{ sample.label }} @if (sample.glyph) {
-                <ui-icon uiName="nav.disclosure" />
+                <ui-icon uiTrailing uiName="nav.disclosure" />
                 }
               </button>
             </ui-section-header>

@@ -1,18 +1,13 @@
 /* v2 toggleButton — ui-button chips (bordered on toolbar surfaces / glass
    chrome over the hero video). Typography, geometry and states all come
    from button.css (base callout 600, capsule, 44px regular, the square
-   theme chip of an icon-only label). Glyph sizes sit on the fixed icon ladder, NOT on
-   local font-size overrides: the locale accessory takes uiScale="small"
-   (16px) in the template, the theme glyph takes the button tier's medium
-   (20px) with no local sizing at all. */
+   theme chip of an icon-only label). Both glyphs take the button tier's
+   medium (20px) from the fixed icon ladder, with no local sizing and no
+   local ink (≙ every item of one bar resolves its symbol from the same
+   control size). */
 
+/* The pair's row and gap are the template's stack; the host only keeps the
+   toggle inline, so it never stretches in the row that holds it. */
 :host {
   display: inline-flex;
-  align-items: center;
-  gap: var(--sys-space-tight);
-}
-
-/* De-emphasis only — sizing comes from the ladder (see above). */
-.cr-prefs__glyph {
-  opacity: 0.8;
 }

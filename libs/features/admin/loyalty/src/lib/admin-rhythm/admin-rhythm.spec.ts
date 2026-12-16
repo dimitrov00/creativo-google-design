@@ -22,6 +22,7 @@ import {
   STREAK_PUBLISH_PORTS,
   provideFlags,
 } from '@creativo/infrastructure/port-tokens';
+import { LoadState } from '@creativo/shared/view-state';
 import {
   ClientStats,
   CompositionKind,
@@ -572,6 +573,94 @@ describe('«Ритъм», its states', () => {
     await settle(fixture);
     expect(store.upcoming()).toBeNull();
     expect(byId(host, 'admin-rhythm-withdraw')).toBeNull();
+  });
+});
+
+// ── «История», present or left out ───────────────────────────────────────
+
+/** The history section, found by the page's own class (it has no testid). */
+const historySection = (host: HTMLElement) =>
+  host.querySelector<HTMLElement>('.admin-rhythm__module--history');
+
+/** Every module heading the page prints, as read. */
+const headings = (host: HTMLElement) =>
+  [...host.querySelectorAll('h2')].map((h) => h.textContent?.trim());
+
+describe('«Ритъм», its history section', () => {
+  it('is left out when the history answered with nothing and nothing waits: no heading over nothing', async () => {
+    const { host, store } = await rig({ rules: unpublished() });
+    // The page itself has answered: the form stands, only the history is gone.
+    expect(byId(host, 'admin-rhythm-empty')).not.toBeNull();
+    expect(byId(host, 'admin-rhythm-interval-weeks')).not.toBeNull();
+    expect(store.versions().loadState).toBe(LoadState.Ready);
+    expect(store.upcoming()).toBeNull();
+    expect(historySection(host)).toBeNull();
+    expect(headings(host)).not.toContain('История');
+    expect(byId(host, 'admin-rhythm-history')).toBeNull();
+  });
+
+  it('stands while the history has not answered, its skeleton under the heading', async () => {
+    const rules = seeded();
+    const { host, store } = await rig({
+      port: {
+        ...rules.ports,
+        listStreakDefinitionVersions: () => new Promise(() => undefined),
+      },
+    });
+    expect(store.versions().loadState).toBe(LoadState.Loading);
+    expect(historySection(host)).not.toBeNull();
+    expect(headings(host)).toContain('История');
+    expect(byId(host, 'admin-rhythm-history-skeleton')).not.toBeNull();
+  });
+
+  it('stands after a failed read, to say so and offer «Опитай пак»', async () => {
+    const rules = seeded();
+    const { host, store } = await rig({
+      port: {
+        ...rules.ports,
+        listStreakDefinitionVersions: async () =>
+          Result.err(RepositoryError.unavailable()),
+      },
+    });
+    expect(store.versions().loadState).toBe(LoadState.Failed);
+    expect(historySection(host)).not.toBeNull();
+    expect(headings(host)).toContain('История');
+    expect(byId(host, 'admin-rhythm-history-failed')).not.toBeNull();
+  });
+
+  it('stands while a version waits, to call it off — even with no row to list', async () => {
+    const rules = seeded();
+    const next = unwrapOk(
+      StreakRule.parse({
+        ...StreakRule.DEFAULT,
+        ...StreakIntervalRule.fixed(35),
+        ...StreakQualifierRule.sliceOf(StreakRule.DEFAULT),
+        version: 2,
+        effectiveFromLocalDate: '2026-10-10',
+      }),
+    );
+    unwrapOk(
+      await rules.gateway.publishStreakRule({
+        requestId: PublishRequestId.of('elsewhere'),
+        streakId: StreakRule.DEFAULT_DEFINITION_ID,
+        baseVersion: 1,
+        rule: next,
+        streakTransition: StreakTransition.Grandfather,
+        previewHash: null,
+      }),
+    );
+    const { host, store } = await rig({
+      port: {
+        ...rules.ports,
+        listStreakDefinitionVersions: async () => Result.ok([]),
+      },
+    });
+    expect(store.upcoming()).not.toBeNull();
+    expect(store.versions().loadState).toBe(LoadState.Ready);
+    expect(historySection(host)).not.toBeNull();
+    expect(headings(host)).toContain('История');
+    expect(byId(host, 'admin-rhythm-withdraw')).not.toBeNull();
+    expect(byId(host, 'admin-rhythm-history')).toBeNull();
   });
 });
 

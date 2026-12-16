@@ -1,3 +1,4 @@
+import type { UiSymbolVariant } from '@creativo/ui/environment';
 import {
   UI_ICON_MANIFEST_SCHEMA_VERSION,
   UiIconAsset,
@@ -103,9 +104,10 @@ export const UI_ICON_REGISTRY = {
    *  (what you earned). Its own key so an unread/read mark can diverge
    *  later without touching a call site. */
   'account.notifications': 'notifications',
-  /** Profile-completion checklist: item done / still pending. */
+  /** A check: an item done, a choice made. The completion checklist's
+   *  done item is `checklist.complete`, the filled disc of its pending
+   *  ring's diameter (UI_ICON_VECTORS below). */
   'checklist.done': 'check',
-  'checklist.pending': 'radio_button_unchecked',
   /** Guest-locked affordance — login pill, locked menu rows. */
   'auth.locked': 'lock',
 
@@ -170,8 +172,10 @@ export const UI_ICON_REGISTRY = {
    *  account a session is opened for. Shares `manage_accounts` with the
    *  profile intents; this one is where support opens one. */
   'admin.support': 'manage_accounts',
-  /** Marker on links that leave the site (footer external links). */
-  'link.external': 'arrow_forward',
+  /** Marker on links that leave the site (≙ a SwiftUI `Link`'s
+   *  `arrow.up.right`), wherever it stands: ↗, never `nav.explore`'s →,
+   *  which goes on inside the app. */
+  'link.external': 'arrow_outward',
   /** Apply-via-Instagram CTA on the hiring section. */
   'hiring.apply': 'arrow_right_alt',
 
@@ -267,6 +271,16 @@ export const UI_ICON_REGISTRY = {
    *  the button that turns rows into movable ones, never on a row itself
    *  (a row's grip is `list.reorder`). */
   'list.arrange': 'swap_vert',
+  /** A list row's selection checkmark at its trailing edge — the row that
+   *  is chosen in a pick-one or pick-many list (≙ an inline Picker's
+   *  checkmark, UITableViewCell's `.checkmark` accessory). A trailing
+   *  accessory, so it ends where the disclosure chevron ends (icon.css
+   *  trims its bearing). A check that is not a row's last, margin-ending
+   *  item stays `checklist.done`: a stepper's, a gauge's or a badge's
+   *  centred check, a menu's check (a menu row's trailing slot is a
+   *  centred, held-open column), a check followed by more content (the
+   *  phone field's country row, before its dial code). */
+  'list.checkmark': 'check',
   /** Take a program off the public site / put it back — a closed role is
    *  not shown there. The eye, struck and open: the two halves of one
    *  quick action on a row. */
@@ -451,14 +465,16 @@ export const UI_ICON_REGISTRY = {
   /* The staff schedule's four renderings. Separate intents rather than one
      `calendar.view` key, because the switcher shows the CURRENT one and the
      four must be distinguishable at a glance in a 44pt target. */
-  /** The complete run as a list — visits and sellable gaps in clock order. */
-  'calendar.viewAgenda': 'view_agenda',
-  /** One day, one column per barber. */
-  'calendar.viewDay': 'calendar_view_day',
-  /** Three days side by side. */
-  'calendar.viewThreeDay': 'view_column',
-  /** A Monday-first week. */
-  'calendar.viewWeek': 'calendar_view_week',
+  /** The complete run as a list — visits and sellable gaps in clock order.
+   *  A bulleted list (≙ `list.bullet`), open line art like the toolbar's
+   *  search and filter beside it: FILL 1's `view_agenda` is two solid
+   *  slabs, the heaviest thing in the bar, as if it were selected (the
+   *  `stairs` → `signpost` precedent below). */
+  'calendar.viewAgenda': 'format_list_bulleted',
+  /* One day (`calendar.viewDay`), three days side by side
+     (`calendar.viewThreeDay`) and a Monday-first week (`calendar.viewWeek`)
+     are drawn by hand, open line art for the same reason (UI_ICON_VECTORS
+     below). */
   /** Which facts each agenda card carries — several dials, the sliders
    *  (distinct from `action.filter`'s funnel, which narrows WHAT is drawn). */
   'calendar.cardFields': 'tune',
@@ -881,11 +897,100 @@ export const UI_ICON_REGISTRY = {
 
 /* ── Vector icons — marks Material Symbols does not carry ────────────── */
 /**
- * Brand and signature marks as inert path data. Same rendering path as a
- * remote override, so this table is also the worked example of what a
- * backend may send for a key (see `icon-manifest.ts`).
+ * Brand and signature marks, and the marks the house cut (FILL 1) cannot
+ * draw hollow, as inert path data. Same rendering path as a remote
+ * override, so this table is also the worked example of what a backend
+ * may send for a key (see `icon-manifest.ts`).
  */
 export const UI_ICON_VECTORS = {
+  /** Profile-completion checklist: item still pending (≙ SF Symbols'
+   *  `circle` beside a done item): an empty ring, never a filled mark,
+   *  which reads as done or selected in every checklist. Material's own
+   *  ring geometry, 20 units across on a 24-unit box, stroked here because
+   *  the house cut is FILL 1 and FILL 1 draws `radio_button_unchecked` as a
+   *  solid disc. Its done twin is `checklist.complete`. */
+  'checklist.pending': {
+    iconAsset: UiIconAsset.Vector,
+    viewBox: '0 0 24 24',
+    paths: [
+      {
+        d: 'M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0z',
+        fill: 'none',
+        stroke: 'currentColor',
+        strokeWidth: 2,
+      },
+    ],
+  },
+  /** Profile-completion checklist: item done (≙ SF Symbols'
+   *  `checkmark.circle.fill` beside `circle`): a filled disc of the pending
+   *  ring's own 20-unit diameter, so one column holds one size, with the
+   *  check knocked out of it — Material's `check_circle` geometry, a
+   *  2-unit stroke with round ends, wound against the disc so the
+   *  non-zero rule leaves it open. Not `checklist.done`'s bare check,
+   *  which a menu, a stepper and a badge draw as a mark of its own. */
+  'checklist.complete': {
+    iconAsset: UiIconAsset.Vector,
+    viewBox: '0 0 24 24',
+    paths: [
+      {
+        d: 'M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0zM8.457 11.643a1 1 0 0 0-1.414 1.414l2.85 2.85a1 1 0 0 0 1.414 0l5.65-5.65a1 1 0 0 0-1.414-1.414L10.6 13.786z',
+      },
+    ],
+  },
+  /** The staff schedule's one day, one column per barber: the day's slab
+   *  between its two rules, as open line art at the house stroke (2 units
+   *  on 24, round ends) beside the toolbar's search and filter. FILL 1's
+   *  `calendar_view_day` is a solid slab, the heaviest thing in the bar,
+   *  as if it were selected (`calendar.viewAgenda`'s precedent). */
+  'calendar.viewDay': {
+    iconAsset: UiIconAsset.Vector,
+    viewBox: '0 0 24 24',
+    paths: [
+      {
+        d: 'M4 4h16M4 20h16',
+        fill: 'none',
+        stroke: 'currentColor',
+        strokeWidth: 2,
+        strokeLinecap: 'round',
+      },
+      {
+        d: 'M5 8h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z',
+        fill: 'none',
+        stroke: 'currentColor',
+        strokeWidth: 2,
+      },
+    ],
+  },
+  /** The staff schedule's Monday-first week: a frame cut in four columns,
+   *  open line art at the house stroke, where FILL 1's
+   *  `calendar_view_week` is four solid bars (as `calendar.viewDay`). */
+  'calendar.viewWeek': {
+    iconAsset: UiIconAsset.Vector,
+    viewBox: '0 0 24 24',
+    paths: [
+      {
+        d: 'M5 6h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM8 7v10M12 7v10M16 7v10',
+        fill: 'none',
+        stroke: 'currentColor',
+        strokeWidth: 2,
+      },
+    ],
+  },
+  /** The staff schedule's three days side by side: the week's frame cut
+   *  in three columns, open line art at the house stroke, where FILL 1's
+   *  `view_column` is three solid bars (as `calendar.viewDay`). */
+  'calendar.viewThreeDay': {
+    iconAsset: UiIconAsset.Vector,
+    viewBox: '0 0 24 24',
+    paths: [
+      {
+        d: 'M5 6h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM9.333 7v10M14.667 7v10',
+        fill: 'none',
+        stroke: 'currentColor',
+        strokeWidth: 2,
+      },
+    ],
+  },
   /** Instagram — Material carries no brand glyphs. The v2 stroke mark:
    *  rounded square, lens, dot; 2-unit strokes on a 24-unit box. */
   'social.instagram': {
@@ -939,10 +1044,10 @@ export const UI_ICON_ALIASES = {
   /*
    * THE FILLED VARIANT (≙ SF Symbols' `house` / `house.fill`, and the tab
    * bar's `.symbolVariant(.fill)`): an intent's filled cut is the sibling key
-   * `<intent>.fill`. A `ui-icon` that stands where the filled variant is
-   * asked for (the tab bar, `icon.context.ts`) draws that key when the
-   * vocabulary has it, and the intent itself when it does not
-   * (`filledVariantOf`). The house cut is FILL 1 throughout, so today each
+   * `<intent>.fill`. A `ui-icon` asked for the filled variant (the tab bar,
+   * `icon.context.ts`; `[uiSymbolVariant]="fill"` on a container; its own
+   * `uiSymbolVariant`) draws that key when the vocabulary has it, and the
+   * intent itself when it does not (`symbolVariantOf`). The house cut is FILL 1 throughout, so today each
    * filled tab IS its tab, an alias that follows it; a remote manifest can
    * already give one artwork of its own, and when a context takes an outline
    * cut (contextual styling § 8, Q8) the intent changes and its `.fill`
@@ -983,13 +1088,18 @@ export function isUiIconName(value: unknown): value is UiIconName {
 }
 
 /**
- * The filled sibling of an intent, `<intent>.fill`, when the vocabulary has
- * one (the convention above `'tab.home.fill'`); `null` when it does not, and
- * the intent is drawn as it is.
+ * The key an intent draws in a symbol variant (≙ SwiftUI `SymbolVariants`):
+ * `fill` is its filled sibling, `<intent>.fill`, when the vocabulary has one
+ * (the convention above `'tab.home.fill'`), and the intent itself when it
+ * does not; `none` is the intent itself.
  */
-export function filledVariantOf(name: UiIconName): UiIconName | null {
+export function symbolVariantOf(
+  name: UiIconName,
+  variant: UiSymbolVariant,
+): UiIconName {
+  if (variant === 'none') return name;
   const filled = `${name}.fill`;
-  return isUiIconName(filled) ? filled : null;
+  return isUiIconName(filled) ? filled : name;
 }
 
 /* ── The logo ────────────────────────────────────────────────────────── */

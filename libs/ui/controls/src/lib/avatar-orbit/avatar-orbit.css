@@ -5,6 +5,11 @@
      (`--ui-avatar-orbit-size`). Every length inside is a share of the half
      width: `50cqi` is the radius of the square. */
   .ui-avatar-orbit {
+    /* The ground every disc is laid on and cut out of the orbit line by,
+       given to the faces through the avatar's own inherited knobs. */
+    --ui-avatar-ground: var(--ui-avatar-orbit-ground, var(--sys-color-surface));
+    --ui-avatar-ring: 0 0 0 3px var(--ui-avatar-ground);
+
     position: relative;
     display: block;
     flex-shrink: 0;
@@ -43,52 +48,38 @@
   /* ONE PICTURE, SCALED AS ONE. The discs keep their ladder sizes
      (portrait 112, large 52, regular 44) at the orbit's full size, 18rem,
      and shrink with the square below it — a share of its width each — so
-     a smaller orbit never brings a face onto the centre's ring. */
-  .ui-avatar-orbit > .ui-avatar.ui-avatar-orbit__center {
-    --ui-avatar-disc: min(var(--control-size-extraLarge), 39cqi);
+     a smaller orbit never brings a face onto the centre's ring. Said
+     through the avatar's own fits, set on the orbit's own parts (≙ a
+     `.frame` the picture writes on each face it places): the display fit
+     on the portrait, the control fit on a seat, keyed on the orbit the
+     orbit itself stamps; the monograms keep their tiers' type. */
+  .ui-avatar-orbit__center {
+    --ui-avatar-display-fit: min(var(--control-size-extraLarge), 39cqi);
   }
-  .ui-avatar-orbit__ring
-    > .ui-avatar.ui-avatar-orbit__seat[data-control-size='large'] {
-    --ui-avatar-disc: min(var(--control-size-large), 18cqi);
+  .ui-avatar-orbit__seat[data-orbit='inner'] {
+    --ui-avatar-fit: min(var(--control-size-large), 18cqi);
   }
-  .ui-avatar-orbit__ring
-    > .ui-avatar.ui-avatar-orbit__seat[data-control-size='regular'] {
-    --ui-avatar-disc: min(var(--control-size-regular), 15.3cqi);
+  .ui-avatar-orbit__seat[data-orbit='outer'] {
+    --ui-avatar-fit: min(var(--control-size-regular), 15.3cqi);
   }
 
-  /* Every disc: the film every avatar wears, laid over the ground — so
-     the orbit lines and whatever the consumer paints behind (a wash of the
-     accent) never tint a monogram — and a ring of the ground that cuts the
-     face out of the line it sits on. */
+  /* Every disc: the film every avatar wears, laid over the ground (the
+     knobs on the host, above) — so the orbit lines and whatever the
+     consumer paints behind (a wash of the accent) never tint a monogram —
+     and a ring of the ground that cuts the face out of the line it sits
+     on. Here only the place: centred in the square. */
   .ui-avatar-orbit > .ui-avatar-orbit__center,
   .ui-avatar-orbit__ring > .ui-avatar-orbit__seat {
     position: absolute;
     inset: 0;
     margin: auto;
-    background:
-      linear-gradient(
-        color-mix(
-          in srgb,
-          var(--ui-avatar-ink, currentColor) var(--sys-alpha-fill),
-          transparent
-        ),
-        color-mix(
-          in srgb,
-          var(--ui-avatar-ink, currentColor) var(--sys-alpha-fill),
-          transparent
-        )
-      ),
-      var(--ui-avatar-orbit-ground, var(--sys-color-surface));
-    box-shadow: 0 0 0 3px
-      var(--ui-avatar-orbit-ground, var(--sys-color-surface));
   }
 
   /* The centre: ringed in the accent beyond the ground's ring, so the
      accent sits apart from the face. */
-  .ui-avatar-orbit > .ui-avatar-orbit__center {
-    box-shadow:
-      0 0 0 3px var(--ui-avatar-orbit-ground, var(--sys-color-surface)),
-      0 0 0 6px var(--sys-color-accent);
+  .ui-avatar-orbit__center {
+    --ui-avatar-ring:
+      0 0 0 3px var(--ui-avatar-ground), 0 0 0 6px var(--sys-color-accent);
   }
 
   /* A seat: centred, then carried out to its place on an orbit. */
@@ -131,7 +122,8 @@
   }
 
   /* The count: a disc of the outer seat's size, the avatar's own film and
-     ink, tabular so «+12» sits still. */
+     ink over the ground and its ring, tabular so «+12» sits still. The
+     orbit's own part, so it paints them itself. */
   .ui-avatar-orbit__more {
     display: inline-flex;
     align-items: center;
@@ -139,6 +131,21 @@
     inline-size: min(var(--control-size-regular), 15.3cqi);
     block-size: min(var(--control-size-regular), 15.3cqi);
     border-radius: var(--control-radius-capsule);
+    background:
+      linear-gradient(
+        color-mix(
+          in srgb,
+          var(--ui-avatar-ink, currentColor) var(--sys-alpha-fill),
+          transparent
+        ),
+        color-mix(
+          in srgb,
+          var(--ui-avatar-ink, currentColor) var(--sys-alpha-fill),
+          transparent
+        )
+      ),
+      var(--ui-avatar-ground);
+    box-shadow: var(--ui-avatar-ring);
     font: var(--sys-font-callout);
     font-weight: 700;
     font-variant-numeric: tabular-nums;

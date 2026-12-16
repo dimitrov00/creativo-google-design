@@ -17,12 +17,41 @@
      *
      * `color` is deliberately NOT set here — that would pin `currentColor` and
      * defeat the whole point. The monogram sets its own, relative to the same
-     * inherited ink. */
-    background: color-mix(
-      in srgb,
-      var(--ui-avatar-ink, currentColor) var(--sys-alpha-fill),
-      transparent
-    );
+     * inherited ink.
+     *
+     * A FACE LAID OVER ANOTHER FACE OR A LINE (a group, an orbit) takes two
+     * inherited knobs from the composite that lays it there: an opaque
+     * ground under the film (`--ui-avatar-ground`), so the disc behind never
+     * bleeds through a monogram, and a ring of that ground that cuts it out
+     * of what it overlaps (`--ui-avatar-ring`, a box-shadow). Unset, the film
+     * is see-through and there is no ring: the film is laid as an image over
+     * a transparent colour, the same pixels as the film alone.
+     *
+     * A caller whose disc is a MARK rather than a face (a solid accent
+     * behind a white glyph, a white disc on a grey segment) says its fill
+     * with `--ui-avatar-fill`, in place of the film (≙ `.background` on one
+     * avatar); a photo still covers it. */
+    background:
+      linear-gradient(
+        var(
+          --ui-avatar-fill,
+          color-mix(
+            in srgb,
+            var(--ui-avatar-ink, currentColor) var(--sys-alpha-fill),
+            transparent
+          )
+        ),
+        var(
+          --ui-avatar-fill,
+          color-mix(
+            in srgb,
+            var(--ui-avatar-ink, currentColor) var(--sys-alpha-fill),
+            transparent
+          )
+        )
+      ),
+      var(--ui-avatar-ground, transparent);
+    box-shadow: var(--ui-avatar-ring, none);
     font-weight: 700;
   }
 
@@ -46,11 +75,17 @@
     block-size: var(--ui-avatar-disc);
     font: var(--sys-font-title3);
   }
-  /* The TILE face: 64, the person tile's disc (a face over its name in a
+  /* THE DISPLAY TIERS ignore the fit: a holder's inset never shrinks a
+     portrait. `--ui-avatar-display-fit` (set on the avatar itself, by a
+     picture that scales its faces with its own width — the orbit's centre)
+     is their diameter in place of the tier's own; the monogram keeps the
+     tier's type.
+
+     The TILE face: 64, the person tile's disc (a face over its name in a
      grid). The rung the action and choice tiles stand on, so a grid of
      people and a run of verbs share one disc. */
   .ui-avatar[data-control-size='tile'] {
-    --ui-avatar-disc: var(--control-size-tile);
+    --ui-avatar-disc: var(--ui-avatar-display-fit, var(--control-size-tile));
     inline-size: var(--ui-avatar-disc);
     block-size: var(--ui-avatar-disc);
     font: var(--sys-font-title2);
@@ -61,25 +96,53 @@
        the medal's page wears the same disc now (revision 3), so the rung
        is a token and the two read it: a hero that swaps a face for a medal
        does not move. */
-    --ui-avatar-disc: var(--control-size-extraLarge);
+    --ui-avatar-disc: var(
+      --ui-avatar-display-fit,
+      var(--control-size-extraLarge)
+    );
     inline-size: var(--ui-avatar-disc);
     block-size: var(--ui-avatar-disc);
     font: var(--sys-font-largeTitle);
   }
 
-  /* The internal AsyncImage fills the capsule; its placeholder slot
-     centers the monogram (the async-image placeholder box is absolute, so
-     the host's own flex centering can't reach inside it). */
+  /* The internal AsyncImage fills the capsule. */
   .ui-avatar__media {
     inline-size: 100%;
     block-size: 100%;
     border-radius: inherit;
     corner-shape: inherit;
   }
-  .ui-avatar .ui-async-image__placeholder {
+
+  /*
+   * THE FALLBACK PART fills the image's placeholder box (absolute, inset 0,
+   * so the host's own flex centring cannot reach inside it) and centres
+   * what it holds itself: the monogram, or the glyph. The avatar's own
+   * part, so nothing here reaches into the image.
+   *
+   * A GLYPH placeholder is sized by the DISC, not by the type around it.
+   * A letterform fills its em box and a symbol does not, so a glyph set at
+   * the monogram's point size lands a small mark in a large circle. The
+   * fraction is disc-derived, not font-derived — the fixed icon ladder
+   * exists so glyphs BESIDE each other in running text agree, and this
+   * glyph has no neighbours but the capsule around it.
+   *
+   * Said as the icon's own inherited knob (`--ui-icon-size`), set on this
+   * part: a control that holds the avatar (a button sets its tier on
+   * itself) is a farther ancestor, so the disc's size wins by inheritance,
+   * the same in a toolbar button and in a menu row. A caller whose emblem
+   * wants a step of the icon ladder instead says so with
+   * `--ui-avatar-glyph-size`, set on its own class.
+   */
+  .ui-avatar__fallback {
+    --ui-icon-size: var(
+      --ui-avatar-glyph-size,
+      calc(var(--ui-avatar-disc, var(--control-size-regular)) * 0.55)
+    );
+
     display: flex;
     align-items: center;
     justify-content: center;
+    block-size: 100%;
   }
 
   /*
@@ -116,25 +179,5 @@
    */
   .ui-avatar__fallback {
     color: var(--ui-avatar-ink, currentColor);
-  }
-
-  /*
-   * A GLYPH placeholder is sized by the DISC, not by the type around it.
-   *
-   * Two reasons it can't just ride the tier's font like the monogram does.
-   * A letterform fills its em box and a symbol does not, so a glyph set at
-   * the monogram's point size lands a small mark in a large circle. And a
-   * `.ui-button .ui-icon` rule (button.css) sizes glyphs INSIDE a button —
-   * which now reaches an avatar nested in one, so an avatar in a toolbar
-   * button and the same avatar in a menu row rendered their glyphs at two
-   * different sizes. The three-element selector is what makes this win that
-   * one deterministically rather than by stylesheet order.
-   *
-   * The fraction is disc-derived, not font-derived — the fixed icon ladder
-   * exists so glyphs BESIDE each other in running text agree, and this glyph
-   * has no neighbours but the capsule around it.
-   */
-  .ui-avatar .ui-avatar__fallback .ui-icon {
-    font-size: calc(var(--ui-avatar-disc, var(--control-size-regular)) * 0.55);
   }
 }

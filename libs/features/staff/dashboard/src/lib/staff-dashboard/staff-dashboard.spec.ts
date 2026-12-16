@@ -5818,7 +5818,7 @@ describe('StaffDashboard', () => {
         '[data-testid="staff-visit-sheet"] .modal-sheet__toolbar',
       );
     // The ladder: the bar is the only title.
-    expect(toolbar()?.hasAttribute('data-title-always')).toBe(true);
+    expect(toolbar()?.getAttribute('data-title-display-mode')).toBe('inline');
     // A page with a large title: the bar waits for it to scroll under.
     (
       host().querySelector(
@@ -5826,7 +5826,7 @@ describe('StaffDashboard', () => {
       ) as HTMLElement
     ).click();
     fixture.detectChanges();
-    expect(toolbar()?.hasAttribute('data-title-always')).toBe(false);
+    expect(toolbar()?.getAttribute('data-title-display-mode')).toBeNull();
     const editor = fixture.debugElement.query(By.directive(StaffVisitEditor))
       .componentInstance as StaffVisitEditor;
     editor.pop();
@@ -5836,7 +5836,7 @@ describe('StaffDashboard', () => {
     fixture.detectChanges();
     expect(editor.depth()).toBe(1);
     expect(editor.pageHasNoLargeTitle()).toBe(true);
-    expect(toolbar()?.hasAttribute('data-title-always')).toBe(true);
+    expect(toolbar()?.getAttribute('data-title-display-mode')).toBe('inline');
   });
 
   // The «Нов час» sheet never forwarded the fold (found 2026-09-24): its
@@ -8790,6 +8790,244 @@ describe('StaffDashboard', () => {
 
       expect(observed).toHaveLength(0);
       expect(frames).toHaveLength(0);
+    });
+  });
+
+  /*
+   * ── THE NOW-ANCHOR CLEARS THE PINNED BAND (2026-12-16) ────────────────
+   * The agenda's all-day band («Нико · Почивен ден») sticks straight under
+   * the bar, and the run scrolls beneath both. Parking the next visit under
+   * the bar alone hid its name and phone behind the band; it parks under
+   * the band now. jsdom lays nothing out: each box is stubbed.
+   */
+  describe('the now-anchor, parked under the bar and the band', () => {
+    beforeEach(async () => {
+      vi.stubGlobal('requestAnimationFrame', () => 0);
+      TestBed.resetTestingModule();
+      await build();
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    });
+
+    const box = (el: Element | null, top: number, height: number): void => {
+      if (el === null) throw new Error('nothing to measure');
+      vi.spyOn(el, 'getBoundingClientRect').mockReturnValue({
+        top,
+        height,
+        bottom: top + height,
+        left: 0,
+        right: 390,
+        width: 390,
+        x: 0,
+        y: top,
+        toJSON: () => ({}),
+      });
+    };
+
+    it('scrolls the marker to the band’s foot, a beat of air below it', () => {
+      const marker = host().querySelector('[data-now-anchor]');
+      box(host().querySelector('.staff-toolbar'), 0, 117);
+      box(host().querySelector('.staff-lanes > .staff-allday'), 117, 48);
+      box(marker, 600, 80);
+      const scrolled: number[] = [];
+      vi.spyOn(window, 'scrollTo').mockImplementation(((
+        options: ScrollToOptions,
+      ) => {
+        scrolled.push(options.top ?? Number.NaN);
+      }) as typeof window.scrollTo);
+
+      (
+        fixture.componentInstance as unknown as {
+          settleOnNow: (framesLeft: number) => void;
+        }
+      ).settleOnNow(1);
+
+      // 600 − (117 bar + 48 band + 12 air): the marker lands at 177.
+      expect(scrolled).toEqual([600 - (117 + 48 + 12)]);
+    });
+  });
+
+  /*
+   * ── THE BAR'S WIDTH, READ BY OBSERVERS (2026-12-16) ───────────────────
+   * Two things on this page follow a width an observer reports: the chart
+   * button's title (≙ `.labelStyle(.titleAndIcon)` under a regular size
+   * class, from 37.5rem of top bar — 600px at the UA's 16px root) and the
+   * week strip's parked week (one scrollport per week, so `index × width`).
+   * jsdom has no `ResizeObserver`: a stub keeps each callback, and a case
+   * fires the one watching its element.
+   */
+  describe('the widths observers report', () => {
+    type Fire = (
+      entries: readonly { readonly contentRect: { readonly width: number } }[],
+    ) => void;
+    const watchers: { target: Element; fire: Fire }[] = [];
+    /** The observer watching `target`, last attached first. */
+    const watcherOf = (target: Element | null): Fire => {
+      const found = [...watchers]
+        .reverse()
+        .find((watcher) => watcher.target === target);
+      if (found === undefined) throw new Error('nothing observes the element');
+      return found.fire;
+    };
+
+    beforeEach(async () => {
+      watchers.length = 0;
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          constructor(private readonly callback: Fire) {}
+          observe(target: Element): void {
+            watchers.push({ target, fire: this.callback });
+          }
+          unobserve(): void {
+            // nothing kept per target
+          }
+          disconnect(): void {
+            // nothing to let go of
+          }
+        },
+      );
+      // Ivan's last working day in three days: «Анализи» opens with one
+      // decision, so the button's name carries the count.
+      catalogBarbers = [
+        {
+          ...barber('ivan', 'Иван'),
+          barberStartsLocalDate: unwrapOk(LocalDate.parse('2026-01-01')),
+          barberLastWorkingLocalDate: unwrapOk(LocalDate.parse('2026-08-08')),
+        },
+        barber('niko', 'Нико'),
+      ];
+      TestBed.resetTestingModule();
+      await build();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      catalogBarbers = null;
+    });
+
+    describe('the chart button’s title', () => {
+      const bar = (): HTMLElement => {
+        const found = host().querySelector<HTMLElement>('.staff-toolbar');
+        if (found === null) throw new Error('the toolbar did not render');
+        return found;
+      };
+      const chart = (): HTMLElement => {
+        const found = host().querySelector<HTMLElement>(
+          '[data-testid="staff-analytics-open"]',
+        );
+        if (found === null) throw new Error('the chart button did not render');
+        return found;
+      };
+      const labelStyle = (): string | null =>
+        chart().querySelector('ui-label')?.getAttribute('data-label-style') ??
+        null;
+      const barAt = (width: number): void => {
+        watcherOf(bar())([{ contentRect: { width } }]);
+        fixture.detectChanges();
+      };
+
+      it('joins the glyph from 600px of bar, and leaves again below it', () => {
+        barAt(599);
+        expect(labelStyle()).toBe('iconOnly');
+        barAt(600);
+        expect(labelStyle()).toBe('titleAndIcon');
+        barAt(599);
+        expect(labelStyle()).toBe('iconOnly');
+      });
+
+      it('is there on the first measure, before any observer reports', () => {
+        // A wide bar's first paint: the content box is read in the render
+        // hook itself, so the capsule never widens a frame late.
+        Object.defineProperty(bar(), 'clientWidth', {
+          configurable: true,
+          value: 700,
+        });
+        const before = watchers.length;
+        (
+          fixture.componentInstance as unknown as {
+            watchToolbar: (framesLeft: number) => void;
+          }
+        ).watchToolbar(2);
+        fixture.detectChanges();
+        // A fresh observer, not yet fired: the answer came from the measure.
+        expect(watchers.length).toBe(before + 1);
+        expect(labelStyle()).toBe('titleAndIcon');
+      });
+
+      it('names the decisions it opens with, heard and never shown, at both widths', () => {
+        for (const width of [599, 600]) {
+          barAt(width);
+          const heard = chart().querySelector('[uiVisuallyHidden]');
+          // The empty table words a key as itself.
+          expect(heard?.textContent).toContain(
+            'staff.day.analyticsPendingSuffix',
+          );
+          expect(chart().textContent).toContain('staff.day.analyticsLabel');
+        }
+      });
+    });
+
+    describe('the week strip', () => {
+      const strip = (): HTMLElement => {
+        const found = host().querySelector<HTMLElement>(
+          '[data-testid="staff-week-strip"]',
+        );
+        if (found === null) throw new Error('the week strip did not render');
+        return found;
+      };
+      let width = 0;
+      let left = 0;
+      const scrolled: number[] = [];
+
+      beforeEach(() => {
+        width = 0;
+        left = 0;
+        scrolled.length = 0;
+        // A scrollport jsdom does not lay out: its width is the case's, and
+        // a scroll lands where it was asked to.
+        Object.defineProperty(strip(), 'clientWidth', {
+          configurable: true,
+          get: () => width,
+        });
+        Object.defineProperty(strip(), 'scrollLeft', {
+          configurable: true,
+          get: () => left,
+        });
+        strip().scrollTo = ((options: ScrollToOptions) => {
+          left = options.left ?? 0;
+          scrolled.push(left);
+        }) as typeof HTMLElement.prototype.scrollTo;
+      });
+
+      const stripAt = (next: number): void => {
+        width = next;
+        watcherOf(strip())([{ contentRect: { width: next } }]);
+      };
+
+      it('re-parks on the shown week when its own width changes', () => {
+        // The suite's today is Wed 2026-08-05; the strip opens four weeks
+        // back, so the shown week is the fifth page.
+        stripAt(300);
+        expect(scrolled).toEqual([4 * 300]);
+        stripAt(400);
+        expect(scrolled).toEqual([4 * 300, 4 * 400]);
+      });
+
+      it('never pulls back a finger’s page: no change of width, no scroll', () => {
+        stripAt(300);
+        scrolled.length = 0;
+        // Paged two weeks on by hand; the observer reports the same width.
+        left = 6 * 300;
+        stripAt(300);
+        expect(scrolled).toEqual([]);
+        expect(left).toBe(6 * 300);
+      });
     });
   });
 

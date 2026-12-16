@@ -44,15 +44,6 @@
   align-self: center;
 }
 
-/* THE TRACK draws its periods alone here: its own `regular` metric would
-   print the same count a second time, over the figure row above, which
-   already holds it at the card's rung and seats the phase capsule beside
-   it. Recorded for the DS (a `uiCountHidden` input would retire this
-   rule); the track's spoken sentence stays on the track. */
-.rhythm-card__track > .ui-streak-track__figure > .ui-metric {
-  display: none;
-}
-
 /* The state line and the quiet facts never leave one word alone on the
    last line («ритъма.» under «… до 10.11 пази» at 330). */
 .rhythm-card__sentence {
@@ -67,31 +58,16 @@
 }
 
 /* THE RULE LINE — a plain small button that hugs its words at the card's
-   leading edge and unfolds the whole rule under itself; its chevron turns
-   when the rule is open. On a 330 phone the line wraps («… 7 дни» over
+   leading edge and unfolds the whole rule under itself. On a 330 phone the line wraps («… 7 дни» over
    «гратис»): it wraps as the card's other lines do, from the leading edge,
-   never centred inside its own box. */
+   never centred inside its own box. The chevron turns by itself (icon.css:
+   a `field.expand` under `[aria-expanded]` points up while open). */
 .rhythm-card__rule {
   align-self: flex-start;
   justify-content: flex-start;
   max-inline-size: 100%;
   margin-inline-start: calc(-1 * var(--sys-space-compact));
   text-align: start;
-}
-
-.rhythm-card__rule .ui-icon {
-  transition: transform var(--sys-motion-duration-quick)
-    var(--sys-motion-easing-standard);
-}
-
-.rhythm-card__rule[aria-expanded='true'] .ui-icon {
-  transform: rotate(180deg);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rhythm-card__rule .ui-icon {
-    transition: none;
-  }
 }
 
 /* The whole rule, unfolded: one sentence a line, quiet, as a list. */

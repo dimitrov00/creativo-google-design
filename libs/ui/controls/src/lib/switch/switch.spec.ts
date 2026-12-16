@@ -81,6 +81,15 @@ describe('switch.css', () => {
       .trim();
   }
 
+  it('draws the same 51×31 track wherever it stands: nothing in its sheet keys on its place', () => {
+    // ≙ a SwiftUI Toggle, one size everywhere. A Form row holds its own
+    // 44pt floor and centres its accessory (`defaultMinListRowHeight`, a
+    // cell's `accessoryView`): that is the row's structure, in list-row.css,
+    // never the switch reading where it stands.
+    expect(css).not.toContain('data-ui-context');
+    expect(rule('.ui-switch')).toContain('--ui-switch-track-block: 1.9375rem;');
+  });
+
   it('dims a switch that cannot be flipped', () => {
     expect(rule('.ui-switch:disabled')).toBe(
       'opacity: var(--sys-opacity-disabled);',

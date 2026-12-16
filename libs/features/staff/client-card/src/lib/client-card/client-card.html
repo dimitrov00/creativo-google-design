@@ -322,7 +322,7 @@
      visit count prints. -->
 @if (overview().visits; as visits) {
 <ui-stack uiSpacing="compact" data-testid="client-visits">
-  <ui-section-header uiHeaderProminence="increased">
+  <ui-section-header>
     <!-- prettier-ignore -->
     <h3 uiTitle [id]="headingId(ClientCardRegion.Visits)">{{ w.visitsModule.title }}</h3>
     @if (visitsAction(); as action) {
@@ -336,7 +336,7 @@
       (click)="openHistory.emit()"
     >
       {{ action.figure }}
-      <ui-icon uiName="nav.disclosure" />
+      <ui-icon uiTrailing uiName="nav.disclosure" />
     </button>
     } @else if (visits.loadState === LoadState.Loading) {
     <ng-container *ngTemplateOutlet="actionPlaceholder" />
@@ -395,7 +395,7 @@
        button to the wallet; «Всички» does the same. -->
   @if (overview().loyalty; as loyalty) {
   <ui-stack uiSpacing="compact" data-testid="client-loyalty">
-    <ui-section-header uiHeaderProminence="increased">
+    <ui-section-header>
       <!-- prettier-ignore -->
       <h3 uiTitle [id]="headingId(ClientCardRegion.Loyalty)">{{ w.loyalty.title }}</h3>
       @if (loyalty.loadState === LoadState.Ready) {
@@ -409,7 +409,7 @@
         (click)="openLoyalty.emit(null)"
       >
         {{ w.loyalty.all }}
-        <ui-icon uiName="nav.disclosure" />
+        <ui-icon uiTrailing uiName="nav.disclosure" />
       </button>
       } @else if (loyalty.loadState === LoadState.Loading) {
       <ng-container *ngTemplateOutlet="actionPlaceholder" />
@@ -445,7 +445,7 @@
        is one push away, its size on the heading. -->
   @if (overview().medals; as medals) {
   <ui-stack uiSpacing="compact" data-testid="client-achievements">
-    <ui-section-header uiHeaderProminence="increased">
+    <ui-section-header>
       <h3 uiTitle [id]="headingId(ClientCardRegion.Achievements)">
         {{ w.achievements.title }}
       </h3>
@@ -460,7 +460,7 @@
         (click)="openAchievements.emit()"
       >
         {{ action.figure }}
-        <ui-icon uiName="nav.disclosure" />
+        <ui-icon uiTrailing uiName="nav.disclosure" />
       </button>
       } @else if (medals.loadState === LoadState.Loading) {
       <ng-container *ngTemplateOutlet="actionPlaceholder" />
@@ -499,7 +499,7 @@
      edge. The date is a label on the picture, never a second target. -->
 @if (overview().photos; as photos) {
 <ui-stack uiSpacing="compact" data-testid="client-photos">
-  <ui-section-header uiHeaderProminence="increased">
+  <ui-section-header>
     <!-- prettier-ignore -->
     <h3 uiTitle [id]="headingId(ClientCardRegion.Photos)">{{ w.photos.title }}</h3>
   </ui-section-header>
@@ -676,7 +676,7 @@
   <!-- THE ONE QUESTION (P3-DEP-22): the census in figures, the destructive
        answer first and the safe one last and the default action; no typed
        confirmation. It leaves worded as it came. Its host is no box
-       (client-card.css): unasked, it adds no gap under the block. -->
+       (alert.css): unasked, it adds no gap under the block. -->
   <ui-alert
     [uiPresented]="erasure.alert.open"
     [uiTitle]="erasure.alert.title"
@@ -718,7 +718,7 @@
         <span uiTrailing>
           @if (toggle.checked) {
           <ui-icon
-            uiName="checklist.done"
+            uiName="list.checkmark"
             uiForegroundStyle="accent"
             aria-hidden="true"
           />

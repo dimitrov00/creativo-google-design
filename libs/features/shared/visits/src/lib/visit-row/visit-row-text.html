@@ -19,7 +19,11 @@
   <span class="visit-row-words__marks" uiForegroundStyle="secondary">
     @for (mark of vm().marks; track mark.icon) {
     <span class="visit-row-words__mark" [attr.data-mark]="mark.icon">
-      <ui-icon [uiName]="mark.icon" uiScale="small" [uiLabel]="mark.label" />
+      <ui-icon
+        [uiName]="mark.icon"
+        uiImageScale="small"
+        [uiLabel]="mark.label"
+      />
       @if (mark.count !== null) {
       <span uiText uiFont="caption">{{ mark.count }}</span>
       }
@@ -53,7 +57,7 @@
   >
     <ui-icon
       [uiName]="fact.icon"
-      uiScale="small"
+      uiImageScale="small"
       [uiForegroundStyle]="fact.tone === StatusFactTone.Warning ? 'warning' : 'secondary'"
     />
     <span

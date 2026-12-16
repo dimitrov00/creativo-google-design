@@ -25,32 +25,10 @@
  * sections sheet's header.
  */
 
-/* ── A LIST ROW THAT IS ALSO A MENU TRIGGER ───────────────────────────
- *
- * A row that opens a menu sits two wrappers down — `li > ui-menu > button`
- * — because `uiMenuTrigger` has to live inside the `ui-menu` that anchors
- * the surface. It is a segment all the same: it stands in the group's list
- * (the trigger stands outside its menu) and draws the segment there, and
- * the run's outer corners reach it through its wrappers (list-row.css).
- *
- * ⚠ `display: contents` on the `ui-menu` would kill the `position:
- * relative` the surface is absolutely positioned against, so the menu
- * would anchor to whatever is positioned further up — the sheet. The
- * wrapper stays a box.
- */
-.staff-visit__group > li > ui-menu,
-.staff-visit__group > li > ui-choice-menu,
-.staff-visit__group > li > ui-choice-menu > ui-menu {
-  /* `.ui-menu` is `inline-flex`, which shrink-wraps the row; the segment
-     must fill the run's width like every other. `position: relative`
-     survives, which is the part that matters. A `ui-choice-menu` host wraps
-     the same `ui-menu` one level deeper (2026-09-09) and needs the same. */
-  display: block;
-}
-
 /* ── A ROW TITLE THAT IS A MENU ──────────────────────────────────────────
    `Времетраене ⌄` reads as the row's label — same colour, same face, same
-   left edge as `Начало` above it — with only the chevron saying it opens.
+   left edge as `Начало` above it — with only the chevron saying it opens,
+   in the secondary ink its glyph names itself (`uiForegroundStyle`).
    Hit-target height is the row's; the capsule appears on hover/press. */
 .staff-visit__row-title {
   display: inline-flex;
@@ -66,10 +44,6 @@
   color: inherit;
   font: inherit;
   cursor: pointer;
-}
-
-.staff-visit__row-title > ui-icon {
-  color: var(--sys-color-secondary-label);
 }
 
 /* THE COUPON FRAME — the DS scroll column, capped at two cards and a half
@@ -117,8 +91,12 @@
 }
 
 /* NOTHING TO SUGGEST YET: the search glyph, large and quiet, over one
-   line of help — a hint, not a "no match" for a search nobody has run. */
+   line of help — a hint, not a "no match" for a search nobody has run. The
+   glyph's size is the icon's own knob, set on this figure (≙ `.font` on a
+   hand-built empty view); its ink is the figure's. */
 .staff-visit__search-empty {
+  --ui-icon-size: 2rem;
+
   display: flex;
   flex-direction: column;
   gap: var(--sys-space-compact);
@@ -127,10 +105,6 @@
   padding-block: var(--sys-space-spacious);
   color: var(--sys-color-tertiary-label);
   text-align: center;
-}
-
-.staff-visit__search-empty > .ui-icon {
-  font-size: 2rem;
 }
 
 /* A VALUE ROW'S TRAILING RUN (`span[uiTrailing].staff-visit__row-value`,
@@ -195,17 +169,25 @@
 }
 
 /* The row inside carries no fill of its own — the segment's is the one —
-   and its press ink follows the segment's corners, square at the bottom
-   once the section continues beneath it. */
-.staff-visit__extend > .ui-list-row {
-  background: transparent;
-  border-radius: inherit;
-  corner-shape: inherit;
+   and its press ink follows the segment's corners: pressed, it keeps the
+   corners it has at rest (the run's, which it reads as the wrapper does),
+   square at the bottom once the section continues beneath it. All the
+   row's own knobs, set on the row (list-row.ts «KNOBS»). */
+.staff-visit__extend-row {
+  --ui-list-row-fill: transparent;
+  --ui-list-row-press-start-radius: var(
+    --ui-list-row-start-radius,
+    var(--control-radius-subtle)
+  );
+  --ui-list-row-press-end-radius: var(
+    --ui-list-row-end-radius,
+    var(--control-radius-subtle)
+  );
 }
 
-.staff-visit__extend[data-open] > .ui-list-row {
-  border-end-start-radius: 0;
-  border-end-end-radius: 0;
+.staff-visit__extend[data-open] > .staff-visit__extend-row {
+  --ui-list-row-end-radius: 0;
+  --ui-list-row-press-end-radius: 0;
 }
 
 /* THE VALUE, ONCE (owner, 2026-09-17: "when expanded you see it a couple of
@@ -225,7 +207,7 @@
 }
 
 .staff-visit__extend[data-open]
-  > .ui-list-row
+  > .staff-visit__extend-row
   .staff-visit__row-value
   > .staff-visit__figures {
   opacity: 0;
@@ -276,14 +258,9 @@
 
 /* A ROW ASLEEP (2026-09-17): «Приложени · Няма» on a clean bill has
    nothing to unfold — the row stays, so the first line changes its text
-   and moves nothing, but its chevron fades and it takes no press. */
-.staff-visit__extend > .ui-list-row:disabled {
-  cursor: default;
-}
-
-.staff-visit__extend > .ui-list-row:disabled .staff-visit__disclosure {
-  opacity: 0.4;
-}
+   and moves nothing, and it takes no press. It is a disabled row, drawn as
+   the list draws one (≙ `.disabled(true)`): every word and its chevron in
+   the tertiary ink, the disabled cursor over it. */
 
 /* A ROW'S SECOND LINE THAT MAY RUN LONG — the shop's name — wraps to
    two lines and then ends in an ellipsis instead of the row's
@@ -350,7 +327,7 @@
   background: var(--sys-color-fill);
 }
 
-.staff-visit__map > .ui-map {
+.staff-visit__map-view {
   position: absolute;
   inset: 0;
 }
@@ -384,11 +361,13 @@
    `ui-menu` surface rides the TOP LAYER (menu.ts, 2026-09-09), out of
    reach of any clip or stacking context on the page.
 
-   ⚠ `display: block`, stated: the group flattens every non-row child to
-   `display: contents` (list-group.css), and a box-less li can neither be
-   the act's containing block nor clip it — the act then spans whatever is
-   positioned above it, which is the sheet. Same trap as the menu wrappers
-   at the top of this file; same answer. */
+   The li is the act's containing block and its clip, so it must stay a
+   box: `display: block`, stated, so nothing that would make it box-less
+   (`display: contents`) can let the act span whatever is positioned above
+   it, which is the sheet.
+
+   The row's name may run to a second line rather than end in an ellipsis:
+   the row says so itself (`uiLabelWraps`, ≙ `.lineLimit(nil)`). */
 .staff-visit__swipe {
   display: block;
   position: relative;
@@ -456,10 +435,6 @@
 .staff-visit__swipe:has(.staff-visit__swipe-action:focus-visible)
   .staff-visit__swipe-content {
   transform: translateX(-5.5rem);
-}
-
-.staff-visit__swipe-content .ui-list-row__label {
-  white-space: normal;
 }
 
 /* The visit's own rows and pages — the catalogue's service rows, a leg's

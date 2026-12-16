@@ -36,13 +36,15 @@
         <!-- THE HERO: the newcomer at the centre, the colleagues they join
              turning around them (Messages' group). Who they are is the
              faces' to say — and the label's, for assistive tech. -->
-        <ui-avatar-orbit
-          class="staff-welcome__orbit"
-          [uiCenter]="page.own"
-          [uiFaces]="page.colleagues"
-          [attr.aria-label]="page.facesLabel"
-          data-testid="staff-welcome-faces"
-        />
+        <div class="staff-welcome__hero">
+          <ui-avatar-orbit
+            class="staff-welcome__orbit"
+            [uiCenter]="page.own"
+            [uiFaces]="page.colleagues"
+            [attr.aria-label]="page.facesLabel"
+            data-testid="staff-welcome-faces"
+          />
+        </div>
         <ui-stack
           class="staff-welcome__words"
           uiAlignment="center"

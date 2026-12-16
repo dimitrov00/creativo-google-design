@@ -71,11 +71,17 @@
   background: var(--sys-color-surface);
 }
 
+/* Each year is the box its pinned heading sticks in, and it clips its own
+   top edge (the heading's `uiPinned` contract): the heading's cover then
+   hides only this year's rows as they go up under it, never the previous
+   year's last row while the heading is in flow (≙ a plain List's section
+   header, which covers its own section's rows). */
 .section-header__year {
   display: flex;
   flex-direction: column;
   gap: var(--sys-space-tight);
   padding-block-end: var(--sys-space-regular);
+  clip-path: inset(0 -100vmax -100vmax);
 }
 
 .section-header__year > ul {

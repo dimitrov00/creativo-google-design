@@ -10,7 +10,7 @@
     <p sheet-title>{{ dayLabel() }}</p>
 
     <ui-stack uiSpacing="loose" class="booking-time__body">
-      <ui-stack uiSpacing="tight">
+      <ui-sheet-headline>
         <h2
           id="booking-time-title"
           uiSheetLargeTitle
@@ -22,7 +22,7 @@
         <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
           {{ dayLabel() }}
         </p>
-      </ui-stack>
+      </ui-sheet-headline>
 
       @if (loading()) {
       <p uiText uiFont="footnote" uiForegroundStyle="secondary">
@@ -46,13 +46,13 @@
       <ui-stack uiSpacing="comfortable" data-testid="booking-times">
         @for (part of dayparts(); track part.key) {
         <ui-stack uiSpacing="compact">
-          <!-- A plain caption, NOT `ui-section-header`: that pattern is the
-               marketing eyebrow/title/lede trio and renders at display scale.
-               This is a grouped-list header — the quietest thing on the
-               screen, like an iOS section label. -->
-          <h3 uiText uiFont="footnote" uiForegroundStyle="secondary">
-            {{ t('booking.schedule.daypart.' + part.key) }}
-          </h3>
+          <!-- A grouped-list header — the quietest thing on the screen, like
+               an iOS section label: in a sheet the section header speaks at
+               the sheet's `standard` prominence (≙ a Section header styled
+               by its List), one footnote line in secondary ink. -->
+          <ui-section-header>
+            <h3 uiTitle>{{ t('booking.schedule.daypart.' + part.key) }}</h3>
+          </ui-section-header>
           <ui-list-group>
             @for (start of part.starts; track start.key) {
             <!-- `uiSelected` is the row's paint and says nothing to a screen
@@ -93,9 +93,11 @@
            served by one barber at the time they tapped explains itself. -->
       @if (arrangement().length > 0) {
       <ui-stack uiSpacing="tight" data-testid="booking-arrangement">
-        <p uiText uiFont="footnote" uiForegroundStyle="secondary">
-          {{ t('booking.schedule.arrangement.' + arrangementKind()) }}
-        </p>
+        <ui-section-header>
+          <p uiTitle>
+            {{ t('booking.schedule.arrangement.' + arrangementKind()) }}
+          </p>
+        </ui-section-header>
         <ui-list-group>
           @for (line of arrangement(); track $index) {
           <ui-list-row uiAlignment="leading">
@@ -130,8 +132,11 @@
         (click)="watch.emit()"
       >
         <ui-label uiLabelStyle="iconOnly"
-          ><ui-icon uiLabelIcon uiName="calendar.watching" uiScale="medium" />{{
-          t('booking.schedule.times.watchAria') }}</ui-label
+          ><ui-icon
+            uiLabelIcon
+            uiName="calendar.watching"
+            uiImageScale="medium"
+          />{{ t('booking.schedule.times.watchAria') }}</ui-label
         >
       </button>
       <button

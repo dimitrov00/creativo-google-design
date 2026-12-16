@@ -4,22 +4,22 @@ import { ROOT, designSystemReach, featureReach } from './stylesheet-scope.mjs';
 
 /**
  * `creativo/ds-sheet-scope` and `creativo/feature-sheet-scope`: what each
- * reports, what each lets through, and the ratchet each reads. The sheets
- * are linted as code at a path inside the workspace, since the path decides
- * which rule judges a sheet; `{ ratchet }` stands in for the list on disk.
+ * reports and what each lets through. The sheets are linted as code at a
+ * path inside the workspace, since the path decides which rule judges a
+ * sheet.
  */
 
 const PLUGIN = join(ROOT, 'tools/lint-rules/stylesheet-scope.mjs');
 
-async function reports(path, code, ratchet = {}) {
+async function reports(path, code) {
   const { results } = await stylelint.lint({
     code,
     codeFilename: join(ROOT, path),
     config: {
       plugins: [PLUGIN],
       rules: {
-        'creativo/ds-sheet-scope': [true, { ratchet }],
-        'creativo/feature-sheet-scope': [true, { ratchet }],
+        'creativo/ds-sheet-scope': true,
+        'creativo/feature-sheet-scope': true,
       },
     },
   });
@@ -82,6 +82,44 @@ describe('creativo/ds-sheet-scope', () => {
     ).toEqual([]);
   });
 
+  it('reports the surface that holds a run outside the elements that stamp it', () => {
+    expect(
+      designSystemReach('[data-holds-list] .x', new Set(['ui-list-group'])),
+    ).toEqual(['[data-holds-list]']);
+    expect(
+      designSystemReach(
+        '.ui-search-field__dropdown[data-holds-list]',
+        new Set(['ui-search-field']),
+      ),
+    ).toEqual([]);
+  });
+
+  it('reports a sheet, a header, a bar or a heading stamp read outside the elements that stamp it', () => {
+    // The modal sheet stamps its own `data-presentation-sizing` and
+    // `data-collapsed` as well, so only its reach into the others is one.
+    for (const [attribute, stampedBy, modalSheetStampsIt] of [
+      ['data-ui-sheet-stacked', 'ui-sheet', false],
+      ['data-presented', 'ui-sheet', false],
+      ['data-presentation-sizing', 'ui-modal-sheet', true],
+      ['data-anchor', 'ui-sheet-action-bar', false],
+      ['data-collapsed', 'ui-sheet-header', true],
+      ['data-page', 'ui-sheet-header', false],
+      ['data-pinned', 'ui-section-header', false],
+    ]) {
+      // A retired reach comes back without the other element's class…
+      expect(
+        designSystemReach(
+          `[${attribute}] > .modal-sheet__scroll`,
+          new Set(['ui-modal-sheet']),
+        ),
+      ).toEqual(modalSheetStampsIt ? [] : [`[${attribute}]`]);
+      // …while the element that stamps it keys on its own stamp freely.
+      expect(
+        designSystemReach(`.x[${attribute}]`, new Set([stampedBy])),
+      ).toEqual([]);
+    }
+  });
+
   it('leaves the context sheet and the showcase alone', async () => {
     expect(
       await reports(
@@ -133,22 +171,110 @@ describe('creativo/feature-sheet-scope', () => {
     ]);
     expect(featureReach('.x [data-tone="accent"]')).toEqual([]);
   });
-});
 
-describe('the ratchet', () => {
-  it('waives a listed selector', async () => {
-    const ratchet = { [FEATURE]: ['.bag .ui-button'] };
-    expect(
-      await reports(FEATURE, `.bag .ui-button { color: red; }`, ratchet),
-    ).toEqual([]);
+  it('names the looks the packets stamp: a lift, an item style, a ground, a fold', () => {
+    for (const stamp of [
+      'data-over-state-layer',
+      'data-menu-item-style',
+      'data-day-layout',
+      'data-count-hidden',
+      'data-holds-list',
+      'data-backdrop',
+      'data-trailing-drops',
+      'data-drag-indicator',
+      'data-background-visibility',
+      'data-title-display-mode',
+      'data-presentation-sizing',
+      'data-presentation-background',
+    ]) {
+      expect(featureReach(`.x [${stamp}]`)).toEqual([`[${stamp}]`]);
+    }
   });
 
-  it('reports a listed selector the sheet no longer has', async () => {
-    const ratchet = { [FEATURE]: ['.bag .ui-button'] };
-    const found = await reports(FEATURE, `.bag { color: red; }`, ratchet);
-    expect(found).toHaveLength(1);
-    expect(found[0].text).toContain(
-      'still waives ".bag .ui-button", which this sheet no longer has',
-    );
+  it("names the row's wrap stamps and the header's hidden bar", () => {
+    for (const stamp of [
+      'data-trailing-wraps',
+      'data-label-wraps',
+      'data-toolbar-visibility',
+    ]) {
+      expect(featureReach(`.x [${stamp}]`)).toEqual([`[${stamp}]`]);
+    }
+    expect(
+      featureReach(
+        ".x ui-sheet-header[data-toolbar-visibility='hidden'] + .x__body",
+      ),
+    ).toEqual(['ui-sheet-header', '[data-toolbar-visibility]']);
+  });
+
+  it('leaves `data-active` to the features that stamp it on their own markup', () => {
+    // A list row stamps it (`uiActive`), and so do a feature's own map pins
+    // (the landing's locations map): a shared name, like `data-selected`.
+    expect(featureReach('.x__pin[data-active] .x__head')).toEqual([]);
+  });
+});
+
+describe('no waiver', () => {
+  it('reports every reach, in either scope, whatever the sheet', async () => {
+    expect(
+      (await reports(FEATURE, `.bag .ui-button { color: red; }`)).map(
+        ({ rule }) => rule,
+      ),
+    ).toEqual(['creativo/feature-sheet-scope']);
+    expect(
+      (
+        await reports(
+          LIST_ROW,
+          `@layer sys-components { .ui-list-row .ui-icon { color: red; } }`,
+        )
+      ).map(({ rule }) => rule),
+    ).toEqual(['creativo/ds-sheet-scope']);
+  });
+
+  // The retired ratchet's check read sheets past every disable comment; the
+  // workspace config does the same job: a comment that would hide a reach is
+  // itself the error.
+  it('refuses, in the workspace config, a disable comment that would hide a reach', async () => {
+    async function linted(path, code) {
+      const { results } = await stylelint.lint({
+        code,
+        codeFilename: join(ROOT, path),
+        configFile: join(ROOT, '.stylelintrc.json'),
+      });
+      return results[0].warnings.map(({ rule, text }) => ({ rule, text }));
+    }
+    expect(
+      await linted(
+        FEATURE,
+        `/* stylelint-disable-next-line creativo/feature-sheet-scope */
+         .bag .ui-button { color: red; }`,
+      ),
+    ).toEqual([
+      {
+        rule: 'reportDisables',
+        text: 'Rule "creativo/feature-sheet-scope" may not be disabled',
+      },
+    ]);
+    expect(
+      await linted(
+        LIST_ROW,
+        `/* stylelint-disable creativo/ds-sheet-scope */
+         @layer sys-components { .ui-list-row .ui-icon { color: red; } }`,
+      ),
+    ).toEqual([
+      {
+        rule: 'reportDisables',
+        text: 'Rule "creativo/ds-sheet-scope" may not be disabled',
+      },
+    ]);
+    // A comment that names no rule disables these two as well.
+    expect(
+      (
+        await linted(
+          FEATURE,
+          `/* stylelint-disable */
+           .bag .ui-button { color: red; }`,
+        )
+      ).map(({ rule }) => rule),
+    ).toEqual(['--report-unscoped-disables']);
   });
 });

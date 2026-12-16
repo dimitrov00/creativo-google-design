@@ -10,7 +10,7 @@ tester.run('creativo/icon-registry-only', iconRegistryOnly, {
   valid: [
     { code: '<ui-icon uiName="sheet.close" />' },
     {
-      code: '<ui-icon [uiName]="open() ? \'frame.collapse\' : \'frame.expand\'" uiScale="large" />',
+      code: '<ui-icon [uiName]="open() ? \'frame.collapse\' : \'frame.expand\'" uiImageScale="large" />',
     },
     { code: '<ui-icon [uiName]="row.icon" />' },
     // Comparison operands are not candidate keys.

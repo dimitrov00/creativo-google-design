@@ -59,13 +59,13 @@ export const DOCS: ElementPageDocs = {
       id: 'inline-title',
       title: 'Inline title',
       about:
-        '`titleAlwaysVisible` is for a utility picker: the bar title shows from the start, and there is no large title to collapse. `labelledBy` then points at the `[sheet-title]` itself. The chrome’s fade still waits for content to scroll under the bar.',
+        '`titleAlwaysVisible` is for a utility picker: the bar title shows from the start (the shell writes `uiTitleDisplayMode="inline"` on its header, ≙ `.navigationBarTitleDisplayMode(.inline)`), and there is no large title to collapse. `labelledBy` then points at the `[sheet-title]` itself. The chrome’s fade still waits for content to scroll under the bar.',
     },
     {
       id: 'bare-header',
       title: 'Bare header',
       about:
-        '`bareHeader` strips the bar to its grabber, for a sheet that names itself in its first row: a bar above it would be a second row of chrome saying the same thing. The header element stays, because it owns the grabber and the drag. The sheet then carries its own dismiss control in `[sheet-accessory]`.',
+        '`bareHeader` strips the bar to its grabber, for a sheet that names itself in its first row: a bar above it would be a second row of chrome saying the same thing. The shell writes `uiToolbarVisibility="hidden"` on its header (≙ `.toolbarVisibility(.hidden, for: .navigationBar)`). The header element stays, because on a phone it owns the grabber and the drag; where the sheet has no grabber (a wider, centred sheet, or a full-screen one) nothing of the bar is drawn. The sheet then carries its own dismiss control in `[sheet-accessory]`.',
     },
     {
       id: 'full-screen',
@@ -83,7 +83,7 @@ export const DOCS: ElementPageDocs = {
       id: 'the-bar-and-the-dock-on-their-own',
       title: 'The bar and the dock on their own',
       about:
-        'Both parts also stand outside the shell. `ui-sheet-header` watches its nearest scrolling ancestor: when the element marked `uiSheetLargeTitle` slides under the bar, the compact `[uiTitle]` lands with the bar’s fill and hairline. An owner that is not a `ui-sheet` declares `timeline-scope: --ui-sheet-headline` on its root for the scroll-linked version. `ui-sheet-action-bar` with `uiAnchor="scroll"` is the last child of the scrolling body and pins itself with `position: sticky`. Scroll the sample.',
+        'Both parts also stand outside the shell. `ui-sheet-header` watches its nearest scrolling ancestor: when the element marked `uiSheetLargeTitle` slides under the bar, the compact `[uiTitle]` lands with the bar’s fill and hairline. For the scroll-linked version, whoever composes the header and the content declares `timeline-scope: --ui-sheet-headline` on its own element that holds both: this shell does it on its scroller, and a page on its root. `ui-sheet-action-bar` with `uiAnchor="scroll"` is the last child of the scrolling body and pins itself with `position: sticky`. Scroll the sample.',
     },
   ],
   contexts: {

@@ -16,7 +16,9 @@
     display: inline-flex;
   }
 
-  .ui-reward-moment__burst > .ui-confetti {
+  /* The composer stacks its own child (≙ `.zIndex(-1)` on the one
+     confetti view of its ZStack): the particles under the disc. */
+  .ui-reward-moment__confetti {
     z-index: -1;
   }
 }

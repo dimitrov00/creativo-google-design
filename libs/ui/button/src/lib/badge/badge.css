@@ -41,6 +41,10 @@
     --ui-badge-ink: var(--sys-color-foreground);
     --ui-badge-solid: var(--sys-color-surface-secondary);
     --ui-badge-on-solid: var(--sys-color-foreground);
+    /* Its glyph (`uiIcon`) rides the capsule's caption, said on itself
+       through the knob `ui-icon` reads: a slot that sizes the glyphs it
+       holds (a list row's 20) does not reach into the capsule. */
+    --ui-icon-size: 1em;
 
     display: inline-flex;
     align-items: center;

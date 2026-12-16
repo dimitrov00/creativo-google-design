@@ -56,42 +56,124 @@ describe('modifiers.css · the interactive surface’s press', () => {
   });
 });
 
+/** The workspace root: the five control sheets live in other libraries. */
+const ROOT = resolve(__dirname, '../../../../..');
+
+/** A sheet as written, comments out, whitespace as one space. */
+function sheet(path: string): string {
+  // eslint-disable-next-line security/detect-non-literal-fs-filename -- the repository's own stylesheets, named by this spec.
+  return readFileSync(resolve(ROOT, path), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\(\s/g, '(')
+    .replace(/\s\)/g, ')');
+}
+
+/** Every rule's selector and body, innermost blocks only. */
+function rules(text: string): { selector: string; body: string }[] {
+  return [...text.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((match) => ({
+    selector: (match[1] ?? '').trim(),
+    body: (match[2] ?? '').trim(),
+  }));
+}
+
 describe('modifiers.css · floating chrome (a bar lends its controls a backdrop)', () => {
   it('leaves setting it to the bars themselves: no ancestor rule names a bar', () => {
     // The page and sheet action bars write it on their own host from the
     // environment they provide (contextual styling, Phase 2), so the
     // context they stamp and the backdrop CSS inherits come from one
-    // signal (`floating-chrome/control-backdrop.spec.ts` holds the value).
+    // signal (`control-backdrop.spec.ts` in ui-environment holds the value).
     expect(css).not.toMatch(
       /\.ui-(page|sheet)-action-bar[^{]*\{[^}]*--ui-control-backdrop/,
     );
   });
 
-  it('resets it on a popover, which is a material of its own', () => {
-    expect(block(':where([data-popover-surface]) {')).toBe(
-      '--ui-control-backdrop: none;',
-    );
+  it('neither resets nor reads it here: each element does, in its own sheet', () => {
+    // A popover's reset is written by the element whose popover it is (the
+    // menu on its surface, the search field on its dropdown, each held by
+    // its own spec), and each translucent control reads the knob itself.
+    expect(css).not.toContain('[data-popover-surface]');
+    expect(css).not.toContain('--ui-control-backdrop');
   });
 
-  it('is read by the translucent fill controls only, and is none outside a bar', () => {
-    const readers = css.slice(
-      css.indexOf(":where(.ui-button[data-button-style='bordered'],"),
+  const READERS = [
+    [
+      'libs/ui/button/src/lib/button/button.css',
+      ":where(.ui-button[data-button-style='bordered'])",
+    ],
+    ['libs/ui/controls/src/lib/chip/chip.css', ':where(.ui-chip)'],
+    [
+      'libs/ui/controls/src/lib/text-field/text-field.css',
+      ':where(.ui-text-field)',
+    ],
+    [
+      'libs/ui/controls/src/lib/segmented-control/segmented-control.css',
+      ':where(.ui-segmented-control__track)',
+    ],
+    [
+      'libs/ui/controls/src/lib/search-field/search-field.css',
+      ':where(.ui-search-field__frame)',
+    ],
+  ] as const;
+
+  for (const [path, selector] of READERS) {
+    it(`${selector} reads it in its own sheet, at zero specificity, none outside a bar`, () => {
+      const own = rules(sheet(path)).filter(
+        (rule) => rule.selector === selector,
+      );
+      expect(
+        own.some(
+          (rule) =>
+            rule.body.includes(
+              '-webkit-backdrop-filter: var(--ui-control-backdrop, none);',
+            ) &&
+            rule.body.includes(
+              'backdrop-filter: var(--ui-control-backdrop, none);',
+            ),
+        ),
+      ).toBe(true);
+    });
+  }
+
+  it('is read by no opaque or fill-less style: they have nothing to see through', () => {
+    const button = rules(sheet('libs/ui/button/src/lib/button/button.css'));
+    const readers = button.filter((rule) =>
+      rule.body.includes('--ui-control-backdrop'),
     );
-    const selector = readers.slice(0, readers.indexOf('{'));
-    for (const control of [
-      ".ui-button[data-button-style='bordered']",
-      '.ui-chip',
-      '.ui-text-field',
-      '.ui-segmented-control__track',
-      '.ui-search-field .ui-search-field__frame',
-    ]) {
-      expect(selector).toContain(control);
+    for (const rule of readers) {
+      expect(rule.selector).not.toContain('borderedProminent');
+      expect(rule.selector).not.toContain("'plain'");
+      expect(rule.selector).not.toContain("'glass'");
     }
-    // Opaque and fill-less controls have nothing to see through.
-    expect(selector).not.toContain('borderedProminent');
-    expect(selector).not.toContain("'plain'");
-    expect(block(":where(.ui-button[data-button-style='bordered'],")).toBe(
-      '-webkit-backdrop-filter: var(--ui-control-backdrop, none); backdrop-filter: var(--ui-control-backdrop, none);',
+  });
+});
+
+describe('modifiers.css · names no element', () => {
+  it('leaves a button’s glass to its own style: no material rule names the button', () => {
+    expect(css).not.toContain('.ui-button');
+  });
+
+  it('leaves the divider’s forced colours to divider.css', () => {
+    expect(css).not.toContain('.ui-divider');
+  });
+
+  it('lifts any element that stamps data-over-state-layer, naming none', () => {
+    expect(block('[data-interactive]:has([data-over-state-layer]) {')).toBe(
+      'isolation: isolate;',
+    );
+    expect(block(':where([data-interactive] [data-over-state-layer]) {')).toBe(
+      'position: relative; z-index: 1;',
+    );
+    expect(css).not.toContain('.ui-badge');
+  });
+});
+
+describe('modifiers.css · a native button or link that is a surface (≙ .buttonStyle(.plain))', () => {
+  it('takes away the platform chrome at zero specificity, and no layout', () => {
+    expect(
+      block(':where(button[data-interactive], a[data-interactive]) {'),
+    ).toBe(
+      'padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: none;',
     );
   });
 });

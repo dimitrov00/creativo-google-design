@@ -171,6 +171,14 @@ describe('count-stepper.css', () => {
     .replace(/\(\s/g, '(')
     .replace(/\s\)/g, ')');
 
+  it('sizes its own glyphs by its own font, so a row’s slot never reaches them', () => {
+    const start = css.indexOf('.ui-count-stepper {');
+    expect(start).toBeGreaterThan(-1);
+    expect(css.slice(start, css.indexOf('}', start))).toContain(
+      '--ui-icon-size: 1em;',
+    );
+  });
+
   it('keeps every hover behind the hover query, with an ungated press beside it', () => {
     const gated = Array.from(
       css.matchAll(/@media \(hover: hover\) \{ ([^{}]+) \{/g),
@@ -202,6 +210,26 @@ describe('count-stepper.css', () => {
     // halves' slop and their focus ring.
     expect(css).toContain(
       'clip-path: inset(calc(var(--ui-count-stepper-slop) * -1) round var(--control-radius-capsule));',
+    );
+  });
+
+  it('lays the + and the ✓ in one cell by its own parts, and stills them under reduced motion', () => {
+    expect(css).toContain(
+      '.ui-count-stepper__plus, .ui-count-stepper__check { grid-area: 1 / 1;',
+    );
+    const reduced = css.slice(
+      css.indexOf('@media (prefers-reduced-motion: reduce) {'),
+    );
+    expect(reduced).toContain(
+      '.ui-count-stepper__plus, .ui-count-stepper__check,',
+    );
+    // The icon is never named: the stepper styles only itself.
+    expect(css).not.toContain('.ui-icon');
+  });
+
+  it('rings a focused half or square at the house width and offset', () => {
+    expect(css).toContain(
+      '.ui-count-stepper__add:focus-visible, .ui-count-stepper__step:focus-visible { outline: var(--sys-focus-ring-width) solid var(--sys-color-accent); outline-offset: var(--sys-focus-ring-offset); }',
     );
   });
 });

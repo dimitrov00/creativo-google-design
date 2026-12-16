@@ -178,18 +178,19 @@
               data-testid="staff-analytics-open"
               (click)="analytics.open(store.scope(), store.dayKey() ?? store.todayKey())"
             >
-              <!-- The label's title names the button, the count included;
-                 the bar shows its glyph alone. From 600px of bar the word
-                 beside it is drawn for the eye only: the title already
-                 says it. -->
-              <ui-label uiIcon="analytics.chart"
-                >{{ analytics.pending() > 0 ?
-                t('staff.day.analyticsPendingLabel', { count:
-                analytics.pending(), }) : t('staff.day.analyticsLabel')
-                }}</ui-label
-              >
-              <span class="staff-analytics-open__label" aria-hidden="true"
-                >{{ t('staff.day.analyticsLabel') }}</span
+              <!-- The label's title names the button, the count included
+                 (heard, never shown: the badge shows it). The bar shows its
+                 glyph alone; from 600px of bar the title joins it
+                 (≙ `.labelStyle(.titleAndIcon)` under a regular size class),
+                 and the button draws its capsule round both. -->
+              <ui-label
+                uiIcon="analytics.chart"
+                [uiLabelStyle]="toolbarRegular() ? 'titleAndIcon' : 'automatic'"
+                >{{ t('staff.day.analyticsLabel') }}@if (analytics.pending() >
+                0) {<span uiVisuallyHidden
+                  >{{ t('staff.day.analyticsPendingSuffix', { count:
+                  analytics.pending() }) }}</span
+                >}</ui-label
               >
             </button>
             }
@@ -890,7 +891,12 @@
                     t('staff.day.partyOf', { count: entry.partySize })
                   "
                 >
-                  <ui-icon uiName="nav.team" aria-hidden="true" />
+                  <ui-icon
+                    uiName="nav.team"
+                    uiImageScale="small"
+                    uiForegroundStyle="tertiary"
+                    aria-hidden="true"
+                  />
                   <span class="agenda-card__figures">{{ share }}</span>
                 </span>
                 } @if (entry.card.tag; as tag) {
@@ -908,7 +914,11 @@
                   >{{ tag }}</span
                 >
                 } @for (icon of entry.card.marks; track icon) {
-                <ui-icon [uiName]="icon" class="agenda-card__mark" />
+                <ui-icon
+                  [uiName]="icon"
+                  uiImageScale="small"
+                  class="agenda-card__mark"
+                />
                 } @if (fields.isOn(AgendaField.BarberAvatar)) {
                 <ui-avatar
                   class="agenda-card__barber-face"
@@ -999,31 +1009,29 @@
            a button that scrolls must not say it jumps. Google's today
            control appears the same way. -->
       @if (!store.isToday() || (isGrid() && nowAway())) {
-      <!-- A cluster of ONE, the same recipe the toolbar's own controls wear.
-           It was `glass`, which is the DS's chrome material and composites to
-           a different, greyer fill than the segments at the top of the same
-           screen — so the two "take me somewhere" icon buttons on one page
-           read as two classes of control. The bar's gradient fade is what
-           separates this from the calendar scrolling under it; the material
-           was doing a job the fade already does. -->
-      <div class="staff-cluster">
-        <button
-          type="button"
-          uiButton
-          class="staff-cluster__item"
-          [title]="
-            t(store.isToday() ? 'staff.day.backToNow' : 'staff.day.backToToday')
-          "
-          data-testid="staff-day-today"
-          (click)="backToNow()"
+      <!-- The bar's own gray chip (≙ a bottom bar's bordered button): the
+           same fill as the segments at the top of the screen, so the two
+           "take me somewhere" icon buttons on one page read as one class of
+           control. The bar's gradient fade is what separates it from the
+           calendar scrolling under it. -->
+      <button
+        type="button"
+        uiButton
+        [title]="
+          t(store.isToday() ? 'staff.day.backToNow' : 'staff.day.backToToday')
+        "
+        data-testid="staff-day-today"
+        (click)="backToNow()"
+      >
+        <ui-label uiLabelStyle="iconOnly"
+          ><ui-icon
+            uiLabelIcon
+            uiName="calendar.today"
+            uiImageScale="medium"
+          />{{ t(store.isToday() ? 'staff.day.backToNow' :
+          'staff.day.backToToday') }}</ui-label
         >
-          <ui-label uiLabelStyle="iconOnly"
-            ><ui-icon uiLabelIcon uiName="calendar.today" uiScale="medium" />{{
-            t(store.isToday() ? 'staff.day.backToNow' : 'staff.day.backToToday')
-            }}</ui-label
-          >
-        </button>
-      </div>
+      </button>
       }
       <!-- THE SEARCH AT THE THUMB (≙ iOS 26 Mail's bottom bar, 2026-11-05):
            field-shaped, filling the room between the bar's leading controls
@@ -1040,7 +1048,11 @@
         data-testid="staff-search-entry"
         (click)="store.openSearch()"
       >
-        <ui-icon uiName="action.search" uiScale="medium" aria-hidden="true" />
+        <ui-icon
+          uiName="action.search"
+          uiImageScale="medium"
+          aria-hidden="true"
+        />
         <span class="staff-search-entry__label"
           >{{ t('staff.day.searchLabel') }}</span
         >
@@ -1068,7 +1080,7 @@
           (click)="createMenu.set(!createMenu())"
         >
           <ui-label uiLabelStyle="iconOnly"
-            ><ui-icon uiLabelIcon uiName="action.add" uiScale="medium" />{{
+            ><ui-icon uiLabelIcon uiName="action.add" uiImageScale="medium" />{{
             t('staff.day.fab.open') }}</ui-label
           >
         </button>
@@ -1313,27 +1325,21 @@
          touched is a control that cannot act. -->
     @if (!fields.isDefault()) {
     <ui-sheet-action-bar sheet-overlay [uiVisible]="true">
-      <!-- A cluster of ONE, the same recipe every other icon-only control on
-           this surface wears. Without it the button was a bare glyph: the DS
-           `plain` style paints no surface, and the toolbar's buttons only
-           look filled because `.staff-cluster__item` gives each segment its
-           own. A control that opens a sheet and the control that resets it
-           should not be two classes of object. -->
-      <div class="staff-cluster">
-        <button
-          type="button"
-          uiButton
-          class="staff-cluster__item"
-          [title]="t('staff.day.fieldsReset')"
-          data-testid="staff-fields-reset"
-          (click)="fields.reset()"
+      <!-- The bar's own gray chip, as every other icon-only control on this
+           surface: a control that opens a sheet and the control that resets
+           it are one class of object. -->
+      <button
+        type="button"
+        uiButton
+        [title]="t('staff.day.fieldsReset')"
+        data-testid="staff-fields-reset"
+        (click)="fields.reset()"
+      >
+        <ui-label uiLabelStyle="iconOnly"
+          ><ui-icon uiLabelIcon uiName="visit.repeat" uiImageScale="medium" />{{
+          t('staff.day.fieldsReset') }}</ui-label
         >
-          <ui-label uiLabelStyle="iconOnly"
-            ><ui-icon uiLabelIcon uiName="visit.repeat" uiScale="medium" />{{
-            t('staff.day.fieldsReset') }}</ui-label
-          >
-        </button>
-      </div>
+      </button>
     </ui-sheet-action-bar>
     }
   </ui-modal-sheet>

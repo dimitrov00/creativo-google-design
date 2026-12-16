@@ -14,7 +14,8 @@ import {
   linkedSignal,
   signal,
 } from '@angular/core';
-import { UiIcon, type UiIconName, type UiIconScale } from '@creativo/ui/icons';
+import type { UiImageScale } from '@creativo/ui/environment';
+import { UiIcon, type UiIconName } from '@creativo/ui/icons';
 
 /**
  * ≙ `.controlSize` — picks the type roles: two rungs of
@@ -42,7 +43,7 @@ const GLYPH_SCALES = {
   regular: 'medium',
   large: 'large',
   extraLarge: 'large',
-} as const satisfies Record<UiMetricControlSize, UiIconScale>;
+} as const satisfies Record<UiMetricControlSize, UiImageScale>;
 
 /**
  * THE METRIC — one labelled quantity read at a glance: «308 т.» over «за
@@ -107,7 +108,7 @@ const GLYPH_SCALES = {
         <ui-icon
           class="ui-metric__glyph"
           [uiName]="icon"
-          [uiScale]="glyphScale()"
+          [uiImageScale]="glyphScale()"
         />
       }
       @for (node of valueNodes(); track node.key) {

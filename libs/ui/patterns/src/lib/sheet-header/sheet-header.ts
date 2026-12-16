@@ -14,19 +14,30 @@ import {
 import {
   provideUiEnvironment,
   uiEnvironment,
+  UI_CONTROL_BACKDROP_FROSTED,
+  uiControlBackdrop,
   type UiEnvironmentSource,
 } from '@creativo/ui/environment';
 import { nearestScroller } from '@creativo/ui/layout';
-import {
-  UI_CONTROL_BACKDROP_FROSTED,
-  uiControlBackdrop,
-} from '../floating-chrome/control-backdrop';
 
 /**
  * DOM form of the large-title sentinel marker (the HTML parser lowercases
  * template attributes: `uiSheetLargeTitle` → `uisheetlargetitle`).
  */
 const LARGE_TITLE_SELECTOR = '[uisheetlargetitle]';
+
+/**
+ * ≙ SwiftUI `Visibility`, as the bar's modifiers take it: `automatic`
+ * leaves the part to the bar, `hidden` takes it away.
+ */
+export type UiSheetHeaderVisibility = 'automatic' | 'hidden';
+
+/**
+ * ≙ SwiftUI `.navigationBarTitleDisplayMode(_:)`: `automatic` keeps the
+ * compact title out until the large title in the content scrolls under the
+ * bar; `inline` shows it from rest.
+ */
+export type UiSheetHeaderTitleDisplayMode = 'automatic' | 'inline';
 
 /**
  * Sheet header — the grabber pill + scroll-collapsing centered title +
@@ -72,8 +83,28 @@ const LARGE_TITLE_SELECTOR = '[uisheetlargetitle]';
  *    same edge this observer's rootMargin measures — and it drives a
  *    cross-fade: the large title leaves over the first half of its exit,
  *    the compact one arrives over the second, never two names at once.
- * 4. Legacy fallback: the owner stamps `data-visible` on its `[uiTitle]`
- *    element — the title shows and the chrome follows (`:has()`).
+ *    The timeline's SCOPE is the owner's: whoever composes the header and
+ *    the content declares `timeline-scope: --ui-sheet-headline` on its own
+ *    element that holds both (`ui-modal-sheet` on its scroller; a page on
+ *    the element that holds the header and its large title).
+ *
+ * The bar's own modifiers, written by its owner as SwiftUI writes them on
+ * a presentation or a navigation bar:
+ * - `uiTitleDisplayMode="inline"` (≙ `.navigationBarTitleDisplayMode(.inline)`)
+ *   shows the compact title from rest.
+ * - `uiBackgroundVisibility="hidden"` (≙ `.toolbarBackgroundVisibility(.hidden,
+ *   for: .navigationBar)`) never paints the landed fill and hairline: an
+ *   owner whose own scroll edge effect is the bar's ground (the modal
+ *   sheet's chrome fade) says so.
+ * - `uiDragIndicator="hidden"` (≙ `.presentationDragIndicator(.hidden)`)
+ *   hides the grabber: a full-screen cover, which cannot be dragged.
+ * - `uiToolbarVisibility="hidden"` (≙ `.toolbarVisibility(.hidden, for:
+ *   .navigationBar)`) takes the bar's row away at every width, slots and
+ *   all, and keeps the grabber, which is the presentation's: where the
+ *   grabber shows (the drag media) the bar is only as tall as the grabber's
+ *   band; where none shows (wider, on a page, or with `uiDragIndicator`
+ *   hidden) nothing of the bar is drawn. For a sheet that names itself in
+ *   its first row of content and carries its own dismiss there.
  *
  * The grabber is presentation only (shown inside UiSheetBehavior's default
  * drag media, max-width 760px); the OWNER wires drag-to-dismiss pointer
@@ -85,7 +116,9 @@ const LARGE_TITLE_SELECTOR = '[uisheetlargetitle]';
  * `data-page` — no grabber, no drag, the page scrolls under it — and lands
  * with the house fade keyed to the page background (sheet-header.css), the
  * same chrome the modal sheet gives it, never a slab. The sentinel is
- * looked up in the header's own parent, the page it heads.
+ * looked up in the header's own parent, the page it heads, and the page
+ * declares `timeline-scope: --ui-sheet-headline` on that element, which
+ * holds the header and its large title.
  *
  * A screen that KNOWS it is a page says so with `uiPage` (2026-11-10): the
  * detection above waits a frame past the first render (it reads computed
@@ -98,8 +131,9 @@ const LARGE_TITLE_SELECTOR = '[uisheetlargetitle]';
  * surface at rest and on its material once the bar has landed. On a page the
  * landed chrome is the page's own ground (the fade), so the surface stays;
  * the page scrolls under the bar instead, so the header writes the frosted
- * `--ui-control-backdrop` for its controls (modifiers.css, «Floating
- * chrome») from the same signal it stamps as `data-ui-provides`.
+ * `--ui-control-backdrop` for its controls (control-backdrop.ts,
+ * `@creativo/ui/environment`) from the same signal it stamps as
+ * `data-ui-provides`.
  *
  * @uiPurpose The top bar of a sheet or a page: the grabber, a compact
  *   title that lands when the large title scrolls under it, and trailing
@@ -135,6 +169,14 @@ const LARGE_TITLE_SELECTOR = '[uisheetlargetitle]';
     '[style.--ui-control-backdrop]': 'controlBackdrop()',
     '[attr.data-collapsed]': "collapsed() ? '' : null",
     '[attr.data-page]': "onPage() ? '' : null",
+    '[attr.data-title-display-mode]':
+      "uiTitleDisplayMode() === 'inline' ? 'inline' : null",
+    '[attr.data-background-visibility]':
+      "uiBackgroundVisibility() === 'hidden' ? 'hidden' : null",
+    '[attr.data-drag-indicator]':
+      "uiDragIndicator() === 'hidden' ? 'hidden' : null",
+    '[attr.data-toolbar-visibility]':
+      "uiToolbarVisibility() === 'hidden' ? 'hidden' : null",
   },
 })
 export class UiSheetHeader implements UiEnvironmentSource {
@@ -151,6 +193,35 @@ export class UiSheetHeader implements UiEnvironmentSource {
    */
   readonly uiPage = input(false, { transform: booleanAttribute });
 
+  /**
+   * ≙ `.navigationBarTitleDisplayMode(_:)`: `inline` shows the compact
+   * title from rest, for a bar with no large title under it; `automatic`
+   * lands it when the large title scrolls under the bar.
+   */
+  readonly uiTitleDisplayMode =
+    input<UiSheetHeaderTitleDisplayMode>('automatic');
+
+  /**
+   * ≙ `.toolbarBackgroundVisibility(_:for: .navigationBar)`: `hidden`
+   * never paints the landed fill and hairline, for an owner whose own
+   * scroll edge effect is the bar's ground.
+   */
+  readonly uiBackgroundVisibility = input<UiSheetHeaderVisibility>('automatic');
+
+  /**
+   * ≙ `.presentationDragIndicator(_:)`: `hidden` takes the grabber away,
+   * for a presentation that cannot be dragged (a full-screen cover).
+   */
+  readonly uiDragIndicator = input<UiSheetHeaderVisibility>('automatic');
+
+  /**
+   * ≙ `.toolbarVisibility(_:for: .navigationBar)`: `hidden` takes the
+   * bar's row away at every width and draws none of its slots. It keeps
+   * the grabber, so in the drag media the bar is only as tall as the
+   * grabber's band; where no grabber shows, nothing of the bar is drawn.
+   */
+  readonly uiToolbarVisibility = input<UiSheetHeaderVisibility>('automatic');
+
   private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -160,7 +231,12 @@ export class UiSheetHeader implements UiEnvironmentSource {
   protected readonly onPage = computed(
     () => this.uiPage() || this.detectedPage(),
   );
-  protected readonly collapsed = computed(
+  /**
+   * The bar has landed: the large title is under it (or the owner said so
+   * with `uiCollapsed`). An owner that draws the bar's ground itself reads
+   * it to land that ground with the bar.
+   */
+  readonly collapsed = computed(
     () => this.uiCollapsed() ?? this.observedCollapsed(),
   );
 
@@ -218,7 +294,7 @@ export class UiSheetHeader implements UiEnvironmentSource {
     if (this.destroyed) return;
     // Same availability guard as uiReveal: jsdom/older engines have no
     // IntersectionObserver — the header then keeps its resting chrome
-    // (owners can still drive `uiCollapsed` / `data-visible`).
+    // (owners can still drive `uiCollapsed`).
     if (typeof IntersectionObserver === 'undefined') return;
     // The sheet's own scroller: the nearest ancestor that actually
     // scrolls. One walk, shared with the visits browser (ui/layout).

@@ -2,7 +2,9 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { UiIcon } from '@creativo/ui/icons';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { UiListGroup } from '../list-group/list-group';
 import { UiSwipeAction, UiSwipeActions } from './swipe-actions';
 
 /*
@@ -166,6 +168,44 @@ describe('ui-swipe-actions', () => {
       .querySelector('.elsewhere')
       ?.dispatchEvent(new Event('pointerdown', { bubbles: true }));
     expect(offset()).toBe('0px');
+  });
+});
+
+/*
+ * ≙ SwiftUI, which draws a swipe action's image filled: each action gives
+ * its glyph `symbolVariant: 'fill'`, and the row's own glyphs keep theirs.
+ */
+@Component({
+  imports: [UiSwipeActions, UiSwipeAction, UiIcon],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <ui-swipe-actions>
+      <button type="button" class="row">
+        <ui-icon id="in-row" uiName="tab.home" /> Row
+      </button>
+      <button uiSwipeAction uiTrailing>
+        <ui-icon id="in-action" uiName="tab.home" /> Act
+      </button>
+      <button uiSwipeAction uiLeading>
+        <span><ui-icon id="deeper" uiName="tab.home" /></span> Pin
+      </button>
+    </ui-swipe-actions>
+  `,
+})
+class GlyphHost {}
+
+describe('ui-swipe-actions · glyphs', () => {
+  it('draws an action’s glyph in its filled variant, and leaves the row’s alone', () => {
+    const fixture = TestBed.createComponent(GlyphHost);
+    fixture.detectChanges();
+    const at = (id: string) =>
+      (fixture.nativeElement as HTMLElement).querySelector(
+        `#${id}`,
+      ) as HTMLElement;
+
+    expect(at('in-action').dataset['symbolVariant']).toBe('fill');
+    expect(at('deeper').dataset['symbolVariant']).toBe('fill');
+    expect(at('in-row').hasAttribute('data-symbol-variant')).toBe(false);
   });
 });
 
@@ -366,6 +406,36 @@ describe('swipe-actions.css', () => {
     ).toBeLessThan(4.5);
   });
 
+  /*
+   * WHERE IT STANDS (2026-12-16): standing in a list the clip takes the
+   * segment's corners, the ones the group writes for the row it wraps —
+   * keyed on its own `data-ui-context`, so no rule of this sheet names the
+   * group, and the wrapper is a cell of the run without a box of its own
+   * stated back.
+   */
+  it('clips a row away from rest by the segment’s corners where it stands in a list, naming no group', () => {
+    expect(css).not.toContain('.ui-list-group');
+    const clip = rule(".ui-swipe-actions[data-ui-context='list'][data-swipe]");
+    for (const [corner, knob] of [
+      ['border-start-start-radius', '--ui-list-row-start-radius'],
+      ['border-start-end-radius', '--ui-list-row-start-radius'],
+      ['border-end-start-radius', '--ui-list-row-end-radius'],
+      ['border-end-end-radius', '--ui-list-row-end-radius'],
+    ]) {
+      expect(clip).toContain(
+        `${corner}: var(${knob}, var(--control-radius-subtle));`,
+      );
+    }
+    expect(rule('.ui-swipe-actions[data-swipe]')).toContain('overflow: clip;');
+  });
+
+  it('gives an action’s glyph the control rung through the knob a glyph reads, naming no glyph', () => {
+    expect(css).not.toContain('.ui-icon');
+    expect(rule('.ui-swipe-action')).toContain(
+      '--ui-icon-size: var(--ui-icon-medium);',
+    );
+  });
+
   it('keeps the neutral action’s word readable under the house layer, in both themes', () => {
     for (const theme of THEMES) {
       const word = colour(theme, '--sys-color-on-primary');
@@ -375,5 +445,37 @@ describe('swipe-actions.css', () => {
       expect(contrastRatio(word, pressed)).toBeGreaterThanOrEqual(WORDS);
       expect(contrastRatio(fill, pressed)).toBeGreaterThan(1.1);
     }
+  });
+});
+
+@Component({
+  imports: [UiListGroup, UiSwipeActions, UiSwipeAction],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <ui-list-group>
+      <ui-swipe-actions data-testid="in-list">
+        <button type="button">Row</button>
+        <button uiSwipeAction uiTrailing>Act</button>
+      </ui-swipe-actions>
+    </ui-list-group>
+    <ui-swipe-actions data-testid="alone">
+      <button type="button">Row</button>
+      <button uiSwipeAction uiTrailing>Act</button>
+    </ui-swipe-actions>
+  `,
+})
+class PlaceHost {}
+
+describe('ui-swipe-actions · where it stands', () => {
+  it('stamps the list it stands in, and nothing of a list where it stands alone', () => {
+    const fixture = TestBed.createComponent(PlaceHost);
+    fixture.detectChanges();
+    const at = (id: string) =>
+      (fixture.nativeElement as HTMLElement).querySelector(
+        `[data-testid="${id}"]`,
+      ) as HTMLElement;
+
+    expect(at('in-list').getAttribute('data-ui-context')).toBe('list');
+    expect(at('alone').getAttribute('data-ui-context')).not.toBe('list');
   });
 });

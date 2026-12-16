@@ -104,39 +104,27 @@ describe('UiMediaCard', () => {
   });
 });
 
-describe('media-card.css · the tap target', () => {
-  // The card is never the control; a button or a link whose one child is
-  // the card is — the DS strips its UA chrome once (jsdom lays nothing
-  // out, so the stylesheet is the contract).
+describe('media-card.css · the caption, and nothing round the card', () => {
+  // jsdom lays nothing out, so the stylesheet is the contract.
   const css = readFileSync(resolve(__dirname, 'media-card.css'), 'utf8')
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/\s+/g, ' ');
 
-  it('resets a button or link that wraps a media card and nothing else', () => {
-    const body =
-      /:is\(button, a\):has\(> \.ui-media-card:only-child\) \{([^}]*)\}/.exec(
-        css,
-      )?.[1] ?? '';
-    for (const declaration of [
-      'padding: 0;',
-      'border: 0;',
-      'background: none;',
-      'color: inherit;',
-      'font: inherit;',
-    ]) {
-      expect(body).toContain(declaration);
-    }
+  it('names no wrapper: the card is never the control, and uiInteractive strips the chrome of the one that is', () => {
+    expect(css).not.toMatch(/:has\(/);
+    expect(css).not.toMatch(/(^|[\s,(}])(button|a)[\s:,)[{]/);
   });
 
-  it('lets an on-media badge in the caption hug its label, never stretch across the tile', () => {
+  it('stacks the caption at the leading edge: a badge hugs its label, never stretching across the tile', () => {
     // The caption is a grid, and a grid item stretches by default: the
-    // photo rail's «7.08» ran edge to edge. jsdom lays nothing out, so the
-    // stylesheet is the contract, and the selector is checked against the
-    // badge exactly as a consumer projects it.
-    const selector = '.ui-media-card__caption > .ui-badge';
-    const body =
-      /\.ui-media-card__caption > \.ui-badge \{([^}]*)\}/.exec(css)?.[1] ?? '';
-    expect(body).toContain('justify-self: start;');
+    // photo rail's «7.08» ran edge to edge. ≙ VStack(alignment: .leading),
+    // said once for the slot, so no rule names what is projected.
+    const caption = /\.ui-media-card__caption \{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(caption).toContain('justify-items: start;');
+    expect(
+      /\.ui-media-card__caption > \* \{([^}]*)\}/.exec(css)?.[1] ?? '',
+    ).toContain('max-inline-size: 100%;');
+    expect(css).not.toMatch(/\.ui-badge/);
 
     TestBed.configureTestingModule({
       imports: [PhotoTileHost],
@@ -149,24 +137,16 @@ describe('media-card.css · the tap target', () => {
     const badge = root.querySelector('.date') as HTMLElement;
     expect(badge.classList.contains('ui-badge')).toBe(true);
     expect(badge.hasAttribute('data-on-media')).toBe(true);
-    expect(badge.matches(selector)).toBe(true);
-    expect((root.querySelector('.line') as HTMLElement).matches(selector)).toBe(
-      false,
-    );
+    expect(badge.parentElement?.classList).toContain('ui-media-card__caption');
   });
 
-  it('matches only a wrapper whose one child is the card', () => {
-    const selector = ':is(button, a):has(> .ui-media-card:only-child)';
-    const host = document.createElement('div');
-    host.innerHTML =
-      '<button id="thumb"><ui-media-card class="ui-media-card"></ui-media-card></button>' +
-      '<button id="labelled"><ui-media-card class="ui-media-card"></ui-media-card><span>Фейд</span></button>' +
-      '<a id="link" href="#"><ui-media-card class="ui-media-card"></ui-media-card></a>';
-    const matches = (id: string) =>
-      (host.querySelector(`#${id}`) as HTMLElement).matches(selector);
-    expect(matches('thumb')).toBe(true);
-    expect(matches('link')).toBe(true);
-    expect(matches('labelled')).toBe(false);
+  it('quiets a secondary line with the white ramp through the quiet-ink channel', () => {
+    const caption = /\.ui-media-card__caption \{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(caption).toContain(
+      '--ui-quiet-ink: var(--sys-color-on-media-muted);',
+    );
+    // Nothing restyles the foreground modifier by its stamp.
+    expect(css).not.toContain('data-foreground-style');
   });
 });
 

@@ -9,9 +9,3 @@
     display: block;
   }
 }
-
-/* A stacked label opts out of the row label's single-line ellipsis, as the
-   menu's own finish-your-profile row does. */
-.profile-menu__setup {
-  white-space: normal;
-}

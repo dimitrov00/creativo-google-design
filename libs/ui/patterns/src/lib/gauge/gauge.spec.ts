@@ -992,7 +992,7 @@ describe('UiGauge', () => {
 
       it('sets no word on the solid tint: a level passed draws the check in the on-accent ink, on the icon ladder', () => {
         expect(ruleBody('.ui-gauge__check')).toBe(
-          ' font-size: var(--ui-icon-small); color: var(--sys-color-on-accent); ',
+          ' --ui-icon-size: var(--ui-icon-small); color: var(--sys-color-on-accent); ',
         );
         // The on-accent white inks marks only — a filled slot's reward glyph
         // and the check — never type.
@@ -1207,7 +1207,7 @@ describe('UiGauge', () => {
       it('draws the glyph on the icon ladder, never a share of the slot', () => {
         // `66cqi` once minted 14.5 in a 22 pt slot.
         expect(ruleBody('.ui-gauge__reward')).toBe(
-          ' font-size: var(--ui-icon-small); ',
+          ' --ui-icon-size: var(--ui-icon-small); ',
         );
         // Nothing hides it any more: no container condition, no container.
         expect(css).not.toMatch(/@container/);
@@ -1308,7 +1308,7 @@ describe('UiGauge', () => {
           ruleBody(
             ".ui-gauge[data-control-size='large'] .ui-gauge__slot .ui-gauge__check, .ui-gauge[data-control-size='large'] .ui-gauge__reward",
           ),
-        ).toBe(' font-size: var(--ui-icon-large); ');
+        ).toBe(' --ui-icon-size: var(--ui-icon-large); ');
         const numeral = ruleBody('.ui-gauge__numeral');
         expect(numeral).toContain('font: var(--sys-font-callout);');
         expect(numeral).toContain('font-variant-numeric: tabular-nums;');
@@ -1547,10 +1547,29 @@ describe('UiGauge', () => {
         expect(/--sys-font-headline:\s*600 1\.125rem\//.test(tokens)).toBe(
           true,
         );
-        // A check stands on the icon ladder (24), never at the role's 18.
-        expect(ruleBody('.ui-gauge__current > .ui-icon')).toBe(
-          ' font-size: var(--ui-icon-large); ',
-        );
+        // A check stands on the icon ladder (24), never at the role's 18:
+        // the slot gives it the icon's inherited size knob, and names no
+        // icon (≙ a circular Gauge style sizing its currentValueLabel).
+        expect(centre).toContain('--ui-icon-size: var(--ui-icon-large);');
+        expect(css).not.toMatch(/\.ui-gauge__current\s*>/);
+      });
+
+      it('sizes its own glyphs through the icon’s size knob, never a font-size that ties with the icon’s own', () => {
+        // `.ui-icon { font-size: var(--ui-icon-size, 1em) }` is (0,1,0) in
+        // the same layer: a part's `font-size` beside it won or lost by the
+        // order Angular inserted the two sheets in.
+        const flat = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ');
+        for (const part of ['__reward', '__check']) {
+          for (const [, selector = '', body = ''] of flat.matchAll(
+            /([^{}]+)\{([^{}]*)\}/g,
+          )) {
+            if (!selector.includes(`.ui-gauge${part}`)) continue;
+            expect([selector.trim(), body]).not.toEqual([
+              selector.trim(),
+              expect.stringContaining('font-size'),
+            ]);
+          }
+        }
       });
 
       it('glides the arc on a live rise only, behind the reduced-motion query', () => {

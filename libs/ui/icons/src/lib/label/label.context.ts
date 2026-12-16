@@ -53,7 +53,6 @@ export const LABEL_LOOKS = {
   list: TITLE_AND_ICON,
   listRow: TITLE_AND_ICON,
   form: TITLE_AND_ICON,
-  notice: TITLE_AND_ICON,
   menu: TITLE_AND_ICON,
   alert: { labelStyle: 'titleOnly' },
   tabBar: TITLE_AND_ICON,

@@ -2,7 +2,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { uiEnvironmentAt } from '@creativo/ui/environment/testing';
-import { UI_CONTROL_BACKDROP_FROSTED } from '../floating-chrome/control-backdrop';
+import { UI_CONTROL_BACKDROP_FROSTED } from '@creativo/ui/environment';
 import { UiSheetHeader } from './sheet-header';
 
 @Component({

@@ -25,13 +25,6 @@
   padding-block-start: var(--sys-space-spacious);
 }
 
-/* A title and its detail may run long on a 330 phone: they wrap rather
-   than ellipsize, so a freed time is never cut off. */
-.notifications__text {
-  min-inline-size: 0;
-  overflow-wrap: anywhere;
-}
-
 /* The age, then the dot, on one line — centred on the row (the list row's
    trailing rule for a stacked label). */
 .notifications__trail {

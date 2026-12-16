@@ -1402,7 +1402,7 @@
       },
       "searchLabel": "Търсене",
       "analyticsLabel": "Анализи",
-      "analyticsPendingLabel": "Анализи, {{count}} за решаване",
+      "analyticsPendingSuffix": ", {{count}} за решаване",
       "searchPlaceholder": "Име, телефон, имейл, услуга…",
       "searchClear": "Изчисти търсенето",
       "searchScope": "Търси в предстоящи и минали посещения.",
@@ -2720,6 +2720,8 @@
         "periodRange": "{{from}} – {{to}}",
         "periodEarlier": "Преди: {{periods}}",
         "poolRow": "Приема „Който и да е“",
+        "poolOn": "Да",
+        "poolOff": "Не",
         "bookedByRow": "Кой може да записва",
         "bookedBy": {
           "PUBLIC": "Всички",
@@ -3254,7 +3256,21 @@
         "bodyHint": "Разкажи за събитието: какво ще се случи, кой е поканен, какво да носи човек."
       },
       "shopHidden": "{{name}} (скрит)",
-      "shopMissing": "Изтрит салон"
+      "shopMissing": "Изтрит салон",
+      "empty": {
+        "positions": {
+          "title": "Още няма позиции",
+          "body": "Добави първата с +."
+        },
+        "courses": {
+          "title": "Още няма курсове",
+          "body": "Добави първия с +."
+        },
+        "events": {
+          "title": "Още няма събития",
+          "body": "Добави първото с +."
+        }
+      }
     }
   },
   "operation": {
@@ -3378,7 +3394,7 @@
     "services": {
       "title": "Услуги",
       "line": "{{count}} · {{perHour}} на час",
-      "barLabel": "{{name}} · {{perHour}} на час",
+      "barDetail": "{{perHour}} на час",
       "barValue": "{{value}} · {{count}}",
       "count": {
         "one": "{{count}} път",

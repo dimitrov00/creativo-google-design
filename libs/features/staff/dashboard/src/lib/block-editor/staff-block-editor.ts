@@ -53,6 +53,10 @@ import {
 } from '@creativo/ui/wall-clock';
 import { UiButton } from '@creativo/ui/button';
 import {
+  UiButtonStyleDirective,
+  UiTintDirective,
+} from '@creativo/ui/environment';
+import {
   UiChoiceMenu,
   type UiChoiceOption,
   UiAvatar,
@@ -328,6 +332,8 @@ function weekdayName(
     TranslocoDirective,
     UiAvatar,
     UiButton,
+    UiButtonStyleDirective,
+    UiTintDirective,
     UiChoiceMenu,
     UiIcon,
     UiLabel,

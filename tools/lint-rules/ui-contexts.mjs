@@ -39,6 +39,8 @@ export const DEFAULT_ENVIRONMENT = Object.freeze({
   labelStyle: undefined,
   tint: undefined,
   badgeProminence: undefined,
+  imageScale: undefined,
+  symbolVariant: undefined,
 });
 
 /** The contexts that clear a caller's styles (`UI_CONTEXT_RESETS_STYLES`). */
@@ -58,6 +60,8 @@ export function mergeEnvironment(base, values) {
     labelStyle: pick('labelStyle'),
     tint: pick('tint'),
     badgeProminence: pick('badgeProminence'),
+    imageScale: pick('imageScale'),
+    symbolVariant: pick('symbolVariant'),
   };
 }
 
@@ -232,7 +236,13 @@ export function containerValues(element) {
   ) {
     return [{ context: 'listRow' }];
   }
-  if (name === 'ui-notice') return [{ context: 'notice' }];
+  // No context: SwiftUI has no notice, so it writes its action's style once
+  // inside itself, as a custom view would, and stands wherever it is put.
+  if (name === 'ui-notice') {
+    return [
+      { buttonStyle: 'bordered', tint: 'neutral', controlSize: 'regular' },
+    ];
+  }
   if (name === 'form' && carries(element, 'uiForm')) {
     return [{ context: 'form' }];
   }

@@ -83,7 +83,9 @@
           [uiDisabled]="busy() || locked()"
           (uiPicked)="starts.set($event)"
         />
-        <ui-list-row uiSize="regular" class="team-page__permission">
+        <!-- A person's name is the long part: when it cannot share the
+             label's line it drops under it, still at the trailing edge. -->
+        <ui-list-row uiSize="regular" uiTrailingDrops>
           <span>{{ t('admin.team.add.copyLabel') }}</span>
           <span uiTrailing>
             <ui-choice-menu
@@ -99,7 +101,7 @@
                 uiInteractive
                 uiRadius="capsule"
                 uiMenuTrigger
-                class="team-page__choice"
+                class="team-page__choice team-page__choice--drops"
                 [disabled]="busy()"
                 [attr.aria-label]="
                   t('admin.team.add.copyLabel') + ': ' + copyWord()

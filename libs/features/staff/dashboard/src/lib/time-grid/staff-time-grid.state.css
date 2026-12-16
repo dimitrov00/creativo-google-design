@@ -360,6 +360,11 @@
  * a line each. `margin-block-start: auto` on both is what puts them there;
  * whichever renders first claims the row and the other joins it. */
 .staff-grid__event-party {
+  /* The glyph rides the figures rather than leading them at full size —
+     same relationship the agenda's fact icons have to their text: the
+     icon's own size knob, a step over the caption's 11px. */
+  --ui-icon-size: 0.75rem;
+
   display: inline-flex;
   align-items: center;
   gap: 2px;
@@ -369,12 +374,6 @@
   font: var(--sys-font-caption);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-}
-
-/* The glyph rides the figures rather than leading them at full size — same
-   relationship the agenda's fact icons have to their text. */
-.staff-grid__event-party ui-icon {
-  font-size: 0.75rem;
 }
 
 /* A block too short for two lines has no room for a mark row either; the

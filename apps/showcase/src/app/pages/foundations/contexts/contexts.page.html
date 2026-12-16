@@ -169,19 +169,6 @@
         </p>
       </sc-context-cell>
 
-      <sc-context-cell
-        scContext="notice"
-        scContainer="ui-notice [uiNoticeActions]"
-        scStage="fill"
-      >
-        <ui-notice uiLabel="Услуги">
-          <p>Още няма услуги.</p>
-          <button uiButton uiNoticeActions scContextProbe>
-            <ui-label uiIcon="action.add">Добави</ui-label>
-          </button>
-        </ui-notice>
-      </sc-context-cell>
-
       <sc-context-cell scContext="menu" scContainer="ui-menu">
         <ui-menu
           uiRole="dialog"
@@ -450,17 +437,6 @@
         </form>
       </sc-context-cell>
 
-      <sc-context-cell
-        scContext="notice"
-        scContainer="ui-notice [uiNoticeActions]"
-        scStage="fill"
-      >
-        <ui-notice uiLabel="Услуги">
-          <p>Още няма услуги.</p>
-          <sc-context-sample uiNoticeActions [scElement]="element()" />
-        </ui-notice>
-      </sc-context-cell>
-
       <sc-context-cell scContext="menu" scContainer="ui-menu">
         <ui-menu
           uiRole="dialog"
@@ -680,7 +656,11 @@
           uiSrc="/work/fade-styling.jpg"
         >
           <span uiOverlayTrailing uiBadge scContextProbe="badge">Ново</span>
-          <ui-section-header uiCaption scContextProbe="heading">
+          <ui-section-header
+            uiCaption
+            class="contexts__caption-heading"
+            scContextProbe="heading"
+          >
             <h3 uiTitle>Фейд</h3>
           </ui-section-header>
         </ui-media-card>

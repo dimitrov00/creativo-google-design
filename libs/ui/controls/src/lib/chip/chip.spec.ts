@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { UiIcon } from '@creativo/ui/icons';
 import { UiChip } from './chip';
 
 @Component({
@@ -49,6 +50,30 @@ describe('UiChip', () => {
   });
 });
 
+@Component({
+  imports: [UiChip, UiIcon],
+  template: `<button uiChip [uiSelected]="true" uiTint="accent">
+    Фейд
+    <ui-icon uiName="sheet.close" aria-hidden="true" />
+    <ui-icon uiLeading uiName="search.recent" aria-hidden="true" />
+  </button>`,
+})
+class LeadingHost {}
+
+describe('UiChip · the leading slot', () => {
+  it('leads with the glyph marked uiLeading, wherever it is written', () => {
+    const fixture = TestBed.createComponent(LeadingHost);
+    fixture.detectChanges();
+    const chip: HTMLElement = fixture.nativeElement.querySelector('button');
+    const glyphs = [...chip.querySelectorAll(':scope > ui-icon')];
+    expect(glyphs.map((glyph) => glyph.hasAttribute('uileading'))).toEqual([
+      true,
+      false,
+    ]);
+    expect(chip.firstElementChild?.hasAttribute('uileading')).toBe(true);
+  });
+});
+
 /*
  * THE FACES, READ FROM THE STYLESHEET (jsdom resolves no `color-mix`).
  * The accent law (2026-09-29): a tinted selection is the accent's WASH
@@ -71,6 +96,10 @@ describe('chip.css', () => {
 
   const TINTED = ".ui-chip[data-tint='accent'][data-selected]";
 
+  it('sizes its own glyphs by its own font, so a slot that sizes the glyphs around it never reaches them', () => {
+    expect(rule('.ui-chip')).toContain('--ui-icon-size: 1em;');
+  });
+
   it('selects a tinted chip with the accent’s wash and the primary ink', () => {
     const selected = rule(TINTED);
     expect(selected).toContain(
@@ -82,25 +111,70 @@ describe('chip.css', () => {
     expect(css).not.toMatch(/background: var\(--sys-color-accent\)/);
   });
 
-  it('draws the tinted chip’s leading glyph in the main accent', () => {
-    expect(rule(`${TINTED} > .ui-icon:first-child`)).toBe(
-      'color: var(--sys-color-accent);',
-    );
+  it('draws the tinted chip’s leading glyph in the main accent, through the icon’s own ink knob', () => {
+    const LEAD = `${TINTED} > [uileading]`;
+    expect(rule(LEAD)).toBe('--ui-icon-ink: var(--sys-color-accent);');
+    // The glyph is named by the slot, never by the icon's class.
+    expect(css).not.toContain('.ui-icon');
     const chip = document.createElement('button');
     chip.className = 'ui-chip';
     chip.dataset['tint'] = 'accent';
     chip.dataset['selected'] = '';
     const lead = chip.appendChild(document.createElement('ui-icon'));
     lead.className = 'ui-icon';
+    lead.setAttribute('uileading', '');
     chip.append('Фейд');
     const remove = chip.appendChild(document.createElement('ui-icon'));
     remove.className = 'ui-icon';
-    expect(lead.matches(`${TINTED} > .ui-icon:first-child`)).toBe(true);
+    expect(lead.matches(LEAD)).toBe(true);
     // A trailing ✕ rides the label's ink.
-    expect(remove.matches(`${TINTED} > .ui-icon:first-child`)).toBe(false);
+    expect(remove.matches(LEAD)).toBe(false);
     // At rest the glyph is ink: the tint is the selection's.
     delete chip.dataset['selected'];
-    expect(lead.matches(`${TINTED} > .ui-icon:first-child`)).toBe(false);
+    expect(lead.matches(LEAD)).toBe(false);
+  });
+
+  /*
+   * THE KNOBS — a caller's own toggle look, set on its container: each
+   * read with the look it replaces as its fallback, so a chip whose caller
+   * sets none draws as before. The sheet never sets one.
+   */
+  it('reads the off knobs over the control fill, the foreground and no edge', () => {
+    const base = rule('.ui-chip');
+    expect(base).toContain(
+      'background: var(--ui-chip-fill, var(--sys-color-fill));',
+    );
+    expect(base).toContain(
+      'color: var(--ui-chip-ink, var(--sys-color-foreground));',
+    );
+    expect(base).toContain(
+      'box-shadow: inset 0 0 0 1px var(--ui-chip-edge, transparent);',
+    );
+    expect(base).toMatch(/transition: [^;]*box-shadow /);
+  });
+
+  it('reads the on knobs over the primary fill and its ink, and drops the edge', () => {
+    const selected = rule('.ui-chip[data-selected]');
+    expect(selected).toContain(
+      '--ui-avatar-group-ring: var(--ui-chip-selected-fill, var(--sys-color-primary));',
+    );
+    expect(selected).toContain(
+      'background: var(--ui-chip-selected-fill, var(--sys-color-primary));',
+    );
+    expect(selected).toContain(
+      'color: var(--ui-chip-selected-ink, var(--sys-color-on-primary));',
+    );
+    expect(selected).toContain('box-shadow: none;');
+  });
+
+  it('never sets a knob of its own', () => {
+    expect(css).not.toMatch(/--ui-chip-[\w-]+:/);
+  });
+
+  it('frosts in floating chrome from the bar’s backdrop, at zero specificity', () => {
+    expect(rule(':where(.ui-chip)')).toBe(
+      '-webkit-backdrop-filter: var(--ui-control-backdrop, none); backdrop-filter: var(--ui-control-backdrop, none);',
+    );
   });
 
   /*
@@ -110,8 +184,11 @@ describe('chip.css', () => {
    */
   const LIVE = ":not(:disabled, [aria-disabled='true'], [data-disabled])";
   const FACES: readonly (readonly [string, string])[] = [
-    ['.ui-chip', 'var(--sys-color-fill)'],
-    ['.ui-chip[data-selected]', 'var(--sys-color-primary)'],
+    ['.ui-chip', 'var(--ui-chip-fill, var(--sys-color-fill))'],
+    [
+      '.ui-chip[data-selected]',
+      'var(--ui-chip-selected-fill, var(--sys-color-primary))',
+    ],
     [
       TINTED,
       'color-mix(in srgb, var(--sys-color-accent) var(--sys-alpha-segment-selected), transparent)',
@@ -197,8 +274,12 @@ describe('chip.css', () => {
 
   it('leaves the untinted selection on the primary fill', () => {
     const selected = rule('.ui-chip[data-selected]');
-    expect(selected).toContain('background: var(--sys-color-primary);');
-    expect(selected).toContain('color: var(--sys-color-on-primary);');
+    expect(selected).toContain(
+      'background: var(--ui-chip-selected-fill, var(--sys-color-primary));',
+    );
+    expect(selected).toContain(
+      'color: var(--ui-chip-selected-ink, var(--sys-color-on-primary));',
+    );
     // The tinted rule comes after it and wins on specificity.
     expect(css.indexOf(`${TINTED} {`)).toBeGreaterThan(
       css.indexOf('.ui-chip[data-selected] {'),

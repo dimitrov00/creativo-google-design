@@ -115,11 +115,11 @@
 
   <sc-demo scTitle="Words that stay on the track">
     <ng-container scAbout>
-      The sum's ruler: the ends named «0,00 €» and the bill. The first word
-      starts where the range starts and the last ends where it ends, so neither
-      hangs half a word past the track. A word that would overprint its
-      neighbour («1,00 €» beside «0,00 €») is dropped, and the value text still
-      says every value.
+      The sum's ruler: the ends named «0,00 €» and the bill. Each word centres
+      under its value, the end words under the thumb's centre at the range's
+      ends, and none hangs past the slider's edge. A word that would overprint
+      its neighbour («1,00 €» beside «0,00 €») is dropped, and the value text
+      still says every value.
     </ng-container>
     <ui-stack uiSpacing="tight" uiAlignment="stretch">
       <ui-slider

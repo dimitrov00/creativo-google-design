@@ -62,8 +62,8 @@
   /* Slot attributes are lowercased by the HTML parser (uiTitle → uititle)
      — selectors use the DOM form. Compact title: hidden until the body
      large title collapses under the bar (data-collapsed from the
-     component's sentinel observation, scroll-linked animation below, or
-     the owner's [data-visible] flip). The BAR owns the collapsed-title
+     component's sentinel observation or the owner's `uiCollapsed`, or the
+     scroll-linked animation below). The BAR owns the collapsed-title
      typography — HIG navigation-bar title (17pt semibold = the headline
      role), exactly like UINavigationBar; consumers project bare text. */
   .ui-sheet-header > [uititle] {
@@ -90,36 +90,40 @@
     pointer-events: none;
   }
 
-  .ui-sheet-header > [uititle][data-visible],
   .ui-sheet-header[data-collapsed] > [uititle] {
     opacity: 1;
     transform: translateY(0);
   }
 
+  /* ≙ `.navigationBarTitleDisplayMode(.inline)`, written by the owner
+     (`uiTitleDisplayMode="inline"`): the compact title shows from rest, for
+     a bar with no large title under it. The bar's ground still waits for
+     content to scroll under it. */
+  .ui-sheet-header[data-title-display-mode='inline'] > [uititle] {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
   /* The landed bar: surface fill + hairline (UINavigationBar edge) appear
-     only once the large title is under the bar. Triggered by the
-     component's own `data-collapsed` (sentinel observation / uiCollapsed
-     input) or by the legacy owner-driven title flip (`:has` covers owners
-     that only stamp [data-visible] on their title, e.g. locations'
-     IntersectionObserver fallback). */
-  .ui-sheet-header[data-collapsed],
-  .ui-sheet-header:has(> [uititle][data-visible]) {
+     only once the large title is under the bar — the component's own
+     `data-collapsed` (sentinel observation / uiCollapsed input). */
+  .ui-sheet-header[data-collapsed] {
     background-color: var(--sys-color-surface);
     border-block-end-color: var(--sys-color-separator);
   }
 
-  /* Inside the modal shell the solid chrome slab + its bottom fade OWN the
-     separation — the landed fill/hairline must never appear there (they'd
-     draw a divider against the fade; owner report 2026-07-27). Two things
-     must be silenced: the data-collapsed cascade flip above, AND the
-     scroll-driven `ui-sheet-header-chrome-in` animation below — animation
-     values outrank every normal author declaration, so without
-     `animation: none` the hairline repaints straight over this rule. The
-     TITLE's own reveal animation lives on the [uititle] child and is
-     deliberately untouched. */
-  .modal-sheet__chrome .ui-sheet-header,
-  .modal-sheet__chrome .ui-sheet-header[data-collapsed],
-  .modal-sheet__chrome .ui-sheet-header:has(> [uititle][data-visible]) {
+  /* ≙ `.toolbarBackgroundVisibility(.hidden, for: .navigationBar)`, written
+     by the owner (`uiBackgroundVisibility="hidden"`): the landed fill and
+     hairline never appear. The modal sheet writes it — its chrome's solid
+     slab and bottom fade own the separation, and a fill and hairline would
+     draw a divider against the fade (owner report 2026-07-27). Two things
+     are silenced: the data-collapsed flip above, AND the scroll-driven
+     `ui-sheet-header-chrome-in` animation below — animation values outrank
+     every normal author declaration, so without `animation: none` the
+     hairline repaints straight over this rule. The TITLE's own reveal
+     animation lives on the [uititle] child and is deliberately untouched. */
+  .ui-sheet-header[data-background-visibility='hidden'],
+  .ui-sheet-header[data-background-visibility='hidden'][data-collapsed] {
     background-color: transparent;
     border-block-end-color: transparent;
     animation: none;
@@ -173,28 +177,22 @@
      consumer's headline carries the `--ui-sheet-headline` view-timeline
      and the compact title + bar chrome fade in EXACTLY as the headline
      slides under the bar. The timeline scope must live on a common
-     ancestor of this header and the headline — for DS sheets that ancestor
-     is the ui-sheet surface, scoped here (via :has) so composition works
-     out of the box; non-ui-sheet owners declare
-     `timeline-scope: --ui-sheet-headline` on their own root. The
-     data-collapsed / [data-visible] flips above stay as the fallback for
-     browsers without scroll-driven animations (an unattached timeline
-     leaves these animations inert there). */
-  .ui-sheet__surface:has(.ui-sheet-header) {
-    timeline-scope: --ui-sheet-headline;
-  }
-
+     ancestor of this header and the headline, and that ancestor is the
+     OWNER's: whoever composes the two declares
+     `timeline-scope: --ui-sheet-headline` on its own element that holds
+     both (ui-modal-sheet on its scroller; a page on the element that holds
+     its header and large title). The data-collapsed flip above stays as
+     the fallback for browsers without scroll-driven animations (an
+     unattached timeline leaves these animations inert there). */
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
       /* A CROSS-FADE, NOT TWO FADES (2026-09-28). Aligning the ranges alone
          still showed two names at once — at exit 50% the compact title was
          half in while half the large title showed through the light top
          fade. iOS never does: the large title is gone before the inline one
-         appears. So the large title (and the headline's face, which must
-         not ghost behind the chips either) leaves over the first half of
-         the exit… */
-      [uisheetlargetitle],
-      .ui-sheet-headline[data-media] .ui-sheet-headline__media {
+         appears. So the large title leaves over the first half of the exit
+         (the headline's face leaves with it, in its own sheet)… */
+      [uisheetlargetitle] {
         animation: ui-sheet-headline-out linear both;
         animation-timeline: --ui-sheet-headline;
         animation-range: exit 0% exit 50%;
@@ -210,8 +208,8 @@
 
       /* The bar 'lands' — fill + hairline — across the whole exit
          (UINavigationBar behavior), the same span the modal shell's top
-         fade takes. Outside that shell only: inside it the fade owns the
-         separation and the bar's own chrome is off (above). */
+         fade takes. Not where the owner hid the bar's background: there
+         its own scroll edge effect owns the separation (above). */
       .ui-sheet-header {
         animation: ui-sheet-header-chrome-in linear both;
         animation-timeline: --ui-sheet-headline;
@@ -259,7 +257,7 @@
   }
 
   /* Matches UiSheetBehavior's default dragMedia — the grabber appears
-     where drag-to-dismiss lives. */
+     where drag-to-dismiss lives, unless the owner hid it (below). */
   @media (max-width: 760px) {
     .ui-sheet-header__grabber {
       display: block;
@@ -267,6 +265,43 @@
 
     .ui-sheet-header {
       cursor: grab;
+    }
+
+    /* ≙ `.toolbarVisibility(.hidden, for: .navigationBar)`, written by the
+       owner (`uiToolbarVisibility="hidden"`): the row goes, the grabber
+       (the presentation's) stays, with its drag. Tall enough to clear the
+       grabber and no taller: it is absolutely placed 5pt off the top edge
+       and is 5pt tall, so a bar that collapsed to 0 would land it on the
+       row beneath. */
+    .ui-sheet-header[data-toolbar-visibility='hidden'] {
+      min-block-size: calc(var(--sys-space-unit) * 4);
+      padding-block: 0;
+    }
+  }
+
+  /* THE HIDDEN BAR AT EVERY WIDTH. `.toolbarVisibility(.hidden, for:
+     .navigationBar)` takes the bar away whatever the size class, so its
+     slots are never drawn, and the band above is the grabber's alone:
+     where no grabber shows — wider than the drag media (a centred dialog
+     has no drag), on a page, or where the owner hid the drag indicator —
+     nothing of the bar is left, and the content starts at the top edge
+     (≙ a sheet with no navigation bar, whose content owns its own
+     margin). */
+  .ui-sheet-header[data-toolbar-visibility='hidden']
+    > :is([uileading], [uititle], [uitrailing]) {
+    display: none;
+  }
+
+  .ui-sheet-header[data-toolbar-visibility='hidden']:is(
+      [data-page],
+      [data-drag-indicator='hidden']
+    ) {
+    display: none;
+  }
+
+  @media (min-width: 761px) {
+    .ui-sheet-header[data-toolbar-visibility='hidden'] {
+      display: none;
     }
   }
 
@@ -283,24 +318,30 @@
      overhang — IDENTICAL ramp to the sheet chrome, ui-sheet-action-bar and
      ui-page-action-bar, keyed to the PAGE background, as
      ui-page-action-bar's is. Gated like the sheet's: hidden at rest, in
-     once the large title is under the bar. */
+     once the large title is under the bar. The scroll-linked cross-fade's
+     scope is the page's own: it declares `timeline-scope:
+     --ui-sheet-headline` on the element that holds the header and its
+     large title (sheet-header.ts). */
   .ui-sheet-header[data-page] {
     touch-action: auto;
     cursor: auto;
-    /* Its controls ride a bar the page scrolls under (modifiers.css,
-       «Floating chrome»): the header writes the thin backdrop on its host
+    /* Its controls ride a bar the page scrolls under (control-backdrop.ts,
+       `@creativo/ui/environment`): the header writes the thin backdrop on its host
        from the environment it provides (sheet-header.ts). */
   }
 
-  .ui-sheet-header[data-page] > .ui-sheet-header__grabber {
+  /* No grabber on a page, nor where the owner hid it: ≙
+     `.presentationDragIndicator(.hidden)` (`uiDragIndicator="hidden"`), a
+     full-screen cover, which cannot be dragged. */
+  .ui-sheet-header[data-page] > .ui-sheet-header__grabber,
+  .ui-sheet-header[data-drag-indicator='hidden'] > .ui-sheet-header__grabber {
     display: none;
   }
 
   /* The landed chrome is the fade, never the slab — the scroll-linked
      chrome animation included (an animation outranks the cascade). */
   .ui-sheet-header[data-page],
-  .ui-sheet-header[data-page][data-collapsed],
-  .ui-sheet-header[data-page]:has(> [uititle][data-visible]) {
+  .ui-sheet-header[data-page][data-collapsed] {
     background-color: transparent;
     border-block-end-color: transparent;
     animation: none;
@@ -336,14 +377,7 @@
       var(--sys-motion-ease-standard);
   }
 
-  .ui-sheet-header[data-page][data-collapsed]::before,
-  .ui-sheet-header[data-page]:has(> [uititle][data-visible])::before {
+  .ui-sheet-header[data-page][data-collapsed]::before {
     opacity: 1;
-  }
-
-  /* The scroll-linked cross-fade's scope on a page: the page the header
-     heads — the common ancestor of the bar and its large title. */
-  :has(> .ui-sheet-header[data-page]) {
-    timeline-scope: --ui-sheet-headline;
   }
 }

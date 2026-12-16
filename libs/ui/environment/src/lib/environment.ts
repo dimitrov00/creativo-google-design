@@ -24,7 +24,13 @@ import {
  *
  * This library imports nothing from `libs/ui`, so every other library can
  * stand on it. It owns the vocabulary the environment carries (the control
- * sizes, button styles and tints, label styles) for that reason.
+ * sizes, button styles and tints, label styles, image scales and symbol
+ * variants) for that reason.
+ *
+ * Every value here mirrors a SwiftUI environment value, and only where
+ * SwiftUI itself changes a view by its place does a context change a look;
+ * elsewhere a look is an element's own input or a modifier a caller writes
+ * (owner rule, 2026-12-16).
  */
 
 /** ≙ SwiftUI `.controlSize(_:)` — small(36) · regular(44) · large(52): the
@@ -105,6 +111,22 @@ export type UiBadgeProminence = 'decreased' | 'standard' | 'increased';
 export type UiHeaderProminence = 'standard' | 'increased';
 
 /**
+ * ≙ SwiftUI `Image.Scale` (`.imageScale(_:)`): the step a glyph takes on the
+ * house's fixed ladder (small 16 · medium 20 · large 24 px). SwiftUI scales
+ * an image relative to its font; the house snaps to three absolute steps
+ * instead (owner ruling, `icon.ts`), so a scale written on a container gives
+ * every glyph inside the same box whatever text it stands beside.
+ */
+export type UiImageScale = 'small' | 'medium' | 'large';
+
+/**
+ * ≙ SwiftUI `SymbolVariants` (`.symbolVariant(_:)`): `fill` draws an intent's
+ * filled sibling, `<intent>.fill`, where the vocabulary has one (SF Symbols'
+ * `house` / `house.fill`); `none` draws the intent itself.
+ */
+export type UiSymbolVariant = 'none' | 'fill';
+
+/**
  * Where an element stands. Only design-system containers set it; a page or a
  * sheet's scrolling body is `content`, the default.
  */
@@ -127,8 +149,6 @@ export type UiContext =
   | 'listRow'
   /** `form[uiForm]`: rows that hold fields. */
   | 'form'
-  /** `ui-notice`'s action. */
-  | 'notice'
   /** `ui-menu`, the surface of `ui-choice-menu` and `ui-date-pill`. */
   | 'menu'
   /** `ui-alert`. */
@@ -139,8 +159,13 @@ export type UiContext =
 /** What is behind the element (≙ `backgroundStyle`, Liquid Glass adapting to
  *  what is under it). `surfaceSecondary` is the grey a muted card and a list
  *  group's segments paint (≙ `secondarySystemGroupedBackground`): a page's
- *  surface one step down, where a graphic cut for white loses contrast. */
-export type UiBackdrop = 'surface' | 'surfaceSecondary' | 'material' | 'media';
+ *  surface one step down, where a graphic cut for white loses contrast.
+ *  `surfaceElevated` is the elevated surface an elevated card paints,
+ *  lighter than the surface in dark (≙ the system background resolved at
+ *  `UIUserInterfaceLevel.elevated`): a cut-out painted in the ground takes
+ *  that colour there. */
+export type UiBackdrop =
+  'surface' | 'surfaceSecondary' | 'surfaceElevated' | 'material' | 'media';
 
 export type UiEnvironment = {
   readonly context: UiContext;
@@ -152,14 +177,21 @@ export type UiEnvironment = {
    *  sheet's body sets `standard`; a landing leaves it unset. */
   readonly headerProminence?: UiHeaderProminence;
   /** The styles a caller set for the subtree (≙ `.controlSize`,
-   *  `.buttonStyle`, `.labelStyle`, `.tint`, `.badgeProminence` on a
-   *  container): undefined is not set. A menu, an alert and the tab bar
-   *  reset them (`UI_CONTEXT_RESETS_STYLES`). */
+   *  `.buttonStyle`, `.labelStyle`, `.tint`, `.badgeProminence`,
+   *  `.imageScale`, `.symbolVariant` on a container): undefined is not set.
+   *  A menu, an alert and the tab bar reset them
+   *  (`UI_CONTEXT_RESETS_STYLES`). */
   readonly controlSize?: UiControlSize;
   readonly buttonStyle?: UiDrawnButtonStyle;
   readonly labelStyle?: UiDrawnLabelStyle;
   readonly tint?: UiButtonTint;
   readonly badgeProminence?: UiBadgeProminence;
+  /** ≙ `\.imageScale`: the ladder step every glyph inside takes unless it
+   *  names its own. */
+  readonly imageScale?: UiImageScale;
+  /** ≙ `\.symbolVariants`: the cut every glyph inside draws unless it names
+   *  its own. */
+  readonly symbolVariant?: UiSymbolVariant;
 };
 
 /** A container that provides an environment: its class holds the one it
@@ -183,9 +215,11 @@ export const UI_DEFAULT_ENVIRONMENT: UiEnvironment = {
 
 /**
  * Whether a context clears the styles a caller set above it (`controlSize`,
- * `buttonStyle`, `labelStyle`, `tint`, `badgeProminence`): SwiftUI's menus,
- * alerts and tab bars draw what is in them their own way. A modifier inside
- * one still sets them.
+ * `buttonStyle`, `labelStyle`, `tint`, `badgeProminence`, `imageScale`,
+ * `symbolVariant`): SwiftUI's menus, alerts and tab bars draw what is in
+ * them their own way (a menu and an alert draw their items' images
+ * themselves, and the tab bar applies its own fill). A modifier inside one
+ * still sets them.
  * Total over `UiContext`, so a new context does not compile until it decides.
  */
 export const UI_CONTEXT_RESETS_STYLES = {
@@ -198,7 +232,6 @@ export const UI_CONTEXT_RESETS_STYLES = {
   list: false,
   listRow: false,
   form: false,
-  notice: false,
   menu: true,
   alert: true,
   tabBar: true,
@@ -233,6 +266,9 @@ export function mergeUiEnvironment(
     tint: values.tint ?? (reset ? undefined : base.tint),
     badgeProminence:
       values.badgeProminence ?? (reset ? undefined : base.badgeProminence),
+    imageScale: values.imageScale ?? (reset ? undefined : base.imageScale),
+    symbolVariant:
+      values.symbolVariant ?? (reset ? undefined : base.symbolVariant),
   };
 }
 

@@ -99,6 +99,7 @@ const DRAG_THRESHOLD = 8;
  *   bottom sheet, panel
  * @uiNotThis A sheet that interrupts and needs an answer before the person
  *   continues is the modal `ui-modal-sheet`.
+ * @uiCssVar --ui-detent-sheet-bottom-inset The room the content reserves at its end for something floating over the sheet (an action bar pinned to the pane's bottom edge), so the last row scrolls clear of it (≙ `.contentMargins(.bottom, …)`). Inherited: set it on the pane that holds the sheet.
  */
 @Component({
   selector: 'ui-detent-sheet',

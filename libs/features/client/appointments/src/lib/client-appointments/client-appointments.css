@@ -43,7 +43,7 @@
   padding-block: 0;
 }
 
-:host([data-view='calendar']) ui-calendar-scroller {
+.appointments__calendar {
   flex: 1;
   min-block-size: 0;
   /* THE BAR'S CLEARANCE, stated once on the scroll box it overlays: every
@@ -55,35 +55,12 @@
 }
 
 /*
- * ── The calendar's bar is SOLID on its own strip ───────────────────────
- *
- * The scrim bar is the LIST view's: a ramp the large title dissolves into
- * on its way under the controls, with whatever is beneath still showing
- * through — right over a title, wrong over a grid of dates. In this view
- * the bar is two rows and a month runs under both, so the previous month's
- * last row stood INSIDE the ‹ chip and the view switch, greyed by the
- * ramp's near-opaque top (review r4: «28 29 30» behind the controls at
- * rest, on every width and in both themes). A row of figures under the
- * controls is noise, however faint; a bar with a weekday key is a header
- * (iOS Calendar's month view, the staff schedule's week strip), and a
- * header is solid.
- *
- * So the bar's own box takes the page's ground, and the toolbar's ramp —
- * the SAME smootherstep every bar in the app dissolves by, untouched — is
- * hung off the bar's bottom edge over the toolbar's own 3 rem overhang:
- * a month scrolling up fades out under the key instead of being cut at it,
- * and nothing shows through the controls. Two geometry properties on the
- * DS's pseudo-element, no restated gradient.
+ * The calendar's bar is SOLID on its own strip: a bar with a weekday key is a
+ * header, and a header is solid (the toolbar's `pinnedHeader` background,
+ * bound in the template). A month runs under both of its rows, so over the
+ * list view's scrim the previous month's last row stood INSIDE the ‹ chip
+ * and the view switch (review r4: «28 29 30» behind the controls).
  */
-:host([data-view='calendar']) ui-toolbar {
-  background: var(--sys-color-background);
-}
-
-:host([data-view='calendar']) ui-toolbar::before {
-  inset-block-start: 100%;
-  block-size: 3rem;
-}
-
 :host([data-view='calendar']) .appointments__head,
 :host([data-view='calendar']) .appointments__status {
   padding-block-start: calc(
@@ -148,58 +125,14 @@
 /*
  * ── A day with a visit ─────────────────────────────────────────────────
  * The date over the face: a month is scanned for WHO, and a dot only says
- * that something is there.
+ * that something is there. The month is the grid's `tall` day layout (the
+ * date on top, room for a face beneath it, on every cell). The face is 24
+ * under a 44 date in a 72 cell, through the avatar's documented fit knob
+ * (≙ `.frame(width: 24, height: 24)` on that one image); the monogram keeps
+ * the small rung's type.
  */
-/*
- * ── A month that carries faces ─────────────────────────────────────────
- *
- * The DS's `large` month sizes its badges as 100% OF A SQUARE CELL, which is
- * right for a picker: the tap target and the selected disc are the same
- * shape. This month is not a picker — a day here can carry a face under its
- * date, and a square cell has nowhere to put one, so the two ended up on top
- * of each other and the date had to shrink to survive.
- *
- * So this grid publishes an EXPLICIT badge size and lets the cells size to
- * their content instead. A date is then the same size on every day, whether
- * or not something happened on it, and a day with a visit is simply taller —
- * which is what makes its row taller, exactly as the reference does.
- */
-.appointments .ui-calendar-grid[data-size='large'] {
-  --ui-date-badge-size: var(--control-size-regular);
-}
-
-/*
- * EVERY cell is the same box — a tall one, the date at the top and room for
- * a face beneath it whether or not this particular day has one.
- *
- * The first attempt let only the days WITH a visit grow, which is what a
- * square grid does when one item outgrows it: that row got taller than its
- * neighbours and the month lost its rhythm. A calendar's grid is a grid;
- * the content varies, the cells do not.
- */
-.appointments .ui-calendar-grid[data-size='large'] > [uiday] {
-  aspect-ratio: auto;
-  block-size: 4.5rem;
-  flex-direction: column;
-  justify-content: flex-start;
-  gap: 0.125rem;
-}
-
 .visit-day {
-  /* The ink covers the whole cell, date and face together — they are one
-     tap target and they should look like one. */
-  padding: 0;
-}
-
-/*
- * Sized by its box, not by the `small` control token: the DS avatar takes
- * its dimensions from `data-control-size`, so a consumer that needs a
- * different one overrides the box and lets the media fill it.
- */
-.visit-day__face.ui-avatar {
-  inline-size: 1.5rem;
-  block-size: 1.5rem;
-  min-inline-size: 0;
+  --ui-avatar-fit: calc(var(--sys-space-unit) * 6);
 }
 
 /* The sheet's own gutter and bar clearance, as every other sheet takes them. */
@@ -219,44 +152,31 @@
  * to «В календар…» — while nothing comes nearer the edge than the discs
  * already stand. Measured in the capture (scratchpad/v2/shots/C1).
  */
-.visit-sheet__body > .ui-quick-actions {
+.visit-sheet__verbs {
   margin-inline: calc(-1 * var(--sys-space-compact));
-}
-
-/*
- * A status badge HUGS its word. Left to the stack it sits in it stretches to
- * the sheet's full width, which reads as a filled banner — a much louder
- * claim than "this one was a no-show".
- */
-.visit-sheet__body [uiBadge] {
-  align-self: flex-start;
 }
 
 /*
  * The additive action carries the shop's ink.
  *
- * NOT `borderedProminent`: that style is this app's white pill, reserved for
- * a screen's ONE primary action (the confirm at the end of a flow). A
- * nav-bar glyph that borrows it competes with the content for the eye — HIG
- * asks for the accent here, which is also what makes the "+" read as the
- * same promise as every other accent control in the app.
+ * The top bar draws its primary action filled (`borderedProminent`), which
+ * is this app's white pill, reserved for a flow's ONE confirm. A nav-bar
+ * glyph that borrows it competes with the content for the eye — HIG asks
+ * for the accent here, which is also what makes the "+" read as the same
+ * promise as every other accent control in the app. The caller's `.tint`
+ * on this one item: the filled style's fill and ink knobs, which its hover
+ * and press mix too. A plus on the solid disc, a mark.
  */
-.appointments__add.ui-button {
-  background: var(--sys-color-accent);
-  border-color: transparent;
-  color: var(--sys-color-on-accent);
-}
-
-.appointments__add.ui-button:hover:not(:disabled),
-.appointments__add.ui-button:active:not(:disabled) {
-  background: color-mix(in srgb, var(--sys-color-accent) 88%, black);
+.appointments__add {
+  --ui-button-prominent-fill: var(--sys-color-accent);
+  --ui-button-prominent-ink: var(--sys-color-on-accent);
 }
 
 /* A month scrolled to by name lands the same air under the key that the
    list's section headings take under their bar. The bar itself is the
    scroller's clearance (`scroll-padding`, above), never restated here: the
    two lengths add. */
-.appointments [uiCalendarMonth] {
+.appointments__calendar-month {
   scroll-margin-block-start: var(--sys-space-comfortable);
 }
 
@@ -269,20 +189,6 @@
   position: relative;
 }
 
-/* A note and an address wrap; the DS row label is one ellipsizing line by
-   default, which is right for a label and wrong for a sentence. */
-.visit-sheet__wrap,
-.visit-sheet__wrap > span {
-  white-space: normal;
-}
-
-/* ── A client's Visits tab ───────────────────────────────────────────
-   A tab's page has no back (`backPath`). Hidden rather than removed, so the
-   list and calendar switch stays centred. */
-.appointments__back--tab {
-  visibility: hidden;
-}
-
 /* On a phone the tab bar floats over the page, for clients and staff. */
 @media (max-width: 760px) {
   .appointments {
@@ -292,9 +198,12 @@
   }
 
   /* The calendar fills the screen, so its last month and its "today"
-     button stay above the floating bar. */
-  :host([data-view='calendar']) ui-calendar-scroller {
-    padding-block-end: var(--cr-tab-bar-inset, 0px);
+     button stay above the floating bar: the room after the last month (the
+     scroller's floor, `spacious` by default) grows by the bar's inset. */
+  .appointments__calendar {
+    --ui-calendar-scroller-floor: calc(
+      var(--sys-space-spacious) + var(--cr-tab-bar-inset, 0px)
+    );
   }
 
   .appointments__anchor {

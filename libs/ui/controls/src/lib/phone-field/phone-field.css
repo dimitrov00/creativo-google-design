@@ -271,24 +271,6 @@
        5.1 px concentric pair). Do not inset them. */
   }
 
-  /* Pinned search as THICK GLASS (owner ruling): inside the modal sheet's
-     transparent accessory the pill carries the DS material recipe itself —
-     rows scrolling beneath blur through it, iOS-search-in-bar style. The
-     border drops (the material edge IS the affordance); focus keeps the
-     shared glow. */
-  .modal-sheet__accessory .ui-phone-field__search {
-    /* Regular-tier glass on the SYSTEM material fill (owner ruling:
-       lighter than thick, white/system background). The field keeps its
-       standard border so the pill reads at rest on the identical surface;
-       rows blur through it while scrolling. */
-    --ui-material-blur: var(--sys-material-regular-blur);
-    background-color: var(--sys-material-fill);
-    -webkit-backdrop-filter: blur(var(--ui-material-blur))
-      saturate(var(--sys-material-saturation));
-    backdrop-filter: blur(var(--ui-material-blur))
-      saturate(var(--sys-material-saturation));
-  }
-
   /* ── Country picker (ui-modal-sheet body) ───────────────────────────
      Lives inside the modal sheet's full-bleed scroller — the body pads
      itself with the shell's fluid gutter (`--modal-sheet-safe`), the
@@ -304,13 +286,6 @@
     padding-block-start: var(--sys-space-regular);
     padding-block-end: var(--sys-space-comfortable);
   }
-  /* A selected row keeps its siblings' segment radius (owner ruling): the
-     generic data-selected rule swaps to the regular rung, which reads as a
-     different shape next to the run's subtle-radius rows. */
-  .ui-phone-field__options .ui-list-group > .ui-list-row[data-selected] {
-    border-radius: var(--control-radius-subtle);
-    corner-shape: var(--sys-corner-shape);
-  }
   .ui-phone-field__options {
     flex: 1;
     min-block-size: 0;
@@ -320,12 +295,9 @@
   .ui-phone-field__popover .ui-phone-field__options {
     overflow-y: auto;
   }
-  /* Keyboard "focus" travels via aria-activedescendant — mark the active
-     option with the shared ring recipe (focus stays in the search box). */
-  .ui-phone-field__options .ui-list-row[data-active] {
-    outline: var(--sys-focus-ring-width) solid var(--sys-color-accent);
-    outline-offset: calc(var(--sys-focus-ring-width) * -1);
-  }
+  /* Keyboard "focus" travels via aria-activedescendant (focus stays in the
+     search box): the option says it is the active one (`uiActive`), and the
+     row draws its own ring. */
   .ui-phone-field__option-dial {
     display: inline-flex;
     align-items: center;

@@ -207,6 +207,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         inputs: ['uiCorner'],
         doc: '',
       },
+      {
+        name: 'data-over-state-layer',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
     ],
   },
   {
@@ -336,7 +342,11 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     slots: [
       {
         select: '',
-        doc: "The label: a short verb phrase, with a `ui-icon` before or after it when a glyph helps, or a `ui-label` whose glyph shows alone where the button stands in a bar. Left empty on a `close` or `confirm` button, the role's standard label: its glyph, and the app's word for it as the name.",
+        doc: 'The label: a short verb phrase, with a `ui-icon` before it when a glyph helps, or a `ui-label` whose glyph shows alone where the button stands in a bar. Left empty on a `close` or `confirm` button, the role\'s standard label: its glyph, and the app\'s word for it as the name. On a `span[uiButton]` in a `<label>`, the `<input type="file">` it opens comes first (the file picker).',
+      },
+      {
+        select: '[uiTrailing]',
+        doc: "An accessory glyph after the words (a disclosure ›, a pop-up ⌃⌄, an external link ↗); in a section header the button takes no trailing padding after it, so its ink ends on the column's edge (its bounds hug its ink, as an SF Symbol's do).",
       },
     ],
     cssVars: [
@@ -351,7 +361,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         cssVarAccess: 'SET',
         value:
           'var(--sys-space-regular) / var(--sys-space-compact) / var(--sys-space-comfortable)',
-        doc: "The room beside the label, in place of the size's own (compact, regular or comfortable).",
+        doc: "The room beside the label, in place of the size's own (compact, regular or comfortable). The `padding-inline` shorthand: one value, or the start and the end (a capsule leading with a face).",
       },
       {
         name: '--ui-button-radius',
@@ -371,6 +381,18 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         cssVarAccess: 'SET',
         value: 'var(--sys-font-weight-semibold)',
         doc: "The label's weight, in place of semibold.",
+      },
+      {
+        name: '--ui-button-prominent-fill',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-color-primary)',
+        doc: "The `borderedProminent` fill, in place of the primary; its hover and press mix it too. A caller's one-off, set on the button (≙ `.tint(_:)` on one item).",
+      },
+      {
+        name: '--ui-button-prominent-ink',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-color-on-primary)',
+        doc: 'The ink on that fill, in place of the on-primary: set it with the fill, to the ink made for it.',
       },
       {
         name: '--ui-button-ink',
@@ -815,7 +837,14 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
     ],
-    cssVars: [],
+    cssVars: [
+      {
+        name: '--ui-async-image-zoom',
+        cssVarAccess: 'SET',
+        value: 'none',
+        doc: "How far the picture is scaled inside its frame, in place of none, set on the ui-async-image itself (a gallery tile's hover zoom: the frame, its ring and its corners stay put). It does not inherit, so an image nested deeper never zooms with it.",
+      },
+    ],
     hostAttrs: [
       {
         name: 'data-state',
@@ -897,23 +926,55 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         default: 'null',
         required: false,
-        doc: 'A GLYPH in place of the monogram — for a disc that stands for something other than a person: "anyone", a team, an unassigned lane. It exists so that "a face-shaped mark where a face would go" is one recipe rather than a hand-rolled capsule per feature. Both the booking flow\'s "Anyone" and the staff scope picker\'s "All barbers" drew their own disc — same radius, same fill, same size ladder, two definitions — until this input made them the same control. The glyph rides the tier\'s own font (icons inherit font size), so it scales with the disc\'s size for free, and takes the avatar\'s ink, so `--ui-avatar-ink` tints it exactly as it tints a monogram. It is a PLACEHOLDER, like the monogram: a real `uiSrc` still wins.',
+        doc: 'A GLYPH in place of the monogram — for a disc that stands for something other than a person: "anyone", a team, an unassigned lane. It exists so that "a face-shaped mark where a face would go" is one recipe rather than a hand-rolled capsule per feature. Both the booking flow\'s "Anyone" and the staff scope picker\'s "All barbers" drew their own disc — same radius, same fill, same size ladder, two definitions — until this input made them the same control. The glyph is sized by the DISC, not by the tier\'s font: 55% of its diameter, said as `--ui-icon-size` on the avatar\'s fallback part (a caller\'s emblem picks a ladder step instead with `--ui-avatar-glyph-size`). It takes the avatar\'s ink, so `--ui-avatar-ink` tints it exactly as it tints a monogram. It is a PLACEHOLDER, like the monogram: a real `uiSrc` still wins.',
       },
     ],
     slots: [],
     cssVars: [
       {
+        name: '--ui-avatar-fill',
+        cssVarAccess: 'SET',
+        value:
+          'color-mix( in srgb, var(--ui-avatar-ink, currentColor) var(--sys-alpha-fill), transparent )',
+        doc: "The disc's fill in place of the film of its ink, for a disc that is a mark rather than a face: `var(--sys-color-accent)` behind a white glyph (`--ui-avatar-ink: var(--sys-color-on-accent)`). A photo still covers it.",
+      },
+      {
         name: '--ui-avatar-ink',
         cssVarAccess: 'SET',
         value: 'currentColor',
-        doc: '',
+        doc: 'The ink of the monogram, the glyph and the film behind them, in place of the surrounding ink (`currentColor`): the quiet rung is `var(--sys-color-secondary-label-on-fill)`.',
+      },
+      {
+        name: '--ui-avatar-ground',
+        cssVarAccess: 'SET',
+        value: 'transparent',
+        doc: "The opaque ground under the disc's film, for a face laid over another face or a line (a group, an orbit); unset, the film is see-through.",
+      },
+      {
+        name: '--ui-avatar-ring',
+        cssVarAccess: 'SET',
+        value: 'none',
+        doc: "The disc's ring, as a box-shadow: a ring of the ground that cuts the face out of what it overlaps; unset, none.",
       },
       {
         name: '--ui-avatar-fit',
         cssVarAccess: 'SET',
         value:
           'var(--control-size-small) / var(--control-size-regular) / var(--control-size-large)',
-        doc: '',
+        doc: "The disc's diameter at the control sizes (small, regular, large), in place of the size's own. Inherited: set on the control or label that holds the face inset, or by a picture that scales its faces with its own width; the monogram keeps its size's type and the display tiers ignore it.",
+      },
+      {
+        name: '--ui-avatar-display-fit',
+        cssVarAccess: 'SET',
+        value: 'var(--control-size-tile) / var(--control-size-extraLarge)',
+        doc: "The disc's diameter at the display tiers (tile, extraLarge), in place of the tier's own, for a picture that scales its faces with its own width (the orbit's centre); the monogram keeps its tier's type.",
+      },
+      {
+        name: '--ui-avatar-glyph-size',
+        cssVarAccess: 'SET',
+        value:
+          'calc(var(--ui-avatar-disc, var(--control-size-regular)) * 0.55)',
+        doc: "The glyph placeholder's size, in place of 55% of the disc: a caller's emblem sets a step of the icon ladder (`var(--ui-icon-large)`).",
       },
     ],
     hostAttrs: [
@@ -966,7 +1027,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         default: 'undefined',
         required: false,
-        doc: "The discs' tier. Unset, the size where it stands asks for, else `regular`; the faces inside take it.",
+        doc: "The discs' tier. Unset, the size where it stands asks for, else the size a lone face takes there; the faces inside take it.",
       },
       {
         name: 'uiOverflow',
@@ -986,16 +1047,23 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     ],
     cssVars: [
       {
-        name: '--ui-avatar-ink',
-        cssVarAccess: 'SET',
-        value: 'currentColor',
-        doc: '',
-      },
-      {
         name: '--ui-avatar-group-ring',
         cssVarAccess: 'SET',
         value: 'var(--sys-color-surface)',
-        doc: '',
+        doc: 'The ground the faces are laid on and cut out of each other by, in place of the surface: the fill of the card or chip the group stands on, white over media.',
+      },
+      {
+        name: '--ui-avatar-ink',
+        cssVarAccess: 'SET',
+        value: 'currentColor',
+        doc: "The ink the count's film is laid in, as a face's is (the avatar's knob), in place of the surrounding ink (`currentColor`).",
+      },
+      {
+        name: '--ui-avatar-fit',
+        cssVarAccess: 'SET',
+        value:
+          'var(--control-size-small) / var(--control-size-regular) / var(--control-size-large)',
+        doc: "The faces' diameter in place of their size's own (the avatar's knob): the inset fit a control holding the group gives its faces; the count takes the same diameter.",
       },
     ],
     hostAttrs: [
@@ -1051,6 +1119,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     slots: [],
     cssVars: [
       {
+        name: '--ui-avatar-orbit-ground',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-color-surface)',
+        doc: '',
+      },
+      {
         name: '--ui-avatar-orbit-size',
         cssVarAccess: 'SET',
         value: '18rem',
@@ -1060,12 +1134,6 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         name: '--ui-avatar-ink',
         cssVarAccess: 'SET',
         value: 'currentColor',
-        doc: '',
-      },
-      {
-        name: '--ui-avatar-orbit-ground',
-        cssVarAccess: 'SET',
-        value: 'var(--sys-color-surface)',
         doc: '',
       },
       {
@@ -1425,7 +1493,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         cssVarAccess: 'SET',
         value:
           'var(--sys-focus-ring-width) solid var(--sys-color-accent) / var(--sys-focus-ring-width) solid var(--sys-color-destructive)',
-        doc: '',
+        doc: "The field's focus ring, in place of the accent ring: an owner that draws the surface (a pill) sets it to none and rings itself.",
       },
     ],
     hostAttrs: [
@@ -1562,11 +1630,11 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       {
         name: 'uiControlSize',
         apiKind: 'INPUT',
-        valueType: 'UiControlSize',
+        valueType: 'UiControlSize | undefined',
         values: '',
-        default: "'regular'",
+        default: 'undefined',
         required: false,
-        doc: 'The shared 36/44/52 control ladder — match the tier of neighboring fields.',
+        doc: "The shared 36/44/52 control ladder (≙ `.controlSize(_:)`) — match the tier of neighboring fields. Unset, the size a container set for its controls (`[uiControlSize]` on an ancestor, as SwiftUI's `.controlSize` reaches every control below it), else `regular`.",
       },
       {
         name: 'value',
@@ -1701,8 +1769,8 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     hostAttrs: [
       {
         name: 'data-control-size',
-        values: 'UiControlSize',
-        inputs: ['uiControlSize'],
+        values: '',
+        inputs: [],
         doc: '',
       },
       {
@@ -2542,7 +2610,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         default: 'false',
         required: false,
-        doc: 'Strip the header bar to its grabber — no title, no close control. The bar is right for a sheet whose content needs naming. It is dead weight on one that names itself in its first row: two stacked rows of chrome before any content, where the second already says who and when. Consumers that set this MUST carry their own dismiss affordance in `[sheet-accessory]` — the grabber, the scrim and Escape all still dismiss, but a visible control is not optional (HIG: a sheet always offers a way out that does not require a gesture). The header ELEMENT stays: it owns the grabber and the drag-to-dismiss pointer handlers, and removing it would take both.',
+        doc: 'Strip the header bar to its grabber — no title, no close control; where the sheet has no grabber (wider than a phone, or full screen), no bar. The bar is right for a sheet whose content needs naming. It is dead weight on one that names itself in its first row: two stacked rows of chrome before any content, where the second already says who and when. Consumers that set this MUST carry their own dismiss affordance in `[sheet-accessory]` — the grabber, the scrim and Escape all still dismiss, but a visible control is not optional (HIG: a sheet always offers a way out that does not require a gesture). The header ELEMENT stays: it owns the grabber and the drag-to-dismiss pointer handlers, and removing it would take both.',
       },
       {
         name: 'closeControl',
@@ -2565,11 +2633,11 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       {
         name: 'uiPresentationSizing',
         apiKind: 'INPUT',
-        valueType: 'UiSheetPresentationSizing',
+        valueType: "Exclude<UiSheetPresentationSizing, 'fitted'>",
         values: '',
         default: "'page'",
         required: false,
-        doc: "How wide the surface may grow on regular widths (≙ `.presentationSizing`). `page` is the set-piece default this shell was promoted for — galleries and location detail trade the drawer measure for the wide container. A FORM ladder wants `automatic`: its rows were designed at a phone's width, and at `page` a 1280px viewport put a label at the far left and its value 1,600px away (staff visit sheet, reviewed 2026-09-08).",
+        doc: 'How wide the surface may grow on regular widths (≙ `.presentationSizing`). `page` is the set-piece default this shell was promoted for — galleries and location detail trade the drawer measure for the wide container. A FORM ladder wants `automatic`: its rows were designed at a phone\'s width, and at `page` a 1280px viewport put a label at the far left and its value 1,600px away (staff visit sheet, reviewed 2026-09-08). Not `fitted`: this shell\'s scroller is a full-bleed, height-capped box, not content a surface could hug. A lightbox that hugs its picture is a bare `ui-sheet` with `uiPresentationSizing="fitted"`.',
       },
       {
         name: 'fullScreen',
@@ -2660,9 +2728,9 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
       {
-        name: 'data-fitted',
-        values: '',
-        inputs: ['fitted'],
+        name: 'data-presentation-sizing',
+        values: "Exclude<UiSheetPresentationSizing, 'fitted'>",
+        inputs: ['uiPresentationSizing'],
         doc: '',
       },
     ],
@@ -3050,11 +3118,11 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       {
         name: 'uiControlSize',
         apiKind: 'INPUT',
-        valueType: 'UiControlSize',
+        valueType: 'UiControlSize | undefined',
         values: '',
-        default: "'regular'",
+        default: 'undefined',
         required: false,
-        doc: '',
+        doc: "`.controlSize(_:)` — the 36 / 44 / 52 rung. Unset, the size a container set for its controls (`[uiControlSize]` on an ancestor, as SwiftUI's `.controlSize` reaches every control below it), else `regular`.",
       },
       {
         name: 'disabled',
@@ -3134,8 +3202,8 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     hostAttrs: [
       {
         name: 'data-control-size',
-        values: 'UiControlSize',
-        inputs: ['uiControlSize'],
+        values: '',
+        inputs: [],
         doc: '',
       },
       {
@@ -3852,6 +3920,15 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
       {
+        name: 'uiTint',
+        apiKind: 'INPUT',
+        valueType: 'UiButtonTint | undefined',
+        values: '',
+        default: 'undefined',
+        required: false,
+        doc: "≙ `.tint(_:)` on this slider: the lit track's tint. Unset, a tint a caller set on an ancestor (`[uiTint]`), else the accent.",
+      },
+      {
         name: 'uiValueChange',
         apiKind: 'OUTPUT',
         valueType: 'number',
@@ -3862,8 +3939,21 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       },
     ],
     slots: [],
-    cssVars: [],
+    cssVars: [
+      {
+        name: '--ui-slider-tint',
+        cssVarAccess: 'SET',
+        value: 'var(--ui-slider-tone)',
+        doc: "The ink of the lit track and ticks, in place of the tint's (the accent, or the foreground ink when `neutral`): a one-off colour, set on the caller's own class.",
+      },
+    ],
     hostAttrs: [
+      {
+        name: 'data-tint',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
       {
         name: 'data-disabled',
         values: '',
@@ -4140,7 +4230,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         name: '--ui-field-ring',
         cssVarAccess: 'SET',
         value: 'var(--sys-focus-ring-width) solid var(--sys-color-accent)',
-        doc: '',
+        doc: "The field's focus ring, in place of the accent ring: an owner that draws the surface (a pill) sets it to none and rings itself.",
       },
     ],
     hostAttrs: [
@@ -4305,13 +4395,13 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         name: '--ui-unit-field-unit-ink',
         cssVarAccess: 'SET',
         value: 'var(--sys-color-secondary-label-on-fill)',
-        doc: '',
+        doc: "The unit's (and the placeholder's) ink, in place of the secondary on-fill rung: a pill that reads the figure and its unit as one sets currentColor.",
       },
       {
         name: '--ui-field-ring',
         cssVarAccess: 'SET',
         value: 'var(--sys-focus-ring-width) solid var(--sys-color-accent)',
-        doc: '',
+        doc: "The field's focus ring, in place of the accent ring: an owner that draws the surface (a pill) sets it to none and rings itself.",
       },
     ],
     hostAttrs: [
@@ -4464,11 +4554,46 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     ],
     slots: [
       {
+        select: '[uiLeading]',
+        doc: "The glyph the chip leads with (≙ a Label's icon), a `ui-icon` only: the accent when the chip is on in the accent tint. A face stays in the default slot.",
+      },
+      {
         select: '',
-        doc: '',
+        doc: "The words; a face (`ui-avatar`, `ui-avatar-group`) projected first; a trailing `ui-icon` (a removable token's ✕).",
       },
     ],
-    cssVars: [],
+    cssVars: [
+      {
+        name: '--ui-chip-fill',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-color-fill)',
+        doc: 'The fill while off, in place of the control fill: `transparent` for a hollow toggle.',
+      },
+      {
+        name: '--ui-chip-ink',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-color-foreground)',
+        doc: "The words' ink while off, in place of the foreground.",
+      },
+      {
+        name: '--ui-chip-edge',
+        cssVarAccess: 'SET',
+        value: 'transparent',
+        doc: 'A hairline round the chip while off, in place of none: `var(--sys-color-separator)` for a hollow toggle.',
+      },
+      {
+        name: '--ui-chip-selected-fill',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-color-primary)',
+        doc: "The fill while on in the neutral tint, in place of the primary fill: a chart legend's quiet toggle.",
+      },
+      {
+        name: '--ui-chip-selected-ink',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-color-on-primary)',
+        doc: 'The ink while on in the neutral tint, in place of on-primary.',
+      },
+    ],
     hostAttrs: [
       {
         name: 'data-ui-context',
@@ -4809,7 +4934,14 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       },
     ],
     slots: [],
-    cssVars: [],
+    cssVars: [
+      {
+        name: '--ui-text-field-edge',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-color-separator) / var(--sys-color-foreground)',
+        doc: "The frame's hairline at rest and under the pointer, in place of the separator (and the foreground on hover); focus and an invalid field keep their own: a control that draws its own frame around the field (the search field) sets it transparent.",
+      },
+    ],
     hostAttrs: [
       {
         name: 'data-ui-context',
@@ -5271,10 +5403,19 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         name: 'uiPresentationSizing',
         apiKind: 'INPUT',
         valueType: 'UiSheetPresentationSizing',
-        values: "'automatic' | 'page'",
+        values: "'automatic' | 'page' | 'fitted'",
         default: "'automatic'",
         required: false,
-        doc: '',
+        doc: "≙ SwiftUI `.presentationSizing(_:)`: `automatic` keeps the drawer measure, `page` the wide set-piece, `fitted` hugs the content — at regular width for the bottom card, which spans a compact screen as an iPhone sheet does. This sheet's alone: a sheet stacked inside keeps its own sizing.",
+      },
+      {
+        name: 'uiPresentationBackground',
+        apiKind: 'INPUT',
+        valueType: 'UiSheetPresentationBackground',
+        values: "'automatic' | 'clear'",
+        default: "'automatic'",
+        required: false,
+        doc: "≙ SwiftUI `.presentationBackground(.clear)`: `clear` draws no surface — no fill and no shadow — so the content is the card (a lightbox's photo). With nothing drawn it also gives up the surface's padding (the design system's own choice, not SwiftUI's): an invisible band round the content would only take taps that should dismiss. This sheet's alone: a sheet stacked inside draws its own surface.",
       },
       {
         name: 'uiFullScreen',
@@ -5317,14 +5458,26 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       },
       {
         name: 'data-presentation-sizing',
-        values: "'automatic' | 'page'",
+        values: "'automatic' | 'page' | 'fitted'",
         inputs: ['uiPresentationSizing'],
+        doc: '',
+      },
+      {
+        name: 'data-presentation-background',
+        values: "'clear'",
+        inputs: ['uiPresentationBackground'],
         doc: '',
       },
       {
         name: 'data-full-screen',
         values: '',
         inputs: ['uiFullScreen'],
+        doc: '',
+      },
+      {
+        name: 'data-dragging',
+        values: '',
+        inputs: [],
         doc: '',
       },
       {
@@ -5466,7 +5619,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         name: 'uiToolbarBackground',
         apiKind: 'INPUT',
         valueType: 'UiToolbarBackground',
-        values: "'automatic' | 'hidden' | 'scrim'",
+        values: "'automatic' | 'hidden' | 'scrim' | 'pinnedHeader'",
         default: "'automatic'",
         required: false,
         doc: '',
@@ -5500,7 +5653,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       },
       {
         name: 'data-toolbar-background',
-        values: "'automatic' | 'hidden' | 'scrim'",
+        values: "'automatic' | 'hidden' | 'scrim' | 'pinnedHeader'",
         inputs: ['uiToolbarBackground'],
         doc: '',
       },
@@ -5548,6 +5701,25 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: 'Scroll progress of the configured scroller (see {@link onScroll}).',
       },
     ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [],
+  },
+  {
+    name: 'uiToolbarPrincipal',
+    names: ['uiToolbarPrincipal'],
+    selector: '[uiToolbarPrincipal]',
+    library: 'layout',
+    importFrom: '@creativo/ui/layout',
+    className: 'UiToolbarPrincipal',
+    file: 'libs/ui/layout/src/lib/toolbar/toolbar.ts',
+    purpose:
+      'Centres one item, a title or a view switch, on the toolbar whatever the leading and trailing items weigh.',
+    swiftUI: '',
+    aliases: [],
+    notThis: '',
+    partOf: 'ui-toolbar',
+    api: [],
     slots: [],
     cssVars: [],
     hostAttrs: [],
@@ -5673,6 +5845,15 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
       {
+        name: 'uiDayLayout',
+        apiKind: 'INPUT',
+        valueType: 'UiCalendarDayLayout',
+        values: "'square' | 'tall'",
+        default: "'square'",
+        required: false,
+        doc: '`tall`: the days carry a mark under the date (a face, a dot).',
+      },
+      {
         name: 'uiEdge',
         apiKind: 'OUTPUT',
         valueType: 'UiCalendarGridEdge',
@@ -5694,6 +5875,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         name: 'data-size',
         values: "'regular' | 'large'",
         inputs: ['uiSize'],
+        doc: '',
+      },
+      {
+        name: 'data-day-layout',
+        values: "'tall'",
+        inputs: ['uiDayLayout'],
         doc: '',
       },
     ],
@@ -5735,19 +5922,19 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         name: '--ui-calendar-scroller-month-gap',
         cssVarAccess: 'SET',
         value: 'var(--sys-space-loose)',
-        doc: '',
+        doc: 'The gap between months, for cells larger than the default. Inherited; the loose step where unset.',
       },
       {
         name: '--ui-calendar-scroller-floor',
         cssVarAccess: 'SET',
         value: 'var(--sys-space-spacious)',
-        doc: '',
+        doc: 'The room after the last month, so its last week scrolls clear of a docked bar. Inherited; the spacious step where unset.',
       },
       {
         name: '--ui-calendar-scroller-ceiling',
         cssVarAccess: 'SET',
         value: '0px',
-        doc: '',
+        doc: "The height of the chrome floating over the box, added to each month's scroll margin so «jump to today» lands the month's label clear of it. Inherited; none where unset.",
       },
     ],
     hostAttrs: [],
@@ -6437,7 +6624,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         name: '--ui-detent-sheet-bottom-inset',
         cssVarAccess: 'SET',
         value: '0px',
-        doc: '',
+        doc: "The room the content reserves at its end for something floating over the sheet (an action bar pinned to the pane's bottom edge), so the last row scrolls clear of it (≙ `.contentMargins(.bottom, …)`). Inherited: set it on the pane that holds the sheet.",
       },
     ],
     hostAttrs: [
@@ -6814,6 +7001,24 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         required: false,
         doc: "≙ LabeledContent's VALUE in a Form: a long value gives way, the label never. For a VALUE ROW — a one-word label beside the long part («Приложени» · «Безплатно подстригване (17,50 €)») — where the default (the label ellipsizes, the trailing run never shrinks) cut the label to «Пр…». The trailing run shrinks to three fifths of the row; its words wrap at the trailing edge, two lines at most, then an ellipsis; a glyph in it (the disclosure, the chevron) never shrinks. Short values never reach the cap.",
       },
+      {
+        name: 'uiTrailingDrops',
+        apiKind: 'INPUT',
+        valueType: 'boolean',
+        values: '',
+        default: 'false',
+        required: false,
+        doc: "≙ `ViewThatFits(in: .horizontal) { HStack { label; Spacer(); value }; VStack(alignment: .trailing) { label; value } }` — for a VALUE ROW whose value is a control or a reading the row shows (a menu picker's value with its ⌃⌄, a sheet's value with its disclosure, a history line's by-line). The label keeps its words: it wraps, and never ends in an ellipsis. The value keeps its line: when the two cannot share one, the value drops under the label, a tight step below, still at the trailing edge. A row whose trailing is a fixed control (a switch, a stepper, a typed figure's pill) wraps its label beside the control instead (`uiLabelWraps`), as a Toggle's label wraps beside its switch. Not a place's look: a row gives way like this only where it says so.",
+      },
+      {
+        name: 'uiActive',
+        apiKind: 'INPUT',
+        valueType: 'boolean',
+        values: '',
+        default: 'false',
+        required: false,
+        doc: "The option a field's `aria-activedescendant` names: the keyboard is on it while the focus stays in the field (a country picker's search box). PAINT ONLY: the row draws the house focus ring inside its edge (`data-active`), the ring a focused row would draw; the field owns the `aria-activedescendant` that names it.",
+      },
     ],
     slots: [
       {
@@ -6847,6 +7052,18 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         cssVarAccess: 'SET',
         value: 'var(--sys-color-surface-secondary)',
         doc: "A segment's fill, in place of the segment grey: a context block sets the control fill for a glass segment in a menu.",
+      },
+      {
+        name: '--ui-list-row-press-start-radius',
+        cssVarAccess: 'SET',
+        value: 'var(--control-radius-prominent)',
+        doc: "A pressed segment's top corners, in place of the prominent rung the press morphs to.",
+      },
+      {
+        name: '--ui-list-row-press-end-radius',
+        cssVarAccess: 'SET',
+        value: 'var(--control-radius-prominent)',
+        doc: "A pressed segment's bottom corners, in place of the prominent rung the press morphs to: `0` on a row whose segment continues beneath it.",
       },
     ],
     hostAttrs: [
@@ -6928,6 +7145,18 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         inputs: ['uiTrailingWraps'],
         doc: '',
       },
+      {
+        name: 'data-trailing-drops',
+        values: '',
+        inputs: ['uiTrailingDrops'],
+        doc: '',
+      },
+      {
+        name: 'data-active',
+        values: '',
+        inputs: ['uiActive'],
+        doc: '',
+      },
     ],
   },
   {
@@ -6988,7 +7217,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       {
         name: '--ui-mark-scale-inset',
         cssVarAccess: 'SET',
-        value: '0',
+        value: '0px',
         doc: '',
       },
     ],
@@ -7176,6 +7405,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         value: 'calc( var(--sys-space-comfortable) + var(--sys-space-tight) )',
         doc: '',
       },
+      {
+        name: '--ui-medal-stack-ring',
+        cssVarAccess: 'SET',
+        value: 'var(--ui-medal-ground)',
+        doc: "The ground the rim chip and a stack are cut out of, inherited, in place of the surface the environment says is behind the medal: a headline's stage names its elevated surface.",
+      },
     ],
     hostAttrs: [
       {
@@ -7206,6 +7441,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         name: 'data-stacked',
         values: '',
         inputs: ['uiStacked'],
+        doc: '',
+      },
+      {
+        name: 'data-backdrop',
+        values: '',
+        inputs: [],
         doc: '',
       },
     ],
@@ -7320,7 +7561,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         name: '--ui-menu-min-width',
         cssVarAccess: 'SET',
         value: '12rem / 20rem',
-        doc: 'The width the surface is placed at, for content that states its own (a month grid), set on the `ui-menu` host.',
+        doc: "The width the surface is placed at, for content that states its own (a month grid). Inherited: set on the `ui-menu` host or on any element round it (a picker's, the caller's own).",
       },
     ],
     hostAttrs: [
@@ -7580,14 +7821,15 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
     ],
-    cssVars: [],
-    hostAttrs: [
+    cssVars: [
       {
-        name: 'data-ui-provides',
-        values: '',
-        inputs: [],
-        doc: '',
+        name: '--ui-notice-fill',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-color-surface-secondary)',
+        doc: "The neutral notice's fill, the ground its words are measured against, set by a caller on its own element. Inherited; the segment grey where unset. A tone's wash ignores it.",
       },
+    ],
+    hostAttrs: [
       {
         name: 'data-tone',
         values: "'neutral' | 'accent' | 'warning' | 'destructive'",
@@ -7636,13 +7878,31 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         name: '--ui-occasion-band-height',
         cssVarAccess: 'SET',
         value: '6rem',
-        doc: '',
+        doc: "The band's block size, in place of 6rem; a ticket places its tear by the same value.",
+      },
+      {
+        name: '--ui-occasion-band-foot-radius',
+        cssVarAccess: 'SET',
+        value: 'var(--control-radius-prominent)',
+        doc: "The band's bottom corners, in place of the prominent radius: a ticket squares them.",
       },
       {
         name: '--ui-occasion-band-surface',
         cssVarAccess: 'SET',
         value: 'var(--sys-color-accent)',
-        doc: '',
+        doc: "The band's fill, in place of the solid accent.",
+      },
+      {
+        name: '--ui-occasion-band-shadow',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-elevation-raised)',
+        doc: "The band's lift, in place of the raised elevation: a ticket takes it (its own shadow is the one shadow).",
+      },
+      {
+        name: '--ui-occasion-band-mask',
+        cssVarAccess: 'SET',
+        value: 'none',
+        doc: "A mask on the band's box, in place of none: a ticket cuts its notches into the band's foot.",
       },
     ],
     hostAttrs: [],
@@ -7697,7 +7957,14 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
     ],
-    cssVars: [],
+    cssVars: [
+      {
+        name: '--ui-action-bar-scrim',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-color-background)',
+        doc: "The colour the bar's fade rises from: the ground it floats over. Inherited; the page background where nothing sets it, a sheet's surface where the sheet says so.",
+      },
+    ],
     hostAttrs: [
       {
         name: 'data-ui-provides',
@@ -8319,7 +8586,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         default: 'false',
         required: false,
-        doc: "`standard` only: sticks under the sheet's bar (≙ a plain `List`'s pinned section header), on the sheet's surface.",
+        doc: "`standard` only: sticks under the sheet's bar (≙ a plain `List`'s pinned section header), on the sheet's surface. THE BOX IT STICKS IN CLIPS ITS OWN TOP EDGE. The heading lays a cover of the sheet's surface under its band, so what scrolled up under it does not show through; it is meant to hide only the heading's own section. The heading's parent (the section, the box it sticks inside) clips its top edge and lets the other three sides reach far out: `clip-path: inset(0 -100vmax -100vmax)`, in the caller's own sheet, on its own section. In flow, with the previous section's last row right above the head, the cover then lies wholly outside the clip and hides nothing; pinned, it shows exactly the section's part that scrolled above the band, while the rows' bleed and focus rings keep painting.",
       },
     ],
     slots: [
@@ -8333,7 +8600,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         name: '--ui-section-header-inset',
         cssVarAccess: 'SET',
         value: '0',
-        doc: '',
+        doc: "A `standard` label's inline inset, in place of none (flush with the group's outer edge): a heading over a group on another edge says so on its own element (≙ the `.listRowInsets` its Section header takes).",
       },
       {
         name: '--ui-sheet-inset',
@@ -8448,10 +8715,22 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: "The inline gutter the bar's controls sit on. A sheet sets it for its body and its bars alike; without one the bar keeps the comfortable space.",
       },
       {
+        name: '--ui-sheet-covered',
+        cssVarAccess: 'SET',
+        value: '0',
+        doc: "1 while a sheet stacked on the one the bar stands in is up, else 0: the bar sinks out of its way. The sheet's surface sets it.",
+      },
+      {
         name: '--ui-sheet-action-bar-surface',
         cssVarAccess: 'SET',
-        value: 'var(--sys-color-surface)',
+        value: 'var(--ui-action-bar-scrim, var(--sys-color-surface))',
         doc: "The colour the bar's fade dissolves into, for a bar on a surface other than the sheet's.",
+      },
+      {
+        name: '--ui-action-bar-scrim',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-color-surface)',
+        doc: "The ground the bar floats over, which its fade dissolves into: a sheet's surface publishes its own colour; without one the bar keeps the surface colour.",
       },
     ],
     hostAttrs: [
@@ -8517,6 +8796,42 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         required: false,
         doc: 'The header heads a page the document scrolls — declared, so the page chrome is there on the first frame rather than once detection ran.',
       },
+      {
+        name: 'uiTitleDisplayMode',
+        apiKind: 'INPUT',
+        valueType: 'UiSheetHeaderTitleDisplayMode',
+        values: "'automatic' | 'inline'",
+        default: "'automatic'",
+        required: false,
+        doc: '≙ `.navigationBarTitleDisplayMode(_:)`: `inline` shows the compact title from rest, for a bar with no large title under it; `automatic` lands it when the large title scrolls under the bar.',
+      },
+      {
+        name: 'uiBackgroundVisibility',
+        apiKind: 'INPUT',
+        valueType: 'UiSheetHeaderVisibility',
+        values: "'automatic' | 'hidden'",
+        default: "'automatic'",
+        required: false,
+        doc: "≙ `.toolbarBackgroundVisibility(_:for: .navigationBar)`: `hidden` never paints the landed fill and hairline, for an owner whose own scroll edge effect is the bar's ground.",
+      },
+      {
+        name: 'uiDragIndicator',
+        apiKind: 'INPUT',
+        valueType: 'UiSheetHeaderVisibility',
+        values: "'automatic' | 'hidden'",
+        default: "'automatic'",
+        required: false,
+        doc: '≙ `.presentationDragIndicator(_:)`: `hidden` takes the grabber away, for a presentation that cannot be dragged (a full-screen cover).',
+      },
+      {
+        name: 'uiToolbarVisibility',
+        apiKind: 'INPUT',
+        valueType: 'UiSheetHeaderVisibility',
+        values: "'automatic' | 'hidden'",
+        default: "'automatic'",
+        required: false,
+        doc: "≙ `.toolbarVisibility(_:for: .navigationBar)`: `hidden` takes the bar's row away at every width and draws none of its slots. It keeps the grabber, so in the drag media the bar is only as tall as the grabber's band; where no grabber shows, nothing of the bar is drawn.",
+      },
     ],
     slots: [
       {
@@ -8550,6 +8865,30 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         name: 'data-page',
         values: '',
         inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-title-display-mode',
+        values: "'inline'",
+        inputs: ['uiTitleDisplayMode'],
+        doc: '',
+      },
+      {
+        name: 'data-background-visibility',
+        values: "'hidden'",
+        inputs: ['uiBackgroundVisibility'],
+        doc: '',
+      },
+      {
+        name: 'data-drag-indicator',
+        values: "'hidden'",
+        inputs: ['uiDragIndicator'],
+        doc: '',
+      },
+      {
+        name: 'data-toolbar-visibility',
+        values: "'hidden'",
+        inputs: ['uiToolbarVisibility'],
         doc: '',
       },
     ],
@@ -8882,6 +9221,15 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: "A word in the figure's place («Винаги»): the count is said elsewhere on the page.",
       },
       {
+        name: 'uiCountHidden',
+        apiKind: 'INPUT',
+        valueType: 'boolean',
+        values: '',
+        default: 'false',
+        required: false,
+        doc: 'Leave the count out (≙ a `Gauge` without its `currentValueLabel`): the caller prints it beside the track, or the track is an illustration. The drawing keeps its sentence.',
+      },
+      {
         name: 'uiLabel',
         apiKind: 'INPUT',
         valueType: 'string',
@@ -8931,6 +9279,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         name: 'data-frozen',
         values: '',
         inputs: ['uiFrozen'],
+        doc: '',
+      },
+      {
+        name: 'data-count-hidden',
+        values: '',
+        inputs: ['uiCountHidden'],
         doc: '',
       },
       {
@@ -8991,8 +9345,27 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: 'One quick action revealed by swiping a row: a tinted segment with a glyph over a short word.',
       },
     ],
-    cssVars: [],
+    cssVars: [
+      {
+        name: '--ui-list-row-start-radius',
+        cssVarAccess: 'SET',
+        value: 'var(--control-radius-subtle)',
+        doc: '',
+      },
+      {
+        name: '--ui-list-row-end-radius',
+        cssVarAccess: 'SET',
+        value: 'var(--control-radius-subtle)',
+        doc: '',
+      },
+    ],
     hostAttrs: [
+      {
+        name: 'data-ui-context',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
       {
         name: 'data-swipe',
         values: '',
@@ -9135,7 +9508,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         name: '--ui-toast-clearance',
         cssVarAccess: 'SET',
         value: '0px',
-        doc: '',
+        doc: "The extra room the toast keeps above the bottom edge, for a page or a sheet that docks controls there. Inherited: set it on the page's own host.",
       },
     ],
     hostAttrs: [
@@ -9436,8 +9809,14 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       },
       {
         name: 'data-role',
-        values: "'default' | 'destructive'",
-        inputs: ['uiMenuItemRole'],
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-menu-item-style',
+        values: "'command' | 'row'",
+        inputs: [],
         doc: '',
       },
     ],
@@ -9813,6 +10192,50 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     ],
   },
   {
+    name: 'uiLineLimit',
+    names: ['uiLineLimit'],
+    selector: '[uiLineLimit]',
+    library: 'modifiers',
+    importFrom: '@creativo/ui/modifiers',
+    className: 'UiLineLimitDirective',
+    file: 'libs/ui/modifiers/src/lib/line-limit.directive.ts',
+    purpose:
+      'Lets a piece of text wrap to a set number of lines, then end in an ellipsis.',
+    swiftUI: '`.lineLimit(_:)`',
+    aliases: [
+      'line clamp',
+      'clamp',
+      'truncate',
+      'ellipsis',
+      'max lines',
+      'line limit',
+    ],
+    notThis:
+      "A list row's label is one ellipsizing line by its own recipe; this is for a caller's own text.",
+    partOf: null,
+    api: [
+      {
+        name: 'uiLineLimit',
+        apiKind: 'INPUT',
+        valueType: 'number',
+        values: '',
+        default: 'Number.NaN',
+        required: false,
+        doc: 'How many lines the text may take before it ends in an ellipsis; none, `null` or below 1 lets it wrap freely.',
+      },
+    ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-line-limit',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+    ],
+  },
+  {
     name: 'uiLink',
     names: ['uiLink'],
     selector: 'a[uiLink], button[uiLink]',
@@ -9858,7 +10281,8 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       'translucent',
       'material',
     ],
-    notThis: '',
+    notThis:
+      'A button\'s glass is `uiButtonStyle="glass"` (≙ `.buttonStyle(.glass)`); in a bar, the bar frosts its controls.',
     partOf: null,
     api: [
       {
@@ -10221,7 +10645,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     purpose:
       'Sets font, weight and colour on a piece of text in one attribute.',
     swiftUI:
-      '`Text` with `.font(_:)`, `.fontWeight(_:)` and `.foregroundStyle(_:)`',
+      '`Text` with `.font(_:)`, `.fontWeight(_:)`, `.foregroundStyle(_:)` and `.lineLimit(_:)`',
     aliases: ['text', 'typography', 'label', 'heading', 'paragraph'],
     notThis: '',
     partOf: null,
@@ -10987,7 +11411,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         name: '--ui-spark-bars-height',
         cssVarAccess: 'SET',
         value: '48px',
-        doc: '',
+        doc: "The drawing's height, in place of 48 px: a caller's one-off on its own element (≙ `.frame(height:)` on the chart).",
       },
     ],
     hostAttrs: [
@@ -11071,7 +11495,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         name: '--ui-spark-line-height',
         cssVarAccess: 'SET',
         value: '64px',
-        doc: '',
+        doc: "The drawing's height, in place of 64 px: a caller's one-off on its own element (≙ `.frame(height:)` on the chart).",
       },
       {
         name: '--ui-spark-line-ring',
@@ -11107,13 +11531,22 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: 'Semantic intent key — a raw glyph name is a type error.',
       },
       {
-        name: 'uiScale',
+        name: 'uiImageScale',
         apiKind: 'INPUT',
-        valueType: 'UiIconScale | null',
-        values: "'small' | 'medium' | 'large'",
-        default: 'null',
+        valueType: 'UiImageScale | undefined',
+        values: '',
+        default: 'undefined',
         required: false,
-        doc: "Fixed ladder step; `null` (default) takes the step where it stands gives it (the tab bar's large), or rides the current font.",
+        doc: "≙ `.imageScale(_:)` on this glyph: its step on the fixed ladder. Unset, it takes a step an ancestor set (`[uiImageScale]`) or where it stands gives it (the tab bar's large), or rides the glyph tier or the current font. Named as the modifier is, so a static attribute binds it where the modifier is not imported.",
+      },
+      {
+        name: 'uiSymbolVariant',
+        apiKind: 'INPUT',
+        valueType: 'UiSymbolVariant | undefined',
+        values: '',
+        default: 'undefined',
+        required: false,
+        doc: "≙ `.symbolVariant(_:)` on this glyph: `fill` draws `<intent>.fill` where the vocabulary has one. Unset, it takes the cut an ancestor set (`[uiSymbolVariant]`) or where it stands gives it (the tab bar's fill).",
       },
       {
         name: 'uiLabel',
@@ -11149,7 +11582,13 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         name: '--ui-icon-size',
         cssVarAccess: 'SET',
         value: '1em',
-        doc: '',
+        doc: "The glyph box of an icon with no step, in place of the surrounding font (`1em`). Inherited, so the nearest setting wins: a control or a row slot sets its glyph tier on itself (a button by its size, a list row's slots, a swipe action, a gauge's centre), and a chip, a badge, a count stepper and a choice menu set it to their own font (`1em`) on their host, so inside one of those the control's own size holds. A caller sets it on its own class for a one-off size of a glyph no such control holds.",
+      },
+      {
+        name: '--ui-icon-ink',
+        cssVarAccess: 'SET',
+        value: 'currentColor',
+        doc: "The glyph's ink, in place of the words' (`currentColor`). Set on the element that holds the glyph, for a glyph whose ink differs from its words (a bordered button's glyph beside its label, an accent chip's leading glyph).",
       },
     ],
     hostAttrs: [
@@ -11289,7 +11728,14 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       },
     ],
     slots: [],
-    cssVars: [],
+    cssVars: [
+      {
+        name: '--ui-logo-size',
+        cssVarAccess: 'SET',
+        value: '1.5rem',
+        doc: "The mark's height, inherited (its width follows its ratio), in place of the header's 1.5rem wordmark: set on the logo or on an element around it, as a pass card's mark slot sets 20.",
+      },
+    ],
     hostAttrs: [
       {
         name: 'data-scheme',

@@ -6,6 +6,10 @@ import {
   input,
   output,
 } from '@angular/core';
+import {
+  injectUiEnvironment,
+  type UiButtonTint,
+} from '@creativo/ui/environment';
 import { UiMarkScale, type UiMark } from '@creativo/ui/patterns';
 
 /**
@@ -35,12 +39,19 @@ export type UiSliderMark = UiMark & { readonly label: string };
  * `uiValue` is the owner's number; `uiValueChange` reports every move,
  * live, so a readout above can follow the finger. `uiValueText` is what a
  * screen reader says for the value («−15% · −2,63 €»), the owner's words.
- * The tint is `--ui-slider-tint` (the accent unless the owner says), and
- * the control owns no space around itself but the marks' own line.
+ * The control owns no space around itself but the marks' own line.
+ *
+ * The tint (≙ SwiftUI, whose Slider draws its filled track in `.tint`, and a
+ * container's `.tint` reaches it): its own `uiTint`, then a tint a caller
+ * set on an ancestor (`[uiTint]`), then the accent; `neutral` lights the
+ * track in the foreground ink, stamped `data-tint`. Nothing else comes from
+ * where it stands: `.controlSize` reshapes a Slider only on macOS. A one-off
+ * colour is `--ui-slider-tint`, set on the caller's own class.
  *
  * The words are `ui-mark-scale`'s, the grammar the gauge draws with too:
- * the first starts where the range starts and the last ends where it ends
- * (they used to hang half a word past the track), and a word that would
+ * each word centres under its point, the end words under the thumb's centre
+ * at the range's ends, and stops only at the slider's own edge (the scale's
+ * inset is the thumb's half-width), never past it; a word that would
  * overprint its neighbour is dropped — the owner's `uiValueText` still
  * says every value.
  *
@@ -50,6 +61,7 @@ export type UiSliderMark = UiMark & { readonly label: string };
  * @uiAliases slider, range, range input, scrubber, ruler
  * @uiNotThis A count of things is `ui-count-stepper`; a typed figure is
  *   `ui-unit-field`.
+ * @uiCssVar --ui-slider-tint The ink of the lit track and ticks, in place of the tint's (the accent, or the foreground ink when `neutral`): a one-off colour, set on the caller's own class.
  */
 @Component({
   selector: 'ui-slider',
@@ -110,6 +122,7 @@ export type UiSliderMark = UiMark & { readonly label: string };
   host: {
     class: 'ui-slider',
     '[style.--ui-slider-fill]': 'fill()',
+    '[attr.data-tint]': 'tint()',
     '[attr.data-disabled]': "uiDisabled() ? '' : null",
   },
 })
@@ -133,8 +146,20 @@ export class UiSlider {
   readonly uiId = input<string | null>(null);
   readonly uiTestId = input<string | null>(null);
   readonly uiDisabled = input(false);
+  /** ≙ `.tint(_:)` on this slider: the lit track's tint. Unset, a tint a
+   *  caller set on an ancestor (`[uiTint]`), else the accent. */
+  readonly uiTint = input<UiButtonTint | undefined>(undefined);
   /** Every move, live. */
   readonly uiValueChange = output<number>();
+
+  /** What a caller set above it (`[uiTint]`). */
+  private readonly environment = injectUiEnvironment();
+
+  /** The tint it lights the track in: its own, then the environment's, then
+   *  the accent. */
+  protected readonly tint = computed<UiButtonTint>(
+    () => this.uiTint() ?? this.environment().tint ?? 'accent',
+  );
 
   /** How far along the range the thumb is, 0 to 1. */
   protected readonly fill = computed(() => this.ratio(this.uiValue()));

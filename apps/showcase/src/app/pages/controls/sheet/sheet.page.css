@@ -1,3 +1,27 @@
 :host {
   display: block;
 }
+
+/* The fitted, clear sheet's content IS the card: a photograph at the hero
+   corner, the close button riding its corner. The sheet draws no surface
+   and hugs this box. */
+.sheet__photo {
+  position: relative;
+  border-radius: var(--control-radius-hero);
+  corner-shape: var(--sys-corner-shape);
+  overflow: hidden;
+}
+
+.sheet__photo-image {
+  display: block;
+  inline-size: auto;
+  max-inline-size: min(80vw, 24rem);
+  block-size: auto;
+  max-block-size: 70svh;
+}
+
+.sheet__photo-close {
+  position: absolute;
+  inset-block-start: var(--sys-space-compact);
+  inset-inline-end: var(--sys-space-compact);
+}

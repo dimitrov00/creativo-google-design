@@ -55,6 +55,19 @@ describe('WorkGalleryComponent', () => {
     expect(
       lightbox?.querySelector('.cr-gallery__lightbox-image'),
     ).not.toBeNull();
+    // The photo IS the card: the sheet hugs it and draws no surface
+    // (≙ .presentationSizing(.fitted), .presentationBackground(.clear)); the
+    // feature's own frame holds the photo, its ring and the close button.
+    expect(lightbox?.getAttribute('data-presentation-sizing')).toBe('fitted');
+    expect(lightbox?.getAttribute('data-presentation-background')).toBe(
+      'clear',
+    );
+    const frame = lightbox?.querySelector('.cr-gallery__lightbox-frame');
+    expect(frame?.querySelector('.cr-gallery__lightbox-image')).not.toBeNull();
+    expect(frame?.querySelector('[data-overlay="ring"]')).not.toBeNull();
+    expect(
+      frame?.querySelector('[data-testid="work-gallery-lightbox-close"]'),
+    ).not.toBeNull();
 
     const close = lightbox?.querySelector<HTMLButtonElement>(
       '[data-testid="work-gallery-lightbox-close"]',

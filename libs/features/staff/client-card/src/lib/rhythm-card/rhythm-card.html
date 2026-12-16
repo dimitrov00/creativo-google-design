@@ -28,10 +28,13 @@
     </p>
 
     <!-- The track: the kept marks and the open one. Its sentence is the
-         run heard once; the count it holds is the figure above. -->
+         run heard once; the count it holds is the figure above, so the
+         track prints none of its own (≙ a Gauge without its
+         currentValueLabel). -->
     <ui-streak-track
       class="rhythm-card__track"
       uiControlSize="regular"
+      uiCountHidden
       uiProtectedIcon="loyalty.freeze"
       [uiPeriods]="periods()"
       [uiCount]="count()"

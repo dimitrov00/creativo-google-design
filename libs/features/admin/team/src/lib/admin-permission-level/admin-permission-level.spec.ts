@@ -74,6 +74,17 @@ describe('AdminPermissionLevel — a level’s page', () => {
     ).toBe('Променя работното време: Само своите');
   });
 
+  it('speaks its module heading as one: `uiHeaderProminence="increased"` on its modules reaches it', async () => {
+    // ≙ `.headerProminence(.increased)` on a container: the page writes it once
+    // on its modules, and every heading inside takes it.
+    const { all } = await render('barber');
+    const headers = all('ui-section-header');
+    expect(headers.length).toBeGreaterThan(0);
+    for (const header of headers) {
+      expect(header.getAttribute('data-header-prominence')).toBe('increased');
+    }
+  });
+
   it('«Рецепция»: every row a switch, on where the standard grants', async () => {
     const { all } = await render('receptionist');
     const switches = all('[data-testid^="permission-switch-receptionist-"]');

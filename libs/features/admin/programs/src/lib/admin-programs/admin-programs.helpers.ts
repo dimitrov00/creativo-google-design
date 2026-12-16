@@ -163,6 +163,53 @@ export type ShopChip = {
   readonly label: string;
 };
 
+/**
+ * A tab's empty words: its title and the line that points to the bar's +
+ * (an ASCII plus: the house face has no full-width ＋, which fell back to
+ * a thin CJK glyph in a wide cell).
+ */
+export type EmptyTabWords = {
+  readonly titleKey: string;
+  readonly bodyKey: string;
+};
+
+/**
+ * The words for a tab whose list ANSWERED with nothing in it — `null`
+ * while it has not answered and after a failed read (a refused read is not
+ * an empty shop). Written out per tab, never built from the stored tag.
+ */
+export function emptyTabWords(
+  tab: ProgramsTab,
+  listed: {
+    readonly positions: boolean;
+    readonly courses: boolean;
+    readonly events: boolean;
+  },
+): EmptyTabWords | null {
+  if (tab === ProgramsTab.Positions) {
+    return listed.positions
+      ? {
+          titleKey: 'admin.programs.empty.positions.title',
+          bodyKey: 'admin.programs.empty.positions.body',
+        }
+      : null;
+  }
+  if (tab === ProgramsTab.Courses) {
+    return listed.courses
+      ? {
+          titleKey: 'admin.programs.empty.courses.title',
+          bodyKey: 'admin.programs.empty.courses.body',
+        }
+      : null;
+  }
+  return listed.events
+    ? {
+        titleKey: 'admin.programs.empty.events.title',
+        bodyKey: 'admin.programs.empty.events.body',
+      }
+    : null;
+}
+
 /** The «Без конкретен салон» option's id — the form's blank location (`''` → `null`). */
 export const NO_SHOP = '';
 

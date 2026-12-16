@@ -7,6 +7,10 @@
 
     display: inline-flex;
     flex-shrink: 0;
+    /* Its −/＋ and its tick ride the control's own font, said on itself
+       through the knob `ui-icon` reads: a list row's slot that sizes the
+       glyphs it holds (20) does not reach into the stepper. */
+    --ui-icon-size: 1em;
   }
 
   /* THE SQUARE — one small control, subtle corners, the DS neutral fill. */
@@ -63,8 +67,10 @@
     );
   }
 
-  /* Both glyphs sit in the same cell; the `+` is the resting one. */
-  .ui-count-stepper__add > .ui-icon {
+  /* Both glyphs sit in the same cell; the `+` is the resting one. Named
+     by the stepper's own parts, never by the icon's class. */
+  .ui-count-stepper__plus,
+  .ui-count-stepper__check {
     grid-area: 1 / 1;
     transition:
       transform var(--sys-motion-duration-regular)
@@ -211,15 +217,18 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* The house ring's width and offset; the accent, as the slider's thumb
+     draws it (≙ the tint iOS rings a focused control in). */
   .ui-count-stepper__add:focus-visible,
   .ui-count-stepper__step:focus-visible {
-    outline: 2px solid var(--sys-color-accent);
-    outline-offset: 2px;
+    outline: var(--sys-focus-ring-width) solid var(--sys-color-accent);
+    outline-offset: var(--sys-focus-ring-offset);
   }
 
   @media (prefers-reduced-motion: reduce) {
     .ui-count-stepper__add,
-    .ui-count-stepper__add > .ui-icon,
+    .ui-count-stepper__plus,
+    .ui-count-stepper__check,
     .ui-count-stepper__group,
     .ui-count-stepper__group > .ui-count-stepper__step:first-child,
     .ui-count-stepper__count {

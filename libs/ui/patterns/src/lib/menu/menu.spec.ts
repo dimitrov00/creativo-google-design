@@ -1,8 +1,17 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { Component, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  Directive,
+  inject,
+  signal,
+} from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { UiListGroup } from '../list-group/list-group';
+import { UiListRow } from '../list-row/list-row';
 import { UiMenu, UiMenuItem, UiMenuTrigger } from './menu';
+import { UI_POPOVER_SURFACE } from './popover-surface';
 
 @Component({
   imports: [UiMenu, UiMenuItem, UiMenuTrigger],
@@ -109,6 +118,14 @@ describe('UiMenu', () => {
     const all = items(host);
     expect(all[0]?.getAttribute('data-role')).toBe('default');
     expect(all.at(-1)?.getAttribute('data-role')).toBe('destructive');
+  });
+
+  it('says its commands are drawn by the menu', async () => {
+    const { host } = await render();
+
+    for (const item of items(host)) {
+      expect(item.getAttribute('data-menu-item-style')).toBe('command');
+    }
   });
 
   it('moves focus between items with the arrow keys, wrapping around', async () => {
@@ -993,6 +1010,132 @@ describe('UiMenu — a key move in a menu that scrolls', () => {
   });
 });
 
+/** A picker's items: list rows on the menu, one destructive by the row's own role. */
+@Component({
+  imports: [UiMenu, UiMenuItem, UiMenuTrigger, UiListRow],
+  template: `
+    <ui-menu [uiPresented]="true" uiLabel="Seat">
+      <button uiMenuTrigger type="button">Seat</button>
+      <button uiMenuItem uiListRow type="button">Rename</button>
+      <button uiMenuItem uiListRow uiRole="destructive" type="button">
+        Remove
+      </button>
+    </ui-menu>
+  `,
+})
+class RowsHost {}
+
+describe('UiMenu — an item a list row draws', () => {
+  async function renderRows() {
+    await TestBed.configureTestingModule({
+      imports: [RowsHost],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(RowsHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  it('says a list row draws it: the item is made of one, wherever it stands', async () => {
+    const host = await renderRows();
+
+    for (const item of items(host)) {
+      expect(item.getAttribute('data-menu-item-style')).toBe('row');
+    }
+  });
+
+  it('carries one role: the row’s own outranks the item’s default', async () => {
+    const host = await renderRows();
+
+    const [rename, remove] = items(host);
+    expect(rename?.getAttribute('data-role')).toBe('default');
+    expect(remove?.getAttribute('data-role')).toBe('destructive');
+  });
+});
+
+/** A run that counts itself in on the surface it stands on, while it lives. */
+@Directive({ selector: '[uiHeldRun]' })
+class HeldRun {
+  constructor() {
+    const surface = inject(UI_POPOVER_SURFACE, { optional: true });
+    if (surface === null) return;
+    surface.holdsList.update((count) => count + 1);
+    inject(DestroyRef).onDestroy(() =>
+      surface.holdsList.update((count) => count - 1),
+    );
+  }
+}
+
+@Component({
+  imports: [UiMenu, UiMenuTrigger, HeldRun],
+  template: `
+    <ui-menu [uiPresented]="true" uiLabel="Add">
+      <button uiMenuTrigger type="button">Add</button>
+      @if (run()) {
+        <div uiHeldRun></div>
+      }
+    </ui-menu>
+  `,
+})
+class HeldRunHost {
+  readonly run = signal(true);
+}
+
+@Component({
+  imports: [UiMenu, UiMenuTrigger, UiListGroup, UiListRow],
+  template: `
+    <ui-menu [uiPresented]="true" uiLabel="Pick">
+      <button uiMenuTrigger type="button">Pick</button>
+      <ui-list-group>
+        <button uiListRow type="button">One</button>
+      </ui-list-group>
+    </ui-menu>
+  `,
+})
+class ListGroupOnSurfaceHost {}
+
+describe('UiMenu — a surface that holds a run', () => {
+  it('stamps its own part while a run stands on it, and clears it when the run goes', async () => {
+    await TestBed.configureTestingModule({
+      imports: [HeldRunHost],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(HeldRunHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(surface(host).hasAttribute('data-holds-list')).toBe(true);
+
+    fixture.componentInstance.run.set(false);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(surface(host).hasAttribute('data-holds-list')).toBe(false);
+  });
+
+  it('stamps nothing where no run stands on it', async () => {
+    const { host } = await render();
+
+    expect(surface(host).hasAttribute('data-holds-list')).toBe(false);
+  });
+
+  it('is told by a real list group standing on it (one token, both sides)', async () => {
+    await TestBed.configureTestingModule({
+      imports: [ListGroupOnSurfaceHost],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(ListGroupOnSurfaceHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(surface(host).hasAttribute('data-holds-list')).toBe(true);
+  });
+});
+
 /*
  * THE ROW'S RING AND ITS FLOOR, READ FROM THE STYLESHEET. The ring is the
  * house's ink ring — the accent it was reads 3.04:1 on white — and a
@@ -1013,7 +1156,7 @@ describe('menu.css', () => {
   });
 
   it('rings a focused item in the ink ring, never in the accent', () => {
-    const ring = rule('.ui-menu__item:not(.ui-coupon-card):focus-visible');
+    const ring = rule('.ui-menu__item[data-menu-item-style]:focus-visible');
     expect(ring).toContain(
       'outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);',
     );
@@ -1021,8 +1164,42 @@ describe('menu.css', () => {
   });
 
   it('keeps a command row on the 44 rung', () => {
-    expect(rule('.ui-menu__item:not(.ui-list-row, .ui-coupon-card)')).toContain(
+    expect(rule(".ui-menu__item[data-menu-item-style='command']")).toContain(
       'min-block-size: var(--control-size-regular);',
+    );
+  });
+
+  it('keys every item rule on the item’s own stamp, never on a list row or a coupon card', () => {
+    expect(css).not.toMatch(/\.ui-list-row|\.ui-coupon-card|\[uileading\]/);
+    expect(rule(".ui-menu__item[data-role='destructive']")).toContain(
+      'color: var(--sys-color-destructive-label);',
+    );
+  });
+
+  it('keeps a lit option on its layer while it is pressed', () => {
+    expect(css).toContain(
+      ".ui-menu__item[data-menu-item-style='command']:not( [aria-selected='true'], [disabled], [aria-disabled='true'] ):active {",
+    );
+  });
+
+  it('draws a section caption in the footnote and the secondary ink itself', () => {
+    const caption = rule('.ui-menu__caption');
+    expect(caption).toContain('font: var(--sys-font-footnote);');
+    expect(caption).toContain('color: var(--sys-color-secondary-label);');
+  });
+
+  it('paints the popover’s list recipe on its own surface, from its own stamp', () => {
+    const held = rule('.ui-menu__surface[data-holds-list]');
+    expect(held).toContain('padding: var(--sys-space-tight);');
+    expect(held).toContain('background-color: var(--sys-material-fill);');
+    expect(held).toContain(
+      'border-radius: calc( var(--control-radius-prominent) + var(--sys-space-tight) );',
+    );
+  });
+
+  it('takes the row’s width standing in a list, as a Menu row of a List does', () => {
+    expect(rule(".ui-menu[data-ui-context='list']")).toContain(
+      'display: block;',
     );
   });
 });

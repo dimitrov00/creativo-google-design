@@ -40,6 +40,7 @@ interface LogoVariant {
  * @uiSwiftUI `Image(_:)` with the brand asset
  * @uiAliases logo, brand mark, wordmark, brand
  * @uiNotThis Any other glyph is `ui-icon`.
+ * @uiCssVar --ui-logo-size The mark's height, inherited (its width follows its ratio), in place of the header's 1.5rem wordmark: set on the logo or on an element around it, as a pass card's mark slot sets 20.
  */
 @Component({
   selector: 'ui-logo',

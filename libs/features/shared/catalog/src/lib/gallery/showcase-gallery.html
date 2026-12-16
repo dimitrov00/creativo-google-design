@@ -29,6 +29,8 @@
       </button>
     </ui-stack>
     } @if (expanded()) {
+    <!-- Each picture fills its tile (≙ `.frame(maxWidth: .infinity,
+         maxHeight: .infinity)` on the AsyncImage), said on the image. -->
     <ui-grid
       class="showcase-gallery__track"
       [uiColumns]="3"
@@ -45,15 +47,27 @@
           [attr.aria-label]="imageAlt()"
           (click)="picked.emit(image)"
         >
-          <ui-async-image [uiSrc]="image" uiAlt="" />
+          <ui-async-image
+            [uiSrc]="image"
+            uiAlt=""
+            uiFrame
+            uiFrameWidth="100%"
+            uiFrameHeight="100%"
+          />
           @if (selected().includes(image)) {
           <span class="showcase-gallery__check" aria-hidden="true">
-            <ui-icon uiName="checklist.done" uiScale="small" />
+            <ui-icon uiName="checklist.done" uiImageScale="small" />
           </span>
           }
         </button>
         } @else {
-        <ui-async-image [uiSrc]="image" [uiAlt]="imageAlt()" />
+        <ui-async-image
+          [uiSrc]="image"
+          [uiAlt]="imageAlt()"
+          uiFrame
+          uiFrameWidth="100%"
+          uiFrameHeight="100%"
+        />
         }
       </figure>
       }
@@ -75,15 +89,27 @@
           [attr.aria-label]="imageAlt()"
           (click)="picked.emit(image)"
         >
-          <ui-async-image [uiSrc]="image" uiAlt="" />
+          <ui-async-image
+            [uiSrc]="image"
+            uiAlt=""
+            uiFrame
+            uiFrameWidth="100%"
+            uiFrameHeight="100%"
+          />
           @if (selected().includes(image)) {
           <span class="showcase-gallery__check" aria-hidden="true">
-            <ui-icon uiName="checklist.done" uiScale="small" />
+            <ui-icon uiName="checklist.done" uiImageScale="small" />
           </span>
           }
         </button>
         } @else {
-        <ui-async-image [uiSrc]="image" [uiAlt]="imageAlt()" />
+        <ui-async-image
+          [uiSrc]="image"
+          [uiAlt]="imageAlt()"
+          uiFrame
+          uiFrameWidth="100%"
+          uiFrameHeight="100%"
+        />
         }
       </figure>
       }

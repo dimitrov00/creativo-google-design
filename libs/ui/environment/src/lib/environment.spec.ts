@@ -34,7 +34,9 @@ import {
   UiButtonStyleDirective,
   UiControlSizeDirective,
   UiHeaderProminenceDirective,
+  UiImageScaleDirective,
   UiLabelStyleDirective,
+  UiSymbolVariantDirective,
   UiTintDirective,
 } from './environment-modifiers';
 import {
@@ -168,6 +170,8 @@ const MODIFIERS = [
   UiTintDirective,
   UiBadgeProminenceDirective,
   UiHeaderProminenceDirective,
+  UiImageScaleDirective,
+  UiSymbolVariantDirective,
 ];
 
 function render(
@@ -289,6 +293,30 @@ describe('the environment', () => {
       expect(read(fixture, '#outside')).toEqual(UI_DEFAULT_ENVIRONMENT);
     });
 
+    it('`uiImageScale` and `uiSymbolVariant` reach the element and everything inside it', () => {
+      const fixture = render(`
+        <section uiImageScale="large" uiSymbolVariant="fill">
+          <ui-probe id="inside" />
+          <div uiImageScale="small" [uiSymbolVariant]="undefined">
+            <ui-probe id="nearer" />
+          </div>
+          <div uiSymbolVariant="none"><ui-probe id="none" /></div>
+        </section>
+        <ui-probe id="self" uiImageScale="medium" />
+        <ui-probe id="outside" />`);
+      expect(read(fixture, '#inside')).toMatchObject({
+        imageScale: 'large',
+        symbolVariant: 'fill',
+      });
+      expect(read(fixture, '#nearer')).toMatchObject({
+        imageScale: 'small',
+        symbolVariant: 'fill',
+      });
+      expect(read(fixture, '#none').symbolVariant).toBe('none');
+      expect(read(fixture, '#self').imageScale).toBe('medium');
+      expect(read(fixture, '#outside')).toEqual(UI_DEFAULT_ENVIRONMENT);
+    });
+
     it('`uiBackdrop` says what stands behind, on the element and everything inside it', () => {
       // Rendered without the context stage, whose own `uiBackdrop` input
       // would take the attribute too.
@@ -404,7 +432,7 @@ describe('the environment', () => {
       (context) => {
         const fixture = render(`
           <ui-context-stage uiContext="card" uiBackdrop="media">
-            <div uiControlSize="large" uiButtonStyle="plain" uiLabelStyle="iconOnly" uiTint="neutral" uiBadgeProminence="increased">
+            <div uiControlSize="large" uiButtonStyle="plain" uiLabelStyle="iconOnly" uiTint="neutral" uiBadgeProminence="increased" uiImageScale="large" uiSymbolVariant="fill">
               <ui-context-stage uiContext="${context}">
                 <ui-probe id="in" />
                 <div uiControlSize="small"><ui-probe id="set-again" /></div>
@@ -422,12 +450,14 @@ describe('the environment', () => {
 
     it('a container that does not reset keeps them', () => {
       const fixture = render(`
-        <div uiControlSize="large" uiBadgeProminence="decreased">
+        <div uiControlSize="large" uiBadgeProminence="decreased" uiImageScale="small" uiSymbolVariant="fill">
           <ui-context-stage uiContext="topBar"><ui-probe id="p" /></ui-context-stage>
         </div>`);
       expect(read(fixture, '#p')).toMatchObject({
         controlSize: 'large',
         badgeProminence: 'decreased',
+        imageScale: 'small',
+        symbolVariant: 'fill',
       });
     });
 
@@ -631,7 +661,6 @@ describe('provideUiLooks', () => {
       list: { tone: 'quiet', controlSize: 'regular' },
       listRow: { tone: 'quiet', controlSize: 'small' },
       form: { tone: 'quiet', controlSize: 'regular' },
-      notice: { tone: 'quiet', controlSize: 'regular' },
       menu: { tone: 'quiet', controlSize: 'regular' },
       alert: { tone: 'quiet', controlSize: 'regular' },
       tabBar: { tone: 'quiet', controlSize: 'regular' },

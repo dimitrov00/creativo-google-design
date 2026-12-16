@@ -29,28 +29,19 @@
    * step's title 48px higher than every other step's: measured, services and
    * review started their heading at y=126 and this one at y=78.
    *
-   * No ramp clearance on top of that: the bar stands its overhang down while
-   * the key below is pinned.
+   * No ramp clearance on top of that: at rest the bar is a scrim, its ramp
+   * hangs 3 rem below its standing height, and the gutter and the `spacious`
+   * air already put the title under the ramp's end. The bar turns
+   * `pinnedHeader` (solid, the same ramp hung below it) only once this
+   * heading has gone under it and the key rides in the bar; what scrolls up
+   * then dissolves in that ramp, and the day a jump lands on clears it
+   * (`.booking-schedule__day`, below).
    */
   padding-block-start: calc(
     var(--booking-step-ceiling) + var(--sys-space-regular) +
       var(--sys-space-spacious)
   );
   padding-block-end: var(--sys-space-compact);
-}
-
-/*
- * Where the weekday key pins, and how far "jump to today" has to clear.
- *
- * The PINNED ceiling (measured), not the resting one: the bar grows a row when
- * the title collapses into it, and a key pinned to the resting height ends up
- * half covered by the row that just appeared. Safe to track the live height
- * because the key is pinned OVER the scroll and `scroll-margin` changes no
- * layout — neither can feed the collapse that changes the height (see the
- * two-value note in `booking-step-layout.css`).
- */
-ui-calendar-scroller {
-  --ui-calendar-scroller-ceiling: var(--booking-step-pinned-ceiling);
 }
 
 /*
@@ -72,11 +63,24 @@ ui-calendar-scroller {
  * The calendar claims the remaining height and scrolls inside it.
  * `min-block-size: 0` is what lets it actually shrink — a flex child defaults
  * to "at least my content", and its content is every month to the horizon.
- * See the fill-mode note in booking-step-layout.css.
+ * See the fill-mode note in booking-step-layout.css. The rest is the
+ * scroller's documented knobs, set on the step's own class.
  */
-ui-calendar-scroller {
+.booking-schedule__calendar {
   flex: 1;
   min-block-size: 0;
+
+  /*
+   * Where the weekday key pins, and how far "jump to today" has to clear.
+   *
+   * The PINNED ceiling (measured), not the resting one: the bar grows a row
+   * when the title collapses into it, and a key pinned to the resting height
+   * ends up half covered by the row that just appeared. Safe to track the
+   * live height because the key is pinned OVER the scroll and
+   * `scroll-margin` changes no layout — neither can feed the collapse that
+   * changes the height (see the two-value note in `booking-step-layout.css`).
+   */
+  --ui-calendar-scroller-ceiling: var(--booking-step-pinned-ceiling);
 
   /*
    * Clearance for the docked bar the last month scrolls under. The bar is
@@ -98,13 +102,17 @@ ui-calendar-scroller {
  *
  * `scrollIntoView({block:'start'})` aligns to the scroll box's own top edge,
  * which knows nothing about the toolbar floating over it or the weekday key
- * pinned beneath that — so both have to be in the margin or "jump to today"
- * lands today underneath them.
+ * riding in it — so both have to be in the margin or "jump to today" lands
+ * today underneath them. And by then the bar is a pinned header, whose ramp
+ * hangs 3 rem below its solid edge (the toolbar's `pinnedHeader`, 3 rem
+ * tall): a day landed just under the key stood in the ramp's near-opaque
+ * top, veiled. The ramp's depth is in the margin too, so the day lands where
+ * the ramp has ended and the week above it is what dissolves.
  */
-[uiCalendarMonth] button[uiDay] {
+.booking-schedule__day {
   scroll-margin-block-start: calc(
     var(--booking-step-ceiling) + var(--control-size-regular) +
-      var(--sys-space-regular)
+      var(--sys-space-regular) + 3rem
   );
 }
 

@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { signal } from '@angular/core';
 import {
   UI_CONTEXTS,
   UiLabelStyleDirective,
@@ -8,7 +11,7 @@ import {
   UiContextStage,
   renderInEachContext,
 } from '@creativo/ui/environment/testing';
-import { UiLabel } from './label';
+import { UI_LABEL_STANDARD_ICON, UiLabel } from './label';
 import { LABEL_LOOKS } from './label.context';
 
 /*
@@ -205,5 +208,78 @@ describe('ui-label · where it stands', () => {
     expect(
       projected.querySelector('.ui-label__title')?.textContent?.trim(),
     ).toBe('Любими');
+  });
+});
+
+/*
+ * `titleOnly` DRAWS NO GLYPH (≙ `.labelStyle(.titleOnly)`, an alert's
+ * answers): the label leaves its own glyph (`uiIcon`, or its role's standard
+ * one) out of its template rather than hiding it, and its sheet hides only a
+ * glyph the caller projected in the `[uiLabelIcon]` slot.
+ */
+describe('ui-label · titleOnly', () => {
+  it('renders no glyph of its own where it shows the title alone: its own style, or an alert', () => {
+    const own = renderInEachContext({
+      template:
+        '<ui-label uiIcon="action.add" uiLabelStyle="titleOnly">Добави</ui-label>',
+      imports: [UiLabel],
+      contexts: ['content', 'listRow'],
+    });
+    for (const context of own.contexts) {
+      expect(own.at(context).querySelector('ui-icon')).toBeNull();
+      expect(
+        own.at(context).querySelector('.ui-label__title')?.textContent?.trim(),
+      ).toBe('Добави');
+    }
+
+    expect(LABEL_LOOKS.alert.labelStyle).toBe('titleOnly');
+    const inAlert = renderInEachContext({
+      template: '<ui-label uiIcon="action.add">Добави</ui-label>',
+      imports: [UiLabel],
+      contexts: ['alert', 'content'],
+    });
+    expect(inAlert.at('alert').querySelector('ui-icon')).toBeNull();
+    // Everywhere else it still draws the glyph it is given.
+    expect(
+      inAlert.at('content').querySelector('ui-icon')?.getAttribute('data-name'),
+    ).toBe('action.add');
+  });
+
+  it('leaves a role’s standard glyph out too, and draws it where the label shows a glyph', () => {
+    const matrix = renderInEachContext({
+      template: '<ui-label>Затвори</ui-label>',
+      imports: [UiLabel],
+      contexts: ['alert', 'content'],
+      providers: [
+        { provide: UI_LABEL_STANDARD_ICON, useValue: signal('role.close') },
+      ],
+    });
+    expect(matrix.at('alert').querySelector('ui-icon')).toBeNull();
+    expect(
+      matrix
+        .at('content')
+        .querySelector('.ui-label__standard-glyph')
+        ?.getAttribute('data-name'),
+    ).toBe('role.close');
+  });
+
+  it('keeps a projected glyph in its slot, for the sheet to hide', () => {
+    const label = renderInEachContext({
+      template:
+        '<ui-label uiLabelStyle="titleOnly"><span uiLabelIcon class="mark">★</span>Любими</ui-label>',
+      imports: [UiLabel],
+      contexts: ['content'],
+    }).at('content');
+    expect(label.querySelector(':scope > .mark')).not.toBeNull();
+
+    const css = readFileSync(resolve(__dirname, 'label.css'), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ');
+    expect(css).toContain(
+      ".ui-label[data-label-style='titleOnly'] > [uilabelicon] { display: none; }",
+    );
+    // The sheet names no other element: the label's own glyph is never
+    // drawn, so nothing reaches for a `.ui-icon`.
+    expect(css).not.toContain('.ui-icon');
   });
 });

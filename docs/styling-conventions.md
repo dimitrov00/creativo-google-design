@@ -518,12 +518,14 @@ a segment of the group growing out of the edge.
   the element that paints it.
   A row of a list on a popover is a fill as well: its quiet line (the
   secondary stamp, a status line's detail) reads
-  `--sys-color-secondary-label-on-fill` by two colour rules in
-  `list-group.css`, on the rows the fill is painted on and never on a
-  disabled one, so a consumer writes the ordinary
-  `uiForegroundStyle="secondary"` (owner, 2026-12-11).
-  A menu's command (`[uiMenuItem]` with no list row) is no surface of
-  the grammar's: it paints its layer as its own background, behind its
+  `--sys-color-secondary-label-on-fill` through the quiet-ink channel
+  (`--ui-quiet-ink`) the glass row writes on itself in `list-row.css`, on
+  the rows the fill is painted on and never on a disabled one, so a
+  consumer writes the ordinary `uiForegroundStyle="secondary"` (owner,
+  2026-12-11).
+  A menu's command (`[uiMenuItem]` with no list row, which stamps
+  `data-menu-item-style="command"` on itself) is no surface of the
+  grammar's: it paints its layer as its own background, behind its
   words. So the three rules in `menu.css` that paint it (hovered, the
   option the field holds, pressed) re-point the three quiet inks to
   their `-highlighted` twins, as the grammar does, and no tone ink: a
@@ -656,12 +658,16 @@ element's sheet.
   `@creativo/ui/environment`) and stamps it on itself as `data-ui-provides`:
   a top or bottom toolbar, the page and sheet action bars (`floatingBar`),
   a section header, a card, a list group and the row inside it, a form, a
-  notice, a menu, an alert, a tab bar. An element that reads the
-  environment resolves each look in this order: its own explicit input,
-  the nearest environment that sets that value (a container's modifier:
-  `uiControlSize`, `uiButtonStyle`, `uiLabelStyle`, `uiTint`, `uiBackdrop`,
-  `uiBadgeProminence`, `uiHeaderProminence`, ≙ `.controlSize(.large)` on a
-  stack), the app's theme (`provideUiLooks` at its root), the element's own
+  menu, an alert, a tab bar. A look depends on where an element stands only
+  where SwiftUI itself changes that view by its place; anywhere else it is
+  an explicit input or an environment value a container writes (a notice
+  writes bordered, neutral, regular buttons inside itself, as a SwiftUI
+  view would with `.buttonStyle`, `.tint` and `.controlSize`). An element
+  that reads the environment resolves each look in this order: its own
+  explicit input, the nearest environment that sets that value (a
+  container's modifier: `uiControlSize`, `uiButtonStyle`, `uiLabelStyle`,
+  `uiTint`, `uiBackdrop`, `uiBadgeProminence`, `uiHeaderProminence`,
+  `uiImageScale`, `uiSymbolVariant`, ≙ `.controlSize(.large)` on a stack), the app's theme (`provideUiLooks` at its root), the element's own
   table (its `*.context.ts`), its default. It stamps where it stands as
   `data-ui-context` and what it resolved as its own look attributes
   (`data-button-style`, `data-control-size`, …), and its own sheet draws
@@ -796,25 +802,26 @@ a[uiButton]'`, `input[uiTextField]`, `a[uiCard]` — never wrapper elements
 
 ## Layers
 
-Every `@import` sits in one leading block of each app's `styles.css`, and
-their order registers the cascade layers — later layers win regardless of
-specificity:
+Every `@import` sits in one leading block of each app's `styles.css`. The
+first one, `libs/ui/tokens/layers.css`, declares the cascade-layer order
+for both apps, whatever order the rest are imported in — later layers win
+regardless of specificity:
 
-| App             | Layer order (lowest first)                                                     |
-| --------------- | ------------------------------------------------------------------------------ |
-| `apps/web`      | `cr-reset`, `cr-base`, `sys-tokens`, `sys-components`, `sys-base`, `sys-reset` |
-| `apps/showcase` | `cr-reset`, `cr-base`, `sys-tokens`, `sys-components`, `sys-reset`, `sys-base` |
+| Apps                        | Layer order (lowest first)                                                                      |
+| --------------------------- | ----------------------------------------------------------------------------------------------- |
+| `apps/web`, `apps/showcase` | `cr-reset`, `cr-base`, `sys-reset`, `sys-tokens`, `sys-base`, `sys-components`, `sys-overrides` |
 
 - `cr-reset` and `cr-base` are `libs/ui/tokens/reset.css` and
-  `reduced-motion.css`, imported first; the names predate the `--sys-*`
-  system (see `reset.css`). `cr-base` also holds each app's fallback
-  `:focus-visible` ring — kept below `sys-components` so a field's own
-  `outline: none` and glow win.
-- `sys-tokens` is `tokens.css` and the two theme files; `sys-components`
-  holds the DS sheets and `modifiers.css`; `sys-base` is each app's body, link and
-  tabular-figure rules (the web registers it early through
-  `landing-shared.css`); `sys-reset` is each app's box-sizing and body
-  margin.
+  `reduced-motion.css`; the names predate the `--sys-*` system (see
+  `reset.css`).
+- `sys-reset` is each app's box-sizing and body margin; `sys-tokens` is
+  `tokens.css`, the two theme files and `theme-contexts.css`.
+- `sys-base` is each app's body, link and fallback `:focus-visible` ring
+  rules (the landing's shared sheet adds its own), kept below
+  `sys-components` so a field's own `outline: none` and glow win.
+- `sys-components` holds the DS sheets and `modifiers.css`;
+  `sys-overrides` holds the invariants that must survive them (tabular
+  figures on every element, which the `font` shorthand would reset).
 - Feature component CSS stays **unlayered** — encapsulation-scoped, and it
   deliberately beats every layer. It never restates type or ink that a
   `uiText`/`uiForegroundStyle` stamp on the same element already says. A
@@ -835,12 +842,17 @@ specificity:
   tokens, and every stylesheet keeps the icon-font ban.
 - The same run holds «Theming by context»: `creativo/ds-sheet-scope` on
   `libs/ui/**` and `creativo/feature-sheet-scope` on `libs/features/**` and
-  `apps/web/**` (`tools/lint-rules/stylesheet-scope.mjs`). The rules still
-  in the product are listed in `tools/lint-rules/stylesheet-ratchet.json`,
-  the list that only shrinks: a listed rule its sheet no longer has fails
-  the lint, and CI's `node tools/lint-rules/stylesheet-ratchet.mjs --check`
-  fails a listed sheet that is gone and any entry the base branch's list
-  did not have. Never add an entry.
+  `apps/web/**` (`tools/lint-rules/stylesheet-scope.mjs`). Neither rule
+  waives anything: every selector that reaches out is an error, and so is a
+  disable comment that would hide one (`reportDisables` on both rules,
+  `reportUnscopedDisables` for a comment naming no rule). (The waiver list
+  the rules started with shrank to empty and was retired, 2026-12-16; there
+  is no list to add to.) Two reaches still pass the lint, so review holds
+  them: a component's inline `styles:` (stylelint reads `.css` files only;
+  `service-tile.ts` restyles `.ui-async-image__image` there), and a feature
+  sheet keyed on an attribute only a design-system element stamps
+  (`analytics-card.page.css` keys its `ui-sheet-header` on
+  `[data-collapsed]`).
 - `creativo/contextual-defaults` (the root `eslint.config.mjs`, an error on
   `libs/features/**` and `apps/web/**` templates): no input restating what
   the place resolves, no element where the place does not draw one.

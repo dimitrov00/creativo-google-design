@@ -15,11 +15,11 @@ import {
   provideUiEnvironment,
   provideUiEnvironmentModifier,
   uiEnvironment,
+  uiControlBackdrop,
   type UiEnvironment,
   type UiEnvironmentModifier,
   type UiEnvironmentSource,
 } from '@creativo/ui/environment';
-import { uiControlBackdrop } from '../floating-chrome/control-backdrop';
 
 /**
  * How the bar finds its bottom edge. `page` sticks to a scrolling column;
@@ -70,6 +70,9 @@ export type UiPageActionBarAnchor = 'page' | 'pane';
  *   (thumb-side) edge at EVERY viewport — SwiftUI bottom-bar trailing
  *   placement; no full-width spread (owner ruling 2026-07-25).
  * - **Everything else → leading**, intrinsic box, projection order.
+ * - **`ui-spacer` → the room (≙ `Spacer()` in the bar's HStack).** A spacer
+ *   child takes the free space, so what follows it travels with the
+ *   primary on the thumb side.
  * - **`uiFill` → the room between.** One child marked `uiFill` takes the
  *   row's free space between the leading controls and the primary — iOS 26
  *   Mail's bottom bar, whose search field sits between the filter and
@@ -82,8 +85,9 @@ export type UiPageActionBarAnchor = 'page' | 'pane';
  * ### Where its content stands
  * The bar gives its controls `floatingBar` (stamped as `data-ui-provides`)
  * and, from the same signal, the frosted `--ui-control-backdrop` its
- * translucent controls read (modifiers.css, «Floating chrome»): content
- * scrolls under it. What is behind them is inherited: the bar is chromeless.
+ * translucent controls read (control-backdrop.ts, `@creativo/ui/environment`):
+ * content scrolls under it. What is behind them is inherited: the bar is
+ * chromeless.
  *
  * Chrome: NONE — no material, no fill, no hairline (the sheet-action-bar's
  * chromeless philosophy, adopted here 2026-07-25). The projected controls
@@ -113,6 +117,17 @@ export type UiPageActionBarAnchor = 'page' | 'pane';
  * </ui-page-action-bar>
  * ```
  *
+ * ### The ground its fade rises from
+ * Content dissolves into the ground the bar floats over: the page
+ * background unless something says otherwise (≙ SwiftUI's scroll edge
+ * effect, which blends into whatever is behind the bar). The knob is
+ * inherited and the bar never declares it, so the element that paints the
+ * ground says it on itself (a sheet's surface), or a caller sets it on the
+ * bar for a pane that stands on another surface.
+ *
+ * @uiCssVar --ui-action-bar-scrim The colour the bar's fade rises from:
+ *   the ground it floats over. Inherited; the page background where nothing
+ *   sets it, a sheet's surface where the sheet says so.
  * @uiPurpose The bottom action row of a full-height page, pinned in the
  *   thumb zone with the primary action at the trailing edge.
  * @uiSwiftUI `.safeAreaInset(edge: .bottom)` on a page, or a

@@ -26,7 +26,6 @@ const CONTEXT_NAMES = {
   list: 'List',
   listRow: 'List row',
   form: 'Form',
-  notice: 'Notice',
   menu: 'Menu',
   alert: 'Alert',
   tabBar: 'Tab bar',

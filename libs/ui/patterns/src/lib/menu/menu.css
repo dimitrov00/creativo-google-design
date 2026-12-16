@@ -12,6 +12,15 @@
     min-inline-size: 0;
   }
 
+  /* A MENU AS A LIST'S ROW (≙ a `Menu` placed in a `List` or a `Form`,
+     which SwiftUI draws as the full-width row; the same view hugs its
+     label in a toolbar or in plain content): standing in a list it takes
+     the row's width, so its trigger row fills the group. Still the anchor
+     box its surface is measured against. */
+  .ui-menu[data-ui-context='list'] {
+    display: block;
+  }
+
   /* HIG menu surface: a small vibrant card that grows out of the control
      that summoned it. Kept mounted and hidden (rather than unmounted) so
      entrance and exit share one transition — and `visibility: hidden`
@@ -115,10 +124,29 @@
         var(--sys-motion-duration-instant) allow-discrete;
   }
 
-  /* A segmented run on this surface (a picker, the ＋ menu) takes the
-     popover's list recipe — ui-list-group's own stylesheet, keyed on the
-     `data-popover-surface` this surface carries, so the search field's card
-     wears the same one. */
+  /* A SEGMENTED RUN on this surface (a picker, the ＋ menu) keeps a
+     surface UNDER it: the popover's own material, so no row shows the
+     photograph the sheet sits on. The run says it stands here
+     (`UI_POPOVER_SURFACE`, popover-surface.ts) and the surface stamps
+     `data-holds-list` on itself: ≙ a SwiftUI Menu drawing its own platter,
+     the List inside never painting its container. The surface's corners
+     are the group's outer corners PLUS the rim, so the two curves are
+     concentric instead of two unrelated roundings, and the fill steps down
+     to the REGULAR material — the same glass ladder the trigger that opened
+     it is on (owner ruling 2026-07-31). The search field's card of
+     suggestions wears the same recipe in its own sheet. */
+  .ui-menu__surface[data-holds-list] {
+    padding: var(--sys-space-tight);
+    border-radius: calc(
+      var(--control-radius-prominent) + var(--sys-space-tight)
+    );
+    corner-shape: var(--sys-corner-shape);
+    background-color: var(--sys-material-fill);
+    -webkit-backdrop-filter: blur(var(--sys-material-regular-blur))
+      saturate(var(--sys-material-saturation));
+    backdrop-filter: blur(var(--sys-material-regular-blur))
+      saturate(var(--sys-material-saturation));
+  }
 
   .ui-menu__surface[data-open] {
     visibility: visible;
@@ -176,15 +204,14 @@
      button vocabulary — a menu is a list of commands, not a row of
      controls. */
   /*
-   * A COMMAND row. A menu that PICKS rather than commands puts `uiListRow` on
-   * its items instead, and then the app's one row grammar owns the look —
-   * same segmented run, same accent-tinted selection as the location step, so
-   * "choose one of these" reads the same whether it is a screen or a popover
-   * (owner ruling 2026-07-31). These rules stand down for those, because
-   * `.ui-list-row` and `.ui-menu__item` are equal specificity and whichever
-   * stylesheet loaded last would otherwise decide. A COUPON CARD in a menu
-   * (2026-09-16) is its own surface the same way: the item grammar stands
-   * down, and the card keeps its ticket, its ring and its state layer.
+   * A COMMAND row (`data-menu-item-style="command"`, the item's own stamp:
+   * no list row on it), drawn by the menu as SwiftUI draws a Button in a
+   * Menu. A menu that PICKS rather than commands puts `uiListRow` on its
+   * items instead (stamped `row`), and then the app's one row grammar owns
+   * the look — same segmented run, same accent-tinted selection as the
+   * location step, so "choose one of these" reads the same whether it is a
+   * screen or a popover (owner ruling 2026-07-31). The item says which part
+   * draws it: what it is made of, never where it stands.
    *
    * THE ROW IS 44 — the regular rung, HIG's menu row — and the rows stack at
    * that pitch with nothing between them, so the target needs no slop. A row
@@ -193,7 +220,7 @@
    * (an audit read it so, 2026-12-01, in a view that had stalled the
    * entrance). The figure to trust is the layout's, not the rect's.
    */
-  .ui-menu__item:not(.ui-list-row, .ui-coupon-card) {
+  .ui-menu__item[data-menu-item-style='command'] {
     display: flex;
     align-items: center;
     gap: var(--sys-space-regular);
@@ -230,14 +257,9 @@
      about for menus: a destructive item is red, and belongs last. The red
      is the `-label` lift — a command is WORDS, and the fill's red reads
      3.1:1 on the dark material (theme-dark.css); the glyph beside the word
-     inherits it. */
-  .ui-menu__item[data-role='destructive'],
-  .ui-menu__item[data-role='destructive'] > [uileading],
-  .ui-menu__item[data-role='destructive'] .ui-list-row__label {
-    color: var(--sys-color-destructive-label);
-  }
-
-  .ui-menu__item:not(.ui-list-row)[data-role='destructive'] {
+     and a row's label inherit it. A disabled one greys as every disabled
+     item does (below). */
+  .ui-menu__item[data-role='destructive'] {
     color: var(--sys-color-destructive-label);
   }
 
@@ -266,9 +288,7 @@
      from its own red and holds (5.53 and 5.15 in dark).
      highlighted-ink.spec.ts holds the numbers. */
   @media (hover: hover) and (pointer: fine) {
-    .ui-menu__item:not(
-        .ui-list-row,
-        .ui-coupon-card,
+    .ui-menu__item[data-menu-item-style='command']:not(
         [role='option'],
         [disabled],
         [aria-disabled='true']
@@ -285,8 +305,9 @@
   /* The option the field holds (its `aria-activedescendant`) wears the
      hover layer: the keys move it, and the pointer moves it too, so one
      row is lit at a time — never a hovered row beside a keyed one. Its
-     quiet inks step with the layer (above). */
-  .ui-menu__item[role='option']:not(.ui-list-row)[aria-selected='true'] {
+     quiet inks step with the layer (above). A pressed lit option keeps
+     this layer: the press stands down for it (below). */
+  .ui-menu__item[data-menu-item-style='command'][role='option'][aria-selected='true'] {
     background: var(--sys-state-layer-hover);
     --sys-color-secondary-label: var(--sys-color-secondary-label-highlighted);
     --sys-color-tertiary-label: var(--sys-color-tertiary-label-highlighted);
@@ -296,12 +317,17 @@
   }
 
   /* A SECTION'S CAPTION — «Салони», «Основни блокове»: a footnote in the
-     secondary ink over its rows (HIG menu sections), set on a consumer's
-     `uiText` caption. */
+     secondary ink over its rows (HIG menu sections). The menu draws it, as
+     a SwiftUI Menu draws a `Section("…")` header: the caller only names
+     the part, and needs no `uiText` modifiers of its own. The plain
+     secondary ink: the caption stands on the menu's own material, never
+     on a row's fill, whatever row the menu is written in. */
   .ui-menu__caption {
     display: block;
     padding: var(--sys-space-compact) var(--sys-space-regular)
       var(--sys-space-tight);
+    font: var(--sys-font-footnote);
+    color: var(--sys-color-secondary-label);
   }
 
   /* COMPACT ROWS (`uiControlSize="small"`): the desktop menu row, a small
@@ -309,7 +335,7 @@
      aims. A touch keeps the full row, the finger's size. */
   @media (hover: hover) and (pointer: fine) {
     .ui-menu__surface[data-control-size='small']
-      .ui-menu__item:not(.ui-list-row, .ui-coupon-card) {
+      .ui-menu__item[data-menu-item-style='command'] {
       gap: var(--sys-space-compact);
       min-block-size: var(--control-size-small);
       padding-block: 0;
@@ -327,10 +353,10 @@
     overflow-y: hidden;
     scrollbar-width: none;
   }
-  /* Press: its quiet inks step with the layer too (with hover, above). */
-  .ui-menu__item:not(
-      .ui-list-row,
-      .ui-coupon-card,
+  /* Press: its quiet inks step with the layer too (with hover, above). A
+     lit option keeps the hover's layer while pressed. */
+  .ui-menu__item[data-menu-item-style='command']:not(
+      [aria-selected='true'],
       [disabled],
       [aria-disabled='true']
     ):active {
@@ -342,13 +368,13 @@
     );
   }
 
-  /* The card draws its ring inside its notched mask; an outline here would
-     be cut away with the notches. The ring is the house's one — ink, not a
-     hue: the accent it used to be reads 3.04:1 on a white surface and less
-     on a picker's grey segment or its accent-washed pick, and the ring
-     token is the ink in both themes. Inset, because the surface clips what
-     it scrolls. */
-  .ui-menu__item:not(.ui-coupon-card):focus-visible {
+  /* The ring is the house's one — ink, not a hue: the accent it used to be
+     reads 3.04:1 on a white surface and less on a picker's grey segment or
+     its accent-washed pick, and the ring token is the ink in both themes.
+     Inset, because the surface clips what it scrolls. On every item, a
+     command or a row (the stamp is always there, and outranks the shared
+     interactive ring). */
+  .ui-menu__item[data-menu-item-style]:focus-visible {
     outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);
     outline-offset: -2px;
   }

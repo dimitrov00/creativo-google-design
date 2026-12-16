@@ -142,9 +142,17 @@ describe('UiDatePill', () => {
         .replace(/\(\s/g, '(')
         .replace(/\s\)/g, ')');
     const css = fold('date-pill.css');
+    // Said through the menu's own knob, on the pill's own part.
     expect(css).toContain(
-      '--ui-menu-min-width: calc(7 * var(--control-size-regular) + 6 * var(--sys-space-tight) + 2 * var(--sys-space-compact) + 2 * var(--sys-space-tight) + 2px);',
+      '.ui-date-pill__menu { display: flex; --ui-menu-min-width: calc(7 * var(--control-size-regular) + 6 * var(--sys-space-tight) + 2 * var(--sys-space-compact) + 2 * var(--sys-space-tight) + 2px); }',
     );
+    expect(host().querySelector(':scope > ui-menu')?.className).toContain(
+      'ui-date-pill__menu',
+    );
+    // The sheet names no other element: the menu, the glyph and the
+    // month's grid style themselves.
+    expect(css).not.toMatch(/\.ui-(?!date-pill)[a-z]/);
+    expect(css).not.toContain('ui-calendar-grid');
 
     // What stands round the grid, each read where it is written: this
     // month's own padding, the surface's padding and its hairline.
@@ -168,6 +176,25 @@ describe('UiDatePill', () => {
     expect(width).toBe(358);
     expect((width - 26 - 6 * unit) / 7).toBe(44);
     expect((320 - 26 - 6 * unit) / 7).toBeCloseTo(38.57, 2);
+  });
+
+  /*
+   * THE PILL'S MENU IS A FLEX BOX WHEREVER IT STANDS. A menu standing in a
+   * list is the row there (a SwiftUI Menu in a List), but a date picker's
+   * compact anchor is not a menu row: the pill keeps its menu a flex box,
+   * so its trigger may shrink and the label clip (MAY SHRINK), with no
+   * line-box strut under it. Said in the pill's own unlayered sheet, so it
+   * wins over any layered rule of the menu's.
+   */
+  it('keeps its own menu a flex box, unlayered, wherever the pill stands', () => {
+    const css = readFileSync(resolve(__dirname, 'date-pill.css'), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ');
+    expect(css).not.toContain('@layer');
+    expect(css).toMatch(/\.ui-date-pill__menu \{ display: flex;/);
+    expect(
+      host().querySelector(':scope > ui-menu.ui-date-pill__menu'),
+    ).not.toBeNull();
   });
 
   it('prints its placeholder in the secondary ink while it holds no day', () => {
@@ -222,6 +249,22 @@ describe('UiDatePill', () => {
     expect(
       surface()?.querySelector('[data-testid="ui-date-pill-calendar"]'),
     ).not.toBeNull();
+  });
+
+  it('carries the accent on the chevron while open, and the ink at rest', async () => {
+    const chevron = () =>
+      trigger()?.querySelector<HTMLElement>(
+        'ui-icon[data-name="field.expand"]',
+      );
+    expect(chevron()?.getAttribute('data-foreground-style')).toBeNull();
+    await open();
+    expect(chevron()?.getAttribute('data-foreground-style')).toBe('accent');
+    // The label stays ink.
+    expect(
+      trigger()
+        ?.querySelector('.ui-date-pill__label')
+        ?.hasAttribute('data-foreground-style'),
+    ).toBe(false);
   });
 
   it('takes focus as a container on open, and Escape closes it with focus back on the pill', async () => {

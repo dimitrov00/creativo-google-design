@@ -3627,6 +3627,18 @@ describe('StaffVisitEditor', () => {
           ?.querySelector('.ui-avatar__fallback')
           ?.textContent?.trim(),
       ).toBe('МИ');
+      // The rows stand in their group (their template declares it): the
+      // segment's fill, not the page's content (2026-12-16).
+      expect(
+        find(host, 'staff-visit-picked-user-martin')?.getAttribute(
+          'data-row-background',
+        ),
+      ).toBe('segment');
+      expect(
+        recent
+          ?.querySelector('[role="checkbox"]')
+          ?.getAttribute('data-row-background'),
+      ).toBe('segment');
       expect(
         host.querySelectorAll('[data-testid^="staff-visit-picked-"]').length,
       ).toBe(1);
@@ -4629,7 +4641,13 @@ describe('StaffVisitEditor', () => {
       const add = find(busy, 'staff-visit-add-photo') as HTMLButtonElement;
       expect(add.disabled).toBe(true);
       expect(add.getAttribute('aria-busy')).toBe('true');
-      expect(add.querySelector('ui-progress-view')).not.toBeNull();
+      // The row asks for the small spinner: SwiftUI's ProgressView keeps
+      // its size in a row, so `uiControlSize="small"` is written on it.
+      expect(
+        add
+          .querySelector('ui-progress-view')
+          ?.getAttribute('data-control-size'),
+      ).toBe('small');
 
       const gone = render(
         visit({
@@ -8285,6 +8303,48 @@ describe('StaffVisitEditor — the client card (client.profile on)', () => {
     // His modules came from the readers: the loyalty and the achievements.
     expect(find('client-loyalty-all')).not.toBeNull();
     expect(find('client-achievements-all')).not.toBeNull();
+  });
+
+  it('makes the module pages’ headings module headings: `uiHeaderProminence="increased"` on each page’s host reaches its headers (≙ `.headerProminence` on a container)', async () => {
+    render();
+    /** What the page's own headings resolved: a list's label inside it
+     *  (the activity list, a medal family) names `standard` itself. */
+    const prominences = (page: string) => {
+      const headers = Array.from(
+        host().querySelectorAll<HTMLElement>(`${page} ui-section-header`),
+      ).filter(
+        (h) =>
+          h.closest('lib-activity-list, lib-achievement-category') === null,
+      );
+      expect(headers.length).toBeGreaterThan(0);
+      return [
+        ...new Set(
+          headers.map((h) => h.getAttribute('data-header-prominence')),
+        ),
+      ];
+    };
+
+    await openCard();
+    expect(prominences('lib-client-card')).toEqual(['increased']);
+
+    child(ClientCard).openLoyalty.emit(null);
+    await settle();
+    expect(prominences('lib-client-loyalty')).toEqual(['increased']);
+    await back();
+
+    child(ClientCard).openAchievements.emit();
+    await settle();
+    expect(prominences('lib-client-achievements')).toEqual(['increased']);
+    child(ClientAchievementsPage).openRecords.emit();
+    await settle();
+    expect(prominences('lib-client-records')).toEqual(['increased']);
+    await back();
+    await back();
+
+    child(ClientCard).openMedal.emit('series-visits');
+    await settle();
+    expect(pageKind()).toBe('achievementDetail');
+    expect(prominences('lib-achievement-detail')).toEqual(['increased']);
   });
 
   it('hands a walk-in’s card the RECORD id the pick or the seat carried, and a typed guest’s none (S-WS-F, S-RU-15)', async () => {

@@ -24,11 +24,11 @@ import {
 } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
-  UiMaterialDirective,
   UiTextDirective,
   UiVisuallyHiddenDirective,
   UiWeightDirective,
 } from '@creativo/ui/modifiers';
+import { UiControlSizeDirective } from '@creativo/ui/environment';
 import {
   UiListGroup,
   UiListRow,
@@ -81,11 +81,11 @@ interface ShopOpeningLine {
     ShowcaseGalleryComponent,
     TranslocoDirective,
     UiButton,
+    UiControlSizeDirective,
     UiIcon,
     UiLabel,
     UiListGroup,
     UiListRow,
-    UiMaterialDirective,
     UiModalSheet,
     UiSectionHeader,
     UiSheetActionBar,
@@ -97,12 +97,9 @@ interface ShopOpeningLine {
   ],
   templateUrl: './locations.html',
   styleUrl: './locations.css',
-  // Unscoped like ui-modal-sheet (see its component note): the sheet's
-  // shared-inset override must reach INTO ui-sheet's (None-encapsulated)
-  // surface, and emulated scoping stamps `_ngcontent` on every selector
-  // part — the surface never carries it, so the piercing rule would
-  // silently match nothing. All selectors in the stylesheet stay
-  // `locations`/`location-`-prefixed.
+  // Unscoped: the stylesheet names its own host by tag (`cr-locations`,
+  // `display: contents`), which emulated scoping would never match. It
+  // styles only its own classes, all `locations`/`location-`-prefixed.
   encapsulation: ViewEncapsulation.None,
   host: {
     'data-testid': 'landing-locations',

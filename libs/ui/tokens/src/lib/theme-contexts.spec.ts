@@ -147,7 +147,7 @@ describe('theme-contexts.css', () => {
     expect(blocks.length).toBeGreaterThan(0);
     expect(contexts).toContain('content');
     expect(contexts).toContain('alert');
-    expect(contexts.length).toBeGreaterThanOrEqual(13);
+    expect(contexts.length).toBeGreaterThanOrEqual(12);
   });
 
   it('1 · sets knobs on the element that reads them: its class and a real context, no combinator', () => {

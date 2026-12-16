@@ -1,4 +1,6 @@
-import { Component, signal, type Type } from '@angular/core';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { ApplicationRef, Component, signal, type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import {
@@ -94,6 +96,7 @@ const BARBERS: readonly BarberVm[] = [
     title: { en: 'Chief barber', bg: 'Главен бръснар' },
     bio: { en: 'Twelve years.', bg: 'Дванадесет години.' },
     avatarSrc: 'https://example.test/barbers/ivan.jpg',
+    hasAvatar: true,
     objectPosition: '50% 25%',
     specialty: { en: 'Scissors', bg: 'Ножица' },
     gallery: [],
@@ -461,5 +464,41 @@ describe('ServiceDetailSheetComponent — prices in the stored currency (DEP-19)
   it('words a BGN-priced service in its own currency', async () => {
     const host = await render(BgnHost);
     expect(fromPrice(host)).toBe('от 14,50 лв.');
+  });
+});
+
+describe('ServiceDetailSheetComponent — inks said on the words', () => {
+  it('says the price’s weight and ink on the price itself', async () => {
+    const host = await render(DefaultHost);
+    const price = host.querySelector('.service-sheet__summary-price');
+    expect(price?.getAttribute('data-weight')).toBe('semibold');
+    expect(price?.getAttribute('data-foreground-style')).toBe('primary');
+  });
+
+  it('keeps each performer’s price in the row’s ink: it is the row’s figure', async () => {
+    const host = await render(DefaultHost);
+    // The grid reads first; the toggle turns it into the list's rows.
+    host
+      .querySelector<HTMLButtonElement>('.service-performers header button')
+      ?.click();
+    TestBed.inject(ApplicationRef).tick();
+    const rows = host.querySelectorAll('button.service-performer');
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) {
+      expect(row.getAttribute('data-trailing-prominence')).toBe('primary');
+      expect(
+        row.querySelector(':scope > [uitrailing].service-performer__price'),
+      ).not.toBeNull();
+    }
+  });
+
+  it('keeps no ink, no weight and no entrance of its own in its sheet', () => {
+    const css = readFileSync(
+      resolve(__dirname, 'service-detail-sheet.css'),
+      'utf8',
+    ).replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(css).not.toMatch(
+      /\bcolor:|font-weight|animation|ui-modal-sheet|\.ui-/,
+    );
   });
 });

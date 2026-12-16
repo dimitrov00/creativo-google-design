@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
@@ -95,5 +97,25 @@ describe('UiLogo', () => {
     fixture.detectChanges();
     const host: HTMLElement = fixture.nativeElement.querySelector('ui-logo');
     expect(host.getAttribute('data-scheme')).toBe('dark');
+  });
+});
+
+/*
+ * THE SIZE IS AN INHERITED KNOB (`--ui-logo-size`): the sheet reads it with
+ * the header's 1.5rem as the fallback and never declares it, so a value set
+ * on an element around the logo (a pass card's mark slot) reaches it. A
+ * declaration on the host itself masked every ancestor's value.
+ */
+describe('logo.css · the size knob', () => {
+  const css = readFileSync(resolve(__dirname, 'logo.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ');
+
+  it('reads `--ui-logo-size` for the height, with the header’s 1.5rem when unset', () => {
+    expect(css).toContain('block-size: var(--ui-logo-size, 1.5rem);');
+  });
+
+  it('never declares the knob itself, so an ancestor’s value is not masked', () => {
+    expect(css).not.toMatch(/--ui-logo-size\s*:/);
   });
 });

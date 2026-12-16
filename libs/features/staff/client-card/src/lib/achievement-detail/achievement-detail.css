@@ -101,8 +101,13 @@
 }
 
 /* DF — the who line: the faces as one mark, then the words; they wrap at
-   330 where the line is longer than the card. */
+   330 where the line is longer than the card. The faces are cut out of
+   each other by a ring of the ground they stand on: here the elevated
+   card's fill, not the page's surface (the group's own knob; in dark mode
+   the two differ). */
 .achievement-detail__who {
+  --ui-avatar-group-ring: var(--sys-color-surface-elevated);
+
   display: flex;
   flex-wrap: wrap;
   align-items: center;

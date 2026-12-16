@@ -92,11 +92,13 @@
 
   <sc-section scTitle="In context">
     <ng-container scAbout>
-      With no size written, a spinner takes the size of the place it stands in:
-      regular on a page and on a card, small in a bar and beside a row. Inside a
-      busy <code>uiButton</code> it takes the button's own size, one step down
-      from large. A linear bar fills its container whatever its size. The table
-      is the progress view's own (<code>progress-view.context.ts</code>).
+      A spinner is regular wherever it stands, as SwiftUI's is: only
+      <code>uiControlSize</code>, on the spinner or on a container, makes it
+      small or large, so one beside a row's words that should be small says so.
+      Inside a busy <code>uiButton</code> it takes the button's own size, one
+      step down from large. A linear bar fills its container whatever its size.
+      The table is the progress view's own
+      (<code>progress-view.context.ts</code>).
     </ng-container>
     <ui-stack uiSpacing="regular">
       <sc-figures>

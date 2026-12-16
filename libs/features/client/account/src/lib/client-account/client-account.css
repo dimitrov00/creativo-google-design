@@ -11,7 +11,12 @@
   padding-block: var(--landing-header-offset) var(--sys-space-spacious);
 }
 
-/* ── On a phone this is the Home tab (the tab bar) ─────────────────── */
+/* ── On a phone this is the Home tab (the tab bar) ───────────────────
+   A tab root's large title stands where its siblings' do (≙ every
+   NavigationStack root's `.navigationTitle`, drawn just under the bar row
+   even when that row is empty): the empty bar row's height plus a gutter,
+   then `spacious` above the head — the clearance «Часове» takes under its
+   bar, so switching tabs never moves the title. */
 .account-title--phone {
   display: none;
 }
@@ -24,33 +29,17 @@
   }
 
   .account-title--phone {
-    display: inline;
+    display: block;
+    padding-block-start: var(--sys-space-spacious);
   }
 
   .account-main {
-    padding-block: calc(env(safe-area-inset-top) + var(--sys-space-regular))
+    padding-block: calc(
+        env(safe-area-inset-top) + var(--control-size-large) +
+          var(--sys-space-regular)
+      )
       calc(var(--sys-space-spacious) + var(--cr-tab-bar-inset, 0px));
   }
-}
-
-/* ── Completion gauge card ─────────────────────────────────────────── */
-
-/* Ring center fraction — tabular so 2/3 → 3/3 never jiggles. */
-.account-completion__fraction {
-  font-variant-numeric: tabular-nums;
-}
-
-/* Checklist rows — HIG color budget (owner ruling 2026-07-27): the ring
-   is the ONE accent on this card; every row glyph (check, pending
-   circle, disclosure chevron) is informational gray, exactly like iOS
-   list glyphs. Settled rows recede fully to secondary ink; the open row
-   keeps full-ink text so the eye lands on what's LEFT. */
-.account-completion__item[data-done='true'] {
-  color: var(--sys-color-secondary-label);
-}
-
-.account-completion__item .ui-icon {
-  color: var(--sys-color-secondary-label);
 }
 
 /* ── «Пак същото» ──────────────────────────────────────────────────── */

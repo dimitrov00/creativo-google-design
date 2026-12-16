@@ -102,7 +102,9 @@ describe('ui-avatar · what holds it gives it its size', () => {
  */
 const css = readFileSync(resolve(__dirname, 'avatar.css'), 'utf8')
   .replace(/\/\*[\s\S]*?\*\//g, '')
-  .replace(/\s+/g, ' ');
+  .replace(/\s+/g, ' ')
+  .replace(/\(\s/g, '(')
+  .replace(/\s\)/g, ')');
 
 function body(selector: string): string {
   const start = css.indexOf(`${selector} {`);
@@ -123,4 +125,81 @@ describe('avatar.css · the fit a holder sets', () => {
       );
     }
   });
+
+  it('takes the display fit at the display tiers only, set on the avatar itself (the orbit’s portrait)', () => {
+    for (const tier of ['tile', 'extraLarge']) {
+      expect(body(`.ui-avatar[data-control-size='${tier}']`)).toContain(
+        `--ui-avatar-disc: var(--ui-avatar-display-fit, var(--control-size-${tier}));`,
+      );
+    }
+    for (const size of ['small', 'regular', 'large']) {
+      expect(body(`.ui-avatar[data-control-size='${size}']`)).not.toContain(
+        '--ui-avatar-display-fit',
+      );
+    }
+  });
 });
+
+/*
+ * THE FALLBACK PART centres what it holds itself, and sizes a glyph by the
+ * disc through the icon's own inherited knob: the nearer ancestor, so a
+ * button that holds the avatar (it sets its tier on itself) never wins.
+ */
+describe('avatar.css · the fallback part', () => {
+  /** Every declaration block of one selector, joined. */
+  function bodies(selector: string): string {
+    const found: string[] = [];
+    for (
+      let start = css.indexOf(`${selector} {`);
+      start >= 0;
+      start = css.indexOf(`${selector} {`, start + 1)
+    ) {
+      found.push(
+        css.slice(css.indexOf('{', start) + 1, css.indexOf('}', start)),
+      );
+    }
+    return found.join(' ');
+  }
+
+  it('fills the image’s placeholder box and centres the monogram or the glyph in it', () => {
+    const part = bodies('.ui-avatar__fallback');
+    for (const declaration of [
+      'display: flex;',
+      'align-items: center;',
+      'justify-content: center;',
+      'block-size: 100%;',
+    ]) {
+      expect(part).toContain(declaration);
+    }
+    // It reaches into nothing: the image's own parts and the glyph go
+    // unnamed.
+    expect(css).not.toContain('.ui-async-image');
+    expect(css).not.toContain('.ui-icon');
+  });
+
+  it('sizes a glyph at 55% of the disc, or the step of the ladder a caller names', () => {
+    expect(bodies('.ui-avatar__fallback')).toContain(
+      '--ui-icon-size: var(--ui-avatar-glyph-size, calc(var(--ui-avatar-disc, var(--control-size-regular)) * 0.55));',
+    );
+  });
+
+  it('holds the glyph as the part’s own child, so nothing in a button stands nearer to it than the knob', () => {
+    const fixture = TestBed.createComponent(Glyph);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const icon = host.querySelector('.ui-icon');
+    expect(icon?.parentElement?.classList.contains('ui-avatar__fallback')).toBe(
+      true,
+    );
+  });
+});
+
+@Component({
+  imports: [UiAvatar, UiButton],
+  template: `
+    <button uiButton uiControlSize="large">
+      <ui-avatar uiIcon="account.anonymous" />
+    </button>
+  `,
+})
+class Glyph {}

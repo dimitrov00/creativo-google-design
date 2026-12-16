@@ -11,6 +11,12 @@ import {
   input,
   signal,
 } from '@angular/core';
+import {
+  injectUiEnvironment,
+  provideUiEnvironment,
+  uiEnvironment,
+  type UiEnvironmentSource,
+} from '@creativo/ui/environment';
 
 /** The edge of a row an action waits behind. */
 export type UiSwipeEdge = 'leading' | 'trailing';
@@ -76,12 +82,19 @@ let closeOpenRow: (() => void) | null = null;
  * behind. The FIRST action of an edge is its primary — the outermost one,
  * and the one a full swipe runs.
  *
+ * Its glyph draws its intent's filled variant (≙ SwiftUI, which draws a
+ * swipe action's image `.fill`): the action gives what it holds
+ * `symbolVariant: 'fill'`. Each action gives it, never `ui-swipe-actions`,
+ * whose content includes the row, and SwiftUI does not fill the row's own
+ * glyphs.
+ *
  * @uiPartOf ui-swipe-actions
  * @uiPurpose One quick action revealed by swiping a row: a tinted segment
  *   with a glyph over a short word.
  */
 @Directive({
   selector: 'button[uiSwipeAction]',
+  providers: [provideUiEnvironment(UiSwipeAction)],
   host: {
     class: 'ui-swipe-action',
     type: 'button',
@@ -89,8 +102,12 @@ let closeOpenRow: (() => void) | null = null;
     '[attr.data-edge]': 'edge',
   },
 })
-export class UiSwipeAction {
+export class UiSwipeAction implements UiEnvironmentSource {
   readonly uiTint = input<UiSwipeActionTint>('neutral');
+
+  /** What the action gives its glyph: the filled variant, as SwiftUI draws
+   *  a swipe action's image; the rest is where the action stands. */
+  readonly environment = uiEnvironment(() => ({ symbolVariant: 'fill' }));
 
   readonly element =
     inject<ElementRef<HTMLButtonElement>>(ElementRef).nativeElement;
@@ -119,7 +136,10 @@ export class UiSwipeAction {
  * ### The gesture
  * The row slides with the finger (a vertical move stays the page's
  * scroll), whole — its words are never squeezed — and is clipped by its
- * place in the list, so nothing hangs over the page's gutter. Each action
+ * place in the list, so nothing hangs over the page's gutter: standing in
+ * a list (`data-ui-context="list"`) the clip takes the segment's corners,
+ * the ones the group writes for the row it wraps
+ * (`--ui-list-row-start-radius`, `--ui-list-row-end-radius`). Each action
  * is a SEGMENT of the list, the house seam apart, growing out of the edge
  * into the room the row leaves.
  *
@@ -168,6 +188,7 @@ export class UiSwipeAction {
   encapsulation: ViewEncapsulation.None,
   host: {
     class: 'ui-swipe-actions',
+    '[attr.data-ui-context]': 'standing().context',
     '[attr.data-swipe]': 'shown()',
     '[attr.data-swiping]': 'swiping() ? "" : null',
     '[attr.data-full]': 'full()',
@@ -184,6 +205,10 @@ export class UiSwipeAction {
 export class UiSwipeActions {
   /** ≙ `allowsFullSwipe`: pulling on past the actions runs the primary one. */
   readonly uiFullSwipe = input(true, { transform: booleanAttribute });
+
+  /** Where the row stands (stamped as `data-ui-context`): a list's clip
+   *  takes the segment's corners. */
+  protected readonly standing = injectUiEnvironment();
 
   private readonly actions = contentChildren(UiSwipeAction);
   private readonly host =

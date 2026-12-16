@@ -8,13 +8,16 @@ import {
   type UiControlSize,
   type UiEnvironmentModifier,
   type UiHeaderProminence,
+  type UiImageScale,
   type UiLabelStyle,
+  type UiSymbolVariant,
 } from './environment';
 
 /*
  * THE ENVIRONMENT MODIFIERS (≙ SwiftUI's `.controlSize(_:)`, `.buttonStyle(_:)`,
- * `.labelStyle(_:)`, `.tint(_:)`, `.badgeProminence(_:)` and
- * `.headerProminence(_:)` on a container): a style set once on any
+ * `.labelStyle(_:)`, `.tint(_:)`, `.badgeProminence(_:)`,
+ * `.headerProminence(_:)`, `.imageScale(_:)` and `.symbolVariant(_:)` on a
+ * container): a style set once on any
  * element reaches the element and everything inside it, unless a nearer
  * modifier, a context that resets (a menu, an alert, the tab bar) or an
  * element's own input says otherwise.
@@ -174,5 +177,54 @@ export class UiHeaderProminenceDirective implements UiEnvironmentModifier {
   );
   readonly environmentValues = computed(() => ({
     headerProminence: this.uiHeaderProminence(),
+  }));
+}
+
+/**
+ * ≙ SwiftUI `.imageScale(_:)` on a container: the ladder step (small 16 ·
+ * medium 20 · large 24 px) every glyph inside takes unless it names its own
+ * `uiImageScale`. It beats the glyph tier a control gives what it holds, as
+ * `.imageScale` on a SwiftUI toolbar reaches its buttons' images. A menu, an
+ * alert and the tab bar reset it. On a `ui-icon` it sits under the icon's own
+ * input, so Angular hands the binding to both.
+ *
+ * @uiPurpose Sets the size step (small, medium, large) of every icon inside
+ *   an element.
+ * @uiSwiftUI `.imageScale(_:)`
+ * @uiAliases image scale, icon size, glyph size, small icons, large icons,
+ *   environment
+ */
+@Directive({
+  selector: '[uiImageScale]',
+  providers: [provideUiEnvironmentModifier(UiImageScaleDirective)],
+})
+export class UiImageScaleDirective implements UiEnvironmentModifier {
+  readonly uiImageScale = input<UiImageScale | undefined>(undefined);
+  readonly environmentValues = computed(() => ({
+    imageScale: this.uiImageScale(),
+  }));
+}
+
+/**
+ * ≙ SwiftUI `.symbolVariant(_:)` on a container: the cut every glyph inside
+ * draws unless it names its own `uiSymbolVariant` — `fill` draws an intent's
+ * `<intent>.fill` where the vocabulary has one, `none` the intent itself. A
+ * menu, an alert and the tab bar reset it (the tab bar fills its own). On a
+ * `ui-icon` it sits under the icon's own input, so Angular hands the binding
+ * to both.
+ *
+ * @uiPurpose Sets whether every icon inside an element draws its filled
+ *   variant.
+ * @uiSwiftUI `.symbolVariant(_:)`
+ * @uiAliases symbol variant, filled icons, fill, outline, environment
+ */
+@Directive({
+  selector: '[uiSymbolVariant]',
+  providers: [provideUiEnvironmentModifier(UiSymbolVariantDirective)],
+})
+export class UiSymbolVariantDirective implements UiEnvironmentModifier {
+  readonly uiSymbolVariant = input<UiSymbolVariant | undefined>(undefined);
+  readonly environmentValues = computed(() => ({
+    symbolVariant: this.uiSymbolVariant(),
   }));
 }

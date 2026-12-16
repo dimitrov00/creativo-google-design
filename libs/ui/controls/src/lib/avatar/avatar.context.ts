@@ -56,7 +56,6 @@ export const AVATAR_LOOKS = {
   list: REGULAR,
   listRow: REGULAR,
   form: REGULAR,
-  notice: REGULAR,
   menu: { controlSize: 'small' },
   alert: REGULAR,
   tabBar: REGULAR,

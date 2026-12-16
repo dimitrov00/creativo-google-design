@@ -167,7 +167,12 @@ function serviceFromVm(vm: AuthoredService): Service {
   };
 }
 
-function barbers(): readonly Barber[] {
+/**
+ * The demo barbers as stored. A barber named in `portraitless` has no
+ * portrait stored — all seven avatar fields `null` together, as a new
+ * team member's are.
+ */
+function barbers(portraitless: readonly string[]): readonly Barber[] {
   return BARBERS.map((vm, index): Barber => ({
     id: BarberId.of(vm.id),
     name: sure(LocalizedText.parse(vm.name)),
@@ -183,10 +188,19 @@ function barbers(): readonly Barber[] {
     barberStartsLocalDate: sure(LocalDate.parse('2024-01-01')),
     barberLastWorkingLocalDate: null,
     barberPastPeriods: [],
-    avatarMediaId: MediaRefId.of(`media-barber-${vm.id}`),
-    avatarMediaPath: vm.avatarSrc,
-    avatarMediaWidth: 1200,
-    avatarMediaHeight: 1500,
+    ...(portraitless.includes(vm.id)
+      ? {
+          avatarMediaId: null,
+          avatarMediaPath: null,
+          avatarMediaWidth: null,
+          avatarMediaHeight: null,
+        }
+      : {
+          avatarMediaId: MediaRefId.of(`media-barber-${vm.id}`),
+          avatarMediaPath: vm.avatarSrc,
+          avatarMediaWidth: 1200,
+          avatarMediaHeight: 1500,
+        }),
     avatarMediaBlurhash: null,
     avatarMediaFocalX: null,
     avatarMediaFocalY: null,
@@ -235,9 +249,11 @@ function shopFromVm(vm: AuthoredShop, index: number): ShopLocation {
  * The fixture catalogue as the live streams answer it — the demo barbers,
  * services and shops. No categories: nothing on the landing groups by them.
  */
-function fixtureCatalogPorts(): CatalogReadPorts {
+function fixtureCatalogPorts(
+  portraitless: readonly string[],
+): CatalogReadPorts {
   const services = SERVICES.map(serviceFromVm);
-  const people = barbers();
+  const people = barbers(portraitless);
   const shops = testShops();
   return {
     observeServices: () => of(Result.ok(services)),
@@ -290,11 +306,18 @@ function fixtureMediaPorts(): MediaResolvePorts {
 /**
  * The demo catalogue — barbers, services, shops — behind the catalogue's
  * ports, with the demo art and work strip behind the seams production
- * leaves empty (`CATALOG_ART`, `LANDING_WORK_SHOTS`).
+ * leaves empty (`CATALOG_ART`, `LANDING_WORK_SHOTS`). The demo barbers
+ * named in `portraitless` (authored ids) are stored with no portrait.
  */
-export function provideTestCatalog(): Provider[] {
+export function provideTestCatalog(
+  options: { readonly portraitless?: readonly string[] } = {},
+): Provider[] {
+  const portraitless = options.portraitless ?? [];
   return [
-    { provide: CATALOG_PORTS, useFactory: fixtureCatalogPorts },
+    {
+      provide: CATALOG_PORTS,
+      useFactory: () => fixtureCatalogPorts(portraitless),
+    },
     { provide: MEDIA_RESOLVE_PORTS, useFactory: fixtureMediaPorts },
     { provide: CATALOG_ART, useValue: DEMO_ART },
     { provide: LANDING_WORK_SHOTS, useValue: WORK_SHOTS },

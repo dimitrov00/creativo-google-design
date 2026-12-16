@@ -229,9 +229,10 @@
 
   <sc-section scTitle="What it gives its content">
     <ng-container scAbout>
-      Read from DI inside a real notice: the notice's context, and what every
-      element takes there from its own table. Its action is a small chip, so a
-      notice keeps its one line.
+      Read from DI inside a real notice. SwiftUI has no notice, so it gives its
+      content no context: it writes its action's style once inside itself, the
+      gray chip at the regular size, as a custom SwiftUI view would, and
+      everything else stands where the notice stands.
     </ng-container>
     <sc-gives-table scLabel="A notice gives">
       <ui-notice><span scGivesProbe></span></ui-notice>

@@ -2,7 +2,7 @@
    welcoming like every app's first screen), on the app's onboarding
    grammar: the DS stacks, spacers, reveal and the stacked page action bar
    lay it out. This file only sizes the screen and the hero, gives the
-   words their measure and air, and washes the orbit. Every selector is
+   words their measure and air, and washes the hero. Every selector is
    `staff-welcome`-prefixed. */
 
 /* The screen under the cover's bar (bare, but still measured): the shell
@@ -19,15 +19,23 @@
 /* The hero, as large as the screen lends it (owner 2026-11-17: "not
    breathing enough"): up to 20rem, never past ~45% of a short phone's
    height, over a soft wash of the accent — colour as a shape, the words
-   stay ink. */
-.staff-welcome__orbit {
-  --ui-avatar-orbit-size: min(20rem, 44svh);
-
+   stay ink. The wash is the page's own, on its own box round the orbit
+   (≙ `.background(RadialGradient)` on a stack holding the picture): the
+   full column wide and exactly the orbit tall, so a circle at the closest
+   side is the orbit's own disc, centred on it. */
+.staff-welcome__hero {
+  display: flex;
+  justify-content: center;
+  align-self: stretch;
   background: radial-gradient(
-    closest-side,
+    circle closest-side,
     color-mix(in srgb, var(--sys-color-accent) 14%, transparent),
     transparent
   );
+}
+
+.staff-welcome__orbit {
+  --ui-avatar-orbit-size: min(20rem, 44svh);
 }
 
 /* The words: a clear step below the picture, at a short measure so the

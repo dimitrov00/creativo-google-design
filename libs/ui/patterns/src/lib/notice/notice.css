@@ -13,9 +13,15 @@
      padding: a dense block nobody could scan. */
   .ui-notice {
     --ui-notice-tone: var(--sys-color-secondary-label);
-    /* The fill the words are measured against — the segment fill, or a
-       tone's wash below. */
-    --ui-notice-fill: var(--sys-color-surface-secondary);
+    /* The ground the words are measured against: the neutral fill, which
+       a caller may set on its own element (`--ui-notice-fill`, read here
+       and never declared by the notice: no place steps it, SwiftUI has no
+       notice to step), the segment grey where nothing does; or a tone's
+       wash below, which nothing changes. */
+    --ui-notice-ground: var(
+      --ui-notice-fill,
+      var(--sys-color-surface-secondary)
+    );
 
     display: flex;
     align-items: flex-start;
@@ -24,7 +30,7 @@
     padding: calc(var(--sys-space-unit) * 3.5) var(--sys-space-regular);
     border-radius: var(--control-radius-prominent);
     corner-shape: var(--sys-corner-shape);
-    background: var(--ui-notice-fill);
+    background: var(--ui-notice-ground);
     color: var(--sys-color-foreground);
   }
 
@@ -49,7 +55,7 @@
      is mud (owner, 2026-11-16), and a tone has to read as its own colour
      at a glance. */
   .ui-notice:not([data-tone='neutral']) {
-    --ui-notice-fill: color-mix(
+    --ui-notice-ground: color-mix(
       in srgb,
       var(--ui-notice-tone) var(--sys-alpha-tint),
       var(--sys-color-surface-elevated)
@@ -102,7 +108,7 @@
     color: color-mix(
       in srgb,
       var(--sys-color-foreground) 72%,
-      var(--ui-notice-fill)
+      var(--ui-notice-ground)
     );
     overflow-wrap: anywhere;
   }

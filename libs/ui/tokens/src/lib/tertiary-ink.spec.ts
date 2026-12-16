@@ -52,8 +52,8 @@ interface TertiaryAllowed {
 }
 
 /**
- * The rules that may ink in tertiary: nine marks that set `color`, the
- * stamp's own rule, and two inactive controls' words. Matched on the file
+ * The rules that may ink in tertiary: seven marks that set `color`, the
+ * stamp's own rule, and three inactive controls' words. Matched on the file
  * and the folded selector.
  */
 const TERTIARY_ALLOWED: readonly TertiaryAllowed[] = [
@@ -80,18 +80,6 @@ const TERTIARY_ALLOWED: readonly TertiaryAllowed[] = [
       'A mark: the placeholder glyph of a bag line whose service has no photo.',
   },
   {
-    file: 'libs/features/shared/visits/src/lib/event-head/staff-event-head.css',
-    selector:
-      '.staff-event-head__line ui-icon, .staff-event-head__quote ui-icon',
-    reason:
-      'Marks: the glyphs before the event head’s fact lines and its quote.',
-  },
-  {
-    file: 'libs/features/staff/dashboard/src/lib/staff-dashboard/staff-dashboard.css',
-    selector: '.agenda-card__party ui-icon',
-    reason: 'A mark: the party glyph beside the agenda card’s head count.',
-  },
-  {
     file: 'libs/features/staff/dashboard/src/lib/staff-dashboard/staff-dashboard.css',
     selector: '.staff-run__open',
     reason:
@@ -113,6 +101,13 @@ const TERTIARY_ALLOWED: readonly TertiaryAllowed[] = [
     selector: "[data-foreground-style='tertiary'][data-foreground-style]",
     reason:
       'The stamp’s own rule; the template case below holds that it lands on a ui-icon only.',
+  },
+  {
+    file: 'libs/ui/patterns/src/lib/list-row/list-row.css',
+    selector:
+      ".ui-list-row:not([data-ui-context='menu'], [data-row-background='glass'], [data-variant='prominent']):is(:disabled, [aria-disabled='true'])",
+    reason:
+      'An inactive control’s words: a disabled List row Button (≙ `.disabled(true)`), its quiet lines with it.',
   },
   {
     file: 'libs/ui/patterns/src/lib/date-badge/date-badge.css',
@@ -188,7 +183,9 @@ describe('the tertiary ink over the tree', () => {
       TERTIARY_ALLOWED.length,
     );
     expect(templates.length).toBeGreaterThan(20);
-    // The one stamp in the tree: the showcase crumb's disclosure glyph.
+    // It finds the tertiary stamps the templates write, the showcase
+    // crumb's disclosure glyph among them (features stamp glyphs too;
+    // the last case below holds every stamp to a `ui-icon`).
     expect(
       templates
         .flatMap(({ file, text }) => openingTags(text, file))

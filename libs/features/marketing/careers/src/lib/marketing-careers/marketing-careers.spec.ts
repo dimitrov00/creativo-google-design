@@ -235,6 +235,17 @@ describe('MarketingCareers', () => {
     const host: HTMLElement = fixture.nativeElement;
     expect(host.querySelector('[data-testid="careers-empty"]')).not.toBeNull();
     expect(host.querySelector('[data-testid="careers-list"]')).toBeNull();
+    // The empty state carries the page's one Instagram action: no closer
+    // asks «don't see your role?» under a list that is not there.
+    expect(host.querySelector('[data-testid="careers-closer"]')).toBeNull();
+    expect(host.querySelectorAll('main a[href*="instagram"]').length).toBe(1);
+    // ≙ the secondary ink ContentUnavailableView gives its description,
+    // said explicitly because ui-empty-state has no description part.
+    expect(
+      host
+        .querySelector('[data-testid="careers-empty"] ui-empty-state p[uitext]')
+        ?.getAttribute('data-foreground-style'),
+    ).toBe('secondary');
   });
 
   /** The page with its first role tapped: the role's sheet is up. */

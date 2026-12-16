@@ -60,7 +60,8 @@ export class MarkScalePage {
     { value: 400, label: '400 т.', detail: ['Продукт'] },
   ];
 
-  /** Words at both ends and the middle: the ends hug the track. */
+  /** Words at both ends and the middle: each centres on its point, and
+   *  the ends stop at the scale's edge. */
   protected readonly ends: readonly UiMark[] = [
     { value: 0, label: '0,00 €' },
     { value: 14, label: 'половината' },

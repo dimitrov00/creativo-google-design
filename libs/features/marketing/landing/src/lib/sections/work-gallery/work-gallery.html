@@ -61,37 +61,43 @@
   </div>
 
   <!-- Lightbox — ui-sheet owns scrim, layering, Escape/backdrop dismissal,
-       focus trap/restore and body scroll lock. `data-on-media` flips the
-       ring hairline to the white on-media ramp (the scrim below is black in
-       both themes). -->
+       focus trap/restore and body scroll lock. The photo IS the card: the
+       sheet hugs it and draws no surface of its own
+       (≙ .presentationSizing(.fitted) + .presentationBackground(.clear)).
+       `data-on-media` flips the ring hairline to the white on-media ramp
+       (the scrim below is black in both themes). -->
   <ui-sheet
     class="cr-gallery__lightbox"
     data-testid="work-gallery-lightbox"
     data-on-media
     uiPlacement="center"
+    uiPresentationSizing="fitted"
+    uiPresentationBackground="clear"
     uiMaterial="thin"
     [uiIsPresented]="lightboxShot() !== null"
     (uiOnDismiss)="closeLightbox()"
     [attr.aria-label]="lightboxAlt()"
   >
     @if (lightboxShot(); as shot) {
-    <img
-      class="cr-gallery__lightbox-image"
-      [src]="shot.src"
-      [alt]="words.text(shot.alt)"
-    />
-    <div uiOverlay="ring" aria-hidden="true"></div>
-    <button
-      type="button"
-      uiButton
-      uiRole="close"
-      uiButtonStyle="glass"
-      uiBackdrop="media"
-      uiLabelStyle="iconOnly"
-      class="cr-gallery__lightbox-close"
-      data-testid="work-gallery-lightbox-close"
-      (click)="closeLightbox()"
-    ></button>
+    <div class="cr-gallery__lightbox-frame">
+      <img
+        class="cr-gallery__lightbox-image"
+        [src]="shot.src"
+        [alt]="words.text(shot.alt)"
+      />
+      <div uiOverlay="ring" aria-hidden="true"></div>
+      <button
+        type="button"
+        uiButton
+        uiRole="close"
+        uiButtonStyle="glass"
+        uiBackdrop="media"
+        uiLabelStyle="iconOnly"
+        class="cr-gallery__lightbox-close"
+        data-testid="work-gallery-lightbox-close"
+        (click)="closeLightbox()"
+      ></button>
+    </div>
     }
   </ui-sheet>
 </ng-container>

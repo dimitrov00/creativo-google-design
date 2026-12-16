@@ -95,7 +95,9 @@
 /* EVERY FACT under the name, in the mono face — one advance per glyph, the
    owner's ruling for data (2026-09-16) — in secondary ink; a glyph leads a
    line that would otherwise be an anonymous string of characters, sized off
-   the line and quieter than it.
+   the line (the icon's own size knob, set on the line) and quieter than it
+   (the glyph's own `uiForegroundStyle="tertiary"`, ≙ `.foregroundStyle(
+   .tertiary)` on the Image of a Label).
 
    The glyph rides the FIRST line. A regular head's fact may wrap (a long
    address), and centred against the wrapped block the glyph floated beside
@@ -104,6 +106,8 @@
    line's leading leaves over the glyph's em box — the same seat `center`
    gave it while the line was one line, to the pixel. */
 .staff-event-head__line {
+  --ui-icon-size: var(--staff-event-icon-size);
+
   display: flex;
   align-items: flex-start;
   gap: var(--sys-space-tight);
@@ -112,14 +116,7 @@
   color: var(--sys-color-secondary-label);
 }
 
-.staff-event-head__line ui-icon,
-.staff-event-head__quote ui-icon {
-  flex: 0 0 auto;
-  font-size: var(--staff-event-icon-size);
-  color: var(--sys-color-tertiary-label, var(--sys-color-secondary-label));
-}
-
-.staff-event-head__line ui-icon {
+.staff-event-head__glyph {
   margin-block-start: calc(
     (
         var(--staff-event-line-size) * var(--staff-event-leading) -
@@ -136,6 +133,8 @@
    struck: the title alone carries an hour that did not happen, and a
    no-show's «ще закъснея» is evidence. */
 .staff-event-head__quote {
+  --ui-icon-size: var(--staff-event-icon-size);
+
   display: flex;
   align-items: center;
   gap: var(--sys-space-tight);
@@ -267,36 +266,6 @@
   white-space: pre;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-/* THE TITLE'S TRAILING FIGURE (wave D r2). A host may set one thing at the
-   end of the title's line through `[uiTrailing]`: the glance's featured
-   visit puts its money there. Only the title shares a line with it. The
-   title wraps short of it, and every fact line and the quote run the
-   head's whole width under both. A figure in a column of its own held that
-   column down the card's full height, so at 330 the facts read «Креативо ·
-   Млад…» over ≈120 pt of empty column under «27,50 €». The title and the
-   figure share their first baseline, however many lines the title wraps
-   to; a row alone on its line aligns as it did. */
-.staff-event-head__lines:has(> [uitrailing]) {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: var(--sys-space-regular);
-  align-items: first baseline;
-}
-
-.staff-event-head__lines:has(> [uitrailing]) > * {
-  grid-column: 1 / -1;
-}
-
-.staff-event-head__lines:has(> [uitrailing]) > .staff-event-head__title {
-  grid-row: 1;
-  grid-column: 1;
-}
-
-.staff-event-head__lines > [uitrailing] {
-  grid-row: 1;
-  grid-column: 2;
 }
 
 /* ── THE STATES — the head's own, stamped by its inputs ─────────────────

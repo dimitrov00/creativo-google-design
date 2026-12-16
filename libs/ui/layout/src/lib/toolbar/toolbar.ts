@@ -1,11 +1,14 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  Directive,
   ViewEncapsulation,
   booleanAttribute,
+  computed,
   input,
 } from '@angular/core';
 import {
+  UI_CONTROL_BACKDROP_FROSTED,
   provideUiEnvironment,
   uiEnvironment,
   type UiEnvironmentSource,
@@ -24,8 +27,15 @@ export type UiToolbarPlacement = 'top' | 'bottom';
  * content dissolves as it passes underneath — the mirror of
  * `ui-page-action-bar`'s bottom ramp, and the right chrome for a bar floating
  * over something that must stay visible behind it, like a map.
+ * `pinnedHeader` is a scrim bar that carries a pinned header row (a month's
+ * weekday key): a bar with a header in it is a header, and a header is
+ * solid, so its own box stands on the page ground and the same ramp hangs
+ * off its bottom edge, 3 rem tall, where the content scrolling up dissolves
+ * under it instead of being cut (≙ `.toolbarBackgroundVisibility(.visible)`
+ * over the soft scroll edge; iOS Calendar's month view).
  */
-export type UiToolbarBackground = 'automatic' | 'hidden' | 'scrim';
+export type UiToolbarBackground =
+  'automatic' | 'hidden' | 'scrim' | 'pinnedHeader';
 
 /**
  * Horizontal bar — app header / action bar (top), or a bottom action bar.
@@ -34,9 +44,17 @@ export type UiToolbarBackground = 'automatic' | 'hidden' | 'scrim';
  * bar gives its items `topBar`, a bottom one `bottomBar`, and both stand
  * them on the bar's surface — except a `hidden` bar, which adds nothing, so
  * what is behind its items is what is behind the page. It stamps that
- * context as `data-ui-provides`. A transparent bar over media writes no
- * `--ui-control-backdrop` (today's look; docs/designs/contextual-styling.md
- * § 4).
+ * context as `data-ui-provides`. A sticky `scrim` bar, which content
+ * scrolls under, frosts its translucent controls: it writes
+ * `--ui-control-backdrop` (control-backdrop.ts in `@creativo/ui/environment`;
+ * ≙ iOS 26, where a toolbar's items are glass). Every other bar is opaque
+ * where its controls stand, or still behind them, and writes nothing (the
+ * cost rule). A transparent bar over media writes nothing either (today's
+ * look; docs/designs/contextual-styling.md § 4).
+ *
+ * Its principal item (`uiToolbarPrincipal`, ≙ `ToolbarItem(placement:
+ * .principal)`) is centred on the bar whatever the items before and after
+ * it weigh.
  *
  * @uiPurpose A horizontal bar for a page header or a bottom action bar that
  *   holds its title and actions.
@@ -61,12 +79,21 @@ export type UiToolbarBackground = 'automatic' | 'hidden' | 'scrim';
     '[attr.data-sticky]': "uiSticky() ? '' : null",
     '[attr.data-placement]': 'uiPlacement()',
     '[attr.data-toolbar-background]': 'uiToolbarBackground()',
+    '[style.--ui-control-backdrop]': 'controlBackdrop()',
   },
 })
 export class UiToolbar implements UiEnvironmentSource {
   readonly uiSticky = input(false, { transform: booleanAttribute });
   readonly uiPlacement = input<UiToolbarPlacement>('top');
   readonly uiToolbarBackground = input<UiToolbarBackground>('automatic');
+
+  /** The CSS channel beside the environment: a sticky scrim bar is the one
+   *  that content scrolls under, so its translucent controls frost. */
+  protected readonly controlBackdrop = computed(() =>
+    this.uiSticky() && this.uiToolbarBackground() === 'scrim'
+      ? UI_CONTROL_BACKDROP_FROSTED
+      : null,
+  );
 
   /** What the bar gives its items: where they stand and what is behind
    *  them, the bar's own fill (not raised) unless its background is hidden. */
@@ -79,3 +106,34 @@ export class UiToolbar implements UiEnvironmentSource {
     };
   });
 }
+
+/**
+ * The bar's principal item (≙ `ToolbarItem(placement: .principal)`): centred
+ * on the BAR, whatever the items before and after it weigh. A view switch
+ * between a back button and two trailing actions sits in the bar's middle,
+ * not in the middle of the room the others leave. It stands out of the
+ * row's inline flow (the items around it lay out as if it were not there:
+ * one spacer between the leading and the trailing items) and keeps the
+ * block place its row gives it, so it may stand inside a row of the
+ * caller's own. The bar is its containing block: nothing between them may
+ * be positioned.
+ *
+ * WHERE IT GOES. SwiftUI's `ToolbarItem(placement: .principal) { … }` is a
+ * wrapper, and so is this, on an element the caller owns:
+ * `<div uiToolbarPrincipal><ui-segmented-control …/></div>`. Its part class
+ * is one class (0,1,0), and an element's own sheet that positions its host
+ * outranks it: a button with a dot badge, a count or a spinner is
+ * `position: relative` at (0,2,0) (button.css) and would stand in the row,
+ * uncentred. Written straight on an element, then, only one whose sheet
+ * sets no position, inset or inline margin on its host (the segmented
+ * control's sheet sets none).
+ *
+ * @uiPartOf ui-toolbar
+ * @uiPurpose Centres one item, a title or a view switch, on the toolbar
+ *   whatever the leading and trailing items weigh.
+ */
+@Directive({
+  selector: '[uiToolbarPrincipal]',
+  host: { class: 'ui-toolbar__principal' },
+})
+export class UiToolbarPrincipal {}

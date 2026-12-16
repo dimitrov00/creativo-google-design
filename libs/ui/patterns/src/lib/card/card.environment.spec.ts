@@ -69,7 +69,18 @@ describe('UiCard — where its content stands', () => {
     expect(uiEnvironmentAt(fixture, '[data-testid="inside"]').backdrop).toBe(
       'surfaceSecondary',
     );
+  });
+
+  it('an elevated card puts what is in it on its lighter surface (`surfaceElevated`)', () => {
+    const { fixture, card } = render();
     fixture.componentInstance.tone.set('elevated');
+    fixture.detectChanges();
+
+    expect(card.environment().backdrop).toBe('surfaceElevated');
+    expect(uiEnvironmentAt(fixture, '[data-testid="inside"]').backdrop).toBe(
+      'surfaceElevated',
+    );
+    fixture.componentInstance.tone.set('accent');
     fixture.detectChanges();
     expect(card.environment().backdrop).toBe('surface');
   });

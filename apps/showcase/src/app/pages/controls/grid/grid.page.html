@@ -18,9 +18,12 @@
         When <code>uiAdaptiveMinimum</code> is set it takes over the template
         and <code>uiColumns</code> is ignored.
       </sc-practice>
-      <sc-practice scLead="Step the column count in your own media queries.">
-        The count is published as <code>--ui-grid-columns</code>, so a consumer
-        may override it for responsive column steps.
+      <sc-practice
+        scLead="Let the room set the count with an adaptive minimum."
+      >
+        The count is written on the grid itself, so a media query on your own
+        class never changes it. Columns that answer the width are
+        <code>uiAdaptiveMinimum</code>: as many as fit at that minimum.
       </sc-practice>
       <sc-practice scLead="Loosen the rows with the row gap.">
         <code>uiSpacing</code> alone gaps both axes.
@@ -32,9 +35,9 @@
 
   <sc-demo scTitle="uiColumns">
     <ng-container scAbout>
-      A fixed track count. The count is also published as
-      <code>--ui-grid-columns</code>, so consumers may override it in their own
-      media queries for responsive column steps.
+      A fixed track count, published as <code>--ui-grid-columns</code> for the
+      grid's own rule. For a count that follows the width, use
+      <code>uiAdaptiveMinimum</code>.
     </ng-container>
     <ui-stack uiSpacing="comfortable">
       @for (count of columnCounts; track count) {
