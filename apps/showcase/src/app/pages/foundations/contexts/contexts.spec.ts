@@ -24,7 +24,7 @@ import {
 import { UI_CONTEXTS, type UiContext } from '@creativo/ui/environment';
 import { SECTION_HEADER_LOOKS } from '@creativo/ui/patterns';
 import { LABEL_LOOKS } from '@creativo/ui/icons';
-import { MENU_LOOKS } from '@creativo/ui/patterns';
+import { LIST_ROW_LOOKS, MENU_LOOKS } from '@creativo/ui/patterns';
 import { ContextsPage } from './contexts.page';
 import { SC_CONTEXT_ELEMENTS, type ScContextElement } from './context-sample';
 
@@ -404,6 +404,54 @@ describe('the Contexts page', () => {
           .querySelector('[data-probe="badge"] code')
           ?.textContent?.includes('on media'),
       ).toBe(true);
+    });
+  });
+
+  describe('the list row', () => {
+    const SECTION = 'a-row-every-place';
+
+    it('reads each cell’s context, and draws its table’s look there: a segment in a list and a form, glass in a menu’s list', () => {
+      const cells = Array.from(
+        sectionOf(page, SECTION).querySelectorAll<HTMLElement>(
+          '[data-context]',
+        ),
+      );
+      expect(cells.map((cell) => cell.dataset['context'])).toEqual([
+        'content',
+        'card',
+        'list',
+        'form',
+        'menu',
+      ]);
+      for (const cell of cells) {
+        const context = cell.dataset['context'] as UiContext;
+        const readings = Array.from(
+          cell.querySelectorAll<HTMLElement>('[data-reads]'),
+        ).map((reading) => reading.dataset['reads']);
+        // A row in a menu stands in the menu's list, as in any list.
+        const standsIn = context === 'menu' ? 'list' : context;
+        expect(readings.length).toBeGreaterThan(0);
+        expect(readings).toEqual(readings.map(() => standsIn));
+        const look =
+          context === 'menu'
+            ? { ...LIST_ROW_LOOKS.list, background: 'glass' }
+            : LIST_ROW_LOOKS[context];
+        for (const row of Array.from(
+          cell.querySelectorAll<HTMLElement>('.ui-list-row[data-sc-probe]'),
+        )) {
+          expect(row.dataset['rowBackground']).toBe(look.background);
+          expect(row.dataset['rowLayout']).toBe(look.layout);
+        }
+      }
+    });
+
+    it('prints the look each row drew under its cell', () => {
+      const list = sectionOf(page, SECTION).querySelector<HTMLElement>(
+        '[data-context="list"]',
+      )!;
+      expect(
+        list.querySelector('[data-probe="row"] code')?.textContent,
+      ).toContain('segment');
     });
   });
 

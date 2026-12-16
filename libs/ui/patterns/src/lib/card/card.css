@@ -28,6 +28,20 @@
      card stamps the attribute from its own uiPadding input and the one
      modifier grammar pads it; no per-component restatement. */
 
+  /* THE CARD'S EDGE, written for what bleeds to it. A card draws a radius
+     but never clips (a menu or popover must escape it), so a child that
+     touches its edge rounds the corners it touches itself: a row standing
+     in the card at its top or bottom reads this (list-row.css, «THE CARD
+     EDGE»). Written only where the content bleeds to the edge
+     (`uiPadding="none"`), and reset on every card, so a card in a card
+     says its own. */
+  .ui-card {
+    --ui-card-edge-radius: initial;
+  }
+  .ui-card[data-padding='none'] {
+    --ui-card-edge-radius: var(--control-radius-prominent);
+  }
+
   .ui-card[data-tone='accent'] {
     background: color-mix(
       in srgb,

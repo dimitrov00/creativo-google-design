@@ -4,7 +4,13 @@ import { UiAvatar } from '@creativo/ui/controls';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import type { UiListRowAlignment, UiListRowSize } from '@creativo/ui/patterns';
-import { UiListGroup, UiListRow } from '@creativo/ui/patterns';
+import {
+  LIST_ROW_LOOKS,
+  UiCard,
+  UiForm,
+  UiListGroup,
+  UiListRow,
+} from '@creativo/ui/patterns';
 import {
   UiForegroundStyleDirective,
   UiFrameDirective,
@@ -18,6 +24,8 @@ import {
 } from '@showcase/shared/anatomy';
 import { ScDoDont } from '@showcase/shared/do-dont';
 import { ScCaption } from '@showcase/shared/caption';
+import { ScContextTable } from '@showcase/shared/context-table';
+import { ScFigure, ScFigures } from '@showcase/shared/figure';
 import { ScPage } from '@showcase/shared/page';
 import { ScPractice } from '@showcase/shared/practice';
 import { ScSection } from '@showcase/shared/section';
@@ -28,6 +36,9 @@ import { ScSection } from '@showcase/shared/section';
   imports: [
     ScCaption,
     ScAnatomy,
+    ScContextTable,
+    ScFigure,
+    ScFigures,
     RouterLink,
     ScDemo,
     ScDoDont,
@@ -35,6 +46,8 @@ import { ScSection } from '@showcase/shared/section';
     ScPractice,
     ScSection,
     UiAvatar,
+    UiCard,
+    UiForm,
     UiFrameDirective,
     UiIcon,
     UiForegroundStyleDirective,
@@ -47,6 +60,9 @@ import { ScSection } from '@showcase/shared/section';
   styleUrl: './list-row.page.css',
 })
 export class ListRowPage {
+  /** The row's context table, for «In context». */
+  protected readonly looks = LIST_ROW_LOOKS;
+
   /** The element's pieces, found on the live element by selector. */
   protected readonly anatomyParts: readonly ScAnatomyPart[] = [
     {

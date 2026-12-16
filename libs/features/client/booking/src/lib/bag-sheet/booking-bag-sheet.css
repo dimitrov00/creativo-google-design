@@ -237,7 +237,9 @@ lib-booking-bag-sheet {
  * The bar also centres its cluster and cancels the primary's trailing dock at
  * this width — right for a row of buttons, wrong for a total, which stops
  * reading as the bag's bottom line the moment it drifts inward. Unlayered
- * feature CSS, so it outranks the DS layer without a specificity fight.
+ * feature CSS, so it outranks the DS layer without a specificity fight. It
+ * keys on the primary's mark, never its look; it goes the day the sheet bar
+ * can be told it holds a total (contextual-styling, «As built in Phase 7»).
  */
 @media (min-width: 761px) {
   .bag__body {
@@ -259,7 +261,7 @@ lib-booking-bag-sheet {
     );
   }
 
-  .bag__actions > [data-button-style='borderedProminent'] {
+  .bag__actions > [uiprimaryaction] {
     margin-inline-start: auto;
   }
 }

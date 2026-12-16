@@ -60,6 +60,20 @@ describe('UiCard — where its content stands', () => {
     ).toBe('increased');
   });
 
+  it('a muted card puts what is in it on its grey (`surfaceSecondary`)', () => {
+    const { fixture, card } = render();
+    fixture.componentInstance.tone.set('muted');
+    fixture.detectChanges();
+
+    expect(card.environment().backdrop).toBe('surfaceSecondary');
+    expect(uiEnvironmentAt(fixture, '[data-testid="inside"]').backdrop).toBe(
+      'surfaceSecondary',
+    );
+    fixture.componentInstance.tone.set('elevated');
+    fixture.detectChanges();
+    expect(card.environment().backdrop).toBe('surface');
+  });
+
   it('a link card provides the same', () => {
     const { fixture } = render();
     const link = (fixture.nativeElement as HTMLElement).querySelector(

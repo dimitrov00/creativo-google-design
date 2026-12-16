@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
   UiChip,
+  UiSearchDropdown,
   UiSearchField,
   type UiSearchFieldToken,
 } from '@creativo/ui/controls';
@@ -43,6 +44,7 @@ function token(
     ScSection,
     UiChip,
     UiScrollRow,
+    UiSearchDropdown,
     UiSearchField,
     UiStack,
   ],

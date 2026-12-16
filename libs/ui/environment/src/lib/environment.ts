@@ -137,8 +137,10 @@ export type UiContext =
   | 'tabBar';
 
 /** What is behind the element (≙ `backgroundStyle`, Liquid Glass adapting to
- *  what is under it). */
-export type UiBackdrop = 'surface' | 'material' | 'media';
+ *  what is under it). `surfaceSecondary` is the grey a muted card and a list
+ *  group's segments paint (≙ `secondarySystemGroupedBackground`): a page's
+ *  surface one step down, where a graphic cut for white loses contrast. */
+export type UiBackdrop = 'surface' | 'surfaceSecondary' | 'material' | 'media';
 
 export type UiEnvironment = {
   readonly context: UiContext;

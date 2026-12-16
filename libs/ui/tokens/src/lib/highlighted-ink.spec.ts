@@ -150,6 +150,13 @@ const highlightedOf = (token: string): string => `${token}-highlighted`;
 const CARD = 'libs/ui/patterns/src/lib/card/card.css';
 const LIST_ROW = 'libs/ui/patterns/src/lib/list-row/list-row.css';
 const LIST_GROUP = 'libs/ui/patterns/src/lib/list-group/list-group.css';
+const THEME_CONTEXTS = 'libs/ui/tokens/theme-contexts.css';
+/**
+ * The quiet channel (contextual styling, Phase 7): the ink a quiet line
+ * reads, which a row that paints a fill under it writes — a chosen row, a
+ * glass segment — with its highlighted twin, and the grammar steps.
+ */
+const QUIET_CHANNEL = '--ui-quiet-ink';
 const CHOICE_TILES = 'libs/ui/controls/src/lib/choice-tiles/choice-tiles.css';
 const MEDAL = 'libs/ui/patterns/src/lib/medal/medal.css';
 const BADGE = 'libs/ui/button/src/lib/badge/badge.css';
@@ -599,12 +606,19 @@ describe('modifiers.css · the inks step where the layer is painted', () => {
     const rules = grammar.filter(repoints);
     expect(rules).toHaveLength(2);
     for (const rule of rules) {
-      expect(declaredNames(rule.body).sort()).toEqual([...STEPPED].sort());
+      expect(declaredNames(rule.body).sort()).toEqual(
+        [...STEPPED, QUIET_CHANNEL].sort(),
+      );
       for (const token of STEPPED) {
         expect(foldSelector(declared(rule.body, token) ?? '')).toBe(
           `var(${highlightedOf(token)})`,
         );
       }
+      // …and the quiet channel its twin, which only a fill writes: where
+      // none did the channel goes unset and a line reads the stepped ink.
+      expect(declared(rule.body, QUIET_CHANNEL)).toBe(
+        `var(${highlightedOf(QUIET_CHANNEL)})`,
+      );
       expect(declared(rule.body, 'color')).toBeUndefined();
       expect(rule.within).toContain('@layer sys-components');
     }
@@ -622,6 +636,21 @@ describe('modifiers.css · the inks step where the layer is painted', () => {
 
 /** A chosen row: the one surface that is a fill under whatever it holds. */
 const CHOSEN_ROW = '.ui-list-row[data-selected]';
+/** The gate the grammar paints its layer behind: a surface that is not disabled. */
+const LIVE = ":not(:disabled, [aria-disabled='true'], [data-disabled])";
+/**
+ * A glass segment (a list's row on a menu's material) that is not chosen
+ * nor disabled: a fill under a quiet line, which writes the quiet channel.
+ */
+const GLASS_ROW = `.ui-list-row[data-row-background='glass']:not([data-selected])${LIVE}`;
+/** The quiet stamp (`uiForegroundStyle="secondary"`), as modifiers.css keys it. */
+const QUIET_STAMP =
+  "[data-foreground-style='secondary'][data-foreground-style]";
+const STATUS_DETAIL = '.ui-status-indicator > [uidetail]';
+/** The quiet lines: they read the quiet channel. */
+const QUIET_READERS: readonly string[] = [QUIET_STAMP, STATUS_DETAIL];
+/** The rows that paint a fill under a quiet line: they write the channel. */
+const QUIET_WRITERS: readonly string[] = [CHOSEN_ROW, GLASS_ROW];
 
 const MENU = 'libs/ui/patterns/src/lib/menu/menu.css';
 /**
@@ -667,17 +696,37 @@ it('the highlighted inks and the highlighted strength are read where a layer is 
     [
       ...grammarReaders,
       ...Object.values(COMMAND_LAYERS).map((selector) => `${MENU} ${selector}`),
+      // The rows that write the quiet channel name its twin for the grammar.
+      `${LIST_ROW} ${CHOSEN_ROW}`,
+      `${LIST_ROW} ${GLASS_ROW}`,
     ].sort(),
   );
 });
 
 // ── 5. The surfaces ───────────────────────────────────────────────────
 
-/** A grouped segment: a row in a list group, bare or wrapped. */
+/**
+ * A grouped segment: a row that draws the segment where it stands (in a
+ * list, a form), on a page or as glass on a menu's material — its own
+ * stamp, no rule of the group's over its children.
+ */
 const SEGMENT =
-  '.ui-list-group > .ui-list-row, .ui-list-group > :not(.ui-list-row) > .ui-list-row';
+  ".ui-list-row:is([data-row-background='segment'], [data-row-background='glass'])";
 const CHOSEN_SEGMENT =
-  '.ui-list-group > .ui-list-row[data-selected], .ui-list-group > :not(.ui-list-row) > .ui-list-row[data-selected]';
+  ".ui-list-row[data-selected]:is([data-row-background='segment'], [data-row-background='glass'])";
+/** The segment's fill knob, as the row reads it: the segment grey by default. */
+const FILL_KNOB = /var\(--ui-list-row-fill, (var\(--[\w-]+\))\)/;
+/** A segment's paint on a page: the knob unset, its default. */
+const onPage = (value: string): string => value.replace(FILL_KNOB, '$1');
+/** The list's context block that lays a glass segment on the control fill. */
+const GLASS_BLOCK =
+  ".ui-list-row[data-ui-context='list'][data-row-background='glass']";
+/** A segment's paint on a menu's glass: the knob as the context block sets it. */
+const onGlass = (value: string): string =>
+  value.replace(
+    FILL_KNOB,
+    said(THEME_CONTEXTS, GLASS_BLOCK, '--ui-list-row-fill'),
+  );
 
 describe('a card, a row and a tile under the grammar', () => {
   it.each([
@@ -693,7 +742,10 @@ describe('a card, a row and a tile under the grammar', () => {
   );
 
   it('a row in a group and a neutral row stand on the segment grey', () => {
-    expect(said(LIST_GROUP, SEGMENT, 'background')).toBe(
+    expect(said(LIST_ROW, SEGMENT, 'background')).toBe(
+      'var(--ui-list-row-fill, var(--sys-color-surface-secondary))',
+    );
+    expect(onPage(said(LIST_ROW, SEGMENT, 'background'))).toBe(
       'var(--sys-color-surface-secondary)',
     );
     expect(
@@ -715,7 +767,7 @@ describe('a card, a row and a tile under the grammar', () => {
     (theme) => {
       const tokens = themeTokens(theme);
       const painted = solid(
-        said(LIST_GROUP, CHOSEN_SEGMENT, 'background'),
+        onPage(said(LIST_ROW, CHOSEN_SEGMENT, 'background')),
         tokens,
       );
       const measured = over(
@@ -737,9 +789,9 @@ describe('a card, a row and a tile under the grammar', () => {
       WORD,
     ],
     [
-      'a chosen row’s quiet line',
+      'a chosen row’s quiet line, through the channel the row writes',
       LIST_ROW,
-      ".ui-list-row[data-selected] [data-foreground-style='secondary'][data-foreground-style]",
+      CHOSEN_ROW,
       FILL_WORD,
     ],
     [
@@ -747,12 +799,6 @@ describe('a card, a row and a tile under the grammar', () => {
       STATUS_INDICATOR,
       '.ui-status-indicator > [uidetail]',
       WORD,
-    ],
-    [
-      'a status line’s detail in a chosen row',
-      LIST_ROW,
-      `${CHOSEN_ROW} .ui-status-indicator > [uidetail]`,
-      FILL_WORD,
     ],
     [
       'a choice tile’s detail',
@@ -774,19 +820,33 @@ describe('a card, a row and a tile under the grammar', () => {
       WORD,
     ],
     [
+      'a glass segment’s quiet line, through the channel the row writes',
+      LIST_ROW,
+      GLASS_ROW,
+      FILL_WORD,
+    ],
+    [
       'the tertiary stamp',
       MODIFIERS,
       "[data-foreground-style='tertiary'][data-foreground-style]",
       MARK,
     ],
   ] as const)('%s reads an ink the grammar steps', (_, file, selector, ink) => {
-    expect(said(file, selector, 'color')).toBe(`var(${ink})`);
+    // A quiet line reads the channel, falling back to the plain ink; a row
+    // that paints a fill under it writes the channel, and nothing else.
+    const quiet = QUIET_READERS.includes(selector);
+    const writes = QUIET_WRITERS.includes(selector);
+    expect(
+      writes
+        ? said(file, selector, QUIET_CHANNEL)
+        : said(file, selector, 'color'),
+    ).toBe(quiet ? `var(${QUIET_CHANNEL}, var(${ink}))` : `var(${ink})`);
   });
 
   /**
-   * A status line's detail carries no stamp, so the chosen row's rule for
-   * a quiet line does not find it, and the row names it. Without that rule
-   * it stood on the wash in the ink cut for a bare ground.
+   * A status line's detail carries no stamp, so it reads the quiet channel
+   * the chosen row writes, as the stamp does. Without it the detail stood
+   * on the wash in the ink cut for a bare ground.
    */
   describe('why a chosen row names a status line’s detail', () => {
     const WASH = 'the selection wash';
@@ -1967,9 +2027,15 @@ describe('list-row.css · a chosen row gives a tone word its ink for a fill', ()
     },
   );
 
-  it('re-points those six tokens and no other: the quiet inks keep their own rules', () => {
+  it('re-points those six tokens and no other, and writes the quiet channel: a quiet line reads it', () => {
     const [rule] = chosen as [CssRule];
-    expect(declaredNames(rule.body).sort()).toEqual([...REPOINTED].sort());
+    expect(declaredNames(rule.body).sort()).toEqual(
+      [...REPOINTED, QUIET_CHANNEL, highlightedOf(QUIET_CHANNEL)].sort(),
+    );
+    expect(said(LIST_ROW, CHOSEN_ROW, QUIET_CHANNEL)).toBe(`var(${FILL_WORD})`);
+    expect(said(LIST_ROW, CHOSEN_ROW, highlightedOf(QUIET_CHANNEL))).toBe(
+      `var(${highlightedOf(FILL_WORD)})`,
+    );
   });
 
   it('on no state and behind no gate, in the grammar’s own cascade layer', () => {
@@ -2016,13 +2082,15 @@ it('a tone’s inks for a fill are read by a chosen row alone, and declared by t
   ).toEqual([]);
 });
 
-it('outside the themes a highlighted twin is declared by a chosen row alone', () => {
+it('outside the themes a highlighted twin is declared by the rows that paint a fill under a word alone: a chosen row, a glass segment', () => {
   const declares = lawRules()
     .filter((rule) =>
       declaredNames(rule.body).some((name) => name.endsWith('-highlighted')),
     )
     .map((rule) => `${rule.file} ${rule.selector}`);
-  expect(declares).toEqual([`${LIST_ROW} ${CHOSEN_ROW}`]);
+  expect(declares.sort()).toEqual(
+    [`${LIST_ROW} ${CHOSEN_ROW}`, `${LIST_ROW} ${GLASS_ROW}`].sort(),
+  );
 });
 
 // ── 10. A popover's rows ──────────────────────────────────────────────
@@ -2040,25 +2108,6 @@ const RICH_TEXT_EDITOR =
 const POPOVER = 'data-popover-surface';
 /** A popover that holds a list as its own child. */
 const HOLDS_A_LIST = `[${POPOVER}]:has(> .ui-list-group)`;
-/**
- * The rows of a popover's list that are not chosen, bare and wrapped: the
- * rows the control fill is painted on.
- */
-const POPOVER_ROWS = [
-  `[${POPOVER}] .ui-list-group > .ui-list-row:not([data-selected])`,
-  `[${POPOVER}] .ui-list-group > :not(.ui-list-row) > .ui-list-row:not([data-selected])`,
-] as const;
-const POPOVER_SEGMENT = POPOVER_ROWS.join(', ');
-const POPOVER_CHOSEN_SEGMENT = `[${POPOVER}] .ui-list-group > .ui-list-row[data-selected], [${POPOVER}] .ui-list-group > :not(.ui-list-row) > .ui-list-row[data-selected]`;
-/** The gate the grammar paints its layer behind: a surface that is not disabled. */
-const LIVE = ":not(:disabled, [aria-disabled='true'], [data-disabled])";
-/** The quiet stamp (`uiForegroundStyle="secondary"`), as modifiers.css keys it. */
-const QUIET_STAMP =
-  "[data-foreground-style='secondary'][data-foreground-style]";
-const STATUS_DETAIL = '.ui-status-indicator > [uidetail]';
-/** Something a popover's row holds: on the rows its fill is painted on, the disabled ones left out. */
-const inPopoverRow = (held: string): string =>
-  POPOVER_ROWS.map((row) => `${row}${LIVE} ${held}`).join(', ');
 
 /** One rule of one sheet, by its exact selector; a missing rule throws. */
 function ruleOf(file: string, selector: string): CssRule {
@@ -2082,12 +2131,9 @@ function tagsOf(file: string, className: string) {
 function measurePopover(theme: UiTheme, contrast: ContrastPreference) {
   const tokens = themeTokens(theme, contrast);
   const grounds = bareGrounds(theme, contrast);
-  const rowFill = paint(
-    said(LIST_GROUP, POPOVER_SEGMENT, 'background'),
-    tokens,
-  );
+  const rowFill = paint(onGlass(said(LIST_ROW, SEGMENT, 'background')), tokens);
   const chosenFill = paint(
-    said(LIST_GROUP, POPOVER_CHOSEN_SEGMENT, 'background'),
+    onGlass(said(LIST_ROW, CHOSEN_SEGMENT, 'background')),
     tokens,
   );
   /** What a popover that holds a list paints: the regular material. */
@@ -2164,10 +2210,14 @@ const TONE_OVER_GROUND = TONES.flatMap((tone) =>
 
 describe('a popover’s rows are fills as well', () => {
   it('a row stands on the control fill, and a chosen one on the wash mixed into it', () => {
-    expect(said(LIST_GROUP, POPOVER_SEGMENT, 'background')).toBe(
+    // The list's context block sets the glass segment's fill on the row.
+    expect(said(THEME_CONTEXTS, GLASS_BLOCK, '--ui-list-row-fill')).toBe(
       'var(--sys-color-fill)',
     );
-    expect(said(LIST_GROUP, POPOVER_CHOSEN_SEGMENT, 'background')).toBe(
+    expect(onGlass(said(LIST_ROW, SEGMENT, 'background'))).toBe(
+      'var(--sys-color-fill)',
+    );
+    expect(onGlass(said(LIST_ROW, CHOSEN_SEGMENT, 'background'))).toBe(
       'color-mix(in srgb, var(--sys-color-accent) var(--sys-alpha-segment-selected), var(--sys-color-fill))',
     );
   });
@@ -2340,21 +2390,26 @@ describe('why a popover’s row names its quiet lines', () => {
   });
 });
 
-describe('list-group.css · a popover’s row gives a quiet line the ink for a fill', () => {
+describe('list-row.css · a glass segment gives a quiet line the ink for a fill', () => {
   const QUIET_LINES = [
-    ['a quiet line, the secondary stamp', QUIET_STAMP],
-    ['a status line’s detail', STATUS_DETAIL],
+    ['a quiet line, the secondary stamp', MODIFIERS, QUIET_STAMP],
+    ['a status line’s detail', STATUS_INDICATOR, STATUS_DETAIL],
   ] as const;
 
-  it.each(QUIET_LINES)('%s reads the secondary ink for a fill', (_, held) => {
-    expect(said(LIST_GROUP, inPopoverRow(held), 'color')).toBe(
-      `var(${FILL_WORD})`,
-    );
-  });
+  it.each(QUIET_LINES)(
+    '%s reads the quiet channel, and the plain secondary ink where no fill writes it',
+    (_, file, held) => {
+      expect(said(file, held, 'color')).toBe(
+        `var(${QUIET_CHANNEL}, var(${WORD}))`,
+      );
+    },
+  );
 
-  it('they are the two a row draws in the plain ink elsewhere', () => {
-    expect(said(MODIFIERS, QUIET_STAMP, 'color')).toBe(`var(${WORD})`);
-    expect(said(STATUS_INDICATOR, STATUS_DETAIL, 'color')).toBe(`var(${WORD})`);
+  it('a glass segment writes the channel: the secondary ink for a fill, and its twin for the grammar', () => {
+    expect(said(LIST_ROW, GLASS_ROW, QUIET_CHANNEL)).toBe(`var(${FILL_WORD})`);
+    expect(said(LIST_ROW, GLASS_ROW, highlightedOf(QUIET_CHANNEL))).toBe(
+      `var(${highlightedOf(FILL_WORD)})`,
+    );
   });
 
   it('the grammar steps that ink under the layer, so the line steps with its row', () => {
@@ -2362,23 +2417,25 @@ describe('list-group.css · a popover’s row gives a quiet line the ink for a f
       expect(foldSelector(declared(rule.body, FILL_WORD) ?? '')).toBe(
         `var(${highlightedOf(FILL_WORD)})`,
       );
+      expect(declared(rule.body, QUIET_CHANNEL)).toBe(
+        `var(${highlightedOf(QUIET_CHANNEL)})`,
+      );
     }
   });
 
-  it('on the rows the control fill is painted on, and nothing else on a popover names an ink', () => {
-    // The fill's own rule, selector for selector.
-    expect(said(LIST_GROUP, POPOVER_ROWS.join(', '), 'background')).toBe(
-      'var(--sys-color-fill)',
+  it('only the rows that paint a fill under a line write the channel, and nothing on a popover names an ink', () => {
+    const writers = lawRules()
+      .filter((rule) => rule.file !== MODIFIERS)
+      .filter((rule) => declared(rule.body, QUIET_CHANNEL) !== undefined)
+      .map((rule) => `${rule.file} ${rule.selector}`);
+    expect(writers.sort()).toEqual(
+      QUIET_WRITERS.map((selector) => `${LIST_ROW} ${selector}`).sort(),
     );
     const inks = lawRules()
       .filter((rule) => rule.selector.includes(`[${POPOVER}]`))
       .filter((rule) => declared(rule.body, 'color') !== undefined)
       .map((rule) => `${rule.file} ${rule.selector}`);
-    expect(inks.sort()).toEqual(
-      QUIET_LINES.map(
-        ([, held]) => `${LIST_GROUP} ${inPopoverRow(held)}`,
-      ).sort(),
-    );
+    expect(inks).toEqual([]);
   });
 
   it('behind the gate the grammar paints its layer behind: never on a disabled row', () => {
@@ -2386,6 +2443,7 @@ describe('list-group.css · a popover’s row gives a quiet line the ink for a f
       `[data-interactive]${LIVE}:active::after`,
       `[data-interactive]${LIVE}:hover::after`,
     ]);
+    expect(GLASS_ROW.endsWith(LIVE)).toBe(true);
   });
 
   it('a disabled command is drawn whole in the plain ink at the disabled opacity: a line lifted there would stand out over its own label', () => {
@@ -2397,15 +2455,14 @@ describe('list-group.css · a popover’s row gives a quiet line the ink for a f
     );
   });
 
-  it.each(QUIET_LINES)(
-    '%s: a colour and nothing else, on no state, in the grammar’s cascade layer',
-    (_, held) => {
-      const rule = ruleOf(LIST_GROUP, inPopoverRow(held));
-      expect(rule.within).toEqual(['@layer sys-components']);
-      // No token is re-pointed: a glyph and a tick box's edge keep theirs.
-      expect(propertiesOf(rule.body)).toEqual(['color']);
-    },
-  );
+  it('the channel and nothing else, on no state, in the grammar’s cascade layer', () => {
+    const rule = ruleOf(LIST_ROW, GLASS_ROW);
+    expect(rule.within).toEqual(['@layer sys-components']);
+    // No token is re-pointed: a glyph and a tick box's edge keep theirs.
+    expect(propertiesOf(rule.body).sort()).toEqual(
+      [QUIET_CHANNEL, highlightedOf(QUIET_CHANNEL)].sort(),
+    );
+  });
 
   it('a choice menu draws its second line, its value and its figure with the stamp', () => {
     for (const className of [

@@ -198,10 +198,18 @@ export function containerValues(element) {
     name === 'ui-card' ||
     (['a', 'button'].includes(name) && carries(element, 'uiCard'))
   ) {
-    return [{ context: 'card', backdrop: 'surface' }];
+    // A muted card's grey is the segment grey (`surfaceSecondary`).
+    const tone = valueOf(element, 'uiTone');
+    const backdrops =
+      tone === null
+        ? ['surface']
+        : tone.bound
+          ? ['surface', 'surfaceSecondary']
+          : [tone.value === 'muted' ? 'surfaceSecondary' : 'surface'];
+    return backdrops.map((backdrop) => ({ context: 'card', backdrop }));
   }
   if (name === 'ui-list-group')
-    return [{ context: 'list', backdrop: 'surface' }];
+    return [{ context: 'list', backdrop: 'surfaceSecondary' }];
   if (
     name === 'ui-list-row' ||
     (['a', 'button', 'li'].includes(name) && carries(element, 'uiListRow'))
@@ -283,8 +291,18 @@ export function modifierValues(element) {
   if (staticAttribute(element, 'sheet-leading') !== null) {
     values = values.map((value) => ({ ...value, context: 'topBar' }));
   }
-  if (staticAttribute(element, 'sheet-actions') !== null) {
+  if (
+    staticAttribute(element, 'sheet-actions') !== null ||
+    staticAttribute(element, 'uiPageActions') !== null
+  ) {
     values = values.map((value) => ({ ...value, context: 'floatingBar' }));
+  }
+  if (staticAttribute(element, 'uiSearchDropdown') !== null) {
+    values = values.map((value) => ({
+      ...value,
+      context: 'menu',
+      backdrop: 'material',
+    }));
   }
   const backdrop = valueOf(element, 'uiBackdrop');
   if (backdrop !== null) {

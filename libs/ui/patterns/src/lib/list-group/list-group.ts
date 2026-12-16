@@ -16,16 +16,18 @@ import {
  * in inset-grouped style, minus the section chrome).
  *
  * The GROUP is chromeless: no surface, no elevation, no border — it is a
- * vertical run with a hairline seam (half a space unit) between rows.
- * Every direct `ui-list-row` child paints its own segment surface:
+ * vertical run with a hairline seam (half a space unit) between rows. It
+ * gives its rows the `list` context, and every row standing in it paints
+ * its own segment surface (list-row.css, `list-row.context.ts`):
  * `--sys-color-surface-secondary` on a page (the container-on-surface role
  * that stays visible on a white page where `surface` == `background`), and
  * the glass `--sys-color-fill` on a popover. The inner seams take the
  * subtle radius, and the group's outer corners take the prominent rung —
- * the card tier — so a group reads as "a card exploded into segments".
- * Pressing a segment morphs it to the full prominent radius (the M3 shape
- * morph); the shared state layer follows for free via
- * `border-radius: inherit`.
+ * the card tier — so a group reads as "a card exploded into segments": the
+ * group writes them (`--ui-list-row-start-radius`,
+ * `--ui-list-row-end-radius`) on its first and last child. Pressing a
+ * segment morphs it to the full prominent radius (the M3 shape morph); the
+ * shared state layer follows for free via `border-radius: inherit`.
  *
  * Contract:
  * - Children are `ui-list-row`s (any form — `a`, `button`, `li`,
@@ -40,8 +42,10 @@ import {
  * - On a popover a row is a fill, and its quiet line reads the secondary
  *   ink for a fill: the secondary stamp and a status line's detail, on
  *   the rows the fill is painted on, never a disabled one (owner,
- *   2026-12-11). Consumers write the ordinary
- *   `uiForegroundStyle="secondary"`.
+ *   2026-12-11; the row writes `--ui-quiet-ink`). Consumers write the
+ *   ordinary `uiForegroundStyle="secondary"`.
+ * - What is behind its rows' content is the segment grey
+ *   (`backdrop: 'surfaceSecondary'`), or a menu's material in a menu.
  * - `ul[uiListGroup]` keeps semantic-list groups (`li[uiListRow]` rows)
  *   real lists for AT counts, same recipe.
  * ```html
@@ -68,24 +72,25 @@ import {
   providers: [provideUiEnvironment(UiListGroup)],
   host: {
     class: 'ui-list-group',
+    '[attr.data-ui-context]': 'standsIn().context',
     '[attr.data-ui-provides]': 'environment().context',
   },
 })
 export class UiListGroup implements UiEnvironmentSource {
-  /** Where the group itself stands. */
-  private readonly standsIn = injectUiEnvironment();
+  /** Where the group itself stands (stamped as `data-ui-context`). */
+  protected readonly standsIn = injectUiEnvironment();
 
   /**
    * What the group gives its rows (stamped as `data-ui-provides`): the list,
-   * its rows on the surface they paint. In a menu the rows are translucent
-   * segments over the menu's material (list-group.css), so there the
-   * material stays what is behind them.
+   * on the segment grey its rows paint (`surfaceSecondary`). In a menu the
+   * rows are translucent segments over the menu's material (list-row.css),
+   * so there the material stays what is behind them.
    */
   readonly environment = uiEnvironment(() => {
     const inMenu = this.standsIn().context === 'menu';
     return {
       context: 'list',
-      backdrop: inMenu ? undefined : 'surface',
+      backdrop: inMenu ? undefined : 'surfaceSecondary',
       backgroundProminence: inMenu ? undefined : 'standard',
     };
   });

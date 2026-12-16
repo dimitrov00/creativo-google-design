@@ -118,6 +118,17 @@
     flex: 0 0 auto;
   }
 
+  /* …AND INTO A GROUP OF ITS OWN (`uiPageActions`, ≙ `ToolbarItemGroup`):
+     the caller lays the group out (a total beside the action, a pick above
+     a row), and its primary docks trailing and keeps its label whole, as
+     the bar's own does. The group's layout is the caller's; this is the
+     dock alone. */
+  .ui-page-actions > :is([uiprimaryaction], [data-primary-action]) {
+    margin-inline-start: auto;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
   /* The fill (Mail's bottom search field): the room between the leading
      controls and the primary. Two attribute matches, so it outranks the
      intrinsic-box rule above. */

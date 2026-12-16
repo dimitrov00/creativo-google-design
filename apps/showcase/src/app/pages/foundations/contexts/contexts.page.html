@@ -692,6 +692,101 @@
     </div>
   </sc-section>
 
+  <sc-section scTitle="A row, every place">
+    <ng-container scAbout>
+      A list row draws what its place gives it, with nothing written on it. On a
+      page it draws no fill of its own. In a card the card is the surface: its
+      rows stay square, and a row at the card's edge takes the card's corners.
+      In a list it is a segment, with its own fill and the group's seams and
+      outer corners. In a form it is a segment too, with the label in a column
+      of its own and the control trailing. In a menu's list it is glass: the
+      control fill on the menu's material. A chosen row lays the wash over
+      whatever it draws. Under each cell is what each row read and stamped.
+    </ng-container>
+    <sc-code [scCode]="rowsMarkup()" />
+
+    <div class="contexts__matrix">
+      <sc-context-cell scContext="content" scStage="fill">
+        <ui-list-row scContextProbe="row">
+          Подстригване
+          <span uiTrailing>Днес</span>
+        </ui-list-row>
+      </sc-context-cell>
+
+      <sc-context-cell scContext="card" scContainer="ui-card" scStage="fill">
+        <ui-card uiPadding="none">
+          <ui-list-row scContextProbe="row">Подстригване</ui-list-row>
+          <ui-list-row [uiSelected]="true" scContextProbe="chosen">
+            Брада
+          </ui-list-row>
+        </ui-card>
+      </sc-context-cell>
+
+      <sc-context-cell
+        scContext="list"
+        scContainer="ui-list-group"
+        scStage="fill"
+      >
+        <ui-list-group>
+          <ui-list-row scContextProbe="row">Подстригване</ui-list-row>
+          <ui-list-row [uiSelected]="true" scContextProbe="chosen">
+            Брада
+          </ui-list-row>
+        </ui-list-group>
+      </sc-context-cell>
+
+      <sc-context-cell
+        scContext="form"
+        scContainer="form[uiForm]"
+        scStage="fill"
+      >
+        <form uiForm>
+          <ui-list-row scContextProbe="row">
+            Име
+            <input uiTrailing uiTextField placeholder="Иван" />
+          </ui-list-row>
+          <ui-list-row>
+            Бръснар
+            <span uiTrailing>Иван</span>
+          </ui-list-row>
+        </form>
+        <p scNote class="contexts__note">
+          New: no screen holds a form row yet.
+        </p>
+      </sc-context-cell>
+
+      <sc-context-cell
+        scContext="menu"
+        scName="A list in a menu"
+        scContainer="ui-menu › ui-list-group"
+      >
+        <ui-menu
+          uiRole="dialog"
+          uiLabel="Бръснар"
+          [uiPresented]="rowsMenuOpen()"
+          (uiDismissed)="rowsMenuOpen.set(false)"
+        >
+          <button
+            uiButton
+            uiMenuTrigger
+            (click)="rowsMenuOpen.set(!rowsMenuOpen())"
+          >
+            Бръснар
+          </button>
+          <ui-list-group>
+            <ui-list-row scContextProbe="row">Иван</ui-list-row>
+            <ui-list-row [uiSelected]="true" scContextProbe="chosen">
+              Мартин Илиев
+            </ui-list-row>
+          </ui-list-group>
+        </ui-menu>
+        <p scNote class="contexts__note">
+          Opens from its cell: the run's rows are glass on the menu's material.
+        </p>
+      </sc-context-cell>
+    </div>
+  </sc-section>
+
   <sc-section scTitle="Contexts inside contexts">
     <ng-container scAbout>
       A context holds until the next container. A menu's trigger is not inside

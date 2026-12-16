@@ -90,12 +90,12 @@ export class UiCard implements UiEnvironmentSource {
 
   /**
    * What the card gives its content (stamped as `data-ui-provides`): the
-   * card, on its own surface, raised (≙ `backgroundProminence = .increased`)
-   * on the accent tint it paints.
+   * card, on its own surface (the grey one when muted), raised (≙
+   * `backgroundProminence = .increased`) on the accent tint it paints.
    */
   readonly environment = uiEnvironment(() => ({
     context: 'card',
-    backdrop: 'surface',
+    backdrop: this.uiTone() === 'muted' ? 'surfaceSecondary' : 'surface',
     backgroundProminence: this.uiTone() === 'accent' ? 'increased' : 'standard',
   }));
 }

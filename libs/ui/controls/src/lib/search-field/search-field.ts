@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  Directive,
   ElementRef,
   ViewEncapsulation,
   booleanAttribute,
@@ -18,8 +19,11 @@ import { UiButton, UiProgressView } from '@creativo/ui/button';
 import {
   injectUiEnvironment,
   injectUiLooks,
+  provideUiEnvironmentModifier,
   uiLookAt,
   type UiControlSize,
+  type UiEnvironment,
+  type UiEnvironmentModifier,
 } from '@creativo/ui/environment';
 import { UiTextField } from '../text-field/text-field';
 import {
@@ -107,7 +111,8 @@ export type UiSearchFieldDropdownPlacement = 'below' | 'above';
  * THE DROPDOWN (2026-11-04). Content projected with `uiSearchDropdown` hangs
  * under the field while `uiDropdownOpen` — a `ui-list-group` projected as
  * the dropdown itself wears the popover list recipe `ui-menu` wears (the
- * surface is marked `data-popover-surface`) — the
+ * marker stands it in a menu, on its material, and the surface is marked
+ * `data-popover-surface`) — the
  * suggestions of a filtered search, ≙ GitLab's and Jira's. It covers what
  * is under the field and never moves it. A press inside it keeps the focus
  * where it was (Safari focuses no button on a press, so the field's focus
@@ -482,4 +487,30 @@ export class UiSearchField {
     this.focused = false;
     this.uiFocusChange.emit(false);
   }
+}
+
+/**
+ * The search field's dropdown slot, `[uiSearchDropdown]`: what a consumer
+ * projects there hangs in the field's card of suggestions, a floating
+ * surface on the menu's material, so it stands where a menu's content
+ * stands (`menu`), not where the field was written, which is where DI would
+ * put it (it follows the declaration: docs/designs/contextual-styling.md
+ * § 3.5). A `ui-list-group` projected as the dropdown then draws the glass
+ * segments `ui-menu`'s runs draw. Import it beside `UiSearchField` wherever
+ * a template fills the slot.
+ *
+ * @uiPartOf ui-search-field
+ * @uiPurpose Stands what fills the field's dropdown in a menu's context, on
+ *   its material, rather than the page's.
+ */
+@Directive({
+  selector: '[uiSearchDropdown]',
+  providers: [provideUiEnvironmentModifier(UiSearchDropdown)],
+})
+export class UiSearchDropdown implements UiEnvironmentModifier {
+  readonly environmentValues = computed<Partial<UiEnvironment>>(() => ({
+    context: 'menu',
+    backdrop: 'material',
+    backgroundProminence: 'standard',
+  }));
 }

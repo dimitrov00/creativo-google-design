@@ -60,22 +60,34 @@ describe('UiListGroup', () => {
  */
 describe('list-group.css', () => {
   let css = '';
-  const rule = (selector: string): string => {
-    const start = css.indexOf(`${selector} {`);
-    if (start < 0) throw new Error(`list-group.css has no «${selector}» rule`);
-    return css.slice(css.indexOf('{', start) + 1, css.indexOf('}', start));
+  let rowCss = '';
+  const ruleIn = (sheet: string, name: string, selector: string): string => {
+    const start = sheet.indexOf(`${selector} {`);
+    if (start < 0) throw new Error(`${name} has no «${selector}» rule`);
+    return sheet.slice(
+      sheet.indexOf('{', start) + 1,
+      sheet.indexOf('}', start),
+    );
   };
-
-  beforeEach(() => {
-    css = readFileSync(resolve(__dirname, 'list-group.css'), 'utf8')
+  const rule = (selector: string) => ruleIn(css, 'list-group.css', selector);
+  const rowRule = (selector: string) =>
+    ruleIn(rowCss, 'list-row.css', selector);
+  const read = (file: string) =>
+    readFileSync(resolve(__dirname, file), 'utf8')
       .replace(/\/\*[\s\S]*?\*\//g, '')
       .replace(/\s+/g, ' ');
+
+  beforeEach(() => {
+    css = read('list-group.css');
+    rowCss = read('../list-row/list-row.css');
   });
 
   it('paints a focused row above the row after it, so the next segment cannot cover its ring', () => {
-    expect(rule('.ui-list-group .ui-list-row:focus-visible')).toContain(
-      'z-index: 1;',
-    );
+    // The row steps up where it stands in a list: its own context, no
+    // rule of the group's over its children.
+    expect(
+      rowRule(".ui-list-row[data-ui-context='list']:focus-visible"),
+    ).toContain('z-index: 1;');
     // The seam the ring crosses is the half unit this file sets.
     expect(rule('.ui-list-group')).toContain(
       'gap: calc(var(--sys-space-unit) / 2);',
@@ -90,18 +102,26 @@ describe('list-group.css', () => {
     expect(rule('.ui-list-group')).not.toContain('isolation');
   });
 
-  it('a selected row on a popover lays the wash over the glass, in both forms', () => {
-    const wrapped =
-      '[data-popover-surface] .ui-list-group > :not(.ui-list-row) > .ui-list-row[data-selected]';
-    const body = rule(wrapped);
+  it('writes the run’s outer corners for its rows, and resets them for a run inside', () => {
+    const group = rule('.ui-list-group');
+    expect(group).toContain('--ui-list-row-start-radius: initial;');
+    expect(group).toContain('--ui-list-row-end-radius: initial;');
+    expect(rule('.ui-list-group > :first-child')).toContain(
+      '--ui-list-row-start-radius: var(--control-radius-prominent);',
+    );
+    expect(rule('.ui-list-group > :last-child')).toContain(
+      '--ui-list-row-end-radius: var(--control-radius-prominent);',
+    );
+  });
+
+  it('a selected row on a popover lays the wash over the glass: the segment’s own fill, which the menu’s context block sets', () => {
+    const body = rowRule(
+      ".ui-list-row[data-selected]:is( [data-row-background='segment'], [data-row-background='glass'] )",
+    );
     expect(body).toContain(
-      'var(--sys-color-accent) var(--sys-alpha-segment-selected)',
+      'var(--sys-color-accent) var(--sys-alpha-segment-selected), var(--ui-list-row-fill, var(--sys-color-surface-secondary))',
     );
-    expect(body).toContain('var(--sys-color-fill)');
-    expect(body).not.toContain('--sys-color-surface-secondary');
-    // The bare row shares the rule: its selector comes just before.
-    expect(css).toContain(
-      `[data-popover-surface] .ui-list-group > .ui-list-row[data-selected], ${wrapped} {`,
-    );
+    // No rule of the group's reaches into a popover's rows any more.
+    expect(css).not.toContain('[data-popover-surface] .ui-list');
   });
 });

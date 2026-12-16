@@ -3,13 +3,18 @@ import {
   Component,
   ViewEncapsulation,
   booleanAttribute,
+  computed,
   input,
 } from '@angular/core';
 import {
+  injectUiEnvironment,
+  injectUiLooks,
   provideUiEnvironment,
   uiEnvironment,
+  uiLookAt,
   type UiEnvironmentSource,
 } from '@creativo/ui/environment';
+import { LIST_ROW_LOOKS, resolveListRowLook } from './list-row.context';
 
 /**
  * Row heights ride the control-size ladder (≙ .controlSize naming). On a
@@ -88,9 +93,9 @@ export type UiListRowTrailingProminence = 'secondary' | 'primary';
  * for free (currentColor = on-primary, exactly how uiButton prominent
  * hovers).
  *
- * `neutral` is the middle rung: the same segment fill and standalone
- * radius a row gets inside a `ui-list-group`, applied to a row that
- * stands ALONE. It exists for the second standalone row in a stack — the
+ * `neutral` is the middle rung: the same segment fill a row gets inside a
+ * `ui-list-group`, at the standalone radius, applied to a row that stands
+ * ALONE. It exists for the second standalone row in a stack — the
  * one that must read as a real destination without becoming a second
  * primary. Two adjacent `prominent` rows are two competing primaries and
  * the eye picks neither.
@@ -104,12 +109,35 @@ export type UiListRowTrailingProminence = 'secondary' | 'primary';
  * it. Emphasis that borrows a state's signal is not emphasis; it is
  * ambiguity.
  *
+ * WHERE IT STANDS (docs/designs/contextual-styling.md § 5.8,
+ * `list-row.context.ts`): the row stamps `data-ui-context`, and draws what
+ * its place gives it, stamped as `data-row-background` and
+ * `data-row-layout`. In a list it is a segment (`segment`, or `glass` over
+ * a menu's material): its own fill, the group's seams and outer corners
+ * (the group writes `--ui-list-row-start-radius` and
+ * `--ui-list-row-end-radius` on its first and last child). In a form it is
+ * a segment with a label column and a trailing control column. In a card
+ * its variants go square, and a row at the edge of a `uiPadding="none"`
+ * card takes the card's corners (`--ui-card-edge-radius`, which the card
+ * writes). It gives its content the row (`listRow`), raised where it paints
+ * the chosen or the prominent fill; where it paints a fill under a quiet
+ * line (chosen, or a glass segment that is not disabled) it writes
+ * `--ui-quiet-ink`, the ink a quiet line and a status line's detail read.
+ *
+ * KNOBS (set by `libs/ui/tokens/theme-contexts.css` on the row by its
+ * `data-ui-context`, or by a caller on the row itself; each falls back to
+ * today's token): `--ui-list-row-fill` (a segment's fill, which a chosen
+ * segment's wash is laid over) and `--ui-list-row-radius` (the radius of
+ * a `neutral` or `prominent` row).
+ *
  * @uiPurpose One row of a list: a leading glyph or avatar, a label and a
  *   trailing detail, as a link, a button or a static row.
  * @uiSwiftUI a `List` row / `LabeledContent`; the prominent rung is
  *   `.listRowBackground`
  * @uiAliases row, list item, cell, table row, nav row, settings row
  * @uiNotThis An action inside a `ui-menu` is `uiMenuItem`.
+ * @uiCssVar --ui-list-row-fill A segment's fill, in place of the segment grey: a context block sets the control fill for a glass segment in a menu.
+ * @uiCssVar --ui-list-row-radius The radius of a `neutral` or `prominent` row, in place of the prominent rung: a context block squares them in a card.
  */
 @Component({
   // `li[uiListRow]` — semantic-list rows (schedules, menus that must stay
@@ -129,7 +157,10 @@ export type UiListRowTrailingProminence = 'secondary' | 'primary';
   providers: [provideUiEnvironment(UiListRow)],
   host: {
     class: 'ui-list-row',
+    '[attr.data-ui-context]': 'standing().context',
     '[attr.data-ui-provides]': 'environment().context',
+    '[attr.data-row-background]': 'look().background',
+    '[attr.data-row-layout]': 'look().layout',
     '[attr.data-size]': 'uiSize()',
     '[attr.data-alignment]': 'uiAlignment()',
     '[attr.data-variant]': 'uiVariant()',
@@ -204,11 +235,22 @@ export class UiListRow implements UiEnvironmentSource {
    */
   readonly uiTrailingWraps = input(false, { transform: booleanAttribute });
 
+  /** Where the row itself stands: its group's `list`, a card, a form, … */
+  protected readonly standing = injectUiEnvironment();
+  private readonly looks = injectUiLooks();
+
+  /** The look the row draws there (docs/designs/contextual-styling.md § 3.4). */
+  protected readonly look = computed(() =>
+    resolveListRowLook(
+      uiLookAt(LIST_ROW_LOOKS, this.looks().listRow, this.standing().context),
+      this.standing().backdrop,
+    ),
+  );
+
   /**
    * What the row gives its accessories (stamped as `data-ui-provides`): the
    * row, over what is behind it, raised (≙ `backgroundProminence =
-   * .increased`) where it paints the chosen or the prominent fill. A row
-   * stands in its group's `list` (or a card, or a menu) itself.
+   * .increased`) where it paints the chosen or the prominent fill.
    */
   readonly environment = uiEnvironment(() => ({
     context: 'listRow',

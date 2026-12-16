@@ -608,6 +608,7 @@
               [attr.data-testid]="entry.sellable ? 'staff-gap-row' : 'staff-idle-row'"
             >
               <ui-menu
+                #gapMenuHost
                 class="agenda-card__gap-menu"
                 [uiPresented]="gapMenu() === entry.id"
                 uiAlignment="leading"
@@ -639,6 +640,7 @@
                 <ng-container
                   [ngTemplateOutlet]="createActs"
                   [ngTemplateOutletContext]="{ $implicit: entry, testId: 'staff-gap' }"
+                  [ngTemplateOutletInjector]="gapMenuHost.contentInjector"
                 />
               </ui-menu>
             </li>
@@ -1049,6 +1051,7 @@
            leading beside the filter (owner, 2026-09-09; HIG: the primary
            action on the thumb rail, rightmost). -->
       <ui-menu
+        #addMenuHost
         uiPrimaryAction
         [uiPresented]="createMenu()"
         uiAlignment="trailing"
@@ -1075,13 +1078,16 @@
         <ng-container
           [ngTemplateOutlet]="createActs"
           [ngTemplateOutletContext]="{ $implicit: undefined, testId: 'staff-add' }"
+          [ngTemplateOutletInjector]="addMenuHost.contentInjector"
         />
       </ui-menu>
     </ui-page-action-bar>
 
     <!-- THE ＋'S TWO ACTS, one template for its three doors: the ＋ itself,
          a free-time row of the list, and a slot tapped on the grid (owner,
-         2026-11-05/06). `from` says where the create starts; none is now. -->
+         2026-11-05/06). `from` says where the create starts; none is now.
+         Each door hands it its menu's `contentInjector`: declared here, its
+         rows would otherwise stand on the page, not in the menu. -->
     <ng-template #createActs let-from let-testId="testId">
       <ui-list-group>
         <button
@@ -1135,6 +1141,7 @@
     <ng-template #slotMenu>
       @if (pendingSlot(); as slot) {
       <ui-menu
+        #slotMenuHost
         class="staff-slot-menu"
         [uiPresented]="true"
         uiAlignment="leading"
@@ -1156,6 +1163,7 @@
         <ng-container
           [ngTemplateOutlet]="createActs"
           [ngTemplateOutletContext]="{ $implicit: slot.from, testId: 'staff-slot' }"
+          [ngTemplateOutletInjector]="slotMenuHost.contentInjector"
         />
       </ui-menu>
       }

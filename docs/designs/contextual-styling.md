@@ -13,7 +13,8 @@
   the progress view and the section header) is built as §§ 5.3 and 5.9–5.11
   say, with the departures listed after § 5.11's table. Phase 6 (fields,
   toggles, pickers, menus and the form) is built as §§ 5.4–5.7 say, with the
-  departures listed under § 5.7.
+  departures listed under § 5.7. Phase 7 (rows and cards) is built as § 5.8
+  says, with the departures listed under its table.
 - **Date:** 2026-12-15
 
 ## Summary
@@ -314,8 +315,9 @@ export type UiContext =
   | 'alert' // ui-alert
   | 'tabBar'; // nav[uiTabBar]
 
-/** What is behind the element (≙ backgroundStyle, Liquid Glass adapting). */
-export type UiBackdrop = 'surface' | 'material' | 'media';
+/** What is behind the element (≙ backgroundStyle, Liquid Glass adapting).
+ *  `surfaceSecondary` (Phase 7): a muted card's and a list's segment grey. */
+export type UiBackdrop = 'surface' | 'surfaceSecondary' | 'material' | 'media';
 
 export type UiEnvironment = {
   readonly context: UiContext;
@@ -990,6 +992,113 @@ its own look, and provides `listRow` to its accessories.
 | `menu` (a popover)          | Menu items                                             | Today's translucent segments (`list-group.css:199-335`), from the row's own attribute; fixes the rebuild in `staff-visit-editor.rows.css:55-70`       | `--sys-material-fill`                                           |
 | `form`                      | Grouped form row: label leading, control trailing      | **new**: the label column and the trailing control column at the form's widths                                                                        | `--sys-space-regular`                                           |
 | selected or `prominent`     | `backgroundProminence = .increased`: foregrounds adapt | Provides `backgroundProminence: increased`, so accessories (a badge, a chevron, a trailing word) take their on-fill inks without a rule per accessory | `--sys-color-secondary-label-on-fill`, `--sys-color-on-primary` |
+
+As built in Phase 7, where it departs from § 5.8:
+
+- **The table is `LIST_ROW_LOOKS`** in `list-row.context.ts`, two fields:
+  `background` (`none` or `segment`) and `layout` (`inline` or `columns`).
+  A segment in `list` and in `form` (the form's with its two columns), no
+  fill of its own everywhere else. The row stamps `data-ui-context`,
+  `data-row-background` and `data-row-layout`. **A menu is not a row
+  context**: a menu's rows stand in the menu's group, in `list`, and over
+  the menu's material (`backdrop: 'material'`) `resolveListRowLook` draws
+  the segment as `glass`. A row standing in a menu with no group draws
+  nothing of its own, as before.
+- **A new backdrop, `surfaceSecondary`** (≙ `secondarySystemGroupedBackground`):
+  a list group gives it to its rows outside a menu, and a muted card to
+  what it holds. The medal reads it for its contrast warning instead of
+  walking `closest('.ui-card')` and `closest('.ui-list-group')`. Nothing
+  else reads it yet: the button, the badge and the avatar ask only whether
+  it is `media`.
+- **Two knobs, two context blocks.** `--ui-list-row-fill` is the segment's
+  fill (`var(--sys-color-fill)` for a glass segment, the list's block
+  narrowed by `[data-row-background='glass']`), and the chosen segment's
+  wash is mixed over it; `--ui-list-row-radius` is a `neutral` or
+  `prominent` row's radius (`0` in a card). The segment grey, the subtle
+  rung and the selection wash stay in `list-row.css` as the defaults.
+- **What a container says about itself is an inherited property, not a
+  knob.** The group writes the run's outer corners
+  (`--ui-list-row-start-radius`, `--ui-list-row-end-radius`) on its first
+  and last child, reset on every group, so they reach a row through any
+  wrapper; the card writes its edge (`--ui-card-edge-radius`) where its
+  content bleeds to it (`uiPadding="none"`). They describe the container,
+  not a theme's choice, so they are not in the context sheet (§ 6.2's
+  «through an inherited custom property»).
+- **The quiet ink is a CSS channel, not `backgroundProminence`.** A row
+  that paints a fill under a quiet line (chosen, or a glass segment that
+  is not disabled) writes `--ui-quiet-ink` and its twin
+  `--ui-quiet-ink-highlighted`; the secondary stamp (`modifiers.css`) and a
+  status line's detail read `var(--ui-quiet-ink, var(--sys-color-secondary-label))`,
+  and the grammar steps the channel to its twin under the layer. DI could
+  not carry it: the stamp is any element in the row, including one a
+  component draws in its own template (the choice menu's second line); the
+  glass ink skips a disabled row, a DOM state; and a glass segment is not
+  «increased». The row still provides `increased` when chosen or
+  prominent, for the accessories' own tables.
+- **The glass extras key on the row or the group's own context**: the
+  trailing column on `[data-row-background='glass']` or
+  `[data-ui-context='menu']`, the section gap on two groups that stand in
+  `menu`, the focus step on a row in `list`. The avatar rail
+  (`.ui-list-group:has(.ui-avatar) .ui-list-row[data-row-background='glass'] > [uileading]`)
+  and the material under a popover that holds a group
+  (`[data-popover-surface]:has(> .ui-list-group)`) remain container
+  rules: the first depends on the run's composition, the second paints the
+  popover, not a row. Both go on § 6.2's ratchet list.
+- **`uiSearchDropdown` is a directive** (`@uiPartOf ui-search-field`): it
+  stands the dropdown in `menu` on `material`, so a group projected as the
+  dropdown draws glass. Before, only `[data-popover-surface]` matched it.
+- **A menu hands an outlet its injector** (`UiMenu.contentInjector`). The
+  staff schedule's ＋ renders its acts from one `ng-template` declared
+  outside its three menus; DI follows the declaration, so the acts' rows
+  stood on the page and drew the page's segment, where the old
+  `[data-popover-surface]` rule had drawn glass. Each outlet now passes
+  `[ngTemplateOutletInjector]="menu.contentInjector"`. It is the only
+  product template rendered in a menu it was not declared in.
+- **`uiPageActions`** (`@uiPartOf ui-page-action-bar`, ≙ `ToolbarItemGroup`)
+  retires two of the three docking copies. A caller's own group of the
+  bar's controls stands them in `floatingBar`, and the bar's dock reaches
+  one level into it (`.ui-page-actions > [uiprimaryaction]`). The booking
+  review's and schedule's buttons gain `uiPrimaryAction`, so they resolve
+  to the bar's primary look: still `borderedProminent`, accent, large. **The
+  bag's re-dock stays** (`booking-bag-sheet.css`, re-keyed on the mark):
+  it cancels the sheet bar's centring at regular width on purpose, so a
+  total stays the bag's bottom line. Retiring it needs a sheet-bar option
+  for a bar that holds a total, which is the owner's call.
+- **A row in a card that does not stand in it now press-scales.** The old
+  `.ui-card .ui-list-row[data-interactive]:active` reached every row in a
+  card's DOM: a group's segments (the account's completion card) and a
+  menu opened from a card. They stand in their group's list now and scale
+  as every segment does, which is what the rule's own comment said a
+  segment keeps. Press states only: no captured pixel changes. **For the
+  owner to confirm.**
+- **Wrapped rows are segments at any depth.** The outer corners, the
+  reorder marks and the press morph reach a row through any wrapper; the
+  old recipe reached one. The visit editor's menu-trigger rows
+  (`li › ui-choice-menu › ui-menu › row`) take the press morph and its
+  transition, which their restated segment lacked.
+- **The form row** lays its label in a 40% column and the control in the
+  rest, trailing; a form holds its rows directly, so the row says the half
+  unit seam and the run's outer corners itself. No screen holds one: it is
+  on the Contexts page and the list-row page only.
+- **The lint and census** model the group's backdrop as `surfaceSecondary`,
+  a muted card's too, `uiPageActions` as `floatingBar` and
+  `uiSearchDropdown` as `menu` on `material`. The row has no
+  `ELEMENT_CONTEXTS` entry: it has no look input a lint could find
+  redundant.
+- **Retired** (§ 6.2's ratchet list does not exist yet, so this is the
+  list): in `list-row.css` the five `.ui-card .ui-list-row` and
+  `.ui-card[data-padding='none'] > .ui-list-row` rules and the two
+  `.ui-list-row[data-selected] …` quiet-ink rules; in `list-group.css` the
+  twelve `.ui-list-group > .ui-list-row` and
+  `.ui-list-group > :not(.ui-list-row) > .ui-list-row` segment, chosen,
+  corner, reorder, press, focus and reduced-motion rules, and the six
+  `[data-popover-surface] …` row rules (fill, chosen fill, the two quiet
+  inks, the trailing column, the section gap); the feature rebuild in
+  `staff-visit-editor.rows.css` (segment fill and corners), and the
+  docking copies in `booking-review-step.css` and
+  `booking-schedule-step.css`. Still on the list: the avatar rail and the
+  popover's material above, the bag's re-dock, and the phone field's
+  `.ui-phone-field__options .ui-list-group > .ui-list-row[data-selected]`.
 
 ### 5.9 Section header (`ui-section-header`)
 
