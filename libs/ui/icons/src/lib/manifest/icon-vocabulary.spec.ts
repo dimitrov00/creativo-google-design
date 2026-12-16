@@ -157,6 +157,51 @@ describe('the schedule’s view glyphs', () => {
 });
 
 /**
+ * A delta's direction (≙ SF Symbols' `arrowtriangle.up.fill` /
+ * `arrowtriangle.down.fill` beside a figure): the house cut's
+ * `arrow_drop_up` is a sliver at text size, so the pair is drawn by hand at
+ * the house stroke (owner ruling R19), solid, one the other turned over.
+ */
+describe('the trend glyphs', () => {
+  it.each(['trend.up', 'trend.down'] as const)(
+    '%s is a solid triangle whose corners round at the house stroke',
+    (key) => {
+      expect(key in UI_ICON_REGISTRY).toBe(false);
+      const art = UI_ICON_VECTORS[key];
+      expect(art.viewBox).toBe('0 0 24 24');
+      expect(art.paths).toHaveLength(1);
+      expect(art.paths[0]).toMatchObject({
+        fill: 'currentColor',
+        stroke: 'currentColor',
+        strokeWidth: 2,
+        strokeLinejoin: 'round',
+      });
+    },
+  );
+
+  it('draws the pair as one triangle turned over the box’s middle', () => {
+    /** The corners of a path written as M x y L x y l dx dy z. */
+    const corners = (d: string): readonly (readonly [number, number])[] => {
+      const [x0 = 0, y0 = 0, x1 = 0, y1 = 0, dx = 0, dy = 0] = (
+        d.match(/-?[0-9.]+/g) ?? []
+      ).map(Number);
+      return [
+        [x0, y0],
+        [x1, y1],
+        [x1 + dx, y1 + dy],
+      ];
+    };
+    const up = corners(UI_ICON_VECTORS['trend.up'].paths[0]?.d ?? '');
+    const down = corners(UI_ICON_VECTORS['trend.down'].paths[0]?.d ?? '');
+    expect(down).toEqual(up.map(([x, y]) => [x, 24 - y]));
+    // Apex up: the lone corner stands above the base.
+    const [left, apex, right] = up;
+    expect(apex?.[1]).toBeLessThan(left?.[1] ?? 0);
+    expect(left?.[1]).toBe(right?.[1]);
+  });
+});
+
+/**
  * The staff client card's keys, pinned one by one
  * (docs/design-research/client-card-redesign.md §8.2).
  *

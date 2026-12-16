@@ -991,6 +991,44 @@ export const UI_ICON_VECTORS = {
       },
     ],
   },
+  /** A figure that rose since the period before (≙ SF Symbols'
+   *  `arrowtriangle.up.fill` beside a delta in Stocks and Health): a small
+   *  solid triangle, apex up, drawn by hand (owner ruling R19, 2026-12-16)
+   *  where the house cut has `arrow_drop_up`, a sliver at text size. The
+   *  outline is stroked in the ink at the house stroke (2 units on 24,
+   *  round joins) over its own fill, so its corners round as the Rounded
+   *  cut's do: 14 units across and 9 tall, the 10 by 6 triangle the
+   *  analytics deltas drew by hand at a callout's em. Its ink is the
+   *  caller's (`uiForegroundStyle="success"`); its twin is `trend.down`. */
+  'trend.up': {
+    iconAsset: UiIconAsset.Vector,
+    viewBox: '0 0 24 24',
+    paths: [
+      {
+        d: 'M6 15L12 8l6 7z',
+        fill: 'currentColor',
+        stroke: 'currentColor',
+        strokeWidth: 2,
+        strokeLinejoin: 'round',
+      },
+    ],
+  },
+  /** A figure that fell since the period before (≙ SF Symbols'
+   *  `arrowtriangle.down.fill`): `trend.up` turned over its middle, so the
+   *  pair stands on one line at one size. */
+  'trend.down': {
+    iconAsset: UiIconAsset.Vector,
+    viewBox: '0 0 24 24',
+    paths: [
+      {
+        d: 'M6 9L12 16l6-7z',
+        fill: 'currentColor',
+        stroke: 'currentColor',
+        strokeWidth: 2,
+        strokeLinejoin: 'round',
+      },
+    ],
+  },
   /** Instagram — Material carries no brand glyphs. The v2 stroke mark:
    *  rounded square, lens, dot; 2-unit strokes on a 24-unit box. */
   'social.instagram': {

@@ -155,4 +155,50 @@
       }
     </sc-figures>
   </sc-demo>
+
+  <sc-demo scTitle="A delta's direction">
+    <ng-container scAbout>
+      <code>trend.up</code> and <code>trend.down</code> mark which way a figure
+      moved since the period before (≙ SF Symbols'
+      <code>arrowtriangle.up.fill</code> and
+      <code>arrowtriangle.down.fill</code> beside a delta in Stocks). The house
+      cut's <code>arrow_drop_up</code> is a sliver at text size, so the pair is
+      drawn by hand: a solid triangle whose corners round at the house stroke,
+      one the other turned over. The glyph rides the delta's font at 1em, and
+      its ink is the caller's: <code>uiForegroundStyle="success"</code> for a
+      rise, <code>destructive</code> for a fall, on the figure it marks.
+    </ng-container>
+    <sc-figures>
+      <sc-figure
+        scCaption="Rose, callout"
+        scCode='uiName="trend.up" · uiForegroundStyle="success"'
+      >
+        <p uiText uiFont="callout" uiForegroundStyle="success">
+          <ui-icon uiName="trend.up" /> 12%
+        </p>
+      </sc-figure>
+      <sc-figure
+        scCaption="Fell, callout"
+        scCode='uiName="trend.down" · uiForegroundStyle="destructive"'
+      >
+        <p uiText uiFont="callout" uiForegroundStyle="destructive">
+          <ui-icon uiName="trend.down" /> 4%
+        </p>
+      </sc-figure>
+      <sc-figure
+        scCaption="Rose, footnote"
+        scCode='uiName="trend.up" · uiFont="footnote"'
+      >
+        <p uiText uiFont="footnote" uiForegroundStyle="success">
+          <ui-icon uiName="trend.up" /> 12%
+        </p>
+      </sc-figure>
+      <sc-figure scCaption="The pair, large" scCode='uiImageScale="large"'>
+        <ui-stack uiAxis="horizontal" uiSpacing="regular">
+          <ui-icon uiName="trend.up" uiImageScale="large" />
+          <ui-icon uiName="trend.down" uiImageScale="large" />
+        </ui-stack>
+      </sc-figure>
+    </sc-figures>
+  </sc-demo>
 </sc-page>
