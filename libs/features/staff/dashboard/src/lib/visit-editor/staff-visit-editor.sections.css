@@ -8,7 +8,7 @@
  *
  * Its own stylesheet because a component stylesheet has a budget (warning
  * 10 kB, error 20 kB — recalibrated 2026-09-26): `staff-visit-editor.css`,
- * with the pill recipe it imports, measured 17.07 kB minified even after
+ * with the pill recipe it then imported, measured 17.07 kB minified even after
  * the visit's own rows left for `staff-visit-editor.visit.css`. The main
  * sheet keeps the sheet's box and the frame; the row constructions
  * continue in `staff-visit-editor.rows.css`. SHARED like the main sheet:
@@ -164,8 +164,9 @@
 }
 
 /* The payment row's value: figure, promo, tip — then the `›`. */
-/* The typed figures — minutes, prices, the tip — are `ui-unit-field`s in the
-   sheet's tinted pill; the field draws its own ring and needs nothing here. */
+/* The typed figures — minutes, prices, the tip — are `ui-unit-field`s that
+   draw their own capsule and ring (`uiValueFieldStyle="bordered"`, R18);
+   nothing here. */
 
 /* The page's group labels — a word over a segment at the footnote tier, on
    the rows' own inset; the DS group has no header slot and gets none. */

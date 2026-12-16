@@ -125,23 +125,21 @@
         <label for="staff-block-repeat-interval"
           >{{ t('staff.block.repeatInterval') }}</label
         >
-        <span uiTrailing>
-          <span class="staff-sheet__pill staff-visit__figures">
-            <ui-unit-field
-              uiId="staff-block-repeat-interval"
-              uiType="number"
-              uiInputMode="numeric"
-              [uiMin]="1"
-              [uiStep]="1"
-              [uiValue]="'' + rule.recurrenceInterval"
-              uiPlaceholder="1"
-              [uiUnit]="intervalUnit(rule)"
-              [uiLabel]="t('staff.block.repeatInterval')"
-              uiTestId="staff-block-repeat-interval"
-              (uiValueChange)="commitInterval($event)"
-            />
-          </span>
-        </span>
+        <ui-unit-field
+          uiTrailing
+          uiValueFieldStyle="bordered"
+          uiId="staff-block-repeat-interval"
+          uiType="number"
+          uiInputMode="numeric"
+          [uiMin]="1"
+          [uiStep]="1"
+          [uiValue]="'' + rule.recurrenceInterval"
+          uiPlaceholder="1"
+          [uiUnit]="intervalUnit(rule)"
+          [uiLabel]="t('staff.block.repeatInterval')"
+          uiTestId="staff-block-repeat-interval"
+          (uiValueChange)="commitInterval($event)"
+        />
       </li>
       @if (rule.recurrenceFrequency === Frequency.Weekly) {
       <li uiListRow uiSize="regular">
@@ -246,23 +244,21 @@
         <label for="staff-block-repeat-count"
           >{{ t('staff.block.repeatEndCount') }}</label
         >
-        <span uiTrailing>
-          <span class="staff-sheet__pill staff-visit__figures">
-            <ui-unit-field
-              uiId="staff-block-repeat-count"
-              uiType="number"
-              uiInputMode="numeric"
-              [uiMin]="1"
-              [uiStep]="1"
-              [uiValue]="countFigure()"
-              uiPlaceholder="1"
-              [uiUnit]="countUnit()"
-              [uiLabel]="t('staff.block.repeatEndCount')"
-              uiTestId="staff-block-repeat-count"
-              (uiValueChange)="commitCount($event)"
-            />
-          </span>
-        </span>
+        <ui-unit-field
+          uiTrailing
+          uiValueFieldStyle="bordered"
+          uiId="staff-block-repeat-count"
+          uiType="number"
+          uiInputMode="numeric"
+          [uiMin]="1"
+          [uiStep]="1"
+          [uiValue]="countFigure()"
+          uiPlaceholder="1"
+          [uiUnit]="countUnit()"
+          [uiLabel]="t('staff.block.repeatEndCount')"
+          uiTestId="staff-block-repeat-count"
+          (uiValueChange)="commitCount($event)"
+        />
       </li>
       }
     </ul>
@@ -410,29 +406,25 @@
       @if (!draft().allDay) {
       <li uiListRow uiSize="regular">
         <label for="staff-block-from">{{ t('staff.block.from') }}</label>
-        <span uiTrailing>
-          <span class="staff-sheet__pill staff-visit__figures">
-            <ui-time-field
-              uiId="staff-block-from"
-              [uiValue]="startLabel()"
-              uiTestId="staff-block-from"
-              (uiValueChange)="commitStart($event)"
-            />
-          </span>
-        </span>
+        <ui-time-field
+          uiTrailing
+          uiValueFieldStyle="bordered"
+          uiId="staff-block-from"
+          [uiValue]="startLabel()"
+          uiTestId="staff-block-from"
+          (uiValueChange)="commitStart($event)"
+        />
       </li>
       <li uiListRow uiSize="regular">
         <label for="staff-block-to">{{ t('staff.block.to') }}</label>
-        <span uiTrailing>
-          <span class="staff-sheet__pill staff-visit__figures">
-            <ui-time-field
-              uiId="staff-block-to"
-              [uiValue]="endLabel()"
-              uiTestId="staff-block-to"
-              (uiValueChange)="commitEnd($event)"
-            />
-          </span>
-        </span>
+        <ui-time-field
+          uiTrailing
+          uiValueFieldStyle="bordered"
+          uiId="staff-block-to"
+          [uiValue]="endLabel()"
+          uiTestId="staff-block-to"
+          (uiValueChange)="commitEnd($event)"
+        />
       </li>
       }
       <!-- THE REPEAT (owner, 2026-09-09: "recurrence, for example for

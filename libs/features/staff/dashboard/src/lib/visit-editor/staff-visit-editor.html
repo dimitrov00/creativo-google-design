@@ -1664,23 +1664,21 @@
         @if (gone()) {
         <span uiTrailing class="staff-visit__figures">{{ startLabel() }}</span>
         } @else {
-        <span uiTrailing>
-          <!-- The platform's own time control — the wheel on iOS, the dial
-                 on Android — behind the DS face (`ui-time-field`, owner
-                 2026-09-09): `HH:mm` in our figures and our clock glyph on
-                 every engine. `commitStart` refuses anything that does not
-                 parse. -->
-          <span class="staff-sheet__pill staff-visit__figures">
-            <ui-time-field
-              uiId="staff-visit-start"
-              [uiValue]="startValue()"
-              [uiMin]="startMinAttr()"
-              [uiMax]="startMaxAttr()"
-              uiTestId="staff-visit-start"
-              (uiValueChange)="commitStart($event)"
-            />
-          </span>
-        </span>
+        <!-- The platform's own time control — the wheel on iOS, the dial
+             on Android — behind the DS face (`ui-time-field`, owner
+             2026-09-09): `HH:mm` in our figures and our clock glyph on
+             every engine, in the value's own capsule (R18). `commitStart`
+             refuses anything that does not parse. -->
+        <ui-time-field
+          uiTrailing
+          uiValueFieldStyle="bordered"
+          uiId="staff-visit-start"
+          [uiValue]="startValue()"
+          [uiMin]="startMinAttr()"
+          [uiMax]="startMaxAttr()"
+          uiTestId="staff-visit-start"
+          (uiValueChange)="commitStart($event)"
+        />
         }
       </li>
 
@@ -1743,45 +1741,41 @@
           >{{ t('staff.visit.minutes', { minutes: durationMinutes() }) }}</span
         >
         } @else if (timingMode() === TimingMode.End) {
-        <span uiTrailing>
-          <span class="staff-sheet__pill staff-visit__figures">
-            <ui-time-field
-              uiId="staff-visit-end"
-              [uiValue]="endValue()"
-              [uiLabel]="t('staff.visit.end')"
-              uiTestId="staff-visit-end"
-              (uiValueChange)="commitEnd($event)"
-            />
-          </span>
-        </span>
+        <ui-time-field
+          uiTrailing
+          uiValueFieldStyle="bordered"
+          uiId="staff-visit-end"
+          [uiValue]="endValue()"
+          [uiLabel]="t('staff.visit.end')"
+          uiTestId="staff-visit-end"
+          (uiValueChange)="commitEnd($event)"
+        />
         } @else {
-        <span uiTrailing>
-          <!-- A TYPED NUMBER, not a menu. (owner ruling 2026-09-04)
-                 Duration is a quantity a barber KNOWS; a picker is for
-                 choosing among options, and the old ladder's rungs were never
-                 options, only shortcuts. `step` is the five-minute grain the
-                 whole surface snaps to; `min` is the floor the frame refuses
-                 to draw below. -->
-          <span class="staff-sheet__pill staff-visit__figures">
-            <!-- THE UNIT FIELD (owner, 2026-09-10): one component for every
-                 typed figure on this sheet — the minutes here, the money
-                 below — the unit a quiet word after the figure. -->
-            <ui-unit-field
-              uiId="staff-visit-duration"
-              uiType="number"
-              uiInputMode="numeric"
-              [uiMin]="snapMinutes"
-              [uiStep]="snapMinutes"
-              [uiValue]="durationFigure()"
-              uiPlaceholder="0"
-              [uiUnit]="t('staff.visit.minutesUnit')"
-              [uiLabel]="t('staff.visit.duration')"
-              uiTestId="staff-visit-duration"
-              (uiInput)="typeDuration($event)"
-              (uiValueChange)="commitDuration($event)"
-            />
-          </span>
-        </span>
+        <!-- A TYPED NUMBER, not a menu. (owner ruling 2026-09-04)
+             Duration is a quantity a barber KNOWS; a picker is for
+             choosing among options, and the old ladder's rungs were never
+             options, only shortcuts. `step` is the five-minute grain the
+             whole surface snaps to; `min` is the floor the frame refuses
+             to draw below. THE UNIT FIELD (owner, 2026-09-10): one
+             component for every typed figure on this sheet — the minutes
+             here, the money below — the unit a word after the figure, in
+             the value's own capsule (R18). -->
+        <ui-unit-field
+          uiTrailing
+          uiValueFieldStyle="bordered"
+          uiId="staff-visit-duration"
+          uiType="number"
+          uiInputMode="numeric"
+          [uiMin]="snapMinutes"
+          [uiStep]="snapMinutes"
+          [uiValue]="durationFigure()"
+          uiPlaceholder="0"
+          [uiUnit]="t('staff.visit.minutesUnit')"
+          [uiLabel]="t('staff.visit.duration')"
+          uiTestId="staff-visit-duration"
+          (uiInput)="typeDuration($event)"
+          (uiValueChange)="commitDuration($event)"
+        />
         }
       </li>
     </ul>

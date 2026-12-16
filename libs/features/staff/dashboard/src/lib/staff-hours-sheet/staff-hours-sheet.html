@@ -179,23 +179,21 @@
              short); the − is the row's accessory, at its trailing edge. -->
         <li uiListRow uiSize="regular" uiLabelWraps>
           <span class="staff-hours__range">
-            <span class="staff-sheet__pill staff-visit__figures">
-              <ui-time-field
-                [uiValue]="clock(range.startMinutes)"
-                [uiLabel]="t('staff.hours.start')"
-                [uiTestId]="'staff-hours-' + at + '-start'"
-                (uiValueChange)="setStart(list, $index, $event)"
-              />
-            </span>
+            <ui-time-field
+              uiValueFieldStyle="bordered"
+              [uiValue]="clock(range.startMinutes)"
+              [uiLabel]="t('staff.hours.start')"
+              [uiTestId]="'staff-hours-' + at + '-start'"
+              (uiValueChange)="setStart(list, $index, $event)"
+            />
             <span aria-hidden="true">–</span>
-            <span class="staff-sheet__pill staff-visit__figures">
-              <ui-time-field
-                [uiValue]="clock(range.endMinutes)"
-                [uiLabel]="t('staff.hours.end')"
-                [uiTestId]="'staff-hours-' + at + '-end'"
-                (uiValueChange)="setEnd(list, $index, $event)"
-              />
-            </span>
+            <ui-time-field
+              uiValueFieldStyle="bordered"
+              [uiValue]="clock(range.endMinutes)"
+              [uiLabel]="t('staff.hours.end')"
+              [uiTestId]="'staff-hours-' + at + '-end'"
+              (uiValueChange)="setEnd(list, $index, $event)"
+            />
           </span>
           <button
             type="button"
