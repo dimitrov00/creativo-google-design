@@ -66,6 +66,10 @@ export type MemberWords = {
   readonly keptAction: string;
   /** Who may book a record, by the live status that says it. */
   readonly bookedBy: ReadonlyMap<BarberLifecycle.LiveStatus, string>;
+  /** «Да» — the record takes «Който и да е», read as a value. */
+  readonly poolOn: string;
+  /** «Не» — it does not. */
+  readonly poolOff: string;
   readonly mine: string;
   /** «Без профил Николай не влиза в приложението…» */
   readonly accountNone: (name: string) => string;
@@ -163,6 +167,8 @@ export function memberWordsOf(translate: Translate): MemberWords {
         at(`bookedBy.${status}`),
       ]),
     ),
+    poolOn: at('poolOn'),
+    poolOff: at('poolOff'),
     mine: at('mine'),
     accountNone: (name) => at('accountNone', { name }),
     accountDeparted: (name) => at('accountDeparted', { name }),

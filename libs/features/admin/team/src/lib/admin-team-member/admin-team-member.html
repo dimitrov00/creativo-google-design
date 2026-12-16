@@ -42,19 +42,11 @@
       </ui-sheet-headline>
 
       <!-- THE PHOTO: the barber's ONE photo, set by whoever edits the
-           profile. The label is the picker and the SPAN carries the button
-           look (the account page's own pattern); the hidden field still
-           takes the keyboard, so the ring is drawn on its sibling. -->
+           profile. The button's file-picker form (≙ PhotosPicker): the
+           label opens the picker, and the SPAN holds the input it opens,
+           hides it, and draws its focus ring and its disabled look. -->
       @if (page.photoLabel; as photoLabel) {
       <label class="team-page__photo">
-        <input
-          type="file"
-          accept="image/*"
-          class="team-page__photo-input"
-          [disabled]="store.pending()"
-          data-testid="member-photo-input"
-          (change)="onPhotoPicked($event)"
-        />
         <span
           uiButton
           uiButtonStyle="plain"
@@ -62,6 +54,13 @@
           [uiLoading]="store.photoPending()"
           data-testid="member-photo-pick"
         >
+          <input
+            type="file"
+            accept="image/*"
+            [disabled]="store.pending()"
+            data-testid="member-photo-input"
+            (change)="onPhotoPicked($event)"
+          />
           {{ photoLabel }}
         </span>
       </label>
@@ -284,27 +283,36 @@
             </span>
           </ui-list-row>
           } } @if (page.bookedBy; as bookedBy) {
+          <!-- Who books the person: the switch and the choice for whoever
+               may change them; for anyone else the answers read as values
+               (≙ LabeledContent), as the other rows they cannot open do —
+               never a control that refuses (owner, 2026-12-16). A long
+               label wraps beside its control (a Toggle's, a menu Picker's
+               short value), never pushing it to a line of its own. -->
           <ui-list-row
             uiSize="regular"
             uiLabelWraps
-            class="team-page__permission"
             data-testid="member-pool-row"
           >
             <span>{{ t('admin.team.member.poolRow') }}</span>
+            @if (page.manageable) {
             <button
               uiSwitch
               uiTrailing
-              [uiOn]="store.poolOn()"
-              [uiDisabled]="!page.manageable"
+              [uiOn]="page.pool.on"
               [attr.aria-label]="t('admin.team.member.poolRow')"
               data-testid="member-pool"
               (uiOnChange)="setPool($event)"
             ></button>
+            } @else {
+            <span uiTrailing class="team-page__value">
+              <span data-testid="member-pool">{{ page.pool.word }}</span>
+            </span>
+            }
           </ui-list-row>
           <ui-list-row
             uiSize="regular"
             uiLabelWraps
-            class="team-page__permission"
             data-testid="member-booked-by-row"
           >
             <span>{{ t('admin.team.member.bookedByRow') }}</span>

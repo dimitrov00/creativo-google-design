@@ -95,7 +95,7 @@
           <li>
             <button
               uiListRow
-              uiSize="large"
+              uiSize="regular"
               type="button"
               role="checkbox"
               [uiInteractive]="true"
@@ -122,7 +122,7 @@
         } @else if (page.ticks.length > 0) {
         <ui-list-group data-testid="account-roles">
           @for (tick of page.ticks; track tick.role) {
-          <ui-list-row uiSize="large" [attr.data-testid]="tick.testId">
+          <ui-list-row uiSize="regular" [attr.data-testid]="tick.testId">
             {{ tick.label }}
           </ui-list-row>
           }

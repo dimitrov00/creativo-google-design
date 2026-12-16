@@ -46,6 +46,10 @@ import {
 } from '@creativo/infrastructure/port-tokens';
 import { downscaleImage } from '@creativo/infrastructure/storage';
 
+/** A read that answered with a list: neither unanswered nor failed. */
+const isListed = (read: readonly unknown[] | null | undefined): boolean =>
+  read !== undefined && read !== null;
+
 /**
  * Which list `/admin/programs` shows — the page's field `tab`, the ONLY
  * source of these strings (Law 1). Internal: the tab chips' test ids
@@ -224,42 +228,73 @@ export class AdminProgramsStore {
   readonly togglePositionStatus = togglePositionStatus(this.programs);
   readonly toggleCourseEnrollment = toggleCourseEnrollment(this.programs);
 
-  /** Every role, `sortOrder` order; empty until the first answer and on a failed read. */
-  readonly positions = toSignal(
+  /**
+   * Every role, `sortOrder` order, as the read answered: `undefined` until
+   * its first answer, `null` on a failed read.
+   */
+  private readonly positionsRead = toSignal(
     this.programs
       .observePositions(null)
       .pipe(
-        map((result): readonly Position[] => (result.ok ? result.value : [])),
+        map((result): readonly Position[] | null =>
+          result.ok ? result.value : null,
+        ),
       ),
-    { initialValue: [] },
+    { initialValue: undefined },
   );
 
-  /** Every course, `sortOrder` order; empty until the first answer and on a failed read. */
-  readonly courses = toSignal(
+  /** Every course, `sortOrder` order, as the read answered (as `positionsRead`). */
+  private readonly coursesRead = toSignal(
     this.programs
       .observeCourses(null)
       .pipe(
-        map((result): readonly Course[] => (result.ok ? result.value : [])),
+        map((result): readonly Course[] | null =>
+          result.ok ? result.value : null,
+        ),
       ),
-    { initialValue: [] },
+    { initialValue: undefined },
   );
 
   /**
    * The upcoming events (soonest first, every one) followed by the past
-   * ones (latest first, the latest 24) — empty when EITHER side fails to
-   * read (F4-8).
+   * ones (latest first, the latest 24), as the reads answered: `null` when
+   * EITHER side fails to read (F4-8).
    */
-  readonly events = toSignal(
+  private readonly eventsRead = toSignal(
     combineLatest([
       this.programs.observeEvents({ nowUtcMs: this.nowUtcMs, upcoming: true }),
       this.programs.observeEvents({ nowUtcMs: this.nowUtcMs, upcoming: false }),
     ]).pipe(
-      map(([upcoming, past]): readonly ShopEvent[] =>
-        upcoming.ok && past.ok ? [...upcoming.value, ...past.value] : [],
+      map(([upcoming, past]): readonly ShopEvent[] | null =>
+        upcoming.ok && past.ok ? [...upcoming.value, ...past.value] : null,
       ),
     ),
-    { initialValue: [] },
+    { initialValue: undefined },
   );
+
+  /** Every role, `sortOrder` order; empty until the first answer and on a failed read. */
+  readonly positions = computed(
+    (): readonly Position[] => this.positionsRead() ?? [],
+  );
+
+  /** Every course, `sortOrder` order; empty until the first answer and on a failed read. */
+  readonly courses = computed(
+    (): readonly Course[] => this.coursesRead() ?? [],
+  );
+
+  /** The events, upcoming then past; empty until both answer and when either fails. */
+  readonly events = computed(
+    (): readonly ShopEvent[] => this.eventsRead() ?? [],
+  );
+
+  /**
+   * Each list has ANSWERED with what it holds — not before its first
+   * answer, not on a failed read — so an empty one is truly empty and the
+   * page may say so.
+   */
+  readonly positionsListed = computed(() => isListed(this.positionsRead()));
+  readonly coursesListed = computed(() => isListed(this.coursesRead()));
+  readonly eventsListed = computed(() => isListed(this.eventsRead()));
 
   /**
    * The ACTIVE shops, `sortOrder` order — what the event's «Салон» menu and

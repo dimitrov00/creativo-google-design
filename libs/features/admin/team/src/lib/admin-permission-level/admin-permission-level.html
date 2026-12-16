@@ -62,13 +62,16 @@
             {{ group.title }}
           </h2>
         </ui-section-header>
+        <!-- A permission's long label wraps beside its control — a switch,
+             or a menu Picker's short scope — which keeps the trailing edge
+             on the label's line, centred on it (≙ a Form row's Toggle and
+             Picker at the default size). -->
         <ul uiListGroup>
           @for (row of group.rows; track row.staffCapability) {
           <li
             uiListRow
             uiSize="regular"
             uiLabelWraps
-            class="team-page__permission"
             [attr.data-changed]="row.changed ? '' : null"
             [attr.data-testid]="'permission-' + row.key"
           >

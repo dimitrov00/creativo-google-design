@@ -1412,7 +1412,7 @@ describe('AdminTeamMember — a record at work', () => {
   });
 
   it('for a content editor: the profile opens, the rest is read, and no account or level is shown', async () => {
-    const { piece } = await render('ivan', {
+    const { piece, text } = await render('ivan', {
       ...working,
       roles: [Role.ContentManager],
       members: RECORDS,
@@ -1422,7 +1422,10 @@ describe('AdminTeamMember — a record at work', () => {
     expect(piece('member-row-hours')?.tagName).not.toBe('BUTTON');
     expect(piece('member-row-services')?.tagName).not.toBe('BUTTON');
     expect(piece('member-row-period')?.tagName).not.toBe('BUTTON');
-    expect((piece('member-pool') as HTMLButtonElement).disabled).toBe(true);
+    // The answers they cannot change read as values (≙ LabeledContent),
+    // never as a control that refuses.
+    expect(piece('member-pool')?.tagName).not.toBe('BUTTON');
+    expect(text(piece('member-pool'))).toBe('Да');
     expect(piece('member-booked-by')?.tagName).not.toBe('BUTTON');
     expect(piece('member-account')).toBeNull();
     expect(piece('member-levels')).toBeNull();

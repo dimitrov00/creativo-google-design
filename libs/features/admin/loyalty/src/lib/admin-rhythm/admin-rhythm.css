@@ -1,10 +1,10 @@
 /* «Ритъм», the admin page (client-card revision 3 §2.6). Everything with a
-   DS answer rides the DS: the cards, the groups, the rows, the rulers, the
-   headings, the dock. What is the page's own: the column that floors the
-   dock, the modules' rhythm (32 between them, §2.0), the value trigger of a
-   choice row (the root's «Времетраене» grammar), the readouts over the
-   rulers, and the wide layout where the rule and the preview stand beside
-   the form. */
+   DS answer rides the DS: the bar, the cards, the groups, the rows, the
+   rulers, the headings, the dock. What is the page's own: the column that
+   floors the dock, the modules' rhythm (32 between them, §2.0), the value
+   trigger of a choice row (the root's «Времетраене» grammar), the pill
+   round a typed figure, and the wide layout where the rule and the
+   preview stand beside the form. */
 
 lib-admin-rhythm {
   display: block;
@@ -26,13 +26,16 @@ lib-admin-rhythm {
   min-block-size: 100dvh;
   margin-inline: auto;
   padding-block-start: var(--sys-space-regular);
+  /* The bar and the large title it lands share the headline's timeline:
+     the page holds both (ui-sheet-header, ON A PAGE). */
+  timeline-scope: --ui-sheet-headline;
 }
 
-/* The back chip's row: the bar's height, nothing else in it. */
+/* THE BAR is the DS's collapsing title (ui-sheet-header on a page), as on
+   the team pages. The page only runs it edge to edge — its own inset is
+   the page's gutter — and keeps the gap to the large title. */
 .admin-rhythm__bar {
-  display: flex;
-  align-items: center;
-  min-block-size: var(--control-size-large);
+  margin-inline: calc(-1 * var(--sys-space-regular));
   margin-block-end: var(--sys-space-regular);
 }
 
@@ -127,12 +130,9 @@ lib-admin-rhythm {
 
 /* THE SAMPLE is an illustration of the draft, not a statistic (review 2):
    a footnote caption «Пример» over the track, 8 apart (the track's own
-   figure → periods step), the figure as wide as the card. The DS track's
-   count («7 / в ритъм», a `ui-metric` at title3) is hidden here — the
-   page's one live count is the preview's — and the track keeps its
-   sentence for a reader (`uiLabel`). `.ui-streak-track__*` is the
-   pattern's styling contract; a figure-less mode of the track is asked of
-   the DS in the round's deltas. */
+   figure → periods step), the figure as wide as the card. The track draws
+   no count here (`uiCountHidden`) — the page's one live count is the
+   preview's — and keeps its sentence for a reader (`uiLabel`). */
 .admin-rhythm__sample {
   display: flex;
   flex-direction: column;
@@ -149,48 +149,14 @@ lib-admin-rhythm {
   inline-size: 100%;
 }
 
-.admin-rhythm__sample .ui-streak-track__figure > .ui-metric {
-  display: none;
-}
-
-/* THE READOUT over a ruler: the `title` rung (28/700), centred, tabular —
-   re-asserted after the shorthand, which resets the app's tabular figures. */
+/* THE READOUT over a ruler: the `title` rung (`uiFont="title"`), centred. */
 .admin-rhythm__readout {
-  margin: 0;
-  font: var(--sys-font-title);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: var(--sys-tracking-title, normal);
   text-align: center;
-  color: var(--sys-color-foreground);
 }
 
 .admin-rhythm__example {
   text-align: center;
   text-wrap: balance;
-}
-
-/* A VALUE ROW at a narrow width (§2.6.5): a label and a value that do not
-   share a line put the value UNDER the label, still trailing-aligned. The
-   row wraps instead of clamping the value — the label keeps its words,
-   the value keeps its line. This is the grammar of a row whose VALUE is
-   the long part (a choice's reading, a sheet's value, a history line); a
-   TYPED figure's row — a long label beside a short pill — is the DS's
-   own `uiLabelWraps` instead: the label wraps beside the pill, centred on
-   it, and the row keeps one grammar at 390 as at 330. */
-.admin-rhythm__row.ui-list-row {
-  flex-wrap: wrap;
-  row-gap: var(--sys-space-tight);
-}
-
-.admin-rhythm__row.ui-list-row > .ui-list-row__label {
-  flex: 1 1 auto;
-  white-space: normal;
-  text-wrap: pretty;
-}
-
-.admin-rhythm__row.ui-list-row > [uitrailing] {
-  margin-inline-start: auto;
-  white-space: nowrap;
 }
 
 /* THE PILL around a typed figure — the visit editor's «Времетраене»
@@ -201,7 +167,8 @@ lib-admin-rhythm {
    alpha), the `small` rung's height inside the `regular` row, the figure
    in the primary ink (`uiForegroundStyle="primary"` keeps the DS row from
    greying the slot), the unit at the same ink (below). The DS field
-   inside owns its input; the pill styles nothing in it but the unit's ink. */
+   inside owns its input; the pill hands it two knobs and names nothing in
+   it. */
 .admin-rhythm__pill {
   display: inline-flex;
   align-items: center;
@@ -214,8 +181,18 @@ lib-admin-rhythm {
     currentColor var(--sys-alpha-interactive),
     transparent
   );
-  /* The ring is the pill's, not the input's inside it (the DS hook). */
+  /* The ring is the pill's, not the input's inside it (the field's knob). */
   --ui-field-ring: none;
+  /* THE UNIT reads at the pill's ink, not at the field's quieter rung (the
+     field's knob). The field greys its unit by the secondary on-fill rung
+     — right on a bare surface, wrong on the pill, which LIFTS its ground:
+     there the secondary ink fell to 3.28:1 in dark (axe, review 2: «14
+     дни», a grey word on the grey capsule), and the on-fill rung would
+     reach 4.42, still under the floor. The primary ink clears it on every
+     ground the pill stands on (9.4:1 in dark, 15.2:1 in light; 10.3 and
+     14.5 over the open wash), and «14 дни» reads as ONE figure with its
+     unit, as the switch beside it is one control. */
+  --ui-unit-field-unit-ink: currentColor;
   transition: background-color var(--sys-motion-duration-regular)
     var(--sys-motion-ease-standard);
 }
@@ -227,24 +204,11 @@ lib-admin-rhythm {
   background: color-mix(in srgb, var(--sys-color-accent) 18%, transparent);
 }
 
-.admin-rhythm__pill:has(.ui-unit-field__native:focus-visible) {
+/* The ring follows the capsule the eye sees, in the field's own accent
+   (owner, 2026-09-10): the field's input is the one focusable in the pill. */
+.admin-rhythm__pill:has(:focus-visible) {
   outline: var(--sys-focus-ring-width) solid var(--sys-color-accent);
   outline-offset: 2px;
-}
-
-/* THE UNIT reads at the pill's ink, not at the field's quieter rung. The
-   DS field greys its unit by the secondary rung — right on a bare surface,
-   wrong on the pill, which LIFTS its ground: there the secondary ink fell
-   to 3.28:1 in dark (axe, review 2: «14 дни», a grey word on the grey
-   capsule), and the on-fill rung would reach 4.42, still under the floor.
-   The primary ink clears it on every ground the pill stands on (9.4:1 in
-   dark, 15.2:1 in light; 10.3 and 14.5 over the open wash), and «14 дни»
-   reads as ONE figure with its unit, as the switch beside it is one
-   control. The DS field hands its owner the ring (`--ui-field-ring`) but
-   not yet its unit's ink; until that hook exists the part is named here
-   (asked in the round's deltas). */
-.admin-rhythm__pill .ui-unit-field__unit {
-  color: inherit;
 }
 
 /* The rule card's digest: one `·`-joined line that wraps as prose. */
@@ -254,15 +218,21 @@ lib-admin-rhythm {
 
 /* THE VALUE TRIGGER of a choice row — the label leads, the value is the
    control (the visit editor's «Времетраене» grammar): a quiet run with the
-   pop-up glyph, the row's own 44 target, its focus ring inside the row.
-   The trailing padding is folded into the row's inset so the glyph ends
-   where the segment's content ends. */
+   pop-up glyph, its focus ring inside the row. It paints the small rung
+   (36) riding the row's block padding, so a choice row is the 44 of the
+   switch and pill rows beside it, also where its value drops under the
+   label (a dropped value keeps the row's padding); a transparent box past
+   its edges answers 44, a target and never paint (the house 44 floor,
+   ≙ a menu Picker taking taps across its row). The trailing padding is
+   folded into the row's inset so the glyph ends where the segment's
+   content ends. */
 .admin-rhythm__choice {
   display: inline-flex;
   align-items: center;
   gap: var(--sys-space-tight);
   min-block-size: var(--control-size-small);
   max-inline-size: 100%;
+  margin-block: calc(-1 * var(--sys-space-compact));
   margin-inline-end: calc(-1 * var(--sys-space-compact));
   padding-inline: var(--sys-space-compact);
   border: 0;
@@ -276,6 +246,12 @@ lib-admin-rhythm {
 
 .admin-rhythm__choice > span {
   white-space: nowrap;
+}
+
+.admin-rhythm__choice::before {
+  content: '';
+  position: absolute;
+  inset: calc((var(--control-size-small) - var(--control-size-regular)) / 2) 0;
 }
 
 /* A value row's trailing: the value and the disclosure as one quiet run. */
@@ -297,34 +273,24 @@ lib-admin-rhythm {
   text-wrap: balance;
 }
 
-/* The history row: the version `callout` 14/500, its by-line `footnote`. */
-.admin-rhythm__history-title {
-  font: var(--sys-font-callout);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  white-space: normal;
-}
-
-.admin-rhythm__history-by {
-  font: var(--sys-font-footnote);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-/* A version called off before its day stands quiet among the rest. */
-.admin-rhythm .ui-list-row[data-withdrawn] .admin-rhythm__history-title {
-  color: var(--sys-color-secondary-label);
-  text-decoration: line-through;
-  text-decoration-color: color-mix(
+/* A notice on an elevated card: the neutral notice's segment grey is the
+   card's own ground in dark (#242424 on #262626), so its box vanished and
+   only its words floated. Its fill is one fill step laid over the card
+   (`--ui-notice-fill`, the notice's knob, said on the page's own element),
+   opaque, so the facts are still measured against what they stand on. */
+.admin-rhythm__card-notice {
+  --ui-notice-fill: color-mix(
     in srgb,
-    var(--sys-color-secondary-label) 60%,
-    transparent
+    var(--sys-color-foreground) var(--sys-alpha-fill),
+    var(--sys-color-surface-elevated)
   );
 }
 
-/* The armed exit weighs more (the block sheet's grammar). */
-.admin-rhythm .ui-list-row[data-armed] {
-  font-weight: 600;
+/* A version called off before its day: struck, the line at three fifths of
+   its (secondary) ink. */
+.admin-rhythm__withdrawn {
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, currentColor 60%, transparent);
 }
 
 /* ≥ 1024: the rule and the preview stand beside the form and stay in view
@@ -354,7 +320,14 @@ lib-admin-rhythm {
     flex-direction: column;
     gap: var(--sys-space-loose);
     position: sticky;
-    inset-block-start: var(--sys-space-regular);
+    /* Clear of the page's bar, which sticks above it: the bar's back chip
+       (the regular rung) and its block padding, then the 3rem the bar's
+       fade hangs below it once the large title is under the bar
+       (sheet-header.css, ON A PAGE) — so the pinned card is never washed
+       by the ramp. */
+    inset-block-start: calc(
+      var(--control-size-regular) + 2 * var(--sys-space-compact) + 3rem
+    );
     grid-column: 2;
     grid-row: 1 / span 12;
   }

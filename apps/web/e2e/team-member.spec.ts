@@ -1267,7 +1267,11 @@ test.describe('a team member’s page', () => {
     await expect(page.getByTestId('member-account')).toHaveCount(0);
     await expect(page.getByTestId('member-is-me')).toHaveCount(0);
     await expect(page.getByTestId('member-delete')).toHaveCount(0);
-    await expect(page.getByTestId('member-pool')).toBeDisabled();
+    // The pool they cannot change reads as its answer, not a dead switch.
+    await expect(page.locator('button[data-testid="member-pool"]')).toHaveCount(
+      0,
+    );
+    await expect(page.getByTestId('member-pool')).toHaveText(/^(Да|Не)$/);
     // The hours are the schedule's permission and the prices the owner's:
     // both rows are read.
     await expect(
