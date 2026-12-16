@@ -1,6 +1,12 @@
 import { join } from 'node:path';
 import stylelint from 'stylelint';
-import { ROOT, designSystemReach, featureReach } from './stylesheet-scope.mjs';
+import {
+  LOOK_STAMPS,
+  ROOT,
+  STAMPED_BY,
+  designSystemReach,
+  featureReach,
+} from './stylesheet-scope.mjs';
 
 /**
  * `creativo/ds-sheet-scope` and `creativo/feature-sheet-scope`: what each
@@ -210,6 +216,77 @@ describe('creativo/feature-sheet-scope', () => {
     // A list row stamps it (`uiActive`), and so do a feature's own map pins
     // (the landing's locations map): a shared name, like `data-selected`.
     expect(featureReach('.x__pin[data-active] .x__head')).toEqual([]);
+    // The disclosure group's open state shares its name with the visit
+    // editor's and the gallery's own folds.
+    expect(featureReach('.x__fold[data-expanded] .x__body')).toEqual([]);
+  });
+
+  it("names the looks wave 1 stamps: a button's shape and hidden chrome, a glyph's alignment, a group's ground", () => {
+    for (const stamp of [
+      'data-border-shape',
+      'data-shared-background',
+      'data-tint',
+      'data-trailing-prominence',
+      'data-alignment',
+      'data-group-background',
+      'data-toolbar-background',
+      'data-eyebrow-tone',
+      'data-headline-style',
+    ]) {
+      expect(LOOK_STAMPS.has(stamp)).toBe(true);
+      expect(featureReach(`.x [${stamp}]`)).toEqual([`[${stamp}]`]);
+    }
+  });
+
+  it('names a state only design-system elements stamp, wherever it is keyed', () => {
+    for (const attribute of Object.keys(STAMPED_BY)) {
+      expect(featureReach(`.x[${attribute}] .x__y`)).toEqual([
+        `[${attribute}]`,
+      ]);
+    }
+    // The two keys D.2 found: a feature's own bar keyed on the sheet
+    // header's landed state, and a feature's own page on the name the
+    // sheet header stamps for a page.
+    expect(
+      featureReach(
+        '.analytics-card__bar[data-collapsed] .analytics-card__views',
+      ),
+    ).toEqual(['[data-collapsed]']);
+    expect(featureReach(".staff-visit__page[data-page='photo']")).toEqual([
+      '[data-page]',
+    ]);
+    // The toast over a sheet and the selection mark's refusal (wave 1).
+    expect(STAMPED_BY['data-over-sheet']).toEqual(['ui-toast']);
+    expect(STAMPED_BY['data-unavailable']).toContain('ui-selection-mark');
+  });
+
+  it("lets a feature key its own host on any name, but not the host's surroundings", () => {
+    expect(featureReach(":host([data-page='photo']) .x")).toEqual([]);
+    expect(featureReach(':host([data-collapsed])')).toEqual([]);
+    expect(featureReach(":host([data-ui-context='list']) .x")).toEqual([]);
+    // `:host-context()` picks the host by what stands around it: that is
+    // the place deciding the look, which only the element itself may do.
+    expect(featureReach(':host-context([data-collapsed]) .x')).toEqual([
+      '[data-collapsed]',
+    ]);
+    expect(featureReach(":host-context([data-button-style='plain'])")).toEqual([
+      '[data-button-style]',
+    ]);
+  });
+
+  it('reports a feature sheet keyed on a stamped state through stylelint', async () => {
+    const found = await reports(
+      FEATURE,
+      `.bag__bar[data-collapsed] { grid-template-columns: 1fr; }
+       .bag__page[data-page='photo'] { padding: 0; }
+       :host([data-page='photo']) .bag__page { padding: 0; }`,
+    );
+    expect(found.map(({ rule }) => rule)).toEqual([
+      'creativo/feature-sheet-scope',
+      'creativo/feature-sheet-scope',
+    ]);
+    expect(found[0].text).toContain('[data-collapsed]');
+    expect(found[1].text).toContain('[data-page]');
   });
 });
 

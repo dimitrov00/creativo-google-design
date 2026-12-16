@@ -16,45 +16,52 @@
  *   place, keyed on its own `data-ui-context`; `theme-contexts.spec.ts` holds
  *   that sheet, so this rule skips it). A selector reaches out when it names
  *   another element's class (`.ui-icon`, `.ui-list-row__label`) or tag
- *   (`ui-sheet`), the popover's `[data-popover-surface]` outside the two
- *   elements that stamp it, or when its subject is what stands around the
- *   element (`:has(> .ui-own)`).
+ *   (`ui-sheet`), an attribute only other elements stamp (`STAMPED_BY`: the
+ *   popover's `[data-popover-surface]` outside the two elements that stamp
+ *   it), or when its subject is what stands around the element
+ *   (`:has(> .ui-own)`).
  * - `creativo/feature-sheet-scope` (`libs/features/**`, `apps/web/**`): no
  *   selector names a design-system element — its class, its tag, a `[ui…]`
- *   directive or input attribute, or a look it stamps (`data-button-style`,
- *   `data-ui-context`, …). A feature says what it means with the element's
- *   inputs and lets the place decide the look; a one-off value goes through
- *   a custom property the element documents, set on the feature's own
- *   element.
+ *   directive or input attribute, a look it stamps (`LOOK_STAMPS`:
+ *   `data-button-style`, `data-ui-context`, …) or a state only design-system
+ *   elements stamp (`STAMPED_BY`: `data-collapsed`, `data-presented`, …),
+ *   except on the feature component's own host (`:host([data-…])`, its own
+ *   inputs). A feature says what it means with the element's inputs and
+ *   lets the place decide the look; a one-off value goes through a custom
+ *   property the element documents, set on the feature's own element.
  *
  * Either rule waives nothing: every selector it finds is an error, and the
  * workspace config (`reportDisables` on both, `reportUnscopedDisables`)
  * makes a disable comment that would hide one an error too. (The waiver
  * list the two rules started with, `stylesheet-ratchet.json`, shrank to
- * empty and is retired with its check, 2026-12-16.) Two reaches pass them
- * still: a component's inline `styles:`, which stylelint never reads
- * (`service-tile.ts` restyles `.ui-async-image__image` there), and a
- * feature sheet keyed on an attribute only a design-system element stamps
- * (`STAMPED_BY`, which `featureReach` does not consult: a feature's own
- * markup may stamp the same name, as the visit editor's `[data-page]` does;
- * `analytics-card.page.css` keys its `ui-sheet-header` on
- * `[data-collapsed]`).
+ * empty and is retired with its check, 2026-12-16.) Nothing reaches past
+ * them any more (2026-12-17): stylelint reads `.css` files only, so
+ * `creativo/feature-sheets-only` (`feature-sheets-only.mjs`, ESLint) keeps a
+ * feature or web component's styles in such a file — no inline `styles:`,
+ * no `<style>` or stylesheet `<link>` in a template, no `styleUrl` outside
+ * this rule's scope — and a feature sheet keyed on a name in `STAMPED_BY` is
+ * refused like one keyed on a look, so a feature's own markup does not
+ * stamp those names (the names features stamp too, `data-selected`,
+ * `data-tone`, `data-expanded`, are on neither list).
  *
- * Each rule decides its scope from the sheet's path, not a config glob, so
- * one plugin entry in `.stylelintrc.json` covers both and the showcase (which
- * demonstrates the elements) stays out.
+ * Each rule decides its scope from the sheet's path, not a config glob
+ * (`stylesheet-paths.mjs`, shared with the ESLint rule), so one plugin entry
+ * in `.stylelintrc.json` covers both and the showcase (which demonstrates
+ * the elements) stays out.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { basename, dirname, join, relative, sep } from 'node:path';
+import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import stylelint from 'stylelint';
+import {
+  CONTEXT_SHEET,
+  ROOT,
+  scopeOf,
+  sheetPath,
+} from './stylesheet-paths.mjs';
 
-export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-
-/** The context sheet: it names elements on purpose, and its own spec holds
- *  it (`libs/ui/tokens/src/lib/theme-contexts.spec.ts`). */
-const CONTEXT_SHEET = 'libs/ui/tokens/theme-contexts.css';
+export { ROOT, scopeOf, sheetPath };
 
 // stylelint's own parser, so the plugin needs no dependency of its own.
 const fromStylelint = createRequire(
@@ -62,21 +69,6 @@ const fromStylelint = createRequire(
 );
 const selectorParser = fromStylelint('postcss-selector-parser');
 const postcss = fromStylelint('postcss');
-
-const posix = (path) => path.split(sep).join('/');
-
-/** The repo-relative path of a sheet stylelint hands a rule. */
-export const sheetPath = (file) => posix(relative(ROOT, file));
-
-/** Which rule judges a sheet: `designSystem`, `features`, or null. */
-export function scopeOf(path) {
-  if (path === CONTEXT_SHEET) return null;
-  if (path.startsWith('libs/ui/')) return 'designSystem';
-  if (path.startsWith('libs/features/') || path.startsWith('apps/web/')) {
-    return 'features';
-  }
-  return null;
-}
 
 /** Whitespace as one space, none inside parentheses: one selector, one
  *  spelling, so each is reported once. */
@@ -129,8 +121,12 @@ export function blockOf(name) {
 /** An attribute only some elements stamp, and the elements that stamp it:
  *  another element's sheet that keys on it reaches into them (a retired
  *  `.ui-sheet …` reach cannot come back as a bare `[data-ui-sheet-stacked]`
- *  or through the modal shell's alias class). */
-const STAMPED_BY = {
+ *  or through the modal shell's alias class), and a feature sheet that keys
+ *  on it anywhere but its own host restyles them by their state. A name a
+ *  feature's own markup stamps too (`data-expanded`, which the disclosure
+ *  group shares with the visit editor's and the gallery's own folds) is not
+ *  listed. */
+export const STAMPED_BY = {
   'data-popover-surface': ['ui-menu', 'ui-search-field'],
   'data-holds-list': ['ui-menu', 'ui-search-field'],
   'data-ui-sheet-stacked': ['ui-sheet'],
@@ -140,13 +136,15 @@ const STAMPED_BY = {
   'data-collapsed': ['ui-sheet-header', 'ui-modal-sheet'],
   'data-page': ['ui-sheet-header'],
   'data-pinned': ['ui-section-header', 'ui-search-field'],
+  'data-over-sheet': ['ui-toast'],
+  'data-unavailable': ['ui-coupon-card', 'ui-selection-mark'],
 };
 
 /**
  * What a design-system element stamps to say how it looks: a feature sheet
  * that keys on it restyles the element by its resolved look. Attributes a
  * feature's own markup uses too (`data-tone`, `data-selected`, `data-size`,
- * `data-active`) are not listed.
+ * `data-active`, `data-variant`, `data-placement`) are not listed.
  */
 export const LOOK_STAMPS = new Set([
   'data-ui-context',
@@ -176,6 +174,21 @@ export const LOOK_STAMPS = new Set([
   'data-toolbar-visibility',
   'data-presentation-sizing',
   'data-presentation-background',
+  // The button's border shape and its hidden chrome
+  // (`uiButtonBorderShape`, `uiSharedBackgroundVisibility`), its tint, a
+  // row's trailing prominence, a glyph's first-line alignment (`ui-label`;
+  // rows, headers and the choice menu stamp theirs too), a disclosure
+  // group's ground, a toolbar's background, a header's eyebrow tone and a
+  // sheet headline's style.
+  'data-border-shape',
+  'data-shared-background',
+  'data-tint',
+  'data-trailing-prominence',
+  'data-alignment',
+  'data-group-background',
+  'data-toolbar-background',
+  'data-eyebrow-tone',
+  'data-headline-style',
 ]);
 
 /** Every sheet of `libs/ui`, repo-relative. */
@@ -316,20 +329,27 @@ export function designSystemReach(selector, own) {
 }
 
 /** Whether a node is the argument of `:host()`: the feature component's
- *  own host, whatever it stamps. */
+ *  own host, whatever it stamps (its own inputs). `:host-context()` is not:
+ *  it picks the host by what stands around it. */
 function onHost(node) {
   for (let up = node.parent; up; up = up.parent) {
-    if (up.type === 'pseudo' && /^:host(-context)?$/.test(up.value)) {
-      return true;
-    }
+    if (up.type === 'pseudo' && up.value === ':host') return true;
   }
   return false;
 }
 
+/** Whether an attribute is a design-system element's: a `[ui…]` directive
+ *  or input, a look it stamps, or a state only design-system elements
+ *  stamp. */
+const designSystemAttribute = (name) =>
+  /^ui[a-z]/.test(name) ||
+  LOOK_STAMPS.has(name) ||
+  Object.hasOwn(STAMPED_BY, name);
+
 /**
  * What a feature selector names of the design system, as words (`.ui-list-row`,
- * `ui-toolbar`, `[uiprimaryaction]`, `[data-button-style]`); empty when it
- * names none.
+ * `ui-toolbar`, `[uiprimaryaction]`, `[data-button-style]`,
+ * `[data-collapsed]`); empty when it names none.
  */
 export function featureReach(selector) {
   const reached = new Set();
@@ -342,11 +362,12 @@ export function featureReach(selector) {
       ) {
         reached.add(node.type === 'class' ? `.${node.value}` : node.value);
       }
-      if (node.type === 'attribute' && !onHost(node)) {
-        const name = node.attribute.toLowerCase();
-        if (/^ui[a-z]/.test(name) || LOOK_STAMPS.has(name)) {
-          reached.add(`[${node.attribute}]`);
-        }
+      if (
+        node.type === 'attribute' &&
+        !onHost(node) &&
+        designSystemAttribute(node.attribute.toLowerCase())
+      ) {
+        reached.add(`[${node.attribute}]`);
       }
     });
   return [...reached];
@@ -421,7 +442,7 @@ export const featureSheetScope = scopeRule(
   'features',
   'feature-sheet-scope',
   (selector, reached) =>
-    `"${selector}" styles a design-system element (${reached}): say it with the element's inputs and let its place decide the look, or set a custom property the element documents on your own element (${SECTION}).`,
+    `"${selector}" styles a design-system element (${reached}): say it with the element's inputs and let its place decide the look, or set a custom property the element documents on your own element; a state of your own markup takes a name no design-system element stamps (${SECTION}).`,
 );
 
 export default [dsSheetScope, featureSheetScope];
