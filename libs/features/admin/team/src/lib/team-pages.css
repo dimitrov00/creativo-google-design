@@ -112,8 +112,11 @@
 /* THE VALUE as the row's control (the rhythm page's «Брои се» grammar): a
    quiet run with the pop-up glyph, its focus ring inside the row. It
    paints the small rung (36) riding the row's block padding, so the row
-   stays the 44 of its neighbours, also where its value drops under the
-   label; a transparent box past its edges answers 44, a target and never
+   stays the 44 of its neighbours: in a row whose value stays on the
+   label's line the row's trailing slot gives that padding back itself
+   (list-row.css), and in a `uiTrailingDrops` row, which keeps it round a
+   dropped value, the trigger says so with `--drops` and gives it back
+   here. A transparent box past its edges answers 44, a target and never
    paint (the house 44 floor). The trailing padding is folded into the
    row's inset so the glyph ends where the segment's content ends. */
 .team-page__choice {
@@ -122,7 +125,6 @@
   gap: var(--sys-space-tight);
   min-block-size: var(--control-size-small);
   max-inline-size: 100%;
-  margin-block: calc(-1 * var(--sys-space-compact));
   margin-inline-end: calc(-1 * var(--sys-space-compact));
   padding-inline: var(--sys-space-compact);
   border: 0;
@@ -132,6 +134,10 @@
   font-variant-numeric: tabular-nums;
   text-align: end;
   cursor: pointer;
+}
+
+.team-page__choice--drops {
+  margin-block: calc(-1 * var(--sys-space-compact));
 }
 
 .team-page__choice > span {

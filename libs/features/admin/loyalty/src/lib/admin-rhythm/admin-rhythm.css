@@ -225,7 +225,10 @@ lib-admin-rhythm {
    its edges answers 44, a target and never paint (the house 44 floor,
    ≙ a menu Picker taking taps across its row). The trailing padding is
    folded into the row's inset so the glyph ends where the segment's
-   content ends. */
+   content ends. Every choice row here (and in the rhythm sheet) is
+   `uiTrailingDrops`, which keeps its padding; a row whose value stays on
+   the label's line gives the padding back itself (list-row.css), so there
+   this margin would count twice (team-pages.css keeps it to `--drops`). */
 .admin-rhythm__choice {
   display: inline-flex;
   align-items: center;
