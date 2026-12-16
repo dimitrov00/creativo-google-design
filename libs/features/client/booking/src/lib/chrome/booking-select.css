@@ -9,6 +9,7 @@
 
    Class vocabulary (the markup is the consumer's, the look is this file's):
    - `.booking-pick`        the trigger — a glass pill at the LARGE tier
+   - `.booking-pick--face`  a trigger that leads with a face
    - `.booking-pick__value` its current value, ellipsizing
 
    The TRIGGER only. What opens from it is the design system's: the three
@@ -27,9 +28,14 @@
 
 /* A leading disc wants the tighter inset a round shape always wants — the
    same asymmetric padding the person pills use, so a trigger showing a face
-   and a pill showing a face are bedded the same way. */
-.booking-pick:has(.ui-avatar) {
-  padding-inline-start: var(--sys-space-compact);
+   and a pill showing a face are bedded the same way: 8 before the 36 disc,
+   concentric in the 52 capsule, and the large rung's own `comfortable`
+   after the caret (every booking trigger is large). The caller marks the
+   trigger that draws a face (≙ `.padding(.leading, 8)` on that one
+   button), through the button's documented padding knob. */
+.booking-pick--face {
+  --ui-button-padding-inline: var(--sys-space-compact)
+    var(--sys-space-comfortable);
 }
 
 .booking-pick__value {

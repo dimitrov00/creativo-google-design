@@ -15,7 +15,10 @@
          The only fade on this screen is the wizard toolbar's own scrim — the
          same one every other step dissolves into. Nothing here rolls its
          own. -->
-    <ui-calendar-scroller data-testid="booking-calendar">
+    <ui-calendar-scroller
+      class="booking-schedule__calendar"
+      data-testid="booking-calendar"
+    >
       <!-- The heading is ONE block — title, lede and the weekday key that
            closes it — and it collapses as one: `libStepTitle` sits on the
            BLOCK, so the bar fills the moment the key goes under it rather
@@ -164,6 +167,7 @@
             uiDay
             uiInteractive
             uiRadius="capsule"
+            class="booking-schedule__day"
             data-testid="booking-day"
             [attr.data-day-key]="cell.localDate"
             [attr.data-selected]="cell.localDate === selectedDay() ? '' : null"

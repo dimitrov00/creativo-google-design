@@ -478,17 +478,12 @@ describe('ClientAppointments', () => {
     it('leads back to the account on a wider screen', async () => {
       const host = await render(await configure([]));
       expect(back(host)?.getAttribute('href')).toBe('/account');
-      expect(back(host)?.classList.contains('appointments__back--tab')).toBe(
-        false,
-      );
     });
 
     it('has none on a client’s phone, where «Часове» is a tab', async () => {
       onAPhone();
       const host = await render(await configure([]));
-      expect(back(host)?.classList.contains('appointments__back--tab')).toBe(
-        true,
-      );
+      expect(back(host)).toBeNull();
     });
 
     it('leads back to the Profile tab on the phone of one who works the book, who opens it from there', async () => {
@@ -497,9 +492,6 @@ describe('ClientAppointments', () => {
         await configure([], cancelled, [], [], { worksTheBook: true }),
       );
       expect(back(host)?.getAttribute('href')).toBe('/account/profile');
-      expect(back(host)?.classList.contains('appointments__back--tab')).toBe(
-        false,
-      );
     });
   });
 

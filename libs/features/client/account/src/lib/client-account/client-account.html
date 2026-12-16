@@ -14,11 +14,19 @@
     class="account-main"
   >
     <!-- On a phone this is the Home tab: no logo header, the tab's own word
-         for a title, and the menu's rows on the Profile tab. -->
-    <h1 uiText uiFont="title">
-      <span class="account-title--wide">{{ t('account.header.title') }}</span>
-      <span class="account-title--phone">{{ t('tabs.home') }}</span>
+         for a title, and the menu's rows on the Profile tab. The tab root's
+         title is the one page head (ruling I65, as «Часове» and the inbox
+         draw theirs): the large title under the empty bar row, so switching
+         tabs never moves it. Each width shows its own heading; one font
+         cannot be two roles. -->
+    <h1 uiText uiFont="title" class="account-title--wide">
+      {{ t('account.header.title') }}
     </h1>
+    <div class="account-title--phone">
+      <ui-sheet-headline>
+        <h1 uiText uiFont="largeTitle">{{ t('tabs.home') }}</h1>
+      </ui-sheet-headline>
+    </div>
 
     @if (accountState.accountLoading()) {
     <ui-stack uiSpacing="comfortable" data-testid="account-skeleton">
@@ -212,7 +220,7 @@
             uiFrameWidth="4.5rem"
             data-testid="account-completion-ring"
           >
-            <span uiText uiFont="headline" class="account-completion__fraction"
+            <span uiText uiFont="headline"
               >{{ progress.done }}/{{ progress.total }}</span
             >
           </ui-progress-ring>
@@ -234,17 +242,30 @@
              (`uiInteractive`: the house hover and press, which a bare
              anchor on a row never had; client-card revision 3 §1.3 T0).
              Settled rows stay inert — no hover promise on a dead surface
-             (case-study §2.5). -->
+             (case-study §2.5).
+
+             HIG colour budget (owner ruling 2026-07-27): the ring is the ONE
+             accent on this card; every status glyph (the check, the pending
+             ring) is informational grey, as Reminders draws its circles —
+             the caller's own `.foregroundStyle(.secondary)` on each glyph,
+             not a list's look. A settled row recedes whole to secondary
+             ink; an open row keeps full-ink words, so the eye lands on
+             what is LEFT. Its disclosure is the row's trailing detail,
+             grey already. -->
         <ui-list-group role="list" data-testid="account-completion-items">
           @for (item of progress.items; track item.profileCompletionKey) { @if
           (item.done) {
           <ui-list-row
             role="listitem"
-            class="account-completion__item"
+            uiForegroundStyle="secondary"
             data-done="true"
             [attr.data-testid]="'account-completion-' + keyWord(item.profileCompletionKey)"
           >
-            <ui-icon uiLeading uiName="checklist.done" />
+            <ui-icon
+              uiLeading
+              uiName="checklist.done"
+              uiForegroundStyle="secondary"
+            />
             {{ t('account.completion.items.' +
             keyWord(item.profileCompletionKey)) }}
           </ui-list-row>
@@ -253,13 +274,16 @@
             uiListRow
             [uiInteractive]="true"
             role="listitem"
-            class="account-completion__item"
             data-done="false"
             routerLink="/onboarding"
             [queryParams]="{ phase: OnboardingPhase.Personalize, step: personalizeStep(item.profileCompletionKey) }"
             [attr.data-testid]="'account-completion-' + keyWord(item.profileCompletionKey)"
           >
-            <ui-icon uiLeading uiName="checklist.pending" />
+            <ui-icon
+              uiLeading
+              uiName="checklist.pending"
+              uiForegroundStyle="secondary"
+            />
             {{ t('account.completion.items.' +
             keyWord(item.profileCompletionKey)) }}
             <ng-container ngProjectAs="[uiTrailing]">

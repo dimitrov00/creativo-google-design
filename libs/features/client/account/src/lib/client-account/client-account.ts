@@ -74,8 +74,10 @@ import {
   UiEmptyState,
   UiListGroup,
   UiListRow,
+  UiSheetHeadline,
 } from '@creativo/ui/patterns';
 import {
+  UiForegroundStyleDirective,
   UiFrameDirective,
   UiPaddingDirective,
   UiTextDirective,
@@ -190,6 +192,7 @@ const SAME_AGAIN_HISTORY_LIMIT = 10;
     UiButton,
     UiCard,
     UiEmptyState,
+    UiForegroundStyleDirective,
     UiFrameDirective,
     UiGrid,
     UiIcon,
@@ -197,6 +200,7 @@ const SAME_AGAIN_HISTORY_LIMIT = 10;
     UiListRow,
     UiPaddingDirective,
     UiProgressRing,
+    UiSheetHeadline,
     UiSkeleton,
     UiStack,
     UiTextDirective,

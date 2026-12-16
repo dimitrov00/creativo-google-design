@@ -26,9 +26,19 @@
          Scrim rather than a solid bar: the location step puts a live map
          directly under this, and a solid strip would slice the top off it.
          The ramp is the same quintic dissolve the action bar and the sheets
-         use, pointing down instead of up. -->
+         use, pointing down instead of up. Once the schedule step's weekday
+         key rides in it, the bar carries a header row, and a bar with a
+         header in it is a header: `pinnedHeader`, solid under the key with
+         the same ramp below it, as the visits calendar's bar (no map is
+         under the bar then). -->
     @if (!store.isTerminal()) {
-    <ui-toolbar libChromeHeight uiSticky uiToolbarBackground="scrim">
+    <ui-toolbar
+      libChromeHeight
+      uiSticky
+      [uiToolbarBackground]="
+        chrome.collapsed() && chrome.accessory() ? 'pinnedHeader' : 'scrim'
+      "
+    >
       <ui-stack uiSpacing="none" uiFrame uiFrameMaxWidth="infinity">
         <!-- Row one is the navigation chrome, unchanged: back at the leading
              edge, the caption-less stepper centred, dismiss trailing. -->
@@ -50,7 +60,6 @@
             <button
               type="button"
               uiButton
-              uiMaterial="thick"
               data-testid="booking-back"
               (click)="store.back()"
             >
@@ -89,7 +98,6 @@
             <button
               type="button"
               uiButton
-              uiMaterial="thick"
               data-testid="booking-cancel"
               (click)="leave()"
             >
@@ -166,7 +174,15 @@
           {{ t('booking.moveRefused.' + refusalWords[refused.errorCode] +
           '.body', { reach: t(reachKey()) }) }}
         </p>
-        <ui-stack uiActions uiSpacing="compact">
+        <!-- Full width, as these two always stood (≙
+             `.frame(maxWidth: .infinity)` on the stack): the empty state's
+             action hugs by default. -->
+        <ui-stack
+          uiActions
+          uiSpacing="compact"
+          uiFrame
+          uiFrameMaxWidth="infinity"
+        >
           @if (refusalCallHref(); as href) {
           <a
             uiButton

@@ -25,6 +25,9 @@
         uiButtonStyle="glass"
         uiControlSize="large"
         class="booking-pick"
+        [class.booking-pick--face]="
+          select.showsFace || select.bagSelect === BagSelect.Barber
+        "
         [attr.aria-label]="select.ariaLabel + ': ' + select.label"
         [attr.data-testid]="
           'booking-bag-' + selectWord(select) + '-' + line.key
@@ -65,7 +68,7 @@
     <p sheet-title>{{ t('booking.bag.title') }}</p>
 
     <ui-stack uiSpacing="loose" class="bag__body">
-      <ui-stack uiSpacing="tight" class="bag__intro">
+      <ui-sheet-headline>
         <h2 id="booking-bag-title" uiSheetLargeTitle uiText uiFont="largeTitle">
           {{ t('booking.bag.title') }}
         </h2>
@@ -75,7 +78,7 @@
         <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
           {{ t('booking.bag.lede') }}
         </p>
-      </ui-stack>
+      </ui-sheet-headline>
 
       @for (group of groups(); track group.seat.key) {
       <ui-stack
@@ -121,13 +124,20 @@
 
         <ul uiListGroup>
           @for (line of group.lines; track line.key) {
+          <!-- The row's content is the line's own grid (≙ a List row
+               whose content is the caller's Grid): a label that wraps
+               (`uiLabelWraps`, ≙ `.lineLimit(nil)`) clips nothing, so the
+               remove button's overhang and every focus ring in it show. -->
           <li
             uiListRow
             uiSize="large"
+            uiAlignment="leading"
+            uiLabelWraps
             class="bag-line"
             [attr.data-testid]="'booking-bag-line-' + line.key"
           >
-            <!--
+            <span class="bag-line__grid">
+              <!--
                   The service's own photo, as a THUMBNAIL — a square that
                   crops well, not a full-height strip. Run to the row's height
                   it became a tall sliver of somebody's shoulder: a 3:7 crop
@@ -139,30 +149,39 @@
                   leading slot would hold that column open for all three
                   bands and leave the two controls fighting over what's left.
                 -->
-            <span class="bag-line__art">
-              @if (line.coverSrc) {
-              <ui-async-image [uiSrc]="line.coverSrc" uiAlt="" />
-              } @else {
-              <ui-icon uiName="service.placeholder" uiImageScale="medium" />
-              }
-            </span>
+              <span class="bag-line__art">
+                @if (line.coverSrc) {
+                <ui-async-image
+                  uiFrame
+                  uiFrameWidth="100%"
+                  uiFrameHeight="100%"
+                  [uiSrc]="line.coverSrc"
+                  uiAlt=""
+                />
+                } @else {
+                <ui-icon uiName="service.placeholder" uiImageScale="medium" />
+                }
+              </span>
 
-            <!-- The name IS the way back into the full sheet — a real
+              <!-- The name IS the way back into the full sheet — a real
                      <button> stripped to label ink, because a control-shaped
                      name inside a row would read as a fourth control. -->
-            <button
-              type="button"
-              class="bag-line__name"
-              [attr.aria-label]="line.editLabel"
-              [attr.data-testid]="'booking-bag-edit-' + line.key"
-              (click)="edit(group.seat, line)"
-            >
-              <span uiText uiFont="body" uiWeight="semibold">
-                {{ line.name }}
-              </span>
-            </button>
+              <button
+                type="button"
+                class="bag-line__name"
+                [attr.aria-label]="line.editLabel"
+                [attr.data-testid]="'booking-bag-edit-' + line.key"
+                (click)="edit(group.seat, line)"
+              >
+                <!-- Two lines before it ellipsizes (≙ `.lineLimit(2)`): one
+                   line spent the row's most important words on «Класическа
+                   под…», which names nothing. -->
+                <span uiText uiFont="body" uiWeight="semibold" uiLineLimit="2">
+                  {{ line.name }}
+                </span>
+              </button>
 
-            <!-- Destructive ink, like every other way this flow offers to
+              <!-- Destructive ink, like every other way this flow offers to
                      remove something: the service sheet's remove button and
                      the seat menu's Remove row are both `destructive`, and one
                      verb wearing two colours across three screens reads as two
@@ -171,26 +190,26 @@
                      things to delete — but iOS repeats exactly this glyph, in
                      exactly this red, down every row of an editing list, and
                      the row's weight is carried by its name and its price. -->
-            <button
-              type="button"
-              uiButton
-              uiButtonStyle="plain"
-              uiRole="destructive"
-              uiControlSize="regular"
-              class="bag-line__remove"
-              [attr.data-testid]="'booking-bag-remove-' + line.key"
-              (click)="remove(group.seat, line)"
-            >
-              <ui-label uiLabelStyle="iconOnly"
-                ><ui-icon
-                  uiLabelIcon
-                  uiName="booking.removeLine"
-                  uiImageScale="small"
-                />{{ line.removeLabel }}</ui-label
+              <button
+                type="button"
+                uiButton
+                uiButtonStyle="plain"
+                uiRole="destructive"
+                uiControlSize="regular"
+                class="bag-line__remove"
+                [attr.data-testid]="'booking-bag-remove-' + line.key"
+                (click)="remove(group.seat, line)"
               >
-            </button>
+                <ui-label uiLabelStyle="iconOnly"
+                  ><ui-icon
+                    uiLabelIcon
+                    uiName="booking.removeLine"
+                    uiImageScale="small"
+                  />{{ line.removeLabel }}</ui-label
+                >
+              </button>
 
-            <!--
+              <!--
                   How long, and what it costs — one band, opposite ends.
 
                   The price sits HERE rather than beside the name because an
@@ -200,26 +219,26 @@
                   number that qualifies it belongs on the line below, where
                   it has the width to be a range.
                 -->
-            <span class="bag-line__facts">
-              <span
-                uiText
-                uiFont="footnote"
-                uiForegroundStyle="secondary"
-                [attr.data-testid]="'booking-bag-duration-' + line.key"
-              >
-                {{ line.durationLabel }}
+              <span class="bag-line__facts">
+                <span
+                  uiText
+                  uiFont="footnote"
+                  uiForegroundStyle="secondary"
+                  [attr.data-testid]="'booking-bag-duration-' + line.key"
+                >
+                  {{ line.durationLabel }}
+                </span>
+                <span
+                  uiText
+                  uiFont="body"
+                  class="bag-line__price"
+                  [attr.data-testid]="'booking-bag-price-' + line.key"
+                >
+                  {{ line.priceLabel }}
+                </span>
               </span>
-              <span
-                uiText
-                uiFont="body"
-                class="bag-line__price"
-                [attr.data-testid]="'booking-bag-price-' + line.key"
-              >
-                {{ line.priceLabel }}
-              </span>
-            </span>
 
-            <!--
+              <!--
                   Stacked and HUGGING — the arrangement the service sheet's
                   own decision bar uses for these same two selects. Side by
                   side they had to ellipsize to "Къса к…" / "Иван Ко…", which
@@ -227,30 +246,31 @@
                   at the large tier carrying a 36pt portrait simply does not
                   share a phone row with another one.
                 -->
-            <ui-stack
-              uiSpacing="compact"
-              uiAlignment="leading"
-              class="bag-line__opts"
-            >
-              @if (line.variant; as variant) {
-              <ng-container
-                [ngTemplateOutlet]="pulldown"
-                [ngTemplateOutletContext]="{
+              <ui-stack
+                uiSpacing="compact"
+                uiAlignment="leading"
+                class="bag-line__opts"
+              >
+                @if (line.variant; as variant) {
+                <ng-container
+                  [ngTemplateOutlet]="pulldown"
+                  [ngTemplateOutletContext]="{
                         $implicit: variant,
                         line: line,
                         seat: group.seat,
                       }"
-              />
-              }
-              <ng-container
-                [ngTemplateOutlet]="pulldown"
-                [ngTemplateOutletContext]="{
+                />
+                }
+                <ng-container
+                  [ngTemplateOutlet]="pulldown"
+                  [ngTemplateOutletContext]="{
                       $implicit: line.performer,
                       line: line,
                       seat: group.seat,
                     }"
-              />
-            </ui-stack>
+                />
+              </ui-stack>
+            </span>
           </li>
           }
         </ul>
@@ -274,12 +294,7 @@
           {{ summaryLabel() }}
         </span>
         @if (totalLabel(); as total) {
-        <span
-          uiText
-          uiFont="title3"
-          class="bag__amount"
-          data-testid="booking-bag-total"
-        >
+        <span uiText uiFont="title3" data-testid="booking-bag-total">
           {{ total }}
         </span>
         }

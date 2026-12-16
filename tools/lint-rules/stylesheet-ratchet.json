@@ -28,53 +28,6 @@
       ".team-page__pill .ui-unit-field__unit",
       ".team-page__photo-input:focus-visible ~ .ui-button"
     ],
-    "libs/features/client/account/src/lib/client-account/client-account.css": [
-      ".account-completion__item .ui-icon"
-    ],
-    "libs/features/client/appointments/src/lib/client-appointments/client-appointments.css": [
-      ":host([data-view='calendar']) ui-calendar-scroller",
-      ":host([data-view='calendar']) ui-toolbar",
-      ":host([data-view='calendar']) ui-toolbar::before",
-      ".appointments .ui-calendar-grid[data-size='large']",
-      ".appointments .ui-calendar-grid[data-size='large'] > [uiday]",
-      ".visit-day__face.ui-avatar",
-      ".visit-sheet__body > .ui-quick-actions",
-      ".visit-sheet__body [uiBadge]",
-      ".appointments__add.ui-button",
-      ".appointments__add.ui-button:hover:not(:disabled)",
-      ".appointments__add.ui-button:active:not(:disabled)",
-      ".appointments [uiCalendarMonth]"
-    ],
-    "libs/features/client/booking/src/lib/bag-sheet/booking-bag-sheet.css": [
-      ".bag-line__art > ui-async-image",
-      ".bag-line > .ui-list-row__label",
-      ".bag-line__name > [uitext]",
-      ".bag-line__opts ui-choice-menu"
-    ],
-    "libs/features/client/booking/src/lib/chrome/booking-select.css": [
-      ".booking-pick:has(.ui-avatar)"
-    ],
-    "libs/features/client/booking/src/lib/location-step/booking-location-step.css": [
-      ".booking-location ui-detent-sheet",
-      ".booking-location ui-page-action-bar"
-    ],
-    "libs/features/client/booking/src/lib/review-step/booking-review-step.css": [
-      ".booking-review__map > ui-map",
-      ".booking-review__place > a[uiButton]"
-    ],
-    "libs/features/client/booking/src/lib/schedule-step/booking-schedule-step.css": [
-      "ui-calendar-scroller",
-      "[uiCalendarMonth] button[uiDay]"
-    ],
-    "libs/features/client/booking/src/lib/schedule-step/time-sheet/booking-time-sheet.css": [
-      ".booking-time__editor [data-button-style='plain']"
-    ],
-    "libs/features/client/onboarding/src/lib/client-onboarding/client-onboarding.css": [
-      ".onboarding-avatar__input:focus-visible ~ .ui-button"
-    ],
-    "libs/features/client/profile/src/lib/client-profile/client-profile.css": [
-      ".profile-photo__input:focus-visible ~ .ui-button"
-    ],
     "libs/features/marketing/landing/src/lib/pages/home/locations/locations.css": [
       ".locations__heading [uilede]",
       ".location-card .ui-list-row__label",

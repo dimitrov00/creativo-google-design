@@ -40,20 +40,6 @@
 }
 
 /*
- * Where the weekday key pins, and how far "jump to today" has to clear.
- *
- * The PINNED ceiling (measured), not the resting one: the bar grows a row when
- * the title collapses into it, and a key pinned to the resting height ends up
- * half covered by the row that just appeared. Safe to track the live height
- * because the key is pinned OVER the scroll and `scroll-margin` changes no
- * layout — neither can feed the collapse that changes the height (see the
- * two-value note in `booking-step-layout.css`).
- */
-ui-calendar-scroller {
-  --ui-calendar-scroller-ceiling: var(--booking-step-pinned-ceiling);
-}
-
-/*
  * A month's own heading, scrolling WITH its month rather than pinned.
  *
  * That is the point of it: the weekday key is a constant belonging to the
@@ -72,11 +58,24 @@ ui-calendar-scroller {
  * The calendar claims the remaining height and scrolls inside it.
  * `min-block-size: 0` is what lets it actually shrink — a flex child defaults
  * to "at least my content", and its content is every month to the horizon.
- * See the fill-mode note in booking-step-layout.css.
+ * See the fill-mode note in booking-step-layout.css. The rest is the
+ * scroller's documented knobs, set on the step's own class.
  */
-ui-calendar-scroller {
+.booking-schedule__calendar {
   flex: 1;
   min-block-size: 0;
+
+  /*
+   * Where the weekday key pins, and how far "jump to today" has to clear.
+   *
+   * The PINNED ceiling (measured), not the resting one: the bar grows a row
+   * when the title collapses into it, and a key pinned to the resting height
+   * ends up half covered by the row that just appeared. Safe to track the
+   * live height because the key is pinned OVER the scroll and
+   * `scroll-margin` changes no layout — neither can feed the collapse that
+   * changes the height (see the two-value note in `booking-step-layout.css`).
+   */
+  --ui-calendar-scroller-ceiling: var(--booking-step-pinned-ceiling);
 
   /*
    * Clearance for the docked bar the last month scrolls under. The bar is
@@ -101,7 +100,7 @@ ui-calendar-scroller {
  * pinned beneath that — so both have to be in the margin or "jump to today"
  * lands today underneath them.
  */
-[uiCalendarMonth] button[uiDay] {
+.booking-schedule__day {
   scroll-margin-block-start: calc(
     var(--booking-step-ceiling) + var(--control-size-regular) +
       var(--sys-space-regular)

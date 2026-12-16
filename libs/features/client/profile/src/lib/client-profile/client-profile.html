@@ -94,19 +94,15 @@
         </button>
       </ui-menu>
       } @else {
-      <!-- The label is the picker; the SPAN carries the button look.
-               `uiButton` has no `label[uiButton]` selector — a bare label
-               would silently render as unstyled text — and this is the
-               house pattern (onboarding's avatar step) besides. -->
+      <!-- The label is the picker; the SPAN is the button's file-picker
+               form (≙ PhotosPicker): it holds the input it opens, hides it,
+               draws the house ring while the input has keyboard focus and
+               its disabled look while it is disabled (never while busy),
+               and answers 44 like any small button. `uiButton` has no
+               `label[uiButton]` selector — a bare label would silently
+               render as unstyled text. The same form as onboarding's
+               avatar step. -->
       <label class="profile-photo__picker">
-        <input
-          type="file"
-          accept="image/*"
-          class="profile-photo__input"
-          data-testid="profile-photo-input"
-          [disabled]="store.pending()"
-          (change)="onPhotoPicked($event)"
-        />
         <span
           uiButton
           uiButtonStyle="plain"
@@ -114,6 +110,13 @@
           [uiLoading]="store.photoPending()"
           data-testid="profile-photo-pick"
         >
+          <input
+            type="file"
+            accept="image/*"
+            data-testid="profile-photo-input"
+            [disabled]="store.pending()"
+            (change)="onPhotoPicked($event)"
+          />
           {{ photo === null ? t('account.profile.photo.add') :
           t('account.profile.photo.change') }}
         </span>
@@ -280,7 +283,13 @@
       </ui-stack>
 
       @switch (edit.profileEditField) { @case (ProfileEditField.Name) {
-      <ui-stack uiSpacing="regular" data-testid="profile-edit-name">
+      <!-- Both fields at the large rung, said once on the form's stack
+           (≙ `.controlSize(.large)` on the container). -->
+      <ui-stack
+        uiSpacing="regular"
+        uiControlSize="large"
+        data-testid="profile-edit-name"
+      >
         <ui-stack uiSpacing="tight">
           <label>
             <ui-stack uiSpacing="tight">
@@ -290,7 +299,6 @@
               <input
                 type="text"
                 uiTextField
-                uiControlSize="large"
                 autocomplete="given-name"
                 data-testid="profile-first-name"
                 [readonly]="store.pending()"
@@ -324,7 +332,6 @@
               <input
                 type="text"
                 uiTextField
-                uiControlSize="large"
                 autocomplete="family-name"
                 data-testid="profile-last-name"
                 [readonly]="store.pending()"

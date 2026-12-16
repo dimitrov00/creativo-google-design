@@ -59,7 +59,12 @@ import {
   UiSkeleton,
 } from '@creativo/ui/controls';
 import { UiIcon, UiLabel } from '@creativo/ui/icons';
-import { UiSpacer, UiStack, UiToolbar } from '@creativo/ui/layout';
+import {
+  UiSpacer,
+  UiStack,
+  UiToolbar,
+  UiToolbarPrincipal,
+} from '@creativo/ui/layout';
 import {
   UiCalendarGrid,
   UiCalendarScroller,
@@ -72,6 +77,7 @@ import {
   UiQuickActions,
   UiReference,
   UiSheetActionBar,
+  UiSheetHeadline,
 } from '@creativo/ui/patterns';
 import {
   UiFrameDirective,
@@ -269,6 +275,7 @@ interface VisitMonthVm {
     UiRadiusDirective,
     UiReference,
     UiSheetActionBar,
+    UiSheetHeadline,
     UiSegmentedControl,
     UiSkeleton,
     UiSpacer,
@@ -276,6 +283,7 @@ interface VisitMonthVm {
     UiTextDirective,
     UiTextField,
     UiToolbar,
+    UiToolbarPrincipal,
     UiWeightDirective,
     VisitFilterMenu,
     VisitsBrowser,
