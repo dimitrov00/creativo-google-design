@@ -21,6 +21,28 @@
   slots, the size a control hands what it holds, the secondary surface read
   by the badge and the date tile, and the showcase of § 7), with its
   departures listed after § 7.3.
+- **Amended on 2026-12-16** (the owner's rule: a look depends on where an
+  element stands only where SwiftUI changes that view by its place; anywhere
+  else it is an explicit input, or a value a container writes as SwiftUI
+  writes a modifier). Where the text below says otherwise, this wins:
+  - **`notice` is no context.** SwiftUI has no notice, so `ui-notice`
+    provides no `context`: it writes `buttonStyle: 'bordered'`,
+    `tint: 'neutral'` and `controlSize: 'regular'` inside itself as
+    environment values (≙ `.buttonStyle(.bordered)`, `.tint(.neutral)`,
+    `.controlSize(.regular)` in a custom view), and it and its content stand
+    in the place's context. Read § 3.3's `'notice'` member, the `notice`
+    rows of §§ 4, 5.1 and 5.2, and every table's `notice` entry as gone. Its
+    actions are the gray chip; the seven retry actions that were the accent
+    chip before (a named style kept the accent) write `uiTint="accent"`.
+  - **`uiScale` is `uiImageScale`** (≙ `.imageScale(_:)`), and
+    `uiSymbolVariant` (≙ `.symbolVariant(_:)`) joins it. Both are
+    environment values with modifier directives as well as `ui-icon`
+    inputs, so §§ 1.2, 5.2, 5.12 and the Phase 4 row of § 6 read
+    `uiImageScale` for `uiScale`.
+  - **The progress view keeps its size where it stands** (≙ `ProgressView`,
+    which changes size only with `.controlSize`): § 5.11's `topBar` and
+    `listRow` rows are `regular`, and a spinner that should be small says
+    `uiControlSize="small"`.
 - **Date:** 2026-12-15
 
 ## Summary

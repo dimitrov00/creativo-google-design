@@ -18,7 +18,12 @@ describe('UiNotice — what its content stands in', () => {
   it('gives its content the gray regular chip, and stands it where the notice stands', () => {
     const matrix = renderInEachContext({
       template:
-        '<ui-notice><p uiNoticeTitle data-testid="title">Затворено</p><p data-testid="inside">Днес</p><div uiNoticeActions><button type="button" uiButton data-testid="action">Добре</button></div></ui-notice>',
+        '<ui-notice><p uiNoticeTitle data-testid="title">Затворено</p><p data-testid="inside">Днес</p><div uiNoticeActions>' +
+        '<button type="button" uiButton data-testid="action">Добре</button>' +
+        '<button type="button" uiButton uiPrimaryAction data-testid="primary">Потвърди</button>' +
+        '<button type="button" uiButton uiButtonStyle="bordered" data-testid="named">Опитай пак</button>' +
+        '<button type="button" uiButton uiTint="accent" data-testid="accent">Опитай пак</button>' +
+        '</div></ui-notice>',
       imports: [UiNotice, UiButton],
       contexts: ['content', 'card', 'list'],
     });
@@ -47,16 +52,31 @@ describe('UiNotice — what its content stands in', () => {
         uiEnvironmentAt(matrix.fixture, `[data-ui-cell="${context}"] > *`)
           .context,
       ).toBe(context);
-      // Its action draws the gray chip at 44, the primary one too.
-      const action = element.querySelector<HTMLElement>(
-        '[data-testid="action"]',
+      // Its actions draw the gray chip at 44: the automatic one, the
+      // primary one, and one that names `bordered` without a tint (the
+      // notice's `.tint(.neutral)` reaches it, as SwiftUI's would).
+      for (const testId of ['action', 'primary', 'named']) {
+        const action = element.querySelector<HTMLElement>(
+          `[data-testid="${testId}"]`,
+        );
+        expect(action?.dataset).toMatchObject({
+          uiContext: context,
+          buttonStyle: 'bordered',
+          tint: 'neutral',
+          controlSize: 'regular',
+        });
+      }
+      // A caller who wants the accent chip says so on the button
+      // (`uiTint="accent"`, ≙ `.tint(.accentColor)` on the one view).
+      const accent = element.querySelector<HTMLElement>(
+        '[data-testid="accent"]',
       );
-      expect(action?.dataset).toMatchObject({
+      expect(accent?.dataset).toMatchObject({
         uiContext: context,
         buttonStyle: 'bordered',
-        tint: 'neutral',
         controlSize: 'regular',
       });
+      expect(accent?.dataset['tint']).toBeUndefined();
     }
   });
 });

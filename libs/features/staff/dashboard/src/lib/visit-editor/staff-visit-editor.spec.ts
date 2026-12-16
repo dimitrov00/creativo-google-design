@@ -4629,7 +4629,13 @@ describe('StaffVisitEditor', () => {
       const add = find(busy, 'staff-visit-add-photo') as HTMLButtonElement;
       expect(add.disabled).toBe(true);
       expect(add.getAttribute('aria-busy')).toBe('true');
-      expect(add.querySelector('ui-progress-view')).not.toBeNull();
+      // The row asks for the small spinner: SwiftUI's ProgressView keeps
+      // its size in a row, so `uiControlSize="small"` is written on it.
+      expect(
+        add
+          .querySelector('ui-progress-view')
+          ?.getAttribute('data-control-size'),
+      ).toBe('small');
 
       const gone = render(
         visit({

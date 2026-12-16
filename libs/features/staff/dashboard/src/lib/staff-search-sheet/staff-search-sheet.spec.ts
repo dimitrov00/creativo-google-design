@@ -611,6 +611,13 @@ describe('StaffSearchSheet', () => {
       '[data-testid="staff-search-recent"]',
     ) as HTMLButtonElement;
     expect(recent.textContent).toContain('мартин');
+    // Its heading is a module heading too: the sheet body's
+    // `uiHeaderProminence="increased"` reaches it (≙ `.headerProminence`).
+    expect(
+      el(
+        '[data-testid="staff-search-recents"] ui-section-header',
+      )?.getAttribute('data-header-prominence'),
+    ).toBe('increased');
     recent.click();
     fixture.detectChanges();
     expect(cards()).toHaveLength(1);

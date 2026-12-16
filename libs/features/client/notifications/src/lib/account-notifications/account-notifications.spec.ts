@@ -371,9 +371,17 @@ describe('AccountNotifications — the inbox page', () => {
     expect(notice).not.toBeNull();
     expect(notice?.textContent?.trim().length).toBeGreaterThan(0);
     expect(notice?.textContent).not.toContain('errors.');
-    expect(
-      host.querySelector('[data-testid="notifications-retry"]')?.textContent,
-    ).toContain('Опитай пак');
+    const retry = host.querySelector<HTMLElement>(
+      '[data-testid="notifications-retry"]',
+    );
+    expect(retry?.textContent).toContain('Опитай пак');
+    // The accent chip: the notice writes the gray one inside itself, and
+    // this retry says `uiTint="accent"` on itself to stay the accent one.
+    expect(retry?.dataset).toMatchObject({
+      buttonStyle: 'bordered',
+      controlSize: 'regular',
+    });
+    expect(retry?.hasAttribute('data-tint')).toBe(false);
     expect(receipts).not.toHaveBeenCalled();
   });
 
