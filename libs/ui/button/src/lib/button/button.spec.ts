@@ -569,7 +569,7 @@ describe('button.css · bordered', () => {
 
   /*
    * FLOATING CHROME: the translucent fill frosts from the bar's
-   * `--ui-control-backdrop` (floating-chrome/control-backdrop.ts), none
+   * `--ui-control-backdrop` (control-backdrop.ts, `@creativo/ui/environment`), none
    * where unset, at zero specificity so `glass` and `uiMaterial` keep their
    * own backdrop.
    */

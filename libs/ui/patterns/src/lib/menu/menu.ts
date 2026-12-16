@@ -24,9 +24,9 @@ import {
   provideUiOuterEnvironment,
   uiEnvironment,
   uiLookAt,
+  uiControlBackdrop,
   type UiEnvironmentSource,
 } from '@creativo/ui/environment';
-import { uiControlBackdrop } from '../floating-chrome/control-backdrop';
 import { UiListRow } from '../list-row/list-row';
 import {
   type MenuBox,

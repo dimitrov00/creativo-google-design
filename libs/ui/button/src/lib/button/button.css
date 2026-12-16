@@ -108,7 +108,7 @@
   /* FLOATING CHROME (iOS 26: a control in a toolbar or a bottom bar is
      glass). The bordered style's translucent fill frosts from what stands
      behind it: a bar that content scrolls under writes
-     `--ui-control-backdrop` (floating-chrome/control-backdrop.ts), and it
+     `--ui-control-backdrop` (control-backdrop.ts, `@creativo/ui/environment`), and it
      is none in a menu or anywhere unset. Zero specificity, so `glass` and
      `uiMaterial` keep their own backdrop. */
   :where(.ui-button[data-button-style='bordered']) {

@@ -26,7 +26,7 @@
 
   /* THE FLOATING CHROME (≙ iOS 26: a field in a bar that content scrolls
      under is glass): the frame frosts from the bar's
-     `--ui-control-backdrop` (floating-chrome/control-backdrop.ts), and from
+     `--ui-control-backdrop` (control-backdrop.ts, `@creativo/ui/environment`), and from
      nothing elsewhere. Zero specificity, so a pinned band's own material
      still wins. */
   :where(.ui-search-field__frame) {

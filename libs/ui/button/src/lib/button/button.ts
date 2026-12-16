@@ -124,7 +124,7 @@ export type UiButtonBorderShape = 'roundedRectangle' | 'capsule';
  * (`uiBackdrop="media"` on it or around it) gives it its on-media look.
  * In a bar that content scrolls under, the `bordered` style's translucent
  * fill frosts from the bar's `--ui-control-backdrop`
- * (`floating-chrome/control-backdrop.ts`); none elsewhere.
+ * (control-backdrop.ts, `@creativo/ui/environment`); none elsewhere.
  *
  * ITS LABEL (≙ a `Button` whose label is a `Label`): a `ui-label` inside
  * says what the button does in words and a glyph, and shows what its place

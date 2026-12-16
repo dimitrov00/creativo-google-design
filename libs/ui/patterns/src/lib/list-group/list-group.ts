@@ -2,12 +2,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  InjectionToken,
   ViewEncapsulation,
   inject,
-  signal,
-  type Provider,
-  type WritableSignal,
 } from '@angular/core';
 import {
   injectUiEnvironment,
@@ -15,44 +11,7 @@ import {
   uiEnvironment,
   type UiEnvironmentSource,
 } from '@creativo/ui/environment';
-
-/**
- * A floating surface a run of rows may stand on directly — `ui-menu`'s, and
- * `ui-search-field`'s card of suggestions. A group standing in the menu
- * context registers with the nearest one while it lives (`holdsList` counts
- * them), and the surface paints the platter under the run on its own part
- * (`data-holds-list`, in its own sheet): the popover's material, its
- * corners the run's outer corners plus the rim. So no sheet of the list
- * names the surface, and the surface's sheet names no list.
- *
- * ONE TOKEN, THIS ONE. A surface provides it with `provideUiPopoverSurface()`
- * from here (`@creativo/ui/patterns`; `ui-menu` beside it imports
- * `../list-group/list-group`). A run injects it optionally, so a surface
- * that provided a token of its own would simply never be told, and nothing
- * would say so: the platter would be gone.
- */
-export interface UiPopoverSurface {
-  /** How many runs of rows stand on the surface now. */
-  readonly holdsList: WritableSignal<number>;
-}
-
-/** The floating surface a run of rows stands on (`UiPopoverSurface`). */
-export const UI_POPOVER_SURFACE = new InjectionToken<UiPopoverSurface>(
-  'UI_POPOVER_SURFACE',
-);
-
-/**
- * Provides a fresh `UiPopoverSurface` on an element whose part is a floating
- * surface: put it in the element's `providers` (not `viewProviders`), so a
- * run projected into it, or stamped through an outlet with its content
- * injector, finds it.
- */
-export function provideUiPopoverSurface(): Provider {
-  return {
-    provide: UI_POPOVER_SURFACE,
-    useFactory: (): UiPopoverSurface => ({ holdsList: signal(0) }),
-  };
-}
+import { UI_POPOVER_SURFACE } from '../menu/popover-surface';
 
 /**
  * List group — the segmented grouped list (M3-expressive "list group",

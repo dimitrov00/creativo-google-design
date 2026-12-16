@@ -41,7 +41,7 @@ import {
  * reservesSpace: true)`); without it, it opens at two rows of its tier.
  *
  * In a bar that content scrolls under, its translucent fill frosts from the
- * bar's `--ui-control-backdrop` (floating-chrome/control-backdrop.ts); none
+ * bar's `--ui-control-backdrop` (control-backdrop.ts, `@creativo/ui/environment`); none
  * elsewhere. A material of its own (`uiMaterial`, ≙ `.background(_:)` with
  * a material on the one view) replaces its fill and frosts it.
  *

@@ -54,7 +54,7 @@ const FACE_SIZE = {
  * tint; the accent wash keeps its own). The hover and press tiers lay the
  * chip's ink into whichever fill it wears. In a bar that content scrolls
  * under, the translucent fill frosts from the bar's `--ui-control-backdrop`
- * (floating-chrome/control-backdrop.ts); none elsewhere.
+ * (control-backdrop.ts, `@creativo/ui/environment`); none elsewhere.
  *
  * @uiPurpose A pill that toggles on and off: a filter, a choice among several,
  *   or a removable token.

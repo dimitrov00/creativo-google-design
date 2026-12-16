@@ -173,7 +173,7 @@ export class UiSearchDropdown implements UiEnvironmentModifier {
  * capsule is the search field's anatomy, whatever a form asks of a field.
  *
  * In a bar that content scrolls under, its capsule frosts from the bar's
- * `--ui-control-backdrop` (floating-chrome/control-backdrop.ts); none
+ * `--ui-control-backdrop` (control-backdrop.ts, `@creativo/ui/environment`); none
  * elsewhere, and none in its dropdown, a surface of its own.
  *
  * WHAT IT DOES NOT DO. It does not fold the page's large title — that is

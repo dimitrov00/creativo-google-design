@@ -69,7 +69,7 @@
    * A run on a floating surface — `ui-menu`'s, and `ui-search-field`'s card
    * of suggestions (`uiSearchDropdown`) — stands in the menu, and its rows
    * draw the glass segment (list-row.css). The surface paints the platter
-   * under it (its own sheet, told by `UI_POPOVER_SURFACE`, list-group.ts);
+   * under it (its own sheet, told by `UI_POPOVER_SURFACE`, popover-surface.ts);
    * a picker that rails its leading column for portraits rails it on its
    * own leading parts.
    *

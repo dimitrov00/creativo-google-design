@@ -18,6 +18,13 @@ import {
  * stamps `data-holds-list` on its own part while the count is above zero,
  * and its own sheet draws the popover's list recipe from that (menu.css,
  * «A SEGMENTED RUN»).
+ *
+ * ONE TOKEN, THIS ONE. `UiListGroup` (`../list-group/list-group`) injects
+ * it optionally, so a surface that provided a token of its own would never
+ * be told, and nothing would say so: the platter would be gone. The search
+ * field's card learns the same fact without the token: it reads its
+ * projected runs through a content query (`search-field.ts`), because
+ * injecting the run there would close a provider cycle.
  */
 export interface UiPopoverSurface {
   /** How many runs stand on the surface. Written only by the runs. */

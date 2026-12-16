@@ -31,6 +31,11 @@ import type { UiEnvironment } from './environment';
  * field's suggestions (search-field.css): a popover is already a material
  * of its own, and a backdrop root.
  *
+ * WHO READS IT. The translucent fill controls, each in its own sheet at
+ * zero specificity (`:where(…)`): button.css, chip.css, text-field.css,
+ * segmented-control.css and search-field.css. Nothing else names the
+ * variable, and no shared sheet lists the readers.
+ *
  * COST. A backdrop filter is a compositing layer re-sampled every frame the
  * content under it moves, priced by its AREA. So it is scoped to the chrome
  * content passes under (a bar holds a handful of 36–52px controls) and to

@@ -5,7 +5,7 @@ import {
   UiContextStage,
   uiEnvironmentAt,
 } from '@creativo/ui/environment/testing';
-import { UI_CONTROL_BACKDROP_FROSTED } from '../floating-chrome/control-backdrop';
+import { UI_CONTROL_BACKDROP_FROSTED } from '@creativo/ui/environment';
 import { UiSheetActionBar } from './sheet-action-bar';
 
 @Component({

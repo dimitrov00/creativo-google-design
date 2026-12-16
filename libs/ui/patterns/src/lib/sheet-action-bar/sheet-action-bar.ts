@@ -11,10 +11,10 @@ import {
 import {
   provideUiEnvironment,
   uiEnvironment,
+  uiControlBackdrop,
   type UiEnvironmentSource,
 } from '@creativo/ui/environment';
 import { UI_SHEET_DOCK } from '@creativo/ui/layout';
-import { uiControlBackdrop } from '../floating-chrome/control-backdrop';
 
 /**
  * Sheet action bar — the bottom action row docked to a sheet's bottom
@@ -52,8 +52,9 @@ import { uiControlBackdrop } from '../floating-chrome/control-backdrop';
  * ### Where its content stands
  * The bar gives its controls `floatingBar` (stamped as `data-ui-provides`)
  * and, from the same signal, the frosted `--ui-control-backdrop` its
- * translucent controls read (modifiers.css, «Floating chrome»): content
- * scrolls under it. What is behind them is inherited: the bar is chromeless.
+ * translucent controls read (control-backdrop.ts, `@creativo/ui/environment`):
+ * content scrolls under it. What is behind them is inherited: the bar is
+ * chromeless.
  *
  * ### What it reads from the sheet it stands in
  * Inherited, from the sheet's surface (`ui-sheet` publishes both): the

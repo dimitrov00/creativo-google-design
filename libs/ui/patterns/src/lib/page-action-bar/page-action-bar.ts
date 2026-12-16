@@ -15,11 +15,11 @@ import {
   provideUiEnvironment,
   provideUiEnvironmentModifier,
   uiEnvironment,
+  uiControlBackdrop,
   type UiEnvironment,
   type UiEnvironmentModifier,
   type UiEnvironmentSource,
 } from '@creativo/ui/environment';
-import { uiControlBackdrop } from '../floating-chrome/control-backdrop';
 
 /**
  * How the bar finds its bottom edge. `page` sticks to a scrolling column;
@@ -70,6 +70,9 @@ export type UiPageActionBarAnchor = 'page' | 'pane';
  *   (thumb-side) edge at EVERY viewport — SwiftUI bottom-bar trailing
  *   placement; no full-width spread (owner ruling 2026-07-25).
  * - **Everything else → leading**, intrinsic box, projection order.
+ * - **`ui-spacer` → the room (≙ `Spacer()` in the bar's HStack).** A spacer
+ *   child takes the free space, so what follows it travels with the
+ *   primary on the thumb side.
  * - **`uiFill` → the room between.** One child marked `uiFill` takes the
  *   row's free space between the leading controls and the primary — iOS 26
  *   Mail's bottom bar, whose search field sits between the filter and
@@ -82,8 +85,9 @@ export type UiPageActionBarAnchor = 'page' | 'pane';
  * ### Where its content stands
  * The bar gives its controls `floatingBar` (stamped as `data-ui-provides`)
  * and, from the same signal, the frosted `--ui-control-backdrop` its
- * translucent controls read (floating-chrome/control-backdrop.ts): content
- * scrolls under it. What is behind them is inherited: the bar is chromeless.
+ * translucent controls read (control-backdrop.ts, `@creativo/ui/environment`):
+ * content scrolls under it. What is behind them is inherited: the bar is
+ * chromeless.
  *
  * Chrome: NONE — no material, no fill, no hairline (the sheet-action-bar's
  * chromeless philosophy, adopted here 2026-07-25). The projected controls

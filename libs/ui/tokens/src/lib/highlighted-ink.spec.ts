@@ -647,10 +647,41 @@ const GLASS_ROW = `.ui-list-row[data-row-background='glass']:not([data-selected]
 const QUIET_STAMP =
   "[data-foreground-style='secondary'][data-foreground-style]";
 const STATUS_DETAIL = '.ui-status-indicator > [uidetail]';
+/**
+ * A row's trailing detail, as list-row.css keys it: every slot of a row that
+ * is not prominent, chosen or a figure, at the weight of one type selector,
+ * so an element in the slot that draws its own ink keeps it.
+ */
+const TRAILING_DETAIL =
+  ":where(.ui-list-row:not([data-variant='prominent'], [data-selected], [data-trailing-prominence='primary']) > [uitrailing]):not(svg)";
 /** The quiet lines: they read the quiet channel. */
-const QUIET_READERS: readonly string[] = [QUIET_STAMP, STATUS_DETAIL];
+const QUIET_READERS: readonly string[] = [
+  QUIET_STAMP,
+  STATUS_DETAIL,
+  TRAILING_DETAIL,
+];
 /** The rows that paint a fill under a quiet line: they write the channel. */
 const QUIET_WRITERS: readonly string[] = [CHOSEN_ROW, GLASS_ROW];
+/**
+ * A disabled row (≙ `.disabled(true)`): it points the channel at its own
+ * tertiary words, so its quiet lines dim with its title. It paints no fill
+ * and wears no layer, so it declares no highlighted twin.
+ */
+const DISABLED_ROW =
+  ".ui-list-row:not([data-ui-context='menu'], [data-row-background='glass'], [data-variant='prominent']):is(:disabled, [aria-disabled='true'])";
+const MEDIA_CARD = 'libs/ui/controls/src/lib/media-card/media-card.css';
+/**
+ * Over media: a media card's caption writes the muted on-media ink for its
+ * quiet lines. It takes no pointer and the state layer belongs to the
+ * button around the card, whose hover re-point its own value hides, so it
+ * needs no highlighted twin.
+ */
+const OVER_MEDIA_WRITERS: readonly (readonly [string, string])[] = [
+  [MEDIA_CARD, '.ui-media-card__caption'],
+];
+/** A declaration that only resets the channel at a run's start. */
+const resets = (body: string, name: string): boolean =>
+  declared(body, name) === 'initial';
 
 const MENU = 'libs/ui/patterns/src/lib/menu/menu.css';
 /**
@@ -782,12 +813,7 @@ describe('a card, a row and a tile under the grammar', () => {
   );
 
   it.each([
-    [
-      'a row’s trailing detail',
-      LIST_ROW,
-      '.ui-list-row > [uitrailing]:not(.ui-button):not([data-foreground-style])',
-      WORD,
-    ],
+    ['a row’s trailing detail', LIST_ROW, TRAILING_DETAIL, WORD],
     [
       'a chosen row’s quiet line, through the channel the row writes',
       LIST_ROW,
@@ -2087,9 +2113,13 @@ it('a tone’s inks for a fill are read by a chosen row alone, and declared by t
 });
 
 it('outside the themes a highlighted twin is declared by the rows that paint a fill under a word alone: a chosen row, a glass segment', () => {
+  // A run's start resets the channel and its twin (`initial`, list-group.css)
+  // so a row's ink never leaks into a run nested under it: a reset, no twin.
   const declares = lawRules()
     .filter((rule) =>
-      declaredNames(rule.body).some((name) => name.endsWith('-highlighted')),
+      declaredNames(rule.body).some(
+        (name) => name.endsWith('-highlighted') && !resets(rule.body, name),
+      ),
     )
     .map((rule) => `${rule.file} ${rule.selector}`);
   expect(declares.sort()).toEqual(
@@ -2109,8 +2139,13 @@ const RICH_TEXT_EDITOR = 'libs/ui/controls/src/lib/text-editor/text-editor.css';
 
 /** The mark of a floating surface: a menu's, the search field's card. */
 const POPOVER = 'data-popover-surface';
-/** A popover that holds a list as its own child. */
-const HOLDS_A_LIST = `[${POPOVER}]:has(> .ui-list-group)`;
+/**
+ * A popover that holds a list as its own child: the surface stamps it on
+ * its own part (`data-holds-list`, told by the run it holds) and draws the
+ * recipe in its own sheet, the menu's and the search field's alike.
+ */
+const HOLDS_A_LIST = '.ui-menu__surface[data-holds-list]';
+const CARD_HOLDS_A_LIST = '.ui-search-field__dropdown[data-holds-list]';
 
 /** One rule of one sheet, by its exact selector; a missing rule throws. */
 function ruleOf(file: string, selector: string): CssRule {
@@ -2140,10 +2175,7 @@ function measurePopover(theme: UiTheme, contrast: ContrastPreference) {
     tokens,
   );
   /** What a popover that holds a list paints: the regular material. */
-  const material = paint(
-    said(LIST_GROUP, HOLDS_A_LIST, 'background-color'),
-    tokens,
-  );
+  const material = paint(said(MENU, HOLDS_A_LIST, 'background-color'), tokens);
   /** What a menu that holds no list of its own keeps: its thick material. */
   const ownMaterial = paint(
     said(MENU, '.ui-menu__surface', 'background-color'),
@@ -2226,8 +2258,12 @@ describe('a popover’s rows are fills as well', () => {
   });
 
   it('a popover that holds a list paints the regular material, whatever fill its surface names', () => {
-    expect(said(LIST_GROUP, HOLDS_A_LIST, 'background-color')).toBe(
+    expect(said(MENU, HOLDS_A_LIST, 'background-color')).toBe(
       'var(--sys-material-fill)',
+    );
+    // The search field's card draws the same recipe in its own sheet.
+    expect(ruleOf(SEARCH_FIELD, CARD_HOLDS_A_LIST).body).toBe(
+      ruleOf(MENU, HOLDS_A_LIST).body,
     );
     // A menu's surface and the search field's card each name a fill of
     // their own, on one class…
@@ -2237,11 +2273,12 @@ describe('a popover’s rows are fills as well', () => {
     expect(
       said(SEARCH_FIELD, '.ui-search-field__dropdown', 'background-color'),
     ).toBe('var(--sys-color-surface-elevated)');
-    // …and the recipe outranks both in the one cascade layer: an
-    // attribute and `:has()` over a class.
+    // …and the recipe outranks both in the one cascade layer: the stamp
+    // over the bare class.
     for (const [file, selector] of [
-      [LIST_GROUP, HOLDS_A_LIST],
+      [MENU, HOLDS_A_LIST],
       [MENU, '.ui-menu__surface'],
+      [SEARCH_FIELD, CARD_HOLDS_A_LIST],
       [SEARCH_FIELD, '.ui-search-field__dropdown'],
     ] as const) {
       expect(ruleOf(file, selector).within).toEqual(['@layer sys-components']);
@@ -2256,7 +2293,14 @@ describe('a popover’s rows are fills as well', () => {
       const tags = tagsOf(file, className);
       expect(tags).toHaveLength(1);
       expect(tags[0]?.attributes.has(POPOVER)).toBe(true);
+      expect(tags[0]?.attributes.has('[attr.data-holds-list]')).toBe(true);
     }
+    // The run names no surface: it tells the one it stands on instead.
+    expect(
+      rulesOf(readStylesheet(resolve(REPO_ROOT, LIST_GROUP)), LIST_GROUP)
+        .map((rule) => rule.selector)
+        .filter((selector) => selector.includes(`[${POPOVER}]`)),
+    ).toEqual([]);
   });
 });
 
@@ -2430,9 +2474,15 @@ describe('list-row.css · a glass segment gives a quiet line the ink for a fill'
     const writers = lawRules()
       .filter((rule) => rule.file !== MODIFIERS)
       .filter((rule) => declared(rule.body, QUIET_CHANNEL) !== undefined)
+      .filter((rule) => !resets(rule.body, QUIET_CHANNEL))
       .map((rule) => `${rule.file} ${rule.selector}`);
     expect(writers.sort()).toEqual(
-      QUIET_WRITERS.map((selector) => `${LIST_ROW} ${selector}`).sort(),
+      [
+        ...[...QUIET_WRITERS, DISABLED_ROW].map(
+          (selector) => `${LIST_ROW} ${foldSelector(selector)}`,
+        ),
+        ...OVER_MEDIA_WRITERS.map(([file, selector]) => `${file} ${selector}`),
+      ].sort(),
     );
     const inks = lawRules()
       .filter((rule) => rule.selector.includes(`[${POPOVER}]`))

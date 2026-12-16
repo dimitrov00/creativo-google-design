@@ -29,7 +29,7 @@
 
   /* THE FLOATING CHROME (≙ iOS 26: a control in a bar that content scrolls
      under is glass). The bar writes `--ui-control-backdrop`
-     (floating-chrome/control-backdrop.ts); the field's translucent fill
+     (control-backdrop.ts, `@creativo/ui/environment`); the field's translucent fill
      frosts from it, and from nothing elsewhere. Zero specificity, so a
      material of the field's own (`[data-material]`, below) still wins. */
   :where(.ui-text-field) {

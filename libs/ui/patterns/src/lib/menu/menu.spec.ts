@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { UiListGroup } from '../list-group/list-group';
 import { UiListRow } from '../list-row/list-row';
 import { UiMenu, UiMenuItem, UiMenuTrigger } from './menu';
 import { UI_POPOVER_SURFACE } from './popover-surface';
@@ -1081,6 +1082,19 @@ class HeldRunHost {
   readonly run = signal(true);
 }
 
+@Component({
+  imports: [UiMenu, UiMenuTrigger, UiListGroup, UiListRow],
+  template: `
+    <ui-menu [uiPresented]="true" uiLabel="Pick">
+      <button uiMenuTrigger type="button">Pick</button>
+      <ui-list-group>
+        <button uiListRow type="button">One</button>
+      </ui-list-group>
+    </ui-menu>
+  `,
+})
+class ListGroupOnSurfaceHost {}
+
 describe('UiMenu — a surface that holds a run', () => {
   it('stamps its own part while a run stands on it, and clears it when the run goes', async () => {
     await TestBed.configureTestingModule({
@@ -1106,6 +1120,19 @@ describe('UiMenu — a surface that holds a run', () => {
     const { host } = await render();
 
     expect(surface(host).hasAttribute('data-holds-list')).toBe(false);
+  });
+
+  it('is told by a real list group standing on it (one token, both sides)', async () => {
+    await TestBed.configureTestingModule({
+      imports: [ListGroupOnSurfaceHost],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(ListGroupOnSurfaceHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(surface(host).hasAttribute('data-holds-list')).toBe(true);
   });
 });
 

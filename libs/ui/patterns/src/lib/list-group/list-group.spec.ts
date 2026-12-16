@@ -4,11 +4,11 @@ import { Component, inject, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { UiContextStage } from '@creativo/ui/environment/testing';
+import { UiListGroup } from './list-group';
 import {
   UI_POPOVER_SURFACE,
-  UiListGroup,
   provideUiPopoverSurface,
-} from './list-group';
+} from '../menu/popover-surface';
 import { UiListRow } from '../list-row/list-row';
 
 @Component({
