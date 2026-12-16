@@ -28,9 +28,14 @@
         {{ t('programs.careers.empty.title') }}
       </ui-card>
       } @case (LoadState.Ready) { @if (current.data.length === 0) {
+      <!-- NOTHING HERE (≙ ContentUnavailableView): the headline, then its
+           description in SECONDARY ink, so the two separate by more than
+           weight — `ui-empty-state` leaves a body's ink to its caller. -->
       <ui-card data-testid="careers-empty">
         <ui-empty-state [uiTitle]="t('programs.careers.empty.title')">
-          <p>{{ t('programs.careers.empty.body') }}</p>
+          <p uiText uiFont="body" uiForegroundStyle="secondary">
+            {{ t('programs.careers.empty.body') }}
+          </p>
           <a
             uiActions
             [href]="instagramUrl"

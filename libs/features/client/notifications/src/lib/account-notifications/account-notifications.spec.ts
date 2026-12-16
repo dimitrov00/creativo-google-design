@@ -227,6 +227,20 @@ describe('AccountNotifications — the inbox page', () => {
     );
   });
 
+  it('wraps a long title or detail onto more lines on every row, a link or a static one, instead of cutting it off', async () => {
+    const inbox$ = new BehaviorSubject<InboxAnswer | null>(
+      Result.ok([MATCH, REMINDER, REWARD, NEWS]),
+    );
+    const { rows } = await render({ inbox$ });
+
+    // `uiLabelWraps` (≙ `.lineLimit(nil)`): the list row's own wrap, the
+    // stamp its sheet keys on — never a one-line clip on a phone.
+    expect(rows().length).toBe(4);
+    for (const row of rows()) {
+      expect(row.hasAttribute('data-label-wraps')).toBe(true);
+    }
+  });
+
   it('stamps ONE receipt on entry for what was unread, and keeps their dots after it lands', async () => {
     const inbox$ = new BehaviorSubject<InboxAnswer | null>(
       Result.ok([MATCH, REMINDER, REWARD, NEWS]),

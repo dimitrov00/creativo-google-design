@@ -903,6 +903,28 @@ describe('ClientAccount', () => {
     expect(done?.hasAttribute('data-interactive')).toBe(false);
   });
 
+  it('draws each checklist item as a one-line row on the 44 rung, open or settled', async () => {
+    const fixture = await configure(
+      accountStateStub({ accountLoading: false, account: user() }),
+      [],
+    );
+    await settle(fixture);
+
+    const host: HTMLElement = fixture.nativeElement;
+    // One line beside a status glyph and no disc: the `regular` rung, not
+    // a list row's default `large` (52) rung.
+    const rows = host.querySelectorAll(
+      '[data-testid="account-completion-items"] > [data-done]',
+    );
+    expect(rows.length).toBeGreaterThan(1);
+    for (const row of Array.from(rows)) {
+      expect(row.getAttribute('data-size')).toBe('regular');
+    }
+    expect(
+      Array.from(rows).map((row) => row.getAttribute('data-done')),
+    ).toEqual(expect.arrayContaining(['true', 'false']));
+  });
+
   it('heads the page twice, one per width: the account’s title wide, the Home tab’s large title on a phone (ruling I65)', async () => {
     const fixture = await configure(
       accountStateStub({ accountLoading: false, account: user() }),

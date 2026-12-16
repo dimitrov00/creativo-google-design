@@ -54,10 +54,15 @@
           {{ t('programs.events.empty.title') }}
         </ui-card>
         } @case (LoadState.Ready) { @if (current.data.length === 0) {
+        <!-- NOTHING HERE (≙ ContentUnavailableView): the headline, then its
+             description in SECONDARY ink, so the two separate by more than
+             weight — `ui-empty-state` leaves a body's ink to its caller. -->
         <ui-card data-testid="events-empty">
           @if (tab() === EventsTab.Upcoming) {
           <ui-empty-state [uiTitle]="t('programs.events.empty.title')">
-            <p>{{ t('programs.events.empty.body') }}</p>
+            <p uiText uiFont="body" uiForegroundStyle="secondary">
+              {{ t('programs.events.empty.body') }}
+            </p>
             <a
               uiActions
               [href]="instagramUrl"
@@ -72,7 +77,9 @@
           </ui-empty-state>
           } @else {
           <ui-empty-state [uiTitle]="t('programs.events.emptyPast.title')">
-            <p>{{ t('programs.events.emptyPast.body') }}</p>
+            <p uiText uiFont="body" uiForegroundStyle="secondary">
+              {{ t('programs.events.emptyPast.body') }}
+            </p>
           </ui-empty-state>
           }
         </ui-card>

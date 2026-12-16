@@ -251,12 +251,18 @@
              not a list's look. A settled row recedes whole to secondary
              ink; an open row keeps full-ink words, so the eye lands on
              what is LEFT. Its disclosure is the row's trailing detail,
-             grey already. -->
+             grey already.
+
+             Each item is ONE line beside a 20 status glyph and no disc, so
+             it takes the `regular` rung (44, ≙ a one-line List row, as
+             Reminders draws its items), not a list row's default `large`
+             rung (52). -->
         <ui-list-group role="list" data-testid="account-completion-items">
           @for (item of progress.items; track item.profileCompletionKey) { @if
           (item.done) {
           <ui-list-row
             role="listitem"
+            uiSize="regular"
             uiForegroundStyle="secondary"
             data-done="true"
             [attr.data-testid]="'account-completion-' + keyWord(item.profileCompletionKey)"
@@ -272,6 +278,7 @@
           } @else {
           <a
             uiListRow
+            uiSize="regular"
             [uiInteractive]="true"
             role="listitem"
             data-done="false"
