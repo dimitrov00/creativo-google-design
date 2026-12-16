@@ -3394,7 +3394,7 @@
     "services": {
       "title": "Услуги",
       "line": "{{count}} · {{perHour}} на час",
-      "barLabel": "{{name}} · {{perHour}} на час",
+      "barDetail": "{{perHour}} на час",
       "barValue": "{{value}} · {{count}}",
       "count": {
         "one": "{{count}} път",

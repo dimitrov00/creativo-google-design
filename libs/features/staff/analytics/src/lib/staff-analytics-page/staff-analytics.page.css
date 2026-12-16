@@ -113,15 +113,9 @@
   white-space: nowrap;
 }
 
-/* THE GOAL CARD: the ring beside its two lines — the range, the pace. */
-.staff-analytics__goal {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  column-gap: var(--sys-space-regular);
-}
-
-/* A ring that stands ALONE round a figure takes the heavier stroke. */
+/* THE GOAL CARD: the ring beside its two lines — the range, the pace (the
+   stack in the card's template). A ring that stands ALONE round a figure
+   takes the heavier stroke. */
 .staff-analytics__goal-ring {
   --ui-gauge-stroke: calc(var(--sys-space-unit) * 1.25);
 }
@@ -133,15 +127,10 @@
   min-inline-size: 0;
 }
 
-/* THE DAYS AHEAD: the hours, the line under them, the seven bars. */
-.staff-analytics__ahead {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sys-space-tight);
-  color: inherit;
-  text-decoration: none;
-}
-
+/* THE DAYS AHEAD: the hours, the line under them, the seven bars (the
+   stack in the card's template). The card's own `.staff-analytics__ahead`
+   carries no style: it is the hook the decided axe waiver names
+   (libs/shared/axe-scan/src/decided-waivers.ts, `staff/analytics`). */
 .staff-analytics__ahead-bars {
   display: block;
   margin-block-start: var(--sys-space-compact);

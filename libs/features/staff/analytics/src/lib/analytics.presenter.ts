@@ -1071,13 +1071,13 @@ function servicesOf(
         input.names.serviceName(row.serviceId) ?? words.unknownService;
       const tone = serviceToneOf(input.names, row.serviceId);
       return {
-        label:
+        // The name alone yields to an ellipsis; the rate is its detail,
+        // drawn whole after it — a cut figure is a wrong figure.
+        label: name,
+        detail:
           row.takingsPerHourCents === null
-            ? name
-            : words.services.barLabel(
-                name,
-                money(row.takingsPerHourCents, lang),
-              ),
+            ? undefined
+            : words.services.barDetail(money(row.takingsPerHourCents, lang)),
         parts: [
           {
             // A service without a tone of its own is the chart's grey,

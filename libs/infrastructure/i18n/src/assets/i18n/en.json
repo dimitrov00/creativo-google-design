@@ -3391,7 +3391,7 @@
     "services": {
       "title": "Services",
       "line": "{{count}} · {{perHour}} an hour",
-      "barLabel": "{{name}} · {{perHour}} an hour",
+      "barDetail": "{{perHour}} an hour",
       "barValue": "{{value}} · {{count}}",
       "count": {
         "one": "{{count}} time",

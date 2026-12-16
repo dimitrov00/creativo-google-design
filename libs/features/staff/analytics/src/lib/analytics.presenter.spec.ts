@@ -164,11 +164,12 @@ describe('analyticsVm — a barber’s month, in Bulgarian', () => {
     });
   });
 
-  it('words the services as ranked bars — the name and the takings an hour, the takings and the count — each opening its seats', () => {
+  it('words the services as ranked bars — the name, its takings an hour as the detail never cut, the takings and the count — each opening its seats', () => {
     expect(body.services.title).toBe('Услуги');
     expect(body.services.label).toBe('Услуги по оборот');
     expect(body.services.bars[0]).toEqual({
-      label: 'Подстригване · 42,00\u00a0€ на час',
+      label: 'Подстригване',
+      detail: '42,00\u00a0€ на час',
       parts: [{ part: 'worked', value: 2800 }],
       // The service's own colour — its place in the catalogue.
       tone: 0,
@@ -367,7 +368,8 @@ describe('analyticsVm — the same month in English', () => {
       'Still ahead: 1 h 30 min booked · 50 min open',
     );
     expect(body.open.detail).toBe('Most on Tuesday, 09/29');
-    expect(body.services.bars[0]?.label).toBe('Подстригване · €42.00 an hour');
+    expect(body.services.bars[0]?.label).toBe('Подстригване');
+    expect(body.services.bars[0]?.detail).toBe('€42.00 an hour');
     expect(body.services.valueText[0]).toBe('€28.00 · 1 time');
     expect(body.series?.label).toBe('Takings by day');
     expect(body.series?.averageText).toBe('average €1.52');
