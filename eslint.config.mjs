@@ -717,25 +717,34 @@ export default [
   // <select>, no hand-built tab roles, no <input>/<textarea> without a
   // design-system field directive. Features and the web app only — libs/ui
   // is where the native elements are dressed, and the showcase demonstrates
-  // them. Which element to use instead: docs/ui-elements.md.
+  // them. Which element to use instead: docs/ui-elements.md. Its `basePath`
+  // is THIS directory, absolute, so the two repo-root globs hold under both
+  // ESLint base paths (the note above the import cages): an IDE and a bare
+  // `eslint` inside a project apply it too.
   {
+    basePath: import.meta.dirname,
     files: ['libs/features/**/*.html', 'apps/web/**/*.html'],
     plugins: { creativo },
     languageOptions: { parser: templateParser },
     rules: { 'creativo/ds-controls-only': 'error' },
   },
-  // ── A button follows its place ──────────────────────────────────────
-  // `creativo/contextual-defaults` (templates, inline ones included): a
-  // `uiButton` style input that equals the look its place gives it is
-  // deleted, so the button follows the table (button.context.ts) when the
-  // table changes. A warning with an autofix — redundant, not wrong
-  // (docs/designs/contextual-styling.md § 6.2). Features and the web app:
-  // the showcase writes inputs out to demonstrate them.
+  // ── An element follows its place ────────────────────────────────────
+  // `creativo/contextual-defaults` (templates, inline ones included): an
+  // element that reads where it stands (a `uiButton`, a `ui-label`, a badge,
+  // a field, a toggle, a picker, a menu…) carries no input equal to the look
+  // its place gives it — the autofix deletes it, so the element follows its
+  // table (`*.context.ts`) when the table changes — and stands nowhere its
+  // place draws something else (a `uiButton` as a list's or a form's row, a
+  // switch or a picker in a menu, a picker in a tab bar). An error since
+  // Phase 8 (docs/designs/contextual-styling.md § 6.2). Features and the web
+  // app: the showcase writes inputs out to demonstrate them. `basePath` as
+  // above, so it holds under both base paths.
   {
+    basePath: import.meta.dirname,
     files: ['libs/features/**/*.html', 'apps/web/**/*.html'],
     plugins: { creativo },
     languageOptions: { parser: templateParser },
-    rules: { 'creativo/contextual-defaults': 'warn' },
+    rules: { 'creativo/contextual-defaults': 'error' },
   },
   // ── Every production Angular component uses OnPush ──────────────────
   // Even in zoneless Angular, omitting OnPush causes parent/event-triggered

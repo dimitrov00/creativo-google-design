@@ -86,6 +86,29 @@ injectables. That permission ends at the framework boundary.
   Run `pnpm ui:index` and commit `docs/ui-elements.md`; CI runs
   `pnpm ui:index:check`.
 
+## Styling an element: the place decides
+
+- **Write meaning, not looks.** An element takes its look from where it
+  stands: its container provides a context, and the element resolves its
+  explicit input, then the nearest environment, then the theme
+  (`provideUiLooks`), then its own `*.context.ts` table, then its default.
+  A template says what the caller means (`uiPrimaryAction`, `uiRole`,
+  `uiSelected`, `uiFill`, `uiTotal`) and writes a look input only to differ
+  from the place on purpose.
+- **Lint holds it.** `creativo/contextual-defaults` (an error on feature and
+  `apps/web` templates, with a fix) refuses an input that restates the look
+  the place resolves, and an element where the place does not draw one (a
+  switch or picker in a menu, a `uiButton` as a row of a list or a form).
+- **No sheet restyles an element from outside.** Feature CSS names no
+  `.ui-*` class, `ui-*` tag, `[ui…]` attribute or stamped look
+  (`creativo/feature-sheet-scope`); a design-system sheet names only its own
+  element and parts (`creativo/ds-sheet-scope`). A one-off goes through a
+  knob the element documents, set on the feature's own element; how a look
+  differs by place is a knob in `libs/ui/tokens/theme-contexts.css`. What
+  still breaks this is listed in `tools/lint-rules/stylesheet-ratchet.json`,
+  which only shrinks. `docs/styling-conventions.md` «Theming by context»
+  has the rules.
+
 ## Design-system taste rules still apply
 
 For meaningful interface design or review, follow

@@ -61,6 +61,15 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
     {
       code: '<ui-list-row><span uiChip uiControlSize="small">Нов</span></ui-list-row>',
     },
+    // A row that is the action is the row form (§ 5.1), and a button in a
+    // row is its accessory: neither is a button standing in the list.
+    {
+      code: '<ui-list-group><button uiListRow type="button">Добави услуга</button><ui-list-row><button uiButton uiTrailing>Още</button></ui-list-row></ui-list-group>',
+    },
+    // A button in a menu's surface (a calendar's month arrows) is drawn.
+    {
+      code: '<ui-menu><button uiButton uiButtonStyle="plain">Следващ</button></ui-menu>',
+    },
     // Phase 6 (§§ 5.4–5.7): an input that differs from the place's look
     // stays — a picker in a row hanging its menu from the leading edge.
     {
@@ -125,6 +134,53 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
     },
   ],
   invalid: [
+    // A uiButton that is a row of a list group, directly or through a
+    // wrapper, or of a form: the row form is what stands there (§ 5.1).
+    {
+      code: '<ui-list-group><button uiButton>Добави услуга</button></ui-list-group>',
+      output: null,
+      errors: [
+        {
+          messageId: 'notDrawnHere',
+          data: {
+            element: 'button',
+            section: '5.1',
+            context: 'list',
+            instead: 'a row that is the action, `button[uiListRow]`',
+          },
+        },
+      ],
+    },
+    {
+      code: '<ui-list-group><li><a uiButton href="/book">Запази час</a></li></ui-list-group>',
+      output: null,
+      errors: [
+        {
+          messageId: 'notDrawnHere',
+          data: {
+            element: 'button',
+            section: '5.1',
+            context: 'list',
+            instead: 'a row that is the action, `button[uiListRow]`',
+          },
+        },
+      ],
+    },
+    {
+      code: '<form uiForm><button uiButton type="submit">Запази</button></form>',
+      output: null,
+      errors: [
+        {
+          messageId: 'notDrawnHere',
+          data: {
+            element: 'button',
+            section: '5.1',
+            context: 'form',
+            instead: 'a row that is the action, `button[uiListRow]`',
+          },
+        },
+      ],
+    },
     // A bar's label shows its glyph alone by itself.
     {
       code: '<ui-toolbar><button uiButton><ui-label uiIcon="nav.back" uiLabelStyle="iconOnly">Назад</ui-label></button></ui-toolbar>',

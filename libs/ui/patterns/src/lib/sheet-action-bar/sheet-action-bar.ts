@@ -34,6 +34,12 @@ import { uiControlBackdrop } from '../floating-chrome/control-backdrop';
  * - **Everything else → leading.** Secondary actions cluster on the
  *   leading side in projection order and hold their intrinsic box; the
  *   primary is the flexible/ellipsizing one.
+ * - **`uiTotal` → the bottom line.** A child marked `uiTotal` (a label
+ *   over the sum of what the sheet holds) leads like any other, and the
+ *   bar that holds one keeps its docked geometry at regular width: at that
+ *   width a bar of buttons centres its cluster, but a total centred beside
+ *   its button no longer reads as the sheet's bottom line (≙ an `HStack`
+ *   of the total, a `Spacer()` and the button).
  *
  * ### Where its content stands
  * The bar gives its controls `floatingBar` (stamped as `data-ui-provides`)
@@ -95,7 +101,7 @@ export type UiSheetActionBarAnchor = 'overlay' | 'scroll';
  * @uiSwiftUI `.safeAreaInset(edge: .bottom) { HStack { … } }` on a sheet
  * @uiAliases sheet footer, bottom bar, action bar, cta bar, modal footer
  * @uiNotThis On a full-height page the bottom row is `ui-page-action-bar`.
- * @uiSlot default The actions, as plain controls: the primary one docks at the trailing edge and the rest cluster at the leading one, in the order written.
+ * @uiSlot default The actions, as plain controls: the primary one docks at the trailing edge and the rest cluster at the leading one, in the order written. A child marked `uiTotal` is the sum of what the sheet holds; it leads, and keeps the primary docked at regular width too.
  * @uiCssVar --ui-sheet-action-bar-clearance The room a sheet's body leaves at its end so its last rows scroll clear of the docked bar: the body's `padding-block-end`.
  * @uiCssVar --ui-sheet-inset The inline gutter the bar's controls sit on. A sheet sets it for its body and its bars alike; without one the bar keeps the comfortable space.
  * @uiCssVar --ui-sheet-action-bar-surface The colour the bar's fade dissolves into, for a bar on a surface other than the sheet's.

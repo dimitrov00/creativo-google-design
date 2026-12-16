@@ -357,26 +357,13 @@
 
 /* THE ROWS INSIDE THE SEGMENT: a row's own fill is the segment's, so
    inside the fold it would read as a hole — lifted a fill step, the
-   tickets' own recipe, and the chosen one's wash composed over that. */
-.staff-visit__shop-list.ui-list-group > :not(.ui-list-row) > .ui-list-row {
-  background: color-mix(
+   tickets' own recipe. The fill is the row's knob; the chosen row lays its
+   own wash over it. */
+.staff-visit__shop-list {
+  --ui-list-row-fill: color-mix(
     in srgb,
     var(--sys-color-foreground) var(--sys-alpha-fill),
     var(--sys-color-surface-secondary)
-  );
-}
-
-.staff-visit__shop-list.ui-list-group
-  > :not(.ui-list-row)
-  > .ui-list-row[data-selected] {
-  background: color-mix(
-    in srgb,
-    var(--sys-color-accent) var(--sys-alpha-segment-selected),
-    color-mix(
-      in srgb,
-      var(--sys-color-foreground) var(--sys-alpha-fill),
-      var(--sys-color-surface-secondary)
-    )
   );
 }
 

@@ -118,6 +118,32 @@ export const BUTTON_LOOKS = {
   tabBar: PROMINENT,
 } as const satisfies Record<UiContext, ButtonLook>;
 
+/**
+ * Per context: null where a button is drawn, or what to write instead where
+ * it is not. A button standing in a list or a form is a row of it (≙ SwiftUI:
+ * a `Button` in a `List` or a `Form` is the whole row, its title tinted), so
+ * it is written as the row form, not a button inside the run. The
+ * `creativo/contextual-defaults` lint reads it and reports a `uiButton`
+ * written there (§ 5.1, § 6.2). A menu's buttons (a calendar's month arrows
+ * in a popover) and a tab bar's are not reported: neither holds one in the
+ * product, and a popover may hold a control of its own.
+ */
+export const BUTTON_INSTEAD = {
+  content: null,
+  topBar: null,
+  bottomBar: null,
+  floatingBar: null,
+  sectionHeader: null,
+  card: null,
+  list: 'a row that is the action, `button[uiListRow]`',
+  listRow: null,
+  form: 'a row that is the action, `button[uiListRow]`',
+  notice: null,
+  menu: null,
+  alert: null,
+  tabBar: null,
+} as const satisfies Record<UiContext, string | null>;
+
 /** What a caller wrote on one button: `automatic` and `undefined` ask. */
 export type ButtonInputs = {
   readonly buttonStyle: UiButtonStyle;

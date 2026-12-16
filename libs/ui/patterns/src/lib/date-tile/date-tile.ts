@@ -12,7 +12,7 @@ import {
  * (cancelled, no-show): no fill, a hairline ring, the quiet ink.
  */
 export type UiDateTileTone = 'upcoming' | 'past' | 'hollow';
-/** 44 · 52 — the house ladder's `regular` and `large` rungs. A local union: patterns cannot import `UiControlSize`. */
+/** 44 · 52 — the house ladder's `regular` and `large` rungs, the two of `UiControlSize` (`@creativo/ui/environment`) the tile draws. */
 export type UiDateTileControlSize = 'regular' | 'large';
 
 /**

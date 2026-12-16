@@ -24,15 +24,15 @@ screen cannot settle the product's information architecture.
 
 ## Choose semantics, then compose presentation
 
-| Decision                                           | Owner                                              |
-| -------------------------------------------------- | -------------------------------------------------- |
-| Navigate, act, toggle, select, disclose or destroy | Native element and explicit control API            |
-| Eligibility and domain state                       | ECS system result                                  |
-| Importance and destructive meaning                 | Caller-supplied semantic inputs                    |
-| Placement, grouping and available space            | Existing container, slots and CSS layout           |
-| Surface-dependent ink, material or density         | Documented scoped CSS custom properties/attributes |
-| Busy, selected, expanded and invalid state         | Control behavior and actual ARIA semantics         |
-| Input modality and accessibility preferences       | CSS preferences and behavior where needed          |
+| Decision                                           | Owner                                                |
+| -------------------------------------------------- | ---------------------------------------------------- |
+| Navigate, act, toggle, select, disclose or destroy | Native element and explicit control API              |
+| Eligibility and domain state                       | ECS system result                                    |
+| Importance and destructive meaning                 | Caller-supplied semantic inputs                      |
+| Placement, grouping and available space            | Existing container, slots and CSS layout             |
+| A look in a place: style, size, ink, material      | The container's environment, resolved by the element |
+| Busy, selected, expanded and invalid state         | Control behavior and actual ARIA semantics           |
+| Input modality and accessibility preferences       | CSS preferences and behavior where needed            |
 
 Existing mechanisms already cover much of this:
 [button](../../../../libs/ui/button/src/lib/button/button.ts) has independent
@@ -54,8 +54,14 @@ exception is ruled: a hierarchical environment that only design-system
 containers provide and design-system elements read, so an element takes its
 look from where it stands while its caller keeps meaning (role, primary,
 selection) ([contextual styling](../../../../docs/architecture/decisions/2026-12-15-contextual-styling.md)).
-It is built in phases; until an element's phase lands, follow its current
-contract.
+An element resolves each look from its explicit input, then the nearest
+environment, then the app's theme (`provideUiLooks`), then its own table
+(`*.context.ts`), then its default; what a look is in a place is a knob in
+[theme-contexts.css](../../../../libs/ui/tokens/theme-contexts.css). So write
+meaning and let the place decide: an input that restates the place's look
+fails `creativo/contextual-defaults`, and a sheet that restyles an element
+from outside fails stylelint
+([«Theming by context»](../../../../docs/styling-conventions.md)).
 
 In cards and rows, make the main action and any secondary control unambiguous;
 avoid nested interactive elements. In forms, bind labels and errors to fields.

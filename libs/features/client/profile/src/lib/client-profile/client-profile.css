@@ -62,9 +62,3 @@
   outline: var(--sys-focus-ring-width) solid var(--sys-color-accent);
   outline-offset: var(--sys-focus-ring-offset);
 }
-
-/* An unset value reads as an invitation, not data. */
-.ui-list-row[data-empty='true'] [uitrailing] span,
-.ui-list-row[data-empty='true'] > [uitrailing] {
-  color: var(--sys-color-secondary-label);
-}

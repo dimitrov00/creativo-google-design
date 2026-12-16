@@ -106,19 +106,3 @@
 .booking-step-layout[data-fill] {
   position: relative;
 }
-
-/*
- * A step that composes its OWN bar anatomy (the schedule step's stacked
- * time-pick over a button row) projects one wrapper block instead of loose
- * buttons. The bar's child contract pins non-primaries to their intrinsic
- * box, which would leave the wrapper hugging its content at the leading edge
- * — this hands it the full row, and the wrapper's own stylesheet takes over.
- *
- * The rule lives HERE and not in the step's stylesheet because the bar is
- * stamped by THIS component's template — a step's emulated-encapsulation
- * selector can reach the wrapper it projected, but never the bar around it.
- */
-.booking-step-layout > .ui-page-action-bar > .booking-actions-block {
-  flex: 1 1 auto;
-  min-inline-size: 0;
-}

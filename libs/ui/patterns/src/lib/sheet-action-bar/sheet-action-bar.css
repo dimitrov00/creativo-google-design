@@ -196,12 +196,17 @@
   /* Regular-width presentation (the centered desktop dialog): the docked
      thumb-side geometry loses its meaning without a thumb, so the whole
      action cluster centers and hugs its content instead of spanning the
-     row (owner call 2026-07-23). */
+     row (owner call 2026-07-23). A bar holding a TOTAL (a child marked
+     `uiTotal`, the sum of the sheet above it) keeps its docked geometry: a
+     total that drifts inward beside its button stops reading as the
+     sheet's bottom line, and a sum and its action are two ends of one row,
+     not a cluster (the booking bag, contextual-styling Phase 8). */
   @media (min-width: 761px) {
-    .ui-sheet-action-bar {
+    .ui-sheet-action-bar:not(:has(> [uitotal])) {
       justify-content: center;
     }
-    .ui-sheet-action-bar > :is([uiprimaryaction], [data-primary-action]) {
+    .ui-sheet-action-bar:not(:has(> [uitotal]))
+      > :is([uiprimaryaction], [data-primary-action]) {
       margin-inline-start: 0;
     }
   }

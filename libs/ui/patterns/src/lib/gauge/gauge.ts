@@ -27,7 +27,8 @@ import { UiMarkScale, type UiMark } from '../mark-scale/mark-scale';
 export type UiGaugeStyle =
   'linearCapacity' | 'discreteCapacity' | 'steps' | 'circularCapacity';
 /**
- * ≙ `.controlSize`. A local union: patterns cannot import `UiControlSize`.
+ * ≙ `.controlSize`: the rungs of `UiControlSize` (`@creativo/ui/environment`), and
+ * `extraLarge` past them.
  * `small` belongs to the bar, the card and the steps; `large` to the card
  * (the wallet's stamps at 44, 2026-10-06) and to the ring; `extraLarge`
  * to the ring alone. On the ring the size names the DISC it wraps (44,
