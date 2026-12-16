@@ -33,9 +33,10 @@ cr-locations {
   order: -1;
 }
 
-/* Map pin/indicator chrome lives in locations-map.css (global) — the
-   elements are MapLibre-created and never carry Angular's scope attribute,
-   so component-scoped rules can't reach them. */
+/* The map is `ui-map`: its pins, edge chips and MapLibre containment are
+   the design system's (map.css). The sheet's own pin lives in
+   locations-map.css (global) — it is MapLibre-created and never carries
+   Angular's scope attribute, so component-scoped rules can't reach it. */
 
 /* The venue list IS ui-list-group (segmented run, seam separators, card
    corners on the outer pair) — geometry, surfaces and the press shape
@@ -109,21 +110,20 @@ cr-locations {
   color: var(--sys-color-foreground);
 }
 
+/* The box `ui-map` fills (it fills whatever box it is given; a consumer
+   sets the radius). */
 .locations__map {
   /* A definite `block-size` (not `min-block-size`) is load-bearing, not a
-     style preference — MapLibre's own ResizeObserver watches this
-     container, and if its height were merely a floor (free to grow from
-     content/stretch), the observed size feeds back into the canvas's
-     size, which feeds back into the container's content size, and so on:
-     a runaway loop that measured 8688px tall in practice (see the
-     "ResizeObserver loop completed" console warning it throws in the
-     process). A fixed size breaks that cycle before it can start. */
-  position: relative;
-  overflow: hidden;
+     style preference — MapLibre's own ResizeObserver watches the map's
+     canvas, and if this height were merely a floor (free to grow from
+     content/stretch), the observed size would feed back into the canvas's
+     size, and so on: a runaway loop that measured 8688px tall in practice
+     (see the "ResizeObserver loop completed" console warning it throws in
+     the process). A fixed size breaks that cycle before it can start. */
   block-size: clamp(18rem, 52svh, 28rem);
   /* ONE sys rung (hero — the set-piece tier) for every map surface in this
-     section — shared with the sheet map pane and locations-map.css's
-     indicator container. */
+     section — shared with the sheet map pane; the map's edge chips inherit
+     it. */
   border-radius: var(--control-radius-hero);
   corner-shape: var(--sys-corner-shape);
   background: var(--sys-color-surface);
@@ -194,20 +194,11 @@ cr-locations {
   margin: 0;
 }
 
+/* The address's measure; its pin and the pin's first-line seat are the
+   label's own (`uiAlignment="firstTextBaseline"`). */
 .location-sheet__address {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--sys-space-compact);
   max-inline-size: 24rem;
-  /* UA-margin reset only — headline→address spacing is the intro stack's
-     `regular` gap now. */
-  margin: 0;
 }
-
-/* The pin is inline-text mode — unscaled, it rides the footnote font (icon
-   README size policy) and never shrinks (the icon's own flex-shrink). It
-   stays on the address's FIRST line when the address wraps, which is why
-   this line is not a ui-label (that centres its glyph on the whole block). */
 
 /* Muted inline link — resting ink is `uiForegroundStyle="secondary"` in
    the template (a type role sets no colour, R9); the hover
@@ -268,22 +259,12 @@ cr-locations {
   margin: 0;
 }
 
-/* Bar skeleton + row layout live in ui-sheet-action-bar (SwiftUI
-   `.safeAreaInset(edge: .bottom)` — the bar is CHROMELESS, no material or
-   hairline; the projected controls carry their own surfaces and float
-   over the scrolling content). The bar is visible for the sheet's whole
-   open lifetime — it rides the sheet's own entrance, no scroll-triggered
-   reveal — so only this CTA's narrow-screen shrink behavior stays local.
-   Glyph size rides the DS button tier (1.5rem at the bar's large size). */
-.location-sheet__toolbar-book {
-  white-space: nowrap;
-  /* The bar copy is the short "Запази час" register now, but localized
-     labels must still shrink inside the bar on narrow screens instead of
-     pushing past the edge. */
-  min-inline-size: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+/* Bar skeleton, row layout and the primary's tail cut live in
+   ui-sheet-action-bar (SwiftUI `.safeAreaInset(edge: .bottom)` — the bar is
+   CHROMELESS, no material or hairline; the projected controls carry their
+   own surfaces and float over the scrolling content). The bar is visible
+   for the sheet's whole open lifetime — it rides the sheet's own entrance,
+   no scroll-triggered reveal. */
 
 /* `sheet-content-in` is the shared global keyframe in landing-shared.css —
    the scoped animation-name resolves to it since no local @keyframes

@@ -1,105 +1,23 @@
 /*
- * Global (unscoped) styles for the MapLibre-created pin/indicator elements —
+ * Global (unscoped) styles for the location sheet's MapLibre-created pin —
  * same rationale as libs/ui/modifiers/modifiers.css: this DOM is built
- * imperatively (locations.component.ts hands elements to MapLibre markers),
- * so it never receives Angular's `_ngcontent-*` scope attribute and
- * component-scoped CSS can't reach it. Previously worked around by copying the scope
- * attribute off a template-rendered sibling onto every imperative element
- * (`applyNgContentAttr`) — a coupling to a framework private this file
- * replaces. Imported once, globally, from apps/web/src/styles.css.
+ * imperatively (locations.ts hands the element to a MapLibre marker), so it
+ * never receives Angular's `_ngcontent-*` scope attribute and
+ * component-scoped CSS can't reach it. The section's own map is `ui-map`;
+ * its global map.css also holds the MapLibre stacking containment every
+ * `.maplibregl-map` takes, this sheet's map included. Imported once,
+ * globally, from apps/web/src/styles.css.
  */
 @layer sys-components {
-  .locations-map__indicators {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    /* ONE landing-ladder value for every map surface in this section —
-       matches .locations__map / .location-sheet__map-pane. */
-    border-radius: var(--control-radius-hero);
-    corner-shape: var(--sys-corner-shape);
-    pointer-events: none;
-  }
-
-  .locations-map__indicator {
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline-start: 0;
-    display: grid;
-    place-items: center;
-    /* HIG 44px floor. */
-    inline-size: var(--control-size-regular);
-    aspect-ratio: 1;
-    border-radius: 50%;
-    corner-shape: round;
-    border: 2px solid var(--sys-color-foreground);
-    background: var(--sys-color-background);
-    color: var(--sys-color-foreground);
-    /* Deliberate font context for the arrow glyph — the unlayered glyph
-       rule at the bottom of this file makes the icon ride THIS size
-       (ui-icon's "glyph inherits the current font" contract, restated for
-       MapLibre-created DOM). */
-    font: var(--sys-font-body);
-    opacity: 0;
-    pointer-events: none;
-    /* `transform` is deliberately excluded — its position is recomputed on
-       every MapLibre `move` event (many times per pan/zoom gesture), and
-       transitioning a value that's rewritten faster than the transition
-       itself can finish makes it perpetually chase a moving target instead
-       of tracking it 1:1 (looks "springy"/laggy). Only opacity, which
-       toggles at most once per gesture, benefits from easing. */
-    transition: opacity var(--sys-motion-duration-regular)
-      var(--sys-motion-ease-standard);
-  }
-
-  .locations-map__indicator[data-visible] {
-    opacity: 1;
-    pointer-events: auto;
-    cursor: pointer;
-  }
-
-  /* Selected uses the same "primary" treatment as Button's primary variant
-     (foreground-on-background, see button.css) — not a bespoke accent color —
-     so a selected pin/indicator reads as "this is the pressed/active one",
-     consistent with the rest of the site's solid-fill selected state. */
-  .locations-map__indicator[data-active] {
-    background: var(--sys-color-foreground);
-    border-color: var(--sys-color-foreground);
-    color: var(--sys-color-background);
-  }
-
-  /* The glyph's box (1em, currentColor) lives in the unlayered
-     MapLibre-facing block at the bottom of this file. */
-  .locations-map__indicator-arrow {
-    display: block;
-  }
-
+  /* A picture of where the shop is, not a control: no pointer, no state
+     layer. The teardrop is the house map pin's (`ui-map`'s), filled as the
+     shop on show. */
   .locations-map__pin {
     display: flex;
     flex-direction: column;
     align-items: center;
-    /* HIG 44px control token — matches the indicator chip so both map
-       controls sit on the sanctioned 36/44/52 scale. */
+    /* HIG 44px control token — the same pin size as `ui-map`'s. */
     inline-size: var(--control-size-regular);
-    padding: 0;
-    border: 0;
-    background: transparent;
-    cursor: pointer;
-    /* No `transition` here — MapLibre rewrites this element's own `transform`
-       (inline style) on every `move` event during a pan/zoom gesture, many
-       times a second. Transitioning it makes the pin perpetually chase a
-       moving target with an eased curve instead of tracking 1:1 — the
-       "springy"/laggy motion. A hover-lift `transform` override would hit
-       the same problem (and inline style wins over it anyway), so that
-       effect isn't attempted here. */
-  }
-
-  /* Hover/press feedback = the shared [data-interactive] state layer —
-     locations.component.ts stamps the attribute on the HEAD (not the
-     button) so the ::after overlay inherits this 50% radius and the press
-     scale never fights MapLibre's inline transform on the button. */
-  /* The sheet's own pin is a picture, not a control (it opens nothing). */
-  span.locations-map__pin {
-    cursor: default;
   }
 
   .locations-map__pin-head {
@@ -116,21 +34,12 @@
     /* Deliberate font context for the pin glyph — see the unlayered glyph
        block at the bottom of this file. */
     font: var(--sys-font-callout);
-    transition:
-      background-color var(--sys-motion-duration-deliberate)
-        var(--sys-motion-ease-standard),
-      border-color var(--sys-motion-duration-deliberate)
-        var(--sys-motion-ease-standard),
-      color var(--sys-motion-duration-deliberate)
-        var(--sys-motion-ease-standard);
   }
 
   /* Typography (size/fill) lives in the UNLAYERED glyph block at the
-     bottom of this file — see .locations-map__indicator-arrow above. */
+     bottom of this file. */
   .locations-map__pin-icon {
     color: var(--sys-color-foreground);
-    transition: color var(--sys-motion-duration-deliberate)
-      var(--sys-motion-ease-standard);
   }
 
   .locations-map__pin-tail {
@@ -156,39 +65,13 @@
   }
 }
 
-/* MapLibre-created glyphs (pin head, indicator arrow) are the icon
-   registry's inline <svg>, built by UiIconRegistry.createElement because
-   MapLibre owns this DOM. Same contract as ui-icon: a 1em box riding the
-   font context its chrome parent sets, inked in currentColor. */
-.locations-map__pin-head .locations-map__pin-icon,
-.locations-map__indicator .locations-map__indicator-arrow {
+/* The MapLibre-created glyph is the icon registry's inline <svg>, built by
+   UiIconRegistry.createElement because MapLibre owns this DOM. Same
+   contract as ui-icon: a 1em box riding the font context its chrome parent
+   sets, inked in currentColor. */
+.locations-map__pin-head .locations-map__pin-icon {
   display: block;
   inline-size: 1em;
   block-size: 1em;
   fill: currentColor;
-}
-
-/* ── MapLibre stacking containment ──────────────────────────────────────
-   Also UNLAYERED, and for the same reason as the glyph block above:
-   `maplibre-gl/dist/maplibre-gl.css` is loaded unlayered (by
-   `MapLibreLoader`, with the map — off the initial path since 2026-09-26),
-   so a rule inside @layer sys-components can never outrank it.
-
-   MapLibre's cooperative-gesture veil (the "use two fingers to move the
-   map" panel) ships at `z-index: 99999`, and its container is only
-   `position: relative` — no stacking context — so that value competes with
-   the whole PAGE's chrome: the veil painted over the app header and over
-   the location sheet instead of staying inside its own map.
-
-   `isolation` gives every map its own stacking context (the veil, pins,
-   controls and popups all live inside it), and the veil itself drops to a
-   local rung that still clears the canvas and MapLibre's own control
-   corners (which sit at z-index: 2). The descendant form out-specifies the
-   vendor's single class, so this holds regardless of import order. */
-.maplibregl-map {
-  isolation: isolate;
-}
-
-.maplibregl-map .maplibregl-cooperative-gesture-screen {
-  z-index: 3;
 }
