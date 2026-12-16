@@ -209,7 +209,8 @@ cr-locations {
    stays on the address's FIRST line when the address wraps, which is why
    this line is not a ui-label (that centres its glyph on the whole block). */
 
-/* Muted inline link — resting ink from the caption font role; the hover
+/* Muted inline link — resting ink is `uiForegroundStyle="secondary"` in
+   the template (a type role sets no colour, R9); the hover
    color lift lives with the text-link exception rule above. Glyph and
    number are a ui-label (≙ Label); the digits are tabular app-wide. */
 .location-sheet__phone-line {

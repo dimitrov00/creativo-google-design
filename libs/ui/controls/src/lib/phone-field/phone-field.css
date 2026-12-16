@@ -177,9 +177,8 @@
   .ui-phone-field__trigger:active:not(:disabled) {
     background-color: var(--sys-state-layer-press);
   }
-  .ui-phone-field__trigger:disabled {
-    cursor: not-allowed;
-  }
+  /* A disabled trigger keeps the arrow, as every disabled control does
+     (modifiers.css). */
   .ui-phone-field__dial {
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -230,7 +229,6 @@
      would dim the field a second time under the host. */
   .ui-phone-field__input:disabled {
     opacity: 1;
-    cursor: not-allowed;
   }
 
   /* Touch-device 1rem floor against iOS Safari's focus auto-zoom (computed

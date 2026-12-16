@@ -129,6 +129,7 @@
               uiText
               uiFont="caption"
               uiWeight="regular"
+              uiForegroundStyle="secondary"
               id="auth-identifier-hint"
               data-testid="auth-identifier-hint"
             >
@@ -440,6 +441,7 @@
               uiText
               uiFont="caption"
               uiWeight="regular"
+              uiForegroundStyle="secondary"
               data-testid="auth-resend-cooldown"
             >
               {{ t('auth.code.resendIn', { seconds: store.resendSecondsLeft() })
@@ -453,6 +455,7 @@
             uiText
             uiFont="caption"
             uiWeight="regular"
+            uiForegroundStyle="secondary"
             data-testid="auth-resend-escalation"
           >
             {{ t(isPhone ? 'auth.code.escalation.phone' :

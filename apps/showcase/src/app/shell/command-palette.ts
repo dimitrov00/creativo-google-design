@@ -102,9 +102,13 @@ function closeness(term: string, words: string): number {
                   >
                 </span>
                 @if (hit.matched) {
-                  <span uiText uiFont="caption" class="sc-palette__matched">{{
-                    hit.matched
-                  }}</span>
+                  <span
+                    uiText
+                    uiFont="caption"
+                    uiForegroundStyle="secondary"
+                    class="sc-palette__matched"
+                    >{{ hit.matched }}</span
+                  >
                 }
                 <span
                   uiText

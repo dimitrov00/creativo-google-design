@@ -141,9 +141,9 @@
     outline-offset: var(--sys-focus-ring-offset);
   }
 
+  /* Its cursor is every disabled control's, the arrow (modifiers.css). */
   .ui-person-tile:disabled {
     opacity: var(--sys-opacity-disabled);
-    cursor: not-allowed;
   }
 
   @media (prefers-reduced-motion: reduce) {

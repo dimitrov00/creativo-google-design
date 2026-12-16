@@ -46,10 +46,13 @@
   [data-font='footnote'] {
     font: var(--sys-font-footnote);
   }
+  /* A type role sets type and nothing else (≙ `.font(.caption)`, which
+     leaves the foreground alone): a caption that reads quiet says so with
+     `uiForegroundStyle="secondary"` beside it (owner ruling R9,
+     2026-12-16). */
   [data-font='caption'] {
     font: var(--sys-font-caption);
     letter-spacing: var(--sys-tracking-caption);
-    color: var(--sys-color-secondary-label);
   }
 
   /* uiWeight is an EXPLICIT override (≙ .fontWeight beating the font's
@@ -589,6 +592,12 @@
      `:disabled` (native controls), `aria-disabled` (surfaces that only claim
      it) and `data-disabled` (the modifier above) all read the same.
 
+     THE ARROW (owner ruling R8, 2026-12-16): macOS keeps the plain arrow
+     over a disabled control (≙ `.disabled(true)` in SwiftUI on the Mac);
+     no system draws a «not allowed» sign over it. The dimmed control says
+     it is off; the pointer stays the pointer. A pressable surface's hand
+     (`cursor: pointer`) goes with it, so this rule still says the cursor.
+
      `pointer-events: auto` is the load-bearing half. The UA stylesheet drops
      disabled form controls out of hit-testing entirely, so the pointer never
      lands ON the control — it lands on whatever is behind it, inherits THAT
@@ -603,7 +612,7 @@
   [aria-disabled='true'],
   [data-disabled] {
     pointer-events: auto;
-    cursor: not-allowed;
+    cursor: default;
   }
 
   /* ── Material (uiMaterial → data-material) ──

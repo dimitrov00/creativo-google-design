@@ -147,9 +147,8 @@
   .ui-slider__native:focus {
     outline: none;
   }
-  .ui-slider__native:disabled {
-    cursor: not-allowed;
-  }
+  /* A disabled slider keeps the arrow: modifiers.css says the cursor of
+     every disabled control, once. */
 
   /* Focus is drawn on the thumb the eye sees. */
   .ui-slider:has(.ui-slider__native:focus-visible) .ui-slider__thumb {
