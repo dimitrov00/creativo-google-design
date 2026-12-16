@@ -198,6 +198,19 @@ describe('the trend glyphs', () => {
     const [left, apex, right] = up;
     expect(apex?.[1]).toBeLessThan(left?.[1] ?? 0);
     expect(left?.[1]).toBe(right?.[1]);
+    // At a callout's em (14px) the stroked triangle paints the 10 by 6 the
+    // analytics deltas drew by hand: the corners' box plus the stroke's
+    // half on every side (a round join reaches the stroke's half past a
+    // corner).
+    const stroke = UI_ICON_VECTORS['trend.up'].paths[0]?.strokeWidth ?? 0;
+    const xs = up.map(([x]) => x);
+    const ys = up.map(([, y]) => y);
+    const px = 14 / 24;
+    expect((Math.max(...xs) - Math.min(...xs) + stroke) * px).toBeCloseTo(
+      10,
+      0,
+    );
+    expect((Math.max(...ys) - Math.min(...ys) + stroke) * px).toBeCloseTo(6, 0);
   });
 });
 

@@ -1002,15 +1002,18 @@ export const UI_ICON_VECTORS = {
    *  where the house cut has `arrow_drop_up`, a sliver at text size. The
    *  outline is stroked in the ink at the house stroke (2 units on 24,
    *  round joins) over its own fill, so its corners round as the Rounded
-   *  cut's do: 14 units across and 9 tall, the 10 by 6 triangle the
-   *  analytics deltas drew by hand at a callout's em. Its ink is the
-   *  caller's (`uiForegroundStyle="success"`); its twin is `trend.down`. */
+   *  cut's do: 17 units across and 10.5 tall with the stroke, so at a
+   *  callout's em (14px) it paints the 10 by 6 triangle the analytics
+   *  deltas drew by hand, and at a smaller role it shrinks with the words
+   *  as a symbol does (8.5 by 5.25 at a footnote's 12px). Its ink is the
+   *  caller's (`uiForegroundStyle="success"` on the glyph, the figure
+   *  beside it staying in ink); its twin is `trend.down`. */
   'trend.up': {
     iconAsset: UiIconAsset.Vector,
     viewBox: '0 0 24 24',
     paths: [
       {
-        d: 'M6 15L12 8l6 7z',
+        d: 'M4.5 15.75L12 7.25l7.5 8.5z',
         fill: 'currentColor',
         stroke: 'currentColor',
         strokeWidth: 2,
@@ -1026,7 +1029,7 @@ export const UI_ICON_VECTORS = {
     viewBox: '0 0 24 24',
     paths: [
       {
-        d: 'M6 9L12 16l6-7z',
+        d: 'M4.5 8.25L12 16.75l7.5-8.5z',
         fill: 'currentColor',
         stroke: 'currentColor',
         strokeWidth: 2,

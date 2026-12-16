@@ -164,33 +164,35 @@
       <code>arrowtriangle.down.fill</code> beside a delta in Stocks). The house
       cut's <code>arrow_drop_up</code> is a sliver at text size, so the pair is
       drawn by hand: a solid triangle whose corners round at the house stroke,
-      one the other turned over. The glyph rides the delta's font at 1em, and
-      its ink is the caller's: <code>uiForegroundStyle="success"</code> for a
-      rise, <code>destructive</code> for a fall, on the figure it marks.
+      one the other turned over. The glyph rides the delta's font at 1em (at a
+      callout's 14px it is 10 by 6), and its ink is the caller's, set on the
+      glyph alone: <code>uiForegroundStyle="success"</code> for a rise,
+      <code>destructive</code> for a fall. The figure beside it stays in ink, so
+      the colour is a shape, never the words.
     </ng-container>
     <sc-figures>
       <sc-figure
         scCaption="Rose, callout"
         scCode='uiName="trend.up" · uiForegroundStyle="success"'
       >
-        <p uiText uiFont="callout" uiForegroundStyle="success">
-          <ui-icon uiName="trend.up" /> 12%
+        <p uiText uiFont="callout">
+          <ui-icon uiName="trend.up" uiForegroundStyle="success" /> 12%
         </p>
       </sc-figure>
       <sc-figure
         scCaption="Fell, callout"
         scCode='uiName="trend.down" · uiForegroundStyle="destructive"'
       >
-        <p uiText uiFont="callout" uiForegroundStyle="destructive">
-          <ui-icon uiName="trend.down" /> 4%
+        <p uiText uiFont="callout">
+          <ui-icon uiName="trend.down" uiForegroundStyle="destructive" /> 4%
         </p>
       </sc-figure>
       <sc-figure
         scCaption="Rose, footnote"
-        scCode='uiName="trend.up" · uiFont="footnote"'
+        scCode='uiName="trend.up" · uiForegroundStyle="success" · uiFont="footnote"'
       >
-        <p uiText uiFont="footnote" uiForegroundStyle="success">
-          <ui-icon uiName="trend.up" /> 12%
+        <p uiText uiFont="footnote">
+          <ui-icon uiName="trend.up" uiForegroundStyle="success" /> 12%
         </p>
       </sc-figure>
       <sc-figure scCaption="The pair, large" scCode='uiImageScale="large"'>
