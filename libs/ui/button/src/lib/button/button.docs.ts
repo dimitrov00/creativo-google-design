@@ -83,6 +83,12 @@ export const DOCS: ElementPageDocs = {
         '`uiLoading` turns the button’s own ring in the label’s place, in the button’s ink and at the label’s width, and announces it through `aria-busy`, so there is nothing to compose. Disabled is the native attribute. `uiButtonBorderShape` matches `.buttonBorderShape(_:)`: capsule is the default, so `roundedRectangle` is the one you ask for.',
     },
     {
+      id: 'close-and-confirm',
+      title: 'Close and confirm',
+      about:
+        'A `close` or `confirm` button with nothing inside draws its own label, as iOS 26’s `Button(role: .close)` and `Button(role: .confirm)` do: the ✕ or the ✓, named with the app’s word for it (`provideUiWords`, «Затвори» and «Готово» in the product). The place picks the label style, so a bar shows the glyph alone and content shows both. A caller who names the action, a `ui-label` with words and no glyph, keeps the name and takes the role’s glyph. `confirm` is the place’s primary action.',
+    },
+    {
       id: 'icon-only-and-full-width',
       title: 'Icon only and full width',
       about:

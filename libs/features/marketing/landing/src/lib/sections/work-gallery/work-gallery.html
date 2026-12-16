@@ -84,16 +84,14 @@
     <button
       type="button"
       uiButton
+      uiRole="close"
       uiButtonStyle="glass"
       uiBackdrop="media"
+      uiLabelStyle="iconOnly"
       class="cr-gallery__lightbox-close"
       data-testid="work-gallery-lightbox-close"
       (click)="closeLightbox()"
-    >
-      <ui-label uiIcon="sheet.close" uiLabelStyle="iconOnly"
-        >{{ t('landing.nav.close') }}</ui-label
-      >
-    </button>
+    ></button>
     }
   </ui-sheet>
 </ng-container>

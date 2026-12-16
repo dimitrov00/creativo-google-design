@@ -10,6 +10,7 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { UiLabelStyleDirective } from '@creativo/ui/environment';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import {
@@ -143,6 +144,7 @@ let sequence = 0;
 @Component({
   selector: 'lib-admin-rhythm-sheet',
   imports: [
+    UiLabelStyleDirective,
     TranslocoDirective,
     UI_SHEET_HEADLINE,
     UiButton,

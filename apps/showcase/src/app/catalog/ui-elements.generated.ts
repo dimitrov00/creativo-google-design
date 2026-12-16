@@ -327,7 +327,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     slots: [
       {
         select: '',
-        doc: 'The label: a short verb phrase, with a `ui-icon` before or after it when a glyph helps, or a `ui-label` whose glyph shows alone where the button stands in a bar.',
+        doc: "The label: a short verb phrase, with a `ui-icon` before or after it when a glyph helps, or a `ui-label` whose glyph shows alone where the button stands in a bar. Left empty on a `close` or `confirm` button, the role's standard label: its glyph, and the app's word for it as the name.",
       },
     ],
     cssVars: [

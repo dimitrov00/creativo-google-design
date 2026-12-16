@@ -705,10 +705,14 @@ export default [
       ],
       // `uiLabel` IS an accessible name: every DS control that takes it binds
       // the host's `aria-label` (a medal or a quick action draws a glyph, not
-      // words). The rule merges this with its own safelist.
+      // words). A `uiButton` with `uiRole="close"` or `uiRole="confirm"` and
+      // nothing inside draws its role's standard label, the glyph named in
+      // the app's words (`provideUiWords`); the attribute is all the rule
+      // can see, so an empty `cancel` or `destructive` passes it too. The
+      // rule merges this with its own safelist.
       '@angular-eslint/template/elements-content': [
         'error',
-        { allowList: ['uiLabel'] },
+        { allowList: ['uiLabel', 'uiRole'] },
       ],
     },
   },

@@ -12,6 +12,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { UiLabelStyleDirective } from '@creativo/ui/environment';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { map, of, switchMap } from 'rxjs';
@@ -69,6 +70,7 @@ import { SiteSectionsService } from '../site-sections/site-sections.service';
   selector: 'cr-site-menu',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    UiLabelStyleDirective,
     LocaleThemeToggleComponent,
     RouterLink,
     TranslocoDirective,

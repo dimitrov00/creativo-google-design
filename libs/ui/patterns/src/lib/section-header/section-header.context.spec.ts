@@ -52,15 +52,35 @@ describe('ui-section-header · where it stands', () => {
     }
   });
 
-  it('keeps the landing trio wherever it stands with nothing set around it: the place asks for no voice', () => {
+  it('keeps the landing trio wherever it stands with nothing set around it, except in a form: there it is the list label', () => {
     const matrix = renderInEachContext({
       template: HEADING,
       imports: [UiSectionHeader],
     });
 
     for (const context of matrix.contexts) {
-      expect(stamped(matrix.at(context)).headerProminence).toBeNull();
+      expect(stamped(matrix.at(context)).headerProminence).toBe(
+        context === 'form' ? 'standard' : null,
+      );
     }
+  });
+
+  it('in a form, gives way to a voice set around it and to its own input', () => {
+    const around = renderInEachContext({
+      template: `<div uiHeaderProminence="increased">${HEADING}</div>`,
+      imports: [UiSectionHeader, UiHeaderProminenceDirective],
+      select: 'ui-section-header',
+      contexts: ['form'],
+    });
+    const own = renderInEachContext({
+      template:
+        '<ui-section-header uiHeaderProminence="increased"><h2 uiTitle>Снимки</h2></ui-section-header>',
+      imports: [UiSectionHeader],
+      contexts: ['form'],
+    });
+
+    expect(stamped(around.at('form')).headerProminence).toBe('increased');
+    expect(stamped(own.at('form')).headerProminence).toBe('increased');
   });
 
   it('speaks as a container above it says (a sheet’s body), and as its own input says over that', () => {

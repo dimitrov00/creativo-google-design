@@ -1,6 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import {
   ApplicationConfig,
+  computed,
   provideBrowserGlobalErrorListeners,
   isDevMode,
   inject,
@@ -12,6 +13,7 @@ import {
   withInMemoryScrolling,
   withViewTransitions,
 } from '@angular/router';
+import { provideUiWords } from '@creativo/ui/environment';
 import { provideUiIcons } from '@creativo/ui/icons';
 import { appRoutes } from './app.routes';
 import { pageIconOverrides } from './catalog/page-icons';
@@ -56,6 +58,15 @@ export const appConfig: ApplicationConfig = {
     // The samples' two languages: the pairs are read before the first page
     // is drawn, so a sample never shows in one language and then the other.
     provideAppInitializer(() => inject(SampleLanguage).start()),
+    // The design system's own words (a bare close or confirm button's
+    // name), in the samples' language, as an app hands over its own.
+    provideUiWords(() => {
+      const language = inject(SampleLanguage);
+      return computed(() => ({
+        close: language.say('Затвори', 'Close'),
+        confirm: language.say('Готово', 'Done'),
+      }));
+    }),
     provideServiceWorker('ngsw-worker.js', {
       enabled: !isDevMode(),
       registrationStrategy: 'registerWhenStable:30000',

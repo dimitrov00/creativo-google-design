@@ -1108,6 +1108,7 @@ As built in Phase 7, where it departs from § 5.8:
 | ---------------------------------------------- | ----------------------------------- | -------------------------------------------------------------------------- | ---------------------------------------- |
 | `content` with no `headerProminence` (landing) | —                                   | The eyebrow, title and lede trio (today's default)                         | `--sys-font-title`, `--sys-color-accent` |
 | A sheet body (`headerProminence: standard`)    | `Section` header styled by the list | The list label (today `uiHeaderProminence="standard"`, now from the sheet) | `--sys-font-footnote`                    |
+| `form`                                         | `Section` header in a grouped form  | The list label, from the table                                             | `--sys-font-footnote`                    |
 | `increased` set on a container                 | `headerProminence(.increased)`      | The module heading (today `uiHeaderProminence="increased"`)                | `--sys-font-title3`                      |
 | `backdrop: media`                              | —                                   | The on-media words (today `uiOnMedia` by hand, 3 product uses)             | `--sys-color-on-media`                   |
 

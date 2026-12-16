@@ -61,6 +61,7 @@ import {
   teamAdminPorts,
 } from '@creativo/infrastructure/functions-client';
 import { provideI18n } from '@creativo/infrastructure/i18n';
+import { provideShellUiWords } from '@creativo/features/shared/shell/ui-words';
 import { appRoutes } from '@creativo/features/app/routes';
 import { AuthDeployment, TenantConfig } from '@core/components';
 import type { AuthDeploymentPorts, DefaultLocationPorts } from '@core/ports';
@@ -105,6 +106,8 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideHttpClient(),
     ...provideI18n(),
+    // The design system's own words (a bare close or confirm button's name).
+    provideShellUiWords(),
     provideRouter(
       appRoutes,
       withComponentInputBinding(),

@@ -65,16 +65,14 @@
             <button
               type="button"
               uiButton
+              uiRole="close"
               uiButtonStyle="bordered"
               uiControlSize="regular"
+              uiLabelStyle="iconOnly"
               class="cr-menu__close"
               data-testid="menu-close"
               (click)="close()"
-            >
-              <ui-label uiIcon="sheet.close" uiLabelStyle="iconOnly"
-                >{{ t('landing.nav.close') }}</ui-label
-              >
-            </button>
+            ></button>
             }
           </ui-stack>
         </div>

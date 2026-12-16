@@ -13,6 +13,7 @@ import {
 import { appRoutes } from '@creativo/features/app/routes';
 import { provideI18n } from '@creativo/infrastructure/i18n';
 import { provideUiScrollbarWidth } from '@creativo/ui/layout';
+import { provideShellUiWords } from '@creativo/features/shared/shell/ui-words';
 import type { FrameSettings } from '../world/frame-settings';
 import { framePorts } from './frame-ports';
 import type { FrameShop } from './frame-shop';
@@ -51,6 +52,7 @@ export function frameWorld(
 ): (Provider | EnvironmentProviders)[] {
   return [
     provideUiScrollbarWidth(),
+    provideShellUiWords(),
     { provide: FRAME_SETTINGS, useValue: settings },
     ...framePorts(settings, shop),
   ];
