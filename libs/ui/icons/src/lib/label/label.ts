@@ -68,8 +68,12 @@ export const UI_LABEL_STANDARD_ICON = new InjectionToken<
  * Form's wrapped address keeps its pin on the first line): the glyph sits
  * on the title's first line, at the seat a glyph takes in running text
  * (`ui-icon`'s inline seat, its box an eighth of an em under the baseline),
- * and the lines after it hang under the title. For a glyph; a face or a
- * drawing projected as `uiLabelIcon` stays centred.
+ * and the lines after it hang under the title. Whatever stands in the
+ * glyph's place takes that seat, the label's own glyph and anything
+ * projected as `uiLabelIcon` alike: a face or a drawing has no baseline of
+ * its own, so its foot stands there too (as SwiftUI seats a view with no
+ * text baseline on the first one). It suits a glyph-sized mark beside
+ * words; a taller face keeps the default.
  *
  *   <button uiButton><ui-label uiIcon="action.add">Добави</ui-label></button>
  *   <button uiButton>
