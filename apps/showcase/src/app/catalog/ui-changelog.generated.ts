@@ -1408,6 +1408,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
+        "fix(ui): a pressed group item eases to the group's own end, not 9999px",
+    },
+    {
+      date: '2026-12-16',
+      subject:
         "fix(ui): a toolbar group's press morphs and its seams are squircles",
     },
     {
@@ -1437,11 +1442,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-07-27',
       subject:
         'feat(ui): auth-flow DS pieces — phone field, date field, modal sheet, stepper, confetti',
-    },
-    {
-      date: '2026-07-23',
-      subject:
-        'feat(ui): SwiftUI 1:1 vocabulary + DS adoption across app pages and a spec-grade showcase',
     },
   ],
   'libs/ui/layout/src/lib/sheet/sheet-behavior.ts': [
