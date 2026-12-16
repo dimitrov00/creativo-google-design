@@ -85,10 +85,19 @@ describe('async-image.css · the zoom knob', () => {
   const css = readFileSync(resolve(__dirname, 'async-image.css'), 'utf8')
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/\s+/g, ' ');
+  /** The body of the first block opened by exactly `selector`. */
+  const body = (selector: string): string => {
+    const start = css.indexOf(`${selector} {`);
+    if (start < 0) throw new Error(`no block «${selector}» in async-image.css`);
+    return css.slice(css.indexOf('{', start) + 1, css.indexOf('}', start));
+  };
 
   it('scales the picture by its knob, none by default, and eases it on the slowest rung', () => {
-    const image = /\.ui-async-image__image \{([^}]*)\}/.exec(css)?.[1] ?? '';
-    expect(image).toContain('scale: var(--ui-async-image-zoom, none);');
+    expect(body('.ui-async-image')).toContain(
+      '--ui-async-image-scale: var(--ui-async-image-zoom, none);',
+    );
+    const image = body('.ui-async-image__image');
+    expect(image).toContain('scale: var(--ui-async-image-scale);');
     expect(image).toContain(
       'scale var(--sys-motion-duration-slowest) var(--sys-motion-ease-standard)',
     );
@@ -96,5 +105,22 @@ describe('async-image.css · the zoom knob', () => {
     expect(css).toMatch(
       /prefers-reduced-motion: reduce\) \{ \.ui-async-image__placeholder, \.ui-async-image__image \{ transition: none; \}/,
     );
+  });
+
+  it('zooms only the image whose own host carries the knob: a nested image keeps its size', () => {
+    // jsdom resolves no registration, so the cascade is read off the sheet.
+    // The knob does not inherit: set on a gallery tile's ui-async-image, it
+    // never reaches an avatar's or a media card's image inside that tile,
+    // whose own host starts again at `none`.
+    expect(body('@property --ui-async-image-zoom')).toBe(
+      " syntax: '<number> | none'; inherits: false; initial-value: none; ",
+    );
+    // Every host restates what its picture reads from its OWN knob, so the
+    // inherited hand-off is overwritten at each nested host.
+    expect(body('.ui-async-image')).toContain(
+      '--ui-async-image-scale: var(--ui-async-image-zoom, none);',
+    );
+    // The picture reads nothing but that hand-off.
+    expect(css.match(/var\(--ui-async-image-zoom\b/g)).toHaveLength(1);
   });
 });

@@ -48,7 +48,11 @@
     /* De-emphasis over media is the WHITE ramp, not the page's grey label
        (which disappears against photography). Consumers keep writing the
        ordinary `uiForegroundStyle="secondary"`, which reads the quiet ink
-       the element it stands in writes (modifiers.css). */
+       the element it stands in writes (modifiers.css). No highlighted twin:
+       the caption is never a surface the grammar lights (it takes no
+       pointer, above), and its own value hides the repoint the hovered or
+       pressed button round the card writes (modifiers.css), so the line
+       stays on the white ramp under the layer. */
     --ui-quiet-ink: var(--sys-color-on-media-muted);
   }
 

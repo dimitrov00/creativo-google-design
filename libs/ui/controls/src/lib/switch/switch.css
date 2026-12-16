@@ -49,23 +49,6 @@
       0;
   }
 
-  /* IN A ROW (≙ a Toggle in a Form row, which stays the 44pt row). The row
-     pads its content by `compact` above and below, so a 31 track would make
-     a 47 row beside its 44 neighbours. In a row the switch hands back what
-     it overshoots — the row's regular rung less its padding and the track,
-     halved: −1.5 a side — and the track still paints at 31; the slop above
-     is absolute, so the target stays 44. Structure keyed on where it
-     stands, in its own sheet. */
-  .ui-switch[data-ui-context='listRow'] {
-    margin-block: calc(
-      (
-          var(--control-size-regular) - 2 * var(--sys-space-compact) -
-            var(--ui-switch-track-block)
-        ) /
-        2
-    );
-  }
-
   /* THE PRESS LAYER: the house state layer over the track, whichever fill
      it wears, so the accent itself is never recut. The knob stands over it
      (below) and stays white. */

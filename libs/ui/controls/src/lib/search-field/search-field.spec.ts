@@ -451,7 +451,36 @@ describe('UiSearchField', () => {
 })
 class RunHost {}
 
+/** A run nested past the slot: the field's `ng-content` never projects it. */
+@Component({
+  imports: [UiSearchField, UiSearchDropdown, UiListGroup],
+  template: `
+    <ui-search-field uiTestId="buried" [uiDropdownOpen]="true">
+      <div>
+        <ui-list-group uiSearchDropdown>
+          <button type="button">Бръснар</button>
+        </ui-list-group>
+      </div>
+    </ui-search-field>
+  `,
+})
+class BuriedRunHost {}
+
 describe('UiSearchField — a run as the dropdown', () => {
+  it('leaves the card plain for a run it does not project', async () => {
+    await TestBed.configureTestingModule({
+      imports: [BuriedRunHost],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(BuriedRunHost);
+    fixture.detectChanges();
+    const dropdown = (fixture.nativeElement as HTMLElement).querySelector(
+      '[data-testid="buried-dropdown"]',
+    );
+    expect(dropdown).not.toBeNull();
+    expect(dropdown?.hasAttribute('data-holds-list')).toBe(false);
+    expect(dropdown?.querySelector('ui-list-group')).toBeNull();
+  });
+
   it('stamps the recipe on its own card', async () => {
     await TestBed.configureTestingModule({
       imports: [RunHost],

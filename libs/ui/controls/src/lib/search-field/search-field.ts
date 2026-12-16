@@ -463,11 +463,14 @@ export class UiSearchField {
   /**
    * The dropdown slots that ARE a run: a `uiSearchDropdown` that is also a
    * `ui-list-group` (read off the same element, so a run nested inside a
-   * plain dropdown is not one). Read here, not injected by the slot: the
-   * run takes its environment through the slot, which would make a cycle.
+   * plain dropdown is not one). Direct children only, as the slot's
+   * `ng-content` projects them: a run nested deeper is never shown, so it
+   * never puts the recipe on the card. Read here, not injected by the slot:
+   * the run takes its environment through the slot, which would make a
+   * cycle.
    */
   private readonly dropdownRuns = contentChildren(UiSearchDropdown, {
-    descendants: true,
+    descendants: false,
     read: UiListGroup,
   });
   /**
