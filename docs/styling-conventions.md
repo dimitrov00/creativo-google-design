@@ -549,8 +549,9 @@ a segment of the group growing out of the edge.
   being disabled (`:disabled`, `[aria-disabled='true']`, `[data-disabled]`);
   the shared disabled-cursor recipe is the
   `:disabled, [aria-disabled='true'], [data-disabled]` block of
-  `modifiers.css` (the text field, slider and phone field restate it for
-  their native controls).
+  `modifiers.css`, written once for every control: the plain arrow, never
+  `not-allowed` (owner ruling R8; macOS keeps the arrow over a disabled
+  control).
 - **Buttons** keep the exact 36 / 44 / 52 scale (`uiControlSize`), are
   capsules unless a panel is asked for, render white over media (where a
   `ui-media-card` or `uiBackdrop="media"` says a photograph is behind them),
