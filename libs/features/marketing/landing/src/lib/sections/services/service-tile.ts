@@ -61,10 +61,9 @@ import {
           uiRatio="4 / 5"
           [uiSrc]="service().coverSrc ?? null"
         >
-          <!-- Graceful degradation — a scissors motif on the media
-               canvas reads as intentional, never broken (v2
-               imageFallback), and keeps the white caption on a dark
-               ground in both themes. -->
+          <!-- Graceful degradation — a scissors motif on a dark ground
+               reads as intentional, never broken (v2 imageFallback), and
+               keeps the white caption legible in both themes. -->
           <span uiPlaceholder class="cr-services__fallback">
             <ui-icon
               uiName="service.placeholder"
@@ -168,16 +167,23 @@ import {
       transform: scale(1.04);
     }
 
-    /* The placeholder is the media card's own empty ground (the media
-       canvas, dark in both themes), so the caption's on-media white keeps
-       its contrast over it; the motif is the quiet on-media ink. */
+    /* The placeholder is a dark ground in both themes, so the caption's
+       on-media white keeps its contrast over it (15:1 and up); the motif
+       is the quiet on-media ink. The media canvas alone (#0a0a0a) vanishes
+       into the dark page's black, so a tenth of the theme's ink lifts it:
+       ≈ #0b0b0b on the light page, ≈ #212121 on the dark one, where the
+       tile keeps its edge. */
     .cr-services__fallback {
       display: flex;
       inline-size: 100%;
       block-size: 100%;
       align-items: center;
       justify-content: center;
-      background: var(--sys-color-media-canvas);
+      background: color-mix(
+        in srgb,
+        var(--sys-color-foreground) 10%,
+        var(--sys-color-media-canvas)
+      );
       color: var(--sys-color-on-media-subtle);
     }
 

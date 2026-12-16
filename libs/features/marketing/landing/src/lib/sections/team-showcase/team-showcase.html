@@ -26,11 +26,13 @@
                  command says (WCAG 2.5.3); the photo adds no second copy
                  of the name. The avatar as the catalogue resolved it; until
                  it lands the disc shows its media canvas. A barber with no
-                 photo yet is a person placeholder on a visible fill
-                 (≙ a contact's person.crop.circle), never a bare dark disc. -->
+                 portrait STORED is a person placeholder on a visible fill
+                 (≙ a contact's person.crop.circle), never a bare dark disc —
+                 one whose portrait is still resolving is not. -->
+          @let noPortrait = portraitless().has(barber.id);
           <div
             class="team-card__media media-morph"
-            [class.team-card__media--empty]="!barber.avatarSrc"
+            [class.team-card__media--empty]="noPortrait"
           >
             @if (barber.avatarSrc) {
             <img
@@ -39,7 +41,7 @@
               [style.object-position]="barber.objectPosition"
               loading="lazy"
             />
-            } @else {
+            } @else if (noPortrait) {
             <ui-icon uiName="contact.person" class="team-card__placeholder" />
             }
           </div>

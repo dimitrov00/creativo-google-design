@@ -45,9 +45,10 @@
   background: var(--sys-color-media-canvas);
 }
 
-/* No photo yet: the person placeholder on the theme's quiet fill, its
-   glyph a secondary mark sized by the disc (the card runs ~9–18rem wide),
-   so the disc reads as a person waiting for a portrait in both themes. */
+/* No portrait stored: the person placeholder on the theme's quiet fill,
+   its glyph a secondary mark sized by the disc (the card runs ~9–18rem
+   wide), so the disc reads as a person waiting for a portrait in both
+   themes. A stored portrait still resolving keeps the media canvas. */
 .team-card__media--empty {
   display: grid;
   place-items: center;

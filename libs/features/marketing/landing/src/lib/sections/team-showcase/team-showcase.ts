@@ -88,6 +88,9 @@ export class TeamShowcaseComponent {
   /** The public barbers, in their `sortOrder`. */
   protected readonly barbers = this.content.barbers;
 
+  /** The barbers with no portrait stored — their disc is the person placeholder. */
+  protected readonly portraitless = this.content.portraitless;
+
   /**
    * WHICH barber the sheet shows is shared state, because a performer in
    * the service sheet opens this same sheet — one barber presentation for
