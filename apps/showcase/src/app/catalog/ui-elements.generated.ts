@@ -8600,7 +8600,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         name: '--ui-section-header-inset',
         cssVarAccess: 'SET',
         value: '0',
-        doc: '',
+        doc: "A `standard` label's inline inset, in place of none (flush with the group's outer edge): a heading over a group on another edge says so on its own element (≙ the `.listRowInsets` its Section header takes).",
       },
       {
         name: '--ui-sheet-inset',

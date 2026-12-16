@@ -112,6 +112,7 @@ export type UiSectionHeaderEyebrowTone = 'accent' | 'secondary';
  *   section title
  * @uiNotThis The large title that heads a whole sheet page is
  *   `ui-sheet-headline`.
+ * @uiCssVar --ui-section-header-inset A `standard` label's inline inset, in place of none (flush with the group's outer edge): a heading over a group on another edge says so on its own element (≙ the `.listRowInsets` its Section header takes).
  */
 @Component({
   selector: 'ui-section-header',

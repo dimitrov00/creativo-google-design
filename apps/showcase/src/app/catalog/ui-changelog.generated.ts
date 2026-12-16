@@ -24,6 +24,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
+        "docs(ui): the badge lift, the glyph-size knob, a row's give-back and the popover backdrop say what the code does",
+    },
+    {
+      date: '2026-12-16',
+      subject:
         "fix(ui): each element sizes its own glyph, and a row's accessory gives back the row's padding",
     },
     {
@@ -54,11 +59,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-15',
       subject: 'feat(ui): a button takes its look from where it stands (#221)',
-    },
-    {
-      date: '2026-12-15',
-      subject:
-        'feat(ui): an environment that containers provide and elements read (#219)',
     },
   ],
   'libs/ui/button/src/lib/button/button.ts': [
@@ -132,6 +132,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
+        'fix(ui): a hidden sheet bar is gone at every width, slots and all',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         "feat(ui): the modal sheet hides its bar and pins its title through the header's own inputs",
     },
     {
@@ -163,10 +168,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-16',
       subject:
         'feat(ui): a label shows its icon, its title or both by where it stands (#223)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): every container says where its content stands (#220)',
     },
   ],
   'libs/ui/controls/src/lib/ambient-video/ambient-video.ts': [
@@ -1947,6 +1948,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
+        "docs(ui): the badge lift, the glyph-size knob, a row's give-back and the popover backdrop say what the code does",
+    },
+    {
+      date: '2026-12-16',
+      subject:
         "fix(ui): each element sizes its own glyph, and a row's accessory gives back the row's padding",
     },
     {
@@ -1977,10 +1983,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
     },
   ],
   'libs/ui/patterns/src/lib/mark-scale/mark-scale.ts': [
@@ -2499,6 +2501,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
+        'fix(ui): a hidden sheet bar is gone at every width, slots and all',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         "feat(ui): the modal sheet hides its bar and pins its title through the header's own inputs",
     },
     {
@@ -2529,11 +2536,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-10',
-      subject:
-        'feat(analytics): Apple Health columns, Screen Time rows, carded modules',
     },
   ],
   'libs/ui/patterns/src/lib/sheet-headline/sheet-headline.ts': [
@@ -3650,6 +3652,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
+        "docs(ui): the badge lift, the glyph-size knob, a row's give-back and the popover backdrop say what the code does",
+    },
+    {
+      date: '2026-12-16',
+      subject:
         "fix(ui): the accessory's bearing is the glyph's own; a pending item is a ring; the file picker answers 44",
     },
     {
@@ -3680,11 +3687,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-07',
       subject:
         'docs: design rulings move into the repo; springs leave the trial (#177)',
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
     },
   ],
   'libs/ui/icons/src/lib/label/label.ts': [
