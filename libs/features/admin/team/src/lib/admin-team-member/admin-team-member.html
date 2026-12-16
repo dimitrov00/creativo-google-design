@@ -299,17 +299,14 @@
             <button
               uiSwitch
               uiTrailing
-              [uiOn]="store.poolOn()"
+              [uiOn]="page.pool.on"
               [attr.aria-label]="t('admin.team.member.poolRow')"
               data-testid="member-pool"
               (uiOnChange)="setPool($event)"
             ></button>
             } @else {
             <span uiTrailing class="team-page__value">
-              <span data-testid="member-pool"
-                >{{ t(store.poolOn() ? 'admin.team.member.poolOn' :
-                'admin.team.member.poolOff') }}</span
-              >
+              <span data-testid="member-pool">{{ page.pool.word }}</span>
             </span>
             }
           </ui-list-row>

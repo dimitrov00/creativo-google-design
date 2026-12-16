@@ -52,6 +52,11 @@ export type MemberPageInput = {
   readonly servicesCount: number;
   /** `TeamSystem.accessOf` — who may book the record; `null` once it has left. */
   readonly bookedBy: BarberLifecycle.LiveStatus | null;
+  /**
+   * The record takes «Който и да е» — its own answer, or the one just
+   * asked for until the record says it back (the store's `poolOn`).
+   */
+  readonly poolOn: boolean;
   /** The shops the record works at (`LocationScopeSystem.servesLocation`), in the catalogue's order. */
   readonly shops: readonly ShopLocation[];
   /** The record names no shop of its own (`LocationScopeSystem.homeOf` is `null`): it works at every one. */
@@ -432,6 +437,10 @@ export function memberPageVm(input: MemberPageInput): MemberPageVm {
               testId: `member-booked-by-${status}`,
             })),
           },
+    pool: {
+      on: input.poolOn,
+      word: input.poolOn ? memberWords.poolOn : memberWords.poolOff,
+    },
     manageable: input.mayManage,
     account: accountOf(input),
     levels: levelsOf(input),

@@ -252,6 +252,7 @@ export class AdminTeamMember implements OnInit {
       doneCount: this.store.doneCount(),
       servicesCount: this.store.servicesCount(),
       bookedBy: this.store.bookedBy(),
+      poolOn: this.store.poolOn(),
       shops: this.store.shops(),
       everyShop: this.store.everyShop(),
       multiShop: this.store.multiShop(),

@@ -320,11 +320,13 @@ lib-admin-rhythm {
     flex-direction: column;
     gap: var(--sys-space-loose);
     position: sticky;
-    /* Under the page's bar, which sticks above it: the bar's back chip
-       (the regular rung) and its block padding, then the page's step. */
+    /* Clear of the page's bar, which sticks above it: the bar's back chip
+       (the regular rung) and its block padding, then the 3rem the bar's
+       fade hangs below it once the large title is under the bar
+       (sheet-header.css, ON A PAGE) — so the pinned card is never washed
+       by the ramp. */
     inset-block-start: calc(
-      var(--control-size-regular) + 2 * var(--sys-space-compact) +
-        var(--sys-space-regular)
+      var(--control-size-regular) + 2 * var(--sys-space-compact) + 3rem
     );
     grid-column: 2;
     grid-row: 1 / span 12;

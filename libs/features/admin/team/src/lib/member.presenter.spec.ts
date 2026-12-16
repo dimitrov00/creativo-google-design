@@ -70,6 +70,7 @@ function inputOf(
     doneCount: StaffSetupSystem.doneCountOf(checklist),
     servicesCount: OfferingPriceSystem.performedCount(services, barber.id),
     bookedBy: TeamSystem.accessOf(barber),
+    poolOn: barber.barberJoinsAnyPool,
     shops: [],
     everyShop: true,
     multiShop: false,
@@ -479,6 +480,24 @@ describe('memberPageVm — a record at work', () => {
     ]);
     expect(vm.bookedBy?.word).toBe('Everyone');
     expect(vm.levels[0]?.label).toBe('Permissions of “Barber”');
+  });
+
+  it('words the «Който и да е» answer as the store hands it, in both languages', () => {
+    expect(memberPageVm(inputOf(IVAN_RECORD, facts)).pool).toEqual({
+      on: true,
+      word: 'Да',
+    });
+    expect(
+      memberPageVm(inputOf(IVAN_RECORD, facts, { poolOn: false })).pool,
+    ).toEqual({ on: false, word: 'Не' });
+    expect(
+      memberPageVm(inputOf(IVAN_RECORD, { ...facts, lang: 'en' })).pool,
+    ).toEqual({ on: true, word: 'Yes' });
+    expect(
+      memberPageVm(
+        inputOf(IVAN_RECORD, { ...facts, lang: 'en' }, { poolOn: false }),
+      ).pool,
+    ).toEqual({ on: false, word: 'No' });
   });
 });
 

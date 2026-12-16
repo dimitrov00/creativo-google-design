@@ -65,6 +65,16 @@ export type BookedByVm = {
   readonly options: readonly BookedByOptionVm[];
 };
 
+/**
+ * «Приема „Който и да е“»: the record's answer, and its word for whoever
+ * reads it as a value (≙ LabeledContent) rather than a switch.
+ */
+export type PoolVm = {
+  readonly on: boolean;
+  /** «Да» · «Не» */
+  readonly word: string;
+};
+
 /** What the delete question's answers are — the field `deleteAnswer`, the ONLY source of these strings. */
 export const DeleteAnswer = {
   Delete: 'DELETE',
@@ -127,6 +137,7 @@ export type MemberPageVm = {
   readonly profile: readonly MemberRowVm[];
   /** `null` once the record has left: nobody books a leaver. */
   readonly bookedBy: BookedByVm | null;
+  readonly pool: PoolVm;
   /** The record takes changes from the person looking. */
   readonly manageable: boolean;
   /** `null` for someone who does not manage the team: no account was read. */
