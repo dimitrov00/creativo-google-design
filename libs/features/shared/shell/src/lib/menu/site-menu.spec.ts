@@ -461,6 +461,28 @@ describe('SiteMenuComponent', () => {
     expect(row?.querySelector('ui-spacer')).not.toBeNull();
   });
 
+  it('draws every chip of the preferences row as the gray chip, said once for the row', async () => {
+    const fixture = await render({
+      open: true,
+      isAuthed: true,
+      closeButton: true,
+    });
+    const host: HTMLElement = fixture.nativeElement;
+    const chips = [
+      'landing-locale-toggle',
+      'landing-theme-toggle',
+      'menu-profile',
+      'menu-close',
+    ].map((id) => host.querySelector(`[data-testid="${id}"]`));
+    for (const chip of chips) {
+      expect(chip).not.toBeNull();
+      expect(chip!.getAttribute('data-button-style')).toBe('bordered');
+      // One ink across the row: never an orange chip beside gray ones.
+      expect(chip!.getAttribute('data-tint')).toBe('neutral');
+      expect(chip!.hasAttribute('uitint')).toBe(false);
+    }
+  });
+
   it('offers a LINEAR finish-your-profile row that resumes onboarding at the first open step', async () => {
     const fixture = await render({
       open: true,

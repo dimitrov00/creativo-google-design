@@ -679,6 +679,95 @@ describe('UiBarChart · a row measures its words where they are drawn', () => {
     const { chart } = render();
     expect(chart.querySelector('.ui-bar-chart__probe')).toBeNull();
   });
+
+  /** One horizontal row whose word fits whole at 5.8 px a glyph and not at the estimate's 7. */
+  function oneRow() {
+    const name = 'Оформяне на брада';
+    const rendered = render((host) => {
+      host.orientation.set('horizontal');
+      host.bars.set([
+        {
+          label: name,
+          detail: '52,67 € на час',
+          parts: [{ part: UiChartPart.Worked, value: 1 }],
+        },
+      ]);
+      host.valueText.set(['1234,00 € · 22 пъти']);
+    });
+    const word = () =>
+      rendered.chart
+        .querySelector('.ui-bar-chart__label')
+        ?.firstChild?.textContent?.trim();
+    return { ...rendered, name, word };
+  }
+
+  /** Stands in for the drawing's measurement: `pitch()` px a glyph. */
+  function measuring(pitch: () => number): () => void {
+    const proto = SVGElement.prototype as SVGElement & {
+      getComputedTextLength?: () => number;
+    };
+    proto.getComputedTextLength = function (this: SVGElement) {
+      return (this.textContent ?? '').length * pitch();
+    };
+    return () => delete proto.getComputedTextLength;
+  }
+
+  it('takes a 0 px line for "cannot measure", never for "fits", and keeps nothing', async () => {
+    // Under a `display: none` ancestor the drawing is on screen but laid
+    // out nowhere, and every line measures 0: kept, every word would then
+    // fit whole and run into its figure once the chart is shown.
+    let pitch = 0;
+    const restore = measuring(() => pitch);
+    try {
+      const { fixture, word, name } = oneRow();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(word()).toBe('Оформяне…');
+      // Shown, the next fit measures again: nothing 0 px long was kept.
+      pitch = 5.8;
+      fixture.componentInstance.valueText.set(['1234,00 € · 22 пъти']);
+      fixture.componentInstance.bars.set([
+        {
+          label: name,
+          detail: '52,67 € на час',
+          parts: [{ part: UiChartPart.Worked, value: 2 }],
+        },
+      ]);
+      fixture.detectChanges();
+      expect(word()).toBe(name);
+    } finally {
+      restore();
+    }
+  });
+
+  it('fits the words again in the face the page’s fonts finish loading', async () => {
+    // The first frame may draw the words in a fallback face; the loaded
+    // face is wider here (7.5 px a glyph), and the row is fitted again on it.
+    const fonts = new EventTarget() as EventTarget & {
+      ready: Promise<unknown>;
+    };
+    fonts.ready = new Promise(() => undefined);
+    Object.defineProperty(document, 'fonts', {
+      configurable: true,
+      value: fonts,
+    });
+    let pitch = 5.8;
+    const restore = measuring(() => pitch);
+    try {
+      const { fixture, word, name } = oneRow();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(word()).toBe(name);
+      pitch = 7.5;
+      fonts.dispatchEvent(new Event('loadingdone'));
+      fixture.detectChanges();
+      expect(word()).toMatch(/…$/);
+      expect(word()).not.toBe(name);
+    } finally {
+      restore();
+      delete (document as { fonts?: unknown }).fonts;
+    }
+  });
 });
 
 /*

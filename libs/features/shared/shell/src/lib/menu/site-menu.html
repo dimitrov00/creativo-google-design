@@ -41,8 +41,17 @@
                  on the trailing edge. `ui-spacer` end-pins the profile chip
                  — the house idiom for a trailing member (showcase-gallery,
                  onboarding's stepper bar); the toggle is inline-flex and
-                 never stretches, so the two ends stay put. -->
-          <ui-stack uiAxis="horizontal" uiAlignment="center" uiSpacing="none">
+                 never stretches, so the two ends stay put. Every chip on
+                 the row is the gray utility chip, said once for the row
+                 (≙ `.tint(.gray)` on its HStack): the prefs pair is neutral
+                 on its own, and the profile chip and the ✕ beside it take
+                 the same ink, never an orange chip beside gray ones. -->
+          <ui-stack
+            uiAxis="horizontal"
+            uiAlignment="center"
+            uiSpacing="none"
+            uiTint="neutral"
+          >
             <cr-locale-theme-toggle variant="toolbar" />
             <ui-spacer />
             @if (isAuthed()) {

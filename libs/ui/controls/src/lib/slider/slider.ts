@@ -49,8 +49,9 @@ export type UiSliderMark = UiMark & { readonly label: string };
  * colour is `--ui-slider-tint`, set on the caller's own class.
  *
  * The words are `ui-mark-scale`'s, the grammar the gauge draws with too:
- * the first starts where the range starts and the last ends where it ends
- * (they used to hang half a word past the track), and a word that would
+ * each word centres under its point, the end words under the thumb's centre
+ * at the range's ends, and stops only at the slider's own edge (the scale's
+ * inset is the thumb's half-width), never past it; a word that would
  * overprint its neighbour is dropped — the owner's `uiValueText` still
  * says every value.
  *

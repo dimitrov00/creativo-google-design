@@ -409,3 +409,43 @@ describe('UiMap · the bottom corners stand above what covers the map', () => {
     );
   });
 });
+
+/*
+ * ── THE ATTRIBUTION WEARS THE HOUSE'S INK ────────────────────────────
+ * MapLibre's sheet is unlayered and paints the compact attribution a white
+ * pill with a black (i) on a half-white puck. A layered rule never beats
+ * it, so the theming lives unlayered and out-specifies the vendor's
+ * compact rules; the (i) is a mask over the strip's ink, so it follows
+ * the theme. jsdom cascades nothing, so the sheet itself is the guard.
+ */
+describe('UiMap · the attribution wears the house’s ink', () => {
+  const sheet = readFileSync(resolve(__dirname, 'map.css'), 'utf8').replace(
+    /\/\*[\s\S]*?\*\//g,
+    '',
+  );
+  const layer = sheet.slice(
+    sheet.indexOf('@layer sys-components {'),
+    sheet.indexOf('\n}\n') + 2,
+  );
+  const unlayered = sheet.replace(layer, '').replace(/\s+/g, ' ');
+
+  it('themes the strip outside every layer, where it can beat MapLibre’s own', () => {
+    expect(layer).not.toContain('maplibregl-ctrl-attrib');
+    expect(unlayered).toContain(
+      '.ui-map .maplibregl-ctrl.maplibregl-ctrl-attrib { background-color: color-mix( in srgb, var(--sys-color-background) 70%, transparent ); color: var(--sys-color-secondary-label); }',
+    );
+  });
+
+  it('draws the (i) in the strip’s ink, never MapLibre’s black image on a white puck', () => {
+    expect(unlayered).toContain(
+      '.ui-map .maplibregl-ctrl.maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button { background-image: none; background-color: transparent; }',
+    );
+    const glyph = unlayered.slice(
+      unlayered.indexOf(
+        '.ui-map .maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button::before {',
+      ),
+    );
+    expect(glyph).toMatch(/^[^}]*background-color: currentColor;/);
+    expect(glyph).toMatch(/^[^}]*mask: url\("data:image\/svg\+xml/);
+  });
+});

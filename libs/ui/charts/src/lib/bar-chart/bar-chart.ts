@@ -319,7 +319,11 @@ export class UiBarChart {
    * really have, so a word is cut exactly where its figure needs the room
    * and not some 70 px early. `null` before the drawing is on screen and
    * where nothing is laid out (a server, a test): the row then fits on the
-   * estimate. One cache per face, as a load swaps the face under it.
+   * estimate. One cache per face, as a load swaps the face under it. A
+   * drawing on screen but not laid out (under a `display: none` ancestor)
+   * draws every line 0 px long: that is "cannot measure", never "fits", so
+   * the line takes the estimate and nothing is kept — the next fit (the
+   * drawing shown, its width changed) measures it again.
    */
   private readonly measure = computed<UiTextMeasure | null>(() => {
     this.fontsLoaded();
@@ -337,6 +341,7 @@ export class UiBarChart {
       if (width === undefined) {
         probe.textContent = text;
         width = probe.getComputedTextLength();
+        if (width === 0 && text !== '') return estimate(text);
         widths.set(text, width);
       }
       return width;

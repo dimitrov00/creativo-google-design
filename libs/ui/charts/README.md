@@ -40,8 +40,11 @@ each row's target is that whole pitch, so two targets meet with no dead strip.
 Vertical: the words along the baseline, each bar `(width ÷ n) − 2 px` wide,
 the plot 120 px tall. Horizontal: a row per bar — the word and the value text
 on the line above the bar, the bar 12 px thick across the width. A word
-longer than the room its figure leaves is ellipsized (`fitLabel`, an estimate of
-7 px a glyph); the accessible name keeps it whole. Marks: 4 px
+longer than the room its figure leaves is ellipsized (`fitLabel`, on the
+drawing's own measurement of the line in the face it is drawn in, measured
+again when the page's fonts finish loading; before the drawing is laid out,
+and where nothing is, an estimate of 7 px a glyph); the accessible name keeps
+it whole. Marks: 4 px
 rounded data ends (`clip-path: inset(… round …)` on the bar's marks), 2 px of
 surface between parts and between bars, a 1 px `--sys-color-separator` edge. A
 bar's length and its place in the stack glide on the registered properties

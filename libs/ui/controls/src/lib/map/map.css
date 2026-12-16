@@ -161,21 +161,6 @@
   .ui-map__pin[data-active] .ui-map__pin-tail {
     background: var(--sys-color-accent);
   }
-
-  /* MapLibre's own attribution strip — token-themed so it doesn't glare
-     white over the dark basemap (MapLibre injects this DOM; like the pins,
-     only global CSS can reach it). */
-  .maplibregl-ctrl-attrib {
-    background: color-mix(
-      in srgb,
-      var(--sys-color-background) 70%,
-      transparent
-    );
-  }
-  .maplibregl-ctrl-attrib,
-  .maplibregl-ctrl-attrib a {
-    color: var(--sys-color-secondary-label);
-  }
 }
 
 /* MapLibre-created glyphs (pin head, off-screen indicator arrow) are the
@@ -245,4 +230,44 @@
 .ui-map .maplibregl-ctrl-bottom-left,
 .ui-map .maplibregl-ctrl-bottom-right {
   bottom: var(--ui-map-bottom-inset, 0%);
+}
+
+/* ── MapLibre's attribution wears the house's ink ───────────────────────
+   Token-themed so the strip never glares white over the dark basemap
+   (MapLibre injects this DOM; like the pins, only global CSS reaches it).
+   UNLAYERED, and it has to be: MapLibre's sheet paints the compact
+   attribution a white pill with black words
+   (`.maplibregl-ctrl-attrib.maplibregl-compact`), and from inside
+   @layer sys-components no rule outranks it — the theming that sat there
+   never applied, which showed once the corners stood above the sheet.
+   The (i) is MapLibre's own artwork, a black image on a half-white puck:
+   here the same drawing is a mask over the strip's ink, so it follows the
+   theme. It rides a pseudo-element so the button keeps its own box for the
+   focus ring, and keeps its fill in forced colours (where it takes the
+   system's text colour the strip inherits, not the canvas a forced
+   background would paint). The `.maplibregl-ctrl` form out-specifies the
+   vendor's compact and compact-show rules regardless of import order. */
+.ui-map .maplibregl-ctrl.maplibregl-ctrl-attrib {
+  background-color: color-mix(
+    in srgb,
+    var(--sys-color-background) 70%,
+    transparent
+  );
+  color: var(--sys-color-secondary-label);
+}
+.ui-map .maplibregl-ctrl-attrib a {
+  color: inherit;
+}
+.ui-map .maplibregl-ctrl.maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button {
+  background-image: none;
+  background-color: transparent;
+}
+.ui-map .maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: currentColor;
+  forced-color-adjust: none;
+  mask: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill-rule='evenodd' viewBox='0 0 20 20'%3E%3Cpath d='M4 10a6 6 0 1 0 12 0 6 6 0 1 0-12 0m5-3a1 1 0 1 0 2 0 1 1 0 1 0-2 0m0 3a1 1 0 1 1 2 0v3a1 1 0 1 1-2 0'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
 }
