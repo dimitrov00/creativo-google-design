@@ -300,18 +300,3 @@
   white-space: nowrap;
   max-inline-size: 100%;
 }
-
-/* The foot of the ladder: what the save cannot take yet, as a quiet caption
-   above the dock's clearance rather than inside the dock. */
-.staff-visit__footnote {
-  margin: 0;
-  text-wrap: balance;
-}
-
-/* Destructive rows sit at the bottom of the scroll in their own group —
-   Apple's placement, one flick away rather than gated behind distance. The
-   red is the DS foreground modifier; there is no destructive row variant and
-   one must not be invented for a single row. */
-.staff-visit__destructive {
-  margin-block-start: var(--sys-space-comfortable);
-}
