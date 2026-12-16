@@ -144,6 +144,17 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
     {
       code: '<span uiPassBadge uiBadge [uiBackdrop]="onMedia() ? \'media\' : \'surface\'">Злато</span>',
     },
+    // A button, a chip and an avatar group give what they hold their size,
+    // which this model cannot know: a face inside keeps the size it wrote.
+    {
+      code: '<ui-list-row><button uiButton><ui-avatar uiControlSize="regular" uiName="Ана" /></button></ui-list-row>',
+    },
+    {
+      code: '<button uiChip><ui-avatar uiControlSize="small" uiName="Ана" />Ана</button>',
+    },
+    {
+      code: '<ui-list-row><ui-avatar-group><ui-avatar uiControlSize="regular" uiName="Ана" /></ui-avatar-group></ui-list-row>',
+    },
   ],
   invalid: [
     // A media slot gives what stands in it the media behind it.

@@ -2852,11 +2852,7 @@
           (mousedown)="$event.preventDefault()"
           (click)="serveFor(person.id)"
         >
-          <ui-avatar
-            uiControlSize="small"
-            [uiSrc]="person.avatarSrc"
-            [uiName]="person.label"
-          />
+          <ui-avatar [uiSrc]="person.avatarSrc" [uiName]="person.label" />
           <span class="staff-visit__person-chip-label">{{ person.label }}</span>
         </button>
         }

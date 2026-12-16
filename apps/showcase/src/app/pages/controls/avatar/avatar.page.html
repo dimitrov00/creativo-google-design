@@ -105,7 +105,7 @@
       </sc-figure>
       <sc-figure scCaption="Selected chip" scCode="on-primary · selected chip">
         <button uiChip [uiSelected]="true" type="button">
-          <ui-avatar uiName="Ada Lovelace" uiControlSize="small" />
+          <ui-avatar uiName="Ada Lovelace" />
           Ada Lovelace
         </button>
       </sc-figure>
@@ -143,7 +143,8 @@
       (<code>--ui-avatar-group-ring</code>, the surface unless a host over media
       says white), the first in front. <code>uiOverflow</code> draws the people
       not shown as a count. It is one <code>role="group"</code> with the host's
-      <code>aria-label</code> naming everyone, and the discs are decoration.
+      <code>aria-label</code> naming everyone, and the discs are decoration. The
+      group gives the faces inside its size: they write none.
     </ng-container>
     <sc-figures>
       @for (size of groupSizes; track size) {
@@ -159,17 +160,67 @@
           <ui-avatar
             [uiSrc]="imageSamples[0]?.src ?? null"
             uiName="Ada Lovelace"
-            [uiControlSize]="size"
           />
-          <ui-avatar uiName="Grace Hopper" [uiControlSize]="size" />
+          <ui-avatar uiName="Grace Hopper" />
           <ui-avatar
             [uiSrc]="imageSamples[2]?.src ?? null"
             uiName="Edsger Dijkstra"
-            [uiControlSize]="size"
           />
         </ui-avatar-group>
       </sc-figure>
       }
+    </sc-figures>
+  </sc-demo>
+
+  <sc-demo scTitle="Held by a control">
+    <ng-container scAbout>
+      A control gives the face it holds its size, as SwiftUI's
+      <code>.controlSize</code> reaches a button's label: a button its own size,
+      a chip one rung under its own, a group its own. The face writes none, and
+      a size written on it still wins. A control that holds the face INSET, its
+      fill a ring round the disc, sets <code>--ui-avatar-fit</code> on itself:
+      the disc's diameter at every control size, while the monogram keeps its
+      size's type.
+    </ng-container>
+    <sc-figures>
+      @for (size of groupSizes; track size) {
+      <sc-figure
+        [scCaption]="'Button, ' + size"
+        [scCode]="'uiButton uiControlSize=&quot;' + size + '&quot;'"
+      >
+        <button uiButton [uiControlSize]="size" aria-label="Мартин Илиев">
+          <ui-avatar uiName="Мартин Илиев" aria-hidden="true" />
+        </button>
+      </sc-figure>
+      }
+      <sc-figure scCaption="Chip, regular" scCode="uiChip · face small">
+        <button uiChip type="button">
+          <ui-avatar uiName="Анна Костова" aria-hidden="true" />
+          Анна Костова
+        </button>
+      </sc-figure>
+      <sc-figure
+        scCaption="Chip, large"
+        scCode='uiChip uiControlSize="large" · face regular'
+      >
+        <button uiChip uiControlSize="large" type="button">
+          <ui-avatar uiName="Анна Костова" aria-hidden="true" />
+          Анна Костова
+        </button>
+      </sc-figure>
+      <sc-figure scCaption="Inset face" scCode="--ui-avatar-fit on the control">
+        <button uiButton class="avatar__inset" type="button">
+          <ui-label>
+            <ui-avatar
+              uiLabelIcon
+              uiName="Мартин Илиев"
+              uiControlSize="small"
+              aria-hidden="true"
+            />
+            Мартин Илиев
+          </ui-label>
+        </button>
+      </sc-figure>
     </sc-figures>
   </sc-demo>
 

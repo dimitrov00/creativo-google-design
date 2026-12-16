@@ -902,6 +902,13 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         value: 'currentColor',
         doc: '',
       },
+      {
+        name: '--ui-avatar-fit',
+        cssVarAccess: 'SET',
+        value:
+          'var(--control-size-small) / var(--control-size-regular) / var(--control-size-large)',
+        doc: '',
+      },
     ],
     hostAttrs: [
       {
@@ -949,11 +956,11 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       {
         name: 'uiControlSize',
         apiKind: 'INPUT',
-        valueType: 'UiControlSize',
+        valueType: 'UiControlSize | undefined',
         values: '',
-        default: "'regular'",
+        default: 'undefined',
         required: false,
-        doc: "The discs' tier — the same word the avatars inside carry.",
+        doc: "The discs' tier. Unset, the size where it stands asks for, else `regular`; the faces inside take it.",
       },
       {
         name: 'uiOverflow',
@@ -988,8 +995,8 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     hostAttrs: [
       {
         name: 'data-control-size',
-        values: 'UiControlSize',
-        inputs: ['uiControlSize'],
+        values: '',
+        inputs: [],
         doc: '',
       },
     ],
@@ -4478,6 +4485,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       {
         name: 'data-tint',
         values: "'accent'",
+        inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-face',
+        values: '',
         inputs: [],
         doc: '',
       },
@@ -11118,6 +11131,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         name: '--ui-icon-large',
         cssVarAccess: 'READ',
         value: '1.5rem',
+        doc: '',
+      },
+      {
+        name: '--ui-icon-size',
+        cssVarAccess: 'SET',
+        value: '1em',
         doc: '',
       },
     ],

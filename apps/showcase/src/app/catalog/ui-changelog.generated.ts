@@ -1077,6 +1077,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
+        'feat(ui): a text field in a list row is plain, and the media slots give their content the media behind it',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'feat(ui): text editor and rich text pages; the multiline field grows (#228)',
     },
     {
@@ -1107,11 +1112,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-07-27',
       subject:
         'feat(ui): auth-flow DS pieces — phone field, date field, modal sheet, stepper, confetti',
-    },
-    {
-      date: '2026-07-23',
-      subject:
-        'feat(ui): SwiftUI 1:1 vocabulary + DS adoption across app pages and a spec-grade showcase',
     },
   ],
   'libs/ui/layout/src/lib/divider/divider.ts': [
@@ -1924,6 +1924,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
+        'feat(ui): a text field in a list row is plain, and the media slots give their content the media behind it',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'feat(ui): badges, avatars, progress and section headers take their context (#224)',
     },
     {
@@ -1996,6 +2001,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/patterns/src/lib/pass-card/pass-card.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): a text field in a list row is plain, and the media slots give their content the media behind it',
+    },
     {
       date: '2026-12-16',
       subject:
@@ -2269,6 +2279,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
+        'feat(ui): a text field in a list row is plain, and the media slots give their content the media behind it',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'feat(ui): badges, avatars, progress and section headers take their context (#224)',
     },
     {
@@ -2420,6 +2435,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/patterns/src/lib/coupon-card/coupon-card.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): a text field in a list row is plain, and the media slots give their content the media behind it',
+    },
     {
       date: '2026-12-16',
       subject:

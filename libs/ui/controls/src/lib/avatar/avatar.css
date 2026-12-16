@@ -26,20 +26,22 @@
     font-weight: 700;
   }
 
+  /* `--ui-avatar-fit` (inherited, set by the control that holds the face
+     inset) is the disc at the control sizes, in place of the size's own. */
   .ui-avatar[data-control-size='small'] {
-    --ui-avatar-disc: var(--control-size-small);
+    --ui-avatar-disc: var(--ui-avatar-fit, var(--control-size-small));
     inline-size: var(--ui-avatar-disc);
     block-size: var(--ui-avatar-disc);
     font: var(--sys-font-footnote);
   }
   .ui-avatar[data-control-size='regular'] {
-    --ui-avatar-disc: var(--control-size-regular);
+    --ui-avatar-disc: var(--ui-avatar-fit, var(--control-size-regular));
     inline-size: var(--ui-avatar-disc);
     block-size: var(--ui-avatar-disc);
     font: var(--sys-font-callout);
   }
   .ui-avatar[data-control-size='large'] {
-    --ui-avatar-disc: var(--control-size-large);
+    --ui-avatar-disc: var(--ui-avatar-fit, var(--control-size-large));
     inline-size: var(--ui-avatar-disc);
     block-size: var(--ui-avatar-disc);
     font: var(--sys-font-title3);

@@ -2,9 +2,15 @@ import {
   ChangeDetectionStrategy,
   Component,
   ViewEncapsulation,
+  computed,
   input,
 } from '@angular/core';
-import type { UiControlSize } from '@creativo/ui/environment';
+import {
+  injectUiEnvironment,
+  provideUiEnvironment,
+  uiEnvironment,
+  type UiControlSize,
+} from '@creativo/ui/environment';
 
 /**
  * THE AVATAR GROUP — several people as ONE mark (2026-09-17; owner:
@@ -16,6 +22,10 @@ import type { UiControlSize } from '@creativo/ui/environment';
  * consumer says. More people than fit are a count in the last disc's
  * place. The group is one thing to assistive tech — `role="group"` and the
  * consumer's `aria-label` naming everyone — so the discs are decoration.
+ *
+ * Its size is its own `uiControlSize`, then the size where it stands (a
+ * chip gives one rung under its own, a button its own), then `regular`;
+ * it gives that size to the faces inside, which write none.
  *
  * @uiPurpose Several people as one mark: overlapping avatars with a +N count
  *   when they do not all fit.
@@ -41,12 +51,25 @@ import type { UiControlSize } from '@creativo/ui/environment';
   host: {
     class: 'ui-avatar-group',
     role: 'group',
-    '[attr.data-control-size]': 'uiControlSize()',
+    '[attr.data-control-size]': 'size()',
   },
+  providers: [provideUiEnvironment(UiAvatarGroup)],
 })
 export class UiAvatarGroup {
-  /** The discs' tier — the same word the avatars inside carry. */
-  readonly uiControlSize = input<UiControlSize>('regular');
+  /** The discs' tier. Unset, the size where it stands asks for, else
+   *  `regular`; the faces inside take it. */
+  readonly uiControlSize = input<UiControlSize | undefined>(undefined);
   /** How many more people than the discs shown; `0` draws nothing. */
   readonly uiOverflow = input(0);
+
+  /** Where the group stands: the nearest container's environment. */
+  private readonly place = injectUiEnvironment();
+
+  /** The discs' tier it draws. */
+  protected readonly size = computed<UiControlSize>(
+    () => this.uiControlSize() ?? this.place().controlSize ?? 'regular',
+  );
+
+  /** What it gives the faces inside: its size. */
+  readonly environment = uiEnvironment(() => ({ controlSize: this.size() }));
 }

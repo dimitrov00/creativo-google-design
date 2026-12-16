@@ -165,10 +165,26 @@ export function contextualElementOf(element) {
   return null;
 }
 
+/**
+ * A control that gives what it holds its size and nothing else (a button
+ * its own, a chip one rung under its own, an avatar group its own): what it
+ * holds stands where the control stands. Which size depends on the
+ * control's own resolution, so here it is a size this model cannot know
+ * (`SET_AROUND`): a face inside keeps the size it wrote.
+ */
+export function givesSizeOnly(element) {
+  return (
+    isButton(element) ||
+    (element.name === 'button' && carries(element, 'uiChip')) ||
+    element.name === 'ui-avatar-group'
+  );
+}
+
 /** The values a container gives its content, one per value a binding can
  *  pick; null for an element that is no container. */
 export function containerValues(element) {
   const name = element.name;
+  if (givesSizeOnly(element)) return [{ controlSize: SET_AROUND }];
   if (name === 'ui-toolbar') {
     const placement = valueOf(element, 'uiPlacement');
     const background = valueOf(element, 'uiToolbarBackground');
@@ -372,12 +388,20 @@ export function walkTemplate(nodes, frame, visit) {
               placed,
               outerPlaced: frame.outerPlaced,
             }
-          : {
-              environments: applyAll(standing, container),
-              outer: standing,
-              placed: true,
-              outerPlaced: placed,
-            };
+          : givesSizeOnly(node)
+            ? {
+                // A size, not a place: what it holds stands where it does.
+                environments: applyAll(standing, container),
+                outer: frame.outer,
+                placed,
+                outerPlaced: frame.outerPlaced,
+              }
+            : {
+                environments: applyAll(standing, container),
+                outer: standing,
+                placed: true,
+                outerPlaced: placed,
+              };
       const descend = visit(node, { standing, above: standsIn, ...inner, placed });
       if (descend !== false) walkTemplate(node.children, inner, visit);
       continue;

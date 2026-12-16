@@ -15,6 +15,8 @@ import {
   injectUiEnvironment,
   injectUiLooks,
   injectUiWords,
+  provideUiEnvironment,
+  uiEnvironment,
   uiLookAt,
   type UiButtonStyle,
   type UiButtonTint,
@@ -165,11 +167,15 @@ export type UiButtonBorderShape = 'roundedRectangle' | 'capsule';
   imports: [UiBadge, UiLabel, UiProgressView],
   // A label inside with no glyph of its own takes the role's (`close` ✕,
   // `confirm` ✓): the caller writes the words, the role brings the glyph.
+  // And what it holds takes its size, as SwiftUI's `.controlSize` reaches
+  // a button's label: a face in it is the button's size, unless it says
+  // its own.
   providers: [
     {
       provide: UI_LABEL_STANDARD_ICON,
       useFactory: () => inject(UiButton).roleIcon,
     },
+    provideUiEnvironment(UiButton),
   ],
   styleUrl: './button.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -179,7 +185,7 @@ export type UiButtonBorderShape = 'roundedRectangle' | 'capsule';
   encapsulation: ViewEncapsulation.None,
   host: {
     class: 'ui-button',
-    '[attr.data-ui-context]': 'environment().context',
+    '[attr.data-ui-context]': 'place().context',
     '[attr.data-button-style]': 'look().buttonStyle',
     '[attr.data-role]': 'uiRole() ?? null',
     '[attr.data-tint]': "look().tint === 'neutral' ? 'neutral' : null",
@@ -247,7 +253,14 @@ export class UiButton {
   readonly uiBadgeCount = input<number | null>(null);
 
   /** Where the button stands: the nearest container's environment. */
-  protected readonly environment = injectUiEnvironment();
+  protected readonly place = injectUiEnvironment();
+
+  /** What it gives what it holds: its own size (≙ `.controlSize`, which
+   *  reaches a SwiftUI button's label), so a face in it is the button's
+   *  size unless the face says its own. */
+  readonly environment = uiEnvironment(() => ({
+    controlSize: this.look().controlSize,
+  }));
   private readonly looks = injectUiLooks();
 
   private readonly words = injectUiWords();
@@ -286,7 +299,7 @@ export class UiButton {
 
   /** The look the button draws (docs/designs/contextual-styling.md § 3.4). */
   protected readonly look = computed(() => {
-    const environment = this.environment();
+    const environment = this.place();
     return resolveButtonLook(
       {
         buttonStyle: this.uiButtonStyle(),

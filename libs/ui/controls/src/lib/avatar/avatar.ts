@@ -35,7 +35,15 @@ import {
  * (`tile`, 64; `extraLarge`, the 112 portrait) wins over all of them.
  * Over media (`uiBackdrop="media"`) it stamps `data-on-media`, and the
  * shared grammar rings it, and any ring inside it, in the on-media ink.
- * `data-ui-context` says where it stands.
+ * `data-ui-context` says where it stands. A button gives what it holds its
+ * own size, so a face in a button is the button's size unless it says its
+ * own.
+ *
+ * `--ui-avatar-fit` is an INHERITED knob for a control that holds a face
+ * INSET, its fill a ring round the disc (a scope trigger, a person chip):
+ * set on that control, it is the disc's diameter at the control sizes, in
+ * place of the size's own; the monogram keeps its size's type, and the
+ * glyph follows the disc. The display tiers ignore it.
  *
  * @uiPurpose One person as a round disc: their photo, or their initial while
  *   it loads or when there is none.

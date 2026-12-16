@@ -478,14 +478,16 @@
      An explicit uiScale inside a button also snaps to that ladder (it
      sets the glyph's own font-size in icon.css), so no glyph can render
      off-ladder inside a control — but it should be rare here since the
-     tier already picks the right step. Layered on purpose: consumer
+     tier already picks the right step. Said as `--ui-icon-size`, the
+     knob `ui-icon` documents and inherits, set on the button itself: the
+     button names no glyph from outside. Layered on purpose: consumer
      component styles are unlayered and can still override locally
      (e.g. the header locale/theme chips). */
-  .ui-button .ui-icon {
-    font-size: var(--ui-icon-medium);
+  .ui-button {
+    --ui-icon-size: var(--ui-icon-medium);
   }
-  .ui-button[data-control-size='large'] .ui-icon {
-    font-size: var(--ui-icon-large);
+  .ui-button[data-control-size='large'] {
+    --ui-icon-size: var(--ui-icon-large);
   }
 
   /* Selected (toggle isOn) — the open/pressed resting state for triggers

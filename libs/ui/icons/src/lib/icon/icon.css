@@ -23,6 +23,10 @@
        center rides the x-height, matching how SwiftUI seats SF Symbols
        beside text. */
     vertical-align: -0.125em;
+    /* The size a control that holds glyphs gives them (`--ui-icon-size`,
+       inherited: a button sets its tier's step on itself); with none set,
+       the surrounding font, as inherited. */
+    font-size: var(--ui-icon-size, 1em);
   }
 
   /* The glyph is an inline <svg> on the em box — `1em` square, filled with
@@ -33,9 +37,10 @@
        data-scale='small'  → var(--ui-icon-small)  1rem (16px)
        data-scale='medium' → var(--ui-icon-medium) 1.25rem (20px)
        data-scale='large'  → var(--ui-icon-large)  1.5rem (24px)
-     Inside a control the tier sets `font-size` on the HOST (button.css), which
-     the unscaled glyph inherits; an explicit step on the glyph itself still
-     wins, which is the documented "uiScale beats the tier" rule. */
+     Inside a control the tier sets `--ui-icon-size` on the control
+     (button.css), which the unscaled glyph's host reads; an explicit step on
+     the glyph itself still wins, which is the documented "uiScale beats the
+     tier" rule. */
   .ui-icon .ui-icon__glyph {
     display: block;
     inline-size: 1em;

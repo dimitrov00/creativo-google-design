@@ -51,7 +51,10 @@ export type UiIconScale = 'small' | 'medium' | 'large';
  * Sizing — two regimes, chosen by whether `uiScale` is set:
  *
  * 1. UNSCALED (default, no `data-scale`): the glyph is `1em`, inheriting the
- *    current font like an SF Symbol inline in text.
+ *    current font like an SF Symbol inline in text — or `--ui-icon-size`,
+ *    an INHERITED knob a control that holds glyphs sets on itself so every
+ *    unscaled glyph inside takes its tier (a button sets the medium step,
+ *    the large one at its large size).
  * 2. EXPLICIT `uiScale`: the glyph SNAPS to the fixed ladder (small 1rem ·
  *    medium 1.25rem · large 1.5rem — `--ui-icon-*` in icon.css).
  *

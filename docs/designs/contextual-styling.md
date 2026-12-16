@@ -1115,12 +1115,13 @@ As built in Phase 7, where it departs from § 5.8:
 
 ### 5.10 Images (`ui-avatar`, `ui-async-image`)
 
-| Context               | SwiftUI there                          | Creativo look                                                                                 | Tokens                   |
-| --------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------ |
-| `topBar`, `bottomBar` | An image in a toolbar sizes to the bar | `ui-avatar` `regular`, filling a bar button's box (the account face in `site-header.html:65`) | `--control-size-regular` |
-| `listRow` leading     | Leading image in a row                 | `regular`                                                                                     | `--control-size-regular` |
-| `menu`                | —                                      | **new**: `small`, the menu's leading column (`uiChoiceLeading`)                               | `--control-size-small`   |
-| `backdrop: media`     | —                                      | The ring in the on-media ink                                                                  | `--sys-color-on-media`   |
+| Context               | SwiftUI there                           | Creativo look                                                                                 | Tokens                   |
+| --------------------- | --------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------ |
+| `topBar`, `bottomBar` | An image in a toolbar sizes to the bar  | `ui-avatar` `regular`, filling a bar button's box (the account face in `site-header.html:65`) | `--control-size-regular` |
+| `listRow` leading     | Leading image in a row                  | `regular`                                                                                     | `--control-size-regular` |
+| `menu`                | —                                       | **new**: `small`, the menu's leading column (`uiChoiceLeading`)                               | `--control-size-small`   |
+| `backdrop: media`     | —                                       | The ring in the on-media ink                                                                  | `--sys-color-on-media`   |
+| Held by a control     | `.controlSize` reaches a button's label | The holder's size: a `uiButton`'s own, a `uiChip`'s one rung under its own, a group's own     | `--ui-avatar-fit`        |
 
 The avatar's display tiers, `tile` and `extraLarge`, stay explicit, on
 their own input `uiDisplaySize`, which wins over the context's size (§ 8,
