@@ -513,6 +513,13 @@ describe('lib-client-loyalty — Георги, every flag on, his next visit ope
     expect(all.querySelector('ui-icon')?.getAttribute('data-name')).toBe(
       'nav.disclosure',
     );
+    // A trailing accessory of the action, so it gives back the capsule's
+    // trailing padding.
+    expect(
+      all.querySelector(
+        ':scope > ui-icon[uitrailing][data-name="nav.disclosure"]',
+      ),
+    ).not.toBeNull();
     const list = must(section.querySelector('lib-activity-list'));
     expect(list.querySelectorAll('h4')).toHaveLength(groups.length);
     expect(list.querySelector('h3')).toBeNull();

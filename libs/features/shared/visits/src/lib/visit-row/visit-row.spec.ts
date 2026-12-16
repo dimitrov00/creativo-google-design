@@ -460,6 +460,24 @@ describe('VisitRow · the staff row’s face', () => {
     ).not.toBeNull();
   });
 
+  it('holds no column for a visit cut by several where its list draws no face: it draws none itself, as its list counts it', async () => {
+    // A list whose only faces are «several» draws no face anywhere
+    // (`drawsFaces`): its several rows and its unattributed rows end their
+    // facts on the same line, at the row's trailing inset.
+    const several: VisitRowVm = {
+      ...staffRow('appt-aug'),
+      trailing: {
+        avatarSrc: null,
+        name: STAFF_WORDS.severalBarbers(2),
+        several: true,
+      },
+    };
+    const { q } = await mount(several, VisitPerspective.Staff, null, false);
+    expect(q('.visit-row__face')).toBeNull();
+    expect(q('[uitrailing]')).toBeNull();
+    expect(q('.visit-row-words__end [data-fact="amount"]')).not.toBeNull();
+  });
+
   it('holds the column on every visit, so the facts of a list end on one line', () => {
     // jsdom lays nothing out, so the stylesheets are the contract; the
     // harness was measured at 390 and 330 in both themes (every fact ends

@@ -106,8 +106,11 @@ export class VisitRow {
    * Whether a staff visit holds the face's column when it draws no face:
    * held (the default), the facts of a list end on one vertical line. A
    * list in which no row draws a face says `false`, and its facts end at
-   * the row's trailing inset (≙ a List reserves no accessory space when
-   * none of its rows has one). A row with a face draws it either way.
+   * the row's trailing inset. A row that draws a face holds the column
+   * either way; one cut by several draws none, so it holds the column only
+   * when its list says so. An explicit house input with no SwiftUI
+   * equivalent: a List shares no accessory column across its rows, and
+   * this column is the house's alignment device for the amounts.
    */
   readonly reserveFace = input(true);
   /** The row was tapped: the host opens that visit. */
@@ -162,6 +165,15 @@ export class VisitRow {
   protected readonly face = computed<VisitTrailing>(() => this.vm().trailing);
 
   /**
+   * Whether the row draws a barber's face: a visit cut by several draws
+   * none on the staff's row. The same test as its list's (`drawsFaces`).
+   */
+  private readonly drawsFace = computed(() => {
+    const face = this.face();
+    return face !== null && !face.several;
+  });
+
+  /**
    * The face's column is reserved on every VISIT of a staff list, face or
    * not, so the facts end on one line down the list — unless the host says
    * no row of its list draws one (`reserveFace`). A waiting request states
@@ -171,7 +183,7 @@ export class VisitRow {
     () =>
       this.staff() &&
       this.vm().visitRowEntry === VisitRowEntry.Visit &&
-      (this.reserveFace() || this.face() !== null),
+      (this.reserveFace() || this.drawsFace()),
   );
 
   /**

@@ -6,8 +6,8 @@
    local ink (≙ every item of one bar resolves its symbol from the same
    control size). */
 
+/* The pair's row and gap are the template's stack; the host only keeps the
+   toggle inline, so it never stretches in the row that holds it. */
 :host {
   display: inline-flex;
-  align-items: center;
-  gap: var(--sys-space-tight);
 }

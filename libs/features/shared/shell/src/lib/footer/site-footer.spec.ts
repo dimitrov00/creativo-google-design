@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { EnvironmentProviders, Injectable } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
@@ -213,5 +215,88 @@ describe('SiteFooterComponent', () => {
     // The strip waits for photos of the shop's own work.
     expect(hrefs(host)).not.toContain('/#work');
     expect(host.querySelectorAll('.cr-footer__list')).toHaveLength(3);
+  });
+
+  it('inks the external ↗ as a mark through its own input, never a sheet’s opacity', async () => {
+    await configure();
+
+    const fixture = TestBed.createComponent(SiteFooterComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const host: HTMLElement = fixture.nativeElement;
+    const arrows = host.querySelectorAll(
+      'a.cr-footer__link > ui-icon[data-name="link.external"]',
+    );
+    // Instagram, at least: an external row in every footer.
+    expect(arrows.length).toBeGreaterThan(0);
+    for (const arrow of arrows) {
+      expect(arrow.getAttribute('data-foreground-style')).toBe('tertiary');
+      expect(arrow.classList.contains('cr-footer__external')).toBe(true);
+    }
+  });
+});
+
+/**
+ * The footer's stylesheet, read as a contract (jsdom lays nothing out):
+ * the ONE rule whose selector is exactly `selector`, comments stripped,
+ * as property → value.
+ */
+function footerRule(selector: string): ReadonlyMap<string, string> {
+  const css = readFileSync(resolve(__dirname, 'site-footer.css'), 'utf8');
+  const rules = [
+    ...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g),
+  ].filter(([, head]) => head?.replace(/\s+/g, ' ').trim() === selector);
+  expect(rules).toHaveLength(1);
+  return new Map(
+    (rules[0]?.[2] ?? '')
+      .split(';')
+      .map((part) => part.replace(/\s+/g, ' ').trim())
+      .filter((part) => part.includes(':'))
+      .map((part) => {
+        const colon = part.indexOf(':');
+        return [part.slice(0, colon).trim(), part.slice(colon + 1).trim()];
+      }),
+  );
+}
+
+describe('SiteFooterComponent stylesheet', () => {
+  it('stands every sitemap row on a 44 pitch, a flex row so a glyph-led link keeps the same text line', () => {
+    const row = footerRule('.cr-footer__list > li');
+    expect(row.get('display')).toBe('flex');
+    expect(row.get('align-items')).toBe('center');
+    expect(row.get('min-block-size')).toBe('var(--control-size-regular)');
+    // The rows touch: the pitch is the row, not a gap.
+    expect(footerRule('.cr-footer__list').has('gap')).toBe(false);
+  });
+
+  it('gives every link a 44 target round its words, never paint', () => {
+    const slop = footerRule('.cr-footer__link::before');
+    expect(slop.get('content')).toBe("''");
+    expect(slop.get('position')).toBe('absolute');
+    expect(slop.get('inset-block')).toBe(
+      'calc((100% - var(--control-size-regular)) / 2)',
+    );
+    expect(slop.get('inset-inline')).toBe(
+      'min(0px, calc((100% - var(--control-size-regular)) / 2))',
+    );
+    expect(footerRule('.cr-footer__link').get('position')).toBe('relative');
+  });
+
+  it('nudges the external ↗ up and out on hover and never turns it; its ink is not the sheet’s', () => {
+    const css = readFileSync(
+      resolve(__dirname, 'site-footer.css'),
+      'utf8',
+    ).replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(css).not.toMatch(/rotate/);
+    const arrow = footerRule('.cr-footer__external');
+    expect(arrow.has('opacity')).toBe(false);
+    expect(arrow.has('color')).toBe(false);
+    expect(
+      footerRule('.cr-footer__link:hover .cr-footer__external').get(
+        'transform',
+      ),
+    ).toBe('translate(1px, -1px)');
   });
 });

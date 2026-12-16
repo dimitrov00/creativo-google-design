@@ -12,7 +12,7 @@ import { ServiceCardComponent } from './service-card';
       uiServiceId="haircut"
       uiName="Класическо подстригване"
       uiMeta="45 мин · 30 лв."
-      uiCoverUrl="/work/modern-cut.jpg"
+      [uiCoverUrl]="coverUrl()"
       uiDetailsLabel="Детайли"
       uiBlockedLabel="Не се комбинира"
       [uiSelected]="selected()"
@@ -33,6 +33,7 @@ class HostComponent {
   readonly showDetails = signal(true);
   readonly caption = signal<'overlay' | 'below'>('overlay');
   readonly ratio = signal('1 / 1');
+  readonly coverUrl = signal<string | null>('/work/modern-cut.jpg');
   presses = 0;
   detailPresses = 0;
 }
@@ -222,6 +223,16 @@ describe('ServiceCardComponent', () => {
     expect(info?.getAttribute('data-button-style')).toBe('glass');
     expect(info?.hasAttribute('data-on-media')).toBe(true);
     expect(info?.hasAttribute('data-material')).toBe(false);
+  });
+
+  it('draws the info pill as themed glass, not on-media, over a service with no photo', () => {
+    // The fallback is a light themed fill: the white on-media film would
+    // vanish on it.
+    fixture.componentInstance.coverUrl.set(null);
+    fixture.detectChanges();
+    const info = host.querySelector('.cr-service-card__info');
+    expect(info?.getAttribute('data-button-style')).toBe('glass');
+    expect(info?.hasAttribute('data-on-media')).toBe(false);
   });
 
   it('gives the cover fallback its glyph in secondary ink, sized by the knob on the card’s own element', () => {

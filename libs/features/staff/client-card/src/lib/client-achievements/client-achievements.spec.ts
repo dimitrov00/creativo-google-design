@@ -242,6 +242,13 @@ describe('ClientAchievementsPage — the head and the records (AA–AE)', () => 
     expect(action?.querySelector('ui-icon')?.getAttribute('data-name')).toBe(
       'nav.disclosure',
     );
+    // A trailing accessory of the action, so it gives back the capsule's
+    // trailing padding.
+    expect(
+      action?.querySelector(
+        ':scope > ui-icon[uitrailing][data-name="nav.disclosure"]',
+      ),
+    ).not.toBeNull();
     const grid = module?.querySelector<HTMLElement>('ui-grid');
     expect(grid?.getAttribute('role')).toBe('list');
     expect(grid?.getAttribute('aria-labelledby')).toBe(h3?.id);

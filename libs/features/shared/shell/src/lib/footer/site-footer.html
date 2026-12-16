@@ -62,8 +62,14 @@
                 <ui-icon uiName="social.instagram" />
                 } {{ t(link.labelKey) }} @if ( link.footerLinkTarget ===
                 FooterLinkTarget.External ) {
-                <!-- Sized by font inheritance — rides the link's em box. -->
-                <ui-icon uiName="link.external" class="cr-footer__external" />
+                <!-- Sized by font inheritance — rides the link's em box. A
+                     mark, so it says its own tertiary ink
+                     (≙ `.foregroundStyle(.tertiary)` on that Image). -->
+                <ui-icon
+                  uiName="link.external"
+                  uiForegroundStyle="tertiary"
+                  class="cr-footer__external"
+                />
                 }
               </a>
               }

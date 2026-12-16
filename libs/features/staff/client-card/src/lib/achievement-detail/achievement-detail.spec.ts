@@ -356,6 +356,13 @@ describe('AchievementDetailPage — the visits that counted (DI) and the neighbo
     expect(all?.getAttribute('data-control-size')).toBe('small');
     expect(all?.getAttribute('data-button-style')).toBe('plain');
     expect(text(all)).toBe('Всички');
+    // The disclosure is a trailing accessory of the action, so it gives
+    // back the capsule's trailing padding.
+    expect(
+      all?.querySelector(
+        ':scope > ui-icon[uitrailing][data-name="nav.disclosure"]',
+      ),
+    ).not.toBeNull();
     expect(all?.getAttribute('aria-describedby')).toBe(heading?.id);
     all?.click();
     expect(categories).toHaveLength(1);

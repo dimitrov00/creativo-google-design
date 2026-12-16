@@ -456,7 +456,13 @@ describe('lib-client-card — Георги, every flag on, his next visit open',
     expect(text(all)).toBe('24');
     expect(all.getAttribute('aria-label')).toBe('Всички посещения, 24');
     expect(all.hasAttribute('uisectionaction')).toBe(true);
-    expect(all.querySelector('ui-icon')).not.toBeNull();
+    // The disclosure is a trailing accessory of the action, so it gives
+    // back the capsule's trailing padding.
+    expect(
+      all.querySelector(
+        ':scope > ui-icon[uitrailing][data-name="nav.disclosure"]',
+      ),
+    ).not.toBeNull();
     await click('client-visits-all');
     expect(emitted.history).toBe(1);
 
@@ -489,6 +495,11 @@ describe('lib-client-card — Георги, every flag on, his next visit open',
     const all = must(byId('client-loyalty-all'));
     expect(text(all)).toBe('Всички');
     expect(all.getAttribute('aria-label')).toBe('Лоялност: всички подробности');
+    expect(
+      all.querySelector(
+        ':scope > ui-icon[uitrailing][data-name="nav.disclosure"]',
+      ),
+    ).not.toBeNull();
 
     const loyalty = overview().loyalty;
     if (loyalty?.loadState !== LoadState.Ready)
@@ -537,6 +548,11 @@ describe('lib-client-card — Георги, every flag on, his next visit open',
     expect(allButton.getAttribute('aria-label')).toBe(
       `Всички постижения, ${medals.data.levelCount} нива`,
     );
+    expect(
+      allButton.querySelector(
+        ':scope > ui-icon[uitrailing][data-name="nav.disclosure"]',
+      ),
+    ).not.toBeNull();
     await click('client-achievements-all');
     expect(emitted.achievements).toBe(1);
 

@@ -101,9 +101,9 @@
 
 /* Trailing ↗ on external links (`link.external` draws the outward arrow
    itself) — the single signature embellishment: a nudge up and out on row
-   hover. */
+   hover. Its quiet ink is the template's (`uiForegroundStyle="tertiary"`),
+   never a sheet's. */
 .cr-footer__external {
-  opacity: 0.5;
   transition: transform var(--sys-motion-duration-regular)
     var(--sys-motion-ease-standard);
 }

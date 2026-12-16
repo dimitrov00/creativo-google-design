@@ -282,6 +282,25 @@ describe('VisitList · the staff history (plain, by year)', () => {
     expect(bare.host.querySelector('.visit-row__face')).toBeNull();
   });
 
+  it('holds no face’s column when its only faces are «several», which draw none: those rows and the unattributed ones end their facts on one line', async () => {
+    const severalOnly = staffSections.map((section, s) => ({
+      ...section,
+      rows: section.rows.map((row, r) => ({
+        ...row,
+        trailing:
+          s === 0 && r === 0
+            ? { avatarSrc: null, name: 'Двама бръснари', several: true }
+            : null,
+      })),
+    }));
+    expect(
+      severalOnly.flatMap((section) => section.rows).length,
+    ).toBeGreaterThan(1);
+    const { host } = await mount((h) => h.sections.set(severalOnly));
+    expect(host.querySelectorAll('lib-visit-row').length).toBeGreaterThan(1);
+    expect(host.querySelector('.visit-row__face')).toBeNull();
+  });
+
   it('opens nothing from a staff row', async () => {
     const { fixture, host } = await mount((h) => h.sections.set(staffSections));
     expect(host.querySelector('lib-visit-row button')).toBeNull();

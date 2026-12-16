@@ -78,7 +78,6 @@ export function hollowStatus(
  * It lives with the shared visits list (client-card redesign §5.3.6): the
  * staff schedule's block and card, and a client's history rows on the
  * staff card and in «Моите часове», all draw a visit with this one head.
-
  */
 @Component({
   selector: 'lib-staff-event-head',

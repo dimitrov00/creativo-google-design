@@ -97,14 +97,16 @@
 <!-- A SIBLING of the select button, never nested (invalid HTML). Stays
        live even when the card itself is capped, so details remain
        reachable. -->
-<!-- Glass over the photo (≙ `.buttonStyle(.glass)` written on this one
-     view): it stands on the cover, not in it, so it says what is behind
-     it rather than inheriting the media card's backdrop. -->
+<!-- Glass (≙ `.buttonStyle(.glass)` written on this one view): it stands
+     on the cover, not in it, so it says what is behind it rather than
+     inheriting the media card's backdrop. Over a photo that is media (the
+     white film); over the no-photo fallback, a themed fill, it says
+     nothing and takes the themed glass, so it stays legible. -->
 <button
   type="button"
   uiButton
   uiButtonStyle="glass"
-  uiBackdrop="media"
+  [uiBackdrop]="uiCoverUrl() ? 'media' : undefined"
   uiControlSize="small"
   class="cr-service-card__info"
   [attr.data-testid]="'service-card-info-' + uiServiceId()"
