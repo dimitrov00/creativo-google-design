@@ -544,6 +544,32 @@ describe('VisitRow · the staff row’s words, laid out', () => {
     ).toBe('contents');
   });
 
+  it('sets an amount on the time’s baseline, and leaves a capsule or a status centred', () => {
+    // ≙ HStack(alignment: .firstTextBaseline): the 13 mono time and the 15
+    // callout amount, centred as boxes, left the amount's digits 1.45pt
+    // below the time's (measured on the takings card at 330 and 390).
+    const AMOUNT_RUN =
+      ".visit-row-words:has(> .visit-row-words__end > [data-fact='amount']) .staff-event-head__title + .staff-event-head__line";
+    expect(
+      cssRule(
+        css(),
+        `${AMOUNT_RUN}, .visit-row-words > .visit-row-words__end:has(> [data-fact='amount'])`,
+      ).get('align-self'),
+    ).toBe('first baseline');
+    // Each box takes its baseline from its words, never from the line's
+    // leading glyph or the marks before the figure.
+    expect(
+      cssRule(
+        css(),
+        `${AMOUNT_RUN} > .staff-event-head__text, .visit-row-words__end > [data-fact='amount']`,
+      ).get('align-self'),
+    ).toBe('first baseline');
+    // The run itself still centres: a capsule has no baseline to share.
+    expect(cssRule(css(), '.visit-row-words').get('align-items')).toBe(
+      'center',
+    );
+  });
+
   it('gives the title the whole column and the fact the trailing edge of the line under it', () => {
     const title = cssRule(css(), '.visit-row-words .staff-event-head__title');
     expect([title.get('order'), title.get('flex')]).toEqual(['1', '0 0 100%']);

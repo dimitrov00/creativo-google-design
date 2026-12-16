@@ -63,12 +63,11 @@
     </ui-stack>
   </sc-demo>
 
-  <sc-demo scTitle="The ends hug the track">
+  <sc-demo scTitle="Words stay on the track">
     <ng-container scAbout>
-      A word at ratio <i>r</i> steps back <i>r</i> of its own width: the first
-      starts where the range starts, the last ends where it ends, a middle one
-      centres on its point. Nothing hangs past the track, and nothing is
-      measured in script.
+      Each word centres under its point, as a tick label stands under its tick.
+      A word at an end stops at the scale's edge only where centring would hang
+      it past the track. Nothing is measured in script.
     </ng-container>
     <ui-stack
       uiSpacing="tight"

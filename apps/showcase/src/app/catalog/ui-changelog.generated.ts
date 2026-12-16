@@ -617,6 +617,16 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
+        "fix(ui): only a trimmed glyph lifts the svg cap; the menu row and the map attribution take the house's ink",
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'fix(ui): a trimmed accessory keeps its full glyph; words fit where they are drawn',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'refactor(ui): controls style only their own parts; knobs and inputs replace the outside rules',
     },
     {
@@ -642,15 +652,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-10-27',
       subject:
         'fix(deps): pnpm audit --audit-level=high green — Nx 23.1.3, Angular 22.2.3, maplibre-gl 6, scoped overrides',
-    },
-    {
-      date: '2026-10-24',
-      subject: 'refactor: pass B — dead code, old-style leftovers, stale docs',
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
     },
   ],
   'libs/ui/controls/src/lib/media-card/media-card.ts': [
@@ -943,6 +944,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/controls/src/lib/slider/slider.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        "fix(ui): only a trimmed glyph lifts the svg cap; the menu row and the map attribution take the house's ink",
+    },
     {
       date: '2026-12-16',
       subject:
@@ -1313,6 +1319,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/layout/src/lib/grid/grid.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'fix(ui): a trimmed accessory keeps its full glyph; words fit where they are drawn',
+    },
     {
       date: '2026-11-26',
       subject:
@@ -1987,6 +1998,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/mark-scale/mark-scale.ts': [
     {
+      date: '2026-12-16',
+      subject:
+        'fix(ui): a trimmed accessory keeps its full glyph; words fit where they are drawn',
+    },
+    {
       date: '2026-12-01',
       subject:
         "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
@@ -2420,6 +2436,10 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   'libs/ui/patterns/src/lib/section-header/section-header.ts': [
     {
       date: '2026-12-16',
+      subject: 'docs(ui): the section header documents its inset knob',
+    },
+    {
+      date: '2026-12-16',
       subject:
         "fix(ui): each element sizes its own glyph, and a row's accessory gives back the row's padding",
     },
@@ -2450,11 +2470,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-15',
       subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-15',
-      subject:
-        'feat(ui): an environment that containers provide and elements read (#219)',
     },
   ],
   'libs/ui/patterns/src/lib/sheet-action-bar/sheet-action-bar.ts': [
@@ -3440,6 +3455,16 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
+        "fix(ui): only a trimmed glyph lifts the svg cap; the menu row and the map attribution take the house's ink",
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'fix(ui): a trimmed accessory keeps its full glyph; words fit where they are drawn',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'refactor(ui): foundations draw only themselves; charts move in reduced motion; a toolbar principal and a line limit',
     },
     {
@@ -3466,15 +3491,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-10',
       subject:
         'feat(analytics): Apple Health columns, Screen Time rows, carded modules',
-    },
-    {
-      date: '2026-11-09',
-      subject:
-        'feat(analytics): takings stacked by service; the rows behind the figure under the chart',
-    },
-    {
-      date: '2026-11-09',
-      subject: 'feat(charts): bars and rings read by touch, like the line',
     },
   ],
   'libs/ui/charts/src/lib/heatmap/heatmap.ts': [
@@ -3652,6 +3668,16 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
+        "fix(ui): only a trimmed glyph lifts the svg cap; the menu row and the map attribution take the house's ink",
+    },
+    {
+      date: '2026-12-16',
+      subject:
+        'fix(ui): a trimmed accessory keeps its full glyph; words fit where they are drawn',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         "docs(ui): the badge lift, the glyph-size knob, a row's give-back and the popover backdrop say what the code does",
     },
     {
@@ -3678,15 +3704,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-16',
       subject:
         'feat(ui): a label shows its icon, its title or both by where it stands (#223)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): a button takes its look from where it stands (#221)',
-    },
-    {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
     },
   ],
   'libs/ui/icons/src/lib/label/label.ts': [

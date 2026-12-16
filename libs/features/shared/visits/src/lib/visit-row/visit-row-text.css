@@ -108,6 +108,30 @@
   );
 }
 
+/* AN AMOUNT SHARES THE TIME'S BASELINE (≙ an HStack aligned on
+   .firstTextBaseline). The time is the 13 mono and the amount the 15
+   callout, so centring the two boxes on one line still left the amount's
+   digits 1.5 pt below the time's. Where the fact is an amount, the fact
+   line and the end meet on their first baselines instead; each takes its
+   baseline from its words, never from the time's leading glyph or the
+   marks before the figure. Neither box is taller than the 22 floor, so the
+   line keeps its height. A capsule or a status keeps the centre: a shape
+   has no baseline to share. */
+.visit-row-words:has(> .visit-row-words__end > [data-fact='amount'])
+  .staff-event-head__title
+  + .staff-event-head__line,
+.visit-row-words > .visit-row-words__end:has(> [data-fact='amount']) {
+  align-self: first baseline;
+}
+
+.visit-row-words:has(> .visit-row-words__end > [data-fact='amount'])
+  .staff-event-head__title
+  + .staff-event-head__line
+  > .staff-event-head__text,
+.visit-row-words__end > [data-fact='amount'] {
+  align-self: first baseline;
+}
+
 /* A STATUS-LED ROW (review r5): a cancelled visit's first line is its
    status word, whole — «Отказан от салона», the one fact the row is
    about, and from the floor it was the lead the ellipsis took («Отказан

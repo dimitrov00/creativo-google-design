@@ -123,31 +123,32 @@ describe('the completion checklist', () => {
 
 /**
  * The staff schedule's view glyphs (≙ open line art beside the toolbar's
- * search and filter): FILL 1 draws Material's day and week as solid slabs
+ * search and filter): FILL 1 draws Material's day, three days and week as solid slabs
  * and bars, the heaviest marks in the bar, as if selected — so they are
  * drawn by hand at the house stroke, never filled.
  */
 describe('the schedule’s view glyphs', () => {
-  it.each(['calendar.viewDay', 'calendar.viewWeek'] as const)(
-    '%s is open line art at the house stroke',
-    (key) => {
-      expect(key in UI_ICON_REGISTRY).toBe(false);
-      const art = UI_ICON_VECTORS[key];
-      expect(art.viewBox).toBe('0 0 24 24');
-      for (const path of art.paths) {
-        expect(path).toMatchObject({
-          fill: 'none',
-          stroke: 'currentColor',
-          strokeWidth: 2,
-        });
-      }
-    },
-  );
+  it.each([
+    'calendar.viewDay',
+    'calendar.viewThreeDay',
+    'calendar.viewWeek',
+  ] as const)('%s is open line art at the house stroke', (key) => {
+    expect(key in UI_ICON_REGISTRY).toBe(false);
+    const art = UI_ICON_VECTORS[key];
+    expect(art.viewBox).toBe('0 0 24 24');
+    for (const path of art.paths) {
+      expect(path).toMatchObject({
+        fill: 'none',
+        stroke: 'currentColor',
+        strokeWidth: 2,
+      });
+    }
+  });
 
   it('keeps the four views apart: no two draw the same', () => {
     const drawn = [
       UI_ICON_REGISTRY['calendar.viewAgenda'],
-      UI_ICON_REGISTRY['calendar.viewThreeDay'],
+      JSON.stringify(UI_ICON_VECTORS['calendar.viewThreeDay']),
       JSON.stringify(UI_ICON_VECTORS['calendar.viewDay']),
       JSON.stringify(UI_ICON_VECTORS['calendar.viewWeek']),
     ];

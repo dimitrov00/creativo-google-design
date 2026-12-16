@@ -461,14 +461,10 @@ export const UI_ICON_REGISTRY = {
    *  slabs, the heaviest thing in the bar, as if it were selected (the
    *  `stairs` → `signpost` precedent below). */
   'calendar.viewAgenda': 'format_list_bulleted',
-  /* One day (`calendar.viewDay`) and a Monday-first week
-     (`calendar.viewWeek`) are drawn by hand, open line art for the same
-     reason (UI_ICON_VECTORS below). */
-  /** Three days side by side. FILL 1's `view_column` is three solid bars;
-   *  its line art waits on the showcase's page table taking `view_column`
-   *  for the segmented-control page's mark, which draws it from this table
-   *  today (`docs.page.segmentedControl`). */
-  'calendar.viewThreeDay': 'view_column',
+  /* One day (`calendar.viewDay`), three days side by side
+     (`calendar.viewThreeDay`) and a Monday-first week (`calendar.viewWeek`)
+     are drawn by hand, open line art for the same reason (UI_ICON_VECTORS
+     below). */
   /** Which facts each agenda card carries — several dials, the sliders
    *  (distinct from `action.filter`'s funnel, which narrows WHAT is drawn). */
   'calendar.cardFields': 'tune',
@@ -964,6 +960,21 @@ export const UI_ICON_VECTORS = {
     paths: [
       {
         d: 'M5 6h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM8 7v10M12 7v10M16 7v10',
+        fill: 'none',
+        stroke: 'currentColor',
+        strokeWidth: 2,
+      },
+    ],
+  },
+  /** The staff schedule's three days side by side: the week's frame cut
+   *  in three columns, open line art at the house stroke, where FILL 1's
+   *  `view_column` is three solid bars (as `calendar.viewDay`). */
+  'calendar.viewThreeDay': {
+    iconAsset: UiIconAsset.Vector,
+    viewBox: '0 0 24 24',
+    paths: [
+      {
+        d: 'M5 6h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM9.333 7v10M14.667 7v10',
         fill: 'none',
         stroke: 'currentColor',
         strokeWidth: 2,

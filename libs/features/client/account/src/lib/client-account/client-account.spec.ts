@@ -923,6 +923,16 @@ describe('ClientAccount', () => {
     expect(
       Array.from(rows).map((row) => row.getAttribute('data-done')),
     ).toEqual(expect.arrayContaining(['true', 'false']));
+    // ≙ Reminders: a settled item is the filled check disc of its pending
+    // ring, not a bare check beside an empty circle.
+    for (const row of Array.from(rows)) {
+      const glyph = row.querySelector('ui-icon[uiLeading]');
+      expect(glyph?.getAttribute('data-name')).toBe(
+        row.getAttribute('data-done') === 'true'
+          ? 'checklist.complete'
+          : 'checklist.pending',
+      );
+    }
   });
 
   it('heads the page twice, one per width: the account’s title wide, the Home tab’s large title on a phone (ruling I65)', async () => {
