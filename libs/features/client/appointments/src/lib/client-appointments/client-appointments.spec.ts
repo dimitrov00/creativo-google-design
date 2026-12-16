@@ -1073,12 +1073,20 @@ describe('ClientAppointments', () => {
     const host = await render(fixture);
     await openFirstVisit(fixture, host);
 
-    expect(
-      host.querySelector('[data-testid="appointment-cancel-trigger"]'),
-    ).not.toBeNull();
-    expect(
-      host.querySelector('[data-testid="appointment-cancel-deadline"]'),
-    ).not.toBeNull();
+    // A destructive ROW in a group of its own (≙ Calendar's «Delete Event»,
+    // O12), never a pill; the free window is that section's footer.
+    const trigger = host.querySelector(
+      '[data-testid="appointment-cancel-trigger"]',
+    );
+    expect(trigger?.classList).toContain('ui-list-row');
+    expect(trigger?.classList).not.toContain('ui-button');
+    expect(trigger?.getAttribute('data-role')).toBe('destructive');
+    expect(trigger?.parentElement?.children.length).toBe(1);
+    const deadline = host.querySelector(
+      '[data-testid="appointment-cancel-deadline"]',
+    );
+    expect(deadline?.classList).toContain('ui-list-group__footer');
+    expect(deadline?.previousElementSibling).toBe(trigger?.parentElement);
   });
 
   describe('the sheet’s verbs: the DS quick actions, one column per verb the visit has', () => {
