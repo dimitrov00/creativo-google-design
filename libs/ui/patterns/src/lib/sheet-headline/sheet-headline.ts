@@ -148,6 +148,14 @@ interface HeadlineRing {
  *   the box, so nothing moves when a flag flips. `uiMediaTone="warning"`
  *   wins over it: a FULL ring in the warning tone. A projected `ui-medal`
  *   wears its own ring: leave the value `null`.
+ *   LOADED ONLY FOR A HERO THAT RINGS (2026-12-16): the gauge (and the mark
+ *   scale it carries) is a deferred block (`@defer (on immediate)`), fetched
+ *   the first time a hero draws a ring and never for a standard head or a
+ *   ringless face, so a page with no ring ships none of it. Nothing jumps
+ *   when it arrives: the ring box is held whether a ring is drawn or not,
+ *   and the ring paints into it under the face, where it always stood (SwiftUI
+ *   has no bundle to split; ≙ a view a `Gauge` appears in once its data is
+ *   there, its frame fixed beforehand).
  * - THE PLATE (`[uiHeadlinePlate]`) stands on the ring box's bottom edge.
  * - THE RISE (`--ui-sheet-headline-rise`, the consumer's) lifts the head
  *   into the bar's row, between ‹ and ✕. The glance sets
@@ -207,18 +215,20 @@ interface HeadlineRing {
           <span class="ui-sheet-headline__motif" data-disc="minor"></span>
         }
         @if (ring(); as ring) {
-          <ui-gauge
-            class="ui-sheet-headline__ring"
-            aria-hidden="true"
-            uiGaugeStyle="circularCapacity"
-            uiControlSize="extraLarge"
-            [uiValue]="ring.value"
-            [uiMin]="0"
-            [uiMax]="1"
-            uiLabel=""
-            uiValueText=""
-            [attr.data-tone]="ring.tone"
-          />
+          @defer (on immediate) {
+            <ui-gauge
+              class="ui-sheet-headline__ring"
+              aria-hidden="true"
+              uiGaugeStyle="circularCapacity"
+              uiControlSize="extraLarge"
+              [uiValue]="ring.value"
+              [uiMin]="0"
+              [uiMax]="1"
+              uiLabel=""
+              uiValueText=""
+              [attr.data-tone]="ring.tone"
+            />
+          }
         }
         <ng-content select="[uiHeadlineMedia]" />
         <ng-content select="[uiHeadlinePlate]" />
