@@ -192,6 +192,12 @@ describe('MarketingCourses', () => {
         '[data-testid="courses-empty"] ui-empty-state a[uiactions][href*="instagram"]',
       ),
     ).not.toBeNull();
+    // Its description under the headline is secondary ink, as careers' is.
+    expect(
+      host
+        .querySelector('[data-testid="courses-empty"] ui-empty-state p[uitext]')
+        ?.getAttribute('data-foreground-style'),
+    ).toBe('secondary');
   });
 
   it('switches to the Upcoming tab and lists upcoming courses', async () => {
