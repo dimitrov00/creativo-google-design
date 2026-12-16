@@ -19,7 +19,11 @@ import { UiButton } from '@creativo/ui/button';
 import { UiAmbientVideo } from '@creativo/ui/controls';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
-import { UiOverlayDirective, UiRevealDirective } from '@creativo/ui/modifiers';
+import {
+  UiFrameDirective,
+  UiOverlayDirective,
+  UiRevealDirective,
+} from '@creativo/ui/modifiers';
 import { UiSectionHeader } from '@creativo/ui/patterns';
 import { UiBackdropDirective } from '@creativo/ui/environment';
 
@@ -39,6 +43,7 @@ import { UiBackdropDirective } from '@creativo/ui/environment';
     TranslocoDirective,
     UiAmbientVideo,
     UiButton,
+    UiFrameDirective,
     UiIcon,
     UiOverlayDirective,
     UiRevealDirective,

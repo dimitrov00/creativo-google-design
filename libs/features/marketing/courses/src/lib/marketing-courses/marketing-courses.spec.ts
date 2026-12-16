@@ -185,6 +185,13 @@ describe('MarketingCourses', () => {
     const host: HTMLElement = fixture.nativeElement;
     expect(host.querySelector('[data-testid="courses-empty"]')).not.toBeNull();
     expect(host.querySelector('[data-testid="courses-list"]')).toBeNull();
+    // The design system's empty state (≙ ContentUnavailableView): its
+    // Instagram action stands apart from the copy as its `uiActions`.
+    expect(
+      host.querySelector(
+        '[data-testid="courses-empty"] ui-empty-state a[uiactions][href*="instagram"]',
+      ),
+    ).not.toBeNull();
   });
 
   it('switches to the Upcoming tab and lists upcoming courses', async () => {
@@ -224,6 +231,11 @@ describe('MarketingCourses', () => {
     const host: HTMLElement = fixture.nativeElement;
     const list = host.querySelector('[data-testid="courses-list"]');
     expect(list?.querySelectorAll('button[uilistrow]').length).toBe(1);
+    // The row's two lines wrap (≙ a List row's VStack), a stacked label: a
+    // long description is never clipped mid-word.
+    const row = list?.querySelector('button[uilistrow]');
+    expect(row?.hasAttribute('data-label-wraps')).toBe(true);
+    expect(row?.getAttribute('data-alignment')).toBe('leading');
     // One read, open and upcoming courses — a closed one is never asked for.
     expect(asked).toEqual([[EnrollmentStatus.Open, EnrollmentStatus.Upcoming]]);
   });

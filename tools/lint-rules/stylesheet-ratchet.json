@@ -75,32 +75,6 @@
     "libs/features/client/profile/src/lib/client-profile/client-profile.css": [
       ".profile-photo__input:focus-visible ~ .ui-button"
     ],
-    "libs/features/marketing/landing/src/lib/pages/home/locations/locations.css": [
-      ".locations__heading [uilede]",
-      ".location-card .ui-list-row__label",
-      ".location-card .ui-button",
-      ".location-sheet__address .ui-icon",
-      ".location-sheet__week [uitrailing]",
-      "ui-sheet[data-presented] .location-sheet__intro",
-      "ui-sheet[data-presented] .location-sheet__hours"
-    ],
-    "libs/features/marketing/landing/src/lib/sections/courses/courses-section.css": [
-      ".cr-courses__content [uilede]"
-    ],
-    "libs/features/marketing/landing/src/lib/sections/hiring/hiring-section.css": [
-      ".cr-hiring__content [uilede]"
-    ],
-    "libs/features/marketing/landing/src/lib/sections/team-showcase/team-showcase.css": [
-      ".team__heading [uilede]",
-      ".team-card:hover .team-card__action .ui-button",
-      ".team-card:focus-within .team-card__action .ui-button"
-    ],
-    "libs/features/marketing/landing/src/lib/sections/work-gallery/work-gallery.css": [
-      ".cr-gallery__figure .ui-async-image__image",
-      ".cr-gallery__card--motion:hover .ui-async-image__image",
-      ".cr-gallery__card--motion:active .ui-async-image__image",
-      ".cr-gallery__lightbox .ui-sheet__surface"
-    ],
     "libs/features/shared/catalog/src/lib/gallery/showcase-gallery.css": [
       "ui-async-image"
     ],

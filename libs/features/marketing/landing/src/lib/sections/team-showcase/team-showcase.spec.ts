@@ -33,6 +33,10 @@ describe('TeamShowcaseComponent', () => {
     expect(cards[0]?.querySelector('img')?.getAttribute('src')).toBe(
       'https://example.test/barbers/ivan.jpg',
     );
+    // A barber with a photo draws it; the person placeholder is only for a
+    // disc with no picture.
+    expect(host.querySelector('.team-card__media--empty')).toBeNull();
+    expect(host.querySelector('.team-card__placeholder')).toBeNull();
     // No rating, anywhere: the catalogue has no reviews.
     expect(host.querySelector('ui-rating')).toBeNull();
     // Native buttons now — Enter/Space and focus semantics come free.
@@ -40,7 +44,8 @@ describe('TeamShowcaseComponent', () => {
       host.querySelectorAll('button.team-card[aria-haspopup="dialog"]').length,
     ).toBe(3);
     // The explore affordance is DS button chrome (decorative span form):
-    // stroked capsule label + icon-only chip per card.
+    // stroked capsule label + icon-only chip per card. It takes no pointer
+    // of its own (stylesheet), so the card's one state layer lights it.
     expect(
       host.querySelectorAll(
         '.team-card__action span.ui-button[data-button-style="strokedBorder"]',
@@ -84,7 +89,12 @@ describe('TeamShowcaseComponent', () => {
     // upsell-only add-ons stay out of it.
     const prices = host.querySelector('.barber-sheet__prices');
     expect(prices).not.toBeNull();
-    expect(prices?.querySelector('h3')?.textContent).toContain('Ценоразпис');
+    // ≙ Section header: the module heading over its run.
+    const heading = prices?.querySelector('ui-section-header');
+    expect(heading?.getAttribute('data-header-prominence')).toBe('increased');
+    expect(heading?.querySelector('h3[uititle]')?.textContent).toContain(
+      'Ценоразпис',
+    );
     const rows = prices?.querySelectorAll('cr-service-row');
     expect(rows?.length).toBe(6);
     expect(rows?.[0]?.textContent).toContain('Класическо подстригване');

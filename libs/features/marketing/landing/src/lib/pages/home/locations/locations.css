@@ -17,11 +17,8 @@ cr-locations {
 }
 
 /* Heading→content spacing is the section ui-stack's `spacious` gap (see
-   the template) — no heading margin. Type metrics come from
-   ui-section-header — only layout stays here. */
-.locations__heading [uilede] {
-  max-inline-size: 22rem;
-}
+   the template) — no heading margin. Type metrics and the lede's measure
+   come from ui-section-header, as in the services section. */
 
 .locations__content {
   display: grid;
@@ -42,22 +39,10 @@ cr-locations {
 
 /* The venue list IS ui-list-group (segmented run, seam separators, card
    corners on the outer pair) — geometry, surfaces and the press shape
-   morph all come from the DS. Nothing local remains but the row's
-   three-line copy, which is the one shape a list row doesn't assume. */
-
-/* A list row's label is a single ellipsized line by default; identity
-   stacks reset that in their own content (the DS's documented escape). */
-.location-card .ui-list-row__label {
-  white-space: normal;
-  overflow: visible;
-}
-
-/* Three stacked lines need more air than the row's compact block padding
-   (sized for a single 52px line). */
-.location-card {
-  position: relative;
-  padding-block: var(--sys-space-regular);
-}
+   morph all come from the DS. The row's three-line copy is said on the row
+   itself: `uiLabelWraps` lets the label wrap and `uiAlignment="leading"`
+   gives a stacked label its regular block padding; the interactive row is
+   already the stretched button's containing block. */
 
 /* THE NAME IS THE BUTTON, STRETCHED OVER THE ROW. The row holds two real
    links, so the row itself can be no control; the name's button carries
@@ -122,13 +107,6 @@ cr-locations {
 }
 .location-sheet__phone-line:focus-visible {
   color: var(--sys-color-foreground);
-}
-
-/* Trailing action cluster (call / directions) never shrinks — the copy
-   column is the flexible one. Chrome, geometry and hover/press all come
-   from uiButton. */
-.location-card .ui-button {
-  flex: 0 0 auto;
 }
 
 .locations__map {
@@ -226,26 +204,21 @@ cr-locations {
   margin: 0;
 }
 
-/* Glyph is inline-text mode — unscaled, it rides the footnote font (icon
-   README size policy); only the no-shrink guard is local. */
-.location-sheet__address .ui-icon {
-  flex: 0 0 auto;
-}
+/* The pin is inline-text mode — unscaled, it rides the footnote font (icon
+   README size policy) and never shrinks (the icon's own flex-shrink). It
+   stays on the address's FIRST line when the address wraps, which is why
+   this line is not a ui-label (that centres its glyph on the whole block). */
 
 /* Muted inline link — resting ink from the caption font role; the hover
-   color lift lives with the text-link exception rule above. */
+   color lift lives with the text-link exception rule above. Glyph and
+   number are a ui-label (≙ Label); the digits are tabular app-wide. */
 .location-sheet__phone-line {
+  /* Its one child, the label, is the box: no strut of its own. */
   display: inline-flex;
-  align-items: center;
-  gap: var(--sys-space-compact);
-  font-variant-numeric: tabular-nums;
   text-decoration: none;
   transition: color var(--sys-motion-duration-deliberate)
     var(--sys-motion-ease-standard);
 }
-
-/* Phone glyph is inline-text mode — unscaled, it rides the caption font
-   (icon README size policy: no local em-fraction micro-sizes). */
 
 /* The intro carries NO action cluster — all three sheet actions (call,
    directions, book) live solely in the bottom ui-sheet-action-bar. */
@@ -269,11 +242,8 @@ cr-locations {
    emphasis (HIG: don't restate it); the fact reaches AT via an SR-only
    uiVisuallyHidden span in the template instead. */
 
-/* Hours columns align across rows — digits keep a fixed width (the one
-   trait ui-list-row's trailing slot doesn't carry). */
-.location-sheet__week [uitrailing] {
-  font-variant-numeric: tabular-nums;
-}
+/* Hours columns align across rows on their own: every digit in the app is
+   tabular (apps/web styles.css). */
 
 .location-sheet__gallery {
   /* KEPT: fluid set-piece rhythm before the gallery — the clamp() step is
@@ -316,14 +286,16 @@ cr-locations {
 
 /* `sheet-content-in` is the shared global keyframe in landing-shared.css —
    the scoped animation-name resolves to it since no local @keyframes
-   shadows the name. */
-ui-sheet[data-presented] .location-sheet__intro,
-ui-sheet[data-presented] .location-sheet__hours {
+   shadows the name. Keyed on this sheet's own class and the shell's open
+   state (`data-open`, the same `open()` that presents the sheet), so the
+   entrance plays with the sheet's own. */
+.location-detail-sheet[data-open] .location-sheet__intro,
+.location-detail-sheet[data-open] .location-sheet__hours {
   animation: sheet-content-in var(--sys-motion-duration-slowest)
     var(--sys-motion-ease-emphasized) both;
 }
 
-ui-sheet[data-presented] .location-sheet__hours {
+.location-detail-sheet[data-open] .location-sheet__hours {
   animation-delay: var(--sys-motion-duration-instant);
 }
 

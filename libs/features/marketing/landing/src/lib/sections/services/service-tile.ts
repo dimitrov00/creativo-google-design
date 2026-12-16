@@ -61,8 +61,10 @@ import {
           uiRatio="4 / 5"
           [uiSrc]="service().coverSrc ?? null"
         >
-          <!-- Graceful degradation — a styled scissors motif reads as
-               intentional, never broken (v2 imageFallback). -->
+          <!-- Graceful degradation — a scissors motif on the media
+               canvas reads as intentional, never broken (v2
+               imageFallback), and keeps the white caption on a dark
+               ground in both themes. -->
           <span uiPlaceholder class="cr-services__fallback">
             <ui-icon
               uiName="service.placeholder"
@@ -112,10 +114,10 @@ import {
               role="img"
               [attr.aria-label]="t('landing.services.bundle')"
             >
-              <ui-icon
-                uiName="service.bundle"
-                class="cr-services__bundle-glyph"
-              />
+              <!-- Small rung of the fixed icon ladder — the disc is one step
+                   under the 36px control tier, so its glyph takes the step
+                   under 20. -->
+              <ui-icon uiName="service.bundle" uiImageScale="small" />
             </span>
           }
         </ui-media-card>
@@ -144,10 +146,6 @@ import {
       color: var(--sys-color-foreground);
     }
 
-    .cr-services__card {
-      background: var(--landing-muted);
-    }
-
     /* The one signature embellishment riding the shared state layer:
        the cover zooms inside its clipped frame. The opacity track mirrors
        ui-async-image's own load fade so both transitions survive the
@@ -170,25 +168,24 @@ import {
       transform: scale(1.04);
     }
 
+    /* The placeholder is the media card's own empty ground (the media
+       canvas, dark in both themes), so the caption's on-media white keeps
+       its contrast over it; the motif is the quiet on-media ink. */
     .cr-services__fallback {
       display: flex;
       inline-size: 100%;
       block-size: 100%;
       align-items: center;
       justify-content: center;
-      background: linear-gradient(
-        to bottom right,
-        var(--landing-muted),
-        var(--sys-color-surface-secondary)
-      );
-      color: var(--landing-muted-foreground);
+      background: var(--sys-color-media-canvas);
+      color: var(--sys-color-on-media-subtle);
     }
 
     .cr-services__fallback-glyph {
       /* KEPT: placeholder ART, not a control glyph — the oversized mark
          fills the empty media box; the 16/20/24 control ladder doesn't
-         apply to media-canvas illustration. */
-      font-size: 2.25rem;
+         apply to media-canvas illustration. The icon's own size knob. */
+      --ui-icon-size: 2.25rem;
     }
 
     /* Bundle tell — floating brand chip in the card's trailing corner
@@ -207,12 +204,6 @@ import {
       background: var(--sys-color-surface);
       box-shadow: var(--sys-elevation-raised);
       color: var(--sys-color-accent);
-    }
-
-    .cr-services__bundle-glyph {
-      /* Small rung of the fixed icon ladder — the disc is one step under
-         the 36px control tier, so its glyph takes the step under 20. */
-      font-size: var(--ui-icon-small);
     }
 
     .cr-services__name {

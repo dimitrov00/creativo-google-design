@@ -199,6 +199,13 @@ describe('MarketingEvents', () => {
     expect(
       host.querySelector('[data-testid="events-empty"] a[href*="instagram"]'),
     ).not.toBeNull();
+    // The design system's empty state (≙ ContentUnavailableView): the
+    // action stands apart from the copy as its `uiActions`.
+    expect(
+      host.querySelector(
+        '[data-testid="events-empty"] ui-empty-state a[uiactions]',
+      ),
+    ).not.toBeNull();
   });
 
   it('lists upcoming events on the default tab', async () => {

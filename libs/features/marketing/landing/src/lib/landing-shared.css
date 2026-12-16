@@ -46,13 +46,6 @@
 
     /* ── Derived surfaces v2 reads from its theme ── */
     --landing-border: var(--sys-color-separator);
-    --landing-muted: var(--sys-color-surface-secondary);
-    --landing-muted-foreground: var(--sys-color-secondary-label);
-    --landing-success-subtle: color-mix(
-      in srgb,
-      var(--sys-color-success) 12%,
-      var(--sys-color-background)
-    );
   }
 
   /* v2 regular-width size class: the page gutter steps to 20px from 640px up. */
@@ -139,8 +132,8 @@
 
 /* (The old .explore-affordance recipe is gone — the 'Разгледай →' morph-
    card affordance is real DS button chrome now: span[uiButton]
-   strokedBorder capsule + iconOnly chip, with the card-hover state layer
-   as a one-line consumer rule in team-showcase.) */
+   strokedBorder capsule + iconOnly chip, which takes no pointer of its own
+   in team-showcase, so the card's state layer is its one hover.) */
 
 /* Sheet-content entrance choreography — shared keyframes, referenced from
    the service-detail and locations sheet component styles. Keyframes must

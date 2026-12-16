@@ -60,7 +60,15 @@
               }
             </h2>
 
-            <p uiLede uiReveal="fade-up" [uiRevealDelay]="420">
+            <!-- Art-directed measure (≙ .frame(maxWidth:) on this Text):
+                 the lede stacks narrower than the title above it. -->
+            <p
+              uiLede
+              uiFrame
+              uiFrameMaxWidth="18.75rem"
+              uiReveal="fade-up"
+              [uiRevealDelay]="420"
+            >
               {{ t('landing.hiring.subtitle') }}
             </p>
           </ui-section-header>

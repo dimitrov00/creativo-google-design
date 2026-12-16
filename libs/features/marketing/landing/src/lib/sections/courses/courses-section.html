@@ -16,29 +16,33 @@
       <!-- Everything here stands on the photo: the heading's words and the
            glass CTA take it from this wrapper. -->
       <div class="cr-courses__content" uiBackdrop="media">
-        <ui-section-header uiAlignment="center">
-          <p uiEyebrow uiReveal="fade-up" [uiRevealDelay]="50">
-            {{ t('landing.courses.eyebrow') }}
-          </p>
-          <h2 uiTitle>{{ t('landing.courses.title') }}</h2>
-          <p uiLede uiReveal="fade-up" [uiRevealDelay]="120">
-            {{ t('landing.courses.subtitle') }}
-          </p>
-        </ui-section-header>
+        <!-- Loose gap = the CTA's clearance under the section header (the
+             hiring card's recipe). -->
+        <ui-stack uiSpacing="loose" uiAlignment="center">
+          <ui-section-header uiAlignment="center">
+            <p uiEyebrow uiReveal="fade-up" [uiRevealDelay]="50">
+              {{ t('landing.courses.eyebrow') }}
+            </p>
+            <h2 uiTitle>{{ t('landing.courses.title') }}</h2>
+            <p uiLede uiReveal="fade-up" [uiRevealDelay]="120">
+              {{ t('landing.courses.subtitle') }}
+            </p>
+          </ui-section-header>
 
-        <div uiReveal="fade-up" [uiRevealDelay]="180">
-          <a
-            uiButton
-            uiButtonStyle="glass"
-            uiControlSize="large"
-            class="cr-courses__cta"
-            routerLink="/courses"
-            data-testid="landing-courses-cta"
-          >
-            {{ t('landing.courses.cta') }}
-            <ui-icon uiName="nav.explore" />
-          </a>
-        </div>
+          <div uiReveal="fade-up" [uiRevealDelay]="180">
+            <a
+              uiButton
+              uiButtonStyle="glass"
+              uiControlSize="large"
+              class="cr-courses__cta"
+              routerLink="/courses"
+              data-testid="landing-courses-cta"
+            >
+              {{ t('landing.courses.cta') }}
+              <ui-icon uiName="nav.explore" />
+            </a>
+          </div>
+        </ui-stack>
       </div>
     </div>
   </section>
