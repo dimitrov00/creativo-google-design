@@ -161,32 +161,34 @@ describe('toolbar.css', () => {
    * THE ITEM GROUP (≙ ToolbarItemGroup): one capsule cut into segments,
    * said through the button's own corner knob, never a rule on the button.
    */
-  it('runs the group’s items half a unit apart, the subtle rung inside and the round end outside', () => {
+  it('runs the group’s items half a unit apart, the subtle squircle inside and the round end outside', () => {
     expect(bodyOf('.ui-toolbar__group')).toBe(
       '--ui-toolbar-group-end: calc(var(--control-size-regular) / 2); display: inline-flex; align-items: center; gap: calc(var(--sys-space-unit) / 2);',
     );
     const SUB = 'var(--control-radius-subtle)';
     const END = 'var(--ui-toolbar-group-end)';
+    // The seams are rounded rectangles: the house squircle (the corner law).
+    const SQ = 'var(--sys-corner-shape)';
     expect(bodyOf('.ui-toolbar__group > *')).toBe(
-      `--ui-button-radius: ${SUB};`,
+      `--ui-button-radius: ${SUB}; --ui-button-corner-shape: ${SQ};`,
     );
     // Physical corners, top-left first: the leading end, then the trailing.
     expect(bodyOf('.ui-toolbar__group > :first-child')).toBe(
-      `--ui-button-radius: ${END} ${SUB} ${SUB} ${END};`,
+      `--ui-button-radius: ${END} ${SUB} ${SUB} ${END}; --ui-button-corner-shape: round ${SQ} ${SQ} round;`,
     );
     expect(bodyOf('.ui-toolbar__group > :last-child')).toBe(
-      `--ui-button-radius: ${SUB} ${END} ${END} ${SUB};`,
+      `--ui-button-radius: ${SUB} ${END} ${END} ${SUB}; --ui-button-corner-shape: ${SQ} round round ${SQ};`,
     );
     // Mirrored right to left.
     expect(bodyOf('.ui-toolbar__group:dir(rtl) > :first-child')).toBe(
-      `--ui-button-radius: ${SUB} ${END} ${END} ${SUB};`,
+      `--ui-button-radius: ${SUB} ${END} ${END} ${SUB}; --ui-button-corner-shape: ${SQ} round round ${SQ};`,
     );
     expect(bodyOf('.ui-toolbar__group:dir(rtl) > :last-child')).toBe(
-      `--ui-button-radius: ${END} ${SUB} ${SUB} ${END};`,
+      `--ui-button-radius: ${END} ${SUB} ${SUB} ${END}; --ui-button-corner-shape: round ${SQ} ${SQ} round;`,
     );
     // One item is the whole capsule, after the ends it would otherwise take.
     expect(bodyOf('.ui-toolbar__group > :first-child:last-child')).toBe(
-      `--ui-button-radius: ${END};`,
+      `--ui-button-radius: ${END}; --ui-button-corner-shape: round;`,
     );
     expect(
       indexOf('.ui-toolbar__group > :first-child:last-child'),
@@ -196,16 +198,16 @@ describe('toolbar.css', () => {
   it('rounds a pressed item whole, never for a choice made in its open menu, and leaves what opens from an item its own corners', () => {
     const press = '.ui-toolbar__group > :active:not(:has(:popover-open))';
     expect(bodyOf(press)).toBe(
-      '--ui-button-radius: var(--control-radius-capsule);',
+      '--ui-button-radius: var(--control-radius-capsule); --ui-button-corner-shape: round;',
     );
     // Same specificity as the ends: written after them, so the press wins.
     expect(indexOf(press)).toBeGreaterThan(
       indexOf('.ui-toolbar__group > :first-child:last-child'),
     );
     expect(bodyOf('.ui-toolbar__group [popover]')).toBe(
-      '--ui-button-radius: initial;',
+      '--ui-button-radius: initial; --ui-button-corner-shape: initial;',
     );
-    // The bar's sheet names no other element: the knob is the way in.
+    // The bar's sheet names no other element: the knobs are the way in.
     expect(css).not.toMatch(/\.ui-button\b/);
   });
 

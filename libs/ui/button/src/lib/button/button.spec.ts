@@ -835,3 +835,39 @@ describe('UiButton · its shared background', () => {
     expect(body).not.toMatch(/transform|outline|size|padding/);
   });
 });
+
+/*
+ * THE CORNERS A CALLER RESHAPES (2026-12-16): a toolbar group's item rounds
+ * whole under the press through the radius knob, and its ends and seams mix
+ * round and squircle through the corner knob. The button eases the radius
+ * (the morph, never a snap) and reads the shape, its own the fallback.
+ */
+describe('button.css · the corner knobs', () => {
+  const css = readFileSync(resolve(__dirname, 'button.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ');
+  const body = (selector: string): string => {
+    const head = `${selector} {`;
+    const at = css.indexOf(head);
+    if (at < 0) throw new Error(`no rule «${selector}» in button.css`);
+    return css.slice(at + head.length, css.indexOf('}', at)).trim();
+  };
+
+  it('eases its corners with its fill, at the regular tier', () => {
+    expect(body('.ui-button')).toContain(
+      'transition: background-color var(--sys-motion-duration-regular) var(--sys-motion-ease-standard), transform var(--sys-motion-duration-instant) var(--sys-motion-ease-standard), border-radius var(--sys-motion-duration-regular) var(--sys-motion-ease-standard);',
+    );
+  });
+
+  it('reads the corner knob over each shape’s own: the squircle for a rounded rectangle, round for the capsule', () => {
+    expect(body('.ui-button')).toContain(
+      'corner-shape: var(--ui-button-corner-shape, var(--sys-corner-shape));',
+    );
+    expect(body(".ui-button[data-control-size='large']")).toContain(
+      'corner-shape: var(--ui-button-corner-shape, var(--sys-corner-shape));',
+    );
+    expect(body(".ui-button[data-border-shape='capsule']")).toBe(
+      'border-radius: var(--ui-button-radius, var(--control-radius-capsule)); corner-shape: var(--ui-button-corner-shape, round);',
+    );
+  });
+});

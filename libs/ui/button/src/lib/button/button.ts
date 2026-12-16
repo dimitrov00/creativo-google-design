@@ -149,7 +149,8 @@ export type UiButtonSharedBackground = 'automatic' | 'hidden';
  *
  * KNOBS (set by `libs/ui/tokens/theme-contexts.css` on the button by its
  * `data-ui-context`, or by a caller on the button itself; each falls back to
- * today's token): `--ui-button-radius` (the corner radius),
+ * today's token): `--ui-button-radius` (the corner radius) and
+ * `--ui-button-corner-shape` (its shape, where corners mix round and squircle),
  * `--ui-button-font` and `--ui-button-font-weight` (the label's type),
  * `--ui-button-ink` (the label's ink in the `plain` style),
  * `--ui-button-padding-block` and `--ui-button-padding-inline`,
@@ -168,6 +169,7 @@ export type UiButtonSharedBackground = 'automatic' | 'hidden';
  * @uiState data-icon-only Its label shows the glyph alone: the square glyph box at the size tier.
  * @uiState data-shared-background `hidden`: the button draws none of its chrome in any state (`uiSharedBackgroundVisibility`).
  * @uiCssVar --ui-button-radius The corner radius, in place of the shape's own (the capsule's, or the large rounded rectangle's). A context block sets it; an alert's answers are square cells.
+ * @uiCssVar --ui-button-corner-shape The corner shape, in place of the shape's own (round for the capsule, the house squircle otherwise), set with `--ui-button-radius` where corners mix the two: a toolbar group's round ends and squircle seams. One to four values, as `corner-shape` takes them.
  * @uiCssVar --ui-button-font The label's type, in place of the size's own (callout; subheadline when small).
  * @uiCssVar --ui-button-font-weight The label's weight, in place of semibold.
  * @uiCssVar --ui-button-ink The label's ink in the `plain` style, in place of the secondary label: a section header's link, an alert's answer.

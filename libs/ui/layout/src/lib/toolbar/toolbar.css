@@ -149,9 +149,12 @@
   /* THE ITEM GROUP (≙ ToolbarItemGroup, iOS 26: the group's items share
      one capsule in the bar). A chromeless run, the items half a unit apart,
      each its own surface; together one capsule cut into segments. The shape
-     reaches each item's button through the button's own corner knob, which
+     reaches each item's button through the button's own corner knobs, which
      the item passes down when it is a holder (a choice menu round its
-     trigger): `border-radius`'s four physical corners, top-left first.
+     trigger): `--ui-button-radius` in `border-radius`'s four physical
+     corners, top-left first, and `--ui-button-corner-shape` in the same
+     order — the seams on the subtle rung in the house squircle, as every
+     rounded rectangle is, and the group's two ends round, as a capsule is.
      A FINITE END: half the regular rung, not the 9999px capsule — radii
      that overflow their box are scaled down together (CSS Backgrounds
      § 5.5), and a 9999px pair would squeeze the inner corners to nothing. */
@@ -164,43 +167,57 @@
 
   .ui-toolbar__group > * {
     --ui-button-radius: var(--control-radius-subtle);
+    --ui-button-corner-shape: var(--sys-corner-shape);
   }
 
   .ui-toolbar__group > :first-child {
     --ui-button-radius: var(--ui-toolbar-group-end) var(--control-radius-subtle)
       var(--control-radius-subtle) var(--ui-toolbar-group-end);
+    --ui-button-corner-shape: round var(--sys-corner-shape)
+      var(--sys-corner-shape) round;
   }
 
   .ui-toolbar__group > :last-child {
     --ui-button-radius: var(--control-radius-subtle) var(--ui-toolbar-group-end)
       var(--ui-toolbar-group-end) var(--control-radius-subtle);
+    --ui-button-corner-shape: var(--sys-corner-shape) round round
+      var(--sys-corner-shape);
   }
 
   /* Right to left the leading end is on the right. */
   .ui-toolbar__group:dir(rtl) > :first-child {
     --ui-button-radius: var(--control-radius-subtle) var(--ui-toolbar-group-end)
       var(--ui-toolbar-group-end) var(--control-radius-subtle);
+    --ui-button-corner-shape: var(--sys-corner-shape) round round
+      var(--sys-corner-shape);
   }
 
   .ui-toolbar__group:dir(rtl) > :last-child {
     --ui-button-radius: var(--ui-toolbar-group-end) var(--control-radius-subtle)
       var(--control-radius-subtle) var(--ui-toolbar-group-end);
+    --ui-button-corner-shape: round var(--sys-corner-shape)
+      var(--sys-corner-shape) round;
   }
 
   /* A group of one is the whole capsule. */
   .ui-toolbar__group > :first-child:last-child {
     --ui-button-radius: var(--ui-toolbar-group-end);
+    --ui-button-corner-shape: round;
   }
 
-  /* THE PRESS rounds the item whole, to the group's own outer shape. An item
-     whose menu is open is not pressed by a choice made in the menu. */
+  /* THE PRESS rounds the item whole, to the group's own outer shape, and
+     the button eases its corners there and back (its own radius
+     transition): the morph, not a snap. An item whose menu is open is not
+     pressed by a choice made in the menu. */
   .ui-toolbar__group > :active:not(:has(:popover-open)) {
     --ui-button-radius: var(--control-radius-capsule);
+    --ui-button-corner-shape: round;
   }
 
   /* What opens from an item (a menu's popover) keeps its own corners. */
   .ui-toolbar__group [popover] {
     --ui-button-radius: initial;
+    --ui-button-corner-shape: initial;
   }
 
   .ui-toolbar[data-sticky] {

@@ -108,9 +108,11 @@
       <code>uiToolbarItemGroup</code> on a wrapper the caller owns (≙
       <code>ToolbarItemGroup</code>, whose items iOS 26 draws as one capsule):
       the bar's items stand half a unit apart, each its own surface, and read as
-      one capsule cut into segments, subtle inside and round at the ends. Press
-      one and it rounds whole. An item may hold its button, as the view menu
-      holds its trigger: the shape reaches the button through its corner knob,
+      one capsule cut into segments: the seams on the subtle rung in the house
+      squircle, the ends round. Press one and it eases whole into the group's
+      outer shape and back. An item may hold its button, as the view menu holds
+      its trigger: the shape reaches the button through its corner knobs
+      (<code>--ui-button-radius</code>, <code>--ui-button-corner-shape</code>),
       and the menu that opens keeps its own corners. A group of one is the whole
       capsule. Three separate acts, never one choice: that is the segmented
       control.
