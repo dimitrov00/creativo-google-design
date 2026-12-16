@@ -155,7 +155,12 @@
             Today
           </button>
         </ui-toolbar>
-        <div class="toolbar__frame-scroll">
+        <div
+          class="toolbar__frame-scroll"
+          tabindex="0"
+          role="region"
+          aria-label="December 2026"
+        >
           @for (line of scrollLines; track line) {
           <p uiText uiFont="body" uiForegroundStyle="secondary">
             Scrollable content line {{ line }} — the toolbar above stays pinned
