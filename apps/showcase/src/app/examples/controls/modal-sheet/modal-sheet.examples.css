@@ -70,3 +70,21 @@
   padding: var(--sys-space-compact) var(--sys-space-comfortable)
     var(--sys-space-comfortable);
 }
+
+/* A STAND-IN FOR A PAGE: the page's own ground under a bar that lands with
+   the house fade (`uiPage`), in a box that scrolls as the document would. */
+.modal-sheet-page__scroller--page {
+  background: var(--sys-color-background);
+}
+
+/* What the page pins under its bar: as far down as the bar publishes
+   (`--ui-sheet-header-clearance`), so neither the bar nor its fade ever
+   covers it, landed or not. On the page's ground, so the rows pass under
+   it. */
+.modal-sheet-page__pinned {
+  position: sticky;
+  inset-block-start: var(--ui-sheet-header-clearance);
+  margin: 0;
+  padding-block: var(--sys-space-tight);
+  background: var(--sys-color-background);
+}

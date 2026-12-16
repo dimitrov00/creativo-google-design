@@ -7,9 +7,12 @@ import {
   afterNextRender,
   booleanAttribute,
   computed,
+  effect,
   inject,
   input,
+  output,
   signal,
+  untracked,
 } from '@angular/core';
 import {
   provideUiEnvironment,
@@ -135,6 +138,23 @@ export type UiSheetHeaderTitleDisplayMode = 'automatic' | 'inline';
  * `@creativo/ui/environment`) from the same signal it stamps as
  * `data-ui-provides`.
  *
+ * WHAT A PAGE READS OFF ITS BAR (2026-12-16):
+ * - `--ui-sheet-header-clearance` (on `:root`, as the dock publishes its
+ *   own): how far below the top of the screen something the page pins with
+ *   `position: sticky` stands, so the bar never covers it and its fade never
+ *   washes it — the bar's standing height plus the fade's 3rem, the same
+ *   whether the bar has landed or not (≙ the top safe-area inset a
+ *   navigation bar adds, which a pinned view sits below).
+ * - Landed, the compact title stands on the screen's centre: the two sides
+ *   are equal and floored at zero (≙ UINavigationBar centring an inline
+ *   title whatever its items weigh), so an item too wide for its side once
+ *   landed is the page's to drop.
+ * - `(uiLandedChange)` says when the bar lands (`true`) and when it rests
+ *   again (`false`), so the page can take an item out of the bar once its
+ *   large title is under it — the chart switch, whose chart has scrolled
+ *   away (≙ a `ToolbarItem` a view removes on its own state). It reports;
+ *   it is not the other half of `uiCollapsed`.
+ *
  * @uiPurpose The top bar of a sheet or a page: the grabber, a compact
  *   title that lands when the large title scrolls under it, and trailing
  *   actions.
@@ -147,6 +167,8 @@ export type UiSheetHeaderTitleDisplayMode = 'automatic' | 'inline';
  * @uiSlot [uiLeading] A control at the bar's leading edge: a back button.
  * @uiSlot [uiTitle] The compact title, centred in the bar, which lands when the large title scrolls under it.
  * @uiSlot [uiTrailing] The actions at the bar's trailing edge: a close control.
+ * @uiState data-collapsed The bar has landed: the large title is under it, the compact title shows and the landed chrome is drawn; on a page the title stands on the screen's centre.
+ * @uiCssVar --ui-sheet-header-clearance The room a page leaves above what it pins under its bar (`inset-block-start` of a sticky aside): the bar's standing height and its fade, in every state. Published on `:root`.
  */
 @Component({
   selector: 'ui-sheet-header',
@@ -222,6 +244,15 @@ export class UiSheetHeader implements UiEnvironmentSource {
    */
   readonly uiToolbarVisibility = input<UiSheetHeaderVisibility>('automatic');
 
+  /**
+   * The bar has landed (`true`: the large title is under it) or rests again
+   * (`false`). Emitted on each change, never for the resting first state, so
+   * a page can drop an item once landed (≙ removing a `ToolbarItem` on the
+   * view's own state). A report, not the other half of `uiCollapsed`: a page
+   * that drives the bar itself already knows.
+   */
+  readonly uiLandedChange = output<boolean>();
+
   private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -271,6 +302,14 @@ export class UiSheetHeader implements UiEnvironmentSource {
   };
 
   constructor() {
+    // The landing, reported on each change (never the resting first state).
+    let landed = false;
+    effect(() => {
+      const now = this.collapsed();
+      if (now === landed) return;
+      landed = now;
+      untracked(() => this.uiLandedChange.emit(now));
+    });
     // afterNextRender is browser-only, so no PLATFORM_ID guard is needed;
     // projected content (including the sentinel) exists by then. One frame
     // later still (2026-11-07): `nearestScroller` reads computed styles, and

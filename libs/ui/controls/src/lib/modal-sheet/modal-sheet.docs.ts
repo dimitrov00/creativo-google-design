@@ -31,6 +31,11 @@ export const DOCS: ElementPageDocs = {
         'With `bareHeader`, or with `closeControl` off, the content carries a dismiss control of its own. The grabber, the scrim and Escape still dismiss, but a way out that needs no gesture is not optional.',
     },
     {
+      rule: 'Pin under a page’s bar by its published clearance.',
+      reason:
+        'A sticky aside under `ui-sheet-header uiPage` stands `--ui-sheet-header-clearance` from the top, never a sum of the bar’s parts written again: the bar keeps room for its fade in every state, so nothing pinned moves when it lands.',
+    },
+    {
       rule: 'Dock the actions in ui-sheet-action-bar.',
       reason:
         'Project the bar into `[sheet-overlay]`, outside the scrolling body, and end the body with `--ui-sheet-action-bar-clearance` of padding. A bar that has to sit inside the scrolling body takes `uiAnchor="scroll"`; never leave such a bar on `overlay`.',
@@ -84,6 +89,12 @@ export const DOCS: ElementPageDocs = {
       title: 'The bar and the dock on their own',
       about:
         'Both parts also stand outside the shell. `ui-sheet-header` watches its nearest scrolling ancestor: when the element marked `uiSheetLargeTitle` slides under the bar, the compact `[uiTitle]` lands with the bar’s fill and hairline. For the scroll-linked version, whoever composes the header and the content declares `timeline-scope: --ui-sheet-headline` on its own element that holds both: this shell does it on its scroller, and a page on its root. `ui-sheet-action-bar` with `uiAnchor="scroll"` is the last child of the scrolling body and pins itself with `position: sticky`. Scroll the sample.',
+    },
+    {
+      id: 'on-a-page',
+      title: 'The bar on a page',
+      about:
+        'With `uiPage` the header heads a page the document scrolls: no grabber, and it lands with the house fade on the page’s ground. Landed, its title stands on the bar’s centre between two equal sides (≙ `UINavigationBar` centring an inline title), and `(uiLandedChange)` tells the page, which takes its chart switch out of the bar once its chart has scrolled away (≙ removing a `ToolbarItem`). What the page pins under the bar stands `--ui-sheet-header-clearance` from the top: the bar’s standing height and its fade, the same whether it has landed or not. Scroll the sample.',
     },
   ],
   contexts: {

@@ -192,6 +192,33 @@ describe('UiSheetHeader', () => {
     expect(header().hasAttribute('data-collapsed')).toBe(false);
   });
 
+  it('reports each landing and each rest through uiLandedChange, never the resting first state', async () => {
+    const landings: boolean[] = [];
+    const bar = fixture.debugElement.query(
+      (node) => node.componentInstance instanceof UiSheetHeader,
+    ).componentInstance as UiSheetHeader;
+    bar.uiLandedChange.subscribe((landed) => landings.push(landed));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(landings).toEqual([]);
+
+    fixture.componentInstance.collapsed.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(landings).toEqual([true]);
+
+    // The same state again says nothing.
+    fixture.componentInstance.collapsed.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(landings).toEqual([true]);
+
+    fixture.componentInstance.collapsed.set(false);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(landings).toEqual([true, false]);
+  });
+
   it('lets the uiCollapsed input drive data-collapsed outright', async () => {
     fixture.detectChanges();
     await fixture.whenStable();
@@ -638,6 +665,34 @@ describe('sheet-header.css · the collapse', () => {
       ),
     );
     expect(slots.get('display')).toBe('none');
+  });
+
+  it('publishes the room under a page’s bar on :root: its standing height and the fade’s 3rem', () => {
+    expect(
+      declarations(block(layer, ':root')).get('--ui-sheet-header-clearance'),
+    ).toBe(
+      'calc(var(--control-size-regular) + 2 * var(--sys-space-compact) + 3rem)',
+    );
+    // The fade the clearance keeps room for hangs exactly 3rem below the bar.
+    expect(
+      declarations(block(layer, '.ui-sheet-header[data-page]::before')).get(
+        'inset',
+      ),
+    ).toBe('0 0 -3rem');
+  });
+
+  it('centres a landed page title between equal, zero-floored sides (≙ UINavigationBar)', () => {
+    expect(
+      declarations(
+        block(layer, '.ui-sheet-header[data-page][data-collapsed]'),
+      ).get('grid-template-columns'),
+    ).toBe('minmax(0, 1fr) auto minmax(0, 1fr)');
+    // At rest the sides keep their content's floor: an item keeps its room.
+    expect(
+      declarations(block(layer, '.ui-sheet-header')).get(
+        'grid-template-columns',
+      ),
+    ).toBe('1fr auto 1fr');
   });
 
   it('defines every keyframe the ranges name, the exit fading 1 → 0', () => {
