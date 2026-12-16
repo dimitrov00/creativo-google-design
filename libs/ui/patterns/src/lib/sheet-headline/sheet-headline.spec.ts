@@ -313,14 +313,15 @@ describe('UiSheetHeadline · the hero', () => {
     }).compileComponents();
     const fixture = TestBed.createComponent(HeroHost);
     fixture.detectChanges();
-    const blocks = await fixture.getDeferBlocks();
-    expect(blocks).toHaveLength(1);
+    const [ring, ...others] = await fixture.getDeferBlocks();
+    expect(ring).toBeDefined();
+    expect(others).toHaveLength(0);
     // Before the gauge lands: the media and the face stand, no ring yet.
     expect(ringOf(fixture.nativeElement)).toBeNull();
     expect(
       mediaOf(fixture.nativeElement).querySelector('[data-testid="face"]'),
     ).not.toBeNull();
-    await blocks[0].render(DeferBlockState.Complete);
+    await ring?.render(DeferBlockState.Complete);
     expect(ringOf(fixture.nativeElement)).not.toBeNull();
   });
 

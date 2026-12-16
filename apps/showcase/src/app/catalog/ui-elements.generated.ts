@@ -294,6 +294,15 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '`.buttonBorderShape(_:)` — a capsule unless `roundedRectangle` is asked for.',
       },
       {
+        name: 'uiSharedBackgroundVisibility',
+        apiKind: 'INPUT',
+        valueType: 'UiButtonSharedBackground',
+        values: "'automatic' | 'hidden'",
+        default: "'automatic'",
+        required: false,
+        doc: "≙ `.sharedBackgroundVisibility(_:)` on a bar item: `hidden` draws none of the button's chrome (fill, edge, frost) in any state, for an item whose content is its own surface (a face); `automatic` draws what its look asks for. Box, target, press scale and focus ring stay.",
+      },
+      {
         name: 'uiLoading',
         apiKind: 'INPUT',
         valueType: 'boolean',
@@ -443,6 +452,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: "'roundedRectangle' | 'capsule'",
         inputs: ['uiButtonBorderShape'],
         doc: '',
+      },
+      {
+        name: 'data-shared-background',
+        values: "'hidden'",
+        inputs: ['uiSharedBackgroundVisibility'],
+        doc: '`hidden`: the button draws none of its chrome in any state (`uiSharedBackgroundVisibility`).',
       },
       {
         name: 'data-state',
@@ -2290,23 +2305,23 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     slots: [
       {
         select: '[sheet-badge]',
-        doc: '',
+        doc: "Rides the intro under the large title: a bundle's badge.",
       },
       {
         select: '[sheet-facts]',
-        doc: '',
+        doc: 'The quick facts in the summary, under the description: a duration and a price.',
       },
       {
         select: '[sheet-media]',
-        doc: '',
+        doc: 'A gallery or a cover between the summary and the sections, from edge to edge.',
       },
       {
         select: '[sheet-sections]',
-        doc: '',
+        doc: 'Everything after the media: variants, the members of a bundle, who performs it. The sheet stands each block on its gutters itself.',
       },
       {
         select: '[sheet-actions]',
-        doc: "Stands what fills the sheet's actions slot in the docked bar's context rather than the body's.",
+        doc: "The docked bar's controls: the primary action docks at the trailing edge.",
       },
     ],
     cssVars: [],
@@ -3724,7 +3739,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         default: 'undefined',
         required: false,
-        doc: '`small` is the 36px control, `regular` the 44px one. Unset, the rung where it stands asks for (`segmented-control.context.ts`): `regular` in a top bar, beside its 44 glyph buttons, else `small`.',
+        doc: '`small` is the 36px control, `regular` the 44px one. Unset, the rung where it stands asks for (`segmented-control.context.ts`): `small` everywhere it is drawn, a bar included (≙ `UISegmentedControl` in a navigation bar).',
       },
       {
         name: 'uiPicked',
@@ -5701,6 +5716,25 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: 'Scroll progress of the configured scroller (see {@link onScroll}).',
       },
     ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [],
+  },
+  {
+    name: 'uiToolbarItemGroup',
+    names: ['uiToolbarItemGroup'],
+    selector: '[uiToolbarItemGroup]',
+    library: 'layout',
+    importFrom: '@creativo/ui/layout',
+    className: 'UiToolbarItemGroup',
+    file: 'libs/ui/layout/src/lib/toolbar/toolbar.ts',
+    purpose:
+      "Draws a run of the toolbar's buttons as one segmented capsule (≙ `ToolbarItemGroup`): subtle inner corners, round ends, a press that rounds the item.",
+    swiftUI: '',
+    aliases: [],
+    notThis: '',
+    partOf: 'ui-toolbar',
+    api: [],
     slots: [],
     cssVars: [],
     hostAttrs: [],
@@ -8697,7 +8731,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     slots: [
       {
         select: '',
-        doc: 'The actions, as plain controls: the primary one docks at the trailing edge and the rest cluster at the leading one, in the order written. A child marked `uiTotal` is the sum of what the sheet holds; it leads, and keeps the primary docked at regular width too.',
+        doc: 'The actions, as plain controls: the primary one docks at the trailing edge and the rest cluster at the leading one, in the order written. Short of room, the primary gives way and its words end in «…» on one line. A child marked `uiTotal` is the sum of what the sheet holds; it leads, and keeps the primary docked at regular width too.',
       },
     ],
     cssVars: [
@@ -8832,6 +8866,15 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         required: false,
         doc: "≙ `.toolbarVisibility(_:for: .navigationBar)`: `hidden` takes the bar's row away at every width and draws none of its slots. It keeps the grabber, so in the drag media the bar is only as tall as the grabber's band; where no grabber shows, nothing of the bar is drawn.",
       },
+      {
+        name: 'uiLandedChange',
+        apiKind: 'OUTPUT',
+        valueType: 'boolean',
+        values: '',
+        default: null,
+        required: false,
+        doc: "The bar has landed (`true`: the large title is under it) or rests again (`false`). Emitted on each change, never for the resting first state, so a page can drop an item once landed (≙ removing a `ToolbarItem` on the view's own state). A report, not the other half of `uiCollapsed`: a page that drives the bar itself already knows.",
+      },
     ],
     slots: [
       {
@@ -8847,7 +8890,15 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: "The actions at the bar's trailing edge: a close control.",
       },
     ],
-    cssVars: [],
+    cssVars: [
+      {
+        name: '--ui-sheet-header-clearance',
+        cssVarAccess: 'READ',
+        value:
+          'calc( var(--control-size-regular) + 2 * var(--sys-space-compact) + 3rem )',
+        doc: "The room a page leaves above what it pins under its bar (`inset-block-start` of a sticky aside): the bar's standing height and its fade, in every state. Published on `:root`.",
+      },
+    ],
     hostAttrs: [
       {
         name: 'data-ui-provides',
@@ -8859,7 +8910,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         name: 'data-collapsed',
         values: '',
         inputs: [],
-        doc: '',
+        doc: "The bar has landed: the large title is under it, the compact title shows and the landed chrome is drawn; on a page the title stands on the screen's centre.",
       },
       {
         name: 'data-page',
@@ -9508,7 +9559,13 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         name: '--ui-toast-clearance',
         cssVarAccess: 'SET',
         value: '0px',
-        doc: "The extra room the toast keeps above the bottom edge, for a page or a sheet that docks controls there. Inherited: set it on the page's own host.",
+        doc: "The extra room the toast keeps above the bottom edge, for a page that docks controls there (its bottom bar, the app's tab bar). Inherited: set it on the page's own host.",
+      },
+      {
+        name: '--ui-toast-sheet-clearance',
+        cssVarAccess: 'SET',
+        value: 'calc(var(--control-size-large) + 2 * var(--sys-space-compact))',
+        doc: "The room the toast keeps instead while a sheet is up: the sheet's docked action bar by default. Set it only where a sheet docks something taller.",
       },
     ],
     hostAttrs: [

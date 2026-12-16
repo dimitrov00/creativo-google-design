@@ -8,6 +8,8 @@ import { ModalSheetBareHeaderExample } from '@showcase/examples/controls/modal-s
 import { ModalSheetFullScreenExample } from '@showcase/examples/controls/modal-sheet/full-screen.example';
 import { ModalSheetACloseThatCompletesExample } from '@showcase/examples/controls/modal-sheet/a-close-that-completes.example';
 import { ModalSheetTheBarAndTheDockOnTheirOwnExample } from '@showcase/examples/controls/modal-sheet/the-bar-and-the-dock-on-their-own.example';
+import { ModalSheetAPrimaryShortOfRoomExample } from '@showcase/examples/controls/modal-sheet/a-primary-short-of-room.example';
+import { ModalSheetOnAPageExample } from '@showcase/examples/controls/modal-sheet/on-a-page.example';
 import { ModalSheetWhatItGivesExample } from '@showcase/examples/controls/modal-sheet/what-it-gives.example';
 import type { ElementPageContent } from '../element-page';
 
@@ -41,6 +43,11 @@ export const PAGE: ElementPageContent = {
         rule: 'Always show a way out.',
         reason:
           'With `bareHeader`, or with `closeControl` off, the content carries a dismiss control of its own. The grabber, the scrim and Escape still dismiss, but a way out that needs no gesture is not optional.',
+      },
+      {
+        rule: 'Pin under a page’s bar by its published clearance.',
+        reason:
+          'A sticky aside under `ui-sheet-header uiPage` stands `--ui-sheet-header-clearance` from the top, never a sum of the bar’s parts written again: the bar keeps room for its fade in every state, so nothing pinned moves when it lands.',
       },
       {
         rule: 'Dock the actions in ui-sheet-action-bar.',
@@ -97,6 +104,18 @@ export const PAGE: ElementPageContent = {
         about:
           'Both parts also stand outside the shell. `ui-sheet-header` watches its nearest scrolling ancestor: when the element marked `uiSheetLargeTitle` slides under the bar, the compact `[uiTitle]` lands with the bar’s fill and hairline. For the scroll-linked version, whoever composes the header and the content declares `timeline-scope: --ui-sheet-headline` on its own element that holds both: this shell does it on its scroller, and a page on its root. `ui-sheet-action-bar` with `uiAnchor="scroll"` is the last child of the scrolling body and pins itself with `position: sticky`. Scroll the sample.',
       },
+      {
+        id: 'a-primary-short-of-room',
+        title: 'A primary short of room',
+        about:
+          'The same docked row at three widths. With room the primary hugs its label; short of room the secondary keeps its box, and the primary gives way and ends its words in «…» on one line (≙ a `Text`’s tail truncation). The cut is on the words’ own box, never the button, so the count lifted onto its corner stays whole.',
+      },
+      {
+        id: 'on-a-page',
+        title: 'The bar on a page',
+        about:
+          'With `uiPage` the header heads a page the document scrolls: no grabber, and it lands with the house fade on the page’s ground. Landed, its title stands on the bar’s centre between two equal sides (≙ `UINavigationBar` centring an inline title), and `(uiLandedChange)` tells the page, which takes its chart switch out of the bar once its chart has scrolled away (≙ removing a `ToolbarItem`). What the page pins under the bar stands `--ui-sheet-header-clearance` from the top: the bar’s standing height and its fade, the same whether it has landed or not. Scroll the sample.',
+      },
     ],
     contexts: {
       example: 'what-it-gives',
@@ -129,6 +148,8 @@ export const PAGE: ElementPageContent = {
     'a-close-that-completes': ModalSheetACloseThatCompletesExample,
     'the-bar-and-the-dock-on-their-own':
       ModalSheetTheBarAndTheDockOnTheirOwnExample,
+    'a-primary-short-of-room': ModalSheetAPrimaryShortOfRoomExample,
+    'on-a-page': ModalSheetOnAPageExample,
     'what-it-gives': ModalSheetWhatItGivesExample,
   },
 };
