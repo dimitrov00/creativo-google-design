@@ -50,7 +50,9 @@
     }
   </ui-sheet-header>
 
-  <div class="analytics-card__modules">
+  <!-- The modules' heads are module headings, said once for all of them
+       (≙ `.headerProminence(.increased)` on the stack). -->
+  <div class="analytics-card__modules" uiHeaderProminence="increased">
     <header class="analytics-card__head">
       <div class="analytics-card__title-row">
         <h1 uiText uiFont="headline" data-testid="analytics-card-title">
@@ -279,7 +281,7 @@
       aria-labelledby="analytics-services-title"
       data-testid="analytics-services"
     >
-      <ui-section-header uiHeaderProminence="increased">
+      <ui-section-header>
         <h2 uiTitle id="analytics-services-title">{{ services.title }}</h2>
       </ui-section-header>
       @if (services.empty; as empty) {
@@ -306,7 +308,7 @@
       aria-labelledby="analytics-origins-title"
       data-testid="analytics-origins"
     >
-      <ui-section-header uiHeaderProminence="increased">
+      <ui-section-header>
         <h2 uiTitle id="analytics-origins-title">{{ origins.title }}</h2>
       </ui-section-header>
       <ui-card uiTone="muted" uiPadding="regular">
@@ -353,7 +355,7 @@
       aria-labelledby="analytics-time-title"
       data-testid="analytics-time"
     >
-      <ui-section-header uiHeaderProminence="increased">
+      <ui-section-header>
         <h2 uiTitle id="analytics-time-title">{{ time.title }}</h2>
       </ui-section-header>
       <!-- THE CHART'S KEY (owner, 2026-11-09: the list "has to be somehow
@@ -426,7 +428,7 @@
       aria-labelledby="analytics-busy-title"
       data-testid="analytics-busy"
     >
-      <ui-section-header uiHeaderProminence="increased">
+      <ui-section-header>
         <h2 uiTitle id="analytics-busy-title">{{ busy.title }}</h2>
       </ui-section-header>
       <!-- The grid and what it says, on one card like every other figure
@@ -462,7 +464,7 @@
       aria-labelledby="analytics-clients-title"
       data-testid="analytics-clients"
     >
-      <ui-section-header uiHeaderProminence="increased">
+      <ui-section-header>
         <h2 uiTitle id="analytics-clients-title">{{ clients.title }}</h2>
       </ui-section-header>
       <div class="analytics-card__tiles">
@@ -506,7 +508,7 @@
       aria-labelledby="analytics-locations-title"
       data-testid="analytics-locations"
     >
-      <ui-section-header uiHeaderProminence="increased">
+      <ui-section-header>
         <h2 uiTitle id="analytics-locations-title">{{ vm.locationsTitle }}</h2>
       </ui-section-header>
       <ul uiListGroup>
@@ -553,7 +555,7 @@
       aria-labelledby="analytics-team-title"
       data-testid="analytics-team"
     >
-      <ui-section-header uiHeaderProminence="increased">
+      <ui-section-header>
         <h2 uiTitle id="analytics-team-title">{{ vm.teamTitle }}</h2>
       </ui-section-header>
       <ul uiListGroup>
@@ -582,7 +584,7 @@
       aria-labelledby="analytics-radars-title"
       data-testid="analytics-radars"
     >
-      <ui-section-header uiHeaderProminence="increased">
+      <ui-section-header>
         <h2 uiTitle id="analytics-radars-title">{{ radars.title }}</h2>
       </ui-section-header>
       <p
@@ -634,7 +636,7 @@
       aria-labelledby="analytics-rows-title"
       data-testid="analytics-card-rows"
     >
-      <ui-section-header uiHeaderProminence="increased">
+      <ui-section-header>
         <h2 uiTitle id="analytics-rows-title">{{ rows.title }}</h2>
       </ui-section-header>
       <lib-analytics-rows

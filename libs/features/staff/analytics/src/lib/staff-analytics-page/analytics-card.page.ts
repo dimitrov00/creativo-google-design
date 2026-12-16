@@ -33,6 +33,7 @@ import {
 } from '@creativo/ui/charts';
 import { UiButton } from '@creativo/ui/button';
 import { UiChip, UiSegmentedControl, UiSkeleton } from '@creativo/ui/controls';
+import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
 import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
@@ -115,6 +116,7 @@ function homeQueryOf(params: ParamMap): Params {
     UiChip,
     UiForegroundStyleDirective,
     UiFrameDirective,
+    UiHeaderProminenceDirective,
     UiHeatmap,
     UiIcon,
     UiLabel,

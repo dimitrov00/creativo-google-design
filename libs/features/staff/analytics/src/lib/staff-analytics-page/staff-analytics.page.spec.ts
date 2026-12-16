@@ -413,6 +413,12 @@ describe('StaffAnalyticsPage — the Revolut home (staff-analytics-v3)', () => {
 
   it('heads each module under the carousel with an increased section header (≙ `.headerProminence(.increased)`)', async () => {
     const { host } = await render();
+    // Said once, on the modules' stack: the heads ask the environment.
+    expect(
+      host
+        .querySelector('.staff-analytics__modules')
+        ?.getAttribute('uiheaderprominence'),
+    ).toBe('increased');
     const heads = Array.from(
       host.querySelectorAll<HTMLElement>(
         '.staff-analytics__module > ui-section-header',
@@ -421,6 +427,7 @@ describe('StaffAnalyticsPage — the Revolut home (staff-analytics-v3)', () => {
     expect(heads.length).toBeGreaterThan(0);
     for (const head of heads) {
       expect(head.getAttribute('data-header-prominence')).toBe('increased');
+      expect(head.hasAttribute('uiheaderprominence')).toBe(false);
       const title = head.querySelector(':scope > h2[uititle]');
       expect(title?.id).toBe(
         head.closest('section')?.getAttribute('aria-labelledby'),

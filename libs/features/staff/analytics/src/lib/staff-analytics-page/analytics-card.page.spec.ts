@@ -112,6 +112,12 @@ describe('AnalyticsCardPage — a card’s own screen (staff-analytics-v3)', () 
 
   it('heads every module with an increased section header (≙ `.headerProminence(.increased)`)', async () => {
     const { host } = await render('takings');
+    // Said once, on the modules' stack: the heads ask the environment.
+    expect(
+      host
+        .querySelector('.analytics-card__modules')
+        ?.getAttribute('uiheaderprominence'),
+    ).toBe('increased');
     const modules = Array.from(
       host.querySelectorAll<HTMLElement>('section.analytics-card__module'),
     );
@@ -119,6 +125,7 @@ describe('AnalyticsCardPage — a card’s own screen (staff-analytics-v3)', () 
     for (const module of modules) {
       const head = module.querySelector(':scope > ui-section-header');
       expect(head?.getAttribute('data-header-prominence')).toBe('increased');
+      expect(head?.hasAttribute('uiheaderprominence')).toBe(false);
       expect(head?.querySelector(':scope > h2[uititle]')?.id).toBe(
         module.getAttribute('aria-labelledby'),
       );

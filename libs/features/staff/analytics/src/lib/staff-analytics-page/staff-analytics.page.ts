@@ -22,6 +22,7 @@ import {
   UiSkeleton,
 } from '@creativo/ui/controls';
 import { UiIcon, UiLabel } from '@creativo/ui/icons';
+import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
@@ -85,6 +86,7 @@ const INFO_CLOSE = 'close';
     UiForegroundStyleDirective,
     UiFrameDirective,
     UiGauge,
+    UiHeaderProminenceDirective,
     UiIcon,
     UiLabel,
     UiInteractiveDirective,
