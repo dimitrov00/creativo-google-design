@@ -2903,7 +2903,11 @@
     @if (detailAction(); as action) {
     <!-- Hugged beside the ✓ and never past the column: a long service name
          («Добави оформяне на брада» on a 330 phone) wraps inside the
-         button (`uiMultiline`) rather than pushing the ✓ off the edge. -->
+         button (`uiMultiline`) rather than pushing the ✓ off the edge.
+         The ✓ is the bar's primary and docks on the thumb rail, so the verb
+         travels with it there: the room before them is the bar's Spacer
+         (≙ `HStack { Spacer(); add; done }`), as the call hugs «Запази». -->
+    <ui-spacer />
     <button
       type="button"
       uiButton

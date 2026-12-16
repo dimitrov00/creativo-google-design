@@ -1486,12 +1486,15 @@ describe('StaffVisitEditor', () => {
       expect(done).not.toBeNull();
       // The ✓ stands in the bar (R14: its template is declared there), so
       // it takes the bar's size and look, the page's Done drawn prominent —
-      // nothing written on it but its role.
+      // nothing written on it but its role — and docks as the bar's
+      // primary, on the thumb rail.
       expect(done?.dataset['uiContext']).toBe('floatingBar');
       expect(done?.dataset['role']).toBe('confirm');
       expect(done?.dataset['controlSize']).toBe('large');
       expect(done?.dataset['buttonStyle']).toBe('borderedProminent');
       expect(done?.hasAttribute('data-icon-only')).toBe(true);
+      expect(done?.hasAttribute('data-primary-action')).toBe(true);
+      expect(done?.parentElement?.tagName).toBe('UI-SHEET-ACTION-BAR');
       // The ✓ pops the page.
       click(host, 'staff-visit-page-done');
       expect(page(host)).toBeNull();
@@ -9173,8 +9176,12 @@ describe('StaffVisitEditor — the client card (client.profile on)', () => {
     expect(verb?.getAttribute('data-control-size')).toBe('large');
     expect(verb?.hasAttribute('data-multiline')).toBe(true);
     expect(verb?.classList.contains('staff-visit__detail-add')).toBe(true);
-    // Beside the ✓, which stays; the body carries no verb of its own.
+    // Beside the ✓, which stays; the body carries no verb of its own. The
+    // ✓ is the bar's primary on the thumb rail, and the verb travels with
+    // it there: the bar's Spacer stands before the two.
     expect(find('staff-visit-page-done')).not.toBeNull();
+    expect(verb?.nextElementSibling).toBe(find('staff-visit-page-done'));
+    expect(verb?.previousElementSibling?.tagName).toBe('UI-SPACER');
     expect(
       host().querySelector(
         'lib-achievement-detail [data-testid="staff-visit-detail-add"]',
