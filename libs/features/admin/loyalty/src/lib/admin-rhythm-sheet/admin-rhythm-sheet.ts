@@ -333,7 +333,10 @@ export class AdminRhythmSheet {
   // ── Protections ─────────────────────────────────────────────────────────
 
   protected readonly earnEveryOptions = computed(() =>
-    this.withContext((context) => earnEveryOptions(context), []),
+    this.withContext(
+      (context) => earnEveryOptions(context, this.draft().protectionsEarnEvery),
+      [],
+    ),
   );
 
   // ── Excuses and the client's pause ──────────────────────────────────────
@@ -370,7 +373,11 @@ export class AdminRhythmSheet {
   }
 
   protected readonly pauseDaysOptions = computed(() =>
-    this.withContext((context) => pauseDaysOptions(context), []),
+    this.withContext(
+      (context) =>
+        pauseDaysOptions(context, this.draft().clientPauseMaxDaysPerYear),
+      [],
+    ),
   );
 
   // ── After a miss ────────────────────────────────────────────────────────
@@ -385,10 +392,16 @@ export class AdminRhythmSheet {
     this.store.patch({ onBreak: onBreakOf(id) });
   }
   protected readonly repairWindowOptions = computed(() =>
-    this.withContext((context) => repairWindowOptions(context), []),
+    this.withContext(
+      (context) => repairWindowOptions(context, this.draft().repairWindowDays),
+      [],
+    ),
   );
   protected readonly repairPerYearOptions = computed(() =>
-    this.withContext((context) => repairPerYearOptions(context), []),
+    this.withContext(
+      (context) => repairPerYearOptions(context, this.draft().repairPerYear),
+      [],
+    ),
   );
 
   // ── The day ─────────────────────────────────────────────────────────────

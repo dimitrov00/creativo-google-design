@@ -131,6 +131,33 @@ export const ADMIN_RHYTHM_CHOICES = {
 } as const;
 
 /**
+ * What a figure's menu lists: the few it offers (`ADMIN_RHYTHM_CHOICES`),
+ * and the figure the draft holds in its place among them when it is not
+ * one of those. A rule may hold any whole number of its range — a version
+ * published elsewhere, a cue snapped under a shorter interval — and the
+ * picker reads its chosen option as the row's value (≙ a `Picker` whose
+ * selection is one of its tags), so a figure it did not list would read as
+ * nothing. Ascending in, ascending out; the choices are never written.
+ */
+export function menuFigures(
+  choices: readonly number[],
+  held: number,
+): readonly number[] {
+  const out: number[] = [];
+  let placed = false;
+  for (const figure of choices) {
+    if (figure === held) return choices;
+    if (!placed && held < figure) {
+      out.push(held);
+      placed = true;
+    }
+    out.push(figure);
+  }
+  if (!placed) out.push(held);
+  return out;
+}
+
+/**
  * A change to the draft: any parameter of the rule, any figure of a part,
  * FLAT — the system's `RhythmPatch` with only what moves named. A
  * version's identity (`version`, `effectiveFromLocalDate`) is not the

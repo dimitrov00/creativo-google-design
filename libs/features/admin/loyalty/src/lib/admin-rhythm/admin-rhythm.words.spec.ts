@@ -209,18 +209,18 @@ describe('the menus', () => {
   });
 
   it('word the day counts in the rule’s own units', () => {
-    expect(riskLeadOptions(context).map((o) => [o.id, o.label])).toEqual([
+    expect(riskLeadOptions(context, 7).map((o) => [o.id, o.label])).toEqual([
       ['0', '0 дни'],
       ['3', '3 дни'],
       ['7', '7 дни'],
       ['14', '14 дни'],
     ]);
-    expect(pauseDaysOptions(context).map((o) => o.label)).toEqual([
+    expect(pauseDaysOptions(context, 90).map((o) => o.label)).toEqual([
       '30 дни',
       '60 дни',
       '90 дни',
     ]);
-    expect(repairWindowOptions(context).map((o) => o.label)).toEqual([
+    expect(repairWindowOptions(context, 14).map((o) => o.label)).toEqual([
       '7 дни',
       '14 дни',
       '21 дни',
@@ -229,7 +229,7 @@ describe('the menus', () => {
   });
 
   it('word the earning («на всеки 5 посещения») and the bare counts', () => {
-    expect(earnEveryOptions(context).map((o) => o.label)).toEqual([
+    expect(earnEveryOptions(context, 5).map((o) => o.label)).toEqual([
       'на всеки 3 посещения',
       'на всеки 4 посещения',
       'на всеки 5 посещения',
@@ -237,7 +237,9 @@ describe('the menus', () => {
       'на всеки 8 посещения',
       'на всеки 10 посещения',
     ]);
-    expect(repairPerYearOptions(context).map((o) => [o.id, o.label])).toEqual([
+    expect(
+      repairPerYearOptions(context, 1).map((o) => [o.id, o.label]),
+    ).toEqual([
       ['1', '1'],
       ['2', '2'],
       ['3', '3'],
@@ -248,11 +250,57 @@ describe('the menus', () => {
     ]);
   });
 
+  it('list the figure in hand in its place when the menu does not offer it', () => {
+    // A rule may hold any whole number of its range; the picker reads its
+    // chosen option, so a figure the menu leaves out would read as nothing.
+    expect(riskLeadOptions(context, 5).map((o) => [o.id, o.label])).toEqual([
+      ['0', '0 дни'],
+      ['3', '3 дни'],
+      ['5', '5 дни'],
+      ['7', '7 дни'],
+      ['14', '14 дни'],
+    ]);
+    expect(pauseDaysOptions(context, 45).map((o) => o.label)).toEqual([
+      '30 дни',
+      '45 дни',
+      '60 дни',
+      '90 дни',
+    ]);
+    expect(pauseDaysOptions(context, 120).map((o) => o.id)).toEqual([
+      '30',
+      '60',
+      '90',
+      '120',
+    ]);
+    expect(repairWindowOptions(context, 1).map((o) => o.testId)).toEqual([
+      'admin-rhythm-option-repair-window-1',
+      'admin-rhythm-option-repair-window-7',
+      'admin-rhythm-option-repair-window-14',
+      'admin-rhythm-option-repair-window-21',
+      'admin-rhythm-option-repair-window-30',
+    ]);
+    expect(earnEveryOptions(context, 7).map((o) => o.id)).toEqual([
+      '3',
+      '4',
+      '5',
+      '6',
+      '7',
+      '8',
+      '10',
+    ]);
+    expect(repairPerYearOptions(context, 4).map((o) => o.label)).toEqual([
+      '1',
+      '2',
+      '3',
+      '4',
+    ]);
+  });
+
   it('give every option a test id of its own', () => {
     for (const option of [
       ...qualifierOptions(context),
       ...effectiveOptions(context),
-      ...earnEveryOptions(context),
+      ...earnEveryOptions(context, 5),
     ]) {
       expect(option.testId).toMatch(/^admin-rhythm-option-/);
     }
@@ -279,7 +327,7 @@ describe('effectiveReading', () => {
     });
     expect(effectiveReading(context, localDate('2026-10-12'), days)).toEqual({
       choice: RhythmEffectiveChoice.Picked,
-      label: 'от 12.10',
+      label: 'От 12.10',
     });
   });
 
@@ -302,7 +350,7 @@ describe('effectiveReading', () => {
         context,
         effectiveReading(context, localDate('2026-10-12'), days),
       ).map((o) => o.label),
-    ).toEqual(['От утре', 'От 1-во число', 'от 12.10']);
+    ).toEqual(['От утре', 'От 1-во число', 'От 12.10']);
     expect(
       effectiveOptions(
         context,
@@ -880,5 +928,11 @@ describe('in English', () => {
         firstOfMonth: localDate('2026-10-01'),
       }).label,
     ).toBe('From tomorrow');
+    expect(
+      effectiveReading(context, localDate('2026-10-12'), {
+        tomorrow: localDate('2026-09-29'),
+        firstOfMonth: localDate('2026-10-01'),
+      }).label,
+    ).toBe('From 10/12');
   });
 });

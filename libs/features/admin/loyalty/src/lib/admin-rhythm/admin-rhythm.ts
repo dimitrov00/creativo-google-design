@@ -431,7 +431,10 @@ export class AdminRhythm implements AdminRhythmLeaving {
   );
 
   protected readonly riskLeadOptions = computed(() =>
-    this.withContext((context) => riskLeadOptions(context), []),
+    this.withContext(
+      (context) => riskLeadOptions(context, this.draft().riskLeadDays),
+      [],
+    ),
   );
 
   /** The three value rows of «Още правила». */
