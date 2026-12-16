@@ -104,19 +104,9 @@ export const UI_ICON_REGISTRY = {
    *  (what you earned). Its own key so an unread/read mark can diverge
    *  later without touching a call site. */
   'account.notifications': 'notifications',
-  /** Profile-completion checklist: item done / still pending. */
+  /** Profile-completion checklist: item done. Its still-pending twin,
+   *  `checklist.pending`, is a hand-drawn ring (UI_ICON_VECTORS below). */
   'checklist.done': 'check',
-  'checklist.pending': 'radio_button_unchecked',
-  /**
-   * A completion checklist's done item (≙ `checkmark.circle.fill` beside a
-   * pending `circle`, one diameter in one column). Its own intent, apart from
-   * `checklist.done`'s bare check that a picked option, a gauge or a phone
-   * field draws. It rides that check until the glyph table carries
-   * `check_circle` (`pnpm icons:glyphs`), when `checklist.pending` also
-   * moves to a ring of the same diameter: FILL 1 draws
-   * `radio_button_unchecked` as a solid disc, which reads as done.
-   */
-  'checklist.complete': 'check',
   /** Guest-locked affordance — login pill, locked menu rows. */
   'auth.locked': 'lock',
 
@@ -898,11 +888,33 @@ export const UI_ICON_REGISTRY = {
 
 /* ── Vector icons — marks Material Symbols does not carry ────────────── */
 /**
- * Brand and signature marks as inert path data. Same rendering path as a
- * remote override, so this table is also the worked example of what a
- * backend may send for a key (see `icon-manifest.ts`).
+ * Brand and signature marks, and the marks the house cut (FILL 1) cannot
+ * draw hollow, as inert path data. Same rendering path as a remote
+ * override, so this table is also the worked example of what a backend
+ * may send for a key (see `icon-manifest.ts`).
  */
 export const UI_ICON_VECTORS = {
+  /** Profile-completion checklist: item still pending (≙ SF Symbols'
+   *  `circle` beside a done item): an empty ring, never a filled mark,
+   *  which reads as done or selected in every checklist. Material's own
+   *  ring geometry, 20 units across on a 24-unit box, stroked here because
+   *  the house cut is FILL 1 and FILL 1 draws `radio_button_unchecked` as a
+   *  solid disc. The done item rides `checklist.done`'s bare check until
+   *  the glyph table carries `check_circle` (`pnpm icons:glyphs`), when a
+   *  completion-only done key takes the filled check-circle of this same
+   *  diameter. */
+  'checklist.pending': {
+    iconAsset: UiIconAsset.Vector,
+    viewBox: '0 0 24 24',
+    paths: [
+      {
+        d: 'M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0z',
+        fill: 'none',
+        stroke: 'currentColor',
+        strokeWidth: 2,
+      },
+    ],
+  },
   /** Instagram — Material carries no brand glyphs. The v2 stroke mark:
    *  rounded square, lens, dot; 2-unit strokes on a 24-unit box. */
   'social.instagram': {

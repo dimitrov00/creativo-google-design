@@ -98,8 +98,9 @@ export type UiButtonBorderShape = 'roundedRectangle' | 'capsule';
  * picker from a press on the pill or on anything else it wraps (a
  * portrait), with no script; the button hides the input, draws its own
  * focus ring while the input has keyboard focus and its disabled look
- * while the input is disabled (never while `uiLoading`). A busy pill
- * refuses the label's click like any busy button.
+ * while the input is disabled (never while `uiLoading`), when it takes no
+ * pointer and lights no hover. A busy pill refuses the label's click like
+ * any busy button. Small, it answers 44 like any small button.
  *
  *   <label>
  *     <span uiButton uiButtonStyle="plain" uiControlSize="small">
@@ -149,7 +150,7 @@ export type UiButtonBorderShape = 'roundedRectangle' | 'capsule';
  * @uiNotThis A pill that stays on or off is `uiChip`; an on/off setting is
  *   `uiSwitch`.
  * @uiSlot default The label: a short verb phrase, with a `ui-icon` before it when a glyph helps, or a `ui-label` whose glyph shows alone where the button stands in a bar. Left empty on a `close` or `confirm` button, the role's standard label: its glyph, and the app's word for it as the name. On a `span[uiButton]` in a `<label>`, the `<input type="file">` it opens comes first (the file picker).
- * @uiSlot [uiTrailing] An accessory glyph after the words (a disclosure ›, a pop-up ⌃⌄, an external link ↗); in a section header its own side bearing is the button's trailing padding.
+ * @uiSlot [uiTrailing] An accessory glyph after the words (a disclosure ›, a pop-up ⌃⌄, an external link ↗); in a section header the button takes no trailing padding after it, so its ink ends on the column's edge (its bounds hug its ink, as an SF Symbol's do).
  * @uiState data-icon-only Its label shows the glyph alone: the square glyph box at the size tier.
  * @uiCssVar --ui-button-radius The corner radius, in place of the shape's own (the capsule's, or the large rounded rectangle's). A context block sets it; an alert's answers are square cells.
  * @uiCssVar --ui-button-font The label's type, in place of the size's own (callout; subheadline when small).

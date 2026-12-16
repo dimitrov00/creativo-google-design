@@ -156,7 +156,7 @@ describe('UiButton · the trailing accessory', () => {
     expect(button.lastElementChild?.className).toBe('ui-button__progress');
   });
 
-  it('ends a section header’s plain action on the accessory’s own bearing, keyed on the slot', () => {
+  it('ends a section header’s plain action on the accessory’s ink, keyed on the slot', () => {
     const css = readFileSync(resolve(__dirname, 'button.css'), 'utf8')
       .replace(/\/\*[\s\S]*?\*\//g, '')
       .replace(/\s+/g, ' ')
@@ -681,9 +681,14 @@ describe('button.css · the file picker', () => {
     ).toBeGreaterThan(css.indexOf(`.ui-button${HOLDS}:focus-visible) {`));
   });
 
-  it('dims with a disabled input, never while busy', () => {
+  it('dims with a disabled input and takes no pointer, never while busy', () => {
     const dim = `.ui-button:not([data-state='loading'])${HOLDS}:disabled)`;
-    expect(rule(dim)).toBe('opacity: var(--sys-opacity-disabled);');
+    // No pointer (≙ `.disabled(_:)`, no highlight): the span never matches
+    // the `:not(:disabled)` that gates the hover and press rules.
+    expect(rule(dim)).toBe(
+      'opacity: var(--sys-opacity-disabled); pointer-events: none;',
+    );
+    expect(document.createElement('span').matches(':disabled')).toBe(false);
 
     const pill = document.createElement('span');
     pill.className = 'ui-button';
@@ -702,6 +707,31 @@ describe('button.css · the file picker', () => {
     nested.className = 'ui-button';
     nested.appendChild(document.createElement('span')).appendChild(input);
     expect(nested.matches(dim)).toBe(false);
+  });
+
+  it('answers 44 when small, past its 36 paint on the block axis, as any small button does', () => {
+    const SLOP =
+      'calc((var(--control-size-small) - var(--control-size-regular)) / 2)';
+    const target = `.ui-button[data-control-size='small']${HOLDS})::before`;
+    expect(rule(target)).toBe(
+      `content: ''; position: absolute; inset: ${SLOP} 0;`,
+    );
+    // The same box the small button's own slop draws, anchored by the
+    // picker's zero-specificity `position: relative`.
+    expect(
+      rule(".ui-button[data-control-size='small']:where(button, a)::before"),
+    ).toBe(rule(target));
+
+    const host = `.ui-button[data-control-size='small']${HOLDS})`;
+    const pill = document.createElement('span');
+    pill.className = 'ui-button';
+    pill.dataset['controlSize'] = 'small';
+    expect(pill.matches(host)).toBe(false);
+    const input = pill.appendChild(document.createElement('input'));
+    input.type = 'file';
+    expect(pill.matches(host)).toBe(true);
+    pill.dataset['controlSize'] = 'regular';
+    expect(pill.matches(host)).toBe(false);
   });
 });
 

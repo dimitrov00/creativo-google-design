@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import type { UiImageScale } from '@creativo/ui/environment';
@@ -197,13 +197,13 @@ describe('UiIcon', () => {
 });
 
 /*
- * A ROW'S TRAILING ACCESSORY ENDS ON THE ROW'S MARGIN (≙ a List row's
- * disclosure indicator and a menu Picker's ⌃⌄ ending on the trailing
- * margin a Toggle ends on): in the row's accessories (`listRow`) the
- * disclosure › and the pop-up ⌃⌄ give back the Material square's trailing
- * padding, measured from the bundled artwork; elsewhere the square stays.
+ * A TRAILING ACCESSORY'S BOUNDS HUG ITS INK (≙ an SF Symbol, whose bounds
+ * hug its ink wherever it stands): the disclosure › and the pop-up ⌃⌄ give
+ * back the Material square's trailing padding, measured from the bundled
+ * artwork. Keyed on the intent alone — the glyph's own trait, never its
+ * place.
  */
-describe('icon.css · a row accessory’s side bearing', () => {
+describe('icon.css · a trailing accessory’s side bearing', () => {
   const css = readFileSync(resolve(__dirname, 'icon.css'), 'utf8')
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/\s+/g, ' ');
@@ -275,13 +275,11 @@ describe('icon.css · a row accessory’s side bearing', () => {
     ['nav.disclosure', 'chevron_right', '0.375em'],
     ['field.popUp', 'unfold_more', '0.33em'],
   ] as const)(
-    'gives back %s’s trailing bearing in a row, in the glyph’s own em',
+    'gives back %s’s trailing bearing, in the glyph’s own em',
     (intent, glyph, bearing) => {
-      expect(
-        rule(
-          `.ui-icon[data-ui-context='listRow'][data-name='${intent}'] > .ui-icon__glyph`,
-        ),
-      ).toBe(`margin-inline-end: -${bearing};`);
+      expect(rule(`.ui-icon[data-name='${intent}'] > .ui-icon__glyph`)).toBe(
+        `margin-inline-end: -${bearing};`,
+      );
       // The value is the artwork's: its ink ends that far short of the
       // 960-unit box, to a hundredth of the box.
       const ink = rightmost(pathOf(glyph) as string);
@@ -289,33 +287,82 @@ describe('icon.css · a row accessory’s side bearing', () => {
     },
   );
 
-  it('keeps the square everywhere else: only a row’s accessory is trimmed', () => {
+  it('keys the trim on the intent alone, never on where the glyph stands', () => {
     const trims = [
       ...css.matchAll(/([^{}]+)\{[^{}]*margin-inline-end[^{}]*\}/g),
     ].map(([, selector]) => (selector as string).trim());
-    expect(trims).toHaveLength(2);
-    for (const selector of trims) {
-      expect(selector).toContain("[data-ui-context='listRow']");
-    }
+    expect(trims).toEqual([
+      ".ui-icon[data-name='nav.disclosure'] > .ui-icon__glyph",
+      ".ui-icon[data-name='field.popUp'] > .ui-icon__glyph",
+    ]);
   });
 });
 
-describe('UiIcon · a row accessory says where it stands', () => {
-  it('stamps the row’s context, which the trim keys on, and the page’s elsewhere', () => {
-    const matrix = renderInEachContext({
-      template: '<ui-icon uiName="nav.disclosure" />',
-      imports: [UiIcon],
-      contexts: ['listRow', 'content', 'sectionHeader'],
-    });
-    expect(matrix.at('listRow').getAttribute('data-ui-context')).toBe(
-      'listRow',
-    );
-    expect(matrix.at('content').getAttribute('data-ui-context')).toBe(
-      'content',
-    );
-    // A section header's «Всички ›» keeps the bearing as its padding.
-    expect(matrix.at('sectionHeader').getAttribute('data-ui-context')).toBe(
-      'sectionHeader',
+describe('UiIcon · a trailing accessory trims itself wherever it stands', () => {
+  it.each(['nav.disclosure', 'field.popUp'] as const)(
+    '%s meets its trim in every context, a row’s, a header’s and a bar’s alike',
+    (intent) => {
+      const matrix = renderInEachContext({
+        template: `<ui-icon uiName="${intent}" />`,
+        imports: [UiIcon],
+      });
+      const trim = `.ui-icon[data-name='${intent}'] > .ui-icon__glyph`;
+      for (const context of matrix.contexts) {
+        const glyph = matrix.at(context).querySelector('.ui-icon__glyph');
+        expect({ context, trimmed: glyph?.matches(trim) }).toEqual({
+          context,
+          trimmed: true,
+        });
+      }
+    },
+  );
+});
+
+/*
+ * THE INK KNOB PAINTS A GLYPH, NEVER A WORD (the accent law, 2026-09-29:
+ * colour is a shape, words are ink). A bordered button sets
+ * `--ui-icon-ink: var(--sys-color-accent)` on itself and the knob inherits
+ * through its words; only the glyph reads it, so the accent it carries can
+ * never reach a word. The law's own spec (accent-rule.spec.ts) reads
+ * `color` declarations and leaves an ink taken through a component's hook
+ * to that component's spec: this is it.
+ */
+describe('icon.css · the ink knob is read by the glyph alone', () => {
+  const REPO_ROOT = resolve(__dirname, '../../../../../..');
+
+  /** Every stylesheet, template and source file under a tree, specs left out. */
+  function* sources(dir: string): Generator<string> {
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- the repository's own source trees.
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (entry.name === 'node_modules' || entry.name.startsWith('.')) continue;
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) yield* sources(path);
+      else if (
+        /\.(css|scss|html|ts)$/.test(entry.name) &&
+        !entry.name.endsWith('.spec.ts')
+      )
+        yield path;
+    }
+  }
+
+  it('is read in icon.css alone, once, as the glyph’s own ink', () => {
+    const readers = ['libs', 'apps']
+      .flatMap((tree) => [...sources(resolve(REPO_ROOT, tree))])
+      .filter((path) =>
+        // eslint-disable-next-line security/detect-non-literal-fs-filename -- a file the walk above found.
+        readFileSync(path, 'utf8')
+          .replace(/\/\*[\s\S]*?\*\//g, '')
+          .includes('var(--ui-icon-ink'),
+      )
+      .map((path) => relative(REPO_ROOT, path).split('\\').join('/'));
+    expect(readers).toEqual(['libs/ui/icons/src/lib/icon/icon.css']);
+
+    const css = readFileSync(resolve(__dirname, 'icon.css'), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ');
+    expect(css.match(/var\(--ui-icon-ink/g)).toHaveLength(1);
+    expect(css).toContain(
+      ':where(.ui-icon) { color: var(--ui-icon-ink, currentColor); }',
     );
   });
 });

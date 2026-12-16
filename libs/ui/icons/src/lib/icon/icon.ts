@@ -63,10 +63,10 @@ import { ICON_LOOKS, resolveIconLook } from './icon.context';
  *
  * Bounds: the glyph's box is the Material square, whose padding leaves a
  * trailing accessory's ink (`nav.disclosure`, `field.popUp`) short of the
- * box's end. In a row's accessories (`listRow`) those two give their
- * bearing back, so they end on the row's margin with a switch (≙ a List
- * row's disclosure indicator and a menu Picker's ⌃⌄); elsewhere the
- * square stays.
+ * box's end. Those two give that bearing back wherever they stand, the
+ * glyph's own trait (≙ an SF Symbol, whose bounds hug its ink): in a row
+ * they end on its margin with a switch, in a button the button's padding
+ * is the only room after them.
  *
  * Accessibility — decorative by default (`aria-hidden`), which is right for
  * a glyph beside a label. A glyph that IS the information takes `uiLabel`
