@@ -10,35 +10,6 @@
       ".ui-spark-bars__bars",
       ".ui-ring-chart__segments"
     ],
-    "libs/ui/controls/src/lib/avatar-group/avatar-group.css": [
-      ".ui-avatar-group > .ui-avatar",
-      ".ui-avatar-group > .ui-avatar + .ui-avatar",
-      ".ui-avatar-group > .ui-avatar + .ui-avatar-group__more"
-    ],
-    "libs/ui/controls/src/lib/avatar-orbit/avatar-orbit.css": [
-      ".ui-avatar-orbit > .ui-avatar.ui-avatar-orbit__center",
-      ".ui-avatar-orbit__ring > .ui-avatar.ui-avatar-orbit__seat[data-control-size='large']",
-      ".ui-avatar-orbit__ring > .ui-avatar.ui-avatar-orbit__seat[data-control-size='regular']"
-    ],
-    "libs/ui/controls/src/lib/avatar/avatar.css": [
-      ".ui-avatar .ui-async-image__placeholder",
-      ".ui-avatar .ui-avatar__fallback .ui-icon"
-    ],
-    "libs/ui/controls/src/lib/chip/chip.css": [
-      ".ui-chip[data-tint='accent'][data-selected] > .ui-icon:first-child"
-    ],
-    "libs/ui/controls/src/lib/choice-menu/choice-menu.css": [
-      "[data-popover-surface] > .ui-list-group + .ui-choice-menu__section",
-      ".ui-choice-menu .ui-choice-menu__box[data-checked] > .ui-icon"
-    ],
-    "libs/ui/controls/src/lib/count-stepper/count-stepper.css": [
-      ".ui-count-stepper__add > .ui-icon"
-    ],
-    "libs/ui/controls/src/lib/date-pill/date-pill.css": [
-      ".ui-date-pill > .ui-menu",
-      ".ui-date-pill__trigger[aria-expanded='true'] .ui-icon",
-      ".ui-date-pill__calendar ui-calendar-grid"
-    ],
     "libs/ui/controls/src/lib/media-card/media-card.css": [
       ".ui-media-card__caption > .ui-badge",
       ":is(button, a):has(> .ui-media-card:only-child)"

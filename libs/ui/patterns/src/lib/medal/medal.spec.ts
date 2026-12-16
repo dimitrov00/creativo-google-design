@@ -1266,7 +1266,7 @@ describe('UiMedal', () => {
         'avatar.css',
       );
       expect(declared(portrait, '--ui-avatar-disc')).toBe(
-        'var(--control-size-extraLarge)',
+        'var(--ui-avatar-display-fit, var(--control-size-extraLarge))',
       );
       expect(avatar).not.toContain('var(--sys-space-unit) * 28');
       expect(declared(sizeRule('extraLarge'), '--ui-medal-disc')).toBe(

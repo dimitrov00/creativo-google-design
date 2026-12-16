@@ -375,7 +375,7 @@
             (mousedown)="$event.preventDefault()"
             (click)="editText(at)"
           >
-            <ui-icon [uiName]="text.glyph" aria-hidden="true" />
+            <ui-icon uiLeading [uiName]="text.glyph" aria-hidden="true" />
             <span class="staff-search-sheet__filter-label"
               >{{ text.label }}</span
             >
@@ -408,7 +408,7 @@
             } @else if (chip.faces[0]; as face) {
             <ui-avatar [uiSrc]="face.src" [uiName]="face.name" />
             } @else {
-            <ui-icon [uiName]="chip.glyph" aria-hidden="true" />
+            <ui-icon uiLeading [uiName]="chip.glyph" aria-hidden="true" />
             }
             <span class="staff-search-sheet__filter-label"
               >{{ chip.label }}</span

@@ -706,7 +706,7 @@ const ON_ACCENT_ALLOWED: readonly Allowed[] = [
   },
   {
     file: 'libs/ui/controls/src/lib/choice-menu/choice-menu.css',
-    selector: '.ui-choice-menu .ui-choice-menu__box[data-checked] > .ui-icon',
+    selector: '.ui-choice-menu__check',
     reason: 'a ticked box’s check on the solid square: a mark',
   },
   {

@@ -3,43 +3,30 @@
      of the one behind it by a ring of the ground (`--ui-avatar-group-ring`,
      the surface unless the consumer says otherwise — white over media),
      the first in front. `isolation` keeps the discs' stacking inside the
-     group. */
+     group.
+
+     The group GIVES its faces that ground and ring through the avatar's own
+     inherited knobs (≙ a facepile writing `.background(Circle().fill(bg))`
+     and `.overlay(Circle().stroke(bg, lineWidth: 2))` on each face it
+     stacks): every disc lays its translucent film over the opaque ground,
+     so a monogram or a loading placeholder never lets the disc behind it
+     bleed through, and wears a 2px ring of it. */
   .ui-avatar-group {
     --ui-avatar-group-overlap: 0.3;
+    --ui-avatar-ground: var(--ui-avatar-group-ring, var(--sys-color-surface));
+    --ui-avatar-ring: 0 0 0 2px var(--ui-avatar-ground);
 
     display: inline-flex;
     align-items: center;
     isolation: isolate;
   }
 
-  /* Every disc lays the avatar's translucent film over the opaque ground
-     (`--ui-avatar-group-ring`, the surface unless the consumer says
-     otherwise), so a monogram or loading placeholder never lets the
-     overlapping disc behind it bleed through. */
-  .ui-avatar-group > .ui-avatar,
-  .ui-avatar-group__more {
-    position: relative;
-    background:
-      linear-gradient(
-        color-mix(
-          in srgb,
-          var(--ui-avatar-ink, currentColor) var(--sys-alpha-fill),
-          transparent
-        ),
-        color-mix(
-          in srgb,
-          var(--ui-avatar-ink, currentColor) var(--sys-alpha-fill),
-          transparent
-        )
-      ),
-      var(--ui-avatar-group-ring, var(--sys-color-surface));
-    box-shadow: 0 0 0 2px var(--ui-avatar-group-ring, var(--sys-color-surface));
-  }
-
   /* Each disc after the first slides under its neighbour by the overlap —
-     read off its OWN disc size, so mixed tiers still meet cleanly. */
-  .ui-avatar-group > .ui-avatar + .ui-avatar,
-  .ui-avatar-group > .ui-avatar + .ui-avatar-group__more {
+     read off its OWN disc size (`--ui-avatar-disc`, which a face and the
+     count each publish on themselves), so mixed tiers still meet cleanly.
+     The group's own run, like the stacking order below: `* + *` names no
+     face, it is the stack's negative spacing (≙ `HStack(spacing: -d × .3)`). */
+  .ui-avatar-group > * + * {
     margin-inline-start: calc(
       -1 * var(--ui-avatar-disc, var(--control-size-regular)) *
         var(--ui-avatar-group-overlap)
@@ -65,19 +52,38 @@
   }
 
   /* The count: a disc of the group's tier, the avatar's own film and ink
-     over the ground (above), tabular so «+12» sits still. */
+     over the group's ground and ring (above), tabular so «+12» sits still.
+     It is the group's own part, so it paints them itself. Its diameter
+     reads the avatar's fit as the faces do, so a group a control holds
+     inset keeps its count the size of its faces. */
   .ui-avatar-group__more {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
     border-radius: var(--control-radius-capsule);
+    background:
+      linear-gradient(
+        color-mix(
+          in srgb,
+          var(--ui-avatar-ink, currentColor) var(--sys-alpha-fill),
+          transparent
+        ),
+        color-mix(
+          in srgb,
+          var(--ui-avatar-ink, currentColor) var(--sys-alpha-fill),
+          transparent
+        )
+      ),
+      var(--ui-avatar-ground);
+    box-shadow: var(--ui-avatar-ring);
     font-variant-numeric: tabular-nums;
     font-weight: 700;
   }
 
   .ui-avatar-group[data-control-size='small'] > .ui-avatar-group__more {
-    --ui-avatar-disc: var(--control-size-small);
+    --ui-avatar-disc: var(--ui-avatar-fit, var(--control-size-small));
 
     inline-size: var(--ui-avatar-disc);
     block-size: var(--ui-avatar-disc);
@@ -85,7 +91,7 @@
     font-weight: 700;
   }
   .ui-avatar-group[data-control-size='regular'] > .ui-avatar-group__more {
-    --ui-avatar-disc: var(--control-size-regular);
+    --ui-avatar-disc: var(--ui-avatar-fit, var(--control-size-regular));
 
     inline-size: var(--ui-avatar-disc);
     block-size: var(--ui-avatar-disc);
@@ -93,7 +99,7 @@
     font-weight: 700;
   }
   .ui-avatar-group[data-control-size='large'] > .ui-avatar-group__more {
-    --ui-avatar-disc: var(--control-size-large);
+    --ui-avatar-disc: var(--ui-avatar-fit, var(--control-size-large));
 
     inline-size: var(--ui-avatar-disc);
     block-size: var(--ui-avatar-disc);

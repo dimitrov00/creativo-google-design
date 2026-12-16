@@ -204,4 +204,24 @@ describe('count-stepper.css', () => {
       'clip-path: inset(calc(var(--ui-count-stepper-slop) * -1) round var(--control-radius-capsule));',
     );
   });
+
+  it('lays the + and the ✓ in one cell by its own parts, and stills them under reduced motion', () => {
+    expect(css).toContain(
+      '.ui-count-stepper__plus, .ui-count-stepper__check { grid-area: 1 / 1;',
+    );
+    const reduced = css.slice(
+      css.indexOf('@media (prefers-reduced-motion: reduce) {'),
+    );
+    expect(reduced).toContain(
+      '.ui-count-stepper__plus, .ui-count-stepper__check,',
+    );
+    // The icon is never named: the stepper styles only itself.
+    expect(css).not.toContain('.ui-icon');
+  });
+
+  it('rings a focused half or square at the house width and offset', () => {
+    expect(css).toContain(
+      '.ui-count-stepper__add:focus-visible, .ui-count-stepper__step:focus-visible { outline: var(--sys-focus-ring-width) solid var(--sys-color-accent); outline-offset: var(--sys-focus-ring-offset); }',
+    );
+  });
 });

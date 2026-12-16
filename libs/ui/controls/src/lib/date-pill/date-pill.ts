@@ -28,6 +28,7 @@ import {
 } from './date-pill.context';
 import { formatDayPill } from '@creativo/ui/wall-clock';
 import { UiButton } from '@creativo/ui/button';
+import { UiForegroundStyleDirective } from '@creativo/ui/modifiers';
 import {
   UiMonthPicker,
   type UiMonthPickerRelative,
@@ -67,9 +68,17 @@ import {
  */
 @Component({
   selector: 'ui-date-pill',
-  imports: [UiButton, UiIcon, UiMenu, UiMenuTrigger, UiMonthPicker],
+  imports: [
+    UiButton,
+    UiForegroundStyleDirective,
+    UiIcon,
+    UiMenu,
+    UiMenuTrigger,
+    UiMonthPicker,
+  ],
   template: `
     <ui-menu
+      class="ui-date-pill__menu"
       uiRole="dialog"
       [uiAlignment]="look().alignment"
       [uiPresented]="uiPresented()"
@@ -96,7 +105,12 @@ import {
           [attr.data-testid]="uiTestId() + '-value'"
           >{{ label() }}</span
         >
-        <ui-icon uiName="field.expand" aria-hidden="true" />
+        <!-- Open, the chevron carries the accent; the label stays ink. -->
+        <ui-icon
+          uiName="field.expand"
+          aria-hidden="true"
+          [uiForegroundStyle]="uiPresented() ? 'accent' : undefined"
+        />
       </button>
       @if (uiPresented()) {
         <ui-month-picker

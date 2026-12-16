@@ -121,10 +121,18 @@ export type UiChoiceToggle = {
   readonly id: string;
 };
 
-/** One section of a choice menu: its caption (or none) and its options. */
-type UiChoiceSection = {
-  readonly title: string;
+/**
+ * One run of a choice menu — a section, or a submenu's run: its options,
+ * and whether it holds its leading column open as a portrait rail.
+ */
+type UiChoiceRun = {
   readonly options: readonly UiChoiceOption[];
+  readonly railed: boolean;
+};
+
+/** One section of a choice menu: its caption (or none) and its run. */
+type UiChoiceSection = UiChoiceRun & {
+  readonly title: string;
 };
 
 /**
@@ -157,7 +165,10 @@ export class UiChoiceLeading {
  * The TRIGGER is the consumer's — a pill, a chip, an avatar button — and is
  * projected by `[uiMenuTrigger]`, exactly as with a bare `ui-menu`. Extra
  * content after the options (a second group holding an action) projects
- * into the default slot.
+ * into the default slot. The picker shrinks with the column it stands in
+ * (`max-inline-size: 100%`), as its menu does; standing in a list, the
+ * picker is the row: it and its menu take the row's width, so a
+ * `uiListRow` trigger fills the run (≙ a Picker in a List).
  *
  * WHERE ITS CONTENT STANDS (docs/designs/contextual-styling.md § 3.5, § 4):
  * what the consumer writes inside it lands on the menu's surface, so the
@@ -202,6 +213,7 @@ export class UiChoiceLeading {
   ],
   template: `
     <ui-menu
+      class="ui-choice-menu__menu"
       [uiAlignment]="look().alignment"
       [uiPlacement]="placement()"
       [uiPresented]="uiPresented()"
@@ -232,7 +244,7 @@ export class UiChoiceLeading {
             role="group"
             [attr.aria-label]="page.childrenTitle ?? page.label"
           >
-            @for (option of run; track option.id) {
+            @for (option of run.options; track option.id) {
               <button
                 type="button"
                 uiMenuItem
@@ -248,7 +260,11 @@ export class UiChoiceLeading {
                  exists inside a block is projected by that block's single root,
                  so each branch has exactly one. -->
                 @if (leading(); as slot) {
-                  <span uiLeading>
+                  <span
+                    uiLeading
+                    class="ui-choice-menu__leading"
+                    [attr.data-rail]="run.railed ? '' : null"
+                  >
                     <ng-container
                       *ngTemplateOutlet="
                         slot.template;
@@ -258,7 +274,11 @@ export class UiChoiceLeading {
                     />
                   </span>
                 } @else if (option.avatarSrc !== undefined) {
-                  <span uiLeading>
+                  <span
+                    uiLeading
+                    class="ui-choice-menu__leading"
+                    [attr.data-rail]="run.railed ? '' : null"
+                  >
                     <ui-avatar
                       [uiSrc]="option.avatarSrc"
                       [uiName]="option.label"
@@ -267,7 +287,12 @@ export class UiChoiceLeading {
                     />
                   </span>
                 } @else if (option.icon) {
-                  <ui-icon uiLeading [uiName]="option.icon" />
+                  <ui-icon
+                    uiLeading
+                    class="ui-choice-menu__leading"
+                    [attr.data-rail]="run.railed ? '' : null"
+                    [uiName]="option.icon"
+                  />
                 }
                 {{ option.label }}
                 <span
@@ -277,7 +302,10 @@ export class UiChoiceLeading {
                   aria-hidden="true"
                 >
                   @if (option.checked) {
-                    <ui-icon uiName="checklist.done" />
+                    <ui-icon
+                      class="ui-choice-menu__check"
+                      uiName="checklist.done"
+                    />
                   }
                 </span>
               </button>
@@ -285,10 +313,11 @@ export class UiChoiceLeading {
           </ui-list-group>
         }
       } @else {
-        @for (section of sections(); track $index) {
+        @for (section of sections(); track $index; let first = $first) {
           @if (section.title) {
             <span
               class="ui-menu__caption ui-choice-menu__section"
+              [attr.data-after-section]="first ? null : ''"
               uiText
               uiFont="footnote"
               uiForegroundStyle="secondary"
@@ -322,7 +351,11 @@ export class UiChoiceLeading {
                    exists inside a block is projected by that block's single root,
                    so each branch has exactly one. -->
                   @if (leading(); as slot) {
-                    <span uiLeading>
+                    <span
+                      uiLeading
+                      class="ui-choice-menu__leading"
+                      [attr.data-rail]="section.railed ? '' : null"
+                    >
                       <ng-container
                         *ngTemplateOutlet="
                           slot.template;
@@ -332,7 +365,11 @@ export class UiChoiceLeading {
                       />
                     </span>
                   } @else if (option.avatarSrc !== undefined) {
-                    <span uiLeading>
+                    <span
+                      uiLeading
+                      class="ui-choice-menu__leading"
+                      [attr.data-rail]="section.railed ? '' : null"
+                    >
                       <ui-avatar
                         [uiSrc]="option.avatarSrc"
                         [uiName]="option.label"
@@ -341,7 +378,12 @@ export class UiChoiceLeading {
                       />
                     </span>
                   } @else if (option.icon) {
-                    <ui-icon uiLeading [uiName]="option.icon" />
+                    <ui-icon
+                      uiLeading
+                      class="ui-choice-menu__leading"
+                      [attr.data-rail]="section.railed ? '' : null"
+                      [uiName]="option.icon"
+                    />
                   }
                   <span class="ui-choice-menu__lines">
                     <span>{{ option.label }}</span>
@@ -377,7 +419,11 @@ export class UiChoiceLeading {
                  exists inside a block is projected by that block's single root,
                  so each branch has exactly one. -->
                   @if (leading(); as slot) {
-                    <span uiLeading>
+                    <span
+                      uiLeading
+                      class="ui-choice-menu__leading"
+                      [attr.data-rail]="section.railed ? '' : null"
+                    >
                       <ng-container
                         *ngTemplateOutlet="
                           slot.template;
@@ -387,7 +433,11 @@ export class UiChoiceLeading {
                       />
                     </span>
                   } @else if (option.avatarSrc !== undefined) {
-                    <span uiLeading>
+                    <span
+                      uiLeading
+                      class="ui-choice-menu__leading"
+                      [attr.data-rail]="section.railed ? '' : null"
+                    >
                       <ui-avatar
                         [uiSrc]="option.avatarSrc"
                         [uiName]="option.label"
@@ -396,7 +446,12 @@ export class UiChoiceLeading {
                       />
                     </span>
                   } @else if (option.icon) {
-                    <ui-icon uiLeading [uiName]="option.icon" />
+                    <ui-icon
+                      uiLeading
+                      class="ui-choice-menu__leading"
+                      [attr.data-rail]="section.railed ? '' : null"
+                      [uiName]="option.icon"
+                    />
                   }
                   @if (option.description) {
                     <span class="ui-choice-menu__lines">
@@ -499,7 +554,10 @@ export class UiChoiceMenu implements UiEnvironmentSource {
       if (last !== undefined && last.title === title) last.options.push(option);
       else out.push({ title, options: [option] });
     }
-    return out;
+    return out.map((section) => ({
+      ...section,
+      railed: this.railed(section.options),
+    }));
   });
   readonly uiPresented = model(false);
   readonly uiPicked = output<string>();
@@ -516,13 +574,13 @@ export class UiChoiceMenu implements UiEnvironmentSource {
     return this.uiOptions().find((option) => option.id === id) ?? null;
   });
   /** The submenu's runs: its «all» box alone first, then the list's boxes. */
-  protected readonly submenuRuns = computed<
-    readonly (readonly UiChoiceOption[])[]
-  >(() => {
+  protected readonly submenuRuns = computed<readonly UiChoiceRun[]>(() => {
     const children = this.submenu()?.children ?? [];
     const all = children.filter((option) => option.all === true);
     const rest = children.filter((option) => option.all !== true);
-    return [all, rest].filter((run) => run.length > 0);
+    return [all, rest]
+      .filter((run) => run.length > 0)
+      .map((options) => ({ options, railed: this.railed(options) }));
   });
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -553,6 +611,21 @@ export class UiChoiceMenu implements UiEnvironmentSource {
     effect(() => {
       if (!this.uiPresented()) untracked(() => this.page.set(null));
     });
+  }
+
+  /**
+   * A PICKER's leading column, held open by the RUN: only when portraits
+   * are in it (an option that is a person, or the consumer's own leading
+   * template, which draws one). A row WITHOUT a face in a run that has
+   * them still owes the same rail, or every name below it steps sideways
+   * (HIG — list rows keep one leading rail). A run of plain glyphs wants
+   * no rail.
+   */
+  private railed(options: readonly UiChoiceOption[]): boolean {
+    return (
+      this.leading() !== undefined ||
+      options.some((option) => option.avatarSrc !== undefined)
+    );
   }
 
   protected isSelected(option: UiChoiceOption): boolean {

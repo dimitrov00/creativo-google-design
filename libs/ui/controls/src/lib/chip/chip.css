@@ -17,9 +17,17 @@
        a sheet: a step lifted from whatever the chip lands on — a page, a
        sheet, a card, a menu. The opaque surface grey it painted before read
        pasted on over a sheet and vanished on an elevated surface, whose
-       grey it nearly matched. */
-    background: var(--sys-color-fill);
-    color: var(--sys-color-foreground);
+       grey it nearly matched.
+
+       KNOBS (chip.ts): the fill, the ink and a hairline edge while off
+       (`--ui-chip-fill`, `--ui-chip-ink`, `--ui-chip-edge`), and the fill
+       and ink while on (`--ui-chip-selected-fill`, `--ui-chip-selected-ink`)
+       — a caller's own toggle look (≙ a custom `ToggleStyle`), set on its
+       own container. Unset, the edge is transparent: the same pixels as no
+       edge. */
+    background: var(--ui-chip-fill, var(--sys-color-fill));
+    color: var(--ui-chip-ink, var(--sys-color-foreground));
+    box-shadow: inset 0 0 0 1px var(--ui-chip-edge, transparent);
     font: var(--sys-font-subheadline);
     font-weight: 600;
     cursor: pointer;
@@ -27,8 +35,19 @@
       background-color var(--sys-motion-duration-regular)
         var(--sys-motion-ease-standard),
       color var(--sys-motion-duration-regular) var(--sys-motion-ease-standard),
+      box-shadow var(--sys-motion-duration-regular)
+        var(--sys-motion-ease-standard),
       transform var(--sys-motion-duration-instant)
         var(--sys-motion-ease-standard);
+  }
+
+  /* FLOATING CHROME (modifiers.css «Floating chrome»): in a bar that
+     content scrolls under, the translucent fill frosts from the bar's
+     `--ui-control-backdrop` (floating-chrome/control-backdrop.ts); none
+     elsewhere. Zero specificity, so a material of the chip's own wins. */
+  :where(.ui-chip) {
+    -webkit-backdrop-filter: var(--ui-control-backdrop, none);
+    backdrop-filter: var(--ui-control-backdrop, none);
   }
 
   .ui-chip[data-control-size='small'] {
@@ -59,10 +78,14 @@
   }
 
   .ui-chip[data-selected] {
-    --ui-avatar-group-ring: var(--sys-color-primary);
+    --ui-avatar-group-ring: var(
+      --ui-chip-selected-fill,
+      var(--sys-color-primary)
+    );
 
-    background: var(--sys-color-primary);
-    color: var(--sys-color-on-primary);
+    background: var(--ui-chip-selected-fill, var(--sys-color-primary));
+    color: var(--ui-chip-selected-ink, var(--sys-color-on-primary));
+    box-shadow: none;
   }
 
   /* A CHIP WITH A FACE (2026-09-22) — the person as a token, Material's
@@ -83,8 +106,9 @@
      filter. THE ACCENT LAW (2026-09-29): the accent's selected wash under
      the primary ink (15.13:1 at the worst in light, 9.72:1 in dark), where
      a solid accent under a white 13px label read 3.04:1. A glyph the chip
-     leads with is the orange; its label names it. The untinted selection
-     above (primary fill, on-primary ink) is unchanged. */
+     leads with (its `[uiLeading]` slot, ≙ a Label's icon) is the orange,
+     through the icon's own ink knob; its label names it. The untinted
+     selection above (primary fill, on-primary ink) is unchanged. */
   .ui-chip[data-tint='accent'][data-selected] {
     --ui-avatar-group-ring: color-mix(
       in srgb,
@@ -99,8 +123,8 @@
     );
     color: var(--sys-color-foreground);
   }
-  .ui-chip[data-tint='accent'][data-selected] > .ui-icon:first-child {
-    color: var(--sys-color-accent);
+  .ui-chip[data-tint='accent'][data-selected] > [uileading] {
+    --ui-icon-ink: var(--sys-color-accent);
   }
 
   /* HOVER AND PRESS — the chip's own tiers (styling conventions: buttons
@@ -126,7 +150,7 @@
       background: color-mix(
         in srgb,
         currentColor var(--sys-alpha-fill-hover),
-        var(--sys-color-fill)
+        var(--ui-chip-fill, var(--sys-color-fill))
       );
     }
     .ui-chip[data-selected]:where(button, a):hover:not(
@@ -137,7 +161,7 @@
       background: color-mix(
         in srgb,
         currentColor var(--sys-alpha-fill-hover),
-        var(--sys-color-primary)
+        var(--ui-chip-selected-fill, var(--sys-color-primary))
       );
     }
     .ui-chip[data-tint='accent'][data-selected]:where(button, a):hover:not(
@@ -165,7 +189,7 @@
     background: color-mix(
       in srgb,
       currentColor var(--sys-alpha-press),
-      var(--sys-color-fill)
+      var(--ui-chip-fill, var(--sys-color-fill))
     );
     transform: scale(var(--sys-press-scale-control));
   }
@@ -177,7 +201,7 @@
     background: color-mix(
       in srgb,
       currentColor var(--sys-alpha-press),
-      var(--sys-color-primary)
+      var(--ui-chip-selected-fill, var(--sys-color-primary))
     );
   }
   .ui-chip[data-tint='accent'][data-selected]:where(button, a):active:not(
