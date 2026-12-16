@@ -36,16 +36,6 @@
   gap: calc(var(--sys-space-unit) / 2);
 }
 
-/* Two of the three segments arrive wrapped in their own `ui-menu` host, so
-   the cluster's flex children are host · button · host. The hosts stay in
-   layout DELIBERATELY: `display: contents` would flatten them, and the menu
-   anchors its popover to its own box — removing that box drops the surface
-   onto some ancestor and the calendar opens in the wrong place. The seam
-   falls between the hosts, which is the same seam. */
-.staff-cluster > ui-menu {
-  display: inline-flex;
-}
-
 /* Each segment owns the surface; the wrapper stays chromeless. */
 /* NO FILL OF ITS OWN (owner, 2026-09-09). Each segment is a DS `bordered` /
    `neutral` button, so the fill, the ink and the hover/press states are the
@@ -59,25 +49,32 @@
     var(--sys-motion-ease-standard);
 }
 
-/* The group's OUTER corners ride the prominent rung — leading and trailing
-   here rather than top and bottom, the run having been turned on its side.
+/* The group's OUTER corners ride the capsule — leading and trailing here
+   rather than top and bottom, the run having been turned on its side.
  *
  * Matched through the WRAPPER, exactly as the list-group recipe does it:
  * `:first-child` on the segment itself is true of every menu-wrapped button
  * (each is the first child of its own host), so the trailing corners landed
  * on the leading edge of the last segment. The position that matters is the
- * wrapper's within the cluster. */
+ * wrapper's within the cluster.
+ *
+ * A FINITE CAPSULE: half the segment's height, not the 9999px capsule
+ * token. Radii that overflow their box are all scaled down together (CSS
+ * Backgrounds § 5.5), so a 9999px pair on one side squeezed the other
+ * side's subtle corners to nothing: the first and last segments met the
+ * middle one square against round. Half the height draws the same capsule
+ * end and leaves the inner seams their subtle rung. */
 .staff-cluster > :first-child .staff-cluster__item,
 .staff-cluster > .staff-cluster__item:first-child {
-  border-start-start-radius: var(--control-radius-capsule);
-  border-end-start-radius: var(--control-radius-capsule);
+  border-start-start-radius: calc(var(--control-size-regular) / 2);
+  border-end-start-radius: calc(var(--control-size-regular) / 2);
   corner-shape: round;
 }
 
 .staff-cluster > :last-child .staff-cluster__item,
 .staff-cluster > .staff-cluster__item:last-child {
-  border-start-end-radius: var(--control-radius-capsule);
-  border-end-end-radius: var(--control-radius-capsule);
+  border-start-end-radius: calc(var(--control-size-regular) / 2);
+  border-end-end-radius: calc(var(--control-size-regular) / 2);
   corner-shape: round;
 }
 

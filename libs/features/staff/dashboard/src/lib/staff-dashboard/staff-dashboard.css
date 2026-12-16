@@ -388,9 +388,10 @@
  *
  * It keeps the fact column's glyph-then-value shape but hugs its content:
  * in the foot's flex row a fact's `min-inline-size: 0` would let it collapse
- * against the marks. The glyph matches `.agenda-card__mark`'s size, so the
- * trailing gutter reads as one row of marks rather than a small one and a
- * large one. The COUNT is set at the tag's size — caption, «1/2» tight
+ * against the marks. The glyph takes the marks' step (`uiImageScale="small"`
+ * on both, in the template), so the trailing gutter reads as one row of
+ * marks rather than a small one and a large one, and the quiet ink of a
+ * mark (`uiForegroundStyle="tertiary"`). The COUNT is set at the tag's size — caption, «1/2» tight
  * (owner, 2026-09-16: "match the size of the −/+ minutes, and vertically
  * centred") — so the two figures of the foot are one line box, centred on
  * the marks beside them.
@@ -402,11 +403,6 @@
   gap: var(--sys-space-tight);
   margin-inline-end: var(--sys-space-tight);
   white-space: nowrap;
-}
-
-.agenda-card__party ui-icon {
-  font-size: 1rem;
-  color: var(--sys-color-tertiary-label, var(--sys-color-secondary-label));
 }
 
 /* ONE VOICE FOR EVERY FACT BUT THE NAME.
@@ -427,10 +423,6 @@
   flex: 0 0 auto;
 }
 
-.agenda-card__mark {
-  font-size: 1rem;
-}
-
 /* ── IDENTITY, CHANNEL TWO — THE BARBER'S DISC ────────────────────────
    In the trailing cluster beside the marks, and SMALL: it is a marginal
    note about the row, not a second portrait competing with the client's.
@@ -442,24 +434,27 @@
    top of them when the barber has one, and shows through as their chair's
    colour when they do not. The ink is one declaration correct in both
    themes: a light background with dark tones resolves near-white, a dark
-   background with light tones resolves near-black. */
+   background with light tones resolves near-black.
+
+   All through the avatar's own knobs (≙ `.frame` and `.background` on one
+   view): its diameter, its fill in place of the film, its monogram's ink. */
 .agenda-card__barber-face {
-  --ui-avatar-disc: 1.375rem; /* 22px — a mark, not a portrait */
-  flex: 0 0 auto;
-  inline-size: 1.375rem;
-  block-size: 1.375rem;
-  border-radius: 50%;
-  corner-shape: round;
-  font-size: 0.5625rem;
-  font-weight: 700;
-  background: var(--barber-tone, var(--sys-color-secondary-label));
+  --ui-avatar-fit: 1.375rem; /* 22px — a mark, not a portrait */
+  --ui-avatar-fill: var(--barber-tone, var(--sys-color-secondary-label));
   /* ONE declaration, correct in both themes — which is a property of this
      palette, not a coincidence. A white monogram clears 4.50:1 on every
      light fill and a black one 7.40:1 on every dark fill, and
      `--sys-color-background` is white in light and black in dark. The neon
      set needed a token per tone; this one does not. */
-  color: var(--sys-color-background);
-  overflow: hidden;
+  --ui-avatar-ink: var(--sys-color-background);
+  flex: 0 0 auto;
+  /* The monogram's type at a mark's size: the fit keeps the small size's
+     footnote, which overfills a 22px disc, and the avatar has no knob for
+     its type. The weight with it: the small size's `font` shorthand resets
+     the avatar's bold to the footnote's 500, and nine pixels of letter on
+     a coloured disc need the 700 to read. */
+  font-size: 0.5625rem;
+  font-weight: 700;
 }
 
 /* ── A FAILED WRITE, IN A ROW OF ITS OWN ──────────────────────────────
@@ -662,7 +657,14 @@
  * above): the card passes `[receded]` — past, and not a hollow card. */
 
 /* The discs stop the hatch rather than letting it run across a face — the
-   cut-out is the card's own ground, so they read as sitting ON the card. */
+   cut-out is the card's own ground, so they read as sitting ON the card.
+   The client's face is a wrapper, and its avatar's see-through film shows
+   the cut-out under it. On the barber's disc the cut-out is the COLOUR
+   under the avatar's fill, which the avatar lays as an image: the chair's
+   tone (`--ui-avatar-fill`) covers it, so a past card keeps its chair's
+   disc and a monogram that reads (2026-12-16; before, the cut-out replaced
+   the tone and left a near-ground disc with a letter you could barely
+   see). */
 .agenda-card[data-past] :is(.agenda-card__face, .agenda-card__barber-face) {
   border-radius: 50%;
   corner-shape: round;

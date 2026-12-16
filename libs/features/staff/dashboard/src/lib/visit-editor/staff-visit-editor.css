@@ -205,29 +205,18 @@
 
 /* Three targets, each on its own translucent chip — the SAME material the
    date pill beside them sits on, so the head reads as one bar of controls
-   rather than as glyphs beside a control.
+   rather than as glyphs beside a control: the DS's bordered, neutral button
+   at the regular size, said once on the head (the template).
  *
  * They no longer touch: three filled capsules at `gap: 0` merge into one
  * lozenge, which would claim to be a segmented control (pick one of three)
  * when these are three independent actions. A tight seam keeps them
- * adjacent without pretending to be a single picker. Each still clears 44px
- * of hit area; only the ink is small. */
+ * adjacent without pretending to be a single picker. */
 .staff-frame__steps {
   display: inline-flex;
   align-items: center;
   gap: var(--sys-space-tight);
   flex: none;
-}
-
-.staff-frame__steps > .ui-button,
-.staff-frame__expand {
-  min-block-size: max(var(--control-size-regular), 44px);
-  min-inline-size: max(var(--control-size-regular), 44px);
-  /* NO fill of its own any more (owner, 2026-09-09). The 2026-09-04 override
-     that painted these systemFill existed only to match the date pill,
-     which was systemFill then; the pill is a DS `bordered` / `neutral`
-     button now, so all four capsules in this head wear the DS's own recipe
-     and nothing here has to chase it. */
 }
 
 .staff-frame__day {
@@ -245,14 +234,7 @@
   min-inline-size: 0;
 }
 
-.staff-frame__day > ui-date-pill {
-  display: flex;
-  justify-content: flex-end;
-  max-inline-size: 100%;
-}
-
-/* The full-screen control keeps its own width in the head's row; its hit
-   area is the steps' 44px, in the rule above. */
+/* The full-screen control keeps its own width in the head's row. */
 .staff-frame__expand {
   flex: none;
 }

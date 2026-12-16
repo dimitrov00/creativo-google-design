@@ -140,49 +140,6 @@
   overflow-wrap: anywhere;
 }
 
-/* ── TWO TARGETS IN ONE ROW ───────────────────────────────────────────
- *
- * The row pushes the person's page; the `☎` dials. Both clear 44x44 and
- * their accessible names differ, which is what makes the pair legal. The
- * anchor is a sibling of the row (an `<a>` inside a `<button>` is not
- * markup), positioned over the row's trailing end, and the row reserves the
- * width so the chevron never lands underneath it.
- */
-.ui-list-group > .staff-visit__peer {
-  position: relative;
-  display: flex;
-  align-items: stretch;
-}
-
-/* TWO trailing targets on one row, and they must not read as one control.
-   The row is a `<button>`, so the call cannot nest inside it — it is a
-   sibling positioned over the space the row reserves.
- *
- * ⚠ THE TRAILING EDGE IS THE CALL'S. (owner ruling 2026-09-03)
- *
- * This row carries NO trailing chevron — the markup says so in as many
- * words — yet the call was inset by a full `--control-size-regular` to
- * clear one, and a hairline was drawn in the gap to separate the call from
- * it. The result was a chip floating 44px short of the edge with a divider
- * hanging beside it in dead space, seaming the row against nothing.
- *
- * A separator earns its keep between two ADJACENT targets. There is one
- * target out here, so the seam goes and the call takes the trailing edge
- * the way a Contacts row's video/message accessory does. Its own
- * translucent chip is the boundary now: `bordered`+`neutral` paints a
- * surface, and a surface does not need a line drawn next to it to be read
- * as a separate control. */
-.staff-visit__peer > .ui-list-row {
-  flex: 1 1 auto;
-}
-
-/* Only the LABEL is inset, and only by what the chip actually occupies. */
-.staff-visit__peer > .ui-list-row > .ui-list-row__label {
-  padding-inline-end: calc(
-    var(--control-size-regular) + var(--sys-space-compact)
-  );
-}
-
 /* ── THE CLIENT'S WORDS ───────────────────────────────────────────────
  *
  * Someone else's prose, outside every group and marked up as what it is. A
@@ -274,12 +231,6 @@
   --ui-slider-tint: var(--sys-color-promo);
 }
 
-/* A figure row's label wraps rather than running into its pill. */
-.staff-visit__figure-row .ui-list-row__label {
-  white-space: normal;
-  min-inline-size: 0;
-}
-
 /* THE WAY OFF — the chip's own capsule, red ink under the thumb. */
 
 @media (hover: hover) {
@@ -327,20 +278,6 @@
   color: var(--sys-color-secondary-label);
 }
 
-/* THE ASIDE — a secondary docked beside the primary, hugging it on the
-   thumb rail: the call beside «Запази» at the root (owner, 2026-09-09:
-   "the most common action you do when you open the appointment") and
-   «Нов клиент» beside the ✓ on the client page (owner, 2026-09-22). It
-   takes the bar's auto margin and the prominent button beside it gives its
-   own up — the two travel together, opposite the total. */
-.staff-visit__dock > .staff-visit__dock-aside {
-  margin-inline-start: auto;
-}
-
-.staff-visit__dock > .staff-visit__dock-aside + .ui-button {
-  margin-inline-start: 0;
-}
-
 /* THE TOTAL, docked leading opposite the primary verb — Apple Pay's shape,
    and the reason `В салона` is no longer the last row of `ПАРИ` (see the
    ruling in the template). Label over figure, on the bar's own chromeless
@@ -377,9 +314,4 @@
    one must not be invented for a single row. */
 .staff-visit__destructive {
   margin-block-start: var(--sys-space-comfortable);
-}
-
-/* The row carries no label, so the steps own the leading edge outright. */
-.staff-visit__daynav > .ui-list-row__label {
-  display: none;
 }

@@ -158,7 +158,7 @@ import { StaffEventHead } from '@creativo/features/shared/visits';
 import { intlLocaleOf } from '@creativo/infrastructure/i18n';
 import { formatCurrencyUnit, formatDayPill } from '@creativo/ui/wall-clock';
 import { injectFrameFullscreen } from '../shared/frame-fullscreen';
-import { UiFlow, UiScrollColumn, UiStack } from '@creativo/ui/layout';
+import { UiFlow, UiScrollColumn, UiSpacer, UiStack } from '@creativo/ui/layout';
 import {
   UiMaterialDirective,
   UiForegroundStyleDirective,
@@ -178,7 +178,11 @@ import {
   UiSheetActionBar,
   UiSheetHeadline,
 } from '@creativo/ui/patterns';
-import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
+import {
+  UiButtonStyleDirective,
+  UiHeaderProminenceDirective,
+  UiTintDirective,
+} from '@creativo/ui/environment';
 import {
   type GridColumn,
   type GridCommit,
@@ -244,8 +248,10 @@ const TRACK_DAY_END: TrackMinute = TrackMinute.ofProven(DAY_MINUTES);
     UiChoiceMenu,
     UiChoiceTiles,
     UiDatePill,
+    UiButtonStyleDirective,
     UiForegroundStyleDirective,
     UiHeaderProminenceDirective,
+    UiTintDirective,
     UiIcon,
     UiLabel,
     UiMap,
@@ -264,6 +270,7 @@ const TRACK_DAY_END: TrackMinute = TrackMinute.ofProven(DAY_MINUTES);
     UiFlow,
     ServiceCoverGridComponent,
     UiScrollColumn,
+    UiSpacer,
     UiStack,
     UiTextDirective,
     UiCodeField,

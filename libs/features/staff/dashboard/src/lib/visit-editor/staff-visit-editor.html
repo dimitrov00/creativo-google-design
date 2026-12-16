@@ -176,126 +176,101 @@
       <span uiText uiFont="footnote" uiForegroundStyle="secondary">
         {{ t('staff.visit.onVisit') }}
       </span>
+      <ng-container
+        *ngTemplateOutlet="
+          clientGroup;
+          context: {
+            rows: pickedRows(),
+            label: t('staff.visit.onVisit'),
+            prefix: 'staff-visit-picked-',
+          }
+        "
+      />
+    </ui-stack>
+    }
+    <!-- A RUN OF PERSON ROWS, once: the small face, the name over the line,
+         the accent check when they are on the visit (owner, 2026-09-09: "no
+         indication it was added"). The trailing rail is STATIC; only the
+         glyph comes and goes.
+         THE GROUP IS THE TEMPLATE'S, not only its rows (2026-12-16): a row
+         takes its place from where its template is DECLARED (DI follows
+         the declaration), and a row template declared out here, outside
+         every group, drew its rows in the page's content — no segment, no
+         seam — whichever group it was stamped into. -->
+    <ng-template
+      #clientGroup
+      let-rows="rows"
+      let-label="label"
+      let-testId="testId"
+      let-prefix="prefix"
+    >
       <ul
         uiListGroup
         class="staff-visit__group"
-        [attr.aria-label]="t('staff.visit.onVisit')"
+        [attr.aria-label]="label"
+        [attr.data-testid]="testId ?? null"
       >
-        @for (option of pickedRows(); track option.id) {
-        <ng-container
-          *ngTemplateOutlet="
-            clientRow;
-            context: { option: option, prefix: 'staff-visit-picked-' }
-          "
-        />
-        }
-      </ul>
-    </ui-stack>
-    }
-    <!-- A PERSON ROW, once: the small face, the name over the line, the
-         accent check when they are on the visit (owner, 2026-09-09: "no
-         indication it was added"). The trailing rail is STATIC; only the
-         glyph comes and goes. -->
-    <ng-template #clientRow let-option="option" let-prefix="prefix">
-      <li>
-        <button
-          uiListRow
-          uiSize="regular"
-          uiAlignment="leading"
-          type="button"
-          role="checkbox"
-          [uiInteractive]="true"
-          [uiSelected]="option.selected"
-          [disabled]="option.locked"
-          [attr.aria-checked]="option.selected"
-          [attr.data-testid]="(prefix ?? 'staff-visit-client-') + option.id"
-          (click)="toggleClient(option)"
-        >
-          <span uiLeading>
-            <ui-avatar
-              [uiSrc]="option.avatarSrc ?? null"
-              [uiName]="option.label"
-              uiControlSize="small"
-            />
-          </span>
-          <!-- THE NAME OVER ONE CONTACT (2026-11-06, `clientRowVm`): the
+        @for (option of rows; track option.id) {
+        <li>
+          <button
+            uiListRow
+            uiSize="regular"
+            uiAlignment="leading"
+            type="button"
+            role="checkbox"
+            [uiInteractive]="true"
+            [uiSelected]="option.selected"
+            [disabled]="option.locked"
+            [attr.aria-checked]="option.selected"
+            [attr.data-testid]="(prefix ?? 'staff-visit-client-') + option.id"
+            (click)="toggleClient(option)"
+          >
+            <span uiLeading>
+              <ui-avatar
+                [uiSrc]="option.avatarSrc ?? null"
+                [uiName]="option.label"
+                uiControlSize="small"
+              />
+            </span>
+            <!-- THE NAME OVER ONE CONTACT (2026-11-06, `clientRowVm`): the
                event head's own recipe — a fact on its own glyph-led line —
                cut to the one that tells two Ивановци apart. The typed run
                is marked with the accent wash, as in every search
                (`ui-marked-text`; `docs/design-research/decisions.md`,
                2026-11-03). -->
-          <lib-staff-event-head
-            size="regular"
-            [truncate]="true"
-            [title]="option.label"
-            [titleParts]="option.titleParts"
-            [lines]="option.lines"
-            class="staff-visit__client-head"
-          />
-          <span uiTrailing class="staff-visit__client-trailing">
-            @if (option.exact && !option.selected) {
-            <span
-              uiBadge
-              uiTone="neutral"
-              [attr.data-testid]="'staff-visit-client-exact-' + option.id"
-              >{{ t('staff.visit.exactMatch') }}</span
-            >
-            } @if (option.selected) {
-            <ui-icon uiName="checklist.done" uiForegroundStyle="accent" />
-            } @else if (!option.exact && option.detail; as detail) {
-            <!-- The last visit, quiet at the edge — the search sheet's
-                 detail; the ✓ takes its place once they are picked. -->
-            <span
-              uiText
-              uiFont="footnote"
-              [attr.data-testid]="'staff-visit-client-detail-' + option.id"
-              >{{ detail }}</span
-            >
-            }
-          </span>
-        </button>
-      </li>
-    </ng-template>
-    <!-- THE CREATE ROW SAYS WHAT IT WILL ASSIGN (2026-09-18; owner: "auto
-         detect phone or name or email and auto assign it"): «Нов клиент»
-         over every detected part with its glyph — the name as typed, the
-         number printed the profile's way once whole, the mail. -->
-    <ng-template #createRow>
-      <li>
-        <button
-          uiListRow
-          uiSize="regular"
-          uiAlignment="leading"
-          type="button"
-          [uiInteractive]="true"
-          [attr.aria-label]="createRowName()"
-          data-testid="staff-visit-new-client"
-          (click)="openNewClient()"
-        >
-          <!-- A PERSON-ROW DISC where the face would go (2026-09-22; owner:
-               "small and not well designed compared to the others"): the
-               row takes the people's own anatomy — the same disc, the same
-               height — with the companion glyph in the accent, WhatsApp's
-               and Telegram's «New contact» row. -->
-          <span uiLeading>
-            <ui-avatar
-              uiIcon="party.addGuest"
-              uiControlSize="small"
-              class="staff-visit__create-disc"
-              aria-hidden="true"
+            <lib-staff-event-head
+              size="regular"
+              [truncate]="true"
+              [title]="option.label"
+              [titleParts]="option.titleParts"
+              [lines]="option.lines"
+              class="staff-visit__client-head"
             />
-          </span>
-          <!-- The same head: «Нов клиент» over every detected part on its
-               own line — the form it will open, read before opening it. -->
-          <lib-staff-event-head
-            size="regular"
-            [truncate]="true"
-            [title]="t('staff.visit.newClient')"
-            [lines]="createLines()"
-            class="staff-visit__client-head"
-          />
-        </button>
-      </li>
+            <span uiTrailing class="staff-visit__client-trailing">
+              @if (option.exact && !option.selected) {
+              <span
+                uiBadge
+                uiTone="neutral"
+                [attr.data-testid]="'staff-visit-client-exact-' + option.id"
+                >{{ t('staff.visit.exactMatch') }}</span
+              >
+              } @if (option.selected) {
+              <ui-icon uiName="checklist.done" uiForegroundStyle="accent" />
+              } @else if (!option.exact && option.detail; as detail) {
+              <!-- The last visit, quiet at the edge — the search sheet's
+                 detail; the ✓ takes its place once they are picked. -->
+              <span
+                uiText
+                uiFont="footnote"
+                [attr.data-testid]="'staff-visit-client-detail-' + option.id"
+                >{{ detail }}</span
+              >
+              }
+            </span>
+          </button>
+        </li>
+        }
+      </ul>
     </ng-template>
     <!-- THE RESULTS, with the CREATE ROW ALWAYS AMONG THEM while a search is
          on (owner ruling 2026-09-22: "the new user should always be
@@ -318,24 +293,60 @@
         [attr.aria-label]="t('staff.visit.newClient')"
         data-testid="staff-visit-create-group"
       >
-        <ng-container *ngTemplateOutlet="createRow" />
+        <!-- THE CREATE ROW SAYS WHAT IT WILL ASSIGN (2026-09-18; owner: "auto
+             detect phone or name or email and auto assign it"): «Нов клиент»
+             over every detected part with its glyph — the name as typed, the
+             number printed the profile's way once whole, the mail. -->
+        <li>
+          <button
+            uiListRow
+            uiSize="regular"
+            uiAlignment="leading"
+            type="button"
+            [uiInteractive]="true"
+            [attr.aria-label]="createRowName()"
+            data-testid="staff-visit-new-client"
+            (click)="openNewClient()"
+          >
+            <!-- A PERSON-ROW DISC where the face would go (2026-09-22; owner:
+                 "small and not well designed compared to the others"): the
+                 row takes the people's own anatomy — the same disc, the same
+                 height — with the companion glyph in the accent, WhatsApp's
+                 and Telegram's «New contact» row. -->
+            <span uiLeading>
+              <ui-avatar
+                uiIcon="party.addGuest"
+                uiControlSize="small"
+                class="staff-visit__create-disc"
+                aria-hidden="true"
+              />
+            </span>
+            <!-- The same head: «Нов клиент» over every detected part on its
+                 own line — the form it will open, read before opening it. -->
+            <lib-staff-event-head
+              size="regular"
+              [truncate]="true"
+              [title]="t('staff.visit.newClient')"
+              [lines]="createLines()"
+              class="staff-visit__client-head"
+            />
+          </button>
+        </li>
       </ul>
     </ng-template>
     @if (createRowShown() && !exactMatch()) {
     <ng-container *ngTemplateOutlet="createGroup" />
     } @if (clientResults().length > 0) {
-    <ul
-      uiListGroup
-      class="staff-visit__group"
-      [attr.aria-label]="t('staff.visit.clients')"
-      data-testid="staff-visit-client-results"
-    >
-      @for (option of clientResults(); track option.id) {
-      <ng-container
-        *ngTemplateOutlet="clientRow; context: { option: option }"
-      />
-      }
-    </ul>
+    <ng-container
+      *ngTemplateOutlet="
+        clientGroup;
+        context: {
+          rows: clientResults(),
+          label: t('staff.visit.clients'),
+          testId: 'staff-visit-client-results',
+        }
+      "
+    />
     } @if (createRowShown() && exactMatch()) {
     <ng-container *ngTemplateOutlet="createGroup" />
     }
@@ -351,17 +362,12 @@
       <span uiText uiFont="footnote" uiForegroundStyle="secondary">
         {{ section.title }}
       </span>
-      <ul
-        uiListGroup
-        class="staff-visit__group"
-        [attr.aria-label]="section.title"
-      >
-        @for (option of section.clients; track option.id) {
-        <ng-container
-          *ngTemplateOutlet="clientRow; context: { option: option }"
-        />
-        }
-      </ul>
+      <ng-container
+        *ngTemplateOutlet="
+          clientGroup;
+          context: { rows: section.clients, label: section.title }
+        "
+      />
     </ui-stack>
     } @empty {
     <figure
@@ -557,6 +563,7 @@
         >
           <button
             uiListRow
+            class="staff-visit__extend-row"
             uiSize="large"
             uiTrailingWraps
             type="button"
@@ -651,7 +658,7 @@
               <span data-testid="staff-visit-discount-kind-value"
                 >{{ discountKindLabel() }}</span
               >
-              <ui-icon uiName="field.popUp" />
+              <ui-icon uiName="field.popUp" uiForegroundStyle="secondary" />
             </button>
           </ui-choice-menu>
         </span>
@@ -1351,7 +1358,11 @@
         <!-- CENTRED, not leading-aligned: most rows are one line now, and a
              top-aligned title beside a centred «−» read as a slip. A two-line
              body centres as a block, its chips still on its middle. -->
-        <ui-list-row uiSize="large" class="staff-visit__swipe-content">
+        <ui-list-row
+          uiSize="large"
+          uiLabelWraps
+          class="staff-visit__swipe-content"
+        >
           <span class="staff-visit__leg-body">
             <span uiText uiFont="callout" uiWeight="medium"
               >{{ leg.service }}</span
@@ -1541,14 +1552,17 @@
                  that date draws. Outlook's calendar bar is exactly this — step
                  back, today, step forward, and a value-bearing date — and it
                  belongs to the grid beneath it, not to the sheet. -->
-          <header class="staff-frame__head">
+          <!-- The head's controls are the bar's gray chips, said once on the
+               head (≙ `.buttonStyle(.bordered).tint(.gray)` on its HStack). -->
+          <header
+            class="staff-frame__head"
+            uiButtonStyle="bordered"
+            uiTint="neutral"
+          >
             <span class="staff-frame__steps">
               <button
                 type="button"
                 uiButton
-                uiButtonStyle="bordered"
-                uiTint="neutral"
-                uiControlSize="small"
                 data-testid="staff-visit-day-prev"
                 (click)="stepDay(-1)"
               >
@@ -1559,9 +1573,6 @@
               <button
                 type="button"
                 uiButton
-                uiButtonStyle="bordered"
-                uiTint="neutral"
-                uiControlSize="small"
                 data-testid="staff-visit-day-next"
                 (click)="stepDay(1)"
               >
@@ -1570,7 +1581,7 @@
                 >
               </button>
             </span>
-            <span uiTrailing class="staff-frame__day">
+            <span class="staff-frame__day">
               <!-- ONE DAY PILL, shared with the page toolbar (owner, 2026-09-09):
                  same trigger, same label, same calendar. `dayRelatives` marks
                  the visit's own days on the month. -->
@@ -1593,9 +1604,6 @@
               <button
                 type="button"
                 uiButton
-                uiButtonStyle="bordered"
-                uiTint="neutral"
-                uiControlSize="small"
                 class="staff-frame__expand"
                 [attr.aria-pressed]="fullscreen.expanded()"
                 data-testid="staff-visit-frame-expand"
@@ -1697,6 +1705,7 @@
              rows' own two-line grammar. -->
         <span class="staff-visit__leg-body">
           <ui-choice-menu
+            class="staff-visit__timing-menu"
             uiAlignment="leading"
             [uiOptions]="timingOptions()"
             [uiSelectedId]="timingMode()"
@@ -1715,7 +1724,7 @@
             >
               {{ t(timingMode() === TimingMode.End ? 'staff.visit.end' :
               'staff.visit.duration') }}
-              <ui-icon uiName="field.popUp" />
+              <ui-icon uiName="field.popUp" uiForegroundStyle="secondary" />
             </button>
           </ui-choice-menu>
           @if (visitCatalogNote(); as note) {
@@ -1799,6 +1808,7 @@
       >
         <ui-list-row
           uiSize="large"
+          uiLabelWraps
           class="staff-visit__swipe-content"
           [uiInteractive]="true"
         >
@@ -1842,7 +1852,7 @@
       </li>
       } @else {
       <!-- THE ONE PERSON: the whole row is the door to their page. -->
-      <li class="staff-visit__peer">
+      <li>
         <!-- CENTRED, not `leading`. The leading accessory here is a FACE, and
              a face rides the whole two-line label the way Contacts and
              Messages centre theirs — `leading` exists for a small glyph that
@@ -2024,6 +2034,7 @@
         >
           <button
             uiListRow
+            class="staff-visit__extend-row"
             uiSize="large"
             uiAlignment="leading"
             uiTrailingWraps
@@ -2105,6 +2116,7 @@
                   >
                     @if (shopMapMounted()) {
                     <ui-map
+                      class="staff-visit__map-view"
                       [uiPins]="shopPins()"
                       [uiSelectedPinId]="draft().locationId"
                       [uiColorScheme]="theme.theme()"
@@ -2267,7 +2279,9 @@
       data-testid="staff-visit-photos"
     >
       @if (vm().photos?.length) {
-      <li uiListRow uiSize="large" uiAlignment="leading">
+      <!-- `uiLabelWraps`: a grid has no line to ellipsize, and the label's
+           one-line clip cut the tiles' focus rings at its edges. -->
+      <li uiListRow uiSize="large" uiAlignment="leading" uiLabelWraps>
         <ul
           class="staff-visit__photo-grid"
           [attr.aria-label]="t('staff.visit.photos')"
@@ -2414,6 +2428,7 @@
         >
           <button
             uiListRow
+            class="staff-visit__extend-row"
             uiSize="large"
             uiAlignment="leading"
             uiTrailingWraps
@@ -2599,10 +2614,13 @@
          do when you open the appointment"). Reversal of the 2026-09-08
          ruling that put it on the client row: a row target is read, a dock
          target is reached, and this one is reached more than any other.
-         It hugs «Запази» on the thumb rail; the visit's own number. -->
+         It hugs «Запази» on the thumb rail, opposite the total: the room
+         between is the bar's Spacer (≙ `HStack { total; Spacer(); call;
+         save }`). With no number there is no call and no spacer, and the
+         bar lays out as any other. The visit's own number. -->
     @if (vm().phone; as phone) {
+    <ui-spacer />
     <a
-      class="staff-visit__dock-aside"
       uiButton
       [href]="'tel:' + (vm().phoneHref ?? phone)"
       data-testid="staff-visit-call"
@@ -2677,7 +2695,6 @@
     <button
       type="button"
       uiButton
-      class="staff-visit__dock-aside"
       data-testid="staff-visit-new-client-dock"
       (click)="openNewClient()"
     >
@@ -2872,7 +2889,6 @@
     <button
       type="button"
       uiButton
-      class="staff-visit__dock-aside"
       [title]="t('staff.visit.addClient')"
       data-testid="staff-visit-service-add-client"
       (click)="push(EditorPage.ClientSearch, null, 'staff-visit-service-add-client')"

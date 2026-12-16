@@ -320,6 +320,7 @@
         <ui-list-row
           uiSize="large"
           uiAlignment="leading"
+          uiLabelWraps
           class="staff-visit__swipe-content"
         >
           <span uiLeading class="staff-visit__face">
@@ -496,14 +497,17 @@
       data-testid="staff-block-frame"
       (keydown.escape)="fullscreen.onEscape($event)"
     >
-      <header class="staff-frame__head">
+      <!-- The head's controls are the bar's gray chips, said once on the
+           head (≙ `.buttonStyle(.bordered).tint(.gray)` on its HStack). -->
+      <header
+        class="staff-frame__head"
+        uiButtonStyle="bordered"
+        uiTint="neutral"
+      >
         <span class="staff-frame__steps">
           <button
             type="button"
             uiButton
-            uiButtonStyle="bordered"
-            uiTint="neutral"
-            uiControlSize="small"
             data-testid="staff-block-day-prev"
             (click)="stepDay(-1)"
           >
@@ -514,9 +518,6 @@
           <button
             type="button"
             uiButton
-            uiButtonStyle="bordered"
-            uiTint="neutral"
-            uiControlSize="small"
             data-testid="staff-block-day-next"
             (click)="stepDay(1)"
           >
@@ -525,7 +526,7 @@
             >
           </button>
         </span>
-        <span uiTrailing class="staff-frame__day">
+        <span class="staff-frame__day">
           <ui-date-pill
             uiAlignment="trailing"
             [uiSelected]="draft().dayKey"
@@ -544,9 +545,6 @@
           <button
             type="button"
             uiButton
-            uiButtonStyle="bordered"
-            uiTint="neutral"
-            uiControlSize="small"
             class="staff-frame__expand"
             [attr.aria-pressed]="fullscreen.expanded()"
             data-testid="staff-block-frame-expand"

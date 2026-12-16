@@ -62,13 +62,9 @@
         [attr.data-tone]="readoutTone()"
         data-testid="staff-timeline-readout"
       >
-        <span uiText uiFont="caption" uiWeight="semibold">
-          {{ readoutText() }}
-        </span>
+        <span uiWeight="semibold">{{ readoutText() }}</span>
         @if (readoutNote()) {
-        <span class="staff-timeline__readout-note" uiText uiFont="caption">
-          {{ readoutNote() }}
-        </span>
+        <span class="staff-timeline__readout-note">{{ readoutNote() }}</span>
         }
       </span>
       }

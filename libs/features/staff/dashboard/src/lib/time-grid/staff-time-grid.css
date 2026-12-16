@@ -269,14 +269,13 @@
  *
  * 36px is a control tier — the size a thing you press is — and this is a
  * label. Beside footnote text in a header band it out-weighed the name it
- * belongs to, which inverts the reading order of the column head. Stated as
- * the avatar's own disc property so the monogram and the glyph scale with it
- * rather than being clipped by a width override. */
-.staff-grid__column-name .ui-avatar {
-  --ui-avatar-disc: calc(var(--sys-space-unit) * 6);
-}
-
+ * belongs to, which inverts the reading order of the column head. Stated
+ * through the avatar's own fit knob (its diameter in place of the small
+ * size's, ≙ `.frame` on it), so the glyph scales with the disc rather than
+ * being clipped by a width override. */
 .staff-grid__column-name {
+  --ui-avatar-fit: calc(var(--sys-space-unit) * 6);
+
   display: flex;
   align-items: center;
   justify-content: space-between;

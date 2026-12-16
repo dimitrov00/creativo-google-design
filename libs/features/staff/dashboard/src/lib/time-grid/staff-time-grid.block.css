@@ -369,11 +369,6 @@
   block-size: calc(var(--staff-handle-in) + 22px);
 }
 
-/* The icon rides the button's own font, per the standing parity ruling. */
-.staff-frame__handle .ui-icon {
-  pointer-events: none;
-}
-
 /* The one sanctioned hover grammar, with its ungated `:active` mirror —
    every hover effect owes one, or a tap shows nothing at all on a phone. */
 @media (hover: hover) {
@@ -431,18 +426,19 @@
   corner-shape: round;
   background: var(--sys-color-foreground);
   color: var(--sys-color-background);
+  /* THE WORDS TAKE THE PILL'S FONT AND ITS INK (owner, 2026-09-09: "muted
+     over some bg, doesn't fit the WCAG score"). The caption is the pill's,
+     as `.font(.caption)` on a container, and the words inherit it with the
+     pill's ink: every tone's ink — inverted, destructive, warning — reaches
+     the text it was chosen for. (`uiFont="caption"` on the words would also
+     bring the secondary label colour, which over the inverted pill read at
+     2.9:1 dark and 3.3:1 light.) Before the figures, which the shorthand
+     resets. */
+  font: var(--sys-font-caption);
+  letter-spacing: var(--sys-tracking-caption);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   pointer-events: none;
-}
-
-/* THE WORDS TAKE THE PILL'S INK (owner, 2026-09-09: "muted over some bg,
-   doesn't fit the WCAG score"). `uiFont="caption"` carries the secondary
-   label colour on its own, which over the inverted pill read at 2.9:1 dark
-   and 3.3:1 light. Inherit, so every tone's ink — inverted, destructive,
-   warning — reaches the text it was chosen for. */
-.staff-frame__readout > [uitext] {
-  color: inherit;
 }
 
 .staff-frame__readout[data-side='above'] {

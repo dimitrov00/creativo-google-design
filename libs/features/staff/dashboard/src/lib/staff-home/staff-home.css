@@ -10,16 +10,18 @@
 
 /* The notices are the stack's own items — their hosts take no box, so an
    empty one adds no gap — the segment seam apart, at the page's gutter;
-   nothing at all while there are none. */
+   nothing at all while there are none: the gutter is each notice's own
+   margin (≙ `.padding()` on the one view), so with no notice there is
+   nothing to space. Margins in a flex column never collapse. */
 .staff-home__notices {
   display: flex;
   flex-direction: column;
   gap: calc(var(--sys-space-unit) * 3);
 }
 
-.staff-home__notices:has(ui-notice) {
-  padding-inline: var(--sys-space-regular);
-  padding-block: var(--sys-space-compact);
+.staff-home__notice {
+  margin-block: var(--sys-space-compact);
+  margin-inline: var(--sys-space-regular);
 }
 
 .staff-home__notices > lib-staff-setup-card {
