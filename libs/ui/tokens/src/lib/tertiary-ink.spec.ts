@@ -183,7 +183,9 @@ describe('the tertiary ink over the tree', () => {
       TERTIARY_ALLOWED.length,
     );
     expect(templates.length).toBeGreaterThan(20);
-    // The one stamp in the tree: the showcase crumb's disclosure glyph.
+    // It finds the tertiary stamps the templates write, the showcase
+    // crumb's disclosure glyph among them (features stamp glyphs too;
+    // the last case below holds every stamp to a `ui-icon`).
     expect(
       templates
         .flatMap(({ file, text }) => openingTags(text, file))

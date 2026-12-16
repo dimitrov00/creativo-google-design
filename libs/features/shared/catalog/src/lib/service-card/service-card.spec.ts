@@ -237,10 +237,9 @@ describe('ServiceCardComponent', () => {
 
   it('gives the cover fallback its glyph in secondary ink, sized by the knob on the card’s own element', () => {
     const glyph = host.querySelector('.cr-service-card__fallback > ui-icon');
+    expect(glyph?.getAttribute('data-name')).toBe('service.placeholder');
     expect(glyph?.getAttribute('data-foreground-style')).toBe('secondary');
-    expect(glyph?.classList.contains('cr-service-card__fallback-glyph')).toBe(
-      false,
-    );
+    expect(glyph?.className).toBe('ui-icon');
     const css = readFileSync(resolve(__dirname, 'service-card.css'), 'utf8');
     expect(css).toMatch(
       /\.cr-service-card__fallback \{[^}]*--ui-icon-size: 2rem;/,

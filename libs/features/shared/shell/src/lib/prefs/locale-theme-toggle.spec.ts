@@ -69,7 +69,7 @@ describe('LocaleThemeToggleComponent', () => {
     const globe = locale.querySelector('ui-icon[data-name="prefs.language"]');
     expect(globe).not.toBeNull();
     expect(globe?.hasAttribute('data-scale')).toBe(false);
-    expect(globe?.classList.contains('cr-prefs__glyph')).toBe(false);
+    expect(globe?.className).toBe('ui-icon');
     expect(globe?.hasAttribute('data-foreground-style')).toBe(false);
   });
 });
