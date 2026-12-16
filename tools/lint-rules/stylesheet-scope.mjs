@@ -27,9 +27,18 @@
  *   a custom property the element documents, set on the feature's own
  *   element.
  *
- * Either rule waives nothing: every selector it finds is an error. (The
- * waiver list the two rules started with, `stylesheet-ratchet.json`, shrank
- * to empty and is retired with its check, 2026-12-16.)
+ * Either rule waives nothing: every selector it finds is an error, and the
+ * workspace config (`reportDisables` on both, `reportUnscopedDisables`)
+ * makes a disable comment that would hide one an error too. (The waiver
+ * list the two rules started with, `stylesheet-ratchet.json`, shrank to
+ * empty and is retired with its check, 2026-12-16.) Two reaches pass them
+ * still: a component's inline `styles:`, which stylelint never reads
+ * (`service-tile.ts` restyles `.ui-async-image__image` there), and a
+ * feature sheet keyed on an attribute only a design-system element stamps
+ * (`STAMPED_BY`, which `featureReach` does not consult: a feature's own
+ * markup may stamp the same name, as the visit editor's `[data-page]` does;
+ * `analytics-card.page.css` keys its `ui-sheet-header` on
+ * `[data-collapsed]`).
  *
  * Each rule decides its scope from the sheet's path, not a config glob, so
  * one plugin entry in `.stylelintrc.json` covers both and the showcase (which

@@ -105,8 +105,11 @@ injectables. That permission ends at the framework boundary.
   element and parts (`creativo/ds-sheet-scope`). A one-off goes through a
   knob the element documents, set on the feature's own element; how a look
   differs by place is a knob in `libs/ui/tokens/theme-contexts.css`. Both
-  rules waive nothing. `docs/styling-conventions.md` «Theming by context»
-  has the rules.
+  rules waive nothing, and a disable comment naming them is itself an error.
+  They read `.css` files only, and a feature sheet keyed on an attribute
+  only a design-system element stamps (`[data-collapsed]`) passes them, so
+  inline `styles:` and such a selector are review's to refuse.
+  `docs/styling-conventions.md` «Theming by context» has the rules.
 
 ## Design-system taste rules still apply
 

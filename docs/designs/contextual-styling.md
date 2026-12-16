@@ -1385,7 +1385,15 @@ As built in Phase 8, where it departs from § 6.2:
   design-system packets emptied it: 0 design-system and 0 feature
   selectors. The list, `stylesheet-ratchet.mjs` and its spec, and the CI
   step are gone, and the two rules read no list: every selector that
-  reaches out is a lint error, with nothing to waive it.
+  reaches out is a lint error, with nothing to waive it. The ratchet's
+  check read sheets past every disable comment; `reportDisables` on both
+  rules and `reportUnscopedDisables` in `.stylelintrc.json` take that job,
+  so a comment that would hide a reach is an error too. Two reaches still
+  pass: a component's inline `styles:`, which stylelint never reads
+  (`service-tile.ts` restyles `.ui-async-image__image`), and a feature
+  sheet keyed on an attribute only a design-system element stamps
+  (`analytics-card.page.css` keys its `ui-sheet-header` on
+  `[data-collapsed]`); review holds both until they are retired.
 - **The list shrank before it started**, by four rules that restated a look
   the design system resolves, with no pixel changed:
   - the booking bag's re-dock at regular width

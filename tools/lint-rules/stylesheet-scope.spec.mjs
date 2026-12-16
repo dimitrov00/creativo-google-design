@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import stylelint from 'stylelint';
 import { ROOT, designSystemReach, featureReach } from './stylesheet-scope.mjs';
@@ -231,9 +230,51 @@ describe('no waiver', () => {
     ).toEqual(['creativo/ds-sheet-scope']);
   });
 
-  it('reads no list from disk: the retired one is gone', () => {
+  // The retired ratchet's check read sheets past every disable comment; the
+  // workspace config does the same job: a comment that would hide a reach is
+  // itself the error.
+  it('refuses, in the workspace config, a disable comment that would hide a reach', async () => {
+    async function linted(path, code) {
+      const { results } = await stylelint.lint({
+        code,
+        codeFilename: join(ROOT, path),
+        configFile: join(ROOT, '.stylelintrc.json'),
+      });
+      return results[0].warnings.map(({ rule, text }) => ({ rule, text }));
+    }
     expect(
-      existsSync(join(ROOT, 'tools/lint-rules/stylesheet-ratchet.json')),
-    ).toBe(false);
+      await linted(
+        FEATURE,
+        `/* stylelint-disable-next-line creativo/feature-sheet-scope */
+         .bag .ui-button { color: red; }`,
+      ),
+    ).toEqual([
+      {
+        rule: 'reportDisables',
+        text: 'Rule "creativo/feature-sheet-scope" may not be disabled',
+      },
+    ]);
+    expect(
+      await linted(
+        LIST_ROW,
+        `/* stylelint-disable creativo/ds-sheet-scope */
+         @layer sys-components { .ui-list-row .ui-icon { color: red; } }`,
+      ),
+    ).toEqual([
+      {
+        rule: 'reportDisables',
+        text: 'Rule "creativo/ds-sheet-scope" may not be disabled',
+      },
+    ]);
+    // A comment that names no rule disables these two as well.
+    expect(
+      (
+        await linted(
+          FEATURE,
+          `/* stylelint-disable */
+           .bag .ui-button { color: red; }`,
+        )
+      ).map(({ rule }) => rule),
+    ).toEqual(['--report-unscoped-disables']);
   });
 });

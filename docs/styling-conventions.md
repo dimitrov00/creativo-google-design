@@ -843,9 +843,16 @@ regardless of specificity:
 - The same run holds «Theming by context»: `creativo/ds-sheet-scope` on
   `libs/ui/**` and `creativo/feature-sheet-scope` on `libs/features/**` and
   `apps/web/**` (`tools/lint-rules/stylesheet-scope.mjs`). Neither rule
-  waives anything: every selector that reaches out is an error. (The waiver
-  list the rules started with shrank to empty and was retired, 2026-12-16;
-  there is no list to add to.)
+  waives anything: every selector that reaches out is an error, and so is a
+  disable comment that would hide one (`reportDisables` on both rules,
+  `reportUnscopedDisables` for a comment naming no rule). (The waiver list
+  the rules started with shrank to empty and was retired, 2026-12-16; there
+  is no list to add to.) Two reaches still pass the lint, so review holds
+  them: a component's inline `styles:` (stylelint reads `.css` files only;
+  `service-tile.ts` restyles `.ui-async-image__image` there), and a feature
+  sheet keyed on an attribute only a design-system element stamps
+  (`analytics-card.page.css` keys its `ui-sheet-header` on
+  `[data-collapsed]`).
 - `creativo/contextual-defaults` (the root `eslint.config.mjs`, an error on
   `libs/features/**` and `apps/web/**` templates): no input restating what
   the place resolves, no element where the place does not draw one.
