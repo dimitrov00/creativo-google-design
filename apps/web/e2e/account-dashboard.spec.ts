@@ -39,7 +39,11 @@ test.describe('account dashboard', () => {
       'data-state',
       'empty',
     );
-    await expect(page.getByTestId('account-upcoming-book-cta')).toBeVisible();
+    // Words alone (R1): the «Запази час» tile above is the way to book, so
+    // the empty card offers no button of its own.
+    await expect(
+      page.getByTestId('account-upcoming').getByRole('link'),
+    ).toHaveCount(0);
 
     await expect(page.getByTestId('account-page')).toHaveAttribute(
       'data-completion',

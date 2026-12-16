@@ -357,9 +357,16 @@ describe('ClientAccount', () => {
     const upcoming = host.querySelector('[data-testid="account-upcoming"]');
     expect(upcoming?.getAttribute('data-state')).toBe('empty');
     expect(host.getAttribute('data-upcoming')).toBe('empty');
+    // Words alone (R1): the «Запази час» tile is the way to book, on
+    // screen beside the empty card, so the card offers no button of its own.
     expect(
-      host.querySelector('[data-testid="account-upcoming-book-cta"]'),
+      host.querySelector('[data-testid="account-tile-book"]'),
     ).not.toBeNull();
+    expect(
+      host.querySelector(
+        '[data-testid="account-upcoming"] a, [data-testid="account-upcoming"] button',
+      ),
+    ).toBeNull();
 
     // The completion card waits for the avatar existence answer (a
     // microtask off the stubbed AVATAR_PORTS.findAvatar) before rendering.
@@ -376,6 +383,16 @@ describe('ClientAccount', () => {
     );
     expect(photo?.getAttribute('data-done')).toBe('false');
     expect(photo?.getAttribute('href')).toContain('step=avatar');
+    // One chevron on an open row, and it is the row's own (a router row in
+    // a list draws it, ≙ a NavigationLink); a settled row draws none.
+    const chevrons = photo?.querySelectorAll('[uiname="nav.disclosure"]');
+    expect(chevrons?.length).toBe(1);
+    expect(chevrons?.[0]?.classList).toContain('ui-list-row__disclosure');
+    expect(
+      host
+        .querySelector('[data-testid="account-completion-name"]')
+        ?.querySelector('[uiname="nav.disclosure"]') ?? null,
+    ).toBeNull();
   });
 
   it('keeps the completion ring decorative — the progress line says it in words', async () => {
@@ -530,7 +547,7 @@ describe('ClientAccount', () => {
     // Telling a client with a booking "no upcoming appointments" while the
     // query attaches is the one thing this card must never do.
     expect(
-      host.querySelector('[data-testid="account-upcoming-book-cta"]'),
+      host.querySelector('[data-testid="account-upcoming"] ui-empty-state'),
     ).toBeNull();
   });
 
@@ -553,7 +570,7 @@ describe('ClientAccount', () => {
       'Нещо се обърка от наша страна. Опитай пак.',
     );
     expect(
-      host.querySelector('[data-testid="account-upcoming-book-cta"]'),
+      host.querySelector('[data-testid="account-upcoming"] ui-empty-state'),
     ).toBeNull();
   });
 
@@ -579,7 +596,7 @@ describe('ClientAccount', () => {
       host.querySelector('[data-testid="account-upcoming-skeleton"]'),
     ).not.toBeNull();
     expect(
-      host.querySelector('[data-testid="account-upcoming-book-cta"]'),
+      host.querySelector('[data-testid="account-upcoming"] ui-empty-state'),
     ).toBeNull();
   });
 
@@ -611,7 +628,7 @@ describe('ClientAccount', () => {
       host.querySelector('[data-testid="account-upcoming-skeleton"]'),
     ).toBeNull();
     expect(
-      host.querySelector('[data-testid="account-upcoming-book-cta"]'),
+      host.querySelector('[data-testid="account-upcoming"] ui-empty-state'),
     ).toBeNull();
   });
 
@@ -704,9 +721,16 @@ describe('ClientAccount', () => {
     const host: HTMLElement = fixture.nativeElement;
     expect(host.getAttribute('data-upcoming')).toBe('empty');
     expect(host.querySelector('lib-visit-card')).toBeNull();
+    // Words alone (R1): the «Запази час» tile is the way to book, on
+    // screen beside the empty card, so the card offers no button of its own.
     expect(
-      host.querySelector('[data-testid="account-upcoming-book-cta"]'),
+      host.querySelector('[data-testid="account-tile-book"]'),
     ).not.toBeNull();
+    expect(
+      host.querySelector(
+        '[data-testid="account-upcoming"] a, [data-testid="account-upcoming"] button',
+      ),
+    ).toBeNull();
   });
 
   it('judges each visit on its OWN shop’s clock — two shops, two zones (OR-8)', async () => {
@@ -852,7 +876,7 @@ describe('ClientAccount', () => {
     expect(host.getAttribute('data-upcoming')).toBe('error');
     expect(host.querySelector('lib-visit-card')).toBeNull();
     expect(
-      host.querySelector('[data-testid="account-upcoming-book-cta"]'),
+      host.querySelector('[data-testid="account-upcoming"] ui-empty-state'),
     ).toBeNull();
   });
 
@@ -1169,12 +1193,19 @@ describe('ClientAccount — «Пак същото» when nothing is next (owner 
         .querySelector('[data-testid="account-upcoming"]')
         ?.getAttribute('data-state'),
     ).toBe('empty');
+    // Words alone (R1): the «Запази час» tile is the way to book, on
+    // screen beside the empty card, so the card offers no button of its own.
     expect(
-      host.querySelector('[data-testid="account-upcoming-book-cta"]'),
+      host.querySelector('[data-testid="account-tile-book"]'),
     ).not.toBeNull();
+    expect(
+      host.querySelector(
+        '[data-testid="account-upcoming"] a, [data-testid="account-upcoming"] button',
+      ),
+    ).toBeNull();
   });
 
-  it('tells an account that has booked nothing yet so, and offers the booking', async () => {
+  it('tells an account that has booked nothing yet so, and leaves the booking to the tile', async () => {
     const fixture = await configure(ready(), []);
     await settle(fixture);
 
@@ -1182,9 +1213,16 @@ describe('ClientAccount — «Пак същото» when nothing is next (owner 
     const waiting = host.querySelector('[data-testid="account-upcoming"]');
     expect(waiting?.getAttribute('data-state')).toBe('empty');
     expect(waiting?.textContent).toContain('account.upcoming.none');
+    // Words alone (R1): the «Запази час» tile is the way to book, on
+    // screen beside the empty card, so the card offers no button of its own.
     expect(
-      host.querySelector('[data-testid="account-upcoming-book-cta"]'),
+      host.querySelector('[data-testid="account-tile-book"]'),
     ).not.toBeNull();
+    expect(
+      host.querySelector(
+        '[data-testid="account-upcoming"] a, [data-testid="account-upcoming"] button',
+      ),
+    ).toBeNull();
   });
 
   it('holds the skeleton, never the empty state, while the history has not answered', async () => {
@@ -1199,7 +1237,7 @@ describe('ClientAccount — «Пак същото» when nothing is next (owner 
       host.querySelector('[data-testid="account-upcoming-skeleton"]'),
     ).not.toBeNull();
     expect(
-      host.querySelector('[data-testid="account-upcoming-book-cta"]'),
+      host.querySelector('[data-testid="account-upcoming"] ui-empty-state'),
     ).toBeNull();
   });
 
