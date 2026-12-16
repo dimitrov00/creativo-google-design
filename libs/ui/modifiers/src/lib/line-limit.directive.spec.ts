@@ -21,6 +21,12 @@ class BoundHost {
 })
 class TextHost {}
 
+@Component({
+  imports: [UiLineLimitDirective],
+  template: `<span data-testid="written" uiLineLimit="3">name</span>`,
+})
+class WrittenHost {}
+
 describe('UiLineLimitDirective', () => {
   function render() {
     TestBed.configureTestingModule({
@@ -49,6 +55,20 @@ describe('UiLineLimitDirective', () => {
       expect(el.getAttribute('data-line-limit')).toBeNull();
       expect(el.style.getPropertyValue('--ui-line-limit')).toBe('');
     }
+  });
+
+  it('reads a count written as an attribute, as SwiftUI writes .lineLimit(3)', () => {
+    TestBed.configureTestingModule({
+      imports: [WrittenHost],
+      errorOnUnknownProperties: true,
+    });
+    const fixture = TestBed.createComponent(WrittenHost);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement.querySelector(
+      '[data-testid="written"]',
+    );
+    expect(el.getAttribute('data-line-limit')).toBe('3');
+    expect(el.style.getPropertyValue('--ui-line-limit')).toBe('3');
   });
 
   it('rides uiText, as the other text modifiers do', () => {

@@ -1,4 +1,4 @@
-import { Directive, computed, input } from '@angular/core';
+import { Directive, computed, input, numberAttribute } from '@angular/core';
 
 /**
  * ≙ SwiftUI `.lineLimit(_:)` — writes `data-line-limit` and the count as
@@ -13,8 +13,11 @@ import { Directive, computed, input } from '@angular/core';
  * the text wraps freely. `uiText` carries it.
  *
  * ```html
- * <span uiText uiFont="body" [uiLineLimit]="2">{{ name }}</span>
+ * <span uiText uiFont="body" uiLineLimit="2">{{ name }}</span>
  * ```
+ *
+ * A count written as an attribute reads as SwiftUI writes it; a bound one
+ * (`[uiLineLimit]="lines()"`) takes a number or `null`.
  *
  * @uiPurpose Lets a piece of text wrap to a set number of lines, then end
  *   in an ellipsis.
@@ -32,13 +35,11 @@ import { Directive, computed, input } from '@angular/core';
 })
 export class UiLineLimitDirective {
   /** How many lines the text may take before it ends in an ellipsis; none, `null` or below 1 lets it wrap freely. */
-  readonly uiLineLimit = input<number | null | undefined>(undefined);
+  readonly uiLineLimit = input(Number.NaN, { transform: numberAttribute });
 
   /** A whole count of at least one line, or nothing. */
   protected readonly limit = computed(() => {
     const lines = this.uiLineLimit();
-    return lines === null || lines === undefined || lines < 1
-      ? null
-      : Math.floor(lines);
+    return Number.isFinite(lines) && lines >= 1 ? Math.floor(lines) : null;
   });
 }

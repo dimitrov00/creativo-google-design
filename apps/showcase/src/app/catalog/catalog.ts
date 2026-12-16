@@ -129,6 +129,7 @@ const PAGE_ICONS: Readonly<Record<string, UiIconName>> = {
   form: 'docs.page.textField',
   'text-editor': 'docs.page.textEditor',
   'rich-text': 'docs.page.richText',
+  'line-limit': 'docs.page.richText',
 };
 
 const control = (
@@ -401,6 +402,7 @@ export const CATALOG: readonly CatalogGroup[] = [
       control('map', 'Map', 'ui-map'),
       control('marked-text', 'Marked text', 'ui-marked-text'),
       docs('rich-text'),
+      docs('line-limit'),
       control('date-tile', 'Date tile', 'ui-date-tile'),
       control(
         'charts',
