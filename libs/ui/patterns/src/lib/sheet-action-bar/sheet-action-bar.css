@@ -81,6 +81,19 @@
       );
   }
 
+  /* …and the sink eases on the standard curve, the return keeping the
+     reveal's emphasized one. A curve cannot be mixed from a number, so the
+     covered state is read as a style query: every element is a style
+     container, and the bar's parent carries the knob it inherited from the
+     surface. Read off the state the bar goes to, as the durations are. An
+     engine without style queries sinks on the emphasized curve. */
+  @container style(--ui-sheet-covered: 1) {
+    .ui-sheet-action-bar[data-visible] {
+      transition-timing-function:
+        var(--sys-motion-ease-standard), var(--sys-motion-ease-standard);
+    }
+  }
+
   /* `scroll` anchoring — a bar rendered INSIDE the scrolling body, as its
      last child, pinned with sticky at the scroller's bottom edge: the page
      bar's own contract, inside a sheet. The auto top margin floors it when

@@ -6,6 +6,7 @@ import {
   effect,
   inject,
   input,
+  untracked,
 } from '@angular/core';
 import {
   provideUiEnvironment,
@@ -168,11 +169,13 @@ export class UiSheetActionBar implements UiEnvironmentSource {
   constructor() {
     // A bar rendered in the body says so to the sheet for as long as it is
     // one (≙ a toolbar item's preference): the sheet floors it. An overlay
-    // bar rides the sheet's own slot and asks for nothing.
+    // bar rides the sheet's own slot and asks for nothing. Only the anchor
+    // is tracked: a dock that reads its own signals while it registers the
+    // bar does not re-register it each time they change.
     effect((onCleanup) => {
       const dock = this.dock;
       if (dock === null || this.uiAnchor() !== 'scroll') return;
-      onCleanup(dock.dockBar());
+      onCleanup(untracked(() => dock.dockBar()));
     });
   }
 }

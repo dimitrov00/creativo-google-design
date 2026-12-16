@@ -48,6 +48,30 @@ class DockHostComponent implements UiSheetDock {
   };
 }
 
+/**
+ * A sheet whose dock reads its own state while it registers a bar, as a
+ * dock that counts its bars in a signal does.
+ */
+@Component({
+  imports: [UiSheetActionBar],
+  providers: [
+    { provide: UI_SHEET_DOCK, useExisting: ReadingDockHostComponent },
+  ],
+  template: `<ui-sheet-action-bar [uiVisible]="true" uiAnchor="scroll">
+    <button type="button" uiPrimaryAction>Save</button>
+  </ui-sheet-action-bar>`,
+})
+class ReadingDockHostComponent implements UiSheetDock {
+  readonly floor = signal(0);
+  /** Every registration, never taken back: a second one is the defect. */
+  registrations = 0;
+  readonly dockBar = (): (() => void) => {
+    this.floor();
+    this.registrations += 1;
+    return () => undefined;
+  };
+}
+
 describe('UiSheetActionBar', () => {
   let fixture: ComponentFixture<HostComponent>;
 
@@ -166,6 +190,17 @@ describe('UiSheetActionBar', () => {
     expect(dock.docked).toBe(0);
   });
 
+  it('docks once however the dock’s own signals change while it registers the bar', () => {
+    const docked = TestBed.createComponent(ReadingDockHostComponent);
+    const dock = docked.componentInstance;
+    docked.detectChanges();
+    expect(dock.registrations).toBe(1);
+
+    dock.floor.set(1);
+    docked.detectChanges();
+    expect(dock.registrations).toBe(1);
+  });
+
   it('asks nothing where no sheet offers a dock', () => {
     fixture.componentInstance.anchor.set('scroll');
     expect(() => fixture.detectChanges()).not.toThrow();
@@ -214,6 +249,23 @@ describe('sheet-action-bar.css · the sheet it stands in', () => {
     // Read by inheritance: the bar never names the surface around it.
     expect(css).not.toContain('ui-sheet__surface');
     expect(css).not.toContain('data-ui-sheet-stacked');
+  });
+
+  it('sinks on the standard curve, read off the covered knob as a style query, and comes back on the reveal’s emphasized one', () => {
+    const query = '@container style(--ui-sheet-covered: 1) {';
+    const at = css.indexOf(query);
+    expect(at).toBeGreaterThan(-1);
+    const inside = css.slice(at + query.length).trim();
+    expect(inside.startsWith('.ui-sheet-action-bar[data-visible] {')).toBe(
+      true,
+    );
+    expect(inside.slice(inside.indexOf('{') + 1, inside.indexOf('}'))).toBe(
+      ' transition-timing-function: var(--sys-motion-ease-standard), var(--sys-motion-ease-standard); ',
+    );
+    // Without the knob the base transition holds: the reveal's curves.
+    expect(rule('.ui-sheet-action-bar').get('transition')).toBe(
+      'opacity var(--sys-motion-duration-regular) var(--sys-motion-ease-standard), transform var(--sys-motion-duration-slow) var(--sys-motion-ease-emphasized)',
+    );
   });
 
   it('dissolves into the ground the sheet publishes, unless its owner names another surface', () => {

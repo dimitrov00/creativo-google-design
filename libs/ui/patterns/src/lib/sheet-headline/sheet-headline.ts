@@ -37,8 +37,9 @@ export type UiHeadlineStyle = 'standard' | 'hero';
  * THE HEAD'S FACE (≙ a Contacts card photo, 2026-09-28) — exactly one per
  * headline: `ui-avatar`, `ui-medal`. In the `standard` layout it is a
  * `large` (52) control at the TRAILING edge, so the leading title edge
- * stays every other sheet page's edge, and it rides the large title's exit
- * fade (sheet-header.css), so the disc never ghosts behind the bar's chips.
+ * stays every other sheet page's edge, and it fades on the large title's
+ * exit timeline (sheet-headline.css), so the disc never ghosts behind the
+ * bar's chips.
  * In the `hero` layout it is `extraLarge` (112), centred over the name, and
  * leaves on a timeline of its OWN (sheet-headline.css).
  *

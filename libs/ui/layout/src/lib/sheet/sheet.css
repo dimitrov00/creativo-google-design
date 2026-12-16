@@ -12,6 +12,10 @@
        it composes (`ui-modal-sheet`), and where a sheet stacked inside
        another re-declares it rather than inheriting the outer gutter. */
     --ui-sheet-inset: var(--sys-space-comfortable);
+    /* At rest the surface has no drag offset: each sheet starts from its
+       own, so a sheet stacked inside another never inherits the offset
+       UiSheetBehavior writes on the outer surface. */
+    --ui-sheet-drag-y: 0px;
     opacity: 0;
     pointer-events: none;
     /* CLOSED IS GONE (≙ a dismissed `.sheet` leaving the hierarchy): hidden
@@ -112,8 +116,10 @@
     transform: translateY(var(--ui-sheet-drag-y, 0px));
   }
 
-  /* While a finger drags it the surface tracks 1:1. */
-  .ui-sheet[data-dragging] .ui-sheet__surface {
+  /* While a finger drags it the surface tracks 1:1. The surface is the
+     host's own child: a sheet stacked inside this one is not dragged with
+     it. */
+  .ui-sheet[data-dragging] > .ui-sheet__surface {
     transition: none;
   }
 
@@ -197,17 +203,36 @@
   }
 
   /* Size: fitted (≙ `.presentationSizing(.fitted)`) — the surface hugs its
-     content, with no measure of its own. */
-  .ui-sheet[data-presentation-sizing='fitted'] .ui-sheet__surface {
+     content, with no measure of its own. Presentation sizing shapes a
+     regular-width presentation: at compact width the bottom card keeps
+     spanning the screen (≙ an iPhone sheet, which stays edge to edge),
+     while the centred dialog and the trailing drawer hug at every width.
+     Like every presentation modifier it is this sheet's alone — the
+     surface is the host's own child, so a sheet stacked inside keeps its
+     own. `:where()` holds the placement test at zero weight, so full
+     screen below still wins. */
+  .ui-sheet[data-presentation-sizing='fitted']:where(
+      [data-placement='center'],
+      [data-placement='end']
+    )
+    > .ui-sheet__surface {
     inline-size: fit-content;
     max-inline-size: none;
+  }
+
+  @media (min-width: 761px) {
+    .ui-sheet[data-presentation-sizing='fitted'] > .ui-sheet__surface {
+      inline-size: fit-content;
+      max-inline-size: none;
+    }
   }
 
   /* Background: clear (≙ `.presentationBackground(.clear)`) — no surface is
      drawn, so the content is the card. With nothing drawn the padding goes
      too: an invisible band round the content would only take the taps
-     that should dismiss. */
-  .ui-sheet[data-presentation-background='clear'] .ui-sheet__surface {
+     that should dismiss. This sheet's alone: a sheet stacked inside draws
+     its own surface. */
+  .ui-sheet[data-presentation-background='clear'] > .ui-sheet__surface {
     padding: 0;
     background: none;
     box-shadow: none;

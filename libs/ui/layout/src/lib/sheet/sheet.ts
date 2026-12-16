@@ -42,7 +42,10 @@ export type UiSheetPlacement = 'bottom' | 'center' | 'end';
 /**
  * ≙ SwiftUI `.presentationSizing(_:)`: `automatic` (the drawer measure),
  * the wide `.page` set-piece, or `.fitted`, a surface that hugs its
- * content.
+ * content. Like SwiftUI's, it shapes the regular-width presentation: at
+ * compact width the bottom card spans the screen whatever the sizing (≙ an
+ * iPhone sheet, edge to edge), while the centred dialog and the trailing
+ * drawer hug their content at every width when `fitted`.
  */
 export type UiSheetPresentationSizing = 'automatic' | 'page' | 'fitted';
 /**
@@ -90,8 +93,11 @@ export const UI_SHEET_DOCK = new InjectionToken<UiSheetDock>('UI_SHEET_DOCK');
  * has ended, so nothing in it stays in the tab order or a reader's path
  * (≙ a dismissed `.sheet` leaving the hierarchy); the surface follows the
  * finger during drag-to-dismiss (`--ui-sheet-drag-y`, written by
- * {@link UiSheetBehavior}) and drops its transition while the drag is
- * stamped `data-dragging`; the bottom card is centred at every width.
+ * {@link UiSheetBehavior}; each host starts it at 0, so a stacked sheet
+ * never inherits the outer one's) and drops its transition while the drag
+ * is stamped `data-dragging`; the bottom card is centred at every width.
+ * Its presentation modifiers (dragging, `fitted`, `clear`) reach only its
+ * own surface, never one of a sheet stacked inside it.
  *
  * WHAT THE SURFACE PUBLISHES, inherited by what stands in it:
  * `--ui-sheet-inset`, the one inline gutter of the sheet's body, its header
@@ -170,7 +176,10 @@ export class UiSheet {
   readonly uiPlacement = input<UiSheetPlacement>('bottom');
   /**
    * ≙ SwiftUI `.presentationSizing(_:)`: `automatic` keeps the drawer
-   * measure, `page` the wide set-piece, `fitted` hugs the content.
+   * measure, `page` the wide set-piece, `fitted` hugs the content — at
+   * regular width for the bottom card, which spans a compact screen as an
+   * iPhone sheet does. This sheet's alone: a sheet stacked inside keeps
+   * its own sizing.
    */
   readonly uiPresentationSizing = input<UiSheetPresentationSizing>('automatic');
   /**
@@ -178,7 +187,8 @@ export class UiSheet {
    * no fill and no shadow — so the content is the card (a lightbox's
    * photo). With nothing drawn it also gives up the surface's padding (the
    * design system's own choice, not SwiftUI's): an invisible band round the
-   * content would only take taps that should dismiss.
+   * content would only take taps that should dismiss. This sheet's alone: a
+   * sheet stacked inside draws its own surface.
    */
   readonly uiPresentationBackground =
     input<UiSheetPresentationBackground>('automatic');

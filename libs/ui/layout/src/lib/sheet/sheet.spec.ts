@@ -426,8 +426,24 @@ describe('sheet.css', () => {
       rule('.ui-sheet[data-presented] .ui-sheet__surface').get('transform'),
     ).toBe('translateY(var(--ui-sheet-drag-y, 0px))');
     expect(
-      rule('.ui-sheet[data-dragging] .ui-sheet__surface').get('transition'),
+      rule('.ui-sheet[data-dragging] > .ui-sheet__surface').get('transition'),
     ).toBe('none');
+    // Each sheet starts from its own offset: one stacked inside never
+    // inherits the drag the behavior writes on the outer surface.
+    expect(rule('.ui-sheet').get('--ui-sheet-drag-y')).toBe('0px');
+  });
+
+  it('keeps its own presentation modifiers to itself: a sheet stacked inside its surface keeps its own (≙ a modifier on one presentation)', () => {
+    // The surface is the host's own child; a descendant combinator would
+    // also reach the surface of every sheet declared inside this one.
+    for (const attribute of [
+      'data-dragging',
+      "data-presentation-sizing='fitted'",
+      "data-presentation-background='clear'",
+    ]) {
+      expect(layer).not.toContain(`[${attribute}] .ui-sheet__surface`);
+      expect(layer).toContain(`[${attribute}]`);
+    }
   });
 
   it('centres the bottom card at every width, not only past the regular breakpoint', () => {
@@ -443,14 +459,14 @@ describe('sheet.css', () => {
   });
 
   it('hugs its content when fitted, and draws no surface when clear', () => {
-    const fitted = rule(
-      ".ui-sheet[data-presentation-sizing='fitted'] .ui-sheet__surface",
-    );
+    const fittedEverywhere =
+      ".ui-sheet[data-presentation-sizing='fitted']:where([data-placement='center'], [data-placement='end']) > .ui-sheet__surface";
+    const fitted = rule(fittedEverywhere);
     expect(fitted.get('inline-size')).toBe('fit-content');
     expect(fitted.get('max-inline-size')).toBe('none');
-    const clear = rule(
-      ".ui-sheet[data-presentation-background='clear'] .ui-sheet__surface",
-    );
+    const clearSelector =
+      ".ui-sheet[data-presentation-background='clear'] > .ui-sheet__surface";
+    const clear = rule(clearSelector);
     expect(clear.get('background')).toBe('none');
     expect(clear.get('box-shadow')).toBe('none');
     expect(clear.get('padding')).toBe('0');
@@ -458,16 +474,39 @@ describe('sheet.css', () => {
     // screen still last of all.
     const at = (selector: string) => layer.indexOf(`${selector} {`);
     const center = at(".ui-sheet[data-placement='center'] .ui-sheet__surface");
-    expect(
-      at(".ui-sheet[data-presentation-sizing='fitted'] .ui-sheet__surface"),
-    ).toBeGreaterThan(center);
-    expect(
-      at(".ui-sheet[data-presentation-background='clear'] .ui-sheet__surface"),
-    ).toBeGreaterThan(center);
+    expect(at(fittedEverywhere)).toBeGreaterThan(center);
+    expect(at(clearSelector)).toBeGreaterThan(center);
     expect(
       at('.ui-sheet[data-full-screen] .ui-sheet__surface'),
-    ).toBeGreaterThan(
-      at(".ui-sheet[data-presentation-background='clear'] .ui-sheet__surface"),
+    ).toBeGreaterThan(at(clearSelector));
+  });
+
+  it('fits the bottom card only at regular width: at compact width it spans the screen, as an iPhone sheet does', () => {
+    // The rule that holds at every width names the centred dialog and the
+    // trailing drawer, never the bottom card…
+    const compact = layer.indexOf(
+      ".ui-sheet[data-presentation-sizing='fitted']:where(",
     );
+    expect(compact).toBeGreaterThan(-1);
+    const prelude = layer.slice(compact, layer.indexOf('{', compact));
+    expect(prelude).not.toContain("'bottom'");
+    // …and past the regular breakpoint every placement hugs, after the
+    // placement rules and before full screen.
+    const regular = layer.indexOf(
+      ".ui-sheet[data-presentation-sizing='fitted'] > .ui-sheet__surface {",
+    );
+    const media = layer.lastIndexOf('@media (min-width: 761px) {', regular);
+    expect(media).toBeGreaterThan(compact);
+    const fitted = declarations(
+      block(
+        layer.slice(media),
+        ".ui-sheet[data-presentation-sizing='fitted'] > .ui-sheet__surface",
+      ),
+    );
+    expect(fitted.get('inline-size')).toBe('fit-content');
+    expect(fitted.get('max-inline-size')).toBe('none');
+    expect(
+      layer.indexOf('.ui-sheet[data-full-screen] .ui-sheet__surface'),
+    ).toBeGreaterThan(regular);
   });
 });
