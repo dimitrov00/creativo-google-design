@@ -188,8 +188,13 @@
         [scCaption]="'Button, ' + size"
         [scCode]="'uiButton uiControlSize=&quot;' + size + '&quot;'"
       >
-        <button uiButton [uiControlSize]="size" aria-label="Мартин Илиев">
-          <ui-avatar uiName="Мартин Илиев" aria-hidden="true" />
+        <!-- Named by its label's title, never an aria-label over the
+             initials it draws (WCAG 2.5.3), as the site header's face. -->
+        <button uiButton [uiControlSize]="size" type="button">
+          <ui-label uiLabelStyle="iconOnly">
+            <ui-avatar uiLabelIcon uiName="Мартин Илиев" aria-hidden="true" />
+            Мартин Илиев
+          </ui-label>
         </button>
       </sc-figure>
       }

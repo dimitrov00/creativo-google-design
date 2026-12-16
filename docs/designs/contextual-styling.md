@@ -1496,7 +1496,10 @@ As built in the completion pass, where it departs from the plan:
 - **The badge and the date tile read `surfaceSecondary`** (§ 5.8's as-built
   note). Visible: a past visit's tile in a list group's row is the surface
   chip a muted card already gave it (visits, the analytics card), lighter
-  than the grey in light and darker in dark.
+  than the grey in light and darker in dark. **Ruled by the owner on
+  2026-12-16: keep it.** The six captures it changes (visits lived-in, and
+  the analytics card lived-in and empty, each in light and dark) are the
+  accepted look.
 - **The Contexts page, § 7.1.** «Override» and «Sample theme» are sections
   of their own, each over its own matrix, with switches, not controls in the
   page's bar. «Override» has two switches, because only one of them is
