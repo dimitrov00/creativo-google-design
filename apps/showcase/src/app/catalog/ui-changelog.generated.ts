@@ -985,6 +985,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/time-field/time-field.ts': [
     {
+      date: '2026-12-17',
+      subject:
+        'feat(ui): the value fields draw their own capsule, one recipe (A.3, R18)',
+    },
+    {
       date: '2026-12-16',
       subject:
         'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
@@ -1021,6 +1026,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/controls/src/lib/unit-field/unit-field.ts': [
+    {
+      date: '2026-12-17',
+      subject:
+        'feat(ui): the value fields draw their own capsule, one recipe (A.3, R18)',
+    },
     {
       date: '2026-12-16',
       subject:
