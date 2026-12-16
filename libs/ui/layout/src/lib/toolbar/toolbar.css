@@ -131,7 +131,9 @@
      padding box in either writing direction; its block insets stay auto,
      so it keeps the place its row gives it (a flex row's alignment). The
      bar is its containing block: a bar that is not positioned already
-     (sticky, fixed, a scrim) becomes relative, at zero specificity. */
+     (sticky, fixed, a scrim) becomes relative, at zero specificity. One
+     class: it stands on a wrapper the caller owns, or on an element whose
+     own sheet positions nothing on its host (toolbar.ts, «Where it goes»). */
   :where(.ui-toolbar:has(.ui-toolbar__principal)) {
     position: relative;
   }

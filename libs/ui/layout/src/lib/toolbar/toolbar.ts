@@ -118,6 +118,16 @@ export class UiToolbar implements UiEnvironmentSource {
  * caller's own. The bar is its containing block: nothing between them may
  * be positioned.
  *
+ * WHERE IT GOES. SwiftUI's `ToolbarItem(placement: .principal) { … }` is a
+ * wrapper, and so is this, on an element the caller owns:
+ * `<div uiToolbarPrincipal><ui-segmented-control …/></div>`. Its part class
+ * is one class (0,1,0), and an element's own sheet that positions its host
+ * outranks it: a button with a dot badge, a count or a spinner is
+ * `position: relative` at (0,2,0) (button.css) and would stand in the row,
+ * uncentred. Written straight on an element, then, only one whose sheet
+ * sets no position, inset or inline margin on its host (the segmented
+ * control's sheet sets none).
+ *
  * @uiPartOf ui-toolbar
  * @uiPurpose Centres one item, a title or a view switch, on the toolbar
  *   whatever the leading and trailing items weigh.

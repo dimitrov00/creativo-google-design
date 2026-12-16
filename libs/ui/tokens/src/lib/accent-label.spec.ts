@@ -531,10 +531,10 @@ const DESTRUCTIVE_READERS = [
     ".ui-button[data-button-style='glass'][data-role='destructive']",
   ],
   [
-    // A command's words and its leading glyph; a row's red is the list
+    // A command's words; its glyph inherits them. A row's red is the list
     // row's own (`.ui-list-row[data-role='destructive']`, above).
     'libs/ui/patterns/src/lib/menu/menu.css',
-    ".ui-menu__item[data-role='destructive'], .ui-menu__item[data-role='destructive'] > [uileading]",
+    ".ui-menu__item[data-role='destructive']",
   ],
   [
     'libs/ui/patterns/src/lib/status-indicator/status-indicator.css',

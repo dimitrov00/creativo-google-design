@@ -2626,9 +2626,8 @@ const FINE_POINTER = '@media (hover: hover) and (pointer: fine)';
  * the closing one.
  */
 const SLASH_HINT = '.ui-text-editor__slash-markdown';
-/** The menu's one destructive rule: a command's words and its leading glyph. */
-const DESTRUCTIVE_COMMAND =
-  ".ui-menu__item[data-role='destructive'], .ui-menu__item[data-role='destructive'] > [uileading]";
+/** The menu's one destructive rule: a command's words, which its glyph inherits. */
+const DESTRUCTIVE_COMMAND = ".ui-menu__item[data-role='destructive']";
 
 describe('menu.css · a command steps its quiet inks where it paints its layer', () => {
   const layers = (
