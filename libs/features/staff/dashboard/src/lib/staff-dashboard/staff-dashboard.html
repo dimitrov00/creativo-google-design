@@ -89,8 +89,10 @@
           <!-- THE VIEW SWITCHER AS SEGMENTS (2026-09-23, §9): the same four
                readings as an icon-only capsule, centred on the bar, shown
                from 600px of toolbar by the bar's own width — Apple's iPad
-               and Mac form. Below that the menu in the cluster carries the
-               choice; both are in the DOM, one is hidden. -->
+               and Mac form. Below that the view menu in the item group
+               carries the choice; the segments are in the DOM there, hidden
+               by the bar's container query, and the menu is not in it from
+               600px (`toolbarRegular`). -->
           <ui-segmented-control
             class="staff-view-segments"
             [uiSegments]="viewSegments()"
@@ -110,7 +112,7 @@
                an item the bar does not offer at this width is not in the
                DOM: a hidden one would still hold the capsule's end. -->
           <div uiToolbarItemGroup>
-            <!-- TRAILING-aligned: it sits in the trailing cluster, and a menu
+            <!-- TRAILING-aligned: it sits in the trailing group, and a menu
                that grows from a trailing control has to grow inward or it
                grows off the screen — which is what the old barber menu did
                the moment its rows gained a portrait rail. A compact bar's
@@ -159,6 +161,24 @@
                 </button>
               </ui-list-group>
             </ui-choice-menu>
+            } @else {
+            <!-- THE VIEW'S OPTIONS ON A REGULAR BAR (2026-12-17): the
+               segments carry the four readings there, and the menu's
+               «Настройки» row left with the menu, so the way to the card
+               fields and the time scale stands in the group on its own —
+               first, where the view menu stands on a compact bar
+               (≙ `Button("View Options", systemImage:)` in a toolbar under
+               `horizontalSizeClass == .regular`). -->
+            <button
+              type="button"
+              uiButton
+              data-testid="staff-view-options"
+              (click)="openFields()"
+            >
+              <ui-label uiIcon="calendar.cardFields"
+                >{{ t('staff.day.viewOptions') }}</ui-label
+              >
+            </button>
             }
 
             <!-- «Анализи» one tap from the day (staff-analytics-v2, «Entry
@@ -201,11 +221,12 @@
             }
 
             <!-- Search sits between the chart and the person — the trailing
-               cluster runs view · chart · find · who, which is the order HIG
+               group runs view · chart · find · who, which is the order HIG
                puts a toolbar in: what you are looking at, how you read it,
-               how you find something in it, then whose it is. From 600px of
-               bar only: a phone finds it at the thumb, in the bottom bar
-               (Mail's). -->
+               how you find something in it, then whose it is. Here from
+               600px of bar, and on a phone, where the tab bar holds the
+               thumb (2026-12-14); a compact bar wider than a phone finds it
+               at the thumb, in the bottom bar (Mail's). -->
             <button
               type="button"
               uiButton

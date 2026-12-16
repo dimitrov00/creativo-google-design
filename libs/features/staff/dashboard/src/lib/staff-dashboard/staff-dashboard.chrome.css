@@ -125,10 +125,12 @@
  * capsule segmented control from 600px of bar, where four 44px segments fit
  * beside the pill and the item group: Apple's own split between iPhone and
  * iPad. The menu is in the item group only while the bar is compact (an
- * `@if` on the same width, `regular-bar.ts`), so the group's capsule ends
- * on the items it draws; the segments are hidden here below that width,
- * `display: none`, out of the accessibility tree. The segmented control is
- * a VIEW toggle, which is the one thing that control is for. */
+ * `@if` on the same width, `regular-bar.ts`; a regular bar's group leads
+ * with the view-options button the menu's «Настройки» row was), so the
+ * group's capsule ends on the items it draws; the segments are hidden here
+ * below that width, `display: none`, out of the accessibility tree. The
+ * segmented control is a VIEW toggle, which is the one thing that control
+ * is for. */
 .staff-toolbar {
   container: staff-toolbar / inline-size;
 }
@@ -139,8 +141,8 @@
 
 /* The `staff-toolbar` breakpoint, 37.5rem here and in the search's query
    below, is `REGULAR_BAR_REM` in `regular-bar.ts`, where the view menu
-   leaves the group and the chart button shows its title by the same bar
-   width: change them together. */
+   leaves the group for the view-options button and the chart button shows
+   its title by the same bar width: change them together. */
 @container staff-toolbar (width >= 37.5rem) {
   .staff-view-segments {
     display: inline-flex;

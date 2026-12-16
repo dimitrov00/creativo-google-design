@@ -1,6 +1,6 @@
 import { runViewTransition } from '../shared/view-transition';
 import { pinnedChromeHeight } from './pinned-chrome';
-import { contentWidthOf, isRegularBar } from './regular-bar';
+import { watchTopBar } from './regular-bar';
 import { ROW_WAIT_MS } from './staff-day-save';
 import { StaffWeekStrip } from './week-strip';
 import { bindRouteInputs } from './route-inputs';
@@ -13,6 +13,8 @@ import {
   Component,
   ElementRef,
   Injector,
+  type AfterRenderRef,
+  afterEveryRender,
   afterNextRender,
   DestroyRef,
   computed,
@@ -374,49 +376,38 @@ export class StaffDashboard {
   private readonly injector = inject(Injector);
   private readonly anchoredDay = signal<LocalDate | null>(null);
 
-  protected readonly toolbarBox = afterNextRender(
-    () => this.watchToolbar(ANCHOR_FRAMES),
+  /**
+   * The bar is first read IN a render hook, armed after every render until
+   * the bar is drawn (it waits under `*transloco`, so the first render may
+   * not hold it) and let go once it has been read. Never from a frame
+   * callback: a signal set there renders after that frame's paint, and a
+   * regular bar's first paint held the compact view menu and the chart's
+   * bare glyph, a layout shift. Set in the hook, the same tick renders
+   * again before anything is painted.
+   */
+  protected readonly toolbarBox: AfterRenderRef = afterEveryRender(
+    () => {
+      if (this.watchToolbar()) this.toolbarBox.destroy();
+    },
     { injector: this.injector },
   );
 
   /**
    * The top bar is at least 600px wide (37.5rem, the width the view
    * segments and the search join it at, `staff-dashboard.chrome.css`): a
-   * regular width, where the chart button shows its title beside its glyph
+   * regular width, where the view menu leaves the item group for the
+   * segments and the chart button shows its title beside its glyph
    * (≙ `.labelStyle(.titleAndIcon)` under `horizontalSizeClass == .regular`).
    * Read off the bar's content box, as its container query is
    * (`regular-bar.ts`).
    */
   protected readonly toolbarRegular = signal(false);
 
-  private watchToolbar(framesLeft: number): void {
-    if (framesLeft <= 0 || this.destroyRef.destroyed) return;
-    const bar =
-      this.host.nativeElement.querySelector<HTMLElement>('.staff-toolbar');
-    const page =
-      this.host.nativeElement.querySelector<HTMLElement>('.staff-day');
-    if (bar === null || page === null) {
-      requestAnimationFrame(() => this.watchToolbar(framesLeft - 1));
-      return;
-    }
-    const publish = () =>
-      page.style.setProperty(
-        '--staff-toolbar-real',
-        `${Math.round(bar.getBoundingClientRect().height)}px`,
-      );
-    publish();
-    // The first answer NOW, in the render hook, so a wide bar's first paint
-    // has the chart's title: set from the observer's first callback it drew
-    // a frame late, and the widening capsule shifted the cluster.
-    this.toolbarRegular.set(isRegularBar(bar, contentWidthOf(bar)));
-    if (typeof ResizeObserver !== 'function') return;
-    const observer = new ResizeObserver((entries) => {
-      publish();
-      const width = entries.at(-1)?.contentRect.width ?? 0;
-      this.toolbarRegular.set(isRegularBar(bar, width));
-    });
-    observer.observe(bar);
-    this.destroyRef.onDestroy(() => observer.disconnect());
+  /** Reads the bar and watches it from then on; `false` until it is drawn. */
+  private watchToolbar(): boolean {
+    return watchTopBar(this.host.nativeElement, this.destroyRef, (regular) =>
+      this.toolbarRegular.set(regular),
+    );
   }
 
   protected readonly anchorToNow = effect(() => {

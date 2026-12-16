@@ -1478,6 +1478,7 @@
       "blockOnBlock": "Blocked time can't overlap other blocked time.",
       "statusFilterFreeTimeNote": "Only in the {{view}} view",
       "viewSettings": "Settings",
+      "viewOptions": "View options",
       "fieldsCount": "{{count}} of {{total}}",
       "field": {
         "avatar": "Client avatar",

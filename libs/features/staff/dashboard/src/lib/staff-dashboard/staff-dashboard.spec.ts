@@ -8726,13 +8726,16 @@ describe('StaffDashboard', () => {
   });
 
   /*
-   * ── THE TOOLBAR BOX, OFF THE RENDER HOOK (2026-10-06) ─────────────────
-   * `watchToolbar` keeps asking for the bar frame by frame, which puts it
-   * outside Angular's error handler and past the view's own lifetime. Gate 5
+   * ── THE TOOLBAR BOX, READ IN THE RENDER HOOK (2026-10-06, 2026-12-17) ──
+   * `watchToolbar` once asked for the bar frame by frame, which put it
+   * outside Angular's error handler and past the view's own lifetime (Gate 5
    * caught it constructing a `ResizeObserver` jsdom does not have — an
-   * uncaught exception that failed the whole run while every test passed.
+   * uncaught exception that failed the whole run while every test passed),
+   * and a signal it set from a frame rendered after that frame's paint: a
+   * regular bar's first paint held the compact view menu. It is asked after
+   * every render now, until the bar is drawn, and answers in that render.
    */
-  describe('the toolbar box, measured off the render hook', () => {
+  describe('the toolbar box, read in the render hook', () => {
     const frames: FrameRequestCallback[] = [];
 
     beforeEach(async () => {
@@ -8743,37 +8746,87 @@ describe('StaffDashboard', () => {
       });
       vi.stubGlobal('cancelAnimationFrame', () => undefined);
       TestBed.resetTestingModule();
-      await build();
     });
 
     afterEach(() => {
       vi.unstubAllGlobals();
+      vi.restoreAllMocks();
       frames.length = 0;
     });
 
-    /** The method as a frame callback runs it: with nothing around it. */
-    function fromAFrame(): { watchToolbar: (framesLeft: number) => void } {
+    /** The method as the hook runs it: with nothing around it. */
+    function fromTheHook(): { watchToolbar: () => boolean } {
       return fixture.componentInstance as unknown as {
-        watchToolbar: (framesLeft: number) => void;
+        watchToolbar: () => boolean;
       };
     }
 
-    it('measures the bar once where nothing observes resizes (jsdom), instead of throwing from the frame', () => {
+    it('measures the bar once where nothing observes resizes (jsdom), instead of throwing', async () => {
+      await build();
       expect(typeof ResizeObserver).toBe('undefined');
       const page = host().querySelector<HTMLElement>('.staff-day');
       page?.style.removeProperty('--staff-toolbar-real');
-      const asked = frames.length;
 
-      expect(() => fromAFrame().watchToolbar(2)).not.toThrow();
+      let read = false;
+      expect(() => (read = fromTheHook().watchToolbar())).not.toThrow();
 
+      expect(read).toBe(true);
       expect(page?.style.getPropertyValue('--staff-toolbar-real')).toMatch(
         /^\d+px$/,
       );
-      // The bar was there: measured, not asked for again.
-      expect(frames).toHaveLength(asked);
     });
 
-    it('stops asking once the page is gone — no observer, no `onDestroy` on a destroyed view', () => {
+    it('lets the hook go once the bar is read: a later render measures nothing', async () => {
+      await build();
+      const page = host().querySelector<HTMLElement>('.staff-day');
+      page?.style.removeProperty('--staff-toolbar-real');
+
+      // A real render (a tick with nothing dirty renders nothing and runs
+      // no hook): an armed hook would have measured the bar again.
+      fixture.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+
+      expect(page?.style.getPropertyValue('--staff-toolbar-real')).toBe('');
+    });
+
+    it('waits for a bar drawn late without a frame, and answers in the render that draws it', async () => {
+      // The bar waits under `*transloco`: here it is "not drawn" until the
+      // flag drops, and it is a regular one, 700px of content box.
+      let drawn = false;
+      const find = Element.prototype.querySelector;
+      vi.spyOn(Element.prototype, 'querySelector').mockImplementation(function (
+        this: Element,
+        selectors: string,
+      ) {
+        if (!drawn && selectors === '.staff-toolbar') return null;
+        return find.call(this, selectors);
+      });
+      vi.spyOn(Element.prototype, 'clientWidth', 'get').mockImplementation(
+        function (this: Element) {
+          return this.classList.contains('staff-toolbar') ? 700 : 0;
+        },
+      );
+      await build();
+      expect(
+        host().querySelector('[data-testid="staff-view-trigger"]'),
+      ).not.toBeNull();
+
+      drawn = true;
+      fixture.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+
+      // One render, and no frame run: read in its hook, drawn again in the
+      // same tick, so no compact menu is left for a paint to show.
+      expect(
+        host().querySelector('[data-testid="staff-view-trigger"]'),
+      ).toBeNull();
+      expect(
+        host().querySelector('[data-testid="staff-view-options"]'),
+      ).not.toBeNull();
+    });
+
+    it('stops once the page is gone — no observer, no `onDestroy` on a destroyed view', async () => {
+      await build();
       const observed: Element[] = [];
       vi.stubGlobal(
         'ResizeObserver',
@@ -8789,7 +8842,7 @@ describe('StaffDashboard', () => {
       fixture.destroy();
       frames.length = 0;
 
-      expect(() => fromAFrame().watchToolbar(3)).not.toThrow();
+      expect(() => fromTheHook().watchToolbar()).not.toThrow();
 
       expect(observed).toHaveLength(0);
       expect(frames).toHaveLength(0);
@@ -8954,9 +9007,9 @@ describe('StaffDashboard', () => {
         const before = watchers.length;
         (
           fixture.componentInstance as unknown as {
-            watchToolbar: (framesLeft: number) => void;
+            watchToolbar: () => boolean;
           }
-        ).watchToolbar(2);
+        ).watchToolbar();
         fixture.detectChanges();
         // A fresh observer, not yet fired: the answer came from the measure.
         expect(watchers.length).toBe(before + 1);
@@ -9012,7 +9065,7 @@ describe('StaffDashboard', () => {
         ]);
       });
 
-      it('lets the view menu go from 600px of bar, so the capsule starts on the chart', () => {
+      it('lets the view menu go from 600px of bar, the view options leading in its place', () => {
         // The segments carry the view there; a menu merely hidden would
         // still be the group's first item and keep its leading end.
         barAt(600);
@@ -9020,12 +9073,32 @@ describe('StaffDashboard', () => {
           host().querySelector('[data-testid="staff-view-trigger"]'),
         ).toBeNull();
         expect(items()).toEqual([
+          'staff-view-options',
           'staff-analytics-open',
           'staff-search-open',
           'staff-filter-open',
         ]);
         barAt(599);
         expect(items()[0]).toBe('staff-view-trigger');
+        expect(
+          host().querySelector('[data-testid="staff-view-options"]'),
+        ).toBeNull();
+      });
+
+      it('keeps the card fields one tap away on a regular bar, where the menu is gone', () => {
+        // The menu's «Настройки» row was the only way in: from 600px of bar
+        // the card fields (the list) and the time scale (the calendar views)
+        // had none.
+        barAt(600);
+        const options = host().querySelector<HTMLButtonElement>(
+          '[data-testid="staff-view-options"]',
+        );
+        expect(options?.textContent).toContain('staff.day.viewOptions');
+        options?.click();
+        fixture.detectChanges();
+        expect(
+          host().querySelector('[data-testid="staff-fields-sheet"]'),
+        ).not.toBeNull();
       });
     });
 
