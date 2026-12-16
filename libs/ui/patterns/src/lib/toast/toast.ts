@@ -23,6 +23,7 @@ import {
   UiControlSizeDirective,
 } from '@creativo/ui/environment';
 import { UiIcon, UiLabel } from '@creativo/ui/icons';
+import { UiSheetPresentations } from '@creativo/ui/layout';
 import { UiReference } from '../reference/reference';
 
 /**
@@ -128,15 +129,20 @@ function isUndoLetter(event: KeyboardEvent): boolean {
  * no toast; an overlay there sits above what a bottom bar adds to the safe
  * area, and this is that sum, written once by the page.
  *
- * WHILE A SHEET IS UP (2026-12-16) the toast knows it stands over the
- * sheet, not the page: the sheet's card covers the page's bottom chrome, so
- * the room it keeps is the sheet's docked action bar,
+ * WHILE A SHEET IS UP ON A PHONE (2026-12-16) the toast knows it stands
+ * over the sheet, not the page: each sheet presented at the bottom placement
+ * says so to `UiSheetPresentations` (`@creativo/ui/layout`), and the toast
+ * stamps its own `data-over-sheet` from it. At compact width that card
+ * rises from the bottom edge and covers the page's bottom chrome, so the
+ * room the toast keeps is the sheet's docked action bar,
  * `--ui-toast-sheet-clearance` (the bar's box above the safe-area floor by
  * default), in place of the page's — never added to it — and it settles back
  * onto the page's room as the sheet leaves (≙ an `.overlay(alignment:
  * .bottom)` in a sheet standing on the safe area the sheet's own
- * `.safeAreaInset(edge: .bottom)` bar adds). A page therefore writes only
- * its own room; the sheet's is the toast's to know.
+ * `.safeAreaInset(edge: .bottom)` bar adds). At regular width the same sheet
+ * is a centred dialog whose bar stands mid-screen, so the toast keeps the
+ * page's room. A page therefore writes only its own room; the sheet's is the
+ * toast's to know. An alert is no sheet, and leaves the toast where it was.
  *
  * ### A save with no way back
  * A save that offers no undo still ends in a polite receipt: one sentence
@@ -153,7 +159,8 @@ function isUndoLetter(event: KeyboardEvent): boolean {
  * @uiNotThis A message that stays in the page is `ui-notice`; a question
  *   that must be answered before anything else is `ui-alert`.
  * @uiCssVar --ui-toast-clearance The extra room the toast keeps above the bottom edge, for a page that docks controls there (its bottom bar, the app's tab bar). Inherited: set it on the page's own host.
- * @uiCssVar --ui-toast-sheet-clearance The room the toast keeps instead while a sheet is up: the sheet's docked action bar by default. Set it only where a sheet docks something taller.
+ * @uiState data-over-sheet A sheet is up at the bottom placement: on a phone the toast keeps the sheet's room in place of the page's.
+ * @uiCssVar --ui-toast-sheet-clearance The room the toast keeps instead while a sheet is up on a phone: the sheet's docked action bar by default. Set it only where a sheet docks something taller.
  */
 @Component({
   selector: 'ui-toast',
@@ -259,6 +266,8 @@ function isUndoLetter(event: KeyboardEvent): boolean {
   host: {
     class: 'ui-toast',
     '[attr.data-presented]': "uiPresented() ? '' : null",
+    // Over a sheet, not the page: the sheets say so themselves.
+    '[attr.data-over-sheet]': "sheets.bottomSheetUp() ? '' : null",
     // The live region is the host: there, and empty, before any sentence.
     '[attr.role]': "uiAnnounce() === 'assertive' ? 'alert' : 'status'",
     '[attr.aria-live]': 'uiAnnounce()',
@@ -320,6 +329,8 @@ export class UiToast {
   private answered = false;
   private readonly destroyRef = inject(DestroyRef);
   private readonly document = inject(DOCUMENT);
+  /** Whether a sheet is up under it: it then clears the sheet's bar. */
+  protected readonly sheets = inject(UiSheetPresentations);
 
   constructor() {
     // Every presentation — and every REPLACED message — restarts the clock;

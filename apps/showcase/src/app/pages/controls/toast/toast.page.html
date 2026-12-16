@@ -230,13 +230,16 @@
 
   <sc-demo scTitle="Over an open sheet">
     <ng-container scAbout>
-      While a sheet is up the toast stands over the sheet, not the page: it
-      keeps clear of the sheet's docked action bar,
-      <code>--ui-toast-sheet-clearance</code>, in place of the page's
-      <code>--ui-toast-clearance</code> (the app's tab bar on a phone), and
-      settles back onto the page's room as the sheet leaves. A page writes only
-      its own room. Open the sheet and save: the receipt rises above Save, then
-      drops when the sheet is closed.
+      While a sheet is up on a phone the toast stands over the sheet, not the
+      page: the sheet says it is up (<code>UiSheetPresentations</code>), the
+      toast stamps its own <code>data-over-sheet</code>, and it keeps clear of
+      the sheet's docked action bar, <code>--ui-toast-sheet-clearance</code>, in
+      place of the page's <code>--ui-toast-clearance</code> (the app's tab bar),
+      settling back onto the page's room as the sheet leaves. Wider, the sheet
+      is a centred dialog whose bar stands mid-screen, and the toast keeps the
+      page's room. A page writes only its own room. On a phone, open the sheet
+      and save: the receipt rises above Save, then drops when the sheet is
+      closed.
     </ng-container>
     <button
       type="button"

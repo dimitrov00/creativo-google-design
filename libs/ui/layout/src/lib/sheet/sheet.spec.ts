@@ -9,6 +9,7 @@ import {
   type UiSheetPresentationSizing,
 } from './sheet';
 import { UiSheetBehavior } from './sheet-behavior';
+import { UiSheetPresentations } from './sheet-presentations';
 
 @Component({
   imports: [UiSheet],
@@ -29,6 +30,15 @@ class HostComponent {
   sizing = signal<UiSheetPresentationSizing>('automatic');
   background = signal<UiSheetPresentationBackground>('automatic');
   fullScreen = signal(false);
+}
+
+/** A sheet at its default, bottom placement. */
+@Component({
+  imports: [UiSheet],
+  template: `<ui-sheet [uiIsPresented]="open()">content</ui-sheet>`,
+})
+class BottomHostComponent {
+  open = signal(false);
 }
 
 describe('UiSheet', () => {
@@ -61,6 +71,29 @@ describe('UiSheet', () => {
     );
     expect(el.getAttribute('data-presented')).toBe('');
     expect(el.getAttribute('aria-modal')).toBe('true');
+  });
+
+  it('tells the app’s record it is up only while presented at the bottom placement, so what floats over it never reads its stamps', () => {
+    const record = TestBed.inject(UiSheetPresentations);
+    // The host presents at `end`, the trailing drawer: no bottom card.
+    fixture.componentInstance.open.set(true);
+    fixture.detectChanges();
+    expect(record.bottomSheetUp()).toBe(false);
+
+    const bottom = TestBed.createComponent(BottomHostComponent);
+    bottom.detectChanges();
+    expect(record.bottomSheetUp()).toBe(false);
+    bottom.componentInstance.open.set(true);
+    bottom.detectChanges();
+    expect(record.bottomSheetUp()).toBe(true);
+    bottom.componentInstance.open.set(false);
+    bottom.detectChanges();
+    expect(record.bottomSheetUp()).toBe(false);
+    // Gone while up, it takes its word back.
+    bottom.componentInstance.open.set(true);
+    bottom.detectChanges();
+    bottom.destroy();
+    expect(record.bottomSheetUp()).toBe(false);
   });
 
   it('writes the default sizing as data-presentation-sizing="automatic"', () => {
