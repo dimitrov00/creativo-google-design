@@ -52,8 +52,8 @@ interface TertiaryAllowed {
 }
 
 /**
- * The rules that may ink in tertiary: nine marks that set `color`, the
- * stamp's own rule, and two inactive controls' words. Matched on the file
+ * The rules that may ink in tertiary: seven marks that set `color`, the
+ * stamp's own rule, and three inactive controls' words. Matched on the file
  * and the folded selector.
  */
 const TERTIARY_ALLOWED: readonly TertiaryAllowed[] = [
@@ -78,23 +78,6 @@ const TERTIARY_ALLOWED: readonly TertiaryAllowed[] = [
     selector: '.bag-line__art',
     reason:
       'A mark: the placeholder glyph of a bag line whose service has no photo.',
-  },
-  {
-    // Leaves with the rule: the glyphs take `uiForegroundStyle="tertiary"`
-    // themselves (feature-handoffs.md, shared/visits).
-    file: 'libs/features/shared/visits/src/lib/event-head/staff-event-head.css',
-    selector:
-      '.staff-event-head__line ui-icon, .staff-event-head__quote ui-icon',
-    reason:
-      'Marks: the glyphs before the event head’s fact lines and its quote.',
-  },
-  {
-    // Leaves with the rule: the glyph takes `uiImageScale` and
-    // `uiForegroundStyle="tertiary"` itself (feature-handoffs.md,
-    // staff/dashboard).
-    file: 'libs/features/staff/dashboard/src/lib/staff-dashboard/staff-dashboard.css',
-    selector: '.agenda-card__party ui-icon',
-    reason: 'A mark: the party glyph beside the agenda card’s head count.',
   },
   {
     file: 'libs/features/staff/dashboard/src/lib/staff-dashboard/staff-dashboard.css',
