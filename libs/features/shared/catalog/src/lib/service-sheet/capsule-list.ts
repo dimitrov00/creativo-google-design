@@ -55,11 +55,7 @@ export interface CapsuleVm {
   `,
   // Unscoped (landing sheet-section convention for DS-composed internals).
   encapsulation: ViewEncapsulation.None,
-  styles: `
-    cr-capsule-list {
-      display: block;
-    }
-  `,
+  styleUrl: './capsule-list.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CapsuleListComponent {
