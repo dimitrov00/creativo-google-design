@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, RouterLink } from '@angular/router';
+import { UiContextStage } from '@creativo/ui/environment/testing';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiForm } from '../form/form';
 import { UiListGroup } from '../list-group/list-group';
@@ -889,13 +890,15 @@ describe('UiListRow · uiSelected', () => {
 });
 
 /*
- * A ROW THAT PUSHES (≙ a `NavigationLink` in a `List`, which draws its
- * chevron by itself): a router link standing in a list ends in
- * `nav.disclosure`, once — never beside one its caller wrote, never on a
- * standalone row, an in-page anchor or a button.
+ * A ROW THAT PUSHES (≙ a `NavigationLink` in a `List` or a `Form`, which
+ * draws its chevron by itself): a router link that is a cell of a grouped
+ * list ends in `nav.disclosure`, once — never beside one its caller wrote,
+ * never on a standalone row, an in-page anchor, a button or a menu's glass,
+ * and never where the caller hid it (≙
+ * `.navigationLinkIndicatorVisibility(.hidden)`).
  */
 @Component({
-  imports: [UiIcon, UiListGroup, UiListRow, RouterLink],
+  imports: [UiContextStage, UiForm, UiIcon, UiListGroup, UiListRow, RouterLink],
   template: `
     <ul uiListGroup>
       <li>
@@ -923,6 +926,23 @@ describe('UiListRow · uiSelected', () => {
     <a uiListRow uiVariant="prominent" routerLink="/d" data-testid="standalone"
       >Запази час</a
     >
+    <ui-list-group>
+      <a
+        uiListRow
+        routerLink="/e"
+        uiLinkIndicatorVisibility="hidden"
+        data-testid="hidden"
+        >Известия</a
+      >
+    </ui-list-group>
+    <form uiForm>
+      <a uiListRow routerLink="/f" data-testid="in-form">Работно време</a>
+    </form>
+    <ui-context-stage uiContext="menu" uiBackdrop="material">
+      <ui-list-group>
+        <a uiListRow routerLink="/g" data-testid="on-menu">Профил</a>
+      </ui-list-group>
+    </ui-context-stage>
   `,
 })
 class PushHost {}
@@ -971,5 +991,21 @@ describe('UiListRow · a row that pushes', () => {
     for (const id of ['anchor', 'button', 'standalone']) {
       expect(marks(id)).toHaveLength(0);
     }
+  });
+
+  it('draws it in a form, whose rows are a grouped list’s cells too', () => {
+    expect(marks('in-form')).toHaveLength(1);
+  });
+
+  it('draws none on a menu’s glass, where a row is the menu’s item', () => {
+    const row = fixture.nativeElement.querySelector(
+      '[data-testid="on-menu"]',
+    ) as HTMLElement;
+    expect(row.getAttribute('data-row-background')).toBe('glass');
+    expect(marks('on-menu')).toHaveLength(0);
+  });
+
+  it('draws none where the caller hid it (uiLinkIndicatorVisibility)', () => {
+    expect(marks('hidden')).toHaveLength(0);
   });
 });

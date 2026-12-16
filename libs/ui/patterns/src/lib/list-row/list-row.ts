@@ -69,6 +69,13 @@ export type UiListRowRole = 'destructive';
 export type UiListRowTrailingProminence = 'secondary' | 'primary';
 
 /**
+ * ≙ SwiftUI `Visibility` for `.navigationLinkIndicatorVisibility(_:)`:
+ * `automatic` draws the disclosure where the row's place does (a router
+ * row in a grouped list), `hidden` never.
+ */
+export type UiListRowIndicatorVisibility = 'automatic' | 'hidden';
+
+/**
  * List row — the leading-glyph / label / trailing-detail shape of a
  * SwiftUI `List` row (HStack with a LabeledContent-style trailing detail).
  * One recipe for navigation menus, performer/person rows and the booking
@@ -139,17 +146,21 @@ export type UiListRowTrailingProminence = 'secondary' | 'primary';
  * button keeps its own tier. An explicit `uiImageScale` still wins.
  *
  * A ROW THAT PUSHES DRAWS ITS OWN DISCLOSURE (≙ a `NavigationLink` in a
- * `List`, which draws its chevron by itself, by its place). A row that is a
- * router link (`routerLink` on the row) and stands in a list
- * (`ui-list-group`) ends in the disclosure chevron, `nav.disclosure`, after
- * whatever its trailing slot holds, a tight step after it (the gap a value
- * run keeps before its mark). Nowhere else: a standalone row (the filled
- * booking row), an in-page anchor (`href`, ≙ a `Link`), a button that
- * opens a sheet (≙ a `Button`, which SwiftUI draws bare) and a static row
- * draw none — a caller who means «goes to a new page» there writes the
- * glyph in the trailing slot itself. A caller who already wrote
- * `nav.disclosure` in the row gets that one alone: the row never draws a
- * second.
+ * `List` or a `Form`, which draws its chevron by itself, by its place). A
+ * row that is a router link (`routerLink` on the row) and is a cell of a
+ * grouped list — a segment in a list (`ui-list-group`) or in a form
+ * (`form[uiForm]`) — ends in the disclosure chevron, `nav.disclosure`,
+ * after whatever its trailing slot holds, a tight step after it (the gap a
+ * value run keeps before its mark). Nowhere else: a standalone row (the
+ * filled booking row), a row on a menu's glass (≙ a `Menu`'s item, which
+ * SwiftUI draws bare), an in-page anchor (`href`, ≙ a `Link`), a button
+ * that opens a sheet (≙ a `Button`, drawn bare) and a static row draw
+ * none — a caller who means «goes to a new page» there writes the glyph in
+ * the trailing slot itself. A caller who already wrote `nav.disclosure` in
+ * the row gets that one alone: the row never draws a second. A screen that
+ * keeps a column of values lined up across rows that push and rows that
+ * do not hides it with `uiLinkIndicatorVisibility="hidden"` (≙
+ * `.navigationLinkIndicatorVisibility(.hidden)`).
  *
  * THE DISCLOSURE'S INK (≙ the tertiary ink iOS draws a cell's disclosure
  * indicator in): every `nav.disclosure` a row ends in — its own, and one a
@@ -322,6 +333,15 @@ export class UiListRow implements UiEnvironmentSource {
    * `aria-activedescendant` that names it.
    */
   readonly uiActive = input(false, { transform: booleanAttribute });
+  /**
+   * ≙ `.navigationLinkIndicatorVisibility(_:)`: `hidden` keeps a row that
+   * pushes from drawing its own disclosure chevron, for a screen whose
+   * trailing values line up across rows that push and rows that do not.
+   * `automatic` draws it where the place does (a router row in a grouped
+   * list, «A ROW THAT PUSHES»).
+   */
+  readonly uiLinkIndicatorVisibility =
+    input<UiListRowIndicatorVisibility>('automatic');
 
   /** Where the row itself stands: its group's `list`, a card, a form, … */
   protected readonly standing = injectUiEnvironment();
@@ -334,13 +354,16 @@ export class UiListRow implements UiEnvironmentSource {
 
   /**
    * Whether the row draws the disclosure chevron itself (≙ a
-   * `NavigationLink` in a `List`): a router link standing in a list, whose
-   * caller wrote no `nav.disclosure` of their own.
+   * `NavigationLink` in a `List` or a `Form`): a router link that is a cell
+   * of a grouped list — it draws the segment, a list's or a form's; on a
+   * menu's material the segment is glass, a menu's item, and draws none —
+   * whose caller neither wrote a `nav.disclosure` of their own nor hid it.
    */
   protected readonly pushes = computed(
     () =>
       this.link !== null &&
-      this.standing().context === 'list' &&
+      this.uiLinkIndicatorVisibility() === 'automatic' &&
+      this.look().background === 'segment' &&
       !this.glyphs().some((glyph) => glyph.uiName() === 'nav.disclosure'),
   );
 

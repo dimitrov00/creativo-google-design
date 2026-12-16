@@ -165,12 +165,15 @@
     <ng-container scAbout>
       Matches a <code>NavigationLink</code> in a <code>List</code>: a row that
       is a router link (<code>routerLink</code> on the row) and stands in a
-      <code>ui-list-group</code> ends in the disclosure chevron by itself, after
-      whatever its trailing slot holds, in the tertiary ink every row's
-      disclosure takes. A button that opens a sheet, an in-page anchor
-      (<code>href</code>) and a standalone row draw none. A caller who already
-      wrote <code>nav.disclosure</code> in the row gets that one alone, never a
-      second.
+      <code>ui-list-group</code> or a form ends in the disclosure chevron by
+      itself, after whatever its trailing slot holds, in the tertiary ink every
+      row's disclosure takes. A button that opens a sheet, an in-page anchor
+      (<code>href</code>), a standalone row and an item on a menu draw none. A
+      caller who already wrote <code>nav.disclosure</code> in the row gets that
+      one alone, never a second, and
+      <code>uiLinkIndicatorVisibility="hidden"</code> (≙
+      <code>.navigationLinkIndicatorVisibility(.hidden)</code>) keeps a row from
+      drawing it.
     </ng-container>
     <ui-stack uiSpacing="tight" uiAlignment="leading">
       <ui-list-group uiFrame [uiFrameWidth]="'24rem'">
@@ -199,9 +202,12 @@
     <ng-container scAbout>
       <code>uiSectionFooter</code> matches a <code>Section</code>'s footer: the
       note under a group that says what it does or what follows from it, in the
-      footnote role and the secondary ink, inset to where the rows' words start,
-      its lines wrapping. It stands under the group in the stack that holds the
-      section, which spaces it as it spaces the header above.
+      footnote role and the secondary ink, its lines wrapping. It starts where
+      the section's header starts, flush with the group's outer edge, as a
+      <code>Section</code> sets its header and footer on one inset;
+      <code>--ui-section-header-inset</code> on a box holding the section moves
+      both. It stands under the group in the stack that holds the section, which
+      spaces it as it spaces the header above.
     </ng-container>
     <ui-stack uiSpacing="tight" uiAlignment="leading">
       <ui-stack uiSpacing="compact" uiFrame [uiFrameWidth]="'24rem'">
