@@ -704,14 +704,9 @@ const ON_ACCENT_ALLOWED: readonly Allowed[] = [
     reason: 'the active pin’s glyph: a mark',
   },
   {
-    file: 'libs/features/shared/catalog/src/lib/gallery/showcase-gallery.css',
-    selector: '.showcase-gallery__check',
-    reason: 'the chosen frame’s check: a mark',
-  },
-  {
-    file: 'libs/features/shared/catalog/src/lib/service-card/service-card.css',
-    selector: '.cr-service-card__check[data-selected]',
-    reason: 'the chosen service’s check: a mark',
+    file: 'libs/ui/controls/src/lib/selection-mark/selection-mark.css',
+    selector: '.ui-selection-mark[data-selected]',
+    reason: 'the chosen picture’s check on the accent disc: a mark',
   },
   {
     file: 'libs/ui/controls/src/lib/person-tile/person-tile.css',

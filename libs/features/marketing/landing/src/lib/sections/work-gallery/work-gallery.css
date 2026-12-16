@@ -59,19 +59,16 @@
 }
 
 /* Signature embellishment: the picture zooms slowly inside its frame on
-   hover (≙ .scaleEffect on the image inside its .clipShape). The amount is
-   the image's documented knob, set on the image itself; ui-async-image
-   eases it on the slowest rung and drops the motion under reduced motion. */
+   hover (≙ .scaleEffect on the image inside its .clipShape, driven by
+   .onHover). The amount is the image's documented knob, set on the image
+   itself; ui-async-image eases it on the slowest rung, drops the motion
+   under reduced motion and moves the picture only where a pointer can
+   hover. A hover's zoom and never a press's (owner ruling R10,
+   2026-12-16): a press is the card's state layer (`uiInteractive`). */
 @media (hover: hover) {
   .cr-gallery__card--motion:hover .cr-gallery__figure {
     --ui-async-image-zoom: 1.06;
   }
-}
-/* Touch parity (every hover effect has its :active twin) — the zoom is a
-   PRESS reveal on tap (fires while the finger is down, eases back on
-   release), not a lingering :hover a touchscreen can't hold. */
-.cr-gallery__card--motion:active .cr-gallery__figure {
-  --ui-async-image-zoom: 1.06;
 }
 
 /* Gradient grounding the caption + progress bar. This zone carries

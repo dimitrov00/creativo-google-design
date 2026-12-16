@@ -55,9 +55,7 @@
             uiFrameHeight="100%"
           />
           @if (selected().includes(image)) {
-          <span class="showcase-gallery__check" aria-hidden="true">
-            <ui-icon uiName="checklist.done" uiImageScale="small" />
-          </span>
+          <ui-selection-mark class="showcase-gallery__check" uiSelected />
           }
         </button>
         } @else {
@@ -97,9 +95,7 @@
             uiFrameHeight="100%"
           />
           @if (selected().includes(image)) {
-          <span class="showcase-gallery__check" aria-hidden="true">
-            <ui-icon uiName="checklist.done" uiImageScale="small" />
-          </span>
+          <ui-selection-mark class="showcase-gallery__check" uiSelected />
           }
         </button>
         } @else {

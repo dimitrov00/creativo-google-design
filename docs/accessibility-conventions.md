@@ -23,7 +23,7 @@ House style for the design system (`libs/ui/*`) and every feature built on it: `
 
 ## Disabled, busy and motion
 
-- A host that is itself activatable (`<button>`, `<a>`) uses the native `disabled` attribute; a surface that only claims it uses `aria-disabled="true"`. Every hover and press rule is gated against `:disabled`, `[aria-disabled='true']` and `[data-disabled]`, so a disabled surface never lights up; the disabled cursor is one recipe in `modifiers.css`.
+- A host that is itself activatable (`<button>`, `<a>`) uses the native `disabled` attribute; a surface that only claims it uses `aria-disabled="true"`. Every hover and press rule is gated against `:disabled`, `[aria-disabled='true']` and `[data-disabled]`, so a disabled surface never lights up; the disabled cursor is one recipe in `modifiers.css`: the plain arrow, as macOS keeps over a disabled control (never `not-allowed`).
 - A button at work is not a button asleep: `uiLoading` keeps the label's box, draws the ring, takes no pointer, and says why with `aria-busy`.
 - The OS "reduce motion" preference wins globally (`libs/ui/tokens/reduced-motion.css`); motion that carries meaning opts out with `data-motion-essential` and states its own reduced-motion treatment. Press scales drop to `none` under reduced motion.
 

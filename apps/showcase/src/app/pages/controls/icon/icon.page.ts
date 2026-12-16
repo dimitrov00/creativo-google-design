@@ -4,7 +4,10 @@ import { UiIcon, UiLogo } from '@creativo/ui/icons';
 import type { UiImageScale } from '@creativo/ui/environment';
 import type { UiIconName } from '@creativo/ui/icons';
 import { UiFlow, UiStack } from '@creativo/ui/layout';
-import { UiTextDirective } from '@creativo/ui/modifiers';
+import {
+  UiForegroundStyleDirective,
+  UiTextDirective,
+} from '@creativo/ui/modifiers';
 import type { UiFontStyle } from '@creativo/ui/modifiers';
 import { ScDemo } from '@showcase/shared/demo';
 import { ScFigure, ScFigures } from '@showcase/shared/figure';
@@ -31,6 +34,7 @@ interface IconScaleSample {
     ScSection,
     TitleCasePipe,
     UiFlow,
+    UiForegroundStyleDirective,
     UiIcon,
     UiLogo,
     UiStack,

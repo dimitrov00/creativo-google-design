@@ -12,6 +12,7 @@ export const ELEMENT_PAGE_SLUGS = [
   'menu',
   'modal-sheet',
   'rich-text',
+  'selection-mark',
   'tab-bar',
   'text-editor',
 ] as const;
@@ -60,6 +61,11 @@ export const ELEMENT_PAGE_INDEX: Readonly<
     path: '/controls/rich-text',
     title: 'Rich text',
     elements: ['ui-rich-text'],
+  },
+  'selection-mark': {
+    path: '/controls/selection-mark',
+    title: 'Selection mark',
+    elements: ['ui-selection-mark'],
   },
   'tab-bar': {
     path: '/controls/tab-bar',

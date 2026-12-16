@@ -150,8 +150,10 @@
       <code>uiFont</code> gives an element one role of the type scale. A role is
       one <code>--sys-font-*</code> token that holds the family, the weight, the
       size and the line height together, with tracking beside it where the role
-      has one. The eyebrow role is set in capitals, and the caption role takes
-      the secondary ink. The roles' metrics are specified on the
+      has one. The eyebrow role is set in capitals. A role sets type and nothing
+      else, as <code>.font(.caption)</code> leaves the foreground alone: a
+      caption that reads quiet says <code>uiForegroundStyle="secondary"</code>
+      beside it. The roles' metrics are specified on the
       <a routerLink="/foundations/typography">Typography</a> page.
     </ng-container>
     <ui-stack uiSpacing="comfortable" uiAlignment="leading">

@@ -283,3 +283,62 @@ describe('ui-label · titleOnly', () => {
     expect(css).not.toContain('.ui-icon');
   });
 });
+
+/*
+ * A TITLE THAT WRAPS (≙ a LabelStyle laying its icon and title in
+ * `HStack(alignment: .firstTextBaseline)`): the glyph stays on the title's
+ * first line, said on the label, never by a place.
+ */
+describe('ui-label · uiAlignment', () => {
+  const css = readFileSync(resolve(__dirname, 'label.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ');
+
+  it('stamps firstTextBaseline only when it is said, in every context', () => {
+    const matrix = renderInEachContext({
+      template:
+        '<ui-label uiIcon="location.place" uiAlignment="firstTextBaseline">бул. „Цар Симеон Велики“ 120, Стара Загора</ui-label>',
+      imports: [UiLabel],
+    });
+    for (const context of matrix.contexts) {
+      expect(matrix.at(context).dataset['alignment']).toBe('firstTextBaseline');
+    }
+    const plain = renderInEachContext({
+      template:
+        '<ui-label uiIcon="location.place" uiAlignment="center">Карта</ui-label><ui-label uiIcon="location.place">Карта</ui-label>',
+      imports: [UiLabel],
+      contexts: ['content', 'listRow'],
+    });
+    for (const context of plain.contexts) {
+      expect(plain.at(context).hasAttribute('data-alignment')).toBe(false);
+    }
+  });
+
+  it('marks its own glyph as its part, so the sheet seats it without naming the icon', () => {
+    const label = renderInEachContext({
+      template:
+        '<ui-label uiIcon="location.place" uiAlignment="firstTextBaseline">Адрес</ui-label>',
+      imports: [UiLabel],
+      contexts: ['content'],
+    }).at('content');
+    expect(
+      label
+        .querySelector(':scope > ui-icon')
+        ?.classList.contains('ui-label__glyph'),
+    ).toBe(true);
+  });
+
+  it('sits the glyph on the first line at the inline seat, and leaves the centred label alone', () => {
+    expect(css).toContain(
+      ".ui-label[data-alignment='firstTextBaseline'] { align-items: first baseline; }",
+    );
+    expect(css).toContain(
+      ".ui-label[data-alignment='firstTextBaseline'] > :is(.ui-label__glyph, .ui-label__standard-glyph, [uilabelicon]) { translate: 0 0.125em; }",
+    );
+    // The centred default is the label's own rule, unchanged.
+    expect(css).toMatch(
+      /\.ui-label \{ display: inline-flex; align-items: center;/,
+    );
+    expect(css).not.toContain('.ui-icon');
+  });
+});

@@ -45,31 +45,24 @@
       }
 
       <!--
-      ONE corner slot carries the whole state.
+      ONE corner slot carries the whole state: the selection mark (≙ Photos'
+      `checkmark.circle.fill`, owner ruling R12).
 
-      Selected → an accent-filled check. Blocked → the same ring holding a
-      "does not combine" glyph. Free → an empty glass ring. The blocked case
-      used to be a warning CAPSULE across the card's leading corner, which
-      shouted louder than the selection it was qualifying and fought the ring
-      for space; muting the whole card says "not now" quietly, and the reason
-      still arrives on press.
+      Selected → the accent disc and its check. Blocked → the same ring
+      holding `nosign`, named with the reason. Free → an empty ring. The
+      blocked case used to be a warning CAPSULE across the card's leading
+      corner, which shouted louder than the selection it was qualifying and
+      fought the ring for space; muting the whole card says "not now"
+      quietly, and the reason still arrives on press.
     -->
       @if (showIndicator()) {
-      <span
+      <ui-selection-mark
         uiOverlayTrailing
         class="cr-service-card__check"
-        [attr.data-selected]="uiSelected() ? '' : null"
-        [attr.data-blocked]="uiBlocked() && !uiSelected() ? '' : null"
-        [attr.aria-label]="uiBlocked() ? uiBlockedLabel() : null"
-        [attr.role]="uiBlocked() ? 'img' : null"
-        [attr.aria-hidden]="uiBlocked() ? null : 'true'"
-      >
-        @if (uiBlocked() && !uiSelected()) {
-        <ui-icon uiName="booking.blocked" />
-        } @else {
-        <ui-icon uiName="checklist.done" />
-        }
-      </span>
+        [uiSelected]="uiSelected()"
+        [uiUnavailable]="uiBlocked()"
+        [uiLabel]="uiBlocked() ? uiBlockedLabel() : ''"
+      />
       }
     </ui-media-card>
   </span>

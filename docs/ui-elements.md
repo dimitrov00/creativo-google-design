@@ -86,11 +86,13 @@ styles a native control or builds its own; a new element is added to
 | celebration             | `ui-confetti`, `ui-occasion-band`, `ui-reward-moment`              |
 | cell                    | `ui-list-row`                                                      |
 | center text             | `uiMultilineTextAlignment`                                         |
+| check circle            | `ui-selection-mark`                                                |
 | check tree              | `ui-check-list`                                                    |
 | checkbox                | `uiSwitch`                                                         |
 | checkboxes              | `ui-check-list`                                                    |
 | checklist               | `ui-check-list`                                                    |
 | checkmark animation     | `ui-reward-moment`                                                 |
+| checkmark badge         | `ui-selection-mark`                                                |
 | chip                    | `uiChip`                                                           |
 | chip group              | `ui-flow`                                                          |
 | circular progress       | `ui-progress-ring`                                                 |
@@ -367,7 +369,9 @@ styles a native control or builds its own; a new element is added to
 | person tile             | `uiPersonTile`                                                     |
 | phone input             | `ui-phone-field`                                                   |
 | photo                   | `ui-async-image`, `ui-camera-capture`                              |
+| photo check             | `ui-selection-mark`                                                |
 | photo tile              | `ui-media-card`                                                    |
+| pick mark               | `ui-selection-mark`                                                |
 | pick several            | `ui-check-list`                                                    |
 | picker                  | `ui-choice-menu`                                                   |
 | picture                 | `ui-async-image`                                                   |
@@ -454,6 +458,9 @@ styles a native control or builds its own; a new element is added to
 | segmented               | `ui-segmented-control`                                             |
 | select                  | `ui-choice-menu`                                                   |
 | select all              | `ui-check-list`                                                    |
+| selected mark           | `ui-selection-mark`                                                |
+| selection check         | `ui-selection-mark`                                                |
+| selection indicator     | `ui-selection-mark`                                                |
 | selection toolbar       | `ui-text-editor`                                                   |
 | semibold                | `uiWeight`                                                         |
 | sending indicator       | `ui-progress-disc`                                                 |
@@ -544,6 +551,7 @@ styles a native control or builds its own; a new element is added to
 | text-align              | `uiMultilineTextAlignment`                                         |
 | textarea                | `uiTextField`                                                      |
 | textbox                 | `uiTextField`                                                      |
+| tick                    | `ui-selection-mark`                                                |
 | tick labels             | `ui-mark-scale`                                                    |
 | ticket                  | `uiCouponCard`                                                     |
 | tile                    | `ui-card`                                                          |
@@ -646,6 +654,7 @@ Import from `@creativo/ui/controls`.
 | `ui-progress-ring`                          | A ring that draws how much of a whole is done, with projected content at its centre.                                                                                      | `ProgressView(value:)` with `.progressViewStyle(.circular)`                                 | A spinner or a linear bar is `ui-progress-view`; a standing level such as loyalty points is `ui-gauge`.                                                                                                                                                                                                               |
 | `ui-search-field`                           | The search field: leading glyph, clear button, busy ring, optional filter tokens and a suggestions dropdown.                                                              | `.searchable(text:)`, with `.searchable(text:tokens:)` for the tokens                       | Free text that is not a search is `uiTextField`.                                                                                                                                                                                                                                                                      |
 | `ui-segmented-control`                      | Two to five short, exclusive answers side by side on one track: a view toggle or a scope.                                                                                 | `Picker` with `.pickerStyle(.segmented)`                                                    | Options with a second line are `ui-choice-tiles`; a long list is `ui-choice-menu`. Never the items themselves (shops, people: rows or tiles), a filter (`ui-choice-menu` or a `uiChip`) or a direction (two rows). Picking a place on a full screen is `ui-map` behind `ui-detent-sheet`, with no map \| list toggle. |
+| `ui-selection-mark`                         | The round mark in a picture's corner that says whether it is chosen: an empty ring at rest, an accent disc with a check when chosen.                                      | `Image(systemName: "checkmark.circle.fill")` (Photos' selection mark)                       | A chosen row in a list is `ui-list-row` with `uiSelected`; a choice among a few options is `ui-choice-tiles`; a chosen person is `uiPersonTile` with `uiSelected` (its badge at the face's foot); an item done is `ui-icon` `checklist.complete`.                                                                     |
 | `ui-skeleton`                               | A shimmering placeholder block standing where content will appear once it has loaded.                                                                                     | `.redacted(reason: .placeholder)`                                                           | A spinner or progress bar is `ui-progress-view`.                                                                                                                                                                                                                                                                      |
 | `ui-slider`                                 | A value dragged along a bounded range, on a plain rail or a ruler of ticks with worded marks.                                                                             | `Slider`                                                                                    | A count of things is `ui-count-stepper`; a typed figure is `ui-unit-field`.                                                                                                                                                                                                                                           |
 | `ui-text-editor`                            | The editor a description is written in, Notion's way: a bare page, tools over the selection, a «/» menu of blocks, as Markdown.                                           | `TextEditor` bound to an `AttributedString`, with a keyboard `.toolbar`                     | Plain text over a few lines is `textarea[uiTextField]`; a description only shown is `ui-rich-text`.                                                                                                                                                                                                                   |

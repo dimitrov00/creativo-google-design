@@ -5,20 +5,32 @@
   "prefix": "ui",
   "projectType": "library",
   "tags": ["scope:shared", "type:ui"],
-  "// targets": "modifiers.stylesheet.spec.ts reads the translucent controls' sheets (button, controls), which depend on modifiers and not the reverse: name them, or a reader deleted there leaves this spec cached green.",
+  "// targets": "modifiers.stylesheet.spec.ts reads the translucent controls' sheets (button, controls), which depend on modifiers and not the reverse, and walks every sheet and component source of the design system, the features and the two apps for a not-allowed cursor (R8): name them, or a change there leaves this spec cached green.",
   "targets": {
     "test": {
       "inputs": [
         "...",
-        "{workspaceRoot}/libs/ui/button/src/**/*.css",
-        "{workspaceRoot}/libs/ui/controls/src/**/*.css"
+        "{workspaceRoot}/libs/ui/**/*.css",
+        "{workspaceRoot}/libs/ui/**/*.ts",
+        "{workspaceRoot}/libs/features/**/*.css",
+        "{workspaceRoot}/libs/features/**/*.ts",
+        "{workspaceRoot}/apps/web/src/**/*.css",
+        "{workspaceRoot}/apps/web/src/**/*.ts",
+        "{workspaceRoot}/apps/showcase/src/**/*.css",
+        "{workspaceRoot}/apps/showcase/src/**/*.ts"
       ]
     },
     "test-ci--src/lib/modifiers.stylesheet.spec.ts": {
       "inputs": [
         "...",
-        "{workspaceRoot}/libs/ui/button/src/**/*.css",
-        "{workspaceRoot}/libs/ui/controls/src/**/*.css"
+        "{workspaceRoot}/libs/ui/**/*.css",
+        "{workspaceRoot}/libs/ui/**/*.ts",
+        "{workspaceRoot}/libs/features/**/*.css",
+        "{workspaceRoot}/libs/features/**/*.ts",
+        "{workspaceRoot}/apps/web/src/**/*.css",
+        "{workspaceRoot}/apps/web/src/**/*.ts",
+        "{workspaceRoot}/apps/showcase/src/**/*.css",
+        "{workspaceRoot}/apps/showcase/src/**/*.ts"
       ]
     }
   }

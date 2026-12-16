@@ -863,7 +863,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         name: '--ui-async-image-zoom',
         cssVarAccess: 'SET',
         value: 'none',
-        doc: "How far the picture is scaled inside its frame, in place of none, set on the ui-async-image itself (a gallery tile's hover zoom: the frame, its ring and its corners stay put). It does not inherit, so an image nested deeper never zooms with it.",
+        doc: "How far the picture is scaled inside its frame on hover, in place of none, set on the ui-async-image itself under the caller's own `:hover` (a gallery tile's hover zoom: the frame, its ring and its corners stay put). Hover only: it moves the picture only where a pointer can hover, and never answers a press. It does not inherit, so an image nested deeper never zooms with it.",
       },
     ],
     hostAttrs: [
@@ -996,6 +996,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         value:
           'calc(var(--ui-avatar-disc, var(--control-size-regular)) * 0.55)',
         doc: "The glyph placeholder's size, in place of 55% of the disc: a caller's emblem sets a step of the icon ladder (`var(--ui-icon-large)`).",
+      },
+      {
+        name: '--ui-avatar-monogram-font',
+        cssVarAccess: 'SET',
+        value: 'inherit',
+        doc: "The monogram's type, a `font` shorthand (`700 0.5625rem/1.35 var(--sys-font-family-text)`), in place of its size's role: for a disc at a fit of its own whose letters the role overfills. Inherited; set on the avatar's own class.",
       },
     ],
     hostAttrs: [
@@ -2551,7 +2557,14 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
     ],
-    cssVars: [],
+    cssVars: [
+      {
+        name: '--ui-media-card-zoom',
+        cssVarAccess: 'SET',
+        value: 'none',
+        doc: "How far the card's picture is scaled inside the card on hover, in place of none, set on the ui-media-card itself under the caller's own `:hover` (a catalog tile's hover zoom: `1.04`). The card hands it to its own image as `--ui-async-image-zoom`, so the frame, its ring and its corners stay put. Hover only, never a press. It does not inherit, so a card nested deeper never zooms with it.",
+      },
+    ],
     hostAttrs: [
       {
         name: 'data-on-media',
@@ -3793,6 +3806,77 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         inputs: [],
         doc: '',
+      },
+    ],
+  },
+  {
+    name: 'ui-selection-mark',
+    names: ['ui-selection-mark'],
+    selector: 'ui-selection-mark',
+    library: 'controls',
+    importFrom: '@creativo/ui/controls',
+    className: 'UiSelectionMark',
+    file: 'libs/ui/controls/src/lib/selection-mark/selection-mark.ts',
+    purpose:
+      "The round mark in a picture's corner that says whether it is chosen: an empty ring at rest, an accent disc with a check when chosen.",
+    swiftUI:
+      '`Image(systemName: "checkmark.circle.fill")` (Photos\' selection mark)',
+    aliases: [
+      'selection check',
+      'selection indicator',
+      'check circle',
+      'checkmark badge',
+      'selected mark',
+      'pick mark',
+      'photo check',
+      'tick',
+    ],
+    notThis:
+      "A chosen row in a list is `ui-list-row` with `uiSelected`; a choice among a few options is `ui-choice-tiles`; a chosen person is `uiPersonTile` with `uiSelected` (its badge at the face's foot); an item done is `ui-icon` `checklist.complete`.",
+    partOf: null,
+    api: [
+      {
+        name: 'uiSelected',
+        apiKind: 'INPUT',
+        valueType: 'boolean',
+        values: '',
+        default: 'false',
+        required: false,
+        doc: 'Whether the picture is chosen: the accent disc and its check.',
+      },
+      {
+        name: 'uiUnavailable',
+        apiKind: 'INPUT',
+        valueType: 'boolean',
+        values: '',
+        default: 'false',
+        required: false,
+        doc: 'Whether the picture cannot be chosen now: a dim ring holding `nosign`. A chosen picture shows the check whatever this says.',
+      },
+      {
+        name: 'uiLabel',
+        apiKind: 'INPUT',
+        valueType: 'string',
+        values: '',
+        default: "''",
+        required: false,
+        doc: "The mark's accessible name, for a mark that says what its control does not («Не се комбинира»). Empty, the mark is decoration.",
+      },
+    ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-selected',
+        values: '',
+        inputs: ['uiSelected'],
+        doc: 'Present while the picture is chosen.',
+      },
+      {
+        name: 'data-unavailable',
+        values: '',
+        inputs: [],
+        doc: 'Present while the picture cannot be chosen and is not chosen.',
       },
     ],
   },
@@ -11896,6 +11980,15 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         required: false,
         doc: '`.labelStyle(_:)` — `titleAndIcon`, `iconOnly` or `titleOnly`. `automatic` (the default) takes the style where it stands asks for.',
       },
+      {
+        name: 'uiAlignment',
+        apiKind: 'INPUT',
+        valueType: 'UiLabelAlignment',
+        values: "'center' | 'firstTextBaseline'",
+        default: "'center'",
+        required: false,
+        doc: "≙ the `VerticalAlignment` of the label style's `HStack`: `center` (the default) centres the glyph on the whole title; `firstTextBaseline` keeps it on the title's first line when the title wraps. Never set by a place: a label says it.",
+      },
     ],
     slots: [
       {
@@ -11920,6 +12013,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         inputs: [],
         doc: 'What the label shows where it stands: `titleAndIcon`, `iconOnly` or `titleOnly`.',
+      },
+      {
+        name: 'data-alignment',
+        values: "'firstTextBaseline'",
+        inputs: ['uiAlignment'],
+        doc: "`firstTextBaseline` when the glyph sits on the title's first line; absent, centred.",
       },
     ],
   },

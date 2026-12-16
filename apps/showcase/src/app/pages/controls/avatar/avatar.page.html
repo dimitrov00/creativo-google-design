@@ -229,6 +229,40 @@
     </sc-figures>
   </sc-demo>
 
+  <sc-demo scTitle="A mark's monogram">
+    <ng-container scAbout>
+      A disc held at a fit of its own, a mark rather than a portrait (the staff
+      day's 22px barber disc in its chair's tone), keeps its size's type, which
+      overfills it. The caller says the letters' type on its own class with
+      <code>--ui-avatar-monogram-font</code>, a <code>font</code> shorthand, as
+      SwiftUI writes <code>.font(.system(size:weight:))</code> on the monogram's
+      <code>Text</code>. The glyph placeholder ignores it: the disc sizes a
+      glyph.
+    </ng-container>
+    <sc-figures>
+      <sc-figure
+        scCaption="Fit, its size's type"
+        scCode="--ui-avatar-fit: 1.375rem"
+      >
+        <ui-avatar
+          class="avatar__mark"
+          uiName="Мартин Илиев"
+          uiControlSize="small"
+        />
+      </sc-figure>
+      <sc-figure
+        scCaption="Fit, its own type"
+        scCode="--ui-avatar-monogram-font: 700 0.5625rem/1.35 …"
+      >
+        <ui-avatar
+          class="avatar__mark avatar__mark--type"
+          uiName="Мартин Илиев"
+          uiControlSize="small"
+        />
+      </sc-figure>
+    </sc-figures>
+  </sc-demo>
+
   <sc-demo scTitle="Orbit">
     <ng-container scAbout>
       <code>ui-avatar-orbit</code> puts one person at the centre and the people

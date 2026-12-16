@@ -54,12 +54,21 @@ import { UiOverlayDirective, UiRadiusDirective } from '@creativo/ui/modifiers';
  * </ui-media-card>
  * ```
  *
+ * A HOVER ZOOM (owner ruling R10, 2026-12-16): the card hands
+ * `--ui-media-card-zoom`, set on the card itself under the caller's own
+ * `:hover`, to its own picture as that image's `--ui-async-image-zoom`
+ * (≙ `.scaleEffect` on the image inside the card's `.clipShape`), so a
+ * caller zooms the cover without naming the image inside. Hover only, as
+ * the image's own knob is: the picture moves only where a pointer can
+ * hover, and a press stays the wrapper's state layer.
+ *
  * @uiPurpose A cover-art card: the picture is the card and the caption sits
  *   inside it over a scrim.
  * @uiSwiftUI `AsyncImage` with `.overlay(alignment: .bottom)`
  * @uiAliases image card, cover card, photo tile, catalog card, hero card
  * @uiNotThis A plain picture is `ui-async-image`; a surface for content
  *   without a picture is `ui-card`.
+ * @uiCssVar --ui-media-card-zoom How far the card's picture is scaled inside the card on hover, in place of none, set on the ui-media-card itself under the caller's own `:hover` (a catalog tile's hover zoom: `1.04`). The card hands it to its own image as `--ui-async-image-zoom`, so the frame, its ring and its corners stay put. Hover only, never a press. It does not inherit, so a card nested deeper never zooms with it.
  */
 @Component({
   selector: 'ui-media-card',

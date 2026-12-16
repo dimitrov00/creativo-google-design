@@ -100,7 +100,14 @@
         [scCode]="'uiPadding=&quot;' + padding + '&quot;'"
       >
         <ui-card [uiPadding]="padding" class="card__demo-narrow">
-          <p uiText [uiFont]="'caption'" class="card__fill">content</p>
+          <p
+            uiText
+            [uiFont]="'caption'"
+            uiForegroundStyle="secondary"
+            class="card__fill"
+          >
+            content
+          </p>
         </ui-card>
       </sc-figure>
       }

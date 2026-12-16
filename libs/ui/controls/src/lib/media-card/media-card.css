@@ -1,17 +1,39 @@
+/* The card's zoom knob, registered NOT inheriting, as the image's own is
+   (async-image.css): a knob of one card's own host
+   (`--ui-media-card-zoom`, documented on the element), so a value set on
+   an ancestor never reaches a card nested deeper. Outside the layer: a
+   registration is global by nature. */
+@property --ui-media-card-zoom {
+  syntax: '<number> | none';
+  inherits: false;
+  initial-value: none;
+}
+
 @layer sys-components {
   /* The card IS the picture: a positioned box the scrim, caption and
      corner accessories layer into. Radius comes from the composed
-     uiRadius modifier; every inner layer inherits it. */
+     uiRadius modifier; every inner layer inherits it.
+
+     Its zoom (`--ui-media-card-zoom`, a hover's, set on the card itself
+     under the caller's own `:hover`) is handed to its own picture: the
+     host restates it in an inherited name its picture's host reads, so
+     the value set on this card reaches this card's image and no other. */
   .ui-media-card {
     position: relative;
     display: block;
+    --ui-media-card-scale: var(--ui-media-card-zoom, none);
   }
 
+  /* The card's own picture takes the card's zoom as its image knob
+     (≙ `.scaleEffect` on the image inside the card's `.clipShape`): the
+     image eases it, keeps its frame, ring and corners still, and moves it
+     only where a pointer can hover (async-image.css). */
   .ui-media-card__media {
     display: block;
     inline-size: 100%;
     border-radius: inherit;
     corner-shape: inherit;
+    --ui-async-image-zoom: var(--ui-media-card-scale, none);
   }
 
   /* Slot-forwarding wrapper for the placeholder art — it fills the media

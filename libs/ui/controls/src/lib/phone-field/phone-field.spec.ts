@@ -73,6 +73,61 @@ describe('UiPhoneField — the size a container sets', () => {
     expect(size('own')).toBe('small');
     expect(size('alone')).toBe('regular');
   });
+
+  it('keeps its picker at the regular rung, in a popover and in a sheet, whatever the container set (A.12)', async () => {
+    await TestBed.configureTestingModule({
+      imports: [SizedHostComponent],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(SizedHostComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const field = root.querySelector<HTMLElement>('[data-testid="inherits"]');
+    const search = () =>
+      field?.querySelector<HTMLElement>('[data-testid="phone-field-search"]') ??
+      null;
+    const open = async (compact: boolean) => {
+      // jsdom ships no matchMedia: the stub decides the presentation.
+      vi.stubGlobal('matchMedia', (query: string) => ({
+        matches: compact,
+        media: query,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      }));
+      field
+        ?.querySelector<HTMLButtonElement>(
+          '[data-testid="phone-field-trigger"]',
+        )
+        ?.click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+
+    try {
+      // The popover: the field large, its picker's search regular.
+      await open(false);
+      expect(field?.getAttribute('data-control-size')).toBe('large');
+      expect(
+        field?.querySelector('[data-testid="phone-field-popover"]'),
+      ).not.toBeNull();
+      expect(search()?.getAttribute('data-control-size')).toBe('regular');
+
+      // Closed, then the sheet: the same.
+      field
+        ?.querySelector<HTMLButtonElement>(
+          '[data-testid="phone-field-trigger"]',
+        )
+        ?.click();
+      fixture.detectChanges();
+      await open(true);
+      expect(search()?.getAttribute('data-control-size')).toBe('regular');
+      expect(field?.getAttribute('data-control-size')).toBe('large');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
 
 describe('UiPhoneField', () => {

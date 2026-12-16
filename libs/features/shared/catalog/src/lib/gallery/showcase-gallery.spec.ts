@@ -46,10 +46,13 @@ describe('ShowcaseGalleryComponent', () => {
     fixture.detectChanges();
     expect(picks[0]?.getAttribute('aria-checked')).toBe('false');
     expect(picks[1]?.getAttribute('aria-checked')).toBe('true');
+    // The design system's selection mark (R12), chosen, its check drawn.
+    const mark = picks[1]?.querySelector('.showcase-gallery__check');
+    expect(mark?.tagName.toLowerCase()).toBe('ui-selection-mark');
+    expect(mark?.hasAttribute('data-selected')).toBe(true);
+    expect(mark?.getAttribute('aria-hidden')).toBe('true');
     expect(
-      picks[1]?.querySelector(
-        '.showcase-gallery__check ui-icon[data-name="checklist.done"]',
-      ),
+      mark?.querySelector('ui-icon[data-name="checklist.done"]'),
     ).not.toBeNull();
     expect(picks[0]?.querySelector('.showcase-gallery__check')).toBeNull();
   });

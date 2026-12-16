@@ -53,6 +53,12 @@ export const DOCS: ElementPageDocs = {
       about:
         'A button whose label shows its glyph alone draws the square glyph box at its size, and its title stays the button’s name. A glyph with a size of its own, or a face, is projected with `uiLabelIcon`.',
     },
+    {
+      id: 'first-line',
+      title: 'A title that wraps',
+      about:
+        '`uiAlignment` is the alignment of the label style’s row (≙ `HStack(alignment:)` in a `LabelStyle`). `center`, the default, centres the glyph on the whole title. `firstTextBaseline` keeps it on the first line, at the seat a glyph takes in running text, and the lines after it hang under the title: an address in a sheet keeps its pin up top. The label says it; no place sets it.',
+    },
   ],
   contexts: {
     example: 'in-context',

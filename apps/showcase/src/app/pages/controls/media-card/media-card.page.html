@@ -277,4 +277,37 @@
       <p scCaption scLive>pressed {{ opened() }} times</p>
     </ui-stack>
   </sc-demo>
+
+  <sc-demo scTitle="Hover zoom">
+    <ng-container scAbout>
+      <code>--ui-media-card-zoom</code>, set on the card itself under the
+      caller's own <code>:hover</code>, scales the card's picture inside it (≙
+      <code>.scaleEffect</code> on the image inside the card's
+      <code>.clipShape</code>): the card hands it to its own image as
+      <code>--ui-async-image-zoom</code>, so the caller never names the image
+      inside, and the caption, the scrim and the corners stay put. A hover's
+      zoom only: the picture moves only where a pointer can hover, and the press
+      stays the button's state layer. Point at the cover.
+    </ng-container>
+    <ui-stack uiSpacing="comfortable" uiAlignment="center">
+      <button
+        type="button"
+        class="media-card__tile media-card__zoom-tile"
+        uiInteractive
+        uiRadius="prominent"
+      >
+        <ui-media-card
+          class="media-card__zoom"
+          [uiSrc]="covers.fade"
+          uiRatio="4 / 5"
+          uiRadius="prominent"
+        >
+          <span uiCaption uiText uiFont="callout" uiWeight="bold">Fade</span>
+          <span uiCaption uiText uiFont="footnote" uiForegroundStyle="secondary"
+            >45 min</span
+          >
+        </ui-media-card>
+      </button>
+    </ui-stack>
+  </sc-demo>
 </sc-page>

@@ -168,9 +168,9 @@
     caret-color: var(--sys-color-destructive);
   }
 
+  /* Its cursor is every disabled control's, the arrow (modifiers.css). */
   .ui-text-field:disabled {
     opacity: var(--sys-opacity-disabled);
-    cursor: not-allowed;
   }
 
   .ui-text-field::placeholder {

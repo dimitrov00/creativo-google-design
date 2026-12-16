@@ -180,4 +180,21 @@
   .ui-avatar__fallback {
     color: var(--ui-avatar-ink, currentColor);
   }
+
+  /*
+   * THE MONOGRAM'S TYPE (≙ `.font(_:)` written on the monogram's `Text`).
+   * Each size draws its letters in its own role, set on the host above and
+   * inherited by this part. A caller whose disc is a mark at a fit of its
+   * own (`--ui-avatar-fit`: the staff day's 22px barber disc) finds the
+   * size's role overfilling it, and says the letters' type with
+   * `--ui-avatar-monogram-font`, a `font` shorthand, on its own class.
+   *
+   * Unset, the part inherits: it takes the host's role exactly as it did
+   * before the knob existed. The glyph placeholder is sized by
+   * `--ui-icon-size` above, so the knob never reaches it.
+   */
+  .ui-avatar__fallback {
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- the monogram's type knob, a caller's `font` shorthand; unset, the size's role inherits */
+    font: var(--ui-avatar-monogram-font, inherit);
+  }
 }

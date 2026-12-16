@@ -20,6 +20,14 @@ import type { UiIconName } from '../manifest/icon-vocabulary';
 import { LABEL_LOOKS, resolveLabelLook } from './label.context';
 
 /**
+ * ≙ the `VerticalAlignment` a `LabelStyle` lays its icon and title on
+ * (`HStack(alignment:)` in its `makeBody`): `center`, the default, centres
+ * the glyph on the whole title; `firstTextBaseline` seats it on the title's
+ * first line.
+ */
+export type UiLabelAlignment = 'center' | 'firstTextBaseline';
+
+/**
  * What a control gives a label that names no glyph of its own: the
  * standard glyph of its role (≙ the default label SwiftUI draws for
  * `Button(role: .close)`, the ✕). `uiButton` provides it for `close` and
@@ -54,6 +62,19 @@ export const UI_LABEL_STANDARD_ICON = new InjectionToken<
  * an ink of its own, a drawing. A label that names neither, inside a button
  * whose role has a standard glyph (`close`, `confirm`), draws the role's.
  *
+ * A TITLE THAT WRAPS keeps its glyph centred on the whole block unless the
+ * label says `uiAlignment="firstTextBaseline"` (≙ a `LabelStyle` laying
+ * icon and title in `HStack(alignment: .firstTextBaseline)`, the way a
+ * Form's wrapped address keeps its pin on the first line): the glyph sits
+ * on the title's first line, at the seat a glyph takes in running text
+ * (`ui-icon`'s inline seat, its box an eighth of an em under the baseline),
+ * and the lines after it hang under the title. Whatever stands in the
+ * glyph's place takes that seat, the label's own glyph and anything
+ * projected as `uiLabelIcon` alike: a face or a drawing has no baseline of
+ * its own, so its foot stands there too (as SwiftUI seats a view with no
+ * text baseline on the first one). It suits a glyph-sized mark beside
+ * words; a taller face keeps the default.
+ *
  *   <button uiButton><ui-label uiIcon="action.add">Добави</ui-label></button>
  *   <button uiButton>
  *     <ui-label uiLabelStyle="iconOnly">
@@ -71,6 +92,7 @@ export const UI_LABEL_STANDARD_ICON = new InjectionToken<
  * @uiSlot [uiLabelIcon] A glyph of the caller's own in place of `uiIcon`: an avatar, a scaled or inked `ui-icon`, a drawing.
  * @uiSlot default The title: the words the label says, and the name of the control it stands in.
  * @uiState data-label-style What the label shows where it stands: `titleAndIcon`, `iconOnly` or `titleOnly`.
+ * @uiState data-alignment `firstTextBaseline` when the glyph sits on the title's first line; absent, centred.
  * @uiState data-ui-context The context it stands in.
  */
 @Component({
@@ -83,7 +105,7 @@ export const UI_LABEL_STANDARD_ICON = new InjectionToken<
   template: `<ng-content select="[uiLabelIcon]" />
     @if (look().labelStyle !== 'titleOnly') {
       @if (uiIcon(); as name) {
-        <ui-icon [uiName]="name" />
+        <ui-icon class="ui-label__glyph" [uiName]="name" />
       } @else if (standardIcon(); as name) {
         <ui-icon class="ui-label__standard-glyph" [uiName]="name" />
       }
@@ -103,6 +125,8 @@ export const UI_LABEL_STANDARD_ICON = new InjectionToken<
     class: 'ui-label',
     '[attr.data-ui-context]': 'environment().context',
     '[attr.data-label-style]': 'look().labelStyle',
+    '[attr.data-alignment]':
+      "uiAlignment() === 'firstTextBaseline' ? 'firstTextBaseline' : null",
   },
 })
 export class UiLabel {
@@ -112,6 +136,11 @@ export class UiLabel {
   /** `.labelStyle(_:)` — `titleAndIcon`, `iconOnly` or `titleOnly`.
    *  `automatic` (the default) takes the style where it stands asks for. */
   readonly uiLabelStyle = input<UiLabelStyle>('automatic');
+  /** ≙ the `VerticalAlignment` of the label style's `HStack`: `center` (the
+   *  default) centres the glyph on the whole title; `firstTextBaseline`
+   *  keeps it on the title's first line when the title wraps. Never set by
+   *  a place: a label says it. */
+  readonly uiAlignment = input<UiLabelAlignment>('center');
 
   /** Where the label stands: the nearest container's environment. */
   protected readonly environment = injectUiEnvironment();
