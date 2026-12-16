@@ -284,11 +284,26 @@ export function onBreakOptions(
   ];
 }
 
-/** P13 «От»: tomorrow, the first of next month, a day of the admin's own (`RhythmEffectiveChoice`). */
+/**
+ * P13 «От»: tomorrow, the first of next month, a day of the admin's own
+ * (`RhythmEffectiveChoice`). The row's value is the picker's own, its
+ * chosen option's words (≙ a menu `Picker` reading its selection's
+ * label), so the day of the admin's own reads as that day («от 12.10»)
+ * while it is the one in hand — `effectiveReading`'s answer — and as the
+ * offer to pick one («Избери ден») otherwise.
+ */
 export function effectiveOptions(
   context: AdminRhythmContext,
+  reading: {
+    readonly choice: RhythmEffectiveChoice;
+    readonly label: string;
+  } | null = null,
 ): readonly UiChoiceOption[] {
   const t = context.translate;
+  const picked =
+    reading !== null && reading.choice === RhythmEffectiveChoice.Picked
+      ? reading.label
+      : t('admin.rhythm.effective.pick');
   return [
     option(
       RhythmEffectiveChoice.Tomorrow,
@@ -300,11 +315,7 @@ export function effectiveOptions(
       t('admin.rhythm.effective.firstOfMonth'),
       'effective-first-of-month',
     ),
-    option(
-      RhythmEffectiveChoice.Picked,
-      t('admin.rhythm.effective.pick'),
-      'effective-pick',
-    ),
+    option(RhythmEffectiveChoice.Picked, picked, 'effective-pick'),
   ];
 }
 

@@ -66,10 +66,10 @@ import {
   UiCard,
   UiListGroup,
   UiListRow,
-  UiMenuTrigger,
   UiMetric,
   UiNotice,
   UiPageActionBar,
+  UiSectionFooter,
   UiSectionHeader,
   UiSheetHeader,
   UiStreakTrack,
@@ -82,7 +82,6 @@ import {
   UiFrameDirective,
   UiInteractiveDirective,
   UiPaddingDirective,
-  UiRadiusDirective,
   UiTextDirective,
 } from '@creativo/ui/modifiers';
 import { LoadState, loadStateWords } from '@creativo/shared/view-state';
@@ -211,12 +210,11 @@ let sequence = 0;
     UiInteractiveDirective,
     UiListGroup,
     UiListRow,
-    UiMenuTrigger,
     UiMetric,
     UiNotice,
     UiPaddingDirective,
     UiPageActionBar,
-    UiRadiusDirective,
+    UiSectionFooter,
     UiSectionHeader,
     UiSheetHeader,
     UiSkeleton,
@@ -402,7 +400,7 @@ export class AdminRhythm implements AdminRhythmLeaving {
       : toleranceExample(context, personal);
   });
 
-  /** P2's menu, and what its trigger reads. */
+  /** P2's menu; the picker reads its chosen option as the row's value. */
   protected readonly qualifierOptions = computed(() =>
     this.withContext((context) => qualifierOptions(context), []),
   );
@@ -411,12 +409,6 @@ export class AdminRhythm implements AdminRhythmLeaving {
     this.draft().streakQualifier === StreakQualifier.AnyVisit
       ? StreakQualifier.AnyVisit
       : StreakQualifier.Services,
-  );
-  protected readonly qualifierLabel = computed(
-    () =>
-      this.qualifierOptions().find(
-        (option) => option.id === this.qualifierChoice(),
-      )?.label ?? '',
   );
   /** «3 услуги» — the services row's value. */
   protected readonly servicesValue = computed(() => {
@@ -437,18 +429,9 @@ export class AdminRhythm implements AdminRhythmLeaving {
   protected readonly intervalChoice = computed(
     () => this.draft().streakInterval,
   );
-  protected readonly intervalLabel = computed(
-    () =>
-      this.intervalOptions().find(
-        (option) => option.id === this.intervalChoice(),
-      )?.label ?? '',
-  );
 
   protected readonly riskLeadOptions = computed(() =>
     this.withContext((context) => riskLeadOptions(context), []),
-  );
-  protected readonly riskLeadLabel = computed(
-    () => this.context()?.rule.days(this.draft().riskLeadDays) ?? '',
   );
 
   /** The three value rows of «Още правила». */
@@ -467,9 +450,12 @@ export class AdminRhythm implements AdminRhythmLeaving {
     this.withContext((context) => ruleDigest(context, this.draft()), null),
   );
 
-  /** P13: the three days and the trigger's reading. */
+  /** P13: the three days, the day in hand read on its own option. */
   protected readonly effectiveOptions = computed(() =>
-    this.withContext((context) => effectiveOptions(context), []),
+    this.withContext(
+      (context) => effectiveOptions(context, this.effective()),
+      [],
+    ),
   );
   protected readonly effective = computed(() => {
     const blank = { choice: RhythmEffectiveChoice.Tomorrow, label: '' };

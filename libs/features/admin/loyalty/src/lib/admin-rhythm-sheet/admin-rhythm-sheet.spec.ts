@@ -397,7 +397,7 @@ describe('«Услуги»', () => {
     const { host, fixture, store } = await rig('services');
     expect(byId(host, 'admin-rhythm-services-query')).not.toBeNull();
     expect(
-      host.querySelectorAll('.admin-rhythm-sheet__group-title'),
+      host.querySelectorAll('[data-testid="admin-rhythm-category"]'),
     ).toHaveLength(2);
     expect(
       host.querySelectorAll('[data-testid^="admin-rhythm-service-"]'),
@@ -441,7 +441,7 @@ describe('«Услуги»', () => {
       host.querySelectorAll('[data-testid^="admin-rhythm-service-"]'),
     ).toHaveLength(1);
     expect(
-      host.querySelectorAll('.admin-rhythm-sheet__group-title'),
+      host.querySelectorAll('[data-testid="admin-rhythm-category"]'),
     ).toHaveLength(1);
   });
 

@@ -290,6 +290,26 @@ describe('effectiveReading', () => {
       RhythmEffectiveChoice.Picked,
     ]);
   });
+
+  it('reads the day in hand on its own option, as the picker shows its choice', () => {
+    expect(effectiveOptions(context).map((o) => o.label)).toEqual([
+      'От утре',
+      'От 1-во число',
+      'Избери ден',
+    ]);
+    expect(
+      effectiveOptions(
+        context,
+        effectiveReading(context, localDate('2026-10-12'), days),
+      ).map((o) => o.label),
+    ).toEqual(['От утре', 'От 1-во число', 'от 12.10']);
+    expect(
+      effectiveOptions(
+        context,
+        effectiveReading(context, localDate('2026-10-01'), days),
+      ).map((o) => o.label),
+    ).toEqual(['От утре', 'От 1-во число', 'Избери ден']);
+  });
 });
 
 // ── The rulers’ marks ────────────────────────────────────────────────────

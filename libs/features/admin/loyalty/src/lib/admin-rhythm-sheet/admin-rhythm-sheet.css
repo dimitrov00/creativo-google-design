@@ -1,8 +1,8 @@
 /* The page's sheets (client-card revision 3 §2.6.1a). The shell, the head,
-   the groups, the rows, the headings and the dock (the services' search in
-   it) are the DS's; what is the sheet's own: the body's inset under the
-   bar, the edge a category's heading stands on, and the value trigger of a
-   choice row (the page's grammar, inside the sheet). */
+   the groups, the rows, a choice row's value (the picker draws it), the
+   headings, the footnotes and the dock (the services' search in it) are
+   the DS's; what is the sheet's own: the body's inset under the bar, and
+   the edge its sections' labels stand on. */
 
 lib-admin-rhythm-sheet {
   display: contents;
@@ -20,8 +20,13 @@ lib-admin-rhythm-sheet {
 
 /* The body sits on the sheet's inset; the docked bar's room is cleared at
    the end (the bar's own clearance, the home indicator's inset with it) so
-   the last row never hides under «Готово». */
+   the last row never hides under «Готово». Its sections' labels — a
+   category's heading over its cover grid, a footnote under a group —
+   stand on the rows' inset, not on the group's outer edge: said once, on
+   the box that holds them (the list group's documented knob, which moves
+   a section's header and its footer together). */
 .admin-rhythm-sheet__body {
+  --ui-section-header-inset: var(--sys-space-regular);
   padding-inline: var(--ui-sheet-inset, var(--sys-space-regular));
   padding-block: var(--sys-space-regular) var(--ui-sheet-action-bar-clearance);
 }
@@ -30,46 +35,4 @@ lib-admin-rhythm-sheet {
    page's own room, past the home indicator. */
 .admin-rhythm-sheet__body--undocked {
   padding-block-end: max(var(--sys-space-loose), env(safe-area-inset-bottom));
-}
-
-/* A category's heading over its cover grid stands on the row's inset, not
-   on the group's outer edge (the heading's documented inset). */
-.admin-rhythm-sheet__group-title {
-  --ui-section-header-inset: var(--sys-space-regular);
-}
-
-.admin-rhythm-sheet__footnote {
-  margin: 0;
-  padding-inline: var(--sys-space-regular);
-  text-wrap: pretty;
-}
-
-/* The value trigger of a choice row — the page's grammar (admin-rhythm.css):
-   36 painted riding the row's padding, 44 answered. */
-.admin-rhythm-sheet__choice {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sys-space-tight);
-  min-block-size: var(--control-size-small);
-  max-inline-size: 100%;
-  margin-block: calc(-1 * var(--sys-space-compact));
-  margin-inline-end: calc(-1 * var(--sys-space-compact));
-  padding-inline: var(--sys-space-compact);
-  border: 0;
-  background: transparent;
-  color: var(--sys-color-secondary-label);
-  font: inherit;
-  font-variant-numeric: tabular-nums;
-  text-align: end;
-  cursor: pointer;
-}
-
-.admin-rhythm-sheet__choice > span {
-  white-space: nowrap;
-}
-
-.admin-rhythm-sheet__choice::before {
-  content: '';
-  position: absolute;
-  inset: calc((var(--control-size-small) - var(--control-size-regular)) / 2) 0;
 }
