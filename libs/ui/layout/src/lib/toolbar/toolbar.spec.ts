@@ -5,6 +5,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UI_CONTROL_BACKDROP_FROSTED } from '@creativo/ui/environment';
 import {
   UiToolbar,
+  UiToolbarItemGroup,
   UiToolbarPrincipal,
   type UiToolbarBackground,
 } from './toolbar';
@@ -81,7 +82,35 @@ describe('UiToolbar', () => {
     );
     expect(principal.classList.contains('ui-toolbar__principal')).toBe(true);
   });
+
+  it('marks an item group with its own part class, and nothing on the items it holds', async () => {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [GroupHostComponent],
+    }).compileComponents();
+    const grouped = TestBed.createComponent(GroupHostComponent);
+    grouped.detectChanges();
+    const group: HTMLElement = grouped.nativeElement.querySelector(
+      '[data-testid="group"]',
+    );
+    expect(group.classList.contains('ui-toolbar__group')).toBe(true);
+    // The shape reaches the items through the button's knob, never a class.
+    for (const item of Array.from(group.children)) {
+      expect(item.className).toBe('');
+    }
+  });
 });
+
+@Component({
+  imports: [UiToolbar, UiToolbarItemGroup],
+  template: `<ui-toolbar
+    ><div uiToolbarItemGroup data-testid="group">
+      <button type="button">Изглед</button><button type="button">Търси</button
+      ><button type="button">Филтър</button>
+    </div></ui-toolbar
+  >`,
+})
+class GroupHostComponent {}
 
 /*
  * THE SHEET, AS WRITTEN: jsdom lays nothing out and cascades nothing, so
@@ -126,6 +155,58 @@ describe('toolbar.css', () => {
     expect(
       bodyOf(".ui-toolbar[data-toolbar-background='scrim'][data-sticky]"),
     ).toBe('background: transparent;');
+  });
+
+  /*
+   * THE ITEM GROUP (≙ ToolbarItemGroup): one capsule cut into segments,
+   * said through the button's own corner knob, never a rule on the button.
+   */
+  it('runs the group’s items half a unit apart, the subtle rung inside and the round end outside', () => {
+    expect(bodyOf('.ui-toolbar__group')).toBe(
+      '--ui-toolbar-group-end: calc(var(--control-size-regular) / 2); display: inline-flex; align-items: center; gap: calc(var(--sys-space-unit) / 2);',
+    );
+    const SUB = 'var(--control-radius-subtle)';
+    const END = 'var(--ui-toolbar-group-end)';
+    expect(bodyOf('.ui-toolbar__group > *')).toBe(
+      `--ui-button-radius: ${SUB};`,
+    );
+    // Physical corners, top-left first: the leading end, then the trailing.
+    expect(bodyOf('.ui-toolbar__group > :first-child')).toBe(
+      `--ui-button-radius: ${END} ${SUB} ${SUB} ${END};`,
+    );
+    expect(bodyOf('.ui-toolbar__group > :last-child')).toBe(
+      `--ui-button-radius: ${SUB} ${END} ${END} ${SUB};`,
+    );
+    // Mirrored right to left.
+    expect(bodyOf('.ui-toolbar__group:dir(rtl) > :first-child')).toBe(
+      `--ui-button-radius: ${SUB} ${END} ${END} ${SUB};`,
+    );
+    expect(bodyOf('.ui-toolbar__group:dir(rtl) > :last-child')).toBe(
+      `--ui-button-radius: ${END} ${SUB} ${SUB} ${END};`,
+    );
+    // One item is the whole capsule, after the ends it would otherwise take.
+    expect(bodyOf('.ui-toolbar__group > :first-child:last-child')).toBe(
+      `--ui-button-radius: ${END};`,
+    );
+    expect(
+      indexOf('.ui-toolbar__group > :first-child:last-child'),
+    ).toBeGreaterThan(indexOf('.ui-toolbar__group:dir(rtl) > :last-child'));
+  });
+
+  it('rounds a pressed item whole, never for a choice made in its open menu, and leaves what opens from an item its own corners', () => {
+    const press = '.ui-toolbar__group > :active:not(:has(:popover-open))';
+    expect(bodyOf(press)).toBe(
+      '--ui-button-radius: var(--control-radius-capsule);',
+    );
+    // Same specificity as the ends: written after them, so the press wins.
+    expect(indexOf(press)).toBeGreaterThan(
+      indexOf('.ui-toolbar__group > :first-child:last-child'),
+    );
+    expect(bodyOf('.ui-toolbar__group [popover]')).toBe(
+      '--ui-button-radius: initial;',
+    );
+    // The bar's sheet names no other element: the knob is the way in.
+    expect(css).not.toMatch(/\.ui-button\b/);
   });
 
   it('centres the principal item on the bar, in either writing direction', () => {

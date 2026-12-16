@@ -103,6 +103,69 @@
     </ui-stack>
   </sc-demo>
 
+  <sc-demo scTitle="An item group">
+    <ng-container scAbout>
+      <code>uiToolbarItemGroup</code> on a wrapper the caller owns (≙
+      <code>ToolbarItemGroup</code>, whose items iOS 26 draws as one capsule):
+      the bar's items stand half a unit apart, each its own surface, and read as
+      one capsule cut into segments, subtle inside and round at the ends. Press
+      one and it rounds whole. An item may hold its button, as the view menu
+      holds its trigger: the shape reaches the button through its corner knob,
+      and the menu that opens keeps its own corners. A group of one is the whole
+      capsule. Three separate acts, never one choice: that is the segmented
+      control.
+    </ng-container>
+    <ui-stack uiSpacing="tight" uiAlignment="stretch">
+      <ui-toolbar class="toolbar__bar">
+        <span uiText uiFont="headline">Toolbar title</span>
+        <div uiToolbarItemGroup>
+          <ui-choice-menu
+            uiAlignment="trailing"
+            uiLabel="View"
+            [uiOptions]="views"
+            [uiSelectedId]="view()"
+            [(uiPresented)]="viewMenuOpen"
+            (uiPicked)="view.set($event)"
+          >
+            <button
+              type="button"
+              uiButton
+              uiMenuTrigger
+              [attr.aria-expanded]="viewMenuOpen()"
+              (click)="viewMenuOpen.set(!viewMenuOpen())"
+            >
+              <ui-label uiIcon="calendar.viewDay">View</ui-label>
+            </button>
+          </ui-choice-menu>
+          <button type="button" uiButton>
+            <ui-label uiIcon="action.search" uiLabelStyle="iconOnly"
+              >Search</ui-label
+            >
+          </button>
+          <button type="button" uiButton>
+            <ui-label uiIcon="action.filter" uiLabelStyle="iconOnly"
+              >Filter</ui-label
+            >
+          </button>
+        </div>
+      </ui-toolbar>
+      <p scCaption>uiToolbarItemGroup</p>
+    </ui-stack>
+    <ui-stack uiSpacing="tight" uiAlignment="stretch">
+      <ui-toolbar class="toolbar__bar">
+        <span uiText uiFont="headline">Toolbar title</span>
+        <div uiToolbarItemGroup>
+          <button type="button" uiButton>
+            <ui-label uiIcon="action.search" uiLabelStyle="iconOnly"
+              >Search</ui-label
+            >
+          </button>
+        </div>
+      </ui-toolbar>
+      <p scCaption>uiToolbarItemGroup · :only-child</p>
+    </ui-stack>
+  </sc-demo>
+
   <sc-demo scTitle="Bottom bar">
     <ng-container scAbout>
       Matches SwiftUI's <code>.bottomBar</code>. The hairline flips to the top
