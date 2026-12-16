@@ -1,8 +1,65 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { Component, Directive, inject, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { UI_SHEET_STACKED_ATTRIBUTE } from '@creativo/ui/layout';
+import { By } from '@angular/platform-browser';
+import { UI_SHEET_DOCK, UI_SHEET_STACKED_ATTRIBUTE } from '@creativo/ui/layout';
+import { UiPageActionBar, UiSheetHeader } from '@creativo/ui/patterns';
 import { UiModalSheet } from './modal-sheet';
+
+/** A bar in the body that docks while it is up, as `ui-sheet-action-bar`
+ *  anchored to the scroll does. */
+@Directive({ selector: '[uiTestDocks]' })
+class DocksDirective {
+  private readonly dock = inject(UI_SHEET_DOCK);
+  private release: (() => void) | null = null;
+  constructor() {
+    this.release = this.dock.dockBar();
+  }
+  undock(): void {
+    this.release?.();
+    this.release = null;
+  }
+}
+
+@Component({
+  imports: [UiModalSheet, DocksDirective],
+  template: `<ui-modal-sheet
+    sheetId="dock-sheet"
+    labelledBy="dock-title"
+    closeLabel="Close"
+    [open]="true"
+  >
+    @if (docked()) {
+      <div class="body"><div uiTestDocks></div></div>
+    }
+  </ui-modal-sheet>`,
+})
+class DockingBodyHost {
+  readonly docked = signal(true);
+}
+
+@Component({
+  imports: [UiModalSheet, UiPageActionBar],
+  template: `<ui-modal-sheet
+      sheetId="page-sheet"
+      labelledBy="page-title"
+      closeLabel="Close"
+      [open]="true"
+    >
+      <div class="body"></div>
+      <ui-page-action-bar />
+    </ui-modal-sheet>
+    <ui-modal-sheet
+      sheetId="nested-sheet"
+      labelledBy="nested-title"
+      closeLabel="Close"
+      [open]="true"
+    >
+      <div class="body"><ui-page-action-bar /></div>
+    </ui-modal-sheet>`,
+})
+class PageBarHost {}
 
 /** The title of a button's `ui-label` — the text that names the button. */
 const titleOf = (button: Element): Element | null =>
@@ -92,6 +149,120 @@ describe('UiModalSheet', () => {
     fixture.detectChanges();
     expect(sheet?.hasAttribute('data-dragging')).toBe(false);
     expect(surface?.style.getPropertyValue('--ui-sheet-drag-y')).toBe('');
+  });
+
+  it('mirrors its bar’s landing onto its own chrome, and tells the body through the scroller', async () => {
+    await TestBed.configureTestingModule({
+      imports: [UiModalSheet],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(UiModalSheet);
+    fixture.componentRef.setInput('sheetId', 'test-sheet');
+    fixture.componentRef.setInput('labelledBy', 'test-title');
+    fixture.componentRef.setInput('closeLabel', 'Close');
+    fixture.componentRef.setInput('open', true);
+    fixture.componentRef.setInput('titleCollapsed', false);
+    fixture.detectChanges();
+    const host: HTMLElement = fixture.nativeElement;
+    const chrome = host.querySelector<HTMLElement>('.modal-sheet__chrome');
+    const scroller = host.querySelector<HTMLElement>('.modal-sheet__scroll');
+    expect(chrome?.hasAttribute('data-collapsed')).toBe(false);
+    // 0, not unset: a sheet nested in another's body resets it.
+    expect(scroller?.style.getPropertyValue('--ui-sheet-bar-landed')).toBe('0');
+
+    fixture.componentRef.setInput('titleCollapsed', true);
+    fixture.detectChanges();
+    expect(chrome?.hasAttribute('data-collapsed')).toBe(true);
+    expect(scroller?.style.getPropertyValue('--ui-sheet-bar-landed')).toBe('1');
+  });
+
+  it('writes its one-offs on its own header: no landed background, and no grabber when full screen', async () => {
+    await TestBed.configureTestingModule({
+      imports: [UiModalSheet],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(UiModalSheet);
+    fixture.componentRef.setInput('sheetId', 'test-sheet');
+    fixture.componentRef.setInput('labelledBy', 'test-title');
+    fixture.componentRef.setInput('closeLabel', 'Close');
+    fixture.componentRef.setInput('open', true);
+    fixture.detectChanges();
+    const header = fixture.debugElement.query(By.directive(UiSheetHeader))
+      .componentInstance as UiSheetHeader;
+    // ≙ .toolbarBackgroundVisibility(.hidden): the shell's fade is its ground.
+    expect(header.uiBackgroundVisibility()).toBe('hidden');
+    expect(header.uiDragIndicator()).toBe('automatic');
+
+    // ≙ .presentationDragIndicator(.hidden) on a full-screen cover.
+    fixture.componentRef.setInput('fullScreen', true);
+    fixture.detectChanges();
+    expect(header.uiDragIndicator()).toBe('hidden');
+  });
+
+  it('becomes a column while a bar in its body docks, and only then', async () => {
+    await TestBed.configureTestingModule({
+      imports: [DockingBodyHost],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(DockingBodyHost);
+    fixture.detectChanges();
+    const scroller = (fixture.nativeElement as HTMLElement).querySelector(
+      '.modal-sheet__scroll',
+    );
+    expect(scroller?.hasAttribute('data-docks-bar')).toBe(true);
+
+    const bar = fixture.debugElement
+      .query(By.directive(DocksDirective))
+      .injector.get(DocksDirective);
+    bar.undock();
+    // A second release of the same bar counts nothing.
+    bar.undock();
+    fixture.detectChanges();
+    expect(scroller?.hasAttribute('data-docks-bar')).toBe(false);
+  });
+
+  it('docks a page’s own bar projected as its direct child, not one deeper in the body', async () => {
+    await TestBed.configureTestingModule({
+      imports: [PageBarHost],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(PageBarHost);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const scrollerOf = (id: string) =>
+      root.querySelector(`#${id} .modal-sheet__scroll`);
+    expect(scrollerOf('page-sheet')?.hasAttribute('data-docks-bar')).toBe(true);
+    expect(scrollerOf('nested-sheet')?.hasAttribute('data-docks-bar')).toBe(
+      false,
+    );
+  });
+
+  it('keys the dock on its own attribute, and no child of the column shrinks', () => {
+    const css = readFileSync(resolve(__dirname, 'modal-sheet.css'), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ');
+    expect(css).toContain(
+      '.modal-sheet__scroll[data-docks-bar] { display: flex; flex-direction: column; }',
+    );
+    expect(css).toContain(
+      '.modal-sheet__scroll[data-docks-bar] > * { flex-shrink: 0; }',
+    );
+    expect(css).not.toMatch(/action-bar/);
+  });
+
+  it('names no part of the sheet it shells: the surface, the header and the bars style themselves', () => {
+    const css = readFileSync(resolve(__dirname, 'modal-sheet.css'), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ');
+    expect(css).not.toContain('.ui-sheet__surface');
+    expect(css).not.toContain('.ui-sheet-header');
+    expect(css).not.toMatch(/ui-sheet\.modal-sheet/);
+    expect(css).not.toContain('data-closing');
+    expect(css).not.toContain('data-dragging');
+    // The shell's gutter is the sheet's one inline gutter, on its own class.
+    expect(css).toMatch(
+      /\.modal-sheet \{[^}]*--ui-sheet-inset: var\(--modal-sheet-safe\);/,
+    );
   });
 
   it('stamps its own state on its own parts: the gutter rung on the host, fitted and full screen on the scroller', async () => {
@@ -388,14 +559,13 @@ describe('modal-sheet.css · the top fade', () => {
     expect(
       declarations(block(css, '.modal-sheet__chrome::before')).get('opacity'),
     ).toBe('0');
+    // Keyed on the shell's own chrome, which mirrors its header's state.
     expect(
       declarations(
-        block(
-          css,
-          '.modal-sheet__chrome:has(.ui-sheet-header[data-collapsed])::before, .modal-sheet__chrome:has(.ui-sheet-header [uititle][data-visible])::before',
-        ),
+        block(css, '.modal-sheet__chrome[data-collapsed]::before'),
       ).get('opacity'),
     ).toBe('1');
+    expect(css).not.toContain('.ui-sheet-header');
   });
 
   // Wave D r5 (2026-09-28): forced on for an always-titled bar, the fade
@@ -482,11 +652,14 @@ describe('modal-sheet.css · the top fade', () => {
 
   it('keeps a pinned section head crisp: no overhang over it, the ramp inside the bar', () => {
     // On the scroller, so the clear top below it follows: nothing washes
-    // under the chrome's edge there, so that edge IS the clear top.
+    // under the chrome's edge there, so that edge IS the clear top. The
+    // list whose heads pin asks for it (≙ `.scrollEdgeEffectStyle(.hard,
+    // for: .top)`); the shell detects no section head.
     const { selectors, variant } = tightFade();
-    expect(selectors).toContain(
-      '.modal-sheet__scroll:has(.ui-section-header[data-pinned])',
-    );
+    expect(selectors).toEqual([
+      ".modal-sheet__scroll:has([data-sheet-fade='tight'])",
+    ]);
+    expect(css).not.toContain('.ui-section-header');
     expect(variant.get('--modal-sheet-fade-overhang')).toBe('0px');
     expect(variant.get('--modal-sheet-fade-ramp')).toBe(
       'var(--sys-space-compact)',
@@ -497,10 +670,9 @@ describe('modal-sheet.css · the top fade', () => {
   // on the first pixel of scroll, and the 3rem overhang switched on over
   // the orange pass at once. A body whose first object is a coloured
   // surface asks for the pinned head's fade: `data-sheet-fade="tight"`.
-  it('gives a body that asks for it the same tight fade: the rule’s second selector', () => {
+  it('gives a body that asks for it the same tight fade: the one hook', () => {
     const { selectors, variant } = tightFade();
     expect(selectors).toEqual([
-      '.modal-sheet__scroll:has(.ui-section-header[data-pinned])',
       ".modal-sheet__scroll:has([data-sheet-fade='tight'])",
     ]);
     // One rule, so the two can never drift apart; and nothing else in the

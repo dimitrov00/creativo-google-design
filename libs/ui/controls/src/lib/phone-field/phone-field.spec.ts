@@ -224,6 +224,11 @@ describe('UiPhoneField', () => {
     const after = listbox.getAttribute('aria-activedescendant');
     expect(after).toBeTruthy();
     expect(after).not.toBe(before);
+    // The row the field names says so itself (`uiActive`), and only it:
+    // the row draws the ring, the field names no row's state.
+    const active = listbox.querySelectorAll('.ui-list-row[data-active]');
+    expect(active).toHaveLength(1);
+    expect(active[0]?.id).toBe(after);
 
     search.dispatchEvent(
       new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
@@ -591,9 +596,10 @@ describe('phone-field.css', () => {
     expect(css).not.toMatch(/:focus(?![-\w])/);
   });
 
-  it('names no other element’s part: the search’s material and the rows’ shapes are theirs', () => {
+  it('names no other element’s part: the search’s material and the rows’ shapes and ring are theirs', () => {
     expect(css).not.toContain('.modal-sheet__accessory');
     expect(css).not.toMatch(/\.ui-list-row\[data-selected\]/);
+    expect(css).not.toContain('.ui-list-row');
   });
 
   it('dims a disabled field once, on the host', () => {

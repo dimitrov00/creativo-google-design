@@ -43,26 +43,6 @@
       ".ui-date-pill__trigger[aria-expanded='true'] .ui-icon",
       ".ui-date-pill__calendar ui-calendar-grid"
     ],
-    "libs/ui/controls/src/lib/media-card/media-card.css": [
-      ":is(button, a):has(> .ui-media-card:only-child)"
-    ],
-    "libs/ui/controls/src/lib/modal-sheet/modal-sheet.css": [
-      "ui-sheet.modal-sheet",
-      "ui-sheet.modal-sheet:not([data-presented]):not([data-closing])",
-      ".modal-sheet .ui-sheet__surface",
-      ".modal-sheet__scroll:has(.ui-section-header[data-pinned])",
-      ".modal-sheet__chrome:has(.ui-sheet-header[data-collapsed])::before",
-      ".modal-sheet__chrome:has(.ui-sheet-header [uititle][data-visible])::before",
-      ".modal-sheet[data-presented] .ui-sheet__surface",
-      ".modal-sheet[data-dragging] .ui-sheet__surface",
-      ".modal-sheet__scroll:is(:has(> * > .ui-sheet-action-bar[data-anchor='scroll']), :has(> .ui-page-action-bar))",
-      ".modal-sheet__scroll:is(:has(> * > .ui-sheet-action-bar[data-anchor='scroll']), :has(> .ui-page-action-bar)) > .modal-sheet__chrome",
-      "ui-sheet.modal-sheet[data-full-screen] .ui-sheet-header__grabber",
-      ".modal-sheet .ui-page-action-bar"
-    ],
-    "libs/ui/controls/src/lib/phone-field/phone-field.css": [
-      ".ui-phone-field__options .ui-list-row[data-active]"
-    ],
     "libs/ui/icons/src/lib/label/label.css": [
       ".ui-label[data-label-style='titleOnly'] > .ui-icon"
     ],

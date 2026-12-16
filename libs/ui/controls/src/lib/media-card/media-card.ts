@@ -20,7 +20,10 @@ import { UiOverlayDirective, UiRadiusDirective } from '@creativo/ui/modifiers';
  *
  * Presentational only — it is never the control. The consumer decides what
  * carries the tap (a wrapping `button`/`a`, or nothing at all) so the card
- * can also be used inside surfaces that already own their semantics.
+ * can also be used inside surfaces that already own their semantics. A
+ * wrapper writes `uiInteractive` and `uiRadius` (≙ `.buttonStyle(.plain)`
+ * round the picture): the modifier strips its platform chrome and gives it
+ * the press, the radius its shape, so the picture is the whole face.
  *
  * Slots (attribute-marked, all optional):
  * - `[uiPlaceholder]` — forwarded to `ui-async-image`; the permanent art
@@ -28,7 +31,9 @@ import { UiOverlayDirective, UiRadiusDirective } from '@creativo/ui/modifiers';
  * - `[uiCaption]` — the inset copy stack over the scrim. Ink is the
  *   media ramp: the stack reads `--sys-color-on-media`, and anything
  *   marked `uiForegroundStyle="secondary"` de-emphasizes to the muted
- *   white rung instead of the page's grey (which would vanish on a photo).
+ *   white rung instead of the page's grey (which would vanish on a photo):
+ *   the caption writes the quiet ink that modifier reads. Its lines stack
+ *   at the leading edge, each at its own width (a badge hugs its label).
  * - `[uiOverlayLeading]` / `[uiOverlayTrailing]` — the top corner
  *   accessories (a selection chip, a bundle tell, a quiet info pill).
  *

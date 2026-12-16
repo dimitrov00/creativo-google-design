@@ -12,8 +12,6 @@
   [attr.id]="sheetId()"
   [uiIsPresented]="open()"
   [uiClosing]="closing()"
-  [attr.data-closing]="closing() ? '' : null"
-  [attr.data-dragging]="sheetBehavior.dragging() ? '' : null"
   [attr.aria-labelledby]="labelledBy()"
   [attr.aria-hidden]="open() || closing() ? null : 'true'"
   (uiOnDismiss)="dismissed.emit()"
@@ -26,6 +24,8 @@
     [attr.data-fitted]="fitted() ? '' : null"
     [attr.data-full-screen]="fullScreen() ? '' : null"
     [attr.data-covered]="covered() ? '' : null"
+    [attr.data-docks-bar]="docksBar() ? '' : null"
+    [style.--ui-sheet-bar-landed]="barLanded() ? 1 : 0"
     (scroll)="sheetBehavior.onScroll($event)"
   >
     <!-- The header bar doubles as the mobile drag-to-dismiss handle —
@@ -37,12 +37,18 @@
          (≙ SwiftUI `.searchable` under a navigation bar — the country
          picker pins its search field here). Sticking the WRAPPER keeps the
          pair together with zero bar-height math in consumers. -->
-    <div #chrome class="modal-sheet__chrome">
+    <div
+      #chrome
+      class="modal-sheet__chrome"
+      [attr.data-collapsed]="barLanded() ? '' : null"
+    >
       <ui-sheet-header
         class="modal-sheet__toolbar"
         [attr.data-bare]="bareHeader() ? '' : null"
         [attr.data-title-always]="titleAlwaysVisible() ? '' : null"
         [uiCollapsed]="titleCollapsed()"
+        [uiDragIndicator]="fullScreen() ? 'hidden' : 'automatic'"
+        uiBackgroundVisibility="hidden"
         (pointerdown)="fullScreen() || sheetBehavior.onDragStart($event)"
         (pointermove)="fullScreen() || sheetBehavior.onDragMove($event)"
         (pointerup)="fullScreen() || sheetBehavior.onDragEnd($event)"

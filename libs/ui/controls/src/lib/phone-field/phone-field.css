@@ -295,12 +295,9 @@
   .ui-phone-field__popover .ui-phone-field__options {
     overflow-y: auto;
   }
-  /* Keyboard "focus" travels via aria-activedescendant — mark the active
-     option with the shared ring recipe (focus stays in the search box). */
-  .ui-phone-field__options .ui-list-row[data-active] {
-    outline: var(--sys-focus-ring-width) solid var(--sys-color-accent);
-    outline-offset: calc(var(--sys-focus-ring-width) * -1);
-  }
+  /* Keyboard "focus" travels via aria-activedescendant (focus stays in the
+     search box): the option says it is the active one (`uiActive`), and the
+     row draws its own ring. */
   .ui-phone-field__option-dial {
     display: inline-flex;
     align-items: center;

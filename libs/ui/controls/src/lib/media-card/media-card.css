@@ -45,6 +45,11 @@
        is copy, never a hit target. */
     pointer-events: none;
     color: var(--sys-color-on-media);
+    /* De-emphasis over media is the WHITE ramp, not the page's grey label
+       (which disappears against photography). Consumers keep writing the
+       ordinary `uiForegroundStyle="secondary"`, which reads the quiet ink
+       the element it stands in writes (modifiers.css). */
+    --ui-quiet-ink: var(--sys-color-on-media-muted);
   }
 
   /* No line runs past the track: a nowrap or ellipsized line stays inside
@@ -68,16 +73,6 @@
     line-height: 1.2;
   }
 
-  /* De-emphasis over media is the WHITE ramp, not the page's grey label
-     (which disappears against photography). Consumers keep writing the
-     ordinary `uiForegroundStyle="secondary"`; the media context
-     re-points it. Specificity must clear the modifier's own doubled
-     attribute selector (0,2,0). */
-  .ui-media-card__caption
-    [data-foreground-style='secondary'][data-foreground-style] {
-    color: var(--sys-color-on-media-muted);
-  }
-
   /* Top-corner accessories — the selection chip, the bundle tell, the
      quiet info pill. Positioned by SLOT, so consumers project chrome and
      never geometry. */
@@ -96,19 +91,7 @@
   }
 
   /* THE TAP TARGET (2026-09-28). The card is never the control — the
-     consumer wraps it — and a `button`/`a` whose one child is the card IS
-     that control: the picture is the whole face, so the UA chrome goes
-     here, once, instead of a reset hand-copied round every thumb (the
-     client card's photo rail and the shared visit row had one each). The
-     wrapper's shape and press ride `uiRadius` + `uiInteractive`; its size
-     is the consumer's layout. */
-  :is(button, a):has(> .ui-media-card:only-child) {
-    display: block;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-    text-decoration: none;
-  }
+     consumer wraps it in a `button`/`a` with `uiInteractive` and
+     `uiRadius`, and the modifier strips that wrapper's platform chrome:
+     the card's sheet names nothing round it. */
 }

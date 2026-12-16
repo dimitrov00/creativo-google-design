@@ -170,7 +170,7 @@
         [uiInteractive]="true"
         [uiSelected]="option.code === effectiveCountry()"
         [attr.aria-selected]="option.code === effectiveCountry()"
-        [attr.data-active]="$index === activeIndex() ? '' : null"
+        [uiActive]="$index === activeIndex()"
         [attr.data-testid]="'phone-field-option-' + option.code"
         (click)="selectCountry(option.code)"
       >
