@@ -96,6 +96,7 @@ const BARBERS: readonly BarberVm[] = [
     title: { en: 'Chief barber', bg: 'Главен бръснар' },
     bio: { en: 'Twelve years.', bg: 'Дванадесет години.' },
     avatarSrc: 'https://example.test/barbers/ivan.jpg',
+    hasAvatar: true,
     objectPosition: '50% 25%',
     specialty: { en: 'Scissors', bg: 'Ножица' },
     gallery: [],

@@ -29,10 +29,9 @@
                  portrait STORED is a person placeholder on a visible fill
                  (≙ a contact's person.crop.circle), never a bare dark disc —
                  one whose portrait is still resolving is not. -->
-          @let noPortrait = portraitless().has(barber.id);
           <div
             class="team-card__media media-morph"
-            [class.team-card__media--empty]="noPortrait"
+            [class.team-card__media--empty]="!barber.hasAvatar"
           >
             @if (barber.avatarSrc) {
             <img
@@ -41,7 +40,7 @@
               [style.object-position]="barber.objectPosition"
               loading="lazy"
             />
-            } @else if (noPortrait) {
+            } @else if (!barber.hasAvatar) {
             <ui-icon uiName="contact.person" class="team-card__placeholder" />
             }
           </div>

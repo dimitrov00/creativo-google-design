@@ -195,7 +195,7 @@ describe('LandingContentService — media', () => {
       expect(avatarSrc(content)).toBe('');
       // No URL yet is not "no portrait": Ivan's is stored, so his team
       // disc keeps its canvas instead of the person placeholder.
-      expect(content.portraitless().size).toBe(0);
+      expect(content.barbers()[0]?.hasAvatar).toBe(true);
 
       // The catalogue re-emits while the retry waits: nothing new is asked.
       reEmit();
@@ -326,7 +326,9 @@ describe('LandingContentService — what is drawn', () => {
     const niko = barberFixture({ id: BarberId.of('niko'), sortOrder: 2 });
     const landing = setUp(memoryCatalogReadPorts({ barbers: [ivan, niko] }));
 
-    expect([...landing.portraitless()]).toEqual([niko.id]);
+    expect(
+      landing.barbers().filter((barber) => !barber.hasAvatar),
+    ).toMatchObject([{ id: niko.id }]);
   });
 
   it('keeps the shelf hidden while only barbers off the public list perform its services', () => {

@@ -8,6 +8,7 @@ import type { Service } from '@core/entities';
 import {
   BarberId,
   Currency,
+  MediaRefId,
   ServiceId,
   ServiceVariantId,
 } from '@core/primitives';
@@ -114,6 +115,28 @@ describe('catalog.presenter — the service view model carries cents, currency a
   it('carries the barber’s own id', () => {
     const vm = barberToVm(barberFixture({ id: IVAN }), undefined, undefined);
     expect(vm.id).toBe(IVAN);
+  });
+
+  it('says whether a portrait is stored, apart from whether its URL has resolved yet', () => {
+    const none = barberToVm(barberFixture({ id: IVAN }), undefined, undefined);
+    expect(none).toMatchObject({ avatarSrc: '', hasAvatar: false });
+
+    const stored = barberFixture({
+      id: IVAN,
+      avatarMediaId: MediaRefId.of('media-ivan'),
+      avatarMediaPath: 'barbers/ivan.jpg',
+    });
+    // Still resolving: no URL yet, but a portrait is stored.
+    expect(barberToVm(stored, undefined, undefined)).toMatchObject({
+      avatarSrc: '',
+      hasAvatar: true,
+    });
+    expect(
+      barberToVm(stored, 'https://example.test/ivan.jpg', undefined),
+    ).toMatchObject({
+      avatarSrc: 'https://example.test/ivan.jpg',
+      hasAvatar: true,
+    });
   });
 
   it('takes the specialty and the gallery from art direction only, and never a rating', () => {

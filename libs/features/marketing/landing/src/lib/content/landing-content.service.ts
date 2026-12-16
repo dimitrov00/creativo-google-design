@@ -47,22 +47,6 @@ export class LandingContentService {
   /** Public barbers in their `sortOrder`, avatars resolved — the catalogue's own view models. */
   readonly barbers: Signal<readonly BarberVm[]> = this.catalog.barberVms;
 
-  /**
-   * The public barbers with NO portrait stored — the team disc draws the
-   * person placeholder for them. Not the same as an empty `avatarSrc`: that
-   * is also a stored portrait whose URL is still resolving (or retrying),
-   * and such a disc keeps its calm media canvas until the photo lands.
-   */
-  readonly portraitless = computed<ReadonlySet<BarberId>>(
-    () =>
-      new Set(
-        this.catalog
-          .barbers()
-          .filter((barber) => barber.avatarMediaId === null)
-          .map((barber) => barber.id),
-      ),
-  );
-
   /** Active shops in their `sortOrder` (the read orders them). */
   readonly shops: Signal<readonly ShopLocation[]> = this.catalog.locations;
 

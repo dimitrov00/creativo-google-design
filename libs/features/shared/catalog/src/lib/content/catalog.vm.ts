@@ -33,7 +33,17 @@ export interface BarberVm {
   readonly title: LocalizedText | null;
   /** `null` while the barber has no bio. */
   readonly bio: LocalizedText | null;
+  /**
+   * The portrait's URL, `''` until it resolves — and `''` for a barber with
+   * no portrait stored, which only {@link hasAvatar} tells apart.
+   */
   readonly avatarSrc: string;
+  /**
+   * Whether a portrait is stored: a disc with none draws the person
+   * placeholder, one whose stored portrait is still resolving (or retrying)
+   * keeps its media canvas until the photo lands.
+   */
+  readonly hasAvatar: boolean;
   /** v2 seeds every avatar with FocalPoint(0.5, 0.25) → object-position. */
   readonly objectPosition: string;
   /**

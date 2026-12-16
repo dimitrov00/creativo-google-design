@@ -46,6 +46,7 @@ function colleague(id: string, bg: string): BarberVm {
     title: null,
     bio: null,
     avatarSrc: '',
+    hasAvatar: false,
     objectPosition: '50% 25%',
     specialty: null,
     gallery: [],
