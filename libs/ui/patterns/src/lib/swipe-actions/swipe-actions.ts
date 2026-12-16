@@ -12,6 +12,7 @@ import {
   signal,
 } from '@angular/core';
 import {
+  injectUiEnvironment,
   provideUiEnvironment,
   uiEnvironment,
   type UiEnvironmentSource,
@@ -135,7 +136,10 @@ export class UiSwipeAction implements UiEnvironmentSource {
  * ### The gesture
  * The row slides with the finger (a vertical move stays the page's
  * scroll), whole — its words are never squeezed — and is clipped by its
- * place in the list, so nothing hangs over the page's gutter. Each action
+ * place in the list, so nothing hangs over the page's gutter: standing in
+ * a list (`data-ui-context="list"`) the clip takes the segment's corners,
+ * the ones the group writes for the row it wraps
+ * (`--ui-list-row-start-radius`, `--ui-list-row-end-radius`). Each action
  * is a SEGMENT of the list, the house seam apart, growing out of the edge
  * into the room the row leaves.
  *
@@ -184,6 +188,7 @@ export class UiSwipeAction implements UiEnvironmentSource {
   encapsulation: ViewEncapsulation.None,
   host: {
     class: 'ui-swipe-actions',
+    '[attr.data-ui-context]': 'standing().context',
     '[attr.data-swipe]': 'shown()',
     '[attr.data-swiping]': 'swiping() ? "" : null',
     '[attr.data-full]': 'full()',
@@ -200,6 +205,10 @@ export class UiSwipeAction implements UiEnvironmentSource {
 export class UiSwipeActions {
   /** ≙ `allowsFullSwipe`: pulling on past the actions runs the primary one. */
   readonly uiFullSwipe = input(true, { transform: booleanAttribute });
+
+  /** Where the row stands (stamped as `data-ui-context`): a list's clip
+   *  takes the segment's corners. */
+  protected readonly standing = injectUiEnvironment();
 
   private readonly actions = contentChildren(UiSwipeAction);
   private readonly host =

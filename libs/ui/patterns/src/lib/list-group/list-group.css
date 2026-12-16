@@ -14,9 +14,21 @@
        Reset on the group, so a group nested in a row (a menu opened from
        it) starts its own run, then set on the first and last child, from
        which they reach the row however deep its wrapper goes (a
-       component's host, an `li` holding a menu's trigger). */
+       component's host, an `li` holding a menu's trigger). The pressed
+       corners a caller may set on a row (list-row.css) are reset with
+       them, so a run inside that row presses round. */
     --ui-list-row-start-radius: initial;
     --ui-list-row-end-radius: initial;
+    --ui-list-row-press-start-radius: initial;
+    --ui-list-row-press-end-radius: initial;
+    /* …and the quiet channel a row writes for what its quiet lines read
+       (`--ui-quiet-ink` and its twin, list-row.css: a chosen row's wash, a
+       glass segment, a disabled row). It inherits, so without the reset a
+       run nested in such a row — a popover opened from its slot — would
+       read the ink made for the outer row's fill on its own segments. Each
+       run's rows write their own. */
+    --ui-quiet-ink: initial;
+    --ui-quiet-ink-highlighted: initial;
   }
   .ui-list-group > :first-child {
     --ui-list-row-start-radius: var(--control-radius-prominent);
@@ -33,78 +45,41 @@
     list-style: none;
   }
 
-  /* A row may arrive wrapped in ONE transparent element — an Angular
-     component that emits a row renders its own host around it, and a
-     `display: contents` host disappears from LAYOUT but not from the DOM.
-     The wrapper is treated as transparent here, so a
-     `<cr-service-row>`-style component is a first-class segment: the row
-     inside draws the segment by where it stands (DI follows the
-     declaration, so it stands in this list), and the corners above reach
-     it through the wrapper. */
-  .ui-list-group > :not(.ui-list-row) {
-    display: contents;
-  }
+  /* A ROW MAY ARRIVE WRAPPED — an `li` holding a menu's trigger, an Angular
+     component's host around the row it emits, a swipe's wrapper. The
+     wrapper is one cell of the run (≙ a List cell, which is whatever view
+     the ForEach yields): a flex item, blockified, and the row inside fills
+     it. The corners above reach the row through it, and the row draws the
+     segment by where it stands (DI follows the declaration, so it stands
+     in this list). */
 
-  /* While a row is focused the run is its own stacking context, so the
-     step a focused row takes (list-row.css) orders it among its neighbours
-     and nowhere else. Without it the row would also step level with
-     whatever on the page sits at 1 — a pinned section heading is exactly
-     that, and comes first in the document — and a focused row scrolled
-     under the heading would have slid OVER its band instead. Only while
-     focused, so a run at rest stacks as it always has. */
-  .ui-list-group:has(.ui-list-row:focus-visible) {
+  /* While anything in the run shows a focus ring the run is its own
+     stacking context, so the step a focused row takes (list-row.css)
+     orders it among its neighbours and nowhere else. Without it the row
+     would also step level with whatever on the page sits at 1 — a pinned
+     section heading is exactly that, and comes first in the document — and
+     a focused row scrolled under the heading would have slid OVER its band
+     instead. Only while focused, so a run at rest stacks as it always
+     has. */
+  .ui-list-group:has(:focus-visible) {
     isolation: isolate;
   }
 
   /* ── IN A MENU ─────────────────────────────────────────────────────────
    * A run on a floating surface — `ui-menu`'s, and `ui-search-field`'s card
    * of suggestions (`uiSearchDropdown`) — stands in the menu, and its rows
-   * draw the glass segment (list-row.css). One recipe for every popover
-   * list, so the search's card and the ＋ menu cannot drift apart.
+   * draw the glass segment (list-row.css). The surface paints the platter
+   * under it (its own sheet, told by `UI_POPOVER_SURFACE`, list-group.ts);
+   * a picker that rails its leading column for portraits rails it on its
+   * own leading parts.
+   *
+   * TWO GROUPS IN ONE MENU are two SECTIONS — the picks, then the typed
+   * «Друго» — and iOS parts sections with a seam thicker than the rows'
+   * own. A compact space, so the second run reads as its own thing rather
+   * than as one more row of the first (owner, 2026-09-10).
    */
-
-  /*
-   * A PICKER's leading column, held open by the RUN: only when portraits
-   * are in the run. A row WITHOUT a face in a run that has them still owes
-   * the same rail, or every name below it steps sideways (HIG — list rows
-   * keep one leading rail). A run of plain glyphs wants no such rail, which
-   * is why this is gated on `:has()` rather than applied to every menu row,
-   * and only a row on a menu's glass takes it.
-   */
-  .ui-list-group:has(.ui-avatar)
-    .ui-list-row[data-row-background='glass']
-    > [uileading] {
-    inline-size: var(--control-size-regular);
-    block-size: var(--control-size-regular);
-  }
-
-  /* TWO GROUPS IN ONE MENU are two SECTIONS — the picks, then the typed
-     «Друго» — and iOS parts sections with a seam thicker than the rows'
-     own. A compact space, so the second run reads as its own thing rather
-     than as one more row of the first (owner, 2026-09-10). */
   .ui-list-group[data-ui-context='menu']
     + .ui-list-group[data-ui-context='menu'] {
     margin-block-start: var(--sys-space-compact);
-  }
-
-  /*
-   * A picker's segmented run keeps a surface UNDER it: the popover's own
-   * material, so no row shows the photograph the sheet sits on. The
-   * surface's corners are the group's outer corners PLUS the rim, so the
-   * two curves are concentric instead of two unrelated roundings, and the
-   * fill steps down to the REGULAR material — the same glass ladder the
-   * trigger that opened it is on (owner ruling 2026-07-31).
-   */
-  [data-popover-surface]:has(> .ui-list-group) {
-    padding: var(--sys-space-tight);
-    border-radius: calc(
-      var(--control-radius-prominent) + var(--sys-space-tight)
-    );
-    corner-shape: var(--sys-corner-shape);
-    background-color: var(--sys-material-fill);
-    -webkit-backdrop-filter: blur(var(--sys-material-regular-blur))
-      saturate(var(--sys-material-saturation));
-    backdrop-filter: blur(var(--sys-material-regular-blur))
-      saturate(var(--sys-material-saturation));
   }
 }

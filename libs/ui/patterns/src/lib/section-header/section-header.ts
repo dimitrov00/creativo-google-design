@@ -70,7 +70,7 @@ export type UiSectionHeaderEyebrowTone = 'accent' | 'secondary';
  * <ui-section-header uiHeaderProminence="increased">
  *   <h3 uiTitle>Посещения</h3>
  *   <button uiSectionAction uiButton …>
- *     24 <ui-icon uiName="nav.disclosure" />
+ *     24 <ui-icon uiTrailing uiName="nav.disclosure" />
  *   </button>
  * </ui-section-header>
  *
@@ -98,7 +98,10 @@ export type UiSectionHeaderEyebrowTone = 'accent' | 'secondary';
  * target is a slop that paints nothing. The heading provides the
  * `sectionHeader` context, so a `uiButton` in the slot takes `plain` and
  * `small` with nothing written (`button.context.ts`); the target, the
- * column and the face are the button's own for that context. A `regular`
+ * column and the face are the button's own for that context. The mark
+ * after its words (a disclosure ›) is marked `uiTrailing`, the button's
+ * accessory slot: its own side bearing is then the action's trailing edge,
+ * so the glyph's ink lines up with the column's. A `regular`
  * or `large` plain action, asked for by hand, still renders inside the
  * column, grows its row, and warns in development.
  *
@@ -155,6 +158,17 @@ export class UiSectionHeader implements UiEnvironmentSource {
   /**
    * `standard` only: sticks under the sheet's bar (≙ a plain `List`'s
    * pinned section header), on the sheet's surface.
+   *
+   * THE BOX IT STICKS IN CLIPS ITS OWN TOP EDGE. The heading lays a cover
+   * of the sheet's surface under its band, so what scrolled up under it
+   * does not show through; it is meant to hide only the heading's own
+   * section. The heading's parent (the section, the box it sticks inside)
+   * clips its top edge and lets the other three sides reach far out:
+   * `clip-path: inset(0 -100vmax -100vmax)`, in the caller's own sheet, on
+   * its own section. In flow, with the previous section's last row right
+   * above the head, the cover then lies wholly outside the clip and hides
+   * nothing; pinned, it shows exactly the section's part that scrolled
+   * above the band, while the rows' bleed and focus rings keep painting.
    */
   readonly uiPinned = input(false, { transform: booleanAttribute });
 
