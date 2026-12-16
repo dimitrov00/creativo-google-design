@@ -684,15 +684,18 @@
 /* ── THE UNDO TOAST ────────────────────────────────────────────────────
    Raised over the page's own room only: the bottom bar (`.staff-bar`, one
    large control — «Към сега», ＋ — plus a breath) and, on a phone, the tab
-   bar it stands on (`--cr-tab-bar-inset`, the app's, 0 where there is
-   none), so a receipt never sits on ＋. An open sheet's docked Save is the
-   toast's own business (A.16): on a phone it clears the sheet's bar in
-   place of this, and wider the sheet is a centred dialog. The toast's own
-   knob, set on this page's host: the page's toast inherits it. */
+   bar it stands on, so a receipt never sits on ＋. An open sheet's docked
+   Save is the toast's own business (A.16): on a phone it clears the sheet's
+   bar in place of this, and wider the sheet is a centred dialog. The
+   toast's own knob, set on this page's host: the page's toast inherits it.
+   The tab bar counts WITHOUT the safe area: the app's `--cr-tab-bar-inset`
+   (0 where there is no tab bar) already holds the home indicator's strip,
+   and the toast stands on that strip itself (`toast.css`), so counting it
+   here as well raised the toast a second strip on a notched phone. */
 :host {
   --ui-toast-clearance: calc(
-    var(--cr-tab-bar-inset, 0px) + var(--control-size-large) +
-      var(--sys-space-comfortable)
+    max(0px, var(--cr-tab-bar-inset, 0px) - env(safe-area-inset-bottom, 0px)) +
+      var(--control-size-large) + var(--sys-space-comfortable)
   );
 }
 
