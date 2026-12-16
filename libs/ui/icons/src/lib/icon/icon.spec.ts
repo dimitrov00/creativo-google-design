@@ -278,7 +278,7 @@ describe('icon.css · a trailing accessory’s side bearing', () => {
     'gives back %s’s trailing bearing, in the glyph’s own em',
     (intent, glyph, bearing) => {
       expect(rule(`.ui-icon[data-name='${intent}'] > .ui-icon__glyph`)).toBe(
-        `margin-inline-end: -${bearing};`,
+        `margin-inline-end: -${bearing}; max-inline-size: none;`,
       );
       // The value is the artwork's: its ink ends that far short of the
       // 960-unit box, to a hundredth of the box.
@@ -286,6 +286,36 @@ describe('icon.css · a trailing accessory’s side bearing', () => {
       expect((960 - ink) / 960).toBeCloseTo(parseFloat(bearing), 2);
     },
   );
+
+  it('keeps a trimmed glyph its full 1em: the reset’s svg cap never fits it to its narrowed host', () => {
+    // reset.css caps every svg at `max-inline-size: 100%`; the trim narrows
+    // the host below the glyph's 1em on purpose, so without this the glyph
+    // would be squeezed to the host and its artwork drawn at 62.5% (the
+    // chevron) or 67% (the pop-up pair). jsdom lays nothing out, so the
+    // declaration itself is the guard.
+    for (const intent of ['nav.disclosure', 'field.popUp']) {
+      expect(
+        rule(`.ui-icon[data-name='${intent}'] > .ui-icon__glyph`),
+      ).toContain('max-inline-size: none;');
+    }
+  });
+
+  it('lifts the cap on the trimmed glyphs alone: every other glyph may give way when its control is squeezed', () => {
+    // A percentage cap leaves an svg no min-content width, so a squeezed
+    // control (the landing header's «Вход» beside the wordmark at 320px, a
+    // swipe action early in its reveal) shrinks its glyph instead of
+    // pushing past its neighbour. Lifted on the base glyph, every glyph
+    // became a fixed 1em floor.
+    expect(rule('.ui-icon .ui-icon__glyph')).toContain('inline-size: 1em;');
+    expect(rule('.ui-icon .ui-icon__glyph')).not.toContain('max-inline-size');
+    const lifts = [
+      ...css.matchAll(/([^{}]+)\{[^{}]*max-inline-size: none[^{}]*\}/g),
+    ].map(([, selector]) => (selector as string).trim());
+    expect(lifts).toEqual([
+      ".ui-icon[data-name='nav.disclosure'] > .ui-icon__glyph",
+      ".ui-icon[data-name='field.popUp'] > .ui-icon__glyph",
+    ]);
+  });
 
   it('keys the trim on the intent alone, never on where the glyph stands', () => {
     const trims = [

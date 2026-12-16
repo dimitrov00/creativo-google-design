@@ -1,9 +1,10 @@
 @layer sys-components {
   .ui-grid {
     display: grid;
-    /* Column count rides the --ui-grid-columns custom property (written by
-       the component, overridable by consumers in media queries). minmax(0,)
-       lets content shrink instead of blowing the track out. */
+    /* Column count rides the --ui-grid-columns custom property, written on
+       the host from `uiColumns` (a count that answers the room is the
+       adaptive minimum below). minmax(0,) lets content shrink instead of
+       blowing the track out. */
     grid-template-columns: repeat(var(--ui-grid-columns, 2), minmax(0, 1fr));
     grid-auto-rows: max-content;
     align-content: start;

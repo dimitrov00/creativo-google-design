@@ -157,11 +157,18 @@
      (centred on it) or at the row's start; a value at the row's end,
      tabular. */
   .ui-bar-chart__label,
-  .ui-bar-chart__value {
+  .ui-bar-chart__value,
+  .ui-bar-chart__probe {
     font: var(--sys-font-caption);
     font-variant-numeric: tabular-nums;
     fill: var(--sys-color-secondary-label);
     pointer-events: none;
+  }
+
+  /* The line a row's words are measured on: laid out in their face, so it
+     says their length, and never painted. */
+  .ui-bar-chart__probe {
+    visibility: hidden;
   }
 
   /* A column's word starts at its guide (Apple Health's), so a month's

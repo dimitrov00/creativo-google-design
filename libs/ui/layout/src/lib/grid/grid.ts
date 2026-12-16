@@ -8,11 +8,11 @@ import type { UiSpacing } from '../stack/stack';
 
 /**
  * SwiftUI parity: `LazyVGrid(columns: [GridItem(.flexible())], spacing:)` —
- * an equal-column grid. The column count is published as the
+ * an equal-column grid. The column count is `uiColumns`, published as the
  * `--ui-grid-columns` custom property (the sanctioned exception to
  * "zero styles in TS", like `uiFrame`: a raw count has no finite semantic
- * scale), so consumers can override it in their own media queries for
- * responsive column counts.
+ * scale). It is written on the host itself, so a rule on the caller's class
+ * never changes it: a count that answers the room is `uiAdaptiveMinimum`.
  *
  * `uiAdaptiveMinimum` ≙ `LazyVGrid(columns: [GridItem(.adaptive(minimum:))])`
  * — as many equal columns as fit, each at least the given length (any CSS

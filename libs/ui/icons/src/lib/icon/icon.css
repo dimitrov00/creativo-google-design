@@ -102,12 +102,22 @@
    * shrinks by it, a negative inline margin clips no ink, and it mirrors
    * itself in RTL. Keyed on the intent, as the expand chevron below is:
    * the values are the bundled artwork's, measured from its paths
-   * (material-glyphs.generated.ts). */
+   * (material-glyphs.generated.ts).
+   *
+   * The trimmed glyph also lifts the reset's svg cap (`max-inline-size:
+   * 100%`): its host is narrower than the glyph on purpose, and capped the
+   * glyph would shrink to fit it (the chevron drawn at 62.5% of itself).
+   * Only here — every other glyph keeps the cap, which is what lets a
+   * squeezed control (the landing header's «Вход» beside the wordmark at
+   * 320px, a swipe action early in its reveal) give way instead of
+   * overflowing: a percentage cap leaves an svg no min-content width. */
   .ui-icon[data-name='nav.disclosure'] > .ui-icon__glyph {
     margin-inline-end: -0.375em;
+    max-inline-size: none;
   }
   .ui-icon[data-name='field.popUp'] > .ui-icon__glyph {
     margin-inline-end: -0.33em;
+    max-inline-size: none;
   }
 
   /* ── THE DISCLOSURE CHEVRON ANSWERS ITS TRIGGER ─────────────────────

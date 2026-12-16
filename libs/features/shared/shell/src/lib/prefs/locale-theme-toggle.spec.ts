@@ -40,11 +40,15 @@ const OWN_LOOK = [
 ] as const;
 
 describe('LocaleThemeToggleComponent', () => {
-  it('on a solid surface: two bordered capsules at the regular size, their look said once on the stack that holds them', async () => {
+  it('on a solid surface: two gray bordered capsules at the regular size, their look said once on the stack that holds them', async () => {
     const { locale, theme } = await mount('toolbar');
     for (const button of [locale, theme]) {
       expect(button.parentElement?.tagName).toBe('UI-STACK');
       expect(button.getAttribute('data-button-style')).toBe('bordered');
+      // Neutral, as the header's chips are: one ink for both glyphs, never
+      // an orange globe beside an ink moon.
+      expect(button.getAttribute('data-tint')).toBe('neutral');
+      expect(button.hasAttribute('uitint')).toBe(false);
       expect(button.getAttribute('data-control-size')).toBe('regular');
       expect(button.getAttribute('data-border-shape')).toBe('capsule');
       expect(button.hasAttribute('data-on-media')).toBe(false);
@@ -59,6 +63,7 @@ describe('LocaleThemeToggleComponent', () => {
     const { locale, theme } = await mount('overlay');
     for (const button of [locale, theme]) {
       expect(button.getAttribute('data-button-style')).toBe('glass');
+      expect(button.hasAttribute('data-tint')).toBe(false);
       expect(button.hasAttribute('data-on-media')).toBe(true);
       expect(button.getAttribute('data-control-size')).toBe('regular');
     }

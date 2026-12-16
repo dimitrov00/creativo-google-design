@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { UiMap, type UiMapPin } from './map';
@@ -355,5 +357,95 @@ describe('UiMap · pins and edge chips', () => {
     pin('Център').click();
     chip('Младост').click();
     expect(asked).toEqual(['near', 'far']);
+  });
+});
+
+/*
+ * ── THE LICENCE TERMS STAY IN SIGHT ──────────────────────────────────
+ * MapLibre mounts its attribution in the canvas's bottom corner; under a
+ * sheet nobody could ever see it. The owner already says how much of the
+ * map the sheet covers (`uiBottomInsetFraction`), so the map stands its
+ * bottom corners on that line — the camera's half-height cap included.
+ */
+describe('UiMap · the bottom corners stand above what covers the map', () => {
+  beforeEach(() => {
+    const sources: MapLibreSources = {
+      // Never settles: the corners are the map's own, MapLibre or not.
+      library: () => new Promise<never>(() => undefined),
+      stylesheet: async () => '',
+    };
+    TestBed.configureTestingModule({
+      providers: [{ provide: MAPLIBRE_SOURCES, useValue: sources }],
+    });
+  });
+
+  function render(fraction?: number): HTMLElement {
+    const fixture = TestBed.createComponent(UiMap);
+    if (fraction !== undefined) {
+      fixture.componentRef.setInput('uiBottomInsetFraction', fraction);
+    }
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+  const inset = (host: HTMLElement) =>
+    host.style.getPropertyValue('--ui-map-bottom-inset');
+
+  it('publishes the covered share of its height, nothing when nothing covers it', () => {
+    expect(inset(render())).toBe('0%');
+    expect(inset(render(0.48))).toBe('48%');
+  });
+
+  it('never lifts them past half the map, as the camera never frames past it', () => {
+    expect(inset(render(0.92))).toBe('50%');
+    expect(inset(render(-1))).toBe('0%');
+  });
+
+  it('stands both of MapLibre’s bottom corners on that line', () => {
+    const css = readFileSync(resolve(__dirname, 'map.css'), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ');
+    expect(css).toContain(
+      '.ui-map .maplibregl-ctrl-bottom-left, .ui-map .maplibregl-ctrl-bottom-right { bottom: var(--ui-map-bottom-inset, 0%); }',
+    );
+  });
+});
+
+/*
+ * ── THE ATTRIBUTION WEARS THE HOUSE'S INK ────────────────────────────
+ * MapLibre's sheet is unlayered and paints the compact attribution a white
+ * pill with a black (i) on a half-white puck. A layered rule never beats
+ * it, so the theming lives unlayered and out-specifies the vendor's
+ * compact rules; the (i) is a mask over the strip's ink, so it follows
+ * the theme. jsdom cascades nothing, so the sheet itself is the guard.
+ */
+describe('UiMap · the attribution wears the house’s ink', () => {
+  const sheet = readFileSync(resolve(__dirname, 'map.css'), 'utf8').replace(
+    /\/\*[\s\S]*?\*\//g,
+    '',
+  );
+  const layer = sheet.slice(
+    sheet.indexOf('@layer sys-components {'),
+    sheet.indexOf('\n}\n') + 2,
+  );
+  const unlayered = sheet.replace(layer, '').replace(/\s+/g, ' ');
+
+  it('themes the strip outside every layer, where it can beat MapLibre’s own', () => {
+    expect(layer).not.toContain('maplibregl-ctrl-attrib');
+    expect(unlayered).toContain(
+      '.ui-map .maplibregl-ctrl.maplibregl-ctrl-attrib { background-color: color-mix( in srgb, var(--sys-color-background) 70%, transparent ); color: var(--sys-color-secondary-label); }',
+    );
+  });
+
+  it('draws the (i) in the strip’s ink, never MapLibre’s black image on a white puck', () => {
+    expect(unlayered).toContain(
+      '.ui-map .maplibregl-ctrl.maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button { background-image: none; background-color: transparent; }',
+    );
+    const glyph = unlayered.slice(
+      unlayered.indexOf(
+        '.ui-map .maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button::before {',
+      ),
+    );
+    expect(glyph).toMatch(/^[^}]*background-color: currentColor;/);
+    expect(glyph).toMatch(/^[^}]*mask: url\("data:image\/svg\+xml/);
   });
 });

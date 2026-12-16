@@ -7217,7 +7217,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       {
         name: '--ui-mark-scale-inset',
         cssVarAccess: 'SET',
-        value: '0',
+        value: '0px',
         doc: '',
       },
     ],
