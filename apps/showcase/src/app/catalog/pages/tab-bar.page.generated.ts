@@ -3,6 +3,7 @@
 import { TabBarUsageExample } from '@showcase/examples/controls/tab-bar/usage.example';
 import { TabBarACountOnATabExample } from '@showcase/examples/controls/tab-bar/a-count-on-a-tab.example';
 import { TabBarOverAPageExample } from '@showcase/examples/controls/tab-bar/over-a-page.example';
+import { TabBarWhatItGivesExample } from '@showcase/examples/controls/tab-bar/what-it-gives.example';
 import type { ElementPageContent } from '../element-page';
 
 export const PAGE: ElementPageContent = {
@@ -54,6 +55,12 @@ export const PAGE: ElementPageContent = {
           'Where it ships: floating over the page’s last rows, which blur and dim beneath the glass. The track’s film is the press rung of the ink (9% in light, 16% in dark), so the white thumb stands out from the track over any content.',
       },
     ],
+    contexts: {
+      example: 'what-it-gives',
+      gives: true,
+      about:
+        'Read from DI inside a real tab bar: the `tabBar` context on the bar’s material, every style set around it reset, as a menu and an alert reset them, and what each element takes there from its own table. A tab is drawn by the bar; a picker is not, it writes a destination instead.',
+    },
     keyboard: {
       about:
         'The tabs are links in the page’s tab order; the bar adds no keys of its own, as a navigation landmark should not.',
@@ -73,5 +80,6 @@ export const PAGE: ElementPageContent = {
     usage: TabBarUsageExample,
     'a-count-on-a-tab': TabBarACountOnATabExample,
     'over-a-page': TabBarOverAPageExample,
+    'what-it-gives': TabBarWhatItGivesExample,
   },
 };

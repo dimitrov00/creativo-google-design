@@ -10,7 +10,12 @@ import {
   input,
   isDevMode,
 } from '@angular/core';
+import {
+  provideUiEnvironmentModifier,
+  type UiEnvironmentModifier,
+} from '@creativo/ui/environment';
 import { UiGauge } from '../gauge/gauge';
+import { UI_MEDIA_SLOT_ENVIRONMENT } from '../media-slot/media-slot';
 
 /**
  * The ring a headline's face can wear. `warning` is the one tone the head
@@ -55,7 +60,9 @@ export class UiHeadlineMedia {}
 /**
  * THE FACE'S PLATE (revision 3, hero only) — one white capsule on the
  * face's lower rim, half over it: a client's tier. It is the consumer's
- * `span[uiBadge uiBackdrop="media"]` (a pattern imports no control) and it is
+ * `span[uiBadge]` (a pattern imports no control), and the plate gives it
+ * the media behind it (`backdrop: media`), so it is the white on-media
+ * plate with nothing more written. It is
  * projected INSIDE the media, so whatever happens to the face happens to
  * it: it rises with it, it leaves with it, it is `aria-hidden` with it.
  * The consumer says its words in a visually hidden `span` after the quiet
@@ -68,8 +75,12 @@ export class UiHeadlineMedia {}
 @Directive({
   selector: '[uiHeadlinePlate]',
   host: { class: 'ui-headline-plate' },
+  providers: [provideUiEnvironmentModifier(UiHeadlinePlate)],
 })
-export class UiHeadlinePlate {}
+export class UiHeadlinePlate implements UiEnvironmentModifier {
+  /** It stands on the face: the media behind it. */
+  readonly environmentValues = UI_MEDIA_SLOT_ENVIRONMENT;
+}
 
 /** The ring the hero draws round its face: how full, and in which tone. */
 interface HeadlineRing {
@@ -158,7 +169,7 @@ interface HeadlineRing {
  *   <p uiText uiFont="callout" uiForegroundStyle="secondary">…</p>
  *   <span uiVisuallyHidden>Злато, още 7 посещения до Платина</span>
  *   <ui-avatar uiHeadlineMedia uiDisplaySize="extraLarge" [uiName]="name()" />
- *   <span uiHeadlinePlate uiBadge uiBackdrop="media" uiIcon="loyalty.tier">Злато</span>
+ *   <span uiHeadlinePlate uiBadge uiIcon="loyalty.tier">Злато</span>
  * </ui-sheet-headline>
  * ```
  *

@@ -31,4 +31,10 @@ export const DOCS: ElementPageDocs = {
         'A native form with three fields and nothing written for their look: the text field draws plain, as a form row’s field does, and the value fields read their small size. Outside the form the same markup draws the bordered field.',
     },
   ],
+  contexts: {
+    example: 'what-it-gives',
+    gives: true,
+    about:
+      'Read from DI inside a real form: the `form` context, and what each element takes there from its own table. A text field draws plain, a value field its small trailing size, a section header the list label; a switch is drawn as it is anywhere.',
+  },
 };

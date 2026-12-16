@@ -41,6 +41,49 @@ const LOOK: readonly (readonly [attribute: string, flag: string | null])[] = [
 
 const LOOK_ATTRIBUTES = LOOK.map(([attribute]) => attribute);
 
+/**
+ * The knobs each element documents (its docblock's «KNOBS»), which the
+ * context sheet and a theme's sheet set on it: read off its computed style,
+ * so a reading says what a sheet set there and nothing else. Unset, a knob
+ * is empty, as each falls back to its token inside the element's sheet.
+ */
+const KNOBS: Readonly<Record<string, readonly string[]>> = {
+  'ui-button': [
+    '--ui-button-radius',
+    '--ui-button-font',
+    '--ui-button-font-weight',
+    '--ui-button-ink',
+    '--ui-button-padding-block',
+    '--ui-button-padding-inline',
+  ],
+  'ui-list-row': ['--ui-list-row-fill', '--ui-list-row-radius'],
+};
+
+/** A value as a reading prints it: a token by its name (`var(--control-
+ *  radius-capsule)` → `radius-capsule`), short, the rest elided. */
+const MAX_VALUE = 28;
+const shortened = (value: string): string => {
+  const named = value.replace(/var\(--(?:sys-|control-)?([\w-]+)\)/g, '$1');
+  return named.length > MAX_VALUE ? `${named.slice(0, MAX_VALUE - 1)}…` : named;
+};
+
+/** The knobs a sheet set on an element, as a reading prints them. */
+function knobsOf(host: Element): readonly string[] {
+  const names = Object.entries(KNOBS).find(([className]) =>
+    host.classList.contains(className),
+  )?.[1];
+  if (names === undefined) return [];
+  const style = getComputedStyle(host);
+  const knobs: string[] = [];
+  for (const name of names) {
+    const value = style.getPropertyValue(name).trim();
+    if (value === '') continue;
+    const short = name.replace(/^--ui-[a-z]+(?:-row)?-/, '');
+    knobs.push(`${short}: ${shortened(value)}`);
+  }
+  return knobs;
+}
+
 /** The look an element stamps, as a reading prints it. */
 function stampsOf(host: Element): readonly string[] {
   const stamps: string[] = [];
@@ -99,6 +142,10 @@ export class ScContextProbe {
   /** The look the element stamps, read off its attributes once drawn. */
   readonly stamps = signal<readonly string[]>([]);
 
+  /** The knobs a sheet set on it there (`radius: 0`), read off its
+   *  computed style once drawn. */
+  readonly knobs = signal<readonly string[]>([]);
+
   constructor() {
     const host = inject<ElementRef<Element>>(ElementRef).nativeElement;
     const destroyRef = inject(DestroyRef);
@@ -109,6 +156,8 @@ export class ScContextProbe {
       const read = (): void => {
         const now = stampsOf(host);
         if (!same(now, this.stamps())) this.stamps.set(now);
+        const knobs = knobsOf(host);
+        if (!same(knobs, this.knobs())) this.knobs.set(knobs);
       };
       read();
       // A look that changes later (an override, a theme) is read again.
@@ -118,6 +167,15 @@ export class ScContextProbe {
         attributes: true,
         attributeFilter: LOOK_ATTRIBUTES,
       });
+      // A theme switched on above it changes its knobs, and maybe nothing
+      // it stamps: the switch's own attribute is read for too.
+      const scope = host.closest('.sc-sample-theme');
+      if (scope !== null) {
+        observer.observe(scope, {
+          attributes: true,
+          attributeFilter: ['data-sample-theme'],
+        });
+      }
       destroyRef.onDestroy(() => observer.disconnect());
     });
   }

@@ -76,6 +76,7 @@ import {
   UiMedal,
   UiMetric,
   UiNotice,
+  UiPassBadge,
   UiPassCard,
   UiProgressDisc,
   UiQuickAction,
@@ -93,7 +94,6 @@ import { LocalDate, Weekday } from '@core/primitives';
 import { PhoneSystem, RichTextSystem } from '@core/systems';
 import { UiTextEditor } from '@creativo/ui/controls/text-editor';
 import { TEXT_EDITOR_SAMPLES } from '@showcase/examples/controls/text-editor/text-editor.fixture';
-import { UiBackdropDirective } from '@creativo/ui/environment';
 
 const bulgaria = PhoneSystem.parseCountry('BG');
 
@@ -213,7 +213,6 @@ export function slugOf(path: string): string {
 @Component({
   selector: 'sc-thumb',
   imports: [
-    UiBackdropDirective,
     UiAmountField,
     UiAsyncImage,
     UiAvatar,
@@ -256,6 +255,7 @@ export function slugOf(path: string): string {
     UiPageControl,
     UiTab,
     UiTabBar,
+    UiPassBadge,
     UiPassCard,
     UiPersonTile,
     UiPhoneField,

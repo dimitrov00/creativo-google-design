@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UiTextField } from './text-field';
@@ -69,5 +71,47 @@ describe('UiTextField on a textarea', () => {
 
   it('ignores rows that are no positive whole number', () => {
     expect(rowsOf('Reason')).toBe('');
+  });
+});
+
+/*
+ * THE PLAIN FIELD HAS NO FRAME, AT REST OR UNDER THE POINTER: a list row's
+ * and a form's field (text-field.context.ts) is the words alone, so the
+ * hover cue that darkens a bordered field's frame steps aside for it.
+ */
+describe('text-field.css · the plain field', () => {
+  const css = readFileSync(resolve(__dirname, 'text-field.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\(\s/g, '(')
+    .replace(/\s\)/g, ')');
+
+  it('draws no frame, fill or inset of its own', () => {
+    const start = css.indexOf(
+      ".ui-text-field[data-text-field-style='plain'] {",
+    );
+    const body = css.slice(
+      css.indexOf('{', start) + 1,
+      css.indexOf('}', start),
+    );
+    expect(body).toContain('border-color: transparent;');
+    expect(body).toContain('background: transparent;');
+    expect(body).toContain('padding-inline: 0;');
+  });
+
+  it('takes no hover frame: the hover cue excludes it', () => {
+    const hover =
+      /\.ui-text-field:hover[^{]*\{ border-color: var\(--sys-color-foreground\);/.exec(
+        css,
+      )?.[0];
+    expect(hover).toBeDefined();
+    expect(hover).toContain("[data-text-field-style='plain']");
+    const field = document.createElement('textarea');
+    field.className = 'ui-text-field';
+    field.dataset['textFieldStyle'] = 'plain';
+    const selector = (hover ?? '').replace(':hover', '').replace(/ \{.*$/, '');
+    expect(field.matches(selector)).toBe(false);
+    field.dataset['textFieldStyle'] = 'roundedBorder';
+    expect(field.matches(selector)).toBe(true);
   });
 });

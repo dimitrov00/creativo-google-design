@@ -175,6 +175,9 @@
       "@creativo/features/shared/shell/tabs": [
         "./libs/features/shared/shell/src/tabs.ts"
       ],
+      "@creativo/features/shared/shell/ui-words": [
+        "./libs/features/shared/shell/src/ui-words.ts"
+      ],
       "@creativo/features/shared/visits": [
         "./libs/features/shared/visits/src/index.ts"
       ],

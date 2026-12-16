@@ -30,13 +30,19 @@ declare module '@creativo/ui/environment' {
 }
 
 /**
- * A heading opens with the trio wherever it stands: the place never asks
- * for a voice of its own. A sheet's body says `standard` through the
- * environment, and `[uiHeaderProminence]` says either on any container;
- * no container draws a heading among its rows (a list group lays out
- * rows only).
+ * A heading opens with the trio wherever it stands, except in a form: the
+ * other places never ask for a voice of their own. A sheet's body says
+ * `standard` through the environment, and `[uiHeaderProminence]` says
+ * either on any container; no container draws a heading among its rows (a
+ * list group lays out rows only).
  */
 const TRIO: SectionHeaderLook = { headerProminence: null };
+
+/**
+ * ≙ a `Section` header in a grouped `Form`: the list label over its rows,
+ * the one place whose headings are a list's by construction.
+ */
+const LIST_LABEL: SectionHeaderLook = { headerProminence: 'standard' };
 
 /** The section header's look in each context. */
 export const SECTION_HEADER_LOOKS = {
@@ -48,7 +54,7 @@ export const SECTION_HEADER_LOOKS = {
   card: TRIO,
   list: TRIO,
   listRow: TRIO,
-  form: TRIO,
+  form: LIST_LABEL,
   notice: TRIO,
   menu: TRIO,
   alert: TRIO,

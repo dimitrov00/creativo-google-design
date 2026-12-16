@@ -87,6 +87,15 @@ export interface ContextsDocs {
   readonly example: string;
   /** What the strip and the table show, and what to notice in them. */
   readonly about: string;
+  /**
+   * For a container (§ 7.2, «Containers get the inverse table»): the
+   * section is «What it gives its content», and the strip draws it with the
+   * showcase's `sc-gives-table`, which reads what the container gives from
+   * DI and each element's look there from the element's own table. A
+   * container has no context table of its own, so nothing is printed
+   * beside it.
+   */
+  readonly gives?: true;
 }
 
 /** One rule of use: the rule as a sentence, then the reason for it. */

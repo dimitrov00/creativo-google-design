@@ -158,4 +158,19 @@
       <p scCaption scTone="media">uiToolbarBackground=hidden</p>
     </ui-stack>
   </sc-demo>
+
+  <sc-section scTitle="What it gives its content">
+    <ng-container scAbout>
+      Read from DI inside a real toolbar: the top bar at its top, the bottom bar
+      with <code>uiPlacement="bottom"</code>, and under each what every element
+      takes there from its own table. Nothing set around it is reset: a size or
+      a style set on a screen still reaches its bar.
+    </ng-container>
+    <sc-gives-table scLabel="A top toolbar gives">
+      <ui-toolbar><span scGivesProbe></span></ui-toolbar>
+    </sc-gives-table>
+    <sc-gives-table scLabel="A bottom toolbar gives">
+      <ui-toolbar uiPlacement="bottom"><span scGivesProbe></span></ui-toolbar>
+    </sc-gives-table>
+  </sc-section>
 </sc-page>

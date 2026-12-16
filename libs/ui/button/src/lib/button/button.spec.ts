@@ -483,3 +483,53 @@ describe('button.css · bordered', () => {
     ]);
   });
 });
+
+/*
+ * THE GLYPH TIER, said through the knob `ui-icon` documents: the button
+ * sets `--ui-icon-size` on itself (the medium step, the large one at its
+ * large size) and names no glyph from outside; the unscaled glyph reads
+ * the knob, an explicit step on it still wins.
+ */
+describe('button.css and icon.css · the glyph tier', () => {
+  function folded(file: string): string {
+    return readFileSync(resolve(__dirname, file), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ');
+  }
+  const button = folded('button.css');
+  const icon = folded('../../../../icons/src/lib/icon/icon.css');
+
+  /** Every rule with exactly this selector, their bodies joined. */
+  function rule(css: string, selector: string): string {
+    const bodies: string[] = [];
+    for (
+      let start = css.indexOf(` ${selector} {`);
+      start >= 0;
+      start = css.indexOf(` ${selector} {`, start + 1)
+    ) {
+      bodies.push(
+        css.slice(css.indexOf('{', start) + 1, css.indexOf('}', start)),
+      );
+    }
+    if (bodies.length === 0) throw new Error(`no rule «${selector}»`);
+    return bodies.join(' ');
+  }
+
+  it('sets the step on the button, never on a glyph inside it', () => {
+    expect(rule(button, '.ui-button')).toContain(
+      '--ui-icon-size: var(--ui-icon-medium);',
+    );
+    expect(rule(button, ".ui-button[data-control-size='large']")).toContain(
+      '--ui-icon-size: var(--ui-icon-large);',
+    );
+    // The glyph's size is said nowhere else: no rule under a button sizes
+    // a glyph inside it.
+    expect(button).not.toMatch(/\.ui-icon \{[^}]*font-size/);
+  });
+
+  it('is read by the unscaled glyph, the surrounding font without it', () => {
+    expect(rule(icon, '.ui-icon')).toContain(
+      'font-size: var(--ui-icon-size, 1em);',
+    );
+  });
+});

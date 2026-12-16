@@ -9,3 +9,8 @@
   padding: 0;
   list-style: none;
 }
+
+/* The list group's figure: a row's width, the group's own grey. */
+.date-tile__group {
+  inline-size: calc(var(--sys-space-unit) * 60);
+}

@@ -1,14 +1,9 @@
 {
   "// about": "The stylesheet rules that still style a design-system element from outside it, waived until each is retired (docs/styling-conventions.md «Theming by context»). designSystem: selectors of a libs/ui sheet that name another element or pick what stands around their own (creativo/ds-sheet-scope). features: selectors of a libs/features or apps/web sheet that name a design-system element (creativo/feature-sheet-scope). This list only shrinks: stylelint fails on a listed selector its sheet no longer has, and tools/lint-rules/stylesheet-ratchet.mjs --check fails on a listed sheet that is gone and on any entry the base branch's list did not have. Never add an entry: say it with the element's inputs, its place, or a custom property it documents.",
   "designSystem": {
-    "libs/ui/button/src/lib/badge/badge.css": [
-      ".ui-card[data-tone='muted'] .ui-badge[data-tone='neutral']:not([data-on-media])"
-    ],
     "libs/ui/button/src/lib/button/button.css": [
       ".ui-button[data-button-style='bordered']:not([data-tint]):not([data-icon-only]):not([data-role='destructive']) .ui-icon",
-      ".ui-button[data-ui-context='sectionHeader'][data-button-style='plain']:has(> .ui-icon:last-child)",
-      ".ui-button .ui-icon",
-      ".ui-button[data-control-size='large'] .ui-icon"
+      ".ui-button[data-ui-context='sectionHeader'][data-button-style='plain']:has(> .ui-icon:last-child)"
     ],
     "libs/ui/charts/src/lib/charts.css": [
       ".ui-heatmap__cell[data-cell]",
@@ -34,8 +29,6 @@
       ".ui-avatar .ui-avatar__fallback .ui-icon"
     ],
     "libs/ui/controls/src/lib/chip/chip.css": [
-      ".ui-chip:has(> .ui-avatar:first-child)",
-      ".ui-chip:has(> .ui-avatar-group:first-child)",
       ".ui-chip[data-tint='accent'][data-selected] > .ui-icon:first-child"
     ],
     "libs/ui/controls/src/lib/choice-menu/choice-menu.css": [
@@ -104,9 +97,6 @@
     ],
     "libs/ui/patterns/src/lib/coupon-card/coupon-card.css": [
       ".ui-coupon-card > .ui-occasion-band"
-    ],
-    "libs/ui/patterns/src/lib/date-tile/date-tile.css": [
-      ".ui-card[data-tone='muted'] .ui-date-tile[data-tone='past']"
     ],
     "libs/ui/patterns/src/lib/gauge/gauge.css": [
       ".ui-gauge__current > .ui-icon"
@@ -313,9 +303,6 @@
       ".analytics-card__picks .ui-chip:not([data-selected])",
       ".analytics-card__picks .ui-chip:not([data-selected]) .ui-chart-swatch"
     ],
-    "libs/features/staff/analytics/src/lib/staff-analytics-page/staff-analytics.page.css": [
-      ".staff-analytics__scope-trigger .ui-avatar"
-    ],
     "libs/features/staff/client-card/src/lib/birthday-card/birthday-card.css": [
       ".ui-coupon-card"
     ],
@@ -344,7 +331,6 @@
     ],
     "libs/features/staff/dashboard/src/lib/staff-dashboard/staff-dashboard.chrome.css": [
       ".staff-analytics-open[data-icon-only]",
-      ".staff-filter__trigger .ui-avatar",
       ".staff-dashboard ui-toast",
       "ui-toast"
     ],
@@ -387,7 +373,6 @@
       ".staff-visit__extend > .ui-list-row:disabled",
       ".staff-visit__extend > .ui-list-row:disabled .staff-visit__disclosure",
       ".staff-visit__map > .ui-map",
-      ".staff-visit__leg-barber .ui-avatar",
       ".staff-visit__swipe-content .ui-list-row__label"
     ],
     "libs/features/staff/dashboard/src/lib/visit-editor/staff-visit-editor.sections.css": [
@@ -402,7 +387,6 @@
       ".staff-visit__leg-body > ui-choice-menu",
       ".staff-visit__leg-chips > .ui-button",
       ".staff-visit__leg-chips > .ui-button::before",
-      ".staff-visit__leg-face-chip .ui-avatar",
       ".staff-visit__photo-hero > .ui-async-image"
     ]
   }

@@ -257,11 +257,7 @@
             [attr.aria-label]="facesName(how)"
           >
             @for (face of facesShown(how); track face.name) {
-            <ui-avatar
-              uiControlSize="small"
-              [uiSrc]="face.src"
-              [uiName]="face.name"
-            />
+            <ui-avatar [uiSrc]="face.src" [uiName]="face.name" />
             }
           </ui-avatar-group>
           }

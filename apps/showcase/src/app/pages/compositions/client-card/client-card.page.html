@@ -69,7 +69,7 @@
         [uiSrc]="person.src"
         [uiName]="person.name"
       />
-      <span uiHeadlinePlate uiBadge uiBackdrop="media" uiIcon="loyalty.tier"
+      <span uiHeadlinePlate uiBadge uiIcon="loyalty.tier"
         >{{ person.tier }}</span
       >
     </ui-sheet-headline>
@@ -305,13 +305,7 @@
                 data-testid="composition-pass"
               >
                 <ui-logo uiPassMark />
-                <span
-                  uiPassBadge
-                  uiBadge
-                  uiBackdrop="media"
-                  uiIcon="loyalty.tier"
-                  >Злато</span
-                >
+                <span uiPassBadge uiBadge uiIcon="loyalty.tier">Злато</span>
               </ui-pass-card>
               <ng-container
                 *ngTemplateOutlet="

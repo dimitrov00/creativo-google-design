@@ -7,13 +7,19 @@ import {
   UiMultilineTextAlignmentDirective,
   UiTextDirective,
 } from '@creativo/ui/modifiers';
-import { UiListGroup, UiListRow, UiPageActionBar } from '@creativo/ui/patterns';
+import {
+  UiListGroup,
+  UiListRow,
+  UiPageActionBar,
+  UiSheetActionBar,
+} from '@creativo/ui/patterns';
 import { ScCaption } from '@showcase/shared/caption';
 import { ScDemo } from '@showcase/shared/demo';
 import { ScDoDont } from '@showcase/shared/do-dont';
 import { ScPage } from '@showcase/shared/page';
 import { ScPractice } from '@showcase/shared/practice';
 import { ScSection } from '@showcase/shared/section';
+import { ScGivesProbe, ScGivesTable } from '@showcase/shared/gives-table';
 
 /** A service with its length: a row of the page long enough to scroll. */
 interface ServiceRow {
@@ -25,6 +31,8 @@ interface ServiceRow {
   selector: 'cr-page-action-bar-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScGivesProbe,
+    ScGivesTable,
     ScCaption,
     ScDemo,
     ScDoDont,
@@ -38,6 +46,7 @@ interface ServiceRow {
     UiListRow,
     UiMultilineTextAlignmentDirective,
     UiPageActionBar,
+    UiSheetActionBar,
     UiSearchField,
     UiSpacer,
     UiStack,

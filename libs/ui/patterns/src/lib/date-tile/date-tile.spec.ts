@@ -8,6 +8,9 @@ import {
   type UiDateTileControlSize,
   type UiDateTileTone,
 } from './date-tile';
+import { UiCard } from '../card/card';
+import { UiListGroup } from '../list-group/list-group';
+import { UiListRow } from '../list-row/list-row';
 
 const css = readFileSync(resolve(__dirname, 'date-tile.css'), 'utf8');
 
@@ -154,13 +157,16 @@ describe('UiDateTile', () => {
       ).toContain('color: var(--sys-color-foreground)');
     });
 
-    it('keeps a past stamp’s square on a muted card as an opaque chip, never the hollow ring', () => {
-      // The fill over the card's grey is 1.08:1 in light, so the stamp
-      // stands off the card on the surface — and it is a stamp that
-      // HAPPENED: the ring is the «did not happen» form, `hollow`'s alone.
+    it('keeps a past stamp’s square on the secondary surface as an opaque chip, never the hollow ring', () => {
+      // The fill over a muted card's or a list group's grey is 1.08:1 in
+      // light, so the stamp stands off the grey on the surface — and it is
+      // a stamp that HAPPENED: the ring is the «did not happen» form,
+      // `hollow`'s alone. Keyed on the tile's own stamp of what is behind
+      // it, never on the card around it.
       const onMuted = rule(
-        ".ui-card[data-tone='muted'] .ui-date-tile[data-tone='past']",
+        ".ui-date-tile[data-backdrop='surfaceSecondary'][data-tone='past']",
       );
+      expect(css).not.toContain('.ui-card');
       expect(onMuted).toContain('background: var(--sys-color-surface)');
       expect(onMuted).not.toContain('box-shadow');
       const ringed = [...css.matchAll(/([^{}]+)\{[^}]*box-shadow[^}]*\}/g)].map(
@@ -169,5 +175,40 @@ describe('UiDateTile', () => {
       );
       expect(ringed).toEqual([".ui-date-tile[data-tone='hollow']"]);
     });
+  });
+});
+
+/*
+ * WHAT IS BEHIND IT, read where it stands: a muted card and a list group's
+ * rows give the secondary surface, a plain card the surface; the tile
+ * stamps it (`data-backdrop`), and its chip rule keys on that.
+ */
+@Component({
+  imports: [UiDateTile, UiCard, UiListGroup, UiListRow],
+  template: `
+    <ui-card uiTone="muted">
+      <ui-date-tile class="muted" uiDay="4" uiCaption="пт" />
+    </ui-card>
+    <ul uiListGroup>
+      <ui-list-row>
+        <ui-date-tile uiLeading class="grouped" uiDay="4" uiCaption="пт" />
+        Подстригване
+      </ui-list-row>
+    </ul>
+    <ui-card><ui-date-tile class="plain" uiDay="4" uiCaption="пт" /></ui-card>
+  `,
+})
+class Grounds {}
+
+describe('UiDateTile · what is behind it', () => {
+  it('stamps the secondary surface on a muted card and in a list group, the surface on a card', () => {
+    const fixture = TestBed.createComponent(Grounds);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const at = (name: string) =>
+      host.querySelector<HTMLElement>(`.${name}`)?.dataset['backdrop'];
+    expect(at('muted')).toBe('surfaceSecondary');
+    expect(at('grouped')).toBe('surfaceSecondary');
+    expect(at('plain')).toBe('surface');
   });
 });

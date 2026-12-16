@@ -3,6 +3,7 @@ import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { CATALOG_ENTRIES } from '@showcase/catalog/catalog';
+import { SC_ELEMENT_CONTEXTS } from '@showcase/catalog/context-looks';
 import {
   ELEMENT_PAGE_INDEX,
   ELEMENT_PAGE_SLUGS,
@@ -86,13 +87,29 @@ describe('pages written from docs files', () => {
         (docs.contexts === undefined ? 0 : 1);
       expect(mounted).toHaveLength(drawn);
       // «In context»: its section, and the table the generator read from
-      // the element's context file, one row per context.
-      const inContext = host.querySelector('[id="in-context"]');
+      // the element's context file, one row per context. A container's is
+      // «What it gives its content»: the table its strip reads at run time,
+      // a row per element that takes a look from where it stands.
+      const gives = docs.contexts?.gives === true;
+      const inContext = host.querySelector(
+        `[id="${gives ? 'what-it-gives-its-content' : 'in-context'}"]`,
+      );
       expect(inContext !== null).toBe(docs.contexts !== undefined);
-      if (docs.contexts !== undefined) {
+      if (docs.contexts !== undefined && !gives) {
         expect(inContext?.querySelectorAll('tbody tr').length).toBe(
           content.contexts?.rows.length,
         );
+      }
+      if (gives) {
+        const tables = inContext?.querySelectorAll('sc-gives-table') ?? [];
+        expect(tables.length).toBeGreaterThan(0);
+        for (const table of tables) {
+          expect(table.textContent).toContain('Context');
+          expect(
+            table.querySelectorAll('tbody tr').length,
+            'what it says, then every element',
+          ).toBe(4 + SC_ELEMENT_CONTEXTS.length);
+        }
       }
       for (const example of mounted) {
         expect(

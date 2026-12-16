@@ -62,10 +62,11 @@
           uiTrailing
           type="button"
           uiButton
+          uiRole="close"
           uiControlSize="regular"
           (click)="sheetBehavior.requestDismiss()"
         >
-          <ui-label uiIcon="sheet.close">{{ closeLabel() }}</ui-label>
+          <ui-label>{{ closeLabel() }}</ui-label>
         </button>
         }
       </ui-sheet-header>

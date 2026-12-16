@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { UiBadge, UiButton } from '@creativo/ui/button';
 import { UiLogo } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
-import { UiPassCard } from '@creativo/ui/patterns';
+import { UiPassBadge, UiPassCard } from '@creativo/ui/patterns';
 import { ScDemo } from '@showcase/shared/demo';
 import {
   ScAnatomy,
@@ -13,7 +13,6 @@ import { ScCaption } from '@showcase/shared/caption';
 import { ScPage } from '@showcase/shared/page';
 import { ScPractice } from '@showcase/shared/practice';
 import { ScSection } from '@showcase/shared/section';
-import { UiBackdropDirective } from '@creativo/ui/environment';
 
 /** One pass of the states demo: what the card prints, and how it is named. */
 interface PassSample {
@@ -34,7 +33,7 @@ interface PassSample {
   selector: 'cr-pass-card-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    UiBackdropDirective,
+    UiPassBadge,
     ScCaption,
     ScAnatomy,
     ScDemo,

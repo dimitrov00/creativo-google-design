@@ -9,16 +9,24 @@ import {
   contentChild,
   inject,
   input,
+  viewChild,
 } from '@angular/core';
 import {
   injectUiEnvironment,
   injectUiLooks,
+  injectUiWords,
+  provideUiEnvironment,
+  uiEnvironment,
   uiLookAt,
   type UiButtonStyle,
   type UiButtonTint,
   type UiControlSize,
 } from '@creativo/ui/environment';
-import { UiLabel } from '@creativo/ui/icons';
+import {
+  UI_LABEL_STANDARD_ICON,
+  UiLabel,
+  type UiIconName,
+} from '@creativo/ui/icons';
 import { UiPaddingDirective } from '@creativo/ui/modifiers';
 import { UiBadge } from '../badge/badge';
 import { UiProgressView } from '../progress-view/progress-view';
@@ -36,6 +44,14 @@ import { BUTTON_LOOKS, resolveButtonLook } from './button.context';
  *   and say what they are to assistive technology and to the platform's
  *   ordering (an alert leads with `cancel`).
  *
+ * `close` and `confirm` also bring their STANDARD LABEL (≙ iOS 26's
+ * `Button(role:action:)`, «a button that displays a default label»): the ✕
+ * or the ✓, and the name the app's words give it (`provideUiWords`:
+ * «Затвори», «Готово»). Written with no content at all, the button draws
+ * that label, which shows its glyph alone in a bar, as any label does; a
+ * `ui-label` the caller writes with words and no glyph takes the role's
+ * glyph. Words written alone stay words.
+ *
  * There is deliberately no `warning` tier. HIG does not tint primary buttons
  * by severity — a filled prominent button is the tint colour, and even a
  * genuinely destructive confirmation is red TEXT inside an alert, not an
@@ -43,6 +59,14 @@ import { BUTTON_LOOKS, resolveButtonLook } from './button.context';
  * LABEL ("Replace"), which is the rule about never relying on colour alone.
  */
 export type UiButtonRole = 'destructive' | 'confirm' | 'cancel' | 'close';
+
+/** The standard glyph of each role: `close` and `confirm` have one. */
+const ROLE_ICONS = {
+  destructive: null,
+  confirm: 'role.confirm',
+  cancel: null,
+  close: 'role.close',
+} as const satisfies Record<UiButtonRole, UiIconName | null>;
 /**
  * ≙ SwiftUI `.buttonBorderShape(_:)`.
  *
@@ -103,7 +127,7 @@ export type UiButtonBorderShape = 'roundedRectangle' | 'capsule';
  * @uiAliases button, cta, link button, icon button, submit, action
  * @uiNotThis A pill that stays on or off is `uiChip`; an on/off setting is
  *   `uiSwitch`.
- * @uiSlot default The label: a short verb phrase, with a `ui-icon` before or after it when a glyph helps, or a `ui-label` whose glyph shows alone where the button stands in a bar.
+ * @uiSlot default The label: a short verb phrase, with a `ui-icon` before or after it when a glyph helps, or a `ui-label` whose glyph shows alone where the button stands in a bar. Left empty on a `close` or `confirm` button, the role's standard label: its glyph, and the app's word for it as the name.
  * @uiState data-icon-only Its label shows the glyph alone: the square glyph box at the size tier.
  * @uiCssVar --ui-button-radius The corner radius, in place of the shape's own (the capsule's, or the large rounded rectangle's). A context block sets it; an alert's answers are square cells.
  * @uiCssVar --ui-button-font The label's type, in place of the size's own (callout; subheadline when small).
@@ -127,7 +151,11 @@ export type UiButtonBorderShape = 'roundedRectangle' | 'capsule';
   // corner count (`uiCorner`), the part `uiTab` draws too — never a
   // feature's hand-placed copy. Hidden from assistive tech like the dot: the count
   // belongs in the button's accessible name.
-  template: `<ng-content />
+  template: `<ng-content>
+      @if (standardName(); as name) {
+        <ui-label>{{ name }}</ui-label>
+      }
+    </ng-content>
     @if (uiBadgeCount(); as count) {
       <span uiBadge uiCorner aria-hidden="true">{{ count }}</span>
     }
@@ -136,7 +164,19 @@ export type UiButtonBorderShape = 'roundedRectangle' | 'capsule';
         <ui-progress-view [uiControlSize]="ringSize()" />
       </span>
     }`,
-  imports: [UiBadge, UiProgressView],
+  imports: [UiBadge, UiLabel, UiProgressView],
+  // A label inside with no glyph of its own takes the role's (`close` ✕,
+  // `confirm` ✓): the caller writes the words, the role brings the glyph.
+  // And what it holds takes its size, as SwiftUI's `.controlSize` reaches
+  // a button's label: a face in it is the button's size, unless it says
+  // its own.
+  providers: [
+    {
+      provide: UI_LABEL_STANDARD_ICON,
+      useFactory: () => inject(UiButton).roleIcon,
+    },
+    provideUiEnvironment(UiButton),
+  ],
   styleUrl: './button.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   // Unscoped: bare `.ui-*`/`[data-*]` selectors never match a component's
@@ -145,7 +185,7 @@ export type UiButtonBorderShape = 'roundedRectangle' | 'capsule';
   encapsulation: ViewEncapsulation.None,
   host: {
     class: 'ui-button',
-    '[attr.data-ui-context]': 'environment().context',
+    '[attr.data-ui-context]': 'place().context',
     '[attr.data-button-style]': 'look().buttonStyle',
     '[attr.data-role]': 'uiRole() ?? null',
     '[attr.data-tint]': "look().tint === 'neutral' ? 'neutral' : null",
@@ -213,17 +253,44 @@ export class UiButton {
   readonly uiBadgeCount = input<number | null>(null);
 
   /** Where the button stands: the nearest container's environment. */
-  protected readonly environment = injectUiEnvironment();
+  protected readonly place = injectUiEnvironment();
+
+  /** What it gives what it holds: its own size (≙ `.controlSize`, which
+   *  reaches a SwiftUI button's label), so a face in it is the button's
+   *  size unless the face says its own. */
+  readonly environment = uiEnvironment(() => ({
+    controlSize: this.look().controlSize,
+  }));
   private readonly looks = injectUiLooks();
+
+  private readonly words = injectUiWords();
 
   /** The button's label, when it says what it does with a `ui-label`. */
   private readonly label = contentChild(UiLabel);
+  /** The role's standard label, drawn when the caller wrote nothing. */
+  private readonly standardLabel = viewChild(UiLabel);
 
   /** Its label shows the glyph alone (≙ `.labelStyle(.iconOnly)`): the
    *  square glyph box at the size tier, the circle as a capsule. */
   protected readonly iconOnly = computed(
-    () => this.label()?.labelStyle() === 'iconOnly',
+    () => (this.label() ?? this.standardLabel())?.labelStyle() === 'iconOnly',
   );
+
+  /** The glyph its role gives a label that names none: the ✕ of `close`,
+   *  the ✓ of `confirm`; null for the other roles. */
+  readonly roleIcon = computed<UiIconName | null>(() => {
+    const role = this.uiRole();
+    return role === undefined ? null : ROLE_ICONS[role];
+  });
+
+  /** The name of the role's standard label, in the app's words; null for a
+   *  role with none. */
+  protected readonly standardName = computed<string | null>(() => {
+    const role = this.uiRole();
+    if (role === 'close') return this.words().close;
+    if (role === 'confirm') return this.words().confirm;
+    return null;
+  });
 
   /** The action its place is for: marked `uiPrimaryAction`, or `confirm`. */
   protected readonly primaryAction = computed(
@@ -232,7 +299,7 @@ export class UiButton {
 
   /** The look the button draws (docs/designs/contextual-styling.md § 3.4). */
   protected readonly look = computed(() => {
-    const environment = this.environment();
+    const environment = this.place();
     return resolveButtonLook(
       {
         buttonStyle: this.uiButtonStyle(),

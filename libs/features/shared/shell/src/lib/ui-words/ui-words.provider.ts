@@ -1,0 +1,16 @@
+import { computed } from '@angular/core';
+import { translateSignal } from '@jsverse/transloco';
+import { provideUiWords } from '@creativo/ui/environment';
+
+/**
+ * The words a button's role says when the caller writes none (`uiRole="close"`,
+ * `uiRole="confirm"`), in the app's language: the design system cannot read the
+ * app's translations, so the app's root hands them over here.
+ */
+export function provideShellUiWords() {
+  return provideUiWords(() => {
+    const close = translateSignal('shell.ui.close');
+    const confirm = translateSignal('shell.ui.confirm');
+    return computed(() => ({ close: close(), confirm: confirm() }));
+  });
+}

@@ -12,11 +12,14 @@ import { ScCaption } from '@showcase/shared/caption';
 import { ScPage } from '@showcase/shared/page';
 import { ScPractice } from '@showcase/shared/practice';
 import { ScSection } from '@showcase/shared/section';
+import { ScGivesProbe, ScGivesTable } from '@showcase/shared/gives-table';
 
 @Component({
   selector: 'cr-toolbar-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScGivesProbe,
+    ScGivesTable,
     ScCaption,
     ScAnatomy,
     ScDemo,

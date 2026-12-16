@@ -226,4 +226,15 @@
       </ui-notice>
     </ui-stack>
   </sc-demo>
+
+  <sc-section scTitle="What it gives its content">
+    <ng-container scAbout>
+      Read from DI inside a real notice: the notice's context, and what every
+      element takes there from its own table. Its action is a small chip, so a
+      notice keeps its one line.
+    </ng-container>
+    <sc-gives-table scLabel="A notice gives">
+      <ui-notice><span scGivesProbe></span></ui-notice>
+    </sc-gives-table>
+  </sc-section>
 </sc-page>

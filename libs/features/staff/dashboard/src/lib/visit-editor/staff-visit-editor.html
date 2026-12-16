@@ -2683,12 +2683,12 @@
     <button
       type="button"
       uiButton
-      uiPrimaryAction
+      uiRole="confirm"
       [disabled]="!newClientReady()"
       data-testid="staff-visit-new-client-save"
       (click)="saveNewClient()"
     >
-      <ui-label uiIcon="checklist.done" uiLabelStyle="iconOnly"
+      <ui-label uiLabelStyle="iconOnly"
         >{{ t('staff.visit.addPerson') }}</ui-label
       >
     </button>
@@ -2852,11 +2852,7 @@
           (mousedown)="$event.preventDefault()"
           (click)="serveFor(person.id)"
         >
-          <ui-avatar
-            uiControlSize="small"
-            [uiSrc]="person.avatarSrc"
-            [uiName]="person.label"
-          />
+          <ui-avatar [uiSrc]="person.avatarSrc" [uiName]="person.label" />
           <span class="staff-visit__person-chip-label">{{ person.label }}</span>
         </button>
         }
@@ -2886,14 +2882,12 @@
     <button
       type="button"
       uiButton
-      uiPrimaryAction
+      uiRole="confirm"
       [title]="apply.label"
       data-testid="staff-visit-service-apply"
       (click)="applyServices()"
     >
-      <ui-label uiIcon="checklist.done" uiLabelStyle="iconOnly"
-        >{{ apply.label }}</ui-label
-      >
+      <ui-label uiLabelStyle="iconOnly">{{ apply.label }}</ui-label>
     </button>
     } @else {
     <ng-container *ngTemplateOutlet="pageDone" />

@@ -37,13 +37,15 @@
     color: var(--sys-color-foreground);
   }
 
-  /* …and on a MUTED CARD it keeps its square as a CHIP, never a ring
+  /* …and on the SECONDARY SURFACE (a muted card's grey, a list group's
+     rows: `data-backdrop`, what the environment says is behind it) it
+     keeps its square as a CHIP, never a ring
      (2026-09-28): the fill over the card's own grey is 1.08:1 in light,
      and the hairline once drawn there was the hollow tile's «did not
      happen» ring on a visit that did — a fill says it happened, a ring
      says it did not. The opaque surface stands off the card instead, the
      rim numeral's chip recipe (medal.css). The ring is `hollow`'s alone. */
-  .ui-card[data-tone='muted'] .ui-date-tile[data-tone='past'] {
+  .ui-date-tile[data-backdrop='surfaceSecondary'][data-tone='past'] {
     background: var(--sys-color-surface);
   }
 

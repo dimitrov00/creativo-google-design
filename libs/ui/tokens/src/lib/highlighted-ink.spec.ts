@@ -1417,11 +1417,15 @@ function solidOf(tone: CapsuleTone): SolidFace {
 }
 
 /**
- * The neutral capsule's other face: on a muted card its fill is the
- * translucent control fill, laid over the card's own.
+ * The neutral capsule's other face: on the secondary surface (a muted card,
+ * a list group's row, which give it `surfaceSecondary`) its fill is the
+ * translucent control fill, laid over the card's own. The badge stamps the
+ * backdrop it reads (`data-backdrop`); over media it is `media`, so the
+ * capsule keeps its white face.
  */
 const MUTED_CARD = ".ui-card[data-tone='muted']";
-const NEUTRAL_ON_MUTED = `${MUTED_CARD} .ui-badge[data-tone='neutral']:not([data-on-media])`;
+const NEUTRAL_ON_MUTED =
+  ".ui-badge[data-backdrop='surfaceSecondary'][data-tone='neutral']";
 
 const BLACK: Srgb = [0, 0, 0];
 const WHITE: Srgb = [255, 255, 255];

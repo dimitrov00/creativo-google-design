@@ -15,6 +15,8 @@ import {
 import { ScPage } from '@showcase/shared/page';
 import { ScPractice } from '@showcase/shared/practice';
 import { ScSection } from '@showcase/shared/section';
+import { SEARCH_FIELD_LOOKS } from '@creativo/ui/controls';
+import { ScContextTable } from '@showcase/shared/context-table';
 
 /** A keyed token, as the schedule search words one. */
 function token(
@@ -37,6 +39,7 @@ function token(
   selector: 'cr-search-field-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScContextTable,
     ScAnatomy,
     ScDemo,
     ScPage,
@@ -52,6 +55,9 @@ function token(
   styleUrl: './search-field.page.css',
 })
 export class SearchFieldPage {
+  /** Its context table, as the element resolves with it. */
+  protected readonly contextLooks = SEARCH_FIELD_LOOKS;
+
   /** The element's pieces, found on the live element by selector. */
   protected readonly anatomyParts: readonly ScAnatomyPart[] = [
     {

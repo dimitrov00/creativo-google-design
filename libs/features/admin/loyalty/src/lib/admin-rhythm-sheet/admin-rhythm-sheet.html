@@ -400,22 +400,19 @@
       <button
         type="button"
         uiButton
-        uiPrimaryAction
+        uiRole="confirm"
+        uiLabelStyle="iconOnly"
         [title]="t('admin.rhythm.sheet.done')"
         data-testid="admin-rhythm-sheet-done"
         (click)="requestClose()"
-      >
-        <ui-label uiIcon="checklist.done" uiLabelStyle="iconOnly"
-          >{{ t('admin.rhythm.sheet.done') }}</ui-label
-        >
-      </button>
+      ></button>
     </ui-sheet-action-bar>
     } @else if (sheet !== RhythmSheet.Day) {
     <ui-sheet-action-bar sheet-overlay [uiVisible]="true">
       <button
         type="button"
         uiButton
-        uiPrimaryAction
+        uiRole="confirm"
         data-testid="admin-rhythm-sheet-done"
         (click)="requestClose()"
       >

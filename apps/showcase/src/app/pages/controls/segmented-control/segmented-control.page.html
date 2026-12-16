@@ -145,4 +145,18 @@
       />
     </ui-stack>
   </sc-demo>
+
+  <sc-section scTitle="In context">
+    <ng-container scAbout>
+      With no size written, a segmented control takes the size of the place it
+      stands in. Where it is not drawn, the table says what to write instead.
+      The table is the control’s own
+      (<code>segmented-control.context.ts</code>); the Contexts page draws it in
+      every place.
+    </ng-container>
+    <sc-context-table
+      [scLooks]="contextLooks"
+      scLabel="Segmented control in context"
+    />
+  </sc-section>
 </sc-page>

@@ -48,6 +48,12 @@ export const DOCS: ElementPageDocs = {
         'Where it ships: floating over the page’s last rows, which blur and dim beneath the glass. The track’s film is the press rung of the ink (9% in light, 16% in dark), so the white thumb stands out from the track over any content.',
     },
   ],
+  contexts: {
+    example: 'what-it-gives',
+    gives: true,
+    about:
+      'Read from DI inside a real tab bar: the `tabBar` context on the bar’s material, every style set around it reset, as a menu and an alert reset them, and what each element takes there from its own table. A tab is drawn by the bar; a picker is not, it writes a destination instead.',
+  },
   keyboard: {
     about:
       'The tabs are links in the page’s tab order; the bar adds no keys of its own, as a navigation landmark should not.',

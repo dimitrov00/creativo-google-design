@@ -7,6 +7,15 @@
   --ui-avatar-ink: var(--sys-color-secondary-label-on-fill);
 }
 
+/* A face held inset (a scope trigger): the avatar's fit, set on the control
+   that holds it, a 32px disc in the 44px button. */
+.avatar__inset {
+  --ui-avatar-fit: calc(
+    var(--control-size-regular) - var(--sys-space-unit) * 3
+  );
+  padding-inline-start: calc(var(--sys-space-unit) * 1.5);
+}
+
 /* The orbit's two hooks: its size, and the ground its faces are cut from. */
 .avatar__orbit-small {
   --ui-avatar-orbit-size: 12rem;

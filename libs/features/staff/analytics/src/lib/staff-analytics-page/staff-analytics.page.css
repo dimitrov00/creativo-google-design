@@ -77,17 +77,15 @@
 }
 
 /* The scope's disc is INSET in its pill, the fill showing round it as a
-   ring (the staff schedule's scope trigger): the disc property, not a
-   width, so the shop's glyph scales with it. The leading padding matches
-   the inset so the disc sits concentric in the capsule's end. */
+   ring (the staff schedule's scope trigger): the avatar's fit
+   (`--ui-avatar-fit`, the knob it documents), not a width, so the shop's
+   glyph scales with it. The leading padding matches the inset so the disc
+   sits concentric in the capsule's end. */
 .staff-analytics__scope-trigger {
-  padding-inline-start: calc(var(--sys-space-unit) * 1.5);
-}
-
-.staff-analytics__scope-trigger .ui-avatar {
-  --ui-avatar-disc: calc(
+  --ui-avatar-fit: calc(
     var(--control-size-regular) - var(--sys-space-unit) * 3
   );
+  padding-inline-start: calc(var(--sys-space-unit) * 1.5);
 }
 
 /* ONE LINE EACH (owner review 2026-11-09): a scope of shops and barbers

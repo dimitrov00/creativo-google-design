@@ -15,11 +15,14 @@ import { type ScKey, ScKeys } from '@showcase/shared/keys';
 import { ScPage } from '@showcase/shared/page';
 import { ScPractice } from '@showcase/shared/practice';
 import { ScSection } from '@showcase/shared/section';
+import { ScGivesProbe, ScGivesTable } from '@showcase/shared/gives-table';
 
 @Component({
   selector: 'cr-alert-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScGivesProbe,
+    ScGivesTable,
     ScCaption,
     ScDemo,
     ScKeys,

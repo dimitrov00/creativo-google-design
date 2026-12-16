@@ -124,9 +124,7 @@
             [uiName]="sample.name"
           />
           @if (sample.plate; as plate) {
-          <span uiHeadlinePlate uiBadge uiBackdrop="media" uiIcon="loyalty.tier"
-            >{{ plate }}</span
-          >
+          <span uiHeadlinePlate uiBadge uiIcon="loyalty.tier">{{ plate }}</span>
           }
         </ui-sheet-headline>
         <ui-quick-actions uiLabel="Връзка" [uiColumns]="4">
@@ -147,11 +145,11 @@
       <code>extraLarge</code> (112) in a ring box of 128. The ring
       (<code>uiMediaValue</code>, 0 … 1) is the circular <code>ui-gauge</code>,
       stroke 6, a gap of 2 to the face, from 12 o'clock. The plate
-      (<code>[uiHeadlinePlate]</code>, a <code>span[uiBadge]</code> with
-      <code>uiBackdrop="media"</code>) stands on the ring box's bottom edge. The
-      name is <code>title</code> 28/700, the page's one 28; the line
-      <code>callout</code> 14 in the quiet ink, its facts in the primary ink at
-      500. The head rises into the bar's row
+      (<code>[uiHeadlinePlate]</code>, a <code>span[uiBadge]</code>, on-media
+      because the slot gives it the media behind it) stands on the ring box's
+      bottom edge. The name is <code>title</code> 28/700, the page's one 28; the
+      line <code>callout</code> 14 in the quiet ink, its facts in the primary
+      ink at 500. The head rises into the bar's row
       (<code>--ui-sheet-headline-rise</code>, the consumer's), between ‹ and ✕;
       32 to the verbs.
     </ng-container>
@@ -639,7 +637,7 @@
         uiDisplaySize="extraLarge"
         [uiName]="georgi.name"
       />
-      <span uiHeadlinePlate uiBadge uiBackdrop="media" uiIcon="loyalty.tier"
+      <span uiHeadlinePlate uiBadge uiIcon="loyalty.tier"
         >{{ georgi.plate }}</span
       >
     </ui-sheet-headline>

@@ -22,4 +22,11 @@
   .ui-label[data-label-style='titleOnly'] > [uilabelicon] {
     display: none;
   }
+
+  /* A role's standard glyph stands in for a glyph the caller did not give:
+     one projected as `uiLabelIcon` is the caller's, and the role's steps
+     aside. */
+  .ui-label > [uilabelicon] ~ .ui-label__standard-glyph {
+    display: none;
+  }
 }

@@ -13,7 +13,10 @@
  * - `uiBadge`: `uiProminence`, `uiTone` (§ 5.3);
  * - `ui-section-header`: `uiHeaderProminence` (§ 5.9);
  * - `ui-avatar`: `uiControlSize`, `uiDisplaySize` (§ 5.10);
- * - `ui-progress-view`: `uiControlSize` (§ 5.11).
+ * - `ui-progress-view`: `uiControlSize` (§ 5.11);
+ * - `uiBackdrop="media"` on any element that already stands on media: in
+ *   a media slot (`[uiHeadlinePlate]`, `[uiPassBadge]`,
+ *   `[uiOccasionDetail]`) or a container that gives it (`ui-media-card`).
  *
  * The look is the element's own: each table and resolver is read from the
  * element's `*.context.ts` (`./ui-contexts.mjs`), so the rule and the
@@ -54,6 +57,7 @@ import { fileURLToPath } from 'node:url';
 import {
   BUTTON_STYLE_INPUTS,
   CONTENT_FRAME,
+  backdropRedundant,
   ELEMENT_CONTEXTS,
   buttonInputsOf,
   contextualElementOf,
@@ -79,6 +83,8 @@ const messages = {
     '{{input}}="{{value}}" is the look this {{element}} already takes where it stands ({{contexts}}): delete it, so it follows its place (docs/designs/contextual-styling.md § {{section}}).',
   notDrawnHere:
     'A {{element}} is not drawn in a {{context}}: write {{instead}} (docs/designs/contextual-styling.md § {{section}}).',
+  redundantBackdrop:
+    'uiBackdrop="media" is what this element already stands on ({{where}}): delete it (docs/designs/contextual-styling.md § 4).',
   redundantLabel:
     'uiLabelStyle="{{value}}" is what this label already shows where it stands ({{contexts}}): delete it, so the label follows its place (docs/designs/contextual-styling.md § 5.2).',
 };
@@ -102,6 +108,15 @@ const NAMED = {
   dateRow: { element: 'ui-date-row', section: '5.6' },
   menu: { element: 'ui-menu', section: '5.7' },
 };
+
+/** What gives an element the media behind it, for the message: its own
+ *  slot, or the container around it. */
+function mediaSourceOf(element) {
+  const slot = ['uiHeadlinePlate', 'uiPassBadge', 'uiOccasionDetail'].find(
+    (name) => staticAttribute(element, name) !== null,
+  );
+  return slot === undefined ? 'its container gives it' : `the [${slot}] slot`;
+}
 
 /** The text from the whitespace before `start` up to `end`. */
 function removalRange(text, start, end) {
@@ -174,6 +189,24 @@ export const contextualDefaults = {
     return {
       Program(program) {
         walkTemplate(program.templateNodes, CONTENT_FRAME, (element, place) => {
+          // A media slot on the element itself says so wherever it stands,
+          // so this one needs no placing.
+          if (backdropRedundant(element, place.above)) {
+            const attribute = staticAttribute(element, 'uiBackdrop');
+            context.report({
+              loc: services.convertNodeSourceSpanToLoc(attribute.sourceSpan),
+              messageId: 'redundantBackdrop',
+              data: { where: mediaSourceOf(element) },
+              fix: (fixer) =>
+                fixer.removeRange(
+                  removalRange(
+                    text,
+                    attribute.sourceSpan.start.offset,
+                    attribute.sourceSpan.end.offset,
+                  ),
+                ),
+            });
+          }
           if (!place.placed) return;
           if (isLabel(element)) {
             const written = valueOf(element, 'uiLabelStyle');

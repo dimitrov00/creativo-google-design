@@ -165,10 +165,26 @@ export function contextualElementOf(element) {
   return null;
 }
 
+/**
+ * A control that gives what it holds its size and nothing else (a button
+ * its own, a chip one rung under its own, an avatar group its own): what it
+ * holds stands where the control stands. Which size depends on the
+ * control's own resolution, so here it is a size this model cannot know
+ * (`SET_AROUND`): a face inside keeps the size it wrote.
+ */
+export function givesSizeOnly(element) {
+  return (
+    isButton(element) ||
+    (element.name === 'button' && carries(element, 'uiChip')) ||
+    element.name === 'ui-avatar-group'
+  );
+}
+
 /** The values a container gives its content, one per value a binding can
  *  pick; null for an element that is no container. */
 export function containerValues(element) {
   const name = element.name;
+  if (givesSizeOnly(element)) return [{ controlSize: SET_AROUND }];
   if (name === 'ui-toolbar') {
     const placement = valueOf(element, 'uiPlacement');
     const background = valueOf(element, 'uiToolbarBackground');
@@ -247,12 +263,17 @@ export function containerValues(element) {
  */
 export const SET_AROUND = '(set around it)';
 
+/** The slots drawn on a photograph or a solid field: each gives what
+ *  stands in it the media behind it (`patterns/media-slot`). */
+const MEDIA_SLOTS = ['uiHeadlinePlate', 'uiPassBadge', 'uiOccasionDetail'];
+
 /** The values the environment modifiers on an element set for it and its
- *  subtree, one per value a binding can pick (the sheets' slot markers, a
- *  style modifier on anything but a button, a label style on anything but
- *  a label, `uiBadgeProminence`, `uiHeaderProminence` on anything but a
- *  section header, and `uiBackdrop`). */
-export function modifierValues(element) {
+ *  subtree, one per value a binding can pick (the sheets' slot markers, the
+ *  media slots, a style modifier on anything but a button, a label style on
+ *  anything but a label, `uiBadgeProminence`, `uiHeaderProminence` on
+ *  anything but a section header, and `uiBackdrop` unless `ownBackdrop` is
+ *  false). */
+export function modifierValues(element, { ownBackdrop = true } = {}) {
   let values = [{}];
   // On a contextual element its own input by the same name is what it
   // means (a button's or an avatar's `uiControlSize`).
@@ -304,7 +325,10 @@ export function modifierValues(element) {
       backdrop: 'material',
     }));
   }
-  const backdrop = valueOf(element, 'uiBackdrop');
+  if (MEDIA_SLOTS.some((slot) => staticAttribute(element, slot) !== null)) {
+    values = values.map((value) => ({ ...value, backdrop: 'media' }));
+  }
+  const backdrop = ownBackdrop ? valueOf(element, 'uiBackdrop') : null;
   if (backdrop !== null) {
     values = backdrop.bound
       ? values.flatMap((value) => [value, { ...value, backdrop: 'media' }])
@@ -364,13 +388,26 @@ export function walkTemplate(nodes, frame, visit) {
               placed,
               outerPlaced: frame.outerPlaced,
             }
-          : {
-              environments: applyAll(standing, container),
-              outer: standing,
-              placed: true,
-              outerPlaced: placed,
-            };
-      const descend = visit(node, { standing, ...inner, placed });
+          : givesSizeOnly(node)
+            ? {
+                // A size, not a place: what it holds stands where it does.
+                environments: applyAll(standing, container),
+                outer: frame.outer,
+                placed,
+                outerPlaced: frame.outerPlaced,
+              }
+            : {
+                environments: applyAll(standing, container),
+                outer: standing,
+                placed: true,
+                outerPlaced: placed,
+              };
+      const descend = visit(node, {
+        standing,
+        above: standsIn,
+        ...inner,
+        placed,
+      });
       if (descend !== false) walkTemplate(node.children, inner, visit);
       continue;
     }
@@ -382,6 +419,22 @@ export function walkTemplate(nodes, frame, visit) {
       walkTemplate(Array.isArray(value) ? value : [value], frame, visit);
     }
   }
+}
+
+/**
+ * A static `uiBackdrop="media"` that says what the element already stands
+ * on: in every place this template can put it (`above`, what it stands in
+ * before its own modifiers), its slot or a container gives it the media
+ * behind it without the attribute.
+ */
+export function backdropRedundant(element, above) {
+  const written = valueOf(element, 'uiBackdrop');
+  if (written === null || written.bound || written.value !== 'media') {
+    return false;
+  }
+  return applyAll(above, modifierValues(element, { ownBackdrop: false })).every(
+    (environment) => environment.backdrop === 'media',
+  );
 }
 
 /** The root frame of a template that stands in plain content. */

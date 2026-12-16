@@ -12,6 +12,8 @@ import {
   UiAvatarOrbit,
   UiChip,
 } from '@creativo/ui/controls';
+import { UiButton } from '@creativo/ui/button';
+import { UiLabel } from '@creativo/ui/icons';
 import { UiFlow, UiStack, UiToolbar } from '@creativo/ui/layout';
 import { UiCard, UiListGroup, UiListRow } from '@creativo/ui/patterns';
 import { ScContextTable } from '@showcase/shared/context-table';
@@ -64,8 +66,10 @@ const PHOTO = {
     UiAvatar,
     UiAvatarGroup,
     UiAvatarOrbit,
+    UiButton,
     UiChip,
     UiFlow,
+    UiLabel,
     UiStack,
   ],
   templateUrl: './avatar.page.html',

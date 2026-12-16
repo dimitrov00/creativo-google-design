@@ -70,6 +70,11 @@ export type UiBadgeSize = 'regular' | 'large';
  * shared grammar does both (modifiers.css); the capsule names no state
  * and takes no input for it.
  *
+ * What is behind it lands on `data-backdrop` (`environment.ts`
+ * `UiBackdrop`): on a muted card's or a list group's grey
+ * (`surfaceSecondary`) the neutral capsule, that same grey, takes the
+ * translucent control fill instead, a step off the ground in either theme.
+ *
  * @uiPurpose A small static capsule that states a status, tier or count; it is
  *   never pressed.
  * @uiSwiftUI none
@@ -99,6 +104,7 @@ export type UiBadgeSize = 'regular' | 'large';
     '[attr.data-size]': 'uiSize()',
     '[attr.data-prominence]': 'look().prominence',
     '[attr.data-on-media]': "look().onMedia ? '' : null",
+    '[attr.data-backdrop]': 'environment().backdrop ?? null',
     '[attr.data-corner]': "uiCorner() ? '' : null",
   },
 })

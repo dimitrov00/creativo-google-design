@@ -58,6 +58,7 @@ import {
   utcMs,
 } from '@core/testing';
 import { SiteMenuComponent } from './site-menu';
+import { provideShellUiWords } from '../ui-words/ui-words.provider';
 
 const ANONYMOUS_PRINCIPAL = Principal.anonymous();
 
@@ -96,6 +97,7 @@ function user(birthDate?: string): User {
  *  provider so this spec (now in `shell`) never depends back on `landing`
  *  (which itself depends on `shell` for this very component). */
 const bg: Translation = {
+  shell: { ui: { close: 'Затвори', confirm: 'Готово' } },
   landing: {
     nav: { primary: 'Навигация', close: 'Затвори' },
     menu: {
@@ -190,6 +192,8 @@ describe('SiteMenuComponent', () => {
       providers: [
         provideRouter([]),
         ...provideTestI18n(),
+        // The design system's words, as the app's root hands them over.
+        provideShellUiWords(),
         // Which landing sections the site rows link to.
         {
           provide: CATALOG_PORTS,

@@ -292,4 +292,18 @@
     </ng-container>
     <sc-keys [scKeys]="keys" scLabel="Unit field keys" />
   </sc-section>
+
+  <sc-section scTitle="In context">
+    <ng-container scAbout>
+      With no size written, a unit field takes the size of the place it stands
+      in: its small trailing value in a row and a form, the regular field
+      elsewhere. A size written on it wins. The time field shares the table
+      (<code>unit-field.context.ts</code>); the Contexts page draws it in every
+      place.
+    </ng-container>
+    <sc-context-table
+      [scLooks]="contextLooks"
+      scLabel="Unit field in context"
+    />
+  </sc-section>
 </sc-page>

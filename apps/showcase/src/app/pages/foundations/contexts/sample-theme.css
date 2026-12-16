@@ -1,0 +1,26 @@
+/* ════════════════════════════════════════════════════════════════
+   The showcase's sample theme: its context sheet
+   What the sample's looks (`sample-theme.ts`) measure where they stand,
+   as `libs/ui/tokens/theme-contexts.css` says it for the app: knobs on
+   the element that reads them, keyed on its own `data-ui-context`, set
+   to tokens, in `sys-tokens`. The one difference is the prefix: the
+   blocks reach only the subtree the page switches
+   (`[data-sample-theme]`). Held by `sample-theme.spec.ts`.
+   ════════════════════════════════════════════════════════════════ */
+/* The switch's own box draws nothing: what it holds lays out as before. */
+.sc-sample-theme {
+  display: contents;
+}
+
+@layer sys-tokens {
+  /* The bars' glass buttons are capsules. */
+  [data-sample-theme] .ui-button[data-ui-context='topBar'],
+  [data-sample-theme] .ui-button[data-ui-context='bottomBar'] {
+    --ui-button-radius: var(--control-radius-capsule);
+  }
+
+  /* A row's plain accessory says its words in the foreground ink. */
+  [data-sample-theme] .ui-button[data-ui-context='listRow'] {
+    --ui-button-ink: var(--sys-color-foreground);
+  }
+}

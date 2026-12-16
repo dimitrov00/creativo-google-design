@@ -206,4 +206,20 @@
       </sc-figure>
     </sc-figures>
   </sc-demo>
+
+  <sc-section scTitle="In context">
+    <ng-container scAbout>
+      With no style or size written, a text field takes the look of the place it
+      stands in: the rounded border on a page, a card and a sheet; plain, the
+      words alone, in a form and in a list row, whose segment is the frame; the
+      small rung in a bar. A style or size written on it wins, and so does one
+      set on a container around it. The table is the field’s own
+      (<code>text-field.context.ts</code>); the Contexts page draws it in every
+      place.
+    </ng-container>
+    <sc-context-table
+      [scLooks]="contextLooks"
+      scLabel="Text field in context"
+    />
+  </sc-section>
 </sc-page>

@@ -14,11 +14,14 @@ import { ScFigure, ScFigures } from '@showcase/shared/figure';
 import { ScPage } from '@showcase/shared/page';
 import { ScPractice } from '@showcase/shared/practice';
 import { ScSection } from '@showcase/shared/section';
+import { VALUE_FIELD_LOOKS } from '@creativo/ui/controls';
+import { ScContextTable } from '@showcase/shared/context-table';
 
 @Component({
   selector: 'cr-time-field-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScContextTable,
     ScAnatomy,
     ScCaption,
     ScDemo,
@@ -37,6 +40,9 @@ import { ScSection } from '@showcase/shared/section';
   styleUrl: './time-field.page.css',
 })
 export class TimeFieldPage {
+  /** Its context table, as the element resolves with it. */
+  protected readonly contextLooks = VALUE_FIELD_LOOKS;
+
   /** The element's pieces, found on the live element by selector. */
   protected readonly anatomyParts: readonly ScAnatomyPart[] = [
     {

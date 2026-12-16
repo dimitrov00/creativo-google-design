@@ -715,11 +715,12 @@
    air inside the control the way a glyph has it, and an avatar edge-to-edge
    read as a photo with a button drawn round it.
  *
- * Stated as the avatar's own disc property, not as a width: the DS derives
- * the box AND the glyph size from that one number, so the "everyone" symbol
- * stays in proportion instead of being sized for a disc this rule shrank. */
-.staff-filter__trigger .ui-avatar {
-  --ui-avatar-disc: calc(
+ * Stated as the avatar's fit (`--ui-avatar-fit`, the knob it documents, set
+ * on this trigger), not as a width: the DS derives the box AND the glyph
+ * size from that one number, so the "everyone" symbol stays in proportion
+ * instead of being sized for a disc this rule shrank. */
+.staff-filter__trigger {
+  --ui-avatar-fit: calc(
     var(--control-size-regular) - var(--sys-space-unit) * 3
   );
 }

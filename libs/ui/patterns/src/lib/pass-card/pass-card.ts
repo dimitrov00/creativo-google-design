@@ -1,14 +1,37 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  Directive,
   ViewEncapsulation,
   booleanAttribute,
   input,
 } from '@angular/core';
+import {
+  provideUiEnvironmentModifier,
+  type UiEnvironmentModifier,
+} from '@creativo/ui/environment';
+import { UI_MEDIA_SLOT_ENVIRONMENT } from '../media-slot/media-slot';
 
 /** The parts `uiTestId` stamps. */
 type UiPassCardPart = 'figure' | 'holder' | 'detail' | 'state';
 
+/**
+ * The pass card's plate slot: the badge on the field's top row. It gives
+ * the badge the media behind it (`backdrop: media`), as the field is the
+ * solid accent.
+ *
+ * @uiPartOf ui-pass-card
+ * @uiPurpose Marks the one plate on a pass card's field, such as a client's
+ *   tier, and draws it on-media.
+ */
+@Directive({
+  selector: '[uiPassBadge]',
+  providers: [provideUiEnvironmentModifier(UiPassBadge)],
+})
+export class UiPassBadge implements UiEnvironmentModifier {
+  /** It stands on the field: the media behind it. */
+  readonly environmentValues = UI_MEDIA_SLOT_ENVIRONMENT;
+}
 /**
  * THE PASS CARD — what a client holds with the shop, drawn as the card in
  * their wallet (client card, revision 3 §3.5; owner, 2026-09-29: "could be
@@ -55,8 +78,8 @@ type UiPassCardPart = 'figure' | 'holder' | 'detail' | 'state';
  * Slots (projected, so this pattern imports no control):
  * `[uiPassMark]`, top-leading, the shop's `ui-logo` (drawn 20 tall, in
  * the field's ink); `[uiPassBadge]`, top-trailing, ONE plate, a
- * `span[uiBadge uiBackdrop="media"]` (the tier): white, its ink
- * near-black.
+ * `span[uiBadge]` (the tier): the slot gives it the media behind it, so
+ * it is white, its ink near-black, with nothing more written.
  *
  * `uiFrozen` desaturates the FIELD and changes nothing else: the values
  * stay, the foot stays, and the consumer's state line says «Замразено».

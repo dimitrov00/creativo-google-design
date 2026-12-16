@@ -12,7 +12,11 @@ import {
   UiInteractiveDirective,
   UiTextDirective,
 } from '@creativo/ui/modifiers';
-import { UiCouponCard, UiOccasionBand } from '@creativo/ui/patterns';
+import {
+  UiCouponCard,
+  UiOccasionBand,
+  UiOccasionDetail,
+} from '@creativo/ui/patterns';
 import { ScDemo } from '@showcase/shared/demo';
 import {
   ScAnatomy,
@@ -23,7 +27,6 @@ import { ScCaption } from '@showcase/shared/caption';
 import { ScPage } from '@showcase/shared/page';
 import { ScPractice } from '@showcase/shared/practice';
 import { ScSection } from '@showcase/shared/section';
-import { UiBackdropDirective } from '@creativo/ui/environment';
 
 /**
  * THE TICKET AND THE BAND (client card, revision 3 §3.4). Every sample
@@ -35,7 +38,7 @@ import { UiBackdropDirective } from '@creativo/ui/environment';
   selector: 'cr-coupon-card-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    UiBackdropDirective,
+    UiOccasionDetail,
     ScCaption,
     ScAnatomy,
     ScDemo,

@@ -1,9 +1,12 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  InjectionToken,
   ViewEncapsulation,
   computed,
+  inject,
   input,
+  type Signal,
 } from '@angular/core';
 import {
   injectUiEnvironment,
@@ -15,6 +18,18 @@ import {
 import { UiIcon } from '../icon/icon';
 import type { UiIconName } from '../manifest/icon-vocabulary';
 import { LABEL_LOOKS, resolveLabelLook } from './label.context';
+
+/**
+ * What a control gives a label that names no glyph of its own: the
+ * standard glyph of its role (≙ the default label SwiftUI draws for
+ * `Button(role: .close)`, the ✕). `uiButton` provides it for `close` and
+ * `confirm`; a `ui-label` inside with no `uiIcon` and nothing projected as
+ * `uiLabelIcon` draws it, so a caller writes the words and the role brings
+ * the glyph. Null where the role has none.
+ */
+export const UI_LABEL_STANDARD_ICON = new InjectionToken<
+  Signal<UiIconName | null>
+>('UiLabelStandardIcon');
 
 /**
  * ≙ SwiftUI `Label`: a title and a glyph that say one thing, read the way
@@ -36,7 +51,8 @@ import { LABEL_LOOKS, resolveLabelLook } from './label.context';
  *
  * The GLYPH is `uiIcon`, a semantic key, or any glyph projected with
  * `uiLabelIcon` (≙ `Label(title:icon:)`): an avatar, a glyph with a scale or
- * an ink of its own, a drawing.
+ * an ink of its own, a drawing. A label that names neither, inside a button
+ * whose role has a standard glyph (`close`, `confirm`), draws the role's.
  *
  *   <button uiButton><ui-label uiIcon="action.add">Добави</ui-label></button>
  *   <button uiButton>
@@ -63,6 +79,8 @@ import { LABEL_LOOKS, resolveLabelLook } from './label.context';
   template: `<ng-content select="[uiLabelIcon]" />
     @if (uiIcon(); as name) {
       <ui-icon [uiName]="name" />
+    } @else if (standardIcon(); as name) {
+      <ui-icon class="ui-label__standard-glyph" [uiName]="name" />
     }
     <span
       class="ui-label__title"
@@ -92,6 +110,12 @@ export class UiLabel {
   /** Where the label stands: the nearest container's environment. */
   protected readonly environment = injectUiEnvironment();
   private readonly looks = injectUiLooks();
+  private readonly standard = inject(UI_LABEL_STANDARD_ICON, {
+    optional: true,
+  });
+
+  /** The glyph its control's role gives a label that names none. */
+  protected readonly standardIcon = computed(() => this.standard?.() ?? null);
 
   /** The look it draws (docs/designs/contextual-styling.md § 3.4). */
   protected readonly look = computed(() => {

@@ -82,3 +82,9 @@
   gap: var(--sys-space-compact);
   padding: var(--sys-space-regular);
 }
+
+/* The switches over a matrix: a short column, the width of a phone. */
+.contexts__switches {
+  max-inline-size: 24rem;
+  margin-block-end: var(--sys-space-regular);
+}

@@ -196,6 +196,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
       {
+        name: 'data-backdrop',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
         name: 'data-corner',
         values: '',
         inputs: ['uiCorner'],
@@ -330,7 +336,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     slots: [
       {
         select: '',
-        doc: 'The label: a short verb phrase, with a `ui-icon` before or after it when a glyph helps, or a `ui-label` whose glyph shows alone where the button stands in a bar.',
+        doc: "The label: a short verb phrase, with a `ui-icon` before or after it when a glyph helps, or a `ui-label` whose glyph shows alone where the button stands in a bar. Left empty on a `close` or `confirm` button, the role's standard label: its glyph, and the app's word for it as the name.",
       },
     ],
     cssVars: [
@@ -902,6 +908,13 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         value: 'currentColor',
         doc: '',
       },
+      {
+        name: '--ui-avatar-fit',
+        cssVarAccess: 'SET',
+        value:
+          'var(--control-size-small) / var(--control-size-regular) / var(--control-size-large)',
+        doc: '',
+      },
     ],
     hostAttrs: [
       {
@@ -949,11 +962,11 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       {
         name: 'uiControlSize',
         apiKind: 'INPUT',
-        valueType: 'UiControlSize',
+        valueType: 'UiControlSize | undefined',
         values: '',
-        default: "'regular'",
+        default: 'undefined',
         required: false,
-        doc: "The discs' tier — the same word the avatars inside carry.",
+        doc: "The discs' tier. Unset, the size where it stands asks for, else `regular`; the faces inside take it.",
       },
       {
         name: 'uiOverflow',
@@ -988,8 +1001,8 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     hostAttrs: [
       {
         name: 'data-control-size',
-        values: 'UiControlSize',
-        inputs: ['uiControlSize'],
+        values: '',
+        inputs: [],
         doc: '',
       },
     ],
@@ -4481,6 +4494,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         inputs: [],
         doc: '',
       },
+      {
+        name: 'data-face',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
     ],
   },
   {
@@ -6343,6 +6362,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         inputs: ['uiControlSize'],
         doc: '',
       },
+      {
+        name: 'data-backdrop',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
     ],
   },
   {
@@ -7603,7 +7628,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       },
       {
         select: '[uiOccasionDetail]',
-        doc: '',
+        doc: "Marks the one badge under an occasion band's title and draws it on-media.",
       },
     ],
     cssVars: [
@@ -7795,7 +7820,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       },
       {
         select: '[uiPassBadge]',
-        doc: '',
+        doc: "Marks the one plate on a pass card's field, such as a client's tier, and draws it on-media.",
       },
     ],
     cssVars: [
@@ -9437,6 +9462,25 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     hostAttrs: [],
   },
   {
+    name: 'uiOccasionDetail',
+    names: ['uiOccasionDetail'],
+    selector: '[uiOccasionDetail]',
+    library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
+    className: 'UiOccasionDetail',
+    file: 'libs/ui/patterns/src/lib/coupon-card/occasion-band.ts',
+    purpose:
+      "Marks the one badge under an occasion band's title and draws it on-media.",
+    swiftUI: '',
+    aliases: [],
+    notThis: '',
+    partOf: 'ui-occasion-band',
+    api: [],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [],
+  },
+  {
     name: 'uiPageActions',
     names: ['uiPageActions'],
     selector: '[uiPageActions]',
@@ -9450,6 +9494,25 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     aliases: [],
     notThis: '',
     partOf: 'ui-page-action-bar',
+    api: [],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [],
+  },
+  {
+    name: 'uiPassBadge',
+    names: ['uiPassBadge'],
+    selector: '[uiPassBadge]',
+    library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
+    className: 'UiPassBadge',
+    file: 'libs/ui/patterns/src/lib/pass-card/pass-card.ts',
+    purpose:
+      "Marks the one plate on a pass card's field, such as a client's tier, and draws it on-media.",
+    swiftUI: '',
+    aliases: [],
+    notThis: '',
+    partOf: 'ui-pass-card',
     api: [],
     slots: [],
     cssVars: [],
@@ -11080,6 +11143,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         name: '--ui-icon-large',
         cssVarAccess: 'READ',
         value: '1.5rem',
+        doc: '',
+      },
+      {
+        name: '--ui-icon-size',
+        cssVarAccess: 'SET',
+        value: '1em',
         doc: '',
       },
     ],

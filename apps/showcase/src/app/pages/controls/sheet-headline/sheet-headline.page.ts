@@ -25,7 +25,6 @@ import { ScCaption } from '@showcase/shared/caption';
 import { ScPage } from '@showcase/shared/page';
 import { ScPractice } from '@showcase/shared/practice';
 import { ScSection } from '@showcase/shared/section';
-import { UiBackdropDirective } from '@creativo/ui/environment';
 
 /**
  * The no-break space BEFORE a separator: where a quiet line wraps, its
@@ -60,7 +59,6 @@ interface HeroSample {
   selector: 'cr-sheet-headline-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    UiBackdropDirective,
     ScCaption,
     NgTemplateOutlet,
     ScDemo,

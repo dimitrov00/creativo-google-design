@@ -197,6 +197,15 @@ export const UI_ICON_REGISTRY = {
   'richText.undo': 'undo',
   'richText.redo': 'redo',
 
+  /* ── A button's role ──────────────────────────────────────────────── */
+  /** The standard glyph of a `close` button (≙ SwiftUI's `ButtonRole.close`
+   *  default label, the ✕): drawn by the button itself when its caller
+   *  names no glyph. Shares `close` with `sheet.close` today. */
+  'role.close': 'close',
+  /** The standard glyph of a `confirm` button (≙ `ButtonRole.confirm`'s
+   *  default label, the ✓ of a bar's Done). */
+  'role.confirm': 'check',
+
   /* ── Sheets / overlays ──────────────────────────────────────────── */
   'sheet.close': 'close',
   /** Send a toast away before its clock runs out. Its own intent: a toast is

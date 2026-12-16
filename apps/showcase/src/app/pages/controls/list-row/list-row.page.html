@@ -465,4 +465,22 @@
       <sc-context-table [scLooks]="looks" scLabel="List row in context" />
     </ui-stack>
   </sc-section>
+
+  <sc-section scTitle="What a list group gives its rows">
+    <ng-container scAbout>
+      Read from DI inside a real list group: its rows stand in the list on the
+      secondary surface, and each row gives what it holds the list row. Under
+      each, what every element takes there from its own table.
+    </ng-container>
+    <sc-gives-table scLabel="A list group gives">
+      <ul uiListGroup>
+        <li scGivesProbe></li>
+      </ul>
+    </sc-gives-table>
+    <sc-gives-table scLabel="A row in a group gives">
+      <ul uiListGroup>
+        <ui-list-row><span scGivesProbe></span></ui-list-row>
+      </ul>
+    </sc-gives-table>
+  </sc-section>
 </sc-page>

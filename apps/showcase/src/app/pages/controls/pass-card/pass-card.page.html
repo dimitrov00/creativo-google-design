@@ -22,9 +22,7 @@
       uiLabel="Loyalty card: Georgi Petrov, Gold, 371 points"
     >
       <ui-logo uiPassMark />
-      <span uiPassBadge uiBadge uiBackdrop="media" uiIcon="loyalty.tier"
-        >Gold</span
-      >
+      <span uiPassBadge uiBadge uiIcon="loyalty.tier">Gold</span>
     </ui-pass-card>
   </sc-anatomy>
 
@@ -55,7 +53,8 @@
       field takes 62 % of the height, the foot 38 %. Only display sizes stand on
       the orange: the figure at 36/800 and its unit at 20/700, on one baseline.
       The mark is the shop's <code>ui-logo</code>; the one plate is a
-      <code>span[uiBadge]</code> with <code>uiBackdrop="media"</code>, the tier.
+      <code>span[uiBadge]</code>, the tier: the slot gives it the media behind
+      it, so it is the white on-media plate with nothing more written.
     </ng-container>
     <ui-stack uiSpacing="compact" uiAlignment="stretch">
       <div class="pass-card__sheet">
@@ -68,9 +67,7 @@
           uiTestId="pass"
         >
           <ui-logo uiPassMark />
-          <span uiPassBadge uiBadge uiBackdrop="media" uiIcon="loyalty.tier"
-            >Злато</span
-          >
+          <span uiPassBadge uiBadge uiIcon="loyalty.tier">Злато</span>
         </ui-pass-card>
       </div>
       <p scCaption>
@@ -100,9 +97,7 @@
           uiLabel="Карта за лоялност: Георги Петров, Злато, 371 точки за размяна, клиент от март 2025 г."
         >
           <ui-logo uiPassMark />
-          <span uiPassBadge uiBadge uiBackdrop="media" uiIcon="loyalty.tier"
-            >Злато</span
-          >
+          <span uiPassBadge uiBadge uiIcon="loyalty.tier">Злато</span>
         </ui-pass-card>
         <ui-pass-card
           uiFigure="1 250"
@@ -113,9 +108,7 @@
           uiLabel="Карта за лоялност: Мартин Илиев, Платина, 1 250 точки за размяна, клиент от септември 2019 г."
         >
           <ui-logo uiPassMark />
-          <span uiPassBadge uiBadge uiBackdrop="media" uiIcon="loyalty.tier"
-            >Платина</span
-          >
+          <span uiPassBadge uiBadge uiIcon="loyalty.tier">Платина</span>
         </ui-pass-card>
       </div>
       <p scCaption>state footnote 500 · primary ink · on the holder's line</p>
@@ -140,9 +133,7 @@
           uiLabel="Карта за лоялност: Георги Петров, Злато, 371 точки за размяна, клиент от март 2025 г."
         >
           <ui-logo uiPassMark />
-          <span uiPassBadge uiBadge uiBackdrop="media" uiIcon="loyalty.tier"
-            >Злато</span
-          >
+          <span uiPassBadge uiBadge uiIcon="loyalty.tier">Злато</span>
         </ui-pass-card>
       </div>
       <ui-stack uiAxis="horizontal" uiSpacing="compact" uiAlignment="center">
@@ -180,9 +171,7 @@
           uiLabel="Карта за лоялност: Александър-Константин Димитров-Станиславов, Платина, 1 250 точки за размяна, клиент от септември 2019 г."
         >
           <ui-logo uiPassMark />
-          <span uiPassBadge uiBadge uiBackdrop="media" uiIcon="loyalty.tier"
-            >Платина</span
-          >
+          <span uiPassBadge uiBadge uiIcon="loyalty.tier">Платина</span>
         </ui-pass-card>
       </div>
       <p scCaption>
@@ -208,9 +197,7 @@
           uiLabel="Карта за лоялност: Георги Петров, Сребро, дължи 40 точки, клиент от март 2025 г."
         >
           <ui-logo uiPassMark />
-          <span uiPassBadge uiBadge uiBackdrop="media" uiIcon="loyalty.tier"
-            >Сребро</span
-          >
+          <span uiPassBadge uiBadge uiIcon="loyalty.tier">Сребро</span>
         </ui-pass-card>
       </div>
     </ui-stack>
@@ -233,9 +220,7 @@
           uiLabel="Карта за лоялност: Георги Петров, Злато, 371 точки за размяна, клиент от март 2025 г."
         >
           <ui-logo uiPassMark />
-          <span uiPassBadge uiBadge uiBackdrop="media" uiIcon="loyalty.tier"
-            >Злато</span
-          >
+          <span uiPassBadge uiBadge uiIcon="loyalty.tier">Злато</span>
         </ui-pass-card>
         <ui-pass-card
           uiFigure="371"
@@ -246,9 +231,7 @@
           uiLabel="Карта за лоялност: Георги Петров, Злато, 371 точки за размяна, клиент от март 2025 г."
         >
           <ui-logo uiPassMark />
-          <span uiPassBadge uiBadge uiBackdrop="media" uiIcon="loyalty.tier"
-            >Злато</span
-          >
+          <span uiPassBadge uiBadge uiIcon="loyalty.tier">Злато</span>
         </ui-pass-card>
         <ui-pass-card
           uiFigure="12 500"
@@ -258,9 +241,7 @@
           uiLabel="Карта за лоялност: Александър-Константин Димитров, Платина, 12 500 точки за размяна, клиент от септември 2019 г."
         >
           <ui-logo uiPassMark />
-          <span uiPassBadge uiBadge uiBackdrop="media" uiIcon="loyalty.tier"
-            >Платина</span
-          >
+          <span uiPassBadge uiBadge uiIcon="loyalty.tier">Платина</span>
         </ui-pass-card>
       </div>
       <p scCaption>
@@ -290,9 +271,7 @@
         >
           <ui-logo uiPassMark />
           @if (pass.tier; as tier) {
-          <span uiPassBadge uiBadge uiBackdrop="media" uiIcon="loyalty.tier"
-            >{{ tier }}</span
-          >
+          <span uiPassBadge uiBadge uiIcon="loyalty.tier">{{ tier }}</span>
           }
         </ui-pass-card>
         <p scCaption>{{ pass.caption }}</p>
@@ -321,9 +300,7 @@
           uiLabel="Карта за лоялност: Георги Петров, Злато, 371 точки за размяна, клиент от март 2025 г."
         >
           <ui-logo uiPassMark />
-          <span uiPassBadge uiBadge uiBackdrop="media" uiIcon="loyalty.tier"
-            >Злато</span
-          >
+          <span uiPassBadge uiBadge uiIcon="loyalty.tier">Злато</span>
         </ui-pass-card>
         <ui-pass-card
           class="pass-card__capped pass-card__hooked"
@@ -334,9 +311,7 @@
           uiLabel="Карта за лоялност: Георги Петров, Злато, 371 точки за размяна, клиент от март 2025 г."
         >
           <ui-logo uiPassMark />
-          <span uiPassBadge uiBadge uiBackdrop="media" uiIcon="loyalty.tier"
-            >Злато</span
-          >
+          <span uiPassBadge uiBadge uiIcon="loyalty.tier">Злато</span>
         </ui-pass-card>
       </div>
       <p scCaption>

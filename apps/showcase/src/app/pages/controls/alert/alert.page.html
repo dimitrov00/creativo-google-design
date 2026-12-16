@@ -152,4 +152,18 @@
     </ng-container>
     <sc-keys [scKeys]="keys" scLabel="Alert keys" />
   </sc-section>
+
+  <sc-section scTitle="What it gives its content">
+    <ng-container scAbout>
+      Read from DI inside a real alert that stays closed: the alert's context on
+      its material, every style set around it reset, and what every element
+      takes there from its own table. Its answers are cells of its grid, drawn
+      from <code>uiActions</code>.
+    </ng-container>
+    <sc-gives-table scLabel="An alert gives">
+      <ui-alert uiTitle="Изтрий?" [uiActions]="[]">
+        <span scGivesProbe></span>
+      </ui-alert>
+    </sc-gives-table>
+  </sc-section>
 </sc-page>

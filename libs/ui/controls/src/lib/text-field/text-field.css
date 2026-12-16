@@ -97,10 +97,12 @@
   /* Pointer-hover devices only — a pre-focus "this is clickable" cue with
      no touch equivalent (tapping focuses the field almost immediately,
      so an ungated rule would only flash before the focus ring replaces
-     it; gating resets the field to its plain border on tap instead). */
+     it; gating resets the field to its plain border on tap instead). A
+     plain field has no frame to darken, so hover draws none on it. */
   @media (hover: hover) {
     .ui-text-field:hover:not(:disabled):not(:focus-visible):not(
-        [data-invalid]
+        [data-invalid],
+        [data-text-field-style='plain']
       ) {
       border-color: var(--sys-color-foreground);
     }

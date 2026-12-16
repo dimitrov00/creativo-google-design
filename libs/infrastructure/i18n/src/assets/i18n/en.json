@@ -280,6 +280,10 @@
       "until": "until {{time}}",
       "end": "End",
       "label": "Read-only"
+    },
+    "ui": {
+      "close": "Close",
+      "confirm": "Done"
     }
   },
   "auth": {

@@ -16,7 +16,11 @@
   departures listed under § 5.7. Phase 7 (rows and cards) is built as § 5.8
   says, with the departures listed under its table. Phase 8 (the guards)
   is built as § 6.2 says, with the departures listed under it: every phase
-  of § 6 is done.
+  of § 6 is done. The completion pass builds what the phases left (the
+  roles' own labels, the form's header and the list row's field, the media
+  slots, the size a control hands what it holds, the secondary surface read
+  by the badge and the date tile, and the showcase of § 7), with its
+  departures listed after § 7.3.
 - **Date:** 2026-12-15
 
 ## Summary
@@ -883,6 +887,7 @@ item. Creativo's badge today is one capsule, styled per use.
 | ---------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ----------------------------------------------- |
 | `content`, sheet body              | `.automatic`: plain on iOS unless a container styles it                                     | The bordered field, today's default                                                                                                   | `regular`  | `--sys-color-fill`, `--control-size-regular`    |
 | `form` row                         | Grouped form: label leading, the field plain in the row; the label or prompt as placeholder | **new**: plain (no frame) inside the row, trailing-aligned value fields (`ui-unit-field`, `ui-time-field`); the row draws the segment | the row's  | `--sys-color-secondary-label` (placeholder)     |
+| `listRow`                          | A `TextField` in a `List` row is plain; the row is the frame                                | plain, as in a form row: the row draws the segment                                                                                    | `regular`  | `--sys-color-secondary-label` (placeholder)     |
 | `floatingBar`                      | Search in the bottom toolbar on iPhone (iOS 26), may minimise to a button                   | `ui-search-field` `large`, fills the room between (`uiFill` resolved), frosted                                                        | `large` 52 | `--control-size-large`, `--ui-control-backdrop` |
 | `topBar`                           | Search top-trailing on iPad and Mac                                                         | `ui-search-field` `regular`, material frame (`uiPinned`'s look)                                                                       | `regular`  | `--sys-material-regular-blur`                   |
 | `menu` (a search inside a popover) | —                                                                                           | No backdrop (reset)                                                                                                                   | `regular`  | —                                               |
@@ -1009,9 +1014,12 @@ As built in Phase 7, where it departs from § 5.8:
 - **A new backdrop, `surfaceSecondary`** (≙ `secondarySystemGroupedBackground`):
   a list group gives it to its rows outside a menu, and a muted card to
   what it holds. The medal reads it for its contrast warning instead of
-  walking `closest('.ui-card')` and `closest('.ui-list-group')`. Nothing
-  else reads it yet: the button, the badge and the avatar ask only whether
-  it is `media`.
+  walking `closest('.ui-card')` and `closest('.ui-list-group')`. The badge
+  and the date tile stamp it (`data-backdrop`) and key their grey-ground
+  rules on that stamp: the neutral capsule takes the control fill, a past
+  tile the surface chip (both were `.ui-card[data-tone='muted'] …` rules,
+  so a list group's rows now get them too). The button and the avatar ask
+  only whether it is `media`.
 - **Two knobs, two context blocks.** `--ui-list-row-fill` is the segment's
   fill (`var(--sys-color-fill)` for a glass segment, the list's block
   narrowed by `[data-row-background='glass']`), and the chosen segment's
@@ -1108,17 +1116,19 @@ As built in Phase 7, where it departs from § 5.8:
 | ---------------------------------------------- | ----------------------------------- | -------------------------------------------------------------------------- | ---------------------------------------- |
 | `content` with no `headerProminence` (landing) | —                                   | The eyebrow, title and lede trio (today's default)                         | `--sys-font-title`, `--sys-color-accent` |
 | A sheet body (`headerProminence: standard`)    | `Section` header styled by the list | The list label (today `uiHeaderProminence="standard"`, now from the sheet) | `--sys-font-footnote`                    |
+| `form`                                         | `Section` header in a grouped form  | The list label, from the table                                             | `--sys-font-footnote`                    |
 | `increased` set on a container                 | `headerProminence(.increased)`      | The module heading (today `uiHeaderProminence="increased"`)                | `--sys-font-title3`                      |
 | `backdrop: media`                              | —                                   | The on-media words (today `uiOnMedia` by hand, 3 product uses)             | `--sys-color-on-media`                   |
 
 ### 5.10 Images (`ui-avatar`, `ui-async-image`)
 
-| Context               | SwiftUI there                          | Creativo look                                                                                 | Tokens                   |
-| --------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------ |
-| `topBar`, `bottomBar` | An image in a toolbar sizes to the bar | `ui-avatar` `regular`, filling a bar button's box (the account face in `site-header.html:65`) | `--control-size-regular` |
-| `listRow` leading     | Leading image in a row                 | `regular`                                                                                     | `--control-size-regular` |
-| `menu`                | —                                      | **new**: `small`, the menu's leading column (`uiChoiceLeading`)                               | `--control-size-small`   |
-| `backdrop: media`     | —                                      | The ring in the on-media ink                                                                  | `--sys-color-on-media`   |
+| Context               | SwiftUI there                           | Creativo look                                                                                 | Tokens                   |
+| --------------------- | --------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------ |
+| `topBar`, `bottomBar` | An image in a toolbar sizes to the bar  | `ui-avatar` `regular`, filling a bar button's box (the account face in `site-header.html:65`) | `--control-size-regular` |
+| `listRow` leading     | Leading image in a row                  | `regular`                                                                                     | `--control-size-regular` |
+| `menu`                | —                                       | **new**: `small`, the menu's leading column (`uiChoiceLeading`)                               | `--control-size-small`   |
+| `backdrop: media`     | —                                       | The ring in the on-media ink                                                                  | `--sys-color-on-media`   |
+| Held by a control     | `.controlSize` reaches a button's label | The holder's size: a `uiButton`'s own, a `uiChip`'s one rung under its own, a group's own     | `--ui-avatar-fit`        |
 
 The avatar's display tiers, `tile` and `extraLarge`, stay explicit, on
 their own input `uiDisplaySize`, which wins over the context's size (§ 8,
@@ -1448,6 +1458,81 @@ and asks for an owner decision to add one; the owner added `contexts`
 strip; the showcase's accessibility scan reads `/foundations/contexts`;
 the catalogue row and page icon are held by the specs that hold every
 page's.
+
+As built in the completion pass, where it departs from the plan:
+
+- **Roles draw themselves.** A `uiButton` with `uiRole="close"` or
+  `"confirm"` and nothing inside draws the role's standard label: its glyph,
+  named in the app's words (`provideUiWords`; the web app and the showcase's
+  frames hand over `shell.ui` from the translations). A caller's `ui-label`
+  with words and no glyph keeps its name and takes the role's glyph. The
+  modal sheet's close, the site menu, the gallery lightbox and the features'
+  done buttons adopt the roles.
+- **A form's section header is the list label**
+  (`SECTION_HEADER_LOOKS.form`, the row added to § 5.9's table).
+- **A text field in a list row is plain** (`TEXT_FIELD_LOOKS.listRow`, the
+  row added to § 5.4's table), as in a form row: the row draws the segment.
+  The hover cue that darkens a bordered field's frame skips a plain one,
+  which has no frame (`text-field.spec.ts`). The one product field in a row,
+  the visit editor's team note, loses its frame and its inset; no screen of
+  the Screens chapter shows it, so it was captured on its own.
+- **The media slots give `backdrop: media`** (`UI_MEDIA_SLOT_ENVIRONMENT` in
+  `media-slot.ts`): `[uiHeadlinePlate]`, `[uiPassBadge]` and
+  `[uiOccasionDetail]` provide it, so a badge there is the on-media plate
+  with nothing written. `creativo/contextual-defaults` reports, and its fix
+  deletes, a `uiBackdrop="media"` that a slot or a container already gives.
+  Four photo overlays keep theirs (the courses and hiring sections, the
+  landing hero, the gallery lightbox's close): they stand on a photograph no
+  container of the design system draws.
+- **A control's size reaches what it holds.** `uiButton`, `button[uiChip]`
+  and `ui-avatar-group` provide `controlSize` (a chip one rung under its
+  own: its face is smaller than its capsule), which is `containerValues`'s
+  `SET_AROUND` in the lint model. The glyph's size is a knob,
+  `--ui-icon-size`, that the button sets per size; the avatar reads
+  `--ui-avatar-fit` before its tier, the knob three feature sheets now set
+  on their own triggers. Eight ratchet entries go, and two more with the
+  badge and the date tile (below): the list is 109 design-system and 129
+  feature selectors (from 115 and 133).
+- **The badge and the date tile read `surfaceSecondary`** (§ 5.8's as-built
+  note). Visible: a past visit's tile in a list group's row is the surface
+  chip a muted card already gave it (visits, the analytics card), lighter
+  than the grey in light and darker in dark. **Ruled by the owner on
+  2026-12-16: keep it.** The six captures it changes (visits lived-in, and
+  the analytics card lived-in and empty, each in light and dark) are the
+  accepted look.
+- **The Contexts page, § 7.1.** «Override» and «Sample theme» are sections
+  of their own, each over its own matrix, with switches, not controls in the
+  page's bar. «Override» has two switches, because only one of them is
+  reset: an input written on the button wins in every place, the menu's
+  surface included; a modifier set around the cells reaches the content, the
+  bar and the row, and a menu sets its own style for its surface. Under
+  every cell, «knobs» reads the element's computed style (`--ui-button-*`,
+  `--ui-list-row-*`): a registered property prints its resolved value
+  (`radius: 9999px`, `ink: #121212`), another its token by name. The sample
+  sheet is held by the showcase's `sample-theme.spec.ts` (its blocks under
+  `[data-sample-theme]`, the element index's `@uiCssVar` names as each
+  element's knobs), not by `theme-contexts.spec.ts`, which holds the app's
+  sheet alone. «In the app» is `sc-screen-phones`: lazy phones of `visits`,
+  `profile` and `book`, each linking to its screen's page.
+- **«In context» on hand-written pages**, as the earlier phases did for the
+  badge, the avatar, the progress view, the section header and the list row,
+  ahead of their conversion: `sc-context-table` on the text, search, unit
+  and time fields, the switch, the chip, the segmented control, the choice
+  menu, and the date pill and date row (on the month picker's page). Where
+  an element is not drawn, the cell says what to write instead
+  (`looksOrInstead`, `drawnWhere`).
+- **«What it gives its content» is read at run time.** `sc-gives-table`
+  holds a hidden probe inside a real container, and sets a value of every
+  key around it: it prints the context and backdrop the container gives, the
+  keys it resets and those it sets, then each element's look there from its
+  own table. On hand-written pages: the toolbar (top and bottom), the card
+  (plain and muted), the notice, the alert, the list group and a row in it
+  (on the list row's page) and the two action bars. On generated pages, a
+  docs file names it with `contexts: { example,
+gives: true }`, for which the builder prints no table: the form, the tab
+  bar and the modal sheet (its body, and its header's slots in the top
+  bar). The menu's and the section header's pages keep their element
+  tables; the sheet header is the modal sheet's header.
 
 ## 8. Rulings
 

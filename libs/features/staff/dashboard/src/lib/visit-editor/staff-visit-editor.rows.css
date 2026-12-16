@@ -376,20 +376,6 @@
   }
 }
 
-/* The leg's barber, as a pill with his face: the DS small capsule, the
-   portrait leading the name. The portrait sits INSIDE the capsule (owner,
-   2026-09-09: at the pill's full height it "took too much space") — a
-   24px disc with six pixels of capsule around it, the way a person chip
-   carries a face, then the name at a compact gap. */
-.staff-visit__leg-barber {
-  gap: var(--sys-space-compact);
-  padding-inline-start: calc(var(--sys-space-unit) * 1.5);
-}
-
-.staff-visit__leg-barber .ui-avatar {
-  --ui-avatar-disc: calc(var(--sys-space-unit) * 6);
-}
-
 /* ── SWIPE TO DELETE ────────────────────────────────────────────────────
    The row's content slides on `--lib-swipe-x` (the directive's), the act
    waits behind it at the trailing edge. The li clips and rounds as the

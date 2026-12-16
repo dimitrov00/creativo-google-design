@@ -492,8 +492,8 @@
       With no gift to use, the band is its own card, fully rounded and lifted: a
       statement and not a control. The consumer gives it
       <code>role="note"</code>. <code>[uiOccasionDetail]</code> holds one
-      <code>span[uiBadge uiBackdrop="media"]</code> under the title for a
-      consumer that needs it.
+      <code>span[uiBadge]</code> under the title for a consumer that needs it;
+      the slot gives it the media behind it.
     </ng-container>
     <div class="coupon-card__sheet">
       <ui-occasion-band role="note" uiTitle="Рожден ден · 34 г.">
@@ -502,7 +502,7 @@
 
       <ui-occasion-band role="note" uiTitle="Имен ден">
         <ui-icon uiOccasionGlyph uiName="client.birthday" />
-        <span uiOccasionDetail uiBadge uiBackdrop="media">Георгьовден</span>
+        <span uiOccasionDetail uiBadge>Георгьовден</span>
       </ui-occasion-band>
     </div>
   </sc-demo>

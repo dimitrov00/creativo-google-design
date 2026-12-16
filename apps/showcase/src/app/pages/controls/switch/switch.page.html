@@ -233,4 +233,15 @@
     </ng-container>
     <sc-keys [scKeys]="keys" scLabel="Switch keys" />
   </sc-section>
+
+  <sc-section scTitle="In context">
+    <ng-container scAbout>
+      A switch looks the same wherever it is drawn: there is no look for a place
+      to choose. One place does not draw it: in a menu, an on/off choice is a
+      checked item, as SwiftUI draws a <code>Toggle</code> in a
+      <code>Menu</code>, and the lint reports a switch written there. The table
+      is the switch’s own (<code>switch.context.ts</code>).
+    </ng-container>
+    <sc-context-table [scLooks]="contextLooks" scLabel="Switch in context" />
+  </sc-section>
 </sc-page>
