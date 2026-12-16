@@ -163,7 +163,11 @@ export type ShopChip = {
   readonly label: string;
 };
 
-/** A tab's empty words: its title and the line that points to ＋. */
+/**
+ * A tab's empty words: its title and the line that points to the bar's +
+ * (an ASCII plus: the house face has no full-width ＋, which fell back to
+ * a thin CJK glyph in a wide cell).
+ */
 export type EmptyTabWords = {
   readonly titleKey: string;
   readonly bodyKey: string;

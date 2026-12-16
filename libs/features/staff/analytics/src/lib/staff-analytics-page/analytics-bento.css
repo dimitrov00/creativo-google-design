@@ -55,11 +55,15 @@
   grid-area: title;
 }
 
+/* A figure is never cut: a cut figure is a wrong figure («43 ч 55 м…»
+   stood 1px wider than its column). It wraps, balanced, as a SwiftUI
+   `Text` with no `lineLimit` does; the square has room for a second line
+   above its bottom-aligned detail. */
 .analytics-bento__card:not(.analytics-bento__card--wide)
   .analytics-bento__value {
   grid-area: value;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  text-wrap: balance;
 }
 
 .analytics-bento__card:not(.analytics-bento__card--wide)

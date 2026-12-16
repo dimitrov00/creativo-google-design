@@ -480,6 +480,12 @@ describe('AdminPrograms', () => {
       host.querySelector('[data-testid="admin-positions-list"]'),
     ).toBeNull();
     expect(textOf(host, 'admin-programs-empty')).toContain('No positions yet');
+    // The line points to the bar's + with an ASCII plus: the house face
+    // has no full-width ＋ (U+FF0B), which drew thin in a wide CJK cell.
+    expect(textOf(host, 'admin-programs-empty')).toContain(
+      'Add the first one with +.',
+    );
+    expect(textOf(host, 'admin-programs-empty')).not.toContain('＋');
 
     click(host, 'admin-tab-events');
     fixture.detectChanges();
