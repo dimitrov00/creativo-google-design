@@ -611,6 +611,35 @@ describe('sheet-header.css · the collapse', () => {
     expect(hidden.get('padding-block')).toBe('0');
   });
 
+  it('takes the whole bar away where no grabber shows: wider than the drag media, on a page, with the drag indicator hidden', () => {
+    // ≙ `.toolbarVisibility(.hidden, for: .navigationBar)`, which hides the
+    // bar at every size class: a centred dialog keeps no empty 52 row.
+    const wide = declarations(
+      block(
+        block(layer, '@media (min-width: 761px)'),
+        ".ui-sheet-header[data-toolbar-visibility='hidden']",
+      ),
+    );
+    expect(wide.get('display')).toBe('none');
+    const noGrabber = declarations(
+      block(
+        layer,
+        ".ui-sheet-header[data-toolbar-visibility='hidden']:is([data-page], [data-drag-indicator='hidden'])",
+      ),
+    );
+    expect(noGrabber.get('display')).toBe('none');
+  });
+
+  it('draws none of the bar’s slots where the owner hides the toolbar, at any width', () => {
+    const slots = declarations(
+      block(
+        layer,
+        ".ui-sheet-header[data-toolbar-visibility='hidden'] > :is([uileading], [uititle], [uitrailing])",
+      ),
+    );
+    expect(slots.get('display')).toBe('none');
+  });
+
   it('defines every keyframe the ranges name, the exit fading 1 → 0', () => {
     const out = block(layer, '@keyframes ui-sheet-headline-out');
     expect(declarations(block(out, 'from')).get('opacity')).toBe('1');

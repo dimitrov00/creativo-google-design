@@ -99,10 +99,12 @@ export type UiSheetHeaderTitleDisplayMode = 'automatic' | 'inline';
  * - `uiDragIndicator="hidden"` (≙ `.presentationDragIndicator(.hidden)`)
  *   hides the grabber: a full-screen cover, which cannot be dragged.
  * - `uiToolbarVisibility="hidden"` (≙ `.toolbarVisibility(.hidden, for:
- *   .navigationBar)`) takes the bar's row away and keeps the grabber, which
- *   is the presentation's: where the grabber shows (the drag media) the
- *   bar is only as tall as the grabber's band. For a sheet that names
- *   itself in its first row of content and carries its own dismiss there.
+ *   .navigationBar)`) takes the bar's row away at every width, slots and
+ *   all, and keeps the grabber, which is the presentation's: where the
+ *   grabber shows (the drag media) the bar is only as tall as the grabber's
+ *   band; where none shows (wider, on a page, or with `uiDragIndicator`
+ *   hidden) nothing of the bar is drawn. For a sheet that names itself in
+ *   its first row of content and carries its own dismiss there.
  *
  * The grabber is presentation only (shown inside UiSheetBehavior's default
  * drag media, max-width 760px); the OWNER wires drag-to-dismiss pointer
@@ -214,8 +216,9 @@ export class UiSheetHeader implements UiEnvironmentSource {
 
   /**
    * ≙ `.toolbarVisibility(_:for: .navigationBar)`: `hidden` takes the
-   * bar's row away and keeps the grabber, so in the drag media the bar is
-   * only as tall as the grabber's band. Project no slot with it.
+   * bar's row away at every width and draws none of its slots. It keeps
+   * the grabber, so in the drag media the bar is only as tall as the
+   * grabber's band; where no grabber shows, nothing of the bar is drawn.
    */
   readonly uiToolbarVisibility = input<UiSheetHeaderVisibility>('automatic');
 

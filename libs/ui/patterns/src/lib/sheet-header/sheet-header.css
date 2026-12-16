@@ -279,6 +279,32 @@
     }
   }
 
+  /* THE HIDDEN BAR AT EVERY WIDTH. `.toolbarVisibility(.hidden, for:
+     .navigationBar)` takes the bar away whatever the size class, so its
+     slots are never drawn, and the band above is the grabber's alone:
+     where no grabber shows — wider than the drag media (a centred dialog
+     has no drag), on a page, or where the owner hid the drag indicator —
+     nothing of the bar is left, and the content starts at the top edge
+     (≙ a sheet with no navigation bar, whose content owns its own
+     margin). */
+  .ui-sheet-header[data-toolbar-visibility='hidden']
+    > :is([uileading], [uititle], [uitrailing]) {
+    display: none;
+  }
+
+  .ui-sheet-header[data-toolbar-visibility='hidden']:is(
+      [data-page],
+      [data-drag-indicator='hidden']
+    ) {
+    display: none;
+  }
+
+  @media (min-width: 761px) {
+    .ui-sheet-header[data-toolbar-visibility='hidden'] {
+      display: none;
+    }
+  }
+
   /* ── ON A PAGE (`data-page`, 2026-11-09) ─────────────────────────────
      With no scrolling ancestor the header heads a PAGE (sheet-header.ts):
      the analytics card screen's ‹ · title · switch. It keeps every rule

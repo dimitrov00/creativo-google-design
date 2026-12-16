@@ -2610,7 +2610,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         default: 'false',
         required: false,
-        doc: 'Strip the header bar to its grabber — no title, no close control. The bar is right for a sheet whose content needs naming. It is dead weight on one that names itself in its first row: two stacked rows of chrome before any content, where the second already says who and when. Consumers that set this MUST carry their own dismiss affordance in `[sheet-accessory]` — the grabber, the scrim and Escape all still dismiss, but a visible control is not optional (HIG: a sheet always offers a way out that does not require a gesture). The header ELEMENT stays: it owns the grabber and the drag-to-dismiss pointer handlers, and removing it would take both.',
+        doc: 'Strip the header bar to its grabber — no title, no close control; where the sheet has no grabber (wider than a phone, or full screen), no bar. The bar is right for a sheet whose content needs naming. It is dead weight on one that names itself in its first row: two stacked rows of chrome before any content, where the second already says who and when. Consumers that set this MUST carry their own dismiss affordance in `[sheet-accessory]` — the grabber, the scrim and Escape all still dismiss, but a visible control is not optional (HIG: a sheet always offers a way out that does not require a gesture). The header ELEMENT stays: it owns the grabber and the drag-to-dismiss pointer handlers, and removing it would take both.',
       },
       {
         name: 'closeControl',
@@ -8830,7 +8830,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: "'automatic' | 'hidden'",
         default: "'automatic'",
         required: false,
-        doc: "≙ `.toolbarVisibility(_:for: .navigationBar)`: `hidden` takes the bar's row away and keeps the grabber, so in the drag media the bar is only as tall as the grabber's band. Project no slot with it.",
+        doc: "≙ `.toolbarVisibility(_:for: .navigationBar)`: `hidden` takes the bar's row away at every width and draws none of its slots. It keeps the grabber, so in the drag media the bar is only as tall as the grabber's band; where no grabber shows, nothing of the bar is drawn.",
       },
     ],
     slots: [

@@ -77,7 +77,7 @@ export const PAGE: ElementPageContent = {
         id: 'bare-header',
         title: 'Bare header',
         about:
-          '`bareHeader` strips the bar to its grabber, for a sheet that names itself in its first row: a bar above it would be a second row of chrome saying the same thing. The shell writes `uiToolbarVisibility="hidden"` on its header (≙ `.toolbarVisibility(.hidden, for: .navigationBar)`). The header element stays, because it owns the grabber and the drag. The sheet then carries its own dismiss control in `[sheet-accessory]`.',
+          '`bareHeader` strips the bar to its grabber, for a sheet that names itself in its first row: a bar above it would be a second row of chrome saying the same thing. The shell writes `uiToolbarVisibility="hidden"` on its header (≙ `.toolbarVisibility(.hidden, for: .navigationBar)`). The header element stays, because on a phone it owns the grabber and the drag; where the sheet has no grabber (a wider, centred sheet, or a full-screen one) nothing of the bar is drawn. The sheet then carries its own dismiss control in `[sheet-accessory]`.',
       },
       {
         id: 'full-screen',

@@ -218,7 +218,8 @@ export class UiModalSheet implements UiEnvironmentSource, UiSheetDock {
   readonly titleCollapsed = input<boolean | undefined>(undefined);
 
   /**
-   * Strip the header bar to its grabber — no title, no close control.
+   * Strip the header bar to its grabber — no title, no close control; where
+   * the sheet has no grabber (wider than a phone, or full screen), no bar.
    *
    * The bar is right for a sheet whose content needs naming. It is dead weight
    * on one that names itself in its first row: two stacked rows of chrome
