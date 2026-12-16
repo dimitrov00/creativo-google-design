@@ -146,8 +146,8 @@ export interface AnalyticsWords {
     readonly title: string;
     readonly line: (count: string, perHour: string) => string;
     readonly count: (count: number) => string;
-    /** «Подстригване · 42,00 € на час» — a ranked bar's word. */
-    readonly barLabel: (name: string, perHour: string) => string;
+    /** «42,00 € на час» — a ranked bar's detail, drawn whole after its name. */
+    readonly barDetail: (perHour: string) => string;
     /** «28,00 € · 1 път» — a ranked bar's figure. */
     readonly barValue: (value: string, count: string) => string;
     readonly none: string;
@@ -579,7 +579,7 @@ export function analyticsWordsOf(
       title: t('services.title'),
       line: (count, perHour) => t('services.line', { count, perHour }),
       count: counted('services.count'),
-      barLabel: (name, perHour) => t('services.barLabel', { name, perHour }),
+      barDetail: (perHour) => t('services.barDetail', { perHour }),
       barValue: (value, count) => t('services.barValue', { value, count }),
       none: t('services.none'),
     },

@@ -190,34 +190,36 @@
         uiCard
         uiTone="muted"
         uiPadding="regular"
-        class="staff-analytics__goal"
         [attr.data-pace]="ring.paceTag"
         data-testid="analytics-goal-ring"
       >
-        <ui-gauge
-          class="staff-analytics__goal-ring"
-          uiGaugeStyle="circularCapacity"
-          uiControlSize="large"
-          [uiValue]="ring.value"
-          [uiMin]="ring.min"
-          [uiMax]="ring.max"
-          [uiLabel]="ring.label"
-          [uiValueText]="ring.accessibleName"
-        >
-          <span uiCurrentValueLabel>{{ ring.figure }}</span>
-        </ui-gauge>
-        <span class="staff-analytics__goal-lines" aria-hidden="true">
-          <span uiText uiFont="callout" uiWeight="semibold"
-            >{{ ring.rangeText }}</span
+        <!-- ≙ HStack(spacing: 16) { the ring; its two lines } in the card. -->
+        <ui-stack uiAxis="horizontal" uiSpacing="regular" uiAlignment="center">
+          <ui-gauge
+            class="staff-analytics__goal-ring"
+            uiGaugeStyle="circularCapacity"
+            uiControlSize="large"
+            [uiValue]="ring.value"
+            [uiMin]="ring.min"
+            [uiMax]="ring.max"
+            [uiLabel]="ring.label"
+            [uiValueText]="ring.accessibleName"
           >
-          <span
-            uiText
-            uiFont="subheadline"
-            uiForegroundStyle="secondary"
-            data-testid="analytics-goal-pace"
-            >{{ ring.pace }}</span
-          >
-        </span>
+            <span uiCurrentValueLabel>{{ ring.figure }}</span>
+          </ui-gauge>
+          <span class="staff-analytics__goal-lines" aria-hidden="true">
+            <span uiText uiFont="callout" uiWeight="semibold"
+              >{{ ring.rangeText }}</span
+            >
+            <span
+              uiText
+              uiFont="subheadline"
+              uiForegroundStyle="secondary"
+              data-testid="analytics-goal-pace"
+              >{{ ring.pace }}</span
+            >
+          </span>
+        </ui-stack>
       </div>
     </section>
     } } @if (vm.ahead; as ahead) {
@@ -233,27 +235,28 @@
         uiTone="muted"
         uiPadding="regular"
         [uiInteractive]="true"
-        class="staff-analytics__ahead"
         routerLink="/staff/schedule"
         [queryParams]="ahead.link"
         [attr.aria-label]="ahead.accessibleName"
         data-testid="analytics-ahead"
       >
-        <span uiText uiFont="title2" uiWeight="bold">{{ ahead.value }}</span>
-        <span uiText uiFont="footnote" uiForegroundStyle="secondary"
-          >{{ ahead.detail }}</span
-        >
-        <ui-spark-bars
-          class="staff-analytics__ahead-bars"
-          aria-hidden="true"
-          [uiValues]="ahead.spark.values"
-          [uiHighlight]="ahead.spark.highlight"
-          [uiValueText]="ahead.spark.valueText"
-          [uiLabels]="ahead.spark.labels"
-          [uiTracks]="ahead.tracks"
-          uiAxis
-          [uiLabel]="ahead.spark.label"
-        />
+        <ui-stack uiSpacing="tight">
+          <span uiText uiFont="title2" uiWeight="bold">{{ ahead.value }}</span>
+          <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+            >{{ ahead.detail }}</span
+          >
+          <ui-spark-bars
+            class="staff-analytics__ahead-bars"
+            aria-hidden="true"
+            [uiValues]="ahead.spark.values"
+            [uiHighlight]="ahead.spark.highlight"
+            [uiValueText]="ahead.spark.valueText"
+            [uiLabels]="ahead.spark.labels"
+            [uiTracks]="ahead.tracks"
+            uiAxis
+            [uiLabel]="ahead.spark.label"
+          />
+        </ui-stack>
       </a>
     </section>
     } @if (vm.tools.length > 0) {

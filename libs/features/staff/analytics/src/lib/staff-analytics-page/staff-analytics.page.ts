@@ -22,6 +22,7 @@ import {
   UiSkeleton,
 } from '@creativo/ui/controls';
 import { UiIcon, UiLabel } from '@creativo/ui/icons';
+import { UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
   UiFrameDirective,
@@ -93,6 +94,7 @@ const INFO_CLOSE = 'close';
     UiPaddingDirective,
     UiSkeleton,
     UiSparkBars,
+    UiStack,
     UiTextDirective,
     UiWeightDirective,
   ],
