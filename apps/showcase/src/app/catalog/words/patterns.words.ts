@@ -390,6 +390,12 @@ export const PATTERNS_WORDS: readonly WordPair[] = [
   ['Брои се', 'Counts'],
   ['Всяко завършено посещение', 'Any completed visit'],
   ['Посещение с избрани услуги', 'A visit with chosen services'],
+  // The row value's name: its label, then the chosen option.
+  ['Брои се: Всяко завършено посещение', 'Counts: Any completed visit'],
+  [
+    'Брои се: Посещение с избрани услуги',
+    'Counts: A visit with chosen services',
+  ],
   [
     'Брои се посещението на човека на стола, не на този, който е записал.',
     'The visit counts for the person in the chair, not for who booked.',
@@ -408,6 +414,7 @@ export const PATTERNS_WORDS: readonly WordPair[] = [
   ['Отстъпки', 'Discounts'],
   ['{n} приложени', '{n} applied'],
   ['Десето посещение', 'Tenth visit'],
+  ['Рожден ден · Десето посещение', 'Birthday · Tenth visit'],
   ['Бележка', 'Note'],
   [
     'Без машинка отстрани, само ножица.',
