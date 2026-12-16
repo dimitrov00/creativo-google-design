@@ -40,7 +40,7 @@ import {
   UiTextField,
 } from '@creativo/ui/controls';
 import { UiIcon, UiLabel } from '@creativo/ui/icons';
-import { UiRichTextEditor } from '@creativo/ui/controls/rich-text-editor';
+import { UiTextEditor } from '@creativo/ui/controls/text-editor';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiCheckList,
@@ -114,7 +114,7 @@ import {
   imports: [
     NgTemplateOutlet,
     UiPhoneField,
-    UiRichTextEditor,
+    UiTextEditor,
     SiteHeaderComponent,
     TranslocoDirective,
     UiButton,

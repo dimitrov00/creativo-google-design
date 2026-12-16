@@ -45,11 +45,6 @@
   min-inline-size: 0;
 }
 
-.lib-admin-programs__field > textarea {
-  min-block-size: 6rem;
-  resize: vertical;
-}
-
 /* A way to answer: its field, and the mark that takes it away riding the
    field's own line (the caption sits above, a hint below). */
 .lib-admin-programs__contact {

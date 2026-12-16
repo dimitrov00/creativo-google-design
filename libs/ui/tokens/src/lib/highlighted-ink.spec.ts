@@ -2101,8 +2101,7 @@ const SEARCH_FIELD_SOURCE =
   'libs/ui/controls/src/lib/search-field/search-field.ts';
 const CHOICE_MENU_SOURCE =
   'libs/ui/controls/src/lib/choice-menu/choice-menu.ts';
-const RICH_TEXT_EDITOR =
-  'libs/ui/controls/src/lib/rich-text-editor/rich-text-editor.css';
+const RICH_TEXT_EDITOR = 'libs/ui/controls/src/lib/text-editor/text-editor.css';
 
 /** The mark of a floating surface: a menu's, the search field's card. */
 const POPOVER = 'data-popover-surface';
@@ -2622,7 +2621,7 @@ const FINE_POINTER = '@media (hover: hover) and (pointer: fine)';
  * The «/» menu's Markdown shortcut beside a command, and its «esc» beside
  * the closing one.
  */
-const SLASH_HINT = '.ui-rich-text-editor__slash-markdown';
+const SLASH_HINT = '.ui-text-editor__slash-markdown';
 const DESTRUCTIVE_COMMAND =
   ".ui-menu__item:not(.ui-list-row)[data-role='destructive']";
 

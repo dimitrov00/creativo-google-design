@@ -39,3 +39,35 @@ describe('UiTextField', () => {
     expect(el.getAttribute('data-invalid')).toBe('');
   });
 });
+
+@Component({
+  imports: [UiTextField],
+  template: `
+    <textarea uiTextField rows="4" aria-label="Bio"></textarea>
+    <textarea uiTextField aria-label="Note"></textarea>
+    <textarea uiTextField rows="two" aria-label="Reason"></textarea>
+  `,
+})
+class TextareaHostComponent {}
+
+describe('UiTextField on a textarea', () => {
+  const rowsOf = (label: string): string => {
+    const fixture = TestBed.createComponent(TextareaHostComponent);
+    fixture.detectChanges();
+    const host: HTMLElement = fixture.nativeElement;
+    const field = host.querySelector<HTMLElement>(`[aria-label="${label}"]`);
+    return field?.style.getPropertyValue('--ui-text-field-rows') ?? 'missing';
+  };
+
+  it('hands the rows it keeps room for to its sheet', () => {
+    expect(rowsOf('Bio')).toBe('4');
+  });
+
+  it('keeps no extra room when the markup names no rows', () => {
+    expect(rowsOf('Note')).toBe('');
+  });
+
+  it('ignores rows that are no positive whole number', () => {
+    expect(rowsOf('Reason')).toBe('');
+  });
+});

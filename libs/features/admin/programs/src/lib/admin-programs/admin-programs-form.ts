@@ -37,7 +37,7 @@ import {
   translateCodedError,
 } from '@creativo/infrastructure/i18n';
 import type { UiChoiceOption, UiSegment } from '@creativo/ui/controls';
-import type { UiRichImageUpload } from '@creativo/ui/controls/rich-text-editor';
+import type { UiRichImageUpload } from '@creativo/ui/controls/text-editor';
 import type { UiCheckOption } from '@creativo/ui/patterns';
 import { type AdminProgramsStore, ProgramsTab } from '../admin-programs.store';
 import {

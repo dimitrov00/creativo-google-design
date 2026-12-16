@@ -12,6 +12,7 @@ import {
   formatCatalog,
   parseElements,
   render,
+  importOf,
   renderCatalog,
   renderChangelog,
   selectorNames,
@@ -261,6 +262,14 @@ describe('the element API', () => {
     );
     expect(module).toContain('"name": "ui-field"');
     expect(module).toContain('"library": "controls"');
+    expect(module).toContain('"importFrom": "@creativo/ui/controls"');
+  });
+
+  it('imports an element of an entry of its own from that entry', () => {
+    expect(importOf('controls', 'index.ts')).toBe('@creativo/ui/controls');
+    expect(importOf('controls', 'text-editor.ts')).toBe(
+      '@creativo/ui/controls/text-editor',
+    );
   });
 });
 

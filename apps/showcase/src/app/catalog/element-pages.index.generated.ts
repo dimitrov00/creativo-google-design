@@ -9,7 +9,9 @@ export const ELEMENT_PAGE_SLUGS = [
   'label',
   'menu',
   'modal-sheet',
+  'rich-text',
   'tab-bar',
+  'text-editor',
 ] as const;
 
 export type ElementPageSlug = (typeof ELEMENT_PAGE_SLUGS)[number];
@@ -42,9 +44,19 @@ export const ELEMENT_PAGE_INDEX: Readonly<
     title: 'Modal sheet',
     elements: ['ui-modal-sheet', 'ui-sheet-header', 'ui-sheet-action-bar'],
   },
+  'rich-text': {
+    path: '/controls/rich-text',
+    title: 'Rich text',
+    elements: ['ui-rich-text'],
+  },
   'tab-bar': {
     path: '/controls/tab-bar',
     title: 'Tab bar',
     elements: ['uiTabBar'],
+  },
+  'text-editor': {
+    path: '/controls/text-editor',
+    title: 'Text editor',
+    elements: ['ui-text-editor'],
   },
 };

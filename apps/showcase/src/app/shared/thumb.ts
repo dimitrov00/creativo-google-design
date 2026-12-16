@@ -71,6 +71,7 @@ import {
   type UiMark,
   type UiMarkedRun,
   UiMarkedText,
+  UiRichText,
   UiMarkScale,
   UiMedal,
   UiMetric,
@@ -89,7 +90,9 @@ import {
   UiSwipeAction,
 } from '@creativo/ui/patterns';
 import { LocalDate, Weekday } from '@core/primitives';
-import { PhoneSystem } from '@core/systems';
+import { PhoneSystem, RichTextSystem } from '@core/systems';
+import { UiTextEditor } from '@creativo/ui/controls/text-editor';
+import { TEXT_EDITOR_SAMPLES } from '@showcase/examples/controls/text-editor/text-editor.fixture';
 import { UiBackdropDirective } from '@creativo/ui/environment';
 
 const bulgaria = PhoneSystem.parseCountry('BG');
@@ -121,6 +124,7 @@ const FITS: Readonly<Record<string, Fit>> = {
   'divider-and-spacer': fit(1, '9rem'),
   button: fit(1),
   'text-field': fit(0.85, '11rem'),
+  'text-editor': fit(0.72, '16rem'),
   form: fit(0.72, '16rem'),
   slider: fit(0.7, '15rem'),
   'segmented-control': fit(0.72, '15rem'),
@@ -154,6 +158,7 @@ const FITS: Readonly<Record<string, Fit>> = {
   charts: fit(1, '9rem'),
   'mark-scale': fit(0.7, '17rem'),
   'marked-text': fit(1),
+  'rich-text': fit(0.62, '16rem'),
   'streak-track': fit(0.5, '22rem'),
   medal: fit(0.7),
   alert: fit(0.7, '15rem'),
@@ -241,6 +246,7 @@ export function slugOf(path: string): string {
     UiLogo,
     UiMarkScale,
     UiMarkedText,
+    UiRichText,
     UiMedal,
     UiMediaCard,
     UiMetric,
@@ -277,6 +283,7 @@ export function slugOf(path: string): string {
     UiSwipeAction,
     UiSwitch,
     UiTextDirective,
+    UiTextEditor,
     UiTextField,
     UiTimeField,
     UiToolbar,
@@ -320,6 +327,22 @@ export class ScThumb {
     { text: 'Clas', hit: true },
     { text: 'sic cut', hit: false },
   ];
+
+  /** The text editor's words, as the English page writes them. */
+  protected readonly editor = TEXT_EDITOR_SAMPLES.en;
+  protected readonly editorMarkdown = [
+    '# Barber',
+    'We are looking for a **barber** who loves the *classic* techniques.',
+  ].join('\n\n');
+
+  protected readonly richBlocks = RichTextSystem.parse(
+    [
+      '# Classic cut',
+      'Scissors, a **hot towel** and a *straight* razor.',
+      '- Wash and consult',
+      '- Cut and finish',
+    ].join('\n'),
+  );
 
   protected readonly week = [3, 5, 4, 7, 6, 9, 5];
 
