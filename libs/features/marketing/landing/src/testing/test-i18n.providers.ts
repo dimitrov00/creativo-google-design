@@ -82,7 +82,6 @@ const bg: Translation = {
       closedDay: 'Почивен',
       directions: 'Маршрут',
       call: 'Обади се',
-      exploreLocation: 'Разгледай {{location}}',
       book: 'Запази час',
       closesAt: 'Затваря в {{time}}',
       closesSoon: 'Скоро затваря · {{time}}',

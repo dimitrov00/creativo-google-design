@@ -33,10 +33,8 @@ cr-locations {
   order: -1;
 }
 
-/* The map is `ui-map`: its pins, edge chips and MapLibre containment are
-   the design system's (map.css). The sheet's own pin lives in
-   locations-map.css (global) — it is MapLibre-created and never carries
-   Angular's scope attribute, so component-scoped rules can't reach it. */
+/* Both maps — the section's and the sheet's — are `ui-map`: their pins,
+   edge chips and MapLibre containment are the design system's (map.css). */
 
 /* The venue list IS ui-list-group (segmented run, seam separators, card
    corners on the outer pair) — geometry, surfaces and the press shape
@@ -176,7 +174,6 @@ cr-locations {
 }
 
 .location-sheet__map {
-  position: relative;
   inline-size: 100%;
   block-size: 100%;
 }

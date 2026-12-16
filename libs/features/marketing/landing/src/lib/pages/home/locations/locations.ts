@@ -1,32 +1,19 @@
 import { isPlatformBrowser } from '@angular/common';
 import {
-  AfterViewInit,
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  ElementRef,
   PLATFORM_ID,
   ViewEncapsulation,
   computed,
-  effect,
   inject,
   input,
   signal,
 } from '@angular/core';
-import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { UiButton } from '@creativo/ui/button';
-import {
-  MapLibreLoader,
-  UiMap,
-  UiModalSheet,
-  type UiMapPin,
-} from '@creativo/ui/controls';
-import {
-  UI_ICON_OVERRIDES,
-  UiIcon,
-  UiIconRegistry,
-  UiLabel,
-} from '@creativo/ui/icons';
+import { UiMap, UiModalSheet, type UiMapPin } from '@creativo/ui/controls';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiTextDirective,
@@ -41,7 +28,6 @@ import {
   UiSheetActionBar,
   UiStatusIndicator,
 } from '@creativo/ui/patterns';
-import type { Map as MapLibreMap, Marker as MapLibreMarker } from 'maplibre-gl';
 import {
   LocalDate,
   TimeZone,
@@ -60,11 +46,6 @@ import {
 import { shopsHeadingKey } from './locations.presenter';
 import type { ShopVm } from './locations.vm';
 
-/** Theme-matched basemap styles (OpenFreeMap hosts both). */
-const MAP_STYLE_URLS = {
-  light: 'https://tiles.openfreemap.org/styles/positron',
-  dark: 'https://tiles.openfreemap.org/styles/dark',
-} as const;
 const STATUS_REFRESH_MS = 60_000;
 
 /** Index convention: 0 is Sunday, 6 is Saturday — the ISO weekday mod 7. */
@@ -117,27 +98,12 @@ interface ShopOpeningLine {
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class LocationsComponent implements AfterViewInit {
-  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
+export class LocationsComponent {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly transloco = inject(TranslocoService);
-  /** The app's scheme: the basemaps follow it. */
+  /** The app's scheme: both maps' basemaps follow it. */
   protected readonly theme = inject(ThemeService);
   private readonly clock = inject(CLOCK_PORTS);
-  // The sheet's imperative MapLibre DOM can't host <ui-icon>, but its pin's
-  // glyph is still built by the SAME registry (plus any provideUiIcons
-  // overrides), so a remap of 'location.pin' — in code or from the
-  // backend's manifest — reaches the map without touching this file.
-  private readonly icons = inject(UiIconRegistry);
-  private readonly iconOverrides = inject(UI_ICON_OVERRIDES, {
-    optional: true,
-  });
-  // The DS's one way to MapLibre — the library AND its stylesheet, which
-  // left the global bundle (2026-09-26) and now arrives with the map. The
-  // section's map is `ui-map`, which loads it the same way; the sheet's
-  // small map below still builds its own instance (see `ngAfterViewInit`).
-  private readonly mapLibre = inject(MapLibreLoader);
   /** The catalogue's localized pairs, in the session's language. */
   protected readonly words = inject(CatalogWording);
 
@@ -151,45 +117,49 @@ export class LocationsComponent implements AfterViewInit {
   /** «Лесно ще ни намериш.» for one shop, «Нашите локации.» for more. */
   protected readonly headingKey = computed(() => shopsHeadingKey(this.shops()));
 
-  private sheetMap: MapLibreMap | undefined;
-  private sheetMarker: MapLibreMarker | undefined;
-  // `ngAfterViewInit` is async (it awaits MapLibre's lazy load, then
-  // waits on the map's own async 'load' event) — on a slow connection, or if
-  // Safari reloads a backgrounded tab, the component can be destroyed before
-  // that work resumes. Any DestroyRef.onDestroy() call made after the fact
-  // throws NG0911 (uncaught, from inside MapLibre's render loop / Angular's
-  // CD cycle) — confirmed live to also stall unrelated reveal animations
-  // elsewhere on the page. This flag guards every post-await/async
-  // continuation so they bail out instead of touching an already-torn-down
-  // DestroyRef.
-  private destroyed = false;
-
   protected readonly weekdayKeys = WEEKDAY_KEYS;
   protected readonly weekOrder = WEEK_DISPLAY_ORDER;
   /** The dictionary, for the template's status lines (never bare literals). */
   protected readonly ShopOpening = ShopOpening;
 
   protected readonly activeIndex = signal(0);
+  /** The shop whose sheet was opened last, `null` until one is. */
+  private readonly openedShopId = signal<LocationId | null>(null);
   /**
-   * The map's selection: the shop whose sheet was opened last, `null`
-   * until one is. Its pin stays filled, and the camera on it, after the
-   * sheet closes, as the section's map always kept it.
+   * The section map's selection (≙ `Map(selection:)`): the shop opened
+   * last — its pin stays filled, and the camera on it, after the sheet
+   * closes, as the section's map always kept it. Before any is opened, a
+   * lone shop is the one on show (the selection's initial value), so its
+   * pin is filled and the map sits on it at the selected zoom; of several,
+   * none is chosen and the map frames them all.
    */
-  protected readonly chosenShopId = signal<LocationId | null>(null);
+  protected readonly chosenShopId = computed<LocationId | null>(() => {
+    const shops = this.shops();
+    return (
+      this.openedShopId() ??
+      (shops.length === 1 ? (shops[0]?.id ?? null) : null)
+    );
+  });
   /**
-   * One pin per shop, named by what a press does: it opens that shop
-   * («Разгледай Център»).
+   * One pin per shop, named by its place («Креативо · Център»), as every
+   * `ui-map` pin is: a reader hears the place and that it is chosen.
    */
   protected readonly pins = computed<readonly UiMapPin[]>(() =>
     this.shops().map((shop) => ({
       id: shop.id,
       lat: shop.latitude,
       lng: shop.longitude,
-      label: this.transloco.translate('landing.location.exploreLocation', {
-        location: this.words.text(shop.name),
-      }),
+      label: this.words.text(shop.name),
     })),
   );
+  /**
+   * The sheet's map: the shop on show, alone and chosen (≙ a place card's
+   * `Map` with its one `Marker`), the same pin the section draws for it.
+   */
+  protected readonly sheetPins = computed<readonly UiMapPin[]>(() => {
+    const shown = this.activeLocation()?.id;
+    return this.pins().filter((pin) => pin.id === shown);
+  });
   protected readonly sheetOpen = signal(false);
   protected readonly sheetClosing = signal(false);
   /** The clock's instant, re-read every minute — the status lines' "now". */
@@ -206,17 +176,6 @@ export class LocationsComponent implements AfterViewInit {
   );
 
   constructor() {
-    this.destroyRef.onDestroy(() => {
-      this.destroyed = true;
-    });
-
-    // The sheet's basemap follows the app theme — setStyle swaps tiles in
-    // place (the DOM marker survives; it's positioned by projection, not by
-    // a style layer). The section's `ui-map` takes the scheme as an input.
-    effect(() => {
-      this.sheetMap?.setStyle(MAP_STYLE_URLS[this.theme.theme()]);
-    });
-
     if (isPlatformBrowser(this.platformId)) {
       const timer = window.setInterval(
         () => this.now.set(this.clock.nowUtcMs()),
@@ -226,112 +185,15 @@ export class LocationsComponent implements AfterViewInit {
     }
   }
 
-  async ngAfterViewInit(): Promise<void> {
-    if (!isPlatformBrowser(this.platformId)) return;
-
-    const host = this.elementRef.nativeElement;
-
-    // The library and its stylesheet, lazily and once for every map in the
-    // app, already pointed at its worker (see `MapLibreLoader`). Chunks that
-    // cannot be fetched (offline, a deploy that replaced them) fail as soft
-    // as no WebGL does below: logged, the sheet's map left empty, the
-    // location list untouched.
-    const maplibregl = await this.mapLibre.load().catch((error: unknown) => {
-      console.error('[cr-locations] map failed to load:', error);
-      return null;
-    });
-    if (!maplibregl || this.destroyed) return;
-
-    // The sheet's own small map. Its one pin only shows where the shop is —
-    // a picture, not a choice — which `ui-map` (every pin a selectable
-    // toggle) has no form for, so it stays a MapLibre instance of its own.
-    // Its container sits inside <ui-sheet>, which this component hides via
-    // `visibility: hidden` (not `display: none`) while closed, so the
-    // container already has real, stable layout dimensions here regardless
-    // of whether the sheet is currently open — no need to defer this until
-    // the sheet's first open.
-    const sheetMapContainer = host.querySelector<HTMLElement>(
-      '[data-location-sheet-map]',
-    );
-    const initialLocation = this.activeLocation();
-    if (sheetMapContainer && initialLocation) {
-      const location = initialLocation;
-      try {
-        const sheetMap = new maplibregl.Map({
-          container: sheetMapContainer,
-          style: MAP_STYLE_URLS[this.theme.theme()],
-          center: [location.longitude, location.latitude],
-          zoom: 14.5,
-          attributionControl: { compact: true },
-          cooperativeGestures: true,
-        });
-        this.sheetMap = sheetMap;
-        this.collapseAttribution(sheetMap, sheetMapContainer);
-        sheetMap.on('error', (event) =>
-          console.error('[cr-locations] sheet map error:', event.error),
-        );
-        sheetMap.on('load', () => {
-          if (this.destroyed) return;
-          const element = this.createSheetPinElement();
-          this.sheetMarker = new maplibregl.Marker({
-            element,
-            anchor: 'bottom',
-          })
-            .setLngLat([location.longitude, location.latitude])
-            .addTo(sheetMap);
-        });
-
-        this.destroyRef.onDestroy(() => this.sheetMap?.remove());
-      } catch (error) {
-        console.error('[cr-locations] sheet map failed to initialize:', error);
-      }
-    }
-  }
-
-  /**
-   * MapLibre's compact attribution control mounts EXPANDED, so every map
-   * opened with the full "OpenFreeMap © OpenMapTiles · Data from
-   * OpenStreetMap" strip lying across its bottom edge. Collapsing it to
-   * the (i) puck is exactly what MapLibre itself does on drag
-   * (`_updateCompactMinimize`): drop the `maplibregl-compact-show` class.
-   *
-   * It can't be done at construction time: the control mounts EMPTY
-   * (`maplibregl-attrib-empty`, no style loaded yet) and only stamps the
-   * expanded classes once the first `styledata` fills the credits in — so
-   * this waits for the class to appear, collapses once, and then detaches.
-   * Detaching matters: a theme swap re-runs `setStyle`, and re-collapsing
-   * behind a user who deliberately opened the credits would be rude.
-   * Nothing is lost either way — the puck still expands on tap.
-   */
-  private collapseAttribution(map: MapLibreMap, container: HTMLElement): void {
-    const collapse = (): void => {
-      const attribution = container.querySelector(
-        '.maplibregl-ctrl-attrib.maplibregl-compact-show',
-      );
-      if (!attribution) return;
-      attribution.classList.remove('maplibregl-compact-show');
-      map.off('styledata', collapse);
-    };
-    // Listener teardown rides `map.remove()` (already registered by the
-    // caller) for the case where the style never resolves.
-    map.on('styledata', collapse);
-    collapse();
-  }
-
   protected openLocation(index: number): void {
-    const location = this.shops()[index];
     this.activeIndex.set(index);
-    // The map's selection: the chosen pin fills and the camera flies to it
-    // (`ui-map`, at `uiSelectedZoom`).
-    this.chosenShopId.set(location?.id ?? null);
+    // The section map's selection: the chosen pin fills and the camera
+    // flies to it (`ui-map`, at `uiSelectedZoom`); the sheet's map shows
+    // the same shop.
+    this.openedShopId.set(this.shops().at(index)?.id ?? null);
     this.sheetOpen.set(true);
     this.sheetClosing.set(false);
     // Scroller reset on open is ui-modal-sheet's own contract now.
-
-    if (!location || !this.sheetMap) return;
-    const center: [number, number] = [location.longitude, location.latitude];
-    this.sheetMap.jumpTo({ center, zoom: 14.5 });
-    this.sheetMarker?.setLngLat(center);
   }
 
   /** A pin, or the edge chip standing in for it, chose its shop: open it. */
@@ -394,40 +256,5 @@ export class LocationsComponent implements AfterViewInit {
   protected finishClosing(): void {
     this.sheetOpen.set(false);
     this.sheetClosing.set(false);
-  }
-
-  /**
-   * Builds the sheet map's pin: a rounded head carrying a shop icon plus a
-   * pointed tail so the marker's `anchor: 'bottom'` lands exactly on the
-   * coordinate, filled as the shop on show. It opens nothing, so it is a
-   * picture inside the map's `role="group"`, never a control with no name.
-   * Created imperatively for MapLibre, outside Angular's view tree: its
-   * chrome lives in the GLOBAL locations-map.css (imported by styles.css),
-   * because MapLibre-created DOM never receives Angular's `_ngcontent-*`
-   * attribute — see that file's header.
-   */
-  private createSheetPinElement(): HTMLElement {
-    const element = document.createElement('span');
-    element.className = 'locations-map__pin';
-    element.setAttribute('data-active', '');
-
-    const head = document.createElement('span');
-    head.className = 'locations-map__pin-head';
-
-    const icon = this.icons.createElement(
-      document,
-      'location.pin',
-      this.iconOverrides,
-    );
-    if (icon) {
-      icon.classList.add('locations-map__pin-icon');
-      head.appendChild(icon);
-    }
-
-    const tail = document.createElement('span');
-    tail.className = 'locations-map__pin-tail';
-
-    element.append(head, tail);
-    return element;
   }
 }

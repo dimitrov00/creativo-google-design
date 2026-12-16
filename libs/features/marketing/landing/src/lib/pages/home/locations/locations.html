@@ -128,8 +128,10 @@
           <!-- The shops on the design system's map (≙ Map(selection:) with
                a Marker per shop): a pin, or the edge chip pointing at a pin
                the view has cut off, chooses its shop and opens its sheet;
-               the chosen shop's pin is filled and the camera flies to it.
-               The map frames every shop until one is chosen. -->
+               the chosen shop's pin is filled and the camera flies to it
+               when the choice changes. Of several shops, the map frames
+               them all until one is chosen; a lone shop is chosen from the
+               start. -->
           <ui-map
             class="locations__map"
             data-locations-map
@@ -175,16 +177,27 @@
     <div class="location-sheet" data-testid="landing-location-sheet">
       <div class="location-sheet__layout">
         <div class="location-sheet__map-pane">
-          <div
+          <!-- The shop on show, alone and chosen, on the design system's
+               map (≙ a place card's Map with its one Marker): its pin is
+               the section's pin for it, and the camera sits on it. No
+               edge chip, as before: the chip of a pin already chosen
+               cannot bring it back (ui-map moves its camera only when the
+               choice changes). -->
+          <ui-map
             class="location-sheet__map"
             data-location-sheet-map
+            role="group"
             [attr.aria-label]="
                 t('landing.location.sheetMapAria', {
                   location: words.text(location.name),
                 })
               "
-            role="group"
-          ></div>
+            [uiPins]="sheetPins()"
+            [uiSelectedPinId]="location.id"
+            [uiColorScheme]="theme.theme()"
+            [uiSelectedZoom]="14.5"
+            [uiOffscreenIndicators]="false"
+          />
         </div>
 
         <article class="location-sheet__profile">
