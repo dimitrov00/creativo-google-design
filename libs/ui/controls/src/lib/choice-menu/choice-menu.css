@@ -38,7 +38,10 @@
      (`--ui-list-row-accessory-padding`: none where the slot gave it back
      itself, the compact step on a value row and in a form's columns), so
      the row stays its own floor whether the value stands on the label's
-     line or drops under it, and the padding is given back once. The ⌃⌄ is
+     line or drops under it, and the padding is given back once. No cap of
+     its own on its width: one at its box's 100% would undo the overhang
+     and cut the words short of the room the row gives them; in a narrow
+     row it shrinks as the menu's item, its words ending in «…». The ⌃⌄ is
      the row's glyph step (20), the step every mark a row ends in takes
      (owner, 2026-11-06), not the picker's own font. */
   .ui-choice-menu__trigger {
@@ -46,7 +49,7 @@
     align-items: center;
     gap: var(--sys-space-tight);
     min-block-size: var(--control-size-small);
-    max-inline-size: 100%;
+    min-inline-size: 0;
     margin-block: calc(-1 * var(--ui-list-row-accessory-padding, 0px));
     margin-inline-end: calc(-1 * var(--sys-space-compact));
     padding-inline: var(--sys-space-compact);

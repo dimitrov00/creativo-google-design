@@ -556,6 +556,13 @@ describe('choice-menu.css', () => {
     );
     expect(trigger).toContain('padding-inline: var(--sys-space-compact);');
     expect(trigger).toContain('--ui-icon-size: var(--ui-icon-medium);');
+    // No cap of its own: one at 100% of its box would undo the overhang;
+    // in a narrow row it shrinks as the menu's item, its words in «…».
+    expect(trigger).not.toContain('max-inline-size');
+    expect(trigger).toContain('min-inline-size: 0;');
+    expect(rule('.ui-choice-menu__trigger-value')).toContain(
+      'text-overflow: ellipsis;',
+    );
     // No ink of its own: the row's trailing slot decides it.
     expect(trigger).not.toMatch(/(?:^|;)\s*color:/);
     expect(rule('.ui-choice-menu__trigger::before')).toBe(
