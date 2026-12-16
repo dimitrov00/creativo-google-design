@@ -22,6 +22,7 @@ import {
   type UiForegroundStyle,
   UiTextDirective,
   UiVisuallyHiddenDirective,
+  UiWeightDirective,
 } from '@creativo/ui/modifiers';
 import { ClockClosing, formatClock } from '@creativo/ui/wall-clock';
 import {
@@ -132,6 +133,7 @@ export {
     UiIcon,
     UiTextDirective,
     UiVisuallyHiddenDirective,
+    UiWeightDirective,
     StaffEventHead,
   ],
   templateUrl: './staff-time-grid.html',

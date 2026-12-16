@@ -1,4 +1,5 @@
 import {
+  DestroyRef,
   ElementRef,
   Injectable,
   Injector,
@@ -64,6 +65,7 @@ export class StaffWeekStrip {
   private readonly content = inject(CatalogWording);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
 
   /**
    * The strip's CELLS — thirteen weeks of them, and not one of them depends
@@ -136,15 +138,62 @@ export class StaffWeekStrip {
     untracked(() => this.park(week));
   });
 
+  /** The week the strip was last parked on, as its index in the strip. */
+  private parkedIndex: number | null = null;
+
   /** Slide the strip to `week` once it is laid out, and remember it was. */
   park(week: LocalDate): void {
     const first = this.calendar()[0]?.key;
     if (first === undefined) return;
     this.followed.set(`${first}|${week}`);
     const index = Math.round(LocalDate.daysBetween(first, week) / 7);
+    this.parkedIndex = index;
     const host = this.host.nativeElement;
-    afterNextRender(() => settleStripOnWeek(host, index, SETTLE_FRAMES), {
-      injector: this.injector,
+    afterNextRender(
+      () => {
+        settleStripOnWeek(host, index, SETTLE_FRAMES);
+        this.watchWidth(host);
+      },
+      { injector: this.injector },
+    );
+  }
+
+  /**
+   * KEEP THE WEEK WHEN THE STRIP CHANGES WIDTH. A week is one scrollport
+   * wide, so a parked week's offset is `index x width`, and a width that
+   * changes after the settle matched (the bar's late layout on a tall
+   * lived-in day, a rotation, a sidebar opening) left the strip at the old
+   * offset: part-way between two weeks, a cell clipped at each edge and the
+   * shown day off screen (the lived-in captures, 2026-12-16). Calendar's
+   * paged week strip always rests on a whole week holding the selected day.
+   * Only on a change of the strip's own width — a finger paging the strip
+   * changes no width, so it is never pulled back.
+   */
+  private watched: { strip: HTMLElement; observer: ResizeObserver } | null =
+    null;
+
+  private watchWidth(host: HTMLElement): void {
+    if (this.destroyRef.destroyed || typeof ResizeObserver !== 'function') {
+      return;
+    }
+    const strip = host.querySelector<HTMLElement>(
+      '[data-testid="staff-week-strip"]',
+    );
+    // The same strip is watched already; a strip the page rebuilt (the
+    // day's chrome waits on the shop) is watched in the old one's place.
+    if (strip === null || this.watched?.strip === strip) return;
+    this.watched?.observer.disconnect();
+    let width = strip.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (strip.clientWidth === width) return;
+      width = strip.clientWidth;
+      const index = this.parkedIndex;
+      if (index !== null) settleStripOnWeek(host, index, SETTLE_FRAMES);
     });
+    observer.observe(strip);
+    if (this.watched === null) {
+      this.destroyRef.onDestroy(() => this.watched?.observer.disconnect());
+    }
+    this.watched = { strip, observer };
   }
 }

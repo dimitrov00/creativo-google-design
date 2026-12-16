@@ -5818,7 +5818,7 @@ describe('StaffDashboard', () => {
         '[data-testid="staff-visit-sheet"] .modal-sheet__toolbar',
       );
     // The ladder: the bar is the only title.
-    expect(toolbar()?.hasAttribute('data-title-always')).toBe(true);
+    expect(toolbar()?.getAttribute('data-title-display-mode')).toBe('inline');
     // A page with a large title: the bar waits for it to scroll under.
     (
       host().querySelector(
@@ -5826,7 +5826,7 @@ describe('StaffDashboard', () => {
       ) as HTMLElement
     ).click();
     fixture.detectChanges();
-    expect(toolbar()?.hasAttribute('data-title-always')).toBe(false);
+    expect(toolbar()?.getAttribute('data-title-display-mode')).toBeNull();
     const editor = fixture.debugElement.query(By.directive(StaffVisitEditor))
       .componentInstance as StaffVisitEditor;
     editor.pop();
@@ -5836,7 +5836,7 @@ describe('StaffDashboard', () => {
     fixture.detectChanges();
     expect(editor.depth()).toBe(1);
     expect(editor.pageHasNoLargeTitle()).toBe(true);
-    expect(toolbar()?.hasAttribute('data-title-always')).toBe(true);
+    expect(toolbar()?.getAttribute('data-title-display-mode')).toBe('inline');
   });
 
   // The «Нов час» sheet never forwarded the fold (found 2026-09-24): its

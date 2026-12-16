@@ -3627,6 +3627,18 @@ describe('StaffVisitEditor', () => {
           ?.querySelector('.ui-avatar__fallback')
           ?.textContent?.trim(),
       ).toBe('МИ');
+      // The rows stand in their group (their template declares it): the
+      // segment's fill, not the page's content (2026-12-16).
+      expect(
+        find(host, 'staff-visit-picked-user-martin')?.getAttribute(
+          'data-row-background',
+        ),
+      ).toBe('segment');
+      expect(
+        recent
+          ?.querySelector('[role="checkbox"]')
+          ?.getAttribute('data-row-background'),
+      ).toBe('segment');
       expect(
         host.querySelectorAll('[data-testid^="staff-visit-picked-"]').length,
       ).toBe(1);

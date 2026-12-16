@@ -174,7 +174,10 @@
       >
         @for (range of list === 'shifts' ? shifts() : breaks(); track $index) {
         @let at = list + '-' + $index;
-        <li uiListRow uiSize="regular">
+        <!-- The label holds the two pills and no words, so it lets their
+             focus rings out (≙ `.lineLimit(nil)`: nothing here is cut
+             short); the − is the row's accessory, at its trailing edge. -->
+        <li uiListRow uiSize="regular" uiLabelWraps>
           <span class="staff-hours__range">
             <span class="staff-sheet__pill staff-visit__figures">
               <ui-time-field
@@ -193,17 +196,18 @@
                 (uiValueChange)="setEnd(list, $index, $event)"
               />
             </span>
-            <button
-              type="button"
-              uiButton
-              [attr.data-testid]="'staff-hours-' + at + '-remove'"
-              (click)="remove(list, $index)"
-            >
-              <ui-label uiIcon="action.remove" uiLabelStyle="iconOnly"
-                >{{ t('staff.hours.remove') }}</ui-label
-              >
-            </button>
           </span>
+          <button
+            type="button"
+            uiButton
+            uiTrailing
+            [attr.data-testid]="'staff-hours-' + at + '-remove'"
+            (click)="remove(list, $index)"
+          >
+            <ui-label uiIcon="action.remove" uiLabelStyle="iconOnly"
+              >{{ t('staff.hours.remove') }}</ui-label
+            >
+          </button>
         </li>
         }
         <li>
