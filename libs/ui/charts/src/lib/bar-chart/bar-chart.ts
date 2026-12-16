@@ -48,6 +48,15 @@ export type UiChartBar = {
    * inside the name: a speech user says what they see (WCAG 2.5.3).
    */
   readonly name?: string;
+  /**
+   * A horizontal row's figure that belongs to its word (a rate, a share:
+   * «42,67 € на час»), drawn after the word in the quiet ink and NEVER cut:
+   * where the line is short, the word alone yields its end to an ellipsis
+   * (≙ a Swift Charts annotation whose figure is its own `Text`, the name
+   * truncating beside it). Read after the name in the bar's accessible
+   * name. A vertical chart ignores it.
+   */
+  readonly detail?: string;
   readonly parts: readonly UiChartBarPart[];
   readonly tone?: number | null;
 };
@@ -118,14 +127,22 @@ function toneOf(tone: number | null | undefined): number | null {
     : null;
 }
 
-/** The word as it fits beside its figure on a row of `width`. */
+/**
+ * The word as it fits beside its figure on a row of `width`, and beside its
+ * `detail` when it has one: the detail is drawn whole after the word (one
+ * space between them), so only the word yields.
+ */
 export function fitLabel(
   label: string,
   valueText: string,
   width: number,
+  detail = '',
 ): string {
   const room = Math.floor(
-    (width - valueText.length * CHAR_WIDTH - (valueText ? TEXT_GAP : 0)) /
+    (width -
+      valueText.length * CHAR_WIDTH -
+      (valueText ? TEXT_GAP : 0) -
+      (detail ? (detail.length + 1) * CHAR_WIDTH : 0)) /
       CHAR_WIDTH,
   );
   if (label.length <= room) return label;
@@ -146,6 +163,8 @@ type BarMark = {
   /** The bar's index in `uiBars` — what a pick reports and what the texts are read by. */
   readonly index: number;
   readonly label: string;
+  /** A horizontal row's whole detail after its word, or ''. */
+  readonly detail: string;
   readonly valueText: string;
   /**
    * The bar's own accessible name — its name (else its word) and its
@@ -173,8 +192,8 @@ type BarMark = {
  * each bar's parts stacked from the baseline outwards and coloured by
  * their `data-part` hook (charts.css; the kit decides no colour and
  * formats no number). Vertical bars carry their words under the baseline;
- * horizontal bars carry the word and the value text (`uiValueText`, one
- * per bar, pre-formatted) on the line above each bar. `uiRanked` orders
+ * horizontal bars carry the word, its whole `detail` and the value text
+ * (`uiValueText`, one per bar, pre-formatted) on the line above each bar. `uiRanked` orders
  * the bars largest first; `uiHighlightIndex` sets one bar in the accent
  * and the rest in grey (the open-hours card). With `uiPickable`, a tap or
  * Enter/Space on a bar emits its index in `uiBars` (`uiBarPicked`); the
@@ -422,13 +441,17 @@ export class UiBarChart {
         });
       });
       const valueText = texts.at(index) ?? '';
+      const detail = horizontal ? (bar.detail ?? '') : '';
       const row = position * pitch;
       const mark: BarMark = {
         index,
-        label: horizontal ? fitLabel(bar.label, valueText, width) : bar.label,
+        label: horizontal
+          ? fitLabel(bar.label, valueText, width, detail)
+          : bar.label,
+        detail,
         valueText,
         name:
-          [bar.name ?? bar.label, valueText]
+          [bar.name ?? bar.label, detail, valueText]
             .filter((word) => word !== '')
             .join(', ') || null,
         highlight: highlight === index,
@@ -453,7 +476,11 @@ export class UiBarChart {
   });
 
   protected readonly hasLabels = computed(() =>
-    this.uiBars().some((bar) => bar.label !== ''),
+    this.uiBars().some(
+      (bar) =>
+        bar.label !== '' ||
+        (this.uiOrientation() === 'horizontal' && (bar.detail ?? '') !== ''),
+    ),
   );
 
   /**

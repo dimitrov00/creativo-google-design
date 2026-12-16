@@ -94,7 +94,7 @@ exactly as before.
 | `uiLabel`   | `string`                                                                 | required |
 
 A CSS grid; each cell with data sets `--ui-cell-strength` (value ÷ max,
-0 … 1) and `charts.css` tints it on the accent at 10 % + 90 % × strength; a
+0 … 1) and `heatmap.css` tints it on the accent at 10 % + 90 % × strength; a
 cell without data is the control fill. Row and column words are ink.
 
 ### `ui-radar`
@@ -275,8 +275,9 @@ apart from its neighbours and from the solid accent (`WASHES` in
 - The line chart, the heatmap, the radar, the spark bars and the ring carry a `uiVisuallyHidden` table of every
   point / cell (`@creativo/ui/modifiers`), since their figures are not
   printed beside the drawing.
-- Motion runs only after the first frame and never under
-  `prefers-reduced-motion` (the global kill-switch plus the kit's own rule).
+- Motion runs only after the first frame; under `prefers-reduced-motion` the
+  global kill-switch (reduced-motion.css) cuts it to 1 ms, so a cross-fade's
+  leaving shape still drops on its `animationend`.
 
 ## Running unit tests
 

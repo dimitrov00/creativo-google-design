@@ -80,18 +80,6 @@ const TERTIARY_ALLOWED: readonly TertiaryAllowed[] = [
       'A mark: the placeholder glyph of a bag line whose service has no photo.',
   },
   {
-    file: 'libs/features/shared/visits/src/lib/event-head/staff-event-head.css',
-    selector:
-      '.staff-event-head__line ui-icon, .staff-event-head__quote ui-icon',
-    reason:
-      'Marks: the glyphs before the event head’s fact lines and its quote.',
-  },
-  {
-    file: 'libs/features/staff/dashboard/src/lib/staff-dashboard/staff-dashboard.css',
-    selector: '.agenda-card__party ui-icon',
-    reason: 'A mark: the party glyph beside the agenda card’s head count.',
-  },
-  {
     file: 'libs/features/staff/dashboard/src/lib/staff-dashboard/staff-dashboard.css',
     selector: '.staff-run__open',
     reason:

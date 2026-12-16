@@ -186,6 +186,11 @@
     fill: var(--sys-color-foreground);
   }
 
+  /* A row's detail after its word: the figure's quiet ink, never cut. */
+  .ui-bar-chart__detail {
+    fill: var(--sys-color-secondary-label);
+  }
+
   .ui-bar-chart__value {
     text-anchor: end;
   }
@@ -195,8 +200,8 @@
   }
 
   /* MOTION — a live change after the first frame glides a bar's length and
-     its place in the stack; the global switch (reduced-motion.css) and
-     charts.css hold it still under reduced motion. */
+     its place in the stack; the global switch (reduced-motion.css) holds it
+     still under reduced motion. */
   @media (prefers-reduced-motion: no-preference) {
     .ui-bar-chart[data-settled] .ui-bar-chart__segment {
       transition:

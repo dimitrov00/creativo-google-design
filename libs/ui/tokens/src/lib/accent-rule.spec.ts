@@ -72,6 +72,7 @@ const CHIP = 'libs/ui/controls/src/lib/chip/chip.css';
 const DATE_TILE = 'libs/ui/patterns/src/lib/date-tile/date-tile.css';
 const DATE_BADGE = 'libs/ui/patterns/src/lib/date-badge/date-badge.css';
 const MODIFIERS = 'libs/ui/modifiers/modifiers.css';
+const ICON = 'libs/ui/icons/src/lib/icon/icon.css';
 const SHEET_PILL =
   'libs/features/staff/dashboard/src/lib/shared/staff-sheet-pill.css';
 
@@ -462,6 +463,19 @@ describe('5 · the accent as `color`', () => {
     expect(outlaws).toEqual([]);
   });
 
+  it('a glyph’s ink knob may carry the accent: icon.css is the one sheet that reads --ui-icon-ink, so it can only ever ink a glyph', () => {
+    // §5 reads `color` alone, so a knob that carries the accent slips past
+    // it. `--ui-icon-ink` may, because its one reader is the glyph itself:
+    // a button or a chip that sets it on itself inks its glyph, never its
+    // words. (Another element's ink knob, `--ui-avatar-ink`, is held by that
+    // element's spec, as the header says.)
+    const readers = lawRules().filter((rule) =>
+      /var\(\s*--ui-icon-ink\b/.test(rule.body),
+    );
+    expect(readers.map((rule) => rule.file)).toEqual([ICON]);
+    expect(readers.map((rule) => rule.selector)).toEqual([':where(.ui-icon)']);
+  });
+
   it('no cut of the accent is mixed into an ink', () => {
     const mixed = lawRules()
       .filter((rule) =>
@@ -710,8 +724,10 @@ const ON_ACCENT_ALLOWED: readonly Allowed[] = [
     reason: 'a ticked box’s check on the solid square: a mark',
   },
   {
+    // Through the filled button's two knobs, set on its own class (≙ `.tint`
+    // on that one toolbar item).
     file: 'libs/features/client/appointments/src/lib/client-appointments/client-appointments.css',
-    selector: '.appointments__add.ui-button',
+    selector: '.appointments__add',
     reason: 'the round add button: a plus on the solid disc, a mark',
   },
   {
@@ -745,8 +761,19 @@ const ON_ACCENT_ALLOWED: readonly Allowed[] = [
 
 const ON_ACCENT = /var\(\s*--sys-color-on-accent\s*[,)]/;
 
+/**
+ * The filled button's ink knob (button.ts): a caller that tints one button
+ * sets its fill and its ink on it, so white reaches the solid accent
+ * through the knob instead of `color`.
+ */
+const PROMINENT_INK = '--ui-button-prominent-ink';
+
+const inksOnAccent = (rule: CssRule): boolean =>
+  paintsWith(rule, ON_ACCENT) ||
+  ON_ACCENT.test(declared(rule.body, PROMINENT_INK) ?? '');
+
 describe('7 · white on the accent', () => {
-  const painted = lawRules().filter((rule) => paintsWith(rule, ON_ACCENT));
+  const painted = lawRules().filter(inksOnAccent);
 
   it('finds the rules it is about', () => {
     expect(painted.length).toBeGreaterThan(5);

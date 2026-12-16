@@ -141,20 +141,19 @@
   }
 
   /* MOTION — a new series fades in over the old one fading out, after the
-     first frame only; the global switch (reduced-motion.css) and charts.css
-     hold both still under reduced motion. */
-  @media (prefers-reduced-motion: no-preference) {
-    .ui-line-chart[data-settled] .ui-line-chart__path[data-enter],
-    .ui-line-chart[data-settled] .ui-line-chart__area[data-enter] {
-      animation: ui-line-chart-enter var(--sys-motion-duration-deliberate)
-        var(--sys-motion-ease-standard);
-    }
+     first frame only. Under reduced motion the global switch
+     (reduced-motion.css) cuts the fade to 1 ms, so the old line and its
+     area still drop on their animationend (line-chart.html). */
+  .ui-line-chart[data-settled] .ui-line-chart__path[data-enter],
+  .ui-line-chart[data-settled] .ui-line-chart__area[data-enter] {
+    animation: ui-line-chart-enter var(--sys-motion-duration-deliberate)
+      var(--sys-motion-ease-standard);
+  }
 
-    .ui-line-chart[data-settled] .ui-line-chart__path[data-leave],
-    .ui-line-chart[data-settled] .ui-line-chart__area[data-leave] {
-      animation: ui-line-chart-leave var(--sys-motion-duration-deliberate)
-        var(--sys-motion-ease-standard) forwards;
-    }
+  .ui-line-chart[data-settled] .ui-line-chart__path[data-leave],
+  .ui-line-chart[data-settled] .ui-line-chart__area[data-leave] {
+    animation: ui-line-chart-leave var(--sys-motion-duration-deliberate)
+      var(--sys-motion-ease-standard) forwards;
   }
 
   @keyframes ui-line-chart-enter {

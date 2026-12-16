@@ -1,27 +1,6 @@
 {
   "// about": "The stylesheet rules that still style a design-system element from outside it, waived until each is retired (docs/styling-conventions.md «Theming by context»). designSystem: selectors of a libs/ui sheet that name another element or pick what stands around their own (creativo/ds-sheet-scope). features: selectors of a libs/features or apps/web sheet that name a design-system element (creativo/feature-sheet-scope). This list only shrinks: stylelint fails on a listed selector its sheet no longer has, and tools/lint-rules/stylesheet-ratchet.mjs --check fails on a listed sheet that is gone and on any entry the base branch's list did not have. Never add an entry: say it with the element's inputs, its place, or a custom property it documents.",
   "designSystem": {
-    "libs/ui/charts/src/lib/charts.css": [
-      ".ui-heatmap__cell[data-cell]",
-      ".ui-bar-chart__segment",
-      ".ui-line-chart__path",
-      ".ui-line-chart__area",
-      ".ui-radar__polygon",
-      ".ui-spark-bars__bars",
-      ".ui-ring-chart__segments"
-    ],
-    "libs/ui/modifiers/modifiers.css": [
-      "[data-interactive]:has(.ui-badge[data-prominence='increased']:is([data-tone='success'], [data-tone='warning'], [data-tone='destructive']))",
-      ":where([data-interactive] .ui-badge[data-prominence='increased']:is([data-tone='success'], [data-tone='warning'], [data-tone='destructive']))",
-      ".ui-button[data-material]",
-      ".ui-button[data-material][data-button-style='strokedBorder']:hover:not(:disabled)",
-      ".ui-button[data-material][data-button-style='plain']:hover:not(:disabled)",
-      ".ui-button[data-material][data-button-style='strokedBorder']:active:not(:disabled)",
-      ".ui-button[data-material][data-button-style='plain']:active:not(:disabled)",
-      ":where([data-popover-surface])",
-      ":where(.ui-button[data-button-style='bordered'], .ui-chip, .ui-text-field, .ui-segmented-control__track, .ui-search-field .ui-search-field__frame)",
-      ".ui-divider"
-    ],
     "libs/ui/patterns/src/lib/coupon-card/coupon-card.css": [
       ".ui-coupon-card > .ui-occasion-band"
     ],

@@ -150,6 +150,19 @@
     text-align: end;
   }
 
+  /* ── Line limit (uiLineLimit → data-line-limit, --ui-line-limit) ──
+     ≙ SwiftUI .lineLimit(_:): the text wraps up to that many lines and
+     the last one ends in an ellipsis; a word longer than the line breaks
+     inside itself rather than run out of the box. */
+  [data-line-limit] {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--ui-line-limit);
+    line-clamp: var(--ui-line-limit);
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+
   [data-padding='none'] {
     padding: var(--sys-space-none);
   }
@@ -262,6 +275,20 @@
   :where([data-interactive]) {
     transition: transform var(--sys-motion-duration-instant)
       var(--sys-motion-ease-standard);
+  }
+
+  /* On a native button or link the surface IS the face (≙ a Button with
+     .buttonStyle(.plain), which draws its label and no chrome): the
+     platform's padding, border, fill, link ink and underline go. Zero
+     specificity, so any element's own rule or a caller's class still wins;
+     no display, since layout is the caller's. */
+  :where(button[data-interactive], a[data-interactive]) {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: none;
   }
 
   [data-interactive]::after {
@@ -453,6 +480,11 @@
      one level over the layer (≙ UIKit, where a cell's highlight is drawn
      behind its content) and reads as it does at rest, in every state.
 
+     THE CONTRACT IS AN ATTRIBUTE, `data-over-state-layer`, which any
+     element that must read unwashed may stamp on itself; the capsule does
+     (badge.ts: an `increased` success, warning or destructive tone). The
+     grammar below names no element.
+
      THE LEVEL IS THE SURFACE'S OWN BUSINESS, as a count on a quick
      action's disc is the disc's (quick-actions.css: «above the state
      layer so a hover never tints it») and a focused row's is the list
@@ -480,23 +512,10 @@
      fill; elsewhere 8.30). A neutral capsule lifted would stand out of
      the ground it is meant to sit in. highlighted-ink.spec.ts holds the
      numbers. */
-  [data-interactive]:has(
-    .ui-badge[data-prominence='increased']:is(
-        [data-tone='success'],
-        [data-tone='warning'],
-        [data-tone='destructive']
-      )
-  ) {
+  [data-interactive]:has([data-over-state-layer]) {
     isolation: isolate;
   }
-  :where(
-    [data-interactive]
-      .ui-badge[data-prominence='increased']:is(
-        [data-tone='success'],
-        [data-tone='warning'],
-        [data-tone='destructive']
-      )
-  ) {
+  :where([data-interactive] [data-over-state-layer]) {
     position: relative;
     z-index: 1;
   }
@@ -600,94 +619,11 @@
       saturate(var(--sys-material-saturation));
   }
 
-  /* Controls reset `background` in their own base rule (`.ui-button {
-     background: transparent }` lands LATER in sys-components via component
-     style injection, so the generic rule above loses the fill and the
-     button reads as blur-only glass — confirmed live 2026-07-23). Restated
-     at control specificity; filled variants (prominent/tinted/destructive)
-     still win with their own (0,2,0) variant rules further down the layer,
-     so material fill only shows through the quiet variants — the intended
-     composition. */
-  .ui-button[data-material] {
-    background-color: var(--ui-material-fill);
-  }
-
-  /* Hover/press on a glass button LAYERS the state tint INTO the material
-     fill — it must never replace it (button.css's quiet-variant hover sets
-     a plain currentColor fill, which killed the glass on hover: the button
-     flashed from translucent to flat. Owner call 2026-07-23). Higher
-     specificity than the variant hover rules so the material composition
-     wins for background-color while blur stays untouched. */
-  @media (hover: hover) {
-    .ui-button[data-material][data-button-style='strokedBorder']:hover:not(
-        :disabled
-      ),
-    .ui-button[data-material][data-button-style='plain']:hover:not(:disabled) {
-      background-color: color-mix(
-        in srgb,
-        currentColor var(--sys-alpha-fill-hover),
-        var(--ui-material-fill)
-      );
-    }
-  }
-  .ui-button[data-material][data-button-style='strokedBorder']:active:not(
-      :disabled
-    ),
-  .ui-button[data-material][data-button-style='plain']:active:not(:disabled) {
-    background-color: color-mix(
-      in srgb,
-      currentColor var(--sys-alpha-press),
-      var(--ui-material-fill)
-    );
-  }
-
-  /* ── Floating chrome — the environment a bar gives its controls ──
-     (2026-11-05, ≙ iOS 26: a control in a toolbar is glass.) A control's
-     translucent fill is drawn for a page, where the surface behind it is
-     still; in a bar that content SCROLLS UNDER, the letters passing beneath
-     read straight through it. A bar therefore sets
-     `--ui-control-backdrop`, and every translucent FILL control reads it as
-     its backdrop: the thin tier of the one material recipe (blur and
-     saturation — the fill on top is unchanged, so the contrast every control
-     was tuned for still holds). Outside a bar the variable is unset and the
-     backdrop is `none`.
-
-     WHO WRITES IT (contextual styling, 2026-12-15). The containers write it
-     on their own host, from the environment they provide, so the context
-     they stamp (`data-ui-provides`) and the backdrop CSS inherits cannot
-     disagree (docs/designs/contextual-styling.md § 3.2;
-     `libs/ui/patterns/src/lib/floating-chrome/control-backdrop.ts`): the
-     page and sheet action bars, a page's sheet header, and a menu's surface,
-     which sets it back to `none`. The rule below resets it on every other
-     popover surface (a search field's suggestions) the same way.
-
-     COST. A backdrop filter is a compositing layer re-sampled every frame
-     the content under it moves, priced by its AREA. So it is scoped to the
-     chrome content passes under — a bar holds a handful of 36–52px controls
-     — and to the thin tier; never set on in-flow controls (a field in a form
-     has nothing moving behind it, the blur would only buy a layer), and
-     reset on a popover, which is already a material of its own (and a
-     backdrop root: a blur nested inside one samples only the popover).
-     Opaque controls (prominent, filled) and fill-less ones (plain) read
-     nothing: there is nothing to see through. A search field's FRAME reads
-     it, not only its input: an `<input>`'s own backdrop is not drawn in
-     every engine (the bar's ✕ and chips frosted, the field beside them
-     showed the text under it, 2026-11-05). Zero specificity, so a
-     control's own material (`glass`, `uiMaterial`) always wins. */
-  :where([data-popover-surface]) {
-    --ui-control-backdrop: none;
-  }
-
-  :where(
-    .ui-button[data-button-style='bordered'],
-    .ui-chip,
-    .ui-text-field,
-    .ui-segmented-control__track,
-    .ui-search-field .ui-search-field__frame
-  ) {
-    -webkit-backdrop-filter: var(--ui-control-backdrop, none);
-    backdrop-filter: var(--ui-control-backdrop, none);
-  }
+  /* A button's glass is its own style, `uiButtonStyle="glass"` (≙
+     .buttonStyle(.glass)), never this modifier on it; in a bar, the bar
+     frosts its translucent controls (`--ui-control-backdrop`, which each
+     control reads in its own sheet; the contract is control-backdrop.ts in
+     @creativo/ui/environment). */
 
   [data-material='thin'] {
     --ui-material-blur: var(--sys-material-thin-blur);
@@ -916,17 +852,14 @@
 
   /* ── Forced colours (Windows High Contrast) ──────────────────────────
      The system repaints backgrounds and drops shadows, so everything this
-     system draws with a fill or a glow is gone: a divider, a ring made of
+     system draws with a fill or a glow is gone: a ring made of
      `box-shadow`, a field whose focus is a border colour. Focus gets a
-     real outline in the system's own highlight, whatever the element says;
-     a divider is drawn in the system's text colour. */
+     real outline in the system's own highlight, whatever the element says.
+     (A divider draws itself in the system's text colour: divider.css.) */
   @media (forced-colors: active) {
     :focus-visible {
       outline: 2px solid Highlight !important;
       outline-offset: 2px !important;
-    }
-    .ui-divider {
-      background: CanvasText;
     }
   }
 }

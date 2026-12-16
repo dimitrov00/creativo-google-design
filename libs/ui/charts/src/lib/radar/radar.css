@@ -80,19 +80,18 @@
   }
 
   /* MOTION — a new shape fades in over the old one fading out, after the
-     first frame only; the global switch (reduced-motion.css) and charts.css
-     hold both still under reduced motion. */
-  @media (prefers-reduced-motion: no-preference) {
-    .ui-radar[data-settled] .ui-radar__polygon[data-enter],
-    .ui-radar[data-settled] .ui-radar__dot[data-enter] {
-      animation: ui-radar-enter var(--sys-motion-duration-deliberate)
-        var(--sys-motion-ease-standard);
-    }
+     first frame only. Under reduced motion the global switch
+     (reduced-motion.css) cuts the fade to 1 ms, so the old shape still
+     drops on its animationend (radar.html). */
+  .ui-radar[data-settled] .ui-radar__polygon[data-enter],
+  .ui-radar[data-settled] .ui-radar__dot[data-enter] {
+    animation: ui-radar-enter var(--sys-motion-duration-deliberate)
+      var(--sys-motion-ease-standard);
+  }
 
-    .ui-radar[data-settled] .ui-radar__polygon[data-leave] {
-      animation: ui-radar-leave var(--sys-motion-duration-deliberate)
-        var(--sys-motion-ease-standard) forwards;
-    }
+  .ui-radar[data-settled] .ui-radar__polygon[data-leave] {
+    animation: ui-radar-leave var(--sys-motion-duration-deliberate)
+      var(--sys-motion-ease-standard) forwards;
   }
 
   @keyframes ui-radar-enter {

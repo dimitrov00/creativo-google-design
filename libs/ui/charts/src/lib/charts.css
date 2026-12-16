@@ -163,32 +163,4 @@
       ),
       var(--ui-chart-paint);
   }
-
-  /* ── the heatmap's ramp ────────────────────────────────────────────────
-     A cell with data is the accent at 10 % + 90 % × its strength; a cell
-     with none is the control fill. */
-  .ui-heatmap__cell[data-cell] {
-    background: color-mix(
-      in srgb,
-      var(--sys-color-accent) calc(10% + var(--ui-cell-strength, 0) * 90%),
-      transparent
-    );
-  }
-
-  /* ── motion ──────────────────────────────────────────────────────────
-     Every glide here is a LIVE change after the first frame (`data-settled`
-     on the host); the global kill-switch (reduced-motion.css) shortens it
-     to 1 ms under prefers-reduced-motion, and these rules repeat the
-     promise for a page that imports the kit without it. */
-  @media (prefers-reduced-motion: reduce) {
-    .ui-bar-chart__segment,
-    .ui-line-chart__path,
-    .ui-line-chart__area,
-    .ui-radar__polygon,
-    .ui-spark-bars__bars,
-    .ui-ring-chart__segments {
-      transition: none;
-      animation: none;
-    }
-  }
 }

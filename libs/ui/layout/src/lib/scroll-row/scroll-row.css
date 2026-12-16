@@ -116,8 +116,8 @@
      `count − 1` gaps come off the width first, and an item spanning more
      than one column takes the gaps it covers. The width is published as
      `--ui-scroll-row-item` (its `100%` is the row's content box wherever
-     it is used), so a row that lays its items on tracks sizes its columns
-     by the same share (medal.css, a rail of medal tiles). */
+     it is used), so the items, or a caller that lays them on tracks of its
+     own, size by the same share. */
   .ui-scroll-row[data-relative] {
     --ui-scroll-row-item: calc(
       (100% - (var(--ui-scroll-row-count) - 1) * var(--ui-scroll-row-gap)) /

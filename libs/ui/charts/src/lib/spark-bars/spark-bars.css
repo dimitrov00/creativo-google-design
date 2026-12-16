@@ -68,18 +68,17 @@
   }
 
   /* MOTION — new values fade in over the old bars fading out, after the
-     first frame only; the global switch (reduced-motion.css) and charts.css
-     hold both still under reduced motion. */
-  @media (prefers-reduced-motion: no-preference) {
-    .ui-spark-bars[data-settled] .ui-spark-bars__bars[data-enter] {
-      animation: ui-spark-bars-enter var(--sys-motion-duration-deliberate)
-        var(--sys-motion-ease-standard);
-    }
+     first frame only. Under reduced motion the global switch
+     (reduced-motion.css) cuts the fade to 1 ms, so the old bars still drop
+     on their animationend (spark-bars.html). */
+  .ui-spark-bars[data-settled] .ui-spark-bars__bars[data-enter] {
+    animation: ui-spark-bars-enter var(--sys-motion-duration-deliberate)
+      var(--sys-motion-ease-standard);
+  }
 
-    .ui-spark-bars[data-settled] .ui-spark-bars__bars[data-leave] {
-      animation: ui-spark-bars-leave var(--sys-motion-duration-deliberate)
-        var(--sys-motion-ease-standard) forwards;
-    }
+  .ui-spark-bars[data-settled] .ui-spark-bars__bars[data-leave] {
+    animation: ui-spark-bars-leave var(--sys-motion-duration-deliberate)
+      var(--sys-motion-ease-standard) forwards;
   }
 
   @keyframes ui-spark-bars-enter {

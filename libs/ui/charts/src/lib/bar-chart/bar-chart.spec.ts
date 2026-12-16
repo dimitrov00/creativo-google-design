@@ -376,6 +376,41 @@ describe('UiBarChart', () => {
     ]);
   });
 
+  it('draws a row’s detail whole after its word, in its own tspan, and cuts only the word', () => {
+    const name = 'Класическо подстригване с измиване';
+    const { chart, bars } = render((host) => {
+      host.orientation.set('horizontal');
+      host.bars.set([
+        {
+          label: name,
+          detail: '52,67 € на час',
+          parts: [{ part: UiChartPart.Worked, value: 1 }],
+        },
+      ]);
+      host.valueText.set(['1234,00 € · 22 пъти']);
+    });
+    const label = chart.querySelector('.ui-bar-chart__label');
+    const detail = label?.querySelector('tspan.ui-bar-chart__detail');
+    expect(detail?.textContent).toBe('52,67 € на час');
+    const word = label?.firstChild?.textContent?.trim() ?? '';
+    expect(word.endsWith('…')).toBe(true);
+    expect(word).toBe(
+      fitLabel(name, '1234,00 € · 22 пъти', 320, '52,67 € на час'),
+    );
+    // The name says the word whole, then the detail, then the figure.
+    expect(bars()[0]?.getAttribute('aria-label')).toBe(
+      `${name}, 52,67 € на час, 1234,00 € · 22 пъти`,
+    );
+  });
+
+  it('ignores a detail on a vertical chart', () => {
+    const { chart, bars } = render((host) =>
+      host.bars.set(WEEK.map((bar) => ({ ...bar, detail: 'нещо' }))),
+    );
+    expect(chart.querySelector('.ui-bar-chart__detail')).toBeNull();
+    expect(bars()[0]?.getAttribute('aria-label')).toBe('пн, 8 ч');
+  });
+
   it('gives a horizontal bar with no word and no figure no words line — the bar starts at the top', () => {
     const { chart, bars, segments } = render((host) => {
       host.orientation.set('horizontal');
@@ -554,6 +589,17 @@ describe('fitLabel — a row’s word beside its figure', () => {
     expect(fitLabel(long, '', 358)).toBe(long);
   });
 
+  it('keeps the detail whole and gives the word only the room it leaves', () => {
+    const long = 'Класическа подстрижка';
+    expect(fitLabel(long, '237,00 €', 358, '21,98 € на час')).toBe(long);
+    const fitted = fitLabel(long, '237,00 € · 22 пъти', 260, '21,98 € на час');
+    expect(fitted.endsWith('…')).toBe(true);
+    // The detail and its space take their room before the word does.
+    expect(fitted.length).toBeLessThan(
+      fitLabel(long, '237,00 € · 22 пъти', 260).length,
+    );
+  });
+
   it('leaves at least the ellipsis on a row too narrow for any word', () => {
     expect(fitLabel('Фейд', '618,00 € · 36 пъти', 100)).toBe('…');
   });
@@ -578,6 +624,12 @@ describe('bar-chart.css', () => {
     }
     return found[0]?.[2] ?? '';
   }
+
+  it('inks a row’s detail in the secondary ink, apart from its word', () => {
+    expect(rule('.ui-bar-chart__detail')).toContain(
+      'fill: var(--sys-color-secondary-label);',
+    );
+  });
 
   it('sets the ticks’ amounts in the secondary ink — the tertiary is 2.85:1 at 11 px', () => {
     expect(rule('.ui-bar-chart__tick-label')).toContain(

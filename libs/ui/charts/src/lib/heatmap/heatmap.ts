@@ -32,7 +32,7 @@ const clamp01 = (value: number): number => Math.min(1, Math.max(0, value));
 /**
  * THE HEATMAP — a CSS grid of rows × columns (weekday × hour), each cell
  * with data tinted on the accent by `--ui-cell-strength` (its value over
- * its max, 0 … 1: charts.css draws 10 % at nothing and 100 % at the top),
+ * its max, 0 … 1: heatmap.css draws 10 % at nothing and 100 % at the top),
  * a cell without data in the control fill. The words along the edges are
  * ink. The kit decides nothing: which cells exist, their values and their
  * scale arrive in `uiCells`.

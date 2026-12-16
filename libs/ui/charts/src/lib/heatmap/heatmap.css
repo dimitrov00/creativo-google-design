@@ -20,13 +20,23 @@
   }
 
   /* A cell is square, a touch rounded; without data it is the control
-     fill (the ramp for a cell with data lives in charts.css). */
+     fill (a cell with data takes the ramp below). */
   .ui-heatmap__cell {
     display: block;
     aspect-ratio: 1;
     border-radius: calc(var(--control-radius-subtle) / 2);
     corner-shape: var(--sys-corner-shape);
     background: var(--sys-color-fill);
+  }
+
+  /* A cell with data is the accent at 10 % + 90 % × its strength
+     (`--ui-cell-strength`, set by heatmap.html). */
+  .ui-heatmap__cell[data-cell] {
+    background: color-mix(
+      in srgb,
+      var(--sys-color-accent) calc(10% + var(--ui-cell-strength, 0) * 90%),
+      transparent
+    );
   }
 
   /* WORDS ARE INK: the caption role in the quiet ink — hours over their
