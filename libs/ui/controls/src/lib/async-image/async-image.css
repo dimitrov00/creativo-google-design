@@ -1,8 +1,24 @@
+/* The zoom knob, registered NOT inheriting: it is a knob of one image's own
+   host (`--ui-async-image-zoom`, documented on the element), so a value set
+   on an ancestor — a gallery tile round the picture — never reaches an image
+   nested deeper (an avatar's, a media card's): a nested image's host starts
+   again at `none`. Each host hands its own value to its picture (below).
+   Outside the layer: a registration is global by nature. */
+@property --ui-async-image-zoom {
+  syntax: '<number> | none';
+  inherits: false;
+  initial-value: none;
+}
+
 @layer sys-components {
   .ui-async-image {
     position: relative;
     display: block;
     overflow: hidden;
+    /* The host's own zoom, handed to its picture. Every host restates it
+       from its own knob, so a picture inside a nested image reads that
+       image's value, never an outer one's. */
+    --ui-async-image-scale: var(--ui-async-image-zoom, none);
   }
 
   /* Placeholder fills the box under the image; it cross-fades out as the
@@ -27,8 +43,15 @@
     block-size: 100%;
     object-fit: cover;
     opacity: 0;
-    transition: opacity var(--sys-motion-duration-regular)
-      var(--sys-motion-ease-standard);
+    /* How far the picture is scaled inside its frame (`--ui-async-image-zoom`,
+       set on the ui-async-image itself): a gallery tile's hover zoom, the
+       frame, its ring and its corners staying put. Its own host's value and
+       no other (above). `none` by default, which makes no stacking context;
+       the zoom eases on the slowest rung. */
+    scale: var(--ui-async-image-scale);
+    transition:
+      opacity var(--sys-motion-duration-regular) var(--sys-motion-ease-standard),
+      scale var(--sys-motion-duration-slowest) var(--sys-motion-ease-standard);
   }
   .ui-async-image[data-state='loaded'] .ui-async-image__image {
     opacity: 1;

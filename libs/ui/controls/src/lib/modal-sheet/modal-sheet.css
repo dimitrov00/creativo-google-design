@@ -10,39 +10,23 @@
    never matches outside a shadow/emulated context. */
 ui-modal-sheet {
   display: contents;
-}
-
-/* The DS bottom placement pins the surface inline-start once the viewport
-   outgrows the wide container — the host is the flex container we own, so
-   centering is one line here (same override as the locations sheet). */
-ui-sheet.modal-sheet {
-  justify-content: center;
-}
-
-/* Restates the old closed-state contract: ui-sheet only fades
-   (opacity/pointer-events), which would leave the closed sheet's controls
-   in the tab order and its content exposed to AT. data-closing is stamped
-   by this template so the exit transition isn't cut short. */
-ui-sheet.modal-sheet:not([data-presented]):not([data-closing]) {
-  visibility: hidden;
-}
-
-.modal-sheet {
   /* Fluid sheet gutter contract — consumers (intro blocks, galleries) pad
      themselves with this instead of a root gutter that would double up
-     where the gallery already carries one. */
+     where the gallery already carries one. Declared on the shell's own
+     host, which every part inherits from through `display: contents`. */
   --modal-sheet-safe: clamp(1.25rem, 4vw, 4rem);
+}
+
+/* ui-sheet centres its card at every width and hides itself once closed
+   (its own sheet): the shell restates neither. */
+.modal-sheet {
   /* The sheet can sit inside on-media sections (team-showcase) whose ink
      is the white overlay ramp — the surface resets to app foreground. */
   color: var(--sys-color-foreground);
-}
-
-/* The DS surface's shared inline inset (`--ui-sheet-inset`, consumed by
-   both the surface padding and ui-sheet-header) IS the fluid safe gutter
-   inside this shell — header controls and content blocks sit on one
-   gutter. Targeted at the surface because that's where the DS declares
-   its token-backed default. */
-.modal-sheet .ui-sheet__surface {
+  /* The sheet's one inline gutter (`--ui-sheet-inset`, ui-sheet's knob,
+     read by the surface padding, the header and the bars) IS the fluid
+     safe gutter inside this shell — header controls and content blocks sit
+     on one gutter. Set on the shell's own class on the sheet's host. */
   --ui-sheet-inset: var(--modal-sheet-safe);
 }
 
@@ -116,8 +100,10 @@ ui-sheet.modal-sheet:not([data-presented]):not([data-closing]) {
     var(--sys-motion-ease-standard);
 }
 
-/* A PAGE THAT PINS A SECTION HEAD under the chrome (`ui-section-header
-   uiPinned`, the history's year heads): the head is the next layer of the
+/* A PAGE THAT PINS A SECTION HEAD under the chrome (the history's year
+   heads, ≙ `.scrollEdgeEffectStyle(.hard, for: .top)` written by the list
+   whose heads pin — its host says `data-sheet-fade="tight"`): the head is
+   the next layer of the
    chrome, stuck flush to its bottom edge — right where the overhang is
    densest — and it cannot rise above the chrome the way a pinned search
    band does (search-field.css), because it sits inside its section, which
@@ -135,7 +121,6 @@ ui-sheet.modal-sheet:not([data-presented]):not([data-closing]) {
    first pixel of scroll (sheet-header.ts) and the 3rem overhang switched
    on over the pass at once: a white haze on the orange. The same tight
    fade: the pass goes under a crisp edge. */
-.modal-sheet__scroll:has(.ui-section-header[data-pinned]),
 .modal-sheet__scroll:has([data-sheet-fade='tight']) {
   --modal-sheet-fade-overhang: 0px;
   --modal-sheet-fade-ramp: var(--sys-space-compact);
@@ -153,8 +138,9 @@ ui-sheet.modal-sheet:not([data-presented]):not([data-closing]) {
    and the ladder's first card's top edge. The always-titled bar keeps its title from rest
    (`[data-title-always] > [uititle]`, below); its fade rises with the
    scroll, as on every other page. */
-.modal-sheet__chrome:has(.ui-sheet-header[data-collapsed])::before,
-.modal-sheet__chrome:has(.ui-sheet-header [uititle][data-visible])::before {
+/* The shell mirrors its header's landed state onto its own chrome
+   (`data-collapsed`, from the header it composes). */
+.modal-sheet__chrome[data-collapsed]::before {
   opacity: 1;
 }
 
@@ -163,8 +149,9 @@ ui-sheet.modal-sheet:not([data-presented]):not([data-closing]) {
    a full fade over an empty bar. Scroll-linked, it ramps across the large
    title's WHOLE exit (sheet-header.css insets that timeline to the bar's
    bottom), so it is full exactly when the compact title is and the flag
-   above flips. The scope is the DS surface's `timeline-scope`, which
-   already covers the headline and this chrome. Where the timeline is
+   above flips. The scope is the scroller's own `timeline-scope` (below):
+   the shell composes the header, so it declares the scope on its own part,
+   the common ancestor of this chrome and the headline. Where the timeline is
    inactive — an always-titled shell (it has no large title), a folded
    headline, no scroll-driven animations, reduced motion — the animation is
    inert and the binary rules above decide, as before (on the always-titled
@@ -196,13 +183,10 @@ ui-sheet.modal-sheet:not([data-presented]):not([data-closing]) {
   transform: translateY(0);
 }
 
-/* The gradient replaces the header's landed bar chrome inside this shell —
-   no hairline, no separate fill (they'd double up against the fade). */
-.modal-sheet__toolbar[data-collapsed],
-.modal-sheet__toolbar:has(> [uititle][data-visible]) {
-  background-color: transparent;
-  border-block-end-color: transparent;
-}
+/* The gradient replaces the header's landed bar chrome inside this shell:
+   the template writes `uiBackgroundVisibility="hidden"` on its header (≙
+   `.toolbarBackgroundVisibility(.hidden)`), so no hairline and no separate
+   fill double up against the fade. */
 
 /* The pinned accessory floats TRANSPARENT over the scrolling content
    (owner ruling: no solid slab under the bar) — the projected control
@@ -219,23 +203,19 @@ ui-sheet.modal-sheet:not([data-presented]):not([data-closing]) {
   display: none;
 }
 
-/* Drag-follow: UiSheetBehavior writes the drag offset onto the surface as
-   `--ui-sheet-drag-y`; the DS surface transform doesn't consume it (yet),
-   so the mobile drag-to-dismiss gesture tracks the finger via this
-   override, exactly as the old local sheet did. */
-.modal-sheet[data-presented] .ui-sheet__surface {
-  transform: translateY(var(--ui-sheet-drag-y, 0px));
-}
-
-.modal-sheet[data-dragging] .ui-sheet__surface {
-  transition: none;
-}
+/* Drag-follow is ui-sheet's own: its surface reads the offset its
+   behavior writes (`--ui-sheet-drag-y`) and drops its transition while a
+   finger drags it. */
 
 /* Full-bleed set-piece: the DS surface carries comfortable padding meant
    for simple drawer content; this sheet is edge-to-edge, so the scroller
    cancels that padding and owns the box. Height is viewport-capped so the
    sticky header and any floating action bar stay reachable. */
 .modal-sheet__scroll {
+  /* The headline's view timeline (`uiSheetLargeTitle`, sheet-header.css)
+     reaches this chrome's fade, the compact title and the hero media: the
+     shell that composes the header declares the scope on its own part. */
+  timeline-scope: --ui-sheet-headline;
   /* Sanctioned negative-margin keep: full-bleed cancellation of exactly
      what the DS surface pads (comfortable block padding, `--ui-sheet-inset`
      inline padding) — no DS composition expresses "un-pad my parent". */
@@ -301,33 +281,33 @@ ui-sheet.modal-sheet:not([data-presented]):not([data-closing]) {
  * (sheet-action-bar.css says so). This scroller was block flow, so a short
  * page — a tip page with five tiles — left the bar stranded where the
  * content stopped, mid-screen, with empty sheet beneath it (owner,
- * 2026-09-15: "why is this not fixed bottom?"). Scoped by `:has()` to the
- * sheets that carry such a bar, so every other sheet's block flow stays
- * exactly as it was; the sticky chrome keeps its row at the top. A
- * full-screen sheet that is a page (the schedule search, 2026-11-05) docks
- * the PAGE's bar instead, `ui-page-action-bar`, as the scroller's own last
- * child — the bar the page it grew from wears. */
-.modal-sheet__scroll:is(
-  :has(> * > .ui-sheet-action-bar[data-anchor='scroll']),
-  :has(> .ui-page-action-bar)
-) {
+ * 2026-09-15: "why is this not fixed bottom?"). Only the sheets that carry
+ * such a bar become a column (`data-docks-bar`), so every other sheet's
+ * block flow stays exactly as it was; the sticky chrome keeps its row at
+ * the top. The bar says it docks (≙ a bottom-bar toolbar item hoisted to
+ * its container): a scroll-anchored bar in the body registers with the
+ * shell through `UI_SHEET_DOCK`. A full-screen sheet that is a page (the
+ * schedule search, 2026-11-05) docks the PAGE's bar instead,
+ * `ui-page-action-bar`, as the shell's own direct child — the bar the page
+ * it grew from wears — which the shell queries itself. */
+.modal-sheet__scroll[data-docks-bar] {
   display: flex;
   flex-direction: column;
 }
 
-.modal-sheet__scroll:is(
-    :has(> * > .ui-sheet-action-bar[data-anchor='scroll']),
-    :has(> .ui-page-action-bar)
-  )
-  > .modal-sheet__chrome {
-  flex: 0 0 auto;
+/* No child of the column shrinks under its content: the sticky chrome
+   keeps its own height, and a body taller than the sheet scrolls as it
+   does in block flow. */
+.modal-sheet__scroll[data-docks-bar] > * {
+  flex-shrink: 0;
 }
 
 /* ── The content RECEDES under a sheet stacked on this one (2026-09-16) ──
  *
  * A sheet presented INSIDE this shell — a card over the visit editor —
- * marks the surface it sits in (`data-ui-sheet-stacked`, see sheet.ts) and
- * the scroller steps back a shade — scaled from its top edge, the way the
+ * marks the surface it sits in (`data-ui-sheet-stacked`, see sheet.ts); the
+ * shell mirrors that onto its own scroller (`data-covered`) and the
+ * scroller steps back a shade — scaled from its top edge, the way the
  * first sheet recedes behind a second on iOS — while the card rises over it
  * and its scrim dims it. Only where the card can be in the top layer:
  * elsewhere it is a fixed box INSIDE this surface, and a transform here
@@ -340,7 +320,7 @@ ui-sheet.modal-sheet:not([data-presented]):not([data-closing]) {
       var(--sys-motion-ease-standard);
   }
 
-  .ui-sheet__surface[data-ui-sheet-stacked] > .modal-sheet__scroll {
+  .modal-sheet__scroll[data-covered] {
     transform: scale(0.96);
     transition: transform var(--sys-motion-duration-slow)
       var(--sys-motion-ease-entrance);
@@ -348,7 +328,7 @@ ui-sheet.modal-sheet:not([data-presented]):not([data-closing]) {
 
   @media (prefers-reduced-motion: reduce) {
     .modal-sheet__scroll,
-    .ui-sheet__surface[data-ui-sheet-stacked] > .modal-sheet__scroll {
+    .modal-sheet__scroll[data-covered] {
       transform: none;
       transition: none;
     }
@@ -366,16 +346,16 @@ ui-sheet.modal-sheet:not([data-presented]):not([data-closing]) {
  *
  * For confirmations and short notices only. A sheet whose content grows
  * with data must stay unfitted, or its height jumps around as it loads. */
-[data-fitted] .modal-sheet__scroll {
+.modal-sheet__scroll[data-fitted] {
   block-size: auto;
   max-block-size: min(90svh, 58rem);
 }
 
-/* No timeline plumbing here: consumers label their large title
-   `uiSheetLargeTitle`, which both names the `--ui-sheet-headline`
-   view-timeline (scoped by the DS's own `.ui-sheet__surface:has(...)`
-   rule) and feeds ui-sheet-header's sentinel observation. The legacy
-   `--modal-sheet-headline` re-point died with its last consumer. */
+/* Consumers label their large title `uiSheetLargeTitle`, which both names
+   the `--ui-sheet-headline` view-timeline (scoped by the scroller's own
+   `timeline-scope`, above) and feeds ui-sheet-header's sentinel
+   observation. The legacy `--modal-sheet-headline` re-point died with its
+   last consumer. */
 
 /* Regular widths present the DS bottom sheet as a centered dialog (full
    rounding) — the full-bleed scroller must clip inside the bottom corners
@@ -393,13 +373,13 @@ ui-sheet.modal-sheet:not([data-presented]):not([data-closing]) {
      them. An `automatic` sheet (a form ladder, the visit sheet) keeps the
      comfortable rung instead — a 528 column in the 576 dialog — so the
      column starts on the inset family its bar controls sit on. */
-  ui-sheet.modal-sheet[data-presentation-sizing='automatic'] {
+  ui-modal-sheet[data-presentation-sizing='automatic'] {
     --modal-sheet-safe: var(--sys-space-comfortable);
   }
 }
 
 @media (max-width: 760px) {
-  .modal-sheet {
+  ui-modal-sheet {
     --modal-sheet-safe: 1.1rem;
   }
 
@@ -407,7 +387,7 @@ ui-sheet.modal-sheet:not([data-presented]):not([data-closing]) {
     block-size: min(96svh, 60rem);
   }
 
-  [data-fitted] .modal-sheet__scroll {
+  .modal-sheet__scroll[data-fitted] {
     block-size: auto;
     max-block-size: min(96svh, 60rem);
   }
@@ -426,8 +406,10 @@ ui-sheet.modal-sheet:not([data-presented]):not([data-closing]) {
 /* FULL SCREEN (`fullScreen`, ≙ `.fullScreenCover`): the scroller IS the
    screen — the surface pads nothing, so nothing is cancelled; no cap, no
    rounding, the top safe area under the chrome. The grabber goes with the
-   drag it stood for. */
-ui-sheet.modal-sheet[data-full-screen] .modal-sheet__scroll {
+   drag it stood for: the template writes `uiDragIndicator="hidden"` on its
+   header (≙ `.presentationDragIndicator(.hidden)`). Stamped on the scroller itself, and after the fitted
+   rules, so it wins them and reaches no sheet nested in its body. */
+.modal-sheet__scroll[data-full-screen] {
   margin: 0;
   block-size: 100%;
   max-block-size: none;
@@ -435,12 +417,6 @@ ui-sheet.modal-sheet[data-full-screen] .modal-sheet__scroll {
   padding-block-start: env(safe-area-inset-top);
 }
 
-ui-sheet.modal-sheet[data-full-screen] .ui-sheet-header__grabber {
-  display: none;
-}
-
-/* A page's own bar on a full-screen sheet (a search at the thumb): its fade
-   rises from the sheet's surface, not the page background beneath. */
-.modal-sheet .ui-page-action-bar {
-  --ui-action-bar-scrim: var(--sys-color-surface);
-}
+/* A page's own bar on a full-screen sheet (a search at the thumb) fades
+   from the sheet's surface, not the page background beneath: ui-sheet's
+   surface publishes its ground (`--ui-action-bar-scrim`). */

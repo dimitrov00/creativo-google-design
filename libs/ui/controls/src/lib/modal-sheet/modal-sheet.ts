@@ -4,6 +4,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  contentChildren,
   DestroyRef,
   Directive,
   effect,
@@ -12,6 +13,7 @@ import {
   output,
   PLATFORM_ID,
   ElementRef,
+  signal,
   untracked,
   viewChild,
   ViewEncapsulation,
@@ -27,13 +29,16 @@ import {
 } from '@creativo/ui/environment';
 import { UiLabel } from '@creativo/ui/icons';
 import {
+  UI_SHEET_DOCK,
+  UI_SHEET_STACKED_ATTRIBUTE,
   UiSheet,
   type UiSheetBehavior,
+  type UiSheetDock,
   type UiSheetPresentationSizing,
   type UiSheetScrollEvent,
 } from '@creativo/ui/layout';
 import { UiMaterialDirective } from '@creativo/ui/modifiers';
-import { UiSheetHeader } from '@creativo/ui/patterns';
+import { UiPageActionBar, UiSheetHeader } from '@creativo/ui/patterns';
 
 /** Kept as the landing-facing name; the shape now lives in the DS layer. */
 export type ModalSheetScrollEvent = UiSheetScrollEvent;
@@ -66,6 +71,21 @@ export type ModalSheetScrollEvent = UiSheetScrollEvent;
  * marker `UiSheetLeading` (import it beside the sheet) stands it in the
  * header instead.
  *
+ * WHAT IT HEARS FROM ITS BODY. A body whose list pins its section heads
+ * under the bar writes `data-sheet-fade="tight"` on its host (≙
+ * `.scrollEdgeEffectStyle(.hard, for: .top)`): the chrome's fade then
+ * stays inside the bar, so the pinned head stays crisp. A bar that docks in
+ * the body (`ui-sheet-action-bar` anchored to the scroll) registers through
+ * `UI_SHEET_DOCK`, and a `ui-page-action-bar` projected as the sheet's own
+ * direct child docks too: the scroller becomes a column, so the bar floors
+ * itself on a short page.
+ *
+ * WHAT IT TELLS ITS BODY. The sticky chrome's height
+ * (`--modal-sheet-chrome-height`) and whether its bar has landed
+ * (`--ui-sheet-bar-landed`: 1 once the compact title is in, else 0), both
+ * on the scroller, so a hero head can fold its face where no scroll-linked
+ * timeline runs.
+ *
  * @uiPurpose The modal sheet shell: a surface that rises over the page with a
  *   grabber, a collapsing title and a close control, around content the
  *   consumer projects.
@@ -90,21 +110,24 @@ export type ModalSheetScrollEvent = UiSheetScrollEvent;
   // grabber/collapsing-title/close geometry — this component keeps only
   // the landing-facing `ui-modal-sheet` API (promoted from the landing's cr-modal-sheet — one modal sheet for every consumer: landing set-pieces, the phone-field country picker, …).
   //
-  // Unscoped like the DS components it shells: the `.ui-sheet__surface`
-  // overrides below must reach INTO ui-sheet's (None-encapsulated)
-  // template, and emulated scoping stamps `_ngcontent` on every selector
-  // part — the surface never carries it, so every piercing rule
-  // (drag-follow, the shared-inset override) silently matched nothing.
+  // Unscoped like the DS components it shells: its sheet names its own
+  // host (`ui-modal-sheet`) and its own class on the inner ui-sheet's host
+  // (`.modal-sheet`), which emulated scoping would stamp out of reach.
   // All selectors in the stylesheet stay `.modal-sheet`-prefixed.
   encapsulation: ViewEncapsulation.None,
-  providers: [provideUiEnvironment(UiModalSheet)],
+  providers: [
+    provideUiEnvironment(UiModalSheet),
+    // A bar in the body says it docks here (sheet-action-bar.ts).
+    { provide: UI_SHEET_DOCK, useExisting: UiModalSheet },
+  ],
   host: {
     '[attr.data-ui-provides]': 'environment().context',
-    // The sheet stamps its own open state — consumers' content-in
-    // animations key off `ui-modal-sheet[data-open]`, and state a component
-    // owns belongs on its own host, not on each consumer's template
-    // (locations' sheet animations were silently dead because only
-    // services.page.html remembered to bind this).
+    // The sheet stamps its own open state — a consumer's content-in
+    // animation keys off its own class on the shell with `[data-open]`
+    // (`.location-detail-sheet[data-open]`), never the shell's tag, and
+    // state a component owns belongs on its own host, not on each
+    // consumer's template (locations' sheet animations were silently dead
+    // because only services.page.html remembered to bind this).
     '[attr.data-open]': "open() ? '' : null",
     // Generic, reusable-shell testid/state — this component is used by
     // several consumers (services, team-showcase, …), so this stays
@@ -112,11 +135,12 @@ export type ModalSheetScrollEvent = UiSheetScrollEvent;
     // own sheet content element instead of overloading this one.
     'data-testid': 'modal-sheet',
     '[attr.data-state]': "open() ? 'open' : closing() ? 'closing' : 'closed'",
-    '[attr.data-fitted]': "fitted() ? '' : null",
+    // The gutter rung its sheet keys on (modal-sheet.css), on its own host.
+    '[attr.data-presentation-sizing]': 'uiPresentationSizing()',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class UiModalSheet implements UiEnvironmentSource {
+export class UiModalSheet implements UiEnvironmentSource, UiSheetDock {
   private readonly platformId = inject(PLATFORM_ID);
 
   /** What the sheet gives its body: plain content on the sheet's surface,
@@ -129,6 +153,33 @@ export class UiModalSheet implements UiEnvironmentSource {
   }));
 
   private readonly header = viewChild(UiSheetHeader);
+
+  /** The bar has landed (its compact title is in): the chrome's fade is
+   *  full, and the body hears it (`--ui-sheet-bar-landed`). */
+  protected readonly barLanded = computed(
+    () => this.header()?.collapsed() ?? false,
+  );
+
+  /** Bars in the body that dock in the scroller (`UI_SHEET_DOCK`). */
+  private readonly dockedBars = signal(0);
+  /** A page's own bar, projected as the sheet's direct child. */
+  private readonly pageBars = contentChildren(UiPageActionBar);
+  /** The scroller is a column, so a docked bar floors itself. */
+  protected readonly docksBar = computed(
+    () => this.dockedBars() > 0 || this.pageBars().length > 0,
+  );
+
+  /** A bar in the body docks in the scroller while it lives; the returned
+   *  function releases it. */
+  readonly dockBar = (): (() => void) => {
+    this.dockedBars.update((count) => count + 1);
+    let released = false;
+    return () => {
+      if (released) return;
+      released = true;
+      this.dockedBars.update((count) => count - 1);
+    };
+  };
 
   /** What the sheet's header gives its slots, for what a consumer projects
    *  into one of them (`UiSheetLeading`). */
@@ -244,6 +295,8 @@ export class UiModalSheet implements UiEnvironmentSource {
   private readonly scroller = viewChild<ElementRef<HTMLElement>>('scroller');
   private readonly destroyRef = inject(DestroyRef);
   private readonly chrome = viewChild<ElementRef<HTMLElement>>('chrome');
+  /** A sheet stacked on this one is up: the scroller steps back. */
+  protected readonly covered = signal(false);
 
   constructor() {
     /*
@@ -266,6 +319,25 @@ export class UiModalSheet implements UiEnvironmentSource {
       publish();
       const observer = new ResizeObserver(publish);
       observer.observe(chrome);
+      this.destroyRef.onDestroy(() => observer.disconnect());
+    });
+    /*
+     * COVERED BY A STACKED SHEET. A sheet presented inside this one marks
+     * the surface it sits in (`UI_SHEET_STACKED_ATTRIBUTE`, sheet.ts); the
+     * shell mirrors that onto its own scroller (`data-covered`), which
+     * recedes under it (modal-sheet.css).
+     */
+    afterNextRender(() => {
+      const surface = this.scroller()?.nativeElement.parentElement;
+      if (!surface || typeof MutationObserver === 'undefined') return;
+      const read = () =>
+        this.covered.set(surface.hasAttribute(UI_SHEET_STACKED_ATTRIBUTE));
+      read();
+      const observer = new MutationObserver(read);
+      observer.observe(surface, {
+        attributes: true,
+        attributeFilter: [UI_SHEET_STACKED_ATTRIBUTE],
+      });
       this.destroyRef.onDestroy(() => observer.disconnect());
     });
     // ui-sheet re-exposes only `uiOnDismiss`; scroll progress is forwarded

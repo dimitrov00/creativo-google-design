@@ -40,6 +40,11 @@ import {
  * room it keeps while it holds fewer lines (≙ `.lineLimit(n,
  * reservesSpace: true)`); without it, it opens at two rows of its tier.
  *
+ * In a bar that content scrolls under, its translucent fill frosts from the
+ * bar's `--ui-control-backdrop` (floating-chrome/control-backdrop.ts); none
+ * elsewhere. A material of its own (`uiMaterial`, ≙ `.background(_:)` with
+ * a material on the one view) replaces its fill and frosts it.
+ *
  * @uiPurpose The text field: the look and sizes of a native input or textarea
  *   for free text.
  * @uiSwiftUI `TextField`; on a `<textarea>`, `TextField(axis: .vertical)`
@@ -48,6 +53,7 @@ import {
  * @uiNotThis A search is `ui-search-field`, a figure with a unit
  *   `ui-unit-field`, a code `ui-code-field`, a phone number `ui-phone-field`,
  *   formatted text (headings, lists, links) `ui-text-editor`.
+ * @uiCssVar --ui-text-field-edge The frame's hairline at rest and under the pointer, in place of the separator (and the foreground on hover); focus and an invalid field keep their own: a control that draws its own frame around the field (the search field) sets it transparent.
  */
 @Component({
   selector: 'input[uiTextField], textarea[uiTextField]',

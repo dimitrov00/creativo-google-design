@@ -192,6 +192,12 @@ describe('segmented-control.css', () => {
     ).toContain('--ui-segmented-size: var(--control-size-regular);');
   });
 
+  it('frosts its track from a bar, at no specificity', () => {
+    expect(rule(':where(.ui-segmented-control__track)')).toBe(
+      '-webkit-backdrop-filter: var(--ui-control-backdrop, none); backdrop-filter: var(--ui-control-backdrop, none);',
+    );
+  });
+
   it('keeps ::after for the state layer it switches off', () => {
     expect(
       rule('.ui-segmented-control__segment[data-interactive]::after'),

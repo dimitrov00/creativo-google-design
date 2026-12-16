@@ -54,6 +54,8 @@ let nextUnitId = 0;
  * @uiAliases number input, numeric field, suffix, price input, duration, unit
  * @uiNotThis A sum that is the whole screen is `ui-amount-field`; a time of
  *   day is `ui-time-field`; a bounded value is `ui-slider`.
+ * @uiCssVar --ui-field-ring The field's focus ring, in place of the accent ring: an owner that draws the surface (a pill) sets it to none and rings itself.
+ * @uiCssVar --ui-unit-field-unit-ink The unit's (and the placeholder's) ink, in place of the secondary on-fill rung: a pill that reads the figure and its unit as one sets currentColor.
  */
 @Component({
   selector: 'ui-unit-field',

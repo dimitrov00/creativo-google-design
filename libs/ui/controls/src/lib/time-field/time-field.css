@@ -22,9 +22,12 @@
     pointer-events: none;
   }
 
-  /* The glyph is a unit on the figure, quieter by a role. */
-  .ui-time-field__face > .ui-icon {
-    color: var(--sys-color-secondary-label);
+  /* The glyph is a unit on the figure, quieter by a role: the template
+     says so (`uiForegroundStyle="secondary"`). While the field holds the
+     focus — its picker is up — the glyph takes the accent, as a compact
+     DatePicker tints what is being edited. */
+  .ui-time-field:focus-within .ui-time-field__glyph {
+    color: var(--sys-color-accent);
   }
 
   /* THE NATIVE CONTROL, transparent over the face. `16px` keeps iOS from

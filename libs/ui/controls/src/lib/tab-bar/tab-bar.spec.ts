@@ -124,6 +124,16 @@ describe('UiTabBar', () => {
     ).toBeTruthy();
   });
 
+  it('inks the current tab’s glyph on its own part, and rings the keyboard’s focus in the house ring', () => {
+    expect(CSS).toMatch(
+      /\.ui-tab-bar__tab\[data-selected\] \.ui-tab-bar__glyph \{\s*color: var\(--sys-color-accent\);/,
+    );
+    expect(CSS).not.toMatch(/\.ui-icon\b/);
+    expect(CSS).toMatch(
+      /\.ui-tab-bar__tab:focus-visible \{\s*outline: var\(--sys-focus-ring-width\) solid var\(--sys-color-ring\);/,
+    );
+  });
+
   it('glides the thumb on the segmented control’s spring, and holds it still for reduced motion', () => {
     expect(CSS).toMatch(/translate var\(--sys-motion-spring-snappy\)/);
     expect(CSS).toMatch(

@@ -6,6 +6,7 @@ import {
   ViewEncapsulation,
   booleanAttribute,
   computed,
+  contentChildren,
   inject,
   input,
   output,
@@ -15,6 +16,7 @@ import {
 import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import type { UiIconName } from '@creativo/ui/icons';
 import { UiAvatar } from '../avatar/avatar';
+import { UiAvatarGroup } from '../avatar-group/avatar-group';
 import { UiButton, UiProgressView } from '@creativo/ui/button';
 import {
   injectUiEnvironment,
@@ -25,6 +27,7 @@ import {
   type UiEnvironment,
   type UiEnvironmentModifier,
 } from '@creativo/ui/environment';
+import { UiListGroup } from '@creativo/ui/patterns';
 import { UiTextField } from '../text-field/text-field';
 import {
   SEARCH_FIELD_LOOKS,
@@ -61,6 +64,32 @@ let nextDropdownId = 0;
 
 /** Where the dropdown opens: under the field, or over it (Photos' card, for a field on the floor). */
 export type UiSearchFieldDropdownPlacement = 'below' | 'above';
+
+/**
+ * The search field's dropdown slot, `[uiSearchDropdown]`: what a consumer
+ * projects there hangs in the field's card of suggestions, a floating
+ * surface on the menu's material, so it stands where a menu's content
+ * stands (`menu`), not where the field was written, which is where DI would
+ * put it (it follows the declaration: docs/designs/contextual-styling.md
+ * § 3.5). A `ui-list-group` projected as the dropdown then draws the glass
+ * segments `ui-menu`'s runs draw. Import it beside `UiSearchField` wherever
+ * a template fills the slot.
+ *
+ * @uiPartOf ui-search-field
+ * @uiPurpose Stands what fills the field's dropdown in a menu's context, on
+ *   its material, rather than the page's.
+ */
+@Directive({
+  selector: '[uiSearchDropdown]',
+  providers: [provideUiEnvironmentModifier(UiSearchDropdown)],
+})
+export class UiSearchDropdown implements UiEnvironmentModifier {
+  readonly environmentValues = computed<Partial<UiEnvironment>>(() => ({
+    context: 'menu',
+    backdrop: 'material',
+    backgroundProminence: 'standard',
+  }));
+}
 
 /**
  * ≙ SwiftUI `.searchable` — the ONE search field (2026-09-24).
@@ -111,8 +140,8 @@ export type UiSearchFieldDropdownPlacement = 'below' | 'above';
  * THE DROPDOWN (2026-11-04). Content projected with `uiSearchDropdown` hangs
  * under the field while `uiDropdownOpen` — a `ui-list-group` projected as
  * the dropdown itself wears the popover list recipe `ui-menu` wears (the
- * marker stands it in a menu, on its material, and the surface is marked
- * `data-popover-surface`) — the
+ * marker stands it in a menu, on its material, and the card draws the
+ * recipe on its own part, `data-holds-list`) — the
  * suggestions of a filtered search, ≙ GitLab's and Jira's. It covers what
  * is under the field and never moves it. A press inside it keeps the focus
  * where it was (Safari focuses no button on a press, so the field's focus
@@ -143,6 +172,10 @@ export type UiSearchFieldDropdownPlacement = 'below' | 'above';
  * The text inside is always the bordered field (`roundedBorder`): the
  * capsule is the search field's anatomy, whatever a form asks of a field.
  *
+ * In a bar that content scrolls under, its capsule frosts from the bar's
+ * `--ui-control-backdrop` (floating-chrome/control-backdrop.ts); none
+ * elsewhere, and none in its dropdown, a surface of its own.
+ *
  * WHAT IT DOES NOT DO. It does not fold the page's large title — that is
  * the page's (`ui-sheet-headline`), told by the focus this reports — and it
  * holds no query of its own: the owner's value is the value.
@@ -156,7 +189,15 @@ export type UiSearchFieldDropdownPlacement = 'below' | 'above';
  */
 @Component({
   selector: 'ui-search-field',
-  imports: [UiAvatar, UiButton, UiIcon, UiLabel, UiProgressView, UiTextField],
+  imports: [
+    UiAvatar,
+    UiAvatarGroup,
+    UiButton,
+    UiIcon,
+    UiLabel,
+    UiProgressView,
+    UiTextField,
+  ],
   template: `
     <!-- Above the field (Photos' chips). A press keeps the field's focus. -->
     <div class="ui-search-field__accessory" (mousedown)="keepFocus($event)">
@@ -204,15 +245,17 @@ export type UiSearchFieldDropdownPlacement = 'below' | 'above';
           } @else {
             <span class="ui-search-field__token-value">
               @if (token.faces.length > 0) {
-                <span class="ui-search-field__faces" aria-hidden="true">
+                <!-- The faces are one mark, the DS's group, at the small
+                     rung; the words beside them name everyone. -->
+                <ui-avatar-group
+                  class="ui-search-field__faces"
+                  uiControlSize="small"
+                  aria-hidden="true"
+                >
                   @for (face of token.faces; track $index) {
-                    <ui-avatar
-                      uiControlSize="small"
-                      [uiSrc]="face.src"
-                      [uiName]="face.name"
-                    />
+                    <ui-avatar [uiSrc]="face.src" [uiName]="face.name" />
                   }
-                </span>
+                </ui-avatar-group>
               }
               <span class="ui-search-field__token-text">{{ token.value }}</span>
             </span>
@@ -298,6 +341,7 @@ export type UiSearchFieldDropdownPlacement = 'below' | 'above';
       <div
         class="ui-search-field__dropdown"
         data-popover-surface
+        [attr.data-holds-list]="holdsList() ? '' : null"
         role="region"
         [id]="dropdownId"
         [attr.aria-label]="uiDropdownLabel() || null"
@@ -416,6 +460,25 @@ export class UiSearchField {
     );
   });
 
+  /**
+   * The dropdown slots that ARE a run: a `uiSearchDropdown` that is also a
+   * `ui-list-group` (read off the same element, so a run nested inside a
+   * plain dropdown is not one). Direct children only, as the slot's
+   * `ng-content` projects them: a run nested deeper is never shown, so it
+   * never puts the recipe on the card. Read here, not injected by the slot:
+   * the run takes its environment through the slot, which would make a
+   * cycle.
+   */
+  private readonly dropdownRuns = contentChildren(UiSearchDropdown, {
+    descendants: false,
+    read: UiListGroup,
+  });
+  /**
+   * The dropdown IS a run: the card wears the popover list recipe, the ＋
+   * menu's, on its own part (`data-holds-list`).
+   */
+  protected readonly holdsList = computed(() => this.dropdownRuns().length > 0);
+
   /** The live region's text: the last token Backspace removed. */
   protected readonly announcement = signal('');
   protected readonly dropdownId = `ui-search-field-dropdown-${nextDropdownId++}`;
@@ -487,30 +550,4 @@ export class UiSearchField {
     this.focused = false;
     this.uiFocusChange.emit(false);
   }
-}
-
-/**
- * The search field's dropdown slot, `[uiSearchDropdown]`: what a consumer
- * projects there hangs in the field's card of suggestions, a floating
- * surface on the menu's material, so it stands where a menu's content
- * stands (`menu`), not where the field was written, which is where DI would
- * put it (it follows the declaration: docs/designs/contextual-styling.md
- * § 3.5). A `ui-list-group` projected as the dropdown then draws the glass
- * segments `ui-menu`'s runs draw. Import it beside `UiSearchField` wherever
- * a template fills the slot.
- *
- * @uiPartOf ui-search-field
- * @uiPurpose Stands what fills the field's dropdown in a menu's context, on
- *   its material, rather than the page's.
- */
-@Directive({
-  selector: '[uiSearchDropdown]',
-  providers: [provideUiEnvironmentModifier(UiSearchDropdown)],
-})
-export class UiSearchDropdown implements UiEnvironmentModifier {
-  readonly environmentValues = computed<Partial<UiEnvironment>>(() => ({
-    context: 'menu',
-    backdrop: 'material',
-    backgroundProminence: 'standard',
-  }));
 }

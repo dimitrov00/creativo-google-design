@@ -114,7 +114,53 @@ class FakeMap {
   flyTo(): void {
     /* No camera to fly. */
   }
+
+  /* The style's own registry: what the map adds to the style it shows. */
+  readonly images = new Set<string>();
+  readonly sources = new Map<string, FakeSource>();
+  readonly layers: { readonly id: string; readonly layout: object }[] = [];
+  hasImage(id: string): boolean {
+    return this.images.has(id);
+  }
+  addImage(id: string): void {
+    this.images.add(id);
+  }
+  getSource(id: string): FakeSource | undefined {
+    return this.sources.get(id);
+  }
+  addSource(id: string, source: { readonly data: unknown }): void {
+    this.sources.set(id, new FakeSource(source.data));
+  }
+  getLayer(id: string): object | undefined {
+    return this.layers.find((layer) => layer.id === id);
+  }
+  addLayer(layer: { readonly id: string; readonly layout: object }): void {
+    this.layers.push(layer);
+  }
+  /** A scheme swap: the new style drops what was added to the last. */
+  swapStyle(): void {
+    this.images.clear();
+    this.sources.clear();
+    this.layers.length = 0;
+    this.fire('style.load');
+  }
 }
+
+/** A GeoJSON source: the data it was last given. */
+class FakeSource {
+  constructor(public data: unknown) {}
+  setData(data: unknown): void {
+    this.data = data;
+  }
+}
+
+/** The points a footprint's data stands on. */
+const pointsOf = (data: unknown): number[][] =>
+  (
+    data as {
+      readonly features: { readonly geometry: { coordinates: number[] } }[];
+    }
+  ).features.map((feature) => feature.geometry.coordinates);
 
 class FakeMarker {
   private readonly element: HTMLElement;
@@ -199,6 +245,36 @@ describe('UiMap · pins and edge chips', () => {
     map.fire('load');
     fixture.detectChanges();
     await fixture.whenStable();
+  });
+
+  it('stands an unseen footprint at every pin in the style’s labels, so a city label steps aside', () => {
+    map.fire('style.load');
+    const footprint = map.getLayer('ui-map-pin-footprint') as {
+      readonly type: string;
+      readonly layout: Record<string, unknown>;
+    };
+    // On top of the style (added last), placed whatever overlaps it, and
+    // the labels beneath that collide with it are not.
+    expect(map.layers.at(-1)).toBe(footprint);
+    expect(footprint.type).toBe('symbol');
+    expect(footprint.layout['icon-allow-overlap']).toBe(true);
+    expect(footprint.layout['icon-ignore-placement']).toBe(false);
+    expect(footprint.layout['icon-anchor']).toBe('bottom');
+    expect(map.hasImage('ui-map-pin-footprint')).toBe(true);
+    expect(pointsOf(map.getSource('ui-map-pins')?.data)).toEqual([
+      [200, 150],
+      [900, 150],
+    ]);
+
+    // It follows the pin set…
+    fixture.componentRef.setInput('uiPins', [NEAR]);
+    fixture.detectChanges();
+    expect(pointsOf(map.getSource('ui-map-pins')?.data)).toEqual([[200, 150]]);
+
+    // …and comes back on the next style.
+    map.swapStyle();
+    expect(map.getLayer('ui-map-pin-footprint')).toBeDefined();
+    expect(pointsOf(map.getSource('ui-map-pins')?.data)).toEqual([[200, 150]]);
   });
 
   it('keeps the chip of a pin on screen out of the tab order and out of a reader’s way', () => {

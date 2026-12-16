@@ -13,7 +13,10 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import type { UiControlSize } from '@creativo/ui/environment';
+import {
+  injectUiEnvironment,
+  type UiControlSize,
+} from '@creativo/ui/environment';
 
 export type UiDateFieldSegment = 'day' | 'month' | 'year';
 
@@ -121,15 +124,24 @@ let nextUniqueId = 0;
   encapsulation: ViewEncapsulation.None,
   host: {
     class: 'ui-date-field',
-    '[attr.data-control-size]': 'uiControlSize()',
+    '[attr.data-control-size]': 'controlSize()',
     '[attr.data-invalid]': 'error() ? "" : null',
     '[attr.data-disabled]': 'disabled() ? "" : null',
     '(focusout)': 'onGroupFocusOut($event)',
   },
 })
 export class UiDateField {
-  /** The shared 36/44/52 control ladder — match the tier of neighboring fields. */
-  readonly uiControlSize = input<UiControlSize>('regular');
+  /** The shared 36/44/52 control ladder (≙ `.controlSize(_:)`) — match the
+   *  tier of neighboring fields. Unset, the size a container set for its
+   *  controls (`[uiControlSize]` on an ancestor, as SwiftUI's `.controlSize`
+   *  reaches every control below it), else `regular`. */
+  readonly uiControlSize = input<UiControlSize | undefined>(undefined);
+  /** Where the field stands: the size an ancestor set for its controls. */
+  private readonly environment = injectUiEnvironment();
+  /** The rung the field draws: its own input, then the container's. */
+  protected readonly controlSize = computed<UiControlSize>(
+    () => this.uiControlSize() ?? this.environment().controlSize ?? 'regular',
+  );
   /** Complete segments (two-way) — `null` while any segment is unfinished. */
   readonly value = model<UiDateFieldParts | null>(null);
   /** Display order — locales differ ([['year','month','year']] never hardcoded). */
