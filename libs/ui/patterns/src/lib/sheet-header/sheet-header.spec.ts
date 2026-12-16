@@ -2,7 +2,11 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { UiSheetHeader } from './sheet-header';
+import {
+  UiSheetHeader,
+  type UiSheetHeaderTitleDisplayMode,
+  type UiSheetHeaderVisibility,
+} from './sheet-header';
 
 /**
  * Minimal IntersectionObserver double — jsdom has none, and the collapse
@@ -113,6 +117,31 @@ class PageHostComponent {}
 })
 class DeclaredPageHostComponent {}
 
+/**
+ * The bar's own modifiers, written by its owner (the modal sheet writes all
+ * three): ≙ `.navigationBarTitleDisplayMode`, `.toolbarBackgroundVisibility`
+ * and `.presentationDragIndicator`.
+ */
+@Component({
+  imports: [UiSheetHeader],
+  template: `<ui-sheet-header
+    data-testid="header"
+    [uiTitleDisplayMode]="titleDisplayMode()"
+    [uiBackgroundVisibility]="backgroundVisibility()"
+    [uiDragIndicator]="dragIndicator()"
+    [uiCollapsed]="collapsed()"
+  >
+    <div uiTitle>Compact title</div>
+  </ui-sheet-header>`,
+})
+class ModifiedHostComponent {
+  readonly titleDisplayMode =
+    signal<UiSheetHeaderTitleDisplayMode>('automatic');
+  readonly backgroundVisibility = signal<UiSheetHeaderVisibility>('automatic');
+  readonly dragIndicator = signal<UiSheetHeaderVisibility>('automatic');
+  readonly collapsed = signal<boolean | undefined>(undefined);
+}
+
 /** One animation frame: the header starts observing after the first. */
 const nextFrame = () =>
   new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
@@ -172,6 +201,49 @@ describe('UiSheetHeader', () => {
     fixture.componentInstance.collapsed.set(false);
     fixture.detectChanges();
     expect(header().hasAttribute('data-collapsed')).toBe(false);
+  });
+
+  describe('the bar’s own modifiers', () => {
+    it('stamps nothing for the automatic defaults, so every bar draws as it did', () => {
+      const modified = TestBed.createComponent(ModifiedHostComponent);
+      modified.detectChanges();
+      const bar: HTMLElement = modified.nativeElement.querySelector(
+        '[data-testid="header"]',
+      );
+      expect(bar.hasAttribute('data-title-display-mode')).toBe(false);
+      expect(bar.hasAttribute('data-background-visibility')).toBe(false);
+      expect(bar.hasAttribute('data-drag-indicator')).toBe(false);
+    });
+
+    it('stamps inline, a hidden background and a hidden grabber on its own host when the owner writes them', () => {
+      const modified = TestBed.createComponent(ModifiedHostComponent);
+      modified.componentInstance.titleDisplayMode.set('inline');
+      modified.componentInstance.backgroundVisibility.set('hidden');
+      modified.componentInstance.dragIndicator.set('hidden');
+      modified.detectChanges();
+      const bar: HTMLElement = modified.nativeElement.querySelector(
+        '[data-testid="header"]',
+      );
+      expect(bar.getAttribute('data-title-display-mode')).toBe('inline');
+      expect(bar.getAttribute('data-background-visibility')).toBe('hidden');
+      expect(bar.getAttribute('data-drag-indicator')).toBe('hidden');
+    });
+
+    it('lets an owner read whether the bar has landed, from the same signal it stamps', () => {
+      const modified = TestBed.createComponent(ModifiedHostComponent);
+      modified.detectChanges();
+      const bar = modified.debugElement.children[0]
+        ?.componentInstance as UiSheetHeader;
+      expect(bar.collapsed()).toBe(false);
+      modified.componentInstance.collapsed.set(true);
+      modified.detectChanges();
+      expect(bar.collapsed()).toBe(true);
+      expect(
+        (modified.nativeElement as HTMLElement)
+          .querySelector('[data-testid="header"]')
+          ?.hasAttribute('data-collapsed'),
+      ).toBe(true);
+    });
   });
 
   describe('sentinel observation', () => {
@@ -450,13 +522,12 @@ describe('sheet-header.css · the collapse', () => {
     expect(title.get('overflow-wrap')).toBe('break-word');
   });
 
-  it('fades the large title and the headline’s face out over the first half of the exit', () => {
-    const out = scrollLinkedRule(
-      '[uisheetlargetitle], .ui-sheet-headline[data-media] .ui-sheet-headline__media',
-    );
+  it('fades the large title out over the first half of the exit (the headline’s face fades in its own sheet)', () => {
+    const out = scrollLinkedRule('[uisheetlargetitle]');
     expect(out.get('animation')).toBe('ui-sheet-headline-out linear both');
     expect(out.get('animation-timeline')).toBe('--ui-sheet-headline');
     expect(out.get('animation-range')).toBe('exit 0% exit 50%');
+    expect(layer).not.toContain('ui-sheet-headline__media');
   });
 
   it('brings the compact title in over the second half, so two names never show at once', () => {
@@ -473,14 +544,44 @@ describe('sheet-header.css · the collapse', () => {
     expect(bar.get('animation')).toBe('ui-sheet-header-chrome-in linear both');
     expect(bar.get('animation-timeline')).toBe('--ui-sheet-headline');
     expect(bar.get('animation-range')).toBe('exit 0% exit 100%');
-    // Inside the modal shell the bar's own chrome stays off: the fade owns it.
+    // Where the owner hid the bar's background (the modal shell, whose
+    // fade owns the separation) its own chrome stays off, landed or not.
+    const hidden = declarations(
+      block(
+        layer,
+        ".ui-sheet-header[data-background-visibility='hidden'], .ui-sheet-header[data-background-visibility='hidden'][data-collapsed]",
+      ),
+    );
+    expect(hidden.get('animation')).toBe('none');
+    expect(hidden.get('background-color')).toBe('transparent');
+    expect(hidden.get('border-block-end-color')).toBe('transparent');
+  });
+
+  it('keys every look on its own host: no shell’s part, no surface around it', () => {
+    expect(layer).not.toContain('modal-sheet__');
+    expect(layer).not.toContain('ui-sheet__surface');
+    // The timeline's scope is the owner's to declare on its own element.
+    expect(layer).not.toContain('timeline-scope');
+    // The legacy owner-stamped title flip has no stamper left.
+    expect(layer).not.toContain('[data-visible]');
+  });
+
+  it('shows the compact title from rest in inline mode, and hides the grabber where the owner says so', () => {
+    const inline = declarations(
+      block(
+        layer,
+        ".ui-sheet-header[data-title-display-mode='inline'] > [uititle]",
+      ),
+    );
+    expect(inline.get('opacity')).toBe('1');
+    expect(inline.get('transform')).toBe('translateY(0)');
     expect(
       declarations(
         block(
           layer,
-          '.modal-sheet__chrome .ui-sheet-header, .modal-sheet__chrome .ui-sheet-header[data-collapsed], .modal-sheet__chrome .ui-sheet-header:has(> [uititle][data-visible])',
+          ".ui-sheet-header[data-page] > .ui-sheet-header__grabber, .ui-sheet-header[data-drag-indicator='hidden'] > .ui-sheet-header__grabber",
         ),
-      ).get('animation'),
+      ).get('display'),
     ).toBe('none');
   });
 

@@ -156,7 +156,15 @@
 
      `pointer-events: none`: risen into the bar's row the face lies under
      the sheet's drag handle, and below it a drag that starts on the face
-     must still move the sheet. A face is a picture, never a control. */
+     must still move the sheet. A face is a picture, never a control.
+
+     THE FALLBACK EXIT — no scroll-driven animations, or reduced motion:
+     the media leaves with the bar's flip. The sheet that holds the head
+     says the bar above it has landed in `--ui-sheet-bar-landed` (1, else
+     0; ui-modal-sheet writes it on its scroller). The trailing layout
+     never needed this (the chrome's fade covers a 52 disc); here the
+     object is 128. Where the timeline runs, its animation outranks this
+     and holds the same zero by then. */
   .ui-sheet-headline[data-headline-style='hero'] .ui-sheet-headline__media {
     order: -1;
     display: grid;
@@ -167,6 +175,7 @@
     block-size: var(--ui-sheet-headline-ring-box);
     border-radius: 0;
     pointer-events: none;
+    opacity: calc(1 - var(--ui-sheet-bar-landed, 0));
   }
 
   .ui-sheet-headline[data-headline-style='hero'] .ui-sheet-headline__media > * {
@@ -304,15 +313,19 @@
     }
   }
 
-  /* ── THE MEDIA'S OWN EXIT (hero only) ──────────────────────────────────
-     The header fades a headline's media on the TITLE's timeline
-     (sheet-header.css), which is right for a disc beside the title and
-     wrong for one above it: a 112 face passed under the bar at full ink,
-     behind the grabber, for 128 px of scroll before the title under it
-     began to leave. So the hero's media is the subject of a timeline of
-     its OWN. This rule is more specific than the header's and leaves its
-     selector and its `animation` alone: it only re-aims the timeline and
-     the range.
+  /* ── THE MEDIA'S EXIT ──────────────────────────────────────────────────
+     The face leaves with the large title, on the TITLE's timeline
+     (`--ui-sheet-headline`, named by `uiSheetLargeTitle` in
+     sheet-header.css) and over the same first half of its exit: it must
+     not ghost behind the chips either, and the compact title arrives only
+     over the second half (iOS never shows two names at once).
+
+     The hero's face is the subject of a timeline of its OWN: on the title's,
+     right for a disc beside the title and wrong for one above it, a 112
+     face passed under the bar at full ink, behind the grabber, for 128 px
+     of scroll before the title under it began to leave. The hero rule is
+     more specific than the face's and leaves its `animation` alone: it
+     only re-aims the timeline and the range.
 
      The inset is the chrome LESS the rise: `exit 0%` is the box's top
      reaching the bar's bottom edge, or, for a head that rose, the line
@@ -322,6 +335,12 @@
      name in the bar. */
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
+      .ui-sheet-headline[data-media] .ui-sheet-headline__media {
+        animation: ui-sheet-headline-media-out linear both;
+        animation-timeline: --ui-sheet-headline;
+        animation-range: exit 0% exit 50%;
+      }
+
       .ui-sheet-headline[data-headline-style='hero'][data-media]
         .ui-sheet-headline__media {
         view-timeline-name: --ui-sheet-headline-media;
@@ -336,20 +355,22 @@
     }
   }
 
-  /* THE FALLBACK — no scroll-driven animations, or reduced motion: the
-     media leaves with the header's flip. The trailing layout never needed
-     this (the chrome's fade covers a 52 disc); here the object is 128.
-     Where the timeline runs, its animation holds the same zero by then. */
-  .ui-sheet__surface:has(.ui-sheet-header[data-collapsed])
-    .ui-sheet-headline[data-headline-style='hero']
-    .ui-sheet-headline__media {
-    opacity: 0;
+  /* Where the timeline is inactive — a folded head, no scroll-driven
+     animations, reduced motion — the animation is inert and the face
+     simply stays (the hero's leaves with the bar's flip, above). */
+  @keyframes ui-sheet-headline-media-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
   }
 
-  /* …and where the flip is all there is and motion is allowed, it is the
-     bar's own flip, not a blink: the compact title fades in (sheet-header
-     .css), the face fades out. Never beside the timeline, which needs no
-     help. */
+  /* Where the bar's flip is all there is and motion is allowed, the hero's
+     face leaves on the flip's own beat, not in a blink: the compact title
+     fades in (sheet-header.css), the face fades out. Never beside the
+     timeline, which needs no help. */
   @supports not (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
       .ui-sheet-headline[data-headline-style='hero'] .ui-sheet-headline__media {

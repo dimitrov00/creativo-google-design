@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { UI_SHEET_DOCK, type UiSheetDock } from '@creativo/ui/layout';
 import { UiSheetActionBar } from './sheet-action-bar';
 
 @Component({
@@ -20,6 +21,31 @@ import { UiSheetActionBar } from './sheet-action-bar';
 class HostComponent {
   visible = signal(false);
   anchor = signal<'overlay' | 'scroll'>('overlay');
+}
+
+/**
+ * A sheet that offers its body a dock (as ui-modal-sheet does), counting
+ * the bars docked in it.
+ */
+@Component({
+  imports: [UiSheetActionBar],
+  providers: [{ provide: UI_SHEET_DOCK, useExisting: DockHostComponent }],
+  template: `@if (present()) {
+    <ui-sheet-action-bar [uiVisible]="true" [uiAnchor]="anchor()">
+      <button type="button" uiPrimaryAction>Save</button>
+    </ui-sheet-action-bar>
+  }`,
+})
+class DockHostComponent implements UiSheetDock {
+  readonly anchor = signal<'overlay' | 'scroll'>('overlay');
+  readonly present = signal(true);
+  docked = 0;
+  readonly dockBar = (): (() => void) => {
+    this.docked += 1;
+    return () => {
+      this.docked -= 1;
+    };
+  };
 }
 
 describe('UiSheetActionBar', () => {
@@ -113,5 +139,97 @@ describe('UiSheetActionBar', () => {
       '.ui-sheet-action-bar > :not([uiprimaryaction], [data-primary-action]) {',
     );
     expect(css).not.toMatch(/data-button-style/);
+  });
+
+  it('says it docks in a sheet’s body while it is a scroll-anchored bar, and takes it back (≙ a bottom-bar toolbar item’s preference)', () => {
+    const docked = TestBed.createComponent(DockHostComponent);
+    const dock = docked.componentInstance;
+    docked.detectChanges();
+    // An overlay bar rides the sheet's own slot and asks for nothing.
+    expect(dock.docked).toBe(0);
+
+    dock.anchor.set('scroll');
+    docked.detectChanges();
+    expect(dock.docked).toBe(1);
+
+    dock.anchor.set('overlay');
+    docked.detectChanges();
+    expect(dock.docked).toBe(0);
+
+    dock.anchor.set('scroll');
+    docked.detectChanges();
+    expect(dock.docked).toBe(1);
+
+    // Gone from the body: undocked.
+    dock.present.set(false);
+    docked.detectChanges();
+    expect(dock.docked).toBe(0);
+  });
+
+  it('asks nothing where no sheet offers a dock', () => {
+    fixture.componentInstance.anchor.set('scroll');
+    expect(() => fixture.detectChanges()).not.toThrow();
+  });
+});
+
+/*
+ * What the bar reads from the sheet it stands in, held where it is written:
+ * jsdom runs no cascade, so the rules are pinned as text.
+ */
+describe('sheet-action-bar.css · the sheet it stands in', () => {
+  const css = readFileSync(resolve(__dirname, 'sheet-action-bar.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\(\s/g, '(')
+    .replace(/\s\)/g, ')');
+
+  /** A leaf block's declarations, by property, found by its exact prelude. */
+  function rule(prelude: string): Map<string, string> {
+    const at = css.indexOf(`${prelude} {`);
+    if (at < 0) throw new Error(`no block «${prelude}»`);
+    const open = at + prelude.length + 2;
+    const body = css.slice(open, css.indexOf('}', open));
+    const found = new Map<string, string>();
+    for (const declaration of body.split(';')) {
+      const colon = declaration.indexOf(':');
+      if (colon < 0) continue;
+      found.set(
+        declaration.slice(0, colon).trim(),
+        declaration.slice(colon + 1).trim(),
+      );
+    }
+    return found;
+  }
+
+  it('sinks out of a stacked sheet’s way by the covered knob the surface publishes, and comes back without it', () => {
+    const shown = rule('.ui-sheet-action-bar[data-visible]');
+    expect(shown.get('opacity')).toBe('calc(1 - var(--ui-sheet-covered, 0))');
+    expect(shown.get('transform')).toBe(
+      'translateY(calc(100% * var(--ui-sheet-covered, 0)))',
+    );
+    // The sink at the deliberate tier, the return on the reveal's slow one.
+    expect(shown.get('transition-duration')).toBe(
+      'var(--sys-motion-duration-regular), calc(var(--sys-motion-duration-deliberate) * var(--ui-sheet-covered, 0) + var(--sys-motion-duration-slow) * (1 - var(--ui-sheet-covered, 0)))',
+    );
+    // Read by inheritance: the bar never names the surface around it.
+    expect(css).not.toContain('ui-sheet__surface');
+    expect(css).not.toContain('data-ui-sheet-stacked');
+  });
+
+  it('dissolves into the ground the sheet publishes, unless its owner names another surface', () => {
+    expect(
+      rule('.ui-sheet-action-bar::before').get('--ui-sheet-action-bar-fade'),
+    ).toBe(
+      'var(--ui-sheet-action-bar-surface, var(--ui-action-bar-scrim, var(--sys-color-surface)))',
+    );
+  });
+
+  it('keeps a secondary from shrinking but leaves its grow its own, so a spacer takes the room (≙ Spacer())', () => {
+    const secondary = rule(
+      '.ui-sheet-action-bar > :not([uiprimaryaction], [data-primary-action])',
+    );
+    expect(secondary.get('flex-shrink')).toBe('0');
+    expect(secondary.has('flex')).toBe(false);
+    expect(secondary.has('flex-grow')).toBe(false);
   });
 });

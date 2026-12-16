@@ -4,9 +4,11 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  InjectionToken,
   PLATFORM_ID,
   ViewEncapsulation,
   afterNextRender,
+  computed,
   effect,
   inject,
   input,
@@ -16,19 +18,53 @@ import {
 import { UiSheetBehavior } from './sheet-behavior';
 
 /**
- * The mark a sheet's surface carries while another sheet is up OVER it —
- * the surface recedes (modal-sheet.css) and its bars sink out of the way
- * (sheet-action-bar.css), the way the first sheet steps back behind a
- * second on iOS.
+ * The mark a sheet's surface carries while another sheet is up OVER it
+ * (the sheet's own {@link UiSheet.covered}, bound on its own surface): the
+ * surface publishes `--ui-sheet-covered: 1`, so the bars standing in it
+ * sink out of the way (sheet-action-bar.css), and an owner that composes
+ * the sheet can step its content back (ui-modal-sheet), the way the first
+ * sheet steps back behind a second on iOS.
  */
 export const UI_SHEET_STACKED_ATTRIBUTE = 'data-ui-sheet-stacked';
 
 const SURFACE_SELECTOR = '.ui-sheet__surface';
 
+/**
+ * Every live sheet by its host element: how a sheet stacked on another
+ * finds the sheet it covers. Filled in the constructor, where the host is
+ * already known, so a stacked sheet that opens on its first render still
+ * finds a sheet constructed after it (content projected into a composing
+ * owner is built before the owner's own inner sheet).
+ */
+const SHEETS = new WeakMap<Element, UiSheet>();
+
 export type UiSheetPlacement = 'bottom' | 'center' | 'end';
-/** SwiftUI parity: `.presentationDetents` — surface measure, not placement. */
-/** ≙ SwiftUI `.presentationSizing(_:)` — automatic, or the wide `.page` set-piece. */
-export type UiSheetPresentationSizing = 'automatic' | 'page';
+/**
+ * ≙ SwiftUI `.presentationSizing(_:)`: `automatic` (the drawer measure),
+ * the wide `.page` set-piece, or `.fitted`, a surface that hugs its
+ * content.
+ */
+export type UiSheetPresentationSizing = 'automatic' | 'page' | 'fitted';
+/**
+ * ≙ SwiftUI `.presentationBackground(_:)`: `automatic` draws the sheet's
+ * surface; `clear` draws none, so the content is the card.
+ */
+export type UiSheetPresentationBackground = 'automatic' | 'clear';
+
+/**
+ * How a bar that docks in a sheet's BODY tells the sheet it is there
+ * (≙ a bottom-bar toolbar item: a preference the content declares and the
+ * container lays out at its floor). A bar rendered inside a body component
+ * cannot be projected into the sheet's own slots, and only DI reaches it,
+ * so the sheet's owner provides this token and the bar calls `dockBar()`
+ * while it lives; the function it gets back takes it off again.
+ */
+export type UiSheetDock = {
+  readonly dockBar: () => () => void;
+};
+
+/** Provided by a sheet whose body can dock a bar (`ui-modal-sheet`). */
+export const UI_SHEET_DOCK = new InjectionToken<UiSheetDock>('UI_SHEET_DOCK');
 
 /**
  * Headless modal/drawer surface — bottom sheet on mobile, side drawer/dialog
@@ -41,11 +77,28 @@ export type UiSheetPresentationSizing = 'automatic' | 'page';
  * a card over the visit editor, the country picker over a form sheet —
  * presents in the TOP LAYER (a manual popover), so the surface it sits in,
  * transformed and scrolling, can neither contain nor clip it, and it rises
- * over the whole viewport like a second sheet. While it is up the surface
- * beneath is marked {@link UI_SHEET_STACKED_ATTRIBUTE}; the body's scroll
- * lock is left to that surface's own sheet. Where popovers do not exist
- * the sheet stays in place, held inside the surface by its transform —
- * still over the content, just not over the chrome.
+ * over the whole viewport like a second sheet. While it is up the sheet
+ * beneath is {@link UiSheet.covered}: each stacked sheet says so once, and
+ * the sheet beneath marks its own surface {@link UI_SHEET_STACKED_ATTRIBUTE}
+ * and publishes `--ui-sheet-covered` (1 while covered, else 0) there, for
+ * what stands in it to step aside. The body's scroll lock is left to that
+ * surface's own sheet. Where popovers do not exist the sheet stays in
+ * place, held inside the surface by its transform — still over the
+ * content, just not over the chrome.
+ *
+ * ITS OWN PARTS: the closed sheet is `visibility: hidden` once its fade
+ * has ended, so nothing in it stays in the tab order or a reader's path
+ * (≙ a dismissed `.sheet` leaving the hierarchy); the surface follows the
+ * finger during drag-to-dismiss (`--ui-sheet-drag-y`, written by
+ * {@link UiSheetBehavior}) and drops its transition while the drag is
+ * stamped `data-dragging`; the bottom card is centred at every width.
+ *
+ * WHAT THE SURFACE PUBLISHES, inherited by what stands in it:
+ * `--ui-sheet-inset`, the one inline gutter of the sheet's body, its header
+ * and its bars (declared on the host, the comfortable space; an owner with
+ * a fluid gutter sets it on the host it composes, as `ui-modal-sheet`
+ * does); `--ui-action-bar-scrim`, the ground a bottom bar's fade rises
+ * from (the surface colour); `--ui-sheet-covered`, above.
  *
  * @uiPurpose The low-level modal surface: a bottom sheet on phones and a side
  *   drawer or dialog on desktop, with no chrome of its own.
@@ -56,7 +109,13 @@ export type UiSheetPresentationSizing = 'automatic' | 'page';
  */
 @Component({
   selector: 'ui-sheet',
-  template: `<div class="ui-sheet__surface" tabindex="-1"><ng-content /></div>`,
+  template: `<div
+    class="ui-sheet__surface"
+    tabindex="-1"
+    [attr.data-ui-sheet-stacked]="covered() ? '' : null"
+  >
+    <ng-content />
+  </div>`,
   styleUrl: './sheet.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   // Unscoped: bare `.ui-*`/`[data-*]` selectors never match a component's
@@ -72,7 +131,11 @@ export type UiSheetPresentationSizing = 'automatic' | 'page';
     '[attr.data-presented]': "uiIsPresented() ? '' : null",
     '[attr.data-placement]': 'uiPlacement()',
     '[attr.data-presentation-sizing]': 'uiPresentationSizing()',
+    '[attr.data-presentation-background]':
+      "uiPresentationBackground() === 'clear' ? 'clear' : null",
     '[attr.data-full-screen]': "uiFullScreen() ? '' : null",
+    // A finger is dragging the surface: it tracks 1:1, no transition.
+    '[attr.data-dragging]': "behavior.dragging() ? '' : null",
     '[attr.aria-modal]': 'uiIsPresented() || null',
     '[attr.data-stacked]': "stacked() ? '' : null",
     '[attr.popover]': "stacked() ? 'manual' : null",
@@ -94,10 +157,31 @@ export class UiSheet {
   /** Declared inside another sheet's surface: presents in the top layer, over it. */
   protected readonly stacked = signal(false);
   private lowering: ReturnType<typeof setTimeout> | null = null;
+  /** The sheets stacked on this one that are up now, each counted once. */
+  private readonly coverers = signal<ReadonlySet<UiSheet>>(new Set());
+  /**
+   * A sheet stacked on this one is up. The sheet marks its own surface with
+   * it; an owner that composes the sheet reads it to step its own content
+   * back.
+   */
+  readonly covered = computed(() => this.coverers().size > 0);
 
   readonly uiIsPresented = input(false);
   readonly uiPlacement = input<UiSheetPlacement>('bottom');
+  /**
+   * ≙ SwiftUI `.presentationSizing(_:)`: `automatic` keeps the drawer
+   * measure, `page` the wide set-piece, `fitted` hugs the content.
+   */
   readonly uiPresentationSizing = input<UiSheetPresentationSizing>('automatic');
+  /**
+   * ≙ SwiftUI `.presentationBackground(.clear)`: `clear` draws no surface —
+   * no fill and no shadow — so the content is the card (a lightbox's
+   * photo). With nothing drawn it also gives up the surface's padding (the
+   * design system's own choice, not SwiftUI's): an invisible band round the
+   * content would only take taps that should dismiss.
+   */
+  readonly uiPresentationBackground =
+    input<UiSheetPresentationBackground>('automatic');
   /**
    * ≙ SwiftUI `.fullScreenCover`: the surface IS the screen — no scrim, no
    * rounding, no shadow, no entrance of its own (an owner that animates the
@@ -127,6 +211,7 @@ export class UiSheet {
     });
 
     if (!isPlatformBrowser(this.platformId)) return;
+    SHEETS.set(this.host.nativeElement, this);
     // Where the sheet is declared is known only once the tree is built:
     // content projected into another sheet lands in its surface after this
     // constructor runs.
@@ -147,15 +232,37 @@ export class UiSheet {
       });
     });
     this.destroyRef.onDestroy(() => {
-      this.parentSurface?.removeAttribute(UI_SHEET_STACKED_ATTRIBUTE);
+      this.coveredSheet()?.setCovered(this, false);
+      SHEETS.delete(this.host.nativeElement);
       if (this.lowering !== null) clearTimeout(this.lowering);
       this.hide();
     });
   }
 
-  /** Up: the surface beneath steps back, and the sheet takes the top layer. */
+  /** The sheet this one is stacked on: the owner of the surface it stands in. */
+  private coveredSheet(): UiSheet | null {
+    const host = this.parentSurface?.parentElement;
+    return host ? (SHEETS.get(host) ?? null) : null;
+  }
+
+  /**
+   * A sheet stacked on this one is up (`true`) or has gone (`false`). Each
+   * says so for itself, so a sheet that says it twice — re-presented during
+   * its own exit — still counts once, and one that never rose takes nothing
+   * away.
+   */
+  private setCovered(sheet: UiSheet, on: boolean): void {
+    const now = this.coverers();
+    if (now.has(sheet) === on) return;
+    const next = new Set(now);
+    if (on) next.add(sheet);
+    else next.delete(sheet);
+    this.coverers.set(next);
+  }
+
+  /** Up: the sheet beneath steps back, and this one takes the top layer. */
   private raise(): void {
-    this.parentSurface?.setAttribute(UI_SHEET_STACKED_ATTRIBUTE, '');
+    this.coveredSheet()?.setCovered(this, true);
     if (this.lowering !== null) {
       clearTimeout(this.lowering);
       this.lowering = null;
@@ -166,13 +273,13 @@ export class UiSheet {
   }
 
   /**
-   * Down: the surface beneath comes forward at once, and the sheet leaves
-   * the top layer once its exit transition is over — read off the
-   * surface's own `transitionend`, with the motion token as the fallback
-   * clock, so the slide down plays out where it started.
+   * Down: the sheet beneath comes forward at once, and this one leaves the
+   * top layer once its exit transition is over — read off the surface's
+   * own `transitionend`, with the motion token as the fallback clock, so
+   * the slide down plays out where it started.
    */
   private lower(): void {
-    this.parentSurface?.removeAttribute(UI_SHEET_STACKED_ATTRIBUTE);
+    this.coveredSheet()?.setCovered(this, false);
     const host = this.host.nativeElement;
     if (
       typeof host.hidePopover !== 'function' ||

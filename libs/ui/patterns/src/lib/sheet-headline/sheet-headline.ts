@@ -157,7 +157,13 @@ interface HeadlineRing {
  *   pass's two discs in its trailing part. A medal's page, not a person's.
  * - THE EXIT: the face, its ring, its plate and its stage leave together,
  *   on the media's OWN view-timeline, before they reach the bar; without
- *   scroll-driven animations they leave with the header's flip.
+ *   scroll-driven animations they leave with the bar's flip, which the
+ *   sheet holding the head says in `--ui-sheet-bar-landed` (1 once the bar
+ *   above has landed, else 0; ui-modal-sheet writes it on its scroller,
+ *   and a page writes none, so its face stays).
+ *
+ * A trailing face leaves with the large title, on the title's timeline and
+ * over the same first half of its exit (sheet-headline.css owns that fade).
  *
  * ```html
  * <ui-sheet-headline

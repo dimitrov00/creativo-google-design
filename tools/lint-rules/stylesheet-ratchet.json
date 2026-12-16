@@ -149,20 +149,6 @@
     "libs/ui/patterns/src/lib/section-header/section-header.css": [
       ":where(:has(> .ui-section-header[data-header-prominence='standard'][data-pinned]))"
     ],
-    "libs/ui/patterns/src/lib/sheet-action-bar/sheet-action-bar.css": [
-      ".ui-sheet__surface[data-ui-sheet-stacked] .ui-sheet-action-bar[data-visible]:not(.ui-sheet__surface .ui-sheet__surface *)"
-    ],
-    "libs/ui/patterns/src/lib/sheet-header/sheet-header.css": [
-      ".modal-sheet__chrome .ui-sheet-header",
-      ".modal-sheet__chrome .ui-sheet-header[data-collapsed]",
-      ".modal-sheet__chrome .ui-sheet-header:has(> [uititle][data-visible])",
-      ".ui-sheet__surface:has(.ui-sheet-header)",
-      ".ui-sheet-headline[data-media] .ui-sheet-headline__media",
-      ":has(> .ui-sheet-header[data-page])"
-    ],
-    "libs/ui/patterns/src/lib/sheet-headline/sheet-headline.css": [
-      ".ui-sheet__surface:has(.ui-sheet-header[data-collapsed]) .ui-sheet-headline[data-headline-style='hero'] .ui-sheet-headline__media"
-    ],
     "libs/ui/patterns/src/lib/swipe-actions/swipe-actions.css": [
       ".ui-list-group > .ui-swipe-actions.ui-swipe-actions",
       ".ui-list-group > .ui-swipe-actions[data-swipe]",

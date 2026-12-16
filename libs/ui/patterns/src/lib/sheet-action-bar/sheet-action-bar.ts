@@ -3,6 +3,8 @@ import {
   Component,
   ViewEncapsulation,
   computed,
+  effect,
+  inject,
   input,
 } from '@angular/core';
 import {
@@ -10,6 +12,7 @@ import {
   uiEnvironment,
   type UiEnvironmentSource,
 } from '@creativo/ui/environment';
+import { UI_SHEET_DOCK } from '@creativo/ui/layout';
 import { uiControlBackdrop } from '../floating-chrome/control-backdrop';
 
 /**
@@ -32,8 +35,12 @@ import { uiControlBackdrop } from '../floating-chrome/control-backdrop';
  *   hugs its label; a primary that should fill the row composes
  *   `uiFrame uiFrameMaxWidth="infinity"` (≙ `.frame(maxWidth: .infinity)`).
  * - **Everything else → leading.** Secondary actions cluster on the
- *   leading side in projection order and hold their intrinsic box; the
- *   primary is the flexible/ellipsizing one.
+ *   leading side in projection order and never shrink below their
+ *   intrinsic box; the primary is the flexible one.
+ * - **`ui-spacer` → the room (≙ `Spacer()` in the bar's HStack).** A spacer
+ *   child takes the free space, so what follows it travels with the
+ *   primary on the thumb side (a call beside «Запази», opposite the
+ *   total).
  * - **`uiTotal` → the bottom line.** A child marked `uiTotal` (a label
  *   over the sum of what the sheet holds) leads like any other, and the
  *   bar that holds one keeps its docked geometry at regular width: at that
@@ -46,6 +53,15 @@ import { uiControlBackdrop } from '../floating-chrome/control-backdrop';
  * and, from the same signal, the frosted `--ui-control-backdrop` its
  * translucent controls read (modifiers.css, «Floating chrome»): content
  * scrolls under it. What is behind them is inherited: the bar is chromeless.
+ *
+ * ### What it reads from the sheet it stands in
+ * Inherited, from the sheet's surface (`ui-sheet` publishes both): the
+ * ground its fade dissolves into, `--ui-action-bar-scrim` (≙ a bottom
+ * bar's scroll edge effect blending into the presentation's background),
+ * and `--ui-sheet-covered`, 1 while a sheet stacked on that one is up: the
+ * bar then sinks out of the card's way, the slide it arrived by, and comes
+ * back once the card has gone. A bar inside the stacked card reads its own
+ * surface's 0.
  *
  * Owns the skeleton, full-width positioning, safe-area anchoring and
  * the reveal transition; consumers keep only per-control extras local.
@@ -80,7 +96,10 @@ import { uiControlBackdrop } from '../floating-chrome/control-backdrop';
  * real finger (owner, 2026-09-09: "the bottom action toolbar at some
  * pages is not fixed but it scrolls"). Sticky rides the scrolling tree
  * itself and cannot. The body owes no clearance padding to a sticky bar —
- * it takes its own row at the end of the content.
+ * it takes its own row at the end of the content. Such a bar tells the
+ * sheet it docks in its body (`UI_SHEET_DOCK`, ≙ a bottom-bar toolbar item
+ * the container lays out at its floor), so the sheet can floor it on a
+ * short page.
  *
  * ```html
  * <ui-sheet-action-bar [uiVisible]="true">
@@ -105,6 +124,8 @@ export type UiSheetActionBarAnchor = 'overlay' | 'scroll';
  * @uiCssVar --ui-sheet-action-bar-clearance The room a sheet's body leaves at its end so its last rows scroll clear of the docked bar: the body's `padding-block-end`.
  * @uiCssVar --ui-sheet-inset The inline gutter the bar's controls sit on. A sheet sets it for its body and its bars alike; without one the bar keeps the comfortable space.
  * @uiCssVar --ui-sheet-action-bar-surface The colour the bar's fade dissolves into, for a bar on a surface other than the sheet's.
+ * @uiCssVar --ui-action-bar-scrim The ground the bar floats over, which its fade dissolves into: a sheet's surface publishes its own colour; without one the bar keeps the surface colour.
+ * @uiCssVar --ui-sheet-covered 1 while a sheet stacked on the one the bar stands in is up, else 0: the bar sinks out of its way. The sheet's surface sets it.
  */
 @Component({
   selector: 'ui-sheet-action-bar',
@@ -140,4 +161,18 @@ export class UiSheetActionBar implements UiEnvironmentSource {
   protected readonly controlBackdrop = computed(() =>
     uiControlBackdrop(this.environment()),
   );
+
+  /** The sheet whose body this bar may dock in, when its owner offers one. */
+  private readonly dock = inject(UI_SHEET_DOCK, { optional: true });
+
+  constructor() {
+    // A bar rendered in the body says so to the sheet for as long as it is
+    // one (≙ a toolbar item's preference): the sheet floors it. An overlay
+    // bar rides the sheet's own slot and asks for nothing.
+    effect((onCleanup) => {
+      const dock = this.dock;
+      if (dock === null || this.uiAnchor() !== 'scroll') return;
+      onCleanup(dock.dockBar());
+    });
+  }
 }
