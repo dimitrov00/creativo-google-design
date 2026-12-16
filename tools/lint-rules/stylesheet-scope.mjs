@@ -15,34 +15,45 @@
  *   the context sheet, `libs/ui/tokens/theme-contexts.css` (how it looks in a
  *   place, keyed on its own `data-ui-context`; `theme-contexts.spec.ts` holds
  *   that sheet, so this rule skips it). A selector reaches out when it names
- *   another element's class (`.ui-icon`, `.ui-list-row__label`) or tag
- *   (`ui-sheet`), an attribute only other elements stamp (`STAMPED_BY`: the
- *   popover's `[data-popover-surface]` outside the two elements that stamp
- *   it), or when its subject is what stands around the element
- *   (`:has(> .ui-own)`).
+ *   another element's class (`.ui-icon`, `.ui-list-row__label`, or by a
+ *   class attribute selector, `[class~='ui-icon']`) or tag (`ui-sheet`), an
+ *   attribute only other elements stamp (`STAMPED_BY`: the popover's
+ *   `[data-popover-surface]` outside the two elements that stamp it), or
+ *   when its subject is what stands around the element (`:has(> .ui-own)`).
  * - `creativo/feature-sheet-scope` (`libs/features/**`, `apps/web/**`): no
- *   selector names a design-system element — its class, its tag, a `[ui…]`
- *   directive or input attribute, a look it stamps (`LOOK_STAMPS`:
- *   `data-button-style`, `data-ui-context`, …) or a state only design-system
- *   elements stamp (`STAMPED_BY`: `data-collapsed`, `data-presented`, …),
- *   except on the feature component's own host (`:host([data-…])`, its own
- *   inputs). A feature says what it means with the element's inputs and
- *   lets the place decide the look; a one-off value goes through a custom
- *   property the element documents, set on the feature's own element.
+ *   selector names a design-system element — its class (by name, or by a
+ *   `[class…]` selector that matches it), its tag, a `[ui…]` directive or
+ *   input attribute, a look it stamps (`LOOK_STAMPS`: `data-button-style`,
+ *   `data-ui-context`, …) or a state only design-system elements stamp
+ *   (`STAMPED_BY`: `data-collapsed`, `data-presented`, …) — except an
+ *   attribute the feature component's own host carries (`:host([data-…])`,
+ *   its own inputs; not `:host(:has(…))`, which keys what the host holds,
+ *   nor `:host-context()`, which keys what stands around it). And no
+ *   `@import` brings into a feature sheet a sheet this rule does not read
+ *   (the web app's global stylesheet, which composes the design system's
+ *   global sheets, aside: `APP_STYLESHEETS`). A feature says what it means
+ *   with the element's inputs and lets the place decide the look; a one-off
+ *   value goes through a custom property the element documents, set on the
+ *   feature's own element.
  *
  * Either rule waives nothing: every selector it finds is an error, and the
  * workspace config (`reportDisables` on both, `reportUnscopedDisables`)
  * makes a disable comment that would hide one an error too. (The waiver
  * list the two rules started with, `stylesheet-ratchet.json`, shrank to
- * empty and is retired with its check, 2026-12-16.) Nothing reaches past
- * them any more (2026-12-17): stylelint reads `.css` files only, so
- * `creativo/feature-sheets-only` (`feature-sheets-only.mjs`, ESLint) keeps a
- * feature or web component's styles in such a file — no inline `styles:`,
- * no `<style>` or stylesheet `<link>` in a template, no `styleUrl` outside
- * this rule's scope — and a feature sheet keyed on a name in `STAMPED_BY` is
- * refused like one keyed on a look, so a feature's own markup does not
- * stamp those names (the names features stamp too, `data-selected`,
- * `data-tone`, `data-expanded`, are on neither list).
+ * empty and is retired with its check, 2026-12-16.) Stylelint reads `.css`
+ * files only, so `creativo/feature-sheets-only` (`feature-sheets-only.mjs`,
+ * ESLint, 2026-12-17) keeps a feature or web component's styles in such a
+ * file: no inline `styles:`, no `<style>` (an inline `<svg>`'s included) or
+ * stylesheet `<link>` in a template, no `styleUrl` outside this rule's scope.
+ *
+ * What the two rules judge is what a selector names. What stays review's: a
+ * selector that names no element (`*`, `:nth-child()`, `:not(.own)`), which
+ * matches whatever stands there, design-system elements included; a style
+ * set on one element itself (a `style` attribute or binding, a script); and
+ * a template's own stamps — a feature sheet keyed on a name in `STAMPED_BY`
+ * is refused, so a feature's own markup has no use for those names, but
+ * nothing lints the markup that stamps them. The names features stamp too
+ * (`data-selected`, `data-tone`, `data-expanded`) are on neither list.
  *
  * Each rule decides its scope from the sheet's path, not a config glob
  * (`stylesheet-paths.mjs`, shared with the ESLint rule), so one plugin entry
@@ -55,8 +66,10 @@ import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import stylelint from 'stylelint';
 import {
+  APP_STYLESHEETS,
   CONTEXT_SHEET,
   ROOT,
+  judgedSheet,
   scopeOf,
   sheetPath,
 } from './stylesheet-paths.mjs';
@@ -248,7 +261,89 @@ export function ownersOf(root = ROOT) {
   return owners;
 }
 
+const classLists = new Map();
+
+/** Every class a design-system sheet names (`ui-list-row`,
+ *  `ui-list-row__label`, `modal-sheet__chrome`): what a class fragment
+ *  (`[class$='__label']`) is matched against. */
+export function designSystemClasses(root = ROOT) {
+  const known = classLists.get(root);
+  if (known !== undefined) return known;
+  const found = new Set();
+  for (const path of designSystemSheets(root)) {
+    const css = postcss.parse(readFileSync(join(root, path), 'utf8'));
+    css.walkRules((rule) => {
+      for (const selector of resolvedSelectors(rule)) {
+        selectorParser()
+          .astSync(selector)
+          .walkClasses((node) => {
+            if (blockOf(node.value) !== null) found.add(node.value);
+          });
+      }
+    });
+  }
+  classLists.set(root, found);
+  return found;
+}
+
 // ── Reading one selector ─────────────────────────────────────────────
+
+/** How many `:not()` stand round a node: an odd count turns what it names
+ *  into an exclusion. */
+function negations(node) {
+  let count = 0;
+  for (let up = node.parent; up; up = up.parent) {
+    if (up.type === 'pseudo' && up.value.toLowerCase() === ':not') count += 1;
+  }
+  return count;
+}
+
+/**
+ * The design-system classes a `[class…]` attribute selector matches by —
+ * the same reach as naming them (`[class~='ui-button']` is `.ui-button`):
+ * `{ classes, word }`, or null when it names none. `classes` are the
+ * class names it can match; `word` is how a report names it, the class
+ * itself for a whole name (`=`, `~=`) and the selector as written for a
+ * prefix or a fragment (`|=`, `^=`, `*=`, `$=`), matched against
+ * `designSystemClasses()` and any `ui-…` name the value spells.
+ *
+ * The bare prefix in an odd number of `:not()` (`a:not([class^='ui-'])`,
+ * the web app's prose-link default) keeps a rule off every design-system
+ * element and singles none out: it names none. A named class there still
+ * does, as `:not(.ui-button)` does: it keys on that element.
+ */
+export function classAttributeReach(node) {
+  if (node.attribute.toLowerCase() !== 'class' || node.operator === undefined) {
+    return null;
+  }
+  const value = String(node.value ?? '').toLowerCase();
+  const pieces = value.split(/\s+/).filter(Boolean);
+  if (pieces.length === 0) return null;
+  const whole = node.operator === '=' || node.operator === '~=';
+  if (whole) {
+    const classes = pieces.filter((piece) => blockOf(piece) !== null);
+    if (classes.length === 0) return null;
+    return { classes, word: classes.map((name) => `.${name}`).join(', ') };
+  }
+  const prefixOnly =
+    node.operator === '|=' ? value === 'ui' : pieces.every((p) => p === 'ui-');
+  if (prefixOnly && negations(node) % 2 === 1) return null;
+  const matches =
+    node.operator === '|='
+      ? (name) => name === value || name.startsWith(`${value}-`)
+      : (name) => pieces.some((piece) => name.includes(piece));
+  const classes = [...designSystemClasses()].filter(matches);
+  const spelled = pieces
+    .map((piece) => piece.slice(Math.max(0, piece.indexOf('ui-'))))
+    .filter((piece) => piece.includes('ui-') && blockOf(piece) !== null);
+  const all = [...new Set([...classes, ...spelled])];
+  if (all.length === 0) return null;
+  const quoted = `'${node.value}'${node.insensitive ? ' i' : ''}`;
+  return {
+    classes: all,
+    word: `[${node.attribute}${node.operator}${quoted}]`,
+  };
+}
 
 /** The compound a complex selector styles: the nodes after its last
  *  combinator. */
@@ -317,6 +412,10 @@ export function designSystemReach(selector, own) {
       if (by !== undefined && !by.some((block) => own.has(block))) {
         reached.add(`[${node.attribute}]`);
       }
+      const named = classAttributeReach(node);
+      if (named?.classes.some((name) => !own.has(blockOf(name)))) {
+        reached.add(named.word);
+      }
     }
   });
   for (const complex of ast.nodes) {
@@ -328,12 +427,29 @@ export function designSystemReach(selector, own) {
   return [...reached];
 }
 
-/** Whether a node is the argument of `:host()`: the feature component's
- *  own host, whatever it stamps (its own inputs). `:host-context()` is not:
- *  it picks the host by what stands around it. */
+/** The pseudo-classes whose argument describes the element they sit on. */
+const SAME_ELEMENT = new Set([':is', ':where', ':not', ':matches']);
+
+/**
+ * Whether an attribute keys the feature component's own host: it stands in
+ * `:host(…)` and describes the host itself — directly, or through `:is()`,
+ * `:where()` or `:not()` — in the subject of every selector on the way up.
+ * Inside `:has()` it keys what the host holds (`:host(:has([data-collapsed]))`
+ * keys a `ui-sheet-header` inside it), and `:host-context()` picks the host
+ * by what stands around it: neither is the host's own.
+ */
 function onHost(node) {
+  let inner = node;
   for (let up = node.parent; up; up = up.parent) {
-    if (up.type === 'pseudo' && up.value === ':host') return true;
+    if (up.type === 'selector') {
+      if (!subjectOf(up).includes(inner)) return false;
+      continue;
+    }
+    if (up.type !== 'pseudo') return false;
+    const name = up.value.toLowerCase();
+    if (name === ':host') return true;
+    if (!SAME_ELEMENT.has(name)) return false;
+    inner = up;
   }
   return false;
 }
@@ -349,7 +465,7 @@ const designSystemAttribute = (name) =>
 /**
  * What a feature selector names of the design system, as words (`.ui-list-row`,
  * `ui-toolbar`, `[uiprimaryaction]`, `[data-button-style]`,
- * `[data-collapsed]`); empty when it names none.
+ * `[data-collapsed]`, `[class*='ui-list-row__']`); empty when it names none.
  */
 export function featureReach(selector) {
   const reached = new Set();
@@ -362,8 +478,10 @@ export function featureReach(selector) {
       ) {
         reached.add(node.type === 'class' ? `.${node.value}` : node.value);
       }
+      if (node.type !== 'attribute') return;
+      const named = classAttributeReach(node);
+      if (named !== null) reached.add(named.word);
       if (
-        node.type === 'attribute' &&
         !onHost(node) &&
         designSystemAttribute(node.attribute.toLowerCase())
       ) {
@@ -371,6 +489,33 @@ export function featureReach(selector) {
       }
     });
   return [...reached];
+}
+
+/** The sheet an `@import` names (`'x.css'`, `url(x.css)`), or null. */
+export function importedSheet(params) {
+  const match = /^\s*(?:url\(\s*)?(['"]?)([^'"()\s]+)\1/i.exec(params);
+  return match?.[2] ?? null;
+}
+
+/**
+ * Every `@import` of a feature sheet that brings in a sheet the feature
+ * rule does not read: `[{ url, rule }]`. A feature sheet imports another
+ * feature sheet by a relative path (`@import '../shared/x.css'`), which is
+ * judged as itself; a design-system sheet, a package's, a `data:` URL or a
+ * bare name would land in the component's styles unread. The web app's
+ * global stylesheet (`APP_STYLESHEETS`) composes the design system's global
+ * sheets, so its imports are not read here.
+ */
+export function importsOutsideScope(root, path, file) {
+  if (APP_STYLESHEETS.has(path)) return [];
+  const found = [];
+  root.walkAtRules(/^import$/i, (rule) => {
+    const url = importedSheet(rule.params);
+    if (url === null || !/^\.\.?\//.test(url) || !judgedSheet(url, file)) {
+      found.push({ url: url ?? rule.params, rule });
+    }
+  });
+  return found;
 }
 
 /**
@@ -404,6 +549,8 @@ function scopeRule(scope, name, says) {
   const ruleName = `creativo/${name}`;
   const messages = stylelint.utils.ruleMessages(ruleName, {
     reaches: (selector, reached) => says(selector, reached),
+    imports: (url) =>
+      `"@import ${url}" brings a sheet into a feature's styles that this rule never reads: import only a .css file under libs/features or apps/web, by a relative path (${SECTION}).`,
   });
   /** Primary option `true`; no waiver: every reach is reported. */
   const rule = (enabled) => (root, result) => {
@@ -422,6 +569,15 @@ function scopeRule(scope, name, says) {
         result,
         node,
         message: messages.reaches(selector, reached.join(', ')),
+      });
+    }
+    if (scope !== 'features') return;
+    for (const { url, rule: node } of importsOutsideScope(root, path, file)) {
+      stylelint.utils.report({
+        ruleName,
+        result,
+        node,
+        message: messages.imports(url),
       });
     }
   };

@@ -1,11 +1,14 @@
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import stylelint from 'stylelint';
+import { APP_STYLESHEETS } from './stylesheet-paths.mjs';
 import {
   LOOK_STAMPS,
   ROOT,
   STAMPED_BY,
   designSystemReach,
   featureReach,
+  importedSheet,
 } from './stylesheet-scope.mjs';
 
 /**
@@ -124,6 +127,20 @@ describe('creativo/ds-sheet-scope', () => {
         designSystemReach(`.x[${attribute}]`, new Set([stampedBy])),
       ).toEqual([]);
     }
+  });
+
+  it('reads a class attribute selector as the classes it matches', () => {
+    const own = new Set(['ui-list-row']);
+    expect(designSystemReach(".ui-list-row [class~='ui-icon']", own)).toEqual([
+      '.ui-icon',
+    ]);
+    expect(
+      designSystemReach(".ui-list-row > [class*='ui-badge__']", own),
+    ).toEqual(["[class*='ui-badge__']"]);
+    // Its own parts, by a fragment, are its own.
+    expect(
+      designSystemReach(".ui-list-row > [class*='ui-list-row__']", own),
+    ).toEqual([]);
   });
 
   it('leaves the context sheet and the showcase alone', async () => {
@@ -272,6 +289,101 @@ describe('creativo/feature-sheet-scope', () => {
     expect(featureReach(":host-context([data-button-style='plain'])")).toEqual([
       '[data-button-style]',
     ]);
+  });
+
+  it('keys the host only on what the host itself carries, not on what it holds', () => {
+    // `:host(:has(…))` keys what stands inside the host: the analytics bar's
+    // `ui-sheet-header` by its landed state, the sheet header by its page.
+    expect(
+      featureReach(
+        ':host(:has(.analytics-card__bar[data-collapsed])) .analytics-card__views',
+      ),
+    ).toEqual(['[data-collapsed]']);
+    expect(featureReach(':host(:has([data-page])) .staff-visit__x')).toEqual([
+      '[data-page]',
+    ]);
+    expect(
+      featureReach(":host(:is(.x, :has([data-button-style='plain']))) .y"),
+    ).toEqual(['[data-button-style]']);
+    // An ancestor's attribute is not the host's either.
+    expect(featureReach(':host([data-collapsed] .y) .x')).toEqual([
+      '[data-collapsed]',
+    ]);
+    // `:is()`, `:where()` and `:not()` inside `:host()` still describe it.
+    expect(featureReach(':host(:not([data-ui-context])) .x')).toEqual([]);
+    expect(featureReach(":host(:is([data-page='photo'])) .x")).toEqual([]);
+    expect(featureReach(':host(:where([data-collapsed]))')).toEqual([]);
+  });
+
+  it('reads a class attribute selector as the classes it matches', () => {
+    // A whole name is the class it names.
+    expect(featureReach(".x [class~='ui-button']")).toEqual(['.ui-button']);
+    expect(featureReach('.x [class="box ui-icon"]')).toEqual(['.ui-icon']);
+    // A prefix or a fragment that matches a design-system class, with or
+    // without its `ui-`.
+    expect(featureReach(".x [class*='ui-list-row__']")).toEqual([
+      "[class*='ui-list-row__']",
+    ]);
+    expect(featureReach(".x [class$='row__label']")).toEqual([
+      "[class$='row__label']",
+    ]);
+    expect(featureReach('.x [class|=ui]')).toEqual(["[class|='ui']"]);
+    expect(featureReach(".x > [class^='ui-']")).toEqual(["[class^='ui-']"]);
+    // Named in a `:not()`, an element is still keyed on, as `.ui-button` is.
+    expect(featureReach("a:not([class~='ui-button'])")).toEqual(['.ui-button']);
+    // The bare prefix in a `:not()` keeps a rule off every design-system
+    // element and singles none out (the web app's prose-link default).
+    expect(
+      featureReach(
+        "a:not([class^='ui-'], [class*=' ui-']):not([data-foreground-style])",
+      ),
+    ).toEqual([]);
+    expect(featureReach("a:not(:not([class^='ui-']))")).toEqual([
+      "[class^='ui-']",
+    ]);
+    // A feature's own classes, and a class attribute with no value.
+    expect(featureReach(".x [class*='staff-visit__']")).toEqual([]);
+    expect(featureReach('.x [class]')).toEqual([]);
+  });
+
+  it("refuses an @import of a sheet the rule does not read, but not the app's global sheet", async () => {
+    const found = await reports(
+      FEATURE,
+      `@import '../shared/bag-line.css';
+       @import url('./bag-sheet.rows.css') layer(rows);
+       @import '../../../../../../ui/patterns/src/lib/list-row/list-row.css';
+       @import url(data:text/css,.ui-button{color:red});
+       @import '@fontsource/dm-sans/400.css';
+       @import 'bag-sheet.rows.css';
+       @import url('https://example.com/x.css');`,
+    );
+    expect(found.map(({ text }) => text.split('"')[1])).toEqual([
+      '@import ../../../../../../ui/patterns/src/lib/list-row/list-row.css',
+      '@import data:text/css,.ui-button{color:red}',
+      '@import @fontsource/dm-sans/400.css',
+      '@import bag-sheet.rows.css',
+      '@import https://example.com/x.css',
+    ]);
+    expect(
+      found.every(({ rule }) => rule === 'creativo/feature-sheet-scope'),
+    ).toBe(true);
+    // The global stylesheet composes the design system's global sheets.
+    expect(
+      await reports(
+        'apps/web/src/styles.css',
+        `@import '../../../libs/ui/tokens/theme-contexts.css';
+         @import '@fontsource/dm-sans/400.css';`,
+      ),
+    ).toEqual([]);
+    expect(importedSheet(" url( '../x.css' ) layer(a)")).toBe('../x.css');
+    expect(importedSheet('"./y.css" screen')).toBe('./y.css');
+  });
+
+  it("names the web app's build stylesheets as its global ones", () => {
+    const project = JSON.parse(
+      readFileSync(join(ROOT, 'apps/web/project.json'), 'utf8'),
+    );
+    expect([...APP_STYLESHEETS]).toEqual(project.targets.build.options.styles);
   });
 
   it('reports a feature sheet keyed on a stamped state through stylelint', async () => {
