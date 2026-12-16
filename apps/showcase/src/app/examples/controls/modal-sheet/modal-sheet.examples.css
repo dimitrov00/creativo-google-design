@@ -72,8 +72,11 @@
 }
 
 /* A STAND-IN FOR A PAGE: the page's own ground under a bar that lands with
-   the house fade (`uiPage`), in a box that scrolls as the document would. */
+   the house fade (`uiPage`), in a box that scrolls as the document would —
+   a block, as a document is: a flex column would shrink the bar to its
+   floor (no dock here needs the column's auto margin). */
 .modal-sheet-page__scroller--page {
+  display: block;
   background: var(--sys-color-background);
 }
 
@@ -90,7 +93,9 @@
 }
 
 /* A ROW OF A GIVEN WIDTH for the docked bar (the width is the sample's
-   own), on the sheet's surface, outlined so the row's edge shows. */
+   own), on the sheet's surface, outlined so the row's edge shows. The bar
+   stands in it on its scroll anchor (`uiAnchor="scroll"`), as in a sheet's
+   body, so the box is its row. */
 .modal-sheet-page__narrow {
   box-sizing: border-box;
   max-inline-size: 100%;

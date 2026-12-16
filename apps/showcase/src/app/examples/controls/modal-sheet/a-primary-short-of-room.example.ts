@@ -11,7 +11,7 @@ import { UiSheetActionBar } from '@creativo/ui/patterns';
     <ui-stack uiSpacing="regular" uiAlignment="leading">
       @for (width of widths; track width) {
         <div class="modal-sheet-page__narrow" [style.inline-size.px]="width">
-          <ui-sheet-action-bar [uiVisible]="true">
+          <ui-sheet-action-bar uiAnchor="scroll" [uiVisible]="true">
             <button type="button" uiButton>
               <ui-label uiIcon="contact.phone" uiLabelStyle="iconOnly"
                 >Call</ui-label

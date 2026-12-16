@@ -2479,6 +2479,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
+        'chore(ui): regenerate the element index, the docs pages and the demo sources',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'perf(ui): the sheet headline fetches the gauge only for a hero that rings',
     },
     {
@@ -2509,11 +2514,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-10-07',
       subject:
         'feat(ui): the accent law and the client-card design language — one orange, words are ink',
-    },
-    {
-      date: '2026-09-24',
-      subject:
-        "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
     },
   ],
   'libs/ui/patterns/src/lib/status-indicator/status-indicator.ts': [

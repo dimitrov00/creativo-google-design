@@ -80,8 +80,8 @@ export class ModalSheetOnAPageExample {
   protected readonly landed = signal(false);
   protected readonly view = signal('line');
   protected readonly views: readonly UiSegment[] = [
-    { id: 'line', label: 'Line' },
-    { id: 'bars', label: 'Bars' },
+    { id: 'line', label: 'Line', icon: 'chart.line', iconOnly: true },
+    { id: 'bars', label: 'Bars', icon: 'chart.bars', iconOnly: true },
   ];
   protected readonly rows = [
     { id: 'cut', name: 'Haircut', length: '45 min' },
