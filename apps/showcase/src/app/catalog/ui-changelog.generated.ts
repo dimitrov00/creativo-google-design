@@ -891,7 +891,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
         "feat(ui): the segmented pill glides on SwiftUI's snappy spring, and the programs status toggle is captioned (#148)",
     },
   ],
-  'libs/ui/controls/src/lib/selection-mark/selection-mark.ts': [],
+  'libs/ui/controls/src/lib/selection-mark/selection-mark.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): one selection mark for every picture that can be chosen',
+    },
+  ],
   'libs/ui/controls/src/lib/skeleton/skeleton.ts': [
     {
       date: '2026-11-26',

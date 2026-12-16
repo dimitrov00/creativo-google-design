@@ -25,10 +25,13 @@ import { ScFigure, ScFigures } from '@showcase/shared/figure';
       </sc-figure>
     </sc-figures>
   `,
-  // The room a sheet's address row has: narrow enough that the title wraps.
+  // The room a sheet's address row has: narrow enough that the title wraps,
+  // its lines starting at the leading edge as a sheet's row sets them (the
+  // figure centres what it holds).
   styles: `
     .sc-ex-label-first-line__narrow {
       max-inline-size: 11rem;
+      text-align: start;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
