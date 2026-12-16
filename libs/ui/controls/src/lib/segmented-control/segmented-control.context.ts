@@ -8,10 +8,12 @@ import type {
  * THE SEGMENTED CONTROL'S CONTEXT TABLE (docs/designs/contextual-styling.md
  * § 5.6): the rung an unset `uiControlSize` takes where the control stands,
  * and where it is not drawn. Total over `UiContext`, so a context the
- * environment gains does not compile until the control has decided. Every
- * entry is what the product writes there today: the small rung in content,
- * and in a top bar (a toolbar's principal placement, a sheet's header) the
- * regular rung two screens wrote by hand.
+ * environment gains does not compile until the control has decided. The
+ * small rung everywhere it is drawn, a bar included (owner ruling R4,
+ * 2026-12-16): ≙ `UISegmentedControl`, which keeps its compact 32-point
+ * height in a navigation bar beside the bar's larger buttons, and the
+ * visits' Past · Upcoming switch, which its screen held small by hand. The
+ * small rung still answers 44 (its slop, segmented-control.css).
  *
  * This file imports types only, so the census and the
  * `creativo/contextual-defaults` lint read the table the element does.
@@ -34,12 +36,13 @@ declare module '@creativo/ui/environment' {
 const SMALL: SegmentedControlLook = { controlSize: 'small' };
 
 /**
- * The segmented control's look in each context: the small rung, and the
- * regular rung in a top bar, beside the bar's 44 glyph buttons.
+ * The segmented control's look in each context: the small rung, in a top
+ * bar too (≙ a `UISegmentedControl` in a navigation bar, 32 points beside
+ * the bar's 44 glyph buttons).
  */
 export const SEGMENTED_CONTROL_LOOKS = {
   content: SMALL,
-  topBar: { controlSize: 'regular' },
+  topBar: SMALL,
   bottomBar: SMALL,
   floatingBar: SMALL,
   sectionHeader: SMALL,
