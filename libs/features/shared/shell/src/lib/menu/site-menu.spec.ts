@@ -786,24 +786,41 @@ describe('SiteMenuComponent', () => {
     const fixture = await render({ open: true, isAuthed: true });
     const host: HTMLElement = fixture.nativeElement;
     // ≙ a NavigationLink in a List (ruling I27: `nav.disclosure` means
-    // «goes to a new page»): a router row carries it as its last trailing
-    // mark, hidden from a reader.
+    // «goes to a new page»): a router row in a list draws it itself (A.13)
+    // as its last mark, hidden from a reader — once, since the menu writes
+    // none of its own.
     const rows = [...host.querySelectorAll<HTMLAnchorElement>('a.ui-list-row')];
     expect(rows.length).toBeGreaterThan(0);
     for (const row of rows) {
-      const chevron = row.querySelector(
-        ':scope > ui-icon[uitrailing][data-name="nav.disclosure"]',
+      const chevrons = row.querySelectorAll(
+        ':scope > ui-icon[data-name="nav.disclosure"]',
       );
       const pushes =
         !row.getAttribute('href')?.startsWith('/#') &&
         row.getAttribute('data-variant') !== 'prominent' &&
         row.getAttribute('data-testid') !== 'menu-book';
-      expect(chevron !== null, row.getAttribute('href') ?? '').toBe(pushes);
+      expect(chevrons.length, row.getAttribute('href') ?? '').toBe(
+        pushes ? 1 : 0,
+      );
+      const [chevron] = chevrons;
       if (chevron) {
+        expect(chevron.classList).toContain('ui-list-row__disclosure');
         expect(chevron.getAttribute('aria-hidden')).toBe('true');
         expect(row.lastElementChild).toBe(chevron);
       }
     }
+  });
+
+  it('ends a guest’s locked row in its lock, then the row’s one disclosure', async () => {
+    const fixture = await render({ open: true, isAuthed: false });
+    const host: HTMLElement = fixture.nativeElement;
+    const row = host.querySelector<HTMLElement>(
+      '[data-testid="menu-notifications"]',
+    )!;
+    const marks = [...row.querySelectorAll(':scope > ui-icon[data-name]')].map(
+      (icon) => icon.getAttribute('data-name'),
+    );
+    expect(marks.slice(-2)).toEqual(['auth.locked', 'nav.disclosure']);
   });
 
   describe('the staff schedule row', () => {
@@ -1353,10 +1370,12 @@ describe('SiteMenuComponent', () => {
       expect(row.getAttribute('data-size')).toBe('large');
       expect(row.hasAttribute('data-interactive')).toBe(true);
       expect(row.hasAttribute('data-selected')).toBe(false);
-      // Its one trailing mark is the disclosure: it pushes a page.
+      // Its one trailing mark is the disclosure the row draws: it pushes a
+      // page.
+      expect(row.querySelectorAll(':scope > [uitrailing]')).toHaveLength(0);
       expect(
-        [...row.querySelectorAll(':scope > [uitrailing]')].map((mark) =>
-          mark.getAttribute('data-name'),
+        [...row.querySelectorAll(':scope > ui-icon:not([uileading])')].map(
+          (mark) => mark.getAttribute('data-name'),
         ),
       ).toEqual(['nav.disclosure']);
 

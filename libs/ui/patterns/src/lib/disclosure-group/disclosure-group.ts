@@ -1,0 +1,178 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ViewEncapsulation,
+  booleanAttribute,
+  computed,
+  input,
+  model,
+} from '@angular/core';
+import {
+  injectUiEnvironment,
+  injectUiLooks,
+  uiLookAt,
+} from '@creativo/ui/environment';
+import { UiIcon } from '@creativo/ui/icons';
+import { UiListRow } from '../list-row/list-row';
+import {
+  LIST_ROW_LOOKS,
+  resolveListRowLook,
+} from '../list-row/list-row.context';
+
+let nextContentId = 0;
+
+/**
+ * Disclosure group (≙ SwiftUI `DisclosureGroup(_:isExpanded:content:)`): a
+ * row that shows or hides the content under it. The label row says what is
+ * folded away — and, in its trailing slot, the value it comes to — and a
+ * press on it unfolds the content beneath it and folds it back.
+ *
+ * WHAT IT DRAWS
+ * - The LABEL ROW is a list row (`button uiListRow`), so it stands, reads
+ *   and presses as every row of its place: a segment in a list or a form,
+ *   a plain row elsewhere. Its label is `uiLabel`; a leading glyph
+ *   (`[uiLeading]`) and a trailing value (`[uiTrailing]`) the caller writes
+ *   on the group land in the row's own slots, and the value gives way as a
+ *   value row's does (`uiTrailingWraps`).
+ * - THE MARK is the house unfold chevron (`field.expand`, ⌄), after the
+ *   value, in the value's quiet ink; it turns to point up while the group
+ *   is open (icon.css answers the row's `aria-expanded`). Not the push
+ *   chevron (›), which says «goes to a new page» (ruling I27).
+ * - THE CONTENT unfolds under the label, inside the same segment: in a
+ *   list or a form the group paints the segment itself (the row's fill and
+ *   corners, the run's outer ones when it ends the run), the row lays no
+ *   fill of its own over it, and while open the row's lower corners square
+ *   off so the segment grows out of the row (owner, 2026-09-17: «extend,
+ *   animate beautifully … the body being inside that row»). The content is
+ *   inset as a row's words are. It stands where the group stands, as a
+ *   SwiftUI DisclosureGroup's content does.
+ *
+ * HOW IT MOVES (a fold, «Motion by job» row 5 in
+ * docs/styling-conventions.md): the segment's height eases from nothing to
+ * what the content needs (a one-track grid, `0fr → 1fr`, the one height
+ * animation CSS has for content it has not measured) on the deliberate
+ * step, the content fading on the same timing and settling its last step
+ * on the snappy spring. Under «Reduce motion» the global switch
+ * (`reduced-motion.css`) cuts every duration, so the group snaps open and
+ * shut and the chevron snaps with it — the state stays, only the motion
+ * goes.
+ *
+ * WHAT A READER HEARS: the row is a native `button` with `aria-expanded`
+ * and `aria-controls` naming the content, so Return and Space toggle it
+ * and a screen reader says «collapsed» or «expanded». Folded, the content
+ * is `inert` and hidden from the reader: nothing in it takes focus or
+ * reads. `uiDisabled` disables the row (≙ `.disabled(true)`): its words
+ * and its mark in the tertiary ink, as a disabled row's, and the group
+ * stays as it is.
+ * ```html
+ * <ui-list-group>
+ *   <ui-disclosure-group uiLabel="Приложени" [(uiExpanded)]="open">
+ *     <span uiTrailing>2 отстъпки</span>
+ *     …what it folds…
+ *   </ui-disclosure-group>
+ * </ui-list-group>
+ * ```
+ *
+ * @uiPurpose Shows or hides the content under a label row, with a chevron that
+ *   turns as it opens.
+ * @uiSwiftUI `DisclosureGroup(_:isExpanded:content:)`
+ * @uiAliases accordion, collapsible, expander, expandable row, fold, details,
+ *   show more
+ * @uiNotThis A row that opens a page of its own is a router-link `ui-list-row`
+ *   (it draws the push chevron); one that opens a sheet is a `button
+ *   uiListRow`.
+ * @uiSlot [uiLeading] A glyph before the label, in the label row's leading slot.
+ * @uiSlot [uiTrailing] The value the folded content comes to («2 приложени»,
+ *   «Няма»), before the chevron; it gives way as a value row's does. A value
+ *   shown only while folded is the caller's to drop, under `@if` on the
+ *   `uiExpanded` it binds (≙ a label that reads `isExpanded`).
+ * @uiSlot default What unfolds under the label, inset as a row's words are.
+ * @uiCssVar --ui-list-row-start-radius The segment's top corners in a list,
+ *   which the run writes on its first cell (`ui-list-group`); the subtle rung
+ *   when unset. Set it only on a group whose segment goes on above it.
+ */
+@Component({
+  selector: 'ui-disclosure-group',
+  imports: [UiIcon, UiListRow],
+  template: `
+    <button
+      type="button"
+      uiListRow
+      uiTrailingWraps
+      class="ui-disclosure-group__label"
+      [uiInteractive]="true"
+      [disabled]="uiDisabled()"
+      [attr.aria-expanded]="uiExpanded()"
+      [attr.aria-controls]="contentId"
+      [attr.data-testid]="uiTestId()"
+      (click)="toggle()"
+    >
+      <ng-content select="[uiLeading]" ngProjectAs="[uiLeading]" />
+      {{ uiLabel() }}
+      <span uiTrailing class="ui-disclosure-group__trailing">
+        <ng-content select="[uiTrailing]" />
+        <ui-icon class="ui-disclosure-group__mark" uiName="field.expand" />
+      </span>
+    </button>
+    <div class="ui-disclosure-group__fold">
+      <div
+        class="ui-disclosure-group__content"
+        [id]="contentId"
+        [attr.inert]="uiExpanded() ? null : ''"
+        [attr.aria-hidden]="uiExpanded() ? null : 'true'"
+        [attr.data-testid]="
+          uiTestId() === null ? null : uiTestId() + '-content'
+        "
+      >
+        <div class="ui-disclosure-group__body"><ng-content /></div>
+      </div>
+    </div>
+  `,
+  styleUrl: './disclosure-group.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+  host: {
+    class: 'ui-disclosure-group',
+    '[attr.data-ui-context]': 'standing().context',
+    '[attr.data-group-background]': 'background()',
+    '[attr.data-expanded]': "uiExpanded() ? '' : null",
+  },
+})
+export class UiDisclosureGroup {
+  /** What is folded away: the label row's words. */
+  readonly uiLabel = input.required<string>();
+  /** ≙ `isExpanded:` — whether the content shows. Two-way: the group
+   *  toggles it on a press, and a caller may open or shut it. */
+  readonly uiExpanded = model(false);
+  /** ≙ `.disabled(true)` on the group: the row takes no press and dims. */
+  readonly uiDisabled = input(false, { transform: booleanAttribute });
+  /**
+   * The test hook: the label row takes it as its `data-testid`, the
+   * content `<id>-content`.
+   */
+  readonly uiTestId = input<string | null>(null);
+
+  /** The content's id, which the row's `aria-controls` names. */
+  protected readonly contentId = `ui-disclosure-group-${nextContentId++}`;
+
+  /** Where the group stands; its label row and its content stand there too. */
+  protected readonly standing = injectUiEnvironment();
+  private readonly looks = injectUiLooks();
+
+  /**
+   * What the group paints behind its row and its content: the segment its
+   * row would draw where it stands (the row's own table), so the content
+   * unfolds inside it.
+   */
+  protected readonly background = computed(
+    () =>
+      resolveListRowLook(
+        uiLookAt(LIST_ROW_LOOKS, this.looks().listRow, this.standing().context),
+        this.standing().backdrop,
+      ).background,
+  );
+
+  protected toggle(): void {
+    this.uiExpanded.update((expanded) => !expanded);
+  }
+}

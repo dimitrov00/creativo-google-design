@@ -34,9 +34,11 @@ import {
   UiMenu,
   UiMenuAlignment,
   UiMenuItem,
+  UiMenuTrigger,
 } from '@creativo/ui/patterns';
 import {
   CHOICE_MENU_LOOKS,
+  CHOICE_MENU_TRIGGERS,
   resolveChoiceMenuLook,
 } from './choice-menu.context';
 import {
@@ -163,7 +165,39 @@ export class UiChoiceLeading {
  * are the same control.
  *
  * The TRIGGER is the consumer's — a pill, a chip, an avatar button — and is
- * projected by `[uiMenuTrigger]`, exactly as with a bare `ui-menu`. Extra
+ * projected by `[uiMenuTrigger]`, exactly as with a bare `ui-menu`.
+ *
+ * AS A ROW'S VALUE IT DRAWS ITS OWN (≙ a `Picker` with `.pickerStyle(.menu)`
+ * in a `Form` or `List` row, which SwiftUI draws as the row's trailing
+ * value: the selection and the ⌃⌄). Standing in a list row's trailing slot
+ * (`listRow`) or in a form, with no `[uiMenuTrigger]` projected, the picker
+ * draws the trigger itself (`CHOICE_MENU_TRIGGERS`): the chosen option's
+ * label in the row's quiet trailing ink, then `field.popUp` on the row's
+ * glyph step, its press capsule the small rung (36) — the whole of what
+ * hover, press and the focus ring paint — and a 44 target past it that
+ * paints nothing. Its trailing padding hangs into the row's inset, so the
+ * ⌃⌄ ends where the row's content ends; and it gives back the block
+ * padding its row still keeps round it (`--ui-list-row-accessory-padding`,
+ * list-row.ts), so a row with a picker stays its own floor (44 at
+ * `regular`), its value on the label's line or dropped under it
+ * (`uiTrailingDrops`). Opening it is the picker's own: a press presents
+ * the menu. Its accessible name is `uiLabel`, then the value («Брои се:
+ * Всяко посещение»). A VALUE THAT MAY RUN LONG wants its row to say
+ * `uiTrailingDrops` (≙ the `ViewThatFits` a value row is): the value then
+ * drops under the label when the two cannot share a line, and ends in «…»
+ * only where it is wider than the whole row. A plain row never shrinks its
+ * trailing slot (list-row.ts), so there a value wider than the room the
+ * row leaves would push the label out. The row's label says what the
+ * choice is of:
+ * ```html
+ * <li uiListRow uiSize="regular" uiTrailingDrops>
+ *   Брои се
+ *   <ui-choice-menu uiTrailing uiLabel="Брои се" uiTestId="qualifier"
+ *     [uiOptions]="options" [uiSelectedId]="chosen()"
+ *     [(uiPresented)]="open" (uiPicked)="chosen.set($event)" />
+ * </li>
+ * ```
+ * A consumer that projects its own trigger there keeps it. Extra
  * content after the options (a second group holding an action) projects
  * into the default slot. The picker shrinks with the column it stands in
  * (`max-inline-size: 100%`), as its menu does; standing in a list, the
@@ -190,7 +224,8 @@ export class UiChoiceLeading {
  * and may close it when another popover opens; a pick closes it here.
  *
  * @uiPurpose The select: one option out of a list, picked from a popover that
- *   opens from the consumer's own trigger.
+ *   opens from the consumer's own trigger, or, as a list row's value, from the
+ *   value and ⌃⌄ it draws itself.
  * @uiSwiftUI `Picker` with `.pickerStyle(.menu)`
  * @uiAliases select, dropdown, combobox, picker, option list, popover menu
  * @uiNotThis Two to five short answers all worth seeing are
@@ -209,9 +244,35 @@ export class UiChoiceLeading {
     UiListRow,
     UiMenu,
     UiMenuItem,
+    UiMenuTrigger,
     UiTextDirective,
   ],
   template: `
+    <!-- THE ROW'S VALUE, the trigger the picker draws as a row's value.
+         Declared here, outside the menu, so it stands where the picker
+         stands (the trigger re-provides the place of the container it is
+         declared in) and keeps the row's look, as a consumer's trigger
+         does. -->
+    <ng-template #rowValue>
+      <button
+        type="button"
+        uiMenuTrigger
+        uiInteractive
+        class="ui-choice-menu__trigger"
+        [attr.aria-label]="triggerLabel()"
+        [attr.data-testid]="uiTestId()"
+        (click)="uiPresented.set(true)"
+      >
+        <span
+          class="ui-choice-menu__trigger-value"
+          [attr.data-testid]="
+            uiTestId() === null ? null : uiTestId() + '-value'
+          "
+          >{{ value() }}</span
+        >
+        <ui-icon uiName="field.popUp" />
+      </button>
+    </ng-template>
     <ui-menu
       class="ui-choice-menu__menu"
       [uiAlignment]="look().alignment"
@@ -221,6 +282,12 @@ export class UiChoiceLeading {
       (uiDismissed)="uiPresented.set(false)"
     >
       <ng-content select="[uiMenuTrigger]" ngProjectAs="[uiMenuTrigger]" />
+      @if (drawsTrigger()) {
+        <ng-container
+          ngProjectAs="[uiMenuTrigger]"
+          [ngTemplateOutlet]="rowValue"
+        />
+      }
       @if (submenu(); as page) {
         <!-- THE SUBMENU, in the menu's place: a back row titled with the
              list, then a tick box per option — a toggle keeps the menu up. -->
@@ -518,6 +585,12 @@ export class UiChoiceMenu implements UiEnvironmentSource {
   /** Which edge of the picker the menu lines up with. Unset, where it
    *  stands decides: `trailing` as a row's value, else `leading`. */
   readonly uiAlignment = input<UiMenuAlignment | undefined>(undefined);
+  /**
+   * The test hook of the trigger the picker draws as a row's value: the
+   * trigger takes it as its `data-testid`, its value `<id>-value`. Unused
+   * where the trigger is the consumer's, which carries its own.
+   */
+  readonly uiTestId = input<string | null>(null);
 
   /** Where the picker itself stands (it provides `menu` to its content). */
   protected readonly standing = injectUiEnvironment();
@@ -534,6 +607,36 @@ export class UiChoiceMenu implements UiEnvironmentSource {
       ),
     ),
   );
+
+  /** The trigger the consumer projected, if any. */
+  private readonly ownTrigger = contentChild(UiMenuTrigger, {
+    descendants: true,
+  });
+
+  /**
+   * Whether the picker draws its trigger itself: where it stands asks for
+   * one (`CHOICE_MENU_TRIGGERS`, a row's value) and the consumer brought
+   * none.
+   */
+  protected readonly drawsTrigger = computed(
+    () =>
+      CHOICE_MENU_TRIGGERS[this.standing().context] === 'rowValue' &&
+      this.ownTrigger() === undefined,
+  );
+
+  /** The chosen option's label: what the row's value reads. */
+  protected readonly value = computed(
+    () =>
+      this.uiOptions().find((option) => this.isSelected(option))?.label ?? '',
+  );
+
+  /** The drawn trigger's name: what the choice is of, then its value. */
+  protected readonly triggerLabel = computed(() => {
+    const label = this.uiLabel();
+    const value = this.value();
+    if (label === '') return value === '' ? null : value;
+    return value === '' ? label : `${label}: ${value}`;
+  });
 
   /** Where its menu opens: the menu's table, where the picker stands. */
   protected readonly placement = computed(

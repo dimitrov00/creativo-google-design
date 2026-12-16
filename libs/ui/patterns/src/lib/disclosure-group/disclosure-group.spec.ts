@@ -1,0 +1,210 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { Component, signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { UiIcon } from '@creativo/ui/icons';
+import { UiListGroup } from '../list-group/list-group';
+import { UiDisclosureGroup } from './disclosure-group';
+
+@Component({
+  imports: [UiDisclosureGroup, UiIcon, UiListGroup],
+  template: `
+    <ui-list-group>
+      <ui-disclosure-group
+        uiLabel="Приложени"
+        uiTestId="lines"
+        [uiDisabled]="disabled()"
+        [(uiExpanded)]="open"
+      >
+        <ui-icon uiLeading uiName="promo.percent" />
+        <span uiTrailing data-testid="value">2 отстъпки</span>
+        <button type="button" data-testid="inside">Премахни</button>
+      </ui-disclosure-group>
+    </ui-list-group>
+    <ui-disclosure-group uiLabel="Още" uiTestId="loose">
+      <p>Текст</p>
+    </ui-disclosure-group>
+  `,
+})
+class Host {
+  readonly open = signal(false);
+  readonly disabled = signal(false);
+}
+
+describe('UiDisclosureGroup', () => {
+  let fixture: ComponentFixture<Host>;
+  const q = (id: string): HTMLElement =>
+    fixture.nativeElement.querySelector(`[data-testid="${id}"]`);
+  const group = (): HTMLElement =>
+    fixture.nativeElement.querySelector('ui-disclosure-group');
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [Host],
+      errorOnUnknownElements: true,
+      errorOnUnknownProperties: true,
+    }).compileComponents();
+    fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+  });
+
+  it('draws its label as a list row button, its glyph and value in the row’s slots, the unfold mark last', () => {
+    const row = q('lines') as HTMLButtonElement;
+    expect(row.tagName).toBe('BUTTON');
+    expect(row.type).toBe('button');
+    expect(row.classList).toContain('ui-list-row');
+    expect(row.classList).toContain('ui-disclosure-group__label');
+    expect(row.hasAttribute('data-interactive')).toBe(true);
+    expect(row.querySelector(':scope > [uileading]')?.tagName).toBe('UI-ICON');
+    expect(row.querySelector('.ui-list-row__label')?.textContent?.trim()).toBe(
+      'Приложени',
+    );
+    const trailing = row.querySelector(':scope > [uitrailing]');
+    expect(trailing?.classList).toContain('ui-disclosure-group__trailing');
+    expect(trailing?.firstElementChild).toBe(q('value'));
+    expect(trailing?.lastElementChild?.getAttribute('data-name')).toBe(
+      'field.expand',
+    );
+    // The fold mark, never the push chevron the row draws for a router link.
+    expect(row.querySelector('[data-name="nav.disclosure"]')).toBeNull();
+  });
+
+  it('stands where it stands: a segment in a list, nothing painted elsewhere', () => {
+    const [inList, loose] = Array.from(
+      fixture.nativeElement.querySelectorAll('ui-disclosure-group'),
+    ) as HTMLElement[];
+    expect(inList?.dataset['uiContext']).toBe('list');
+    expect(inList?.dataset['groupBackground']).toBe('segment');
+    expect(q('lines').dataset['rowBackground']).toBe('segment');
+    expect(loose?.dataset['uiContext']).toBe('content');
+    expect(loose?.dataset['groupBackground']).toBe('none');
+  });
+
+  it('is shut at first: the row says so, and the content is inert and hidden', () => {
+    const row = q('lines');
+    const content = q('lines-content');
+    expect(row.getAttribute('aria-expanded')).toBe('false');
+    expect(row.getAttribute('aria-controls')).toBe(content.id);
+    expect(content.id).toMatch(/^ui-disclosure-group-\d+$/);
+    expect(content.hasAttribute('inert')).toBe(true);
+    expect(content.getAttribute('aria-hidden')).toBe('true');
+    expect(group().hasAttribute('data-expanded')).toBe(false);
+    // Its content stays in the page, folded: a reader never meets it.
+    expect(content.contains(q('inside'))).toBe(true);
+  });
+
+  it('opens on a press and shuts on the next, telling its caller both ways', () => {
+    q('lines').click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.open()).toBe(true);
+    expect(q('lines').getAttribute('aria-expanded')).toBe('true');
+    expect(q('lines-content').hasAttribute('inert')).toBe(false);
+    expect(q('lines-content').hasAttribute('aria-hidden')).toBe(false);
+    expect(group().hasAttribute('data-expanded')).toBe(true);
+
+    q('lines').click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.open()).toBe(false);
+    expect(q('lines').getAttribute('aria-expanded')).toBe('false');
+    expect(q('lines-content').hasAttribute('inert')).toBe(true);
+  });
+
+  it('opens when its caller opens it', () => {
+    fixture.componentInstance.open.set(true);
+    fixture.detectChanges();
+    expect(q('lines').getAttribute('aria-expanded')).toBe('true');
+    expect(group().hasAttribute('data-expanded')).toBe(true);
+  });
+
+  it('takes no press while disabled, and stays as it is', () => {
+    fixture.componentInstance.disabled.set(true);
+    fixture.detectChanges();
+    const row = q('lines') as HTMLButtonElement;
+    expect(row.disabled).toBe(true);
+    row.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.open()).toBe(false);
+  });
+
+  it('gives each group its own content id', () => {
+    expect(q('lines-content').id).not.toBe(q('loose-content').id);
+  });
+});
+
+describe('disclosure-group.css', () => {
+  const css = readFileSync(resolve(__dirname, 'disclosure-group.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\(\s/g, '(')
+    .replace(/\s\)/g, ')');
+  const rule = (selector: string): string => {
+    const start = css.indexOf(`${selector} {`);
+    if (start < 0) throw new Error(`no rule «${selector}»`);
+    return css.slice(css.indexOf('{', start) + 1, css.indexOf('}', start));
+  };
+
+  it('paints the row’s segment itself, with the run’s corners, so the content unfolds inside it', () => {
+    const segment = rule(
+      ".ui-disclosure-group:is([data-group-background='segment'], [data-group-background='glass'])",
+    );
+    expect(segment).toContain(
+      'background: var(--ui-list-row-fill, var(--sys-color-surface-secondary))',
+    );
+    expect(segment).toContain(
+      'border-start-start-radius: var(--ui-list-row-start-radius, var(--control-radius-subtle))',
+    );
+    expect(segment).toContain(
+      'border-end-end-radius: var(--ui-list-row-end-radius, var(--control-radius-subtle))',
+    );
+    const label = rule('.ui-disclosure-group__label');
+    expect(label).toContain('--ui-list-row-fill: transparent');
+    expect(
+      rule('.ui-disclosure-group[data-expanded] > .ui-disclosure-group__label'),
+    ).toContain('--ui-list-row-end-radius: 0');
+  });
+
+  it('grows the fold from nothing to the content’s height on the fold’s job, and clips it meanwhile', () => {
+    const fold = rule('.ui-disclosure-group__fold');
+    expect(fold).toContain('grid-template-rows: 0fr');
+    // «Motion by job» row 5: at most the deliberate step, the standard ease.
+    expect(fold).toContain(
+      'transition: grid-template-rows var(--sys-motion-duration-deliberate) var(--sys-motion-ease-standard)',
+    );
+    expect(
+      rule('.ui-disclosure-group[data-expanded] > .ui-disclosure-group__fold'),
+    ).toContain('grid-template-rows: 1fr');
+    const content = rule('.ui-disclosure-group__content');
+    expect(content).toContain(
+      'opacity var(--sys-motion-duration-deliberate) var(--sys-motion-ease-standard)',
+    );
+    expect(content).toContain('translate var(--sys-motion-spring-snappy)');
+    expect(content).toContain('min-block-size: 0');
+    expect(content).toContain('overflow: hidden');
+    // The padding sits inside the clipped box, so a shut fold is 0 tall.
+    expect(content).not.toContain('padding');
+    expect(rule('.ui-disclosure-group__body')).toContain(
+      'padding: 0 var(--sys-space-regular) var(--sys-space-regular)',
+    );
+    // Leading-aligned like the row, whatever its place centres.
+    expect(rule('.ui-disclosure-group__body')).toContain('text-align: start');
+  });
+
+  /*
+   * Reduced motion is the global switch's (`libs/ui/tokens/reduced-motion.css`,
+   * THE one place it is honoured): it cuts every duration, so the fold
+   * snaps and the state stays. The group opts out of nothing.
+   */
+  it('leaves reduced motion to the global switch, and opts out of nothing', () => {
+    expect(css).not.toContain('prefers-reduced-motion');
+    expect(css).not.toContain('data-motion-essential');
+    const killSwitch = readFileSync(
+      resolve(__dirname, '../../../../tokens/reduced-motion.css'),
+      'utf8',
+    );
+    expect(killSwitch).toContain('transition-duration: 1ms !important');
+  });
+
+  it('names no other element: only its own parts', () => {
+    expect(css).not.toMatch(/\.ui-(?!disclosure-group)[a-z]/);
+  });
+});

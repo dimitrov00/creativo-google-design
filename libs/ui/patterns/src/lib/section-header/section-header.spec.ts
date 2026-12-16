@@ -568,6 +568,32 @@ describe('section-header.css · sheet headings', () => {
     expect(pinned.has('background')).toBe(false);
   });
 
+  /*
+   * R6 (2026-12-16; ≙ a Section header's Text, which has no line limit): a
+   * long standard title wraps, never ends in «…»; the detail, a figure,
+   * keeps its line. Pinned or not, no rule clips the title.
+   */
+  it('lets a standard title wrap and keeps its detail on one line', () => {
+    const title = rule(
+      ".ui-section-header[data-header-prominence='standard'] > [uititle]",
+    );
+    expect(title.get('overflow-wrap')).toBe('break-word');
+    expect(title.get('text-wrap')).toBe('pretty');
+    expect(
+      rule(
+        ".ui-section-header[data-header-prominence='standard'] > [uisectiondetail]",
+      ).get('white-space'),
+    ).toBe('nowrap');
+    const standardTitle = (
+      css.match(
+        /[^{};]*\[data-header-prominence='standard'\][^{;]*>\s*\[uititle\][^{]*\{[^}]*\}/g,
+      ) ?? []
+    ).join(' ');
+    expect(standardTitle).not.toMatch(/white-space:\s*nowrap/);
+    expect(standardTitle).not.toContain('text-overflow');
+    expect(standardTitle).not.toContain('overflow: hidden');
+  });
+
   it('paints the surface from a pinned head up to the scroller, over its own section only', () => {
     const cover = rule(
       ".ui-section-header[data-header-prominence='standard'][data-pinned]::before",

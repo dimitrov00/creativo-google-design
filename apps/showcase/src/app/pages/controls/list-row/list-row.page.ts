@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { UiBadge } from '@creativo/ui/button';
 import { UiAvatar } from '@creativo/ui/controls';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
@@ -10,6 +11,8 @@ import {
   UiForm,
   UiListGroup,
   UiListRow,
+  UiSectionFooter,
+  UiSectionHeader,
 } from '@creativo/ui/patterns';
 import {
   UiForegroundStyleDirective,
@@ -54,8 +57,11 @@ import { ScGivesProbe, ScGivesTable } from '@showcase/shared/gives-table';
     UiFrameDirective,
     UiIcon,
     UiForegroundStyleDirective,
+    UiBadge,
     UiListGroup,
     UiListRow,
+    UiSectionFooter,
+    UiSectionHeader,
     UiStack,
     UiTextDirective,
   ],

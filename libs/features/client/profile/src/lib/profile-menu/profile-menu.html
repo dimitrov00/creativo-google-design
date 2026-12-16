@@ -39,17 +39,9 @@
             "
           />
         </ui-stack>
-        <ui-stack
-          uiTrailing
-          uiAxis="horizontal"
-          uiSpacing="tight"
-          uiAlignment="center"
+        <span uiTrailing uiText uiFont="footnote"
+          >{{ progress.done }}/{{ progress.total }}</span
         >
-          <span uiText uiFont="footnote"
-            >{{ progress.done }}/{{ progress.total }}</span
-          >
-          <ui-icon uiName="nav.disclosure" />
-        </ui-stack>
       </a>
     </ui-list-group>
     } @if (rows().own.length > 0) {
@@ -64,7 +56,6 @@
       >
         <ui-icon uiLeading [uiName]="row.glyph" />
         {{ t(row.word) }}
-        <ui-icon uiTrailing uiName="nav.disclosure" />
       </a>
       }
     </ui-list-group>
@@ -95,20 +86,12 @@
         [attr.data-testid]="'profile-menu-' + row.id"
       >
         <ui-icon uiLeading [uiName]="row.glyph" />
-        {{ t(row.word) }}
-        <ui-stack
-          uiTrailing
-          uiAxis="horizontal"
-          uiSpacing="tight"
-          uiAlignment="center"
+        {{ t(row.word) }} @if (row.id === MENU_ROWS.notifications.id &&
+        unread()) {
+        <span uiTrailing uiBadge data-testid="profile-menu-notifications-count"
+          >{{ unread() }}</span
         >
-          @if (row.id === MENU_ROWS.notifications.id && unread()) {
-          <span uiBadge data-testid="profile-menu-notifications-count"
-            >{{ unread() }}</span
-          >
-          }
-          <ui-icon uiName="nav.disclosure" />
-        </ui-stack>
+        }
       </a>
       }
     </ui-list-group>
@@ -125,7 +108,6 @@
       >
         <ui-icon uiLeading [uiName]="row.glyph" />
         {{ t(row.word) }}
-        <ui-icon uiTrailing uiName="nav.disclosure" />
       </a>
       }
     </ui-list-group>
@@ -146,7 +128,6 @@
       >
         <ui-icon uiLeading [uiName]="row.glyph" />
         {{ t(row.word) }}
-        <ui-icon uiTrailing uiName="nav.disclosure" />
       </a>
       }
     </ui-list-group>

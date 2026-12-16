@@ -46,12 +46,60 @@
 
   <sc-demo scTitle="Usage">
     <ng-container scAbout>
-      A row prints the label and its trailing button is the trigger, showing the
-      chosen value. The consumer owns the selection: the menu reports a pick
-      through <code>uiPicked</code> and the page answers with a new
-      <code>uiSelectedId</code>. <code>uiPresented</code> is a two-way model,
-      and <code>uiAlignment="trailing"</code> pins the surface's trailing edge
-      to the trigger, which suits a control at the end of a row.
+      Matches a <code>Picker</code> with <code>.pickerStyle(.menu)</code> in a
+      <code>Form</code> or <code>List</code> row. The row prints what the choice
+      is of; standing in its trailing slot with no trigger of its own, the
+      picker draws one: the chosen label and the ⌃⌄ in the row's quiet ink, its
+      press capsule the small rung (36) and a 44 target past it that paints
+      nothing. The row keeps its floor whether the value stands on the label's
+      line or drops under it (<code>uiTrailingDrops</code>, which a value that
+      may run long wants: a plain row never shrinks its value, so a long one
+      would push the label out). The consumer owns the selection: the menu
+      reports a pick through <code>uiPicked</code> and the page answers with a
+      new <code>uiSelectedId</code>. Its name is <code>uiLabel</code>, then the
+      value; <code>uiTestId</code> hooks the trigger and its value.
+    </ng-container>
+    <ui-stack
+      uiSpacing="comfortable"
+      uiAlignment="stretch"
+      class="choice-menu__column"
+    >
+      <ul uiListGroup aria-label="What counts">
+        <li uiListRow uiSize="regular" uiTrailingDrops>
+          Counts
+          <ui-choice-menu
+            uiTrailing
+            uiLabel="Counts"
+            [uiOptions]="counts"
+            [uiSelectedId]="count()"
+            [(uiPresented)]="countOpen"
+            (uiPicked)="count.set($event)"
+          />
+        </li>
+        <li uiListRow uiSize="regular">
+          Repeats
+          <ui-choice-menu
+            uiTrailing
+            uiLabel="Repeats"
+            [uiOptions]="repeats"
+            [uiSelectedId]="rowRepeat()"
+            [(uiPresented)]="rowRepeatOpen"
+            (uiPicked)="rowRepeat.set($event)"
+          />
+        </li>
+      </ul>
+      <p scCaption scLive>
+        uiSelectedId="{{ count() }}" · uiSelectedId="{{ rowRepeat() }}"
+      </p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="Your own trigger">
+    <ng-container scAbout>
+      A trigger the consumer projects with <code>uiMenuTrigger</code> is kept,
+      in a row as anywhere: here a bordered button that prints the chosen value.
+      <code>uiPresented</code> is a two-way model, and the surface's trailing
+      edge lines up with the trigger, as a row's value does.
     </ng-container>
     <ui-stack
       uiSpacing="comfortable"
@@ -63,7 +111,6 @@
           Repeats
           <span uiTrailing>
             <ui-choice-menu
-              uiAlignment="trailing"
               uiLabel="Repeats"
               [uiOptions]="repeats"
               [uiSelectedId]="repeat()"

@@ -203,6 +203,13 @@
         <span uiTrailing>Ivan</span>
       </ui-list-row>
     </ui-list-group>
+    } @case ('disclosure-group') {
+    <ui-list-group>
+      <ui-disclosure-group uiLabel="Discounts" [uiExpanded]="true">
+        <span uiTrailing>2 applied</span>
+        <span>Birthday · Tenth visit</span>
+      </ui-disclosure-group>
+    </ui-list-group>
     } @case ('menu') {
     <!-- A menu is an overlay: its trigger stands for it here. -->
     <span uiButton uiButtonStyle="bordered" uiTint="neutral">

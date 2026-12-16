@@ -92,15 +92,17 @@ const TERTIARY_ALLOWED: readonly TertiaryAllowed[] = [
       'A mark: the glyph of an empty search; its words take the secondary stamp on their own figcaptions.',
   },
   {
-    file: 'libs/ui/controls/src/lib/choice-menu/choice-menu.css',
-    selector: '.ui-choice-menu__chevron',
-    reason: 'A mark: the quiet chevron where a chosen row would put its check.',
-  },
-  {
     file: 'libs/ui/modifiers/modifiers.css',
     selector: "[data-foreground-style='tertiary'][data-foreground-style]",
     reason:
       'The stamp’s own rule; the template case below holds that it lands on a ui-icon only.',
+  },
+  {
+    file: 'libs/ui/patterns/src/lib/list-row/list-row.css',
+    selector:
+      ":where(.ui-list-row:not([data-variant='prominent'])) > .ui-list-row__disclosure, :where(.ui-list-row:not([data-variant='prominent']) > [uitrailing])[data-name='nav.disclosure'], :where(.ui-list-row:not([data-variant='prominent']) > [uitrailing]) > [data-name='nav.disclosure']",
+    reason:
+      'A mark: the disclosure chevron a row ends in, its own or one in its trailing slot (≙ iOS’s grey disclosure indicator), a choice menu’s submenu row’s with them.',
   },
   {
     file: 'libs/ui/patterns/src/lib/list-row/list-row.css',

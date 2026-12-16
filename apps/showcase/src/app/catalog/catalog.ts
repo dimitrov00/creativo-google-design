@@ -130,6 +130,7 @@ const PAGE_ICONS: Readonly<Record<string, UiIconName>> = {
   'text-editor': 'docs.page.textEditor',
   'rich-text': 'docs.page.richText',
   'line-limit': 'docs.page.richText',
+  'disclosure-group': 'docs.page.listRow',
 };
 
 const control = (
@@ -439,6 +440,7 @@ export const CATALOG: readonly CatalogGroup[] = [
       ),
       control('card', 'Card', 'ui-card'),
       control('list-row', 'List row', 'ui-list-row', 'ui-list-group'),
+      docs('disclosure-group'),
       control('section-header', 'Section header', 'ui-section-header'),
     ],
   },

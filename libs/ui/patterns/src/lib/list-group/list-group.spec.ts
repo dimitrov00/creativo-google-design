@@ -4,7 +4,7 @@ import { Component, inject, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { UiContextStage } from '@creativo/ui/environment/testing';
-import { UiListGroup } from './list-group';
+import { UiListGroup, UiSectionFooter } from './list-group';
 import {
   UI_POPOVER_SURFACE,
   provideUiPopoverSurface,
@@ -67,6 +67,7 @@ describe('UiListGroup', () => {
 describe('list-group.css', () => {
   let css = '';
   let rowCss = '';
+  let headerCss = '';
   const ruleIn = (sheet: string, name: string, selector: string): string => {
     const start = sheet.indexOf(`${selector} {`);
     if (start < 0) throw new Error(`${name} has no «${selector}» rule`);
@@ -86,6 +87,7 @@ describe('list-group.css', () => {
   beforeEach(() => {
     css = read('list-group.css');
     rowCss = read('../list-row/list-row.css');
+    headerCss = read('../section-header/section-header.css');
   });
 
   it('paints a focused row above the row after it, so the next segment cannot cover its ring', () => {
@@ -168,6 +170,62 @@ describe('list-group.css', () => {
   it('paints nothing on the surface it stands on: the surface paints its own platter', () => {
     expect(css).not.toContain('[data-popover-surface]');
     expect(css).not.toContain('backdrop-filter');
+  });
+
+  /*
+   * A SECTION'S FOOTER (≙ `Section { } footer: { Text(…) }`): the footnote
+   * role in the secondary ink, no margin of its own — the stack that holds
+   * the section spaces it — on its header's inset (review, 2026-12-16: a
+   * SwiftUI Section sets its header and footer on one inset; the footer on
+   * the rows' words stood 16 in from its flush header).
+   */
+  it('sets a section’s footer in the footnote role and the secondary ink, on its header’s inset', () => {
+    const footer = rule('.ui-list-group__footer');
+    expect(footer).toContain('margin: 0;');
+    expect(footer).toContain(
+      'padding-inline: var( --ui-section-footer-inset, var(--ui-section-header-inset, 0) );',
+    );
+    expect(footer).toContain('font: var(--sys-font-footnote);');
+    expect(footer).toContain('color: var(--sys-color-secondary-label);');
+    expect(footer).toContain('text-wrap: pretty;');
+    // The header's inset is the same knob, with the same default: flush
+    // with the group's outer edge, so the two start on one line.
+    expect(
+      ruleIn(
+        headerCss,
+        'section-header.css',
+        ".ui-section-header[data-header-prominence='standard']",
+      ),
+    ).toContain('padding-inline: var(--ui-section-header-inset, 0);');
+  });
+});
+
+@Component({
+  imports: [UiListGroup, UiListRow, UiSectionFooter],
+  template: `
+    <ui-list-group data-testid="group">
+      <li uiListRow>Мястото</li>
+    </ui-list-group>
+    <p uiSectionFooter data-testid="footer">Мястото се пази 15 минути.</p>
+  `,
+})
+class FooterHost {}
+
+describe('UiSectionFooter', () => {
+  it('stamps the footer part on the element the caller writes it on, and leaves its words', async () => {
+    await TestBed.configureTestingModule({
+      imports: [FooterHost],
+      errorOnUnknownElements: true,
+      errorOnUnknownProperties: true,
+    }).compileComponents();
+    const fixture = TestBed.createComponent(FooterHost);
+    fixture.detectChanges();
+    const footer = fixture.nativeElement.querySelector(
+      '[data-testid="footer"]',
+    ) as HTMLElement;
+    expect(footer.tagName).toBe('P');
+    expect(footer.classList).toContain('ui-list-group__footer');
+    expect(footer.textContent).toBe('Мястото се пази 15 минути.');
   });
 });
 

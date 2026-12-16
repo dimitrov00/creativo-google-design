@@ -384,4 +384,40 @@ export const PATTERNS_WORDS: readonly WordPair[] = [
   ['Връзка, оцветени', 'Contact, tinted'],
   ['Неутрални (през свойствата)', 'Neutral (through the properties)'],
   ['Връзка, неутрални', 'Contact, neutral'],
+
+  // Choice menu · as a row's value; list row · a section's footer
+  ['Какво се брои', 'What counts'],
+  ['Брои се', 'Counts'],
+  ['Всяко завършено посещение', 'Any completed visit'],
+  ['Посещение с избрани услуги', 'A visit with chosen services'],
+  // The row value's name: its label, then the chosen option.
+  ['Брои се: Всяко завършено посещение', 'Counts: Any completed visit'],
+  [
+    'Брои се: Посещение с избрани услуги',
+    'Counts: A visit with chosen services',
+  ],
+  [
+    'Брои се посещението на човека на стола, не на този, който е записал.',
+    'The visit counts for the person in the chair, not for who booked.',
+  ],
+
+  // Section header · a long title
+  [
+    'Подстригване и оформяне на брада с горещ пешкир',
+    'Haircut and beard shaping with a hot towel',
+  ],
+
+  // List row · a row that pushes
+  ['Български', 'Bulgarian'],
+
+  // Disclosure group
+  ['Отстъпки', 'Discounts'],
+  ['{n} приложени', '{n} applied'],
+  ['Десето посещение', 'Tenth visit'],
+  ['Рожден ден · Десето посещение', 'Birthday · Tenth visit'],
+  ['Бележка', 'Note'],
+  [
+    'Без машинка отстрани, само ножица.',
+    'No clippers on the sides, scissors only.',
+  ],
 ];

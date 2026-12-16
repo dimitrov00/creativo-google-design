@@ -7,6 +7,8 @@ export const ELEMENT_PAGE_LOADERS: Readonly<
   Record<ElementPageSlug, () => Promise<ElementPageContent>>
 > = {
   button: () => import('./pages/button.page.generated').then((m) => m.PAGE),
+  'disclosure-group': () =>
+    import('./pages/disclosure-group.page.generated').then((m) => m.PAGE),
   form: () => import('./pages/form.page.generated').then((m) => m.PAGE),
   label: () => import('./pages/label.page.generated').then((m) => m.PAGE),
   'line-limit': () =>

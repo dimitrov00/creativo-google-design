@@ -127,6 +127,16 @@ export class ChoiceMenuPage {
   ];
   protected readonly repeat = signal('never');
   protected readonly repeatOpen = signal(false);
+
+  /** Usage: what counts toward a reward (the loyalty rhythm's choice). */
+  protected readonly counts: readonly UiChoiceOption[] = [
+    { id: 'any', label: 'Any completed visit' },
+    { id: 'services', label: 'A visit with chosen services' },
+  ];
+  protected readonly count = signal('any');
+  protected readonly countOpen = signal(false);
+  protected readonly rowRepeat = signal('weekly');
+  protected readonly rowRepeatOpen = signal(false);
   protected readonly repeatLabel = computed(() =>
     labelOf(this.repeats, this.repeat()),
   );

@@ -354,10 +354,11 @@
 
   <sc-demo scTitle="In a sheet · standard">
     <ng-container scAbout>
-      <code>.headerProminence(.standard)</code> is a list-section label: one
+      <code>.headerProminence(.standard)</code> is a list-section label: a
       footnote line in secondary ink, the detail at the trailing edge, flush
       with the group's outer edge (<code>--ui-section-header-inset</code> moves
-      it). A label carries no glyph.
+      it). A label carries no glyph. A long title wraps onto a second line, as a
+      Section header's Text does, never an ellipsis; the detail keeps its line.
     </ng-container>
     <ui-stack uiSpacing="comfortable" uiAlignment="stretch">
       <ui-stack
@@ -374,6 +375,22 @@
           <li uiListRow>Класическа</li>
         </ul>
         <p scCaption>standard · [uiSectionDetail] · labels its group</p>
+      </ui-stack>
+      <ui-stack
+        uiSpacing="compact"
+        uiAlignment="stretch"
+        class="section-header__column section-header__column--narrow"
+      >
+        <ui-section-header uiHeaderProminence="standard">
+          <h3 uiTitle id="section-header-long">
+            Подстригване и оформяне на брада с горещ пешкир
+          </h3>
+          <span uiSectionDetail>2 от 5</span>
+        </ui-section-header>
+        <ul uiListGroup aria-labelledby="section-header-long">
+          <li uiListRow>Фейд</li>
+        </ul>
+        <p scCaption>standard · a long title wraps</p>
       </ui-stack>
     </ui-stack>
   </sc-demo>

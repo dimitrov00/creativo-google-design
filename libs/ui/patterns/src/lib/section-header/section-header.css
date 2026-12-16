@@ -153,9 +153,9 @@
     min-block-size: var(--control-size-small);
   }
 
-  /* `standard` — a list-section label: one footnote line in secondary
-     ink, flush with the group's OUTER edge (the edge the sheet's group
-     labels already use); a host on another edge says so with
+  /* `standard` — a list-section label: a footnote line in secondary ink,
+     flush with the group's OUTER edge (the edge the sheet's group labels
+     already use); a host on another edge says so with
      `--ui-section-header-inset`. */
   .ui-section-header[data-header-prominence='standard'] {
     padding-inline: var(--ui-section-header-inset, 0);
@@ -166,12 +166,23 @@
     font: var(--sys-font-footnote);
     font-variant-numeric: tabular-nums;
     color: var(--sys-color-secondary-label);
-    white-space: nowrap;
   }
 
+  /* THE TITLE WRAPS (owner ruling R6, 2026-12-16; ≙ a `Section` header's
+     Text, which has no line limit): a long label — a category named for a
+     shop, «Подстригване и оформяне на брада · Витоша» — goes onto a second
+     line instead of ending in «…». It takes the room the detail leaves,
+     keeps more than one word on its last line, and only a word too long
+     for the whole line breaks inside itself. The detail is a figure («9 посещения») and keeps its
+     line, centred on the title's lines as the row centres it. Pinned, the
+     band grows with it: its cover is the head's own box. */
   .ui-section-header[data-header-prominence='standard'] > [uititle] {
-    overflow: hidden;
-    text-overflow: ellipsis;
+    overflow-wrap: break-word;
+    text-wrap: pretty;
+  }
+
+  .ui-section-header[data-header-prominence='standard'] > [uisectiondetail] {
+    white-space: nowrap;
   }
 
   /* Pinned ≙ a plain List's section header: it sticks under the sheet's
