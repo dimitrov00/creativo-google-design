@@ -405,7 +405,6 @@
       ".staff-visit__peer > .ui-list-row",
       ".staff-visit__peer > .ui-list-row > .ui-list-row__label",
       ".staff-visit__figure-row .ui-list-row__label",
-      ".staff-visit__dock:has(> [uifill])",
       ".staff-visit__dock > .staff-visit__dock-aside + .ui-button",
       ".staff-visit__daynav > .ui-list-row__label"
     ],
