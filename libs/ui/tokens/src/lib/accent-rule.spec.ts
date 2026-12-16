@@ -426,7 +426,7 @@ const ACCENT_INK_ALLOWED: readonly Allowed[] = [
       'an icon-only toggle over media: the glyph is the button’s only content, `aria-pressed` and the wash carry the state',
   },
   {
-    file: 'libs/features/marketing/landing/src/lib/sections/services/service-tile.ts',
+    file: 'libs/features/marketing/landing/src/lib/sections/services/service-tile.css',
     selector: '.cr-services__bundle-chip',
     reason:
       'the bundle tell on a service tile: an icon-only disc, the glyph on a solid surface',

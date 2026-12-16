@@ -30,11 +30,7 @@ import { UiBackdropDirective } from '@creativo/ui/environment';
       </a>
     </ng-container>
   `,
-  styles: `
-    :host {
-      display: inline-flex;
-    }
-  `,
+  styleUrl: './booking-cta.css',
 })
 export class BookingCtaComponent {
   /** Transloco key for the CTA label. */

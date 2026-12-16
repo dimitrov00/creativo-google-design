@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  ViewEncapsulation,
   inject,
   input,
   output,
@@ -32,7 +31,8 @@ import {
  * info pill — the whole tile IS the details affordance here.
  *
  * Hover/press feedback is the shared `[data-interactive]` grammar; the
- * image zoom is this tile's one signature embellishment.
+ * cover's hover zoom (the card's `--ui-media-card-zoom`, a hover's only)
+ * is this tile's one signature embellishment.
  */
 @Component({
   selector: 'cr-service-tile',
@@ -123,115 +123,7 @@ import {
       </button>
     </ng-container>
   `,
-  // Unscoped so the zoom embellishment can reach ui-async-image's inner
-  // <img> (a ViewEncapsulation.None child never carries this component's
-  // _ngcontent marker); the .cr-services__ prefix keeps selectors unique.
-  encapsulation: ViewEncapsulation.None,
-  styles: `
-    cr-service-tile {
-      /* Tile width is the carousel's intrinsic rhythm (peek layout). */
-      display: block;
-      inline-size: 9.375rem;
-    }
-
-    /* Button reset only — the card surface is ui-media-card. */
-    .cr-services__tile {
-      display: block;
-      inline-size: 100%;
-      text-align: start;
-      padding: 0;
-      border: 0;
-      background: none;
-      color: var(--sys-color-foreground);
-    }
-
-    /* The one signature embellishment riding the shared state layer:
-       the cover zooms inside its clipped frame. The opacity track mirrors
-       ui-async-image's own load fade so both transitions survive the
-       shorthand. */
-    .cr-services__card .ui-async-image__image {
-      transition:
-        opacity var(--sys-motion-duration-regular)
-          var(--sys-motion-ease-standard),
-        transform var(--sys-motion-duration-slow)
-          var(--sys-motion-ease-standard);
-    }
-    @media (hover: hover) {
-      .cr-services__tile:hover .ui-async-image__image {
-        transform: scale(1.04);
-      }
-    }
-    /* Ungated press mirror — a hover-only embellishment is invisible on
-       phones (owner ruling: every hover effect needs its :active twin). */
-    .cr-services__tile:active .ui-async-image__image {
-      transform: scale(1.04);
-    }
-
-    /* The placeholder is a dark ground in both themes, so the caption's
-       on-media white keeps its contrast over it (15:1 and up); the motif
-       is the quiet on-media ink. The media canvas alone (#0a0a0a) vanishes
-       into the dark page's black, so a tenth of the theme's ink lifts it:
-       ≈ #0b0b0b on the light page, ≈ #212121 on the dark one, where the
-       tile keeps its edge. */
-    .cr-services__fallback {
-      display: flex;
-      inline-size: 100%;
-      block-size: 100%;
-      align-items: center;
-      justify-content: center;
-      background: color-mix(
-        in srgb,
-        var(--sys-color-foreground) 10%,
-        var(--sys-color-media-canvas)
-      );
-      color: var(--sys-color-on-media-subtle);
-    }
-
-    .cr-services__fallback-glyph {
-      /* KEPT: placeholder ART, not a control glyph — the oversized mark
-         fills the empty media box; the 16/20/24 control ladder doesn't
-         apply to media-canvas illustration. The icon's own size knob. */
-      --ui-icon-size: 2.25rem;
-    }
-
-    /* Bundle tell — floating brand chip in the card's trailing corner
-       slot (ui-media-card positions it; only the chrome is local).
-       Deliberately NOT ui-badge/ui-chip: an icon-only elevated disc
-       floating over a photo (solid surface + shadow), not a tinted text
-       capsule and not interactive — only the DS tokens are shared. Size
-       is a space-unit multiple, one step under the 36px control tier. */
-    .cr-services__bundle-chip {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      inline-size: calc(var(--sys-space-unit) * 7);
-      block-size: calc(var(--sys-space-unit) * 7);
-      border-radius: var(--control-radius-capsule);
-      background: var(--sys-color-surface);
-      box-shadow: var(--sys-elevation-raised);
-      color: var(--sys-color-accent);
-    }
-
-    .cr-services__name {
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
-      line-clamp: 2;
-      overflow: hidden;
-    }
-
-    .cr-services__price {
-      font-variant-numeric: tabular-nums;
-    }
-
-    .cr-services__variants {
-      display: inline-flex;
-      align-items: center;
-      /* KEPT: glyph-to-count KERNING (typographic, sub-rung) — not a
-         layout gap. */
-      gap: 2px;
-    }
-  `,
+  styleUrl: './service-tile.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ServiceTileComponent {
