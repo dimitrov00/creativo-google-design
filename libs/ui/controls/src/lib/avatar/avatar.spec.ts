@@ -285,8 +285,19 @@ function tiers(): ReadonlyMap<UiAvatarSize, string> {
 describe('the monogram is legible', () => {
   it('is the host ink on a film of that ink at the fill alpha — the rule the numbers read', () => {
     const css = stylesheet(AVATAR_CSS);
+    // The film is laid as an image over the ground a composite gives it
+    // (`--ui-avatar-ground`); unset, the ground is transparent and the
+    // pixels are the film's alone. A caller's fill (`--ui-avatar-fill`)
+    // takes the film's place; unset, the film is drawn.
+    const FILM =
+      'var\\( ?--ui-avatar-fill, color-mix\\( ?in srgb, var\\(--ui-avatar-ink, currentColor\\) var\\(--sys-alpha-fill\\), transparent ?\\) ?\\)';
     expect(css).toMatch(
-      /\.ui-avatar \{[^}]*background: color-mix\( ?in srgb, var\(--ui-avatar-ink, currentColor\) var\(--sys-alpha-fill\), transparent ?\);/,
+      new RegExp(
+        `\\.ui-avatar \\{[^}]*background: linear-gradient\\( ?${FILM}, ${FILM} ?\\), var\\(--ui-avatar-ground, transparent\\);`,
+      ),
+    );
+    expect(css).toMatch(
+      /\.ui-avatar \{[^}]*box-shadow: var\(--ui-avatar-ring, none\);/,
     );
     expect(css).toMatch(
       /\.ui-avatar__fallback \{ color: var\(--ui-avatar-ink, currentColor\); \}/,

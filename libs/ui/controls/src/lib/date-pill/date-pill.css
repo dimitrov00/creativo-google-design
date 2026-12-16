@@ -18,10 +18,9 @@
   min-inline-size: 0;
 }
 
-.ui-date-pill > .ui-menu {
-  display: flex;
-  max-inline-size: 100%;
-  min-inline-size: 0;
+/* The pill's own menu (its part): the menu already shrinks with its
+   column (menu.css), and as the host's flex item its box is a flex one. */
+.ui-date-pill__menu {
   /* THE SAME MONTH AT THE SAME SIZE everywhere (owner, 2026-09-09): the
      surface is what the grid fills, so the surface is where the width is
      said — once.
@@ -69,28 +68,22 @@
 }
 
 /* OPEN — the same accent wash the field pills show, and the chevron carries
-   the accent while the label stays foreground ink (contrast: the glyph is a
-   graphic and answers to 3:1; the label would not clear 4.5 on the wash). */
+   the accent (its own foreground style, date-pill.ts) while the label stays
+   foreground ink (contrast: the glyph is a graphic and answers to 3:1; the
+   label would not clear 4.5 on the wash). */
 .ui-date-pill__trigger[aria-expanded='true'] {
   background: color-mix(in srgb, var(--sys-color-accent) 18%, transparent);
 }
 
-.ui-date-pill__trigger[aria-expanded='true'] .ui-icon {
-  color: var(--sys-color-accent);
-}
-
 /* ⚠ LAYOUT THE COMPONENT DOES NOT OWN. `ui-month-picker` is a column with
-   its own gaps; what is local here is the popover PADDING and the licence to
-   be narrow: a month is FLUID by construction — the grid's columns are
-   `minmax(0, 1fr)` so seven of them may shrink on a phone — and a floor of
-   seven whole control widths is wider than the popover gets there. */
+   its own gaps, whose grid stretches across it; what is local here is the
+   popover PADDING and the licence to be narrow: a month is FLUID by
+   construction — the grid's columns are `minmax(0, 1fr)` so seven of them
+   may shrink on a phone — and a floor of seven whole control widths is
+   wider than the popover gets there. */
 .ui-date-pill__calendar {
   padding: var(--sys-space-compact);
   max-inline-size: min(100%, calc(100vw - 2rem));
-}
-
-.ui-date-pill__calendar ui-calendar-grid {
-  inline-size: 100%;
 }
 
 /* THE MONTH'S FOOT — what its dots mean at the leading edge, the «no day»

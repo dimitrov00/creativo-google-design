@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
@@ -77,6 +79,15 @@ describe('UiAvatarOrbit', () => {
     expect(seats.map((seat) => seat.getAttribute('data-control-size'))).toEqual(
       ['large', 'large', 'large', 'regular', 'regular'],
     );
+    // The orbit stamps which orbit a seat is on itself: its sheet keys the
+    // seat's fit on that, never on the avatar's own size stamp.
+    expect(seats.map((seat) => seat.getAttribute('data-orbit'))).toEqual([
+      'inner',
+      'inner',
+      'inner',
+      'outer',
+      'outer',
+    ]);
     expect(document.querySelector('.ui-avatar-orbit__more')).toBeNull();
   });
 
@@ -97,5 +108,69 @@ describe('UiAvatarOrbit', () => {
     expect(seats).toHaveLength(0);
     expect(orbit.querySelector('.ui-avatar-orbit__center')).not.toBeNull();
     expect(orbit.querySelector('.ui-avatar-orbit__paths')).not.toBeNull();
+  });
+});
+
+/*
+ * ONE PICTURE, SCALED AS ONE, SAID THROUGH THE AVATAR'S OWN KNOBS: the
+ * orbit sets the fits on its own parts and the ground and ring on its host,
+ * and its sheet never names the avatar or the size the avatar stamps.
+ */
+describe('avatar-orbit.css', () => {
+  const css = readFileSync(resolve(__dirname, 'avatar-orbit.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\(\s/g, '(')
+    .replace(/\s\)/g, ')');
+
+  function body(selector: string): string {
+    const start = css.indexOf(`${selector} {`);
+    if (start < 0) throw new Error(`avatar-orbit.css has no «${selector}»`);
+    return css.slice(css.indexOf('{', start) + 1, css.indexOf('}', start));
+  }
+
+  it('scales the portrait by the display fit and the seats by the fit of their orbit', () => {
+    expect(body('.ui-avatar-orbit__center')).toContain(
+      '--ui-avatar-display-fit: min(var(--control-size-extraLarge), 39cqi);',
+    );
+    expect(body(".ui-avatar-orbit__seat[data-orbit='inner']")).toBe(
+      ' --ui-avatar-fit: min(var(--control-size-large), 18cqi); ',
+    );
+    expect(body(".ui-avatar-orbit__seat[data-orbit='outer']")).toBe(
+      ' --ui-avatar-fit: min(var(--control-size-regular), 15.3cqi); ',
+    );
+    // The count matches an outer face.
+    expect(body('.ui-avatar-orbit__more')).toContain(
+      'inline-size: min(var(--control-size-regular), 15.3cqi);',
+    );
+  });
+
+  it('gives every face the ground and a 3px ring of it, and the portrait the accent beyond', () => {
+    const host = body('.ui-avatar-orbit');
+    expect(host).toContain(
+      '--ui-avatar-ground: var(--ui-avatar-orbit-ground, var(--sys-color-surface));',
+    );
+    expect(host).toContain(
+      '--ui-avatar-ring: 0 0 0 3px var(--ui-avatar-ground);',
+    );
+    // The portrait's own rules (not the ones that place or move it).
+    const centre = [
+      ...css.matchAll(/[{}] \.ui-avatar-orbit__center \{([^}]*)\}/g),
+    ]
+      .map(([, declarations]) => declarations)
+      .join(' ');
+    expect(centre).toContain(
+      '--ui-avatar-ring: 0 0 0 3px var(--ui-avatar-ground), 0 0 0 6px var(--sys-color-accent);',
+    );
+    const more = body('.ui-avatar-orbit__more');
+    expect(more).toMatch(
+      /background: linear-gradient\([\s\S]+?\), var\(--ui-avatar-ground\);/,
+    );
+    expect(more).toContain('box-shadow: var(--ui-avatar-ring);');
+  });
+
+  it('names neither the avatar nor the size it stamps', () => {
+    expect(css).not.toMatch(/\.ui-avatar(?![-_\w])/);
+    expect(css).not.toContain('data-control-size');
   });
 });

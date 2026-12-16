@@ -40,7 +40,12 @@ const INNER_SEATS = 3;
  *   only, on the compositor. With reduced motion, a still picture.
  * - **Ground.** Each face is cut out of the orbit line by a ring of the
  *   ground it sits on (`--ui-avatar-orbit-ground`, the surface unless the
- *   consumer says otherwise).
+ *   consumer says otherwise), given to the faces as the avatar's own
+ *   `--ui-avatar-ground` and `--ui-avatar-ring`.
+ * - **Scale.** The faces shrink with the square through the avatar's own
+ *   fits, set on the orbit's parts: `--ui-avatar-display-fit` on the
+ *   centre, `--ui-avatar-fit` on a seat, keyed on the `data-orbit`
+ *   (`inner` | `outer`) the orbit stamps on it.
  * - **One mark.** `role="img"` named by the consumer's `aria-label`
  *   (everyone it stands for); the discs are decoration.
  *
@@ -62,6 +67,7 @@ const INNER_SEATS = 3;
         <ui-avatar
           class="ui-avatar-orbit__seat"
           [attr.data-seat]="i + 1"
+          [attr.data-orbit]="i < innerSeats ? 'inner' : 'outer'"
           [uiControlSize]="i < innerSeats ? 'large' : 'regular'"
           [uiSrc]="face.avatarSrc"
           [uiName]="face.name"

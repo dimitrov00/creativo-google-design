@@ -1,4 +1,35 @@
 @layer sys-components {
+  /* THE PICKER'S BOX. It shrinks with the column it stands in, as the menu
+     inside it does (menu.css), so a long value truncates instead of
+     pushing past its column. `inline-block` rather than the inline box a
+     custom element is: a cap needs a box, and a flex or grid parent
+     blockifies it to the same block as before, its line box and all. */
+  .ui-choice-menu {
+    display: inline-block;
+    max-inline-size: 100%;
+  }
+
+  /* STANDING IN A LIST, THE PICKER IS THE ROW (≙ a Picker in a List): it
+     and its own menu take the run's width, so a `uiListRow` trigger fills
+     it like every other segment. `position: relative`, the anchor of the
+     menu's surface, survives a block. Keyed on the context the picker
+     stamps itself: its menu stands in the `menu` the picker provides. */
+  .ui-choice-menu[data-ui-context='list'],
+  .ui-choice-menu[data-ui-context='list'] > .ui-choice-menu__menu {
+    display: block;
+  }
+
+  /* A PICKER's leading column, held open by the RUN when portraits are in
+     it (`data-rail`, choice-menu.ts): a row WITHOUT a face in a run that
+     has them still owes the same rail, or every name below it steps
+     sideways (HIG — list rows keep one leading rail). A run of plain
+     glyphs wants none. The list row makes the slot a box that centres
+     what it holds. */
+  .ui-choice-menu__leading[data-rail] {
+    inline-size: var(--control-size-regular);
+    block-size: var(--control-size-regular);
+  }
+
   /* The trailing pair: a detail, then the check — or the check's empty
      column, so the figures line up down the run. */
   .ui-choice-menu__trailing {
@@ -26,8 +57,10 @@
   }
 
   /* A SECTION's caption: a footnote over its run, on the run's own inset,
-     the seam above it standing in for the gap the runs would keep. */
-  [data-popover-surface] > .ui-list-group + .ui-choice-menu__section {
+     the seam above it standing in for the gap the runs would keep — on
+     every section after the first, which the picker stamps itself
+     (`data-after-section`). */
+  .ui-choice-menu__section[data-after-section] {
     margin-block-start: var(--sys-space-tight);
   }
 
@@ -76,8 +109,9 @@
     box-shadow: none;
   }
 
-  /* The check on the accent is white, never the row's trailing ink. */
-  .ui-choice-menu .ui-choice-menu__box[data-checked] > .ui-icon {
+  /* The check on the accent is white, never the row's trailing ink: set on
+     the glyph itself, the picker's own part (it is drawn only ticked). */
+  .ui-choice-menu__check {
     color: var(--sys-color-on-accent);
   }
 }

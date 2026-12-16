@@ -142,9 +142,17 @@ describe('UiDatePill', () => {
         .replace(/\(\s/g, '(')
         .replace(/\s\)/g, ')');
     const css = fold('date-pill.css');
+    // Said through the menu's own knob, on the pill's own part.
     expect(css).toContain(
-      '--ui-menu-min-width: calc(7 * var(--control-size-regular) + 6 * var(--sys-space-tight) + 2 * var(--sys-space-compact) + 2 * var(--sys-space-tight) + 2px);',
+      '.ui-date-pill__menu { --ui-menu-min-width: calc(7 * var(--control-size-regular) + 6 * var(--sys-space-tight) + 2 * var(--sys-space-compact) + 2 * var(--sys-space-tight) + 2px); }',
     );
+    expect(host().querySelector(':scope > ui-menu')?.className).toContain(
+      'ui-date-pill__menu',
+    );
+    // The sheet names no other element: the menu, the glyph and the
+    // month's grid style themselves.
+    expect(css).not.toMatch(/\.ui-(?!date-pill)[a-z]/);
+    expect(css).not.toContain('ui-calendar-grid');
 
     // What stands round the grid, each read where it is written: this
     // month's own padding, the surface's padding and its hairline.
@@ -222,6 +230,22 @@ describe('UiDatePill', () => {
     expect(
       surface()?.querySelector('[data-testid="ui-date-pill-calendar"]'),
     ).not.toBeNull();
+  });
+
+  it('carries the accent on the chevron while open, and the ink at rest', async () => {
+    const chevron = () =>
+      trigger()?.querySelector<HTMLElement>(
+        'ui-icon[data-name="field.expand"]',
+      );
+    expect(chevron()?.getAttribute('data-foreground-style')).toBeNull();
+    await open();
+    expect(chevron()?.getAttribute('data-foreground-style')).toBe('accent');
+    // The label stays ink.
+    expect(
+      trigger()
+        ?.querySelector('.ui-date-pill__label')
+        ?.hasAttribute('data-foreground-style'),
+    ).toBe(false);
   });
 
   it('takes focus as a container on open, and Escape closes it with focus back on the pill', async () => {

@@ -30,9 +30,9 @@ import { UiDatePill } from '../date-pill/date-pill';
  * «пн, 16.11»), or the placeholder while there is none. The row owns no
  * other words.
  *
- * The host is the list group's ONE transparent wrapper (`ui-list-group`
- * lays the row out as a segment), so it goes straight into a group — with
- * `role="listitem"` inside a `ul`.
+ * Its host is one cell of the group: the row inside fills it, and the
+ * run's corners reach the row through it (`ui-list-group`), so it goes
+ * straight into a group — with `role="listitem"` inside a `ul`.
  *
  * ```html
  * <ui-date-row
