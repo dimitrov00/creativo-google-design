@@ -6,12 +6,15 @@ import {
   UiRadiusDirective,
 } from '@creativo/ui/modifiers';
 
-/** Three of the shop's pictures, as `/work` serves them. */
+/** Three of the shop's pictures, as `/work` serves them, each named by
+ *  what it shows: the name is the control's, so a reader tells them apart. */
 const PICTURES = [
-  '/work/modern-cut.jpg',
-  '/work/fade-styling.jpg',
-  '/work/beard-shave.jpg',
+  { src: '/work/modern-cut.jpg', name: 'Подстригване' },
+  { src: '/work/fade-styling.jpg', name: 'Фейд' },
+  { src: '/work/beard-shave.jpg', name: 'Бръснене' },
 ] as const;
+
+type Picture = (typeof PICTURES)[number];
 
 @Component({
   selector: 'sc-ex-selection-mark-choosing',
@@ -25,19 +28,19 @@ const PICTURES = [
   styleUrl: './selection-mark.examples.css',
   template: `
     <div class="sc-selection-mark-tiles">
-      @for (picture of pictures; track picture) {
+      @for (picture of pictures; track picture.src) {
         <button
           type="button"
           class="sc-selection-mark-tile"
           role="checkbox"
           uiInteractive
           uiRadius="regular"
-          aria-label="Снимка"
+          [attr.aria-label]="picture.name"
           [attr.aria-checked]="chosen().includes(picture)"
           (click)="toggle(picture)"
         >
           <ui-async-image
-            [uiSrc]="picture"
+            [uiSrc]="picture.src"
             uiAlt=""
             uiRatio="1 / 1"
             uiRadius="regular"
@@ -56,9 +59,9 @@ const PICTURES = [
 })
 export class SelectionMarkChoosingExample {
   protected readonly pictures = PICTURES;
-  protected readonly chosen = signal<readonly string[]>([PICTURES[1]]);
+  protected readonly chosen = signal<readonly Picture[]>([PICTURES[1]]);
 
-  protected toggle(picture: string): void {
+  protected toggle(picture: Picture): void {
     this.chosen.update((chosen) =>
       chosen.includes(picture)
         ? chosen.filter((each) => each !== picture)

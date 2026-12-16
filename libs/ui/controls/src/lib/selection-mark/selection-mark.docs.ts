@@ -39,7 +39,7 @@ export const DOCS: ElementPageDocs = {
       id: 'choosing',
       title: 'Choosing pictures',
       about:
-        'Each tile is a button with `role="checkbox"`, the picture its face and the mark in its corner. Press one: the fill and the check fade in together on the regular rung, and the press stays the tile’s own state layer.',
+        'Each tile is a button with `role="checkbox"`, named by what its picture shows and carrying the state in `aria-checked`, the picture its face and the mark in its corner. Press one: the fill and the check fade in together on the regular rung, and the press stays the tile’s own state layer.',
     },
   ],
 };

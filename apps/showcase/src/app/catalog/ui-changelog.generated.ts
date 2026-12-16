@@ -2724,6 +2724,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
+        'test(ui): pin a type role that sets no colour and a disabled cursor that stays the arrow',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
@@ -2754,17 +2759,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
     },
   ],
   'libs/ui/modifiers/src/lib/foreground.directive.ts': [
     {
       date: '2026-12-16',
       subject:
+        'test(ui): pin a type role that sets no colour and a disabled cursor that stays the arrow',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
@@ -2795,17 +2800,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
     },
   ],
   'libs/ui/modifiers/src/lib/frame.directive.ts': [
     {
       date: '2026-12-16',
       subject:
+        'test(ui): pin a type role that sets no colour and a disabled cursor that stays the arrow',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
@@ -2836,17 +2841,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
     },
   ],
   'libs/ui/modifiers/src/lib/interactive.directive.ts': [
     {
       date: '2026-12-16',
       subject:
+        'test(ui): pin a type role that sets no colour and a disabled cursor that stays the arrow',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
@@ -2877,17 +2882,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
     },
   ],
   'libs/ui/modifiers/src/lib/line-limit.directive.ts': [
     {
       date: '2026-12-16',
       subject:
+        'test(ui): pin a type role that sets no colour and a disabled cursor that stays the arrow',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
@@ -2918,17 +2923,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
     },
   ],
   'libs/ui/modifiers/src/lib/link.directive.ts': [
     {
       date: '2026-12-16',
       subject:
+        'test(ui): pin a type role that sets no colour and a disabled cursor that stays the arrow',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
@@ -2959,17 +2964,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
     },
   ],
   'libs/ui/modifiers/src/lib/material.directive.ts': [
     {
       date: '2026-12-16',
       subject:
+        'test(ui): pin a type role that sets no colour and a disabled cursor that stays the arrow',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
@@ -3000,17 +3005,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
     },
   ],
   'libs/ui/modifiers/src/lib/multiline-text-alignment.directive.ts': [
     {
       date: '2026-12-16',
       subject:
+        'test(ui): pin a type role that sets no colour and a disabled cursor that stays the arrow',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
@@ -3041,17 +3046,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
     },
   ],
   'libs/ui/modifiers/src/lib/overlay.directive.ts': [
     {
       date: '2026-12-16',
       subject:
+        'test(ui): pin a type role that sets no colour and a disabled cursor that stays the arrow',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
@@ -3082,17 +3087,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
     },
   ],
   'libs/ui/modifiers/src/lib/padding.directive.ts': [
     {
       date: '2026-12-16',
       subject:
+        'test(ui): pin a type role that sets no colour and a disabled cursor that stays the arrow',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
@@ -3123,17 +3128,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
     },
   ],
   'libs/ui/modifiers/src/lib/radius.directive.ts': [
     {
       date: '2026-12-16',
       subject:
+        'test(ui): pin a type role that sets no colour and a disabled cursor that stays the arrow',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
@@ -3164,17 +3169,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
     },
   ],
   'libs/ui/modifiers/src/lib/reorder.directive.ts': [
     {
       date: '2026-12-16',
       subject:
+        'test(ui): pin a type role that sets no colour and a disabled cursor that stays the arrow',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
@@ -3205,17 +3210,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
     },
   ],
   'libs/ui/modifiers/src/lib/reveal.directive.ts': [
     {
       date: '2026-12-16',
       subject:
+        'test(ui): pin a type role that sets no colour and a disabled cursor that stays the arrow',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
@@ -3246,17 +3251,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
     },
   ],
   'libs/ui/modifiers/src/lib/text.directive.ts': [
     {
       date: '2026-12-16',
       subject:
+        'test(ui): pin a type role that sets no colour and a disabled cursor that stays the arrow',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
@@ -3287,17 +3292,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
     },
   ],
   'libs/ui/modifiers/src/lib/visually-hidden.directive.ts': [
     {
       date: '2026-12-16',
       subject:
+        'test(ui): pin a type role that sets no colour and a disabled cursor that stays the arrow',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
@@ -3328,17 +3333,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
     },
   ],
   'libs/ui/modifiers/src/lib/weight.directive.ts': [
     {
       date: '2026-12-16',
       subject:
+        'test(ui): pin a type role that sets no colour and a disabled cursor that stays the arrow',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
@@ -3369,11 +3374,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
     },
   ],
   'libs/ui/charts/src/lib/bar-chart/bar-chart.ts': [
@@ -3630,6 +3630,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/icons/src/lib/label/label.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        "docs(ui): a label's first-line seat takes a projected glyph too, as its sheet draws it",
+    },
     {
       date: '2026-12-16',
       subject: "feat(ui): a label can keep its glyph on the title's first line",
