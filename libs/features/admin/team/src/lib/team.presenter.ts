@@ -334,7 +334,6 @@ function permissionRow(
     isSwitch,
     on: accessScope !== AccessScope.None,
     accessScope,
-    scopeWord: word(accessScope),
     options: offered.map((scope) => ({
       id: scope,
       label: word(scope),
