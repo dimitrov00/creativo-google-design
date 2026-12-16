@@ -27,6 +27,7 @@ import {
   UiListGroup,
   UiListRow,
   UiNotice,
+  UiSectionFooter,
   UiSheetActionBar,
   UiSheetHeadline,
 } from '@creativo/ui/patterns';
@@ -55,6 +56,7 @@ import { TeamWording } from '../team-wording.service';
     UiForegroundStyleDirective,
     UiIcon,
     UiListGroup,
+    UiSectionFooter,
     UiListRow,
     UiModalSheet,
     UiNotice,

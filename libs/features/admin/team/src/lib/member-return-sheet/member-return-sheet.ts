@@ -34,6 +34,7 @@ import {
   UiListGroup,
   UiListRow,
   UiNotice,
+  UiSectionFooter,
   UiSheetActionBar,
 } from '@creativo/ui/patterns';
 import { TeamMemberStore } from '../team-member.store';
@@ -61,6 +62,7 @@ import { firstWord } from '../team.format';
     UiButton,
     UiForegroundStyleDirective,
     UiListGroup,
+    UiSectionFooter,
     UiListRow,
     UiModalSheet,
     UiNotice,

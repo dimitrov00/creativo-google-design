@@ -63,41 +63,33 @@
         >
           <ui-list-row uiSize="regular" uiLabelWraps>
             <span>{{ t('admin.team.offerings.price') }}</span>
-            <span
+            <ui-unit-field
               uiTrailing
-              uiForegroundStyle="primary"
-              class="team-page__pill"
-            >
-              <ui-unit-field
-                uiInputMode="decimal"
-                [uiValue]="terms.price"
-                [uiUnit]="page.currencyUnit"
-                [uiLabel]="terms.priceLabel"
-                [uiTestId]="'member-offering-price-' + terms.key"
-                (uiValueChange)="
-                  setPrice(page.serviceId, terms.variantId, $event)
-                "
-              />
-            </span>
+              uiValueFieldStyle="bordered"
+              uiInputMode="decimal"
+              [uiValue]="terms.price"
+              [uiUnit]="page.currencyUnit"
+              [uiLabel]="terms.priceLabel"
+              [uiTestId]="'member-offering-price-' + terms.key"
+              (uiValueChange)="
+                setPrice(page.serviceId, terms.variantId, $event)
+              "
+            />
           </ui-list-row>
           <ui-list-row uiSize="regular" uiLabelWraps>
             <span>{{ t('admin.team.offerings.duration') }}</span>
-            <span
+            <ui-unit-field
               uiTrailing
-              uiForegroundStyle="primary"
-              class="team-page__pill"
-            >
-              <ui-unit-field
-                uiInputMode="numeric"
-                [uiValue]="terms.minutes"
-                [uiUnit]="t('admin.team.offerings.minutes')"
-                [uiLabel]="terms.minutesLabel"
-                [uiTestId]="'member-offering-minutes-' + terms.key"
-                (uiValueChange)="
-                  setMinutes(page.serviceId, terms.variantId, $event)
-                "
-              />
-            </span>
+              uiValueFieldStyle="bordered"
+              uiInputMode="numeric"
+              [uiValue]="terms.minutes"
+              [uiUnit]="t('admin.team.offerings.minutes')"
+              [uiLabel]="terms.minutesLabel"
+              [uiTestId]="'member-offering-minutes-' + terms.key"
+              (uiValueChange)="
+                setMinutes(page.serviceId, terms.variantId, $event)
+              "
+            />
           </ui-list-row>
         </ui-list-group>
       </section>

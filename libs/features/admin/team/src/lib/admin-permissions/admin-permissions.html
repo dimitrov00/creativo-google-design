@@ -66,10 +66,7 @@
               >
               }
             </ui-stack>
-            <span uiTrailing class="team-page__value">
-              <span>{{ row.value }}</span>
-              <ui-icon uiName="nav.disclosure" aria-hidden="true" />
-            </span>
+            <span uiTrailing>{{ row.value }}</span>
           </a>
           }
         </ui-list-group>
@@ -86,14 +83,7 @@
             </ui-stack>
           </ui-list-row>
         </ui-list-group>
-        <p
-          uiText
-          uiFont="footnote"
-          uiForegroundStyle="secondary"
-          class="team-page__footnote"
-        >
-          {{ t('admin.permissions.footnote') }}
-        </p>
+        <p uiSectionFooter>{{ t('admin.permissions.footnote') }}</p>
       </section>
       }
     </div>

@@ -51,14 +51,7 @@
             ></button>
           </ui-list-row>
         </ui-list-group>
-        <p
-          uiText
-          uiFont="footnote"
-          uiForegroundStyle="secondary"
-          class="team-page__footnote"
-        >
-          {{ t('admin.team.shops.everyNote') }}
-        </p>
+        <p uiSectionFooter>{{ t('admin.team.shops.everyNote') }}</p>
       </section>
 
       <!-- THE SHOPS, once «Всички салони» is off: a tick per shop (a save
@@ -107,13 +100,7 @@
           }
         </ul>
         @if (noneTicked()) {
-        <p
-          uiText
-          uiFont="footnote"
-          uiForegroundStyle="secondary"
-          class="team-page__footnote"
-          data-testid="member-shops-pick-one"
-        >
+        <p uiSectionFooter data-testid="member-shops-pick-one">
           {{ t('admin.team.shops.pickOne') }}
         </p>
         }

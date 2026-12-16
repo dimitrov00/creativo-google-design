@@ -81,6 +81,25 @@ describe('AdminPermissions — «Права»', () => {
     ).toBe('/admin/team/permissions/content_manager');
   });
 
+  it('ends each level’s row in one chevron, the row’s own (≙ a NavigationLink in a List)', async () => {
+    const { root } = await render();
+    const links = [...root.querySelectorAll<HTMLElement>('a[uiListRow]')];
+    expect(links).toHaveLength(3);
+    for (const row of links) {
+      const marks = row.querySelectorAll('ui-icon[data-name="nav.disclosure"]');
+      expect(marks).toHaveLength(1);
+      expect(marks[0]?.classList.contains('ui-list-row__disclosure')).toBe(
+        true,
+      );
+    }
+    // «Администратор» leads nowhere: no chevron.
+    expect(
+      root
+        .querySelector('[data-testid="permissions-level-admin"]')
+        ?.querySelector('ui-icon[data-name="nav.disclosure"]'),
+    ).toBeNull();
+  });
+
   it('shows «Администратор» as one line that leads nowhere', async () => {
     const { piece, lines } = await render();
     const admin = piece('permissions-level-admin');

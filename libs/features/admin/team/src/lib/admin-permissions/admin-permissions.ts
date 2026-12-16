@@ -14,7 +14,7 @@ import {
 } from '@core/components';
 import { TeamRosterSystem } from '@core/systems';
 import { UiButton } from '@creativo/ui/button';
-import { UiIcon, UiLabel } from '@creativo/ui/icons';
+import { UiLabel } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
@@ -27,6 +27,7 @@ import {
   UiListRow,
   UiNotice,
   UiPageActionBar,
+  UiSectionFooter,
   UiSheetHeader,
   UiToast,
 } from '@creativo/ui/patterns';
@@ -51,9 +52,9 @@ import type { LevelsVm } from '../team.vm';
     TranslocoDirective,
     UiButton,
     UiForegroundStyleDirective,
-    UiIcon,
     UiLabel,
     UiListGroup,
+    UiSectionFooter,
     UiListRow,
     UiNotice,
     UiPaddingDirective,

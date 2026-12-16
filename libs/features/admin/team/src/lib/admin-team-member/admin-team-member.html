@@ -216,15 +216,7 @@
           } }
         </ui-list-group>
         @if (page.goesLive; as line) {
-        <p
-          uiText
-          uiFont="footnote"
-          uiForegroundStyle="secondary"
-          class="team-page__footnote"
-          data-testid="member-goes-live"
-        >
-          {{ line }}
-        </p>
+        <p uiSectionFooter data-testid="member-goes-live">{{ line }}</p>
         }
       </section>
       }
@@ -317,32 +309,15 @@
           >
             <span>{{ t('admin.team.member.bookedByRow') }}</span>
             @if (page.manageable) {
-            <span uiTrailing>
-              <ui-choice-menu
-                [uiOptions]="bookedBy.options"
-                [uiSelectedId]="bookedBy.id"
-                [uiLabel]="t('admin.team.member.bookedByRow')"
-                [uiPresented]="bookedByOpen()"
-                (uiPresentedChange)="bookedByOpen.set($event)"
-                (uiPicked)="pickBookedBy($event)"
-              >
-                <button
-                  type="button"
-                  uiInteractive
-                  uiRadius="capsule"
-                  uiMenuTrigger
-                  class="team-page__choice"
-                  [attr.aria-label]="
-                    t('admin.team.member.bookedByRow') + ': ' + bookedBy.word
-                  "
-                  data-testid="member-booked-by"
-                  (click)="bookedByOpen.set(true)"
-                >
-                  <span>{{ bookedBy.word }}</span>
-                  <ui-icon uiName="field.popUp" aria-hidden="true" />
-                </button>
-              </ui-choice-menu>
-            </span>
+            <ui-choice-menu
+              uiTrailing
+              [uiOptions]="bookedBy.options"
+              [uiSelectedId]="bookedBy.id"
+              [uiLabel]="t('admin.team.member.bookedByRow')"
+              uiTestId="member-booked-by"
+              [(uiPresented)]="bookedByOpen"
+              (uiPicked)="pickBookedBy($event)"
+            />
             } @else {
             <span uiTrailing class="team-page__value">
               <span data-testid="member-booked-by">{{ bookedBy.word }}</span>
@@ -438,15 +413,7 @@
           }
         </ui-list-group>
         } @if (account.footnote; as line) {
-        <p
-          uiText
-          uiFont="footnote"
-          uiForegroundStyle="secondary"
-          class="team-page__footnote"
-          data-testid="member-account-note"
-        >
-          {{ line }}
-        </p>
+        <p uiSectionFooter data-testid="member-account-note">{{ line }}</p>
         }
       </section>
       }
@@ -469,10 +436,7 @@
             [attr.data-testid]="link.testId"
           >
             {{ link.label }}
-            <span uiTrailing class="team-page__value">
-              <span>{{ link.value }}</span>
-              <ui-icon uiName="nav.disclosure" aria-hidden="true" />
-            </span>
+            <span uiTrailing>{{ link.value }}</span>
           </a>
           }
         </ui-list-group>

@@ -24,7 +24,7 @@ import {
 import { LoadState } from '@creativo/shared/view-state';
 import { UiButton } from '@creativo/ui/button';
 import { UiAvatar, UiSkeleton } from '@creativo/ui/controls';
-import { UiIcon, UiLabel } from '@creativo/ui/icons';
+import { UiLabel } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
@@ -84,7 +84,6 @@ import type { TeamAddOptionVm, TeamPageVm } from '../team.vm';
     UiForegroundStyleDirective,
     UiFrameDirective,
     UiHeaderProminenceDirective,
-    UiIcon,
     UiLabel,
     UiListGroup,
     UiListRow,
