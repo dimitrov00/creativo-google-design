@@ -40,6 +40,7 @@ import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
+  UiFrameDirective,
   UiTextDirective,
 } from '@creativo/ui/modifiers';
 import {
@@ -47,6 +48,7 @@ import {
   UiListRow,
   UiMenuTrigger,
   UiSheetActionBar,
+  UiSheetHeadline,
 } from '@creativo/ui/patterns';
 import { BookingFlowStore } from '../booking-flow.store';
 import type { SeatScopeVm } from '../seat-scope.vm';
@@ -192,6 +194,7 @@ interface BagGroupVm {
     UiAvatar,
     UiButton,
     UiForegroundStyleDirective,
+    UiFrameDirective,
     UiIcon,
     UiLabel,
     UiChoiceMenu,
@@ -200,6 +203,7 @@ interface BagGroupVm {
     UiMenuTrigger,
     UiModalSheet,
     UiSheetActionBar,
+    UiSheetHeadline,
     UiStack,
     UiTextDirective,
   ],
@@ -209,11 +213,10 @@ interface BagGroupVm {
   // stylesheet rather than a second one that looks like it today.
   styleUrls: ['./booking-bag-sheet.css', '../chrome/booking-select.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  // Unscoped, like every component that has to reach a DS internal: the row
-  // label (`.ui-list-row__label`) is stamped by UiListRow's OWN template, so
-  // it never carries this component's `_ngcontent` attribute — the row grid
-  // declared on it silently matched nothing under emulated scoping. Every
-  // selector in the stylesheet stays `.bag`-prefixed for it.
+  // Unscoped: the sheet names its own host by its tag
+  // (`lib-booking-bag-sheet { display: contents }`), which no scoped
+  // selector reaches. Every selector in the stylesheet stays
+  // `.bag`-prefixed for it.
   encapsulation: ViewEncapsulation.None,
 })
 export class BookingBagSheet {

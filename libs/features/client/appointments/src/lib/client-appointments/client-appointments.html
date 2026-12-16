@@ -1,8 +1,21 @@
 <ng-container *transloco="let t">
   <!-- Chrome first, and the same shape in both views: leave, switch, book.
        Sticky over a scrim, like `/book`'s own bar — this screen scrolls a
-       long way and the way out must not scroll with it. -->
-  <ui-toolbar uiSticky uiToolbarBackground="scrim">
+       long way and the way out must not scroll with it.
+
+       In the calendar the bar carries the weekday key, and a bar with a
+       header in it is a header: `pinnedHeader` stands its own box on the
+       page ground and hangs the same ramp off its bottom edge, so a month
+       scrolling up dissolves under the key instead of showing through the
+       ‹ chip and the switch (≙ `.toolbarBackgroundVisibility(.visible)`
+       over the soft scroll edge; iOS Calendar's month view). The list
+       keeps the scrim its large title dissolves into. -->
+  <ui-toolbar
+    uiSticky
+    [uiToolbarBackground]="
+      view() === AppointmentsView.Calendar ? 'pinnedHeader' : 'scrim'
+    "
+  >
     <ui-stack uiSpacing="none" uiFrame uiFrameMaxWidth="infinity">
       <!-- Row one is the same in both views, at the bar's standing height, so
          the calendar's extra row below it never moves a control. -->
@@ -14,33 +27,36 @@
         uiFrameMaxWidth="infinity"
         uiFrameMinHeight="var(--control-size-large)"
       >
-        <a
-          uiButton
-          [routerLink]="backPath() ?? '/account'"
-          class="appointments__back"
-          [class.appointments__back--tab]="backPath() === null"
-          data-testid="appointments-back"
-        >
+        <!-- A tab's page has no back (`backPath` is null on a client's
+             phone, where «Часове» is a tab), as a NavigationStack root has
+             none. -->
+        @if (backPath(); as back) {
+        <a uiButton [routerLink]="back" data-testid="appointments-back">
           <ui-label uiIcon="nav.back"
             >{{ t('appointments.header.back') }}</ui-label
           >
         </a>
-
-        <ui-spacer />
+        }
 
         <!-- Two views of ONE set of visits: the design system's segmented
            control in its view-toggle form, a capsule of two glyphs. A list
            and a calendar are the two glyphs nobody needs a word for; each
-           segment is still named by its word for a screen reader. Small
-           by name: the top bar's own rung is regular, and this capsule of
-           two glyphs keeps the small one it was drawn at. -->
-        <ui-segmented-control
-          uiControlSize="small"
-          [uiSegments]="viewSegments()"
-          [uiSelectedId]="view()"
-          [uiLabel]="t('appointments.view.label')"
-          (uiPicked)="pickView($event)"
-        />
+           segment is still named by its word for a screen reader. The
+           bar's principal item (≙ `ToolbarItem(placement: .principal)`):
+           centred on the BAR whatever the back and the two trailing
+           actions weigh. Small by name (≙ `.controlSize(.small)` on this
+           one view): the top bar's own rung is regular, and this capsule
+           of two glyphs keeps the small one it was drawn at until the
+           owner rules otherwise. -->
+        <div uiToolbarPrincipal>
+          <ui-segmented-control
+            uiControlSize="small"
+            [uiSegments]="viewSegments()"
+            [uiSelectedId]="view()"
+            [uiLabel]="t('appointments.view.label')"
+            (uiPicked)="pickView($event)"
+          />
+        </div>
 
         <ui-spacer />
 
@@ -58,14 +74,15 @@
           (valueChange)="setFilter($event)"
         />
 
-        <!-- The one thing this screen exists to lead to. The shop's own ink,
-           filled: HIG puts the additive action at the bar's trailing edge
-           and tints it with the app's accent — the DS's `borderedProminent`
-           is the white pill this app reserves for a screen's ONE primary
-           action, which a nav-bar glyph is not. -->
+        <!-- The one thing this screen exists to lead to: the bar's primary
+           action, which the top bar draws filled (`borderedProminent`), at
+           its trailing edge. Filled in the shop's own ink rather than the
+           white pill this app keeps for a flow's ONE confirm: the caller's
+           `.tint` on this one item (`.appointments__add` sets the filled
+           style's two knobs), a plus on the solid accent disc, a mark. -->
         <a
           uiButton
-          uiButtonStyle="bordered"
+          uiPrimaryAction
           class="appointments__add"
           routerLink="/book"
           [title]="t('appointments.bookCta')"
@@ -216,6 +233,7 @@
     } @default {
     <ui-calendar-scroller
       #calendarScroller
+      class="appointments__calendar"
       data-testid="appointments-calendar"
       (scroll)="onCalendarScroll()"
     >
@@ -228,6 +246,7 @@
       @for (month of months(); track month.key) {
       <section
         uiCalendarMonth
+        class="appointments__calendar-month"
         [attr.data-month-key]="month.key"
         [attr.aria-label]="month.label"
       >
@@ -240,7 +259,12 @@
           {{ month.label }}
         </h2>
 
-        <ui-calendar-grid uiSize="large">
+        <!-- A month that carries faces, not a picker: every day a tall cell
+             with its date on top and room for a face beneath it, whether or
+             not that day has one, so the rows keep one rhythm and a date is
+             the same size on every day (`uiDayLayout="tall"`, iOS
+             Calendar's month view). -->
+        <ui-calendar-grid uiSize="large" uiDayLayout="tall">
           @for (week of month.weeks; track $index) { @for (day of week; track
           $index) { @if (day.dayOfMonth === null) {
           <span uiDay aria-hidden="true"></span>
@@ -273,7 +297,6 @@
               [uiSrc]="visit.barberAvatarSrc"
               [uiName]="visit.barberMonogram"
               uiControlSize="small"
-              class="visit-day__face"
             />
             }
           </button>
@@ -354,18 +377,23 @@
     <span sheet-title>{{ visit.title }}</span>
 
     <ui-stack uiSpacing="comfortable" class="visit-sheet__body">
-      <ui-stack uiSpacing="tight">
-        <h2
-          id="appointment-visit-title"
-          uiSheetLargeTitle
-          uiText
-          uiFont="largeTitle"
-        >
-          {{ visit.title }}
-        </h2>
-        <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
-          {{ fullDayLabel(visit) }} · {{ visit.timeLabel }}
-        </p>
+      <!-- The sheet page's one head, then the status capsule just under it,
+           in a leading stack (≙ VStack(alignment: .leading)): the capsule
+           hugs its word rather than stretching into a banner. -->
+      <ui-stack uiSpacing="tight" uiAlignment="leading">
+        <ui-sheet-headline>
+          <h2
+            id="appointment-visit-title"
+            uiSheetLargeTitle
+            uiText
+            uiFont="largeTitle"
+          >
+            {{ visit.title }}
+          </h2>
+          <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
+            {{ fullDayLabel(visit) }} · {{ visit.timeLabel }}
+          </p>
+        </ui-sheet-headline>
         <span uiBadge [uiTone]="statusTone(visit.bookingStatus)">
           {{ t('appointments.status.' + statusKey(visit.bookingStatus)) }}
         </span>
@@ -381,6 +409,7 @@
            one the sheet leads with, which is the one a person reaches for
            first. -->
       <ui-quick-actions
+        class="visit-sheet__verbs"
         [uiLabel]="t('appointments.visit.actions')"
         [uiColumns]="openVisitVerbCount()"
         data-testid="appointment-actions"
@@ -483,13 +512,15 @@
         </ui-list-row>
 
         @if (openVisitShopName(); as shopName) {
-        <ui-list-row uiSize="large" uiAlignment="leading">
+        <!-- A name and an address wrap (≙ `.lineLimit(nil)`): a row label is
+             one ellipsizing line, right for a label, wrong for a sentence. -->
+        <ui-list-row uiSize="large" uiAlignment="leading" uiLabelWraps>
           <ui-icon
             uiLeading
             uiName="location.place"
             uiForegroundStyle="secondary"
           />
-          <ui-stack uiSpacing="none" class="visit-sheet__wrap">
+          <ui-stack uiSpacing="none">
             <span uiText uiFont="body">{{ shopName }}</span>
             <span uiText uiFont="footnote" uiForegroundStyle="secondary">
               {{ openVisitAddress() }}
@@ -502,13 +533,13 @@
              until now, never shown again — a note you cannot re-read is a
              note you cannot trust was received. -->
         @if (openVisitNote(); as note) {
-        <ui-list-row uiSize="large" uiAlignment="leading">
+        <ui-list-row uiSize="large" uiAlignment="leading" uiLabelWraps>
           <ui-icon
             uiLeading
             uiName="visit.note"
             uiForegroundStyle="secondary"
           />
-          <ui-stack uiSpacing="none" class="visit-sheet__wrap">
+          <ui-stack uiSpacing="none">
             <span uiText uiFont="footnote" uiForegroundStyle="secondary">
               {{ t('appointments.visit.note') }}
             </span>
@@ -589,14 +620,16 @@
     <span sheet-title>{{ t('appointments.cancel.sheetTitle') }}</span>
 
     <ui-stack uiSpacing="loose" class="visit-sheet__body">
-      <h2
-        id="appointment-cancel-title"
-        uiSheetLargeTitle
-        uiText
-        uiFont="largeTitle"
-      >
-        {{ t('appointments.cancel.sheetTitle') }}
-      </h2>
+      <ui-sheet-headline>
+        <h2
+          id="appointment-cancel-title"
+          uiSheetLargeTitle
+          uiText
+          uiFont="largeTitle"
+        >
+          {{ t('appointments.cancel.sheetTitle') }}
+        </h2>
+      </ui-sheet-headline>
 
       <label>
         <ui-stack uiSpacing="tight">

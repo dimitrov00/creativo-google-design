@@ -43,15 +43,13 @@ lib-booking-bag-sheet {
 
 .bag-person__sum {
   margin-inline-start: auto;
-  font-variant-numeric: tabular-nums;
 }
 
 /* ── A line ──────────────────────────────────────────────────────────
    A thumbnail, what it is and what it costs beside it, and the two answers
-   you can change spanning the full width underneath. */
-.bag-line {
-  padding: var(--sys-space-regular);
-}
+   you can change spanning the full width underneath. The row is a stacked
+   one (`uiAlignment="leading"`, ≙ HStack(alignment: .top)): its own
+   `regular` padding all round. */
 
 /*
  * The picture, as a square.
@@ -78,26 +76,20 @@ lib-booking-bag-sheet {
   color: var(--sys-color-tertiary-label);
 }
 
-.bag-line__art > ui-async-image {
-  inline-size: 100%;
-  block-size: 100%;
-}
-
 /*
- * The row's own three-band grid, declared on the DS label span.
+ * The row's own three-band grid, on the line's own span inside the row's
+ * label (which wraps, `uiLabelWraps`, so it clips nothing).
  *
- * The label is a single ellipsizing line by default — right for a row whose
- * label is a string, wrong for one that holds a thumbnail, a name, its terms
- * and two pull-downs. The grid gives each band an explicit line: what it is,
- * what it costs, what you can change — everything on one baseline rail
- * instead of each part finding its own vertical centre.
+ * The grid gives each band an explicit line: what it is, what it costs,
+ * what you can change — everything on one baseline rail instead of each
+ * part finding its own vertical centre.
  *
  * The picture is a grid cell rather than the DS leading slot on purpose: a
  * leading slot holds its column open for the WHOLE row, which would keep the
  * two large-tier pull-downs squeezed into what's left of one line. Here it
  * spans the two text bands and the controls run the row's full width.
  */
-.bag-line > .ui-list-row__label {
+.bag-line__grid {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-areas:
@@ -107,8 +99,6 @@ lib-booking-bag-sheet {
   align-items: center;
   column-gap: var(--sys-space-regular);
   row-gap: var(--sys-space-tight);
-  overflow: visible;
-  white-space: normal;
 }
 
 /* Duration at one end, price at the other — the band the title hands off to. */
@@ -140,23 +130,6 @@ lib-booking-bag-sheet {
   cursor: pointer;
 }
 
-/*
- * The name WRAPS to two lines before it ellipsizes.
- *
- * Bulgarian service names are long ("Класическа подстрижка") and a single
- * clamped line spent the row's most important string on "Класическа под…" —
- * which names nothing. Two lines is what a shop's bag gives a product title
- * everywhere; the clamp is still there for the third.
- */
-.bag-line__name > [uitext] {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-}
-
 .bag-line__name:focus-visible {
   outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);
   outline-offset: var(--sys-focus-ring-offset);
@@ -165,11 +138,7 @@ lib-booking-bag-sheet {
 }
 
 .bag-line__price {
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  /* The DS paints an uncontrolled trailing detail at secondary ink. A price is
-     not de-emphasised metadata — it is half of what the row says. */
-  color: var(--sys-color-foreground);
 }
 
 /* The ink is the button's own `destructive` role now (see the template) —
@@ -192,35 +161,27 @@ lib-booking-bag-sheet {
   /* One notch more air above the controls than between the two text lines —
      the pull-downs are a different kind of thing from the description. */
   margin-block-start: var(--sys-space-tight);
+  --ui-menu-min-width: 21rem;
 }
 
 /*
- * Each trigger HUGS its value — it never stretches to the band.
+ * Each trigger HUGS its value — it never stretches to the band (the stack
+ * is `leading`): a select stretched across the row centres its label in a
+ * wall of glass and stops reading as a thing you press. The picker shrinks
+ * with its column by its own structure, so a long value ellipsizes.
  *
- * `ui-stack` defaults to `stretch`, and a select stretched across the row
- * centres its label in a wall of glass and stops reading as a thing you
- * press. Hugging is also what the sheet's own decision bar does with these
- * two, which is the whole point of sharing their stylesheet.
+ * The menu's SURFACE is not bound by the trigger's own width, and it has to
+ * hold the widest thing an option can say: an unpinned barber's full span,
+ * "30 – 45 мин · 13,00 € – 15,00 €", on one line beside the check's column,
+ * which a `ui-choice-menu` row keeps on every row so the rows line up. A
+ * rung narrower and the terms wrap mid-price. On a 390px phone this ends on
+ * the page's gutter. The menu's documented width knob, inherited from the
+ * band that holds the pickers.
  */
-.bag-line__opts ui-choice-menu {
-  max-inline-size: 100%;
-  min-inline-size: 0;
-  /* The SURFACE is not bound by the trigger's own width, and it has to hold
-     the widest thing an option can say: an unpinned barber's full span,
-     "30 – 45 мин · 13,00 € – 15,00 €", on one line beside the check's
-     column, which a `ui-choice-menu` row keeps on every row so the rows
-     line up. A rung narrower and the terms wrap mid-price. On a 390px
-     phone this ends on the page's gutter. */
-  --ui-menu-min-width: 21rem;
-}
 
 /* ── The bar ─────────────────────────────────────────────────────────── */
 .bag__total {
   min-inline-size: 0;
-}
-
-.bag__amount {
-  font-variant-numeric: tabular-nums;
 }
 
 /*

@@ -57,6 +57,7 @@ import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
+  UiFrameDirective,
   UiTextDirective,
   UiWeightDirective,
 } from '@creativo/ui/modifiers';
@@ -177,6 +178,7 @@ interface ReviewGroupVm {
     UiCard,
     UiDateBadge,
     UiForegroundStyleDirective,
+    UiFrameDirective,
     UiIcon,
     UiLabel,
     UiListGroup,

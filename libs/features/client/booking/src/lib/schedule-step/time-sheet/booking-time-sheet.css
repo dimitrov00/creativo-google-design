@@ -11,22 +11,3 @@
     var(--sys-space-spacious)
   );
 }
-
-/*
- * The expanded date group, revealed under the date it belongs to.
- *
- * A plain row rather than a nested group: it IS part of the same segmented
- * run, and giving it its own container would draw a second box inside the
- * first for content that belongs to the row above it.
- */
-.booking-time__editor {
-  padding-block: var(--sys-space-compact);
-}
-
-/* HUGS, like every plain text action in this app. Stretched by the stack it
-   sits in, its hover ink painted a full-width destructive band across the
-   group — which reads as a filled button, and a filled destructive button is
-   a much louder promise than "remove this day" wants to make. */
-.booking-time__editor [data-button-style='plain'] {
-  align-self: flex-start;
-}

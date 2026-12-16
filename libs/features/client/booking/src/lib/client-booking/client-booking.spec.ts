@@ -84,6 +84,7 @@ import {
   signedIn,
 } from '../../testing/booking-shell.rig';
 import { BookingFlowStore } from '../booking-flow.store';
+import { BookingChromeService } from '../chrome/booking-chrome.service';
 import { ClientBooking } from './client-booking';
 
 /**
@@ -1715,6 +1716,73 @@ describe('ClientBooking — a restored day that has gone by', () => {
 
     const store = fixture.debugElement.injector.get(BookingFlowStore);
     expect(store.selectedLocalDate()).toBe('2026-08-05');
+  });
+});
+
+// The bar is a scrim — the location step's map runs under it — until the
+// schedule step's weekday key rides in it: a bar with a header in it is a
+// header (`pinnedHeader`), as the visits calendar's bar. The collapse is an
+// IntersectionObserver jsdom lacks, so these cases say it through the
+// chrome the steps report to, as the title directive would.
+describe('ClientBooking — the wizard bar’s background', () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+    TestBed.resetTestingModule();
+  });
+
+  const background = (fixture: ComponentFixture<ClientBooking>) =>
+    host(fixture)
+      .querySelector('ui-toolbar')
+      ?.getAttribute('data-toolbar-background');
+
+  function collapse(fixture: ComponentFixture<ClientBooking>): void {
+    fixture.debugElement.injector.get(BookingChromeService).setCollapsed(true);
+    fixture.detectChanges();
+  }
+
+  it('stays a scrim on a step with no key, collapsed or not', async () => {
+    const fixture = await render();
+    expect(host(fixture).getAttribute('data-state')).toBe('services');
+    expect(background(fixture)).toBe('scrim');
+
+    collapse(fixture);
+    expect(
+      host(fixture).querySelector('[data-testid="booking-collapsed-title"]'),
+    ).not.toBeNull();
+    expect(background(fixture)).toBe('scrim');
+  });
+
+  it('turns a pinned header once the schedule step’s weekday key rides in it', async () => {
+    const draft = BookingDraft.fresh(
+      {
+        bookingFlowStep: BookingFlowStep.Schedule,
+        party: Party.anonymous(),
+        cart: FADE_BAG,
+        locationId: null,
+        when: FlexibleWhen.empty(),
+      },
+      BookingContact.NONE,
+      null,
+    );
+    sessionStorage.setItem('creativo.booking-draft/v2', JSON.stringify(draft));
+    const fixture = await renderShell({ step: 'schedule' });
+    await settle(fixture);
+    expect(host(fixture).getAttribute('data-state')).toBe('schedule');
+
+    // At rest the heading still carries the key: the bar is a scrim.
+    expect(background(fixture)).toBe('scrim');
+
+    collapse(fixture);
+    expect(
+      host(fixture).querySelector('[data-testid="booking-chrome-accessory"]'),
+    ).not.toBeNull();
+    expect(background(fixture)).toBe('pinnedHeader');
+
+    // The heading back on screen: the key leaves the bar, and so does the
+    // header's fill.
+    fixture.debugElement.injector.get(BookingChromeService).setCollapsed(false);
+    fixture.detectChanges();
+    expect(background(fixture)).toBe('scrim');
   });
 });
 

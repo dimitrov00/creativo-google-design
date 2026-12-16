@@ -23,6 +23,7 @@
     <ui-card uiPadding="none" data-testid="booking-review-where">
       <div class="booking-review__map">
         <ui-map
+          class="booking-review__map-view"
           [uiPins]="pins()"
           [uiSelectedPinId]="selectedPinId()"
           [uiColorScheme]="colorScheme()"
@@ -48,6 +49,7 @@
         <a
           uiButton
           uiButtonStyle="bordered"
+          class="booking-review__directions"
           [href]="href"
           target="_blank"
           rel="noopener"
@@ -206,7 +208,13 @@
           <div class="booking-review-line__head">
             <span class="bag-line__art">
               @if (line.coverSrc) {
-              <ui-async-image [uiSrc]="line.coverSrc" uiAlt="" />
+              <ui-async-image
+                uiFrame
+                uiFrameWidth="100%"
+                uiFrameHeight="100%"
+                [uiSrc]="line.coverSrc"
+                uiAlt=""
+              />
               } @else {
               <ui-icon uiName="service.placeholder" uiImageScale="medium" />
               }
@@ -263,7 +271,13 @@
         <div class="booking-review-line__head">
           <span class="bag-line__art">
             @if (line.coverSrc) {
-            <ui-async-image [uiSrc]="line.coverSrc" uiAlt="" />
+            <ui-async-image
+              uiFrame
+              uiFrameWidth="100%"
+              uiFrameHeight="100%"
+              [uiSrc]="line.coverSrc"
+              uiAlt=""
+            />
             } @else {
             <ui-icon uiName="service.placeholder" uiImageScale="medium" />
             }
@@ -330,6 +344,7 @@
           uiListRow
           uiSize="large"
           uiAlignment="leading"
+          uiLabelWraps
           [uiInteractive]="true"
           data-testid="booking-review-note-row"
           (click)="noteSheetOpen.set(true)"
@@ -339,7 +354,7 @@
             uiName="visit.note"
             uiForegroundStyle="secondary"
           />
-          <ui-stack uiSpacing="none" class="booking-review-line__identity">
+          <ui-stack uiSpacing="none">
             @if (contactNote(); as note) {
             <span uiText uiFont="body">{{ note }}</span>
             } @else {
@@ -398,9 +413,13 @@
       <ui-list-group>
         <!-- A stated fact now, not a control: the pencil above is the way
              out, so the row carries no chevron and no press ink. -->
-        <ui-list-row uiSize="large" data-testid="booking-review-contact-row">
+        <ui-list-row
+          uiSize="large"
+          uiLabelWraps
+          data-testid="booking-review-contact-row"
+        >
           <ui-avatar uiLeading [uiSrc]="avatarUrl()" [uiName]="bookerName()" />
-          <ui-stack uiSpacing="none" class="booking-review-line__identity">
+          <ui-stack uiSpacing="none">
             <span uiText uiFont="body" uiWeight="semibold">
               {{ contactName() }}
             </span>
@@ -543,12 +562,7 @@
           {{ t('booking.review.payAtShop') }}
         </span>
         @if (totalLabel(); as total) {
-        <span
-          uiText
-          uiFont="title3"
-          class="bag__amount"
-          data-testid="booking-review-total"
-        >
+        <span uiText uiFont="title3" data-testid="booking-review-total">
           {{ total }}
         </span>
         }

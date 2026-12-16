@@ -35,11 +35,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { UiButton } from '@creativo/ui/button';
 import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiSpacer, UiStack, UiToolbar } from '@creativo/ui/layout';
-import {
-  UiFrameDirective,
-  UiMaterialDirective,
-  UiTextDirective,
-} from '@creativo/ui/modifiers';
+import { UiFrameDirective, UiTextDirective } from '@creativo/ui/modifiers';
 import {
   UiEmptyState,
   UiStepper,
@@ -110,7 +106,6 @@ import { BookingStepLayout } from '../step-layout/booking-step-layout';
     UiButton,
     UiEmptyState,
     UiFrameDirective,
-    UiMaterialDirective,
     UiIcon,
     UiLabel,
     UiSpacer,

@@ -51,7 +51,9 @@ import {
 import {
   UiListGroup,
   UiListRow,
+  UiSectionHeader,
   UiSheetActionBar,
+  UiSheetHeadline,
 } from '@creativo/ui/patterns';
 import { SessionIdentityService } from '@creativo/features/shared/shell';
 import { BookingFlowStore } from '../../booking-flow.store';
@@ -146,7 +148,9 @@ interface ArrangementLineVm {
     UiListGroup,
     UiListRow,
     UiModalSheet,
+    UiSectionHeader,
     UiSheetActionBar,
+    UiSheetHeadline,
     UiStack,
     UiTextDirective,
   ],

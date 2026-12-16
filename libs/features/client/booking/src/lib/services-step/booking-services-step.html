@@ -170,23 +170,21 @@
             (click)="startRename(seat)"
           >
             <ui-icon uiLeading uiName="party.renameGuest" />
-            <span uiText uiFont="body">
-              {{ t('booking.party.renameAction') }}
-            </span>
+            {{ t('booking.party.renameAction') }}
           </button>
+          <!-- One role, said by the row (≙ a Button's one role): the menu
+               item reads it from the row. -->
           <button
             uiMenuItem
             uiListRow
             type="button"
             [uiInteractive]="true"
-            uiMenuItemRole="destructive"
+            uiRole="destructive"
             [attr.data-testid]="'booking-seat-remove-' + seat.key"
             (click)="removeSeat(seat)"
           >
             <ui-icon uiLeading uiName="booking.removeLine" />
-            <span uiText uiFont="body">
-              {{ t('booking.party.removeAction') }}
-            </span>
+            {{ t('booking.party.removeAction') }}
           </button>
         </ui-list-group>
       </ui-menu>
@@ -393,6 +391,7 @@
           uiButton
           uiButtonStyle="glass"
           class="booking-pick"
+          [class.booking-pick--face]="draftBarber() !== null || barberAnswered()"
           [attr.data-unset]="barberAnswered() ? null : ''"
           [disabled]="!variantAnswered()"
           data-testid="booking-barber-menu"

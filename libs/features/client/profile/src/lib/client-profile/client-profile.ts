@@ -57,6 +57,7 @@ import {
   UiTextDirective,
   UiVisuallyHiddenDirective,
 } from '@creativo/ui/modifiers';
+import { UiControlSizeDirective } from '@creativo/ui/environment';
 import {
   UiListGroup,
   UiListRow,
@@ -107,6 +108,7 @@ type ProfileEdit =
     TranslocoDirective,
     UiAvatar,
     UiButton,
+    UiControlSizeDirective,
     UiDateField,
     UiForegroundStyleDirective,
     UiFrameDirective,
