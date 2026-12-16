@@ -237,10 +237,11 @@ export function containerValues(element) {
     return [{ context: 'listRow' }];
   }
   // No context: SwiftUI has no notice, so it writes its action's style once
-  // inside itself, as a custom view would, and stands wherever it is put.
+  // inside itself, as a custom view would, and stands wherever it is put:
+  // the accent's bordered button at 44 (`notice.ts`, owner ruling R11).
   if (name === 'ui-notice') {
     return [
-      { buttonStyle: 'bordered', tint: 'neutral', controlSize: 'regular' },
+      { buttonStyle: 'bordered', tint: 'accent', controlSize: 'regular' },
     ];
   }
   if (name === 'form' && carries(element, 'uiForm')) {
