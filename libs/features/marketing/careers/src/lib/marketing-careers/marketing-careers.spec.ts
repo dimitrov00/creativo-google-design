@@ -239,8 +239,8 @@ describe('MarketingCareers', () => {
     // asks «don't see your role?» under a list that is not there.
     expect(host.querySelector('[data-testid="careers-closer"]')).toBeNull();
     expect(host.querySelectorAll('main a[href*="instagram"]').length).toBe(1);
-    // ≙ ContentUnavailableView: the description under the headline is
-    // secondary ink, the caller's explicit `.foregroundStyle(.secondary)`.
+    // ≙ the secondary ink ContentUnavailableView gives its description,
+    // said explicitly because ui-empty-state has no description part.
     expect(
       host
         .querySelector('[data-testid="careers-empty"] ui-empty-state p[uitext]')
