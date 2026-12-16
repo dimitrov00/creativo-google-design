@@ -437,7 +437,8 @@
    background with light tones resolves near-black.
 
    All through the avatar's own knobs (≙ `.frame` and `.background` on one
-   view): its diameter, its fill in place of the film, its monogram's ink. */
+   view): its diameter, its fill in place of the film, its monogram's ink
+   and type. */
 .agenda-card__barber-face {
   --ui-avatar-fit: 1.375rem; /* 22px — a mark, not a portrait */
   --ui-avatar-fill: var(--barber-tone, var(--sys-color-secondary-label));
@@ -447,14 +448,12 @@
      `--sys-color-background` is white in light and black in dark. The neon
      set needed a token per tone; this one does not. */
   --ui-avatar-ink: var(--sys-color-background);
+  /* The monogram's type at a mark's size (≙ `.font(.system(size:weight:))`
+     on the monogram's `Text`): the fit keeps the small size's footnote,
+     which overfills a 22px disc. Nine pixels of letter on a coloured disc
+     need the 700 to read; the footnote's own 1.35 leading stays. */
+  --ui-avatar-monogram-font: 700 0.5625rem/1.35 var(--sys-font-family-text);
   flex: 0 0 auto;
-  /* The monogram's type at a mark's size: the fit keeps the small size's
-     footnote, which overfills a 22px disc, and the avatar has no knob for
-     its type. The weight with it: the small size's `font` shorthand resets
-     the avatar's bold to the footnote's 500, and nine pixels of letter on
-     a coloured disc need the 700 to read. */
-  font-size: 0.5625rem;
-  font-weight: 700;
 }
 
 /* ── A FAILED WRITE, IN A ROW OF ITS OWN ──────────────────────────────
