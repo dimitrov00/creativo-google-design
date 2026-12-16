@@ -160,7 +160,6 @@
         uiNoticeActions
         type="button"
         uiButton
-        uiTint="accent"
         data-testid="analytics-retry"
         (click)="store.retry()"
       >
@@ -185,7 +184,9 @@
       aria-labelledby="analytics-goal-title"
       data-testid="analytics-goal"
     >
-      <h2 uiText uiFont="title3" id="analytics-goal-title">{{ goal.title }}</h2>
+      <ui-section-header uiHeaderProminence="increased">
+        <h2 uiTitle id="analytics-goal-title">{{ goal.title }}</h2>
+      </ui-section-header>
       <div
         uiCard
         uiTone="muted"
@@ -227,9 +228,9 @@
       class="staff-analytics__module"
       aria-labelledby="analytics-ahead-title"
     >
-      <h2 uiText uiFont="title3" id="analytics-ahead-title">
-        {{ ahead.title }}
-      </h2>
+      <ui-section-header uiHeaderProminence="increased">
+        <h2 uiTitle id="analytics-ahead-title">{{ ahead.title }}</h2>
+      </ui-section-header>
       <a
         uiCard
         uiTone="muted"
@@ -265,9 +266,9 @@
       class="staff-analytics__module"
       aria-labelledby="analytics-tools-title"
     >
-      <h2 uiText uiFont="title3" id="analytics-tools-title">
-        {{ vm.toolsTitle }}
-      </h2>
+      <ui-section-header uiHeaderProminence="increased">
+        <h2 uiTitle id="analytics-tools-title">{{ vm.toolsTitle }}</h2>
+      </ui-section-header>
       <ul uiListGroup data-testid="analytics-tools">
         @for (tool of vm.tools; track tool.tool) {
         <li>

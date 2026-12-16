@@ -98,6 +98,57 @@ describe('StaffAnalyticsPage — the Revolut home (staff-analytics-v3)', () => {
     );
   });
 
+  it('marks the takings’ change with `trend.up` in the success paint, the figure beside it in ink (R19)', async () => {
+    const { host } = await render();
+    const delta = byTestId(host, 'analytics-card-takings')?.querySelector(
+      '.analytics-bento__delta',
+    );
+    expect(delta?.textContent).toContain('+30%');
+    const glyph = delta?.querySelector('ui-icon');
+    expect(glyph?.getAttribute('data-name')).toBe('trend.up');
+    expect(glyph?.getAttribute('data-foreground-style')).toBe('success');
+    expect(glyph?.getAttribute('aria-hidden')).toBe('true');
+    // The paint is the glyph's alone: the change's words keep the ink.
+    expect(delta?.hasAttribute('data-foreground-style')).toBe(false);
+  });
+
+  it('the neighbour’s bones are its tiles with their words hidden, so a tile whose figure wraps grows its bone (R22)', async () => {
+    const { host } = await render();
+    const neighbour = host.querySelectorAll('.analytics-carousel__page')[11];
+    const bones = Array.from(
+      neighbour?.querySelectorAll<HTMLElement>(
+        '.analytics-bento__bone.analytics-bento__card',
+      ) ?? [],
+    );
+    // The four tiles, worded as the scope's last report words them: the
+    // same frame, lines and graphs as the loaded tiles, never a test id.
+    expect(bones.map((bone) => bone.tagName.toLowerCase())).toEqual([
+      'ui-card',
+      'ui-card',
+      'ui-card',
+      'ui-card',
+    ]);
+    expect(
+      bones.map((bone) =>
+        bone.querySelector('.analytics-bento__title')?.textContent?.trim(),
+      ),
+    ).toEqual(['Работно време', 'Свободно време', 'Бакшиши', 'Клиенти']);
+    for (const bone of bones) {
+      expect(bone.getAttribute('aria-hidden')).toBe('true');
+      expect(bone.hasAttribute('data-testid')).toBe(false);
+      expect(bone.querySelector('ui-skeleton')).not.toBeNull();
+    }
+    expect(
+      bones[0]?.querySelector('ui-gauge.analytics-bento__ring'),
+    ).not.toBeNull();
+    expect(bones[1]?.querySelector('ui-spark-bars')).not.toBeNull();
+    expect(
+      bones[3]?.querySelector('ui-gauge.analytics-bento__bar'),
+    ).not.toBeNull();
+    // No plain squares beside them.
+    expect(neighbour?.querySelector('.analytics-bento__bone--tile')).toBeNull();
+  });
+
   it('holds a page per month of the reach, the current one last, and only its neighbours draw', async () => {
     const { host } = await render();
     const pages = host.querySelectorAll('.analytics-carousel__page');
@@ -358,6 +409,24 @@ describe('StaffAnalyticsPage — the Revolut home (staff-analytics-v3)', () => {
     expect(
       barber.host.querySelector('[data-testid^="analytics-reminder-"]'),
     ).toBeNull();
+  });
+
+  it('heads each module under the carousel with an increased section header (≙ `.headerProminence(.increased)`)', async () => {
+    const { host } = await render();
+    const heads = Array.from(
+      host.querySelectorAll<HTMLElement>(
+        '.staff-analytics__module > ui-section-header',
+      ),
+    );
+    expect(heads.length).toBeGreaterThan(0);
+    for (const head of heads) {
+      expect(head.getAttribute('data-header-prominence')).toBe('increased');
+      const title = head.querySelector(':scope > h2[uititle]');
+      expect(title?.id).toBe(
+        head.closest('section')?.getAttribute('aria-labelledby'),
+      );
+    }
+    expect(host.querySelector('.staff-analytics__module > h2')).toBeNull();
   });
 
   it('a refused account sees the refusal, no carousel and no tools', async () => {

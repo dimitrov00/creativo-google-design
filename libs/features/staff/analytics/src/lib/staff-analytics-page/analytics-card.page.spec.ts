@@ -1,14 +1,18 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { LocationId } from '@core/primitives';
 import { locationFixture } from '@core/testing';
 import { UiLineChart } from '@creativo/ui/charts';
+import { UiSheetHeader } from '@creativo/ui/patterns';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   byTestId,
   renderAnalyticsScreen,
   settle,
 } from '../../testing/analytics-screen.spec-support';
+import { heldLine } from '../../testing/analytics.fixtures';
 import { AnalyticsCardPage } from './analytics-card.page';
 
 const render = (
@@ -72,6 +76,55 @@ describe('AnalyticsCardPage — a card’s own screen (staff-analytics-v3)', () 
     expect(byTestId(host, 'analytics-services-bars')).not.toBeNull();
   });
 
+  it('the change is `trend.up` in the success paint beside the figure in ink (R19)', async () => {
+    const { host } = await render('takings');
+    const delta = host.querySelector('.analytics-card__delta');
+    expect(delta?.textContent).toContain('+30%');
+    const glyph = delta?.querySelector('ui-icon');
+    expect(glyph?.getAttribute('data-name')).toBe('trend.up');
+    expect(glyph?.getAttribute('data-foreground-style')).toBe('success');
+    expect(delta?.hasAttribute('data-foreground-style')).toBe(false);
+  });
+
+  it('once the bar lands the chart switch fades out on the page’s own class, and comes back at rest (A.15)', async () => {
+    const { fixture, host } = await render('takings');
+    const bar = fixture.debugElement.query(By.directive(UiSheetHeader))
+      .componentInstance as UiSheetHeader;
+    const views = () => byTestId(host, 'analytics-views');
+    expect(views()?.classList.contains('analytics-card__views--gone')).toBe(
+      false,
+    );
+
+    bar.uiLandedChange.emit(true);
+    await settle(fixture);
+    // Faded, not removed: the switch keeps its fade (its transition is the
+    // class's), and nothing keys on the bar's own stamps.
+    expect(views()?.classList.contains('analytics-card__views--gone')).toBe(
+      true,
+    );
+
+    bar.uiLandedChange.emit(false);
+    await settle(fixture);
+    expect(views()?.classList.contains('analytics-card__views--gone')).toBe(
+      false,
+    );
+  });
+
+  it('heads every module with an increased section header (≙ `.headerProminence(.increased)`)', async () => {
+    const { host } = await render('takings');
+    const modules = Array.from(
+      host.querySelectorAll<HTMLElement>('section.analytics-card__module'),
+    );
+    expect(modules.length).toBeGreaterThan(0);
+    for (const module of modules) {
+      const head = module.querySelector(':scope > ui-section-header');
+      expect(head?.getAttribute('data-header-prominence')).toBe('increased');
+      expect(head?.querySelector(':scope > h2[uititle]')?.id).toBe(
+        module.getAttribute('aria-labelledby'),
+      );
+    }
+  });
+
   it('a finger on the line reads that day in the header, the change hidden, and lets go back to the period', async () => {
     const { fixture, host } = await render('takings');
     const line = fixture.debugElement.query(By.directive(UiLineChart))
@@ -132,8 +185,17 @@ describe('AnalyticsCardPage — a card’s own screen (staff-analytics-v3)', () 
 
     const rows = byTestId(host, 'analytics-locations');
     expect(rows?.querySelectorAll('a[uiListRow]')).toHaveLength(2);
-    expect(rows?.textContent).toContain('72% заетост · 14 клиента · 3 нови');
-    expect(rows?.textContent).toContain('40% заетост · 1 клиент · 1 нов');
+    // The salon's line wraps under its name, never cut; its figures keep
+    // their nouns (R22).
+    for (const row of rows?.querySelectorAll('a[uiListRow]') ?? []) {
+      expect(row.hasAttribute('data-label-wraps')).toBe(true);
+    }
+    expect(rows?.textContent).toContain(
+      heldLine('72% заетост · 14 клиента · 3 нови'),
+    );
+    expect(rows?.textContent).toContain(
+      heldLine('40% заетост · 1 клиент · 1 нов'),
+    );
     expect(
       byTestId(host, 'analytics-location-loc-mladost')?.getAttribute('href'),
     ).toContain('location=loc-mladost');
@@ -247,5 +309,21 @@ describe('AnalyticsCardPage — a card’s own screen (staff-analytics-v3)', () 
     expect(byTestId(host, 'analytics-card-title')?.textContent?.trim()).toBe(
       'Оборот',
     );
+  });
+});
+
+describe('AnalyticsCardPage — its sheet keys on its own classes (A.15)', () => {
+  const sheet = readFileSync(
+    resolve(__dirname, 'analytics-card.page.css'),
+    'utf8',
+  ).replace(/\/\*[\s\S]*?\*\//g, '');
+
+  it('names no stamp of the bar’s — the landing is the page’s own class', () => {
+    // The bar centres its landed title itself; the switch fades on the
+    // page's class, set from `uiLandedChange`.
+    expect(sheet).not.toMatch(/\[data-(collapsed|page)\b/);
+    const gone = /\.analytics-card__views--gone\s*\{([^}]*)\}/.exec(sheet)?.[1];
+    expect(gone?.replace(/\s+/g, ' ')).toContain('opacity: 0;');
+    expect(gone?.replace(/\s+/g, ' ')).toContain('visibility: hidden;');
   });
 });

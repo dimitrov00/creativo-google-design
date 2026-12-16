@@ -112,27 +112,14 @@
   white-space: nowrap;
 }
 
-/* The change: the figure in ink, the direction a small triangle in the
-   trend's paint — colour is a shape (the accent law). */
+/* The change: the figure in ink, the direction `trend.up` / `trend.down`
+   in the trend's paint (the glyph's own `uiForegroundStyle`) — colour is a
+   shape (the accent law). One run of words with its glyph in it, as on the
+   card's own screen: the glyph at `ui-icon`'s running-text seat, a word
+   space before the figure. */
 .analytics-bento__delta {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25em;
   font-variant-numeric: tabular-nums;
-}
-
-.analytics-bento__trend {
-  inline-size: 0;
-  block-size: 0;
-  border-inline: 0.3125rem solid transparent;
-}
-
-.analytics-bento__delta[data-trend='up'] .analytics-bento__trend {
-  border-block-end: 0.375rem solid var(--sys-color-success);
-}
-
-.analytics-bento__delta[data-trend='down'] .analytics-bento__trend {
-  border-block-start: 0.375rem solid var(--sys-color-destructive);
+  white-space: nowrap;
 }
 
 .analytics-bento__ring {
@@ -213,7 +200,10 @@
    over the whole of it: its height is the card's by construction, never a
    number kept in step by hand (a 13rem guess stood under a 176px card,
    and the team and salon cards had no bones at all — owner, 2026-11-09:
-   "the loading animation doesn't match the actual"). */
+   "the loading animation doesn't match the actual"). A tile's bone is the
+   tile itself, worded as the scope's last report words it (owner ruling
+   R22: a figure that wraps at 375px and under grew its tile 11px past a
+   square bone); before any report it is a plain square. */
 .analytics-bento__bone {
   position: relative;
   display: flex;

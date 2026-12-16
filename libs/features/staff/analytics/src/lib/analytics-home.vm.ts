@@ -6,6 +6,7 @@ import type {
   AnalyticsGoalVm,
   AnalyticsScheduleLink,
   AnalyticsStatusVm,
+  AnalyticsTrend,
 } from './analytics.vm';
 
 /*
@@ -97,7 +98,7 @@ export type AnalyticsBentoCardVm = {
   readonly value: string;
   /** The change against the previous period — «+30 %»; `null` without one. */
   readonly delta: string | null;
-  readonly trend: 'up' | 'down' | null;
+  readonly trend: AnalyticsTrend | null;
   readonly detail: string | null;
   readonly spark: AnalyticsSparkVm | null;
   /** The takings' pace — the takings card's line. */
@@ -178,11 +179,17 @@ export type AnalyticsPageVm = {
  * page of the same scope has — so a swipe lands on the layout the figures
  * will fill, not on a different one that jumps when they arrive: a row of
  * bones per barber of the team card and per salon of the locations card
- * (none when that card does not show), each list an index to track by.
+ * (none when that card does not show), each list an index to track by,
+ * and the four square tiles as that scope's last report words them, which
+ * the bones draw with their words hidden (≙ `.redacted(reason:
+ * .placeholder)`), so a bone is as tall as its tile — a tile whose figure
+ * wraps on a narrow phone included. `null` with no report to take the
+ * shape from (the first load): plain squares.
  */
 export type AnalyticsBonesVm = {
   readonly teamRows: readonly number[];
   readonly locationRows: readonly number[];
+  readonly tiles: readonly AnalyticsBentoCardVm[] | null;
 };
 
 /** What a card hands its screen in the URL. */
