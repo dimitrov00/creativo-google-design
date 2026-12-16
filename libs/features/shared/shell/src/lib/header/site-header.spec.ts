@@ -216,6 +216,51 @@ describe('SiteHeaderComponent', () => {
   });
 
   /**
+   * Signed in, the account face IS the trigger (≙ a toolbar item with
+   * `.sharedBackgroundVisibility(.hidden)`): the button draws no chrome of
+   * its own while the face shows. A guest's ☰ and the open menu's ✕ wear
+   * the bar's chrome.
+   */
+  describe('the trigger’s shared chrome', () => {
+    async function trigger(
+      fixture: ComponentFixture<SiteHeaderComponent>,
+    ): Promise<HTMLButtonElement> {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      const host: HTMLElement = fixture.nativeElement;
+      const button = host.querySelector<HTMLButtonElement>(
+        '[data-testid="nav-menu-trigger"]',
+      );
+      if (!button) throw new Error('the header draws no menu trigger');
+      return button;
+    }
+
+    it('drops it while the signed-in face is the button, and wears it again for the ✕', async () => {
+      const fixture = await configure(active(['client']));
+      const button = await trigger(fixture);
+
+      expect(button.querySelector('ui-avatar')).not.toBeNull();
+      expect(button.getAttribute('data-shared-background')).toBe('hidden');
+
+      button.click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(button.querySelector('ui-avatar')).toBeNull();
+      expect(button.hasAttribute('data-shared-background')).toBe(false);
+    });
+
+    it('keeps it for a guest’s menu glyph', async () => {
+      const button = await trigger(await configure());
+
+      expect(button.querySelector('ui-avatar')).toBeNull();
+      expect(button.hasAttribute('data-shared-background')).toBe(false);
+    });
+  });
+
+  /**
    * The header owns the menu and hands it the session's three flags off the
    * one shared identity read model — `isAuthed`, `isStaffMember` and, since
    * client-card revision 3 (§3.17), `isAdmin`: the admin pair the menu's

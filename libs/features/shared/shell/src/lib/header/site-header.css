@@ -92,21 +92,3 @@
 .cr-header[data-view='float'] .cr-header__brand {
   color: var(--sys-color-on-media);
 }
-
-/* Signed-in trigger: the monogram IS the button (owner ruling — no glass
-   ring around a smaller circle). The button's own chrome drops and the
-   avatar, at the button's own rung (regular, 44px), is the whole capsule;
-   the ungated :active scale keeps the press feedback the stripped state
-   layer used to give (press parity). */
-.cr-header [data-testid='nav-menu-trigger']:has(.cr-header__monogram) {
-  padding: 0;
-  border: 0;
-  background: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  box-shadow: none;
-}
-
-.cr-header [data-testid='nav-menu-trigger']:active .cr-header__monogram {
-  transform: scale(var(--sys-press-scale-surface, 0.97));
-}

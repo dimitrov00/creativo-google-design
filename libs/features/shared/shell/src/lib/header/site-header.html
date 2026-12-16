@@ -39,10 +39,18 @@
         </a>
         }
 
+        <!-- Signed in, the face IS the button (owner ruling: no glass ring
+             around a smaller circle): the item drops its shared chrome
+             (≙ `.sharedBackgroundVisibility(.hidden)`) while the monogram
+             shows, and keeps its box, target, press scale and focus ring.
+             The ✕ of the open menu wears the bar's chrome again. -->
         <button
           type="button"
           uiButton
           [uiSelected]="menuOpen()"
+          [uiSharedBackgroundVisibility]="
+            isAuthed() && !menuOpen() ? 'hidden' : 'automatic'
+          "
           data-testid="nav-menu-trigger"
           [attr.aria-expanded]="menuOpen()"
           (click)="toggleMenu()"
@@ -61,7 +69,6 @@
             @if (isAuthed() && !menuOpen()) {
             <ui-avatar
               uiLabelIcon
-              class="cr-header__monogram"
               aria-hidden="true"
               [uiSrc]="identity.avatarUrl()"
               [uiName]="identity.displayName()"
