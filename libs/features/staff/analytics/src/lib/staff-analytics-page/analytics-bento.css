@@ -30,12 +30,18 @@
 
 /* A SQUARE: the word and the figure at the top; at the foot the line
    under it with its ring beside it, then the bar or the bars across the
-   whole width. */
+   whole width. The word's and the figure's rows are their min-content, so
+   a figure that wraps grows the square rather than squash the word (the
+   word clips, so an `auto` row may shrink it to nothing: «Работно време»
+   lost its descenders at 375px and half its line at 360px). It stretches
+   both ways in its cell, so a grown square and its row partner stay one
+   height; `align-self` alone would let the ratio widen it past its column. */
 .analytics-bento__card:not(.analytics-bento__card--wide) {
   display: grid;
   aspect-ratio: 1;
+  place-self: stretch;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto auto 1fr auto auto;
+  grid-template-rows: min-content min-content 1fr auto auto;
   grid-template-areas:
     'title title'
     'value value'
@@ -55,11 +61,15 @@
   grid-area: title;
 }
 
+/* A figure is never cut: a cut figure is a wrong figure («43 ч 55 м…»
+   stood 1px wider than its column). It wraps, balanced, as a SwiftUI
+   `Text` with no `lineLimit` does. At 390px the second line fits above the
+   bottom-aligned detail; narrower, the square grows to hold it (above). */
 .analytics-bento__card:not(.analytics-bento__card--wide)
   .analytics-bento__value {
   grid-area: value;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  text-wrap: balance;
 }
 
 .analytics-bento__card:not(.analytics-bento__card--wide)

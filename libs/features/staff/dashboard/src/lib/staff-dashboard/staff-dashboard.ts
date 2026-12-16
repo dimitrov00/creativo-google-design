@@ -1,4 +1,5 @@
 import { runViewTransition } from '../shared/view-transition';
+import { pinnedChromeHeight } from './pinned-chrome';
 import { contentWidthOf, isRegularBar } from './regular-bar';
 import { ROW_WAIT_MS } from './staff-day-save';
 import { StaffWeekStrip } from './week-strip';
@@ -261,7 +262,7 @@ type DaySurface = Tag<typeof DaySurface>;
 /** The opening midnight — fallback when the store has no shop zone yet. */
 const MIDNIGHT = MinuteOfDay.ofProven(0);
 
-/** A beat of air above the anchored marker, so it does not hug the toolbar. */
+/** A beat of air between the pinned chrome (bar, band) and the marker. */
 const CLEARANCE = 12;
 /** How many frames the anchor may spend chasing a still-settling layout. */
 const ANCHOR_FRAMES = 24;
@@ -434,9 +435,8 @@ export class StaffDashboard {
       requestAnimationFrame(() => this.settleOnNow(framesLeft - 1));
       return;
     }
-    const toolbar =
-      this.host.nativeElement.querySelector<HTMLElement>('.staff-toolbar');
-    const offset = (toolbar?.getBoundingClientRect().height ?? 0) + CLEARANCE;
+    // Under the bar AND the all-day band pinned under it (pinned-chrome.ts).
+    const offset = pinnedChromeHeight(this.host.nativeElement) + CLEARANCE;
     const current = marker.getBoundingClientRect().top;
     const max = document.documentElement.scrollHeight - window.innerHeight;
     const settled =

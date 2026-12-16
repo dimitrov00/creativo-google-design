@@ -3257,15 +3257,15 @@
       "empty": {
         "positions": {
           "title": "No positions yet",
-          "body": "Add the first one with ＋."
+          "body": "Add the first one with +."
         },
         "courses": {
           "title": "No courses yet",
-          "body": "Add the first one with ＋."
+          "body": "Add the first one with +."
         },
         "events": {
           "title": "No events yet",
-          "body": "Add the first one with ＋."
+          "body": "Add the first one with +."
         }
       }
     }

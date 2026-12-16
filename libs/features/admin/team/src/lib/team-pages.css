@@ -222,10 +222,14 @@
    file-picker form, centred with the head and hugging the pill, so only
    the pill (and its 44 target, the button's own) opens the picker — no
    dead strip across the column. The button hides its input and draws the
-   input's focus ring and disabled look itself. */
+   input's focus ring and disabled look itself.
+   It is the HEAD's action (≙ Contacts' «Add Photo» right under the
+   picture), so it sits `compact` (8) under the head, not a module's
+   `loose` (32) — equidistant, it read as an orphan section. */
 .team-page__photo {
   display: flex;
   align-self: center;
+  margin-block-start: calc(var(--sys-space-compact) - var(--sys-space-loose));
   cursor: pointer;
 }
 

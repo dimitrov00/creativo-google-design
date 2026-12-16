@@ -8794,6 +8794,63 @@ describe('StaffDashboard', () => {
   });
 
   /*
+   * ── THE NOW-ANCHOR CLEARS THE PINNED BAND (2026-12-16) ────────────────
+   * The agenda's all-day band («Нико · Почивен ден») sticks straight under
+   * the bar, and the run scrolls beneath both. Parking the next visit under
+   * the bar alone hid its name and phone behind the band; it parks under
+   * the band now. jsdom lays nothing out: each box is stubbed.
+   */
+  describe('the now-anchor, parked under the bar and the band', () => {
+    beforeEach(async () => {
+      vi.stubGlobal('requestAnimationFrame', () => 0);
+      TestBed.resetTestingModule();
+      await build();
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    });
+
+    const box = (el: Element | null, top: number, height: number): void => {
+      if (el === null) throw new Error('nothing to measure');
+      vi.spyOn(el, 'getBoundingClientRect').mockReturnValue({
+        top,
+        height,
+        bottom: top + height,
+        left: 0,
+        right: 390,
+        width: 390,
+        x: 0,
+        y: top,
+        toJSON: () => ({}),
+      });
+    };
+
+    it('scrolls the marker to the band’s foot, a beat of air below it', () => {
+      const marker = host().querySelector('[data-now-anchor]');
+      box(host().querySelector('.staff-toolbar'), 0, 117);
+      box(host().querySelector('.staff-lanes > .staff-allday'), 117, 48);
+      box(marker, 600, 80);
+      const scrolled: number[] = [];
+      vi.spyOn(window, 'scrollTo').mockImplementation(((
+        options: ScrollToOptions,
+      ) => {
+        scrolled.push(options.top ?? Number.NaN);
+      }) as typeof window.scrollTo);
+
+      (
+        fixture.componentInstance as unknown as {
+          settleOnNow: (framesLeft: number) => void;
+        }
+      ).settleOnNow(1);
+
+      // 600 − (117 bar + 48 band + 12 air): the marker lands at 177.
+      expect(scrolled).toEqual([600 - (117 + 48 + 12)]);
+    });
+  });
+
+  /*
    * ── THE BAR'S WIDTH, READ BY OBSERVERS (2026-12-16) ───────────────────
    * Two things on this page follow a width an observer reports: the chart
    * button's title (≙ `.labelStyle(.titleAndIcon)` under a regular size
