@@ -86,6 +86,34 @@
     border-radius: 2px;
   }
 
+  /* ── A ROW'S TRAILING ACCESSORY ENDS ON THE ROW'S MARGIN ─────────────
+   *
+   * ≙ a List or Form row: its disclosure indicator, a menu Picker's ⌃⌄ and
+   * a Toggle all end on the row's trailing layout margin, one column down
+   * the group. An SF Symbol's bounds hug its ink; the Material grid pads
+   * every glyph to its square, so the disclosure chevron (`chevron_right`)
+   * ends 0.375 of its box short of the box's end and the pop-up pair
+   * (`unfold_more`) 0.33 — a switch beside them stood out past the column.
+   * In a row's accessories (`listRow`, the context the row gives its
+   * leading and trailing slots, reaching a button there too) the glyph
+   * gives that bearing back. Elsewhere the square stays: a section
+   * header's «Всички ›» keeps the bearing as its trailing padding.
+   *
+   * The margin is the glyph's own (`.ui-icon__glyph`), in ITS em, so a
+   * stepped glyph (`uiImageScale`) trims its own size's bearing; the host
+   * shrinks by it, a negative inline margin clips no ink, and it mirrors
+   * itself in RTL. Keyed on the intent, as the expand chevron below is:
+   * the values are the bundled artwork's, measured from its paths
+   * (material-glyphs.generated.ts). */
+  .ui-icon[data-ui-context='listRow'][data-name='nav.disclosure']
+    > .ui-icon__glyph {
+    margin-inline-end: -0.375em;
+  }
+  .ui-icon[data-ui-context='listRow'][data-name='field.popUp']
+    > .ui-icon__glyph {
+    margin-inline-end: -0.33em;
+  }
+
   /* ── THE DISCLOSURE CHEVRON ANSWERS ITS TRIGGER ─────────────────────
    *
    * One rule, house-wide: a `field.expand` chevron inside anything that

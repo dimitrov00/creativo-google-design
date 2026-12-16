@@ -107,6 +107,16 @@ export const UI_ICON_REGISTRY = {
   /** Profile-completion checklist: item done / still pending. */
   'checklist.done': 'check',
   'checklist.pending': 'radio_button_unchecked',
+  /**
+   * A completion checklist's done item (≙ `checkmark.circle.fill` beside a
+   * pending `circle`, one diameter in one column). Its own intent, apart from
+   * `checklist.done`'s bare check that a picked option, a gauge or a phone
+   * field draws. It rides that check until the glyph table carries
+   * `check_circle` (`pnpm icons:glyphs`), when `checklist.pending` also
+   * moves to a ring of the same diameter: FILL 1 draws
+   * `radio_button_unchecked` as a solid disc, which reads as done.
+   */
+  'checklist.complete': 'check',
   /** Guest-locked affordance — login pill, locked menu rows. */
   'auth.locked': 'lock',
 
@@ -171,8 +181,10 @@ export const UI_ICON_REGISTRY = {
    *  account a session is opened for. Shares `manage_accounts` with the
    *  profile intents; this one is where support opens one. */
   'admin.support': 'manage_accounts',
-  /** Marker on links that leave the site (footer external links). */
-  'link.external': 'arrow_forward',
+  /** Marker on links that leave the site (≙ a SwiftUI `Link`'s
+   *  `arrow.up.right`), wherever it stands: ↗, never `nav.explore`'s →,
+   *  which goes on inside the app. */
+  'link.external': 'arrow_outward',
   /** Apply-via-Instagram CTA on the hiring section. */
   'hiring.apply': 'arrow_right_alt',
 
@@ -452,8 +464,12 @@ export const UI_ICON_REGISTRY = {
   /* The staff schedule's four renderings. Separate intents rather than one
      `calendar.view` key, because the switcher shows the CURRENT one and the
      four must be distinguishable at a glance in a 44pt target. */
-  /** The complete run as a list — visits and sellable gaps in clock order. */
-  'calendar.viewAgenda': 'view_agenda',
+  /** The complete run as a list — visits and sellable gaps in clock order.
+   *  A bulleted list (≙ `list.bullet`), open line art like the toolbar's
+   *  search and filter beside it: FILL 1's `view_agenda` is two solid
+   *  slabs, the heaviest thing in the bar, as if it were selected (the
+   *  `stairs` → `signpost` precedent below). */
+  'calendar.viewAgenda': 'format_list_bulleted',
   /** One day, one column per barber. */
   'calendar.viewDay': 'calendar_view_day',
   /** Three days side by side. */

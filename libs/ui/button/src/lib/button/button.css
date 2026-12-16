@@ -38,9 +38,12 @@
      plain / glass (iOS 26) — plus strokedBorder, the one house extension
      (SwiftUI has no outline style; named from Shape.strokeBorder). */
   .ui-button[data-button-style='borderedProminent'] {
-    /* v2 "default" */
-    background: var(--sys-color-primary);
-    color: var(--sys-color-on-primary);
+    /* v2 "default". Its fill and that fill's ink are knobs a caller sets
+       on one button for a one-off (≙ `.tint(_:)` written on one prominent
+       `ToolbarItem`): unset, the primary pair. Hover and press mix the
+       same fill; the destructive role and media keep their own pairs. */
+    background: var(--ui-button-prominent-fill, var(--sys-color-primary));
+    color: var(--ui-button-prominent-ink, var(--sys-color-on-primary));
   }
   /* v2 "outline", and the edge glass keeps ONLY over media. The outline
      rides currentColor, not the separator token: separator (~8-12% ink)
@@ -78,12 +81,15 @@
      in light: legal because the label names the verb, SC 1.4.11 binds a
      graphic that is the only carrier). So an ICON-ONLY bordered button
      keeps the foreground glyph: nothing else names it. The neutral tint
-     and the destructive role keep their own ink, glyph included. */
+     and the destructive role keep their own ink, glyph included. Said as
+     `--ui-icon-ink`, the knob `ui-icon` documents and inherits, set on the
+     button itself (≙ the style's `foregroundStyle` flowing down its
+     label): the button names no glyph from outside, and a glyph's own
+     `uiForegroundStyle` still wins. */
   .ui-button[data-button-style='bordered']:not([data-tint]):not(
       [data-icon-only]
-    ):not([data-role='destructive'])
-    .ui-icon {
-    color: var(--sys-color-accent);
+    ):not([data-role='destructive']) {
+    --ui-icon-ink: var(--sys-color-accent);
   }
   .ui-button[data-button-style='plain'] {
     color: var(--ui-button-ink, var(--sys-color-secondary-label));
@@ -98,6 +104,16 @@
       transparent
     );
     color: var(--sys-color-foreground);
+  }
+  /* FLOATING CHROME (iOS 26: a control in a toolbar or a bottom bar is
+     glass). The bordered style's translucent fill frosts from what stands
+     behind it: a bar that content scrolls under writes
+     `--ui-control-backdrop` (floating-chrome/control-backdrop.ts), and it
+     is none in a menu or anywhere unset. Zero specificity, so `glass` and
+     `uiMaterial` keep their own backdrop. */
+  :where(.ui-button[data-button-style='bordered']) {
+    -webkit-backdrop-filter: var(--ui-control-backdrop, none);
+    backdrop-filter: var(--ui-control-backdrop, none);
   }
   /* Role — ≙ Button(role: .destructive): recolors ANY style, exactly like
      SwiftUI. Filled style swaps its fill; quiet styles swap their ink;
@@ -195,7 +211,7 @@
     .ui-button[data-button-style='borderedProminent']:hover:not(:disabled) {
       background: color-mix(
         in srgb,
-        var(--sys-color-primary) 85%,
+        var(--ui-button-prominent-fill, var(--sys-color-primary)) 85%,
         var(--sys-color-background)
       );
     }
@@ -273,7 +289,7 @@
   .ui-button[data-button-style='borderedProminent']:active:not(:disabled) {
     background: color-mix(
       in srgb,
-      var(--sys-color-primary) 85%,
+      var(--ui-button-prominent-fill, var(--sys-color-primary)) 85%,
       var(--sys-color-background)
     );
   }
@@ -400,10 +416,12 @@
      (owner, 2026-09-29, at «Всички ›»). The button anchors its slop and
      paints above what follows the heading: its focus ring reaches into
      the compact rung under the row, and the card there must not cover
-     it. A plain action hugs its label inside the column: the trailing
-     glyph's own side bearing is its trailing padding, so the capsule ends
-     on the edge the cards end on. The icon-only twin of the slop rule
-     ties the small icon-only one above and wins by order. */
+     it. A plain action hugs its label inside the column: the accessory
+     it ends with (its `[uiTrailing]` slot, the › of «Всички ›») has its
+     own side bearing for its trailing padding, so the capsule ends on
+     the edge the cards end on — busy too, when the ring is appended
+     after it. Words alone keep both paddings. The icon-only twin of the
+     slop rule ties the small icon-only one above and wins by order. */
   .ui-button[data-ui-context='sectionHeader'] {
     position: relative;
     z-index: 1;
@@ -415,7 +433,7 @@
     inset: calc((var(--control-size-small) - var(--control-size-regular)) / 2) 0;
   }
   .ui-button[data-ui-context='sectionHeader'][data-button-style='plain']:has(
-      > .ui-icon:last-child
+      > [uitrailing]
     ) {
     padding-inline-end: 0;
   }
@@ -614,6 +632,39 @@
      The on-media white, as the pill's own ink and edge are. */
   .ui-button[data-on-media]:focus-visible {
     outline-color: var(--sys-color-on-media);
+  }
+
+  /* THE FILE PICKER (≙ `PhotosPicker`, or a `Button` that presents
+     `.fileImporter`): inside a `<label>`, a `span[uiButton]` may hold the
+     `<input type="file">` it opens, so a press on the pill, or on anything
+     else the label wraps, opens the picker with no script. The button
+     hides the input, which still takes the focus and the keys, and draws
+     the input's state as its own: the ink ring (over media, the white one)
+     while it has keyboard focus, and the disabled look while it is
+     disabled — never while busy, which the BUSY ruling above keeps
+     undimmed whatever `disabled` says. The input is anchored inside the
+     pill, so focusing it scrolls the pill into view; a busy pill refuses
+     the label's click like any busy button (button.ts). */
+  :where(.ui-button:has(> input[type='file'])) {
+    position: relative;
+  }
+  .ui-button > input[type='file'] {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .ui-button:has(> input[type='file']:focus-visible) {
+    outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);
+    outline-offset: var(--sys-focus-ring-offset);
+  }
+  .ui-button[data-on-media]:has(> input[type='file']:focus-visible) {
+    outline-color: var(--sys-color-on-media);
+  }
+  .ui-button:not([data-state='loading']):has(> input[type='file']:disabled) {
+    opacity: var(--sys-opacity-disabled);
   }
 
   @media (prefers-reduced-motion: reduce) {

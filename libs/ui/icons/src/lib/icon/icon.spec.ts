@@ -1,6 +1,9 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import type { UiImageScale } from '@creativo/ui/environment';
+import { renderInEachContext } from '@creativo/ui/environment/testing';
 import { UiIcon } from './icon';
 import { MATERIAL_GLYPHS } from '../material/material-glyphs.generated';
 import { UiIconAsset } from '../manifest/icon-manifest';
@@ -190,5 +193,129 @@ describe('UiIcon', () => {
       expect(svgOf(f)?.getAttribute('viewBox')).toBe('0 0 2 2');
       expect(dOf(f)).toBe('M0 0h2v2H0z');
     });
+  });
+});
+
+/*
+ * A ROW'S TRAILING ACCESSORY ENDS ON THE ROW'S MARGIN (≙ a List row's
+ * disclosure indicator and a menu Picker's ⌃⌄ ending on the trailing
+ * margin a Toggle ends on): in the row's accessories (`listRow`) the
+ * disclosure › and the pop-up ⌃⌄ give back the Material square's trailing
+ * padding, measured from the bundled artwork; elsewhere the square stays.
+ */
+describe('icon.css · a row accessory’s side bearing', () => {
+  const css = readFileSync(resolve(__dirname, 'icon.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ');
+
+  /** One rule's body, by its exact selector. */
+  function rule(selector: string): string {
+    const start = css.indexOf(`${selector} {`);
+    if (start < 0) throw new Error(`no rule «${selector}» in icon.css`);
+    return css
+      .slice(css.indexOf('{', start) + 1, css.indexOf('}', start))
+      .trim();
+  }
+
+  /**
+   * The rightmost x a path reaches on the 960 grid: every end and control
+   * point (a Bézier stays inside its control hull), for the commands the
+   * two glyphs use.
+   */
+  function rightmost(d: string): number {
+    const arity = new Map([
+      ['m', 2],
+      ['l', 2],
+      ['h', 1],
+      ['v', 1],
+      ['q', 4],
+      ['t', 2],
+      ['c', 6],
+      ['s', 4],
+    ]);
+    let x = 0;
+    let y = 0;
+    let max = -Infinity;
+    for (const [, letter = '', list = ''] of d.matchAll(
+      /([a-zA-Z])([^a-zA-Z]*)/g,
+    )) {
+      const lower = letter.toLowerCase();
+      const relative = letter === lower;
+      const n = arity.get(lower) ?? 0;
+      const numbers = (list.match(/-?\d*\.?\d+/g) ?? []).map(Number);
+      // Repeated groups repeat the command (after a moveto, as linetos:
+      // the same points for this purpose).
+      for (let at = 0; n > 0 && at < numbers.length; at += n) {
+        const group = numbers.slice(at, at + n);
+        if (lower === 'h') {
+          const [dx = 0] = group;
+          x = relative ? x + dx : dx;
+        } else if (lower === 'v') {
+          const [dy = 0] = group;
+          y = relative ? y + dy : dy;
+        } else {
+          const [x0, y0] = [x, y];
+          for (let k = 0; k < n; k += 2) {
+            const [px = 0, py = 0] = group.slice(k, k + 2);
+            const ax = relative ? x0 + px : px;
+            max = Math.max(max, ax);
+            if (k === n - 2) {
+              x = ax;
+              y = relative ? y0 + py : py;
+            }
+          }
+        }
+        max = Math.max(max, x);
+      }
+    }
+    return max;
+  }
+
+  it.each([
+    ['nav.disclosure', 'chevron_right', '0.375em'],
+    ['field.popUp', 'unfold_more', '0.33em'],
+  ] as const)(
+    'gives back %s’s trailing bearing in a row, in the glyph’s own em',
+    (intent, glyph, bearing) => {
+      expect(
+        rule(
+          `.ui-icon[data-ui-context='listRow'][data-name='${intent}'] > .ui-icon__glyph`,
+        ),
+      ).toBe(`margin-inline-end: -${bearing};`);
+      // The value is the artwork's: its ink ends that far short of the
+      // 960-unit box, to a hundredth of the box.
+      const ink = rightmost(pathOf(glyph) as string);
+      expect((960 - ink) / 960).toBeCloseTo(parseFloat(bearing), 2);
+    },
+  );
+
+  it('keeps the square everywhere else: only a row’s accessory is trimmed', () => {
+    const trims = [
+      ...css.matchAll(/([^{}]+)\{[^{}]*margin-inline-end[^{}]*\}/g),
+    ].map(([, selector]) => (selector as string).trim());
+    expect(trims).toHaveLength(2);
+    for (const selector of trims) {
+      expect(selector).toContain("[data-ui-context='listRow']");
+    }
+  });
+});
+
+describe('UiIcon · a row accessory says where it stands', () => {
+  it('stamps the row’s context, which the trim keys on, and the page’s elsewhere', () => {
+    const matrix = renderInEachContext({
+      template: '<ui-icon uiName="nav.disclosure" />',
+      imports: [UiIcon],
+      contexts: ['listRow', 'content', 'sectionHeader'],
+    });
+    expect(matrix.at('listRow').getAttribute('data-ui-context')).toBe(
+      'listRow',
+    );
+    expect(matrix.at('content').getAttribute('data-ui-context')).toBe(
+      'content',
+    );
+    // A section header's «Всички ›» keeps the bearing as its padding.
+    expect(matrix.at('sectionHeader').getAttribute('data-ui-context')).toBe(
+      'sectionHeader',
+    );
   });
 });

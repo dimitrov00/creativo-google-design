@@ -14,11 +14,12 @@
     min-inline-size: 0;
   }
 
-  /* `titleOnly`: the glyph is not drawn. (`iconOnly` hides the title with
+  /* `titleOnly`: the glyph is not drawn. The label leaves its own (`uiIcon`,
+     a role's standard glyph) out of its template; a glyph the caller
+     projected in its slot is hidden here. (`iconOnly` hides the title with
      the shared visually-hidden recipe, `[data-visually-hidden]` in
      modifiers.css, so it stays the name: an absolute 1px clip leaves the
      label exactly the glyph's box.) */
-  .ui-label[data-label-style='titleOnly'] > .ui-icon,
   .ui-label[data-label-style='titleOnly'] > [uilabelicon] {
     display: none;
   }

@@ -76,11 +76,17 @@ export const UI_LABEL_STANDARD_ICON = new InjectionToken<
 @Component({
   selector: 'ui-label',
   imports: [UiIcon],
+  // `titleOnly` draws no glyph of its own: the label leaves its `uiIcon` and
+  // its role's glyph out of the template, and its sheet hides a glyph the
+  // caller projected (`[uiLabelIcon]`, which a conditional `<ng-content>`
+  // could not drop).
   template: `<ng-content select="[uiLabelIcon]" />
-    @if (uiIcon(); as name) {
-      <ui-icon [uiName]="name" />
-    } @else if (standardIcon(); as name) {
-      <ui-icon class="ui-label__standard-glyph" [uiName]="name" />
+    @if (look().labelStyle !== 'titleOnly') {
+      @if (uiIcon(); as name) {
+        <ui-icon [uiName]="name" />
+      } @else if (standardIcon(); as name) {
+        <ui-icon class="ui-label__standard-glyph" [uiName]="name" />
+      }
     }
     <span
       class="ui-label__title"

@@ -1,11 +1,13 @@
 @layer sys-components {
-  /* The mark fills the host's height and keeps its own aspect ratio; the
-     consumer sizes the host (default: the header's 1.5rem wordmark). */
+  /* The mark fills the host's height and keeps its own aspect ratio. Its
+     height is `--ui-logo-size`, an INHERITED knob read here with the
+     header's 1.5rem wordmark as the fallback and never declared on the
+     host, so a value set on the logo or on an element around it (a pass
+     card's mark slot) reaches it. */
   .ui-logo {
-    --ui-logo-size: 1.5rem;
     display: inline-flex;
     align-items: center;
-    block-size: var(--ui-logo-size);
+    block-size: var(--ui-logo-size, 1.5rem);
     flex-shrink: 0;
     line-height: 1;
   }

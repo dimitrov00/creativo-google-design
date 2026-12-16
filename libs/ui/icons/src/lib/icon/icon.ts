@@ -61,6 +61,13 @@ import { ICON_LOOKS, resolveIconLook } from './icon.context';
  * — the knob for a glyph whose ink differs from its words, set on the
  * element that holds it.
  *
+ * Bounds: the glyph's box is the Material square, whose padding leaves a
+ * trailing accessory's ink (`nav.disclosure`, `field.popUp`) short of the
+ * box's end. In a row's accessories (`listRow`) those two give their
+ * bearing back, so they end on the row's margin with a switch (≙ a List
+ * row's disclosure indicator and a menu Picker's ⌃⌄); elsewhere the
+ * square stays.
+ *
  * Accessibility — decorative by default (`aria-hidden`), which is right for
  * a glyph beside a label. A glyph that IS the information takes `uiLabel`
  * and becomes `role="img"` with that name. A glyph that names the action
@@ -90,8 +97,8 @@ import { ICON_LOOKS, resolveIconLook } from './icon.context';
  * @uiSwiftUI `Image(systemName:)`
  * @uiAliases icon, glyph, svg icon, symbol, material icon
  * @uiNotThis The brand mark is `ui-logo`.
- * @uiCssVar --ui-icon-size The glyph box of an icon with no step, in place of the surrounding font (`1em`). Inherited: a control or a row slot sets its glyph tier on itself, and a caller sets it on its own class for a one-off size.
- * @uiCssVar --ui-icon-ink The glyph's ink, in place of the words' (`currentColor`). Set on the element that holds the glyph, for a glyph whose ink differs from its words.
+ * @uiCssVar --ui-icon-size The glyph box of an icon with no step, in place of the surrounding font (`1em`). Inherited: a control or a row slot sets its glyph tier on itself (a button by its size, a list row's slots, a swipe action, a gauge's centre), and a caller sets it on its own class for a one-off size.
+ * @uiCssVar --ui-icon-ink The glyph's ink, in place of the words' (`currentColor`). Set on the element that holds the glyph, for a glyph whose ink differs from its words (a bordered button's glyph beside its label, an accent chip's leading glyph).
  */
 @Component({
   selector: 'ui-icon',

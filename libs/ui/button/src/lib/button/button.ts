@@ -92,6 +92,21 @@ export type UiButtonBorderShape = 'roundedRectangle' | 'capsule';
  * it prints (WCAG 2.5.3), and hide it with `aria-hidden` only inside a
  * cluster a reader is told about in other words.
  *
+ * THE FILE PICKER (≙ `PhotosPicker`, or a `Button` presenting
+ * `.fileImporter`): inside a `<label>`, a `span[uiButton]` may hold the
+ * `<input type="file">` it opens, as its first child. The label opens the
+ * picker from a press on the pill or on anything else it wraps (a
+ * portrait), with no script; the button hides the input, draws its own
+ * focus ring while the input has keyboard focus and its disabled look
+ * while the input is disabled (never while `uiLoading`). A busy pill
+ * refuses the label's click like any busy button.
+ *
+ *   <label>
+ *     <span uiButton uiButtonStyle="plain" uiControlSize="small">
+ *       <input type="file" accept="image/*" (change)="picked($event)" />
+ *       Добави снимка
+ *     </span>
+ *   </label>
  *
  * WHERE IT STANDS (≙ `PrimitiveButtonStyle.automatic`,
  * docs/designs/contextual-styling.md § 5.1). The style, tint and size
@@ -106,6 +121,9 @@ export type UiButtonBorderShape = 'roundedRectangle' | 'capsule';
  * stylesheet reads, and `data-ui-context` says where it stands.
  * `uiPrimaryAction` marks the action a place is for; what is behind the button
  * (`uiBackdrop="media"` on it or around it) gives it its on-media look.
+ * In a bar that content scrolls under, the `bordered` style's translucent
+ * fill frosts from the bar's `--ui-control-backdrop`
+ * (`floating-chrome/control-backdrop.ts`); none elsewhere.
  *
  * ITS LABEL (≙ a `Button` whose label is a `Label`): a `ui-label` inside
  * says what the button does in words and a glyph, and shows what its place
@@ -119,7 +137,9 @@ export type UiButtonBorderShape = 'roundedRectangle' | 'capsule';
  * today's token): `--ui-button-radius` (the corner radius),
  * `--ui-button-font` and `--ui-button-font-weight` (the label's type),
  * `--ui-button-ink` (the label's ink in the `plain` style),
- * `--ui-button-padding-block` and `--ui-button-padding-inline`.
+ * `--ui-button-padding-block` and `--ui-button-padding-inline`,
+ * `--ui-button-prominent-fill` and `--ui-button-prominent-ink` (the
+ * `borderedProminent` fill and its ink).
  *
  * @uiPurpose The button: a press that does something or goes somewhere, in the
  *   plain, bordered, prominent or glass style, with its own busy spinner.
@@ -128,14 +148,17 @@ export type UiButtonBorderShape = 'roundedRectangle' | 'capsule';
  * @uiAliases button, cta, link button, icon button, submit, action
  * @uiNotThis A pill that stays on or off is `uiChip`; an on/off setting is
  *   `uiSwitch`.
- * @uiSlot default The label: a short verb phrase, with a `ui-icon` before or after it when a glyph helps, or a `ui-label` whose glyph shows alone where the button stands in a bar. Left empty on a `close` or `confirm` button, the role's standard label: its glyph, and the app's word for it as the name.
+ * @uiSlot default The label: a short verb phrase, with a `ui-icon` before it when a glyph helps, or a `ui-label` whose glyph shows alone where the button stands in a bar. Left empty on a `close` or `confirm` button, the role's standard label: its glyph, and the app's word for it as the name. On a `span[uiButton]` in a `<label>`, the `<input type="file">` it opens comes first (the file picker).
+ * @uiSlot [uiTrailing] An accessory glyph after the words (a disclosure ›, a pop-up ⌃⌄, an external link ↗); in a section header its own side bearing is the button's trailing padding.
  * @uiState data-icon-only Its label shows the glyph alone: the square glyph box at the size tier.
  * @uiCssVar --ui-button-radius The corner radius, in place of the shape's own (the capsule's, or the large rounded rectangle's). A context block sets it; an alert's answers are square cells.
  * @uiCssVar --ui-button-font The label's type, in place of the size's own (callout; subheadline when small).
  * @uiCssVar --ui-button-font-weight The label's weight, in place of semibold.
  * @uiCssVar --ui-button-ink The label's ink in the `plain` style, in place of the secondary label: a section header's link, an alert's answer.
  * @uiCssVar --ui-button-padding-block The room above and below the label, in place of none: the height is the size's own.
- * @uiCssVar --ui-button-padding-inline The room beside the label, in place of the size's own (compact, regular or comfortable).
+ * @uiCssVar --ui-button-padding-inline The room beside the label, in place of the size's own (compact, regular or comfortable). The `padding-inline` shorthand: one value, or the start and the end (a capsule leading with a face).
+ * @uiCssVar --ui-button-prominent-fill The `borderedProminent` fill, in place of the primary; its hover and press mix it too. A caller's one-off, set on the button (≙ `.tint(_:)` on one item).
+ * @uiCssVar --ui-button-prominent-ink The ink on that fill, in place of the on-primary: set it with the fill, to the ink made for it.
  */
 @Component({
   selector: 'button[uiButton], a[uiButton], span[uiButton]',
@@ -148,6 +171,10 @@ export type UiButtonBorderShape = 'roundedRectangle' | 'capsule';
   // A busy button answers nothing: the stylesheet takes the pointer away and
   // the class refuses the click itself (the constructor says why).
   //
+  // A TRAILING ACCESSORY (`[uiTrailing]`: the › of «Всички ›», a ⌃⌄, a ↗)
+  // is projected after the words, whatever the order it was written in, so
+  // the button's own structure can key on the slot instead of on a glyph.
+  //
   // A COUNT (`uiBadgeCount`, SwiftUI `.badge(_:)` with a number): the DS's
   // corner count (`uiCorner`), the part `uiTab` draws too — never a
   // feature's hand-placed copy. Hidden from assistive tech like the dot: the count
@@ -157,6 +184,7 @@ export type UiButtonBorderShape = 'roundedRectangle' | 'capsule';
         <ui-label>{{ name }}</ui-label>
       }
     </ng-content>
+    <ng-content select="[uiTrailing]" />
     @if (uiBadgeCount(); as count) {
       <span uiBadge uiCorner aria-hidden="true">{{ count }}</span>
     }
