@@ -156,6 +156,11 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
     {
       code: '<ui-list-row><ui-avatar-group><ui-avatar uiControlSize="regular" uiName="Ана" /></ui-avatar-group></ui-list-row>',
     },
+    // A notice gives its action the accent (owner ruling R11): a neutral
+    // action differs from it on purpose, and stays.
+    {
+      code: '<ui-notice><button uiButton uiNoticeActions uiTint="neutral">Опитай пак</button></ui-notice>',
+    },
   ],
   invalid: [
     // A media slot gives what stands in it the media behind it.
@@ -564,8 +569,10 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
         },
       ],
     },
+    // A bar gives a segmented control the small rung (owner ruling R4,
+    // ≙ UISegmentedControl's compact height in a navigation bar).
     {
-      code: '<ui-toolbar><ui-segmented-control uiControlSize="regular" [uiSegments]="views" /></ui-toolbar>',
+      code: '<ui-toolbar><ui-segmented-control uiControlSize="small" [uiSegments]="views" /></ui-toolbar>',
       output:
         '<ui-toolbar><ui-segmented-control [uiSegments]="views" /></ui-toolbar>',
       errors: [
@@ -573,7 +580,7 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
           messageId: 'redundant',
           data: {
             input: 'uiControlSize',
-            value: 'regular',
+            value: 'small',
             element: 'ui-segmented-control',
             section: '5.6',
             contexts: 'topBar',
@@ -657,6 +664,25 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
           data: {
             input: 'uiControlSize',
             value: 'regular',
+            contexts: 'content',
+            element: 'button',
+            section: '5.1',
+          },
+        },
+      ],
+    },
+    // A notice's action is the accent's bordered button (owner ruling R11):
+    // the accent written out restates it.
+    {
+      code: '<ui-notice><button uiButton uiNoticeActions uiTint="accent">Опитай пак</button></ui-notice>',
+      output:
+        '<ui-notice><button uiButton uiNoticeActions>Опитай пак</button></ui-notice>',
+      errors: [
+        {
+          messageId: 'redundant',
+          data: {
+            input: 'uiTint',
+            value: 'accent',
             contexts: 'content',
             element: 'button',
             section: '5.1',

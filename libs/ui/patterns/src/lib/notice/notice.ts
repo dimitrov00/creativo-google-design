@@ -82,7 +82,9 @@ let nextTitleId = 0;
  * writes that style once inside itself, as a custom SwiftUI view does:
  * SwiftUI has no notice, so it is no context and stands wherever it is
  * put. The accent law holds on every tone's wash: the wash is the colour,
- * the label is ink (notice.spec.ts measures it). A caller writes a style
+ * the label is ink (`libs/ui/tokens/src/lib/accent-rule.spec.ts`, «3 · the
+ * notice's action», measures it on every ground the notice paints). A
+ * caller writes a style
  * on the button only to differ on purpose.
  *
  * Its neutral fill is a knob, never a place's (`--ui-notice-fill`): SwiftUI

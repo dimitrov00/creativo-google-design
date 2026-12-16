@@ -14,9 +14,9 @@ import { ScFigure, ScFigures } from '@showcase/shared/figure';
  * One piece of markup, `<button uiButton>`, in the containers a button
  * stands in most: each draws the look its context gives it. The notice is
  * no context (SwiftUI has none): it writes its own style once inside
- * itself, the gray chip at the regular size, as a custom SwiftUI view
- * writes `.buttonStyle(.bordered)` and `.tint(.neutral)`. Nothing here
- * names a style or a size.
+ * itself, the accent's bordered button at the regular size (owner ruling
+ * R11), as a custom SwiftUI view writes `.buttonStyle(.bordered)` and
+ * `.tint(.accentColor)`. Nothing here names a style or a size.
  */
 @Component({
   selector: 'sc-ex-button-in-context',
