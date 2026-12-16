@@ -784,3 +784,54 @@ describe('button.css and icon.css · the glyph tier', () => {
     );
   });
 });
+
+/*
+ * NO SHARED CHROME (≙ `.sharedBackgroundVisibility(.hidden)`, 2026-12-16):
+ * an item whose content is its own surface drops the button's chrome in
+ * every state; the box, the press and the focus ring stay.
+ */
+@Component({
+  imports: [UiButton],
+  template: `<button uiButton [uiSharedBackgroundVisibility]="visibility()">
+    Профил
+  </button>`,
+})
+class SharedBackgroundHostComponent {
+  readonly visibility = signal<'automatic' | 'hidden'>('automatic');
+}
+
+describe('UiButton · its shared background', () => {
+  it('stamps nothing for automatic, and hidden while the chrome is hidden', async () => {
+    await TestBed.configureTestingModule({
+      imports: [SharedBackgroundHostComponent],
+    }).compileComponents();
+    const host = TestBed.createComponent(SharedBackgroundHostComponent);
+    host.detectChanges();
+    const button: HTMLElement = host.nativeElement.querySelector('button');
+    expect(button.hasAttribute('data-shared-background')).toBe(false);
+
+    host.componentInstance.visibility.set('hidden');
+    host.detectChanges();
+    expect(button.getAttribute('data-shared-background')).toBe('hidden');
+    // The look is untouched: the chrome is dropped by the sheet, not the style.
+    expect(button.getAttribute('data-button-style')).not.toBeNull();
+  });
+
+  it('drops fill, edge and frost in every state from the overrides layer, and keeps the press and the ring', () => {
+    const css = readFileSync(resolve(__dirname, 'button.css'), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ');
+    const layer = css.indexOf('@layer sys-overrides {');
+    expect(layer).toBeGreaterThan(-1);
+    const inside = css.slice(layer);
+    const head = ".ui-button[data-shared-background='hidden'] {";
+    const at = inside.indexOf(head);
+    expect(at).toBeGreaterThan(-1);
+    const body = inside.slice(at + head.length, inside.indexOf('}', at)).trim();
+    expect(body).toBe(
+      'background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;',
+    );
+    // Nothing that is the button's own: no transform, outline or size.
+    expect(body).not.toMatch(/transform|outline|size|padding/);
+  });
+});

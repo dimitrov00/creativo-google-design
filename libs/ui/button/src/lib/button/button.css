@@ -692,3 +692,20 @@
     }
   }
 }
+
+/* NO SHARED CHROME (`uiSharedBackgroundVisibility="hidden"`, ≙
+   `.sharedBackgroundVisibility(.hidden)`): an item whose content is its own
+   surface (a face that IS the button) draws none of the button's chrome, in
+   every state — rest, hover, press, selected, on media. An invariant over
+   every state rule above, so it stands in `sys-overrides`, the layer for
+   what must survive the component rules (docs/styling-conventions.md
+   «Layers»), rather than outranking each by specificity. The box, the
+   target, the press scale and the focus ring are untouched. */
+@layer sys-overrides {
+  .ui-button[data-shared-background='hidden'] {
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
