@@ -172,6 +172,7 @@ import {
   UiCameraCapture,
   UiCodeScanner,
   UiCouponCard,
+  UiDisclosureGroup,
   UiListGroup,
   UiListRow,
   UiMenuTrigger,
@@ -258,6 +259,7 @@ const TRACK_DAY_END: TrackMinute = TrackMinute.ofProven(DAY_MINUTES);
     UiSegmentedControl,
     UiInteractiveDirective,
     UiMaterialDirective,
+    UiDisclosureGroup,
     UiListGroup,
     UiListRow,
     UiMenuTrigger,
@@ -1804,15 +1806,11 @@ export class StaffVisitEditor {
   protected readonly DiscountCodeState = DiscountCodeState;
   protected readonly discountLines = this.billing.discountLines;
   protected readonly linesOpen = this.billing.linesOpen;
-  protected toggleLines(): void {
-    this.billing.toggleLines();
-  }
   protected readonly voucherLines = this.billing.voucherLines;
   protected readonly grantChoices = this.billing.grantChoices;
   protected readonly discountWhisper = this.billing.discountWhisper;
   protected readonly discountRowValue = this.billing.discountRowValue;
   protected readonly linesRowValue = this.billing.linesRowValue;
-  protected readonly linesRowName = this.billing.linesRowName;
   protected readonly discountRowName = this.billing.discountRowName;
   protected readonly dockBillWords = this.billing.dockBillWords;
   protected removeDiscount(key: string): void {

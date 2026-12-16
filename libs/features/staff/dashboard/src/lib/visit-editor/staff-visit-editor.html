@@ -557,70 +557,51 @@
            applied lines live. Always here — «Няма», asleep, on a clean
            bill — so a new line changes its text and moves nothing. -->
       <li>
-        <div
-          class="staff-visit__extend"
-          [attr.data-open]="linesOpen() ? '' : null"
+        <!-- ≙ `DisclosureGroup(isExpanded:)`: the group paints the segment,
+             unfolds the tickets inside it and turns its ⌄; asleep
+             (`uiDisabled`, ≙ `.disabled(true)`) on a clean bill. THE
+             VALUE, ONCE (owner, 2026-09-17: "when expanded you see it a
+             couple of times — the row, the selected tile, the bottom
+             toolbar — feels too much"): while open the tickets ARE the
+             value, so the row's own reading steps aside, faded by this
+             sheet's own class (R24), and comes back as it folds. -->
+        <ui-disclosure-group
+          [uiLabel]="t('staff.visit.appliedRow')"
+          [(uiExpanded)]="linesOpen"
+          [uiDisabled]="!linesRowValue().applied"
+          uiTestId="staff-visit-discount-lines-row"
         >
-          <button
-            uiListRow
-            class="staff-visit__extend-row"
-            uiSize="large"
-            uiTrailingWraps
-            type="button"
-            [uiInteractive]="true"
-            [disabled]="!linesRowValue().applied"
-            [attr.aria-label]="linesRowName()"
-            [attr.aria-expanded]="linesOpen()"
-            aria-controls="staff-visit-discount-lines"
-            data-testid="staff-visit-discount-lines-row"
-            (click)="toggleLines()"
+          <span
+            uiTrailing
+            class="staff-visit__figures staff-visit__fold-value"
+            [class.staff-visit__fold-value--gone]="linesOpen()"
+            [uiForegroundStyle]="linesRowValue().applied ? 'primary' : 'secondary'"
+            [uiWeight]="linesRowValue().applied ? 'semibold' : undefined"
+            data-testid="staff-visit-discount-lines-value"
+            >{{ linesRowValue().label }}</span
           >
-            {{ t('staff.visit.appliedRow') }}
-            <span uiTrailing class="staff-visit__row-value">
-              <span
-                class="staff-visit__figures"
-                [uiForegroundStyle]="linesRowValue().applied ? 'primary' : 'secondary'"
-                [uiWeight]="linesRowValue().applied ? 'semibold' : undefined"
-                data-testid="staff-visit-discount-lines-value"
-                >{{ linesRowValue().label }}</span
-              >
-              <ui-icon
-                uiName="field.expand"
-                class="staff-visit__disclosure"
-                aria-hidden="true"
-              />
-            </span>
-          </button>
-          <div class="staff-visit__fold">
-            <div
-              class="staff-visit__fold-section"
-              id="staff-visit-discount-lines"
-              data-testid="staff-visit-discount-lines"
-              [attr.inert]="linesOpen() ? null : ''"
-              [attr.aria-hidden]="linesOpen() ? null : 'true'"
+          <!-- THE TICKETS: the same card the frame and the field use, the
+               applied dress — never a list of rows (owner). -->
+          <div
+            class="staff-visit__tickets"
+            data-testid="staff-visit-discount-lines"
+          >
+            <ui-stack
+              uiSpacing="compact"
+              data-testid="staff-visit-discount-applied"
             >
-              <div class="staff-visit__fold-body">
-                <!-- THE TICKETS: the same card the frame and the field use,
-                     the applied dress — never a list of rows (owner). -->
-                <ui-stack
-                  uiSpacing="compact"
-                  data-testid="staff-visit-discount-applied"
-                >
-                  @for (line of discountLines(); track line.key) {
-                  <ng-container
-                    *ngTemplateOutlet="lineTicket; context: { $implicit: line }"
-                  />
-                  } @for (line of voucherLines(); track line.voucher.voucherId)
-                  {
-                  <ng-container
-                    *ngTemplateOutlet="voucherTicket; context: { $implicit: line }"
-                  />
-                  }
-                </ui-stack>
-              </div>
-            </div>
+              @for (line of discountLines(); track line.key) {
+              <ng-container
+                *ngTemplateOutlet="lineTicket; context: { $implicit: line }"
+              />
+              } @for (line of voucherLines(); track line.voucher.voucherId) {
+              <ng-container
+                *ngTemplateOutlet="voucherTicket; context: { $implicit: line }"
+              />
+              }
+            </ui-stack>
           </div>
-        </div>
+        </ui-disclosure-group>
       </li>
     </ul>
     <ul
@@ -2434,7 +2415,8 @@
             </ui-stack>
             <span uiTrailing class="staff-visit__row-value">
               <span
-                class="staff-visit__figures"
+                class="staff-visit__figures staff-visit__fold-value"
+                [class.staff-visit__fold-value--gone]="tipOpen()"
                 [uiForegroundStyle]="tipCents() === null ? 'secondary' : 'success'"
                 data-testid="staff-visit-tip-value"
                 >{{ tipReadout() }}</span

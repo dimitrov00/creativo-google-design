@@ -188,18 +188,16 @@
    its picker is a modal elsewhere). It comes back as the section folds —
    the disclosure's label says what is hidden. The dock's line stays: it is
    the bill's line item, the payment sheet's own grammar, not a readout.
-   Only the SEGMENT'S OWN row steps aside: the receipt's rows inside the
-   discount page's fold keep their figures — they are what unfolds. */
-.staff-visit__row-value > .staff-visit__figures {
+   The value is this sheet's own span, gone by this sheet's own class while
+   its fold is open (R24) — the tip's hand fold and the applied lines'
+   `ui-disclosure-group` alike. */
+.staff-visit__fold-value {
   transition:
     opacity var(--sys-motion-duration-regular) var(--sys-motion-ease-standard),
     translate var(--sys-motion-duration-regular) var(--sys-motion-ease-standard);
 }
 
-.staff-visit__extend[data-open]
-  > .staff-visit__extend-row
-  .staff-visit__row-value
-  > .staff-visit__figures {
+.staff-visit__fold-value--gone {
   opacity: 0;
   translate: 0 var(--sys-space-tight);
 }
@@ -235,8 +233,11 @@
    expect the coupon card, not just list rows"): a ticket's own fill is the
    segment's, so inside the fold it would read as a hole — the card's
    surface hook is set a fill step above the segment, the control fill's
-   own strength composed over it, and the badge's ring follows. */
-.staff-visit__fold-body {
+   own strength composed over it, and the badge's ring follows. The tip's
+   hand fold sets it on its body; the applied lines' disclosure group on
+   the tickets' own box. */
+.staff-visit__fold-body,
+.staff-visit__tickets {
   --ui-coupon-card-surface: color-mix(
     in srgb,
     var(--sys-color-foreground) var(--sys-alpha-fill),
@@ -245,12 +246,6 @@
   /* Off white, the figure is ink (the accent law); the glyph stays orange. */
   --ui-coupon-card-value-ink: var(--sys-color-foreground);
 }
-
-/* A ROW ASLEEP (2026-09-17): «Приложени · Няма» on a clean bill has
-   nothing to unfold — the row stays, so the first line changes its text
-   and moves nothing, and it takes no press. It is a disabled row, drawn as
-   the list draws one (≙ `.disabled(true)`): every word and its chevron in
-   the tertiary ink, the disabled cursor over it. */
 
 /* A ROW'S SECOND LINE THAT MAY RUN LONG — the shop's name — wraps to
    two lines and then ends in an ellipsis instead of the row's
@@ -338,7 +333,7 @@
   .staff-visit__disclosure,
   .staff-visit__fold,
   .staff-visit__fold-section,
-  .staff-visit__row-value > .staff-visit__figures {
+  .staff-visit__fold-value {
     transition: none;
   }
 }

@@ -6452,13 +6452,16 @@ describe('StaffVisitEditor', () => {
       // them doesn't seem right as an Apple HIG guide" — what is applied
       // is content, «Вид» and its door the form) — «Няма» on a clean bill
       // — and asleep: nothing to unfold. Its chevron is the tip row's, not
-      // a page's «›».
+      // a page's «›». The row and its fold are the DS disclosure group
+      // (≙ `DisclosureGroup(isExpanded:)`, A.14): the label row takes the
+      // test id, the folded content `<id>-content`.
       const group = find(host, 'staff-visit-discount-lines-group');
       const row = find(
         host,
         'staff-visit-discount-lines-row',
       ) as HTMLButtonElement;
       expect(row.tagName).toBe('BUTTON');
+      expect(row.closest('ui-disclosure-group')).not.toBeNull();
       expect(group?.classList.contains('ui-list-group')).toBe(true);
       expect(group?.children.length).toBe(1);
       expect(group?.children[0]?.contains(row)).toBe(true);
@@ -6476,7 +6479,10 @@ describe('StaffVisitEditor', () => {
       expect(text(host, 'staff-visit-discount-lines-value')).toBe('Няма');
       expect(row.disabled).toBe(true);
       expect(row.getAttribute('aria-expanded')).toBe('false');
-      expect(row.getAttribute('aria-label')).toBe('Приложени: Няма');
+      // Named by what it shows: the label, then the value it comes to.
+      expect(row.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+        'Приложени Няма',
+      );
       expect(
         row.querySelector('ui-icon[data-name="field.expand"]'),
       ).not.toBeNull();
@@ -6484,7 +6490,9 @@ describe('StaffVisitEditor', () => {
         row.querySelector('ui-icon[data-name="nav.disclosure"]'),
       ).toBeNull();
       expect(
-        find(host, 'staff-visit-discount-lines')?.hasAttribute('inert'),
+        find(host, 'staff-visit-discount-lines-row-content')?.hasAttribute(
+          'inert',
+        ),
       ).toBe(true);
       expect(applied(host)).toEqual([]);
       // Right under the page's head (the DS headline since 2026-09-24).
@@ -6525,7 +6533,9 @@ describe('StaffVisitEditor', () => {
       // On the sum's door the row is the one sign of both, still folded.
       pickKind(host, 'amount');
       expect(
-        find(host, 'staff-visit-discount-lines')?.hasAttribute('inert'),
+        find(host, 'staff-visit-discount-lines-row-content')?.hasAttribute(
+          'inert',
+        ),
       ).toBe(true);
       expect(text(host, 'staff-visit-discount-lines-value')).toBe(
         '2 отстъпки (7,30 €)',
@@ -6539,12 +6549,21 @@ describe('StaffVisitEditor', () => {
       click(host, 'staff-visit-discount-lines-row');
       expect(row.getAttribute('aria-expanded')).toBe('true');
       const section = find(host, 'staff-visit-discount-lines');
-      expect(section?.hasAttribute('inert')).toBe(false);
-      expect(section?.closest('.staff-visit__extend')).toBe(
-        row.closest('.staff-visit__extend'),
+      const content = find(host, 'staff-visit-discount-lines-row-content');
+      expect(content?.hasAttribute('inert')).toBe(false);
+      expect(content?.contains(section ?? null)).toBe(true);
+      expect(section?.closest('ui-disclosure-group')).toBe(
+        row.closest('ui-disclosure-group'),
       );
       expect(
-        row.closest('.staff-visit__extend')?.hasAttribute('data-open'),
+        row.closest('ui-disclosure-group')?.hasAttribute('data-expanded'),
+      ).toBe(true);
+      // The value steps aside while the tickets show (R24: this sheet's
+      // own class on its own span), and comes back as the group folds.
+      expect(
+        find(host, 'staff-visit-discount-lines-value')?.classList.contains(
+          'staff-visit__fold-value--gone',
+        ),
       ).toBe(true);
       expect(applied(host)).toEqual([
         'staff-visit-discount-code:BEARD5',
@@ -6579,7 +6598,9 @@ describe('StaffVisitEditor', () => {
       expect(row.disabled).toBe(true);
       expect(row.getAttribute('aria-expanded')).toBe('false');
       expect(
-        find(host, 'staff-visit-discount-lines')?.hasAttribute('inert'),
+        find(host, 'staff-visit-discount-lines-row-content')?.hasAttribute(
+          'inert',
+        ),
       ).toBe(true);
       pickKind(host, 'promo');
       expect(stateOf(host, 'staff-visit-discount-promo-BEARD5')).toBe('offer');
@@ -6594,7 +6615,9 @@ describe('StaffVisitEditor', () => {
       expect(rowValue(host)).toBe('BEARD5 (5,00 €)');
       openPage(host);
       expect(
-        find(host, 'staff-visit-discount-lines')?.hasAttribute('inert'),
+        find(host, 'staff-visit-discount-lines-row-content')?.hasAttribute(
+          'inert',
+        ),
       ).toBe(true);
       expect(text(host, 'staff-visit-discount-lines-value')).toBe(
         'BEARD5 (5,00 €)',

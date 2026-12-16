@@ -31,7 +31,6 @@ import {
   discountWhisper,
   dockBillVm,
   grantOfferVm,
-  linesRowName,
   moneyLabel,
   nameSaysRule,
   percentLabel,
@@ -316,7 +315,6 @@ describe('a row’s reading of the bill', () => {
     expect(discountRowName(none, 'Има купон: X', BG.words)).toBe(
       'Отстъпка: Няма, Има купон: X',
     );
-    expect(linesRowName(none, BG.words)).toBe('Приложени: Няма');
   });
 
   it('whispers the held coupon only while nothing is on the bill', () => {
