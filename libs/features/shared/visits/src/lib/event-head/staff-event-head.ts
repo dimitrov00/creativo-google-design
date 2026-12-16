@@ -8,6 +8,7 @@ import {
 import { BookingLifecycle } from '@core/components';
 import type { BookingStatus } from '@core/primitives';
 import { UiIcon } from '@creativo/ui/icons';
+import { UiForegroundStyleDirective } from '@creativo/ui/modifiers';
 import { UiMarkedText } from '@creativo/ui/patterns';
 import type { StaffEventLine, StaffEventRun } from './staff-event-line';
 
@@ -77,17 +78,11 @@ export function hollowStatus(
  * It lives with the shared visits list (client-card redesign §5.3.6): the
  * staff schedule's block and card, and a client's history rows on the
  * staff card and in «Моите часове», all draw a visit with this one head.
- *
- * ONE SLOT, `[uiTrailing]` (the DS row's own word for it): a figure at the
- * end of the TITLE's line — the glance's featured visit puts its money
- * there. The title wraps short of it, and every fact line and the quote
- * under the title keep the head's whole width, so a figure never holds a
- * column down the head's full height and the facts never lose their tail
- * to it (wave D r2). Nothing projected, nothing changes.
+
  */
 @Component({
   selector: 'lib-staff-event-head',
-  imports: [UiIcon, UiMarkedText],
+  imports: [UiIcon, UiMarkedText, UiForegroundStyleDirective],
   template: `
     <span class="staff-event-head__lines">
       <span class="staff-event-head__title">
@@ -101,14 +96,18 @@ export function hollowStatus(
           ><span class="staff-event-head__inline">{{ line.text }}</span>
         }
       </span>
-      <ng-content select="[uiTrailing]" />
       @for (drawn of drawnLines(); track $index) {
         <span
           class="staff-event-head__line"
           [attr.data-testid]="drawn.line.testId ?? null"
         >
           @if (drawn.line.icon; as icon) {
-            <ui-icon [uiName]="icon" aria-hidden="true" />
+            <ui-icon
+              class="staff-event-head__glyph"
+              uiForegroundStyle="tertiary"
+              [uiName]="icon"
+              aria-hidden="true"
+            />
           }
           <span
             class="staff-event-head__text"
@@ -133,7 +132,11 @@ export function hollowStatus(
           class="staff-event-head__quote"
           [attr.data-testid]="quoteTestId()"
         >
-          <ui-icon uiName="visit.note" aria-hidden="true" />
+          <ui-icon
+            uiName="visit.note"
+            uiForegroundStyle="tertiary"
+            aria-hidden="true"
+          />
           <span class="staff-event-head__quote-text">{{ quote }}</span>
         </span>
       }

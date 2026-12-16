@@ -54,15 +54,14 @@
 }
 
 /* THE EMBLEM — a mark: the solid accent behind a white glyph (§1 rule 4),
-   through the avatar's own ink hook, as the records' cards and the quick
-   actions' promoted disc paint. A picture is the avatar as it is. */
+   through the avatar's own fill and ink knobs, as the records' cards and
+   the quick actions' promoted disc paint: the glyph at the prominent rung
+   (24 on the 52 disc), not the avatar's proportional placeholder. A
+   picture is the avatar as it is. */
 .client-records__emblem:not([data-picture]) {
+  --ui-avatar-fill: var(--sys-color-accent);
   --ui-avatar-ink: var(--sys-color-on-accent);
-  background: var(--sys-color-accent);
-}
-
-.client-records__emblem .ui-icon {
-  font-size: var(--ui-icon-large);
+  --ui-avatar-glyph-size: var(--ui-icon-large);
 }
 
 /* RD/RE — the groups: one column on a phone, 2-up in the wide dialog. */
@@ -86,15 +85,13 @@
 }
 
 /* THE DISC — white on the group's grey segment (the elevated surface in
-   dark), the glyph in the accent through the avatar's ink hook; a barber's
-   face, or his initials, is the avatar as it is. */
+   dark), the glyph in the accent at a row's leading rung (20), through the
+   avatar's own fill, ink and glyph knobs; a barber's face, or his
+   initials, is the avatar as it is. */
 .client-records__disc[data-glyph] {
+  --ui-avatar-fill: var(--sys-color-surface-elevated);
   --ui-avatar-ink: var(--sys-color-accent);
-  background: var(--sys-color-surface-elevated);
-}
-
-.client-records__disc[data-glyph] .ui-icon {
-  font-size: var(--ui-icon-medium);
+  --ui-avatar-glyph-size: var(--ui-icon-medium);
 }
 
 /* The figure at the trailing edge, in the label's ink; a long value

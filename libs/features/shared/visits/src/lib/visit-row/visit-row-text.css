@@ -79,10 +79,33 @@
 /* The line that carries the fact is as tall as the tallest fact, the
    capsule «Този час» (22): so every row of a list sets its title at one
    height over its stamp, whichever fact ends it, and a fact that dropped
-   to its own line has a little air over it. The line's words centre in
-   it, as the head centres them on a glyph. */
+   to its own line has a little air over it. */
 .visit-row-words .staff-event-head__title + .staff-event-head__line {
   min-block-size: calc(var(--sys-space-unit) * 5.5);
+}
+
+/* Its ONE line of words centres in that floor, so the time and the
+   amount beside it share one centre (≙ an HStack's two Texts on one
+   line): the head seats its words at the top of the line (a glyph rides
+   the first of several lines), and the run centres the fact in the 22, so
+   the time sat 3–4 pt over the amount. Padding, not alignment: what the
+   floor leaves over the line's one line of words is split above and below
+   it, and the glyph keeps its own seat on the words. A line that keeps to
+   one line only (a waiting request's wraps, and keeps its height). */
+.visit-row-words
+  .staff-event-head[data-truncate-lines]
+  .staff-event-head__title
+  + .staff-event-head__line {
+  padding-block: max(
+    0px,
+    calc(
+      (
+          var(--sys-space-unit) * 5.5 - var(--staff-event-line-size) *
+            var(--staff-event-leading)
+        ) /
+        2
+    )
+  );
 }
 
 /* A STATUS-LED ROW (review r5): a cancelled visit's first line is its

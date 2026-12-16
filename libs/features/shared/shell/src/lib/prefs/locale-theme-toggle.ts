@@ -42,14 +42,11 @@ import { UiBackdropDirective } from '@creativo/ui/environment';
         "
         (click)="toggleLocale()"
       >
-        <!-- Locale glyph is a compact accessory beside the code label:
-             uiImageScale="small" (16px, fixed icon ladder) — the old local
-             15px override, snapped to the nearest rung. -->
-        <ui-icon
-          uiName="prefs.language"
-          uiImageScale="small"
-          class="cr-prefs__glyph"
-        />
+        <!-- Locale glyph: no local sizing and no ink of its own — the
+             button's tier gives it the same medium (20px) glyph as the
+             theme chip beside it, and a labelled bordered button inks it
+             the one orange, at full strength. -->
+        <ui-icon uiName="prefs.language" />
         {{ t('landing.prefs.localeCode') }}
       </button>
       <button

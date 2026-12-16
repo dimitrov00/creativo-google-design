@@ -189,6 +189,46 @@ describe('VisitList · the staff history (plain, by year)', () => {
     ).toContain('1 посещение');
   });
 
+  it('clips each pinned head’s section at its own top edge, and asks the sheet for the hard top edge', async () => {
+    const { host, byId } = await mount((h) => h.sections.set(staffSections));
+    // ≙ a `Section` whose header pins: it sticks within its section, so the
+    // head's cover hides only what of its own section went up under it.
+    for (const section of host.querySelectorAll('.visit-list__section')) {
+      expect(section.classList).toContain('visit-list__section--pinned');
+    }
+    const css = readFileSync(resolve(__dirname, 'visit-list.css'), 'utf8');
+    expect(cssRule(css, '.visit-list__section--pinned').get('clip-path')).toBe(
+      'inset(0 -100vmax -100vmax)',
+    );
+    // ≙ `.scrollEdgeEffectStyle(.hard, for: .top)`, written by the list
+    // whose heads pin, read by the sheet it scrolls in.
+    expect(
+      byId('history-list')
+        ?.closest('lib-visit-list')
+        ?.getAttribute('data-sheet-fade'),
+    ).toBe('tight');
+  });
+
+  it('asks for no hard edge while no head is pinned: the placeholders, the failure, the empty', async () => {
+    for (const setup of [
+      (h: Host) => {
+        h.sections.set(staffSections);
+        h.state.set(LoadState.Loading);
+      },
+      (h: Host) => {
+        h.sections.set(staffSections);
+        h.state.set(LoadState.Failed);
+      },
+      (h: Host) => h.sections.set([]),
+    ]) {
+      const { host } = await mount(setup);
+      expect(
+        host.querySelector('lib-visit-list')?.hasAttribute('data-sheet-fade'),
+      ).toBe(false);
+      TestBed.resetTestingModule();
+    }
+  });
+
   it('sets the rows on the page: a real list of read rows, no segment fill', async () => {
     const { byId } = await mount((h) => h.sections.set(staffSections));
 
@@ -219,6 +259,27 @@ describe('VisitList · the staff history (plain, by year)', () => {
         ) ?? []),
       ].map((row) => row.getAttribute('data-testid')),
     ).toEqual(['history-row-appt-today', 'history-row-appt-oct']);
+  });
+
+  it('holds the face’s column on every visit while some row draws a face, and on none when no row does', async () => {
+    const { host } = await mount((h) => h.sections.set(staffSections));
+    const visits = staffSections.flatMap((section) => section.rows);
+    expect(visits.some((row) => row.trailing !== null)).toBe(true);
+    expect(host.querySelectorAll('.visit-row__face').length).toBe(
+      visits.length,
+    );
+    TestBed.resetTestingModule();
+    // A barber's own analytics: no row names a barber, so no column is
+    // held and every fact ends at the row's trailing inset.
+    const faceless = staffSections.map((section) => ({
+      ...section,
+      rows: section.rows.map((row) => ({ ...row, trailing: null })),
+    }));
+    const bare = await mount((h) => h.sections.set(faceless));
+    expect(bare.host.querySelectorAll('lib-visit-row').length).toBeGreaterThan(
+      0,
+    );
+    expect(bare.host.querySelector('.visit-row__face')).toBeNull();
   });
 
   it('opens nothing from a staff row', async () => {
@@ -290,10 +351,15 @@ describe('VisitList · the staff history (plain, by year)', () => {
 
   it('hugs the empty’s action to its label on the copy’s leading edge, never a full-width bar', async () => {
     const { byId } = await mount((h) => h.sections.set([]));
-    expect(byId('history-empty')?.classList).toContain('visit-list__empty');
+    // The empty state hugs its own `uiActions` (≙ ContentUnavailableView's
+    // actions): the action stands as its direct child, and the list says
+    // nothing about it.
+    const empty = byId('history-empty');
+    const clear = empty?.querySelector('[data-testid="history-filter-clear"]');
+    expect(clear?.parentElement).toBe(empty);
+    expect(clear?.hasAttribute('uiactions')).toBe(true);
     const css = readFileSync(resolve(__dirname, 'visit-list.css'), 'utf8');
-    const rule = /\.visit-list__empty\s*\{([^}]*)\}/.exec(css);
-    expect(rule?.[1]).toMatch(/align-items:\s*flex-start;/);
+    expect(css).not.toMatch(/align-items:\s*flex-start/);
   });
 });
 
@@ -468,6 +534,13 @@ describe('VisitList · «Моите часове» (inset grouped, by month)', (
     });
     const group = byId('appointments-skeleton')?.querySelector('ui-list-group');
     expect(group?.querySelectorAll(':scope > ui-list-row').length).toBe(5);
+    // They stand IN the group, as its rows do: the segment's fill under
+    // them, never the page's.
+    const rows = [...(group?.querySelectorAll(':scope > ui-list-row') ?? [])];
+    for (const row of rows) {
+      expect(row.getAttribute('data-ui-context')).toBe('list');
+      expect(row.getAttribute('data-row-background')).not.toBe('none');
+    }
   });
 });
 

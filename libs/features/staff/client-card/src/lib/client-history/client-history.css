@@ -63,10 +63,3 @@
     calc(var(--control-size-large) + var(--sys-space-comfortable))
   );
 }
-
-/* HE — the empty filter's one way out hugs its words (buttons hug, like
-   every uiButton): the empty state's column would otherwise stretch it
-   across the sheet. */
-.client-history__clear {
-  align-self: flex-start;
-}

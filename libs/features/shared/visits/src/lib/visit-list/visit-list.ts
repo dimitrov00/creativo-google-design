@@ -1,4 +1,3 @@
-import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -75,7 +74,6 @@ export interface VisitListPaging {
 @Component({
   selector: 'lib-visit-list',
   imports: [
-    NgTemplateOutlet,
     TranslocoDirective,
     UiButton,
     UiEmptyState,
@@ -97,6 +95,11 @@ export interface VisitListPaging {
   host: {
     '[attr.data-list-style]': 'listStyle()',
     '[attr.data-perspective]': 'perspectiveWord()',
+    // A plain list pins its section heads, so it asks the sheet it scrolls
+    // in for the hard top edge (≙ `.scrollEdgeEffectStyle(.hard, for:
+    // .top)`, written by the view whose headers pin): the head pinned
+    // under the bar stays crisp. On a page it asks nothing of anyone.
+    '[attr.data-sheet-fade]': "pinsHeads() ? 'tight' : null",
   },
 })
 export class VisitList {
@@ -159,6 +162,33 @@ export class VisitList {
 
   protected readonly plain = computed(
     () => this.listStyle() === VisitListStyle.Plain,
+  );
+
+  /**
+   * Whether any row of the list draws a barber's face: only then does a
+   * staff visit hold the face's column (`reserveFace`), so the facts of a
+   * list end on one line. A list with no face anywhere (a barber's own
+   * analytics) reserves nothing, and its facts end at the trailing inset.
+   */
+  protected readonly drawsFaces = computed(() =>
+    this.sections().some((section) =>
+      section.rows.some(
+        (row) => row.trailing !== null && !row.trailing.several,
+      ),
+    ),
+  );
+
+  /**
+   * Whether a section head is pinned now: a plain list's heads pin
+   * (`uiPinned`), and they stand only while the rows do — never over the
+   * placeholders, the failure or the host's empty words.
+   */
+  protected readonly pinsHeads = computed(
+    () =>
+      this.plain() &&
+      this.state() !== LoadState.Loading &&
+      this.state() !== LoadState.Failed &&
+      this.sections().length > 0,
   );
 
   /**

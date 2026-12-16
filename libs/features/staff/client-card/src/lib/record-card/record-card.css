@@ -41,18 +41,15 @@
 }
 
 /* THE EMBLEM — a mark: the solid accent behind a white glyph (§1 rule 4),
-   through the avatar's own ink hook, as the quick actions' promoted disc
-   paints. A picture (a favourite service's cover) is the avatar as it is. */
+   through the avatar's own fill and ink knobs, as the quick actions'
+   promoted disc paints. The glyph at the prominent rung (24 on the 52
+   disc), not the avatar's proportional placeholder: the record's glyph is
+   a control glyph, sized as every other mark of the stack. A picture (a
+   favourite service's cover) is the avatar as it is. */
 .record-card__emblem:not([data-picture]) {
+  --ui-avatar-fill: var(--sys-color-accent);
   --ui-avatar-ink: var(--sys-color-on-accent);
-  background: var(--sys-color-accent);
-}
-
-/* The glyph at the prominent rung (24 on the 52 disc), not the avatar's
-   proportional placeholder: the record's glyph is a control glyph, sized
-   as every other mark of the stack. */
-.record-card__emblem .ui-icon {
-  font-size: var(--ui-icon-large);
+  --ui-avatar-glyph-size: var(--ui-icon-large);
 }
 
 /* The label and the figure wrap inside the card instead of widening it:

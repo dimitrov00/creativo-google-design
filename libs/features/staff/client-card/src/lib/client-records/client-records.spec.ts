@@ -188,13 +188,16 @@ describe('ClientRecordsPage — Георги', () => {
     expect(text(day)).toBe('септември 2026 г.');
     expect(day?.getAttribute('data-font')).toBe('subheadline');
     expect(day?.getAttribute('data-foreground-style')).toBe('secondary');
-    // The mark: the accent behind a white glyph, through the avatar's own ink hook.
+    // The mark: the accent behind a white glyph at the prominent rung (24
+    // on the 52 disc), through the avatar's own knobs.
     const mark = cssRule(
       'client-records/client-records.css',
       '.client-records__emblem:not([data-picture])',
     );
-    expect(mark.get('background')).toBe('var(--sys-color-accent)');
+    expect(mark.get('--ui-avatar-fill')).toBe('var(--sys-color-accent)');
     expect(mark.get('--ui-avatar-ink')).toBe('var(--sys-color-on-accent)');
+    expect(mark.get('--ui-avatar-glyph-size')).toBe('var(--ui-icon-large)');
+    expect(mark.has('background')).toBe(false);
   });
 
   it('groups the rows by theme under increased headings, the featured record not repeated, a group without a row absent', async () => {
@@ -282,13 +285,17 @@ describe('ClientRecordsPage — Георги', () => {
     expect(figure?.hasAttribute('uitrailing')).toBe(true);
     expect(figure?.getAttribute('data-font')).toBe('headline');
     expect(figure?.getAttribute('aria-hidden')).toBe('true');
-    // The disc is white (the elevated surface in dark) with the glyph in the accent.
+    // The disc is white (the elevated surface in dark) with the glyph in the
+    // accent at a row's leading rung (20), through the avatar's own knobs.
     const white = cssRule(
       'client-records/client-records.css',
       '.client-records__disc[data-glyph]',
     );
-    expect(white.get('background')).toBe('var(--sys-color-surface-elevated)');
+    expect(white.get('--ui-avatar-fill')).toBe(
+      'var(--sys-color-surface-elevated)',
+    );
     expect(white.get('--ui-avatar-ink')).toBe('var(--sys-color-accent)');
+    expect(white.get('--ui-avatar-glyph-size')).toBe('var(--ui-icon-medium)');
     expect(
       cssRule(
         'client-records/client-records.css',

@@ -41,7 +41,9 @@ import { VisitRowWords } from './visit-row-text';
  * the capsule «Този час». Its title wraps, so what was done is never cut;
  * and the face's column is RESERVED on every visit's row, face or not (a
  * visit cut by several draws none), so the facts of a list end on one
- * vertical line and the amounts read as a column.
+ * vertical line and the amounts read as a column — in a list where some
+ * row draws a face (`reserveFace`: a list with none, a barber's own
+ * analytics, ends its facts at the row's trailing inset).
  *
  * The ELEMENT is the host's to say (`interactive`), the perspective's
  * when it says nothing:
@@ -60,8 +62,10 @@ import { VisitRowWords } from './visit-row-text';
  * Every row's stamp is the list's `regular` rung.
  *
  * The HOST is the list item (`role="listitem"`), so a consumer sets
- * `lib-visit-row`s straight into a `ul` — `ul[uiListGroup]` treats the
- * host as the one transparent wrapper its segments allow.
+ * `lib-visit-row`s straight into a `ul` — in a `ul[uiListGroup]` the host
+ * is one cell of the run (≙ a List cell, whatever view the ForEach
+ * yields): a block the row inside fills, the run's corners reaching the
+ * row through it.
  *
  * A row NEVER carries a `›`: the client's opens a sheet, the staff's opens
  * nothing, and the sentence says every fact the eye reads — the date, the
@@ -98,6 +102,14 @@ export class VisitRow {
    * owner question Q6 sets it for the staff history).
    */
   readonly interactive = input<boolean | null>(null);
+  /**
+   * Whether a staff visit holds the face's column when it draws no face:
+   * held (the default), the facts of a list end on one vertical line. A
+   * list in which no row draws a face says `false`, and its facts end at
+   * the row's trailing inset (≙ a List reserves no accessory space when
+   * none of its rows has one). A row with a face draws it either way.
+   */
+  readonly reserveFace = input(true);
   /** The row was tapped: the host opens that visit. */
   readonly open = output<void>();
 
@@ -151,11 +163,15 @@ export class VisitRow {
 
   /**
    * The face's column is reserved on every VISIT of a staff list, face or
-   * not, so the facts end on one line down the list. A waiting request
-   * states no fact and keeps its whole width for its words.
+   * not, so the facts end on one line down the list — unless the host says
+   * no row of its list draws one (`reserveFace`). A waiting request states
+   * no fact and keeps its whole width for its words.
    */
   protected readonly reservesFace = computed(
-    () => this.staff() && this.vm().visitRowEntry === VisitRowEntry.Visit,
+    () =>
+      this.staff() &&
+      this.vm().visitRowEntry === VisitRowEntry.Visit &&
+      (this.reserveFace() || this.face() !== null),
   );
 
   /**

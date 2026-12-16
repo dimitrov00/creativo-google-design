@@ -61,8 +61,8 @@ describe('lib-rhythm-card — the run, the track, the rule', () => {
     expect(unit.getAttribute('data-font')).toBe('callout');
     expect(unit.getAttribute('data-foreground-style')).toBe('secondary');
     expect(byId('rewards-rhythm-phase')).toBeNull();
-    // The figure is said ONCE outside the track: the track's own metric is
-    // in the DOM (its sentence is on it) and the card's sheet hides it.
+    // The figure is said ONCE outside the track: the track prints no count
+    // of its own (its sentence is on it).
     const outsideTrack = [...host.querySelectorAll('ui-card > * > *')]
       .filter((part) => part.tagName !== 'UI-STREAK-TRACK')
       .map((part) => text(part))
@@ -70,7 +70,7 @@ describe('lib-rhythm-card — the run, the track, the rule', () => {
     expect(outsideTrack.match(/\b9\b/g)).toHaveLength(1);
   });
 
-  it('draws the track with the marks the presenter gave it, named by its one sentence, its own metric hidden by the stylesheet', () => {
+  it('draws the track with the marks the presenter gave it, named by its one sentence, with no count of its own', () => {
     const { byId, text } = mount();
     const track = must(byId('rewards-rhythm-track'));
     expect(track.tagName).toBe('UI-STREAK-TRACK');
@@ -81,15 +81,10 @@ describe('lib-rhythm-card — the run, the track, the rule', () => {
         .querySelector('.ui-streak-track__figure')
         ?.getAttribute('aria-label'),
     ).toBe(WALLET_RHYTHM.healthy.trackName);
-    // The count still reaches the track (its metric is in the DOM) …
-    expect(track.querySelector('.ui-metric')).not.toBeNull();
-    // … and the card's sheet is what keeps it from printing twice.
-    expect(
-      cssRule(
-        'rhythm-card/rhythm-card.css',
-        '.rhythm-card__track > .ui-streak-track__figure > .ui-metric',
-      ),
-    ).toEqual(new Map([['display', 'none']]));
+    // The card prints the count above; the track asks for none of its own
+    // (`uiCountHidden`), so it never prints twice.
+    expect(track.hasAttribute('data-count-hidden')).toBe(true);
+    expect(track.querySelector('.ui-metric')).toBeNull();
     expect(text(byId('rewards-rhythm-state'))).toBe(
       'Следващото посещение до 10.11 пази ритъма.',
     );

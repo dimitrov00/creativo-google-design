@@ -101,55 +101,12 @@
       ".cr-gallery__card--motion:active .ui-async-image__image",
       ".cr-gallery__lightbox .ui-sheet__surface"
     ],
-    "libs/features/shared/catalog/src/lib/gallery/showcase-gallery.css": [
-      "ui-async-image"
-    ],
-    "libs/features/shared/catalog/src/lib/service-card/service-card.css": [
-      ".cr-service-card[data-caption='below'][data-selected] .ui-media-card",
-      ".cr-service-card[data-blocked] [uicaption]"
-    ],
-    "libs/features/shared/catalog/src/lib/service-sheet/service-detail-sheet.css": [
-      "ui-modal-sheet[data-state='open'] .ui-detail-sheet__intro > *",
-      "ui-modal-sheet[data-state='open'] .service-sheet__variants",
-      "ui-modal-sheet[data-state='open'] .service-performers header",
-      "ui-modal-sheet[data-state='open'] .ui-detail-sheet__intro > :nth-child(2)",
-      ".ui-detail-sheet__summary"
-    ],
-    "libs/features/shared/shell/src/lib/header/site-header.css": [
-      ".cr-header [data-testid='nav-menu-trigger'][data-button-style='bordered'] .cr-header__monogram"
-    ],
-    "libs/features/shared/visits/src/lib/event-head/staff-event-head.css": [
-      ".staff-event-head__line ui-icon",
-      ".staff-event-head__quote ui-icon",
-      ".staff-event-head__lines:has(> [uitrailing])",
-      ".staff-event-head__lines:has(> [uitrailing]) > *",
-      ".staff-event-head__lines:has(> [uitrailing]) > .staff-event-head__title",
-      ".staff-event-head__lines > [uitrailing]"
-    ],
     "libs/features/staff/analytics/src/lib/staff-analytics-page/analytics-card.page.css": [
       ".analytics-card__chart:has(> .ui-bar-chart, > .ui-line-chart)",
       ".analytics-card__picks .ui-chart-swatch",
       ".analytics-card__picks .ui-chip[data-selected]",
       ".analytics-card__picks .ui-chip:not([data-selected])",
       ".analytics-card__picks .ui-chip:not([data-selected]) .ui-chart-swatch"
-    ],
-    "libs/features/staff/client-card/src/lib/birthday-card/birthday-card.css": [
-      ".ui-coupon-card"
-    ],
-    "libs/features/staff/client-card/src/lib/client-card/client-card.css": [
-      ".client-card__privacy > ui-alert"
-    ],
-    "libs/features/staff/client-card/src/lib/client-records/client-records.css": [
-      ".client-records__emblem .ui-icon",
-      ".client-records__disc[data-glyph] .ui-icon"
-    ],
-    "libs/features/staff/client-card/src/lib/record-card/record-card.css": [
-      ".record-card__emblem .ui-icon"
-    ],
-    "libs/features/staff/client-card/src/lib/rhythm-card/rhythm-card.css": [
-      ".rhythm-card__track > .ui-streak-track__figure > .ui-metric",
-      ".rhythm-card__rule .ui-icon",
-      ".rhythm-card__rule[aria-expanded='true'] .ui-icon"
     ],
     "libs/features/staff/dashboard/src/lib/shared/staff-cluster.css": [
       ".staff-cluster > ui-menu"

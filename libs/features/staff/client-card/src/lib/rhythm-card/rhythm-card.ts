@@ -44,18 +44,16 @@ const NARROW_COLUMN_PX = 320;
  * tap unfolds into the whole rule, sentence by sentence, with a scheduled
  * change under it when one is coming.
  *
- * The track's own figure is NOT drawn: `ui-streak-track` prints its count
- * as a `regular` metric over the periods, and this card prints the same
- * count at the card's rung (`title2`) with the phase capsule beside it,
- * which the track has no seat for. The track still receives the count
- * and the words (its one spoken sentence, `trackName`, is on it), so a
- * reader hears the run once, from the track. Recorded for the DS: a
- * `uiCountHidden` on the track would make the one rule below it needless.
+ * The track's own figure is NOT drawn (`uiCountHidden`, ≙ a `Gauge`
+ * without its `currentValueLabel`): this card prints the count at the
+ * card's rung (`title2`) with the phase capsule beside it, which the track
+ * has no seat for. The track still receives the count and the words (its
+ * one spoken sentence, `trackName`, is on it), so a reader hears the run
+ * once, from the track.
  *
- * UNSCOPED, like `lib-staff-event-head` and every DS pattern: its
- * `rhythm-card__*` classes are its styling contract, and the one rule
- * that quiets the track's own metric must reach inside the track, which
- * an emulated sheet cannot.
+ * UNSCOPED, like `lib-staff-event-head`: its `rhythm-card__*` classes are
+ * its styling contract, and every selector of its sheet starts at one of
+ * them.
  *
  * A paused client's card draws frozen (`data-frozen`): the track greys,
  * the values stay. The marks come from `StreakState.periods` through the

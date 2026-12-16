@@ -51,11 +51,6 @@ figure {
   aspect-ratio: 3 / 4;
 }
 
-ui-async-image {
-  inline-size: 100%;
-  block-size: 100%;
-}
-
 /* A tile that can be picked is a button with no chrome of its own — the
    picture IS the control — and a focus ring drawn inside the tile, since
    the figure clips its edges. */
@@ -77,7 +72,7 @@ ui-async-image {
   content: '';
   position: absolute;
   inset: 0;
-  background: rgb(255 255 255 / 16%);
+  background: color-mix(in srgb, var(--sys-color-on-media) 16%, transparent);
   pointer-events: none;
 }
 
@@ -94,7 +89,8 @@ ui-async-image {
   corner-shape: round;
   background: var(--sys-color-accent);
   color: var(--sys-color-on-accent);
-  box-shadow: 0 0 0 2px rgb(255 255 255 / 90%);
+  box-shadow: 0 0 0 2px
+    color-mix(in srgb, var(--sys-color-on-media) 90%, transparent);
 }
 
 .showcase-gallery__pick:focus-visible {

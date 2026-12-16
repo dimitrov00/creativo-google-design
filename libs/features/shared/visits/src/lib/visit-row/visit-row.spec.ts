@@ -48,6 +48,7 @@ const EURO = (text: string) => text.replaceAll(' €', '\u00a0€');
         [vm]="vm()"
         [perspective]="perspective()"
         [interactive]="interactive()"
+        [reserveFace]="reserveFace()"
         (open)="opened.push(vm().id)"
       />
     </ul>
@@ -57,6 +58,7 @@ class Host {
   readonly vm = signal<VisitRowVm>(null as unknown as VisitRowVm);
   readonly perspective = signal<VisitPerspective>(VisitPerspective.Staff);
   readonly interactive = signal<boolean | null>(null);
+  readonly reserveFace = signal(true);
   readonly opened: string[] = [];
 }
 
@@ -64,6 +66,7 @@ async function mount(
   vm: VisitRowVm,
   perspective: VisitPerspective = VisitPerspective.Staff,
   interactive: boolean | null = null,
+  reserveFace = true,
 ) {
   await TestBed.configureTestingModule({
     imports: [Host],
@@ -74,6 +77,7 @@ async function mount(
   fixture.componentInstance.vm.set(vm);
   fixture.componentInstance.perspective.set(perspective);
   fixture.componentInstance.interactive.set(interactive);
+  fixture.componentInstance.reserveFace.set(reserveFace);
   fixture.detectChanges();
   const host = fixture.nativeElement as HTMLElement;
   const q = <T extends HTMLElement = HTMLElement>(selector: string) =>
@@ -436,6 +440,26 @@ describe('VisitRow · the staff row’s face', () => {
     expect(q('.visit-row-words__end [data-fact="amount"]')).not.toBeNull();
   });
 
+  it('holds no column where its list draws no face at all: the facts end at the row’s trailing inset', async () => {
+    const faceless: VisitRowVm = { ...staffRow('appt-sep'), trailing: null };
+    const { q } = await mount(faceless, VisitPerspective.Staff, null, false);
+    expect(q('.visit-row__face')).toBeNull();
+    expect(q('[uitrailing]')).toBeNull();
+    // The fact still ends the words.
+    expect(q('.visit-row-words__end [data-fact="amount"]')).not.toBeNull();
+    TestBed.resetTestingModule();
+    // A row with a face draws it, whatever its list says.
+    const { q: withFace } = await mount(
+      staffRow('appt-sep'),
+      VisitPerspective.Staff,
+      null,
+      false,
+    );
+    expect(
+      withFace('.visit-row__face [data-trailing="barber"]'),
+    ).not.toBeNull();
+  });
+
   it('holds the column on every visit, so the facts of a list end on one line', () => {
     // jsdom lays nothing out, so the stylesheets are the contract; the
     // harness was measured at 390 and 330 in both themes (every fact ends
@@ -552,6 +576,19 @@ describe('VisitRow · the staff row’s words, laid out', () => {
         '.visit-row-words .staff-event-head__title + .staff-event-head__line',
       ).get('min-block-size'),
     ).toBe('calc(var(--sys-space-unit) * 5.5)');
+    // Its one line of words centres in that floor, so the time and the
+    // amount the run centres beside it share one centre; a line that
+    // wraps (a waiting request's) keeps its height.
+    expect(
+      cssRule(
+        css(),
+        '.visit-row-words .staff-event-head[data-truncate-lines] .staff-event-head__title + .staff-event-head__line',
+      )
+        .get('padding-block')
+        ?.replace(/\s+/g, ''),
+    ).toBe(
+      'max(0px,calc((var(--sys-space-unit)*5.5-var(--staff-event-line-size)*var(--staff-event-leading))/2))',
+    );
   });
 
   it('sets the amounts as a column: tabular figures, said again after the role', () => {

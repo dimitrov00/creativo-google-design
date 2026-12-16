@@ -655,12 +655,15 @@ describe('lib-client-loyalty — Георги, every flag on, his next visit ope
         .querySelector('.client-loyalty__reward .ui-badge')
         ?.classList.contains('client-loyalty__reward-mark'),
     ).toBe(true);
-    // The reward face tints through the avatar's INK hook; its diameter hook is never touched.
+    // The reward face tints through the avatar's INK and FILL knobs; its
+    // diameter is never touched, and its paint is never restyled outright.
     const face = cssRule(
       'client-loyalty/client-loyalty.css',
       '.client-loyalty__reward-face',
     );
     expect(face.get('--ui-avatar-ink')).toBe('var(--sys-color-accent)');
+    expect(face.get('--ui-avatar-fill')).toContain('var(--sys-alpha-tint)');
+    expect(face.has('background')).toBe(false);
     expect(face.has('--ui-avatar-disc')).toBe(false);
     expect(
       cssRule(

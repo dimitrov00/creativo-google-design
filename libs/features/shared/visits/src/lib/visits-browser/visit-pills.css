@@ -132,6 +132,17 @@
     color var(--sys-motion-duration-regular) var(--sys-motion-ease-standard);
 }
 
+/* THE 44 FLOOR is a TARGET, never paint (HIG: 44 pt for anything a thumb
+   taps; the segmented control's own recipe): the pill draws 36 and its
+   slop reaches the 4 above and below it, into the rail's own air, so the
+   target is 44 tall. Nothing on the inline axis: two neighbours' targets
+   never overlap. `::before`, because `::after` is the state layer. */
+.visit-pills__pill::before {
+  content: '';
+  position: absolute;
+  inset: calc((var(--control-size-small) - var(--control-size-regular)) / 2) 0;
+}
+
 /* THE CURRENT ONE is inverted: the primary fill under its own ink. It
    states a position, so it is filled, and it takes the state layer like
    the others (the layer rides the ink, whichever it is). */

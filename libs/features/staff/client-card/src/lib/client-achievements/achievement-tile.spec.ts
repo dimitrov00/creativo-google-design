@@ -188,11 +188,12 @@ describe('AchievementTile (§2.3.2 AF, AL; §3.8, §3.15)', () => {
         '.achievement-tile__medal',
       ).get('scroll-margin-block'),
     ).toBe('var(--modal-sheet-origin-margin)');
-    // No display of its own: the DS lays the host on its row's tracks.
-    expect(
-      cssRule('client-achievements/achievement-tile.css', ':host').has(
-        'display',
-      ),
-    ).toBe(false);
+    // The host is the box between the grid and the medal: it hands its
+    // row's three tracks down, so the words of a row share their lines.
+    const host = cssRule('client-achievements/achievement-tile.css', ':host');
+    expect(host.get('display')).toBe('grid');
+    expect(host.get('grid-row')).toBe('span 3');
+    expect(host.get('grid-template-rows')).toBe('subgrid');
+    expect(host.get('row-gap')).toBe('0');
   });
 });
