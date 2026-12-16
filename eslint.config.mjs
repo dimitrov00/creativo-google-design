@@ -750,6 +750,31 @@ export default [
     languageOptions: { parser: templateParser },
     rules: { 'creativo/contextual-defaults': 'error' },
   },
+  // ── A feature's styles live in its sheets ───────────────────────────
+  // `creativo/feature-sheets-only` (R15/R31): stylelint reads `.css` files
+  // only, and `creativo/feature-sheet-scope` judges those under
+  // libs/features and apps/web. So a feature or web component carries no
+  // inline `styles`, names no `styleUrl` outside that scope, and its
+  // templates (inline ones included) hold no `<style>` and no stylesheet
+  // `<link>` — every style it has is one the stylelint rule reads
+  // (docs/styling-conventions.md «Theming by context»). `basePath` as
+  // above, so it holds under both base paths; the app's `index.html` is the
+  // document, not a component's template. Tested in
+  // tools/lint-rules/feature-sheets-only.spec.mjs.
+  {
+    basePath: import.meta.dirname,
+    files: ['libs/features/**/*.ts', 'apps/web/**/*.ts'],
+    plugins: { creativo },
+    rules: { 'creativo/feature-sheets-only': 'error' },
+  },
+  {
+    basePath: import.meta.dirname,
+    files: ['libs/features/**/*.html', 'apps/web/**/*.html'],
+    ignores: ['apps/web/src/index.html', '**/e2e/**'],
+    plugins: { creativo },
+    languageOptions: { parser: templateParser },
+    rules: { 'creativo/feature-sheets-only': 'error' },
+  },
   // ── Every production Angular component uses OnPush ──────────────────
   // Even in zoneless Angular, omitting OnPush causes parent/event-triggered
   // checks to walk Default subtrees unnecessarily. Specs and test fixtures

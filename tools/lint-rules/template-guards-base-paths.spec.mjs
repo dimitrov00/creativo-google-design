@@ -2,15 +2,16 @@ import { fileURLToPath } from 'node:url';
 import { ESLint } from 'eslint';
 
 /**
- * The two template guards of the features and the web app —
- * `creativo/ds-controls-only` and `creativo/contextual-defaults`, both at
- * error — scope themselves with repo-root globs (`libs/features/**\/*.html`,
- * `apps/web/**\/*.html`). Under directory lookup (an IDE, or `eslint` run
- * inside a project) ESLint resolves those against the project directory and
- * they match nothing, so the root config pins the workspace root as each
- * block's absolute `basePath` (the note above its import cages). This spec
- * lints one feature template that breaks both, from either base path, and a
- * showcase template that breaks both and is out of their scope.
+ * The three template guards of the features and the web app —
+ * `creativo/ds-controls-only`, `creativo/contextual-defaults` and
+ * `creativo/feature-sheets-only`, all at error — scope themselves with
+ * repo-root globs (`libs/features/**\/*.html`, `apps/web/**\/*.html`).
+ * Under directory lookup (an IDE, or `eslint` run inside a project) ESLint
+ * resolves those against the project directory and they match nothing, so
+ * the root config pins the workspace root as each block's absolute
+ * `basePath` (the note above its import cages). This spec lints one feature
+ * template that breaks all three, from either base path, and a showcase
+ * template that breaks all three and is out of their scope.
  */
 
 const WORKSPACE = fileURLToPath(new URL('../../', import.meta.url));
@@ -22,12 +23,14 @@ const at = (project) => ({
   ),
 });
 
-/** A native select, a size the floating bar already gives, and a button
- *  standing as a list group's row. */
+/** A native select, a size the floating bar already gives, a button
+ *  standing as a list group's row, and a `<style>` that reaches a button
+ *  where stylelint never reads it. */
 const CANARY = [
   '<select><option>Един</option></select>',
   '<ui-page-action-bar><button uiButton uiPrimaryAction uiControlSize="large">Напред</button></ui-page-action-bar>',
   '<ui-list-group><button uiButton>Добави</button></ui-list-group>',
+  '<style>.canary .ui-button { color: red; }</style>',
 ].join('\n');
 
 async function guardMessages(project, file, cwd) {
@@ -40,6 +43,7 @@ async function guardMessages(project, file, cwd) {
   return {
     controls: of('creativo/ds-controls-only'),
     contextual: of('creativo/contextual-defaults'),
+    sheets: of('creativo/feature-sheets-only'),
     severity: Math.max(
       0,
       ...(result?.messages ?? [])
@@ -60,11 +64,12 @@ describe('feature templates: the template guards from either base path', () => {
       bases.map(([label, cwd]) => [project, label, cwd]),
     ),
   )(
-    'reports the select, the size and the row in %s, linted from %s',
+    'reports the select, the size, the row and the style in %s, linted from %s',
     async (project, _label, cwd) => {
       expect(await guardMessages(project, 'src/__canary__.html', cwd)).toEqual({
         controls: 1,
         contextual: 2,
+        sheets: 1,
         severity: 2,
       });
     },
@@ -76,7 +81,7 @@ describe('feature templates: the template guards from either base path', () => {
     async (_label, cwd) => {
       expect(
         await guardMessages('apps/showcase', 'src/__canary__.html', cwd),
-      ).toEqual({ controls: 0, contextual: 0, severity: 0 });
+      ).toEqual({ controls: 0, contextual: 0, sheets: 0, severity: 0 });
     },
     60_000,
   );

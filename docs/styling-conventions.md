@@ -705,9 +705,17 @@ element's sheet.
   `--ui-control-backdrop`) or the context sheet. A feature sheet names no
   design-system element: no `.ui-*` class or `ui-*` tag, no `[ui…]`
   directive attribute, no look an element stamps (`data-button-style`,
-  `data-ui-context`, …). A feature's one-off value is a knob the element
-  documents, set on the feature's own element (`--ui-list-row-fill` on its
-  own group). Its own host's inputs (`:host([data-…])`) are its own.
+  `data-ui-context`, …) and no state only design-system elements stamp
+  (`data-collapsed`, `data-presented`, …), so a feature's own markup gives
+  its own state a name of its own. A feature's one-off value is a knob the
+  element documents, set on the feature's own element (`--ui-list-row-fill`
+  on its own group). Its own host's inputs (`:host([data-…])`) are its own;
+  `:host-context()`, which picks the host by what stands around it, is not.
+- **A feature's styles live in its sheets.** A feature or web component
+  names its sheet with `styleUrl` (a `.css` file under `libs/features` or
+  `apps/web`); it writes no inline `styles`, and its template holds no
+  `<style>` and no stylesheet `<link>`. Stylelint reads `.css` files only,
+  so a style anywhere else would pass the sheet rules unread.
 - **A brand is three files and one provider**: its two scheme files, its
   own context sheet holding the blocks that differ, imported after the
   default one, and `provideUiLooks` for the looks it chooses differently.
@@ -850,12 +858,17 @@ regardless of specificity:
   disable comment that would hide one (`reportDisables` on both rules,
   `reportUnscopedDisables` for a comment naming no rule). (The waiver list
   the rules started with shrank to empty and was retired, 2026-12-16; there
-  is no list to add to.) Two reaches still pass the lint, so review holds
-  them: a component's inline `styles:` (stylelint reads `.css` files only;
-  `service-tile.ts` restyles `.ui-async-image__image` there), and a feature
-  sheet keyed on an attribute only a design-system element stamps
-  (`analytics-card.page.css` keys its `ui-sheet-header` on
-  `[data-collapsed]`).
+  is no list to add to.) The feature rule refuses a key on a look a
+  design-system element stamps (`LOOK_STAMPS`) and on a state only
+  design-system elements stamp (`STAMPED_BY`), anywhere but the feature's
+  own `:host(…)`.
+- `creativo/feature-sheets-only` (the root `eslint.config.mjs`, an error on
+  `libs/features/**` and `apps/web/**` components and templates, inline ones
+  included; `tools/lint-rules/feature-sheets-only.mjs`) keeps every style a
+  feature or web component has where stylelint reads it: no inline
+  `styles`, no `styleUrl` outside the feature rule's scope, no `<style>` or
+  stylesheet `<link>` in a template. Between the two, no reach passes the
+  lint (2026-12-17).
 - `creativo/contextual-defaults` (the root `eslint.config.mjs`, an error on
   `libs/features/**` and `apps/web/**` templates): no input restating what
   the place resolves, no element where the place does not draw one.
