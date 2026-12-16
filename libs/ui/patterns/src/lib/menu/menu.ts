@@ -40,7 +40,7 @@ import {
   type UiMenuControlSize,
   type UiMenuPlacement,
 } from './menu.context';
-import { UI_POPOVER_SURFACE, type UiPopoverSurface } from './popover-surface';
+import { UI_POPOVER_SURFACE, provideUiPopoverSurface } from './popover-surface';
 export type UiMenuAlignment = 'leading' | 'trailing' | 'center';
 export type UiMenuItemRole = 'default' | 'destructive';
 /**
@@ -321,7 +321,7 @@ const SHEET_SURFACE_SELECTOR = '.ui-sheet__surface';
       #surface
       class="ui-menu__surface"
       data-popover-surface
-      [attr.data-holds-list]="holdsList() > 0 ? '' : null"
+      [attr.data-holds-list]="holdsList() ? '' : null"
       [style.--ui-control-backdrop]="controlBackdrop()"
       tabindex="-1"
       popover="manual"
@@ -343,10 +343,7 @@ const SHEET_SURFACE_SELECTOR = '.ui-sheet__surface';
   // own host under emulated encapsulation, and the global `.ui-*` cascade
   // IS this system's styling contract (§3.1).
   encapsulation: ViewEncapsulation.None,
-  providers: [
-    provideUiEnvironment(UiMenu),
-    { provide: UI_POPOVER_SURFACE, useExisting: UiMenu },
-  ],
+  providers: [provideUiEnvironment(UiMenu), provideUiPopoverSurface()],
   host: {
     '(keydown)': 'onHostKeydown($event)',
     class: 'ui-menu',
@@ -356,7 +353,7 @@ const SHEET_SURFACE_SELECTOR = '.ui-sheet__surface';
     '[attr.data-open]': "uiPresented() ? '' : null",
   },
 })
-export class UiMenu implements UiEnvironmentSource, UiPopoverSurface {
+export class UiMenu implements UiEnvironmentSource {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly hostRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
@@ -421,12 +418,16 @@ export class UiMenu implements UiEnvironmentSource, UiPopoverSurface {
   readonly contentInjector: Injector = this.injector;
 
   /**
-   * How many segmented runs stand on the surface (`UI_POPOVER_SURFACE`): a
+   * Whether a segmented run stands on the surface (`UI_POPOVER_SURFACE`): a
    * run on it counts itself in while it lives (≙ a value its content hands
    * up), and the surface paints the popover's list recipe on its own part
-   * (`data-holds-list`).
+   * (`data-holds-list`). The count is the menu's own record, read back from
+   * its providers: only the runs write it.
    */
-  readonly holdsList = signal(0);
+  private readonly popoverSurface = inject(UI_POPOVER_SURFACE, { self: true });
+  protected readonly holdsList = computed(
+    () => this.popoverSurface.holdsList() > 0,
+  );
 
   /** The CSS channel, from the same signal, on the surface (the trigger
    *  stands outside it and keeps the bar's backdrop). */

@@ -20,8 +20,9 @@
      `.frame(maxWidth: .infinity)`). The owner's ruling, 2026-07-23: a
      button sizes to its label; full width is a consumer's explicit
      `uiFrame`. The column stretches the copy, never the action. `:where`
-     keeps the rule at zero specificity so a projected button's own rules
-     (its frame included) always win. */
+     keeps the attribute out of the weight: the rule weighs the one class
+     (0,1,0), and `uiFrame` writes its sizes inline, so a consumer's frame
+     always wins. */
   .ui-empty-state > :where([uiActions]) {
     align-self: flex-start;
     margin-block-start: var(--sys-space-compact);

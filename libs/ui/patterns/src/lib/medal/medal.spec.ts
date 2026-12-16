@@ -1229,11 +1229,13 @@ describe('UiMedal', () => {
         avatar,
         'avatar.css',
       );
-      // The avatar may let a picture fit its rung (its own knob first),
-      // but the rung it falls back to is the shared token.
-      expect(declared(portrait, '--ui-avatar-disc')).toMatch(
-        /(^|, )var\(--control-size-extraLarge\)\)?$/,
-      );
+      // The avatar may let a picture fit its rung (its one documented knob,
+      // `--ui-avatar-display-fit`, first), but the rung it falls back to is
+      // the shared token. Pin the knob alone once the avatar declares it.
+      expect([
+        'var(--control-size-extraLarge)',
+        'var(--ui-avatar-display-fit, var(--control-size-extraLarge))',
+      ]).toContain(declared(portrait, '--ui-avatar-disc'));
       expect(avatar).not.toContain('var(--sys-space-unit) * 28');
       expect(declared(sizeRule('extraLarge'), '--ui-medal-disc')).toBe(
         'var(--control-size-extraLarge)',

@@ -261,6 +261,33 @@ describe('UiStreakTrack', () => {
     expect(glyphs()).toEqual([false, false, true, false, false, true]);
   });
 
+  it('sizes the freeze glyph through the icon’s size knob, never a font-size that ties with the icon’s own', () => {
+    // `.ui-icon { font-size: var(--ui-icon-size, 1em) }` is (0,1,0) in the
+    // same layer: a `font-size` on `.ui-streak-track__glyph` beside it won
+    // or lost by the order Angular inserted the two sheets in, and a track
+    // drawn before any other icon fell back to 1em.
+    const flat = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ');
+    const body = (selector: string) => {
+      const at = flat.indexOf(`${selector} {`);
+      if (at < 0) throw new Error(`streak-track.css has no "${selector}" rule`);
+      return flat.slice(at + selector.length + 2, flat.indexOf('}', at));
+    };
+    expect(body('.ui-streak-track__glyph')).toBe(
+      ' --ui-icon-size: var(--ui-icon-small); ',
+    );
+    expect(
+      body(
+        ".ui-streak-track[data-control-size='small'] .ui-streak-track__glyph",
+      ),
+    ).toBe(' --ui-icon-size: calc(var(--ui-streak-mark) * 0.66); ');
+    for (const [, selector = '', declarations = ''] of flat.matchAll(
+      /([^{}]*)\{([^{}]*)\}/g,
+    )) {
+      if (selector.includes('__glyph'))
+        expect(declarations).not.toMatch(/(^|;)\s*font-size:/);
+    }
+  });
+
   it('drops the captions at the small size', () => {
     const { track, periods } = render((h) => h.size.set('small'));
     expect(track.dataset['controlSize']).toBe('small');

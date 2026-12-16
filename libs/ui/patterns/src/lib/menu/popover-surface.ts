@@ -1,4 +1,9 @@
-import { InjectionToken, type WritableSignal } from '@angular/core';
+import {
+  InjectionToken,
+  signal,
+  type Provider,
+  type WritableSignal,
+} from '@angular/core';
 
 /**
  * A floating surface that may hold a segmented run as its own content:
@@ -15,7 +20,7 @@ import { InjectionToken, type WritableSignal } from '@angular/core';
  * «A SEGMENTED RUN»).
  */
 export interface UiPopoverSurface {
-  /** How many runs stand on the surface. */
+  /** How many runs stand on the surface. Written only by the runs. */
   readonly holdsList: WritableSignal<number>;
 }
 
@@ -23,3 +28,16 @@ export interface UiPopoverSurface {
 export const UI_POPOVER_SURFACE = new InjectionToken<UiPopoverSurface>(
   'UI_POPOVER_SURFACE',
 );
+
+/**
+ * The surface's own record, in its `providers` (not `viewProviders`: the
+ * runs are projected content). The surface reads it back with
+ * `inject(UI_POPOVER_SURFACE, { self: true })`, so the count is never a
+ * public field of the element.
+ */
+export function provideUiPopoverSurface(): Provider {
+  return {
+    provide: UI_POPOVER_SURFACE,
+    useFactory: (): UiPopoverSurface => ({ holdsList: signal(0) }),
+  };
+}

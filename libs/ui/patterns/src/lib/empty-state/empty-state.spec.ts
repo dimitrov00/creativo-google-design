@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { UiFrameDirective } from '@creativo/ui/modifiers';
 import { UiEmptyState } from './empty-state';
 
 @Component({
@@ -14,6 +15,19 @@ import { UiEmptyState } from './empty-state';
   `,
 })
 class Host {}
+
+@Component({
+  imports: [UiEmptyState, UiFrameDirective],
+  template: `
+    <ui-empty-state>
+      <p>Only the shop can move this visit.</p>
+      <div uiActions uiFrame uiFrameMaxWidth="infinity" data-testid="actions">
+        <button type="button">Call the shop</button>
+      </div>
+    </ui-empty-state>
+  `,
+})
+class FullWidthHost {}
 
 describe('UiEmptyState', () => {
   it('sets the title, then the copy, then the action, in that order', async () => {
@@ -32,6 +46,23 @@ describe('UiEmptyState', () => {
     expect(host.firstElementChild?.classList).toContain(
       'ui-empty-state__title',
     );
+  });
+
+  it('takes the full width only where the screen says so: a frame on the action (≙ `.frame(maxWidth: .infinity)`)', async () => {
+    // The hug is a class rule; the frame writes its size inline, so the
+    // screen's explicit full width always wins over it.
+    await TestBed.configureTestingModule({
+      imports: [FullWidthHost],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(FullWidthHost);
+    fixture.detectChanges();
+    const actions = (fixture.nativeElement as HTMLElement).querySelector(
+      '[data-testid="actions"]',
+    );
+    if (!(actions instanceof HTMLElement)) throw new Error('no actions');
+    expect(actions.parentElement?.classList).toContain('ui-empty-state');
+    expect(actions.style.inlineSize).toBe('100%');
+    expect(actions.style.maxInlineSize).toBe('');
   });
 });
 
