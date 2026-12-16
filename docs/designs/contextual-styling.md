@@ -1391,13 +1391,14 @@ As built in Phase 8, where it departs from § 6.2:
   check read sheets past every disable comment; `reportDisables` on both
   rules and `reportUnscopedDisables` in `.stylelintrc.json` take that job,
   so a comment that would hide a reach is an error too. The two reaches
-  that still passed then are closed (2026-12-17): a component's inline
-  `styles:`, which stylelint never reads, is refused with a `<style>` or a
-  stylesheet `<link>` in a template and a `styleUrl` outside the feature
-  scope (`creativo/feature-sheets-only`, ESLint, on `libs/features/**` and
-  `apps/web/**`), and the feature rule refuses a key on a state only a
-  design-system element stamps (`STAMPED_BY`, as `[data-collapsed]`) as it
-  refuses a key on a look, anywhere but the feature's own `:host(…)`.
+  that still passed then are closed (2026-12-17).
+  `creativo/feature-sheets-only` (ESLint, on `libs/features/**` and
+  `apps/web/**`) refuses a component's inline `styles:`, which stylelint
+  never reads, a `<style>` or stylesheet `<link>` in a template, and a
+  `styleUrl` outside the feature scope. The feature rule refuses a key on a
+  state only a design-system element stamps (`STAMPED_BY`, as
+  `[data-collapsed]`) as it refuses a key on a look, anywhere but the
+  feature's own `:host(…)`.
 - **The list shrank before it started**, by four rules that restated a look
   the design system resolves, with no pixel changed:
   - the booking bag's re-dock at regular width
