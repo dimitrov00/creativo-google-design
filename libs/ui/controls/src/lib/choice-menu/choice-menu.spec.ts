@@ -423,6 +423,10 @@ describe('choice-menu.css', () => {
       .trim();
   }
 
+  it('sizes its own glyphs by its own font, so a row’s slot never reaches into the picker', () => {
+    expect(rule('.ui-choice-menu')).toContain('--ui-icon-size: 1em;');
+  });
+
   it('draws the unticked box in the secondary ink, which clears 3:1', () => {
     const box = rule('.ui-choice-menu__box');
     expect(box).toContain(
@@ -439,7 +443,7 @@ describe('choice-menu.css', () => {
 
   it('shrinks the picker with its column, and makes it the row in a list', () => {
     expect(rule('.ui-choice-menu')).toBe(
-      'display: inline-block; max-inline-size: 100%;',
+      'display: inline-block; max-inline-size: 100%; --ui-icon-size: 1em;',
     );
     expect(
       rule(

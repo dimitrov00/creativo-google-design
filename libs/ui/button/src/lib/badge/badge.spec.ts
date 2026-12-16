@@ -214,6 +214,10 @@ describe('badge.css', () => {
     return found;
   }
 
+  it('sizes its glyph by its own caption, so a row’s slot never reaches into the capsule', () => {
+    expect(rule('.ui-badge').get('--ui-icon-size')).toBe('1em');
+  });
+
   it('washes every tone with the one tint token, still 14% — pixel-identical', () => {
     expect(tokens).toContain('--sys-alpha-tint: 14%;');
     expect(css).not.toMatch(/\b14%/);

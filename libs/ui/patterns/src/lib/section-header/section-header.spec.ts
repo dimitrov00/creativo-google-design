@@ -458,22 +458,19 @@ describe('section-header.css · sheet headings', () => {
     expect(css).not.toContain('calc(-1 * var(--sys-space-regular)');
   });
 
-  it('lets the trailing glyph’s side bearing be a plain action’s trailing padding', () => {
-    // The capsule ends on the edge the cards end on, and the words and the
-    // chevron stand where they stood: the glyph's box was on that edge
-    // already. The leading padding stays the small button's own (compact).
-    // Keyed on the trailing glyph however button.css names it — the
-    // glyph last in the label, or the button's `uiTrailing` accessory slot
-    // (the heading's docblock marks the disclosure `uiTrailing`).
-    const PLAIN_HUGS = `${IN_HEADER}[data-button-style='plain']:has(> `;
-    const huggedSelector = [
-      ...buttonCss.matchAll(/(?<=^|[{};])\s*([^{};]+)\{/g),
-    ]
-      .map(([, selector]) => (selector ?? '').trim())
-      .find((selector) => selector.startsWith(PLAIN_HUGS));
-    expect(huggedSelector).toBeDefined();
-    const hugged = buttonRule(huggedSelector ?? PLAIN_HUGS);
+  it('ends a plain action’s capsule on the column edge when it carries a trailing glyph', () => {
+    // The capsule ends on the edge the cards end on. The disclosure is the
+    // button's `uiTrailing` accessory (the heading's docblock marks it so),
+    // and its glyph's ink ends on its own box (icon.css trims the ›'s side
+    // bearing, as an SF Symbol's bounds hug its ink): so the › now ends on
+    // the column edge too, about 0.375em nearer it than before. The leading
+    // padding stays the small button's own (compact).
+    const hugged = buttonRule(
+      `${IN_HEADER}[data-button-style='plain']:has(> [uitrailing])`,
+    );
     expect([...hugged.entries()]).toEqual([['padding-inline-end', '0']]);
+    // Keyed on the slot, never on a glyph's position in the label.
+    expect(buttonCss).not.toContain(':has(> .ui-icon:last-child)');
     // A label without a glyph keeps both paddings: nothing else is zeroed,
     // here or in the heading's sheet.
     expect(css.match(/padding-inline[a-z-]*\s*:\s*0\b/g)).toBeNull();

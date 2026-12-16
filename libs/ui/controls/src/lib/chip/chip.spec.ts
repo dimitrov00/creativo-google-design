@@ -96,6 +96,10 @@ describe('chip.css', () => {
 
   const TINTED = ".ui-chip[data-tint='accent'][data-selected]";
 
+  it('sizes its own glyphs by its own font, so a slot that sizes the glyphs around it never reaches them', () => {
+    expect(rule('.ui-chip')).toContain('--ui-icon-size: 1em;');
+  });
+
   it('selects a tinted chip with the accent’s wash and the primary ink', () => {
     const selected = rule(TINTED);
     expect(selected).toContain(

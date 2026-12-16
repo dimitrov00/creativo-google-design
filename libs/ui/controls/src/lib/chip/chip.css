@@ -1,5 +1,10 @@
 @layer sys-components {
   .ui-chip {
+    /* ITS GLYPHS RIDE ITS OWN FONT (≙ a Label's image in a capsule, sized
+       by the capsule's font): the chip says so on itself, through the knob
+       `ui-icon` reads, so a slot that sizes the glyphs it holds (a list
+       row's 20) never reaches the chip's leading glyph or its ✕. */
+    --ui-icon-size: 1em;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -41,9 +46,9 @@
         var(--sys-motion-ease-standard);
   }
 
-  /* FLOATING CHROME (modifiers.css «Floating chrome»): in a bar that
-     content scrolls under, the translucent fill frosts from the bar's
-     `--ui-control-backdrop` (floating-chrome/control-backdrop.ts); none
+  /* FLOATING CHROME: in a bar that content scrolls under, the translucent
+     fill frosts from the bar's `--ui-control-backdrop` (control-backdrop.ts,
+     `@creativo/ui/environment`); none
      elsewhere. Zero specificity, so a material of the chip's own wins. */
   :where(.ui-chip) {
     -webkit-backdrop-filter: var(--ui-control-backdrop, none);

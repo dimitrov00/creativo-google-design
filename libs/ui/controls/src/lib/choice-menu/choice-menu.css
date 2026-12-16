@@ -7,6 +7,11 @@
   .ui-choice-menu {
     display: inline-block;
     max-inline-size: 100%;
+    /* Its own glyphs (a trigger's ⌃⌄, a command's mark) ride its own font,
+       said on itself through the knob `ui-icon` reads: a list row's slot
+       that sizes the glyphs it holds (20) does not reach into the picker.
+       A row of its menu sizes its own slots again, closer in. */
+    --ui-icon-size: 1em;
   }
 
   /* STANDING IN A LIST, THE PICKER IS THE ROW (≙ a Picker in a List): it

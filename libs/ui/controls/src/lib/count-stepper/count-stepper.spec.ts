@@ -171,6 +171,14 @@ describe('count-stepper.css', () => {
     .replace(/\(\s/g, '(')
     .replace(/\s\)/g, ')');
 
+  it('sizes its own glyphs by its own font, so a row’s slot never reaches them', () => {
+    const start = css.indexOf('.ui-count-stepper {');
+    expect(start).toBeGreaterThan(-1);
+    expect(css.slice(start, css.indexOf('}', start))).toContain(
+      '--ui-icon-size: 1em;',
+    );
+  });
+
   it('keeps every hover behind the hover query, with an ungated press beside it', () => {
     const gated = Array.from(
       css.matchAll(/@media \(hover: hover\) \{ ([^{}]+) \{/g),

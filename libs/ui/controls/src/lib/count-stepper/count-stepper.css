@@ -7,6 +7,10 @@
 
     display: inline-flex;
     flex-shrink: 0;
+    /* Its −/＋ and its tick ride the control's own font, said on itself
+       through the knob `ui-icon` reads: a list row's slot that sizes the
+       glyphs it holds (20) does not reach into the stepper. */
+    --ui-icon-size: 1em;
   }
 
   /* THE SQUARE — one small control, subtle corners, the DS neutral fill. */

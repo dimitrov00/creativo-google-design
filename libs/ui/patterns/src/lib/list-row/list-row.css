@@ -551,9 +551,12 @@
   }
   /* …ONE LEVEL ONLY. A child of a slot that holds anything but its own
      drawing (a glyph holds only its svg) gives back the font's size, so
-     what it holds rides its own: a badge's glyph, a hand-built trigger's
-     ⌃⌄, a stepper's −/＋, an avatar's fallback, a menu opened from the slot.
-     A button in it says its own tier over this, as it does everywhere. */
+     what it holds rides its own. The elements that hold glyphs say their
+     size on themselves already (a chip, a badge, a stepper, a picker, an
+     avatar's fallback: `--ui-icon-size` on their host), and a button says
+     its tier, so none of them leans on this; it bounds the row's own knob
+     for what a caller builds in a slot (a thumbnail's placeholder glyph, a
+     run of words with a mark in it), which keeps the font it stands in. */
   :where(
     :where(.ui-list-row > [uileading], .ui-list-row > [uitrailing])
       > :has(> :not(svg))
@@ -584,6 +587,30 @@
 
   .ui-list-row > [uitrailing] {
     flex-shrink: 0;
+  }
+
+  /* THE ACCESSORY RIDES THE ROW'S FLOOR (≙ a List row's accessory, which
+     UIKit centres in the cell and does not pad: `defaultMinListRowHeight`
+     holds the 44, and a 51×31 Toggle or a pop-up's chip sits inside it).
+     The trailing slot gives back the row's block padding, so anything up to
+     the floor's own height sits inside a 44 row, centred, instead of
+     pushing it to 47 (a switch) or 52 (a chip). It is the ROW's structure,
+     the same for every accessory: no control changes its own size for
+     standing here. Zero specificity, so a slot's own margin still wins.
+
+     Left out: a value row's VALUE (`uiTrailingWraps`, `uiTrailingDrops`),
+     which is content and keeps the row's padding round its lines, and a
+     form's columns (≙ LabeledContent in a Form, whose value is content
+     too). */
+  :where(
+    .ui-list-row:not(
+        [data-trailing-wraps],
+        [data-trailing-drops],
+        [data-row-layout='columns']
+      )
+      > [uitrailing]
+  ) {
+    margin-block: calc(-1 * var(--sys-space-compact));
   }
 
   /* Trailing DETAIL reads at secondary ink automatically — the DS expresses

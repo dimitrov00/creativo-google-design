@@ -395,8 +395,8 @@ describe('UiListRow · figure, wrapping label, leading glyph', () => {
         Приложени
         <span uitrailing data-testid="run"
           ><span data-testid="value">Безплатно подстригване (17,50 €)</span
-          ><span data-testid="glyph"><svg></svg></span
-          ><span data-testid="badge"><span data-testid="glyph-in-badge"><svg></svg></span>3</span
+          ><span data-testid="glyph"><i data-drawing></i></span
+          ><span data-testid="badge"><span data-testid="glyph-in-badge"><i data-drawing></i></span>3</span
           ><button type="button" data-testid="control"><span>Махни</span></button
         ></span>
       </li>
@@ -405,6 +405,13 @@ describe('UiListRow · figure, wrapping label, leading glyph', () => {
         <span uitrailing data-testid="bare-run">17,50 €</span>
       </li>
     `;
+    // A glyph's drawing, made as the icon element makes it (the icon check
+    // keeps a hand-written one out of the source).
+    for (const placeholder of stage.querySelectorAll('[data-drawing]')) {
+      placeholder.replaceWith(
+        document.createElementNS('http://www.w3.org/2000/svg', 'svg'),
+      );
+    }
     document.body.append(stage);
     const clamped = (testId: string): boolean => {
       const element = stage.querySelector(
@@ -644,6 +651,50 @@ describe('UiListRow · disabled', () => {
     // Outweighs a chosen row's channel (the wash's secondary ink for a fill)
     // by its own weight, and comes after it.
     expect(at).toBeGreaterThan(css.indexOf('.ui-list-row[data-selected] {'));
+  });
+});
+
+/*
+ * THE ACCESSORY RIDES THE FLOOR (2026-12-16): the trailing slot gives back
+ * the row's block padding, so a 51×31 switch or a 36 chip sits inside a 44
+ * row instead of pushing it taller (≙ a cell's accessory, centred and
+ * unpadded). The row's structure, not the control's: switch.spec holds
+ * that switch.css keys nothing on where it stands. A value row's value and
+ * a form's column are content, and keep their padding.
+ */
+describe('UiListRow · the accessory and the floor', () => {
+  const css = readFileSync(resolve(__dirname, 'list-row.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\(\s+/g, '(')
+    .replace(/\s+\)/g, ')');
+  const GIVE_BACK =
+    ":where(.ui-list-row:not([data-trailing-wraps], [data-trailing-drops], [data-row-layout='columns']) > [uitrailing])";
+
+  it('gives the row’s block padding back from its trailing slot, at zero weight', () => {
+    const at = css.indexOf(`${GIVE_BACK} {`);
+    expect(at).toBeGreaterThan(-1);
+    expect(css.slice(at, css.indexOf('}', at))).toContain(
+      'margin-block: calc(-1 * var(--sys-space-compact))',
+    );
+  });
+
+  it('leaves a value row’s value and a form’s column their padding', () => {
+    const row = document.createElement('div');
+    row.className = 'ui-list-row';
+    const slot = document.createElement('span');
+    slot.setAttribute('uitrailing', '');
+    row.append(slot);
+    expect(slot.matches(GIVE_BACK)).toBe(true);
+    for (const [name, value] of [
+      ['data-trailing-wraps', ''],
+      ['data-trailing-drops', ''],
+      ['data-row-layout', 'columns'],
+    ] as const) {
+      row.setAttribute(name, value);
+      expect(slot.matches(GIVE_BACK)).toBe(false);
+      row.removeAttribute(name);
+    }
   });
 });
 
