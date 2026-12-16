@@ -234,9 +234,13 @@ describe('UiListRow · figure, wrapping label, leading glyph', () => {
     wraps = signal(true);
   }
 
+  // Folded: no comments, one space, none inside a bracket's edges — so a
+  // selector reads the same however the formatter broke its lines.
   const css = readFileSync(resolve(__dirname, 'list-row.css'), 'utf8')
     .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/\s+/g, ' ');
+    .replace(/\s+/g, ' ')
+    .replace(/\(\s+/g, '(')
+    .replace(/\s+\)/g, ')');
   const body = (selector: string): string | undefined =>
     // eslint-disable-next-line security/detect-non-literal-regexp -- an escaped selector from this spec, over the DS's own stylesheet.
     new RegExp(
@@ -263,18 +267,63 @@ describe('UiListRow · figure, wrapping label, leading glyph', () => {
     expect(row.hasAttribute('data-label-wraps')).toBe(false);
   });
 
-  it('keeps a primary figure in the label’s ink — never over an element’s own style or a control', () => {
-    expect(
-      body(
-        ".ui-list-row[data-trailing-prominence='primary'] > [uitrailing]:not(.ui-button):not([data-foreground-style])",
-      ),
-    ).toContain('color: inherit');
+  /*
+   * THE TRAILING DETAIL'S INK (2026-12-16): one rule, the quiet ink — the
+   * row's `--ui-quiet-ink` on a fill (a glass segment, 4.20:1 in dark on
+   * the plain ink), else the plain secondary — on every row but those
+   * whose slot takes the row's own ink: a prominent row (on-primary), a
+   * chosen row (the wash) and a FIGURE (`uiTrailingProminence="primary"`).
+   * It weighs one type selector, so an element in the slot that draws its
+   * own ink (a control, a badge, a stamp) keeps it, and it names none.
+   */
+  const TRAILING_INK =
+    ":where(.ui-list-row:not([data-variant='prominent'], [data-selected], [data-trailing-prominence='primary']) > [uitrailing]):not(svg)";
+
+  it('draws the trailing detail in the quiet ink, the one a fill writes where the row paints one', () => {
+    expect(body(TRAILING_INK)).toContain(
+      'color: var(--ui-quiet-ink, var(--sys-color-secondary-label))',
+    );
   });
 
-  it('lets a wrapping label break onto more lines', () => {
+  it('keeps a primary figure, a prominent row’s and a chosen row’s trailing in the row’s own ink: one rule leaves them out, none restates an ink', () => {
+    const rules = [
+      ...css.matchAll(/(?<=^|[{};])\s*([^{};]+)\{([^{}]*)\}/g),
+    ].map(([, selector = '', declarations = '']) => ({
+      selector: selector.trim(),
+      declarations,
+    }));
+    const trailingInks = rules
+      .filter(({ selector }) => selector.includes('[uitrailing]'))
+      .filter(({ declarations }) => /(?:^|;)\s*color:/.test(declarations))
+      .map(({ selector }) => selector);
+    expect(trailingInks).toEqual([TRAILING_INK]);
+  });
+
+  it('names no other element: the slot rules key on the row and its slots alone', () => {
+    for (const reach of [
+      '.ui-icon',
+      '.ui-button',
+      '.ui-menu',
+      '.ui-list-group',
+    ]) {
+      expect(css).not.toContain(reach);
+    }
+  });
+
+  it('lets a wrapping label break onto more lines, and clip nothing it holds', () => {
     const wraps = body('.ui-list-row[data-label-wraps] > .ui-list-row__label');
     expect(wraps).toContain('white-space: normal');
     expect(wraps).toContain('overflow-wrap: break-word');
+    // ≙ a SwiftUI row, which never clips its content: a wrapping label has
+    // no ellipsis to clip for, so a focus ring or a press capsule inside it
+    // (a bag line's remove button) paints whole.
+    expect(wraps).toContain('overflow: visible');
+  });
+
+  it('keeps a pop-up trigger in the label unclipped, keyed on what the trigger says it does', () => {
+    expect(body('.ui-list-row__label:has([aria-haspopup])')).toContain(
+      'overflow: visible',
+    );
   });
 
   it('lets a value row’s trailing run give way: shrinks to a cap, wraps two lines at the trailing edge, never shrinks its glyph', async () => {
@@ -317,29 +366,200 @@ describe('UiListRow · figure, wrapping label, leading glyph', () => {
     expect(run).toContain('min-inline-size: 0');
     expect(run).toContain('max-inline-size: 60%');
     expect(run).toContain('text-align: end');
+    // The clamp at zero weight on the run's children: a child that draws
+    // itself (a glyph's inline box, which never shrinks) keeps its own
+    // display, so only plain words clamp.
     const words = body(
-      '.ui-list-row[data-trailing-wraps] > [uitrailing] > :not(.ui-icon), .ui-list-row[data-trailing-wraps] > [uitrailing]:not(:has(> *))',
+      ':where(.ui-list-row[data-trailing-wraps] > [uitrailing] > *), .ui-list-row[data-trailing-wraps] > [uitrailing]:not(:has(> *))',
     );
     expect(words).toContain('line-clamp: 2');
     expect(words).toContain('white-space: normal');
     expect(words).toContain('text-wrap: balance');
-    expect(
-      body('.ui-list-row[data-trailing-wraps] > [uitrailing] > .ui-icon'),
-    ).toContain('flex-shrink: 0');
     // It outranks the default «never shrink» by coming after it.
     expect(
       css.indexOf('.ui-list-row[data-trailing-wraps] > [uitrailing] {'),
     ).toBeGreaterThan(css.indexOf('.ui-list-row > [uitrailing] {'));
   });
 
-  it('sets a bare leading glyph and the trailing mark on the ladder’s 20, bare or in its wrapper', () => {
-    // One rule for every glyph in a row (2026-11-06): the leading glyph,
-    // bare or wrapped, and the trailing mark outside a button.
+  it('gives its slots the ladder’s 20 through the knob a glyph reads, one level deep', () => {
+    // One box for every glyph in a row (2026-11-06): a glyph that is a
+    // slot or stands directly in one — the leading glyph, bare or wrapped,
+    // and the trailing mark. Said as `--ui-icon-size` at zero weight, so a
+    // button in a slot keeps its own tier and an explicit step still wins.
+    expect(
+      body(':where(.ui-list-row > [uileading], .ui-list-row > [uitrailing])'),
+    ).toContain('--ui-icon-size: var(--ui-icon-medium)');
+    // …and gives it back below: a child of a slot that holds anything but
+    // its own drawing (a badge, a trigger, a stepper, an avatar) lets what
+    // it holds ride its own font. A glyph holds only its svg, so it keeps
+    // the step.
     expect(
       body(
-        '.ui-list-row > .ui-icon[uileading], .ui-list-row > [uileading] > .ui-icon:only-child, .ui-list-row > .ui-icon[uitrailing], .ui-list-row > [uitrailing]:not(.ui-button) > .ui-icon',
+        ':where(:where(.ui-list-row > [uileading], .ui-list-row > [uitrailing]) > :has(> :not(svg)))',
       ),
-    ).toContain('font-size: var(--ui-icon-medium)');
+    ).toContain('--ui-icon-size: initial');
+  });
+
+  it('drops a value under its label when the two cannot share a line (uiTrailingDrops ≙ ViewThatFits)', async () => {
+    @Component({
+      imports: [UiListRow],
+      template: `
+        <button
+          uiListRow
+          type="button"
+          data-testid="drop-row"
+          [uiTrailingDrops]="drops()"
+        >
+          Редактира профил на бръснар
+          <span uiTrailing>Само своите</span>
+        </button>
+      `,
+    })
+    class DropHost {
+      drops = signal(true);
+    }
+    await TestBed.configureTestingModule({
+      imports: [DropHost],
+      errorOnUnknownElements: true,
+      errorOnUnknownProperties: true,
+    }).compileComponents();
+    const fixture = TestBed.createComponent(DropHost);
+    fixture.detectChanges();
+    const row = fixture.nativeElement.querySelector(
+      '[data-testid="drop-row"]',
+    ) as HTMLElement;
+    expect(row.hasAttribute('data-trailing-drops')).toBe(true);
+    fixture.componentInstance.drops.set(false);
+    fixture.detectChanges();
+    expect(row.hasAttribute('data-trailing-drops')).toBe(false);
+
+    const wraps = body('.ui-list-row[data-trailing-drops]');
+    expect(wraps).toContain('flex-wrap: wrap');
+    expect(wraps).toContain('row-gap: var(--sys-space-tight)');
+    const label = body(
+      '.ui-list-row[data-trailing-drops] > .ui-list-row__label',
+    );
+    expect(label).toContain('flex: 1 1 auto');
+    expect(label).toContain('white-space: normal');
+    const value = body('.ui-list-row[data-trailing-drops] > [uitrailing]');
+    expect(value).toContain('margin-inline-start: auto');
+    expect(value).toContain('white-space: nowrap');
+    // After the wrapping label, so its basis wins on a row that says both.
+    expect(
+      css.indexOf('.ui-list-row[data-trailing-drops] > .ui-list-row__label {'),
+    ).toBeGreaterThan(
+      css.indexOf('.ui-list-row[data-label-wraps] > .ui-list-row__label {'),
+    );
+  });
+
+  it('rings the option a field’s aria-activedescendant names (uiActive), inside its edge, in the house ring', async () => {
+    @Component({
+      imports: [UiListRow],
+      template: `
+        <ui-list-row
+          data-testid="option"
+          role="option"
+          [uiInteractive]="true"
+          [uiActive]="active()"
+        >
+          България
+        </ui-list-row>
+      `,
+    })
+    class OptionHost {
+      active = signal(true);
+    }
+    await TestBed.configureTestingModule({
+      imports: [OptionHost],
+      errorOnUnknownElements: true,
+      errorOnUnknownProperties: true,
+    }).compileComponents();
+    const fixture = TestBed.createComponent(OptionHost);
+    fixture.detectChanges();
+    const row = fixture.nativeElement.querySelector(
+      '[data-testid="option"]',
+    ) as HTMLElement;
+    expect(row.hasAttribute('data-active')).toBe(true);
+    // Paint only: the field owns the focus and the ARIA that names it.
+    expect(row.hasAttribute('tabindex')).toBe(false);
+    expect(row.hasAttribute('aria-selected')).toBe(false);
+    fixture.componentInstance.active.set(false);
+    fixture.detectChanges();
+    expect(row.hasAttribute('data-active')).toBe(false);
+
+    const ring = body('.ui-list-row[data-active]');
+    expect(ring).toContain(
+      'outline: var(--sys-focus-ring-width) solid var(--sys-color-ring)',
+    );
+    expect(ring).toContain(
+      'outline-offset: calc(-1 * var(--sys-focus-ring-width))',
+    );
+  });
+});
+
+/*
+ * DISABLED ≙ `.disabled(true)` on a List row's Button (2026-12-16): the
+ * words go to the tertiary ink, the ink of a disabled control's words
+ * (docs/styling-conventions.md); a «Върни стандартните» with nothing to
+ * restore drew in full ink, as if it could be tapped. A menu draws its own
+ * disabled commands, and a prominent row keeps its on-primary ink.
+ */
+describe('UiListRow · disabled', () => {
+  const css = readFileSync(resolve(__dirname, 'list-row.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\(\s+/g, '(')
+    .replace(/\s+\)/g, ')');
+  const DISABLED =
+    ".ui-list-row:not([data-ui-context='menu'], [data-row-background='glass'], [data-variant='prominent']):is(:disabled, [aria-disabled='true'])";
+
+  it('draws a disabled row’s words in the tertiary ink, after the role', () => {
+    const at = css.indexOf(`${DISABLED} {`);
+    expect(at).toBeGreaterThan(-1);
+    expect(css.slice(at, css.indexOf('}', at))).toContain(
+      'color: var(--sys-color-tertiary-label)',
+    );
+    // A disabled destructive row dims as well: the rule comes after the role.
+    expect(at).toBeGreaterThan(
+      css.indexOf(".ui-list-row[data-role='destructive'] {"),
+    );
+    // …and after the native forms' `color: inherit`, which it outweighs.
+    expect(at).toBeGreaterThan(
+      css.indexOf('a.ui-list-row, button.ui-list-row {'),
+    );
+  });
+});
+
+/*
+ * THE PRESS MORPH'S CORNERS (2026-12-16): a pressed segment rounds to the
+ * prominent rung, corner pair by corner pair, through knobs a caller sets
+ * on a row whose segment continues past it (a fold beneath it), as it sets
+ * the pair at rest — so the edge it shares stays square while pressed.
+ */
+describe('UiListRow · the press morph', () => {
+  const css = readFileSync(resolve(__dirname, 'list-row.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\(\s+/g, '(')
+    .replace(/\s+\)/g, ')');
+  const PRESSED =
+    ".ui-list-row[data-interactive]:is([data-row-background='segment'], [data-row-background='glass']):not(:disabled, [aria-disabled='true'], [data-disabled]):active";
+
+  it('reads the pressed corner knobs, falling back to the prominent rung', () => {
+    const at = css.indexOf(`${PRESSED} {`);
+    expect(at).toBeGreaterThan(-1);
+    const morph = css.slice(at, css.indexOf('}', at));
+    for (const [corner, knob] of [
+      ['border-start-start-radius', '--ui-list-row-press-start-radius'],
+      ['border-start-end-radius', '--ui-list-row-press-start-radius'],
+      ['border-end-start-radius', '--ui-list-row-press-end-radius'],
+      ['border-end-end-radius', '--ui-list-row-press-end-radius'],
+    ]) {
+      expect(morph).toContain(
+        `${corner}: var(${knob}, var(--control-radius-prominent))`,
+      );
+    }
+    expect(morph).not.toMatch(/(?:^|[{;\s])border-radius:/);
   });
 });
 

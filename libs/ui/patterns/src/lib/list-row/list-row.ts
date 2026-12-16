@@ -54,11 +54,13 @@ export type UiListRowRole = 'destructive';
 
 /**
  * ≙ the `.foregroundStyle` of a List row's value. `secondary` (default) is
- * a detail — LabeledContent's grey. `primary` is a FIGURE the row exists
+ * a detail — LabeledContent's grey (on a fill, the secondary ink made for
+ * one: the row's `--ui-quiet-ink`). `primary` is a FIGURE the row exists
  * to show — a price charged, a cost the balance covers, a signed amount —
- * and keeps the label's ink. Either way a trailing element that asks for
- * its own style (`uiForegroundStyle="secondary"`, a struck amount) keeps
- * it, and a control in the slot owns its ink.
+ * and keeps the label's ink. Either way an element in the slot that draws
+ * its own ink keeps it: a style it asks for (`uiForegroundStyle`, a struck
+ * amount), a control, a badge. On a prominent or a chosen row the slot
+ * inherits the row's own ink, whatever this says.
  */
 export type UiListRowTrailingProminence = 'secondary' | 'primary';
 
@@ -124,11 +126,32 @@ export type UiListRowTrailingProminence = 'secondary' | 'primary';
  * line (chosen, or a glass segment that is not disabled) it writes
  * `--ui-quiet-ink`, the ink a quiet line and a status line's detail read.
  *
+ * ITS GLYPHS (≙ a List row's image box, `UIListContentConfiguration`): the
+ * row gives its leading and trailing slots the medium step of the glyph
+ * ladder through `--ui-icon-size`, the knob `ui-icon` reads, so a glyph that
+ * is a slot or stands directly in one is 20 whatever font is round it. One
+ * level only: what a slot's child holds in turn (a badge's glyph, a
+ * trigger's ⌃⌄, a menu opened from the slot) rides its own font, and a
+ * button keeps its own tier. An explicit `uiImageScale` still wins.
+ *
+ * DISABLED (≙ `.disabled(true)` on a row's Button): a disabled `button`
+ * row, or one marked `aria-disabled="true"`, draws its words in the
+ * tertiary ink, the ink of a disabled control's words; a menu draws its own
+ * disabled commands (menu.css).
+ *
  * KNOBS (set by `libs/ui/tokens/theme-contexts.css` on the row by its
  * `data-ui-context`, or by a caller on the row itself; each falls back to
  * today's token): `--ui-list-row-fill` (a segment's fill, which a chosen
  * segment's wash is laid over) and `--ui-list-row-radius` (the radius of
- * a `neutral` or `prominent` row).
+ * a `neutral` or `prominent` row). A segment's corners are custom
+ * properties too, the run's: the list group writes
+ * `--ui-list-row-start-radius` and `--ui-list-row-end-radius` on its first
+ * and last child (a form's first and last row write their own), and each
+ * falls back to the subtle rung. A caller whose segment continues past its
+ * row (a fold beneath it) sets the end pair to `0` on that row, at rest
+ * (`--ui-list-row-end-radius`) and pressed
+ * (`--ui-list-row-press-end-radius`). The two at rest are not index knobs:
+ * the row's own sheet writes them in a form.
  *
  * @uiPurpose One row of a list: a leading glyph or avatar, a label and a
  *   trailing detail, as a link, a button or a static row.
@@ -138,6 +161,8 @@ export type UiListRowTrailingProminence = 'secondary' | 'primary';
  * @uiNotThis An action inside a `ui-menu` is `uiMenuItem`.
  * @uiCssVar --ui-list-row-fill A segment's fill, in place of the segment grey: a context block sets the control fill for a glass segment in a menu.
  * @uiCssVar --ui-list-row-radius The radius of a `neutral` or `prominent` row, in place of the prominent rung: a context block squares them in a card.
+ * @uiCssVar --ui-list-row-press-start-radius A pressed segment's top corners, in place of the prominent rung the press morphs to.
+ * @uiCssVar --ui-list-row-press-end-radius A pressed segment's bottom corners, in place of the prominent rung the press morphs to: `0` on a row whose segment continues beneath it.
  */
 @Component({
   // `li[uiListRow]` — semantic-list rows (schedules, menus that must stay
@@ -171,6 +196,8 @@ export type UiListRowTrailingProminence = 'secondary' | 'primary';
       "uiTrailingProminence() === 'primary' ? 'primary' : null",
     '[attr.data-label-wraps]': "uiLabelWraps() ? '' : null",
     '[attr.data-trailing-wraps]': "uiTrailingWraps() ? '' : null",
+    '[attr.data-trailing-drops]': "uiTrailingDrops() ? '' : null",
+    '[attr.data-active]': "uiActive() ? '' : null",
   },
 })
 export class UiListRow implements UiEnvironmentSource {
@@ -234,6 +261,28 @@ export class UiListRow implements UiEnvironmentSource {
    * reach the cap.
    */
   readonly uiTrailingWraps = input(false, { transform: booleanAttribute });
+  /**
+   * ≙ `ViewThatFits(in: .horizontal) { HStack { label; Spacer(); value };
+   * VStack(alignment: .trailing) { label; value } }` — for a VALUE ROW
+   * whose value is a control or a reading the row shows (a menu picker's
+   * value with its ⌃⌄, a sheet's value with its disclosure, a history
+   * line's by-line). The label keeps its words: it wraps, and never ends in
+   * an ellipsis. The value keeps its line: when the two cannot share one,
+   * the value drops under the label, a tight step below, still at the
+   * trailing edge. A row whose trailing is a fixed control (a switch, a
+   * stepper, a typed figure's pill) wraps its label beside the control
+   * instead (`uiLabelWraps`), as a Toggle's label wraps beside its switch.
+   * Not a place's look: a row gives way like this only where it says so.
+   */
+  readonly uiTrailingDrops = input(false, { transform: booleanAttribute });
+  /**
+   * The option a field's `aria-activedescendant` names: the keyboard is on
+   * it while the focus stays in the field (a country picker's search box).
+   * PAINT ONLY: the row draws the house focus ring inside its edge
+   * (`data-active`), the ring a focused row would draw; the field owns the
+   * `aria-activedescendant` that names it.
+   */
+  readonly uiActive = input(false, { transform: booleanAttribute });
 
   /** Where the row itself stands: its group's `list`, a card, a form, … */
   protected readonly standing = injectUiEnvironment();

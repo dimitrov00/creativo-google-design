@@ -101,25 +101,6 @@
     "libs/ui/patterns/src/lib/gauge/gauge.css": [
       ".ui-gauge__current > .ui-icon"
     ],
-    "libs/ui/patterns/src/lib/list-group/list-group.css": [
-      ".ui-list-group > :not(.ui-list-row)",
-      ".ui-list-group:has(.ui-list-row:focus-visible)",
-      ".ui-list-group:has(.ui-avatar) .ui-list-row[data-row-background='glass'] > [uileading]",
-      "[data-popover-surface]:has(> .ui-list-group)"
-    ],
-    "libs/ui/patterns/src/lib/list-row/list-row.css": [
-      ".ui-list-row[data-variant='prominent'] > [uitrailing]:not(.ui-button):not([data-foreground-style])",
-      ".ui-list-row[data-selected] > [uitrailing]:not(.ui-button):not([data-foreground-style])",
-      ".ui-list-row > .ui-icon[uileading]",
-      ".ui-list-row > [uileading] > .ui-icon:only-child",
-      ".ui-list-row > .ui-icon[uitrailing]",
-      ".ui-list-row > [uitrailing]:not(.ui-button) > .ui-icon",
-      ".ui-list-row__label:has(.ui-menu)",
-      ".ui-list-row > [uitrailing]:not(.ui-button):not([data-foreground-style])",
-      ".ui-list-row[data-trailing-prominence='primary'] > [uitrailing]:not(.ui-button):not([data-foreground-style])",
-      ".ui-list-row[data-trailing-wraps] > [uitrailing] > :not(.ui-icon)",
-      ".ui-list-row[data-trailing-wraps] > [uitrailing] > .ui-icon"
-    ],
     "libs/ui/patterns/src/lib/medal/medal.css": [
       ":where(:is(.ui-scroll-row, .ui-grid, [data-medal-row]):has(.ui-medal__marker:not(:empty)))",
       ":where(.ui-card[data-tone='elevated'], .ui-sheet-headline[data-media-stage])",
@@ -146,9 +127,6 @@
     "libs/ui/patterns/src/lib/reward-moment/reward-moment.css": [
       ".ui-reward-moment__burst > .ui-confetti"
     ],
-    "libs/ui/patterns/src/lib/section-header/section-header.css": [
-      ":where(:has(> .ui-section-header[data-header-prominence='standard'][data-pinned]))"
-    ],
     "libs/ui/patterns/src/lib/sheet-action-bar/sheet-action-bar.css": [
       ".ui-sheet__surface[data-ui-sheet-stacked] .ui-sheet-action-bar[data-visible]:not(.ui-sheet__surface .ui-sheet__surface *)"
     ],
@@ -162,13 +140,6 @@
     ],
     "libs/ui/patterns/src/lib/sheet-headline/sheet-headline.css": [
       ".ui-sheet__surface:has(.ui-sheet-header[data-collapsed]) .ui-sheet-headline[data-headline-style='hero'] .ui-sheet-headline__media"
-    ],
-    "libs/ui/patterns/src/lib/swipe-actions/swipe-actions.css": [
-      ".ui-list-group > .ui-swipe-actions.ui-swipe-actions",
-      ".ui-list-group > .ui-swipe-actions[data-swipe]",
-      ".ui-list-group > .ui-swipe-actions[data-swipe]:first-child",
-      ".ui-list-group > .ui-swipe-actions[data-swipe]:last-child",
-      ".ui-swipe-action > .ui-icon"
     ]
   },
   "features": {

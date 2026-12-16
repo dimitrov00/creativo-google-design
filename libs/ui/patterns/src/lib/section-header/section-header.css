@@ -240,13 +240,8 @@
      box it sticks inside), and the section clips its own TOP edge: in flow,
      with the previous section's last row right above the head, the cover
      lies wholly outside the clip and hides nothing; pinned, it shows exactly
-     the section's part that scrolled above the band. The other three sides
-     reach far out, so the rows' bleed, their focus rings and whatever
-     follows keep painting. `:where()` holds it at zero specificity, for a
-     host that clips for reasons of its own. */
-  :where(
-    :has(> .ui-section-header[data-header-prominence='standard'][data-pinned])
-  ) {
-    clip-path: inset(0 -100vmax -100vmax);
-  }
+     the section's part that scrolled above the band. The section is the
+     caller's own box, so the caller writes that clip in its own sheet
+     (`clip-path: inset(0 -100vmax -100vmax)`, the `uiPinned` contract in
+     section-header.ts): the heading names no box around it. */
 }

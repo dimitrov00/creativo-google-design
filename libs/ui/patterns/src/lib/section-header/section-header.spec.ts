@@ -462,9 +462,17 @@ describe('section-header.css · sheet headings', () => {
     // The capsule ends on the edge the cards end on, and the words and the
     // chevron stand where they stood: the glyph's box was on that edge
     // already. The leading padding stays the small button's own (compact).
-    const hugged = buttonRule(
-      `${IN_HEADER}[data-button-style='plain']:has(> .ui-icon:last-child)`,
-    );
+    // Keyed on the trailing glyph however button.css names it — the
+    // glyph last in the label, or the button's `uiTrailing` accessory slot
+    // (the heading's docblock marks the disclosure `uiTrailing`).
+    const PLAIN_HUGS = `${IN_HEADER}[data-button-style='plain']:has(> `;
+    const huggedSelector = [
+      ...buttonCss.matchAll(/(?<=^|[{};])\s*([^{};]+)\{/g),
+    ]
+      .map(([, selector]) => (selector ?? '').trim())
+      .find((selector) => selector.startsWith(PLAIN_HUGS));
+    expect(huggedSelector).toBeDefined();
+    const hugged = buttonRule(huggedSelector ?? PLAIN_HUGS);
     expect([...hugged.entries()]).toEqual([['padding-inline-end', '0']]);
     // A label without a glyph keeps both paddings: nothing else is zeroed,
     // here or in the heading's sheet.
@@ -605,12 +613,15 @@ describe('section-header.css · sheet headings', () => {
       ),
     ].map(([, alpha]) => Number(alpha));
     expect(chromeAlphas.slice(0, 7)).toEqual(alphas);
-    // The section clips its top edge alone: an in-flow head hides nothing.
+    // The section clips its top edge alone, so an in-flow head hides
+    // nothing: the section is the caller's own box, and the caller writes
+    // the clip on it (the `uiPinned` contract). The heading's sheet names
+    // no box around the heading.
+    expect(css).not.toMatch(/:has\(> \.ui-section-header/);
+    expect(css).not.toContain('clip-path');
     expect(
-      rule(
-        ":where(:has(> .ui-section-header[data-header-prominence='standard'][data-pinned]))",
-      ).get('clip-path'),
-    ).toBe('inset(0 -100vmax -100vmax)');
+      readFileSync(resolve(__dirname, 'section-header.ts'), 'utf8'),
+    ).toContain('`clip-path: inset(0 -100vmax -100vmax)`');
   });
 
   it('never uppercases a sheet heading', () => {
