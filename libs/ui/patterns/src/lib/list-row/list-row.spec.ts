@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { UiForm } from '../form/form';
 import { UiListRow, type UiListRowRole } from './list-row';
 
 @Component({
@@ -247,6 +248,13 @@ describe('UiListRow · figure, wrapping label, leading glyph', () => {
       `(?:^|[{};])\\s*${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\{([^{}]*)\\}`,
     ).exec(css)?.[1];
 
+  /** `uiTrailingWraps`' clamp: on a child of the run that holds only words… */
+  const CLAMP_ON_A_CHILD =
+    ':where(.ui-list-row[data-trailing-wraps] > [uitrailing] > :not(:has(> *)))';
+  /** …or on the run itself, when it holds only words. */
+  const CLAMP_ON_THE_SLOT =
+    '.ui-list-row[data-trailing-wraps] > [uitrailing]:not(:has(> *))';
+
   it('stamps the trailing prominence and the wrap only when asked', async () => {
     await TestBed.configureTestingModule({
       imports: [FigureHost],
@@ -366,12 +374,11 @@ describe('UiListRow · figure, wrapping label, leading glyph', () => {
     expect(run).toContain('min-inline-size: 0');
     expect(run).toContain('max-inline-size: 60%');
     expect(run).toContain('text-align: end');
-    // The clamp at zero weight on the run's children: a child that draws
-    // itself (a glyph's inline box, which never shrinks) keeps its own
-    // display, so only plain words clamp.
-    const words = body(
-      ':where(.ui-list-row[data-trailing-wraps] > [uitrailing] > *), .ui-list-row[data-trailing-wraps] > [uitrailing]:not(:has(> *))',
-    );
+    // The clamp at zero weight on the run's WORDS: the slot when it holds
+    // only words, else each child that holds only words. A child that
+    // holds anything else (a glyph's drawing, a badge, a control) keeps
+    // its own box, paint and focus ring.
+    const words = body(`${CLAMP_ON_A_CHILD}, ${CLAMP_ON_THE_SLOT}`);
     expect(words).toContain('line-clamp: 2');
     expect(words).toContain('white-space: normal');
     expect(words).toContain('text-wrap: balance');
@@ -379,6 +386,49 @@ describe('UiListRow · figure, wrapping label, leading glyph', () => {
     expect(
       css.indexOf('.ui-list-row[data-trailing-wraps] > [uitrailing] {'),
     ).toBeGreaterThan(css.indexOf('.ui-list-row > [uitrailing] {'));
+  });
+
+  it('clamps only the run’s words: never a glyph, a badge or a control a caller puts in the slot', () => {
+    const stage = document.createElement('ul');
+    stage.innerHTML = `
+      <li class="ui-list-row" data-trailing-wraps>
+        Приложени
+        <span uitrailing data-testid="run"
+          ><span data-testid="value">Безплатно подстригване (17,50 €)</span
+          ><span data-testid="glyph"><svg></svg></span
+          ><span data-testid="badge"><span data-testid="glyph-in-badge"><svg></svg></span>3</span
+          ><button type="button" data-testid="control"><span>Махни</span></button
+        ></span>
+      </li>
+      <li class="ui-list-row" data-trailing-wraps>
+        Сума
+        <span uitrailing data-testid="bare-run">17,50 €</span>
+      </li>
+    `;
+    document.body.append(stage);
+    const clamped = (testId: string): boolean => {
+      const element = stage.querySelector(
+        `[data-testid="${testId}"]`,
+      ) as HTMLElement;
+      return (
+        element.matches(CLAMP_ON_A_CHILD) || element.matches(CLAMP_ON_THE_SLOT)
+      );
+    };
+    try {
+      expect(clamped('value')).toBe(true);
+      expect(clamped('bare-run')).toBe(true);
+      for (const kept of [
+        'run',
+        'glyph',
+        'badge',
+        'glyph-in-badge',
+        'control',
+      ]) {
+        expect([kept, clamped(kept)]).toEqual([kept, false]);
+      }
+    } finally {
+      stage.remove();
+    }
   });
 
   it('gives its slots the ladder’s 20 through the knob a glyph reads, one level deep', () => {
@@ -449,6 +499,54 @@ describe('UiListRow · figure, wrapping label, leading glyph', () => {
       css.indexOf('.ui-list-row[data-trailing-drops] > .ui-list-row__label {'),
     ).toBeGreaterThan(
       css.indexOf('.ui-list-row[data-label-wraps] > .ui-list-row__label {'),
+    );
+  });
+
+  it('drops the value in a form too: the input said wins over the columns the place lays out', async () => {
+    @Component({
+      imports: [UiForm, UiListRow],
+      template: `
+        <form uiForm>
+          <ui-list-row data-testid="form-drop-row" uiTrailingDrops>
+            Кой може да записва
+            <span uiTrailing>Всички</span>
+          </ui-list-row>
+        </form>
+      `,
+    })
+    class FormDropHost {}
+    await TestBed.configureTestingModule({
+      imports: [FormDropHost],
+      errorOnUnknownElements: true,
+      errorOnUnknownProperties: true,
+    }).compileComponents();
+    const fixture = TestBed.createComponent(FormDropHost);
+    fixture.detectChanges();
+    const row = fixture.nativeElement.querySelector(
+      '[data-testid="form-drop-row"]',
+    ) as HTMLElement;
+    // The place lays the row out in columns, and the row says it drops.
+    expect(row.getAttribute('data-row-layout')).toBe('columns');
+    expect(row.hasAttribute('data-trailing-drops')).toBe(true);
+
+    // A form's column gives the value a zero basis, which fits on any line,
+    // so it would never drop and its one line would run into the label. The
+    // drop gives it back its own width, and says so after the column at the
+    // same weight.
+    const columns = ".ui-list-row[data-row-layout='columns'] > [uitrailing]";
+    const drops = '.ui-list-row[data-trailing-drops] > [uitrailing]';
+    expect(body(columns)).toContain('flex: 1 1 0');
+    expect(body(drops)).toContain('flex: 0 0 auto');
+    expect(css.indexOf(`${drops} {`)).toBeGreaterThan(
+      css.indexOf(`${columns} {`),
+    );
+    // …and the label its own basis over the column's 40%.
+    const columnLabel =
+      ".ui-list-row[data-row-layout='columns'] > .ui-list-row__label";
+    const dropLabel = '.ui-list-row[data-trailing-drops] > .ui-list-row__label';
+    expect(body(columnLabel)).toContain('flex: 0 0 40%');
+    expect(css.indexOf(`${dropLabel} {`)).toBeGreaterThan(
+      css.indexOf(`${columnLabel} {`),
     );
   });
 
@@ -527,6 +625,25 @@ describe('UiListRow · disabled', () => {
     expect(at).toBeGreaterThan(
       css.indexOf('a.ui-list-row, button.ui-list-row {'),
     );
+  });
+
+  /*
+   * …AND DRAWN WHOLE (≙ `\.isEnabled`, which dims all a disabled row
+   * holds): its quiet lines read the same tertiary ink through the channel
+   * they read, so a trailing › or a secondary line never reads darker than
+   * the title (a disabled «Свържи профил» kept its › secondary).
+   */
+  it('points the quiet channel at the same tertiary ink, so its detail and its quiet lines dim with its words', () => {
+    const at = css.indexOf(`${DISABLED} {`);
+    const rule = css.slice(at, css.indexOf('}', at));
+    expect(rule).toContain('--ui-quiet-ink: var(--sys-color-tertiary-label)');
+    // The trailing detail reads that channel: nothing restates its ink.
+    expect(css).toContain(
+      'color: var(--ui-quiet-ink, var(--sys-color-secondary-label))',
+    );
+    // Outweighs a chosen row's channel (the wash's secondary ink for a fill)
+    // by its own weight, and comes after it.
+    expect(at).toBeGreaterThan(css.indexOf('.ui-list-row[data-selected] {'));
   });
 });
 

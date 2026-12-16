@@ -24,6 +24,12 @@ import {
  * (`data-holds-list`, in its own sheet): the popover's material, its
  * corners the run's outer corners plus the rim. So no sheet of the list
  * names the surface, and the surface's sheet names no list.
+ *
+ * ONE TOKEN, THIS ONE. A surface provides it with `provideUiPopoverSurface()`
+ * from here (`@creativo/ui/patterns`; `ui-menu` beside it imports
+ * `../list-group/list-group`). A run injects it optionally, so a surface
+ * that provided a token of its own would simply never be told, and nothing
+ * would say so: the platter would be gone.
  */
 export interface UiPopoverSurface {
   /** How many runs of rows stand on the surface now. */

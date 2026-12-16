@@ -389,12 +389,16 @@
      over the next row's first two pixels, and that row — opaque, positioned
      like every interactive row, and later in the document — painted over
      it, so the ring showed on three sides. One step up while focused, as
-     the section header's action takes for the same reason; a row is a flex
-     item of the run, so the step holds for a static row and a wrapped one
-     too. The run isolates itself while one of its rows is focused
-     (list-group.css), so `1` orders the row among its neighbours and
-     nowhere else. */
+     the section header's action takes for the same reason. A wrapped row
+     is no flex item of the run — its cell is (list-group.css) — so a
+     z-index holds on it only where it is positioned: an interactive row
+     is already, and a focusable static one (a held shop's checkbox,
+     `aria-disabled`, in its `li`) is made so while focused, or the next
+     row would still paint over its ring. The run isolates itself while
+     one of its rows is focused (list-group.css), so `1` orders the row
+     among its neighbours and nowhere else. */
   .ui-list-row[data-ui-context='list']:focus-visible {
+    position: relative;
     z-index: 1;
   }
 
@@ -587,6 +591,7 @@
      glass segment on a menu's material) the row writes the secondary ink
      made for one (`--ui-quiet-ink`, the glass rule above) and the detail
      reads it, as a quiet line does: the plain ink read 4.20:1 there in dark.
+     A disabled row points the same channel at its tertiary words (below).
 
      An element that draws its own ink keeps it: the rule weighs a single
      type selector (0,0,1: `:not(svg)`, a slot is never an svg), under any
@@ -646,10 +651,14 @@
     text-align: end;
   }
 
-  /* The clamp, on the run's words: at zero specificity on the run's
-     children, so a child that draws itself (a glyph's own inline box, a
-     badge, a stack) keeps its own display and only plain words clamp. */
-  :where(.ui-list-row[data-trailing-wraps] > [uitrailing] > *),
+  /* The clamp, on the run's WORDS: the slot when it holds only words (a
+     bare figure), else each child of it that holds only words (the value's
+     span before the disclosure). A child that holds anything else — a
+     glyph (its drawing), a badge, a stack, a control — is no run of words,
+     so it keeps its own box, its paint and its focus ring, unclipped. At
+     zero specificity on the children, so a child that draws itself still
+     keeps its own display. */
+  :where(.ui-list-row[data-trailing-wraps] > [uitrailing] > :not(:has(> *))),
   .ui-list-row[data-trailing-wraps] > [uitrailing]:not(:has(> *)) {
     display: -webkit-box;
     -webkit-box-orient: vertical;
@@ -671,7 +680,10 @@
      still at the trailing edge. The row wraps instead of clamping the
      value — the label keeps its words, the value keeps its line. After
      the wrapping label, so its basis wins on a row that says both, and
-     after a form's columns, so the input said wins over the place. */
+     after a form's columns, so the input said wins over the place: the
+     value takes its own width as its basis there too (a form's column
+     gives it a zero basis, which fits on any line and so never drops —
+     its one line ran into the label instead). */
   .ui-list-row[data-trailing-drops] {
     flex-wrap: wrap;
     row-gap: var(--sys-space-tight);
@@ -683,6 +695,7 @@
     text-wrap: pretty;
   }
   .ui-list-row[data-trailing-drops] > [uitrailing] {
+    flex: 0 0 auto;
     margin-inline-start: auto;
     white-space: nowrap;
   }
@@ -699,19 +712,28 @@
 
   /* DISABLED ≙ `.disabled(true)` on a List row's Button: the words go to
      the tertiary ink, the ink of a disabled control's words
-     (docs/styling-conventions.md), and the leading glyph with them; the
-     trailing detail stays the quiet ink it was. Never by opacity, which
-     would fade the segment's fill too. A menu draws its own disabled
-     commands (menu.css: the secondary ink at the disabled opacity), so a
-     row standing in a menu, or on its glass, is left to it; and a
-     prominent row keeps its on-primary ink, which a tertiary word on the
-     primary fill would not be. After the role, so a disabled destructive
-     row dims as well. */
+     (docs/styling-conventions.md), and the leading glyph with them. Never
+     by opacity, which would fade the segment's fill too. A menu draws its
+     own disabled commands (menu.css: the secondary ink at the disabled
+     opacity), so a row standing in a menu, or on its glass, is left to it;
+     and a prominent row keeps its on-primary ink, which a tertiary word on
+     the primary fill would not be. After the role, so a disabled
+     destructive row dims as well.
+
+     THE ROW IS DRAWN WHOLE IN THAT INK (SwiftUI dims everything a disabled
+     row holds through `\.isEnabled`): its quiet lines too — the trailing
+     detail, a `uiForegroundStyle="secondary"` line, a status line's
+     detail — through the channel they read (`--ui-quiet-ink`), which the
+     row points at the same tertiary ink. Left on the secondary ink, they
+     read darker than the title they belong to (a disabled «Свържи
+     профил» with its › still secondary). Over a chosen row's wash too: a
+     held, picked shop is no pick a person can make. */
   .ui-list-row:not(
       [data-ui-context='menu'],
       [data-row-background='glass'],
       [data-variant='prominent']
     ):is(:disabled, [aria-disabled='true']) {
     color: var(--sys-color-tertiary-label);
+    --ui-quiet-ink: var(--sys-color-tertiary-label);
   }
 }

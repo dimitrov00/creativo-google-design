@@ -91,9 +91,14 @@ describe('list-group.css', () => {
   it('paints a focused row above the row after it, so the next segment cannot cover its ring', () => {
     // The row steps up where it stands in a list: its own context, no
     // rule of the group's over its children.
-    expect(
-      rowRule(".ui-list-row[data-ui-context='list']:focus-visible"),
-    ).toContain('z-index: 1;');
+    const focused = rowRule(
+      ".ui-list-row[data-ui-context='list']:focus-visible",
+    );
+    expect(focused).toContain('z-index: 1;');
+    // A wrapped row is no flex item of the run (its cell is), so the step
+    // holds only on a positioned row: a focusable static one (a held
+    // shop's checkbox in its `li`) is made so while focused.
+    expect(focused).toContain('position: relative;');
     // The seam the ring crosses is the half unit this file sets.
     expect(rule('.ui-list-group')).toContain(
       'gap: calc(var(--sys-space-unit) / 2);',
@@ -124,6 +129,14 @@ describe('list-group.css', () => {
     expect(rule('.ui-list-group > :last-child')).toContain(
       '--ui-list-row-end-radius: var(--control-radius-prominent);',
     );
+  });
+
+  it('starts its own quiet channel: a run nested in a chosen, glass or disabled row never reads the ink made for that row', () => {
+    // The channel a row writes for its quiet lines inherits; the run resets
+    // it, as it resets the corners, and its own rows write their own.
+    const group = rule('.ui-list-group');
+    expect(group).toContain('--ui-quiet-ink: initial;');
+    expect(group).toContain('--ui-quiet-ink-highlighted: initial;');
   });
 
   it('a selected row on a popover lays the wash over the glass: the segment’s own fill, which the menu’s context block sets', () => {

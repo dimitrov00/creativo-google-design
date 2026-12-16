@@ -21,6 +21,14 @@
     --ui-list-row-end-radius: initial;
     --ui-list-row-press-start-radius: initial;
     --ui-list-row-press-end-radius: initial;
+    /* …and the quiet channel a row writes for what its quiet lines read
+       (`--ui-quiet-ink` and its twin, list-row.css: a chosen row's wash, a
+       glass segment, a disabled row). It inherits, so without the reset a
+       run nested in such a row — a popover opened from its slot — would
+       read the ink made for the outer row's fill on its own segments. Each
+       run's rows write their own. */
+    --ui-quiet-ink: initial;
+    --ui-quiet-ink-highlighted: initial;
   }
   .ui-list-group > :first-child {
     --ui-list-row-start-radius: var(--control-radius-prominent);
