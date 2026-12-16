@@ -450,8 +450,11 @@
   flex: 0 0 auto;
   /* The monogram's type at a mark's size: the fit keeps the small size's
      footnote, which overfills a 22px disc, and the avatar has no knob for
-     its type. */
+     its type. The weight with it: the small size's `font` shorthand resets
+     the avatar's bold to the footnote's 500, and nine pixels of letter on
+     a coloured disc need the 700 to read. */
   font-size: 0.5625rem;
+  font-weight: 700;
 }
 
 /* ── A FAILED WRITE, IN A ROW OF ITS OWN ──────────────────────────────
@@ -654,7 +657,14 @@
  * above): the card passes `[receded]` — past, and not a hollow card. */
 
 /* The discs stop the hatch rather than letting it run across a face — the
-   cut-out is the card's own ground, so they read as sitting ON the card. */
+   cut-out is the card's own ground, so they read as sitting ON the card.
+   The client's face is a wrapper, and its avatar's see-through film shows
+   the cut-out under it. On the barber's disc the cut-out is the COLOUR
+   under the avatar's fill, which the avatar lays as an image: the chair's
+   tone (`--ui-avatar-fill`) covers it, so a past card keeps its chair's
+   disc and a monogram that reads (2026-12-16; before, the cut-out replaced
+   the tone and left a near-ground disc with a letter you could barely
+   see). */
 .agenda-card[data-past] :is(.agenda-card__face, .agenda-card__barber-face) {
   border-radius: 50%;
   corner-shape: round;

@@ -305,6 +305,9 @@
   display: none;
 }
 
+/* The `staff-toolbar` breakpoint, 37.5rem here and in the search's query
+   below, is `REGULAR_BAR_REM` in `regular-bar.ts`, where the chart
+   button reads the same bar width to show its title: change them together. */
 @container staff-toolbar (width >= 37.5rem) {
   .staff-view-segments {
     display: inline-flex;
@@ -312,6 +315,17 @@
 
   .staff-view-menu {
     display: none;
+  }
+
+  /* With the menu gone the cluster's first DRAWN segment is the one after
+     it — the chart, or search where the chart is not offered — and it takes
+     the group's leading capsule pair. The menu is still the wrapper's
+     `:first-child` (`shared/staff-cluster.css`), so that rule alone left the
+     leading end on the subtle rung against a capsule at the trailing one. */
+  .staff-cluster > .staff-view-menu + .staff-cluster__item {
+    border-start-start-radius: calc(var(--control-size-regular) / 2);
+    border-end-start-radius: calc(var(--control-size-regular) / 2);
+    corner-shape: round;
   }
 }
 

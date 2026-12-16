@@ -1,4 +1,5 @@
 import { runViewTransition } from '../shared/view-transition';
+import { contentWidthOf, isRegularBar } from './regular-bar';
 import { ROW_WAIT_MS } from './staff-day-save';
 import { StaffWeekStrip } from './week-strip';
 import { bindRouteInputs } from './route-inputs';
@@ -266,8 +267,6 @@ const CLEARANCE = 12;
 const ANCHOR_FRAMES = 24;
 /** Close enough, in px — sub-pixel layout must not keep the loop alive. */
 const ANCHOR_TOLERANCE = 2;
-/** A regular-width top bar, in rem: the `staff-toolbar` container query's 37.5rem. */
-const REGULAR_BAR_REM = 37.5;
 
 /**
  * `/staff/schedule` — the shop's day, one lane per chair.
@@ -382,7 +381,8 @@ export class StaffDashboard {
    * segments and the search join it at, `staff-dashboard.chrome.css`): a
    * regular width, where the chart button shows its title beside its glyph
    * (≙ `.labelStyle(.titleAndIcon)` under `horizontalSizeClass == .regular`).
-   * Read off the bar's content box, as its container query is.
+   * Read off the bar's content box, as its container query is
+   * (`regular-bar.ts`).
    */
   protected readonly toolbarRegular = signal(false);
 
@@ -402,14 +402,15 @@ export class StaffDashboard {
         `${Math.round(bar.getBoundingClientRect().height)}px`,
       );
     publish();
+    // The first answer NOW, in the render hook, so a wide bar's first paint
+    // has the chart's title: set from the observer's first callback it drew
+    // a frame late, and the widening capsule shifted the cluster.
+    this.toolbarRegular.set(isRegularBar(bar, contentWidthOf(bar)));
     if (typeof ResizeObserver !== 'function') return;
     const observer = new ResizeObserver((entries) => {
       publish();
       const width = entries.at(-1)?.contentRect.width ?? 0;
-      const rem = parseFloat(
-        getComputedStyle(bar.ownerDocument.documentElement).fontSize,
-      );
-      this.toolbarRegular.set(width >= REGULAR_BAR_REM * rem);
+      this.toolbarRegular.set(isRegularBar(bar, width));
     });
     observer.observe(bar);
     this.destroyRef.onDestroy(() => observer.disconnect());
