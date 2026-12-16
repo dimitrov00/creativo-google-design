@@ -31,7 +31,14 @@ import { ScFigure, ScFigures } from '@showcase/shared/figure';
   styles: `
     .form-usage {
       display: grid;
+      justify-items: start;
       gap: var(--sys-space-compact);
+    }
+
+    /* The text field takes the column; a value field's capsule hugs its
+       value, as a compact DatePicker's does. */
+    .form-usage > input {
+      justify-self: stretch;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
