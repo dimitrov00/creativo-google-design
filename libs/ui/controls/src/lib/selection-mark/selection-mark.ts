@@ -13,7 +13,10 @@ import { UiIcon } from '@creativo/ui/icons';
  * while you choose pictures (≙ `Image(systemName: "checkmark.circle.fill")`
  * over a selected item, an empty `circle` over the rest; owner ruling R12,
  * 2026-12-16). One mark for every picture that can be chosen: a service
- * card's cover, a gallery's tile.
+ * card's cover, a gallery's tile. A face is not such a picture: a person
+ * tile ticks its person with a badge of its own at the face's foot, cut
+ * out of the ground the tile stands on (as an avatar wears a badge), not a
+ * mark in a photograph's corner.
  *
  * - At rest it is an empty white ring over a light film, which says «this
  *   can be chosen» over any photograph.
@@ -44,8 +47,9 @@ import { UiIcon } from '@creativo/ui/icons';
  * @uiAliases selection check, selection indicator, check circle, checkmark
  *   badge, selected mark, pick mark, photo check, tick
  * @uiNotThis A chosen row in a list is `ui-list-row` with `uiSelected`; a
- *   choice among a few options is `ui-choice-tiles`; an item done is
- *   `ui-icon` `checklist.complete`.
+ *   choice among a few options is `ui-choice-tiles`; a chosen person is
+ *   `uiPersonTile` with `uiSelected` (its badge at the face's foot); an
+ *   item done is `ui-icon` `checklist.complete`.
  * @uiState data-selected Present while the picture is chosen.
  * @uiState data-unavailable Present while the picture cannot be chosen and is not chosen.
  */

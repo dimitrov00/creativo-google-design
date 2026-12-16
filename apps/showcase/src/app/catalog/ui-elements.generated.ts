@@ -3795,7 +3795,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       'tick',
     ],
     notThis:
-      'A chosen row in a list is `ui-list-row` with `uiSelected`; a choice among a few options is `ui-choice-tiles`; an item done is `ui-icon` `checklist.complete`.',
+      "A chosen row in a list is `ui-list-row` with `uiSelected`; a choice among a few options is `ui-choice-tiles`; a chosen person is `uiPersonTile` with `uiSelected` (its badge at the face's foot); an item done is `ui-icon` `checklist.complete`.",
     partOf: null,
     api: [
       {
