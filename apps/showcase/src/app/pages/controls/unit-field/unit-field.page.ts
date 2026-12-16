@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { UiUnitField } from '@creativo/ui/controls';
 import { UiStack } from '@creativo/ui/layout';
-import { UiForegroundStyleDirective } from '@creativo/ui/modifiers';
 import { UiListGroup, UiListRow } from '@creativo/ui/patterns';
 import {
   ScAnatomy,
@@ -37,7 +36,6 @@ const SNAP_MINUTES = 5;
     ScPage,
     ScPractice,
     ScSection,
-    UiForegroundStyleDirective,
     UiListGroup,
     UiListRow,
     UiStack,
@@ -61,7 +59,7 @@ export class UnitFieldPage {
     {
       target: '.ui-unit-field__unit',
       label: 'Unit',
-      note: 'Its own quiet word after the figure, not part of the value.',
+      note: 'Its own word after the figure, not part of the value: the capsule’s ink, a role quieter when plain.',
     },
     {
       target: '.ui-unit-field__label',
@@ -71,9 +69,9 @@ export class UnitFieldPage {
       at: 0.5,
     },
     {
-      target: '.unit-field__pill',
-      label: 'Owner’s surface',
-      note: 'A pill or a row. The field paints no surface of its own.',
+      target: '.ui-value-field',
+      label: 'Capsule',
+      note: 'Bordered: the value’s capsule, drawn by the field. Plain draws none.',
       side: 'bottom',
       at: 0.9,
     },
@@ -111,9 +109,9 @@ export class UnitFieldPage {
   protected readonly numeric = signal('30');
   protected readonly interval = signal('2');
 
-  /** The two inks of a unit. */
-  protected readonly quiet = signal('7');
-  protected readonly oneInk = signal('7');
+  /** The two styles, each with a figure of its own. */
+  protected readonly bordered = signal('7');
+  protected readonly plain = signal('7');
 
   /**
    * Accepts a whole number of minutes, snapped to the grain; refuses

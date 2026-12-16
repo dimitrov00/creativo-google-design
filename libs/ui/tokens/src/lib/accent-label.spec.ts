@@ -82,6 +82,9 @@ const couponCardCss = at(
   'libs/ui/patterns/src/lib/coupon-card/coupon-card.css',
 );
 const unitFieldCss = at('libs/ui/controls/src/lib/unit-field/unit-field.css');
+/** The value fields' one capsule (A.3, R18): the pill the fields draw. */
+const valueFieldCss = at('libs/ui/controls/src/lib/unit-field/value-field.css');
+const VALUE_CAPSULE = ".ui-value-field[data-value-field-style='bordered']";
 
 const CHOSEN_DAY = ".ui-date-badge[data-state='selected']";
 const PICKER_TODAY = ".ui-date-badge[data-today]:not([data-state='selected'])";
@@ -444,6 +447,19 @@ describe.each(THEMES)(
       },
     );
 
+    // THE VALUE FIELDS' CAPSULE paints this pill (value-field.css), under
+    // the primary ink; its value and its unit (at the capsule's ink) read
+    // that ink on every ground the capsule stands on.
+    it.each(Object.entries(grounds))(
+      `the value capsule’s value and unit, in the primary ink, read at ${FLOOR}:1 on it over the %s`,
+      (_, under) => {
+        const primary = opaque('--sys-color-foreground', tokens);
+        expect(
+          contrastRatio(primary, over(pill, under)),
+        ).toBeGreaterThanOrEqual(FLOOR);
+      },
+    );
+
     it('stays a step under the primary ink', () => {
       const primary = opaque('--sys-color-foreground', tokens);
       expect(contrastRatio(ink, surface)).toBeLessThan(
@@ -494,6 +510,24 @@ describe('the words printed on a fill read the fill’s ink', () => {
       );
     },
   );
+
+  it('a value capsule paints the value pill measured above, its unit at its own ink', () => {
+    const body = ruleBody(valueFieldCss, VALUE_CAPSULE);
+    expect(declared(body, 'color')).toBe('var(--sys-color-foreground)');
+    // `currentColor` is the foreground the rule sets: the pill above.
+    expect(foldSelector(declared(body, 'background') ?? '')).toBe(
+      'color-mix(in srgb, currentColor var(--sys-alpha-interactive), transparent)',
+    );
+    expect(
+      declared(
+        ruleBody(
+          unitFieldCss,
+          ".ui-unit-field[data-value-field-style='bordered'] .ui-unit-field__unit, .ui-unit-field[data-value-field-style='bordered'] .ui-unit-field__native::placeholder",
+        ),
+        'color',
+      ),
+    ).toBe('currentColor');
+  });
 
   it('draws a past date tile’s day — the figure — in the primary ink', () => {
     expect(

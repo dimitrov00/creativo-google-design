@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ViewEncapsulation,
+  booleanAttribute,
   computed,
   input,
   output,
@@ -15,6 +16,7 @@ import {
   VALUE_FIELD_LOOKS,
   resolveValueFieldLook,
   type UiValueFieldSize,
+  type UiValueFieldStyle,
 } from './unit-field.context';
 
 let nextUnitId = 0;
@@ -42,6 +44,19 @@ let nextUnitId = 0;
  * Focus is drawn on the whole field, the way the time field draws it, so
  * the three fields of a sheet wear one ring.
  *
+ * THE CAPSULE (`uiValueFieldStyle="bordered"`, owner ruling R18; ≙ the
+ * grey capsule a compact `DatePicker` draws round its value in a `Form`
+ * row): the field draws the value's capsule itself, because the capsule is
+ * the control's own look — the bordered button's neutral face, the small
+ * rung's height in a row, the accent's open wash while it is typed in or
+ * pressed, its own ring round the capsule, and the unit at the capsule's
+ * ink so «14 дни» reads as one figure (the quiet unit read 3.28:1 on the
+ * lift in dark). ONE recipe with the time field's (`value-field.css`), so
+ * a start time and a duration on one sheet are one pair. `plain` (the
+ * default) draws the words alone, for an owner that draws its own surface
+ * (a bordered form field). `uiDisabled` (≙ `.disabled(_:)`) dims it and
+ * takes the input out of reach.
+ *
  * THE WHOLE FIELD TAKES THE TAP, not the digits alone: the figure and its
  * unit sit in a `<label>` around the native input, so a tap on the unit, or
  * on the pill's padding beside either, lands in the input. Everything the
@@ -51,11 +66,14 @@ let nextUnitId = 0;
  * @uiPurpose A typed figure with its unit beside it, such as 30 min or 10,00
  *   €.
  * @uiSwiftUI `TextField(_:value:format:)`
- * @uiAliases number input, numeric field, suffix, price input, duration, unit
+ * @uiAliases number input, numeric field, suffix, price input, duration, unit,
+ *   value pill, value capsule
  * @uiNotThis A sum that is the whole screen is `ui-amount-field`; a time of
  *   day is `ui-time-field`; a bounded value is `ui-slider`.
- * @uiCssVar --ui-field-ring The field's focus ring, in place of the accent ring: an owner that draws the surface (a pill) sets it to none and rings itself.
- * @uiCssVar --ui-unit-field-unit-ink The unit's (and the placeholder's) ink, in place of the secondary on-fill rung: a pill that reads the figure and its unit as one sets currentColor.
+ * @uiState data-value-field-style What it draws round the value: `plain`, the words alone; `bordered`, the capsule (`uiValueFieldStyle`).
+ * @uiState data-disabled Present while the field is disabled (`uiDisabled`): dimmed, out of reach.
+ * @uiCssVar --ui-field-ring The field's focus ring, in place of the accent ring: a plain field's owner that draws the surface sets it to none and rings itself.
+ * @uiCssVar --ui-unit-field-unit-ink The unit's (and the placeholder's) ink, in place of the secondary on-fill rung: a plain field's owner that reads the figure and its unit as one sets currentColor (the capsule does so itself).
  */
 @Component({
   selector: 'ui-unit-field',
@@ -77,6 +95,7 @@ let nextUnitId = 0;
         [attr.aria-label]="uiLabel()"
         [attr.aria-describedby]="uiUnit() ? unitId : null"
         [attr.data-testid]="uiTestId()"
+        [disabled]="uiDisabled()"
         (input)="uiInput.emit(native.value)"
         (change)="commit(native)"
       />
@@ -87,13 +106,16 @@ let nextUnitId = 0;
       }
     </label>
   `,
-  styleUrl: './unit-field.css',
+  // The capsule is one recipe for both value fields (`value-field.css`).
+  styleUrls: ['./unit-field.css', './value-field.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: {
-    class: 'ui-unit-field',
+    class: 'ui-unit-field ui-value-field',
     '[attr.data-ui-context]': 'environment().context',
     '[attr.data-control-size]': 'look().controlSize',
+    '[attr.data-value-field-style]': 'uiValueFieldStyle()',
+    '[attr.data-disabled]': "uiDisabled() ? '' : null",
   },
 })
 export class UiUnitField {
@@ -115,14 +137,20 @@ export class UiUnitField {
   readonly uiId = input<string | null>(null);
   readonly uiTestId = input<string | null>(null);
   /**
-   * The size rung of the surface the owner draws around the field. The field
-   * paints no surface of its own, so both rungs keep the small rung's box (a
-   * taller one would grow every pill that holds a field) and both answer a
+   * The size rung. A plain field paints no surface, so both rungs keep the
+   * small rung's box (a taller one would grow every surface an owner draws
+   * round it); the capsule (`bordered`) is the rung's height. Both answer a
    * tap across the 44 floor. Unset, the rung where it stands asks for
    * (`unit-field.context.ts`): `small` as a row's trailing value, else
    * `regular`.
    */
   readonly uiControlSize = input<UiValueFieldSize | undefined>(undefined);
+  /** What it draws round the value: `plain`, the words alone (an owner
+   *  draws the surface); `bordered`, the value's capsule (≙ a compact
+   *  `DatePicker`'s). */
+  readonly uiValueFieldStyle = input<UiValueFieldStyle>('plain');
+  /** ≙ `.disabled(_:)`: dimmed, and the input takes no entry. */
+  readonly uiDisabled = input(false, { transform: booleanAttribute });
 
   /** Where the field stands: the nearest container's environment. */
   protected readonly environment = injectUiEnvironment();

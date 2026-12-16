@@ -22,6 +22,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/button/src/lib/badge/badge.ts': [
     {
+      date: '2026-12-17',
+      subject:
+        "fix(ui): a badge's words are its own foreground, recorded and held (client card #4)",
+    },
+    {
       date: '2026-12-16',
       subject:
         'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
@@ -1118,6 +1123,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/person-tile/person-tile.ts': [
     {
+      date: '2026-12-17',
+      subject:
+        "docs(ui): the person tile's badge is its own, not the selection mark",
+    },
+    {
       date: '2026-12-16',
       subject:
         'feat(ui): a type role sets no colour, and a disabled control keeps the arrow',
@@ -2119,6 +2129,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/patterns/src/lib/notice/notice.ts': [
+    {
+      date: '2026-12-17',
+      subject:
+        "feat(ui): a notice's action is the accent's bordered button (R11)",
+    },
     {
       date: '2026-12-16',
       subject:

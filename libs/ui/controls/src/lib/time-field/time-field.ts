@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ViewEncapsulation,
+  booleanAttribute,
   computed,
   input,
   output,
@@ -15,6 +16,7 @@ import {
   VALUE_FIELD_LOOKS,
   resolveValueFieldLook,
   type UiValueFieldSize,
+  type UiValueFieldStyle,
 } from '../unit-field/unit-field.context';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiForegroundStyleDirective } from '@creativo/ui/modifiers';
@@ -43,12 +45,27 @@ import { UiForegroundStyleDirective } from '@creativo/ui/modifiers';
  * focus — its picker is up — as a compact `DatePicker` tints its value
  * while it is being edited.
  *
+ * THE CAPSULE (`uiValueFieldStyle="bordered"`, owner ruling R18; ≙ the
+ * grey capsule a compact `DatePicker` draws round its time in a `Form`
+ * row): the field draws the value's capsule itself, because the capsule is
+ * the control's own look — the bordered button's neutral face (the date
+ * pill's, beside it on a sheet), the small rung's height in a row, the
+ * accent's open wash while its picker is up or it is pressed, and its own
+ * ring round the capsule. ONE recipe with the unit field's
+ * (`value-field.css`), so a start time and a duration read as one pair.
+ * `plain` (the default) draws the face alone, for an owner that draws its
+ * own surface. `uiDisabled` (≙ `.disabled(_:)`) dims it and keeps the
+ * picker shut.
+ *
  * @uiPurpose A time of day as HH:mm, picked with the platform's own time
  *   picker behind the design system's face.
  * @uiSwiftUI `DatePicker` with `displayedComponents: .hourAndMinute`
- * @uiAliases time picker, time input, clock, hour, timepicker
+ * @uiAliases time picker, time input, clock, hour, timepicker, value pill,
+ *   value capsule
  * @uiNotThis A length of time in minutes is `ui-unit-field`.
- * @uiCssVar --ui-field-ring The field's focus ring, in place of the accent ring: an owner that draws the surface (a pill) sets it to none and rings itself.
+ * @uiState data-value-field-style What it draws round the value: `plain`, the face alone; `bordered`, the capsule (`uiValueFieldStyle`).
+ * @uiState data-disabled Present while the field is disabled (`uiDisabled`): dimmed, its picker shut.
+ * @uiCssVar --ui-field-ring The field's focus ring, in place of the accent ring: a plain field's owner that draws the surface sets it to none and rings itself.
  */
 @Component({
   selector: 'ui-time-field',
@@ -73,18 +90,22 @@ import { UiForegroundStyleDirective } from '@creativo/ui/modifiers';
       [attr.max]="uiMax()"
       [attr.aria-label]="uiLabel()"
       [attr.data-testid]="uiTestId()"
+      [disabled]="uiDisabled()"
       (input)="uiValueChange.emit(native.value)"
       (change)="uiValueChange.emit(native.value)"
       (click)="open(native)"
     />
   `,
-  styleUrl: './time-field.css',
+  // The capsule is one recipe for both value fields (`value-field.css`).
+  styleUrls: ['./time-field.css', '../unit-field/value-field.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: {
-    class: 'ui-time-field',
+    class: 'ui-time-field ui-value-field',
     '[attr.data-ui-context]': 'environment().context',
     '[attr.data-control-size]': 'look().controlSize',
+    '[attr.data-value-field-style]': 'uiValueFieldStyle()',
+    '[attr.data-disabled]': "uiDisabled() ? '' : null",
   },
 })
 export class UiTimeField {
@@ -100,14 +121,20 @@ export class UiTimeField {
   readonly uiId = input<string | null>(null);
   readonly uiTestId = input<string | null>(null);
   /**
-   * The size rung of the surface the owner draws around the field. The field
-   * paints no surface of its own, so both rungs keep the small rung's box (a
-   * taller one would grow every pill that holds a field) and both answer a
+   * The size rung. A plain field paints no surface, so both rungs keep the
+   * small rung's box (a taller one would grow every surface an owner draws
+   * round it); the capsule (`bordered`) is the rung's height. Both answer a
    * tap across the 44 floor. Unset, the rung where it stands asks for
    * (`unit-field.context.ts`): `small` as a row's trailing value, else
    * `regular`.
    */
   readonly uiControlSize = input<UiValueFieldSize | undefined>(undefined);
+  /** What it draws round the value: `plain`, the face alone (an owner
+   *  draws the surface); `bordered`, the value's capsule (≙ a compact
+   *  `DatePicker`'s). */
+  readonly uiValueFieldStyle = input<UiValueFieldStyle>('plain');
+  /** ≙ `.disabled(_:)`: dimmed, and the picker stays shut. */
+  readonly uiDisabled = input(false, { transform: booleanAttribute });
 
   /** Where the field stands: the nearest container's environment. */
   protected readonly environment = injectUiEnvironment();
@@ -126,7 +153,7 @@ export class UiTimeField {
   readonly uiValueChange = output<string>();
 
   protected open(native: HTMLInputElement): void {
-    if (typeof native.showPicker !== 'function') return;
+    if (native.disabled || typeof native.showPicker !== 'function') return;
     try {
       native.showPicker();
     } catch {

@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { UiTimeField } from '@creativo/ui/controls';
 import { UiStack } from '@creativo/ui/layout';
-import { UiForegroundStyleDirective } from '@creativo/ui/modifiers';
 import { UiListGroup, UiListRow } from '@creativo/ui/patterns';
 import {
   ScAnatomy,
@@ -30,7 +29,6 @@ import { ScContextTable } from '@showcase/shared/context-table';
     ScPage,
     ScPractice,
     ScSection,
-    UiForegroundStyleDirective,
     UiListGroup,
     UiListRow,
     UiStack,
@@ -63,9 +61,9 @@ export class TimeFieldPage {
       at: 0.5,
     },
     {
-      target: '.time-field__pill',
-      label: 'Owner’s surface',
-      note: 'A pill or a row. The field paints no surface of its own.',
+      target: '.ui-value-field',
+      label: 'Capsule',
+      note: 'Bordered: the time’s capsule, drawn by the field. Plain draws none.',
       side: 'bottom',
       at: 0.92,
     },
@@ -88,4 +86,8 @@ export class TimeFieldPage {
 
   /** A start on a quarter-hour grain, inside the shop's day. */
   protected readonly bounded = signal('10:30');
+
+  /** The two styles, each with a time of its own. */
+  protected readonly bordered = signal('09:30');
+  protected readonly plain = signal('09:30');
 }

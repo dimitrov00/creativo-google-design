@@ -460,15 +460,13 @@
     <ui-list-group>
       <ui-list-row uiSize="regular">
         Duration
-        <span
+        <ui-unit-field
           uiTrailing
-          uiButton
-          uiButtonStyle="bordered"
-          uiTint="neutral"
-          uiControlSize="small"
-        >
-          <ui-unit-field uiValue="30" uiUnit="min" uiLabel="Duration" />
-        </span>
+          uiValueFieldStyle="bordered"
+          uiValue="30"
+          uiUnit="min"
+          uiLabel="Duration"
+        />
       </ui-list-row>
     </ui-list-group>
     } @case ('amount-field') {
@@ -483,15 +481,12 @@
     <ui-list-group>
       <ui-list-row uiSize="regular">
         Start
-        <span
+        <ui-time-field
           uiTrailing
-          uiButton
-          uiButtonStyle="bordered"
-          uiTint="neutral"
-          uiControlSize="small"
-        >
-          <ui-time-field uiValue="09:30" uiLabel="Start" />
-        </span>
+          uiValueFieldStyle="bordered"
+          uiValue="09:30"
+          uiLabel="Start"
+        />
       </ui-list-row>
     </ui-list-group>
     } @case ('code-field') {
