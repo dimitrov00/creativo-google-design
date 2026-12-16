@@ -266,6 +266,17 @@
     .ui-sheet-header {
       cursor: grab;
     }
+
+    /* ≙ `.toolbarVisibility(.hidden, for: .navigationBar)`, written by the
+       owner (`uiToolbarVisibility="hidden"`): the row goes, the grabber
+       (the presentation's) stays, with its drag. Tall enough to clear the
+       grabber and no taller: it is absolutely placed 5pt off the top edge
+       and is 5pt tall, so a bar that collapsed to 0 would land it on the
+       row beneath. */
+    .ui-sheet-header[data-toolbar-visibility='hidden'] {
+      min-block-size: calc(var(--sys-space-unit) * 4);
+      padding-block: 0;
+    }
   }
 
   /* ── ON A PAGE (`data-page`, 2026-11-09) ─────────────────────────────
@@ -288,8 +299,8 @@
   .ui-sheet-header[data-page] {
     touch-action: auto;
     cursor: auto;
-    /* Its controls ride a bar the page scrolls under (modifiers.css,
-       «Floating chrome»): the header writes the thin backdrop on its host
+    /* Its controls ride a bar the page scrolls under (control-backdrop.ts,
+       `@creativo/ui/environment`): the header writes the thin backdrop on its host
        from the environment it provides (sheet-header.ts). */
   }
 

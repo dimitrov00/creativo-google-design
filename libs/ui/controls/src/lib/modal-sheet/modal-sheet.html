@@ -44,9 +44,9 @@
     >
       <ui-sheet-header
         class="modal-sheet__toolbar"
-        [attr.data-bare]="bareHeader() ? '' : null"
-        [attr.data-title-always]="titleAlwaysVisible() ? '' : null"
         [uiCollapsed]="titleCollapsed()"
+        [uiTitleDisplayMode]="titleAlwaysVisible() ? 'inline' : 'automatic'"
+        [uiToolbarVisibility]="bareHeader() ? 'hidden' : 'automatic'"
         [uiDragIndicator]="fullScreen() ? 'hidden' : 'automatic'"
         uiBackgroundVisibility="hidden"
         (pointerdown)="fullScreen() || sheetBehavior.onDragStart($event)"

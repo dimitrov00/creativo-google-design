@@ -151,6 +151,31 @@ describe('UiModalSheet', () => {
     expect(surface?.style.getPropertyValue('--ui-sheet-drag-y')).toBe('');
   });
 
+  it('writes its bar’s modifiers on the header instead of styling the header’s parts', async () => {
+    await TestBed.configureTestingModule({
+      imports: [UiModalSheet],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(UiModalSheet);
+    fixture.componentRef.setInput('sheetId', 'test-sheet');
+    fixture.componentRef.setInput('labelledBy', 'test-title');
+    fixture.componentRef.setInput('closeLabel', 'Close');
+    fixture.componentRef.setInput('open', true);
+    fixture.detectChanges();
+    const host: HTMLElement = fixture.nativeElement;
+    const bar = host.querySelector<HTMLElement>('.modal-sheet__toolbar');
+    expect(bar?.hasAttribute('data-title-display-mode')).toBe(false);
+    expect(bar?.hasAttribute('data-toolbar-visibility')).toBe(false);
+
+    // ≙ `.navigationBarTitleDisplayMode(.inline)` and `.toolbarVisibility(
+    // .hidden, for: .navigationBar)`, from the shell's own inputs.
+    fixture.componentRef.setInput('titleAlwaysVisible', true);
+    fixture.componentRef.setInput('bareHeader', true);
+    fixture.detectChanges();
+    expect(bar?.getAttribute('data-title-display-mode')).toBe('inline');
+    expect(bar?.getAttribute('data-toolbar-visibility')).toBe('hidden');
+  });
+
   it('mirrors its bar’s landing onto its own chrome, and tells the body through the scroller', async () => {
     await TestBed.configureTestingModule({
       imports: [UiModalSheet],
@@ -511,6 +536,12 @@ describe('modal-sheet.css · the top fade', () => {
       '../../../../patterns/src/lib/sheet-header/sheet-header.css',
     ),
   );
+  const headline = stylesheet(
+    resolve(
+      __dirname,
+      '../../../../patterns/src/lib/sheet-headline/sheet-headline.css',
+    ),
+  );
 
   /** The declarations of the plain `.modal-sheet__scroll` block that sets `name`. */
   const scrollerPublishing = (name: string): Map<string, string> | undefined =>
@@ -542,17 +573,23 @@ describe('modal-sheet.css · the top fade', () => {
       block(headerBody, '.ui-sheet-header > [uititle]'),
     ).get('animation-range');
     const largeRange = declarations(
+      block(headerBody, '[uisheetlargetitle]'),
+    ).get('animation-range');
+    // The headline's face leaves with its title, in its own sheet.
+    const mediaRange = declarations(
       block(
-        headerBody,
-        '[uisheetlargetitle], .ui-sheet-headline[data-media] .ui-sheet-headline__media',
+        scrollLinked(block(headline, '@layer sys-components')),
+        '.ui-sheet-headline[data-media] .ui-sheet-headline__media',
       ),
     ).get('animation-range');
 
     const [, fadeEnd] = fadeRange?.split(/ (?=exit)/) ?? [];
     const [compactStart, compactEnd] = compactRange?.split(/ (?=exit)/) ?? [];
     const [, largeEnd] = largeRange?.split(/ (?=exit)/) ?? [];
+    const [, mediaEnd] = mediaRange?.split(/ (?=exit)/) ?? [];
     expect(compactEnd).toBe(fadeEnd);
     expect(largeEnd).toBe(compactStart);
+    expect(mediaEnd).toBe(compactStart);
   });
 
   it('keeps the binary flips for engines without the timeline, off at rest', () => {
@@ -573,10 +610,17 @@ describe('modal-sheet.css · the top fade', () => {
   // hero's top 30 pt, with nothing scrolled. The title shows from rest; the
   // fade waits for the header's any-scroll collapse, as on every page.
   it('never lays the fade over an always-titled page at rest: the title shows, the fade waits for a scroll', () => {
-    expect(css).not.toMatch(/\[data-title-always\][^{]*::before/);
+    // The title shows from rest through the header's own modifier
+    // (≙ `.navigationBarTitleDisplayMode(.inline)`); the shell names no
+    // header part and keys its fade on nothing but the landed flag.
+    expect(css).not.toContain('data-title-always');
+    expect(css).not.toContain('[uititle]');
     expect(
       declarations(
-        block(css, '.modal-sheet__toolbar[data-title-always] > [uititle]'),
+        block(
+          block(header, '@layer sys-components'),
+          ".ui-sheet-header[data-title-display-mode='inline'] > [uititle]",
+        ),
       ).get('opacity'),
     ).toBe('1');
   });

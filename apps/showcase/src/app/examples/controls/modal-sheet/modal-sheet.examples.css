@@ -35,9 +35,10 @@
 
 /* A STAND-IN FOR A SHEET'S SCROLLER: a phone's width, the sheet's surface,
    and the scroll container the header watches. A column, so the docked
-   bar's auto margin can floor it. `timeline-scope` is what an owner that is
-   not a `ui-sheet` declares for the bar's scroll-linked reveal
-   (sheet-header.css). */
+   bar's auto margin can floor it. `timeline-scope` is what whoever composes
+   the header and the content declares on its own element that holds both,
+   for the bar's scroll-linked reveal (sheet-header.ts), as the modal
+   shell does on its scroller. */
 .modal-sheet-page__scroller {
   timeline-scope: --ui-sheet-headline;
 

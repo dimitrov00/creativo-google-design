@@ -129,6 +129,7 @@ class DeclaredPageHostComponent {}
     [uiTitleDisplayMode]="titleDisplayMode()"
     [uiBackgroundVisibility]="backgroundVisibility()"
     [uiDragIndicator]="dragIndicator()"
+    [uiToolbarVisibility]="toolbarVisibility()"
     [uiCollapsed]="collapsed()"
   >
     <div uiTitle>Compact title</div>
@@ -139,6 +140,7 @@ class ModifiedHostComponent {
     signal<UiSheetHeaderTitleDisplayMode>('automatic');
   readonly backgroundVisibility = signal<UiSheetHeaderVisibility>('automatic');
   readonly dragIndicator = signal<UiSheetHeaderVisibility>('automatic');
+  readonly toolbarVisibility = signal<UiSheetHeaderVisibility>('automatic');
   readonly collapsed = signal<boolean | undefined>(undefined);
 }
 
@@ -213,6 +215,17 @@ describe('UiSheetHeader', () => {
       expect(bar.hasAttribute('data-title-display-mode')).toBe(false);
       expect(bar.hasAttribute('data-background-visibility')).toBe(false);
       expect(bar.hasAttribute('data-drag-indicator')).toBe(false);
+      expect(bar.hasAttribute('data-toolbar-visibility')).toBe(false);
+    });
+
+    it('stamps a hidden bar on its own host when the owner hides the toolbar', () => {
+      const modified = TestBed.createComponent(ModifiedHostComponent);
+      modified.componentInstance.toolbarVisibility.set('hidden');
+      modified.detectChanges();
+      const bar: HTMLElement = modified.nativeElement.querySelector(
+        '[data-testid="header"]',
+      );
+      expect(bar.getAttribute('data-toolbar-visibility')).toBe('hidden');
     });
 
     it('stamps inline, a hidden background and a hidden grabber on its own host when the owner writes them', () => {
@@ -583,6 +596,19 @@ describe('sheet-header.css · the collapse', () => {
         ),
       ).get('display'),
     ).toBe('none');
+  });
+
+  it('takes the row away and keeps the grabber’s band where the owner hides the toolbar, in the drag media', () => {
+    const hidden = declarations(
+      block(
+        block(layer, '@media (max-width: 760px)'),
+        ".ui-sheet-header[data-toolbar-visibility='hidden']",
+      ),
+    );
+    expect(hidden.get('min-block-size')).toBe(
+      'calc(var(--sys-space-unit) * 4)',
+    );
+    expect(hidden.get('padding-block')).toBe('0');
   });
 
   it('defines every keyframe the ranges name, the exit fading 1 → 0', () => {

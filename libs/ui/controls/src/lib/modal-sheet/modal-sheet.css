@@ -136,8 +136,8 @@ ui-modal-sheet {
    photo viewer's picture, the full-bleed page the owner asked for, whose
    dark wood (≈36) read 199 at its top edge and cleared only 30 pt down,
    and the ladder's first card's top edge. The always-titled bar keeps its title from rest
-   (`[data-title-always] > [uititle]`, below); its fade rises with the
-   scroll, as on every other page. */
+   (`uiTitleDisplayMode="inline"` on the header, below); its fade rises
+   with the scroll, as on every other page. */
 /* The shell mirrors its header's landed state onto its own chrome
    (`data-collapsed`, from the header it composes). */
 .modal-sheet__chrome[data-collapsed]::before {
@@ -175,13 +175,10 @@ ui-modal-sheet {
   }
 }
 
-/* Inline-title mode (data-title-always from the shell input): the compact
-   bar title shows from the start — same specificity tier as the header's
-   own visible states. */
-.modal-sheet__toolbar[data-title-always] > [uititle] {
-  opacity: 1;
-  transform: translateY(0);
-}
+/* Inline-title mode (`titleAlwaysVisible`): the template writes
+   `uiTitleDisplayMode="inline"` on its header (≙
+   `.navigationBarTitleDisplayMode(.inline)`), so the compact title shows
+   from rest in the header's own sheet. */
 
 /* The gradient replaces the header's landed bar chrome inside this shell:
    the template writes `uiBackgroundVisibility="hidden"` on its header (≙
@@ -392,15 +389,11 @@ ui-modal-sheet {
     max-block-size: min(96svh, 60rem);
   }
 
-  /* Bare header — grabber only. The bar keeps its drag handlers and its
-     grabber; it stops reserving a control row it no longer holds. */
-  .modal-sheet__toolbar[data-bare] {
-    /* Tall enough to clear its own grabber and no taller. The grabber is
-       absolutely positioned 5pt off the top edge and is 5pt tall, so a bar
-       that collapses to 0 lets it land on the row beneath. */
-    min-block-size: calc(var(--sys-space-unit) * 4);
-    padding-block: 0;
-  }
+  /* Bare header — grabber only: the template writes
+     `uiToolbarVisibility="hidden"` on its header (≙ `.toolbarVisibility(
+     .hidden, for: .navigationBar)`). The bar keeps its drag handlers and its
+     grabber, and stops reserving a control row it no longer holds, in the
+     header's own sheet. */
 }
 
 /* FULL SCREEN (`fullScreen`, ≙ `.fullScreenCover`): the scroller IS the

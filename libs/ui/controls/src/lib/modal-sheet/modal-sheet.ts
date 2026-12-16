@@ -260,8 +260,13 @@ export class UiModalSheet implements UiEnvironmentSource, UiSheetDock {
    * FORM ladder wants `automatic`: its rows were designed at a phone's
    * width, and at `page` a 1280px viewport put a label at the far left and
    * its value 1,600px away (staff visit sheet, reviewed 2026-09-08).
+   *
+   * Not `fitted`: this shell's scroller is a full-bleed, height-capped box,
+   * not content a surface could hug. A lightbox that hugs its picture is a
+   * bare `ui-sheet` with `uiPresentationSizing="fitted"`.
    */
-  readonly uiPresentationSizing = input<UiSheetPresentationSizing>('page');
+  readonly uiPresentationSizing =
+    input<Exclude<UiSheetPresentationSizing, 'fitted'>>('page');
   /**
    * ≙ `.fullScreenCover` (`ui-sheet`'s `uiFullScreen`): the sheet is the
    * screen — the scroller fills it, with no rounding, no grabber and no

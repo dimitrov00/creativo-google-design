@@ -14,13 +14,11 @@ import {
 import {
   provideUiEnvironment,
   uiEnvironment,
+  UI_CONTROL_BACKDROP_FROSTED,
+  uiControlBackdrop,
   type UiEnvironmentSource,
 } from '@creativo/ui/environment';
 import { nearestScroller } from '@creativo/ui/layout';
-import {
-  UI_CONTROL_BACKDROP_FROSTED,
-  uiControlBackdrop,
-} from '../floating-chrome/control-backdrop';
 
 /**
  * DOM form of the large-title sentinel marker (the HTML parser lowercases
@@ -100,6 +98,11 @@ export type UiSheetHeaderTitleDisplayMode = 'automatic' | 'inline';
  *   sheet's chrome fade) says so.
  * - `uiDragIndicator="hidden"` (≙ `.presentationDragIndicator(.hidden)`)
  *   hides the grabber: a full-screen cover, which cannot be dragged.
+ * - `uiToolbarVisibility="hidden"` (≙ `.toolbarVisibility(.hidden, for:
+ *   .navigationBar)`) takes the bar's row away and keeps the grabber, which
+ *   is the presentation's: where the grabber shows (the drag media) the
+ *   bar is only as tall as the grabber's band. For a sheet that names
+ *   itself in its first row of content and carries its own dismiss there.
  *
  * The grabber is presentation only (shown inside UiSheetBehavior's default
  * drag media, max-width 760px); the OWNER wires drag-to-dismiss pointer
@@ -126,8 +129,9 @@ export type UiSheetHeaderTitleDisplayMode = 'automatic' | 'inline';
  * surface at rest and on its material once the bar has landed. On a page the
  * landed chrome is the page's own ground (the fade), so the surface stays;
  * the page scrolls under the bar instead, so the header writes the frosted
- * `--ui-control-backdrop` for its controls (modifiers.css, «Floating
- * chrome») from the same signal it stamps as `data-ui-provides`.
+ * `--ui-control-backdrop` for its controls (control-backdrop.ts,
+ * `@creativo/ui/environment`) from the same signal it stamps as
+ * `data-ui-provides`.
  *
  * @uiPurpose The top bar of a sheet or a page: the grabber, a compact
  *   title that lands when the large title scrolls under it, and trailing
@@ -169,6 +173,8 @@ export type UiSheetHeaderTitleDisplayMode = 'automatic' | 'inline';
       "uiBackgroundVisibility() === 'hidden' ? 'hidden' : null",
     '[attr.data-drag-indicator]':
       "uiDragIndicator() === 'hidden' ? 'hidden' : null",
+    '[attr.data-toolbar-visibility]':
+      "uiToolbarVisibility() === 'hidden' ? 'hidden' : null",
   },
 })
 export class UiSheetHeader implements UiEnvironmentSource {
@@ -205,6 +211,13 @@ export class UiSheetHeader implements UiEnvironmentSource {
    * for a presentation that cannot be dragged (a full-screen cover).
    */
   readonly uiDragIndicator = input<UiSheetHeaderVisibility>('automatic');
+
+  /**
+   * ≙ `.toolbarVisibility(_:for: .navigationBar)`: `hidden` takes the
+   * bar's row away and keeps the grabber, so in the drag media the bar is
+   * only as tall as the grabber's band. Project no slot with it.
+   */
+  readonly uiToolbarVisibility = input<UiSheetHeaderVisibility>('automatic');
 
   private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);

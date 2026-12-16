@@ -94,5 +94,6 @@ import { ScFigure, ScFigures } from '@showcase/shared/figure';
 export class ModalSheetPresentationSizingExample {
   /** Presentation sizing: one sheet, opened at either measure. */
   protected readonly sizingOpen = signal(false);
-  protected readonly sizing = signal<UiSheetPresentationSizing>('automatic');
+  protected readonly sizing =
+    signal<Exclude<UiSheetPresentationSizing, 'fitted'>>('automatic');
 }
