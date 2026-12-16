@@ -132,8 +132,64 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
     {
       code: '<ui-toolbar><div uiLabelStyle="titleOnly"><button uiButton><ui-label uiIcon="action.add" uiLabelStyle="iconOnly">Добави</ui-label></button></div></ui-toolbar>',
     },
+    // A photograph the template cannot see: `uiBackdrop="media"` is how the
+    // author says so (a photo overlay, a lightbox's close).
+    {
+      code: '<button uiButton uiButtonStyle="glass" uiBackdrop="media">Затвори</button>',
+    },
+    {
+      code: '<div class="hero"><span uiBadge uiBackdrop="media">Ново</span></div>',
+    },
+    // A bound backdrop may be either.
+    {
+      code: '<span uiPassBadge uiBadge [uiBackdrop]="onMedia() ? \'media\' : \'surface\'">Злато</span>',
+    },
   ],
   invalid: [
+    // A media slot gives what stands in it the media behind it.
+    {
+      code: '<span uiPassBadge uiBadge uiBackdrop="media" uiIcon="loyalty.tier">Злато</span>',
+      output: '<span uiPassBadge uiBadge uiIcon="loyalty.tier">Злато</span>',
+      errors: [
+        {
+          messageId: 'redundantBackdrop',
+          data: { where: 'the [uiPassBadge] slot' },
+        },
+      ],
+    },
+    {
+      code: '<ui-sheet-headline><span uiHeadlinePlate uiBadge uiBackdrop="media">Злато</span></ui-sheet-headline>',
+      output:
+        '<ui-sheet-headline><span uiHeadlinePlate uiBadge>Злато</span></ui-sheet-headline>',
+      errors: [
+        {
+          messageId: 'redundantBackdrop',
+          data: { where: 'the [uiHeadlinePlate] slot' },
+        },
+      ],
+    },
+    {
+      code: '<ui-occasion-band uiTitle="Имен ден"><span uiOccasionDetail uiBadge uiBackdrop="media">Георгьовден</span></ui-occasion-band>',
+      output:
+        '<ui-occasion-band uiTitle="Имен ден"><span uiOccasionDetail uiBadge>Георгьовден</span></ui-occasion-band>',
+      errors: [
+        {
+          messageId: 'redundantBackdrop',
+          data: { where: 'the [uiOccasionDetail] slot' },
+        },
+      ],
+    },
+    // So does a media card, to everything inside it.
+    {
+      code: '<ui-media-card><span uiBadge uiBackdrop="media">Ново</span></ui-media-card>',
+      output: '<ui-media-card><span uiBadge>Ново</span></ui-media-card>',
+      errors: [
+        {
+          messageId: 'redundantBackdrop',
+          data: { where: 'its container gives it' },
+        },
+      ],
+    },
     // A uiButton that is a row of a list group, directly or through a
     // wrapper, or of a form: the row form is what stands there (§ 5.1).
     {

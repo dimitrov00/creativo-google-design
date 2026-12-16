@@ -9,9 +9,8 @@ import type {
  * the look `uiTextFieldStyle="automatic"` (the default) and an unset
  * `uiControlSize` take where the field stands. Total over `UiContext`, so a
  * context the environment gains does not compile until the field has
- * decided. Every entry is what the product writes there today, but one: a
- * field in a form is plain (new, shown on the Contexts page first; no screen
- * stands a field in a form yet).
+ * decided. A field in a form or a list row is plain: the row draws the
+ * segment, as a field in a grouped `Form`'s row.
  *
  * This file imports types only, so the census and the
  * `creativo/contextual-defaults` lint read the table the element does.
@@ -47,9 +46,18 @@ const BORDERED: TextFieldLook = {
 };
 
 /**
- * The text field's look in each context: the bordered field everywhere, the
- * floating bar's large rung beside the bar's other controls, and a form's
- * plain field (new).
+ * ≙ a `TextField` in a grouped form's row: the words in the row, the label
+ * or the prompt as the placeholder, the row's segment as the frame.
+ */
+const PLAIN: TextFieldLook = {
+  textFieldStyle: 'plain',
+  controlSize: 'regular',
+};
+
+/**
+ * The text field's look in each context: the bordered field on its own, the
+ * floating bar's large rung beside the bar's other controls, and the plain
+ * field where a row already draws the segment (a form, a list row).
  */
 export const TEXT_FIELD_LOOKS = {
   content: BORDERED,
@@ -59,10 +67,8 @@ export const TEXT_FIELD_LOOKS = {
   sectionHeader: BORDERED,
   card: BORDERED,
   list: BORDERED,
-  listRow: BORDERED,
-  // A grouped form's field: the words in the row, the label or the prompt
-  // as the placeholder (new: no screen stands a field in a form yet).
-  form: { textFieldStyle: 'plain', controlSize: 'regular' },
+  listRow: PLAIN,
+  form: PLAIN,
   notice: BORDERED,
   menu: BORDERED,
   alert: BORDERED,

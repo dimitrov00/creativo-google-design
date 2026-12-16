@@ -40,11 +40,11 @@ describe('uiTextField · where it stands', () => {
     }
   });
 
-  it('keeps the bordered regular field in plain content, and is plain in a form', () => {
+  it('keeps the bordered regular field in plain content, and is plain in a form and in a list row', () => {
     const matrix = renderInEachContext({
       template: '<input uiTextField aria-label="Име" />',
       imports: [UiTextField],
-      contexts: ['content', 'floatingBar', 'form'],
+      contexts: ['content', 'floatingBar', 'form', 'listRow'],
     });
 
     expect(stamped(matrix.at('content'))).toMatchObject({
@@ -53,6 +53,10 @@ describe('uiTextField · where it stands', () => {
     });
     expect(stamped(matrix.at('floatingBar')).controlSize).toBe('large');
     expect(stamped(matrix.at('form')).textFieldStyle).toBe('plain');
+    expect(stamped(matrix.at('listRow'))).toMatchObject({
+      textFieldStyle: 'plain',
+      controlSize: 'regular',
+    });
   });
 
   it('is plain inside a real `form[uiForm]`', () => {
@@ -119,14 +123,14 @@ describe('uiTextField · where it stands', () => {
       imports: [UiTextField],
       providers: [
         provideUiLooks({
-          textField: { listRow: { textFieldStyle: 'plain' } },
+          textField: { listRow: { textFieldStyle: 'roundedBorder' } },
         }),
       ],
     });
 
     expect(stamped(matrix.at('listRow'))).toEqual({
       context: 'listRow',
-      textFieldStyle: 'plain',
+      textFieldStyle: 'roundedBorder',
       controlSize: TEXT_FIELD_LOOKS.listRow.controlSize,
     });
     for (const context of UI_CONTEXTS.filter((c) => c !== 'listRow')) {

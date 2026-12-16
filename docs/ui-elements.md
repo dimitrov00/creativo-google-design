@@ -725,7 +725,9 @@ Import from `@creativo/ui/patterns`.
 | `[uiHeadlinePlate]`                                                  | `ui-sheet-headline`  | Marks the badge that stands on the lower rim of a hero headline's face, such as a client's tier.                              |
 | `button[uiMenuItem], a[uiMenuItem], label[uiMenuItem], [uiMenuItem]` | `ui-menu`            | One action of the menu, on a button, a link or a file-picker label; an option or a tick box when the menu expresses a choice. |
 | `[uiMenuTrigger]`                                                    | `ui-menu`            | Marks the control that opens the menu, so the surface anchors to it and the control announces what it opens.                  |
+| `[uiOccasionDetail]`                                                 | `ui-occasion-band`   | Marks the one badge under an occasion band's title and draws it on-media.                                                     |
 | `[uiPageActions]`                                                    | `ui-page-action-bar` | Holds a run of the bar's controls in a layout of the caller's own, standing them in the bar and docking its primary trailing. |
+| `[uiPassBadge]`                                                      | `ui-pass-card`       | Marks the one plate on a pass card's field, such as a client's tier, and draws it on-media.                                   |
 | `a[uiQuickAction], button[uiQuickAction]`                            | `ui-quick-actions`   | One verb of the run: a link or a button drawn as a glyph on a round disc with its word under it.                              |
 | `button[uiSwipeAction]`                                              | `ui-swipe-actions`   | One quick action revealed by swiping a row: a tinted segment with a glyph over a short word.                                  |
 

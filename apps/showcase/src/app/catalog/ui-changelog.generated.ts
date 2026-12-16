@@ -861,7 +861,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
         "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
     },
   ],
-  'libs/ui/controls/src/lib/text-editor/text-editor.ts': [],
+  'libs/ui/controls/src/lib/text-editor/text-editor.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): text editor and rich text pages; the multiline field grows (#228)',
+    },
+  ],
   'libs/ui/controls/src/lib/time-field/time-field.ts': [
     {
       date: '2026-12-16',
@@ -1068,6 +1074,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/controls/src/lib/text-field/text-field.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): text editor and rich text pages; the multiline field grows (#228)',
+    },
     {
       date: '2026-12-16',
       subject:
@@ -2114,6 +2125,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/patterns/src/lib/rich-text/rich-text.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): text editor and rich text pages; the multiline field grows (#228)',
+    },
     {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',

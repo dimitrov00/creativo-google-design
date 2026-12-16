@@ -247,12 +247,17 @@ export function containerValues(element) {
  */
 export const SET_AROUND = '(set around it)';
 
+/** The slots drawn on a photograph or a solid field: each gives what
+ *  stands in it the media behind it (`patterns/media-slot`). */
+const MEDIA_SLOTS = ['uiHeadlinePlate', 'uiPassBadge', 'uiOccasionDetail'];
+
 /** The values the environment modifiers on an element set for it and its
- *  subtree, one per value a binding can pick (the sheets' slot markers, a
- *  style modifier on anything but a button, a label style on anything but
- *  a label, `uiBadgeProminence`, `uiHeaderProminence` on anything but a
- *  section header, and `uiBackdrop`). */
-export function modifierValues(element) {
+ *  subtree, one per value a binding can pick (the sheets' slot markers, the
+ *  media slots, a style modifier on anything but a button, a label style on
+ *  anything but a label, `uiBadgeProminence`, `uiHeaderProminence` on
+ *  anything but a section header, and `uiBackdrop` unless `ownBackdrop` is
+ *  false). */
+export function modifierValues(element, { ownBackdrop = true } = {}) {
   let values = [{}];
   // On a contextual element its own input by the same name is what it
   // means (a button's or an avatar's `uiControlSize`).
@@ -304,7 +309,10 @@ export function modifierValues(element) {
       backdrop: 'material',
     }));
   }
-  const backdrop = valueOf(element, 'uiBackdrop');
+  if (MEDIA_SLOTS.some((slot) => staticAttribute(element, slot) !== null)) {
+    values = values.map((value) => ({ ...value, backdrop: 'media' }));
+  }
+  const backdrop = ownBackdrop ? valueOf(element, 'uiBackdrop') : null;
   if (backdrop !== null) {
     values = backdrop.bound
       ? values.flatMap((value) => [value, { ...value, backdrop: 'media' }])
@@ -370,7 +378,7 @@ export function walkTemplate(nodes, frame, visit) {
               placed: true,
               outerPlaced: placed,
             };
-      const descend = visit(node, { standing, ...inner, placed });
+      const descend = visit(node, { standing, above: standsIn, ...inner, placed });
       if (descend !== false) walkTemplate(node.children, inner, visit);
       continue;
     }
@@ -382,6 +390,22 @@ export function walkTemplate(nodes, frame, visit) {
       walkTemplate(Array.isArray(value) ? value : [value], frame, visit);
     }
   }
+}
+
+/**
+ * A static `uiBackdrop="media"` that says what the element already stands
+ * on: in every place this template can put it (`above`, what it stands in
+ * before its own modifiers), its slot or a container gives it the media
+ * behind it without the attribute.
+ */
+export function backdropRedundant(element, above) {
+  const written = valueOf(element, 'uiBackdrop');
+  if (written === null || written.bound || written.value !== 'media') {
+    return false;
+  }
+  return applyAll(above, modifierValues(element, { ownBackdrop: false })).every(
+    (environment) => environment.backdrop === 'media',
+  );
 }
 
 /** The root frame of a template that stands in plain content. */

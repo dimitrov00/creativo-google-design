@@ -1,9 +1,15 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  Directive,
   ViewEncapsulation,
   input,
 } from '@angular/core';
+import {
+  provideUiEnvironmentModifier,
+  type UiEnvironmentModifier,
+} from '@creativo/ui/environment';
+import { UI_MEDIA_SLOT_ENVIRONMENT } from '../media-slot/media-slot';
 
 /** What a fleck is cut as: a 6 pt dot, a 4 × 12 bar, a 12 pt four-point spark. */
 export type UiOccasionFleckShape = 'dot' | 'bar' | 'spark';
@@ -61,6 +67,23 @@ export const UI_OCCASION_FLECKS: readonly UiOccasionFleck[] = [
 ];
 
 /**
+ * The occasion band's detail slot: the one badge under its title. It gives
+ * the badge the media behind it (`backdrop: media`), as the band is the
+ * solid accent.
+ *
+ * @uiPartOf ui-occasion-band
+ * @uiPurpose Marks the one badge under an occasion band's title and draws it
+ *   on-media.
+ */
+@Directive({
+  selector: '[uiOccasionDetail]',
+  providers: [provideUiEnvironmentModifier(UiOccasionDetail)],
+})
+export class UiOccasionDetail implements UiEnvironmentModifier {
+  /** It stands on the band: the media behind it. */
+  readonly environmentValues = UI_MEDIA_SLOT_ENVIRONMENT;
+}
+/**
  * THE OCCASION BAND — a moment said in colour: «Рожден ден днес» as a
  * solid accent band, the occasion's glyph on a white disc at its leading
  * edge, the title in the display face beside it, a static scatter of
@@ -83,8 +106,8 @@ export const UI_OCCASION_FLECKS: readonly UiOccasionFleck[] = [
  *
  * Slots (projected, so this pattern imports no control):
  * `[uiOccasionGlyph]`, a `ui-icon` on the white disc; `[uiOccasionDetail]`,
- * ONE `span[uiBadge uiBackdrop="media"]` under the title, for a consumer that
- * needs it.
+ * ONE `span[uiBadge]` under the title, for a consumer that needs it: the
+ * slot gives it the media behind it, so it is the on-media plate.
  *
  * THE FLECKS are fourteen shapes in two inks at full strength, white and
  * near-black, on a fixed map (`UI_OCCASION_FLECKS`): no motion, no
