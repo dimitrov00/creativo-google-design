@@ -33,10 +33,22 @@ const CANARY = [
   '<style>.canary .ui-button { color: red; }</style>',
 ].join('\n');
 
-async function guardMessages(project, file, cwd) {
+/** A component whose inline template holds a `<style>` and, inside an
+ *  `<svg>`, a `:svg:style` — a document-wide sheet with no encapsulation. */
+const INLINE_CANARY = [
+  "import { ChangeDetectionStrategy, Component } from '@angular/core';",
+  '@Component({',
+  "  selector: 'lib-canary',",
+  '  changeDetection: ChangeDetectionStrategy.OnPush,',
+  '  template: `<p class="canary">Канарче</p><style>.canary .ui-button { color: red; }</style><svg viewBox="0 0 1 1"><style>.ui-button &#123; color: red &#125;</style></svg>`,',
+  '})',
+  'export class Canary {}',
+].join('\n');
+
+async function guardMessages(project, file, cwd, code = CANARY) {
   const { dir, config } = at(project);
   const eslint = new ESLint({ cwd: cwd ?? dir, overrideConfigFile: config });
-  const [result] = await eslint.lintText(CANARY, { filePath: `${dir}${file}` });
+  const [result] = await eslint.lintText(code, { filePath: `${dir}${file}` });
   const of = (ruleId) =>
     (result?.messages ?? []).filter((message) => message.ruleId === ruleId)
       .length;
@@ -72,6 +84,21 @@ describe('feature templates: the template guards from either base path', () => {
         sheets: 1,
         severity: 2,
       });
+    },
+    60_000,
+  );
+
+  it.each(bases)(
+    "reads an inline template's <style>, inside an <svg> too, linted from %s",
+    async (_label, cwd) => {
+      expect(
+        await guardMessages(
+          'libs/features/client/booking',
+          'src/__canary__.ts',
+          cwd,
+          INLINE_CANARY,
+        ),
+      ).toMatchObject({ sheets: 2, severity: 2 });
     },
     60_000,
   );

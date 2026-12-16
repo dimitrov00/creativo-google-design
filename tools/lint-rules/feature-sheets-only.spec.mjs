@@ -48,6 +48,19 @@ new RuleTester({ languageOptions: { parser: tsParser } }).run(
         code: "const theme = { styles: ['.x{}'] }; @Component({ selector: 'lib-y', template: '', styleUrl: './y.css' }) export class Y {}",
         filename: FEATURE,
       },
+      // Metadata the rule reads through a TypeScript wrapper, and another
+      // decorator imported under an alias.
+      {
+        code: component("styleUrl: './bag-sheet.css'").replace(
+          "'./bag-sheet.css' })",
+          "'./bag-sheet.css' } as Component)",
+        ),
+        filename: FEATURE,
+      },
+      {
+        code: "import { Directive as D } from '@angular/core'; const META = { selector: '[libX]' }; @D(META) export class X {}",
+        filename: FEATURE,
+      },
     ],
     invalid: [
       // Inline styles, whatever their spelling.
@@ -70,6 +83,40 @@ new RuleTester({ languageOptions: { parser: tsParser } }).run(
         code: `@core.Component({ selector: 'lib-z', template: '', styles: [''] }) export class Z {}`,
         filename: FEATURE,
         errors: [{ messageId: 'inlineStyles' }],
+      },
+      // A computed literal key, and the decorator reached by another name:
+      // imported under an alias, or bound to one.
+      {
+        code: component("['styles']: ['.ui-button { color: red; }']"),
+        filename: FEATURE,
+        errors: [{ messageId: 'inlineStyles' }],
+      },
+      {
+        code: "import { Component as C } from '@angular/core'; @C({ selector: 'lib-c', template: '', styles: ['.ui-button { color: red; }'] }) export class X {}",
+        filename: FEATURE,
+        errors: [{ messageId: 'inlineStyles' }],
+      },
+      {
+        code: "import { Component } from '@angular/core'; const Sheetless = Component; @Sheetless({ selector: 'lib-c', template: '', styles: [''] } satisfies Component) export class X {}",
+        filename: WEB,
+        errors: [{ messageId: 'inlineStyles' }],
+      },
+      // Metadata the rule cannot read could carry styles: a name, a spread,
+      // a computed key.
+      {
+        code: "const META = { selector: 'lib-m', template: '', styles: ['.ui-button { color: red; }'] }; @Component(META) export class M {}",
+        filename: FEATURE,
+        errors: [{ messageId: 'unreadableMetadata' }],
+      },
+      {
+        code: "const META = { styles: ['.ui-button { color: red; }'] }; @Component({ ...META, selector: 'lib-m', template: '' }) export class M {}",
+        filename: FEATURE,
+        errors: [{ messageId: 'unreadableMetadata' }],
+      },
+      {
+        code: "const key = 'styles'; @Component({ [key]: [''], selector: 'lib-m', template: '' }) export class M {}",
+        filename: WEB,
+        errors: [{ messageId: 'unreadableMetadata' }],
       },
       // A sheet the stylelint rule never reads: inline content, another
       // scope's sheet, a package's, a computed path.
@@ -154,6 +201,23 @@ new RuleTester({ languageOptions: { parser: templateParser } }).run(
       {
         code: '<link rel="stylesheet" href="./reach.css" /><link rel="alternate stylesheet" href="./b.css" />',
         errors: [{ messageId: 'templateLink' }, { messageId: 'templateLink' }],
+      },
+      // A `rel` no one can read until it runs.
+      {
+        code: '<link [attr.rel]="kind()" href="./a.css" /><link rel="{{ kind() }}" href="./b.css" />',
+        errors: [{ messageId: 'templateLink' }, { messageId: 'templateLink' }],
+      },
+      // Inside an inline <svg> or <math> the parser names it `:svg:style`,
+      // and it renders as a document-wide sheet with no encapsulation (its
+      // text is not raw there, so a template escapes the braces).
+      {
+        code: '<svg viewBox="0 0 1 1"><style>.ui-button &#123; color: red &#125;</style></svg>',
+        filename: TEMPLATE,
+        errors: [{ messageId: 'templateStyle', line: 1, column: 24 }],
+      },
+      {
+        code: '@if (open()) { <math><style>.x &#123;&#125;</style></math> }',
+        errors: [{ messageId: 'templateStyle' }],
       },
     ],
   },

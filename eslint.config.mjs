@@ -754,9 +754,10 @@ export default [
   // `creativo/feature-sheets-only` (R15/R31): stylelint reads `.css` files
   // only, and `creativo/feature-sheet-scope` judges those under
   // libs/features and apps/web. So a feature or web component carries no
-  // inline `styles`, names no `styleUrl` outside that scope, and its
-  // templates (inline ones included) hold no `<style>` and no stylesheet
-  // `<link>` — every style it has is one the stylelint rule reads
+  // inline `styles` (nor metadata the rule cannot read), names no
+  // `styleUrl` outside that scope, and its templates (inline ones included)
+  // hold no `<style>` (an `<svg>`'s included) and no stylesheet `<link>` —
+  // every sheet it declares is one the stylelint rule reads
   // (docs/styling-conventions.md «Theming by context»). `basePath` as
   // above, so it holds under both base paths; the app's `index.html` is the
   // document, not a component's template. Tested in
