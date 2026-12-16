@@ -44,10 +44,13 @@
            segment is still named by its word for a screen reader. The
            bar's principal item (≙ `ToolbarItem(placement: .principal)`):
            centred on the BAR whatever the back and the two trailing
-           actions weigh, and at the bar's own rung, beside its 44 glyph
-           buttons. -->
+           actions weigh. Small by name (≙ `.controlSize(.small)` on this
+           one view): the top bar's own rung is regular, and this capsule
+           of two glyphs keeps the small one it was drawn at until the
+           owner rules otherwise. -->
         <div uiToolbarPrincipal>
           <ui-segmented-control
+            uiControlSize="small"
             [uiSegments]="viewSegments()"
             [uiSelectedId]="view()"
             [uiLabel]="t('appointments.view.label')"

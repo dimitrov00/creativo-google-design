@@ -1517,6 +1517,54 @@ describe('ClientAppointments', () => {
     ).toBe('calendar');
   });
 
+  describe('the bar', () => {
+    /** The page's own bar: the one that holds the book button. */
+    const bar = (host: HTMLElement) =>
+      host
+        .querySelector('[data-testid="appointments-book-cta"]')
+        ?.closest('ui-toolbar') ?? null;
+
+    it('stands as a pinned header over the calendar and as a scrim over the list', async () => {
+      const fixture = await configure([]);
+      const host = await render(fixture);
+
+      // The list's large title dissolves into the scrim on its way under.
+      expect(bar(host)?.getAttribute('data-toolbar-background')).toBe('scrim');
+
+      // A bar with the weekday key in it is a header, and a header is solid
+      // (≙ iOS Calendar's month view): no row of dates shows through the
+      // controls.
+      click(host, 'appointments-view-calendar');
+      fixture.detectChanges();
+      expect(bar(host)?.getAttribute('data-toolbar-background')).toBe(
+        'pinnedHeader',
+      );
+
+      click(host, 'appointments-view-list');
+      fixture.detectChanges();
+      expect(bar(host)?.getAttribute('data-toolbar-background')).toBe('scrim');
+    });
+
+    it('centres the view switch as the bar’s principal item, at the small rung', async () => {
+      const host = await render(await configure([]));
+
+      const toggle = bar(host)?.querySelector(
+        '.ui-toolbar__principal > ui-segmented-control',
+      );
+      expect(toggle).not.toBeNull();
+      expect(toggle?.getAttribute('data-control-size')).toBe('small');
+    });
+
+    it('makes booking the bar’s primary action, which a top bar draws filled', async () => {
+      const host = await render(await configure([]));
+
+      const book = host.querySelector('[data-testid="appointments-book-cta"]');
+      expect(book?.hasAttribute('data-primary-action')).toBe(true);
+      expect(book?.getAttribute('data-button-style')).toBe('borderedProminent');
+      expect(book?.getAttribute('href')).toBe('/book');
+    });
+  });
+
   it('cancels an own visit through the sheet', async () => {
     const cancelCalls: BookingCall.Cancel[] = [];
     const fixture = await configure(

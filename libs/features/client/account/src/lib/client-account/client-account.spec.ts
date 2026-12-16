@@ -903,6 +903,27 @@ describe('ClientAccount', () => {
     expect(done?.hasAttribute('data-interactive')).toBe(false);
   });
 
+  it('heads the page twice, one per width: the account’s title wide, the Home tab’s large title on a phone (ruling I65)', async () => {
+    const fixture = await configure(
+      accountStateStub({ accountLoading: false, account: user() }),
+      [],
+    );
+    await settle(fixture);
+
+    const host: HTMLElement = fixture.nativeElement;
+    // Each width shows its own heading (the sheet hides the other at
+    // 760px): one font cannot be two roles.
+    const wide = host.querySelector('h1.account-title--wide');
+    expect(wide?.getAttribute('data-font')).toBe('title');
+    // The tab root's title stands where «Часове» and the inbox draw
+    // theirs: the large title, in the headline that heads a tab's page.
+    const phone = host.querySelector(
+      '.account-title--phone ui-sheet-headline h1',
+    );
+    expect(phone?.getAttribute('data-font')).toBe('largeTitle');
+    expect(phone?.textContent?.trim()).toBeTruthy();
+  });
+
   it('reports an open profile while an item is still missing', async () => {
     const fixture = await configure(
       accountStateStub({ accountLoading: false, account: user() }),
