@@ -67,6 +67,7 @@ describe('UiListGroup', () => {
 describe('list-group.css', () => {
   let css = '';
   let rowCss = '';
+  let headerCss = '';
   const ruleIn = (sheet: string, name: string, selector: string): string => {
     const start = sheet.indexOf(`${selector} {`);
     if (start < 0) throw new Error(`${name} has no «${selector}» rule`);
@@ -86,6 +87,7 @@ describe('list-group.css', () => {
   beforeEach(() => {
     css = read('list-group.css');
     rowCss = read('../list-row/list-row.css');
+    headerCss = read('../section-header/section-header.css');
   });
 
   it('paints a focused row above the row after it, so the next segment cannot cover its ring', () => {
@@ -172,20 +174,29 @@ describe('list-group.css', () => {
 
   /*
    * A SECTION'S FOOTER (≙ `Section { } footer: { Text(…) }`): the footnote
-   * role in the secondary ink, inset to the rows' content, no margin of its
-   * own — the stack that holds the section spaces it.
+   * role in the secondary ink, no margin of its own — the stack that holds
+   * the section spaces it — on its header's inset (review, 2026-12-16: a
+   * SwiftUI Section sets its header and footer on one inset; the footer on
+   * the rows' words stood 16 in from its flush header).
    */
-  it('sets a section’s footer in the footnote role and the secondary ink, inset to the rows’ words', () => {
+  it('sets a section’s footer in the footnote role and the secondary ink, on its header’s inset', () => {
     const footer = rule('.ui-list-group__footer');
     expect(footer).toContain('margin: 0;');
-    expect(footer).toContain('padding-inline: var(--sys-space-regular);');
+    expect(footer).toContain(
+      'padding-inline: var( --ui-section-footer-inset, var(--ui-section-header-inset, 0) );',
+    );
     expect(footer).toContain('font: var(--sys-font-footnote);');
     expect(footer).toContain('color: var(--sys-color-secondary-label);');
     expect(footer).toContain('text-wrap: pretty;');
-    // The inset is a row's own: the padding its words start at.
-    expect(rowRule('.ui-list-row')).toContain(
-      'padding: var(--sys-space-compact) var(--sys-space-regular);',
-    );
+    // The header's inset is the same knob, with the same default: flush
+    // with the group's outer edge, so the two start on one line.
+    expect(
+      ruleIn(
+        headerCss,
+        'section-header.css',
+        ".ui-section-header[data-header-prominence='standard']",
+      ),
+    ).toContain('padding-inline: var(--ui-section-header-inset, 0);');
   });
 });
 

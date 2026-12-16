@@ -66,14 +66,20 @@
   }
 
   /* A SECTION'S FOOTER (`uiSectionFooter`, list-group.ts; ≙ a `Section`
-     footer): the footnote role in the secondary ink, inset to where the
-     rows' content starts (a row's inline padding), so the note lines up
-     with the words above it and not with the segments' edge. No margin:
-     the stack that holds the section spaces it, as it spaces the header.
-     A note that wraps keeps more than one word on its last line. */
+     footer): the footnote role in the secondary ink, on its section's
+     header's inset, as SwiftUI sets a Section's header and footer on one
+     inset: flush with the group's outer edge, where a standard
+     `ui-section-header` stands, or the inset a caller gives the section's
+     labels (`--ui-section-header-inset`, on a box that holds both), or its
+     own (`--ui-section-footer-inset`). No margin: the stack that holds the
+     section spaces it, as it spaces the header. A note that wraps keeps
+     more than one word on its last line. */
   .ui-list-group__footer {
     margin: 0;
-    padding-inline: var(--sys-space-regular);
+    padding-inline: var(
+      --ui-section-footer-inset,
+      var(--ui-section-header-inset, 0)
+    );
     font: var(--sys-font-footnote);
     color: var(--sys-color-secondary-label);
     text-wrap: pretty;
