@@ -112,7 +112,7 @@ describe('StaffAnalyticsPage — the Revolut home (staff-analytics-v3)', () => {
     expect(delta?.hasAttribute('data-foreground-style')).toBe(false);
   });
 
-  it('the neighbour’s bones are its tiles with their words hidden, so a tile whose figure wraps grows its bone (R22)', async () => {
+  it('the neighbour’s bones are its tiles’ frames with their graphs and no words, so a bone is its tile’s height (R22)', async () => {
     const { host } = await render();
     const neighbour = host.querySelectorAll('.analytics-carousel__page')[11];
     const bones = Array.from(
@@ -120,33 +120,33 @@ describe('StaffAnalyticsPage — the Revolut home (staff-analytics-v3)', () => {
         '.analytics-bento__bone.analytics-bento__card',
       ) ?? [],
     );
-    // The four tiles, worded as the scope's last report words them: the
-    // same frame, lines and graphs as the loaded tiles, never a test id.
+    // The four tiles: the same frame, lines and graphs as the loaded
+    // tiles, no words and never a test id.
     expect(bones.map((bone) => bone.tagName.toLowerCase())).toEqual([
       'ui-card',
       'ui-card',
       'ui-card',
       'ui-card',
     ]);
-    expect(
-      bones.map((bone) =>
-        bone.querySelector('.analytics-bento__title')?.textContent?.trim(),
-      ),
-    ).toEqual(['Работно време', 'Свободно време', 'Бакшиши', 'Клиенти']);
     for (const bone of bones) {
       expect(bone.getAttribute('aria-hidden')).toBe('true');
       expect(bone.hasAttribute('data-testid')).toBe(false);
       expect(bone.querySelector('ui-skeleton')).not.toBeNull();
+      expect(bone.textContent?.trim()).toBe('');
+      expect(bone.querySelector('.analytics-bento__value')).not.toBeNull();
     }
     expect(
-      bones[0]?.querySelector('ui-gauge.analytics-bento__ring'),
-    ).not.toBeNull();
-    expect(bones[1]?.querySelector('ui-spark-bars')).not.toBeNull();
-    expect(
-      bones[3]?.querySelector('ui-gauge.analytics-bento__bar'),
-    ).not.toBeNull();
-    // No plain squares beside them.
-    expect(neighbour?.querySelector('.analytics-bento__bone--tile')).toBeNull();
+      bones.map((bone) => [
+        bone.querySelector('ui-gauge.analytics-bento__ring') !== null,
+        bone.querySelector('ui-spark-bars.analytics-bento__spark') !== null,
+        bone.querySelector('ui-gauge.analytics-bento__bar') !== null,
+      ]),
+    ).toEqual([
+      [true, false, false],
+      [false, true, false],
+      [false, false, false],
+      [false, false, true],
+    ]);
   });
 
   it('holds a page per month of the reach, the current one last, and only its neighbours draw', async () => {

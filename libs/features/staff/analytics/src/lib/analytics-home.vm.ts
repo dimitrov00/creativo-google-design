@@ -177,19 +177,32 @@ export type AnalyticsPageVm = {
 /**
  * The bones of a page whose report is not here yet, in the SHAPE a loaded
  * page of the same scope has — so a swipe lands on the layout the figures
- * will fill, not on a different one that jumps when they arrive: a row of
- * bones per barber of the team card and per salon of the locations card
- * (none when that card does not show), each list an index to track by,
- * and the four square tiles as that scope's last report words them, which
- * the bones draw with their words hidden (≙ `.redacted(reason:
- * .placeholder)`), so a bone is as tall as its tile — a tile whose figure
- * wraps on a narrow phone included. `null` with no report to take the
- * shape from (the first load): plain squares.
+ * will fill, not on a different one that jumps when they arrive: the four
+ * square tiles, each with the graph its tile draws, then a row of bones per
+ * barber of the team card and per salon of the locations card (none when
+ * that card does not show), each list an index to track by.
  */
 export type AnalyticsBonesVm = {
+  readonly tiles: readonly AnalyticsBoneTileVm[];
   readonly teamRows: readonly number[];
   readonly locationRows: readonly number[];
-  readonly tiles: readonly AnalyticsBentoCardVm[] | null;
+};
+
+/**
+ * A square tile's bone (≙ `.redacted(reason: .placeholder)` over a
+ * placeholder tile): the tile's own frame and lines with no words in them,
+ * and the graph that tile draws — the working time's ring, the free time's
+ * week (none over a period listed by month), the clients' bar. A tile's
+ * figure keeps the room of two lines (analytics-bento.css), so no figure
+ * changes a tile's height and the bone is its tile's height at every width
+ * (owner ruling R22), whatever the figures will be.
+ */
+export type AnalyticsBoneTileVm = {
+  /** The tile it stands for — the track key. */
+  readonly card: AnalyticsTile;
+  readonly ring: boolean;
+  readonly spark: boolean;
+  readonly bar: boolean;
 };
 
 /** What a card hands its screen in the URL. */

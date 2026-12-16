@@ -22,8 +22,8 @@ import { AnalyticsTrendGlyph } from '../analytics.vm';
  * tiny graph, and each opens its own screen
  * (`/staff/analytics/<card>?span&from&to&barber`) on this page's period.
  * Without its report the page draws the cards' bones: each card's own
- * frame with its words hidden (the tiles worded as the scope's last report
- * words them), so the figures land on the layout they keep.
+ * frame with its words hidden (a tile with its graph), so the figures land
+ * on the layout they keep.
  */
 @Component({
   selector: 'lib-analytics-bento',

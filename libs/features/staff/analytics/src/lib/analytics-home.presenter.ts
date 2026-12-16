@@ -35,6 +35,7 @@ import {
   AnalyticsTool,
   type AnalyticsAheadCardVm,
   type AnalyticsBentoCardVm,
+  type AnalyticsBoneTileVm,
   type AnalyticsBonesVm,
   type AnalyticsHomeVm,
   type AnalyticsLocationRowVm,
@@ -84,11 +85,11 @@ const IDENTITY_TONES = 5;
 export function analyticsHomeVm(input: AnalyticsHomeInput): AnalyticsHomeVm {
   const { words } = input;
   const current = input.report;
+  const bones = bonesOf(input);
   const body =
     current === null || input.analyticsLoad === AnalyticsLoad.Refused
       ? null
       : bodyOf(input, current);
-  const bones = bonesOf(input, body);
   return {
     title: words.title,
     backLabel: words.back,
@@ -284,11 +285,30 @@ function periodMenuOf(input: AnalyticsHomeInput): AnalyticsMenuVm {
 
 // ── A page of the carousel ────────────────────────────────────────────────
 
+/**
+ * The square tiles' bones, in the tiles' order, each with the graph its
+ * tile draws. The free time draws its week where the report has one
+ * (`freeWeekOf`; none over a period listed by month); before any report
+ * (the first load), a month's: the span the screen opens on.
+ */
+function boneTilesOf(
+  shape: AnalyticsReport | null,
+): readonly AnalyticsBoneTileVm[] {
+  const week =
+    shape === null || AnalyticsCarouselSystem.freeWeekOf(shape) !== null;
+  return [
+    { card: AnalyticsTile.Time, ring: true, spark: false, bar: false },
+    { card: AnalyticsTile.Free, ring: false, spark: week, bar: false },
+    { card: AnalyticsTile.Tips, ring: false, spark: false, bar: false },
+    { card: AnalyticsTile.Clients, ring: false, spark: false, bar: true },
+  ];
+}
+
 /** No loaded page to take the shape from (the first load): the cards' bones alone. */
 const NO_BONES: AnalyticsBonesVm = {
+  tiles: boneTilesOf(null),
   teamRows: [],
   locationRows: [],
-  tiles: null,
 };
 
 /** `[0 … n)`, the rows a list of bones tracks by. */
@@ -300,34 +320,19 @@ const rowsOf = (n: number): readonly number[] =>
  * scope has — kept by the store while the carousel swipes past the
  * pages it has, since they are dropped from `pageReports` — with the same rule that
  * shows its team card (`screenOf(…).shopScope`) and its locations card (a
- * report carries `reportLocations` only over two or more), and its square
- * tiles worded from that report, which the bones draw with their words
- * hidden (≙ `.redacted(reason: .placeholder)` over the tile): a tile
- * whose figure wraps on a narrow phone grows its square, and its bone
- * grows with it (owner ruling R22). `body` is the report on screen's
- * body, reused when it is the shape.
+ * report carries `reportLocations` only over two or more).
  */
-function bonesOf(
-  input: AnalyticsHomeInput,
-  body: AnalyticsBodyVm | null,
-): AnalyticsBonesVm {
+function bonesOf(input: AnalyticsHomeInput): AnalyticsBonesVm {
   const shape = input.shapeReport ?? input.report;
   if (shape === null) return NO_BONES;
-  const shapeInput: AnalyticsScreenInput = { ...input, report: shape };
   return {
+    tiles: boneTilesOf(shape),
     teamRows: rowsOf(
       StaffAnalyticsSystem.screenOf(shape).shopScope
         ? shape.reportBarbers.length
         : 0,
     ),
     locationRows: rowsOf(shape.reportLocations.length),
-    tiles: tilesOf(
-      shapeInput,
-      body !== null && shape === input.report
-        ? body
-        : bodyOf(shapeInput, shape),
-      shape,
-    ),
   };
 }
 
@@ -388,11 +393,16 @@ function hoursWords(
   );
 }
 
-/** A bento card from its fields: its spoken name and its test id. */
-function card(
-  fields: Omit<AnalyticsBentoCardVm, 'accessibleName' | 'testId'>,
-): AnalyticsBentoCardVm {
-  return {
+function cardsOf(
+  input: AnalyticsScreenInput,
+  body: AnalyticsBodyVm,
+  report: AnalyticsReport,
+): readonly AnalyticsBentoCardVm[] {
+  const { words } = input;
+  const lang = words.lang;
+  const card = (
+    fields: Omit<AnalyticsBentoCardVm, 'accessibleName' | 'testId'>,
+  ): AnalyticsBentoCardVm => ({
     ...fields,
     accessibleName: [
       fields.title,
@@ -409,25 +419,7 @@ function card(
       .filter((part): part is string => part !== null && part !== '')
       .join(', '),
     testId: `analytics-card-${fields.card}`,
-  };
-}
-
-/** The page's cards: the takings across the width, then the four tiles. */
-function cardsOf(
-  input: AnalyticsScreenInput,
-  body: AnalyticsBodyVm,
-  report: AnalyticsReport,
-): readonly AnalyticsBentoCardVm[] {
-  return [takingsCardOf(input, body, report), ...tilesOf(input, body, report)];
-}
-
-function takingsCardOf(
-  input: AnalyticsScreenInput,
-  body: AnalyticsBodyVm,
-  report: AnalyticsReport,
-): AnalyticsBentoCardVm {
-  const { words } = input;
-  const lang = words.lang;
+  });
 
   // «Оборот»: the figure, its change, and its PACE — the running total
   // against the previous period's by the same day (a barber's "where am I
@@ -457,35 +449,6 @@ function takingsCardOf(
               : money(pace.previousSoFar, lang),
         };
 
-  return card({
-    card: AnalyticsTile.Takings,
-    screen: AnalyticsCard.Takings,
-    title: words.home.takings,
-    value: body.hero.value,
-    delta: body.hero.delta,
-    trend: body.hero.trend,
-    detail: takingsPace === null ? body.hero.comparison : null,
-    spark: null,
-    pace: takingsPace,
-    bar: null,
-    ring: null,
-    wide: true,
-  });
-}
-
-/**
- * The four square tiles — the working time, the free time, the tips, the
- * clients — each a word, a figure, a line under it and one tiny graph. A
- * loading page's bones draw the same tiles with their words hidden.
- */
-function tilesOf(
-  input: AnalyticsScreenInput,
-  body: AnalyticsBodyVm,
-  report: AnalyticsReport,
-): readonly AnalyticsBentoCardVm[] {
-  const { words } = input;
-  const lang = words.lang;
-
   // «Работно време»: worked against the roster so far.
   const rosteredSoFar = AnalyticsCarouselSystem.rosteredSoFarOf(report);
   const worked = spanWords(report.reportWorkedMinutes, words.spanWords);
@@ -505,6 +468,20 @@ function tilesOf(
   const served = AnalyticsCarouselSystem.servedOf(report);
 
   return [
+    card({
+      card: AnalyticsTile.Takings,
+      screen: AnalyticsCard.Takings,
+      title: words.home.takings,
+      value: body.hero.value,
+      delta: body.hero.delta,
+      trend: body.hero.trend,
+      detail: takingsPace === null ? body.hero.comparison : null,
+      spark: null,
+      pace: takingsPace,
+      bar: null,
+      ring: null,
+      wide: true,
+    }),
     card({
       card: AnalyticsTile.Time,
       screen: AnalyticsCard.Time,

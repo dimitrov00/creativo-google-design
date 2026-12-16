@@ -433,7 +433,7 @@ describe('analyticsHomeVm — the Revolut home (staff-analytics-v3)', () => {
     expect(analyticsHomeVm(inputOf('bg')).pages.at(-1)?.locations).toBeNull();
   });
 
-  it('draws a loading page’s bones in the shape the scope’s last report has — a row per barber and per salon — even with no page loaded', () => {
+  it('draws a loading page’s bones in the shape the scope’s last report has — the tiles with their graphs, a row per barber and per salon — even with no page loaded', () => {
     const shop = deepFreeze(locationsReportFixture());
     const swiped = analyticsHomeVm(
       inputOf('bg', {
@@ -445,31 +445,26 @@ describe('analyticsHomeVm — the Revolut home (staff-analytics-v3)', () => {
       }),
     );
     expect(swiped.pages[0]?.cards).toBeNull();
-    // The tiles as a page of that report words them — the bones draw them
-    // with their words hidden, so each bone is its tile's height (R22).
-    const tilesOf = (report: typeof shop) =>
-      analyticsHomeVm(
-        inputOf('bg', {
-          report,
-          pageReports: PAGES.map((_, i) =>
-            i === PAGES.length - 1 ? report : null,
-          ),
-          shapeReport: report,
-        }),
-      )
-        .pages.at(-1)
-        ?.cards?.filter((card) => !card.wide);
+    // The tiles in their order, each with the graph its tile draws and no
+    // words (R22: the figure's room, not the figure, sets a tile's height).
+    const MONTH_TILES = [
+      { card: 'time', ring: true, spark: false, bar: false },
+      { card: 'free', ring: false, spark: true, bar: false },
+      { card: 'tips', ring: false, spark: false, bar: false },
+      { card: 'clients', ring: false, spark: false, bar: true },
+    ];
     expect(swiped.pages[0]?.bones).toEqual({
+      tiles: MONTH_TILES,
       teamRows: shop.reportBarbers.map((_, i) => i),
       locationRows: [0, 1],
-      tiles: tilesOf(shop),
     });
-    expect(swiped.pages[0]?.bones.tiles?.map((tile) => tile.card)).toEqual([
-      'time',
-      'free',
-      'tips',
-      'clients',
-    ]);
+    // In the loaded tiles' order.
+    expect(swiped.pages[0]?.bones.tiles.map((tile) => tile.card)).toEqual(
+      analyticsHomeVm(inputOf('bg'))
+        .pages.at(-1)
+        ?.cards?.filter((card) => !card.wide)
+        .map((card) => card.card),
+    );
     // A barber's own report has no team card and no salons: tiles alone.
     const own = deepFreeze(analyticsReportFixture());
     expect(
@@ -480,8 +475,26 @@ describe('analyticsHomeVm — the Revolut home (staff-analytics-v3)', () => {
           shapeReport: own,
         }),
       ).pages[0]?.bones,
-    ).toEqual({ teamRows: [], locationRows: [], tiles: tilesOf(own) });
-    // The first load knows no shape yet: plain squares.
+    ).toEqual({ tiles: MONTH_TILES, teamRows: [], locationRows: [] });
+    // A period listed by month has no week to chart: its free time's bone
+    // has no bars, as its tile has none.
+    const year = deepFreeze({
+      ...own,
+      reportFromLocalDate: localDate('2026-01-01'),
+      reportToLocalDate: localDate('2026-12-31'),
+    });
+    expect(AnalyticsCarouselSystem.freeWeekOf(year)).toBeNull();
+    expect(
+      analyticsHomeVm(
+        inputOf('bg', {
+          report: null,
+          pageReports: PAGES.map(() => null),
+          shapeReport: year,
+        }),
+      ).pages[0]?.bones.tiles[1],
+    ).toEqual({ card: 'free', ring: false, spark: false, bar: false });
+    // The first load knows no shape yet: a month's tiles, the span the
+    // screen opens on, and no team or salon rows.
     expect(
       analyticsHomeVm(
         inputOf('bg', {
@@ -490,7 +503,7 @@ describe('analyticsHomeVm — the Revolut home (staff-analytics-v3)', () => {
           shapeReport: null,
         }),
       ).pages[0]?.bones,
-    ).toEqual({ teamRows: [], locationRows: [], tiles: null });
+    ).toEqual({ tiles: MONTH_TILES, teamRows: [], locationRows: [] });
   });
 
   it('under the carousel: the days ahead, and the tools — the goal, then the export', () => {
