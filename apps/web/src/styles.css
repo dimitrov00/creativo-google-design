@@ -73,7 +73,9 @@
    the import above. */
 /* `ui-map` — the DS map recipe (pins, off-screen indicators, MapLibre
    containment). Global because that DOM is MapLibre-created and never gets
-   Angular's scope attribute. */
+   Angular's scope attribute. It also themes MapLibre's attribution on every
+   `.maplibregl-map`: the landing's locations map, not a `ui-map`, gets that
+   theming only through this import. */
 @import '../../../libs/ui/controls/src/lib/map/map.css';
 /* The landing's locations section still runs its own copy of this recipe;
    migrating it onto `ui-map` is a follow-up, and until then both namespaces

@@ -275,8 +275,11 @@ export const UI_ICON_REGISTRY = {
    *  is chosen in a pick-one or pick-many list (≙ an inline Picker's
    *  checkmark, UITableViewCell's `.checkmark` accessory). A trailing
    *  accessory, so it ends where the disclosure chevron ends (icon.css
-   *  trims its bearing); a check that stands centred (a stepper, a gauge,
-   *  a badge, a menu's leading column) stays `checklist.done`. */
+   *  trims its bearing). A check that is not a row's last, margin-ending
+   *  item stays `checklist.done`: a stepper's, a gauge's or a badge's
+   *  centred check, a menu's check (a menu row's trailing slot is a
+   *  centred, held-open column), a check followed by more content (the
+   *  phone field's country row, before its dial code). */
   'list.checkmark': 'check',
   /** Take a program off the public site / put it back — a closed role is
    *  not shown there. The eye, struck and open: the two halves of one

@@ -455,4 +455,13 @@ describe('UiMap · the attribution wears the house’s ink', () => {
     // booking map.
     expect(unlayered).not.toMatch(/\.ui-map [^{]*maplibregl-ctrl-attrib/);
   });
+
+  it('rings the (i) with the house focus ring, never MapLibre’s blue glow', () => {
+    const BUTTON =
+      '.maplibregl-map .maplibregl-ctrl.maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button';
+    expect(unlayered).toContain(`${BUTTON}:focus { box-shadow: none; }`);
+    expect(unlayered).toContain(
+      `${BUTTON}:focus-visible { outline: var(--sys-focus-ring-width) solid var(--sys-color-ring); outline-offset: var(--sys-focus-ring-offset); }`,
+    );
+  });
 });

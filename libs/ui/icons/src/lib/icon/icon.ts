@@ -62,8 +62,9 @@ import { ICON_LOOKS, resolveIconLook } from './icon.context';
  * element that holds it.
  *
  * Bounds: the glyph's box is the Material square, whose padding leaves a
- * trailing accessory's ink (`nav.disclosure`, `field.popUp`) short of the
- * box's end. Those two give that bearing back wherever they stand, the
+ * trailing accessory's ink (`nav.disclosure`, `list.checkmark`,
+ * `field.popUp`) short of the box's end. Those three give that bearing
+ * back wherever they stand, the
  * glyph's own trait (≙ an SF Symbol, whose bounds hug its ink): in a row
  * they end on its margin with a switch, in a button the button's padding
  * is the only room after them.
@@ -72,8 +73,8 @@ import { ICON_LOOKS, resolveIconLook } from './icon.context';
  * a glyph beside a label. A glyph that IS the information takes `uiLabel`
  * and becomes `role="img"` with that name. A glyph that names the action
  * leads its words (SwiftUI's `Label`) in buttons and rows; accessory glyphs
- * trail: `field.popUp`, `field.expand`, `nav.disclosure`, `link.external`,
- * and a call to action's `appointment.launch`.
+ * trail: `field.popUp`, `field.expand`, `nav.disclosure`, `list.checkmark`,
+ * `link.external`, and a call to action's `appointment.launch`.
  *
  * Where it stands (contextual styling § 5.2, § 5.12, `icon.context.ts`): a
  * glyph in a tab bar draws its intent's FILLED variant (`<intent>.fill`,

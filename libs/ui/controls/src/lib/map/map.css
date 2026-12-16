@@ -268,6 +268,20 @@
   background-image: none;
   background-color: transparent;
 }
+/* Focus is the house's ring, not MapLibre's blue glow: the vendor's
+   unlayered `outline: none` and `:focus` box-shadow would beat the
+   layered fallback ring. */
+.maplibregl-map
+  .maplibregl-ctrl.maplibregl-ctrl-attrib
+  .maplibregl-ctrl-attrib-button:focus {
+  box-shadow: none;
+}
+.maplibregl-map
+  .maplibregl-ctrl.maplibregl-ctrl-attrib
+  .maplibregl-ctrl-attrib-button:focus-visible {
+  outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);
+  outline-offset: var(--sys-focus-ring-offset);
+}
 .maplibregl-map .maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button::before {
   content: '';
   position: absolute;
