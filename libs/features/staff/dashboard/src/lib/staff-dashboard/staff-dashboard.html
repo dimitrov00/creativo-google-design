@@ -102,18 +102,22 @@
 
           <ui-spacer />
 
-          <!-- The trailing actions ride in ONE capsule, hairline-divided.
-               Not a segmented CONTROL — that is a single-choice picker, and
-               these are three separate acts — but the toolbar-group pattern
-               Apple uses to say "these belong together": one surface, no gaps,
-               and the divider doing the work the spacing used to. -->
-          <div class="staff-cluster">
+          <!-- The trailing actions are ONE toolbar item group
+               (≙ `ToolbarItemGroup`, one capsule cut into segments): not a
+               segmented CONTROL — that is a single-choice picker, and these
+               are separate acts — but the bar's way of saying "these belong
+               together". The group shapes its items by their place in it, so
+               an item the bar does not offer at this width is not in the
+               DOM: a hidden one would still hold the capsule's end. -->
+          <div uiToolbarItemGroup>
             <!-- TRAILING-aligned: it sits in the trailing cluster, and a menu
                that grows from a trailing control has to grow inward or it
                grows off the screen — which is what the old barber menu did
-               the moment its rows gained a portrait rail. -->
+               the moment its rows gained a portrait rail. A compact bar's
+               view switch only: from 600px of bar the segments carry it
+               (≙ an `if horizontalSizeClass == .compact` toolbar item). -->
+            @if (!toolbarRegular()) {
             <ui-choice-menu
-              class="staff-view-menu"
               uiAlignment="trailing"
               [uiOptions]="viewChoices()"
               [uiSelectedId]="store.view()"
@@ -126,7 +130,6 @@
                 type="button"
                 uiButton
                 uiMenuTrigger
-                class="staff-cluster__item"
                 [attr.aria-expanded]="openPicker() === DayPicker.View"
                 data-testid="staff-view-trigger"
                 (click)="togglePicker(DayPicker.View)"
@@ -156,25 +159,27 @@
                 </button>
               </ui-list-group>
             </ui-choice-menu>
+            }
 
             <!-- «Анализи» one tap from the day (staff-analytics-v2, «Entry
                from the schedule»): the week of this day, this chair's figures
                for an admin, their own for a barber. A plain navigation — the
-               router's own view transition carries it. At every width: the
-               cluster runs view · chart · find · who. Only for someone the
-               owner lets read analytics (staff permissions P8): the route
-               would turn anyone else away.
+               router's own view transition carries it. The group runs
+               view · chart · find · who. Only for someone the owner lets
+               read analytics (staff permissions P8): the route would turn
+               anyone else away; and never on a phone, where «Анализи» is a
+               tab (`analytics.shown()`, 2026-12-14).
                THE SHOP'S VIEW (owner ruling 2026-11-25, Q2): no route of its
                own — this button, its word «Анализи» from 600px of bar (a
                phone's bar has no room: the day pill would cut), and a badge
                counting the decisions the page opens with. A count never
                moves the day; the notices it replaced did. -->
-            @if (analytics.reads()) {
+            @if (analytics.shown()) {
             <button
               type="button"
               uiButton
               [uiBadgeCount]="analytics.pending()"
-              class="staff-cluster__item staff-analytics-open"
+              class="staff-analytics-open"
               data-testid="staff-analytics-open"
               (click)="analytics.open(store.scope(), store.dayKey() ?? store.todayKey())"
             >
@@ -204,7 +209,7 @@
             <button
               type="button"
               uiButton
-              class="staff-cluster__item staff-search-open"
+              class="staff-search-open"
               [attr.data-searching]="store.searching() ? '' : null"
               data-testid="staff-search-open"
               (click)="store.openSearch()"
@@ -227,7 +232,7 @@
               type="button"
               uiButton
               [uiDotBadge]="statusFilter.filtering()"
-              class="staff-cluster__item staff-filter__trigger"
+              class="staff-filter__trigger"
               data-testid="staff-filter-open"
               (click)="statusFilterOpen.set(true)"
             >

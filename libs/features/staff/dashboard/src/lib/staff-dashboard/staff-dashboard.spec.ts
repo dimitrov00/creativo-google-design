@@ -8166,10 +8166,12 @@ describe('StaffDashboard', () => {
     ).toBe('agenda');
   });
 
-  it("carries the view switch twice — the cluster's menu and the bar's segments", () => {
-    // Both are in the DOM; the bar's own width shows one (a container query
-    // the test runner cannot evaluate). The menu's items keep their ids, so
-    // every `staff-view-{id}` query still resolves to the menu.
+  it("carries the view switch twice — the group's menu and the bar's segments", () => {
+    // A compact bar (the runner measures none) holds both: the segments are
+    // hidden by the bar's container query, which the runner cannot
+    // evaluate, and the menu leaves the DOM from 600px of bar (the toolbar
+    // item group, below). The menu's items keep their ids, so every
+    // `staff-view-{id}` query still resolves to the menu.
     expect(
       host().querySelector(
         '[data-testid="staff-view-segments"] [data-testid="staff-view-segment-week"]',
@@ -8184,7 +8186,8 @@ describe('StaffDashboard', () => {
     expect(
       host()
         .querySelector('[data-testid="staff-view-week"]')
-        ?.closest('.staff-view-menu'),
+        ?.closest('ui-choice-menu')
+        ?.querySelector('[data-testid="staff-view-trigger"]'),
     ).not.toBeNull();
   });
 
@@ -8970,6 +8973,59 @@ describe('StaffDashboard', () => {
           );
           expect(chart().textContent).toContain('staff.day.analyticsLabel');
         }
+      });
+    });
+
+    describe('the toolbar item group (≙ ToolbarItemGroup)', () => {
+      const bar = (): HTMLElement => {
+        const found = host().querySelector<HTMLElement>('.staff-toolbar');
+        if (found === null) throw new Error('the toolbar did not render');
+        return found;
+      };
+      const group = (): HTMLElement => {
+        const found = bar().querySelector<HTMLElement>('[uiToolbarItemGroup]');
+        if (found === null) throw new Error('the item group did not render');
+        return found;
+      };
+      /** Each item's test id: its own, or its menu trigger's. */
+      const items = (): (string | null)[] =>
+        [...group().children].map(
+          (item) =>
+            item.getAttribute('data-testid') ??
+            item
+              .querySelector('[data-testid="staff-view-trigger"]')
+              ?.getAttribute('data-testid') ??
+            null,
+        );
+      const barAt = (width: number): void => {
+        watcherOf(bar())([{ contentRect: { width } }]);
+        fixture.detectChanges();
+      };
+
+      it('runs view · chart · find · who on a compact bar', () => {
+        barAt(599);
+        expect(items()).toEqual([
+          'staff-view-trigger',
+          'staff-analytics-open',
+          'staff-search-open',
+          'staff-filter-open',
+        ]);
+      });
+
+      it('lets the view menu go from 600px of bar, so the capsule starts on the chart', () => {
+        // The segments carry the view there; a menu merely hidden would
+        // still be the group's first item and keep its leading end.
+        barAt(600);
+        expect(
+          host().querySelector('[data-testid="staff-view-trigger"]'),
+        ).toBeNull();
+        expect(items()).toEqual([
+          'staff-analytics-open',
+          'staff-search-open',
+          'staff-filter-open',
+        ]);
+        barAt(599);
+        expect(items()[0]).toBe('staff-view-trigger');
       });
     });
 

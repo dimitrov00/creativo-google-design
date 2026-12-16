@@ -114,6 +114,7 @@ import {
   UiSpacer,
   UiStack,
   UiToolbar,
+  UiToolbarItemGroup,
 } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
@@ -335,6 +336,7 @@ const ANCHOR_TOLERANCE = 2;
     UiTextDirective,
     UiTextField,
     UiToolbar,
+    UiToolbarItemGroup,
     UiVisuallyHiddenDirective,
     UiWeightDirective,
   ],

@@ -293,10 +293,12 @@
  * A menu on a phone — a receptionist switches DAY two hundred times a shift
  * and VIEW once, so the day pill wins the phone's row — and an icon-only
  * capsule segmented control from 600px of bar, where four 44px segments fit
- * beside the pill and the cluster: Apple's own split between iPhone and
- * iPad. Both are rendered; the bar's own width shows one, and the hidden
- * carrier is `display: none`, out of the accessibility tree. The segmented
- * control is a VIEW toggle, which is the one thing that control is for. */
+ * beside the pill and the item group: Apple's own split between iPhone and
+ * iPad. The menu is in the item group only while the bar is compact (an
+ * `@if` on the same width, `regular-bar.ts`), so the group's capsule ends
+ * on the items it draws; the segments are hidden here below that width,
+ * `display: none`, out of the accessibility tree. The segmented control is
+ * a VIEW toggle, which is the one thing that control is for. */
 .staff-toolbar {
   container: staff-toolbar / inline-size;
 }
@@ -306,26 +308,12 @@
 }
 
 /* The `staff-toolbar` breakpoint, 37.5rem here and in the search's query
-   below, is `REGULAR_BAR_REM` in `regular-bar.ts`, where the chart
-   button reads the same bar width to show its title: change them together. */
+   below, is `REGULAR_BAR_REM` in `regular-bar.ts`, where the view menu
+   leaves the group and the chart button shows its title by the same bar
+   width: change them together. */
 @container staff-toolbar (width >= 37.5rem) {
   .staff-view-segments {
     display: inline-flex;
-  }
-
-  .staff-view-menu {
-    display: none;
-  }
-
-  /* With the menu gone the cluster's first DRAWN segment is the one after
-     it — the chart, or search where the chart is not offered — and it takes
-     the group's leading capsule pair. The menu is still the wrapper's
-     `:first-child` (`shared/staff-cluster.css`), so that rule alone left the
-     leading end on the subtle rung against a capsule at the trailing one. */
-  .staff-cluster > .staff-view-menu + .staff-cluster__item {
-    border-start-start-radius: calc(var(--control-size-regular) / 2);
-    border-end-start-radius: calc(var(--control-size-regular) / 2);
-    corner-shape: round;
   }
 }
 
@@ -873,15 +861,15 @@
 }
 
 /* ── ON A PHONE THE SCHEDULE IS A TAB (2026-12-14) ─────────────────────
- * The tab bar is the way out there: «Анализи» is a tab, and so is
+ * The tab bar is the way out there: «Анализи» is a tab (the chart button
+ * leaves the toolbar's group, `AnalyticsEntry.shown`), and so is
  * «Профил», which holds the menu the account face opened. The toolbar keeps
  * what you look at and how — view · search · filter — and the bottom bar
  * keeps the way back to now and ＋, raised above the tabs. The breakpoint is
  * the tab bar's own. */
 @media (max-width: 760px) {
   .staff-bar cr-account-menu,
-  .staff-search-entry,
-  .staff-analytics-open {
+  .staff-search-entry {
     display: none;
   }
 
