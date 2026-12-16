@@ -23,6 +23,12 @@ export type UiAsyncImageState = 'idle' | 'loaded' | 'error';
  *   UiFrame, intrinsic media geometry has no finite semantic scale.
  *   Without it, the host takes its size from the loaded image or the
  *   consumer's frame.
+ * - `--ui-async-image-zoom` is a HOVER's zoom, and only a hover's (owner
+ *   ruling R10, 2026-12-16; ≙ `.scaleEffect` on the image inside its
+ *   `.clipShape`, driven by `.onHover`): a caller sets it under its own
+ *   `:hover`, on the image's host. The picture moves only where a pointer
+ *   can hover (`@media (hover: hover)`); a press is the state layer's, so
+ *   no caller zooms on `:active`.
  *
  * @uiPurpose A lazily loaded cover image that shows a placeholder until the
  *   picture arrives, then fades it in.
@@ -30,7 +36,7 @@ export type UiAsyncImageState = 'idle' | 'loaded' | 'error';
  * @uiAliases image, img, picture, photo, lazy image, cover
  * @uiNotThis A person's face is `ui-avatar`; a picture with a caption over it
  *   is `ui-media-card`.
- * @uiCssVar --ui-async-image-zoom How far the picture is scaled inside its frame, in place of none, set on the ui-async-image itself (a gallery tile's hover zoom: the frame, its ring and its corners stay put). It does not inherit, so an image nested deeper never zooms with it.
+ * @uiCssVar --ui-async-image-zoom How far the picture is scaled inside its frame on hover, in place of none, set on the ui-async-image itself under the caller's own `:hover` (a gallery tile's hover zoom: the frame, its ring and its corners stay put). Hover only: it moves the picture only where a pointer can hover, and never answers a press. It does not inherit, so an image nested deeper never zooms with it.
  */
 @Component({
   selector: 'ui-async-image',

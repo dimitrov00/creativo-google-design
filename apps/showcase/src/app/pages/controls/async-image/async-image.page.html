@@ -134,4 +134,33 @@
       </sc-figure>
     </sc-figures>
   </sc-demo>
+
+  <sc-demo scTitle="Hover zoom">
+    <ng-container scAbout>
+      <code>--ui-async-image-zoom</code>, set on the image itself under the
+      caller's own <code>:hover</code>, scales the picture inside its frame (≙
+      <code>.scaleEffect</code> on the image inside its <code>.clipShape</code>,
+      driven by <code>.onHover</code>): the frame, its ring and its corners stay
+      put, and the zoom eases on the slowest rung. A hover's zoom only: the
+      picture moves only where a pointer can hover, and a press stays the
+      wrapper's state layer. Point at the picture.
+    </ng-container>
+    <sc-figures class="async-image__figures">
+      <sc-figure
+        scCaption="Zooms on hover"
+        scCode="--ui-async-image-zoom: 1.06 · :hover"
+      >
+        <ui-async-image
+          class="async-image__zoom"
+          [uiSrc]="loadedSrc"
+          uiAlt="Salon interior"
+          uiRatio="1 / 1"
+          [uiRing]="true"
+          uiRadius="regular"
+          uiFrame
+          [uiFrameWidth]="'11rem'"
+        />
+      </sc-figure>
+    </sc-figures>
+  </sc-demo>
 </sc-page>

@@ -30,3 +30,10 @@
 .media-card__tile {
   inline-size: 9rem;
 }
+
+/* The hover zoom: the card's own knob, set on the card under the wrapping
+   button's hover. The card hands it to its picture, which moves it only
+   where a pointer can hover. */
+.media-card__zoom-tile:hover .media-card__zoom {
+  --ui-media-card-zoom: 1.04;
+}

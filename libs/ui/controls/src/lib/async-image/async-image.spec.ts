@@ -97,7 +97,6 @@ describe('async-image.css · the zoom knob', () => {
       '--ui-async-image-scale: var(--ui-async-image-zoom, none);',
     );
     const image = body('.ui-async-image__image');
-    expect(image).toContain('scale: var(--ui-async-image-scale);');
     expect(image).toContain(
       'scale var(--sys-motion-duration-slowest) var(--sys-motion-ease-standard)',
     );
@@ -105,6 +104,17 @@ describe('async-image.css · the zoom knob', () => {
     expect(css).toMatch(
       /prefers-reduced-motion: reduce\) \{ \.ui-async-image__placeholder, \.ui-async-image__image \{ transition: none; \}/,
     );
+  });
+
+  it('zooms only where a pointer can hover: a hover’s zoom, never a press’s (R10)', () => {
+    // The scale is said once, inside the hover gate: a touch screen, whose
+    // `:hover` lingers after a tap and whose press is the state layer's,
+    // never sees the picture move.
+    expect(css.match(/scale: var\(--ui-async-image-scale\);/g)).toHaveLength(1);
+    expect(css).toMatch(
+      /@media \(hover: hover\) \{ \.ui-async-image__image \{ scale: var\(--ui-async-image-scale\); \}/,
+    );
+    expect(body('.ui-async-image__image')).not.toContain('scale: var(');
   });
 
   it('zooms only the image whose own host carries the knob: a nested image keeps its size', () => {

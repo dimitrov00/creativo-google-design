@@ -18,3 +18,9 @@
   background: color-mix(in srgb, var(--sys-color-accent) 12%, transparent);
   color: var(--sys-color-accent);
 }
+
+/* The hover zoom: the image's own knob, set on the image under the page's
+   own hover. The image moves it only where a pointer can hover. */
+.async-image__zoom:hover {
+  --ui-async-image-zoom: 1.06;
+}

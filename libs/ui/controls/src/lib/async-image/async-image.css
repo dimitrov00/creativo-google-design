@@ -43,15 +43,26 @@
     block-size: 100%;
     object-fit: cover;
     opacity: 0;
-    /* How far the picture is scaled inside its frame (`--ui-async-image-zoom`,
-       set on the ui-async-image itself): a gallery tile's hover zoom, the
-       frame, its ring and its corners staying put. Its own host's value and
-       no other (above). `none` by default, which makes no stacking context;
-       the zoom eases on the slowest rung. */
-    scale: var(--ui-async-image-scale);
     transition:
       opacity var(--sys-motion-duration-regular) var(--sys-motion-ease-standard),
       scale var(--sys-motion-duration-slowest) var(--sys-motion-ease-standard);
+  }
+
+  /* THE ZOOM IS A HOVER'S, AND ONLY A HOVER'S (owner ruling R10,
+     2026-12-16). How far the picture is scaled inside its frame
+     (`--ui-async-image-zoom`, set on the ui-async-image itself): a gallery
+     tile's hover zoom (≙ `.scaleEffect` on the image inside its
+     `.clipShape`, driven by `.onHover`), the frame, its ring and its
+     corners staying put. Its own host's value and no other (above). `none`
+     by default, which makes no stacking context; the zoom eases on the
+     slowest rung. Never a press: a press is the state layer's (the
+     wrapper's `uiInteractive`), so only a pointer that can hover ever sees
+     the picture move, and a touch's lingering `:hover` never leaves it
+     zoomed. */
+  @media (hover: hover) {
+    .ui-async-image__image {
+      scale: var(--ui-async-image-scale);
+    }
   }
   .ui-async-image[data-state='loaded'] .ui-async-image__image {
     opacity: 1;
