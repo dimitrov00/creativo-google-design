@@ -207,10 +207,13 @@
 
   /* THE PRESS rounds the item whole, to the group's own outer shape, and
      the button eases its corners there and back (its own radius
-     transition): the morph, not a snap. An item whose menu is open is not
-     pressed by a choice made in the menu. */
+     transition): the morph, not a snap. The group's finite end, not the
+     9999px capsule: a radius past half the box draws the same capsule, so
+     an ease toward 9999px is round within its first frame and the morph
+     would be a snap. An item whose menu is open is not pressed by a choice
+     made in the menu. */
   .ui-toolbar__group > :active:not(:has(:popover-open)) {
-    --ui-button-radius: var(--control-radius-capsule);
+    --ui-button-radius: var(--ui-toolbar-group-end);
     --ui-button-corner-shape: round;
   }
 

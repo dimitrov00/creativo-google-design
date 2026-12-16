@@ -198,7 +198,7 @@ describe('toolbar.css', () => {
   it('rounds a pressed item whole, never for a choice made in its open menu, and leaves what opens from an item its own corners', () => {
     const press = '.ui-toolbar__group > :active:not(:has(:popover-open))';
     expect(bodyOf(press)).toBe(
-      '--ui-button-radius: var(--control-radius-capsule); --ui-button-corner-shape: round;',
+      '--ui-button-radius: var(--ui-toolbar-group-end); --ui-button-corner-shape: round;',
     );
     // Same specificity as the ends: written after them, so the press wins.
     expect(indexOf(press)).toBeGreaterThan(
