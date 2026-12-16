@@ -1,0 +1,154 @@
+import { join } from 'node:path';
+import stylelint from 'stylelint';
+import { ROOT, designSystemReach, featureReach } from './stylesheet-scope.mjs';
+
+/**
+ * `creativo/ds-sheet-scope` and `creativo/feature-sheet-scope`: what each
+ * reports, what each lets through, and the ratchet each reads. The sheets
+ * are linted as code at a path inside the workspace, since the path decides
+ * which rule judges a sheet; `{ ratchet }` stands in for the list on disk.
+ */
+
+const PLUGIN = join(ROOT, 'tools/lint-rules/stylesheet-scope.mjs');
+
+async function reports(path, code, ratchet = {}) {
+  const { results } = await stylelint.lint({
+    code,
+    codeFilename: join(ROOT, path),
+    config: {
+      plugins: [PLUGIN],
+      rules: {
+        'creativo/ds-sheet-scope': [true, { ratchet }],
+        'creativo/feature-sheet-scope': [true, { ratchet }],
+      },
+    },
+  });
+  return results[0].warnings.map(({ rule, text }) => ({ rule, text }));
+}
+
+const LIST_ROW = 'libs/ui/patterns/src/lib/list-row/list-row.css';
+const FEATURE = 'libs/features/client/booking/src/lib/bag-sheet/__spec__.css';
+
+describe('creativo/ds-sheet-scope', () => {
+  it('lets a sheet style its own element, its parts and what it stamps', async () => {
+    expect(
+      await reports(
+        LIST_ROW,
+        `@layer sys-components {
+          .ui-list-row { color: var(--sys-color-label); }
+          .ui-list-row > .ui-list-row__label { min-inline-size: 0; }
+          .ui-list-row[data-ui-context='list']:has(> [uitrailing]) { gap: 0; }
+          .ui-list-row { & > [uitrailing] { color: inherit; } }
+          @keyframes ui-list-row-in { from { opacity: 0; } }
+        }`,
+      ),
+    ).toEqual([]);
+  });
+
+  it('reports another element named by its class or its tag', async () => {
+    const found = await reports(
+      LIST_ROW,
+      `.ui-list-row .ui-icon { color: red; }
+       ui-sheet .ui-list-row { color: red; }
+       .ui-list-row { & .ui-badge { color: red; } }`,
+    );
+    expect(
+      found.map(({ text }) => text.split(' reaches ')[1].split(':')[0]),
+    ).toEqual(['.ui-icon', 'ui-sheet', '.ui-badge']);
+    expect(found.every(({ rule }) => rule === 'creativo/ds-sheet-scope')).toBe(
+      true,
+    );
+  });
+
+  it('reports a rule whose subject is what stands around its element', () => {
+    const own = new Set(['ui-list-row']);
+    expect(designSystemReach('li:has(> .ui-list-row)', own)).toEqual([
+      'what stands around it',
+    ]);
+    expect(designSystemReach(':is(li, div):has(.ui-list-row)', own)).toEqual([
+      'what stands around it',
+    ]);
+    expect(
+      designSystemReach('.ui-list-row:has(> .ui-list-row__label)', own),
+    ).toEqual([]);
+  });
+
+  it('reports the popover surface outside the elements that stamp it', () => {
+    expect(
+      designSystemReach('[data-popover-surface] .x', new Set(['ui-list-row'])),
+    ).toEqual(['[data-popover-surface]']);
+    expect(
+      designSystemReach('.ui-menu[data-popover-surface]', new Set(['ui-menu'])),
+    ).toEqual([]);
+  });
+
+  it('leaves the context sheet and the showcase alone', async () => {
+    expect(
+      await reports(
+        'libs/ui/tokens/theme-contexts.css',
+        `.ui-button[data-ui-context='topBar'] { --ui-button-x: 0; }`,
+      ),
+    ).toEqual([]);
+    expect(
+      await reports(
+        'apps/showcase/src/app/__spec__.css',
+        `.demo .ui-button { color: red; }`,
+      ),
+    ).toEqual([]);
+  });
+});
+
+describe('creativo/feature-sheet-scope', () => {
+  it('reports a design-system class, tag, directive or stamped look', async () => {
+    const found = await reports(
+      FEATURE,
+      `.bag .ui-button { color: red; }
+       .bag ui-toolbar { color: red; }
+       .bag > [uiPrimaryAction] { margin: 0; }
+       .bag [data-button-style='plain'] { color: red; }
+       .bag-line > .ui-list-row__label { gap: 0; }`,
+    );
+    expect(found).toHaveLength(5);
+    expect(
+      found.every(({ rule }) => rule === 'creativo/feature-sheet-scope'),
+    ).toBe(true);
+  });
+
+  it("lets a sheet style its own elements and its own host's inputs", async () => {
+    expect(
+      await reports(
+        FEATURE,
+        `.bag__actions { padding-inline: 0; }
+         .bag__total[data-selected] { color: var(--sys-color-label); }
+         :host([data-header-prominence='increased']) .bag__title { gap: 0; }
+         .bag { --ui-list-row-fill: var(--sys-color-fill); }`,
+      ),
+    ).toEqual([]);
+  });
+
+  it('names what a selector reaches', () => {
+    expect(featureReach('.x > .ui-list-row[data-row-background]')).toEqual([
+      '.ui-list-row',
+      '[data-row-background]',
+    ]);
+    expect(featureReach('.x [data-tone="accent"]')).toEqual([]);
+  });
+});
+
+describe('the ratchet', () => {
+  it('waives a listed selector', async () => {
+    const ratchet = { [FEATURE]: ['.bag .ui-button'] };
+    expect(
+      await reports(FEATURE, `.bag .ui-button { color: red; }`, ratchet),
+    ).toEqual([]);
+  });
+
+  it('reports a listed selector the sheet no longer has', async () => {
+    const ratchet = { [FEATURE]: ['.bag .ui-button'] };
+    const found = await reports(FEATURE, `.bag { color: red; }`, ratchet);
+    expect(found).toHaveLength(1);
+    expect(found[0].text).toContain(
+      'still waives ".bag .ui-button", which this sheet no longer has',
+    );
+  });
+});

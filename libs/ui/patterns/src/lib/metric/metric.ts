@@ -17,7 +17,8 @@ import {
 import { UiIcon, type UiIconName, type UiIconScale } from '@creativo/ui/icons';
 
 /**
- * ≙ `.controlSize` — picks the type roles. A local union: patterns cannot import `UiControlSize`.
+ * ≙ `.controlSize` — picks the type roles: two rungs of
+ * `UiControlSize` (`@creativo/ui/environment`) and `extraLarge` past them.
  *
  * | rung         | value            | unit · delta     | caption     | glyph |
  * | ------------ | ---------------- | ---------------- | ----------- | ----- |

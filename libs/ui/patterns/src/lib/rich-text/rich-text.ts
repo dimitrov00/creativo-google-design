@@ -111,6 +111,7 @@ export class UiRichTextRuns {
  *   description, body copy
  * @uiNotThis A search match inside one line is `ui-marked-text`; writing a
  *   description is `ui-text-editor`.
+ * @uiCssVar --ui-rich-text-white-space How a paragraph or a quote keeps its white space, in place of folding runs of spaces: the text editor keeps every space as typed (`pre-wrap`).
  */
 @Component({
   selector: 'ui-rich-text',

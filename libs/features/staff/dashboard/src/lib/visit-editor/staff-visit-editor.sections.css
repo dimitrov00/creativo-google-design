@@ -294,34 +294,13 @@
 
 /* ── THE DOCK ─────────────────────────────────────────────────────────
  *
- * No commit control: `staffEditAppointment` does not exist, so the label is
- * replaced by a sentence, and the bar docks its primary by auto margin.
- *
- * ⚠ THE SENTENCE NO LONGER COMPETES FOR THE ROW. (owner ruling 2026-09-04)
- *
- * It used to be `flex: 1 1 auto` with an auto leading margin — a second
- * greedy child beside the primary, which pushed `Дойде` off the
- * trailing gutter and wrapped this sentence into a four-line right-aligned
- * column. The total moving down here made that visible; it did not cause it.
- *
- * The bar wraps and the sentence takes a line of its OWN, above the
- * controls: it is a caption ABOUT this sheet, not a control in it, and a
- * paragraph has no business sharing a row with a CTA. The DS bar is
- * untouched — `flex-wrap` sits on this consumer's own class, so every other
- * sheet's single-row dock stays exactly as it was.
+ * The dock is `ui-sheet-action-bar`, and its row is the bar's own: centred,
+ * and on its FLOOR beside a fill, so the service and client searches at the
+ * thumb sit as the search sheet's does and the ✓ never floats between the
+ * people over the field and the field (owner, 2026-11-06: "the same way as
+ * in the search"). The search field takes its fill from the bar and stamps
+ * `data-fill`; nothing here restates either alignment.
  */
-.staff-visit__dock {
-  align-items: center;
-}
-
-/* …but a dock holding the service page's search sits on its FLOOR, as the
-   DS bar does beside a fill (and the search sheet's bar): the field carries
-   the visit's people over it, and centred the ✓ floated between the chips
-   and the field (owner, 2026-11-06: "the same way as in the search"). This
-   rule is unlayered and wins over the DS one, so it says it again. */
-.staff-visit__dock:has(> [uifill]) {
-  align-items: flex-end;
-}
 
 /* THE MEDAL PAGE'S VERB (revision 3 §5.2, DV-C): «Добави фейд», hugged
    beside the ✓ — and never past the column. The bar lays its children at

@@ -437,6 +437,7 @@ const HISTORY: readonly Tool[] = [
             #linkField
             uiTextField
             uiControlSize="small"
+            class="ui-text-editor__field"
             type="text"
             inputmode="url"
             autocapitalize="off"
@@ -485,6 +486,7 @@ const HISTORY: readonly Tool[] = [
           <input
             uiTextField
             uiControlSize="small"
+            class="ui-text-editor__field"
             type="text"
             autocomplete="off"
             [attr.aria-label]="uiWords().imageAlt"

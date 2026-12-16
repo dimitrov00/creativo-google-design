@@ -31,7 +31,8 @@ export type UiMedalState = 'notStarted' | 'inProgress' | 'earned' | 'complete';
  * 44 · 52 · 112: the house ladder's `regular` and `large` rungs and the
  * portrait rung (`--control-size-extraLarge`, the medal as the face of its
  * own page). The size names the DISC; the ring round it makes the medal
- * 52 · 64 · 128. A local union: patterns cannot import `UiControlSize`.
+ * 52 · 64 · 128. Two rungs of `UiControlSize` (`@creativo/ui/environment`)
+ * and the portrait rung past them.
  */
 export type UiMedalControlSize = 'regular' | 'large' | 'extraLarge';
 

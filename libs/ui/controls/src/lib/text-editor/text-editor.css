@@ -38,7 +38,7 @@
     min-inline-size: min(18rem, 100%);
   }
 
-  .ui-text-editor__row > .ui-text-field {
+  .ui-text-editor__row > .ui-text-editor__field {
     flex: 1 1 10rem;
     inline-size: auto;
   }
@@ -64,12 +64,8 @@
     overflow-wrap: anywhere;
     -webkit-font-variant-ligatures: none;
     font-variant-ligatures: none;
-  }
-
-  /* The editor needs real white space kept where `ui-rich-text` folds it. */
-  .ui-text-editor__content .ui-rich-text__paragraph,
-  .ui-text-editor__content .ui-rich-text__quote {
-    white-space: pre-wrap;
+    /* The editor keeps real white space where `ui-rich-text` folds it. */
+    --ui-rich-text-white-space: pre-wrap;
   }
 
   .ui-text-editor__content li > p,

@@ -14,7 +14,9 @@
   say, with the departures listed after § 5.11's table. Phase 6 (fields,
   toggles, pickers, menus and the form) is built as §§ 5.4–5.7 say, with the
   departures listed under § 5.7. Phase 7 (rows and cards) is built as § 5.8
-  says, with the departures listed under its table.
+  says, with the departures listed under its table. Phase 8 (the guards)
+  is built as § 6.2 says, with the departures listed under it: every phase
+  of § 6 is done.
 - **Date:** 2026-12-15
 
 ## Summary
@@ -1292,6 +1294,71 @@ of the ancestor rules that hold them into the context sheet (§ 3.6).
 - **Lint, feature stylesheets** (stylelint, `libs/features/**`,
   `apps/web`): no selector targets a `.ui-*` class. The 105 lines of § 1.2
   start on a ratchet list.
+
+As built in Phase 8, where it departs from § 6.2:
+
+- **The template lint is an error, and runs everywhere.** Its blocks in the
+  root `eslint.config.mjs` (and `creativo/ds-controls-only`'s) now carry the
+  workspace root as an absolute `basePath`: under directory lookup (an
+  editor, a bare `eslint` inside a project) their repo-root globs matched
+  nothing, so both rules ran only under the Nx executor.
+  `template-guards-base-paths.spec.mjs` lints one template from either base
+  path. The codemod's last pass deleted four `uiControlSize="large"` in the
+  booking steps' action bars and, in a design-system template, the modal
+  sheet's close button's `uiButtonStyle="bordered" uiTint="neutral"` (the
+  `topBar` look); the inputs the census marks as differing from the place
+  (the amount field's and the phone field's pins, the choice menu's avatar
+  sizes) stay.
+- **A button where it is not drawn** is read from a `BUTTON_INSTEAD` table
+  beside `BUTTON_LOOKS`: a `uiButton` (or `a[uiButton]`) whose place is
+  `list` or `form`, at any depth inside the group, is reported with
+  `button[uiListRow]` as what to write. A menu's buttons and a tab bar's
+  are not: the product holds none, and a popover may hold a control of its
+  own (a calendar's month arrows).
+- **One stylelint plugin, two rules, scoped by path**
+  (`tools/lint-rules/stylesheet-scope.mjs`): `creativo/ds-sheet-scope` on
+  `libs/ui/**` and `creativo/feature-sheet-scope` on `libs/features/**` and
+  `apps/web/**`; the context sheet is left to its own spec and the
+  showcase to neither. Both are broader than § 6.2 says. A design-system
+  sheet may name no other element at all (its class or its tag), not only
+  through an ancestor; the popover's `[data-popover-surface]` outside the
+  two elements that stamp it; nor a subject that is what stands around its
+  element (`li:has(> .ui-own)`). A sheet owns the element it is named
+  after and any element with no sheet of its own that it alone names
+  (`ui-page-actions` in `page-action-bar.css`). A feature sheet may name no
+  `ui-*` tag, `[ui…]` attribute or stamped look (`data-button-style`,
+  `data-ui-context`, …) either; its own host's inputs (`:host([data-…])`)
+  are its own.
+- **One ratchet for both**, `tools/lint-rules/stylesheet-ratchet.json`: 118
+  design-system selectors in 33 sheets and 137 feature selectors in 46
+  sheets (selectors, not § 1.2's lines, and every kind of reach, not only
+  `.ui-*` classes). Stylelint fails a listed selector its sheet no longer
+  has; `stylesheet-ratchet.mjs --check`, in CI's build job, fails a listed
+  sheet that is gone, a reach left off the list, and any entry the base
+  branch's list did not have.
+- **The list shrank before it started**, by four rules that restated a look
+  the design system resolves, with no pixel changed:
+  - the booking bag's re-dock at regular width
+    (`.bag__actions > [uiprimaryaction]`). `ui-sheet-action-bar` gains a
+    `uiTotal` slot: a bar holding a total keeps its docked geometry at
+    regular width, where a bar of buttons centres its cluster. The bag's
+    total is marked with it, and its `justify-content` goes too;
+  - the booking steps' rule that let their action group fill the page bar
+    (`.booking-actions-block`): the two `uiPageActions` groups are the
+    bar's `uiFill`, whose slot declares the same two values;
+  - the profile's empty-value ink, the row's own trailing ink restated;
+  - the visit editor's shop list, two rules painting each row's fill and
+    its chosen wash: the list sets `--ui-list-row-fill` on its own group,
+    and the row composes its wash over it.
+- **Found, and fixed in a follow-up of its own:** the visit editor's dock
+  had stopped sitting on its floor beside its searches (owner, 2026-11-06).
+  Since Phase 6 the field takes its fill from the bar and stamps
+  `data-fill`, so the dock's `:has(> [uifill])` matched nothing and its own
+  unlayered `align-items: center` beat the bar's floor rule: with the
+  visit's people over the service search, the ✓ floated between them and
+  the field. The follow-up deletes both rules (the list's first shrink,
+  to 136 feature selectors); it moves those pixels, so it is not in this
+  phase.
 
 ## 7. The showcase
 

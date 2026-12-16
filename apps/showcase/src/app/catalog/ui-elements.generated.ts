@@ -8190,7 +8190,14 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       },
     ],
     slots: [],
-    cssVars: [],
+    cssVars: [
+      {
+        name: '--ui-rich-text-white-space',
+        cssVarAccess: 'SET',
+        value: 'pre-line',
+        doc: 'How a paragraph or a quote keeps its white space, in place of folding runs of spaces: the text editor keeps every space as typed (`pre-wrap`).',
+      },
+    ],
     hostAttrs: [],
   },
   {
@@ -8398,7 +8405,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     slots: [
       {
         select: '',
-        doc: 'The actions, as plain controls: the primary one docks at the trailing edge and the rest cluster at the leading one, in the order written.',
+        doc: 'The actions, as plain controls: the primary one docks at the trailing edge and the rest cluster at the leading one, in the order written. A child marked `uiTotal` is the sum of what the sheet holds; it leads, and keeps the primary docked at regular width too.',
       },
     ],
     cssVars: [

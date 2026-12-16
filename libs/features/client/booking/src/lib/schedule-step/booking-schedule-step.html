@@ -197,11 +197,7 @@
          for a question most people never ask, and everything it touched had to
          branch on it. The waitlist survives it, one day at a time, as the bell
          inside the sheet. -->
-    <div
-      stepActions
-      uiPageActions
-      class="booking-actions-block booking-schedule__decision"
-    >
+    <div stepActions uiPageActions uiFill class="booking-schedule__decision">
       <!-- The required question, as the select the services sheet docks: a
            glass pill stating the answer once given, asking until then. The
            way INTO the time sheet — the CTA below only advances. -->
@@ -209,7 +205,6 @@
         type="button"
         uiButton
         uiButtonStyle="glass"
-        uiControlSize="large"
         class="booking-pick booking-schedule__time-pick"
         [disabled]="!canOpenTimes()"
         data-testid="booking-time-pick"
@@ -225,7 +220,6 @@
           type="button"
           uiButton
           uiButtonStyle="glass"
-          uiControlSize="large"
           data-testid="booking-scroll-today"
           (click)="scrollToToday()"
         >
@@ -239,7 +233,6 @@
           type="button"
           uiButton
           uiPrimaryAction
-          uiControlSize="large"
           [disabled]="forwardBlocked()"
           data-testid="booking-schedule-continue"
           (click)="advance()"
