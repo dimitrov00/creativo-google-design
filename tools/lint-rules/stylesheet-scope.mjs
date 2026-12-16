@@ -122,9 +122,20 @@ export function blockOf(name) {
   return CLASS_ALIASES[block] ?? null;
 }
 
-/** An attribute only some elements stamp, and the elements that stamp it. */
+/** An attribute only some elements stamp, and the elements that stamp it:
+ *  another element's sheet that keys on it reaches into them (a retired
+ *  `.ui-sheet …` reach cannot come back as a bare `[data-ui-sheet-stacked]`
+ *  or through the modal shell's alias class). */
 const STAMPED_BY = {
   'data-popover-surface': ['ui-menu', 'ui-search-field'],
+  'data-holds-list': ['ui-menu', 'ui-search-field'],
+  'data-ui-sheet-stacked': ['ui-sheet'],
+  'data-presented': ['ui-sheet', 'ui-alert', 'ui-toast'],
+  'data-presentation-sizing': ['ui-sheet', 'ui-modal-sheet'],
+  'data-anchor': ['ui-page-action-bar', 'ui-sheet-action-bar'],
+  'data-collapsed': ['ui-sheet-header', 'ui-modal-sheet'],
+  'data-page': ['ui-sheet-header'],
+  'data-pinned': ['ui-section-header', 'ui-search-field'],
 };
 
 /**
@@ -146,6 +157,18 @@ export const LOOK_STAMPS = new Set([
   'data-icon-only',
   'data-primary-action',
   'data-on-media',
+  'data-over-state-layer',
+  'data-menu-item-style',
+  'data-day-layout',
+  'data-count-hidden',
+  'data-holds-list',
+  'data-backdrop',
+  'data-trailing-drops',
+  'data-drag-indicator',
+  'data-background-visibility',
+  'data-title-display-mode',
+  'data-presentation-sizing',
+  'data-presentation-background',
 ]);
 
 /** Every sheet of `libs/ui`, repo-relative. */

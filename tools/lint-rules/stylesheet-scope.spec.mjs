@@ -82,6 +82,44 @@ describe('creativo/ds-sheet-scope', () => {
     ).toEqual([]);
   });
 
+  it('reports the surface that holds a run outside the elements that stamp it', () => {
+    expect(
+      designSystemReach('[data-holds-list] .x', new Set(['ui-list-group'])),
+    ).toEqual(['[data-holds-list]']);
+    expect(
+      designSystemReach(
+        '.ui-search-field__dropdown[data-holds-list]',
+        new Set(['ui-search-field']),
+      ),
+    ).toEqual([]);
+  });
+
+  it('reports a sheet, a header, a bar or a heading stamp read outside the elements that stamp it', () => {
+    // The modal sheet stamps its own `data-presentation-sizing` and
+    // `data-collapsed` as well, so only its reach into the others is one.
+    for (const [attribute, stampedBy, modalSheetStampsIt] of [
+      ['data-ui-sheet-stacked', 'ui-sheet', false],
+      ['data-presented', 'ui-sheet', false],
+      ['data-presentation-sizing', 'ui-modal-sheet', true],
+      ['data-anchor', 'ui-sheet-action-bar', false],
+      ['data-collapsed', 'ui-sheet-header', true],
+      ['data-page', 'ui-sheet-header', false],
+      ['data-pinned', 'ui-section-header', false],
+    ]) {
+      // A retired reach comes back without the other element's class…
+      expect(
+        designSystemReach(
+          `[${attribute}] > .modal-sheet__scroll`,
+          new Set(['ui-modal-sheet']),
+        ),
+      ).toEqual(modalSheetStampsIt ? [] : [`[${attribute}]`]);
+      // …while the element that stamps it keys on its own stamp freely.
+      expect(
+        designSystemReach(`.x[${attribute}]`, new Set([stampedBy])),
+      ).toEqual([]);
+    }
+  });
+
   it('leaves the context sheet and the showcase alone', async () => {
     expect(
       await reports(
@@ -132,6 +170,25 @@ describe('creativo/feature-sheet-scope', () => {
       '[data-row-background]',
     ]);
     expect(featureReach('.x [data-tone="accent"]')).toEqual([]);
+  });
+
+  it('names the looks the packets stamp: a lift, an item style, a ground, a fold', () => {
+    for (const stamp of [
+      'data-over-state-layer',
+      'data-menu-item-style',
+      'data-day-layout',
+      'data-count-hidden',
+      'data-holds-list',
+      'data-backdrop',
+      'data-trailing-drops',
+      'data-drag-indicator',
+      'data-background-visibility',
+      'data-title-display-mode',
+      'data-presentation-sizing',
+      'data-presentation-background',
+    ]) {
+      expect(featureReach(`.x [${stamp}]`)).toEqual([`[${stamp}]`]);
+    }
   });
 });
 
