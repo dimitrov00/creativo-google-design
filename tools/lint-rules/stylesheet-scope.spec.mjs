@@ -190,6 +190,27 @@ describe('creativo/feature-sheet-scope', () => {
       expect(featureReach(`.x [${stamp}]`)).toEqual([`[${stamp}]`]);
     }
   });
+
+  it("names the row's wrap stamps and the header's hidden bar", () => {
+    for (const stamp of [
+      'data-trailing-wraps',
+      'data-label-wraps',
+      'data-toolbar-visibility',
+    ]) {
+      expect(featureReach(`.x [${stamp}]`)).toEqual([`[${stamp}]`]);
+    }
+    expect(
+      featureReach(
+        ".x ui-sheet-header[data-toolbar-visibility='hidden'] + .x__body",
+      ),
+    ).toEqual(['ui-sheet-header', '[data-toolbar-visibility]']);
+  });
+
+  it('leaves `data-active` to the features that stamp it on their own markup', () => {
+    // A list row stamps it (`uiActive`), and so do a feature's own map pins
+    // (the landing's locations map): a shared name, like `data-selected`.
+    expect(featureReach('.x__pin[data-active] .x__head')).toEqual([]);
+  });
 });
 
 describe('the ratchet', () => {

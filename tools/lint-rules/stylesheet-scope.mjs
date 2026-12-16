@@ -141,8 +141,8 @@ const STAMPED_BY = {
 /**
  * What a design-system element stamps to say how it looks: a feature sheet
  * that keys on it restyles the element by its resolved look. Attributes a
- * feature's own markup uses too (`data-tone`, `data-selected`, `data-size`)
- * are not listed.
+ * feature's own markup uses too (`data-tone`, `data-selected`, `data-size`,
+ * `data-active`) are not listed.
  */
 export const LOOK_STAMPS = new Set([
   'data-ui-context',
@@ -164,9 +164,12 @@ export const LOOK_STAMPS = new Set([
   'data-holds-list',
   'data-backdrop',
   'data-trailing-drops',
+  'data-trailing-wraps',
+  'data-label-wraps',
   'data-drag-indicator',
   'data-background-visibility',
   'data-title-display-mode',
+  'data-toolbar-visibility',
   'data-presentation-sizing',
   'data-presentation-background',
 ]);
