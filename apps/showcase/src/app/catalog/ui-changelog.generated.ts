@@ -49,6 +49,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   'libs/ui/button/src/lib/button/button.ts': [
     {
       date: '2026-12-16',
+      subject:
+        "fix(ui): a toolbar group's press morphs and its seams are squircles",
+    },
+    {
+      date: '2026-12-16',
       subject: 'feat(ui): a button can hide the chrome it would share in a bar',
     },
     {
@@ -79,11 +84,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-15',
       subject: 'feat(ui): a button takes its look from where it stands (#221)',
-    },
-    {
-      date: '2026-12-15',
-      subject:
-        'feat(ui): an environment that containers provide and elements read (#219)',
     },
   ],
   'libs/ui/controls/src/lib/detail-sheet/detail-sheet.ts': [
@@ -120,6 +120,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
+        'fix(ui): only a primary whose words stand in a box gives way and cuts them',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'feat(ui): the docked primary gives way and cuts its words at the tail',
     },
     {
@@ -151,10 +156,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-16',
       subject:
         'feat(ui): a label shows its icon, its title or both by where it stands (#223)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): every container says where its content stands (#220)',
     },
   ],
   'libs/ui/controls/src/lib/ambient-video/ambient-video.ts': [
@@ -1332,6 +1333,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
+        'fix(ui): the toast learns of a sheet from the sheet, and clears it only on a phone',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
     },
     {
@@ -1362,11 +1368,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-05',
       subject:
         'feat(search): full screen, grown from the bar; filters float over the field',
-    },
-    {
-      date: '2026-09-24',
-      subject:
-        "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
     },
   ],
   'libs/ui/layout/src/lib/spacer/spacer.ts': [
@@ -1407,6 +1408,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
+        "fix(ui): a toolbar group's press morphs and its seams are squircles",
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'feat(ui): a toolbar item group draws its items as one segmented capsule',
     },
     {
@@ -1437,13 +1443,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'feat(ui): SwiftUI 1:1 vocabulary + DS adoption across app pages and a spec-grade showcase',
     },
-    {
-      date: '2026-07-22',
-      subject:
-        'feat(marketing+ui): landing case-study backlog batch D — hero redesign',
-    },
   ],
   'libs/ui/layout/src/lib/sheet/sheet-behavior.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'fix(ui): the toast learns of a sheet from the sheet, and clears it only on a phone',
+    },
     {
       date: '2026-12-16',
       subject:
@@ -1477,11 +1483,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-05',
       subject:
         'feat(search): full screen, grown from the bar; filters float over the field',
-    },
-    {
-      date: '2026-09-24',
-      subject:
-        "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
     },
   ],
   'libs/ui/patterns/src/lib/alert/alert.ts': [
@@ -2398,6 +2399,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
+        'fix(ui): only a primary whose words stand in a box gives way and cuts them',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'feat(ui): the docked primary gives way and cuts its words at the tail',
     },
     {
@@ -2428,13 +2434,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'refactor(showcase): button, menu and modal-sheet pages are generated from docs beside the element (#185)',
     },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
   ],
   'libs/ui/patterns/src/lib/sheet-header/sheet-header.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        "fix(ui): an inline title on a page centres, and the bar switch's docs say small",
+    },
     {
       date: '2026-12-16',
       subject:
@@ -2468,11 +2474,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-10',
       subject:
         'feat(analytics): Apple Health columns, Screen Time rows, carded modules',
-    },
-    {
-      date: '2026-11-09',
-      subject:
-        'feat(ui): ui-sheet-header heads a page too; the card screen reuses it',
     },
   ],
   'libs/ui/patterns/src/lib/sheet-headline/sheet-headline.ts': [
@@ -2617,6 +2618,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
+        'fix(ui): the toast learns of a sheet from the sheet, and clears it only on a phone',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         "feat(ui): a toast over an open sheet clears the sheet's bar, not the page's",
     },
     {
@@ -2647,11 +2653,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-03',
-      subject:
-        "fix(ui): the reference line is a 24 px target and no live region inside the toast's",
     },
   ],
   'libs/ui/patterns/src/lib/coupon-card/coupon-card.ts': [

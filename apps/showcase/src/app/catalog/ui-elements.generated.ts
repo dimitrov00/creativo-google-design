@@ -380,6 +380,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: "The corner radius, in place of the shape's own (the capsule's, or the large rounded rectangle's). A context block sets it; an alert's answers are square cells.",
       },
       {
+        name: '--ui-button-corner-shape',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-corner-shape) / round',
+        doc: "The corner shape, in place of the shape's own (round for the capsule, the house squircle otherwise), set with `--ui-button-radius` where corners mix the two: a toolbar group's round ends and squircle seams. One to four values, as `corner-shape` takes them.",
+      },
+      {
         name: '--ui-button-font',
         cssVarAccess: 'SET',
         value: 'var(--sys-font-callout) / var(--sys-font-subheadline)',
@@ -5729,7 +5735,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     className: 'UiToolbarItemGroup',
     file: 'libs/ui/layout/src/lib/toolbar/toolbar.ts',
     purpose:
-      "Draws a run of the toolbar's buttons as one segmented capsule (≙ `ToolbarItemGroup`): subtle inner corners, round ends, a press that rounds the item.",
+      "Draws a run of the toolbar's buttons as one segmented capsule (≙ `ToolbarItemGroup`): subtle squircle seams, round ends, a press that eases the item round.",
     swiftUI: '',
     aliases: [],
     notThis: '',
@@ -8731,7 +8737,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     slots: [
       {
         select: '',
-        doc: 'The actions, as plain controls: the primary one docks at the trailing edge and the rest cluster at the leading one, in the order written. Short of room, the primary gives way and its words end in «…» on one line. A child marked `uiTotal` is the sum of what the sheet holds; it leads, and keeps the primary docked at regular width too.',
+        doc: 'The actions, as plain controls: the primary one docks at the trailing edge and the rest cluster at the leading one, in the order written. Short of room, a primary whose words stand in a `ui-label` or a `span` gives way and they end in «…» on one line; words written straight in it wrap. A child marked `uiTotal` is the sum of what the sheet holds; it leads, and keeps the primary docked at regular width too.',
       },
     ],
     cssVars: [
@@ -8910,7 +8916,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         name: 'data-collapsed',
         values: '',
         inputs: [],
-        doc: "The bar has landed: the large title is under it, the compact title shows and the landed chrome is drawn; on a page the title stands on the screen's centre.",
+        doc: "The bar has landed: the large title is under it, the compact title shows and the landed chrome is drawn; on a page the title stands on the screen's centre, as an inline title does from rest.",
       },
       {
         name: 'data-page',
@@ -9565,7 +9571,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         name: '--ui-toast-sheet-clearance',
         cssVarAccess: 'SET',
         value: 'calc(var(--control-size-large) + 2 * var(--sys-space-compact))',
-        doc: "The room the toast keeps instead while a sheet is up: the sheet's docked action bar by default. Set it only where a sheet docks something taller.",
+        doc: "The room the toast keeps instead while a sheet is up on a phone: the sheet's docked action bar by default. Set it only where a sheet docks something taller.",
       },
     ],
     hostAttrs: [
@@ -9574,6 +9580,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         inputs: ['uiPresented'],
         doc: '',
+      },
+      {
+        name: 'data-over-sheet',
+        values: '',
+        inputs: [],
+        doc: "A sheet is up at the bottom placement: on a phone the toast keeps the sheet's room in place of the page's.",
       },
     ],
   },
