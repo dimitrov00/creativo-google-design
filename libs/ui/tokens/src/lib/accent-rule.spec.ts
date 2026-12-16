@@ -724,10 +724,11 @@ const ON_ACCENT_ALLOWED: readonly Allowed[] = [
     reason: 'a ticked box’s check on the solid square: a mark',
   },
   {
-    // Through the filled button's two knobs, set on its own class (≙ `.tint`
-    // on that one toolbar item).
+    // Until the feature sets the filled button's two knobs on its own class
+    // (≙ `.tint` on that one toolbar item): then this row's selector becomes
+    // `.appointments__add` (feature-handoffs.md, client/appointments).
     file: 'libs/features/client/appointments/src/lib/client-appointments/client-appointments.css',
-    selector: '.appointments__add',
+    selector: '.appointments__add.ui-button',
     reason: 'the round add button: a plus on the solid disc, a mark',
   },
   {

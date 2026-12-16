@@ -187,18 +187,19 @@ describe('UiNotice', () => {
     );
   });
 
-  it('reads its neutral fill from the place, the segment grey where none is set, and never declares it', () => {
+  it('reads its neutral fill from a caller’s knob, the segment grey where none is set, and never declares it', () => {
     const own = /\.ui-notice\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
     expect(own).toMatch(
       /--ui-notice-ground:\s*var\(\s*--ui-notice-fill,\s*var\(--sys-color-surface-secondary\)\s*\)/,
     );
     expect(own).toMatch(/background:\s*var\(--ui-notice-ground\)/);
-    // The knob is read, never set: a place's value reaches the notice.
+    // The knob is read, never set: a caller's value reaches the notice.
     expect(css).not.toMatch(/--ui-notice-fill\s*:/);
   });
 
-  it('stamps where it stands, for a place to step its neutral fill', () => {
+  it('stands in no context: SwiftUI has no notice, so no place restyles it', () => {
     const { notice } = render();
-    expect(notice.getAttribute('data-ui-context')).toBe('content');
+    expect(notice.hasAttribute('data-ui-context')).toBe(false);
+    expect(css).not.toContain('data-ui-context');
   });
 });

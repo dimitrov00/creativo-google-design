@@ -119,8 +119,12 @@
     white-space: nowrap;
   }
 
+  /* Secondaries never shrink below their intrinsic box (the sheet bar's
+     rule). Only the shrink is the bar's: a child's own grow stays its own,
+     so a `ui-spacer` (≙ `Spacer()` in the bar's HStack) takes the room,
+     and what follows it travels with the primary on the thumb side. */
   .ui-page-action-bar > :not([uiprimaryaction], [data-primary-action]) {
-    flex: 0 0 auto;
+    flex-shrink: 0;
   }
 
   /* …AND INTO A GROUP OF ITS OWN (`uiPageActions`, ≙ `ToolbarItemGroup`):

@@ -397,6 +397,10 @@ describe('the ticket’s stylesheet', () => {
       expect(rule('.ui-coupon-card__badge')).toContain(
         `box-shadow: 0 0 0 2px ${PAPER}`,
       );
+      // The badge's mark takes the ink made for the solid green, never white.
+      expect(rule('.ui-coupon-card__badge')).toContain(
+        'color: var(--sys-color-on-success)',
+      );
       // The grey row fill left the ticket.
       expect(source).not.toContain('--sys-color-surface-secondary');
     });

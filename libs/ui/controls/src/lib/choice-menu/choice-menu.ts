@@ -318,9 +318,6 @@ export class UiChoiceLeading {
             <span
               class="ui-menu__caption ui-choice-menu__section"
               [attr.data-after-section]="first ? null : ''"
-              uiText
-              uiFont="footnote"
-              uiForegroundStyle="secondary"
               aria-hidden="true"
               >{{ section.title }}</span
             >

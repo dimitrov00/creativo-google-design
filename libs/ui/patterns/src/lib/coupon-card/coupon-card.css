@@ -212,7 +212,10 @@
   /* THE BADGE — stamped on the disc's rim, the way a presence dot sits
      on a portrait: a small disc in the success ink, ringed in the paper's
      own fill so it reads as laid on top, holding whatever the host
-     projects (a check). Nothing projected, nothing drawn. */
+     projects (a check). Nothing projected, nothing drawn. Its mark is the
+     ink made for the solid green (`--sys-color-on-success`, as a solid
+     success badge's): white measures 4.3:1 on it in light and 3.1:1 in
+     dark. */
   .ui-coupon-card__badge {
     position: absolute;
     inset-inline-end: calc(var(--sys-space-unit) * -0.5);
@@ -222,7 +225,7 @@
     border-radius: var(--control-radius-capsule);
     corner-shape: round;
     background: var(--sys-color-success);
-    color: #fff;
+    color: var(--sys-color-on-success);
     font-size: calc(var(--sys-space-unit) * 3);
     box-shadow: 0 0 0 2px
       var(--ui-coupon-card-surface, var(--sys-color-surface-elevated));

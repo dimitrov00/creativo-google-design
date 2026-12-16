@@ -62,6 +62,19 @@ describe('UiPageActionBar', () => {
     expect(css).not.toMatch(/data-button-style/);
   });
 
+  it('keeps a secondary from shrinking but leaves its grow its own, so a spacer takes the room (≙ Spacer())', () => {
+    const css = readFileSync(resolve(__dirname, 'page-action-bar.css'), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ');
+    const at = css.indexOf(
+      '.ui-page-action-bar > :not([uiprimaryaction], [data-primary-action]) {',
+    );
+    expect(at).toBeGreaterThan(-1);
+    const secondary = css.slice(at, css.indexOf('}', at));
+    expect(secondary).toContain('flex-shrink: 0;');
+    expect(secondary).not.toMatch(/\bflex(-grow)?\s*:/);
+  });
+
   it('fades into the ground its ancestors say through `--ui-action-bar-scrim`, and never declares the knob itself', () => {
     // A declaration on the bar would mask the surface a sheet publishes on
     // its own surface: the fade would rise from the page background again.

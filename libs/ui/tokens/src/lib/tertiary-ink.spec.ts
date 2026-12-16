@@ -80,6 +80,23 @@ const TERTIARY_ALLOWED: readonly TertiaryAllowed[] = [
       'A mark: the placeholder glyph of a bag line whose service has no photo.',
   },
   {
+    // Leaves with the rule: the glyphs take `uiForegroundStyle="tertiary"`
+    // themselves (feature-handoffs.md, shared/visits).
+    file: 'libs/features/shared/visits/src/lib/event-head/staff-event-head.css',
+    selector:
+      '.staff-event-head__line ui-icon, .staff-event-head__quote ui-icon',
+    reason:
+      'Marks: the glyphs before the event head’s fact lines and its quote.',
+  },
+  {
+    // Leaves with the rule: the glyph takes `uiImageScale` and
+    // `uiForegroundStyle="tertiary"` itself (feature-handoffs.md,
+    // staff/dashboard).
+    file: 'libs/features/staff/dashboard/src/lib/staff-dashboard/staff-dashboard.css',
+    selector: '.agenda-card__party ui-icon',
+    reason: 'A mark: the party glyph beside the agenda card’s head count.',
+  },
+  {
     file: 'libs/features/staff/dashboard/src/lib/staff-dashboard/staff-dashboard.css',
     selector: '.staff-run__open',
     reason:
@@ -101,6 +118,13 @@ const TERTIARY_ALLOWED: readonly TertiaryAllowed[] = [
     selector: "[data-foreground-style='tertiary'][data-foreground-style]",
     reason:
       'The stamp’s own rule; the template case below holds that it lands on a ui-icon only.',
+  },
+  {
+    file: 'libs/ui/patterns/src/lib/list-row/list-row.css',
+    selector:
+      ".ui-list-row:not([data-ui-context='menu'], [data-row-background='glass'], [data-variant='prominent']):is(:disabled, [aria-disabled='true'])",
+    reason:
+      'An inactive control’s words: a disabled List row Button (≙ `.disabled(true)`), its quiet lines with it.',
   },
   {
     file: 'libs/ui/patterns/src/lib/date-badge/date-badge.css',

@@ -14,10 +14,10 @@
   .ui-notice {
     --ui-notice-tone: var(--sys-color-secondary-label);
     /* The ground the words are measured against: the neutral fill, which
-       a place may set (`--ui-notice-fill`, read here and never declared by
-       the notice: a card's context sheet steps it a level up, ≙ a GroupBox
-       nested in a GroupBox), the segment grey where nothing does; or a
-       tone's wash below, which no place changes. */
+       a caller may set on its own element (`--ui-notice-fill`, read here
+       and never declared by the notice: no place steps it, SwiftUI has no
+       notice to step), the segment grey where nothing does; or a tone's
+       wash below, which nothing changes. */
     --ui-notice-ground: var(
       --ui-notice-fill,
       var(--sys-color-surface-secondary)
