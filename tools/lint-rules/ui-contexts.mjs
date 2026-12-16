@@ -795,10 +795,14 @@ export function redundantElementInputs(
 
 /**
  * The contexts among `environments` an element is not drawn in, each with
- * what stands there instead (its `*_INSTEAD` table).
+ * what stands there instead (its `*_INSTEAD` table; the button's is
+ * `BUTTON_INSTEAD`, beside its looks).
  */
 export function misplacedContexts(root, kind, environments) {
-  const spec = ELEMENT_CONTEXTS[kind];
+  const spec =
+    kind === 'button'
+      ? { file: BUTTON_CONTEXT_FILE, instead: 'BUTTON_INSTEAD' }
+      : ELEMENT_CONTEXTS[kind];
   if (spec?.instead === undefined) return [];
   const instead = loadContextModule(root, spec.file)[spec.instead];
   const found = new Map();

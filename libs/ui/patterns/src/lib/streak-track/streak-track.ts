@@ -34,7 +34,7 @@ export interface UiStreakPeriod {
   readonly description: string;
 }
 
-/** ≙ `.controlSize`. A local union: patterns cannot import `UiControlSize`. */
+/** ≙ `.controlSize`: the rungs of `UiControlSize` (`@creativo/ui/environment`) the track draws. */
 export type UiStreakTrackControlSize = 'small' | 'regular';
 
 /** More periods than this is a calendar, which a cadence of weeks is not. */

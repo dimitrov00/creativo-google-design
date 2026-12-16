@@ -234,12 +234,9 @@ lib-booking-bag-sheet {
  * measure via padding rather than a max-width, which would take the scrim's
  * full-bleed fade with it.
  *
- * The bar also centres its cluster and cancels the primary's trailing dock at
- * this width — right for a row of buttons, wrong for a total, which stops
- * reading as the bag's bottom line the moment it drifts inward. Unlayered
- * feature CSS, so it outranks the DS layer without a specificity fight. It
- * keys on the primary's mark, never its look; it goes the day the sheet bar
- * can be told it holds a total (contextual-styling, «As built in Phase 7»).
+ * The bar keeps its total and its button at the two ends of the row at this
+ * width because the total is marked `uiTotal` (the sheet bar's own rule: a
+ * bar of buttons centres its cluster here, a bar holding a total does not).
  */
 @media (min-width: 761px) {
   .bag__body {
@@ -248,7 +245,6 @@ lib-booking-bag-sheet {
   }
 
   .bag__actions {
-    justify-content: flex-start;
     /* The centring offset PLUS the body's own gutter — the bar has to land on
        the row boxes, not on the capped column's outer edge, or the total sits
        a gutter to the left of every price it is the sum of. */
@@ -259,9 +255,5 @@ lib-booking-bag-sheet {
           var(--ui-sheet-inset, var(--sys-space-comfortable))
       )
     );
-  }
-
-  .bag__actions > [uiprimaryaction] {
-    margin-inline-start: auto;
   }
 }

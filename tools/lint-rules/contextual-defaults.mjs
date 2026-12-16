@@ -34,14 +34,19 @@
  * The fields, toggles, pickers and menus (Phase 6, §§ 5.4–5.7) are judged
  * the same way against their own tables (`ELEMENT_CONTEXTS`): a static
  * input that equals the look the element takes everywhere this template
- * puts it is reported and deleted. And a switch, a segmented control, a
- * choice menu, a date pill or a date row written where it is not drawn — in
- * a menu, where a toggle is a checkmark item and a picker its options, or
- * in a tab bar, which holds destinations only — is reported with what
- * stands there instead (no fix: what replaces it is the author's to write).
+ * puts it is reported and deleted. And an element written where it is not
+ * drawn is reported with what stands there instead (no fix: what replaces
+ * it is the author's to write):
  *
- * Warning level: a reported input is not wrong, only redundant, and a
- * misplaced element is drawn, only not as the platform would.
+ * - a `uiButton` that is a row of a list group or a form — a row that is the
+ *   action is `button[uiListRow]` (`BUTTON_INSTEAD`, § 5.1);
+ * - a switch, a segmented control, a choice menu, a date pill or a date row
+ *   in a menu, where a toggle is a checkmark item and a picker its options,
+ *   or in a tab bar, which holds destinations only (§§ 5.5–5.6).
+ *
+ * An error since Phase 8 (§ 6.2): the environment is the one way an element
+ * takes its look, so an input that restates its place, or an element where
+ * its place draws something else, does not merge.
  */
 import angularEslintUtils from '@angular-eslint/utils';
 import { dirname, join } from 'node:path';
@@ -135,7 +140,7 @@ export const contextualDefaults = {
     fixable: 'code',
     docs: {
       description:
-        'A uiButton, field, toggle, picker or menu input, or a ui-label style, that equals what its place gives it is deleted; a switch or a picker where it is not drawn is reported.',
+        'A uiButton, field, toggle, picker or menu input, or a ui-label style, that equals what its place gives it is deleted; a button, a switch or a picker where it is not drawn is reported.',
     },
     schema: [],
     messages,
@@ -191,7 +196,9 @@ export const contextualDefaults = {
           }
           const name = contextualElementOf(element);
           if (name === null) return;
-          if (name !== 'button') {
+          if (name === 'button') {
+            reportMisplaced(name, element, place);
+          } else {
             // A menu item, say, reads its place but has no table of its own.
             if (!(name in ELEMENT_CONTEXTS)) return;
             reportMisplaced(name, element, place);
@@ -218,8 +225,8 @@ export const contextualDefaults = {
       },
     };
 
-    /** A switch or a picker where it is not drawn, with what stands there
-     *  instead; reported, never fixed. */
+    /** A button, a switch or a picker where it is not drawn, with what
+     *  stands there instead; reported, never fixed. */
     function reportMisplaced(name, element, place) {
       for (const { context: where, instead } of misplacedContexts(
         ROOT,

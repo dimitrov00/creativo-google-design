@@ -17,8 +17,8 @@ export type UiProgressDiscPhase = 'idle' | 'busy' | 'acknowledged' | 'complete';
 
 /**
  * 64 · 88: the hero symbol over a step's headline, and the celebration
- * mark of `ui-reward-moment`. A local union: patterns cannot import
- * `UiControlSize`.
+ * mark of `ui-reward-moment`: the two rungs of
+ * `UiControlSize` (`@creativo/ui/environment`) it draws.
  */
 export type UiProgressDiscSize = 'regular' | 'large';
 

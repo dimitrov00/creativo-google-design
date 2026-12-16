@@ -111,6 +111,13 @@ jobs:
       - run: pnpm showcase:code:check
       - run: pnpm showcase:tokens:check
 
+      # The stylesheet ratchet (tools/lint-rules/stylesheet-ratchet.json): the
+      # rules that still style a design-system element from outside it. The
+      # lint job's `lint:styles` holds each sheet to the list; this holds the
+      # list itself: exact, and no longer than the base branch's (it needs
+      # the history this job fetches).
+      - run: node tools/lint-rules/stylesheet-ratchet.mjs --check --base=$NX_BASE
+
       # Always check discovery metadata, references and owned skill mirrors.
       - run: pnpm nx run verify-tools:harness-check
       - run: pnpm nx run verify-tools:harness-test

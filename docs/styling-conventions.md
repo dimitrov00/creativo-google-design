@@ -643,6 +643,73 @@ about many things gets one action, into the screen that already handles
 them, rather than a list of its own. A list that is all one person's never
 repeats that person on every row.
 
+## Theming by context
+
+An element takes its look from where it stands, as a SwiftUI view reads its
+environment ([the decision](./architecture/decisions/2026-12-15-contextual-styling.md),
+[the design](./designs/contextual-styling.md)). Nobody styles an element by
+the place it is in: not a template, not a feature sheet, not another
+element's sheet.
+
+- **Containers provide, elements resolve.** A container gives its content a
+  context through Angular DI (`provideUiEnvironment`,
+  `@creativo/ui/environment`) and stamps it on itself as `data-ui-provides`:
+  a top or bottom toolbar, the page and sheet action bars (`floatingBar`),
+  a section header, a card, a list group and the row inside it, a form, a
+  notice, a menu, an alert, a tab bar. An element that reads the
+  environment resolves each look in this order: its own explicit input,
+  the nearest environment that sets that value (a container's modifier:
+  `uiControlSize`, `uiButtonStyle`, `uiLabelStyle`, `uiTint`, `uiBackdrop`,
+  `uiBadgeProminence`, `uiHeaderProminence`, ≙ `.controlSize(.large)` on a
+  stack), the app's theme (`provideUiLooks` at its root), the element's own
+  table (its `*.context.ts`), its default. It stamps where it stands as
+  `data-ui-context` and what it resolved as its own look attributes
+  (`data-button-style`, `data-control-size`, …), and its own sheet draws
+  those.
+- **Say what you mean; the place decides the look.** A template writes
+  meaning: `uiPrimaryAction` or `uiRole`, `uiSelected`, a bar's `uiFill`, a
+  sheet bar's `uiTotal`. An input that restates the look the place already
+  resolves is an error (`creativo/contextual-defaults`, which also fixes
+  it), and so is an element where the place does not draw one: a switch or
+  a picker in a menu (a menu item, `ui-choice-menu`), a `uiButton` standing
+  as a row of a list or a form (`button[uiListRow]`). An input that differs
+  from the place's look is a deliberate choice and stays.
+- **What a look is in a place lives in one sheet**,
+  `libs/ui/tokens/theme-contexts.css` (layer `sys-tokens`), held by
+  `theme-contexts.spec.ts` to four rules:
+  1. a block sets knobs on the element that reads them, never on an
+     ancestor: one element's class with `[data-ui-context]`, optionally
+     narrowed by its own look attributes, and no combinator (a knob set on
+     a toolbar would reach the buttons of a menu opened from it);
+  2. knobs only: the `--ui-*` custom properties the element documents, no
+     property, no re-pointed `--sys-*` token;
+  3. tokens only: a `--sys-*` or `--control-*` token, a `color-mix()` of
+     them, or `0`, so the schemes, density and contrast follow by
+     themselves;
+  4. in `sys-tokens`, after the scheme files: the element's own sheet only
+     reads the knobs, and a feature's unlayered one-off still wins.
+- **Structure stays with the element.** What holds an element together in a
+  place (a 44-pixel target round a 36-pixel paint, a stacking order) is in
+  the element's own sheet, keyed on its own `data-ui-context`, never in a
+  theme and never in the container's sheet.
+- **No sheet reaches into another element.** A design-system sheet names
+  only its own element and its parts; another element is reached through an
+  inherited custom property (what stands behind it, as
+  `--ui-control-backdrop`) or the context sheet. A feature sheet names no
+  design-system element: no `.ui-*` class or `ui-*` tag, no `[ui…]`
+  directive attribute, no look an element stamps (`data-button-style`,
+  `data-ui-context`, …). A feature's one-off value is a knob the element
+  documents, set on the feature's own element (`--ui-list-row-fill` on its
+  own group). Its own host's inputs (`:host([data-…])`) are its own.
+- **A brand is three files and one provider**: its two scheme files, its
+  own context sheet holding the blocks that differ, imported after the
+  default one, and `provideUiLooks` for the looks it chooses differently.
+  Meaning, the accent law and the contrast floors are not a theme's to
+  change.
+- **See it whole** on the showcase's Contexts page
+  (`/foundations/contexts`): every element in every context, with a theme
+  switch.
+
 ## Breakpoints
 
 One set, viewport queries: **640 / 760 / 1024 px.** 640 is the app column
@@ -766,6 +833,17 @@ specificity:
   stylesheets and the showcase; `libs/ui/**` and `libs/features/**` are
   exempt from the value lists until their remaining literal metrics move onto
   tokens, and every stylesheet keeps the icon-font ban.
+- The same run holds «Theming by context»: `creativo/ds-sheet-scope` on
+  `libs/ui/**` and `creativo/feature-sheet-scope` on `libs/features/**` and
+  `apps/web/**` (`tools/lint-rules/stylesheet-scope.mjs`). The rules still
+  in the product are listed in `tools/lint-rules/stylesheet-ratchet.json`,
+  the list that only shrinks: a listed rule its sheet no longer has fails
+  the lint, and CI's `node tools/lint-rules/stylesheet-ratchet.mjs --check`
+  fails a listed sheet that is gone and any entry the base branch's list
+  did not have. Never add an entry.
+- `creativo/contextual-defaults` (the root `eslint.config.mjs`, an error on
+  `libs/features/**` and `apps/web/**` templates): no input restating what
+  the place resolves, no element where the place does not draw one.
 - `libs/ui/tokens` specs: the accent law (`accent-rule.spec.ts`,
   `accent-label.spec.ts`), corners (`corner-shape.spec.ts`), contrast
   (`contrast.spec.ts`) and the pre-paint theme script (`pre-paint.spec.ts`).
