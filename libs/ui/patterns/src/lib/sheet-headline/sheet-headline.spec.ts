@@ -840,9 +840,9 @@ describe('sheet-headline.css · the hero', () => {
       expect(exit.get('animation-range')).toBe('exit 0% exit 55%');
     });
 
-    it('re-aims the header’s fade and leaves its animation alone', () => {
+    it('re-aims the face’s fade and leaves its animation alone', () => {
       const exit = declarations(block(scrollLinked, OWN));
-      // The keyframes stay the header's: this rule names no animation, and
+      // The keyframes stay the face's: this rule names no animation, and
       // the shorthand would reset the timeline it has just set.
       expect(exit.has('animation')).toBe(false);
       expect(exit.has('animation-name')).toBe(false);
@@ -852,21 +852,24 @@ describe('sheet-headline.css · the hero', () => {
         'view-timeline-inset',
         'view-timeline-name',
       ]);
-      // The header's rule is still there, selector and all…
-      const headers = declarations(
-        block(
-          block(
-            block(header, '@supports (animation-timeline: view())'),
-            '@media (prefers-reduced-motion: no-preference)',
-          ),
-          `[uisheetlargetitle], ${HEADERS}`,
-        ),
+      // The face's own fade is in this sheet, on the title's timeline and
+      // over the same first half of its exit…
+      const face = declarations(block(scrollLinked, HEADERS));
+      expect(face.get('animation')).toBe(
+        'ui-sheet-headline-media-out linear both',
       );
-      expect(headers.get('animation')).toBe(
-        'ui-sheet-headline-out linear both',
-      );
-      // …and this one outweighs it in the same layer.
+      expect(face.get('animation-timeline')).toBe('--ui-sheet-headline');
+      expect(face.get('animation-range')).toBe('exit 0% exit 50%');
+      // …the hero's rule outweighs it in the same layer…
       expect(weight(OWN)).toBeGreaterThan(weight(HEADERS));
+      // …and the header's sheet no longer reaches into the head.
+      expect(header).not.toContain('ui-sheet-headline__media');
+    });
+
+    it('owns the keyframes its face leaves by, 1 → 0', () => {
+      const out = block(layer, '@keyframes ui-sheet-headline-media-out');
+      expect(declarations(block(out, 'from')).get('opacity')).toBe('1');
+      expect(declarations(block(out, 'to')).get('opacity')).toBe('0');
     });
 
     it('lives only where the timeline runs and motion is allowed', () => {
@@ -881,14 +884,20 @@ describe('sheet-headline.css · the hero', () => {
       expect(outside).not.toMatch(/animation-timeline:\s*--/);
     });
 
-    it('falls back to the header’s flip: collapsed, the media is gone', () => {
-      const FALLBACK = `.ui-sheet__surface:has(.ui-sheet-header[data-collapsed]) ${MEDIA}`;
-      expect(rule(FALLBACK).get('opacity')).toBe('0');
+    it('falls back to the bar’s flip the sheet publishes: landed, the media is gone', () => {
+      // The sheet that holds the head says the bar above it has landed in
+      // `--ui-sheet-bar-landed` (1, else 0); a page says nothing, and its
+      // face stays.
+      expect(rule(MEDIA).get('opacity')).toBe(
+        'calc(1 - var(--ui-sheet-bar-landed, 0))',
+      );
       // Outside the scroll-linked branch: it is what engines WITHOUT the
       // timeline, and reduced motion, are left with.
       expect(scrollLinked).not.toContain('opacity');
-      const supports = block(layer, '@supports (animation-timeline: view())');
-      expect(supports).not.toContain('data-collapsed');
+      // Read from inheritance, never by reaching into the header or the
+      // surface around the head.
+      expect(layer).not.toContain('ui-sheet-header');
+      expect(layer).not.toContain('ui-sheet__surface');
     });
 
     it('fades the flip only where there is no timeline and motion is allowed', () => {

@@ -1,21 +1,6 @@
 {
   "// about": "The stylesheet rules that still style a design-system element from outside it, waived until each is retired (docs/styling-conventions.md «Theming by context»). designSystem: selectors of a libs/ui sheet that name another element or pick what stands around their own (creativo/ds-sheet-scope). features: selectors of a libs/features or apps/web sheet that name a design-system element (creativo/feature-sheet-scope). This list only shrinks: stylelint fails on a listed selector its sheet no longer has, and tools/lint-rules/stylesheet-ratchet.mjs --check fails on a listed sheet that is gone and on any entry the base branch's list did not have. Never add an entry: say it with the element's inputs, its place, or a custom property it documents.",
-  "designSystem": {
-    "libs/ui/patterns/src/lib/sheet-action-bar/sheet-action-bar.css": [
-      ".ui-sheet__surface[data-ui-sheet-stacked] .ui-sheet-action-bar[data-visible]:not(.ui-sheet__surface .ui-sheet__surface *)"
-    ],
-    "libs/ui/patterns/src/lib/sheet-header/sheet-header.css": [
-      ".modal-sheet__chrome .ui-sheet-header",
-      ".modal-sheet__chrome .ui-sheet-header[data-collapsed]",
-      ".modal-sheet__chrome .ui-sheet-header:has(> [uititle][data-visible])",
-      ".ui-sheet__surface:has(.ui-sheet-header)",
-      ".ui-sheet-headline[data-media] .ui-sheet-headline__media",
-      ":has(> .ui-sheet-header[data-page])"
-    ],
-    "libs/ui/patterns/src/lib/sheet-headline/sheet-headline.css": [
-      ".ui-sheet__surface:has(.ui-sheet-header[data-collapsed]) .ui-sheet-headline[data-headline-style='hero'] .ui-sheet-headline__media"
-    ]
-  },
+  "designSystem": {},
   "features": {
     "apps/web/src/styles.css": [
       "a:not(.ui-button):not([class*='ui-']):not([data-foreground-style]):not([data-interactive]):not([data-link])"
