@@ -67,12 +67,11 @@ export type UiBadgeSize = 'regular' | 'large';
  * (`increased`) has no ink left to step: it stands one level above the
  * layer and reads as it does at rest, in both themes (≙ UIKit, where a
  * cell's highlight is drawn behind its content), and the neutral and the
- * accent one stay under it, where they hold their contrast. The shared
- * grammar lifts it (modifiers.css), keyed today on the same three looks
- * (`increased` with the success, warning or destructive tone); the capsule
- * also says so on itself, `data-over-state-layer` (its own look decides
- * it), the one stamp that grammar is to key on instead. The capsule names
- * no state and takes no input for it.
+ * accent one stay under it, where they hold their contrast. The capsule
+ * says so on itself, `data-over-state-layer`, which its own look decides
+ * (`increased` with the success, warning or destructive tone), and the
+ * shared grammar lifts it by that one stamp (modifiers.css). The capsule
+ * names no state and takes no input for it.
  *
  * What is behind it lands on `data-backdrop` (`environment.ts`
  * `UiBackdrop`): on a muted card's or a list group's grey

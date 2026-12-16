@@ -97,7 +97,7 @@ import { ICON_LOOKS, resolveIconLook } from './icon.context';
  * @uiSwiftUI `Image(systemName:)`
  * @uiAliases icon, glyph, svg icon, symbol, material icon
  * @uiNotThis The brand mark is `ui-logo`.
- * @uiCssVar --ui-icon-size The glyph box of an icon with no step, in place of the surrounding font (`1em`). Inherited: a control or a row slot sets its glyph tier on itself (a button by its size, a list row's slots, a swipe action, a gauge's centre), and a caller sets it on its own class for a one-off size.
+ * @uiCssVar --ui-icon-size The glyph box of an icon with no step, in place of the surrounding font (`1em`). Inherited, so the nearest setting wins: a control or a row slot sets its glyph tier on itself (a button by its size, a list row's slots, a swipe action, a gauge's centre), and a chip, a badge, a count stepper and a choice menu set it to their own font (`1em`) on their host, so inside one of those the control's own size holds. A caller sets it on its own class for a one-off size of a glyph no such control holds.
  * @uiCssVar --ui-icon-ink The glyph's ink, in place of the words' (`currentColor`). Set on the element that holds the glyph, for a glyph whose ink differs from its words (a bordered button's glyph beside its label, an accent chip's leading glyph).
  */
 @Component({

@@ -554,9 +554,13 @@
      what it holds rides its own. The elements that hold glyphs say their
      size on themselves already (a chip, a badge, a stepper, a picker, an
      avatar's fallback: `--ui-icon-size` on their host), and a button says
-     its tier, so none of them leans on this; it bounds the row's own knob
+     its tier, so none of them leans on this. It bounds the row's own knob
      for what a caller builds in a slot (a thumbnail's placeholder glyph, a
-     run of words with a mark in it), which keeps the font it stands in. */
+     run of words with a mark in it), which keeps the font it stands in,
+     and for a `ui-menu` a slot holds: its surface rides the top layer but
+     inherits from where it is declared, and the menu sets no glyph size on
+     itself, so without this a glyph in it that no row of its own sizes
+     would take the row's 20. */
   :where(
     :where(.ui-list-row > [uileading], .ui-list-row > [uitrailing])
       > :has(> :not(svg))
@@ -592,11 +596,20 @@
   /* THE ACCESSORY RIDES THE ROW'S FLOOR (≙ a List row's accessory, which
      UIKit centres in the cell and does not pad: `defaultMinListRowHeight`
      holds the 44, and a 51×31 Toggle or a pop-up's chip sits inside it).
-     The trailing slot gives back the row's block padding, so anything up to
-     the floor's own height sits inside a 44 row, centred, instead of
-     pushing it to 47 (a switch) or 52 (a chip). It is the ROW's structure,
+     The trailing slot gives back the row's compact block padding (8 a
+     side), so in a centred row anything up to the floor's own height sits
+     inside the floor, centred: a `uiSize="regular"` row (44) stays 44 with
+     a switch or a chip instead of growing to 47 or 52, and a default row
+     (52) stays 52 with a 44 button instead of growing to 60. A
+     `leading`-aligned row pads 16 (12 at `regular`) and gives back the
+     same 8, so there a 36 chip fits its floor. It is the ROW's structure,
      the same for every accessory: no control changes its own size for
      standing here. Zero specificity, so a slot's own margin still wins.
+
+     TALLER THAN THE FLOOR, an item gives back the padding all the same:
+     in a centred row it reaches the row's top and bottom edges (a
+     `leading`-aligned one keeps 8, 4 at `regular`). A trailing VALUE of
+     more than one line says so (`uiTrailingWraps`) and keeps its padding.
 
      Left out: a value row's VALUE (`uiTrailingWraps`, `uiTrailingDrops`),
      which is content and keeps the row's padding round its lines, and a

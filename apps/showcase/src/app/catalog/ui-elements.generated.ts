@@ -11582,7 +11582,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         name: '--ui-icon-size',
         cssVarAccess: 'SET',
         value: '1em',
-        doc: "The glyph box of an icon with no step, in place of the surrounding font (`1em`). Inherited: a control or a row slot sets its glyph tier on itself (a button by its size, a list row's slots, a swipe action, a gauge's centre), and a caller sets it on its own class for a one-off size.",
+        doc: "The glyph box of an icon with no step, in place of the surrounding font (`1em`). Inherited, so the nearest setting wins: a control or a row slot sets its glyph tier on itself (a button by its size, a list row's slots, a swipe action, a gauge's centre), and a chip, a badge, a count stepper and a choice menu set it to their own font (`1em`) on their host, so inside one of those the control's own size holds. A caller sets it on its own class for a one-off size of a glyph no such control holds.",
       },
       {
         name: '--ui-icon-ink',

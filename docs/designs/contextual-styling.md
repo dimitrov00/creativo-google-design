@@ -107,17 +107,17 @@ that should change is the owner's separate call.
 
 ### 1.1 Contextual looks already in the system, each built its own way
 
-| Mechanism                                                         | Where                                                                                                                                      | What it does                                                                                                                                                 |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| An inherited custom property set by a container, reset by another | `modifiers.css` «Floating chrome»: `--ui-control-backdrop` (since 2026-12-16: `control-backdrop.ts`, `@creativo/ui/environment`)           | Page and sheet action bars (and a page's sheet header) frost the translucent controls inside them; a popover (`[data-popover-surface]`) resets it to `none`. |
-| Token re-pointing for a subtree                                   | `modifiers.css` «The inks under the layer»                                                                                                 | A hovered or pressed `[data-interactive]` surface steps the quiet and tone inks of everything inside it (≙ the highlighted-label environment of a cell).     |
-| Ancestor selectors                                                | `list-row.css` (`.ui-card .ui-list-row[…]`), `list-group.css` (`[data-popover-surface] …`)                                                 | A row looks different inside a card, a list group or a popover.                                                                                              |
-| DI context                                                        | `menu.ts`: `UiMenuItem` injects `UiMenu` (optional)                                                                                        | An item is an `option` in a listbox menu and a `menuitem` elsewhere.                                                                                         |
-| DI override                                                       | `icon.ts`: `UI_ICON_OVERRIDES` (optional)                                                                                                  | A subtree can swap glyphs.                                                                                                                                   |
-| Parent reads children                                             | `page-action-bar`, `sheet-action-bar`; `nav[uiTabBar]` `contentChildren(UiTab)`                                                            | The bar finds its primary by the child's _look_ (`data-spread`, prominent style); the tab bar counts tabs for its thumb.                                     |
-| A flag passed by hand                                             | `uiOnMedia` on `uiButton`, `uiBadge`, `ui-section-header`                                                                                  | The caller says «this is over a photo», element by element.                                                                                                  |
-| A copy                                                            | `uiButton` and `uiTab` each place `uiBadge uiTone="accent" uiProminence="increased"`; `ui-alert` draws its own `.ui-alert__action` buttons | The same look written twice; the alert keeps a second button implementation.                                                                                 |
-| A size mapped by hand                                             | `button.ts`: the busy ring's size from the button's size                                                                                   | `.controlSize` flowing into a child, said in a template expression.                                                                                          |
+| Mechanism                                                         | Where                                                                                                                                       | What it does                                                                                                                                                                                                                                                                                |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| An inherited custom property set by a container, reset by another | `--ui-control-backdrop`, contract in `control-backdrop.ts` (`@creativo/ui/environment`; until 2026-12-16 `modifiers.css` «Floating chrome») | Page and sheet action bars, a page's sheet header and a sticky scrim toolbar frost the translucent controls inside them; `ui-menu` writes `none` on its surface from the `menu` context it provides (`uiControlBackdrop`), and the search field's suggestions set `none` on their own part. |
+| Token re-pointing for a subtree                                   | `modifiers.css` «The inks under the layer»                                                                                                  | A hovered or pressed `[data-interactive]` surface steps the quiet and tone inks of everything inside it (≙ the highlighted-label environment of a cell).                                                                                                                                    |
+| Ancestor selectors                                                | `list-row.css` (`.ui-card .ui-list-row[…]`), `list-group.css` (`[data-popover-surface] …`)                                                  | A row looks different inside a card, a list group or a popover.                                                                                                                                                                                                                             |
+| DI context                                                        | `menu.ts`: `UiMenuItem` injects `UiMenu` (optional)                                                                                         | An item is an `option` in a listbox menu and a `menuitem` elsewhere.                                                                                                                                                                                                                        |
+| DI override                                                       | `icon.ts`: `UI_ICON_OVERRIDES` (optional)                                                                                                   | A subtree can swap glyphs.                                                                                                                                                                                                                                                                  |
+| Parent reads children                                             | `page-action-bar`, `sheet-action-bar`; `nav[uiTabBar]` `contentChildren(UiTab)`                                                             | The bar finds its primary by the child's _look_ (`data-spread`, prominent style); the tab bar counts tabs for its thumb.                                                                                                                                                                    |
+| A flag passed by hand                                             | `uiOnMedia` on `uiButton`, `uiBadge`, `ui-section-header`                                                                                   | The caller says «this is over a photo», element by element.                                                                                                                                                                                                                                 |
+| A copy                                                            | `uiButton` and `uiTab` each place `uiBadge uiTone="accent" uiProminence="increased"`; `ui-alert` draws its own `.ui-alert__action` buttons  | The same look written twice; the alert keeps a second button implementation.                                                                                                                                                                                                                |
+| A size mapped by hand                                             | `button.ts`: the busy ring's size from the button's size                                                                                    | `.controlSize` flowing into a child, said in a template expression.                                                                                                                                                                                                                         |
 
 Each works. Together they are nine ways of saying one thing, and none of
 them answers «what does a button look like in a top bar» — the bar does not
@@ -454,8 +454,9 @@ For each property an element resolves, the first of these that is set:
 2. **The nearest environment value** a caller set on an ancestor
    (`uiButtonStyle` on a `ui-stack`, or on the toolbar itself). A context
    that SwiftUI resets (a menu, an alert, the tab bar) clears these for
-   its subtree, as `[data-popover-surface]` clears the
-   backdrop today.
+   its subtree, as `ui-menu` sets `--ui-control-backdrop` back to `none`
+   on its surface from the same `menu` context (`uiControlBackdrop`,
+   `control-backdrop.ts`).
 3. **The theme's looks** (`provideUiLooks`, § 3.6) at that context, where
    the app's theme names one.
 4. **The element's context table** at the nearest container's `context`.
@@ -485,8 +486,10 @@ view hierarchy as written). Three consequences, each with a spec:
   where the context must change.
 - A popover is in the top layer but keeps its DOM parent, so it inherits
   the trigger's CSS values and the trigger's injector. `ui-menu` therefore
-  provides `context: 'menu'` and resets the inherited values, as
-  `[data-popover-surface]` already does for the backdrop.
+  provides `context: 'menu'` and resets the inherited values: the looks a
+  caller set above it (`UI_CONTEXT_RESETS_STYLES`) and, from the same
+  signal, `--ui-control-backdrop`, which it writes back to `none` on its
+  surface (`uiControlBackdrop`, `control-backdrop.ts`).
 
 ### 3.6 Theming: a theme says how each context looks
 
@@ -667,11 +670,10 @@ As built in Phase 2, where it departs from the table:
   header, the list, the sheets' bodies, the menu, the alert, the tab bar),
   so a sheet or a menu declared inside a chosen row does not stand its
   content on the row's raised fill.
-- **The toolbar writes no `--ui-control-backdrop`.** No bar writes it
-  today; adding it when sticky would change pixels, which Phase 2 may not.
-  (Since 2026-12-16 a sticky scrim toolbar writes it frosted, through
-  `uiControlBackdrop` / `UI_CONTROL_BACKDROP_FROSTED` from
-  `@creativo/ui/environment`: content scrolls under it.)
+- **A sticky scrim toolbar writes the frosted `--ui-control-backdrop`**
+  (`UI_CONTROL_BACKDROP_FROSTED` from `@creativo/ui/environment`): content
+  scrolls under it. Every other toolbar writes none. Phase 2 left it
+  unwritten, since it changed pixels; it landed on 2026-12-16.
 - **The sheet header is `material` once landed in a sheet only.** On a page
   the landed chrome is the page's own ground (the fade), so it stays
   `surface`; the page form writes the frosted `--ui-control-backdrop`
@@ -687,11 +689,12 @@ As built in Phase 2, where it departs from the table:
   (`[sheet-actions]`, the docked bar's `floatingBar`). A consumer imports
   the marker beside the sheet. `[sheet-title]` and `[sheet-accessory]` are
   not re-contexted yet.
-- **`[data-popover-surface]` keeps its `--ui-control-backdrop: none`** for
-  the search field's suggestions, which are not a `ui-menu`. (Since
-  2026-12-16 no shared rule does: `ui-menu` writes `none` on its surface
-  and `ui-search-field` on its dropdown part, and the contract lives in
-  `control-backdrop.ts` in `@creativo/ui/environment`.)
+- **Each popover writes its own `--ui-control-backdrop: none`.**
+  `ui-menu` writes it on its surface from the `menu` context it provides
+  (`uiControlBackdrop`), and `ui-search-field` sets it on its dropdown
+  part, for the suggestions, which are not a `ui-menu`. No shared
+  `[data-popover-surface]` rule does; the contract lives in
+  `control-backdrop.ts` in `@creativo/ui/environment`.
 
 Notes:
 
@@ -978,11 +981,11 @@ As built in Phase 6, where it departs from §§ 5.4–5.7:
 - **`uiFill` is a search-field input**, stamped `data-fill`; the action
   bars match `:is([uifill], [data-fill])`, so the floating bar's search
   fills the room between with nothing written. The **top bar's material
-  frame is not built**: no top bar holds a search field, and the field's
-  frost comes from `--ui-control-backdrop`, which no top bar writes; it
-  draws `regular` there. (Since 2026-12-16 a sticky scrim toolbar writes
-  the frosted backdrop, so a field in one frosts; no top bar holds one
-  yet.) In a menu it draws `regular`, with no backdrop to reset.
+  frame is not built**: no top bar holds a search field. The field's
+  frost comes from `--ui-control-backdrop`, which of the top bars only a
+  sticky scrim toolbar writes, so a field in one would frost; it draws
+  `regular` there. In a menu it draws `regular`, with no backdrop to
+  reset.
 - **The value fields share one table**, `VALUE_FIELD_LOOKS` in
   `unit-field.context.ts`, read by `ui-unit-field` and `ui-time-field`:
   `small` in a row and a form, `regular` elsewhere, the environment's
