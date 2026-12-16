@@ -262,7 +262,7 @@ type DaySurface = Tag<typeof DaySurface>;
 /** The opening midnight — fallback when the store has no shop zone yet. */
 const MIDNIGHT = MinuteOfDay.ofProven(0);
 
-/** A beat of air above the anchored marker, so it does not hug the toolbar. */
+/** A beat of air between the pinned chrome (bar, band) and the marker. */
 const CLEARANCE = 12;
 /** How many frames the anchor may spend chasing a still-settling layout. */
 const ANCHOR_FRAMES = 24;

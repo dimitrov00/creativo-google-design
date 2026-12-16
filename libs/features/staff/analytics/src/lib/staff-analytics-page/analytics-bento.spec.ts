@@ -20,8 +20,22 @@ function ruleOf(selector: string): string {
 }
 
 describe('AnalyticsBento — a square tile’s figure', () => {
-  const TILE_VALUE =
-    '.analytics-bento__card:not(.analytics-bento__card--wide) .analytics-bento__value';
+  const TILE = '.analytics-bento__card:not(.analytics-bento__card--wide)';
+  const TILE_VALUE = `${TILE} .analytics-bento__value`;
+
+  it('grows the square for a wrapped figure instead of squashing its word', () => {
+    // At 375px the wrapped «43 ч / 55 мин» shrank the clipped «Работно
+    // време» row from 18.2px to 14.7px (its descenders cut), at 360px to
+    // 7.2px (half the word behind the figure): an `auto` row's floor is
+    // zero for an item that clips. Min-content rows keep the word whole;
+    // the square grows, stretched in its cell so the row partner matches.
+    const rule = ruleOf(TILE);
+    expect(rule).toContain(
+      'grid-template-rows: min-content min-content 1fr auto auto;',
+    );
+    expect(rule).toContain('place-self: stretch;');
+    expect(rule).toContain('aspect-ratio: 1;');
+  });
 
   it('wraps a figure wider than its square, balanced, and never cuts it', () => {
     // «Работно време» drew «43 ч 55 м…»: a 144px figure in a 143px column,
