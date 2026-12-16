@@ -341,10 +341,13 @@ describe('ClientProfile', () => {
       // No disclosure chevron: a row without one reads as a fact, not a door.
       expect(row?.querySelector('ui-icon')).toBeNull();
     }
-    // One footnote says why, instead of a badge shouting over each value.
-    expect(
-      host.querySelector('[data-testid="profile-contact-locked"]'),
-    ).not.toBeNull();
+    // One footnote says why, instead of a badge shouting over each value:
+    // the section's footer, under its group (≙ a Section footer).
+    const locked = host.querySelector('[data-testid="profile-contact-locked"]');
+    expect(locked?.classList).toContain('ui-list-group__footer');
+    expect(locked?.previousElementSibling?.getAttribute('data-testid')).toBe(
+      'profile-rows-contact',
+    );
   });
 
   it('opens ONE sheet, seeded from the snapshot, when the name row is tapped', async () => {

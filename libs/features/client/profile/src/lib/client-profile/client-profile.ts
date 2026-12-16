@@ -60,6 +60,7 @@ import {
 import { UiControlSizeDirective } from '@creativo/ui/environment';
 import {
   UiListGroup,
+  UiSectionFooter,
   UiListRow,
   UiMenu,
   UiMenuItem,
@@ -114,6 +115,7 @@ type ProfileEdit =
     UiFrameDirective,
     UiIcon,
     UiListGroup,
+    UiSectionFooter,
     UiListRow,
     UiMenu,
     UiMenuItem,
