@@ -19,8 +19,14 @@
 }
 
 /* The pill's own menu (its part): the menu already shrinks with its
-   column (menu.css), and as the host's flex item its box is a flex one. */
+   column (menu.css). Its box stays a FLEX one wherever the pill stands, so
+   the trigger inside it may shrink and the label clip (MAY SHRINK, above)
+   with no line-box strut under it. Said here, unlayered, because a menu
+   standing in a list is the row there (a SwiftUI Menu in a List) — and a
+   date picker's compact anchor is not a menu row (SwiftUI's
+   DatePicker(.compact) keeps its own capsule in a List). */
 .ui-date-pill__menu {
+  display: flex;
   /* THE SAME MONTH AT THE SAME SIZE everywhere (owner, 2026-09-09): the
      surface is what the grid fills, so the surface is where the width is
      said — once.

@@ -42,6 +42,8 @@ import { AVATAR_LOOKS } from '../avatar/avatar.context';
  * @uiNotThis One person is `ui-avatar`; a welcome hero of faces circling one
  *   person is `ui-avatar-orbit`.
  * @uiCssVar --ui-avatar-group-ring The ground the faces are laid on and cut out of each other by, in place of the surface: the fill of the card or chip the group stands on, white over media.
+ * @uiCssVar --ui-avatar-fit The faces' diameter in place of their size's own (the avatar's knob): the inset fit a control holding the group gives its faces; the count takes the same diameter.
+ * @uiCssVar --ui-avatar-ink The ink the count's film is laid in, as a face's is (the avatar's knob), in place of the surrounding ink (`currentColor`).
  */
 @Component({
   selector: 'ui-avatar-group',

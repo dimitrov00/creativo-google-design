@@ -144,7 +144,7 @@ describe('UiDatePill', () => {
     const css = fold('date-pill.css');
     // Said through the menu's own knob, on the pill's own part.
     expect(css).toContain(
-      '.ui-date-pill__menu { --ui-menu-min-width: calc(7 * var(--control-size-regular) + 6 * var(--sys-space-tight) + 2 * var(--sys-space-compact) + 2 * var(--sys-space-tight) + 2px); }',
+      '.ui-date-pill__menu { display: flex; --ui-menu-min-width: calc(7 * var(--control-size-regular) + 6 * var(--sys-space-tight) + 2 * var(--sys-space-compact) + 2 * var(--sys-space-tight) + 2px); }',
     );
     expect(host().querySelector(':scope > ui-menu')?.className).toContain(
       'ui-date-pill__menu',
@@ -176,6 +176,25 @@ describe('UiDatePill', () => {
     expect(width).toBe(358);
     expect((width - 26 - 6 * unit) / 7).toBe(44);
     expect((320 - 26 - 6 * unit) / 7).toBeCloseTo(38.57, 2);
+  });
+
+  /*
+   * THE PILL'S MENU IS A FLEX BOX WHEREVER IT STANDS. A menu standing in a
+   * list is the row there (a SwiftUI Menu in a List), but a date picker's
+   * compact anchor is not a menu row: the pill keeps its menu a flex box,
+   * so its trigger may shrink and the label clip (MAY SHRINK), with no
+   * line-box strut under it. Said in the pill's own unlayered sheet, so it
+   * wins over any layered rule of the menu's.
+   */
+  it('keeps its own menu a flex box, unlayered, wherever the pill stands', () => {
+    const css = readFileSync(resolve(__dirname, 'date-pill.css'), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ');
+    expect(css).not.toContain('@layer');
+    expect(css).toMatch(/\.ui-date-pill__menu \{ display: flex;/);
+    expect(
+      host().querySelector(':scope > ui-menu.ui-date-pill__menu'),
+    ).not.toBeNull();
   });
 
   it('prints its placeholder in the secondary ink while it holds no day', () => {
