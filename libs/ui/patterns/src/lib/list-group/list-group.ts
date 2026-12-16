@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  Directive,
   ViewEncapsulation,
   inject,
 } from '@angular/core';
@@ -119,3 +120,36 @@ export class UiListGroup implements UiEnvironmentSource {
     };
   });
 }
+
+/**
+ * A section's FOOTER (≙ `Section { … } footer: { Text("…") }`): the note
+ * under a group of rows that says what the group does or what follows from
+ * it — «The seat is held for 15 minutes», «Every shop the member works in».
+ * SwiftUI draws it in the footnote style and the secondary ink, inset to
+ * where the rows' content starts (an inset-grouped list's footer lines up
+ * with the cells' text, not with the section's edge), and lets it wrap.
+ * This is that look, on the element the caller writes it on (a `p`, a
+ * `span`): the footnote role, the secondary ink, the row's inline inset
+ * (`--sys-space-regular`, the padding a row's content starts at) and no
+ * margin of its own, with its lines balanced for reading.
+ *
+ * It stands UNDER its group, in the stack that holds the section, as a
+ * standard `ui-section-header` stands over it: the stack's spacing is the
+ * step between the group and the note, so a section reads header · rows ·
+ * footer on one rhythm. Never inside the group, whose children are rows.
+ * ```html
+ * <ui-stack uiSpacing="compact">
+ *   <ui-list-group>…</ui-list-group>
+ *   <p uiSectionFooter>Мястото се пази 15 минути.</p>
+ * </ui-stack>
+ * ```
+ *
+ * @uiPartOf ui-list-group
+ * @uiPurpose The footnote under a group of rows: what the section does or
+ *   what follows from it, in the secondary ink, inset to the rows' content.
+ */
+@Directive({
+  selector: '[uiSectionFooter]',
+  host: { class: 'ui-list-group__footer' },
+})
+export class UiSectionFooter {}

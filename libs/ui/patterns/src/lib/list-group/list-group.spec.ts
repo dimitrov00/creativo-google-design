@@ -4,7 +4,7 @@ import { Component, inject, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { UiContextStage } from '@creativo/ui/environment/testing';
-import { UiListGroup } from './list-group';
+import { UiListGroup, UiSectionFooter } from './list-group';
 import {
   UI_POPOVER_SURFACE,
   provideUiPopoverSurface,
@@ -168,6 +168,53 @@ describe('list-group.css', () => {
   it('paints nothing on the surface it stands on: the surface paints its own platter', () => {
     expect(css).not.toContain('[data-popover-surface]');
     expect(css).not.toContain('backdrop-filter');
+  });
+
+  /*
+   * A SECTION'S FOOTER (≙ `Section { } footer: { Text(…) }`): the footnote
+   * role in the secondary ink, inset to the rows' content, no margin of its
+   * own — the stack that holds the section spaces it.
+   */
+  it('sets a section’s footer in the footnote role and the secondary ink, inset to the rows’ words', () => {
+    const footer = rule('.ui-list-group__footer');
+    expect(footer).toContain('margin: 0;');
+    expect(footer).toContain('padding-inline: var(--sys-space-regular);');
+    expect(footer).toContain('font: var(--sys-font-footnote);');
+    expect(footer).toContain('color: var(--sys-color-secondary-label);');
+    expect(footer).toContain('text-wrap: pretty;');
+    // The inset is a row's own: the padding its words start at.
+    expect(rowRule('.ui-list-row')).toContain(
+      'padding: var(--sys-space-compact) var(--sys-space-regular);',
+    );
+  });
+});
+
+@Component({
+  imports: [UiListGroup, UiListRow, UiSectionFooter],
+  template: `
+    <ui-list-group data-testid="group">
+      <li uiListRow>Мястото</li>
+    </ui-list-group>
+    <p uiSectionFooter data-testid="footer">Мястото се пази 15 минути.</p>
+  `,
+})
+class FooterHost {}
+
+describe('UiSectionFooter', () => {
+  it('stamps the footer part on the element the caller writes it on, and leaves its words', async () => {
+    await TestBed.configureTestingModule({
+      imports: [FooterHost],
+      errorOnUnknownElements: true,
+      errorOnUnknownProperties: true,
+    }).compileComponents();
+    const fixture = TestBed.createComponent(FooterHost);
+    fixture.detectChanges();
+    const footer = fixture.nativeElement.querySelector(
+      '[data-testid="footer"]',
+    ) as HTMLElement;
+    expect(footer.tagName).toBe('P');
+    expect(footer.classList).toContain('ui-list-group__footer');
+    expect(footer.textContent).toBe('Мястото се пази 15 минути.');
   });
 });
 

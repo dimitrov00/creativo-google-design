@@ -65,6 +65,20 @@
     isolation: isolate;
   }
 
+  /* A SECTION'S FOOTER (`uiSectionFooter`, list-group.ts; ≙ a `Section`
+     footer): the footnote role in the secondary ink, inset to where the
+     rows' content starts (a row's inline padding), so the note lines up
+     with the words above it and not with the segments' edge. No margin:
+     the stack that holds the section spaces it, as it spaces the header.
+     A note that wraps keeps more than one word on its last line. */
+  .ui-list-group__footer {
+    margin: 0;
+    padding-inline: var(--sys-space-regular);
+    font: var(--sys-font-footnote);
+    color: var(--sys-color-secondary-label);
+    text-wrap: pretty;
+  }
+
   /* ── IN A MENU ─────────────────────────────────────────────────────────
    * A run on a floating surface — `ui-menu`'s, and `ui-search-field`'s card
    * of suggestions (`uiSearchDropdown`) — stands in the menu, and its rows
