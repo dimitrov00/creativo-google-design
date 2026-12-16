@@ -145,19 +145,20 @@
 }
 
 /* The face: the reward's picture, else the reward glyph in the accent on
-   its wash — the avatar's own hooks, so one element draws both. */
+   its wash — the avatar's own knobs, so one element draws both. */
 .client-loyalty__reward-face {
-  /* `--ui-avatar-ink` is the avatar's one ink hook (the monogram, the
-     glyph, and the film it derives); `--ui-avatar-disc` is its DIAMETER,
-     never touched here. The film is deepened to the house wash. */
+  /* `--ui-avatar-ink` is the avatar's ink knob (the monogram, the glyph);
+     `--ui-avatar-fill` is the disc's fill in place of the film, deepened
+     to the house wash; `--ui-avatar-disc` is its DIAMETER, never touched
+     here. A picture still covers the fill. */
   --ui-avatar-ink: var(--sys-color-accent);
-
-  flex: none;
-  background: color-mix(
+  --ui-avatar-fill: color-mix(
     in srgb,
     var(--sys-color-accent) var(--sys-alpha-tint),
     transparent
   );
+
+  flex: none;
 }
 
 /* Out of reach: the picture desaturated and quiet; no padlock, no muted

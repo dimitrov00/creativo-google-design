@@ -1,12 +1,18 @@
 /*
  * A MEDAL TILE — layout only. The medal draws its disc, ring, rim, meter,
  * title, caption and state layer itself (`button[uiMedal]`); the tile
- * only takes the slot its rail or grid hands it. No `display` of its own:
- * the DS lays the host on its row's tracks (medal.css, ONE ROW, SHARED
- * TRACKS), so the words of a row share their lines.
+ * only takes the slot its rail or grid hands it. The host is the box
+ * between the grid and the medal (a list item, so never `display:
+ * contents`), so it hands its grid row's three tracks — the ring, the
+ * title, the caption — down to the medal itself (medal.ts, ONE BASELINE):
+ * the words of a row share their lines.
  */
 
 :host {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 0;
   min-inline-size: 0;
 }
 

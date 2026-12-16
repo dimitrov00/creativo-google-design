@@ -18,7 +18,11 @@ import {
 } from '@creativo/infrastructure/port-tokens';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiDivider, UiFlow, UiGrid, UiStack } from '@creativo/ui/layout';
-import { UiFrameDirective, UiTextDirective } from '@creativo/ui/modifiers';
+import {
+  UiForegroundStyleDirective,
+  UiFrameDirective,
+  UiTextDirective,
+} from '@creativo/ui/modifiers';
 import { LocaleThemeToggleComponent } from '../prefs/locale-theme-toggle';
 import { SiteSectionsService } from '../site-sections/site-sections.service';
 
@@ -79,6 +83,7 @@ export interface FooterFlagshipLocation {
     TranslocoDirective,
     UiDivider,
     UiFlow,
+    UiForegroundStyleDirective,
     UiFrameDirective,
     UiGrid,
     UiIcon,

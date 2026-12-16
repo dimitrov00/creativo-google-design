@@ -25,12 +25,15 @@
   list-style: none;
 }
 
-/* THE EMPTY'S ACTION HUGS its label, on the copy's leading edge — «Покажи
-   всички» is a capsule, not a bar (owner, 2026-07-23: a button sizes to
-   its label; full width is a consumer's explicit `uiFrame`). The empty
-   state is a column that stretches its children; this list's does not. */
-.visit-list__empty {
-  align-items: flex-start;
+/* A PINNED HEAD'S SECTION clips its own top edge (≙ a `Section` whose
+   header pins under `.listStyle(.plain)`: the header sticks within its
+   section's bounds). The head's cover paints from under the chrome down
+   through its band, so it hides only what of THIS section went up under
+   it, never the previous section's last row while the head is in flow.
+   Only a pinning list clips: an unpinned head's action keeps its focus
+   ring whole above the section's edge. */
+.visit-list__section--pinned {
+  clip-path: inset(0 -100vmax -100vmax);
 }
 
 /* A heading a host scrolls to (the client's jump pills) lands clear of the

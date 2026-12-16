@@ -18,19 +18,22 @@
         <ui-logo />
       </a>
 
-      <ui-stack uiAxis="horizontal" uiAlignment="center" uiSpacing="tight">
+      <!-- The bar's buttons take the BAR's look on the solid bar (≙ a
+           ToolbarItem: the gray chip, every glyph in one ink). Floating
+           over the hero they are glass on the media, said once for both
+           (≙ `.buttonStyle(.glass)` on their HStack). -->
+      <ui-stack
+        uiAxis="horizontal"
+        uiAlignment="center"
+        uiSpacing="tight"
+        [uiButtonStyle]="isSolid() ? undefined : 'glass'"
+        [uiBackdrop]="isSolid() ? undefined : 'media'"
+      >
         @if (!isAuthed()) {
         <!-- «Вход» means "sign me in", not "take me to my account": no
                `?redirect=`, so the person lands on their own home (owner
                rulings 2026-11-25) — the schedule for whoever works it. -->
-        <a
-          routerLink="/auth"
-          uiButton
-          [uiButtonStyle]="isSolid() ? 'bordered' : 'glass'"
-          [uiBackdrop]="isSolid() ? undefined : 'media'"
-          uiControlSize="regular"
-          data-testid="site-login-pill"
-        >
+        <a routerLink="/auth" uiButton data-testid="site-login-pill">
           <ui-icon uiName="auth.locked" />
           {{ t('landing.nav.login') }}
         </a>
@@ -39,9 +42,6 @@
         <button
           type="button"
           uiButton
-          [uiButtonStyle]="isSolid() ? 'bordered' : 'glass'"
-          [uiBackdrop]="isSolid() ? undefined : 'media'"
-          uiControlSize="regular"
           [uiSelected]="menuOpen()"
           data-testid="nav-menu-trigger"
           [attr.aria-expanded]="menuOpen()"

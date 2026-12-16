@@ -15,7 +15,7 @@ import { UiButton } from '@creativo/ui/button';
 import { UiAsyncImage } from '@creativo/ui/controls';
 import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiGrid, UiScrollRow, UiSpacer, UiStack } from '@creativo/ui/layout';
-import { UiRadiusDirective } from '@creativo/ui/modifiers';
+import { UiFrameDirective, UiRadiusDirective } from '@creativo/ui/modifiers';
 
 /** Mirrors --sys-motion-duration-cinematic / --sys-motion-ease-entrance —
  *  WAAPI options cannot read CSS custom properties, so both are restated
@@ -31,6 +31,7 @@ const MORPH_EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
     UiGrid,
     UiIcon,
     UiLabel,
+    UiFrameDirective,
     UiRadiusDirective,
     UiScrollRow,
     UiSpacer,

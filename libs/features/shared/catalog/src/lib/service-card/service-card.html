@@ -8,33 +8,43 @@
   [attr.data-testid]="'service-card-' + uiServiceId()"
   (click)="uiPressed.emit()"
 >
-  <ui-media-card
-    uiRadius="prominent"
-    [uiRatio]="uiRatio()"
-    [uiScrim]="uiCaption() === 'overlay'"
-    [uiSrc]="uiCoverUrl()"
-  >
-    <span uiPlaceholder class="cr-service-card__fallback">
-      <ui-icon
-        uiName="service.placeholder"
-        class="cr-service-card__fallback-glyph"
-      />
-    </span>
+  <!-- THE COVER, the card's own element: the selection ring of a
+       below-caption card and the blocked scrim sit on it, so neither ever
+       reaches the words under it (≙ an `.overlay` written on the cover
+       view itself). -->
+  <span class="cr-service-card__cover" uiRadius="prominent">
+    <ui-media-card
+      uiRadius="prominent"
+      [uiRatio]="uiRatio()"
+      [uiScrim]="uiCaption() === 'overlay'"
+      [uiSrc]="uiCoverUrl()"
+    >
+      <span uiPlaceholder class="cr-service-card__fallback">
+        <ui-icon uiName="service.placeholder" uiForegroundStyle="secondary" />
+      </span>
 
-    <!-- Caption rhythm is the media card's own — both lines project into
+      <!-- Caption rhythm is the media card's own — both lines project into
          its inset stack. One @if per line: a block projects into a named
          slot only with a single root element. -->
-    @if (uiCaption() === 'overlay') {
-    <span uiCaption uiText uiFont="callout" uiWeight="bold"
-      >{{ uiName() }}</span
-    >
-    } @if (uiCaption() === 'overlay') {
-    <span uiCaption uiText uiFont="footnote" uiForegroundStyle="secondary">
-      {{ uiMeta() }}
-    </span>
-    }
+      @if (uiCaption() === 'overlay') {
+      <!-- A blocked card's title quiets with it: secondary, which over the
+         photo is the muted on-media white (≙ `.foregroundStyle(.secondary)`
+         on that Text). -->
+      <span
+        uiCaption
+        uiText
+        uiFont="callout"
+        uiWeight="bold"
+        [uiForegroundStyle]="uiBlocked() ? 'secondary' : undefined"
+        >{{ uiName() }}</span
+      >
+      } @if (uiCaption() === 'overlay') {
+      <span uiCaption uiText uiFont="footnote" uiForegroundStyle="secondary">
+        {{ uiMeta() }}
+      </span>
+      }
 
-    <!--
+      <!--
       ONE corner slot carries the whole state.
 
       Selected → an accent-filled check. Blocked → the same ring holding a
@@ -44,29 +54,36 @@
       for space; muting the whole card says "not now" quietly, and the reason
       still arrives on press.
     -->
-    @if (showIndicator()) {
-    <span
-      uiOverlayTrailing
-      class="cr-service-card__check"
-      [attr.data-selected]="uiSelected() ? '' : null"
-      [attr.data-blocked]="uiBlocked() && !uiSelected() ? '' : null"
-      [attr.aria-label]="uiBlocked() ? uiBlockedLabel() : null"
-      [attr.role]="uiBlocked() ? 'img' : null"
-      [attr.aria-hidden]="uiBlocked() ? null : 'true'"
-    >
-      @if (uiBlocked() && !uiSelected()) {
-      <ui-icon uiName="booking.blocked" />
-      } @else {
-      <ui-icon uiName="checklist.done" />
+      @if (showIndicator()) {
+      <span
+        uiOverlayTrailing
+        class="cr-service-card__check"
+        [attr.data-selected]="uiSelected() ? '' : null"
+        [attr.data-blocked]="uiBlocked() && !uiSelected() ? '' : null"
+        [attr.aria-label]="uiBlocked() ? uiBlockedLabel() : null"
+        [attr.role]="uiBlocked() ? 'img' : null"
+        [attr.aria-hidden]="uiBlocked() ? null : 'true'"
+      >
+        @if (uiBlocked() && !uiSelected()) {
+        <ui-icon uiName="booking.blocked" />
+        } @else {
+        <ui-icon uiName="checklist.done" />
+        }
+      </span>
       }
-    </span>
-    }
-  </ui-media-card>
+    </ui-media-card>
+  </span>
   @if (uiCaption() === 'below') {
   <!-- BELOW the cover, in the page's ink: the name leads, the meta (a
          variant, a duration) follows quieter. -->
   <span class="cr-service-card__below">
-    <span uiText uiFont="subheadline" uiWeight="bold">{{ uiName() }}</span>
+    <span
+      uiText
+      uiFont="subheadline"
+      uiWeight="bold"
+      [uiForegroundStyle]="uiBlocked() ? 'secondary' : undefined"
+      >{{ uiName() }}</span
+    >
     @if (uiMeta()) {
     <span uiText uiFont="footnote" uiForegroundStyle="secondary"
       >{{ uiMeta() }}</span
@@ -80,11 +97,16 @@
 <!-- A SIBLING of the select button, never nested (invalid HTML). Stays
        live even when the card itself is capped, so details remain
        reachable. -->
+<!-- Glass (≙ `.buttonStyle(.glass)` written on this one view): it stands
+     on the cover, not in it, so it says what is behind it rather than
+     inheriting the media card's backdrop. Over a photo that is media (the
+     white film); over the no-photo fallback, a themed fill, it says
+     nothing and takes the themed glass, so it stays legible. -->
 <button
   type="button"
   uiButton
-  uiButtonStyle="strokedBorder"
-  uiMaterial="thin"
+  uiButtonStyle="glass"
+  [uiBackdrop]="uiCoverUrl() ? 'media' : undefined"
   uiControlSize="small"
   class="cr-service-card__info"
   [attr.data-testid]="'service-card-info-' + uiServiceId()"

@@ -20,6 +20,14 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  /* The cover the card owns around the media card: the frame the
+     below-caption selection ring and the blocked scrim are drawn on, at the
+     cover's own radius (`uiRadius="prominent"` in the template). */
+  .cr-service-card__cover {
+    position: relative;
+    display: block;
+  }
+
   /* Selection ring — empty glass at rest, accent-filled when chosen; the ONE
      state signal (the card's ring seconds it).
 
@@ -36,7 +44,8 @@
     font-size: 0.875rem;
     border-radius: var(--control-radius-capsule);
     corner-shape: round;
-    border: 2px solid rgb(255 255 255 / 85%);
+    border: 2px solid
+      color-mix(in srgb, var(--sys-color-on-media) 85%, transparent);
     background: rgb(0 0 0 / 25%);
     color: transparent;
     pointer-events: none;
@@ -88,8 +97,10 @@
   }
 
   /* Just OUTSIDE the cover: the photo paints over an inset ring, and a
-     grid's compact gap leaves the room. */
-  .cr-service-card[data-caption='below'][data-selected] .ui-media-card {
+     grid's compact gap leaves the room. On the card's own cover, which
+     takes the same prominent radius, so the outline follows its corners. */
+  .cr-service-card[data-caption='below'][data-selected]
+    .cr-service-card__cover {
     outline: 2px solid var(--sys-color-accent);
     outline-offset: 2px;
   }
@@ -101,13 +112,14 @@
      services that were actually available. Muting reads as "not now" at a
      glance, and the reason still arrives on press — the card stays live, so
      it is a scrim plus desaturation, never `opacity` (which would promise a
-     dead control). */
-  .cr-service-card[data-blocked] .cr-service-card__select::before {
+     dead control). The scrim and the desaturation sit on the COVER, so a
+     below-caption card never scrims its words. */
+  .cr-service-card[data-blocked] .cr-service-card__cover::before {
     content: '';
     position: absolute;
     inset: 0;
     z-index: 1;
-    /* The cover it dims takes the prominent radius and the corner token
+    /* The cover takes the prominent radius and the corner token
        (`uiRadius`), so the scrim follows it. */
     border-radius: inherit;
     corner-shape: inherit;
@@ -115,23 +127,25 @@
     pointer-events: none;
   }
 
-  .cr-service-card[data-blocked] .cr-service-card__select {
+  .cr-service-card[data-blocked] .cr-service-card__cover {
     filter: saturate(0.25);
   }
 
-  /* The card's own captions quiet down with it — a full-strength title over
-     a muted photo reads as a rendering bug. */
-  .cr-service-card[data-blocked] [uicaption] {
-    color: var(--sys-color-secondary-label);
-  }
+  /* The card's own title quiets down with it (a full-strength title over a
+     muted photo reads as a rendering bug): the template says `secondary` on
+     it while blocked, the muted on-media white over the photo. */
 
   /* The ring keeps its geometry and swaps its glyph, so the corner means one
      thing in three states rather than three things in two places. */
   .cr-service-card__check[data-blocked] {
     z-index: 2;
-    border-color: rgb(255 255 255 / 55%);
-    background: rgb(0 0 0 / 45%);
-    color: rgb(255 255 255 / 85%);
+    border-color: color-mix(
+      in srgb,
+      var(--sys-color-on-media) 55%,
+      transparent
+    );
+    background: var(--sys-color-scrim);
+    color: color-mix(in srgb, var(--sys-color-on-media) 85%, transparent);
   }
 
   /* At the cap, unselected cards read plainly unavailable — the counter on
@@ -151,8 +165,11 @@
     z-index: 2;
   }
 
-  /* Cover fallback — the scissors motif on quiet fill (landing grammar). */
+  /* Cover fallback — the scissors motif on quiet fill (landing grammar).
+     Its glyph's size is the knob `ui-icon` reads, set here on the card's
+     own element; its ink is `secondary`, said in the template. */
   .cr-service-card__fallback {
+    --ui-icon-size: 2rem;
     display: grid;
     place-items: center;
     inline-size: 100%;
@@ -162,10 +179,5 @@
       var(--sys-color-foreground) 8%,
       var(--sys-color-background)
     );
-  }
-
-  .cr-service-card__fallback-glyph {
-    font-size: 2rem;
-    color: var(--sys-color-secondary-label);
   }
 }

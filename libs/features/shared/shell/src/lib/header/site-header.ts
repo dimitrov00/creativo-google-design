@@ -20,7 +20,10 @@ import { UiFrameDirective } from '@creativo/ui/modifiers';
 import { MenuIconComponent } from '../icons/icons';
 import { SessionIdentityService } from '../identity/session-identity.service';
 import { SiteMenuComponent } from '../menu/site-menu';
-import { UiBackdropDirective } from '@creativo/ui/environment';
+import {
+  UiBackdropDirective,
+  UiButtonStyleDirective,
+} from '@creativo/ui/environment';
 
 /**
  * The fixed top bar — v2 `app-header.tsx` with `surface="hero"`:
@@ -41,6 +44,7 @@ import { UiBackdropDirective } from '@creativo/ui/environment';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     UiBackdropDirective,
+    UiButtonStyleDirective,
     SiteMenuComponent,
     MenuIconComponent,
     RouterLink,

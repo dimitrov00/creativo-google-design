@@ -9,11 +9,9 @@
    summary measure, action-bar clearance) lives in the shared
    ui-detail-sheet pattern now — only landing-specific chrome stays here. */
 
-/* Price reads at full ink and semibold — the subheadline role bakes 500,
-   and the price is the one emphasized fact on the line. */
+/* The price's figures line up (its ink and semibold weight are said in the
+   template). */
 .service-sheet__summary-price {
-  color: var(--sys-color-foreground);
-  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -90,13 +88,10 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* The ONE value. Ink only: the price rides the headline role in the
-   template, so it matches the primary label's text style exactly (HIG) —
-   no size step down, and no local weight override on a role that already
-   bakes 600. The trailing slot's default secondary ink is the only thing
-   that has to be overridden, since the value is the decision fact. */
+/* The ONE value rides the headline role in the template, so it matches the
+   primary label's text style exactly (HIG); the row keeps it in the label's
+   ink (`uiTrailingProminence="primary"`). Only its figures are local. */
 .service-performer__price {
-  color: var(--sys-color-foreground);
   font-variant-numeric: tabular-nums;
 }
 
@@ -111,42 +106,6 @@
   white-space: nowrap;
 }
 
-/* ── Entrance choreography — `sheet-content-in` keyframes are shared in
-   landing-shared.css (global; a local @keyframes would get encapsulation-
-   scoped and shadow nothing for sibling sheets). Intro/summary classes are
-   the shared pattern's. ─── */
-
-ui-modal-sheet[data-state='open'] .ui-detail-sheet__intro > *,
-ui-modal-sheet[data-state='open'] .service-sheet__variants,
-ui-modal-sheet[data-state='open'] .service-performers header {
-  animation: sheet-content-in var(--sys-motion-duration-slowest)
-    var(--sys-motion-ease-emphasized) both;
-}
-
-ui-modal-sheet[data-state='open'] .ui-detail-sheet__intro > :nth-child(2) {
-  animation-delay: var(--sys-motion-duration-instant);
-}
-
-ui-modal-sheet[data-state='open'] .service-sheet__variants {
-  animation-delay: var(--sys-motion-duration-instant);
-}
-
-/* ── Mobile ────────────────────────────────────────────────────────── */
-
-@media (max-width: 760px) {
-  /* The narrow sheet tightens the summary rhythm one step. ui-stack's gap
-     attribute can't respond to breakpoints, so this is a consumer gap
-     override on the stack (unlayered component CSS outranks the
-     @layer sys-components rule). */
-  .ui-detail-sheet__summary {
-    gap: var(--sys-space-regular);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  ui-modal-sheet[data-state='open'] .ui-detail-sheet__intro > *,
-  ui-modal-sheet[data-state='open'] .service-sheet__variants,
-  ui-modal-sheet[data-state='open'] .service-performers header {
-    animation: none;
-  }
-}
+/* No entrance choreography and no width-driven summary gap: the content
+   arrives with the sheet as one piece (≙ `.sheet`), and the summary keeps
+   the pattern's own rhythm at every width. */

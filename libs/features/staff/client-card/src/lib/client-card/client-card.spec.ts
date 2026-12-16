@@ -322,31 +322,13 @@ describe('lib-client-card — Георги, every flag on, his next visit open',
       ),
     ).toBe('var(--modal-sheet-origin-margin)');
     // The reward used stands stamped where it stood, an article the editor
-    // focuses by its test id; the DS's inset ring (drawn for `button,
-    // article` alike) boxed the birthday card that way (review 3, round
-    // 2). The suppression names the article: the button form keeps it.
-    expect(
+    // focuses by its test id. A landing is not a control (review 3, round
+    // 2): the ticket draws no ring on its article form itself
+    // (coupon-card.css), so the card's sheet says nothing about the focus.
+    expect(() =>
       cssRule(
         'client-card/client-card.css',
         'article.client-card__origin:focus-visible',
-      ).get('outline'),
-    ).toBe('none');
-    expect(
-      cssRule(
-        'client-card/client-card.css',
-        'article.client-card__origin:focus-visible::before',
-      ).get('box-shadow'),
-    ).toBe('none');
-    expect(() =>
-      cssRule(
-        'client-card/client-card.css',
-        '.client-card__origin:focus-visible',
-      ),
-    ).toThrow();
-    expect(() =>
-      cssRule(
-        'client-card/client-card.css',
-        'button.client-card__origin:focus-visible',
       ),
     ).toThrow();
   });
@@ -474,7 +456,13 @@ describe('lib-client-card — Георги, every flag on, his next visit open',
     expect(text(all)).toBe('24');
     expect(all.getAttribute('aria-label')).toBe('Всички посещения, 24');
     expect(all.hasAttribute('uisectionaction')).toBe(true);
-    expect(all.querySelector('ui-icon')).not.toBeNull();
+    // The disclosure is a trailing accessory of the action, so it gives
+    // back the capsule's trailing padding.
+    expect(
+      all.querySelector(
+        ':scope > ui-icon[uitrailing][data-name="nav.disclosure"]',
+      ),
+    ).not.toBeNull();
     await click('client-visits-all');
     expect(emitted.history).toBe(1);
 
@@ -507,6 +495,11 @@ describe('lib-client-card — Георги, every flag on, his next visit open',
     const all = must(byId('client-loyalty-all'));
     expect(text(all)).toBe('Всички');
     expect(all.getAttribute('aria-label')).toBe('Лоялност: всички подробности');
+    expect(
+      all.querySelector(
+        ':scope > ui-icon[uitrailing][data-name="nav.disclosure"]',
+      ),
+    ).not.toBeNull();
 
     const loyalty = overview().loyalty;
     if (loyalty?.loadState !== LoadState.Ready)
@@ -555,6 +548,11 @@ describe('lib-client-card — Георги, every flag on, his next visit open',
     expect(allButton.getAttribute('aria-label')).toBe(
       `Всички постижения, ${medals.data.levelCount} нива`,
     );
+    expect(
+      allButton.querySelector(
+        ':scope > ui-icon[uitrailing][data-name="nav.disclosure"]',
+      ),
+    ).not.toBeNull();
     await click('client-achievements-all');
     expect(emitted.achievements).toBe(1);
 
@@ -1431,7 +1429,7 @@ describe('lib-client-card — the admin’s erasure', () => {
     expect(sibling.getAttribute('uiRole')).toBe('destructive');
   });
 
-  it('the alert’s empty host adds no gap under the privacy block — a boxless child of its stack (client-card.css)', async () => {
+  it('the alert’s empty host adds no gap under the privacy block — a boxless child of its stack (alert.css)', async () => {
     bindErasure();
     const { byId } = await asAdmin();
     const block = must(byId('client-privacy'));
@@ -1439,15 +1437,11 @@ describe('lib-client-card — the admin’s erasure', () => {
     const host = must(byId('client-privacy-alert'));
     expect(host.tagName).toBe('UI-ALERT');
     expect(host.parentElement).toBe(block);
-    // Unasked, it draws nothing — yet as a box it would be a stack item.
+    // Unasked, it draws nothing; the alert's host is no box of its own
+    // (≙ `.alert` is a modifier and takes no layout: alert.css), so it is
+    // never an item of the block's stack.
     expect(host.childElementCount).toBe(0);
-    // jsdom lays nothing out: the stylesheet is the contract.
-    expect(
-      cssRule(
-        'client-card/client-card.css',
-        '.client-card__privacy > ui-alert',
-      ).get('display'),
-    ).toBe('contents');
+    expect(host.classList.contains('ui-alert')).toBe(true);
   });
 
   it('shows the erased line beside the re-sweep row on an ERASED record', async () => {

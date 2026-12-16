@@ -44,7 +44,13 @@
         <span uiText uiFont="subheadline" uiForegroundStyle="secondary"
           >{{ duration() }}</span
         >
-        <strong uiText uiFont="subheadline" class="service-sheet__summary-price"
+        <!-- The one emphasised fact on the line: semibold, in ink. -->
+        <strong
+          uiText
+          uiFont="subheadline"
+          uiWeight="semibold"
+          uiForegroundStyle="primary"
+          class="service-sheet__summary-price"
           >{{ t('landing.services.from') }} {{ fromPrice() }}</strong
         >
       </ui-stack>
@@ -274,6 +280,7 @@
               type="button"
               role="listitem"
               [uiInteractive]="true"
+              uiTrailingProminence="primary"
               class="service-performer"
               [attr.aria-label]="
                       t('landing.barbers.exploreBarber', {
@@ -336,7 +343,9 @@
               </ui-stack>
               <!-- The row's ONE trailing value, at the primary label's
                        text style (HIG: label and value share a style; ink
-                       and position carry the distinction, not size). -->
+                       and position carry the distinction, not size). It is
+                       the decision fact, so the row keeps it in the
+                       label's ink (`uiTrailingProminence="primary"`). -->
               <span
                 uiTrailing
                 uiText

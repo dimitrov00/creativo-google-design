@@ -356,6 +356,13 @@ describe('AchievementDetailPage — the visits that counted (DI) and the neighbo
     expect(all?.getAttribute('data-control-size')).toBe('small');
     expect(all?.getAttribute('data-button-style')).toBe('plain');
     expect(text(all)).toBe('Всички');
+    // The disclosure is a trailing accessory of the action, so it gives
+    // back the capsule's trailing padding.
+    expect(
+      all?.querySelector(
+        ':scope > ui-icon[uitrailing][data-name="nav.disclosure"]',
+      ),
+    ).not.toBeNull();
     expect(all?.getAttribute('aria-describedby')).toBe(heading?.id);
     all?.click();
     expect(categories).toHaveLength(1);
@@ -594,7 +601,16 @@ describe('AchievementDetailPage — the stylesheet', () => {
   });
 
   it('declares no colour, no font shorthand and no size of a DS part’s own: both themes are the system’s', () => {
-    const css = stylesheet().replace(/\/\*[\s\S]*?\*\//g, '');
+    const sheet = stylesheet().replace(/\/\*[\s\S]*?\*\//g, '');
+    // The one colour it names is the ground its facepile stands on, through
+    // the group's own knob: the elevated card's fill, a system token.
+    expect(sheet).toMatch(
+      /\.achievement-detail__who \{\s*--ui-avatar-group-ring: var\(--sys-color-surface-elevated\);/,
+    );
+    const css = sheet.replace(
+      '--ui-avatar-group-ring: var(--sys-color-surface-elevated);',
+      '',
+    );
     expect(css).not.toMatch(/#[0-9a-f]{3,8}\b/i);
     expect(css).not.toMatch(/\b(?:rgb|hsl|oklch|color-mix)\(/);
     expect(css).not.toMatch(/--sys-color-/);

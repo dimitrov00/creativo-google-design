@@ -179,6 +179,11 @@
                 <span uiTrailing uiText uiFont="footnote"
                   >{{ progress.done }}/{{ progress.total }}</span
                 >
+                <ui-icon
+                  uiTrailing
+                  uiName="nav.disclosure"
+                  aria-hidden="true"
+                />
               </ng-container>
             </a>
           </ui-list-group>
@@ -310,6 +315,11 @@
               >
                 <ui-icon uiLeading [uiName]="row.glyph" />
                 {{ t(row.word) }}
+                <ui-icon
+                  uiTrailing
+                  uiName="nav.disclosure"
+                  aria-hidden="true"
+                />
               </a>
               }
             </ui-list-group>
@@ -409,6 +419,11 @@
                     >{{ unreadNotifications() }}</span
                   >
                   }
+                  <ui-icon
+                    uiTrailing
+                    uiName="nav.disclosure"
+                    aria-hidden="true"
+                  />
                 </ng-container>
               </a>
               }
@@ -444,13 +459,23 @@
               >
                 <ui-icon uiLeading [uiName]="row.glyph" />
                 {{ t(row.word) }}
+                <ui-icon
+                  uiTrailing
+                  uiName="nav.disclosure"
+                  aria-hidden="true"
+                />
               </a>
               }
             </ui-list-group>
           </div>
           }
 
-          <!-- Site — in-page anchors, then the site's pages. -->
+          <!-- Site — in-page anchors, then the site's pages. A row that
+               pushes a page of its own carries the disclosure › (≙ a
+               NavigationLink in a List; the project's ruling I27:
+               `nav.disclosure` means «goes to a new page»), here and in
+               every run above; an anchor that scrolls the landing, the
+               book CTA and sign-out carry none. -->
           <div
             class="cr-menu__section"
             [uiReveal]="'fade-up'"
@@ -483,6 +508,11 @@
               >
                 <ui-icon uiLeading [uiName]="row.glyph" />
                 {{ t(row.word) }}
+                <ui-icon
+                  uiTrailing
+                  uiName="nav.disclosure"
+                  aria-hidden="true"
+                />
               </a>
               }
             </ui-list-group>

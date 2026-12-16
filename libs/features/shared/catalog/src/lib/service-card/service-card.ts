@@ -9,10 +9,11 @@ import {
 import type { ServiceId } from '@core/primitives';
 import { UiButton } from '@creativo/ui/button';
 import { UiMediaCard } from '@creativo/ui/controls';
+import { UiBackdropDirective } from '@creativo/ui/environment';
 import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import {
+  UiForegroundStyleDirective,
   UiInteractiveDirective,
-  UiMaterialDirective,
   UiRadiusDirective,
   UiTextDirective,
 } from '@creativo/ui/modifiers';
@@ -54,11 +55,12 @@ import {
 @Component({
   selector: 'cr-service-card',
   imports: [
+    UiBackdropDirective,
     UiButton,
+    UiForegroundStyleDirective,
     UiIcon,
     UiLabel,
     UiInteractiveDirective,
-    UiMaterialDirective,
     UiMediaCard,
     UiRadiusDirective,
     UiTextDirective,

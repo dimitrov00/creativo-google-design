@@ -274,16 +274,10 @@ describe('lib-birthday-card — the law', () => {
     expect(rules).toMatch(
       /\.birthday-card__origin\s*\{[^}]*scroll-margin-block:\s*var\(--modal-sheet-origin-margin\)/,
     );
-    // …and without the DS's inset ring: a landing is not a control (review
-    // 3, round 2: the ring boxed the whole card after «Използвай» → ‹). The
-    // button form keeps its ring: the suppression names the article.
-    expect(rules).toMatch(
-      /article\.birthday-card__origin:focus-visible\s*\{[^}]*outline:\s*none/,
-    );
-    expect(rules).toMatch(
-      /article\.birthday-card__origin:focus-visible::before\s*\{[^}]*box-shadow:\s*none/,
-    );
-    expect(rules).not.toMatch(/button\.birthday-card__origin:focus-visible/);
-    expect(rules).not.toMatch(/\n\.birthday-card__origin:focus-visible/);
+    // A landing is not a control (review 3, round 2): the ticket itself
+    // draws no ring on the stamped article (coupon-card.css), so this sheet
+    // says nothing about the focus and nothing about the ticket.
+    expect(rules).not.toMatch(/focus-visible/);
+    expect(rules).not.toMatch(/\.ui-/);
   });
 });
