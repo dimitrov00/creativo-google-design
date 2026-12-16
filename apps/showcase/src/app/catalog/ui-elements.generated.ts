@@ -1154,7 +1154,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     className: 'UiChoiceMenu',
     file: 'libs/ui/controls/src/lib/choice-menu/choice-menu.ts',
     purpose:
-      "The select: one option out of a list, picked from a popover that opens from the consumer's own trigger.",
+      "The select: one option out of a list, picked from a popover that opens from the consumer's own trigger, or, as a list row's value, from the value and ⌃⌄ it draws itself.",
     swiftUI: '`Picker` with `.pickerStyle(.menu)`',
     aliases: [
       'select',
@@ -6726,7 +6726,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       },
       {
         select: '[uiTrailing]',
-        doc: "The value the folded content comes to («2 приложени», «Няма»), before the chevron; it gives way as a value row's does.",
+        doc: "The value the folded content comes to («2 приложени», «Няма»), before the chevron; it gives way as a value row's does. A value shown only while folded is the caller's to drop, under `@if` on the `uiExpanded` it binds (≙ a label that reads `isExpanded`).",
       },
       {
         select: '',
@@ -7001,7 +7001,20 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
     ],
-    cssVars: [],
+    cssVars: [
+      {
+        name: '--ui-section-footer-inset',
+        cssVarAccess: 'SET',
+        value: 'var(--ui-section-header-inset, 0)',
+        doc: "A section footer's (`uiSectionFooter`) own inline inset, in place of its section's header's (`--ui-section-header-inset`, none when unset).",
+      },
+      {
+        name: '--ui-section-header-inset',
+        cssVarAccess: 'SET',
+        value: '0',
+        doc: "The inset a section's labels stand on, in place of none (flush with the group's outer edge): set on a box holding the section, it moves its standard header (`ui-section-header`) and its footer (`uiSectionFooter`) together.",
+      },
+    ],
     hostAttrs: [
       {
         name: 'data-ui-context',
@@ -7138,6 +7151,15 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         default: 'false',
         required: false,
         doc: "The option a field's `aria-activedescendant` names: the keyboard is on it while the focus stays in the field (a country picker's search box). PAINT ONLY: the row draws the house focus ring inside its edge (`data-active`), the ring a focused row would draw; the field owns the `aria-activedescendant` that names it.",
+      },
+      {
+        name: 'uiLinkIndicatorVisibility',
+        apiKind: 'INPUT',
+        valueType: 'UiListRowIndicatorVisibility',
+        values: "'automatic' | 'hidden'",
+        default: "'automatic'",
+        required: false,
+        doc: '≙ `.navigationLinkIndicatorVisibility(_:)`: `hidden` keeps a row that pushes from drawing its own disclosure chevron, for a screen whose trailing values line up across rows that push and rows that do not. `automatic` draws it where the place does (a router row in a grouped list, «A ROW THAT PUSHES»).',
       },
     ],
     slots: [
@@ -10105,7 +10127,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     className: 'UiSectionFooter',
     file: 'libs/ui/patterns/src/lib/list-group/list-group.ts',
     purpose:
-      "The footnote under a group of rows: what the section does or what follows from it, in the secondary ink, inset to the rows' content.",
+      "The footnote under a group of rows: what the section does or what follows from it, in the secondary ink, on its header's inset.",
     swiftUI: '',
     aliases: [],
     notThis: '',

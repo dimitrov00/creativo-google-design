@@ -322,6 +322,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
+        'docs(ui): a choice menu says where its row value ends in an ellipsis',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         "fix(ui): a choice menu's row value takes the room its row gives it",
     },
     {
@@ -352,11 +357,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-01',
       subject:
         "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the rich text editor takes Notion's look — a bare page, tools over the selection and a «/» menu of blocks (#167)",
     },
   ],
   'libs/ui/controls/src/lib/choice-tiles/choice-tiles.ts': [
@@ -1797,6 +1797,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-16',
       subject:
+        'docs(ui): a choice menu says where its row value ends in an ellipsis',
+    },
+    {
+      date: '2026-12-16',
+      subject:
         'feat(ui): ui-disclosure-group, a list row that folds its content beneath it',
     },
   ],
@@ -1851,6 +1856,10 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   'libs/ui/patterns/src/lib/list-group/list-group.ts': [
     {
       date: '2026-12-16',
+      subject: "fix(ui): a section's footer stands on its header's inset",
+    },
+    {
+      date: '2026-12-16',
       subject:
         'feat(ui): a section footer part, and a section header title that wraps',
     },
@@ -1882,12 +1891,13 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         'docs: design rulings move into the repo; springs leave the trial (#177)',
     },
-    {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
   ],
   'libs/ui/patterns/src/lib/list-row/list-row.ts': [
+    {
+      date: '2026-12-16',
+      subject:
+        'feat(ui): a row that pushes draws its chevron in a form too, never on a menu, and may hide it',
+    },
     {
       date: '2026-12-16',
       subject:
@@ -1920,11 +1930,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-02',
       subject:
         'fix(ui): cards lift without greying, and list rows press as one surface (#168)',
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
   ],
   'libs/ui/patterns/src/lib/mark-scale/mark-scale.ts': [
