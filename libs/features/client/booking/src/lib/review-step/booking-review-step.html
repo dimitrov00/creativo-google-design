@@ -537,7 +537,11 @@
          docked in one and sat inline in the other read as two different
          screens. Nothing is charged here; money is a later phase. This is
          what to expect at the chair, which is the honest thing to promise. -->
-    <div stepActions class="booking-actions-block booking-review__actions">
+    <div
+      stepActions
+      uiPageActions
+      class="booking-actions-block booking-review__actions"
+    >
       <ui-stack uiSpacing="none" class="bag__total">
         <span uiText uiFont="footnote" uiForegroundStyle="secondary">
           {{ t('booking.review.payAtShop') }}
@@ -557,6 +561,7 @@
       <button
         type="button"
         uiButton
+        uiPrimaryAction
         uiControlSize="large"
         [disabled]="store.pending()"
         [uiLoading]="store.pending()"

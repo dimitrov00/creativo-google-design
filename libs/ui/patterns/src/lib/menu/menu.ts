@@ -387,6 +387,15 @@ export class UiMenu implements UiEnvironmentSource {
     backgroundProminence: 'standard',
   }));
 
+  /**
+   * For an `ngTemplateOutlet` in the menu whose template is declared
+   * outside it (`[ngTemplateOutletInjector]="menu.contentInjector"`): DI
+   * follows the declaration, so without it the template's rows stand where
+   * it was written, not in the menu. It is the menu's own injector, so the
+   * template stands where projected content does.
+   */
+  readonly contentInjector: Injector = this.injector;
+
   /** The CSS channel, from the same signal, on the surface (the trigger
    *  stands outside it and keeps the bar's backdrop). */
   protected readonly controlBackdrop = computed(() =>

@@ -233,6 +233,43 @@ describe('theme-contexts.css', () => {
   });
 });
 
+describe('the list row’s contexts (Phase 7)', () => {
+  const css = stripCssComments(readFileSync(SHEET, 'utf8'));
+  const blocks = blocksOf(css);
+  const said = (selector: string) =>
+    blocks.find((block) => block.selectors.includes(selector))?.declarations;
+
+  it('squares a variant row in a card, on the row itself', () => {
+    expect(said(".ui-list-row[data-ui-context='card']")).toEqual([
+      ['--ui-list-row-radius', '0'],
+    ]);
+  });
+
+  it('lays a list’s glass segment on the control fill', () => {
+    expect(
+      said(".ui-list-row[data-ui-context='list'][data-row-background='glass']"),
+    ).toEqual([['--ui-list-row-fill', 'var(--sys-color-fill)']]);
+  });
+
+  it('is read where the row paints: its variants’ radius, its segment’s fill and wash', () => {
+    const sheet = stripCssComments(
+      readFileSync(
+        resolve(UI_ROOT, 'patterns/src/lib/list-row/list-row.css'),
+        'utf8',
+      ),
+    ).replace(/\s+/g, ' ');
+    expect(sheet).toContain(
+      'border-radius: var(--ui-list-row-radius, var(--control-radius-prominent));',
+    );
+    expect(sheet).toContain(
+      'background: var(--ui-list-row-fill, var(--sys-color-surface-secondary));',
+    );
+    expect(sheet).toContain(
+      'var(--sys-color-accent) var(--sys-alpha-segment-selected), var(--ui-list-row-fill, var(--sys-color-surface-secondary))',
+    );
+  });
+});
+
 describe('the four rules refuse what they say they refuse', () => {
   // The rules, run over blocks this spec writes: each of these must fail.
   const refused = [

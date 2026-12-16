@@ -648,6 +648,7 @@ Import from `@creativo/ui/controls`.
 | `[sheet-actions]`              | `ui-detail-sheet` | Stands what fills the sheet's actions slot in the docked bar's context rather than the body's.             |
 | `[sheet-leading]`              | `ui-modal-sheet`  | Stands what fills the sheet's leading slot (a back button) in the header's context rather than the body's. |
 | `ng-template[uiChoiceLeading]` | `ui-choice-menu`  | The consumer's own leading content (a portrait, a glyph) for each option row of the menu.                  |
+| `[uiSearchDropdown]`           | `ui-search-field` | Stands what fills the field's dropdown in a menu's context, on its material, rather than the page's.       |
 | `a[uiTab], button[uiTab]`      | `uiTabBar`        | One destination of the tab bar: a link (or a button) with a glyph, a word and an optional count.           |
 
 ## layout
@@ -715,15 +716,16 @@ Import from `@creativo/ui/patterns`.
 | `button[uiCouponCard], article[uiCouponCard]`                 | A ticket-shaped card for one offer: its value, name and code over a tear line, with its conditions and the call to use it.                                    | App pattern                                                                                                       | A plain content surface is `ui-card`.                                                                                                                                |
 | `form[uiForm]`                                                | Makes a native form a context: the fields, toggles and pickers in it take their form look.                                                                    | `Form` with `.formStyle(.grouped)`                                                                                | The rows a form groups are `ui-list-group` and `ui-list-row`.                                                                                                        |
 
-| Part                                                                 | Belongs to          | What it is for                                                                                                                |
-| -------------------------------------------------------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `ui-rich-text-runs`                                                  | `ui-rich-text`      | Prints one block's runs: plain, bold, italic, and links.                                                                      |
-| `[uiHeadlineMedia]`                                                  | `ui-sheet-headline` | Marks the one projected avatar or medal as the headline's face.                                                               |
-| `[uiHeadlinePlate]`                                                  | `ui-sheet-headline` | Marks the badge that stands on the lower rim of a hero headline's face, such as a client's tier.                              |
-| `button[uiMenuItem], a[uiMenuItem], label[uiMenuItem], [uiMenuItem]` | `ui-menu`           | One action of the menu, on a button, a link or a file-picker label; an option or a tick box when the menu expresses a choice. |
-| `[uiMenuTrigger]`                                                    | `ui-menu`           | Marks the control that opens the menu, so the surface anchors to it and the control announces what it opens.                  |
-| `a[uiQuickAction], button[uiQuickAction]`                            | `ui-quick-actions`  | One verb of the run: a link or a button drawn as a glyph on a round disc with its word under it.                              |
-| `button[uiSwipeAction]`                                              | `ui-swipe-actions`  | One quick action revealed by swiping a row: a tinted segment with a glyph over a short word.                                  |
+| Part                                                                 | Belongs to           | What it is for                                                                                                                |
+| -------------------------------------------------------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `ui-rich-text-runs`                                                  | `ui-rich-text`       | Prints one block's runs: plain, bold, italic, and links.                                                                      |
+| `[uiHeadlineMedia]`                                                  | `ui-sheet-headline`  | Marks the one projected avatar or medal as the headline's face.                                                               |
+| `[uiHeadlinePlate]`                                                  | `ui-sheet-headline`  | Marks the badge that stands on the lower rim of a hero headline's face, such as a client's tier.                              |
+| `button[uiMenuItem], a[uiMenuItem], label[uiMenuItem], [uiMenuItem]` | `ui-menu`            | One action of the menu, on a button, a link or a file-picker label; an option or a tick box when the menu expresses a choice. |
+| `[uiMenuTrigger]`                                                    | `ui-menu`            | Marks the control that opens the menu, so the surface anchors to it and the control announces what it opens.                  |
+| `[uiPageActions]`                                                    | `ui-page-action-bar` | Holds a run of the bar's controls in a layout of the caller's own, standing them in the bar and docking its primary trailing. |
+| `a[uiQuickAction], button[uiQuickAction]`                            | `ui-quick-actions`   | One verb of the run: a link or a button drawn as a glyph on a round disc with its word under it.                              |
+| `button[uiSwipeAction]`                                              | `ui-swipe-actions`   | One quick action revealed by swiping a row: a tinted segment with a glyph over a short word.                                  |
 
 ## modifiers
 

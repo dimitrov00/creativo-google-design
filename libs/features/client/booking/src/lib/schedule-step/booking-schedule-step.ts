@@ -64,6 +64,7 @@ import {
   UiCalendarGrid,
   UiCalendarScroller,
   UiDateBadge,
+  UiPageActions,
   UiSectionHeader,
 } from '@creativo/ui/patterns';
 import { BookingFlowStore } from '../booking-flow.store';
@@ -157,6 +158,7 @@ import {
     UiInteractiveDirective, // Without this the cells' `uiRadius="capsule"` sits inert in the DOM and
     // the hover ink paints a SQUARE behind a round selected badge — the two
     // states of one control disagreeing about its own shape.
+    UiPageActions,
     UiRadiusDirective,
     UiSectionHeader,
     UiStack,

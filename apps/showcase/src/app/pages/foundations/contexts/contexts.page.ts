@@ -12,6 +12,7 @@ import {
   UiMediaCard,
   UiTab,
   UiTabBar,
+  UiTextField,
 } from '@creativo/ui/controls';
 import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
@@ -59,6 +60,9 @@ const OTHERS_MARKUP = `<span uiBadge>Ново</span>
 <ui-avatar uiName="Мартин Илиев" />
 <ui-progress-view />
 <ui-section-header><h3 uiTitle>Услуги</h3></ui-section-header>`;
+/** What every cell of the row's matrix holds, as it stands. */
+const ROWS_MARKUP = `<ui-list-row>Подстригване</ui-list-row>
+<ui-list-row [uiSelected]="true">Брада</ui-list-row>`;
 /** The markup each element's cells hold, with nothing written for its look. */
 const ELEMENT_MARKUP: Readonly<Record<ScContextElement, string>> = {
   textField: '<input uiTextField placeholder="Име" />',
@@ -124,6 +128,7 @@ const ALERT_ACTIONS: readonly UiAlertAction[] = [
     UiSheetHeader,
     UiTab,
     UiTabBar,
+    UiTextField,
     UiToolbar,
   ],
   templateUrl: './contexts.page.html',
@@ -146,6 +151,9 @@ export class ContextsPage {
   );
   protected readonly othersMarkup = computed(() =>
     this.samples.inCode(OTHERS_MARKUP),
+  );
+  protected readonly rowsMarkup = computed(() =>
+    this.samples.inCode(ROWS_MARKUP),
   );
 
   protected readonly alertActions = ALERT_ACTIONS;
@@ -175,5 +183,6 @@ export class ContextsPage {
   protected readonly barMenuOpen = signal(false);
   protected readonly alertOpen = signal(false);
   protected readonly othersMenuOpen = signal(false);
+  protected readonly rowsMenuOpen = signal(false);
   protected readonly labelAlertOpen = signal(false);
 }

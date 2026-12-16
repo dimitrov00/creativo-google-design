@@ -14,9 +14,9 @@ import { type UiContext, injectUiEnvironment } from '@creativo/ui/environment';
 /**
  * The attributes the elements stamp their look with (`uiButton`,
  * `ui-label`, the badge's prominence and tone and the heading's prominence,
- * then the fields, the toggles, the pickers and the menu), in the order a
- * reading prints them. A value prints itself; a flag
- * (`data-icon-only=""`) prints its name.
+ * the list row's background and layout, then the fields, the toggles, the
+ * pickers and the menu), in the order a reading prints them. A value prints
+ * itself; a flag (`data-icon-only=""`) prints its name.
  */
 const LOOK: readonly (readonly [attribute: string, flag: string | null])[] = [
   ['data-label-style', null],
@@ -27,6 +27,8 @@ const LOOK: readonly (readonly [attribute: string, flag: string | null])[] = [
   ['data-prominence', null],
   ['data-tone', null],
   ['data-header-prominence', null],
+  ['data-row-background', null],
+  ['data-row-layout', null],
   ['data-size', null],
   ['data-alignment', null],
   ['data-placement', null],

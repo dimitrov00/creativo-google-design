@@ -81,8 +81,13 @@
   [data-foreground-style='primary'][data-foreground-style] {
     color: var(--sys-color-foreground);
   }
+  /* A QUIET LINE ON A FILL. Where the element it stands in paints a fill
+     under it (a chosen row's wash, a segment on a menu's glass), that
+     element writes `--ui-quiet-ink`, the secondary ink made for a fill,
+     and the line reads it (list-row.css). Elsewhere it is unset and the
+     line reads the plain secondary ink. */
   [data-foreground-style='secondary'][data-foreground-style] {
-    color: var(--sys-color-secondary-label);
+    color: var(--ui-quiet-ink, var(--sys-color-secondary-label));
   }
   [data-foreground-style='tertiary'][data-foreground-style] {
     color: var(--sys-color-tertiary-label);
@@ -386,6 +391,13 @@
      row's rule while the layer is painted: a state and its gate over a
      class and an attribute.
 
+     A QUIET LINE ON A FILL steps the same way: the element that paints
+     the fill writes `--ui-quiet-ink` and its twin
+     `--ui-quiet-ink-highlighted` (list-row.css), and a hovered or pressed
+     surface takes the twin. Where no fill wrote them the twin is unset,
+     the channel goes unset with it, and the line reads the secondary ink
+     this rule steps.
+
      highlighted-ink.spec.ts holds the numbers on every ground in both
      themes. */
   @media (hover: hover) {
@@ -399,6 +411,7 @@
       --sys-color-secondary-label-on-fill: var(
         --sys-color-secondary-label-on-fill-highlighted
       );
+      --ui-quiet-ink: var(--ui-quiet-ink-highlighted);
       --sys-tone-ink-strength: var(--sys-tone-ink-strength-highlighted);
       --sys-color-destructive-label: var(
         --sys-color-destructive-label-highlighted
@@ -419,6 +432,7 @@
     --sys-color-secondary-label-on-fill: var(
       --sys-color-secondary-label-on-fill-highlighted
     );
+    --ui-quiet-ink: var(--ui-quiet-ink-highlighted);
     --sys-tone-ink-strength: var(--sys-tone-ink-strength-highlighted);
     --sys-color-destructive-label: var(
       --sys-color-destructive-label-highlighted

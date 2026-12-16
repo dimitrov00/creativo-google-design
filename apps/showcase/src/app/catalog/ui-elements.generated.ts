@@ -3648,7 +3648,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       },
       {
         select: '[uiSearchDropdown]',
-        doc: '',
+        doc: "Stands what fills the field's dropdown in a menu's context, on its material, rather than the page's.",
       },
     ],
     cssVars: [
@@ -4529,6 +4529,24 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
     ],
+  },
+  {
+    name: 'uiSearchDropdown',
+    names: ['uiSearchDropdown'],
+    selector: '[uiSearchDropdown]',
+    library: 'controls',
+    className: 'UiSearchDropdown',
+    file: 'libs/ui/controls/src/lib/search-field/search-field.ts',
+    purpose:
+      "Stands what fills the field's dropdown in a menu's context, on its material, rather than the page's.",
+    swiftUI: '',
+    aliases: [],
+    notThis: '',
+    partOf: 'ui-search-field',
+    api: [],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [],
   },
   {
     name: 'uiSwitch',
@@ -6586,6 +6604,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     cssVars: [],
     hostAttrs: [
       {
+        name: 'data-ui-context',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
         name: 'data-ui-provides',
         values: '',
         inputs: [],
@@ -6711,10 +6735,47 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
     ],
-    cssVars: [],
+    cssVars: [
+      {
+        name: '--ui-list-row-radius',
+        cssVarAccess: 'SET',
+        value: 'var(--control-radius-prominent) / 0',
+        doc: 'The radius of a `neutral` or `prominent` row, in place of the prominent rung: a context block squares them in a card.',
+      },
+      {
+        name: '--ui-card-edge-radius',
+        cssVarAccess: 'SET',
+        value: 'var(--ui-list-row-radius, 0) / var(--control-radius-regular)',
+        doc: '',
+      },
+      {
+        name: '--ui-list-row-fill',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-color-surface-secondary)',
+        doc: "A segment's fill, in place of the segment grey: a context block sets the control fill for a glass segment in a menu.",
+      },
+    ],
     hostAttrs: [
       {
+        name: 'data-ui-context',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
         name: 'data-ui-provides',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-row-background',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-row-layout',
         values: '',
         inputs: [],
         doc: '',
@@ -8550,7 +8611,14 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
     ],
-    cssVars: [],
+    cssVars: [
+      {
+        name: '--ui-quiet-ink',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-color-secondary-label)',
+        doc: '',
+      },
+    ],
     hostAttrs: [
       {
         name: 'data-tone',
@@ -9255,6 +9323,24 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     aliases: [],
     notThis: '',
     partOf: 'ui-menu',
+    api: [],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [],
+  },
+  {
+    name: 'uiPageActions',
+    names: ['uiPageActions'],
+    selector: '[uiPageActions]',
+    library: 'patterns',
+    className: 'UiPageActions',
+    file: 'libs/ui/patterns/src/lib/page-action-bar/page-action-bar.ts',
+    purpose:
+      "Holds a run of the bar's controls in a layout of the caller's own, standing them in the bar and docking its primary trailing.",
+    swiftUI: '',
+    aliases: [],
+    notThis: '',
+    partOf: 'ui-page-action-bar',
     api: [],
     slots: [],
     cssVars: [],

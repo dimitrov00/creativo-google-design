@@ -52,6 +52,7 @@ import {
   UiChip,
   UiModalSheet,
   UiMonthPicker,
+  UiSearchDropdown,
   UiSearchField,
 } from '@creativo/ui/controls';
 import { UiIcon, UiLabel } from '@creativo/ui/icons';
@@ -154,6 +155,7 @@ function deviceStorage(): Storage | null {
     UiModalSheet,
     UiMonthPicker,
     UiPageActionBar,
+    UiSearchDropdown,
     UiSearchField,
     UiSectionHeader,
     UiSheetHeadline,

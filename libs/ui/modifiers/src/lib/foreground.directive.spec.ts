@@ -102,7 +102,8 @@ describe('modifiers.css · foreground styles', () => {
 
   it.each([
     ['primary', 'var(--sys-color-foreground)'],
-    ['secondary', 'var(--sys-color-secondary-label)'],
+    // On a fill the row writes the quiet ink for a fill (list-row.css).
+    ['secondary', 'var(--ui-quiet-ink, var(--sys-color-secondary-label))'],
     ['tertiary', 'var(--sys-color-tertiary-label)'],
     ['accent', 'var(--sys-color-accent)'],
     ['promo', 'var(--sys-color-promo)'],

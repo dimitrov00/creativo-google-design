@@ -9,7 +9,7 @@
    order.
 
    Each phase of contextual-styling moves an element's values here; the
-   button's came first (Phase 3). Four rules for a block, held by
+   button's came first (Phase 3), the list row's in Phase 7. Four rules for a block, held by
    `src/lib/theme-contexts.spec.ts`:
    1. It sets knobs on the element that reads them, never on an
       ancestor: one design-system element's class with
@@ -49,5 +49,21 @@
   .ui-button[data-ui-context='sectionHeader'] {
     --ui-button-font: var(--sys-font-subheadline);
     --ui-button-ink: var(--sys-color-secondary-label);
+  }
+
+  /* ── uiListRow (knobs: list-row.ts «KNOBS») ──────────────────────── */
+
+  /* A row in a card: the card is the surface, so a `neutral` or
+     `prominent` row goes square (a row at the card's edge takes the
+     card's corners itself, list-row.css). */
+  .ui-list-row[data-ui-context='card'] {
+    --ui-list-row-radius: 0;
+  }
+
+  /* A list's segment over a menu's material (`glass`, list-row.context.ts):
+     the control fill lays the run on the same glass (owner ruling
+     2026-07-31), and a chosen segment's wash is laid over it. */
+  .ui-list-row[data-ui-context='list'][data-row-background='glass'] {
+    --ui-list-row-fill: var(--sys-color-fill);
   }
 }

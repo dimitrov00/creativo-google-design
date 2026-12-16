@@ -7,7 +7,7 @@ import {
 import { UiListGroup } from './list-group';
 
 describe('UiListGroup — where its content stands', () => {
-  it('gives its rows the list on the surface they paint, stamped from the one signal', () => {
+  it('gives its rows the list on the segment grey they paint, stamped from the one signal', () => {
     const matrix = renderInEachContext({
       template:
         '<ui-list-group><span data-testid="row">Ред</span></ui-list-group>',
@@ -23,7 +23,7 @@ describe('UiListGroup — where its content stands', () => {
         .injector.get(UiListGroup);
       expect(group.environment()).toMatchObject({
         context: 'list',
-        backdrop: 'surface',
+        backdrop: 'surfaceSecondary',
       });
       expect(element.dataset['uiProvides']).toBe('list');
     }
@@ -32,7 +32,7 @@ describe('UiListGroup — where its content stands', () => {
         matrix.fixture,
         '[data-ui-cell="card"] [data-testid="row"]',
       ),
-    ).toMatchObject({ context: 'list', backdrop: 'surface' });
+    ).toMatchObject({ context: 'list', backdrop: 'surfaceSecondary' });
   });
 
   it('in a menu, keeps the menu’s material behind its translucent rows', () => {

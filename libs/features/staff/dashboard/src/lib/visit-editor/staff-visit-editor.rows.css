@@ -27,20 +27,16 @@
 
 /* ── A LIST ROW THAT IS ALSO A MENU TRIGGER ───────────────────────────
  *
- * `ui-list-group`'s recipe flattens exactly ONE wrapper between the group
- * and a row (`.ui-list-group > :not(.ui-list-row) > .ui-list-row`, with the
- * wrapper set to `display: contents`). A row that opens a menu has TWO —
- * `li > ui-menu > button` — because `uiMenuTrigger` has to live inside the
- * `ui-menu` that anchors the surface. The chain misses, and the row loses
- * the segment fill and the run's outer corners: it renders as bare text on
- * the sheet's ground beside neighbours that are properly carded.
+ * A row that opens a menu sits two wrappers down — `li > ui-menu > button`
+ * — because `uiMenuTrigger` has to live inside the `ui-menu` that anchors
+ * the surface. It is a segment all the same: it stands in the group's list
+ * (the trigger stands outside its menu) and draws the segment there, and
+ * the run's outer corners reach it through its wrappers (list-row.css).
  *
- * ⚠ `display: contents` on the `ui-menu` would flatten the chain but also
- * kill the `position: relative` the surface is absolutely positioned
- * against, so the menu would anchor to whatever is positioned further up —
- * the sheet. The wrapper stays a box; the segment styling is restated for
- * the one extra level instead. The day `--ui-list-group-wrapper` becomes a
- * real hook (list-group.css:24 already names it in prose), this goes.
+ * ⚠ `display: contents` on the `ui-menu` would kill the `position:
+ * relative` the surface is absolutely positioned against, so the menu
+ * would anchor to whatever is positioned further up — the sheet. The
+ * wrapper stays a box.
  */
 .staff-visit__group > li > ui-menu,
 .staff-visit__group > li > ui-choice-menu,
@@ -50,27 +46,6 @@
      survives, which is the part that matters. A `ui-choice-menu` host wraps
      the same `ui-menu` one level deeper (2026-09-09) and needs the same. */
   display: block;
-}
-
-.staff-visit__group > li > ui-menu > .ui-list-row,
-.staff-visit__group > li > ui-choice-menu > ui-menu > .ui-list-row {
-  background: var(--sys-color-surface-secondary);
-  border-radius: var(--control-radius-subtle);
-  corner-shape: var(--sys-corner-shape);
-}
-
-.staff-visit__group > li:first-child > ui-menu > .ui-list-row,
-.staff-visit__group > li:first-child > ui-choice-menu > ui-menu > .ui-list-row {
-  border-start-start-radius: var(--control-radius-prominent);
-  border-start-end-radius: var(--control-radius-prominent);
-  corner-shape: var(--sys-corner-shape);
-}
-
-.staff-visit__group > li:last-child > ui-menu > .ui-list-row,
-.staff-visit__group > li:last-child > ui-choice-menu > ui-menu > .ui-list-row {
-  border-end-start-radius: var(--control-radius-prominent);
-  border-end-end-radius: var(--control-radius-prominent);
-  corner-shape: var(--sys-corner-shape);
 }
 
 /* ── A ROW TITLE THAT IS A MENU ──────────────────────────────────────────

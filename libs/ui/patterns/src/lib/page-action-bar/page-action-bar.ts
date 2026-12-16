@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  Directive,
   ElementRef,
   ViewEncapsulation,
   afterNextRender,
@@ -12,7 +13,10 @@ import {
 } from '@angular/core';
 import {
   provideUiEnvironment,
+  provideUiEnvironmentModifier,
   uiEnvironment,
+  type UiEnvironment,
+  type UiEnvironmentModifier,
   type UiEnvironmentSource,
 } from '@creativo/ui/environment';
 import { uiControlBackdrop } from '../floating-chrome/control-backdrop';
@@ -70,6 +74,10 @@ export type UiPageActionBarAnchor = 'page' | 'pane';
  *   row's free space between the leading controls and the primary — iOS 26
  *   Mail's bottom bar, whose search field sits between the filter and
  *   compose. It may shrink to nothing before a control does.
+ * - **A group of its own → `uiPageActions`.** Controls the caller lays out
+ *   itself (a total beside the action, a pick above a row) go in one
+ *   element marked `uiPageActions` (≙ `ToolbarItemGroup`): it stands them
+ *   in the bar, and docks its own primary trailing as the bar docks one.
  *
  * ### Where its content stands
  * The bar gives its controls `floatingBar` (stamped as `data-ui-provides`)
@@ -165,4 +173,32 @@ export class UiPageActionBar implements UiEnvironmentSource {
       });
     });
   }
+}
+
+/**
+ * A group of the page action bar's controls, `[uiPageActions]`
+ * (≙ `ToolbarItemGroup`): an element of the caller's own that lays a run of
+ * the bar's controls out itself — the total beside the booking's confirm,
+ * the time pick above its row. What it holds stands where the bar's
+ * controls stand (`floatingBar`), not where the caller wrote it, which is
+ * where DI would put it (it follows the declaration:
+ * docs/designs/contextual-styling.md § 3.5), so its primary takes the bar's
+ * primary look. And the bar's slot contract reaches into it: its own
+ * `uiPrimaryAction` child docks trailing and keeps its label whole
+ * (page-action-bar.css), as a primary of the bar's own does. Import it
+ * beside `UiPageActionBar` wherever a template fills the group.
+ *
+ * @uiPartOf ui-page-action-bar
+ * @uiPurpose Holds a run of the bar's controls in a layout of the caller's
+ *   own, standing them in the bar and docking its primary trailing.
+ */
+@Directive({
+  selector: '[uiPageActions]',
+  providers: [provideUiEnvironmentModifier(UiPageActions)],
+  host: { class: 'ui-page-actions' },
+})
+export class UiPageActions implements UiEnvironmentModifier {
+  readonly environmentValues = computed<Partial<UiEnvironment>>(() => ({
+    context: 'floatingBar',
+  }));
 }

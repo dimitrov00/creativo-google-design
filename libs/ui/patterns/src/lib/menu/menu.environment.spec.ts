@@ -1,4 +1,5 @@
-import { Component, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, input, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { UiControlSizeDirective } from '@creativo/ui/environment';
@@ -31,6 +32,35 @@ import { UiMenu, UiMenuItem, UiMenuTrigger } from './menu';
 })
 class Host {
   readonly open = signal(true);
+}
+
+/** A template declared outside the menu, rendered in it by an outlet that
+ *  is handed the menu's `contentInjector`, or is not. */
+@Component({
+  imports: [
+    UiMenu,
+    UiMenuItem,
+    UiMenuTrigger,
+    UiContextStage,
+    NgTemplateOutlet,
+  ],
+  template: `
+    <ui-context-stage uiContext="topBar" uiBackdrop="surface">
+      <ui-menu #menu [uiPresented]="true" uiLabel="Действия">
+        <button uiMenuTrigger type="button">Още</button>
+        <ng-container
+          [ngTemplateOutlet]="acts"
+          [ngTemplateOutletInjector]="handsIt() ? menu.contentInjector : null"
+        />
+      </ui-menu>
+      <ng-template #acts>
+        <button uiMenuItem type="button" data-testid="act">Сподели</button>
+      </ng-template>
+    </ui-context-stage>
+  `,
+})
+class OutletHost {
+  readonly handsIt = input(false);
 }
 
 describe('UiMenu — where its content stands', () => {
@@ -77,6 +107,18 @@ describe('UiMenu — where its content stands', () => {
       backdrop: 'surface',
       controlSize: 'small',
     });
+  });
+
+  it('stands a template declared outside it in the menu only through its contentInjector', () => {
+    const at = (handsIt: boolean) => {
+      const fixture = TestBed.createComponent(OutletHost);
+      fixture.componentRef.setInput('handsIt', handsIt);
+      fixture.detectChanges();
+      return uiEnvironmentAt(fixture, '[data-testid="act"]');
+    };
+
+    expect(at(false)).toMatchObject({ context: 'topBar', backdrop: 'surface' });
+    expect(at(true)).toMatchObject({ context: 'menu', backdrop: 'material' });
   });
 
   it('sets the control backdrop back to none on its surface, from the same signal', () => {

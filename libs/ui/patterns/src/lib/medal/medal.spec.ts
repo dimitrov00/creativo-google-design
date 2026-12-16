@@ -2,9 +2,11 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { UiContextStage } from '@creativo/ui/environment/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { UiCard, type UiCardTone } from '../card/card';
 import { UiListGroup } from '../list-group/list-group';
+import { UiListRow } from '../list-row/list-row';
 import { UiMedal, type UiMedalControlSize, type UiMedalState } from './medal';
 
 const css = readFileSync(resolve(__dirname, 'medal.css'), 'utf8');
@@ -236,7 +238,7 @@ describe('UiMedal · a button with words (WCAG 2.5.3, «label in name»)', () =>
 
 /** A medal on a ground: a card of a tone, a list group, or the bare sheet. */
 @Component({
-  imports: [UiCard, UiListGroup, UiMedal],
+  imports: [UiCard, UiContextStage, UiListGroup, UiListRow, UiMedal],
   template: `
     @switch (ground()) {
       @case ('list') {
@@ -250,6 +252,32 @@ describe('UiMedal · a button with words (WCAG 2.5.3, «label in name»)', () =>
             />
           </li>
         </ul>
+      }
+      @case ('row') {
+        <ul uiListGroup>
+          <li uiListRow>
+            <ui-medal
+              uiState="inProgress"
+              uiIcon="loyalty.badge.visits"
+              [uiValue]="0.5"
+              uiLabel="Посещения"
+            />
+          </li>
+        </ul>
+      }
+      @case ('menu') {
+        <ui-context-stage uiContext="menu" uiBackdrop="material">
+          <ul uiListGroup>
+            <li>
+              <ui-medal
+                uiState="inProgress"
+                uiIcon="loyalty.badge.visits"
+                [uiValue]="0.5"
+                uiLabel="Посещения"
+              />
+            </li>
+          </ul>
+        </ui-context-stage>
       }
       @case ('sheet') {
         <ui-medal
@@ -275,7 +303,7 @@ describe('UiMedal · a button with words (WCAG 2.5.3, «label in name»)', () =>
   `,
 })
 class GroundHost {
-  readonly ground = signal<'card' | 'list' | 'sheet'>('card');
+  readonly ground = signal<'card' | 'list' | 'row' | 'menu' | 'sheet'>('card');
   readonly tone = signal<UiCardTone>('elevated');
 }
 
@@ -1083,6 +1111,24 @@ describe('UiMedal', () => {
       expect(warn).toHaveBeenCalledTimes(1);
       expect(String(warn.mock.calls[0]?.[0])).toContain('[ui-medal]');
       expect(String(warn.mock.calls[0]?.[0])).toContain('muted card');
+    });
+
+    it('warns in development in a list group’s row, read where it stands', () => {
+      const warn = vi
+        .spyOn(console, 'warn')
+        .mockImplementation(() => undefined);
+      const medal = renderOn((h) => h.ground.set('row'));
+      expect(medal.closest('.ui-list-row')).not.toBeNull();
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(String(warn.mock.calls[0]?.[0])).toContain('list group');
+    });
+
+    it('stands quietly in a menu’s run: its glass is no grey segment', () => {
+      const warn = vi
+        .spyOn(console, 'warn')
+        .mockImplementation(() => undefined);
+      renderOn((h) => h.ground.set('menu'));
+      expect(warn).not.toHaveBeenCalled();
     });
 
     it('warns in development inside a list group', () => {

@@ -32,8 +32,10 @@
 
   /* Slot attributes are lowercased by the HTML parser (uiDetail →
      uidetail) — selectors use the DOM form. Detail reads at secondary
-     ink, independent of the tone. */
+     ink, independent of the tone: on a fill (a chosen row, a segment on a
+     menu's glass) the ink for a fill, which the row writes as
+     `--ui-quiet-ink` (list-row.css). */
   .ui-status-indicator > [uidetail] {
-    color: var(--sys-color-secondary-label);
+    color: var(--ui-quiet-ink, var(--sys-color-secondary-label));
   }
 }

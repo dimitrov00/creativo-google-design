@@ -11,6 +11,7 @@ import {
   input,
   isDevMode,
 } from '@angular/core';
+import { injectUiEnvironment } from '@creativo/ui/environment';
 import { UiIcon, type UiIconName } from '@creativo/ui/icons';
 import { UiVisuallyHiddenDirective } from '@creativo/ui/modifiers';
 import { UiGauge } from '../gauge/gauge';
@@ -236,6 +237,9 @@ export class UiMedal {
   private readonly host =
     inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
+  /** Where the medal stands, and on what (its ground's grey, below). */
+  private readonly standing = injectUiEnvironment();
+
   /** A button opens the detail; anything else is an image. */
   protected readonly isButton = this.host.tagName === 'BUTTON';
 
@@ -296,14 +300,15 @@ export class UiMedal {
       });
 
       // THE GROUND: the accent arc is 2.84:1 on a grey tile or a grey
-      // segment, under the 3:1 a graphic needs.
+      // segment, under the 3:1 a graphic needs. What is behind the medal
+      // says so (`surfaceSecondary`: a muted card's grey, a list group's
+      // segments), read where it stands rather than up the DOM.
       afterNextRender(() => {
-        const muted =
-          this.host.closest('.ui-card')?.getAttribute('data-tone') === 'muted';
-        const grouped = this.host.closest('.ui-list-group') !== null;
-        if (!muted && !grouped) return;
+        const { context, backdrop } = this.standing();
+        if (backdrop !== 'surfaceSecondary') return;
+        const grouped = context === 'list' || context === 'listRow';
         console.warn(
-          `[ui-medal] a medal stands ${muted ? 'on a muted card' : 'inside a list group'}: ` +
+          `[ui-medal] a medal stands ${grouped ? 'inside a list group' : 'on a muted card'}: ` +
             'its accent arc reads 2.84:1 on that grey. Put it on a white or ' +
             'elevated card, on the sheet’s surface or on a stage.',
         );

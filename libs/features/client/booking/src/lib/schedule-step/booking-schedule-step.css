@@ -133,9 +133,6 @@ ui-calendar-scroller {
   gap: var(--sys-space-compact);
 }
 
-/* The bar's own trailing-dock contract, restated one level down: the wrapper
-   is the bar's single child, so the primary docks inside OUR row. */
-.booking-schedule__decision-row > [data-button-style='borderedProminent'] {
-  margin-inline-start: auto;
-  white-space: nowrap;
-}
+/* The primary docks trailing in OUR row by the bar's own contract, which
+   reaches into a group (`uiPageActions`): the wrapper is the bar's single
+   child. */

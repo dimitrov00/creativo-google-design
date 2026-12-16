@@ -1,11 +1,28 @@
 @layer sys-components {
   /* Segmented grouped list — the wrapper is CHROMELESS (no fill, no
      elevation, no border): a vertical run separated by a half-unit seam.
-     Rows own the surface; the seam is the separator, never a divider. */
+     Rows own the surface (a row in a list draws the segment itself,
+     list-row.css, by where it stands); the seam is the separator, never a
+     divider. */
   .ui-list-group {
     display: flex;
     flex-direction: column;
     gap: calc(var(--sys-space-unit) / 2);
+    /* THE RUN'S OUTER CORNERS, written for the rows: the prominent rung —
+       the card tier — on the first row's top corners and the last row's
+       bottom ones, so a group reads as "a card exploded into segments".
+       Reset on the group, so a group nested in a row (a menu opened from
+       it) starts its own run, then set on the first and last child, from
+       which they reach the row however deep its wrapper goes (a
+       component's host, an `li` holding a menu's trigger). */
+    --ui-list-row-start-radius: initial;
+    --ui-list-row-end-radius: initial;
+  }
+  .ui-list-group > :first-child {
+    --ui-list-row-start-radius: var(--control-radius-prominent);
+  }
+  .ui-list-group > :last-child {
+    --ui-list-row-end-radius: var(--control-radius-prominent);
   }
 
   /* Semantic-list form (ul[uiListGroup] > li[uiListRow]) — strip UA list
@@ -18,144 +35,18 @@
 
   /* A row may arrive wrapped in ONE transparent element — an Angular
      component that emits a row renders its own host around it, and a
-     `display: contents` host disappears from LAYOUT but not from the DOM,
-     so a plain child combinator would skip every rule below and the run
-     would lose its surfaces entirely. The wrapper is treated as
-     transparent here (`--ui-list-group-wrapper` marks it as flat too), so
-     a `<cr-service-row>`-style component is a first-class segment. */
+     `display: contents` host disappears from LAYOUT but not from the DOM.
+     The wrapper is treated as transparent here, so a
+     `<cr-service-row>`-style component is a first-class segment: the row
+     inside draws the segment by where it stands (DI follows the
+     declaration, so it stands in this list), and the corners above reach
+     it through the wrapper. */
   .ui-list-group > :not(.ui-list-row) {
     display: contents;
   }
 
-  /* Each segment: container-on-surface fill (the role that stays visible
-     where surface == background), subtle inner corners. The radius morph
-     transition serves the press rule below; `transform` keeps the shared
-     press scale easing (modifiers.css) — this rule out-ranks that one. */
-  .ui-list-group > .ui-list-row,
-  .ui-list-group > :not(.ui-list-row) > .ui-list-row {
-    background: var(--sys-color-surface-secondary);
-    border-radius: var(--control-radius-subtle);
-    corner-shape: var(--sys-corner-shape);
-    transition:
-      border-radius var(--sys-motion-duration-regular)
-        var(--sys-motion-ease-standard),
-      transform var(--sys-motion-duration-instant)
-        var(--sys-motion-ease-standard);
-  }
-
-  /* A PROMINENT SEGMENT (2026-12-02): the segment fill above out-ranked
-     the row's `prominent` primary fill (list-row.css) by one class, so a
-     prominent row in a group painted on-primary words on the segment grey
-     — white on #f7f7f7. The variant's fill wins back; the segment's shape
-     stays. A safety net only: a prominent row stays standalone
-     (list-group.ts, «Contract»; owner, 2026-12-03). */
-  .ui-list-group > .ui-list-row[data-variant='prominent'],
-  .ui-list-group > :not(.ui-list-row) > .ui-list-row[data-variant='prominent'] {
-    background: var(--sys-color-primary);
-  }
-
-  /* A SELECTED SEGMENT (2026-09-17): the segment rule above out-ranks the
-     row's own `[data-selected]` wash (list-row.css) by one class, so a
-     selected row in a group painted plain — the service card's picks and
-     the client picker's checks were invisible as selections. The wash is
-     composed OVER the segment fill here, at the same alpha rung, so a
-     picked segment lifts warm and stays a segment.
-
-     AND IT TAKES THE PRESSED SHAPE (owner, 2026-09-24: "a bg to the
-     selected one, also a border radius just like the :active"): the
-     prominent rung the press morphs to, held while chosen — the radius
-     transition above animates the pick. Said HERE, for wrapped rows too:
-     the row's own `[data-selected]` radius only won by a specificity tie
-     on a bare row, so a menu's pick rounded and a `li`-wrapped one did
-     not (found on the repeat page's shortcuts). */
-  .ui-list-group > .ui-list-row[data-selected],
-  .ui-list-group > :not(.ui-list-row) > .ui-list-row[data-selected] {
-    background: color-mix(
-      in srgb,
-      var(--sys-color-accent) var(--sys-alpha-segment-selected),
-      var(--sys-color-surface-secondary)
-    );
-    border-radius: var(--control-radius-prominent);
-    corner-shape: var(--sys-corner-shape);
-  }
-
-  /* Outer corners of the group ride the prominent rung — the card tier —
-     so the group reads as a card exploded into segments. `:first-child` is
-     evaluated on the WRAPPER when there is one, which is exactly right:
-     the first wrapper holds the first row. */
-  .ui-list-group > .ui-list-row:first-child,
-  .ui-list-group > :not(.ui-list-row):first-child > .ui-list-row {
-    border-start-start-radius: var(--control-radius-prominent);
-    border-start-end-radius: var(--control-radius-prominent);
-    corner-shape: var(--sys-corner-shape);
-  }
-  .ui-list-group > .ui-list-row:last-child,
-  .ui-list-group > :not(.ui-list-row):last-child > .ui-list-row {
-    border-end-start-radius: var(--control-radius-prominent);
-    border-end-end-radius: var(--control-radius-prominent);
-    corner-shape: var(--sys-corner-shape);
-  }
-
-  /* WHILE A ROW IS DRAGGED (`uiReorderList`, 2026-11-27) the rows are not
-     yet re-ordered in the document, so `:first-child` and `:last-child`
-     name the wrong rows. The directive marks each row with the place it is
-     SEEN in, and the outer corners follow that mark instead: the row that
-     slides up into first place takes the group's top corners as it goes,
-     and the one it displaced gives them up (the radius transition draws
-     both). The row in the hand is a card of its own — the prominent rung
-     all round, the pressed shape — until it lands. After the rows that
-     shape the ends, so it wins at equal weight. */
-  .ui-list-group > .ui-list-row[data-reorder-place] {
-    border-radius: var(--control-radius-subtle);
-    corner-shape: var(--sys-corner-shape);
-  }
-  .ui-list-group > .ui-list-row[data-reorder-place~='first'] {
-    border-start-start-radius: var(--control-radius-prominent);
-    border-start-end-radius: var(--control-radius-prominent);
-    corner-shape: var(--sys-corner-shape);
-  }
-  .ui-list-group > .ui-list-row[data-reorder-place~='last'] {
-    border-end-start-radius: var(--control-radius-prominent);
-    border-end-end-radius: var(--control-radius-prominent);
-    corner-shape: var(--sys-corner-shape);
-  }
-  .ui-list-group > .ui-list-row[data-reorder-lifted] {
-    border-radius: var(--control-radius-prominent);
-    corner-shape: var(--sys-corner-shape);
-  }
-
-  /* Shape morph (M3 expressive): a pressed segment rounds to the full
-     prominent radius. The shared state layer and press scale compose from
-     the [data-interactive] grammar — its overlay inherits border-radius,
-     so the morph clips hover/press ink automatically. */
-  .ui-list-group
-    > .ui-list-row[data-interactive]:not(
-      :disabled,
-      [aria-disabled='true'],
-      [data-disabled]
-    ):active,
-  .ui-list-group
-    > :not(.ui-list-row)
-    > .ui-list-row[data-interactive]:not(
-      :disabled,
-      [aria-disabled='true'],
-      [data-disabled]
-    ):active {
-    border-radius: var(--control-radius-prominent);
-    corner-shape: var(--sys-corner-shape);
-  }
-
-  /* A FOCUSED ROW PAINTS ABOVE THE ROW AFTER IT. The ring is 2 wide at 2
-     off the row, the seam between rows is 2: the ring's lower stroke lies
-     over the next row's first two pixels, and that row — opaque, positioned
-     like every interactive row, and later in the document — painted over
-     it, so the ring showed on three sides. One step up while focused, as
-     the section header's action takes for the same reason; a row is a flex
-     item of the run, so the step holds for a static row and a wrapped one
-     too.
-
-     The step is the RUN's own business: while a row is focused the run is
-     its own stacking context, so `1` orders that row among its neighbours
+  /* While a row is focused the run is its own stacking context, so the
+     step a focused row takes (list-row.css) orders it among its neighbours
      and nowhere else. Without it the row would also step level with
      whatever on the page sits at 1 — a pinned section heading is exactly
      that, and comes first in the document — and a focused row scrolled
@@ -164,22 +55,38 @@
   .ui-list-group:has(.ui-list-row:focus-visible) {
     isolation: isolate;
   }
-  .ui-list-group .ui-list-row:focus-visible {
-    z-index: 1;
-  }
 
-  @media (prefers-reduced-motion: reduce) {
-    .ui-list-group > .ui-list-row,
-    .ui-list-group > :not(.ui-list-row) > .ui-list-row {
-      transition: none;
-    }
-  }
-
-  /* ── ON A POPOVER (moved here from menu.css, 2026-11-05) ──────────────────
+  /* ── IN A MENU ─────────────────────────────────────────────────────────
    * A run on a floating surface — `ui-menu`'s, and `ui-search-field`'s card
-   * of suggestions — both marked `data-popover-surface`. One recipe for every
-   * popover list, so the search's card and the ＋ menu cannot drift apart.
+   * of suggestions (`uiSearchDropdown`) — stands in the menu, and its rows
+   * draw the glass segment (list-row.css). One recipe for every popover
+   * list, so the search's card and the ＋ menu cannot drift apart.
    */
+
+  /*
+   * A PICKER's leading column, held open by the RUN: only when portraits
+   * are in the run. A row WITHOUT a face in a run that has them still owes
+   * the same rail, or every name below it steps sideways (HIG — list rows
+   * keep one leading rail). A run of plain glyphs wants no such rail, which
+   * is why this is gated on `:has()` rather than applied to every menu row,
+   * and only a row on a menu's glass takes it.
+   */
+  .ui-list-group:has(.ui-avatar)
+    .ui-list-row[data-row-background='glass']
+    > [uileading] {
+    inline-size: var(--control-size-regular);
+    block-size: var(--control-size-regular);
+  }
+
+  /* TWO GROUPS IN ONE MENU are two SECTIONS — the picks, then the typed
+     «Друго» — and iOS parts sections with a seam thicker than the rows'
+     own. A compact space, so the second run reads as its own thing rather
+     than as one more row of the first (owner, 2026-09-10). */
+  .ui-list-group[data-ui-context='menu']
+    + .ui-list-group[data-ui-context='menu'] {
+    margin-block-start: var(--sys-space-compact);
+  }
+
   /*
    * A picker's segmented run keeps a surface UNDER it: the popover's own
    * material, so no row shows the photograph the sheet sits on. The
@@ -188,150 +95,6 @@
    * fill steps down to the REGULAR material — the same glass ladder the
    * trigger that opened it is on (owner ruling 2026-07-31).
    */
-  /*
-   * The segments go translucent in here. On a page, a grouped list is
-   * opaque `surface-secondary`, which is right because it sits ON the
-   * background; over a material popover, systemFill lays the run on the
-   * same glass (owner ruling 2026-07-31). Every segment, chosen or not,
-   * sits on that glass: a chosen one lays the selection wash over it (the
-   * rule below).
-   */
-  [data-popover-surface] .ui-list-group > .ui-list-row:not([data-selected]),
-  [data-popover-surface]
-    .ui-list-group
-    > :not(.ui-list-row)
-    > .ui-list-row:not([data-selected]) {
-    background: var(--sys-color-fill);
-  }
-
-  /*
-   * A SELECTED SEGMENT ON A POPOVER: the wash of the selected segment above,
-   * at its rung, laid over the row's own glass fill instead of the opaque
-   * segment grey (list-group.ts, «Contract»: every fill a group gives its
-   * rows has its own `[data-selected]` style). `color-mix()` mixes with
-   * premultiplied alpha, so this paints what the wash over the translucent
-   * fill paints. Only the background: the selected segment's prominent
-   * radius stays, and this out-ranks that rule by one attribute.
-   */
-  [data-popover-surface] .ui-list-group > .ui-list-row[data-selected],
-  [data-popover-surface]
-    .ui-list-group
-    > :not(.ui-list-row)
-    > .ui-list-row[data-selected] {
-    background: color-mix(
-      in srgb,
-      var(--sys-color-accent) var(--sys-alpha-segment-selected),
-      var(--sys-color-fill)
-    );
-  }
-
-  /*
-   * THE FILL IS A FILL UNDER A QUIET LINE (owner, 2026-12-11: «Yes, menu
-   * rows»). A row here lies on the control fill over the popover's
-   * material, a lifted ground, and a quiet line on it (a choice's second
-   * line, the value under a filter's name, the figure at its trailing
-   * edge) was drawn in the secondary ink cut for a bare ground. In dark
-   * that read 4.20:1 with the popover over an elevated card, and under
-   * 4.5 over every ground but the page (4.65). So the line reads the
-   * secondary ink for a fill, as a chosen row's quiet line does
-   * (list-row.css): 6.72:1 at the least in dark, and 8.75 in light, where
-   * the plain ink held (5.19).
-   *
-   * ON THE ROWS THE FILL IS PAINTED ON: the two selectors of the control
-   * fill's rule above, so the ink goes where the fill goes. Consumers keep
-   * writing the ordinary `uiForegroundStyle="secondary"`. A status line's
-   * detail carries no stamp, and the second rule names it. Under the hover
-   * and press layer the shared grammar steps this ink as it does on every
-   * surface (modifiers.css): 6.70 hovered and 6.00 pressed at the least.
-   *
-   * NOT ON A DISABLED ROW, behind the gate the grammar paints its layer
-   * behind. A disabled command is drawn whole in the plain secondary ink
-   * at the disabled opacity (menu.css), and a second line lifted to this
-   * ink would stand out over its own label.
-   *
-   * highlighted-ink.spec.ts holds the numbers in both themes.
-   */
-  [data-popover-surface]
-    .ui-list-group
-    > .ui-list-row:not([data-selected]):not(
-      :disabled,
-      [aria-disabled='true'],
-      [data-disabled]
-    )
-    [data-foreground-style='secondary'][data-foreground-style],
-  [data-popover-surface]
-    .ui-list-group
-    > :not(.ui-list-row)
-    > .ui-list-row:not([data-selected]):not(
-      :disabled,
-      [aria-disabled='true'],
-      [data-disabled]
-    )
-    [data-foreground-style='secondary'][data-foreground-style] {
-    color: var(--sys-color-secondary-label-on-fill);
-  }
-  [data-popover-surface]
-    .ui-list-group
-    > .ui-list-row:not([data-selected]):not(
-      :disabled,
-      [aria-disabled='true'],
-      [data-disabled]
-    )
-    .ui-status-indicator
-    > [uidetail],
-  [data-popover-surface]
-    .ui-list-group
-    > :not(.ui-list-row)
-    > .ui-list-row:not([data-selected]):not(
-      :disabled,
-      [aria-disabled='true'],
-      [data-disabled]
-    )
-    .ui-status-indicator
-    > [uidetail] {
-    color: var(--sys-color-secondary-label-on-fill);
-  }
-
-  /*
-   * A PICKER's two columns, held open by the MENU rather than by each
-   * consumer's stylesheet.
-   *
-   * Both were solved twice before landing here — once in the booking bag,
-   * once in the staff toolbar — which is one recipe with two definitions and
-   * exactly the drift the "reuse, never copy" ruling exists to stop.
-   *
-   * Leading: only when portraits are in the run. A row WITHOUT a face in a
-   * run that has them still owes the same rail, or every name below it steps
-   * sideways (HIG — list rows keep one leading rail). A run of plain glyphs
-   * wants no such rail, which is why this is gated on `:has()` rather than
-   * applied to every menu row.
-   */
-  [data-popover-surface]
-    .ui-list-group:has(.ui-avatar)
-    .ui-list-row
-    > [uileading] {
-    inline-size: var(--control-size-regular);
-    block-size: var(--control-size-regular);
-  }
-
-  /* Trailing: the state marker's column stays open whether or not this row is
-     the chosen one, so picking a different option doesn't shift every label
-     in the menu. */
-  [data-popover-surface] .ui-list-row > [uitrailing] {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-inline-size: var(--ui-icon-medium);
-  }
-
-  /* TWO GROUPS IN ONE MENU are two SECTIONS — the picks, then the typed
-     «Друго» — and iOS parts sections with a seam thicker than the rows'
-     own. A compact space, so the second run reads as its own thing rather
-     than as one more row of the first (owner, 2026-09-10). */
-  [data-popover-surface] > .ui-list-group + .ui-list-group {
-    margin-block-start: var(--sys-space-compact);
-  }
-
   [data-popover-surface]:has(> .ui-list-group) {
     padding: var(--sys-space-tight);
     border-radius: calc(

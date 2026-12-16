@@ -138,19 +138,15 @@
 
 /*
  * The bar's two-part anatomy, verbatim from the bag (`.bag__actions`): the sum
- * clusters leading as a plain block, the prominent CTA docks trailing under
- * the bar's own child contract. The wrapper exists because the step projects
- * ONE block into the bar — see the note in `booking-step-layout.css`.
+ * clusters leading as a plain block, the primary docks trailing under the
+ * bar's own contract, which reaches into the group (`uiPageActions`). The
+ * wrapper exists because the step projects ONE block into the bar — see the
+ * note in `booking-step-layout.css`.
  */
 .booking-review__actions {
   display: flex;
   align-items: center;
   gap: var(--sys-space-comfortable);
-}
-
-.booking-review__actions > [data-button-style='borderedProminent'] {
-  margin-inline-start: auto;
-  white-space: nowrap;
 }
 
 /* The note sheet's body, on the sheet system's own gutters. */

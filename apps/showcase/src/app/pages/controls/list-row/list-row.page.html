@@ -418,4 +418,51 @@
       </ul>
     </ui-stack>
   </sc-demo>
+
+  <sc-section scTitle="In context">
+    <ng-container scAbout>
+      A row draws what its place gives it, with nothing written on it. On a page
+      it draws no fill of its own. In a card the card is the surface: a
+      <code>neutral</code> or <code>prominent</code> row goes square, and a row
+      at the edge of an unpadded card takes the card's corners. In a list it is
+      a segment, with its own fill and the group's seams and outer corners, and
+      on a menu's material the segment is glass. In a form it is a segment with
+      the label in a column of its own. <code>uiVariant</code> and
+      <code>uiSelected</code> paint over whichever it draws. The table is the
+      row's own (<code>list-row.context.ts</code>); its fill and its radius are
+      knobs the context sheet sets on the row.
+    </ng-container>
+    <ui-stack uiSpacing="regular">
+      <sc-figures>
+        <sc-figure scCaption="Content" scCode="no container">
+          <ui-list-row>Подстригване</ui-list-row>
+        </sc-figure>
+        <sc-figure scCaption="Card" scCode='ui-card uiPadding="none"'>
+          <ui-card uiPadding="none">
+            <ui-list-row>Подстригване</ui-list-row>
+            <ui-list-row uiVariant="neutral">Брада</ui-list-row>
+          </ui-card>
+        </sc-figure>
+        <sc-figure scCaption="List" scCode="ui-list-group">
+          <ui-list-group>
+            <ui-list-row>Подстригване</ui-list-row>
+            <ui-list-row [uiSelected]="true">Брада</ui-list-row>
+          </ui-list-group>
+        </sc-figure>
+        <sc-figure scCaption="Form" scCode="form[uiForm]">
+          <form uiForm>
+            <ui-list-row>
+              Бръснар
+              <span uiTrailing>Иван</span>
+            </ui-list-row>
+            <ui-list-row>
+              Услуга
+              <span uiTrailing>Подстригване</span>
+            </ui-list-row>
+          </form>
+        </sc-figure>
+      </sc-figures>
+      <sc-context-table [scLooks]="looks" scLabel="List row in context" />
+    </ui-stack>
+  </sc-section>
 </sc-page>
