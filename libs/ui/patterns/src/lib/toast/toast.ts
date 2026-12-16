@@ -122,11 +122,21 @@ function isUndoLetter(event: KeyboardEvent): boolean {
  *
  * ### Clear of what is docked at the bottom
  * The toast floats a regular space above the bottom edge and the safe
- * area. A page or a sheet that docks its own controls there (a bottom bar,
- * a sheet's dock) keeps it clear of them by setting `--ui-toast-clearance`
- * on its own host: the toast inherits the extra room and rises by it.
- * SwiftUI has no toast; an overlay there sits above what a bottom bar adds
- * to the safe area, and this is that sum, written once by the page.
+ * area. A PAGE that docks its own controls there (a bottom bar, the app's
+ * tab bar) keeps it clear of them by setting `--ui-toast-clearance` on its
+ * own host: the toast inherits the extra room and rises by it. SwiftUI has
+ * no toast; an overlay there sits above what a bottom bar adds to the safe
+ * area, and this is that sum, written once by the page.
+ *
+ * WHILE A SHEET IS UP (2026-12-16) the toast knows it stands over the
+ * sheet, not the page: the sheet's card covers the page's bottom chrome, so
+ * the room it keeps is the sheet's docked action bar,
+ * `--ui-toast-sheet-clearance` (the bar's box above the safe-area floor by
+ * default), in place of the page's — never added to it — and it settles back
+ * onto the page's room as the sheet leaves (≙ an `.overlay(alignment:
+ * .bottom)` in a sheet standing on the safe area the sheet's own
+ * `.safeAreaInset(edge: .bottom)` bar adds). A page therefore writes only
+ * its own room; the sheet's is the toast's to know.
  *
  * ### A save with no way back
  * A save that offers no undo still ends in a polite receipt: one sentence
@@ -142,7 +152,8 @@ function isUndoLetter(event: KeyboardEvent): boolean {
  * @uiAliases snackbar, toast, undo bar, flash message, notification
  * @uiNotThis A message that stays in the page is `ui-notice`; a question
  *   that must be answered before anything else is `ui-alert`.
- * @uiCssVar --ui-toast-clearance The extra room the toast keeps above the bottom edge, for a page or a sheet that docks controls there. Inherited: set it on the page's own host.
+ * @uiCssVar --ui-toast-clearance The extra room the toast keeps above the bottom edge, for a page that docks controls there (its bottom bar, the app's tab bar). Inherited: set it on the page's own host.
+ * @uiCssVar --ui-toast-sheet-clearance The room the toast keeps instead while a sheet is up: the sheet's docked action bar by default. Set it only where a sheet docks something taller.
  */
 @Component({
   selector: 'ui-toast',

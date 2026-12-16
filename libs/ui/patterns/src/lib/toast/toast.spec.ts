@@ -673,6 +673,34 @@ describe('toast.css', () => {
     );
   });
 
+  /*
+   * PAGE OR SHEET (A.16, 2026-12-16): over the page the toast keeps the
+   * page's room; while a sheet is up, the sheet's docked bar's instead —
+   * never the two added — and it settles between them.
+   */
+  it('keeps the page’s room over the page, and the sheet’s bar’s in its place while a sheet is up', () => {
+    const page = rule('.ui-toast');
+    expect(page).toContain(
+      'inset-block-end: calc(var(--sys-space-regular) + env(safe-area-inset-bottom, 0px) + var(--ui-toast-clearance, 0px));',
+    );
+    const overSheet = rule(
+      ":root:has([role='dialog'][data-presented]) .ui-toast",
+    );
+    expect(overSheet).toContain(
+      'inset-block-end: calc(var(--sys-space-regular) + env(safe-area-inset-bottom, 0px) + var(--ui-toast-sheet-clearance, calc(var(--control-size-large) + 2 * var(--sys-space-compact))));',
+    );
+    // In place of the page's room, never on top of it.
+    expect(overSheet).not.toContain('--ui-toast-clearance,');
+    expect(page).toContain(
+      'transition: inset-block-end var(--sys-motion-duration-regular) var(--sys-motion-ease-standard);',
+    );
+  });
+
+  it('keys the sheet on a presented dialog only: an alert leaves the toast where it was', () => {
+    expect(css).not.toContain('ui-sheet');
+    expect(css).not.toContain("[role='alertdialog']");
+  });
+
   it('arrives inside control motion’s 300 ms, not on the marketing tier', () => {
     expect(rule('.ui-toast__surface')).toContain(
       'animation: ui-toast-in var(--sys-motion-duration-deliberate, 300ms)',
