@@ -28,6 +28,7 @@ import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiCard,
+  UiEmptyState,
   UiListGroup,
   UiListRow,
   UiSectionHeader,
@@ -79,6 +80,7 @@ const STATUS_TONES = {
     UiButton,
     UiCard,
     UiChip,
+    UiEmptyState,
     UiFrameDirective,
     UiIcon,
     UiListGroup,

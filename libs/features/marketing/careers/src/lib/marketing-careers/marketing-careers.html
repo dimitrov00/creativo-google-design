@@ -69,7 +69,12 @@
             @if (row.workplaceTag || row.shopsLine) {
             <!-- WHERE THE ROLE IS WORKED: «От вкъщи», «Хибридно · Център»,
                  or just the shops of an on-site role. -->
-            <span uiText uiFont="footnote" class="cr-careers__where">
+            <span
+              uiText
+              uiFont="footnote"
+              uiForegroundStyle="secondary"
+              class="cr-careers__where"
+            >
               <ui-icon uiName="location.place" aria-hidden="true" />
               <span
                 >@if (row.workplaceTag; as tag) {<span
@@ -87,10 +92,11 @@
         </button>
         }
       </ui-list-group>
-      } } } }
 
-      <!-- THE CLOSER: for whoever did not find their role — the accent as a
-           SHAPE (a washed band), its words ink. -->
+      <!-- THE CLOSER: for whoever did not find their role among those
+           listed — the accent as a SHAPE (a washed band), its words ink.
+           Only under a list: with no roles the empty state carries the
+           page's one Instagram action (≙ ContentUnavailableView). -->
       <aside class="cr-careers__closer" data-testid="careers-closer">
         <h2 uiText uiFont="title3" class="cr-careers__closer-title">
           {{ t('programs.careers.closer.title') }}
@@ -109,6 +115,7 @@
           <ui-icon uiTrailing uiName="link.external" />
         </a>
       </aside>
+      } } } }
     </main>
 
     <cr-contact-sheet

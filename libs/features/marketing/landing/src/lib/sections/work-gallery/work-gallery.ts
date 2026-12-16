@@ -15,7 +15,6 @@ import {
 import { TranslocoDirective } from '@jsverse/transloco';
 import { UiButton, UiProgressView } from '@creativo/ui/button';
 import { UiAsyncImage } from '@creativo/ui/controls';
-import { UiLabel } from '@creativo/ui/icons';
 import { UiSheet } from '@creativo/ui/layout';
 import {
   UiInteractiveDirective,
@@ -45,7 +44,8 @@ const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
  * whichever card's center is nearest the viewport midpoint.
  *
  * Cards are native buttons on the shared `data-interactive` grammar; the
- * hover image zoom is the section's one signature embellishment. The
+ * hover image zoom (ui-async-image's `--ui-async-image-zoom`) is the
+ * section's one signature embellishment. The
  * lightbox is a `ui-sheet` — Escape, backdrop press, focus capture/trap/
  * restore, body scroll lock and overlay layering all come from
  * `UiSheetBehavior`. Reduced-motion visitors get the static strip.
@@ -59,7 +59,6 @@ const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
     TranslocoDirective,
     UiAsyncImage,
     UiButton,
-    UiLabel,
     UiProgressView,
     UiSheet,
     UiInteractiveDirective,

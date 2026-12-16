@@ -1,4 +1,6 @@
 import { TestBed } from '@angular/core/testing';
+import type { MediaResolvePorts } from '@core/ports';
+import { MEDIA_RESOLVE_PORTS } from '@creativo/infrastructure/port-tokens';
 import { CATALOG_ART, NO_CATALOG_ART } from '@creativo/features/shared/catalog';
 import {
   provideTestCatalog,
@@ -33,6 +35,10 @@ describe('TeamShowcaseComponent', () => {
     expect(cards[0]?.querySelector('img')?.getAttribute('src')).toBe(
       'https://example.test/barbers/ivan.jpg',
     );
+    // A barber with a photo draws it; the person placeholder is only for a
+    // disc with no picture.
+    expect(host.querySelector('.team-card__media--empty')).toBeNull();
+    expect(host.querySelector('.team-card__placeholder')).toBeNull();
     // No rating, anywhere: the catalogue has no reviews.
     expect(host.querySelector('ui-rating')).toBeNull();
     // Native buttons now — Enter/Space and focus semantics come free.
@@ -40,7 +46,8 @@ describe('TeamShowcaseComponent', () => {
       host.querySelectorAll('button.team-card[aria-haspopup="dialog"]').length,
     ).toBe(3);
     // The explore affordance is DS button chrome (decorative span form):
-    // stroked capsule label + icon-only chip per card.
+    // stroked capsule label + icon-only chip per card. It takes no pointer
+    // of its own (stylesheet), so the card's one state layer lights it.
     expect(
       host.querySelectorAll(
         '.team-card__action span.ui-button[data-button-style="strokedBorder"]',
@@ -84,7 +91,12 @@ describe('TeamShowcaseComponent', () => {
     // upsell-only add-ons stay out of it.
     const prices = host.querySelector('.barber-sheet__prices');
     expect(prices).not.toBeNull();
-    expect(prices?.querySelector('h3')?.textContent).toContain('Ценоразпис');
+    // ≙ Section header: the module heading over its run.
+    const heading = prices?.querySelector('ui-section-header');
+    expect(heading?.getAttribute('data-header-prominence')).toBe('increased');
+    expect(heading?.querySelector('h3[uititle]')?.textContent).toContain(
+      'Ценоразпис',
+    );
     const rows = prices?.querySelectorAll('cr-service-row');
     expect(rows?.length).toBe(6);
     expect(rows?.[0]?.textContent).toContain('Класическо подстригване');
@@ -93,6 +105,75 @@ describe('TeamShowcaseComponent', () => {
     expect(
       prices?.querySelectorAll('button.ui-list-row[data-interactive]').length,
     ).toBe(6);
+  });
+
+  it('draws the person placeholder only for a barber with no portrait stored', async () => {
+    await TestBed.configureTestingModule({
+      imports: [TeamShowcaseComponent],
+      providers: [
+        ...provideTestI18n(),
+        // Niko has no portrait stored; Ivan and Stefan do.
+        ...provideTestCatalog({ portraitless: ['niko'] }),
+      ],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(TeamShowcaseComponent);
+    for (let pass = 0; pass < 2; pass++) {
+      fixture.detectChanges();
+      await fixture.whenStable();
+    }
+    const cards = (fixture.nativeElement as HTMLElement).querySelectorAll(
+      '.team-card',
+    );
+    expect(cards[1]?.querySelector('h3')?.textContent?.trim()).toBe(
+      'Нико Димов',
+    );
+
+    const niko = cards[1]?.querySelector('.team-card__media');
+    expect(niko?.classList).toContain('team-card__media--empty');
+    expect(
+      niko?.querySelector(
+        'ui-icon.team-card__placeholder[data-name="contact.person"]',
+      ),
+    ).not.toBeNull();
+    expect(niko?.querySelector('img')).toBeNull();
+
+    // The barbers with a portrait draw it, on no placeholder.
+    for (const card of [cards[0], cards[2]]) {
+      const media = card?.querySelector('.team-card__media');
+      expect(media?.classList).not.toContain('team-card__media--empty');
+      expect(media?.querySelector('.team-card__placeholder')).toBeNull();
+      expect(media?.querySelector('img')).not.toBeNull();
+    }
+  });
+
+  it('keeps a stored portrait’s disc on its media canvas while the photo resolves', async () => {
+    await TestBed.configureTestingModule({
+      imports: [TeamShowcaseComponent],
+      providers: [
+        ...provideTestI18n(),
+        ...provideTestCatalog(),
+        // Storage has not answered yet: no avatar URL is known.
+        {
+          provide: MEDIA_RESOLVE_PORTS,
+          useValue: {
+            resolveMedia: () => new Promise(() => undefined),
+          } satisfies MediaResolvePorts,
+        },
+      ],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(TeamShowcaseComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const host: HTMLElement = fixture.nativeElement;
+
+    // Every barber has a portrait on its way: no photo yet, and no disc
+    // claims there is none.
+    expect(host.querySelectorAll('.team-card').length).toBe(3);
+    expect(host.querySelector('.team-card__media img')).toBeNull();
+    expect(host.querySelector('.team-card__media--empty')).toBeNull();
+    expect(host.querySelector('.team-card__placeholder')).toBeNull();
   });
 
   it('draws no specialty and no gallery for a barber without art direction', async () => {

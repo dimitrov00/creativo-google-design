@@ -55,12 +55,10 @@
 
         @if (visibleCourses().length === 0) {
         <ui-card data-testid="courses-empty">
-          <ui-stack uiSpacing="tight">
-            <p uiText uiFont="headline">
-              {{ t('programs.courses.empty.title') }}
-            </p>
+          <ui-empty-state [uiTitle]="t('programs.courses.empty.title')">
             <p>{{ t('programs.courses.empty.body') }}</p>
             <a
+              uiActions
               [href]="instagramUrl"
               target="_blank"
               rel="noopener"
@@ -70,16 +68,19 @@
               {{ t('programs.courses.empty.cta') }}
               <ui-icon uiName="link.external" />
             </a>
-          </ui-stack>
+          </ui-empty-state>
         </ui-card>
         } @else {
         <ui-list-group data-testid="courses-list">
           @for (course of visibleCourses(); track course.id) {
           <!-- A COURSE IS A DOOR, as a role is: the row says what it is; a
                tap opens the course — its words in full and the ways to
-               answer it. -->
+               answer it. Its two lines wrap (≙ a List row's VStack), a stacked
+               label with its own padding, as the careers rows are. -->
           <button
             uiListRow
+            uiAlignment="leading"
+            uiLabelWraps
             type="button"
             [uiInteractive]="true"
             aria-haspopup="dialog"

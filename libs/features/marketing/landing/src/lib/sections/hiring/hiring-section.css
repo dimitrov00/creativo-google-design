@@ -73,7 +73,8 @@
 
 /* Type metrics and on-media ink come from ui-section-header — only the
    word flex layout (v2 WordReveal: word spacing is layout, not collapsed
-   whitespace) and the art-directed measures stay local. */
+   whitespace) and the title's art-directed measure stay local (the lede's
+   is its uiFrame in the template). */
 .cr-hiring__title {
   display: flex;
   flex-wrap: wrap;
@@ -82,10 +83,6 @@
      face) — not a layout gap, so no --sys-space rung applies. */
   column-gap: 0.28em;
   max-inline-size: 21.25rem;
-}
-
-.cr-hiring__content [uilede] {
-  max-inline-size: 18.75rem;
 }
 
 .cr-hiring__word {

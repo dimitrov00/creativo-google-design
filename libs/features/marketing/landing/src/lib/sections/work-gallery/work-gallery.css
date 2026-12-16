@@ -1,7 +1,7 @@
 /* v2 work-gallery.tsx — sticky stage + translated strip. Chrome (buttons,
-   modal contract, state layers, SR utilities) lives in the design system;
-   only the scroll-stage geometry and the section's signature image zoom
-   stay local. */
+   modal contract, state layers, SR utilities, the image's zoom motion)
+   lives in the design system; only the scroll-stage geometry and the
+   section's signature zoom AMOUNT stay local. */
 
 :host {
   display: block;
@@ -58,24 +58,20 @@
   box-shadow: var(--sys-elevation-overlay);
 }
 
-/* Signature embellishment: slow image zoom on hover. The transition list
-   restates the DS opacity fade so it keeps working alongside the local
-   transform zoom. */
-.cr-gallery__figure .ui-async-image__image {
-  transition:
-    transform var(--sys-motion-duration-slowest) var(--sys-motion-ease-standard),
-    opacity var(--sys-motion-duration-regular) var(--sys-motion-ease-standard);
-}
+/* Signature embellishment: the picture zooms slowly inside its frame on
+   hover (≙ .scaleEffect on the image inside its .clipShape). The amount is
+   the image's documented knob, set on the image itself; ui-async-image
+   eases it on the slowest rung and drops the motion under reduced motion. */
 @media (hover: hover) {
-  .cr-gallery__card--motion:hover .ui-async-image__image {
-    transform: scale(1.06);
+  .cr-gallery__card--motion:hover .cr-gallery__figure {
+    --ui-async-image-zoom: 1.06;
   }
 }
-/* Touch parity — the zoom is a PRESS reveal on tap (fires while the
-   finger is down, clears on release with the transition above), not a
-   lingering :hover a touchscreen can't hold. */
-.cr-gallery__card--motion:active .ui-async-image__image {
-  transform: scale(1.06);
+/* Touch parity (every hover effect has its :active twin) — the zoom is a
+   PRESS reveal on tap (fires while the finger is down, eases back on
+   release), not a lingering :hover a touchscreen can't hold. */
+.cr-gallery__card--motion:active .cr-gallery__figure {
+  --ui-async-image-zoom: 1.06;
 }
 
 /* Gradient grounding the caption + progress bar. This zone carries
@@ -143,16 +139,11 @@
 
 /* ── Lightbox — ui-sheet owns scrim/entrance/layering/modal behavior ── */
 
-/* Chromeless set-piece surface: the photo IS the floating card
-   (elevation-floating + on-media ring), so the sheet surface sheds its
-   dialog chrome and shrink-wraps the image. */
-.cr-gallery__lightbox .ui-sheet__surface {
+/* The photo IS the floating card (elevation-floating + on-media ring): the
+   sheet is fitted and clear, so this frame is all there is. It shapes the
+   ring (which inherits its corners) and places the close button. */
+.cr-gallery__lightbox-frame {
   position: relative;
-  inline-size: fit-content;
-  max-inline-size: none;
-  padding: 0;
-  background: transparent;
-  box-shadow: none;
   border-radius: var(--control-radius-hero);
   corner-shape: var(--sys-corner-shape);
 }
@@ -181,8 +172,5 @@
 @media (prefers-reduced-motion: reduce) {
   .cr-gallery__caption {
     animation: none;
-  }
-  .cr-gallery__figure .ui-async-image__image {
-    transition: none;
   }
 }
