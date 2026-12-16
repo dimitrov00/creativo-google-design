@@ -1,6 +1,5 @@
 /**
- * Where a stylesheet may reach — two stylelint rules, and the analysis the
- * ratchet check (`./stylesheet-ratchet.mjs`) shares with them
+ * Where a stylesheet may reach — two stylelint rules
  * (docs/designs/contextual-styling.md § 6.2; docs/styling-conventions.md
  * «Theming by context»).
  *
@@ -28,13 +27,9 @@
  *   a custom property the element documents, set on the feature's own
  *   element.
  *
- * What either rule finds today is listed in `stylesheet-ratchet.json`, the
- * list that only shrinks (as `tools/ui-index/legacy-pages.json` does for
- * hand-written pages): a listed selector is waived, a new one is an error,
- * and a listed one the sheet no longer has is an error too, so the list stays
- * exact. `stylesheet-ratchet.mjs --check` adds what one sheet cannot see: a
- * listed sheet that is gone, and an entry the base branch's list did not
- * have (the list grew).
+ * Either rule waives nothing: every selector it finds is an error. (The
+ * waiver list the two rules started with, `stylesheet-ratchet.json`, shrank
+ * to empty and is retired with its check, 2026-12-16.)
  *
  * Each rule decides its scope from the sheet's path, not a config glob, so
  * one plugin entry in `.stylelintrc.json` covers both and the showcase (which
@@ -47,7 +42,6 @@ import { fileURLToPath } from 'node:url';
 import stylelint from 'stylelint';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-export const RATCHET = 'tools/lint-rules/stylesheet-ratchet.json';
 
 /** The context sheet: it names elements on purpose, and its own spec holds
  *  it (`libs/ui/tokens/src/lib/theme-contexts.spec.ts`). */
@@ -75,7 +69,8 @@ export function scopeOf(path) {
   return null;
 }
 
-/** Whitespace as one space, none inside parentheses: the ratchet's key. */
+/** Whitespace as one space, none inside parentheses: one selector, one
+ *  spelling, so each is reported once. */
 export const normalize = (selector) =>
   selector
     .replace(/\s+/g, ' ')
@@ -371,31 +366,6 @@ export function reachesOf(root, path, scope, ownerRoot = ROOT) {
   return [...found.values()];
 }
 
-/** The same, for a sheet on disk (the ratchet check). */
-export function reachesOfFile(path, root = ROOT) {
-  const scope = scopeOf(path);
-  if (scope === null) return [];
-  const css = postcss.parse(readFileSync(join(root, path), 'utf8'));
-  return reachesOf(css, path, scope, root);
-}
-
-// ── The list that only shrinks ───────────────────────────────────────
-
-const EMPTY = { designSystem: {}, features: {} };
-
-/** The ratchet as data: `{ designSystem, features }`, each sheet → its
- *  waived selectors. */
-export function readRatchet(root = ROOT) {
-  let text;
-  try {
-    text = readFileSync(join(root, RATCHET), 'utf8');
-  } catch {
-    return EMPTY;
-  }
-  const { designSystem = {}, features = {} } = JSON.parse(text);
-  return { designSystem, features };
-}
-
 // ── The rules ────────────────────────────────────────────────────────
 
 const SECTION = 'docs/styling-conventions.md «Theming by context»';
@@ -404,43 +374,24 @@ function scopeRule(scope, name, says) {
   const ruleName = `creativo/${name}`;
   const messages = stylelint.utils.ruleMessages(ruleName, {
     reaches: (selector, reached) => says(selector, reached),
-    stale: (selector) =>
-      `${RATCHET} still waives "${selector}", which this sheet no longer has: delete the entry (the list only shrinks).`,
   });
-  /**
-   * Primary option `true`. Secondary `{ ratchet }`: the list to read instead
-   * of the file (the specs').
-   */
-  const rule = (enabled, options) => (root, result) => {
+  /** Primary option `true`; no waiver: every reach is reported. */
+  const rule = (enabled) => (root, result) => {
     if (!enabled) return;
     const file = root.source?.input?.file;
     if (file === undefined) return;
     const path = sheetPath(file);
     if (scopeOf(path) !== scope) return;
-    const ratchet = options?.ratchet ?? readRatchet()[scope];
-    const waived = new Set(ratchet[path] ?? []);
-    const seen = new Set();
     for (const { selector, reached, rule: node } of reachesOf(
       root,
       path,
       scope,
     )) {
-      seen.add(selector);
-      if (waived.has(selector)) continue;
       stylelint.utils.report({
         ruleName,
         result,
         node,
         message: messages.reaches(selector, reached.join(', ')),
-      });
-    }
-    for (const selector of waived) {
-      if (seen.has(selector)) continue;
-      stylelint.utils.report({
-        ruleName,
-        result,
-        node: root,
-        message: messages.stale(selector),
       });
     }
   };

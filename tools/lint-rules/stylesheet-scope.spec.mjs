@@ -1,25 +1,26 @@
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import stylelint from 'stylelint';
 import { ROOT, designSystemReach, featureReach } from './stylesheet-scope.mjs';
 
 /**
  * `creativo/ds-sheet-scope` and `creativo/feature-sheet-scope`: what each
- * reports, what each lets through, and the ratchet each reads. The sheets
- * are linted as code at a path inside the workspace, since the path decides
- * which rule judges a sheet; `{ ratchet }` stands in for the list on disk.
+ * reports and what each lets through. The sheets are linted as code at a
+ * path inside the workspace, since the path decides which rule judges a
+ * sheet.
  */
 
 const PLUGIN = join(ROOT, 'tools/lint-rules/stylesheet-scope.mjs');
 
-async function reports(path, code, ratchet = {}) {
+async function reports(path, code) {
   const { results } = await stylelint.lint({
     code,
     codeFilename: join(ROOT, path),
     config: {
       plugins: [PLUGIN],
       rules: {
-        'creativo/ds-sheet-scope': [true, { ratchet }],
-        'creativo/feature-sheet-scope': [true, { ratchet }],
+        'creativo/ds-sheet-scope': true,
+        'creativo/feature-sheet-scope': true,
       },
     },
   });
@@ -213,20 +214,26 @@ describe('creativo/feature-sheet-scope', () => {
   });
 });
 
-describe('the ratchet', () => {
-  it('waives a listed selector', async () => {
-    const ratchet = { [FEATURE]: ['.bag .ui-button'] };
+describe('no waiver', () => {
+  it('reports every reach, in either scope, whatever the sheet', async () => {
     expect(
-      await reports(FEATURE, `.bag .ui-button { color: red; }`, ratchet),
-    ).toEqual([]);
+      (await reports(FEATURE, `.bag .ui-button { color: red; }`)).map(
+        ({ rule }) => rule,
+      ),
+    ).toEqual(['creativo/feature-sheet-scope']);
+    expect(
+      (
+        await reports(
+          LIST_ROW,
+          `@layer sys-components { .ui-list-row .ui-icon { color: red; } }`,
+        )
+      ).map(({ rule }) => rule),
+    ).toEqual(['creativo/ds-sheet-scope']);
   });
 
-  it('reports a listed selector the sheet no longer has', async () => {
-    const ratchet = { [FEATURE]: ['.bag .ui-button'] };
-    const found = await reports(FEATURE, `.bag { color: red; }`, ratchet);
-    expect(found).toHaveLength(1);
-    expect(found[0].text).toContain(
-      'still waives ".bag .ui-button", which this sheet no longer has',
-    );
+  it('reads no list from disk: the retired one is gone', () => {
+    expect(
+      existsSync(join(ROOT, 'tools/lint-rules/stylesheet-ratchet.json')),
+    ).toBe(false);
   });
 });

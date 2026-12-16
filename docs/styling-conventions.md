@@ -842,12 +842,10 @@ regardless of specificity:
   tokens, and every stylesheet keeps the icon-font ban.
 - The same run holds «Theming by context»: `creativo/ds-sheet-scope` on
   `libs/ui/**` and `creativo/feature-sheet-scope` on `libs/features/**` and
-  `apps/web/**` (`tools/lint-rules/stylesheet-scope.mjs`). The rules still
-  in the product are listed in `tools/lint-rules/stylesheet-ratchet.json`,
-  the list that only shrinks: a listed rule its sheet no longer has fails
-  the lint, and CI's `node tools/lint-rules/stylesheet-ratchet.mjs --check`
-  fails a listed sheet that is gone and any entry the base branch's list
-  did not have. Never add an entry.
+  `apps/web/**` (`tools/lint-rules/stylesheet-scope.mjs`). Neither rule
+  waives anything: every selector that reaches out is an error. (The waiver
+  list the rules started with shrank to empty and was retired, 2026-12-16;
+  there is no list to add to.)
 - `creativo/contextual-defaults` (the root `eslint.config.mjs`, an error on
   `libs/features/**` and `apps/web/**` templates): no input restating what
   the place resolves, no element where the place does not draw one.

@@ -1381,6 +1381,11 @@ As built in Phase 8, where it departs from § 6.2:
   has; `stylesheet-ratchet.mjs --check`, in CI's build job, fails a listed
   sheet that is gone, a reach left off the list, and any entry the base
   branch's list did not have.
+- **The ratchet is retired (2026-12-16).** The six feature packets and the
+  design-system packets emptied it: 0 design-system and 0 feature
+  selectors. The list, `stylesheet-ratchet.mjs` and its spec, and the CI
+  step are gone, and the two rules read no list: every selector that
+  reaches out is a lint error, with nothing to waive it.
 - **The list shrank before it started**, by four rules that restated a look
   the design system resolves, with no pixel changed:
   - the booking bag's re-dock at regular width
