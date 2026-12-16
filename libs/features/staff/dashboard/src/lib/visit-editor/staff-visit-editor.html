@@ -17,7 +17,7 @@
     tabindex="-1"
     [attr.aria-labelledby]="'staff-visit-page-title'"
     data-testid="staff-visit-page"
-    [attr.data-page]="editorPageWords[page.editorPage]"
+    [attr.data-visit-page]="editorPageWords[page.editorPage]"
   >
     <!-- NO BACK BUTTON HERE (owner, 2026-09-09): the way back lives in the
          sheet's header bar, opposite the ✕, drawn by the shell that owns the
@@ -2582,6 +2582,25 @@
     uiAnchor="scroll"
     class="staff-visit__dock"
   >
+    <!-- THE ✓ on a page — the draft already holds the edits; back to the
+         ladder. One template, every page that has nothing else to say.
+         DECLARED IN THE BAR (R14): a template's buttons stand where it is
+         declared, so it takes the bar's size and look as every button here
+         does. It is the page's Done (≙ `.confirmationAction`), the bar's
+         one prominent ✓ — the block sheet's own. -->
+    <ng-template #pageDone>
+      <button
+        type="button"
+        uiButton
+        uiRole="confirm"
+        data-testid="staff-visit-page-done"
+        (click)="confirmPage()"
+      >
+        <ui-label uiLabelStyle="iconOnly"
+          >{{ t('staff.visit.confirm') }}</ui-label
+        >
+      </button>
+    </ng-template>
     @let dockPage = currentPage()?.editorPage ?? null;
     <!-- THE BILL READS AT THE ROOT, AND ON THE DISCOUNT PAGE where the
          price moves (owner, 2026-09-17: "the bottom toolbar for applying
@@ -2964,22 +2983,6 @@
         }
       </span>
     </ui-stack>
-  </ng-template>
-
-  <!-- THE ✓ on a page — the draft already holds the edits; back to the
-       ladder. One template, every page that has nothing else to say. -->
-  <ng-template #pageDone>
-    <button
-      type="button"
-      uiButton
-      uiControlSize="large"
-      data-testid="staff-visit-page-done"
-      (click)="confirmPage()"
-    >
-      <ui-label uiIcon="checklist.done" uiLabelStyle="iconOnly"
-        >{{ t('staff.visit.confirm') }}</ui-label
-      >
-    </button>
   </ng-template>
 
   <!-- ── THE BILL, ONCE — read by the dock at the root and on the discount page ──

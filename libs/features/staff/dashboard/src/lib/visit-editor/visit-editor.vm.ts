@@ -189,7 +189,7 @@ export const EditorPage = {
 export type EditorPage = (typeof EditorPage)[keyof typeof EditorPage];
 
 /**
- * Each page as the DOM spells it — the section's `data-page` (the CSS and
+ * Each page as the DOM spells it — the section's `data-visit-page` (the CSS and
  * the specs select on it).
  */
 export const editorPageWords = {

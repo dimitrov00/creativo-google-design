@@ -1368,7 +1368,7 @@ describe('StaffVisitEditor', () => {
   describe('adding a service', () => {
     const page = (host: HTMLElement) => find(host, 'staff-visit-page');
     const onPage = (host: HTMLElement) =>
-      page(host)?.getAttribute('data-page') === 'service';
+      page(host)?.getAttribute('data-visit-page') === 'service';
     /** The catalogue's PICKS — the cover cards, not the dock's own buttons. */
     const PICKS = 'cr-service-card[data-testid^="staff-visit-service-"]';
     const rows = (host: HTMLElement) => host.querySelectorAll(PICKS).length;
@@ -1383,7 +1383,7 @@ describe('StaffVisitEditor', () => {
       click(host, 'staff-visit-add-service');
       const editor = fixture.componentInstance;
       const head = () =>
-        host.querySelector('[data-page="service"] ui-sheet-headline');
+        host.querySelector('[data-visit-page="service"] ui-sheet-headline');
       const field = find(host, 'staff-visit-service-query') as HTMLInputElement;
       expect(editor.searchEngaged()).toBe(false);
       expect(head()?.hasAttribute('data-folded')).toBe(false);
@@ -1482,7 +1482,16 @@ describe('StaffVisitEditor', () => {
       expect(items[0]?.textContent).not.toContain(CATALOGUE[0]?.label);
       expect(items[0]?.textContent).not.toContain('мин');
       expect(find(host, 'staff-visit-service-apply')).toBeNull();
-      expect(find(host, 'staff-visit-page-done')).not.toBeNull();
+      const done = find(host, 'staff-visit-page-done');
+      expect(done).not.toBeNull();
+      // The ✓ stands in the bar (R14: its template is declared there), so
+      // it takes the bar's size and look, the page's Done drawn prominent —
+      // nothing written on it but its role.
+      expect(done?.dataset['uiContext']).toBe('floatingBar');
+      expect(done?.dataset['role']).toBe('confirm');
+      expect(done?.dataset['controlSize']).toBe('large');
+      expect(done?.dataset['buttonStyle']).toBe('borderedProminent');
+      expect(done?.hasAttribute('data-icon-only')).toBe(true);
       // The ✓ pops the page.
       click(host, 'staff-visit-page-done');
       expect(page(host)).toBeNull();
@@ -3435,9 +3444,9 @@ describe('StaffVisitEditor', () => {
 
       // The catalogue opens FOR Иван, and its picks seat for him.
       click(host, 'staff-visit-choose-service');
-      expect(find(host, 'staff-visit-page')?.getAttribute('data-page')).toBe(
-        'service',
-      );
+      expect(
+        find(host, 'staff-visit-page')?.getAttribute('data-visit-page'),
+      ).toBe('service');
       expect(servedFor(host)).toBe('Иван');
       click(host, 'staff-visit-service-fade');
       click(host, 'staff-visit-service-apply');
@@ -3667,7 +3676,9 @@ describe('StaffVisitEditor', () => {
       expect(find(host, 'staff-visit-new-client-phone')).toBeNull();
       expect(host.textContent).not.toContain('Няма съвпадение');
       click(host, 'staff-visit-new-client');
-      expect(find(host, 'staff-visit-page')?.dataset['page']).toBe('clientNew');
+      expect(find(host, 'staff-visit-page')?.dataset['visitPage']).toBe(
+        'clientNew',
+      );
       expect(
         (find(host, 'staff-visit-new-name') as HTMLInputElement).value,
       ).toBe('Мария');
@@ -3768,7 +3779,9 @@ describe('StaffVisitEditor', () => {
         find(host, 'staff-visit-client-query-glyph')?.getAttribute('data-kind'),
       ).toBe('phone');
       click(host, 'staff-visit-new-client');
-      expect(find(host, 'staff-visit-page')?.dataset['page']).toBe('clientNew');
+      expect(find(host, 'staff-visit-page')?.dataset['visitPage']).toBe(
+        'clientNew',
+      );
       expect(
         (find(host, 'staff-visit-new-name') as HTMLInputElement).value,
       ).toBe('');
@@ -4197,7 +4210,9 @@ describe('StaffVisitEditor', () => {
       expect(queryOf()).toBe('');
       type('Никой Никоев');
       enter();
-      expect(find(host, 'staff-visit-page')?.dataset['page']).toBe('clientNew');
+      expect(find(host, 'staff-visit-page')?.dataset['visitPage']).toBe(
+        'clientNew',
+      );
       expect(
         (find(host, 'staff-visit-new-name') as HTMLInputElement).value,
       ).toBe('Никой Никоев');
@@ -4691,9 +4706,9 @@ describe('StaffVisitEditor', () => {
         removed.push(id),
       );
       click(host, 'staff-visit-photo-p-1');
-      expect(find(host, 'staff-visit-page')?.getAttribute('data-page')).toBe(
-        'photo',
-      );
+      expect(
+        find(host, 'staff-visit-page')?.getAttribute('data-visit-page'),
+      ).toBe('photo');
       // No title: the header names the day, as Photos does (R59, 12:05 in
       // the shop's clock on 26.08), and the page's own heading is for
       // assistive tech alone.
@@ -4943,9 +4958,9 @@ describe('StaffVisitEditor', () => {
       fixture.detectChanges();
       click(host, 'staff-visit-add-photo');
       pickDoor(host, 'staff-visit-photo-take');
-      expect(find(host, 'staff-visit-page')?.getAttribute('data-page')).toBe(
-        'camera',
-      );
+      expect(
+        find(host, 'staff-visit-page')?.getAttribute('data-visit-page'),
+      ).toBe('camera');
       expect(fixture.componentInstance.pageTitle()).toBe('Снимай');
       const camera = find(host, 'staff-visit-camera');
       expect(camera?.tagName).toBe('UI-CAMERA-CAPTURE');
@@ -4980,9 +4995,9 @@ describe('StaffVisitEditor', () => {
       );
       click(host, 'staff-visit-add-photo');
       pickDoor(host, 'staff-visit-photo-system');
-      expect(find(host, 'staff-visit-page')?.getAttribute('data-page')).toBe(
-        'library',
-      );
+      expect(
+        find(host, 'staff-visit-page')?.getAttribute('data-visit-page'),
+      ).toBe('library');
       expect(fixture.componentInstance.pageTitle()).toBe('От галерията');
       // The shared showcase gallery — the barber's and the service's own
       // sheets' — just pictures, no names (owner: "exactly the same"), the
@@ -5150,7 +5165,7 @@ describe('StaffVisitEditor', () => {
       click(host, 'staff-visit-discount-row');
     const page = (host: HTMLElement) => find(host, 'staff-visit-page');
     const onPage = (host: HTMLElement) =>
-      page(host)?.getAttribute('data-page') === 'discount';
+      page(host)?.getAttribute('data-visit-page') === 'discount';
     /** The row's one-line reading of the bill. */
     const rowValue = (host: HTMLElement) =>
       text(host, 'staff-visit-discount-row-value');
@@ -6059,9 +6074,9 @@ describe('StaffVisitEditor', () => {
       // the camera, and «Въведи на ръка» in the dock: nothing to confirm,
       // nothing to apply.
       click(host, 'staff-visit-discount-scan');
-      expect(find(host, 'staff-visit-page')?.getAttribute('data-page')).toBe(
-        'scan',
-      );
+      expect(
+        find(host, 'staff-visit-page')?.getAttribute('data-visit-page'),
+      ).toBe('scan');
       expect(fixture.componentInstance.pageTitle()).toBe('Сканирай код');
       expect(fixture.componentInstance.depth()).toBe(1);
       expect(find(host, 'staff-visit-scanner')).not.toBeNull();
@@ -6685,7 +6700,9 @@ describe('StaffVisitEditor', () => {
       query.dispatchEvent(new Event('input'));
       fixture.detectChanges();
       click(host, 'staff-visit-new-client-dock');
-      expect(find(host, 'staff-visit-page')?.dataset['page']).toBe('clientNew');
+      expect(find(host, 'staff-visit-page')?.dataset['visitPage']).toBe(
+        'clientNew',
+      );
       expect(
         (find(host, 'staff-visit-new-name') as HTMLInputElement).value,
       ).toBe('');
@@ -6705,7 +6722,9 @@ describe('StaffVisitEditor', () => {
       click(host, 'staff-visit-new-client-save');
       // A person just created has no service: the catalogue opens for
       // them at once (the auto-push flow, 2026-09-24).
-      expect(find(host, 'staff-visit-page')?.dataset['page']).toBe('service');
+      expect(find(host, 'staff-visit-page')?.dataset['visitPage']).toBe(
+        'service',
+      );
       expect(servedFor(host)).toBe('Петър Нов');
       back();
       const row = host.querySelector<HTMLElement>(
@@ -6780,7 +6799,9 @@ describe('StaffVisitEditor', () => {
         fixture.detectChanges();
         click(host, 'staff-visit-new-client-save');
         // The catalogue opens for the newcomer; leave it for the next one.
-        expect(find(host, 'staff-visit-page')?.dataset['page']).toBe('service');
+        expect(find(host, 'staff-visit-page')?.dataset['visitPage']).toBe(
+          'service',
+        );
         back();
       };
       click(host, 'staff-visit-add-client');
@@ -6812,7 +6833,7 @@ describe('StaffVisitEditor', () => {
       click(host, 'staff-visit-add-client');
       click(host, 'staff-visit-new-client-dock');
       back();
-      expect(find(host, 'staff-visit-page')?.dataset['page']).toBe(
+      expect(find(host, 'staff-visit-page')?.dataset['visitPage']).toBe(
         'clientSearch',
       );
       back();
@@ -6983,9 +7004,9 @@ describe('StaffVisitEditor', () => {
         click(host, 'staff-visit-add-service');
         // A glyph chip brings another person onto the visit.
         click(host, 'staff-visit-service-add-client');
-        expect(find(host, 'staff-visit-page')?.getAttribute('data-page')).toBe(
-          'clientSearch',
-        );
+        expect(
+          find(host, 'staff-visit-page')?.getAttribute('data-visit-page'),
+        ).toBe('clientSearch');
         back();
         expect(
           host.querySelectorAll('[data-testid="staff-visit-service-person"]')
@@ -7033,9 +7054,9 @@ describe('StaffVisitEditor', () => {
         click(host, 'staff-visit-client-user-petar');
         click(host, 'staff-visit-page-done');
 
-        expect(find(host, 'staff-visit-page')?.getAttribute('data-page')).toBe(
-          'service',
-        );
+        expect(
+          find(host, 'staff-visit-page')?.getAttribute('data-visit-page'),
+        ).toBe('service');
         expect(servedFor(host)).toBe('Мартин Илиев');
         click(host, 'staff-visit-service-fade');
         click(host, 'staff-visit-service-apply');
@@ -7354,9 +7375,9 @@ describe('StaffVisitEditor', () => {
         expect(find(host, 'staff-visit-save')).toBeNull();
         expect(find(host, 'staff-visit-choose-service')).not.toBeNull();
         click(host, 'staff-visit-choose-service');
-        expect(find(host, 'staff-visit-page')?.getAttribute('data-page')).toBe(
-          'service',
-        );
+        expect(
+          find(host, 'staff-visit-page')?.getAttribute('data-visit-page'),
+        ).toBe('service');
       });
 
       it("names whose share a party chair's cancel calls off", () => {
@@ -8262,7 +8283,8 @@ describe('StaffVisitEditor — the client card (client.profile on)', () => {
   const host = () => fixture.nativeElement as HTMLElement;
   const find = (testId: string) =>
     host().querySelector<HTMLElement>(`[data-testid="${testId}"]`);
-  const pageKind = () => find('staff-visit-page')?.getAttribute('data-page');
+  const pageKind = () =>
+    find('staff-visit-page')?.getAttribute('data-visit-page');
   const child = <T>(type: Type<T>): T => {
     const found = fixture.debugElement.query(By.directive(type));
     expect(found).not.toBeNull();
