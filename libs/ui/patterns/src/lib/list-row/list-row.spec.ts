@@ -9,6 +9,24 @@ import { UiForm } from '../form/form';
 import { UiListGroup } from '../list-group/list-group';
 import { UiListRow, type UiListRowRole } from './list-row';
 
+/*
+ * THE ROW'S SHEETS. Angular holds each component sheet to the 10 kB
+ * `anyComponentStyle` budget by itself, so the row keeps its box, sizes,
+ * variants, selection, segments, role and states in list-row.css and what
+ * its slots hold in list-row.slots.css — appended in that `styleUrls`
+ * order, which is the cascade's. A spec reading «after» reads them joined
+ * in that order.
+ */
+const LIST_ROW_SHEETS = ['list-row.css', 'list-row.slots.css'] as const;
+
+/** The row's styles as Angular appends them: every sheet, in order. */
+function listRowStyles(): string {
+  return LIST_ROW_SHEETS.map((name) =>
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- the row's own sheets, named above.
+    readFileSync(resolve(__dirname, name), 'utf8'),
+  ).join('\n');
+}
+
 @Component({
   imports: [UiListRow],
   template: `
@@ -193,7 +211,7 @@ describe('UiListRow · uiRole', () => {
   });
 
   it('reads in the destructive label ink, weightier when armed (the stylesheet)', () => {
-    const css = readFileSync(resolve(__dirname, 'list-row.css'), 'utf8')
+    const css = listRowStyles()
       .replace(/\/\*[\s\S]*?\*\//g, '')
       .replace(/\s+/g, ' ');
     const body = (selector: string): string | undefined =>
@@ -241,7 +259,7 @@ describe('UiListRow · figure, wrapping label, leading glyph', () => {
 
   // Folded: no comments, one space, none inside a bracket's edges — so a
   // selector reads the same however the formatter broke its lines.
-  const css = readFileSync(resolve(__dirname, 'list-row.css'), 'utf8')
+  const css = listRowStyles()
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/\s+/g, ' ')
     .replace(/\(\s+/g, '(')
@@ -661,7 +679,7 @@ describe('UiListRow · figure, wrapping label, leading glyph', () => {
  * disabled commands, and a prominent row keeps its on-primary ink.
  */
 describe('UiListRow · disabled', () => {
-  const css = readFileSync(resolve(__dirname, 'list-row.css'), 'utf8')
+  const css = listRowStyles()
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/\s+/g, ' ')
     .replace(/\(\s+/g, '(')
@@ -714,7 +732,7 @@ describe('UiListRow · disabled', () => {
  * a form's column are content, and keep their padding.
  */
 describe('UiListRow · the accessory and the floor', () => {
-  const css = readFileSync(resolve(__dirname, 'list-row.css'), 'utf8')
+  const css = listRowStyles()
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/\s+/g, ' ')
     .replace(/\(\s+/g, '(')
@@ -791,8 +809,36 @@ describe('UiListRow · the accessory and the floor', () => {
  * on a row whose segment continues past it (a fold beneath it), as it sets
  * the pair at rest — so the edge it shares stays square while pressed.
  */
+describe('UiListRow · its sheets', () => {
+  it('lists them in list-row.ts in the cascade’s order', () => {
+    const source = readFileSync(resolve(__dirname, 'list-row.ts'), 'utf8');
+    const urls = /styleUrls: \[([^\]]*)\]/.exec(source)?.[1] ?? '';
+    expect([...urls.matchAll(/'\.\/([^']+)'/g)].map((m) => m[1])).toEqual([
+      ...LIST_ROW_SHEETS,
+    ]);
+    expect(source).not.toMatch(/styleUrl:/);
+  });
+
+  it('keeps the row’s states ahead of nothing they tie with: no slot rule writes the row’s own ink or ring', () => {
+    const slots = readFileSync(resolve(__dirname, 'list-row.slots.css'), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ');
+    // A rule on the row itself (no descendant step) in the slots' sheet
+    // sets only its value-row layout: the disabled row's colour and the
+    // active row's outline, which list-row.css now writes before it, never
+    // meet one here.
+    const onRow = [...slots.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(
+      ([, selector]) => /^\s*\.ui-list-row\[[^\]]+\]\s*$/.test(selector ?? ''),
+    );
+    expect(onRow.length).toBeGreaterThan(0);
+    for (const [, , body] of onRow) {
+      expect(body).not.toMatch(/(^|;)\s*(color|outline|--ui-quiet-ink)\s*:/);
+    }
+  });
+});
+
 describe('UiListRow · the press morph', () => {
-  const css = readFileSync(resolve(__dirname, 'list-row.css'), 'utf8')
+  const css = listRowStyles()
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/\s+/g, ' ')
     .replace(/\(\s+/g, '(')

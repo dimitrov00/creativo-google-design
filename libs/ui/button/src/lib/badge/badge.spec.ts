@@ -436,9 +436,13 @@ describe('UiBadge · its words are its own foreground', () => {
       .replace(/\s\)/g, ')');
   }
   const badgeCss = folded(resolve(__dirname, 'badge.css'));
-  const rowCss = folded(
-    resolve(__dirname, '../../../../patterns/src/lib/list-row/list-row.css'),
-  );
+  // The row's sheets, in list-row.ts `styleUrls` order: the row, then what
+  // its slots hold (the quiet detail's rule is the second's).
+  const rowCss = ['list-row.css', 'list-row.slots.css']
+    .map((name) =>
+      folded(resolve(__dirname, '../../../../patterns/src/lib/list-row', name)),
+    )
+    .join(' ');
   /** Every innermost rule of a sheet: its selector and its body. */
   const rulesOf = (text: string) =>
     [...text.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((match) => ({

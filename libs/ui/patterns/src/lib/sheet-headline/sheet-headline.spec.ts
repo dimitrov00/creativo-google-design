@@ -680,8 +680,9 @@ describe('sheet-headline.css · the hero', () => {
     stylesheet(resolve(__dirname, '../sheet-header/sheet-header.css')),
     '@layer sys-components',
   );
+  // The ring is the second of the gauge's sheets (gauge.ts `styleUrls`).
   const gauge = block(
-    stylesheet(resolve(__dirname, '../gauge/gauge.css')),
+    stylesheet(resolve(__dirname, '../gauge/gauge.circular.css')),
     '@layer sys-components',
   );
   const rule = (selector: string): Map<string, string> =>

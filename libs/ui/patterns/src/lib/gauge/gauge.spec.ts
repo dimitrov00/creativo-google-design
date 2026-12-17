@@ -6,13 +6,25 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { UiMark } from '../mark-scale/mark-scale';
 import { UiGauge, type UiGaugeControlSize, type UiGaugeStyle } from './gauge';
 
-const css = readFileSync(resolve(__dirname, 'gauge.css'), 'utf8');
+/*
+ * THE GAUGE'S SHEETS. Angular holds each component sheet to the 10 kB
+ * `anyComponentStyle` budget by itself, so the gauge keeps the bar, the
+ * stamp card, the steps and their motion in gauge.css and the ring in
+ * gauge.circular.css — appended in that `styleUrls` order, which is the
+ * cascade's. The spec reads them joined in that order.
+ */
+const GAUGE_SHEETS = ['gauge.css', 'gauge.circular.css'] as const;
+
+const css = GAUGE_SHEETS.map((name) =>
+  // eslint-disable-next-line security/detect-non-literal-fs-filename -- the gauge's own sheets, named above.
+  readFileSync(resolve(__dirname, name), 'utf8'),
+).join('\n');
 
 /** One rule's body, comments dropped and whitespace folded, by its exact selector. */
 function ruleBody(selector: string): string {
   const flat = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ');
   const at = flat.indexOf(`${selector} {`);
-  if (at < 0) throw new Error(`gauge.css has no "${selector}" rule`);
+  if (at < 0) throw new Error(`the gauge sheets have no "${selector}" rule`);
   return flat.slice(at + selector.length + 2, flat.indexOf('}', at));
 }
 
@@ -23,7 +35,9 @@ function ownRuleBody(selector: string): string {
     ([, candidate]) => candidate?.trim() === selector,
   );
   if (found.length !== 1) {
-    throw new Error(`gauge.css has ${found.length} "${selector}" rules`);
+    throw new Error(
+      `the gauge sheets have ${found.length} "${selector}" rules`,
+    );
   }
   return found[0]?.[2] ?? '';
 }
@@ -863,6 +877,32 @@ describe('UiGauge', () => {
   });
 
   describe('the stylesheet', () => {
+    it('lists its sheets in gauge.ts in the cascade’s order, the ring’s rules alone in the second', () => {
+      const source = readFileSync(resolve(__dirname, 'gauge.ts'), 'utf8');
+      const urls = /styleUrls: \[([^\]]*)\]/.exec(source)?.[1] ?? '';
+      expect([...urls.matchAll(/'\.\/([^']+)'/g)].map((m) => m[1])).toEqual([
+        ...GAUGE_SHEETS,
+      ]);
+      expect(source).not.toMatch(/styleUrl:/);
+      const ring = readFileSync(
+        resolve(__dirname, 'gauge.circular.css'),
+        'utf8',
+      )
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .replace(/\s+/g, ' ');
+      const selectors = [...ring.matchAll(/([^{}]+)\{[^{}]*\}/g)].map((m) =>
+        (m[1] ?? '').trim(),
+      );
+      expect(selectors.length).toBeGreaterThan(0);
+      for (const selector of selectors) {
+        expect(selector).toMatch(
+          /circularCapacity|__ring|__current|\[data-extent='dashed'\]|\[data-empty\]|:not\(\[data-complete\]\)/,
+        );
+      }
+      // The motion it now follows writes only what no ring rule sets.
+      expect(ring).not.toMatch(/transition|animation/);
+    });
+
     it('tints with the accent every meter fills with, on the control fill', () => {
       const root = /\.ui-gauge\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
       expect(root).toContain('--ui-gauge-tint: var(--sys-color-accent);');
