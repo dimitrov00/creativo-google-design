@@ -90,7 +90,7 @@ split. A screen built on that state would print numbers that disagree with the s
   `CLOSED` (no work that day, e.g. a day off), `BLOCKED` (ranges taken out of the day, e.g. a
   2-hour meeting) or `HOURS` (the day's hours replaced, e.g. 12:00–18:00 instead of 10:00–19:00).
   Only the effect is stored, never the reason (decision D16(b),
-  [ecs-migration.md](../architecture/ecs-migration.md) §9).
+  [ecs-migration.md](../archive/architecture/ecs-migration.md) §9).
 - **Hole**: rostered time with nothing in it — no block, no break, no seat holding the chair (the
   schedule's screens call it a free gap). The schedule draws holes of at least 20 minutes (`GridLayoutSystem`,
   `SHORTEST_SELLABLE_MINUTES = 20`).
