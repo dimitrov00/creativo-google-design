@@ -75,7 +75,10 @@ const CARRIED = MoveErrorCode.CarriedSeatUnplaceable;
  */
 const COPY: Translation = {
   booking: {
-    review: { withBarber: 'with {{name}}' },
+    review: {
+      withBarber: 'with {{name}}',
+      showOnMap: 'Покажи {{location}} на картата',
+    },
     reach: { call: 'REACH:call', contact: 'REACH:contact' },
   },
   operation: { reference: 'REF:{{ref}}', referenceCopied: 'REF:copied' },
@@ -653,7 +656,8 @@ describe('BookingReviewStep — the day and the window, on the shop’s wall clo
 /*
  * The place card's map is a picture of the visit's shop (≙ `Map { Marker }`
  * with no selection): its one pin is no control — nothing on this step is
- * chosen on the map — drawn filled, with the camera on it.
+ * chosen on the map — drawn filled, with the camera on it. Its edge chip
+ * only brings the shop back into view, and is named for that.
  */
 describe('BookingReviewStep — the place card’s map', () => {
   beforeEach(() => TestBed.resetTestingModule());
@@ -666,6 +670,9 @@ describe('BookingReviewStep — the place card’s map', () => {
     expect(map.uiPins().map((pin) => [pin.id, pin.label])).toEqual([
       ['loc-center', 'Креативо · Център'],
     ]);
+    expect(map.uiPins()[0]?.indicatorLabel).toBe(
+      'Покажи Креативо · Център на картата',
+    );
     expect(map.uiSelectable()).toBe(false);
     expect(map.uiSelectedPinId()).toBe('loc-center');
     expect(map.uiSelectedZoom()).toBe(14.5);
