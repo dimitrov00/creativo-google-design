@@ -31,6 +31,12 @@ export const DOCS: ElementPageDocs = {
         'A group in a list, between two plain rows: a glyph, the label and the value it comes to, then the chevron. Press it and the content unfolds inside the same segment; press it again and it folds back.',
     },
     {
+      id: 'a-label-of-its-own',
+      title: 'A label of its own',
+      about:
+        'Matches `DisclosureGroup(isExpanded:content:label:)`: content written `uiDisclosureLabel` stands in the row’s label in place of `uiLabel`, here the name over a line that says what it is. A label that stacks lines wants `uiAlignment="leading"` (the list row’s own input), so the value and the chevron line up with its top. A value shown only while folded is the caller’s, and steps aside through the caller’s own class bound to `uiExpanded`.',
+    },
+    {
       id: 'states',
       title: 'States',
       about:

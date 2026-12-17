@@ -416,6 +416,7 @@ export const PATTERNS_WORDS: readonly WordPair[] = [
   ['Десето посещение', 'Tenth visit'],
   ['Рожден ден · Десето посещение', 'Birthday · Tenth visit'],
   ['Бележка', 'Note'],
+  ['Оставен от клиента', 'Left by the client'],
   [
     'Без машинка отстрани, само ножица.',
     'No clippers on the sides, scissors only.',
