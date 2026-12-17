@@ -2,7 +2,11 @@ import { UI_CONTEXTS, provideUiLooks } from '@creativo/ui/environment';
 import { renderInEachContext } from '@creativo/ui/environment/testing';
 import { MENU_LOOKS, UiMenuTrigger } from '@creativo/ui/patterns';
 import { UiChoiceMenu } from './choice-menu';
-import { CHOICE_MENU_INSTEAD, CHOICE_MENU_LOOKS } from './choice-menu.context';
+import {
+  CHOICE_MENU_INSTEAD,
+  CHOICE_MENU_LOOKS,
+  CHOICE_MENU_TRIGGERS,
+} from './choice-menu.context';
 
 /*
  * WHERE IT STANDS (docs/designs/contextual-styling.md § 3.4, § 5.6): the
@@ -83,5 +87,114 @@ describe('ui-choice-menu · where it stands', () => {
     expect(
       UI_CONTEXTS.filter((context) => CHOICE_MENU_INSTEAD[context] !== null),
     ).toEqual(['menu', 'tabBar']);
+  });
+});
+
+/*
+ * THE TRIGGER IT DRAWS (≙ a menu `Picker` in a `Form` or `List` row, which
+ * SwiftUI draws as the row's value): only as a row's value, and only when
+ * the consumer brought none.
+ */
+const BARE = `<ui-choice-menu uiLabel="Бръснар" uiTestId="barber"
+  [uiOptions]="[{ id: 'ivan', label: 'Иван' }, { id: 'niko', label: 'Нико' }]"
+  uiSelectedId="niko" />`;
+
+describe('ui-choice-menu · the trigger it draws where it stands', () => {
+  it('draws the row’s value where its table says, and nowhere else', () => {
+    const matrix = renderInEachContext({
+      template: BARE,
+      imports: [UiChoiceMenu],
+    });
+    for (const context of matrix.contexts) {
+      const trigger = matrix
+        .at(context)
+        .querySelector('.ui-choice-menu__trigger');
+      expect(trigger !== null, context).toBe(
+        CHOICE_MENU_TRIGGERS[context] === 'rowValue',
+      );
+    }
+    expect(
+      matrix.contexts.filter(
+        (context) => CHOICE_MENU_TRIGGERS[context] === 'rowValue',
+      ),
+    ).toEqual(['listRow', 'form']);
+  });
+
+  it('keeps the consumer’s trigger where it brings one', () => {
+    const matrix = renderInEachContext({
+      template: PICKER,
+      imports: [UiChoiceMenu, UiMenuTrigger],
+      contexts: ['listRow', 'form'],
+    });
+    for (const context of matrix.contexts) {
+      const picker = matrix.at(context);
+      expect(picker.querySelector('.ui-choice-menu__trigger')).toBeNull();
+      expect(picker.querySelectorAll('[uimenutrigger]')).toHaveLength(1);
+    }
+  });
+
+  it('stamps the trigger it draws, and none where the trigger is the consumer’s', () => {
+    const bare = renderInEachContext({
+      template: BARE,
+      imports: [UiChoiceMenu],
+    });
+    for (const context of bare.contexts) {
+      expect(bare.at(context).dataset['trigger'], context).toBe(
+        CHOICE_MENU_TRIGGERS[context] ?? undefined,
+      );
+    }
+    const own = renderInEachContext({
+      template: PICKER,
+      imports: [UiChoiceMenu, UiMenuTrigger],
+      contexts: ['listRow'],
+    });
+    expect(own.at('listRow').dataset['trigger']).toBeUndefined();
+  });
+
+  it('draws a row’s label where the caller says it is one, hung from its leading edge (`uiRowLabel`)', () => {
+    const matrix = renderInEachContext({
+      template: BARE.replace('uiLabel', 'uiRowLabel uiLabel'),
+      imports: [UiChoiceMenu],
+      contexts: ['listRow', 'form'],
+    });
+    for (const context of matrix.contexts) {
+      const picker = matrix.at(context);
+      expect(picker.dataset['trigger']).toBe('rowLabel');
+      expect(picker.dataset['alignment']).toBe('leading');
+      expect(picker.querySelectorAll('.ui-choice-menu__trigger')).toHaveLength(
+        1,
+      );
+    }
+    // An alignment written on it still wins.
+    const own = renderInEachContext({
+      template: BARE.replace(
+        'uiLabel',
+        'uiRowLabel uiAlignment="center" uiLabel',
+      ),
+      imports: [UiChoiceMenu],
+      contexts: ['listRow'],
+    });
+    expect(own.at('listRow').dataset['alignment']).toBe('center');
+    // A consumer's own trigger is kept: the picker draws none.
+    const projected = renderInEachContext({
+      template: PICKER.replace('uiLabel', 'uiRowLabel uiLabel'),
+      imports: [UiChoiceMenu, UiMenuTrigger],
+      contexts: ['listRow'],
+    });
+    expect(
+      projected.at('listRow').querySelector('.ui-choice-menu__trigger'),
+    ).toBeNull();
+  });
+
+  it('stands where the picker stands, not in the menu it opens', () => {
+    const matrix = renderInEachContext({
+      template: BARE,
+      imports: [UiChoiceMenu],
+      contexts: ['listRow'],
+    });
+    const glyph = matrix
+      .at('listRow')
+      .querySelector('.ui-choice-menu__trigger ui-icon');
+    expect(glyph?.getAttribute('data-ui-context')).toBe('listRow');
   });
 });

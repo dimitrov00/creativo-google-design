@@ -15,6 +15,27 @@
   inline-size: 100%;
 }
 
+/* The places a row stands in: a form row keeps its label in a column of
+   its own beside the value, so a column is never narrower than the form
+   below (18rem), which says «Бръснар» and «Подстригване» whole. Two figures
+   to a row on the regular column, one wherever two would not fit. */
+.list-row__places {
+  --sc-figure-min: min(18rem, 100%);
+}
+
+/* Demo prop only: a form takes the width it is offered (≙ a SwiftUI
+   `Form`, which fills its container), but a figure sizes to its content.
+   Sized to its content, a form row is only as wide as its label column
+   asks (the label's two fifths fitted to «Бръснар»), and the value is left
+   too narrow for «Подстригване». A fixed width then, the figures' own
+   minimum (`.list-row__places`), so a column always holds it (from a 320px
+   window up): a label and its value on one line each. A percentage cap
+   would not hold it: it resolves against the figure's auto track, which
+   grows to the form. */
+.list-row__form {
+  inline-size: 18rem;
+}
+
 /* A demo's fixed width is the width it shows at, never more than the
    canvas: on a phone-wide pane the 24rem cards and lists overflowed it and
    the canvas scrolled sideways. A stack that hugs its demo is capped too,

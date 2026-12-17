@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 
 /*
  * modifiers.css, READ AS IT IS WRITTEN. jsdom applies no cascade layers and
@@ -98,7 +98,8 @@ describe('modifiers.css · floating chrome (a bar lends its controls a backdrop)
 
   const READERS = [
     [
-      'libs/ui/button/src/lib/button/button.css',
+      // The button's second sheet: where it stands (button.ts `styleUrls`).
+      'libs/ui/button/src/lib/button/button.placement.css',
       ":where(.ui-button[data-button-style='bordered'])",
     ],
     ['libs/ui/controls/src/lib/chip/chip.css', ':where(.ui-chip)'],
@@ -136,10 +137,16 @@ describe('modifiers.css · floating chrome (a bar lends its controls a backdrop)
   }
 
   it('is read by no opaque or fill-less style: they have nothing to see through', () => {
-    const button = rules(sheet('libs/ui/button/src/lib/button/button.css'));
+    // Every sheet of the button (button.ts `styleUrls`).
+    const button = [
+      'libs/ui/button/src/lib/button/button.css',
+      'libs/ui/button/src/lib/button/button.placement.css',
+      'libs/ui/button/src/lib/button/button.file-picker.css',
+    ].flatMap((path) => rules(sheet(path)));
     const readers = button.filter((rule) =>
       rule.body.includes('--ui-control-backdrop'),
     );
+    expect(readers.length).toBeGreaterThan(0);
     for (const rule of readers) {
       expect(rule.selector).not.toContain('borderedProminent');
       expect(rule.selector).not.toContain("'plain'");
@@ -175,5 +182,105 @@ describe('modifiers.css · a native button or link that is a surface (≙ .butto
     ).toBe(
       'padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: none;',
     );
+  });
+});
+
+describe('modifiers.css · a type role sets type only (≙ .font(_:), owner ruling R9)', () => {
+  const roles = rules(css).filter((rule) =>
+    rule.selector.startsWith('[data-font='),
+  );
+
+  it('finds the roles it is about', () => {
+    expect(roles.map((rule) => rule.selector)).toContain(
+      "[data-font='caption']",
+    );
+  });
+
+  it('leaves the foreground alone in every role, the caption included', () => {
+    // A caption that reads quiet says `uiForegroundStyle="secondary"`
+    // beside it; the role never paints.
+    for (const rule of roles) {
+      expect(rule.body).not.toMatch(/(^|[;\s])color\s*:/);
+    }
+    expect(block("[data-font='caption'] {")).toBe(
+      'font: var(--sys-font-caption); letter-spacing: var(--sys-tracking-caption);',
+    );
+  });
+});
+
+describe('modifiers.css · data-disabled says who writes it', () => {
+  /** The comment over the disabled rule, as written. */
+  const written = (): string => {
+    const raw = readFileSync(resolve(__dirname, '../../modifiers.css'), 'utf8');
+    const start = raw.indexOf('/* ── Disabled (data-disabled) ──');
+    if (start < 0) throw new Error('modifiers.css has no disabled comment');
+    return raw.slice(start, raw.indexOf('*/', start)).replace(/\s+/g, ' ');
+  };
+
+  it('names every design-system control that stamps it on its host', () => {
+    // The controls: each component of libs/ui whose host binds the stamp,
+    // by the selector it is written as.
+    const writers = readdirSync(resolve(ROOT, 'libs/ui'), {
+      recursive: true,
+      encoding: 'utf8',
+    })
+      .filter(
+        (path) =>
+          !path.split(/[\\/]/).includes('node_modules') &&
+          path.endsWith('.ts') &&
+          !path.endsWith('.spec.ts'),
+      )
+      .map((path) =>
+        // eslint-disable-next-line security/detect-non-literal-fs-filename -- the design system's own sources, listed above.
+        readFileSync(resolve(ROOT, 'libs/ui', path), 'utf8'),
+      )
+      .filter((source) => source.includes("'[attr.data-disabled]'"))
+      .map((source) => /selector: '(ui-[a-z-]+)'/.exec(source)?.[1] ?? '?')
+      .sort();
+    expect(writers).toEqual([
+      'ui-date-field',
+      'ui-otp-field',
+      'ui-phone-field',
+      'ui-slider',
+      'ui-text-editor',
+      'ui-time-field',
+      'ui-unit-field',
+    ]);
+    for (const writer of writers) expect(written()).toContain(writer);
+  });
+});
+
+describe('the disabled cursor is the arrow (owner ruling R8)', () => {
+  it('is one recipe in modifiers.css, for all three forms disabled takes', () => {
+    expect(
+      block(
+        ":is(button, input, select, textarea, fieldset, optgroup, option):disabled, [aria-disabled='true'], [data-disabled] {",
+      ),
+    ).toBe('pointer-events: auto; cursor: default;');
+  });
+
+  /** Every stylesheet and component source the design system, the features
+   *  and the two apps hold (inline `styles:` included), specs left out. */
+  const SOURCE_ROOTS = [
+    'libs/ui',
+    'libs/features',
+    'apps/web/src',
+    'apps/showcase/src',
+  ];
+
+  it('is drawn by no sheet anywhere as «not allowed»: macOS keeps the arrow over a disabled control', () => {
+    const signs = SOURCE_ROOTS.flatMap((root) =>
+      // eslint-disable-next-line security/detect-non-literal-fs-filename -- the repository's own source trees, named by this spec.
+      readdirSync(resolve(ROOT, root), { recursive: true, encoding: 'utf8' })
+        .filter(
+          (path) =>
+            !path.split(/[\\/]/).includes('node_modules') &&
+            (path.endsWith('.css') ||
+              (path.endsWith('.ts') && !path.endsWith('.spec.ts'))),
+        )
+        .map((path) => join(root, path))
+        .filter((path) => /cursor\s*:\s*not-allowed/.test(sheet(path))),
+    );
+    expect(signs).toEqual([]);
   });
 });

@@ -140,6 +140,29 @@ describe('media-card.css · the caption, and nothing round the card', () => {
     expect(badge.parentElement?.classList).toContain('ui-media-card__caption');
   });
 
+  it('hands its zoom to its own picture, and to no picture nested deeper (A.9, R10)', () => {
+    // Registered NOT inheriting, as the image's own knob is: set on one
+    // card, it never reaches a card nested inside.
+    const registration =
+      /@property --ui-media-card-zoom \{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(registration).toBe(
+      " syntax: '<number> | none'; inherits: false; initial-value: none; ",
+    );
+    // The host restates its own knob in an inherited name…
+    const host = /\.ui-media-card \{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(host).toContain(
+      '--ui-media-card-scale: var(--ui-media-card-zoom, none);',
+    );
+    // …that its OWN picture (its part, never `.ui-async-image`) takes as
+    // the image's knob; the image gates it to a hover (async-image.css).
+    const media = /\.ui-media-card__media \{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(media).toContain(
+      '--ui-async-image-zoom: var(--ui-media-card-scale, none);',
+    );
+    expect(css).not.toMatch(/\.ui-async-image/);
+    expect(css).not.toMatch(/[\s;{](transform|scale):/);
+  });
+
   it('quiets a secondary line with the white ramp through the quiet-ink channel', () => {
     const caption = /\.ui-media-card__caption \{([^}]*)\}/.exec(css)?.[1] ?? '';
     expect(caption).toContain(

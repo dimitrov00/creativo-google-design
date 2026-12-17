@@ -147,7 +147,7 @@
    Photos does. With the facts unfolded the picture and its rows are
    centred as one block, and only when that block outgrows the space does
    the page scroll. */
-.staff-visit__page[data-page='photo'] {
+.staff-visit__page[data-visit-page='photo'] {
   flex: 1 0 auto;
   justify-content: center;
 }

@@ -245,7 +245,7 @@
   </article>
 
   @if (showRail()) {
-  <aside class="sc-page__rail" aria-label="On this page">
+  <aside #rail class="sc-page__rail" aria-label="On this page">
     @if (primary(); as element) {
     <dl class="sc-page__facts">
       <div>
@@ -260,20 +260,6 @@
       <div>
         <dt>SwiftUI</dt>
         <dd><sc-inline [scText]="element.swiftUI" /></dd>
-      </div>
-      } @if (elements().length > 1) {
-      <div>
-        <dt>Elements</dt>
-        @for (each of elements(); track each.name) {
-        <dd>
-          <a
-            [routerLink]="[]"
-            [fragment]="apiAnchor(each)"
-            class="sc-page__fact-link"
-            ><code>{{ each.name }}</code></a
-          >
-        </dd>
-        }
       </div>
       }
     </dl>

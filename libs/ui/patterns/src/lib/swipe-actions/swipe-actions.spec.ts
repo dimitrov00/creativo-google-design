@@ -2,8 +2,10 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { UiTintDirective } from '@creativo/ui/environment';
 import { UiIcon } from '@creativo/ui/icons';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { UiListGroup } from '../list-group/list-group';
 import { UiSwipeAction, UiSwipeActions } from './swipe-actions';
 
@@ -25,7 +27,7 @@ import { UiSwipeAction, UiSwipeActions } from './swipe-actions';
       <button
         uiSwipeAction
         uiTrailing
-        uiTint="destructive"
+        uiRole="destructive"
         (click)="taps.push('second')"
       >
         Second
@@ -84,7 +86,7 @@ describe('ui-swipe-actions', () => {
     const edge = host.querySelector('[data-edge="trailing"]');
     expect(edge?.querySelectorAll('.ui-swipe-action').length).toBe(2);
     expect(
-      host.querySelector('.ui-swipe-action[data-tint="destructive"]')
+      host.querySelector('.ui-swipe-action[data-role="destructive"]')
         ?.textContent,
     ).toContain('Second');
   });
@@ -168,6 +170,273 @@ describe('ui-swipe-actions', () => {
       .querySelector('.elsewhere')
       ?.dispatchEvent(new Event('pointerdown', { bubbles: true }));
     expect(offset()).toBe('0px');
+  });
+});
+
+/*
+ * ≙ `Button(role: .destructive)` inside `.swipeActions` (2026-12-17): what
+ * an action does is its own `uiRole`, never a `uiTint` — that name is the
+ * environment's `.tint(_:)` modifier (`UiTintDirective`, `[uiTint]`), which
+ * a sheet's header carries in the same template.
+ */
+@Component({
+  imports: [UiSwipeActions, UiSwipeAction, UiTintDirective],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <header uiTint="neutral">Sheet</header>
+    <ui-swipe-actions>
+      <button type="button" class="row">Row</button>
+      <button uiSwipeAction uiTrailing uiRole="destructive" class="red">
+        Remove
+      </button>
+      <button uiSwipeAction uiTrailing class="ink">Hide</button>
+    </ui-swipe-actions>
+  `,
+})
+class RoleHost {}
+
+describe('ui-swipe-actions · roles', () => {
+  it('says a destructive action as a role, beside a tint modifier in the same template', () => {
+    const fixture = TestBed.createComponent(RoleHost);
+    fixture.detectChanges();
+    const actions = fixture.debugElement
+      .queryAll(By.directive(UiSwipeAction))
+      .map((at) => at.injector.get(UiSwipeAction));
+    const [red, ink] = actions;
+
+    expect(red?.uiRole()).toBe('destructive');
+    expect(red?.element.getAttribute('data-role')).toBe('destructive');
+    expect(ink?.uiRole()).toBeNull();
+    expect(ink?.element.hasAttribute('data-role')).toBe(false);
+    // No tint of its own: nothing for the modifier's input to meet.
+    for (const action of actions) {
+      expect('uiTint' in action).toBe(false);
+      expect(action.element.hasAttribute('data-tint')).toBe(false);
+    }
+  });
+});
+
+/*
+ * THE OPEN ROW IS THE TOPMOST THING ON THE PAGE (2026-12-17): it takes the
+ * page's dismissals first, at the document, in the capture phase, only
+ * while it is open. Escape stops there, so the sheet it stands in stays.
+ */
+@Component({
+  imports: [UiSwipeActions, UiSwipeAction],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div class="sheet">
+      <ui-swipe-actions class="with-control">
+        <button type="button" class="row">Row</button>
+        <button uiSwipeAction uiTrailing class="act">Act</button>
+      </ui-swipe-actions>
+      <ui-swipe-actions class="static">
+        <span>Static row</span>
+        <button uiSwipeAction uiTrailing class="act">Act</button>
+      </ui-swipe-actions>
+      <ui-swipe-actions class="controls">
+        <button uiSwipeAction uiLeading class="lead">Pin</button>
+        <div class="row">
+          <button type="button" class="first">Person</button>
+          <button type="button" class="last">Remove</button>
+        </div>
+        <button uiSwipeAction uiTrailing class="trail">Act</button>
+      </ui-swipe-actions>
+      <button type="button" class="elsewhere">Elsewhere</button>
+      <button
+        type="button"
+        class="stopper"
+        (pointerdown)="$event.stopPropagation()"
+      >
+        Stopper
+      </button>
+    </div>
+  `,
+})
+class SheetHost {
+  readonly heard: string[] = [];
+}
+
+describe('ui-swipe-actions · dismissals', () => {
+  let fixture: ComponentFixture<SheetHost>;
+  let page: HTMLElement;
+  const at = <T extends HTMLElement>(selector: string): T =>
+    page.querySelector(selector) as T;
+  const offsetOf = (selector: string) =>
+    at(selector).style.getPropertyValue('--ui-swipe-offset');
+  /** Opens a row the way a finger does: no focus anywhere near it. */
+  const swipeOpen = (selector: string): void => {
+    const host = at(selector);
+    host.getBoundingClientRect = () => ({ width: 300 }) as DOMRect;
+    const row = host.firstElementChild?.nextElementSibling as HTMLElement;
+    row.dispatchEvent(pointer('pointerdown', 200, 0));
+    row.dispatchEvent(pointer('pointermove', 100, 400));
+    row.dispatchEvent(pointer('pointermove', 100, 800));
+    row.dispatchEvent(pointer('pointerup', 100, 1200));
+    fixture.detectChanges();
+    expect(offsetOf(selector)).toBe(`${-REACH}px`);
+  };
+  const escape = (target: Element): KeyboardEvent => {
+    const event = new KeyboardEvent('keydown', {
+      key: 'Escape',
+      bubbles: true,
+      cancelable: true,
+    });
+    target.dispatchEvent(event);
+    return event;
+  };
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(SheetHost);
+    fixture.detectChanges();
+    page = fixture.nativeElement as HTMLElement;
+    document.body.appendChild(page);
+    // The sheet's own Escape, on a box around the rows.
+    at('.sheet').addEventListener('keydown', (event) =>
+      fixture.componentInstance.heard.push((event as KeyboardEvent).key),
+    );
+  });
+
+  afterEach(() => {
+    page.remove();
+  });
+
+  it('closes on Escape wherever focus is, and the sheet it stands in never hears it', () => {
+    swipeOpen('.with-control');
+    at('.elsewhere').focus();
+
+    const first = escape(at('.elsewhere'));
+    expect(offsetOf('.with-control')).toBe('0px');
+    expect(first.defaultPrevented).toBe(true);
+    expect(fixture.componentInstance.heard).toEqual([]);
+
+    // Closed, the row listens no more: the next Escape is the sheet's.
+    const second = escape(at('.elsewhere'));
+    expect(second.defaultPrevented).toBe(false);
+    expect(fixture.componentInstance.heard).toEqual(['Escape']);
+  });
+
+  it('closes on a press outside, ahead of whatever stops that press on its way, and not on one inside', () => {
+    swipeOpen('.with-control');
+    at('.with-control .row').dispatchEvent(
+      new Event('pointerdown', { bubbles: true }),
+    );
+    expect(offsetOf('.with-control')).toBe(`${-REACH}px`);
+
+    at('.stopper').dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    expect(offsetOf('.with-control')).toBe('0px');
+  });
+
+  it('hands focus back to the row’s own control when it closes with focus on an action, without scrolling the page', () => {
+    const act = at('.with-control .act');
+    const row = at('.with-control .row');
+    const focusRow = vi.spyOn(row, 'focus');
+    act.focus();
+    expect(document.activeElement).toBe(act);
+    expect(offsetOf('.with-control')).toBe(`${-REACH}px`);
+
+    escape(act);
+    expect(offsetOf('.with-control')).toBe('0px');
+    expect(document.activeElement).toBe(row);
+    expect(focusRow).toHaveBeenCalledWith({ preventScroll: true });
+    expect(fixture.componentInstance.heard).toEqual([]);
+  });
+
+  it('leaves focus to a press outside: it never pulls focus back to the row, which would scroll the page under the press', () => {
+    const act = at('.with-control .act');
+    act.focus();
+    expect(offsetOf('.with-control')).toBe(`${-REACH}px`);
+
+    at('.elsewhere').dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    expect(offsetOf('.with-control')).toBe('0px');
+    expect(document.activeElement).not.toBe(at('.with-control .row'));
+  });
+
+  it('hands focus to the wrapper in a row with no control, named by its row, and lets the wrapper go once it is left', () => {
+    const host = at('.static');
+    const act = at('.static .act');
+    act.focus();
+    expect(offsetOf('.static')).toBe(`${-REACH}px`);
+
+    escape(act);
+    expect(offsetOf('.static')).toBe('0px');
+    expect(document.activeElement).toBe(host);
+    expect(host.getAttribute('tabindex')).toBe('-1');
+    // It stands in for the row: a group, named by what the row says.
+    expect(host.getAttribute('role')).toBe('group');
+    const names = host.getAttribute('aria-labelledby')?.split(' ') ?? [];
+    expect(names.length).toBe(1);
+    expect(document.getElementById(names[0] ?? '')?.textContent).toBe(
+      'Static row',
+    );
+
+    at('.elsewhere').focus();
+    expect(host.hasAttribute('tabindex')).toBe(false);
+    expect(host.hasAttribute('role')).toBe(false);
+    expect(host.hasAttribute('aria-labelledby')).toBe(false);
+  });
+
+  it('hands focus back to the control Tab came from: the row’s last for a trailing action, its first for a leading one', () => {
+    const trail = at('.controls .trail');
+    trail.focus();
+    expect(offsetOf('.controls')).toBe(`${-REACH}px`);
+    escape(trail);
+    expect(offsetOf('.controls')).toBe('0px');
+    expect(document.activeElement).toBe(at('.controls .last'));
+
+    const lead = at('.controls .lead');
+    lead.focus();
+    expect(offsetOf('.controls')).toBe(`${REACH}px`);
+    escape(lead);
+    expect(offsetOf('.controls')).toBe('0px');
+    expect(document.activeElement).toBe(at('.controls .first'));
+    expect(at('.controls').hasAttribute('role')).toBe(false);
+  });
+
+  it('passes over a control that does not take focus, and stands in for a row whose controls all refuse it', () => {
+    const host = at('.controls');
+    const trail = at('.controls .trail');
+    // Hidden or inert: `focus()` leaves focus where it was.
+    const refuse = (control: HTMLElement) =>
+      vi.spyOn(control, 'focus').mockImplementation(() => undefined);
+    refuse(at('.controls .last'));
+    trail.focus();
+    escape(trail);
+    expect(document.activeElement).toBe(at('.controls .first'));
+
+    refuse(at('.controls .first'));
+    trail.focus();
+    escape(trail);
+    expect(offsetOf('.controls')).toBe('0px');
+    expect(document.activeElement).toBe(host);
+    expect(host.getAttribute('role')).toBe('group');
+    expect(
+      document.getElementById(host.getAttribute('aria-labelledby') ?? '')
+        ?.textContent,
+    ).toContain('Person');
+  });
+
+  it('puts the row back when focus goes from an action onto the row’s own control', () => {
+    const act = at('.with-control .act');
+    act.focus();
+    expect(offsetOf('.with-control')).toBe(`${-REACH}px`);
+
+    at('.with-control .row').focus();
+    expect(offsetOf('.with-control')).toBe('0px');
+    expect(document.activeElement).toBe(at('.with-control .row'));
+  });
+
+  it('keeps the edge an action’s focus opened through a scroll, and closes on any other scroll', () => {
+    at('.with-control .act').focus();
+    document.dispatchEvent(new Event('scroll'));
+    expect(offsetOf('.with-control')).toBe(`${-REACH}px`);
+
+    at('.elsewhere').focus();
+    expect(offsetOf('.with-control')).toBe('0px');
+
+    swipeOpen('.with-control');
+    at('.elsewhere').dispatchEvent(new Event('scroll'));
+    expect(offsetOf('.with-control')).toBe('0px');
   });
 });
 
@@ -361,7 +630,7 @@ describe('swipe-actions.css', () => {
   });
 
   it('keeps the red action’s word readable at rest, hovered and pressed, in both themes', () => {
-    const red = rule(".ui-swipe-action[data-tint='destructive']");
+    const red = rule(".ui-swipe-action[data-role='destructive']");
     expect(red).toContain('background-color: var(--sys-color-destructive);');
     expect(red).toContain(
       '--ui-swipe-action-hover: color-mix(in srgb, var(--sys-color-background) var(--sys-alpha-fill-hover), transparent);',
@@ -415,7 +684,9 @@ describe('swipe-actions.css', () => {
    */
   it('clips a row away from rest by the segment’s corners where it stands in a list, naming no group', () => {
     expect(css).not.toContain('.ui-list-group');
-    const clip = rule(".ui-swipe-actions[data-ui-context='list'][data-swipe]");
+    const clip = rule(
+      ".ui-swipe-actions[data-ui-context='list']:is([data-swipe], :focus-visible)",
+    );
     for (const [corner, knob] of [
       ['border-start-start-radius', '--ui-list-row-start-radius'],
       ['border-start-end-radius', '--ui-list-row-start-radius'],

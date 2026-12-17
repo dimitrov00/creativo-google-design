@@ -29,6 +29,11 @@ describe('TeamShowcaseComponent', () => {
     expect(cards[0]?.querySelector('h3')?.textContent?.trim()).toBe(
       'Иван Колев',
     );
+    // A card's name takes the role the landing's other card names do (a
+    // shop card's): the headline.
+    expect(cards[0]?.querySelector('h3')?.getAttribute('data-font')).toBe(
+      'headline',
+    );
     expect(
       cards[0]?.querySelector('.team-card__role')?.textContent?.trim(),
     ).toBe('Главен бръснар');

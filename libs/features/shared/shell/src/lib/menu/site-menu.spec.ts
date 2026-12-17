@@ -57,6 +57,7 @@ import {
   registeredUserFixture,
   utcMs,
 } from '@core/testing';
+import { UiPageActions } from '@creativo/ui/patterns';
 import { SiteMenuComponent } from './site-menu';
 import { provideShellUiWords } from '../ui-words/ui-words.provider';
 
@@ -183,7 +184,17 @@ describe('SiteMenuComponent', () => {
     now?: UtcEpochMs;
     /** The stored catalogue the site anchors follow — a fresh project's unless given. */
     catalog?: CatalogReadPorts;
+    /**
+     * Declared inside a floating bar, as the schedule's `cr-account-menu`
+     * declares it: the menu and what it holds stand in `floatingBar`.
+     */
+    inFloatingBar?: boolean;
   }) {
+    if (inputs.inFloatingBar) {
+      TestBed.overrideComponent(SiteMenuComponent, {
+        add: { hostDirectives: [UiPageActions] },
+      });
+    }
     const principal: Principal = inputs.isAuthed
       ? ACTIVE_PRINCIPAL
       : ANONYMOUS_PRINCIPAL;
@@ -477,9 +488,37 @@ describe('SiteMenuComponent', () => {
     for (const chip of chips) {
       expect(chip).not.toBeNull();
       expect(chip!.getAttribute('data-button-style')).toBe('bordered');
+      expect(chip!.getAttribute('data-control-size')).toBe('regular');
       // One ink across the row: never an orange chip beside gray ones.
       expect(chip!.getAttribute('data-tint')).toBe('neutral');
       expect(chip!.hasAttribute('uitint')).toBe(false);
+      expect(chip!.hasAttribute('uibuttonstyle')).toBe(false);
+      expect(chip!.hasAttribute('uicontrolsize')).toBe(false);
+    }
+  });
+
+  /*
+   * The menu reads as a presentation over the page (≙ `.fullScreenCover`),
+   * but it is declared where its trigger is, so it stands in the trigger's
+   * place: opened from the schedule's floating bar, its chips stand in
+   * `floatingBar`. The row says its style and rung on purpose, so they keep
+   * the gray regular chip, never the bar's large glass (R13 is the bar's
+   * own controls').
+   */
+  it('keeps the row’s gray chip when it is opened from a floating bar', async () => {
+    const fixture = await render({
+      open: true,
+      isAuthed: true,
+      closeButton: true,
+      inFloatingBar: true,
+    });
+    const host: HTMLElement = fixture.nativeElement;
+    for (const id of ['menu-profile', 'menu-close']) {
+      const chip = host.querySelector(`[data-testid="${id}"]`);
+      expect(chip?.getAttribute('data-ui-context')).toBe('floatingBar');
+      expect(chip?.getAttribute('data-button-style')).toBe('bordered');
+      expect(chip?.getAttribute('data-control-size')).toBe('regular');
+      expect(chip?.getAttribute('data-tint')).toBe('neutral');
     }
   });
 
@@ -786,24 +825,41 @@ describe('SiteMenuComponent', () => {
     const fixture = await render({ open: true, isAuthed: true });
     const host: HTMLElement = fixture.nativeElement;
     // ≙ a NavigationLink in a List (ruling I27: `nav.disclosure` means
-    // «goes to a new page»): a router row carries it as its last trailing
-    // mark, hidden from a reader.
+    // «goes to a new page»): a router row in a list draws it itself (A.13)
+    // as its last mark, hidden from a reader — once, since the menu writes
+    // none of its own.
     const rows = [...host.querySelectorAll<HTMLAnchorElement>('a.ui-list-row')];
     expect(rows.length).toBeGreaterThan(0);
     for (const row of rows) {
-      const chevron = row.querySelector(
-        ':scope > ui-icon[uitrailing][data-name="nav.disclosure"]',
+      const chevrons = row.querySelectorAll(
+        ':scope > ui-icon[data-name="nav.disclosure"]',
       );
       const pushes =
         !row.getAttribute('href')?.startsWith('/#') &&
         row.getAttribute('data-variant') !== 'prominent' &&
         row.getAttribute('data-testid') !== 'menu-book';
-      expect(chevron !== null, row.getAttribute('href') ?? '').toBe(pushes);
+      expect(chevrons.length, row.getAttribute('href') ?? '').toBe(
+        pushes ? 1 : 0,
+      );
+      const [chevron] = chevrons;
       if (chevron) {
+        expect(chevron.classList).toContain('ui-list-row__disclosure');
         expect(chevron.getAttribute('aria-hidden')).toBe('true');
         expect(row.lastElementChild).toBe(chevron);
       }
     }
+  });
+
+  it('ends a guest’s locked row in its lock, then the row’s one disclosure', async () => {
+    const fixture = await render({ open: true, isAuthed: false });
+    const host: HTMLElement = fixture.nativeElement;
+    const row = host.querySelector<HTMLElement>(
+      '[data-testid="menu-notifications"]',
+    )!;
+    const marks = [...row.querySelectorAll(':scope > ui-icon[data-name]')].map(
+      (icon) => icon.getAttribute('data-name'),
+    );
+    expect(marks.slice(-2)).toEqual(['auth.locked', 'nav.disclosure']);
   });
 
   describe('the staff schedule row', () => {
@@ -1353,10 +1409,12 @@ describe('SiteMenuComponent', () => {
       expect(row.getAttribute('data-size')).toBe('large');
       expect(row.hasAttribute('data-interactive')).toBe(true);
       expect(row.hasAttribute('data-selected')).toBe(false);
-      // Its one trailing mark is the disclosure: it pushes a page.
+      // Its one trailing mark is the disclosure the row draws: it pushes a
+      // page.
+      expect(row.querySelectorAll(':scope > [uitrailing]')).toHaveLength(0);
       expect(
-        [...row.querySelectorAll(':scope > [uitrailing]')].map((mark) =>
-          mark.getAttribute('data-name'),
+        [...row.querySelectorAll(':scope > ui-icon:not([uileading])')].map(
+          (mark) => mark.getAttribute('data-name'),
         ),
       ).toEqual(['nav.disclosure']);
 

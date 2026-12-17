@@ -11,6 +11,7 @@ import {
   UiChoiceMenu,
   type UiChoiceOption,
   type UiChoiceToggle,
+  UiSwitch,
 } from '@creativo/ui/controls';
 import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
@@ -89,6 +90,7 @@ const TEAM: readonly UiChoiceOption[] = [
     UiMenuItem,
     UiMenuTrigger,
     UiStack,
+    UiSwitch,
   ],
   templateUrl: './choice-menu.page.html',
   styleUrl: './choice-menu.page.css',
@@ -102,6 +104,11 @@ export class ChoiceMenuPage {
 
   /** The keys of `ui-menu`, which the choice menu composes. */
   protected readonly keys: readonly ScKey[] = [
+    {
+      keys: ['Return', 'Space', '↓'],
+      does: 'On the trigger: open the menu on the chosen option, or on the first when none is chosen.',
+    },
+    { keys: ['↑'], does: 'On the trigger: open the menu on its last option.' },
     {
       keys: ['↓', '↑'],
       does: 'Move to the next or the previous option, wrapping at the ends. A disabled option is stepped over.',
@@ -127,9 +134,36 @@ export class ChoiceMenuPage {
   ];
   protected readonly repeat = signal('never');
   protected readonly repeatOpen = signal(false);
+
+  /** Usage: what counts toward a reward (the loyalty rhythm's choice). */
+  protected readonly counts: readonly UiChoiceOption[] = [
+    { id: 'any', label: 'Any completed visit' },
+    { id: 'services', label: 'A visit with chosen services' },
+  ];
+  protected readonly count = signal('any');
+  protected readonly countOpen = signal(false);
+  protected readonly rowRepeat = signal('weekly');
+  protected readonly rowRepeatOpen = signal(false);
   protected readonly repeatLabel = computed(() =>
     labelOf(this.repeats, this.repeat()),
   );
+
+  /** Disabled: whose prices a new member copies, held while the sheet saves. */
+  protected readonly copyFrom: readonly UiChoiceOption[] = [
+    { id: '', label: 'Nobody' },
+    ...TEAM.slice(0, 2),
+  ];
+  protected readonly copy = signal('');
+  protected readonly copyOpen = signal(false);
+  protected readonly saving = signal(true);
+
+  /** As a row's label: how the row's value is entered. */
+  protected readonly timings: readonly UiChoiceOption[] = [
+    { id: 'duration', label: 'Duration' },
+    { id: 'end', label: 'End' },
+  ];
+  protected readonly timing = signal('duration');
+  protected readonly timingOpen = signal(false);
 
   /** People: `avatarSrc`, even `null`, leads a row with a portrait. */
   protected readonly barbers: readonly UiChoiceOption[] = [
@@ -145,9 +179,6 @@ export class ChoiceMenuPage {
   ];
   protected readonly barber = signal(ALL);
   protected readonly barberOpen = signal(false);
-  protected readonly barberLabel = computed(() =>
-    labelOf(this.barbers, this.barber()),
-  );
 
   /** Glyphs: the schedule's four readings, and an action under them. */
   protected readonly views: readonly UiChoiceOption[] = [
@@ -189,9 +220,6 @@ export class ChoiceMenuPage {
   ];
   protected readonly kind = signal('promo');
   protected readonly kindOpen = signal(false);
-  protected readonly kindLabel = computed(() =>
-    labelOf(this.kinds, this.kind()),
-  );
 
   /** A figure: each share with what it takes off a bill of 28,00 €. */
   protected readonly shares: readonly UiChoiceOption[] = [
@@ -202,9 +230,6 @@ export class ChoiceMenuPage {
   ];
   protected readonly share = signal('10');
   protected readonly shareOpen = signal(false);
-  protected readonly shareLabel = computed(() =>
-    labelOf(this.shares, this.share()),
-  );
 
   /** Sections: one choice out of two captioned runs. */
   protected readonly scopes: readonly UiChoiceOption[] = [

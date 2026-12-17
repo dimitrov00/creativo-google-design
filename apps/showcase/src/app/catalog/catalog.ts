@@ -96,6 +96,7 @@ const PAGE_ICONS: Readonly<Record<string, UiIconName>> = {
   'choice-menu': 'docs.page.choiceMenu',
   'choice-tiles': 'docs.page.choiceTiles',
   'check-list': 'docs.page.checkList',
+  'selection-mark': 'docs.page.checkList',
   'count-stepper': 'docs.page.countStepper',
   metric: 'docs.page.metric',
   gauge: 'docs.page.gauge',
@@ -130,6 +131,7 @@ const PAGE_ICONS: Readonly<Record<string, UiIconName>> = {
   'text-editor': 'docs.page.textEditor',
   'rich-text': 'docs.page.richText',
   'line-limit': 'docs.page.richText',
+  'disclosure-group': 'docs.page.listRow',
 };
 
 const control = (
@@ -439,6 +441,7 @@ export const CATALOG: readonly CatalogGroup[] = [
       ),
       control('card', 'Card', 'ui-card'),
       control('list-row', 'List row', 'ui-list-row', 'ui-list-group'),
+      docs('disclosure-group'),
       control('section-header', 'Section header', 'ui-section-header'),
     ],
   },
@@ -526,6 +529,7 @@ export const CATALOG: readonly CatalogGroup[] = [
       control('choice-menu', 'Choice menu', 'ui-choice-menu'),
       control('choice-tiles', 'Choice tiles', 'ui-choice-tiles'),
       control('check-list', 'Check list', 'ui-check-list'),
+      docs('selection-mark'),
       control('count-stepper', 'Count stepper', 'ui-count-stepper'),
       control('person-tile', 'Person tile', 'uiPersonTile'),
       control('camera-capture', 'Camera capture', 'ui-camera-capture'),

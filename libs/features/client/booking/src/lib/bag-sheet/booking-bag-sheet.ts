@@ -119,6 +119,8 @@ interface BagSelectVm {
   readonly bagSelect: BagSelect;
   readonly label: string;
   readonly ariaLabel: string;
+  /** The trigger's name: what the choice is of, then its value. */
+  readonly triggerName: string;
   /** A portrait when a person is pinned; the silhouette stands for "anyone". */
   readonly avatarSrc: string | null;
   readonly showsFace: boolean;
@@ -397,6 +399,14 @@ export class BookingBagSheet {
     this.store.setLineBarber(seat.key, line.id, option.id);
   }
 
+  /** A picker's name: what the choice is of, then its value (≙ a `Picker`'s label and value). */
+  private pickerName(label: string, value: string): string {
+    return this.transloco.translate('booking.configure.pickerName', {
+      label,
+      value,
+    });
+  }
+
   // ── Terms ───────────────────────────────────────────────────────────
 
   /** "28,00 €", or "13,00 € – 15,50 €" when the barber is still open. */
@@ -488,13 +498,16 @@ export class BookingBagSheet {
       ),
       selected: variant.id === variantId,
     }));
+    const label = chosen
+      ? this.content.text(chosen.name)
+      : this.transloco.translate('booking.configure.variantPick');
+    const ariaLabel = this.transloco.translate('booking.configure.variant');
     return {
       key: `${lineKey}:variant`,
       bagSelect: BagSelect.Variant,
-      label: chosen
-        ? this.content.text(chosen.name)
-        : this.transloco.translate('booking.configure.variantPick'),
-      ariaLabel: this.transloco.translate('booking.configure.variant'),
+      label,
+      ariaLabel,
+      triggerName: this.pickerName(ariaLabel, label),
       avatarSrc: null,
       showsFace: false,
       options,
@@ -557,13 +570,16 @@ export class BookingBagSheet {
       }));
 
     const options = [anyone, ...named];
+    const label = barber
+      ? this.content.text(barber.name)
+      : this.transloco.translate('booking.configure.anyBarber');
+    const ariaLabel = this.transloco.translate('booking.configure.barber');
     return {
       key: `${lineKey}:barber`,
       bagSelect: BagSelect.Barber,
-      label: barber
-        ? this.content.text(barber.name)
-        : this.transloco.translate('booking.configure.anyBarber'),
-      ariaLabel: this.transloco.translate('booking.configure.barber'),
+      label,
+      ariaLabel,
+      triggerName: this.pickerName(ariaLabel, label),
       avatarSrc: barber?.avatarSrc || null,
       showsFace: barber !== undefined,
       options,

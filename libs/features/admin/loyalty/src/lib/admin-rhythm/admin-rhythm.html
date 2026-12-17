@@ -71,7 +71,6 @@
           uiNoticeActions
           type="button"
           uiButton
-          uiTint="accent"
           data-testid="admin-rhythm-retry"
           (click)="retry()"
         >
@@ -259,7 +258,6 @@
                   uiNoticeActions
                   type="button"
                   uiButton
-                  uiTint="accent"
                   data-testid="admin-rhythm-preview-retry"
                   (click)="retry()"
                 >
@@ -335,30 +333,15 @@
               <span [id]="id('qualifier')"
                 >{{ t('admin.rhythm.counts.label') }}</span
               >
-              <span uiTrailing>
-                <ui-choice-menu
-                  [uiOptions]="qualifierOptions()"
-                  [uiSelectedId]="qualifierChoice()"
-                  [uiLabel]="t('admin.rhythm.counts.label')"
-                  [uiPresented]="qualifierMenu()"
-                  (uiPresentedChange)="qualifierMenu.set($event)"
-                  (uiPicked)="pickQualifier($event)"
-                >
-                  <button
-                    type="button"
-                    uiInteractive
-                    uiRadius="capsule"
-                    uiMenuTrigger
-                    class="admin-rhythm__choice"
-                    [attr.aria-label]="t('admin.rhythm.counts.label') + ': ' + qualifierLabel()"
-                    data-testid="admin-rhythm-qualifier"
-                    (click)="qualifierMenu.set(true)"
-                  >
-                    <span>{{ qualifierLabel() }}</span>
-                    <ui-icon uiName="field.popUp" />
-                  </button>
-                </ui-choice-menu>
-              </span>
+              <ui-choice-menu
+                uiTrailing
+                [uiOptions]="qualifierOptions()"
+                [uiSelectedId]="qualifierChoice()"
+                [uiLabel]="t('admin.rhythm.counts.label')"
+                uiTestId="admin-rhythm-qualifier"
+                [(uiPresented)]="qualifierMenu"
+                (uiPicked)="pickQualifier($event)"
+              />
             </li>
             <!-- P2a, only with «избрани услуги» -->
             @if (qualifierChoice() !== StreakQualifier.AnyVisit) {
@@ -394,28 +377,24 @@
               ></button>
             </li>
             <!-- P4a, only while the hold is on. A TYPED figure's row: the
-                 label wraps beside the pill (the DS's own `uiLabelWraps`),
-                 the pill keeps the trailing edge and the row's line. -->
+                 label wraps beside the field's capsule (the DS's own
+                 `uiLabelWraps`), the capsule keeps the trailing edge and
+                 the row's line. -->
             @if (draft.bookingHoldEnabled) {
             <li uiListRow uiSize="regular" uiLabelWraps>
               <span [id]="id('hold-days')"
                 >{{ t('admin.rhythm.counts.holdDays') }}</span
               >
-              <span
+              <ui-unit-field
                 uiTrailing
-                uiForegroundStyle="primary"
-                class="admin-rhythm__pill"
-              >
-                <ui-unit-field
-                  uiInputMode="numeric"
-                  [uiValue]="text(draft.bookingHoldMaxDaysPastDue)"
-                  [uiUnit]="units()?.days(draft.bookingHoldMaxDaysPastDue) ?? ''"
-                  [uiMin]="0"
-                  [uiLabel]="t('admin.rhythm.counts.holdDays')"
-                  uiTestId="admin-rhythm-hold-days"
-                  (uiValueChange)="setHoldDays($event)"
-                />
-              </span>
+                uiInputMode="numeric"
+                [uiValue]="text(draft.bookingHoldMaxDaysPastDue)"
+                [uiUnit]="units()?.days(draft.bookingHoldMaxDaysPastDue) ?? ''"
+                [uiMin]="0"
+                [uiLabel]="t('admin.rhythm.counts.holdDays')"
+                uiTestId="admin-rhythm-hold-days"
+                (uiValueChange)="setHoldDays($event)"
+              />
             </li>
             }
             <!-- P3 -->
@@ -423,30 +402,19 @@
               <span [id]="id('min-gap')"
                 >{{ t('admin.rhythm.counts.minGap') }}</span
               >
-              <span
+              <ui-unit-field
                 uiTrailing
-                uiForegroundStyle="primary"
-                class="admin-rhythm__pill"
-              >
-                <ui-unit-field
-                  uiInputMode="numeric"
-                  [uiValue]="text(draft.minGapDays)"
-                  [uiUnit]="units()?.days(draft.minGapDays) ?? ''"
-                  [uiMin]="0"
-                  [uiLabel]="t('admin.rhythm.counts.minGap')"
-                  uiTestId="admin-rhythm-min-gap"
-                  (uiValueChange)="setMinGap($event)"
-                />
-              </span>
+                uiInputMode="numeric"
+                [uiValue]="text(draft.minGapDays)"
+                [uiUnit]="units()?.days(draft.minGapDays) ?? ''"
+                [uiMin]="0"
+                [uiLabel]="t('admin.rhythm.counts.minGap')"
+                uiTestId="admin-rhythm-min-gap"
+                (uiValueChange)="setMinGap($event)"
+              />
             </li>
           </ul>
-          <p
-            uiText
-            uiFont="footnote"
-            uiForegroundStyle="secondary"
-            class="admin-rhythm__footnote"
-            data-testid="admin-rhythm-seat"
-          >
+          <p uiSectionFooter data-testid="admin-rhythm-seat">
             {{ t('admin.rhythm.counts.seat') }}
           </p>
         </ui-stack>
@@ -467,30 +435,15 @@
             <!-- P5 -->
             <li uiListRow uiSize="regular" uiTrailingDrops>
               <span>{{ t('admin.rhythm.interval.label') }}</span>
-              <span uiTrailing>
-                <ui-choice-menu
-                  [uiOptions]="intervalOptions()"
-                  [uiSelectedId]="intervalChoice()"
-                  [uiLabel]="t('admin.rhythm.interval.label')"
-                  [uiPresented]="intervalMenu()"
-                  (uiPresentedChange)="intervalMenu.set($event)"
-                  (uiPicked)="pickInterval($event)"
-                >
-                  <button
-                    type="button"
-                    uiInteractive
-                    uiRadius="capsule"
-                    uiMenuTrigger
-                    class="admin-rhythm__choice"
-                    [attr.aria-label]="t('admin.rhythm.interval.label') + ': ' + intervalLabel()"
-                    data-testid="admin-rhythm-interval-kind"
-                    (click)="intervalMenu.set(true)"
-                  >
-                    <span>{{ intervalLabel() }}</span>
-                    <ui-icon uiName="field.popUp" />
-                  </button>
-                </ui-choice-menu>
-              </span>
+              <ui-choice-menu
+                uiTrailing
+                [uiOptions]="intervalOptions()"
+                [uiSelectedId]="intervalChoice()"
+                [uiLabel]="t('admin.rhythm.interval.label')"
+                uiTestId="admin-rhythm-interval-kind"
+                [(uiPresented)]="intervalMenu"
+                (uiPicked)="pickInterval($event)"
+              />
             </li>
           </ul>
 
@@ -541,57 +494,42 @@
           <ul uiListGroup>
             <li uiListRow uiSize="regular" uiLabelWraps>
               <span>{{ t('admin.rhythm.interval.min') }}</span>
-              <span
+              <ui-unit-field
                 uiTrailing
-                uiForegroundStyle="primary"
-                class="admin-rhythm__pill"
-              >
-                <ui-unit-field
-                  uiInputMode="numeric"
-                  [uiValue]="text(weeksOf(personal.intervalMinDays))"
-                  [uiUnit]="units()?.weeks(weeksOf(personal.intervalMinDays)) ?? ''"
-                  [uiMin]="2"
-                  [uiLabel]="t('admin.rhythm.interval.min')"
-                  uiTestId="admin-rhythm-clamp-min"
-                  (uiValueChange)="setClamp('intervalMinDays', $event)"
-                />
-              </span>
+                uiInputMode="numeric"
+                [uiValue]="text(weeksOf(personal.intervalMinDays))"
+                [uiUnit]="units()?.weeks(weeksOf(personal.intervalMinDays)) ?? ''"
+                [uiMin]="2"
+                [uiLabel]="t('admin.rhythm.interval.min')"
+                uiTestId="admin-rhythm-clamp-min"
+                (uiValueChange)="setClamp('intervalMinDays', $event)"
+              />
             </li>
             <li uiListRow uiSize="regular" uiLabelWraps>
               <span>{{ t('admin.rhythm.interval.max') }}</span>
-              <span
+              <ui-unit-field
                 uiTrailing
-                uiForegroundStyle="primary"
-                class="admin-rhythm__pill"
-              >
-                <ui-unit-field
-                  uiInputMode="numeric"
-                  [uiValue]="text(weeksOf(personal.intervalMaxDays))"
-                  [uiUnit]="units()?.weeks(weeksOf(personal.intervalMaxDays)) ?? ''"
-                  [uiMin]="2"
-                  [uiLabel]="t('admin.rhythm.interval.max')"
-                  uiTestId="admin-rhythm-clamp-max"
-                  (uiValueChange)="setClamp('intervalMaxDays', $event)"
-                />
-              </span>
+                uiInputMode="numeric"
+                [uiValue]="text(weeksOf(personal.intervalMaxDays))"
+                [uiUnit]="units()?.weeks(weeksOf(personal.intervalMaxDays)) ?? ''"
+                [uiMin]="2"
+                [uiLabel]="t('admin.rhythm.interval.max')"
+                uiTestId="admin-rhythm-clamp-max"
+                (uiValueChange)="setClamp('intervalMaxDays', $event)"
+              />
             </li>
             <li uiListRow uiSize="regular" uiLabelWraps>
               <span>{{ t('admin.rhythm.interval.fallback') }}</span>
-              <span
+              <ui-unit-field
                 uiTrailing
-                uiForegroundStyle="primary"
-                class="admin-rhythm__pill"
-              >
-                <ui-unit-field
-                  uiInputMode="numeric"
-                  [uiValue]="text(weeksOf(personal.intervalFallbackDays))"
-                  [uiUnit]="units()?.weeks(weeksOf(personal.intervalFallbackDays)) ?? ''"
-                  [uiMin]="2"
-                  [uiLabel]="t('admin.rhythm.interval.fallback')"
-                  uiTestId="admin-rhythm-fallback"
-                  (uiValueChange)="setClamp('intervalFallbackDays', $event)"
-                />
-              </span>
+                uiInputMode="numeric"
+                [uiValue]="text(weeksOf(personal.intervalFallbackDays))"
+                [uiUnit]="units()?.weeks(weeksOf(personal.intervalFallbackDays)) ?? ''"
+                [uiMin]="2"
+                [uiLabel]="t('admin.rhythm.interval.fallback')"
+                uiTestId="admin-rhythm-fallback"
+                (uiValueChange)="setClamp('intervalFallbackDays', $event)"
+              />
             </li>
           </ul>
           } @else {
@@ -675,30 +613,15 @@
             <!-- P7 -->
             <li uiListRow uiSize="regular" uiTrailingDrops>
               <span>{{ t('admin.rhythm.grace.lead') }}</span>
-              <span uiTrailing>
-                <ui-choice-menu
-                  [uiOptions]="riskLeadOptions()"
-                  [uiSelectedId]="text(draft.riskLeadDays)"
-                  [uiLabel]="t('admin.rhythm.grace.lead')"
-                  [uiPresented]="riskLeadMenu()"
-                  (uiPresentedChange)="riskLeadMenu.set($event)"
-                  (uiPicked)="pickRiskLead($event)"
-                >
-                  <button
-                    type="button"
-                    uiInteractive
-                    uiRadius="capsule"
-                    uiMenuTrigger
-                    class="admin-rhythm__choice"
-                    [attr.aria-label]="t('admin.rhythm.grace.lead') + ': ' + riskLeadLabel()"
-                    data-testid="admin-rhythm-risk-lead"
-                    (click)="riskLeadMenu.set(true)"
-                  >
-                    <span>{{ riskLeadLabel() }}</span>
-                    <ui-icon uiName="field.popUp" />
-                  </button>
-                </ui-choice-menu>
-              </span>
+              <ui-choice-menu
+                uiTrailing
+                [uiOptions]="riskLeadOptions()"
+                [uiSelectedId]="text(draft.riskLeadDays)"
+                [uiLabel]="t('admin.rhythm.grace.lead')"
+                uiTestId="admin-rhythm-risk-lead"
+                [(uiPresented)]="riskLeadMenu"
+                (uiPicked)="pickRiskLead($event)"
+              />
             </li>
           </ul>
         </ui-stack>
@@ -785,32 +708,15 @@
             <!-- P13 -->
             <li uiListRow uiSize="regular" uiTrailingDrops>
               <span>{{ t('admin.rhythm.effective.from') }}</span>
-              <span uiTrailing>
-                <ui-choice-menu
-                  [uiOptions]="effectiveOptions()"
-                  [uiSelectedId]="effective().choice"
-                  [uiLabel]="t('admin.rhythm.effective.from')"
-                  [uiPresented]="effectiveMenu()"
-                  (uiPresentedChange)="effectiveMenu.set($event)"
-                  (uiPicked)="pickEffective($event)"
-                >
-                  <button
-                    type="button"
-                    uiInteractive
-                    uiRadius="capsule"
-                    uiMenuTrigger
-                    class="admin-rhythm__choice"
-                    [attr.aria-label]="t('admin.rhythm.effective.from') + ': ' + effective().label"
-                    data-testid="admin-rhythm-effective-from"
-                    (click)="effectiveMenu.set(true)"
-                  >
-                    <span data-testid="admin-rhythm-effective-from-value"
-                      >{{ effective().label }}</span
-                    >
-                    <ui-icon uiName="field.popUp" />
-                  </button>
-                </ui-choice-menu>
-              </span>
+              <ui-choice-menu
+                uiTrailing
+                [uiOptions]="effectiveOptions()"
+                [uiSelectedId]="effective().choice"
+                [uiLabel]="t('admin.rhythm.effective.from')"
+                uiTestId="admin-rhythm-effective-from"
+                [(uiPresented)]="effectiveMenu"
+                (uiPicked)="pickEffective($event)"
+              />
             </li>
             <!-- P14 · a value, not a menu, in this round -->
             <li
@@ -825,14 +731,7 @@
               >
             </li>
           </ul>
-          <p
-            uiText
-            uiFont="footnote"
-            uiForegroundStyle="secondary"
-            class="admin-rhythm__footnote"
-          >
-            {{ t('admin.rhythm.transition.note') }}
-          </p>
+          <p uiSectionFooter>{{ t('admin.rhythm.transition.note') }}</p>
         </ui-stack>
       </section>
       }
@@ -894,7 +793,6 @@
               uiNoticeActions
               type="button"
               uiButton
-              uiTint="accent"
               data-testid="admin-rhythm-history-retry"
               (click)="retry()"
             >

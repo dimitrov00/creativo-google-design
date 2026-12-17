@@ -29,6 +29,8 @@ import { UiModalSheet } from '../modal-sheet/modal-sheet';
 import { UiVisuallyHiddenDirective } from '@creativo/ui/modifiers';
 import {
   injectUiEnvironment,
+  provideUiEnvironment,
+  uiEnvironment,
   type UiControlSize,
 } from '@creativo/ui/environment';
 import { UiIcon } from '@creativo/ui/icons';
@@ -179,6 +181,14 @@ function capDigits(raw: string, max: number): string {
  * `*Label` inputs (the DS layer has no i18n runtime, same as UiOtpField's
  * slot labels).
  *
+ * THE PICKER HAS ITS OWN SIZE. The field draws the rung a container set for
+ * its controls (`[uiControlSize]` round a form's stack), but the country
+ * picker is a presentation of its own, a popover or a sheet, and its search
+ * field stands at the regular rung wherever the field stands (≙
+ * `.controlSize(.regular)` written on the picker's content): the field is
+ * the environment its picker stands in, so a container that sizes a whole
+ * form large never sizes the picker's search large with it.
+ *
  * @uiPurpose A phone number field with a country picker, formatting as you
  *   type and an E.164 value.
  * @uiSwiftUI none
@@ -194,6 +204,9 @@ function capDigits(raw: string, max: number): string {
   // own HOST element under emulated encapsulation (see avatar.ts) — and
   // global `.ui-*` classes are this system's actual styling contract (§3.1).
   encapsulation: ViewEncapsulation.None,
+  // The field is the environment its picker stands in: the picker's content
+  // takes the regular rung, whatever a container set for the field.
+  providers: [provideUiEnvironment(UiPhoneField)],
   imports: [
     NgTemplateOutlet,
     UiIcon,
@@ -232,12 +245,18 @@ export class UiPhoneField {
    *  SwiftUI's `.controlSize` reaches every control below it), else
    *  `regular`. */
   readonly uiControlSize = input<UiControlSize | undefined>(undefined);
-  /** Where the field stands: the size an ancestor set for its controls. */
-  private readonly environment = injectUiEnvironment();
+  /** Where the field stands: the size an ancestor set for its controls.
+   *  On the field's own node this is where it stands, never what it gives
+   *  its picker. */
+  private readonly standing = injectUiEnvironment();
   /** The rung the field draws: its own input, then the container's. */
   protected readonly controlSize = computed<UiControlSize>(
-    () => this.uiControlSize() ?? this.environment().controlSize ?? 'regular',
+    () => this.uiControlSize() ?? this.standing().controlSize ?? 'regular',
   );
+  /** What the field gives its own view, the picker's search among it: where
+   *  it stands, at the regular rung (≙ `.controlSize(.regular)` on the
+   *  picker's content), so a container's size stops at the field. */
+  readonly environment = uiEnvironment(() => ({ controlSize: 'regular' }));
   readonly disabled = input(false);
   readonly required = input(false);
   /** Locale for country names/sorting (`Intl.DisplayNames`/`Collator`). */

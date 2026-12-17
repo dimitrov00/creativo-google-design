@@ -26,7 +26,11 @@
  *   marker above it or on it). An element at the root of a component's
  *   template stands wherever that component's host is written, which one
  *   template cannot see — the census (`tools/ui-index/contexts-census.mjs`)
- *   follows hosts across templates;
+ *   follows hosts across templates. The one exception is an input whose
+ *   look no place changes (`placeless` in `ELEMENT_CONTEXTS`): a value
+ *   field's `uiValueFieldStyle="bordered"` is the capsule it draws in every
+ *   place (≙ a compact `DatePicker`'s), so it is reported wherever the
+ *   field stands, and `plain` is kept wherever;
  * - a bound input, a bound role and a bound `uiPrimaryAction` count every
  *   value they can take, and a bound look input is never reported;
  * - a modifier set around the element on another element keeps every input
@@ -85,6 +89,8 @@ const messages = {
     'A {{element}} is not drawn in a {{context}}: write {{instead}} (docs/designs/contextual-styling.md § {{section}}).',
   redundantBackdrop:
     'uiBackdrop="media" is what this element already stands on ({{where}}): delete it (docs/designs/contextual-styling.md § 4).',
+  redundantEverywhere:
+    '{{input}}="{{value}}" is the look this {{element}} takes in every place: delete it (docs/designs/contextual-styling.md § {{section}}).',
   redundantLabel:
     'uiLabelStyle="{{value}}" is what this label already shows where it stands ({{contexts}}): delete it, so the label follows its place (docs/designs/contextual-styling.md § 5.2).',
 };
@@ -207,7 +213,10 @@ export const contextualDefaults = {
                 ),
             });
           }
-          if (!place.placed) return;
+          if (!place.placed) {
+            reportPlaceless(element);
+            return;
+          }
           if (isLabel(element)) {
             const written = valueOf(element, 'uiLabelStyle');
             if (!labelStyleRedundant(label, place.standing, written)) return;
@@ -257,6 +266,30 @@ export const contextualDefaults = {
         });
       },
     };
+
+    /** An element this template does not place: only an input no place
+     *  changes, written as what it takes unset, can go (`placeless`). */
+    function reportPlaceless(element) {
+      const name = contextualElementOf(element);
+      const placeless =
+        name === null ? undefined : ELEMENT_CONTEXTS[name]?.placeless;
+      if (placeless === undefined) return;
+      const attributes = Object.entries(placeless)
+        .map(([input, unset]) => {
+          const attribute = staticAttribute(element, input);
+          return attribute?.value === unset ? attribute : null;
+        })
+        .filter((attribute) => attribute !== null);
+      if (attributes.length === 0) return;
+      reportTogether(context, services, text, attributes, (attribute) => ({
+        messageId: 'redundantEverywhere',
+        data: {
+          input: attribute.name,
+          value: attribute.value,
+          ...NAMED[name],
+        },
+      }));
+    }
 
     /** A button, a switch or a picker where it is not drawn, with what
      *  stands there instead; reported, never fixed. */

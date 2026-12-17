@@ -43,7 +43,10 @@ import { UiModalSheet } from '../modal-sheet/modal-sheet';
  *   (pad it with `.ui-detail-sheet__story` if it should sit in the
  *   gutters).
  * - `[sheet-sections]` — everything after the media (variants, performers,
- *   …); stamp `.ui-detail-sheet__story` on gutter-padded blocks.
+ *   …), on the sheet's gutters: the sheet pads each block it is given
+ *   there itself (2026-12-16; ≙ a `ScrollView`'s content under the
+ *   sheet's own `.padding(.horizontal)`), so a consumer stamps no class of
+ *   the sheet's on it. Several blocks stand a spacious step apart.
  * - `[sheet-actions]` — the docked action bar's controls (a book CTA, a
  *   select toggle…). Always rendered; the sheet without an action is a
  *   different pattern.
@@ -62,7 +65,7 @@ import { UiModalSheet } from '../modal-sheet/modal-sheet';
  *     [uiCloseLabel]="t('close')"
  *     (uiClosed)="selected.set(null)"
  *   >
- *     <button sheet-actions uiButton uiButtonStyle="borderedProminent">…</button>
+ *     <button sheet-actions uiButton uiPrimaryAction>…</button>
  *   </ui-detail-sheet>
  * }
  * ```
@@ -82,6 +85,11 @@ import { UiModalSheet } from '../modal-sheet/modal-sheet';
  * @uiAliases detail sheet, bottom sheet, product sheet, drawer, quick view
  * @uiNotThis A sheet with content of its own shape (a form, a picker) is
  *   `ui-modal-sheet`; a yes/no question is `ui-alert`.
+ * @uiSlot [sheet-badge] Rides the intro under the large title: a bundle's badge.
+ * @uiSlot [sheet-facts] The quick facts in the summary, under the description: a duration and a price.
+ * @uiSlot [sheet-media] A gallery or a cover between the summary and the sections, from edge to edge.
+ * @uiSlot [sheet-sections] Everything after the media: variants, the members of a bundle, who performs it. The sheet stands each block on its gutters itself.
+ * @uiSlot [sheet-actions] The docked bar's controls: the primary action docks at the trailing edge.
  */
 @Component({
   selector: 'ui-detail-sheet',

@@ -167,7 +167,9 @@
       wears a full ring in the warning tone, and the line says why in words. At
       the top tier the ring is full; at zero it is the track alone. With no
       value (<code>null</code>: the tiers are off, a guest) no ring is drawn and
-      the box stays, so nothing moves when a flag flips.
+      the box stays, so nothing moves when a flag flips. The gauge is fetched
+      only for a hero that rings, as a deferred block: a head with no ring ships
+      none of it, and the ring paints into the box that was already there.
     </ng-container>
     <div class="sheet-headline__grid">
       @for (sample of states; track sample.id) {

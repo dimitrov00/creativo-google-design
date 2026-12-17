@@ -49,10 +49,17 @@ function columnsOf(look: object): readonly Column[] {
   ];
 }
 
-/** A value as the table prints it; `null` is `none`, the word the page
- *  gives the look no value names (the section header's trio), or a dash. */
-const printed = (value: unknown, none: string): string =>
-  value === null || value === undefined ? none : String(value);
+/**
+ * A field's value as the table prints it. A flag says its name when it is
+ * set and nothing when it is not («fill · glass» in a floating bar, a dash
+ * where a place sets none): «true · true» would name neither. `null` is
+ * `none`, the word the page gives the look no value names (the section
+ * header's trio), or a dash.
+ */
+const printed = (key: string, value: unknown, none: string): string => {
+  if (typeof value === 'boolean') return value ? key : '';
+  return value === null || value === undefined ? none : String(value);
+};
 
 /**
  * An element's «In context» table, read at run time from the context table
@@ -79,7 +86,9 @@ export function contextTableOf(
       name: context,
       cells: columns.map((column) => {
         const said = column.keys
-          .map((key) => printed((look as Record<string, unknown>)[key], none))
+          .map((key) =>
+            printed(key, (look as Record<string, unknown>)[key], none),
+          )
           .filter((value) => value !== '')
           .join(' · ');
         return said === '' ? {} : { code: said };

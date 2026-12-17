@@ -164,6 +164,29 @@
     </ui-stack>
   </sc-demo>
 
+  <sc-demo scCanvasOverflow="visible" scTitle="In a form sized large">
+    <ng-container scAbout>
+      A container sizes its controls once (<code>[uiControlSize]</code> on the
+      form's stack, as SwiftUI's <code>.controlSize</code> reaches every control
+      below it), and the field draws the large rung. Its country picker is a
+      presentation of its own: the field is the environment the picker stands
+      in, and gives it the regular rung (≙ <code>.controlSize(.regular)</code>
+      written on the picker's content), so the search field in the popover and
+      the sheet stays regular. Open the trigger to see it.
+    </ng-container>
+    <ui-stack uiSpacing="tight" uiAlignment="leading" uiControlSize="large">
+      <ui-phone-field
+        [locale]="samples.locale()"
+        class="phone-field__control"
+        [defaultCountry]="defaultCountry"
+        [(country)]="formCountry"
+        [(value)]="formValue"
+        label="Phone number"
+      />
+      <p scCaption>uiControlSize="large" on the stack · picker regular</p>
+    </ui-stack>
+  </sc-demo>
+
   <sc-demo scCanvasOverflow="visible" scTitle="Normalized display">
     <ng-container scAbout>
       Paste something messy like <code>08 88-12 34 56</code> and the text

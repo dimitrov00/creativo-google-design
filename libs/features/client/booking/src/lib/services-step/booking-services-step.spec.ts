@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { type Translation, TranslocoService } from '@jsverse/transloco';
@@ -315,6 +317,39 @@ describe('BookingServicesStep', () => {
     ).toBeNull();
   });
 
+  // The step's actions are projected into the layout's action bar from
+  // this template, so they take the floating bar's look only through
+  // `uiPageActions` here: the guest and the bag on glass, ≙ iOS 26's
+  // bottom-bar items, the continue filled — all large, none written.
+  it('stands its bar’s actions in the floating bar, on glass beside the filled continue', async () => {
+    const fixture = await toServices();
+    await addLine(fixture, 'service-card-cut', 'booking-variant-short');
+
+    const look = (testId: string) => {
+      const button = host(fixture).querySelector(`[data-testid="${testId}"]`);
+      return [
+        button?.getAttribute('data-ui-context'),
+        button?.getAttribute('data-button-style'),
+        button?.getAttribute('data-control-size'),
+      ];
+    };
+    expect(look('booking-add-guest')).toEqual([
+      'floatingBar',
+      'glass',
+      'large',
+    ]);
+    expect(look('booking-bag-trigger')).toEqual([
+      'floatingBar',
+      'glass',
+      'large',
+    ]);
+    expect(look('booking-services-continue')).toEqual([
+      'floatingBar',
+      'borderedProminent',
+      'large',
+    ]);
+  });
+
   describe('the grid, per card', () => {
     afterEach(() => {
       vi.restoreAllMocks();
@@ -388,6 +423,47 @@ describe('BookingServicesStep', () => {
     expect(
       host(fixture).querySelector('[data-testid="booking-seat-guest-0"]'),
     ).not.toBeNull();
+  });
+
+  // R13: a popover menu stays a menu (≙ SwiftUI `Menu { Button(…);
+  // Button(role: .destructive) … }`) — commands the menu draws, each a
+  // glyph and a word, the destructive one last — never list rows.
+  it('opens the person’s menu as commands: rename, then a destructive remove last', async () => {
+    const fixture = await toServices();
+    click(fixture, 'booking-add-guest');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    // The guest just added is the active one: a second press is their menu.
+    click(fixture, 'booking-seat-guest-0');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const menu = host(fixture).querySelector('ui-menu.booking-seat-menu');
+    expect(menu).not.toBeNull();
+    expect(menu?.querySelector('ui-list-group, [data-interactive]')).toBeNull();
+    const items = [
+      ...(menu?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []),
+    ];
+    expect(items.map((item) => item.dataset['testid'])).toEqual([
+      'booking-seat-rename-open-guest-0',
+      'booking-seat-remove-guest-0',
+    ]);
+    expect(items.map((item) => item.dataset['menuItemStyle'])).toEqual([
+      'command',
+      'command',
+    ]);
+    expect(items.map((item) => item.dataset['role'])).toEqual([
+      'default',
+      'destructive',
+    ]);
+    // The glyphs take the small step, as the profile's photo menu writes
+    // them: the menu gives a glyph no step of its own, so two command menus
+    // in one app draw their glyphs alike only when both say it.
+    for (const item of items) {
+      expect(item.querySelector('ui-icon')?.getAttribute('data-scale')).toBe(
+        'small',
+      );
+    }
   });
 
   it('keeps the rename field open on what was typed, and says why, when the name is another guest’s', async () => {
@@ -1175,6 +1251,16 @@ describe('BookingServicesStep', () => {
       expect(subtotals[0]).toContain('14,50');
       expect(subtotals[1]).toContain('13,00');
       expect(subtotals[1]).toContain('14,50');
+
+      // Each person's name is one line, cut at its tail (≙ `.lineLimit(1)`):
+      // the design system's modifier, not a rule of the bag's own.
+      const names = [
+        ...host(fixture).querySelectorAll('.bag-person > [uiFont="headline"]'),
+      ];
+      expect(names).toHaveLength(2);
+      for (const name of names) {
+        expect(name.getAttribute('data-line-limit')).toBe('1');
+      }
     });
 
     it('re-sums when a line goes, and stays open while anything is left', async () => {
@@ -1248,5 +1334,22 @@ describe('BookingServicesStep', () => {
           ?.hasAttribute('data-selected'),
       ).toBe(true);
     });
+  });
+});
+
+describe('the unanswered select’s words', () => {
+  it('ask in the secondary ink for a fill, since they stand on the glass pill', () => {
+    const css = readFileSync(
+      resolve(__dirname, '../chrome/booking-select.css'),
+      'utf8',
+    )
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ');
+    const at = css.indexOf('.booking-pick[data-unset] .booking-pick__value {');
+    expect(at).toBeGreaterThan(-1);
+
+    expect(
+      css.slice(css.indexOf('{', at) + 1, css.indexOf('}', at)).trim(),
+    ).toBe('color: var(--sys-color-secondary-label-on-fill);');
   });
 });

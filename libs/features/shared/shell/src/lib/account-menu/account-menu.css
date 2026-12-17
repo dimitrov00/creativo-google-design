@@ -1,25 +1,18 @@
-/* The face IS the button, as on the site header's trigger: the button's own
-   chrome drops and the avatar, at the button's own rung (`size`), is the
-   whole capsule; the ungated :active scale keeps the press feedback (press
-   parity). */
+/* The face IS the button, as on the site header's trigger: the button draws
+   none of its chrome (`uiSharedBackgroundVisibility="hidden"`) and keeps its
+   own press scale and focus ring, so nothing here restyles it. */
 :host {
   display: inline-flex;
 }
 
-.cr-account-menu__trigger {
-  padding: 0;
-  border: 0;
-  background: none;
-  box-shadow: none;
-}
-
+/* With no chrome under it the face's disc is a see-through film, and on the
+   schedule's floating bar it lies over a calendar of other faces: a
+   client's monogram and a booking's stripe showed through «IP». A contact's
+   monogram is an opaque disc on iOS, so the face takes an opaque ground
+   under its film — the avatar's own knob for a face laid over another face
+   (`--ui-avatar-ground`) — in the page's background, so over a blank page
+   it reads as it did on its frosted chip. On the face's own class: the
+   menu's avatar stands on the menu's surface and keeps its film. */
 .cr-account-menu__face {
-  /* An identity, not the button's label: the avatar derives its disc and
-     initials from the ink it inherits, and a bordered button's accent ink
-     gave orange initials on a near-white disc. */
-  --ui-avatar-ink: var(--sys-color-foreground);
-}
-
-.cr-account-menu__trigger:active .cr-account-menu__face {
-  transform: scale(var(--sys-press-scale-surface, 0.97));
+  --ui-avatar-ground: var(--sys-color-background);
 }

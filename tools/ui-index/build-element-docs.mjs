@@ -715,13 +715,35 @@ export function contextTableOf(root, docsFile, slug, elementFile) {
     rows: Object.entries(table).map(([context, look]) => ({
       context,
       cells: [
-        ...columns.map((column) =>
-          column.keys.map((key) => String(look[key])).join(' · '),
-        ),
+        ...columns.map((column) => contextCell(column.keys, look)),
         className === undefined ? '' : sheetKnobsOf(sheet, className, context),
       ],
     })),
   };
+}
+
+/**
+ * One cell of the table: the fields `keys` of a look, printed
+ * (`printedLook`) and joined with « · ». A flag that is not set prints
+ * nothing and leaves no separator behind, so a context whose flags are all
+ * unset has an empty cell, never « · ».
+ */
+export function contextCell(keys, look) {
+  return keys
+    .map((key) => printedLook(key, look[key]))
+    .filter((value) => value !== '')
+    .join(' · ');
+}
+
+/**
+ * A look's value as the table prints it, as the showcase's hand pages do
+ * (`apps/showcase/src/app/shared/context-table.ts`): a flag says its name
+ * when it is set and nothing when it is not («fill · glass» in a floating
+ * bar), since «true · true» would name neither.
+ */
+export function printedLook(key, value) {
+  if (typeof value === 'boolean') return value ? key : '';
+  return String(value);
 }
 
 const HEADER = (from) => [

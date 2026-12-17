@@ -36,8 +36,10 @@
 
      IT IS THE TARGET, and it reaches past the face on every side: to the 44
      floor on the block axis (the small rung is what shows; the floor is a
-     target, never paint) and across the owner pill's inline padding
-     (`compact`), so the capsule's ends open the picker too. An input takes
+     target, never paint) and across the capsule's inline padding
+     (`compact`: the field's own capsule, `value-field.css`, or a surface an
+     owner draws round a plain field), so the capsule's ends open the
+     picker too. An input takes
      no pseudo-element, and this one paints nothing, so its own box grows.
      The size adds the reach to the face's 100%, the negative margin hands
      the room back, and the padding of the same amount is what keeps the
@@ -81,10 +83,11 @@
   }
 
   /* Focus lands on a control nobody can see; the ring is drawn on the face. */
-  /* The ring is the field's UNLESS its owner draws one: a pill wrapping
-     the field sets `--ui-field-ring: none` and rings itself, so the ring
-     follows the capsule the eye sees, not the box inside it (owner,
-     2026-09-10: "it outlines the input, not its wrapper"). */
+  /* The ring is the field's UNLESS its owner draws one: an owner wrapping
+     a plain field sets `--ui-field-ring: none` and rings itself, so the
+     ring follows the capsule the eye sees, not the box inside it (owner,
+     2026-09-10: "it outlines the input, not its wrapper"). The field's own
+     capsule (`bordered`) is this host, so the ring is round it. */
   .ui-time-field:has(.ui-time-field__native:focus-visible) {
     border-radius: var(--control-radius-capsule);
     outline: var(

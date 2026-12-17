@@ -15,7 +15,6 @@
     tabindex="-1"
     aria-labelledby="staff-block-page-title"
     data-testid="staff-block-page"
-    data-page="repeat"
   >
     <ui-sheet-headline>
       <h2
@@ -90,58 +89,36 @@
       [attr.aria-label]="t('staff.block.repeatRule')"
       data-testid="staff-block-repeat-rule"
     >
-      <li uiListRow uiSize="regular">
+      <li uiListRow uiSize="regular" uiTrailingDrops>
         {{ t('staff.block.repeatFrequency') }}
-        <span uiTrailing>
-          <ui-choice-menu
-            [uiOptions]="frequencyOptions()"
-            [uiSelectedId]="rule.recurrenceFrequency"
-            [uiLabel]="t('staff.block.repeatFrequency')"
-            [(uiPresented)]="frequencyMenu"
-            (uiPicked)="setFrequency($event)"
-          >
-            <button
-              type="button"
-              uiButton
-              uiMenuTrigger
-              [attr.aria-label]="
-                t('staff.block.repeatFrequency') +
-                ': ' +
-                t('staff.block.repeatFrequencies.' + frequencyWord(rule))
-              "
-              data-testid="staff-block-repeat-frequency"
-              (click)="frequencyMenu.set(true)"
-            >
-              <span
-                >{{ t('staff.block.repeatFrequencies.' + frequencyWord(rule))
-                }}</span
-              >
-              <ui-icon uiTrailing uiName="field.popUp" />
-            </button>
-          </ui-choice-menu>
-        </span>
+        <ui-choice-menu
+          uiTrailing
+          [uiOptions]="frequencyOptions()"
+          [uiSelectedId]="rule.recurrenceFrequency"
+          [uiLabel]="t('staff.block.repeatFrequency')"
+          uiTestId="staff-block-repeat-frequency"
+          [(uiPresented)]="frequencyMenu"
+          (uiPicked)="setFrequency($event)"
+        />
       </li>
       <li uiListRow uiSize="regular">
         <label for="staff-block-repeat-interval"
           >{{ t('staff.block.repeatInterval') }}</label
         >
-        <span uiTrailing>
-          <span class="staff-sheet__pill staff-visit__figures">
-            <ui-unit-field
-              uiId="staff-block-repeat-interval"
-              uiType="number"
-              uiInputMode="numeric"
-              [uiMin]="1"
-              [uiStep]="1"
-              [uiValue]="'' + rule.recurrenceInterval"
-              uiPlaceholder="1"
-              [uiUnit]="intervalUnit(rule)"
-              [uiLabel]="t('staff.block.repeatInterval')"
-              uiTestId="staff-block-repeat-interval"
-              (uiValueChange)="commitInterval($event)"
-            />
-          </span>
-        </span>
+        <ui-unit-field
+          uiTrailing
+          uiId="staff-block-repeat-interval"
+          uiType="number"
+          uiInputMode="numeric"
+          [uiMin]="1"
+          [uiStep]="1"
+          [uiValue]="'' + rule.recurrenceInterval"
+          uiPlaceholder="1"
+          [uiUnit]="intervalUnit(rule)"
+          [uiLabel]="t('staff.block.repeatInterval')"
+          uiTestId="staff-block-repeat-interval"
+          (uiValueChange)="commitInterval($event)"
+        />
       </li>
       @if (rule.recurrenceFrequency === Frequency.Weekly) {
       <li uiListRow uiSize="regular">
@@ -154,29 +131,17 @@
         />
       </li>
       } @if (rule.recurrenceFrequency === Frequency.Monthly) {
-      <li uiListRow uiSize="regular">
+      <li uiListRow uiSize="regular" uiTrailingDrops>
         {{ t('staff.block.repeatMonthDay') }}
-        <span uiTrailing>
-          <ui-choice-menu
-            [uiOptions]="monthlyOptions()"
-            [uiSelectedId]="monthlySelectedId()"
-            [uiLabel]="t('staff.block.repeatMonthDay')"
-            [(uiPresented)]="monthlyMenu"
-            (uiPicked)="setMonthly($event)"
-          >
-            <button
-              type="button"
-              uiButton
-              uiMenuTrigger
-              [attr.aria-label]="t('staff.block.repeatMonthDay') + ': ' + monthlyLabel()"
-              data-testid="staff-block-repeat-month-day"
-              (click)="monthlyMenu.set(true)"
-            >
-              <span>{{ monthlyLabel() }}</span>
-              <ui-icon uiTrailing uiName="field.popUp" />
-            </button>
-          </ui-choice-menu>
-        </span>
+        <ui-choice-menu
+          uiTrailing
+          [uiOptions]="monthlyOptions()"
+          [uiSelectedId]="monthlySelectedId()"
+          [uiLabel]="t('staff.block.repeatMonthDay')"
+          uiTestId="staff-block-repeat-month-day"
+          [(uiPresented)]="monthlyMenu"
+          (uiPicked)="setMonthly($event)"
+        />
       </li>
       }
     </ul>
@@ -195,29 +160,17 @@
       [attr.aria-label]="t('staff.block.repeatEnd')"
       data-testid="staff-block-repeat-end"
     >
-      <li uiListRow uiSize="regular">
+      <li uiListRow uiSize="regular" uiTrailingDrops>
         {{ t('staff.block.repeatEnd') }}
-        <span uiTrailing>
-          <ui-choice-menu
-            [uiOptions]="endOptions()"
-            [uiSelectedId]="endSelectedId()"
-            [uiLabel]="t('staff.block.repeatEnd')"
-            [(uiPresented)]="endMenu"
-            (uiPicked)="setEndKind($event)"
-          >
-            <button
-              type="button"
-              uiButton
-              uiMenuTrigger
-              [attr.aria-label]="t('staff.block.repeatEnd') + ': ' + endKindLabel()"
-              data-testid="staff-block-repeat-end-kind"
-              (click)="endMenu.set(true)"
-            >
-              <span>{{ endKindLabel() }}</span>
-              <ui-icon uiTrailing uiName="field.popUp" />
-            </button>
-          </ui-choice-menu>
-        </span>
+        <ui-choice-menu
+          uiTrailing
+          [uiOptions]="endOptions()"
+          [uiSelectedId]="endSelectedId()"
+          [uiLabel]="t('staff.block.repeatEnd')"
+          uiTestId="staff-block-repeat-end-kind"
+          [(uiPresented)]="endMenu"
+          (uiPicked)="setEndKind($event)"
+        />
       </li>
       @if (standing() !== null) {
       <!-- «Без край»: a break of the weekly roster — no last day, no count. -->
@@ -246,23 +199,20 @@
         <label for="staff-block-repeat-count"
           >{{ t('staff.block.repeatEndCount') }}</label
         >
-        <span uiTrailing>
-          <span class="staff-sheet__pill staff-visit__figures">
-            <ui-unit-field
-              uiId="staff-block-repeat-count"
-              uiType="number"
-              uiInputMode="numeric"
-              [uiMin]="1"
-              [uiStep]="1"
-              [uiValue]="countFigure()"
-              uiPlaceholder="1"
-              [uiUnit]="countUnit()"
-              [uiLabel]="t('staff.block.repeatEndCount')"
-              uiTestId="staff-block-repeat-count"
-              (uiValueChange)="commitCount($event)"
-            />
-          </span>
-        </span>
+        <ui-unit-field
+          uiTrailing
+          uiId="staff-block-repeat-count"
+          uiType="number"
+          uiInputMode="numeric"
+          [uiMin]="1"
+          [uiStep]="1"
+          [uiValue]="countFigure()"
+          uiPlaceholder="1"
+          [uiUnit]="countUnit()"
+          [uiLabel]="t('staff.block.repeatEndCount')"
+          uiTestId="staff-block-repeat-count"
+          (uiValueChange)="commitCount($event)"
+        />
       </li>
       }
     </ul>
@@ -311,37 +261,37 @@
     >
       @for (barber of chosenBarbers(); track barber.id) { @if
       (chosenBarbers().length > 1) {
-      <li
-        class="staff-visit__swipe"
-        libSwipeToDelete
-        [attr.data-testid]="'staff-block-barber-' + barber.id"
-        (deleted)="removeBarber(barber.id)"
-      >
-        <ui-list-row
-          uiSize="large"
-          uiAlignment="leading"
-          uiLabelWraps
-          class="staff-visit__swipe-content"
-        >
-          <span uiLeading class="staff-visit__face">
-            <ui-avatar [uiSrc]="barber.avatarSrc" [uiName]="barber.label" />
-            <span
-              class="staff-visit__swatch"
-              [attr.data-barber-tone]="barber.tone"
-              aria-hidden="true"
-            ></span>
-          </span>
-          {{ barber.label }}
-        </ui-list-row>
-        <button
-          type="button"
-          class="staff-visit__swipe-action"
-          [attr.aria-label]="t('staff.block.removeBarber') + ': ' + barber.label"
-          [attr.data-testid]="'staff-block-remove-barber-' + barber.id"
-          (click)="removeBarber(barber.id)"
-        >
-          <ui-icon uiName="booking.removeLine" />
-        </button>
+      <li [attr.data-testid]="'staff-block-barber-' + barber.id">
+        <!-- ≙ `.swipeActions` with a `Button(role: .destructive)`: the red
+             «Премахни» behind the trailing edge, which a full swipe runs, and
+             Tab reaches (focus arriving on it opens the edge). Spoken
+             «Премахни: Иван» — the word it shows, then whose; one
+             interpolated word with the visit sheet's own swipe action
+             (`staff.visit.removeNamed`), so each language orders its own. -->
+        <ui-swipe-actions>
+          <ui-list-row uiSize="large" uiAlignment="leading" uiLabelWraps>
+            <span uiLeading class="staff-visit__face">
+              <ui-avatar [uiSrc]="barber.avatarSrc" [uiName]="barber.label" />
+              <span
+                class="staff-visit__swatch"
+                [attr.data-barber-tone]="barber.tone"
+                aria-hidden="true"
+              ></span>
+            </span>
+            {{ barber.label }}
+          </ui-list-row>
+          <button
+            uiSwipeAction
+            uiTrailing
+            uiRole="destructive"
+            [attr.aria-label]="t('staff.visit.removeNamed', { name: barber.label })"
+            [attr.data-testid]="'staff-block-remove-barber-' + barber.id"
+            (click)="removeBarber(barber.id)"
+          >
+            <ui-icon uiName="booking.removeLine" />
+            {{ t('staff.visit.remove') }}
+          </button>
+        </ui-swipe-actions>
       </li>
       } @else {
       <li
@@ -410,29 +360,23 @@
       @if (!draft().allDay) {
       <li uiListRow uiSize="regular">
         <label for="staff-block-from">{{ t('staff.block.from') }}</label>
-        <span uiTrailing>
-          <span class="staff-sheet__pill staff-visit__figures">
-            <ui-time-field
-              uiId="staff-block-from"
-              [uiValue]="startLabel()"
-              uiTestId="staff-block-from"
-              (uiValueChange)="commitStart($event)"
-            />
-          </span>
-        </span>
+        <ui-time-field
+          uiTrailing
+          uiId="staff-block-from"
+          [uiValue]="startLabel()"
+          uiTestId="staff-block-from"
+          (uiValueChange)="commitStart($event)"
+        />
       </li>
       <li uiListRow uiSize="regular">
         <label for="staff-block-to">{{ t('staff.block.to') }}</label>
-        <span uiTrailing>
-          <span class="staff-sheet__pill staff-visit__figures">
-            <ui-time-field
-              uiId="staff-block-to"
-              [uiValue]="endLabel()"
-              uiTestId="staff-block-to"
-              (uiValueChange)="commitEnd($event)"
-            />
-          </span>
-        </span>
+        <ui-time-field
+          uiTrailing
+          uiId="staff-block-to"
+          [uiValue]="endLabel()"
+          uiTestId="staff-block-to"
+          (uiValueChange)="commitEnd($event)"
+        />
       </li>
       }
       <!-- THE REPEAT (owner, 2026-09-09: "recurrence, for example for
@@ -489,7 +433,7 @@
     <section
       class="staff-frame"
       role="group"
-      [attr.aria-label]="t('staff.block.title') + ' · ' + draft().dayKey"
+      [attr.aria-label]="frameName()"
       data-frame="block"
       #frameSection
       [attr.popover]="fullscreen.expanded() ? 'manual' : null"
@@ -707,7 +651,9 @@
        already holds the edits; back to the ladder. A SERIES THAT CANNOT BE
        WRITTEN withholds «Запази» the way the visit sheet's missing service
        does: the button says why and takes you there, never a disabled
-       dress on a control that answers a tap. -->
+       dress on a control that answers a tap — not the save, so on the bar's
+       glass, not its prominence (≙ iOS 26 `.buttonStyle(.glass)` on a bar
+       floating over content; owner ruling R13). -->
   <ui-sheet-action-bar
     [uiVisible]="dirty() || repeatPageOpen()"
     uiAnchor="scroll"
@@ -740,7 +686,6 @@
     <button
       type="button"
       uiButton
-      uiButtonStyle="bordered"
       data-testid="staff-block-repeat-fix"
       (click)="openRepeatPage()"
     >

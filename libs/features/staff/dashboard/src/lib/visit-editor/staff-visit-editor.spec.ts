@@ -172,6 +172,7 @@ class TestTranslationLoader implements TranslocoLoader {
       'staff.visit.minutes': '{{minutes}} мин',
       'staff.visit.services': 'Услуги',
       'staff.visit.barbers': 'Бръснари',
+      'staff.visit.barber': 'Бръснар',
       'staff.visit.service': 'Услуга',
       'staff.visit.addService': 'Добави услуга',
       'staff.visit.serviceMore': 'Още една',
@@ -179,7 +180,7 @@ class TestTranslationLoader implements TranslocoLoader {
       'staff.visit.servicesAddOne': 'Добави',
       'staff.visit.servicesApply': 'Приложи',
       'staff.visit.servicesAddCount': 'Добави {{count}} услуги',
-      'staff.visit.removeService': 'Премахни услугата',
+      'staff.visit.removeServiceNamed': 'Премахни услугата: {{name}}',
       'staff.visit.addClient': 'Добави клиент',
       'staff.visit.addNote': 'Добави бележка',
       'staff.visit.teamNote': 'Бележка за екипа',
@@ -259,6 +260,8 @@ class TestTranslationLoader implements TranslocoLoader {
         'Това устройство не сканира. Въведи кода на ръка.',
       'staff.visit.scanTypeInstead': 'Въведи на ръка',
       'staff.visit.remove': 'Премахни',
+      'staff.visit.removeNamed': 'Премахни: {{name}}',
+      'staff.visit.showOnMap': 'Покажи {{location}} на картата',
       'staff.visit.kindPromo': 'Промо код',
       'staff.visit.useNow': 'Използвай',
       'staff.visit.voucherCodePlaceholder': 'напр. GIFT2025',
@@ -270,10 +273,10 @@ class TestTranslationLoader implements TranslocoLoader {
       'staff.visit.discountUnknownCode': 'Няма такъв код.',
       'staff.visit.discountChecking': 'Проверявам…',
       'staff.visit.discountFree': 'Безплатна услуга',
-      'staff.visit.removeDiscount': 'Премахни отстъпката',
+      'staff.visit.removeDiscountNamed': 'Премахни отстъпката: {{name}}',
       'staff.visit.voucher': 'Ваучер',
       'staff.visit.voucherLeft': 'остават {{amount}}',
-      'staff.visit.removeVoucher': 'Премахни ваучера',
+      'staff.visit.removeVoucherNamed': 'Премахни ваучера: {{name}}',
       'staff.visit.voucherEmpty': 'Ваучерът е изчерпан.',
       'staff.visit.voucherExpired': 'Ваучерът е изтекъл.',
       'staff.visit.voucherVoid': 'Ваучерът е анулиран.',
@@ -308,6 +311,9 @@ class TestTranslationLoader implements TranslocoLoader {
       'staff.visit.timingMode': 'Времетраене или край',
       'staff.visit.servicesFor': 'За {{name}}',
       'staff.visit.removeClient': 'Махни',
+      'staff.visit.removeClientNamed': 'Махни: {{name}}',
+      'staff.pickerName': '{{label}}: {{value}}',
+      'staff.listMore': '{{list}}, {{item}}',
       'staff.visit.cancelFor': 'Откажи за {{names}}',
       'staff.visit.clientNoteFrom': 'От клиента',
       'staff.visit.notSavedYet': 'Още не се записва.',
@@ -810,10 +816,31 @@ describe('StaffVisitEditor', () => {
     // ⚠ THE PORTRAIT. `ui-avatar` falls back to a monogram whenever `uiSrc`
     // is absent, so a missing src does not fail — it quietly draws initials,
     // which is exactly how every barber here ended up wearing them.
-    const face = find(host, 'staff-visit-barber-ivan')?.querySelector(
+    const face = find(host, 'staff-visit-barber-row-ivan')?.querySelector(
       'ui-avatar img, ui-avatar ui-async-image',
     );
     expect(face).not.toBeNull();
+
+    // ≙ a menu Picker in a Form row: «Бръснар» leads, and the chair's
+    // barber with the ⌃⌄ is the row's value, the picker's own trigger — no
+    // hand-drawn ⌃⌄ on a row that is a button.
+    const row = find(host, 'staff-visit-barber-row-ivan');
+    expect(row?.tagName.toLowerCase()).toBe('li');
+    expect(row?.hasAttribute('uitrailingdrops')).toBe(true);
+    expect(
+      row?.querySelector('ui-choice-menu')?.getAttribute('data-trigger'),
+    ).toBe('rowValue');
+    expect(text(host, 'staff-visit-barber-ivan-value')).toBe('Иван');
+    expect(
+      find(host, 'staff-visit-barber-ivan')?.getAttribute('aria-label'),
+    ).toBe('Бръснар: Иван');
+    expect(row?.querySelectorAll('ui-icon[uiName="field.popUp"]').length).toBe(
+      1,
+    );
+    // The trigger is the picker's value, not a row-wide hand-built button.
+    expect(
+      find(host, 'staff-visit-barber-ivan')?.hasAttribute('uilistrow'),
+    ).toBe(false);
 
     // The whole roster is offered, with a check against the current chair.
     click(host, 'staff-visit-barber-ivan');
@@ -831,6 +858,50 @@ describe('StaffVisitEditor', () => {
     ).toBeNull();
     // Нико's leg is untouched — the menu re-chaired the row it belongs to.
     expect(text(host, 'staff-visit-barber-niko')).toContain('Нико');
+  });
+
+  it('hands the focus to the new chair’s trigger: the old one left with its row', () => {
+    fixture.componentRef.setInput('uiBarbers', [
+      { id: 'ivan', label: 'Иван', tone: 0, avatarSrc: null },
+      { id: 'stefan', label: 'Стефан', tone: 2, avatarSrc: null },
+    ]);
+    const host = render();
+    document.body.appendChild(host);
+    click(host, 'staff-visit-barber-ivan');
+    fixture.detectChanges();
+    click(host, 'staff-visit-barber-pick-stefan');
+    fixture.detectChanges();
+    // The menu hands the focus back to the trigger that opened it, and the
+    // row keyed by Иван goes with it — the keyboard keeps its place.
+    expect(find(host, 'staff-visit-barber-ivan')).toBeNull();
+    expect(document.activeElement).toBe(
+      find(host, 'staff-visit-barber-stefan'),
+    );
+    host.remove();
+  });
+
+  it('states the chair as a fact on a settled visit, in its place’s ink', () => {
+    const host = render(
+      visit({
+        bookingStatus: BookingStatus.Cancelled,
+        statusLabel: 'Отказан',
+        resolution: {
+          bookingStatus: BookingStatus.Cancelled,
+          by: CancelledSide.Client,
+          whenLabel: '11:51',
+          detail: null,
+        },
+        primaryVerb: null,
+      }),
+    );
+    const row = find(host, 'staff-visit-barber-ivan');
+    expect(row?.tagName).toBe('LI');
+    expect(row?.querySelector('ui-choice-menu')).toBeNull();
+    const value = row?.querySelector('[uitrailing]');
+    expect(value?.textContent?.trim()).toBe('Иван');
+    // ≙ `LabeledContent` in a Form: the row's trailing slot gives a value
+    // the secondary ink by its place, so the value restates no ink.
+    expect(value?.hasAttribute('uiforegroundstyle')).toBe(false);
   });
 
   it('hands the frame the whole civil day, whatever the roster says', () => {
@@ -1081,12 +1152,96 @@ describe('StaffVisitEditor', () => {
     // (Read on screen: the «−»'s hidden name repeats it.)
     expect(visibleText(row)).toContain('Класическо подстригване');
 
-    // The «−» removes the seat; the swipe's own act is a button too.
-    expect(find(host, 'staff-visit-swipe-leg-seat-beard')?.tagName).toBe(
-      'BUTTON',
+    // The «−» removes the seat; the swipe's act is the row's swipe action
+    // (≙ `.swipeActions` with a `Button(role: .destructive)`): red behind
+    // the trailing edge, a glyph over «Премахни», named as the «−» is.
+    const act = find(host, 'staff-visit-swipe-leg-seat-beard');
+    expect(act?.tagName).toBe('BUTTON');
+    expect(act?.getAttribute('data-role')).toBe('destructive');
+    expect(act?.getAttribute('data-edge')).toBe('trailing');
+    const swipe = act?.closest('ui-swipe-actions');
+    expect(swipe?.querySelector('ui-list-row')).not.toBeNull();
+    expect(
+      find(host, 'staff-visit-leg-seat-beard')?.contains(swipe ?? null),
+    ).toBe(true);
+    expect(visibleText(act).trim()).toBe('Премахни');
+    expect(act?.getAttribute('aria-label')).toBe(
+      nameOf(find(host, 'staff-visit-remove-leg-seat-beard')),
     );
     click(host, 'staff-visit-remove-leg-seat-cut');
     expect(find(host, 'staff-visit-leg-seat-cut')).toBeNull();
+    // The act runs the same removal: a full swipe presses it.
+    click(host, 'staff-visit-swipe-leg-seat-beard');
+    expect(find(host, 'staff-visit-leg-seat-beard')).toBeNull();
+  });
+
+  it('opens a service row for a focused act, and takes the Escape that puts it back away from the sheet', () => {
+    const host = render();
+    document.body.appendChild(host);
+    const heard: string[] = [];
+    // The sheet's own Escape listens on a box around the editor.
+    host.addEventListener('keydown', (event) => heard.push(event.key));
+    const act = find(host, 'staff-visit-swipe-leg-seat-beard');
+    const swipe = act?.closest<HTMLElement>('ui-swipe-actions');
+
+    // The keyboard path: Tab from the «−» lands on the act, which shows.
+    act?.focus();
+    fixture.detectChanges();
+    expect(swipe?.getAttribute('data-swipe')).toBe('trailing');
+
+    act?.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    fixture.detectChanges();
+    expect(swipe?.style.getPropertyValue('--ui-swipe-offset')).toBe('0px');
+    expect(heard).toEqual([]);
+    // Focus goes back to the row, to the control Tab came from: the «−».
+    expect(document.activeElement).toBe(
+      find(host, 'staff-visit-remove-leg-seat-beard'),
+    );
+    // Nothing was removed, and the next Escape is the sheet's.
+    expect(find(host, 'staff-visit-leg-seat-beard')).not.toBeNull();
+    find(host, 'staff-visit-remove-leg-seat-beard')?.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    );
+    expect(heard).toEqual(['Escape']);
+    host.remove();
+  });
+
+  it('hands focus on when a focused service row leaves: to the «−» of the row below, then to the add row', () => {
+    const host = render();
+    document.body.appendChild(host);
+    // The keyboard path: Tab reaches the act, Return presses it.
+    const act = find(host, 'staff-visit-swipe-leg-seat-cut');
+    act?.focus();
+    fixture.detectChanges();
+    act?.click();
+    fixture.detectChanges();
+    expect(find(host, 'staff-visit-leg-seat-cut')).toBeNull();
+    expect(document.activeElement).toBe(
+      find(host, 'staff-visit-remove-leg-seat-beard'),
+    );
+
+    // The last row's «−»: the add row takes its place.
+    click(host, 'staff-visit-remove-leg-seat-beard');
+    expect(find(host, 'staff-visit-leg-seat-beard')).toBeNull();
+    expect(document.activeElement).toBe(find(host, 'staff-visit-add-service'));
+    host.remove();
+  });
+
+  it('leaves focus alone when a row goes by a tap that never focused it', () => {
+    const host = render();
+    document.body.appendChild(host);
+    const add = find(host, 'staff-visit-add-service');
+    add?.focus();
+    click(host, 'staff-visit-swipe-leg-seat-cut');
+    expect(find(host, 'staff-visit-leg-seat-cut')).toBeNull();
+    expect(document.activeElement).toBe(add);
+    host.remove();
   });
 
   describe('a stored seat’s person and variant are read, never offered (BUG-1, BUG-2)', () => {
@@ -1111,6 +1266,53 @@ describe('StaffVisitEditor', () => {
           },
         ] as unknown as VisitEditorVm['people'],
       });
+
+    it('hands focus back from an added seat’s act to its «−», past its person and variant chips', () => {
+      const host = render(party());
+      document.body.appendChild(host);
+      click(host, 'staff-visit-add-service');
+      click(host, 'staff-visit-service-cut:short');
+      click(host, 'staff-visit-service-apply');
+      const row = host.querySelector<HTMLElement>(
+        '[data-testid^="staff-visit-leg-draft-"]',
+      );
+      const seat =
+        row?.dataset['testid']?.replace('staff-visit-leg-', '') ?? '';
+      expect(find(host, `staff-visit-leg-person-${seat}`)).not.toBeNull();
+      expect(find(host, `staff-visit-leg-variant-${seat}`)).not.toBeNull();
+
+      // Shift+Tab from the act would land on the «−»; Escape lands there too.
+      const act = find(host, `staff-visit-swipe-leg-${seat}`);
+      act?.focus();
+      fixture.detectChanges();
+      act?.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: 'Escape',
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+      fixture.detectChanges();
+      expect(document.activeElement).toBe(
+        find(host, `staff-visit-remove-leg-${seat}`),
+      );
+      host.remove();
+    });
+
+    it('hands focus on when a focused person leaves: to the one below, whose row is all that is left', () => {
+      const host = render(party());
+      document.body.appendChild(host);
+      const remove = find(host, 'staff-visit-remove-client-user-martin');
+      remove?.focus();
+      click(host, 'staff-visit-remove-client-user-martin');
+      expect(find(host, 'staff-visit-client-user-martin-swipe')).toBeNull();
+      // The last person offers no «−»: their row takes the focus.
+      expect(find(host, 'staff-visit-remove-client-user-petar')).toBeNull();
+      expect(document.activeElement).toBe(
+        find(host, 'staff-visit-client-row-user-petar'),
+      );
+      host.remove();
+    });
 
     it('draws no «За кого» menu on a stored seat, and prints whose seat it is', () => {
       const host = render(party());
@@ -1368,7 +1570,7 @@ describe('StaffVisitEditor', () => {
   describe('adding a service', () => {
     const page = (host: HTMLElement) => find(host, 'staff-visit-page');
     const onPage = (host: HTMLElement) =>
-      page(host)?.getAttribute('data-page') === 'service';
+      page(host)?.getAttribute('data-visit-page') === 'service';
     /** The catalogue's PICKS — the cover cards, not the dock's own buttons. */
     const PICKS = 'cr-service-card[data-testid^="staff-visit-service-"]';
     const rows = (host: HTMLElement) => host.querySelectorAll(PICKS).length;
@@ -1383,7 +1585,7 @@ describe('StaffVisitEditor', () => {
       click(host, 'staff-visit-add-service');
       const editor = fixture.componentInstance;
       const head = () =>
-        host.querySelector('[data-page="service"] ui-sheet-headline');
+        host.querySelector('[data-visit-page="service"] ui-sheet-headline');
       const field = find(host, 'staff-visit-service-query') as HTMLInputElement;
       expect(editor.searchEngaged()).toBe(false);
       expect(head()?.hasAttribute('data-folded')).toBe(false);
@@ -1482,7 +1684,19 @@ describe('StaffVisitEditor', () => {
       expect(items[0]?.textContent).not.toContain(CATALOGUE[0]?.label);
       expect(items[0]?.textContent).not.toContain('мин');
       expect(find(host, 'staff-visit-service-apply')).toBeNull();
-      expect(find(host, 'staff-visit-page-done')).not.toBeNull();
+      const done = find(host, 'staff-visit-page-done');
+      expect(done).not.toBeNull();
+      // The ✓ stands in the bar (R14: its template is declared there), so
+      // it takes the bar's size and look, the page's Done drawn prominent —
+      // nothing written on it but its role — and docks as the bar's
+      // primary, on the thumb rail.
+      expect(done?.dataset['uiContext']).toBe('floatingBar');
+      expect(done?.dataset['role']).toBe('confirm');
+      expect(done?.dataset['controlSize']).toBe('large');
+      expect(done?.dataset['buttonStyle']).toBe('borderedProminent');
+      expect(done?.hasAttribute('data-icon-only')).toBe(true);
+      expect(done?.hasAttribute('data-primary-action')).toBe(true);
+      expect(done?.parentElement?.tagName).toBe('UI-SHEET-ACTION-BAR');
       // The ✓ pops the page.
       click(host, 'staff-visit-page-done');
       expect(page(host)).toBeNull();
@@ -2511,7 +2725,15 @@ describe('StaffVisitEditor', () => {
         ),
       ).not.toBeNull();
       expect(text(host, 'staff-visit-tip-value')).toBe('Без');
-      expect(row?.getAttribute('aria-label')).toBe('Бакшиш: Без');
+      // ≙ `DisclosureGroup(isExpanded:content:label:)`: the design
+      // system's group draws the row, its name read from its own lines
+      // (≙ a label view), and its `aria-controls` names what it unfolds.
+      const group = row?.closest('ui-disclosure-group');
+      expect(group).not.toBeNull();
+      expect(row?.hasAttribute('aria-label')).toBe(false);
+      expect(row?.getAttribute('aria-controls')).toBe(
+        find(host, 'staff-visit-tip-content')?.id,
+      );
       expect(
         row?.querySelector('ui-icon[data-name="field.expand"]'),
       ).not.toBeNull();
@@ -2520,12 +2742,10 @@ describe('StaffVisitEditor', () => {
       ).toBeNull();
       // Folded: the section is in the segment's tree, inert, and the
       // segment is not open.
-      expect(find(host, 'staff-visit-tip-section')?.hasAttribute('inert')).toBe(
+      expect(find(host, 'staff-visit-tip-content')?.hasAttribute('inert')).toBe(
         true,
       );
-      expect(
-        row?.closest('.staff-visit__extend')?.hasAttribute('data-open'),
-      ).toBe(false);
+      expect(group?.hasAttribute('data-expanded')).toBe(false);
       expect(find(host, 'staff-visit-dock-tip')).toBeNull();
 
       // Unfolded: the section under the row, inside the group, on no
@@ -2537,19 +2757,15 @@ describe('StaffVisitEditor', () => {
       expect(
         host.querySelector('ui-modal-sheet, ui-menu[data-open]'),
       ).toBeNull();
-      const section = find(host, 'staff-visit-tip-section');
+      const section = find(host, 'staff-visit-tip-content');
       expect(
         section?.closest('[data-testid="staff-visit-money"]'),
       ).not.toBeNull();
       // Inside the ROW'S OWN segment (owner, 2026-09-17: "the tip body inside
       // the tip row's body"), live now.
       expect(section?.hasAttribute('inert')).toBe(false);
-      expect(section?.closest('.staff-visit__extend')).toBe(
-        row?.closest('.staff-visit__extend'),
-      );
-      expect(
-        row?.closest('.staff-visit__extend')?.hasAttribute('data-open'),
-      ).toBe(true);
+      expect(section?.closest('ui-disclosure-group')).toBe(group);
+      expect(group?.hasAttribute('data-expanded')).toBe(true);
       const tiles = find(host, 'staff-visit-tip-tiles');
       const grid = tiles?.querySelector<HTMLElement>('[role="radiogroup"]');
       expect(grid?.style.getPropertyValue('--ui-choice-tiles-columns')).toBe(
@@ -2595,8 +2811,8 @@ describe('StaffVisitEditor', () => {
           'data-foreground-style',
         ),
       ).toBe('success');
-      expect(row?.getAttribute('aria-label')?.replace(/\s+/g, ' ')).toBe(
-        'Бакшиш: 2,00 €',
+      expect(text(host, 'staff-visit-tip')).toMatch(
+        /^Бакшиш\s*Оставен от клиента\s*2,00 €$/,
       );
       expect(text(host, 'staff-visit-dock-tip')).toBe('+2,00 € бакшиш');
       expect(
@@ -2604,7 +2820,7 @@ describe('StaffVisitEditor', () => {
           'data-foreground-style',
         ),
       ).toBe('success');
-      expect(find(host, 'staff-visit-tip-section')?.hasAttribute('inert')).toBe(
+      expect(find(host, 'staff-visit-tip-content')?.hasAttribute('inert')).toBe(
         false,
       );
       expect(host.hasAttribute('data-dirty')).toBe(true);
@@ -2645,7 +2861,7 @@ describe('StaffVisitEditor', () => {
         new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
       );
       fixture.detectChanges();
-      expect(find(host, 'staff-visit-tip-section')?.hasAttribute('inert')).toBe(
+      expect(find(host, 'staff-visit-tip-content')?.hasAttribute('inert')).toBe(
         true,
       );
       expect(row?.getAttribute('aria-expanded')).toBe('false');
@@ -2668,12 +2884,12 @@ describe('StaffVisitEditor', () => {
       expect(find(host, 'staff-visit-tip-field')).toBeNull();
       expect(text(host, 'staff-visit-tip-value')).toBe('Без');
       expect(find(host, 'staff-visit-dock-tip')).toBeNull();
-      expect(find(host, 'staff-visit-tip-section')?.hasAttribute('inert')).toBe(
+      expect(find(host, 'staff-visit-tip-content')?.hasAttribute('inert')).toBe(
         false,
       );
       expect(host.hasAttribute('data-dirty')).toBe(false);
       click(host, 'staff-visit-tip');
-      expect(find(host, 'staff-visit-tip-section')?.hasAttribute('inert')).toBe(
+      expect(find(host, 'staff-visit-tip-content')?.hasAttribute('inert')).toBe(
         true,
       );
       expect(row?.getAttribute('aria-expanded')).toBe('false');
@@ -2733,7 +2949,7 @@ describe('StaffVisitEditor', () => {
           priceCents: cents(1450),
         }),
       );
-      if (find(host, 'staff-visit-tip-section')?.hasAttribute('inert'))
+      if (find(host, 'staff-visit-tip-content')?.hasAttribute('inert'))
         click(host, 'staff-visit-tip');
       const ids = [
         ...host.querySelectorAll(
@@ -2778,7 +2994,7 @@ describe('StaffVisitEditor', () => {
           priceCents: cents(4500),
         }),
       );
-      if (find(host, 'staff-visit-tip-section')?.hasAttribute('inert'))
+      if (find(host, 'staff-visit-tip-content')?.hasAttribute('inert'))
         click(host, 'staff-visit-tip');
       expect(
         [
@@ -3037,7 +3253,16 @@ describe('StaffVisitEditor', () => {
       expect(row?.tagName).toBe('BUTTON');
       expect(row?.getAttribute('aria-expanded')).toBe('false');
       expect(row?.getAttribute('aria-haspopup')).toBeNull();
-      expect(row?.getAttribute('aria-label')).toBe('Салон: Креативо · Център');
+      // ≙ `DisclosureGroup(isExpanded:content:label:)`: the design
+      // system's group, its name read from its own two lines.
+      expect(row?.closest('ui-disclosure-group')).not.toBeNull();
+      expect(row?.hasAttribute('aria-label')).toBe(false);
+      expect(text(host, 'staff-visit-shop')).toMatch(
+        /^Салон\s*Креативо · Център$/,
+      );
+      expect(row?.getAttribute('aria-controls')).toBe(
+        find(host, 'staff-visit-shop-content')?.id,
+      );
       // The name is the row's own second line (owner: "the location name
       // doesn't make sense trailing — make it the description"), and the
       // trailing rail holds nothing but the chevron.
@@ -3063,10 +3288,10 @@ describe('StaffVisitEditor', () => {
       // Folded: the section is in the segment's tree, inert, and no map
       // has been built for a row nobody opened.
       expect(
-        find(host, 'staff-visit-shop-section')?.hasAttribute('inert'),
+        find(host, 'staff-visit-shop-content')?.hasAttribute('inert'),
       ).toBe(true);
       expect(
-        row?.closest('.staff-visit__extend')?.hasAttribute('data-open'),
+        row?.closest('ui-disclosure-group')?.hasAttribute('data-expanded'),
       ).toBe(false);
       expect(host.querySelector('ui-map')).toBeNull();
       expect(find(host, 'staff-visit-save')).toBeNull();
@@ -3082,10 +3307,10 @@ describe('StaffVisitEditor', () => {
       const row = find(host, 'staff-visit-shop');
       expect(row?.getAttribute('aria-expanded')).toBe('true');
       expect(find(host, 'staff-visit-page')).toBeNull();
-      const section = find(host, 'staff-visit-shop-section');
+      const section = find(host, 'staff-visit-shop-content');
       expect(section?.hasAttribute('inert')).toBe(false);
-      expect(section?.closest('.staff-visit__extend')).toBe(
-        row?.closest('.staff-visit__extend'),
+      expect(section?.closest('ui-disclosure-group')).toBe(
+        row?.closest('ui-disclosure-group'),
       );
       // THE VIEW PILL floats over the views' box — an icon-only capsule
       // segmented control in thick material, map | list, the map by
@@ -3131,6 +3356,14 @@ describe('StaffVisitEditor', () => {
       expect(map.uiPins().map((pin) => pin.id)).toEqual([
         'loc-center',
         'loc-mladost',
+      ]);
+      // Each pin is named by its shop, and its edge chip for what the chip
+      // does — it brings the shop into view and picks nothing.
+      expect(
+        map.uiPins().map((pin) => [pin.label, pin.indicatorLabel]),
+      ).toEqual([
+        ['Креативо · Център', 'Покажи Креативо · Център на картата'],
+        ['Креативо · Младост', 'Покажи Креативо · Младост на картата'],
       ]);
       expect(map.uiSelectedPinId()).toBe('loc-center');
       expect(map.uiSelectedZoom()).toBe(14.5);
@@ -3226,7 +3459,7 @@ describe('StaffVisitEditor', () => {
       click(host, 'staff-visit-shop');
       expect(row?.getAttribute('aria-expanded')).toBe('false');
       expect(
-        find(host, 'staff-visit-shop-section')?.hasAttribute('inert'),
+        find(host, 'staff-visit-shop-content')?.hasAttribute('inert'),
       ).toBe(true);
       expect(text(host, 'staff-visit-shop-value')).toBe('Креативо · Младост');
     });
@@ -3252,7 +3485,7 @@ describe('StaffVisitEditor', () => {
         find(host, 'staff-visit-shop-value')?.closest('ui-stack'),
       ).not.toBeNull();
       expect(find(host, 'staff-visit-shop-address')).toBeNull();
-      expect(find(host, 'staff-visit-shop-section')).toBeNull();
+      expect(find(host, 'staff-visit-shop-content')).toBeNull();
       // One shop: nothing to choose, nothing said.
       fixture.componentRef.setInput('uiShops', SHOPS.slice(0, 1));
       fixture.detectChanges();
@@ -3431,13 +3664,15 @@ describe('StaffVisitEditor', () => {
       const choose = find(host, 'staff-visit-choose-service');
       expect(choose?.closest('ui-sheet-action-bar')).not.toBeNull();
       expect(choose?.hasAttribute('disabled')).toBe(false);
+      // Not the save, so not its prominence: the bar's glass (R13).
+      expect(choose?.getAttribute('data-button-style')).toBe('glass');
       expect(text(host, 'staff-visit-choose-service')).toBe('Избери услуга');
 
       // The catalogue opens FOR Иван, and its picks seat for him.
       click(host, 'staff-visit-choose-service');
-      expect(find(host, 'staff-visit-page')?.getAttribute('data-page')).toBe(
-        'service',
-      );
+      expect(
+        find(host, 'staff-visit-page')?.getAttribute('data-visit-page'),
+      ).toBe('service');
       expect(servedFor(host)).toBe('Иван');
       click(host, 'staff-visit-service-fade');
       click(host, 'staff-visit-service-apply');
@@ -3667,7 +3902,9 @@ describe('StaffVisitEditor', () => {
       expect(find(host, 'staff-visit-new-client-phone')).toBeNull();
       expect(host.textContent).not.toContain('Няма съвпадение');
       click(host, 'staff-visit-new-client');
-      expect(find(host, 'staff-visit-page')?.dataset['page']).toBe('clientNew');
+      expect(find(host, 'staff-visit-page')?.dataset['visitPage']).toBe(
+        'clientNew',
+      );
       expect(
         (find(host, 'staff-visit-new-name') as HTMLInputElement).value,
       ).toBe('Мария');
@@ -3768,7 +4005,9 @@ describe('StaffVisitEditor', () => {
         find(host, 'staff-visit-client-query-glyph')?.getAttribute('data-kind'),
       ).toBe('phone');
       click(host, 'staff-visit-new-client');
-      expect(find(host, 'staff-visit-page')?.dataset['page']).toBe('clientNew');
+      expect(find(host, 'staff-visit-page')?.dataset['visitPage']).toBe(
+        'clientNew',
+      );
       expect(
         (find(host, 'staff-visit-new-name') as HTMLInputElement).value,
       ).toBe('');
@@ -4197,7 +4436,9 @@ describe('StaffVisitEditor', () => {
       expect(queryOf()).toBe('');
       type('Никой Никоев');
       enter();
-      expect(find(host, 'staff-visit-page')?.dataset['page']).toBe('clientNew');
+      expect(find(host, 'staff-visit-page')?.dataset['visitPage']).toBe(
+        'clientNew',
+      );
       expect(
         (find(host, 'staff-visit-new-name') as HTMLInputElement).value,
       ).toBe('Никой Никоев');
@@ -4553,12 +4794,13 @@ describe('StaffVisitEditor', () => {
           thumb?.getAttribute('ng-reflect-ui-src') ??
           'https://cdn/p1.jpg',
       ).toContain('p1.jpg');
-      // The add row: the note's own grammar, and its doors in the DS choice
-      // menu — the chair's and «Вид»'s own (owner, 2026-09-17: "why is it
-      // not using our ui menu the other dropdowns are using?"): the
-      // camera, the phone's pictures, the shop's. The phone's picker is
-      // one hidden input at the root, reached from the «От устройството»
-      // door inside its own tap.
+      // The add row: the note's own grammar, and its doors in the DS menu
+      // (owner, 2026-09-17: "why is it not using our ui menu the other
+      // dropdowns are using?") as COMMANDS (R13, ≙ SwiftUI's `Menu {
+      // Button(…) }`): the camera, the phone's pictures, the shop's — each
+      // opens, none is chosen. The phone's picker is one hidden input at
+      // the root, reached from the «От устройството» door inside its own
+      // tap.
       fixture.componentRef.setInput('uiCamera', true);
       fixture.detectChanges();
       const add = find(host, 'staff-visit-add-photo') as HTMLButtonElement;
@@ -4570,11 +4812,11 @@ describe('StaffVisitEditor', () => {
       ).not.toBeNull();
       click(host, 'staff-visit-add-photo');
       const menu = host.querySelector('ui-menu[data-open]');
-      expect(menu?.querySelector('ui-list-group')).not.toBeNull();
+      // Commands drawn by the menu: no list of rows, no option to tick.
+      expect(menu?.querySelector('ui-list-group')).toBeNull();
+      expect(menu?.querySelector('[role="menuitemradio"]')).toBeNull();
       const menuDoors = [
-        ...(menu?.querySelectorAll(
-          '[role="menuitemradio"], [role="menuitem"]',
-        ) ?? []),
+        ...(menu?.querySelectorAll('[role="menuitem"]') ?? []),
       ];
       expect(menuDoors.map((door) => door.getAttribute('data-testid'))).toEqual(
         [
@@ -4583,7 +4825,29 @@ describe('StaffVisitEditor', () => {
           'staff-visit-photo-system',
         ],
       );
-      expect(menuDoors[0]?.classList.contains('ui-list-row')).toBe(true);
+      expect(menuDoors.map((door) => door.tagName)).toEqual([
+        'BUTTON',
+        'BUTTON',
+        'BUTTON',
+      ]);
+      expect(
+        menuDoors.map((door) => [
+          door.getAttribute('data-menu-item-style'),
+          door.getAttribute('aria-checked'),
+          door.classList.contains('ui-list-row'),
+        ]),
+      ).toEqual([
+        ['command', null, false],
+        ['command', null, false],
+        ['command', null, false],
+      ]);
+      // Small glyphs, as the profile's photo menu and the seat menu draw
+      // their commands'.
+      expect(
+        menuDoors.map((door) =>
+          door.querySelector('ui-icon')?.getAttribute('data-scale'),
+        ),
+      ).toEqual(['small', 'small', 'small']);
       expect(text(host, 'staff-visit-photo-take')).toBe('Снимай');
       expect(
         menuDoors[0]?.querySelector('ui-icon[data-name="media.camera"]'),
@@ -4691,9 +4955,9 @@ describe('StaffVisitEditor', () => {
         removed.push(id),
       );
       click(host, 'staff-visit-photo-p-1');
-      expect(find(host, 'staff-visit-page')?.getAttribute('data-page')).toBe(
-        'photo',
-      );
+      expect(
+        find(host, 'staff-visit-page')?.getAttribute('data-visit-page'),
+      ).toBe('photo');
       // No title: the header names the day, as Photos does (R59, 12:05 in
       // the shop's clock on 26.08), and the page's own heading is for
       // assistive tech alone.
@@ -4749,6 +5013,8 @@ describe('StaffVisitEditor', () => {
       expect(find(host, 'staff-visit-total')).toBeNull();
       const remove = find(host, 'staff-visit-photo-remove');
       expect(remove?.getAttribute('data-role')).toBe('destructive');
+      // The bar's glass, in the role's red ink (R13).
+      expect(remove?.getAttribute('data-button-style')).toBe('glass');
       expect(text(host, 'staff-visit-photo-remove')).toBe('Изтрий снимката');
       click(host, 'staff-visit-photo-remove');
       expect(removed).toEqual(['p-1']);
@@ -4943,9 +5209,9 @@ describe('StaffVisitEditor', () => {
       fixture.detectChanges();
       click(host, 'staff-visit-add-photo');
       pickDoor(host, 'staff-visit-photo-take');
-      expect(find(host, 'staff-visit-page')?.getAttribute('data-page')).toBe(
-        'camera',
-      );
+      expect(
+        find(host, 'staff-visit-page')?.getAttribute('data-visit-page'),
+      ).toBe('camera');
       expect(fixture.componentInstance.pageTitle()).toBe('Снимай');
       const camera = find(host, 'staff-visit-camera');
       expect(camera?.tagName).toBe('UI-CAMERA-CAPTURE');
@@ -4980,9 +5246,9 @@ describe('StaffVisitEditor', () => {
       );
       click(host, 'staff-visit-add-photo');
       pickDoor(host, 'staff-visit-photo-system');
-      expect(find(host, 'staff-visit-page')?.getAttribute('data-page')).toBe(
-        'library',
-      );
+      expect(
+        find(host, 'staff-visit-page')?.getAttribute('data-visit-page'),
+      ).toBe('library');
       expect(fixture.componentInstance.pageTitle()).toBe('От галерията');
       // The shared showcase gallery — the barber's and the service's own
       // sheets' — just pictures, no names (owner: "exactly the same"), the
@@ -5150,7 +5416,7 @@ describe('StaffVisitEditor', () => {
       click(host, 'staff-visit-discount-row');
     const page = (host: HTMLElement) => find(host, 'staff-visit-page');
     const onPage = (host: HTMLElement) =>
-      page(host)?.getAttribute('data-page') === 'discount';
+      page(host)?.getAttribute('data-visit-page') === 'discount';
     /** The row's one-line reading of the bill. */
     const rowValue = (host: HTMLElement) =>
       text(host, 'staff-visit-discount-row-value');
@@ -5750,15 +6016,20 @@ describe('StaffVisitEditor', () => {
         uiMayDiscount: true,
       });
       openPage(host);
-      // «Вид»: the label leads, the VALUE is the trigger — plain, the
-      // root's own duration grammar — on the page's own group.
+      // «Вид»: the label leads, the VALUE is the trigger — the picker's
+      // own as a row's value (A.1: ≙ a menu Picker in a Form row), drawn
+      // by the picker standing in the row's trailing slot — on the page's
+      // own group.
       const trigger = find(host, 'staff-visit-discount-kind');
       expect(trigger?.tagName).toBe('BUTTON');
       expect(trigger?.closest('li')?.textContent).toContain('Вид');
       expect(
         trigger?.closest('[data-testid="staff-visit-page"]'),
       ).not.toBeNull();
-      expect(trigger?.classList.contains('staff-visit__row-title')).toBe(true);
+      expect(
+        trigger?.closest('ui-choice-menu')?.getAttribute('data-ui-context'),
+      ).toBe('listRow');
+      expect(trigger?.classList.contains('staff-visit__row-title')).toBe(false);
       expect(
         trigger?.querySelector('ui-icon[data-name="field.popUp"]'),
       ).not.toBeNull();
@@ -6059,9 +6330,9 @@ describe('StaffVisitEditor', () => {
       // the camera, and «Въведи на ръка» in the dock: nothing to confirm,
       // nothing to apply.
       click(host, 'staff-visit-discount-scan');
-      expect(find(host, 'staff-visit-page')?.getAttribute('data-page')).toBe(
-        'scan',
-      );
+      expect(
+        find(host, 'staff-visit-page')?.getAttribute('data-visit-page'),
+      ).toBe('scan');
       expect(fixture.componentInstance.pageTitle()).toBe('Сканирай код');
       expect(fixture.componentInstance.depth()).toBe(1);
       expect(find(host, 'staff-visit-scanner')).not.toBeNull();
@@ -6432,13 +6703,16 @@ describe('StaffVisitEditor', () => {
       // them doesn't seem right as an Apple HIG guide" — what is applied
       // is content, «Вид» and its door the form) — «Няма» on a clean bill
       // — and asleep: nothing to unfold. Its chevron is the tip row's, not
-      // a page's «›».
+      // a page's «›». The row and its fold are the DS disclosure group
+      // (≙ `DisclosureGroup(isExpanded:)`, A.14): the label row takes the
+      // test id, the folded content `<id>-content`.
       const group = find(host, 'staff-visit-discount-lines-group');
       const row = find(
         host,
         'staff-visit-discount-lines-row',
       ) as HTMLButtonElement;
       expect(row.tagName).toBe('BUTTON');
+      expect(row.closest('ui-disclosure-group')).not.toBeNull();
       expect(group?.classList.contains('ui-list-group')).toBe(true);
       expect(group?.children.length).toBe(1);
       expect(group?.children[0]?.contains(row)).toBe(true);
@@ -6456,7 +6730,10 @@ describe('StaffVisitEditor', () => {
       expect(text(host, 'staff-visit-discount-lines-value')).toBe('Няма');
       expect(row.disabled).toBe(true);
       expect(row.getAttribute('aria-expanded')).toBe('false');
-      expect(row.getAttribute('aria-label')).toBe('Приложени: Няма');
+      // Named by what it shows: the label, then the value it comes to.
+      expect(row.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+        'Приложени Няма',
+      );
       expect(
         row.querySelector('ui-icon[data-name="field.expand"]'),
       ).not.toBeNull();
@@ -6464,7 +6741,9 @@ describe('StaffVisitEditor', () => {
         row.querySelector('ui-icon[data-name="nav.disclosure"]'),
       ).toBeNull();
       expect(
-        find(host, 'staff-visit-discount-lines')?.hasAttribute('inert'),
+        find(host, 'staff-visit-discount-lines-row-content')?.hasAttribute(
+          'inert',
+        ),
       ).toBe(true);
       expect(applied(host)).toEqual([]);
       // Right under the page's head (the DS headline since 2026-09-24).
@@ -6505,7 +6784,9 @@ describe('StaffVisitEditor', () => {
       // On the sum's door the row is the one sign of both, still folded.
       pickKind(host, 'amount');
       expect(
-        find(host, 'staff-visit-discount-lines')?.hasAttribute('inert'),
+        find(host, 'staff-visit-discount-lines-row-content')?.hasAttribute(
+          'inert',
+        ),
       ).toBe(true);
       expect(text(host, 'staff-visit-discount-lines-value')).toBe(
         '2 отстъпки (7,30 €)',
@@ -6519,12 +6800,21 @@ describe('StaffVisitEditor', () => {
       click(host, 'staff-visit-discount-lines-row');
       expect(row.getAttribute('aria-expanded')).toBe('true');
       const section = find(host, 'staff-visit-discount-lines');
-      expect(section?.hasAttribute('inert')).toBe(false);
-      expect(section?.closest('.staff-visit__extend')).toBe(
-        row.closest('.staff-visit__extend'),
+      const content = find(host, 'staff-visit-discount-lines-row-content');
+      expect(content?.hasAttribute('inert')).toBe(false);
+      expect(content?.contains(section ?? null)).toBe(true);
+      expect(section?.closest('ui-disclosure-group')).toBe(
+        row.closest('ui-disclosure-group'),
       );
       expect(
-        row.closest('.staff-visit__extend')?.hasAttribute('data-open'),
+        row.closest('ui-disclosure-group')?.hasAttribute('data-expanded'),
+      ).toBe(true);
+      // The value steps aside while the tickets show (R24: this sheet's
+      // own class on its own span), and comes back as the group folds.
+      expect(
+        find(host, 'staff-visit-discount-lines-value')?.classList.contains(
+          'staff-visit__fold-value--gone',
+        ),
       ).toBe(true);
       expect(applied(host)).toEqual([
         'staff-visit-discount-code:BEARD5',
@@ -6559,7 +6849,9 @@ describe('StaffVisitEditor', () => {
       expect(row.disabled).toBe(true);
       expect(row.getAttribute('aria-expanded')).toBe('false');
       expect(
-        find(host, 'staff-visit-discount-lines')?.hasAttribute('inert'),
+        find(host, 'staff-visit-discount-lines-row-content')?.hasAttribute(
+          'inert',
+        ),
       ).toBe(true);
       pickKind(host, 'promo');
       expect(stateOf(host, 'staff-visit-discount-promo-BEARD5')).toBe('offer');
@@ -6574,7 +6866,9 @@ describe('StaffVisitEditor', () => {
       expect(rowValue(host)).toBe('BEARD5 (5,00 €)');
       openPage(host);
       expect(
-        find(host, 'staff-visit-discount-lines')?.hasAttribute('inert'),
+        find(host, 'staff-visit-discount-lines-row-content')?.hasAttribute(
+          'inert',
+        ),
       ).toBe(true);
       expect(text(host, 'staff-visit-discount-lines-value')).toBe(
         'BEARD5 (5,00 €)',
@@ -6685,7 +6979,9 @@ describe('StaffVisitEditor', () => {
       query.dispatchEvent(new Event('input'));
       fixture.detectChanges();
       click(host, 'staff-visit-new-client-dock');
-      expect(find(host, 'staff-visit-page')?.dataset['page']).toBe('clientNew');
+      expect(find(host, 'staff-visit-page')?.dataset['visitPage']).toBe(
+        'clientNew',
+      );
       expect(
         (find(host, 'staff-visit-new-name') as HTMLInputElement).value,
       ).toBe('');
@@ -6705,7 +7001,9 @@ describe('StaffVisitEditor', () => {
       click(host, 'staff-visit-new-client-save');
       // A person just created has no service: the catalogue opens for
       // them at once (the auto-push flow, 2026-09-24).
-      expect(find(host, 'staff-visit-page')?.dataset['page']).toBe('service');
+      expect(find(host, 'staff-visit-page')?.dataset['visitPage']).toBe(
+        'service',
+      );
       expect(servedFor(host)).toBe('Петър Нов');
       back();
       const row = host.querySelector<HTMLElement>(
@@ -6780,7 +7078,9 @@ describe('StaffVisitEditor', () => {
         fixture.detectChanges();
         click(host, 'staff-visit-new-client-save');
         // The catalogue opens for the newcomer; leave it for the next one.
-        expect(find(host, 'staff-visit-page')?.dataset['page']).toBe('service');
+        expect(find(host, 'staff-visit-page')?.dataset['visitPage']).toBe(
+          'service',
+        );
         back();
       };
       click(host, 'staff-visit-add-client');
@@ -6812,7 +7112,7 @@ describe('StaffVisitEditor', () => {
       click(host, 'staff-visit-add-client');
       click(host, 'staff-visit-new-client-dock');
       back();
-      expect(find(host, 'staff-visit-page')?.dataset['page']).toBe(
+      expect(find(host, 'staff-visit-page')?.dataset['visitPage']).toBe(
         'clientSearch',
       );
       back();
@@ -6983,9 +7283,9 @@ describe('StaffVisitEditor', () => {
         click(host, 'staff-visit-add-service');
         // A glyph chip brings another person onto the visit.
         click(host, 'staff-visit-service-add-client');
-        expect(find(host, 'staff-visit-page')?.getAttribute('data-page')).toBe(
-          'clientSearch',
-        );
+        expect(
+          find(host, 'staff-visit-page')?.getAttribute('data-visit-page'),
+        ).toBe('clientSearch');
         back();
         expect(
           host.querySelectorAll('[data-testid="staff-visit-service-person"]')
@@ -7033,9 +7333,9 @@ describe('StaffVisitEditor', () => {
         click(host, 'staff-visit-client-user-petar');
         click(host, 'staff-visit-page-done');
 
-        expect(find(host, 'staff-visit-page')?.getAttribute('data-page')).toBe(
-          'service',
-        );
+        expect(
+          find(host, 'staff-visit-page')?.getAttribute('data-visit-page'),
+        ).toBe('service');
         expect(servedFor(host)).toBe('Мартин Илиев');
         click(host, 'staff-visit-service-fade');
         click(host, 'staff-visit-service-apply');
@@ -7320,12 +7620,32 @@ describe('StaffVisitEditor', () => {
         );
         const remove = find(host, 'staff-visit-remove-client-guest-son');
         expect(nameOf(remove)).toBe('Махни: Синът');
+        // The swipe's act, the row's destructive swipe action: its name
+        // starts with the word it shows.
+        const act = find(host, 'staff-visit-swipe-client-guest-son');
+        expect(act?.getAttribute('data-role')).toBe('destructive');
+        expect(visibleText(act).trim()).toBe('Премахни');
+        expect(act?.getAttribute('aria-label')).toBe('Премахни: Синът');
+        expect(
+          find(host, 'staff-visit-client-guest-son-swipe')?.contains(
+            act ?? null,
+          ),
+        ).toBe(true);
         // The row itself still opens the person's page.
         expect(find(host, 'staff-visit-client-row-guest-son')?.tagName).toBe(
           'BUTTON',
         );
-        remove?.click();
+        // The keyboard path, through the act: focus goes on to the add row,
+        // which takes the last person's place.
+        document.body.appendChild(host);
+        act?.focus();
         fixture.detectChanges();
+        act?.click();
+        fixture.detectChanges();
+        expect(document.activeElement).toBe(
+          find(host, 'staff-visit-add-client'),
+        );
+        host.remove();
         expect(find(host, 'staff-visit-client-row-guest-son')).toBeNull();
         expect(find(host, 'staff-visit-leg-seat-kid')).toBeNull();
         expect(find(host, 'staff-visit-leg-seat-cut')).not.toBeNull();
@@ -7354,9 +7674,9 @@ describe('StaffVisitEditor', () => {
         expect(find(host, 'staff-visit-save')).toBeNull();
         expect(find(host, 'staff-visit-choose-service')).not.toBeNull();
         click(host, 'staff-visit-choose-service');
-        expect(find(host, 'staff-visit-page')?.getAttribute('data-page')).toBe(
-          'service',
-        );
+        expect(
+          find(host, 'staff-visit-page')?.getAttribute('data-visit-page'),
+        ).toBe('service');
       });
 
       it("names whose share a party chair's cancel calls off", () => {
@@ -8262,7 +8582,8 @@ describe('StaffVisitEditor — the client card (client.profile on)', () => {
   const host = () => fixture.nativeElement as HTMLElement;
   const find = (testId: string) =>
     host().querySelector<HTMLElement>(`[data-testid="${testId}"]`);
-  const pageKind = () => find('staff-visit-page')?.getAttribute('data-page');
+  const pageKind = () =>
+    find('staff-visit-page')?.getAttribute('data-visit-page');
   const child = <T>(type: Type<T>): T => {
     const found = fixture.debugElement.query(By.directive(type));
     expect(found).not.toBeNull();
@@ -9118,13 +9439,32 @@ describe('StaffVisitEditor — the client card (client.profile on)', () => {
     ).not.toBeNull();
     expect(verb?.closest('ui-sheet-action-bar')).not.toBeNull();
     // Hugged beside the ✓, and a long service name wraps inside it on a
-    // narrow phone rather than pushing the ✓ off the edge.
-    expect(verb?.getAttribute('data-button-style')).toBe('bordered');
+    // narrow phone rather than pushing the ✓ off the edge. Beside the bar's
+    // key action it stands on the bar's glass (R13).
+    expect(verb?.getAttribute('data-button-style')).toBe('glass');
     expect(verb?.getAttribute('data-control-size')).toBe('large');
     expect(verb?.hasAttribute('data-multiline')).toBe(true);
     expect(verb?.classList.contains('staff-visit__detail-add')).toBe(true);
-    // Beside the ✓, which stays; the body carries no verb of its own.
+    // Beside the ✓, which stays; the body carries no verb of its own. The
+    // ✓ is the bar's primary on the thumb rail, and the verb travels with
+    // it there: the bar's Spacer stands before the two.
     expect(find('staff-visit-page-done')).not.toBeNull();
+    expect(verb?.nextElementSibling).toBe(find('staff-visit-page-done'));
+    expect(verb?.previousElementSibling?.tagName).toBe('UI-SPACER');
+    // The ✓ keeps its disc beside a long verb: it is the bar's primary and
+    // icon-only, which the bar holds at its square — it has no words to cut
+    // (A.11, sheet-action-bar.css) — so the verb wraps instead (measured in
+    // a browser beside «Добави оформяне на брада» at 320 and 330: 52 × 52).
+    // jsdom lays nothing out; the sheet writes no rule of its own for it.
+    const done = find('staff-visit-page-done');
+    expect(done?.hasAttribute('data-primary-action')).toBe(true);
+    expect(done?.hasAttribute('data-icon-only')).toBe(true);
+    expect(
+      readFileSync(
+        resolve(__dirname, 'staff-visit-editor.sections.css'),
+        'utf8',
+      ),
+    ).not.toContain('page-done');
     expect(
       host().querySelector(
         'lib-achievement-detail [data-testid="staff-visit-detail-add"]',

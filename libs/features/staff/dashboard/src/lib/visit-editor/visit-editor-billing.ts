@@ -45,7 +45,6 @@ import {
   codeNoteOf,
   discountApplyVm,
   discountKindLabelOf,
-  discountKindName,
   discountKindOptions,
   discountLineVm,
   discountRowName,
@@ -53,21 +52,15 @@ import {
   discountWhisper,
   dockBillVm,
   grantOfferVm,
-  linesRowName,
   PERCENT_MARKS,
   percentValueText,
   promoOfferVm,
   tipPresetsVm,
   tipReadoutOf,
-  tipRowName,
   tipTilesVm,
   voucherLineVm,
 } from './visit-discount.presenter';
-import {
-  shopReadoutOf,
-  shopRowName,
-  shopViews,
-} from './visit-editor.presenter';
+import { shopPinsOf, shopReadoutOf, shopViews } from './visit-editor.presenter';
 import {
   type DiscountApplyVm,
   DiscountCodeState,
@@ -227,7 +220,6 @@ export function createVisitEditorBilling(deps: VisitEditorBillingDeps) {
   const tipTiles = computed(() => tipTilesVm(tipPresets(), deps.words()));
   const tipCustomShown = computed(() => tipTileId() === TipTile.Other);
   const tipReadout = computed(() => tipReadoutOf(tipCents(), deps.wording()));
-  const tipRowNameVm = computed(() => tipRowName(tipReadout(), deps.words()));
   const tipCustomCents = computed<PriceCents | null>(() =>
     tipIsCustom() ? tipCents() : null,
   );
@@ -286,21 +278,13 @@ export function createVisitEditorBilling(deps: VisitEditorBillingDeps) {
     return deps.uiShops().find((entry) => entry.id === id) ?? null;
   });
   const shopReadout = computed(() => shopReadoutOf(shop(), deps.words()));
-  const shopRowNameVm = computed(() =>
-    shopRowName(shopReadout(), deps.words()),
-  );
   const shopView = signal<ShopView>(ShopView.Map);
   const shopViewsVm = computed(() => shopViews(deps.words()));
   function setShopView(id: string): void {
     if (Tag.has(ShopView, id)) shopView.set(id);
   }
   const shopPins = computed<readonly UiMapPin[]>(() =>
-    deps.uiShops().map((entry) => ({
-      id: entry.id,
-      lat: entry.lat,
-      lng: entry.lng,
-      label: entry.label,
-    })),
+    shopPinsOf(deps.uiShops(), deps.words()),
   );
   function toggleShop(): void {
     const open = !shopOpen();
@@ -455,9 +439,6 @@ export function createVisitEditorBilling(deps: VisitEditorBillingDeps) {
   const discountKindLabel = computed(() =>
     discountKindLabelOf(discountKinds(), discountKind()),
   );
-  const discountKindNameVm = computed(() =>
-    discountKindName(discountKindLabel(), deps.words()),
-  );
 
   const figureRead = computed<
     CouponValue.PercentOff | CouponValue.FixedAmount | null
@@ -533,16 +514,10 @@ export function createVisitEditorBilling(deps: VisitEditorBillingDeps) {
   const linesRowValue = computed(() =>
     discountSummary(deps.words().discountCount),
   );
-  const linesRowNameVm = computed(() =>
-    linesRowName(linesRowValue(), deps.words()),
-  );
   const linesOpen = linkedSignal<boolean, boolean>({
     source: () => linesRowValue().applied,
     computation: (applied, previous) => applied && (previous?.value ?? false),
   });
-  function toggleLines(): void {
-    linesOpen.update((open) => !open);
-  }
 
   const discountWhisperVm = computed(() =>
     discountWhisper(
@@ -935,7 +910,6 @@ export function createVisitEditorBilling(deps: VisitEditorBillingDeps) {
     foldTip,
     pickTip,
     setTip,
-    tipRowName: tipRowNameVm,
     tipCustomCents,
     setTipFromEntry,
     shopOpen,
@@ -943,7 +917,6 @@ export function createVisitEditorBilling(deps: VisitEditorBillingDeps) {
     multiShop,
     shop,
     shopReadout,
-    shopRowName: shopRowNameVm,
     shopView,
     shopViews: shopViewsVm,
     setShopView,
@@ -956,7 +929,6 @@ export function createVisitEditorBilling(deps: VisitEditorBillingDeps) {
     discountKinds,
     discountKind,
     discountKindLabel,
-    discountKindName: discountKindNameVm,
     pickDiscountKind,
     openDiscountPage,
     resetDiscountEntry,
@@ -994,13 +966,11 @@ export function createVisitEditorBilling(deps: VisitEditorBillingDeps) {
     codeRefused,
     discountLines,
     linesOpen,
-    toggleLines,
     voucherLines,
     grantChoices,
     discountWhisper: discountWhisperVm,
     discountRowValue,
     linesRowValue,
-    linesRowName: linesRowNameVm,
     discountRowName: discountRowNameVm,
     dockBillWords,
     applyGrant,

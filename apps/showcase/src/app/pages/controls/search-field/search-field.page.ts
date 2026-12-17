@@ -1,11 +1,14 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { UiButton } from '@creativo/ui/button';
 import {
   UiChip,
   UiSearchDropdown,
   UiSearchField,
   type UiSearchFieldToken,
 } from '@creativo/ui/controls';
+import { UiLabel } from '@creativo/ui/icons';
 import { UiScrollRow, UiStack } from '@creativo/ui/layout';
+import { UiPageActionBar } from '@creativo/ui/patterns';
 import { ScDemo } from '@showcase/shared/demo';
 import {
   ScAnatomy,
@@ -45,7 +48,10 @@ function token(
     ScPage,
     ScPractice,
     ScSection,
+    UiButton,
     UiChip,
+    UiLabel,
+    UiPageActionBar,
     UiScrollRow,
     UiSearchDropdown,
     UiSearchField,
@@ -55,7 +61,8 @@ function token(
   styleUrl: './search-field.page.css',
 })
 export class SearchFieldPage {
-  /** Its context table, as the element resolves with it. */
+  /** Its context table, as the element resolves with it (a flag prints by
+   *  its name, `contextTableOf`). */
   protected readonly contextLooks = SEARCH_FIELD_LOOKS;
 
   /** The element's pieces, found on the live element by selector. */
@@ -87,6 +94,7 @@ export class SearchFieldPage {
   protected readonly many = signal('');
   protected readonly dropped = signal('');
   protected readonly docked = signal('');
+  protected readonly onGlass = signal('');
   protected readonly dockedFocused = signal(false);
 
   private readonly all: readonly UiSearchFieldToken[] = [

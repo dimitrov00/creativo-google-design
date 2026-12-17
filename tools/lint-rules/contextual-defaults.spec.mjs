@@ -1,6 +1,8 @@
 import { RuleTester } from 'eslint';
 import templateParser from '@angular-eslint/template-parser';
+import { readFileSync } from 'node:fs';
 import { contextualDefaults } from './contextual-defaults.mjs';
+import { VALUE_FIELD_STYLE_UNSET } from './ui-contexts.mjs';
 
 const tester = new RuleTester({
   languageOptions: { parser: templateParser },
@@ -79,12 +81,38 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
     {
       code: '<ui-search-field uiControlSize="large" uiFill />',
     },
+    // A value field's words alone are the opt-out from its own capsule
+    // (R18): `plain` differs from every place, so it stays.
+    {
+      code: '<ui-list-row><ui-unit-field uiTrailing uiValueFieldStyle="plain" uiUnit="мин" /></ui-list-row>',
+    },
+    {
+      code: '<ui-card><ui-time-field uiValueFieldStyle="plain" uiLabel="Начало" /></ui-card>',
+    },
+    // A bound style is resolved at run time.
+    {
+      code: '<ui-list-row><ui-time-field uiTrailing [uiValueFieldStyle]="style()" /></ui-list-row>',
+    },
+    // A field this template does not place keeps `plain` and a bound style
+    // as anywhere, and a size: its rung is its place's, which is unknown.
+    {
+      code: '<ui-unit-field uiValueFieldStyle="plain" uiUnit="мин" />',
+    },
+    {
+      code: '<div class="slot"><ui-time-field [uiValueFieldStyle]="style()" uiControlSize="small" /></div>',
+    },
     // A switch in a row and a picker in a top bar are drawn there.
     {
       code: '<ui-list-row>Напомняния<button uiSwitch uiTrailing aria-label="Напомняния"></button></ui-list-row>',
     },
     {
       code: '<ui-toolbar><ui-segmented-control [uiSegments]="views" /></ui-toolbar>',
+    },
+    // A bar gives a segmented switch the bar's rung, regular (R4 revised
+    // 2026-12-17), so the small one there is a deliberate difference and
+    // stays.
+    {
+      code: '<ui-toolbar><ui-segmented-control uiControlSize="small" [uiSegments]="views" /></ui-toolbar>',
     },
     // A menu's trigger stands where the menu stands, not in it.
     {
@@ -155,6 +183,11 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
     },
     {
       code: '<ui-list-row><ui-avatar-group><ui-avatar uiControlSize="regular" uiName="Ана" /></ui-avatar-group></ui-list-row>',
+    },
+    // A notice gives its action the accent (owner ruling R11): a neutral
+    // action differs from it on purpose, and stays.
+    {
+      code: '<ui-notice><button uiButton uiNoticeActions uiTint="neutral">Опитай пак</button></ui-notice>',
     },
   ],
   invalid: [
@@ -564,6 +597,9 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
         },
       ],
     },
+    // A bar gives a segmented control the bar's rung, as tall as its
+    // buttons (owner ruling R4, revised 2026-12-17; ≙ a segmented Picker in
+    // an iOS 26 ToolbarItem).
     {
       code: '<ui-toolbar><ui-segmented-control uiControlSize="regular" [uiSegments]="views" /></ui-toolbar>',
       output:
@@ -577,6 +613,102 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
             element: 'ui-segmented-control',
             section: '5.6',
             contexts: 'topBar',
+          },
+        },
+      ],
+    },
+    // A value field draws its capsule wherever it stands (R18, ≙ a compact
+    // DatePicker's), so `bordered` restates it in every place.
+    {
+      code: '<ui-list-row><ui-time-field uiTrailing uiValueFieldStyle="bordered" uiLabel="Начало" /></ui-list-row>',
+      output:
+        '<ui-list-row><ui-time-field uiTrailing uiLabel="Начало" /></ui-list-row>',
+      errors: [
+        {
+          messageId: 'redundant',
+          data: {
+            input: 'uiValueFieldStyle',
+            value: 'bordered',
+            element: 'ui-time-field',
+            section: '5.4',
+            contexts: 'listRow',
+          },
+        },
+      ],
+    },
+    {
+      code: '<ui-card><ui-unit-field uiValueFieldStyle="bordered" uiUnit="дни" /></ui-card>',
+      output: '<ui-card><ui-unit-field uiUnit="дни" /></ui-card>',
+      errors: [
+        {
+          messageId: 'redundant',
+          data: {
+            input: 'uiValueFieldStyle',
+            value: 'bordered',
+            element: 'ui-unit-field',
+            section: '5.4',
+            contexts: 'card',
+          },
+        },
+      ],
+    },
+    // …and wherever the template does not say where the field stands: the
+    // capsule is no place's, so `bordered` restates it there too.
+    {
+      code: '<ui-time-field uiValueFieldStyle="bordered" uiLabel="Начало" />',
+      output: '<ui-time-field uiLabel="Начало" />',
+      errors: [
+        {
+          messageId: 'redundantEverywhere',
+          data: {
+            input: 'uiValueFieldStyle',
+            value: 'bordered',
+            element: 'ui-time-field',
+            section: '5.4',
+          },
+        },
+      ],
+    },
+    {
+      code: '<div class="slot"><ui-unit-field uiControlSize="small" uiValueFieldStyle="bordered" uiUnit="дни" /></div>',
+      output:
+        '<div class="slot"><ui-unit-field uiControlSize="small" uiUnit="дни" /></div>',
+      errors: [
+        {
+          messageId: 'redundantEverywhere',
+          data: {
+            input: 'uiValueFieldStyle',
+            value: 'bordered',
+            element: 'ui-unit-field',
+            section: '5.4',
+          },
+        },
+      ],
+    },
+    // The row's rung and the capsule both restate it: one fix deletes both.
+    {
+      code: '<ui-list-row><ui-unit-field uiTrailing uiControlSize="small" uiValueFieldStyle="bordered" uiUnit="мин" /></ui-list-row>',
+      output:
+        '<ui-list-row><ui-unit-field uiTrailing uiUnit="мин" /></ui-list-row>',
+      errors: [
+        {
+          messageId: 'redundant',
+          data: {
+            input: 'uiControlSize',
+            value: 'small',
+            element: 'ui-unit-field',
+            section: '5.4',
+            contexts: 'listRow',
+          },
+        },
+        {
+          messageId: 'redundant',
+          data: {
+            input: 'uiValueFieldStyle',
+            value: 'bordered',
+            element: 'ui-unit-field',
+            section: '5.4',
+            contexts: 'listRow',
           },
         },
       ],
@@ -664,6 +796,25 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
         },
       ],
     },
+    // A notice's action is the accent's bordered button (owner ruling R11):
+    // the accent written out restates it.
+    {
+      code: '<ui-notice><button uiButton uiNoticeActions uiTint="accent">Опитай пак</button></ui-notice>',
+      output:
+        '<ui-notice><button uiButton uiNoticeActions>Опитай пак</button></ui-notice>',
+      errors: [
+        {
+          messageId: 'redundant',
+          data: {
+            input: 'uiTint',
+            value: 'accent',
+            contexts: 'content',
+            element: 'button',
+            section: '5.1',
+          },
+        },
+      ],
+    },
     // A list row's count, written out: its accent is the row's (§ 5.3).
     {
       code: '<ui-list-row><span uiBadge uiTone="accent">3</span></ui-list-row>',
@@ -734,4 +885,25 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
       ],
     },
   ],
+});
+
+// The lint's unset value-field style is the elements' own default: a field
+// that changed its default without the table would let the rule delete a
+// look the template meant.
+describe('the value fields’ unset style', () => {
+  for (const field of ['unit-field', 'time-field']) {
+    it(`is ui-${field}'s own default`, () => {
+      const source = readFileSync(
+        new URL(
+          `../../libs/ui/controls/src/lib/${field}/${field}.ts`,
+          import.meta.url,
+        ),
+        'utf8',
+      );
+      const declared = source.match(
+        /uiValueFieldStyle = input<UiValueFieldStyle>\('(\w+)'\)/,
+      );
+      expect(declared?.[1]).toBe(VALUE_FIELD_STYLE_UNSET);
+    });
+  }
 });

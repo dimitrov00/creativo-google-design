@@ -87,6 +87,21 @@
   max-inline-size: 9rem;
 }
 
+/* The bar's controls, as one group of the bar (`uiPageActions`): laid out
+   as the bar lays its own children out — one row on the controls' shared
+   floor, the bar's gap, the secondaries never under their own box. The
+   bar's contract docks the primary trailing inside the group. */
+.booking-services__actions {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sys-space-compact);
+}
+
+.booking-services__add-guest,
+.booking-services__actions > .booking-count-anchor {
+  flex-shrink: 0;
+}
+
 /*
  * ONE count indicator, used twice.
  *

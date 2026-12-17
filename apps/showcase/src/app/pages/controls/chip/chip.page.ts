@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  signal,
+} from '@angular/core';
 import type { UiControlSize } from '@creativo/ui/environment';
 import { UiChip } from '@creativo/ui/controls';
 import { UiFlow, UiStack } from '@creativo/ui/layout';
@@ -17,6 +22,12 @@ import { ScPractice } from '@showcase/shared/practice';
 import { ScSection } from '@showcase/shared/section';
 import { CHIP_LOOKS } from '@creativo/ui/controls';
 import { ScContextTable } from '@showcase/shared/context-table';
+
+/** One chip of the live filter row: the id the code keeps, the word it says. */
+interface ChipFilter {
+  readonly id: string;
+  readonly label: string;
+}
 
 @Component({
   selector: 'cr-chip-page',
@@ -62,23 +73,39 @@ export class ChipPage {
   protected readonly sizes: UiControlSize[] = ['small', 'regular', 'large'];
   protected readonly selectedStates = [false, true];
 
-  /** Live filter row — one selection Set, toggled per chip. */
-  protected readonly filters = ['Balayage', 'Blowout', 'Color', 'Spa day'];
+  /**
+   * Live filter row — one selection Set of ids, toggled per chip. A chip
+   * says its label, a demo word the sample language turns; the readout
+   * under the row is the Set itself, in code, so it says the ids.
+   */
+  protected readonly filters: readonly ChipFilter[] = [
+    { id: 'balayage', label: 'Balayage' },
+    { id: 'blowout', label: 'Blowout' },
+    { id: 'color', label: 'Color' },
+    { id: 'spa-day', label: 'Spa day' },
+  ];
   protected readonly selection = signal<ReadonlySet<string>>(
-    new Set(['Color']),
+    new Set(['color']),
   );
+  /** `selected = ['color']`: the Set's ids in the row's order. */
+  protected readonly readout = computed(() => {
+    const ids = this.filters
+      .filter((filter) => this.selection().has(filter.id))
+      .map((filter) => `'${filter.id}'`);
+    return `selected = [${ids.join(', ')}]`;
+  });
 
-  protected isSelected(filter: string): boolean {
-    return this.selection().has(filter);
+  protected isSelected(id: string): boolean {
+    return this.selection().has(id);
   }
 
-  protected toggle(filter: string): void {
+  protected toggle(id: string): void {
     this.selection.update((previous) => {
       const next = new Set(previous);
-      if (next.has(filter)) {
-        next.delete(filter);
+      if (next.has(id)) {
+        next.delete(id);
       } else {
-        next.add(filter);
+        next.add(id);
       }
       return next;
     });

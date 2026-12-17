@@ -7,6 +7,8 @@ export const ELEMENT_PAGE_LOADERS: Readonly<
   Record<ElementPageSlug, () => Promise<ElementPageContent>>
 > = {
   button: () => import('./pages/button.page.generated').then((m) => m.PAGE),
+  'disclosure-group': () =>
+    import('./pages/disclosure-group.page.generated').then((m) => m.PAGE),
   form: () => import('./pages/form.page.generated').then((m) => m.PAGE),
   label: () => import('./pages/label.page.generated').then((m) => m.PAGE),
   'line-limit': () =>
@@ -16,6 +18,8 @@ export const ELEMENT_PAGE_LOADERS: Readonly<
     import('./pages/modal-sheet.page.generated').then((m) => m.PAGE),
   'rich-text': () =>
     import('./pages/rich-text.page.generated').then((m) => m.PAGE),
+  'selection-mark': () =>
+    import('./pages/selection-mark.page.generated').then((m) => m.PAGE),
   'tab-bar': () => import('./pages/tab-bar.page.generated').then((m) => m.PAGE),
   'text-editor': () =>
     import('./pages/text-editor.page.generated').then((m) => m.PAGE),

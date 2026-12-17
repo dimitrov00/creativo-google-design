@@ -4,9 +4,12 @@ import {
   computed,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { LocationId } from '@core/primitives';
+import { loadedLanguage } from '@creativo/infrastructure/i18n';
 import {
   CatalogContentService,
   CatalogWording,
@@ -115,29 +118,56 @@ export class BookingLocationStep {
   protected readonly colorScheme = computed(() => this.theme.theme());
 
   /**
-   * How much of the map the sheet is covering, so the camera frames the pins
-   * in the part that is actually visible rather than politely centring them
-   * behind the list.
-   */
-  /**
    * The toolbar floats OVER the map (scrim chrome), so the camera has to keep
    * pins out from under it — `--control-size-large`, the bar's own height.
    */
   protected readonly toolbarInset = 52;
 
+  /**
+   * How much of the map the sheet is covering, so the camera frames the pins
+   * in the part that is actually visible rather than politely centring them
+   * behind the list.
+   */
   protected readonly mapInset = computed(
-    // eslint-disable-next-line security/detect-object-injection -- closed union.
     () => UI_DETENT_FRACTION[this.detent()],
   );
 
-  protected readonly pins = computed<readonly UiMapPin[]>(() =>
-    this.catalog.locations().map((shop) => ({
-      id: shop.id,
-      lat: shop.latitude,
-      lng: shop.longitude,
-      label: this.content.text(shop.name),
-    })),
-  );
+  /** The language whose words have loaded (`loadedLanguage`), else `null`. */
+  private readonly loadedLang = toSignal(loadedLanguage(this.transloco), {
+    initialValue: null,
+  });
+
+  /** The map, asked to bring the chosen shop back (`reveal`). */
+  private readonly map = viewChild<UiMap>('shopsMap');
+
+  /**
+   * One pin per shop, named by it: the pin chooses its shop. While the view
+   * has cut a pin off, the DS map's edge chip stands in for it, and that
+   * chip only brings the shop into view (≙ moving a `Map`'s camera, which
+   * leaves its selection alone), so it is named for that — «Покажи … на
+   * картата», as the review step's chip is — once the words have loaded.
+   */
+  protected readonly pins = computed<readonly UiMapPin[]>(() => {
+    const lang = this.loadedLang();
+    return this.catalog.locations().map((shop) => {
+      const label = this.content.text(shop.name);
+      return {
+        id: shop.id,
+        lat: shop.latitude,
+        lng: shop.longitude,
+        label,
+        ...(lang === null
+          ? {}
+          : {
+              indicatorLabel: this.transloco.translate(
+                'booking.location.showOnMap',
+                { location: label },
+                lang,
+              ),
+            }),
+      };
+    });
+  });
 
   /** Which pin is filled. `null` under "any shop" — nothing is singled out. */
   protected readonly selectedPinId = computed(() => this.store.locationId());
@@ -173,6 +203,13 @@ export class BookingLocationStep {
   );
 
   protected select(row: ShopRowVm): void {
+    // The shop already chosen, pressed again (after a pan, say): the choice
+    // does not change, so by itself the camera would not move. Ask the map
+    // to bring it back, as setting a `Map`'s position to the place again
+    // does once the user has moved the camera away.
+    if (row.id !== null && row.id === this.store.locationId()) {
+      this.map()?.reveal(row.id);
+    }
     this.store.selectLocation(row.id);
     // Picking a specific shop is a request to SEE it: drop the sheet to the
     // shorter detent so the camera flight is actually visible. Choosing "any

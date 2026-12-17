@@ -59,7 +59,11 @@ import { ICON_LOOKS, resolveIconLook } from './icon.context';
  *
  * Ink: `currentColor`, the words' ink, unless `--ui-icon-ink` says otherwise
  * — the knob for a glyph whose ink differs from its words, set on the
- * element that holds it.
+ * element that holds it. A disclosure chevron (`nav.disclosure`) reads
+ * `--ui-disclosure-ink` before either (≙ a cell's disclosure indicator,
+ * which the cell tints, `UICellAccessory.DisclosureIndicatorOptions
+ * .tintColor`): a list row says the tertiary ink there (R2), so the row
+ * names no glyph. A `uiForegroundStyle` on the glyph wins over both.
  *
  * Bounds: the glyph's box is the Material square, whose padding leaves a
  * trailing accessory's ink (`nav.disclosure`, `list.checkmark`,
@@ -100,6 +104,7 @@ import { ICON_LOOKS, resolveIconLook } from './icon.context';
  * @uiNotThis The brand mark is `ui-logo`.
  * @uiCssVar --ui-icon-size The glyph box of an icon with no step, in place of the surrounding font (`1em`). Inherited, so the nearest setting wins: a control or a row slot sets its glyph tier on itself (a button by its size, a list row's slots, a swipe action, a gauge's centre), and a chip, a badge, a count stepper and a choice menu set it to their own font (`1em`) on their host, so inside one of those the control's own size holds. A caller sets it on its own class for a one-off size of a glyph no such control holds.
  * @uiCssVar --ui-icon-ink The glyph's ink, in place of the words' (`currentColor`). Set on the element that holds the glyph, for a glyph whose ink differs from its words (a bordered button's glyph beside its label, an accent chip's leading glyph).
+ * @uiCssVar --ui-disclosure-ink A disclosure chevron's ink (`nav.disclosure`), in place of the glyph's: a list row sets the tertiary ink on its trailing slot and on its own disclosure, so a › that is the slot or stands directly in it reads it (≙ a cell's disclosure indicator). Inherited; other glyphs never read it, and a `uiForegroundStyle` on the chevron wins.
  */
 @Component({
   selector: 'ui-icon',

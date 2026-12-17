@@ -85,6 +85,15 @@ describe('AdminTeamAccount — someone else’s account, to the owner', () => {
     expect(piece('account-level-receptionist')?.getAttribute('href')).toBe(
       '/admin/team/permissions/receptionist',
     );
+    // ≙ a NavigationLink in a List: the row draws its one chevron itself;
+    // the page writes none.
+    const marks = piece('account-level-receptionist')?.querySelectorAll(
+      'ui-icon[data-name="nav.disclosure"]',
+    );
+    expect(marks).toHaveLength(1);
+    expect(marks?.[0]?.classList.contains('ui-list-row__disclosure')).toBe(
+      true,
+    );
     // Nothing is drafted: no dock.
     expect(piece('account-dock')).toBeNull();
   });

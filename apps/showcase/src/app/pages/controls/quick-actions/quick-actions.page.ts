@@ -156,8 +156,8 @@ export class QuickActionsPage {
     {
       id: 'directions',
       icon: 'location.directions',
-      label: 'Навигация',
-      name: 'Навигация до салона',
+      label: 'Упътвания',
+      name: 'Упътвания до салона',
     },
     {
       id: 'shop',

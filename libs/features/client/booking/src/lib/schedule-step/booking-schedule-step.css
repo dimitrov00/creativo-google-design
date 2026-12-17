@@ -112,7 +112,7 @@
 .booking-schedule__day {
   scroll-margin-block-start: calc(
     var(--booking-step-ceiling) + var(--control-size-regular) +
-      var(--sys-space-regular) + 3rem
+      var(--sys-space-regular) + var(--ui-toolbar-fade-clearance)
   );
 }
 

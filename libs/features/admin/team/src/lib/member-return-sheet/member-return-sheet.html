@@ -82,13 +82,7 @@
       <!-- Without the account offered back, it does not come back by itself:
            said before the save. -->
       @if (previous() === null || !relink()) {
-      <p
-        uiText
-        uiFont="footnote"
-        uiForegroundStyle="secondary"
-        class="team-page__footnote"
-        data-testid="member-return-note"
-      >
+      <p uiSectionFooter data-testid="member-return-note">
         {{ t('admin.team.return.accountNote') }}
       </p>
       }

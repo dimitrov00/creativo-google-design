@@ -7,6 +7,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import {
@@ -38,6 +39,7 @@ import {
   CLOCK_PORTS,
   ShopZoneService,
 } from '@creativo/infrastructure/port-tokens';
+import { loadedLanguage } from '@creativo/infrastructure/i18n';
 import { formatMinute, formatWeekdayLabels } from '@creativo/ui/wall-clock';
 import { AccountStateService } from '@creativo/features/client/account-state';
 import {
@@ -207,6 +209,10 @@ interface ReviewGroupVm {
 })
 export class BookingReviewStep {
   private readonly transloco = inject(TranslocoService);
+  /** The language whose words have loaded (`loadedLanguage`), else `null`. */
+  private readonly loadedLang = toSignal(loadedLanguage(this.transloco), {
+    initialValue: null,
+  });
   private readonly identity = inject(SessionIdentityService);
   private readonly router = inject(Router);
   private readonly accountState = inject(AccountStateService);
@@ -246,18 +252,31 @@ export class BookingReviewStep {
     return shop ? this.content.text(shop.address) : '';
   });
 
-  /** ONE pin — the shop the booking is at, already selected so the camera
-   *  centres it. Panning away wakes the DS map's offscreen indicator, which
-   *  points back at it — the same behaviour the location step has. */
+  /** ONE pin — the shop the booking is at, a picture of the place (the map
+   *  chooses nothing here), named by it and drawn filled with the camera on
+   *  it (`selectedPinId`). Panning away wakes the DS map's edge chip, which
+   *  brings it back and says so («Покажи … на картата») once the words have
+   *  loaded. */
   protected readonly pins = computed<readonly UiMapPin[]>(() => {
     const shop = this.shop();
     if (!shop) return [];
+    const lang = this.loadedLang();
+    const label = this.content.text(shop.name);
     return [
       {
         id: shop.id,
         lat: shop.latitude,
         lng: shop.longitude,
-        label: this.content.text(shop.name),
+        label,
+        ...(lang === null
+          ? {}
+          : {
+              indicatorLabel: this.transloco.translate(
+                'booking.review.showOnMap',
+                { location: label },
+                lang,
+              ),
+            }),
       },
     ];
   });

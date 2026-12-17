@@ -163,7 +163,14 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
     ],
-    cssVars: [],
+    cssVars: [
+      {
+        name: '--ui-quiet-ink',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-color-secondary-label)',
+        doc: '',
+      },
+    ],
     hostAttrs: [
       {
         name: 'data-ui-context',
@@ -294,6 +301,15 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '`.buttonBorderShape(_:)` — a capsule unless `roundedRectangle` is asked for.',
       },
       {
+        name: 'uiSharedBackgroundVisibility',
+        apiKind: 'INPUT',
+        valueType: 'UiButtonSharedBackground',
+        values: "'automatic' | 'hidden'",
+        default: "'automatic'",
+        required: false,
+        doc: "≙ `.sharedBackgroundVisibility(_:)` on a bar item: `hidden` draws none of the button's chrome (fill, edge, frost) in any state, for an item whose content is its own surface (a face); `automatic` draws what its look asks for. Box, target, press scale and focus ring stay.",
+      },
+      {
         name: 'uiLoading',
         apiKind: 'INPUT',
         valueType: 'boolean',
@@ -371,6 +387,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: "The corner radius, in place of the shape's own (the capsule's, or the large rounded rectangle's). A context block sets it; an alert's answers are square cells.",
       },
       {
+        name: '--ui-button-corner-shape',
+        cssVarAccess: 'SET',
+        value: 'var(--sys-corner-shape) / round',
+        doc: "The corner shape, in place of the shape's own (round for the capsule, the house squircle otherwise), set with `--ui-button-radius` where corners mix the two: a toolbar group's round ends and squircle seams. One to four values, as `corner-shape` takes them.",
+      },
+      {
         name: '--ui-button-font',
         cssVarAccess: 'SET',
         value: 'var(--sys-font-callout) / var(--sys-font-subheadline)',
@@ -443,6 +465,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: "'roundedRectangle' | 'capsule'",
         inputs: ['uiButtonBorderShape'],
         doc: '',
+      },
+      {
+        name: 'data-shared-background',
+        values: "'hidden'",
+        inputs: ['uiSharedBackgroundVisibility'],
+        doc: '`hidden`: the button draws none of its chrome in any state (`uiSharedBackgroundVisibility`).',
       },
       {
         name: 'data-state',
@@ -842,7 +870,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         name: '--ui-async-image-zoom',
         cssVarAccess: 'SET',
         value: 'none',
-        doc: "How far the picture is scaled inside its frame, in place of none, set on the ui-async-image itself (a gallery tile's hover zoom: the frame, its ring and its corners stay put). It does not inherit, so an image nested deeper never zooms with it.",
+        doc: "How far the picture is scaled inside its frame on hover, in place of none, set on the ui-async-image itself under the caller's own `:hover` (a gallery tile's hover zoom: the frame, its ring and its corners stay put). Hover only: it moves the picture only where a pointer can hover, and never answers a press. It does not inherit, so an image nested deeper never zooms with it.",
       },
     ],
     hostAttrs: [
@@ -975,6 +1003,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         value:
           'calc(var(--ui-avatar-disc, var(--control-size-regular)) * 0.55)',
         doc: "The glyph placeholder's size, in place of 55% of the disc: a caller's emblem sets a step of the icon ladder (`var(--ui-icon-large)`).",
+      },
+      {
+        name: '--ui-avatar-monogram-font',
+        cssVarAccess: 'SET',
+        value: 'inherit',
+        doc: "The monogram's type, a `font` shorthand (`700 0.5625rem/1.35 var(--sys-font-family-text)`), in place of its size's role: for a disc at a fit of its own whose letters the role overfills. Inherited; set on the avatar's own class.",
       },
     ],
     hostAttrs: [
@@ -1154,7 +1188,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     className: 'UiChoiceMenu',
     file: 'libs/ui/controls/src/lib/choice-menu/choice-menu.ts',
     purpose:
-      "The select: one option out of a list, picked from a popover that opens from the consumer's own trigger.",
+      "The select: one option out of a list, picked from a popover that opens from the consumer's own trigger, or, as a list row's value, from the value and ⌃⌄ it draws itself.",
     swiftUI: '`Picker` with `.pickerStyle(.menu)`',
     aliases: [
       'select',
@@ -1205,6 +1239,33 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: "Which edge of the picker the menu lines up with. Unset, where it stands decides: `trailing` as a row's value, else `leading`.",
       },
       {
+        name: 'uiTestId',
+        apiKind: 'INPUT',
+        valueType: 'string | null',
+        values: '',
+        default: 'null',
+        required: false,
+        doc: "The test hook of the trigger the picker draws as a row's value: the trigger takes it as its `data-testid`, its value `<id>-value`. Unused where the trigger is the consumer's, which carries its own.",
+      },
+      {
+        name: 'uiDisabled',
+        apiKind: 'INPUT',
+        valueType: 'boolean',
+        values: '',
+        default: 'false',
+        required: false,
+        doc: '≙ `.disabled(_:)` on the Picker: the trigger it draws takes no press and reads in the tertiary ink; the menu never opens, and one open closes. A trigger the consumer projects says its own `disabled`.',
+      },
+      {
+        name: 'uiRowLabel',
+        apiKind: 'INPUT',
+        valueType: 'boolean',
+        values: '',
+        default: 'false',
+        required: false,
+        doc: "The picker IS its row's label (≙ a menu `Picker` with `.labelsHidden()` as a row's label): it draws its trigger in the label's place — the label's ink, the ⌃⌄ quiet, the words on the other rows' labels' edge — and its menu hangs from its leading edge. Said by the caller: our row gives its label no place of its own to read.",
+      },
+      {
         name: 'uiPresented',
         apiKind: 'MODEL',
         valueType: 'boolean',
@@ -1242,7 +1303,14 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
     ],
-    cssVars: [],
+    cssVars: [
+      {
+        name: '--ui-list-row-accessory-padding',
+        cssVarAccess: 'SET',
+        value: '0px',
+        doc: '',
+      },
+    ],
     hostAttrs: [
       {
         name: 'data-ui-context',
@@ -1267,6 +1335,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         inputs: [],
         doc: '',
+      },
+      {
+        name: 'data-trigger',
+        values: '',
+        inputs: [],
+        doc: "The trigger the picker draws itself: `rowValue` as a row's value, `rowLabel` as a row's label (`uiRowLabel`); absent when the trigger is the consumer's.",
       },
     ],
   },
@@ -2290,23 +2364,23 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     slots: [
       {
         select: '[sheet-badge]',
-        doc: '',
+        doc: "Rides the intro under the large title: a bundle's badge.",
       },
       {
         select: '[sheet-facts]',
-        doc: '',
+        doc: 'The quick facts in the summary, under the description: a duration and a price.',
       },
       {
         select: '[sheet-media]',
-        doc: '',
+        doc: 'A gallery or a cover between the summary and the sections, from edge to edge.',
       },
       {
         select: '[sheet-sections]',
-        doc: '',
+        doc: 'Everything after the media: variants, the members of a bundle, who performs it. The sheet stands each block on its gutters itself.',
       },
       {
         select: '[sheet-actions]',
-        doc: "Stands what fills the sheet's actions slot in the docked bar's context rather than the body's.",
+        doc: "The docked bar's controls: the primary action docks at the trailing edge.",
       },
     ],
     cssVars: [],
@@ -2349,7 +2423,16 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         default: 'null',
         required: false,
-        doc: '',
+        doc: 'The chosen pin: filled, and the camera sits on it. In a map whose pins are pictures (`uiSelectable` false) it is the place the map is of.',
+      },
+      {
+        name: 'uiSelectable',
+        apiKind: 'INPUT',
+        valueType: 'boolean',
+        values: '',
+        default: 'true',
+        required: false,
+        doc: 'Whether a pin is a control that chooses its place (≙ `Map(selection:)`). False ≙ `Map { Marker }` with no selection: every pin is a picture — no button, no tab stop, no `uiPinSelect` — named by its place for AT.',
       },
       {
         name: 'uiColorScheme',
@@ -2370,13 +2453,22 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: 'Padding used when fitting every pin into view, in pixels.',
       },
       {
+        name: 'uiFitMaxZoom',
+        apiKind: 'INPUT',
+        valueType: 'number',
+        values: '',
+        default: '15',
+        required: false,
+        doc: "The closest the camera comes when it frames every pin (MapLibre's `fitBounds` `maxZoom`). Pins a few metres apart, or one alone, have no extent to frame and would otherwise fill the map at this zoom.",
+      },
+      {
         name: 'uiSelectedZoom',
         apiKind: 'INPUT',
         valueType: 'number',
         values: '',
         default: '14',
         required: false,
-        doc: 'Zoom used when the camera moves to a selected pin.',
+        doc: 'Zoom used when the camera moves to one pin: the selection, or the pin an edge chip brings back.',
       },
       {
         name: 'uiOffscreenIndicators',
@@ -2385,7 +2477,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         default: 'true',
         required: false,
-        doc: 'Arrow chips that point at pins the current viewport has cut off, tapping one brings it back. Worth it whenever the user can pan freely.',
+        doc: "Arrow chips that point at pins the current viewport has cut off, tapping one brings its pin back into view (it moves the camera, and chooses nothing); each is named by its pin's `indicatorLabel`. Worth it whenever the user can pan freely.",
       },
       {
         name: 'uiCooperativeGestures',
@@ -2514,7 +2606,14 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
     ],
-    cssVars: [],
+    cssVars: [
+      {
+        name: '--ui-media-card-zoom',
+        cssVarAccess: 'SET',
+        value: 'none',
+        doc: "How far the card's picture is scaled inside the card on hover, in place of none, set on the ui-media-card itself under the caller's own `:hover` (a catalog tile's hover zoom: `1.04`). The card hands it to its own image as `--ui-async-image-zoom`, so the frame, its ring and its corners stay put. Hover only, never a press. It does not inherit, so a card nested deeper never zooms with it.",
+      },
+    ],
     hostAttrs: [
       {
         name: 'data-on-media',
@@ -3630,6 +3729,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
       {
+        name: 'data-glass',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
         name: 'data-dropdown-placement',
         values: "'below' | 'above'",
         inputs: ['uiDropdownPlacement'],
@@ -3724,7 +3829,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         default: 'undefined',
         required: false,
-        doc: '`small` is the 36px control, `regular` the 44px one. Unset, the rung where it stands asks for (`segmented-control.context.ts`): `regular` in a top bar, beside its 44 glyph buttons, else `small`.',
+        doc: "`small` is the 36px control, `regular` the 44px one, `large` the 52px one (≙ `.controlSize(_:)`). Unset, the rung where it stands asks for (`segmented-control.context.ts`): in a bar the bar's rung, as tall as the buttons beside it (≙ iOS 26, a segmented `Picker` in a `ToolbarItem`; R4 revised), `small` everywhere else.",
       },
       {
         name: 'uiPicked',
@@ -3756,6 +3861,77 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         inputs: [],
         doc: '',
+      },
+    ],
+  },
+  {
+    name: 'ui-selection-mark',
+    names: ['ui-selection-mark'],
+    selector: 'ui-selection-mark',
+    library: 'controls',
+    importFrom: '@creativo/ui/controls',
+    className: 'UiSelectionMark',
+    file: 'libs/ui/controls/src/lib/selection-mark/selection-mark.ts',
+    purpose:
+      "The round mark in a picture's corner that says whether it is chosen: an empty ring at rest, an accent disc with a check when chosen.",
+    swiftUI:
+      '`Image(systemName: "checkmark.circle.fill")` (Photos\' selection mark)',
+    aliases: [
+      'selection check',
+      'selection indicator',
+      'check circle',
+      'checkmark badge',
+      'selected mark',
+      'pick mark',
+      'photo check',
+      'tick',
+    ],
+    notThis:
+      "A chosen row in a list is `ui-list-row` with `uiSelected`; a choice among a few options is `ui-choice-tiles`; a chosen person is `uiPersonTile` with `uiSelected` (its badge at the face's foot); an item done is `ui-icon` `checklist.complete`.",
+    partOf: null,
+    api: [
+      {
+        name: 'uiSelected',
+        apiKind: 'INPUT',
+        valueType: 'boolean',
+        values: '',
+        default: 'false',
+        required: false,
+        doc: 'Whether the picture is chosen: the accent disc and its check.',
+      },
+      {
+        name: 'uiUnavailable',
+        apiKind: 'INPUT',
+        valueType: 'boolean',
+        values: '',
+        default: 'false',
+        required: false,
+        doc: 'Whether the picture cannot be chosen now: a dim ring holding `nosign`. A chosen picture shows the check whatever this says.',
+      },
+      {
+        name: 'uiLabel',
+        apiKind: 'INPUT',
+        valueType: 'string',
+        values: '',
+        default: "''",
+        required: false,
+        doc: "The mark's accessible name, for a mark that says what its control does not («Не се комбинира»). Empty, the mark is decoration.",
+      },
+    ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [
+      {
+        name: 'data-selected',
+        values: '',
+        inputs: ['uiSelected'],
+        doc: 'Present while the picture is chosen.',
+      },
+      {
+        name: 'data-unavailable',
+        values: '',
+        inputs: [],
+        doc: 'Present while the picture cannot be chosen and is not chosen.',
       },
     ],
   },
@@ -4138,7 +4314,15 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     purpose:
       "A time of day as HH:mm, picked with the platform's own time picker behind the design system's face.",
     swiftUI: '`DatePicker` with `displayedComponents: .hourAndMinute`',
-    aliases: ['time picker', 'time input', 'clock', 'hour', 'timepicker'],
+    aliases: [
+      'time picker',
+      'time input',
+      'clock',
+      'hour',
+      'timepicker',
+      'value pill',
+      'value capsule',
+    ],
     notThis: 'A length of time in minutes is `ui-unit-field`.',
     partOf: null,
     api: [
@@ -4212,7 +4396,25 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         default: 'undefined',
         required: false,
-        doc: "The size rung of the surface the owner draws around the field. The field paints no surface of its own, so both rungs keep the small rung's box (a taller one would grow every pill that holds a field) and both answer a tap across the 44 floor. Unset, the rung where it stands asks for (`unit-field.context.ts`): `small` as a row's trailing value, else `regular`.",
+        doc: "The size rung. A plain field paints no surface, so both rungs keep the small rung's box (a taller one would grow every surface an owner draws round it); the capsule (`bordered`) is the rung's height. Both answer a tap across the 44 floor. Unset, the rung where it stands asks for (`unit-field.context.ts`): `small` as a row's trailing value, else `regular`.",
+      },
+      {
+        name: 'uiValueFieldStyle',
+        apiKind: 'INPUT',
+        valueType: 'UiValueFieldStyle',
+        values: '',
+        default: "'bordered'",
+        required: false,
+        doc: "What it draws round the value: `bordered`, the default, the value's capsule (≙ a compact `DatePicker`'s); `plain`, the face alone, for an owner that draws the surface.",
+      },
+      {
+        name: 'uiDisabled',
+        apiKind: 'INPUT',
+        valueType: 'boolean',
+        values: '',
+        default: 'false',
+        required: false,
+        doc: '≙ `.disabled(_:)`: dimmed, and the picker stays shut.',
       },
       {
         name: 'uiValueChange',
@@ -4230,7 +4432,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         name: '--ui-field-ring',
         cssVarAccess: 'SET',
         value: 'var(--sys-focus-ring-width) solid var(--sys-color-accent)',
-        doc: "The field's focus ring, in place of the accent ring: an owner that draws the surface (a pill) sets it to none and rings itself.",
+        doc: "The field's focus ring, in place of the accent ring: a plain field's owner that draws the surface sets it to none and rings itself.",
       },
     ],
     hostAttrs: [
@@ -4245,6 +4447,18 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         inputs: [],
         doc: '',
+      },
+      {
+        name: 'data-value-field-style',
+        values: 'UiValueFieldStyle',
+        inputs: ['uiValueFieldStyle'],
+        doc: 'What it draws round the value: `bordered`, the capsule (the default); `plain`, the face alone (`uiValueFieldStyle`).',
+      },
+      {
+        name: 'data-disabled',
+        values: '',
+        inputs: ['uiDisabled'],
+        doc: 'Present while the field is disabled (`uiDisabled`): dimmed, its picker shut.',
       },
     ],
   },
@@ -4266,6 +4480,8 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
       'price input',
       'duration',
       'unit',
+      'value pill',
+      'value capsule',
     ],
     notThis:
       'A sum that is the whole screen is `ui-amount-field`; a time of day is `ui-time-field`; a bounded value is `ui-slider`.',
@@ -4368,7 +4584,25 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         default: 'undefined',
         required: false,
-        doc: "The size rung of the surface the owner draws around the field. The field paints no surface of its own, so both rungs keep the small rung's box (a taller one would grow every pill that holds a field) and both answer a tap across the 44 floor. Unset, the rung where it stands asks for (`unit-field.context.ts`): `small` as a row's trailing value, else `regular`.",
+        doc: "The size rung. A plain field paints no surface, so both rungs keep the small rung's box (a taller one would grow every surface an owner draws round it); the capsule (`bordered`) is the rung's height. Both answer a tap across the 44 floor. Unset, the rung where it stands asks for (`unit-field.context.ts`): `small` as a row's trailing value, else `regular`.",
+      },
+      {
+        name: 'uiValueFieldStyle',
+        apiKind: 'INPUT',
+        valueType: 'UiValueFieldStyle',
+        values: '',
+        default: "'bordered'",
+        required: false,
+        doc: "What it draws round the value: `bordered`, the default, the value's capsule (≙ a compact `DatePicker`'s); `plain`, the words alone, for an owner that draws the surface.",
+      },
+      {
+        name: 'uiDisabled',
+        apiKind: 'INPUT',
+        valueType: 'boolean',
+        values: '',
+        default: 'false',
+        required: false,
+        doc: '≙ `.disabled(_:)`: dimmed, and the input takes no entry.',
       },
       {
         name: 'uiInput',
@@ -4395,13 +4629,13 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         name: '--ui-unit-field-unit-ink',
         cssVarAccess: 'SET',
         value: 'var(--sys-color-secondary-label-on-fill)',
-        doc: "The unit's (and the placeholder's) ink, in place of the secondary on-fill rung: a pill that reads the figure and its unit as one sets currentColor.",
+        doc: "The unit's (and the placeholder's) ink, in place of the secondary on-fill rung: a plain field's owner that reads the figure and its unit as one sets currentColor (the capsule does so itself).",
       },
       {
         name: '--ui-field-ring',
         cssVarAccess: 'SET',
         value: 'var(--sys-focus-ring-width) solid var(--sys-color-accent)',
-        doc: "The field's focus ring, in place of the accent ring: an owner that draws the surface (a pill) sets it to none and rings itself.",
+        doc: "The field's focus ring, in place of the accent ring: a plain field's owner that draws the surface sets it to none and rings itself.",
       },
     ],
     hostAttrs: [
@@ -4416,6 +4650,18 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         inputs: [],
         doc: '',
+      },
+      {
+        name: 'data-value-field-style',
+        values: 'UiValueFieldStyle',
+        inputs: ['uiValueFieldStyle'],
+        doc: 'What it draws round the value: `bordered`, the capsule (the default); `plain`, the words alone (`uiValueFieldStyle`).',
+      },
+      {
+        name: 'data-disabled',
+        values: '',
+        inputs: ['uiDisabled'],
+        doc: 'Present while the field is disabled (`uiDisabled`): dimmed, out of reach.',
       },
     ],
   },
@@ -5631,7 +5877,14 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
     ],
-    cssVars: [],
+    cssVars: [
+      {
+        name: '--ui-toolbar-fade-clearance',
+        cssVarAccess: 'READ',
+        value: '3rem',
+        doc: "The depth of the fade a `scrim` or `pinnedHeader` bar hangs below its edge (3rem): what a page scrolls to under the bar adds it to the bar's height in its `scroll-margin-block-start`, so it lands past the ramp. Published on `:root`; the bar's own height is the caller's to measure.",
+      },
+    ],
     hostAttrs: [
       {
         name: 'data-ui-provides',
@@ -5701,6 +5954,25 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: 'Scroll progress of the configured scroller (see {@link onScroll}).',
       },
     ],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [],
+  },
+  {
+    name: 'uiToolbarItemGroup',
+    names: ['uiToolbarItemGroup'],
+    selector: '[uiToolbarItemGroup]',
+    library: 'layout',
+    importFrom: '@creativo/ui/layout',
+    className: 'UiToolbarItemGroup',
+    file: 'libs/ui/layout/src/lib/toolbar/toolbar.ts',
+    purpose:
+      "Draws a run of the toolbar's buttons as one segmented capsule (≙ `ToolbarItemGroup`): subtle squircle seams, round ends, a press that eases the item round.",
+    swiftUI: '',
+    aliases: [],
+    notThis: '',
+    partOf: 'ui-toolbar',
+    api: [],
     slots: [],
     cssVars: [],
     hostAttrs: [],
@@ -6643,6 +6915,124 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     ],
   },
   {
+    name: 'ui-disclosure-group',
+    names: ['ui-disclosure-group'],
+    selector: 'ui-disclosure-group',
+    library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
+    className: 'UiDisclosureGroup',
+    file: 'libs/ui/patterns/src/lib/disclosure-group/disclosure-group.ts',
+    purpose:
+      'Shows or hides the content under a label row, with a chevron that turns as it opens.',
+    swiftUI:
+      '`DisclosureGroup(_:isExpanded:content:)` / `DisclosureGroup(isExpanded:content:label:)`',
+    aliases: [
+      'accordion',
+      'collapsible',
+      'expander',
+      'expandable row',
+      'fold',
+      'details',
+      'show more',
+    ],
+    notThis:
+      'A row that opens a page of its own is a router-link `ui-list-row` (it draws the push chevron); one that opens a sheet is a `button uiListRow`.',
+    partOf: null,
+    api: [
+      {
+        name: 'uiLabel',
+        apiKind: 'INPUT',
+        valueType: 'string',
+        values: '',
+        default: "''",
+        required: false,
+        doc: "What is folded away: the label row's words. Left empty when the caller writes a label of its own (`[uiDisclosureLabel]`).",
+      },
+      {
+        name: 'uiAlignment',
+        apiKind: 'INPUT',
+        valueType: 'UiListRowAlignment',
+        values: '',
+        default: "'center'",
+        required: false,
+        doc: "How the label row stands round its label: `center`, or `leading` for a label that stacks (a title over a second line), which pads the lines as a stacked row does and puts a leading glyph on the title's line; the value and the chevron stay centred either way. The row's own `uiAlignment` (list-row.css).",
+      },
+      {
+        name: 'uiExpanded',
+        apiKind: 'MODEL',
+        valueType: 'boolean',
+        values: '',
+        default: 'false',
+        required: false,
+        doc: '≙ `isExpanded:` — whether the content shows. Two-way: the group toggles it on a press, and a caller may open or shut it.',
+      },
+      {
+        name: 'uiDisabled',
+        apiKind: 'INPUT',
+        valueType: 'boolean',
+        values: '',
+        default: 'false',
+        required: false,
+        doc: '≙ `.disabled(true)` on the group: the row takes no press and dims.',
+      },
+      {
+        name: 'uiTestId',
+        apiKind: 'INPUT',
+        valueType: 'string | null',
+        values: '',
+        default: 'null',
+        required: false,
+        doc: 'The test hook: the label row takes it as its `data-testid`, the content `<id>-content`.',
+      },
+    ],
+    slots: [
+      {
+        select: '[uiLeading]',
+        doc: "A glyph before the label, in the label row's leading slot.",
+      },
+      {
+        select: '[uiDisclosureLabel]',
+        doc: 'A label of the caller\'s own in place of `uiLabel` (≙ `label:`): a title over a secondary line. A stacked label wants `uiAlignment="leading"`.',
+      },
+      {
+        select: '[uiTrailing]',
+        doc: "The value the folded content comes to («2 приложени», «Няма»), before the chevron; it gives way as a value row's does. A value shown only while folded is the caller's to step aside (≙ a label that reads `isExpanded`): a class of its own on it, bound to the `uiExpanded` it binds, fades it out and back.",
+      },
+      {
+        select: '',
+        doc: "What unfolds under the label, inset as a row's words are.",
+      },
+    ],
+    cssVars: [
+      {
+        name: '--ui-list-row-start-radius',
+        cssVarAccess: 'SET',
+        value: 'var(--control-radius-subtle)',
+        doc: "The segment's top corners in a list, which the run writes on its first cell (`ui-list-group`); the subtle rung when unset. Set it only on a group whose segment goes on above it.",
+      },
+    ],
+    hostAttrs: [
+      {
+        name: 'data-ui-context',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-group-background',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
+        name: 'data-expanded',
+        values: '',
+        inputs: ['uiExpanded'],
+        doc: '',
+      },
+    ],
+  },
+  {
     name: 'ui-empty-state',
     names: ['ui-empty-state'],
     selector: 'ui-empty-state',
@@ -6881,7 +7271,20 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
     ],
-    cssVars: [],
+    cssVars: [
+      {
+        name: '--ui-section-footer-inset',
+        cssVarAccess: 'SET',
+        value: 'var(--ui-section-header-inset, 0)',
+        doc: "A section footer's (`uiSectionFooter`) own inline inset, in place of its section's header's (`--ui-section-header-inset`, none when unset).",
+      },
+      {
+        name: '--ui-section-header-inset',
+        cssVarAccess: 'SET',
+        value: '0',
+        doc: "The inset a section's labels stand on, in place of none (flush with the group's outer edge): set on a box holding the section, it moves its standard header (`ui-section-header`) and its footer (`uiSectionFooter`) together.",
+      },
+    ],
     hostAttrs: [
       {
         name: 'data-ui-context',
@@ -7018,6 +7421,15 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         default: 'false',
         required: false,
         doc: "The option a field's `aria-activedescendant` names: the keyboard is on it while the focus stays in the field (a country picker's search box). PAINT ONLY: the row draws the house focus ring inside its edge (`data-active`), the ring a focused row would draw; the field owns the `aria-activedescendant` that names it.",
+      },
+      {
+        name: 'uiLinkIndicatorVisibility',
+        apiKind: 'INPUT',
+        valueType: 'UiListRowIndicatorVisibility',
+        values: "'automatic' | 'hidden'",
+        default: "'automatic'",
+        required: false,
+        doc: '≙ `.navigationLinkIndicatorVisibility(_:)`: `hidden` keeps a row that pushes from drawing its own disclosure chevron, for a screen whose trailing values line up across rows that push and rows that do not. `automatic` draws it where the place does (a router row in a grouped list, «A ROW THAT PUSHES»).',
       },
     ],
     slots: [
@@ -8697,7 +9109,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     slots: [
       {
         select: '',
-        doc: 'The actions, as plain controls: the primary one docks at the trailing edge and the rest cluster at the leading one, in the order written. A child marked `uiTotal` is the sum of what the sheet holds; it leads, and keeps the primary docked at regular width too.',
+        doc: 'The actions, as plain controls: the primary one docks at the trailing edge and the rest cluster at the leading one, in the order written. Short of room, a primary whose words stand in a `ui-label` or a `span` gives way and they end in «…» on one line; words written straight in it wrap; an icon-only primary keeps its square. A child marked `uiTotal` is the sum of what the sheet holds; it leads, and keeps the primary docked at regular width too.',
       },
     ],
     cssVars: [
@@ -8832,6 +9244,15 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         required: false,
         doc: "≙ `.toolbarVisibility(_:for: .navigationBar)`: `hidden` takes the bar's row away at every width and draws none of its slots. It keeps the grabber, so in the drag media the bar is only as tall as the grabber's band; where no grabber shows, nothing of the bar is drawn.",
       },
+      {
+        name: 'uiLandedChange',
+        apiKind: 'OUTPUT',
+        valueType: 'boolean',
+        values: '',
+        default: null,
+        required: false,
+        doc: "The bar has landed (`true`: the large title is under it) or rests again (`false`). Emitted on each change, never for the resting first state, so a page can drop an item once landed (≙ removing a `ToolbarItem` on the view's own state). A report, not the other half of `uiCollapsed`: a page that drives the bar itself already knows.",
+      },
     ],
     slots: [
       {
@@ -8847,7 +9268,15 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: "The actions at the bar's trailing edge: a close control.",
       },
     ],
-    cssVars: [],
+    cssVars: [
+      {
+        name: '--ui-sheet-header-clearance',
+        cssVarAccess: 'READ',
+        value:
+          'calc( var(--control-size-regular) + 2 * var(--sys-space-compact) + 3rem )',
+        doc: "The room a page leaves above what it pins under its bar (`inset-block-start` of a sticky aside): the bar's standing height and its fade, in every state. Published on `:root`.",
+      },
+    ],
     hostAttrs: [
       {
         name: 'data-ui-provides',
@@ -8859,7 +9288,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         name: 'data-collapsed',
         values: '',
         inputs: [],
-        doc: '',
+        doc: "The bar has landed: the large title is under it, the compact title shows and the landed chrome is drawn; on a page the title stands on the screen's centre, as an inline title does from rest.",
       },
       {
         name: 'data-page',
@@ -9508,7 +9937,13 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         name: '--ui-toast-clearance',
         cssVarAccess: 'SET',
         value: '0px',
-        doc: "The extra room the toast keeps above the bottom edge, for a page or a sheet that docks controls there. Inherited: set it on the page's own host.",
+        doc: "The extra room the toast keeps above the bottom edge, for a page that docks controls there (its bottom bar, the app's tab bar). Inherited: set it on the page's own host.",
+      },
+      {
+        name: '--ui-toast-sheet-clearance',
+        cssVarAccess: 'SET',
+        value: 'calc(var(--control-size-large) + 2 * var(--sys-space-compact))',
+        doc: "The room the toast keeps instead while a sheet is up on a phone: the sheet's docked action bar by default. Set it only where a sheet docks something taller.",
       },
     ],
     hostAttrs: [
@@ -9517,6 +9952,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         inputs: ['uiPresented'],
         doc: '',
+      },
+      {
+        name: 'data-over-sheet',
+        values: '',
+        inputs: [],
+        doc: "A sheet is up at the bottom placement: on a phone the toast keeps the sheet's room in place of the page's.",
       },
     ],
   },
@@ -9977,6 +10418,25 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     ],
   },
   {
+    name: 'uiSectionFooter',
+    names: ['uiSectionFooter'],
+    selector: '[uiSectionFooter]',
+    library: 'patterns',
+    importFrom: '@creativo/ui/patterns',
+    className: 'UiSectionFooter',
+    file: 'libs/ui/patterns/src/lib/list-group/list-group.ts',
+    purpose:
+      "The footnote under a group of rows: what the section does or what follows from it, in the secondary ink, on its header's inset.",
+    swiftUI: '',
+    aliases: [],
+    notThis: '',
+    partOf: 'ui-list-group',
+    api: [],
+    slots: [],
+    cssVars: [],
+    hostAttrs: [],
+  },
+  {
     name: 'uiSwipeAction',
     names: ['uiSwipeAction'],
     selector: 'button[uiSwipeAction]',
@@ -9992,22 +10452,22 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     partOf: 'ui-swipe-actions',
     api: [
       {
-        name: 'uiTint',
+        name: 'uiRole',
         apiKind: 'INPUT',
-        valueType: 'UiSwipeActionTint',
-        values: "'neutral' | 'destructive'",
-        default: "'neutral'",
+        valueType: 'UiSwipeActionRole | null',
+        values: "'destructive'",
+        default: 'null',
         required: false,
-        doc: '',
+        doc: '≙ `Button(role:)`: `destructive` fills the action red.',
       },
     ],
     slots: [],
     cssVars: [],
     hostAttrs: [
       {
-        name: 'data-tint',
-        values: "'neutral' | 'destructive'",
-        inputs: ['uiTint'],
+        name: 'data-role',
+        values: "'destructive'",
+        inputs: ['uiRole'],
         doc: '',
       },
       {
@@ -11590,6 +12050,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         value: 'currentColor',
         doc: "The glyph's ink, in place of the words' (`currentColor`). Set on the element that holds the glyph, for a glyph whose ink differs from its words (a bordered button's glyph beside its label, an accent chip's leading glyph).",
       },
+      {
+        name: '--ui-disclosure-ink',
+        cssVarAccess: 'SET',
+        value: 'var(--ui-icon-ink, currentColor)',
+        doc: "A disclosure chevron's ink (`nav.disclosure`), in place of the glyph's: a list row sets the tertiary ink on its trailing slot and on its own disclosure, so a › that is the slot or stands directly in it reads it (≙ a cell's disclosure indicator). Inherited; other glyphs never read it, and a `uiForegroundStyle` on the chevron wins.",
+      },
     ],
     hostAttrs: [
       {
@@ -11666,6 +12132,15 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         required: false,
         doc: '`.labelStyle(_:)` — `titleAndIcon`, `iconOnly` or `titleOnly`. `automatic` (the default) takes the style where it stands asks for.',
       },
+      {
+        name: 'uiAlignment',
+        apiKind: 'INPUT',
+        valueType: 'UiLabelAlignment',
+        values: "'center' | 'firstTextBaseline'",
+        default: "'center'",
+        required: false,
+        doc: "≙ the `VerticalAlignment` of the label style's `HStack`: `center` (the default) centres the glyph on the whole title; `firstTextBaseline` keeps it on the title's first line when the title wraps. Never set by a place: a label says it.",
+      },
     ],
     slots: [
       {
@@ -11690,6 +12165,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         inputs: [],
         doc: 'What the label shows where it stands: `titleAndIcon`, `iconOnly` or `titleOnly`.',
+      },
+      {
+        name: 'data-alignment',
+        values: "'firstTextBaseline'",
+        inputs: ['uiAlignment'],
+        doc: "`firstTextBaseline` when the glyph sits on the title's first line; absent, centred.",
       },
     ],
   },

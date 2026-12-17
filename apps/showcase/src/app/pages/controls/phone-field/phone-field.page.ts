@@ -8,7 +8,10 @@ import {
 import { SampleLanguage } from '@showcase/catalog/sample-language.service';
 import type { CountryIso2 } from '@core/components';
 import { PhoneSystem } from '@core/systems';
-import type { UiControlSize } from '@creativo/ui/environment';
+import {
+  UiControlSizeDirective,
+  type UiControlSize,
+} from '@creativo/ui/environment';
 import { UiPhoneField } from '@creativo/ui/controls';
 import { UiFlow, UiStack } from '@creativo/ui/layout';
 import { ScDemo } from '@showcase/shared/demo';
@@ -47,6 +50,7 @@ interface LadderEntry {
     ScPage,
     ScPractice,
     ScSection,
+    UiControlSizeDirective,
     UiFlow,
     UiPhoneField,
     UiStack,
@@ -104,6 +108,10 @@ export class PhoneFieldPage {
   /** Picker demo — watch the two-way models react to a selection. */
   protected readonly pickerCountry = signal<CountryIso2 | null>(null);
   protected readonly pickerValue = signal<string | null>(null);
+
+  /** A form sized large — the field large, its picker regular. */
+  protected readonly formCountry = signal<CountryIso2 | null>(null);
+  protected readonly formValue = signal<string | null>(null);
 
   /** Normalized-display demo — messy pastes snap to canonical grouping. */
   protected readonly normalizedCountry = signal<CountryIso2 | null>(null);

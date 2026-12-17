@@ -93,14 +93,21 @@
       The full semantic <code>uiPadding</code> scale. The tinted block is the
       projected content, so the ring around it is the padding rung.
     </ng-container>
-    <sc-figures class="card__figures card__figures--narrow">
+    <sc-figures class="card__figures--padding">
       @for (padding of paddings; track padding) {
       <sc-figure
         [scCaption]="padding | titlecase"
         [scCode]="'uiPadding=&quot;' + padding + '&quot;'"
       >
-        <ui-card [uiPadding]="padding" class="card__demo-narrow">
-          <p uiText [uiFont]="'caption'" class="card__fill">content</p>
+        <ui-card [uiPadding]="padding">
+          <p
+            uiText
+            [uiFont]="'caption'"
+            uiForegroundStyle="secondary"
+            class="card__fill"
+          >
+            content
+          </p>
         </ui-card>
       </sc-figure>
       }

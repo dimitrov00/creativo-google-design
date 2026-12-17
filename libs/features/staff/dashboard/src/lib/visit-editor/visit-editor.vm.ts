@@ -68,7 +68,6 @@ export type VisitEditorWords = {
   /* The rows' own words. */
   readonly duration: string;
   readonly end: string;
-  readonly shop: string;
   readonly shopList: string;
   readonly shopMap: string;
   readonly shopUnknown: string;
@@ -106,17 +105,12 @@ export type VisitEditorWords = {
   readonly voucherNothingLeft: string;
   readonly voucherVoid: string;
   readonly appliedRow: string;
-  readonly removeDiscount: string;
-  readonly removeVoucher: string;
   /* The tip. */
-  readonly tip: string;
   readonly tipNone: string;
   readonly tipPageAmount: string;
   /* The names assistive tech hears for a control. */
   readonly forWhom: string;
   readonly variant: string;
-  readonly removeService: string;
-  readonly removeClient: string;
   readonly visitCall: string;
   /* The dock. */
   readonly byCatalogue: string;
@@ -140,6 +134,26 @@ export type VisitEditorWords = {
   readonly voucherLeft: (amount: string) => string;
   readonly discountHasGrant: (label: string) => string;
   readonly newClientParts: (parts: string) => string;
+  /** «Премахни: Мартин» — a row's swipe action, spoken: the word it shows («Премахни»), then whose. */
+  readonly removeNamed: (name: string) => string;
+  /** «Премахни услугата: Подстригване» — a seat's «−», spoken with what it takes off. */
+  readonly removeServiceNamed: (name: string) => string;
+  /** «Махни от посещението: Мартин» — a party person's «−», spoken. */
+  readonly removeClientNamed: (name: string) => string;
+  /** «Премахни отстъпката: Първо посещение» — an applied discount's «−», spoken. */
+  readonly removeDiscountNamed: (name: string) => string;
+  /** «Премахни ваучера: GIFT25» — a voucher's «−», spoken. */
+  readonly removeVoucherNamed: (name: string) => string;
+  /** «За кого: Георги» — a picker's label and its value, as one name (`staff.pickerName`). */
+  readonly pickerName: (label: string, value: string) => string;
+  /**
+   * «Отстъпка: Няма, Има купон: Рожден ден» — words said one after another,
+   * joined by the catalogue's own list step (`staff.listMore`, «{{list}},
+   * {{item}}»), never by a comma written in code.
+   */
+  readonly list: (items: readonly string[]) => string;
+  /** «Покажи Център на картата» — the map's edge chip, which shows its shop and picks nothing. */
+  readonly showOnMap: (location: string) => string;
 };
 
 /**
@@ -189,7 +203,7 @@ export const EditorPage = {
 export type EditorPage = (typeof EditorPage)[keyof typeof EditorPage];
 
 /**
- * Each page as the DOM spells it — the section's `data-page` (the CSS and
+ * Each page as the DOM spells it — the section's `data-visit-page` (the CSS and
  * the specs select on it).
  */
 export const editorPageWords = {
@@ -270,6 +284,14 @@ export const PhotoDoor = {
   System: 'SYSTEM',
 } as const;
 export type PhotoDoor = Tag<typeof PhotoDoor>;
+
+/** One of «Добави снимка»'s doors, as its menu draws the command: its glyph and its word. */
+export type PhotoDoorVm = {
+  readonly id: PhotoDoor;
+  readonly label: string;
+  readonly icon: UiIconName;
+  readonly testId: string;
+};
 
 /**
  * The tip section's two tiles that are not amounts — values: external

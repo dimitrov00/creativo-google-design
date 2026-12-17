@@ -411,14 +411,27 @@ export function declared(body: string, property: string): string | undefined {
  * The declarations of one rule of one stylesheet, found by its exact
  * selector. A missing rule throws, so a renamed selector fails here instead
  * of silently measuring nothing.
+ *
+ * An element that keeps more than one sheet (`styleUrls`) is read whole:
+ * pass its sheets in `styleUrls` order, and the rule is found in whichever
+ * holds it, so moving a rule across the seam changes no spec.
  */
-export function ruleBody(path: string, selector: string): string {
+export function ruleBody(
+  path: string | readonly string[],
+  selector: string,
+): string {
   const wanted = foldSelector(selector);
-  // eslint-disable-next-line security/detect-non-literal-fs-filename -- the repository's own stylesheets, named by these specs.
-  const rule = rulesOf(readFileSync(path, 'utf8'), path).find(
-    (candidate) => candidate.selector === wanted,
-  );
-  if (!rule) throw new Error(`${basename(path)} has no "${wanted}" rule`);
+  const paths = typeof path === 'string' ? [path] : path;
+  const rule = paths
+    .flatMap((sheet) =>
+      // eslint-disable-next-line security/detect-non-literal-fs-filename -- the repository's own stylesheets, named by these specs.
+      rulesOf(readFileSync(sheet, 'utf8'), sheet),
+    )
+    .find((candidate) => candidate.selector === wanted);
+  if (!rule) {
+    const names = paths.map((sheet) => basename(sheet)).join(' + ');
+    throw new Error(`${names} has no "${wanted}" rule`);
+  }
   return rule.body;
 }
 

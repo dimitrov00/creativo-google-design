@@ -30,14 +30,15 @@
         >{{ card.value }}</span
       >
       @if (card.delta; as delta) {
-      <span
-        uiText
-        uiFont="footnote"
-        class="analytics-bento__delta"
-        [attr.data-trend]="card.trend"
-      >
-        <span class="analytics-bento__trend" aria-hidden="true"></span>
-        {{ delta }}
+      <!-- The change: the trend's triangle in its paint, the figure in ink
+           (R30). -->
+      <span uiText uiFont="footnote" class="analytics-bento__delta">
+        @if (card.trend; as trend) {
+        <ui-icon
+          [uiName]="TrendGlyph[trend].glyph"
+          [uiForegroundStyle]="TrendGlyph[trend].ink"
+        />
+        } {{ delta }}
       </span>
       } @if (card.ring; as ring) {
       <ui-gauge
@@ -201,21 +202,60 @@
   <!-- The bones of a page whose report is not here yet, in the page's own
        shape (`bones`): each bone is a card's own frame with its words
        hidden, so it is exactly as tall as the card the figures will fill —
-       the takings card's floor, four square tiles, then a row per barber
-       and per salon — and the swipe lands on the layout it will keep. -->
+       the takings card's floor, the four tiles (each with its graph; a
+       tile's figure keeps two lines' room, so no figure changes its
+       height), then a row per barber and per salon — and the swipe lands
+       on the layout it will keep. -->
   <div
     class="analytics-bento__bone analytics-bento__bone--takings analytics-bento__card--wide"
     aria-hidden="true"
   >
     <ui-skeleton class="analytics-bento__bone-fill" />
   </div>
-  @for (bone of [0, 1, 2, 3]; track bone) {
-  <div
-    class="analytics-bento__bone analytics-bento__bone--tile"
+  @for (tile of p.bones.tiles; track tile.card) {
+  <ui-card
+    uiTone="muted"
+    uiPadding="regular"
+    class="analytics-bento__bone analytics-bento__card"
     aria-hidden="true"
   >
     <ui-skeleton class="analytics-bento__bone-fill" />
-  </div>
+    <span uiText uiFont="subheadline" class="analytics-bento__title"
+      >&nbsp;</span
+    >
+    <span class="analytics-bento__figure">
+      <span
+        uiText
+        uiFont="title2"
+        uiWeight="bold"
+        class="analytics-bento__value"
+        >&nbsp;</span
+      >
+      @if (tile.ring) {
+      <ui-gauge
+        class="analytics-bento__ring"
+        uiGaugeStyle="circularCapacity"
+        uiControlSize="regular"
+        uiValue="0"
+        uiLabel=""
+        uiValueText=""
+      />
+      }
+    </span>
+    <span uiText uiFont="footnote" class="analytics-bento__detail">&nbsp;</span>
+    @if (tile.spark) {
+    <ui-spark-bars class="analytics-bento__spark" [uiValues]="[]" uiLabel="" />
+    } @if (tile.bar) {
+    <ui-gauge
+      class="analytics-bento__bar"
+      uiGaugeStyle="linearCapacity"
+      uiControlSize="small"
+      uiValue="0"
+      uiLabel=""
+      uiValueText=""
+    />
+    }
+  </ui-card>
   } @for (rows of [p.bones.teamRows, p.bones.locationRows]; track $index) { @if
   (rows.length > 0) {
   <div

@@ -10,9 +10,12 @@ import type {
  * look an unset `uiControlSize` and `uiTint` take where the chip stands.
  * Total over `UiContext`, so a context the environment gains does not
  * compile until the chip has decided. Every entry is what the product
- * draws there today, but one: a chip in a top or bottom bar takes the small
- * rung (new, shown on the Contexts page first; no screen stands a chip in a
- * bar yet).
+ * draws there today, but the bars: in a bar a chip takes the bar's rung,
+ * as tall as the bar's buttons — regular in a top or bottom bar, large in
+ * a floating bar (2026-12-17, with the segmented control's R4 revision:
+ * an element in a bar stands as tall as its neighbours; it was small in a
+ * toolbar and regular in a floating bar, shown on the Contexts page only;
+ * no screen stands a chip in a bar yet).
  *
  * This file imports types only, so the census and the
  * `creativo/contextual-defaults` lint read the table the element does.
@@ -36,19 +39,19 @@ declare module '@creativo/ui/environment' {
 
 /** The chip in content: today's default. */
 const REGULAR: ChipLook = { controlSize: 'regular', tint: 'neutral' };
-/** A chip in a toolbar, beside the bar's glyph buttons (new). */
-const IN_A_BAR: ChipLook = { controlSize: 'small', tint: 'neutral' };
+/** A chip in a top or bottom bar, as tall as the bar's buttons. */
+const IN_A_BAR: ChipLook = { controlSize: 'regular', tint: 'neutral' };
 
 /**
  * The chip's look in each context: regular with the ink fill when on, the
- * small rung in a top or bottom bar (new), and the floating bar's filters
+ * bar's rung in a bar, and the floating bar's filters at its large rung,
  * on in the accent wash.
  */
 export const CHIP_LOOKS = {
   content: REGULAR,
   topBar: IN_A_BAR,
   bottomBar: IN_A_BAR,
-  floatingBar: { controlSize: 'regular', tint: 'accent' },
+  floatingBar: { controlSize: 'large', tint: 'accent' },
   sectionHeader: REGULAR,
   card: REGULAR,
   list: REGULAR,

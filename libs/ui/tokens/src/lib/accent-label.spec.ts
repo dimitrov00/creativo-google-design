@@ -77,11 +77,33 @@ const TIMELINE =
 const dateBadgeCss = at(DATE_BADGE);
 const weekStripCss = at(WEEK_STRIP);
 const dateTileCss = at('libs/ui/patterns/src/lib/date-tile/date-tile.css');
-const gaugeCss = at('libs/ui/patterns/src/lib/gauge/gauge.css');
+/**
+ * An element that keeps two sheets is read whole, in its `styleUrls` order
+ * (gauge.ts, list-row.ts), so a rule moved across the seam moves no spec.
+ */
+const GAUGE_SHEETS = [
+  'libs/ui/patterns/src/lib/gauge/gauge.css',
+  'libs/ui/patterns/src/lib/gauge/gauge.circular.css',
+] as const;
+const LIST_ROW_SHEETS = [
+  'libs/ui/patterns/src/lib/list-row/list-row.css',
+  'libs/ui/patterns/src/lib/list-row/list-row.slots.css',
+] as const;
+const gaugeCss = GAUGE_SHEETS.map(at);
 const couponCardCss = at(
   'libs/ui/patterns/src/lib/coupon-card/coupon-card.css',
 );
 const unitFieldCss = at('libs/ui/controls/src/lib/unit-field/unit-field.css');
+/** The value fields' one capsule (A.3, R18): the pill the fields draw. */
+const valueFieldCss = at('libs/ui/controls/src/lib/unit-field/value-field.css');
+const VALUE_CAPSULE = ".ui-value-field[data-value-field-style='bordered']";
+
+const searchFieldCss = at(
+  'libs/ui/controls/src/lib/search-field/search-field.css',
+);
+/** The search field's capsule on glass, as its frame paints it. */
+const GLASS_CAPSULE =
+  'color-mix(in srgb, var(--sys-color-foreground) var(--sys-alpha-interactive), var(--sys-material-fill))';
 
 const CHOSEN_DAY = ".ui-date-badge[data-state='selected']";
 const PICKER_TODAY = ".ui-date-badge[data-today]:not([data-state='selected'])";
@@ -402,7 +424,11 @@ describe('the schedule’s marks', () => {
  * quarter of the way to the foreground still read 4.43 — axe on the admin
  * page. `--sys-color-secondary-label-on-fill` is held to the floor on BOTH
  * lifts over every ground a filled mark or a pill is placed on, and the
- * marks that print words on either are read from their rules.
+ * marks that print words on either are read from their rules. A THIRD LIFT
+ * since 2026-12-17: the search field's glass capsule in a floating bar
+ * (the glass button's film over the material), where the plain ink read
+ * 3.9:1 as the prompt in dark (the review of the visit editor's client
+ * dock).
  */
 describe.each(THEMES)(
   '--sys-color-secondary-label-on-fill, %s theme',
@@ -422,9 +448,12 @@ describe.each(THEMES)(
       'grouped segment': segment,
       'elevated card': elevated,
     };
+    /** A search field's capsule on glass — search-field.css, `data-glass`. */
+    const glass = paint(GLASS_CAPSULE, tokens);
     const lifts: Readonly<Record<string, Paint>> = {
       'the fill': fill,
       'a value pill': pill,
+      'a search field’s glass capsule': glass,
     };
     const cases = Object.entries(lifts).flatMap(([lift, top]) =>
       Object.entries(grounds).map(([ground, under]) => ({
@@ -444,6 +473,19 @@ describe.each(THEMES)(
       },
     );
 
+    // THE VALUE FIELDS' CAPSULE paints this pill (value-field.css), under
+    // the primary ink; its value and its unit (at the capsule's ink) read
+    // that ink on every ground the capsule stands on.
+    it.each(Object.entries(grounds))(
+      `the value capsule’s value and unit, in the primary ink, read at ${FLOOR}:1 on it over the %s`,
+      (_, under) => {
+        const primary = opaque('--sys-color-foreground', tokens);
+        expect(
+          contrastRatio(primary, over(pill, under)),
+        ).toBeGreaterThanOrEqual(FLOOR);
+      },
+    );
+
     it('stays a step under the primary ink', () => {
       const primary = opaque('--sys-color-foreground', tokens);
       expect(contrastRatio(ink, surface)).toBeLessThan(
@@ -460,13 +502,17 @@ describe.each(THEMES)(
         expect(contrastRatio(plain, over(pill, segment))).toBeLessThan(
           WCAG_AA_TEXT,
         );
+        // The glass search field's prompt read it over the page.
+        expect(contrastRatio(plain, over(glass, page))).toBeLessThan(
+          WCAG_AA_TEXT,
+        );
       });
     }
   },
 );
 
 describe('the words printed on a fill read the fill’s ink', () => {
-  const color = (file: string, selector: string): string =>
+  const color = (file: string | readonly string[], selector: string): string =>
     declared(ruleBody(file, selector), 'color') ?? '';
 
   it.each([
@@ -495,6 +541,56 @@ describe('the words printed on a fill read the fill’s ink', () => {
     },
   );
 
+  it('a value capsule paints the value pill measured above, its unit at its own ink, its prompt the pill’s quiet word', () => {
+    const body = ruleBody(valueFieldCss, VALUE_CAPSULE);
+    expect(declared(body, 'color')).toBe('var(--sys-color-foreground)');
+    // `currentColor` is the foreground the rule sets: the pill above.
+    expect(foldSelector(declared(body, 'background') ?? '')).toBe(
+      'color-mix(in srgb, currentColor var(--sys-alpha-interactive), transparent)',
+    );
+    expect(
+      declared(
+        ruleBody(
+          unitFieldCss,
+          ".ui-unit-field[data-value-field-style='bordered'] .ui-unit-field__unit",
+        ),
+        'color',
+      ),
+    ).toBe('currentColor');
+    // The prompt is the on-fill rung, measured on «a value pill» over every
+    // ground above (and on the capsule's open wash in accent-rule.spec.ts),
+    // so «0,00 €» never reads as a typed figure.
+    expect(
+      declared(
+        ruleBody(
+          unitFieldCss,
+          ".ui-unit-field[data-value-field-style='bordered'] .ui-unit-field__native::placeholder",
+        ),
+        'color',
+      ),
+    ).toBe('var(--sys-color-secondary-label-on-fill)');
+  });
+
+  it('a search field on glass paints the capsule measured above and words its prompt in the fill’s ink', () => {
+    expect(
+      foldSelector(
+        declared(
+          ruleBody(
+            searchFieldCss,
+            '.ui-search-field[data-glass] .ui-search-field__frame',
+          ),
+          'background',
+        ) ?? '',
+      ),
+    ).toBe(GLASS_CAPSULE);
+    expect(
+      color(
+        searchFieldCss,
+        '.ui-search-field[data-glass] .ui-search-field__native::placeholder',
+      ),
+    ).toBe('var(--sys-color-secondary-label-on-fill)');
+  });
+
   it('draws a past date tile’s day — the figure — in the primary ink', () => {
     expect(
       color(dateTileCss, ".ui-date-tile[data-tone='past'] .ui-date-tile__day"),
@@ -513,15 +609,15 @@ describe('the words printed on a fill read the fill’s ink', () => {
  * held to the floor on every opaque ground a line, a row, a menu item or a
  * field's error is drawn on, and on the destructive button's own wash.
  */
-const DESTRUCTIVE_READERS = [
+const DESTRUCTIVE_READERS: readonly (readonly [
+  string | readonly string[],
+  string,
+])[] = [
   [
     'libs/ui/modifiers/modifiers.css',
     "[data-foreground-style='destructive'][data-foreground-style]",
   ],
-  [
-    'libs/ui/patterns/src/lib/list-row/list-row.css',
-    ".ui-list-row[data-role='destructive']",
-  ],
+  [LIST_ROW_SHEETS, ".ui-list-row[data-role='destructive']"],
   [
     'libs/ui/button/src/lib/button/button.css',
     ".ui-button[data-role='destructive']",
@@ -548,7 +644,7 @@ const DESTRUCTIVE_READERS = [
     'libs/ui/controls/src/lib/phone-field/phone-field.css',
     '.ui-phone-field__error',
   ],
-] as const;
+];
 
 describe.each(THEMES)('--sys-color-destructive-label, %s theme', (theme) => {
   const tokens = themeTokens(theme);
@@ -592,8 +688,14 @@ describe.each(THEMES)('--sys-color-destructive-label, %s theme', (theme) => {
 });
 
 describe('the destructive words read the lift, never the tone', () => {
-  it.each(DESTRUCTIVE_READERS)('%s · %s', (file, selector) => {
-    expect(declared(ruleBody(at(file), selector), 'color')).toBe(
+  it.each(
+    DESTRUCTIVE_READERS.map(([file, selector]) => ({
+      sheets: typeof file === 'string' ? [at(file)] : file.map(at),
+      name: typeof file === 'string' ? file : file.join(' + '),
+      selector,
+    })),
+  )('$name · $selector', ({ sheets, selector }) => {
+    expect(declared(ruleBody(sheets, selector), 'color')).toBe(
       'var(--sys-color-destructive-label)',
     );
   });

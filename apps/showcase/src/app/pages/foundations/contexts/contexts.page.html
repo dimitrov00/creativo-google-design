@@ -30,12 +30,12 @@
       over the cell. Under each cell is what the button reads at run time: the
       context, from the injector, then the look it resolved there and stamps on
       itself (<code>data-button-style</code>, <code>data-tint</code>,
-      <code>data-control-size</code>). A bar draws a gray chip, a section header
-      a small link, a list row a small chip, and plain content keeps the filled
-      capsule. The button's label is a <code>ui-label</code>, which decides on
-      its own what it shows: in a bar the glyph alone, so the button there is
-      the square glyph box (<code>data-icon-only</code>) and the title stays its
-      name.
+      <code>data-control-size</code>). A top or bottom bar draws a gray chip, an
+      action bar glass at the large size, a section header a small link, a list
+      row a small chip, and plain content keeps the filled capsule. The button's
+      label is a <code>ui-label</code>, which decides on its own what it shows:
+      in a bar the glyph alone, so the button there is the square glyph box
+      (<code>data-icon-only</code>) and the title stays its name.
     </ng-container>
     <sc-code [scCode]="markup()" />
 
@@ -325,10 +325,10 @@
       <code>chip.context.ts</code>, …). Pick one: every cell draws it with
       nothing written for its look. A form's field is plain, the floating bar's
       search large and filling the room between, a row's picker and date its
-      small trailing value, a top bar's segmented control regular, the floating
-      bar's chip on in the accent. Where an element's table says it is not drawn
-      — a switch or a picker in a menu, a picker in a tab bar — the cell says
-      what stands there instead.
+      small trailing value, a bar's segmented control and chip as tall as the
+      bar's buttons, the floating bar's chip on in the accent. Where an
+      element's table says it is not drawn — a switch or a picker in a menu, a
+      picker in a tab bar — the cell says what stands there instead.
     </ng-container>
 
     <div class="contexts__picker">

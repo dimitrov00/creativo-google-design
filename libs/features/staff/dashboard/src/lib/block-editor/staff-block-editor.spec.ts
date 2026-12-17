@@ -4,104 +4,117 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
   type Translation,
   type TranslocoLoader,
+  TranslocoService,
   provideTransloco,
 } from '@jsverse/transloco';
-import { type Observable, of } from 'rxjs';
+import { firstValueFrom, type Observable, of } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { BarberId } from '@core/primitives';
 import { localDate, minute, trackMinute, utcMs } from '@core/testing';
+import { formatDayPill } from '@creativo/ui/wall-clock';
 import {
   type BlockEditorCommit,
   type BlockEditorVm,
   StaffBlockEditor,
 } from './staff-block-editor';
 
+/** The words the editor prints, in Bulgarian (the house language). */
+const BG: Translation = {
+  'staff.pickerName': '{{label}}: {{value}}',
+  'staff.block.title': 'Блок',
+  'staff.block.allDay': 'Цял ден',
+  'staff.block.from': 'От',
+  'staff.block.to': 'До',
+  'staff.block.save': 'Запази',
+  'staff.block.lift': 'Освободи',
+  'staff.block.liftDay': 'Освободи целия ден',
+  'staff.block.repeat': 'Повтаряне',
+  'staff.block.repeatNever': 'Никога',
+  'staff.block.repeatDaily': 'Всеки ден',
+  'staff.block.repeatWeekdays': 'Делнични дни',
+  'staff.block.repeatWeekly': 'Всяка седмица',
+  'staff.block.repeatMonthly': 'Всеки месец',
+  'staff.block.repeatYearly': 'Всяка година',
+  'staff.block.repeatCustom': 'Персонализирано',
+  'staff.block.repeatPresets': 'Повтаряне',
+  'staff.block.repeatRule': 'Правило',
+  'staff.block.repeatFrequency': 'Честота',
+  'staff.block.repeatFrequencies.daily': 'Ежедневно',
+  'staff.block.repeatFrequencies.weekly': 'Ежеседмично',
+  'staff.block.repeatFrequencies.monthly': 'Ежемесечно',
+  'staff.block.repeatFrequencies.yearly': 'Ежегодно',
+  'staff.block.repeatInterval': 'На всеки',
+  'staff.block.repeatUnit.weekly.one': 'седмица',
+  'staff.block.repeatUnit.weekly.other': 'седмици',
+  'staff.block.repeatUnit.monthly.one': 'месец',
+  'staff.block.repeatUnit.monthly.other': 'месеца',
+  'staff.block.repeatEvery.daily.one': 'Всеки ден',
+  'staff.block.repeatEvery.weekly.one': 'Всяка седмица',
+  'staff.block.repeatEvery.weekly.other': 'На всеки {{count}} седмици',
+  'staff.block.repeatEvery.monthly.one': 'Всеки месец',
+  'staff.block.repeatEvery.yearly.one': 'Всяка година',
+  'staff.block.repeatWeekdaysLabel': 'Дни от седмицата',
+  'staff.block.repeatMonthDay': 'В месеца',
+  'staff.block.repeatOnWeekday.monday': 'в понеделник',
+  'staff.block.repeatOnWeekday.wednesday': 'в сряда',
+  'staff.block.repeatOnWeekday.thursday': 'в четвъртък',
+  'staff.block.repeatOnDate': 'на {{date}} число',
+  'staff.block.repeatDateOrdinal.1': '{{n}}-во',
+  'staff.block.repeatDateOrdinal.other': '{{n}}-о',
+  'staff.block.repeatOnNth.feminine.2': 'във втората {{weekday}}',
+  'staff.block.repeatOnNth.masculine.2': 'във втория {{weekday}}',
+  'staff.block.repeatWeekdayGender.wednesday': 'feminine',
+  'staff.block.repeatOnDayOfYear': 'на {{date}}',
+  'staff.block.repeatEnd': 'Край',
+  'staff.block.repeatEndNever': 'Без край',
+  'staff.block.repeatStanding': 'почивка в графика от {{day}}',
+  'staff.block.repeatEndOn': 'На дата',
+  'staff.block.repeatEndAfter': 'След брой пъти',
+  'staff.block.repeatEndDate': 'Дата',
+  'staff.block.repeatEndCount': 'Брой пъти',
+  'staff.block.repeatTimes.one': '{{count}} път',
+  'staff.block.repeatTimes.other': '{{count}} пъти',
+  'staff.block.repeatTimesUnit.one': 'път',
+  'staff.block.repeatTimesUnit.other': 'пъти',
+  'staff.block.repeatFix': 'Смени края',
+  'errors.SCHEDULING_RECURRENCE_INVALID_COUNT': 'Броят пъти е от 1 до {{max}}.',
+  'errors.SCHEDULING_RECURRENCE_NEVER_OCCURS':
+    'До края не се пада нито един ден.',
+  'staff.visit.confirm': 'Потвърди',
+  'staff.block.collisionsNamed': '{{count}} часа вътре: {{names}}',
+  'staff.block.effect': 'Времето спира да е свободно за записване.',
+  'staff.block.convert': 'Превърни в час',
+  'staff.block.addBarber': 'Добави бръснар',
+  'staff.visit.removeNamed': 'Премахни: {{name}}',
+  'staff.visit.remove': 'Премахни',
+  'staff.visit.barbers': 'Бръснари',
+  'staff.visit.conflict': 'Застъпва се с {{name}} · {{start}} – {{end}}',
+  'staff.visit.exits': 'Отказ или неявяване',
+  'staff.visit.minutes': '{{minutes}} мин',
+  'staff.visit.dayPrevious': 'Предишен ден',
+  'staff.visit.dayNext': 'Следващ ден',
+  'staff.visit.monthPrevious': 'Предишен месец',
+  'staff.visit.monthNext': 'Следващ месец',
+};
+
+/** The few words an English case reads, over the Bulgarian rest. */
+const EN: Translation = {
+  ...BG,
+  'staff.pickerName': '{{label}}: {{value}}',
+  'staff.block.title': 'Block',
+};
+
 @Injectable()
 class TestTranslationLoader implements TranslocoLoader {
-  getTranslation(): Observable<Translation> {
-    return of({
-      'staff.block.title': 'Блок',
-      'staff.block.allDay': 'Цял ден',
-      'staff.block.from': 'От',
-      'staff.block.to': 'До',
-      'staff.block.save': 'Запази',
-      'staff.block.lift': 'Освободи',
-      'staff.block.liftDay': 'Освободи целия ден',
-      'staff.block.repeat': 'Повтаряне',
-      'staff.block.repeatNever': 'Никога',
-      'staff.block.repeatDaily': 'Всеки ден',
-      'staff.block.repeatWeekdays': 'Делнични дни',
-      'staff.block.repeatWeekly': 'Всяка седмица',
-      'staff.block.repeatMonthly': 'Всеки месец',
-      'staff.block.repeatYearly': 'Всяка година',
-      'staff.block.repeatCustom': 'Персонализирано',
-      'staff.block.repeatPresets': 'Повтаряне',
-      'staff.block.repeatRule': 'Правило',
-      'staff.block.repeatFrequency': 'Честота',
-      'staff.block.repeatFrequencies.daily': 'Ежедневно',
-      'staff.block.repeatFrequencies.weekly': 'Ежеседмично',
-      'staff.block.repeatFrequencies.monthly': 'Ежемесечно',
-      'staff.block.repeatFrequencies.yearly': 'Ежегодно',
-      'staff.block.repeatInterval': 'На всеки',
-      'staff.block.repeatUnit.weekly.one': 'седмица',
-      'staff.block.repeatUnit.weekly.other': 'седмици',
-      'staff.block.repeatUnit.monthly.one': 'месец',
-      'staff.block.repeatUnit.monthly.other': 'месеца',
-      'staff.block.repeatEvery.daily.one': 'Всеки ден',
-      'staff.block.repeatEvery.weekly.one': 'Всяка седмица',
-      'staff.block.repeatEvery.weekly.other': 'На всеки {{count}} седмици',
-      'staff.block.repeatEvery.monthly.one': 'Всеки месец',
-      'staff.block.repeatEvery.yearly.one': 'Всяка година',
-      'staff.block.repeatWeekdaysLabel': 'Дни от седмицата',
-      'staff.block.repeatMonthDay': 'В месеца',
-      'staff.block.repeatOnWeekday.monday': 'в понеделник',
-      'staff.block.repeatOnWeekday.wednesday': 'в сряда',
-      'staff.block.repeatOnWeekday.thursday': 'в четвъртък',
-      'staff.block.repeatOnDate': 'на {{date}} число',
-      'staff.block.repeatDateOrdinal.1': '{{n}}-во',
-      'staff.block.repeatDateOrdinal.other': '{{n}}-о',
-      'staff.block.repeatOnNth.feminine.2': 'във втората {{weekday}}',
-      'staff.block.repeatOnNth.masculine.2': 'във втория {{weekday}}',
-      'staff.block.repeatWeekdayGender.wednesday': 'feminine',
-      'staff.block.repeatOnDayOfYear': 'на {{date}}',
-      'staff.block.repeatEnd': 'Край',
-      'staff.block.repeatEndNever': 'Без край',
-      'staff.block.repeatStanding': 'почивка в графика от {{day}}',
-      'staff.block.repeatEndOn': 'На дата',
-      'staff.block.repeatEndAfter': 'След брой пъти',
-      'staff.block.repeatEndDate': 'Дата',
-      'staff.block.repeatEndCount': 'Брой пъти',
-      'staff.block.repeatTimes.one': '{{count}} път',
-      'staff.block.repeatTimes.other': '{{count}} пъти',
-      'staff.block.repeatTimesUnit.one': 'път',
-      'staff.block.repeatTimesUnit.other': 'пъти',
-      'staff.block.repeatFix': 'Смени края',
-      'errors.SCHEDULING_RECURRENCE_INVALID_COUNT':
-        'Броят пъти е от 1 до {{max}}.',
-      'errors.SCHEDULING_RECURRENCE_NEVER_OCCURS':
-        'До края не се пада нито един ден.',
-      'staff.visit.confirm': 'Потвърди',
-      'staff.block.collisionsNamed': '{{count}} часа вътре: {{names}}',
-      'staff.block.effect': 'Времето спира да е свободно за записване.',
-      'staff.block.convert': 'Превърни в час',
-      'staff.block.addBarber': 'Добави бръснар',
-      'staff.block.removeBarber': 'Премахни бръснаря',
-      'staff.visit.barbers': 'Бръснари',
-      'staff.visit.conflict': 'Застъпва се с {{name}} · {{start}} – {{end}}',
-      'staff.visit.exits': 'Отказ или неявяване',
-      'staff.visit.minutes': '{{minutes}} мин',
-      'staff.visit.dayPrevious': 'Предишен ден',
-      'staff.visit.dayNext': 'Следващ ден',
-      'staff.visit.monthPrevious': 'Предишен месец',
-      'staff.visit.monthNext': 'Следващ месец',
-    });
+  getTranslation(lang: string): Observable<Translation> {
+    return of(lang === 'en' ? EN : BG);
   }
 }
 
 function provideTestI18n(): EnvironmentProviders[] {
   return provideTransloco({
     config: {
-      availableLangs: ['bg'],
+      availableLangs: ['bg', 'en'],
       defaultLang: 'bg',
       fallbackLang: 'bg',
       missingHandler: { logMissingKey: false },
@@ -218,6 +231,40 @@ describe('StaffBlockEditor', () => {
     expect(find(host, 'staff-block-collisions')).toBeNull();
   });
 
+  it('names the frame by its day as the pill words it, never the ISO key', () => {
+    // The frame is a group (≙ `.accessibilityElement(children: .contain)`)
+    // whose name a reader hears on entering it: «Блок: ср, 9.09», the day
+    // worded as the pill inside it words it, never «Блок · 2026-09-09».
+    const host = render();
+    const frame = () =>
+      host.querySelector('[data-frame="block"]')?.getAttribute('aria-label');
+    expect(frame()).toBe(
+      `Блок: ${formatDayPill(localDate('2026-09-09'), 'bg')}`,
+    );
+    expect(frame()).toContain('9.09');
+    expect(frame()).not.toContain('2026-09-09');
+
+    // The name follows the frame's day as it steps.
+    click(host, 'staff-block-day-next');
+    expect(frame()).toBe(
+      `Блок: ${formatDayPill(localDate('2026-09-10'), 'bg')}`,
+    );
+    expect(frame()).not.toContain('2026-09-10');
+  });
+
+  it('names the frame in English in the English words and dates', async () => {
+    const transloco = TestBed.inject(TranslocoService);
+    await firstValueFrom(transloco.load('en'));
+    transloco.setActiveLang('en');
+    const host = render();
+    const name = host
+      .querySelector('[data-frame="block"]')
+      ?.getAttribute('aria-label');
+    expect(name).toBe(`Block: ${formatDayPill(localDate('2026-09-09'), 'en')}`);
+    expect(name).toContain('Sep 9');
+    expect(name).not.toContain('2026-09-09');
+  });
+
   it('blocks several chairs at once — discretely — and never none', () => {
     // Owner, 2026-09-09: "what if there are 20 barbers — be discrete like
     // Apple, an add-barber button". Only the chosen chairs are rows; the
@@ -235,6 +282,23 @@ describe('StaffBlockEditor', () => {
     expect(find(host, 'staff-block-add-barber')).not.toBeNull();
 
     // A chosen chair swipes off like a service row; the last one does not.
+    // The act is the row's swipe action (≙ `.swipeActions` with a
+    // `Button(role: .destructive)`): red behind the trailing edge, a glyph
+    // over «Премахни», named for the chair: the word it shows, then whose,
+    // in one interpolated word (the visit sheet's swipe action says its
+    // person's the same way), never a label glued to a name in the template.
+    const act = find(host, 'staff-block-remove-barber-ivan');
+    expect(act?.tagName).toBe('BUTTON');
+    expect(act?.getAttribute('data-role')).toBe('destructive');
+    expect(act?.getAttribute('data-edge')).toBe('trailing');
+    expect(
+      act?.closest('ui-swipe-actions')?.querySelector('ui-list-row'),
+    ).not.toBeNull();
+    expect(act?.textContent?.trim()).toBe('Премахни');
+    expect(act?.getAttribute('aria-label')).toBe('Премахни: Иван Колев');
+    expect(find(host, 'staff-block-barber-ivan')?.contains(act ?? null)).toBe(
+      true,
+    );
     click(host, 'staff-block-remove-barber-ivan');
     expect(find(host, 'staff-block-barber-ivan')).toBeNull();
     expect(find(host, 'staff-block-remove-barber-stefan')).toBeNull();
@@ -243,6 +307,58 @@ describe('StaffBlockEditor', () => {
     fixture.componentInstance.committed.subscribe((c) => commits.push(c));
     click(host, 'staff-block-save');
     expect(commits[0]?.barberIds).toEqual(['stefan']);
+  });
+
+  it('opens a chosen chair for its focused act, and Escape puts it back with focus on the row, the sheet untouched', () => {
+    const host = render();
+    document.body.appendChild(host);
+    click(host, 'staff-block-add-barber');
+    click(host, 'staff-block-barber-pick-stefan');
+    const heard: string[] = [];
+    host.addEventListener('keydown', (event) => heard.push(event.key));
+    const act = find(host, 'staff-block-remove-barber-ivan');
+    const swipe = act?.closest<HTMLElement>('ui-swipe-actions');
+
+    act?.focus();
+    fixture.detectChanges();
+    expect(swipe?.getAttribute('data-swipe')).toBe('trailing');
+
+    act?.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    fixture.detectChanges();
+    expect(swipe?.style.getPropertyValue('--ui-swipe-offset')).toBe('0px');
+    expect(heard).toEqual([]);
+    // A chair's row holds no control: the row's wrapper takes the focus,
+    // standing in for the row as a group named by it.
+    expect(document.activeElement).toBe(swipe);
+    expect(swipe?.getAttribute('role')).toBe('group');
+    expect(
+      document.getElementById(swipe?.getAttribute('aria-labelledby') ?? '')
+        ?.textContent,
+    ).toContain('Иван Колев');
+    expect(find(host, 'staff-block-barber-ivan')).not.toBeNull();
+    host.remove();
+  });
+
+  it('hands focus on to the add row when a focused chair’s row leaves', () => {
+    const host = render();
+    document.body.appendChild(host);
+    click(host, 'staff-block-add-barber');
+    click(host, 'staff-block-barber-pick-stefan');
+    // The keyboard path: Tab reaches the act, Return presses it.
+    const act = find(host, 'staff-block-remove-barber-ivan');
+    act?.focus();
+    fixture.detectChanges();
+    act?.click();
+    fixture.detectChanges();
+    expect(find(host, 'staff-block-barber-ivan')).toBeNull();
+    expect(document.activeElement).toBe(find(host, 'staff-block-add-barber'));
+    host.remove();
   });
 
   it('draws an all-day block across the whole axis, in both pictures', () => {
@@ -426,6 +542,17 @@ describe('StaffBlockEditor', () => {
     // Google's own custom default: weekly, on the start's weekday.
     expect(checked(host)).toEqual(['staff-block-repeat-custom']);
     expect(pill(host, 'staff-block-repeat-frequency')).toBe('Ежеседмично');
+    // The picker draws its own trigger as the row's value (≙ a menu
+    // Picker in a Form row, A.1): named «Честота: Ежеседмично», the value
+    // and its ⌃⌄, the row ready to drop a long value under its label.
+    const frequency = find(host, 'staff-block-repeat-frequency');
+    expect(frequency?.getAttribute('aria-label')).toBe('Честота: Ежеседмично');
+    expect(
+      frequency?.closest('ui-choice-menu')?.getAttribute('data-ui-context'),
+    ).toBe('listRow');
+    expect(frequency?.closest('li')?.hasAttribute('data-trailing-drops')).toBe(
+      true,
+    );
     expect(
       find(host, 'staff-block-repeat-weekday-3')?.getAttribute('aria-pressed'),
     ).toBe('true');
@@ -572,6 +699,10 @@ describe('StaffBlockEditor', () => {
       ),
     ).toBe('destructive');
     expect(find(host, 'staff-block-save')).toBeNull();
+    // Not the save, so not its prominence: the bar's glass (R13).
+    const fix = find(host, 'staff-block-repeat-fix');
+    expect(fix?.getAttribute('data-ui-context')).toBe('floatingBar');
+    expect(fix?.getAttribute('data-button-style')).toBe('glass');
     click(host, 'staff-block-repeat-fix');
     expect(find(host, 'staff-block-page')).not.toBeNull();
   });

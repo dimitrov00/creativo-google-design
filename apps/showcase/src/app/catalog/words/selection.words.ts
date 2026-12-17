@@ -34,6 +34,14 @@ export const SELECTION_WORDS: readonly WordPair[] = [
   ['Повтаряне: Всяка седмица', 'Repeats: Every week'],
   ['Повтаряне: Всеки месец', 'Repeats: Every month'],
 
+  // Disabled: the copy waits while the sheet saves.
+  ['Запазва се', 'Saving'],
+
+  // As a row's label: how the row's value is entered.
+  ['Времетраене или край', 'Duration or end time'],
+  ['Времетраене или край: Времетраене', 'Duration or end time: Duration'],
+  ['Времетраене или край: Край', 'Duration or end time: End'],
+
   ['Всички бръснари', 'All barbers'],
   ['Бръснар: Всички бръснари', 'Barber: All barbers'],
   ['Бръснар: Иван Петров', 'Barber: Ivan Petrov'],

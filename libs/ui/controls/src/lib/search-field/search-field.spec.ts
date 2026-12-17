@@ -560,6 +560,97 @@ describe('search-field.css', () => {
     );
   });
 
+  it('stands its capsule on the glass button’s own surface, token for token, laid once', () => {
+    const button = readFileSync(
+      resolve(__dirname, '../../../../button/src/lib/button/button.css'),
+      'utf8',
+    )
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ')
+      .replace(/\(\s/g, '(')
+      .replace(/\s\)/g, ')');
+    const selector = ".ui-button[data-button-style='glass'] {";
+    const start = button.indexOf(selector);
+    const glassButton = button.slice(
+      start + selector.length,
+      button.indexOf('}', start),
+    );
+    const declaration = (body: string, property: string) =>
+      // eslint-disable-next-line security/detect-non-literal-regexp -- a property name this spec writes, over the DS's own sheets.
+      new RegExp(`(?:^|;)\\s*${property}:\\s*([^;]+);`).exec(body)?.[1];
+
+    const frame = rule('.ui-search-field[data-glass] .ui-search-field__frame');
+    expect(start).toBeGreaterThan(-1);
+    expect(declaration(frame, 'background')).toContain(
+      'var(--sys-material-fill)',
+    );
+    expect(declaration(frame, 'backdrop-filter')).toContain(
+      'var(--sys-material-regular-blur)',
+    );
+    // The button's film is `currentColor`, its ink the foreground: the
+    // field names the foreground, whatever ink its frame inherits.
+    expect(declaration(frame, 'background')).toBe(
+      declaration(glassButton, 'background')?.replace(
+        'currentColor',
+        'var(--sys-color-foreground)',
+      ),
+    );
+    expect(declaration(glassButton, 'color')).toBe(
+      'var(--sys-color-foreground)',
+    );
+    for (const property of ['backdrop-filter', '-webkit-backdrop-filter']) {
+      expect(declaration(frame, property)).toBe(
+        declaration(glassButton, property),
+      );
+    }
+    // The text inside lays no second film over it: no fill, and no frost.
+    // The frame's blur makes it the text's backdrop root, so the frost the
+    // text field takes from a bar (text-field.css, below) would sample the
+    // frame's film and lay it again: 96% of it where the disc beside lays
+    // 80%, a step darker in light and lighter in dark.
+    expect(rule('.ui-search-field[data-glass] .ui-search-field__native')).toBe(
+      'background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none;',
+    );
+    const textField = readFileSync(
+      resolve(__dirname, '../text-field/text-field.css'),
+      'utf8',
+    )
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ')
+      .replace(/\(\s/g, '(')
+      .replace(/\s\)/g, ')');
+    expect(textField).toContain(
+      ':where(.ui-text-field) { -webkit-backdrop-filter: var(--ui-control-backdrop, none); backdrop-filter: var(--ui-control-backdrop, none); }',
+    );
+    // After the tokens' frame, which it overrides at equal specificity.
+    expect(
+      css.indexOf('.ui-search-field[data-glass] .ui-search-field__frame {'),
+    ).toBeGreaterThan(
+      css.indexOf(
+        '.ui-search-field[data-has-tokens] .ui-search-field__frame {',
+      ),
+    );
+  });
+
+  it('words its prompt on glass in the secondary ink for a fill (accent-label.spec.ts measures it)', () => {
+    expect(
+      rule(
+        '.ui-search-field[data-glass] .ui-search-field__native::placeholder',
+      ),
+    ).toBe('color: var(--sys-color-secondary-label-on-fill);');
+  });
+
+  it('frosts once as a pinned band: what the band holds takes no bar frost under its own material', () => {
+    expect(rule('.ui-search-field[data-pinned]')).toContain(
+      '--ui-control-backdrop: none;',
+    );
+    // The band's material is the modifier's, stamped on the host itself;
+    // the frame and the text read the variable, so `none` reaches both.
+    expect(rule(':where(.ui-search-field__frame)')).toContain(
+      'backdrop-filter: var(--ui-control-backdrop, none);',
+    );
+  });
+
   it('frosts its frame from a bar, at no specificity', () => {
     expect(rule(':where(.ui-search-field__frame)')).toBe(
       '-webkit-backdrop-filter: var(--ui-control-backdrop, none); backdrop-filter: var(--ui-control-backdrop, none);',

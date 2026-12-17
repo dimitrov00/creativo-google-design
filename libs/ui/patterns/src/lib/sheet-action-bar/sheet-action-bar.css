@@ -177,6 +177,77 @@
     margin-inline-start: auto;
   }
 
+  /* THE PRIMARY GIVES WAY, AND ITS WORDS END IN «…» (A.11, 2026-12-16):
+     ≙ a `Text`'s tail truncation, which SwiftUI applies to a label that has
+     less room than it asks for. Only words with a box of their own can be
+     cut: a primary takes it when a child of it is one a reader reads (a
+     `ui-label`, a `span` of words), as against what is hidden from a reader
+     (a glyph, a corner count, the busy ring). Words written straight in the
+     button sit in no box an ellipsis can reach, so such a primary keeps its
+     words' floor and wraps them inside its capsule as before; to cut them,
+     put them in a `ui-label` or a `span`. An ICON-ONLY primary
+     (`data-icon-only`, ≙ `.labelStyle(.iconOnly)`: the ✓ a page is done
+     with) has no words on show to cut — its `ui-label` keeps them for a
+     reader only — so the rule leaves it out, and it holds its square
+     (below). Taken, the primary may shrink below its label (no content
+     floor)… */
+  .ui-sheet-action-bar
+    > :is([uiprimaryaction], [data-primary-action]):not([data-icon-only]):has(
+      > :not([aria-hidden])
+    ) {
+    min-inline-size: 0;
+  }
+
+  /* …and what holds the words follows it down, all at zero specificity, so
+     an element's own rule always wins: the words stay on one line (a
+     primary that asks to wrap, `uiMultiline`, still wraps); every box inside
+     the primary may shrink (a glyph never does: its own sheet keeps it
+     whole; a corner count keeps its round minimum); and a box that holds
+     only words cuts them at the tail. The cut is on the words' own box,
+     NEVER on the button: a count or a dot lifted onto the button's corner
+     hangs outside its edge, and an `overflow` there would clip it. */
+  :where(
+    .ui-sheet-action-bar
+      > :is([uiprimaryaction], [data-primary-action]):not([data-icon-only]):has(
+        > :not([aria-hidden])
+      )
+  ) {
+    white-space: nowrap;
+  }
+
+  :where(
+    .ui-sheet-action-bar
+      > :is([uiprimaryaction], [data-primary-action]):not([data-icon-only]):has(
+        > :not([aria-hidden])
+      )
+      *
+  ) {
+    min-inline-size: 0;
+  }
+
+  :where(
+    .ui-sheet-action-bar
+      > :is([uiprimaryaction], [data-primary-action]):not([data-icon-only]):has(
+        > :not([aria-hidden])
+      )
+      :not(:has(*))
+  ) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* AN ICON-ONLY PRIMARY HOLDS ITS SQUARE (A.11): the glyph is the whole
+     of what it shows, so it neither gives way nor squeezes beside a
+     neighbour that does (a verb that wraps, the visit editor's medal
+     page): it keeps the square of its size tier (52 × 52 in the bar), as
+     the bar's secondaries keep their boxes. A flex item's own floor would
+     not hold it: its content minimum is the glyph, narrower than the
+     square. */
+  .ui-sheet-action-bar
+    > :is([uiprimaryaction], [data-primary-action])[data-icon-only] {
+    flex-shrink: 0;
+  }
+
   /* Secondaries never shrink below their intrinsic box — the primary is
      the flexible one when a long localized label competes for the row.
      Only the shrink is the bar's: a child's own grow stays its own, so a

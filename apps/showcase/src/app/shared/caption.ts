@@ -11,7 +11,11 @@ import { Directive, booleanAttribute, input } from '@angular/core';
  * its row and cannot stand in a figure.
  */
 @Directive({
-  selector: '[scCaption]',
+  // Never a figure: `sc-figure` has a `scCaption` input of its own, and
+  // matched here it took the caption's mono, secondary ink and
+  // `overflow-wrap: anywhere` onto its whole sample (a form's «Подстригване»
+  // broke mid-word) on every page that imports both.
+  selector: '[scCaption]:not(sc-figure)',
   host: {
     class: 'sc-caption',
     // A caption is documentation, also when it stands inside a sample.

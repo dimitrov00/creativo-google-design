@@ -84,25 +84,22 @@
 
   <sc-demo scTitle="Live filter row">
     <ng-container scAbout>
-      Click to toggle. A signal-backed selection Set drives
+      Click to toggle. A signal-backed selection Set of ids drives
       <code>uiSelected</code>, and the readout mirrors it live.
     </ng-container>
     <ui-stack uiSpacing="compact" uiAlignment="leading">
       <ui-flow uiSpacing="compact" uiAlignment="center">
-        @for (filter of filters; track filter) {
+        @for (filter of filters; track filter.id) {
         <button
           uiChip
-          [uiSelected]="isSelected(filter)"
-          (click)="toggle(filter)"
+          [uiSelected]="isSelected(filter.id)"
+          (click)="toggle(filter.id)"
         >
-          {{ filter }}
+          {{ filter.label }}
         </button>
         }
       </ui-flow>
-      <p scCaption scLive>
-        @for (filter of filters; track filter) { {{ filter }}: selected={{
-        isSelected(filter) }}@if (!$last) { · } }
-      </p>
+      <p scCaption scLive>{{ readout() }}</p>
     </ui-stack>
   </sc-demo>
 

@@ -33,6 +33,7 @@ const LOOK: readonly (readonly [attribute: string, flag: string | null])[] = [
   ['data-alignment', null],
   ['data-placement', null],
   ['data-fill', 'fill'],
+  ['data-glass', 'glass'],
   ['data-icon-only', 'icon-only'],
   ['data-role', null],
   ['data-primary-action', 'primary action'],

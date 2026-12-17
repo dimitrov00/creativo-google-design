@@ -51,6 +51,35 @@ export const CHOICE_MENU_LOOKS = {
 } as const satisfies Record<UiContext, ChoiceMenuLook>;
 
 /**
+ * The trigger the picker draws itself where it stands, when the consumer
+ * projects none (`[uiMenuTrigger]`): `rowValue` as a row's value (≙ a
+ * `Picker` with `.pickerStyle(.menu)` in a `Form` or `List` row, which
+ * draws its selection and the ⌃⌄ at the row's trailing edge — SwiftUI
+ * changes the picker by its place there), `null` everywhere else, where the
+ * trigger stays the consumer's (a pill, a chip, an avatar button).
+ * `rowLabel` is never a place's: the caller says it (`uiRowLabel`, a
+ * picker that is its row's label), since our row gives its label no
+ * context of its own.
+ */
+export type ChoiceMenuTrigger = 'rowValue' | 'rowLabel' | null;
+
+/** Per context: the trigger the picker draws when the consumer brings none. */
+export const CHOICE_MENU_TRIGGERS = {
+  content: null,
+  topBar: null,
+  bottomBar: null,
+  floatingBar: null,
+  sectionHeader: null,
+  card: null,
+  list: null,
+  listRow: 'rowValue',
+  form: 'rowValue',
+  menu: null,
+  alert: null,
+  tabBar: null,
+} as const satisfies Record<UiContext, ChoiceMenuTrigger>;
+
+/**
  * Per context: null where the picker is drawn, or what to write instead
  * where it is not.
  */
@@ -72,12 +101,20 @@ export const CHOICE_MENU_INSTEAD = {
 } as const satisfies Record<UiContext, string | null>;
 
 /**
- * The look a choice menu takes (§ 3.4): its own input, then `look`, the
- * theme's entry over the table where it stands.
+ * The look a choice menu takes (§ 3.4): its own input, then — as its row's
+ * label (`rowLabel`) — its leading edge, where the trigger stands, then
+ * `look`, the theme's entry over the table where it stands.
  */
 export function resolveChoiceMenuLook(
-  inputs: { readonly alignment: UiMenuAlignment | undefined },
+  inputs: {
+    readonly alignment: UiMenuAlignment | undefined;
+    readonly rowLabel?: boolean;
+  },
   look: ChoiceMenuLook,
 ): ChoiceMenuLook {
-  return { alignment: inputs.alignment ?? look.alignment };
+  return {
+    alignment:
+      inputs.alignment ??
+      (inputs.rowLabel === true ? 'leading' : look.alignment),
+  };
 }

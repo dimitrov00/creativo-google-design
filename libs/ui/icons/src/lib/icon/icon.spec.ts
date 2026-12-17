@@ -363,7 +363,11 @@ describe('UiIcon · a trailing accessory trims itself wherever it stands', () =>
 describe('icon.css · the ink knob is read by the glyph alone', () => {
   const REPO_ROOT = resolve(__dirname, '../../../../../..');
 
-  /** Every stylesheet, template and source file under a tree, specs left out. */
+  /**
+   * Every stylesheet, template and source file under a tree, specs left out,
+   * and the generated catalogs, which print a knob's fallback as its
+   * documented default without reading it.
+   */
   function* sources(dir: string): Generator<string> {
     // eslint-disable-next-line security/detect-non-literal-fs-filename -- the repository's own source trees.
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -372,7 +376,8 @@ describe('icon.css · the ink knob is read by the glyph alone', () => {
       if (entry.isDirectory()) yield* sources(path);
       else if (
         /\.(css|scss|html|ts)$/.test(entry.name) &&
-        !entry.name.endsWith('.spec.ts')
+        !entry.name.endsWith('.spec.ts') &&
+        !entry.name.endsWith('.generated.ts')
       )
         yield path;
     }
@@ -393,9 +398,63 @@ describe('icon.css · the ink knob is read by the glyph alone', () => {
     const css = readFileSync(resolve(__dirname, 'icon.css'), 'utf8')
       .replace(/\/\*[\s\S]*?\*\//g, '')
       .replace(/\s+/g, ' ');
-    expect(css.match(/var\(--ui-icon-ink/g)).toHaveLength(1);
+    // Twice, each time as a glyph's own `color`: every glyph's, and a
+    // disclosure chevron's when no row says its ink (below).
+    expect(css.match(/var\(--ui-icon-ink/g)).toHaveLength(2);
     expect(css).toContain(
       ':where(.ui-icon) { color: var(--ui-icon-ink, currentColor); }',
     );
+    expect(css).toContain(
+      "ui-icon:where([data-name='nav.disclosure']):not(svg) { color: var(--ui-disclosure-ink, var(--ui-icon-ink, currentColor)); }",
+    );
+  });
+});
+
+/*
+ * THE DISCLOSURE'S INK (R2; ≙ a cell's disclosure indicator, which the cell
+ * tints through the accessory's own option,
+ * `UICellAccessory.DisclosureIndicatorOptions.tintColor`): a `nav.disclosure`
+ * reads `--ui-disclosure-ink`, which a list row says on its trailing slot and
+ * its own disclosure (list-row.spec.ts). The glyph reads it in its own sheet,
+ * so the row names no glyph. Its weight is two type selectors (0,0,2): over
+ * the zero-weight glyph ink and a row slot's quiet ink (one type selector,
+ * `:not(svg)`), under any class, a `uiForegroundStyle` stamp first.
+ */
+describe('icon.css · the disclosure’s ink', () => {
+  const READER = "ui-icon:where([data-name='nav.disclosure']):not(svg)";
+  const REPO_ROOT = resolve(__dirname, '../../../../../..');
+
+  /** Every stylesheet under a tree. */
+  function* sheets(dir: string): Generator<string> {
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- the repository's own source trees.
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (entry.name === 'node_modules' || entry.name.startsWith('.')) continue;
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) yield* sheets(path);
+      else if (entry.name.endsWith('.css')) yield path;
+    }
+  }
+
+  it('is read on a disclosure chevron alone, and nowhere but the glyph’s sheet', () => {
+    const glyph = (name: string): Element => {
+      const icon = document.createElement('ui-icon');
+      icon.className = 'ui-icon';
+      icon.setAttribute('data-name', name);
+      return icon;
+    };
+    expect(glyph('nav.disclosure').matches(READER)).toBe(true);
+    for (const name of ['field.expand', 'field.popUp', 'nav.back']) {
+      expect(glyph(name).matches(READER)).toBe(false);
+    }
+    const readers = ['libs', 'apps']
+      .flatMap((tree) => [...sheets(resolve(REPO_ROOT, tree))])
+      .filter((path) =>
+        // eslint-disable-next-line security/detect-non-literal-fs-filename -- a file the walk above found.
+        readFileSync(path, 'utf8')
+          .replace(/\/\*[\s\S]*?\*\//g, '')
+          .includes('var(--ui-disclosure-ink'),
+      )
+      .map((path) => relative(REPO_ROOT, path).split('\\').join('/'));
+    expect(readers).toEqual(['libs/ui/icons/src/lib/icon/icon.css']);
   });
 });

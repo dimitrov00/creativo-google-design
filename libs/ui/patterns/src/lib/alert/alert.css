@@ -146,7 +146,7 @@
    from the context sheet (`libs/ui/tokens/theme-contexts.css`), the grid
    that centres the label, the press that does not shrink and the ring
    inside the cell from the button's own rules for this context
-   (`button.css`). What stays here is the alert's: the hairlines between
+   (`button.placement.css`). What stays here is the alert's: the hairlines between
    answers and whether a label may wrap. */
 
 /* A stacked answer wraps at a word, or inside one wider than the row:

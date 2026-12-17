@@ -65,6 +65,26 @@
     isolation: isolate;
   }
 
+  /* A SECTION'S FOOTER (`uiSectionFooter`, list-group.ts; ≙ a `Section`
+     footer): the footnote role in the secondary ink, on its section's
+     header's inset, as SwiftUI sets a Section's header and footer on one
+     inset: flush with the group's outer edge, where a standard
+     `ui-section-header` stands, or the inset a caller gives the section's
+     labels (`--ui-section-header-inset`, on a box that holds both), or its
+     own (`--ui-section-footer-inset`). No margin: the stack that holds the
+     section spaces it, as it spaces the header. A note that wraps keeps
+     more than one word on its last line. */
+  .ui-list-group__footer {
+    margin: 0;
+    padding-inline: var(
+      --ui-section-footer-inset,
+      var(--ui-section-header-inset, 0)
+    );
+    font: var(--sys-font-footnote);
+    color: var(--sys-color-secondary-label);
+    text-wrap: pretty;
+  }
+
   /* ── IN A MENU ─────────────────────────────────────────────────────────
    * A run on a floating surface — `ui-menu`'s, and `ui-search-field`'s card
    * of suggestions (`uiSearchDropdown`) — stands in the menu, and its rows

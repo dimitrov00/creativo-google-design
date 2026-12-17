@@ -10,7 +10,11 @@ import { UiListRow } from '../list-row/list-row';
 import { UiMedal, type UiMedalControlSize, type UiMedalState } from './medal';
 
 const css = readFileSync(resolve(__dirname, 'medal.css'), 'utf8');
-const gaugeCss = readFileSync(resolve(__dirname, '../gauge/gauge.css'), 'utf8');
+/** The gauge's ring, the second of its sheets (gauge.ts `styleUrls`). */
+const gaugeCss = readFileSync(
+  resolve(__dirname, '../gauge/gauge.circular.css'),
+  'utf8',
+);
 const tokens = readFileSync(
   resolve(__dirname, '../../../../tokens/tokens.css'),
   'utf8',
@@ -86,7 +90,7 @@ const gaugeRule = (size: UiMedalControlSize): string => {
   return ownRule(
     size === 'regular' ? ring : `${ring}[data-control-size='${size}']`,
     flatten(gaugeCss),
-    'gauge.css',
+    'gauge.circular.css',
   );
 };
 

@@ -2,13 +2,11 @@ import {
   ChangeDetectionStrategy,
   Component,
   inject,
-  input,
   signal,
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { UiButton } from '@creativo/ui/button';
 import { UiAvatar } from '@creativo/ui/controls';
-import type { UiControlSize } from '@creativo/ui/environment';
 import { UiLabel } from '@creativo/ui/icons';
 import { SessionIdentityService } from '../identity/session-identity.service';
 import { SiteMenuComponent } from '../menu/site-menu';
@@ -24,8 +22,16 @@ import { SiteMenuComponent } from '../menu/site-menu';
  *
  * The trigger is the header's monogram trigger: the face IS the button and
  * its name is the word «Меню», never an aria-label over the face (WCAG
- * 2.5.3). The menu draws its own ✕ and rises in the top layer
- * (`closeButton`), since there is no header trigger to double as the ✕.
+ * 2.5.3). So the button draws none of its chrome (≙ a toolbar item's
+ * `.sharedBackgroundVisibility(.hidden)`): its box, target, press and focus
+ * ring stay, and its look is its place's — on the schedule's floating bar
+ * that is glass, the large rung (R13), with nothing written here or by the
+ * caller to say so: the face takes the button's rung, as SwiftUI's
+ * `.controlSize` flows from the container to what a button holds.
+ * The face is an opaque disc (≙ a contact's monogram), so what the bar
+ * floats over never shows through it (`account-menu.css`).
+ * The menu draws its own ✕ and rises in the top layer (`closeButton`),
+ * since there is no header trigger to double as the ✕.
  *
  * The menu comes to be on the first tap, not with the page: it reads the
  * bookings, the inbox and the shops the moment it exists, and a schedule
@@ -41,10 +47,7 @@ import { SiteMenuComponent } from '../menu/site-menu';
       <button
         type="button"
         uiButton
-        uiButtonStyle="bordered"
-        uiTint="neutral"
-        [uiControlSize]="size()"
-        class="cr-account-menu__trigger"
+        uiSharedBackgroundVisibility="hidden"
         data-testid="account-menu-trigger"
         [attr.aria-expanded]="open()"
         (click)="present()"
@@ -56,7 +59,6 @@ import { SiteMenuComponent } from '../menu/site-menu';
             aria-hidden="true"
             [uiSrc]="identity.avatarUrl()"
             [uiName]="identity.displayName()"
-            [uiControlSize]="size()"
           />
           {{ t('landing.nav.menu') }}
         </ui-label>
@@ -83,9 +85,6 @@ import { SiteMenuComponent } from '../menu/site-menu';
   host: { class: 'cr-account-menu' },
 })
 export class AccountMenuComponent {
-  /** The face's rung on the 36/44/52 scale — the bar's own controls' size
-   *  (the schedule's thumb bar is `large`). */
-  readonly size = input<UiControlSize>('regular');
   protected readonly identity = inject(SessionIdentityService);
   protected readonly open = signal(false);
   /** Whether the menu has been opened once — it is made on that tap. */

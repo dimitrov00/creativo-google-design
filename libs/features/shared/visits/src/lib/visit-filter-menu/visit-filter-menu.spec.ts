@@ -404,20 +404,20 @@ describe('VisitFilterMenu · narrowed: the accent as a shape (revision 3 §1.3)'
 });
 
 describe('VisitFilterMenu · pinned at the pill rail’s end', () => {
-  it('is the rail’s own height, 36, without being asked', async () => {
+  it('is the rail’s own height, 44, without being asked', async () => {
     const { byId } = await mount(PinnedHost);
     const trigger = byId<HTMLButtonElement>('history-filter');
-    expect(trigger?.getAttribute('data-control-size')).toBe('small');
+    expect(trigger?.getAttribute('data-control-size')).toBe('regular');
     expect(trigger?.hasAttribute('data-icon-only')).toBe(true);
     expect(trigger?.getAttribute('data-tint')).toBe('neutral');
     expect(nameOf(trigger)).toBe('Филтър: Всички');
   });
 
   it('takes the rung its host names, in the rail or in a bar', async () => {
-    const pinned = await mount(PinnedHost, (h) => h.controlSize.set('regular'));
+    const pinned = await mount(PinnedHost, (h) => h.controlSize.set('small'));
     expect(
       pinned.byId('history-filter')?.getAttribute('data-control-size'),
-    ).toBe('regular');
+    ).toBe('small');
   });
 
   it('stays the bar’s 44 where nothing pins it', async () => {

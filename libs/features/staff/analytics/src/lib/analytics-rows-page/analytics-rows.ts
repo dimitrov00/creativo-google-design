@@ -57,11 +57,7 @@ const PAGE = 20;
     VisitList,
   ],
   templateUrl: './analytics-rows.html',
-  // The next page waits on this box coming within reach (a zero box is
-  // seen too, but a pixel is never in doubt).
-  styles: [
-    ':host { display: block; } .analytics-rows__sentinel { display: block; block-size: 1px; }',
-  ],
+  styleUrl: './analytics-rows.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AnalyticsRows {

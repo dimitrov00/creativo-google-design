@@ -16,6 +16,7 @@ import {
   untracked,
 } from '@angular/core';
 import { UiSheetBehavior } from './sheet-behavior';
+import { UiSheetPresentations } from './sheet-presentations';
 
 /**
  * The mark a sheet's surface carries while another sheet is up OVER it
@@ -99,6 +100,11 @@ export const UI_SHEET_DOCK = new InjectionToken<UiSheetDock>('UI_SHEET_DOCK');
  * Its presentation modifiers (dragging, `fitted`, `clear`) reach only its
  * own surface, never one of a sheet stacked inside it.
  *
+ * WHAT IT SAYS TO WHAT FLOATS OVER IT: while it is up at the bottom
+ * placement it says so to {@link UiSheetPresentations}, the app's one
+ * record, so an overlay over every presentation (the toast) knows a sheet
+ * from the page without reading this host's stamps.
+ *
  * WHAT THE SURFACE PUBLISHES, inherited by what stands in it:
  * `--ui-sheet-inset`, the one inline gutter of the sheet's body, its header
  * and its bars (declared on the host, the comfortable space; an owner with
@@ -157,6 +163,7 @@ export class UiSheet {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly presentations = inject(UiSheetPresentations);
 
   /** The surface this sheet is declared inside, once the tree is built; none for a sheet of the page's own. */
   private parentSurface: HTMLElement | null = null;
@@ -232,6 +239,12 @@ export class UiSheet {
         ) ?? null;
       this.stacked.set(this.parentSurface !== null);
     });
+    // Up at the bottom placement, it says so to what floats over every
+    // presentation (the toast), which never reads this host's stamps.
+    effect(() => {
+      const up = this.uiIsPresented() && this.uiPlacement() === 'bottom';
+      untracked(() => this.presentations.mark(this, up));
+    });
     effect(() => {
       const open = this.uiIsPresented();
       const closing = this.uiClosing();
@@ -242,6 +255,7 @@ export class UiSheet {
       });
     });
     this.destroyRef.onDestroy(() => {
+      this.presentations.mark(this, false);
       this.coveredSheet()?.setCovered(this, false);
       SHEETS.delete(this.host.nativeElement);
       if (this.lowering !== null) clearTimeout(this.lowering);

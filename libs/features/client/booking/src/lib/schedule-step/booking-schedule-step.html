@@ -208,7 +208,6 @@
       <button
         type="button"
         uiButton
-        uiButtonStyle="glass"
         class="booking-pick booking-schedule__time-pick"
         [disabled]="!canOpenTimes()"
         data-testid="booking-time-pick"
@@ -223,16 +222,12 @@
         <button
           type="button"
           uiButton
-          uiButtonStyle="glass"
           data-testid="booking-scroll-today"
           (click)="scrollToToday()"
         >
           <ui-label uiLabelStyle="iconOnly"
-            ><ui-icon
-              uiLabelIcon
-              uiName="calendar.today"
-              uiImageScale="medium"
-            />{{ t('booking.schedule.today') }}</ui-label
+            ><ui-icon uiLabelIcon uiName="calendar.today" />{{
+            t('booking.schedule.today') }}</ui-label
           >
         </button>
 

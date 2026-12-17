@@ -150,7 +150,8 @@ Beyond buttons:
   card's overlay gets no on-media treatment, and one beside it sets
   `[uiOnMedia]="true"` by hand.
 - **Controls in bars.** The segmented control defaults to `small` and is
-  set to `regular` by hand in a toolbar, a sheet header and a modal sheet.
+  set to `regular` by hand in a toolbar, a sheet header and a modal sheet
+  (since 2026-12-17 a bar gives it the bar's rung, R4).
   All five search fields in action bars pass `uiControlSize="large"
 uiFill`. A chip has no tint input, so three uses in action bars write a
   raw `data-tint="accent"`.
@@ -600,7 +601,11 @@ section header's action keeps a 44-pixel target around its 36-pixel paint
 and stands above the card below it (`section-header.css:128-157`). Rules
 like those move from the container's sheet into the element's own, keyed
 on the element's `data-ui-context` (§ 6.2's stylesheet lint), and the
-context sheet holds only knobs.
+context sheet holds only knobs. The button's stand in a second sheet of its
+own, `button.placement.css`, listed after `button.css` in `styleUrls` so the
+cascade is the one sheet's (_2026-12-17_: Angular holds each component sheet
+to the 10 kB budget by itself, and one `button.css` passed it); the lint
+reads `<element>.<part>.css` as that element's own.
 
 **Two attributes.** Rule 1 needs an element to say where it stands, and a
 list row is both an element and a provider, so the two get different
@@ -738,20 +743,20 @@ Tokens named are the ones the look reads; none is new unless marked.
 
 ### 5.1 Button (`uiButton`): `uiButtonStyle` gains `automatic`, the new default
 
-| Context                                    | SwiftUI there                                                                                 | Creativo look when `automatic`                                                                                                                                                                                                                                                    | Size · hit target          | Tokens                                                                                                   |
-| ------------------------------------------ | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `content`                                  | Borderless (iOS)                                                                              | `borderedProminent`, capsule: today's default, kept                                                                                                                                                                                                                               | `regular` 44 · 44          | `--sys-color-primary`, `--sys-color-on-primary`, `--control-size-regular`, `--control-radius-capsule`    |
-| `topBar` (toolbar, sheet header)           | Glass group, icon only, outline glyph; the primary action tinted and apart                    | `bordered` + `neutral`, a circle when its label resolves icon-only (any label with a glyph does), the title kept as its name; a text-only label (Done, Edit) stays a capsule with its word. `uiRole="confirm"` → `borderedProminent`                                              | `regular` 44 · 44          | `--sys-alpha-interactive`, `--control-size-regular`, `--ui-control-backdrop` (thin material when sticky) |
-| `bottomBar`                                | As the top bar, at the bottom edge                                                            | As `topBar`                                                                                                                                                                                                                                                                       | `regular` 44 · 44          | as `topBar`                                                                                              |
-| `floatingBar` (page and sheet action bars) | Prominent style for the one key action; extra-large buttons new in iOS 26                     | `uiPrimaryAction` → `borderedProminent`, trailing. Others → `bordered` + `neutral`                                                                                                                                                                                                | `large` 52 · 52            | `--control-size-large`, `--control-radius-capsule`, `--ui-icon-large`, `--ui-control-backdrop`           |
-| `sectionHeader`                            | A borderless text button in the header                                                        | `plain`, trailing (today's contract, now resolved instead of warned)                                                                                                                                                                                                              | `small` 36 · 44 (the slop) | `--control-size-small`, `--sys-font-subheadline`, `--sys-color-secondary-label`                          |
-| `listRow` (an accessory)                   | An accessory needs an explicit bordered/borderless style, or the whole row becomes the button | `bordered` + `neutral`, a circle when icon-only                                                                                                                                                                                                                                   | `small` 36 · 44            | `--control-size-small`, `--sys-alpha-interactive`                                                        |
-| `list`, `form` (the button _is_ a row)     | An action row: the whole row, the title tinted                                                | Not a `uiButton`: the row form `button[uiListRow]`. Lint reports a `uiButton` that is a direct row                                                                                                                                                                                | the row's                  | —                                                                                                        |
-| `notice`                                   | —                                                                                             | `bordered` + `neutral` (the notice's contract, «never small», now resolved)                                                                                                                                                                                                       | `regular` 44 · 44          | `--sys-alpha-interactive`                                                                                |
-| `card`                                     | No resolved style                                                                             | As `content` (no product recipe to keep)                                                                                                                                                                                                                                          | `regular`                  | as `content`                                                                                             |
-| `menu`                                     | Becomes a menu item: title and icon, `destructive` red                                        | Not a `uiButton`: `uiMenuItem`. A trigger keeps its outer context (§ 4)                                                                                                                                                                                                           | the item's                 | —                                                                                                        |
-| `alert`                                    | The alert's action; the default one more prominent; reordered by role                         | Today's `.ui-alert__action` look, moved into the button's alert context so `ui-alert` draws `uiButton`: a full-width text cell between hairlines, body type, `defaultAction` semibold, `destructive` in the role's ink. (iOS 26's capsule answers would be a later call, § 8, Q8) | `large` 52 min · the cell  | `--sys-font-body`, `--sys-color-separator`, `--sys-color-destructive-label`, `--control-size-large`      |
-| any, `backdrop: media`                     | Glass adapts to the media under it                                                            | `glass` resolves to its on-media film; `borderedProminent` to the white pill (today's `uiOnMedia` looks, now from the backdrop)                                                                                                                                                   | unchanged                  | `--sys-color-on-media`, `--sys-material-regular-blur`                                                    |
+| Context                                    | SwiftUI there                                                                                           | Creativo look when `automatic`                                                                                                                                                                                                                                                    | Size · hit target          | Tokens                                                                                                   |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `content`                                  | Borderless (iOS)                                                                                        | `borderedProminent`, capsule: today's default, kept                                                                                                                                                                                                                               | `regular` 44 · 44          | `--sys-color-primary`, `--sys-color-on-primary`, `--control-size-regular`, `--control-radius-capsule`    |
+| `topBar` (toolbar, sheet header)           | Glass group, icon only, outline glyph; the primary action tinted and apart                              | `bordered` + `neutral`, a circle when its label resolves icon-only (any label with a glyph does), the title kept as its name; a text-only label (Done, Edit) stays a capsule with its word. `uiRole="confirm"` → `borderedProminent`                                              | `regular` 44 · 44          | `--sys-alpha-interactive`, `--control-size-regular`, `--ui-control-backdrop` (thin material when sticky) |
+| `bottomBar`                                | As the top bar, at the bottom edge                                                                      | As `topBar`                                                                                                                                                                                                                                                                       | `regular` 44 · 44          | as `topBar`                                                                                              |
+| `floatingBar` (page and sheet action bars) | Glass controls (`.buttonStyle(.glass)`) on a bar that floats over content; the one key action prominent | `uiPrimaryAction` → `borderedProminent`, trailing. Others → `glass` + `accent` (≙ iOS 26 `.buttonStyle(.glass)`; ruled 2026-12-16)                                                                                                                                                | `large` 52 · 52            | `--control-size-large`, `--control-radius-capsule`, `--ui-icon-large`, `--ui-control-backdrop`           |
+| `sectionHeader`                            | A borderless text button in the header                                                                  | `plain`, trailing (today's contract, now resolved instead of warned)                                                                                                                                                                                                              | `small` 36 · 44 (the slop) | `--control-size-small`, `--sys-font-subheadline`, `--sys-color-secondary-label`                          |
+| `listRow` (an accessory)                   | An accessory needs an explicit bordered/borderless style, or the whole row becomes the button           | `bordered` + `neutral`, a circle when icon-only                                                                                                                                                                                                                                   | `small` 36 · 44            | `--control-size-small`, `--sys-alpha-interactive`                                                        |
+| `list`, `form` (the button _is_ a row)     | An action row: the whole row, the title tinted                                                          | Not a `uiButton`: the row form `button[uiListRow]`. Lint reports a `uiButton` that is a direct row                                                                                                                                                                                | the row's                  | —                                                                                                        |
+| `notice`                                   | —                                                                                                       | `bordered` + `accent` (the notice's contract, «never small», now resolved; one accent retry everywhere, ruled 2026-12-16)                                                                                                                                                         | `regular` 44 · 44          | `--sys-color-accent` at 12%                                                                              |
+| `card`                                     | No resolved style                                                                                       | As `content` (no product recipe to keep)                                                                                                                                                                                                                                          | `regular`                  | as `content`                                                                                             |
+| `menu`                                     | Becomes a menu item: title and icon, `destructive` red                                                  | Not a `uiButton`: `uiMenuItem`. A trigger keeps its outer context (§ 4)                                                                                                                                                                                                           | the item's                 | —                                                                                                        |
+| `alert`                                    | The alert's action; the default one more prominent; reordered by role                                   | Today's `.ui-alert__action` look, moved into the button's alert context so `ui-alert` draws `uiButton`: a full-width text cell between hairlines, body type, `defaultAction` semibold, `destructive` in the role's ink. (iOS 26's capsule answers would be a later call, § 8, Q8) | `large` 52 min · the cell  | `--sys-font-body`, `--sys-color-separator`, `--sys-color-destructive-label`, `--control-size-large`      |
+| any, `backdrop: media`                     | Glass adapts to the media under it                                                                      | `glass` resolves to its on-media film; `borderedProminent` to the white pill (today's `uiOnMedia` looks, now from the backdrop)                                                                                                                                                   | unchanged                  | `--sys-color-on-media`, `--sys-material-regular-blur`                                                    |
 
 Roles (`destructive`, and the new `confirm`, `cancel`, `close`) stay
 caller-declared and recolour any resolved style, as today. A `close` or
@@ -796,7 +801,8 @@ As built in Phase 3, where it departs from the plan:
 - **What holds an action in its place is the button's own CSS,** keyed on
   `data-ui-context`: the section header's slop and anchor (moved out of
   `section-header.css`) and the alert cell's grid, focus ring and still
-  press. The context sheet holds only the face (radius, type, ink,
+  press, in its placement sheet, `button.placement.css`, since 2026-12-17
+  (§ 3.6). The context sheet holds only the face (radius, type, ink,
   padding). The alert's answers keep `uiInteractive` for their state
   layer.
 - **The bordered glyph keeps the accent for every role but
@@ -879,7 +885,14 @@ As built in Phase 4, where it departs from the plan:
   already draws at the medium step. None inside a button was redundant: an
   icon-only button's glyph was `medium` in a `large` button or `small`, both
   of which differ from the button's tier. The tab's `uiScale="large"` went
-  to the icon table.
+  to the icon table. Ten of those `medium` glyphs stood in floating-bar
+  glass buttons (the booking steps' add-guest, bag and today, the watch
+  bell, the visits' today, the schedule's today and ＋, its fields reset,
+  the programs' arrange and ＋) and drew 20 where the visit sheet's and the
+  landing sheet's identical glass buttons draw the bar's 24; they were
+  dropped on 2026-12-17 (the owner: an element takes its place's size), so
+  every floating-bar glyph is the large step. A search field's magnifier
+  keeps its 20, as in every search field.
 - **The icon table (`ICON_LOOKS`, `icon.context.ts`) moves only the tab
   bar** (the filled variant and the large step). The bar's ink, the menu's
   small secondary glyph, the row's medium and the button's tier stay where
@@ -917,37 +930,37 @@ item. Creativo's badge today is one capsule, styled per use.
 
 ### 5.4 Text fields (`uiTextField`, `ui-search-field`, the typed fields)
 
-| Context                            | SwiftUI there                                                                               | Creativo look                                                                                                                         | Size       | Tokens                                          |
-| ---------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ----------------------------------------------- |
-| `content`, sheet body              | `.automatic`: plain on iOS unless a container styles it                                     | The bordered field, today's default                                                                                                   | `regular`  | `--sys-color-fill`, `--control-size-regular`    |
-| `form` row                         | Grouped form: label leading, the field plain in the row; the label or prompt as placeholder | **new**: plain (no frame) inside the row, trailing-aligned value fields (`ui-unit-field`, `ui-time-field`); the row draws the segment | the row's  | `--sys-color-secondary-label` (placeholder)     |
-| `listRow`                          | A `TextField` in a `List` row is plain; the row is the frame                                | plain, as in a form row: the row draws the segment                                                                                    | `regular`  | `--sys-color-secondary-label` (placeholder)     |
-| `floatingBar`                      | Search in the bottom toolbar on iPhone (iOS 26), may minimise to a button                   | `ui-search-field` `large`, fills the room between (`uiFill` resolved), frosted                                                        | `large` 52 | `--control-size-large`, `--ui-control-backdrop` |
-| `topBar`                           | Search top-trailing on iPad and Mac                                                         | `ui-search-field` `regular`, material frame (`uiPinned`'s look)                                                                       | `regular`  | `--sys-material-regular-blur`                   |
-| `menu` (a search inside a popover) | —                                                                                           | No backdrop (reset)                                                                                                                   | `regular`  | —                                               |
+| Context                            | SwiftUI there                                                                                     | Creativo look                                                                                                                                            | Size       | Tokens                                                                                                  |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------- |
+| `content`, sheet body              | `.automatic`: plain on iOS unless a container styles it                                           | The bordered field, today's default                                                                                                                      | `regular`  | `--sys-color-fill`, `--control-size-regular`                                                            |
+| `form` row                         | Grouped form: label leading, the field plain in the row; the label or prompt as placeholder       | **new**: plain (no frame) inside the row, trailing-aligned value fields (`ui-unit-field`, `ui-time-field`); the row draws the segment                    | the row's  | `--sys-color-secondary-label` (placeholder)                                                             |
+| `listRow`                          | A `TextField` in a `List` row is plain; the row is the frame                                      | plain, as in a form row: the row draws the segment                                                                                                       | `regular`  | `--sys-color-secondary-label` (placeholder)                                                             |
+| `floatingBar`                      | Search in the bottom toolbar on iPhone (iOS 26), a Liquid Glass capsule, may minimise to a button | `ui-search-field` `large`, fills the room between (`uiFill` resolved), on glass (`data-glass`: the glass button's material and film; its ✕ a glass disc) | `large` 52 | `--control-size-large`, `--sys-material-fill`, `--sys-material-regular-blur`, `--sys-alpha-interactive` |
+| `topBar`                           | Search top-trailing on iPad and Mac                                                               | `ui-search-field` `regular`, material frame (`uiPinned`'s look)                                                                                          | `regular`  | `--sys-material-regular-blur`                                                                           |
+| `menu` (a search inside a popover) | —                                                                                                 | No backdrop (reset)                                                                                                                                      | `regular`  | —                                                                                                       |
 
 `uiInvalid`, labels and errors stay bound by the caller (meaning, and
 WCAG's job).
 
 ### 5.5 Toggles (`uiSwitch`, `uiChip`)
 
-| Context               | SwiftUI there                             | Creativo look                                                                                                            | Tokens                                          |
-| --------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------- |
-| `listRow`, `form`     | `.switch`: leading label, trailing switch | `uiSwitch` trailing in the row's trailing slot, the row's label naming it (today's composition, now the default)         | `--sys-color-accent` (on), `--sys-color-fill`   |
-| `menu`                | A toggle becomes a checkmark item         | `uiMenuItem [uiChecked]` (exists); a `uiSwitch` inside a menu is a lint error                                            | —                                               |
-| `topBar`, `bottomBar` | (a toggle in a toolbar: not documented)   | `uiChip` → `small`, frosted; `uiButton [uiSelected]` for an icon toggle                                                  | `--control-size-small`, `--ui-control-backdrop` |
-| `floatingBar`         | —                                         | `uiChip` → `regular`, frosted, `accent` tint when on (**new input `uiTint`** on the chip, replacing the raw `data-tint`) | `--sys-color-accent`, `--ui-control-backdrop`   |
-| `content`             | `.switch` default                         | Today's defaults                                                                                                         | —                                               |
+| Context               | SwiftUI there                             | Creativo look                                                                                                                                                           | Tokens                                            |
+| --------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `listRow`, `form`     | `.switch`: leading label, trailing switch | `uiSwitch` trailing in the row's trailing slot, the row's label naming it (today's composition, now the default)                                                        | `--sys-color-accent` (on), `--sys-color-fill`     |
+| `menu`                | A toggle becomes a checkmark item         | `uiMenuItem [uiChecked]` (exists); a `uiSwitch` inside a menu is a lint error                                                                                           | —                                                 |
+| `topBar`, `bottomBar` | (a toggle in a toolbar: not documented)   | `uiChip` → the bar's rung, `regular` (was `small` until 2026-12-17, with R4's revision), frosted; `uiButton [uiSelected]` for an icon toggle                            | `--control-size-regular`, `--ui-control-backdrop` |
+| `floatingBar`         | —                                         | `uiChip` → the bar's rung, `large` (was `regular` until 2026-12-17), frosted, `accent` tint when on (**new input `uiTint`** on the chip, replacing the raw `data-tint`) | `--sys-color-accent`, `--ui-control-backdrop`     |
+| `content`             | `.switch` default                         | Today's defaults                                                                                                                                                        | —                                                 |
 
 ### 5.6 Pickers (`ui-segmented-control`, `ui-choice-menu`, `ui-date-pill`, `ui-date-row`)
 
-| Context                          | SwiftUI there                                                                 | Creativo look                                                                                                | Tokens                                                 |
-| -------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
-| `content`                        | `.automatic` is a wheel on iOS; segmented is asked for                        | Segmented `small` (today's default)                                                                          | `--control-size-small`, `--sys-alpha-segment-selected` |
-| `topBar` (toolbar, sheet header) | A segmented picker in the principal placement adopts the bar's glass          | Segmented `regular` (the three hand overrides of § 1.2), frosted track                                       | `--control-size-regular`, `--ui-control-backdrop`      |
-| `form`, `listRow`                | A row with the label, the chosen value and a chevron (`.menu`)                | `ui-choice-menu` and `ui-date-pill` as the row's trailing value (the `ui-date-row` composition, generalised) | `--sys-color-secondary-label`                          |
-| `menu`                           | Options inline with a checkmark; `.menu` style → a submenu; `palette` → a row | A picker inside a menu is its items (`uiMenuItem [uiSelected]`), not a nested picker                         | —                                                      |
-| `tabBar`                         | —                                                                             | Not allowed (a tab bar holds destinations only)                                                              | —                                                      |
+| Context                          | SwiftUI there                                                                 | Creativo look                                                                                                                                                                        | Tokens                                                       |
+| -------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ |
+| `content`                        | `.automatic` is a wheel on iOS; segmented is asked for                        | Segmented `small` (today's default)                                                                                                                                                  | `--control-size-small`, `--sys-alpha-segment-selected`       |
+| `topBar` (toolbar, sheet header) | A segmented picker in the principal placement adopts the bar's glass          | Segmented at the bar's rung, as tall as its buttons: `regular` in a top or bottom bar, `large` in a floating bar (R4 revised 2026-12-17; was `small` from 2026-12-16), frosted track | `--control-size-regular` / `-large`, `--ui-control-backdrop` |
+| `form`, `listRow`                | A row with the label, the chosen value and a chevron (`.menu`)                | `ui-choice-menu` and `ui-date-pill` as the row's trailing value (the `ui-date-row` composition, generalised)                                                                         | `--sys-color-secondary-label`                                |
+| `menu`                           | Options inline with a checkmark; `.menu` style → a submenu; `palette` → a row | A picker inside a menu is its items (`uiMenuItem [uiSelected]`), not a nested picker                                                                                                 | —                                                            |
+| `tabBar`                         | —                                                                             | Not allowed (a tab bar holds destinations only)                                                                                                                                      | —                                                            |
 
 ### 5.7 Menu (`ui-menu` and `uiMenuItem`)
 
@@ -984,22 +997,51 @@ As built in Phase 6, where it departs from §§ 5.4–5.7:
   frame is not built**: no top bar holds a search field. The field's
   frost comes from `--ui-control-backdrop`, which of the top bars only a
   sticky scrim toolbar writes, so a field in one would frost; it draws
-  `regular` there. In a menu it draws `regular`, with no backdrop to
-  reset.
+  `regular` there. A pinned band (`uiPinned`) in such a bar frosts once
+  (_2026-12-17_): the band is a material of its own and the backdrop root
+  of what it holds, so it sets `--ui-control-backdrop` back to `none`, as
+  its dropdown and a menu's surface do; before, the frame and the text
+  laid the band's film again (the field a step lighter than the band in
+  light, darker in dark). In a menu it draws `regular`, with no backdrop
+  to reset.
+- **The floating bar's search stands on glass** (_2026-12-17_; ≙ iOS 26's
+  `.searchable` field in the bottom toolbar, a Liquid Glass capsule beside
+  the bar's glass buttons). The table's `glass` has no input, as SwiftUI
+  has no modifier for it; stamped `data-glass`, it lays the glass button's
+  material and film on the capsule's frame (`search-field.css`, read
+  against `button.css` by the spec), and the text inside it takes off both
+  its fill and the bar's frost: the frame's blur makes it the text's
+  backdrop root, so that frost laid the frame's film a second time (the
+  field a step darker than the disc in light, lighter in dark). So the
+  visit editor's client dock and its «Нов клиент» disc are one surface in
+  both themes. Before, the capsule kept the text field's fill under the
+  bar's thin frost. Its prompt on glass reads the secondary ink for a
+  fill (the plain ink was 3.9:1 there in dark; `accent-label.spec.ts`).
+  The ✕ beside it (`uiDismissLabel`) is a glass disc there.
 - **The value fields share one table**, `VALUE_FIELD_LOOKS` in
   `unit-field.context.ts`, read by `ui-unit-field` and `ui-time-field`:
   `small` in a row and a form, `regular` elsewhere, the environment's
   `large` read as `regular` (they have two sizes). Their CSS draws no size
-  yet, so the row fields that now say `small` change no pixel. The other
+  yet, so the row fields that now say `small` change no pixel. Their
+  capsule (`bordered`, R18) is no place's, so `creativo/contextual-defaults`
+  refuses a written `uiValueFieldStyle="bordered"` wherever the field
+  stands, in a template that does not say where included (`placeless` in
+  `ui-contexts.mjs`); `plain` stays everywhere. The other
   typed fields (date, phone, code, amount, one-time code) take no table of
   their own: their inner `uiTextField` reads where it stands.
 - **The chip's `uiTint`** is a `UiButtonTint`; the chip stamps `data-tint`
   only for `accent`, which it draws when on. Its frost in a bar is the
   bar's `--ui-control-backdrop`, as before.
-- **The segmented control in a top bar is `regular`**, and the one top bar
-  segmented control that was `small` (the client's appointments) pins
-  `small` until the owner moves it. An environment's `large` reads as
-  `regular`.
+- **The segmented control in a bar takes the bar's rung** (_R4, revised
+  2026-12-17_; ≙ iOS 26, where a segmented `Picker` in a `ToolbarItem`
+  stands as tall as the bar's buttons on its glass): `regular` (44) in a
+  top or bottom bar, `large` (52, a rung it gained for this) in a floating
+  bar, `small` everywhere else. As first built a bar's was `regular`, and
+  the client's appointments pinned `small` by hand; on 2026-12-16 R4 made
+  every bar's `small`, and the owner, seeing the visits' 36 switch beside
+  the bar's 44 buttons, reversed it. The table's bar rows are pinned to the
+  button's (`segmented-control.context.spec.ts`). An environment's size is
+  its rung, one for one.
 - **The choice menu and the date pill** draw `trailing` (the pill also
   `small`) in a row and a form, `leading` elsewhere; the choice menu hands
   its menu the placement its own place gives. The date row's pill no
@@ -1099,6 +1141,16 @@ As built in Phase 7, where it departs from § 5.8:
   `[data-popover-surface]` rule had drawn glass. Each outlet now passes
   `[ngTemplateOutletInjector]="menu.contentInjector"`. It is the only
   product template rendered in a menu it was not declared in.
+- **A list group hands an outlet its injector too**
+  (`UiListGroup.contentInjector`, 2026-12-17; a bare `#group` names the
+  group, on `ul[uiListGroup]` too). A row stamped from a template declared
+  outside its group stood on the page and drew the `content` look, no
+  segment and no chevron (the showcase's team composition, inlined since).
+  Passing `[ngTemplateOutletInjector]="group.contentInjector"` stands it in
+  the group (≙ a `@ViewBuilder`'s view taking the environment of where it
+  is placed). No product row is stamped that way today: the two product
+  outlets in a group (the visit editor's `clientLines`, the bag sheet's
+  `pulldown`) stamp a row's content, not a row.
 - **`uiPageActions`** (`@uiPartOf ui-page-action-bar`, ≙ `ToolbarItemGroup`)
   retires two of the three docking copies. A caller's own group of the
   bar's controls stands them in `floatingBar`, and the bar's dock reaches
@@ -1388,12 +1440,30 @@ As built in Phase 8, where it departs from § 6.2:
   reaches out is a lint error, with nothing to waive it. The ratchet's
   check read sheets past every disable comment; `reportDisables` on both
   rules and `reportUnscopedDisables` in `.stylelintrc.json` take that job,
-  so a comment that would hide a reach is an error too. Two reaches still
-  pass: a component's inline `styles:`, which stylelint never reads
-  (`service-tile.ts` restyles `.ui-async-image__image`), and a feature
-  sheet keyed on an attribute only a design-system element stamps
-  (`analytics-card.page.css` keys its `ui-sheet-header` on
-  `[data-collapsed]`); review holds both until they are retired.
+  so a comment that would hide a reach is an error too. The two reaches
+  that still passed then are refused since 2026-12-17.
+  `creativo/feature-sheets-only` (ESLint, on `libs/features/**` and
+  `apps/web/**`) refuses a component's inline `styles:`, which stylelint
+  never reads (and metadata it cannot read: a name, a spread, a computed
+  key), a `<style>` (an inline `<svg>`'s included) or stylesheet `<link>`
+  in a template, and a `styleUrl` outside the feature scope. The feature
+  rule refuses a key on a state only a design-system element stamps
+  (`STAMPED_BY`, as `[data-collapsed]`) as it refuses a key on a look,
+  anywhere but on the feature's own host itself (not `:host(:has(…))`, not
+  `:host-context()`); it also reads a `[class…]` selector as the classes it
+  matches, and refuses an `@import` of a sheet outside its scope (the web
+  app's global stylesheet, which composes the design system's global
+  sheets, aside). The rules judge what a selector names: a selector that
+  names no element (`*`, `:nth-child()`) and a style set on one element
+  itself stay review's. They read a selector wherever a sheet matches
+  elements by one: a rule's, native nesting resolved, and since 2026-12-17
+  an `@scope` prelude's root and limit, which Angular's emulated
+  encapsulation leaves unscoped. Since 2026-12-17 both rules read
+  `data-name` as `ui-icon`'s stamp, a glyph's registry key, and refuse a
+  key on it in every form (bare, a whole value, any part of one, any case)
+  outside `ui-icon`'s own sheet and anywhere in a feature sheet but on the
+  feature's own host; the staff time grid's column names, the one feature
+  markup that wrote a `data-name` of its own, say `data-length`.
 - **The list shrank before it started**, by four rules that restated a look
   the design system resolves, with no pixel changed:
   - the booking bag's re-dock at regular width
@@ -1600,6 +1670,54 @@ every one. The decision record repeats them.
 | Q9  | New roles `confirm`, `cancel` and `close` on `uiButton` (iOS 26's `ButtonRole`)                                                                                                 | **Yes**: a bar's close and done buttons then need no glyph or name written at the use.                                                                                                                                                                                                                  |
 | Q10 | May a theme change which look a context takes (`provideUiLooks`), or only what that look measures and paints (the knobs)?                                                       | **Both, built with the environment in Phase 1.** The override is one step in the resolver, and the showcase's sample theme keeps it working while Creativo has one brand. Not taken: knobs only, until a second brand exists.                                                                           |
 | Q11 | Where do the context blocks live?                                                                                                                                               | **One sheet, `libs/ui/tokens/theme-contexts.css`,** beside the scheme files: one file shows how every context looks, and a brand overrides one file. Not taken: each element sets its own context knobs in its own sheet, nearer the element, but a brand would then need to know every element's file. |
+
+## 9. Rulings of the handoff after PR #230
+
+PR #230 left a handoff of open items (A.1–A.17, B.1–B.3, C.1–C.10, D.1–D.2,
+E.1–E.3). Closing it took the rulings below, 2026-12-16 to 2026-12-17. Code
+comments cite them by number («R13»). R1–R4 are the owner's answers; the rest
+follow SwiftUI and the HIG, or were settled while the work was merged.
+
+**The rule behind all of them.** An element's look depends on where it
+stands only where SwiftUI itself changes that view by its place. Everywhere
+else the look is an explicit input on the element, or a documented knob set
+on the caller's own class.
+
+| #   | Ruling                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R1  | Empty Home keeps the «Запази час» booking tile. While the tile is on screen, the empty state keeps its words and has no button.                                                                                                                                                                                                                                                                                                     |
+| R2  | A list row's disclosure chevron (›) takes the tertiary ink, as iOS draws it.                                                                                                                                                                                                                                                                                                                                                        |
+| R3  | The showcase shows team, team-account, permissions and permission-level lived-in only (no Empty).                                                                                                                                                                                                                                                                                                                                   |
+| R4  | The segmented control in a bar stands as tall as the bar's buttons (revised 2026-12-17; it was «the visits Past/Upcoming switch stays small (36pt)»): `regular` in a top or bottom bar, `large` in a floating bar, `small` elsewhere (≙ iOS 26, a segmented `Picker` in a `ToolbarItem`). The template writes no size.                                                                                                              |
+| R5  | English says «Directions» (Apple Maps' word), not «Get directions»; the accessible name stays «Directions to {{location}}».                                                                                                                                                                                                                                                                                                         |
+| R6  | A section header's title wraps; it is never cut with «…» (a `Section` header has no line limit).                                                                                                                                                                                                                                                                                                                                    |
+| R7  | A menu trigger in a row owns its 44pt hit area and gives the row's block padding back; no feature margin.                                                                                                                                                                                                                                                                                                                           |
+| R8  | A disabled control keeps the default arrow cursor (macOS shows no not-allowed cursor).                                                                                                                                                                                                                                                                                                                                              |
+| R9  | `uiFont="caption"` sets no colour (`.font(.caption)` doesn't); a caption that should be secondary says `uiForegroundStyle="secondary"`.                                                                                                                                                                                                                                                                                             |
+| R10 | `--ui-async-image-zoom` is a hover-only knob; the work gallery has no press zoom.                                                                                                                                                                                                                                                                                                                                                   |
+| R11 | A notice's retry is the same accent bordered button everywhere.                                                                                                                                                                                                                                                                                                                                                                     |
+| R12 | One shared selection mark (≙ Photos' `checkmark.circle.fill`), used by the service card and the gallery.                                                                                                                                                                                                                                                                                                                            |
+| R13 | iOS 26 placement. A floating bar's non-primary controls stand on glass (`.buttonStyle(.glass)`). A popover menu stays a menu of plain commands (`Menu { Button(…) }`); only a sheet of commands is a list of rows. Cancelling a visit is a destructive list row (≙ Calendar's «Delete Event»). Review and analytics heads are `ui-section-header` with increased prominence. A one-line name is cut at its tail with `uiLineLimit`. |
+| R14 | The visit editor's ✓ stands inside its `ui-sheet-action-bar` and takes the bar's size.                                                                                                                                                                                                                                                                                                                                              |
+| R15 | Lint refuses an inline `styles:` on a feature or `apps/web` component (R31 moved every one to a sheet).                                                                                                                                                                                                                                                                                                                             |
+| R16 | A spinner in a row or a bar stays regular (`ProgressView` changes size only with `.controlSize`).                                                                                                                                                                                                                                                                                                                                   |
+| R17 | The dead feature CSS is deleted, the never-drawn staff FAB's rules included.                                                                                                                                                                                                                                                                                                                                                        |
+| R18 | The value pill is one design-system recipe, an existing element's style or shape rather than a new element.                                                                                                                                                                                                                                                                                                                         |
+| R19 | `trend.up` / `trend.down` are drawn by hand at the house stroke weight.                                                                                                                                                                                                                                                                                                                                                             |
+| R20 | The landing's locations map is a `ui-map`.                                                                                                                                                                                                                                                                                                                                                                                          |
+| R21 | The sheet headline loads the gauge only for a hero; the booking and appointments bundle ceilings come down by what that saves.                                                                                                                                                                                                                                                                                                      |
+| R22 | An analytics placeholder tile is the loaded tile's height at ≤375px; a number and its unit never break apart.                                                                                                                                                                                                                                                                                                                       |
+| R23 | The account notifications row keeps its chevron: iOS marks a row that opens.                                                                                                                                                                                                                                                                                                                                                        |
+| R24 | The visit editor's folds are `ui-disclosure-group`. A value shown only while folded fades through the feature's own class.                                                                                                                                                                                                                                                                                                          |
+| R25 | The disclosure group's ⌄ stays in the secondary ink; R2's tertiary is for the › push chevron.                                                                                                                                                                                                                                                                                                                                       |
+| R26 | A section footer lines up with its header (a `Section` footer shares the header's inset).                                                                                                                                                                                                                                                                                                                                           |
+| R27 | A sheet bar's primary made of bare words keeps its wrap; one whose words sit in a `ui-label` or span is cut at the tail.                                                                                                                                                                                                                                                                                                            |
+| R28 | The staff cluster's view menu leaves the DOM (`@if`) at the width where it hides.                                                                                                                                                                                                                                                                                                                                                   |
+| R29 | A row whose value can run long says `uiTrailingDrops`.                                                                                                                                                                                                                                                                                                                                                                              |
+| R30 | A success or destructive mark colours the `ui-icon` only; the figure beside it stays ink.                                                                                                                                                                                                                                                                                                                                           |
+| R31 | Every feature and web component with an inline `styles:` moves it to a sheet, which then falls under `creativo/feature-sheet-scope`.                                                                                                                                                                                                                                                                                                |
+| R32 | Bulgarian says «Directions» one way, «Упътвания» (Google Maps' word, already in the footer and the privacy text), aria «Упътвания до {{location}}»; `landing.nav.primary` «Навигация» names a landmark and stays.                                                                                                                                                                                                                   |
+| R33 | The landing map frames with `ui-map`'s default zoom cap: a zoom-22 cap rested on a blank tile.                                                                                                                                                                                                                                                                                                                                      |
 
 ## Sources
 

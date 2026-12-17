@@ -225,6 +225,12 @@ describe('AccountNotifications — the inbox page', () => {
     expect(news?.getAttribute('aria-label')).toBe(
       'Съобщение от салона: Нов салон в Лозенец',
     );
+    // A row that opens ends in the chevron the row draws (≙ a NavigationLink
+    // in a List, R23); the announcement opens nothing and draws none.
+    for (const row of [match, reminder, reward]) {
+      expect(row?.querySelectorAll('.ui-list-row__disclosure').length).toBe(1);
+    }
+    expect(news?.querySelector('[uiname="nav.disclosure"]') ?? null).toBeNull();
   });
 
   it('wraps a long title or detail onto more lines on every row, a link or a static one, instead of cutting it off', async () => {
@@ -389,8 +395,8 @@ describe('AccountNotifications — the inbox page', () => {
       '[data-testid="notifications-retry"]',
     );
     expect(retry?.textContent).toContain('Опитай пак');
-    // The accent chip: the notice writes the gray one inside itself, and
-    // this retry says `uiTint="accent"` on itself to stay the accent one.
+    // The accent's bordered button: the notice writes it inside itself
+    // (R11), so the retry says nothing of its look.
     expect(retry?.dataset).toMatchObject({
       buttonStyle: 'bordered',
       controlSize: 'regular',

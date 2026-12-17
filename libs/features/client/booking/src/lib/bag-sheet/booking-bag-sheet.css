@@ -34,13 +34,6 @@ lib-booking-bag-sheet {
   padding-block-start: var(--sys-space-tight);
 }
 
-.bag-person__name {
-  min-inline-size: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .bag-person__sum {
   margin-inline-start: auto;
 }

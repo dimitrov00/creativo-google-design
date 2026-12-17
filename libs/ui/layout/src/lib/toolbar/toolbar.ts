@@ -30,9 +30,10 @@ export type UiToolbarPlacement = 'top' | 'bottom';
  * `pinnedHeader` is a scrim bar that carries a pinned header row (a month's
  * weekday key): a bar with a header in it is a header, and a header is
  * solid, so its own box stands on the page ground and the same ramp hangs
- * off its bottom edge, 3 rem tall, where the content scrolling up dissolves
- * under it instead of being cut (≙ `.toolbarBackgroundVisibility(.visible)`
- * over the soft scroll edge; iOS Calendar's month view).
+ * off its bottom edge, 3 rem tall (`--ui-toolbar-fade-clearance`), where the
+ * content scrolling up dissolves under it instead of being cut
+ * (≙ `.toolbarBackgroundVisibility(.visible)` over the soft scroll edge;
+ * iOS Calendar's month view).
  */
 export type UiToolbarBackground =
   'automatic' | 'hidden' | 'scrim' | 'pinnedHeader';
@@ -56,12 +57,23 @@ export type UiToolbarBackground =
  * .principal)`) is centred on the bar whatever the items before and after
  * it weigh.
  *
+ * WHAT A PAGE READS OFF ITS BAR (2026-12-17). `--ui-toolbar-fade-clearance`
+ * (on `:root`): the depth of the fade a `scrim` or `pinnedHeader` bar hangs
+ * below its edge (≙ iOS 26's soft scroll edge under a bar). A page that
+ * scrolls something to the top under a sticky bar adds it to the bar's
+ * height in that thing's `scroll-margin-block-start`, so it lands where the
+ * ramp has ended, never in its near-opaque top. The bar publishes the fade
+ * only: its height is its content's (a collapsed title, a weekday key) and
+ * the caller measures it — unlike `ui-sheet-header`, whose height its own
+ * items fix and whose `--ui-sheet-header-clearance` is the whole room.
+ *
  * @uiPurpose A horizontal bar for a page header or a bottom action bar that
  *   holds its title and actions.
  * @uiSwiftUI `.toolbar` with `ToolbarItem`
  * @uiAliases toolbar, app bar, header bar, navbar, action bar
  * @uiNotThis A sheet's own top bar is `ui-sheet-header`; a page's docked
  *   actions are `ui-page-action-bar`.
+ * @uiCssVar --ui-toolbar-fade-clearance The depth of the fade a `scrim` or `pinnedHeader` bar hangs below its edge (3rem): what a page scrolls to under the bar adds it to the bar's height in its `scroll-margin-block-start`, so it lands past the ramp. Published on `:root`; the bar's own height is the caller's to measure.
  */
 @Component({
   selector: 'ui-toolbar',
@@ -137,3 +149,35 @@ export class UiToolbar implements UiEnvironmentSource {
   host: { class: 'ui-toolbar__principal' },
 })
 export class UiToolbarPrincipal {}
+
+/**
+ * A run of the bar's items that read as one control (≙ `ToolbarItemGroup`,
+ * whose items iOS 26 draws as one shared capsule in the bar): the items
+ * stand half a unit apart, each keeps its own surface, and together they are
+ * one capsule cut into segments — the subtle rung on the inner corners, in
+ * the house squircle as every rounded rectangle is, the capsule's round ends
+ * on the group's outer ones, and an item pressed eases whole into the
+ * group's own shape and back (the morph). Three separate acts that
+ * belong together (a view menu, a search, a filter), never one choice: that
+ * is `ui-segmented-control`.
+ *
+ * WHERE IT GOES. A wrapper the caller owns, as SwiftUI's
+ * `ToolbarItemGroup { … }` is: `<div uiToolbarItemGroup>` round the bar's
+ * buttons. An item may be the button itself or an element that holds one (a
+ * choice menu round its trigger): the group shapes the item through the
+ * button's own corner knobs (`--ui-button-radius` and
+ * `--ui-button-corner-shape`), which reach the button inside, never through
+ * a rule of its own on the button, and resets them on what opens from an
+ * item (a menu's popover keeps its own corners). The shape is said in
+ * physical corners and mirrored in a right-to-left bar.
+ *
+ * @uiPartOf ui-toolbar
+ * @uiPurpose Draws a run of the toolbar's buttons as one segmented capsule
+ *   (≙ `ToolbarItemGroup`): subtle squircle seams, round ends, a press that
+ *   eases the item round.
+ */
+@Directive({
+  selector: '[uiToolbarItemGroup]',
+  host: { class: 'ui-toolbar__group' },
+})
+export class UiToolbarItemGroup {}

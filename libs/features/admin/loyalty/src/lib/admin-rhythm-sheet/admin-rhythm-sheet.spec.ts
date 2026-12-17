@@ -388,6 +388,23 @@ describe('«След пропуск»', () => {
     expect(store.draft().repairEnabled).toBe(false);
     expect(byId(host, 'admin-rhythm-repair-window')).toBeNull();
   });
+
+  it('reads a figure its menus do not offer as that figure', async () => {
+    // A rule may hold any whole number of its range (a version published
+    // elsewhere); the picker reads its chosen option, so the menu lists it.
+    const { host, fixture, store } = await rig('afterMiss');
+    store.patch({ repairWindowDays: 10, repairPerYear: 4 });
+    await settle(fixture, 2);
+    expect(
+      byId(host, 'admin-rhythm-repair-window-value')?.textContent?.trim(),
+    ).toBe('10 дни');
+    expect(
+      byId(host, 'admin-rhythm-repair-per-year-value')?.textContent?.trim(),
+    ).toBe('4');
+    expect(
+      byId(host, 'admin-rhythm-repair-window')?.getAttribute('aria-label'),
+    ).toBe('В рамките на: 10 дни');
+  });
 });
 
 // ── Services ─────────────────────────────────────────────────────────────
@@ -397,7 +414,7 @@ describe('«Услуги»', () => {
     const { host, fixture, store } = await rig('services');
     expect(byId(host, 'admin-rhythm-services-query')).not.toBeNull();
     expect(
-      host.querySelectorAll('.admin-rhythm-sheet__group-title'),
+      host.querySelectorAll('[data-testid="admin-rhythm-category"]'),
     ).toHaveLength(2);
     expect(
       host.querySelectorAll('[data-testid^="admin-rhythm-service-"]'),
@@ -441,7 +458,7 @@ describe('«Услуги»', () => {
       host.querySelectorAll('[data-testid^="admin-rhythm-service-"]'),
     ).toHaveLength(1);
     expect(
-      host.querySelectorAll('.admin-rhythm-sheet__group-title'),
+      host.querySelectorAll('[data-testid="admin-rhythm-category"]'),
     ).toHaveLength(1);
   });
 

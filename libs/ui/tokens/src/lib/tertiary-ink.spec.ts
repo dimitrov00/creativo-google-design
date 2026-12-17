@@ -19,11 +19,13 @@ import {
  *   of a disabled or inert control, which WCAG 1.4.3 exempts. Every other
  *   word, however quiet, takes the secondary ink.
  *
- * 1. Every rule that sets `color` in `--sys-color-tertiary-label` is a row of
- *    `TERTIARY_ALLOWED`, matched on its file and its folded selector, with
- *    its reason: a mark, the stamp's own rule, or an inactive control's
- *    words. A mark drawn another way (an unticked ring's `box-shadow`) sets
- *    no `color`, so it needs no row.
+ * 1. Every rule that sets `color` in `--sys-color-tertiary-label`, or an ink
+ *    knob an element reads as its `color` (`--ui-*-ink`: the disclosure's
+ *    ink a list row says to its chevron, the quiet ink a disabled row says
+ *    to its lines), is a row of `TERTIARY_ALLOWED`, matched on its file and
+ *    its folded selector, with its reason: a mark, the stamp's own rule, or
+ *    an inactive control's words. A mark drawn another way (an unticked
+ *    ring's `box-shadow`) sets no ink, so it needs no row.
  * 2. The tertiary stamp (`uiForegroundStyle="tertiary"`, written or bound)
  *    lands on a `ui-icon` only, in every template: the `.html` files and the
  *    components' inline templates.
@@ -38,9 +40,19 @@ const where = (rule: Pick<CssRule, 'file' | 'selector' | 'line'>): string =>
 
 const TERTIARY = /--sys-color-tertiary-label(?![\w-])/;
 
-/** A rule whose own `color` holds the tertiary ink, a fallback's included. */
+/** An ink knob: a custom property an element reads as its `color`. */
+const INK_KNOB = /(?<![\w-])--ui-[\w-]*-ink\s*:\s*([^;}]+)/g;
+
+/**
+ * A rule whose own `color`, or an ink knob it says (`--ui-disclosure-ink`,
+ * which a chevron reads as its `color`), holds the tertiary ink, a
+ * fallback's included.
+ */
 const inksTertiary = (rule: CssRule): boolean =>
-  TERTIARY.test(declared(rule.body, 'color') ?? '');
+  TERTIARY.test(declared(rule.body, 'color') ?? '') ||
+  [...rule.body.matchAll(INK_KNOB)].some(([, value = '']) =>
+    TERTIARY.test(value),
+  );
 
 // ── The allow-list ────────────────────────────────────────────────────
 
@@ -52,9 +64,9 @@ interface TertiaryAllowed {
 }
 
 /**
- * The rules that may ink in tertiary: seven marks that set `color`, the
- * stamp's own rule, and three inactive controls' words. Matched on the file
- * and the folded selector.
+ * The rules that may ink in tertiary: five marks that set `color` and one
+ * that says the disclosure's ink knob, the stamp's own rule, and four
+ * inactive controls' words. Matched on the file and the folded selector.
  */
 const TERTIARY_ALLOWED: readonly TertiaryAllowed[] = [
   {
@@ -80,21 +92,10 @@ const TERTIARY_ALLOWED: readonly TertiaryAllowed[] = [
       'A mark: the placeholder glyph of a bag line whose service has no photo.',
   },
   {
-    file: 'libs/features/staff/dashboard/src/lib/staff-dashboard/staff-dashboard.css',
-    selector: '.staff-run__open',
-    reason:
-      'A mark: a run row’s disclosure chevron (a staff-run block no template draws today).',
-  },
-  {
     file: 'libs/features/staff/dashboard/src/lib/visit-editor/staff-visit-editor.rows.css',
     selector: '.staff-visit__search-empty',
     reason:
       'A mark: the glyph of an empty search; its words take the secondary stamp on their own figcaptions.',
-  },
-  {
-    file: 'libs/ui/controls/src/lib/choice-menu/choice-menu.css',
-    selector: '.ui-choice-menu__chevron',
-    reason: 'A mark: the quiet chevron where a chosen row would put its check.',
   },
   {
     file: 'libs/ui/modifiers/modifiers.css',
@@ -103,11 +104,24 @@ const TERTIARY_ALLOWED: readonly TertiaryAllowed[] = [
       'The stamp’s own rule; the template case below holds that it lands on a ui-icon only.',
   },
   {
+    file: 'libs/ui/patterns/src/lib/list-row/list-row.slots.css',
+    selector:
+      ":where(.ui-list-row:not([data-variant='prominent'])) > .ui-list-row__disclosure, :where(.ui-list-row:not([data-variant='prominent']) > [uitrailing])",
+    reason:
+      'A mark: the disclosure chevron a row ends in, its own or one in its trailing slot (≙ iOS’s grey disclosure indicator), a choice menu’s submenu row’s with them, said as `--ui-disclosure-ink`, which only a `nav.disclosure` reads (icon.css).',
+  },
+  {
     file: 'libs/ui/patterns/src/lib/list-row/list-row.css',
     selector:
       ".ui-list-row:not([data-ui-context='menu'], [data-row-background='glass'], [data-variant='prominent']):is(:disabled, [aria-disabled='true'])",
     reason:
       'An inactive control’s words: a disabled List row Button (≙ `.disabled(true)`), its quiet lines with it.',
+  },
+  {
+    file: 'libs/ui/controls/src/lib/choice-menu/choice-menu.css',
+    selector: '.ui-choice-menu__trigger:disabled',
+    reason:
+      'An inactive control’s words: a disabled picker’s value and its ⌃⌄ (≙ `.disabled(true)` on a Picker), its quiet ⌃⌄ with them.',
   },
   {
     file: 'libs/ui/patterns/src/lib/date-badge/date-badge.css',

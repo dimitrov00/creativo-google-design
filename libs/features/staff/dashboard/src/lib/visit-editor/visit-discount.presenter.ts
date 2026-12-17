@@ -163,7 +163,7 @@ function offerNames(
     accessibleName: [label, code, value]
       .filter((part): part is string => part !== null)
       .join(', '),
-    removeName: `${words.removeDiscount}: ${label}`,
+    removeName: words.removeDiscountNamed(label),
   };
 }
 
@@ -265,7 +265,7 @@ export function discountLineVm(
     name: [title, code, value, detail]
       .filter((part): part is string => part !== null)
       .join(', '),
-    removeName: `${words.removeDiscount}: ${title}`,
+    removeName: words.removeDiscountNamed(title),
   };
 }
 
@@ -289,7 +289,7 @@ export function voucherLineVm(
     amountLabel,
     left,
     name: [words.voucher, voucher.code, amountLabel, left].join(', '),
-    removeName: `${words.removeVoucher}: ${voucher.code}`,
+    removeName: words.removeVoucherNamed(voucher.code),
   };
 }
 
@@ -346,21 +346,19 @@ export function discountSummaryVm(
   return { label: `${many(count)} (${amount})`, applied: true };
 }
 
-/** The row's spoken name: «Отстъпка: Няма», «Отстъпка: FIRST10 (2,80 €)» — and the coupon whispered, when one is. */
+/**
+ * The row's spoken name: «Отстъпка: Няма», «Отстъпка: FIRST10 (2,80 €)» —
+ * the row's label and its value as a picker names them (`staff.pickerName`),
+ * then the coupon whispered, when one is, as the next item of the list
+ * (`staff.listMore`): the catalogue holds every word and mark between them.
+ */
 export function discountRowName(
   value: DiscountSummaryVm,
   whisper: string | null,
   words: VisitEditorWords,
 ): string {
-  return `${words.discount}: ${value.label}${whisper ? `, ${whisper}` : ''}`;
-}
-
-/** The page's own row, spoken: «Приложени: 2 отстъпки (5,00 €)». */
-export function linesRowName(
-  value: DiscountSummaryVm,
-  words: VisitEditorWords,
-): string {
-  return `${words.appliedRow}: ${value.label}`;
+  const name = words.pickerName(words.discount, value.label);
+  return whisper ? words.list([name, whisper]) : name;
 }
 
 /** What the dock's promise is worded from: the kind in force and its field. */
@@ -588,11 +586,6 @@ export function tipReadoutOf(
     : moneyLabel(tipCents, wording);
 }
 
-/** The tip row's spoken name: «Бакшиш: 2,00 €», «Бакшиш: Без». */
-export function tipRowName(readout: string, words: VisitEditorWords): string {
-  return `${words.tip}: ${readout}`;
-}
-
 /** The two gates on the «Вид» pop-up — the shop has live codes; this role handles money (D-2.2, D-2.6). */
 export type DiscountKindGates = {
   readonly hasPromos: boolean;
@@ -642,12 +635,4 @@ export function discountKindLabelOf(
   kind: DiscountKind,
 ): string {
   return kinds.find((option) => option.id === kind)?.label ?? '';
-}
-
-/** The pop-up's trigger, spoken: «Вид: Процент». */
-export function discountKindName(
-  label: string,
-  words: VisitEditorWords,
-): string {
-  return `${words.discountKind}: ${label}`;
 }

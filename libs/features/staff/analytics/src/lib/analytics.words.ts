@@ -11,6 +11,7 @@ import { pluralForm } from '@creativo/infrastructure/i18n';
 import {
   type SpanWords,
   type VisitTranslate,
+  listWords,
   spanCopyOf,
 } from '@creativo/features/shared/visits';
 import { AnalyticsTopic } from './analytics.vm';
@@ -179,6 +180,20 @@ export interface AnalyticsWords {
     readonly services: string;
     /** «Записвания по произход» — the origins bar. */
     readonly origins: string;
+    /**
+     * «Оборот: Подстригване 40 %, Брада 60 %» — a chart's title and what it
+     * reads, as one accessible name (`staff.pickerName`, «{{label}}:
+     * {{value}}»).
+     */
+    readonly named: (title: string, reading: string) => string;
+    /** «Подстригване 40 %» — one part read out: its name, then its figure (`staff.reading`). */
+    readonly reading: (label: string, value: string) => string;
+    /**
+     * «Подстригване 40 %, Брада 60 %» — readings said one after another,
+     * joined by the catalogue's list step (`staff.listMore`, «{{list}},
+     * {{item}}»), never by a comma written in code.
+     */
+    readonly list: (items: readonly string[]) => string;
   };
   /** When the chair is busy — the heatmap and its sentence. */
   readonly busy: {
@@ -265,6 +280,8 @@ export interface AnalyticsWords {
     readonly last: Readonly<Record<AnalyticsCarouselSpan, string>>;
     /** The grain menu: its name and «Дневно» … «Годишно». */
     readonly grainLabel: string;
+    /** «Период: Този месец» — a menu's trigger, spoken: its name, then its value. */
+    readonly pickerName: (label: string, value: string) => string;
     readonly grain: Readonly<Record<AnalyticsCarouselSpan, string>>;
     /** «средно 14,00 € на ден» — by the series' bucket. */
     readonly average: Readonly<
@@ -400,7 +417,8 @@ export interface AnalyticsWords {
     readonly dayLine: (rostered: string, unsold: string) => string;
     readonly barberLine: (worked: string, rostered: string) => string;
   };
-  /** «45 мин» · «1 ч» · «6 ч 30 мин» — the schedule's own forms. */
+  /** «45 мин» · «1 ч» · «6 ч 30 мин» — the schedule's own forms, each
+   *  figure held to its unit by a no-break space (`unbroken`). */
   readonly spanWords: SpanWords;
 }
 
@@ -432,6 +450,39 @@ const SERVICE_COLUMNS = [
   'serviceMinutes',
 ] as const;
 
+/**
+ * A FIGURE AND ITS UNIT NEVER BREAK APART (owner ruling R22): the space the
+ * catalogue writes between a number and the word after it — a span's unit
+ * («85 ч»), a count's noun («3 нови») — becomes a no-break space (U+00A0),
+ * so a narrow line (a bento tile's detail beside its ring) wraps before
+ * the figure, never between «85» and «ч» (≙ the `\u{00A0}` a SwiftUI
+ * string keeps a value with its unit by). Money and shares come held
+ * already (`Intl`).
+ */
+function unbroken(words: string): string {
+  return words.replace(/(\d) (?=\S)/g, '$1\u00a0');
+}
+
+/** The schedule's span forms, each figure held to its unit. */
+function unbrokenSpans(span: SpanWords): SpanWords {
+  return {
+    minutes: (minutes) => unbroken(span.minutes(minutes)),
+    hours: (hours) => unbroken(span.hours(hours)),
+    hoursMinutes: (hours, minutes) =>
+      unbroken(span.hoursMinutes(hours, minutes)),
+  };
+}
+
+/**
+ * A line that wraps keeps each «·» at the end of the part before it, never
+ * at the head of the next line (a salon's «54% заетост · 137 клиента ·» /
+ * «4 нови» under its name): the space before the separator is a no-break
+ * space.
+ */
+function separated(words: string): string {
+  return words.replaceAll(' · ', '\u00a0· ');
+}
+
 /** Every word of the screen from a host's `translate`, read once for `lang`. */
 export function analyticsWordsOf(
   translate: VisitTranslate,
@@ -439,13 +490,16 @@ export function analyticsWordsOf(
 ): AnalyticsWords {
   const t = (key: string, params?: Params): string =>
     translate(`staffAnalytics.${key}`, params);
-  /** A count's sentence, its plural form chosen by the count. */
+  /** A count's sentence, its plural form chosen by the count, the count
+   *  held to its noun («3 нови»). */
   const counted =
     (key: string) =>
     (count: number): string =>
-      t(`${key}.${pluralForm(count, lang) === 'one' ? 'one' : 'other'}`, {
-        count,
-      });
+      unbroken(
+        t(`${key}.${pluralForm(count, lang) === 'one' ? 'one' : 'other'}`, {
+          count,
+        }),
+      );
   /** One word per carousel span under `prefix` («home.now.DAY» …). */
   const carouselWords = (
     prefix: string,
@@ -597,6 +651,10 @@ export function analyticsWordsOf(
       ahead: t('charts.ahead'),
       services: t('charts.services'),
       origins: t('charts.origins'),
+      named: (title, reading) =>
+        translate('staff.pickerName', { label: title, value: reading }),
+      reading: (label, value) => translate('staff.reading', { label, value }),
+      list: (items) => listWords(items, translate),
     },
     busy: {
       title: t('busy.title'),
@@ -668,6 +726,8 @@ export function analyticsWordsOf(
       now: carouselWords('home.now'),
       last: carouselWords('home.last'),
       grainLabel: t('home.grain.label'),
+      pickerName: (label, value) =>
+        translate('staff.pickerName', { label, value }),
       grain: carouselWords('home.grain'),
       average: {
         [AnalyticsSpan.Day]: (value) => t('home.average.DAY', { value }),
@@ -745,7 +805,7 @@ export function analyticsWordsOf(
       locationsBars: t('card.locationsBars'),
       locationPicks: t('card.locationPicks'),
       locationDetail: (occupancy, clients, fresh) =>
-        t('card.locationDetail', { occupancy, clients, fresh }),
+        separated(t('card.locationDetail', { occupancy, clients, fresh })),
       clientsCount: counted('card.clientsCount'),
       readoutList: (day, list) => t('card.readoutList', { day, list }),
     },
@@ -780,6 +840,6 @@ export function analyticsWordsOf(
       barberLine: (worked, rostered) =>
         t('drill.barberLine', { worked, rostered }),
     },
-    spanWords: spanCopyOf(translate),
+    spanWords: unbrokenSpans(spanCopyOf(translate)),
   };
 }

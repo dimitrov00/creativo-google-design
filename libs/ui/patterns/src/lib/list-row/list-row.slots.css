@@ -1,0 +1,323 @@
+/*
+ * THE ROW'S SLOTS — the second of the row's sheets (list-row.ts
+ * `styleUrls`, appended after list-row.css, in the cascade's order): what
+ * the row holds and how its value lays out — the leading and trailing
+ * slots and the glyph box they give, the label and its ellipsis, the
+ * accessory on the row's floor, the trailing detail's quiet ink, the
+ * disclosure, what the row tells its trailing control, and the value
+ * rows (`uiLabelWraps`, `uiTrailingWraps`, `uiTrailingDrops`). The row
+ * itself — its box, sizes, variants, selection, segments, form, role and
+ * states — is list-row.css. Split so each sheet stays inside Angular's
+ * 10 kB `anyComponentStyle` budget, which counts every component sheet on
+ * its own; nothing here ties with a rule left there (the states that
+ * followed these rules set the row's own ink and ring, never a slot's).
+ */
+@layer sys-components {
+  /* Slot attributes are lowercased by the HTML parser (uiLeading →
+     uileading) — selectors use the DOM form. */
+  .ui-list-row > [uileading] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* THE ROW'S GLYPH BOX (≙ a List row's image box, which the cell reserves
+     for its accessories: `UIListContentConfiguration`). A glyph that IS a
+     slot, or stands directly in one, takes the ladder's control rung, 20
+     (≙ a List row's SF Symbol at .body), the way button tiers give theirs
+     — not the callout's 14 it would inherit (2026-09-28: a catalogue row's
+     gift measured ≈12 px of ink beside a 20 pt section glyph). The wrapped
+     form (`span[uiLeading] > ui-icon`, the visit sheet's exits) is the
+     same glyph. So is the TRAILING mark that says what the row does — the
+     pop-up's ⌃⌄, the disclosure ›, the expand ⌄ (owner, 2026-11-06: the
+     chair row's ⌃⌄ read at 14 beside the 20 of the remove button under
+     it). One box for every glyph in a row; the hierarchy is the INK — an
+     accessory is secondary (the slot's rule below), an action keeps the
+     label's — never a smaller glyph.
+
+     Said as `--ui-icon-size`, the knob `ui-icon` reads, set on the row's
+     own slots: the row names no glyph. Zero specificity, so a control in a
+     slot that sets its own tier (a button) keeps it, and an explicit
+     `uiImageScale` on a glyph still wins (it sizes the glyph itself). */
+  :where(.ui-list-row > [uileading], .ui-list-row > [uitrailing]) {
+    --ui-icon-size: var(--ui-icon-medium);
+  }
+  /* …ONE LEVEL ONLY. A child of a slot that holds anything but its own
+     drawing (a glyph holds only its svg) gives back the font's size, so
+     what it holds rides its own. The elements that hold glyphs say their
+     size on themselves already (a chip, a badge, a stepper, a picker, an
+     avatar's fallback: `--ui-icon-size` on their host), and a button says
+     its tier, so none of them leans on this. It bounds the row's own knob
+     for what a caller builds in a slot (a thumbnail's placeholder glyph, a
+     run of words with a mark in it), which keeps the font it stands in,
+     and for a `ui-menu` a slot holds: its surface rides the top layer but
+     inherits from where it is declared, and the menu sets no glyph size on
+     itself, so without this a glyph in it that no row of its own sizes
+     would take the row's 20. The disclosure's ink (below) stops at the
+     same step: a › deeper in the slot (inside a button, a menu) keeps the
+     ink it stands in.
+
+     A slot that IS a control (a `button` or a link, `button uiTrailing
+     uiButton`: a reorder handle, a weekday's «−») holds its own label,
+     never the row's: the glyph size it says on itself reaches its label
+     and its glyph, so the give-back stops at it (≙ a List row never
+     rescales an accessory button's symbol; the hours sheet's «−» drew 13
+     and the programs' ≡ 14 beside the row's 20). Its ink still stops. */
+  :where(
+    :where(.ui-list-row > [uileading], .ui-list-row > [uitrailing])
+      > :has(> :not(svg))
+  ) {
+    --ui-disclosure-ink: initial;
+  }
+  :where(
+    :where(
+        .ui-list-row > [uileading]:not(button, a),
+        .ui-list-row > [uitrailing]:not(button, a)
+      )
+      > :has(> :not(svg))
+  ) {
+    --ui-icon-size: initial;
+  }
+
+  .ui-list-row__label {
+    flex: 1;
+    min-inline-size: 0;
+    /* Single-line ellipsis by default; multi-line identity stacks reset
+       white-space in their own content. */
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* A label that HOLDS a pop-up's trigger — a choice menu as the row's own
+     title — must not clip it. The surface itself rides the top layer
+     (menu.ts, 2026-09-09) and no clip reaches it; what the ellipsis's
+     `overflow: hidden` still cut is the trigger's own paint: its hover
+     capsule, which may sit on a negative inline margin, and its focus
+     ring. Keyed on what the trigger says it does (`aria-haspopup`, which
+     `uiMenuTrigger` stamps), stated here, once, for every row in the app. */
+  .ui-list-row__label:has([aria-haspopup]) {
+    overflow: visible;
+  }
+
+  .ui-list-row > [uitrailing] {
+    flex-shrink: 0;
+  }
+
+  /* THE ACCESSORY RIDES THE ROW'S FLOOR (≙ a List row's accessory, which
+     UIKit centres in the cell and does not pad: `defaultMinListRowHeight`
+     holds the 44, and a 51×31 Toggle or a pop-up's chip sits inside it).
+     The trailing slot gives back the row's compact block padding (8 a
+     side), so in a centred row anything up to the floor's own height sits
+     inside the floor, centred: a `uiSize="regular"` row (44) stays 44 with
+     a switch or a chip instead of growing to 47 or 52, and a default row
+     (52) stays 52 with a 44 button instead of growing to 60. A
+     `leading`-aligned row pads 16 (12 at `regular`) and gives back the
+     same 8, so there a 36 chip fits its floor. It is the ROW's structure,
+     the same for every accessory: no control changes its own size for
+     standing here. Zero specificity, so a slot's own margin still wins.
+
+     TALLER THAN THE FLOOR, an item gives back the padding all the same:
+     in a centred row it reaches the row's top and bottom edges (a
+     `leading`-aligned one keeps 8, 4 at `regular`). A trailing VALUE of
+     more than one line says so (`uiTrailingWraps`) and keeps its padding.
+
+     Left out: a value row's VALUE (`uiTrailingWraps`, `uiTrailingDrops`),
+     which is content and keeps the row's padding round its lines, and a
+     form's columns (≙ LabeledContent in a Form, whose value is content
+     too). */
+  :where(
+    .ui-list-row:not(
+        [data-trailing-wraps],
+        [data-trailing-drops],
+        [data-row-layout='columns']
+      )
+      > [uitrailing]
+  ) {
+    margin-block: calc(-1 * var(--sys-space-compact));
+  }
+
+  /* Trailing DETAIL reads at secondary ink automatically — the DS expresses
+     de-emphasis through the foreground role, never opacity. On a fill (a
+     glass segment on a menu's material) the row writes the secondary ink
+     made for one (`--ui-quiet-ink`, the glass rule in list-row.css) and
+     the detail reads it, as a quiet line does: the plain ink read 4.20:1
+     there in dark. A disabled row points the same channel at its tertiary
+     words (list-row.css «DISABLED»).
+
+     An element that draws its own ink keeps it: the rule weighs a single
+     type selector (0,0,1: `:not(svg)`, a slot is never an svg), under any
+     class an element draws its ink with — a `uiRole="destructive"` remove
+     button, a badge's ink, a switch's foreground, a `uiForegroundStyle`
+     stamp — and over a glyph's own zero-weight «the words' ink», which
+     would otherwise outrank it by mere import order. Detail is
+     de-emphasised; controls are not.
+
+     Left out: a prominent row (its slot inherits the on-primary ink), a
+     chosen row (the wash is emphasis: its slot takes the row's ink) and a
+     row whose trailing is its FIGURE (`uiTrailingProminence="primary"`: a
+     price charged, a cost the balance covers, a signed amount keeps the
+     label's ink). */
+  :where(
+    .ui-list-row:not(
+        [data-variant='prominent'],
+        [data-selected],
+        [data-trailing-prominence='primary']
+      )
+      > [uitrailing]
+  ):not(svg) {
+    color: var(--ui-quiet-ink, var(--sys-color-secondary-label));
+  }
+
+  /* THE DISCLOSURE'S INK (R2, owner, 2026-12-16; ≙ the cell's disclosure
+     indicator, which a List draws in the tertiary label ink and UIKit lets
+     the cell tint through the accessory's own option,
+     `UICellAccessory.DisclosureIndicatorOptions.tintColor`). The chevron
+     that says «goes to a new page» is a MARK, not a word: the tertiary ink,
+     the ink of a mark (docs/styling-conventions.md «Color»), wherever a row
+     ends in one — the row's own (a router link in a list draws it, below)
+     and one a caller wrote as the trailing slot or directly in it (a
+     value's run: «Ежеседмично ›»). On a plain, a chosen and a disabled row
+     alike, as iOS keeps a selected cell's indicator grey; under the hover
+     and press layer the token steps to its highlighted twin with every
+     tertiary mark (modifiers.css), the row being where it is re-pointed.
+
+     Said as `--ui-disclosure-ink`, the knob `ui-icon` reads on a
+     `nav.disclosure` in its own sheet (icon.css): the row names no glyph,
+     and every other glyph in the slot keeps its ink. On the row's own
+     disclosure and on the trailing slot, from which a glyph that is the
+     slot or stands directly in it reads it (one level only, above). Left
+     out: a prominent row, whose chevron inherits the on-primary ink. The
+     glyph's reading weighs over the slot's quiet ink and under a glyph's
+     own `uiForegroundStyle` stamp, which a caller who inks it on purpose
+     keeps (icon.css says how). */
+  :where(.ui-list-row:not([data-variant='prominent']))
+    > .ui-list-row__disclosure,
+  :where(.ui-list-row:not([data-variant='prominent']) > [uitrailing]) {
+    --ui-disclosure-ink: var(--sys-color-tertiary-label);
+  }
+
+  /* THE ROW THAT PUSHES ENDS IN ITS OWN DISCLOSURE (≙ a `NavigationLink`
+     in a `List`, list-row.ts «A ROW THAT PUSHES»): after whatever the
+     trailing slot holds, a tight step after it — the gap a value run keeps
+     before the mark that says what the row does (`uiTrailingWraps`, below)
+     — and centred on the row like every accessory, on a stacked label too.
+     The row's glyph box (20) and the slot's floor: a 20 glyph never pushes
+     a row past its floor, so it takes no give-back. */
+  .ui-list-row__disclosure {
+    align-self: center;
+    --ui-icon-size: var(--ui-icon-medium);
+  }
+  .ui-list-row > [uitrailing] + .ui-list-row__disclosure {
+    margin-inline-start: calc(
+      var(--sys-space-tight) - var(--sys-space-regular)
+    );
+  }
+
+  /* WHAT THE ROW TELLS ITS TRAILING CONTROL (list-row.ts «WHAT IT TELLS
+     ITS TRAILING CONTROL»): the block padding still standing round the
+     slot. None where the slot gave it back itself (the rule above), the
+     compact step on a value row and in a form's columns, which keep it
+     round their value. A control that rides the row's floor (a picker's
+     row value, choice-menu.css) gives back exactly this much, so the
+     padding is given back once whichever row it stands in. Written on the
+     slot, at zero weight; each slot writes its own, so a row nested in one
+     (a menu opened from it) never reads the outer row's. */
+  :where(.ui-list-row > [uitrailing]) {
+    --ui-list-row-accessory-padding: 0px;
+  }
+  :where(
+    .ui-list-row:is(
+        [data-trailing-wraps],
+        [data-trailing-drops],
+        [data-row-layout='columns']
+      )
+      > [uitrailing]
+  ) {
+    --ui-list-row-accessory-padding: var(--sys-space-compact);
+  }
+
+  /* `uiLabelWraps` ≙ `.lineLimit(nil)` — the label's words wrap onto more
+     lines instead of ending in an ellipsis (a reward's name beside its
+     cost on a 330 phone; a ledger line naming a medal); only a word too
+     long for the whole line breaks inside itself. A label that wraps has
+     no one-line ellipsis to clip for, so it clips nothing (≙ a SwiftUI
+     row, which never clips its content): what it holds keeps its focus
+     ring and its press capsule. */
+  .ui-list-row[data-label-wraps] > .ui-list-row__label {
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: break-word;
+    text-wrap: pretty;
+  }
+
+  /* `uiTrailingWraps` ≙ LabeledContent's VALUE in a Form (2026-09-28) — a
+     VALUE ROW, whose label is one word and whose value is the long part:
+     the value gives way, the label never. The run — the value, then the
+     mark that says what the row does (a disclosure, a chevron) — takes at
+     most three fifths of the row and lays its parts on one line at the
+     tight gap; its words wrap at the trailing edge, balanced, two lines at
+     most and an ellipsis after (a 330 phone never shows a third line); the
+     glyph never shrinks (`ui-icon` never does). A bare-text value clamps
+     on itself. Short values never reach the cap, so a row reads as
+     before. */
+  .ui-list-row[data-trailing-wraps] > [uitrailing] {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sys-space-tight);
+    flex-shrink: 1;
+    min-inline-size: 0;
+    max-inline-size: 60%;
+    text-align: end;
+  }
+
+  /* The clamp, on the run's WORDS: the slot when it holds only words (a
+     bare figure), else each child of it that holds only words (the value's
+     span before the disclosure). A child that holds anything else — a
+     glyph (its drawing), a badge, a stack, a control — is no run of words,
+     so it keeps its own box, its paint and its focus ring, unclipped. At
+     zero specificity on the children, so a child that draws itself still
+     keeps its own display. */
+  :where(.ui-list-row[data-trailing-wraps] > [uitrailing] > :not(:has(> *))),
+  .ui-list-row[data-trailing-wraps] > [uitrailing]:not(:has(> *)) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    min-inline-size: 0;
+    overflow: hidden;
+    white-space: normal;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+
+  /* `uiTrailingDrops` ≙ `ViewThatFits(in: .horizontal) { HStack { label;
+     Spacer(); value }; VStack(alignment: .trailing) { label; value } }` —
+     a VALUE ROW whose value is a control or a reading the row shows (a
+     menu picker's value with its ⌃⌄, a sheet's value with its disclosure,
+     a history line's by-line), at a narrow width: a label and a value that
+     do not share a line put the value UNDER the label, a tight step below,
+     still at the trailing edge. The row wraps instead of clamping the
+     value — the label keeps its words, the value keeps its line. After
+     the wrapping label, so its basis wins on a row that says both, and
+     after a form's columns, so the input said wins over the place: the
+     value takes its own width as its basis there too (a form's column
+     gives it a zero basis, which fits on any line and so never drops —
+     its one line ran into the label instead). */
+  .ui-list-row[data-trailing-drops] {
+    flex-wrap: wrap;
+    row-gap: var(--sys-space-tight);
+  }
+  .ui-list-row[data-trailing-drops] > .ui-list-row__label {
+    flex: 1 1 auto;
+    white-space: normal;
+    overflow-wrap: break-word;
+    text-wrap: pretty;
+  }
+  .ui-list-row[data-trailing-drops] > [uitrailing] {
+    flex: 0 0 auto;
+    margin-inline-start: auto;
+    white-space: nowrap;
+  }
+}

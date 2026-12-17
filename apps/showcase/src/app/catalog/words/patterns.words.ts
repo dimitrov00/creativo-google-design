@@ -56,8 +56,8 @@ export const PATTERNS_WORDS: readonly WordPair[] = [
     'Ada Lovelace, Grace Hopper and Edsger Dijkstra',
   ],
 
-  // Icon
-  ['Маршрут', 'Get directions'],
+  // Icon: «Directions», as the product says it, reads the directions pair
+  // below («Упътвания», R32); a pair of its own would name it twice.
 
   // Async image
   ['Интериор на салона', 'Salon interior'],
@@ -115,6 +115,7 @@ export const PATTERNS_WORDS: readonly WordPair[] = [
   ['Студио на Главната', 'Main Street Studio'],
   ['1,2 км', '1.2 km'],
   ['Запази си час', 'Book an appointment'],
+  ['Добави оформяне на брада', 'Add beard shaping'],
   ['Действия с клиента', 'Client actions'],
   ['Махни от посещението', 'Remove from visit'],
   ['Освободи целия ден', 'Lift the whole day'],
@@ -377,11 +378,50 @@ export const PATTERNS_WORDS: readonly WordPair[] = [
   ],
   ['Премести', 'Reschedule'],
   ['Премести часа', 'Reschedule the appointment'],
-  ['Навигация', 'Directions'],
-  ['Навигация до салона', 'Directions to the shop'],
+  // «Directions» is «Упътвания» everywhere in the product (R32: the maps
+  // apps' Bulgarian word), the quick actions demo included.
+  ['Упътвания', 'Directions'],
+  ['Упътвания до салона', 'Directions to the shop'],
   ['Обади се на салона', 'Call the shop'],
   ['Оцветени (по подразбиране)', 'Tinted (default)'],
   ['Връзка, оцветени', 'Contact, tinted'],
   ['Неутрални (през свойствата)', 'Neutral (through the properties)'],
   ['Връзка, неутрални', 'Contact, neutral'],
+
+  // Choice menu · as a row's value; list row · a section's footer
+  ['Какво се брои', 'What counts'],
+  ['Брои се', 'Counts'],
+  ['Всяко завършено посещение', 'Any completed visit'],
+  ['Посещение с избрани услуги', 'A visit with chosen services'],
+  // The row value's name: its label, then the chosen option.
+  ['Брои се: Всяко завършено посещение', 'Counts: Any completed visit'],
+  [
+    'Брои се: Посещение с избрани услуги',
+    'Counts: A visit with chosen services',
+  ],
+  [
+    'Брои се посещението на човека на стола, не на този, който е записал.',
+    'The visit counts for the person in the chair, not for who booked.',
+  ],
+
+  // Section header · a long title
+  [
+    'Подстригване и оформяне на брада с горещ пешкир',
+    'Haircut and beard shaping with a hot towel',
+  ],
+
+  // List row · a row that pushes
+  ['Български', 'Bulgarian'],
+
+  // Disclosure group
+  ['Отстъпки', 'Discounts'],
+  ['{n} приложени', '{n} applied'],
+  ['Десето посещение', 'Tenth visit'],
+  ['Рожден ден · Десето посещение', 'Birthday · Tenth visit'],
+  ['Бележка', 'Note'],
+  ['Оставен от клиента', 'Left by the client'],
+  [
+    'Без машинка отстрани, само ножица.',
+    'No clippers on the sides, scissors only.',
+  ],
 ];

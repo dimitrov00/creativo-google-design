@@ -14,9 +14,9 @@ SwiftUI-parity rulings). Exceptions belong in
 
 - **Class = identity.** A class names _what an element is_: the design
   system's host class (`ui-button`, `ui-card`, `ui-list-row` — global, the
-  system's styling contract, [migration blueprint](./migration-blueprint.md)
+  system's styling contract, [migration blueprint](./archive/migration-blueprint.md)
   §3.1) or a BEM-ish structural class inside a component
-  (`ui-button__progress`, `staff-sheet__pill`, `site-footer__grid`). Classes
+  (`ui-button__progress`, `admin-rhythm__readout`, `cr-footer__legal`). Classes
   never encode variants or runtime state.
 - **`data-*` = variant AND state.** Mutually-exclusive variants use a valued
   attribute (`data-button-style="bordered"`, `data-control-size="large"`,
@@ -139,27 +139,34 @@ tabular-nums` on every element because the `font` shorthand resets it. An
   (≙ `.systemFill`), never an opaque surface colour, so they read one step
   lifted on any ground; a bordered button's fill, its accent wash, is
   translucent too. In a bar that content scrolls under, these fill controls
-  frost over the bar's backdrop (`--ui-control-backdrop`, `modifiers.css`).
-  `uiMaterial` is chrome:
+  frost over the bar's backdrop (`--ui-control-backdrop`, its contract in
+  `control-backdrop.ts` of `@creativo/ui/environment`; each control reads it
+  in its own sheet, the button in `button.placement.css`). In a floating bar
+  the search field stands on glass instead, the glass button's surface
+  (`data-glass`, `search-field.css`; ≙ iOS 26's search in the bottom
+  toolbar, a Liquid Glass capsule). `uiMaterial` is chrome:
   sheets, floating panels and the controls that ride over content, never a
   field, and never a card in the page's own flow. A bar carries none; its
   controls carry their own. `thin` and `regular` are translucent glass;
   `thick` is near-solid (92%) and is the material of a sheet or a panel over
   photos and maps, and a card that floats over a photo or a map is a panel.
-  An icon button on a bar is glass (`uiButtonStyle="glass"`, or `uiMaterial`
-  on a quiet button), and its hover and press tint mixes into the material,
+  An icon button in a floating bar is glass by its place (≙ iOS 26
+  `.buttonStyle(.glass)`); in a top or bottom bar it is the gray chip
+  (`bordered`, neutral; `button.context.ts`), frosted where content scrolls
+  under the bar. A glass button's hover and press tint mixes into its material,
   never replaces it. A small icon button over media keeps the on-media glass
   film (`button.css`, «ON MEDIA»), as the photo viewer's close button and the
   site header over the hero do (owner, 2026-12-03). It takes the film from
   where it stands: a `ui-media-card`, or `uiBackdrop="media"` on a wrapper,
   says a photograph is behind it (docs/designs/contextual-styling.md § 4).
-  Owed (2026-12-07): the service card's info button, a small icon button
-  over its cover photo, wears `uiMaterial="thin"`
-  (`service-card.component.html`, `.cr-service-card__info`) where it keeps
-  the on-media glass film. Owed (2026-12-07): the /book seat chip being renamed
-  (`.booking-seat-pill--editing`, `booking-services-step.css`) paints the
-  opaque `--sys-color-surface-secondary`; it takes `--sys-color-fill`, as
-  the `uiChip` it stands in for does.
+  A button that stands on a cover rather than in it says so itself: the
+  service card's info button (`service-card.html`, `.cr-service-card__info`)
+  is glass with `[uiBackdrop]` set to `media` over a photo, and takes the
+  themed glass over the no-photo fallback. Owed (2026-12-07): the /book
+  seat chip being renamed (`.booking-seat-pill--editing`,
+  `booking-services-step.css`) paints the opaque
+  `--sys-color-surface-secondary`; it takes `--sys-color-fill`, as the
+  `uiChip` it stands in for does.
 - **Marked text:** what was typed is marked in a result with `ui-marked-text`
   over the runs `TextMatchSystem` decides — a wash of `--sys-color-mark`, the
   word on it stays ink. Never an ad-hoc `<mark>`, never ink-only marking
@@ -298,7 +305,7 @@ comment.
   - `ui-sheet-header`'s compact title rising (`sheet-header.css`,
     `transform` on `-slow`): snappy.
   - `ui-icon`'s `field.expand` chevron turning (`icon.css`, `rotate` on
-    `-regular`): snappy.
+    `-regular`), a `ui-disclosure-group`'s mark included: snappy.
   - `ui-count-stepper`'s `+` and ✓ turning (`transform` on `-regular`) and
     its halves sliding out (`translate` on `-deliberate`): snappy.
   - `ui-page-control`'s edge dots shrinking (`page-control.css`, `transform`
@@ -312,6 +319,11 @@ comment.
   - `ui-progress-disc`'s entrance (`ui-progress-disc-enter`, a `transform`
     scale on `-slow`), glyph (`transform` on `-deliberate`) and badge
     (`transform` on `-regular` and `-deliberate`): snappy.
+  - `ui-async-image`'s hover zoom (`async-image.css`, `scale` on
+    `-slowest`), which the landing's work gallery sets through
+    `--ui-async-image-zoom` (`work-gallery.css`) and its services tile
+    through `ui-media-card`'s `--ui-media-card-zoom` (`service-tile.css`):
+    snappy.
 - **Design-system parts that resize through a layout or paint property.**
   None of them is a fold, so each owes a rewrite onto `scale` or `translate`
   on its spring:
@@ -338,22 +350,24 @@ comment.
 - **Parts in the features and apps (`libs/features`, `apps/web`,
   `apps/showcase`), each owing its row:**
   - **The site shell (`libs/features/shared/shell`):**
-    - The header's float-to-solid change (`site-header.component.css`, on
+    - The header's float-to-solid change (`site-header.css`, on
       `-deliberate`). Its `padding` (`.cr-header` and `.cr-header__inner`)
       is a layout property and owes a rewrite onto `transform`; its
       `transform` owes the smooth spring for the jump to solid. While the
       header floats, script sets that `transform` from the scroll, and it
       takes no transition then, as the frame's drag handles take none while
       they follow the finger.
-    - The footer's external-link arrow (`site-footer.component.css`,
-      `transform` on `-regular`) and the menu icon's bars (`icons.ts`,
-      `transform` on `-deliberate`): snappy.
-    - Two presses with no transition at all, each a `scale` that snaps: the
-      account menu's face (`account-menu.component.css`,
-      `.cr-account-menu__trigger:active .cr-account-menu__face`) and the
-      header's monogram (`site-header.component.css`,
-      `[data-testid='nav-menu-trigger']:active .cr-header__monogram`):
-      snappy.
+    - The footer's external-link arrow (`site-footer.css`, `transform` on
+      `-regular`) and the menu icon's bars (`icons.css`, `transform` on
+      `-deliberate`): snappy.
+    - The header's monogram and the account menu's face each press as the
+      `ui-button` they are the face of, which draws none of its chrome and
+      keeps its press scale («Left out entirely» below holds it): the
+      monogram's `[uiSharedBackgroundVisibility]` is `hidden` while it shows
+      (`site-header.html`); the face's trigger writes
+      `uiSharedBackgroundVisibility="hidden"` (`account-menu.ts`). The face's
+      own class, `.cr-account-menu__face` (`account-menu.css`), only sets the
+      avatar's ground knob, `--ui-avatar-ground`, so the face is an opaque disc.
   - **The staff dashboard (`libs/features/staff/dashboard`):**
     - The week strip's disc carriage (`staff-dashboard.chrome.css`,
       `transform` on `-instant`): snappy.
@@ -367,29 +381,25 @@ comment.
     - The visit and block frames' morph (`staff-visit-editor.css`,
       `::view-transition-group` on `-deliberate`): the smooth spring's
       duration and easing parts.
-    - In the visit and block editors, each snappy:
-      - the disclosure chevron (`rotate` on `-regular`);
-      - a row's figures stepping aside (`translate` on `-regular`);
-      - the swipe-to-delete row (`transform` on `-regular`);
+    - In the visit editor, each snappy:
+      - a folded row's value stepping aside as its fold opens
+        (`staff-visit-editor.rows.css`, `.staff-visit__fold-value`,
+        `translate` on `-regular`);
       - the dock's ＋ and a new bill line rising in
         (`staff-visit-editor.sections.css`, `translate` on `-regular`).
-    - The extending row's fold (`staff-visit-editor.rows.css`,
-      `grid-template-rows` on `-slow` with the emphasized ease): row 5. Its
-      section, which fades on `-regular` after a literal 60 ms delay, owes
-      the fold's timing, and its rise (`translate` on `-slow`) takes the
-      snappy spring.
-  - **The sheets' content rising in** (`sheet-content-in`, a `transform`
-    rise on `-slowest`, in `service-detail-sheet.component.css` and the
-    landing's `locations.component.css`): snappy.
-  - **The landing's hover motion (`libs/features/marketing/landing`), each
-    snappy:**
-    - the media morph's turn (`landing-shared.css`, a `transform` rotation on
-      `-slow`; its corner morph, `border-radius` and `corner-shape` on
-      `-slow`, owes row 3's timing);
-    - the work gallery's zoom (`work-gallery.component.css`, a `transform`
-      scale on `-slowest`);
-    - the services tile's zoom (`service-tile.component.ts`, a `transform`
-      scale on `-slow`).
+
+      Its folds are `ui-disclosure-group`s, which fold on row 5's timing
+      and turn their mark by `ui-icon`'s rule above, and its swipe rows are
+      `ui-swipe-actions`, one of the three exceptions; neither is owed here.
+  - **The shop sheet's content rising in** (`sheet-content-in`, a
+    `transform` rise on `-slowest`, its keyframes in `landing-shared.css`,
+    played by the landing's `locations.css`): snappy.
+  - **The landing's hover motion (`libs/features/marketing/landing`):** the
+    media morph's turn (`landing-shared.css`, a `transform` rotation on
+    `-slow`; its corner morph, `border-radius` and `corner-shape` on
+    `-slow`, owes row 3's timing): snappy. The work gallery's and the
+    services tile's zooms are `ui-async-image`'s, listed with the design
+    system's parts above.
   - **`apps/web`:** the schedule search capsule's morph (`styles.css`,
     `::view-transition-group(staff-search-field)` on `-deliberate`): smooth.
   - **`apps/showcase`:**
@@ -406,23 +416,22 @@ comment.
   starts, from the element it animates, under the bullet's read-once rule;
   Web Animations accept a `linear()` easing as a string:
   - the catalogue gallery's morph
-    (`libs/features/shared/catalog/src/lib/gallery/showcase-gallery.component.ts`,
+    (`libs/features/shared/catalog/src/lib/gallery/showcase-gallery.ts`,
     `MORPH_DURATION = 900`, `MORPH_EASE` and a 55 ms stagger per figure, a
     `figure.animate` of `translate` and `scale`, used by the service sheet,
     the landing and the staff visit editor): a large surface moving, so the
     smooth spring (`--sys-motion-spring-smooth-duration` and
     `--sys-motion-spring-smooth-easing`);
   - the work gallery's card reveal
-    (`libs/features/marketing/landing/src/lib/sections/work-gallery/work-gallery.component.ts`,
+    (`libs/features/marketing/landing/src/lib/sections/work-gallery/work-gallery.ts`,
     a `card.animate` of `opacity` and `translateY` with `duration: 650` and
     the `EASE` literal): a marketing-scale reveal, row 6, so it keeps its
     values but reads them as `--sys-motion-duration-slowest` and
     `--sys-motion-ease-emphasized`;
   - the map camera's moves, on MapLibre's own curve: `ui-map`'s
     (`libs/ui/controls/src/lib/map/map.ts`, `fitBounds` and `flyTo` on a
-    literal 700 ms) and the landing's locations map
-    (`libs/features/marketing/landing/src/lib/pages/home/locations/locations.component.ts`,
-    `flyTo` on 900 ms): the smooth spring. MapLibre takes its easing as a
+    literal 700 ms, `CAMERA_FLIGHT_MS`), which every map in the app is, the
+    landing's two included: the smooth spring. MapLibre takes its easing as a
     function, which `springProgress` in `libs/ui/tokens/src/lib/spring.ts`
     gives;
   - `uiReorderList`'s settle timer (`reorder.directive.ts`,
@@ -431,16 +440,17 @@ comment.
     `--sys-motion-spring-snappy-duration`.
 - **Two faults carried from `docs/designs/ui-library-parity.md` Part 5,
   «Existing faults»**, which this list now holds:
-  - The client card's rhythm chevron (`rhythm-card.css`). Its own
-    `transform: rotate(180deg)` adds to `ui-icon`'s `field.expand` turn, so
-    the open chevron turns 360°. Its transition names
-    `--sys-motion-duration-quick` and `--sys-motion-easing-standard`, which
-    no token file defines. The card's rule goes; the icon's own turn stays.
+  - The client card's rhythm chevron (`rhythm-card.css`): closed in PR
+    #230 (2026-12-16). Its own `transform: rotate(180deg)` added to
+    `ui-icon`'s `field.expand` turn, so the open chevron turned 360°, on a
+    transition naming two tokens no token file defines. The card's rule
+    went; the icon's own turn stays.
   - The staff FAB's literal `180ms` and `160ms`
     (`staff-dashboard.chrome.css`, `.staff-fab__trigger` and
-    `.staff-fab__action`). The FAB is not rendered today
-    (`staff-dashboard.spec.ts` asserts that it is absent), so these take
-    tokens when it returns.
+    `.staff-fab__action`): closed by deletion (2026-12-17). No template
+    drew the FAB (`staff-dashboard.spec.ts` asserts that it is absent), so
+    its rules were deleted with the other dead feature CSS; a FAB that
+    returns is written on the motion tokens.
 - **Named as not owed, each with its reason:**
   - The three exceptions above.
   - The loops: `ui-progress-view`'s spin, `ui-progress-disc`'s turning ring
@@ -456,11 +466,11 @@ comment.
     motion token as it is.
 - **Left out entirely,** because one change moves them all onto the snappy
   spring (the press-scale pull request of
-  `docs/designs/creativo-design-skill.md`): every press scale that a
-  `transition` carries or drops, including the map pin heads', the visit
-  pills', the schedule toolbar's and the showcase index and chapter tiles'
-  (the chapter tile's hover grow rides the same transition), and the
-  switch's track and knob.
+  `docs/designs/creativo-design-skill.md`, PR 7, item 46): every press
+  scale that a `transition` carries or drops, including the map pin
+  heads', the visit pills', the schedule toolbar's and the showcase index
+  and chapter tiles' (the chapter tile's hover grow rides the same
+  transition), and the switch's track and knob.
 
 **Rows that move (2026-11-27).** A list arranged with `uiReorderList` glides on
 every move, however it was made: each row travels to its place on the snappy
@@ -549,8 +559,9 @@ a segment of the group growing out of the edge.
   being disabled (`:disabled`, `[aria-disabled='true']`, `[data-disabled]`);
   the shared disabled-cursor recipe is the
   `:disabled, [aria-disabled='true'], [data-disabled]` block of
-  `modifiers.css` (the text field, slider and phone field restate it for
-  their native controls).
+  `modifiers.css`, written once for every control: the plain arrow, never
+  `not-allowed` (ruled 2026-12-16 by macOS parity: macOS keeps the arrow
+  over a disabled control).
 - **Buttons** keep the exact 36 / 44 / 52 scale (`uiControlSize`), are
   capsules unless a panel is asked for, render white over media (where a
   `ui-media-card` or `uiBackdrop="media"` says a photograph is behind them),
@@ -697,16 +708,35 @@ element's sheet.
 - **Structure stays with the element.** What holds an element together in a
   place (a 44-pixel target round a 36-pixel paint, a stacking order) is in
   the element's own sheet, keyed on its own `data-ui-context`, never in a
-  theme and never in the container's sheet.
+  theme and never in the container's sheet. The button keeps it in a second
+  sheet of its own, `button.placement.css`, after `button.css` in
+  `styleUrls` (Angular holds each component sheet to the size budget by
+  itself).
 - **No sheet reaches into another element.** A design-system sheet names
   only its own element and its parts; another element is reached through an
   inherited custom property (what stands behind it, as
   `--ui-control-backdrop`) or the context sheet. A feature sheet names no
-  design-system element: no `.ui-*` class or `ui-*` tag, no `[ui…]`
-  directive attribute, no look an element stamps (`data-button-style`,
-  `data-ui-context`, …). A feature's one-off value is a knob the element
+  design-system element: no `.ui-*` class (nor a `[class…]` selector that
+  matches one, as `[class~='ui-button']` or `[class*='ui-list-row__']`) or
+  `ui-*` tag, no `[ui…]` directive attribute, no look an element stamps
+  (`data-button-style`, `data-ui-context`, …) and no state only
+  design-system elements stamp (`data-collapsed`, `data-presented`, a
+  glyph's `data-name`, …), so a feature's own markup gives its own state a
+  name of its own. A feature's one-off value is a knob the element
   documents, set on the feature's own element (`--ui-list-row-fill` on its
-  own group). Its own host's inputs (`:host([data-…])`) are its own.
+  own group). What its own host carries (`:host([data-…])`, its inputs) is
+  its own; what the host holds (`:host(:has([data-…]))`) and what stands
+  around it (`:host-context()`) are not.
+- **A feature's styles live in its sheets.** A feature or web component
+  names its sheet with `styleUrl` (a `.css` file under `libs/features` or
+  `apps/web`), and writes its metadata as an object literal; it writes no
+  inline `styles`, and its template holds no `<style>` (an inline `<svg>`'s
+  included, which would apply to the whole document) and no stylesheet
+  `<link>`. A feature sheet imports only another feature sheet, by a
+  relative path. Stylelint reads `.css` files only, so a style anywhere
+  else would pass the sheet rules unread. The web app's global stylesheet
+  (`apps/web/src/styles.css`) is the one sheet that imports the design
+  system's global sheets: it composes them.
 - **A brand is three files and one provider**: its two scheme files, its
   own context sheet holding the blocks that differ, imported after the
   default one, and `provideUiLooks` for the looks it chooses differently.
@@ -821,7 +851,10 @@ regardless of specificity:
   `sys-components` so a field's own `outline: none` and glow win.
 - `sys-components` holds the DS sheets and `modifiers.css`;
   `sys-overrides` holds the invariants that must survive them (tabular
-  figures on every element, which the `font` shorthand would reset).
+  figures on every element, which the `font` shorthand would reset; a
+  button with `uiSharedBackgroundVisibility="hidden"`, which draws no chrome
+  in any of the states `button.css` paints; the rule stands in
+  `button.placement.css`).
 - Feature component CSS stays **unlayered** — encapsulation-scoped, and it
   deliberately beats every layer. It never restates type or ink that a
   `uiText`/`uiForegroundStyle` stamp on the same element already says. A
@@ -847,12 +880,36 @@ regardless of specificity:
   disable comment that would hide one (`reportDisables` on both rules,
   `reportUnscopedDisables` for a comment naming no rule). (The waiver list
   the rules started with shrank to empty and was retired, 2026-12-16; there
-  is no list to add to.) Two reaches still pass the lint, so review holds
-  them: a component's inline `styles:` (stylelint reads `.css` files only;
-  `service-tile.ts` restyles `.ui-async-image__image` there), and a feature
-  sheet keyed on an attribute only a design-system element stamps
-  (`analytics-card.page.css` keys its `ui-sheet-header` on
-  `[data-collapsed]`).
+  is no list to add to.) The feature rule refuses a design-system class
+  however a selector matches it (by name or by a `[class…]` selector), a
+  key on a look a design-system element stamps (`LOOK_STAMPS`) or on a
+  state only design-system elements stamp (`STAMPED_BY`) anywhere but on
+  the feature's own host itself (`:host([data-…])`, not `:host(:has(…))`
+  or `:host-context()`), and an `@import` of a sheet outside its scope (the
+  web app's global stylesheet aside). Both rules read `data-name` as
+  `ui-icon`'s stamp, a glyph's registry key (`nav.disclosure`), and refuse
+  a key on it in every form (bare, a whole value, any part of one, any
+  case) outside `ui-icon`'s own sheet and, in a feature sheet, anywhere but
+  on the feature's own host (2026-12-17; the staff time grid's column
+  names, which wrote a `data-name` of their own, say `data-length`).
+- `creativo/feature-sheets-only` (the root `eslint.config.mjs`, an error on
+  `libs/features/**` and `apps/web/**` components and templates, inline ones
+  included; `tools/lint-rules/feature-sheets-only.mjs`) keeps every style a
+  feature or web component declares where stylelint reads it: no inline
+  `styles` (however the decorator or its key is spelled, and no metadata it
+  cannot read: a name, a spread, a computed key), no `styleUrl` outside the
+  feature rule's scope, no `<style>` (an inline `<svg>`'s or `<math>`'s
+  included) or stylesheet `<link>` in a template (2026-12-17).
+- What the lint judges is what a selector names, wherever a sheet matches
+  elements by one: a rule's selector (native nesting resolved) and an
+  `@scope` prelude's root and limit, which Angular's emulated encapsulation
+  leaves unscoped (2026-12-17; `@scope (.ui-icon) { :scope { … } }` would
+  style every glyph of the feature's template). Review still holds a
+  selector that names no element (`*`, `:nth-child()`, `:not(.own)`), which
+  matches whatever stands there, design-system elements included; a style
+  set on one element itself (a `style` attribute or binding, a script); and
+  a template that stamps a design-system state's name on its own markup
+  (no feature sheet may key on it, but nothing lints the stamp).
 - `creativo/contextual-defaults` (the root `eslint.config.mjs`, an error on
   `libs/features/**` and `apps/web/**` templates): no input restating what
   the place resolves, no element where the place does not draw one.

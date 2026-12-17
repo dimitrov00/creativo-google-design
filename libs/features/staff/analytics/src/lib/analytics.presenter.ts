@@ -672,17 +672,18 @@ function radarsOf(
       value: values.at(a) ?? null,
       comparison: comparisons.at(a) ?? null,
     }));
+    const valueText = axes.map((axis) =>
+      axis.value === null
+        ? words.radars.missing
+        : formatCount(Math.round(axis.value), lang),
+    );
     return {
       barberId: row.barberId,
       name,
       avatarSrc: input.names.barberAvatarSrc(row.barberId),
       tone: i % IDENTITY_TONES,
       axes,
-      valueText: axes.map((axis) =>
-        axis.value === null
-          ? words.radars.missing
-          : formatCount(Math.round(axis.value), lang),
-      ),
+      valueText,
       // The outline of the period before, in the same words as the values:
       // the kit would print the bare score otherwise.
       comparisonText: axes.map((axis) =>
@@ -690,12 +691,14 @@ function radarsOf(
           ? ''
           : formatCount(Math.round(axis.comparison), lang),
       ),
-      label: `${name}: ${axes
-        .map(
-          (axis) =>
-            `${axis.label} ${axis.value === null ? words.radars.missing : formatCount(Math.round(axis.value), lang)}`,
-        )
-        .join(', ')}`,
+      label: words.charts.named(
+        name,
+        words.charts.list(
+          axes.map((axis, a) =>
+            words.charts.reading(axis.label, valueText.at(a) ?? ''),
+          ),
+        ),
+      ),
       accessibleName: words.radars.open(name),
       testId: `analytics-radar-${row.barberId}`,
     };

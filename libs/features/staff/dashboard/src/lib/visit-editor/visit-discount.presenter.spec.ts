@@ -24,7 +24,6 @@ import {
   couponValueLine,
   discountApplyVm,
   discountKindLabelOf,
-  discountKindName,
   discountKindOptions,
   discountLineVm,
   discountRowName,
@@ -32,7 +31,6 @@ import {
   discountWhisper,
   dockBillVm,
   grantOfferVm,
-  linesRowName,
   moneyLabel,
   nameSaysRule,
   percentLabel,
@@ -41,7 +39,6 @@ import {
   promoOfferVm,
   tipPresetsVm,
   tipReadoutOf,
-  tipRowName,
   tipTilesVm,
   voucherLineVm,
 } from './visit-discount.presenter';
@@ -222,6 +219,7 @@ describe('a bill’s tickets', () => {
   it('names a manual figure by the row’s own word, under its own glyph', () => {
     const vm = discountLineVm(line(manualLine(percent10), 280), EN);
     expect(vm.title).toBe('Discount');
+    expect(vm.removeName).toBe('Remove the discount: Discount');
     expect(vm.glyph).toBe('promo.percent');
     expect(vm.code).toBeNull();
     expect(discountLineVm(line(manualLine(fiveEuro), 500), EN).glyph).toBe(
@@ -236,9 +234,10 @@ describe('a bill’s tickets', () => {
     expect(plain(vm.left)).toBe('остават 10,00 €');
     expect(plain(vm.name)).toBe('Ваучер, GIFT25, −15,00 €, остават 10,00 €');
     expect(vm.removeName).toBe('Премахни ваучера: GIFT25');
-    expect(
-      plain(voucherLineVm(voucher, cents(1500), cents(1000), EN).left),
-    ).toBe('€10.00 left');
+    const english = voucherLineVm(voucher, cents(1500), cents(1000), EN);
+    expect(plain(english.left)).toBe('€10.00 left');
+    // One interpolated word, so each language orders its own.
+    expect(english.removeName).toBe('Remove the voucher: GIFT25');
   });
 });
 
@@ -317,7 +316,26 @@ describe('a row’s reading of the bill', () => {
     expect(discountRowName(none, 'Има купон: X', BG.words)).toBe(
       'Отстъпка: Няма, Има купон: X',
     );
-    expect(linesRowName(none, BG.words)).toBe('Приложени: Няма');
+    // The same words from the English table: the label, the value and the
+    // whisper are joined by the catalogue's marks, never by code.
+    const nothing = { label: 'None', applied: false };
+    expect(discountRowName(nothing, null, EN.words)).toBe('Discount: None');
+    expect(
+      discountRowName(
+        { label: 'FIRST10 (€2.80)', applied: true },
+        'Coupon available: X',
+        EN.words,
+      ),
+    ).toBe('Discount: FIRST10 (€2.80), Coupon available: X');
+    // An empty whisper is no whisper.
+    expect(discountRowName(none, '', BG.words)).toBe('Отстъпка: Няма');
+  });
+
+  it('joins a list by the catalogue’s list step, one item at a time', () => {
+    expect(BG.words.list([])).toBe('');
+    expect(BG.words.list(['Иван'])).toBe('Иван');
+    expect(BG.words.list(['Иван', 'Нико', 'Мария'])).toBe('Иван, Нико, Мария');
+    expect(EN.words.list(['Ivan', 'Niko'])).toBe('Ivan, Niko');
   });
 
   it('whispers the held coupon only while nothing is on the bill', () => {
@@ -515,11 +533,10 @@ describe('the tip', () => {
     );
   });
 
-  it('reads the row, spoken too', () => {
+  it('reads the row', () => {
     expect(tipReadoutOf(null, BG)).toBe('Без');
     expect(tipReadoutOf(null, EN)).toBe('None');
     expect(plain(tipReadoutOf(cents(200), BG))).toBe('2,00 €');
-    expect(tipRowName('Без', BG.words)).toBe('Бакшиш: Без');
   });
 });
 
@@ -544,13 +561,12 @@ describe('the «Вид» pop-up', () => {
     expect(all[2]?.description).toBe('Отстъпка за целия час');
   });
 
-  it('reads the kind in force, spoken too', () => {
+  it('reads the kind in force', () => {
     const kinds = discountKindOptions(EN.words, {
       hasPromos: false,
       mayDiscount: true,
     });
     expect(discountKindLabelOf(kinds, DiscountKind.Percent)).toBe('Percent');
     expect(discountKindLabelOf(kinds, DiscountKind.Promo)).toBe('');
-    expect(discountKindName('Percent', EN.words)).toBe('Kind: Percent');
   });
 });

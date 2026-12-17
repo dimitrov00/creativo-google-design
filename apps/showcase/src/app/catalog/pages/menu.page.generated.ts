@@ -71,8 +71,16 @@ export const PAGE: ElementPageContent = {
     },
     keyboard: {
       about:
-        'The menu-button model of the ARIA Authoring Practices. Focus moves into the menu when it opens, with no visible ring for pointer users (items style `:focus-visible` only). While closed the surface is `visibility: hidden`, which keeps every item out of the tab order. A `dialog` surface keeps Escape and the focus return, and leaves the arrows and Tab to its content.',
+        'The menu-button model of the ARIA Authoring Practices, as a SwiftUI `Menu` or a menu `Picker` answers a hardware keyboard. Focus moves into the menu when it opens, with no visible ring for pointer users (items style `:focus-visible` only); it does under Reduce Motion too, since the entrance transitions no `visibility`. While closed the surface is `visibility: hidden`, which keeps every item out of the tab order. A `dialog` surface keeps Escape and the focus return, and leaves the arrows and Tab to its content.',
       keys: [
+        {
+          keys: ['Return', 'Space', '↓'],
+          does: 'On the trigger: open the menu on its first item, or on the chosen option of a menu that holds a choice.',
+        },
+        {
+          keys: ['↑'],
+          does: 'On the trigger: open the menu on its last item.',
+        },
         {
           keys: ['↓', '↑'],
           does: 'Move to the next or the previous item, wrapping at the ends.',

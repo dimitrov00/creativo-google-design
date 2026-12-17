@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { UiButton } from '@creativo/ui/button';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UI_SHEET_DOCK, type UiSheetDock } from '@creativo/ui/layout';
 import { UiSheetActionBar } from './sheet-action-bar';
 
@@ -284,4 +286,159 @@ describe('sheet-action-bar.css · the sheet it stands in', () => {
     expect(secondary.has('flex')).toBe(false);
     expect(secondary.has('flex-grow')).toBe(false);
   });
+
+  /*
+   * THE CUT NEEDS A BOX (A.11, review 2026-12-16): an ellipsis reaches only
+   * words in a box of their own. A primary whose words are written straight
+   * in the button keeps its words' floor and wraps, as before the cut; only
+   * a primary holding a child a reader reads (a `ui-label`, a `span`) is
+   * let shrink and cut — never an icon-only one, which shows no words to
+   * cut (its label keeps them for a reader only).
+   */
+  const TAKEN =
+    '.ui-sheet-action-bar > :is([uiprimaryaction], [data-primary-action]):not([data-icon-only]):has(> :not([aria-hidden]))';
+  /** An icon-only primary holds its square (A.11). */
+  const SQUARE =
+    '.ui-sheet-action-bar > :is([uiprimaryaction], [data-primary-action])[data-icon-only]';
+
+  it('lets a primary whose words have a box give way and cut them at the tail on one line, never clipping a lifted badge (≙ a Text’s tail truncation)', () => {
+    const primary = rule(
+      '.ui-sheet-action-bar > :is([uiprimaryaction], [data-primary-action])',
+    );
+    expect(primary.get('margin-inline-start')).toBe('auto');
+    // No floor dropped for every primary: bare words would spill out.
+    expect(primary.has('min-inline-size')).toBe(false);
+    const taken = rule(TAKEN);
+    expect(taken.get('min-inline-size')).toBe('0');
+    // Never an overflow on the button: a corner count or dot hangs outside.
+    expect(primary.has('overflow')).toBe(false);
+    expect(taken.has('overflow')).toBe(false);
+    // One line at zero specificity, so a uiMultiline primary still wraps.
+    expect(rule(`:where(${TAKEN})`).get('white-space')).toBe('nowrap');
+    // Every box inside may shrink, and a box of words cuts them with «…».
+    expect(rule(`:where(${TAKEN} *)`).get('min-inline-size')).toBe('0');
+    const words = rule(`:where(${TAKEN} :not(:has(*)))`);
+    expect(words.get('overflow')).toBe('hidden');
+    expect(words.get('text-overflow')).toBe('ellipsis');
+    // Beside a fill the primary keeps its label whole: the fill gives way.
+    expect(
+      rule(
+        '.ui-sheet-action-bar:has(> :is([uifill], [data-fill])) > :is([uiprimaryaction], [data-primary-action])',
+      ).get('flex-shrink'),
+    ).toBe('0');
+  });
+
+  it('leaves an icon-only primary its square: it has no words to cut, and it never squeezes beside a neighbour that gives way', () => {
+    // Out of every give-way rule, and holding its box as a secondary does.
+    expect(css).not.toContain(
+      ':is([uiprimaryaction], [data-primary-action]):has(> :not([aria-hidden]))',
+    );
+    const square = rule(SQUARE);
+    expect(square.get('flex-shrink')).toBe('0');
+    expect(square.has('min-inline-size')).toBe(false);
+  });
+
+  it('takes, of real primaries, only those whose words stand in a box of their own', async () => {
+    await TestBed.configureTestingModule({
+      imports: [PrimariesHostComponent],
+    }).compileComponents();
+    const host = TestBed.createComponent(PrimariesHostComponent);
+    host.detectChanges();
+    await host.whenStable();
+    const root: HTMLElement = host.nativeElement;
+    const taken = new Set(
+      Array.from(root.querySelectorAll(TAKEN), (el) =>
+        el.getAttribute('data-testid'),
+      ),
+    );
+    // Words in a label or a span: cut at the tail.
+    expect(taken.has('label')).toBe(true);
+    expect(taken.has('span')).toBe(true);
+    // Words straight in the button — with a glyph, a count or the busy
+    // ring beside them, all hidden from a reader — keep their floor.
+    expect(taken.has('bare')).toBe(false);
+    expect(taken.has('bare-glyph')).toBe(false);
+    expect(taken.has('bare-count')).toBe(false);
+    expect(taken.has('bare-busy')).toBe(false);
+    // A glyph alone (≙ `.labelStyle(.iconOnly)`): no words on show to cut,
+    // so it is never taken, and it holds its square instead.
+    expect(taken.has('icon-only')).toBe(false);
+    expect(
+      Array.from(root.querySelectorAll(SQUARE), (el) =>
+        el.getAttribute('data-testid'),
+      ),
+    ).toEqual(['icon-only']);
+    // The box cut is the words' own, never the badge's holder.
+    const cut = Array.from(
+      root.querySelectorAll(`${TAKEN} :not(:has(*))`),
+      (el) => el.textContent?.trim(),
+    );
+    expect(cut).toContain('Book an appointment');
+    expect(cut).toContain('Cancel appointment');
+  });
 });
+
+/** Primaries as the product writes them, in a bar. */
+@Component({
+  imports: [UiButton, UiIcon, UiLabel, UiSheetActionBar],
+  template: `
+    <ui-sheet-action-bar [uiVisible]="true">
+      <button type="button" uiButton uiPrimaryAction data-testid="bare">
+        Save
+      </button>
+    </ui-sheet-action-bar>
+    <ui-sheet-action-bar [uiVisible]="true">
+      <button type="button" uiButton uiPrimaryAction data-testid="bare-glyph">
+        <ui-icon uiName="calendar.today" />
+        Save
+      </button>
+    </ui-sheet-action-bar>
+    <ui-sheet-action-bar [uiVisible]="true">
+      <button
+        type="button"
+        uiButton
+        uiPrimaryAction
+        [uiBadgeCount]="2"
+        data-testid="bare-count"
+      >
+        Save
+      </button>
+    </ui-sheet-action-bar>
+    <ui-sheet-action-bar [uiVisible]="true">
+      <button
+        type="button"
+        uiButton
+        uiPrimaryAction
+        [uiLoading]="true"
+        data-testid="bare-busy"
+      >
+        Save
+      </button>
+    </ui-sheet-action-bar>
+    <ui-sheet-action-bar [uiVisible]="true">
+      <button
+        type="button"
+        uiButton
+        uiPrimaryAction
+        [uiBadgeCount]="2"
+        data-testid="label"
+      >
+        <ui-label uiIcon="calendar.today">Book an appointment</ui-label>
+      </button>
+    </ui-sheet-action-bar>
+    <ui-sheet-action-bar [uiVisible]="true">
+      <a href="/" uiButton uiPrimaryAction data-testid="span">
+        <span>Cancel appointment</span>
+        <ui-icon uiName="calendar.today" />
+      </a>
+    </ui-sheet-action-bar>
+    <ui-sheet-action-bar [uiVisible]="true">
+      <button type="button" uiButton uiPrimaryAction data-testid="icon-only">
+        <ui-label uiIcon="checklist.done" uiLabelStyle="iconOnly"
+          >Done</ui-label
+        >
+      </button>
+    </ui-sheet-action-bar>
+  `,
+})
+class PrimariesHostComponent {}

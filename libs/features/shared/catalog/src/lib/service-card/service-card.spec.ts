@@ -170,8 +170,17 @@ describe('ServiceCardComponent', () => {
     // glyph instead. One slot, three states — the badge used to shout louder
     // than the selection it was qualifying.
     expect(host.querySelector('.cr-service-card__blocked')).toBeNull();
+    // The ring is the design system's selection mark (R12): unavailable,
+    // holding `nosign`, named with the reason.
     const ring = host.querySelector('.cr-service-card__check');
-    expect(ring?.hasAttribute('data-blocked')).toBe(true);
+    expect(ring?.tagName.toLowerCase()).toBe('ui-selection-mark');
+    expect(ring?.hasAttribute('data-unavailable')).toBe(true);
+    expect(
+      ring
+        ?.querySelector('.ui-selection-mark__glyph')
+        ?.getAttribute('data-name'),
+    ).toBe('selection.unavailable');
+    expect(ring?.getAttribute('role')).toBe('img');
     expect(ring?.getAttribute('aria-label')).toContain('Не се комбинира');
 
     select?.click();

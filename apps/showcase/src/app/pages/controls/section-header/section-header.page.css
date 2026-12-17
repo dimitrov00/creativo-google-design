@@ -40,6 +40,11 @@
   max-inline-size: 22rem;
 }
 
+/* A narrow column, so a long title shows how it wraps. */
+.section-header__column--narrow {
+  max-inline-size: 15rem;
+}
+
 /* TWO STATES HELD STILL, for a page that is read as a picture: what the
    plain button paints under the pointer (and under a finger), and what it
    paints for the keyboard. The values are the button's own, read from the

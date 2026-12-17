@@ -17,7 +17,7 @@
     tabindex="-1"
     [attr.aria-labelledby]="'staff-visit-page-title'"
     data-testid="staff-visit-page"
-    [attr.data-page]="editorPageWords[page.editorPage]"
+    [attr.data-visit-page]="editorPageWords[page.editorPage]"
   >
     <!-- NO BACK BUTTON HERE (owner, 2026-09-09): the way back lives in the
          sheet's header bar, opposite the ✕, drawn by the shell that owns the
@@ -557,70 +557,51 @@
            applied lines live. Always here — «Няма», asleep, on a clean
            bill — so a new line changes its text and moves nothing. -->
       <li>
-        <div
-          class="staff-visit__extend"
-          [attr.data-open]="linesOpen() ? '' : null"
+        <!-- ≙ `DisclosureGroup(isExpanded:)`: the group paints the segment,
+             unfolds the tickets inside it and turns its ⌄; asleep
+             (`uiDisabled`, ≙ `.disabled(true)`) on a clean bill. THE
+             VALUE, ONCE (owner, 2026-09-17: "when expanded you see it a
+             couple of times — the row, the selected tile, the bottom
+             toolbar — feels too much"): while open the tickets ARE the
+             value, so the row's own reading steps aside, faded by this
+             sheet's own class (R24), and comes back as it folds. -->
+        <ui-disclosure-group
+          [uiLabel]="t('staff.visit.appliedRow')"
+          [(uiExpanded)]="linesOpen"
+          [uiDisabled]="!linesRowValue().applied"
+          uiTestId="staff-visit-discount-lines-row"
         >
-          <button
-            uiListRow
-            class="staff-visit__extend-row"
-            uiSize="large"
-            uiTrailingWraps
-            type="button"
-            [uiInteractive]="true"
-            [disabled]="!linesRowValue().applied"
-            [attr.aria-label]="linesRowName()"
-            [attr.aria-expanded]="linesOpen()"
-            aria-controls="staff-visit-discount-lines"
-            data-testid="staff-visit-discount-lines-row"
-            (click)="toggleLines()"
+          <span
+            uiTrailing
+            class="staff-visit__figures staff-visit__fold-value"
+            [class.staff-visit__fold-value--gone]="linesOpen()"
+            [uiForegroundStyle]="linesRowValue().applied ? 'primary' : 'secondary'"
+            [uiWeight]="linesRowValue().applied ? 'semibold' : undefined"
+            data-testid="staff-visit-discount-lines-value"
+            >{{ linesRowValue().label }}</span
           >
-            {{ t('staff.visit.appliedRow') }}
-            <span uiTrailing class="staff-visit__row-value">
-              <span
-                class="staff-visit__figures"
-                [uiForegroundStyle]="linesRowValue().applied ? 'primary' : 'secondary'"
-                [uiWeight]="linesRowValue().applied ? 'semibold' : undefined"
-                data-testid="staff-visit-discount-lines-value"
-                >{{ linesRowValue().label }}</span
-              >
-              <ui-icon
-                uiName="field.expand"
-                class="staff-visit__disclosure"
-                aria-hidden="true"
-              />
-            </span>
-          </button>
-          <div class="staff-visit__fold">
-            <div
-              class="staff-visit__fold-section"
-              id="staff-visit-discount-lines"
-              data-testid="staff-visit-discount-lines"
-              [attr.inert]="linesOpen() ? null : ''"
-              [attr.aria-hidden]="linesOpen() ? null : 'true'"
+          <!-- THE TICKETS: the same card the frame and the field use, the
+               applied dress — never a list of rows (owner). -->
+          <div
+            class="staff-visit__tickets"
+            data-testid="staff-visit-discount-lines"
+          >
+            <ui-stack
+              uiSpacing="compact"
+              data-testid="staff-visit-discount-applied"
             >
-              <div class="staff-visit__fold-body">
-                <!-- THE TICKETS: the same card the frame and the field use,
-                     the applied dress — never a list of rows (owner). -->
-                <ui-stack
-                  uiSpacing="compact"
-                  data-testid="staff-visit-discount-applied"
-                >
-                  @for (line of discountLines(); track line.key) {
-                  <ng-container
-                    *ngTemplateOutlet="lineTicket; context: { $implicit: line }"
-                  />
-                  } @for (line of voucherLines(); track line.voucher.voucherId)
-                  {
-                  <ng-container
-                    *ngTemplateOutlet="voucherTicket; context: { $implicit: line }"
-                  />
-                  }
-                </ui-stack>
-              </div>
-            </div>
+              @for (line of discountLines(); track line.key) {
+              <ng-container
+                *ngTemplateOutlet="lineTicket; context: { $implicit: line }"
+              />
+              } @for (line of voucherLines(); track line.voucher.voucherId) {
+              <ng-container
+                *ngTemplateOutlet="voucherTicket; context: { $implicit: line }"
+              />
+              }
+            </ui-stack>
           </div>
-        </div>
+        </ui-disclosure-group>
       </li>
     </ul>
     <ul
@@ -633,35 +614,20 @@
            mutually exclusive options … a choice that affects the
            surrounding view", predictable from "an introductory label", with
            "a useful default selection". The label leads; the VALUE is the
-           trigger, plain, the root's own «Времетраене» grammar (owner,
-           2026-09-16). What the kind needs appears in place, beneath. -->
+           trigger, the picker's own as a row's value (≙ a menu `Picker` in
+           a `Form` row, A.1): the chosen kind and its ⌃⌄. What the kind
+           needs appears in place, beneath. -->
       <li uiListRow uiSize="large">
         {{ t('staff.visit.discountKind') }} @if (discountKinds().length > 1) {
-        <span uiTrailing>
-          <ui-choice-menu
-            [uiOptions]="discountKinds()"
-            [uiSelectedId]="discountKind()"
-            [uiLabel]="t('staff.visit.discountKind')"
-            [(uiPresented)]="discountKindMenu"
-            (uiPicked)="pickDiscountKind($event)"
-          >
-            <button
-              type="button"
-              uiInteractive
-              uiRadius="capsule"
-              uiMenuTrigger
-              class="staff-visit__row-title staff-visit__row-choice"
-              [attr.aria-label]="discountKindName()"
-              data-testid="staff-visit-discount-kind"
-              (click)="discountKindMenu.set(true)"
-            >
-              <span data-testid="staff-visit-discount-kind-value"
-                >{{ discountKindLabel() }}</span
-              >
-              <ui-icon uiName="field.popUp" uiForegroundStyle="secondary" />
-            </button>
-          </ui-choice-menu>
-        </span>
+        <ui-choice-menu
+          uiTrailing
+          [uiOptions]="discountKinds()"
+          [uiSelectedId]="discountKind()"
+          [uiLabel]="t('staff.visit.discountKind')"
+          uiTestId="staff-visit-discount-kind"
+          [(uiPresented)]="discountKindMenu"
+          (uiPicked)="pickDiscountKind($event)"
+        />
         } @else {
         <!-- One kind on offer is a fact, not a choice: said, not opened
              (HIG: a pop-up needs options). -->
@@ -1230,22 +1196,32 @@
          2026-09-09): the chair decides which services are even on offer and
          at what terms, so it is answered before the ladder is drawn.
 
-         The picker is the SAME `ui-menu` the view toolbar's scope switcher
-         uses (owner ruling 2026-08-27) — portrait, tone badge, name, a check
-         on the current one — rather than a bespoke combobox. One menu per
-         row, so a split visit is unambiguous: the menu on Иван's row
-         re-chairs Иван's legs and nobody else's. -->
+         ONE ROW PER CHAIR, a menu `Picker` in a `Form` row (≙
+         `Picker("Бръснар", selection:)` with `.pickerStyle(.menu)`, A.1):
+         «Бръснар» leads, the chair's barber and the ⌃⌄ are the row's value —
+         the picker's own trigger, as the discount's «Вид» draws it — and the
+         row leads with that barber's portrait and tone badge, THE LEGEND,
+         the same grammar the scope switcher uses, so the colours mean the
+         same thing in both places. The menu is the SAME `ui-choice-menu`
+         every barber pick uses (owner ruling 2026-08-27) — portrait, tone
+         badge, name, a check on the current one. One menu per row, so a
+         split visit is unambiguous: the menu on Иван's row re-chairs Иван's
+         legs and nobody else's. -->
     <ul
       uiListGroup
       class="staff-visit__group"
       [attr.aria-label]="t('staff.visit.barbers')"
     >
       @for (barber of barbers(); track barber.id) { @if (gone()) {
-      <!-- Settled: the chair is a fact, not a choice. The row is an `li`,
-           and an `li` has nothing to tap (spec §3.3.9). -->
+      <!-- Settled: the chair is a fact, not a choice (≙ `LabeledContent`):
+           the same row, its value said, not opened — in the secondary ink
+           the row's trailing slot gives a value by its place, as a Form
+           draws `LabeledContent`'s. The row is an `li`, and an `li` has
+           nothing to tap (spec §3.3.9). -->
       <li
         uiListRow
         uiSize="large"
+        uiTrailingDrops
         [attr.data-testid]="'staff-visit-barber-' + barber.id"
       >
         <span uiLeading class="staff-visit__face">
@@ -1256,44 +1232,35 @@
             aria-hidden="true"
           ></span>
         </span>
-        {{ barber.label }}
+        {{ t('staff.visit.barber') }}
+        <span uiTrailing>{{ barber.label }}</span>
       </li>
       } @else {
-      <li>
+      <li
+        uiListRow
+        uiSize="large"
+        uiTrailingDrops
+        [attr.data-testid]="'staff-visit-barber-row-' + barber.id"
+      >
+        <span uiLeading class="staff-visit__face">
+          <ui-avatar [uiSrc]="barber.avatarSrc" [uiName]="barber.label" />
+          <span
+            class="staff-visit__swatch"
+            [attr.data-barber-tone]="barber.tone"
+            aria-hidden="true"
+          ></span>
+        </span>
+        {{ t('staff.visit.barber') }}
         <ui-choice-menu
-          uiAlignment="trailing"
+          uiTrailing
           [uiOptions]="barberChoices()"
           [uiSelectedId]="barber.id"
-          [uiLabel]="t('staff.visit.barbers')"
+          [uiLabel]="t('staff.visit.barber')"
+          [uiTestId]="'staff-visit-barber-' + barber.id"
           [uiPresented]="barberMenu() === barber.id"
           (uiPresentedChange)="barberMenu.set($event ? barber.id : null)"
           (uiPicked)="pickChairBarber(barber.id, $event)"
         >
-          <button
-            uiListRow
-            uiSize="large"
-            type="button"
-            uiMenuTrigger
-            [uiInteractive]="true"
-            [attr.data-testid]="'staff-visit-barber-' + barber.id"
-            (click)="toggleBarberMenu(barber.id)"
-          >
-            <!-- THE LEGEND, badged to the portrait's corner — the same
-                 grammar the scope switcher uses, so the colours mean the same
-                 thing in both places. -->
-            <span uiLeading class="staff-visit__face">
-              <ui-avatar [uiSrc]="barber.avatarSrc" [uiName]="barber.label" />
-              <span
-                class="staff-visit__swatch"
-                [attr.data-barber-tone]="barber.tone"
-                aria-hidden="true"
-              ></span>
-            </span>
-            {{ barber.label }}
-            <span uiTrailing>
-              <ui-icon uiName="field.popUp" aria-hidden="true" />
-            </span>
-          </button>
           <ng-template uiChoiceLeading let-option>
             <span class="staff-visit__face">
               <ui-avatar
@@ -1347,123 +1314,122 @@
            seat's person and variant chips, and the way off. No money — that
            is ПЛАЩАНЕ's — and no counter: the same service twice is two
            rows, each a seat with its own time and price, and the fold that
-           hid that is gone. Swipe removes; the trailing «−» is the visible
-           way, the alternative HIG asks a swipe to have. -->
-      <li
-        class="staff-visit__swipe"
-        libSwipeToDelete
-        [attr.data-testid]="'staff-visit-leg-' + leg.seatId"
-        (deleted)="removeLeg(leg.seatId)"
-      >
-        <!-- CENTRED, not leading-aligned: most rows are one line now, and a
-             top-aligned title beside a centred «−» read as a slip. A two-line
-             body centres as a block, its chips still on its middle. -->
-        <ui-list-row
-          uiSize="large"
-          uiLabelWraps
-          class="staff-visit__swipe-content"
-        >
-          <span class="staff-visit__leg-body">
-            <span uiText uiFont="callout" uiWeight="medium"
-              >{{ leg.service }}</span
-            >
-            <!-- Only when it says something the title does not: minutes on
-                 a multi-service visit, another chair's barber, overridden
-                 terms. Empty, it takes no line. -->
-            <span
-              uiText
-              uiFont="footnote"
-              uiForegroundStyle="secondary"
-              class="staff-visit__figures staff-visit__leg-line"
-              [class.staff-visit__leg-line--blank]="!leg.line"
-              [attr.data-testid]="'staff-visit-leg-line-' + leg.seatId"
-              >{{ leg.line }}</span
-            >
-          </span>
-          <span uiTrailing class="staff-visit__leg-chips">
-            <!-- A STORED SEAT reads, as a gone visit's row does: its line says
-                 whose seat and which variant, and no edit command carries
-                 either. An added seat offers both. -->
-            @if (!leg.stored && draft().clients.length > 1) {
-            <ui-choice-menu
-              [uiOptions]="legClientOptions()"
-              [uiSelectedId]="leg.clientId"
-              [uiLabel]="t('staff.visit.forWhom')"
-              [uiPresented]="isLegMenu(leg.seatId, LegMenuFace.Client)"
-              (uiPresentedChange)="setLegMenu(leg.seatId, LegMenuFace.Client, $event)"
-              (uiPicked)="setLegClient(leg.seatId, $event)"
-            >
+           hid that is gone. Swipe removes (≙ `.swipeActions` with a
+           `Button(role: .destructive)`: the red «Премахни» behind the
+           trailing edge, which a full swipe runs); the trailing «−» is the
+           visible way, the alternative HIG asks a swipe to have. -->
+      <li [attr.data-testid]="'staff-visit-leg-' + leg.seatId">
+        <ui-swipe-actions>
+          <!-- CENTRED, not leading-aligned: most rows are one line now, and a
+               top-aligned title beside a centred «−» read as a slip. A two-line
+               body centres as a block, its chips still on its middle. -->
+          <ui-list-row uiSize="large" uiLabelWraps>
+            <span class="staff-visit__leg-body">
+              <span uiText uiFont="callout" uiWeight="medium"
+                >{{ leg.service }}</span
+              >
+              <!-- Only when it says something the title does not: minutes on
+                   a multi-service visit, another chair's barber, overridden
+                   terms. Empty, it takes no line. -->
+              <span
+                uiText
+                uiFont="footnote"
+                uiForegroundStyle="secondary"
+                class="staff-visit__figures staff-visit__leg-line"
+                [class.staff-visit__leg-line--blank]="!leg.line"
+                [attr.data-testid]="'staff-visit-leg-line-' + leg.seatId"
+                >{{ leg.line }}</span
+              >
+            </span>
+            <span uiTrailing class="staff-visit__leg-chips">
+              <!-- A STORED SEAT reads, as a gone visit's row does: its line says
+                   whose seat and which variant, and no edit command carries
+                   either. An added seat offers both. -->
+              @if (!leg.stored && draft().clients.length > 1) {
+              <ui-choice-menu
+                [uiOptions]="legClientOptions()"
+                [uiSelectedId]="leg.clientId"
+                [uiLabel]="t('staff.visit.forWhom')"
+                [uiPresented]="isLegMenu(leg.seatId, LegMenuFace.Client)"
+                (uiPresentedChange)="setLegMenu(leg.seatId, LegMenuFace.Client, $event)"
+                (uiPicked)="setLegClient(leg.seatId, $event)"
+              >
+                <button
+                  type="button"
+                  uiButton
+                  uiMenuTrigger
+                  class="staff-visit__leg-face-chip"
+                  [attr.data-testid]="'staff-visit-leg-person-' + leg.seatId"
+                  (click)="setLegMenu(leg.seatId, LegMenuFace.Client, true)"
+                >
+                  <ui-label uiLabelStyle="iconOnly">
+                    <ui-avatar
+                      uiLabelIcon
+                      aria-hidden="true"
+                      [uiName]="leg.clientLabel"
+                      uiControlSize="small"
+                    />
+                    {{ leg.forWhomName }}
+                  </ui-label>
+                </button>
+              </ui-choice-menu>
+              } @if (!leg.stored && leg.variantChoices.length > 0) {
+              <ui-choice-menu
+                [uiOptions]="leg.variantChoices"
+                [uiSelectedId]="leg.variantKey"
+                [uiLabel]="t('staff.visit.variant')"
+                [uiPresented]="isLegMenu(leg.seatId, LegMenuFace.Variant)"
+                (uiPresentedChange)="setLegMenu(leg.seatId, LegMenuFace.Variant, $event)"
+                (uiPicked)="pickLegVariant(leg.seatId, $event)"
+              >
+                <!-- An ICON (owner, 2026-09-09): the variant's name is in the
+                     title, joined with the dot the picker uses. -->
+                <button
+                  type="button"
+                  uiButton
+                  uiMenuTrigger
+                  class="staff-visit__leg-variant-chip"
+                  [attr.data-testid]="'staff-visit-leg-variant-' + leg.seatId"
+                  (click)="setLegMenu(leg.seatId, LegMenuFace.Variant, true)"
+                >
+                  <ui-label uiIcon="service.variants" uiLabelStyle="iconOnly"
+                    >{{ leg.variantName }}</ui-label
+                  >
+                </button>
+              </ui-choice-menu>
+              }
+              <!-- THE WAY OFF, in sight: the same tinted capsule the variant
+                   chip beside it wears (owner, 2026-09-10: a bare glyph next
+                   to a material chip read as two grammars), red under the
+                   thumb. The swipe is the fast path; this is the honest one. -->
               <button
                 type="button"
                 uiButton
-                uiMenuTrigger
-                class="staff-visit__leg-face-chip"
-                [attr.data-testid]="'staff-visit-leg-person-' + leg.seatId"
-                (click)="setLegMenu(leg.seatId, LegMenuFace.Client, true)"
+                class="staff-visit__leg-remove"
+                [attr.data-testid]="'staff-visit-remove-leg-' + leg.seatId"
+                (click)="removeLeg(leg.seatId)"
               >
-                <ui-label uiLabelStyle="iconOnly">
-                  <ui-avatar
-                    uiLabelIcon
-                    aria-hidden="true"
-                    [uiName]="leg.clientLabel"
-                    uiControlSize="small"
-                  />
-                  {{ leg.forWhomName }}
-                </ui-label>
-              </button>
-            </ui-choice-menu>
-            } @if (!leg.stored && leg.variantChoices.length > 0) {
-            <ui-choice-menu
-              [uiOptions]="leg.variantChoices"
-              [uiSelectedId]="leg.variantKey"
-              [uiLabel]="t('staff.visit.variant')"
-              [uiPresented]="isLegMenu(leg.seatId, LegMenuFace.Variant)"
-              (uiPresentedChange)="setLegMenu(leg.seatId, LegMenuFace.Variant, $event)"
-              (uiPicked)="pickLegVariant(leg.seatId, $event)"
-            >
-              <!-- An ICON (owner, 2026-09-09): the variant's name is in the
-                   title, joined with the dot the picker uses. -->
-              <button
-                type="button"
-                uiButton
-                uiMenuTrigger
-                class="staff-visit__leg-variant-chip"
-                [attr.data-testid]="'staff-visit-leg-variant-' + leg.seatId"
-                (click)="setLegMenu(leg.seatId, LegMenuFace.Variant, true)"
-              >
-                <ui-label uiIcon="service.variants" uiLabelStyle="iconOnly"
-                  >{{ leg.variantName }}</ui-label
+                <ui-label uiIcon="action.remove" uiLabelStyle="iconOnly"
+                  >{{ leg.removeName }}</ui-label
                 >
               </button>
-            </ui-choice-menu>
-            }
-            <!-- THE WAY OFF, in sight: the same tinted capsule the variant
-                 chip beside it wears (owner, 2026-09-10: a bare glyph next
-                 to a material chip read as two grammars), red under the
-                 thumb. The swipe is the fast path; this is the honest one. -->
-            <button
-              type="button"
-              uiButton
-              class="staff-visit__leg-remove"
-              [attr.data-testid]="'staff-visit-remove-leg-' + leg.seatId"
-              (click)="removeLeg(leg.seatId)"
-            >
-              <ui-label uiIcon="action.remove" uiLabelStyle="iconOnly"
-                >{{ leg.removeName }}</ui-label
-              >
-            </button>
-          </span>
-        </ui-list-row>
-        <!-- The act a swipe reveals — a real button, always in the DOM. -->
-        <button
-          type="button"
-          class="staff-visit__swipe-action"
-          [attr.aria-label]="leg.removeName"
-          [attr.data-testid]="'staff-visit-swipe-leg-' + leg.seatId"
-          (click)="removeLeg(leg.seatId)"
-        >
-          <ui-icon uiName="booking.removeLine" />
-        </button>
+            </span>
+          </ui-list-row>
+          <!-- The act a swipe reveals — a real button in the tab order, after
+               the row's «−»: focus arriving on it opens the edge. Named as the
+               «−» is, which starts with the word it shows. -->
+          <button
+            uiSwipeAction
+            uiTrailing
+            uiRole="destructive"
+            [attr.aria-label]="leg.removeName"
+            [attr.data-testid]="'staff-visit-swipe-leg-' + leg.seatId"
+            (click)="removeLeg(leg.seatId)"
+          >
+            <ui-icon uiName="booking.removeLine" />
+            {{ t('staff.visit.remove') }}
+          </button>
+        </ui-swipe-actions>
       </li>
       } }
       <!-- THE ADD ROW (owner, 2026-09-17: "make add service an action sheet
@@ -1664,23 +1630,20 @@
         @if (gone()) {
         <span uiTrailing class="staff-visit__figures">{{ startLabel() }}</span>
         } @else {
-        <span uiTrailing>
-          <!-- The platform's own time control — the wheel on iOS, the dial
-                 on Android — behind the DS face (`ui-time-field`, owner
-                 2026-09-09): `HH:mm` in our figures and our clock glyph on
-                 every engine. `commitStart` refuses anything that does not
-                 parse. -->
-          <span class="staff-sheet__pill staff-visit__figures">
-            <ui-time-field
-              uiId="staff-visit-start"
-              [uiValue]="startValue()"
-              [uiMin]="startMinAttr()"
-              [uiMax]="startMaxAttr()"
-              uiTestId="staff-visit-start"
-              (uiValueChange)="commitStart($event)"
-            />
-          </span>
-        </span>
+        <!-- The platform's own time control — the wheel on iOS, the dial
+             on Android — behind the DS face (`ui-time-field`, owner
+             2026-09-09): `HH:mm` in our figures and our clock glyph on
+             every engine, in the value's own capsule (R18). `commitStart`
+             refuses anything that does not parse. -->
+        <ui-time-field
+          uiTrailing
+          uiId="staff-visit-start"
+          [uiValue]="startValue()"
+          [uiMin]="startMinAttr()"
+          [uiMax]="startMaxAttr()"
+          uiTestId="staff-visit-start"
+          (uiValueChange)="commitStart($event)"
+        />
         }
       </li>
 
@@ -1704,29 +1667,19 @@
              group and the frame "had too much gap and felt odd"). The leg
              rows' own two-line grammar. -->
         <span class="staff-visit__leg-body">
+          <!-- ≙ a menu Picker as the row's label (`.labelsHidden()`): the
+               picker draws its own trigger in the label's place — the
+               label's ink and edge, the ⌃⌄ quiet (`uiRowLabel`). -->
           <ui-choice-menu
+            uiRowLabel
             class="staff-visit__timing-menu"
-            uiAlignment="leading"
+            uiTestId="staff-visit-timing-mode"
             [uiOptions]="timingOptions()"
             [uiSelectedId]="timingMode()"
             [uiLabel]="t('staff.visit.timingMode')"
             [(uiPresented)]="timingMenu"
             (uiPicked)="setTimingMode($event)"
-          >
-            <button
-              type="button"
-              uiInteractive
-              uiRadius="capsule"
-              uiMenuTrigger
-              class="staff-visit__row-title"
-              data-testid="staff-visit-timing-mode"
-              (click)="timingMenu.set(true)"
-            >
-              {{ t(timingMode() === TimingMode.End ? 'staff.visit.end' :
-              'staff.visit.duration') }}
-              <ui-icon uiName="field.popUp" uiForegroundStyle="secondary" />
-            </button>
-          </ui-choice-menu>
+          />
           @if (visitCatalogNote(); as note) {
           <span
             uiText
@@ -1743,45 +1696,39 @@
           >{{ t('staff.visit.minutes', { minutes: durationMinutes() }) }}</span
         >
         } @else if (timingMode() === TimingMode.End) {
-        <span uiTrailing>
-          <span class="staff-sheet__pill staff-visit__figures">
-            <ui-time-field
-              uiId="staff-visit-end"
-              [uiValue]="endValue()"
-              [uiLabel]="t('staff.visit.end')"
-              uiTestId="staff-visit-end"
-              (uiValueChange)="commitEnd($event)"
-            />
-          </span>
-        </span>
+        <ui-time-field
+          uiTrailing
+          uiId="staff-visit-end"
+          [uiValue]="endValue()"
+          [uiLabel]="t('staff.visit.end')"
+          uiTestId="staff-visit-end"
+          (uiValueChange)="commitEnd($event)"
+        />
         } @else {
-        <span uiTrailing>
-          <!-- A TYPED NUMBER, not a menu. (owner ruling 2026-09-04)
-                 Duration is a quantity a barber KNOWS; a picker is for
-                 choosing among options, and the old ladder's rungs were never
-                 options, only shortcuts. `step` is the five-minute grain the
-                 whole surface snaps to; `min` is the floor the frame refuses
-                 to draw below. -->
-          <span class="staff-sheet__pill staff-visit__figures">
-            <!-- THE UNIT FIELD (owner, 2026-09-10): one component for every
-                 typed figure on this sheet — the minutes here, the money
-                 below — the unit a quiet word after the figure. -->
-            <ui-unit-field
-              uiId="staff-visit-duration"
-              uiType="number"
-              uiInputMode="numeric"
-              [uiMin]="snapMinutes"
-              [uiStep]="snapMinutes"
-              [uiValue]="durationFigure()"
-              uiPlaceholder="0"
-              [uiUnit]="t('staff.visit.minutesUnit')"
-              [uiLabel]="t('staff.visit.duration')"
-              uiTestId="staff-visit-duration"
-              (uiInput)="typeDuration($event)"
-              (uiValueChange)="commitDuration($event)"
-            />
-          </span>
-        </span>
+        <!-- A TYPED NUMBER, not a menu. (owner ruling 2026-09-04)
+             Duration is a quantity a barber KNOWS; a picker is for
+             choosing among options, and the old ladder's rungs were never
+             options, only shortcuts. `step` is the five-minute grain the
+             whole surface snaps to; `min` is the floor the frame refuses
+             to draw below. THE UNIT FIELD (owner, 2026-09-10): one
+             component for every typed figure on this sheet — the minutes
+             here, the money below — the unit a word after the figure, in
+             the value's own capsule (R18). -->
+        <ui-unit-field
+          uiTrailing
+          uiId="staff-visit-duration"
+          uiType="number"
+          uiInputMode="numeric"
+          [uiMin]="snapMinutes"
+          [uiStep]="snapMinutes"
+          [uiValue]="durationFigure()"
+          uiPlaceholder="0"
+          [uiUnit]="t('staff.visit.minutesUnit')"
+          [uiLabel]="t('staff.visit.duration')"
+          uiTestId="staff-visit-duration"
+          (uiInput)="typeDuration($event)"
+          (uiValueChange)="commitDuration($event)"
+        />
         }
       </li>
     </ul>
@@ -1800,55 +1747,51 @@
            trailing «−» that is the visible way HIG asks a swipe to have.
            They leave with their services (a seat IS a service for a
            person); the last person is the visit's and offers no «−». -->
-      <li
-        class="staff-visit__swipe"
-        libSwipeToDelete
-        [attr.data-testid]="'staff-visit-client-' + client.id + '-swipe'"
-        (deleted)="removeClient(client.id)"
-      >
-        <ui-list-row
-          uiSize="large"
-          uiLabelWraps
-          class="staff-visit__swipe-content"
-          [uiInteractive]="true"
-        >
-          <span uiLeading>
-            <ui-avatar [uiName]="client.label" />
-          </span>
-          <button
-            type="button"
-            class="staff-visit__row-press"
-            [attr.data-testid]="'staff-visit-client-row-' + client.id"
-            (click)="openClient(client.id)"
-          >
-            <ng-container
-              *ngTemplateOutlet="clientLines; context: { $implicit: client }"
-            />
-          </button>
-          <span uiTrailing>
+      <li [attr.data-testid]="'staff-visit-client-' + client.id + '-swipe'">
+        <ui-swipe-actions>
+          <ui-list-row uiSize="large" uiLabelWraps [uiInteractive]="true">
+            <span uiLeading>
+              <ui-avatar [uiName]="client.label" />
+            </span>
             <button
               type="button"
-              uiButton
-              class="staff-visit__leg-remove"
-              [attr.data-testid]="'staff-visit-remove-client-' + client.id"
-              (click)="removeClient(client.id)"
+              class="staff-visit__row-press"
+              [attr.data-testid]="'staff-visit-client-row-' + client.id"
+              (click)="openClient(client.id)"
             >
-              <ui-label uiIcon="action.remove" uiLabelStyle="iconOnly"
-                >{{ removeClientName(client) }}</ui-label
-              >
+              <ng-container
+                *ngTemplateOutlet="clientLines; context: { $implicit: client }"
+              />
             </button>
-          </span>
-        </ui-list-row>
-        <!-- The act a swipe reveals — a real button, always in the DOM. -->
-        <button
-          type="button"
-          class="staff-visit__swipe-action"
-          [attr.aria-label]="removeClientName(client)"
-          [attr.data-testid]="'staff-visit-swipe-client-' + client.id"
-          (click)="removeClient(client.id)"
-        >
-          <ui-icon uiName="booking.removeLine" />
-        </button>
+            <span uiTrailing>
+              <button
+                type="button"
+                uiButton
+                class="staff-visit__leg-remove"
+                [attr.data-testid]="'staff-visit-remove-client-' + client.id"
+                (click)="removeClient(client.id)"
+              >
+                <ui-label uiIcon="action.remove" uiLabelStyle="iconOnly"
+                  >{{ removeClientName(client) }}</ui-label
+                >
+              </button>
+            </span>
+          </ui-list-row>
+          <!-- The act a swipe reveals — a real button in the tab order. Its
+               name starts with the word it shows («Премахни: Синът»), which the
+               «−»'s «Махни от посещението» does not. -->
+          <button
+            uiSwipeAction
+            uiTrailing
+            uiRole="destructive"
+            [attr.aria-label]="removeActionName(client)"
+            [attr.data-testid]="'staff-visit-swipe-client-' + client.id"
+            (click)="removeClient(client.id)"
+          >
+            <ui-icon uiName="booking.removeLine" />
+            {{ t('staff.visit.remove') }}
+          </button>
+        </ui-swipe-actions>
       </li>
       } @else {
       <!-- THE ONE PERSON: the whole row is the door to their page. -->
@@ -1990,8 +1933,8 @@
          nothing trailing but the disclosure — that UNFOLDS the tip's way
          into the
          DS map (every shop pinned, this one filled, the camera on it at
-         street level) and a tile per shop beneath; a tile or a pin is the
-         answer, the map flies to it, and «Запази» carries it. Only where
+         street level), or the shops as a list in its place; a row or a pin
+         is the answer, the map flies to it, and «Запази» carries it. Only where
          there is a choice: one shop is a fact nobody needs told. -->
     @if (multiShop()) { @if (gone()) {
     <!-- Settled: the place is a fact, not a choice — an `li`, nothing to tap. -->
@@ -2028,58 +1971,31 @@
       data-testid="staff-visit-shop-group"
     >
       <li>
-        <div
-          class="staff-visit__extend"
-          [attr.data-open]="shopOpen() ? '' : null"
+        <!-- ≙ `DisclosureGroup(isExpanded:content:label:)`: the group
+             paints the segment, unfolds the views inside it and turns its
+             ⌄. Its label is two lines, «Салон» over the shop's NAME
+             (owner, 2026-09-18: "the location name doesn't make sense there
+             — make it the description"), so it stacks (`uiAlignment`);
+             nothing trails but the chevron. The address lives on the
+             list's rows and on the map. Opening it mounts the map. -->
+        <ui-disclosure-group
+          uiAlignment="leading"
+          [uiExpanded]="shopOpen()"
+          (uiExpandedChange)="toggleShop()"
+          uiTestId="staff-visit-shop"
         >
-          <button
-            uiListRow
-            class="staff-visit__extend-row"
-            uiSize="large"
-            uiAlignment="leading"
-            uiTrailingWraps
-            type="button"
-            [uiInteractive]="true"
-            [attr.aria-label]="shopRowName()"
-            [attr.aria-expanded]="shopOpen()"
-            aria-controls="staff-visit-shop-section"
-            data-testid="staff-visit-shop"
-            (click)="toggleShop()"
-          >
-            <!-- The shop's NAME is the row's own second line (owner,
-                 2026-09-18: "the location name doesn't make sense there —
-                 make it the description"); nothing trails but the
-                 disclosure. The address lives on the list's rows and on
-                 the map. -->
-            <ui-stack uiSpacing="none">
-              <span>{{ t('staff.visit.shop') }}</span>
-              <span
-                uiText
-                uiFont="footnote"
-                uiForegroundStyle="secondary"
-                class="staff-visit__row-line"
-                data-testid="staff-visit-shop-value"
-                >{{ shopReadout() }}</span
-              >
-            </ui-stack>
-            <span uiTrailing class="staff-visit__row-value">
-              <ui-icon
-                uiName="field.expand"
-                class="staff-visit__disclosure"
-                aria-hidden="true"
-              />
-            </span>
-          </button>
-          <div class="staff-visit__fold">
-            <div
-              class="staff-visit__fold-section"
-              id="staff-visit-shop-section"
-              data-testid="staff-visit-shop-section"
-              [attr.inert]="shopOpen() ? null : ''"
-              [attr.aria-hidden]="shopOpen() ? null : 'true'"
+          <ui-stack uiDisclosureLabel uiSpacing="none">
+            <span>{{ t('staff.visit.shop') }}</span>
+            <span
+              uiText
+              uiFont="footnote"
+              uiForegroundStyle="secondary"
+              class="staff-visit__row-line"
+              data-testid="staff-visit-shop-value"
+              >{{ shopReadout() }}</span
             >
-              <div class="staff-visit__fold-body">
-                <!-- THE VIEWS, one on top of the other, and the VIEW PILL
+          </ui-stack>
+          <!-- THE VIEWS, one on top of the other, and the VIEW PILL
                      OVER them (owner, 2026-09-18: "a segmented control for
                      toggling map or list view — a toolbar pill with two
                      icons … I expected this to overlay over the map"): the
@@ -2088,122 +2004,124 @@
                      reads over tiles (the owner's ruling for chrome over a
                      map). It stays put when the view changes; the list
                      starts beneath it. -->
-                <div class="staff-visit__views" [attr.data-view]="shopView()">
-                  <ui-segmented-control
-                    class="staff-visit__view-pill"
-                    uiMaterial="thick"
-                    [uiSegments]="shopViews()"
-                    [uiSelectedId]="shopView()"
-                    [uiLabel]="t('staff.visit.shopView')"
-                    data-testid="staff-visit-shop-view"
-                    (uiPicked)="setShopView($event)"
-                  />
-                  <!-- THE MAP, by default (owner: "map only", then "a bit
+          <div class="staff-visit__views" [attr.data-view]="shopView()">
+            <ui-segmented-control
+              class="staff-visit__view-pill"
+              uiMaterial="thick"
+              [uiSegments]="shopViews()"
+              [uiSelectedId]="shopView()"
+              [uiLabel]="t('staff.visit.shopView')"
+              data-testid="staff-visit-shop-view"
+              (uiPicked)="setShopView($event)"
+            />
+            <!-- THE MAP, by default (owner: "map only", then "a bit
                      larger / higher") — the booking flow's own `ui-map` in
                      the review card's dress, taller: every shop a pin, the
                      drafted one filled and centred at street level in the
                      part of the map under the pill's band (the camera's
                      top inset is the pill's height — the location step's
-                     own toolbar grammar), the other shop's edge arrow kept
-                     under that band too; a pin or an arrow picks. Kept
-                     mounted behind the list, so a toggle never rebuilds
-                     it. Cooperative gestures stay on: this map lives in a
-                     scrolling sheet, and a swipe must scroll. -->
-                  <div
-                    class="staff-visit__map"
-                    [hidden]="shopView() !== ShopView.Map"
-                    data-testid="staff-visit-shop-map"
-                  >
-                    @if (shopMapMounted()) {
-                    <ui-map
-                      class="staff-visit__map-view"
-                      [uiPins]="shopPins()"
-                      [uiSelectedPinId]="draft().locationId"
-                      [uiColorScheme]="theme.theme()"
-                      [uiSelectedZoom]="14.5"
-                      [uiTopInsetPx]="mapChromeInset"
-                      (uiPinSelect)="pickShop($event)"
-                    />
-                    }
-                  </div>
-                  <!-- THE PLACE LINE under the map (owner, 2026-09-18: "you
+                     own toolbar grammar), the other shop's edge chip kept
+                     under that band too. A pin picks; an edge chip only
+                     brings its shop into view and picks nothing (≙ a
+                     control that moves the `Map`'s `position` and leaves
+                     its `selection`), so it is named for that — «Покажи
+                     Младост на картата» (`shopPinsOf`). The list never
+                     re-opens the chosen shop on the map: it stands in the
+                     map's place, a radio group whose checked row changes
+                     nothing when tapped again, so there is nothing to
+                     `reveal`. Kept mounted behind the list, so a toggle
+                     never rebuilds it. Cooperative gestures stay on: this
+                     map lives in a scrolling sheet, and a swipe must
+                     scroll. -->
+            <div
+              class="staff-visit__map"
+              [hidden]="shopView() !== ShopView.Map"
+              data-testid="staff-visit-shop-map"
+            >
+              @if (shopMapMounted()) {
+              <ui-map
+                class="staff-visit__map-view"
+                [uiPins]="shopPins()"
+                [uiSelectedPinId]="draft().locationId"
+                [uiColorScheme]="theme.theme()"
+                [uiSelectedZoom]="14.5"
+                [uiTopInsetPx]="mapChromeInset"
+                (uiPinSelect)="pickShop($event)"
+              />
+              }
+            </div>
+            <!-- THE PLACE LINE under the map (owner, 2026-09-18: "you
                      could still include the location under the map when
                      expanded"): the chosen shop's street, with the same
                      storefront the list's rows and the pin wear — the
                      review card's place row, minus the name the row above
                      already says. Map view only; the list has its own. -->
-                  @if (shop(); as chosen) {
-                  <p
-                    class="staff-visit__place"
-                    uiText
-                    uiFont="footnote"
-                    uiForegroundStyle="secondary"
-                    [hidden]="shopView() !== ShopView.Map"
-                    data-testid="staff-visit-shop-place"
-                  >
-                    <ui-icon uiName="location.pin" aria-hidden="true" />
-                    <span>{{ chosen.address }}</span>
-                  </p>
-                  }
-                  <!-- THE LIST: the shops as rows, the location step's own
+            @if (shop(); as chosen) {
+            <p
+              class="staff-visit__place"
+              uiText
+              uiFont="footnote"
+              uiForegroundStyle="secondary"
+              [hidden]="shopView() !== ShopView.Map"
+              data-testid="staff-visit-shop-place"
+            >
+              <ui-icon uiName="location.pin" aria-hidden="true" />
+              <span>{{ chosen.address }}</span>
+            </p>
+            }
+            <!-- THE LIST: the shops as rows, the location step's own
                      grammar — the storefront at the name, the address under
                      it, the accent check on the chosen one. A row IS the
                      answer; the list stays up so the check is seen. -->
-                  @if (shopView() === ShopView.List) {
-                  <ul
-                    uiListGroup
-                    class="staff-visit__shop-list"
-                    role="radiogroup"
-                    [attr.aria-label]="t('staff.visit.shop')"
-                    data-testid="staff-visit-shop-list"
-                  >
-                    @for (shop of uiShops(); track shop.id) {
-                    <li>
-                      <button
-                        uiListRow
-                        uiSize="large"
-                        uiAlignment="leading"
-                        type="button"
-                        role="radio"
-                        [uiInteractive]="true"
-                        [uiSelected]="shop.id === draft().locationId"
-                        [attr.aria-checked]="shop.id === draft().locationId"
-                        [attr.data-testid]="'staff-visit-shop-' + shop.id"
-                        (click)="pickShop(shop.id)"
-                      >
-                        <ui-icon
-                          uiLeading
-                          uiName="location.pin"
-                          [uiForegroundStyle]="
+            @if (shopView() === ShopView.List) {
+            <ul
+              uiListGroup
+              class="staff-visit__shop-list"
+              role="radiogroup"
+              [attr.aria-label]="t('staff.visit.shop')"
+              data-testid="staff-visit-shop-list"
+            >
+              @for (shop of uiShops(); track shop.id) {
+              <li>
+                <button
+                  uiListRow
+                  uiSize="large"
+                  uiAlignment="leading"
+                  type="button"
+                  role="radio"
+                  [uiInteractive]="true"
+                  [uiSelected]="shop.id === draft().locationId"
+                  [attr.aria-checked]="shop.id === draft().locationId"
+                  [attr.data-testid]="'staff-visit-shop-' + shop.id"
+                  (click)="pickShop(shop.id)"
+                >
+                  <ui-icon
+                    uiLeading
+                    uiName="location.pin"
+                    [uiForegroundStyle]="
                           shop.id === draft().locationId ? 'accent' : 'secondary'
                         "
-                        />
-                        <ui-stack uiSpacing="none">
-                          <span uiText uiFont="body">{{ shop.label }}</span>
-                          <span
-                            uiText
-                            uiFont="footnote"
-                            uiForegroundStyle="secondary"
-                            >{{ shop.address }}</span
-                          >
-                        </ui-stack>
-                        @if (shop.id === draft().locationId) {
-                        <ui-icon
-                          uiTrailing
-                          uiName="list.checkmark"
-                          uiForegroundStyle="accent"
-                        />
-                        }
-                      </button>
-                    </li>
-                    }
-                  </ul>
+                  />
+                  <ui-stack uiSpacing="none">
+                    <span uiText uiFont="body">{{ shop.label }}</span>
+                    <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+                      >{{ shop.address }}</span
+                    >
+                  </ui-stack>
+                  @if (shop.id === draft().locationId) {
+                  <ui-icon
+                    uiTrailing
+                    uiName="list.checkmark"
+                    uiForegroundStyle="accent"
+                  />
                   }
-                </div>
-              </div>
-            </div>
+                </button>
+              </li>
+              }
+            </ul>
+            }
           </div>
-        </div>
+        </ui-disclosure-group>
       </li>
     </ul>
     } }
@@ -2303,16 +2221,21 @@
         </ul>
       </li>
       } @if (!gone()) {
-      <!-- THE DOORS — the DS choice menu, the chair's and «Вид»'s own
-           (owner, 2026-09-17): «Снимай», the DS viewfinder as a page;
-           «От устройството», the phone's picker, as many as it likes;
-           «От галерията», the shop's own pictures as a page. -->
+      <!-- THE DOORS, a menu of COMMANDS (R13): a popover anchored to its
+           row is a menu, ≙ SwiftUI's `Menu { Button("Снимай", systemImage:
+           …) {…} … }`, each a Label (its glyph, its word). Not the choice
+           menu: its items are a value's options (`menuitemradio`), and
+           nothing here is chosen — each door opens. «Снимай», the DS
+           viewfinder as a page; «От устройството», the phone's picker, as
+           many as it likes; «От галерията», the shop's own pictures as a
+           page. The glyphs are small, as the profile's photo menu and the
+           booking seat menu draw their commands': the menu gives a glyph no
+           step of its own. -->
       <li>
-        <ui-choice-menu
-          [uiOptions]="photoDoors()"
+        <ui-menu
+          [uiPresented]="photoMenuOpen()"
           [uiLabel]="t('staff.visit.photoMenu')"
-          [(uiPresented)]="photoMenuOpen"
-          (uiPicked)="openPhotoDoor($event)"
+          (uiDismissed)="photoMenuOpen.set(false)"
         >
           <button
             uiListRow
@@ -2334,7 +2257,18 @@
             </span>
             }
           </button>
-        </ui-choice-menu>
+          @for (door of photoDoors(); track door.id) {
+          <button
+            uiMenuItem
+            type="button"
+            [attr.data-testid]="door.testId"
+            (click)="openPhotoDoor(door.id)"
+          >
+            <ui-icon [uiName]="door.icon" uiImageScale="small" />
+            {{ door.label }}
+          </button>
+          }
+        </ui-menu>
       </li>
       }
     </ul>
@@ -2415,79 +2349,55 @@
       <!-- THE ROW THAT EXTENDS (owner, 2026-09-17: "the tip body should be
            in a wrapper of the tip row being extended — on click it should
            extend, animate beautifully, the tip body inside the row's own
-           body"): ONE segment holds the row and, beneath it, the section
-           it unfolds — the one line of explanation, the bento of tiles,
-           the sum written large under «Друга сума» — growing out of the
-           row on the tap and folding back into it. The section stays in
-           the tree, inert while folded, so the fold animates too. A tile
-           writes the draft on the tap; Return in the entry folds. -->
+           body"): ≙ `DisclosureGroup(isExpanded:content:label:)` — ONE
+           segment, the group's, holds the row and, beneath it, what it
+           unfolds — the bento of tiles, the sum written large under «Друга
+           сума» — growing out of the row on the tap and folding back into
+           it. The content stays in the tree, inert while folded, so the
+           fold animates too. A tile writes the draft on the tap; Return in
+           the entry folds. -->
       <li>
-        <div
-          class="staff-visit__extend"
-          [attr.data-open]="tipOpen() ? '' : null"
+        <ui-disclosure-group
+          uiAlignment="leading"
+          [uiExpanded]="tipOpen()"
+          (uiExpandedChange)="toggleTip()"
+          uiTestId="staff-visit-tip"
         >
-          <button
-            uiListRow
-            class="staff-visit__extend-row"
-            uiSize="large"
-            uiAlignment="leading"
-            uiTrailingWraps
-            type="button"
-            [uiInteractive]="true"
-            [attr.aria-label]="tipRowName()"
-            [attr.aria-expanded]="tipOpen()"
-            aria-controls="staff-visit-tip-section"
-            data-testid="staff-visit-tip"
-            (click)="toggleTip()"
-          >
-            <!-- The one line of explanation is the ROW'S, under its name
-                 (owner, 2026-09-17: "part of the label itself, under it, in
-                 the whole row") — the discount row's own two-line grammar. -->
-            <ui-stack uiSpacing="none">
-              <span>{{ t('staff.visit.tip') }}</span>
-              <span
-                uiText
-                uiFont="footnote"
-                uiForegroundStyle="secondary"
-                data-testid="staff-visit-tip-description"
-                >{{ t('staff.visit.tipPageDescription') }}</span
-              >
-            </ui-stack>
-            <span uiTrailing class="staff-visit__row-value">
-              <span
-                class="staff-visit__figures"
-                [uiForegroundStyle]="tipCents() === null ? 'secondary' : 'success'"
-                data-testid="staff-visit-tip-value"
-                >{{ tipReadout() }}</span
-              >
-              <ui-icon
-                uiName="field.expand"
-                class="staff-visit__disclosure"
-                aria-hidden="true"
-              />
-            </span>
-          </button>
-          <!-- The fold: one grid track that goes from nothing to as tall as
-               the section needs, the row above it never in the sum. -->
-          <div class="staff-visit__fold">
-            <div
-              class="staff-visit__fold-section"
-              id="staff-visit-tip-section"
-              data-testid="staff-visit-tip-section"
-              [attr.inert]="tipOpen() ? null : ''"
-              [attr.aria-hidden]="tipOpen() ? null : 'true'"
+          <!-- The one line of explanation is the ROW'S, under its name
+               (owner, 2026-09-17: "part of the label itself, under it, in
+               the whole row") — the discount row's own two-line grammar. -->
+          <ui-stack uiDisclosureLabel uiSpacing="none">
+            <span>{{ t('staff.visit.tip') }}</span>
+            <span
+              uiText
+              uiFont="footnote"
+              uiForegroundStyle="secondary"
+              data-testid="staff-visit-tip-description"
+              >{{ t('staff.visit.tipPageDescription') }}</span
             >
-              <div class="staff-visit__fold-body">
-                <ui-choice-tiles
-                  [uiTiles]="tipTiles()"
-                  [uiSelectedId]="tipTileId()"
-                  [uiColumns]="tipTileColumns"
-                  [uiLabel]="t('staff.visit.tip')"
-                  data-testid="staff-visit-tip-tiles"
-                  (uiPicked)="pickTip($event)"
-                />
-                @if (tipCustomShown()) {
-                <!-- THE SUM, WRITTEN LARGE (owner, 2026-09-16: "in the center a muted
+          </ui-stack>
+          <!-- THE VALUE, ONCE: while open the tiles ARE the value, so the
+               row's own reading steps aside, faded by this sheet's own
+               class (R24), and comes back as it folds. -->
+          <span
+            uiTrailing
+            class="staff-visit__figures staff-visit__fold-value"
+            [class.staff-visit__fold-value--gone]="tipOpen()"
+            [uiForegroundStyle]="tipCents() === null ? 'secondary' : 'success'"
+            data-testid="staff-visit-tip-value"
+            >{{ tipReadout() }}</span
+          >
+          <ui-stack uiSpacing="regular">
+            <ui-choice-tiles
+              [uiTiles]="tipTiles()"
+              [uiSelectedId]="tipTileId()"
+              [uiColumns]="tipTileColumns"
+              [uiLabel]="t('staff.visit.tip')"
+              data-testid="staff-visit-tip-tiles"
+              (uiPicked)="pickTip($event)"
+            />
+            @if (tipCustomShown()) {
+            <!-- THE SUM, WRITTEN LARGE (owner, 2026-09-16: "in the center a muted
                    placeholder 0,00 in a big font, and a stepper for quick add and
                    remove"): the DS amount field — the figure at the large-title tier,
                    its unit beside it, a −/+ pair stepping by a 0,50 € coin, the
@@ -2496,26 +2406,24 @@
                    Its answer is money in minor units; zero and empty both read
                    «Без». The tile keeps its name: the sum is read here, on the dock
                    and on the row. -->
-                <ui-amount-field
-                  uiId="staff-visit-tip"
-                  [uiValue]="tipCustomCents()"
-                  [uiUnit]="currencyUnit()"
-                  uiReserve="00,00"
-                  [uiStep]="50"
-                  [uiLabel]="t('staff.visit.tipPageAmount')"
-                  [uiDecreaseLabel]="t('staff.visit.tipStepDown')"
-                  [uiIncreaseLabel]="t('staff.visit.tipStepUp')"
-                  uiTestId="staff-visit-tip-field"
-                  class="staff-visit__entry"
-                  data-testid="staff-visit-tip-entry"
-                  (uiValueChange)="setTipFromEntry($event)"
-                  (uiSubmit)="foldTip()"
-                />
-                }
-              </div>
-            </div>
-          </div>
-        </div>
+            <ui-amount-field
+              uiId="staff-visit-tip"
+              [uiValue]="tipCustomCents()"
+              [uiUnit]="currencyUnit()"
+              uiReserve="00,00"
+              [uiStep]="50"
+              [uiLabel]="t('staff.visit.tipPageAmount')"
+              [uiDecreaseLabel]="t('staff.visit.tipStepDown')"
+              [uiIncreaseLabel]="t('staff.visit.tipStepUp')"
+              uiTestId="staff-visit-tip-field"
+              class="staff-visit__entry"
+              data-testid="staff-visit-tip-entry"
+              (uiValueChange)="setTipFromEntry($event)"
+              (uiSubmit)="foldTip()"
+            />
+            }
+          </ui-stack>
+        </ui-disclosure-group>
       </li>
       }
     </ul>
@@ -2582,6 +2490,28 @@
     uiAnchor="scroll"
     class="staff-visit__dock"
   >
+    <!-- THE ✓ on a page — the draft already holds the edits; back to the
+         ladder. One template, every page that has nothing else to say.
+         DECLARED IN THE BAR (R14): a template's buttons stand where it is
+         declared, so it takes the bar's size and look as every button here
+         does. It is the page's Done (≙ `.confirmationAction`), the bar's
+         one prominent ✓ — the block sheet's own — and so the bar's primary,
+         docked on the thumb rail on every page that shows it. A disc with
+         no words to cut never gives way beside a long verb: the bar holds
+         an icon-only primary at its square (A.11). -->
+    <ng-template #pageDone>
+      <button
+        type="button"
+        uiButton
+        uiRole="confirm"
+        data-testid="staff-visit-page-done"
+        (click)="confirmPage()"
+      >
+        <ui-label uiLabelStyle="iconOnly"
+          >{{ t('staff.visit.confirm') }}</ui-label
+        >
+      </button>
+    </ng-template>
     @let dockPage = currentPage()?.editorPage ?? null;
     <!-- THE BILL READS AT THE ROOT, AND ON THE DISCOUNT PAGE where the
          price moves (owner, 2026-09-17: "the bottom toolbar for applying
@@ -2653,11 +2583,13 @@
     } @else if (serviceWanted()) {
     <!-- The withheld save says why and takes you there: a party client
          with no service (2026-09-18). Enabled — a control that answers a
-         tap never wears the disabled dress. -->
+         tap never wears the disabled dress. Not the save, so not its
+         prominence: it stands on the bar's glass, as every control of a
+         bar floating over content but its one key action (≙ iOS 26
+         `.buttonStyle(.glass)`; owner ruling R13). -->
     <button
       type="button"
       uiButton
-      uiButtonStyle="bordered"
       data-testid="staff-visit-choose-service"
       (click)="goToServices()"
     >
@@ -2791,11 +2723,12 @@
     <ng-container *ngTemplateOutlet="pageDone" />
     } @else {
     <!-- THE ONE THING A PHOTO'S PAGE CAN DO — take the picture down. Red,
-         where «Запази» stands; the shell's ‹ is the way back without. -->
+         where «Запази» stands; the shell's ‹ is the way back without. The
+         bar's glass with the role's red ink (≙ iOS 26 `.buttonStyle(.glass)`
+         on a `Button(role: .destructive)`; owner ruling R13). -->
     <button
       type="button"
       uiButton
-      uiButtonStyle="bordered"
       uiRole="destructive"
       [uiLoading]="vm().photoBusy === true"
       data-testid="staff-visit-photo-remove"
@@ -2923,11 +2856,16 @@
     @if (detailAction(); as action) {
     <!-- Hugged beside the ✓ and never past the column: a long service name
          («Добави оформяне на брада» on a 330 phone) wraps inside the
-         button (`uiMultiline`) rather than pushing the ✓ off the edge. -->
+         button (`uiMultiline`) rather than pushing the ✓ off the edge.
+         The ✓ is the bar's primary and docks on the thumb rail, so the verb
+         travels with it there: the room before them is the bar's Spacer
+         (≙ `HStack { Spacer(); add; done }`), as the call hugs «Запази».
+         Beside the bar's key action it stands on the bar's glass (≙ iOS 26
+         `.buttonStyle(.glass)`; owner ruling R13). -->
+    <ui-spacer />
     <button
       type="button"
       uiButton
-      uiButtonStyle="bordered"
       [uiMultiline]="true"
       class="staff-visit__detail-add"
       [attr.aria-label]="action.accessibleName"
@@ -2964,22 +2902,6 @@
         }
       </span>
     </ui-stack>
-  </ng-template>
-
-  <!-- THE ✓ on a page — the draft already holds the edits; back to the
-       ladder. One template, every page that has nothing else to say. -->
-  <ng-template #pageDone>
-    <button
-      type="button"
-      uiButton
-      uiControlSize="large"
-      data-testid="staff-visit-page-done"
-      (click)="confirmPage()"
-    >
-      <ui-label uiIcon="checklist.done" uiLabelStyle="iconOnly"
-        >{{ t('staff.visit.confirm') }}</ui-label
-      >
-    </button>
   </ng-template>
 
   <!-- ── THE BILL, ONCE — read by the dock at the root and on the discount page ──

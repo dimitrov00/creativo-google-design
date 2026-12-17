@@ -22,6 +22,7 @@ import {
   UiSkeleton,
 } from '@creativo/ui/controls';
 import { UiIcon, UiLabel } from '@creativo/ui/icons';
+import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
@@ -40,6 +41,7 @@ import {
   type UiAlertAction,
   UiAlert,
   UiNotice,
+  UiSectionHeader,
 } from '@creativo/ui/patterns';
 import { analyticsExportFile } from '../analytics-export.presenter';
 import { analyticsHomeVm } from '../analytics-home.presenter';
@@ -84,6 +86,7 @@ const INFO_CLOSE = 'close';
     UiForegroundStyleDirective,
     UiFrameDirective,
     UiGauge,
+    UiHeaderProminenceDirective,
     UiIcon,
     UiLabel,
     UiInteractiveDirective,
@@ -92,6 +95,7 @@ const INFO_CLOSE = 'close';
     UiMenuTrigger,
     UiNotice,
     UiPaddingDirective,
+    UiSectionHeader,
     UiSkeleton,
     UiSparkBars,
     UiStack,

@@ -2,19 +2,26 @@
   <ng-container scLede>
     <code>ui-choice-menu</code> matches SwiftUI's <code>Picker</code> with
     <code>.pickerStyle(.menu)</code>. It is a <code>ui-menu</code> that holds
-    one row per option and marks the chosen one with an accent check, and the
-    control that opens it is the consumer's own. Two to five short answers all
-    worth seeing are <code>ui-segmented-control</code>, a few figures as a grid
-    are <code>ui-choice-tiles</code>, and a menu of actions is
-    <code>ui-menu</code>.
+    one row per option and marks the chosen one with an accent check. In a row
+    it draws the control that opens it: the chosen label and the ⌃⌄, as the
+    row's value or, with <code>uiRowLabel</code>, as its label. Anywhere else
+    that control is the consumer's own. Two to five short answers all worth
+    seeing are <code>ui-segmented-control</code>, a few figures as a grid are
+    <code>ui-choice-tiles</code>, and a menu of actions is <code>ui-menu</code>.
   </ng-container>
 
   <sc-section scTitle="Best practices">
     <ui-stack uiSpacing="regular">
-      <sc-practice scLead="Bring your own trigger.">
-        The trigger is the consumer's (a pill, a chip, an avatar button),
-        projected with <code>uiMenuTrigger</code>. Open the menu from the
-        trigger's click through <code>uiPresented</code>. A pick closes it.
+      <sc-practice scLead="In a row, let it draw its trigger.">
+        Standing in a row's trailing slot, the picker draws the chosen label and
+        the ⌃⌄ itself, as a menu <code>Picker</code> does in a
+        <code>Form</code> row. A row whose value may run long says
+        <code>uiTrailingDrops</code>.
+      </sc-practice>
+      <sc-practice scLead="Bring your own trigger anywhere else.">
+        Outside a row the trigger is the consumer's (a pill, a chip, an avatar
+        button), projected with <code>uiMenuTrigger</code>. Open the menu from
+        the trigger's click through <code>uiPresented</code>. A pick closes it.
       </sc-practice>
       <sc-practice scLead="Name what the choice is of.">
         <code>uiLabel</code> is the menu's accessible name: the thing being
@@ -46,12 +53,143 @@
 
   <sc-demo scTitle="Usage">
     <ng-container scAbout>
-      A row prints the label and its trailing button is the trigger, showing the
-      chosen value. The consumer owns the selection: the menu reports a pick
-      through <code>uiPicked</code> and the page answers with a new
-      <code>uiSelectedId</code>. <code>uiPresented</code> is a two-way model,
-      and <code>uiAlignment="trailing"</code> pins the surface's trailing edge
-      to the trigger, which suits a control at the end of a row.
+      Matches a <code>Picker</code> with <code>.pickerStyle(.menu)</code> in a
+      <code>Form</code> or <code>List</code> row. The row prints what the choice
+      is of; standing in its trailing slot with no trigger of its own, the
+      picker draws one: the chosen label and the ⌃⌄ in the row's quiet ink, its
+      press capsule the small rung (36) and a 44 target past it that paints
+      nothing. The row keeps its floor whether the value stands on the label's
+      line or drops under it (<code>uiTrailingDrops</code>, which a value that
+      may run long wants: a plain row never shrinks its value, so a long one
+      would push the label out). The consumer owns the selection: the menu
+      reports a pick through <code>uiPicked</code> and the page answers with a
+      new <code>uiSelectedId</code>. Its name is <code>uiLabel</code>, then the
+      value; <code>uiTestId</code> hooks the trigger and its value.
+    </ng-container>
+    <ui-stack
+      uiSpacing="comfortable"
+      uiAlignment="stretch"
+      class="choice-menu__column"
+    >
+      <ul uiListGroup aria-label="What counts">
+        <li uiListRow uiSize="regular" uiTrailingDrops>
+          Counts
+          <ui-choice-menu
+            uiTrailing
+            uiLabel="Counts"
+            [uiOptions]="counts"
+            [uiSelectedId]="count()"
+            [(uiPresented)]="countOpen"
+            (uiPicked)="count.set($event)"
+          />
+        </li>
+        <li uiListRow uiSize="regular">
+          Repeats
+          <ui-choice-menu
+            uiTrailing
+            uiLabel="Repeats"
+            [uiOptions]="repeats"
+            [uiSelectedId]="rowRepeat()"
+            [(uiPresented)]="rowRepeatOpen"
+            (uiPicked)="rowRepeat.set($event)"
+          />
+        </li>
+      </ul>
+      <p scCaption scLive>
+        uiSelectedId="{{ count() }}" · uiSelectedId="{{ rowRepeat() }}"
+      </p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="Disabled">
+    <ng-container scAbout>
+      Matches <code>.disabled(_:)</code> on the <code>Picker</code>.
+      <code>uiDisabled</code> disables the trigger the picker draws: it still
+      prints its value, in the tertiary ink a disabled row's value takes (its ⌃⌄
+      with it, never by opacity), keeps the arrow cursor, and the menu never
+      opens. A menu open when the picker turns disabled closes, so it does not
+      spring open again when the picker is enabled. Here the copy waits while
+      the sheet saves; flip «Saving» to see it.
+    </ng-container>
+    <ui-stack
+      uiSpacing="comfortable"
+      uiAlignment="stretch"
+      class="choice-menu__column"
+    >
+      <ul uiListGroup aria-label="Copy prices from">
+        <li uiListRow uiSize="regular" uiTrailingDrops>
+          Copy prices from
+          <ui-choice-menu
+            uiTrailing
+            uiLabel="Copy prices from"
+            [uiDisabled]="saving()"
+            [uiOptions]="copyFrom"
+            [uiSelectedId]="copy()"
+            [(uiPresented)]="copyOpen"
+            (uiPicked)="copy.set($event)"
+          />
+        </li>
+        <li uiListRow uiSize="regular">
+          Saving
+          <button
+            uiSwitch
+            uiTrailing
+            aria-label="Saving"
+            [uiOn]="saving()"
+            (uiOnChange)="saving.set($event)"
+          ></button>
+        </li>
+      </ul>
+      <p scCaption scLive>
+        uiDisabled="{{ saving() }}" · uiSelectedId="{{ copy() }}"
+      </p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="As a row's label">
+    <ng-container scAbout>
+      Matches a menu <code>Picker</code> with
+      <code>.labelsHidden()</code> written as a row's label (<code
+        >LabeledContent &#123; field &#125; label: &#123; Picker &#125;</code
+      >): the choice says how the row's value is entered. The row cannot tell
+      its label from its value, so the caller says it with
+      <code>uiRowLabel</code>. The picker draws its trigger in the label's
+      place: the chosen words in the label's own ink, the ⌃⌄ quiet, its press
+      capsule hung into the row's leading inset so the words stand on the
+      label's edge. Its menu hangs from its leading edge (<code
+        >uiAlignment</code
+      >
+      still wins). The value is the row's trailing content and follows the
+      choice.
+    </ng-container>
+    <ui-stack
+      uiSpacing="comfortable"
+      uiAlignment="stretch"
+      class="choice-menu__column"
+    >
+      <ul uiListGroup aria-label="Duration or end time">
+        <li uiListRow uiSize="regular">
+          <ui-choice-menu
+            uiRowLabel
+            uiLabel="Duration or end time"
+            [uiOptions]="timings"
+            [uiSelectedId]="timing()"
+            [(uiPresented)]="timingOpen"
+            (uiPicked)="timing.set($event)"
+          />
+          <span uiTrailing>{{ timing() === 'end' ? '10:45' : '45m' }}</span>
+        </li>
+      </ul>
+      <p scCaption scLive>uiSelectedId="{{ timing() }}"</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="Your own trigger">
+    <ng-container scAbout>
+      A trigger the consumer projects with <code>uiMenuTrigger</code> is kept,
+      in a row as anywhere: here a bordered button that prints the chosen value.
+      <code>uiPresented</code> is a two-way model, and the surface's trailing
+      edge lines up with the trigger, as a row's value does.
     </ng-container>
     <ui-stack
       uiSpacing="comfortable"
@@ -63,7 +201,6 @@
           Repeats
           <span uiTrailing>
             <ui-choice-menu
-              uiAlignment="trailing"
               uiLabel="Repeats"
               [uiOptions]="repeats"
               [uiSelectedId]="repeat()"
@@ -105,32 +242,16 @@
       class="choice-menu__column"
     >
       <ui-list-group>
-        <ui-list-row uiSize="regular">
+        <ui-list-row uiSize="regular" uiTrailingDrops>
           Barber
-          <span uiTrailing>
-            <ui-choice-menu
-              uiAlignment="trailing"
-              uiLabel="Barber"
-              [uiOptions]="barbers"
-              [uiSelectedId]="barber()"
-              [(uiPresented)]="barberOpen"
-              (uiPicked)="barber.set($event)"
-            >
-              <button
-                uiMenuTrigger
-                type="button"
-                uiButton
-                uiButtonStyle="bordered"
-                uiTint="neutral"
-                uiControlSize="small"
-                [attr.aria-label]="'Barber: ' + barberLabel()"
-                (click)="barberOpen.set(true)"
-              >
-                <span>{{ barberLabel() }}</span>
-                <ui-icon uiName="field.popUp" />
-              </button>
-            </ui-choice-menu>
-          </span>
+          <ui-choice-menu
+            uiTrailing
+            uiLabel="Barber"
+            [uiOptions]="barbers"
+            [uiSelectedId]="barber()"
+            [(uiPresented)]="barberOpen"
+            (uiPicked)="barber.set($event)"
+          />
         </ui-list-row>
       </ui-list-group>
       <p scCaption scLive>uiSelectedId="{{ barber() }}"</p>
@@ -199,32 +320,16 @@
       class="choice-menu__column"
     >
       <ui-list-group>
-        <ui-list-row uiSize="regular">
+        <ui-list-row uiSize="regular" uiTrailingDrops>
           Kind
-          <span uiTrailing>
-            <ui-choice-menu
-              uiAlignment="trailing"
-              uiLabel="Kind"
-              [uiOptions]="kinds"
-              [uiSelectedId]="kind()"
-              [(uiPresented)]="kindOpen"
-              (uiPicked)="kind.set($event)"
-            >
-              <button
-                uiMenuTrigger
-                type="button"
-                uiButton
-                uiButtonStyle="bordered"
-                uiTint="neutral"
-                uiControlSize="small"
-                [attr.aria-label]="'Kind: ' + kindLabel()"
-                (click)="kindOpen.set(true)"
-              >
-                <span>{{ kindLabel() }}</span>
-                <ui-icon uiName="field.popUp" />
-              </button>
-            </ui-choice-menu>
-          </span>
+          <ui-choice-menu
+            uiTrailing
+            uiLabel="Kind"
+            [uiOptions]="kinds"
+            [uiSelectedId]="kind()"
+            [(uiPresented)]="kindOpen"
+            (uiPicked)="kind.set($event)"
+          />
         </ui-list-row>
       </ui-list-group>
       <p scCaption scLive>uiSelectedId="{{ kind() }}"</p>
@@ -246,30 +351,14 @@
       <ui-list-group>
         <ui-list-row uiSize="regular">
           Discount
-          <span uiTrailing>
-            <ui-choice-menu
-              uiAlignment="trailing"
-              uiLabel="Discount"
-              [uiOptions]="shares"
-              [uiSelectedId]="share()"
-              [(uiPresented)]="shareOpen"
-              (uiPicked)="share.set($event)"
-            >
-              <button
-                uiMenuTrigger
-                type="button"
-                uiButton
-                uiButtonStyle="bordered"
-                uiTint="neutral"
-                uiControlSize="small"
-                [attr.aria-label]="'Discount: ' + shareLabel()"
-                (click)="shareOpen.set(true)"
-              >
-                <span>{{ shareLabel() }}</span>
-                <ui-icon uiName="field.popUp" />
-              </button>
-            </ui-choice-menu>
-          </span>
+          <ui-choice-menu
+            uiTrailing
+            uiLabel="Discount"
+            [uiOptions]="shares"
+            [uiSelectedId]="share()"
+            [(uiPresented)]="shareOpen"
+            (uiPicked)="share.set($event)"
+          />
         </ui-list-row>
       </ui-list-group>
       <p scCaption scLive>uiSelectedId="{{ share() }}"</p>
@@ -387,9 +476,11 @@
   <sc-section scTitle="Keyboard">
     <ng-container scAbout>
       The keys are those of the <code>ui-menu</code> it composes, the
-      menu-button model. Focus moves to the first option when the menu opens.
-      Opening a submenu moves focus to its first row, and the back row returns
-      it to the row the submenu opened from.
+      menu-button model. Return, Space or ↓ on the trigger opens the menu on the
+      chosen option, as a menu <code>Picker</code> opens on its selection like
+      <code>NSPopUpButton</code>; ↑ opens it on the last. Opening a submenu
+      moves focus to its first row, and the back row returns it to the row the
+      submenu opened from.
     </ng-container>
     <sc-keys [scKeys]="keys" scLabel="Choice menu keys" />
   </sc-section>

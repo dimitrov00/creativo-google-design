@@ -126,52 +126,44 @@
                   }}</ui-label
                 >
               </button>
-              <ui-list-group>
-                <button
-                  type="button"
-                  uiMenuItem
-                  uiListRow
-                  [uiInteractive]="true"
-                  [disabled]="index === 0"
-                  data-testid="admin-order-top"
-                  (click)="placeRow(index, ProgramPlace.Top, count)"
-                >
-                  {{ t('admin.programs.order.top') }}
-                </button>
-                <button
-                  type="button"
-                  uiMenuItem
-                  uiListRow
-                  [uiInteractive]="true"
-                  [disabled]="index === 0"
-                  data-testid="admin-order-up"
-                  (click)="placeRow(index, ProgramPlace.Up, count)"
-                >
-                  {{ t('admin.programs.order.up') }}
-                </button>
-                <button
-                  type="button"
-                  uiMenuItem
-                  uiListRow
-                  [uiInteractive]="true"
-                  [disabled]="index === count - 1"
-                  data-testid="admin-order-down"
-                  (click)="placeRow(index, ProgramPlace.Down, count)"
-                >
-                  {{ t('admin.programs.order.down') }}
-                </button>
-                <button
-                  type="button"
-                  uiMenuItem
-                  uiListRow
-                  [uiInteractive]="true"
-                  [disabled]="index === count - 1"
-                  data-testid="admin-order-bottom"
-                  (click)="placeRow(index, ProgramPlace.Bottom, count)"
-                >
-                  {{ t('admin.programs.order.bottom') }}
-                </button>
-              </ui-list-group>
+              <!-- Where the row goes: COMMANDS, drawn by the menu (≙ the
+                   Buttons of a `Menu`, a popover's plain rows). -->
+              <button
+                type="button"
+                uiMenuItem
+                [disabled]="index === 0"
+                data-testid="admin-order-top"
+                (click)="placeRow(index, ProgramPlace.Top, count)"
+              >
+                {{ t('admin.programs.order.top') }}
+              </button>
+              <button
+                type="button"
+                uiMenuItem
+                [disabled]="index === 0"
+                data-testid="admin-order-up"
+                (click)="placeRow(index, ProgramPlace.Up, count)"
+              >
+                {{ t('admin.programs.order.up') }}
+              </button>
+              <button
+                type="button"
+                uiMenuItem
+                [disabled]="index === count - 1"
+                data-testid="admin-order-down"
+                (click)="placeRow(index, ProgramPlace.Down, count)"
+              >
+                {{ t('admin.programs.order.down') }}
+              </button>
+              <button
+                type="button"
+                uiMenuItem
+                [disabled]="index === count - 1"
+                data-testid="admin-order-bottom"
+                (click)="placeRow(index, ProgramPlace.Bottom, count)"
+              >
+                {{ t('admin.programs.order.bottom') }}
+              </button>
             </ui-menu>
             <span>{{ row.title }}</span>
             <button
@@ -329,23 +321,19 @@
               <ui-icon uiLeading uiName="action.add" />
               <span>{{ t('admin.programs.contact.add') }}</span>
             </button>
-            <ui-list-group>
-              @for (method of contactsLeft(); track method) {
-              <button
-                type="button"
-                uiMenuItem
-                uiListRow
-                [uiInteractive]="true"
-                [attr.data-testid]="'admin-contact-add-' + method"
-                (click)="addContact(method)"
-              >
-                <span uiLeading>
-                  <ui-icon [uiName]="contactIcon[method]" aria-hidden="true" />
-                </span>
-                {{ t('programs.contact.name.' + method) }}
-              </button>
-              }
-            </ui-list-group>
+            <!-- The ways left to add: COMMANDS, drawn by the menu (≙ the
+                 Buttons of a `Menu`, each a Label: its glyph, its word). -->
+            @for (method of contactsLeft(); track method) {
+            <button
+              type="button"
+              uiMenuItem
+              [attr.data-testid]="'admin-contact-add-' + method"
+              (click)="addContact(method)"
+            >
+              <ui-icon [uiName]="contactIcon[method]" aria-hidden="true" />
+              {{ t('programs.contact.name.' + method) }}
+            </button>
+            }
           </ui-menu>
           @if (contacts().length === 0) {
           <span uiText uiFont="footnote" uiForegroundStyle="secondary"
@@ -666,7 +654,10 @@
                   uiTint="neutral"
                   uiMenuTrigger
                   [attr.aria-label]="
-                    t('admin.programs.event.shop') + ': ' + eventShopLabel()
+                    t('admin.programs.event.shopName', {
+                      label: t('admin.programs.event.shop'),
+                      value: eventShopLabel()
+                    })
                   "
                   data-testid="admin-event-shop-trigger"
                   (click)="eventShopMenu.set(true)"
@@ -729,7 +720,7 @@
         (click)="startArranging()"
       >
         <ui-label uiLabelStyle="iconOnly"
-          ><ui-icon uiLabelIcon uiName="list.arrange" uiImageScale="medium" />{{
+          ><ui-icon uiLabelIcon uiName="list.arrange" />{{
           t('admin.programs.order.start') }}</ui-label
         >
       </button>
@@ -742,8 +733,8 @@
         (click)="startCreate()"
       >
         <ui-label uiLabelStyle="iconOnly"
-          ><ui-icon uiLabelIcon uiName="action.add" uiImageScale="medium" />{{
-          t('admin.programs.add') }}</ui-label
+          ><ui-icon uiLabelIcon uiName="action.add" />{{ t('admin.programs.add')
+          }}</ui-label
         >
       </button>
     </ui-page-action-bar>

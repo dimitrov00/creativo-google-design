@@ -293,11 +293,21 @@ describe('ProfileMenu', () => {
       const host: HTMLElement = fixture.nativeElement;
       const rows = Array.from(host.querySelectorAll('[uiListRow]'), (row) => ({
         to: row.getAttribute('href') ?? row.getAttribute('data-testid'),
+        marks: row.querySelectorAll('ui-icon[data-name="nav.disclosure"]')
+          .length,
         disclosed:
           row.querySelector('ui-icon[data-name="nav.disclosure"]') !== null,
       }));
 
-      // ≙ a NavigationLink in a List: › means «goes to a new page».
+      // ≙ a NavigationLink in a List: › means «goes to a new page». The
+      // row draws it itself (A.13): the menu writes none, so a row never
+      // ends in two.
+      expect(Math.max(...rows.map((row) => row.marks))).toBe(1);
+      expect(
+        host.querySelectorAll(
+          'ui-icon[data-name="nav.disclosure"]:not(.ui-list-row__disclosure)',
+        ),
+      ).toHaveLength(0);
       expect(rows.filter((row) => row.disclosed).map((row) => row.to)).toEqual([
         '/onboarding?phase=personalize&step=birthday',
         '/staff/profile',

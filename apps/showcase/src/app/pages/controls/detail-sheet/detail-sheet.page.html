@@ -34,10 +34,12 @@
         <code>close()</code> on the sheet's reference. The close control,
         Escape, the scrim and a drag on the bar begin the same exit.
       </sc-practice>
-      <sc-practice scLead="Stamp the story class on a padded block.">
-        <code>[sheet-media]</code> runs from edge to edge. A projected block
-        that should stand on the sheet's gutters takes the class
-        <code>ui-detail-sheet__story</code>.
+      <sc-practice scLead="Let the sections slot take the gutters.">
+        The sheet stands every block projected as
+        <code>[sheet-sections]</code> on its gutters itself, so a section
+        carries no class of the sheet's. <code>[sheet-media]</code> runs from
+        edge to edge; a media block that should stand on the gutters takes the
+        class <code>ui-detail-sheet__story</code>.
       </sc-practice>
       <sc-practice scLead="Leave the room under the content to the sheet.">
         The body ends with the action bar's clearance,
@@ -102,8 +104,6 @@
         type="button"
         uiButton
         uiPrimaryAction
-        uiButtonStyle="borderedProminent"
-        uiControlSize="large"
         (click)="usageSheet.close()"
       >
         Book now
@@ -119,10 +119,10 @@
       <code>[sheet-facts]</code> stands in the summary, under the description.
       <code>[sheet-media]</code> comes between the summary and the sections and
       runs from edge to edge. <code>[sheet-sections]</code> is everything after
-      the media, here on the gutters through
-      <code>ui-detail-sheet__story</code>. <code>[sheet-actions]</code> are the
-      docked bar's controls. Scroll the sheet: the large title collapses under
-      the bar and the compact title lands.
+      the media, and the sheet stands it on its gutters itself.
+      <code>[sheet-actions]</code> are the docked bar's controls. Scroll the
+      sheet: the large title collapses under the bar and the compact title
+      lands.
     </ng-container>
     <button
       type="button"
@@ -162,11 +162,7 @@
         uiAlt="Full care"
         uiRatio="16 / 9"
       />
-      <ui-stack
-        sheet-sections
-        uiSpacing="regular"
-        class="ui-detail-sheet__story"
-      >
+      <ui-stack sheet-sections uiSpacing="regular">
         <h3 uiText uiFont="title3">What's included</h3>
         <ul uiListGroup>
           <li uiListRow uiSize="regular">
@@ -196,8 +192,6 @@
         type="button"
         uiButton
         uiPrimaryAction
-        uiButtonStyle="borderedProminent"
-        uiControlSize="large"
         (click)="slotsSheet.close()"
       >
         Book now
@@ -244,11 +238,7 @@
           >{{ service.price }}</span
         >
       </ui-stack>
-      <ui-stack
-        sheet-sections
-        uiSpacing="regular"
-        class="ui-detail-sheet__story"
-      >
+      <ui-stack sheet-sections uiSpacing="regular">
         @if (service.includes.length > 0) {
         <h3 uiText uiFont="title3">What's included</h3>
         <ui-list-group>
@@ -272,8 +262,6 @@
         type="button"
         uiButton
         uiPrimaryAction
-        uiButtonStyle="borderedProminent"
-        uiControlSize="large"
         (click)="subjectSheet.close()"
       >
         Book now

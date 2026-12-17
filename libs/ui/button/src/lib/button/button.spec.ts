@@ -5,6 +5,28 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UiLabel } from '@creativo/ui/icons';
 import { UiButton } from './button';
 
+/*
+ * THE BUTTON'S SHEETS. Angular holds each component sheet to the 10 kB
+ * `anyComponentStyle` budget by itself, so the button keeps its look and
+ * states in button.css, where it stands in button.placement.css and the
+ * file picker in button.file-picker.css — appended in that `styleUrls`
+ * order, which is the cascade's. A spec reading «after» reads them joined
+ * in that order.
+ */
+const BUTTON_SHEETS = [
+  'button.css',
+  'button.placement.css',
+  'button.file-picker.css',
+] as const;
+
+/** The button's styles as Angular appends them: every sheet, in order. */
+function buttonStyles(): string {
+  return BUTTON_SHEETS.map((name) =>
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- the button's own sheets, named above.
+    readFileSync(resolve(__dirname, name), 'utf8'),
+  ).join('\n');
+}
+
 @Component({
   imports: [UiButton],
   template: `<button
@@ -157,7 +179,7 @@ describe('UiButton · the trailing accessory', () => {
   });
 
   it('ends a section header’s plain action on the accessory’s ink, keyed on the slot', () => {
-    const css = readFileSync(resolve(__dirname, 'button.css'), 'utf8')
+    const css = buttonStyles()
       .replace(/\/\*[\s\S]*?\*\//g, '')
       .replace(/\s+/g, ' ')
       .replace(/\(\s/g, '(')
@@ -346,8 +368,52 @@ describe('UiButton while busy', () => {
  * THE 44 FLOOR IS A TARGET, NEVER PAINT, and the ring over media — read
  * from the stylesheet, as the faces below are (jsdom lays nothing out).
  */
+describe('the button’s sheets', () => {
+  /** A sheet's selectors as written, comments out, one per rule. */
+  function selectorsOf(name: string): string[] {
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- the button's own sheets, named above.
+    const text = readFileSync(resolve(__dirname, name), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ');
+    return [...text.matchAll(/([^{}]+)\{[^{}]*\}/g)].map((match) =>
+      (match[1] ?? '').trim(),
+    );
+  }
+
+  it('lists them in button.ts in the cascade’s order', () => {
+    const source = readFileSync(resolve(__dirname, 'button.ts'), 'utf8');
+    const urls = /styleUrls: \[([^\]]*)\]/.exec(source)?.[1] ?? '';
+    expect([...urls.matchAll(/'\.\/([^']+)'/g)].map((m) => m[1])).toEqual([
+      ...BUTTON_SHEETS,
+    ]);
+    expect(source).not.toMatch(/styleUrl:/);
+  });
+
+  it('keeps every rule keyed on where it stands in the placement sheet', () => {
+    const placed = (selector: string): boolean =>
+      selector.includes('data-ui-context') ||
+      selector.includes('data-shared-background') ||
+      selector === ":where(.ui-button[data-button-style='bordered'])";
+    expect(selectorsOf('button.css').filter(placed)).toEqual([]);
+    expect(selectorsOf('button.file-picker.css').filter(placed)).toEqual([]);
+    const own = selectorsOf('button.placement.css');
+    expect(own.length).toBeGreaterThan(0);
+    expect(own.every(placed)).toBe(true);
+  });
+
+  it('keeps every rule of the file picker in its own sheet', () => {
+    const picker = (selector: string): boolean =>
+      selector.includes("input[type='file']");
+    expect(selectorsOf('button.css').filter(picker)).toEqual([]);
+    expect(selectorsOf('button.placement.css').filter(picker)).toEqual([]);
+    const own = selectorsOf('button.file-picker.css');
+    expect(own.length).toBeGreaterThan(0);
+    expect(own.every(picker)).toBe(true);
+  });
+});
+
 describe('button.css · targets and the ring', () => {
-  const css = readFileSync(resolve(__dirname, 'button.css'), 'utf8')
+  const css = buttonStyles()
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/\s+/g, ' ')
     .replace(/\(\s/g, '(')
@@ -356,7 +422,8 @@ describe('button.css · targets and the ring', () => {
   /** One rule's body, found by its exact (whitespace-folded) selector. */
   function rule(selector: string): string {
     const start = css.indexOf(`${selector} {`);
-    if (start < 0) throw new Error(`no rule «${selector}» in button.css`);
+    if (start < 0)
+      throw new Error(`no rule «${selector}» in the button's sheets`);
     return css
       .slice(css.indexOf('{', start) + 1, css.indexOf('}', start))
       .trim();
@@ -422,6 +489,99 @@ describe('button.css · targets and the ring', () => {
     expect(rule(HEADER)).toBe('position: relative; z-index: 1;');
   });
 
+  /*
+   * …but an ICON-ONLY action there is 36 wide: the block axis alone left
+   * it 36 × 44 (the booking review's pencils, 2026-12-17). It grows to
+   * 44 × 44 on the leading side only, so its trailing edge stays on the
+   * column's edge. The box is resolved from the rungs in tokens.css, the
+   * way the browser would (jsdom lays nothing out).
+   */
+  it('gives an icon-only section-header action a 44 × 44 target that grows leading only', () => {
+    const own = `${HEADER}[data-icon-only]::before`;
+    // Its own rule, after the group that also names it, so the group's
+    // `inset` reaches it first and this one takes the leading edge over.
+    const at = css.indexOf(`} ${own} {`);
+    expect(at).toBeGreaterThan(
+      css.indexOf(`${HEADER}::before, ${HEADER}[data-icon-only]::before {`),
+    );
+    const body = css
+      .slice(css.indexOf('{', at + 1) + 1, css.indexOf('}', at + 1))
+      .trim();
+    const LEAD =
+      'calc(var(--control-size-small) - var(--control-size-regular))';
+    expect(body).toBe(`inset-inline-start: ${LEAD};`);
+
+    // The rungs, in space units, as tokens.css writes them.
+    const tokens = readFileSync(
+      resolve(__dirname, '../../../../tokens/tokens.css'),
+      'utf8',
+    );
+    const units = (name: string): number => {
+      const match = new RegExp(
+        `--control-size-${name}: calc\\(var\\(--sys-space-unit\\) \\* (\\d+)\\);`,
+      ).exec(tokens);
+      if (match === null) throw new Error(`no --control-size-${name}`);
+      return Number(match[1]) * 4;
+    };
+    const small = units('small');
+    const regular = units('regular');
+    expect(small).toBe(36);
+    /** A length the rules write, in px: the rungs, `calc()`, + − × ÷. */
+    const px = (value: string): number => {
+      const tokens = value
+        .replaceAll('var(--control-size-small)', String(small))
+        .replaceAll('var(--control-size-regular)', String(regular))
+        .replaceAll('calc', '')
+        .match(/\d+(?:\.\d+)?|[-+*/()]/g);
+      if (tokens === null) throw new Error(`no length in «${value}»`);
+      let i = 0;
+      const atom = (): number => {
+        const token = tokens[i++];
+        if (token === '(') {
+          const inner = sum();
+          i++;
+          return inner;
+        }
+        if (token === '-') return -atom();
+        return Number(token);
+      };
+      const product = (): number => {
+        let left = atom();
+        while (tokens[i] === '*' || tokens[i] === '/') {
+          left = tokens[i++] === '*' ? left * atom() : left / atom();
+        }
+        return left;
+      };
+      const sum = (): number => {
+        let left = product();
+        while (tokens[i] === '+' || tokens[i] === '-') {
+          left = tokens[i++] === '+' ? left + product() : left - product();
+        }
+        return left;
+      };
+      return sum();
+    };
+    // The group's `inset: <block> <inline>`, then this rule's leading edge.
+    const group = rule(`${HEADER}::before, ${HEADER}[data-icon-only]::before`);
+    const shorthand = /inset: (calc\(.*\)) (\S+);/.exec(group);
+    if (shorthand === null) throw new Error('no inset in the group');
+    const block = px(shorthand[1] ?? '');
+    const inset = {
+      blockStart: block,
+      blockEnd: block,
+      start: px(LEAD),
+      end: px(shorthand[2] ?? ''),
+    };
+    const target = {
+      inline: small - inset.start - inset.end,
+      block: small - inset.blockStart - inset.blockEnd,
+    };
+    expect(target).toEqual({ inline: 44, block: 44 });
+    // Nothing past the trailing edge: the column's edge is the ink's.
+    expect(inset.end).toBe(0);
+    expect(inset.start).toBe(-8);
+  });
+
   it('leaves the decorative span without a target of its own', () => {
     const target = `${SMALL}:where(button, a)`;
     for (const tag of ['button', 'a', 'span']) {
@@ -455,8 +615,8 @@ describe('button.css · targets and the ring', () => {
  * wash is the colour, the label is ink, the glyph beside a label is the
  * orange, and a glyph that stands alone stays ink.
  */
-describe('button.css · bordered', () => {
-  const css = readFileSync(resolve(__dirname, 'button.css'), 'utf8')
+describe('the button’s sheets · bordered', () => {
+  const css = buttonStyles()
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/\s+/g, ' ')
     .replace(/\(\s/g, '(')
@@ -643,8 +803,8 @@ describe('button.css · the prominent knobs', () => {
  * it opens; the button hides it and draws its focus and its disabled state
  * as its own — never dimmed while busy (the BUSY ruling).
  */
-describe('button.css · the file picker', () => {
-  const css = readFileSync(resolve(__dirname, 'button.css'), 'utf8')
+describe('button.file-picker.css · the file picker', () => {
+  const css = buttonStyles()
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/\s+/g, ' ')
     .replace(/\(\s/g, '(')
@@ -653,7 +813,8 @@ describe('button.css · the file picker', () => {
   /** One rule's body, found by its exact (whitespace-folded) selector. */
   function rule(selector: string): string {
     const start = css.indexOf(`${selector} {`);
-    if (start < 0) throw new Error(`no rule «${selector}» in button.css`);
+    if (start < 0)
+      throw new Error(`no rule «${selector}» in the button's sheets`);
     return css
       .slice(css.indexOf('{', start) + 1, css.indexOf('}', start))
       .trim();
@@ -781,6 +942,93 @@ describe('button.css and icon.css · the glyph tier', () => {
   it('is read by the unscaled glyph, the surrounding font without it', () => {
     expect(rule(icon, '.ui-icon')).toContain(
       'font-size: var(--ui-icon-size, 1em);',
+    );
+  });
+});
+
+/*
+ * NO SHARED CHROME (≙ `.sharedBackgroundVisibility(.hidden)`, 2026-12-16):
+ * an item whose content is its own surface drops the button's chrome in
+ * every state; the box, the press and the focus ring stay.
+ */
+@Component({
+  imports: [UiButton],
+  template: `<button uiButton [uiSharedBackgroundVisibility]="visibility()">
+    Профил
+  </button>`,
+})
+class SharedBackgroundHostComponent {
+  readonly visibility = signal<'automatic' | 'hidden'>('automatic');
+}
+
+describe('UiButton · its shared background', () => {
+  it('stamps nothing for automatic, and hidden while the chrome is hidden', async () => {
+    await TestBed.configureTestingModule({
+      imports: [SharedBackgroundHostComponent],
+    }).compileComponents();
+    const host = TestBed.createComponent(SharedBackgroundHostComponent);
+    host.detectChanges();
+    const button: HTMLElement = host.nativeElement.querySelector('button');
+    expect(button.hasAttribute('data-shared-background')).toBe(false);
+
+    host.componentInstance.visibility.set('hidden');
+    host.detectChanges();
+    expect(button.getAttribute('data-shared-background')).toBe('hidden');
+    // The look is untouched: the chrome is dropped by the sheet, not the style.
+    expect(button.getAttribute('data-button-style')).not.toBeNull();
+  });
+
+  it('drops fill, edge and frost in every state from the overrides layer, and keeps the press and the ring', () => {
+    const css = buttonStyles()
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ');
+    const layer = css.indexOf('@layer sys-overrides {');
+    expect(layer).toBeGreaterThan(-1);
+    const inside = css.slice(layer);
+    const head = ".ui-button[data-shared-background='hidden'] {";
+    const at = inside.indexOf(head);
+    expect(at).toBeGreaterThan(-1);
+    const body = inside.slice(at + head.length, inside.indexOf('}', at)).trim();
+    expect(body).toBe(
+      'background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;',
+    );
+    // Nothing that is the button's own: no transform, outline or size.
+    expect(body).not.toMatch(/transform|outline|size|padding/);
+  });
+});
+
+/*
+ * THE CORNERS A CALLER RESHAPES (2026-12-16): a toolbar group's item rounds
+ * whole under the press through the radius knob, and its ends and seams mix
+ * round and squircle through the corner knob. The button eases the radius
+ * (the morph, never a snap) and reads the shape, its own the fallback.
+ */
+describe('button.css · the corner knobs', () => {
+  const css = readFileSync(resolve(__dirname, 'button.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ');
+  const body = (selector: string): string => {
+    const head = `${selector} {`;
+    const at = css.indexOf(head);
+    if (at < 0) throw new Error(`no rule «${selector}» in button.css`);
+    return css.slice(at + head.length, css.indexOf('}', at)).trim();
+  };
+
+  it('eases its corners with its fill, at the regular tier', () => {
+    expect(body('.ui-button')).toContain(
+      'transition: background-color var(--sys-motion-duration-regular) var(--sys-motion-ease-standard), transform var(--sys-motion-duration-instant) var(--sys-motion-ease-standard), border-radius var(--sys-motion-duration-regular) var(--sys-motion-ease-standard);',
+    );
+  });
+
+  it('reads the corner knob over each shape’s own: the squircle for a rounded rectangle, round for the capsule', () => {
+    expect(body('.ui-button')).toContain(
+      'corner-shape: var(--ui-button-corner-shape, var(--sys-corner-shape));',
+    );
+    expect(body(".ui-button[data-control-size='large']")).toContain(
+      'corner-shape: var(--ui-button-corner-shape, var(--sys-corner-shape));',
+    );
+    expect(body(".ui-button[data-border-shape='capsule']")).toBe(
+      'border-radius: var(--ui-button-radius, var(--control-radius-capsule)); corner-shape: var(--ui-button-corner-shape, round);',
     );
   });
 });

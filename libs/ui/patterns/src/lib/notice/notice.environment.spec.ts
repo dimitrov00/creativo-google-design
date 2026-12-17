@@ -15,14 +15,14 @@ import { UiNotice } from './notice';
 describe('UiNotice — what its content stands in', () => {
   afterEach(() => TestBed.resetTestingModule());
 
-  it('gives its content the gray regular chip, and stands it where the notice stands', () => {
+  it('gives its content the accent’s bordered button at 44, and stands it where the notice stands', () => {
     const matrix = renderInEachContext({
       template:
         '<ui-notice><p uiNoticeTitle data-testid="title">Затворено</p><p data-testid="inside">Днес</p><div uiNoticeActions>' +
         '<button type="button" uiButton data-testid="action">Добре</button>' +
         '<button type="button" uiButton uiPrimaryAction data-testid="primary">Потвърди</button>' +
         '<button type="button" uiButton uiButtonStyle="bordered" data-testid="named">Опитай пак</button>' +
-        '<button type="button" uiButton uiTint="accent" data-testid="accent">Опитай пак</button>' +
+        '<button type="button" uiButton uiTint="neutral" data-testid="neutral">Опитай пак</button>' +
         '</div></ui-notice>',
       imports: [UiNotice, UiButton],
       contexts: ['content', 'card', 'list'],
@@ -36,7 +36,7 @@ describe('UiNotice — what its content stands in', () => {
       expect(container.environment()).toMatchObject({
         context,
         buttonStyle: 'bordered',
-        tint: 'neutral',
+        tint: 'accent',
         controlSize: 'regular',
       });
       // No context of its own, so nothing to stamp as provided, and where
@@ -55,9 +55,11 @@ describe('UiNotice — what its content stands in', () => {
         uiEnvironmentAt(matrix.fixture, `[data-ui-cell="${context}"] > *`)
           .context,
       ).toBe(context);
-      // Its actions draw the gray chip at 44: the automatic one, the
-      // primary one, and one that names `bordered` without a tint (the
-      // notice's `.tint(.neutral)` reaches it, as SwiftUI's would).
+      // Its actions draw the accent's bordered button at 44 (owner ruling
+      // R11: one retry everywhere): the automatic one, the primary one,
+      // and one that names `bordered` without a tint (the notice's
+      // `.tint(.accentColor)` reaches it, as SwiftUI's would). The accent
+      // stamps no tint: it is the bordered style's own.
       for (const testId of ['action', 'primary', 'named']) {
         const action = element.querySelector<HTMLElement>(
           `[data-testid="${testId}"]`,
@@ -65,21 +67,21 @@ describe('UiNotice — what its content stands in', () => {
         expect(action?.dataset).toMatchObject({
           uiContext: context,
           buttonStyle: 'bordered',
-          tint: 'neutral',
           controlSize: 'regular',
         });
+        expect(action?.dataset['tint']).toBeUndefined();
       }
-      // A caller who wants the accent chip says so on the button
-      // (`uiTint="accent"`, ≙ `.tint(.accentColor)` on the one view).
-      const accent = element.querySelector<HTMLElement>(
-        '[data-testid="accent"]',
+      // A caller who wants the gray chip says so on the button
+      // (`uiTint="neutral"`, ≙ `.tint(.gray)` on the one view).
+      const neutral = element.querySelector<HTMLElement>(
+        '[data-testid="neutral"]',
       );
-      expect(accent?.dataset).toMatchObject({
+      expect(neutral?.dataset).toMatchObject({
         uiContext: context,
         buttonStyle: 'bordered',
+        tint: 'neutral',
         controlSize: 'regular',
       });
-      expect(accent?.dataset['tint']).toBeUndefined();
     }
   });
 });

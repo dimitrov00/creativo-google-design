@@ -95,6 +95,36 @@ describe('UiChoiceMenu', () => {
     expect(q('pick-niko')?.getAttribute('aria-checked')).toBe('true');
   });
 
+  it('opens on the chosen option, and ↓ / ↑ on the trigger open it from the keyboard (≙ a menu Picker)', async () => {
+    const { fixture, q } = await render();
+    fixture.componentInstance.selected.set('niko');
+    fixture.detectChanges();
+    q('trigger')?.focus();
+    q('trigger')?.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(q('pick-niko'));
+
+    fixture.componentInstance.open.set(false);
+    fixture.componentInstance.selected.set('ivan');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    q('trigger')?.focus();
+    q('trigger')?.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'ArrowUp',
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.open()).toBe(true);
+    // ↑ opens on the last option that takes focus, not on the chosen
+    // «Иван»: «Изключен» is disabled.
+    expect(document.activeElement).toBe(q('pick-niko'));
+  });
+
   it("takes the consumer's own leading rail over the portrait", async () => {
     const { q } = await render(true);
     expect(q('pick-ivan')?.querySelector('ui-avatar')).toBeNull();
@@ -405,6 +435,278 @@ describe('UiChoiceMenu · standing in a list', () => {
 });
 
 /*
+ * AS A ROW'S VALUE (≙ a `Picker` with `.pickerStyle(.menu)` in a `Form` or
+ * `List` row): no trigger projected, the picker draws the chosen option's
+ * label and the ⌃⌄ itself, opens on a press, and names itself.
+ */
+@Component({
+  imports: [UiChoiceMenu, UiListGroup, UiListRow],
+  template: `
+    <ui-list-group>
+      <li uiListRow uiSize="regular" uiTrailingDrops data-testid="row">
+        Брои се
+        <ui-choice-menu
+          uiTrailing
+          uiLabel="Брои се"
+          uiTestId="qualifier"
+          [uiOptions]="options"
+          [uiSelectedId]="chosen()"
+          [(uiPresented)]="open"
+          (uiPicked)="chosen.set($event)"
+        />
+      </li>
+    </ui-list-group>
+  `,
+})
+class AsRowValue {
+  readonly options: readonly UiChoiceOption[] = [
+    { id: 'visit', label: 'Всяко посещение', testId: 'pick-visit' },
+    { id: 'paid', label: 'Платено посещение', testId: 'pick-paid' },
+  ];
+  readonly chosen = signal('visit');
+  readonly open = signal(false);
+}
+
+describe('UiChoiceMenu · as a row’s value', () => {
+  async function renderRow() {
+    await TestBed.configureTestingModule({
+      imports: [AsRowValue],
+      errorOnUnknownElements: true,
+      errorOnUnknownProperties: true,
+    }).compileComponents();
+    const fixture = TestBed.createComponent(AsRowValue);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const q = (id: string) =>
+      host.querySelector<HTMLElement>(`[data-testid="${id}"]`);
+    return { fixture, host, q };
+  }
+
+  it('draws the chosen label and the ⌃⌄ as its own trigger, named for what it chooses', async () => {
+    const { q } = await renderRow();
+    const trigger = q('qualifier') as HTMLButtonElement;
+    expect(trigger.tagName).toBe('BUTTON');
+    expect(trigger.type).toBe('button');
+    expect(trigger.classList).toContain('ui-choice-menu__trigger');
+    expect(trigger.hasAttribute('uimenutrigger')).toBe(true);
+    expect(trigger.hasAttribute('data-interactive')).toBe(true);
+    expect(trigger.getAttribute('aria-haspopup')).toBe('menu');
+    expect(trigger.getAttribute('aria-label')).toBe('Брои се: Всяко посещение');
+    expect(q('qualifier-value')?.textContent).toBe('Всяко посещение');
+    expect(
+      trigger.querySelector(':scope > ui-icon')?.getAttribute('data-name'),
+    ).toBe('field.popUp');
+  });
+
+  it('opens on a press, and a pick re-words it', async () => {
+    const { fixture, q } = await renderRow();
+    q('qualifier')?.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.open()).toBe(true);
+    expect(q('qualifier')?.getAttribute('aria-expanded')).toBe('true');
+    q('pick-paid')?.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.chosen()).toBe('paid');
+    expect(fixture.componentInstance.open()).toBe(false);
+    expect(q('qualifier-value')?.textContent).toBe('Платено посещение');
+    expect(q('qualifier')?.getAttribute('aria-label')).toBe(
+      'Брои се: Платено посещение',
+    );
+  });
+});
+
+/*
+ * DISABLED (≙ `.disabled(_:)` on a Picker): the trigger it draws takes no
+ * press, the menu never opens — and one open when the picker turns
+ * disabled closes, so it does not spring open when it is enabled again.
+ */
+@Component({
+  imports: [UiChoiceMenu, UiListGroup, UiListRow],
+  template: `
+    <ui-list-group>
+      <li uiListRow uiSize="regular" uiTrailingDrops>
+        Копирай от
+        <ui-choice-menu
+          uiTrailing
+          uiLabel="Копирай от"
+          uiTestId="copy"
+          [uiDisabled]="busy()"
+          [uiOptions]="options"
+          [uiSelectedId]="chosen()"
+          [(uiPresented)]="open"
+          (uiPicked)="chosen.set($event)"
+        />
+      </li>
+    </ui-list-group>
+  `,
+})
+class Disabled {
+  readonly options: readonly UiChoiceOption[] = [
+    { id: '', label: 'Никого', testId: 'pick-none' },
+    { id: 'ivan', label: 'Иван Колев', testId: 'pick-ivan' },
+  ];
+  readonly chosen = signal('');
+  readonly open = signal(false);
+  readonly busy = signal(true);
+}
+
+describe('UiChoiceMenu · disabled', () => {
+  async function renderDisabled() {
+    await TestBed.configureTestingModule({
+      imports: [Disabled],
+      errorOnUnknownElements: true,
+      errorOnUnknownProperties: true,
+    }).compileComponents();
+    const fixture = TestBed.createComponent(Disabled);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const q = (id: string) =>
+      host.querySelector<HTMLElement>(`[data-testid="${id}"]`);
+    return { fixture, host, q };
+  }
+
+  it('takes no press: the trigger it draws is disabled, and the menu never opens', async () => {
+    const { fixture, host, q } = await renderDisabled();
+    const trigger = q('copy') as HTMLButtonElement;
+    expect(trigger.disabled).toBe(true);
+    // Still named for what it chooses, and its value still reads.
+    expect(trigger.getAttribute('aria-label')).toBe('Копирай от: Никого');
+    trigger.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.open()).toBe(false);
+    // Opened from outside, the menu stays shut, and the model reads closed.
+    fixture.componentInstance.open.set(true);
+    fixture.detectChanges();
+    expect(host.querySelector('ui-menu[data-open]')).toBeNull();
+    expect(fixture.componentInstance.open()).toBe(false);
+  });
+
+  it('opens again once enabled, and stands an open menu down when it turns disabled', async () => {
+    const { fixture, q } = await renderDisabled();
+    fixture.componentInstance.busy.set(false);
+    fixture.detectChanges();
+    const trigger = q('copy') as HTMLButtonElement;
+    expect(trigger.disabled).toBe(false);
+    trigger.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.open()).toBe(true);
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    fixture.componentInstance.busy.set(true);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.open()).toBe(false);
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    fixture.componentInstance.busy.set(false);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.open()).toBe(false);
+  });
+});
+
+/*
+ * AS A ROW'S LABEL (≙ a menu `Picker` with `.labelsHidden()` written as a
+ * row's label): the caller says it (`uiRowLabel`), and the picker draws its
+ * trigger in the label's place — the chosen words, the ⌃⌄ quiet — and hangs
+ * its menu from its leading edge.
+ */
+@Component({
+  imports: [UiChoiceMenu, UiListGroup, UiListRow],
+  template: `
+    <ui-list-group>
+      <li uiListRow uiSize="regular" data-testid="row">
+        <ui-choice-menu
+          uiRowLabel
+          uiLabel="Времетраене или край"
+          uiTestId="timing"
+          [uiOptions]="options"
+          [uiSelectedId]="chosen()"
+          [(uiPresented)]="open"
+          (uiPicked)="chosen.set($event)"
+        />
+        <span uiTrailing>45 мин</span>
+      </li>
+    </ui-list-group>
+  `,
+})
+class AsRowLabel {
+  readonly options: readonly UiChoiceOption[] = [
+    { id: 'duration', label: 'Времетраене', testId: 'pick-duration' },
+    { id: 'end', label: 'Край', testId: 'pick-end' },
+  ];
+  readonly chosen = signal('duration');
+  readonly open = signal(false);
+}
+
+describe('UiChoiceMenu · as a row’s label', () => {
+  async function renderLabel() {
+    await TestBed.configureTestingModule({
+      imports: [AsRowLabel],
+      errorOnUnknownElements: true,
+      errorOnUnknownProperties: true,
+    }).compileComponents();
+    const fixture = TestBed.createComponent(AsRowLabel);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const q = (id: string) =>
+      host.querySelector<HTMLElement>(`[data-testid="${id}"]`);
+    return { fixture, host, q };
+  }
+
+  it('draws its trigger in the label’s place: the chosen words, the ⌃⌄ in the quiet ink', async () => {
+    const { host, q } = await renderLabel();
+    const picker = host.querySelector('ui-choice-menu') as HTMLElement;
+    expect(picker.dataset['trigger']).toBe('rowLabel');
+    expect(picker.closest('.ui-list-row__label')).not.toBeNull();
+    const trigger = q('timing') as HTMLButtonElement;
+    expect(trigger.classList).toContain('ui-choice-menu__trigger');
+    expect(trigger.getAttribute('aria-label')).toBe(
+      'Времетраене или край: Времетраене',
+    );
+    expect(q('timing-value')?.textContent).toBe('Времетраене');
+    // The words take the label's ink; the ⌃⌄ alone is quiet.
+    expect(q('timing-value')?.hasAttribute('data-foreground-style')).toBe(
+      false,
+    );
+    const glyph = trigger.querySelector(':scope > ui-icon');
+    expect(glyph?.getAttribute('data-name')).toBe('field.popUp');
+    expect(glyph?.getAttribute('data-foreground-style')).toBe('secondary');
+  });
+
+  it('hangs its menu from its leading edge, where its trigger stands', async () => {
+    const { host } = await renderLabel();
+    const picker = host.querySelector('ui-choice-menu') as HTMLElement;
+    expect(picker.dataset['uiContext']).toBe('listRow');
+    expect(picker.dataset['alignment']).toBe('leading');
+  });
+
+  it('opens on a press, and a pick re-words the title', async () => {
+    const { fixture, q } = await renderLabel();
+    q('timing')?.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.open()).toBe(true);
+    q('pick-end')?.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.chosen()).toBe('end');
+    expect(q('timing-value')?.textContent).toBe('Край');
+  });
+
+  it('draws the row’s value as before where the caller says nothing', async () => {
+    await TestBed.configureTestingModule({
+      imports: [AsRowValue],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(AsRowValue);
+    fixture.detectChanges();
+    const picker = (fixture.nativeElement as HTMLElement).querySelector(
+      'ui-choice-menu',
+    ) as HTMLElement;
+    expect(picker.dataset['trigger']).toBe('rowValue');
+    expect(
+      picker
+        .querySelector('.ui-choice-menu__trigger > ui-icon')
+        ?.hasAttribute('data-foreground-style'),
+    ).toBe(false);
+  });
+});
+
+/*
  * THE TICK BOX, READ FROM THE STYLESHEET (jsdom resolves no tokens). Its edge
  * is the only thing that says an unticked box is there.
  */
@@ -459,6 +761,57 @@ describe('choice-menu.css', () => {
     expect(rule('.ui-choice-menu__section[data-after-section]')).toBe(
       'margin-block-start: var(--sys-space-tight);',
     );
+  });
+
+  it('draws the row’s value on the small rung, a 44 target past it, and rides the row’s floor', () => {
+    const trigger = rule('.ui-choice-menu__trigger');
+    expect(trigger).toContain('min-block-size: var(--control-size-small);');
+    expect(trigger).toContain('border-radius: var(--control-radius-capsule);');
+    // The padding its row still keeps round the slot, given back once.
+    expect(trigger).toContain(
+      'margin-block: calc(-1 * var(--ui-list-row-accessory-padding, 0px));',
+    );
+    // The ⌃⌄ ends where the row's content ends.
+    expect(trigger).toContain(
+      'margin-inline-end: calc(-1 * var(--sys-space-compact));',
+    );
+    expect(trigger).toContain('padding-inline: var(--sys-space-compact);');
+    expect(trigger).toContain('--ui-icon-size: var(--ui-icon-medium);');
+    // No cap of its own: one at 100% of its box would undo the overhang;
+    // in a narrow row it shrinks as the menu's item, its words in «…».
+    expect(trigger).not.toContain('max-inline-size');
+    expect(trigger).toContain('min-inline-size: 0;');
+    expect(rule('.ui-choice-menu__trigger-value')).toContain(
+      'text-overflow: ellipsis;',
+    );
+    // No ink of its own: the row's trailing slot decides it.
+    expect(trigger).not.toMatch(/(?:^|;)\s*color:/);
+    expect(rule('.ui-choice-menu__trigger::before')).toBe(
+      "content: ''; position: absolute; inset: calc((var(--control-size-small) - var(--control-size-regular)) / 2) 0;",
+    );
+  });
+
+  it('stands as a row’s label on the label’s edge: its leading padding hung into the row’s inset, its face inside the row’s floor, its words from the start, no ink of its own', () => {
+    const label = rule(
+      ".ui-choice-menu[data-trigger='rowLabel'] > .ui-choice-menu__menu > .ui-choice-menu__trigger",
+    );
+    // The face gives back the slop its 44 target reaches past it (the
+    // `::before`'s inset), so the target spans a `regular` row's 44 and the
+    // row keeps its floor: a 36 face laid out as 28, in 44 less 8 + 8.
+    expect(label).toBe(
+      'margin-block: calc((var(--control-size-small) - var(--control-size-regular)) / 2); margin-inline: calc(-1 * var(--sys-space-compact)) 0; text-align: start;',
+    );
+  });
+
+  it('reads disabled as a disabled row’s value does: the tertiary ink, the quiet channel with it, never opacity', () => {
+    expect(rule('.ui-choice-menu__trigger:disabled')).toBe(
+      'color: var(--sys-color-tertiary-label); --ui-quiet-ink: var(--sys-color-tertiary-label);',
+    );
+    expect(css).not.toContain('opacity');
+  });
+
+  it('leaves the submenu row’s chevron to the row’s disclosure ink', () => {
+    expect(css).not.toContain('.ui-choice-menu__chevron');
   });
 
   it('names no other element: only the picker’s own parts and attributes', () => {

@@ -94,7 +94,11 @@ const READS: readonly DataState[] = [
   DataState.Error,
 ];
 
-/** A screen that draws the same whatever the shop holds. */
+/**
+ * A screen that draws the same whatever the shop holds — and the team and
+ * permission screens, shown lived-in only: a real shop is never empty
+ * there (its team holds the owner at least, and its levels always stand).
+ */
 const STILL: readonly DataState[] = [DataState.LivedIn];
 
 export const SCREENS: readonly Screen[] = [
@@ -278,7 +282,7 @@ export const SCREENS: readonly Screen[] = [
     area: ScreenArea.Admin,
     summary: 'Everyone who works here, and where each one stands.',
     personas: [Persona.Owner],
-    data: READS,
+    data: STILL,
   },
   {
     slug: 'team-member',
@@ -299,7 +303,7 @@ export const SCREENS: readonly Screen[] = [
     summary:
       'An account with no chair — here the front desk’s — and its roles.',
     personas: [Persona.Owner],
-    data: READS,
+    data: STILL,
   },
   {
     slug: 'permissions',
@@ -309,7 +313,7 @@ export const SCREENS: readonly Screen[] = [
     area: ScreenArea.Admin,
     summary: 'What each staff level may do.',
     personas: [Persona.Owner],
-    data: READS,
+    data: STILL,
   },
   {
     slug: 'permission-level',
@@ -319,7 +323,7 @@ export const SCREENS: readonly Screen[] = [
     area: ScreenArea.Admin,
     summary: 'One level’s cells — here the barbers’.',
     personas: [Persona.Owner],
-    data: READS,
+    data: STILL,
   },
   {
     slug: 'programs',

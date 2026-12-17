@@ -71,6 +71,7 @@ import {
   UiDateBadge,
   UiListGroup,
   UiListRow,
+  UiSectionFooter,
   UiNotice,
   UiPageActionBar,
   UiQuickAction,
@@ -266,6 +267,7 @@ interface VisitMonthVm {
     UiInteractiveDirective,
     UiListGroup,
     UiListRow,
+    UiSectionFooter,
     UiModalSheet,
     UiNotice,
     UiPageActionBar,
@@ -777,7 +779,7 @@ export class ClientAppointments {
    * How many verbs the open visit's sheet offers — one column each. A verb
    * this visit cannot use is ABSENT, never dimmed, and the run closes up
    * around it: «В календара» or «Пак същото» always, «Премести» while the
-   * client may move it, «Навигация» and «Обади се» when the catalogue
+   * client may move it, «Упътвания» and «Обади се» when the catalogue
    * knows the shop's place and number.
    */
   protected readonly openVisitVerbCount = computed(() => {

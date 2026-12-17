@@ -28,40 +28,11 @@
     display: block;
   }
 
-  /* Selection ring — empty glass at rest, accent-filled when chosen; the ONE
-     state signal (the card's ring seconds it).
-
-     A true CIRCLE, not a capsule: it used to size itself to hold a multi-digit
-     count, which made it visibly wider than tall for the glyph it actually
-     holds. It holds a glyph, never a number: a seat holds a service once. */
-  .cr-service-card__check {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    inline-size: 1.75rem;
-    block-size: 1.75rem;
-    padding: 0;
-    font-size: 0.875rem;
-    border-radius: var(--control-radius-capsule);
-    corner-shape: round;
-    border: 2px solid
-      color-mix(in srgb, var(--sys-color-on-media) 85%, transparent);
-    background: rgb(0 0 0 / 25%);
-    color: transparent;
-    pointer-events: none;
-    transition:
-      background-color var(--sys-motion-duration-regular)
-        var(--sys-motion-ease-standard),
-      border-color var(--sys-motion-duration-regular)
-        var(--sys-motion-ease-standard),
-      color var(--sys-motion-duration-regular) var(--sys-motion-ease-standard);
-  }
-
-  .cr-service-card__check[data-selected] {
-    border-color: var(--sys-color-accent);
-    background: var(--sys-color-accent);
-    color: var(--sys-color-on-accent);
-  }
+  /* The corner's state is the design system's selection mark
+     (`ui-selection-mark`, ≙ Photos' `checkmark.circle.fill`; owner ruling
+     R12): an empty white ring at rest, the accent disc and its check when
+     chosen, `nosign` in a dimmed ring when blocked. The media card's corner
+     slot places it; this sheet draws none of it. */
 
   /* Selected card — accent ring drawn INSIDE the cover as an overlay (never
      outside the bounds: an outset outline collided with the neighbour's
@@ -135,24 +106,19 @@
      muted photo reads as a rendering bug): the template says `secondary` on
      it while blocked, the muted on-media white over the photo. */
 
-  /* The ring keeps its geometry and swaps its glyph, so the corner means one
-     thing in three states rather than three things in two places. */
-  .cr-service-card__check[data-blocked] {
+  /* The mark keeps its geometry and swaps its glyph, so the corner means
+     one thing in three states rather than three things in two places. A
+     blocked card's mark (unless it is chosen) stands over the cover's
+     scrim, so the reason it holds is not dimmed twice. */
+  .cr-service-card[data-blocked]:not([data-selected]) .cr-service-card__check {
     z-index: 2;
-    border-color: color-mix(
-      in srgb,
-      var(--sys-color-on-media) 55%,
-      transparent
-    );
-    background: var(--sys-color-scrim);
-    color: color-mix(in srgb, var(--sys-color-on-media) 85%, transparent);
   }
 
   /* At the cap, unselected cards read plainly unavailable — the counter on
-     the page already explains why, so this one IS inert. */
+     the page already explains why, so this one IS inert (a disabled
+     button, with every disabled control's arrow, modifiers.css). */
   .cr-service-card[data-cap-blocked] .cr-service-card__select {
     opacity: var(--sys-opacity-disabled);
-    cursor: not-allowed;
   }
 
   /* Quiet details affordance — small glass pill, leading corner. It is a

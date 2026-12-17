@@ -32,3 +32,22 @@
   font: var(--sys-font-body);
   text-align: start;
 }
+
+/* A floor for the floating bar: the bar pins to its foot, over the page's
+   own background, as it does at the foot of a screen. */
+.search-field__bar-floor {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  isolation: isolate;
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: calc(var(--sys-space-unit) * 90);
+  min-block-size: calc(var(--sys-space-unit) * 24);
+  margin-inline: auto;
+  overflow: clip;
+  border: 1px solid var(--sys-color-separator);
+  border-radius: var(--control-radius-prominent);
+  corner-shape: var(--sys-corner-shape);
+  background: var(--sys-color-background);
+}

@@ -80,7 +80,6 @@ const bg: Translation = {
       closed: 'Затворено',
       hoursLabel: 'Работно време',
       closedDay: 'Почивен',
-      directions: 'Маршрут',
       call: 'Обади се',
       book: 'Запази час',
       closesAt: 'Затваря в {{time}}',
@@ -88,6 +87,7 @@ const bg: Translation = {
       opensAt: 'Отваря в {{time}}',
       opensOn: 'Отваря в {{day}} в {{time}}',
       today: 'Днес',
+      showOnMap: 'Покажи {{location}} на картата',
       weekdays: {
         sun: 'Неделя',
         mon: 'Понеделник',

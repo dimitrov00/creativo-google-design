@@ -22,11 +22,22 @@ import {
 export type UiSwipeEdge = 'leading' | 'trailing';
 
 /**
- * The fill of an action: the house's ink, or the red of something that
- * destroys. There is no orange one: on an accent fill a word would have to
- * be white, and the accent law keeps words in ink.
+ * ≙ `Button(role:)` inside `.swipeActions`: `destructive` is an action that
+ * destroys, and SwiftUI fills it red. Without a role an action takes the
+ * house's ink, SwiftUI's grey. There is no tint input: SwiftUI's `.tint(_:)`
+ * would be the only other way to colour one, and no caller needs a colour
+ * of its own. The one candidate, the accent, is ruled out by the accent
+ * law: on an orange fill the word would have to be white, and words stay in
+ * ink.
  */
-export type UiSwipeActionTint = 'neutral' | 'destructive';
+export type UiSwipeActionRole = 'destructive';
+
+/** What a closing row hands focus back to in a row that holds controls. */
+const ROW_FOCUS =
+  'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/** Names the row a wrapper stands in for, where the row has no id. */
+let nextRowId = 0;
 
 /** One action's width at rest, and the seam between segments, in pixels. */
 const ACTION_PX = 76;
@@ -82,6 +93,15 @@ let closeOpenRow: (() => void) | null = null;
  * behind. The FIRST action of an edge is its primary — the outermost one,
  * and the one a full swipe runs.
  *
+ * WHAT IT DOES IS SAID AS A ROLE, as SwiftUI says it:
+ * `Button(role: .destructive)` inside `.swipeActions` is drawn red, and a
+ * full swipe may run it like any primary (`allowsFullSwipe` does not ask
+ * the role). `uiRole="destructive"` is that; without a role the action is
+ * the house's ink. The role is the button's own input, so it never meets
+ * the environment's `.tint(_:)` modifier (`[uiTint]`, `UiTintDirective`) a
+ * container around the list may carry for its own controls: a sheet's
+ * `uiTint="neutral"` header and a red action live in one template.
+ *
  * Its glyph draws its intent's filled variant (≙ SwiftUI, which draws a
  * swipe action's image `.fill`): the action gives what it holds
  * `symbolVariant: 'fill'`. Each action gives it, never `ui-swipe-actions`,
@@ -98,12 +118,13 @@ let closeOpenRow: (() => void) | null = null;
   host: {
     class: 'ui-swipe-action',
     type: 'button',
-    '[attr.data-tint]': 'uiTint()',
+    '[attr.data-role]': 'uiRole()',
     '[attr.data-edge]': 'edge',
   },
 })
 export class UiSwipeAction implements UiEnvironmentSource {
-  readonly uiTint = input<UiSwipeActionTint>('neutral');
+  /** ≙ `Button(role:)`: `destructive` fills the action red. */
+  readonly uiRole = input<UiSwipeActionRole | null>(null);
 
   /** What the action gives its glyph: the filled variant, as SwiftUI draws
    *  a swipe action's image; the rest is where the action stands. */
@@ -127,7 +148,7 @@ export class UiSwipeAction implements UiEnvironmentSource {
  * ```html
  * <ui-swipe-actions>
  *   <button uiListRow …>…</button>
- *   <button uiSwipeAction uiTrailing uiTint="destructive" (click)="remove()">
+ *   <button uiSwipeAction uiTrailing uiRole="destructive" (click)="remove()">
  *     <ui-icon uiName="action.delete" /> Изтрий
  *   </button>
  * </ui-swipe-actions>
@@ -151,6 +172,30 @@ export class UiSwipeAction implements UiEnvironmentSource {
  * default, as `allowsFullSwipe` is). A press catches a row mid-flight
  * where it is. A tap on an action runs it; a tap anywhere else, a scroll,
  * or another row opening closes this one.
+ *
+ * ### An open row is the topmost thing on the page
+ * It takes the page's dismissals first, as an open row of a List does.
+ * Both are listened for at the DOCUMENT, in the capture phase, and only
+ * while the row is away from rest. A press outside the row closes it,
+ * whatever the press lands on and whatever stops that press on its way
+ * (the press itself goes on to do what it does). Escape closes it
+ * wherever focus is, and STOPS THERE: a sheet or a popover the row stands
+ * in stays open, and the next Escape is theirs. A scroll elsewhere closes
+ * it too, except while one of its actions holds focus (focus moving onto an
+ * action scrolls it into view, and that scroll must not shut the edge it
+ * opened).
+ *
+ * An action that holds focus is always shown. So when the row closes with
+ * focus on one of its actions (Escape, or an action that ran and left its
+ * row in place), focus goes back to the row, to the control Tab came from:
+ * the row's LAST control for a trailing action, its FIRST for a leading
+ * one, so Shift+Tab and Escape land on the same place. A control that does
+ * not take focus (hidden, inert) is passed over for the next one in. A row
+ * with no control that takes it has this wrapper stand in for it for that
+ * moment, as a group named by the row (`role="group"`, `aria-labelledby`
+ * the row, `tabindex="-1"`, all dropped once focus leaves), and the wrapper
+ * rings the row. The page does not scroll for it. A press elsewhere is
+ * left to move focus where it lands, as any press does.
  *
  * TOUCH AND PEN ONLY. A mouse does not swipe — a press-and-drag with a
  * pointer is how text is selected and things are dragged, and a row that
@@ -198,7 +243,6 @@ export class UiSwipeAction implements UiEnvironmentSource {
     '(pointercancel)': 'released($event)',
     '(focusin)': 'focused($event)',
     '(focusout)': 'blurred($event)',
-    '(keydown.escape)': 'close()',
     '(wheel)': 'wheeled($event)',
   },
 })
@@ -239,11 +283,28 @@ export class UiSwipeActions {
   private flight: Animation | null = null;
   private wheelRest: ReturnType<typeof setTimeout> | null = null;
   private readonly closeSelf = (): void => this.close();
+  /** The wrapper holds focus for a row that has no control to take it. */
+  private standIn = false;
 
+  /** A press or a scroll anywhere else, heard at the document while open. */
   private readonly outside = (event: Event): void => {
     if (event.target instanceof Node && this.host.contains(event.target)) {
       return;
     }
+    // Focus moving onto an action scrolls it into view: that scroll keeps
+    // the edge it opened.
+    if (event.type === 'scroll' && this.actionHoldsFocus()) return;
+    // Focus is left where it is: a press moves it to what it lands on, and
+    // handing it to the row first would scroll the page under the press.
+    this.rest(0, 0, false);
+  };
+
+  /** Escape, heard at the document while open: the row takes it, and the
+   *  sheet or popover it stands in never hears it. */
+  private readonly escaped = (event: KeyboardEvent): void => {
+    if (event.key !== 'Escape' || event.isComposing) return;
+    event.preventDefault();
+    event.stopPropagation();
     this.close();
   };
 
@@ -418,7 +479,7 @@ export class UiSwipeActions {
    * Comes to rest at an offset (0 is closed), leaving at `speed` (px/ms,
    * positive toward the leading edge's opening).
    */
-  private rest(offset: number, speed = 0): void {
+  private rest(offset: number, speed = 0, handBack = true): void {
     this.full.set(null);
     if (offset === 0) {
       if (closeOpenRow === this.closeSelf) closeOpenRow = null;
@@ -428,6 +489,9 @@ export class UiSwipeActions {
       this.fly(0, speed, () => {
         if (this.offset === 0) this.shown.set(null);
       });
+      // After the flight is set off: the row is at rest by then, so the
+      // focus this moves is no news to `focused`.
+      if (handBack) this.handFocusBack();
       return;
     }
     this.shown.set(offset > 0 ? 'leading' : 'trailing');
@@ -500,12 +564,65 @@ export class UiSwipeActions {
     const view = this.host.ownerDocument;
     view.addEventListener('pointerdown', this.outside, true);
     view.addEventListener('scroll', this.outside, true);
+    view.addEventListener('keydown', this.escaped, true);
   }
 
   private unwatch(): void {
     const view = this.host.ownerDocument;
     view.removeEventListener('pointerdown', this.outside, true);
     view.removeEventListener('scroll', this.outside, true);
+    view.removeEventListener('keydown', this.escaped, true);
+  }
+
+  private actionHoldsFocus(): boolean {
+    return this.focusedAction() !== undefined;
+  }
+
+  private focusedAction(): UiSwipeAction | undefined {
+    const focus = this.host.ownerDocument.activeElement;
+    return this.actions().find((action) => action.element === focus);
+  }
+
+  /** What the row wraps: every child but the two edges. */
+  private rowParts(): Element[] {
+    return Array.from(this.host.children).filter(
+      (child) => !child.classList.contains('ui-swipe-actions__edge'),
+    );
+  }
+
+  /**
+   * An action that holds focus is shown: a row going back to rest with
+   * focus on one hands it to the row, to the control Tab came from — the
+   * nearest to the action's edge that takes it — or, with none, to this
+   * wrapper for the moment, a group named by its row (all dropped in
+   * `blurred`). The row is beside the action, so in view already: the page
+   * does not scroll.
+   */
+  private handFocusBack(): void {
+    const holder = this.focusedAction();
+    if (holder === undefined) return;
+    const view = this.host.ownerDocument;
+    const controls = this.rowParts().flatMap((part) => [
+      ...(part.matches(ROW_FOCUS) ? [part] : []),
+      ...Array.from(part.querySelectorAll(ROW_FOCUS)),
+    ]);
+    if (holder.edge === 'trailing') controls.reverse();
+    for (const control of controls) {
+      if (!(control instanceof HTMLElement)) continue;
+      control.focus({ preventScroll: true });
+      if (view.activeElement === control) return;
+    }
+    const names = this.rowParts().map((part) => {
+      if (part.id === '') part.id = `ui-swipe-actions-row-${(nextRowId += 1)}`;
+      return part.id;
+    });
+    this.host.tabIndex = -1;
+    this.standIn = true;
+    this.host.setAttribute('role', 'group');
+    if (names.length > 0) {
+      this.host.setAttribute('aria-labelledby', names.join(' '));
+    }
+    this.host.focus({ preventScroll: true });
   }
 
   private clicked(event: Event): void {
@@ -534,7 +651,17 @@ export class UiSwipeActions {
     const action = this.actions().find(
       (candidate) => candidate.element === event.target,
     );
-    if (action === undefined) return;
+    if (action === undefined) {
+      // Focus going back from an action onto the row's own content puts
+      // the row back, as focus leaving the row does: the row's controls
+      // answer the next press at once.
+      const from = event.relatedTarget;
+      const fromAction = this.actions().some(
+        (candidate) => candidate.element === from,
+      );
+      if (fromAction && this.offset !== 0) this.close();
+      return;
+    }
     if (this.shown() === action.edge && this.offset !== 0) return;
     const reach = this.reach(action.edge);
     this.rest(action.edge === 'leading' ? reach : -reach);
@@ -542,6 +669,14 @@ export class UiSwipeActions {
 
   protected blurred(event: FocusEvent): void {
     const next = event.relatedTarget;
+    // The wrapper held focus, and stood for the row, only for the row that
+    // had nothing to take it.
+    if (event.target === this.host && this.standIn) {
+      this.standIn = false;
+      this.host.removeAttribute('tabindex');
+      this.host.removeAttribute('role');
+      this.host.removeAttribute('aria-labelledby');
+    }
     if (next instanceof Node && this.host.contains(next)) return;
     if (this.offset !== 0 && this.press === null) this.close();
   }

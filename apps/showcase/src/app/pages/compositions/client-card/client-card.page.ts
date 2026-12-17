@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { UiBadge, UiButton } from '@creativo/ui/button';
 import { UiAvatar, UiProgressRing } from '@creativo/ui/controls';
+import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
 import { UiIcon, type UiIconName, UiLabel, UiLogo } from '@creativo/ui/icons';
 import { UiGrid, UiStack } from '@creativo/ui/layout';
 import {
@@ -229,6 +230,7 @@ const REPEAT: Verb = {
     UiFrameDirective,
     UiGauge,
     UiGrid,
+    UiHeaderProminenceDirective,
     UiIcon,
     UiLabel,
     UiInteractiveDirective,

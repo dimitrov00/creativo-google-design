@@ -12,7 +12,7 @@ grading requirements remain in force. No qualifying evaluation result is claimed
 by the harness migration.
 
 - **Author:** Dimitar Dimitrov
-- **Status:** Approved (owner, 2026-12-02 and 2026-12-03); reviewed 2026-12-03 to 2026-12-06 and revised for its findings; built in PR 0 to PR 8 (Detailed Implementation Plan).
+- **Status:** Approved (owner, 2026-12-02 and 2026-12-03); reviewed 2026-12-03 to 2026-12-06 and revised for its findings. Of the Detailed Implementation Plan, PR 0 to PR 4 and PR 6 are built (#171, #173, #174, #176, #177, #178); the skill PR 5 planned is the harness's (above); PR 7 and PR 8 are not built (2026-12-17).
 - **Date:** 2026-12-03
 - **Appendix:** [creativo-design-skill-rulings.md](./creativo-design-skill-rulings.md),
   the rulings migration map. Its entries are cut short; each names the file
@@ -1480,6 +1480,25 @@ on its own, and has a Conventional Commit title. Paths are from the repository
 root. Counts come from text searches on 2026-12-02 and 2026-12-03; the
 implementer checks a count again before relying on it.
 
+**Names as they were.** The items name files, classes and inputs as they
+stood on 2026-12-03. Where a thing was deleted since, the item says so where
+it names it; renames are listed here once, as of 2026-12-17:
+
+- Feature files dropped Angular's `.component` suffix (the last in #198):
+  `locations.component.css` is `locations.css`, `service-card.component.ts`
+  is `service-card.ts`, and so on for every `*.component.*` named here.
+- `ui-button` and `ui-badge` moved from `libs/ui/controls/src/lib/` to
+  `libs/ui/button/src/lib/` (#219).
+- `ui-rich-text-editor` is `ui-text-editor`
+  (`libs/ui/controls/src/lib/text-editor/`, #228).
+- The web routes and the standalone guard moved to
+  `libs/features/app/routes/src/lib/` (`app.routes.ts`,
+  `guards/is-standalone.ts`, #214).
+- `[uiIconOnly]` on a button is `uiLabelStyle="iconOnly"` on its
+  `ui-label` (#223).
+- `docs/architecture/HANDOFF.md` is `docs/archive/architecture/HANDOFF.md`
+  (#180).
+
 ```text
 PR 0 plan ─▶ PR 1 old skills ─┬─▶ PR 2 squircles ─────┬─▶ PR 4 rulings and springs ─┬─▶ eval rounds ─▶ PR 5 the skill ─▶ PR 8 showcase plates
                               └─▶ PR 3 design check ──┘                             └─▶ PR 6 defects ─▶ PR 7 press scale and switch
@@ -1858,7 +1877,8 @@ box-shadow elevation that cards already carry, and the Non-Goals allow no
       `services-step/booking-services-step.css`
     - `libs/features/marketing/`:
       `careers/src/lib/marketing-careers/marketing-careers.css`; under
-      `landing/src/lib/`: `pages/home/locations/locations-map.css`,
+      `landing/src/lib/`: `pages/home/locations/locations-map.css` (gone
+      since the landing's maps became `ui-map`),
       `pages/home/locations/locations.component.css`,
       `sections/courses/courses-section.component.css`,
       `sections/hiring/hiring-section.component.css`,
@@ -1871,7 +1891,8 @@ box-shadow elevation that cards already carry, and the Non-Goals allow no
     - `libs/features/staff/analytics/src/lib/staff-analytics-page/`:
       `analytics-bento.css`, `analytics-card.page.css`
     - `libs/features/staff/dashboard/src/lib/`:
-      `shared/staff-cluster.css`,
+      `shared/staff-cluster.css` (deleted since: the toolbar's group is the
+      design system's `uiToolbarItemGroup`),
       `staff-dashboard/staff-dashboard.chrome.css`,
       `staff-dashboard/staff-dashboard.css`,
       `time-grid/staff-time-grid.block.css`,
@@ -1905,8 +1926,10 @@ box-shadow elevation that cards already carry, and the Non-Goals allow no
     feature rules, 12 showcase rules);
   - `corner-shape: inherit` in the three feature rules that inherit a
     radius: `.location-card__open::after` (`locations.component.css`),
-    `.staff-visit__extend > .ui-list-row` (`staff-visit-editor.rows.css`)
-    and `.staff-visit__state:not([data-tone='neutral'])::before`
+    `.staff-visit__extend > .ui-list-row` (`staff-visit-editor.rows.css`;
+    deleted since: the visit editor's folds are `ui-disclosure-group`s,
+    which draw their own segment) and
+    `.staff-visit__state:not([data-tone='neutral'])::before`
     (`staff-visit-editor.sections.css`);
   - **the visit and block sheets**: both load `staff-visit-editor.css` and
     `staff-visit-editor.rows.css`, which restate the list group's segment
@@ -1916,7 +1939,10 @@ box-shadow elevation that cards already carry, and the Non-Goals allow no
     the swipe row's clipping `li` (`.staff-visit__swipe`) and the frame row
     (`.staff-visit__frame-row > .staff-frame`), each with its first-child
     and last-child forms. They take the token with the rest, so these
-    segments turn squircle with the groups' own rows;
+    segments turn squircle with the groups' own rows. The extend segment
+    and the swipe row's `li` are deleted since: the folds are
+    `ui-disclosure-group`s and the swipe rows `ui-swipe-actions`, each of
+    which draws its own corners;
   - **two dead rules go**: `.ui-list-group > .staff-sheet__disclosure` and
     its `:last-child` form in `staff-visit-editor.css` are deleted with
     their comment, rather than given the token. No template or script uses
@@ -3762,86 +3788,102 @@ Item 33b follows the merge.
       animates it. That change moves it to its job's token and deletes its
       line here. An edit elsewhere in the file does not, and neither does an
       edit to a comment.»
+    - **The list**, kept word for word with the paragraph as
+      `docs/styling-conventions.md` holds it now («Owed (2026-12-07)», the
+      date the implementer's search gave it):
     - **Design-system parts (`libs/ui`), each owing its spring:**
       - `ui-sheet`'s slide (`sheet.css`, `transform` on `-deliberate`) and
         `ui-detent-sheet`'s (`detent-sheet.css`, `-slow`): the smooth spring.
-        `sheet.ts`'s exit timer, which reads
-        `--sys-motion-duration-deliberate`, follows it.
+        `sheet.ts`'s exit timer, which reads `--sys-motion-duration-deliberate`,
+        follows it.
       - `ui-modal-sheet`'s recede and return under a stacked sheet
-        (`modal-sheet.css`, a `transform` scale on `-slow` and
-        `-deliberate`): smooth.
+        (`modal-sheet.css`, a `transform` scale on `-slow` and `-deliberate`):
+        smooth.
       - `ui-menu`'s grow (`menu.css`, a `transform` scale on `-instant`):
         smooth. `menu.ts`'s exit timer keeps following the fade.
       - `ui-sheet-action-bar`'s rise (`sheet-action-bar.css`, `transform` on
         `-slow`, and on `-deliberate` under a stacked sheet): smooth.
-      - `ui-alert`'s entrance (`alert.css`, `ui-alert-in`, a `transform`
-        scale on `-deliberate`) and exit (`alert.ts`, `element.animate`, a
-        `transform` scale on `-regular`): smooth.
+      - `ui-alert`'s entrance (`alert.css`, `ui-alert-in`, a `transform` scale
+        on `-deliberate`) and exit (`alert.ts`, `element.animate`, a `transform`
+        scale on `-regular`): smooth.
       - `ui-search-field`'s suggestion card dropping in (`search-field.css`,
         `ui-search-field-drop`, a `transform` scale on `-instant`): smooth.
-      - `ui-toast`'s entrance (`toast.css`, `ui-toast-in`, a `transform`
-        rise and scale on `-deliberate`; `toast.spec.ts` pins the token) and
-        exit (`toast.ts`, `element.animate`, `-regular`): snappy.
+      - `ui-toast`'s entrance (`toast.css`, `ui-toast-in`, a `transform` rise
+        and scale on `-deliberate`; `toast.spec.ts` pins the token) and exit
+        (`toast.ts`, `element.animate`, `-regular`): snappy.
       - `ui-sheet-header`'s compact title rising (`sheet-header.css`,
         `transform` on `-slow`): snappy.
       - `ui-icon`'s `field.expand` chevron turning (`icon.css`, `rotate` on
-        `-regular`): snappy.
-      - `ui-count-stepper`'s `+` and ✓ turning (`transform` on `-regular`)
-        and its halves sliding out (`translate` on `-deliberate`): snappy.
-      - `ui-page-control`'s edge dots shrinking (`page-control.css`,
-        `transform` on `-regular`): snappy.
+        `-regular`), a `ui-disclosure-group`'s mark included: snappy.
+      - `ui-count-stepper`'s `+` and ✓ turning (`transform` on `-regular`) and
+        its halves sliding out (`translate` on `-deliberate`): snappy.
+      - `ui-page-control`'s edge dots shrinking (`page-control.css`, `transform`
+        on `-regular`): snappy.
       - `ui-metric`'s delta rising (`metric.css`, `ui-metric-delta-rise`,
         `translate` on `-regular`): snappy.
       - `ui-streak-track`'s connector extending (`streak-track.css`,
         `ui-streak-extend`, `scale` on `-regular`): snappy.
       - `ui-gauge`'s stamp landing (`gauge.css`, `ui-gauge-punch`, `scale` on
         `-regular`): snappy.
-      - `ui-progress-disc`'s entrance (`ui-progress-disc-enter`, a
-        `transform` scale on `-slow`), glyph (`transform` on `-deliberate`)
-        and badge (`transform` on `-regular` and `-deliberate`): snappy.
+      - `ui-progress-disc`'s entrance (`ui-progress-disc-enter`, a `transform`
+        scale on `-slow`), glyph (`transform` on `-deliberate`) and badge
+        (`transform` on `-regular` and `-deliberate`): snappy.
+      - `ui-async-image`'s hover zoom (`async-image.css`, `scale` on
+        `-slowest`), which the landing's work gallery sets through
+        `--ui-async-image-zoom` (`work-gallery.css`) and its services tile
+        through `ui-media-card`'s `--ui-media-card-zoom` (`service-tile.css`):
+        snappy.
     - **Design-system parts that resize through a layout or paint property.**
-      None of them is a fold, so each owes a rewrite onto `scale` or
-      `translate` on its spring:
+      None of them is a fold, so each owes a rewrite onto `scale` or `translate`
+      on its spring:
       - `ui-gauge`'s bar (`clip-path`) and step links (`inline-size`), on
         `-deliberate`. The bar can grow by `scale`, as `ui-streak-track`'s
         connector does.
       - `ui-count-stepper`'s unfold (`clip-path` on `-deliberate`).
       - `ui-stepper`'s current segment (`flex-grow` on `-deliberate`).
-      - `ui-bar-chart`'s bars (`--ui-bar-size` and `--ui-bar-offset`,
-        registered lengths that draw the SVG geometry, on `-deliberate`).
+      - `ui-bar-chart`'s bars (`--ui-bar-size` and `--ui-bar-offset`, registered
+        lengths that draw the SVG geometry, on `-deliberate`).
     - **The design system's fold, owing row 5:** `ui-sheet-headline`
       (`sheet-headline.css`). Its `grid-template-rows` and the
       `margin-block-end` that folds with it move from `-slow` with the
       emphasized ease to at most `-deliberate` with the standard ease. Its
       body's fade already rides `-deliberate` with the standard ease.
-    - **In-place changes on a marketing tier.** Each owes row 3's timing for
-      a stroke drawn:
-      - `ui-progress-ring`'s draw on mount (`ui-progress-ring-in`,
-        `-slowest`) and its glide to a new value (`stroke-dashoffset`,
-        `-slow`);
-      - `ui-progress-disc`'s check (`ui-progress-disc-draw`, `-slow`).
+    - **In-place changes on a marketing tier,** each owing row 3's timing for a
+      stroke drawn:
+      - `ui-progress-ring`'s draw on mount (`ui-progress-ring-in`, `-slowest`)
+        and its glide to a new value (`stroke-dashoffset`, `-slow`);
+      - `ui-progress-disc`'s check (`ui-progress-disc-draw`, `-slow`, after a
+        `-regular` wait). `ui-reward-moment`'s confetti delay
+        (`reward-moment.ts`, a literal 650 ms that lands the burst as the check
+        finishes) follows it.
     - **Parts in the features and apps (`libs/features`, `apps/web`,
       `apps/showcase`), each owing its row:**
       - **The site shell (`libs/features/shared/shell`):**
-        - The header's float-to-solid change (`site-header.component.css`,
-          on `-deliberate`). Its `padding` is a layout property and owes a
-          rewrite onto `transform`; its `transform` owes the smooth spring.
-        - The footer's external-link arrow (`site-footer.component.css`,
-          `transform` on `-regular`) and the menu icon's bars (`icons.ts`,
-          `transform` on `-deliberate`): snappy.
-        - Two presses with no transition at all, each a `scale` that snaps:
-          the account menu's face
-          (`account-menu.component.css`,
-          `.cr-account-menu__trigger:active .cr-account-menu__face`) and the
-          header's monogram (`site-header.component.css`,
-          `[data-testid='nav-menu-trigger']:active .cr-header__monogram`):
-          snappy.
+        - The header's float-to-solid change (`site-header.css`, on
+          `-deliberate`). Its `padding` (`.cr-header` and `.cr-header__inner`)
+          is a layout property and owes a rewrite onto `transform`; its
+          `transform` owes the smooth spring for the jump to solid. While the
+          header floats, script sets that `transform` from the scroll, and it
+          takes no transition then, as the frame's drag handles take none while
+          they follow the finger.
+        - The footer's external-link arrow (`site-footer.css`, `transform` on
+          `-regular`) and the menu icon's bars (`icons.css`, `transform` on
+          `-deliberate`): snappy.
+        - The header's monogram and the account menu's face each press as the
+          `ui-button` they are the face of, which draws none of its chrome and
+          keeps its press scale («Left out entirely» below holds it): the
+          monogram's `[uiSharedBackgroundVisibility]` is `hidden` while it shows
+          (`site-header.html`); the face's trigger writes
+          `uiSharedBackgroundVisibility="hidden"` (`account-menu.ts`). The face's
+          own class, `.cr-account-menu__face` (`account-menu.css`), only sets the
+          avatar's ground knob, `--ui-avatar-ground`, so the face is an opaque disc.
       - **The staff dashboard (`libs/features/staff/dashboard`):**
         - The week strip's disc carriage (`staff-dashboard.chrome.css`,
           `transform` on `-instant`): snappy.
-        - The time grid's two presses with no transition at all, each a
-          `scale` that snaps: an event (`staff-time-grid.state.css`,
-          `.staff-grid__event:active`) and an all-day chip
+        - The time grid's scales with no transition at all, each snapping:
+          an event's press (`staff-time-grid.state.css`,
+          `.staff-grid__event:active`) and its drag lift
+          (`.staff-grid__event[data-moving]`), and an all-day chip's press
           (`staff-time-grid.css`, `button.staff-grid__allday-chip:active`):
           snappy. The frame's drag handles (`.staff-frame__handle:active`)
           take no transform transition, because their transform follows the
@@ -3849,85 +3891,97 @@ Item 33b follows the merge.
         - The visit and block frames' morph (`staff-visit-editor.css`,
           `::view-transition-group` on `-deliberate`): the smooth spring's
           duration and easing parts.
-        - In the visit and block editors, each snappy:
-          - the disclosure chevron (`rotate` on `-regular`);
-          - a row's figures stepping aside (`translate` on `-regular`);
-          - the swipe-to-delete row (`transform` on `-regular`);
+        - In the visit editor, each snappy:
+          - a folded row's value stepping aside as its fold opens
+            (`staff-visit-editor.rows.css`, `.staff-visit__fold-value`,
+            `translate` on `-regular`);
           - the dock's ＋ and a new bill line rising in
             (`staff-visit-editor.sections.css`, `translate` on `-regular`).
-        - The extending row's fold (`staff-visit-editor.rows.css`,
-          `grid-template-rows` on `-slow` with the emphasized ease): row 5.
-          Its section fades on the fold's timing, and its rise (`translate`
-          on `-slow`) takes the snappy spring.
-      - **The sheets' content rising in** (`sheet-content-in`, a `transform`
-        rise on `-slowest`, in `service-detail-sheet.component.css` and the
-        landing's `locations.component.css`): snappy.
-      - **The landing's hover motion (`libs/features/marketing/landing`),
-        each snappy:**
-        - the media morph's turn (`landing-shared.css`, a `transform`
-          rotation on `-slow`; its corner morph owes row 3's timing);
-        - the work gallery's zoom (`work-gallery.component.css`, a
-          `transform` scale on `-slowest`);
-        - the services tile's zoom (`service-tile.component.ts`, a
-          `transform` scale on `-slow`).
-      - **Script animations with literal timings**, which also break the
-        «Motion» bullet's ban on literals. Each reads its tokens once per
-        animation, as it starts, from the element it animates, under the
-        bullet's read-once rule; Web Animations accept a `linear()` easing as
-        a string:
-        - the catalogue gallery's morph
-          (`libs/features/shared/catalog/src/lib/gallery/showcase-gallery.component.ts`,
-          `MORPH_DURATION = 900` and `MORPH_EASE`, a `figure.animate` of
-          `translate` and `scale`, used by the service sheet, the landing and
-          the staff visit editor): a large surface moving, so the smooth
-          spring (`--sys-motion-spring-smooth-duration` and
-          `--sys-motion-spring-smooth-easing`);
-        - the work gallery's card reveal
-          (`libs/features/marketing/landing/src/lib/sections/work-gallery/work-gallery.component.ts`,
-          a `card.animate` of `opacity` and `translateY` with `duration: 650`
-          and the `EASE` literal): a marketing-scale reveal, row 6, so it keeps
-          its values but reads them as `--sys-motion-duration-slowest` and
-          `--sys-motion-ease-emphasized`.
+
+          Its folds are `ui-disclosure-group`s, which fold on row 5's timing
+          and turn their mark by `ui-icon`'s rule above, and its swipe rows are
+          `ui-swipe-actions`, one of the three exceptions; neither is owed here.
+      - **The shop sheet's content rising in** (`sheet-content-in`, a
+        `transform` rise on `-slowest`, its keyframes in `landing-shared.css`,
+        played by the landing's `locations.css`): snappy.
+      - **The landing's hover motion (`libs/features/marketing/landing`):** the
+        media morph's turn (`landing-shared.css`, a `transform` rotation on
+        `-slow`; its corner morph, `border-radius` and `corner-shape` on
+        `-slow`, owes row 3's timing): snappy. The work gallery's and the
+        services tile's zooms are `ui-async-image`'s, listed with the design
+        system's parts above.
       - **`apps/web`:** the schedule search capsule's morph (`styles.css`,
-        `::view-transition-group(staff-search-field)` on `-deliberate`):
-        smooth.
+        `::view-transition-group(staff-search-field)` on `-deliberate`): smooth.
       - **`apps/showcase`:**
-        - The drawer (`app.css`, `translate` on `-regular`): smooth.
+        - The drawer (`app.css`, `translate` on `-regular`): smooth. Its
+          `visibility` flip, which waits `-regular`, follows the spring, as
+          `sheet.ts`'s timer follows the sheet.
         - Each snappy: the sidebar's chevron (`sidebar.css`) and the contents
           mark (`page.css`), both `rotate` on `-regular`, and the anatomy
-          pin's hover `scale` (`.sc-anatomy__pin`, `anatomy.ts`), which is not
-          a press.
-        - The sidebar's chapter fold (`sidebar.css`) already folds on
-          `-regular` with the standard ease. Its rows owe row 5's fade.
+          pin's hover `scale` (`.sc-anatomy__pin`, `anatomy.ts`), which is
+          not a press.
+        - The sidebar's chapter fold (`sidebar.css`) already folds on `-regular`
+          with the standard ease. Its rows owe row 5's fade.
+    - **Script motion with literal timings,** which also breaks the «Motion»
+      bullet's ban on literals. Each reads its tokens once per animation, as it
+      starts, from the element it animates, under the bullet's read-once rule;
+      Web Animations accept a `linear()` easing as a string:
+      - the catalogue gallery's morph
+        (`libs/features/shared/catalog/src/lib/gallery/showcase-gallery.ts`,
+        `MORPH_DURATION = 900`, `MORPH_EASE` and a 55 ms stagger per figure, a
+        `figure.animate` of `translate` and `scale`, used by the service sheet,
+        the landing and the staff visit editor): a large surface moving, so the
+        smooth spring (`--sys-motion-spring-smooth-duration` and
+        `--sys-motion-spring-smooth-easing`);
+      - the work gallery's card reveal
+        (`libs/features/marketing/landing/src/lib/sections/work-gallery/work-gallery.ts`,
+        a `card.animate` of `opacity` and `translateY` with `duration: 650` and
+        the `EASE` literal): a marketing-scale reveal, row 6, so it keeps its
+        values but reads them as `--sys-motion-duration-slowest` and
+        `--sys-motion-ease-emphasized`;
+      - the map camera's moves, on MapLibre's own curve: `ui-map`'s
+        (`libs/ui/controls/src/lib/map/map.ts`, `fitBounds` and `flyTo` on a
+        literal 700 ms, `CAMERA_FLIGHT_MS`), which every map in the app is,
+        the landing's two included: the smooth spring. MapLibre takes its
+        easing as a function, which `springProgress` in
+        `libs/ui/tokens/src/lib/spring.ts` gives;
+      - `uiReorderList`'s settle timer (`reorder.directive.ts`,
+        `GLIDE_REST_MS = 800`, which waits for the snappy spring to come to
+        rest): the glide already rides the spring, and the timer reads
+        `--sys-motion-spring-snappy-duration`.
     - **Two faults carried from `docs/designs/ui-library-parity.md` Part 5,
-      «Existing faults»**, which item 30 supersedes:
-      - The client card's rhythm chevron (`rhythm-card.css`). Its own
-        `transform: rotate(180deg)` adds to `ui-icon`'s `field.expand` turn,
-        so the open chevron turns 360°. Its transition names
-        `--sys-motion-duration-quick` and `--sys-motion-easing-standard`,
-        which no token file defines. The card's rule goes; the icon's own
-        turn stays.
+      «Existing faults»**, which this list now holds:
+      - The client card's rhythm chevron (`rhythm-card.css`): closed in PR
+        #230 (2026-12-16). Its own `transform: rotate(180deg)` added to
+        `ui-icon`'s `field.expand` turn, so the open chevron turned 360°, on a
+        transition naming two tokens no token file defines. The card's rule
+        went; the icon's own turn stays.
       - The staff FAB's literal `180ms` and `160ms`
         (`staff-dashboard.chrome.css`, `.staff-fab__trigger` and
-        `.staff-fab__action`). The FAB is not rendered today
-        (`staff-dashboard.spec.ts` asserts that it is absent), so these
-        take tokens when it returns.
+        `.staff-fab__action`): closed by deletion (2026-12-17). No template
+        drew the FAB (`staff-dashboard.spec.ts` asserts that it is absent), so
+        its rules were deleted with the other dead feature CSS; a FAB that
+        returns is written on the motion tokens.
     - **Named as not owed, each with its reason:**
       - The three exceptions above.
-      - The loops: `ui-progress-view`'s spin, `ui-progress-disc`'s turning
-        ring and `ui-avatar-orbit`'s turn.
-      - The set pieces of the marketing-reveal row, held as built with their
-        `scale` and their `-entrance` or `-standard` ease:
-        `ui-avatar-orbit`'s entrance and pulse (the staff welcome's
-        picture), `ui-ambient-video`'s fade, the work gallery's caption and
-        the hiring section's words.
-      - The showcase token table's demo dot (`token-table.ts`), which plays
-        each motion token as it is.
-    - **Left out entirely**, because a pull request of this plan moves them
-      (the preamble's rule): every press scale that a `transition` carries or
-      drops, including the map pin heads', the visit pills', the schedule
-      toolbar's and the showcase index and chapter tiles', and the switch's
-      track and knob (PR 7, item 46).
+      - The loops: `ui-progress-view`'s spin, `ui-progress-disc`'s turning ring
+        and `ui-avatar-orbit`'s turn.
+      - The set pieces of the marketing-reveal row, held as built:
+        `ui-avatar-orbit`'s entrance and pulse (the staff welcome's picture) and
+        `ui-ambient-video`'s fade, with their `scale` and their `-entrance` or
+        `-standard` ease; the work gallery's caption and the hiring section's
+        words, which already rise with a blur on `-emphasized`, as row 6 asks.
+      - `ui-confetti`'s burst (`confetti.ts`), a set piece of physics: each
+        piece falls on a random timing of its own.
+      - The showcase token table's demo dot (`token-table.ts`), which plays each
+        motion token as it is.
+    - **Left out entirely,** because one change moves them all onto the snappy
+      spring (the press-scale pull request of
+      `docs/designs/creativo-design-skill.md`, PR 7, item 46): every press
+      scale that a `transition` carries or drops, including the map pin
+      heads', the visit pills', the schedule toolbar's and the showcase index
+      and chapter tiles' (the chapter tile's hover grow rides the same
+      transition), and the switch's track and knob.
   - _Tokens_:
     - M1: Cyrillic falls back to Onest.
     - M13 with X11, and the owner's ruling on X12 (2026-12-03). The
@@ -5765,25 +5819,28 @@ list-group segment's press, moves in PR 7.
     last clause, «the full barber context stays on the aria-label so AT users
     still hear WHO the booking goes to».
   - The shop sheet's bar link (`a.location-sheet__toolbar-book`, which prints
-    «Запази час»): its `[attr.aria-label]` binding of
-    `landing.location.bookAt` goes. The comment above it (lines 433-436) drops
-    only «the full venue context stays on the aria-label so AT users still
-    hear WHERE the booking goes».
+    «Запази час»; the class is deleted since: the link is the bar's
+    `a[uiPrimaryAction]`, whose words the bar cuts at the tail): its
+    `[attr.aria-label]` binding of `landing.location.bookAt` goes. The comment
+    above it (lines 433-436) drops only «the full venue context stays on the
+    aria-label so AT users still hear WHERE the booking goes».
   - The shop row's open button (`button.location-card__open`, lines 43-59,
     which prints the shop's name): its `[attr.aria-label]` binding of
     `landing.location.exploreLocation` (lines 46-50) goes. The comment at
     lines 18-27 already says that the venue's name is the button.
   - The names that stay are the ones the house rule keeps, by kind: icon-only
     controls (the call and directions links in each row and in the shop
-    sheet's bar, and the map pins, which still read
-    `landing.location.exploreLocation` at `locations.component.ts:255`);
-    groups (the two maps); and images and regions (the galleries and the
+    sheet's bar, and the map pins, named by their place since the landing's
+    maps became `ui-map`, the section's a button and the sheet's a
+    picture); groups (the two maps); and images and regions (the galleries
+    and the
     sections).
   - `bg.json` and `en.json`: `landing.barbers.bookWith` (line 744) goes
     together with the comma that ends the `book` line above it (line 743),
     because it is the last member of `landing.barbers`.
     `landing.location.bookAt` (line 792) goes on its own.
-    `landing.location.exploreLocation` stays.
+    `landing.location.exploreLocation` stayed, until the pins became
+    `ui-map`'s, named by their place.
   - `test-i18n.providers.ts`, which mirrors bg.json's `landing` namespace: its
     `barbers` and `location` blocks each gain `book: 'Запази час'` (bg.json
     lines 743 and 793), so the specs read the printed words instead of the raw
@@ -5795,8 +5852,9 @@ list-group segment's press, moves in PR 7.
       full venue context on its aria-label while showing the short register»,
       and says instead that the book link is named by the words it prints;
     - the assertion at lines 126-130 inverts: `.location-sheet__toolbar-book`
-      has no `aria-label` (`hasAttribute('aria-label')` is false), and its
-      trimmed text is «Запази час». Today it passes only because the test
+      (now the bar's `a[uiPrimaryAction]`) has no `aria-label`
+      (`hasAttribute('aria-label')` is false), and its trimmed text is
+      «Запази час». Today it passes only because the test
       translations lack `landing.location.bookAt` and print the raw key, a
       truthy label.
   - `team-showcase.component.spec.ts`: the bar-link assertion at lines 75-77
@@ -6071,9 +6129,12 @@ list-group segment's press, moves in PR 7.
   - **Marks that keep the tertiary ink**: `api-table.ts:143` (the dash for no
     default), `page.html:16` (the crumb's disclosure glyph), `section.ts:63`
     (the «#» after a section title), `booking-bag-sheet.css:77` (a line's
-    placeholder glyph), `staff-event-head.css:119` (the fact glyphs),
-    `staff-dashboard.css:405` (the party glyph) and `:853` (a row's disclosure
-    chevron, in a `staff-run` block that no template draws today),
+    placeholder glyph), `staff-event-head.css:119` (the fact glyphs; since
+    drawn by the glyph's own `uiForegroundStyle="tertiary"` stamp),
+    `staff-dashboard.css:405` (the party glyph; since drawn by the glyph's own
+    `uiForegroundStyle="tertiary"` stamp) and `:853` (a row's disclosure
+    chevron, in a `staff-run` block that no template draws today; deleted
+    since with the other dead feature CSS, R17, 2026-12-17),
     `staff-visit-editor.rows.css:150` (the search hint's glyph; its words are
     secondary on their own figcaptions, `staff-visit-editor.html:363`, `:488`
     and `:1051`), `choice-menu.css:45` (the chevron) and `person-tile.css:83`
@@ -6189,9 +6250,11 @@ so this pull request starts from a `main` that holds PR 6.
     `button/button.css`, `chip/chip.css`, `person-tile/person-tile.css`,
     `switch/switch.css`, `map/map.css` (Modify)
   - `libs/features/marketing/landing/src/lib/pages/home/locations/locations-map.css`
+    (Modify; deleted since, when the landing's maps became `ui-map`)
+  - `libs/features/shared/visits/src/lib/visits-browser/visit-pills.css`
     (Modify)
-  - `libs/features/shared/visits/src/lib/visits-browser/visit-pills.css` and
-    `libs/features/staff/dashboard/src/lib/shared/staff-cluster.css` (Modify)
+  - `libs/features/staff/dashboard/src/lib/shared/staff-cluster.css` (Modify;
+    deleted since: the toolbar's group is `uiToolbarItemGroup`)
   - `apps/showcase/src/app/shared/tile.ts` and `chapter-tile.ts` (Modify)
   - `libs/ui/tokens/src/lib/press-spring.spec.ts` (Create)
   - `libs/ui/tokens/project.json` and
@@ -6256,8 +6319,10 @@ so this pull request starts from a `main` that holds PR 6.
        (`.ui-switch::after`) keeps its `background-color` entry, and the
        reduced-motion block does not change.
     10. `.ui-map__pin-head` (`map.css`) and `.locations-map__pin-head`
-        (`locations-map.css`): both carry `data-interactive` (`map.ts:390`,
-        `locations.component.ts:513`). Each list gains
+        (`locations-map.css`, gone since the landing's maps became `ui-map`):
+        both carry `data-interactive` (`map.ts`, on a pin that is a
+        button; the landing's own pin builder went with its sheet). Each list
+        gains
         `transform var(--sys-motion-spring-snappy)` after its
         `background-color`, `border-color` and `color` entries, which stay on
         `--sys-motion-duration-deliberate` with the standard ease. MapLibre
@@ -6272,7 +6337,9 @@ so this pull request starts from a `main` that holds PR 6.
         whose own unlayered `transition` drops the shared one, as the pin
         heads' does, so its press snaps today:
         `background-color var(--sys-motion-duration-regular) var(--sys-motion-ease-standard), color var(--sys-motion-duration-regular) var(--sys-motion-ease-standard), transform var(--sys-motion-spring-snappy)`.
-    14. `.staff-cluster__item` (`staff-cluster.css`), the schedule toolbar's
+    14. `.staff-cluster__item` (`staff-cluster.css`; both deleted since: the
+        group's shape is `uiToolbarItemGroup`'s, set through the button's own
+        corner knobs), the schedule toolbar's
         three `uiButton`s, whose own `transition` (`border-radius` alone)
         drops both the button's fill fade and its press scale today. It takes
         the button's entries back beside its corner morph, since its comment
@@ -6281,10 +6348,13 @@ so this pull request starts from a `main` that holds PR 6.
 
     These fourteen are every press scale that a `transition` carries or
     drops. A feature's own `:active` scale with no transition at all
-    (`.staff-grid__event:active`, `button.staff-grid__allday-chip:active`,
-    `.cr-account-menu__trigger:active .cr-account-menu__face`, the header
-    monogram) is a feature's press, owed under item 26 with the staff
-    dashboard and the shell. The time grid's and the timeline's drag handles
+    (`.staff-grid__event:active`, `button.staff-grid__allday-chip:active`)
+    is a feature's press, owed under item 26 with the staff dashboard. The
+    account menu's face
+    (`.cr-account-menu__trigger:active .cr-account-menu__face`) and the
+    header monogram had one too; deleted since: each presses as the
+    `ui-button` it is the face of (`uiSharedBackgroundVisibility` hidden),
+    whose press rule 4 carries. The time grid's and the timeline's drag handles
     never take a transform transition, because their transform follows the
     finger.
 
@@ -6295,8 +6365,9 @@ so this pull request starts from a `main` that holds PR 6.
       by `translateX`; owed under item 26 with the staff dashboard.
     - `anatomy.ts:315`: the anatomy pin's hover emphasis, not a press; owed
       under item 26.
-    - The map's edge indicators (`.ui-map__indicator`,
-      `.locations-map__indicator`), also `data-interactive`: their `transform`
+    - The map's edge indicators (`.ui-map__indicator`, and the landing's
+      `.locations-map__indicator` until its maps became `ui-map`), also
+      `data-interactive`: their `transform`
       is their inline position, rewritten on every map move, and their
       comments forbid transitioning it.
   - **The spec**, `libs/ui/tokens/src/lib/press-spring.spec.ts`, reusing

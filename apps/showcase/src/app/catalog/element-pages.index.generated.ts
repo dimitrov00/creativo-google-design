@@ -5,12 +5,14 @@ import type { ElementPageEntry } from './element-page';
 /** The pages written from a docs file, by slug, in name order. */
 export const ELEMENT_PAGE_SLUGS = [
   'button',
+  'disclosure-group',
   'form',
   'label',
   'line-limit',
   'menu',
   'modal-sheet',
   'rich-text',
+  'selection-mark',
   'tab-bar',
   'text-editor',
 ] as const;
@@ -24,6 +26,11 @@ export const ELEMENT_PAGE_INDEX: Readonly<
     path: '/controls/button',
     title: 'Button',
     elements: ['uiButton'],
+  },
+  'disclosure-group': {
+    path: '/controls/disclosure-group',
+    title: 'Disclosure group',
+    elements: ['ui-disclosure-group'],
   },
   form: {
     path: '/controls/form',
@@ -54,6 +61,11 @@ export const ELEMENT_PAGE_INDEX: Readonly<
     path: '/controls/rich-text',
     title: 'Rich text',
     elements: ['ui-rich-text'],
+  },
+  'selection-mark': {
+    path: '/controls/selection-mark',
+    title: 'Selection mark',
+    elements: ['ui-selection-mark'],
   },
   'tab-bar': {
     path: '/controls/tab-bar',

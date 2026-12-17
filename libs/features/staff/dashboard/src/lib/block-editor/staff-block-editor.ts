@@ -79,9 +79,11 @@ import {
   UiMenuTrigger,
   UiSheetActionBar,
   UiSheetHeadline,
+  UiSwipeAction,
+  UiSwipeActions,
 } from '@creativo/ui/patterns';
 import { injectFrameFullscreen } from '../shared/frame-fullscreen';
-import { SwipeToDeleteDirective } from '../swipe-to-delete/swipe-to-delete.directive';
+import { injectRowFocus } from '../shared/row-focus';
 import { StaffTimeline } from '../timeline/staff-timeline';
 
 import {
@@ -350,14 +352,15 @@ function weekdayName(
     UiMenuTrigger,
     UiSheetActionBar,
     UiSheetHeadline,
+    UiSwipeAction,
+    UiSwipeActions,
     UiDatePill,
     StaffTimeGrid,
     StaffTimeline,
-    SwipeToDeleteDirective,
   ],
   templateUrl: './staff-block-editor.html',
   // The visit editor's stylesheets, shared on purpose: the header, the frame
-  // box, the pills and the dock are the same objects here, and a second
+  // box, the rows and the dock are the same objects here, and a second
   // copy is how two sheets start drifting apart. The visit editor's list
   // minus its last (visit-only) sheet, in the same order: a prefix is what
   // keeps the shared sheets landing in one order whichever sheet opens first.
@@ -377,6 +380,7 @@ export class StaffBlockEditor {
   private readonly injector = inject(Injector);
   private readonly transloco = inject(TranslocoService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly rowFocus = injectRowFocus();
   /**
    * 0 is the sheet's chrome and dock, 1 the ladder (`SHEET_STAGED`): built
    * two frames after the tap's, so the sheet's slide starts first.
@@ -475,6 +479,9 @@ export class StaffBlockEditor {
 
   /** Off — and never nobody: the last chair's row does not offer this. */
   protected removeBarber(barberId: BarberId): void {
+    // A chair's row holds no control but its swipe action, which would
+    // open the next row: focus goes on to the add row instead.
+    this.rowFocus('staff-block-add-barber');
     this.draft.update((current) =>
       current.barberIds.length === 1
         ? current
@@ -788,13 +795,6 @@ export class StaffBlockEditor {
       : null;
   });
 
-  protected readonly monthlyLabel = computed(
-    () =>
-      this.monthlyOptions().find(
-        (option) => option.id === this.monthlySelectedId(),
-      )?.label ?? '',
-  );
-
   protected setMonthly(id: string): void {
     this.monthlyMenu.set(false);
     const rule = this.draft().repeat;
@@ -843,12 +843,6 @@ export class StaffBlockEditor {
     this.standing() !== null
       ? ENDLESS
       : (this.draft().repeat?.recurrenceEnd ?? null),
-  );
-
-  protected readonly endKindLabel = computed(
-    () =>
-      this.endOptions().find((option) => option.id === this.endSelectedId())
-        ?.label ?? '',
   );
 
   protected setEndKind(id: string): void {
@@ -1084,6 +1078,22 @@ export class StaffBlockEditor {
   /** Today on the shop's calendar, for the pills' months — `null` before the zone. */
   protected readonly todayKey = computed(
     () => this.vm().now?.localDate ?? null,
+  );
+
+  /**
+   * The frame group's spoken name, «Блок: ср, 9.09»: what the frame shows,
+   * then its day worded as the day pill words it (`formatDayPill`, the
+   * shop's `LocalDate` read as it is — no zone, Law 7), joined by the one
+   * interpolated picker name (`staff.pickerName`) rather than glued in the
+   * template, so a reader never hears the ISO key (≙ SwiftUI's
+   * `.accessibilityElement(children: .contain)` with an
+   * `.accessibilityLabel(Text("\(title): \(day.formatted(…))"))`).
+   */
+  protected readonly frameName = computed(() =>
+    this.transloco.translate('staff.pickerName', {
+      label: this.rawCopy('staff.block.title'),
+      value: formatDayPill(this.draft().dayKey, this.locale()),
+    }),
   );
 
   /**

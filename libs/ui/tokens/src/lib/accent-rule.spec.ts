@@ -20,6 +20,7 @@ import {
   openingTags,
   paint,
   percentage,
+  ruleBody,
   themeTokens,
   typeRole,
   type CssRule,
@@ -73,8 +74,8 @@ const DATE_TILE = 'libs/ui/patterns/src/lib/date-tile/date-tile.css';
 const DATE_BADGE = 'libs/ui/patterns/src/lib/date-badge/date-badge.css';
 const MODIFIERS = 'libs/ui/modifiers/modifiers.css';
 const ICON = 'libs/ui/icons/src/lib/icon/icon.css';
-const SHEET_PILL =
-  'libs/features/staff/dashboard/src/lib/shared/staff-sheet-pill.css';
+/** The value fields' one capsule (A.3, R18). */
+const VALUE_FIELD = 'libs/ui/controls/src/lib/unit-field/value-field.css';
 
 // ── 1 · The label inks have no readers, and are not declared ──────────
 
@@ -209,10 +210,10 @@ const WASHES: Readonly<Record<string, (theme: 'light' | 'dark') => number>> = {
     accentRung(at(BADGE), ".ui-badge[data-tone='accent']", theme),
   'the tinted chip, selected': (theme) =>
     accentRung(at(CHIP), ".ui-chip[data-tint='accent'][data-selected]", theme),
-  'the staff sheet’s open pill': (theme) =>
+  'the value field’s capsule, being edited or pressed': (theme) =>
     accentRung(
-      at(SHEET_PILL),
-      ".staff-sheet__pill[aria-expanded='true'], .staff-sheet__pill:not([aria-expanded]):focus-within",
+      at(VALUE_FIELD),
+      ".ui-value-field[data-value-field-style='bordered']:not([data-disabled]):is(:focus-within, :active)",
       theme,
     ),
   '--sys-alpha-tint': (theme) =>
@@ -289,6 +290,96 @@ describe.each(THEMES)('3 · ink on the accent’s washes, %s theme', (theme) => 
         contrastRatio(word, composite(accent, share, ground)),
       ).toBeGreaterThanOrEqual(FLOOR);
     }
+  });
+
+  // An empty value capsule's prompt stays the quiet on-fill word while the
+  // field is typed in (unit-field.css): it reads on the capsule's open
+  // wash, the accent at its rung straight over the ground.
+  it(`the value capsule’s prompt, in the fill’s secondary ink, reads at ${FLOOR}:1 on its open wash`, () => {
+    const word = opaque('--sys-color-secondary-label-on-fill', tokens);
+    const share =
+      WASHES['the value field’s capsule, being edited or pressed']?.(theme) ??
+      NaN;
+    expect(share).toBeGreaterThan(0);
+    for (const [, ground] of grounds) {
+      expect(
+        contrastRatio(word, composite(accent, share, ground)),
+      ).toBeGreaterThanOrEqual(FLOOR);
+    }
+  });
+});
+
+/**
+ * THE NOTICE'S ACTION (owner ruling R11, 2026-12-16): a notice gives its
+ * actions the accent's bordered button (≙ `.buttonStyle(.bordered)` tinted
+ * with the app's accent, notice.ts), the one retry on every page. Its label
+ * is the primary ink on the button's washes, laid over every ground a
+ * notice paints: a neutral notice's segment grey, and each tone's wash,
+ * mixed into the elevated surface (notice.css). The ladder above measures
+ * the washes over the page's grounds; a tone's wash is a ground only a
+ * notice has.
+ */
+const NOTICE = 'libs/ui/patterns/src/lib/notice/notice.css';
+const NOTICE_TONES = ['accent', 'warning', 'destructive'] as const;
+
+describe.each(THEMES)('3 · the notice’s action, %s theme', (theme) => {
+  const tokens = themeTokens(theme);
+  const accent = opaque('--sys-color-accent', tokens);
+  const ink = opaque('--sys-color-foreground', tokens);
+  const tint = percentage('var(--sys-alpha-tint)', tokens);
+  const elevated = opaque('--sys-color-surface-elevated', tokens);
+  /** A tone's colour, read from the notice's own rule for it. */
+  const tone = (name: string): Srgb => {
+    const value = declared(
+      ruleBody(at(NOTICE), `.ui-notice[data-tone='${name}']`),
+      '--ui-notice-tone',
+    );
+    const token = /^var\((--[\w-]+)\)$/.exec(value ?? '')?.[1];
+    if (token === undefined) throw new Error(`${name}: no tone token`);
+    return opaque(token, tokens);
+  };
+  const grounds: readonly (readonly [string, Srgb])[] = [
+    ['a neutral notice', opaque('--sys-color-surface-secondary', tokens)],
+    ...NOTICE_TONES.map(
+      (name) =>
+        [
+          `the ${name} notice’s wash`,
+          composite(tone(name), tint, elevated),
+        ] as const,
+    ),
+  ];
+  const rungs = [
+    'the bordered button at rest',
+    'the bordered button under the pointer',
+    'the bordered button pressed',
+  ] as const;
+
+  it.each(grounds)(
+    `the label reads at ${FLOOR}:1 on every wash of the button, on %s`,
+    (_, ground) => {
+      for (const name of rungs) {
+        const share = WASHES[name]?.(theme) ?? NaN;
+        expect(
+          contrastRatio(ink, composite(accent, share, ground)),
+        ).toBeGreaterThanOrEqual(FLOOR);
+      }
+    },
+  );
+
+  it('measures the tones the notice draws, the wash it mixes them into', () => {
+    expect(declared(ruleBody(at(NOTICE), '.ui-notice'), 'background')).toBe(
+      'var(--ui-notice-ground)',
+    );
+    expect(
+      foldSelector(
+        declared(
+          ruleBody(at(NOTICE), ".ui-notice:not([data-tone='neutral'])"),
+          '--ui-notice-ground',
+        ) ?? '',
+      ),
+    ).toBe(
+      'color-mix(in srgb, var(--ui-notice-tone) var(--sys-alpha-tint), var(--sys-color-surface-elevated))',
+    );
   });
 });
 
@@ -426,7 +517,7 @@ const ACCENT_INK_ALLOWED: readonly Allowed[] = [
       'an icon-only toggle over media: the glyph is the button’s only content, `aria-pressed` and the wash carry the state',
   },
   {
-    file: 'libs/features/marketing/landing/src/lib/sections/services/service-tile.ts',
+    file: 'libs/features/marketing/landing/src/lib/sections/services/service-tile.css',
     selector: '.cr-services__bundle-chip',
     reason:
       'the bundle tell on a service tile: an icon-only disc, the glyph on a solid surface',
@@ -468,12 +559,16 @@ describe('5 · the accent as `color`', () => {
     // it. `--ui-icon-ink` may, because its one reader is the glyph itself:
     // a button or a chip that sets it on itself inks its glyph, never its
     // words. (Another element's ink knob, `--ui-avatar-ink`, is held by that
-    // element's spec, as the header says.)
+    // element's spec, as the header says.) A disclosure chevron reads it
+    // too, behind the row's `--ui-disclosure-ink` (R2): still a glyph.
     const readers = lawRules().filter((rule) =>
       /var\(\s*--ui-icon-ink\b/.test(rule.body),
     );
-    expect(readers.map((rule) => rule.file)).toEqual([ICON]);
-    expect(readers.map((rule) => rule.selector)).toEqual([':where(.ui-icon)']);
+    expect(readers.map((rule) => rule.file)).toEqual([ICON, ICON]);
+    expect(readers.map((rule) => rule.selector)).toEqual([
+      ':where(.ui-icon)',
+      "ui-icon:where([data-name='nav.disclosure']):not(svg)",
+    ]);
   });
 
   it('no cut of the accent is mixed into an ink', () => {
@@ -504,7 +599,7 @@ describe('5 · the accent as `color`', () => {
 
   it('reads a glyph by the END of its selector, whatever state follows the name', () => {
     for (const glyph of [
-      '.staff-sheet__pill[aria-expanded="true"] .ui-icon',
+      '.x-trigger[aria-expanded="true"] .ui-icon',
       ".ui-chip[data-tint='accent'][data-selected] > .ui-icon:first-child",
       ".ui-badge[data-tone='accent']:not([data-on-media]) .ui-badge__glyph",
       '.booking-pick__check',
@@ -704,14 +799,9 @@ const ON_ACCENT_ALLOWED: readonly Allowed[] = [
     reason: 'the active pin’s glyph: a mark',
   },
   {
-    file: 'libs/features/shared/catalog/src/lib/gallery/showcase-gallery.css',
-    selector: '.showcase-gallery__check',
-    reason: 'the chosen frame’s check: a mark',
-  },
-  {
-    file: 'libs/features/shared/catalog/src/lib/service-card/service-card.css',
-    selector: '.cr-service-card__check[data-selected]',
-    reason: 'the chosen service’s check: a mark',
+    file: 'libs/ui/controls/src/lib/selection-mark/selection-mark.css',
+    selector: '.ui-selection-mark[data-selected]',
+    reason: 'the chosen picture’s check on the accent disc: a mark',
   },
   {
     file: 'libs/ui/controls/src/lib/person-tile/person-tile.css',

@@ -78,7 +78,12 @@ const ROUTES: Readonly<Record<string, Scan>> = {
   '': {
     as: As.Public,
     visit: '/',
-    drawn: ['.team-card', '.location-card', '.locations-map__pin'],
+    // The section's map is `ui-map`: its pins are the design system's.
+    drawn: [
+      '.team-card',
+      '.location-card',
+      '[data-locations-map] .ui-map__pin',
+    ],
   },
   auth: { as: As.Public, visit: '/auth' },
   onboarding: {

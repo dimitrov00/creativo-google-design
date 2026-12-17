@@ -237,10 +237,11 @@ export function containerValues(element) {
     return [{ context: 'listRow' }];
   }
   // No context: SwiftUI has no notice, so it writes its action's style once
-  // inside itself, as a custom view would, and stands wherever it is put.
+  // inside itself, as a custom view would, and stands wherever it is put:
+  // the accent's bordered button at 44 (`notice.ts`, owner ruling R11).
   if (name === 'ui-notice') {
     return [
-      { buttonStyle: 'bordered', tint: 'neutral', controlSize: 'regular' },
+      { buttonStyle: 'bordered', tint: 'accent', controlSize: 'regular' },
     ];
   }
   if (name === 'form' && carries(element, 'uiForm')) {
@@ -619,6 +620,44 @@ const CONTROLS = 'libs/ui/controls/src/lib';
 const asBoolean = (value) => value !== 'false';
 
 /**
+ * What a value field (`ui-unit-field`, `ui-time-field`) draws round its value
+ * when `uiValueFieldStyle` is unset: the capsule, `bordered`, in every place
+ * (≙ the capsule a compact `DatePicker` draws round its value wherever it
+ * stands; R18). Its element's own default (`unit-field.ts`, `time-field.ts`;
+ * the spec pins the two together): no context picks it, so a written
+ * `bordered` restates the field everywhere and only `plain` differs.
+ */
+export const VALUE_FIELD_STYLE_UNSET = 'bordered';
+
+/**
+ * A value field's entry: its rung from the table where it stands, and its
+ * style, which no place changes (`VALUE_FIELD_STYLE_UNSET`, the same before
+ * Phase 6 and after) — so a written `bordered` restates the field even where
+ * the template does not say where it stands (`placeless`).
+ */
+function valueFieldContext(label) {
+  return {
+    label,
+    file: `${CONTROLS}/unit-field/unit-field.context.ts`,
+    table: 'VALUE_FIELD_LOOKS',
+    inputs: {
+      uiControlSize: 'controlSize',
+      uiValueFieldStyle: 'valueFieldStyle',
+    },
+    unset: { valueFieldStyle: VALUE_FIELD_STYLE_UNSET },
+    placeless: { uiValueFieldStyle: VALUE_FIELD_STYLE_UNSET },
+    resolve: (m, inputs, environment, look) => ({
+      ...m.resolveValueFieldLook(inputs.controlSize, environment, look),
+      valueFieldStyle: inputs.valueFieldStyle,
+    }),
+    before: {
+      controlSize: 'regular',
+      valueFieldStyle: VALUE_FIELD_STYLE_UNSET,
+    },
+  };
+}
+
+/**
  * How each contextual element but the button resolves its look, from its own
  * `*.context.ts`:
  * - `table` and `resolve`, the table and the resolver it exports: a name,
@@ -628,6 +667,10 @@ const asBoolean = (value) => value !== 'false';
  *   the resolver's field for each), with `unset` (a field's value when
  *   nothing is written) and `parse` (a static attribute's value as the
  *   field takes it); the codemod deletes only `inputs`;
+ * - `placeless`, the inputs whose look no place changes, each with the
+ *   value it takes unset: written as that value, the input restates the
+ *   element wherever it stands, a place the template does not set
+ *   included (a value field's `uiValueFieldStyle="bordered"`);
  * - `flags`, what is no look but steers it (a badge's `uiCorner`);
  * - `instead`, the contexts it is not drawn in and what stands there (an
  *   element with no look of its own, the switch and the date row, has only
@@ -684,26 +727,12 @@ export const ELEMENT_CONTEXTS = Object.freeze({
     inputs: { uiControlSize: 'controlSize', uiFill: 'fill' },
     parse: { fill: asBoolean },
     resolve: 'resolveSearchFieldLook',
-    before: { controlSize: 'regular', fill: false },
+    // The glass has no input (the place's alone, as SwiftUI's toolbar
+    // search): before it read where it stood, no field stood on glass.
+    before: { controlSize: 'regular', fill: false, glass: false },
   },
-  unitField: {
-    label: 'ui-unit-field',
-    file: `${CONTROLS}/unit-field/unit-field.context.ts`,
-    table: 'VALUE_FIELD_LOOKS',
-    inputs: { uiControlSize: 'controlSize' },
-    resolve: (m, inputs, environment, look) =>
-      m.resolveValueFieldLook(inputs.controlSize, environment, look),
-    before: { controlSize: 'regular' },
-  },
-  timeField: {
-    label: 'ui-time-field',
-    file: `${CONTROLS}/unit-field/unit-field.context.ts`,
-    table: 'VALUE_FIELD_LOOKS',
-    inputs: { uiControlSize: 'controlSize' },
-    resolve: (m, inputs, environment, look) =>
-      m.resolveValueFieldLook(inputs.controlSize, environment, look),
-    before: { controlSize: 'regular' },
-  },
+  unitField: valueFieldContext('ui-unit-field'),
+  timeField: valueFieldContext('ui-time-field'),
   switch: {
     label: 'uiSwitch',
     file: `${CONTROLS}/switch/switch.context.ts`,

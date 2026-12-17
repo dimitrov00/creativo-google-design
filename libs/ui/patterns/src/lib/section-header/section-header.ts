@@ -64,8 +64,10 @@ export type UiSectionHeaderEyebrowTone = 'accent' | 'secondary';
  *   optional leading glyph, the title in the title3 role (20/600), an
  *   optional detail, and at most one hugged trailing action («24 ›»,
  *   «Всички ›») that names where it goes and stays inside the column.
- * - `standard` — a list-section label: one quiet footnote line, title and
+ * - `standard` — a list-section label: a quiet footnote line, title and
  *   detail, flush with the group's outer edge; it may pin under the bar.
+ *   A long title wraps onto more lines (≙ a Section header's Text, which
+ *   has no line limit), never an ellipsis; the detail keeps its line.
  * ```html
  * <ui-section-header uiHeaderProminence="increased">
  *   <h3 uiTitle>Посещения</h3>

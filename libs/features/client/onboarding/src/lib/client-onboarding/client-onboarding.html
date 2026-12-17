@@ -73,8 +73,12 @@
           <p uiLede>{{ t('onboarding.about.lede') }}</p>
         </ui-section-header>
 
+        <!-- One size for the form (≙ `.controlSize(.large)` on its
+             stack): every field below takes the large rung from here, and
+             the phone field hands its country picker the regular one. -->
         <ui-stack
           uiSpacing="regular"
+          uiControlSize="large"
           uiReveal
           uiRevealTrigger="mount"
           [uiRevealDelay]="150"
@@ -89,7 +93,6 @@
                 <input
                   type="text"
                   uiTextField
-                  uiControlSize="large"
                   autocomplete="given-name"
                   data-testid="onboarding-first-name"
                   [readonly]="store.pending()"
@@ -124,7 +127,6 @@
                 <input
                   type="text"
                   uiTextField
-                  uiControlSize="large"
                   autocomplete="family-name"
                   data-testid="onboarding-last-name"
                   [readonly]="store.pending()"
@@ -155,7 +157,6 @@
                permission-priming hint is the honest "why" (design §2.5);
                field errors render inside the composite itself. -->
           <ui-phone-field
-            uiControlSize="large"
             [label]="t('onboarding.about.phoneLabel')"
             [hint]="t('onboarding.about.phoneHint')"
             [locale]="activeLang()"
@@ -380,6 +381,7 @@
               uiText
               uiFont="caption"
               uiWeight="regular"
+              uiForegroundStyle="secondary"
               data-testid="onboarding-services-counter"
               aria-live="polite"
             >
@@ -426,16 +428,17 @@
       (serviceSelected)="openDetails($event.id)"
       (closed)="closeDetails()"
     >
+      <!-- One toggle, the sheet's action in both states, so it stays the
+           primary and keeps its trailing dock. Selected, its «Remove» steps
+           down to the look of the bar's other controls, glass (≙ iOS 26
+           `.buttonStyle(.glass)`); the bar gives the rest (`floatingBar`:
+           the filled primary, the large rung). -->
       <button
         sheet-actions
         type="button"
         uiButton
         uiPrimaryAction
-        [uiButtonStyle]="
-          isServiceSelected(details.id) ? 'bordered' : 'borderedProminent'
-        "
-        [uiTint]="isServiceSelected(details.id) ? 'neutral' : undefined"
-        uiControlSize="large"
+        [uiButtonStyle]="isServiceSelected(details.id) ? 'glass' : 'automatic'"
         data-testid="onboarding-service-sheet-toggle"
         [disabled]="capReached() && !isServiceSelected(details.id)"
         (click)="toggleDetailsService(); serviceSheet.close()"

@@ -30,6 +30,11 @@ import {
  *    on the same element could otherwise win.
  * 4. `tokens.css` declares `--sys-corner-shape` once, as `squircle` or
  *    `round` (`round` turns every squircle off).
+ * 5. An element may read its shape through its own documented corner knob,
+ *    `var(--ui-<element>-corner-shape, <the value above>)`, for a caller
+ *    that reshapes its corners through its radius knob too, so corners that
+ *    mix the two keep each its own shape (a toolbar group's round ends and
+ *    squircle seams, 2026-12-16). The fallback is held to rules 1 and 3.
  *
  * These cases read the tree as it is written: every stylesheet and every
  * component's inline `styles` under the DS, the features and the two apps,
@@ -122,11 +127,19 @@ function ladderOutlaws(
     .filter(hasLadderRadius)
     .filter(
       (rule) =>
-        declared(rule.body, 'corner-shape') !==
+        lawShape(declared(rule.body, 'corner-shape')) !==
         (allowed(rule) ? 'round' : 'var(--sys-corner-shape)'),
     )
     .map(where);
 }
+
+/**
+ * A shape read through an element's own corner knob, `var(--ui-…-corner-shape,
+ * <fallback>)`, is judged by its fallback (rule 5); any other value as it is.
+ */
+const CORNER_KNOB = /^var\(--ui-[a-z-]+-corner-shape, (.+)\)$/;
+const lawShape = (shape: string | undefined): string | undefined =>
+  shape === undefined ? undefined : (CORNER_KNOB.exec(shape)?.[1] ?? shape);
 
 const shapeOf = (radiusProperty: string): string =>
   radiusProperty.replace(/^border-(.+)-radius$/, 'corner-$1-shape');
@@ -156,7 +169,7 @@ function roundOutlaws(rules: readonly CssRule[]): string[] {
   return rules
     .filter((rule) => radii(rule).some(({ value }) => isRoundByNature(value)))
     .filter((rule) => {
-      const shape = declared(rule.body, 'corner-shape');
+      const shape = lawShape(declared(rule.body, 'corner-shape'));
       if (shape === 'var(--sys-corner-shape)') return true;
       return ladder.has(rule.file) && shape !== 'round';
     })
@@ -297,6 +310,47 @@ describe('the corner rule on inline cases', () => {
         ),
       ),
     ).toEqual([]);
+  });
+
+  it('a shape read through the element’s own corner knob, judged by its fallback', () => {
+    expect(
+      ladderOutlaws(
+        sheet(
+          '.a { border-radius: var(--a-radius, var(--control-radius-regular)); corner-shape: var(--ui-a-corner-shape, var(--sys-corner-shape)); }',
+        ),
+      ),
+    ).toEqual([]);
+    expect(
+      ladderOutlaws(
+        sheet(
+          '.a { border-radius: var(--a-radius, var(--control-radius-regular)); corner-shape: var(--ui-a-corner-shape, round); }',
+        ),
+      ),
+    ).toHaveLength(1);
+    // A knob that is not the element's corner knob is no excuse.
+    expect(
+      ladderOutlaws(
+        sheet(
+          '.a { border-radius: var(--control-radius-regular); corner-shape: var(--x, var(--sys-corner-shape)); }',
+        ),
+      ),
+    ).toHaveLength(1);
+    const ladder =
+      '.l { border-radius: var(--control-radius-regular); corner-shape: var(--sys-corner-shape); } ';
+    expect(
+      roundOutlaws(
+        sheet(
+          `${ladder}.a { border-radius: var(--a-radius, var(--control-radius-capsule)); corner-shape: var(--ui-a-corner-shape, round); }`,
+        ),
+      ),
+    ).toEqual([]);
+    expect(
+      roundOutlaws(
+        sheet(
+          `${ladder}.a { border-radius: var(--a-radius, var(--control-radius-capsule)); corner-shape: var(--ui-a-corner-shape, var(--sys-corner-shape)); }`,
+        ),
+      ),
+    ).toHaveLength(1);
   });
 
   it('a ladder rule the allow-list sends back to round', () => {

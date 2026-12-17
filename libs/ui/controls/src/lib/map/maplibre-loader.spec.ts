@@ -245,7 +245,7 @@ describe('MapLibre reaches a page only through the loader', () => {
     }
   });
 
-  it('finds what it guards — the loader, both maps, the global sheets', () => {
+  it('finds what it guards — the loader, the map, a feature that draws one, the global sheets', () => {
     const scanned = sources().map((path) => relative(ROOT, path));
     expect(scanned).toEqual(
       expect.arrayContaining([

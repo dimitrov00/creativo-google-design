@@ -33,6 +33,7 @@ import {
 } from '@creativo/ui/charts';
 import { UiButton } from '@creativo/ui/button';
 import { UiChip, UiSegmentedControl, UiSkeleton } from '@creativo/ui/controls';
+import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
 import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
@@ -47,6 +48,7 @@ import {
   UiCard,
   UiListGroup,
   UiListRow,
+  UiSectionHeader,
   UiSheetHeader,
   type UiAlertAction,
   UiAlert,
@@ -62,7 +64,7 @@ import {
   analyticsInfoVm,
   rangeOf,
 } from '../analytics.presenter';
-import type { AnalyticsDrill } from '../analytics.vm';
+import { type AnalyticsDrill, AnalyticsTrendGlyph } from '../analytics.vm';
 import { StaffAnalyticsStore } from '../staff-analytics.store';
 import { AnalyticsRangeSheet } from './analytics-range-sheet';
 import { injectAnalyticsScreen } from './analytics-screen-context';
@@ -114,6 +116,7 @@ function homeQueryOf(params: ParamMap): Params {
     UiChip,
     UiForegroundStyleDirective,
     UiFrameDirective,
+    UiHeaderProminenceDirective,
     UiHeatmap,
     UiIcon,
     UiLabel,
@@ -125,6 +128,7 @@ function homeQueryOf(params: ParamMap): Params {
     UiPaddingDirective,
     UiRadar,
     UiRingChart,
+    UiSectionHeader,
     UiSegmentedControl,
     UiSkeleton,
     UiStack,
@@ -165,6 +169,14 @@ export class AnalyticsCardPage {
   });
 
   protected readonly ChartView = AnalyticsChartView;
+  protected readonly TrendGlyph = AnalyticsTrendGlyph;
+
+  /**
+   * The bar has landed (its large figure under it): the chart switch fades
+   * out of it, its chart scrolled away (≙ a `ToolbarItem` the view
+   * removes; `ui-sheet-header`'s `uiLandedChange`).
+   */
+  protected readonly landed = signal(false);
 
   /** The switch's pick; `null` is the card's first view. */
   private readonly view = signal<AnalyticsChartView | null>(null);

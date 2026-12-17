@@ -64,9 +64,10 @@
     <input uiTextField placeholder="Your name" tabindex="-1" />
     } @case ('text-editor') {
     <ui-text-editor
-      [uiMarkdown]="editorMarkdown"
-      [uiWords]="editor.words"
-      [uiLabel]="editor.label"
+      data-sc-verbatim
+      [uiMarkdown]="editorMarkdown()"
+      [uiWords]="editor().words"
+      [uiLabel]="editor().label"
     />
     } @case ('form') {
     <form uiForm class="sc-thumb__form">
@@ -203,6 +204,13 @@
         <span uiTrailing>Ivan</span>
       </ui-list-row>
     </ui-list-group>
+    } @case ('disclosure-group') {
+    <ui-list-group>
+      <ui-disclosure-group uiLabel="Discounts" [uiExpanded]="true">
+        <span uiTrailing>2 applied</span>
+        <span>Birthday · Tenth visit</span>
+      </ui-disclosure-group>
+    </ui-list-group>
     } @case ('menu') {
     <!-- A menu is an overlay: its trigger stands for it here. -->
     <span uiButton uiButtonStyle="bordered" uiTint="neutral">
@@ -303,7 +311,11 @@
     } @case ('marked-text') {
     <span uiText uiFont="title3"><ui-marked-text [uiRuns]="runs" /></span>
     } @case ('rich-text') {
-    <ui-rich-text [uiBlocks]="richBlocks" [uiHeadingLevel]="3" />
+    <ui-rich-text
+      data-sc-verbatim
+      [uiBlocks]="richBlocks()"
+      [uiHeadingLevel]="3"
+    />
     } @case ('line-limit') {
     <span uiText uiFont="body" uiLineLimit="2"
       >Free beard shaping with a hot towel</span
@@ -379,6 +391,9 @@
       >(128)</ui-rating
     >
     } @case ('swipe-actions') {
+    <!-- A picture of a swiped row: the row in its own ui-swipe-actions, as
+         in use (which brings the element's sheet, so the segments beside it
+         are drawn as the swipe shows them), its actions laid out beside. -->
     <ui-stack
       uiAxis="horizontal"
       uiSpacing="tight"
@@ -386,12 +401,14 @@
       uiFrameWidth="17rem"
     >
       <ui-list-group uiFrame uiFrameWidth="7.5rem">
-        <ui-list-row uiSize="regular">Craft night</ui-list-row>
+        <ui-swipe-actions>
+          <ui-list-row uiSize="regular">Craft night</ui-list-row>
+        </ui-swipe-actions>
       </ui-list-group>
       <button uiSwipeAction>
         <ui-icon uiName="program.duplicate" />Duplicate
       </button>
-      <button uiSwipeAction uiTint="destructive">
+      <button uiSwipeAction uiRole="destructive">
         <ui-icon uiName="booking.removeLine" />Delete
       </button>
     </ui-stack>
@@ -406,15 +423,12 @@
     <ui-list-group>
       <ui-list-row uiSize="regular">
         Repeats
-        <span
+        <ui-choice-menu
           uiTrailing
-          uiButton
-          uiButtonStyle="bordered"
-          uiTint="neutral"
-          uiControlSize="small"
-        >
-          Every week <ui-icon uiName="field.popUp" />
-        </span>
+          uiLabel="Repeats"
+          [uiOptions]="repeats"
+          uiSelectedId="weekly"
+        />
       </ui-list-row>
     </ui-list-group>
     } @case ('choice-tiles') {
@@ -438,21 +452,27 @@
       uiAllLabel="All shops"
       uiLabel="Shops"
     />
+    } @case ('selection-mark') {
+    <ui-media-card
+      uiSrc="/work/modern-cut.jpg"
+      uiRatio="1 / 1"
+      uiRadius="regular"
+      [uiScrim]="false"
+    >
+      <ui-selection-mark uiOverlayTrailing uiSelected />
+    </ui-media-card>
     } @case ('count-stepper') {
     <ui-count-stepper [uiValue]="2" uiLabel="protection" />
     } @case ('unit-field') {
     <ui-list-group>
       <ui-list-row uiSize="regular">
         Duration
-        <span
+        <ui-unit-field
           uiTrailing
-          uiButton
-          uiButtonStyle="bordered"
-          uiTint="neutral"
-          uiControlSize="small"
-        >
-          <ui-unit-field uiValue="30" uiUnit="min" uiLabel="Duration" />
-        </span>
+          uiValue="30"
+          uiUnit="min"
+          uiLabel="Duration"
+        />
       </ui-list-row>
     </ui-list-group>
     } @case ('amount-field') {
@@ -467,15 +487,7 @@
     <ui-list-group>
       <ui-list-row uiSize="regular">
         Start
-        <span
-          uiTrailing
-          uiButton
-          uiButtonStyle="bordered"
-          uiTint="neutral"
-          uiControlSize="small"
-        >
-          <ui-time-field uiValue="09:30" uiLabel="Start" />
-        </span>
+        <ui-time-field uiTrailing uiValue="09:30" uiLabel="Start" />
       </ui-list-row>
     </ui-list-group>
     } @case ('code-field') {
@@ -571,7 +583,7 @@
       </span>
     </ui-stack>
     } @case ('media-card') {
-    <ui-media-card [uiSrc]="null" uiRadius="regular">
+    <ui-media-card uiSrc="/work/fade-styling.jpg" uiRadius="regular">
       <span uiCaption uiText uiFont="callout" uiWeight="bold">Fade</span>
       <span uiCaption uiText uiFont="footnote" uiForegroundStyle="secondary"
         >45 min</span
@@ -580,7 +592,7 @@
     } @case ('ambient-video') {
     <!-- A film is heavy: a still frame is drawn, and no video is started. -->
     <ui-media-card
-      [uiSrc]="null"
+      uiSrc="/work/landing-poster.jpg"
       uiRatio="16 / 9"
       uiRadius="regular"
       [uiScrim]="false"

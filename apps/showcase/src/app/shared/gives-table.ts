@@ -125,8 +125,13 @@ export class ScGivesProbe {
     }
   `,
   styles: `
+    /* One column no wider than the page: a grid's auto column takes its
+       widest table's min-content (595px at 390, the list-row page scrolled
+       sideways), so the track is told it may shrink and each table fits or
+       scrolls inside its own box. */
     :host {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: var(--sys-space-regular);
     }
   `,

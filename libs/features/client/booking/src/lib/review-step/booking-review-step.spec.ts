@@ -1,5 +1,6 @@
 import { Component, input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import type { Translation } from '@jsverse/transloco';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -74,7 +75,10 @@ const CARRIED = MoveErrorCode.CarriedSeatUnplaceable;
  */
 const COPY: Translation = {
   booking: {
-    review: { withBarber: 'with {{name}}' },
+    review: {
+      withBarber: 'with {{name}}',
+      showOnMap: 'Покажи {{location}} на картата',
+    },
     reach: { call: 'REACH:call', contact: 'REACH:contact' },
   },
   operation: { reference: 'REF:{{ref}}', referenceCopied: 'REF:copied' },
@@ -96,6 +100,7 @@ const COPY: Translation = {
 class InertMap {
   readonly uiPins = input<readonly UiMapPin[]>([]);
   readonly uiSelectedPinId = input<string | null>(null);
+  readonly uiSelectable = input(true);
   readonly uiColorScheme = input<string>('light');
   readonly uiSelectedZoom = input(14);
 }
@@ -332,6 +337,37 @@ describe('BookingReviewStep — a move somebody on the visit cannot follow', () 
     // The catalogue does not list Petar, so the id stands in for his name.
     expect(riders[0]?.textContent).toContain('with petar');
     expect(riders[0]?.textContent).toContain('14:00');
+  });
+
+  it('heads every section with an increased section header, its one action plain and small from the place (O15)', async () => {
+    const { fixture } = await render(gateway);
+    const host = fixture.nativeElement as HTMLElement;
+
+    const sections = [
+      'booking-review-lines',
+      'booking-review-riders',
+      'booking-review-note-section',
+      'booking-review-contact',
+    ]
+      .map((id) => query(fixture, id))
+      .filter((section) => section !== null);
+    expect(sections.length).toBeGreaterThanOrEqual(2);
+    for (const section of sections) {
+      const head = section.querySelector('ui-section-header');
+      expect(head?.getAttribute('data-header-prominence')).toBe('increased');
+      expect(head?.querySelector('h2[uititle]')).not.toBeNull();
+      const action = head?.querySelector('button[uisectionaction]');
+      if (action) {
+        expect(action.getAttribute('data-button-style')).toBe('plain');
+        expect(action.getAttribute('data-control-size')).toBe('small');
+      }
+    }
+    // The step's own title keeps the wizard's one heading recipe.
+    expect(
+      host
+        .querySelector('ui-section-header')
+        ?.getAttribute('data-header-prominence'),
+    ).not.toBe('increased');
   });
 
   it('says why in the refusal’s OWN words and puts the shop one tap away', async () => {
@@ -614,5 +650,31 @@ describe('BookingReviewStep — the day and the window, on the shop’s wall clo
     fixture.detectChanges();
 
     expect(text(fixture, 'booking-review-when')).toContain('Януари 2027 г.');
+  });
+});
+
+/*
+ * The place card's map is a picture of the visit's shop (≙ `Map { Marker }`
+ * with no selection): its one pin is no control — nothing on this step is
+ * chosen on the map — drawn filled, with the camera on it. Its edge chip
+ * only brings the shop back into view, and is named for that.
+ */
+describe('BookingReviewStep — the place card’s map', () => {
+  beforeEach(() => TestBed.resetTestingModule());
+
+  it('draws the visit’s shop as a picture, not a pin to choose', async () => {
+    const { fixture } = await render(server());
+    const map = fixture.debugElement.query(By.directive(InertMap))
+      .componentInstance as InertMap;
+
+    expect(map.uiPins().map((pin) => [pin.id, pin.label])).toEqual([
+      ['loc-center', 'Креативо · Център'],
+    ]);
+    expect(map.uiPins()[0]?.indicatorLabel).toBe(
+      'Покажи Креативо · Център на картата',
+    );
+    expect(map.uiSelectable()).toBe(false);
+    expect(map.uiSelectedPinId()).toBe('loc-center');
+    expect(map.uiSelectedZoom()).toBe(14.5);
   });
 });

@@ -25,7 +25,7 @@ import { ScFigure, ScFigures } from '@showcase/shared/figure';
     UiStack,
   ],
   template: `
-    <sc-figures>
+    <sc-figures class="button__glass-figures">
       @for (size of sizes; track size) {
         <sc-figure
           scTone="media"
@@ -92,6 +92,7 @@ import { ScFigure, ScFigures } from '@showcase/shared/figure';
       </sc-figure>
     </sc-figures>
   `,
+  styleUrl: './glass-and-on-media.example.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ButtonGlassAndOnMediaExample {

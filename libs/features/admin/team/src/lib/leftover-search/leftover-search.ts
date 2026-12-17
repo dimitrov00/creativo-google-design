@@ -20,8 +20,9 @@ import { UiButton } from '@creativo/ui/button';
  * There they are opened, given to another barber, moved or cancelled.
  *
  * The notice's action: its host goes into `ui-notice` as
- * `uiNoticeActions`, a bordered neutral button at the regular size like
- * every notice's. It reads nothing and decides nothing.
+ * `uiNoticeActions`, and the notice draws it as every notice's action — the
+ * accent's bordered button at the regular size (owner ruling R11). It reads
+ * nothing and decides nothing.
  */
 @Component({
   selector: 'lib-leftover-search',

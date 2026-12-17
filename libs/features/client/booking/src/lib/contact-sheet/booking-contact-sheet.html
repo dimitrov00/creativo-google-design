@@ -85,9 +85,17 @@
       <!-- Persistence is asked for, never assumed, and only for what the
            profile can take from here: the NAME (FIX 2). The switch shows
            while the typed name differs from the profile's; a changed phone
-           or e-mail gets one quiet line saying it stays with this booking. -->
+           or e-mail gets one quiet line saying it stays with this booking.
+           The two are ONE section (≙ `Section { if nameDiffers { Toggle } }
+           footer: { if contactDiffers { Text(…) } }`): the switch is its row,
+           and the line is its footer, saying what follows from it — the
+           name is what the profile keeps, the phone and e-mail are not.
+           SwiftUI draws a section whose row is absent as its footer alone,
+           so the line keeps the same look with or without the switch. The
+           stack is the section: its compact step is the one every section
+           footer stands at under its group (`uiSectionFooter`). -->
       @if (nameDiffers() || contactDiffers()) {
-      <ui-stack uiSpacing="tight">
+      <ui-stack uiSpacing="compact">
         @if (nameDiffers()) {
         <ui-list-group>
           <ui-list-row uiSize="large">
@@ -103,12 +111,7 @@
           </ui-list-row>
         </ui-list-group>
         } @if (contactDiffers()) {
-        <p
-          uiText
-          uiFont="caption"
-          uiForegroundStyle="secondary"
-          data-testid="booking-contact-this-booking-only"
-        >
+        <p uiSectionFooter data-testid="booking-contact-this-booking-only">
           {{ t('booking.contact.contactThisBookingOnly') }}
         </p>
         }

@@ -46,10 +46,13 @@
   [data-font='footnote'] {
     font: var(--sys-font-footnote);
   }
+  /* A type role sets type and nothing else (≙ `.font(.caption)`, which
+     leaves the foreground alone): a caption that reads quiet says so with
+     `uiForegroundStyle="secondary"` beside it (owner ruling R9,
+     2026-12-16). */
   [data-font='caption'] {
     font: var(--sys-font-caption);
     letter-spacing: var(--sys-tracking-caption);
-    color: var(--sys-color-secondary-label);
   }
 
   /* uiWeight is an EXPLICIT override (≙ .fontWeight beating the font's
@@ -161,6 +164,20 @@
     line-clamp: var(--ui-line-limit);
     overflow: hidden;
     overflow-wrap: anywhere;
+  }
+  /* ONE line is cut at its tail, mid-word if it must (≙ `.lineLimit(1)`
+     with the default `.truncationMode(.tail)`): «Мария Иванова-Пет…»,
+     never «Мария Иванова-…» with room to spare. The clamp above breaks
+     at the last whole word that fits, which is right between lines and
+     wrong at the end of the only one; a line that never wraps and ends
+     in the ellipsis where the box ends is the tail. A box, as the clamp
+     is, so it sits where a clamped one sits. */
+  [data-line-limit='1'] {
+    display: block;
+    -webkit-line-clamp: none;
+    line-clamp: none;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
   [data-padding='none'] {
@@ -568,9 +585,10 @@
   /* ── Disabled (data-disabled) ──
      ≙ SwiftUI .disabled(_:): dimmed, inert. Written by the DS controls'
      own disabled inputs (ui-otp-field, ui-slider, ui-date-field,
-     ui-phone-field) on hosts that are not native form controls — native
-     controls keep the native `disabled` attribute and their own `:disabled`
-     rules (same recipe, same token).
+     ui-phone-field, ui-unit-field, ui-time-field, ui-text-editor) on
+     hosts that are not native form controls — native controls keep the
+     native `disabled` attribute and their own `:disabled` rules (same
+     recipe, same token).
 
      The SUBTREE goes inert rather than the host, so the host itself stays
      hit-testable and can show the disabled cursor below. A host that is
@@ -589,6 +607,12 @@
      `:disabled` (native controls), `aria-disabled` (surfaces that only claim
      it) and `data-disabled` (the modifier above) all read the same.
 
+     THE ARROW (owner ruling R8, 2026-12-16): macOS keeps the plain arrow
+     over a disabled control (≙ `.disabled(true)` in SwiftUI on the Mac);
+     no system draws a «not allowed» sign over it. The dimmed control says
+     it is off; the pointer stays the pointer. A pressable surface's hand
+     (`cursor: pointer`) goes with it, so this rule still says the cursor.
+
      `pointer-events: auto` is the load-bearing half. The UA stylesheet drops
      disabled form controls out of hit-testing entirely, so the pointer never
      lands ON the control — it lands on whatever is behind it, inherits THAT
@@ -603,7 +627,7 @@
   [aria-disabled='true'],
   [data-disabled] {
     pointer-events: auto;
-    cursor: not-allowed;
+    cursor: default;
   }
 
   /* ── Material (uiMaterial → data-material) ──

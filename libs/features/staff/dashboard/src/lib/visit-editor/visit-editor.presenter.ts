@@ -12,8 +12,13 @@ import {
   type UserId,
 } from '@core/primitives';
 import { AppointmentLifecycleSystem, TextMatchSystem } from '@core/systems';
-import type { UiChoiceOption, UiSegment } from '@creativo/ui/controls';
+import type {
+  UiChoiceOption,
+  UiMapPin,
+  UiSegment,
+} from '@creativo/ui/controls';
 import type { ServiceCoverTile } from '@creativo/features/shared/catalog';
+import { listWords } from '@creativo/features/shared/visits';
 import { ClockClosing, formatClock } from '@creativo/ui/wall-clock';
 import { ROW_VERB_WORD } from '../row-verb';
 import type {
@@ -30,6 +35,7 @@ import {
   type FrameVerdictSlice,
   type LegRowVm,
   PhotoDoor,
+  type PhotoDoorVm,
   RESOLUTION_HEADS,
   type ResolutionHeadVm,
   ResolutionWord,
@@ -90,7 +96,6 @@ export function visitEditorWordsOf(
     achievementsTitle: copy('clientCard.achievements.title'),
     duration: copy('staff.visit.duration'),
     end: copy('staff.visit.end'),
-    shop: copy('staff.visit.shop'),
     shopList: copy('staff.visit.shopList'),
     shopMap: copy('staff.visit.shopMap'),
     shopUnknown: copy('staff.visit.shopUnknown'),
@@ -126,15 +131,10 @@ export function visitEditorWordsOf(
     voucherNothingLeft: copy('staff.visit.voucherNothingLeft'),
     voucherVoid: copy('staff.visit.voucherVoid'),
     appliedRow: copy('staff.visit.appliedRow'),
-    removeDiscount: copy('staff.visit.removeDiscount'),
-    removeVoucher: copy('staff.visit.removeVoucher'),
-    tip: copy('staff.visit.tip'),
     tipNone: copy('staff.visit.tipNone'),
     tipPageAmount: copy('staff.visit.tipPageAmount'),
     forWhom: copy('staff.visit.forWhom'),
     variant: copy('staff.visit.variant'),
-    removeService: copy('staff.visit.removeService'),
-    removeClient: copy('staff.visit.removeClient'),
     visitCall: copy('staff.day.visitCall'),
     byCatalogue: copy('staff.visit.byCatalogue'),
     atShop: copy('staff.visit.atShop'),
@@ -160,6 +160,19 @@ export function visitEditorWordsOf(
     voucherLeft: (amount) => voucherLeft.replace('{{amount}}', amount),
     discountHasGrant: (label) => discountHasGrant.replace('{{label}}', label),
     newClientParts: (parts) => newClientParts.replace('{{parts}}', parts),
+    removeNamed: (name) => translate('staff.visit.removeNamed', { name }),
+    removeServiceNamed: (name) =>
+      translate('staff.visit.removeServiceNamed', { name }),
+    removeClientNamed: (name) =>
+      translate('staff.visit.removeClientNamed', { name }),
+    removeDiscountNamed: (name) =>
+      translate('staff.visit.removeDiscountNamed', { name }),
+    removeVoucherNamed: (name) =>
+      translate('staff.visit.removeVoucherNamed', { name }),
+    pickerName: (label, value) =>
+      translate('staff.pickerName', { label, value }),
+    list: (items) => listWords(items, translate),
+    showOnMap: (location) => translate('staff.visit.showOnMap', { location }),
   };
 }
 
@@ -209,17 +222,17 @@ export function shopViews(words: VisitEditorWords): readonly UiSegment[] {
 }
 
 /**
- * THE DOORS, as the sheet's every pop-up offers its options — the DS
- * choice menu, the chair's and «Вид»'s own (owner, 2026-09-17: "why is
- * it not using our ui menu the other dropdowns are using?"). The camera
- * is offered only where the engine has one to ask for (`camera`, the host's
- * or the engine's own answer).
+ * THE DOORS, the commands of «Добави снимка»'s menu — the DS menu the
+ * sheet's other pop-ups open in (owner, 2026-09-17: "why is it not using
+ * our ui menu the other dropdowns are using?"), as commands, not a value's
+ * options (R13). The camera is offered only where the engine has one to ask
+ * for (`camera`, the host's or the engine's own answer).
  */
 export function photoDoors(
   words: VisitEditorWords,
   camera: boolean,
-): readonly UiChoiceOption[] {
-  const doors: UiChoiceOption[] = [];
+): readonly PhotoDoorVm[] {
+  const doors: PhotoDoorVm[] = [];
   if (camera) {
     doors.push({
       id: PhotoDoor.Camera,
@@ -270,9 +283,25 @@ export function shopReadoutOf(
   return shop?.label ?? words.shopUnknown;
 }
 
-/** The row, spoken: «Салон: Креативо · Център». */
-export function shopRowName(readout: string, words: VisitEditorWords): string {
-  return `${words.shop}: ${readout}`;
+/**
+ * The «Салон» map's pins: a shop each, named by its place, and its edge
+ * chip named for what the chip does — it brings the shop into view and
+ * picks nothing (`ui-map`: ≙ a control that moves the `Map`'s `position`
+ * and leaves its `selection`, as `MapUserLocationButton` re-centres without
+ * choosing), so it says «Покажи Център на картата», never the pin's bare
+ * name, which picks.
+ */
+export function shopPinsOf(
+  shops: readonly VisitEditorShopOption[],
+  words: VisitEditorWords,
+): readonly UiMapPin[] {
+  return shops.map((shop) => ({
+    id: shop.id,
+    lat: shop.lat,
+    lng: shop.lng,
+    label: shop.label,
+    indicatorLabel: words.showOnMap(shop.label),
+  }));
 }
 
 /* ── The frame ─────────────────────────────────────────────────────────── */
@@ -591,7 +620,7 @@ export function legRowsVm(input: LegRowsInput): readonly LegRowVm[] {
       line: legLine(leg, option?.variantLabel ?? null, input),
       clientLabel,
       stored: input.storedSeats.has(leg.seatId),
-      forWhomName: `${words.forWhom}: ${clientLabel}`,
+      forWhomName: words.pickerName(words.forWhom, clientLabel),
       // A service's variants as choices — empty for a service that has none.
       variantChoices: services
         .filter(
@@ -604,8 +633,8 @@ export function legRowsVm(input: LegRowsInput): readonly LegRowVm[] {
           testId: `staff-visit-variant-pick-${entry.variantId}`,
         })),
       variantKey,
-      variantName: `${words.variant}: ${variantLabel}`,
-      removeName: `${words.removeService}: ${title}`,
+      variantName: words.pickerName(words.variant, variantLabel),
+      removeName: words.removeServiceNamed(title),
     };
   });
 }
@@ -954,12 +983,30 @@ export function clientLineOf(
     .join(' · ');
 }
 
-/** A party person's way off, spoken: «Махни: Мартин». */
+/**
+ * A party person's way off, spoken: «Махни от посещението: Мартин» — one
+ * interpolated word (`staff.visit.removeClientNamed`), so each language
+ * orders its own, as the swipe's `removeActionName` below does.
+ */
 export function removeClientName(
   label: string,
   words: VisitEditorWords,
 ): string {
-  return `${words.removeClient}: ${label}`;
+  return words.removeClientNamed(label);
+}
+
+/**
+ * A party person's swipe action, spoken: «Премахни: Мартин» — one
+ * interpolated word (`staff.visit.removeNamed`, the block sheet's chairs say
+ * theirs with it too), so each language orders its own. It starts with the
+ * word the action shows, «Премахни» (WCAG 2.5.3), which the «−»'s «Махни от
+ * посещението» does not.
+ */
+export function removeActionName(
+  label: string,
+  words: VisitEditorWords,
+): string {
+  return words.removeNamed(label);
 }
 
 /** The dock's call, spoken: «Обади се — Мартин». */

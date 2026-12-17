@@ -27,9 +27,20 @@ import { UiPageActionBar } from '@creativo/ui/patterns';
  * ```html
  * <lib-booking-step-layout>
  *   …step content…
- *   <button stepActions uiButton uiButtonStyle="borderedProminent">Continue</button>
+ *   <div stepActions uiPageActions uiFill class="booking-x__actions">
+ *     <button uiButton uiPrimaryAction>Continue</button>
+ *   </div>
  * </lib-booking-step-layout>
  * ```
+ *
+ * **A step's controls go in ONE `uiPageActions` group** (import
+ * `UiPageActions`). A control projected bare through `[stepActions]` is
+ * drawn in the bar but stands where it was written, in the step's
+ * content, because DI follows the declaration, not the projection: it
+ * would take the content look and need its style written. The group
+ * stands what it holds in the bar (`floatingBar`), so the primary takes the
+ * bar's filled look and the rest its glass with no style written; `uiFill`
+ * gives the group the bar's room, and the group's own class lays it out.
  *
  * **Every step component using this MUST set `:host { display: contents }`.**
  * Otherwise the step's own host element becomes the flex item instead of

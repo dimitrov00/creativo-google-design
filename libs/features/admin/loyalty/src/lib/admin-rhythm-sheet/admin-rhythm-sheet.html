@@ -36,8 +36,10 @@
         @for (group of groups; track group.id) {
         <ui-stack uiSpacing="compact">
           <!-- A category's heading over its run: the sheet's list label
-               (the sheet says `standard` for every heading in it). -->
-          <ui-section-header class="admin-rhythm-sheet__group-title">
+               (the sheet says `standard` for every heading in it), on the
+               rows' inset the body says. A long shop-named category wraps
+               (≙ a Section header, which has no line limit). -->
+          <ui-section-header data-testid="admin-rhythm-category">
             <h3 uiTitle>{{ group.name }}</h3>
           </ui-section-header>
           <cr-service-cover-grid
@@ -104,30 +106,15 @@
             <!-- P8b -->
             <li uiListRow uiSize="regular" uiTrailingDrops>
               <span>{{ t('admin.rhythm.protections.every') }}</span>
-              <span uiTrailing>
-                <ui-choice-menu
-                  [uiOptions]="earnEveryOptions()"
-                  [uiSelectedId]="text(draft.protectionsEarnEvery)"
-                  [uiLabel]="t('admin.rhythm.protections.every')"
-                  [uiPresented]="earnEveryMenu()"
-                  (uiPresentedChange)="earnEveryMenu.set($event)"
-                  (uiPicked)="store.patch({ protectionsEarnEvery: +$event })"
-                >
-                  <button
-                    type="button"
-                    uiInteractive
-                    uiRadius="capsule"
-                    uiMenuTrigger
-                    class="admin-rhythm-sheet__choice"
-                    [attr.aria-label]="t('admin.rhythm.protections.every') + ': ' + earnEveryLabel()"
-                    data-testid="admin-rhythm-protections-every"
-                    (click)="earnEveryMenu.set(true)"
-                  >
-                    <span>{{ earnEveryLabel() }}</span>
-                    <ui-icon uiName="field.popUp" />
-                  </button>
-                </ui-choice-menu>
-              </span>
+              <ui-choice-menu
+                uiTrailing
+                [uiOptions]="earnEveryOptions()"
+                [uiSelectedId]="text(draft.protectionsEarnEvery)"
+                [uiLabel]="t('admin.rhythm.protections.every')"
+                uiTestId="admin-rhythm-protections-every"
+                [(uiPresented)]="earnEveryMenu"
+                (uiPicked)="store.patch({ protectionsEarnEvery: +$event })"
+              />
             </li>
             <!-- P8c -->
             <li uiListRow uiSize="regular" uiLabelWraps>
@@ -146,14 +133,7 @@
             </li>
             }
           </ul>
-          <p
-            uiText
-            uiFont="footnote"
-            uiForegroundStyle="secondary"
-            class="admin-rhythm-sheet__footnote"
-          >
-            {{ t('admin.rhythm.protections.note') }}
-          </p>
+          <p uiSectionFooter>{{ t('admin.rhythm.protections.note') }}</p>
         </ui-stack>
       </ui-stack>
     </div>
@@ -213,30 +193,15 @@
           @if (draft.clientPauseEnabled) {
           <li uiListRow uiSize="regular" uiTrailingDrops>
             <span>{{ t('admin.rhythm.pause.days') }}</span>
-            <span uiTrailing>
-              <ui-choice-menu
-                [uiOptions]="pauseDaysOptions()"
-                [uiSelectedId]="text(draft.clientPauseMaxDaysPerYear)"
-                [uiLabel]="t('admin.rhythm.pause.days')"
-                [uiPresented]="pauseDaysMenu()"
-                (uiPresentedChange)="pauseDaysMenu.set($event)"
-                (uiPicked)="store.patch({ clientPauseMaxDaysPerYear: +$event })"
-              >
-                <button
-                  type="button"
-                  uiInteractive
-                  uiRadius="capsule"
-                  uiMenuTrigger
-                  class="admin-rhythm-sheet__choice"
-                  [attr.aria-label]="t('admin.rhythm.pause.days') + ': ' + pauseDaysLabel()"
-                  data-testid="admin-rhythm-pause-days"
-                  (click)="pauseDaysMenu.set(true)"
-                >
-                  <span>{{ pauseDaysLabel() }}</span>
-                  <ui-icon uiName="field.popUp" />
-                </button>
-              </ui-choice-menu>
-            </span>
+            <ui-choice-menu
+              uiTrailing
+              [uiOptions]="pauseDaysOptions()"
+              [uiSelectedId]="text(draft.clientPauseMaxDaysPerYear)"
+              [uiLabel]="t('admin.rhythm.pause.days')"
+              uiTestId="admin-rhythm-pause-days"
+              [(uiPresented)]="pauseDaysMenu"
+              (uiPicked)="store.patch({ clientPauseMaxDaysPerYear: +$event })"
+            />
           </li>
           }
         </ul>
@@ -255,30 +220,15 @@
         <ul uiListGroup>
           <li uiListRow uiSize="regular" uiTrailingDrops>
             <span>{{ t('admin.rhythm.onBreak.label') }}</span>
-            <span uiTrailing>
-              <ui-choice-menu
-                [uiOptions]="onBreakOptions()"
-                [uiSelectedId]="onBreakChoice()"
-                [uiLabel]="t('admin.rhythm.onBreak.label')"
-                [uiPresented]="onBreakMenu()"
-                (uiPresentedChange)="onBreakMenu.set($event)"
-                (uiPicked)="pickOnBreak($event)"
-              >
-                <button
-                  type="button"
-                  uiInteractive
-                  uiRadius="capsule"
-                  uiMenuTrigger
-                  class="admin-rhythm-sheet__choice"
-                  [attr.aria-label]="t('admin.rhythm.onBreak.label') + ': ' + onBreakLabel()"
-                  data-testid="admin-rhythm-on-break"
-                  (click)="onBreakMenu.set(true)"
-                >
-                  <span>{{ onBreakLabel() }}</span>
-                  <ui-icon uiName="field.popUp" />
-                </button>
-              </ui-choice-menu>
-            </span>
+            <ui-choice-menu
+              uiTrailing
+              [uiOptions]="onBreakOptions()"
+              [uiSelectedId]="onBreakChoice()"
+              [uiLabel]="t('admin.rhythm.onBreak.label')"
+              uiTestId="admin-rhythm-on-break"
+              [(uiPresented)]="onBreakMenu"
+              (uiPicked)="pickOnBreak($event)"
+            />
           </li>
         </ul>
         <!-- P11 -->
@@ -299,57 +249,27 @@
           @if (draft.repairEnabled) {
           <li uiListRow uiSize="regular" uiTrailingDrops>
             <span>{{ t('admin.rhythm.repair.window') }}</span>
-            <span uiTrailing>
-              <ui-choice-menu
-                [uiOptions]="repairWindowOptions()"
-                [uiSelectedId]="text(draft.repairWindowDays)"
-                [uiLabel]="t('admin.rhythm.repair.window')"
-                [uiPresented]="repairWindowMenu()"
-                (uiPresentedChange)="repairWindowMenu.set($event)"
-                (uiPicked)="store.patch({ repairWindowDays: +$event })"
-              >
-                <button
-                  type="button"
-                  uiInteractive
-                  uiRadius="capsule"
-                  uiMenuTrigger
-                  class="admin-rhythm-sheet__choice"
-                  [attr.aria-label]="t('admin.rhythm.repair.window') + ': ' + repairWindowLabel()"
-                  data-testid="admin-rhythm-repair-window"
-                  (click)="repairWindowMenu.set(true)"
-                >
-                  <span>{{ repairWindowLabel() }}</span>
-                  <ui-icon uiName="field.popUp" />
-                </button>
-              </ui-choice-menu>
-            </span>
+            <ui-choice-menu
+              uiTrailing
+              [uiOptions]="repairWindowOptions()"
+              [uiSelectedId]="text(draft.repairWindowDays)"
+              [uiLabel]="t('admin.rhythm.repair.window')"
+              uiTestId="admin-rhythm-repair-window"
+              [(uiPresented)]="repairWindowMenu"
+              (uiPicked)="store.patch({ repairWindowDays: +$event })"
+            />
           </li>
           <li uiListRow uiSize="regular" uiTrailingDrops>
             <span>{{ t('admin.rhythm.repair.perYear') }}</span>
-            <span uiTrailing>
-              <ui-choice-menu
-                [uiOptions]="repairPerYearOptions()"
-                [uiSelectedId]="text(draft.repairPerYear)"
-                [uiLabel]="t('admin.rhythm.repair.perYear')"
-                [uiPresented]="repairPerYearMenu()"
-                (uiPresentedChange)="repairPerYearMenu.set($event)"
-                (uiPicked)="store.patch({ repairPerYear: +$event })"
-              >
-                <button
-                  type="button"
-                  uiInteractive
-                  uiRadius="capsule"
-                  uiMenuTrigger
-                  class="admin-rhythm-sheet__choice"
-                  [attr.aria-label]="t('admin.rhythm.repair.perYear') + ': ' + repairPerYearLabel()"
-                  data-testid="admin-rhythm-repair-per-year"
-                  (click)="repairPerYearMenu.set(true)"
-                >
-                  <span>{{ repairPerYearLabel() }}</span>
-                  <ui-icon uiName="field.popUp" />
-                </button>
-              </ui-choice-menu>
-            </span>
+            <ui-choice-menu
+              uiTrailing
+              [uiOptions]="repairPerYearOptions()"
+              [uiSelectedId]="text(draft.repairPerYear)"
+              [uiLabel]="t('admin.rhythm.repair.perYear')"
+              uiTestId="admin-rhythm-repair-per-year"
+              [(uiPresented)]="repairPerYearMenu"
+              (uiPicked)="store.patch({ repairPerYear: +$event })"
+            />
           </li>
           }
         </ul>

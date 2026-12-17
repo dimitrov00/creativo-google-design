@@ -183,6 +183,21 @@ describe('avatar.css · the fallback part', () => {
     );
   });
 
+  it('draws the monogram in the type a caller says, and in its size’s role without one', () => {
+    // The knob, falling back to inheriting: unset, the part takes the size's
+    // role the host draws (each control size and display tier still names
+    // its own), and the knob is read nowhere else.
+    expect(bodies('.ui-avatar__fallback')).toContain(
+      'font: var(--ui-avatar-monogram-font, inherit);',
+    );
+    expect(css.match(/--ui-avatar-monogram-font\b/g)).toHaveLength(1);
+    for (const size of ['small', 'regular', 'large', 'tile', 'extraLarge']) {
+      expect(body(`.ui-avatar[data-control-size='${size}']`)).toMatch(
+        /font: var\(--sys-font-\w+\);/,
+      );
+    }
+  });
+
   it('holds the glyph as the part’s own child, so nothing in a button stands nearer to it than the knob', () => {
     const fixture = TestBed.createComponent(Glyph);
     fixture.detectChanges();

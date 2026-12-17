@@ -22,17 +22,13 @@ import {
   UiModalSheet,
   UiTextField,
 } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
 import {
   UiForegroundStyleDirective,
-  UiInteractiveDirective,
-  UiRadiusDirective,
   UiTextDirective,
 } from '@creativo/ui/modifiers';
 import {
   UiListGroup,
   UiListRow,
-  UiMenuTrigger,
   UiNotice,
   UiSheetActionBar,
 } from '@creativo/ui/patterns';
@@ -62,14 +58,10 @@ const COPY_FROM_NOBODY = '';
     UiButton,
     UiChoiceMenu,
     UiForegroundStyleDirective,
-    UiIcon,
-    UiInteractiveDirective,
     UiListGroup,
     UiListRow,
-    UiMenuTrigger,
     UiModalSheet,
     UiNotice,
-    UiRadiusDirective,
     UiSheetActionBar,
     UiTextDirective,
     UiTextField,
@@ -133,12 +125,6 @@ export class TeamAddSheet {
       avatarSrc: barber.avatarSrc,
     })),
   ]);
-
-  protected readonly copyWord = computed(
-    () =>
-      this.copyOptions().find((option) => option.id === this.copyFrom())
-        ?.label ?? this.uiCopyNone(),
-  );
 
   /** The record exists already: its name and day are final, the copy alone is retried. */
   protected readonly locked = computed(() => this.store.added() !== null);

@@ -28,6 +28,11 @@ describe('CapsuleListComponent', () => {
 
   it('heads a list of static capsules, one per option, in order', () => {
     expect(host().querySelector('h3')?.textContent?.trim()).toBe('Опции');
+    // Its heading is a section header's title: the container decides how
+    // it speaks (the service sheet's sections say `increased`).
+    expect(
+      host().querySelector('ui-section-header > h3[uititle]'),
+    ).not.toBeNull();
     expect(host().querySelector('[role="list"]')).not.toBeNull();
     expect(capsules().map((capsule) => capsule.textContent?.trim())).toEqual([
       'Дълга коса',

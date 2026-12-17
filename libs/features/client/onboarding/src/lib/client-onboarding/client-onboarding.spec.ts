@@ -382,6 +382,19 @@ describe('ClientOnboarding', () => {
       expect(query('phone-field-input')).not.toBeNull();
     });
 
+    it('sizes the about form large once, on its stack — every field takes it, none names it', () => {
+      const firstName = query('onboarding-first-name');
+      const lastName = query('onboarding-last-name');
+      const phone = query('onboarding-phone');
+      for (const field of [firstName, lastName, phone]) {
+        expect(field?.getAttribute('data-control-size')).toBe('large');
+        expect(field?.hasAttribute('uicontrolsize')).toBe(false);
+      }
+      expect(
+        firstName?.closest('[uicontrolsize]')?.getAttribute('uicontrolsize'),
+      ).toBe('large');
+    });
+
     it('keeps Continue disabled until the names are filled and the phone draft is valid', async () => {
       const submit = () => query<HTMLButtonElement>('onboarding-submit-about');
       expect(submit()?.disabled).toBe(true);
@@ -938,6 +951,63 @@ describe('ClientOnboarding', () => {
         'onboarding.services.minutes',
         { minutes: '45–50' },
       );
+    });
+  });
+
+  describe('the service sheet’s toggle (the docked bar, `floatingBar`)', () => {
+    const exampleDigits = exampleDigitsOf(
+      AuthDeployment.DEFAULT.defaultCountry,
+    );
+
+    function toggle(): HTMLButtonElement {
+      fixture.detectChanges();
+      const button = query<HTMLButtonElement>(
+        'onboarding-service-sheet-toggle',
+      );
+      if (!button) throw new Error('sheet toggle not rendered');
+      return button;
+    }
+
+    async function openSheet(): Promise<void> {
+      query<HTMLButtonElement>(`service-card-info-${FADE.id}`)?.click();
+      await settle();
+    }
+
+    it('stays the primary in both states: filled to select, glass once selected', async () => {
+      await setup(EMAIL_IDENTIFIER, undefined, {
+        services: [FADE],
+        media: NO_MEDIA,
+      });
+      fillInput('onboarding-first-name', 'Ada');
+      fillInput('onboarding-last-name', 'Lovelace');
+      typePhone(exampleDigits);
+      await settle();
+      query<HTMLButtonElement>('onboarding-submit-about')?.click();
+      await settle();
+      query<HTMLButtonElement>('onboarding-personalize')?.click();
+      await settle();
+
+      await openSheet();
+      // The bar gives the size and the primary's look: nothing is written
+      // for either.
+      expect(toggle().dataset).toMatchObject({
+        uiContext: 'floatingBar',
+        buttonStyle: 'borderedProminent',
+        controlSize: 'large',
+      });
+      expect(toggle().hasAttribute('uiprimaryaction')).toBe(true);
+
+      // Selecting closes the sheet; open again, the same action removes.
+      toggle().click();
+      await settle();
+      await openSheet();
+      expect(toggle().dataset).toMatchObject({
+        uiContext: 'floatingBar',
+        buttonStyle: 'glass',
+        controlSize: 'large',
+      });
+      // Still the primary, so it keeps the bar's trailing dock.
+      expect(toggle().hasAttribute('uiprimaryaction')).toBe(true);
     });
   });
 

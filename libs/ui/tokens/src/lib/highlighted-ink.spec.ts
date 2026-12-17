@@ -149,6 +149,8 @@ const highlightedOf = (token: string): string => `${token}-highlighted`;
 
 const CARD = 'libs/ui/patterns/src/lib/card/card.css';
 const LIST_ROW = 'libs/ui/patterns/src/lib/list-row/list-row.css';
+/** The row's second sheet: what its slots hold (list-row.ts `styleUrls`). */
+const LIST_ROW_SLOTS = 'libs/ui/patterns/src/lib/list-row/list-row.slots.css';
 const LIST_GROUP = 'libs/ui/patterns/src/lib/list-group/list-group.css';
 const THEME_CONTEXTS = 'libs/ui/tokens/theme-contexts.css';
 /**
@@ -654,11 +656,18 @@ const STATUS_DETAIL = '.ui-status-indicator > [uidetail]';
  */
 const TRAILING_DETAIL =
   ":where(.ui-list-row:not([data-variant='prominent'], [data-selected], [data-trailing-prominence='primary']) > [uitrailing]):not(svg)";
+/**
+ * A quiet capsule's words (`decreased`, no capsule drawn): the badge's own
+ * foreground at that prominence is a quiet line, so it reads the channel a
+ * row writes under it (badge.ts «ITS WORDS ARE ITS OWN FOREGROUND»).
+ */
+const QUIET_BADGE = ".ui-badge[data-prominence='decreased']";
 /** The quiet lines: they read the quiet channel. */
 const QUIET_READERS: readonly string[] = [
   QUIET_STAMP,
   STATUS_DETAIL,
   TRAILING_DETAIL,
+  QUIET_BADGE,
 ];
 /** The rows that paint a fill under a quiet line: they write the channel. */
 const QUIET_WRITERS: readonly string[] = [CHOSEN_ROW, GLASS_ROW];
@@ -678,6 +687,18 @@ const MEDIA_CARD = 'libs/ui/controls/src/lib/media-card/media-card.css';
  */
 const OVER_MEDIA_WRITERS: readonly (readonly [string, string])[] = [
   [MEDIA_CARD, '.ui-media-card__caption'],
+];
+/**
+ * A disabled picker's trigger (≙ `.disabled(true)` on a Picker): like the
+ * disabled row it points the channel at its own tertiary words, so the
+ * quiet ⌃⌄ of a label-position picker dims with them. It paints no fill
+ * and wears no layer, so it declares no highlighted twin.
+ */
+const DISABLED_WRITERS: readonly (readonly [string, string])[] = [
+  [
+    'libs/ui/controls/src/lib/choice-menu/choice-menu.css',
+    '.ui-choice-menu__trigger:disabled',
+  ],
 ];
 /** A declaration that only resets the channel at a run's start. */
 const resets = (body: string, name: string): boolean =>
@@ -813,7 +834,7 @@ describe('a card, a row and a tile under the grammar', () => {
   );
 
   it.each([
-    ['a row’s trailing detail', LIST_ROW, TRAILING_DETAIL, WORD],
+    ['a row’s trailing detail', LIST_ROW_SLOTS, TRAILING_DETAIL, WORD],
     [
       'a chosen row’s quiet line, through the channel the row writes',
       LIST_ROW,
@@ -834,9 +855,9 @@ describe('a card, a row and a tile under the grammar', () => {
     ],
     ['a medal tile’s caption', MEDAL, '.ui-medal__caption', WORD],
     [
-      'a quiet capsule’s words (no capsule drawn)',
+      'a quiet capsule’s words (no capsule drawn), through the channel',
       BADGE,
-      ".ui-badge[data-prominence='decreased']",
+      QUIET_BADGE,
       WORD,
     ],
     [
@@ -867,6 +888,31 @@ describe('a card, a row and a tile under the grammar', () => {
         ? said(file, selector, QUIET_CHANNEL)
         : said(file, selector, 'color'),
     ).toBe(quiet ? `var(${QUIET_CHANNEL}, var(${ink}))` : `var(${ink})`);
+  });
+
+  /**
+   * A row's disclosure (R2) is a mark in the tertiary ink, said as the knob
+   * a chevron reads (`--ui-disclosure-ink`, list-row.slots.css → icon.css).
+   * The knob names the token, which the grammar re-points on the hovered or
+   * pressed row above the slot that says it, so the chevron steps with every
+   * tertiary mark.
+   */
+  it('a row’s disclosure reads the mark’s ink the grammar steps, through the knob its chevron reads', () => {
+    expect(
+      said(
+        LIST_ROW_SLOTS,
+        ":where(.ui-list-row:not([data-variant='prominent'])) > .ui-list-row__disclosure, :where(.ui-list-row:not([data-variant='prominent']) > [uitrailing])",
+        '--ui-disclosure-ink',
+      ),
+    ).toBe(`var(${MARK})`);
+    expect(
+      said(
+        'libs/ui/icons/src/lib/icon/icon.css',
+        "ui-icon:where([data-name='nav.disclosure']):not(svg)",
+        'color',
+      ),
+    ).toBe('var(--ui-disclosure-ink, var(--ui-icon-ink, currentColor))');
+    expect(STEPPED).toContain(MARK);
   });
 
   /**
@@ -2481,7 +2527,9 @@ describe('list-row.css · a glass segment gives a quiet line the ink for a fill'
         ...[...QUIET_WRITERS, DISABLED_ROW].map(
           (selector) => `${LIST_ROW} ${foldSelector(selector)}`,
         ),
-        ...OVER_MEDIA_WRITERS.map(([file, selector]) => `${file} ${selector}`),
+        ...[...OVER_MEDIA_WRITERS, ...DISABLED_WRITERS].map(
+          ([file, selector]) => `${file} ${selector}`,
+        ),
       ].sort(),
     );
     const inks = lawRules()

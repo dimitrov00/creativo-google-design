@@ -206,7 +206,19 @@
     );
   }
 
+  /* The «Днес» bar stands on the tab bar's top edge, a compact breath
+     above it — the same as the schedule's ＋ (`.staff-bar`). The inset
+     already holds the home indicator's strip, so the bar's own floor
+     (`max(compact, the safe area)`) gives way to the compact step: counted
+     twice, the button sat 34px over the tabs on a notched phone and 8px
+     over them on one without. The safe area left over the inset is 0 or
+     less wherever the tab bar stands; where it does not (yet: it loads
+     deferred), the inset is 0 and the bar keeps its own floor. */
   .appointments__anchor {
     inset-block-end: var(--cr-tab-bar-inset, 0px);
+    padding-block-end: max(
+      var(--sys-space-compact),
+      env(safe-area-inset-bottom, 0px) - var(--cr-tab-bar-inset, 0px)
+    );
   }
 }

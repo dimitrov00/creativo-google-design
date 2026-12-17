@@ -498,6 +498,7 @@
       "confirming": "Confirming…",
       "signInWhy": "Signing in is what lets you cancel or move it later.",
       "directions": "Directions",
+      "showOnMap": "Show {{location}} on the map",
       "services": "Services",
       "edit": "Edit",
       "contact": "Contact details",
@@ -538,7 +539,8 @@
       "variantPick": "Choose option",
       "barber": "Barber",
       "anyBarber": "Anyone",
-      "barberPick": "Choose barber"
+      "barberPick": "Choose barber",
+      "pickerName": "{{label}}: {{value}}"
     },
     "bag": {
       "title": "Your bag",
@@ -565,6 +567,7 @@
       "title": "Which shop?",
       "lede": "Pick from the map or the list — or let us find the soonest.",
       "resizeSheet": "Resize the list",
+      "showOnMap": "Show {{location}} on the map",
       "continueAny": "Continue with any shop",
       "failed": "The shops didn't load.",
       "retry": "Try again",
@@ -618,8 +621,7 @@
     "upcoming": {
       "title": "Upcoming appointment",
       "empty": "You have no upcoming appointments.",
-      "none": "You have no bookings yet.",
-      "bookCta": "Book a visit"
+      "none": "You have no bookings yet."
     },
     "sameAgain": {
       "title": "Same again",
@@ -805,14 +807,12 @@
       "closed": "Closed",
       "hoursLabel": "Opening hours",
       "closedDay": "Closed",
-      "directions": "Get directions",
       "call": "Call us",
       "explore": "Explore",
-      "exploreLocation": "Explore {{location}}",
       "closeDetails": "Close location details",
       "galleryLabel": "Photos from {{location}}",
       "galleryHeading": "Inside the studio",
-      "directionsAria": "Get directions to {{location}}",
+      "directionsAria": "Directions to {{location}}",
       "callAria": "Call {{location}}",
       "book": "Book now",
       "mapAria": "Map of Creativo locations",
@@ -867,7 +867,7 @@
         "visit": "Visit"
       },
       "links": {
-        "directions": "Get directions",
+        "directions": "Directions",
         "call": "Call us",
         "hours": "Opening hours",
         "instagram": "Instagram",
@@ -1252,6 +1252,9 @@
     "countOne": "1 visit"
   },
   "staff": {
+    "pickerName": "{{label}}: {{value}}",
+    "reading": "{{label}} {{value}}",
+    "listMore": "{{list}}, {{item}}",
     "welcome": {
       "headlineNamed": "{{name}}, you’re on the team",
       "headline": "You’re on the team",
@@ -1478,6 +1481,7 @@
       "blockOnBlock": "Blocked time can't overlap other blocked time.",
       "statusFilterFreeTimeNote": "Only in the {{view}} view",
       "viewSettings": "Settings",
+      "viewOptions": "View options",
       "fieldsCount": "{{count}} of {{total}}",
       "field": {
         "avatar": "Client avatar",
@@ -1699,7 +1703,6 @@
       "repeatFix": "Change End",
       "collisionsNamed": "{{count}} appointments inside: {{names}}",
       "addBarber": "Add barber",
-      "removeBarber": "Remove barber",
       "add": "Add"
     },
     "visit": {
@@ -1776,8 +1779,9 @@
       "outsideShort": "Outside the shift",
       "overlapShort": "Overlaps {{name}} {{time}}",
       "priceUnchanged": "Changing the time does not change the price.",
-      "removeService": "Remove the service",
+      "removeServiceNamed": "Remove the service: {{name}}",
       "removeClient": "Remove from visit",
+      "removeClientNamed": "Remove from visit: {{name}}",
       "searchClient": "Name, phone or email",
       "exactMatch": "Already a client",
       "newClientParts": "New client: {{parts}}",
@@ -1858,6 +1862,7 @@
       "scanUnsupported": "This device cannot scan. Type the code instead.",
       "scanTypeInstead": "Type it instead",
       "remove": "Remove",
+      "removeNamed": "Remove: {{name}}",
       "kindPromo": "Promo code",
       "voucherCodePlaceholder": "e.g. GIFT2025",
       "stacks": "stacks",
@@ -1869,10 +1874,10 @@
       "tipPageDescription": "Left by the client",
       "tipStepDown": "Less",
       "tipStepUp": "More",
-      "removeDiscount": "Remove the discount",
+      "removeDiscountNamed": "Remove the discount: {{name}}",
       "voucher": "Voucher",
       "voucherLeft": "{{amount}} left",
-      "removeVoucher": "Remove the voucher",
+      "removeVoucherNamed": "Remove the voucher: {{name}}",
       "voucherEmpty": "The voucher is used up.",
       "voucherExpired": "The voucher has expired.",
       "voucherVoid": "The voucher was cancelled.",
@@ -1885,6 +1890,7 @@
       "shopView": "View",
       "shopMap": "Map",
       "shopList": "List",
+      "showOnMap": "Show {{location}} on the map",
       "chooseService": "Choose a service",
       "byCatalogue": "By catalogue",
       "discardTitle": "Discard changes?",
@@ -3007,8 +3013,7 @@
         "from": "From",
         "tomorrow": "From tomorrow",
         "firstOfMonth": "From the 1st",
-        "pick": "Pick a day",
-        "picked": "from {{date}}"
+        "pick": "Pick a day"
       },
       "transition": {
         "label": "Existing runs",
@@ -3249,6 +3254,7 @@
       "event": {
         "startsAt": "Starts — shop's local time",
         "shop": "Shop",
+        "shopName": "{{label}}: {{value}}",
         "shopNone": "No specific shop",
         "bodyHint": "Tell the event's story: what will happen, who is invited, what to bring."
       },

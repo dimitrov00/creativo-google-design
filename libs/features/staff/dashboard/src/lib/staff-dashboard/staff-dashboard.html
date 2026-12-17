@@ -89,8 +89,10 @@
           <!-- THE VIEW SWITCHER AS SEGMENTS (2026-09-23, §9): the same four
                readings as an icon-only capsule, centred on the bar, shown
                from 600px of toolbar by the bar's own width — Apple's iPad
-               and Mac form. Below that the menu in the cluster carries the
-               choice; both are in the DOM, one is hidden. -->
+               and Mac form. Below that the view menu in the item group
+               carries the choice; the segments are in the DOM there, hidden
+               by the bar's container query, and the menu is not in it from
+               600px (`toolbarRegular`). -->
           <ui-segmented-control
             class="staff-view-segments"
             [uiSegments]="viewSegments()"
@@ -102,18 +104,22 @@
 
           <ui-spacer />
 
-          <!-- The trailing actions ride in ONE capsule, hairline-divided.
-               Not a segmented CONTROL — that is a single-choice picker, and
-               these are three separate acts — but the toolbar-group pattern
-               Apple uses to say "these belong together": one surface, no gaps,
-               and the divider doing the work the spacing used to. -->
-          <div class="staff-cluster">
-            <!-- TRAILING-aligned: it sits in the trailing cluster, and a menu
+          <!-- The trailing actions are ONE toolbar item group
+               (≙ `ToolbarItemGroup`, one capsule cut into segments): not a
+               segmented CONTROL — that is a single-choice picker, and these
+               are separate acts — but the bar's way of saying "these belong
+               together". The group shapes its items by their place in it, so
+               an item the bar does not offer at this width is not in the
+               DOM: a hidden one would still hold the capsule's end. -->
+          <div uiToolbarItemGroup>
+            <!-- TRAILING-aligned: it sits in the trailing group, and a menu
                that grows from a trailing control has to grow inward or it
                grows off the screen — which is what the old barber menu did
-               the moment its rows gained a portrait rail. -->
+               the moment its rows gained a portrait rail. A compact bar's
+               view switch only: from 600px of bar the segments carry it
+               (≙ an `if horizontalSizeClass == .compact` toolbar item). -->
+            @if (!toolbarRegular()) {
             <ui-choice-menu
-              class="staff-view-menu"
               uiAlignment="trailing"
               [uiOptions]="viewChoices()"
               [uiSelectedId]="store.view()"
@@ -126,14 +132,13 @@
                 type="button"
                 uiButton
                 uiMenuTrigger
-                class="staff-cluster__item"
                 [attr.aria-expanded]="openPicker() === DayPicker.View"
                 data-testid="staff-view-trigger"
                 (click)="togglePicker(DayPicker.View)"
               >
                 <ui-label [uiIcon]="currentViewIcon()"
-                  >{{ t('staff.day.viewLabel') + ': ' + t('staff.day.view.' +
-                  store.view()) }}</ui-label
+                  >{{ t('staff.pickerName', { label: t('staff.day.viewLabel'),
+                  value: t('staff.day.view.' + store.view()) }) }}</ui-label
                 >
               </button>
               <!-- HOW THE DAY IS DRAWN, and nothing it DOES (owner,
@@ -141,7 +146,12 @@
                    readings, the list's card fields (owner, 2026-11-05: "the
                    view select should be like settings") — Files' «View
                    Options» under its layouts. In the calendar views the same
-                   row holds the time scale (owner, 2026-11-06). -->
+                   row holds the time scale (owner, 2026-11-06). It stays a
+                   row in a group of its own (R13): SwiftUI draws a Button
+                   in a Menu exactly as it draws the Picker's choices above
+                   it, and this picker's choices are rows, so its action is
+                   one too, parted by the menu's seam (≙ `Divider()`; the
+                   second group `ui-choice-menu` documents). -->
               <ui-list-group>
                 <button
                   type="button"
@@ -156,25 +166,45 @@
                 </button>
               </ui-list-group>
             </ui-choice-menu>
+            } @else {
+            <!-- THE VIEW'S OPTIONS ON A REGULAR BAR (2026-12-17): the
+               segments carry the four readings there, and the menu's
+               «Настройки» row left with the menu, so the way to the card
+               fields and the time scale stands in the group on its own —
+               first, where the view menu stands on a compact bar
+               (≙ `Button("View Options", systemImage:)` in a toolbar under
+               `horizontalSizeClass == .regular`). -->
+            <button
+              type="button"
+              uiButton
+              data-testid="staff-view-options"
+              (click)="openFields()"
+            >
+              <ui-label uiIcon="calendar.cardFields"
+                >{{ t('staff.day.viewOptions') }}</ui-label
+              >
+            </button>
+            }
 
             <!-- «Анализи» one tap from the day (staff-analytics-v2, «Entry
                from the schedule»): the week of this day, this chair's figures
                for an admin, their own for a barber. A plain navigation — the
-               router's own view transition carries it. At every width: the
-               cluster runs view · chart · find · who. Only for someone the
-               owner lets read analytics (staff permissions P8): the route
-               would turn anyone else away.
+               router's own view transition carries it. The group runs
+               view · chart · find · who. Only for someone the owner lets
+               read analytics (staff permissions P8): the route would turn
+               anyone else away; and never on a phone, where «Анализи» is a
+               tab (`analytics.shown()`, 2026-12-14).
                THE SHOP'S VIEW (owner ruling 2026-11-25, Q2): no route of its
                own — this button, its word «Анализи» from 600px of bar (a
                phone's bar has no room: the day pill would cut), and a badge
                counting the decisions the page opens with. A count never
                moves the day; the notices it replaced did. -->
-            @if (analytics.reads()) {
+            @if (analytics.shown()) {
             <button
               type="button"
               uiButton
               [uiBadgeCount]="analytics.pending()"
-              class="staff-cluster__item staff-analytics-open"
+              class="staff-analytics-open"
               data-testid="staff-analytics-open"
               (click)="analytics.open(store.scope(), store.dayKey() ?? store.todayKey())"
             >
@@ -196,15 +226,16 @@
             }
 
             <!-- Search sits between the chart and the person — the trailing
-               cluster runs view · chart · find · who, which is the order HIG
+               group runs view · chart · find · who, which is the order HIG
                puts a toolbar in: what you are looking at, how you read it,
-               how you find something in it, then whose it is. From 600px of
-               bar only: a phone finds it at the thumb, in the bottom bar
-               (Mail's). -->
+               how you find something in it, then whose it is. Here from
+               600px of bar, and on a phone, where the tab bar holds the
+               thumb (2026-12-14); a compact bar wider than a phone finds it
+               at the thumb, in the bottom bar (Mail's). -->
             <button
               type="button"
               uiButton
-              class="staff-cluster__item staff-search-open"
+              class="staff-search-open"
               [attr.data-searching]="store.searching() ? '' : null"
               data-testid="staff-search-open"
               (click)="store.openSearch()"
@@ -227,7 +258,7 @@
               type="button"
               uiButton
               [uiDotBadge]="statusFilter.filtering()"
-              class="staff-cluster__item staff-filter__trigger"
+              class="staff-filter__trigger"
               data-testid="staff-filter-open"
               (click)="statusFilterOpen.set(true)"
             >
@@ -994,8 +1025,12 @@
            for a right thumb: the menu is the rare act, the pen the common
            one. Never beside the top bar's filter, which shows WHOSE DAY this
            is. On a phone the tab bar's «Профил» holds this menu, and the face
-           is hidden (2026-12-14). -->
-      <cr-account-menu size="large" />
+           is hidden (2026-12-14). It writes nothing about its look: the
+           floating bar hands its controls the large rung, as a container's
+           `.controlSize` flows down to what it holds in SwiftUI, and the
+           face is an opaque disc with no chrome of its own
+           (`.sharedBackgroundVisibility(.hidden)`, account-menu.ts). -->
+      <cr-account-menu />
       <!-- Back to today, in the bar rather than the header — the same
            anatomy and the same glyph the appointments calendar uses, so the
            two calendars answer "take me back" identically. Leading, because
@@ -1009,10 +1044,11 @@
            a button that scrolls must not say it jumps. Google's today
            control appears the same way. -->
       @if (!store.isToday() || (isGrid() && nowAway())) {
-      <!-- The bar's own gray chip (≙ a bottom bar's bordered button): the
-           same fill as the segments at the top of the screen, so the two
-           "take me somewhere" icon buttons on one page read as one class of
-           control. The bar's gradient fade is what separates it from the
+      <!-- On the bar's own glass: this bar floats over the calendar, so a
+           control on it that is not its key action, the ＋, stands on glass
+           (≙ iOS 26 `.buttonStyle(.glass)` on a bar floating over content;
+           owner ruling R13) — this and the search field beside it, one class
+           of control. The bar's gradient fade is what separates it from the
            calendar scrolling under it. -->
       <button
         type="button"
@@ -1024,12 +1060,8 @@
         (click)="backToNow()"
       >
         <ui-label uiLabelStyle="iconOnly"
-          ><ui-icon
-            uiLabelIcon
-            uiName="calendar.today"
-            uiImageScale="medium"
-          />{{ t(store.isToday() ? 'staff.day.backToNow' :
-          'staff.day.backToToday') }}</ui-label
+          ><ui-icon uiLabelIcon uiName="calendar.today" />{{ t(store.isToday() ?
+          'staff.day.backToNow' : 'staff.day.backToToday') }}</ui-label
         >
       </button>
       }
@@ -1080,7 +1112,7 @@
           (click)="createMenu.set(!createMenu())"
         >
           <ui-label uiLabelStyle="iconOnly"
-            ><ui-icon uiLabelIcon uiName="action.add" uiImageScale="medium" />{{
+            ><ui-icon uiLabelIcon uiName="action.add" />{{
             t('staff.day.fab.open') }}</ui-label
           >
         </button>
@@ -1099,53 +1131,49 @@
          a free-time row of the list, and a slot tapped on the grid (owner,
          2026-11-05/06). `from` says where the create starts; none is now.
          Each door hands it its menu's `contentInjector`: declared here, its
-         rows would otherwise stand on the page, not in the menu. -->
+         items would otherwise stand on the page, not in the menu.
+         COMMANDS, drawn by the menu (R13): every door is a popover anchored
+         to what was tapped, ≙ a SwiftUI `Menu` of Buttons, each a Label (its
+         glyph, its word) — never a list of rows, which is a sheet of
+         commands. -->
     <ng-template #createActs let-from let-testId="testId">
-      <ui-list-group>
-        <button
-          type="button"
-          uiMenuItem
-          uiListRow
-          [uiInteractive]="true"
-          [attr.data-testid]="testId + '-booking'"
-          (click)="openCreate(CreateIntent.Booking, from)"
-        >
-          <span uiLeading><ui-icon uiName="appointment.book" /></span>
-          {{ t('staff.day.fab.booking') }}
-        </button>
-        <!-- Blocked time is the chair's whose time it is (staff permissions
-             P8): from a slot or a free-time row, that chair's; from the ＋,
-             any chair the person may block. A colleague's is read-only. -->
-        @if (from ? gates.blocks(from.barberId) : blockChairs().length > 0) {
-        <button
-          type="button"
-          uiMenuItem
-          uiListRow
-          [uiInteractive]="true"
-          [attr.data-testid]="testId + '-block'"
-          (click)="openCreate(CreateIntent.Block, from)"
-        >
-          <span uiLeading><ui-icon uiName="booking.blocked" /></span>
-          {{ t('staff.day.fab.block') }}
-        </button>
-        }
-        <!-- A chair's weekly hours and breaks — from the ＋ alone: a slot
-             or a free-time row is a moment, not the week — and only for
-             someone who may change some chair's hours. -->
-        @if (from === undefined && hoursChairs().length > 0) {
-        <button
-          type="button"
-          uiMenuItem
-          uiListRow
-          [uiInteractive]="true"
-          [attr.data-testid]="testId + '-hours'"
-          (click)="createMenu.set(false); hoursOpen.set(true)"
-        >
-          <span uiLeading><ui-icon uiName="service.duration" /></span>
-          {{ t('staff.day.fab.hours') }}
-        </button>
-        }
-      </ui-list-group>
+      <button
+        type="button"
+        uiMenuItem
+        [attr.data-testid]="testId + '-booking'"
+        (click)="openCreate(CreateIntent.Booking, from)"
+      >
+        <ui-icon uiName="appointment.book" />
+        {{ t('staff.day.fab.booking') }}
+      </button>
+      <!-- Blocked time is the chair's whose time it is (staff permissions
+           P8): from a slot or a free-time row, that chair's; from the ＋,
+           any chair the person may block. A colleague's is read-only. -->
+      @if (from ? gates.blocks(from.barberId) : blockChairs().length > 0) {
+      <button
+        type="button"
+        uiMenuItem
+        [attr.data-testid]="testId + '-block'"
+        (click)="openCreate(CreateIntent.Block, from)"
+      >
+        <ui-icon uiName="booking.blocked" />
+        {{ t('staff.day.fab.block') }}
+      </button>
+      }
+      <!-- A chair's weekly hours and breaks — from the ＋ alone: a slot
+           or a free-time row is a moment, not the week — and only for
+           someone who may change some chair's hours. -->
+      @if (from === undefined && hoursChairs().length > 0) {
+      <button
+        type="button"
+        uiMenuItem
+        [attr.data-testid]="testId + '-hours'"
+        (click)="createMenu.set(false); hoursOpen.set(true)"
+      >
+        <ui-icon uiName="service.duration" />
+        {{ t('staff.day.fab.hours') }}
+      </button>
+      }
     </ng-template>
 
     <!-- A GRID SLOT'S MENU, drawn inside the grid's dashed draft block: the
@@ -1325,9 +1353,9 @@
          touched is a control that cannot act. -->
     @if (!fields.isDefault()) {
     <ui-sheet-action-bar sheet-overlay [uiVisible]="true">
-      <!-- The bar's own gray chip, as every other icon-only control on this
-           surface: a control that opens a sheet and the control that resets
-           it are one class of object. -->
+      <!-- On the bar's own glass (≙ iOS 26 `.buttonStyle(.glass)` on a bar
+           floating over the sheet's content; owner ruling R13): the sheet's
+           one act, but no key action, so not prominent. -->
       <button
         type="button"
         uiButton
@@ -1336,7 +1364,7 @@
         (click)="fields.reset()"
       >
         <ui-label uiLabelStyle="iconOnly"
-          ><ui-icon uiLabelIcon uiName="visit.repeat" uiImageScale="medium" />{{
+          ><ui-icon uiLabelIcon uiName="visit.repeat" />{{
           t('staff.day.fieldsReset') }}</ui-label
         >
       </button>
@@ -1651,6 +1679,7 @@
           </span>
           <textarea
             uiTextField
+            uiControlSize="large"
             rows="3"
             data-testid="staff-cancel-note"
             [placeholder]="t('staff.day.cancelNotePlaceholder')"

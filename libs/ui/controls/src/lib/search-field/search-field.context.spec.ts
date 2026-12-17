@@ -19,6 +19,7 @@ function stamped(field: HTMLElement) {
     context: field.dataset['uiContext'],
     controlSize: field.dataset['controlSize'],
     fill: field.hasAttribute('data-fill'),
+    glass: field.hasAttribute('data-glass'),
   };
 }
 
@@ -56,6 +57,50 @@ describe('ui-search-field · where it stands', () => {
       controlSize: 'regular',
       fill: false,
     });
+  });
+
+  it('stands on glass in a floating bar only, its ✕ a glass disc there (≙ iOS 26’s toolbar search)', () => {
+    const matrix = renderInEachContext({
+      template:
+        '<ui-search-field uiPlaceholder="Търси" uiDismissLabel="Затвори" />',
+      imports: [UiSearchField],
+    });
+
+    for (const context of matrix.contexts) {
+      const host = matrix.at(context);
+      const glass = context === 'floatingBar';
+      // eslint-disable-next-line security/detect-object-injection -- a context from the matrix, a key of the table.
+      expect(SEARCH_FIELD_LOOKS[context].glass).toBe(glass);
+      expect(host.hasAttribute('data-glass')).toBe(glass);
+      const dismiss = host.querySelector(
+        '.ui-search-field__dismiss',
+      ) as HTMLElement;
+      expect(dismiss.dataset['buttonStyle']).toBe(glass ? 'glass' : 'bordered');
+    }
+  });
+
+  it('keeps the glass the place’s: no input turns it off, a theme’s looks may', () => {
+    const written = renderInEachContext({
+      template:
+        '<ui-search-field uiControlSize="regular" [uiFill]="false" uiPlaceholder="Търси" />',
+      imports: [UiSearchField],
+      contexts: ['floatingBar'],
+    });
+    expect(stamped(written.at('floatingBar'))).toMatchObject({
+      controlSize: 'regular',
+      fill: false,
+      glass: true,
+    });
+
+    const themed = renderInEachContext({
+      template: SEARCH,
+      imports: [UiSearchField],
+      contexts: ['floatingBar'],
+      providers: [
+        provideUiLooks({ searchField: { floatingBar: { glass: false } } }),
+      ],
+    });
+    expect(stamped(themed.at('floatingBar')).glass).toBe(false);
   });
 
   it('sizes its text and its ✕ at the rung it resolved, and keeps its text bordered in a form', () => {
@@ -127,6 +172,7 @@ describe('ui-search-field · where it stands', () => {
       context: 'topBar',
       controlSize: 'large',
       fill: SEARCH_FIELD_LOOKS.topBar.fill,
+      glass: SEARCH_FIELD_LOOKS.topBar.glass,
     });
   });
 });

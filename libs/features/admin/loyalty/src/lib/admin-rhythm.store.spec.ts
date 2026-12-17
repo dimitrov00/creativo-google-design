@@ -94,6 +94,7 @@ import {
   type AdminRhythmPatch,
   AdminRhythmStore,
   fixedInterval,
+  menuFigures,
   patchedRhythmDraft,
   personalInterval,
 } from './admin-rhythm.store';
@@ -457,6 +458,23 @@ const numbersOf = (store: AdminRhythmStore): readonly number[] => {
 
 afterEach(() => {
   vi.useRealTimers();
+});
+
+// ── A menu's figures (pure) ──────────────────────────────────────────────
+
+describe('menuFigures', () => {
+  it('answers the menu itself when it offers the figure in hand', () => {
+    const choices = ADMIN_RHYTHM_CHOICES.pauseDaysPerYear;
+    expect(menuFigures(choices, 60)).toBe(choices);
+  });
+
+  it('places a figure the menu leaves out where it falls, ends included', () => {
+    const choices = ADMIN_RHYTHM_CHOICES.repairWindowDays;
+    expect(menuFigures(choices, 1)).toEqual([1, 7, 14, 21, 30]);
+    expect(menuFigures(choices, 10)).toEqual([7, 10, 14, 21, 30]);
+    expect(menuFigures(choices, 60)).toEqual([7, 14, 21, 30, 60]);
+    expect(choices).toEqual([7, 14, 21, 30]);
+  });
 });
 
 // ── The draft, clamped (pure) ────────────────────────────────────────────

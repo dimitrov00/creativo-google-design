@@ -28,7 +28,7 @@
         [class.booking-pick--face]="
           select.showsFace || select.bagSelect === BagSelect.Barber
         "
-        [attr.aria-label]="select.ariaLabel + ': ' + select.label"
+        [attr.aria-label]="select.triggerName"
         [attr.data-testid]="
           'booking-bag-' + selectWord(select) + '-' + line.key
         "
@@ -105,7 +105,7 @@
             [uiName]="group.seat.monogramName"
             uiControlSize="small"
           />
-          <span uiText uiFont="headline" class="bag-person__name">
+          <span uiText uiFont="headline" uiLineLimit="1">
             {{ group.seat.label }}
           </span>
           @if (group.subtotalLabel; as subtotal) {

@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { EnvironmentProviders, Injectable, signal } from '@angular/core';
@@ -1073,12 +1075,20 @@ describe('ClientAppointments', () => {
     const host = await render(fixture);
     await openFirstVisit(fixture, host);
 
-    expect(
-      host.querySelector('[data-testid="appointment-cancel-trigger"]'),
-    ).not.toBeNull();
-    expect(
-      host.querySelector('[data-testid="appointment-cancel-deadline"]'),
-    ).not.toBeNull();
+    // A destructive ROW in a group of its own (≙ Calendar's «Delete Event»,
+    // O12), never a pill; the free window is that section's footer.
+    const trigger = host.querySelector(
+      '[data-testid="appointment-cancel-trigger"]',
+    );
+    expect(trigger?.classList).toContain('ui-list-row');
+    expect(trigger?.classList).not.toContain('ui-button');
+    expect(trigger?.getAttribute('data-role')).toBe('destructive');
+    expect(trigger?.parentElement?.children.length).toBe(1);
+    const deadline = host.querySelector(
+      '[data-testid="appointment-cancel-deadline"]',
+    );
+    expect(deadline?.classList).toContain('ui-list-group__footer');
+    expect(deadline?.previousElementSibling).toBe(trigger?.parentElement);
   });
 
   describe('the sheet’s verbs: the DS quick actions, one column per verb the visit has', () => {
@@ -1444,6 +1454,50 @@ describe('ClientAppointments', () => {
     ).not.toBeNull();
   });
 
+  /*
+   * On a phone the «Днес» bar stands on the tab bar's top edge
+   * (`--cr-tab-bar-inset`), a compact breath above it as the schedule's ＋
+   * is. The inset already holds the home indicator's strip, so the bar's
+   * own floor (`max(compact, the safe area)`) must not count it again: that
+   * stood the button 34px over the tabs on a notched phone and 8px over
+   * them on one without. Where no tab bar stands the inset is 0, and the
+   * safe area left over it is the bar's own floor again.
+   */
+  it('stands the today anchor a compact step over the tab bar, with a home indicator and without', () => {
+    const css = readFileSync(
+      resolve(__dirname, 'client-appointments.css'),
+      'utf8',
+    )
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ')
+      .replace(/\( /g, '(')
+      .replace(/ \)/g, ')');
+    const phone = css.slice(css.indexOf('@media (max-width: 760px)'));
+    const at = phone.indexOf('.appointments__anchor {');
+    expect(at).toBeGreaterThan(-1);
+    const body = phone.slice(
+      phone.indexOf('{', at) + 1,
+      phone.indexOf('}', at),
+    );
+    const declared = new Map(
+      body
+        .split(';')
+        .map((part) => part.trim())
+        .filter((part) => part.includes(':'))
+        .map((part) => {
+          const colon = part.indexOf(':');
+          return [part.slice(0, colon).trim(), part.slice(colon + 1).trim()];
+        }),
+    );
+
+    expect(declared.get('inset-block-end')).toBe(
+      'var(--cr-tab-bar-inset, 0px)',
+    );
+    expect(declared.get('padding-block-end')).toBe(
+      'max(var(--sys-space-compact), env(safe-area-inset-bottom, 0px) - var(--cr-tab-bar-inset, 0px))',
+    );
+  });
+
   it('keeps the weekday key in the bar for as long as the calendar is open', async () => {
     const fixture = await configure([]);
     const host = await render(fixture);
@@ -1545,14 +1599,19 @@ describe('ClientAppointments', () => {
       expect(bar(host)?.getAttribute('data-toolbar-background')).toBe('scrim');
     });
 
-    it('centres the view switch as the bar’s principal item, at the small rung', async () => {
+    it('centres the view switch as the bar’s principal item, as tall as the bar’s buttons', async () => {
       const host = await render(await configure([]));
 
       const toggle = bar(host)?.querySelector(
         '.ui-toolbar__principal > ui-segmented-control',
       );
+      const book = host.querySelector('[data-testid="appointments-book-cta"]');
       expect(toggle).not.toBeNull();
-      expect(toggle?.getAttribute('data-control-size')).toBe('small');
+      // R4 revised: the bar gives its switch the rung of its buttons.
+      expect(toggle?.getAttribute('data-control-size')).toBe('regular');
+      expect(toggle?.getAttribute('data-control-size')).toBe(
+        book?.getAttribute('data-control-size'),
+      );
     });
 
     it('makes booking the bar’s primary action, which a top bar draws filled', async () => {
@@ -1807,6 +1866,14 @@ describe('ClientAppointments', () => {
         ) as HTMLButtonElement
       ).disabled,
     ).toBe(true);
+    // With no call to take its place, «Запази го» stays: the bar keeps a
+    // control to press, not only the disabled confirm.
+    const keep = host.querySelector<HTMLButtonElement>(
+      '[data-testid="appointment-cancel-dismiss"]',
+    );
+    expect(keep).not.toBeNull();
+    expect(keep?.disabled).toBe(false);
+    expect(keep?.getAttribute('data-button-style')).toBe('glass');
   });
 
   it('puts the call beside the closed window when the catalogue knows the shop', async () => {
@@ -1881,12 +1948,25 @@ describe('ClientAppointments', () => {
       ) as HTMLButtonElement;
     const call = () =>
       host.querySelector('[data-testid="appointment-cancel-call"]');
-    // Before the refusal: the destructive confirm is the action.
+    const keep = () =>
+      host.querySelector('[data-testid="appointment-cancel-dismiss"]');
+    // Before the refusal: the destructive confirm is the action, «Запази го»
+    // the other answer — a non-primary control of a bar over content, on
+    // glass at the bar's size (R13), from the bar, not written on it.
     expect(confirm().disabled).toBe(false);
     expect(confirm().getAttribute('data-button-style')).toBe(
       'borderedProminent',
     );
     expect(call()).toBeNull();
+    expect(keep()?.getAttribute('data-ui-context')).toBe('floatingBar');
+    expect(keep()?.getAttribute('data-button-style')).toBe('glass');
+    expect(keep()?.getAttribute('data-control-size')).toBe('large');
+    // It leads, so the confirm keeps the bar's trailing edge: what follows
+    // the primary travels with it to the thumb side.
+    expect(
+      (keep()?.compareDocumentPosition(confirm()) ?? 0) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
 
     click(host, 'appointment-cancel-confirm');
     await fixture.whenStable();
@@ -1899,12 +1979,27 @@ describe('ClientAppointments', () => {
       (call()?.compareDocumentPosition(confirm()) ?? 0) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
-    // The confirm steps back, and pressing it asks the server nothing.
+    // The confirm steps back — no longer the bar's primary, so the bar
+    // draws it on glass as its other controls (R13), still in its red —
+    // and pressing it asks the server nothing.
     expect(confirm().disabled).toBe(true);
-    expect(confirm().getAttribute('data-button-style')).toBe('bordered');
+    expect(confirm().hasAttribute('data-primary-action')).toBe(false);
+    expect(confirm().getAttribute('data-button-style')).toBe('glass');
+    expect(confirm().getAttribute('data-role')).toBe('destructive');
     confirm().click();
     await fixture.whenStable();
     expect(calls).toBe(1);
+    // The call takes «Запази го»'s place on the bar (three overran it), and
+    // the sheet's ✕, named the same, is the way out.
+    expect(keep()).toBeNull();
+    const sheet = host.querySelector(
+      '[data-testid="appointment-cancel-sheet"]',
+    );
+    expect(
+      Array.from(sheet?.querySelectorAll('button') ?? []).some(
+        (button) => nameOf(button) === 'appointments.cancel.dismiss',
+      ),
+    ).toBe(true);
   });
 
   it('asks afresh on the next cancel sheet — one visit’s closed window never disables another’s', async () => {
@@ -1927,7 +2022,16 @@ describe('ClientAppointments', () => {
     click(host, 'appointment-cancel-confirm');
     await fixture.whenStable();
     fixture.detectChanges();
-    click(host, 'appointment-cancel-dismiss');
+    // Refused for good, the sheet goes by its ✕.
+    Array.from(
+      host
+        .querySelector('[data-testid="appointment-cancel-sheet"]')
+        ?.querySelectorAll<HTMLButtonElement>('button') ?? [],
+    )
+      .find((button) => nameOf(button) === 'appointments.cancel.dismiss')
+      ?.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
     fixture.detectChanges();
 
     (

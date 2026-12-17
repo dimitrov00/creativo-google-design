@@ -160,33 +160,33 @@
         (uiDismissed)="dismissSeatMenu()"
       >
         <span uiMenuTrigger class="booking-seat-menu__anchor"></span>
-        <ui-list-group>
-          <button
-            uiMenuItem
-            uiListRow
-            type="button"
-            [uiInteractive]="true"
-            [attr.data-testid]="'booking-seat-rename-open-' + seat.key"
-            (click)="startRename(seat)"
-          >
-            <ui-icon uiLeading uiName="party.renameGuest" />
-            {{ t('booking.party.renameAction') }}
-          </button>
-          <!-- One role, said by the row (≙ a Button's one role): the menu
-               item reads it from the row. -->
-          <button
-            uiMenuItem
-            uiListRow
-            type="button"
-            [uiInteractive]="true"
-            uiRole="destructive"
-            [attr.data-testid]="'booking-seat-remove-' + seat.key"
-            (click)="removeSeat(seat)"
-          >
-            <ui-icon uiLeading uiName="booking.removeLine" />
-            {{ t('booking.party.removeAction') }}
-          </button>
-        </ui-list-group>
+        <!-- COMMANDS, drawn by the menu (R13): a popover anchored to the
+             person's pill is a menu, ≙ SwiftUI's `Menu { Button(…) {…};
+             Button(role: .destructive) {…} }`, each a Label (its glyph, its
+             word) — never a list of rows, which is a sheet of commands.
+             Remove is destructive, so it is red and LAST (HIG: a menu puts
+             it at the end; an action sheet would lead with it). The glyphs
+             are small, as the profile's photo menu draws its commands': the
+             menu gives a glyph no step of its own. -->
+        <button
+          uiMenuItem
+          type="button"
+          [attr.data-testid]="'booking-seat-rename-open-' + seat.key"
+          (click)="startRename(seat)"
+        >
+          <ui-icon uiName="party.renameGuest" uiImageScale="small" />
+          {{ t('booking.party.renameAction') }}
+        </button>
+        <button
+          uiMenuItem
+          uiMenuItemRole="destructive"
+          type="button"
+          [attr.data-testid]="'booking-seat-remove-' + seat.key"
+          (click)="removeSeat(seat)"
+        >
+          <ui-icon uiName="booking.removeLine" uiImageScale="small" />
+          {{ t('booking.party.removeAction') }}
+        </button>
       </ui-menu>
       }
     </div>
@@ -216,79 +216,83 @@
     <!-- ── Action bar: the bag, then the forward move ──────────────────
          The bag is an icon-only CIRCLE with a count in its corner — the
          convention every shop surface uses, and the reason the badge appears
-         only above zero: a "0" badge is a decoration that says nothing. -->
-    <!-- The party is assembled HERE now — a whole step whose only question
-         was "anyone else?" is a step most bookings walk past (owner ruling
-         2026-07-31). One icon on the bar asks it without costing a screen. -->
-    @if (store.canAddGuest()) {
-    <button
-      stepActions
-      type="button"
-      uiButton
-      uiButtonStyle="glass"
-      uiControlSize="large"
-      data-testid="booking-add-guest"
-      (click)="addGuest()"
-    >
-      <ui-label uiLabelStyle="iconOnly"
-        ><ui-icon uiLabelIcon uiName="party.addGuest" uiImageScale="medium" />{{
-        t('booking.party.add') }}</ui-label
-      >
-    </button>
-    }
+         only above zero: a "0" badge is a decoration that says nothing.
 
-    <span stepActions class="booking-count-anchor">
+         ONE group (`uiPageActions`), like the schedule and review steps': a
+         control projected into the layout's bar is declared HERE, and the
+         environment follows the declaration, so without the group the bar's
+         controls stood in plain content and wrote the bar's look by hand.
+         In the group they stand in the bar: glass and the large rung for the
+         two icons (≙ iOS 26's bottom-bar items), the filled primary docked
+         trailing. -->
+    <div stepActions uiPageActions uiFill class="booking-services__actions">
+      <!-- The party is assembled HERE now — a whole step whose only question
+           was "anyone else?" is a step most bookings walk past (owner ruling
+           2026-07-31). One icon on the bar asks it without costing a screen. -->
+      @if (store.canAddGuest()) {
       <button
         type="button"
         uiButton
-        uiButtonStyle="glass"
-        uiControlSize="large"
-        [disabled]="store.lineCount() === 0"
-        data-testid="booking-bag-trigger"
-        (click)="bagOpen.set(true)"
+        class="booking-services__add-guest"
+        data-testid="booking-add-guest"
+        (click)="addGuest()"
       >
         <ui-label uiLabelStyle="iconOnly"
-          ><ui-icon uiLabelIcon uiName="booking.bag" uiImageScale="medium" />{{
-          bagLabel() }}</ui-label
+          ><ui-icon uiLabelIcon uiName="party.addGuest" />{{
+          t('booking.party.add') }}</ui-label
         >
       </button>
-      @if (store.lineCount() > 0) {
-      <span
-        uiBadge
-        uiTone="accent"
-        uiProminence="increased"
-        class="booking-count-badge"
-        aria-hidden="true"
-        data-testid="booking-bag-count"
-        >{{ store.lineCount() }}</span
-      >
       }
-    </span>
 
-    <!--
-      The forward move depends on who still has nothing.
+      <span class="booking-count-anchor">
+        <button
+          type="button"
+          uiButton
+          [disabled]="store.lineCount() === 0"
+          data-testid="booking-bag-trigger"
+          (click)="bagOpen.set(true)"
+        >
+          <ui-label uiLabelStyle="iconOnly"
+            ><ui-icon uiLabelIcon uiName="booking.bag" />{{ bagLabel()
+            }}</ui-label
+          >
+        </button>
+        @if (store.lineCount() > 0) {
+        <span
+          uiBadge
+          uiTone="accent"
+          uiProminence="increased"
+          class="booking-count-badge"
+          aria-hidden="true"
+          data-testid="booking-bag-count"
+          >{{ store.lineCount() }}</span
+        >
+        }
+      </span>
 
-      With a party, a person with an empty bag is almost always someone the
-      user simply has not got to yet — so the primary action hands them over
-      rather than letting them leave a guest behind and discover it at the
-      summary. Only once everyone has something does it become Continue.
+      <!--
+        The forward move depends on who still has nothing.
 
-      When the empty person is the one already on screen there is nobody to
-      hand over TO, so the button names them and goes quiet — the rule stays
-      visible instead of firing as an error after the press.
-    -->
-    <button
-      stepActions
-      type="button"
-      uiButton
-      uiPrimaryAction
-      uiControlSize="large"
-      [disabled]="forwardBlocked()"
-      data-testid="booking-services-continue"
-      (click)="advance()"
-    >
-      {{ forwardLabel() }}
-    </button>
+        With a party, a person with an empty bag is almost always someone the
+        user simply has not got to yet — so the primary action hands them over
+        rather than letting them leave a guest behind and discover it at the
+        summary. Only once everyone has something does it become Continue.
+
+        When the empty person is the one already on screen there is nobody to
+        hand over TO, so the button names them and goes quiet — the rule stays
+        visible instead of firing as an error after the press.
+      -->
+      <button
+        type="button"
+        uiButton
+        uiPrimaryAction
+        [disabled]="forwardBlocked()"
+        data-testid="booking-services-continue"
+        (click)="advance()"
+      >
+        {{ forwardLabel() }}
+      </button>
+    </div>
   </lib-booking-step-layout>
 
   <!-- ── The SHARED service sheet, in add-to-bag mode ──────────────────
@@ -365,7 +369,6 @@
           uiMenuTrigger
           type="button"
           uiButton
-          uiButtonStyle="glass"
           class="booking-pick"
           [attr.data-unset]="draftVariantId() === null ? '' : null"
           data-testid="booking-variant-menu"
@@ -389,7 +392,6 @@
           uiMenuTrigger
           type="button"
           uiButton
-          uiButtonStyle="glass"
           class="booking-pick"
           [class.booking-pick--face]="draftBarber() !== null || barberAnswered()"
           [attr.data-unset]="barberAnswered() ? null : ''"
@@ -428,7 +430,6 @@
         <button
           type="button"
           uiButton
-          uiButtonStyle="glass"
           uiRole="destructive"
           class="booking-commit__remove"
           data-testid="booking-remove-line"

@@ -30,4 +30,5 @@ export const ACTIONS_WORDS: readonly WordPair[] = [
   ['Социални мрежи и съдържание', 'Social media and content'],
   ['Да изтрия ли тази позиция?', 'Delete this role?'],
   ['Изтриването не може да се върне.', 'Deleting it cannot be undone.'],
+  ['Програми', 'Programs'],
 ];

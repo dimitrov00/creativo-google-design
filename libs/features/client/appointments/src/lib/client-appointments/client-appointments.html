@@ -44,13 +44,11 @@
            segment is still named by its word for a screen reader. The
            bar's principal item (≙ `ToolbarItem(placement: .principal)`):
            centred on the BAR whatever the back and the two trailing
-           actions weigh. Small by name (≙ `.controlSize(.small)` on this
-           one view): the top bar's own rung is regular, and this capsule
-           of two glyphs keeps the small one it was drawn at until the
-           owner rules otherwise. -->
+           actions weigh. As tall as the bar's buttons, which the bar
+           gives it (owner ruling R4, revised: ≙ iOS 26, a segmented
+           Picker in a ToolbarItem), so the template writes no size. -->
         <div uiToolbarPrincipal>
           <ui-segmented-control
-            uiControlSize="small"
             [uiSegments]="viewSegments()"
             [uiSelectedId]="view()"
             [uiLabel]="t('appointments.view.label')"
@@ -344,17 +342,13 @@
       <button
         type="button"
         uiButton
-        uiButtonStyle="glass"
         data-testid="appointments-scroll-today"
         [title]="t('appointments.calendar.today')"
         (click)="scrollToToday(true)"
       >
         <ui-label uiLabelStyle="iconOnly"
-          ><ui-icon
-            uiLabelIcon
-            uiName="calendar.today"
-            uiImageScale="medium"
-          />{{ t('appointments.calendar.today') }}</ui-label
+          ><ui-icon uiLabelIcon uiName="calendar.today" />{{
+          t('appointments.calendar.today') }}</ui-label
         >
       </button>
     </ui-page-action-bar>
@@ -563,33 +557,33 @@
         }
       </ui-list-group>
 
-      <!-- Destructive LAST and on its own, per HIG: the window while
-           cancelling is still free, and the honest reason once the button
-           has gone — a control that silently disappears reads as a bug, not
-           as a policy. -->
+      <!-- Destructive LAST and on its own, per HIG: a destructive row in a
+           group of its own (≙ Calendar's «Delete Event» row,
+           `Section { Button(role: .destructive) } footer: { … }`), never a
+           pill, with the window while cancelling is still free as the
+           section's footer — and the honest reason once the row has gone: a
+           control that silently disappears reads as a bug, not as a
+           policy. -->
       @if (canCancel(visit.appointment)) {
       <ui-stack uiSpacing="compact">
-        <p
-          uiText
-          uiFont="footnote"
-          uiForegroundStyle="secondary"
-          data-testid="appointment-cancel-deadline"
-        >
+        <ui-list-group>
+          <button
+            type="button"
+            uiListRow
+            uiSize="regular"
+            uiRole="destructive"
+            [uiInteractive]="true"
+            data-testid="appointment-cancel-trigger"
+            [attr.data-appointment-id]="visit.id"
+            (click)="requestCancel(visit.appointment.id)"
+          >
+            {{ t('appointments.cancel.trigger') }}
+          </button>
+        </ui-list-group>
+        <p uiSectionFooter data-testid="appointment-cancel-deadline">
           {{ t('appointments.cancel.deadline', { deadline:
           cancellationDeadline(visit.appointment) }) }}
         </p>
-        <button
-          type="button"
-          uiButton
-          uiButtonStyle="bordered"
-          uiRole="destructive"
-          uiControlSize="large"
-          data-testid="appointment-cancel-trigger"
-          [attr.data-appointment-id]="visit.id"
-          (click)="requestCancel(visit.appointment.id)"
-        >
-          {{ t('appointments.cancel.trigger') }}
-        </button>
       </ui-stack>
       } @else if (windowClosed(visit.appointment)) {
       <p
@@ -638,6 +632,7 @@
           </span>
           <textarea
             uiTextField
+            uiControlSize="large"
             rows="3"
             data-testid="appointment-cancel-reason"
             [value]="cancelReason()"
@@ -670,6 +665,26 @@
     </ui-stack>
 
     <ui-sheet-action-bar sheet-overlay [uiVisible]="true">
+      <!-- «Запази го», the sheet's other answer, written first: a control
+           of the bar that is not its primary leads, and what follows the
+           primary would travel with it to the thumb side (the bar's slot
+           contract), so the confirm stays the trailing one. Not the primary,
+           the bar draws it on glass at its size (≙ iOS 26 `.glass`; R13).
+           Once the call leads it leaves the bar: three controls overran it
+           (at 320 «Запази го» stood past the screen's edge, at 390 the call
+           wrapped its two words), and the sheet's ✕, named the same, is the
+           way out. A refusal with no number to dial keeps it: else the bar
+           would hold only the disabled confirm, nothing to press. -->
+      @if (!cancelCallHref()) {
+      <button
+        type="button"
+        uiButton
+        data-testid="appointment-cancel-dismiss"
+        (click)="dismissCancel()"
+      >
+        {{ t('appointments.cancel.dismiss') }}
+      </button>
+      }
       <!-- The window closed while this sheet was open: only the shop can
            cancel now, so the call LEADS, and this sheet covers the visit's
            own call verb, so it brings its own. With no number to dial, the
@@ -686,13 +701,15 @@
       </a>
       }
       <!-- …and the destructive confirm, which can only hear the same
-           refusal again, steps back: disabled, no longer prominent, and no
-           longer the bar's primary action. -->
+           refusal again, steps back: disabled, and no longer the bar's
+           primary action, so the bar draws it as its other controls — on
+           glass, in its red (≙ iOS 26: the key action of a bar over content
+           prominent, the rest `.buttonStyle(.glass)`; R13). The mark says
+           which; the look is the bar's. -->
       <button
         type="button"
         uiButton
         [uiPrimaryAction]="!cancelRefusedForGood()"
-        [uiButtonStyle]="cancelRefusedForGood() ? 'bordered' : 'borderedProminent'"
         uiRole="destructive"
         [uiLoading]="store.cancellingId() !== null"
         [disabled]="cancelRefusedForGood()"
@@ -700,16 +717,6 @@
         (click)="confirmCancel()"
       >
         {{ t('appointments.cancel.confirm') }}
-      </button>
-      <button
-        type="button"
-        uiButton
-        uiButtonStyle="plain"
-        uiControlSize="small"
-        data-testid="appointment-cancel-dismiss"
-        (click)="dismissCancel()"
-      >
-        {{ t('appointments.cancel.dismiss') }}
       </button>
     </ui-sheet-action-bar>
   </ui-modal-sheet>

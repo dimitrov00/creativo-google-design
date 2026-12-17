@@ -94,10 +94,16 @@ export const DOCS: ElementPageDocs = {
       about:
         'A button whose `ui-label` shows its glyph alone, `uiLabelStyle="iconOnly"` (≙ `.labelStyle(.iconOnly)`), is a square glyph box at the exact size tier, and the label’s title stays the button’s name; in a bar the label shows the glyph alone by itself. A button hugs its label, as SwiftUI’s do; `uiFrame uiFrameMaxWidth="infinity"` matches `.frame(maxWidth: .infinity)` and fills the row, the label centred. A sheet’s call to action needs neither: the bar gives it the large size.',
     },
+    {
+      id: 'a-face-in-a-bar',
+      title: 'A face in a bar',
+      about:
+        '`uiSharedBackgroundVisibility="hidden"` matches a bar item’s `.sharedBackgroundVisibility(.hidden)`: an item whose content is its own surface, a signed-in face that is the button, draws none of the button’s chrome in any state — no fill, no edge, no frost, hovered, pressed or selected alike. The button keeps its box and target, its press and its focus ring. `automatic`, the default, draws the chrome its place asks for.',
+    },
   ],
   contexts: {
     example: 'in-context',
     about:
-      'With no style written, `uiButtonStyle` is `automatic`: the button takes the look its place gives it, as SwiftUI’s `.automatic` does. A bar draws a gray chip, a section header a small link, a list row a small chip, and plain content keeps the filled capsule. The action a place is for, marked `uiPrimaryAction` or `uiRole="confirm"`, takes the place’s primary look. An input written on the button, or a modifier set around it, wins; `uiBackdrop="media"` around it turns it white-on-media wherever it stands. The table is the button’s own (`button.context.ts`), with the knobs the context sheet sets there.',
+      'With no style written, `uiButtonStyle` is `automatic`: the button takes the look its place gives it, as SwiftUI’s `.automatic` does. A top or bottom bar draws a gray chip, an action bar glass at the large size (≙ iOS 26’s `.buttonStyle(.glass)` on a bar that floats over content), a section header a small link, a list row a small chip, and plain content keeps the filled capsule. The action a place is for, marked `uiPrimaryAction` or `uiRole="confirm"`, takes the place’s primary look. A small button in a section header keeps its 44 target inside the column: an icon-only one grows it on the leading side only. An input written on the button, or a modifier set around it, wins; `uiBackdrop="media"` around it turns it white-on-media wherever it stands. The table is the button’s own (`button.context.ts`), with the knobs the context sheet sets there.',
   },
 };

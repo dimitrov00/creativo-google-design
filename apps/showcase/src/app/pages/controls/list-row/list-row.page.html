@@ -45,6 +45,15 @@
         An action inside a <code>ui-menu</code> is a <code>uiMenuItem</code>,
         not a list row.
       </sc-practice>
+      <sc-practice scLead="Hand a stamped row the group's contentInjector.">
+        A row stamped with <code>ngTemplateOutlet</code> from a template
+        declared outside its <code>ui-list-group</code> stands where the
+        template was written: no segment, no chevron. Pass
+        <code>[ngTemplateOutletInjector]="group.contentInjector"</code> and it
+        stands in the group, as a SwiftUI view built by a
+        <code>&#64;ViewBuilder</code> takes the environment of where it is
+        placed. Writing the row inside the group needs nothing.
+      </sc-practice>
       <sc-do-dont
         scDo="Align to leading when the label stacks."
         scDont="Leave a glyph centred between two lines."
@@ -115,7 +124,6 @@
           <a uiListRow routerLink="/controls" [uiInteractive]="true">
             <ui-icon uiLeading uiName="nav.services" />
             All controls
-            <ui-icon uiTrailing uiName="nav.explore" uiImageScale="small" />
           </a>
         </ui-list-group>
         <p scCaption>a[uiListRow] · uiInteractive</p>
@@ -159,6 +167,73 @@
         </button>
       </ui-list-group>
       <p scCaption>ui-list-group</p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="A row that pushes">
+    <ng-container scAbout>
+      Matches a <code>NavigationLink</code> in a <code>List</code>: a row that
+      is a router link (<code>routerLink</code> on the row) and stands in a
+      <code>ui-list-group</code> or a form ends in the disclosure chevron by
+      itself, after whatever its trailing slot holds, in the tertiary ink every
+      row's disclosure takes. A button that opens a sheet, an in-page anchor
+      (<code>href</code>), a standalone row and an item on a menu draw none. A
+      caller who already wrote <code>nav.disclosure</code> in the row gets that
+      one alone, never a second, and
+      <code>uiLinkIndicatorVisibility="hidden"</code> (≙
+      <code>.navigationLinkIndicatorVisibility(.hidden)</code>) keeps a row from
+      drawing it.
+    </ng-container>
+    <ui-stack uiSpacing="tight" uiAlignment="leading">
+      <ui-list-group uiFrame [uiFrameWidth]="'24rem'">
+        <a uiListRow routerLink="/controls" [uiInteractive]="true">
+          <ui-icon uiLeading uiName="account.profile" />
+          Профил
+        </a>
+        <a uiListRow routerLink="/controls" [uiInteractive]="true">
+          <ui-icon uiLeading uiName="account.reservations" />
+          Часове
+          <span uiTrailing uiBadge>2</span>
+        </a>
+        <button uiListRow type="button" [uiInteractive]="true">
+          <ui-icon uiLeading uiName="prefs.language" />
+          Език
+          <span uiTrailing>Български</span>
+        </button>
+      </ui-list-group>
+      <p scCaption>
+        a[uiListRow][routerLink] in ui-list-group · button[uiListRow]
+      </p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="A section's footer">
+    <ng-container scAbout>
+      <code>uiSectionFooter</code> matches a <code>Section</code>'s footer: the
+      note under a group that says what it does or what follows from it, in the
+      footnote role and the secondary ink, its lines wrapping. It starts where
+      the section's header starts, flush with the group's outer edge, as a
+      <code>Section</code> sets its header and footer on one inset;
+      <code>--ui-section-header-inset</code> on a box holding the section moves
+      both. It stands under the group in the stack that holds the section, which
+      spaces it as it spaces the header above.
+    </ng-container>
+    <ui-stack uiSpacing="tight" uiAlignment="leading">
+      <ui-stack uiSpacing="compact" uiFrame [uiFrameWidth]="'24rem'">
+        <ui-section-header uiHeaderProminence="standard">
+          <span uiTitle>Какво се брои</span>
+        </ui-section-header>
+        <ui-list-group>
+          <ui-list-row>
+            Брои се
+            <span uiTrailing>Всяко завършено посещение</span>
+          </ui-list-row>
+        </ui-list-group>
+        <p uiSectionFooter>
+          Брои се посещението на човека на стола, не на този, който е записал.
+        </p>
+      </ui-stack>
+      <p scCaption>p[uiSectionFooter] under ui-list-group</p>
     </ui-stack>
   </sc-demo>
 
@@ -441,7 +516,7 @@
       knobs the context sheet sets on the row.
     </ng-container>
     <ui-stack uiSpacing="regular">
-      <sc-figures>
+      <sc-figures class="list-row__places">
         <sc-figure scCaption="Content" scCode="no container">
           <ui-list-row>Подстригване</ui-list-row>
         </sc-figure>
@@ -458,7 +533,7 @@
           </ui-list-group>
         </sc-figure>
         <sc-figure scCaption="Form" scCode="form[uiForm]">
-          <form uiForm>
+          <form uiForm class="list-row__form">
             <ui-list-row>
               Бръснар
               <span uiTrailing>Иван</span>

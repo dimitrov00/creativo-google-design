@@ -217,10 +217,10 @@ describe('VisitPills · the rail', () => {
 });
 
 describe('VisitPills · a pill', () => {
-  it('is the client page’s capsule: 36 tall, `subheadline` at 600, on the control fill', () => {
+  it('stands at the content’s rung: 44 tall, `subheadline` at 600, on the control fill (a regular chip’s face)', () => {
     // At rest: the same pill is ruled once more under reduced motion.
     const pill = cssRule(cssAtRest(pillsCss()), '.visit-pills__pill');
-    expect(pill.get('min-block-size')).toBe('var(--control-size-small)');
+    expect(pill.get('min-block-size')).toBe('var(--control-size-regular)');
     expect(pill.get('padding-inline')).toBe('var(--sys-space-regular)');
     expect(pill.get('border-radius')).toBe('var(--control-radius-capsule)');
     expect(pill.get('background')).toBe('var(--sys-color-fill)');
@@ -233,13 +233,9 @@ describe('VisitPills · a pill', () => {
     expect(pill.get('flex')).toBe('0 0 auto');
   });
 
-  it('is a 44 target round its 36 paint: a slop above and below, none beside', () => {
-    const slop = cssRule(pillsCss(), '.visit-pills__pill::before');
-    expect(slop.get('position')).toBe('absolute');
-    expect(slop.get('inset')?.replace(/\s+/g, ' ')).toBe(
-      'calc((var(--control-size-small) - var(--control-size-regular)) / 2) 0',
-    );
-    // The rail's own air holds it: its scroll box never cuts the slop.
+  it('is its own 44 target: the paint is the target, with no slop round it', () => {
+    expect(pillsCss()).not.toContain('.visit-pills__pill::before');
+    // The rail's own air holds the focus ring: its scroll box never cuts it.
     expect(cssRule(pillsCss(), '.visit-pills__rail').get('padding-block')).toBe(
       'var(--sys-space-tight)',
     );
@@ -322,7 +318,7 @@ describe('VisitPills · one control, pinned at the rail’s trailing end', () =>
     expect(band.get('display')).toBe('grid');
     expect(band.get('grid-template-columns')).toBe('minmax(0, 1fr) auto');
     expect(band.get('align-items')).toBe('center');
-    // The rail's height, pills or none: 36 and the ring's air. Compared with
+    // The rail's height, pills or none: 44 and the ring's air. Compared with
     // the formatter's spacing inside parentheses folded away: prettier
     // writes `calc(…)` on one line where it fits and wraps it where it does
     // not. c1db6611 pinned the wrapped spelling; `visit-pills.css`, from the
@@ -330,7 +326,7 @@ describe('VisitPills · one control, pinned at the rail’s trailing end', () =>
     const tight = (text: string | undefined): string | undefined =>
       text?.replace(/\(\s+/g, '(').replace(/\s+\)/g, ')');
     expect(tight(band.get('min-block-size'))).toBe(
-      tight('calc( var(--control-size-small) + 2 * var(--sys-space-tight) )'),
+      tight('calc( var(--control-size-regular) + 2 * var(--sys-space-tight) )'),
     );
     expect(cssRule(pillsCss(), '.visit-pills__rail').get('grid-column')).toBe(
       '1',
@@ -435,7 +431,7 @@ describe('VisitPills · while the first page loads', () => {
     expect(capsules.length).toBe(3);
     for (const capsule of capsules) {
       expect(capsule.getAttribute('data-radius')).toBe('capsule');
-      expect(capsule.style.blockSize).toBe('var(--control-size-small)');
+      expect(capsule.style.blockSize).toBe('var(--control-size-regular)');
     }
     expect(q('[data-testid="appointments-pills"]')).toBeNull();
     expect(q('.visit-pills__pill')).toBeNull();

@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { SampleLanguage } from '@showcase/catalog/sample-language.service';
 import { TeamCompositionPage } from './team.page';
 
 /**
@@ -95,6 +96,20 @@ describe('TeamCompositionPage', () => {
     const rows = all('button', piece('composition-member-setup'));
     expect(rows).toHaveLength(5);
     expect(rows.filter((row) => row.hasAttribute('data-done'))).toHaveLength(3);
+    // A done item draws the settled disc, a missing one its ring, as the
+    // product's checklist does (≙ Reminders' `checkmark.circle.fill`
+    // beside `circle`).
+    expect(
+      rows.map((row) =>
+        row.querySelector('ui-icon[uiLeading]')?.getAttribute('data-name'),
+      ),
+    ).toEqual([
+      'checklist.complete',
+      'checklist.complete',
+      'checklist.complete',
+      'checklist.pending',
+      'checklist.pending',
+    ]);
     expect(text(piece('composition-member-draft'))).toContain(
       'Подготовка · 3 от 5',
     );
@@ -123,7 +138,10 @@ describe('TeamCompositionPage', () => {
       all('[data-testid^="composition-permission-barber-"]', barber),
     ).toHaveLength(6);
     expect(
-      all('[data-testid^="composition-permission-value-barber-"]', barber),
+      all(
+        'button[data-testid^="composition-permission-value-barber-"]',
+        barber,
+      ),
     ).toHaveLength(5);
     // The team switch has no «own», even on the barber level.
     expect(
@@ -141,7 +159,7 @@ describe('TeamCompositionPage', () => {
     ).toHaveLength(6);
     expect(
       all(
-        '[data-testid^="composition-permission-value-receptionist-"]',
+        'button[data-testid^="composition-permission-value-receptionist-"]',
         reception,
       ),
     ).toHaveLength(0);
@@ -227,9 +245,64 @@ describe('TeamCompositionPage', () => {
       expect(control.getAttribute('aria-label')?.trim()).toBeTruthy();
     }
     for (const trigger of all(
-      '[data-testid^="composition-permission-value-"]',
+      'button[data-testid^="composition-permission-value-"]',
     )) {
       expect(trigger.getAttribute('aria-label')).toMatch(/.+: .+/);
+    }
+  });
+
+  it('draws what the product draws: a value is the picker’s own, a note is the section’s footer, a push is a link', async () => {
+    const { piece, root, all } = await render();
+    // A.1: the picker draws the row's value and its ⌃⌄ (a menu `Picker` in
+    // a Form row), named «row: value»; no trigger is built by hand.
+    const value = piece('composition-permission-value-barber-TIME_OFF');
+    expect(value.classList.contains('ui-choice-menu__trigger')).toBe(true);
+    expect(value.getAttribute('aria-label')).toBe('Блокира време: Всички');
+    expect(piece('composition-team-copy').getAttribute('aria-label')).toBe(
+      'Копирай цените от: Никого',
+    );
+    expect(root.querySelector('.team__choice')).toBe(null);
+    // A.2: every note under a group is the section's footer.
+    expect(all('[uisectionfooter]')).toHaveLength(3);
+    expect(root.querySelector('.team__footnote')).toBe(null);
+    // A.13: a row that pushes a page is a link in its group, and the row
+    // draws its own chevron on the group's segment; only a button row that
+    // opens an editor writes its way in.
+    for (const push of [
+      piece('composition-team-member-ivan'),
+      piece('composition-level-barber'),
+    ]) {
+      expect(push.tagName).toBe('A');
+      expect(push.dataset['rowBackground']).toBe('segment');
+      expect(push.querySelector('.ui-list-row__disclosure')).not.toBe(null);
+    }
+    // The heads say their prominence once, on the page.
+    for (const head of all('ui-section-header')) {
+      expect(head.hasAttribute('uiheaderprominence')).toBe(false);
+      expect(head.dataset['headerProminence']).toBe('increased');
+    }
+  });
+
+  it('the start day’s name speaks the samples’ language: the row words its label with its value', async () => {
+    // The date row folds its label into its name («label: day»), a string
+    // no word pair holds, so the page says the label itself (`say()`).
+    const samples = TestBed.inject(SampleLanguage);
+    try {
+      const { fixture, piece } = await render();
+      expect(
+        piece('composition-team-start').getAttribute('aria-label'),
+      ).toMatch(/^Първи ден: /);
+      samples.set('en');
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(
+        piece('composition-team-start').getAttribute('aria-label'),
+      ).toMatch(/^First day: /);
+    } finally {
+      // The language persists; the next test bed must start in Bulgarian.
+      samples.set('bg');
+      TestBed.tick();
+      localStorage.removeItem('showcase-sample-language');
     }
   });
 });

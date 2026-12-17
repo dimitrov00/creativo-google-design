@@ -1,7 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {
+  ComponentFixture,
+  DeferBlockBehavior,
+  DeferBlockState,
+  TestBed,
+} from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   UI_SHEET_HEADLINE,
@@ -226,6 +231,7 @@ describe('UiSheetHeadline · the hero', () => {
   const ringOf = (root: HTMLElement): HTMLElement | null =>
     mediaOf(root).querySelector(':scope > ui-gauge.ui-sheet-headline__ring');
 
+  /** Mounted, with the deferred ring fetched and drawn (`on immediate`). */
   async function mount<T>(type: new () => T): Promise<ComponentFixture<T>> {
     await TestBed.configureTestingModule({
       imports: [type],
@@ -233,6 +239,8 @@ describe('UiSheetHeadline · the hero', () => {
       errorOnUnknownProperties: true,
     }).compileComponents();
     const fixture = TestBed.createComponent(type);
+    fixture.detectChanges();
+    await fixture.whenStable();
     fixture.detectChanges();
     return fixture;
   }
@@ -291,6 +299,41 @@ describe('UiSheetHeadline · the hero', () => {
       (ring as HTMLElement).compareDocumentPosition(face) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+  });
+
+  /*
+   * THE RING IS FETCHED ONLY FOR A HERO THAT RINGS (A.17, 2026-12-16): the
+   * gauge is a deferred block, so a head with no ring ships none of it, and
+   * the media's box stands before the ring arrives.
+   */
+  it('defers the ring: one deferred block for a hero that rings, the box standing before it arrives', async () => {
+    await TestBed.configureTestingModule({
+      imports: [HeroHost],
+      deferBlockBehavior: DeferBlockBehavior.Manual,
+    }).compileComponents();
+    const fixture = TestBed.createComponent(HeroHost);
+    fixture.detectChanges();
+    const [ring, ...others] = await fixture.getDeferBlocks();
+    expect(ring).toBeDefined();
+    expect(others).toHaveLength(0);
+    // Before the gauge lands: the media and the face stand, no ring yet.
+    expect(ringOf(fixture.nativeElement)).toBeNull();
+    expect(
+      mediaOf(fixture.nativeElement).querySelector('[data-testid="face"]'),
+    ).not.toBeNull();
+    await ring?.render(DeferBlockState.Complete);
+    expect(ringOf(fixture.nativeElement)).not.toBeNull();
+  });
+
+  it('defers nothing for a hero with no ring: the gauge is never asked for', async () => {
+    await TestBed.configureTestingModule({
+      imports: [HeroHost],
+      deferBlockBehavior: DeferBlockBehavior.Manual,
+    }).compileComponents();
+    const fixture = TestBed.createComponent(HeroHost);
+    fixture.componentInstance.value.set(null);
+    fixture.detectChanges();
+    expect(await fixture.getDeferBlocks()).toHaveLength(0);
   });
 
   it('draws no ring for a null value, and keeps the media (the box is CSS, so nothing moves)', async () => {
@@ -637,8 +680,9 @@ describe('sheet-headline.css · the hero', () => {
     stylesheet(resolve(__dirname, '../sheet-header/sheet-header.css')),
     '@layer sys-components',
   );
+  // The ring is the second of the gauge's sheets (gauge.ts `styleUrls`).
   const gauge = block(
-    stylesheet(resolve(__dirname, '../gauge/gauge.css')),
+    stylesheet(resolve(__dirname, '../gauge/gauge.circular.css')),
     '@layer sys-components',
   );
   const rule = (selector: string): Map<string, string> =>

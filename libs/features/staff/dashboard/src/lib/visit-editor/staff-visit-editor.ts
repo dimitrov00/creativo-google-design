@@ -6,7 +6,6 @@ import {
 } from './frame-draft';
 import { commitOf, draftCommitLegsOf, seedDraft, spanOf } from './visit-seed';
 import { SHEET_STAGED, climbStages } from '../staged-render';
-import { SwipeToDeleteDirective } from '../swipe-to-delete/swipe-to-delete.directive';
 import { NgTemplateOutlet } from '@angular/common';
 import type { RowVerb } from '../row-verb';
 import { clientQueryShapeWords } from '../tag-words';
@@ -58,6 +57,7 @@ import {
   frameVerdictVm,
   legRowsVm,
   peerLine,
+  removeActionName,
   removeClientName,
   resolutionHeadOf,
   sheetTitleOf,
@@ -158,12 +158,12 @@ import { StaffEventHead } from '@creativo/features/shared/visits';
 import { intlLocaleOf } from '@creativo/infrastructure/i18n';
 import { formatCurrencyUnit, formatDayPill } from '@creativo/ui/wall-clock';
 import { injectFrameFullscreen } from '../shared/frame-fullscreen';
+import { injectRowFocus } from '../shared/row-focus';
 import { UiFlow, UiScrollColumn, UiSpacer, UiStack } from '@creativo/ui/layout';
 import {
   UiMaterialDirective,
   UiForegroundStyleDirective,
   UiInteractiveDirective,
-  UiRadiusDirective,
   UiTextDirective,
   UiVisuallyHiddenDirective,
   UiWeightDirective,
@@ -172,11 +172,16 @@ import {
   UiCameraCapture,
   UiCodeScanner,
   UiCouponCard,
+  UiDisclosureGroup,
   UiListGroup,
   UiListRow,
+  UiMenu,
+  UiMenuItem,
   UiMenuTrigger,
   UiSheetActionBar,
   UiSheetHeadline,
+  UiSwipeAction,
+  UiSwipeActions,
 } from '@creativo/ui/patterns';
 import {
   UiButtonStyleDirective,
@@ -236,7 +241,6 @@ const TRACK_DAY_END: TrackMinute = TrackMinute.ofProven(DAY_MINUTES);
   selector: 'lib-staff-visit-editor',
   imports: [
     NgTemplateOutlet,
-    SwipeToDeleteDirective,
     StaffTimeGrid,
     TranslocoDirective,
     UiAvatar,
@@ -258,11 +262,13 @@ const TRACK_DAY_END: TrackMinute = TrackMinute.ofProven(DAY_MINUTES);
     UiSegmentedControl,
     UiInteractiveDirective,
     UiMaterialDirective,
+    UiDisclosureGroup,
     UiListGroup,
     UiListRow,
+    UiMenu,
+    UiMenuItem,
     UiMenuTrigger,
     UiPhoneField,
-    UiRadiusDirective,
     UiSheetActionBar,
     UiCouponCard,
     UiCodeScanner,
@@ -278,6 +284,8 @@ const TRACK_DAY_END: TrackMinute = TrackMinute.ofProven(DAY_MINUTES);
     UiTextField,
     UiSearchField,
     UiSheetHeadline,
+    UiSwipeAction,
+    UiSwipeActions,
     UiTimeField,
     UiUnitField,
     UiVisuallyHiddenDirective,
@@ -317,6 +325,7 @@ export class StaffVisitEditor {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly rowFocus = injectRowFocus();
   private readonly transloco = inject(TranslocoService);
   private readonly copyTable = toSignal(this.transloco.selectTranslation());
   private readonly clock = inject(CLOCK_PORTS);
@@ -1428,16 +1437,10 @@ export class StaffVisitEditor {
     this.setDuration(VisitDraftSystem.spanToEnd(start, minute.value));
   }
 
-  protected toggleBarberMenu(id: BarberId | null): void {
-    this.barberMenu.update((open) => (open === id ? null : id));
-  }
-
-  protected pickBarberFor(
-    fromId: BarberId | null,
-    option: { id: BarberId | null; name: string; tone: number },
-  ): void {
+  protected pickChairBarber(fromId: BarberId | null, key: string): void {
     this.barberMenu.set(null);
-    if (option.id === fromId) return;
+    const option = this.barberOptions().find((entry) => entry.key === key);
+    if (option === undefined || option.id === fromId) return;
     this.draft.update((draft) => ({
       ...draft,
       chairId: draft.chairId === fromId ? option.id : draft.chairId,
@@ -1452,15 +1455,13 @@ export class StaffVisitEditor {
           : leg,
       ),
     }));
+    // A chair's row is keyed by its barber: the trigger the menu handed the
+    // focus back to left with the old row, so the new row's takes it.
+    this.focusLater(`[data-testid="staff-visit-barber-${option.id}"]`);
   }
 
   protected barberToneOf(key: string): number {
     return this.barberOptions().find((barber) => barber.key === key)?.tone ?? 0;
-  }
-
-  protected pickChairBarber(fromId: BarberId | null, key: string): void {
-    const barber = this.barberOptions().find((option) => option.key === key);
-    if (barber) this.pickBarberFor(fromId, barber);
   }
 
   protected isLegMenu(seatId: SeatId, legMenuFace: LegMenuFace): boolean {
@@ -1535,6 +1536,7 @@ export class StaffVisitEditor {
 
   protected removeLeg(seatId: SeatId): void {
     this.legMenu.set(null);
+    this.rowFocus('staff-visit-remove-leg- staff-visit-add-service');
     const seats = this.seatsOf(seatId);
     this.draft.update((draft) => ({
       ...draft,
@@ -1562,6 +1564,9 @@ export class StaffVisitEditor {
   protected removeClientName(client: DraftClient): string {
     return removeClientName(client.label, this.words());
   }
+
+  protected readonly removeActionName = (client: DraftClient): string =>
+    removeActionName(client.label, this.words());
 
   protected openNote(): void {
     this.noteOpen.set(true);
@@ -1661,6 +1666,9 @@ export class StaffVisitEditor {
     this.pickers.toggleClient(option);
   }
   protected removeClient(clientId: DraftPersonKey): void {
+    this.rowFocus(
+      'staff-visit-remove-client- staff-visit-client-row- staff-visit-add-client',
+    );
     this.pickers.removeClient(clientId);
   }
   protected readonly clientsRemovable = this.pickers.clientsRemovable;
@@ -1710,7 +1718,6 @@ export class StaffVisitEditor {
   protected setTip(cents: PriceCents | null): void {
     this.billing.setTip(cents);
   }
-  protected readonly tipRowName = this.billing.tipRowName;
   protected readonly tipCustomCents = this.billing.tipCustomCents;
   protected setTipFromEntry(minor: number | null): void {
     this.billing.setTipFromEntry(minor);
@@ -1720,7 +1727,6 @@ export class StaffVisitEditor {
   protected readonly multiShop = this.billing.multiShop;
   protected readonly shop = this.billing.shop;
   protected readonly shopReadout = this.billing.shopReadout;
-  protected readonly shopRowName = this.billing.shopRowName;
   protected readonly shopView = this.billing.shopView;
   protected readonly ShopView = ShopView;
   protected readonly shopViews = this.billing.shopViews;
@@ -1742,7 +1748,6 @@ export class StaffVisitEditor {
   protected readonly discountKind = this.billing.discountKind;
   protected readonly DiscountKind = DiscountKind;
   protected readonly discountKindLabel = this.billing.discountKindLabel;
-  protected readonly discountKindName = this.billing.discountKindName;
   protected pickDiscountKind(id: string): void {
     this.billing.pickDiscountKind(id);
   }
@@ -1805,15 +1810,11 @@ export class StaffVisitEditor {
   protected readonly DiscountCodeState = DiscountCodeState;
   protected readonly discountLines = this.billing.discountLines;
   protected readonly linesOpen = this.billing.linesOpen;
-  protected toggleLines(): void {
-    this.billing.toggleLines();
-  }
   protected readonly voucherLines = this.billing.voucherLines;
   protected readonly grantChoices = this.billing.grantChoices;
   protected readonly discountWhisper = this.billing.discountWhisper;
   protected readonly discountRowValue = this.billing.discountRowValue;
   protected readonly linesRowValue = this.billing.linesRowValue;
-  protected readonly linesRowName = this.billing.linesRowName;
   protected readonly discountRowName = this.billing.discountRowName;
   protected readonly dockBillWords = this.billing.dockBillWords;
   protected removeDiscount(key: string): void {
@@ -1841,15 +1842,11 @@ export class StaffVisitEditor {
   protected photoChairRow(photo: VisitEditorPhoto) {
     return this.photos.photoChairRow(photo);
   }
-  protected photoClientFace(photo: VisitEditorPhoto): string | null {
-    return this.photos.photoClientFace(photo);
-  }
+  protected readonly photoClientFace = this.photos.photoClientFace;
   protected readonly photoMenuOpen = this.photos.photoMenuOpen;
   protected readonly photoDoors = this.photos.photoDoors;
   protected readonly PhotoDoor = PhotoDoor;
-  protected openPhotoDoor(id: string): void {
-    this.photos.openPhotoDoor(id);
-  }
+  protected readonly openPhotoDoor = this.photos.openPhotoDoor;
   protected readonly cameraState = this.photos.cameraState;
   protected readonly shutterBusy = this.photos.shutterBusy;
   protected shoot(): Promise<void> {

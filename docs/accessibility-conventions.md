@@ -23,7 +23,7 @@ House style for the design system (`libs/ui/*`) and every feature built on it: `
 
 ## Disabled, busy and motion
 
-- A host that is itself activatable (`<button>`, `<a>`) uses the native `disabled` attribute; a surface that only claims it uses `aria-disabled="true"`. Every hover and press rule is gated against `:disabled`, `[aria-disabled='true']` and `[data-disabled]`, so a disabled surface never lights up; the disabled cursor is one recipe in `modifiers.css`.
+- A host that is itself activatable (`<button>`, `<a>`) uses the native `disabled` attribute; a surface that only claims it uses `aria-disabled="true"`. Every hover and press rule is gated against `:disabled`, `[aria-disabled='true']` and `[data-disabled]`, so a disabled surface never lights up; the disabled cursor is one recipe in `modifiers.css`: the plain arrow, as macOS keeps over a disabled control (never `not-allowed`).
 - A button at work is not a button asleep: `uiLoading` keeps the label's box, draws the ring, takes no pointer, and says why with `aria-busy`.
 - The OS "reduce motion" preference wins globally (`libs/ui/tokens/reduced-motion.css`); motion that carries meaning opts out with `data-motion-essential` and states its own reduced-motion treatment. Press scales drop to `none` under reduced motion.
 
@@ -59,7 +59,7 @@ A word on a success fill takes `--sys-color-on-success` (4.9:1 in light, 5.7:1 i
 
 Increase Contrast (`prefers-contrast: more`) raises the separator to 3:1 or more on every ground (46% in light, 38% in dark) and steps the tertiary ink up to the secondary ink, in both themes. The light half ends `libs/ui/tokens/theme-light.css`; the dark half ends `theme-dark.css`, after that theme's own declarations; and `libs/ui/tokens/src/lib/increase-contrast.spec.ts` holds both.
 
-Reduced transparency (`prefers-reduced-transparency: reduce`) turns every `[data-material]` surface solid and unblurred (`libs/ui/modifiers/modifiers.css`), as a browser without `backdrop-filter` does. Blur set outside `[data-material]` does not change with it: the glass button, a fill control's backdrop in a bar (`--ui-control-backdrop`), `ui-menu`'s surface, the popover list group and the phone field's pinned search.
+Reduced transparency (`prefers-reduced-transparency: reduce`) turns every `[data-material]` surface solid and unblurred (`libs/ui/modifiers/modifiers.css`), as a browser without `backdrop-filter` does. Blur set outside `[data-material]` does not change with it: the glass button, the search field's glass capsule in a floating bar (`search-field.css`, `data-glass`), a fill control's backdrop in a bar (`--ui-control-backdrop`), `ui-menu`'s surface, the popover list group and the phone field's pinned search.
 
 Forced colours (`forced-colors: active`) draw focus as a 2px `Highlight` outline with `!important`, whatever the element says — one of the places `docs/styling-conventions.md` § Layers allows it — and paint `.ui-divider` in `CanvasText` (`modifiers.css`).
 

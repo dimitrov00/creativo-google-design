@@ -14,6 +14,8 @@ import {
   UiAvatar,
   UiAvatarGroup,
   UiChip,
+  UiChoiceMenu,
+  type UiChoiceOption,
   UiChoiceTiles,
   UiCodeField,
   UiCountStepper,
@@ -29,6 +31,7 @@ import {
   UiProgressRing,
   UiSearchField,
   type UiSegment,
+  UiSelectionMark,
   UiSegmentedControl,
   UiSkeleton,
   UiSlider,
@@ -63,6 +66,7 @@ import {
   UiCouponCard,
   UiDateBadge,
   UiDateTile,
+  UiDisclosureGroup,
   UiEmptyState,
   UiForm,
   UiGauge,
@@ -89,13 +93,19 @@ import {
   type UiStreakPeriod,
   UiStreakTrack,
   UiSwipeAction,
+  UiSwipeActions,
 } from '@creativo/ui/patterns';
 import { LocalDate, Weekday } from '@core/primitives';
 import { PhoneSystem, RichTextSystem } from '@core/systems';
 import { UiTextEditor } from '@creativo/ui/controls/text-editor';
 import { TEXT_EDITOR_SAMPLES } from '@showcase/examples/controls/text-editor/text-editor.fixture';
+import { RICH_TEXT_SAMPLES } from '@showcase/examples/patterns/rich-text/rich-text.fixture';
 
 const bulgaria = PhoneSystem.parseCountry('BG');
+
+/** A sample's Markdown, block by block: a blank line ends a block. */
+const markdownBlocks = (markdown: string): readonly string[] =>
+  markdown.split('\n\n');
 
 /** How a sample is fitted to the plate: its scale and, if it fills a row, its width. */
 interface Fit {
@@ -143,6 +153,7 @@ const FITS: Readonly<Record<string, Fit>> = {
   'async-image': fit(1, '8rem'),
   card: fit(0.78, '12rem'),
   'list-row': fit(0.72, '17rem'),
+  'disclosure-group': fit(0.72, '17rem'),
   menu: fit(0.9),
   'section-header': fit(0.5, '22rem'),
   'sheet-headline': fit(0.55, '18rem'),
@@ -158,7 +169,7 @@ const FITS: Readonly<Record<string, Fit>> = {
   charts: fit(1, '9rem'),
   'mark-scale': fit(0.7, '17rem'),
   'marked-text': fit(1),
-  'rich-text': fit(0.62, '16rem'),
+  'rich-text': fit(0.6, '22rem'),
   'line-limit': fit(0.9, '8rem'),
   'streak-track': fit(0.5, '22rem'),
   medal: fit(0.7),
@@ -173,6 +184,7 @@ const FITS: Readonly<Record<string, Fit>> = {
   'choice-menu': fit(0.8, '18rem'),
   'choice-tiles': fit(0.7, '20rem'),
   'check-list': fit(0.6, '16rem'),
+  'selection-mark': fit(1, '6rem'),
   'count-stepper': fit(1.2),
   'unit-field': fit(1, '15rem'),
   'amount-field': fit(0.7),
@@ -225,6 +237,7 @@ export function slugOf(path: string): string {
     UiCard,
     UiCheckList,
     UiChip,
+    UiChoiceMenu,
     UiChoiceTiles,
     UiCodeField,
     UiCountStepper,
@@ -232,6 +245,7 @@ export function slugOf(path: string): string {
     UiDateBadge,
     UiDateField,
     UiDateTile,
+    UiDisclosureGroup,
     UiDivider,
     UiEmptyState,
     UiFlow,
@@ -272,6 +286,7 @@ export function slugOf(path: string): string {
     UiSearchField,
     UiSectionHeader,
     UiSegmentedControl,
+    UiSelectionMark,
     UiSheetHeadline,
     UiSkeleton,
     UiSlider,
@@ -282,6 +297,7 @@ export function slugOf(path: string): string {
     UiStepper,
     UiStreakTrack,
     UiSwipeAction,
+    UiSwipeActions,
     UiSwitch,
     UiTextDirective,
     UiTextEditor,
@@ -306,6 +322,17 @@ export class ScThumb {
   protected readonly blocks = [1, 2, 3, 4, 5, 6];
   protected readonly tags = ['Fade', 'Beard', 'Shave', 'Color', 'Kids'];
 
+  /**
+   * The choice menu's options: as a row's value it draws the chosen one
+   * itself, its words and the ⌃⌄ (≙ a menu `Picker` in a `Form` row).
+   */
+  protected readonly repeats: readonly UiChoiceOption[] = [
+    { id: 'never', label: 'Never' },
+    { id: 'daily', label: 'Every day' },
+    { id: 'weekly', label: 'Every week' },
+    { id: 'monthly', label: 'Every month' },
+  ];
+
   protected readonly scopes: readonly UiSegment[] = [
     { id: 'day', label: 'Day' },
     { id: 'week', label: 'Week' },
@@ -329,21 +356,30 @@ export class ScThumb {
     { text: 'sic cut', hit: false },
   ];
 
-  /** The text editor's words, as the English page writes them. */
-  protected readonly editor = TEXT_EDITOR_SAMPLES.en;
-  protected readonly editorMarkdown = [
-    '# Barber',
-    'We are looking for a **barber** who loves the *classic* techniques.',
-  ].join('\n\n');
-
-  protected readonly richBlocks = RichTextSystem.parse(
-    [
-      '# Classic cut',
-      'Scissors, a **hot towel** and a *straight* razor.',
-      '- Wash and consult',
-      '- Cut and finish',
-    ].join('\n'),
+  /**
+   * The text editor's sample in the samples' language: its words, and the
+   * head of the role's description its examples edit, the title and the
+   * first paragraph. The editor keeps its text in its own document, so the
+   * tile hands it the language that is on instead of letting the word swap
+   * rewrite it (`data-sc-verbatim`, as the examples do).
+   */
+  protected readonly editor = computed(
+    () => TEXT_EDITOR_SAMPLES[this.samples.language()],
   );
+  protected readonly editorMarkdown = computed(() =>
+    markdownBlocks(this.editor().description).slice(0, 2).join('\n\n'),
+  );
+
+  /**
+   * The rich text examples' description in the samples' language, its head:
+   * the heading, the first paragraph and the bulleted list.
+   */
+  protected readonly richBlocks = computed(() => {
+    const [heading, paragraph, , list] = markdownBlocks(
+      RICH_TEXT_SAMPLES[this.samples.language()].description,
+    );
+    return RichTextSystem.parse([heading, paragraph, list].join('\n\n'));
+  });
 
   protected readonly week = [3, 5, 4, 7, 6, 9, 5];
 

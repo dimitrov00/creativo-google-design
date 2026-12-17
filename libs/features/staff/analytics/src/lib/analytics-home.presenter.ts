@@ -35,6 +35,7 @@ import {
   AnalyticsTool,
   type AnalyticsAheadCardVm,
   type AnalyticsBentoCardVm,
+  type AnalyticsBoneTileVm,
   type AnalyticsBonesVm,
   type AnalyticsHomeVm,
   type AnalyticsLocationRowVm,
@@ -84,7 +85,7 @@ const IDENTITY_TONES = 5;
 export function analyticsHomeVm(input: AnalyticsHomeInput): AnalyticsHomeVm {
   const { words } = input;
   const current = input.report;
-  const bones = bonesOf(input);
+  const rows = boneRowsOf(input);
   const body =
     current === null || input.analyticsLoad === AnalyticsLoad.Refused
       ? null
@@ -97,7 +98,7 @@ export function analyticsHomeVm(input: AnalyticsHomeInput): AnalyticsHomeVm {
     scope: scopeMenuOf(input),
     period: periodMenuOf(input),
     pages: input.pages.map((period, index) =>
-      pageOf(input, period, input.pageReports.at(index) ?? null, bones),
+      pageOf(input, period, input.pageReports.at(index) ?? null, rows),
     ),
     pageIndex: input.pageIndex,
     blocked: blockedOf(input),
@@ -239,6 +240,7 @@ function scopeMenuOf(input: AnalyticsScreenInput): AnalyticsMenuVm | null {
   return {
     label,
     menuLabel: words.scope.label,
+    triggerName: words.home.pickerName(words.scope.label, label),
     options,
     selected: null,
     leading: {
@@ -268,9 +270,11 @@ export function pageLabelOf(
 function periodMenuOf(input: AnalyticsHomeInput): AnalyticsMenuVm {
   const { words } = input;
   const span = input.period.analyticsSpan;
+  const label = pageLabelOf(input.period, input);
   return {
-    label: pageLabelOf(input.period, input),
+    label,
     menuLabel: words.home.grainLabel,
+    triggerName: words.home.pickerName(words.home.grainLabel, label),
     options: GRAINS.map((grain): UiChoiceOption => ({
       id: grain,
       label: words.home.grain[grain],
@@ -284,23 +288,53 @@ function periodMenuOf(input: AnalyticsHomeInput): AnalyticsMenuVm {
 
 // ── A page of the carousel ────────────────────────────────────────────────
 
-/** No loaded page to take the shape from (the first load): the cards' bones alone. */
-const NO_BONES: AnalyticsBonesVm = { teamRows: [], locationRows: [] };
+/** The square tiles' bones, in the tiles' order, each with the graph its tile draws. */
+const boneTiles = (week: boolean): readonly AnalyticsBoneTileVm[] => [
+  { card: AnalyticsTile.Time, ring: true, spark: false, bar: false },
+  { card: AnalyticsTile.Free, ring: false, spark: week, bar: false },
+  { card: AnalyticsTile.Tips, ring: false, spark: false, bar: false },
+  { card: AnalyticsTile.Clients, ring: false, spark: false, bar: true },
+];
+const TILES_WITH_WEEK = boneTiles(true);
+const TILES_BY_MONTH = boneTiles(false);
+
+/**
+ * A loading page's square tiles: the free time draws its week unless the
+ * page's own period is listed by month, which has no week
+ * (`StaffAnalyticsSystem.periodRowsAreMonths`, the rule `freeWeekOf` reads
+ * from the report) — decided from the period, so a YEAR or a long range
+ * draws its tile's height before its report is here (owner ruling R22),
+ * whatever the last report of the scope spanned.
+ */
+function boneTilesOf(period: AnalyticsPeriod): readonly AnalyticsBoneTileVm[] {
+  return StaffAnalyticsSystem.periodRowsAreMonths(period)
+    ? TILES_BY_MONTH
+    : TILES_WITH_WEEK;
+}
+
+/** A loading page's lists of bones: a row per barber and per salon. */
+type BoneRows = {
+  readonly teamRows: AnalyticsBonesVm['teamRows'];
+  readonly locationRows: AnalyticsBonesVm['locationRows'];
+};
+
+/** No loaded page to take the shape from (the first load): the tiles alone. */
+const NO_ROWS: BoneRows = { teamRows: [], locationRows: [] };
 
 /** `[0 … n)`, the rows a list of bones tracks by. */
 const rowsOf = (n: number): readonly number[] =>
   Array.from({ length: n }, (_, i) => i);
 
 /**
- * The shape of a page still loading: the one the last report of this
+ * The rows of a page still loading: the ones the last report of this
  * scope has — kept by the store while the carousel swipes past the
  * pages it has, since they are dropped from `pageReports` — with the same rule that
  * shows its team card (`screenOf(…).shopScope`) and its locations card (a
  * report carries `reportLocations` only over two or more).
  */
-function bonesOf(input: AnalyticsHomeInput): AnalyticsBonesVm {
+function boneRowsOf(input: AnalyticsHomeInput): BoneRows {
   const shape = input.shapeReport ?? input.report;
-  if (shape === null) return NO_BONES;
+  if (shape === null) return NO_ROWS;
   return {
     teamRows: rowsOf(
       StaffAnalyticsSystem.screenOf(shape).shopScope
@@ -315,8 +349,9 @@ function pageOf(
   input: AnalyticsHomeInput,
   period: AnalyticsPeriod,
   report: AnalyticsReport | null,
-  bones: AnalyticsBonesVm,
+  rows: BoneRows,
 ): AnalyticsPageVm {
+  const bones: AnalyticsBonesVm = { tiles: boneTilesOf(period), ...rows };
   const query = {
     span: period.analyticsSpan,
     from: period.fromLocalDate,

@@ -211,8 +211,8 @@ test.describe('marketing landing', () => {
     await page.goto('/');
     await expect(page.getByTestId('landing-hero')).toBeVisible();
     // Above-the-fold only — the locations section hasn't been scrolled to,
-    // so its `@defer (on viewport)` block (and the dynamic `import('maplibre-gl')`
-    // inside locations.component.ts) must not have fired yet.
+    // so its `@defer (on viewport)` block (and the MapLibre load its two
+    // `ui-map`s start through `MapLibreLoader`) must not have fired yet.
     await Promise.all(reads);
     expect(mapLibreDownloads).toHaveLength(0);
 

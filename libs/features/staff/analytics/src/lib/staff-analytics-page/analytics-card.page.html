@@ -14,7 +14,11 @@
        the way back, the chart switch; once the large figure (its
        `uiSheetLargeTitle` sentinel) passes under it, the figure small in
        the middle and the house fade under it (owner, 2026-11-09). -->
-  <ui-sheet-header uiPage class="analytics-card__bar">
+  <ui-sheet-header
+    uiPage
+    class="analytics-card__bar"
+    (uiLandedChange)="landed.set($event)"
+  >
     <!-- The way back is a fixed link to the home, never history.back()
          (docs/styling-conventions.md, «Ways out»): an installed app has no
          browser back. It carries the query the card was opened with, so
@@ -36,6 +40,7 @@
     <ui-segmented-control
       uiTrailing
       class="analytics-card__views"
+      [class.analytics-card__views--gone]="landed()"
       [uiSegments]="vm.views"
       [uiSelectedId]="vm.view"
       [uiLabel]="vm.viewsLabel"
@@ -45,7 +50,9 @@
     }
   </ui-sheet-header>
 
-  <div class="analytics-card__modules">
+  <!-- The modules' heads are module headings, said once for all of them
+       (≙ `.headerProminence(.increased)` on the stack). -->
+  <div class="analytics-card__modules" uiHeaderProminence="increased">
     <header class="analytics-card__head">
       <div class="analytics-card__title-row">
         <h1 uiText uiFont="headline" data-testid="analytics-card-title">
@@ -84,14 +91,17 @@
             >{{ value }}</span
           >
           @if (vm.delta; as delta) { @if (!head.scrubbing) {
-          <span
-            uiText
-            uiFont="callout"
-            class="analytics-card__delta"
-            [attr.data-trend]="vm.trend"
-          >
-            <span class="analytics-card__trend" aria-hidden="true"></span>
-            {{ delta }}
+          <!-- ≙ Text("\(Image(systemName: "arrowtriangle.down.fill"))
+               −1%"): the trend's triangle in its paint inside the change's
+               words; the colour is the glyph's, the figure stays ink
+               (R30). -->
+          <span uiText uiFont="callout" class="analytics-card__delta">
+            @if (vm.trend; as trend) {
+            <ui-icon
+              [uiName]="TrendGlyph[trend].glyph"
+              [uiForegroundStyle]="TrendGlyph[trend].ink"
+            />
+            } {{ delta }}
           </span>
           } }
         </p>
@@ -125,7 +135,6 @@
         uiNoticeActions
         type="button"
         uiButton
-        uiTint="accent"
         data-testid="analytics-retry"
         (click)="store.retry()"
       >
@@ -272,9 +281,9 @@
       aria-labelledby="analytics-services-title"
       data-testid="analytics-services"
     >
-      <h2 uiText uiFont="title3" id="analytics-services-title">
-        {{ services.title }}
-      </h2>
+      <ui-section-header>
+        <h2 uiTitle id="analytics-services-title">{{ services.title }}</h2>
+      </ui-section-header>
       @if (services.empty; as empty) {
       <p uiText uiFont="callout" uiForegroundStyle="secondary">{{ empty }}</p>
       } @else {
@@ -299,9 +308,9 @@
       aria-labelledby="analytics-origins-title"
       data-testid="analytics-origins"
     >
-      <h2 uiText uiFont="title3" id="analytics-origins-title">
-        {{ origins.title }}
-      </h2>
+      <ui-section-header>
+        <h2 uiTitle id="analytics-origins-title">{{ origins.title }}</h2>
+      </ui-section-header>
       <ui-card uiTone="muted" uiPadding="regular">
         <ui-bar-chart
           uiOrientation="horizontal"
@@ -346,7 +355,9 @@
       aria-labelledby="analytics-time-title"
       data-testid="analytics-time"
     >
-      <h2 uiText uiFont="title3" id="analytics-time-title">{{ time.title }}</h2>
+      <ui-section-header>
+        <h2 uiTitle id="analytics-time-title">{{ time.title }}</h2>
+      </ui-section-header>
       <!-- THE CHART'S KEY (owner, 2026-11-09: the list "has to be somehow
            related to the upper one"): a row per part of the columns above,
            its share and its time; a tap draws that part alone in the chart,
@@ -417,7 +428,9 @@
       aria-labelledby="analytics-busy-title"
       data-testid="analytics-busy"
     >
-      <h2 uiText uiFont="title3" id="analytics-busy-title">{{ busy.title }}</h2>
+      <ui-section-header>
+        <h2 uiTitle id="analytics-busy-title">{{ busy.title }}</h2>
+      </ui-section-header>
       <!-- The grid and what it says, on one card like every other figure
            of the screen (owner, 2026-11-09; the services and the origins
            joined it 2026-11-10: "shouldn't those be in cards/groups"). -->
@@ -451,9 +464,9 @@
       aria-labelledby="analytics-clients-title"
       data-testid="analytics-clients"
     >
-      <h2 uiText uiFont="title3" id="analytics-clients-title">
-        {{ clients.title }}
-      </h2>
+      <ui-section-header>
+        <h2 uiTitle id="analytics-clients-title">{{ clients.title }}</h2>
+      </ui-section-header>
       <div class="analytics-card__tiles">
         @for (row of clients.rows; track row.testId) {
         <button
@@ -495,15 +508,19 @@
       aria-labelledby="analytics-locations-title"
       data-testid="analytics-locations"
     >
-      <h2 uiText uiFont="title3" id="analytics-locations-title">
-        {{ vm.locationsTitle }}
-      </h2>
+      <ui-section-header>
+        <h2 uiTitle id="analytics-locations-title">{{ vm.locationsTitle }}</h2>
+      </ui-section-header>
       <ul uiListGroup>
         @for (row of locations; track row.locationId) {
         <li>
+          <!-- The salon's line under its name wraps (≙ a row's Text with
+               no line limit): «54% заетост · 137 клиента · 4 нови» is cut
+               on a phone otherwise, and each figure keeps its noun. -->
           <a
             uiListRow
             uiSize="regular"
+            uiLabelWraps
             [uiInteractive]="true"
             routerLink="/staff/analytics"
             [queryParams]="{ location: row.locationId }"
@@ -538,9 +555,9 @@
       aria-labelledby="analytics-team-title"
       data-testid="analytics-team"
     >
-      <h2 uiText uiFont="title3" id="analytics-team-title">
-        {{ vm.teamTitle }}
-      </h2>
+      <ui-section-header>
+        <h2 uiTitle id="analytics-team-title">{{ vm.teamTitle }}</h2>
+      </ui-section-header>
       <ul uiListGroup>
         @for (row of team; track row.barberId) {
         <li>
@@ -567,9 +584,9 @@
       aria-labelledby="analytics-radars-title"
       data-testid="analytics-radars"
     >
-      <h2 uiText uiFont="title3" id="analytics-radars-title">
-        {{ radars.title }}
-      </h2>
+      <ui-section-header>
+        <h2 uiTitle id="analytics-radars-title">{{ radars.title }}</h2>
+      </ui-section-header>
       <p
         uiText
         uiFont="footnote"
@@ -619,7 +636,9 @@
       aria-labelledby="analytics-rows-title"
       data-testid="analytics-card-rows"
     >
-      <h2 uiText uiFont="title3" id="analytics-rows-title">{{ rows.title }}</h2>
+      <ui-section-header>
+        <h2 uiTitle id="analytics-rows-title">{{ rows.title }}</h2>
+      </ui-section-header>
       <lib-analytics-rows
         [vm]="rows.vm"
         [showTotal]="false"

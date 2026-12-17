@@ -193,15 +193,15 @@
       tile.
     </ng-container>
     <ui-flow uiSpacing="comfortable" uiAlignment="leading">
-      @for (date of photoDates; track date) {
+      @for (tile of photoTiles; track tile.date) {
       <ui-media-card
         class="badge__tile"
         uiRatio="4 / 5"
         uiRadius="regular"
-        [uiSrc]="null"
+        [uiSrc]="tile.src"
         [uiScrim]="false"
       >
-        <span uiBadge uiCaption>{{ date }}</span>
+        <span uiBadge uiCaption>{{ tile.date }}</span>
       </ui-media-card>
       }
     </ui-flow>
@@ -307,7 +307,7 @@
             class="badge__tile"
             uiRatio="4 / 5"
             uiRadius="regular"
-            [uiSrc]="null"
+            [uiSrc]="photo"
             [uiScrim]="false"
           >
             <span uiBadge uiCaption>Ново</span>

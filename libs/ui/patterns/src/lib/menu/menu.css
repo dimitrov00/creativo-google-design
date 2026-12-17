@@ -159,12 +159,18 @@
        `hidden` at that instant refuses it: with `visibility` in the
        entrance's transition the first frame of hidden → visible is hidden
        still, and the keyboard model opened dead, focus stranded on the
-       trigger (seen on the showcase, 2026-10-06). */
+       trigger (seen on the showcase, 2026-10-06). So the entrance's list
+       names no `visibility` at all — the after-change style decides, as
+       the sheet's presented rule does (sheet.css). A `visibility 0s` here
+       was not enough: the reduced-motion switch (`reduced-motion.css`)
+       makes every duration 1ms `!important`, and under Reduce Motion the
+       menu opened with the focus on its trigger again (2026-12-17). What
+       the surface holds inherits its visibility through the same switch;
+       the reveal plays that to its end (menu.ts `reveal`). */
     transition:
       opacity var(--sys-motion-duration-instant) var(--sys-motion-ease-standard),
       transform var(--sys-motion-duration-instant)
         var(--sys-motion-ease-standard),
-      visibility 0s,
       overlay var(--sys-motion-duration-instant) allow-discrete;
   }
 

@@ -1,0 +1,58 @@
+cr-service-row {
+  display: contents;
+}
+
+.service-row__thumb {
+  /* One rung under the 52px row tier — an identity thumbnail, not an
+     avatar (services are things, not people, so no capsule radius). */
+  inline-size: var(--control-size-small);
+  flex: 0 0 auto;
+}
+
+.service-row__fallback {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 100%;
+  background: var(--sys-color-surface);
+  color: var(--sys-color-secondary-label);
+}
+
+.service-row__identity {
+  min-inline-size: 0;
+}
+
+/* The subtitle never wraps or shrinks — the NAME above it is the
+   flexible part that gives way to the trailing price. */
+.service-row__meta > * {
+  flex: 0 0 auto;
+}
+
+.service-row__meta:empty {
+  display: none;
+}
+
+/* Glyph rides the subtitle's own font (icon size policy — no local
+   em-fractions). KEPT 2px: glyph-to-label KERNING, typographic and
+   sub-rung, not a layout gap — the service tile's variant count sets
+   the same precedent. */
+.service-row__bundle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* The primary label ellipsizes rather than wrapping — the row keeps a
+   fixed rhythm and gives way to the trailing value column. */
+.service-row__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The row's ONE trailing value. Full ink (the trailing slot defaults
+   to secondary) and tabular figures so prices align down the run. */
+.service-row__price {
+  color: var(--sys-color-foreground);
+  font-variant-numeric: tabular-nums;
+}

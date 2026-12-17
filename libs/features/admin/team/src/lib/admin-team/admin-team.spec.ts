@@ -130,6 +130,26 @@ describe('AdminTeam — «Екип»', () => {
     );
   });
 
+  it('ends every row that leads to a page in one chevron, the row’s own (≙ a NavigationLink in a List)', async () => {
+    const { root } = await render({ members: TEAM });
+    const links = [...root.querySelectorAll<HTMLElement>('a[uiListRow]')];
+    // The eight people and «Права».
+    expect(links).toHaveLength(9);
+    for (const row of links) {
+      const marks = row.querySelectorAll('ui-icon[data-name="nav.disclosure"]');
+      expect(marks).toHaveLength(1);
+      expect(marks[0]?.classList.contains('ui-list-row__disclosure')).toBe(
+        true,
+      );
+    }
+    // The page writes none of its own.
+    expect(
+      root.querySelectorAll(
+        'ui-icon[data-name="nav.disclosure"]:not(.ui-list-row__disclosure)',
+      ),
+    ).toHaveLength(0);
+  });
+
   it('whoever manages the team finds the ＋ in the bar; a content editor does not', async () => {
     const { piece, lookingAs, settle } = await render({ members: TEAM });
     expect(
@@ -145,7 +165,9 @@ describe('AdminTeam — «Екип»', () => {
   });
 
   it('the ＋ asks for the account first; «Без профил» opens the add sheet: a name and «Добави» create the record, starting today, and its page opens', async () => {
-    const { piece, calls, settle, left } = await render({ members: TEAM });
+    const { fixture, piece, calls, settle, left } = await render({
+      members: TEAM,
+    });
     const navigate = vi
       .spyOn(TestBed.inject(Router), 'navigate')
       .mockResolvedValue(true);
@@ -167,6 +189,19 @@ describe('AdminTeam — «Екип»', () => {
     expect(piece('team-add-account')).toBeNull();
     const save = piece('team-add-save') as HTMLButtonElement;
     expect(save.disabled).toBe(true);
+    // «Копирай от»: the picker draws the row's value itself (≙ a menu
+    // Picker in a Form row) — the chosen name and the design system's ⌃⌄ —
+    // named for what it chooses.
+    const copy = piece('team-add-copy') as HTMLButtonElement;
+    expect(copy.classList.contains('ui-choice-menu__trigger')).toBe(true);
+    expect(copy.closest('ui-choice-menu')?.getAttribute('data-trigger')).toBe(
+      'rowValue',
+    );
+    expect(copy.getAttribute('aria-label')).toBe('Копирай цените от: Никого');
+    expect(
+      copy.querySelector(':scope > ui-icon')?.getAttribute('data-name'),
+    ).toBe('field.popUp');
+    expect(copy.disabled).toBe(false);
 
     const name = piece('team-add-name') as HTMLInputElement;
     name.value = 'Николай Стоянов';
@@ -175,6 +210,9 @@ describe('AdminTeam — «Екип»', () => {
     expect(save.disabled).toBe(false);
 
     save.click();
+    // While the add is saving the picker stands down (≙ `.disabled(_:)`).
+    fixture.detectChanges();
+    expect(copy.disabled).toBe(true);
     await settle();
     await settle();
 
@@ -294,6 +332,14 @@ describe('AdminTeam — the ＋: a barber, or a role for a registered account (�
         ),
       ].map((option) => text(option)),
     ).toEqual(['Бръснар', 'Рецепция', 'Съдържание', 'Администратор']);
+    // What to add is an act: each is the menu's command (≙ a Button in a
+    // toolbar Menu), not a row of a list picked into a field.
+    for (const option of root.querySelectorAll(
+      '[data-testid^="admin-team-add-"]',
+    )) {
+      expect(option.getAttribute('data-menu-item-style')).toBe('command');
+      expect(option.getAttribute('role')).toBe('menuitem');
+    }
     // Nothing is open yet: the menu only asks which.
     expect(piece('team-add-sheet')).toBeNull();
     expect(piece('team-role-sheet')).toBeNull();

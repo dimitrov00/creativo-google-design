@@ -128,15 +128,7 @@
           }
         </ui-list-group>
         } @for (note of page.notes; track note) {
-        <p
-          uiText
-          uiFont="footnote"
-          uiForegroundStyle="secondary"
-          class="team-page__footnote"
-          data-testid="account-note"
-        >
-          {{ note }}
-        </p>
+        <p uiSectionFooter data-testid="account-note">{{ note }}</p>
         }
       </section>
 
@@ -158,10 +150,7 @@
             [attr.data-testid]="link.testId"
           >
             {{ link.label }}
-            <span uiTrailing class="team-page__value">
-              <span>{{ link.value }}</span>
-              <ui-icon uiName="nav.disclosure" aria-hidden="true" />
-            </span>
+            <span uiTrailing>{{ link.value }}</span>
           </a>
           }
         </ui-list-group>

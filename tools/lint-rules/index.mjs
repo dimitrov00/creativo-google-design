@@ -22,6 +22,7 @@ import { noLiteralLogMessage } from './no-literal-log-message.mjs';
 import { queryNeedsLimit } from './query-needs-limit.mjs';
 import { noIdentityMapper } from './no-identity-mapper.mjs';
 import { docsDataOnly } from './docs-data-only.mjs';
+import { featureSheetsOnly } from './feature-sheets-only.mjs';
 
 export {
   ICON_SPEC_SYNTAX_RESTRICTIONS,
@@ -70,6 +71,7 @@ const plugin = {
     'query-needs-limit': queryNeedsLimit,
     'no-identity-mapper': noIdentityMapper,
     'docs-data-only': docsDataOnly,
+    'feature-sheets-only': featureSheetsOnly,
   },
 };
 

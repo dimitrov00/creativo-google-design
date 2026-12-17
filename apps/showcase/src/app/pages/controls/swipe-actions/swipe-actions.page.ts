@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { UiButton } from '@creativo/ui/button';
+import { UiModalSheet } from '@creativo/ui/controls';
 import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
+import { UiTextDirective } from '@creativo/ui/modifiers';
 import {
   UiAlert,
   type UiAlertAction,
@@ -32,9 +34,11 @@ import { ScSection } from '@showcase/shared/section';
     UiIcon,
     UiListGroup,
     UiListRow,
+    UiModalSheet,
     UiStack,
     UiSwipeAction,
     UiSwipeActions,
+    UiTextDirective,
   ],
   templateUrl: './swipe-actions.page.html',
   styleUrl: './swipe-actions.page.css',
@@ -46,6 +50,8 @@ export class SwipeActionsPage {
   /** The destructive sample: the row the alert asks about, and the rows gone. */
   protected readonly asking = signal<number | null>(null);
   protected readonly removed = signal<readonly number[]>([]);
+  /** The sheet sample: an open row takes Escape before the sheet does. */
+  protected readonly sheetOpen = signal(false);
   protected readonly deleteAnswers: readonly UiAlertAction[] = [
     { id: 'delete', label: 'Delete', role: 'destructive' },
     { id: 'cancel', label: 'Cancel', role: 'cancel' },
@@ -61,7 +67,10 @@ export class SwipeActionsPage {
       keys: ['Space', 'Return'],
       does: 'Run the focused action. The row closes behind it.',
     },
-    { keys: ['Esc'], does: 'Close the open row.' },
+    {
+      keys: ['Esc'],
+      does: 'Close the open row, wherever focus is. The row takes the key: a sheet or a popover it stands in stays open until the next Esc.',
+    },
   ];
 
   protected ran(action: string, row: number): void {

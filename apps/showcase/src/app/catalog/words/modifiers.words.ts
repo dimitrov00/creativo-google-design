@@ -31,6 +31,10 @@ export const MODIFIERS_WORDS: readonly WordPair[] = [
   ['Политиката за поверителност', 'Privacy Policy'],
   ['Изпратихме 6-цифрен код на', 'We sent a 6-digit code to'],
 
+  // ── Line limit ────────────────────────────────────────────────────────
+  // A person's name over their part of the bag (`booking-bag-sheet`).
+  ['Мария Иванова-Петрова', 'Maria Ivanova-Petrova'],
+
   // ── Reordering ────────────────────────────────────────────────────────
   // A handle's name is the verb and the row it moves.
   ['Премести „Основи на бръснарството“', 'Move “Barbering fundamentals”'],

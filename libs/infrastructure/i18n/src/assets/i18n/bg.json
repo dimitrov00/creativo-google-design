@@ -497,7 +497,8 @@
       "signInAndConfirm": "Влез и потвърди",
       "confirming": "Потвърждаваме…",
       "signInWhy": "Влизаш, за да можеш да я откажеш или преместиш по-късно.",
-      "directions": "Навигация",
+      "directions": "Упътвания",
+      "showOnMap": "Покажи {{location}} на картата",
       "services": "Услуги",
       "edit": "Промени",
       "contact": "Данни за връзка",
@@ -538,7 +539,8 @@
       "variantPick": "Избери вариант",
       "barber": "Бръснар",
       "anyBarber": "Който и да е",
-      "barberPick": "Избери бръснар"
+      "barberPick": "Избери бръснар",
+      "pickerName": "{{label}}: {{value}}"
     },
     "bag": {
       "title": "Твоята чанта",
@@ -565,6 +567,7 @@
       "title": "Кой салон?",
       "lede": "Избери от картата или от списъка — или ни остави да намерим най-скорошното.",
       "resizeSheet": "Промени височината на списъка",
+      "showOnMap": "Покажи {{location}} на картата",
       "continueAny": "Напред с всеки салон",
       "failed": "Салоните не се заредиха.",
       "retry": "Опитай пак",
@@ -618,8 +621,7 @@
     "upcoming": {
       "title": "Предстоящ час",
       "empty": "Нямаш предстоящи часове.",
-      "none": "Още нямаш записани часове.",
-      "bookCta": "Запази час"
+      "none": "Още нямаш записани часове."
     },
     "sameAgain": {
       "title": "Пак същото",
@@ -805,14 +807,12 @@
       "closed": "Затворено",
       "hoursLabel": "Работно време",
       "closedDay": "Почивен",
-      "directions": "Маршрут",
       "call": "Обади се",
       "explore": "Разгледай",
-      "exploreLocation": "Разгледай {{location}}",
       "closeDetails": "Затвори детайлите за локацията",
       "galleryLabel": "Снимки от {{location}}",
       "galleryHeading": "Вътре в студиото",
-      "directionsAria": "Виж маршрут до {{location}}",
+      "directionsAria": "Упътвания до {{location}}",
       "callAria": "Обади се в {{location}}",
       "book": "Запази час",
       "mapAria": "Карта с локациите на Creativo",
@@ -1240,7 +1240,7 @@
       "severalBarbers": "{{count}} бръснари",
       "severalThatDay": "{{day}} · {{count}} посещения",
       "addToCalendar": "В календара",
-      "directions": "Навигация",
+      "directions": "Упътвания",
       "call": "Обади се",
       "note": "Бележка към салона",
       "atTheShop": "В салона",
@@ -1252,6 +1252,9 @@
     "countOne": "1 посещение"
   },
   "staff": {
+    "pickerName": "{{label}}: {{value}}",
+    "reading": "{{label}} {{value}}",
+    "listMore": "{{list}}, {{item}}",
     "welcome": {
       "headlineNamed": "{{name}}, вече си в екипа",
       "headline": "Вече си в екипа",
@@ -1478,6 +1481,7 @@
       "blockOnBlock": "Блокираното време не може да застъпва друго блокирано време.",
       "statusFilterFreeTimeNote": "Само в изгледа „{{view}}“",
       "viewSettings": "Настройки",
+      "viewOptions": "Настройки на изгледа",
       "fieldsCount": "{{count}} от {{total}}",
       "field": {
         "avatar": "Аватар на клиента",
@@ -1702,7 +1706,6 @@
       "repeatFix": "Смени края",
       "collisionsNamed": "{{count}} часа вътре: {{names}}",
       "addBarber": "Добави бръснар",
-      "removeBarber": "Премахни бръснаря",
       "add": "Добави"
     },
     "visit": {
@@ -1779,8 +1782,9 @@
       "outsideShort": "Извън смяната",
       "overlapShort": "Застъпва {{name}} {{time}}",
       "priceUnchanged": "Промяната на времето не променя цената.",
-      "removeService": "Премахни услугата",
+      "removeServiceNamed": "Премахни услугата: {{name}}",
       "removeClient": "Махни от посещението",
+      "removeClientNamed": "Махни от посещението: {{name}}",
       "searchClient": "Име, телефон или имейл",
       "exactMatch": "Вече е клиент",
       "newClientParts": "Нов клиент: {{parts}}",
@@ -1861,6 +1865,7 @@
       "scanUnsupported": "Това устройство не сканира. Въведи кода на ръка.",
       "scanTypeInstead": "Въведи на ръка",
       "remove": "Премахни",
+      "removeNamed": "Премахни: {{name}}",
       "kindPromo": "Промо код",
       "voucherCodePlaceholder": "напр. GIFT2025",
       "stacks": "комбинира се",
@@ -1872,10 +1877,10 @@
       "tipPageDescription": "Оставен от клиента",
       "tipStepDown": "Намали",
       "tipStepUp": "Увеличи",
-      "removeDiscount": "Премахни отстъпката",
+      "removeDiscountNamed": "Премахни отстъпката: {{name}}",
       "voucher": "Ваучер",
       "voucherLeft": "остават {{amount}}",
-      "removeVoucher": "Премахни ваучера",
+      "removeVoucherNamed": "Премахни ваучера: {{name}}",
       "voucherEmpty": "Ваучерът е изчерпан.",
       "voucherExpired": "Ваучерът е изтекъл.",
       "voucherVoid": "Ваучерът е анулиран.",
@@ -1888,6 +1893,7 @@
       "shopView": "Изглед",
       "shopMap": "Карта",
       "shopList": "Списък",
+      "showOnMap": "Покажи {{location}} на картата",
       "chooseService": "Избери услуга",
       "byCatalogue": "По каталог",
       "discardTitle": "Отхвърли промените?",
@@ -3010,8 +3016,7 @@
         "from": "От",
         "tomorrow": "От утре",
         "firstOfMonth": "От 1-во число",
-        "pick": "Избери ден",
-        "picked": "от {{date}}"
+        "pick": "Избери ден"
       },
       "transition": {
         "label": "Досегашните ритми",
@@ -3252,6 +3257,7 @@
       "event": {
         "startsAt": "Начало — по часа на салона",
         "shop": "Салон",
+        "shopName": "{{label}}: {{value}}",
         "shopNone": "Без конкретен салон",
         "bodyHint": "Разкажи за събитието: какво ще се случи, кой е поканен, какво да носи човек."
       },

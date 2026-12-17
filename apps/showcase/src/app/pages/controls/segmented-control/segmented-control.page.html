@@ -68,9 +68,12 @@
 
   <sc-demo scTitle="Sizes">
     <ng-container scAbout>
-      <code>small</code> is the 36px control and <code>regular</code> the 44px
-      one: two of the three rungs every control shares. There is no large
-      segmented control.
+      <code>small</code> is the 36px control, <code>regular</code> the 44px one
+      and <code>large</code> the 52px one: the three rungs every control shares
+      (≙ <code>.controlSize(_:)</code>). Unset, it takes its place's: in a bar
+      the bar's, as tall as the buttons beside it (44 in a top or bottom bar, 52
+      in a floating one, ≙ iOS 26's segmented <code>Picker</code> in a
+      <code>ToolbarItem</code>), and <code>small</code> everywhere else.
     </ng-container>
     <ui-stack uiSpacing="comfortable" uiAlignment="center">
       <ui-segmented-control
@@ -86,6 +89,14 @@
         [uiSelectedId]="sizeScope()"
         uiLabel="Scope"
         uiControlSize="regular"
+        class="segmented__wide"
+        (uiPicked)="sizeScope.set($event)"
+      />
+      <ui-segmented-control
+        [uiSegments]="scopes"
+        [uiSelectedId]="sizeScope()"
+        uiLabel="Scope"
+        uiControlSize="large"
         class="segmented__wide"
         (uiPicked)="sizeScope.set($event)"
       />

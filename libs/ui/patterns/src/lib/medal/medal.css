@@ -14,7 +14,7 @@
      tracks touch: the room between them is each part's own.
      `--ui-medal-disc` is the rung; the rim is what the ring adds each side
      of it (the gauge's stroke and its gap of the ground: 3 + 1, 4 + 2,
-     6 + 2, gauge.css), and the chip the rim numeral's height. */
+     6 + 2, gauge.circular.css), and the chip the rim numeral's height. */
   .ui-medal {
     --ui-medal-tint: var(--sys-color-accent);
     --ui-medal-disc: var(--control-size-large);

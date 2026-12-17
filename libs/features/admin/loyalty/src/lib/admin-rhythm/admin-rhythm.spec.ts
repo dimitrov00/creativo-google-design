@@ -741,6 +741,28 @@ describe('«Ритъм», the draft', () => {
     ).toBe(70);
   });
 
+  it('lets the elements draw a row’s value: the picker its choice, the value field its capsule, the group its footer', async () => {
+    const { host } = await rig();
+    // ≙ a menu Picker in a Form row: the picker draws the value and its ⌃⌄.
+    const qualifier = byId(host, 'admin-rhythm-qualifier');
+    expect(qualifier?.classList.contains('ui-choice-menu__trigger')).toBe(true);
+    expect(qualifier?.getAttribute('aria-label')).toBe(
+      'Брои се: Всяко завършено посещение',
+    );
+    expect(text(host, 'admin-rhythm-qualifier-value')).toBe(
+      'Всяко завършено посещение',
+    );
+    // ≙ a compact DatePicker's capsule: the field draws it round its figure.
+    const minGap = byId(host, 'admin-rhythm-min-gap')?.closest('ui-unit-field');
+    expect(minGap?.getAttribute('data-value-field-style')).toBe('bordered');
+    // ≙ a Section's footer, under its group.
+    expect(
+      byId(host, 'admin-rhythm-seat')?.classList.contains(
+        'ui-list-group__footer',
+      ),
+    ).toBe(true);
+  });
+
   it('opens the services sheet when «избрани услуги» is picked, and lists the row', async () => {
     const { host, fixture, store } = await rig();
     click(host, 'admin-rhythm-qualifier');

@@ -60,9 +60,12 @@
     line-clamp: 2;
   }
 
-  /* THE MARK of a choice, on the face's trailing foot: an empty ring over
-     the photo while unticked (the service card's ring), the accent check
-     once ticked. Cut out of the face by a ring of the ground. */
+  /* THE MARK of a choice, on the face's trailing foot: an empty ring while
+     unticked, the accent check once ticked. A badge of the tile's own, cut
+     out of the face by a ring of the ground, as an avatar wears a badge —
+     not `ui-selection-mark`, the white mark a picture wears in its corner
+     (a service card's cover, a gallery's tile): a face is not such a
+     picture (owner ruling R12). */
   .ui-person-tile__check {
     position: absolute;
     z-index: 1;
@@ -141,9 +144,9 @@
     outline-offset: var(--sys-focus-ring-offset);
   }
 
+  /* Its cursor is every disabled control's, the arrow (modifiers.css). */
   .ui-person-tile:disabled {
     opacity: var(--sys-opacity-disabled);
-    cursor: not-allowed;
   }
 
   @media (prefers-reduced-motion: reduce) {

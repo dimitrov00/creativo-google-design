@@ -35,7 +35,7 @@
 
 /* UNREAD: the accent as a SHAPE (the accent law: colour is a shape, words
    are ink) — a disc beside the age, as Mail marks an unread message. Its
-   box stays on a read row, empty, so the ages of a mixed run line up. It
+   box stays on a read row, empty, so read and unread ages line up. It
    takes no pointer and says nothing to a screen reader: the row's name
    carries the sentence. */
 .notifications__dot {

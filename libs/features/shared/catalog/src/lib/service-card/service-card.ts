@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import type { ServiceId } from '@core/primitives';
 import { UiButton } from '@creativo/ui/button';
-import { UiMediaCard } from '@creativo/ui/controls';
+import { UiMediaCard, UiSelectionMark } from '@creativo/ui/controls';
 import { UiBackdropDirective } from '@creativo/ui/environment';
 import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import {
@@ -27,7 +27,10 @@ import {
  *
  * The cover IS the card: `ui-media-card` owns the art, the scrim and the
  * inset name/meta caption. What this adds are the corner accessories and
- * the two states a catalog selection actually has.
+ * the two states a catalog selection actually has. The corner's state is
+ * the design system's selection mark (`ui-selection-mark`, ≙ Photos'
+ * `checkmark.circle.fill`; owner ruling R12), the one a gallery's tile
+ * draws too.
  *
  * ### Selection is on or off
  * A seat holds a service at most once (`BookingCart.addLine` refuses a
@@ -38,7 +41,7 @@ import {
  * ### Blocked ≠ disabled
  * A card that conflicts with something already chosen mutes — desaturated
  * under a scrim, its captions in secondary ink, and the "does not combine"
- * glyph in its ring — but stays FULLY INTERACTIVE. Disabling it would kill
+ * glyph in its selection mark — but stays FULLY INTERACTIVE. Disabling it would kill
  * pointer events and make the explanation unreachable, and a control that
  * refuses input without ever saying why is the defect this design exists
  * to avoid — the press opens the sheet, which names the blockers and
@@ -63,6 +66,7 @@ import {
     UiInteractiveDirective,
     UiMediaCard,
     UiRadiusDirective,
+    UiSelectionMark,
     UiTextDirective,
   ],
   templateUrl: './service-card.html',

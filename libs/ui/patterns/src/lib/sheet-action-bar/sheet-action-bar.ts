@@ -35,6 +35,16 @@ import { UI_SHEET_DOCK } from '@creativo/ui/layout';
  *   look; the button takes the bar's primary look from where it stands. It
  *   hugs its label; a primary that should fill the row composes
  *   `uiFrame uiFrameMaxWidth="infinity"` (≙ `.frame(maxWidth: .infinity)`).
+ *   When the row is short of room the primary gives way and its words end
+ *   in «…» on one line (≙ a `Text`'s tail truncation, 2026-12-16): the cut
+ *   is on the words' own box, never the button's, so a count or a dot lifted
+ *   onto its corner is never clipped. Only words in a box of their own (a
+ *   `ui-label`, a `span`) can be cut: words written straight in the button
+ *   keep their floor and wrap inside the capsule, as they always did; a
+ *   `uiMultiline` primary still wraps. An ICON-ONLY primary (≙
+ *   `.labelStyle(.iconOnly)`, the ✓ a page is done with) shows no words to
+ *   cut, so it never gives way: it keeps the square of its size tier
+ *   (52 × 52) beside a neighbour that does, as a secondary keeps its box.
  * - **Everything else → leading.** Secondary actions cluster on the
  *   leading side in projection order and never shrink below their
  *   intrinsic box; the primary is the flexible one.
@@ -105,8 +115,8 @@ import { UI_SHEET_DOCK } from '@creativo/ui/layout';
  *
  * ```html
  * <ui-sheet-action-bar [uiVisible]="true">
- *   <a uiButton uiButtonStyle="bordered" …>…</a>          <!-- leading -->
- *   <a uiButton uiPrimaryAction …>…</a>                 <!-- trailing -->
+ *   <a uiButton …>…</a>                 <!-- leading, on the bar's glass -->
+ *   <a uiButton uiPrimaryAction …>…</a> <!-- trailing, filled -->
  * </ui-sheet-action-bar>
  * ```
  */
@@ -122,7 +132,7 @@ export type UiSheetActionBarAnchor = 'overlay' | 'scroll';
  * @uiSwiftUI `.safeAreaInset(edge: .bottom) { HStack { … } }` on a sheet
  * @uiAliases sheet footer, bottom bar, action bar, cta bar, modal footer
  * @uiNotThis On a full-height page the bottom row is `ui-page-action-bar`.
- * @uiSlot default The actions, as plain controls: the primary one docks at the trailing edge and the rest cluster at the leading one, in the order written. A child marked `uiTotal` is the sum of what the sheet holds; it leads, and keeps the primary docked at regular width too.
+ * @uiSlot default The actions, as plain controls: the primary one docks at the trailing edge and the rest cluster at the leading one, in the order written. Short of room, a primary whose words stand in a `ui-label` or a `span` gives way and they end in «…» on one line; words written straight in it wrap; an icon-only primary keeps its square. A child marked `uiTotal` is the sum of what the sheet holds; it leads, and keeps the primary docked at regular width too.
  * @uiCssVar --ui-sheet-action-bar-clearance The room a sheet's body leaves at its end so its last rows scroll clear of the docked bar: the body's `padding-block-end`.
  * @uiCssVar --ui-sheet-inset The inline gutter the bar's controls sit on. A sheet sets it for its body and its bars alike; without one the bar keeps the comfortable space.
  * @uiCssVar --ui-sheet-action-bar-surface The colour the bar's fade dissolves into, for a bar on a surface other than the sheet's.
