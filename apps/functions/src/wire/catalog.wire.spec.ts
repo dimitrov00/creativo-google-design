@@ -33,6 +33,16 @@ const DRAFT = {
   cleanupMinutes: 5,
 };
 
+/** A variant's fields, as the service sheet sends them. */
+const VARIANT = {
+  variantName: { bg: 'Дълга коса', en: 'Long hair' },
+  priceCents: 3400,
+  currency: 'EUR',
+  durationMinutes: 45,
+  setupMinutes: 0,
+  cleanupMinutes: 0,
+};
+
 /** The refusal of a decode: its code, and the field it names (or `null`). */
 function refusalOf(decoded: {
   readonly ok: boolean;
@@ -70,6 +80,29 @@ describe('decodeEditCatalog', () => {
       },
     ],
     [{ catalogEdit: 'ORDER_SERVICES', serviceIds: ['svc-fade', 'svc-cut'] }],
+    [{ catalogEdit: 'ADD_VARIANT', serviceId: 'svc-cut', ...VARIANT }],
+    [
+      {
+        catalogEdit: 'CHANGE_VARIANT',
+        serviceId: 'svc-cut',
+        variantId: 'long',
+        ...VARIANT,
+      },
+    ],
+    [
+      {
+        catalogEdit: 'REMOVE_VARIANT',
+        serviceId: 'svc-cut',
+        variantId: 'long',
+      },
+    ],
+    [
+      {
+        catalogEdit: 'ORDER_VARIANTS',
+        serviceId: 'svc-cut',
+        variantIds: ['long', 'short'],
+      },
+    ],
     [
       {
         catalogEdit: 'SET_SERVICE_COVER',
@@ -150,6 +183,54 @@ describe('decodeEditCatalog', () => {
         operationId: OP,
       },
       'serviceStatus',
+    ],
+    [{ catalogEdit: 'ADD_VARIANT', ...VARIANT, operationId: OP }, 'serviceId'],
+    [
+      {
+        catalogEdit: 'ADD_VARIANT',
+        serviceId: 'svc-cut',
+        ...VARIANT,
+        variantName: { en: 'Long hair' },
+        operationId: OP,
+      },
+      'variantName',
+    ],
+    [
+      {
+        catalogEdit: 'ADD_VARIANT',
+        serviceId: 'svc-cut',
+        ...VARIANT,
+        durationMinutes: null,
+        operationId: OP,
+      },
+      'durationMinutes',
+    ],
+    [
+      {
+        catalogEdit: 'CHANGE_VARIANT',
+        serviceId: 'svc-cut',
+        ...VARIANT,
+        operationId: OP,
+      },
+      'variantId',
+    ],
+    [
+      {
+        catalogEdit: 'REMOVE_VARIANT',
+        serviceId: 'svc-cut',
+        variantId: 'a/b',
+        operationId: OP,
+      },
+      'variantId',
+    ],
+    [
+      {
+        catalogEdit: 'ORDER_VARIANTS',
+        serviceId: 'svc-cut',
+        variantIds: [7],
+        operationId: OP,
+      },
+      'variantIds',
     ],
     [
       {

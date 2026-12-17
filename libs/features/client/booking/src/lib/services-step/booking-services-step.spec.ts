@@ -90,6 +90,7 @@ function service(props: {
     variants: (props.variants ?? []).map((id) => ({
       variantId: ServiceVariantId.of(id),
       name: { en: id, bg: id },
+      ...termsFixture(1500, 30),
     })),
     offerings: (
       props.performers ?? [{ id: 'ivan', minor: 1450, minutes: 35 }]

@@ -2993,7 +2993,9 @@ describe('StaffDashboard', () => {
         description: textFixture('x'),
         categoryId: ServiceCategoryId.of('cat-hair'),
         ...shaveTerms,
-        variants: [{ variantId: long, name: textFixture('long') }],
+        variants: [
+          { variantId: long, name: textFixture('long'), ...shaveTerms },
+        ],
         offerings: [
           {
             barberId: BarberId.of('ivan'),

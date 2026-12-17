@@ -18,6 +18,7 @@ import {
   fixtureHash,
   serviceFixture,
   termsFixture,
+  FIXTURE_TERMS,
   textFixture,
   unwrapErr,
   unwrapOk,
@@ -141,8 +142,16 @@ describe('OfferingEditSystem.entriesOf / entryFor — what the editor opens on',
     const service = serviceFixture({
       id: CUT,
       variants: [
-        { variantId: SHORT, name: textFixture('Short', 'Къса') },
-        { variantId: LONG, name: textFixture('Long', 'Дълга') },
+        {
+          variantId: SHORT,
+          name: textFixture('Short', 'Къса'),
+          ...FIXTURE_TERMS,
+        },
+        {
+          variantId: LONG,
+          name: textFixture('Long', 'Дълга'),
+          ...FIXTURE_TERMS,
+        },
       ],
       offerings: [
         {
@@ -177,8 +186,8 @@ describe('OfferingEditSystem.entriesOf / entryFor — what the editor opens on',
 
 describe('OfferingEditSystem.termsAt / withTerms — a price or a time typed', () => {
   const VARIANTS = [
-    { variantId: SHORT, name: textFixture('Short', 'Къса') },
-    { variantId: LONG, name: textFixture('Long', 'Дълга') },
+    { variantId: SHORT, name: textFixture('Short', 'Къса'), ...FIXTURE_TERMS },
+    { variantId: LONG, name: textFixture('Long', 'Дълга'), ...FIXTURE_TERMS },
   ];
   const base = deepFreeze(entry(CUT, 2800, 30));
   /** A price or a time typed for a variant (or the base): the terms held there, with the figure in. */

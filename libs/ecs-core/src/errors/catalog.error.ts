@@ -103,6 +103,10 @@ export const CatalogErrorCode = {
   CategoryNotFound: 'CATALOG_CATEGORY_NOT_FOUND',
   /** A category still holds services (archived ones too), so it is not removed. */
   CategoryInUse: 'CATALOG_CATEGORY_IN_USE',
+  /** The variant an edit names is not one its service declares (removed meanwhile). */
+  ServiceVariantNotFound: 'CATALOG_SERVICE_VARIANT_NOT_FOUND',
+  /** The service already declares as many variants as one may hold (`maxCount`). */
+  ServiceVariantLimit: 'CATALOG_SERVICE_VARIANT_LIMIT',
   /** A service's cover names a staged upload that is not there (never sent, or already taken). */
   ServiceCoverMissing: 'CATALOG_SERVICE_COVER_MISSING',
   /** A service's cover is no picture the shop shows: not an image, empty, too large, or unmeasured. */
@@ -158,6 +162,8 @@ export type CatalogError =
   | CatalogError.ServiceNotFound
   | CatalogError.CategoryNotFound
   | CatalogError.CategoryInUse
+  | CatalogError.ServiceVariantNotFound
+  | CatalogError.ServiceVariantLimit
   | CatalogError.ServiceCoverMissing
   | CatalogError.ServiceCoverInvalid;
 
@@ -349,6 +355,27 @@ export const CatalogError = {
       serviceCount,
     };
   },
+  serviceVariantNotFound(
+    serviceId: ServiceId,
+    variantId: ServiceVariantId,
+  ): CatalogError.ServiceVariantNotFound {
+    return {
+      errorCode: CatalogErrorCode.ServiceVariantNotFound,
+      serviceId,
+      variantId,
+    };
+  },
+  /** `maxCount` — how many variants one service may declare. */
+  serviceVariantLimit(
+    serviceId: ServiceId,
+    maxCount: number,
+  ): CatalogError.ServiceVariantLimit {
+    return {
+      errorCode: CatalogErrorCode.ServiceVariantLimit,
+      serviceId,
+      maxCount,
+    };
+  },
   serviceCoverMissing(): CatalogError.ServiceCoverMissing {
     return { errorCode: CatalogErrorCode.ServiceCoverMissing };
   },
@@ -497,6 +524,16 @@ export namespace CatalogError {
     readonly errorCode: typeof CatalogErrorCode.CategoryInUse;
     readonly serviceCategoryId: ServiceCategoryId;
     readonly serviceCount: number;
+  };
+  export type ServiceVariantNotFound = {
+    readonly errorCode: typeof CatalogErrorCode.ServiceVariantNotFound;
+    readonly serviceId: ServiceId;
+    readonly variantId: ServiceVariantId;
+  };
+  export type ServiceVariantLimit = {
+    readonly errorCode: typeof CatalogErrorCode.ServiceVariantLimit;
+    readonly serviceId: ServiceId;
+    readonly maxCount: number;
   };
   export type ServiceCoverMissing = {
     readonly errorCode: typeof CatalogErrorCode.ServiceCoverMissing;

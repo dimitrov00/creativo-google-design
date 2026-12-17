@@ -45,6 +45,7 @@ import {
   recordingTelemetry,
   serviceFixture,
   unwrapOk,
+  FIXTURE_TERMS,
 } from '@core/testing';
 import {
   requestWaitlist,
@@ -98,6 +99,7 @@ const CATALOG: ReadonlyMap<string, Service> = new Map([
         {
           variantId: ServiceVariantId.of('short'),
           name: { bg: 'Къса', en: 'Short' },
+          ...FIXTURE_TERMS,
         },
       ],
     }),

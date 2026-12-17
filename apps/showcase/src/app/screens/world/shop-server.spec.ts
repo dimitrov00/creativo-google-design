@@ -1,13 +1,26 @@
-import { CapacityEntry, StaffPermissions } from '@core/components';
+import {
+  CapacityEntry,
+  type CatalogCall,
+  CatalogEdit,
+  StaffPermissions,
+} from '@core/components';
 import type { CapacityMonth } from '@core/entities';
-import { LocalDate, MinuteCount } from '@core/primitives';
+import { Callables } from '@core/ports';
+import {
+  ClientOperationId,
+  LocalDate,
+  MinuteCount,
+  ServiceId,
+  ServiceVariantId,
+} from '@core/primitives';
+import { OfferingPriceSystem } from '@core/systems';
 import {
   ANALYTICS_FIXTURE_BARBERS,
   ANALYTICS_FIXTURE_SHOPS,
   type MemoryStore,
 } from '@core/testing';
 import { callerOf } from '../frame/frame-shop';
-import { DataState } from './frame-settings';
+import { DataState, Persona } from './frame-settings';
 import { storedUsers } from './people';
 import { shopOf } from './shop';
 import { SHOP_ACTS } from './shop-acts';
@@ -64,5 +77,73 @@ describe('Book’s calendar months in the showcase', () => {
 
     expect(answer.ok).toBe(true);
     expect(ivanFreeOn(store, TOMORROW)).toBeLessThan(before);
+  });
+});
+
+describe('the Services screen’s variants in the showcase', () => {
+  const FADE = ServiceId.of('svc-fade');
+  const ADDED = 'op-variant-long-000001';
+
+  /** One act on the catalogue, as the service sheet sends it, by the owner. */
+  const edit = (
+    store: MemoryStore,
+    policy: ReturnType<typeof shopOf>['policy'],
+    operationId: string,
+    request: CatalogCall.Request,
+  ) => {
+    const op = ClientOperationId.parse(operationId);
+    if (!op.ok) throw new Error(operationId);
+    return perform(
+      store,
+      policy,
+      {
+        callable: Callables.EditCatalog,
+        input: { ...request, operationId: op.value },
+        operationId,
+      },
+      callerOf(Persona.Owner),
+    );
+  };
+  const fade = (store: MemoryStore) =>
+    tablesOf(store).services.find((service) => service.id === FADE);
+
+  it('adds, reprices and removes a variant through the same pipeline the callable runs', async () => {
+    const shop = shopOf(DataState.LivedIn);
+    const store = storeOf(shop, storedUsers(), StaffPermissions.UNSET);
+
+    const added = await edit(store, shop.policy, ADDED, {
+      catalogEdit: CatalogEdit.AddVariant,
+      serviceId: FADE,
+      variantName: { en: 'Long hair', bg: 'Дълга коса' },
+      priceCents: 3800,
+      currency: 'EUR',
+      durationMinutes: 55,
+      setupMinutes: 0,
+      cleanupMinutes: 0,
+    });
+    expect(added.ok).toBe(true);
+    const long = ServiceVariantId.of(ADDED);
+    const stored = fade(store);
+    expect(stored?.variants.map((variant) => variant.variantId)).toEqual([
+      long,
+    ]);
+    // Every barber performs the fade at their own base, which the variant
+    // never reprices; nobody named quotes the variant's own.
+    if (stored === undefined) throw new Error('no fade');
+    const ivan = stored.offerings[0]?.barberId ?? null;
+    expect(OfferingPriceSystem.price(stored, ivan, long).amountCents).toBe(
+      3200,
+    );
+    expect(OfferingPriceSystem.price(stored, null, long).amountCents).toBe(
+      3800,
+    );
+
+    const removed = await edit(store, shop.policy, 'op-variant-gone-000002', {
+      catalogEdit: CatalogEdit.RemoveVariant,
+      serviceId: FADE,
+      variantId: long,
+    });
+    expect(removed.ok).toBe(true);
+    expect(fade(store)?.variants).toEqual([]);
   });
 });

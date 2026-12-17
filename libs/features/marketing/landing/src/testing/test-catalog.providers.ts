@@ -120,9 +120,13 @@ function serviceFromVm(vm: AuthoredService): Service {
   );
   const variants = sure(
     ServiceVariant.parseAll(
+      // A variant's own terms are the service's: every service here is
+      // priced through its offerings, so only a booking with no barber
+      // who performs it would ever see them.
       vm.variants.map((variant) => ({
         variantId: variant.id,
         name: variant.name,
+        ...termsInput(cheapest.base),
       })),
     ),
   );

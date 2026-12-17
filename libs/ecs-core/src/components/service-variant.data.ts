@@ -1,39 +1,48 @@
 import { ServiceVariantId, Result } from '@core/primitives';
 import { CatalogError } from '@core/errors';
 import { LocalizedText } from './localized-text.data';
+import { ServiceTerms } from './service-terms.data';
+import type { ServiceTermsInput } from './service-terms-input.data';
 
 /**
  * A choice WITHIN a service that can move its terms — "short hair" vs "long
  * hair" on a haircut (`service-terms.ts:151`), an element of
- * `Service.variants`. Deliberately just id + name: the price and duration
- * live on each barber's offering (`barber-offering.data.ts`), because the same
- * variant costs different amounts depending on who performs it. Its own id is
- * `variantId` (N10).
+ * `Service.variants`. Flat (Law 6): its own id (`variantId`, N10), its name
+ * and its OWN five `ServiceTerms` fields — the variant's starting terms
+ * (`docs/designs/catalogue-editor.md` «Variants»), in its service's
+ * currency. They are what a booking of the variant is charged while nobody
+ * performs the service; a barber who performs it charges THEIR override for
+ * it, else their own base (`barber-offering.data.ts`), because the same
+ * variant costs different amounts depending on who performs it.
  */
 export type ServiceVariant = {
   readonly variantId: ServiceVariantId;
   readonly name: LocalizedText;
-};
+} & ServiceTerms;
 
 export const ServiceVariant = {
   /**
    * The edge guard for one variant, every violation at once: a blank id
-   * (`CATALOG_ID_EMPTY`) and each blank locale of the name. The id is kept
-   * exactly as given; the name is trimmed.
+   * (`CATALOG_ID_EMPTY`), each blank locale of the name and the terms' own
+   * violations (`ServiceTerms.parse`). The id is kept exactly as given; the
+   * name is trimmed.
    */
   parse(
     raw: ServiceVariant.Input,
-  ): Result<ServiceVariant, readonly CatalogError[]> {
-    const errors: CatalogError[] = [];
+  ): Result<ServiceVariant, readonly CatalogError.Terms[]> {
+    const errors: CatalogError.Terms[] = [];
     if (raw.variantId.trim().length === 0) {
       errors.push(CatalogError.idEmpty('ServiceVariantId'));
     }
     const name = LocalizedText.parse(raw.name);
     if (!name.ok) errors.push(...name.error);
-    if (!name.ok || errors.length > 0) return Result.err(errors);
+    const terms = ServiceTerms.parse(raw);
+    if (!terms.ok) errors.push(...terms.error);
+    if (!name.ok || !terms.ok || errors.length > 0) return Result.err(errors);
     return Result.ok({
       variantId: ServiceVariantId.of(raw.variantId),
       name: name.value,
+      ...terms.value,
     });
   },
 
@@ -44,8 +53,8 @@ export const ServiceVariant = {
    */
   parseAll(
     raws: readonly ServiceVariant.Input[],
-  ): Result<readonly ServiceVariant[], readonly CatalogError[]> {
-    const errors: CatalogError[] = [];
+  ): Result<readonly ServiceVariant[], readonly CatalogError.Terms[]> {
+    const errors: CatalogError.Terms[] = [];
     const variants: ServiceVariant[] = [];
     for (let i = 0; i < raws.length; i++) {
       const raw = raws[i] as ServiceVariant.Input;
@@ -58,6 +67,21 @@ export const ServiceVariant = {
       else errors.push(...parsed.error);
     }
     return errors.length > 0 ? Result.err(errors) : Result.ok(variants);
+  },
+
+  /**
+   * The declared variant `variantId` names, or `null` — a linear scan;
+   * variant lists are a handful long.
+   */
+  find(
+    variants: readonly ServiceVariant[],
+    variantId: ServiceVariantId,
+  ): ServiceVariant | null {
+    for (let i = 0; i < variants.length; i++) {
+      const variant = variants[i] as ServiceVariant;
+      if (variant.variantId === variantId) return variant;
+    }
+    return null;
   },
 } as const;
 
@@ -78,5 +102,5 @@ export namespace ServiceVariant {
   export type Input = {
     readonly variantId: string;
     readonly name: LocalizedText;
-  };
+  } & ServiceTermsInput;
 }

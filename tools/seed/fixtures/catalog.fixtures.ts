@@ -371,10 +371,17 @@ export const BARBERS: readonly SeededBarber[] = [
 const SHORT = ServiceVariantId.of('short');
 const LONG = ServiceVariantId.of('long');
 
-/** Short vs long hair — the axis that actually moves a cut's price. */
-const LENGTH_VARIANTS: readonly ServiceVariant[] = [
-  { variantId: SHORT, name: { bg: 'Къса коса', en: 'Short hair' } },
-  { variantId: LONG, name: { bg: 'Дълга коса', en: 'Long hair' } },
+/**
+ * Short vs long hair — the axis that actually moves a cut's price — each
+ * at its own catalogue terms: what a booking with no barber who performs
+ * the service is quoted. A barber's offering prices them its own way.
+ */
+const lengthVariants = (
+  short: ServiceTerms,
+  long: ServiceTerms,
+): readonly ServiceVariant[] => [
+  { variantId: SHORT, name: { bg: 'Къса коса', en: 'Short hair' }, ...short },
+  { variantId: LONG, name: { bg: 'Дълга коса', en: 'Long hair' }, ...long },
 ];
 
 /** One barber's terms for a service: their base, and the variants they price differently. */
@@ -483,7 +490,7 @@ export const SERVICES: readonly SeededService[] = withCovers([
       // The catalogue price before a barber or variant narrows it;
       // `offerings` never replace it, they refine it.
       ...terms(15, 45),
-      variants: LENGTH_VARIANTS,
+      variants: lengthVariants(terms(15, 45), terms(19, 55)),
       offerings: [
         offering(IVAN, terms(14.5, 35), [
           [SHORT, terms(14.5, 35)],
@@ -557,7 +564,7 @@ export const SERVICES: readonly SeededService[] = withCovers([
         'Scissors only — for longer hair and a naturally falling shape, no clippers.',
       ),
       ...terms(20.5, 60),
-      variants: LENGTH_VARIANTS,
+      variants: lengthVariants(terms(20.5, 60), terms(24, 70)),
       offerings: [
         offering(IVAN, terms(19, 55), [[LONG, terms(23, 70)]]),
         offering(STEFAN, terms(20.5, 60)),

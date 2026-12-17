@@ -72,8 +72,9 @@ import { RosterSystem, type ShopHours } from './roster.system';
 
 /**
  * What the cart math reads off a catalogue service — the terms matrix (the
- * five `ServiceTerms` fields at the root, and the offerings) and the shop
- * scope. A whole `Service` passes straight in.
+ * five `ServiceTerms` fields at the root, the variants with their own terms
+ * and the offerings) and the shop scope. A whole `Service` passes straight
+ * in.
  */
 export type CartService = Pick<
   Service,
@@ -83,6 +84,7 @@ export type CartService = Pick<
   | 'durationMinutes'
   | 'setupMinutes'
   | 'cleanupMinutes'
+  | 'variants'
   | 'offerings'
   | 'locationIds'
 >;

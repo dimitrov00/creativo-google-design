@@ -67,6 +67,7 @@ import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
 import { formatCentsFigure, formatCurrencyUnit } from '@creativo/ui/wall-clock';
 import { AdminServicesStore } from '../admin-services.store';
 import { ENDONYM, inputValue } from '../catalogue-form';
+import { ServiceVariants } from '../service-variants/service-variants';
 
 /** A new service starts at these terms; the owner types the real ones. */
 const NEW_TERMS = {
@@ -119,6 +120,7 @@ const NEW_TERMS = {
     UiTextDirective,
     UiTextField,
     UiUnitField,
+    ServiceVariants,
   ],
   templateUrl: './service-sheet.html',
   styleUrl: '../catalogue-sheet.css',
@@ -161,9 +163,10 @@ export class ServiceSheet {
 
   /**
    * The service as the live list holds it now — the form is seeded from
-   * the snapshot it opened with, but the cover is shown as it lands.
+   * the snapshot it opened with, but the cover is shown as it lands, and
+   * its variants, saved one at a time from their own sheet, at once.
    */
-  private readonly live = computed((): Service | null => {
+  protected readonly live = computed((): Service | null => {
     const opened = this.service();
     if (opened === null) return null;
     return (
