@@ -816,6 +816,7 @@
       "book": "Запази час",
       "mapAria": "Карта с локациите на Creativo",
       "sheetMapAria": "Карта, показваща {{location}}",
+      "showOnMap": "Покажи {{location}} на картата",
       "closesAt": "Затваря в {{time}}",
       "closesSoon": "Скоро затваря · {{time}}",
       "opensAt": "Отваря в {{time}}",

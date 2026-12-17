@@ -823,7 +823,7 @@ export default [
     files: [
       'libs/features/staff/dashboard/src/lib/visit-editor/staff-visit-editor.ts',
     ],
-    rules: { 'max-lines': ['error', { max: 1960 }] },
+    rules: { 'max-lines': ['error', { max: 1955 }] },
   },
   {
     files: ['libs/features/staff/client-card/src/lib/client-card.store.ts'],

@@ -816,6 +816,7 @@
       "book": "Book now",
       "mapAria": "Map of Creativo locations",
       "sheetMapAria": "Map showing {{location}}",
+      "showOnMap": "Show {{location}} on the map",
       "closesAt": "Closes at {{time}}",
       "closesSoon": "Closes soon · {{time}}",
       "opensAt": "Opens at {{time}}",
