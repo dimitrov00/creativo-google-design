@@ -62,7 +62,11 @@ describe('AdminPermissionLevel — a level’s page', () => {
       'Екип',
     ]);
     expect(all('[data-testid^="permission-barber-"]')).toHaveLength(6);
-    expect(all('[data-testid^="permission-value-barber-"]')).toHaveLength(5);
+    // The picker draws each value (its trigger, `uiTestId`; its words
+    // `<id>-value` inside it).
+    expect(all('button[data-testid^="permission-value-barber-"]')).toHaveLength(
+      5,
+    );
     expect(
       all('[data-testid^="permission-switch-barber-"]').map(
         (control) => control.dataset['testid'],

@@ -114,8 +114,7 @@ export type PermissionRowVm = {
   /** A switch's answer: the cell grants something. */
   readonly on: boolean;
   readonly accessScope: AccessScope;
-  readonly scopeWord: string;
-  /** The answers a value's menu offers. */
+  /** The answers a value's menu offers; the picker reads the chosen one's word. */
   readonly options: readonly PermissionOptionVm[];
   /** The cell departs from the standard. */
   readonly changed: boolean;

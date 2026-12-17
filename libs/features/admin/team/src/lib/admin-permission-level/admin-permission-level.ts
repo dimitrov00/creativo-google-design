@@ -14,20 +14,18 @@ import { AccessScope, type StaffCapability, Tag } from '@core/primitives';
 import { TeamRosterSystem } from '@core/systems';
 import { UiButton } from '@creativo/ui/button';
 import { UiChoiceMenu, UiSwitch } from '@creativo/ui/controls';
-import { UiIcon, UiLabel } from '@creativo/ui/icons';
+import { UiLabel } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
   UiInteractiveDirective,
   UiPaddingDirective,
-  UiRadiusDirective,
   UiTextDirective,
   UiVisuallyHiddenDirective,
 } from '@creativo/ui/modifiers';
 import {
   UiListGroup,
   UiListRow,
-  UiMenuTrigger,
   UiNotice,
   UiPageActionBar,
   UiSectionHeader,
@@ -61,16 +59,13 @@ import type { LevelPageVm } from '../team.vm';
     UiChoiceMenu,
     UiForegroundStyleDirective,
     UiHeaderProminenceDirective,
-    UiIcon,
     UiLabel,
     UiInteractiveDirective,
     UiListGroup,
     UiListRow,
-    UiMenuTrigger,
     UiNotice,
     UiPaddingDirective,
     UiPageActionBar,
-    UiRadiusDirective,
     UiSectionHeader,
     UiSheetHeader,
     UiStack,

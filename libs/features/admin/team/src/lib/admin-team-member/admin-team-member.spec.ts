@@ -1437,6 +1437,15 @@ describe('AdminTeamMember — a record at work', () => {
     expect(level?.getAttribute('href')).toBe('/admin/team/permissions/barber');
     expect(text(level)).toContain('Права на „Бръснар“');
     expect(text(level)).toContain('Стандартни');
+    // ≙ a NavigationLink in a List: the row draws its one chevron itself;
+    // the page writes none.
+    const marks = level?.querySelectorAll(
+      'ui-icon[data-name="nav.disclosure"]',
+    );
+    expect(marks).toHaveLength(1);
+    expect(marks?.[0]?.classList.contains('ui-list-row__disclosure')).toBe(
+      true,
+    );
   });
 
   it('for a content editor: the profile opens, the rest is read, and no account or level is shown', async () => {

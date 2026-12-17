@@ -41,19 +41,13 @@ import {
   UI_SHEET_HEADLINE,
   UiListGroup,
   UiListRow,
-  UiMenuTrigger,
   UiNotice,
+  UiSectionFooter,
   UiSectionHeader,
   UiSheetActionBar,
 } from '@creativo/ui/patterns';
-import { UiIcon } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
-import {
-  UiForegroundStyleDirective,
-  UiInteractiveDirective,
-  UiRadiusDirective,
-  UiTextDirective,
-} from '@creativo/ui/modifiers';
+import { UiTextDirective } from '@creativo/ui/modifiers';
 import {
   coverRowsOf,
   ServiceCoverGridComponent,
@@ -151,18 +145,14 @@ let sequence = 0;
     UiButton,
     UiChoiceMenu,
     UiCountStepper,
-    UiForegroundStyleDirective,
-    UiIcon,
-    UiInteractiveDirective,
     UiListGroup,
     UiListRow,
     ServiceCoverGridComponent,
-    UiMenuTrigger,
     UiModalSheet,
     UiMonthPicker,
     UiNotice,
-    UiRadiusDirective,
     UiSearchField,
+    UiSectionFooter,
     UiSectionHeader,
     UiSheetActionBar,
     UiStack,
@@ -343,13 +333,10 @@ export class AdminRhythmSheet {
   // ── Protections ─────────────────────────────────────────────────────────
 
   protected readonly earnEveryOptions = computed(() =>
-    this.withContext((context) => earnEveryOptions(context), []),
-  );
-  protected readonly earnEveryLabel = computed(
-    () =>
-      this.earnEveryOptions().find(
-        (option) => option.id === String(this.draft().protectionsEarnEvery),
-      )?.label ?? '',
+    this.withContext(
+      (context) => earnEveryOptions(context, this.draft().protectionsEarnEvery),
+      [],
+    ),
   );
 
   // ── Excuses and the client's pause ──────────────────────────────────────
@@ -386,11 +373,11 @@ export class AdminRhythmSheet {
   }
 
   protected readonly pauseDaysOptions = computed(() =>
-    this.withContext((context) => pauseDaysOptions(context), []),
-  );
-  protected readonly pauseDaysLabel = computed(
-    () =>
-      this.context()?.rule.days(this.draft().clientPauseMaxDaysPerYear) ?? '',
+    this.withContext(
+      (context) =>
+        pauseDaysOptions(context, this.draft().clientPauseMaxDaysPerYear),
+      [],
+    ),
   );
 
   // ── After a miss ────────────────────────────────────────────────────────
@@ -400,29 +387,21 @@ export class AdminRhythmSheet {
   );
   /** The menu's id for what a miss does: the `StreakOnBreak` member itself. */
   protected readonly onBreakChoice = computed(() => this.draft().onBreak);
-  protected readonly onBreakLabel = computed(
-    () =>
-      this.onBreakOptions().find((option) => option.id === this.onBreakChoice())
-        ?.label ?? '',
-  );
 
   protected pickOnBreak(id: string): void {
     this.store.patch({ onBreak: onBreakOf(id) });
   }
   protected readonly repairWindowOptions = computed(() =>
-    this.withContext((context) => repairWindowOptions(context), []),
-  );
-  protected readonly repairWindowLabel = computed(
-    () => this.context()?.rule.days(this.draft().repairWindowDays) ?? '',
+    this.withContext(
+      (context) => repairWindowOptions(context, this.draft().repairWindowDays),
+      [],
+    ),
   );
   protected readonly repairPerYearOptions = computed(() =>
-    this.withContext((context) => repairPerYearOptions(context), []),
-  );
-  protected readonly repairPerYearLabel = computed(
-    () =>
-      this.repairPerYearOptions().find(
-        (option) => option.id === String(this.draft().repairPerYear),
-      )?.label ?? '',
+    this.withContext(
+      (context) => repairPerYearOptions(context, this.draft().repairPerYear),
+      [],
+    ),
   );
 
   // ── The day ─────────────────────────────────────────────────────────────

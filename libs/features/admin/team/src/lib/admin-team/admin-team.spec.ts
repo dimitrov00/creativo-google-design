@@ -130,6 +130,26 @@ describe('AdminTeam — «Екип»', () => {
     );
   });
 
+  it('ends every row that leads to a page in one chevron, the row’s own (≙ a NavigationLink in a List)', async () => {
+    const { root } = await render({ members: TEAM });
+    const links = [...root.querySelectorAll<HTMLElement>('a[uiListRow]')];
+    // The eight people and «Права».
+    expect(links).toHaveLength(9);
+    for (const row of links) {
+      const marks = row.querySelectorAll('ui-icon[data-name="nav.disclosure"]');
+      expect(marks).toHaveLength(1);
+      expect(marks[0]?.classList.contains('ui-list-row__disclosure')).toBe(
+        true,
+      );
+    }
+    // The page writes none of its own.
+    expect(
+      root.querySelectorAll(
+        'ui-icon[data-name="nav.disclosure"]:not(.ui-list-row__disclosure)',
+      ),
+    ).toHaveLength(0);
+  });
+
   it('whoever manages the team finds the ＋ in the bar; a content editor does not', async () => {
     const { piece, lookingAs, settle } = await render({ members: TEAM });
     expect(
@@ -294,6 +314,14 @@ describe('AdminTeam — the ＋: a barber, or a role for a registered account (�
         ),
       ].map((option) => text(option)),
     ).toEqual(['Бръснар', 'Рецепция', 'Съдържание', 'Администратор']);
+    // What to add is an act: each is the menu's command (≙ a Button in a
+    // toolbar Menu), not a row of a list picked into a field.
+    for (const option of root.querySelectorAll(
+      '[data-testid^="admin-team-add-"]',
+    )) {
+      expect(option.getAttribute('data-menu-item-style')).toBe('command');
+      expect(option.getAttribute('role')).toBe('menuitem');
+    }
     // Nothing is open yet: the menu only asks which.
     expect(piece('team-add-sheet')).toBeNull();
     expect(piece('team-role-sheet')).toBeNull();

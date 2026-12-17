@@ -100,30 +100,16 @@
               (uiOnChange)="toggle(page.level, row.staffCapability, $event)"
             ></button>
             } @else {
-            <span uiTrailing>
-              <ui-choice-menu
-                [uiOptions]="row.options"
-                [uiSelectedId]="row.accessScope"
-                [uiLabel]="row.label"
-                [uiPresented]="openMenu() === row.key"
-                (uiPresentedChange)="openMenu.set($event ? row.key : null)"
-                (uiPicked)="pick(page.level, row.staffCapability, $event)"
-              >
-                <button
-                  type="button"
-                  uiInteractive
-                  uiRadius="capsule"
-                  uiMenuTrigger
-                  class="team-page__choice"
-                  [attr.aria-label]="row.label + ': ' + row.scopeWord"
-                  [attr.data-testid]="'permission-value-' + row.key"
-                  (click)="openMenu.set(row.key)"
-                >
-                  <span>{{ row.scopeWord }}</span>
-                  <ui-icon uiName="field.popUp" aria-hidden="true" />
-                </button>
-              </ui-choice-menu>
-            </span>
+            <ui-choice-menu
+              uiTrailing
+              [uiOptions]="row.options"
+              [uiSelectedId]="row.accessScope"
+              [uiLabel]="row.label"
+              [uiTestId]="'permission-value-' + row.key"
+              [uiPresented]="openMenu() === row.key"
+              (uiPresentedChange)="openMenu.set($event ? row.key : null)"
+              (uiPicked)="pick(page.level, row.staffCapability, $event)"
+            />
             }
           </li>
           }

@@ -147,7 +147,7 @@ test.describe('«Екип» and «Права» — staff permissions', () => {
       page.locator('[data-testid^="permission-barber-"]'),
     ).toHaveCount(6);
     await expect(
-      page.locator('[data-testid^="permission-value-barber-"]'),
+      page.locator('button[data-testid^="permission-value-barber-"]'),
     ).toHaveCount(5);
     await expect(
       page.getByTestId('permission-switch-barber-TEAM_MANAGE'),

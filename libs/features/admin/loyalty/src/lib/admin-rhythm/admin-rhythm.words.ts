@@ -44,7 +44,7 @@ import {
 } from '@creativo/ui/wall-clock';
 import type { UiChoiceOption, UiSliderMark } from '@creativo/ui/controls';
 import type { UiStreakPeriod } from '@creativo/ui/patterns';
-import { ADMIN_RHYTHM_CHOICES } from '../admin-rhythm.store';
+import { ADMIN_RHYTHM_CHOICES, menuFigures } from '../admin-rhythm.store';
 
 /*
  * «РИТЪМ», THE ADMIN PAGE'S WORDS (client-card revision 3 §2.6, §6.1):
@@ -214,18 +214,27 @@ function dayOptions(
   );
 }
 
-/** P7 «Подсети екипа преди срока»: 0 · 3 · 7 · 14 days. */
+/**
+ * P7 «Подсети екипа преди срока»: 0 · 3 · 7 · 14 days, and the cue in hand
+ * among them when it is none of those (`menuFigures`).
+ */
 export function riskLeadOptions(
   context: AdminRhythmContext,
+  held: number,
 ): readonly UiChoiceOption[] {
-  return dayOptions(context, ADMIN_RHYTHM_CHOICES.riskLeadDays, 'risk-lead');
+  return dayOptions(
+    context,
+    menuFigures(ADMIN_RHYTHM_CHOICES.riskLeadDays, held),
+    'risk-lead',
+  );
 }
 
-/** P8b «Нова защита»: «на всеки N посещения». */
+/** P8b «Нова защита»: «на всеки N посещения», the figure in hand among them. */
 export function earnEveryOptions(
   context: AdminRhythmContext,
+  held: number,
 ): readonly UiChoiceOption[] {
-  return ADMIN_RHYTHM_CHOICES.earnEvery.map((count) =>
+  return menuFigures(ADMIN_RHYTHM_CHOICES.earnEvery, held).map((count) =>
     option(
       String(count),
       counted(context, 'admin.rhythm.protections.everyValue', count),
@@ -234,33 +243,36 @@ export function earnEveryOptions(
   );
 }
 
-/** P10 «До колко дни годишно»: 30 · 60 · 90. */
+/** P10 «До колко дни годишно»: 30 · 60 · 90, the figure in hand among them. */
 export function pauseDaysOptions(
   context: AdminRhythmContext,
+  held: number,
 ): readonly UiChoiceOption[] {
   return dayOptions(
     context,
-    ADMIN_RHYTHM_CHOICES.pauseDaysPerYear,
+    menuFigures(ADMIN_RHYTHM_CHOICES.pauseDaysPerYear, held),
     'pause-days',
   );
 }
 
-/** P11 «В рамките на»: 7 · 14 · 21 · 30 days. */
+/** P11 «В рамките на»: 7 · 14 · 21 · 30 days, the figure in hand among them. */
 export function repairWindowOptions(
   context: AdminRhythmContext,
+  held: number,
 ): readonly UiChoiceOption[] {
   return dayOptions(
     context,
-    ADMIN_RHYTHM_CHOICES.repairWindowDays,
+    menuFigures(ADMIN_RHYTHM_CHOICES.repairWindowDays, held),
     'repair-window',
   );
 }
 
-/** P11 «Пъти годишно»: 1 · 2 · 3, bare figures. */
+/** P11 «Пъти годишно»: 1 · 2 · 3, bare figures, the figure in hand among them. */
 export function repairPerYearOptions(
   context: AdminRhythmContext,
+  held: number,
 ): readonly UiChoiceOption[] {
-  return ADMIN_RHYTHM_CHOICES.repairPerYear.map((count) =>
+  return menuFigures(ADMIN_RHYTHM_CHOICES.repairPerYear, held).map((count) =>
     option(
       String(count),
       formatCount(count, context.lang),
@@ -284,11 +296,28 @@ export function onBreakOptions(
   ];
 }
 
-/** P13 «От»: tomorrow, the first of next month, a day of the admin's own (`RhythmEffectiveChoice`). */
+/**
+ * P13 «От»: tomorrow, the first of next month, a day of the admin's own
+ * (`RhythmEffectiveChoice`). The row's value is the picker's own, its
+ * chosen option's words (≙ a menu `Picker` reading its selection's
+ * label), so the day of the admin's own reads as that day («От 12.10»,
+ * opening on «От» as its two siblings do) while it is the one in hand —
+ * `effectiveReading`'s answer — and as the offer to pick one («Избери
+ * ден») otherwise. Chosen, it still opens the day's picker: a pick of the
+ * option in hand is a pick (`uiPicked`).
+ */
 export function effectiveOptions(
   context: AdminRhythmContext,
+  reading: {
+    readonly choice: RhythmEffectiveChoice;
+    readonly label: string;
+  } | null = null,
 ): readonly UiChoiceOption[] {
   const t = context.translate;
+  const picked =
+    reading !== null && reading.choice === RhythmEffectiveChoice.Picked
+      ? reading.label
+      : t('admin.rhythm.effective.pick');
   return [
     option(
       RhythmEffectiveChoice.Tomorrow,
@@ -300,18 +329,16 @@ export function effectiveOptions(
       t('admin.rhythm.effective.firstOfMonth'),
       'effective-first-of-month',
     ),
-    option(
-      RhythmEffectiveChoice.Picked,
-      t('admin.rhythm.effective.pick'),
-      'effective-pick',
-    ),
+    option(RhythmEffectiveChoice.Picked, picked, 'effective-pick'),
   ];
 }
 
 /**
  * Which of P13's three the day in hand is — `RhythmDraftSystem.effectiveChoiceOf`'s
  * answer (tomorrow wins a tie) — and the trigger's reading: «От утре»,
- * «От 1-во число», or the day itself («от 12.10»).
+ * «От 1-во число», or the day itself («От 12.10»), worded as the rule
+ * card's capsule words the day a waiting version comes into force
+ * (`admin.rhythm.scheduled`): the same day, said the same way.
  */
 export function effectiveReading(
   context: AdminRhythmContext,
@@ -328,7 +355,7 @@ export function effectiveReading(
     case RhythmEffectiveChoice.Picked:
       return {
         choice,
-        label: t('admin.rhythm.effective.picked', {
+        label: t('admin.rhythm.scheduled', {
           date: formatDayShort(day, context.today, context.lang),
         }),
       };

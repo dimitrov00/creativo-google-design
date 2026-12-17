@@ -40,20 +40,19 @@
             >{{ t('admin.team.add.open') }}</ui-label
           >
         </button>
-        <ui-list-group>
-          @for (option of addOptions(); track option.role) {
-          <button
-            type="button"
-            uiMenuItem
-            uiListRow
-            [uiInteractive]="true"
-            [attr.data-testid]="option.testId"
-            (click)="startAdd(option)"
-          >
-            {{ option.label }}
-          </button>
-          }
-        </ui-list-group>
+        <!-- Its items are COMMANDS, drawn by the menu (≙ the Buttons of a
+             toolbar `Menu`, a popover's plain rows): what to add is an
+             act, not a value picked into a field. -->
+        @for (option of addOptions(); track option.role) {
+        <button
+          type="button"
+          uiMenuItem
+          [attr.data-testid]="option.testId"
+          (click)="startAdd(option)"
+        >
+          {{ option.label }}
+        </button>
+        }
       </ui-menu>
       } @else if (soleAdd(); as option) {
       <!-- One projected element per branch: the bar places `uiTrailing`
@@ -105,7 +104,6 @@
           uiNoticeActions
           type="button"
           uiButton
-          uiTint="accent"
           data-testid="admin-team-retry"
           (click)="retry()"
         >
@@ -267,7 +265,6 @@
               >
               }
             </ui-stack>
-            <ui-icon uiTrailing uiName="nav.disclosure" aria-hidden="true" />
           </a>
           } @else if (row.accountUserId; as accountUserId) {
           <!-- A staff account with no record leads to its own page: its
@@ -293,7 +290,6 @@
               >
               }
             </ui-stack>
-            <ui-icon uiTrailing uiName="nav.disclosure" aria-hidden="true" />
           </a>
           } }
         </ui-list-group>
@@ -318,12 +314,9 @@
             data-testid="admin-team-permissions"
           >
             {{ t('admin.team.permissionsRow') }}
-            <span uiTrailing class="team-page__value">
-              <span data-testid="admin-team-permissions-value"
-                >{{ permissionsValue() }}</span
-              >
-              <ui-icon uiName="nav.disclosure" aria-hidden="true" />
-            </span>
+            <span uiTrailing data-testid="admin-team-permissions-value"
+              >{{ permissionsValue() }}</span
+            >
           </a>
         </ui-list-group>
       </section>

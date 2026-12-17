@@ -1,10 +1,10 @@
 /* «Ритъм», the admin page (client-card revision 3 §2.6). Everything with a
-   DS answer rides the DS: the bar, the cards, the groups, the rows, the
-   rulers, the headings, the dock. What is the page's own: the column that
-   floors the dock, the modules' rhythm (32 between them, §2.0), the value
-   trigger of a choice row (the root's «Времетраене» grammar), the pill
-   round a typed figure, and the wide layout where the rule and the
-   preview stand beside the form. */
+   DS answer rides the DS: the bar, the cards, the groups, the rows, a
+   choice row's value (the picker draws it), a typed figure's capsule (the
+   value field draws it), the footnotes under a group, the rulers, the
+   headings, the dock. What is the page's own: the column that floors the
+   dock, the modules' rhythm (32 between them, §2.0), and the wide layout
+   where the rule and the preview stand beside the form. */
 
 lib-admin-rhythm {
   display: block;
@@ -159,102 +159,9 @@ lib-admin-rhythm {
   text-wrap: balance;
 }
 
-/* THE PILL around a typed figure — the visit editor's «Времетраене»
-   grammar (`staff-sheet-pill.css`): a value-bearing capsule in the row's
-   trailing slot, so the figure reads as something an admin can CHANGE and
-   not as the static value of the row above it. The same fill the DS
-   `bordered` / `neutral` button paints (currentColor at the interactive
-   alpha), the `small` rung's height inside the `regular` row, the figure
-   in the primary ink (`uiForegroundStyle="primary"` keeps the DS row from
-   greying the slot), the unit at the same ink (below). The DS field
-   inside owns its input; the pill hands it two knobs and names nothing in
-   it. */
-.admin-rhythm__pill {
-  display: inline-flex;
-  align-items: center;
-  flex-shrink: 0;
-  min-block-size: var(--control-size-small);
-  padding-inline: var(--sys-space-compact);
-  border-radius: var(--control-radius-capsule);
-  background: color-mix(
-    in srgb,
-    currentColor var(--sys-alpha-interactive),
-    transparent
-  );
-  /* The ring is the pill's, not the input's inside it (the field's knob). */
-  --ui-field-ring: none;
-  /* THE UNIT reads at the pill's ink, not at the field's quieter rung (the
-     field's knob). The field greys its unit by the secondary on-fill rung
-     — right on a bare surface, wrong on the pill, which LIFTS its ground:
-     there the secondary ink fell to 3.28:1 in dark (axe, review 2: «14
-     дни», a grey word on the grey capsule), and the on-fill rung would
-     reach 4.42, still under the floor. The primary ink clears it on every
-     ground the pill stands on (9.4:1 in dark, 15.2:1 in light; 10.3 and
-     14.5 over the open wash), and «14 дни» reads as ONE figure with its
-     unit, as the switch beside it is one control. */
-  --ui-unit-field-unit-ink: currentColor;
-  transition: background-color var(--sys-motion-duration-regular)
-    var(--sys-motion-ease-standard);
-}
-
-/* Being edited: the open wash the pills of the visit editor wear, and the
-   ungated `:active` mirror every hover-only effect needs on a phone. */
-.admin-rhythm__pill:focus-within,
-.admin-rhythm__pill:active {
-  background: color-mix(in srgb, var(--sys-color-accent) 18%, transparent);
-}
-
-/* The ring follows the capsule the eye sees, in the field's own accent
-   (owner, 2026-09-10): the field's input is the one focusable in the pill. */
-.admin-rhythm__pill:has(:focus-visible) {
-  outline: var(--sys-focus-ring-width) solid var(--sys-color-accent);
-  outline-offset: 2px;
-}
-
 /* The rule card's digest: one `·`-joined line that wraps as prose. */
 .admin-rhythm__digest {
   text-wrap: pretty;
-}
-
-/* THE VALUE TRIGGER of a choice row — the label leads, the value is the
-   control (the visit editor's «Времетраене» grammar): a quiet run with the
-   pop-up glyph, its focus ring inside the row. It paints the small rung
-   (36) riding the row's block padding, so a choice row is the 44 of the
-   switch and pill rows beside it, also where its value drops under the
-   label (a dropped value keeps the row's padding); a transparent box past
-   its edges answers 44, a target and never paint (the house 44 floor,
-   ≙ a menu Picker taking taps across its row). The trailing padding is
-   folded into the row's inset so the glyph ends where the segment's
-   content ends. Every choice row here (and in the rhythm sheet) is
-   `uiTrailingDrops`, which keeps its padding; a row whose value stays on
-   the label's line gives the padding back itself (list-row.css), so there
-   this margin would count twice (team-pages.css keeps it to `--drops`). */
-.admin-rhythm__choice {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sys-space-tight);
-  min-block-size: var(--control-size-small);
-  max-inline-size: 100%;
-  margin-block: calc(-1 * var(--sys-space-compact));
-  margin-inline-end: calc(-1 * var(--sys-space-compact));
-  padding-inline: var(--sys-space-compact);
-  border: 0;
-  background: transparent;
-  color: var(--sys-color-secondary-label);
-  font: inherit;
-  font-variant-numeric: tabular-nums;
-  text-align: end;
-  cursor: pointer;
-}
-
-.admin-rhythm__choice > span {
-  white-space: nowrap;
-}
-
-.admin-rhythm__choice::before {
-  content: '';
-  position: absolute;
-  inset: calc((var(--control-size-small) - var(--control-size-regular)) / 2) 0;
 }
 
 /* A value row's trailing: the value and the disclosure as one quiet run. */
@@ -262,13 +169,6 @@ lib-admin-rhythm {
   display: inline-flex;
   align-items: center;
   gap: var(--sys-space-tight);
-}
-
-/* A footnote under a group sits on the group's inset. */
-.admin-rhythm__footnote {
-  margin: 0;
-  padding-inline: var(--sys-space-regular);
-  text-wrap: pretty;
 }
 
 /* The preview's last line reads at the primary ink on the wash. */
@@ -323,14 +223,10 @@ lib-admin-rhythm {
     flex-direction: column;
     gap: var(--sys-space-loose);
     position: sticky;
-    /* Clear of the page's bar, which sticks above it: the bar's back chip
-       (the regular rung) and its block padding, then the 3rem the bar's
-       fade hangs below it once the large title is under the bar
-       (sheet-header.css, ON A PAGE) — so the pinned card is never washed
-       by the ramp. */
-    inset-block-start: calc(
-      var(--control-size-regular) + 2 * var(--sys-space-compact) + 3rem
-    );
+    /* Clear of the page's bar, which sticks above it, fade and all: the
+       room the bar publishes for what a page pins under it, so the pinned
+       card is never washed by the ramp. */
+    inset-block-start: var(--ui-sheet-header-clearance);
     grid-column: 2;
     grid-row: 1 / span 12;
   }

@@ -423,7 +423,6 @@ describe('levelPageVm — a level’s page', () => {
     expect(hours).toMatchObject({
       isSwitch: false,
       accessScope: Own,
-      scopeWord: 'Само своите',
       changed: false,
       key: 'barber-HOURS',
     });
@@ -474,7 +473,11 @@ describe('levelPageVm — a level’s page', () => {
     expect(
       rows
         .filter((row) => row.changed)
-        .map((row) => [row.staffCapability, row.scopeWord, row.standardWas]),
+        .map((row) => [
+          row.staffCapability,
+          row.options.find((option) => option.id === row.accessScope)?.label,
+          row.standardWas,
+        ]),
     ).toEqual([
       [StaffCapability.TimeOff, 'Всички', 'Стандартно: Само своите'],
       [StaffCapability.TeamOfferings, 'Само своите', 'Стандартно: Не'],
@@ -519,10 +522,11 @@ describe('levelPageVm — a level’s page', () => {
       'Team',
     ]);
     const blocked = vm.groups[0]?.rows[0];
-    expect([blocked?.scopeWord, blocked?.standardWas]).toEqual([
-      'Everyone',
-      'Standard: Own only',
-    ]);
+    expect([
+      blocked?.options.find((option) => option.id === blocked.accessScope)
+        ?.label,
+      blocked?.standardWas,
+    ]).toEqual(['Everyone', 'Standard: Own only']);
   });
 
   it('is pure: same input → same output, inputs untouched', () => {
