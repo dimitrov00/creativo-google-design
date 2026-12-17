@@ -2,19 +2,26 @@
   <ng-container scLede>
     <code>ui-choice-menu</code> matches SwiftUI's <code>Picker</code> with
     <code>.pickerStyle(.menu)</code>. It is a <code>ui-menu</code> that holds
-    one row per option and marks the chosen one with an accent check, and the
-    control that opens it is the consumer's own. Two to five short answers all
-    worth seeing are <code>ui-segmented-control</code>, a few figures as a grid
-    are <code>ui-choice-tiles</code>, and a menu of actions is
-    <code>ui-menu</code>.
+    one row per option and marks the chosen one with an accent check. In a row
+    it draws the control that opens it: the chosen label and the ⌃⌄, as the
+    row's value or, with <code>uiRowLabel</code>, as its label. Anywhere else
+    that control is the consumer's own. Two to five short answers all worth
+    seeing are <code>ui-segmented-control</code>, a few figures as a grid are
+    <code>ui-choice-tiles</code>, and a menu of actions is <code>ui-menu</code>.
   </ng-container>
 
   <sc-section scTitle="Best practices">
     <ui-stack uiSpacing="regular">
-      <sc-practice scLead="Bring your own trigger.">
-        The trigger is the consumer's (a pill, a chip, an avatar button),
-        projected with <code>uiMenuTrigger</code>. Open the menu from the
-        trigger's click through <code>uiPresented</code>. A pick closes it.
+      <sc-practice scLead="In a row, let it draw its trigger.">
+        Standing in a row's trailing slot, the picker draws the chosen label and
+        the ⌃⌄ itself, as a menu <code>Picker</code> does in a
+        <code>Form</code> row. A row whose value may run long says
+        <code>uiTrailingDrops</code>.
+      </sc-practice>
+      <sc-practice scLead="Bring your own trigger anywhere else.">
+        Outside a row the trigger is the consumer's (a pill, a chip, an avatar
+        button), projected with <code>uiMenuTrigger</code>. Open the menu from
+        the trigger's click through <code>uiPresented</code>. A pick closes it.
       </sc-practice>
       <sc-practice scLead="Name what the choice is of.">
         <code>uiLabel</code> is the menu's accessible name: the thing being
@@ -235,32 +242,16 @@
       class="choice-menu__column"
     >
       <ui-list-group>
-        <ui-list-row uiSize="regular">
+        <ui-list-row uiSize="regular" uiTrailingDrops>
           Barber
-          <span uiTrailing>
-            <ui-choice-menu
-              uiAlignment="trailing"
-              uiLabel="Barber"
-              [uiOptions]="barbers"
-              [uiSelectedId]="barber()"
-              [(uiPresented)]="barberOpen"
-              (uiPicked)="barber.set($event)"
-            >
-              <button
-                uiMenuTrigger
-                type="button"
-                uiButton
-                uiButtonStyle="bordered"
-                uiTint="neutral"
-                uiControlSize="small"
-                [attr.aria-label]="'Barber: ' + barberLabel()"
-                (click)="barberOpen.set(true)"
-              >
-                <span>{{ barberLabel() }}</span>
-                <ui-icon uiName="field.popUp" />
-              </button>
-            </ui-choice-menu>
-          </span>
+          <ui-choice-menu
+            uiTrailing
+            uiLabel="Barber"
+            [uiOptions]="barbers"
+            [uiSelectedId]="barber()"
+            [(uiPresented)]="barberOpen"
+            (uiPicked)="barber.set($event)"
+          />
         </ui-list-row>
       </ui-list-group>
       <p scCaption scLive>uiSelectedId="{{ barber() }}"</p>
@@ -329,32 +320,16 @@
       class="choice-menu__column"
     >
       <ui-list-group>
-        <ui-list-row uiSize="regular">
+        <ui-list-row uiSize="regular" uiTrailingDrops>
           Kind
-          <span uiTrailing>
-            <ui-choice-menu
-              uiAlignment="trailing"
-              uiLabel="Kind"
-              [uiOptions]="kinds"
-              [uiSelectedId]="kind()"
-              [(uiPresented)]="kindOpen"
-              (uiPicked)="kind.set($event)"
-            >
-              <button
-                uiMenuTrigger
-                type="button"
-                uiButton
-                uiButtonStyle="bordered"
-                uiTint="neutral"
-                uiControlSize="small"
-                [attr.aria-label]="'Kind: ' + kindLabel()"
-                (click)="kindOpen.set(true)"
-              >
-                <span>{{ kindLabel() }}</span>
-                <ui-icon uiName="field.popUp" />
-              </button>
-            </ui-choice-menu>
-          </span>
+          <ui-choice-menu
+            uiTrailing
+            uiLabel="Kind"
+            [uiOptions]="kinds"
+            [uiSelectedId]="kind()"
+            [(uiPresented)]="kindOpen"
+            (uiPicked)="kind.set($event)"
+          />
         </ui-list-row>
       </ui-list-group>
       <p scCaption scLive>uiSelectedId="{{ kind() }}"</p>
@@ -376,30 +351,14 @@
       <ui-list-group>
         <ui-list-row uiSize="regular">
           Discount
-          <span uiTrailing>
-            <ui-choice-menu
-              uiAlignment="trailing"
-              uiLabel="Discount"
-              [uiOptions]="shares"
-              [uiSelectedId]="share()"
-              [(uiPresented)]="shareOpen"
-              (uiPicked)="share.set($event)"
-            >
-              <button
-                uiMenuTrigger
-                type="button"
-                uiButton
-                uiButtonStyle="bordered"
-                uiTint="neutral"
-                uiControlSize="small"
-                [attr.aria-label]="'Discount: ' + shareLabel()"
-                (click)="shareOpen.set(true)"
-              >
-                <span>{{ shareLabel() }}</span>
-                <ui-icon uiName="field.popUp" />
-              </button>
-            </ui-choice-menu>
-          </span>
+          <ui-choice-menu
+            uiTrailing
+            uiLabel="Discount"
+            [uiOptions]="shares"
+            [uiSelectedId]="share()"
+            [(uiPresented)]="shareOpen"
+            (uiPicked)="share.set($event)"
+          />
         </ui-list-row>
       </ui-list-group>
       <p scCaption scLive>uiSelectedId="{{ share() }}"</p>

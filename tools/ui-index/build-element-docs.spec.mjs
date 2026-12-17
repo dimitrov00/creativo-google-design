@@ -7,6 +7,7 @@ import {
   PAGE_OUTPUTS,
   WORKSPACE_ROOT,
   collect,
+  contextCell,
   contextTableFile,
   contextTableOf,
   describe as describePages,
@@ -724,14 +725,38 @@ describe('build-element-docs: «In context»', () => {
   });
 
   it('prints a flag by its name when it is set, and nothing when it is not', () => {
-    const cell = (look) =>
-      Object.entries(look)
-        .map(([key, value]) => printedLook(key, value))
-        .filter((value) => value !== '')
-        .join(' · ');
-    expect(cell({ fill: true, glass: true })).toBe('fill · glass');
-    expect(cell({ fill: false, glass: false })).toBe('');
-    expect(cell({ style: 'bordered', onMedia: false })).toBe('bordered');
+    expect(printedLook('glass', true)).toBe('glass');
+    expect(printedLook('glass', false)).toBe('');
+    expect(printedLook('controlSize', 'large')).toBe('large');
+    // The cell the table prints: set flags by name, unset ones not at all,
+    // and never a dangling « · » where one was left out.
+    expect(contextCell(['fill', 'glass'], { fill: true, glass: true })).toBe(
+      'fill · glass',
+    );
+    expect(contextCell(['fill', 'glass'], { fill: false, glass: false })).toBe(
+      '',
+    );
+    expect(contextCell(['fill', 'glass'], { fill: false, glass: true })).toBe(
+      'glass',
+    );
+    expect(
+      contextCell(['style', 'onMedia'], { style: 'bordered', onMedia: false }),
+    ).toBe('bordered');
+    expect(
+      contextCell(['onMedia', 'style', 'fill'], {
+        onMedia: false,
+        style: 'glass',
+        fill: false,
+      }),
+    ).toBe('glass');
+    // Only the column's keys, in the column's order.
+    expect(
+      contextCell(['glass', 'controlSize'], {
+        controlSize: 'large',
+        fill: true,
+        glass: true,
+      }),
+    ).toBe('glass · large');
   });
 
   it('prints the button’s table from its own files: every context, its look, its primary action and its size', () => {

@@ -115,8 +115,8 @@ import { UI_SHEET_DOCK } from '@creativo/ui/layout';
  *
  * ```html
  * <ui-sheet-action-bar [uiVisible]="true">
- *   <a uiButton uiButtonStyle="bordered" …>…</a>          <!-- leading -->
- *   <a uiButton uiPrimaryAction …>…</a>                 <!-- trailing -->
+ *   <a uiButton …>…</a>                 <!-- leading, on the bar's glass -->
+ *   <a uiButton uiPrimaryAction …>…</a> <!-- trailing, filled -->
  * </ui-sheet-action-bar>
  * ```
  */

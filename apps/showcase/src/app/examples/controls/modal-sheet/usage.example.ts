@@ -87,7 +87,6 @@ import {
           type="button"
           uiButton
           uiPrimaryAction
-          uiButtonStyle="borderedProminent"
           (click)="addOpen.set(false)"
         >
           Add

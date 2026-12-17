@@ -324,28 +324,34 @@ describe('UiListRow · figure, wrapping label, leading glyph', () => {
     }));
     const trailingInks = rules
       .filter(({ selector }) => selector.includes('[uitrailing]'))
-      // The disclosure is a mark the slot holds, not the slot's words: its
-      // own rule, below.
-      .filter(({ selector }) => !selector.includes('nav.disclosure'))
       .filter(({ declarations }) => /(?:^|;)\s*color:/.test(declarations))
       .map(({ selector }) => selector);
     expect(trailingInks).toEqual([TRAILING_INK]);
   });
 
   /*
-   * THE DISCLOSURE'S INK (owner, 2026-12-16; ≙ iOS's grey disclosure
-   * indicator): every `nav.disclosure` a row ends in — its own, one a
-   * caller wrote as the slot or in it — in the tertiary ink, on every row
-   * but a prominent one; one class or attribute of weight, so it beats
-   * the slot's quiet ink and loses to a glyph's own `uiForegroundStyle`.
+   * THE DISCLOSURE'S INK (R2, owner, 2026-12-16; ≙ iOS's grey disclosure
+   * indicator, which the cell tints): every `nav.disclosure` a row ends in
+   * — its own, one a caller wrote as the slot or directly in it — in the
+   * tertiary ink, on every row but a prominent one. The row says it as a
+   * knob, `--ui-disclosure-ink`, on its own disclosure and on its trailing
+   * slot; `ui-icon` reads it on a chevron in its own sheet (icon.spec.ts),
+   * so the row's sheet names no glyph and sets no chevron's `color`. One
+   * level only, as the glyph box: a child of the slot that holds more than
+   * its drawing gives the knob back.
    */
   const DISCLOSURE_INK =
-    ":where(.ui-list-row:not([data-variant='prominent'])) > .ui-list-row__disclosure, :where(.ui-list-row:not([data-variant='prominent']) > [uitrailing])[data-name='nav.disclosure'], :where(.ui-list-row:not([data-variant='prominent']) > [uitrailing]) > [data-name='nav.disclosure']";
+    ":where(.ui-list-row:not([data-variant='prominent'])) > .ui-list-row__disclosure, :where(.ui-list-row:not([data-variant='prominent']) > [uitrailing])";
+  const ONE_LEVEL =
+    ':where(:where(.ui-list-row > [uileading], .ui-list-row > [uitrailing]) > :has(> :not(svg)))';
 
-  it('draws every disclosure a row ends in in the tertiary ink, a prominent row’s aside', () => {
-    expect(body(DISCLOSURE_INK)).toContain(
-      'color: var(--sys-color-tertiary-label)',
+  it('says the tertiary ink to every disclosure a row ends in, through the knob a chevron reads, a prominent row’s aside', () => {
+    const said = body(DISCLOSURE_INK) ?? '';
+    expect(said).toContain(
+      '--ui-disclosure-ink: var(--sys-color-tertiary-label)',
     );
+    // A knob, never a chevron's `color`: the glyph's sheet draws it.
+    expect(said).not.toMatch(/(?:^|;)\s*color:/);
     const row = document.createElement('a');
     row.className = 'ui-list-row';
     const own = document.createElement('ui-icon');
@@ -365,15 +371,44 @@ describe('UiListRow · figure, wrapping label, leading glyph', () => {
       if (variant === null) row.removeAttribute('data-variant');
       else row.setAttribute('data-variant', variant);
       row.toggleAttribute('data-selected', variant === 'neutral');
+      // The row's own disclosure, a chevron that is the slot, and the slot
+      // a chevron stands directly in (which hands the knob to its child).
       expect(own.matches(DISCLOSURE_INK)).toBe(true);
       expect(slot.matches(DISCLOSURE_INK)).toBe(true);
-      expect(inRun.matches(DISCLOSURE_INK)).toBe(true);
+      expect(run.matches(DISCLOSURE_INK)).toBe(true);
+      // A glyph in the run is not the row's to name.
+      expect(inRun.matches(DISCLOSURE_INK)).toBe(false);
       expect(other.matches(DISCLOSURE_INK)).toBe(false);
     }
     row.setAttribute('data-variant', 'prominent');
-    for (const mark of [own, slot, inRun]) {
+    for (const mark of [own, slot, run]) {
       expect(mark.matches(DISCLOSURE_INK)).toBe(false);
     }
+  });
+
+  it('gives the disclosure’s ink back one level down, as it does the glyph box', () => {
+    expect(body(ONE_LEVEL)).toContain('--ui-disclosure-ink: initial');
+    const row = document.createElement('div');
+    row.className = 'ui-list-row';
+    // «Ежеседмично ›»: the chevron stands directly in the slot, holds only
+    // its drawing, and keeps the knob…
+    const run = document.createElement('span');
+    run.setAttribute('uitrailing', '');
+    const chevron = document.createElement('ui-icon');
+    chevron.append(
+      document.createElementNS('http://www.w3.org/2000/svg', 'svg'),
+    );
+    run.append(chevron);
+    // …while a button in the slot, which holds a chevron of its own, gives
+    // it back: that › keeps the button's ink.
+    const slot = document.createElement('span');
+    slot.setAttribute('uitrailing', '');
+    const button = document.createElement('button');
+    button.append(document.createElement('ui-icon'));
+    slot.append(button);
+    row.append(run, slot);
+    expect(chevron.matches(ONE_LEVEL)).toBe(false);
+    expect(button.matches(ONE_LEVEL)).toBe(true);
   });
 
   it('names no other element: the slot rules key on the row and its slots alone', () => {

@@ -559,12 +559,16 @@ describe('5 · the accent as `color`', () => {
     // it. `--ui-icon-ink` may, because its one reader is the glyph itself:
     // a button or a chip that sets it on itself inks its glyph, never its
     // words. (Another element's ink knob, `--ui-avatar-ink`, is held by that
-    // element's spec, as the header says.)
+    // element's spec, as the header says.) A disclosure chevron reads it
+    // too, behind the row's `--ui-disclosure-ink` (R2): still a glyph.
     const readers = lawRules().filter((rule) =>
       /var\(\s*--ui-icon-ink\b/.test(rule.body),
     );
-    expect(readers.map((rule) => rule.file)).toEqual([ICON]);
-    expect(readers.map((rule) => rule.selector)).toEqual([':where(.ui-icon)']);
+    expect(readers.map((rule) => rule.file)).toEqual([ICON, ICON]);
+    expect(readers.map((rule) => rule.selector)).toEqual([
+      ':where(.ui-icon)',
+      "ui-icon:where([data-name='nav.disclosure']):not(svg)",
+    ]);
   });
 
   it('no cut of the accent is mixed into an ink', () => {

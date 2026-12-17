@@ -110,12 +110,15 @@ export type UiPageActionBarAnchor = 'page' | 'pane';
  * project the primary FIRST (DOM order is visual order).
  *
  * ```html
- * <ui-page-action-bar>
- *   <button uiButton uiButtonStyle="borderedProminent" uiControlSize="large">
- *     Continue
- *   </button>
+ * <ui-page-action-bar [uiStacked]="true">
+ *   <button uiButton uiPrimaryAction>Continue</button>
+ *   <button uiButton uiButtonStyle="plain" uiControlSize="small">Skip</button>
  * </ui-page-action-bar>
  * ```
+ * The primary writes no look: the bar fills it at its large size
+ * (`floatingBar`). The link under it says its plain small look on purpose;
+ * a control left to the bar stands on glass (≙ iOS 26's
+ * `.buttonStyle(.glass)` on a floating bar's items, R13).
  *
  * ### The ground its fade rises from
  * Content dissolves into the ground the bar floats over: the page

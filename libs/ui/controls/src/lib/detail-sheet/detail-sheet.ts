@@ -65,7 +65,7 @@ import { UiModalSheet } from '../modal-sheet/modal-sheet';
  *     [uiCloseLabel]="t('close')"
  *     (uiClosed)="selected.set(null)"
  *   >
- *     <button sheet-actions uiButton uiButtonStyle="borderedProminent">…</button>
+ *     <button sheet-actions uiButton uiPrimaryAction>…</button>
  *   </ui-detail-sheet>
  * }
  * ```

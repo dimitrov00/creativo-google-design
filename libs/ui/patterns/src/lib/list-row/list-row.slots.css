@@ -54,12 +54,15 @@
      and for a `ui-menu` a slot holds: its surface rides the top layer but
      inherits from where it is declared, and the menu sets no glyph size on
      itself, so without this a glyph in it that no row of its own sizes
-     would take the row's 20. */
+     would take the row's 20. The disclosure's ink (below) stops at the
+     same step: a › deeper in the slot (inside a button, a menu) keeps the
+     ink it stands in. */
   :where(
     :where(.ui-list-row > [uileading], .ui-list-row > [uitrailing])
       > :has(> :not(svg))
   ) {
     --ui-icon-size: initial;
+    --ui-disclosure-ink: initial;
   }
 
   .ui-list-row__label {
@@ -152,29 +155,32 @@
     color: var(--ui-quiet-ink, var(--sys-color-secondary-label));
   }
 
-  /* THE DISCLOSURE'S INK (owner, 2026-12-16; ≙ the tertiary ink iOS draws
-     a cell's disclosure indicator in). The chevron that says «goes to a new
-     page» is a MARK, not a word: the tertiary ink, the ink of a mark
-     (docs/styling-conventions.md «Color»), wherever a row ends in one — the
-     row's own (a router link in a list draws it, below) and one a caller
-     wrote as the trailing slot or directly in it (a value's run: «Ежеседмично
-     ›»). On a plain, a chosen and a disabled row alike, as iOS keeps a
-     selected cell's indicator grey; under the hover and press layer the
-     token steps to its highlighted twin with every tertiary mark
-     (modifiers.css). Keyed on the INTENT the glyph stamps
-     (`data-name`, the key icon.css trims its bearing by), never the
-     artwork. Left out: a prominent row, whose slot inherits the on-primary
-     ink. One class or attribute of weight: over the slot's quiet ink
-     (above, a type selector), under a glyph's own `uiForegroundStyle`
-     stamp, which a caller who inks it on purpose keeps. */
+  /* THE DISCLOSURE'S INK (R2, owner, 2026-12-16; ≙ the cell's disclosure
+     indicator, which a List draws in the tertiary label ink and UIKit lets
+     the cell tint through the accessory's own option,
+     `UICellAccessory.DisclosureIndicatorOptions.tintColor`). The chevron
+     that says «goes to a new page» is a MARK, not a word: the tertiary ink,
+     the ink of a mark (docs/styling-conventions.md «Color»), wherever a row
+     ends in one — the row's own (a router link in a list draws it, below)
+     and one a caller wrote as the trailing slot or directly in it (a
+     value's run: «Ежеседмично ›»). On a plain, a chosen and a disabled row
+     alike, as iOS keeps a selected cell's indicator grey; under the hover
+     and press layer the token steps to its highlighted twin with every
+     tertiary mark (modifiers.css), the row being where it is re-pointed.
+
+     Said as `--ui-disclosure-ink`, the knob `ui-icon` reads on a
+     `nav.disclosure` in its own sheet (icon.css): the row names no glyph,
+     and every other glyph in the slot keeps its ink. On the row's own
+     disclosure and on the trailing slot, from which a glyph that is the
+     slot or stands directly in it reads it (one level only, above). Left
+     out: a prominent row, whose chevron inherits the on-primary ink. The
+     glyph's reading weighs over the slot's quiet ink and under a glyph's
+     own `uiForegroundStyle` stamp, which a caller who inks it on purpose
+     keeps (icon.css says how). */
   :where(.ui-list-row:not([data-variant='prominent']))
     > .ui-list-row__disclosure,
-  :where(
-    .ui-list-row:not([data-variant='prominent']) > [uitrailing]
-  )[data-name='nav.disclosure'],
-  :where(.ui-list-row:not([data-variant='prominent']) > [uitrailing])
-    > [data-name='nav.disclosure'] {
-    color: var(--sys-color-tertiary-label);
+  :where(.ui-list-row:not([data-variant='prominent']) > [uitrailing]) {
+    --ui-disclosure-ink: var(--sys-color-tertiary-label);
   }
 
   /* THE ROW THAT PUSHES ENDS IN ITS OWN DISCLOSURE (≙ a `NavigationLink`

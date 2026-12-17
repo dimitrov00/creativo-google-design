@@ -715,16 +715,24 @@ export function contextTableOf(root, docsFile, slug, elementFile) {
     rows: Object.entries(table).map(([context, look]) => ({
       context,
       cells: [
-        ...columns.map((column) =>
-          column.keys
-            .map((key) => printedLook(key, look[key]))
-            .filter((value) => value !== '')
-            .join(' · '),
-        ),
+        ...columns.map((column) => contextCell(column.keys, look)),
         className === undefined ? '' : sheetKnobsOf(sheet, className, context),
       ],
     })),
   };
+}
+
+/**
+ * One cell of the table: the fields `keys` of a look, printed
+ * (`printedLook`) and joined with « · ». A flag that is not set prints
+ * nothing and leaves no separator behind, so a context whose flags are all
+ * unset has an empty cell, never « · ».
+ */
+export function contextCell(keys, look) {
+  return keys
+    .map((key) => printedLook(key, look[key]))
+    .filter((value) => value !== '')
+    .join(' · ');
 }
 
 /**

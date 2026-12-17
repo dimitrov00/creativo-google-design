@@ -17,13 +17,7 @@ import { UiSheetActionBar } from '@creativo/ui/patterns';
                 >Call</ui-label
               >
             </button>
-            <button
-              type="button"
-              uiButton
-              uiPrimaryAction
-              uiButtonStyle="borderedProminent"
-              [uiBadgeCount]="2"
-            >
+            <button type="button" uiButton uiPrimaryAction [uiBadgeCount]="2">
               <ui-label uiIcon="calendar.today">Book an appointment</ui-label>
             </button>
           </ui-sheet-action-bar>
@@ -37,12 +31,7 @@ import { UiSheetActionBar } from '@creativo/ui/patterns';
                 >Call</ui-label
               >
             </button>
-            <button
-              type="button"
-              uiButton
-              uiPrimaryAction
-              uiButtonStyle="borderedProminent"
-            >
+            <button type="button" uiButton uiPrimaryAction>
               Book an appointment
             </button>
           </ui-sheet-action-bar>
@@ -55,7 +44,6 @@ import { UiSheetActionBar } from '@creativo/ui/patterns';
             <button
               type="button"
               uiButton
-              uiButtonStyle="bordered"
               [uiMultiline]="true"
               class="modal-sheet-page__verb"
             >

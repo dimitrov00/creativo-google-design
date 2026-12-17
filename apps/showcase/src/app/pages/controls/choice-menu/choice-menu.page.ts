@@ -179,9 +179,6 @@ export class ChoiceMenuPage {
   ];
   protected readonly barber = signal(ALL);
   protected readonly barberOpen = signal(false);
-  protected readonly barberLabel = computed(() =>
-    labelOf(this.barbers, this.barber()),
-  );
 
   /** Glyphs: the schedule's four readings, and an action under them. */
   protected readonly views: readonly UiChoiceOption[] = [
@@ -223,9 +220,6 @@ export class ChoiceMenuPage {
   ];
   protected readonly kind = signal('promo');
   protected readonly kindOpen = signal(false);
-  protected readonly kindLabel = computed(() =>
-    labelOf(this.kinds, this.kind()),
-  );
 
   /** A figure: each share with what it takes off a bill of 28,00 €. */
   protected readonly shares: readonly UiChoiceOption[] = [
@@ -236,9 +230,6 @@ export class ChoiceMenuPage {
   ];
   protected readonly share = signal('10');
   protected readonly shareOpen = signal(false);
-  protected readonly shareLabel = computed(() =>
-    labelOf(this.shares, this.share()),
-  );
 
   /** Sections: one choice out of two captioned runs. */
   protected readonly scopes: readonly UiChoiceOption[] = [

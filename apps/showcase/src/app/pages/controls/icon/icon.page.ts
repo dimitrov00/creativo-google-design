@@ -8,7 +8,7 @@ import {
   UiForegroundStyleDirective,
   UiTextDirective,
 } from '@creativo/ui/modifiers';
-import type { UiFontStyle } from '@creativo/ui/modifiers';
+import type { UiFontStyle, UiForegroundStyle } from '@creativo/ui/modifiers';
 import { ScDemo } from '@showcase/shared/demo';
 import { ScFigure, ScFigures } from '@showcase/shared/figure';
 import { ScCaption } from '@showcase/shared/caption';
@@ -19,6 +19,12 @@ import { ScSection } from '@showcase/shared/section';
 interface IconScaleSample {
   readonly scale: UiImageScale;
   readonly px: number;
+}
+
+/** A line of words in one type role, and the ink it reads in. */
+interface InheritSample {
+  readonly font: UiFontStyle;
+  readonly ink?: UiForegroundStyle;
 }
 
 @Component({
@@ -84,10 +90,14 @@ export class IconPage {
     { scale: 'large', px: 24 },
   ];
 
-  /** Unscaled glyphs ride the surrounding font (1em). */
-  protected readonly inheritFonts: UiFontStyle[] = [
-    'caption',
-    'body',
-    'title2',
+  /**
+   * Unscaled glyphs ride the surrounding font (1em), and its ink. The
+   * caption says its quiet ink itself: a type role sets no colour (R9, as
+   * `.font(.caption)` leaves the foreground alone).
+   */
+  protected readonly inheritFonts: readonly InheritSample[] = [
+    { font: 'caption', ink: 'secondary' },
+    { font: 'body' },
+    { font: 'title2' },
   ];
 }
