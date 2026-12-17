@@ -115,8 +115,6 @@ export type VisitEditorWords = {
   readonly variant: string;
   readonly removeService: string;
   readonly removeClient: string;
-  /** «Премахни» — the word a row's swipe action shows. */
-  readonly remove: string;
   readonly visitCall: string;
   /* The dock. */
   readonly byCatalogue: string;
@@ -140,6 +138,10 @@ export type VisitEditorWords = {
   readonly voucherLeft: (amount: string) => string;
   readonly discountHasGrant: (label: string) => string;
   readonly newClientParts: (parts: string) => string;
+  /** «Премахни: Мартин» — a row's swipe action, spoken: the word it shows («Премахни»), then whose. */
+  readonly removeNamed: (name: string) => string;
+  /** «Покажи Център на картата» — the map's edge chip, which shows its shop and picks nothing. */
+  readonly showOnMap: (location: string) => string;
 };
 
 /**

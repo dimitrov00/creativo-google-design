@@ -172,6 +172,7 @@ class TestTranslationLoader implements TranslocoLoader {
       'staff.visit.minutes': '{{minutes}} мин',
       'staff.visit.services': 'Услуги',
       'staff.visit.barbers': 'Бръснари',
+      'staff.visit.barber': 'Бръснар',
       'staff.visit.service': 'Услуга',
       'staff.visit.addService': 'Добави услуга',
       'staff.visit.serviceMore': 'Още една',
@@ -259,6 +260,8 @@ class TestTranslationLoader implements TranslocoLoader {
         'Това устройство не сканира. Въведи кода на ръка.',
       'staff.visit.scanTypeInstead': 'Въведи на ръка',
       'staff.visit.remove': 'Премахни',
+      'staff.visit.removeNamed': 'Премахни: {{name}}',
+      'staff.visit.showOnMap': 'Покажи {{location}} на картата',
       'staff.visit.kindPromo': 'Промо код',
       'staff.visit.useNow': 'Използвай',
       'staff.visit.voucherCodePlaceholder': 'напр. GIFT2025',
@@ -810,10 +813,31 @@ describe('StaffVisitEditor', () => {
     // ⚠ THE PORTRAIT. `ui-avatar` falls back to a monogram whenever `uiSrc`
     // is absent, so a missing src does not fail — it quietly draws initials,
     // which is exactly how every barber here ended up wearing them.
-    const face = find(host, 'staff-visit-barber-ivan')?.querySelector(
+    const face = find(host, 'staff-visit-barber-row-ivan')?.querySelector(
       'ui-avatar img, ui-avatar ui-async-image',
     );
     expect(face).not.toBeNull();
+
+    // ≙ a menu Picker in a Form row: «Бръснар» leads, and the chair's
+    // barber with the ⌃⌄ is the row's value, the picker's own trigger — no
+    // hand-drawn ⌃⌄ on a row that is a button.
+    const row = find(host, 'staff-visit-barber-row-ivan');
+    expect(row?.tagName.toLowerCase()).toBe('li');
+    expect(row?.hasAttribute('uitrailingdrops')).toBe(true);
+    expect(
+      row?.querySelector('ui-choice-menu')?.getAttribute('data-trigger'),
+    ).toBe('rowValue');
+    expect(text(host, 'staff-visit-barber-ivan-value')).toBe('Иван');
+    expect(
+      find(host, 'staff-visit-barber-ivan')?.getAttribute('aria-label'),
+    ).toBe('Бръснар: Иван');
+    expect(row?.querySelectorAll('ui-icon[uiName="field.popUp"]').length).toBe(
+      1,
+    );
+    // The trigger is the picker's value, not a row-wide hand-built button.
+    expect(
+      find(host, 'staff-visit-barber-ivan')?.hasAttribute('uilistrow'),
+    ).toBe(false);
 
     // The whole roster is offered, with a check against the current chair.
     click(host, 'staff-visit-barber-ivan');
@@ -3286,6 +3310,14 @@ describe('StaffVisitEditor', () => {
         'loc-center',
         'loc-mladost',
       ]);
+      // Each pin is named by its shop, and its edge chip for what the chip
+      // does — it brings the shop into view and picks nothing.
+      expect(
+        map.uiPins().map((pin) => [pin.label, pin.indicatorLabel]),
+      ).toEqual([
+        ['Креативо · Център', 'Покажи Креативо · Център на картата'],
+        ['Креативо · Младост', 'Покажи Креативо · Младост на картата'],
+      ]);
       expect(map.uiSelectedPinId()).toBe('loc-center');
       expect(map.uiSelectedZoom()).toBe(14.5);
       expect(map.uiCooperativeGestures()).toBe(true);
@@ -3585,6 +3617,8 @@ describe('StaffVisitEditor', () => {
       const choose = find(host, 'staff-visit-choose-service');
       expect(choose?.closest('ui-sheet-action-bar')).not.toBeNull();
       expect(choose?.hasAttribute('disabled')).toBe(false);
+      // Not the save, so not its prominence: the bar's glass (R13).
+      expect(choose?.getAttribute('data-button-style')).toBe('glass');
       expect(text(host, 'staff-visit-choose-service')).toBe('Избери услуга');
 
       // The catalogue opens FOR Иван, and its picks seat for him.
@@ -4909,6 +4943,8 @@ describe('StaffVisitEditor', () => {
       expect(find(host, 'staff-visit-total')).toBeNull();
       const remove = find(host, 'staff-visit-photo-remove');
       expect(remove?.getAttribute('data-role')).toBe('destructive');
+      // The bar's glass, in the role's red ink (R13).
+      expect(remove?.getAttribute('data-button-style')).toBe('glass');
       expect(text(host, 'staff-visit-photo-remove')).toBe('Изтрий снимката');
       click(host, 'staff-visit-photo-remove');
       expect(removed).toEqual(['p-1']);
@@ -9333,8 +9369,9 @@ describe('StaffVisitEditor — the client card (client.profile on)', () => {
     ).not.toBeNull();
     expect(verb?.closest('ui-sheet-action-bar')).not.toBeNull();
     // Hugged beside the ✓, and a long service name wraps inside it on a
-    // narrow phone rather than pushing the ✓ off the edge.
-    expect(verb?.getAttribute('data-button-style')).toBe('bordered');
+    // narrow phone rather than pushing the ✓ off the edge. Beside the bar's
+    // key action it stands on the bar's glass (R13).
+    expect(verb?.getAttribute('data-button-style')).toBe('glass');
     expect(verb?.getAttribute('data-control-size')).toBe('large');
     expect(verb?.hasAttribute('data-multiline')).toBe(true);
     expect(verb?.classList.contains('staff-visit__detail-add')).toBe(true);

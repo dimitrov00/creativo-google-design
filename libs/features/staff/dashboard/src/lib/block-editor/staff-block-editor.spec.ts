@@ -85,7 +85,7 @@ class TestTranslationLoader implements TranslocoLoader {
       'staff.block.effect': 'Времето спира да е свободно за записване.',
       'staff.block.convert': 'Превърни в час',
       'staff.block.addBarber': 'Добави бръснар',
-      'staff.block.removeBarber': 'Премахни бръснаря',
+      'staff.visit.removeNamed': 'Премахни: {{name}}',
       'staff.visit.remove': 'Премахни',
       'staff.visit.barbers': 'Бръснари',
       'staff.visit.conflict': 'Застъпва се с {{name}} · {{start}} – {{end}}',
@@ -238,7 +238,9 @@ describe('StaffBlockEditor', () => {
     // A chosen chair swipes off like a service row; the last one does not.
     // The act is the row's swipe action (≙ `.swipeActions` with a
     // `Button(role: .destructive)`): red behind the trailing edge, a glyph
-    // over «Премахни», named for the chair.
+    // over «Премахни», named for the chair: the word it shows, then whose,
+    // in one interpolated word (the visit sheet's swipe action says its
+    // person's the same way), never a label glued to a name in the template.
     const act = find(host, 'staff-block-remove-barber-ivan');
     expect(act?.tagName).toBe('BUTTON');
     expect(act?.getAttribute('data-role')).toBe('destructive');
@@ -247,9 +249,7 @@ describe('StaffBlockEditor', () => {
       act?.closest('ui-swipe-actions')?.querySelector('ui-list-row'),
     ).not.toBeNull();
     expect(act?.textContent?.trim()).toBe('Премахни');
-    expect(act?.getAttribute('aria-label')).toBe(
-      'Премахни бръснаря: Иван Колев',
-    );
+    expect(act?.getAttribute('aria-label')).toBe('Премахни: Иван Колев');
     expect(find(host, 'staff-block-barber-ivan')?.contains(act ?? null)).toBe(
       true,
     );
@@ -653,6 +653,10 @@ describe('StaffBlockEditor', () => {
       ),
     ).toBe('destructive');
     expect(find(host, 'staff-block-save')).toBeNull();
+    // Not the save, so not its prominence: the bar's glass (R13).
+    const fix = find(host, 'staff-block-repeat-fix');
+    expect(fix?.getAttribute('data-ui-context')).toBe('floatingBar');
+    expect(fix?.getAttribute('data-button-style')).toBe('glass');
     click(host, 'staff-block-repeat-fix');
     expect(find(host, 'staff-block-page')).not.toBeNull();
   });

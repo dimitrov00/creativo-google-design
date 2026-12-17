@@ -1433,10 +1433,6 @@ export class StaffVisitEditor {
     this.setDuration(VisitDraftSystem.spanToEnd(start, minute.value));
   }
 
-  protected toggleBarberMenu(id: BarberId | null): void {
-    this.barberMenu.update((open) => (open === id ? null : id));
-  }
-
   protected pickBarberFor(
     fromId: BarberId | null,
     option: { id: BarberId | null; name: string; tone: number },

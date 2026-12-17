@@ -1699,7 +1699,6 @@
       "repeatFix": "Change End",
       "collisionsNamed": "{{count}} appointments inside: {{names}}",
       "addBarber": "Add barber",
-      "removeBarber": "Remove barber",
       "add": "Add"
     },
     "visit": {
@@ -1858,6 +1857,7 @@
       "scanUnsupported": "This device cannot scan. Type the code instead.",
       "scanTypeInstead": "Type it instead",
       "remove": "Remove",
+      "removeNamed": "Remove: {{name}}",
       "kindPromo": "Promo code",
       "voucherCodePlaceholder": "e.g. GIFT2025",
       "stacks": "stacks",
@@ -1885,6 +1885,7 @@
       "shopView": "View",
       "shopMap": "Map",
       "shopList": "List",
+      "showOnMap": "Show {{location}} on the map",
       "chooseService": "Choose a service",
       "byCatalogue": "By catalogue",
       "discardTitle": "Discard changes?",

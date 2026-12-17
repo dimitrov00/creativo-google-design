@@ -1702,7 +1702,6 @@
       "repeatFix": "Смени края",
       "collisionsNamed": "{{count}} часа вътре: {{names}}",
       "addBarber": "Добави бръснар",
-      "removeBarber": "Премахни бръснаря",
       "add": "Добави"
     },
     "visit": {
@@ -1861,6 +1860,7 @@
       "scanUnsupported": "Това устройство не сканира. Въведи кода на ръка.",
       "scanTypeInstead": "Въведи на ръка",
       "remove": "Премахни",
+      "removeNamed": "Премахни: {{name}}",
       "kindPromo": "Промо код",
       "voucherCodePlaceholder": "напр. GIFT2025",
       "stacks": "комбинира се",
@@ -1888,6 +1888,7 @@
       "shopView": "Изглед",
       "shopMap": "Карта",
       "shopList": "Списък",
+      "showOnMap": "Покажи {{location}} на картата",
       "chooseService": "Избери услуга",
       "byCatalogue": "По каталог",
       "discardTitle": "Отхвърли промените?",

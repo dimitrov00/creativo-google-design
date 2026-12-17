@@ -12,7 +12,11 @@ import {
   type UserId,
 } from '@core/primitives';
 import { AppointmentLifecycleSystem, TextMatchSystem } from '@core/systems';
-import type { UiChoiceOption, UiSegment } from '@creativo/ui/controls';
+import type {
+  UiChoiceOption,
+  UiMapPin,
+  UiSegment,
+} from '@creativo/ui/controls';
 import type { ServiceCoverTile } from '@creativo/features/shared/catalog';
 import { ClockClosing, formatClock } from '@creativo/ui/wall-clock';
 import { ROW_VERB_WORD } from '../row-verb';
@@ -133,7 +137,6 @@ export function visitEditorWordsOf(
     variant: copy('staff.visit.variant'),
     removeService: copy('staff.visit.removeService'),
     removeClient: copy('staff.visit.removeClient'),
-    remove: copy('staff.visit.remove'),
     visitCall: copy('staff.day.visitCall'),
     byCatalogue: copy('staff.visit.byCatalogue'),
     atShop: copy('staff.visit.atShop'),
@@ -159,6 +162,8 @@ export function visitEditorWordsOf(
     voucherLeft: (amount) => voucherLeft.replace('{{amount}}', amount),
     discountHasGrant: (label) => discountHasGrant.replace('{{label}}', label),
     newClientParts: (parts) => newClientParts.replace('{{parts}}', parts),
+    removeNamed: (name) => translate('staff.visit.removeNamed', { name }),
+    showOnMap: (location) => translate('staff.visit.showOnMap', { location }),
   };
 }
 
@@ -267,6 +272,27 @@ export function shopReadoutOf(
   words: VisitEditorWords,
 ): string {
   return shop?.label ?? words.shopUnknown;
+}
+
+/**
+ * The «Салон» map's pins: a shop each, named by its place, and its edge
+ * chip named for what the chip does — it brings the shop into view and
+ * picks nothing (`ui-map`: ≙ a control that moves the `Map`'s `position`
+ * and leaves its `selection`, as `MapUserLocationButton` re-centres without
+ * choosing), so it says «Покажи Център на картата», never the pin's bare
+ * name, which picks.
+ */
+export function shopPinsOf(
+  shops: readonly VisitEditorShopOption[],
+  words: VisitEditorWords,
+): readonly UiMapPin[] {
+  return shops.map((shop) => ({
+    id: shop.id,
+    lat: shop.lat,
+    lng: shop.lng,
+    label: shop.label,
+    indicatorLabel: words.showOnMap(shop.label),
+  }));
 }
 
 /* ── The frame ─────────────────────────────────────────────────────────── */
@@ -957,15 +983,17 @@ export function removeClientName(
 }
 
 /**
- * A party person's swipe action, spoken: «Премахни: Мартин». It starts with
- * the word the action shows (WCAG 2.5.3), which the «−»'s «Махни от
+ * A party person's swipe action, spoken: «Премахни: Мартин» — one
+ * interpolated word (`staff.visit.removeNamed`, the block sheet's chairs say
+ * theirs with it too), so each language orders its own. It starts with the
+ * word the action shows, «Премахни» (WCAG 2.5.3), which the «−»'s «Махни от
  * посещението» does not.
  */
 export function removeActionName(
   label: string,
   words: VisitEditorWords,
 ): string {
-  return `${words.remove}: ${label}`;
+  return words.removeNamed(label);
 }
 
 /** The dock's call, spoken: «Обади се — Мартин». */

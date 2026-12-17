@@ -6,6 +6,7 @@ import {
   CustomerId,
   DraftPersonKey,
   DurationMinutes,
+  LocationId,
   SeatId,
   ServiceId,
   ServiceVariantId,
@@ -36,6 +37,7 @@ import {
   serviceRowVm,
   servicePeopleVm,
   sheetTitleOf,
+  shopPinsOf,
   shopReadoutOf,
   shopViews,
   timingOptions,
@@ -129,6 +131,30 @@ describe('the «Салон» row', () => {
     } as Parameters<typeof shopReadoutOf>[0];
     expect(shopReadoutOf(shop, BG)).toBe('Център');
     expect(shopReadoutOf(null, EN)).toBe('—');
+  });
+
+  it('names each map pin by its shop, and its edge chip for what it does: shows the shop, picks nothing', () => {
+    const shops = [
+      {
+        id: LocationId.of('loc-center'),
+        label: 'Център',
+        address: 'бул. „Цар Симеон Велики“ 120',
+        lat: 42.42,
+        lng: 25.62,
+      },
+    ];
+    expect(shopPinsOf(shops, BG)).toEqual([
+      {
+        id: 'loc-center',
+        lat: 42.42,
+        lng: 25.62,
+        label: 'Център',
+        indicatorLabel: 'Покажи Център на картата',
+      },
+    ]);
+    expect(shopPinsOf(shops, EN)[0]?.indicatorLabel).toBe(
+      'Show Център on the map',
+    );
   });
 });
 
@@ -610,6 +636,9 @@ describe('the people’s lines', () => {
     // The swipe action's name starts with the word the action shows.
     expect(removeActionName('Мартин', BG)).toBe('Премахни: Мартин');
     expect(removeActionName('Martin', EN)).toBe('Remove: Martin');
+    // One interpolated word, the block sheet's chairs' too.
+    expect(BG.removeNamed('Иван')).toBe('Премахни: Иван');
+    expect(EN.removeNamed('Ivan')).toBe('Remove: Ivan');
     expect(callName('Мартин', BG)).toBe('Обади се — Мартин');
     expect(callName('Martin', EN)).toBe('Call — Martin');
   });
