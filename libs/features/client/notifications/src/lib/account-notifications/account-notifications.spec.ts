@@ -395,8 +395,8 @@ describe('AccountNotifications — the inbox page', () => {
       '[data-testid="notifications-retry"]',
     );
     expect(retry?.textContent).toContain('Опитай пак');
-    // The accent chip: the notice writes the gray one inside itself, and
-    // this retry says `uiTint="accent"` on itself to stay the accent one.
+    // The accent's bordered button: the notice writes it inside itself
+    // (R11), so the retry says nothing of its look.
     expect(retry?.dataset).toMatchObject({
       buttonStyle: 'bordered',
       controlSize: 'regular',
