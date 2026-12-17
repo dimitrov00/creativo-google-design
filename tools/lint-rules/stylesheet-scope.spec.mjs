@@ -211,6 +211,36 @@ describe('creativo/ds-sheet-scope', () => {
     ).toEqual([]);
   });
 
+  /*
+   * An `@scope` prelude matches elements as a selector does: its root is
+   * styled itself (`:scope`, a declaration directly inside) and its limit
+   * keys what bounds it, so each is read as a selector of its own.
+   */
+  it('reads an @scope prelude, its root and its limit, as selectors of their own', async () => {
+    const found = await reports(
+      LIST_ROW,
+      `@layer sys-components {
+        @scope (.ui-list-row) to (.ui-list-row__label) { :scope { gap: 0; } }
+        .ui-list-row { @scope (&) { :scope { gap: 0; } } }
+        @scope (.ui-icon) { :scope { color: red; } }
+        @scope (.ui-list-row) to ([data-popover-surface]) { gap: 0; }
+        @scope (li:has(> .ui-list-row)) { :scope { gap: 0; } }
+      }`,
+    );
+    expect(found.map(({ rule }) => rule)).toEqual(
+      Array(3).fill('creativo/ds-sheet-scope'),
+    );
+    expect(
+      found.map(({ text }) => text.split(' reaches ')[1].split(':')[0]),
+    ).toEqual(['.ui-icon', '[data-popover-surface]', 'what stands around it']);
+    expect(
+      await reports(
+        'libs/ui/icons/src/lib/icon/icon.css',
+        `@scope (ui-icon[data-name='nav.disclosure']) { :scope { color: red; } }`,
+      ),
+    ).toEqual([]);
+  });
+
   it('reads a class attribute selector as the classes it matches', () => {
     const own = new Set(['ui-list-row']);
     expect(designSystemReach(".ui-list-row [class~='ui-icon']", own)).toEqual([
@@ -408,6 +438,41 @@ describe('creativo/feature-sheet-scope', () => {
       "[data-name^='nav']",
       ".bag-line > [data-name='short']",
       '.bag-line > [data-name]',
+    ]);
+  });
+
+  /*
+   * Angular's emulated encapsulation scopes the rules inside an `@scope`,
+   * never its prelude: `@scope (.ui-icon) { :scope { … } }` would style
+   * every glyph of the feature's template, and `@scope ([data-name])` every
+   * glyph by its name. The prelude's root and limit are read as selectors
+   * of their own, nested ones resolved, in any case.
+   */
+  it('reads an @scope prelude, its root and its limit, as selectors of their own', async () => {
+    const found = await reports(
+      FEATURE,
+      `@scope ([data-name]) { :scope { color: red; } }
+       @scope (.ui-icon) { :scope { color: red; } }
+       @scope (.bag) to (.ui-list-row__label) { .bag__line { color: red; } }
+       @SCOPE (.bag__x, .bag [DATA-NAME='full']) { color: red; }
+       .bag { @scope ([data-name^='nav']) { :scope { color: red; } } }
+       @media (width > 40rem) { @scope ([data-collapsed]) { color: red; } }
+       @scope (.bag) to (.bag__end) { :scope { color: red; } }
+       @scope (:host([data-name])) { :scope { color: red; } }
+       :host([data-name]) { @scope (&) { :scope { color: red; } } }
+       @scope (.bag[title=')( .ui-icon']) { color: red; }
+       @scope { .bag__y { color: red; } }`,
+    );
+    expect(found.map(({ rule }) => rule)).toEqual(
+      Array(6).fill('creativo/feature-sheet-scope'),
+    );
+    expect(found.map(({ text }) => text.split('"')[1])).toEqual([
+      '[data-name]',
+      '.ui-icon',
+      '.ui-list-row__label',
+      ".bag [DATA-NAME='full']",
+      ".bag [data-name^='nav']",
+      '[data-collapsed]',
     ]);
   });
 

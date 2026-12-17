@@ -900,7 +900,11 @@ regardless of specificity:
   cannot read: a name, a spread, a computed key), no `styleUrl` outside the
   feature rule's scope, no `<style>` (an inline `<svg>`'s or `<math>`'s
   included) or stylesheet `<link>` in a template (2026-12-17).
-- What the lint judges is what a selector names. Review still holds a
+- What the lint judges is what a selector names, wherever a sheet matches
+  elements by one: a rule's selector (native nesting resolved) and an
+  `@scope` prelude's root and limit, which Angular's emulated encapsulation
+  leaves unscoped (2026-12-17; `@scope (.ui-icon) { :scope { … } }` would
+  style every glyph of the feature's template). Review still holds a
   selector that names no element (`*`, `:nth-child()`, `:not(.own)`), which
   matches whatever stands there, design-system elements included; a style
   set on one element itself (a `style` attribute or binding, a script); and

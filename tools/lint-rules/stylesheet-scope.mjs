@@ -48,11 +48,16 @@
  * file: no inline `styles:`, no `<style>` (an inline `<svg>`'s included) or
  * stylesheet `<link>` in a template, no `styleUrl` outside this rule's scope.
  *
- * What the two rules judge is what a selector names. What stays review's: a
- * selector that names no element (`*`, `:nth-child()`, `:not(.own)`), which
- * matches whatever stands there, design-system elements included; a style
- * set on one element itself (a `style` attribute or binding, a script); and
- * a template's own stamps — a feature sheet keyed on a name in `STAMPED_BY`
+ * What the two rules judge is what a selector names, wherever a sheet
+ * matches elements by one: a rule's selector (native nesting resolved) and
+ * an `@scope` prelude's root and limit (2026-12-17: Angular's emulated
+ * encapsulation scopes the rules inside an `@scope`, never its prelude, so
+ * `@scope (.ui-icon) { :scope { … } }` would style every glyph of the
+ * feature's template). What stays review's: a selector that names no
+ * element (`*`, `:nth-child()`, `:not(.own)`), which matches whatever
+ * stands there, design-system elements included; a style set on one
+ * element itself (a `style` attribute or binding, a script); and a
+ * template's own stamps — a feature sheet keyed on a name in `STAMPED_BY`
  * is refused, so a feature's own markup has no use for those names, but
  * nothing lints the markup that stamps them. The names features stamp too
  * (`data-selected`, `data-tone`, `data-expanded`) are on neither list.
@@ -94,26 +99,89 @@ export const normalize = (selector) =>
     .replace(/\s\)/g, ')')
     .trim();
 
-/**
- * The complex selectors a rule matches, with every `&` of native nesting
- * replaced by its parent (each parent of a list in turn), normalized. A rule
- * inside `@keyframes` matches no element and yields none.
- */
-export function resolvedSelectors(rule) {
-  let selectors = rule.selectors;
-  for (let parent = rule.parent; parent; parent = parent.parent) {
-    if (parent.type === 'atrule' && /keyframes$/i.test(parent.name)) return [];
-    if (parent.type !== 'rule') continue;
-    const outer = parent.selectors;
-    selectors = outer.flatMap((above) =>
-      selectors.map((selector) =>
+/** `selectors` as written inside `parent`, resolved as `resolvedSelectors`
+ *  says. */
+function nestedIn(selectors, parent) {
+  let resolved = selectors;
+  for (let up = parent; up; up = up.parent) {
+    if (up.type === 'atrule' && /keyframes$/i.test(up.name)) return [];
+    if (up.type !== 'rule') continue;
+    const outer = up.selectors;
+    resolved = outer.flatMap((above) =>
+      resolved.map((selector) =>
         selector.includes('&')
           ? selector.replaceAll('&', above)
           : `${above} ${selector}`,
       ),
     );
   }
-  return selectors.map(normalize);
+  return resolved.map(normalize);
+}
+
+/**
+ * The complex selectors a rule matches, with every `&` of native nesting
+ * replaced by its parent (each parent of a list in turn), normalized. A rule
+ * inside `@keyframes` matches no element and yields none.
+ */
+export const resolvedSelectors = (rule) =>
+  nestedIn(rule.selectors, rule.parent);
+
+/** The selector lists an `@scope` prelude holds, each in its own
+ *  parentheses: its root's and its limit's (`(.a) to (.b)` → `.a`, `.b`). */
+function preludeLists(params) {
+  const lists = [];
+  let depth = 0;
+  let start = 0;
+  let quote = null;
+  for (let at = 0; at < params.length; at += 1) {
+    const char = params[at];
+    if (char === '\\') at += 1;
+    else if (quote !== null) {
+      if (char === quote) quote = null;
+    } else if (char === '"' || char === "'") quote = char;
+    else if (char === '(') {
+      if (depth === 0) start = at + 1;
+      depth += 1;
+    } else if (char === ')' && depth > 0) {
+      depth -= 1;
+      if (depth === 0) lists.push(params.slice(start, at));
+    }
+  }
+  return lists;
+}
+
+/**
+ * The complex selectors an `@scope` prelude matches elements by — its root
+ * and its limit (`@scope (.a) to (.b)`), `&` resolved as in a nested rule,
+ * normalized. Its root is styled itself (`:scope`, a declaration directly
+ * inside), and Angular's emulated encapsulation scopes the rules inside an
+ * `@scope`, never its prelude: each is judged as a selector of its own.
+ */
+const scopeSelectors = (atrule) =>
+  nestedIn(
+    preludeLists(atrule.params)
+      .flatMap((list) => postcss.list.comma(list))
+      .filter(Boolean),
+    atrule.parent,
+  );
+
+/**
+ * Every selector a sheet matches elements by, with the node that holds it,
+ * in source order: each rule's (`resolvedSelectors`) and each `@scope`
+ * prelude's (`scopeSelectors`).
+ */
+function matchedSelectors(root) {
+  const found = [];
+  root.walk((node) => {
+    const selectors =
+      node.type === 'rule'
+        ? resolvedSelectors(node)
+        : node.type === 'atrule' && node.name.toLowerCase() === 'scope'
+          ? scopeSelectors(node)
+          : [];
+    for (const selector of selectors) found.push({ selector, node });
+  });
+  return found;
 }
 
 // ── Which element a name belongs to ──────────────────────────────────
@@ -272,18 +340,16 @@ export function ownersOf(root = ROOT) {
   const mentions = new Map();
   for (const path of sheets) {
     const css = postcss.parse(readFileSync(join(root, path), 'utf8'));
-    css.walkRules((rule) => {
-      for (const selector of resolvedSelectors(rule)) {
-        selectorParser()
-          .astSync(selector)
-          .walkClasses((node) => {
-            const block = blockOf(node.value);
-            if (block === null || named.has(block)) return;
-            if (!mentions.has(block)) mentions.set(block, new Set());
-            mentions.get(block).add(elementOfSheet(path));
-          });
-      }
-    });
+    for (const { selector } of matchedSelectors(css)) {
+      selectorParser()
+        .astSync(selector)
+        .walkClasses((node) => {
+          const block = blockOf(node.value);
+          if (block === null || named.has(block)) return;
+          if (!mentions.has(block)) mentions.set(block, new Set());
+          mentions.get(block).add(elementOfSheet(path));
+        });
+    }
   }
   const owners = new Map(sheets.map((path) => [path, new Set()]));
   for (const [element, paths] of named) {
@@ -308,15 +374,13 @@ export function designSystemClasses(root = ROOT) {
   const found = new Set();
   for (const path of designSystemSheets(root)) {
     const css = postcss.parse(readFileSync(join(root, path), 'utf8'));
-    css.walkRules((rule) => {
-      for (const selector of resolvedSelectors(rule)) {
-        selectorParser()
-          .astSync(selector)
-          .walkClasses((node) => {
-            if (blockOf(node.value) !== null) found.add(node.value);
-          });
-      }
-    });
+    for (const { selector } of matchedSelectors(css)) {
+      selectorParser()
+        .astSync(selector)
+        .walkClasses((node) => {
+          if (blockOf(node.value) !== null) found.add(node.value);
+        });
+    }
   }
   classLists.set(root, found);
   return found;
@@ -563,7 +627,8 @@ export function importsOutsideScope(root, path, file) {
 
 /**
  * Every selector of a sheet that reaches beyond what its scope allows:
- * `[{ selector, reached, rule }]`, in source order, each selector once.
+ * `[{ selector, reached, node }]` (the rule or the `@scope` that holds it),
+ * in source order, each selector once.
  */
 export function reachesOf(root, path, scope, ownerRoot = ROOT) {
   const own =
@@ -571,16 +636,14 @@ export function reachesOf(root, path, scope, ownerRoot = ROOT) {
       ? (ownersOf(ownerRoot).get(path) ?? new Set())
       : null;
   const found = new Map();
-  root.walkRules((rule) => {
-    for (const selector of resolvedSelectors(rule)) {
-      if (found.has(selector)) continue;
-      const reached =
-        scope === 'designSystem'
-          ? designSystemReach(selector, own)
-          : featureReach(selector);
-      if (reached.length > 0) found.set(selector, { selector, reached, rule });
-    }
-  });
+  for (const { selector, node } of matchedSelectors(root)) {
+    if (found.has(selector)) continue;
+    const reached =
+      scope === 'designSystem'
+        ? designSystemReach(selector, own)
+        : featureReach(selector);
+    if (reached.length > 0) found.set(selector, { selector, reached, node });
+  }
   return [...found.values()];
 }
 
@@ -602,11 +665,7 @@ function scopeRule(scope, name, says) {
     if (file === undefined) return;
     const path = sheetPath(file);
     if (scopeOf(path) !== scope) return;
-    for (const { selector, reached, rule: node } of reachesOf(
-      root,
-      path,
-      scope,
-    )) {
+    for (const { selector, reached, node } of reachesOf(root, path, scope)) {
       stylelint.utils.report({
         ruleName,
         result,
