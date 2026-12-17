@@ -2670,6 +2670,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-17',
       subject:
+        'fix(ui): a closing swipe row hands focus to the control tab came from',
+    },
+    {
+      date: '2026-12-17',
+      subject:
         "feat(ui): swipe actions say destructive as a role and take the page's dismissals first",
     },
     {
