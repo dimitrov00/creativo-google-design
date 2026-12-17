@@ -1,0 +1,89 @@
+:host {
+  /* Tile width is the carousel's intrinsic rhythm (peek layout). */
+  display: block;
+  inline-size: 9.375rem;
+}
+
+/* Button reset only — the card surface is ui-media-card. */
+.cr-services__tile {
+  display: block;
+  inline-size: 100%;
+  text-align: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sys-color-foreground);
+}
+
+/* The one signature embellishment riding the shared state layer: the
+   cover zooms inside its clipped frame on hover (≙ `.scaleEffect` with
+   `.onHover`). The card hands the knob to its own picture, which eases it
+   and moves only where a pointer can hover; a press does not zoom (R10). */
+.cr-services__tile:hover .cr-services__card {
+  --ui-media-card-zoom: 1.04;
+}
+
+/* The placeholder is a dark ground in both themes, so the caption's
+   on-media white keeps its contrast over it (15:1 and up); the motif is
+   the quiet on-media ink. The media canvas alone (#0a0a0a) vanishes into
+   the dark page's black, so a tenth of the theme's ink lifts it: ≈ #0b0b0b
+   on the light page, ≈ #212121 on the dark one, where the tile keeps its
+   edge. */
+.cr-services__fallback {
+  display: flex;
+  inline-size: 100%;
+  block-size: 100%;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(
+    in srgb,
+    var(--sys-color-foreground) 10%,
+    var(--sys-color-media-canvas)
+  );
+  color: var(--sys-color-on-media-subtle);
+}
+
+.cr-services__fallback-glyph {
+  /* KEPT: placeholder ART, not a control glyph — the oversized mark fills
+     the empty media box; the 16/20/24 control ladder doesn't apply to
+     media-canvas illustration. The icon's own size knob. */
+  --ui-icon-size: 2.25rem;
+}
+
+/* Bundle tell — floating brand chip in the card's trailing corner slot
+   (ui-media-card positions it; only the chrome is local). Deliberately NOT
+   ui-badge/ui-chip: an icon-only elevated disc floating over a photo
+   (solid surface + shadow), not a tinted text capsule and not interactive
+   — only the DS tokens are shared. Size is a space-unit multiple, one step
+   under the 36px control tier. */
+.cr-services__bundle-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: calc(var(--sys-space-unit) * 7);
+  block-size: calc(var(--sys-space-unit) * 7);
+  border-radius: var(--control-radius-capsule);
+  background: var(--sys-color-surface);
+  box-shadow: var(--sys-elevation-raised);
+  color: var(--sys-color-accent);
+}
+
+.cr-services__name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.cr-services__price {
+  font-variant-numeric: tabular-nums;
+}
+
+.cr-services__variants {
+  display: inline-flex;
+  align-items: center;
+  /* KEPT: glyph-to-count KERNING (typographic, sub-rung) — not a layout
+     gap. */
+  gap: 2px;
+}

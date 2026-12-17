@@ -67,20 +67,11 @@
    services/locations. Global for the same reason libs/ui/modifiers.css is:
    Angular's emulated encapsulation never scopes a global stylesheet. */
 @import '../../../libs/features/marketing/landing/src/lib/landing-shared.css';
-/* MapLibre-created pin/indicator DOM (locations.component.ts builds it
-   imperatively) never receives Angular's `_ngcontent-*` scope attribute, so
-   its styling can only ever live in a global stylesheet — same rationale as
-   the import above. */
-/* `ui-map` — the DS map recipe (pins, off-screen indicators, MapLibre
-   containment). Global because that DOM is MapLibre-created and never gets
-   Angular's scope attribute. It also themes MapLibre's attribution on every
-   `.maplibregl-map`: the landing's locations map, not a `ui-map`, gets that
-   theming only through this import. */
+/* `ui-map` — the DS map recipe for every map in the app (pins, off-screen
+   indicators, MapLibre containment, attribution theming). Global because its pin and indicator DOM is MapLibre-created (map.ts
+   builds it imperatively) and never receives Angular's `_ngcontent-*` scope
+   attribute. */
 @import '../../../libs/ui/controls/src/lib/map/map.css';
-/* The landing's locations section still runs its own copy of this recipe;
-   migrating it onto `ui-map` is a follow-up, and until then both namespaces
-   have to exist. */
-@import '../../../libs/features/marketing/landing/src/lib/pages/home/locations/locations-map.css';
 
 /* ⚠ AFTER THE LAST @import — a rule placed among them silently drops every
    import that follows (see the note at the top).

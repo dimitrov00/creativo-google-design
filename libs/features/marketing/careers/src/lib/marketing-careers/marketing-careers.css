@@ -18,13 +18,6 @@
   padding-inline: var(--landing-gutter);
 }
 
-/* Where a role is worked: the place glyph and its words on one line. */
-.cr-careers__where {
-  display: flex;
-  align-items: center;
-  gap: var(--sys-space-tight);
-}
-
 /* THE CLOSER: one band of the accent's wash, its words ink (the accent
    law: the solid orange carries no small words). */
 .cr-careers__closer {

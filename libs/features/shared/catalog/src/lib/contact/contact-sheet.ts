@@ -9,7 +9,7 @@ import {
 import { TranslocoDirective } from '@jsverse/transloco';
 import type { ContactLink } from '@core/components';
 import { UiModalSheet } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import {
   UiForegroundStyleDirective,
   UiTextDirective,
@@ -42,6 +42,7 @@ import { CONTACT_ICON, type ContactSheetVm } from './program-contact.vm';
     TranslocoDirective,
     UiForegroundStyleDirective,
     UiIcon,
+    UiLabel,
     UiListGroup,
     UiListRow,
     UiModalSheet,
@@ -88,6 +89,10 @@ import { CONTACT_ICON, type ContactSheetVm } from './program-contact.vm';
               >
                 {{ contact.title }}
               </h2>
+              <!-- When and where, each a Label whose glyph keeps to the
+                   first line when its words wrap
+                   (≙ HStack(alignment: .firstTextBaseline)), as the row
+                   that opened the sheet says it. -->
               @if (contact.whenLine; as when) {
                 <p
                   uiText
@@ -96,8 +101,11 @@ import { CONTACT_ICON, type ContactSheetVm } from './program-contact.vm';
                   class="cr-contact-sheet__where"
                   data-testid="contact-sheet-when"
                 >
-                  <ui-icon uiName="view.calendar" aria-hidden="true" />
-                  <span>{{ when }}</span>
+                  <ui-label
+                    uiIcon="view.calendar"
+                    uiAlignment="firstTextBaseline"
+                    >{{ when }}</ui-label
+                  >
                 </p>
               }
               @if (contact.workplaceTag || contact.shopsLine) {
@@ -108,15 +116,17 @@ import { CONTACT_ICON, type ContactSheetVm } from './program-contact.vm';
                   class="cr-contact-sheet__where"
                   data-testid="contact-sheet-where"
                 >
-                  <ui-icon uiName="location.place" aria-hidden="true" />
-                  <span>
+                  <ui-label
+                    uiIcon="location.place"
+                    uiAlignment="firstTextBaseline"
+                  >
                     @if (contact.workplaceTag; as tag) {
                       {{ t('programs.workplace.' + tag) }}
                     }
                     @if (contact.workplaceTag && contact.shopsLine) {
                       ·
                     }
-                    {{ contact.shopsLine }}</span
+                    {{ contact.shopsLine }}</ui-label
                   >
                 </p>
               }
@@ -166,51 +176,7 @@ import { CONTACT_ICON, type ContactSheetVm } from './program-contact.vm';
       }
     </ng-container>
   `,
-  styles: `
-    .cr-contact-sheet {
-      display: flex;
-      flex-direction: column;
-      gap: var(--sys-space-comfortable);
-      min-inline-size: 0;
-      padding-inline: var(--modal-sheet-safe);
-      padding-block: var(--sys-space-comfortable) var(--sys-space-loose);
-    }
-
-    /* The header picture: whole when it is wide, cropped to the middle
-       when it is tall — a portrait never pushes the title off the sheet. */
-    .cr-contact-sheet__cover {
-      margin: 0;
-      overflow: hidden;
-      max-block-size: 22rem;
-      border-radius: var(--control-radius-regular);
-      corner-shape: var(--sys-corner-shape);
-      background: var(--sys-color-fill);
-    }
-
-    .cr-contact-sheet__cover > img {
-      display: block;
-      inline-size: 100%;
-      block-size: 100%;
-      object-fit: cover;
-    }
-
-    .cr-contact-sheet__where {
-      display: flex;
-      align-items: center;
-      gap: var(--sys-space-tight);
-      margin: 0;
-    }
-
-    .cr-contact-sheet__summary,
-    .cr-contact-sheet__ways {
-      margin: 0;
-    }
-
-    .cr-contact-sheet__summary {
-      white-space: pre-line;
-      text-wrap: pretty;
-    }
-  `,
+  styleUrl: './contact-sheet.css',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

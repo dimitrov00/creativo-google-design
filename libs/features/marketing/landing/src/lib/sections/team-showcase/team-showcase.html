@@ -56,7 +56,9 @@
               {{ words.text(title) }}
             </p>
             }
-            <h3 uiText uiFont="title">{{ words.text(barber.name) }}</h3>
+            <!-- A card's name: the role the landing's other card names
+                 take (a shop card's, `headline` ≙ `.font(.headline)`). -->
+            <h3 uiText uiFont="headline">{{ words.text(barber.name) }}</h3>
             @if (barber.specialty; as specialty) {
             <p
               class="team-card__facts"

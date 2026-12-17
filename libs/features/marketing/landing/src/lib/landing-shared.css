@@ -105,8 +105,7 @@
   .morph-card:hover .media-morph,
   .morph-card:focus-within .media-morph,
   /* Touch parity — a tap presses the morph open for as long as the
-     finger is down (mirrors the work-gallery zoom's press-not-hover
-     grammar); the hover:none override below still cancels the bare
+     finger is down; the hover:none override below still cancels the bare
      :hover a touchscreen can leave stuck after release. */
   .morph-card:active .media-morph {
     border-radius: var(
@@ -124,16 +123,7 @@
       transform: none;
     }
   }
-
-  /* The sheet floating action bar is a component now
-     (cr-sheet-action-bar, shared/modal-sheet) — the old global
-     .sheet-bar-reveal class was deleted with its last consumer. */
 }
-
-/* (The old .explore-affordance recipe is gone — the 'Разгледай →' morph-
-   card affordance is real DS button chrome now: span[uiButton]
-   strokedBorder capsule + iconOnly chip, which takes no pointer of its own
-   in team-showcase, so the card's state layer is its one hover.) */
 
 /* Sheet-content entrance choreography — shared keyframes, referenced from
    the service-detail and locations sheet component styles. Keyframes must

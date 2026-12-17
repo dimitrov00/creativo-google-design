@@ -1,6 +1,11 @@
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { onTestFinished, vi } from 'vitest';
-import { MAPLIBRE_SOURCES, type MapLibreSources } from '@creativo/ui/controls';
+import {
+  MAPLIBRE_SOURCES,
+  UiMap,
+  type MapLibreSources,
+} from '@creativo/ui/controls';
 import { CLOCK_PORTS } from '@creativo/infrastructure/port-tokens';
 import type { ShopLocation } from '@core/entities';
 import type { UtcEpochMs } from '@core/primitives';
@@ -30,6 +35,12 @@ function mount(shops: readonly ShopLocation[] = testShops()) {
     ),
   );
   return fixture;
+}
+
+/** The section's map, ahead of the sheet's in the document. */
+function sectionMap(fixture: ReturnType<typeof mount>): UiMap {
+  return fixture.debugElement.query(By.css('ui-map[data-locations-map]'))
+    .componentInstance as UiMap;
 }
 
 describe('LocationsComponent', () => {
@@ -78,7 +89,7 @@ describe('LocationsComponent', () => {
     );
     expect(directions?.getAttribute('data-name')).toBe('location.directions');
     expect(directions?.querySelector('svg.ui-icon__glyph path')).not.toBeNull();
-    expect(host.querySelector('[data-locations-map]')).not.toBeNull();
+    expect(host.querySelector('ui-map[data-locations-map]')).not.toBeNull();
     expect(host.querySelector('.location-card__media')).toBeNull();
 
     const sheet = host.querySelector<HTMLElement>(
@@ -93,7 +104,9 @@ describe('LocationsComponent', () => {
     await fixture.whenStable();
 
     expect(sheet?.hasAttribute('data-presented')).toBe(true);
-    expect(host.querySelector('[data-location-sheet-map]')).not.toBeNull();
+    expect(
+      host.querySelector('ui-map[data-location-sheet-map]'),
+    ).not.toBeNull();
     // Opening hours: the status is the segmented run's LABEL — chrome
     // above the group, neither a container around it nor an eighth day
     // segment. Today = uiSelected.
@@ -127,11 +140,24 @@ describe('LocationsComponent', () => {
       expect(button.getAttribute('data-control-size')).toBe('large');
       expect(button.getAttribute('tabindex')).toBeNull();
     });
-    const book = toolbar?.querySelector<HTMLElement>(
-      '.location-sheet__toolbar-book',
-    );
+    // The book link's words stand in a span of their own, so the bar cuts
+    // them at the tail on a narrow sheet (R27) — no rule of the sheet's.
+    const book = toolbar?.querySelector<HTMLElement>('a[uiPrimaryAction]');
     expect(book?.hasAttribute('aria-label')).toBe(false);
     expect(book?.textContent?.trim()).toBe('Запази час');
+    expect(book?.querySelector(':scope > span')?.textContent?.trim()).toBe(
+      'Запази час',
+    );
+
+    // The address is a Label whose pin keeps to its first line when it
+    // wraps (≙ HStack(alignment: .firstTextBaseline)).
+    const address = host.querySelector<HTMLElement>(
+      'ui-label.location-sheet__address',
+    );
+    expect(address?.getAttribute('data-alignment')).toBe('firstTextBaseline');
+    expect(address?.querySelector('ui-icon')?.getAttribute('data-name')).toBe(
+      'location.place',
+    );
 
     // No card surface and no hairline around the hours: the stack gap
     // separates the label from the run, and between days the seam IS the
@@ -216,6 +242,7 @@ describe('LocationsComponent', () => {
       ],
     }).compileComponents();
 
+    const [centre] = testShops();
     const fixture = mount(testShops().slice(0, 1));
     fixture.detectChanges();
     await fixture.whenStable();
@@ -225,6 +252,12 @@ describe('LocationsComponent', () => {
       'Един адрес.',
     );
     expect(host.querySelectorAll('.location-card').length).toBe(1);
+    // A lone shop is the one on show before any sheet opens (≙ the
+    // selection's initial value): its pin filled, the camera on it at the
+    // selected zoom.
+    const map = sectionMap(fixture);
+    expect(map.uiSelectedPinId()).toBe(centre?.id);
+    expect(map.uiSelectedZoom()).toBe(13);
   });
 
   it('fails soft when MapLibre cannot be fetched — logs, keeps the list, rejects nothing', async () => {
@@ -254,19 +287,85 @@ describe('LocationsComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    // Before the fix the load was awaited outside every try: the rejection
-    // escaped `ngAfterViewInit` unhandled and nothing was logged.
+    // Both maps — the section's and the sheet's — are `ui-map`, which
+    // catches the load: each logs, and nothing escapes unhandled.
     await vi.waitFor(() =>
-      expect(logged).toHaveBeenCalledWith(
-        '[cr-locations] map failed to load:',
-        offline,
-      ),
+      expect(
+        logged.mock.calls.filter(
+          ([message, error]) =>
+            message === '[ui-map] failed to initialise:' && error === offline,
+        ),
+      ).toHaveLength(2),
     );
     const host: HTMLElement = fixture.nativeElement;
     expect(host.querySelectorAll('.location-card').length).toBe(2);
+    expect(host.querySelector('[data-locations-map] canvas')).toBeNull();
+    expect(host.querySelector('[data-location-sheet-map] canvas')).toBeNull();
+  });
+
+  /**
+   * The section's map is the design system's (≙ `Map(selection:)` with a
+   * `Marker` per shop): a pin per stored shop, named by its place; no pin
+   * chosen until a shop is opened, then that shop's — from its row or from
+   * its pin, which opens the sheet too. The sheet's map is `ui-map` as
+   * well: the shop on show, alone and chosen, with no edge chip.
+   */
+  it('draws a pin per shop on ui-map, and chooses the shop whose sheet opens', async () => {
+    await TestBed.configureTestingModule({
+      imports: [LocationsComponent],
+      providers: [
+        ...provideTestI18n(),
+        ...provideTestCatalog(),
+        { provide: CLOCK_PORTS, useValue: memoryClockPorts() },
+      ],
+    }).compileComponents();
+
+    const fixture = mount();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const host: HTMLElement = fixture.nativeElement;
+    const map = sectionMap(fixture);
+    const sheetMap = fixture.debugElement.query(
+      By.css('ui-map[data-location-sheet-map]'),
+    ).componentInstance as UiMap;
+    const [centre, mladost] = testShops();
+
+    expect(map.uiPins().map((pin) => [pin.id, pin.label])).toEqual([
+      [centre?.id, 'Креативо · Център'],
+      [mladost?.id, 'Креативо · Младост'],
+    ]);
+    expect(map.uiPins()[1]).toMatchObject({
+      lat: mladost?.latitude,
+      lng: mladost?.longitude,
+    });
+    expect(map.uiSelectedPinId()).toBeNull();
+
+    host
+      .querySelector<HTMLElement>('.location-card__open')
+      ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(map.uiSelectedPinId()).toBe(centre?.id);
+    expect(sheetMap.uiPins()).toEqual([map.uiPins()[0]]);
+    expect(sheetMap.uiSelectedPinId()).toBe(centre?.id);
+    expect(sheetMap.uiSelectedZoom()).toBe(14.5);
+    expect(sheetMap.uiOffscreenIndicators()).toBe(false);
+
+    // A pin (or the edge chip standing in for it) opens its own shop.
+    map.uiPinSelect.emit(mladost?.id ?? '');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(map.uiSelectedPinId()).toBe(mladost?.id);
+    expect(sheetMap.uiPins()).toEqual([map.uiPins()[1]]);
+    expect(sheetMap.uiSelectedPinId()).toBe(mladost?.id);
     expect(
-      host.querySelector('[data-locations-map]')?.childElementCount ?? 0,
-    ).toBe(0);
+      host.querySelector('#location-sheet-title')?.textContent?.trim(),
+    ).toBe('Креативо · Младост');
+    expect(
+      host
+        .querySelector('#location-detail-sheet')
+        ?.hasAttribute('data-presented'),
+    ).toBe(true);
   });
 
   /**

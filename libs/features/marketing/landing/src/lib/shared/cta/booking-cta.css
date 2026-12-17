@@ -1,0 +1,5 @@
+/* The host hugs its one link, so the capsule sizes to its words wherever
+   the CTA is placed. */
+:host {
+  display: inline-flex;
+}

@@ -58,11 +58,7 @@ import type {
       }
     </ui-stack>
   `,
-  styles: `
-    .cr-service-cover-grid {
-      display: block;
-    }
-  `,
+  styleUrl: './service-cover-grid.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   // Unscoped, like the card it lays out: `.cr-*` is the styling contract.
   encapsulation: ViewEncapsulation.None,

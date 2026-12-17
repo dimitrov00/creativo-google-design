@@ -25,16 +25,6 @@
    cr-service-row — one component for both directions of the same fact, so
    nothing here. */
 
-/* The barber destination's portrait sits in the sheet's media slot, above
-   their gallery — the gallery pads its own gutters, so only the portrait
-   needs the sheet inset. */
-.barber-sheet__portrait {
-  display: flex;
-  justify-content: center;
-  padding-inline: var(--modal-sheet-safe);
-  padding-block-end: var(--sys-space-comfortable);
-}
-
 /* ── Performers — avatar rows, with a 2-up grid alternative ────────── */
 
 /* Layout toggle is uiButton bordered/capsule/iconOnly — glyph size comes

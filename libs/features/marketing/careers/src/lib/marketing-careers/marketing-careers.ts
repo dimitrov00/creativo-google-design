@@ -22,7 +22,7 @@ import {
 } from '@creativo/features/shared/shell';
 import { UiButton } from '@creativo/ui/button';
 import { UiSkeleton } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiCard,
@@ -66,6 +66,7 @@ const INSTAGRAM_URL = 'https://instagram.com/creativo.barbershop';
     UiEmptyState,
     UiFrameDirective,
     UiIcon,
+    UiLabel,
     UiListGroup,
     UiListRow,
     UiSectionHeader,

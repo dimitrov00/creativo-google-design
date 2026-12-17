@@ -73,24 +73,24 @@
             >
             @if (row.workplaceTag || row.shopsLine) {
             <!-- WHERE THE ROLE IS WORKED: «От вкъщи», «Хибридно · Център»,
-                 or just the shops of an on-site role. -->
-            <span
+                 or just the shops of an on-site role. A Label whose pin
+                 keeps to the first line when several shops wrap it
+                 (≙ HStack(alignment: .firstTextBaseline)). -->
+            <ui-label
+              uiIcon="location.place"
+              uiAlignment="firstTextBaseline"
               uiText
               uiFont="footnote"
               uiForegroundStyle="secondary"
-              class="cr-careers__where"
+              data-testid="careers-row-where"
+              >@if (row.workplaceTag; as tag) {<span
+                data-testid="careers-row-workplace"
+                >{{ t('programs.workplace.' + tag) }}</span
+              >} @if (row.workplaceTag && row.shopsLine) { · } @if
+              (row.shopsLine; as shops) {<span data-testid="careers-row-shops"
+                >{{ shops }}</span
+              >}</ui-label
             >
-              <ui-icon uiName="location.place" aria-hidden="true" />
-              <span
-                >@if (row.workplaceTag; as tag) {<span
-                  data-testid="careers-row-workplace"
-                  >{{ t('programs.workplace.' + tag) }}</span
-                >} @if (row.workplaceTag && row.shopsLine) { · } @if
-                (row.shopsLine; as shops) {<span data-testid="careers-row-shops"
-                  >{{ shops }}</span
-                >}</span
-              >
-            </span>
             }
           </ui-stack>
           <ui-icon uiTrailing uiName="nav.disclosure" aria-hidden="true" />
