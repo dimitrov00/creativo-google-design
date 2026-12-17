@@ -1,0 +1,170 @@
+import {
+  type BarberId,
+  LogEvent,
+  NotificationId,
+  Result,
+  type UserId,
+} from '@core/primitives';
+import { RepositoryError, RepositoryErrorCode } from '@core/errors';
+import { type Actor, type NotificationTopic, WriteOp } from '@core/components';
+import {
+  type Appointment,
+  Collections,
+  type InboxNotification,
+  Subcollections,
+} from '@core/entities';
+import type {
+  AuditOperationPorts,
+  BarberLinkReadPorts,
+  ClockPorts,
+  CommitPorts,
+  HashPorts,
+  LogPorts,
+} from '@core/ports';
+import { AppointmentNoticeSystem, type ChairAccount } from '@core/systems';
+
+/**
+ * One appointment write as the notices read it — the trigger's event id
+ * (the same on every redelivery) and the document's two sides, read-time
+ * guarded at the edge.
+ */
+export type NoticeAppointmentWriteCommand = {
+  readonly eventId: string;
+  readonly before: Appointment | null;
+  readonly after: Appointment | null;
+};
+
+export type NoticeAppointmentWriteAnswer = {
+  /** The notices this delivery wrote (none on a replay or a write that is not news). */
+  readonly written: number;
+};
+
+export type NoticeAppointmentWritePorts = CommitPorts &
+  HashPorts &
+  ClockPorts &
+  AuditOperationPorts &
+  BarberLinkReadPorts &
+  LogPorts;
+
+/**
+ * The deterministic id of one recipient's notice of one write — a
+ * redelivery of the same event meets its own documents.
+ */
+export function appointmentNoticeId(
+  eventId: string,
+  recipientUserId: UserId,
+  topic: NotificationTopic,
+  hash: (input: string) => string,
+): NotificationId {
+  return NotificationId.of(hash(`notice${eventId}${recipientUserId}${topic}`));
+}
+
+/**
+ * `noticeAppointmentWrite` — tell everyone an appointment write concerns,
+ * except whoever made it (`docs/designs/notifications.md` §2, the decision
+ * is `AppointmentNoticeSystem.notices`). The trigger on `appointments/{id}`
+ * runs it for every write:
+ *
+ * 1. **Read** — nothing at all for a write that is not news (an arrival, a
+ *    tip): `chairsTouched` names no barber. Otherwise the write's actor —
+ *    the audit row its operation wrote in the same commit
+ *    (`auditOperationId == writeOperationId`; none: unknown) — and the
+ *    account of every barber on either side (`barbers/{id}/restricted/link`).
+ * 2. **Decide** — the notices, each under the deterministic id
+ *    {@link appointmentNoticeId}.
+ * 3. **Write** — one commit of `Create`s under `users/{uid}/notifications`.
+ *    A redelivery meets its own documents (`ALREADY_EXISTS`): the replay,
+ *    answered as nothing written. The delivery to devices and e-mail rides
+ *    their creation (`deliverNotice`).
+ *
+ * A failed read is the attempt's (the trigger retries); the notices are
+ * idempotent, so a retry never tells anyone twice.
+ */
+export const noticeAppointmentWrite =
+  (ports: NoticeAppointmentWritePorts) =>
+  async (
+    cmd: NoticeAppointmentWriteCommand,
+  ): Promise<Result<NoticeAppointmentWriteAnswer, RepositoryError>> => {
+    const barberIds = AppointmentNoticeSystem.chairsTouched(
+      cmd.before,
+      cmd.after,
+    );
+    if (barberIds.length === 0) return Result.ok({ written: 0 });
+
+    // 1. Read — the actor, then every chair's account.
+    const operationId = (cmd.after ?? cmd.before)?.writeOperationId ?? null;
+    let actor: Actor | null = null;
+    if (operationId !== null) {
+      const rows = await ports.auditRowsForOperation(operationId);
+      if (!rows.ok) return rows;
+      actor = rows.value[0] ?? null;
+    }
+    const links = await Promise.all(
+      barberIds.map((barberId) => ports.loadBarberLink(barberId)),
+    );
+    const chairAccounts: ChairAccount[] = [];
+    for (let i = 0; i < links.length; i++) {
+      const link = links[i] as Awaited<(typeof links)[number]>;
+      if (!link.ok) return link;
+      if (link.value !== null) {
+        chairAccounts.push({
+          barberId: barberIds[i] as BarberId,
+          linkedUserId: link.value.linkedUserId,
+        });
+      }
+    }
+
+    // 2. Decide.
+    const nowUtcMs = ports.nowUtcMs();
+    const plans = AppointmentNoticeSystem.notices({
+      before: cmd.before,
+      after: cmd.after,
+      actor,
+      chairAccounts,
+      nowUtcMs,
+    });
+    if (plans.length === 0) return Result.ok({ written: 0 });
+    const writes: WriteOp[] = [];
+    for (const plan of plans) {
+      const notification: InboxNotification = {
+        id: appointmentNoticeId(
+          cmd.eventId,
+          plan.recipientUserId,
+          plan.payload.notificationTopic,
+          ports.hash,
+        ),
+        sentAtUtcMs: nowUtcMs,
+        readAtUtcMs: null,
+        ...plan.payload,
+      };
+      const { id, ...body } = notification;
+      writes.push(
+        WriteOp.create(
+          [
+            Collections.Users,
+            plan.recipientUserId,
+            Subcollections.Notifications,
+            id,
+          ],
+          body,
+        ),
+      );
+    }
+
+    // 3. Write.
+    const committed = await ports.commit(
+      async () => null,
+      (): Result<{ readonly writes: readonly WriteOp[] }, never> =>
+        Result.ok({ writes }),
+    );
+    if (!committed.ok) {
+      return committed.error.errorCode === RepositoryErrorCode.AlreadyExists
+        ? Result.ok({ written: 0 })
+        : committed;
+    }
+    ports.log('info', LogEvent.NoticesWritten, {
+      written: plans.length,
+      topics: plans.map((plan) => plan.payload.notificationTopic),
+    });
+    return Result.ok({ written: plans.length });
+  };

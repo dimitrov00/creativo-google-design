@@ -53,7 +53,13 @@ export type InboxRowVm = {
  */
 export const notificationGlyphs = {
   APPOINTMENT_REMINDER: 'visit.calendar',
+  APPOINTMENT_BOOKED: 'appointment.book',
   APPOINTMENT_CHANGED: 'visit.reschedule',
+  APPOINTMENT_CANCELLED: 'visit.cancelled',
+  CHAIR_BOOKED: 'appointment.book',
+  CHAIR_MOVED: 'visit.reschedule',
+  CHAIR_CANCELLED: 'visit.cancelled',
+  CHAIR_RELEASED: 'visit.released',
   WAITLIST_MATCH: 'calendar.watching',
   REWARD_GRANTED: 'loyalty.reward',
   ANNOUNCEMENT: 'account.notifications',

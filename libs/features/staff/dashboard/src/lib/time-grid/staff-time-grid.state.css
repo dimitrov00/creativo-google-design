@@ -422,6 +422,76 @@
 }
 
 /*
+ * ── THE SPOTLIGHT (notifications design §6) ────────────────────────────
+ *
+ * A notice opened the schedule on one visit. Its block wears the accent
+ * ring — 2px, offset 2px, a soft halo — and rises above its neighbours,
+ * focused or not; every other block, gap and carve-out recedes: the
+ * editor's faint fill and dimmed rail (block sheet, «context recedes»), but
+ * the secondary ink for every word, not the editor's tertiary. Those blocks
+ * stay controls (a tap still opens one), and the tertiary ink is for marks
+ * and inactive controls (owner, 2026-12-03). The hours, the chrome and the
+ * now-line stay as they are. It ends on the next tap or Escape
+ * (`page-spotlight.ts`).
+ */
+.staff-grid[data-spotlight] .staff-grid__event:not([data-spotlit]) {
+  --staff-event-alpha: 7%;
+  --staff-event-hatch-alpha: 4%;
+  color: var(--sys-color-secondary-label);
+}
+
+.staff-grid[data-spotlight]
+  .staff-grid__event:not([data-spotlit])
+  .staff-grid__event-rail {
+  opacity: var(--sys-opacity-disabled);
+}
+
+:root[data-theme='dark']
+  .staff-grid[data-spotlight]
+  .staff-grid__event:not([data-spotlit]) {
+  --staff-event-alpha: 14%;
+  --staff-event-hatch-alpha: 7%;
+}
+
+.staff-grid__event[data-spotlit],
+.staff-grid__event[data-spotlit]:focus-visible {
+  z-index: 4;
+  outline: var(--sys-focus-ring-width) solid var(--sys-color-accent);
+  outline-offset: var(--sys-focus-ring-offset);
+  box-shadow:
+    0 0 0
+      calc(
+        var(--sys-focus-ring-offset) + var(--sys-focus-ring-width) +
+          var(--sys-focus-glow-width)
+      )
+      color-mix(
+        in srgb,
+        var(--sys-color-accent) var(--sys-focus-glow-alpha),
+        transparent
+      ),
+    var(--sys-elevation-overlay);
+  animation: staff-spotlight-in var(--sys-motion-spring-smooth) both;
+}
+
+/* The ring closes in from a wider orbit as the block lifts. */
+@keyframes staff-spotlight-in {
+  from {
+    outline-color: transparent;
+    outline-offset: calc(var(--sys-focus-ring-offset) * 4);
+    box-shadow:
+      0 0 0 0 transparent,
+      0 0 0 transparent;
+  }
+}
+
+/* Still motion: the ring is simply there, and the others dim at once. */
+@media (prefers-reduced-motion: reduce) {
+  .staff-grid__event[data-spotlit] {
+    animation: none;
+  }
+}
+
+/*
  * The lift. Apple's block "becomes opaque in colour"; Google's activation
  * signal IS the haptic — which iOS Safari does not have, so on the platform
  * where the gesture is hardest to learn this carries the whole lesson alone.

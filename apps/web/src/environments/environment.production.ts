@@ -21,5 +21,6 @@ export const environment: WebEnvironment = {
   // App Check (security hardening S-RU-18): the reCAPTCHA Enterprise SITE key — public client
   // config like `firebase` above; '' = not configured (no App Check loads).
   appCheck: { siteKey: '' },
+  push: { vapidPublicKey: '' },
   featureFlags,
 };

@@ -945,6 +945,10 @@ describe('tools/ops/deploy-identity.sh — Workload Identity Federation per envi
       'LOG_DIGEST_KEY',
       'OTP_POSTMARK_TOKEN',
       'OTP_EMAIL_FROM',
+      'PUSH_VAPID_PRIVATE_KEY',
+      'NOTICE_POSTMARK_TOKEN',
+      'NOTICE_EMAIL_FROM',
+      'APP_ORIGIN',
     ]) {
       assert.ok(
         out.includes(
@@ -1015,6 +1019,10 @@ describe('tools/ops/deploy-identity.sh — Workload Identity Federation per envi
         'LOG_DIGEST_KEY',
         'OTP_POSTMARK_TOKEN',
         'OTP_EMAIL_FROM',
+        'PUSH_VAPID_PRIVATE_KEY',
+        'NOTICE_POSTMARK_TOKEN',
+        'NOTICE_EMAIL_FROM',
+        'APP_ORIGIN',
       ].map(
         (secret) =>
           `+ gcloud secrets remove-iam-policy-binding ${secret} --member=serviceAccount:${COMPUTE} --role=roles/secretmanager.secretAccessor --project=creativo-v2-prod`,

@@ -27,6 +27,9 @@ import type {
   PolicyReadPorts,
   ProfileLoadPorts,
   RecentNotificationPorts,
+  BarberLinkReadPorts,
+  PushDeviceListPorts,
+  PushDeviceRemovePorts,
   ShopDayReadPorts,
   StaffPermissionsReadPorts,
   TelemetryPorts,
@@ -48,6 +51,7 @@ import { firestoreClientStatsPorts } from './firestore-client-stats.adapter';
 import { firestoreCouponPorts } from './firestore-coupons.adapter';
 import { firestoreJobPorts } from './firestore-jobs.adapter';
 import { firestoreLeadTimePorts } from './firestore-lead-time.adapter';
+import { firestoreNoticePorts } from './firestore-notices.adapter';
 import { firestoreNotificationPorts } from './firestore-notifications.adapter';
 import { firestoreOtpPorts } from './firestore-otps.adapter';
 import { firestoreSchedulePorts } from './firestore-schedules.adapter';
@@ -125,6 +129,10 @@ export type FirestorePorts = TxPorts &
   OpenWaitlistReadPorts &
   // firestoreNotificationPorts
   RecentNotificationPorts &
+  // firestoreNoticePorts
+  BarberLinkReadPorts &
+  PushDeviceListPorts &
+  PushDeviceRemovePorts &
   // firestoreClientStatsPorts
   AdminBatchPorts &
   PolicyLinePorts &
@@ -163,6 +171,7 @@ export const firestorePorts = (
   ...firestoreLeadTimePorts(db),
   ...firestoreWaitlistPorts(db),
   ...firestoreNotificationPorts(db),
+  ...firestoreNoticePorts(db),
   ...firestoreClientStatsPorts(db),
   ...firestoreJobPorts(db, StoredDocumentSystem.guardOf, telemetry.log),
   ...firestoreOtpPorts(db),

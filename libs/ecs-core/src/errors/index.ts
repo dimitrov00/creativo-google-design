@@ -13,6 +13,7 @@ export * from './identity.error';
 export * from './media.error';
 export * from './money.error';
 export * from './move.error';
+export * from './notice.error';
 export * from './phone.error';
 export * from './pipeline.error';
 export * from './privacy.error';

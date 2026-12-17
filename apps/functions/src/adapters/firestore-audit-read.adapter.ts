@@ -1,10 +1,14 @@
 import type { Firestore, Query } from 'firebase-admin/firestore';
-import { Result, type UtcEpochMs } from '@core/primitives';
+import { type OperationId, Result, type UtcEpochMs } from '@core/primitives';
 import type { RepositoryError } from '@core/errors';
 import { PageStep } from '@core/components';
 import { type AuditEntry, Collections } from '@core/entities';
-import type { AuditTimelinePage, AuditTimelinePorts } from '@core/ports';
-import { PagingSystem } from '@core/systems';
+import type {
+  AuditOperationPorts,
+  AuditTimelinePage,
+  AuditTimelinePorts,
+} from '@core/ports';
+import { AuditSystem, PagingSystem } from '@core/systems';
 import { readFailed } from './store-answer';
 
 /**
@@ -13,9 +17,11 @@ import { readFailed } from './store-answer';
  * query shapes of the web's `auditReadPorts`
  * (`libs/infrastructure/firestore`), with the same pure `PagingSystem`.
  * The admin's privacy callables read the rows filed against one person
- * through it (`pageAuditByTargetCustomer`, `pageAuditByTargetUser`); one
- * operation's rows (`auditRowsForOperation`) are not built here — nothing
- * on the server reads them.
+ * through it (`pageAuditByTargetCustomer`, `pageAuditByTargetUser`). The
+ * notices read one operation's rows through a factory of its own
+ * ({@link firestoreAuditOperationPorts}, the web's query:
+ * `auditOperationId ==`, at most {@link OPERATION_ROWS_MAX}, oldest first)
+ * for who made an appointment write (`notice-appointment-write.pipeline.ts`).
  *
  * A timeline is `<field> == key`, `recordedAtUtcMs <` the cursor when one
  * is given, `orderBy recordedAtUtcMs desc`, `limit(size + 1)` — one row
@@ -36,6 +42,9 @@ type TimelineField =
   | 'resourceId'
   | 'actorUserId'
   | 'actorAdminUserId';
+
+/** The most rows one operation's read hands over — the web adapter's bound. */
+const OPERATION_ROWS_MAX = 50;
 
 /** The instant a newest-first timeline is ordered and resumed by. */
 const recordedAtOf = (row: AuditEntry): UtcEpochMs => row.recordedAtUtcMs;
@@ -113,3 +122,29 @@ export const firestoreAuditReadPorts = (db: Firestore): AuditTimelinePorts => {
     pageAuditByActorAdmin: timeline('actorAdminUserId'),
   };
 };
+
+/**
+ * One operation's rows, oldest first — its own factory, so the privacy
+ * callables, which read timelines, are never handed it.
+ */
+export const firestoreAuditOperationPorts = (
+  db: Firestore,
+): AuditOperationPorts => ({
+  auditRowsForOperation: async (operationId: OperationId) => {
+    const path = Collections.AuditLog;
+    try {
+      const snap = await db
+        .collection(path)
+        .where('auditOperationId', '==', operationId)
+        .limit(OPERATION_ROWS_MAX)
+        .get();
+      return Result.ok(
+        AuditSystem.chronological(
+          snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }) as AuditEntry),
+        ),
+      );
+    } catch (error) {
+      return Result.err(readFailed(path, error));
+    }
+  },
+});

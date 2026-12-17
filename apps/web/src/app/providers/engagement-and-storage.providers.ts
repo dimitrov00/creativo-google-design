@@ -18,6 +18,7 @@ import {
   POSITION_READ_PORTS,
   PROGRAM_IMAGE_RESOLVE_PORTS,
   PROGRAMS_PORTS,
+  PUSH_DEVICE_PORTS,
   SHOP_EVENT_BODY_READ_PORTS,
   SHOP_EVENT_READ_PORTS,
   STAGED_UPLOAD_PORTS,
@@ -59,6 +60,15 @@ export function provideEngagementAndStoragePorts(): (
       methods: {
         observeInbox: LazyMethod.Observable,
         markNotificationsRead: LazyMethod.Promise,
+      },
+      onLoadError: dataUnavailable,
+    }),
+    provideLazyPort(PUSH_DEVICE_PORTS, firebaseData, {
+      factory: (m) => (inj) =>
+        m.firestore.pushDevicePorts(inj.get(FIREBASE_FIRESTORE)),
+      methods: {
+        savePushDevice: LazyMethod.Promise,
+        forgetPushDevice: LazyMethod.Promise,
       },
       onLoadError: dataUnavailable,
     }),

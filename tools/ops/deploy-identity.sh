@@ -8,9 +8,10 @@
 #   tools/ops/deploy-identity.sh --project <id> --environment <env> --apply [--repo <owner/name>] [--remove-default-editor]
 #
 # Run once per project, by the owner, after the project is on Blaze with its
-# (default) Firestore database, its default Storage bucket and the four
+# (default) Firestore database, its default Storage bucket and the eight
 # runtime secrets (WALKIN_ID_KEY, LOG_DIGEST_KEY, OTP_POSTMARK_TOKEN,
-# OTP_EMAIL_FROM) in place. In order:
+# OTP_EMAIL_FROM, and the notices' PUSH_VAPID_PRIVATE_KEY,
+# NOTICE_POSTMARK_TOKEN, NOTICE_EMAIL_FROM, APP_ORIGIN) in place. In order:
 #   0. the APIs the deploy and the identity need — Compute Engine's among
 #      them, which creates the default compute account (the account Cloud
 #      Build builds the functions as) in a project that has none yet, and
@@ -177,7 +178,7 @@ RUNTIME_ROLES=(
 # relabels objects in it, never their access policy.
 RUNTIME_BUCKET_ROLE=roles/storage.objectUser
 
-SECRETS=(WALKIN_ID_KEY LOG_DIGEST_KEY OTP_POSTMARK_TOKEN OTP_EMAIL_FROM)
+SECRETS=(WALKIN_ID_KEY LOG_DIGEST_KEY OTP_POSTMARK_TOKEN OTP_EMAIL_FROM PUSH_VAPID_PRIVATE_KEY NOTICE_POSTMARK_TOKEN NOTICE_EMAIL_FROM APP_ORIGIN)
 
 usage() {
   echo 'usage: tools/ops/deploy-identity.sh [--project <id>] [--environment staging|production] [--repo <owner/name>] [--remove-default-editor] [--apply]   (a dry run without --apply)'

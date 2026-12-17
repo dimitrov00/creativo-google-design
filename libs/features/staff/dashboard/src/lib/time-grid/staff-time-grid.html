@@ -232,6 +232,7 @@
             : null
         "
         [attr.data-event-id]="event.id"
+        [attr.data-spotlit]="uiSpotlit()?.includes(event.id) ? '' : null"
         [attr.data-drag-owner]="event.id === editableId() ? '' : null"
         [attr.data-moving]="
           moving() && event.id === editableId() ? '' : null

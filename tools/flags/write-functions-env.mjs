@@ -191,6 +191,12 @@ export const EMULATOR_SECRETS = Object.freeze({
   // read under the emulator (the console sender answers there).
   OTP_POSTMARK_TOKEN: 'emulator-otp-postmark-token-never-sent',
   OTP_EMAIL_FROM: 'codes@auth.example.invalid',
+  // The notices' sender settings: bound to deliverNotice, never read under
+  // the emulator (the console senders answer there).
+  PUSH_VAPID_PRIVATE_KEY: 'off',
+  NOTICE_POSTMARK_TOKEN: 'off',
+  NOTICE_EMAIL_FROM: 'visits@notices.example.invalid',
+  APP_ORIGIN: 'http://localhost:4200',
 });
 
 export function isDemoProject(projectId) {

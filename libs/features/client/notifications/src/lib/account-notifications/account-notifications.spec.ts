@@ -10,14 +10,20 @@ import {
 } from '@jsverse/transloco';
 import { BehaviorSubject, Observable, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import { CLOCK_PORTS, INBOX_PORTS } from '@creativo/infrastructure/port-tokens';
+import {
+  CLOCK_PORTS,
+  INBOX_PORTS,
+  PUSH_BROWSER_PORTS,
+  PUSH_DEVICE_PORTS,
+} from '@creativo/infrastructure/port-tokens';
 import { AccountStateService } from '@creativo/features/client/account-state';
 import {
   NotificationPayload,
   type Principal,
+  PushSupport,
   RewardRefFields,
 } from '@core/components';
-import type { InboxNotification } from '@core/entities';
+import type { InboxNotification, PushDevice } from '@core/entities';
 import type { MarkNotificationsRead } from '@core/ports';
 import {
   AppointmentId,
@@ -28,12 +34,16 @@ import {
   type UtcEpochMs,
   WaitlistRequestId,
 } from '@core/primitives';
-import { RepositoryError } from '@core/errors';
+import { NoticeError, RepositoryError } from '@core/errors';
 import {
+  type ScriptedPushBrowser,
   localDate,
   memoryClockPorts,
+  memoryPushDeviceWritePorts,
   minute,
   principalFixture,
+  pushChannelInputFixture,
+  scriptedPushBrowserPorts,
   utcMs,
 } from '@core/testing';
 import { AccountNotifications } from './account-notifications';
@@ -41,7 +51,8 @@ import { AccountNotifications } from './account-notifications';
 /*
  * `/account/notifications` (OR-19): the inbox's rows, worded and linked;
  * the entry's ONE receipt for what was unread, whose dots stay for the
- * visit; no receipt when nothing is unread; the empty and failed states.
+ * visit; no receipt when nothing is unread; the empty and failed states;
+ * and this device's push switch above the list, in each of its states.
  */
 
 const ANA = UserId.of('u-ana');
@@ -124,7 +135,16 @@ async function render(options: {
   /** The live inbox — the spec `next`s it. */
   readonly inbox$: BehaviorSubject<InboxAnswer | null>;
   readonly principal?: Principal;
+  /** This browser's push; by default one that cannot show notices. */
+  readonly push?: Partial<ScriptedPushBrowser>;
 }) {
+  const browser: ScriptedPushBrowser = {
+    support: PushSupport.Unsupported,
+    channel: null,
+    subscribeAnswer: Result.ok(pushChannelInputFixture()),
+    ...options.push,
+  };
+  const devices = new Map<UserId, PushDevice[]>();
   const receipts = vi.fn<MarkNotificationsRead>(async () =>
     Result.ok(undefined),
   );
@@ -156,6 +176,14 @@ async function render(options: {
       },
       { provide: CLOCK_PORTS, useValue: memoryClockPorts(NOW) },
       {
+        provide: PUSH_BROWSER_PORTS,
+        useValue: scriptedPushBrowserPorts(browser),
+      },
+      {
+        provide: PUSH_DEVICE_PORTS,
+        useValue: memoryPushDeviceWritePorts(devices),
+      },
+      {
         provide: AccountStateService,
         useValue: {
           principal: signal(options.principal ?? principalFixture.client(ANA)),
@@ -177,7 +205,7 @@ async function render(options: {
     Array.from(
       host.querySelectorAll<HTMLElement>('[data-testid="notifications-row"]'),
     );
-  return { fixture, host, rows, receipts, settle };
+  return { fixture, host, rows, receipts, settle, browser, devices };
 }
 
 describe('AccountNotifications — the inbox page', () => {
@@ -207,7 +235,7 @@ describe('AccountNotifications — the inbox page', () => {
     );
   });
 
-  it('deep-links a waitlist match to /book on its day, a visit to the account’s visits, a reward to the account', async () => {
+  it('deep-links a waitlist match to /book on its day, a visit to its own sheet, a reward to the account', async () => {
     const inbox$ = new BehaviorSubject<InboxAnswer | null>(
       Result.ok([MATCH, REMINDER, REWARD, NEWS]),
     );
@@ -217,7 +245,9 @@ describe('AccountNotifications — the inbox page', () => {
     expect(match?.getAttribute('href')).toBe(
       '/book?waitlist=wl-1&day=2026-10-02',
     );
-    expect(reminder?.getAttribute('href')).toBe('/account/appointments');
+    expect(reminder?.getAttribute('href')).toBe(
+      '/account/appointments?visit=appt-1',
+    );
     expect(reward?.getAttribute('href')).toBe('/account');
     // An announcement only says something: a static row, named by its sentence.
     expect(news?.tagName.toLowerCase()).toBe('ui-list-row');
@@ -441,5 +471,116 @@ describe('AccountNotifications — the inbox page', () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+});
+
+describe('AccountNotifications — this device', () => {
+  const device = (host: HTMLElement) =>
+    host.querySelector<HTMLElement>('[data-testid="notifications-device"]');
+  const switchOf = (host: HTMLElement) =>
+    host.querySelector<HTMLButtonElement>(
+      '[data-testid="notifications-device-switch"]',
+    );
+  const footerOf = (host: HTMLElement) =>
+    host
+      .querySelector('[data-testid="notifications-device-footer"]')
+      ?.textContent?.trim();
+  const empty = () => new BehaviorSubject<InboxAnswer | null>(Result.ok([]));
+
+  it('is not drawn where the browser cannot show notices', async () => {
+    const { host } = await render({ inbox$: empty() });
+    expect(device(host)).toBeNull();
+  });
+
+  it('offers the switch, off, and says what it does', async () => {
+    const { host } = await render({
+      inbox$: empty(),
+      push: { support: PushSupport.Available },
+    });
+    expect(device(host)?.querySelector('h2')?.textContent).toContain(
+      'Това устройство',
+    );
+    const toggle = switchOf(host);
+    expect(toggle?.getAttribute('aria-checked')).toBe('false');
+    expect(toggle?.getAttribute('aria-label')).toBe('Известия');
+    expect(toggle?.disabled).toBe(false);
+    expect(footerOf(host)).toBe(
+      'Нови часове, промени и напомняния — дори когато приложението е затворено.',
+    );
+  });
+
+  it('turns the device on — the browser subscribed, its record stored under the account', async () => {
+    const { host, settle, devices, browser } = await render({
+      inbox$: empty(),
+      push: { support: PushSupport.Available },
+    });
+    switchOf(host)?.click();
+    await settle();
+    expect(switchOf(host)?.getAttribute('aria-checked')).toBe('true');
+    expect(browser.channel).not.toBeNull();
+    expect(devices.get(ANA)).toHaveLength(1);
+    switchOf(host)?.click();
+    await settle();
+    expect(switchOf(host)?.getAttribute('aria-checked')).toBe('false');
+    expect(devices.get(ANA)).toEqual([]);
+    expect(browser.channel).toBeNull();
+  });
+
+  it('shows a subscribed device on, and stores its record afresh on entry', async () => {
+    const { host, devices } = await render({
+      inbox$: empty(),
+      push: {
+        support: PushSupport.Available,
+        channel: pushChannelInputFixture(),
+      },
+    });
+    expect(switchOf(host)?.getAttribute('aria-checked')).toBe('true');
+    expect(devices.get(ANA)).toHaveLength(1);
+  });
+
+  it('says where to allow notifications once the person said no', async () => {
+    const { host, settle } = await render({
+      inbox$: empty(),
+      push: {
+        support: PushSupport.Available,
+        subscribeAnswer: Result.err(NoticeError.pushBlocked()),
+      },
+    });
+    switchOf(host)?.click();
+    await settle();
+    expect(switchOf(host)?.getAttribute('aria-checked')).toBe('false');
+    expect(switchOf(host)?.disabled).toBe(true);
+    expect(footerOf(host)).toBe(
+      'Известията са спрени в настройките на браузъра. Разреши ги за този сайт, за да ги включиш.',
+    );
+  });
+
+  it('says why turning it on failed, once, to a screen reader', async () => {
+    const { host, settle } = await render({
+      inbox$: empty(),
+      push: {
+        support: PushSupport.Available,
+        subscribeAnswer: Result.err(NoticeError.pushFailed()),
+      },
+    });
+    switchOf(host)?.click();
+    await settle();
+    expect(switchOf(host)?.getAttribute('aria-checked')).toBe('false');
+    const footer = host.querySelector(
+      '[data-testid="notifications-device-footer"]',
+    );
+    expect(footer?.getAttribute('role')).toBe('alert');
+    expect(footer?.textContent?.trim()).toBe(
+      'Не успяхме да включим известията. Опитай отново.',
+    );
+  });
+
+  it('asks an iPhone in Safari to add the app to the Home Screen first', async () => {
+    const { host } = await render({
+      inbox$: empty(),
+      push: { support: PushSupport.NeedsInstall },
+    });
+    expect(switchOf(host)?.disabled).toBe(true);
+    expect(footerOf(host)).toContain('Добави към началния екран');
   });
 });

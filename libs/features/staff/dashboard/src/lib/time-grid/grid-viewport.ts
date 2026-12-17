@@ -20,6 +20,8 @@ export interface GridViewportDeps {
   readonly nowMinute: Signal<MinuteOfDay | null>;
   readonly editableEventKey: Signal<string | null>;
   readonly revealCounter: Signal<number>;
+  /** The spotlight's block ids — `null` when none stands (`uiSpotlit`). */
+  readonly spotlit: Signal<readonly string[] | null>;
   readonly extent: Signal<GridExtent>;
   readonly revealMinute: Signal<number>;
   readonly gesture: Signal<DragGesture | null>;
@@ -36,6 +38,7 @@ export interface GridViewportController {
   readonly recenter: (behavior?: ScrollBehavior) => void;
   readonly watchFrameWidth: () => void;
   readonly revealWorkingDay: () => void;
+  readonly revealSpotlit: (ids: readonly string[] | null) => void;
   readonly centreOnEditable: () => void;
   readonly syncZoom: (zoom: number) => void;
 }
@@ -61,6 +64,9 @@ export function createGridViewport(
   /** The edited block this frame has already centred on. Latched by id. */
   let centred: string | null = null;
   let centring = false;
+  /** The spotlit blocks this frame has landed on, latched by their ids. */
+  let lit: string | null = null;
+  let lighting = false;
 
   const stillMotion = (): boolean =>
     deps.host.nativeElement.ownerDocument?.defaultView?.matchMedia?.(
@@ -186,6 +192,62 @@ export function createGridViewport(
     view.requestAnimationFrame(tick);
   };
 
+  /**
+   * Scroll the frame so the spotlit block's top sits a THIRD down the box
+   * and — where chairs page sideways — its column is in view past the
+   * pinned rail; then hand it focus. `false` asks for another frame.
+   */
+  const landOnBlock = (ids: readonly string[]): boolean => {
+    const frame = deps.frame();
+    if (!frame || frame.clientHeight === 0 || deps.gesture() !== null) {
+      return false;
+    }
+    let block: HTMLElement | null = null;
+    for (const id of ids) {
+      block ??= blockElement(deps.host.nativeElement, id);
+    }
+    if (!block) return false;
+    const box = frame.getBoundingClientRect();
+    const rect = block.getBoundingClientRect();
+    frame.scrollTop = clamp(
+      frame.scrollTop + rect.top - box.top - frame.clientHeight / 3,
+      0,
+      frame.scrollHeight - frame.clientHeight,
+    );
+    const rail = parseFloat(getComputedStyle(frame).scrollPaddingInlineStart);
+    const start = box.left + (Number.isFinite(rail) ? rail : 0);
+    if (rect.left < start || rect.right > box.right) {
+      frame.scrollLeft = clamp(
+        frame.scrollLeft + rect.left - start,
+        0,
+        frame.scrollWidth - frame.clientWidth,
+      );
+    }
+    block.focus({ preventScroll: true });
+    return true;
+  };
+
+  const scheduleLight = (ids: readonly string[], key: string): void => {
+    const view = deps.host.nativeElement.ownerDocument?.defaultView;
+    if (lighting || !view) return;
+    lighting = true;
+    let attempts = 0;
+    const tick = (): void => {
+      attempts += 1;
+      if (landOnBlock(ids)) {
+        lit = key;
+        // The working day's reveal is answered: the spotlight's landing
+        // stands for it, so ending the spotlight moves nothing.
+        revealed = untracked(deps.revealCounter);
+      } else if (attempts < 10) {
+        view.requestAnimationFrame(tick);
+        return;
+      }
+      lighting = false;
+    };
+    view.requestAnimationFrame(tick);
+  };
+
   return {
     offscreen: offscreen.asReadonly(),
     onFrameScroll: () => {
@@ -229,11 +291,21 @@ export function createGridViewport(
       );
     },
     revealWorkingDay: () => {
-      if (deps.framed()) return;
+      // A spotlight lands the frame on its own block (notifications §6).
+      if (deps.framed() || deps.spotlit() !== null) return;
       const key = deps.revealCounter();
       const { empty } = deps.extent();
       if (empty || key === revealed) return;
       if (landOn(deps.revealMinute())) revealed = key;
+    },
+    revealSpotlit: (ids) => {
+      if (ids === null) {
+        lit = null;
+        return;
+      }
+      const key = ids.join(' ');
+      if (ids.length === 0 || key === lit) return;
+      scheduleLight(ids, key);
     },
     centreOnEditable: () => {
       const id = deps.editableEventKey();

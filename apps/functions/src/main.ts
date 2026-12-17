@@ -5,6 +5,7 @@ import { createIdentityAndAuditEndpoints } from './endpoints/identity-and-audit.
 import { createBookingAndTeamEndpoints } from './endpoints/booking-and-team.endpoints';
 import { createProjectionsAndWaitlistEndpoints } from './endpoints/projections-and-waitlist.endpoints';
 import { createOperationsAndPrivacyEndpoints } from './endpoints/operations-and-privacy.endpoints';
+import { createNoticeEndpoints } from './endpoints/notices.endpoints';
 
 /**
  * THE COMPOSITION ROOT (blueprint §4.3, D1(a)) — constructs global Firebase
@@ -111,6 +112,14 @@ export const {
   continueAnalyticsRecomputeOnJobWrite,
   sweepAnalyticsDaysDaily,
 } = createProjectionsAndWaitlistEndpoints();
+
+// ── Notices: appointment news, reminders, delivery ───────────────────────
+
+export const {
+  noticeAppointmentWrite,
+  sweepRemindersEvery15Min,
+  deliverNotice,
+} = createNoticeEndpoints();
 
 // ── Operations, loyalty, governance, privacy, and telemetry sink ─────────
 

@@ -38,8 +38,10 @@ import {
   ImpersonationSessionId,
   InvitationId,
   JournalEntryId,
+  Locale,
   NotificationId,
   OtpId,
+  PushDeviceId,
   SeatId,
   UserId,
   UtcEpochMs,
@@ -59,6 +61,7 @@ import type {
   Invitation,
   JournalEntry,
   LoyaltyAccount,
+  PushDevice,
   SeasonProgress,
   WaitlistRequest,
 } from '@core/entities';
@@ -104,6 +107,8 @@ export const PRIVACY_SENTINELS = {
   shotUrl: 'https://example.invalid/sentinel-shot-token',
   libraryUrl: 'https://example.invalid/sentinel-library-token',
   sessionReason: 'sentinel session reason',
+  pushEndpoint: 'https://push.example.invalid/sentinel-device',
+  pushAuth: 'PSentinelPushAuth00000',
 } as const;
 
 /** Q's personal values — none may reach P's bundle. */
@@ -118,6 +123,8 @@ export const OTHER_SENTINELS = {
   voucherCode: 'QSENTINELCODE',
   url: 'https://example.invalid/other-photo-token',
   sessionReason: 'other session reason',
+  pushEndpoint: 'https://push.example.invalid/other-device',
+  pushAuth: 'QSentinelPushAuth00000',
 } as const;
 
 /** W's values (a walk-in) and a THIRD person's contact on W's own visit. */
@@ -276,6 +283,25 @@ function notification(
       FIXTURE_NOW.localDate,
       seatFixture().startMinutes,
     ),
+  };
+}
+
+/** A device's P-256 public key — 65 bytes of unpadded base64url, no person's value. */
+const FIXTURE_P256DH = `B${'A'.repeat(86)}`;
+
+/** One device an account receives push notices on, subscribed a month ago. */
+function pushDevice(
+  id: string,
+  pushEndpoint: string,
+  pushAuth: string,
+): PushDevice {
+  return {
+    id: PushDeviceId.of(id),
+    subscribedAtUtcMs: daysAgo(30),
+    pushEndpoint,
+    pushP256dh: FIXTURE_P256DH,
+    pushAuth,
+    pushLocale: Locale.Bg,
   };
 }
 
@@ -615,6 +641,28 @@ export function privacyWorld(): PrivacyWorld {
     [pUser, [notification('note-p-1', solo.id)]],
     [qUser, [notification('note-q-1', party.id)]],
   ]);
+  const pushDevices = new Map<UserId, readonly PushDevice[]>([
+    [
+      pUser,
+      [
+        pushDevice(
+          'device-p-1',
+          PRIVACY_SENTINELS.pushEndpoint,
+          PRIVACY_SENTINELS.pushAuth,
+        ),
+      ],
+    ],
+    [
+      qUser,
+      [
+        pushDevice(
+          'device-q-1',
+          OTHER_SENTINELS.pushEndpoint,
+          OTHER_SENTINELS.pushAuth,
+        ),
+      ],
+    ],
+  ]);
 
   const pResource = AuditResourceId.forCustomer(p);
   const auditRows: readonly AuditEntry[] = [
@@ -667,6 +715,7 @@ export function privacyWorld(): PrivacyWorld {
     ],
     journal: [...pLoyalty.journal, ...qLoyalty.journal],
     notifications,
+    pushDevices,
     waitlist: [pWaitlist, waitlistRequest('wl-q', qUser)],
     invitations: [
       pInvitation,
@@ -725,6 +774,7 @@ export function privacyWorld(): PrivacyWorld {
     clientMoney: moneyOf(p),
     journal: pLoyalty.journal,
     notifications: notifications.get(pUser) ?? [],
+    pushDevices: pushDevices.get(pUser) ?? [],
     waitlistRequests: [pWaitlist],
     invitations: [pInvitation],
     auditRows: auditRows.filter((row) => PERSON_ROW_IDS.includes(row.id)),

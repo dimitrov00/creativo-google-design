@@ -62,6 +62,8 @@ interface DocRef {
   set(data: Data): Promise<void>;
   /** Refuses with ALREADY_EXISTS when the document is already there. */
   create(data: Data): Promise<void>;
+  /** Removes the document; an absent one is already gone. */
+  delete(): Promise<void>;
 }
 
 interface Ordering {
@@ -334,6 +336,9 @@ export function createProjectionFirestore(seed: Record<string, Data> = {}) {
       create: async (data) => {
         if (docs.has(path)) throw alreadyExists(path);
         write(path, data);
+      },
+      delete: async () => {
+        docs.delete(path);
       },
     };
   }

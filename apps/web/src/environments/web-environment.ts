@@ -26,6 +26,12 @@ export type WebEnvironment = {
   readonly emulators: FirebaseEmulatorConfig | null;
   /** App Check's reCAPTCHA Enterprise site key (public); `''` = not configured, nothing loads. */
   readonly appCheck: { readonly siteKey: string };
+  /**
+   * Web Push: the server's VAPID public key (public — the browser hands it
+   * to the push service), the pair of the `PUSH_VAPID_PRIVATE_KEY` secret;
+   * `''` = push not configured, the device switch is not offered.
+   */
+  readonly push: { readonly vapidPublicKey: string };
   /** The flag environment's raw map, parsed and validated by `provideFlags` at boot. */
   readonly featureFlags: Readonly<Record<string, unknown>>;
 };

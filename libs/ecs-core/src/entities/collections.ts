@@ -4,6 +4,7 @@ import {
   BookingPolicySettingsId,
   ClientMoneyStatsId,
   PolicyRecomputeJobId,
+  ReminderSweepId,
   StaffPermissionsSettingsId,
 } from '@core/primitives';
 
@@ -126,6 +127,12 @@ export const Subcollections = {
   /** `users/{uid}/notifications` — owner-read, TTL-purged, never queried across users. */
   Notifications: 'notifications',
   /**
+   * `users/{uid}/pushDevices` — the devices an account receives push notices
+   * on (`PushDevice`): owner-written under field-checked rules, read by the
+   * delivery trigger, never queried across users.
+   */
+  PushDevices: 'pushDevices',
+  /**
    * `clientStats/{customerId}/restricted/{docId}` — staff-only (`money`);
    * `barbers/{barberId}/restricted/{docId}` — callable-only (`link`).
    */
@@ -152,9 +159,13 @@ export const CLIENT_MONEY_DOC = ClientMoneyStatsId.FIXED;
 /**
  * `barbers/{barberId}/restricted/link` — the account lock of a barber
  * record (`BarberLink`): which account is this barber. Never public
- * (`barbers/*` is), read and written only inside `setRoles`.
+ * (`barbers/*` is): written only inside `setRoles`, read there and by the
+ * appointment notices (which account hears about a chair).
  */
 export const BARBER_LINK_DOC = BarberLinkId.FIXED;
+
+/** `backfillJobs/appointmentReminders` — the reminder sweep's cursor (`ReminderSweep`). */
+export const REMINDER_SWEEP_DOC = ReminderSweepId.FIXED;
 
 /** `backfillJobs/clientStatsPolicy` — the policy-change recompute pass (`PolicyRecomputeJob`). */
 export const POLICY_RECOMPUTE_DOC = PolicyRecomputeJobId.FIXED;

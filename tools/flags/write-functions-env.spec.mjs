@@ -454,9 +454,13 @@ describe('writeFunctionsEnv', () => {
     expect(read('.secret.local')['WALKIN_ID_KEY']).toMatch(/\S/);
     expect(read('.secret.local')['LOG_DIGEST_KEY']).toMatch(/\S/);
     expect(Object.keys(EMULATOR_SECRETS).sort()).toEqual([
+      'APP_ORIGIN',
       'LOG_DIGEST_KEY',
+      'NOTICE_EMAIL_FROM',
+      'NOTICE_POSTMARK_TOKEN',
       'OTP_EMAIL_FROM',
       'OTP_POSTMARK_TOKEN',
+      'PUSH_VAPID_PRIVATE_KEY',
       'WALKIN_ID_KEY',
     ]);
   });

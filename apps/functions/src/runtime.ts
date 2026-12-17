@@ -7,6 +7,7 @@ import {
   ANALYTICS_RECOMPUTE_DOC,
   Collections,
   POLICY_RECOMPUTE_DOC,
+  Subcollections,
 } from '@core/entities';
 import type {
   CallableName,
@@ -42,7 +43,10 @@ import {
   logDigestPorts,
   walkInKeyPorts,
 } from './adapters/crypto.adapter';
-import { firestoreAuditReadPorts } from './adapters/firestore-audit-read.adapter';
+import {
+  firestoreAuditOperationPorts,
+  firestoreAuditReadPorts,
+} from './adapters/firestore-audit-read.adapter';
 import { firestorePorts } from './adapters/firestore-ports';
 import { firestoreProgramBodiesPorts } from './adapters/firestore-program-bodies.adapter';
 import { firestorePrivacyPorts } from './adapters/firestore-privacy.adapter';
@@ -51,6 +55,10 @@ import {
   fixedCodeOtpCryptoPorts,
   nodeOtpCryptoPorts,
 } from './adapters/otp-crypto.adapter';
+import {
+  consoleNoticeEmail,
+  postmarkNoticeSender,
+} from './adapters/postmark-notice-sender.adapter';
 import { postmarkOtpSender } from './adapters/postmark-otp-sender.adapter';
 import {
   storageObjectPorts,
@@ -58,6 +66,10 @@ import {
   storedObjectListPorts,
 } from './adapters/storage-objects.adapter';
 import { singleTenantPorts } from './adapters/tenant.adapter';
+import {
+  consolePushSender,
+  webPushSender,
+} from './adapters/web-push-sender.adapter';
 import {
   type CallableEdgePorts,
   callableEdge,
@@ -146,6 +158,29 @@ const OTP_EMAIL_FROM = defineSecret('OTP_EMAIL_FROM');
 export const OTP_REQUEST_OPTIONS = {
   secrets: [OTP_POSTMARK_TOKEN, OTP_EMAIL_FROM, LOG_DIGEST_KEY],
   maxInstances: 2,
+};
+
+/**
+ * The notices' sender settings (`docs/designs/notifications.md` §7):
+ * the server's VAPID private key (its public half is derived, and is the
+ * web's `vapidPublicKey`), the appointment-notice Postmark server's token
+ * and from-address — never the sign-in code's (owner rule) — and the app's
+ * origin, which every e-mail links into and which push services see as
+ * the operator's contact. A value of `off` keeps its channel off.
+ */
+const PUSH_VAPID_PRIVATE_KEY = defineSecret('PUSH_VAPID_PRIVATE_KEY');
+const NOTICE_POSTMARK_TOKEN = defineSecret('NOTICE_POSTMARK_TOKEN');
+const NOTICE_EMAIL_FROM = defineSecret('NOTICE_EMAIL_FROM');
+const APP_ORIGIN = defineSecret('APP_ORIGIN');
+
+/** The delivery trigger's options: the four sender settings, and nothing else. */
+export const NOTICE_DELIVERY_SECRETS = {
+  secrets: [
+    PUSH_VAPID_PRIVATE_KEY,
+    NOTICE_POSTMARK_TOKEN,
+    NOTICE_EMAIL_FROM,
+    APP_ORIGIN,
+  ],
 };
 
 /** The code request's bucket — module state, one per instance (`OTP_REQUEST_RATE`). */
@@ -325,6 +360,42 @@ const analyticsPorts = once(() => ({
   ...paramFlagsPorts(),
 }));
 
+/**
+ * The notices' ports (`noticeAppointmentWrite`, `sweepReminders`): server
+ * ports and one operation's audit rows, which name who made a write.
+ */
+const noticePorts = once(() => ({
+  ...serverPorts(),
+  ...firestoreAuditOperationPorts(adminFirestore()),
+}));
+
+/**
+ * The delivery's ports (`deliverNotice`): server ports and the two
+ * senders — under the emulator both write to the log, as the sign-in
+ * code does; deployed, Web Push and Postmark from the notice identity.
+ */
+const deliveryPorts = once(() => ({
+  ...serverPorts(),
+  ...(onEmulator()
+    ? consolePushSender(telemetry.log)
+    : webPushSender({
+        vapidPrivateKey: () => PUSH_VAPID_PRIVATE_KEY.value(),
+        subject: () => APP_ORIGIN.value(),
+        nowSeconds: () => Math.floor(nowUtcMs() / 1000),
+        post: (url, init) => fetch(url, init),
+        log: telemetry.log,
+      })),
+  ...(onEmulator()
+    ? consoleNoticeEmail(telemetry.log)
+    : postmarkNoticeSender({
+        serverToken: () => NOTICE_POSTMARK_TOKEN.value(),
+        fromAddress: () => NOTICE_EMAIL_FROM.value(),
+        appOrigin: () => APP_ORIGIN.value(),
+        post: (url, init) => fetch(url, init),
+        log: telemetry.log,
+      })),
+}));
+
 /** The assembled lazy port bundles for every endpoint in `main.ts`. */
 export const root = {
   telemetry,
@@ -339,6 +410,8 @@ export const root = {
   erasure: erasurePorts,
   roles: rolesPorts,
   analytics: analyticsPorts,
+  notices: noticePorts,
+  delivery: deliveryPorts,
   photo: photoPorts,
   programImages: programImagePorts,
   programImageSweep: programImageSweepPorts,
@@ -413,6 +486,8 @@ export const COURSE_BODY_DOC = `${Collections.CourseBodies}/{docId}` as const;
 export const EVENT_BODY_DOC = `${Collections.EventBodies}/{docId}` as const;
 export const POLICY_RECOMPUTE_JOB_DOC =
   `${Collections.BackfillJobs}/${POLICY_RECOMPUTE_DOC}` as const;
+export const NOTIFICATION_DOC =
+  `${Collections.Users}/{userId}/${Subcollections.Notifications}/{notificationId}` as const;
 export const ANALYTICS_RECOMPUTE_JOB_DOC =
   `${Collections.BackfillJobs}/${ANALYTICS_RECOMPUTE_DOC}` as const;
 

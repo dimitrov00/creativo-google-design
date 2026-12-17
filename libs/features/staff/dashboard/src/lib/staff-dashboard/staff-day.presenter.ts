@@ -191,7 +191,10 @@ export interface DayRowContext {
  * is opaque — nothing parses it back apart, because everything that needs the
  * appointment reads `DayRowVm.appointmentId` instead.
  */
-function rowKey(appointmentId: AppointmentId, barberId: BarberId): string {
+export function rowKey(
+  appointmentId: AppointmentId,
+  barberId: BarberId,
+): string {
   return `${appointmentId}#${barberId}`;
 }
 

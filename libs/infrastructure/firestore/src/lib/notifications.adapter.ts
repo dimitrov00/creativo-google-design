@@ -1,19 +1,22 @@
 import {
   type Firestore,
   collection,
+  deleteDoc,
   doc,
   limit,
   orderBy,
   query,
+  setDoc,
   writeBatch,
 } from 'firebase/firestore';
-import { Result, type UserId } from '@core/primitives';
+import { PushDeviceId, Result, type UserId } from '@core/primitives';
 import {
   Collections,
   type InboxNotification,
+  type PushDevice,
   Subcollections,
 } from '@core/entities';
-import type { InboxPorts } from '@core/ports';
+import type { InboxPorts, PushDeviceWritePorts } from '@core/ports';
 import { attemptWrite, observeQuery } from './observe';
 
 /** An inbox is a surface, not an archive: the newest this many. */
@@ -64,6 +67,56 @@ export const inboxPorts = (db: Firestore): InboxPorts => {
         }
         return batch.commit();
       });
+    },
+  };
+};
+
+/**
+ * A device's document id — the SHA-256 of its push endpoint, in hex: one
+ * device, one document, however often it subscribes, and no endpoint in a
+ * path.
+ */
+export async function pushDeviceIdOf(
+  pushEndpoint: string,
+): Promise<PushDeviceId> {
+  const digest = await globalThis.crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(pushEndpoint),
+  );
+  let hex = '';
+  for (const byte of new Uint8Array(digest)) {
+    hex += byte.toString(16).padStart(2, '0');
+  }
+  return PushDeviceId.of(hex);
+}
+
+/**
+ * THIS device's push record — `users/{uid}/pushDevices/{sha256(endpoint)}`
+ * (`docs/designs/notifications.md` §5). The owner writes the whole body,
+ * the five keys the rules name and check; turning the switch off or signing
+ * out deletes it. The server reads the list and forgets a device its push
+ * service forgot.
+ */
+export const pushDevicePorts = (db: Firestore): PushDeviceWritePorts => {
+  const deviceRef = (userId: UserId, id: PushDeviceId) =>
+    doc(db, Collections.Users, userId, Subcollections.PushDevices, id);
+
+  return {
+    savePushDevice: async (userId, channel, subscribedAtUtcMs) => {
+      const device: PushDevice = {
+        id: await pushDeviceIdOf(channel.pushEndpoint),
+        ...channel,
+        subscribedAtUtcMs,
+      };
+      // The document is the device minus its id.
+      const { id, ...body } = device;
+      const ref = deviceRef(userId, id);
+      return attemptWrite(ref.path, () => setDoc(ref, body));
+    },
+
+    forgetPushDevice: async (userId, pushEndpoint) => {
+      const ref = deviceRef(userId, await pushDeviceIdOf(pushEndpoint));
+      return attemptWrite(ref.path, () => deleteDoc(ref));
     },
   };
 };

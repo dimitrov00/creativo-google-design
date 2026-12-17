@@ -301,6 +301,35 @@ service cloud.firestore {
           && request.resource.data.readAtUtcMs >= resource.data.sentAtUtcMs;
         allow create, delete: if false;
       }
+
+      match /pushDevices/{deviceId} {
+        // The devices this account receives push notices on (`PushDevice`,
+        // docs/designs/notifications.md §5): written by the account's own
+        // browser when the person turns notices on (`PUSH_DEVICE_PORTS`),
+        // deleted when they turn them off or sign out there; read by the
+        // delivery trigger (Admin SDK). The id is the endpoint's digest, so
+        // one browser holds one document. A subscription is a capability
+        // to message ONE browser and leaks nothing else, but the shape is
+        // still checked to the byte — the five keys of `PushDevice`, an
+        // https endpoint of at most 2048 characters, the P-256 key and the
+        // auth secret at their base64url lengths (87, 22), a language of
+        // the two, and a stamp the server's clock agrees with — so the
+        // delivery never reads a body it cannot send to.
+        allow read: if isOwner(uid);
+        allow create, update: if isOwner(uid) && notReadAs()
+          && request.resource.data.keys().hasOnly(['pushAuth', 'pushEndpoint', 'pushLocale', 'pushP256dh', 'subscribedAtUtcMs'])
+          && request.resource.data.keys().hasAll(['pushAuth', 'pushEndpoint', 'pushLocale', 'pushP256dh', 'subscribedAtUtcMs'])
+          && request.resource.data.pushEndpoint is string
+          && request.resource.data.pushEndpoint.size() <= 2048
+          && request.resource.data.pushEndpoint.matches('https://[^/]+/.*')
+          && request.resource.data.pushP256dh is string
+          && request.resource.data.pushP256dh.matches('[A-Za-z0-9_-]{87}')
+          && request.resource.data.pushAuth is string
+          && request.resource.data.pushAuth.matches('[A-Za-z0-9_-]{22}')
+          && request.resource.data.pushLocale in ['bg', 'en']
+          && stampInWindow(request.resource.data.subscribedAtUtcMs);
+        allow delete: if isOwner(uid) && notReadAs();
+      }
     }
 
     // TOP-LEVEL `couponGrants/{grantId}` (`CouponGrant`): the client record

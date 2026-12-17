@@ -1,11 +1,13 @@
 import type {
   AppointmentId,
+  BarberId,
   WaitlistRequestId,
   LocalDate,
   MinuteOfDay,
 } from '@core/primitives';
 import type { RewardRefFields } from './reward-ref-fields.data';
 import type { LocalizedText } from './localized-text.data';
+import type { Placement } from './placement-kind.data';
 
 /**
  * What a notification is ABOUT — the discriminator `notificationTopic` —
@@ -16,8 +18,26 @@ import type { LocalizedText } from './localized-text.data';
  * legacy shims mapped.)
  */
 export const NotificationTopic = {
+  /** The day-before reminder of a client's visit (`ReminderSystem`). */
   AppointmentReminder: 'APPOINTMENT_REMINDER',
+  /** The shop booked a visit for the client (a call, the desk) — the client did not. */
+  AppointmentBooked: 'APPOINTMENT_BOOKED',
+  /** The shop moved the client's visit, or gave it to another barber. */
   AppointmentChanged: 'APPOINTMENT_CHANGED',
+  /** The shop cancelled the client's visit. */
+  AppointmentCancelled: 'APPOINTMENT_CANCELLED',
+  /**
+   * Somebody else put a visit on the barber's chair — a client online, the
+   * desk, another barber (`AppointmentNoticeSystem`, never the barber's own
+   * booking).
+   */
+  ChairBooked: 'CHAIR_BOOKED',
+  /** Somebody else moved a visit on the barber's chair to another day or start. */
+  ChairMoved: 'CHAIR_MOVED',
+  /** Somebody else cancelled a visit on the barber's chair — the time is free again. */
+  ChairCancelled: 'CHAIR_CANCELLED',
+  /** Somebody else gave a visit on the barber's chair to another barber. */
+  ChairReleased: 'CHAIR_RELEASED',
   /**
    * A standing waitlist request found something. The one time-critical
    * topic: the slot it names is NOT held, so the notification invites a
@@ -38,14 +58,24 @@ export type NotificationTopic =
  * wall clock — `localDate` + `startMinutes` — with no zone: the zone is the
  * location's (Law 7.2).
  *
- * Only `WAITLIST_MATCH` has a production writer today (`match-waitlist.ts`);
- * the other four topics carry the facts their copy needs — the visit, the
- * reward — and an announcement its authored bilingual text (content, like a
- * catalogue name, not i18n copy).
+ * Writers: the waitlist matcher (`WAITLIST_MATCH`), the reminder sweep
+ * (`APPOINTMENT_REMINDER`) and the appointment-write notices (the other
+ * `APPOINTMENT_*` and every `CHAIR_*` topic, `docs/designs/notifications.md`).
+ * A notice carries FACTS ONLY — never a person's name: its words reach a
+ * phone's lock screen and a counter tablet's shade (§4 of the design), and a
+ * client's erasure must leave nothing of them in a barber's inbox. A
+ * `CHAIR_*` notice names the chair it is about (`barberId`), so its link
+ * opens that chair's day.
  */
 export type NotificationPayload =
   | NotificationPayload.AppointmentReminder
+  | NotificationPayload.AppointmentBooked
   | NotificationPayload.AppointmentChanged
+  | NotificationPayload.AppointmentCancelled
+  | NotificationPayload.ChairBooked
+  | NotificationPayload.ChairMoved
+  | NotificationPayload.ChairCancelled
+  | NotificationPayload.ChairReleased
   | NotificationPayload.WaitlistMatch
   | NotificationPayload.RewardGranted
   | NotificationPayload.Announcement;
@@ -64,6 +94,20 @@ export const NotificationPayload = {
     };
   },
 
+  appointmentBooked(
+    appointmentId: AppointmentId,
+    localDate: LocalDate,
+    startMinutes: MinuteOfDay,
+  ): NotificationPayload.AppointmentBooked {
+    return {
+      notificationTopic: NotificationTopic.AppointmentBooked,
+      appointmentId,
+      localDate,
+      startMinutes,
+    };
+  },
+
+  /** Where the visit stands NOW — its new day and start after the move. */
   appointmentChanged(
     appointmentId: AppointmentId,
     localDate: LocalDate,
@@ -72,6 +116,94 @@ export const NotificationPayload = {
     return {
       notificationTopic: NotificationTopic.AppointmentChanged,
       appointmentId,
+      localDate,
+      startMinutes,
+    };
+  },
+
+  /** Where the cancelled visit stood. */
+  appointmentCancelled(
+    appointmentId: AppointmentId,
+    localDate: LocalDate,
+    startMinutes: MinuteOfDay,
+  ): NotificationPayload.AppointmentCancelled {
+    return {
+      notificationTopic: NotificationTopic.AppointmentCancelled,
+      appointmentId,
+      localDate,
+      startMinutes,
+    };
+  },
+
+  /**
+   * A visit on `barberId`'s chair, and how it was placed — `SELF` (the
+   * client, online) or `STAFF` (the desk); `null` on a row older than the
+   * stamp.
+   */
+  chairBooked(
+    appointmentId: AppointmentId,
+    barberId: BarberId,
+    localDate: LocalDate,
+    startMinutes: MinuteOfDay,
+    placement: Placement | null,
+  ): NotificationPayload.ChairBooked {
+    return {
+      notificationTopic: NotificationTopic.ChairBooked,
+      appointmentId,
+      barberId,
+      localDate,
+      startMinutes,
+      placement,
+    };
+  },
+
+  /** Where the visit stands now, and where it stood (`movedFrom*`). */
+  chairMoved(
+    appointmentId: AppointmentId,
+    barberId: BarberId,
+    localDate: LocalDate,
+    startMinutes: MinuteOfDay,
+    movedFromLocalDate: LocalDate,
+    movedFromStartMinutes: MinuteOfDay,
+  ): NotificationPayload.ChairMoved {
+    return {
+      notificationTopic: NotificationTopic.ChairMoved,
+      appointmentId,
+      barberId,
+      localDate,
+      startMinutes,
+      movedFromLocalDate,
+      movedFromStartMinutes,
+    };
+  },
+
+  /** Where the cancelled visit stood on `barberId`'s chair. */
+  chairCancelled(
+    appointmentId: AppointmentId,
+    barberId: BarberId,
+    localDate: LocalDate,
+    startMinutes: MinuteOfDay,
+  ): NotificationPayload.ChairCancelled {
+    return {
+      notificationTopic: NotificationTopic.ChairCancelled,
+      appointmentId,
+      barberId,
+      localDate,
+      startMinutes,
+    };
+  },
+
+  /** Where the visit stood on `barberId`'s chair before it went to another barber. */
+  chairReleased(
+    appointmentId: AppointmentId,
+    barberId: BarberId,
+    localDate: LocalDate,
+    startMinutes: MinuteOfDay,
+  ): NotificationPayload.ChairReleased {
+    return {
+      notificationTopic: NotificationTopic.ChairReleased,
+      appointmentId,
+      barberId,
       localDate,
       startMinutes,
     };
@@ -114,9 +246,52 @@ export namespace NotificationPayload {
     readonly localDate: LocalDate;
     readonly startMinutes: MinuteOfDay;
   };
+  export type AppointmentBooked = {
+    readonly notificationTopic: typeof NotificationTopic.AppointmentBooked;
+    readonly appointmentId: AppointmentId;
+    readonly localDate: LocalDate;
+    readonly startMinutes: MinuteOfDay;
+  };
   export type AppointmentChanged = {
     readonly notificationTopic: typeof NotificationTopic.AppointmentChanged;
     readonly appointmentId: AppointmentId;
+    readonly localDate: LocalDate;
+    readonly startMinutes: MinuteOfDay;
+  };
+  export type AppointmentCancelled = {
+    readonly notificationTopic: typeof NotificationTopic.AppointmentCancelled;
+    readonly appointmentId: AppointmentId;
+    readonly localDate: LocalDate;
+    readonly startMinutes: MinuteOfDay;
+  };
+  export type ChairBooked = {
+    readonly notificationTopic: typeof NotificationTopic.ChairBooked;
+    readonly appointmentId: AppointmentId;
+    readonly barberId: BarberId;
+    readonly localDate: LocalDate;
+    readonly startMinutes: MinuteOfDay;
+    readonly placement: Placement | null;
+  };
+  export type ChairMoved = {
+    readonly notificationTopic: typeof NotificationTopic.ChairMoved;
+    readonly appointmentId: AppointmentId;
+    readonly barberId: BarberId;
+    readonly localDate: LocalDate;
+    readonly startMinutes: MinuteOfDay;
+    readonly movedFromLocalDate: LocalDate;
+    readonly movedFromStartMinutes: MinuteOfDay;
+  };
+  export type ChairCancelled = {
+    readonly notificationTopic: typeof NotificationTopic.ChairCancelled;
+    readonly appointmentId: AppointmentId;
+    readonly barberId: BarberId;
+    readonly localDate: LocalDate;
+    readonly startMinutes: MinuteOfDay;
+  };
+  export type ChairReleased = {
+    readonly notificationTopic: typeof NotificationTopic.ChairReleased;
+    readonly appointmentId: AppointmentId;
+    readonly barberId: BarberId;
     readonly localDate: LocalDate;
     readonly startMinutes: MinuteOfDay;
   };

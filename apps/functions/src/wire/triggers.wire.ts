@@ -6,9 +6,11 @@ import {
   defect,
   LocalDate,
   LogEvent,
+  NotificationId,
   type PrimitiveError,
   Result,
   StoredFields,
+  Tag,
   TriggerEventId,
   UserId,
   UtcEpochMs,
@@ -18,12 +20,14 @@ import {
   BookingPolicy,
   CapacityTrigger,
   GovernedCollection,
+  NotificationTopic,
   PreciseInstant,
 } from '@core/components';
 import {
   ANALYTICS_RECOMPUTE_DOC,
   type AnalyticsRecomputeJob,
   BOOKING_POLICY_DOC,
+  type InboxNotification,
   POLICY_RECOMPUTE_DOC,
   type PolicyRecomputeJob,
 } from '@core/entities';
@@ -45,7 +49,9 @@ import {
   type AuditDocumentChangeAnswer,
   type ContinueAnalyticsRecomputeCommand,
   type ContinuePolicyRecomputeCommand,
+  type DeliverNoticeCommand,
   type MatchWaitlistCommand,
+  type NoticeAppointmentWriteCommand,
   type ProjectClientStatsCommand,
   type RebuildBusyAnswer,
   type RebuildBusyCommand,
@@ -329,6 +335,58 @@ export function decodeDispatchProjectionsEvent(
     appointmentSide(event.data?.after, id, onRefused),
   );
   return subjects.ok ? Result.ok({ customerIds: subjects.value }) : subjects;
+}
+
+/**
+ * An appointment write as the notices' command (`noticeAppointmentWrite`):
+ * both sides through the read-time guard — a refused side is reported once
+ * and reads as absent, so a malformed document is never news — and the
+ * event's id, which keys each notice's deterministic id (a redelivered
+ * event writes nothing twice).
+ */
+export function decodeNoticeAppointmentWriteEvent(
+  event: DocumentWriteEvent<{ readonly appointmentId: string }>,
+  onRefused: (error: RepositoryError) => void = IGNORE_REFUSAL,
+): NoticeAppointmentWriteCommand {
+  const id = event.params.appointmentId;
+  return {
+    eventId: event.id,
+    before: appointmentSide(event.data?.before, id, onRefused).appointment,
+    after: appointmentSide(event.data?.after, id, onRefused).appointment,
+  };
+}
+
+/** The slice of a Firestore create event a decoder reads (`onDocumentCreated`). */
+export type DocumentCreateEvent<P> = {
+  readonly id: string;
+  readonly time: string;
+  readonly params: P;
+  readonly data?: StoredSnapshot;
+};
+
+/**
+ * A created inbox notice as the delivery's command (`deliverNotice`) —
+ * `null` when there is nothing to deliver: the owner or the id is no id,
+ * the document is gone, or its topic is none this build words (a notice
+ * written by a newer build than the one delivering). The body is written
+ * only by the server's own commit plans (rules: no client create), so a
+ * known topic is the notice as stored (Law 5).
+ */
+export function decodeDeliverNoticeEvent(
+  event: DocumentCreateEvent<{
+    readonly userId: string;
+    readonly notificationId: string;
+  }>,
+): DeliverNoticeCommand | null {
+  const userId = UserId.parse(event.params.userId);
+  const notificationId = NotificationId.parse(event.params.notificationId);
+  const body = event.data?.exists === true ? event.data.data() : undefined;
+  if (!userId.ok || !notificationId.ok || body === undefined) return null;
+  if (!Tag.has(NotificationTopic, body['notificationTopic'])) return null;
+  return {
+    userId: userId.value,
+    notification: { id: notificationId.value, ...body } as InboxNotification,
+  };
 }
 
 /** A `settings/{docId}` write as the pass's start command (policies through the component's edge guard). */

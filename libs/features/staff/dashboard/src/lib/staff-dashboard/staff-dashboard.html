@@ -421,6 +421,7 @@
         [uiColumnKind]="store.view() === StaffView.Day ? 'chairs' : 'dates'"
         uiPlacement="proportional"
         [uiRevealKey]="store.revealKey()"
+        [uiSpotlit]="spotlight.rowKeys()"
         [uiRegionLabel]="regionLabel()"
         [rosterStartMinute]="rosterExtent().start"
         [nowMinute]="nowMinute()"
@@ -763,6 +764,9 @@
               uiInteractive
               tabindex="-1"
               [attr.data-row-id]="entry.id"
+              [attr.data-spotlit]="
+                spotlight.rowKeys()?.includes(entry.id) ? '' : null
+              "
               [attr.data-status]="statusWords[entry.bookingStatus]"
               [attr.data-terminal]="entry.terminal ? '' : null"
               [attr.data-past]="entry.past ? '' : null"

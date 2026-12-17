@@ -1,4 +1,9 @@
-import { LocalizedText, NotificationTopic } from '@core/components';
+import {
+  LocalizedText,
+  NoticeLink,
+  NotificationTopic,
+  Placement,
+} from '@core/components';
 import type { InboxNotification } from '@core/entities';
 import {
   type LocalDate,
@@ -25,20 +30,14 @@ import {
  * `NotificationSystem.unreadIds`' (snapshotted by the page on entry, handed
  * in as `unread`). It words each topic — an exhaustive switch over
  * `notificationTopic`, so a new topic breaks the build until it has words —
- * and builds each row's link from the payload's ids.
+ * and prints each row's link as `NoticeLink` builds it from the payload's
+ * ids: the one link a push and an e-mail of the same notice open too.
  *
  * A visit's time is the SHOP's wall clock, printed as stored
  * (`formatWallClock`, no zone: Law 7.2); the row's age is real elapsed time
  * since the message was sent (`relativeTime`, T2), against the `now` the
  * page read once.
  */
-
-/** Where an appointment topic leads: the account's visits. */
-const APPOINTMENTS_PATH = '/account/appointments';
-/** Where a reward leads: the account, whose wallet holds it. */
-const ACCOUNT_PATH = '/account';
-/** Where a waitlist match leads: the booking flow, on the freed day. */
-const BOOK_PATH = '/book';
 
 /** The day a visit falls on — «пт, 2 октомври» / «Fri 2 October». */
 const DAY_FORMAT: Intl.DateTimeFormatOptions = {
@@ -102,6 +101,7 @@ export function inboxRowOf(
     topic: notification.notificationTopic,
     glyph: notificationGlyphs[notification.notificationTopic],
     ...topicWordsOf(notification, input),
+    route: routeOf(notification),
     age,
     // The dot is a shape a screen reader never sees: its word, then the age.
     meta: unread ? `${input.translate('notifications.unread')}, ${age}` : age,
@@ -109,41 +109,45 @@ export function inboxRowOf(
   };
 }
 
-/** A row's words and link — what its topic says. */
+/** A row's words — what its topic says. */
 type TopicWords = {
   readonly title: string;
   readonly detail: string | null;
   readonly label: string;
-  readonly route: InboxRouteVm | null;
 };
 
 /**
- * The topic's words (`notifications.topic.<TOPIC>.*`, bg + en) and where it
- * leads. Exhaustive: every `NotificationTopic` member returns here.
+ * Where a row leads — `NoticeLink`'s path and query, as the template binds
+ * them; `null` for a notice that only says something.
+ */
+function routeOf(notification: InboxNotification): InboxRouteVm | null {
+  const link = NoticeLink.of(notification);
+  if (link === null) return null;
+  const pairs = NoticeLink.queryPairs(link);
+  return {
+    path: link.noticePath,
+    query: pairs.length === 0 ? null : Object.fromEntries(pairs),
+  };
+}
+
+/**
+ * The topic's words (`notifications.topic.<TOPIC>.*`, bg + en). Exhaustive:
+ * every `NotificationTopic` member returns here.
  */
 function topicWordsOf(
   notification: InboxNotification,
   input: InboxInput,
 ): TopicWords {
   const t = input.translate;
+  const key = `notifications.topic.${notification.notificationTopic}`;
   switch (notification.notificationTopic) {
     case NotificationTopic.AppointmentReminder:
-    case NotificationTopic.AppointmentChanged: {
-      const key = `notifications.topic.${notification.notificationTopic}`;
-      const when = whenOf(
-        notification.localDate,
-        notification.startMinutes,
-        input,
-      );
-      return {
-        title: t(`${key}.title`),
-        detail: t(`${key}.detail`, when),
-        label: t(`${key}.label`, when),
-        route: { path: APPOINTMENTS_PATH, query: null },
-      };
-    }
+    case NotificationTopic.AppointmentBooked:
+    case NotificationTopic.AppointmentChanged:
+    case NotificationTopic.AppointmentCancelled:
+    case NotificationTopic.ChairReleased:
+    case NotificationTopic.ChairCancelled:
     case NotificationTopic.WaitlistMatch: {
-      const key = `notifications.topic.${notification.notificationTopic}`;
       const when = whenOf(
         notification.localDate,
         notification.startMinutes,
@@ -153,30 +157,63 @@ function topicWordsOf(
         title: t(`${key}.title`),
         detail: t(`${key}.detail`, when),
         label: t(`${key}.label`, when),
-        // The match's deep link (`client-booking.ts`): the request, and the
-        // freed slot's day as the landing opens on.
-        route: {
-          path: BOOK_PATH,
-          query: {
-            waitlist: notification.waitlistRequestId,
-            day: notification.localDate,
-          },
-        },
       };
     }
-    case NotificationTopic.RewardGranted: {
-      const key = `notifications.topic.${notification.notificationTopic}`;
+    case NotificationTopic.ChairBooked: {
+      const when = whenOf(
+        notification.localDate,
+        notification.startMinutes,
+        input,
+      );
+      // How it came — online by the client, or put in by the team; an
+      // older notice that names neither says only when.
+      const detail =
+        notification.placement === null
+          ? 'detail'
+          : Placement.isSelf(notification.placement)
+            ? 'detailOnline'
+            : 'detailTeam';
+      return {
+        title: t(`${key}.title`),
+        detail: t(`${key}.${detail}`, when),
+        label: t(`${key}.label`, when),
+      };
+    }
+    case NotificationTopic.ChairMoved: {
+      const to = whenOf(
+        notification.localDate,
+        notification.startMinutes,
+        input,
+      );
+      const from = whenOf(
+        notification.movedFromLocalDate,
+        notification.movedFromStartMinutes,
+        input,
+      );
+      const words = {
+        day: to.day,
+        time: to.time,
+        fromDay: from.day,
+        fromTime: from.time,
+      };
+      // One day: only the times; across days: both whole.
+      const sameDay =
+        notification.movedFromLocalDate === notification.localDate;
+      return {
+        title: t(`${key}.title`),
+        detail: t(`${key}.${sameDay ? 'detailSameDay' : 'detail'}`, words),
+        label: t(`${key}.label`, words),
+      };
+    }
+    case NotificationTopic.RewardGranted:
       return {
         title: t(`${key}.title`),
         detail: t(`${key}.detail`),
         label: t(`${key}.label`),
-        route: { path: ACCOUNT_PATH, query: null },
       };
-    }
     case NotificationTopic.Announcement: {
       // Authored content in both shop languages (`LocalizedText`, like a
       // catalogue name) — the catalogue only frames it.
-      const key = `notifications.topic.${notification.notificationTopic}`;
       const locale = localeFor(input.lang);
       const title = LocalizedText.pick(notification.announcementTitle, locale);
       const body = notification.announcementBody;
@@ -187,7 +224,6 @@ function topicWordsOf(
             ? null
             : t(`${key}.detail`, { body: LocalizedText.pick(body, locale) }),
         label: t(`${key}.label`, { title }),
-        route: null,
       };
     }
   }

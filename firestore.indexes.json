@@ -265,6 +265,20 @@
       ]
     },
     {
+      "collectionGroup": "appointments",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "bookingStatus",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "utcEpochMs",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
       "collectionGroup": "clientJournal",
       "queryScope": "COLLECTION",
       "fields": [
@@ -1067,6 +1081,21 @@
       "collectionGroup": "notifications",
       "fieldPath": "purgeAt",
       "ttl": true,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "pushDevices",
+      "fieldPath": "pushEndpoint",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "pushDevices",
+      "fieldPath": "pushP256dh",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "pushDevices",
+      "fieldPath": "pushAuth",
       "indexes": []
     },
     {

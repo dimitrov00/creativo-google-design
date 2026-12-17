@@ -142,7 +142,7 @@ import { bodyOf } from '../adapters/store-answer';
  * SHOT photo and a SHOT photo naming nobody (objects uploaded), Q's party
  * with P on an account companion seat, Q's note and a LIBRARY photo naming
  * P (its object the shop's, its `clientLabel` metadata P's label), two
- * notifications, a waitlist request, an
+ * notifications, a push device, a waitlist request, an
  * invitation, an impersonation session targeting P, a sign-in challenge
  * for P's phone, the journal, loyalty, statistics and money, a grant, a
  * voucher, audit rows filed before; a walk-in record S keyed by P's phone
@@ -263,6 +263,8 @@ const P_VALUES: readonly string[] = [
   PRIVACY_SENTINELS.shotUrl,
   PRIVACY_SENTINELS.libraryUrl,
   PRIVACY_SENTINELS.sessionReason,
+  PRIVACY_SENTINELS.pushEndpoint,
+  PRIVACY_SENTINELS.pushAuth,
 ];
 
 /** The residue of a complete erasure: every PERSONAL census count 0. */
@@ -440,6 +442,10 @@ describe('eraseClient (emulator)', () => {
         const [first] = inbox;
         if (first !== undefined) put(path, { ...first, id: 'note-p-2' });
       }
+    }
+    for (const [userId, devices] of world.state.pushDevices) {
+      const path = `${Collections.Users}/${userId}/${Subcollections.PushDevices}`;
+      for (const device of devices) put(path, device);
     }
     for (const request of world.state.waitlist) {
       put(Collections.WaitlistRequests, request);
@@ -884,6 +890,7 @@ describe('eraseClient (emulator)', () => {
     const record = `${Collections.Customers}/${p()}`;
     const account = `${Collections.Users}/${u()}`;
     const inbox = `${Collections.Users}/${u()}/${Subcollections.Notifications}`;
+    const devices = `${Collections.Users}/${u()}/${Subcollections.PushDevices}`;
     const changed = new Set([
       record,
       account,
@@ -899,6 +906,7 @@ describe('eraseClient (emulator)', () => {
       `${Collections.AppointmentPhotos}/photo-p-nobody`,
       `${inbox}/note-p-1`,
       `${inbox}/note-p-2`,
+      `${devices}/device-p-1`,
       `${Collections.WaitlistRequests}/wl-p`,
       `${Collections.Otps}/otp-p-phone`,
     ]);
@@ -986,7 +994,7 @@ describe('eraseClient (emulator)', () => {
       erasureLabelCount: 0,
       erasureNoteCount: 2,
       erasurePhotoCount: 3,
-      erasureDocumentCount: 3,
+      erasureDocumentCount: 4,
       erasurePseudonymCount: 2,
       erasureVisitCount: 2,
       erasureContactKeptCount: 1,
@@ -1267,6 +1275,7 @@ describe('eraseClient (emulator)', () => {
       loadProfile: vi.fn(real.loadProfile),
       loadAuthRoles: vi.fn(real.loadAuthRoles),
       listAccountNotifications: vi.fn(real.listAccountNotifications),
+      listAccountPushDevices: vi.fn(real.listAccountPushDevices),
       listAccountWaitlist: vi.fn(real.listAccountWaitlist),
       listAccountInvitations: vi.fn(real.listAccountInvitations),
       listAccountSessions: vi.fn(real.listAccountSessions),

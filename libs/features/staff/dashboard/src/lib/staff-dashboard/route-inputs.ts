@@ -1,7 +1,7 @@
 import { type Signal, effect, untracked } from '@angular/core';
 import type { StaffDayStore } from '../staff-day.store';
 
-/** The schedule's route-bound inputs — `?day=`, `?view=`, `?barber=`, `?free=`, `?searchBarber=&searchFrom=`. */
+/** The schedule's route-bound inputs — `?day=`, `?view=`, `?barber=`, `?free=`, `?searchBarber=&searchFrom=`, `?visit=`. */
 export interface ScheduleRouteInputs {
   readonly day: Signal<string | null>;
   readonly view: Signal<string | null>;
@@ -9,6 +9,7 @@ export interface ScheduleRouteInputs {
   readonly free: Signal<string | null>;
   readonly searchBarber: Signal<string | null>;
   readonly searchFrom: Signal<string | null>;
+  readonly visit: Signal<string | null>;
 }
 
 /**
@@ -82,5 +83,13 @@ export function bindRouteInputs(
     if (barber !== null || from !== null) {
       untracked(() => store.applyRouteSearch(barber, from));
     }
+  });
+  // `?visit=` asks ONCE too (notifications §6, a notice's link): the
+  // schedule spotlights that visit, and the parameter leaves the URL by the
+  // same deferred write. Last, so the day and the chair it names are the
+  // ones the spotlight stands on.
+  effect(() => {
+    const visit = page.visit() ?? null;
+    if (visit !== null) untracked(() => store.applyRouteVisit(visit));
   });
 }

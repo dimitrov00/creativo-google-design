@@ -20,7 +20,13 @@ describe('NotificationPayload', () => {
   it('declares the topics SCREAMING (the discriminator `notificationTopic`)', () => {
     expect(Object.values(NotificationTopic)).toEqual([
       'APPOINTMENT_REMINDER',
+      'APPOINTMENT_BOOKED',
       'APPOINTMENT_CHANGED',
+      'APPOINTMENT_CANCELLED',
+      'CHAIR_BOOKED',
+      'CHAIR_MOVED',
+      'CHAIR_CANCELLED',
+      'CHAIR_RELEASED',
       'WAITLIST_MATCH',
       'REWARD_GRANTED',
       'ANNOUNCEMENT',

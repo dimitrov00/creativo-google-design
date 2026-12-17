@@ -43,6 +43,7 @@ export const environment: WebEnvironment = {
   // App Check (security hardening S-RU-18): the reCAPTCHA Enterprise SITE key — public client
   // config like `firebase` above; '' = not configured (no App Check loads).
   appCheck: { siteKey: '' },
+  push: { vapidPublicKey: '' },
   // Build-time flags (R41): the manifest's `development` map, parsed and
   // validated by `provideFlags` at bootstrap.
   featureFlags,

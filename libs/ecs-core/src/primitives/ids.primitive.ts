@@ -468,6 +468,14 @@ export const InvitationId = idCompanion('InvitationId');
 export type NotificationId = Brand<string, 'NotificationId'>;
 export const NotificationId = idCompanion('NotificationId');
 
+/**
+ * A device that receives an account's push notices
+ * (`users/{uid}/pushDevices/{id}`); the id is a digest of the device's
+ * push endpoint, so one device is one document however often it subscribes.
+ */
+export type PushDeviceId = Brand<string, 'PushDeviceId'>;
+export const PushDeviceId = idCompanion('PushDeviceId');
+
 /** A media reference (an avatar, a cover, a photo object). */
 export type MediaRefId = Brand<string, 'MediaRefId'>;
 export const MediaRefId = idCompanion('MediaRefId');
@@ -504,6 +512,14 @@ export const AnalyticsRecomputeJobId = {
   ...idCompanion('AnalyticsRecomputeJobId'),
   /** The one document id there is (`ANALYTICS_RECOMPUTE_DOC`) — a stable path key beside the policy job's. */
   FIXED: 'analyticsRecompute' as AnalyticsRecomputeJobId,
+} as const;
+
+/** The reminder sweep's cursor (`backfillJobs/appointmentReminders`, `docs/designs/notifications.md` §3). */
+export type ReminderSweepId = Brand<string, 'ReminderSweepId'>;
+export const ReminderSweepId = {
+  ...idCompanion('ReminderSweepId'),
+  /** The one document id there is (`REMINDER_SWEEP_DOC`). */
+  FIXED: 'appointmentReminders' as ReminderSweepId,
 } as const;
 
 /** The client-money record (`clientStats/{uid}/restricted/money`). */

@@ -2041,22 +2041,21 @@ describe('StaffDashboard', () => {
     // But it made the second tap on today inert, and the second tap is
     // exactly the one a barber makes because they have scrolled off and want
     // to come back. Tapping today has to mean "take me to now" every time.
+    // The claim lives in `agenda-anchor.ts`; `again()` releases it and
+    // parks after the next render.
     const component = fixture.componentInstance as unknown as {
       pickDay: (key: string) => void;
-      anchoredDay: { set: (v: string | null) => void; (): string | null };
+      nowAnchor: { again: () => void };
       store: { todayKey: () => string };
     };
-    const today = component.store.todayKey();
-
-    component.anchoredDay.set(today);
-    component.pickDay(today);
-    expect(component.anchoredDay()).toBeNull();
+    const again = vi.spyOn(component.nowAnchor, 'again');
+    component.pickDay(component.store.todayKey());
+    expect(again).toHaveBeenCalledTimes(1);
 
     // Any OTHER day keeps its claim — there is no "now" on screen to scroll
     // to, and re-anchoring would yank a barber off the row they went to read.
-    component.anchoredDay.set(today);
     component.pickDay('2099-01-01');
-    expect(component.anchoredDay()).toBe(today);
+    expect(again).toHaveBeenCalledTimes(1);
   });
 
   it('renders no foot row at all when there is nothing to put in it', () => {
@@ -8939,14 +8938,98 @@ describe('StaffDashboard', () => {
         scrolled.push(options.top ?? Number.NaN);
       }) as typeof window.scrollTo);
 
+      // «Към днес» on today: the anchor parks again after the next render
+      // (`agenda-anchor.ts`; the frames after it are stubbed away).
       (
         fixture.componentInstance as unknown as {
-          settleOnNow: (framesLeft: number) => void;
+          nowAnchor: { again: () => void };
         }
-      ).settleOnNow(1);
+      ).nowAnchor.again();
+      TestBed.tick();
 
       // 600 − (117 bar + 48 band + 12 air): the marker lands at 177.
       expect(scrolled).toEqual([600 - (117 + 48 + 12)]);
+    });
+  });
+
+  /*
+   * ── THE SPOTLIGHT A NOTICE OPENS (notifications design §6) ────────────
+   * A barber's notice links `/staff/schedule?day=&barber=&visit=`: the page
+   * lands on the visit, rings it, recedes the rest from its host, and lets
+   * go on the next tap anywhere or Escape — a tap it never swallows.
+   */
+  describe('the spotlight a notice opens', () => {
+    beforeEach(async () => {
+      TestBed.resetTestingModule();
+      await build();
+    });
+
+    const SPOTLIT = '[data-row-id="appointment-1#ivan"]';
+
+    async function lightUp(visit = 'appointment-1'): Promise<void> {
+      fixture.componentRef.setInput('barber', 'ivan');
+      fixture.componentRef.setInput('visit', visit);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      TestBed.tick();
+    }
+
+    it('rings the visit, recedes the rest from the page, and hands the card focus', async () => {
+      await lightUp();
+      expect(host().hasAttribute('data-spotlight')).toBe(true);
+      const card = host().querySelector(SPOTLIT);
+      expect(card?.hasAttribute('data-spotlit')).toBe(true);
+      expect(host().querySelectorAll('[data-spotlit]')).toHaveLength(1);
+      // Enter opens it and a screen reader reads it.
+      expect(document.activeElement).toBe(card);
+    });
+
+    it('lets go on the next tap anywhere', async () => {
+      await lightUp();
+      document.body.click();
+      fixture.detectChanges();
+      expect(host().hasAttribute('data-spotlight')).toBe(false);
+      expect(host().querySelector('[data-spotlit]')).toBeNull();
+    });
+
+    it('lets go on Escape', async () => {
+      await lightUp();
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      fixture.detectChanges();
+      expect(host().hasAttribute('data-spotlight')).toBe(false);
+    });
+
+    it('never swallows the tap: the spotlit visit opens as it lets go', async () => {
+      await lightUp();
+      (host().querySelector(SPOTLIT) as HTMLElement).click();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(host().hasAttribute('data-spotlight')).toBe(false);
+      expect(
+        host().querySelector('[data-testid="staff-visit-cancel"]'),
+      ).not.toBeNull();
+    });
+
+    it('rings the block in a grid, and the grid recedes the rest', async () => {
+      chooseView('day');
+      await lightUp();
+      const grid = host().querySelector('lib-staff-time-grid');
+      expect(grid?.hasAttribute('data-spotlight')).toBe(true);
+      expect(
+        grid
+          ?.querySelector('[data-event-id="appointment-1#ivan"]')
+          ?.hasAttribute('data-spotlit'),
+      ).toBe(true);
+    });
+
+    it('lets go of a visit the day does not hold, once the day has answered', async () => {
+      await lightUp('appointment-elsewhere');
+      expect(host().hasAttribute('data-spotlight')).toBe(false);
+      const component = fixture.componentInstance as unknown as {
+        store: { spotlight: { visit(): string | null } };
+      };
+      expect(component.store.spotlight.visit()).toBeNull();
     });
   });
 

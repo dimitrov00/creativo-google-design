@@ -49,7 +49,6 @@ import {
   EmploymentSystem,
   GridLayoutSystem,
   RosterSystem,
-  SearchWindowSystem,
   ShopZoneSystem,
   ZonedTimeSystem,
 } from '@core/systems';
@@ -83,19 +82,21 @@ import {
   DAY_SPAN,
   type DayGeometryCell,
   NO_GEOMETRY,
+  READ_ONCE_PARAMS,
   type SearchLink,
   type StaffDayCell,
   StaffView,
-  UTC_ZONE,
   dayOfRoute,
   laneGeometryOf,
   laneKeyOf,
   occupiedOn,
   parseView,
   readStoredView,
+  searchLinkOf,
   writeStoredView,
 } from './store/staff-day-geometry';
 import { createStaffDayPen } from './store/staff-day-pen';
+import { scheduleSpotlight } from './store/schedule-spotlight';
 import { createStaffDayRoster } from './store/staff-day-roster';
 import { createStaffDaySearch } from './store/staff-day-search';
 import { createStaffDayVisitSides } from './store/staff-day-visit-sides';
@@ -600,9 +601,7 @@ export class StaffDayStore {
             day: stated.day ?? null,
             view: stated.view ?? null,
             barber: stated.barber ?? null,
-            free: null,
-            searchBarber: null,
-            searchFrom: null,
+            ...READ_ONCE_PARAMS,
           },
           queryParamsHandling: 'merge',
           replaceUrl: true,
@@ -617,7 +616,7 @@ export class StaffDayStore {
   /** The pending address-bar write, if one is scheduled. */
   private urlWrite: ReturnType<typeof setTimeout> | null = null;
 
-  /** A read-once parameter (`?free=1`, the search's link) still stands in the address bar: the next write removes it. */
+  /** A read-once parameter (`READ_ONCE_PARAMS`) still stands in the address bar: the next write removes it. */
   private onceInUrl = false;
 
   /**
@@ -643,22 +642,21 @@ export class StaffDayStore {
     if (barberRaw == null && fromRaw == null) return;
     this.onceInUrl = true;
     this.publishQuery({});
-    const barberId = BarberId.parse(barberRaw ?? '');
-    const from = LocalDate.parse(fromRaw ?? '');
-    const zone = untracked(this.zone) ?? (UTC_ZONE.ok ? UTC_ZONE.value : null);
-    if (!barberId.ok || !from.ok || zone === null) return;
-    const today = ZonedTimeSystem.shopNow(this.readNow(), zone).localDate;
-    const edge = SearchWindowSystem.rangeOf(
-      untracked(this.search.policy),
-      today,
-    ).toLocalDate;
-    this.searchSeed = {
-      barberId: barberId.value,
-      fromLocalDate: from.value,
-      toLocalDate: from.value > edge ? from.value : edge,
-    };
+    const policy = untracked(this.search.policy);
+    const zone = untracked(this.zone);
+    const seed = searchLinkOf(barberRaw, fromRaw, zone, this.readNow(), policy);
+    if (seed === null) return;
+    this.searchSeed = seed;
     // No transition: the page is still drawing its first frame.
     this.search.openImmediate();
+  }
+
+  /** `?visit=`, read once (notifications §6): the spotlight takes it. */
+  applyRouteVisit(raw: string | null | undefined): void {
+    if (raw == null) return;
+    this.onceInUrl = true;
+    this.publishQuery({});
+    this.spotlight.take(raw);
   }
 
   /** The search a link asked for, until the sheet takes it. */
@@ -708,6 +706,8 @@ export class StaffDayStore {
    */
   private readonly _scope = signal<BarberId | null>(null);
   readonly scope = this._scope.asReadonly();
+  /** The visit a notice opened the schedule on (`store/schedule-spotlight.ts`). */
+  readonly spotlight = scheduleSpotlight(this._dayKey, this.view, this.scope);
 
   setScope(barberId: BarberId | null): void {
     this._scope.set(barberId);

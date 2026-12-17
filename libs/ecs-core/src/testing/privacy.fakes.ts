@@ -13,6 +13,7 @@ import {
   type Invitation,
   type JournalEntry,
   type Otp,
+  type PushDevice,
   Subcollections,
   type User,
   type WaitlistRequest,
@@ -51,6 +52,8 @@ export type ClientFootprintState = {
   readonly journal: readonly JournalEntry[];
   /** Each account's inbox by its uid — the path names the owner, the body none. */
   readonly notifications: ReadonlyMap<UserId, readonly InboxNotification[]>;
+  /** Each account's push devices by its uid — the path names the owner, the body none. */
+  readonly pushDevices: ReadonlyMap<UserId, readonly PushDevice[]>;
   readonly waitlist: readonly WaitlistRequest[];
   readonly invitations: readonly Invitation[];
   /** Impersonation sessions — the erasure pseudonymises their target's `reason` (P3-RU-24). */
@@ -124,6 +127,8 @@ export function memoryClientFootprintPorts(
       ),
     listAccountNotifications: async (userId, limit) =>
       Result.ok((state.notifications?.get(userId) ?? []).slice(0, limit)),
+    listAccountPushDevices: async (userId, limit) =>
+      Result.ok((state.pushDevices?.get(userId) ?? []).slice(0, limit)),
     listAccountWaitlist: async (userId, limit) =>
       Result.ok(
         (state.waitlist ?? [])
@@ -261,6 +266,12 @@ export function storeClientFootprintPorts(
         () => true,
         limit,
       ),
+    listAccountPushDevices: (userId, limit) =>
+      listed<PushDevice>(
+        `${Collections.Users}/${userId}/${Subcollections.PushDevices}`,
+        () => true,
+        limit,
+      ),
     listAccountWaitlist: (userId, limit) =>
       listed<WaitlistRequest>(
         Collections.WaitlistRequests,
@@ -291,7 +302,8 @@ export function storeClientFootprintPorts(
 /**
  * A {@link MemoryStore} holding the state's documents at their paths — each
  * body the entity minus `id` (Law 5), an inbox under
- * `users/{uid}/notifications` — for {@link storeClientFootprintPorts} and
+ * `users/{uid}/notifications` and the push devices under
+ * `users/{uid}/pushDevices` — for {@link storeClientFootprintPorts} and
  * the `memoryTxPorts` of the same spec.
  */
 export function footprintStoreOf(
@@ -318,6 +330,12 @@ export function footprintStoreOf(
     put(
       `${Collections.Users}/${userId}/${Subcollections.Notifications}`,
       inbox,
+    );
+  }
+  for (const [userId, devices] of state.pushDevices ?? []) {
+    put(
+      `${Collections.Users}/${userId}/${Subcollections.PushDevices}`,
+      devices,
     );
   }
   put(Collections.WaitlistRequests, state.waitlist);

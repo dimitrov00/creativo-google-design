@@ -38,6 +38,7 @@ import {
   type InboxNotification,
   type Invitation,
   type Otp,
+  type PushDevice,
   Subcollections,
   type User,
   type WaitlistRequest,
@@ -63,13 +64,15 @@ export const ERASURE_MAX_DOCUMENTS = 5_000;
 /**
  * The account-keyed documents an erasure removes or marks (P3-RU-24) — the
  * slice of {@link ErasureFootprint} {@link ClientErasureSystem.looseWrites}
- * reads: the inbox and the waitlist requests (deleted — they exist only for
- * the account), the invitations the account sent (`inviterName` marked) and
- * the impersonation sessions that targeted it (`reason` marked).
+ * reads: the inbox, the push devices and the waitlist requests (deleted —
+ * they exist only for the account), the invitations the account sent
+ * (`inviterName` marked) and the impersonation sessions that targeted it
+ * (`reason` marked).
  */
 export type ErasureLooseDocuments = {
   readonly person: ClientPerson;
   readonly notifications: readonly InboxNotification[];
+  readonly pushDevices: readonly PushDevice[];
   readonly waitlistRequests: readonly WaitlistRequest[];
   readonly invitations: readonly Invitation[];
   readonly sessions: readonly ImpersonationSession[];
@@ -450,6 +453,7 @@ export const ClientErasureSystem = {
           : ClientErasureSystem.looseWrites({
               ...footprint,
               notifications: [],
+              pushDevices: [],
               waitlistRequests: [],
             }).length,
       erasureVisitCount: visitIds.size,
@@ -727,8 +731,8 @@ export const ClientErasureSystem = {
   },
 
   /**
-   * The account's loose documents (P3-RU-24): its notifications and
-   * waitlist requests removed; the invitations it sent with
+   * The account's loose documents (P3-RU-24): its notifications, push
+   * devices and waitlist requests removed; the invitations it sent with
    * `inviterName` → {@link PrivacyMarker.TEXT}; the impersonation sessions
    * that targeted it with `reason` → the marker — each once, only what is
    * the account's and still holds a value (idempotent). `[]` for a record
@@ -746,6 +750,17 @@ export const ClientErasureSystem = {
           userId,
           Subcollections.Notifications,
           (notifications[i] as InboxNotification).id,
+        ]),
+      );
+    }
+    const devices = ClientPrivacySystem.distinct(loose.pushDevices);
+    for (let i = 0; i < devices.length; i++) {
+      writes.push(
+        WriteOp.remove([
+          Collections.Users,
+          userId,
+          Subcollections.PushDevices,
+          (devices[i] as PushDevice).id,
         ]),
       );
     }

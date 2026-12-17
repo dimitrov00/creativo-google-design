@@ -1,16 +1,22 @@
 import {
-  type BarberId,
+  BarberId,
   LocalDate,
   MinuteCount,
   type MinuteOfDay,
   Tag,
+  type TimeZone,
+  type UtcEpochMs,
 } from '@core/primitives';
 import {
   PipelineError,
   PipelineErrorCode,
   StaffEditErrorCode,
 } from '@core/errors';
-import { type DateRange, type MinuteRange } from '@core/components';
+import {
+  type BookingPolicy,
+  type DateRange,
+  type MinuteRange,
+} from '@core/components';
 import type {
   Appointment,
   BarberBusyDay,
@@ -22,6 +28,7 @@ import {
   GridLayoutSystem,
   type LaneGap,
   RosterSystem,
+  SearchWindowSystem,
   ZonedTimeSystem,
 } from '@core/systems';
 
@@ -169,6 +176,43 @@ export function dayOfRoute(raw: string | null): LocalDate | null {
   const day = LocalDate.parse(raw);
   return day.ok ? day.value : null;
 }
+
+/**
+ * The search a `?searchBarber=&searchFrom=` link asks for (team onboarding
+ * D10, «Виж записите»): that barber's live visits from that day to the
+ * search window's far edge — `null` when either half is no id or day. The
+ * window is read in the shop's zone, or UTC before the zone is known.
+ */
+export function searchLinkOf(
+  barberRaw: string | null | undefined,
+  fromRaw: string | null | undefined,
+  zone: TimeZone | null,
+  nowUtcMs: UtcEpochMs,
+  policy: BookingPolicy,
+): SearchLink | null {
+  const barberId = BarberId.parse(barberRaw ?? '');
+  const from = LocalDate.parse(fromRaw ?? '');
+  const shopZone = zone ?? (UTC_ZONE.ok ? UTC_ZONE.value : null);
+  if (!barberId.ok || !from.ok || shopZone === null) return null;
+  const today = ZonedTimeSystem.shopNow(nowUtcMs, shopZone).localDate;
+  const edge = SearchWindowSystem.rangeOf(policy, today).toLocalDate;
+  return {
+    barberId: barberId.value,
+    fromLocalDate: from.value,
+    toLocalDate: from.value > edge ? from.value : edge,
+  };
+}
+
+/**
+ * The read-once parameters (`?free=1`, the search's link, a notice's
+ * `?visit=`): every address-bar write the store makes removes them.
+ */
+export const READ_ONCE_PARAMS = {
+  free: null,
+  searchBarber: null,
+  searchFrom: null,
+  visit: null,
+} as const;
 
 /**
  * What occupied the chair on one lane day, in that day's minutes. The

@@ -30,7 +30,48 @@
       </h1>
     </ui-sheet-headline>
 
-    @switch (store.state()) { @case (LoadState.Loading) {
+    <!-- THIS DEVICE (§5 of docs/designs/notifications.md) — one switch
+         (≙ a Toggle in a Form section), its footnote saying what it does,
+         what the device waits on (the Home Screen on an iPhone, the
+         browser's own setting once blocked), or what went wrong. Not drawn
+         where the browser cannot show notices. -->
+    @if (device(); as device) {
+    <section
+      aria-labelledby="notifications-device-title"
+      data-testid="notifications-device"
+    >
+      <!-- A list-section label (≙ \`Section("This device")\` in a List),
+           not the landing's display title the header keeps on its own. -->
+      <ui-section-header uiHeaderProminence="standard">
+        <h2 uiTitle id="notifications-device-title">{{ device.title }}</h2>
+      </ui-section-header>
+      <ui-stack uiSpacing="compact">
+        <ul uiListGroup>
+          <li uiListRow uiSize="regular" uiLabelWraps>
+            <span>{{ device.switchLabel }}</span>
+            <button
+              uiSwitch
+              uiTrailing
+              [uiOn]="device.on"
+              [uiDisabled]="device.disabled"
+              [attr.aria-label]="device.switchLabel"
+              aria-describedby="notifications-device-footer"
+              data-testid="notifications-device-switch"
+              (uiOnChange)="devicePush.set($event)"
+            ></button>
+          </li>
+        </ul>
+        <p
+          uiSectionFooter
+          id="notifications-device-footer"
+          [attr.role]="device.failed ? 'alert' : null"
+          data-testid="notifications-device-footer"
+        >
+          {{ device.footer }}
+        </p>
+      </ui-stack>
+    </section>
+    } @switch (store.state()) { @case (LoadState.Loading) {
     <ui-stack
       uiSpacing="tight"
       data-testid="notifications-skeleton"

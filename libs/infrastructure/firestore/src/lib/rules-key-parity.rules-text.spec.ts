@@ -1,11 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { AppointmentNote, AppointmentPhoto } from '@core/entities';
+import type {
+  AppointmentNote,
+  AppointmentPhoto,
+  PushDevice,
+} from '@core/entities';
 import { blockOf, occurrences, rulesCode } from '@core/testing';
 
 /*
- * The book's two browser-written collections as rules TEXT (security
+ * The browser-written collections as rules TEXT (security
  * hardening S-DEP-5, S-L-14): each create / update names only the keys its
  * entity stores — `keys().hasOnly([…])` — and this spec ties every such
  * list to a key table the COMPILER checks against the entity, so a field
@@ -61,6 +65,14 @@ const PHOTO_KEYS: KeyTable<AppointmentPhoto> = {
   width: true,
 };
 
+const PUSH_DEVICE_KEYS: KeyTable<PushDevice> = {
+  pushAuth: true,
+  pushEndpoint: true,
+  pushLocale: true,
+  pushP256dh: true,
+  subscribedAtUtcMs: true,
+};
+
 /** A key table's keys in code-unit order — the order the rules lists are written in. */
 const sortedKeys = (table: Readonly<Record<string, true>>): string[] =>
   Object.keys(table).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
@@ -72,6 +84,7 @@ describe('firestore.rules — the book’s key lists match the entities (S-DEP-5
   it.each([
     ['/appointmentNotes/{appointmentId}', NOTE_KEYS],
     ['/appointmentPhotos/{photoId}', PHOTO_KEYS],
+    ['/pushDevices/{deviceId}', PUSH_DEVICE_KEYS],
   ] as const)(
     '%s lists exactly its entity’s stored keys, once',
     (path, table) => {

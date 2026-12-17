@@ -61,6 +61,14 @@ function seeded() {
       );
     }
   }
+  for (const [userId, devices] of world.state.pushDevices) {
+    for (const device of devices) {
+      put(
+        `${Collections.Users}/${userId}/${Subcollections.PushDevices}`,
+        device,
+      );
+    }
+  }
   for (const request of world.state.waitlist) {
     put(Collections.WaitlistRequests, request);
   }
@@ -158,8 +166,9 @@ describe('firestorePrivacyPorts — the query shapes', () => {
     await ports.listClientVouchers(p, 14);
     await ports.listClientJournal(p, 15);
     await ports.listAccountNotifications(u, 16);
-    await ports.listAccountWaitlist(u, 17);
-    await ports.listAccountInvitations(u, 18);
+    await ports.listAccountPushDevices(u, 17);
+    await ports.listAccountWaitlist(u, 18);
+    await ports.listAccountInvitations(u, 19);
     await ports.listBadgeProgress(p);
     await ports.listSeasonProgress(p);
     expect(shapes).toEqual([
@@ -203,17 +212,21 @@ describe('firestorePrivacyPorts — the query shapes', () => {
         steps: [['limit', 16]],
       },
       {
+        path: `${Collections.Users}/${u}/${Subcollections.PushDevices}`,
+        steps: [['limit', 17]],
+      },
+      {
         path: Collections.WaitlistRequests,
         steps: [
           ['where', 'ownerUserId', '==', u],
-          ['limit', 17],
+          ['limit', 18],
         ],
       },
       {
         path: Collections.Invitations,
         steps: [
           ['where', 'inviterUserId', '==', u],
-          ['limit', 18],
+          ['limit', 19],
         ],
       },
       {
@@ -478,6 +491,10 @@ describe('firestorePrivacyPorts — the documents', () => {
       ok: true,
       value: world.state.notifications.get(u),
     });
+    expect(await ports.listAccountPushDevices(u, 50)).toEqual({
+      ok: true,
+      value: world.state.pushDevices.get(u),
+    });
     expect(await ports.listAccountWaitlist(u, 50)).toEqual({
       ok: true,
       value: world.state.waitlist.filter((r) => r.ownerUserId === u),
@@ -600,6 +617,10 @@ describe('firestorePrivacyPorts — the documents', () => {
     }
     expect(await ports.listClientVisits(p, 5)).toEqual({ ok: true, value: [] });
     expect(await ports.listAccountNotifications(u, 5)).toEqual({
+      ok: true,
+      value: [],
+    });
+    expect(await ports.listAccountPushDevices(u, 5)).toEqual({
       ok: true,
       value: [],
     });

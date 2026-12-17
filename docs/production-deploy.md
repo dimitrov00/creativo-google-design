@@ -505,6 +505,46 @@ Source: `docs/architecture/firestore-runbook.md` deploy step 4;
 `apps/functions/src/main.ts` (`LOG_DIGEST_KEY`);
 `docs/architecture/flips/audit-hardening.md` §2.6.
 
+### Notices: push and e-mail
+
+Every notice is written to the account's in-app inbox; push and e-mail are
+copies sent by `deliverNotice` (`docs/designs/notifications.md` §4, §7).
+Each channel stays off until its configuration is set, and a deploy without
+it still works: the inbox does not depend on either.
+
+- [ ] **Generate a VAPID key pair once.** The public key is 87 base64url
+      characters, the private one 43.
+
+```bash
+node -e "const c=require('crypto').createECDH('prime256v1');c.generateKeys();console.log('public ',c.getPublicKey('base64url'));console.log('private',c.getPrivateKey('base64url'))"
+```
+
+- [ ] **Web:** put the public key in the environment file as
+      `push: { vapidPublicKey: '…' }`. While it is `''`, push is off and
+      the account page shows no device section.
+- [ ] **Functions:** create the four secrets `deliverNotice` binds. A
+      function deploy fails while any is missing; the value `off` keeps
+      its channel off.
+
+```bash
+printf '%s' "$VAPID_PRIVATE_KEY" | firebase functions:secrets:set PUSH_VAPID_PRIVATE_KEY --data-file=- --project "$PROJECT_ID"
+printf '%s' "https://$APP_DOMAIN" | firebase functions:secrets:set APP_ORIGIN --data-file=- --project "$PROJECT_ID"
+printf '%s' "$NOTICE_POSTMARK_TOKEN" | firebase functions:secrets:set NOTICE_POSTMARK_TOKEN --data-file=- --project "$PROJECT_ID"
+printf '%s' "$NOTICE_EMAIL_FROM" | firebase functions:secrets:set NOTICE_EMAIL_FROM --data-file=- --project "$PROJECT_ID"
+```
+
+> `PUSH_VAPID_PRIVATE_KEY` derives the public key, so the two halves cannot
+> drift. Rotating the pair orphans every subscription: devices resubscribe
+> the next time their owner opens the account page, and the push service
+> answers 410 for the old ones, which removes them. `APP_ORIGIN` roots
+> every e-mail link and is the VAPID subject. Use a Postmark server for
+> notices separate from the sign-in one, so a notice can never delay a
+> code.
+
+Source: `apps/functions/src/runtime.ts` (`PUSH_VAPID_PRIVATE_KEY`,
+`NOTICE_POSTMARK_TOKEN`, `NOTICE_EMAIL_FROM`, `APP_ORIGIN`);
+`apps/web/src/environments/web-environment.ts` (`push`).
+
 ### Sign-in: the OTP sender
 
 The code half landed on 2026-11-17

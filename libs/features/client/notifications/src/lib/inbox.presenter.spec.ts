@@ -4,11 +4,13 @@ import { describe, expect, it } from 'vitest';
 import {
   NotificationPayload,
   NotificationTopic,
+  Placement,
   RewardRefFields,
 } from '@core/components';
 import type { InboxNotification } from '@core/entities';
 import {
   AppointmentId,
+  BarberId,
   CouponGrantId,
   NotificationId,
   type UtcEpochMs,
@@ -26,8 +28,9 @@ import { notificationGlyphs } from './inbox.vm';
 /*
  * THE INBOX'S WORDS (OR-19) — every topic worded in Bulgarian and in
  * English from the real catalogues (a key the presenter names and a
- * catalogue lacks fails here, not on a screen), each row's link built from
- * the payload's ids, its age measured to the page's one "now".
+ * catalogue lacks fails here, not on a screen), each row's link the one
+ * `NoticeLink` builds from the payload's ids (a push of the same notice
+ * opens it too), its age measured to the page's one "now".
  */
 
 type Catalogue = Record<string, unknown>;
@@ -120,6 +123,81 @@ const CHANGED = note(
   ),
 );
 
+/** A visit booked for the client on Friday 9 October at 11:00, an hour ago. */
+const BOOKED = note(
+  'n-booked',
+  '2026-09-28T11:00:00+03:00',
+  NotificationPayload.appointmentBooked(
+    AppointmentId.of('appt-3'),
+    localDate('2026-10-09'),
+    minute(660),
+  ),
+);
+
+/** The client's Thursday 1 October 16:00 visit, cancelled this morning. */
+const CANCELLED = note(
+  'n-cancelled',
+  '2026-09-28T09:00:00+03:00',
+  NotificationPayload.appointmentCancelled(
+    AppointmentId.of('appt-4'),
+    localDate('2026-10-01'),
+    minute(960),
+  ),
+);
+
+const IVAN = BarberId.of('b-ivan');
+
+/** A client booked Ivan's chair online for Tuesday 29 September at 10:00. */
+const CHAIR_BOOKED = note(
+  'n-chair-booked',
+  '2026-09-28T11:50:00+03:00',
+  NotificationPayload.chairBooked(
+    AppointmentId.of('appt-5'),
+    IVAN,
+    localDate('2026-09-29'),
+    minute(600),
+    Placement.Self,
+  ),
+);
+
+/** Ivan's 10:00 moved to 14:00 the same Tuesday. */
+const CHAIR_MOVED = note(
+  'n-chair-moved',
+  '2026-09-28T11:40:00+03:00',
+  NotificationPayload.chairMoved(
+    AppointmentId.of('appt-5'),
+    IVAN,
+    localDate('2026-09-29'),
+    minute(840),
+    localDate('2026-09-29'),
+    minute(600),
+  ),
+);
+
+/** Ivan's Wednesday 30 September 09:30, cancelled. */
+const CHAIR_CANCELLED = note(
+  'n-chair-cancelled',
+  '2026-09-28T11:30:00+03:00',
+  NotificationPayload.chairCancelled(
+    AppointmentId.of('appt-6'),
+    IVAN,
+    localDate('2026-09-30'),
+    minute(570),
+  ),
+);
+
+/** Ivan's Thursday 1 October 12:00, given to another barber. */
+const CHAIR_RELEASED = note(
+  'n-chair-released',
+  '2026-09-28T11:20:00+03:00',
+  NotificationPayload.chairReleased(
+    AppointmentId.of('appt-7'),
+    IVAN,
+    localDate('2026-10-01'),
+    minute(720),
+  ),
+);
+
 /** A coupon granted 25 minutes ago. */
 const REWARD = note(
   'n-reward',
@@ -144,7 +222,19 @@ function inputOf(
   overrides: Partial<InboxInput> = {},
 ): InboxInput {
   return {
-    notifications: [MATCH, REMINDER, CHANGED, REWARD, NEWS],
+    notifications: [
+      MATCH,
+      REMINDER,
+      BOOKED,
+      CHANGED,
+      CANCELLED,
+      CHAIR_BOOKED,
+      CHAIR_MOVED,
+      CHAIR_CANCELLED,
+      CHAIR_RELEASED,
+      REWARD,
+      NEWS,
+    ],
     unread: new Set(),
     nowUtcMs: NOW,
     lang,
@@ -186,50 +276,187 @@ describe('inboxRowOf — WAITLIST_MATCH', () => {
   });
 });
 
-describe('inboxRowOf — the appointment topics', () => {
-  it('words a reminder in both languages and leads to the account’s visits', () => {
+describe('inboxRowOf — a client’s visit', () => {
+  it('words a reminder in both languages and opens that visit’s sheet', () => {
     expect(row(REMINDER, 'bg')).toEqual({
       id: 'n-reminder',
       topic: NotificationTopic.AppointmentReminder,
       glyph: 'visit.calendar',
       title: 'Напомняне за часа ти',
       detail: 'пт, 2 октомври · 14:30',
-      label: 'Напомняне за часа ти: пт, 2 октомври, 14:30. Виж часовете си',
+      label: 'Напомняне за часа ти: пт, 2 октомври, 14:30. Виж часа',
       age: 'вчера',
       meta: 'вчера',
       unread: false,
-      route: { path: '/account/appointments', query: null },
+      route: { path: '/account/appointments', query: { visit: 'appt-1' } },
     });
     expect(row(REMINDER, 'en')).toMatchObject({
       title: 'Reminder: your visit',
       detail: 'Fri 2 October · 14:30',
-      label:
-        'Reminder: your visit — Fri 2 October, 14:30. See your appointments',
+      label: 'Reminder: your visit — Fri 2 October, 14:30. See the visit',
       age: 'yesterday',
-      route: { path: '/account/appointments', query: null },
+      route: { path: '/account/appointments', query: { visit: 'appt-1' } },
     });
   });
 
-  it('words a changed visit in both languages and leads to the account’s visits', () => {
+  it('words a visit the team booked for the client', () => {
+    expect(row(BOOKED, 'bg')).toEqual({
+      id: 'n-booked',
+      topic: NotificationTopic.AppointmentBooked,
+      glyph: 'appointment.book',
+      title: 'Записахме ти час',
+      detail: 'пт, 9 октомври · 11:00',
+      label: 'Записахме ти час: пт, 9 октомври, 11:00. Виж часа',
+      age: 'преди 1 ч',
+      meta: 'преди 1 ч',
+      unread: false,
+      route: { path: '/account/appointments', query: { visit: 'appt-3' } },
+    });
+    expect(row(BOOKED, 'en')).toMatchObject({
+      title: "You're booked in",
+      detail: 'Fri 9 October · 11:00',
+      label: "You're booked in: Fri 9 October, 11:00. See the visit",
+    });
+  });
+
+  it('words a changed visit in both languages', () => {
     expect(row(CHANGED, 'bg')).toEqual({
       id: 'n-changed',
       topic: NotificationTopic.AppointmentChanged,
       glyph: 'visit.reschedule',
       title: 'Часът ти е променен',
       detail: 'пн, 5 октомври · 09:00',
-      label: 'Часът ти е променен: пн, 5 октомври, 09:00. Виж часовете си',
+      label: 'Часът ти е променен: пн, 5 октомври, 09:00. Виж часа',
       age: 'преди 3 дни',
       meta: 'преди 3 дни',
       unread: false,
-      route: { path: '/account/appointments', query: null },
+      route: { path: '/account/appointments', query: { visit: 'appt-2' } },
     });
     expect(row(CHANGED, 'en')).toMatchObject({
       title: 'Your visit has changed',
       detail: 'Mon 5 October · 09:00',
-      label:
-        'Your visit has changed: Mon 5 October, 09:00. See your appointments',
+      label: 'Your visit has changed: Mon 5 October, 09:00. See the visit',
       age: '3 days ago',
     });
+  });
+
+  it('words a visit the shop cancelled', () => {
+    expect(row(CANCELLED, 'bg')).toMatchObject({
+      glyph: 'visit.cancelled',
+      title: 'Часът ти е отменен',
+      detail: 'чт, 1 октомври · 16:00',
+      label: 'Часът ти е отменен: чт, 1 октомври, 16:00. Виж часовете си',
+      route: { path: '/account/appointments', query: { visit: 'appt-4' } },
+    });
+    expect(row(CANCELLED, 'en')).toMatchObject({
+      title: 'Your visit was cancelled',
+      detail: 'Thu 1 October · 16:00',
+    });
+  });
+});
+
+describe('inboxRowOf — a barber’s chair', () => {
+  /** Every chair notice opens that chair's day with the visit spotlit. */
+  const schedule = (visit: string, day: string) => ({
+    path: '/staff/schedule',
+    query: { day, barber: 'b-ivan', visit },
+  });
+
+  it('words a new booking and says how it came — online, or by the team', () => {
+    expect(row(CHAIR_BOOKED, 'bg')).toEqual({
+      id: 'n-chair-booked',
+      topic: NotificationTopic.ChairBooked,
+      glyph: 'appointment.book',
+      title: 'Нов час',
+      detail: 'вт, 29 септември · 10:00 · записан онлайн',
+      label: 'Нов час: вт, 29 септември, 10:00. Покажи го в графика',
+      age: 'преди 10 мин',
+      meta: 'преди 10 мин',
+      unread: false,
+      route: schedule('appt-5', '2026-09-29'),
+    });
+    expect(row(CHAIR_BOOKED, 'en')).toMatchObject({
+      title: 'New booking',
+      detail: 'Tue 29 September · 10:00 · booked online',
+    });
+    const byTeam = note(
+      'n-desk',
+      '2026-09-28T11:50:00+03:00',
+      NotificationPayload.chairBooked(
+        AppointmentId.of('appt-5'),
+        IVAN,
+        localDate('2026-09-29'),
+        minute(600),
+        Placement.Staff,
+      ),
+    );
+    expect(row(byTeam, 'bg').detail).toBe(
+      'вт, 29 септември · 10:00 · записан от екипа',
+    );
+    expect(row(byTeam, 'en').detail).toBe(
+      'Tue 29 September · 10:00 · added by the team',
+    );
+    const unstamped = note(
+      'n-old',
+      '2026-09-28T11:50:00+03:00',
+      NotificationPayload.chairBooked(
+        AppointmentId.of('appt-5'),
+        IVAN,
+        localDate('2026-09-29'),
+        minute(600),
+        null,
+      ),
+    );
+    expect(row(unstamped, 'bg').detail).toBe('вт, 29 септември · 10:00');
+  });
+
+  it('words a move — only the times on one day, both days whole across days', () => {
+    expect(row(CHAIR_MOVED, 'bg')).toMatchObject({
+      glyph: 'visit.reschedule',
+      title: 'Преместен час',
+      detail: 'вт, 29 септември · 10:00 → 14:00',
+      label:
+        'Преместен час от вт, 29 септември, 10:00 на вт, 29 септември, 14:00. Покажи го в графика',
+      route: schedule('appt-5', '2026-09-29'),
+    });
+    const acrossDays = note(
+      'n-moved-far',
+      '2026-09-28T11:40:00+03:00',
+      NotificationPayload.chairMoved(
+        AppointmentId.of('appt-5'),
+        IVAN,
+        localDate('2026-10-02'),
+        minute(840),
+        localDate('2026-09-29'),
+        minute(600),
+      ),
+    );
+    expect(row(acrossDays, 'en')).toMatchObject({
+      title: 'A visit was moved',
+      detail: 'Tue 29 September · 10:00 → Fri 2 October · 14:00',
+      route: schedule('appt-5', '2026-10-02'),
+    });
+  });
+
+  it('words a cancellation as a freed time, and a visit given to another barber', () => {
+    expect(row(CHAIR_CANCELLED, 'bg')).toMatchObject({
+      glyph: 'visit.cancelled',
+      title: 'Отменен час',
+      detail: 'ср, 30 септември · 09:30 — часът е свободен',
+      route: schedule('appt-6', '2026-09-30'),
+    });
+    expect(row(CHAIR_CANCELLED, 'en').detail).toBe(
+      'Wed 30 September · 09:30 — the time is free',
+    );
+    expect(row(CHAIR_RELEASED, 'bg')).toMatchObject({
+      glyph: 'visit.released',
+      title: 'Час мина при друг бръснар',
+      detail: 'чт, 1 октомври · 12:00',
+      route: schedule('appt-7', '2026-10-01'),
+    });
+    expect(row(CHAIR_RELEASED, 'en').title).toBe(
+      'A visit went to another barber',
+    );
   });
 });
 
@@ -308,7 +535,13 @@ describe('inboxRowsOf', () => {
     expect(rows.map((each) => each.id)).toEqual([
       'n-match',
       'n-reminder',
+      'n-booked',
       'n-changed',
+      'n-cancelled',
+      'n-chair-booked',
+      'n-chair-moved',
+      'n-chair-cancelled',
+      'n-chair-released',
       'n-reward',
       'n-news',
     ]);

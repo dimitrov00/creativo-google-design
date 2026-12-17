@@ -37,6 +37,7 @@ import type {
   Invitation,
   JournalEntry,
   LoyaltyAccount,
+  PushDevice,
   SeasonProgress,
   User,
   WaitlistRequest,
@@ -76,9 +77,9 @@ type Without<E, K extends PropertyKey> = E extends unknown ? Omit<E, K> : never;
  * the notes of the visits only the person sat, the photos that may be the
  * person's (every origin naming the record, and those of the person's
  * sole-subject visits), money, loyalty, statistics, the journal, the
- * account's inbox, waitlist requests and invitations, and the audit rows
- * filed against the record or the account. In no promised order: the
- * system orders, filters and redacts.
+ * account's inbox, push devices, waitlist requests and invitations, and
+ * the audit rows filed against the record or the account. In no promised
+ * order: the system orders, filters and redacts.
  */
 export type ClientFootprint = {
   readonly record: Customer;
@@ -95,6 +96,7 @@ export type ClientFootprint = {
   readonly clientMoney: ClientMoneyRecord | null;
   readonly journal: readonly JournalEntry[];
   readonly notifications: readonly InboxNotification[];
+  readonly pushDevices: readonly PushDevice[];
   readonly waitlistRequests: readonly WaitlistRequest[];
   readonly invitations: readonly Invitation[];
   readonly auditRows: readonly AuditEntry[];
@@ -108,6 +110,17 @@ export type ExportedGiftVoucher = Without<GiftVoucher, 'code'>;
 
 /** A visit's voucher line without the `code` presented — a party visit may have been paid with somebody else's voucher. */
 export type ExportedVoucherRedemption = Without<VoucherRedemption, 'code'>;
+
+/**
+ * A push device as stored, without its `pushEndpoint` — the bearer
+ * capability that addresses the browser — and its `pushAuth` secret
+ * (P3-L-5): the id, the subscribe stamp, the public key and the language
+ * leave.
+ */
+export type ExportedPushDevice = Without<
+  PushDevice,
+  'pushEndpoint' | 'pushAuth'
+>;
 
 /**
  * A visit as stored, but for the redactions (P3-RU-18): no voucher `code`
@@ -152,6 +165,8 @@ export type ClientExportBundle = {
   /** By id — `{customerId}_{seq:6}`, so in `seq` order. */
   readonly clientJournal: readonly JournalEntry[];
   readonly notifications: readonly InboxNotification[];
+  /** The account's push devices, by id; no `pushEndpoint`, no `pushAuth`. */
+  readonly pushDevices: readonly ExportedPushDevice[];
   readonly waitlistRequests: readonly WaitlistRequest[];
   readonly invitations: readonly Invitation[];
   /**
@@ -195,6 +210,7 @@ type Sections = {
   readonly seasonProgress: readonly SeasonProgress[];
   readonly journal: readonly JournalEntry[];
   readonly notifications: readonly InboxNotification[];
+  readonly pushDevices: readonly PushDevice[];
   readonly waitlistRequests: readonly WaitlistRequest[];
   readonly invitations: readonly Invitation[];
   readonly auditRows: readonly AuditEntry[];
@@ -296,6 +312,7 @@ function sectionsOf(
     ),
     journal: byId(ClientPrivacySystem.distinct(footprint.journal)),
     notifications: byId(ClientPrivacySystem.distinct(footprint.notifications)),
+    pushDevices: byId(ClientPrivacySystem.distinct(footprint.pushDevices)),
     waitlistRequests: byId(
       ClientPrivacySystem.distinct(footprint.waitlistRequests),
     ),
@@ -320,6 +337,7 @@ function countOf(footprint: ClientFootprint, sections: Sections): number {
     (footprint.clientMoney === null ? 0 : 1) +
     sections.journal.length +
     sections.notifications.length +
+    sections.pushDevices.length +
     sections.waitlistRequests.length +
     sections.invitations.length +
     sections.auditRows.length
@@ -427,6 +445,15 @@ function bundleFrom(
   for (let i = 0; i < sections.giftVouchers.length; i++) {
     vouchers.push(withoutKey(sections.giftVouchers[i] as GiftVoucher, 'code'));
   }
+  const devices: ExportedPushDevice[] = [];
+  for (let i = 0; i < sections.pushDevices.length; i++) {
+    devices.push(
+      withoutKey(
+        withoutKey(sections.pushDevices[i] as PushDevice, 'pushEndpoint'),
+        'pushAuth',
+      ),
+    );
+  }
   return {
     clientExportVersion: ClientPrivacyCall.EXPORT_VERSION,
     exportedAtUtcMs,
@@ -446,6 +473,7 @@ function bundleFrom(
     clientMoney: listOf(footprint.clientMoney),
     clientJournal: sections.journal,
     notifications: sections.notifications,
+    pushDevices: devices,
     waitlistRequests: sections.waitlistRequests,
     invitations: sections.invitations,
     auditLog: sections.auditRows,
@@ -457,9 +485,10 @@ function bundleFrom(
  * person's footprint is theirs, in which order, redacted how, how big — and
  * the ONE audit row the act writes. Art. 15 needs the person's data, never
  * another person's values or a bearer capability (P3-L-5): every document
- * the person owns leaves as stored, except that no photo `url` and no
- * voucher `code` (their own or anybody's) is exported, a shared visit's
- * other seats' labels are markers ({@link PrivacyMarker}), a visit contact
+ * the person owns leaves as stored, except that no photo `url`, no
+ * voucher `code` (their own or anybody's) and no push device's
+ * `pushEndpoint` or `pushAuth` is exported, a shared visit's other seats'
+ * labels are markers ({@link PrivacyMarker}), a visit contact
  * not provably the person's is withheld
  * ({@link ClientPrivacySystem.contactIsPersons}), and a party visit's note
  * is left out (P3-RU-33). Other people appear only as the opaque ids already

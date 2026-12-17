@@ -279,6 +279,7 @@ async function readFootprint(
     visitPhotos,
     journal,
     notifications,
+    pushDevices,
     waitlistRequests,
     invitations,
     sessions,
@@ -292,6 +293,9 @@ async function readFootprint(
     userId === null
       ? none<never>()
       : ports.listAccountNotifications(userId, LIST_LIMIT),
+    userId === null
+      ? none<never>()
+      : ports.listAccountPushDevices(userId, LIST_LIMIT),
     userId === null
       ? none<never>()
       : ports.listAccountWaitlist(userId, LIST_LIMIT),
@@ -311,6 +315,8 @@ async function readFootprint(
   if (!journalRows.ok) return journalRows;
   const inbox = capped(notifications);
   if (!inbox.ok) return inbox;
+  const devices = capped(pushDevices);
+  if (!devices.ok) return devices;
   const requests = capped(waitlistRequests);
   if (!requests.ok) return requests;
   const sent = capped(invitations);
@@ -323,6 +329,7 @@ async function readFootprint(
     notes: notes.value,
     photos: [...ofClient.value, ...ofVisits.value],
     notifications: inbox.value,
+    pushDevices: devices.value,
     waitlistRequests: requests.value,
     invitations: sent.value,
     sessions: targeted.value,
@@ -774,6 +781,7 @@ function unitsOf(
   const empty: ErasureLooseDocuments = {
     person,
     notifications: [],
+    pushDevices: [],
     waitlistRequests: [],
     invitations: [],
     sessions: [],
@@ -781,6 +789,7 @@ function unitsOf(
   const removals = ClientErasureSystem.looseWrites({
     ...empty,
     notifications: footprint.notifications,
+    pushDevices: footprint.pushDevices,
     waitlistRequests: footprint.waitlistRequests,
   });
   for (const chunk of chunksOf(removals, ERASURE_CHUNK_SIZE)) {

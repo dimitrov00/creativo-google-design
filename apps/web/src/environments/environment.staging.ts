@@ -29,5 +29,6 @@ export const environment: WebEnvironment = {
   // reCAPTCHA Enterprise site key — public client config like `firebase`
   // above; '' = not configured (no App Check loads).
   appCheck: { siteKey: '' },
+  push: { vapidPublicKey: '' },
   featureFlags,
 };
