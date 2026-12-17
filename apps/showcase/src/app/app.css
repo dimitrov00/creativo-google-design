@@ -34,7 +34,9 @@
     var(--sys-space-regular),
     calc((100vw - var(--sc-measure)) / 2 + var(--sys-space-regular))
   );
-  min-block-size: var(--sc-top-bar);
+  /* Its height is the toolbar's own (`--sc-top-bar` names it for what
+     sticks under it): its search, theme, menu and pickers take the bar's
+     rung, as tall as each other (≙ a toolbar's items on one height). */
   border-block-end: 1px solid var(--sys-color-separator);
   /* Chrome, so a material (`uiMaterial` on the bar): the page shows
      through it as it scrolls under, and the design system's own fallback
@@ -96,6 +98,15 @@
 .sc-shell__density,
 .sc-shell__language {
   display: none;
+}
+
+/* Below the width where its words show, the search is its glyph alone:
+   the square of its rung, as the theme button beside it is (its own
+   icon-only label draws that square; this one holds words for the wide
+   bar, so it says it with the button's padding knob). */
+.sc-shell__search {
+  --ui-button-padding-inline: 0;
+  min-inline-size: var(--control-size-regular);
 }
 
 .sc-shell__key {
@@ -210,6 +221,7 @@
   }
 
   .sc-shell__search {
+    --ui-button-padding-inline: var(--sys-space-regular);
     min-inline-size: 12rem;
     justify-content: flex-start;
   }

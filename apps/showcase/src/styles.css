@@ -46,9 +46,12 @@
 }
 
 /* The shell's sticky bar: everything that sticks under it, and every
-   heading a fragment jumps to, clears this much. */
+   heading a fragment jumps to, clears this much. The bar is the design
+   system's toolbar at its own height (the large rung, 52 at the regular
+   density), so its regular controls (44) stand clear of its edges as a
+   page's bar's do; on `:root`, where density sets the rungs. */
 :root {
-  --sc-top-bar: 3rem;
+  --sc-top-bar: var(--control-size-large);
 }
 
 /* THE PLATE — the showcase's illustration ground, after the HIG's: the

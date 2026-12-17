@@ -71,6 +71,7 @@ import {
   loadButtonContext,
   loadLabelContext,
   misplacedContexts,
+  offRung,
   redundantElementInputs,
   redundantInputs,
   staticAttribute,
@@ -93,6 +94,8 @@ const messages = {
     '{{input}}="{{value}}" is the look this {{element}} takes in every place: delete it (docs/designs/contextual-styling.md § {{section}}).',
   redundantLabel:
     'uiLabelStyle="{{value}}" is what this label already shows where it stands ({{contexts}}): delete it, so the label follows its place (docs/designs/contextual-styling.md § 5.2).',
+  offRung:
+    'uiControlSize="{{value}}" stands this {{element}} off the rung its {{context}} gives it ({{rung}}): a control in a bar stands as tall as its neighbours, so delete it (docs/designs/contextual-styling.md § {{section}}).',
 };
 
 /** How the message names each element, and the plan's section for it. */
@@ -246,6 +249,7 @@ export const contextualDefaults = {
             reportMisplaced(name, element, place);
             if (ELEMENT_CONTEXTS[name].table === undefined) return;
           }
+          reportOffRung(name, element, place);
           const redundant = redundantOf(name, element, place.standing);
           if (redundant.length === 0) return;
           const contexts = contextsOf(place);
@@ -289,6 +293,23 @@ export const contextualDefaults = {
           ...NAMED[name],
         },
       }));
+    }
+
+    /** A control in a bar written to another size than the bar's rung;
+     *  reported, never fixed: deleting it changes what is drawn. */
+    function reportOffRung(name, element, place) {
+      const off = offRung(ROOT, button, name, element, place.standing);
+      if (off === null) return;
+      context.report({
+        loc: services.convertNodeSourceSpanToLoc(off.attribute.sourceSpan),
+        messageId: 'offRung',
+        data: {
+          value: off.attribute.value,
+          rung: off.rung,
+          context: off.context,
+          ...NAMED[name],
+        },
+      });
     }
 
     /** A button, a switch or a picker where it is not drawn, with what

@@ -95,10 +95,13 @@ injectables. That permission ends at the framework boundary.
   A template says what the caller means (`uiPrimaryAction`, `uiRole`,
   `uiSelected`, `uiFill`, `uiTotal`) and writes a look input only to differ
   from the place on purpose.
-- **Lint holds it.** `creativo/contextual-defaults` (an error on feature and
-  `apps/web` templates, with a fix) refuses an input that restates the look
-  the place resolves, and an element where the place does not draw one (a
-  switch or picker in a menu, a `uiButton` as a row of a list or a form).
+- **Lint holds it.** `creativo/contextual-defaults` (an error on feature,
+  `apps/web` and the showcase's own frame templates, with a fix) refuses an
+  input that restates the look the place resolves, an element where the
+  place does not draw one (a switch or picker in a menu, a `uiButton` as a
+  row of a list or a form), and a `uiControlSize` that stands a control in
+  a bar off the rung its neighbours take (R34; a stacked page bar's quiet
+  way out is small on purpose and passes).
 - **No sheet restyles an element from outside.** Feature CSS names no
   `.ui-*` class (nor a `[class…]` selector matching one), `ui-*` tag,
   `[ui…]` attribute, stamped look or state only a design-system element
