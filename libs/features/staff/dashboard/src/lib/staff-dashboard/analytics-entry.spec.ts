@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { AccessScope, BarberId, LocalDate, UserId } from '@core/primitives';
 import {
   barberFixture,
@@ -132,6 +132,23 @@ describe('AnalyticsEntry.pending', () => {
     const team = [ending('georgi', 3)];
     expect(entry({ barbers: team, teamKnown: false }).pending()).toBe(0);
     expect(entry({ barbers: team, today: null }).pending()).toBe(0);
+  });
+
+  it('stands on the bar for a reader, and never on a phone, where the tab stands in for it', () => {
+    const team = [ending('georgi', 3)];
+    expect(entry({ barbers: team }).shown()).toBe(true);
+    expect(entry({ barbers: team, reads: false }).shown()).toBe(false);
+    // A phone's window (the tab bar's own breakpoint, read by `AppTabs`).
+    vi.stubGlobal('matchMedia', () => ({
+      matches: true,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+    try {
+      expect(entry({ barbers: team }).shown()).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('puts the count on the phone’s «Анализи» tab, once it is an answer', () => {

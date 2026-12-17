@@ -21,179 +21,9 @@
  *
  * Scoped like the main sheet (emulated encapsulation), and the scoping is
  * per sheet — `@keyframes` names included, which Angular renames and
- * rewrites only within the sheet that declares them. The one animation
- * here (`staff-fab-rise`) travels with its keyframes, so the scoped name
- * still matches.
+ * rewrites only within the sheet that declares them, so an animation here
+ * travels with its keyframes.
  */
-
-/* ── The write actions ─────────────────────────────────────────────────
- *
- * Lives in `ui-page-action-bar` rather than as a fixed island: the bar
- * already owns the house chrome fade, the safe-area floor and the trailing
- * thumb-zone dock, and a second hand-rolled bottom edge on one page is how a
- * product ends up with two of them.
- *
- * `uiPrimaryAction` marks it as the bar's primary so it docks trailing at every
- * viewport, hugging its intrinsic width (owner ruling 2026-07-25 — no
- * full-width spread anywhere).
- */
-.staff-fab {
-  /* The expanded run rises OUT of this box, so it anchors rather than flows. */
-  position: relative;
-  display: flex;
-  justify-content: flex-end;
-}
-
-/* The 52 rung — the largest of the exact 36/44/52 control scale, which is
-   what a single always-present primary earns.
-
-   PRIMARY, not accent: accent is the schedule's own signal — the now-line,
-   today's column, the selected day, a booked block. Spending it again on
-   permanent chrome puts the loudest colour on the one thing that never
-   changes and competes with every live marker on the surface. */
-.staff-fab__trigger {
-  inline-size: var(--control-size-large, 52px);
-  block-size: var(--control-size-large, 52px);
-  border: 0;
-  border-radius: 50%;
-  corner-shape: round;
-  background: var(--sys-color-primary);
-  color: var(--sys-color-on-primary);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  box-shadow: var(--sys-elevation-raised, 0 2px 12px rgb(0 0 0 / 18%));
-  transition: transform 180ms var(--sys-motion-ease-standard, ease-out);
-}
-
-.staff-fab[data-open] .staff-fab__trigger {
-  transform: rotate(45deg);
-}
-
-@media (hover: hover) {
-  .staff-fab__trigger:hover {
-    filter: brightness(1.06);
-  }
-}
-
-/* Ungated `:active` mirror — a tap must show what a hover would. */
-.staff-fab__trigger:active {
-  transform: scale(0.94);
-}
-
-.staff-fab[data-open] .staff-fab__trigger:active {
-  transform: rotate(45deg) scale(0.94);
-}
-
-.staff-fab__trigger:focus-visible,
-.staff-fab__action:focus-visible {
-  outline: 2px solid var(--sys-color-primary);
-  outline-offset: 2px;
-}
-
-/* Rises out of the bar rather than growing it: the bar's height is the page's
-   bottom rhythm and must not jump when the cluster opens. */
-.staff-fab__actions {
-  position: absolute;
-  inset-block-end: 100%;
-  inset-inline-end: 0;
-  padding-block-end: var(--sys-space-tight);
-
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: var(--sys-space-tight);
-}
-
-/* Label BESIDE the icon, never a bare circle: a fan of unlabelled glyphs
-   makes a receptionist guess which one blocks time and which books someone. */
-.staff-fab__action {
-  display: flex;
-  align-items: center;
-  gap: var(--sys-space-compact);
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-
-  /* Staggered by index so the run reads as one gesture rather than three
-     things appearing at once. */
-  animation: staff-fab-rise 160ms var(--sys-motion-ease-standard, ease-out)
-    backwards;
-  animation-delay: calc(var(--staff-fab-index, 0) * 40ms);
-}
-
-.staff-fab__action-label {
-  padding: calc(var(--sys-space-unit) * 1.5) var(--sys-space-compact);
-  border-radius: var(--control-radius-regular);
-  corner-shape: var(--sys-corner-shape);
-  background: var(--sys-color-surface);
-  color: var(--sys-color-foreground);
-  box-shadow: var(--sys-elevation-raised, 0 1px 6px rgb(0 0 0 / 14%));
-  white-space: nowrap;
-}
-
-.staff-fab__action-icon {
-  inline-size: var(--control-size-regular, 44px);
-  block-size: var(--control-size-regular, 44px);
-  border-radius: 50%;
-  corner-shape: round;
-  display: grid;
-  place-items: center;
-  background: var(--sys-color-surface);
-  color: var(--sys-color-primary);
-  box-shadow: var(--sys-elevation-raised, 0 2px 10px rgb(0 0 0 / 16%));
-}
-
-@media (hover: hover) {
-  .staff-fab__action:hover .staff-fab__action-icon {
-    filter: brightness(0.96);
-  }
-}
-
-.staff-fab__action:active .staff-fab__action-icon {
-  transform: scale(0.94);
-}
-
-.staff-fab__scrim {
-  position: fixed;
-  inset: 0;
-  z-index: 39;
-  border: 0;
-  padding: 0;
-  background: transparent;
-  cursor: default;
-}
-
-@keyframes staff-fab-rise {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* Motion is decoration here — the cluster works identically without it. */
-@media (prefers-reduced-motion: reduce) {
-  .staff-fab__trigger,
-  .staff-fab__action {
-    transition: none;
-    animation: none;
-  }
-
-  .staff-fab__trigger:active,
-  .staff-fab[data-open] .staff-fab__trigger:active,
-  .staff-fab__action:active .staff-fab__action-icon {
-    transform: none;
-  }
-
-  .staff-fab[data-open] .staff-fab__trigger {
-    transform: rotate(45deg);
-  }
-}
 
 /* ── The page's top toolbar ────────────────────────────────────────────
  *
@@ -293,10 +123,14 @@
  * A menu on a phone — a receptionist switches DAY two hundred times a shift
  * and VIEW once, so the day pill wins the phone's row — and an icon-only
  * capsule segmented control from 600px of bar, where four 44px segments fit
- * beside the pill and the cluster: Apple's own split between iPhone and
- * iPad. Both are rendered; the bar's own width shows one, and the hidden
- * carrier is `display: none`, out of the accessibility tree. The segmented
- * control is a VIEW toggle, which is the one thing that control is for. */
+ * beside the pill and the item group: Apple's own split between iPhone and
+ * iPad. The menu is in the item group only while the bar is compact (an
+ * `@if` on the same width, `regular-bar.ts`; a regular bar's group leads
+ * with the view-options button the menu's «Настройки» row was), so the
+ * group's capsule ends on the items it draws; the segments are hidden here
+ * below that width, `display: none`, out of the accessibility tree. The
+ * segmented control is a VIEW toggle, which is the one thing that control
+ * is for. */
 .staff-toolbar {
   container: staff-toolbar / inline-size;
 }
@@ -306,26 +140,12 @@
 }
 
 /* The `staff-toolbar` breakpoint, 37.5rem here and in the search's query
-   below, is `REGULAR_BAR_REM` in `regular-bar.ts`, where the chart
-   button reads the same bar width to show its title: change them together. */
+   below, is `REGULAR_BAR_REM` in `regular-bar.ts`, where the view menu
+   leaves the group for the view-options button and the chart button shows
+   its title by the same bar width: change them together. */
 @container staff-toolbar (width >= 37.5rem) {
   .staff-view-segments {
     display: inline-flex;
-  }
-
-  .staff-view-menu {
-    display: none;
-  }
-
-  /* With the menu gone the cluster's first DRAWN segment is the one after
-     it — the chart, or search where the chart is not offered — and it takes
-     the group's leading capsule pair. The menu is still the wrapper's
-     `:first-child` (`shared/staff-cluster.css`), so that rule alone left the
-     leading end on the subtle rung against a capsule at the trailing one. */
-  .staff-cluster > .staff-view-menu + .staff-cluster__item {
-    border-start-start-radius: calc(var(--control-size-regular) / 2);
-    border-end-start-radius: calc(var(--control-size-regular) / 2);
-    corner-shape: round;
   }
 }
 
@@ -862,26 +682,33 @@
 }
 
 /* ── THE UNDO TOAST ────────────────────────────────────────────────────
-   Raised over a page that keeps a dock at the bottom (the visit sheet's
-   action bar, the agenda's own controls), so it clears one large control
-   plus a breath rather than sitting on top of `Запази`. The toast's own
-   knob, set on this page's host: the page's toast inherits it. */
+   Raised over the page's own room only: the bottom bar (`.staff-bar`, one
+   large control — «Към сега», ＋ — plus a breath) and, on a phone, the tab
+   bar it stands on, so a receipt never sits on ＋. An open sheet's docked
+   Save is the toast's own business (A.16): on a phone it clears the sheet's
+   bar in place of this, and wider the sheet is a centred dialog. The
+   toast's own knob, set on this page's host: the page's toast inherits it.
+   The tab bar counts WITHOUT the safe area: the app's `--cr-tab-bar-inset`
+   (0 where there is no tab bar) already holds the home indicator's strip,
+   and the toast stands on that strip itself (`toast.css`), so counting it
+   here as well raised the toast a second strip on a notched phone. */
 :host {
   --ui-toast-clearance: calc(
-    var(--control-size-large) + var(--sys-space-comfortable)
+    max(0px, var(--cr-tab-bar-inset, 0px) - env(safe-area-inset-bottom, 0px)) +
+      var(--control-size-large) + var(--sys-space-comfortable)
   );
 }
 
 /* ── ON A PHONE THE SCHEDULE IS A TAB (2026-12-14) ─────────────────────
- * The tab bar is the way out there: «Анализи» is a tab, and so is
+ * The tab bar is the way out there: «Анализи» is a tab (the chart button
+ * leaves the toolbar's group, `AnalyticsEntry.shown`), and so is
  * «Профил», which holds the menu the account face opened. The toolbar keeps
  * what you look at and how — view · search · filter — and the bottom bar
  * keeps the way back to now and ＋, raised above the tabs. The breakpoint is
  * the tab bar's own. */
 @media (max-width: 760px) {
   .staff-bar cr-account-menu,
-  .staff-search-entry,
-  .staff-analytics-open {
+  .staff-search-entry {
     display: none;
   }
 

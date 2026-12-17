@@ -1478,6 +1478,7 @@
       "blockOnBlock": "Блокираното време не може да застъпва друго блокирано време.",
       "statusFilterFreeTimeNote": "Само в изгледа „{{view}}“",
       "viewSettings": "Настройки",
+      "viewOptions": "Настройки на изгледа",
       "fieldsCount": "{{count}} от {{total}}",
       "field": {
         "avatar": "Аватар на клиента",

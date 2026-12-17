@@ -78,8 +78,8 @@ export function analyticsEntryQueryOf(
  * Since the owner's ruling of 2026-11-25 (Q2) it is the shop's view: it
  * carries its word from 600px of bar, and a badge counting the decisions
  * «Анализи» opens with (`pending`). On a phone the tab bar's «Анализи» is
- * the way in (2026-12-14): the button is hidden there and the tab carries
- * the count (`AppTabs.analyticsPending`).
+ * the way in (2026-12-14): the button is not on the bar there (`shown`) and
+ * the tab carries the count (`AppTabs.analyticsPending`).
  */
 @Injectable()
 export class AnalyticsEntry {
@@ -87,6 +87,7 @@ export class AnalyticsEntry {
   private readonly router = inject(Router);
   private readonly team = inject(TeamCatalogService);
   private readonly day = inject(StaffDayStore);
+  private readonly tabs = inject(AppTabs);
 
   private readonly scope = computed(() =>
     this.access.scopeOf(StaffCapability.Analytics),
@@ -96,6 +97,15 @@ export class AnalyticsEntry {
   readonly reads = computed(() =>
     this.access.opens(RouteCapabilities.Analytics),
   );
+
+  /**
+   * The chart button stands on the bar: the person reads analytics and the
+   * window is not a phone's, where the tab bar's «Анализи» stands in for
+   * it (≙ a toolbar item behind an `if`). Out of the DOM there, not
+   * hidden: the bar's item group rounds the ends it finds, and a hidden
+   * first item would keep the capsule's leading end for itself.
+   */
+  readonly shown = computed(() => this.reads() && !this.tabs.phone());
 
   /**
    * How many decisions «Анализи» opens with — the team's last days
@@ -129,11 +139,10 @@ export class AnalyticsEntry {
     // The same count on the phone's «Анализи» tab, which stands in for the
     // chart button there. Only an answer is passed on: the 0 before the
     // team and the shop's today are known is not one.
-    const tabs = inject(AppTabs);
     effect(() => {
       const count = this.pending();
       if (this.day.todayKey() === null || !this.team.teamKnown()) return;
-      tabs.reportAnalyticsPending(count);
+      this.tabs.reportAnalyticsPending(count);
     });
   }
 

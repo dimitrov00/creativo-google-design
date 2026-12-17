@@ -438,9 +438,10 @@ comment.
     no token file defines. The card's rule goes; the icon's own turn stays.
   - The staff FAB's literal `180ms` and `160ms`
     (`staff-dashboard.chrome.css`, `.staff-fab__trigger` and
-    `.staff-fab__action`). The FAB is not rendered today
-    (`staff-dashboard.spec.ts` asserts that it is absent), so these take
-    tokens when it returns.
+    `.staff-fab__action`): closed by deletion (2026-12-17, R17). No template
+    drew the FAB (`staff-dashboard.spec.ts` asserts that it is absent), so
+    its rules went with the schedule's other dead CSS; a FAB that returns
+    is written on the motion tokens.
 - **Named as not owed, each with its reason:**
   - The three exceptions above.
   - The loops: `ui-progress-view`'s spin, `ui-progress-disc`'s turning ring
