@@ -6,7 +6,6 @@ import {
 } from './frame-draft';
 import { commitOf, draftCommitLegsOf, seedDraft, spanOf } from './visit-seed';
 import { SHEET_STAGED, climbStages } from '../staged-render';
-import { SwipeToDeleteDirective } from '../swipe-to-delete/swipe-to-delete.directive';
 import { NgTemplateOutlet } from '@angular/common';
 import type { RowVerb } from '../row-verb';
 import { clientQueryShapeWords } from '../tag-words';
@@ -178,6 +177,8 @@ import {
   UiMenuTrigger,
   UiSheetActionBar,
   UiSheetHeadline,
+  UiSwipeAction,
+  UiSwipeActions,
 } from '@creativo/ui/patterns';
 import {
   UiButtonStyleDirective,
@@ -237,7 +238,6 @@ const TRACK_DAY_END: TrackMinute = TrackMinute.ofProven(DAY_MINUTES);
   selector: 'lib-staff-visit-editor',
   imports: [
     NgTemplateOutlet,
-    SwipeToDeleteDirective,
     StaffTimeGrid,
     TranslocoDirective,
     UiAvatar,
@@ -280,6 +280,8 @@ const TRACK_DAY_END: TrackMinute = TrackMinute.ofProven(DAY_MINUTES);
     UiTextField,
     UiSearchField,
     UiSheetHeadline,
+    UiSwipeAction,
+    UiSwipeActions,
     UiTimeField,
     UiUnitField,
     UiVisuallyHiddenDirective,

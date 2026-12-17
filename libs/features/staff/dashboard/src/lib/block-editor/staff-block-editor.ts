@@ -79,9 +79,10 @@ import {
   UiMenuTrigger,
   UiSheetActionBar,
   UiSheetHeadline,
+  UiSwipeAction,
+  UiSwipeActions,
 } from '@creativo/ui/patterns';
 import { injectFrameFullscreen } from '../shared/frame-fullscreen';
-import { SwipeToDeleteDirective } from '../swipe-to-delete/swipe-to-delete.directive';
 import { StaffTimeline } from '../timeline/staff-timeline';
 
 import {
@@ -350,10 +351,11 @@ function weekdayName(
     UiMenuTrigger,
     UiSheetActionBar,
     UiSheetHeadline,
+    UiSwipeAction,
+    UiSwipeActions,
     UiDatePill,
     StaffTimeGrid,
     StaffTimeline,
-    SwipeToDeleteDirective,
   ],
   templateUrl: './staff-block-editor.html',
   // The visit editor's stylesheets, shared on purpose: the header, the frame

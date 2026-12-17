@@ -263,37 +263,34 @@
     >
       @for (barber of chosenBarbers(); track barber.id) { @if
       (chosenBarbers().length > 1) {
-      <li
-        class="staff-visit__swipe"
-        libSwipeToDelete
-        [attr.data-testid]="'staff-block-barber-' + barber.id"
-        (deleted)="removeBarber(barber.id)"
-      >
-        <ui-list-row
-          uiSize="large"
-          uiAlignment="leading"
-          uiLabelWraps
-          class="staff-visit__swipe-content"
-        >
-          <span uiLeading class="staff-visit__face">
-            <ui-avatar [uiSrc]="barber.avatarSrc" [uiName]="barber.label" />
-            <span
-              class="staff-visit__swatch"
-              [attr.data-barber-tone]="barber.tone"
-              aria-hidden="true"
-            ></span>
-          </span>
-          {{ barber.label }}
-        </ui-list-row>
-        <button
-          type="button"
-          class="staff-visit__swipe-action"
-          [attr.aria-label]="t('staff.block.removeBarber') + ': ' + barber.label"
-          [attr.data-testid]="'staff-block-remove-barber-' + barber.id"
-          (click)="removeBarber(barber.id)"
-        >
-          <ui-icon uiName="booking.removeLine" />
-        </button>
+      <li [attr.data-testid]="'staff-block-barber-' + barber.id">
+        <!-- ≙ `.swipeActions` with a `Button(role: .destructive)`: the red
+             «Премахни» behind the trailing edge, which a full swipe runs, and
+             Tab reaches (focus arriving on it opens the edge). -->
+        <ui-swipe-actions>
+          <ui-list-row uiSize="large" uiAlignment="leading" uiLabelWraps>
+            <span uiLeading class="staff-visit__face">
+              <ui-avatar [uiSrc]="barber.avatarSrc" [uiName]="barber.label" />
+              <span
+                class="staff-visit__swatch"
+                [attr.data-barber-tone]="barber.tone"
+                aria-hidden="true"
+              ></span>
+            </span>
+            {{ barber.label }}
+          </ui-list-row>
+          <button
+            uiSwipeAction
+            uiTrailing
+            uiRole="destructive"
+            [attr.aria-label]="t('staff.block.removeBarber') + ': ' + barber.label"
+            [attr.data-testid]="'staff-block-remove-barber-' + barber.id"
+            (click)="removeBarber(barber.id)"
+          >
+            <ui-icon uiName="booking.removeLine" />
+            {{ t('staff.visit.remove') }}
+          </button>
+        </ui-swipe-actions>
       </li>
       } @else {
       <li
