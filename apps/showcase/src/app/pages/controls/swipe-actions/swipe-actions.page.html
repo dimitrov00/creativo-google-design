@@ -29,10 +29,12 @@
         past the question, so a destructive action still opens its
         <code>ui-alert</code>.
       </sc-practice>
-      <sc-practice scLead="Keep an action neutral unless it destroys.">
-        <code>uiTint</code> is <code>neutral</code>, the ink, or
-        <code>destructive</code>, the red. There is no accent tint: on an orange
-        fill the word would have to be white, and words stay in ink.
+      <sc-practice scLead="Say a destructive action with its role.">
+        <code>uiRole="destructive"</code> fills an action red, as SwiftUI does a
+        <code>Button(role: .destructive)</code> in its swipe actions. Without a
+        role an action is the ink. There is no tint input and no accent action:
+        on an orange fill the word would have to be white, and words stay in
+        ink.
       </sc-practice>
       <sc-practice
         scLead="Reach for ui-menu when the actions should stay in view."
@@ -163,10 +165,11 @@
 
   <sc-demo scTitle="A destructive action">
     <ng-container scAbout>
-      <code>uiTint="destructive"</code> fills an action with the destructive
-      red. Here Delete is first, so it is the outermost action and the one a
-      full swipe runs: pull on past the actions and it takes the whole edge, let
-      go there and it runs. Either way only the button is pressed, and the
+      <code>uiRole="destructive"</code> fills an action with the destructive
+      red, as <code>Button(role: .destructive)</code> does in SwiftUI. Here
+      Delete is first, so it is the outermost action and the one a full swipe
+      runs: pull on past the actions and it takes the whole edge, let go there
+      and it runs. Either way only the button is pressed, and the
       <code>ui-alert</code> still asks.
     </ng-container>
     <ui-stack
@@ -188,7 +191,7 @@
           <button
             uiSwipeAction
             uiTrailing
-            uiTint="destructive"
+            uiRole="destructive"
             (click)="asking.set(1)"
           >
             <ui-icon uiName="booking.removeLine" />
@@ -212,7 +215,7 @@
           <button
             uiSwipeAction
             uiTrailing
-            uiTint="destructive"
+            uiRole="destructive"
             (click)="asking.set(2)"
           >
             <ui-icon uiName="booking.removeLine" />
@@ -296,12 +299,78 @@
     </ui-stack>
   </sc-demo>
 
+  <sc-demo scTitle="In a sheet">
+    <ng-container scAbout>
+      An open row is the topmost thing on the page, so it takes the page's
+      dismissals first. Open the sheet and open a row in it, by a swipe or by
+      Tab. Press Escape: the row closes and the sheet stays. Press it again and
+      the sheet closes. A press anywhere outside the open row closes it too, and
+      still does what it does there. If focus was on an action when the row
+      closed, it goes back to the row.
+    </ng-container>
+    <button
+      type="button"
+      uiButton
+      uiButtonStyle="bordered"
+      uiTint="neutral"
+      (click)="sheetOpen.set(true)"
+    >
+      Programs
+    </button>
+    <ui-modal-sheet
+      sheetId="sc-swipe-in-a-sheet"
+      labelledBy="sc-swipe-in-a-sheet-title"
+      closeLabel="Close"
+      [fitted]="true"
+      [open]="sheetOpen()"
+      (dismissed)="sheetOpen.set(false)"
+    >
+      <span sheet-title>Programs</span>
+      <div class="swipe-actions__sheet-body">
+        <h2
+          id="sc-swipe-in-a-sheet-title"
+          uiSheetLargeTitle
+          uiText
+          uiFont="largeTitle"
+        >
+          Programs
+        </h2>
+        <ui-list-group>
+          <ui-swipe-actions>
+            <button
+              uiListRow
+              type="button"
+              [uiInteractive]="true"
+              (click)="ran('Opened', 1)"
+            >
+              Barbering fundamentals
+            </button>
+            <button uiSwipeAction uiTrailing (click)="ran('Duplicate', 1)">
+              <ui-icon uiName="program.duplicate" />
+              Duplicate
+            </button>
+          </ui-swipe-actions>
+          <ui-swipe-actions>
+            <ui-list-row>Beard and razor</ui-list-row>
+            <button uiSwipeAction uiTrailing (click)="ran('Duplicate', 2)">
+              <ui-icon uiName="program.duplicate" />
+              Duplicate
+            </button>
+          </ui-swipe-actions>
+        </ui-list-group>
+        <p scCaption scLive>last: {{ last() }}</p>
+      </div>
+    </ui-modal-sheet>
+  </sc-demo>
+
   <sc-section scTitle="Keyboard">
     <ng-container scAbout>
       The actions are native buttons, in the tab order whether the row is open
       or not, so a keyboard and a screen reader reach them without a gesture.
-      Focus arriving on an action opens its edge, and focus leaving the row
-      closes it.
+      Focus arriving on an action opens its edge, and focus leaving the row, or
+      going back from an action onto the row, closes it. An action that holds
+      focus is always shown: when its row closes, focus goes back to the row, to
+      its own control or, in a row with none, to the row itself.
     </ng-container>
     <sc-keys [scKeys]="keys" scLabel="Swipe actions keys" />
   </sc-section>
