@@ -150,8 +150,10 @@ tabular-nums` on every element because the `font` shorthand resets it. An
   controls carry their own. `thin` and `regular` are translucent glass;
   `thick` is near-solid (92%) and is the material of a sheet or a panel over
   photos and maps, and a card that floats over a photo or a map is a panel.
-  An icon button on a bar is glass (`uiButtonStyle="glass"`, or `uiMaterial`
-  on a quiet button), and its hover and press tint mixes into the material,
+  An icon button in a floating bar is glass by its place (≙ iOS 26
+  `.buttonStyle(.glass)`); in a top or bottom bar it is the gray chip
+  (`bordered`, neutral; `button.context.ts`), frosted where content scrolls
+  under the bar. A glass button's hover and press tint mixes into its material,
   never replaces it. A small icon button over media keeps the on-media glass
   film (`button.css`, «ON MEDIA»), as the photo viewer's close button and the
   site header over the hero do (owner, 2026-12-03). It takes the film from
@@ -447,9 +449,8 @@ comment.
     (`staff-dashboard.chrome.css`, `.staff-fab__trigger` and
     `.staff-fab__action`): closed by deletion (2026-12-17). No template
     drew the FAB (`staff-dashboard.spec.ts` asserts that it is absent), so
-    its rules were ruled dead and went with the rest of the dead feature
-    CSS listed after PR #230; a FAB that returns is written on the motion
-    tokens.
+    its rules were deleted with the other dead feature CSS; a FAB that
+    returns is written on the motion tokens.
 - **Named as not owed, each with its reason:**
   - The three exceptions above.
   - The loops: `ui-progress-view`'s spin, `ui-progress-disc`'s turning ring

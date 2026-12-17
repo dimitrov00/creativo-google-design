@@ -3960,9 +3960,8 @@ Item 33b follows the merge.
         (`staff-dashboard.chrome.css`, `.staff-fab__trigger` and
         `.staff-fab__action`): closed by deletion (2026-12-17). No template
         drew the FAB (`staff-dashboard.spec.ts` asserts that it is absent), so
-        its rules were ruled dead and went with the rest of the dead feature
-        CSS listed after PR #230; a FAB that returns is written on the motion
-        tokens.
+        its rules were deleted with the other dead feature CSS; a FAB that
+        returns is written on the motion tokens.
     - **Named as not owed, each with its reason:**
       - The three exceptions above.
       - The loops: `ui-progress-view`'s spin, `ui-progress-disc`'s turning ring
