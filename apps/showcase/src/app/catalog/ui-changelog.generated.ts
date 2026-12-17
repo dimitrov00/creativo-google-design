@@ -54,6 +54,10 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   'libs/ui/button/src/lib/button/button.ts': [
     {
       date: '2026-12-17',
+      subject: "docs(ui): the action bar's glass is cited for that bar alone",
+    },
+    {
+      date: '2026-12-17',
       subject: 'feat(ui): floating bars stand their buttons on glass',
     },
     {
@@ -84,11 +88,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-16',
       subject:
         "chore(ui): the environment's guards are on and the old inputs are gone (#226)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): badges, avatars, progress and section headers take their context (#224)',
     },
   ],
   'libs/ui/controls/src/lib/detail-sheet/detail-sheet.ts': [
@@ -2785,6 +2784,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-17',
       subject:
+        "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
+    },
+    {
+      date: '2026-12-17',
+      subject:
         "docs(ui): the disabled stamp's comment names every control that writes it",
     },
     {
@@ -2814,17 +2818,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
     },
   ],
   'libs/ui/modifiers/src/lib/foreground.directive.ts': [
     {
       date: '2026-12-17',
       subject:
+        "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
+    },
+    {
+      date: '2026-12-17',
+      subject:
         "docs(ui): the disabled stamp's comment names every control that writes it",
     },
     {
@@ -2854,17 +2858,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
     },
   ],
   'libs/ui/modifiers/src/lib/frame.directive.ts': [
     {
       date: '2026-12-17',
       subject:
+        "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
+    },
+    {
+      date: '2026-12-17',
+      subject:
         "docs(ui): the disabled stamp's comment names every control that writes it",
     },
     {
@@ -2894,17 +2898,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
     },
   ],
   'libs/ui/modifiers/src/lib/interactive.directive.ts': [
     {
       date: '2026-12-17',
       subject:
+        "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
+    },
+    {
+      date: '2026-12-17',
+      subject:
         "docs(ui): the disabled stamp's comment names every control that writes it",
     },
     {
@@ -2934,17 +2938,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
     },
   ],
   'libs/ui/modifiers/src/lib/line-limit.directive.ts': [
     {
       date: '2026-12-17',
       subject:
+        "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
+    },
+    {
+      date: '2026-12-17',
+      subject:
         "docs(ui): the disabled stamp's comment names every control that writes it",
     },
     {
@@ -2974,17 +2978,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
     },
   ],
   'libs/ui/modifiers/src/lib/link.directive.ts': [
     {
       date: '2026-12-17',
       subject:
+        "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
+    },
+    {
+      date: '2026-12-17',
+      subject:
         "docs(ui): the disabled stamp's comment names every control that writes it",
     },
     {
@@ -3014,17 +3018,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
     },
   ],
   'libs/ui/modifiers/src/lib/material.directive.ts': [
     {
       date: '2026-12-17',
       subject:
+        "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
+    },
+    {
+      date: '2026-12-17',
+      subject:
         "docs(ui): the disabled stamp's comment names every control that writes it",
     },
     {
@@ -3054,17 +3058,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
     },
   ],
   'libs/ui/modifiers/src/lib/multiline-text-alignment.directive.ts': [
     {
       date: '2026-12-17',
       subject:
+        "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
+    },
+    {
+      date: '2026-12-17',
+      subject:
         "docs(ui): the disabled stamp's comment names every control that writes it",
     },
     {
@@ -3094,17 +3098,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
     },
   ],
   'libs/ui/modifiers/src/lib/overlay.directive.ts': [
     {
       date: '2026-12-17',
       subject:
+        "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
+    },
+    {
+      date: '2026-12-17',
+      subject:
         "docs(ui): the disabled stamp's comment names every control that writes it",
     },
     {
@@ -3134,17 +3138,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
     },
   ],
   'libs/ui/modifiers/src/lib/padding.directive.ts': [
     {
       date: '2026-12-17',
       subject:
+        "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
+    },
+    {
+      date: '2026-12-17',
+      subject:
         "docs(ui): the disabled stamp's comment names every control that writes it",
     },
     {
@@ -3174,17 +3178,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
     },
   ],
   'libs/ui/modifiers/src/lib/radius.directive.ts': [
     {
       date: '2026-12-17',
       subject:
+        "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
+    },
+    {
+      date: '2026-12-17',
+      subject:
         "docs(ui): the disabled stamp's comment names every control that writes it",
     },
     {
@@ -3214,17 +3218,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
     },
   ],
   'libs/ui/modifiers/src/lib/reorder.directive.ts': [
     {
       date: '2026-12-17',
       subject:
+        "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
+    },
+    {
+      date: '2026-12-17',
+      subject:
         "docs(ui): the disabled stamp's comment names every control that writes it",
     },
     {
@@ -3254,17 +3258,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
     },
   ],
   'libs/ui/modifiers/src/lib/reveal.directive.ts': [
     {
       date: '2026-12-17',
       subject:
+        "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
+    },
+    {
+      date: '2026-12-17',
+      subject:
         "docs(ui): the disabled stamp's comment names every control that writes it",
     },
     {
@@ -3294,17 +3298,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
     },
   ],
   'libs/ui/modifiers/src/lib/text.directive.ts': [
     {
       date: '2026-12-17',
       subject:
+        "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
+    },
+    {
+      date: '2026-12-17',
+      subject:
         "docs(ui): the disabled stamp's comment names every control that writes it",
     },
     {
@@ -3334,17 +3338,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
     },
   ],
   'libs/ui/modifiers/src/lib/visually-hidden.directive.ts': [
     {
       date: '2026-12-17',
       subject:
+        "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
+    },
+    {
+      date: '2026-12-17',
+      subject:
         "docs(ui): the disabled stamp's comment names every control that writes it",
     },
     {
@@ -3374,17 +3378,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
     },
   ],
   'libs/ui/modifiers/src/lib/weight.directive.ts': [
     {
       date: '2026-12-17',
       subject:
+        "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
+    },
+    {
+      date: '2026-12-17',
+      subject:
         "docs(ui): the disabled stamp's comment names every control that writes it",
     },
     {
@@ -3414,11 +3418,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
     },
   ],
   'libs/ui/charts/src/lib/bar-chart/bar-chart.ts': [
