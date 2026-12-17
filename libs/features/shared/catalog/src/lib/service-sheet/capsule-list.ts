@@ -7,7 +7,7 @@ import {
 import { UiBadge } from '@creativo/ui/button';
 import type { UiIconName } from '@creativo/ui/icons';
 import { UiFlow, UiStack } from '@creativo/ui/layout';
-import { UiTextDirective } from '@creativo/ui/modifiers';
+import { UiSectionHeader } from '@creativo/ui/patterns';
 
 /** One display capsule — an optional semantic glyph beside its label. */
 export interface CapsuleVm {
@@ -18,7 +18,9 @@ export interface CapsuleVm {
 
 /**
  * Headed capsule list — the service sheet's "options" section: an h3
- * header over a wrapping row of non-interactive display capsules.
+ * heading over a wrapping row of non-interactive display capsules. The
+ * heading is a `ui-section-header`, so it speaks as its container says
+ * (the sheet's sections say `increased`: a module head, client card #10).
  *
  * Capsules are for OPTIONS: mutually-exclusive, descriptive choices that
  * re-price one service. A manifest of things that exist elsewhere in the
@@ -36,10 +38,12 @@ export interface CapsuleVm {
  */
 @Component({
   selector: 'cr-capsule-list',
-  imports: [UiBadge, UiFlow, UiStack, UiTextDirective],
+  imports: [UiBadge, UiFlow, UiSectionHeader, UiStack],
   template: `
-    <ui-stack uiSpacing="regular">
-      <h3 uiText uiFont="title3">{{ heading() }}</h3>
+    <ui-stack uiSpacing="compact">
+      <ui-section-header>
+        <h3 uiTitle>{{ heading() }}</h3>
+      </ui-section-header>
       <ui-flow uiSpacing="compact" uiAlignment="leading" role="list">
         @for (item of items(); track $index) {
           <span
