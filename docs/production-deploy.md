@@ -1018,8 +1018,11 @@ Source: `config/app-check.json`; `apps/functions/src/lib/app-check.ts`
 
 ### Schedules and flags
 
-- [ ] **Check that `CRON_TIME_ZONE` matches the shop.** The six nightly jobs
-      (`closeEndedPeriodsDaily` 02:30 — a barber whose last working day has
+- [ ] **Check that `CRON_TIME_ZONE` matches the shop.** The seven nightly jobs
+      (`foldServiceChangesDaily` 00:05 — a service's scheduled change whose
+      day has come on every shop's clock is folded into its own fields,
+      «Drafts and scheduled changes» in `docs/designs/catalogue-editor.md` —
+      `closeEndedPeriodsDaily` 02:30 — a barber whose last working day has
       passed leaves the team, team onboarding D10 —
       `sweepCapacityDaily` 03:00, `sweepClientStatsPolicyDaily` 03:30,
       `sampleBarberLeadTimeDaily` 04:00, `sweepAnalyticsDaysDaily` 04:30 — the

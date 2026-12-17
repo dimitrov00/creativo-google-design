@@ -1,13 +1,18 @@
 import { ServiceStatus } from '@core/components';
-import type { Service, ServiceCategory } from '@core/entities';
+import type {
+  Service,
+  ServiceCategory,
+  ServiceDraftRecord,
+} from '@core/entities';
 import type { Locale } from '@core/primitives';
 import { CatalogPricingSystem, type CategoryGroup } from '@core/systems';
 import { formatServiceMeta } from '@creativo/features/shared/catalog';
 import { formatCents, formatMinutesRange } from '@creativo/ui/wall-clock';
 import type { CategorySectionVm, ServiceRowVm } from './admin-services.vm';
+import { type DayWording, pendingLine } from './service-schedule.presenter';
 
 /** What the editor's list is worded from. */
-export type ServicesPageInput = {
+export type ServicesPageInput = DayWording & {
   /** `CatalogSystem.byCategory`'s answer — the grouping and the order are its. */
   readonly groups: readonly CategoryGroup<ServiceCategory, Service>[];
   /** The language in view: which text of each name is shown. */
@@ -16,6 +21,8 @@ export type ServicesPageInput = {
   readonly lang: string;
   /** «от» / «from», before a price some barber charges more than. */
   readonly fromLabel: string;
+  /** Every private draft: a drafted service's row says so. */
+  readonly drafts: readonly ServiceDraftRecord[];
 };
 
 /**
@@ -24,8 +31,9 @@ export type ServicesPageInput = {
  * line (`formatServiceMeta`), so the editor never quotes a price the
  * booking page does not. Those are each barber's own offering terms; the
  * service's terms show only while nobody performs it
- * (`CatalogPricingSystem`). The grouping and the order arrive decided;
- * this only words them.
+ * (`CatalogPricingSystem`). Under the name, quietly, what is still to come:
+ * a private draft, a change scheduled from a day (`pendingLine`). The
+ * grouping and the order arrive decided; this only words them.
  */
 export function servicesPageVm(
   input: ServicesPageInput,
@@ -53,5 +61,10 @@ function serviceRowVm(
       spread,
     }),
     archived: service.serviceStatus === ServiceStatus.Archived,
+    pending: pendingLine(
+      service,
+      input.drafts.some((draft) => draft.id === service.id),
+      input,
+    ),
   };
 }

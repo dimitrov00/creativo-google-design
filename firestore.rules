@@ -633,6 +633,18 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // A service's private draft («Drafts and scheduled changes»,
+    // `docs/designs/catalogue-editor.md`): what the catalogue staff saved
+    // without publishing. Only they read it — the roles `editCatalog` admits
+    // (`Roles.CATALOG`) — never a client, a barber or the front desk; only
+    // `editCatalog` writes it. A change scheduled for a later day sits on the
+    // service itself (its `scheduled*` fields) and is public with it: the
+    // booking prices a visit on that day by it.
+    match /serviceDrafts/{serviceId} {
+      allow read: if isCatalogManager();
+      allow write: if false;
+    }
+
     // A barber is public unless `DRAFT` (team onboarding D3): a record being
     // set up — someone who may still be working out notice elsewhere — is
     // read by staff only. `/book` queries `barberStatus == 'PUBLIC'`, which

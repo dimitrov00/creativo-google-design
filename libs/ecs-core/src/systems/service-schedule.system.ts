@@ -128,6 +128,16 @@ export const ServiceScheduleSystem = {
   },
 
   /**
+   * The first day a change may start ({@link startsAfterToday}): the day
+   * after the latest shop's today — what a date picker offers first and
+   * opens on. `null` with no shop to read a day from.
+   */
+  earliestStart(shopDays: readonly LocalDate[]): LocalDate | null {
+    const latest = extremeOf(shopDays, 1);
+    return latest === null ? null : LocalDate.addDays(latest, 1);
+  },
+
+  /**
    * Is the service's change due to be folded in? Once EVERY shop's today
    * (`shopDays`) has reached its date: a shop whose clock is behind still
    * prices its visits by {@link asOf} until then. Never with no shop to

@@ -174,6 +174,24 @@ describe('ServiceScheduleSystem', () => {
     });
   });
 
+  describe('earliestStart', () => {
+    it('is the day after the latest shop’s today, and admitted', () => {
+      const earliest = ServiceScheduleSystem.earliestStart([FEB_28, MAR_1]);
+      expect(earliest).toBe('2027-03-02');
+      expect(
+        ServiceScheduleSystem.startsAfterToday(earliest ?? MAR_1, [
+          FEB_28,
+          MAR_1,
+        ]).ok,
+      ).toBe(true);
+      expect(ServiceScheduleSystem.earliestStart([FEB_28])).toBe(MAR_1);
+    });
+
+    it('no shop to read a day from: none', () => {
+      expect(ServiceScheduleSystem.earliestStart([])).toBeNull();
+    });
+  });
+
   describe('isDue', () => {
     it('due once every shop has reached the date', () => {
       expect(ServiceScheduleSystem.isDue(SCHEDULED, [FEB_28])).toBe(false);

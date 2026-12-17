@@ -38,6 +38,15 @@ export type ServiceSchedule = {
   readonly scheduledCleanupMinutes: MinuteCount | null;
 };
 
+/**
+ * A slice field with nothing in it: `null`, or absent altogether — a
+ * service document written before the slice existed stores none of it,
+ * and reads as nothing scheduled, never as half a change.
+ */
+function unset<T>(value: T | null): value is null {
+  return value === null || value === undefined;
+}
+
 export const ServiceSchedule = {
   /** The slice's nine field names, ascending — what a schedule's audit row names. */
   FIELDS: [
@@ -100,15 +109,15 @@ export const ServiceSchedule = {
       scheduledCleanupMinutes,
     } = slice;
     if (
-      scheduledFromLocalDate === null ||
-      scheduledName === null ||
-      scheduledDescription === null ||
-      scheduledCategoryId === null ||
-      scheduledPriceCents === null ||
-      scheduledCurrency === null ||
-      scheduledDurationMinutes === null ||
-      scheduledSetupMinutes === null ||
-      scheduledCleanupMinutes === null
+      unset(scheduledFromLocalDate) ||
+      unset(scheduledName) ||
+      unset(scheduledDescription) ||
+      unset(scheduledCategoryId) ||
+      unset(scheduledPriceCents) ||
+      unset(scheduledCurrency) ||
+      unset(scheduledDurationMinutes) ||
+      unset(scheduledSetupMinutes) ||
+      unset(scheduledCleanupMinutes)
     ) {
       return null;
     }

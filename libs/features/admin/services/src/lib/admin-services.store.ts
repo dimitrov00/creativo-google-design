@@ -10,11 +10,20 @@ import {
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { combineLatest, map, startWith, switchMap } from 'rxjs';
 import { CatalogEdit, type CatalogCall, type MediaRef } from '@core/components';
-import type { Service, ServiceCategory } from '@core/entities';
+import type {
+  Service,
+  ServiceCategory,
+  ServiceDraftRecord,
+} from '@core/entities';
 import { PipelineError, PipelineErrorCode } from '@core/errors';
 import { changeServiceCover } from '@core/pipelines';
-import { ClientOperationId, Result, type ServiceId } from '@core/primitives';
-import { CatalogSystem } from '@core/systems';
+import {
+  ClientOperationId,
+  type LocalDate,
+  Result,
+  type ServiceId,
+} from '@core/primitives';
+import { CatalogSystem, ZonedTimeSystem } from '@core/systems';
 import { AccountStateService } from '@creativo/features/client/account-state';
 import {
   mediaUrlCache,
@@ -24,22 +33,27 @@ import {
   CATALOG_EDIT_PORTS,
   CATALOG_EDITOR_READ_PORTS,
   CATALOG_PORTS,
+  CLOCK_PORTS,
   ID_PORTS,
   MEDIA_RESOLVE_PORTS,
   STAGED_UPLOAD_PORTS,
+  ShopZoneService,
 } from '@creativo/infrastructure/port-tokens';
 import { downscaleImage } from '@creativo/infrastructure/storage';
 
-/** The two live lists, read together: both, or `null` when either failed. */
+/** The three live lists, read together: all, or `null` when any failed. */
 type CatalogRead = {
   readonly services: readonly Service[];
   readonly categories: readonly ServiceCategory[];
+  readonly drafts: readonly ServiceDraftRecord[];
 };
 
 /**
  * Page-scoped store for `/admin/services` (`docs/designs/catalogue-editor.md`):
- * the whole catalogue live — every service, archived ones too, and every
- * category — and the one write, `editCatalog`, one act at a time.
+ * the whole catalogue live — every service, archived ones too, every
+ * category and every private draft — and the one write, `editCatalog`, one
+ * act at a time. The shop's today, read once as the page opens, is the
+ * day a change may be scheduled after («Drafts and scheduled changes»).
  *
  * The catalogue stays server-written (`services` and `serviceCategories`
  * are `write: false` in the rules), so each act is the callable's: it
@@ -60,6 +74,10 @@ export class AdminServicesStore {
   private readonly ids = inject(ID_PORTS);
   private readonly staging = inject(STAGED_UPLOAD_PORTS);
   private readonly account = inject(AccountStateService);
+  /** The default shop's zone: its today is the editor's. */
+  private readonly zone = inject(ShopZoneService).defaultZone();
+  /** The instant the page opened: "today" is read once from it. */
+  private readonly openedAtUtcMs = inject(CLOCK_PORTS).nowUtcMs();
   /** The covers' addresses, one resolve per object. */
   private readonly media = mediaUrlCache(inject(MEDIA_RESOLVE_PORTS));
 
@@ -71,10 +89,15 @@ export class AdminServicesStore {
         combineLatest([
           this.reads.observeEveryService(),
           this.catalog.observeCategories(),
+          this.reads.observeServiceDrafts(),
         ]).pipe(
-          map(([services, categories]): CatalogRead | null =>
-            services.ok && categories.ok
-              ? { services: services.value, categories: categories.value }
+          map(([services, categories, drafts]): CatalogRead | null =>
+            services.ok && categories.ok && drafts.ok
+              ? {
+                  services: services.value,
+                  categories: categories.value,
+                  drafts: drafts.value,
+                }
               : null,
           ),
           startWith(undefined),
@@ -100,6 +123,17 @@ export class AdminServicesStore {
   readonly categories = computed(
     (): readonly ServiceCategory[] => this.read()?.categories ?? [],
   );
+  /** Every private draft — at most one a service. */
+  readonly drafts = computed(
+    (): readonly ServiceDraftRecord[] => this.read()?.drafts ?? [],
+  );
+  /** The shop's today, as the page opened; `null` until its zone is read. */
+  readonly today = computed((): LocalDate | null => {
+    const zone = this.zone();
+    return zone === null
+      ? null
+      : ZonedTimeSystem.shopNow(this.openedAtUtcMs, zone).localDate;
+  });
   /** THE CATEGORY GROUPING — every category, its services under it. */
   readonly groups = computed(() =>
     CatalogSystem.byCategory(this.categories(), this.services()),
@@ -167,6 +201,11 @@ export class AdminServicesStore {
       catalogEdit: CatalogEdit.RemoveServiceCover,
       serviceId,
     });
+  }
+
+  /** The service's private draft, or `null` while it has none. */
+  draftOf(serviceId: ServiceId): ServiceDraftRecord | null {
+    return this.drafts().find((draft) => draft.id === serviceId) ?? null;
   }
 
   /** Reads the catalogue again after a failed read. */

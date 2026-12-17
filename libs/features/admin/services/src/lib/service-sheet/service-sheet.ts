@@ -14,10 +14,15 @@ import {
   CatalogEdit,
   type CatalogCall,
   LocalizedText,
+  type ServiceDraft,
   ServiceStatus,
   ServiceTerms,
 } from '@core/components';
-import type { Service, ServiceCategory } from '@core/entities';
+import type {
+  Service,
+  ServiceCategory,
+  ServiceDraftRecord,
+} from '@core/entities';
 import { CatalogErrorCode, type PipelineError } from '@core/errors';
 import {
   Currency,
@@ -47,7 +52,7 @@ import {
   parseAmountFigure,
   type UiSegment,
 } from '@creativo/ui/controls';
-import { UiIcon } from '@creativo/ui/icons';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
 import {
   UiDisclosureGroup,
@@ -73,8 +78,13 @@ import {
 import { formatCurrencyUnit } from '@creativo/ui/wall-clock';
 import { AdminServicesStore } from '../admin-services.store';
 import { ENDONYM, inputValue } from '../catalogue-form';
+import { ScheduleSheet } from '../schedule-sheet/schedule-sheet';
 import { ServiceVariants } from '../service-variants/service-variants';
 import { chairTimeValue, servicePreviewVm } from '../service-preview.presenter';
+import {
+  scheduleWordsOf,
+  scheduledChangeVm,
+} from '../service-schedule.presenter';
 
 /** A new service starts at these terms; the owner types the real ones. */
 const NEW_TERMS = {
@@ -91,8 +101,14 @@ const NEW_TERMS = {
  * CLIENTS SEE IT — the booking card, redrawn as the fields change — then
  * one group per kind of fact: the words, one language at a time; the
  * category; the price, written large; the time, with the chair held before
- * and after folded away. ONE answer, «Запази», in the dock. ✕ leaves
- * without saving. Whether a service reads as popular is counted from
+ * and after folded away. ONE answer, «Запази», in the dock — beside it,
+ * for a stored service, a menu of the two ways to save for later
+ * («Drafts and scheduled changes»): «Запази като чернова», private to the
+ * catalogue staff, and «Насрочи…», a short sheet stacked on this one that
+ * asks from which day. A service with a draft opens on the draft, under a
+ * notice that offers «Откажи черновата»; one with a change scheduled says
+ * from when and what («От 1 март: 32,00 €»), with «Откажи промяната».
+ * «Запази» publishes a draft. ✕ leaves without saving. Whether a service reads as popular is counted from
  * bookings, never set here (owner, 2026-12-17).
  *
  * A stored service also offers «Архивирай» — off the booking page, kept
@@ -117,6 +133,7 @@ const NEW_TERMS = {
     UiForegroundStyleDirective,
     UiHeaderProminenceDirective,
     UiIcon,
+    UiLabel,
     UiListGroup,
     UiListRow,
     UiMediaCard,
@@ -134,6 +151,7 @@ const NEW_TERMS = {
     UiTextDirective,
     UiTextField,
     UiUnitField,
+    ScheduleSheet,
     ServiceVariants,
   ],
   templateUrl: './service-sheet.html',
@@ -149,6 +167,8 @@ export class ServiceSheet {
   readonly categories = input.required<readonly ServiceCategory[]>();
   /** The category a NEW service starts in (the section it was added from). */
   readonly categoryId = input<ServiceCategoryId | null>(null);
+  /** The service's private draft as the sheet opened — the form starts from it. */
+  readonly draft = input<ServiceDraftRecord | null>(null);
   /** The sheet finished closing: the page lets it go. */
   readonly closed = output<void>();
 
@@ -168,6 +188,10 @@ export class ServiceSheet {
   protected readonly refusal = signal<string | null>(null);
   protected readonly categoryMenu = signal(false);
   protected readonly coverMenu = signal(false);
+  /** The dock's menu of ways to save for later. */
+  protected readonly laterMenu = signal(false);
+  /** The fields the stacked «Насрочи» sheet schedules; `null` while it is shut. */
+  protected readonly scheduling = signal<ServiceDraft | null>(null);
   /** A cover act on its way: the picker shows it, and the sheet waits. */
   protected readonly coverPending = signal(false);
   /** Anything on its way — a save or a cover — holds every other act. */
@@ -196,32 +220,33 @@ export class ServiceSheet {
     return service === null ? null : this.store.coverUrlOf(service);
   });
 
-  // ── The form, seeded from the service (or a new one's defaults) ──
+  // ── The form, seeded from the draft, else the service (or a new one's defaults) ──
+  private readonly seed = computed(() => this.draft() ?? this.service());
   protected readonly language = signal<Locale>(DEFAULT_LOCALE);
   protected readonly name = linkedSignal(
-    () => this.service()?.name ?? LocalizedText.blank(),
+    () => this.seed()?.name ?? LocalizedText.blank(),
   );
   protected readonly description = linkedSignal(
-    () => this.service()?.description ?? LocalizedText.blank(),
+    () => this.seed()?.description ?? LocalizedText.blank(),
   );
   protected readonly category = linkedSignal(
     (): string | null =>
-      this.service()?.categoryId ??
+      this.seed()?.categoryId ??
       this.categoryId() ??
       this.categories()[0]?.id ??
       null,
   );
   protected readonly priceCents = linkedSignal(
-    (): number => this.service()?.priceCents ?? NEW_TERMS.priceCents,
+    (): number => this.seed()?.priceCents ?? NEW_TERMS.priceCents,
   );
   protected readonly durationMinutes = linkedSignal(
-    (): number => this.service()?.durationMinutes ?? NEW_TERMS.durationMinutes,
+    (): number => this.seed()?.durationMinutes ?? NEW_TERMS.durationMinutes,
   );
   protected readonly setupMinutes = linkedSignal(
-    (): number => this.service()?.setupMinutes ?? NEW_TERMS.setupMinutes,
+    (): number => this.seed()?.setupMinutes ?? NEW_TERMS.setupMinutes,
   );
   protected readonly cleanupMinutes = linkedSignal(
-    (): number => this.service()?.cleanupMinutes ?? NEW_TERMS.cleanupMinutes,
+    (): number => this.seed()?.cleanupMinutes ?? NEW_TERMS.cleanupMinutes,
   );
   private readonly currency = computed(
     (): Currency => this.service()?.currency ?? Currency.EUR,
@@ -297,6 +322,20 @@ export class ServiceSheet {
         this.translate('admin.services.service.chairBoth', { before, after }),
     }),
   );
+  /** The change scheduled on the service, worded: from when, and what. */
+  protected readonly scheduledChange = computed(() => {
+    const stored = this.live();
+    return stored === null
+      ? null
+      : scheduledChangeVm({
+          service: stored,
+          categories: this.categories(),
+          today: this.store.today(),
+          locale: this.pageLocale(),
+          lang: this.figureLang(),
+          words: scheduleWordsOf((key, params) => this.translate(key, params)),
+        });
+  });
   protected readonly archived = computed(
     () => this.service()?.serviceStatus === ServiceStatus.Archived,
   );
@@ -353,15 +392,19 @@ export class ServiceSheet {
     this.category.set(id);
   }
 
-  protected async save(): Promise<void> {
+  /**
+   * The fields as the sheet holds them, as the callable takes them — `null`
+   * (the refusal said) while the category picked is gone.
+   */
+  private fields(): ServiceDraft | null {
     const categoryId = this.categories().find(
       (category) => category.id === this.category(),
     )?.id;
     if (categoryId === undefined) {
       this.refusal.set(this.words(CatalogErrorCode.CategoryNotFound));
-      return;
+      return null;
     }
-    const draft = {
+    return {
       name: this.name(),
       description: this.description(),
       categoryId,
@@ -371,6 +414,12 @@ export class ServiceSheet {
       setupMinutes: this.setupMinutes(),
       cleanupMinutes: this.cleanupMinutes(),
     };
+  }
+
+  /** «Запази» — saved now; a draft is published with it. */
+  protected async save(): Promise<void> {
+    const draft = this.fields();
+    if (draft === null) return;
     const service = this.service();
     await this.send(
       service === null
@@ -381,6 +430,47 @@ export class ServiceSheet {
             ...draft,
           },
     );
+  }
+
+  /** «Запази като чернова» — kept private; clients still see the service as stored. */
+  protected async saveDraft(): Promise<void> {
+    this.laterMenu.set(false);
+    const service = this.service();
+    const draft = this.fields();
+    if (service === null || draft === null) return;
+    await this.send({
+      catalogEdit: CatalogEdit.SaveServiceDraft,
+      serviceId: service.id,
+      ...draft,
+    });
+  }
+
+  /** «Насрочи…» — the stacked sheet asks from which day. */
+  protected openSchedule(): void {
+    this.laterMenu.set(false);
+    if (this.service() === null || this.busy()) return;
+    const draft = this.fields();
+    if (draft !== null) this.scheduling.set(draft);
+  }
+
+  /** «Откажи черновата» — the draft is thrown away; the service stays as stored. */
+  protected async discardDraft(): Promise<void> {
+    const service = this.service();
+    if (service === null) return;
+    await this.send({
+      catalogEdit: CatalogEdit.DiscardServiceDraft,
+      serviceId: service.id,
+    });
+  }
+
+  /** «Откажи промяната» — the change scheduled is called off before its day. */
+  protected async cancelChange(): Promise<void> {
+    const service = this.service();
+    if (service === null) return;
+    await this.send({
+      catalogEdit: CatalogEdit.CancelServiceChange,
+      serviceId: service.id,
+    });
   }
 
   /** «Архивирай» / «Върни в каталога» — saved at once. */

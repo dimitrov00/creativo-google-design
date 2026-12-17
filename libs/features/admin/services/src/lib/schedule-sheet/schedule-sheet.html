@@ -1,0 +1,79 @@
+<ng-container *transloco="let t">
+  <ui-modal-sheet
+    sheetId="services-schedule-sheet"
+    labelledBy="services-schedule-sheet-title"
+    [closeLabel]="t('admin.services.close')"
+    [open]="!closing()"
+    [closing]="closing()"
+    [fitted]="true"
+    data-testid="services-schedule-sheet"
+    (dismissed)="dismiss()"
+    (closeFinished)="closed.emit()"
+  >
+    <span sheet-title>{{ t('admin.services.schedule.title') }}</span>
+    <div class="lib-catalogue-sheet__form" uiHeaderProminence="increased">
+      <h2
+        id="services-schedule-sheet-title"
+        uiSheetLargeTitle
+        uiText
+        uiFont="largeTitle"
+      >
+        {{ t('admin.services.schedule.title') }}
+      </h2>
+      <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
+        {{ t('admin.services.schedule.lede') }}
+      </p>
+      @if (refusal(); as refused) {
+      <ui-notice
+        uiTone="destructive"
+        uiAnnounce="polite"
+        data-testid="services-schedule-error"
+        >{{ refused }}</ui-notice
+      >
+      }
+
+      <!-- ONE ANSWER, the first day: the app's date row, its capsule
+           popping the month, from the day after the shop's today. -->
+      <section class="lib-catalogue-sheet__section">
+        <ui-stack uiSpacing="compact">
+          <ui-list-group>
+            <ui-date-row
+              uiTestId="services-schedule-from"
+              [uiLabel]="t('admin.services.schedule.fromDate')"
+              [uiSelected]="from()"
+              [uiToday]="today()"
+              [uiMin]="earliest()"
+              [uiLocale]="figureLang()"
+              [uiPreviousLabel]="t('admin.services.schedule.previousMonth')"
+              [uiNextLabel]="t('admin.services.schedule.nextMonth')"
+              [uiDisabled]="saving()"
+              (uiPicked)="from.set($event)"
+            />
+          </ui-list-group>
+          <!-- What a change scheduled reaches: the service's own fields —
+               not its variants, and not a barber's own price, which is
+               what clients see while a barber performs it
+               (`CatalogPricingSystem.quotesOwnTerms`). -->
+          <p uiSectionFooter data-testid="services-schedule-footer">
+            {{ t('admin.services.schedule.footer') }} {{ ownPriceQuoted() ?
+            t('admin.services.schedule.scope') :
+            t('admin.services.schedule.scopeOwn') }}
+          </p>
+        </ui-stack>
+      </section>
+    </div>
+    <ui-sheet-action-bar sheet-overlay [uiVisible]="true">
+      <button
+        type="button"
+        uiButton
+        uiPrimaryAction
+        [uiLoading]="saving()"
+        [disabled]="!canSchedule() || saving()"
+        data-testid="services-schedule-confirm"
+        (click)="schedule()"
+      >
+        {{ t('admin.services.schedule.confirm') }}
+      </button>
+    </ui-sheet-action-bar>
+  </ui-modal-sheet>
+</ng-container>
