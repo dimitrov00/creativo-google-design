@@ -137,8 +137,11 @@ export function blockOf(name) {
  *  or through the modal shell's alias class), and a feature sheet that keys
  *  on it anywhere but its own host restyles them by their state. A name a
  *  feature's own markup stamps too (`data-expanded`, which the disclosure
- *  group shares with the visit editor's and the gallery's own folds) is not
- *  listed. */
+ *  group shares with the visit and block editors' full-screen frame and the
+ *  gallery's own fold) is not listed. `data-active` is: since the landing's
+ *  map pins became `ui-map`'s (2026-12-17), only the elements stamp it —
+ *  a list row the keyboard is on (`uiActive`), the map's chosen pin and its
+ *  chip, the search field's open token. */
 export const STAMPED_BY = {
   'data-popover-surface': ['ui-menu', 'ui-search-field'],
   'data-holds-list': ['ui-menu', 'ui-search-field'],
@@ -151,13 +154,15 @@ export const STAMPED_BY = {
   'data-pinned': ['ui-section-header', 'ui-search-field'],
   'data-over-sheet': ['ui-toast'],
   'data-unavailable': ['ui-coupon-card', 'ui-selection-mark'],
+  'data-active': ['ui-list-row', 'ui-map', 'ui-search-field'],
 };
 
 /**
  * What a design-system element stamps to say how it looks: a feature sheet
  * that keys on it restyles the element by its resolved look. Attributes a
  * feature's own markup uses too (`data-tone`, `data-selected`, `data-size`,
- * `data-active`, `data-variant`, `data-placement`) are not listed.
+ * `data-variant`, `data-placement`) are not listed; `data-active`, a state
+ * only design-system elements stamp, is in `STAMPED_BY`.
  */
 export const LOOK_STAMPS = new Set([
   'data-ui-context',

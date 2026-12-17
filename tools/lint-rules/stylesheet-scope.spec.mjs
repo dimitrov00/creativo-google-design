@@ -242,14 +242,35 @@ describe('creativo/feature-sheet-scope', () => {
     ]);
   });
 
-  it('leaves `data-active` to the features that stamp it on their own markup', () => {
-    // A list row stamps it (`uiActive`), and `ui-map` on its chosen pin; a
-    // feature may stamp it on its own markup (the landing's map pins did,
-    // before they became `ui-map`'s): a shared name, like `data-selected`.
-    expect(featureReach('.x__pin[data-active] .x__head')).toEqual([]);
-    // The disclosure group's open state shares its name with the visit
-    // editor's and the gallery's own folds.
-    expect(featureReach('.x__fold[data-expanded] .x__body')).toEqual([]);
+  it('refuses a feature sheet keyed on `data-active`: only the elements stamp it', async () => {
+    // A list row the keyboard is on (`uiActive`), `ui-map`'s chosen pin and
+    // its chip, the search field's open token. The landing's map pins were
+    // the last feature markup to stamp it, before they became `ui-map`'s.
+    expect(STAMPED_BY['data-active']).toEqual([
+      'ui-list-row',
+      'ui-map',
+      'ui-search-field',
+    ]);
+    expect(featureReach('.x__pin[data-active] .x__head')).toEqual([
+      '[data-active]',
+    ]);
+    const found = await reports(
+      FEATURE,
+      `.landing-map__pin[data-active] { background: var(--sys-color-accent); }`,
+    );
+    expect(found.map(({ rule }) => rule)).toEqual([
+      'creativo/feature-sheet-scope',
+    ]);
+    // Its own host's attribute is still the feature's to key.
+    expect(featureReach(':host([data-active]) .x__head')).toEqual([]);
+  });
+
+  it('leaves `data-expanded` to the features that stamp it on their own markup', () => {
+    // The disclosure group's open state shares its name with the visit and
+    // block editors' full-screen frame (`.staff-frame`) and the gallery's
+    // own fold (`:host([data-expanded])`).
+    expect(STAMPED_BY['data-expanded']).toBeUndefined();
+    expect(featureReach('.x__frame[data-expanded] .x__body')).toEqual([]);
   });
 
   it("names the looks wave 1 stamps: a button's shape and hidden chrome, a glyph's alignment, a group's ground", () => {
