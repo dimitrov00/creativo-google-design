@@ -6924,7 +6924,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         default: "'center'",
         required: false,
-        doc: "How the label row lines its slots up with its label: `center`, or `leading` for a label that stacks (a title over a second line), the row's own `uiAlignment` (≙ the label's `HStack(alignment: .top)`).",
+        doc: "How the label row stands round its label: `center`, or `leading` for a label that stacks (a title over a second line), which pads the lines as a stacked row does and puts a leading glyph on the title's line; the value and the chevron stay centred either way. The row's own `uiAlignment` (list-row.css).",
       },
       {
         name: 'uiExpanded',
