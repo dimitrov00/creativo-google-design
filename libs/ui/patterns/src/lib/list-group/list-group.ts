@@ -69,8 +69,7 @@ import { UI_POPOVER_SURFACE } from '../menu/popover-surface';
  *   group's `contentInjector` (≙ SwiftUI: a view a `@ViewBuilder` returns
  *   takes the environment of the container it is placed in, never of where
  *   it was written) and the row stands in the group, as a row written
- *   inside it does (on `ul[uiListGroup]` the reference is
- *   `#group="uiListGroup"`; a bare `#group` names the `ul`):
+ *   inside it does (a bare `#group` names the group on either form):
  *   ```html
  *   <ui-list-group #group>
  *     <ng-container

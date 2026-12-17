@@ -13,7 +13,9 @@ import { UiListGroup } from './list-group';
 
 /** A row declared outside the group, stamped in it by an outlet that is
  *  handed the group's `contentInjector`, or is not — beside a row written
- *  inside it, the look it should match. Both forms of the group. */
+ *  inside it, the look it should match. Both forms of the group, each
+ *  named by a bare reference: on a component's host it names the
+ *  component, an attribute selector's (`ul[uiListGroup]`) included. */
 @Component({
   imports: [
     UiContextStage,
@@ -31,7 +33,7 @@ import { UiListGroup } from './list-group';
           [ngTemplateOutletInjector]="handsIt() ? group.contentInjector : null"
         />
       </ui-list-group>
-      <ul uiListGroup #list="uiListGroup">
+      <ul uiListGroup #list>
         <ng-container
           [ngTemplateOutlet]="item"
           [ngTemplateOutletInjector]="handsIt() ? list.contentInjector : null"
