@@ -26,19 +26,17 @@
          Scrim rather than a solid bar: the location step puts a live map
          directly under this, and a solid strip would slice the top off it.
          The ramp is the same quintic dissolve the action bar and the sheets
-         use, pointing down instead of up. Once a step's title collapses
-         into it (and the schedule step's weekday key with it), the bar
-         carries a header row, and a bar with a header in it is a header:
-         `pinnedHeader`, solid under the title with the same ramp below it,
-         as the visits calendar's bar. Under the scrim the review's compact
-         title stood over the calendar's first row (2026-12-17); no map is
-         under the bar then — the map step's title lives in its sheet. -->
+         use, pointing down instead of up. Once the schedule step's weekday
+         key rides in it, the bar carries a header row, and a bar with a
+         header in it is a header: `pinnedHeader`, solid under the key with
+         the same ramp below it, as the visits calendar's bar (no map is
+         under the bar then). -->
     @if (!store.isTerminal()) {
     <ui-toolbar
       libChromeHeight
       uiSticky
       [uiToolbarBackground]="
-        chrome.collapsed() ? 'pinnedHeader' : 'scrim'
+        chrome.collapsed() && chrome.accessory() ? 'pinnedHeader' : 'scrim'
       "
     >
       <ui-stack uiSpacing="none" uiFrame uiFrameMaxWidth="infinity">

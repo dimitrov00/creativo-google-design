@@ -136,40 +136,23 @@
     position: absolute;
     inset-inline: 0;
     inset-block-end: 0;
-    block-size: calc(100% + var(--ui-sheet-action-bar-ramp));
+    block-size: calc(100% + 3rem);
     /* THE house chrome fade — quintic smootherstep alpha (6t⁵−15t⁴+10t³
        sampled every 12.5%; owner ruling 2026-07-27). IDENTICAL ramp and
        color family as the sheet chrome's top fade (modal-sheet.css) —
        both ends of the sheet dissolve as one system, in the SHEET
        SURFACE color. Self-correcting over the body's own clearance
        padding: surface-on-surface at scroll end, invisible. */
-    /* SOLID UNDER THE CONTROLS, the ramp ABOVE them (2026-12-17). The
-       ramp spanned the bar's whole box, so the total and «Запази» stood in
-       its 73–98% band and a client row's words read through them (the
-       visit sheet, both themes). Now the bar's own box is the ground, and
-       the same eased ramp, as light as before, rises over the 3rem above
-       it: content still dissolves before it reaches the actions, and
-       never sits behind them. */
-    --ui-sheet-action-bar-ramp: 3rem;
     background: linear-gradient(
       to top,
       var(--ui-sheet-action-bar-fade) 0%,
-      var(--ui-sheet-action-bar-fade)
-        calc(100% - var(--ui-sheet-action-bar-ramp)),
-      color-mix(in srgb, var(--ui-sheet-action-bar-fade) 98%, transparent)
-        calc(100% - var(--ui-sheet-action-bar-ramp) * 0.875),
-      color-mix(in srgb, var(--ui-sheet-action-bar-fade) 90%, transparent)
-        calc(100% - var(--ui-sheet-action-bar-ramp) * 0.75),
-      color-mix(in srgb, var(--ui-sheet-action-bar-fade) 73%, transparent)
-        calc(100% - var(--ui-sheet-action-bar-ramp) * 0.625),
-      color-mix(in srgb, var(--ui-sheet-action-bar-fade) 50%, transparent)
-        calc(100% - var(--ui-sheet-action-bar-ramp) * 0.5),
-      color-mix(in srgb, var(--ui-sheet-action-bar-fade) 27%, transparent)
-        calc(100% - var(--ui-sheet-action-bar-ramp) * 0.375),
-      color-mix(in srgb, var(--ui-sheet-action-bar-fade) 10%, transparent)
-        calc(100% - var(--ui-sheet-action-bar-ramp) * 0.25),
-      color-mix(in srgb, var(--ui-sheet-action-bar-fade) 2%, transparent)
-        calc(100% - var(--ui-sheet-action-bar-ramp) * 0.125),
+      color-mix(in srgb, var(--ui-sheet-action-bar-fade) 98%, transparent) 12.5%,
+      color-mix(in srgb, var(--ui-sheet-action-bar-fade) 90%, transparent) 25%,
+      color-mix(in srgb, var(--ui-sheet-action-bar-fade) 73%, transparent) 37.5%,
+      color-mix(in srgb, var(--ui-sheet-action-bar-fade) 50%, transparent) 50%,
+      color-mix(in srgb, var(--ui-sheet-action-bar-fade) 27%, transparent) 62.5%,
+      color-mix(in srgb, var(--ui-sheet-action-bar-fade) 10%, transparent) 75%,
+      color-mix(in srgb, var(--ui-sheet-action-bar-fade) 2%, transparent) 87.5%,
       transparent 100%
     );
     pointer-events: none;

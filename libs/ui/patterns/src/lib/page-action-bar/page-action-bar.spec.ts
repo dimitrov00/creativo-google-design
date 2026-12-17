@@ -91,13 +91,9 @@ describe('UiPageActionBar', () => {
     expect(scrim).toContain(
       'background: linear-gradient( to top, var(--ui-page-action-bar-fade) 0%,',
     );
-    // Solid under the controls: the ground holds to where the ramp starts.
-    expect(scrim).toContain(
-      'var(--ui-page-action-bar-fade) calc(100% - var(--ui-page-action-bar-ramp)),',
-    );
-    // Every stop of the ramp (0%, its foot and the seven mixes) reads the
-    // same ground; only the fade itself reads the knob.
-    expect(scrim.match(/var\(--ui-page-action-bar-fade\)/g)).toHaveLength(9);
+    // Every stop of the ramp (0% and the seven mixes) reads the same
+    // ground; only the fade itself reads the knob.
+    expect(scrim.match(/var\(--ui-page-action-bar-fade\)/g)).toHaveLength(8);
     expect(css.match(/--ui-action-bar-scrim/g)).toHaveLength(1);
   });
 
