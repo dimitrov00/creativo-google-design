@@ -418,15 +418,12 @@
     <ui-list-group>
       <ui-list-row uiSize="regular">
         Repeats
-        <span
+        <ui-choice-menu
           uiTrailing
-          uiButton
-          uiButtonStyle="bordered"
-          uiTint="neutral"
-          uiControlSize="small"
-        >
-          Every week <ui-icon uiName="field.popUp" />
-        </span>
+          uiLabel="Repeats"
+          [uiOptions]="repeats"
+          uiSelectedId="weekly"
+        />
       </ui-list-row>
     </ui-list-group>
     } @case ('choice-tiles') {

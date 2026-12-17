@@ -143,12 +143,12 @@
       <code>Text</code>. This mode suits glyphs in running copy.
     </ng-container>
     <sc-figures>
-      @for (font of inheritFonts; track font) {
+      @for (sample of inheritFonts; track sample.font) {
       <sc-figure
-        [scCaption]="'Unscaled, ' + font"
-        [scCode]="'inherits uiFont=&quot;' + font + '&quot;'"
+        [scCaption]="'Unscaled, ' + sample.font"
+        [scCode]="'inherits uiFont=&quot;' + sample.font + '&quot;'"
       >
-        <p uiText [uiFont]="font">
+        <p uiText [uiFont]="sample.font" [uiForegroundStyle]="sample.ink">
           Directions <ui-icon uiName="location.directions" />
         </p>
       </sc-figure>

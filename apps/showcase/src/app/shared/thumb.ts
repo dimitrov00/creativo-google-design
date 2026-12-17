@@ -14,6 +14,8 @@ import {
   UiAvatar,
   UiAvatarGroup,
   UiChip,
+  UiChoiceMenu,
+  type UiChoiceOption,
   UiChoiceTiles,
   UiCodeField,
   UiCountStepper,
@@ -230,6 +232,7 @@ export function slugOf(path: string): string {
     UiCard,
     UiCheckList,
     UiChip,
+    UiChoiceMenu,
     UiChoiceTiles,
     UiCodeField,
     UiCountStepper,
@@ -313,6 +316,17 @@ export class ScThumb {
 
   protected readonly blocks = [1, 2, 3, 4, 5, 6];
   protected readonly tags = ['Fade', 'Beard', 'Shave', 'Color', 'Kids'];
+
+  /**
+   * The choice menu's options: as a row's value it draws the chosen one
+   * itself, its words and the ⌃⌄ (≙ a menu `Picker` in a `Form` row).
+   */
+  protected readonly repeats: readonly UiChoiceOption[] = [
+    { id: 'never', label: 'Never' },
+    { id: 'daily', label: 'Every day' },
+    { id: 'weekly', label: 'Every week' },
+    { id: 'monthly', label: 'Every month' },
+  ];
 
   protected readonly scopes: readonly UiSegment[] = [
     { id: 'day', label: 'Day' },

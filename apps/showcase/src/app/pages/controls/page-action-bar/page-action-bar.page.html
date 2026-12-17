@@ -32,15 +32,7 @@
               <p uiText uiFont="title2">Log in or sign up</p>
             </div>
             <ui-page-action-bar>
-              <button
-                type="button"
-                uiButton
-                uiPrimaryAction
-                uiButtonStyle="borderedProminent"
-                uiControlSize="large"
-              >
-                Continue
-              </button>
+              <button type="button" uiButton uiPrimaryAction>Continue</button>
             </ui-page-action-bar>
           </div>
         </ng-container>
@@ -52,15 +44,7 @@
               <p uiText uiFont="title2">Log in or sign up</p>
             </div>
             <ui-page-action-bar>
-              <button
-                type="button"
-                uiButton
-                uiPrimaryAction
-                uiButtonStyle="borderedProminent"
-                uiControlSize="large"
-              >
-                Continue
-              </button>
+              <button type="button" uiButton uiPrimaryAction>Continue</button>
             </ui-page-action-bar>
           </div>
         </ng-container>
@@ -153,8 +137,6 @@
             type="button"
             uiButton
             uiPrimaryAction
-            uiButtonStyle="borderedProminent"
-            uiControlSize="large"
             (click)="saves.set(saves() + 1)"
           >
             Save
@@ -167,48 +149,29 @@
 
   <sc-demo scTitle="Leading controls and the primary">
     <ng-container scAbout>
-      The slot contract, on three bars. A secondary action keeps its own size at
-      the leading edge and the button marked <code>uiPrimaryAction</code> docks
-      at the trailing one. The same holds for controls that are only a glyph.
-      The mark, not the look, makes the primary: the last bar's neutral button
-      would stand at the leading edge without it.
+      The slot contract, on three bars. The first two write no look: the bar
+      gives its controls the large size and stands them on glass, as iOS 26
+      draws a floating bar's items (<code>.buttonStyle(.glass)</code>), and
+      fills the one marked <code>uiPrimaryAction</code>, which docks at the
+      trailing edge while the rest cluster at the leading one. The same holds
+      for controls that are only a glyph. The mark, not the look, makes the
+      primary: the last bar's gray bordered button, a look its caller writes on
+      purpose, would stand at the leading edge without it.
     </ng-container>
     <ui-stack uiSpacing="comfortable" uiAlignment="stretch">
       <ui-stack uiSpacing="compact" uiAlignment="stretch">
         <div class="page-action-bar-page__floor">
           <ui-page-action-bar>
-            <button
-              type="button"
-              uiButton
-              uiButtonStyle="bordered"
-              uiTint="neutral"
-              uiControlSize="large"
-            >
-              Back
-            </button>
-            <button
-              type="button"
-              uiButton
-              uiPrimaryAction
-              uiButtonStyle="borderedProminent"
-              uiControlSize="large"
-            >
-              Continue
-            </button>
+            <button type="button" uiButton>Back</button>
+            <button type="button" uiButton uiPrimaryAction>Continue</button>
           </ui-page-action-bar>
         </div>
-        <p scCaption>bordered · borderedProminent</p>
+        <p scCaption>glass · borderedProminent, from the bar</p>
       </ui-stack>
       <ui-stack uiSpacing="compact" uiAlignment="stretch">
         <div class="page-action-bar-page__floor">
           <ui-page-action-bar>
-            <button
-              type="button"
-              uiButton
-              uiButtonStyle="bordered"
-              uiTint="neutral"
-              uiControlSize="large"
-            >
+            <button type="button" uiButton>
               <ui-label uiLabelStyle="iconOnly"
                 ><ui-icon
                   uiLabelIcon
@@ -217,13 +180,7 @@
                 />Reorder</ui-label
               >
             </button>
-            <button
-              type="button"
-              uiButton
-              uiPrimaryAction
-              uiButtonStyle="borderedProminent"
-              uiControlSize="large"
-            >
+            <button type="button" uiButton uiPrimaryAction>
               <ui-label uiLabelStyle="iconOnly"
                 ><ui-icon
                   uiLabelIcon
@@ -244,14 +201,13 @@
               uiButton
               uiButtonStyle="bordered"
               uiTint="neutral"
-              uiControlSize="large"
               uiPrimaryAction
             >
               Done
             </button>
           </ui-page-action-bar>
         </div>
-        <p scCaption>uiPrimaryAction</p>
+        <p scCaption>bordered · neutral · uiPrimaryAction</p>
       </ui-stack>
     </ui-stack>
   </sc-demo>
@@ -269,13 +225,7 @@
     <ui-stack uiSpacing="compact" uiAlignment="stretch">
       <div class="page-action-bar-page__floor">
         <ui-page-action-bar>
-          <button
-            type="button"
-            uiButton
-            uiButtonStyle="bordered"
-            uiTint="neutral"
-            uiControlSize="large"
-          >
+          <button type="button" uiButton>
             <ui-label uiLabelStyle="iconOnly"
               ><ui-icon
                 uiLabelIcon
@@ -286,20 +236,13 @@
           </button>
           <ui-search-field
             uiFill
-            uiControlSize="large"
             uiPlaceholder="Search"
             uiLabel="Search"
             uiClearLabel="Clear the search"
             [uiValue]="query()"
             (uiInput)="query.set($event)"
           />
-          <button
-            type="button"
-            uiButton
-            uiPrimaryAction
-            uiButtonStyle="borderedProminent"
-            uiControlSize="large"
-          >
+          <button type="button" uiButton uiPrimaryAction>
             <ui-label uiLabelStyle="iconOnly"
               ><ui-icon
                 uiLabelIcon
@@ -338,13 +281,7 @@
         </div>
         <ui-spacer />
         <ui-page-action-bar [uiStacked]="true">
-          <button
-            type="button"
-            uiButton
-            uiPrimaryAction
-            uiButtonStyle="borderedProminent"
-            uiControlSize="large"
-          >
+          <button type="button" uiButton uiPrimaryAction>
             See your appointments
           </button>
           <button
@@ -374,13 +311,7 @@
           <h3 uiText uiFont="largeTitle">Which shop?</h3>
         </div>
         <ui-page-action-bar uiAnchor="pane">
-          <button
-            type="button"
-            uiButton
-            uiPrimaryAction
-            uiButtonStyle="borderedProminent"
-            uiControlSize="large"
-          >
+          <button type="button" uiButton uiPrimaryAction>
             Continue with any shop
           </button>
         </ui-page-action-bar>

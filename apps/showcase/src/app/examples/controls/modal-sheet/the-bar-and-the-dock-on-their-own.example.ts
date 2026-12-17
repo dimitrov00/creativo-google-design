@@ -123,7 +123,6 @@ import { ScCaption } from '@showcase/shared/caption';
             type="button"
             uiButton
             uiPrimaryAction
-            uiButtonStyle="borderedProminent"
             (click)="saves.set(saves() + 1)"
           >
             Save

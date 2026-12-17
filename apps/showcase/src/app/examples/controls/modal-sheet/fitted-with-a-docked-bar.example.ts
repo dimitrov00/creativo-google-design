@@ -87,22 +87,11 @@ import {
         </ul>
       </div>
       <ui-sheet-action-bar sheet-overlay [uiVisible]="filterChanged()">
-        <button
-          type="button"
-          uiButton
-          uiButtonStyle="bordered"
-          uiControlSize="regular"
-          uiTint="neutral"
-          (click)="resetFilter()"
-        >
-          Reset
-        </button>
+        <button type="button" uiButton (click)="resetFilter()">Reset</button>
         <button
           type="button"
           uiButton
           uiPrimaryAction
-          uiButtonStyle="borderedProminent"
-          uiControlSize="regular"
           (click)="filterOpen.set(false)"
         >
           Apply

@@ -129,8 +129,6 @@ import { TODAY, dayPill } from './menu.fixture';
           type="button"
           uiButton
           uiPrimaryAction
-          uiButtonStyle="borderedProminent"
-          uiControlSize="large"
           data-testid="sc-menu-docked-save"
           (click)="closeDocked()"
         >
