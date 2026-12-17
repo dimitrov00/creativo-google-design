@@ -11,6 +11,7 @@ import {
   UiChoiceMenu,
   type UiChoiceOption,
   type UiChoiceToggle,
+  UiSwitch,
 } from '@creativo/ui/controls';
 import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiStack } from '@creativo/ui/layout';
@@ -89,6 +90,7 @@ const TEAM: readonly UiChoiceOption[] = [
     UiMenuItem,
     UiMenuTrigger,
     UiStack,
+    UiSwitch,
   ],
   templateUrl: './choice-menu.page.html',
   styleUrl: './choice-menu.page.css',
@@ -140,6 +142,23 @@ export class ChoiceMenuPage {
   protected readonly repeatLabel = computed(() =>
     labelOf(this.repeats, this.repeat()),
   );
+
+  /** Disabled: whose prices a new member copies, held while the sheet saves. */
+  protected readonly copyFrom: readonly UiChoiceOption[] = [
+    { id: '', label: 'Nobody' },
+    ...TEAM.slice(0, 2),
+  ];
+  protected readonly copy = signal('');
+  protected readonly copyOpen = signal(false);
+  protected readonly saving = signal(true);
+
+  /** As a row's label: how the row's value is entered. */
+  protected readonly timings: readonly UiChoiceOption[] = [
+    { id: 'duration', label: 'Duration' },
+    { id: 'end', label: 'End' },
+  ];
+  protected readonly timing = signal('duration');
+  protected readonly timingOpen = signal(false);
 
   /** People: `avatarSrc`, even `null`, leads a row with a portrait. */
   protected readonly barbers: readonly UiChoiceOption[] = [
