@@ -539,7 +539,8 @@
       "variantPick": "Choose option",
       "barber": "Barber",
       "anyBarber": "Anyone",
-      "barberPick": "Choose barber"
+      "barberPick": "Choose barber",
+      "pickerName": "{{label}}: {{value}}"
     },
     "bag": {
       "title": "Your bag",
@@ -3253,6 +3254,7 @@
       "event": {
         "startsAt": "Starts — shop's local time",
         "shop": "Shop",
+        "shopName": "{{label}}: {{value}}",
         "shopNone": "No specific shop",
         "bodyHint": "Tell the event's story: what will happen, who is invited, what to bring."
       },

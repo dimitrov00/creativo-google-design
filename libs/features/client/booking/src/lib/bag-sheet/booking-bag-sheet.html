@@ -28,7 +28,7 @@
         [class.booking-pick--face]="
           select.showsFace || select.bagSelect === BagSelect.Barber
         "
-        [attr.aria-label]="select.ariaLabel + ': ' + select.label"
+        [attr.aria-label]="select.triggerName"
         [attr.data-testid]="
           'booking-bag-' + selectWord(select) + '-' + line.key
         "

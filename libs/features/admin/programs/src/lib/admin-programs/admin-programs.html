@@ -654,7 +654,10 @@
                   uiTint="neutral"
                   uiMenuTrigger
                   [attr.aria-label]="
-                    t('admin.programs.event.shop') + ': ' + eventShopLabel()
+                    t('admin.programs.event.shopName', {
+                      label: t('admin.programs.event.shop'),
+                      value: eventShopLabel()
+                    })
                   "
                   data-testid="admin-event-shop-trigger"
                   (click)="eventShopMenu.set(true)"
