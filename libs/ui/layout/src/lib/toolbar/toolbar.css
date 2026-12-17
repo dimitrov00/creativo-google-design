@@ -1,4 +1,20 @@
 @layer sys-components {
+  /* THE ROOM UNDER THE BAR'S FADE (`--ui-toolbar-fade-clearance`,
+     2026-12-17) — the depth of the ramp a `scrim` or `pinnedHeader` bar
+     hangs below its edge (≙ the soft scroll edge iOS 26 draws under a bar,
+     which content brought to the top of the screen clears). What a page
+     scrolls to under the bar (a day a jump lands on: `scroll-margin`)
+     stands this much below the bar's bottom edge, so the ramp's near-opaque
+     top never veils it. Only the fade: the bar's own height is its
+     content's (a second row, a weekday key), which the caller measures, so
+     the bar cannot publish the whole room the way `ui-sheet-header` does
+     (`--ui-sheet-header-clearance`, its height fixed by its own items). The
+     ramps below draw from it, so what is published is what is drawn. On
+     `:root`, because what reads it is never inside the bar. */
+  :root {
+    --ui-toolbar-fade-clearance: 3rem;
+  }
+
   .ui-toolbar {
     display: flex;
     align-items: center;
@@ -67,7 +83,7 @@
        symmetric curve the second row (the collapsing title) sat where the
        gradient was already nearly clear, and the title floated unreadable
        over whatever art was behind it. */
-    block-size: calc(100% + 3rem);
+    block-size: calc(100% + var(--ui-toolbar-fade-clearance));
     z-index: -1;
     pointer-events: none;
     background: linear-gradient(
@@ -86,7 +102,8 @@
   /* A PINNED HEADER (a bar carrying a weekday key) is a header, and a
      header is solid: its own box takes the page ground, so no row of
      figures shows through its controls, and the SAME ramp hangs off its
-     bottom edge over the 3 rem overhang, so content scrolling up fades out
+     bottom edge over the fade's overhang (`--ui-toolbar-fade-clearance`,
+     3rem), so content scrolling up fades out
      under the key instead of being cut at it. Two geometry properties on
      the scrim's own pseudo-element; the gradient is not restated. Both
      after the shared rules they override, at their specificity. */
@@ -96,7 +113,7 @@
 
   .ui-toolbar[data-toolbar-background='pinnedHeader']::before {
     inset-block-start: 100%;
-    block-size: 3rem;
+    block-size: var(--ui-toolbar-fade-clearance);
   }
 
   /*

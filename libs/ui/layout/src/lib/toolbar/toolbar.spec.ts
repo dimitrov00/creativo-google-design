@@ -145,8 +145,20 @@ describe('toolbar.css', () => {
 
   it('hangs a pinned header’s ramp off its bottom edge, after the shared ramp', () => {
     const ramp = ".ui-toolbar[data-toolbar-background='pinnedHeader']::before";
-    expect(bodyOf(ramp)).toBe('inset-block-start: 100%; block-size: 3rem;');
+    expect(bodyOf(ramp)).toBe(
+      'inset-block-start: 100%; block-size: var(--ui-toolbar-fade-clearance);',
+    );
     expect(indexOf(ramp)).toBeGreaterThan(indexOf(`${SHARED}::before`));
+  });
+
+  it('publishes the depth of its fade on :root, and draws both ramps from it', () => {
+    expect(bodyOf(':root')).toBe('--ui-toolbar-fade-clearance: 3rem;');
+    // The scrim's ramp crests over the bar and hangs the same depth past it.
+    expect(bodyOf(`${SHARED}::before`)).toContain(
+      'block-size: calc(100% + var(--ui-toolbar-fade-clearance));',
+    );
+    // No ramp keeps a depth of its own.
+    expect(css).not.toMatch(/block-size:[^;]*\b3rem/);
   });
 
   it('never makes a sticky pinned header transparent: only the scrim’s sticky rule clears the fill', () => {

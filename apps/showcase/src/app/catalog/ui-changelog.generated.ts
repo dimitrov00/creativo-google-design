@@ -825,6 +825,10 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/search-field/search-field.ts': [
     {
+      date: '2026-12-17',
+      subject: 'feat(ui): the search field stands on glass in a floating bar',
+    },
+    {
       date: '2026-12-16',
       subject:
         'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
@@ -857,11 +861,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-01',
       subject:
         "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
-    },
-    {
-      date: '2026-11-26',
-      subject:
-        'feat(ui): an element index says which design-system element to use (#138)',
     },
   ],
   'libs/ui/controls/src/lib/segmented-control/segmented-control.ts': [
@@ -1928,6 +1927,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/list-group/list-group.ts': [
     {
+      date: '2026-12-17',
+      subject:
+        'feat(ui): a list group hands an outlet its injector, so a stamped row stands in the group',
+    },
+    {
       date: '2026-12-16',
       subject: "fix(ui): a section's footer stands on its header's inset",
     },
@@ -1958,11 +1962,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-08',
       subject: 'fix: defects the rulings audit found (#178)',
-    },
-    {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
     },
   ],
   'libs/ui/patterns/src/lib/list-row/list-row.ts': [
