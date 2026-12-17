@@ -7,6 +7,8 @@
 
 :host {
   display: block;
+  /* What a half card asks of its width (below): the bento's own. */
+  container: analytics-bento / inline-size;
 }
 
 .analytics-bento {
@@ -90,6 +92,38 @@
   grid-area: ring;
   align-self: end;
   margin: 0;
+}
+
+/* THE RING ABOVE ITS LINE where a half card is narrow (≙ `ViewThatFits
+   { HStack { line; ring }; VStack { ring; line } }`, 2026-12-17). Beside
+   a 52px ring the line had what was left of a narrow square — 48px of a
+   320 phone's — and «55% от 239 ч по график» stood a word a line against
+   the ring. Under 130px of card (a bento under 332px: 360px phones and
+   narrower) the ring stands at the trailing edge of the room above the
+   line, and the line takes the card's width; the square grows to hold
+   both, as a card with more to say does (above), so the line is no longer
+   clipped to give its row away (`overflow: visible`: a clipping box
+   claims no height of its own in a grid row). From 375 the two still sit
+   side by side. */
+@container analytics-bento (max-width: 331px) {
+  .analytics-bento__card:not(.analytics-bento__card--wide) {
+    grid-template-areas:
+      'title title'
+      'value value'
+      '. ring'
+      'detail detail'
+      'graph graph';
+  }
+
+  /* Two lines' room kept, as the figure keeps its two (≙
+     `.lineLimit(2, reservesSpace: true)`): beside the ring its height
+     held every line, and a bone — worded with none — must stay its
+     tile's height (owner ruling R22). */
+  .analytics-bento__card:not(.analytics-bento__card--wide)
+    .analytics-bento__detail {
+    overflow: visible;
+    min-block-size: 2lh;
+  }
 }
 
 .analytics-bento__card:not(.analytics-bento__card--wide)

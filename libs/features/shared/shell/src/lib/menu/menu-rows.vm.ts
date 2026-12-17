@@ -74,7 +74,7 @@ export const MENU_ROWS = {
   team: {
     id: 'admin-team',
     link: '/admin/team',
-    glyph: 'nav.team',
+    glyph: 'admin.team',
     word: 'landing.menu.team',
   },
   loyalty: {
