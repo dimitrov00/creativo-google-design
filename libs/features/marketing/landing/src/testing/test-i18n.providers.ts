@@ -88,6 +88,7 @@ const bg: Translation = {
       opensAt: 'Отваря в {{time}}',
       opensOn: 'Отваря в {{day}} в {{time}}',
       today: 'Днес',
+      showOnMap: 'Покажи {{location}} на картата',
       weekdays: {
         sun: 'Неделя',
         mon: 'Понеделник',

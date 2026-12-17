@@ -15,17 +15,20 @@
     </ui-section-header>
 
     <!-- WHERE, as a place rather than a name — a card whose whole top IS the
-         map, the Maps place-card anatomy. The pin is centred and selected;
-         pan away and the DS map's offscreen indicator points back at it (the
-         same `ui-map` contract the location step rides). Cooperative gestures
-         stay ON, the default, because this map lives in a scrolling page: a
-         plain swipe must scroll the step, not pan the map. -->
+         map, the Maps place-card anatomy (≙ Map { Marker } with no
+         selection: there is nothing to choose here). The pin is a picture
+         of the shop, not a control (uiSelectable false), centred and drawn
+         filled; pan away and the DS map's edge chip brings it back.
+         Cooperative gestures stay ON, the default, because this map lives in
+         a scrolling page: a plain swipe must scroll the step, not pan the
+         map. -->
     <ui-card uiPadding="none" data-testid="booking-review-where">
       <div class="booking-review__map">
         <ui-map
           class="booking-review__map-view"
           [uiPins]="pins()"
           [uiSelectedPinId]="selectedPinId()"
+          [uiSelectable]="false"
           [uiColorScheme]="colorScheme()"
           [uiSelectedZoom]="14.5"
           data-testid="booking-review-map"

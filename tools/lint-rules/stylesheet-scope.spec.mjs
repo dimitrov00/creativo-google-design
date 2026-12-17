@@ -243,8 +243,9 @@ describe('creativo/feature-sheet-scope', () => {
   });
 
   it('leaves `data-active` to the features that stamp it on their own markup', () => {
-    // A list row stamps it (`uiActive`), and so do a feature's own map pins
-    // (the landing's locations map): a shared name, like `data-selected`.
+    // A list row stamps it (`uiActive`), and `ui-map` on its chosen pin; a
+    // feature may stamp it on its own markup (the landing's map pins did,
+    // before they became `ui-map`'s): a shared name, like `data-selected`.
     expect(featureReach('.x__pin[data-active] .x__head')).toEqual([]);
     // The disclosure group's open state shares its name with the visit
     // editor's and the gallery's own folds.

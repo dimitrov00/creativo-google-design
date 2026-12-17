@@ -498,6 +498,7 @@
       "confirming": "Confirming…",
       "signInWhy": "Signing in is what lets you cancel or move it later.",
       "directions": "Directions",
+      "showOnMap": "Show {{location}} on the map",
       "services": "Services",
       "edit": "Edit",
       "contact": "Contact details",

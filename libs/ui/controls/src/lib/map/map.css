@@ -90,7 +90,6 @@
     padding: 0;
     border: 0;
     background: transparent;
-    cursor: pointer;
     /* No `transition` here — MapLibre rewrites this element's own `transform`
        (inline style) on every `move` event during a pan/zoom gesture, many
        times a second. Transitioning it makes the pin perpetually chase a
@@ -100,10 +99,18 @@
        effect isn't attempted here. */
   }
 
+  /* Only a pin that chooses its place is a control. A pin that is a picture
+     (`uiSelectable` false: a span, `role="img"`) keeps the map's own grab
+     cursor, as it has no hover state and no press. */
+  button.ui-map__pin {
+    cursor: pointer;
+  }
+
   /* Hover/press feedback = the shared [data-interactive] state layer —
-     locations.component.ts stamps the attribute on the HEAD (not the
-     button) so the ::after overlay inherits this 50% radius and the press
-     scale never fights MapLibre's inline transform on the button. */
+     map.ts stamps the attribute on a button pin's HEAD (not the button) so
+     the ::after overlay inherits this 50% radius and the press scale never
+     fights MapLibre's inline transform on the button. A picture pin has no
+     state layer. */
   .ui-map__pin-head {
     position: relative;
     z-index: 1;
@@ -248,9 +255,9 @@
    background would paint). The `.maplibregl-ctrl` form out-specifies the
    vendor's compact and compact-show rules regardless of import order.
    Keyed on MapLibre's own container, not on `ui-map`: every map the house
-   draws through MapLibreLoader wears it, the landing's locations map (a
-   MapLibre instance of its own until it moves onto `ui-map`) included, so
-   the two maps never disagree. */
+   draws through MapLibreLoader wears it. Every such map is a `ui-map` today
+   (the landing's two included), and a map drawn any other way would still
+   not disagree with them. */
 .maplibregl-map .maplibregl-ctrl.maplibregl-ctrl-attrib {
   background-color: color-mix(
     in srgb,

@@ -57,16 +57,46 @@ describe('UiMap', () => {
  * marker that puts its element in the map's container. A pin's longitude
  * and latitude ARE its pixels here, less however far the map was panned —
  * so a test places a pin on or off a 400 × 300 pane by its coordinates.
+ * The camera moves nothing; each move is written down (`moves`), so a test
+ * reads where the camera was sent and how.
  */
 type Listener = () => void;
+
+/** What the map is built with: where its camera opens. */
+interface FakeMapOptions {
+  readonly container: HTMLElement;
+  readonly center?: readonly [number, number];
+  readonly zoom?: number;
+  readonly bounds?: unknown;
+  readonly fitBoundsOptions?: { readonly maxZoom?: number };
+}
+
+/** A camera move, as the map was asked for it. */
+interface CameraMove {
+  readonly how: 'fitBounds' | 'easeTo' | 'flyTo';
+  readonly center?: readonly [number, number];
+  readonly zoom?: number;
+  readonly maxZoom?: number;
+  readonly duration?: number;
+}
 
 class FakeMap {
   private readonly listeners = new Map<string, Set<Listener>>();
   /** How far the map was panned, in pixels. */
   panX = 0;
+  /** Every camera move asked of the map, in order. */
+  readonly moves: CameraMove[] = [];
+  /** MapLibre's canvas: focusable, as an interactive map's is. */
+  private readonly canvas = document.createElement('canvas');
 
-  constructor(readonly options: { readonly container: HTMLElement }) {
+  constructor(readonly options: FakeMapOptions) {
+    this.canvas.tabIndex = 0;
+    options.container.appendChild(this.canvas);
     FakeMap.made.push(this);
+  }
+
+  getCanvas(): HTMLCanvasElement {
+    return this.canvas;
   }
 
   static made: FakeMap[] = [];
@@ -107,14 +137,21 @@ class FakeMap {
   setStyle(): void {
     /* No basemap to swap. */
   }
-  fitBounds(): void {
-    /* No camera to frame. */
+  fitBounds(
+    _bounds: unknown,
+    options: { readonly maxZoom?: number; readonly duration?: number },
+  ): void {
+    this.moves.push({
+      how: 'fitBounds',
+      maxZoom: options.maxZoom,
+      duration: options.duration,
+    });
   }
-  easeTo(): void {
-    /* No camera to move. */
+  easeTo(options: Omit<CameraMove, 'how'>): void {
+    this.moves.push({ how: 'easeTo', ...pick(options) });
   }
-  flyTo(): void {
-    /* No camera to fly. */
+  flyTo(options: Omit<CameraMove, 'how'>): void {
+    this.moves.push({ how: 'flyTo', ...pick(options) });
   }
 
   /* The style's own registry: what the map adds to the style it shows. */
@@ -147,6 +184,17 @@ class FakeMap {
     this.fire('style.load');
   }
 }
+
+/** The parts of a camera move a test reads. */
+const pick = ({
+  center,
+  zoom,
+  duration,
+}: Omit<CameraMove, 'how'>): Omit<CameraMove, 'how'> => ({
+  center,
+  zoom,
+  duration,
+});
 
 /** A GeoJSON source: the data it was last given. */
 class FakeSource {
@@ -185,68 +233,87 @@ class FakeMarker {
   }
 }
 
-describe('UiMap · pins and edge chips', () => {
-  const PANE = { width: 400, height: 300 };
-  const NEAR: UiMapPin = { id: 'near', lat: 150, lng: 200, label: 'Център' };
-  const FAR: UiMapPin = { id: 'far', lat: 150, lng: 900, label: 'Младост' };
+const PANE = { width: 400, height: 300 };
+const NEAR: UiMapPin = { id: 'near', lat: 150, lng: 200, label: 'Център' };
+const FAR: UiMapPin = { id: 'far', lat: 150, lng: 900, label: 'Младост' };
 
+/** A `ui-map` on the stand-in MapLibre: built with `inputs`, its style loaded. */
+async function build(
+  inputs: Readonly<Record<string, unknown>> = {},
+  reducedMotion = false,
+): Promise<{ fixture: ComponentFixture<UiMap>; map: FakeMap }> {
+  FakeMap.made = [];
+  // jsdom has neither; the map asks for both.
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe(): void {
+        /* Nothing resizes in jsdom. */
+      }
+      disconnect(): void {
+        /* Nothing to stop. */
+      }
+    },
+  );
+  vi.stubGlobal('matchMedia', () => ({ matches: reducedMotion }));
+
+  const sources: MapLibreSources = {
+    library: async () =>
+      ({ Map: FakeMap, Marker: FakeMarker }) as unknown as MapLibreNamespace,
+    stylesheet: async () => '',
+  };
+  TestBed.configureTestingModule({
+    providers: [{ provide: MAPLIBRE_SOURCES, useValue: sources }],
+  });
+  const fixture = TestBed.createComponent(UiMap);
+  fixture.componentRef.setInput('uiPins', [NEAR, FAR]);
+  for (const [name, value] of Object.entries(inputs)) {
+    fixture.componentRef.setInput(name, value);
+  }
+  fixture.detectChanges();
+  await vi.waitFor(() => expect(FakeMap.made).toHaveLength(1));
+  const map = FakeMap.made[0] as FakeMap;
+
+  // jsdom lays nothing out: the pane's size is stated, then the style
+  // «loads», which is when the map places its pins and chips.
+  const host: HTMLElement = fixture.nativeElement;
+  const layer = host.querySelector<HTMLElement>('[data-ui-map-indicators]');
+  Object.defineProperty(layer, 'clientWidth', { value: PANE.width });
+  Object.defineProperty(layer, 'clientHeight', { value: PANE.height });
+  map.fire('load');
+  fixture.detectChanges();
+  await fixture.whenStable();
+  return { fixture, map };
+}
+
+/** A pin of `host`'s map by its place's name. */
+function pinOf(host: HTMLElement, label: string): HTMLElement {
+  const found = host.querySelector<HTMLElement>(
+    `.ui-map__pin[aria-label="${label}"]`,
+  );
+  if (found === null) throw new Error(`no pin «${label}»`);
+  return found;
+}
+
+/** An edge chip of `host`'s map by its place's name. */
+function chipOf(host: HTMLElement, label: string): HTMLButtonElement {
+  const found = host.querySelector<HTMLButtonElement>(
+    `.ui-map__indicator[aria-label="${label}"]`,
+  );
+  if (found === null) throw new Error(`no edge chip «${label}»`);
+  return found;
+}
+
+describe('UiMap · pins and edge chips', () => {
   let fixture: ComponentFixture<UiMap>;
   let map: FakeMap;
 
   const host = (): HTMLElement => fixture.nativeElement;
-  const pin = (label: string): HTMLButtonElement => {
-    const found = host().querySelector<HTMLButtonElement>(
-      `.ui-map__pin[aria-label="${label}"]`,
-    );
-    if (found === null) throw new Error(`no pin «${label}»`);
-    return found;
-  };
-  const chip = (label: string): HTMLButtonElement => {
-    const found = host().querySelector<HTMLButtonElement>(
-      `.ui-map__indicator[aria-label="${label}"]`,
-    );
-    if (found === null) throw new Error(`no edge chip «${label}»`);
-    return found;
-  };
+  const pin = (label: string): HTMLElement => pinOf(host(), label);
+  const chip = (label: string): HTMLButtonElement => chipOf(host(), label);
 
   beforeEach(async () => {
-    FakeMap.made = [];
-    // jsdom has neither; the map asks for both.
-    vi.stubGlobal(
-      'ResizeObserver',
-      class {
-        observe(): void {
-          /* Nothing resizes in jsdom. */
-        }
-        disconnect(): void {
-          /* Nothing to stop. */
-        }
-      },
-    );
-    vi.stubGlobal('matchMedia', () => ({ matches: false }));
-
-    const sources: MapLibreSources = {
-      library: async () =>
-        ({ Map: FakeMap, Marker: FakeMarker }) as unknown as MapLibreNamespace,
-      stylesheet: async () => '',
-    };
-    TestBed.configureTestingModule({
-      providers: [{ provide: MAPLIBRE_SOURCES, useValue: sources }],
-    });
-    fixture = TestBed.createComponent(UiMap);
-    fixture.componentRef.setInput('uiPins', [NEAR, FAR]);
-    fixture.detectChanges();
-    await vi.waitFor(() => expect(FakeMap.made).toHaveLength(1));
-    map = FakeMap.made[0] as FakeMap;
-
-    // jsdom lays nothing out: the pane's size is stated, then the style
-    // «loads», which is when the map places its pins and chips.
-    const layer = host().querySelector<HTMLElement>('[data-ui-map-indicators]');
-    Object.defineProperty(layer, 'clientWidth', { value: PANE.width });
-    Object.defineProperty(layer, 'clientHeight', { value: PANE.height });
-    map.fire('load');
-    fixture.detectChanges();
-    await fixture.whenStable();
+    ({ fixture, map } = await build());
   });
 
   it('stands an unseen footprint at every pin in the style’s labels, so a city label steps aside', () => {
@@ -329,10 +396,11 @@ describe('UiMap · pins and edge chips', () => {
     expect(document.activeElement).toBe(pin('Младост'));
   });
 
-  it('says which pin is chosen with aria-pressed, on the pin and on its chip', async () => {
+  it('says which pin is chosen with aria-pressed on the pin; its chip wears the fill, is no toggle, and says aria-current', async () => {
     for (const label of ['Център', 'Младост']) {
       expect(pin(label).getAttribute('aria-pressed')).toBe('false');
-      expect(chip(label).getAttribute('aria-pressed')).toBe('false');
+      expect(chip(label).hasAttribute('aria-pressed')).toBe(false);
+      expect(chip(label).hasAttribute('aria-current')).toBe(false);
     }
 
     fixture.componentRef.setInput('uiSelectedPinId', 'far');
@@ -341,22 +409,256 @@ describe('UiMap · pins and edge chips', () => {
 
     expect(pin('Младост').getAttribute('aria-pressed')).toBe('true');
     expect(pin('Младост').hasAttribute('data-active')).toBe(true);
-    expect(chip('Младост').getAttribute('aria-pressed')).toBe('true');
+    expect(chip('Младост').hasAttribute('data-active')).toBe(true);
+    expect(chip('Младост').hasAttribute('aria-pressed')).toBe(false);
+    // The fill is for the eye; a reader hears the chip shows the choice.
+    expect(chip('Младост').getAttribute('aria-current')).toBe('true');
     expect(pin('Център').getAttribute('aria-pressed')).toBe('false');
     expect(pin('Център').hasAttribute('data-active')).toBe(false);
+    expect(chip('Център').hasAttribute('aria-current')).toBe(false);
 
     fixture.componentRef.setInput('uiSelectedPinId', null);
     fixture.detectChanges();
     await fixture.whenStable();
     expect(pin('Младост').getAttribute('aria-pressed')).toBe('false');
+    expect(chip('Младост').hasAttribute('aria-current')).toBe(false);
   });
 
-  it('asks the owner for a pin on a press of the pin or of its chip', () => {
+  it('names an edge chip for what it does when the owner words it, and the pin by its place', async () => {
+    fixture.componentRef.setInput('uiPins', [
+      { ...NEAR, indicatorLabel: 'Покажи Център на картата' },
+      { ...FAR, indicatorLabel: 'Покажи Младост на картата' },
+    ]);
+    fixture.componentRef.setInput('uiSelectedPinId', 'far');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const far = chip('Покажи Младост на картата');
+    expect(far.tabIndex).toBe(0);
+    expect(far.getAttribute('aria-current')).toBe('true');
+    // The pin is still the place: it chooses it.
+    expect(pin('Младост').getAttribute('aria-pressed')).toBe('true');
+    expect(
+      host().querySelector('.ui-map__indicator[aria-label="Младост"]'),
+    ).toBeNull();
+  });
+
+  it('says a kept pin as the new set names it (a language switch renames every place)', async () => {
+    const kept = pin('Център');
+    fixture.componentRef.setInput('uiPins', [
+      { ...NEAR, label: 'Center' },
+      { ...FAR, label: 'Mladost' },
+    ]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    // The same button, not a new one (a pin does not blink), renamed.
+    expect(pin('Center')).toBe(kept);
+    expect(chip('Mladost').tabIndex).toBe(0);
+    expect(host().querySelector('[aria-label="Център"]')).toBeNull();
+    expect(host().querySelectorAll('.ui-map__pin')).toHaveLength(2);
+  });
+
+  it('asks the owner for a pin on a press of the pin, and moves no camera of its own for one not chosen', () => {
     const asked: string[] = [];
     fixture.componentInstance.uiPinSelect.subscribe((id) => asked.push(id));
+    map.moves.length = 0;
     pin('Център').click();
+    expect(asked).toEqual(['near']);
+    // The owner decides; choosing is what moves the camera.
+    expect(map.moves).toEqual([]);
+  });
+
+  it('brings the chosen pin back when it is pressed again, after a pan (≙ position set to .item again)', async () => {
+    const asked: string[] = [];
+    fixture.componentInstance.uiPinSelect.subscribe((id) => asked.push(id));
+    fixture.componentRef.setInput('uiSelectedPinId', 'near');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    // The person pans away; the choice is unchanged, so nothing re-runs.
+    map.pan(600);
+    map.moves.length = 0;
+    pin('Център').click();
+
+    expect(map.moves).toEqual([
+      { how: 'flyTo', center: [200, 150], zoom: 14, duration: 700 },
+    ]);
+    // …and the owner still hears the press.
+    expect(asked).toEqual(['near']);
+  });
+
+  it('brings its pin into view on a press of an edge chip, and chooses nothing', () => {
+    const asked: string[] = [];
+    fixture.componentInstance.uiPinSelect.subscribe((id) => asked.push(id));
+    map.moves.length = 0;
+
     chip('Младост').click();
-    expect(asked).toEqual(['near', 'far']);
+
+    // ≙ MapUserLocationButton: the camera moves, the selection stays.
+    expect(map.moves).toEqual([
+      { how: 'flyTo', center: [900, 150], zoom: 14, duration: 700 },
+    ]);
+    expect(asked).toEqual([]);
+    expect(pin('Младост').getAttribute('aria-pressed')).toBe('false');
+  });
+});
+
+describe('UiMap · the camera', () => {
+  it('frames every pin no closer than uiFitMaxZoom, when it is built and when the choice is cleared', async () => {
+    const { fixture, map } = await build({ uiFitMaxZoom: 19 });
+    expect(map.options.fitBoundsOptions?.maxZoom).toBe(19);
+    // Framed at once on load (the coverage's effect frames the same view
+    // again on its first run).
+    expect(map.moves.length).toBeGreaterThan(0);
+    for (const move of map.moves) {
+      expect(move).toEqual({ how: 'fitBounds', maxZoom: 19, duration: 0 });
+    }
+
+    fixture.componentRef.setInput('uiSelectedPinId', 'near');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.componentRef.setInput('uiSelectedPinId', null);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(map.moves.at(-1)).toEqual({
+      how: 'fitBounds',
+      maxZoom: 19,
+      duration: 700,
+    });
+  });
+
+  it('brings a pin into view when the owner asks (reveal), and chooses nothing (≙ position set to .item again)', async () => {
+    const { fixture, map } = await build({ uiSelectedPinId: 'near' });
+    const asked: string[] = [];
+    fixture.componentInstance.uiPinSelect.subscribe((id) => asked.push(id));
+    // The person pans away; re-opening the chosen place from the owner's
+    // own list changes no input, so the owner asks for the move.
+    map.pan(600);
+    map.moves.length = 0;
+
+    fixture.componentInstance.reveal('near');
+
+    expect(map.moves).toEqual([
+      { how: 'flyTo', center: [200, 150], zoom: 14, duration: 700 },
+    ]);
+    expect(asked).toEqual([]);
+    expect(
+      pinOf(fixture.nativeElement, 'Център').getAttribute('aria-pressed'),
+    ).toBe('true');
+
+    // A place the map does not have moves nothing.
+    map.moves.length = 0;
+    fixture.componentInstance.reveal('elsewhere');
+    expect(map.moves).toEqual([]);
+  });
+
+  it('reveals at once when motion is reduced', async () => {
+    const { fixture, map } = await build({ uiSelectedPinId: 'near' }, true);
+    map.moves.length = 0;
+
+    fixture.componentInstance.reveal('near');
+
+    expect(map.moves).toEqual([
+      { how: 'easeTo', center: [200, 150], zoom: 14, duration: 0 },
+    ]);
+  });
+
+  it('frames at 15 when the owner says nothing', async () => {
+    const { map } = await build();
+    expect(map.options.fitBoundsOptions?.maxZoom).toBe(15);
+  });
+
+  it('opens on a choice made before it is built: straight there, no frame of every pin and no flight', async () => {
+    const { map } = await build({ uiSelectedPinId: 'far', uiSelectedZoom: 13 });
+
+    expect(map.options.center).toEqual([900, 150]);
+    expect(map.options.zoom).toBe(13);
+    expect(map.options.bounds).toBeUndefined();
+    // One instant placement (it lifts the pin clear of what covers the
+    // map), and nothing after it — the choice's effect, which runs again
+    // once the map is ready, does not fly to where the camera already is.
+    expect(map.moves).toEqual([
+      { how: 'easeTo', center: [900, 150], zoom: 13, duration: 0 },
+    ]);
+  });
+
+  it('moves at once when motion is reduced', async () => {
+    const { fixture, map } = await build({ uiSelectedPinId: 'near' }, true);
+    map.moves.length = 0;
+
+    fixture.componentRef.setInput('uiSelectedPinId', 'far');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    pinOf(fixture.nativeElement, 'Младост').click();
+    chipOf(fixture.nativeElement, 'Център').click();
+
+    expect(map.moves.map(({ how, duration }) => ({ how, duration }))).toEqual([
+      { how: 'easeTo', duration: 0 },
+      { how: 'easeTo', duration: 0 },
+      { how: 'easeTo', duration: 0 },
+    ]);
+  });
+});
+
+describe('UiMap · pins that are pictures (uiSelectable false)', () => {
+  it('draws each pin as an image named by its place: no button, no tab stop, no toggle, no hover', async () => {
+    const { fixture } = await build({
+      uiSelectable: false,
+      uiSelectedPinId: 'near',
+    });
+    const host: HTMLElement = fixture.nativeElement;
+    const near = pinOf(host, 'Център');
+
+    expect(host.querySelector('button.ui-map__pin')).toBeNull();
+    expect(near.tagName).toBe('SPAN');
+    expect(near.getAttribute('role')).toBe('img');
+    expect(near.hasAttribute('tabindex')).toBe(false);
+    expect(near.hasAttribute('aria-pressed')).toBe(false);
+    expect(
+      near.querySelector('.ui-map__pin-head')?.hasAttribute('data-interactive'),
+    ).toBe(false);
+    // The place the map is of is still drawn filled.
+    expect(near.hasAttribute('data-active')).toBe(true);
+    expect(pinOf(host, 'Младост').hasAttribute('data-active')).toBe(false);
+  });
+
+  it('asks the owner nothing when a picture is pressed', async () => {
+    const { fixture, map } = await build({
+      uiSelectable: false,
+      uiSelectedPinId: 'near',
+    });
+    const asked: string[] = [];
+    fixture.componentInstance.uiPinSelect.subscribe((id) => asked.push(id));
+    map.moves.length = 0;
+
+    pinOf(fixture.nativeElement, 'Център').click();
+
+    expect(asked).toEqual([]);
+    expect(map.moves).toEqual([]);
+  });
+
+  it('builds its pins again when what they are changes', async () => {
+    const { fixture } = await build({ uiSelectable: false });
+    const host: HTMLElement = fixture.nativeElement;
+    expect(pinOf(host, 'Център').tagName).toBe('SPAN');
+
+    fixture.componentRef.setInput('uiSelectable', true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(pinOf(host, 'Център').tagName).toBe('BUTTON');
+    expect(host.querySelectorAll('.ui-map__pin')).toHaveLength(2);
+  });
+
+  it('hands the keyboard to the map when the chip it was on goes away, as a picture takes none', async () => {
+    const { fixture, map } = await build({ uiSelectable: false });
+    const far = chipOf(fixture.nativeElement, 'Младост');
+    far.focus();
+
+    map.pan(600);
+
+    expect(document.activeElement).toBe(map.getCanvas());
   });
 });
 
@@ -450,9 +752,9 @@ describe('UiMap · the attribution wears the house’s ink', () => {
   });
 
   it('themes every MapLibre map the house draws, not only a ui-map', () => {
-    // The landing's locations map is a MapLibre instance of its own: keyed
-    // on `.ui-map`, its strip stayed MapLibre's white puck beside a themed
-    // booking map.
+    // Keyed on `.ui-map`, the landing's map — a MapLibre instance of its own
+    // until it moved onto `ui-map` — kept MapLibre's white puck beside a
+    // themed booking map. Keyed on MapLibre's container, no map can.
     expect(unlayered).not.toMatch(/\.ui-map [^{]*maplibregl-ctrl-attrib/);
   });
 

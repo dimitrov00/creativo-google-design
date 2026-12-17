@@ -419,9 +419,8 @@ comment.
     `--sys-motion-ease-emphasized`;
   - the map camera's moves, on MapLibre's own curve: `ui-map`'s
     (`libs/ui/controls/src/lib/map/map.ts`, `fitBounds` and `flyTo` on a
-    literal 700 ms) and the landing's locations map
-    (`libs/features/marketing/landing/src/lib/pages/home/locations/locations.component.ts`,
-    `flyTo` on 900 ms): the smooth spring. MapLibre takes its easing as a
+    literal 700 ms, `CAMERA_FLIGHT_MS`), which every map in the app is, the
+    landing's two included: the smooth spring. MapLibre takes its easing as a
     function, which `springProgress` in `libs/ui/tokens/src/lib/spring.ts`
     gives;
   - `uiReorderList`'s settle timer (`reorder.directive.ts`,

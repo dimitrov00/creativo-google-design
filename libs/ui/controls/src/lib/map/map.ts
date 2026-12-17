@@ -25,7 +25,8 @@ import { UI_ICON_OVERRIDES, UiIconRegistry } from '@creativo/ui/icons';
 import { MapLibreLoader, type MapLibreNamespace } from './maplibre-loader';
 
 // Every map in the app loads MapLibre — library and stylesheet — through the
-// one loader; the landing's locations section takes it from here.
+// one loader, and every map is a `ui-map`; the loader is re-exported for the
+// specs and e2e that stand MapLibre in or wait for it.
 export {
   MAPLIBRE_SOURCES,
   MapLibreLoader,
@@ -38,8 +39,19 @@ export interface UiMapPin {
   readonly id: string;
   readonly lat: number;
   readonly lng: number;
-  /** Announced to AT on the pin's button. */
+  /**
+   * The place's name, announced to AT on the pin's button (or, in a map
+   * whose pins are pictures, on the pin's image).
+   */
   readonly label: string;
+  /**
+   * The name of the edge chip that stands in for the pin while the view has
+   * cut it off, in the app's words («Покажи Център на картата»). The chip
+   * shows the place and chooses nothing, so it needs a name of its own: the
+   * place's name alone, which the chip says without one, is the pin's, and
+   * the pin does something else.
+   */
+  readonly indicatorLabel?: string;
 }
 
 export type UiMapColorScheme = 'light' | 'dark';
@@ -71,6 +83,9 @@ const PIN_FOOTPRINT = {
 const EDGE_PADDING = 34;
 const BOTTOM_EDGE_PADDING = 56;
 
+/** How long the camera takes to move, unless motion is reduced. */
+const CAMERA_FLIGHT_MS = 700;
+
 /**
  * A map with pins — ≙ SwiftUI's `Map` with `Marker`s.
  *
@@ -86,10 +101,37 @@ const BOTTOM_EDGE_PADDING = 56;
  * must therefore keep a non-map path to the same information; on `/book` that
  * is the list in the sheet, which is the primary surface anyway.
  *
- * **Selection is a two-way conversation.** `uiSelectedPinId` drives which pin
- * is filled and where the camera sits; tapping a pin emits `uiPinSelect` and
- * the owner decides. Nothing is selected implicitly. The fill is for the
- * eye; a reader hears the same choice as `aria-pressed` on the pin.
+ * **Selection is a two-way conversation** (≙ `Map(selection:)`).
+ * `uiSelectedPinId` drives which pin is filled and where the camera sits;
+ * tapping a pin emits `uiPinSelect` and the owner decides. Nothing is
+ * selected implicitly. The fill is for the eye; a reader hears the same
+ * choice as `aria-pressed` on the pin.
+ *
+ * **The camera answers the selection** as a `MapCameraPosition` bound to it
+ * would (`.item` of the chosen place): choosing a place moves there, and a
+ * map built with a choice already made opens on it, with no flight. Pressing
+ * the pin that IS the choice brings the camera back to it: once the user
+ * pans, SwiftUI's `position` binding holds a user-positioned camera, so
+ * setting it to the place again is a change and the camera goes back. An
+ * owner whose own control re-opens the chosen place (a row of the list
+ * beside the map) sets nothing new, so it asks for the same move with
+ * `reveal(pinId)`. A move is instant under reduced motion.
+ *
+ * **An edge chip brings its place into view, nothing more.** The camera and
+ * the selection are two bindings of `Map(position:selection:)`, and a
+ * control that shows a place moves the camera and leaves the selection
+ * alone, as `MapUserLocationButton` re-centres on the user without choosing
+ * anything. So a chip moves the camera to its pin (as it moves to a chosen
+ * one) and never chooses it or asks the owner: choosing stays the pin's.
+ * Doing something else, it is named for what it does (`indicatorLabel`,
+ * «Покажи Център на картата»), and the chip of the chosen place says so
+ * with `aria-current` as its accent fill does.
+ *
+ * **Pins that are pictures** (`uiSelectable` false ≙ `Map { Marker }` with
+ * no `selection:`, whose markers cannot be selected): a place card's map of
+ * the one place it is about. The pin is no button and no tab stop, but an
+ * image named by its place — VoiceOver reads a `Marker`'s title, and
+ * MapLibre gives a marker that is not a control `role="img"`.
  *
  * @uiPurpose An interactive map with pins, one of which can be selected.
  * @uiSwiftUI `Map` with `Marker`
@@ -129,15 +171,36 @@ export class UiMap {
   private readonly mapLibre = inject(MapLibreLoader);
 
   readonly uiPins = input<readonly UiMapPin[]>([]);
+  /**
+   * The chosen pin: filled, and the camera sits on it. In a map whose pins
+   * are pictures (`uiSelectable` false) it is the place the map is of.
+   */
   readonly uiSelectedPinId = input<string | null>(null);
+  /**
+   * Whether a pin is a control that chooses its place (≙ `Map(selection:)`).
+   * False ≙ `Map { Marker }` with no selection: every pin is a picture — no
+   * button, no tab stop, no `uiPinSelect` — named by its place for AT.
+   */
+  readonly uiSelectable = input(true);
   readonly uiColorScheme = input<UiMapColorScheme>('light');
   /** Padding used when fitting every pin into view, in pixels. */
   readonly uiFitPadding = input(64);
-  /** Zoom used when the camera moves to a selected pin. */
+  /**
+   * The closest the camera comes when it frames every pin (MapLibre's
+   * `fitBounds` `maxZoom`). Pins a few metres apart, or one alone, have no
+   * extent to frame and would otherwise fill the map at this zoom.
+   */
+  readonly uiFitMaxZoom = input(15);
+  /**
+   * Zoom used when the camera moves to one pin: the selection, or the pin an
+   * edge chip brings back.
+   */
   readonly uiSelectedZoom = input(14);
   /**
    * Arrow chips that point at pins the current viewport has cut off, tapping
-   * one brings it back. Worth it whenever the user can pan freely.
+   * one brings its pin back into view (it moves the camera, and chooses
+   * nothing); each is named by its pin's `indicatorLabel`. Worth it whenever
+   * the user can pan freely.
    */
   readonly uiOffscreenIndicators = input(true);
   /**
@@ -197,6 +260,15 @@ export class UiMap {
   private readonly ready = signal(false);
   /** The camera has been framed on a real pin set at least once. */
   private fitted = false;
+  /**
+   * The selection the camera last went to (`undefined` before it went
+   * anywhere). A choice the camera already answers moves nothing — the
+   * first framing places it, and the selection's effect, which runs once
+   * more when the map becomes ready, must not fly there again.
+   */
+  private cameraOn: string | null | undefined = undefined;
+  /** Whether the markers on the map were built as buttons or as pictures. */
+  private markersSelectable: boolean | null = null;
 
   constructor() {
     this.destroyRef.onDestroy(() => {
@@ -216,8 +288,9 @@ export class UiMap {
      */
     effect(() => {
       const pins = this.uiPins();
+      const selectable = this.uiSelectable();
       if (!this.ready()) return;
-      untracked(() => this.syncPins(pins));
+      untracked(() => this.syncPins(pins, selectable));
     });
 
     /**
@@ -228,14 +301,18 @@ export class UiMap {
      * first pin sync, and the framing would win. Depending on readiness makes
      * the effect re-run once there is actually a map to move, which is why
      * changing the choice now moves the camera every time rather than most
-     * times.
+     * times. The first framing (`syncPins`) owns the camera until it has
+     * placed it — straight on the choice, no flight — and a choice the camera
+     * already answers is not flown to again.
      */
     effect(() => {
       const selectedId = this.uiSelectedPinId();
       if (!this.ready()) return;
       untracked(() => {
         this.paintSelection(selectedId);
-        this.moveTo(selectedId);
+        if (this.fitted && selectedId !== this.cameraOn) {
+          this.moveTo(selectedId, flightMs());
+        }
       });
     });
 
@@ -269,6 +346,23 @@ export class UiMap {
     });
   }
 
+  /**
+   * Bring a pin into view now: the camera moves to it as it does to the
+   * choice, and the choice stays as it is (≙ setting the `Map`'s `position`
+   * to `.item` of the place again, after the user panned away from it).
+   *
+   * For an owner's own control that shows a place the map already holds —
+   * a row of the list beside it re-opening the chosen shop: the selection
+   * does not change, so by itself it moves nothing. A new choice needs no
+   * call; the camera answers the selection. Instant under reduced motion,
+   * and nothing before the map is ready or for a pin it does not have.
+   */
+  reveal(pinId: string): void {
+    const pin = pinOf(this.uiPins(), pinId);
+    if (!pin || !this.ready()) return;
+    this.showPin(pin, flightMs());
+  }
+
   private async initialise(): Promise<void> {
     if (!isPlatformBrowser(this.platformId)) return;
 
@@ -287,21 +381,29 @@ export class UiMap {
       this.maplibre = maplibregl;
 
       const pins = this.uiPins();
+      const chosen = pinOf(pins, this.uiSelectedPinId());
       const map = new maplibregl.Map({
         container,
         style: STYLE_URLS[this.uiColorScheme()],
-        // Framed here only if the pins are already known; otherwise `syncPins`
-        // frames them the moment they arrive.
-        ...(pins.length > 0
+        // Built where it opens: on the choice when one is made (the first
+        // framing then only lifts it clear of what covers the map), else
+        // framing every pin. Pins not known yet are framed by `syncPins` the
+        // moment they arrive.
+        ...(chosen
           ? {
-              bounds: boundsOf(pins),
-              fitBoundsOptions: {
-                padding: this.uiFitPadding(),
-                maxZoom: 15,
-                duration: 0,
-              },
+              center: [chosen.lng, chosen.lat] as [number, number],
+              zoom: this.uiSelectedZoom(),
             }
-          : { center: [0, 0] as [number, number], zoom: 1 }),
+          : pins.length > 0
+            ? {
+                bounds: boundsOf(pins),
+                fitBoundsOptions: {
+                  padding: this.uiFitPadding(),
+                  maxZoom: this.uiFitMaxZoom(),
+                  duration: 0,
+                },
+              }
+            : { center: [0, 0] as [number, number], zoom: 1 }),
         attributionControl: { compact: true },
         cooperativeGestures: this.uiCooperativeGestures(),
       });
@@ -341,21 +443,34 @@ export class UiMap {
    * Bring the markers in line with the pin set: add what is new, drop what is
    * gone, leave the rest alone so a re-render does not make every pin blink.
    */
-  private syncPins(pins: readonly UiMapPin[]): void {
+  private syncPins(pins: readonly UiMapPin[], selectable: boolean): void {
     const map = this.map;
     const maplibregl = this.maplibre;
     if (!map || !maplibregl) return;
 
+    // Buttons and pictures are different elements: a map that changes what
+    // its pins are builds them all again.
+    const rebuild = this.markersSelectable !== selectable;
+    this.markersSelectable = selectable;
     const wanted = new Set(pins.map((pin) => pin.id));
     for (const [id, entry] of this.markers) {
-      if (wanted.has(id)) continue;
+      if (wanted.has(id) && !rebuild) continue;
       entry.marker.remove();
       this.markers.delete(id);
     }
 
     for (const pin of pins) {
-      if (this.markers.has(pin.id)) continue;
-      const element = this.createPinElement(pin);
+      const kept = this.markers.get(pin.id);
+      if (kept) {
+        // Kept, not rebuilt — but said and placed as the set now has it: a
+        // place is renamed when the app's language changes.
+        kept.element.setAttribute('aria-label', pin.label);
+        kept.marker.setLngLat([pin.lng, pin.lat]);
+        continue;
+      }
+      const element = selectable
+        ? this.createPinButton(pin)
+        : this.createPinPicture(pin);
       const marker = new maplibregl.Marker({ element, anchor: 'bottom' })
         .setLngLat([pin.lng, pin.lat])
         .addTo(map);
@@ -370,16 +485,13 @@ export class UiMap {
 
     // Frame the pins the FIRST time there are any. Re-framing on every later
     // change would yank the camera out from under someone who had panned.
+    // A selection made before (at construction, or while the catalog was
+    // still loading) owns the camera, and the camera goes STRAIGHT to it:
+    // framing everything first and flying in after showed a frame nobody
+    // asked for.
     if (!this.fitted && pins.length > 0) {
       this.fitted = true;
-      // A selection made while the catalog was still loading owns the camera —
-      // framing everything here would silently override the choice the user
-      // already made.
-      if (this.uiSelectedPinId() === null) {
-        this.frameAll(pins, 0);
-      } else {
-        this.moveTo(this.uiSelectedPinId());
-      }
+      this.moveTo(this.uiSelectedPinId(), 0);
     }
 
     this.paintSelection(this.uiSelectedPinId());
@@ -419,12 +531,6 @@ export class UiMap {
     }
   }
 
-  /**
-   * A rounded head carrying a place glyph plus a pointed tail, so the marker's
-   * `anchor: 'bottom'` lands exactly on the coordinate. Built imperatively for
-   * MapLibre, outside Angular's view tree — its chrome lives in the GLOBAL
-   * `map.css` for exactly that reason.
-   */
   /** Fit every pin into the part of the map that is not covered. */
   private frameAll(pins: readonly UiMapPin[], duration: number): void {
     if (pins.length === 0) return;
@@ -436,7 +542,7 @@ export class UiMap {
         right: edge,
         bottom: edge + this.bottomInsetPx(this.uiBottomInsetFraction()),
       },
-      maxZoom: 15,
+      maxZoom: this.uiFitMaxZoom(),
       duration,
     });
   }
@@ -453,19 +559,54 @@ export class UiMap {
     return Math.min(height * fraction, height * 0.5);
   }
 
-  private createPinElement(pin: UiMapPin): HTMLElement {
+  /**
+   * A pin that chooses its place: a two-state button (`paintSelection` says
+   * which state). Pressing the pin that is already the choice brings the
+   * camera back to it first — the owner hears the press either way.
+   */
+  private createPinButton(pin: UiMapPin): HTMLElement {
     const element = document.createElement('button');
     element.type = 'button';
-    element.className = 'ui-map__pin';
     element.setAttribute('aria-label', pin.label);
-
-    const head = document.createElement('span');
-    head.className = 'ui-map__pin-head';
+    const head = this.drawPin(element);
     // The one sanctioned hover/press grammar. Stamped on the HEAD, not the
     // button: the ::after state layer inherits the head's 50% radius, and the
     // press scale must not fight the inline `transform` MapLibre rewrites on
     // the button on every `move` event.
     head.setAttribute('data-interactive', '');
+    element.addEventListener('click', () => {
+      if (this.uiSelectedPinId() === pin.id) {
+        this.moveTo(pin.id, flightMs());
+      }
+      this.uiPinSelect.emit(pin.id);
+    });
+    return element;
+  }
+
+  /**
+   * A pin that is a picture of its place: no control, no tab stop and no
+   * hover state — an image named by the place, as MapLibre marks a marker
+   * that is not a control (`role="img"`).
+   */
+  private createPinPicture(pin: UiMapPin): HTMLElement {
+    const element = document.createElement('span');
+    element.setAttribute('role', 'img');
+    element.setAttribute('aria-label', pin.label);
+    this.drawPin(element);
+    return element;
+  }
+
+  /**
+   * A rounded head carrying a place glyph plus a pointed tail, so the marker's
+   * `anchor: 'bottom'` lands exactly on the coordinate. Built imperatively for
+   * MapLibre, outside Angular's view tree — its chrome lives in the GLOBAL
+   * `map.css` for exactly that reason. Returns the head.
+   */
+  private drawPin(element: HTMLElement): HTMLElement {
+    element.className = 'ui-map__pin';
+
+    const head = document.createElement('span');
+    head.className = 'ui-map__pin-head';
 
     // The pin's glyph, through the same registry as <ui-icon> — MapLibre owns
     // this DOM, so it is built imperatively rather than as a component.
@@ -483,52 +624,68 @@ export class UiMap {
     tail.className = 'ui-map__pin-tail';
 
     element.append(head, tail);
-    element.addEventListener('click', () => this.uiPinSelect.emit(pin.id));
-    return element;
+    return head;
   }
 
   /**
    * The chosen pin, said twice from the one fact: `data-active` paints the
    * accent fill, `aria-pressed` tells a reader which place is chosen — the
-   * fill alone told nobody who could not see it. Every pin is a real
-   * two-state toggle, so the others say `false`. The edge chip that stands
-   * in for an off-screen pin says what its pin says.
+   * fill alone told nobody who could not see it. Every pin that is a button
+   * is a real two-state toggle, so the others say `false`; a picture is no
+   * toggle and says neither. The edge chip that stands in for an off-screen
+   * pin wears its pin's fill, and is no toggle either — it chooses nothing
+   * — so a reader hears the fill as `aria-current`: this chip shows the
+   * chosen place.
    */
   private paintSelection(selectedId: string | null): void {
     for (const [id, { element }] of this.markers) {
       const active = id === selectedId;
       element.toggleAttribute('data-active', active);
-      element.setAttribute('aria-pressed', String(active));
+      if (element instanceof HTMLButtonElement) {
+        element.setAttribute('aria-pressed', String(active));
+      }
     }
     for (const [id, { element }] of this.indicators) {
       const active = id === selectedId;
       element.toggleAttribute('data-active', active);
-      element.setAttribute('aria-pressed', String(active));
+      if (active) element.setAttribute('aria-current', 'true');
+      else element.removeAttribute('aria-current');
     }
   }
 
   /**
-   * Move the camera to match the selection.
+   * Move the camera to match the selection, over `duration` milliseconds.
    *
    * Selecting a pin flies IN to it; clearing the selection pulls back OUT to
    * frame every pin. The symmetry matters: "any of them" is a statement about
    * the whole set, so the map should show the whole set — leaving it zoomed on
    * whichever pin was last chosen contradicts what was just chosen.
    */
-  private moveTo(selectedId: string | null): void {
-    const map = this.map;
-    if (!map) return;
+  private moveTo(selectedId: string | null, duration: number): void {
+    if (!this.map) return;
     const pins = this.uiPins();
 
     if (selectedId === null) {
       if (pins.length === 0) return;
-      this.frameAll(pins, prefersReducedMotion() ? 0 : 700);
+      this.frameAll(pins, duration);
+      this.cameraOn = null;
       return;
     }
 
-    const pin = pins.find((candidate) => candidate.id === selectedId);
+    const pin = pinOf(pins, selectedId);
     if (!pin) return;
+    this.showPin(pin, duration);
+    this.cameraOn = selectedId;
+  }
 
+  /**
+   * Centre one pin in the part of the map that is not covered, at the zoom
+   * a single place is shown at (≙ `MapCameraPosition.item`). The selection's
+   * camera and an edge chip's both come here.
+   */
+  private showPin(pin: UiMapPin, duration: number): void {
+    const map = this.map;
+    if (!map) return;
     const center: [number, number] = [pin.lng, pin.lat];
     const zoom = this.uiSelectedZoom();
     // Lift the target by half the covered height so the pin lands in the
@@ -539,12 +696,12 @@ export class UiMap {
       (this.uiTopInsetPx() - this.bottomInsetPx(this.uiBottomInsetFraction())) /
         2,
     ];
-    if (prefersReducedMotion()) {
+    if (duration === 0) {
       // `jumpTo` takes no offset — `easeTo` with zero duration is the same
       // instant move and does.
       map.easeTo({ center, zoom, offset, duration: 0 });
     } else {
-      map.flyTo({ center, zoom, offset, duration: 700 });
+      map.flyTo({ center, zoom, offset, duration });
     }
   }
 
@@ -578,7 +735,9 @@ export class UiMap {
       element.type = 'button';
       element.className = 'ui-map__indicator';
       element.setAttribute('data-interactive', '');
-      element.setAttribute('aria-label', pin.label);
+      // Named for what it does — it shows the place — when the owner words
+      // that; else by the place, as its pin is.
+      element.setAttribute('aria-label', pin.indicatorLabel ?? pin.label);
 
       const arrow = this.icons.createElement(
         document,
@@ -590,7 +749,12 @@ export class UiMap {
         element.appendChild(arrow);
       }
 
-      element.addEventListener('click', () => this.uiPinSelect.emit(pin.id));
+      // Brings its pin into view and chooses nothing (see the class doc):
+      // the pin, once on screen, is what chooses.
+      element.addEventListener('click', () => {
+        const target = pinOf(this.uiPins(), pin.id);
+        if (target) this.showPin(target, flightMs());
+      });
       // Out of the way until the viewport is known to have cut its pin off.
       this.presentIndicator(pin.id, element, false);
       container.appendChild(element);
@@ -612,7 +776,8 @@ export class UiMap {
    *
    * A chip that is pressed brings its pin back, which is exactly when it
    * goes away again — so the keyboard, left on a control that is no longer
-   * there, is handed to the pin it was pointing at.
+   * there, is handed to the pin it was pointing at; a pin that is a
+   * picture takes no focus, so it goes to the map's canvas around it.
    */
   private presentIndicator(
     pinId: string,
@@ -632,7 +797,10 @@ export class UiMap {
       // First, so focus never rests on a hidden control. `preventScroll`:
       // the pin is on screen already, and a browser scrolling the map's
       // own box to show it would shift the canvas.
-      this.markers.get(pinId)?.element.focus({ preventScroll: true });
+      const pin = this.markers.get(pinId)?.element;
+      const target =
+        pin instanceof HTMLButtonElement ? pin : this.map?.getCanvas();
+      target?.focus({ preventScroll: true });
     }
     element.toggleAttribute('data-visible', shown);
     element.tabIndex = shown ? 0 : -1;
@@ -690,6 +858,14 @@ export class UiMap {
   }
 }
 
+/** The pin with `id`, if the set has it. */
+function pinOf(
+  pins: readonly UiMapPin[],
+  id: string | null,
+): UiMapPin | undefined {
+  return id === null ? undefined : pins.find((pin) => pin.id === id);
+}
+
 function boundsOf(
   pins: readonly UiMapPin[],
 ): [[number, number], [number, number]] {
@@ -720,6 +896,11 @@ function prefersReducedMotion(): boolean {
     typeof window !== 'undefined' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches
   );
+}
+
+/** A camera move's length: a flight, or instant under reduced motion. */
+function flightMs(): number {
+  return prefersReducedMotion() ? 0 : CAMERA_FLIGHT_MS;
 }
 
 /**

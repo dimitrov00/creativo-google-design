@@ -126,13 +126,19 @@
 
         <aside class="locations__panel locations__panel--map">
           <!-- The shops on the design system's map (≙ Map(selection:) with
-               a Marker per shop): a pin, or the edge chip pointing at a pin
-               the view has cut off, chooses its shop and opens its sheet;
-               the chosen shop's pin is filled and the camera flies to it
-               when the choice changes. Of several shops, the map frames
-               them all until one is chosen; a lone shop is chosen from the
-               start. -->
+               a Marker per shop): a pin chooses its shop and opens its
+               sheet; the chosen shop's pin is filled, the camera flies to
+               it when the choice changes, and pressing it again after a
+               pan brings it back, as re-opening it from its row does
+               (`reveal`). The edge chip pointing at a pin the view has cut
+               off only brings that shop into view, and says so («Покажи …
+               на картата»): ui-map's chip moves the camera and chooses
+               nothing. Of several shops, the map frames them all until one
+               is chosen, as close as MapLibre goes (uiFitMaxZoom 22, the
+               section's framing before it moved onto ui-map); a lone shop
+               is chosen from the start and the map opens on it. -->
           <ui-map
+            #shopsMap
             class="locations__map"
             data-locations-map
             role="group"
@@ -141,6 +147,7 @@
             [uiSelectedPinId]="chosenShopId()"
             [uiColorScheme]="theme.theme()"
             [uiFitPadding]="56"
+            [uiFitMaxZoom]="22"
             [uiSelectedZoom]="13"
             (uiPinSelect)="openShop($event)"
           />
@@ -177,12 +184,12 @@
     <div class="location-sheet" data-testid="landing-location-sheet">
       <div class="location-sheet__layout">
         <div class="location-sheet__map-pane">
-          <!-- The shop on show, alone and chosen, on the design system's
-               map (≙ a place card's Map with its one Marker): its pin is
-               the section's pin for it, and the camera sits on it. No
-               edge chip, as before: the chip of a pin already chosen
-               cannot bring it back (ui-map moves its camera only when the
-               choice changes). -->
+          <!-- The shop on show, on the design system's map (≙ a place
+               card's Map with its one Marker and no selection): its pin is
+               a picture of the place, not a control (uiSelectable false),
+               drawn as the section draws the chosen shop, and the camera
+               sits on it. No edge chip, as this map never had one: it is
+               a picture of the shop the sheet is about. -->
           <ui-map
             class="location-sheet__map"
             data-location-sheet-map
@@ -194,6 +201,7 @@
               "
             [uiPins]="sheetPins()"
             [uiSelectedPinId]="location.id"
+            [uiSelectable]="false"
             [uiColorScheme]="theme.theme()"
             [uiSelectedZoom]="14.5"
             [uiOffscreenIndicators]="false"

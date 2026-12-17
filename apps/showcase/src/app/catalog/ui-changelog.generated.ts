@@ -590,6 +590,16 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/map/map.ts': [
     {
+      date: '2026-12-17',
+      subject:
+        "feat(ui): ui-map names its edge chips for what they do, marks the chosen place's chip, and reveals a pin on request",
+    },
+    {
+      date: '2026-12-17',
+      subject:
+        'feat(ui): ui-map brings the chosen pin back, its edge chips only show their pin, and its pins can be pictures',
+    },
+    {
       date: '2026-12-16',
       subject:
         'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
@@ -617,15 +627,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-10-27',
       subject:
         'fix(deps): pnpm audit --audit-level=high green — Nx 23.1.3, Angular 22.2.3, maplibre-gl 6, scoped overrides',
-    },
-    {
-      date: '2026-10-24',
-      subject: 'refactor: pass B — dead code, old-style leftovers, stale docs',
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
     },
   ],
   'libs/ui/controls/src/lib/media-card/media-card.ts': [

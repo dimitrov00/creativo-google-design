@@ -5,7 +5,8 @@ import type { WordPair } from '@showcase/catalog/sample-words';
  * pages. `[bg, en]`.
  *
  * The words are the product's own (`bg.json` / `en.json`): the shop step's
- * row (`booking.location.any.title`), the landing's hero (`landing.hero.*`)
+ * row (`booking.location.any.title`), an edge chip's name
+ * (`landing.location.showOnMap`), the landing's hero (`landing.hero.*`)
  * and its bundle tell (`landing.services.bundle`), and the sign-in code's
  * countdown (`auth.code.resendIn`). The two addresses are the demo shops'
  * own (`libs/features/marketing/landing/src/testing/landing-catalog.ts`).
@@ -30,6 +31,11 @@ export const MEDIA_WORDS: readonly WordPair[] = [
     '14 Armeyska St, Mladost, Stara Zagora',
   ],
   ['Всеки салон', 'Any shop'],
+  ['Покажи Creativo · Център на картата', 'Show Creativo · Center on the map'],
+  [
+    'Покажи Creativo · Младост на картата',
+    'Show Creativo · Mladost on the map',
+  ],
 
   // ── Media card ────────────────────────────────────────────────────────
   ['Пакет', 'Bundle'],
