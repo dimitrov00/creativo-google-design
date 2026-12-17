@@ -69,6 +69,12 @@ export type UiMenuAnchor = () => MenuBox | null;
 let nextSurfaceId = 0;
 
 /**
+ * The item an opening focuses: `opening` (the chosen option of a menu that
+ * holds a choice, else the first item) or `last` (↑ on the trigger).
+ */
+type MenuOpeningFocus = 'opening' | 'last';
+
+/**
  * The control that opens a `ui-menu` — projected into the menu's trigger
  * slot so the surface can anchor to it. Stamps the APG menu-button
  * relationship (`aria-haspopup` / `aria-expanded`); the consumer keeps
@@ -346,6 +352,7 @@ const SHEET_SURFACE_SELECTOR = '.ui-sheet__surface';
   providers: [provideUiEnvironment(UiMenu), provideUiPopoverSurface()],
   host: {
     '(keydown)': 'onHostKeydown($event)',
+    '(pointerdown)': 'onHostPointerDown()',
     class: 'ui-menu',
     '[attr.data-ui-context]': 'standing().context',
     '[attr.data-ui-provides]': 'environment().context',
@@ -458,6 +465,12 @@ export class UiMenu implements UiEnvironmentSource {
   private docks: readonly HTMLElement[] = [];
   private contentObserver: ResizeObserver | null = null;
   private lowerTimer: ReturnType<typeof setTimeout> | null = null;
+  /**
+   * Where the next opening puts the focus: `last` only when ↑ on the
+   * trigger opened it (APG menu button). Every other key on the trigger and
+   * every press on the menu says `opening`; an opening consumes it.
+   */
+  private openingFocus: MenuOpeningFocus = 'opening';
   private readonly onExitEnd = (event: TransitionEvent): void => {
     if (event.propertyName === 'opacity') this.lowerNow();
   };
@@ -539,6 +552,9 @@ export class UiMenu implements UiEnvironmentSource {
     // A re-open during the exit fade: the surface is still in the top layer.
     this.cancelLower();
     this.listen();
+    // Read now, while the key that opened it is the last word on it.
+    const at = this.openingFocus;
+    this.openingFocus = 'opening';
     // `afterNextRender`, not `requestAnimationFrame`: the surface can only
     // be measured once its content has rendered, and rAF is throttled in
     // background tabs and some embedded browser views — where it never
@@ -550,7 +566,7 @@ export class UiMenu implements UiEnvironmentSource {
         this.raise();
         this.remeasure();
         this.reveal();
-        this.focusInitial();
+        this.focusInitial(at);
         this.follow();
       },
       { injector: this.injector },
@@ -623,9 +639,26 @@ export class UiMenu implements UiEnvironmentSource {
     );
   }
 
-  /** The entrance begins here — after the surface is raised, measured and placed. */
+  /**
+   * The entrance begins here — after the surface is raised, measured and
+   * placed. The surface SHOWS at once (its entrance transitions no
+   * `visibility`, menu.css), and so does everything on it: under Reduce
+   * Motion the switch (`reduced-motion.css`) gives every element a 1ms
+   * transition of every property, so an item that declares none of its own
+   * (`transition-property: all`) turned visible a millisecond after its
+   * surface and refused the focus the opening hands it — the menu opened
+   * with the focus left on its trigger (2026-12-17). Whatever visibility
+   * the reveal set running is played to its end, here.
+   */
   private reveal(): void {
-    this.surface().nativeElement.setAttribute('data-open', '');
+    const surface = this.surface().nativeElement;
+    surface.setAttribute('data-open', '');
+    if (typeof surface.getAnimations !== 'function') return;
+    for (const animation of surface.getAnimations({ subtree: true })) {
+      if ((animation as CSSTransition).transitionProperty === 'visibility') {
+        animation.finish();
+      }
+    }
   }
 
   private conceal(): void {
@@ -1012,21 +1045,50 @@ export class UiMenu implements UiEnvironmentSource {
 
   /**
    * Where focus lands on open. A MENU: its first item, so Escape and the
-   * arrow keys have a home. A DIALOG: the surface itself, as a container
-   * (APG allows it for a dialog whose first control is not the point of
-   * it): a reader announces the dialog by its name, its first control is
-   * one Tab away, and Escape on the surface closes it. Pointer users see no
-   * ring either way — the items style `:focus-visible` only, and the
-   * surface draws none (menu.css). A LISTBOX or a TOOLBAR: nowhere — the
-   * field keeps it.
+   * arrow keys have a home — or, in a menu that holds a choice, the chosen
+   * option (≙ a `Picker` with `.pickerStyle(.menu)` opening on its
+   * selection, as `NSPopUpButton` does), or the last item when ↑ on the
+   * trigger opened it (APG menu button). A DIALOG: the surface itself, as a
+   * container (APG allows it for a dialog whose first control is not the
+   * point of it): a reader announces the dialog by its name, its first
+   * control is one Tab away, and Escape on the surface closes it. Pointer
+   * users see no ring either way — the items style `:focus-visible` only,
+   * and the surface draws none (menu.css). A LISTBOX or a TOOLBAR: nowhere
+   * — the field keeps it.
+   *
+   * The surface and its items are visible at this instant (`reveal`), so
+   * not even the reduced-motion switch's 1ms (`reduced-motion.css`) holds
+   * one hidden while `focus()` is refused.
    */
-  private focusInitial(): void {
+  private focusInitial(at: MenuOpeningFocus): void {
     if (this.keepsFieldFocus()) return;
     if (this.uiRole() === 'menu') {
-      this.focusItem(0);
+      this.focusOpening(at);
       return;
     }
     this.surface().nativeElement.focus({ preventScroll: true });
+  }
+
+  /**
+   * The item an opening lands on: the last one, or the chosen option of a
+   * menu that holds a choice (`menuitemradio` checked), else the first. A
+   * row other than the first is revealed: in a menu that scrolls it may
+   * stand below the surface's edge.
+   */
+  private focusOpening(at: MenuOpeningFocus): void {
+    const items = this.items();
+    const index =
+      at === 'last'
+        ? items.length - 1
+        : Math.max(
+            0,
+            items.findIndex(
+              (item) =>
+                item.getAttribute('role') === 'menuitemradio' &&
+                item.getAttribute('aria-checked') === 'true',
+            ),
+          );
+    this.focusItem(index, index > 0);
   }
 
   /**
@@ -1161,7 +1223,16 @@ export class UiMenu implements UiEnvironmentSource {
   }
 
   /**
-   * Escape on the TRIGGER, while open. A surface that holds nothing to
+   * A key on the TRIGGER (APG menu button; ≙ a SwiftUI `Menu` or a menu
+   * `Picker` driven by a hardware keyboard).
+   *
+   * ↓ and ↑ open a MENU from its trigger — on its opening item, or on its
+   * last for ↑ — by the trigger's own press: the consumer owns
+   * `uiPresented` and opens it from the trigger's `(click)`, so the key is
+   * that press. Return and Space are the trigger's native press already.
+   * On a trigger whose menu is open, they move into it.
+   *
+   * Escape on the trigger, while open. A surface that holds nothing to
    * focus — a calendar, a search — leaves focus on the trigger, and the
    * surface's own handler never sees the key: it went on to the sheet
    * around the menu and closed THAT instead (2026-09-10). The host sits
@@ -1170,12 +1241,42 @@ export class UiMenu implements UiEnvironmentSource {
    * surface never gets here — the surface stops it first.
    */
   protected onHostKeydown(event: KeyboardEvent): void {
-    if (event.key !== 'Escape' || !this.uiPresented()) return;
     const target = event.target as HTMLElement | null;
-    if (target?.closest('.ui-menu__surface')) return;
+    if (target === null || this.surface().nativeElement.contains(target)) {
+      return;
+    }
+    if (event.key === 'Escape') {
+      if (!this.uiPresented()) return;
+      event.preventDefault();
+      event.stopPropagation();
+      this.dismissToTrigger();
+      return;
+    }
+    const trigger = this.trigger();
+    if (trigger === null || !trigger.contains(target)) return;
+    const arrow = event.key === 'ArrowDown' || event.key === 'ArrowUp';
+    this.openingFocus = event.key === 'ArrowUp' ? 'last' : 'opening';
+    if (!arrow || this.uiRole() !== 'menu') return;
+    // An arrow on the trigger scrolls nothing behind it.
     event.preventDefault();
-    event.stopPropagation();
-    this.dismissToTrigger();
+    if (this.uiPresented()) {
+      this.focusOpening(this.openingFocus);
+      this.openingFocus = 'opening';
+      return;
+    }
+    trigger.click();
+  }
+
+  /** A press opens on the opening item, whatever key came before it. */
+  protected onHostPointerDown(): void {
+    this.openingFocus = 'opening';
+  }
+
+  /** This menu's own trigger: the first one projected into its slot. */
+  private trigger(): HTMLElement | null {
+    return this.hostRef.nativeElement.querySelector<HTMLElement>(
+      '[uiMenuTrigger]',
+    );
   }
 
   /**
@@ -1207,14 +1308,12 @@ export class UiMenu implements UiEnvironmentSource {
     if (!isPlatformBrowser(this.platformId) || this.keepsFieldFocus()) return;
     // Focus returns to the control that opened the menu (APG) — otherwise
     // it would land on <body> and the keyboard user loses their place.
-    this.hostRef.nativeElement
-      .querySelector<HTMLElement>('[uiMenuTrigger]')
-      ?.focus({ preventScroll: true });
+    this.trigger()?.focus({ preventScroll: true });
   }
 
   /** The trigger's half of the relationship: what it opens, and whether it is open. */
   private syncTrigger(expanded: boolean, role: UiMenuRole): void {
-    const trigger = this.hostRef.nativeElement.querySelector('[uiMenuTrigger]');
+    const trigger = this.trigger();
     trigger?.setAttribute('aria-expanded', String(expanded));
     trigger?.setAttribute('aria-haspopup', role);
   }
