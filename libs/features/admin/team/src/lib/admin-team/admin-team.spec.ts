@@ -165,7 +165,9 @@ describe('AdminTeam — «Екип»', () => {
   });
 
   it('the ＋ asks for the account first; «Без профил» opens the add sheet: a name and «Добави» create the record, starting today, and its page opens', async () => {
-    const { piece, calls, settle, left } = await render({ members: TEAM });
+    const { fixture, piece, calls, settle, left } = await render({
+      members: TEAM,
+    });
     const navigate = vi
       .spyOn(TestBed.inject(Router), 'navigate')
       .mockResolvedValue(true);
@@ -187,6 +189,19 @@ describe('AdminTeam — «Екип»', () => {
     expect(piece('team-add-account')).toBeNull();
     const save = piece('team-add-save') as HTMLButtonElement;
     expect(save.disabled).toBe(true);
+    // «Копирай от»: the picker draws the row's value itself (≙ a menu
+    // Picker in a Form row) — the chosen name and the design system's ⌃⌄ —
+    // named for what it chooses.
+    const copy = piece('team-add-copy') as HTMLButtonElement;
+    expect(copy.classList.contains('ui-choice-menu__trigger')).toBe(true);
+    expect(copy.closest('ui-choice-menu')?.getAttribute('data-trigger')).toBe(
+      'rowValue',
+    );
+    expect(copy.getAttribute('aria-label')).toBe('Копирай цените от: Никого');
+    expect(
+      copy.querySelector(':scope > ui-icon')?.getAttribute('data-name'),
+    ).toBe('field.popUp');
+    expect(copy.disabled).toBe(false);
 
     const name = piece('team-add-name') as HTMLInputElement;
     name.value = 'Николай Стоянов';
@@ -195,6 +210,9 @@ describe('AdminTeam — «Екип»', () => {
     expect(save.disabled).toBe(false);
 
     save.click();
+    // While the add is saving the picker stands down (≙ `.disabled(_:)`).
+    fixture.detectChanges();
+    expect(copy.disabled).toBe(true);
     await settle();
     await settle();
 

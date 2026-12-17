@@ -84,36 +84,22 @@
           (uiPicked)="starts.set($event)"
         />
         <!-- A person's name is the long part: when it cannot share the
-             label's line it drops under it, still at the trailing edge. -->
+             label's line it drops under it, still at the trailing edge.
+             The picker draws the row's value itself (≙ a menu Picker in a
+             Form row) and stands down while the add is saving (≙
+             `.disabled(_:)`). -->
         <ui-list-row uiSize="regular" uiTrailingDrops>
           <span>{{ t('admin.team.add.copyLabel') }}</span>
-          <span uiTrailing>
-            <ui-choice-menu
-              [uiOptions]="copyOptions()"
-              [uiSelectedId]="copyFrom()"
-              [uiLabel]="t('admin.team.add.copyLabel')"
-              [uiPresented]="copyOpen()"
-              (uiPresentedChange)="copyOpen.set($event)"
-              (uiPicked)="copyFrom.set($event); copyOpen.set(false)"
-            >
-              <button
-                type="button"
-                uiInteractive
-                uiRadius="capsule"
-                uiMenuTrigger
-                class="team-page__choice"
-                [disabled]="busy()"
-                [attr.aria-label]="
-                  t('admin.team.add.copyLabel') + ': ' + copyWord()
-                "
-                data-testid="team-add-copy"
-                (click)="copyOpen.set(true)"
-              >
-                <span>{{ copyWord() }}</span>
-                <ui-icon uiName="field.popUp" aria-hidden="true" />
-              </button>
-            </ui-choice-menu>
-          </span>
+          <ui-choice-menu
+            uiTrailing
+            uiTestId="team-add-copy"
+            [uiOptions]="copyOptions()"
+            [uiSelectedId]="copyFrom()"
+            [uiLabel]="t('admin.team.add.copyLabel')"
+            [uiDisabled]="busy()"
+            [(uiPresented)]="copyOpen"
+            (uiPicked)="copyFrom.set($event)"
+          />
         </ui-list-row>
       </ui-list-group>
     </div>
