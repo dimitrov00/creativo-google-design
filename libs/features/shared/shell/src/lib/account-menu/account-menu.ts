@@ -28,6 +28,8 @@ import { SiteMenuComponent } from '../menu/site-menu';
  * `.sharedBackgroundVisibility(.hidden)`): its box, target, press and focus
  * ring stay, and its look is its place's — on the schedule's floating bar
  * that is glass, the large rung (R13), with nothing written here to say so.
+ * The face is an opaque disc (≙ a contact's monogram), so what the bar
+ * floats over never shows through it (`account-menu.css`).
  * The menu draws its own ✕ and rises in the top layer (`closeButton`),
  * since there is no header trigger to double as the ✕.
  *
@@ -54,6 +56,7 @@ import { SiteMenuComponent } from '../menu/site-menu';
         <ui-label uiLabelStyle="iconOnly">
           <ui-avatar
             uiLabelIcon
+            class="cr-account-menu__face"
             aria-hidden="true"
             [uiSrc]="identity.avatarUrl()"
             [uiName]="identity.displayName()"

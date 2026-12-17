@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import {
   Component,
   EnvironmentProviders,
@@ -203,6 +205,27 @@ describe('AccountMenuComponent', () => {
     expect(
       trigger?.querySelector('ui-avatar')?.getAttribute('data-control-size'),
     ).toBe('large');
+  });
+
+  /*
+   * With no chrome under it the face's film is see-through, and on the
+   * schedule's bar it lies over a calendar of other faces. A contact's
+   * monogram is an opaque disc (iOS), so the face, and only the face, takes
+   * the avatar's documented ground knob in the page's background.
+   */
+  it('lays the face on an opaque ground, so what the bar floats over never shows through it', async () => {
+    const fixture = await render('large');
+    const face = triggerOf(fixture).querySelector('ui-avatar');
+    expect(face?.classList.contains('cr-account-menu__face')).toBe(true);
+
+    const css = readFileSync(resolve(__dirname, 'account-menu.css'), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ');
+    expect(css).toContain(
+      '.cr-account-menu__face { --ui-avatar-ground: var(--sys-color-background); }',
+    );
+    // Nothing else in the sheet sets it: the menu's own avatar keeps its film.
+    expect(css.match(/--ui-avatar-ground/g)).toHaveLength(1);
   });
 
   it('takes its bar’s rung on the 36/44/52 scale', async () => {
