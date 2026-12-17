@@ -22,6 +22,8 @@ import {
   Collections,
   type Service,
   type ServiceCategory,
+  type ServiceDraftRecord,
+  type ShopLocation,
   type User,
 } from '@core/entities';
 import type {
@@ -40,7 +42,8 @@ import {
   ServiceCoverSystem,
   StaffAccessSystem,
 } from '@core/systems';
-import { TEAM_SERVICES } from './team-caller.pipeline';
+import { shopDaysOf } from './fold-service-changes.pipeline';
+import { TEAM_LOCATIONS, TEAM_SERVICES } from './team-caller.pipeline';
 
 /**
  * `editCatalog` — the shop's catalogue, edited in the app
@@ -53,7 +56,9 @@ import { TEAM_SERVICES } from './team-caller.pipeline';
  *    catalogue (`Roles.CATALOG` — the rules' `isCatalogManager()`, the
  *    programs pages' gate; else `CATALOG_EDIT_FORBIDDEN`).
  * 2. **ONE commit** (Law 4: the transaction is the sandwich) that reads
- *    `users/{caller}`, every service and every category, and asks again of
+ *    `users/{caller}`, every service, category, saved draft and shop (each
+ *    shop's today, on its own wall clock, is what a scheduled change must
+ *    come after — Law 7, read once here), and asks again of
  *    the STORED account — a staff member's, not blocked or erased
  *    (`StaffAccessSystem.staffOf`, `ACCESS_NOT_STAFF`), still holding a
  *    catalogue role (`CATALOG_EDIT_FORBIDDEN`): a token minted before a
@@ -110,6 +115,15 @@ export type EditCatalogPorts = CommitPorts &
   StoredObjectDeletePorts &
   LogPorts;
 
+/** Every saved draft — at most one per service. */
+export const CATALOG_DRAFTS: QuerySpec = {
+  collection: [Collections.ServiceDrafts],
+  where: [],
+  orderBy: [],
+  // unbounded-ok: at most one draft per service of one tenant's catalogue
+  limit: null,
+};
+
 /** Every category — a new one sorts after them all. */
 export const CATALOG_CATEGORIES: QuerySpec = {
   collection: [Collections.ServiceCategories],
@@ -142,6 +156,8 @@ type Snapshot = {
   readonly caller: User | null;
   readonly services: readonly Service[];
   readonly categories: readonly ServiceCategory[];
+  readonly drafts: readonly ServiceDraftRecord[];
+  readonly locations: readonly ShopLocation[];
 };
 
 type Refusal = CatalogEditError | AccessError | RepositoryError;
@@ -156,18 +172,22 @@ type Decided = {
 /** The whole catalogue and the caller's stored account, inside the transaction. */
 function readCatalog(callerUserId: UserId) {
   return async (tx: ReadTx): Promise<Snapshot> => {
-    const [caller, services, categories] = await Promise.all([
-      tx.get<User>([Collections.Users, callerUserId]),
-      tx.query<Service>(TEAM_SERVICES),
-      tx.query<ServiceCategory>(CATALOG_CATEGORIES),
-    ]);
-    return { caller, services, categories };
+    const [caller, services, categories, drafts, locations] = await Promise.all(
+      [
+        tx.get<User>([Collections.Users, callerUserId]),
+        tx.query<Service>(TEAM_SERVICES),
+        tx.query<ServiceCategory>(CATALOG_CATEGORIES),
+        tx.query<ServiceDraftRecord>(CATALOG_DRAFTS),
+        tx.query<ShopLocation>(TEAM_LOCATIONS),
+      ],
+    );
+    return { caller, services, categories, drafts, locations };
   };
 }
 
 /** The stored account asked again, then the act planned over the stored catalogue. */
 function decide(
-  { caller, services, categories }: Snapshot,
+  { caller, services, categories, drafts, locations }: Snapshot,
   cmd: EditCatalogCommand,
   callerUserId: UserId,
   nowUtcMs: UtcEpochMs,
@@ -178,7 +198,7 @@ function decide(
   if (!Roles.managesCatalog(staff.value.roles)) {
     return Result.err(CatalogError.editForbidden());
   }
-  const facts = { services, categories };
+  const facts = { services, categories, drafts };
   const planned = CatalogEditSystem.plan(
     cmd,
     facts,
@@ -186,6 +206,7 @@ function decide(
       operationId: cmd.operationId,
       actor: Actor.forCaller(callerUserId, staff.value.roles),
       nowUtcMs,
+      shopDays: shopDaysOf(locations, nowUtcMs),
     },
     hash,
   );

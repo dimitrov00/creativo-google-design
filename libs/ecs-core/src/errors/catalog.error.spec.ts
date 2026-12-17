@@ -13,9 +13,10 @@ import {
   ServiceId,
   ServiceVariantId,
 } from '@core/primitives';
+import { localDate } from '@core/testing';
 
 describe('CatalogErrorCode', () => {
-  it('keeps the 35 catalog codes, SCREAMING with the CATALOG_ prefix (flatten-spec §4.2; Phase 4a adds the zone refusal; OR-22 drops the two with no producer; the catalogue editor adds seven, its covers two and its variants two)', () => {
+  it('keeps the 36 catalog codes, SCREAMING with the CATALOG_ prefix (flatten-spec §4.2; Phase 4a adds the zone refusal; OR-22 drops the two with no producer; the catalogue editor adds seven, its covers two, its variants two and its scheduled changes one)', () => {
     expect(Object.values(CatalogErrorCode).sort()).toEqual(
       [
         'CATALOG_ID_EMPTY',
@@ -53,6 +54,7 @@ describe('CatalogErrorCode', () => {
         'CATALOG_SERVICE_VARIANT_LIMIT',
         'CATALOG_SERVICE_COVER_MISSING',
         'CATALOG_SERVICE_COVER_INVALID',
+        'CATALOG_SCHEDULE_NOT_AFTER_TODAY',
       ].sort(),
     );
   });
@@ -254,6 +256,17 @@ describe('CatalogError factories', () => {
       [
         CatalogError.serviceCoverInvalid(),
         { errorCode: 'CATALOG_SERVICE_COVER_INVALID' },
+      ],
+      [
+        CatalogError.scheduleNotAfterToday(
+          localDate('2027-03-01'),
+          localDate('2027-03-01'),
+        ),
+        {
+          errorCode: 'CATALOG_SCHEDULE_NOT_AFTER_TODAY',
+          fromLocalDate: '2027-03-01',
+          shopLocalDate: '2027-03-01',
+        },
       ],
     ];
     expect(cases).toHaveLength(Object.keys(CatalogErrorCode).length);

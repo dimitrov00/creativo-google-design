@@ -65,6 +65,7 @@ import {
 } from './barber-bookability.system';
 import { GuestLabelSystem } from './guest-label.system';
 import { OfferingPriceSystem } from './offering-price.system';
+import { ServiceScheduleSystem } from './service-schedule.system';
 import {
   type AdmissionSeatInput,
   type AdmittedSeat,
@@ -692,12 +693,15 @@ export const BookingDecisionSystem = {
         return Result.err(BookingError.beyondHorizon(policy.horizonMonths));
       }
 
-      // SERVER-RESOLVED terms — the whole point of the round trip.
+      // SERVER-RESOLVED terms — the whole point of the round trip — on the
+      // visit's own day: a change scheduled from it on is the price, however
+      // early the visit is booked (`ServiceScheduleSystem.asOf`). A seat that
+      // keeps what it sold carries it as its override.
       const catalogTerms =
         admitted.service === null
           ? null
           : OfferingPriceSystem.termsFor(
-              admitted.service,
+              ServiceScheduleSystem.asOf(admitted.service, localDate),
               barberId,
               admitted.variantId,
             );

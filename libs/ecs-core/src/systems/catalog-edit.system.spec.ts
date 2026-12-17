@@ -8,6 +8,7 @@ import {
   CompositionKind,
   Role,
   type ServiceDraft,
+  ServiceSchedule,
   ServiceStatus,
   type ServiceVariant,
   type VariantDraft,
@@ -31,17 +32,24 @@ import {
   Collections,
   type Service,
   type ServiceCategory,
+  type ServiceDraftRecord,
 } from '@core/entities';
 import {
   deepFreeze,
   FIXTURE_NOW_UTC_MS,
+  FIXTURE_TODAY,
   fixtureHash,
+  localDate,
   serviceFixture,
   termsFixture,
   unwrapErr,
   unwrapOk,
 } from '@core/testing';
-import { type CatalogFacts, CatalogEditSystem } from './catalog-edit.system';
+import {
+  type CatalogAct,
+  type CatalogFacts,
+  CatalogEditSystem,
+} from './catalog-edit.system';
 
 /*
  * The catalogue editor's decisions (`editCatalog`): each act's writes, one
@@ -50,10 +58,13 @@ import { type CatalogFacts, CatalogEditSystem } from './catalog-edit.system';
  */
 
 const OP = OperationId.of('op-catalog-0001');
-const ACT = {
+/** Today on the one shop's wall clock — a scheduled change comes after it. */
+const TODAY = FIXTURE_TODAY;
+const ACT: CatalogAct = {
   operationId: OP,
   actor: Actor.forCaller(UserId.of('u-owner'), [Role.Admin]),
   nowUtcMs: FIXTURE_NOW_UTC_MS,
+  shopDays: [TODAY],
 };
 
 const HAIR = ServiceCategoryId.of('hair');
@@ -73,7 +84,11 @@ const SERVICES: readonly Service[] = [
   serviceFixture({ id: FADE, categoryId: HAIR, sortOrder: 1 }),
   serviceFixture({ id: TRIM, categoryId: BEARD, sortOrder: 2 }),
 ];
-const FACTS: CatalogFacts = { services: SERVICES, categories: CATEGORIES };
+const FACTS: CatalogFacts = {
+  services: SERVICES,
+  categories: CATEGORIES,
+  drafts: [],
+};
 
 /** A complete draft, as the form sends it. */
 const DRAFT: ServiceDraft = {
@@ -137,7 +152,7 @@ describe('CatalogEditSystem', () => {
       const writes = unwrapOk(
         plan(
           { catalogEdit: CatalogEdit.AddCategory, categoryName: DRAFT.name },
-          { services: [], categories: [] },
+          { services: [], categories: [], drafts: [] },
         ),
       );
       expect(documentsOf(writes)[0]).toEqual(
@@ -158,7 +173,11 @@ describe('CatalogEditSystem', () => {
         unwrapOk(
           plan(
             { catalogEdit: CatalogEdit.AddCategory, categoryName: DRAFT.name },
-            { services: SERVICES, categories: [...CATEGORIES, added] },
+            {
+              services: SERVICES,
+              categories: [...CATEGORIES, added],
+              drafts: [],
+            },
           ),
         ),
       ).toEqual([]);
@@ -249,7 +268,7 @@ describe('CatalogEditSystem', () => {
               catalogEdit: CatalogEdit.RemoveCategory,
               serviceCategoryId: BEARD,
             },
-            { services: [archived], categories: CATEGORIES },
+            { services: [archived], categories: CATEGORIES, drafts: [] },
           ),
         ),
       ).toEqual({
@@ -260,7 +279,7 @@ describe('CatalogEditSystem', () => {
       const writes = unwrapOk(
         plan(
           { catalogEdit: CatalogEdit.RemoveCategory, serviceCategoryId: BEARD },
-          { services: [], categories: CATEGORIES },
+          { services: [], categories: CATEGORIES, drafts: [] },
         ),
       );
       expect(documentsOf(writes)).toEqual([
@@ -359,6 +378,7 @@ describe('CatalogEditSystem', () => {
           coverMediaBlurhash: null,
           coverMediaFocalX: null,
           coverMediaFocalY: null,
+          ...ServiceSchedule.none(),
           writeOperationId: OP,
         }),
       );
@@ -449,7 +469,11 @@ describe('CatalogEditSystem', () => {
         unwrapOk(
           plan(
             { catalogEdit: CatalogEdit.AddService, ...DRAFT },
-            { services: [...SERVICES, added], categories: CATEGORIES },
+            {
+              services: [...SERVICES, added],
+              categories: CATEGORIES,
+              drafts: [],
+            },
           ),
         ),
       ).toEqual([]);
@@ -559,6 +583,7 @@ describe('CatalogEditSystem', () => {
     it('two services that shared a place come apart in the order sent', () => {
       const tied: CatalogFacts = {
         categories: CATEGORIES,
+        drafts: [],
         services: [
           serviceFixture({ id: CUT, sortOrder: 4 }),
           serviceFixture({ id: FADE, sortOrder: 4 }),
@@ -779,6 +804,7 @@ describe('CatalogEditSystem', () => {
     const WITH_LENGTHS: CatalogFacts = {
       services: [LENGTHS, SERVICES[1] as Service, SERVICES[2] as Service],
       categories: CATEGORIES,
+      drafts: [],
     };
     const MEDIUM: VariantDraft = {
       variantName: text(' Medium ', ' Средна '),
@@ -847,6 +873,7 @@ describe('CatalogEditSystem', () => {
     it('a replay finds its variant and writes nothing', () => {
       const replayed: CatalogFacts = {
         categories: CATEGORIES,
+        drafts: [],
         services: [
           {
             ...LENGTHS,
@@ -886,7 +913,7 @@ describe('CatalogEditSystem', () => {
         unwrapErr(
           plan(
             { catalogEdit: CatalogEdit.AddVariant, serviceId: CUT, ...MEDIUM },
-            { services: [leva], categories: CATEGORIES },
+            { services: [leva], categories: CATEGORIES, drafts: [] },
           ),
         ),
       ).toEqual({
@@ -924,7 +951,7 @@ describe('CatalogEditSystem', () => {
         unwrapErr(
           plan(
             { catalogEdit: CatalogEdit.AddVariant, serviceId: CUT, ...MEDIUM },
-            { services: [full], categories: CATEGORIES },
+            { services: [full], categories: CATEGORIES, drafts: [] },
           ),
         ),
       ).toEqual({
@@ -1058,6 +1085,7 @@ describe('CatalogEditSystem', () => {
       const MEDIUM_ID = ServiceVariantId.of('medium');
       const three: CatalogFacts = {
         categories: CATEGORIES,
+        drafts: [],
         services: [
           {
             ...LENGTHS,
@@ -1126,7 +1154,7 @@ describe('CatalogEditSystem', () => {
               ...CatalogEditSystem.draftOf(unperformed),
               currency: 'EUR',
             },
-            { services: [unperformed], categories: CATEGORIES },
+            { services: [unperformed], categories: CATEGORIES, drafts: [] },
           ),
         ),
       ).toEqual({
@@ -1168,6 +1196,7 @@ describe('CatalogEditSystem', () => {
       const facts = deepFreeze({
         services: [LENGTHS],
         categories: [...CATEGORIES],
+        drafts: [],
       });
       const request = deepFreeze({
         catalogEdit: CatalogEdit.RemoveVariant,
@@ -1181,10 +1210,351 @@ describe('CatalogEditSystem', () => {
     });
   });
 
+  describe('drafts and scheduled changes', () => {
+    const OWNER = UserId.of('u-owner');
+    const stored = SERVICES[0] as Service;
+    /** The sheet's fields with a new price — what a draft or a schedule sends. */
+    const repriced: ServiceDraft = {
+      ...CatalogEditSystem.draftOf(stored),
+      priceCents: stored.priceCents + 700,
+    };
+    /** The same fields once through the save's guards. */
+    const REPRICED = unwrapOk(
+      CatalogEditSystem.serviceFields(repriced, CATEGORIES),
+    );
+    const DRAFTED: ServiceDraftRecord = {
+      id: CUT,
+      ...REPRICED,
+      draftedByUserId: OWNER,
+      draftedAtUtcMs: FIXTURE_NOW_UTC_MS,
+    };
+    const WITH_DRAFT: CatalogFacts = { ...FACTS, drafts: [DRAFTED] };
+    const FIRST = localDate('2026-10-01');
+    const SCHEDULED = serviceFixture({
+      ...stored,
+      ...ServiceSchedule.of(FIRST, REPRICED),
+    });
+    const WITH_SCHEDULE: CatalogFacts = {
+      ...FACTS,
+      services: [SCHEDULED, SERVICES[1] as Service, SERVICES[2] as Service],
+    };
+
+    it('saves a draft as its own document, credited to the caller, with its row naming every key', () => {
+      const writes = unwrapOk(
+        plan({
+          catalogEdit: CatalogEdit.SaveServiceDraft,
+          serviceId: CUT,
+          ...repriced,
+        }),
+      );
+      const { id: _id, ...body } = DRAFTED;
+      expect(documentsOf(writes)).toEqual([
+        WriteOp.set([Collections.ServiceDrafts, CUT], body),
+      ]);
+      const [row] = rowsOf(writes);
+      expect(row?.auditAction).toBe(AuditAction.CatalogServiceDraftSaved);
+      expect(row?.resourceId).toBe(AuditResourceId.forServiceDraft(CUT));
+      expect(row?.catalogFields).toEqual([
+        'categoryId',
+        'cleanupMinutes',
+        'currency',
+        'description',
+        'draftedAtUtcMs',
+        'draftedByUserId',
+        'durationMinutes',
+        'name',
+        'priceCents',
+        'setupMinutes',
+      ]);
+    });
+
+    it('a draft passes the save’s guards; the same draft again writes nothing', () => {
+      expect(
+        unwrapErr(
+          plan({
+            catalogEdit: CatalogEdit.SaveServiceDraft,
+            serviceId: CUT,
+            ...repriced,
+            durationMinutes: 0,
+          }),
+        ).errorCode,
+      ).toBe(CatalogErrorCode.ServiceInvalidDuration);
+      expect(
+        unwrapOk(
+          plan(
+            {
+              catalogEdit: CatalogEdit.SaveServiceDraft,
+              serviceId: CUT,
+              ...repriced,
+            },
+            WITH_DRAFT,
+          ),
+        ),
+      ).toEqual([]);
+    });
+
+    it('a changed draft replaces the stored one, its row naming what changed', () => {
+      const writes = unwrapOk(
+        plan(
+          {
+            catalogEdit: CatalogEdit.SaveServiceDraft,
+            serviceId: CUT,
+            ...repriced,
+            durationMinutes: 50,
+          },
+          WITH_DRAFT,
+        ),
+      );
+      expect(documentsOf(writes)).toHaveLength(1);
+      expect(rowsOf(writes)[0]?.catalogFields).toEqual(['durationMinutes']);
+    });
+
+    it('discards a draft with its row; a draft already gone writes nothing', () => {
+      const writes = unwrapOk(
+        plan(
+          { catalogEdit: CatalogEdit.DiscardServiceDraft, serviceId: CUT },
+          WITH_DRAFT,
+        ),
+      );
+      expect(documentsOf(writes)).toEqual([
+        WriteOp.remove([Collections.ServiceDrafts, CUT]),
+      ]);
+      expect(rowsOf(writes)[0]?.auditAction).toBe(
+        AuditAction.CatalogServiceDraftDiscarded,
+      );
+      expect(
+        unwrapOk(
+          plan({
+            catalogEdit: CatalogEdit.DiscardServiceDraft,
+            serviceId: CUT,
+          }),
+        ),
+      ).toEqual([]);
+    });
+
+    it('saving now publishes the draft: the service changes and the draft goes, each with its row', () => {
+      const writes = unwrapOk(
+        plan(
+          {
+            catalogEdit: CatalogEdit.ChangeService,
+            serviceId: CUT,
+            ...repriced,
+          },
+          WITH_DRAFT,
+        ),
+      );
+      expect(documentsOf(writes)).toEqual([
+        WriteOp.update([Collections.Services, CUT], {
+          priceCents: repriced.priceCents,
+          writeOperationId: OP,
+        }),
+        WriteOp.remove([Collections.ServiceDrafts, CUT]),
+      ]);
+      expect(rowsOf(writes).map((row) => row.auditAction)).toEqual([
+        AuditAction.CatalogServiceChanged,
+        AuditAction.CatalogServiceDraftDiscarded,
+      ]);
+    });
+
+    it('schedules a change on the service’s own slice, stamped, its row naming the scheduled fields', () => {
+      const writes = unwrapOk(
+        plan({
+          catalogEdit: CatalogEdit.ScheduleServiceChange,
+          serviceId: CUT,
+          ...repriced,
+          fromLocalDate: FIRST,
+        }),
+      );
+      expect(documentsOf(writes)).toEqual([
+        WriteOp.update([Collections.Services, CUT], {
+          ...ServiceSchedule.of(FIRST, REPRICED),
+          writeOperationId: OP,
+        }),
+      ]);
+      const [row] = rowsOf(writes);
+      expect(row?.auditAction).toBe(AuditAction.CatalogServiceChanged);
+      expect(row?.catalogFields).toEqual(ServiceSchedule.FIELDS);
+    });
+
+    it('scheduling publishes the draft; the same schedule again writes nothing', () => {
+      const writes = unwrapOk(
+        plan(
+          {
+            catalogEdit: CatalogEdit.ScheduleServiceChange,
+            serviceId: CUT,
+            ...repriced,
+            fromLocalDate: FIRST,
+          },
+          WITH_DRAFT,
+        ),
+      );
+      expect(documentsOf(writes).map((write) => write.path[0])).toEqual([
+        Collections.Services,
+        Collections.ServiceDrafts,
+      ]);
+      expect(
+        unwrapOk(
+          plan(
+            {
+              catalogEdit: CatalogEdit.ScheduleServiceChange,
+              serviceId: CUT,
+              ...repriced,
+              fromLocalDate: FIRST,
+            },
+            WITH_SCHEDULE,
+          ),
+        ),
+      ).toEqual([]);
+    });
+
+    it('a new schedule replaces the one stored, writing only what moves', () => {
+      const later = localDate('2026-11-01');
+      const writes = unwrapOk(
+        plan(
+          {
+            catalogEdit: CatalogEdit.ScheduleServiceChange,
+            serviceId: CUT,
+            ...repriced,
+            fromLocalDate: later,
+          },
+          WITH_SCHEDULE,
+        ),
+      );
+      expect(documentsOf(writes)).toEqual([
+        WriteOp.update([Collections.Services, CUT], {
+          scheduledFromLocalDate: later,
+          writeOperationId: OP,
+        }),
+      ]);
+    });
+
+    it('refuses a change from today or before on any shop’s clock, and with no shop at all', () => {
+      expect(
+        unwrapErr(
+          plan({
+            catalogEdit: CatalogEdit.ScheduleServiceChange,
+            serviceId: CUT,
+            ...repriced,
+            fromLocalDate: TODAY,
+          }),
+        ),
+      ).toEqual({
+        errorCode: CatalogErrorCode.ScheduleNotAfterToday,
+        fromLocalDate: TODAY,
+        shopLocalDate: TODAY,
+      });
+      const tomorrow = localDate('2026-09-29');
+      // A shop already on tomorrow (a zone ahead) holds the date back.
+      expect(
+        CatalogEditSystem.plan(
+          {
+            catalogEdit: CatalogEdit.ScheduleServiceChange,
+            serviceId: CUT,
+            ...repriced,
+            fromLocalDate: tomorrow,
+          },
+          FACTS,
+          { ...ACT, shopDays: [TODAY, tomorrow] },
+          fixtureHash,
+        ),
+      ).toEqual({
+        ok: false,
+        error: {
+          errorCode: CatalogErrorCode.ScheduleNotAfterToday,
+          fromLocalDate: tomorrow,
+          shopLocalDate: tomorrow,
+        },
+      });
+      expect(
+        unwrapErr(
+          CatalogEditSystem.plan(
+            {
+              catalogEdit: CatalogEdit.ScheduleServiceChange,
+              serviceId: CUT,
+              ...repriced,
+              fromLocalDate: FIRST,
+            },
+            FACTS,
+            { ...ACT, shopDays: [] },
+            fixtureHash,
+          ),
+        ),
+      ).toEqual({
+        errorCode: CatalogErrorCode.ScheduleNotAfterToday,
+        fromLocalDate: FIRST,
+        shopLocalDate: null,
+      });
+    });
+
+    it('a schedule passes the save’s guards: a category not stored is refused', () => {
+      expect(
+        unwrapErr(
+          plan({
+            catalogEdit: CatalogEdit.ScheduleServiceChange,
+            serviceId: CUT,
+            ...repriced,
+            categoryId: ServiceCategoryId.of('gone'),
+            fromLocalDate: FIRST,
+          }),
+        ).errorCode,
+      ).toBe(CatalogErrorCode.CategoryNotFound);
+    });
+
+    it('cancels a scheduled change, emptying the slice; nothing scheduled writes nothing', () => {
+      const writes = unwrapOk(
+        plan(
+          { catalogEdit: CatalogEdit.CancelServiceChange, serviceId: CUT },
+          WITH_SCHEDULE,
+        ),
+      );
+      expect(documentsOf(writes)).toEqual([
+        WriteOp.update([Collections.Services, CUT], {
+          ...ServiceSchedule.none(),
+          writeOperationId: OP,
+        }),
+      ]);
+      expect(rowsOf(writes)[0]?.catalogFields).toEqual(ServiceSchedule.FIELDS);
+      expect(
+        unwrapOk(
+          plan({
+            catalogEdit: CatalogEdit.CancelServiceChange,
+            serviceId: CUT,
+          }),
+        ),
+      ).toEqual([]);
+    });
+
+    it('a category a service is scheduled to move into is held by it', () => {
+      const moving = serviceFixture({
+        ...stored,
+        ...ServiceSchedule.of(FIRST, {
+          ...REPRICED,
+          categoryId: BEARD,
+        }),
+      });
+      expect(
+        unwrapErr(
+          plan(
+            {
+              catalogEdit: CatalogEdit.RemoveCategory,
+              serviceCategoryId: BEARD,
+            },
+            { services: [moving], categories: CATEGORIES, drafts: [] },
+          ),
+        ),
+      ).toEqual({
+        errorCode: CatalogErrorCode.CategoryInUse,
+        serviceCategoryId: BEARD,
+        serviceCount: 1,
+      });
+    });
+  });
+
   it('is pure: same input → same output, inputs untouched', () => {
     const facts = deepFreeze({
       services: [...SERVICES],
       categories: [...CATEGORIES],
+      drafts: [],
     });
     const request = deepFreeze({
       catalogEdit: CatalogEdit.OrderServices,

@@ -694,6 +694,9 @@ const SERVICES = 'services';
 /** `Collections.ServiceCategories` — restated likewise (spec-checked). */
 const SERVICE_CATEGORIES = 'serviceCategories';
 
+/** `Collections.ServiceDrafts` — restated likewise (spec-checked). */
+const SERVICE_DRAFTS = 'serviceDrafts';
+
 /**
  * The resource an audit row names — the one id whose text may hold ONE `/`
  * (`users/{uid}`, `streakDefinitions/{id}`, `impersonationSessions/{id}`,
@@ -759,6 +762,10 @@ export const AuditResourceId = {
   /** A catalogue row names the category, `serviceCategories/{id}` (`editCatalog`). */
   forServiceCategory(id: ServiceCategoryId): AuditResourceId {
     return `${SERVICE_CATEGORIES}/${id}` as AuditResourceId;
+  },
+  /** A draft row names the service's draft, `serviceDrafts/{id}` (`editCatalog`). */
+  forServiceDraft(id: ServiceId): AuditResourceId {
+    return `${SERVICE_DRAFTS}/${id}` as AuditResourceId;
   },
   /** A permissions row names the settings document, `settings/staffPermissions` (staff permissions P11) — the governed trigger's spelling of the same document. */
   forStaffPermissions(id: StaffPermissionsSettingsId): AuditResourceId {

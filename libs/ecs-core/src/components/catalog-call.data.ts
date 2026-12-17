@@ -1,5 +1,6 @@
 import type {
   ClientOperationId,
+  LocalDate,
   ServiceCategoryId,
   ServiceId,
   ServiceVariantId,
@@ -14,10 +15,12 @@ import type { ServiceTermsInput } from './service-terms-input.data';
 /**
  * Which act an `editCatalog` call makes — the ONLY source of these strings,
  * the field `catalogEdit` (`docs/designs/catalogue-editor.md`). One
- * callable, fourteen acts, as `editBarber` is one callable of six: the
+ * callable, eighteen acts, as `editBarber` is one callable of six: the
  * categories added, renamed, removed and ordered; the services added,
  * changed, archived or restored, and ordered; a service's cover set or
- * removed; a service's variants added, changed, removed and ordered.
+ * removed; a service's variants added, changed, removed and ordered; a
+ * service's private draft saved or discarded, and a change to it scheduled
+ * from a later day or called off («Drafts and scheduled changes»).
  */
 export const CatalogEdit = {
   /** A new category, at the end of the order. */
@@ -48,6 +51,14 @@ export const CatalogEdit = {
   RemoveVariant: 'REMOVE_VARIANT',
   /** A service's variants named, put in the order sent. */
   OrderVariants: 'ORDER_VARIANTS',
+  /** A service's own fields kept as its private draft, replacing any it had. */
+  SaveServiceDraft: 'SAVE_SERVICE_DRAFT',
+  /** A service's private draft thrown away. */
+  DiscardServiceDraft: 'DISCARD_SERVICE_DRAFT',
+  /** A service's own fields set to take effect from a later shop day, replacing any change scheduled. */
+  ScheduleServiceChange: 'SCHEDULE_SERVICE_CHANGE',
+  /** A service's scheduled change called off before its day. */
+  CancelServiceChange: 'CANCEL_SERVICE_CHANGE',
 } as const;
 export type CatalogEdit = (typeof CatalogEdit)[keyof typeof CatalogEdit];
 
@@ -164,6 +175,29 @@ export namespace CatalogCall {
     /** The variants to reorder, in their new order: they take the positions they hold between them. */
     readonly variantIds: readonly ServiceVariantId[];
   };
+  /** The sheet's fields kept as the service's private draft — nothing is published. */
+  export type SaveServiceDraft = ServiceDraft & {
+    readonly catalogEdit: typeof CatalogEdit.SaveServiceDraft;
+    readonly serviceId: ServiceId;
+  };
+  export type DiscardServiceDraft = {
+    readonly catalogEdit: typeof CatalogEdit.DiscardServiceDraft;
+    readonly serviceId: ServiceId;
+  };
+  /**
+   * The sheet's fields — a draft's, when the sheet opened on one — to take
+   * effect on `fromLocalDate`, a day after today on every shop's wall clock.
+   */
+  export type ScheduleServiceChange = ServiceDraft & {
+    readonly catalogEdit: typeof CatalogEdit.ScheduleServiceChange;
+    readonly serviceId: ServiceId;
+    /** The first shop day the change applies to. */
+    readonly fromLocalDate: LocalDate;
+  };
+  export type CancelServiceChange = {
+    readonly catalogEdit: typeof CatalogEdit.CancelServiceChange;
+    readonly serviceId: ServiceId;
+  };
   /** What one `editCatalog` call asks — flat variants on `catalogEdit`. */
   export type Request =
     | AddCategory
@@ -179,7 +213,11 @@ export namespace CatalogCall {
     | AddVariant
     | ChangeVariant
     | RemoveVariant
-    | OrderVariants;
+    | OrderVariants
+    | SaveServiceDraft
+    | DiscardServiceDraft
+    | ScheduleServiceChange
+    | CancelServiceChange;
   /** `editCatalog` on the wire: the act and its name — an added document's id is the act's. */
   export type Edit = Request & {
     /** The act's name — the web mints one per save. */

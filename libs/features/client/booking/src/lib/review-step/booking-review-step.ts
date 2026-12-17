@@ -30,6 +30,7 @@ import {
   MoveSystem,
   OfferingPriceSystem,
   PhoneSystem,
+  ServiceScheduleSystem,
   ShopReachSystem,
   ZonedTimeSystem,
 } from '@core/systems';
@@ -521,8 +522,11 @@ export class BookingReviewStep {
     for (const assignment of selection.assignments) {
       const found = byLineId.get(assignment.lineId);
       if (!found) continue;
-      const service = this.catalog.findService(found.line.serviceId);
-      if (!service) continue;
+      const stored = this.catalog.findService(found.line.serviceId);
+      if (!stored) continue;
+      // The service as it stands on the visit's day: a change scheduled
+      // from it on is what the server charges (`ServiceScheduleSystem.asOf`).
+      const service = ServiceScheduleSystem.asOf(stored, selection.localDate);
 
       // The price shown is `termsFor(the barber who actually got it)` — the
       // same resolution the server will redo. A summary quoting the catalog
@@ -569,6 +573,7 @@ export class BookingReviewStep {
       selection.assignments,
       cart,
       this.catalog.services(),
+      selection.localDate,
     )) {
       subtotals.set(subtotal.seatKey, subtotal.total);
     }
@@ -678,6 +683,7 @@ export class BookingReviewStep {
       selection.assignments,
       cart,
       this.catalog.services(),
+      selection.localDate,
     );
     return total ? this.content.price(total) : null;
   });

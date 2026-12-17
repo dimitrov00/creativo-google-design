@@ -272,6 +272,8 @@ export * from './seat-outcome.data';
 export * from './seat.data';
 export * from './series-standing.data';
 export * from './service-composition.data';
+export * from './service-fields.data';
+export * from './service-schedule.data';
 export * from './service-selectability.data';
 export * from './service-status.data';
 export * from './service-terms-input.data';

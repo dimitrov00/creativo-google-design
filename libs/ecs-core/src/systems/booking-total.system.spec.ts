@@ -4,6 +4,7 @@ import {
   type BookingCart,
   type CartLine,
   Money,
+  ServiceSchedule,
 } from '@core/components';
 import {
   Currency,
@@ -14,8 +15,10 @@ import {
   ServiceVariantId,
 } from '@core/primitives';
 import {
+  cents,
   deepFreeze,
   endMinute,
+  localDate,
   minute,
   textFixture,
   unwrapOk,
@@ -99,6 +102,9 @@ const assign = (lineId: string, barberId: BarberId): SeatAssignment => ({
   endMinutes: endMinute(1),
 });
 
+/** The visit's day — no change is scheduled on these services. */
+const DAY = localDate('2026-10-01');
+
 const S = BookingTotalSystem;
 const eur = (amountCents: number): Money =>
   unwrapOk(Money.of(amountCents, 'EUR'));
@@ -114,24 +120,47 @@ describe('BookingTotalSystem.total — what it comes to', () => {
         ],
         cart,
         [cut, beard],
+        DAY,
       ),
     ).toEqual(eur(1850 + 1300 + 1000));
   });
 
   it('skips a line whose cart line or service is gone, and has no total for nothing', () => {
     expect(
-      S.total([assign('line-9', ivan), assign('line-1', ivan)], cart, [cut]),
+      S.total(
+        [assign('line-9', ivan), assign('line-1', ivan)],
+        cart,
+        [cut],
+        DAY,
+      ),
     ).toEqual(eur(1450));
-    expect(S.total([assign('line-2', ivan)], cart, [cut])).toBeNull();
+    expect(S.total([assign('line-2', ivan)], cart, [cut], DAY)).toBeNull();
   });
 
   it('shows no total rather than a partial one across currencies', () => {
     expect(
-      S.total([assign('line-1', ivan), assign('line-2', ivan)], cart, [
-        cut,
-        { ...levaShave, id: ServiceId.of('svc-beard') },
-      ]),
+      S.total(
+        [assign('line-1', ivan), assign('line-2', ivan)],
+        cart,
+        [cut, { ...levaShave, id: ServiceId.of('svc-beard') }],
+        DAY,
+      ),
     ).toBeNull();
+  });
+});
+
+describe('BookingTotalSystem — a change scheduled on the service', () => {
+  const MAR_1 = localDate('2027-03-01');
+  const repriced = {
+    ...beard,
+    ...ServiceSchedule.of(MAR_1, { ...beard, priceCents: cents(1200) }),
+  };
+
+  it('quotes the stored price before the day and the new one from it on', () => {
+    const before = S.total([assign('line-2', niko)], cart, [repriced], DAY);
+    const onTheDay = S.total([assign('line-2', niko)], cart, [repriced], MAR_1);
+    expect(before).toEqual(eur(1000));
+    expect(onTheDay).toEqual(eur(1200));
   });
 });
 
@@ -146,6 +175,7 @@ describe('BookingTotalSystem.seatSubtotals — each seat’s run', () => {
         ],
         cart,
         [cut, beard],
+        DAY,
       ),
     ).toEqual([
       { seatKey: 'self', total: eur(1450 + 1000) },
@@ -163,6 +193,7 @@ describe('BookingTotalSystem.seatSubtotals — each seat’s run', () => {
         ],
         cart,
         [cut, { ...levaShave, id: ServiceId.of('svc-beard') }],
+        DAY,
       ),
     ).toEqual([
       { seatKey: 'self', total: null },
@@ -177,11 +208,11 @@ describe('BookingTotalSystem.seatSubtotals — each seat’s run', () => {
       assign('line-0', ivan),
       assign('line-2', niko),
     ]);
-    expect(S.total(assignments, frozenCart, services)).toEqual(
-      S.total(assignments, frozenCart, services),
+    expect(S.total(assignments, frozenCart, services, DAY)).toEqual(
+      S.total(assignments, frozenCart, services, DAY),
     );
-    expect(S.seatSubtotals(assignments, frozenCart, services)).toEqual(
-      S.seatSubtotals(assignments, frozenCart, services),
+    expect(S.seatSubtotals(assignments, frozenCart, services, DAY)).toEqual(
+      S.seatSubtotals(assignments, frozenCart, services, DAY),
     );
     expect(frozenCart.cartNextSequence).toBe(3);
   });

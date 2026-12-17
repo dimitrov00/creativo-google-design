@@ -19,6 +19,8 @@ import {
   type GeoPoint,
   CompositionKind,
   type ServiceComposition,
+  type ServiceFields,
+  ServiceSchedule,
   type ServiceTerms,
   type StaffPermissions,
   type VenuePhone,
@@ -34,6 +36,10 @@ import type { Barber, BarberAvatar, BarberMeta } from './barber.entity';
 import type { BookingPolicySettings } from './booking-policy-settings.entity';
 import type { CapacityMonth } from './capacity-month.entity';
 import type { ServiceCategory } from './service-category.entity';
+import type {
+  ServiceDraftRecord,
+  ServiceDraftRecordMeta,
+} from './service-draft-record.entity';
 import type { Service, ServiceCover, ServiceMeta } from './service.entity';
 import type {
   ShopCover,
@@ -133,7 +139,7 @@ export const noPhone: unknown = shop.phone;
 // @ts-expect-error — the zone is `timeZone: TimeZone` (Law 7), never `zone`
 export const noShopZone: unknown = shop.zone;
 
-/* ── Service = Meta & ServiceTerms & ServiceComposition & ServiceCover & WriteProvenance ── */
+/* ── Service = Meta & ServiceTerms & ServiceComposition & ServiceCover & ServiceSchedule & WriteProvenance ── */
 
 export const serviceNotNever: IsNever<Service> = false;
 export const serviceFlat: EveryVariantFlat<Service> = true;
@@ -145,7 +151,12 @@ export const serviceDisjoint: [
   Disjoint<ServiceTerms, ServiceCover>,
   Disjoint<ServiceComposition, ServiceCover>,
   Disjoint<ServiceMeta, WriteProvenance>,
-] = [true, true, true, true, true, true, true];
+  Disjoint<ServiceMeta, ServiceSchedule>,
+  Disjoint<ServiceTerms, ServiceSchedule>,
+  Disjoint<ServiceComposition, ServiceSchedule>,
+  Disjoint<ServiceCover, ServiceSchedule>,
+  Disjoint<ServiceSchedule, WriteProvenance>,
+] = [true, true, true, true, true, true, true, true, true, true, true, true];
 
 declare const service: Service;
 // The terms sit at the root — no `baseTerms` wrapper is left (Law 6.1).
@@ -168,8 +179,44 @@ export const singleHasNoParts: unknown =
     ? // @ts-expect-error — a single service names no parts
       service.bundleServiceIds
     : null;
+// A scheduled change is flat at the root by prefix, never nested under
+// `scheduled`; the companion's guard reads it whole or not at all.
+export const scheduledRoot: readonly unknown[] = [
+  service.scheduledFromLocalDate,
+  service.scheduledName,
+  service.scheduledPriceCents,
+  ServiceSchedule.changeOf(service)?.fromLocalDate,
+];
+// @ts-expect-error — the schedule is flat, never nested under `scheduled`
+export const noScheduledWrapper: unknown = service.scheduled;
+// Every field of the slice is named in its audit list, and nothing else.
+export const scheduleFieldsCovered: Exclude<
+  keyof ServiceSchedule,
+  (typeof ServiceSchedule.FIELDS)[number]
+> extends never
+  ? true
+  : false = true;
 // @ts-expect-error — the terms are flat, never nested under `baseTerms`
 export const noBaseTerms: unknown = service.baseTerms;
+
+/* ── ServiceDraftRecord = Meta & ServiceFields ── */
+
+// A service's private draft: who saved it and when, beside the very fields
+// the sheet edits — flat, keyed by the service's own id.
+export const draftNotNever: IsNever<ServiceDraftRecord> = false;
+export const draftFlat: EveryVariantFlat<ServiceDraftRecord> = true;
+export const draftDisjoint: Disjoint<ServiceDraftRecordMeta, ServiceFields> =
+  true;
+declare const draft: ServiceDraftRecord;
+export const draftRoot: readonly unknown[] = [
+  draft.id,
+  draft.draftedByUserId,
+  draft.draftedAtUtcMs,
+  draft.name,
+  draft.priceCents,
+];
+// @ts-expect-error — a draft holds the service's own fields, never its offerings
+export const draftNoOfferings: unknown = draft.offerings;
 // @ts-expect-error — the composition is flat, never nested under `composition`
 export const noComposition: unknown = service.composition;
 

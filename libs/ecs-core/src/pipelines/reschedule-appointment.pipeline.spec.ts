@@ -12,6 +12,7 @@ import {
   SeatOccupant,
   SeatOutcome,
   SeatSubject,
+  ServiceSchedule,
   ServiceStatus,
   SubjectRelationship,
   WriteAction,
@@ -52,6 +53,7 @@ import type { CommitPlan } from '@core/ports';
 import { AuditSystem, DecisionInputSystem, MoveSystem } from '@core/systems';
 import {
   bodyOf,
+  cents,
   appointmentFixture,
   at,
   auditRowsOf,
@@ -568,6 +570,36 @@ describe('rescheduleAppointment — the client moving their own visit', () => {
         FIXTURE_IDS.customer,
         CustomerId.forUser(COMPANION, fixtureHash),
       ]);
+    });
+
+    it('keep the price they were sold at past a change scheduled on the service (owner, 2026-12-17)', async () => {
+      // Repriced from Thursday on, and performed by everyone at its own
+      // terms: the cart's new line is sold at the new price, the carried
+      // seat keeps what it stored.
+      const repriced = serviceFixture({
+        offerings: [],
+        ...ServiceSchedule.of(THURSDAY, {
+          ...serviceFixture(),
+          priceCents: cents(4200),
+        }),
+      });
+      const documents = catalogue().map((doc) =>
+        doc.path[0] === Collections.Services
+          ? { path: doc.path, body: bodyOf(repriced) }
+          : doc,
+      );
+      const { store, run } = rig([
+        ...documents,
+        stored(visit({ seats: [seatFixture(), son] })),
+      ]);
+      const answer = await run(command());
+      expect(answer.ok).toBe(true);
+      const seats = store.get(PATH)?.['seats'] as readonly Record<
+        string,
+        unknown
+      >[];
+      expect(seats[0]?.['priceCents']).toBe(4200);
+      expect(seats[1]?.['priceCents']).toBe(son.priceCents);
     });
 
     it('a carried seat whose service retired is the client’s call to the shop (service_unavailable)', async () => {
