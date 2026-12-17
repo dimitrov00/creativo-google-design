@@ -56,9 +56,10 @@
     corner-shape: var(--sys-corner-shape);
   }
 
-  /* THE WRAPPER HOLDS FOCUS only for a row with no control of its own,
-     when the row closes with focus on one of its actions (Escape, or an
-     action that ran and left the row in place; swipe-actions.ts): it
+  /* THE WRAPPER HOLDS FOCUS only for a row with no control of its own
+     that takes it, when the row closes with focus on one of its actions
+     (Escape, or an action that ran and left the row in place;
+     swipe-actions.ts), standing in for the row as a group named by it: it
      rings the row as the house rings a focused row (modifiers.css), and
      paints over the row after it, as a focused row does in a list
      (list-row.css). */

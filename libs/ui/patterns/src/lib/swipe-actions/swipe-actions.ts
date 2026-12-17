@@ -32,9 +32,12 @@ export type UiSwipeEdge = 'leading' | 'trailing';
  */
 export type UiSwipeActionRole = 'destructive';
 
-/** What Escape hands focus to in a row that holds a control of its own. */
+/** What a closing row hands focus back to in a row that holds controls. */
 const ROW_FOCUS =
   'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/** Names the row a wrapper stands in for, where the row has no id. */
+let nextRowId = 0;
 
 /** One action's width at rest, and the seam between segments, in pixels. */
 const ACTION_PX = 76;
@@ -184,11 +187,15 @@ export class UiSwipeAction implements UiEnvironmentSource {
  *
  * An action that holds focus is always shown. So when the row closes with
  * focus on one of its actions (Escape, or an action that ran and left its
- * row in place), focus goes back to the row: to its own first control, or,
- * in a row that holds none, to this wrapper, which takes it for that
- * moment (`tabindex="-1"`, dropped once focus leaves) and rings the row.
- * The page does not scroll for it. A press elsewhere is left to move focus
- * where it lands, as any press does.
+ * row in place), focus goes back to the row, to the control Tab came from:
+ * the row's LAST control for a trailing action, its FIRST for a leading
+ * one, so Shift+Tab and Escape land on the same place. A control that does
+ * not take focus (hidden, inert) is passed over for the next one in. A row
+ * with no control that takes it has this wrapper stand in for it for that
+ * moment, as a group named by the row (`role="group"`, `aria-labelledby`
+ * the row, `tabindex="-1"`, all dropped once focus leaves), and the wrapper
+ * rings the row. The page does not scroll for it. A press elsewhere is
+ * left to move focus where it lands, as any press does.
  *
  * TOUCH AND PEN ONLY. A mouse does not swipe — a press-and-drag with a
  * pointer is how text is selected and things are dragged, and a row that
@@ -276,6 +283,8 @@ export class UiSwipeActions {
   private flight: Animation | null = null;
   private wheelRest: ReturnType<typeof setTimeout> | null = null;
   private readonly closeSelf = (): void => this.close();
+  /** The wrapper holds focus for a row that has no control to take it. */
+  private standIn = false;
 
   /** A press or a scroll anywhere else, heard at the document while open. */
   private readonly outside = (event: Event): void => {
@@ -566,29 +575,53 @@ export class UiSwipeActions {
   }
 
   private actionHoldsFocus(): boolean {
+    return this.focusedAction() !== undefined;
+  }
+
+  private focusedAction(): UiSwipeAction | undefined {
     const focus = this.host.ownerDocument.activeElement;
-    return this.actions().some((action) => action.element === focus);
+    return this.actions().find((action) => action.element === focus);
+  }
+
+  /** What the row wraps: every child but the two edges. */
+  private rowParts(): Element[] {
+    return Array.from(this.host.children).filter(
+      (child) => !child.classList.contains('ui-swipe-actions__edge'),
+    );
   }
 
   /**
    * An action that holds focus is shown: a row going back to rest with
-   * focus on one hands it to the row — its first control, or, holding
-   * none, this wrapper for the moment (dropped in `blurred`). The row is
-   * beside the action, so in view already: the page does not scroll.
+   * focus on one hands it to the row, to the control Tab came from — the
+   * nearest to the action's edge that takes it — or, with none, to this
+   * wrapper for the moment, a group named by its row (all dropped in
+   * `blurred`). The row is beside the action, so in view already: the page
+   * does not scroll.
    */
   private handFocusBack(): void {
-    if (!this.actionHoldsFocus()) return;
-    for (const child of Array.from(this.host.children)) {
-      if (child.classList.contains('ui-swipe-actions__edge')) continue;
-      const control = child.matches(ROW_FOCUS)
-        ? child
-        : child.querySelector(ROW_FOCUS);
-      if (control instanceof HTMLElement) {
-        control.focus({ preventScroll: true });
-        return;
-      }
+    const holder = this.focusedAction();
+    if (holder === undefined) return;
+    const view = this.host.ownerDocument;
+    const controls = this.rowParts().flatMap((part) => [
+      ...(part.matches(ROW_FOCUS) ? [part] : []),
+      ...Array.from(part.querySelectorAll(ROW_FOCUS)),
+    ]);
+    if (holder.edge === 'trailing') controls.reverse();
+    for (const control of controls) {
+      if (!(control instanceof HTMLElement)) continue;
+      control.focus({ preventScroll: true });
+      if (view.activeElement === control) return;
     }
+    const names = this.rowParts().map((part) => {
+      if (part.id === '') part.id = `ui-swipe-actions-row-${(nextRowId += 1)}`;
+      return part.id;
+    });
     this.host.tabIndex = -1;
+    this.standIn = true;
+    this.host.setAttribute('role', 'group');
+    if (names.length > 0) {
+      this.host.setAttribute('aria-labelledby', names.join(' '));
+    }
     this.host.focus({ preventScroll: true });
   }
 
@@ -636,8 +669,14 @@ export class UiSwipeActions {
 
   protected blurred(event: FocusEvent): void {
     const next = event.relatedTarget;
-    // The wrapper held focus only for the row that had nothing to take it.
-    if (event.target === this.host) this.host.removeAttribute('tabindex');
+    // The wrapper held focus, and stood for the row, only for the row that
+    // had nothing to take it.
+    if (event.target === this.host && this.standIn) {
+      this.standIn = false;
+      this.host.removeAttribute('tabindex');
+      this.host.removeAttribute('role');
+      this.host.removeAttribute('aria-labelledby');
+    }
     if (next instanceof Node && this.host.contains(next)) return;
     if (this.offset !== 0 && this.press === null) this.close();
   }

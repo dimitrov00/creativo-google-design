@@ -234,6 +234,14 @@ describe('ui-swipe-actions · roles', () => {
         <span>Static row</span>
         <button uiSwipeAction uiTrailing class="act">Act</button>
       </ui-swipe-actions>
+      <ui-swipe-actions class="controls">
+        <button uiSwipeAction uiLeading class="lead">Pin</button>
+        <div class="row">
+          <button type="button" class="first">Person</button>
+          <button type="button" class="last">Remove</button>
+        </div>
+        <button uiSwipeAction uiTrailing class="trail">Act</button>
+      </ui-swipe-actions>
       <button type="button" class="elsewhere">Elsewhere</button>
       <button
         type="button"
@@ -344,7 +352,7 @@ describe('ui-swipe-actions · dismissals', () => {
     expect(document.activeElement).not.toBe(at('.with-control .row'));
   });
 
-  it('hands focus to the wrapper in a row with no control, and lets the wrapper go once it is left', () => {
+  it('hands focus to the wrapper in a row with no control, named by its row, and lets the wrapper go once it is left', () => {
     const host = at('.static');
     const act = at('.static .act');
     act.focus();
@@ -354,9 +362,58 @@ describe('ui-swipe-actions · dismissals', () => {
     expect(offsetOf('.static')).toBe('0px');
     expect(document.activeElement).toBe(host);
     expect(host.getAttribute('tabindex')).toBe('-1');
+    // It stands in for the row: a group, named by what the row says.
+    expect(host.getAttribute('role')).toBe('group');
+    const names = host.getAttribute('aria-labelledby')?.split(' ') ?? [];
+    expect(names.length).toBe(1);
+    expect(document.getElementById(names[0] ?? '')?.textContent).toBe(
+      'Static row',
+    );
 
     at('.elsewhere').focus();
     expect(host.hasAttribute('tabindex')).toBe(false);
+    expect(host.hasAttribute('role')).toBe(false);
+    expect(host.hasAttribute('aria-labelledby')).toBe(false);
+  });
+
+  it('hands focus back to the control Tab came from: the row’s last for a trailing action, its first for a leading one', () => {
+    const trail = at('.controls .trail');
+    trail.focus();
+    expect(offsetOf('.controls')).toBe(`${-REACH}px`);
+    escape(trail);
+    expect(offsetOf('.controls')).toBe('0px');
+    expect(document.activeElement).toBe(at('.controls .last'));
+
+    const lead = at('.controls .lead');
+    lead.focus();
+    expect(offsetOf('.controls')).toBe(`${REACH}px`);
+    escape(lead);
+    expect(offsetOf('.controls')).toBe('0px');
+    expect(document.activeElement).toBe(at('.controls .first'));
+    expect(at('.controls').hasAttribute('role')).toBe(false);
+  });
+
+  it('passes over a control that does not take focus, and stands in for a row whose controls all refuse it', () => {
+    const host = at('.controls');
+    const trail = at('.controls .trail');
+    // Hidden or inert: `focus()` leaves focus where it was.
+    const refuse = (control: HTMLElement) =>
+      vi.spyOn(control, 'focus').mockImplementation(() => undefined);
+    refuse(at('.controls .last'));
+    trail.focus();
+    escape(trail);
+    expect(document.activeElement).toBe(at('.controls .first'));
+
+    refuse(at('.controls .first'));
+    trail.focus();
+    escape(trail);
+    expect(offsetOf('.controls')).toBe('0px');
+    expect(document.activeElement).toBe(host);
+    expect(host.getAttribute('role')).toBe('group');
+    expect(
+      document.getElementById(host.getAttribute('aria-labelledby') ?? '')
+        ?.textContent,
+    ).toContain('Person');
   });
 
   it('puts the row back when focus goes from an action onto the row’s own control', () => {
