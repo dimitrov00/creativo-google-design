@@ -1101,6 +1101,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/chip/chip.ts': [
     {
+      date: '2026-12-17',
+      subject:
+        "fix(ui): a row slot that is a button keeps its glyph size, and a chip in a bar stands at the bar's rung",
+    },
+    {
       date: '2026-12-16',
       subject:
         'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
@@ -1134,11 +1139,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-11-05',
-      subject:
-        'feat(search): several barbers are one face group; every value tap applies',
     },
   ],
   'libs/ui/controls/src/lib/person-tile/person-tile.ts': [
@@ -1989,6 +1989,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-17',
       subject:
+        "fix(ui): a row slot that is a button keeps its glyph size, and a chip in a bar stands at the bar's rung",
+    },
+    {
+      date: '2026-12-17',
+      subject:
         "fix(ui): a row says its disclosure's ink through a knob the glyph reads",
     },
     {
@@ -2019,11 +2024,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-15',
       subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-14',
-      subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
     },
   ],
   'libs/ui/patterns/src/lib/mark-scale/mark-scale.ts': [

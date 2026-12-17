@@ -3,7 +3,12 @@ import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UiMaterialDirective } from '@creativo/ui/modifiers';
-import { type UiSegment, UiSegmentedControl } from './segmented-control';
+import {
+  type UiSegment,
+  UI_SEGMENT_MIN_SCALE,
+  UiSegmentedControl,
+  segmentLabelScale,
+} from './segmented-control';
 
 @Component({
   imports: [UiSegmentedControl, UiMaterialDirective],
@@ -216,5 +221,30 @@ describe('segmented-control.css', () => {
     expect(
       rule('.ui-segmented-control__segment[data-interactive]::after'),
     ).toBe('content: none;');
+  });
+});
+
+describe('segmentLabelScale (≙ UISegmentedControl, whose titles shrink to fit)', () => {
+  it('keeps words that fit their share whole', () => {
+    expect(segmentLabelScale(46, 22)).toBe(1);
+    expect(segmentLabelScale(40, 40)).toBe(1);
+  });
+
+  it('draws words a little past their share at the size that fits', () => {
+    // «МАКС» in a fifth of a 320 phone's range control: 40 of words, 38 of room.
+    expect(segmentLabelScale(38, 40)).toBeCloseTo(0.95);
+  });
+
+  it('never draws them under the floor: past it the ellipsis cuts them', () => {
+    expect(UI_SEGMENT_MIN_SCALE).toBe(0.75);
+    expect(segmentLabelScale(20, 80)).toBe(UI_SEGMENT_MIN_SCALE);
+  });
+
+  it('leaves a segment with no room yet (not laid out) alone', () => {
+    expect(segmentLabelScale(0, 40)).toBe(1);
+  });
+
+  it('is pure: the same answer for the same room', () => {
+    expect(segmentLabelScale(38, 40)).toBe(segmentLabelScale(38, 40));
   });
 });

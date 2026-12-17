@@ -1,8 +1,10 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   ViewEncapsulation,
+  afterRenderEffect,
   computed,
   inject,
   input,
@@ -47,6 +49,24 @@ export interface UiSegment {
 }
 
 /**
+ * The least a segment's words are drawn at, of their own size, before they
+ * end in an ellipsis (≙ UISegmentedControl, whose titles shrink to fit
+ * their equal share): «МАКС» in a fifth of a 320 phone's range control.
+ * The choice tiles' floor.
+ */
+export const UI_SEGMENT_MIN_SCALE = 0.75;
+
+/**
+ * The scale a segment's words are drawn at: whole while they fit the
+ * segment's room (`needed` ≤ `room`), else what fits, never under the
+ * floor (past it the ellipsis cuts them).
+ */
+export function segmentLabelScale(room: number, needed: number): number {
+  if (room <= 0 || needed <= room) return 1;
+  return Math.max(UI_SEGMENT_MIN_SCALE, room / needed);
+}
+
+/**
  * ≙ SwiftUI `Picker` with `.pickerStyle(.segmented)` — UISegmentedControl.
  *
  * A filled capsule TRACK holding equal segments; the chosen one is a raised
@@ -58,6 +78,10 @@ export interface UiSegment {
  * a sheet (the icon-only map | list pill), a list's scope. More than that,
  * or anything with a second line, is `ui-choice-tiles`; a long list is
  * `ui-choice-menu`.
+ *
+ * The segments are equal shares, so a word longer than its share is drawn
+ * smaller to fit, down to three quarters of its size, before it ends in an
+ * ellipsis (≙ UISegmentedControl's titles; «МАКС» on a 320 phone).
  *
  * The control is sized by its surroundings — it hugs its segments unless a
  * consumer stretches it. `uiMaterial` on the host frosts it for riding
@@ -139,6 +163,83 @@ export interface UiSegment {
 })
 export class UiSegmentedControl {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  constructor() {
+    this.fitsTheWords();
+  }
+
+  /**
+   * THE WORDS AT THE SIZE THAT FITS (`segmentLabelScale`). The segments are
+   * equal shares of the track, so a longer word gets no more room than a
+   * short one: each label is laid out at its own size first, and one that
+   * runs past its segment is drawn smaller, down to the floor. Asked again
+   * when the segments or the choice change (the chosen one is semibold,
+   * wider), when the control's width does, and when the page's fonts
+   * finish loading. All labels are reset, then all read, then all
+   * written: one layout. Transitions are held off while it measures and
+   * writes: under reduced motion the house gives every property a 1 ms
+   * transition, and a reset size read back at once is still the old one,
+   * so the words would be judged to fit at the size they were drawn at.
+   */
+  private fitsTheWords(): void {
+    if (typeof ResizeObserver === 'undefined') return;
+    let frame = 0;
+    const fit = (): void => {
+      frame = 0;
+      const labels = Array.from(
+        this.host.nativeElement.querySelectorAll<HTMLElement>(
+          '.ui-segmented-control__label',
+        ),
+      );
+      for (const label of labels) {
+        label.style.transition = 'none';
+        label.style.removeProperty('font-size');
+      }
+      // Measured to the fraction: `clientWidth` and `scrollWidth` round, and
+      // 38.4 of words in a 38 box read as a fit and still drew «МАК…». The
+      // words' own width is a range over them; the room is the label's box.
+      const words = document.createRange();
+      const read = labels.map((label) => {
+        words.selectNodeContents(label);
+        return {
+          scale: segmentLabelScale(
+            label.getBoundingClientRect().width,
+            words.getBoundingClientRect().width,
+          ),
+          size: parseFloat(getComputedStyle(label).fontSize),
+        };
+      });
+      labels.forEach((label, index) => {
+        const { scale, size } = read[index] ?? { scale: 1, size: 0 };
+        // Rounded down to a tenth of a pixel, so the words land inside.
+        if (scale < 1) {
+          label.style.fontSize = `${Math.floor(size * scale * 10) / 10}px`;
+        }
+      });
+      // The written sizes take hold (one style read flushes them) before
+      // the transitions come back.
+      if (labels[0] !== undefined) void getComputedStyle(labels[0]).fontSize;
+      for (const label of labels) label.style.removeProperty('transition');
+    };
+    const ask = (): void => {
+      if (frame === 0) frame = requestAnimationFrame(fit);
+    };
+    const observer = new ResizeObserver(ask);
+    observer.observe(this.host.nativeElement);
+    const fonts = typeof document === 'undefined' ? undefined : document.fonts;
+    fonts?.addEventListener('loadingdone', ask);
+    afterRenderEffect(() => {
+      this.uiSegments();
+      this.uiSelectedId();
+      this.look();
+      ask();
+    });
+    inject(DestroyRef).onDestroy(() => {
+      observer.disconnect();
+      fonts?.removeEventListener('loadingdone', ask);
+      if (frame !== 0) cancelAnimationFrame(frame);
+    });
+  }
 
   readonly uiSegments = input.required<readonly UiSegment[]>();
   readonly uiSelectedId = input<string | null>(null);

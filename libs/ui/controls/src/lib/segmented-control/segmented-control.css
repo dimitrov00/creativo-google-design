@@ -107,8 +107,10 @@
   }
 
   /* A SEGMENT: the subheadline's 13px medium, the chosen one semibold; the
-     words on one line, cut with an ellipsis rather than wrapping a control
-     that must stay one height. The state layer of [data-interactive]
+     words on one line, never wrapping a control that must stay one height:
+     words longer than their share are drawn smaller to fit, down to three
+     quarters of their size (`segmentLabelScale`, segmented-control.ts), and
+     only past that cut with an ellipsis. The state layer of [data-interactive]
      rounds with the segment. */
   .ui-segmented-control__segment {
     position: relative;
