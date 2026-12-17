@@ -43,6 +43,7 @@ const READS: Readonly<
   searchField: (c) => [
     SEARCH_FIELD_LOOKS[c].controlSize,
     ...(SEARCH_FIELD_LOOKS[c].fill ? ['fill'] : []),
+    ...(SEARCH_FIELD_LOOKS[c].glass ? ['glass'] : []),
   ],
   unitField: (c) => [VALUE_FIELD_LOOKS[c].controlSize],
   timeField: (c) => [VALUE_FIELD_LOOKS[c].controlSize],

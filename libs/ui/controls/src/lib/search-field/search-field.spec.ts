@@ -560,6 +560,62 @@ describe('search-field.css', () => {
     );
   });
 
+  it('stands its capsule on the glass button’s own surface, token for token, laid once', () => {
+    const button = readFileSync(
+      resolve(__dirname, '../../../../button/src/lib/button/button.css'),
+      'utf8',
+    )
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ')
+      .replace(/\(\s/g, '(')
+      .replace(/\s\)/g, ')');
+    const selector = ".ui-button[data-button-style='glass'] {";
+    const start = button.indexOf(selector);
+    const glassButton = button.slice(
+      start + selector.length,
+      button.indexOf('}', start),
+    );
+    const declaration = (body: string, property: string) =>
+      new RegExp(`(?:^|;)\\s*${property}:\\s*([^;]+);`).exec(body)?.[1];
+
+    const frame = rule('.ui-search-field[data-glass] .ui-search-field__frame');
+    expect(start).toBeGreaterThan(-1);
+    expect(declaration(frame, 'background')).toContain(
+      'var(--sys-material-fill)',
+    );
+    expect(declaration(frame, 'backdrop-filter')).toContain(
+      'var(--sys-material-regular-blur)',
+    );
+    // The button's film is `currentColor`, its ink the foreground: the
+    // field names the foreground, whatever ink its frame inherits.
+    expect(declaration(frame, 'background')).toBe(
+      declaration(glassButton, 'background')?.replace(
+        'currentColor',
+        'var(--sys-color-foreground)',
+      ),
+    );
+    expect(declaration(glassButton, 'color')).toBe(
+      'var(--sys-color-foreground)',
+    );
+    for (const property of ['backdrop-filter', '-webkit-backdrop-filter']) {
+      expect(declaration(frame, property)).toBe(
+        declaration(glassButton, property),
+      );
+    }
+    // The text inside lays no second film over it.
+    expect(rule('.ui-search-field[data-glass] .ui-search-field__native')).toBe(
+      'background: transparent;',
+    );
+    // After the tokens' frame, which it overrides at equal specificity.
+    expect(
+      css.indexOf('.ui-search-field[data-glass] .ui-search-field__frame {'),
+    ).toBeGreaterThan(
+      css.indexOf(
+        '.ui-search-field[data-has-tokens] .ui-search-field__frame {',
+      ),
+    );
+  });
+
   it('frosts its frame from a bar, at no specificity', () => {
     expect(rule(':where(.ui-search-field__frame)')).toBe(
       '-webkit-backdrop-filter: var(--ui-control-backdrop, none); backdrop-filter: var(--ui-control-backdrop, none);',

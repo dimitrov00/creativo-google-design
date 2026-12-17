@@ -917,14 +917,14 @@ item. Creativo's badge today is one capsule, styled per use.
 
 ### 5.4 Text fields (`uiTextField`, `ui-search-field`, the typed fields)
 
-| Context                            | SwiftUI there                                                                               | Creativo look                                                                                                                         | Size       | Tokens                                          |
-| ---------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ----------------------------------------------- |
-| `content`, sheet body              | `.automatic`: plain on iOS unless a container styles it                                     | The bordered field, today's default                                                                                                   | `regular`  | `--sys-color-fill`, `--control-size-regular`    |
-| `form` row                         | Grouped form: label leading, the field plain in the row; the label or prompt as placeholder | **new**: plain (no frame) inside the row, trailing-aligned value fields (`ui-unit-field`, `ui-time-field`); the row draws the segment | the row's  | `--sys-color-secondary-label` (placeholder)     |
-| `listRow`                          | A `TextField` in a `List` row is plain; the row is the frame                                | plain, as in a form row: the row draws the segment                                                                                    | `regular`  | `--sys-color-secondary-label` (placeholder)     |
-| `floatingBar`                      | Search in the bottom toolbar on iPhone (iOS 26), may minimise to a button                   | `ui-search-field` `large`, fills the room between (`uiFill` resolved), frosted                                                        | `large` 52 | `--control-size-large`, `--ui-control-backdrop` |
-| `topBar`                           | Search top-trailing on iPad and Mac                                                         | `ui-search-field` `regular`, material frame (`uiPinned`'s look)                                                                       | `regular`  | `--sys-material-regular-blur`                   |
-| `menu` (a search inside a popover) | —                                                                                           | No backdrop (reset)                                                                                                                   | `regular`  | —                                               |
+| Context                            | SwiftUI there                                                                                     | Creativo look                                                                                                                                            | Size       | Tokens                                                                                                  |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------- |
+| `content`, sheet body              | `.automatic`: plain on iOS unless a container styles it                                           | The bordered field, today's default                                                                                                                      | `regular`  | `--sys-color-fill`, `--control-size-regular`                                                            |
+| `form` row                         | Grouped form: label leading, the field plain in the row; the label or prompt as placeholder       | **new**: plain (no frame) inside the row, trailing-aligned value fields (`ui-unit-field`, `ui-time-field`); the row draws the segment                    | the row's  | `--sys-color-secondary-label` (placeholder)                                                             |
+| `listRow`                          | A `TextField` in a `List` row is plain; the row is the frame                                      | plain, as in a form row: the row draws the segment                                                                                                       | `regular`  | `--sys-color-secondary-label` (placeholder)                                                             |
+| `floatingBar`                      | Search in the bottom toolbar on iPhone (iOS 26), a Liquid Glass capsule, may minimise to a button | `ui-search-field` `large`, fills the room between (`uiFill` resolved), on glass (`data-glass`: the glass button's material and film; its ✕ a glass disc) | `large` 52 | `--control-size-large`, `--sys-material-fill`, `--sys-material-regular-blur`, `--sys-alpha-interactive` |
+| `topBar`                           | Search top-trailing on iPad and Mac                                                               | `ui-search-field` `regular`, material frame (`uiPinned`'s look)                                                                                          | `regular`  | `--sys-material-regular-blur`                                                                           |
+| `menu` (a search inside a popover) | —                                                                                                 | No backdrop (reset)                                                                                                                                      | `regular`  | —                                                                                                       |
 
 `uiInvalid`, labels and errors stay bound by the caller (meaning, and
 WCAG's job).
@@ -986,6 +986,15 @@ As built in Phase 6, where it departs from §§ 5.4–5.7:
   sticky scrim toolbar writes, so a field in one would frost; it draws
   `regular` there. In a menu it draws `regular`, with no backdrop to
   reset.
+- **The floating bar's search stands on glass** (_2026-12-17_; ≙ iOS 26's
+  `.searchable` field in the bottom toolbar, a Liquid Glass capsule beside
+  the bar's glass buttons). The table's `glass` has no input, as SwiftUI
+  has no modifier for it; stamped `data-glass`, it lays the glass button's
+  material and film on the capsule's frame (`search-field.css`, read
+  against `button.css` by the spec), so the visit editor's client dock
+  and its «Нов клиент» disc are one surface in dark too. Before, the
+  capsule kept the text field's fill under the bar's thin frost. The ✕
+  beside it (`uiDismissLabel`) is a glass disc there.
 - **The value fields share one table**, `VALUE_FIELD_LOOKS` in
   `unit-field.context.ts`, read by `ui-unit-field` and `ui-time-field`:
   `small` in a row and a form, `regular` elsewhere, the environment's

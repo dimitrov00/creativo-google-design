@@ -208,6 +208,8 @@ export const LOOK_STAMPS = new Set([
   'data-toolbar-background',
   'data-eyebrow-tone',
   'data-headline-style',
+  // The search field's capsule on glass, in a floating bar (2026-12-17).
+  'data-glass',
 ]);
 
 /** Every sheet of `libs/ui`, repo-relative. */

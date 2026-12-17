@@ -685,7 +685,9 @@ export const ELEMENT_CONTEXTS = Object.freeze({
     inputs: { uiControlSize: 'controlSize', uiFill: 'fill' },
     parse: { fill: asBoolean },
     resolve: 'resolveSearchFieldLook',
-    before: { controlSize: 'regular', fill: false },
+    // The glass has no input (the place's alone, as SwiftUI's toolbar
+    // search): before it read where it stood, no field stood on glass.
+    before: { controlSize: 'regular', fill: false, glass: false },
   },
   unitField: {
     label: 'ui-unit-field',

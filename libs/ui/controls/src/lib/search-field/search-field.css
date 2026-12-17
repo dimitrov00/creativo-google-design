@@ -403,6 +403,34 @@
     outline-offset: var(--sys-focus-ring-offset);
   }
 
+  /* ON GLASS (2026-12-17, ≙ iOS 26: a `.searchable` field in the bottom
+     toolbar is a Liquid Glass capsule beside the bar's glass buttons; the
+     place draws it, SwiftUI has no modifier). Stamped `data-glass` from the
+     table where the field stands (a floating bar). The capsule is the glass
+     button's surface, token for token (button.css, `glass`): the regular
+     material's blur and saturation behind, the foreground at the
+     interactive alpha mixed into the material's fill — so a glass disc
+     beside it reads as the same surface in both themes. The FRAME carries
+     it (an `<input>`'s own backdrop is not drawn in every engine, the
+     floating chrome's note above), and the text inside lays no fill of its
+     own over it: the film is laid once. After the tokens' frame, at its
+     specificity, so a field with tokens stands on glass too. */
+  .ui-search-field[data-glass] .ui-search-field__frame {
+    background: color-mix(
+      in srgb,
+      var(--sys-color-foreground) var(--sys-alpha-interactive),
+      var(--sys-material-fill)
+    );
+    -webkit-backdrop-filter: blur(var(--sys-material-regular-blur))
+      saturate(var(--sys-material-saturation));
+    backdrop-filter: blur(var(--sys-material-regular-blur))
+      saturate(var(--sys-material-saturation));
+  }
+
+  .ui-search-field[data-glass] .ui-search-field__native {
+    background: transparent;
+  }
+
   /* THE DROPDOWN — the suggestions of a filtered search, hung under the
      field on the ELEVATED surface, opaque. A `ui-list-group` projected as
      the dropdown takes the popover list recipe instead — the segmented run
