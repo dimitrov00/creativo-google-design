@@ -219,7 +219,14 @@ describe('UiPhoneField', () => {
     await fixture.whenStable();
 
     expect(fixture.componentInstance.country()).toBe('BG');
-    expect(telInput().value.replace(/\D/g, '')).toBe(e164.replace(/\D/g, ''));
+    // Shown as typed digits are: the significant number, the dial code
+    // left to the trigger — never «+359» twice.
+    expect(telInput().value).toBe(
+      PhoneSystem.formatDraft(exampleDigits, BG).formatted,
+    );
+    expect(telInput().value).not.toContain('+');
+    // The model keeps the canonical value it was given.
+    expect(fixture.componentInstance.value()).toBe(e164);
   });
 
   it('keeps the entered digits when the country changes from the picker', async () => {

@@ -164,6 +164,11 @@
     line-clamp: var(--ui-line-limit);
     overflow: hidden;
     overflow-wrap: anywhere;
+    /* The limit says how it wraps, whatever the box around it says: a
+       list row's label keeps its words on one line (\`nowrap\`, inherited),
+       and a name limited to two lines inside one was held to one
+       («Класич…», the price list at 320, 2026-12-17). */
+    white-space: normal;
   }
   /* ONE line is cut at its tail, mid-word if it must (≙ `.lineLimit(1)`
      with the default `.truncationMode(.tail)`): «Мария Иванова-Пет…»,

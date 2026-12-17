@@ -342,6 +342,8 @@ export class UiMap {
         // Only the "all of them" framing depends on the coverage; a selected
         // pin is re-centred by its own flight.
         if (this.uiSelectedPinId() === null) this.frameAll(this.uiPins(), 0);
+        // The seen map changed with it: the chips measure from it again.
+        this.indicatorUpdate?.();
       });
     });
   }
@@ -817,22 +819,33 @@ export class UiMap {
       const width = container.clientWidth;
       const height = container.clientHeight;
       if (!width || !height) return;
+      // THE MAP ONE CAN SEE: chrome over the top edge (`uiTopInsetPx`) and
+      // a sheet over the bottom (`uiBottomInsetFraction`, capped at half as
+      // the camera's padding is) cover the rest. The chips measure their
+      // bearings from the middle of what is seen, stop at its edges, and a
+      // pin under the sheet is as cut off as one past the canvas — an arrow
+      // from the canvas centre, under a sheet at its medium detent, pointed
+      // at a place from somewhere nobody could see.
+      const top = this.uiTopInsetPx();
+      const bottom =
+        height -
+        Math.min(Math.max(this.uiBottomInsetFraction(), 0), 0.5) * height;
       const centerX = width / 2;
-      const centerY = height / 2;
+      const centerY = (top + bottom) / 2;
       const minX = EDGE_PADDING;
       const maxX = width - EDGE_PADDING;
-      // Chrome floating over the top edge (`uiTopInsetPx`) pushes the
-      // indicators down as it pushes the camera: an arrow under a toolbar
-      // points at nothing anyone can see.
-      const minY = EDGE_PADDING + this.uiTopInsetPx();
-      const maxY = height - BOTTOM_EDGE_PADDING;
+      const minY = Math.min(EDGE_PADDING + top, centerY);
+      const maxY = Math.max(bottom - BOTTOM_EDGE_PADDING, centerY);
 
       for (const pin of this.uiPins()) {
         const entry = this.indicators.get(pin.id);
         if (!entry) continue;
         const point = map.project([pin.lng, pin.lat]);
         const visible =
-          point.x >= 0 && point.x <= width && point.y >= 0 && point.y <= height;
+          point.x >= 0 &&
+          point.x <= width &&
+          point.y >= top &&
+          point.y <= bottom;
 
         this.presentIndicator(pin.id, entry.element, !visible);
         if (visible) continue;
