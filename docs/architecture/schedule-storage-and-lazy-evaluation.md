@@ -2,9 +2,9 @@
 
 > Status: PHASE 1 BUILT and PHASE 2 RULED (2026-11-07; the Law text is in `CLAUDE.md`,
 > [`decisions/2026-11-07-truth-is-a-pattern.md`](decisions/2026-11-07-truth-is-a-pattern.md)). Reviewed in two rounds:
-> [`review/schedule-storage/consolidated_review_report.md`](review/schedule-storage/consolidated_review_report.md)
+> [`review/schedule-storage/consolidated_review_report.md`](../archive/architecture/review/schedule-storage/consolidated_review_report.md)
 > (round 1) and
-> [`review/schedule-storage/round-2/consolidated_review_report.md`](review/schedule-storage/round-2/consolidated_review_report.md)
+> [`review/schedule-storage/round-2/consolidated_review_report.md`](../archive/architecture/review/schedule-storage/round-2/consolidated_review_report.md)
 > (round 2). Builds on
 > [`decisions/2026-11-06-breaks-live-on-the-roster.md`](decisions/2026-11-06-breaks-live-on-the-roster.md)
 > and [`performance-cost-audit.md`](performance-cost-audit.md).
