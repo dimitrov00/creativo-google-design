@@ -1,0 +1,7 @@
+/* A figure's column is at least as wide as the content pair, both buttons
+   drawing their glyph and their word side by side (about 248px in
+   Bulgarian), and never wider than the canvas: on the regular column the
+   three figures stand two and one, and the pair keeps its words whole. */
+.button__role-figures {
+  --sc-figure-min: min(17rem, 100%);
+}
