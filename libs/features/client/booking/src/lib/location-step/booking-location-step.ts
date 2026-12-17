@@ -118,18 +118,17 @@ export class BookingLocationStep {
   protected readonly colorScheme = computed(() => this.theme.theme());
 
   /**
-   * How much of the map the sheet is covering, so the camera frames the pins
-   * in the part that is actually visible rather than politely centring them
-   * behind the list.
-   */
-  /**
    * The toolbar floats OVER the map (scrim chrome), so the camera has to keep
    * pins out from under it — `--control-size-large`, the bar's own height.
    */
   protected readonly toolbarInset = 52;
 
+  /**
+   * How much of the map the sheet is covering, so the camera frames the pins
+   * in the part that is actually visible rather than politely centring them
+   * behind the list.
+   */
   protected readonly mapInset = computed(
-    // eslint-disable-next-line security/detect-object-injection -- closed union.
     () => UI_DETENT_FRACTION[this.detent()],
   );
 

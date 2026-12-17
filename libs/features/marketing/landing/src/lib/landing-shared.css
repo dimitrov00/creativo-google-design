@@ -125,11 +125,12 @@
   }
 }
 
-/* Sheet-content entrance choreography — shared keyframes, referenced from
-   the service-detail and locations sheet component styles. Keyframes must
-   live outside component CSS: Angular's emulated encapsulation scopes
-   locally-defined @keyframes names, which is exactly the bug that left the
-   locations sheet without its entrance animation. */
+/* Sheet-content entrance choreography — a shared keyframe, played by the
+   locations sheet (`locations.css`; the service-detail sheet has no
+   entrance of its own). Keyframes must live outside component CSS:
+   Angular's emulated encapsulation scopes locally-defined @keyframes
+   names, which is exactly the bug that left the locations sheet without
+   its entrance animation. */
 @keyframes sheet-content-in {
   from {
     opacity: 0;
