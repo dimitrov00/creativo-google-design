@@ -422,6 +422,99 @@ describe('button.css · targets and the ring', () => {
     expect(rule(HEADER)).toBe('position: relative; z-index: 1;');
   });
 
+  /*
+   * …but an ICON-ONLY action there is 36 wide: the block axis alone left
+   * it 36 × 44 (the booking review's pencils, 2026-12-17). It grows to
+   * 44 × 44 on the leading side only, so its trailing edge stays on the
+   * column's edge. The box is resolved from the rungs in tokens.css, the
+   * way the browser would (jsdom lays nothing out).
+   */
+  it('gives an icon-only section-header action a 44 × 44 target that grows leading only', () => {
+    const own = `${HEADER}[data-icon-only]::before`;
+    // Its own rule, after the group that also names it, so the group's
+    // `inset` reaches it first and this one takes the leading edge over.
+    const at = css.indexOf(`} ${own} {`);
+    expect(at).toBeGreaterThan(
+      css.indexOf(`${HEADER}::before, ${HEADER}[data-icon-only]::before {`),
+    );
+    const body = css
+      .slice(css.indexOf('{', at + 1) + 1, css.indexOf('}', at + 1))
+      .trim();
+    const LEAD =
+      'calc(var(--control-size-small) - var(--control-size-regular))';
+    expect(body).toBe(`inset-inline-start: ${LEAD};`);
+
+    // The rungs, in space units, as tokens.css writes them.
+    const tokens = readFileSync(
+      resolve(__dirname, '../../../../tokens/tokens.css'),
+      'utf8',
+    );
+    const units = (name: string): number => {
+      const match = new RegExp(
+        `--control-size-${name}: calc\\(var\\(--sys-space-unit\\) \\* (\\d+)\\);`,
+      ).exec(tokens);
+      if (match === null) throw new Error(`no --control-size-${name}`);
+      return Number(match[1]) * 4;
+    };
+    const small = units('small');
+    const regular = units('regular');
+    expect(small).toBe(36);
+    /** A length the rules write, in px: the rungs, `calc()`, + − × ÷. */
+    const px = (value: string): number => {
+      const tokens = value
+        .replaceAll('var(--control-size-small)', String(small))
+        .replaceAll('var(--control-size-regular)', String(regular))
+        .replaceAll('calc', '')
+        .match(/\d+(?:\.\d+)?|[-+*/()]/g);
+      if (tokens === null) throw new Error(`no length in «${value}»`);
+      let i = 0;
+      const atom = (): number => {
+        const token = tokens[i++];
+        if (token === '(') {
+          const inner = sum();
+          i++;
+          return inner;
+        }
+        if (token === '-') return -atom();
+        return Number(token);
+      };
+      const product = (): number => {
+        let left = atom();
+        while (tokens[i] === '*' || tokens[i] === '/') {
+          left = tokens[i++] === '*' ? left * atom() : left / atom();
+        }
+        return left;
+      };
+      const sum = (): number => {
+        let left = product();
+        while (tokens[i] === '+' || tokens[i] === '-') {
+          left = tokens[i++] === '+' ? left + product() : left - product();
+        }
+        return left;
+      };
+      return sum();
+    };
+    // The group's `inset: <block> <inline>`, then this rule's leading edge.
+    const group = rule(`${HEADER}::before, ${HEADER}[data-icon-only]::before`);
+    const shorthand = /inset: (calc\(.*\)) (\S+);/.exec(group);
+    if (shorthand === null) throw new Error('no inset in the group');
+    const block = px(shorthand[1] ?? '');
+    const inset = {
+      blockStart: block,
+      blockEnd: block,
+      start: px(LEAD),
+      end: px(shorthand[2] ?? ''),
+    };
+    const target = {
+      inline: small - inset.start - inset.end,
+      block: small - inset.blockStart - inset.blockEnd,
+    };
+    expect(target).toEqual({ inline: 44, block: 44 });
+    // Nothing past the trailing edge: the column's edge is the ink's.
+    expect(inset.end).toBe(0);
+    expect(inset.start).toBe(-8);
+  });
+
   it('leaves the decorative span without a target of its own', () => {
     const target = `${SMALL}:where(button, a)`;
     for (const tag of ['button', 'a', 'span']) {
