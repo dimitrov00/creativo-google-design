@@ -169,6 +169,37 @@ export function fitLabel(
   return fits === 0 ? '…' : cut(fits);
 }
 
+/**
+ * The fewest glyphs of a word a row will show BESIDE its detail: a word cut
+ * shorter than this («Класичес…», a 320px card) names nothing a reader can
+ * pick out, and the detail steps aside for it (`fitRow`). A shorter word
+ * only needs to stay whole.
+ */
+const WORD_FLOOR = 12;
+
+/**
+ * A row's words as they fit (≙ `ViewThatFits { word + detail; word }`):
+ * the word and its whole detail while the word keeps at least
+ * `WORD_FLOOR` glyphs (or all of a shorter one); else the word alone,
+ * given the room the detail took. The detail is never CUT either way —
+ * on a row too short for both it is left out of the drawing, and the
+ * row's accessible name still reads it.
+ */
+export function fitRow(
+  label: string,
+  valueText: string,
+  width: number,
+  detail = '',
+  measure: UiTextMeasure = estimate,
+): { readonly label: string; readonly detail: string } {
+  const beside = fitLabel(label, valueText, width, detail, measure);
+  if (detail === '' || beside === label) return { label: beside, detail };
+  const kept = beside.length - 1;
+  if (kept >= Math.min(WORD_FLOOR, label.length))
+    return { label: beside, detail };
+  return { label: fitLabel(label, valueText, width, '', measure), detail: '' };
+}
+
 type BarSegment = {
   readonly key: number;
   readonly part: UiChartPart;
@@ -505,12 +536,13 @@ export class UiBarChart {
       const valueText = texts.at(index) ?? '';
       const detail = horizontal ? (bar.detail ?? '') : '';
       const row = position * pitch;
+      const words = horizontal
+        ? fitRow(bar.label, valueText, width, detail, measure)
+        : { label: bar.label, detail };
       const mark: BarMark = {
         index,
-        label: horizontal
-          ? fitLabel(bar.label, valueText, width, detail, measure)
-          : bar.label,
-        detail,
+        label: words.label,
+        detail: words.detail,
         valueText,
         name:
           [bar.name ?? bar.label, detail, valueText]
