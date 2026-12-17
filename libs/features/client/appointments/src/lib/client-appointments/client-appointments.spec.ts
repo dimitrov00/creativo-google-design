@@ -1861,6 +1861,14 @@ describe('ClientAppointments', () => {
         ) as HTMLButtonElement
       ).disabled,
     ).toBe(true);
+    // With no call to take its place, «Запази го» stays: the bar keeps a
+    // control to press, not only the disabled confirm.
+    const keep = host.querySelector<HTMLButtonElement>(
+      '[data-testid="appointment-cancel-dismiss"]',
+    );
+    expect(keep).not.toBeNull();
+    expect(keep?.disabled).toBe(false);
+    expect(keep?.getAttribute('data-button-style')).toBe('glass');
   });
 
   it('puts the call beside the closed window when the catalogue knows the shop', async () => {
@@ -1938,13 +1946,22 @@ describe('ClientAppointments', () => {
     const keep = () =>
       host.querySelector('[data-testid="appointment-cancel-dismiss"]');
     // Before the refusal: the destructive confirm is the action, «Запази го»
-    // the other answer.
+    // the other answer — a non-primary control of a bar over content, on
+    // glass at the bar's size (R13), from the bar, not written on it.
     expect(confirm().disabled).toBe(false);
     expect(confirm().getAttribute('data-button-style')).toBe(
       'borderedProminent',
     );
     expect(call()).toBeNull();
-    expect(keep()).not.toBeNull();
+    expect(keep()?.getAttribute('data-ui-context')).toBe('floatingBar');
+    expect(keep()?.getAttribute('data-button-style')).toBe('glass');
+    expect(keep()?.getAttribute('data-control-size')).toBe('large');
+    // It leads, so the confirm keeps the bar's trailing edge: what follows
+    // the primary travels with it to the thumb side.
+    expect(
+      (keep()?.compareDocumentPosition(confirm()) ?? 0) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
 
     click(host, 'appointment-cancel-confirm');
     await fixture.whenStable();
@@ -1967,8 +1984,8 @@ describe('ClientAppointments', () => {
     confirm().click();
     await fixture.whenStable();
     expect(calls).toBe(1);
-    // «Запази го» answered a question the refusal has closed: it leaves the
-    // bar, and the sheet's ✕, named the same, is the way out.
+    // The call takes «Запази го»'s place on the bar (three overran it), and
+    // the sheet's ✕, named the same, is the way out.
     expect(keep()).toBeNull();
     const sheet = host.querySelector(
       '[data-testid="appointment-cancel-sheet"]',
