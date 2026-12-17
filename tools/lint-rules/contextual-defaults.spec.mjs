@@ -86,6 +86,11 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
     {
       code: '<ui-toolbar><ui-segmented-control [uiSegments]="views" /></ui-toolbar>',
     },
+    // A bar gives a segmented switch the small rung (R4), so the regular
+    // one there is a deliberate difference and stays.
+    {
+      code: '<ui-toolbar><ui-segmented-control uiControlSize="regular" [uiSegments]="views" /></ui-toolbar>',
+    },
     // A menu's trigger stands where the menu stands, not in it.
     {
       code: '<ui-list-row><ui-menu><button uiSwitch uiMenuTrigger aria-label="Още"></button></ui-menu></ui-list-row>',

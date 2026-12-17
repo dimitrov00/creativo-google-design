@@ -1390,12 +1390,22 @@ As built in Phase 8, where it departs from § 6.2:
   reaches out is a lint error, with nothing to waive it. The ratchet's
   check read sheets past every disable comment; `reportDisables` on both
   rules and `reportUnscopedDisables` in `.stylelintrc.json` take that job,
-  so a comment that would hide a reach is an error too. Two reaches still
-  pass: a component's inline `styles:`, which stylelint never reads
-  (`service-tile.ts` restyles `.ui-async-image__image`), and a feature
-  sheet keyed on an attribute only a design-system element stamps
-  (`analytics-card.page.css` keys its `ui-sheet-header` on
-  `[data-collapsed]`); review holds both until they are retired.
+  so a comment that would hide a reach is an error too. The two reaches
+  that still passed then are refused since 2026-12-17.
+  `creativo/feature-sheets-only` (ESLint, on `libs/features/**` and
+  `apps/web/**`) refuses a component's inline `styles:`, which stylelint
+  never reads (and metadata it cannot read: a name, a spread, a computed
+  key), a `<style>` (an inline `<svg>`'s included) or stylesheet `<link>`
+  in a template, and a `styleUrl` outside the feature scope. The feature
+  rule refuses a key on a state only a design-system element stamps
+  (`STAMPED_BY`, as `[data-collapsed]`) as it refuses a key on a look,
+  anywhere but on the feature's own host itself (not `:host(:has(…))`, not
+  `:host-context()`); it also reads a `[class…]` selector as the classes it
+  matches, and refuses an `@import` of a sheet outside its scope (the web
+  app's global stylesheet, which composes the design system's global
+  sheets, aside). The rules judge what a selector names: a selector that
+  names no element (`*`, `:nth-child()`) and a style set on one element
+  itself stay review's.
 - **The list shrank before it started**, by four rules that restated a look
   the design system resolves, with no pixel changed:
   - the booking bag's re-dock at regular width
