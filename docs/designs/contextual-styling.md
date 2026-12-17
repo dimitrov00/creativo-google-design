@@ -1008,7 +1008,11 @@ As built in Phase 6, where it departs from §§ 5.4–5.7:
   `unit-field.context.ts`, read by `ui-unit-field` and `ui-time-field`:
   `small` in a row and a form, `regular` elsewhere, the environment's
   `large` read as `regular` (they have two sizes). Their CSS draws no size
-  yet, so the row fields that now say `small` change no pixel. The other
+  yet, so the row fields that now say `small` change no pixel. Their
+  capsule (`bordered`, R18) is no place's, so `creativo/contextual-defaults`
+  refuses a written `uiValueFieldStyle="bordered"` wherever the field
+  stands, in a template that does not say where included (`placeless` in
+  `ui-contexts.mjs`); `plain` stays everywhere. The other
   typed fields (date, phone, code, amount, one-time code) take no table of
   their own: their inner `uiTextField` reads where it stands.
 - **The chip's `uiTint`** is a `UiButtonTint`; the chip stamps `data-tint`

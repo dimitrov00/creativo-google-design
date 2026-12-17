@@ -632,7 +632,8 @@ export const VALUE_FIELD_STYLE_UNSET = 'bordered';
 /**
  * A value field's entry: its rung from the table where it stands, and its
  * style, which no place changes (`VALUE_FIELD_STYLE_UNSET`, the same before
- * Phase 6 and after).
+ * Phase 6 and after) — so a written `bordered` restates the field even where
+ * the template does not say where it stands (`placeless`).
  */
 function valueFieldContext(label) {
   return {
@@ -644,6 +645,7 @@ function valueFieldContext(label) {
       uiValueFieldStyle: 'valueFieldStyle',
     },
     unset: { valueFieldStyle: VALUE_FIELD_STYLE_UNSET },
+    placeless: { uiValueFieldStyle: VALUE_FIELD_STYLE_UNSET },
     resolve: (m, inputs, environment, look) => ({
       ...m.resolveValueFieldLook(inputs.controlSize, environment, look),
       valueFieldStyle: inputs.valueFieldStyle,
@@ -665,6 +667,10 @@ function valueFieldContext(label) {
  *   the resolver's field for each), with `unset` (a field's value when
  *   nothing is written) and `parse` (a static attribute's value as the
  *   field takes it); the codemod deletes only `inputs`;
+ * - `placeless`, the inputs whose look no place changes, each with the
+ *   value it takes unset: written as that value, the input restates the
+ *   element wherever it stands, a place the template does not set
+ *   included (a value field's `uiValueFieldStyle="bordered"`);
  * - `flags`, what is no look but steers it (a badge's `uiCorner`);
  * - `instead`, the contexts it is not drawn in and what stands there (an
  *   element with no look of its own, the switch and the date row, has only
