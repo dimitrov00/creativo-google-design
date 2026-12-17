@@ -1496,6 +1496,8 @@ it names it; renames are listed here once, as of 2026-12-17:
   `guards/is-standalone.ts`, #214).
 - `[uiIconOnly]` on a button is `uiLabelStyle="iconOnly"` on its
   `ui-label` (#223).
+- `docs/architecture/HANDOFF.md` is `docs/archive/architecture/HANDOFF.md`
+  (#180).
 
 ```text
 PR 0 plan ─▶ PR 1 old skills ─┬─▶ PR 2 squircles ─────┬─▶ PR 4 rulings and springs ─┬─▶ eval rounds ─▶ PR 5 the skill ─▶ PR 8 showcase plates
@@ -3871,9 +3873,9 @@ Item 33b follows the merge.
           menu's face (`account-menu.css`,
           `.cr-account-menu__trigger:active .cr-account-menu__face`): snappy.
           The header's monogram presses as the `ui-button` it is the face of:
-          `uiSharedBackgroundVisibility="hidden"` (`site-header.html`) drops
-          the button's chrome and keeps its press scale, which «Left out
-          entirely» below holds.
+          `[uiSharedBackgroundVisibility]`, set to `hidden` while the monogram
+          shows (`site-header.html`), drops the button's chrome and keeps its
+          press scale, which «Left out entirely» below holds.
       - **The staff dashboard (`libs/features/staff/dashboard`):**
         - The week strip's disc carriage (`staff-dashboard.chrome.css`,
           `transform` on `-instant`): snappy.
@@ -6245,8 +6247,9 @@ so this pull request starts from a `main` that holds PR 6.
     `switch/switch.css`, `map/map.css` (Modify)
   - `libs/features/marketing/landing/src/lib/pages/home/locations/locations-map.css`
     (Modify; deleted since, when the landing's maps became `ui-map`, R20)
-  - `libs/features/shared/visits/src/lib/visits-browser/visit-pills.css` and
-    `libs/features/staff/dashboard/src/lib/shared/staff-cluster.css` (Modify;
+  - `libs/features/shared/visits/src/lib/visits-browser/visit-pills.css`
+    (Modify)
+  - `libs/features/staff/dashboard/src/lib/shared/staff-cluster.css` (Modify;
     deleted since: the toolbar's group is `uiToolbarItemGroup`, handoff A.6)
   - `apps/showcase/src/app/shared/tile.ts` and `chapter-tile.ts` (Modify)
   - `libs/ui/tokens/src/lib/press-spring.spec.ts` (Create)

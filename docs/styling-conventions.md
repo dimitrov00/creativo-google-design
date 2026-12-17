@@ -358,9 +358,9 @@ comment.
       menu's face (`account-menu.css`,
       `.cr-account-menu__trigger:active .cr-account-menu__face`): snappy.
       The header's monogram presses as the `ui-button` it is the face of:
-      `uiSharedBackgroundVisibility="hidden"` (`site-header.html`) drops
-      the button's chrome and keeps its press scale, which «Left out
-      entirely» below holds.
+      `[uiSharedBackgroundVisibility]`, set to `hidden` while the monogram
+      shows (`site-header.html`), drops the button's chrome and keeps its
+      press scale, which «Left out entirely» below holds.
   - **The staff dashboard (`libs/features/staff/dashboard`):**
     - The week strip's disc carriage (`staff-dashboard.chrome.css`,
       `transform` on `-instant`): snappy.
