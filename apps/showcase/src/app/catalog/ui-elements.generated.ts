@@ -491,6 +491,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: 'Its label shows the glyph alone: the square glyph box at the size tier.',
       },
       {
+        name: 'data-label-title',
+        values: '',
+        inputs: [],
+        doc: 'Its `ui-label` shows its title: one line unless `uiMultiline`, cut with «…» when squeezed, the glyph whole.',
+      },
+      {
         name: 'data-multiline',
         values: '',
         inputs: ['uiMultiline'],

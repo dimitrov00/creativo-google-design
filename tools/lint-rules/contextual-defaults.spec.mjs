@@ -49,10 +49,20 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
     {
       code: '<ui-page-action-bar><button uiButton [uiPrimaryAction]="last()" uiButtonStyle="borderedProminent">Напред</button></ui-page-action-bar>',
     },
-    // A bound placement puts the toolbar on top or at the bottom; a size
+    // A bound placement puts the toolbar on top or at the bottom; a style
     // neither gives stays.
     {
-      code: '<ui-toolbar [uiPlacement]="where()"><button uiButton uiPrimaryAction uiControlSize="large">Готово</button></ui-toolbar>',
+      code: '<ui-toolbar [uiPlacement]="where()"><button uiButton uiButtonStyle="plain">Готово</button></ui-toolbar>',
+    },
+    // A stacked action bar lays its items in a column, which shares no
+    // row and so no rung: the quiet way out under the primary is small on
+    // purpose (the Setup-Assistant anatomy, owner 2026-07-27), written
+    // statically or as a literal binding.
+    {
+      code: '<ui-page-action-bar uiStacked><button uiButton uiPrimaryAction>Продължи</button><button uiButton uiButtonStyle="plain" uiControlSize="small">Не сега</button></ui-page-action-bar>',
+    },
+    {
+      code: '<ui-page-action-bar [uiStacked]="true"><a uiButton uiPrimaryAction href="/a">Часове</a><a uiButton uiButtonStyle="plain" uiControlSize="small" href="/">Готово</a></ui-page-action-bar>',
     },
     // A style modifier around the button: the template cannot say whether
     // it reaches it, so the button keeps what it wrote.
@@ -107,12 +117,6 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
     },
     {
       code: '<ui-toolbar><ui-segmented-control [uiSegments]="views" /></ui-toolbar>',
-    },
-    // A bar gives a segmented switch the bar's rung, regular (R4 revised
-    // 2026-12-17), so the small one there is a deliberate difference and
-    // stays.
-    {
-      code: '<ui-toolbar><ui-segmented-control uiControlSize="small" [uiSegments]="views" /></ui-toolbar>',
     },
     // A menu's trigger stands where the menu stands, not in it.
     {
@@ -191,6 +195,89 @@ tester.run('creativo/contextual-defaults', contextualDefaults, {
     },
   ],
   invalid: [
+    // A control in a bar's row stands on the bar's rung, as tall as its
+    // neighbours (2026-12-17): a size off it is reported, never fixed —
+    // deleting it changes what is drawn. A segmented control takes the
+    // bar's buttons' rung (R4 revised).
+    {
+      code: '<ui-toolbar><ui-segmented-control uiControlSize="small" [uiSegments]="views" /></ui-toolbar>',
+      errors: [
+        {
+          messageId: 'offRung',
+          data: {
+            value: 'small',
+            rung: 'regular',
+            context: 'topBar',
+            element: 'ui-segmented-control',
+            section: '5.6',
+          },
+        },
+      ],
+    },
+    // On top or at the bottom, a bar's buttons stand at the regular rung.
+    {
+      code: '<ui-toolbar [uiPlacement]="where()"><button uiButton uiPrimaryAction uiControlSize="large">Готово</button></ui-toolbar>',
+      errors: [
+        {
+          messageId: 'offRung',
+          data: {
+            value: 'large',
+            rung: 'regular',
+            context: 'topBar',
+            element: 'button',
+            section: '5.1',
+          },
+        },
+      ],
+    },
+    // A floating bar's row stands at the large rung.
+    {
+      code: '<ui-page-action-bar><button uiButton uiPrimaryAction>Запази</button><button uiButton uiButtonStyle="plain" uiControlSize="small">Отказ</button></ui-page-action-bar>',
+      errors: [
+        {
+          messageId: 'offRung',
+          data: {
+            value: 'small',
+            rung: 'large',
+            context: 'floatingBar',
+            element: 'button',
+            section: '5.1',
+          },
+        },
+      ],
+    },
+    // A binding the template cannot read may lay the bar out as a row.
+    {
+      code: '<ui-page-action-bar [uiStacked]="stack()"><button uiButton uiButtonStyle="plain" uiControlSize="small">Не сега</button></ui-page-action-bar>',
+      errors: [
+        {
+          messageId: 'offRung',
+          data: {
+            value: 'small',
+            rung: 'large',
+            context: 'floatingBar',
+            element: 'button',
+            section: '5.1',
+          },
+        },
+      ],
+    },
+    // A chip in a bar is a bar control too.
+    {
+      code: '<ui-toolbar><button uiChip uiControlSize="small">Днес</button></ui-toolbar>',
+      errors: [
+        {
+          messageId: 'offRung',
+          data: {
+            value: 'small',
+            rung: 'regular',
+            context: 'topBar',
+            element: 'uiChip',
+            section: '5.5',
+          },
+        },
+      ],
+    },
     // A media slot gives what stands in it the media behind it.
     {
       code: '<span uiPassBadge uiBadge uiBackdrop="media" uiIcon="loyalty.tier">Злато</span>',

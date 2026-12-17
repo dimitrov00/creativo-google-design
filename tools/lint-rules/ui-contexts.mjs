@@ -41,6 +41,10 @@ export const DEFAULT_ENVIRONMENT = Object.freeze({
   badgeProminence: undefined,
   imageScale: undefined,
   symbolVariant: undefined,
+  // The model's own, beside what the element reads: whether the bar it
+  // stands in lays its items in a column (`ui-page-action-bar[uiStacked]`,
+  // the Setup-Assistant anatomy), where they share no row and so no rung.
+  stacked: undefined,
 });
 
 /** The contexts that clear a caller's styles (`UI_CONTEXT_RESETS_STYLES`). */
@@ -62,6 +66,9 @@ export function mergeEnvironment(base, values) {
     badgeProminence: pick('badgeProminence'),
     imageScale: pick('imageScale'),
     symbolVariant: pick('symbolVariant'),
+    // A container that gives a place says whether its items stand in a
+    // column; a modifier, which gives none, keeps the one around it.
+    stacked: values.context !== undefined ? values.stacked : base.stacked,
   };
 }
 
@@ -211,7 +218,10 @@ export function containerValues(element) {
   if (name === 'ui-sheet-header')
     return [{ context: 'topBar', backdrop: 'surface' }];
   if (name === 'ui-page-action-bar' || name === 'ui-sheet-action-bar') {
-    return [{ context: 'floatingBar' }];
+    return stackedValues(element).map((stacked) => ({
+      context: 'floatingBar',
+      stacked,
+    }));
   }
   if (name === 'ui-section-header') return [{ context: 'sectionHeader' }];
   if (
@@ -883,6 +893,92 @@ export function redundantElementInputs(
     for (const input of candidates) tryOmit([input]);
   }
   return candidates.filter((input) => omit.has(input));
+}
+
+// ── A bar's controls share its rung ──────────────────────────────────
+
+/** Whether an action bar stacks its items (`uiStacked`), one value per
+ *  value its binding can take: a literal binding is read as written. */
+function stackedValues(element) {
+  const written = valueOf(element, 'uiStacked');
+  if (written === null) return [undefined];
+  const source = written.bound
+    ? written.input.value?.source?.trim()
+    : written.value;
+  if (source === 'false') return [undefined];
+  if (!written.bound || source === 'true') return [true];
+  return [true, undefined];
+}
+
+/**
+ * The places where every control stands as tall as its neighbours: a bar's
+ * items share one rung (≙ the items of a SwiftUI toolbar, one height
+ * across; the owner reads a shorter control beside the others as a defect,
+ * 2026-12-17). The rung each element takes there is its own table's, and
+ * the tables agree (the segmented control's and the chip's bar rows are
+ * pinned to `BUTTON_LOOKS` by their specs).
+ */
+export const BAR_CONTEXTS = Object.freeze([
+  'topBar',
+  'bottomBar',
+  'floatingBar',
+]);
+
+/** The controls that stand on a bar's rung through `uiControlSize`. */
+export const RUNG_CONTROLS = Object.freeze([
+  'button',
+  'chip',
+  'segmentedControl',
+  'searchField',
+  'textField',
+  'datePill',
+]);
+
+/**
+ * A static `uiControlSize` that stands a control in a bar off the rung the
+ * bar gives it: `{ attribute, rung, context }` for the first bar where the
+ * written size differs from the one the element takes unset, or null — not
+ * a rung control, no bar where it stands, no static size, or a look a bound
+ * input leaves unknown.
+ */
+export function offRung(root, button, name, element, environments) {
+  if (!RUNG_CONTROLS.includes(name)) return null;
+  // A stacked bar's column shares no row: its quiet way out under the
+  // primary is small on purpose (`ui-page-action-bar`, owner 2026-07-27).
+  const bars = environments.filter(
+    (environment) =>
+      BAR_CONTEXTS.includes(environment.context) &&
+      environment.stacked !== true,
+  );
+  if (bars.length === 0) return null;
+  const attribute = staticAttribute(element, 'uiControlSize');
+  if (attribute === null) return null;
+  const unset = new Set(['uiControlSize']);
+  let looks;
+  if (name === 'button') {
+    const { written, primaries } = buttonInputsOf(element);
+    looks = resolveEverywhere(button, bars, written, primaries, unset);
+  } else {
+    looks = resolveElementEverywhere(
+      root,
+      name,
+      element,
+      bars,
+      elementInputsOf(name, element),
+      unset,
+    );
+  }
+  if (looks === null) return null;
+  // A button resolves once per primary value, each over every bar.
+  for (const [index, look] of looks.entries()) {
+    if (look.controlSize === attribute.value) continue;
+    return {
+      attribute,
+      rung: look.controlSize,
+      context: bars[index % bars.length].context,
+    };
+  }
+  return null;
 }
 
 /**

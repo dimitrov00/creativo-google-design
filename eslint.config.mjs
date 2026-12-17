@@ -739,13 +739,23 @@ export default [
   // its place gives it — the autofix deletes it, so the element follows its
   // table (`*.context.ts`) when the table changes — and stands nowhere its
   // place draws something else (a `uiButton` as a list's or a form's row, a
-  // switch or a picker in a menu, a picker in a tab bar). An error since
-  // Phase 8 (docs/designs/contextual-styling.md § 6.2). Features and the web
-  // app: the showcase writes inputs out to demonstrate them. `basePath` as
-  // above, so it holds under both base paths.
+  // switch or a picker in a menu, a picker in a tab bar), and no control in
+  // a bar's row written off the rung the bar gives it (2026-12-17). An
+  // error since Phase 8 (docs/designs/contextual-styling.md § 6.2).
+  // Features, the web app, and the showcase's own frame (its shell, the
+  // sidebar, the page parts and the index tiles, which draw each element
+  // as it stands); its demo pages and examples write inputs out to
+  // demonstrate them. `basePath` as above, so it holds under both base
+  // paths.
   {
     basePath: import.meta.dirname,
-    files: ['libs/features/**/*.html', 'apps/web/**/*.html'],
+    files: [
+      'libs/features/**/*.html',
+      'apps/web/**/*.html',
+      'apps/showcase/src/app/*.html',
+      'apps/showcase/src/app/shell/**/*.html',
+      'apps/showcase/src/app/shared/**/*.html',
+    ],
     plugins: { creativo },
     languageOptions: { parser: templateParser },
     rules: { 'creativo/contextual-defaults': 'error' },

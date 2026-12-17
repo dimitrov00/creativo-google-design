@@ -1464,6 +1464,19 @@ As built in Phase 8, where it departs from § 6.2:
   outside `ui-icon`'s own sheet and anywhere in a feature sheet but on the
   feature's own host; the staff time grid's column names, the one feature
   markup that wrote a `data-name` of its own, say `data-length`.
+- **A control in a bar stands on the bar's rung (R34, 2026-12-17).**
+  `creativo/contextual-defaults` reports `offRung`, with no fix: a
+  `uiControlSize` on a button, chip, segmented control, search field, text
+  field or date pill whose place is a top, bottom or floating bar, when it
+  differs from the size the place resolves with the input left out. The
+  model (`ui-contexts.mjs`) carries a page or sheet action bar's
+  `uiStacked` into the environment it gives, and a stacked bar is left out:
+  its quiet way out under the primary is small on purpose (owner ruling
+  2026-07-27). A size bound to an expression is not judged. The rule now
+  also reads the showcase's own frame (`apps/showcase/src/app/*.html`,
+  `shell/**`, `shared/**`), whose top bar had drawn small 36 buttons beside
+  44 switches in a bar of 48; its demo pages and examples, which show sizes
+  on purpose, are left out.
 - **The list shrank before it started**, by four rules that restated a look
   the design system resolves, with no pixel changed:
   - the booking bag's re-dock at regular width
@@ -1718,6 +1731,8 @@ on the caller's own class.
 | R31 | Every feature and web component with an inline `styles:` moves it to a sheet, which then falls under `creativo/feature-sheet-scope`.                                                                                                                                                                                                                                                                                                |
 | R32 | Bulgarian says «Directions» one way, «Упътвания» (Google Maps' word, already in the footer and the privacy text), aria «Упътвания до {{location}}»; `landing.nav.primary` «Навигация» names a landmark and stays.                                                                                                                                                                                                                   |
 | R33 | The landing map frames with `ui-map`'s default zoom cap: a zoom-22 cap rested on a blank tile.                                                                                                                                                                                                                                                                                                                                      |
+| R34 | A control in a bar stands as tall as its neighbours: the size its place resolves, never a `uiControlSize` that differs (lint `offRung`). A stacked page bar's quiet way out stays small. The showcase's top bar is the toolbar at its own height (52) with its controls at 44.                                                                                                                                                      |
+| R35 | A glyph keeps its size wherever it stands (≙ an SF Symbol's point size). A button whose `ui-label` shows its title keeps the title on one line, cut at its tail when squeezed, unless `uiMultiline`; the button gives way down to its glyph and padding. Bare words in a button keep their wrap (R27).                                                                                                                              |
 
 ## Sources
 

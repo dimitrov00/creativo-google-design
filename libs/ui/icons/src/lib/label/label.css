@@ -14,6 +14,19 @@
     min-inline-size: 0;
   }
 
+  /* A title that cannot fit its words ends them in «…» rather than
+     painting them past what holds it (≙ Text's tail truncation): on its
+     one line where its holder keeps it there (a button's label,
+     `button.css`), or a word too long for its line where it wraps. The
+     inline axis alone, and `clip`, which makes no scroll container: an
+     accent above a capital is never cut, and the first-baseline seat
+     below still reads the title's line. Never on a title shown to a
+     reader alone (`iconOnly`): the visually-hidden recipe clips it. */
+  .ui-label__title:not([data-visually-hidden]) {
+    overflow-x: clip;
+    text-overflow: ellipsis;
+  }
+
   /* `uiAlignment="firstTextBaseline"` (≙ a LabelStyle's
      `HStack(alignment: .firstTextBaseline)`): the glyph sits on the title's
      FIRST line, and a title that wraps hangs its later lines under itself
