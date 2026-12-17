@@ -11,9 +11,19 @@
    button.css passed it (2026-12-17). The cascade is the one sheet's:
    Angular appends a component's sheets in `styleUrls` order, so every
    rule here comes after every rule of button.css. These rules stood in
-   its middle before; of the rules that followed them there, none ties
-   one of them (same specificity, same pseudo-element) on a property but
-   `position: relative`, which both write — so no winner changed. */
+   its middle before; of the rules that followed them there, two tie one
+   of them (same specificity, same pseudo-element, the same property or
+   a shorthand of it):
+   - `position: relative` (the loading, dot-badge and count rules), which
+     both write, so no winner changed;
+   - the alert's ring, `.ui-button[data-ui-context='alert']:focus-visible`
+     (its `outline` shorthand), against the on-media ring's colour,
+     `.ui-button[data-on-media]:focus-visible` (`outline-color`), both
+     0-3-0. The alert's now wins: a focused answer on media would ring in
+     the ring's colour, not the media's. No alert answer stands on media:
+     the alert gives its answers the `material` backdrop (alert.ts), and a
+     button is on media only where the backdrop is `media`
+     (button.context.ts), so nothing draws differently. */
 @layer sys-components {
   /* FLOATING CHROME (iOS 26: a control in a toolbar or a bottom bar is
      glass). The bordered style's translucent fill frosts from what stands
