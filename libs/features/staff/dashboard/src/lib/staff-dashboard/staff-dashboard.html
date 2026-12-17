@@ -146,7 +146,12 @@
                    readings, the list's card fields (owner, 2026-11-05: "the
                    view select should be like settings") — Files' «View
                    Options» under its layouts. In the calendar views the same
-                   row holds the time scale (owner, 2026-11-06). -->
+                   row holds the time scale (owner, 2026-11-06). It stays a
+                   row in a group of its own (R13): SwiftUI draws a Button
+                   in a Menu exactly as it draws the Picker's choices above
+                   it, and this picker's choices are rows, so its action is
+                   one too, parted by the menu's seam (≙ `Divider()`; the
+                   second group `ui-choice-menu` documents). -->
               <ui-list-group>
                 <button
                   type="button"
@@ -1125,53 +1130,49 @@
          a free-time row of the list, and a slot tapped on the grid (owner,
          2026-11-05/06). `from` says where the create starts; none is now.
          Each door hands it its menu's `contentInjector`: declared here, its
-         rows would otherwise stand on the page, not in the menu. -->
+         items would otherwise stand on the page, not in the menu.
+         COMMANDS, drawn by the menu (R13): every door is a popover anchored
+         to what was tapped, ≙ a SwiftUI `Menu` of Buttons, each a Label (its
+         glyph, its word) — never a list of rows, which is a sheet of
+         commands. -->
     <ng-template #createActs let-from let-testId="testId">
-      <ui-list-group>
-        <button
-          type="button"
-          uiMenuItem
-          uiListRow
-          [uiInteractive]="true"
-          [attr.data-testid]="testId + '-booking'"
-          (click)="openCreate(CreateIntent.Booking, from)"
-        >
-          <span uiLeading><ui-icon uiName="appointment.book" /></span>
-          {{ t('staff.day.fab.booking') }}
-        </button>
-        <!-- Blocked time is the chair's whose time it is (staff permissions
-             P8): from a slot or a free-time row, that chair's; from the ＋,
-             any chair the person may block. A colleague's is read-only. -->
-        @if (from ? gates.blocks(from.barberId) : blockChairs().length > 0) {
-        <button
-          type="button"
-          uiMenuItem
-          uiListRow
-          [uiInteractive]="true"
-          [attr.data-testid]="testId + '-block'"
-          (click)="openCreate(CreateIntent.Block, from)"
-        >
-          <span uiLeading><ui-icon uiName="booking.blocked" /></span>
-          {{ t('staff.day.fab.block') }}
-        </button>
-        }
-        <!-- A chair's weekly hours and breaks — from the ＋ alone: a slot
-             or a free-time row is a moment, not the week — and only for
-             someone who may change some chair's hours. -->
-        @if (from === undefined && hoursChairs().length > 0) {
-        <button
-          type="button"
-          uiMenuItem
-          uiListRow
-          [uiInteractive]="true"
-          [attr.data-testid]="testId + '-hours'"
-          (click)="createMenu.set(false); hoursOpen.set(true)"
-        >
-          <span uiLeading><ui-icon uiName="service.duration" /></span>
-          {{ t('staff.day.fab.hours') }}
-        </button>
-        }
-      </ui-list-group>
+      <button
+        type="button"
+        uiMenuItem
+        [attr.data-testid]="testId + '-booking'"
+        (click)="openCreate(CreateIntent.Booking, from)"
+      >
+        <ui-icon uiName="appointment.book" />
+        {{ t('staff.day.fab.booking') }}
+      </button>
+      <!-- Blocked time is the chair's whose time it is (staff permissions
+           P8): from a slot or a free-time row, that chair's; from the ＋,
+           any chair the person may block. A colleague's is read-only. -->
+      @if (from ? gates.blocks(from.barberId) : blockChairs().length > 0) {
+      <button
+        type="button"
+        uiMenuItem
+        [attr.data-testid]="testId + '-block'"
+        (click)="openCreate(CreateIntent.Block, from)"
+      >
+        <ui-icon uiName="booking.blocked" />
+        {{ t('staff.day.fab.block') }}
+      </button>
+      }
+      <!-- A chair's weekly hours and breaks — from the ＋ alone: a slot
+           or a free-time row is a moment, not the week — and only for
+           someone who may change some chair's hours. -->
+      @if (from === undefined && hoursChairs().length > 0) {
+      <button
+        type="button"
+        uiMenuItem
+        [attr.data-testid]="testId + '-hours'"
+        (click)="createMenu.set(false); hoursOpen.set(true)"
+      >
+        <ui-icon uiName="service.duration" />
+        {{ t('staff.day.fab.hours') }}
+      </button>
+      }
     </ng-template>
 
     <!-- A GRID SLOT'S MENU, drawn inside the grid's dashed draft block: the

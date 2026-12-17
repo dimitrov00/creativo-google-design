@@ -27,8 +27,10 @@
 
 /* ── Performers — avatar rows, with a 2-up grid alternative ────────── */
 
-/* Layout toggle is uiButton bordered/capsule/iconOnly — glyph size comes
-   from the DS icon-only tier in button.css (1.25rem at the 44px box). */
+/* The heads (options, includes, performers) are `ui-section-header`s at
+   increased prominence, said on their container in the template; the
+   performers' layout toggle is the heading's action, plain, small and
+   icon-only by the heading's own context — nothing local. */
 
 /* List reading is ui-list-group (segmented grouped list, menu precedent):
    the wrapper is chromeless and the rows own their segment fill/radii —

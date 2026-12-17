@@ -8,29 +8,16 @@
   </ng-container>
 
   <!-- THE BAR of a stand-in sheet: the real `ui-sheet-header` with the two
-       chips every page of the visit sheet carries (decorative here). A page
-       without a large title is titled from rest (`landed`). -->
+       chips every page of the visit sheet carries (decorative here; they
+       take their look from the bar, as the sheet's own do). A page without
+       a large title is titled from rest (`landed`). -->
   <ng-template #bar let-title let-landed="landed">
     <ui-sheet-header [uiCollapsed]="landed === true">
-      <span
-        uiLeading
-        uiButton
-        uiButtonStyle="bordered"
-        uiTint="neutral"
-        uiControlSize="regular"
-        aria-hidden="true"
-      >
+      <span uiLeading uiButton aria-hidden="true">
         <ui-label uiIcon="nav.back">Назад</ui-label>
       </span>
       <div uiTitle aria-hidden="true">{{ title }}</div>
-      <span
-        uiTrailing
-        uiButton
-        uiButtonStyle="bordered"
-        uiTint="neutral"
-        uiControlSize="regular"
-        aria-hidden="true"
-      >
+      <span uiTrailing uiButton aria-hidden="true">
         <ui-label uiIcon="sheet.close">Затвори</ui-label>
       </span>
     </ui-sheet-header>
@@ -293,7 +280,7 @@
           <!-- The wallet has no large title: the bar shows the name from
                rest, and the page keeps it as a heading for a reader. -->
           <h3 uiVisuallyHidden id="client-card-wallet-name">Лоялност</h3>
-          <div class="client-card__page">
+          <div class="client-card__page" uiHeaderProminence="increased">
             <ui-stack uiSpacing="comfortable" uiAlignment="stretch">
               <ui-pass-card
                 uiFigure="371"
@@ -324,7 +311,7 @@
               uiAlignment="stretch"
               data-testid="composition-holdings"
             >
-              <ui-section-header uiHeaderProminence="increased">
+              <ui-section-header>
                 <h4 uiTitle id="client-card-wallet">В портфейла</h4>
                 <span uiSectionDetail>2</span>
               </ui-section-header>
@@ -372,7 +359,7 @@
           <h3 uiVisuallyHidden id="client-card-glance-name">
             Георги Петров, под действията
           </h3>
-          <div class="client-card__page">
+          <div class="client-card__page" uiHeaderProminence="increased">
             <!-- The reward to use now: on the glance the whole ticket is
                  the control and the pill is its dress. -->
             <button
@@ -396,17 +383,12 @@
             </button>
 
             <ui-stack uiSpacing="compact" uiAlignment="stretch">
-              <ui-section-header
-                uiHeaderProminence="increased"
-                data-testid="composition-heading-visits"
-              >
+              <ui-section-header data-testid="composition-heading-visits">
                 <h4 uiTitle id="client-card-visits">Посещения</h4>
                 <button
                   uiSectionAction
                   type="button"
                   uiButton
-                  uiButtonStyle="plain"
-                  uiControlSize="small"
                   aria-label="Всички посещения, 23"
                   data-testid="composition-action-visits"
                   (click)="act('Всички посещения')"
@@ -436,11 +418,7 @@
                           >Фейд · Оформяне на брада</span
                         >
                       </div>
-                      <ui-avatar
-                        uiControlSize="regular"
-                        [uiSrc]="barberFace"
-                        uiName="Иван Колев"
-                      />
+                      <ui-avatar [uiSrc]="barberFace" uiName="Иван Колев" />
                     </div>
                     <div class="client-card__visit-facts">
                       <span
@@ -483,11 +461,7 @@
                         >
                         <span uiText uiFont="headline">Фейд</span>
                       </div>
-                      <ui-avatar
-                        uiControlSize="regular"
-                        [uiSrc]="barberFace"
-                        uiName="Иван Колев"
-                      />
+                      <ui-avatar [uiSrc]="barberFace" uiName="Иван Колев" />
                     </div>
                     <div class="client-card__visit-facts">
                       <span
@@ -513,17 +487,12 @@
             </ui-stack>
 
             <ui-stack uiSpacing="compact" uiAlignment="stretch">
-              <ui-section-header
-                uiHeaderProminence="increased"
-                data-testid="composition-heading-loyalty"
-              >
+              <ui-section-header data-testid="composition-heading-loyalty">
                 <h4 uiTitle id="client-card-loyalty">Лоялност</h4>
                 <button
                   uiSectionAction
                   type="button"
                   uiButton
-                  uiButtonStyle="plain"
-                  uiControlSize="small"
                   aria-label="Лоялност: всички подробности"
                   data-testid="composition-action-loyalty"
                   (click)="act('Лоялност')"
@@ -631,7 +600,7 @@
           <ng-container
             *ngTemplateOutlet="bar; context: { $implicit: 'Постижения' }"
           />
-          <div class="client-card__page">
+          <div class="client-card__page" uiHeaderProminence="increased">
             <ui-sheet-headline>
               <h3
                 uiSheetLargeTitle
@@ -647,14 +616,12 @@
             </ui-sheet-headline>
 
             <ui-stack uiSpacing="compact" uiAlignment="stretch">
-              <ui-section-header uiHeaderProminence="increased">
+              <ui-section-header>
                 <h4 uiTitle id="client-card-records">Рекорди</h4>
                 <button
                   uiSectionAction
                   type="button"
                   uiButton
-                  uiButtonStyle="plain"
-                  uiControlSize="small"
                   aria-label="Всички рекорди"
                   (click)="act('Всички рекорди')"
                 >
@@ -758,9 +725,9 @@
             <h3 uiVisuallyHidden id="client-card-medals-name">
               Постижения, една категория
             </h3>
-            <div class="client-card__page">
+            <div class="client-card__page" uiHeaderProminence="increased">
               <ui-stack uiSpacing="compact" uiAlignment="stretch">
-                <ui-section-header uiHeaderProminence="increased">
+                <ui-section-header>
                   <h4 uiTitle id="client-card-milestones">Етапи</h4>
                   <span uiSectionDetail>3 от 6</span>
                 </ui-section-header>
@@ -946,7 +913,7 @@
           <ng-container
             *ngTemplateOutlet="bar; context: { $implicit: 'Рекорди' }"
           />
-          <div class="client-card__page">
+          <div class="client-card__page" uiHeaderProminence="increased">
             <ui-sheet-headline>
               <h3
                 uiSheetLargeTitle
@@ -993,7 +960,7 @@
             </ui-card>
 
             <ui-stack uiSpacing="compact" uiAlignment="stretch">
-              <ui-section-header uiHeaderProminence="increased">
+              <ui-section-header>
                 <h4 uiTitle id="client-card-record-visits">Посещения</h4>
               </ui-section-header>
               <ul
@@ -1006,7 +973,6 @@
                   <ui-avatar
                     uiLeading
                     class="client-card__emblem client-card__emblem--paper"
-                    uiControlSize="regular"
                     [uiIcon]="row.icon"
                     aria-hidden="true"
                   />

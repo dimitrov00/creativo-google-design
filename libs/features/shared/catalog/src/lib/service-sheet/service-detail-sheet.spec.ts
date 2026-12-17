@@ -17,7 +17,12 @@ import {
 import { ServiceDetailSheetComponent } from './service-detail-sheet';
 import { CompositionKind, ServiceComposition } from '@core/components';
 import type { Service } from '@core/entities';
-import { BarberId, Currency, ServiceId } from '@core/primitives';
+import {
+  BarberId,
+  Currency,
+  ServiceId,
+  ServiceVariantId,
+} from '@core/primitives';
 import {
   cents,
   duration,
@@ -27,7 +32,11 @@ import {
   termsFixture,
   performersOf,
 } from '@core/testing';
-import type { BarberVm, ServiceVm } from '../content/catalog.vm';
+import {
+  type BarberVm,
+  type ServiceVm,
+  VariantIcon,
+} from '../content/catalog.vm';
 
 const bg: Translation = {
   landing: {
@@ -479,7 +488,9 @@ describe('ServiceDetailSheetComponent — inks said on the words', () => {
     const host = await render(DefaultHost);
     // The grid reads first; the toggle turns it into the list's rows.
     host
-      .querySelector<HTMLButtonElement>('.service-performers header button')
+      .querySelector<HTMLButtonElement>(
+        '[data-testid="catalog-sheet-performers-view"]',
+      )
       ?.click();
     TestBed.inject(ApplicationRef).tick();
     const rows = host.querySelectorAll('button.service-performer');
@@ -500,5 +511,90 @@ describe('ServiceDetailSheetComponent — inks said on the words', () => {
     expect(css).not.toMatch(
       /\bcolor:|font-weight|animation|ui-modal-sheet|\.ui-/,
     );
+  });
+});
+
+/** A bundle with options: every module of the sheet is on screen. */
+@Component({
+  imports: [ServiceDetailSheetComponent],
+  template: `<cr-service-detail-sheet
+    [service]="service()"
+    [barbers]="barbers()"
+    [catalogServices]="catalog()"
+  />`,
+})
+class EveryModuleHost {
+  readonly service = signal<ServiceVm>({
+    ...BUNDLE,
+    variants: [
+      {
+        id: ServiceVariantId.of('long'),
+        name: { en: 'Long hair', bg: 'Дълга коса' },
+        icon: VariantIcon.Length,
+      },
+    ],
+  });
+  readonly barbers = signal(BARBERS);
+  readonly catalog = signal<readonly ServiceVm[]>([SERVICE, SHAVE, BUNDLE]);
+}
+
+describe('ServiceDetailSheetComponent — the module heads (client card #10, R13)', () => {
+  const heads = (host: HTMLElement): HTMLElement[] =>
+    Array.from(
+      host.querySelectorAll<HTMLElement>(
+        '.service-sheet__details ui-section-header',
+      ),
+    );
+
+  it('heads «Опции», «Включва» and «Кой и цена» as section headers at increased prominence, said once on their container', async () => {
+    const host = await render(EveryModuleHost);
+    const container = host.querySelector('.service-sheet__details');
+    expect(container?.hasAttribute('uiheaderprominence')).toBe(true);
+    expect(
+      heads(host).map((head) => [
+        head.querySelector(':scope > [uititle]')?.textContent?.trim(),
+        head.getAttribute('data-header-prominence'),
+      ]),
+    ).toEqual([
+      ['Опции', 'increased'],
+      ['Включва', 'increased'],
+      ['Кой и цена', 'increased'],
+    ]);
+    // No head names its own prominence: the container says it once.
+    for (const head of heads(host)) {
+      expect(head.hasAttribute('uiheaderprominence')).toBe(false);
+    }
+    // The regions keep their names.
+    for (const [region, title] of [
+      ['.service-sheet__includes', 'service-includes-title'],
+      ['.service-performers', 'service-performers-title'],
+    ] as const) {
+      expect(host.querySelector(region)?.getAttribute('aria-labelledby')).toBe(
+        title,
+      );
+      expect(
+        host.querySelector(`#${title}`)?.closest('ui-section-header'),
+      ).not.toBeNull();
+    }
+  });
+
+  it('makes the view toggle the heading’s one action: plain, small, icon-only, and it still flips the reading', async () => {
+    const host = await render(EveryModuleHost);
+    const toggle = host.querySelector<HTMLButtonElement>(
+      '[data-testid="catalog-sheet-performers-view"]',
+    );
+    expect(toggle?.hasAttribute('uisectionaction')).toBe(true);
+    expect(toggle?.closest('ui-section-header')).toBe(
+      host.querySelector('#service-performers-title')?.parentElement,
+    );
+    expect(toggle?.getAttribute('data-ui-context')).toBe('sectionHeader');
+    expect(toggle?.getAttribute('data-button-style')).toBe('plain');
+    expect(toggle?.getAttribute('data-control-size')).toBe('small');
+    expect(toggle?.hasAttribute('data-icon-only')).toBe(true);
+    // The grid reads first; the action turns it into the list's rows.
+    expect(host.querySelector('button.service-performer')).toBeNull();
+    toggle?.click();
+    TestBed.inject(ApplicationRef).tick();
+    expect(host.querySelector('button.service-performer')).not.toBeNull();
   });
 });

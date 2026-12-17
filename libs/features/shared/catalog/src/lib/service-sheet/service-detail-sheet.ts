@@ -22,12 +22,18 @@ import {
   UiDetailSheetActions,
 } from '@creativo/ui/controls';
 import { UiIcon, type UiIconName, UiLabel } from '@creativo/ui/icons';
-import { UiGrid, UiSpacer, UiStack } from '@creativo/ui/layout';
+import { UiHeaderProminenceDirective } from '@creativo/ui/environment';
+import { UiGrid, UiStack } from '@creativo/ui/layout';
 import {
   UiMultilineTextAlignmentDirective,
   UiTextDirective,
 } from '@creativo/ui/modifiers';
-import { UiCard, UiListGroup, UiListRow } from '@creativo/ui/patterns';
+import {
+  UiCard,
+  UiListGroup,
+  UiListRow,
+  UiSectionHeader,
+} from '@creativo/ui/patterns';
 import { CatalogContentService } from '../content/catalog-content.service';
 import { CatalogWording } from '../content/catalog-wording.service';
 import {
@@ -84,12 +90,13 @@ interface PerformerVm {
     UiDetailSheet,
     UiDetailSheetActions,
     UiGrid,
+    UiHeaderProminenceDirective,
     UiIcon,
     UiLabel,
     UiListGroup,
     UiListRow,
     UiMultilineTextAlignmentDirective,
-    UiSpacer,
+    UiSectionHeader,
     UiStack,
     UiTextDirective,
   ],

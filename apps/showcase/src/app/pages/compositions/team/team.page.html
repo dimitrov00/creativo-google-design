@@ -11,7 +11,8 @@
   <!-- THE BAR of a stand-in screen: the real `ui-sheet-header`, as every
        collapsing top bar in the app. `landed` titles it from rest (a page
        with no large title); `add` gives it the one orange disc; `close`
-       makes it a sheet's bar. The chips are decorative here. -->
+       makes it a sheet's bar. The chips are decorative here, and take their
+       look from the bar, as the product's do. -->
   <ng-template
     #bar
     let-title
@@ -21,14 +22,7 @@
   >
     <ui-sheet-header [uiCollapsed]="landed === true">
       @if (close !== true) {
-      <span
-        uiLeading
-        uiButton
-        uiButtonStyle="bordered"
-        uiTint="neutral"
-        uiControlSize="regular"
-        aria-hidden="true"
-      >
+      <span uiLeading uiButton aria-hidden="true">
         <ui-label uiIcon="nav.back">Назад</ui-label>
       </span>
       }
@@ -38,64 +32,28 @@
         uiTrailing
         uiButton
         uiButtonStyle="borderedProminent"
-        uiControlSize="regular"
         aria-hidden="true"
         data-testid="composition-team-add"
       >
         <ui-label uiIcon="action.add">Добави</ui-label>
       </span>
       } @if (close === true) {
-      <span
-        uiTrailing
-        uiButton
-        uiButtonStyle="bordered"
-        uiTint="neutral"
-        uiControlSize="regular"
-        aria-hidden="true"
-      >
+      <span uiTrailing uiButton aria-hidden="true">
         <ui-label uiIcon="sheet.close">Затвори</ui-label>
       </span>
       }
     </ui-sheet-header>
   </ng-template>
 
-  <!-- A PERSON'S ROW: the face, the name over one quiet line, the way in. -->
-  <ng-template #person let-member>
-    <button
-      type="button"
-      uiListRow
-      uiSize="large"
-      [uiInteractive]="true"
-      [attr.data-testid]="'composition-team-member-' + member.id"
-    >
-      <ui-avatar
-        uiLeading
-        uiControlSize="small"
-        [uiSrc]="member.src"
-        [uiName]="member.name"
-      />
-      <ui-stack uiSpacing="tight" class="team__identity">
-        <span>{{ member.name }}</span>
-        <span uiText uiFont="footnote" uiForegroundStyle="secondary"
-          >{{ member.line }}</span
-        >
-      </ui-stack>
-      <span uiTrailing>
-        <ui-icon uiName="nav.disclosure" aria-hidden="true" />
-      </span>
-    </button>
-  </ng-template>
-
-  <!-- A VALUE ROW that leads somewhere: the label, what is there, the way in. -->
-  <ng-template #link let-label let-value="value">
-    <button type="button" uiListRow uiSize="regular" [uiInteractive]="true">
-      {{ label }}
-      <span uiTrailing class="team__value">
-        <span>{{ value }}</span>
-        <ui-icon uiName="nav.disclosure" aria-hidden="true" />
-      </span>
-    </button>
-  </ng-template>
+  <!-- THE ROWS are written where they stand, in their group, as the
+       product's are: a row stamped out of a template declared up here
+       would take the page's place, not the group's, and lose the
+       segment's fill and a link's chevron. A row that pushes a page is a
+       link and draws its own chevron (≙ a `NavigationLink` in a `List`);
+       one that opens its editor in a sheet is a button, which the row
+       draws bare (≙ a `Button`), so the way in is written after its
+       value, as the member page's rows write it. The stand-ins link to
+       this page itself. -->
 
   <!-- A LEVEL'S PAGE: its rows grouped, the standard said under a changed
        row, «Върни стандартните» under them, «Запази» in the dock while the
@@ -105,7 +63,7 @@
       [ngTemplateOutlet]="bar"
       [ngTemplateOutletContext]="{ $implicit: levelName(level) }"
     />
-    <div class="team__page team__page--docked">
+    <div class="team__page team__page--docked" uiHeaderProminence="increased">
       <ui-sheet-headline>
         <h3 uiSheetLargeTitle uiText uiFont="largeTitle">
           {{ levelName(level) }}
@@ -150,7 +108,7 @@
       </ui-notice>
       } @for (group of groups; track group.id) {
       <section class="team__module">
-        <ui-section-header uiHeaderProminence="increased">
+        <ui-section-header>
           <h4 uiTitle>{{ group.title }}</h4>
         </ui-section-header>
         <ul uiListGroup>
@@ -159,12 +117,11 @@
             uiListRow
             uiSize="regular"
             uiLabelWraps
-            class="team__permission"
             [attr.data-changed]="row.changed ? '' : null"
             [attr.data-testid]="'composition-permission-' + row.menuId"
           >
             <ui-stack uiSpacing="tight" class="team__identity">
-              <span class="team__permission-label">
+              <span>
                 @if (row.changed) {
                 <span class="team__changed" aria-hidden="true"></span>
                 <span uiVisuallyHidden>Променено. </span>
@@ -186,31 +143,18 @@
               (uiOnChange)="toggle(level, row.capability, $event)"
             ></button>
             } @else {
-            <span uiTrailing>
-              <ui-choice-menu
-                uiAlignment="trailing"
-                [uiOptions]="row.options"
-                [uiSelectedId]="row.scope"
-                [uiLabel]="row.label"
-                [uiPresented]="openMenu() === row.menuId"
-                (uiPresentedChange)="openMenu.set($event ? row.menuId : null)"
-                (uiPicked)="pick(level, row.capability, $event)"
-              >
-                <button
-                  type="button"
-                  uiInteractive
-                  uiRadius="capsule"
-                  uiMenuTrigger
-                  class="team__choice"
-                  [attr.aria-label]="row.label + ': ' + row.scopeWord"
-                  [attr.data-testid]="'composition-permission-value-' + row.menuId"
-                  (click)="openMenu.set(row.menuId)"
-                >
-                  <span>{{ row.scopeWord }}</span>
-                  <ui-icon uiName="field.popUp" aria-hidden="true" />
-                </button>
-              </ui-choice-menu>
-            </span>
+            <!-- ≙ a menu `Picker` in a Form row: the picker draws the
+                 row's value and its ⌃⌄ itself, named «row: value». -->
+            <ui-choice-menu
+              uiTrailing
+              [uiOptions]="row.options"
+              [uiSelectedId]="row.scope"
+              [uiLabel]="row.label"
+              [uiTestId]="'composition-permission-value-' + row.menuId"
+              [uiPresented]="openMenu() === row.menuId"
+              (uiPresentedChange)="openMenu.set($event ? row.menuId : null)"
+              (uiPicked)="pick(level, row.capability, $event)"
+            />
             }
           </li>
           }
@@ -267,7 +211,7 @@
             [ngTemplateOutlet]="bar"
             [ngTemplateOutletContext]="{ $implicit: 'Екип', add: true }"
           />
-          <div class="team__page">
+          <div class="team__page" uiHeaderProminence="increased">
             <ui-sheet-headline>
               <h3 uiSheetLargeTitle uiText uiFont="largeTitle">Екип</h3>
               <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
@@ -276,58 +220,108 @@
             </ui-sheet-headline>
 
             <section class="team__module">
-              <ui-section-header uiHeaderProminence="increased">
+              <ui-section-header>
                 <h4 uiTitle>Бръснари</h4>
               </ui-section-header>
               <ui-list-group>
                 @for (member of barbers; track member.id) {
-                <ng-container
-                  [ngTemplateOutlet]="person"
-                  [ngTemplateOutletContext]="{ $implicit: member }"
-                />
+                <a
+                  uiListRow
+                  [routerLink]="[]"
+                  uiSize="large"
+                  [uiInteractive]="true"
+                  [attr.data-testid]="'composition-team-member-' + member.id"
+                >
+                  <ui-avatar
+                    uiLeading
+                    uiControlSize="small"
+                    [uiSrc]="member.src"
+                    [uiName]="member.name"
+                  />
+                  <ui-stack uiSpacing="tight" class="team__identity">
+                    <span>{{ member.name }}</span>
+                    <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+                      >{{ member.line }}</span
+                    >
+                  </ui-stack>
+                </a>
                 }
               </ui-list-group>
             </section>
 
             <section class="team__module">
-              <ui-section-header uiHeaderProminence="increased">
+              <ui-section-header>
                 <h4 uiTitle>Още в екипа</h4>
               </ui-section-header>
               <ui-list-group>
                 @for (member of others; track member.id) {
-                <ng-container
-                  [ngTemplateOutlet]="person"
-                  [ngTemplateOutletContext]="{ $implicit: member }"
-                />
+                <a
+                  uiListRow
+                  [routerLink]="[]"
+                  uiSize="large"
+                  [uiInteractive]="true"
+                  [attr.data-testid]="'composition-team-member-' + member.id"
+                >
+                  <ui-avatar
+                    uiLeading
+                    uiControlSize="small"
+                    [uiSrc]="member.src"
+                    [uiName]="member.name"
+                  />
+                  <ui-stack uiSpacing="tight" class="team__identity">
+                    <span>{{ member.name }}</span>
+                    <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+                      >{{ member.line }}</span
+                    >
+                  </ui-stack>
+                </a>
                 }
               </ui-list-group>
             </section>
 
             <section class="team__module">
-              <ui-section-header uiHeaderProminence="increased">
+              <ui-section-header>
                 <h4 uiTitle>Достъп</h4>
               </ui-section-header>
               <ui-list-group data-testid="composition-team-access">
-                <ng-container
-                  [ngTemplateOutlet]="link"
-                  [ngTemplateOutletContext]="{
-                    $implicit: 'Права',
-                    value: accessValue(),
-                  }"
-                />
+                <a
+                  uiListRow
+                  [routerLink]="[]"
+                  uiSize="regular"
+                  [uiInteractive]="true"
+                >
+                  Права
+                  <span uiTrailing>{{ accessValue() }}</span>
+                </a>
               </ui-list-group>
             </section>
 
             <section class="team__module">
-              <ui-section-header uiHeaderProminence="increased">
+              <ui-section-header>
                 <h4 uiTitle>Напуснали</h4>
               </ui-section-header>
               <ui-list-group>
                 @for (member of departed; track member.id) {
-                <ng-container
-                  [ngTemplateOutlet]="person"
-                  [ngTemplateOutletContext]="{ $implicit: member }"
-                />
+                <a
+                  uiListRow
+                  [routerLink]="[]"
+                  uiSize="large"
+                  [uiInteractive]="true"
+                  [attr.data-testid]="'composition-team-member-' + member.id"
+                >
+                  <ui-avatar
+                    uiLeading
+                    uiControlSize="small"
+                    [uiSrc]="member.src"
+                    [uiName]="member.name"
+                  />
+                  <ui-stack uiSpacing="tight" class="team__identity">
+                    <span>{{ member.name }}</span>
+                    <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+                      >{{ member.line }}</span
+                    >
+                  </ui-stack>
+                </a>
                 }
               </ui-list-group>
             </section>
@@ -347,7 +341,7 @@
             [ngTemplateOutlet]="bar"
             [ngTemplateOutletContext]="{ $implicit: 'Екип' }"
           />
-          <div class="team__page">
+          <div class="team__page" uiHeaderProminence="increased">
             <ui-sheet-headline>
               <h3 uiSheetLargeTitle uiText uiFont="largeTitle">Екип</h3>
               <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
@@ -356,29 +350,61 @@
             </ui-sheet-headline>
 
             <section class="team__module">
-              <ui-section-header uiHeaderProminence="increased">
+              <ui-section-header>
                 <h4 uiTitle>Бръснари</h4>
               </ui-section-header>
               <ui-list-group>
                 @for (member of records; track member.id) {
-                <ng-container
-                  [ngTemplateOutlet]="person"
-                  [ngTemplateOutletContext]="{ $implicit: member }"
-                />
+                <a
+                  uiListRow
+                  [routerLink]="[]"
+                  uiSize="large"
+                  [uiInteractive]="true"
+                  [attr.data-testid]="'composition-team-member-' + member.id"
+                >
+                  <ui-avatar
+                    uiLeading
+                    uiControlSize="small"
+                    [uiSrc]="member.src"
+                    [uiName]="member.name"
+                  />
+                  <ui-stack uiSpacing="tight" class="team__identity">
+                    <span>{{ member.name }}</span>
+                    <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+                      >{{ member.line }}</span
+                    >
+                  </ui-stack>
+                </a>
                 }
               </ui-list-group>
             </section>
 
             <section class="team__module">
-              <ui-section-header uiHeaderProminence="increased">
+              <ui-section-header>
                 <h4 uiTitle>Напуснали</h4>
               </ui-section-header>
               <ui-list-group>
                 @for (member of departed; track member.id) {
-                <ng-container
-                  [ngTemplateOutlet]="person"
-                  [ngTemplateOutletContext]="{ $implicit: member }"
-                />
+                <a
+                  uiListRow
+                  [routerLink]="[]"
+                  uiSize="large"
+                  [uiInteractive]="true"
+                  [attr.data-testid]="'composition-team-member-' + member.id"
+                >
+                  <ui-avatar
+                    uiLeading
+                    uiControlSize="small"
+                    [uiSrc]="member.src"
+                    [uiName]="member.name"
+                  />
+                  <ui-stack uiSpacing="tight" class="team__identity">
+                    <span>{{ member.name }}</span>
+                    <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+                      >{{ member.line }}</span
+                    >
+                  </ui-stack>
+                </a>
                 }
               </ui-list-group>
             </section>
@@ -415,7 +441,7 @@
             [ngTemplateOutlet]="bar"
             [ngTemplateOutletContext]="{ $implicit: 'Николай Стоянов' }"
           />
-          <div class="team__page">
+          <div class="team__page" uiHeaderProminence="increased">
             <ui-sheet-headline class="team__risen" uiHeadlineStyle="hero">
               <h3 uiSheetLargeTitle uiText uiFont="title">Николай Стоянов</h3>
               <p uiText uiFont="callout" uiForegroundStyle="secondary">
@@ -430,7 +456,7 @@
             </ui-sheet-headline>
 
             <section class="team__module">
-              <ui-section-header uiHeaderProminence="increased">
+              <ui-section-header>
                 <h4 uiTitle>За да приема записи</h4>
               </ui-section-header>
               <ui-list-group data-testid="composition-member-setup">
@@ -459,41 +485,46 @@
                 </button>
                 }
               </ui-list-group>
-              <p
-                uiText
-                uiFont="footnote"
-                uiForegroundStyle="secondary"
-                class="team__footnote"
-              >
+              <p uiSectionFooter>
                 Николай ще приема записи от 1 дек., щом услугите и работното
                 време са готови.
               </p>
             </section>
 
             <section class="team__module">
-              <ui-section-header uiHeaderProminence="increased">
+              <ui-section-header>
                 <h4 uiTitle>Профил</h4>
               </ui-section-header>
               <ui-list-group>
-                <ng-container
-                  [ngTemplateOutlet]="link"
-                  [ngTemplateOutletContext]="{
-                    $implicit: 'Снимка и описание',
-                    value: 'Няма',
-                  }"
-                />
-                <ng-container
-                  [ngTemplateOutlet]="link"
-                  [ngTemplateOutletContext]="{
-                    $implicit: 'Работен период',
-                    value: 'от 1 дек.',
-                  }"
-                />
+                <button
+                  type="button"
+                  uiListRow
+                  uiSize="regular"
+                  [uiInteractive]="true"
+                >
+                  Снимка и описание
+                  <span uiTrailing class="team__value">
+                    <span>Няма</span>
+                    <ui-icon uiName="nav.disclosure" aria-hidden="true" />
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  uiListRow
+                  uiSize="regular"
+                  [uiInteractive]="true"
+                >
+                  Работен период
+                  <span uiTrailing class="team__value">
+                    <span>от 1 дек.</span>
+                    <ui-icon uiName="nav.disclosure" aria-hidden="true" />
+                  </span>
+                </button>
               </ui-list-group>
             </section>
 
             <section class="team__module">
-              <ui-section-header uiHeaderProminence="increased">
+              <ui-section-header>
                 <h4 uiTitle>Профил в приложението</h4>
               </ui-section-header>
               @if (isMe()) {
@@ -548,12 +579,7 @@
                 </button>
               </ui-list-group>
               }
-              <p
-                uiText
-                uiFont="footnote"
-                uiForegroundStyle="secondary"
-                class="team__footnote"
-              >
+              <p uiSectionFooter>
                 @if (isMe()) { Работиш и на стола: графикът ти е в «График», а
                 всичко друго остава както е. } @else { Без профил Николай не
                 влиза в приложението. Часовете му се записват от екипа. }
@@ -587,7 +613,7 @@
             [ngTemplateOutlet]="bar"
             [ngTemplateOutletContext]="{ $implicit: 'Иван Петров' }"
           />
-          <div class="team__page">
+          <div class="team__page" uiHeaderProminence="increased">
             <ui-sheet-headline class="team__risen" uiHeadlineStyle="hero">
               <h3 uiSheetLargeTitle uiText uiFont="title">Иван Петров</h3>
               <p uiText uiFont="callout" uiForegroundStyle="secondary">
@@ -602,53 +628,78 @@
             </ui-sheet-headline>
 
             <section class="team__module">
-              <ui-section-header uiHeaderProminence="increased">
+              <ui-section-header>
                 <h4 uiTitle>График</h4>
               </ui-section-header>
               <ui-list-group>
-                <ng-container
-                  [ngTemplateOutlet]="link"
-                  [ngTemplateOutletContext]="{
-                    $implicit: 'Работно време',
-                    value: 'пон – съб',
-                  }"
-                />
-                <ng-container
-                  [ngTemplateOutlet]="link"
-                  [ngTemplateOutletContext]="{
-                    $implicit: 'Почивни дни',
-                    value: '24 – 26 дек.',
-                  }"
-                />
+                <button
+                  type="button"
+                  uiListRow
+                  uiSize="regular"
+                  [uiInteractive]="true"
+                >
+                  Работно време
+                  <span uiTrailing class="team__value">
+                    <span>пон – съб</span>
+                    <ui-icon uiName="nav.disclosure" aria-hidden="true" />
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  uiListRow
+                  uiSize="regular"
+                  [uiInteractive]="true"
+                >
+                  Почивни дни
+                  <span uiTrailing class="team__value">
+                    <span>24 – 26 дек.</span>
+                    <ui-icon uiName="nav.disclosure" aria-hidden="true" />
+                  </span>
+                </button>
               </ui-list-group>
             </section>
 
             <section class="team__module">
-              <ui-section-header uiHeaderProminence="increased">
+              <ui-section-header>
                 <h4 uiTitle>Профил</h4>
               </ui-section-header>
               <ui-list-group>
-                <ng-container
-                  [ngTemplateOutlet]="link"
-                  [ngTemplateOutletContext]="{
-                    $implicit: 'Снимка и описание',
-                    value: 'Старши бръснар',
-                  }"
-                />
-                <ng-container
-                  [ngTemplateOutlet]="link"
-                  [ngTemplateOutletContext]="{
-                    $implicit: 'Услуги и цени',
-                    value: '12 услуги',
-                  }"
-                />
-                <ng-container
-                  [ngTemplateOutlet]="link"
-                  [ngTemplateOutletContext]="{
-                    $implicit: 'Работен период',
-                    value: 'от 3 март 2024 г.',
-                  }"
-                />
+                <button
+                  type="button"
+                  uiListRow
+                  uiSize="regular"
+                  [uiInteractive]="true"
+                >
+                  Снимка и описание
+                  <span uiTrailing class="team__value">
+                    <span>Старши бръснар</span>
+                    <ui-icon uiName="nav.disclosure" aria-hidden="true" />
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  uiListRow
+                  uiSize="regular"
+                  [uiInteractive]="true"
+                >
+                  Услуги и цени
+                  <span uiTrailing class="team__value">
+                    <span>12 услуги</span>
+                    <ui-icon uiName="nav.disclosure" aria-hidden="true" />
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  uiListRow
+                  uiSize="regular"
+                  [uiInteractive]="true"
+                >
+                  Работен период
+                  <span uiTrailing class="team__value">
+                    <span>от 3 март 2024 г.</span>
+                    <ui-icon uiName="nav.disclosure" aria-hidden="true" />
+                  </span>
+                </button>
                 <ui-list-row uiSize="regular" uiLabelWraps>
                   <span>Приема „Който и да е“</span>
                   <button
@@ -664,24 +715,28 @@
             </section>
 
             <section class="team__module">
-              <ui-section-header uiHeaderProminence="increased">
+              <ui-section-header>
                 <h4 uiTitle>Достъп</h4>
               </ui-section-header>
               <ui-list-group data-testid="composition-member-access">
-                <ng-container
-                  [ngTemplateOutlet]="link"
-                  [ngTemplateOutletContext]="{
-                    $implicit: 'Роли',
-                    value: 'Бръснар',
-                  }"
-                />
-                <ng-container
-                  [ngTemplateOutlet]="link"
-                  [ngTemplateOutletContext]="{
-                    $implicit: 'Права на „Бръснар“',
-                    value: barberValue(),
-                  }"
-                />
+                <a
+                  uiListRow
+                  [routerLink]="[]"
+                  uiSize="regular"
+                  [uiInteractive]="true"
+                >
+                  Роли
+                  <span uiTrailing>Бръснар</span>
+                </a>
+                <a
+                  uiListRow
+                  [routerLink]="[]"
+                  uiSize="regular"
+                  [uiInteractive]="true"
+                >
+                  Права на „Бръснар“
+                  <span uiTrailing>{{ barberValue() }}</span>
+                </a>
               </ui-list-group>
             </section>
           </div>
@@ -753,40 +808,33 @@
             </section>
 
             <ui-list-group>
-              <ng-container
-                [ngTemplateOutlet]="link"
-                [ngTemplateOutletContext]="{
-                  $implicit: 'Първи ден',
-                  value: '1 дек.',
-                }"
+              <!-- The start day: the app's date row, a capsule that pops the
+                   month. -->
+              <ui-date-row
+                uiTestId="composition-team-start"
+                [uiLabel]="samples.say('Първи ден', 'First day')"
+                [uiSelected]="startDay()"
+                [uiToday]="today"
+                [uiLocale]="samples.locale()"
+                uiPreviousLabel="Предишен месец"
+                uiNextLabel="Следващ месец"
+                (uiPicked)="startDay.set($event)"
               />
-              <ui-list-row uiSize="regular" class="team__permission">
+              <!-- A person's name is the long part: when it cannot share the
+                   label's line it drops under it, still at the trailing
+                   edge. -->
+              <ui-list-row uiSize="regular" uiTrailingDrops>
                 <span>Копирай цените от</span>
-                <span uiTrailing>
-                  <ui-choice-menu
-                    uiAlignment="trailing"
-                    uiLabel="Копирай цените от"
-                    [uiOptions]="copyOptions"
-                    [uiSelectedId]="copyFrom()"
-                    [uiPresented]="openMenu() === 'copy'"
-                    (uiPresentedChange)="openMenu.set($event ? 'copy' : null)"
-                    (uiPicked)="copyFrom.set($event)"
-                  >
-                    <button
-                      type="button"
-                      uiInteractive
-                      uiRadius="capsule"
-                      uiMenuTrigger
-                      class="team__choice"
-                      [attr.aria-label]="'Копирай цените от: ' + copyLabel()"
-                      data-testid="composition-team-copy"
-                      (click)="openMenu.set('copy')"
-                    >
-                      <span>{{ copyLabel() }}</span>
-                      <ui-icon uiName="field.popUp" aria-hidden="true" />
-                    </button>
-                  </ui-choice-menu>
-                </span>
+                <ui-choice-menu
+                  uiTrailing
+                  uiLabel="Копирай цените от"
+                  uiTestId="composition-team-copy"
+                  [uiOptions]="copyOptions"
+                  [uiSelectedId]="copyFrom()"
+                  [uiPresented]="openMenu() === 'copy'"
+                  (uiPresentedChange)="openMenu.set($event ? 'copy' : null)"
+                  (uiPicked)="copyFrom.set($event)"
+                />
               </ui-list-row>
             </ui-list-group>
           </div>
@@ -833,7 +881,7 @@
             [ngTemplateOutlet]="bar"
             [ngTemplateOutletContext]="{ $implicit: 'Права' }"
           />
-          <div class="team__page">
+          <div class="team__page" uiHeaderProminence="increased">
             <ui-sheet-headline>
               <h3 uiSheetLargeTitle uiText uiFont="largeTitle">Права</h3>
               <p uiText uiFont="subheadline" uiForegroundStyle="secondary">
@@ -844,9 +892,9 @@
             <section class="team__module">
               <ui-list-group data-testid="composition-permissions-levels">
                 @for (row of levels(); track row.level) {
-                <button
-                  type="button"
+                <a
                   uiListRow
+                  [routerLink]="[]"
                   uiSize="large"
                   [uiInteractive]="true"
                   [attr.data-testid]="'composition-level-' + row.level"
@@ -857,11 +905,8 @@
                       >{{ row.holders }}</span
                     >
                   </ui-stack>
-                  <span uiTrailing class="team__value">
-                    <span>{{ row.value }}</span>
-                    <ui-icon uiName="nav.disclosure" aria-hidden="true" />
-                  </span>
-                </button>
+                  <span uiTrailing>{{ row.value }}</span>
+                </a>
                 }
               </ui-list-group>
             </section>
@@ -880,12 +925,7 @@
                   </ui-stack>
                 </ui-list-row>
               </ui-list-group>
-              <p
-                uiText
-                uiFont="footnote"
-                uiForegroundStyle="secondary"
-                class="team__footnote"
-              >
+              <p uiSectionFooter>
                 Промените важат от следващото действие. Никой не излиза от
                 профила си.
               </p>

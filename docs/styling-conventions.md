@@ -16,7 +16,7 @@ SwiftUI-parity rulings). Exceptions belong in
   system's host class (`ui-button`, `ui-card`, `ui-list-row` — global, the
   system's styling contract, [migration blueprint](./migration-blueprint.md)
   §3.1) or a BEM-ish structural class inside a component
-  (`ui-button__progress`, `staff-sheet__pill`, `site-footer__grid`). Classes
+  (`ui-button__progress`, `admin-rhythm__readout`, `cr-footer__legal`). Classes
   never encode variants or runtime state.
 - **`data-*` = variant AND state.** Mutually-exclusive variants use a valued
   attribute (`data-button-style="bordered"`, `data-control-size="large"`,

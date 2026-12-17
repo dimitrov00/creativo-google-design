@@ -1872,7 +1872,8 @@ box-shadow elevation that cards already carry, and the Non-Goals allow no
     - `libs/features/staff/analytics/src/lib/staff-analytics-page/`:
       `analytics-bento.css`, `analytics-card.page.css`
     - `libs/features/staff/dashboard/src/lib/`:
-      `shared/staff-cluster.css`,
+      `shared/staff-cluster.css` (deleted since: the toolbar's group is the
+      design system's `uiToolbarItemGroup`, handoff A.6),
       `staff-dashboard/staff-dashboard.chrome.css`,
       `staff-dashboard/staff-dashboard.css`,
       `time-grid/staff-time-grid.block.css`,
@@ -6195,7 +6196,8 @@ so this pull request starts from a `main` that holds PR 6.
   - `libs/features/marketing/landing/src/lib/pages/home/locations/locations-map.css`
     (Modify; deleted since, when the landing's maps became `ui-map`, R20)
   - `libs/features/shared/visits/src/lib/visits-browser/visit-pills.css` and
-    `libs/features/staff/dashboard/src/lib/shared/staff-cluster.css` (Modify)
+    `libs/features/staff/dashboard/src/lib/shared/staff-cluster.css` (Modify;
+    deleted since: the toolbar's group is `uiToolbarItemGroup`, handoff A.6)
   - `apps/showcase/src/app/shared/tile.ts` and `chapter-tile.ts` (Modify)
   - `libs/ui/tokens/src/lib/press-spring.spec.ts` (Create)
   - `libs/ui/tokens/project.json` and
@@ -6278,7 +6280,9 @@ so this pull request starts from a `main` that holds PR 6.
         whose own unlayered `transition` drops the shared one, as the pin
         heads' does, so its press snaps today:
         `background-color var(--sys-motion-duration-regular) var(--sys-motion-ease-standard), color var(--sys-motion-duration-regular) var(--sys-motion-ease-standard), transform var(--sys-motion-spring-snappy)`.
-    14. `.staff-cluster__item` (`staff-cluster.css`), the schedule toolbar's
+    14. `.staff-cluster__item` (`staff-cluster.css`; both deleted since: the
+        group's shape is `uiToolbarItemGroup`'s, set through the button's own
+        corner knobs, handoff A.6), the schedule toolbar's
         three `uiButton`s, whose own `transition` (`border-radius` alone)
         drops both the button's fill fade and its press scale today. It takes
         the button's entries back beside its corner morph, since its comment

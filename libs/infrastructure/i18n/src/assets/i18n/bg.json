@@ -619,8 +619,7 @@
     "upcoming": {
       "title": "Предстоящ час",
       "empty": "Нямаш предстоящи часове.",
-      "none": "Още нямаш записани часове.",
-      "bookCta": "Запази час"
+      "none": "Още нямаш записани часове."
     },
     "sameAgain": {
       "title": "Пак същото",
@@ -809,7 +808,6 @@
       "directions": "Маршрут",
       "call": "Обади се",
       "explore": "Разгледай",
-      "exploreLocation": "Разгледай {{location}}",
       "closeDetails": "Затвори детайлите за локацията",
       "galleryLabel": "Снимки от {{location}}",
       "galleryHeading": "Вътре в студиото",
@@ -818,7 +816,6 @@
       "book": "Запази час",
       "mapAria": "Карта с локациите на Creativo",
       "sheetMapAria": "Карта, показваща {{location}}",
-      "showOnMap": "Покажи {{location}} на картата",
       "closesAt": "Затваря в {{time}}",
       "closesSoon": "Скоро затваря · {{time}}",
       "opensAt": "Отваря в {{time}}",
@@ -3012,8 +3009,7 @@
         "from": "От",
         "tomorrow": "От утре",
         "firstOfMonth": "От 1-во число",
-        "pick": "Избери ден",
-        "picked": "от {{date}}"
+        "pick": "Избери ден"
       },
       "transition": {
         "label": "Досегашните ритми",

@@ -90,9 +90,16 @@
       }
     </ng-container>
 
+    <!-- THE MODULE HEADS (client card #10, R13): «Опции», «Включва» and
+         «Кой и цена» are `ui-section-header`s at increased prominence,
+         said ONCE on their container (≙ `.headerProminence(.increased)` on
+         the sections' stack; the sheet's body would say `standard`, the
+         list label). Each head stands the small rung (36) over its body,
+         the compact rung under it (`section-header.css`). -->
     <ui-stack
       sheet-sections
       uiSpacing="spacious"
+      uiHeaderProminence="increased"
       class="service-sheet__details"
     >
       <!-- ── Options — descriptive, mutually-exclusive choices that
@@ -116,10 +123,12 @@
         class="service-sheet__includes"
         aria-labelledby="service-includes-title"
       >
-        <ui-stack uiSpacing="regular">
-          <h3 id="service-includes-title" uiText uiFont="title3">
-            {{ t('landing.services.includesLabel') }}
-          </h3>
+        <ui-stack uiSpacing="compact">
+          <ui-section-header>
+            <h3 id="service-includes-title" uiTitle>
+              {{ t('landing.services.includesLabel') }}
+            </h3>
+          </ui-section-header>
           <ui-list-group role="list">
             @for (member of includedServices(); track member.id) {
             <cr-service-row
@@ -144,38 +153,36 @@
         class="service-performers"
         aria-labelledby="service-performers-title"
       >
-        <ui-stack uiSpacing="comfortable">
-          <header>
-            <ui-stack
-              uiAxis="horizontal"
-              uiSpacing="regular"
-              uiAlignment="center"
+        <ui-stack uiSpacing="compact">
+          <ui-section-header>
+            <h3 id="service-performers-title" uiTitle>
+              {{ t('landing.services.whoLabel') }}
+            </h3>
+            <!-- View toggle — the heading's one action, which the heading
+                 draws PLAIN and small (≙ a Section header's trailing
+                 Button): it only changes presentation, so it stays
+                 borderless, and it has NO selected state — the glyph
+                 already names the view you'd switch TO, so a persistent
+                 fill read as a stuck-active button (owner ruling
+                 2026-07-27). R13 keeps it a 44 × 44 target: its 36 box
+                 takes the rest from the section header's icon-only slop
+                 (`button.css`), on the block axis and its LEADING side, so
+                 nothing passes the column's trailing edge. -->
+            <button
+              uiSectionAction
+              type="button"
+              uiButton
+              data-testid="catalog-sheet-performers-view"
+              (click)="performersGrid.set(!performersGrid())"
             >
-              <h3 id="service-performers-title" uiText uiFont="title3">
-                {{ t('landing.services.whoLabel') }}
-              </h3>
-              <ui-spacer />
-              <!-- View toggle — PLAIN per HIG (toolbar/inline controls
-                   that only change presentation stay borderless), and NO
-                   selected state: the glyph already names the view you'd
-                   switch TO, so a persistent fill read as a stuck-active
-                   button (owner ruling 2026-07-27). -->
-              <button
-                type="button"
-                uiButton
-                uiButtonStyle="plain"
-                uiButtonBorderShape="capsule"
-                (click)="performersGrid.set(!performersGrid())"
+              <ui-label
+                [uiIcon]="performersGrid() ? 'layout.list' : 'layout.grid'"
+                uiLabelStyle="iconOnly"
+                >{{ performersGrid() ? t('landing.services.whoListView') :
+                t('landing.services.whoGridView') }}</ui-label
               >
-                <ui-label
-                  [uiIcon]="performersGrid() ? 'layout.list' : 'layout.grid'"
-                  uiLabelStyle="iconOnly"
-                  >{{ performersGrid() ? t('landing.services.whoListView') :
-                  t('landing.services.whoGridView') }}</ui-label
-                >
-              </button>
-            </ui-stack>
-          </header>
+            </button>
+          </ui-section-header>
 
           @if (performersGrid()) {
           <!-- Grid reading — HIG card grid (App Store / Contacts
