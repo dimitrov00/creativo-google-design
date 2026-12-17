@@ -185,10 +185,16 @@
      (a glyph, a corner count, the busy ring). Words written straight in the
      button sit in no box an ellipsis can reach, so such a primary keeps its
      words' floor and wraps them inside its capsule as before; to cut them,
-     put them in a `ui-label` or a `span`. Taken, the primary may shrink
-     below its label (no content floor)… */
+     put them in a `ui-label` or a `span`. An ICON-ONLY primary
+     (`data-icon-only`, ≙ `.labelStyle(.iconOnly)`: the ✓ a page is done
+     with) has no words on show to cut — its `ui-label` keeps them for a
+     reader only — so the rule leaves it out, and it holds its square
+     (below). Taken, the primary may shrink below its label (no content
+     floor)… */
   .ui-sheet-action-bar
-    > :is([uiprimaryaction], [data-primary-action]):has(> :not([aria-hidden])) {
+    > :is([uiprimaryaction], [data-primary-action]):not([data-icon-only]):has(
+      > :not([aria-hidden])
+    ) {
     min-inline-size: 0;
   }
 
@@ -202,14 +208,18 @@
      hangs outside its edge, and an `overflow` there would clip it. */
   :where(
     .ui-sheet-action-bar
-      > :is([uiprimaryaction], [data-primary-action]):has(> :not([aria-hidden]))
+      > :is([uiprimaryaction], [data-primary-action]):not([data-icon-only]):has(
+        > :not([aria-hidden])
+      )
   ) {
     white-space: nowrap;
   }
 
   :where(
     .ui-sheet-action-bar
-      > :is([uiprimaryaction], [data-primary-action]):has(> :not([aria-hidden]))
+      > :is([uiprimaryaction], [data-primary-action]):not([data-icon-only]):has(
+        > :not([aria-hidden])
+      )
       *
   ) {
     min-inline-size: 0;
@@ -217,11 +227,25 @@
 
   :where(
     .ui-sheet-action-bar
-      > :is([uiprimaryaction], [data-primary-action]):has(> :not([aria-hidden]))
+      > :is([uiprimaryaction], [data-primary-action]):not([data-icon-only]):has(
+        > :not([aria-hidden])
+      )
       :not(:has(*))
   ) {
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  /* AN ICON-ONLY PRIMARY HOLDS ITS SQUARE (A.11): the glyph is the whole
+     of what it shows, so it neither gives way nor squeezes beside a
+     neighbour that does (a verb that wraps, the visit editor's medal
+     page): it keeps the square of its size tier (52 × 52 in the bar), as
+     the bar's secondaries keep their boxes. A flex item's own floor would
+     not hold it: its content minimum is the glyph, narrower than the
+     square. */
+  .ui-sheet-action-bar
+    > :is([uiprimaryaction], [data-primary-action])[data-icon-only] {
+    flex-shrink: 0;
   }
 
   /* Secondaries never shrink below their intrinsic box — the primary is

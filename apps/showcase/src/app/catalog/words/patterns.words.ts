@@ -115,6 +115,7 @@ export const PATTERNS_WORDS: readonly WordPair[] = [
   ['Студио на Главната', 'Main Street Studio'],
   ['1,2 км', '1.2 km'],
   ['Запази си час', 'Book an appointment'],
+  ['Добави оформяне на брада', 'Add beard shaping'],
   ['Действия с клиента', 'Client actions'],
   ['Махни от посещението', 'Remove from visit'],
   ['Освободи целия ден', 'Lift the whole day'],

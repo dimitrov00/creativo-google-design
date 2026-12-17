@@ -292,10 +292,14 @@ describe('sheet-action-bar.css · the sheet it stands in', () => {
    * words in a box of their own. A primary whose words are written straight
    * in the button keeps its words' floor and wraps, as before the cut; only
    * a primary holding a child a reader reads (a `ui-label`, a `span`) is
-   * let shrink and cut.
+   * let shrink and cut — never an icon-only one, which shows no words to
+   * cut (its label keeps them for a reader only).
    */
   const TAKEN =
-    '.ui-sheet-action-bar > :is([uiprimaryaction], [data-primary-action]):has(> :not([aria-hidden]))';
+    '.ui-sheet-action-bar > :is([uiprimaryaction], [data-primary-action]):not([data-icon-only]):has(> :not([aria-hidden]))';
+  /** An icon-only primary holds its square (A.11). */
+  const SQUARE =
+    '.ui-sheet-action-bar > :is([uiprimaryaction], [data-primary-action])[data-icon-only]';
 
   it('lets a primary whose words have a box give way and cut them at the tail on one line, never clipping a lifted badge (≙ a Text’s tail truncation)', () => {
     const primary = rule(
@@ -324,6 +328,16 @@ describe('sheet-action-bar.css · the sheet it stands in', () => {
     ).toBe('0');
   });
 
+  it('leaves an icon-only primary its square: it has no words to cut, and it never squeezes beside a neighbour that gives way', () => {
+    // Out of every give-way rule, and holding its box as a secondary does.
+    expect(css).not.toContain(
+      ':is([uiprimaryaction], [data-primary-action]):has(> :not([aria-hidden]))',
+    );
+    const square = rule(SQUARE);
+    expect(square.get('flex-shrink')).toBe('0');
+    expect(square.has('min-inline-size')).toBe(false);
+  });
+
   it('takes, of real primaries, only those whose words stand in a box of their own', async () => {
     await TestBed.configureTestingModule({
       imports: [PrimariesHostComponent],
@@ -346,6 +360,14 @@ describe('sheet-action-bar.css · the sheet it stands in', () => {
     expect(taken.has('bare-glyph')).toBe(false);
     expect(taken.has('bare-count')).toBe(false);
     expect(taken.has('bare-busy')).toBe(false);
+    // A glyph alone (≙ `.labelStyle(.iconOnly)`): no words on show to cut,
+    // so it is never taken, and it holds its square instead.
+    expect(taken.has('icon-only')).toBe(false);
+    expect(
+      Array.from(root.querySelectorAll(SQUARE), (el) =>
+        el.getAttribute('data-testid'),
+      ),
+    ).toEqual(['icon-only']);
     // The box cut is the words' own, never the badge's holder.
     const cut = Array.from(
       root.querySelectorAll(`${TAKEN} :not(:has(*))`),
@@ -409,6 +431,13 @@ describe('sheet-action-bar.css · the sheet it stands in', () => {
         <span>Cancel appointment</span>
         <ui-icon uiName="calendar.today" />
       </a>
+    </ui-sheet-action-bar>
+    <ui-sheet-action-bar [uiVisible]="true">
+      <button type="button" uiButton uiPrimaryAction data-testid="icon-only">
+        <ui-label uiIcon="checklist.done" uiLabelStyle="iconOnly"
+          >Done</ui-label
+        >
+      </button>
     </ui-sheet-action-bar>
   `,
 })
