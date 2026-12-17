@@ -640,6 +640,17 @@ describe('search-field.css', () => {
     ).toBe('color: var(--sys-color-secondary-label-on-fill);');
   });
 
+  it('frosts once as a pinned band: what the band holds takes no bar frost under its own material', () => {
+    expect(rule('.ui-search-field[data-pinned]')).toContain(
+      '--ui-control-backdrop: none;',
+    );
+    // The band's material is the modifier's, stamped on the host itself;
+    // the frame and the text read the variable, so `none` reaches both.
+    expect(rule(':where(.ui-search-field__frame)')).toContain(
+      'backdrop-filter: var(--ui-control-backdrop, none);',
+    );
+  });
+
   it('frosts its frame from a bar, at no specificity', () => {
     expect(rule(':where(.ui-search-field__frame)')).toBe(
       '-webkit-backdrop-filter: var(--ui-control-backdrop, none); backdrop-filter: var(--ui-control-backdrop, none);',

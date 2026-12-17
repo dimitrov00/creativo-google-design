@@ -988,8 +988,13 @@ As built in Phase 6, where it departs from §§ 5.4–5.7:
   frame is not built**: no top bar holds a search field. The field's
   frost comes from `--ui-control-backdrop`, which of the top bars only a
   sticky scrim toolbar writes, so a field in one would frost; it draws
-  `regular` there. In a menu it draws `regular`, with no backdrop to
-  reset.
+  `regular` there. A pinned band (`uiPinned`) in such a bar frosts once
+  (_2026-12-17_): the band is a material of its own and the backdrop root
+  of what it holds, so it sets `--ui-control-backdrop` back to `none`, as
+  its dropdown and a menu's surface do; before, the frame and the text
+  laid the band's film again (the field a step lighter than the band in
+  light, darker in dark). In a menu it draws `regular`, with no backdrop
+  to reset.
 - **The floating bar's search stands on glass** (_2026-12-17_; ≙ iOS 26's
   `.searchable` field in the bottom toolbar, a Liquid Glass capsule beside
   the bar's glass buttons). The table's `glass` has no input, as SwiftUI
