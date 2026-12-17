@@ -919,10 +919,11 @@ export class UiTextEditor {
       untracked(() => this.engine?.setEditable(!disabled));
     });
 
-    // The hints drawn in the text follow the host's words.
+    // The hints drawn in the text, and its name, follow the host's words.
     effect(() => {
       this.uiWords();
       this.uiPlaceholder();
+      this.uiLabel();
       untracked(() => this.engine?.refreshWords());
     });
 
@@ -968,7 +969,7 @@ export class UiTextEditor {
           slashSearch: words.slashSearch,
         };
       },
-      label: untracked(this.uiLabel),
+      label: () => untracked(this.uiLabel),
       headingLevel: untracked(this.uiHeadingLevel),
       editable: !untracked(this.uiDisabled),
       onChange: () => this.answer(),

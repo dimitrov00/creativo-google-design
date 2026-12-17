@@ -561,6 +561,10 @@ describe('UiListRow · figure, wrapping label, leading glyph', () => {
     expect(body(GIVE_BACK)).toContain('--ui-icon-size: initial');
   });
 
+  it('leads its words wherever it stands, not only as a link or a button (≙ a List row)', () => {
+    expect(body('.ui-list-row')).toContain('text-align: start');
+  });
+
   it('never gives the glyph size back inside a slot that is itself a control', () => {
     // A `button uiTrailing uiButton` (a reorder handle, a weekday's «−»)
     // says its tier on itself; the row's give-back must not land on its

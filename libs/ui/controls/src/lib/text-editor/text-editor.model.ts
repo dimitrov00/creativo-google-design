@@ -130,8 +130,9 @@ export type UiRichEngineOptions = {
   readonly blocks: RichText;
   /** The hints drawn in the text — asked whenever one is drawn. */
   readonly words: () => UiRichEngineWords;
-  /** The editing surface's accessible name. */
-  readonly label: string;
+  /** The editing surface's accessible name — asked on every step, so a
+   *  name the host changes is the text's at the next one. */
+  readonly label: () => string;
   /** The heading level the body's first level takes (as `ui-rich-text`). */
   readonly headingLevel: number;
   readonly editable: boolean;

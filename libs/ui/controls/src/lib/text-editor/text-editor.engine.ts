@@ -473,12 +473,14 @@ export function createRichTextEngine(
       // scrolls when it comes that near an edge, and that far back.
       scrollThreshold: clearance,
       scrollMargin: clearance,
-      attributes: {
+      // Asked on every step, so a name the host changes (another
+      // language) is the text's name at the next step (`refreshWords`).
+      attributes: () => ({
         class: 'ui-rich-text ui-text-editor__content',
         role: 'textbox',
         'aria-multiline': 'true',
-        'aria-label': options.label,
-      },
+        'aria-label': options.label(),
+      }),
       // A `/` typed where a command may start opens the menu — typed, never
       // pasted, and never over a selection or a picture.
       handleTextInput(view, from, to, text) {
@@ -671,7 +673,8 @@ export function createRichTextEngine(
     },
     refreshImages: pictures.redraw,
     refreshWords() {
-      // A step that changes nothing: every hint is drawn again from the words.
+      // A step that changes nothing: every hint is drawn again from the
+      // words, and the text's name is asked again.
       editor.view.dispatch(editor.state.tr.setMeta('addToHistory', false));
     },
     selectionBox() {
