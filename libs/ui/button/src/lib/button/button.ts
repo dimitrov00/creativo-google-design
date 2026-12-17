@@ -131,6 +131,20 @@ export type UiButtonSharedBackground = 'automatic' | 'hidden';
  * In a bar that content scrolls under, the `bordered` style's translucent
  * fill frosts from the bar's `--ui-control-backdrop`
  * (control-backdrop.ts, `@creativo/ui/environment`); none elsewhere.
+ * The page and sheet action bars (`floatingBar`) stand their buttons on
+ * glass at the large rung (≙ iOS 26: the controls of a bar that floats over
+ * content, `.safeAreaInset(edge: .bottom)`, drawn `.buttonStyle(.glass)`),
+ * the primary filled and trailing (≙ a toolbar's `.confirmationAction`), so
+ * a bar's secondary names no style. Only these bars: a top or bottom bar
+ * (`topBar`, `bottomBar`) keeps its frosted gray chip.
+ *
+ * ITS TARGET (≙ HIG: a control answers at least 44 × 44 pt). A small button
+ * shows 36 and answers 44: a transparent box past its edges, on the block
+ * axis for a labelled pill, on both for an icon. In a section header the
+ * box stays inside the column (owner, 2026-09-29): a labelled action grows
+ * on the block axis only, and an icon-only one grows its width on the
+ * LEADING side only, into the heading's row, so its trailing edge stays on
+ * the column's edge.
  *
  * ITS LABEL (≙ a `Button` whose label is a `Label`): a `ui-label` inside
  * says what the button does in words and a glyph, and shows what its place

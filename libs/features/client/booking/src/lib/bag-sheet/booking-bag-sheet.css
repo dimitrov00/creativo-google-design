@@ -34,18 +34,6 @@ lib-booking-bag-sheet {
   padding-block-start: var(--sys-space-tight);
 }
 
-/* The name ends at its tail on one line, mid-word if it must (≙ Text's
-   `.lineLimit(1)` with `.truncationMode(.tail)`). Not `uiLineLimit="1"`:
-   the modifier's line clamp breaks at the last whole word that fits, so
-   «Мария Иванова-Петрова» would end «Мария Иванова-…» with room to spare
-   (owner ruling R13 O22, checked 2026-12-17). */
-.bag-person__name {
-  min-inline-size: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .bag-person__sum {
   margin-inline-start: auto;
 }

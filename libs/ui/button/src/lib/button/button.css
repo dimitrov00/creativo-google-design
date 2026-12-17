@@ -419,9 +419,15 @@
 
      In a section header (the heading's action, `plain` + `small` by the
      table): the 44 floor is a TARGET, never paint, and it stays inside
-     the column — the slop is on the block axis only, whatever the button
-     is, so the hover, the press and the ring never hang into the gutter
-     (owner, 2026-09-29, at «Всички ›»). The button anchors its slop and
+     the column — nothing of it passes the column's trailing edge, so the
+     hover, the press and the ring never hang into the gutter (owner,
+     2026-09-29, at «Всички ›»). A labelled action is wide enough: its
+     slop is on the block axis only. An ICON-ONLY one is 36 wide, and the
+     block axis alone left it a 36 × 44 target (the booking review's
+     pencils, 2026-12-17), under HIG's 44 × 44: it makes up its width on
+     the LEADING side only, into the heading's own row, so its trailing
+     edge stays where the ink ends (logical, so RTL grows it the other
+     way). The button anchors its slop and
      paints above what follows the heading: its focus ring reaches into
      the compact rung under the row, and the card there must not cover
      it. A plain action hugs its label inside the column: the accessory
@@ -430,7 +436,8 @@
      Symbol), so the ink and the capsule end on the edge the cards end
      on — busy too, when the ring is appended after it. Words alone keep
      both paddings. The icon-only twin of the slop rule ties the small
-     icon-only one above and wins by order. */
+     icon-only one above and wins by order; the leading growth after it
+     ties both and wins by order again. */
   .ui-button[data-ui-context='sectionHeader'] {
     position: relative;
     z-index: 1;
@@ -440,6 +447,11 @@
     content: '';
     position: absolute;
     inset: calc((var(--control-size-small) - var(--control-size-regular)) / 2) 0;
+  }
+  .ui-button[data-ui-context='sectionHeader'][data-icon-only]::before {
+    inset-inline-start: calc(
+      var(--control-size-small) - var(--control-size-regular)
+    );
   }
   .ui-button[data-ui-context='sectionHeader'][data-button-style='plain']:has(
       > [uitrailing]

@@ -428,16 +428,17 @@
       (serviceSelected)="openDetails($event.id)"
       (closed)="closeDetails()"
     >
+      <!-- One toggle, the sheet's action in both states, so it stays the
+           primary and keeps its trailing dock. Selected, its «Remove» steps
+           down to the look of the bar's other controls, glass (≙ iOS 26
+           `.buttonStyle(.glass)`); the bar gives the rest (`floatingBar`:
+           the filled primary, the large rung). -->
       <button
         sheet-actions
         type="button"
         uiButton
         uiPrimaryAction
-        [uiButtonStyle]="
-          isServiceSelected(details.id) ? 'bordered' : 'borderedProminent'
-        "
-        [uiTint]="isServiceSelected(details.id) ? 'neutral' : undefined"
-        uiControlSize="large"
+        [uiButtonStyle]="isServiceSelected(details.id) ? 'glass' : 'automatic'"
         data-testid="onboarding-service-sheet-toggle"
         [disabled]="capReached() && !isServiceSelected(details.id)"
         (click)="toggleDetailsService(); serviceSheet.close()"

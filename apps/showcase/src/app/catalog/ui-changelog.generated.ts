@@ -53,6 +53,19 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/button/src/lib/button/button.ts': [
     {
+      date: '2026-12-17',
+      subject: "docs(ui): the action bar's glass is cited for that bar alone",
+    },
+    {
+      date: '2026-12-17',
+      subject: 'feat(ui): floating bars stand their buttons on glass',
+    },
+    {
+      date: '2026-12-17',
+      subject:
+        "fix(ui): a section header's icon-only action answers 44 × 44, grown leading",
+    },
+    {
       date: '2026-12-16',
       subject:
         "fix(ui): a toolbar group's press morphs and its seams are squircles",
@@ -75,20 +88,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-16',
       subject:
         "chore(ui): the environment's guards are on and the old inputs are gone (#226)",
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): badges, avatars, progress and section headers take their context (#224)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): a label shows its icon, its title or both by where it stands (#223)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): a button takes its look from where it stands (#221)',
     },
   ],
   'libs/ui/controls/src/lib/detail-sheet/detail-sheet.ts': [
@@ -2783,6 +2782,20 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/modifiers/src/lib/font.directive.ts': [
     {
+      date: '2026-12-17',
+      subject:
+        "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
+    },
+    {
+      date: '2026-12-17',
+      subject:
+        "docs(ui): the disabled stamp's comment names every control that writes it",
+    },
+    {
+      date: '2026-12-17',
+      subject: 'feat(ui): one line is cut at its tail',
+    },
+    {
       date: '2026-12-16',
       subject:
         'test(ui): pin a type role that sets no colour and a disabled cursor that stays the arrow',
@@ -2805,25 +2818,24 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
-    },
-    {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
     },
   ],
   'libs/ui/modifiers/src/lib/foreground.directive.ts': [
     {
+      date: '2026-12-17',
+      subject:
+        "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
+    },
+    {
+      date: '2026-12-17',
+      subject:
+        "docs(ui): the disabled stamp's comment names every control that writes it",
+    },
+    {
+      date: '2026-12-17',
+      subject: 'feat(ui): one line is cut at its tail',
+    },
+    {
       date: '2026-12-16',
       subject:
         'test(ui): pin a type role that sets no colour and a disabled cursor that stays the arrow',
@@ -2846,25 +2858,24 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
-    },
-    {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
     },
   ],
   'libs/ui/modifiers/src/lib/frame.directive.ts': [
     {
+      date: '2026-12-17',
+      subject:
+        "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
+    },
+    {
+      date: '2026-12-17',
+      subject:
+        "docs(ui): the disabled stamp's comment names every control that writes it",
+    },
+    {
+      date: '2026-12-17',
+      subject: 'feat(ui): one line is cut at its tail',
+    },
+    {
       date: '2026-12-16',
       subject:
         'test(ui): pin a type role that sets no colour and a disabled cursor that stays the arrow',
@@ -2887,25 +2898,24 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
-    },
-    {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
     },
   ],
   'libs/ui/modifiers/src/lib/interactive.directive.ts': [
     {
+      date: '2026-12-17',
+      subject:
+        "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
+    },
+    {
+      date: '2026-12-17',
+      subject:
+        "docs(ui): the disabled stamp's comment names every control that writes it",
+    },
+    {
+      date: '2026-12-17',
+      subject: 'feat(ui): one line is cut at its tail',
+    },
+    {
       date: '2026-12-16',
       subject:
         'test(ui): pin a type role that sets no colour and a disabled cursor that stays the arrow',
@@ -2928,25 +2938,24 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
-    },
-    {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
     },
   ],
   'libs/ui/modifiers/src/lib/line-limit.directive.ts': [
     {
+      date: '2026-12-17',
+      subject:
+        "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
+    },
+    {
+      date: '2026-12-17',
+      subject:
+        "docs(ui): the disabled stamp's comment names every control that writes it",
+    },
+    {
+      date: '2026-12-17',
+      subject: 'feat(ui): one line is cut at its tail',
+    },
+    {
       date: '2026-12-16',
       subject:
         'test(ui): pin a type role that sets no colour and a disabled cursor that stays the arrow',
@@ -2969,25 +2978,24 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
-    },
-    {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
     },
   ],
   'libs/ui/modifiers/src/lib/link.directive.ts': [
     {
+      date: '2026-12-17',
+      subject:
+        "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
+    },
+    {
+      date: '2026-12-17',
+      subject:
+        "docs(ui): the disabled stamp's comment names every control that writes it",
+    },
+    {
+      date: '2026-12-17',
+      subject: 'feat(ui): one line is cut at its tail',
+    },
+    {
       date: '2026-12-16',
       subject:
         'test(ui): pin a type role that sets no colour and a disabled cursor that stays the arrow',
@@ -3010,25 +3018,24 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
-    },
-    {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
     },
   ],
   'libs/ui/modifiers/src/lib/material.directive.ts': [
     {
+      date: '2026-12-17',
+      subject:
+        "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
+    },
+    {
+      date: '2026-12-17',
+      subject:
+        "docs(ui): the disabled stamp's comment names every control that writes it",
+    },
+    {
+      date: '2026-12-17',
+      subject: 'feat(ui): one line is cut at its tail',
+    },
+    {
       date: '2026-12-16',
       subject:
         'test(ui): pin a type role that sets no colour and a disabled cursor that stays the arrow',
@@ -3051,25 +3058,24 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
-    },
-    {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
     },
   ],
   'libs/ui/modifiers/src/lib/multiline-text-alignment.directive.ts': [
     {
+      date: '2026-12-17',
+      subject:
+        "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
+    },
+    {
+      date: '2026-12-17',
+      subject:
+        "docs(ui): the disabled stamp's comment names every control that writes it",
+    },
+    {
+      date: '2026-12-17',
+      subject: 'feat(ui): one line is cut at its tail',
+    },
+    {
       date: '2026-12-16',
       subject:
         'test(ui): pin a type role that sets no colour and a disabled cursor that stays the arrow',
@@ -3092,25 +3098,24 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
-    },
-    {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
     },
   ],
   'libs/ui/modifiers/src/lib/overlay.directive.ts': [
     {
+      date: '2026-12-17',
+      subject:
+        "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
+    },
+    {
+      date: '2026-12-17',
+      subject:
+        "docs(ui): the disabled stamp's comment names every control that writes it",
+    },
+    {
+      date: '2026-12-17',
+      subject: 'feat(ui): one line is cut at its tail',
+    },
+    {
       date: '2026-12-16',
       subject:
         'test(ui): pin a type role that sets no colour and a disabled cursor that stays the arrow',
@@ -3133,25 +3138,24 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
-    },
-    {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
     },
   ],
   'libs/ui/modifiers/src/lib/padding.directive.ts': [
     {
+      date: '2026-12-17',
+      subject:
+        "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
+    },
+    {
+      date: '2026-12-17',
+      subject:
+        "docs(ui): the disabled stamp's comment names every control that writes it",
+    },
+    {
+      date: '2026-12-17',
+      subject: 'feat(ui): one line is cut at its tail',
+    },
+    {
       date: '2026-12-16',
       subject:
         'test(ui): pin a type role that sets no colour and a disabled cursor that stays the arrow',
@@ -3174,25 +3178,24 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
-    },
-    {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
     },
   ],
   'libs/ui/modifiers/src/lib/radius.directive.ts': [
     {
+      date: '2026-12-17',
+      subject:
+        "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
+    },
+    {
+      date: '2026-12-17',
+      subject:
+        "docs(ui): the disabled stamp's comment names every control that writes it",
+    },
+    {
+      date: '2026-12-17',
+      subject: 'feat(ui): one line is cut at its tail',
+    },
+    {
       date: '2026-12-16',
       subject:
         'test(ui): pin a type role that sets no colour and a disabled cursor that stays the arrow',
@@ -3215,25 +3218,24 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
-    },
-    {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
     },
   ],
   'libs/ui/modifiers/src/lib/reorder.directive.ts': [
     {
+      date: '2026-12-17',
+      subject:
+        "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
+    },
+    {
+      date: '2026-12-17',
+      subject:
+        "docs(ui): the disabled stamp's comment names every control that writes it",
+    },
+    {
+      date: '2026-12-17',
+      subject: 'feat(ui): one line is cut at its tail',
+    },
+    {
       date: '2026-12-16',
       subject:
         'test(ui): pin a type role that sets no colour and a disabled cursor that stays the arrow',
@@ -3256,25 +3258,24 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
-    },
-    {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
     },
   ],
   'libs/ui/modifiers/src/lib/reveal.directive.ts': [
     {
+      date: '2026-12-17',
+      subject:
+        "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
+    },
+    {
+      date: '2026-12-17',
+      subject:
+        "docs(ui): the disabled stamp's comment names every control that writes it",
+    },
+    {
+      date: '2026-12-17',
+      subject: 'feat(ui): one line is cut at its tail',
+    },
+    {
       date: '2026-12-16',
       subject:
         'test(ui): pin a type role that sets no colour and a disabled cursor that stays the arrow',
@@ -3297,25 +3298,24 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
-    },
-    {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
     },
   ],
   'libs/ui/modifiers/src/lib/text.directive.ts': [
     {
+      date: '2026-12-17',
+      subject:
+        "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
+    },
+    {
+      date: '2026-12-17',
+      subject:
+        "docs(ui): the disabled stamp's comment names every control that writes it",
+    },
+    {
+      date: '2026-12-17',
+      subject: 'feat(ui): one line is cut at its tail',
+    },
+    {
       date: '2026-12-16',
       subject:
         'test(ui): pin a type role that sets no colour and a disabled cursor that stays the arrow',
@@ -3338,25 +3338,24 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
-    },
-    {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
     },
   ],
   'libs/ui/modifiers/src/lib/visually-hidden.directive.ts': [
     {
+      date: '2026-12-17',
+      subject:
+        "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
+    },
+    {
+      date: '2026-12-17',
+      subject:
+        "docs(ui): the disabled stamp's comment names every control that writes it",
+    },
+    {
+      date: '2026-12-17',
+      subject: 'feat(ui): one line is cut at its tail',
+    },
+    {
       date: '2026-12-16',
       subject:
         'test(ui): pin a type role that sets no colour and a disabled cursor that stays the arrow',
@@ -3379,25 +3378,24 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
-    },
-    {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
     },
   ],
   'libs/ui/modifiers/src/lib/weight.directive.ts': [
     {
+      date: '2026-12-17',
+      subject:
+        "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
+    },
+    {
+      date: '2026-12-17',
+      subject:
+        "docs(ui): the disabled stamp's comment names every control that writes it",
+    },
+    {
+      date: '2026-12-17',
+      subject: 'feat(ui): one line is cut at its tail',
+    },
+    {
       date: '2026-12-16',
       subject:
         'test(ui): pin a type role that sets no colour and a disabled cursor that stays the arrow',
@@ -3420,21 +3418,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-10',
-      subject:
-        'chore(deps): upgrade to Node 24 (mise), Nx 24, Angular 22.3, Vitest 5, ESLint 10, and Firebase 13/14 (#197)',
-    },
-    {
-      date: '2026-12-07',
-      subject:
-        'docs: design rulings move into the repo; springs leave the trial (#177)',
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(ui): reorders glide with morphing corners, and ui-swipe-actions puts quick actions behind a row (#150)',
     },
   ],
   'libs/ui/charts/src/lib/bar-chart/bar-chart.ts': [

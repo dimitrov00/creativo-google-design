@@ -85,12 +85,37 @@ describe('UiLineLimitDirective', () => {
     expect(el.getAttribute('data-font')).toBe('body');
   });
 
-  it('clamps in modifiers.css, the count read from the knob', () => {
-    const css = readFileSync(resolve(__dirname, '../../modifiers.css'), 'utf8')
+  const css = (): string =>
+    readFileSync(resolve(__dirname, '../../modifiers.css'), 'utf8')
       .replace(/\/\*[\s\S]*?\*\//g, '')
       .replace(/\s+/g, ' ');
-    expect(css).toContain(
+
+  it('clamps in modifiers.css, the count read from the knob', () => {
+    expect(css()).toContain(
       '[data-line-limit] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--ui-line-limit); line-clamp: var(--ui-line-limit); overflow: hidden; overflow-wrap: anywhere; }',
     );
+  });
+
+  it('cuts ONE line at its tail, mid-word if it must (≙ .lineLimit(1), .truncationMode(.tail))', () => {
+    const sheet = css();
+    const one =
+      "[data-line-limit='1'] { display: block; -webkit-line-clamp: none; line-clamp: none; white-space: nowrap; text-overflow: ellipsis; }";
+    expect(sheet).toContain(one);
+    // After the clamp at the same specificity: it keeps the clamp's
+    // `overflow: hidden` and overrides the rest.
+    expect(sheet.indexOf(one)).toBeGreaterThan(
+      sheet.indexOf('[data-line-limit] {'),
+    );
+  });
+
+  it('stamps the count the one-line rule keys on, and only for one', () => {
+    const { fixture, el } = render();
+    fixture.componentInstance.lines.set(1);
+    fixture.detectChanges();
+    expect(el.matches("[data-line-limit='1']")).toBe(true);
+    fixture.componentInstance.lines.set(2);
+    fixture.detectChanges();
+    expect(el.matches("[data-line-limit='1']")).toBe(false);
+    expect(el.matches('[data-line-limit]')).toBe(true);
   });
 });

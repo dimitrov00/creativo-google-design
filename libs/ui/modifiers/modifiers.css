@@ -165,6 +165,20 @@
     overflow: hidden;
     overflow-wrap: anywhere;
   }
+  /* ONE line is cut at its tail, mid-word if it must (≙ `.lineLimit(1)`
+     with the default `.truncationMode(.tail)`): «Мария Иванова-Пет…»,
+     never «Мария Иванова-…» with room to spare. The clamp above breaks
+     at the last whole word that fits, which is right between lines and
+     wrong at the end of the only one; a line that never wraps and ends
+     in the ellipsis where the box ends is the tail. A box, as the clamp
+     is, so it sits where a clamped one sits. */
+  [data-line-limit='1'] {
+    display: block;
+    -webkit-line-clamp: none;
+    line-clamp: none;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
 
   [data-padding='none'] {
     padding: var(--sys-space-none);
@@ -571,9 +585,10 @@
   /* ── Disabled (data-disabled) ──
      ≙ SwiftUI .disabled(_:): dimmed, inert. Written by the DS controls'
      own disabled inputs (ui-otp-field, ui-slider, ui-date-field,
-     ui-phone-field) on hosts that are not native form controls — native
-     controls keep the native `disabled` attribute and their own `:disabled`
-     rules (same recipe, same token).
+     ui-phone-field, ui-unit-field, ui-time-field, ui-text-editor) on
+     hosts that are not native form controls — native controls keep the
+     native `disabled` attribute and their own `:disabled` rules (same
+     recipe, same token).
 
      The SUBTREE goes inert rather than the host, so the host itself stays
      hit-testable and can show the disabled cursor below. A host that is

@@ -1,11 +1,13 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { UiButton } from '@creativo/ui/button';
+import { UiIcon, UiLabel } from '@creativo/ui/icons';
 import { UiToolbar } from '@creativo/ui/layout';
 import {
   UiCard,
   UiListGroup,
   UiListRow,
   UiNotice,
+  UiPageActionBar,
   UiSectionHeader,
 } from '@creativo/ui/patterns';
 import { ScFigure, ScFigures } from '@showcase/shared/figure';
@@ -17,6 +19,12 @@ import { ScFigure, ScFigures } from '@showcase/shared/figure';
  * itself, the accent's bordered button at the regular size (owner ruling
  * R11), as a custom SwiftUI view writes `.buttonStyle(.bordered)` and
  * `.tint(.accentColor)`. Nothing here names a style or a size.
+ *
+ * The action bar stands its secondary on glass and its primary filled, at
+ * the large rung (≙ iOS 26's `.buttonStyle(.glass)` on a bar that floats
+ * over content, `.safeAreaInset(edge: .bottom)`). The section header's
+ * icon-only action paints 36 and answers 44 × 44, its target grown on the
+ * leading side only, so nothing passes the column's trailing edge.
  */
 @Component({
   selector: 'sc-ex-button-in-context',
@@ -25,9 +33,12 @@ import { ScFigure, ScFigures } from '@showcase/shared/figure';
     ScFigures,
     UiButton,
     UiCard,
+    UiIcon,
+    UiLabel,
     UiListGroup,
     UiListRow,
     UiNotice,
+    UiPageActionBar,
     UiSectionHeader,
     UiToolbar,
   ],
@@ -46,6 +57,33 @@ import { ScFigure, ScFigures } from '@showcase/shared/figure';
           <h3 uiTitle>Услуги</h3>
           <button uiButton uiSectionAction type="button">Добави</button>
         </ui-section-header>
+      </sc-figure>
+      <sc-figure
+        scCaption="Section header · icon only"
+        scCode="ui-section-header [uiSectionAction]"
+      >
+        <ui-section-header uiHeaderProminence="increased">
+          <h3 uiTitle>Услуги</h3>
+          <button uiButton uiSectionAction type="button">
+            <ui-label uiLabelStyle="iconOnly"
+              ><ui-icon uiLabelIcon uiName="booking.edit" />Промени</ui-label
+            >
+          </button>
+        </ui-section-header>
+      </sc-figure>
+      <sc-figure scCaption="Action bar" scCode="ui-page-action-bar">
+        <ui-page-action-bar>
+          <button uiButton type="button">
+            <ui-label uiLabelStyle="iconOnly"
+              ><ui-icon uiLabelIcon uiName="action.add" />Добави</ui-label
+            >
+          </button>
+          <button uiButton uiPrimaryAction type="button">
+            <ui-label uiLabelStyle="iconOnly"
+              ><ui-icon uiLabelIcon uiName="list.checkmark" />Запази</ui-label
+            >
+          </button>
+        </ui-page-action-bar>
       </sc-figure>
       <sc-figure scCaption="List row" scCode="ui-list-row [uiTrailing]">
         <ui-list-group>

@@ -201,6 +201,48 @@ describe('modifiers.css · a type role sets type only (≙ .font(_:), owner ruli
   });
 });
 
+describe('modifiers.css · data-disabled says who writes it', () => {
+  /** The comment over the disabled rule, as written. */
+  const written = (): string => {
+    const raw = readFileSync(resolve(__dirname, '../../modifiers.css'), 'utf8');
+    const start = raw.indexOf('/* ── Disabled (data-disabled) ──');
+    if (start < 0) throw new Error('modifiers.css has no disabled comment');
+    return raw.slice(start, raw.indexOf('*/', start)).replace(/\s+/g, ' ');
+  };
+
+  it('names every design-system control that stamps it on its host', () => {
+    // The controls: each component of libs/ui whose host binds the stamp,
+    // by the selector it is written as.
+    const writers = readdirSync(resolve(ROOT, 'libs/ui'), {
+      recursive: true,
+      encoding: 'utf8',
+    })
+      .filter(
+        (path) =>
+          !path.split(/[\\/]/).includes('node_modules') &&
+          path.endsWith('.ts') &&
+          !path.endsWith('.spec.ts'),
+      )
+      .map((path) =>
+        // eslint-disable-next-line security/detect-non-literal-fs-filename -- the design system's own sources, listed above.
+        readFileSync(resolve(ROOT, 'libs/ui', path), 'utf8'),
+      )
+      .filter((source) => source.includes("'[attr.data-disabled]'"))
+      .map((source) => /selector: '(ui-[a-z-]+)'/.exec(source)?.[1] ?? '?')
+      .sort();
+    expect(writers).toEqual([
+      'ui-date-field',
+      'ui-otp-field',
+      'ui-phone-field',
+      'ui-slider',
+      'ui-text-editor',
+      'ui-time-field',
+      'ui-unit-field',
+    ]);
+    for (const writer of writers) expect(written()).toContain(writer);
+  });
+});
+
 describe('the disabled cursor is the arrow (owner ruling R8)', () => {
   it('is one recipe in modifiers.css, for all three forms disabled takes', () => {
     expect(

@@ -797,6 +797,8 @@ export const DEMO_SOURCES: Readonly<Record<string, string>> = {
     '<ui-rich-text\n  class="sc-rich-text-narrow"\n  data-sc-verbatim\n  [uiBlocks]="blocks()"\n  [uiImageSource]="source"\n/>\n\n<ui-rich-text\n  class="sc-rich-text-narrow"\n  data-sc-verbatim\n  [uiBlocks]="blocks()"\n/>',
   '/controls/line-limit#usage':
     '<span class="sc-line-limit-column" uiText uiFont="body" uiLineLimit="1"\n  >Безплатно оформяне на брада с гореща кърпа</span\n>\n\n<span class="sc-line-limit-column" uiText uiFont="body" uiLineLimit="2"\n  >Безплатно оформяне на брада с гореща кърпа</span\n>\n\n<span class="sc-line-limit-column" uiText uiFont="body"\n  >Безплатно оформяне на брада с гореща кърпа</span\n>',
+  '/controls/line-limit#one-line-at-its-tail':
+    '<span class="sc-line-limit-row">\n  <span uiText uiFont="body" uiLineLimit="1">Мария Иванова-Петрова</span>\n  <span uiText uiFont="callout" uiForegroundStyle="secondary">45,00 €</span>\n</span>\n\n<span class="sc-line-limit-row">\n  <span uiText uiFont="body" uiLineLimit="2">Мария Иванова-Петрова</span>\n  <span uiText uiFont="callout" uiForegroundStyle="secondary">45,00 €</span>\n</span>',
   '/controls/label#usage':
     '<ui-label uiIcon="appointment.book">Запази час</ui-label>',
   '/controls/label#label-styles':

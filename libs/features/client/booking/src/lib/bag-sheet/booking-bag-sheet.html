@@ -105,7 +105,7 @@
             [uiName]="group.seat.monogramName"
             uiControlSize="small"
           />
-          <span uiText uiFont="headline" class="bag-person__name">
+          <span uiText uiFont="headline" uiLineLimit="1">
             {{ group.seat.label }}
           </span>
           @if (group.subtotalLabel; as subtotal) {

@@ -315,6 +315,39 @@ describe('BookingServicesStep', () => {
     ).toBeNull();
   });
 
+  // The step's actions are projected into the layout's action bar from
+  // this template, so they take the floating bar's look only through
+  // `uiPageActions` here: the guest and the bag on glass, ≙ iOS 26's
+  // bottom-bar items, the continue filled — all large, none written.
+  it('stands its bar’s actions in the floating bar, on glass beside the filled continue', async () => {
+    const fixture = await toServices();
+    await addLine(fixture, 'service-card-cut', 'booking-variant-short');
+
+    const look = (testId: string) => {
+      const button = host(fixture).querySelector(`[data-testid="${testId}"]`);
+      return [
+        button?.getAttribute('data-ui-context'),
+        button?.getAttribute('data-button-style'),
+        button?.getAttribute('data-control-size'),
+      ];
+    };
+    expect(look('booking-add-guest')).toEqual([
+      'floatingBar',
+      'glass',
+      'large',
+    ]);
+    expect(look('booking-bag-trigger')).toEqual([
+      'floatingBar',
+      'glass',
+      'large',
+    ]);
+    expect(look('booking-services-continue')).toEqual([
+      'floatingBar',
+      'borderedProminent',
+      'large',
+    ]);
+  });
+
   describe('the grid, per card', () => {
     afterEach(() => {
       vi.restoreAllMocks();
@@ -1175,6 +1208,16 @@ describe('BookingServicesStep', () => {
       expect(subtotals[0]).toContain('14,50');
       expect(subtotals[1]).toContain('13,00');
       expect(subtotals[1]).toContain('14,50');
+
+      // Each person's name is one line, cut at its tail (≙ `.lineLimit(1)`):
+      // the design system's modifier, not a rule of the bag's own.
+      const names = [
+        ...host(fixture).querySelectorAll('.bag-person > [uiFont="headline"]'),
+      ];
+      expect(names).toHaveLength(2);
+      for (const name of names) {
+        expect(name.getAttribute('data-line-limit')).toBe('1');
+      }
     });
 
     it('re-sums when a line goes, and stays open while anything is left', async () => {
