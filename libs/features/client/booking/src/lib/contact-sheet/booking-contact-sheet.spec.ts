@@ -240,6 +240,29 @@ describe('BookingContactSheet — the profile save is the name only (FIX 2)', ()
     expect(find(harness.host, FOOTNOTE)).not.toBeNull();
   });
 
+  it('words the phone and e-mail line as the save section’s footer, with or without its switch', async () => {
+    // ≙ `Section { Toggle(…) } footer: { Text(…) }`: the line says what
+    // follows from the save — the name goes to the profile, the phone and
+    // e-mail stay with this booking — under the switch's group.
+    const harness = await render();
+    await type(harness, 'booking-contact-name', 'Ада Иванова');
+    await harness.typePhone('+359887654321');
+
+    const footer = find(harness.host, FOOTNOTE);
+    expect(footer?.classList).toContain('ui-list-group__footer');
+    expect(footer?.previousElementSibling).toBe(
+      find(harness.host, SWITCH)?.closest('ui-list-group'),
+    );
+
+    // The name typed back: the section's row goes, its footer stays the
+    // same footer (SwiftUI draws a section with no row as its footer alone).
+    await type(harness, 'booking-contact-name', 'Ада Тестова');
+    expect(find(harness.host, SWITCH)).toBeNull();
+    const alone = find(harness.host, FOOTNOTE);
+    expect(alone?.classList).toContain('ui-list-group__footer');
+    expect(alone?.previousElementSibling).toBeNull();
+  });
+
   it('reads the profile e-mail typed in another case as the same address', async () => {
     const harness = await render();
 

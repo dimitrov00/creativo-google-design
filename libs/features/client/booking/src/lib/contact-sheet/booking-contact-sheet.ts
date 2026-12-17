@@ -35,6 +35,7 @@ import {
 import {
   UiListGroup,
   UiListRow,
+  UiSectionFooter,
   UiSheetActionBar,
 } from '@creativo/ui/patterns';
 import { BookingContactStore } from './booking-contact.store';
@@ -85,6 +86,7 @@ import { BookingContactStore } from './booking-contact.store';
     UiListRow,
     UiModalSheet,
     UiPhoneField,
+    UiSectionFooter,
     UiSheetActionBar,
     UiStack,
     UiSwitch,

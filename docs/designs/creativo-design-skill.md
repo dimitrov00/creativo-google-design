@@ -6129,9 +6129,12 @@ list-group segment's press, moves in PR 7.
   - **Marks that keep the tertiary ink**: `api-table.ts:143` (the dash for no
     default), `page.html:16` (the crumb's disclosure glyph), `section.ts:63`
     (the «#» after a section title), `booking-bag-sheet.css:77` (a line's
-    placeholder glyph), `staff-event-head.css:119` (the fact glyphs),
-    `staff-dashboard.css:405` (the party glyph) and `:853` (a row's disclosure
-    chevron, in a `staff-run` block that no template draws today),
+    placeholder glyph), `staff-event-head.css:119` (the fact glyphs; since
+    drawn by the glyph's own `uiForegroundStyle="tertiary"` stamp),
+    `staff-dashboard.css:405` (the party glyph; since drawn by the glyph's own
+    `uiForegroundStyle="tertiary"` stamp) and `:853` (a row's disclosure
+    chevron, in a `staff-run` block that no template draws today; deleted
+    since with the other dead feature CSS, R17, 2026-12-17),
     `staff-visit-editor.rows.css:150` (the search hint's glyph; its words are
     secondary on their own figcaptions, `staff-visit-editor.html:363`, `:488`
     and `:1051`), `choice-menu.css:45` (the chevron) and `person-tile.css:83`
