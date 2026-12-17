@@ -3,6 +3,8 @@ import {
   type Currency,
   type Locale,
   type LocationId,
+  type ServiceCategoryId,
+  type ServiceId,
   ServiceVariantId,
 } from '@core/primitives';
 import type { MoneyError } from './money.error';
@@ -83,6 +85,24 @@ export const CatalogErrorCode = {
    * deployment's default one is stored (`resolveShopZone`, Phase 4a 4A-11).
    */
   LocationZoneUnknown: 'CATALOG_LOCATION_ZONE_UNKNOWN',
+  /*
+   * The catalogue editor (`editCatalog`, `docs/designs/catalogue-editor.md`):
+   * who may act, what was asked, and what the stored catalogue refuses.
+   */
+  /** `editCatalog` was reached without a signed-in session. */
+  EditUnauthenticated: 'CATALOG_EDIT_UNAUTHENTICATED',
+  /** The caller's account holds no role that edits the catalogue (`Roles.CATALOG`). */
+  EditForbidden: 'CATALOG_EDIT_FORBIDDEN',
+  /** A malformed `editCatalog` request — `field` names the first unreadable one. */
+  EditInvalidInput: 'CATALOG_EDIT_INVALID_INPUT',
+  /** A name or description longer than its bound (`field`, `maxLength`). */
+  TextTooLong: 'CATALOG_TEXT_TOO_LONG',
+  /** The service an edit names is not stored. */
+  ServiceNotFound: 'CATALOG_SERVICE_NOT_FOUND',
+  /** The category an edit names — or a service is put in — is not stored. */
+  CategoryNotFound: 'CATALOG_CATEGORY_NOT_FOUND',
+  /** A category still holds services (archived ones too), so it is not removed. */
+  CategoryInUse: 'CATALOG_CATEGORY_IN_USE',
 } as const;
 export type CatalogErrorCode =
   (typeof CatalogErrorCode)[keyof typeof CatalogErrorCode];
@@ -126,7 +146,14 @@ export type CatalogError =
   | CatalogError.LocationInvalidHoursLength
   | CatalogError.LocationInvalidTimeOfDay
   | CatalogError.LocationInvalidHoursRange
-  | CatalogError.LocationZoneUnknown;
+  | CatalogError.LocationZoneUnknown
+  | CatalogError.EditUnauthenticated
+  | CatalogError.EditForbidden
+  | CatalogError.EditInvalidInput
+  | CatalogError.TextTooLong
+  | CatalogError.ServiceNotFound
+  | CatalogError.CategoryNotFound
+  | CatalogError.CategoryInUse;
 
 export const CatalogError = {
   idEmpty(idType: string): CatalogError.IdEmpty {
@@ -283,6 +310,40 @@ export const CatalogError = {
     return { errorCode: CatalogErrorCode.LocationZoneUnknown, locationId };
   },
 
+  editUnauthenticated(): CatalogError.EditUnauthenticated {
+    return { errorCode: CatalogErrorCode.EditUnauthenticated };
+  },
+  editForbidden(): CatalogError.EditForbidden {
+    return { errorCode: CatalogErrorCode.EditForbidden };
+  },
+  /** `field` — the first field of the request that could not be read. */
+  editInvalidInput(field: string): CatalogError.EditInvalidInput {
+    return { errorCode: CatalogErrorCode.EditInvalidInput, field };
+  },
+  /** `field` — `name` or `description`; `maxLength` — its bound in characters. */
+  textTooLong(field: string, maxLength: number): CatalogError.TextTooLong {
+    return { errorCode: CatalogErrorCode.TextTooLong, field, maxLength };
+  },
+  serviceNotFound(serviceId: ServiceId): CatalogError.ServiceNotFound {
+    return { errorCode: CatalogErrorCode.ServiceNotFound, serviceId };
+  },
+  categoryNotFound(
+    serviceCategoryId: ServiceCategoryId,
+  ): CatalogError.CategoryNotFound {
+    return { errorCode: CatalogErrorCode.CategoryNotFound, serviceCategoryId };
+  },
+  /** `serviceCount` — how many services, archived ones included, the category still holds. */
+  categoryInUse(
+    serviceCategoryId: ServiceCategoryId,
+    serviceCount: number,
+  ): CatalogError.CategoryInUse {
+    return {
+      errorCode: CatalogErrorCode.CategoryInUse,
+      serviceCategoryId,
+      serviceCount,
+    };
+  },
+
   /** Narrows an error to one code — `CatalogError.is(e, CatalogErrorCode.IdEmpty)`. */
   is<C extends CatalogErrorCode>(
     error: CatalogError,
@@ -396,6 +457,34 @@ export namespace CatalogError {
   export type LocationZoneUnknown = {
     readonly errorCode: typeof CatalogErrorCode.LocationZoneUnknown;
     readonly locationId: LocationId;
+  };
+  export type EditUnauthenticated = {
+    readonly errorCode: typeof CatalogErrorCode.EditUnauthenticated;
+  };
+  export type EditForbidden = {
+    readonly errorCode: typeof CatalogErrorCode.EditForbidden;
+  };
+  export type EditInvalidInput = {
+    readonly errorCode: typeof CatalogErrorCode.EditInvalidInput;
+    readonly field: string;
+  };
+  export type TextTooLong = {
+    readonly errorCode: typeof CatalogErrorCode.TextTooLong;
+    readonly field: string;
+    readonly maxLength: number;
+  };
+  export type ServiceNotFound = {
+    readonly errorCode: typeof CatalogErrorCode.ServiceNotFound;
+    readonly serviceId: ServiceId;
+  };
+  export type CategoryNotFound = {
+    readonly errorCode: typeof CatalogErrorCode.CategoryNotFound;
+    readonly serviceCategoryId: ServiceCategoryId;
+  };
+  export type CategoryInUse = {
+    readonly errorCode: typeof CatalogErrorCode.CategoryInUse;
+    readonly serviceCategoryId: ServiceCategoryId;
+    readonly serviceCount: number;
   };
   /**
    * Every way a raw terms struct can fail its edge guard

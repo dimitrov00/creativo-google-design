@@ -1,6 +1,8 @@
 import type { Observable } from 'rxjs';
+import type { CatalogCall } from '@core/components';
 import type { BarberId, Result, LocationId, ServiceId } from '@core/primitives';
 import type { RepositoryError } from '@core/errors';
+import type { Callable } from './scheduling.port';
 import type {
   Barber,
   ServiceCategory,
@@ -50,6 +52,23 @@ export type ObserveTeamBarbers = () => Observable<
 export type LoadBarbers = (
   ids: readonly BarberId[],
 ) => Promise<Result<readonly Barber[], RepositoryError>>;
+
+/**
+ * Live EVERY service, whatever its `serviceStatus` — an archived one too —
+ * `orderBy sortOrder` (the automatic single-field index): the catalogue
+ * editor's list (`docs/designs/catalogue-editor.md`). Public-read, like
+ * the active stream.
+ */
+export type ObserveEveryService = () => Observable<
+  Result<readonly Service[], RepositoryError>
+>;
+
+/**
+ * `editCatalog` — one act on the catalogue: a category added, renamed,
+ * removed or reordered; a service added, changed, archived or restored, or
+ * reordered (`docs/designs/catalogue-editor.md`).
+ */
+export type EditCatalog = Callable<CatalogCall.Edit, CatalogCall.Saved>;
 
 /** Live service categories, `orderBy sortOrder` (no status is stored). */
 export type ObserveCategories = () => Observable<
@@ -120,6 +139,16 @@ export type CatalogReadPorts = {
   readonly observeBarbers: ObserveBarbers;
   readonly observeCategories: ObserveCategories;
   readonly observeLocations: ObserveLocations;
+};
+
+/** Every service, live, archived ones too — the catalogue editor's list. */
+export type CatalogEditorReadPorts = {
+  readonly observeEveryService: ObserveEveryService;
+};
+
+/** The catalogue editor's one write — bound to the callable client. */
+export type CatalogEditPorts = {
+  readonly editCatalog: EditCatalog;
 };
 
 /** The whole team, live — staff surfaces only. */

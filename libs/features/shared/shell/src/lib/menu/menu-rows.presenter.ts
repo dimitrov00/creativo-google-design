@@ -44,6 +44,7 @@ export function menuRowsVm(input: MenuRowsInput): MenuRowsVm {
     manage: offered([
       [input.opensTeam, MENU_ROWS.team],
       [input.isAdmin, MENU_ROWS.loyalty],
+      [input.managesCatalog, MENU_ROWS.services],
       [input.managesCatalog, MENU_ROWS.programs],
       [input.runsReadAs, MENU_ROWS.support],
     ]),

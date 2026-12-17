@@ -78,6 +78,7 @@ export const {
   deleteDraftBarber,
   setBarberPhoto,
   addProgramImage,
+  editCatalog,
   sweepPositionImagesOnBodyChange,
   sweepCourseImagesOnBodyChange,
   sweepEventImagesOnBodyChange,

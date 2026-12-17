@@ -36,6 +36,7 @@ import {
   CatalogError,
   ClientIssueBatchRefusedReason,
   ClientIssueError,
+  CatalogErrorCode,
   ClientIssueErrorCode,
   CompleteRegistrationRefusalCode,
   EngagementError,
@@ -463,6 +464,7 @@ describe('edge — the wire table', () => {
           TeamErrorCode.InvalidInput,
           GovernanceErrorCode.PermissionsInvalid,
           EngagementErrorCode.ProgramImageInvalidInput,
+          CatalogErrorCode.EditInvalidInput,
         ].sort(),
       );
       expect(namedBy(NamedField.Refusal)).toEqual([

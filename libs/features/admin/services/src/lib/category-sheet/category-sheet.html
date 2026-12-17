@@ -1,0 +1,96 @@
+<ng-container *transloco="let t">
+  <ui-modal-sheet
+    sheetId="services-category-sheet"
+    labelledBy="services-category-sheet-title"
+    [closeLabel]="t('admin.services.close')"
+    [open]="!closing()"
+    [closing]="closing()"
+    data-testid="services-category-sheet"
+    (dismissed)="dismiss()"
+    (closeFinished)="finished()"
+  >
+    <span sheet-title>{{ title() ?? t('admin.services.category.new') }}</span>
+    <div class="lib-catalogue-sheet__form" uiHeaderProminence="increased">
+      <h2
+        id="services-category-sheet-title"
+        uiSheetLargeTitle
+        uiText
+        uiFont="largeTitle"
+      >
+        {{ title() ?? t('admin.services.category.new') }}
+      </h2>
+      @if (refusal(); as refused) {
+      <ui-notice
+        uiTone="destructive"
+        uiAnnounce="polite"
+        data-testid="services-category-error"
+        >{{ refused }}</ui-notice
+      >
+      }
+      <section class="lib-catalogue-sheet__section">
+        @if (manyLanguages) {
+        <ui-segmented-control
+          [uiSegments]="languageSegments()"
+          [uiSelectedId]="language()"
+          [uiLabel]="t('admin.services.language')"
+          data-testid="services-category-language"
+          (uiPicked)="pickLanguage($event)"
+        />
+        }
+        <label class="lib-catalogue-sheet__field" for="services-category-name"
+          ><span uiText uiFont="footnote" uiForegroundStyle="secondary"
+            >{{ t('admin.services.category.name') }}</span
+          ><input
+            id="services-category-name"
+            type="text"
+            uiTextField
+            uiControlSize="large"
+            autocomplete="off"
+            [attr.data-sheet-autofocus]="category() === null ? '' : null"
+            [attr.lang]="language()"
+            [attr.data-testid]="'services-category-name-' + language()"
+            [readonly]="saving()"
+            [value]="name()[language()]"
+            (input)="typeName($event)"
+        /></label>
+      </section>
+
+      <!-- A stored category goes only once it is empty: the callable
+           refuses one that still holds services, archived ones too. -->
+      @if (category() !== null) {
+      <section class="lib-catalogue-sheet__section">
+        <ui-stack uiSpacing="compact">
+          <ui-list-group>
+            <button
+              type="button"
+              uiListRow
+              uiSize="regular"
+              uiRole="destructive"
+              [uiInteractive]="true"
+              [disabled]="saving()"
+              data-testid="services-category-remove"
+              (click)="remove()"
+            >
+              {{ t('admin.services.category.remove') }}
+            </button>
+          </ui-list-group>
+          <p uiSectionFooter>{{ t('admin.services.category.removeFooter') }}</p>
+        </ui-stack>
+      </section>
+      }
+    </div>
+    <ui-sheet-action-bar sheet-overlay [uiVisible]="true">
+      <button
+        type="button"
+        uiButton
+        uiPrimaryAction
+        [uiLoading]="saving()"
+        [disabled]="saving()"
+        data-testid="services-category-save"
+        (click)="save()"
+      >
+        {{ t('admin.services.save') }}
+      </button>
+    </ui-sheet-action-bar>
+  </ui-modal-sheet>
+</ng-container>

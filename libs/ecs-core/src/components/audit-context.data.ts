@@ -21,6 +21,7 @@ import type { ArrivalAction } from './arrival-action.data';
 import type { AuditedProfileField } from './audited-profile-field.data';
 import type { BarberStatus } from './barber-status.data';
 import type { CancellationDelta } from './cancellation-delta.data';
+import type { CatalogAction } from './catalog-action.data';
 import type { PermissionsCall } from './permissions-call.data';
 import type { PlacementAction } from './placement-action.data';
 import type { CancellationReason } from './cancellation-reason.data';
@@ -201,6 +202,23 @@ export const AuditAction = {
    * to the owner — each changed cell with its scope before and after.
    */
   TeamPermissionsChanged: 'TEAM_PERMISSIONS_CHANGED',
+  /*
+   * The catalogue editor's writes (`editCatalog`,
+   * `docs/designs/catalogue-editor.md`): one row per document the act
+   * writes, in the act's own commit, credited to the caller and naming the
+   * changed fields — never the text or the price. A service write stamps
+   * its operation, so the governed trigger plans no second row.
+   */
+  /** A category added. */
+  CatalogCategoryAdded: 'CATALOG_CATEGORY_ADDED',
+  /** A category renamed or moved in the order. */
+  CatalogCategoryChanged: 'CATALOG_CATEGORY_CHANGED',
+  /** An empty category removed. */
+  CatalogCategoryRemoved: 'CATALOG_CATEGORY_REMOVED',
+  /** A service added. */
+  CatalogServiceAdded: 'CATALOG_SERVICE_ADDED',
+  /** A service's fields, status or place in the order changed. */
+  CatalogServiceChanged: 'CATALOG_SERVICE_CHANGED',
 } as const;
 export type AuditAction = (typeof AuditAction)[keyof typeof AuditAction];
 
@@ -259,7 +277,8 @@ export type AuditContext =
   | AuditContext.TeamBarber
   | AuditContext.TeamOfferings
   | AuditContext.TeamDayExceptions
-  | AuditContext.TeamPermissions;
+  | AuditContext.TeamPermissions
+  | AuditContext.Catalog;
 
 /** A profile row's six tag fields when none of `roles`, `accountStatus` and `linkedBarberId` changed. */
 const NO_TAGS: Omit<AuditContext.Profile, 'auditAction' | 'profileFields'> = {
@@ -540,6 +559,13 @@ export const AuditContext = {
       auditAction: AuditAction.TeamPermissionsChanged,
       permissionChanges,
     };
+  },
+  /** A catalogue document written by `editCatalog`: the verb and the changed field names. */
+  catalog(
+    auditAction: CatalogAction,
+    catalogFields: readonly string[],
+  ): AuditContext.Catalog {
+    return { auditAction, catalogFields };
   },
   /** An impersonation session ended, and why (RU-14: the planner writes ADMIN_ENDED / EXPIRED only). */
   impersonationEnded(
@@ -851,6 +877,17 @@ export namespace AuditContext {
     readonly auditAction: typeof AuditAction.TeamPermissionsChanged;
     /** One element per changed cell (1-to-N): the capability, the level and its scope before and after. */
     readonly permissionChanges: readonly PermissionsCall.CellChange[];
+  };
+  /**
+   * A catalogue document written by `editCatalog` — the resource is
+   * `services/<id>` or `serviceCategories/<id>`, the target none, the actor
+   * the caller. Field NAMES only: the names, descriptions and prices stay
+   * in the document (R36 / T5).
+   */
+  export type Catalog = {
+    readonly auditAction: CatalogAction;
+    /** The document's changed top-level field NAMES, ascending, each once — a creation's or a removal's whole key list. */
+    readonly catalogFields: readonly string[];
   };
   export type ImpersonationStarted = {
     readonly auditAction: typeof AuditAction.GovernanceImpersonationStarted;

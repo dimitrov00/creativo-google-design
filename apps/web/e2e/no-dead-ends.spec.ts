@@ -77,6 +77,7 @@ const ROUTES: Readonly<Record<string, { exit: Exit; visit: string | null }>> = {
   staff: { exit: Exit.Redirect, visit: null },
   admin: { exit: Exit.Redirect, visit: null },
   'admin/programs': { exit: Exit.Menu, visit: '/admin/programs' },
+  'admin/services': { exit: Exit.Menu, visit: '/admin/services' },
   'admin/team': { exit: Exit.Back, visit: '/admin/team' },
   'admin/team/permissions': {
     exit: Exit.Back,

@@ -12,6 +12,7 @@ import type {
   ShopLocation,
 } from '@core/entities';
 import type {
+  CatalogEditorReadPorts,
   CatalogReadPorts,
   DefaultLocationPorts,
   LocationLoadPorts,
@@ -54,6 +55,16 @@ export function memoryCatalogReadPorts(
           .filter((entry) => entry.locationStatus === LocationStatus.Active)
           .sort(bySortOrder),
       ),
+  };
+}
+
+/** `CATALOG_EDITOR_READ_PORTS` — every service, archived ones too, by `sortOrder`. */
+export function memoryCatalogEditorReadPorts(
+  state: { readonly services?: readonly Service[] } = {},
+): CatalogEditorReadPorts {
+  return {
+    observeEveryService: () =>
+      stream(() => [...(state.services ?? [])].sort(bySortOrder)),
   };
 }
 

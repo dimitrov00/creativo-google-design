@@ -136,6 +136,9 @@
       "@creativo/features/admin/programs": [
         "./libs/features/admin/programs/src/index.ts"
       ],
+      "@creativo/features/admin/services": [
+        "./libs/features/admin/services/src/index.ts"
+      ],
       "@creativo/features/admin/loyalty": [
         "./libs/features/admin/loyalty/src/index.ts"
       ],

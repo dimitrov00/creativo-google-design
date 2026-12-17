@@ -15,6 +15,7 @@ libs/infrastructure/web-storage/src/package.json
 libs/features/admin/loyalty/src/package.json
 libs/features/app/routes/src/package.json
 libs/features/admin/programs/src/package.json
+libs/features/admin/services/src/package.json
 libs/features/admin/team/src/package.json
 libs/features/client/account/src/package.json
 libs/features/client/appointments/src/package.json

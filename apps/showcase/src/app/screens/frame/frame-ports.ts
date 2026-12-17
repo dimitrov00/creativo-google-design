@@ -56,6 +56,7 @@ import {
   memoryAuthSessionPorts,
   memoryAnalyticsReadPorts,
   memoryAvatarPorts,
+  memoryCatalogEditorReadPorts,
   memoryCatalogReadPorts,
   memoryClientJournalPorts,
   memoryClientStatsReadPorts,
@@ -101,6 +102,8 @@ import {
   AVATAR_PORTS,
   BARBER_AHEAD_PORTS,
   BOOKING_DRAFT_PORTS,
+  CATALOG_EDIT_PORTS,
+  CATALOG_EDITOR_READ_PORTS,
   CATALOG_PORTS,
   CLIENT_ISSUE_PORTS,
   CLIENT_ISSUE_REPORTER,
@@ -151,6 +154,7 @@ import {
 } from '@creativo/infrastructure/clock';
 import {
   clientPrivacyPorts,
+  catalogEditPorts,
   programImageCallPorts,
   readAsCallPorts,
   rolesAdminPorts,
@@ -535,6 +539,7 @@ export function framePorts(
     call(READ_AS_CALL_PORTS, readAsCallPorts(gateway)),
     call(CLIENT_PRIVACY_PORTS, clientPrivacyPorts(gateway)),
     call(PROGRAM_IMAGE_CALL_PORTS, programImageCallPorts(gateway)),
+    call(CATALOG_EDIT_PORTS, catalogEditPorts(gateway)),
 
     // ── The shop's reads ──
     read(
@@ -545,6 +550,10 @@ export function framePorts(
         categories: tables.categories,
         locations: tables.locations,
       }),
+    ),
+    read(
+      CATALOG_EDITOR_READ_PORTS,
+      memoryCatalogEditorReadPorts({ services: tables.services }),
     ),
     read(
       SCHEDULING_READ_PORTS,

@@ -51,6 +51,7 @@ const seam = vi.hoisted(() => {
     'deleteDraftBarber',
     'editAppointment',
     'editBarber',
+    'editCatalog',
     'endImpersonation',
     'eraseClient',
     'exportClientData',
@@ -363,6 +364,7 @@ const ENDPOINTS = {
   setBarberOfferings: tracedCallable,
   setBarberPhoto: tracedCallable,
   addProgramImage: tracedCallable,
+  editCatalog: tracedCallable,
   sweepPositionImagesOnBodyChange: written('positionBodies/{docId}', true),
   sweepCourseImagesOnBodyChange: written('courseBodies/{docId}', true),
   sweepEventImagesOnBodyChange: written('eventBodies/{docId}', true),
@@ -1224,6 +1226,28 @@ const FLIPPED: { readonly [name: string]: Case } = {
     answer: ok({ imageId: 'operation-0123456789ab_1600x900' }),
     expected: { imageId: 'operation-0123456789ab_1600x900' },
   },
+  editCatalog: {
+    pipeline: 'editCatalog',
+    input: request(
+      {
+        catalogEdit: 'SET_SERVICE_STATUS',
+        serviceId: 'svc-cut',
+        serviceStatus: 'ARCHIVED',
+        operationId: 'operation-0123456789ab',
+      },
+      PRIVACY_ADMIN,
+    ),
+    command: {
+      callerUserId: 'u-owner',
+      callerRoles: ['admin'],
+      catalogEdit: 'SET_SERVICE_STATUS',
+      serviceId: 'svc-cut',
+      serviceStatus: 'ARCHIVED',
+      operationId: 'operation-0123456789ab',
+    },
+    answer: ok({ catalogEdit: 'SET_SERVICE_STATUS' }),
+    expected: { catalogEdit: 'SET_SERVICE_STATUS' },
+  },
   sweepPositionImagesOnBodyChange: {
     pipeline: 'sweepProgramImages',
     input: writeEvent({ docId: 'role-1' }),
@@ -1839,7 +1863,7 @@ describe('main.ts — the composition root', () => {
 
   it('covers every export with a pipeline case — no export runs a Phase 3a handler', () => {
     expect(FLIPPED_EXPORTS).toEqual([...EXPORTS]);
-    expect(FLIPPED_EXPORTS).toHaveLength(73);
+    expect(FLIPPED_EXPORTS).toHaveLength(74);
   });
 
   describe('flips 1–3, Phase 4a and pass F — every export runs exactly its own pipeline', () => {

@@ -1,0 +1,225 @@
+<ng-container *transloco="let t">
+  <ui-modal-sheet
+    sheetId="services-service-sheet"
+    labelledBy="services-service-sheet-title"
+    [closeLabel]="t('admin.services.close')"
+    [open]="!closing()"
+    [closing]="closing()"
+    data-testid="services-service-sheet"
+    (dismissed)="dismiss()"
+    (closeFinished)="finished()"
+  >
+    <span sheet-title>{{ title() ?? t('admin.services.service.new') }}</span>
+    <div class="lib-catalogue-sheet__form" uiHeaderProminence="increased">
+      <h2
+        id="services-service-sheet-title"
+        uiSheetLargeTitle
+        uiText
+        uiFont="largeTitle"
+      >
+        {{ title() ?? t('admin.services.service.new') }}
+      </h2>
+      @if (refusal(); as refused) {
+      <ui-notice
+        uiTone="destructive"
+        uiAnnounce="polite"
+        data-testid="services-save-error"
+        >{{ refused }}</ui-notice
+      >
+      }
+
+      <!-- WHAT IT IS, one language at a time (the programs sheets' rule,
+           owner 2026-11-27): the switch names each language under its own
+           name, and the two fields show the one in view. -->
+      <section class="lib-catalogue-sheet__section">
+        <ui-section-header
+          ><h3 uiTitle>
+            {{ t('admin.services.service.about') }}
+          </h3></ui-section-header
+        >
+        @if (manyLanguages) {
+        <ui-segmented-control
+          [uiSegments]="languageSegments()"
+          [uiSelectedId]="language()"
+          [uiLabel]="t('admin.services.language')"
+          data-testid="services-language"
+          (uiPicked)="pickLanguage($event)"
+        />
+        }
+        <label class="lib-catalogue-sheet__field" for="services-service-name"
+          ><span uiText uiFont="footnote" uiForegroundStyle="secondary"
+            >{{ t('admin.services.service.name') }}</span
+          ><input
+            id="services-service-name"
+            type="text"
+            uiTextField
+            uiControlSize="large"
+            autocomplete="off"
+            [attr.data-sheet-autofocus]="service() === null ? '' : null"
+            [attr.lang]="language()"
+            [attr.data-testid]="'services-service-name-' + language()"
+            [readonly]="saving()"
+            [value]="name()[language()]"
+            (input)="typeName($event)"
+        /></label>
+        <label
+          class="lib-catalogue-sheet__field"
+          for="services-service-description"
+          ><span uiText uiFont="footnote" uiForegroundStyle="secondary"
+            >{{ t('admin.services.service.description') }}</span
+          ><textarea
+            id="services-service-description"
+            uiTextField
+            uiControlSize="large"
+            rows="3"
+            [attr.lang]="language()"
+            [attr.data-testid]="'services-service-description-' + language()"
+            [readonly]="saving()"
+            [value]="description()[language()]"
+            (input)="typeDescription($event)"
+          ></textarea
+          ><span uiText uiFont="footnote" uiForegroundStyle="secondary"
+            >{{ t('admin.services.service.descriptionHint') }}</span
+          ></label
+        >
+      </section>
+
+      <!-- THE TERMS as a settings list (≙ a Form section): each row its
+           label and, trailing, its value — the category a menu, each
+           figure a typed field with its unit, «Популярна» a switch. -->
+      <section class="lib-catalogue-sheet__section">
+        <ui-section-header
+          ><h3 uiTitle>
+            {{ t('admin.services.service.terms') }}
+          </h3></ui-section-header
+        >
+        <ui-stack uiSpacing="compact">
+          <ul uiListGroup>
+            <li uiListRow uiSize="regular" uiTrailingDrops>
+              <span>{{ t('admin.services.service.category') }}</span>
+              <ui-choice-menu
+                uiTrailing
+                [uiOptions]="categoryOptions()"
+                [uiSelectedId]="category()"
+                [uiLabel]="t('admin.services.service.category')"
+                uiTestId="services-service-category"
+                [(uiPresented)]="categoryMenu"
+                (uiPicked)="pickCategory($event)"
+              />
+            </li>
+            <li uiListRow uiSize="regular" uiLabelWraps>
+              <span>{{ t('admin.services.service.price') }}</span>
+              <ui-unit-field
+                uiTrailing
+                [uiValue]="priceText()"
+                [uiUnit]="priceUnit()"
+                [uiMin]="0"
+                [uiLabel]="t('admin.services.service.price')"
+                [uiDisabled]="saving()"
+                uiTestId="services-service-price"
+                (uiValueChange)="setPrice($event)"
+              />
+            </li>
+            <li uiListRow uiSize="regular" uiLabelWraps>
+              <span>{{ t('admin.services.service.duration') }}</span>
+              <ui-unit-field
+                uiTrailing
+                uiInputMode="numeric"
+                [uiValue]="'' + durationMinutes()"
+                [uiUnit]="t('admin.services.minutes')"
+                [uiMin]="1"
+                [uiLabel]="t('admin.services.service.duration')"
+                [uiDisabled]="saving()"
+                uiTestId="services-service-duration"
+                (uiValueChange)="setMinutes('duration', $event)"
+              />
+            </li>
+            <li uiListRow uiSize="regular" uiLabelWraps>
+              <span>{{ t('admin.services.service.setup') }}</span>
+              <ui-unit-field
+                uiTrailing
+                uiInputMode="numeric"
+                [uiValue]="'' + setupMinutes()"
+                [uiUnit]="t('admin.services.minutes')"
+                [uiMin]="0"
+                [uiLabel]="t('admin.services.service.setup')"
+                [uiDisabled]="saving()"
+                uiTestId="services-service-setup"
+                (uiValueChange)="setMinutes('setup', $event)"
+              />
+            </li>
+            <li uiListRow uiSize="regular" uiLabelWraps>
+              <span>{{ t('admin.services.service.cleanup') }}</span>
+              <ui-unit-field
+                uiTrailing
+                uiInputMode="numeric"
+                [uiValue]="'' + cleanupMinutes()"
+                [uiUnit]="t('admin.services.minutes')"
+                [uiMin]="0"
+                [uiLabel]="t('admin.services.service.cleanup')"
+                [uiDisabled]="saving()"
+                uiTestId="services-service-cleanup"
+                (uiValueChange)="setMinutes('cleanup', $event)"
+              />
+            </li>
+            <li uiListRow uiSize="regular" uiLabelWraps>
+              <span>{{ t('admin.services.service.popular') }}</span>
+              <button
+                uiSwitch
+                uiTrailing
+                [uiOn]="popular()"
+                [disabled]="saving()"
+                [attr.aria-label]="t('admin.services.service.popular')"
+                data-testid="services-service-popular"
+                (uiOnChange)="popular.set($event)"
+              ></button>
+            </li>
+          </ul>
+          <p uiSectionFooter>{{ t('admin.services.service.termsFooter') }}</p>
+        </ui-stack>
+      </section>
+
+      <!-- ON THE BOOKING PAGE OR OFF IT: a stored service is archived,
+           never deleted — its visits and its place stay — and an archived
+           one comes back the same way. Saved at once. -->
+      @if (service() !== null) {
+      <section class="lib-catalogue-sheet__section">
+        <ui-stack uiSpacing="compact">
+          <ui-list-group>
+            <button
+              type="button"
+              uiListRow
+              uiSize="regular"
+              [uiInteractive]="true"
+              [uiRole]="archived() ? null : 'destructive'"
+              [disabled]="saving()"
+              data-testid="services-service-status"
+              (click)="turnStatus()"
+            >
+              {{ archived() ? t('admin.services.service.restore') :
+              t('admin.services.service.archive') }}
+            </button>
+          </ui-list-group>
+          <p uiSectionFooter>
+            {{ archived() ? t('admin.services.service.restoreFooter') :
+            t('admin.services.service.archiveFooter') }}
+          </p>
+        </ui-stack>
+      </section>
+      }
+    </div>
+    <ui-sheet-action-bar sheet-overlay [uiVisible]="true">
+      <button
+        type="button"
+        uiButton
+        uiPrimaryAction
+        [uiLoading]="saving()"
+        [disabled]="saving()"
+        data-testid="services-service-save"
+        (click)="save()"
+      >
+        {{ t('admin.services.save') }}
+      </button>
+    </ui-sheet-action-bar>
+  </ui-modal-sheet>
+</ng-container>

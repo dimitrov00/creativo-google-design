@@ -151,6 +151,7 @@ const ROUTES: Readonly<Record<string, Scan>> = {
     // An order to arrange needs two positions; the scan seeds its own.
     prepare: seedClosedPositions,
   },
+  'admin/services': { as: As.Owner, visit: '/admin/services' },
   'admin/team': { as: As.Owner, visit: '/admin/team' },
   'admin/team/permissions': { as: As.Owner, visit: '/admin/team/permissions' },
   'admin/team/permissions/:level': {
@@ -416,6 +417,20 @@ const OVERLAYS: readonly Overlay[] = [
     name: 'a program row’s place menu, while the list is arranged',
     on: 'admin/programs',
     taps: ['admin-order-start', '[data-testid^="admin-order-place-"]'],
+    opened: '.ui-menu__surface:popover-open',
+  },
+  {
+    name: 'the service editor sheet',
+    on: 'admin/services',
+    taps: [
+      '[data-testid^="services-row-"]:not([data-testid^="services-row-terms-"])',
+    ],
+    opened: 'services-service-sheet',
+  },
+  {
+    name: 'a service row’s place menu, while the list is arranged',
+    on: 'admin/services',
+    taps: ['services-order-start', '[data-testid^="services-order-place-"]'],
     opened: '.ui-menu__surface:popover-open',
   },
   {
