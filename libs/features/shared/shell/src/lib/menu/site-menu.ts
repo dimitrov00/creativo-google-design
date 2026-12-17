@@ -13,6 +13,8 @@ import {
   viewChild,
 } from '@angular/core';
 import {
+  UiButtonStyleDirective,
+  UiControlSizeDirective,
   UiLabelStyleDirective,
   UiTintDirective,
 } from '@creativo/ui/environment';
@@ -73,6 +75,8 @@ import { SiteSectionsService } from '../site-sections/site-sections.service';
   selector: 'cr-site-menu',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    UiButtonStyleDirective,
+    UiControlSizeDirective,
     UiLabelStyleDirective,
     LocaleThemeToggleComponent,
     RouterLink,

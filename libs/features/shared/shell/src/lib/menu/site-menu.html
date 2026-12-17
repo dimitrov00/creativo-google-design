@@ -45,12 +45,22 @@
                  the row is the gray utility chip, said once for the row
                  (≙ `.tint(.gray)` on its HStack): the prefs pair is neutral
                  on its own, and the profile chip and the ✕ beside it take
-                 the same ink, never an orange chip beside gray ones. -->
+                 the same ink, never an orange chip beside gray ones.
+                 Their style and rung are said for the row too
+                 (≙ `.buttonStyle(.bordered).controlSize(.regular)` on the
+                 HStack), on purpose and never left to the place: the menu
+                 is a presentation over the page (≙ `.fullScreenCover`), and
+                 what it holds does not stand in the bar its trigger stood
+                 in — from the schedule's floating bar (`cr-account-menu`)
+                 the place would hand these chips its large glass, from the
+                 header the page's filled capsule. -->
           <ui-stack
             uiAxis="horizontal"
             uiAlignment="center"
             uiSpacing="none"
             uiTint="neutral"
+            uiButtonStyle="bordered"
+            uiControlSize="regular"
           >
             <cr-locale-theme-toggle variant="toolbar" />
             <ui-spacer />
@@ -58,8 +68,6 @@
             <a
               routerLink="/account/profile"
               uiButton
-              uiButtonStyle="bordered"
-              uiControlSize="regular"
               data-testid="menu-profile"
               (click)="close()"
             >
@@ -75,8 +83,6 @@
               type="button"
               uiButton
               uiRole="close"
-              uiButtonStyle="bordered"
-              uiControlSize="regular"
               uiLabelStyle="iconOnly"
               class="cr-menu__close"
               data-testid="menu-close"

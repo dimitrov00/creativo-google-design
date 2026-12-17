@@ -57,6 +57,7 @@ import {
   registeredUserFixture,
   utcMs,
 } from '@core/testing';
+import { UiPageActions } from '@creativo/ui/patterns';
 import { SiteMenuComponent } from './site-menu';
 import { provideShellUiWords } from '../ui-words/ui-words.provider';
 
@@ -183,7 +184,17 @@ describe('SiteMenuComponent', () => {
     now?: UtcEpochMs;
     /** The stored catalogue the site anchors follow — a fresh project's unless given. */
     catalog?: CatalogReadPorts;
+    /**
+     * Declared inside a floating bar, as the schedule's `cr-account-menu`
+     * declares it: the menu and what it holds stand in `floatingBar`.
+     */
+    inFloatingBar?: boolean;
   }) {
+    if (inputs.inFloatingBar) {
+      TestBed.overrideComponent(SiteMenuComponent, {
+        add: { hostDirectives: [UiPageActions] },
+      });
+    }
     const principal: Principal = inputs.isAuthed
       ? ACTIVE_PRINCIPAL
       : ANONYMOUS_PRINCIPAL;
@@ -477,9 +488,35 @@ describe('SiteMenuComponent', () => {
     for (const chip of chips) {
       expect(chip).not.toBeNull();
       expect(chip!.getAttribute('data-button-style')).toBe('bordered');
+      expect(chip!.getAttribute('data-control-size')).toBe('regular');
       // One ink across the row: never an orange chip beside gray ones.
       expect(chip!.getAttribute('data-tint')).toBe('neutral');
       expect(chip!.hasAttribute('uitint')).toBe(false);
+      expect(chip!.hasAttribute('uibuttonstyle')).toBe(false);
+      expect(chip!.hasAttribute('uicontrolsize')).toBe(false);
+    }
+  });
+
+  /*
+   * The menu is a presentation over the page (≙ `.fullScreenCover`): what
+   * it holds does not stand in the bar its trigger stood in. Opened from
+   * the schedule's floating bar its row keeps the gray regular chip, never
+   * the bar's large glass (R13 is the bar's own controls').
+   */
+  it('keeps the row’s gray chip when it is opened from a floating bar', async () => {
+    const fixture = await render({
+      open: true,
+      isAuthed: true,
+      closeButton: true,
+      inFloatingBar: true,
+    });
+    const host: HTMLElement = fixture.nativeElement;
+    for (const id of ['menu-profile', 'menu-close']) {
+      const chip = host.querySelector(`[data-testid="${id}"]`);
+      expect(chip?.getAttribute('data-ui-context')).toBe('floatingBar');
+      expect(chip?.getAttribute('data-button-style')).toBe('bordered');
+      expect(chip?.getAttribute('data-control-size')).toBe('regular');
+      expect(chip?.getAttribute('data-tint')).toBe('neutral');
     }
   });
 
