@@ -1858,8 +1858,7 @@ box-shadow elevation that cards already carry, and the Non-Goals allow no
       `services-step/booking-services-step.css`
     - `libs/features/marketing/`:
       `careers/src/lib/marketing-careers/marketing-careers.css`; under
-      `landing/src/lib/`: `pages/home/locations/locations-map.css` (deleted
-      since: the map is a `ui-map`, ruling R20),
+      `landing/src/lib/`: `pages/home/locations/locations-map.css`,
       `pages/home/locations/locations.component.css`,
       `sections/courses/courses-section.component.css`,
       `sections/hiring/hiring-section.component.css`,
@@ -6192,7 +6191,7 @@ so this pull request starts from a `main` that holds PR 6.
     `button/button.css`, `chip/chip.css`, `person-tile/person-tile.css`,
     `switch/switch.css`, `map/map.css` (Modify)
   - `libs/features/marketing/landing/src/lib/pages/home/locations/locations-map.css`
-    (Modify; deleted since: the map is a `ui-map`, ruling R20)
+    (Modify)
   - `libs/features/shared/visits/src/lib/visits-browser/visit-pills.css` and
     `libs/features/staff/dashboard/src/lib/shared/staff-cluster.css` (Modify;
     deleted since: the toolbar's group is `uiToolbarItemGroup`, handoff A.6)
