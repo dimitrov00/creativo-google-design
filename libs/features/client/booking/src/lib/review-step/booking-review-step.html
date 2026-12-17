@@ -126,22 +126,26 @@
          with the open questions (which barber, which minute) now closed.
          The header's trailing Edit is the HIG affordance for "this list is
          changeable, elsewhere" — it rewinds to the step that owns the answer
-         instead of growing controls on every row. -->
+         instead of growing controls on every row.
+
+         EVERY HEAD ON THIS STEP is a section header with increased
+         prominence (≙ `.headerProminence(.increased)`, owner ruling R13
+         O15): the title3 role over the headline-sized cards it heads, the
+         small rung tall, its one action inside the column. The step is a
+         page, not a sheet, so each head says its prominence itself — said on
+         the column, it would reach the step's own title too. -->
     <ui-stack uiSpacing="compact" data-testid="booking-review-lines">
-      <div class="booking-review__section-head">
-        <span uiText uiFont="headline">
-          {{ t('booking.review.services') }}
-        </span>
+      <ui-section-header uiHeaderProminence="increased">
+        <h2 uiTitle>{{ t('booking.review.services') }}</h2>
         <!-- The pencil, not the word: an Edit affordance beside a heading is
              one of the glyphs HIG treats as self-evident, and the word cost
              a quarter of the row to say the same thing. It rewinds to the
              step that owns the answer rather than growing controls on every
-             card. -->
+             card. The heading gives it its plain, small look. -->
         <button
+          uiSectionAction
           type="button"
           uiButton
-          uiButtonStyle="plain"
-          uiControlSize="small"
           [title]="t('booking.review.edit')"
           data-testid="booking-review-edit-services"
           (click)="editServices()"
@@ -157,7 +161,7 @@
             />{{ t('booking.review.edit') }}</ui-label
           >
         </button>
-      </div>
+      </ui-section-header>
 
       @for (group of groups(); track group.key) {
       <ui-stack
@@ -253,11 +257,21 @@
          the visit because the cart cannot name them (a companion the shop
          seated). The same card anatomy as the lines above, without a price
          and without an Edit: they are the shop's arrangement, moved as they
-         are, and nothing here can change them. -->
+         are, and nothing here can change them.
+
+         Its head is this step's increased heading without an action, and
+         every increased heading stands the small rung tall (36,
+         section-header.css) with its title centred in it: the note starts
+         6px under the title3 line (24 in 36) where the old headline (23.4)
+         touched it, so the head stands about 13px taller. That is the
+         increased rhythm, kept on purpose: the same air every head on this
+         step has (owner ruling R13 O15). -->
     @if (riderLines().length > 0) {
     <ui-stack uiSpacing="compact" data-testid="booking-review-riders">
       <ui-stack uiSpacing="none">
-        <span uiText uiFont="headline">{{ t('booking.review.riders') }}</span>
+        <ui-section-header uiHeaderProminence="increased">
+          <h2 uiTitle>{{ t('booking.review.riders') }}</h2>
+        </ui-section-header>
         <span uiText uiFont="footnote" uiForegroundStyle="secondary">
           {{ t('booking.review.ridersNote') }}
         </span>
@@ -316,15 +330,12 @@
          note travels on the booking's contact snapshot. -->
     @if (isSignedIn() && account() !== null) {
     <ui-stack uiSpacing="compact" data-testid="booking-review-note-section">
-      <div class="booking-review__section-head">
-        <span uiText uiFont="headline">
-          {{ t('booking.review.noteTitle') }}
-        </span>
+      <ui-section-header uiHeaderProminence="increased">
+        <h2 uiTitle>{{ t('booking.review.noteTitle') }}</h2>
         <button
+          uiSectionAction
           type="button"
           uiButton
-          uiButtonStyle="plain"
-          uiControlSize="small"
           [title]="t('booking.review.noteEdit')"
           data-testid="booking-review-edit-note"
           (click)="noteSheetOpen.set(true)"
@@ -337,7 +348,7 @@
             />{{ t('booking.review.noteEdit') }}</ui-label
           >
         </button>
-      </div>
+      </ui-section-header>
       <ui-list-group>
         <button
           type="button"
@@ -387,15 +398,12 @@
            leaving mid-booking DELIBERATE — a full-width tap target one
            thumb-width from Confirm is easy to hit by accident, and it walks
            the user out of a flow they were finishing. -->
-      <div class="booking-review__section-head">
-        <span uiText uiFont="headline">
-          {{ t('booking.review.contact') }}
-        </span>
+      <ui-section-header uiHeaderProminence="increased">
+        <h2 uiTitle>{{ t('booking.review.contact') }}</h2>
         <button
+          uiSectionAction
           type="button"
           uiButton
-          uiButtonStyle="plain"
-          uiControlSize="small"
           [title]="t('booking.review.editContact')"
           data-testid="booking-review-edit-contact"
           (click)="contactSheetOpen.set(true)"
@@ -408,7 +416,7 @@
             />{{ t('booking.review.editContact') }}</ui-label
           >
         </button>
-      </div>
+      </ui-section-header>
 
       <ui-list-group>
         <!-- A stated fact now, not a control: the pencil above is the way

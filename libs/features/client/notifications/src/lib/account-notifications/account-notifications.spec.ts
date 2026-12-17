@@ -225,6 +225,12 @@ describe('AccountNotifications — the inbox page', () => {
     expect(news?.getAttribute('aria-label')).toBe(
       'Съобщение от салона: Нов салон в Лозенец',
     );
+    // A row that opens ends in the chevron the row draws (≙ a NavigationLink
+    // in a List, R23); the announcement opens nothing and draws none.
+    for (const row of [match, reminder, reward]) {
+      expect(row?.querySelectorAll('.ui-list-row__disclosure').length).toBe(1);
+    }
+    expect(news?.querySelector('[uiname="nav.disclosure"]') ?? null).toBeNull();
   });
 
   it('wraps a long title or detail onto more lines on every row, a link or a static one, instead of cutting it off', async () => {

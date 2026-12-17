@@ -175,19 +175,14 @@
           {{ translateRepositoryError() }}
         </p>
         } @default {
+        <!-- Words alone (owner ruling R1, 2026-12-16): the «Запази час» tile
+             above is on screen whenever this is, and it is the way to book,
+             so the empty state offers no second button for the same place
+             (≙ a ContentUnavailableView with no actions). -->
         <ui-empty-state>
           <p uiText uiFont="body" uiForegroundStyle="secondary">
             {{ t(emptyKey()) }}
           </p>
-          <a
-            uiActions
-            uiButton
-            uiButtonStyle="bordered"
-            routerLink="/book"
-            data-testid="account-upcoming-book-cta"
-          >
-            {{ t('account.upcoming.bookCta') }}
-          </a>
         </ui-empty-state>
         } }
       </ui-card>
@@ -237,7 +232,8 @@
              precedent). An OPEN item's row IS the way back in (owner
              ruling 2026-07-27, replacing the separate continue CTA): it
              deep-links into the onboarding personalization phase at its
-             own step, with the iOS disclosure chevron as the affordance —
+             own step, with the iOS disclosure chevron as the affordance (the
+             row draws it: a router row in a list, ≙ a NavigationLink) —
              and it is a CONTROL to the hand as well as to the eye
              (`uiInteractive`: the house hover and press, which a bare
              anchor on a row never had; client-card revision 3 §1.3 T0).
@@ -250,8 +246,8 @@
              the caller's own `.foregroundStyle(.secondary)` on each glyph,
              not a list's look. A settled row recedes whole to secondary
              ink; an open row keeps full-ink words, so the eye lands on
-             what is LEFT. Its disclosure is the row's trailing detail,
-             grey already.
+             what is LEFT. Its disclosure is the row's own, in the
+             tertiary ink iOS draws a disclosure in.
 
              Each item is ONE line beside a 20 status glyph and no disc, so
              it takes the `regular` rung (44, ≙ a one-line List row, as
@@ -293,9 +289,6 @@
             />
             {{ t('account.completion.items.' +
             keyWord(item.profileCompletionKey)) }}
-            <ng-container ngProjectAs="[uiTrailing]">
-              <ui-icon uiTrailing uiName="nav.disclosure" />
-            </ng-container>
           </a>
           } }
         </ui-list-group>

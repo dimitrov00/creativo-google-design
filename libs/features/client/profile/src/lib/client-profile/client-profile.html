@@ -206,7 +206,8 @@
            chevron: changing either channel is not offered (contact change
            is not shipped, D12(b)). A row that can't be tapped must not
            look like one; the footnote says why once, instead of a badge
-           per row shouting over the actual value. -->
+           per row shouting over the actual value, as the section's footer
+           (≙ `Section { } footer: { Text }`). -->
     <ui-stack uiSpacing="compact">
       <p uiText uiFont="footnote" uiForegroundStyle="secondary">
         {{ t('account.profile.sections.contact') }}
@@ -229,12 +230,7 @@
           >
         </ui-list-row>
       </ui-list-group>
-      <p
-        uiText
-        uiFont="footnote"
-        uiForegroundStyle="secondary"
-        data-testid="profile-contact-locked"
-      >
+      <p uiSectionFooter data-testid="profile-contact-locked">
         {{ t('account.profile.contactLocked') }}
       </p>
     </ui-stack>

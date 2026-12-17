@@ -382,6 +382,19 @@ describe('ClientOnboarding', () => {
       expect(query('phone-field-input')).not.toBeNull();
     });
 
+    it('sizes the about form large once, on its stack — every field takes it, none names it', () => {
+      const firstName = query('onboarding-first-name');
+      const lastName = query('onboarding-last-name');
+      const phone = query('onboarding-phone');
+      for (const field of [firstName, lastName, phone]) {
+        expect(field?.getAttribute('data-control-size')).toBe('large');
+        expect(field?.hasAttribute('uicontrolsize')).toBe(false);
+      }
+      expect(
+        firstName?.closest('[uicontrolsize]')?.getAttribute('uicontrolsize'),
+      ).toBe('large');
+    });
+
     it('keeps Continue disabled until the names are filled and the phone draft is valid', async () => {
       const submit = () => query<HTMLButtonElement>('onboarding-submit-about');
       expect(submit()?.disabled).toBe(true);

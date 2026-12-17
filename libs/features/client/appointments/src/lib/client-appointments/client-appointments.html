@@ -561,33 +561,33 @@
         }
       </ui-list-group>
 
-      <!-- Destructive LAST and on its own, per HIG: the window while
-           cancelling is still free, and the honest reason once the button
-           has gone — a control that silently disappears reads as a bug, not
-           as a policy. -->
+      <!-- Destructive LAST and on its own, per HIG: a destructive row in a
+           group of its own (≙ Calendar's «Delete Event» row,
+           `Section { Button(role: .destructive) } footer: { … }`), never a
+           pill, with the window while cancelling is still free as the
+           section's footer — and the honest reason once the row has gone: a
+           control that silently disappears reads as a bug, not as a
+           policy. -->
       @if (canCancel(visit.appointment)) {
       <ui-stack uiSpacing="compact">
-        <p
-          uiText
-          uiFont="footnote"
-          uiForegroundStyle="secondary"
-          data-testid="appointment-cancel-deadline"
-        >
+        <ui-list-group>
+          <button
+            type="button"
+            uiListRow
+            uiSize="regular"
+            uiRole="destructive"
+            [uiInteractive]="true"
+            data-testid="appointment-cancel-trigger"
+            [attr.data-appointment-id]="visit.id"
+            (click)="requestCancel(visit.appointment.id)"
+          >
+            {{ t('appointments.cancel.trigger') }}
+          </button>
+        </ui-list-group>
+        <p uiSectionFooter data-testid="appointment-cancel-deadline">
           {{ t('appointments.cancel.deadline', { deadline:
           cancellationDeadline(visit.appointment) }) }}
         </p>
-        <button
-          type="button"
-          uiButton
-          uiButtonStyle="bordered"
-          uiRole="destructive"
-          uiControlSize="large"
-          data-testid="appointment-cancel-trigger"
-          [attr.data-appointment-id]="visit.id"
-          (click)="requestCancel(visit.appointment.id)"
-        >
-          {{ t('appointments.cancel.trigger') }}
-        </button>
       </ui-stack>
       } @else if (windowClosed(visit.appointment)) {
       <p
