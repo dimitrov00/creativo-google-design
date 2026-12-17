@@ -133,6 +133,7 @@ export function visitEditorWordsOf(
     variant: copy('staff.visit.variant'),
     removeService: copy('staff.visit.removeService'),
     removeClient: copy('staff.visit.removeClient'),
+    remove: copy('staff.visit.remove'),
     visitCall: copy('staff.day.visitCall'),
     byCatalogue: copy('staff.visit.byCatalogue'),
     atShop: copy('staff.visit.atShop'),
@@ -953,6 +954,18 @@ export function removeClientName(
   words: VisitEditorWords,
 ): string {
   return `${words.removeClient}: ${label}`;
+}
+
+/**
+ * A party person's swipe action, spoken: «Премахни: Мартин». It starts with
+ * the word the action shows (WCAG 2.5.3), which the «−»'s «Махни от
+ * посещението» does not.
+ */
+export function removeActionName(
+  label: string,
+  words: VisitEditorWords,
+): string {
+  return `${words.remove}: ${label}`;
 }
 
 /** The dock's call, spoken: «Обади се — Мартин». */

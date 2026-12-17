@@ -10421,22 +10421,22 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     partOf: 'ui-swipe-actions',
     api: [
       {
-        name: 'uiTint',
+        name: 'uiRole',
         apiKind: 'INPUT',
-        valueType: 'UiSwipeActionTint',
-        values: "'neutral' | 'destructive'",
-        default: "'neutral'",
+        valueType: 'UiSwipeActionRole | null',
+        values: "'destructive'",
+        default: 'null',
         required: false,
-        doc: '',
+        doc: '≙ `Button(role:)`: `destructive` fills the action red.',
       },
     ],
     slots: [],
     cssVars: [],
     hostAttrs: [
       {
-        name: 'data-tint',
-        values: "'neutral' | 'destructive'",
-        inputs: ['uiTint'],
+        name: 'data-role',
+        values: "'destructive'",
+        inputs: ['uiRole'],
         doc: '',
       },
       {

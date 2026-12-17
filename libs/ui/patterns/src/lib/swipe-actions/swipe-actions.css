@@ -30,12 +30,13 @@
      clipped, so a focus ring and the press scale are whole. Standing in a
      list, the corners are the ones the group writes for the row it wraps
      (list-group.css): the prominent rung at the run's ends, the subtle one
-     between. */
+     between. The wrapper takes the same corners while it holds focus
+     (below), so its ring follows the segment. */
   .ui-swipe-actions[data-swipe] {
     overflow: clip;
   }
 
-  .ui-swipe-actions[data-ui-context='list'][data-swipe] {
+  .ui-swipe-actions[data-ui-context='list']:is([data-swipe], :focus-visible) {
     border-start-start-radius: var(
       --ui-list-row-start-radius,
       var(--control-radius-subtle)
@@ -53,6 +54,19 @@
       var(--control-radius-subtle)
     );
     corner-shape: var(--sys-corner-shape);
+  }
+
+  /* THE WRAPPER HOLDS FOCUS only for a row with no control of its own
+     that takes it, when the row closes with focus on one of its actions
+     (Escape, or an action that ran and left the row in place;
+     swipe-actions.ts), standing in for the row as a group named by it: it
+     rings the row as the house rings a focused row (modifiers.css), and
+     paints over the row after it, as a focused row does in a list
+     (list-row.css). */
+  .ui-swipe-actions:focus-visible {
+    z-index: 1;
+    outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);
+    outline-offset: var(--sys-focus-ring-offset);
   }
 
   /* THE ROW: whatever was wrapped. It slides whole — its words are never
@@ -126,15 +140,17 @@
         var(--sys-motion-ease-standard);
   }
 
-  /* ON THE RED the layer is mixed from the theme's ground, not from the
-     word's white — the direction `ui-button`'s filled variants press in.
+  /* A DESTRUCTIVE ROLE IS RED (≙ `Button(role: .destructive)` inside
+     `.swipeActions`). ON THE RED the layer is mixed from the theme's
+     ground, not from the word's white — the direction `ui-button`'s filled
+     variants press in.
      In light the ground IS white, so it is the house layer to the digit:
      the word reads 5.62:1 at rest, 5.14 hovered, 4.95 pressed. In dark the
      red is the lighter #d32f2f, 4.98:1 under its white word, and the
      house layer's 12 % and 16 % more white took that word to 4.24 and
      4.00; the ground there is black, the red deepens instead, and the
      word reads 6.11 and 6.56. Never under the house's 4.6. */
-  .ui-swipe-action[data-tint='destructive'] {
+  .ui-swipe-action[data-role='destructive'] {
     background-color: var(--sys-color-destructive);
     color: var(--sys-color-on-destructive);
     --ui-swipe-action-hover: color-mix(

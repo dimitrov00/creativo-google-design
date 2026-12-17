@@ -2675,6 +2675,16 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/swipe-actions/swipe-actions.ts': [
     {
+      date: '2026-12-17',
+      subject:
+        'fix(ui): a closing swipe row hands focus to the control tab came from',
+    },
+    {
+      date: '2026-12-17',
+      subject:
+        "feat(ui): swipe actions say destructive as a role and take the page's dismissals first",
+    },
+    {
       date: '2026-12-16',
       subject:
         'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',

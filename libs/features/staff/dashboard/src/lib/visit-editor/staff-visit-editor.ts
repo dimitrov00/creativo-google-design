@@ -6,7 +6,6 @@ import {
 } from './frame-draft';
 import { commitOf, draftCommitLegsOf, seedDraft, spanOf } from './visit-seed';
 import { SHEET_STAGED, climbStages } from '../staged-render';
-import { SwipeToDeleteDirective } from '../swipe-to-delete/swipe-to-delete.directive';
 import { NgTemplateOutlet } from '@angular/common';
 import type { RowVerb } from '../row-verb';
 import { clientQueryShapeWords } from '../tag-words';
@@ -58,6 +57,7 @@ import {
   frameVerdictVm,
   legRowsVm,
   peerLine,
+  removeActionName,
   removeClientName,
   resolutionHeadOf,
   sheetTitleOf,
@@ -158,6 +158,7 @@ import { StaffEventHead } from '@creativo/features/shared/visits';
 import { intlLocaleOf } from '@creativo/infrastructure/i18n';
 import { formatCurrencyUnit, formatDayPill } from '@creativo/ui/wall-clock';
 import { injectFrameFullscreen } from '../shared/frame-fullscreen';
+import { injectRowFocus } from '../shared/row-focus';
 import { UiFlow, UiScrollColumn, UiSpacer, UiStack } from '@creativo/ui/layout';
 import {
   UiMaterialDirective,
@@ -177,6 +178,8 @@ import {
   UiMenuTrigger,
   UiSheetActionBar,
   UiSheetHeadline,
+  UiSwipeAction,
+  UiSwipeActions,
 } from '@creativo/ui/patterns';
 import {
   UiButtonStyleDirective,
@@ -236,7 +239,6 @@ const TRACK_DAY_END: TrackMinute = TrackMinute.ofProven(DAY_MINUTES);
   selector: 'lib-staff-visit-editor',
   imports: [
     NgTemplateOutlet,
-    SwipeToDeleteDirective,
     StaffTimeGrid,
     TranslocoDirective,
     UiAvatar,
@@ -278,6 +280,8 @@ const TRACK_DAY_END: TrackMinute = TrackMinute.ofProven(DAY_MINUTES);
     UiTextField,
     UiSearchField,
     UiSheetHeadline,
+    UiSwipeAction,
+    UiSwipeActions,
     UiTimeField,
     UiUnitField,
     UiVisuallyHiddenDirective,
@@ -317,6 +321,7 @@ export class StaffVisitEditor {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly rowFocus = injectRowFocus();
   private readonly transloco = inject(TranslocoService);
   private readonly copyTable = toSignal(this.transloco.selectTranslation());
   private readonly clock = inject(CLOCK_PORTS);
@@ -1535,6 +1540,7 @@ export class StaffVisitEditor {
 
   protected removeLeg(seatId: SeatId): void {
     this.legMenu.set(null);
+    this.rowFocus('staff-visit-remove-leg- staff-visit-add-service');
     const seats = this.seatsOf(seatId);
     this.draft.update((draft) => ({
       ...draft,
@@ -1562,6 +1568,9 @@ export class StaffVisitEditor {
   protected removeClientName(client: DraftClient): string {
     return removeClientName(client.label, this.words());
   }
+
+  protected readonly removeActionName = (client: DraftClient): string =>
+    removeActionName(client.label, this.words());
 
   protected openNote(): void {
     this.noteOpen.set(true);
@@ -1661,6 +1670,9 @@ export class StaffVisitEditor {
     this.pickers.toggleClient(option);
   }
   protected removeClient(clientId: DraftPersonKey): void {
+    this.rowFocus(
+      'staff-visit-remove-client- staff-visit-client-row- staff-visit-add-client',
+    );
     this.pickers.removeClient(clientId);
   }
   protected readonly clientsRemovable = this.pickers.clientsRemovable;

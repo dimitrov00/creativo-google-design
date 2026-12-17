@@ -115,6 +115,8 @@ export type VisitEditorWords = {
   readonly variant: string;
   readonly removeService: string;
   readonly removeClient: string;
+  /** «Премахни» — the word a row's swipe action shows. */
+  readonly remove: string;
   readonly visitCall: string;
   /* The dock. */
   readonly byCatalogue: string;

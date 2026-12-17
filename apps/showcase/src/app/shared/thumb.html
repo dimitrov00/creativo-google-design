@@ -386,6 +386,9 @@
       >(128)</ui-rating
     >
     } @case ('swipe-actions') {
+    <!-- A picture of a swiped row: the row in its own ui-swipe-actions, as
+         in use (which brings the element's sheet, so the segments beside it
+         are drawn as the swipe shows them), its actions laid out beside. -->
     <ui-stack
       uiAxis="horizontal"
       uiSpacing="tight"
@@ -393,12 +396,14 @@
       uiFrameWidth="17rem"
     >
       <ui-list-group uiFrame uiFrameWidth="7.5rem">
-        <ui-list-row uiSize="regular">Craft night</ui-list-row>
+        <ui-swipe-actions>
+          <ui-list-row uiSize="regular">Craft night</ui-list-row>
+        </ui-swipe-actions>
       </ui-list-group>
       <button uiSwipeAction>
         <ui-icon uiName="program.duplicate" />Duplicate
       </button>
-      <button uiSwipeAction uiTint="destructive">
+      <button uiSwipeAction uiRole="destructive">
         <ui-icon uiName="booking.removeLine" />Delete
       </button>
     </ui-stack>

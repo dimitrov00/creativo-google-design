@@ -1313,123 +1313,122 @@
            seat's person and variant chips, and the way off. No money — that
            is ПЛАЩАНЕ's — and no counter: the same service twice is two
            rows, each a seat with its own time and price, and the fold that
-           hid that is gone. Swipe removes; the trailing «−» is the visible
-           way, the alternative HIG asks a swipe to have. -->
-      <li
-        class="staff-visit__swipe"
-        libSwipeToDelete
-        [attr.data-testid]="'staff-visit-leg-' + leg.seatId"
-        (deleted)="removeLeg(leg.seatId)"
-      >
-        <!-- CENTRED, not leading-aligned: most rows are one line now, and a
-             top-aligned title beside a centred «−» read as a slip. A two-line
-             body centres as a block, its chips still on its middle. -->
-        <ui-list-row
-          uiSize="large"
-          uiLabelWraps
-          class="staff-visit__swipe-content"
-        >
-          <span class="staff-visit__leg-body">
-            <span uiText uiFont="callout" uiWeight="medium"
-              >{{ leg.service }}</span
-            >
-            <!-- Only when it says something the title does not: minutes on
-                 a multi-service visit, another chair's barber, overridden
-                 terms. Empty, it takes no line. -->
-            <span
-              uiText
-              uiFont="footnote"
-              uiForegroundStyle="secondary"
-              class="staff-visit__figures staff-visit__leg-line"
-              [class.staff-visit__leg-line--blank]="!leg.line"
-              [attr.data-testid]="'staff-visit-leg-line-' + leg.seatId"
-              >{{ leg.line }}</span
-            >
-          </span>
-          <span uiTrailing class="staff-visit__leg-chips">
-            <!-- A STORED SEAT reads, as a gone visit's row does: its line says
-                 whose seat and which variant, and no edit command carries
-                 either. An added seat offers both. -->
-            @if (!leg.stored && draft().clients.length > 1) {
-            <ui-choice-menu
-              [uiOptions]="legClientOptions()"
-              [uiSelectedId]="leg.clientId"
-              [uiLabel]="t('staff.visit.forWhom')"
-              [uiPresented]="isLegMenu(leg.seatId, LegMenuFace.Client)"
-              (uiPresentedChange)="setLegMenu(leg.seatId, LegMenuFace.Client, $event)"
-              (uiPicked)="setLegClient(leg.seatId, $event)"
-            >
+           hid that is gone. Swipe removes (≙ `.swipeActions` with a
+           `Button(role: .destructive)`: the red «Премахни» behind the
+           trailing edge, which a full swipe runs); the trailing «−» is the
+           visible way, the alternative HIG asks a swipe to have. -->
+      <li [attr.data-testid]="'staff-visit-leg-' + leg.seatId">
+        <ui-swipe-actions>
+          <!-- CENTRED, not leading-aligned: most rows are one line now, and a
+               top-aligned title beside a centred «−» read as a slip. A two-line
+               body centres as a block, its chips still on its middle. -->
+          <ui-list-row uiSize="large" uiLabelWraps>
+            <span class="staff-visit__leg-body">
+              <span uiText uiFont="callout" uiWeight="medium"
+                >{{ leg.service }}</span
+              >
+              <!-- Only when it says something the title does not: minutes on
+                   a multi-service visit, another chair's barber, overridden
+                   terms. Empty, it takes no line. -->
+              <span
+                uiText
+                uiFont="footnote"
+                uiForegroundStyle="secondary"
+                class="staff-visit__figures staff-visit__leg-line"
+                [class.staff-visit__leg-line--blank]="!leg.line"
+                [attr.data-testid]="'staff-visit-leg-line-' + leg.seatId"
+                >{{ leg.line }}</span
+              >
+            </span>
+            <span uiTrailing class="staff-visit__leg-chips">
+              <!-- A STORED SEAT reads, as a gone visit's row does: its line says
+                   whose seat and which variant, and no edit command carries
+                   either. An added seat offers both. -->
+              @if (!leg.stored && draft().clients.length > 1) {
+              <ui-choice-menu
+                [uiOptions]="legClientOptions()"
+                [uiSelectedId]="leg.clientId"
+                [uiLabel]="t('staff.visit.forWhom')"
+                [uiPresented]="isLegMenu(leg.seatId, LegMenuFace.Client)"
+                (uiPresentedChange)="setLegMenu(leg.seatId, LegMenuFace.Client, $event)"
+                (uiPicked)="setLegClient(leg.seatId, $event)"
+              >
+                <button
+                  type="button"
+                  uiButton
+                  uiMenuTrigger
+                  class="staff-visit__leg-face-chip"
+                  [attr.data-testid]="'staff-visit-leg-person-' + leg.seatId"
+                  (click)="setLegMenu(leg.seatId, LegMenuFace.Client, true)"
+                >
+                  <ui-label uiLabelStyle="iconOnly">
+                    <ui-avatar
+                      uiLabelIcon
+                      aria-hidden="true"
+                      [uiName]="leg.clientLabel"
+                      uiControlSize="small"
+                    />
+                    {{ leg.forWhomName }}
+                  </ui-label>
+                </button>
+              </ui-choice-menu>
+              } @if (!leg.stored && leg.variantChoices.length > 0) {
+              <ui-choice-menu
+                [uiOptions]="leg.variantChoices"
+                [uiSelectedId]="leg.variantKey"
+                [uiLabel]="t('staff.visit.variant')"
+                [uiPresented]="isLegMenu(leg.seatId, LegMenuFace.Variant)"
+                (uiPresentedChange)="setLegMenu(leg.seatId, LegMenuFace.Variant, $event)"
+                (uiPicked)="pickLegVariant(leg.seatId, $event)"
+              >
+                <!-- An ICON (owner, 2026-09-09): the variant's name is in the
+                     title, joined with the dot the picker uses. -->
+                <button
+                  type="button"
+                  uiButton
+                  uiMenuTrigger
+                  class="staff-visit__leg-variant-chip"
+                  [attr.data-testid]="'staff-visit-leg-variant-' + leg.seatId"
+                  (click)="setLegMenu(leg.seatId, LegMenuFace.Variant, true)"
+                >
+                  <ui-label uiIcon="service.variants" uiLabelStyle="iconOnly"
+                    >{{ leg.variantName }}</ui-label
+                  >
+                </button>
+              </ui-choice-menu>
+              }
+              <!-- THE WAY OFF, in sight: the same tinted capsule the variant
+                   chip beside it wears (owner, 2026-09-10: a bare glyph next
+                   to a material chip read as two grammars), red under the
+                   thumb. The swipe is the fast path; this is the honest one. -->
               <button
                 type="button"
                 uiButton
-                uiMenuTrigger
-                class="staff-visit__leg-face-chip"
-                [attr.data-testid]="'staff-visit-leg-person-' + leg.seatId"
-                (click)="setLegMenu(leg.seatId, LegMenuFace.Client, true)"
+                class="staff-visit__leg-remove"
+                [attr.data-testid]="'staff-visit-remove-leg-' + leg.seatId"
+                (click)="removeLeg(leg.seatId)"
               >
-                <ui-label uiLabelStyle="iconOnly">
-                  <ui-avatar
-                    uiLabelIcon
-                    aria-hidden="true"
-                    [uiName]="leg.clientLabel"
-                    uiControlSize="small"
-                  />
-                  {{ leg.forWhomName }}
-                </ui-label>
-              </button>
-            </ui-choice-menu>
-            } @if (!leg.stored && leg.variantChoices.length > 0) {
-            <ui-choice-menu
-              [uiOptions]="leg.variantChoices"
-              [uiSelectedId]="leg.variantKey"
-              [uiLabel]="t('staff.visit.variant')"
-              [uiPresented]="isLegMenu(leg.seatId, LegMenuFace.Variant)"
-              (uiPresentedChange)="setLegMenu(leg.seatId, LegMenuFace.Variant, $event)"
-              (uiPicked)="pickLegVariant(leg.seatId, $event)"
-            >
-              <!-- An ICON (owner, 2026-09-09): the variant's name is in the
-                   title, joined with the dot the picker uses. -->
-              <button
-                type="button"
-                uiButton
-                uiMenuTrigger
-                class="staff-visit__leg-variant-chip"
-                [attr.data-testid]="'staff-visit-leg-variant-' + leg.seatId"
-                (click)="setLegMenu(leg.seatId, LegMenuFace.Variant, true)"
-              >
-                <ui-label uiIcon="service.variants" uiLabelStyle="iconOnly"
-                  >{{ leg.variantName }}</ui-label
+                <ui-label uiIcon="action.remove" uiLabelStyle="iconOnly"
+                  >{{ leg.removeName }}</ui-label
                 >
               </button>
-            </ui-choice-menu>
-            }
-            <!-- THE WAY OFF, in sight: the same tinted capsule the variant
-                 chip beside it wears (owner, 2026-09-10: a bare glyph next
-                 to a material chip read as two grammars), red under the
-                 thumb. The swipe is the fast path; this is the honest one. -->
-            <button
-              type="button"
-              uiButton
-              class="staff-visit__leg-remove"
-              [attr.data-testid]="'staff-visit-remove-leg-' + leg.seatId"
-              (click)="removeLeg(leg.seatId)"
-            >
-              <ui-label uiIcon="action.remove" uiLabelStyle="iconOnly"
-                >{{ leg.removeName }}</ui-label
-              >
-            </button>
-          </span>
-        </ui-list-row>
-        <!-- The act a swipe reveals — a real button, always in the DOM. -->
-        <button
-          type="button"
-          class="staff-visit__swipe-action"
-          [attr.aria-label]="leg.removeName"
-          [attr.data-testid]="'staff-visit-swipe-leg-' + leg.seatId"
-          (click)="removeLeg(leg.seatId)"
-        >
-          <ui-icon uiName="booking.removeLine" />
-        </button>
+            </span>
+          </ui-list-row>
+          <!-- The act a swipe reveals — a real button in the tab order, after
+               the row's «−»: focus arriving on it opens the edge. Named as the
+               «−» is, which starts with the word it shows. -->
+          <button
+            uiSwipeAction
+            uiTrailing
+            uiRole="destructive"
+            [attr.aria-label]="leg.removeName"
+            [attr.data-testid]="'staff-visit-swipe-leg-' + leg.seatId"
+            (click)="removeLeg(leg.seatId)"
+          >
+            <ui-icon uiName="booking.removeLine" />
+            {{ t('staff.visit.remove') }}
+          </button>
+        </ui-swipe-actions>
       </li>
       } }
       <!-- THE ADD ROW (owner, 2026-09-17: "make add service an action sheet
@@ -1750,55 +1749,51 @@
            trailing «−» that is the visible way HIG asks a swipe to have.
            They leave with their services (a seat IS a service for a
            person); the last person is the visit's and offers no «−». -->
-      <li
-        class="staff-visit__swipe"
-        libSwipeToDelete
-        [attr.data-testid]="'staff-visit-client-' + client.id + '-swipe'"
-        (deleted)="removeClient(client.id)"
-      >
-        <ui-list-row
-          uiSize="large"
-          uiLabelWraps
-          class="staff-visit__swipe-content"
-          [uiInteractive]="true"
-        >
-          <span uiLeading>
-            <ui-avatar [uiName]="client.label" />
-          </span>
-          <button
-            type="button"
-            class="staff-visit__row-press"
-            [attr.data-testid]="'staff-visit-client-row-' + client.id"
-            (click)="openClient(client.id)"
-          >
-            <ng-container
-              *ngTemplateOutlet="clientLines; context: { $implicit: client }"
-            />
-          </button>
-          <span uiTrailing>
+      <li [attr.data-testid]="'staff-visit-client-' + client.id + '-swipe'">
+        <ui-swipe-actions>
+          <ui-list-row uiSize="large" uiLabelWraps [uiInteractive]="true">
+            <span uiLeading>
+              <ui-avatar [uiName]="client.label" />
+            </span>
             <button
               type="button"
-              uiButton
-              class="staff-visit__leg-remove"
-              [attr.data-testid]="'staff-visit-remove-client-' + client.id"
-              (click)="removeClient(client.id)"
+              class="staff-visit__row-press"
+              [attr.data-testid]="'staff-visit-client-row-' + client.id"
+              (click)="openClient(client.id)"
             >
-              <ui-label uiIcon="action.remove" uiLabelStyle="iconOnly"
-                >{{ removeClientName(client) }}</ui-label
-              >
+              <ng-container
+                *ngTemplateOutlet="clientLines; context: { $implicit: client }"
+              />
             </button>
-          </span>
-        </ui-list-row>
-        <!-- The act a swipe reveals — a real button, always in the DOM. -->
-        <button
-          type="button"
-          class="staff-visit__swipe-action"
-          [attr.aria-label]="removeClientName(client)"
-          [attr.data-testid]="'staff-visit-swipe-client-' + client.id"
-          (click)="removeClient(client.id)"
-        >
-          <ui-icon uiName="booking.removeLine" />
-        </button>
+            <span uiTrailing>
+              <button
+                type="button"
+                uiButton
+                class="staff-visit__leg-remove"
+                [attr.data-testid]="'staff-visit-remove-client-' + client.id"
+                (click)="removeClient(client.id)"
+              >
+                <ui-label uiIcon="action.remove" uiLabelStyle="iconOnly"
+                  >{{ removeClientName(client) }}</ui-label
+                >
+              </button>
+            </span>
+          </ui-list-row>
+          <!-- The act a swipe reveals — a real button in the tab order. Its
+               name starts with the word it shows («Премахни: Синът»), which the
+               «−»'s «Махни от посещението» does not. -->
+          <button
+            uiSwipeAction
+            uiTrailing
+            uiRole="destructive"
+            [attr.aria-label]="removeActionName(client)"
+            [attr.data-testid]="'staff-visit-swipe-client-' + client.id"
+            (click)="removeClient(client.id)"
+          >
+            <ui-icon uiName="booking.removeLine" />
+            {{ t('staff.visit.remove') }}
+          </button>
+        </ui-swipe-actions>
       </li>
       } @else {
       <!-- THE ONE PERSON: the whole row is the door to their page. -->

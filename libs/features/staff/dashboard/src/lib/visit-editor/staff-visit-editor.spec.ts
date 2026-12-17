@@ -1081,12 +1081,96 @@ describe('StaffVisitEditor', () => {
     // (Read on screen: the «−»'s hidden name repeats it.)
     expect(visibleText(row)).toContain('Класическо подстригване');
 
-    // The «−» removes the seat; the swipe's own act is a button too.
-    expect(find(host, 'staff-visit-swipe-leg-seat-beard')?.tagName).toBe(
-      'BUTTON',
+    // The «−» removes the seat; the swipe's act is the row's swipe action
+    // (≙ `.swipeActions` with a `Button(role: .destructive)`): red behind
+    // the trailing edge, a glyph over «Премахни», named as the «−» is.
+    const act = find(host, 'staff-visit-swipe-leg-seat-beard');
+    expect(act?.tagName).toBe('BUTTON');
+    expect(act?.getAttribute('data-role')).toBe('destructive');
+    expect(act?.getAttribute('data-edge')).toBe('trailing');
+    const swipe = act?.closest('ui-swipe-actions');
+    expect(swipe?.querySelector('ui-list-row')).not.toBeNull();
+    expect(
+      find(host, 'staff-visit-leg-seat-beard')?.contains(swipe ?? null),
+    ).toBe(true);
+    expect(visibleText(act).trim()).toBe('Премахни');
+    expect(act?.getAttribute('aria-label')).toBe(
+      nameOf(find(host, 'staff-visit-remove-leg-seat-beard')),
     );
     click(host, 'staff-visit-remove-leg-seat-cut');
     expect(find(host, 'staff-visit-leg-seat-cut')).toBeNull();
+    // The act runs the same removal: a full swipe presses it.
+    click(host, 'staff-visit-swipe-leg-seat-beard');
+    expect(find(host, 'staff-visit-leg-seat-beard')).toBeNull();
+  });
+
+  it('opens a service row for a focused act, and takes the Escape that puts it back away from the sheet', () => {
+    const host = render();
+    document.body.appendChild(host);
+    const heard: string[] = [];
+    // The sheet's own Escape listens on a box around the editor.
+    host.addEventListener('keydown', (event) => heard.push(event.key));
+    const act = find(host, 'staff-visit-swipe-leg-seat-beard');
+    const swipe = act?.closest<HTMLElement>('ui-swipe-actions');
+
+    // The keyboard path: Tab from the «−» lands on the act, which shows.
+    act?.focus();
+    fixture.detectChanges();
+    expect(swipe?.getAttribute('data-swipe')).toBe('trailing');
+
+    act?.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    fixture.detectChanges();
+    expect(swipe?.style.getPropertyValue('--ui-swipe-offset')).toBe('0px');
+    expect(heard).toEqual([]);
+    // Focus goes back to the row, to the control Tab came from: the «−».
+    expect(document.activeElement).toBe(
+      find(host, 'staff-visit-remove-leg-seat-beard'),
+    );
+    // Nothing was removed, and the next Escape is the sheet's.
+    expect(find(host, 'staff-visit-leg-seat-beard')).not.toBeNull();
+    find(host, 'staff-visit-remove-leg-seat-beard')?.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    );
+    expect(heard).toEqual(['Escape']);
+    host.remove();
+  });
+
+  it('hands focus on when a focused service row leaves: to the «−» of the row below, then to the add row', () => {
+    const host = render();
+    document.body.appendChild(host);
+    // The keyboard path: Tab reaches the act, Return presses it.
+    const act = find(host, 'staff-visit-swipe-leg-seat-cut');
+    act?.focus();
+    fixture.detectChanges();
+    act?.click();
+    fixture.detectChanges();
+    expect(find(host, 'staff-visit-leg-seat-cut')).toBeNull();
+    expect(document.activeElement).toBe(
+      find(host, 'staff-visit-remove-leg-seat-beard'),
+    );
+
+    // The last row's «−»: the add row takes its place.
+    click(host, 'staff-visit-remove-leg-seat-beard');
+    expect(find(host, 'staff-visit-leg-seat-beard')).toBeNull();
+    expect(document.activeElement).toBe(find(host, 'staff-visit-add-service'));
+    host.remove();
+  });
+
+  it('leaves focus alone when a row goes by a tap that never focused it', () => {
+    const host = render();
+    document.body.appendChild(host);
+    const add = find(host, 'staff-visit-add-service');
+    add?.focus();
+    click(host, 'staff-visit-swipe-leg-seat-cut');
+    expect(find(host, 'staff-visit-leg-seat-cut')).toBeNull();
+    expect(document.activeElement).toBe(add);
+    host.remove();
   });
 
   describe('a stored seat’s person and variant are read, never offered (BUG-1, BUG-2)', () => {
@@ -1111,6 +1195,53 @@ describe('StaffVisitEditor', () => {
           },
         ] as unknown as VisitEditorVm['people'],
       });
+
+    it('hands focus back from an added seat’s act to its «−», past its person and variant chips', () => {
+      const host = render(party());
+      document.body.appendChild(host);
+      click(host, 'staff-visit-add-service');
+      click(host, 'staff-visit-service-cut:short');
+      click(host, 'staff-visit-service-apply');
+      const row = host.querySelector<HTMLElement>(
+        '[data-testid^="staff-visit-leg-draft-"]',
+      );
+      const seat =
+        row?.dataset['testid']?.replace('staff-visit-leg-', '') ?? '';
+      expect(find(host, `staff-visit-leg-person-${seat}`)).not.toBeNull();
+      expect(find(host, `staff-visit-leg-variant-${seat}`)).not.toBeNull();
+
+      // Shift+Tab from the act would land on the «−»; Escape lands there too.
+      const act = find(host, `staff-visit-swipe-leg-${seat}`);
+      act?.focus();
+      fixture.detectChanges();
+      act?.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: 'Escape',
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+      fixture.detectChanges();
+      expect(document.activeElement).toBe(
+        find(host, `staff-visit-remove-leg-${seat}`),
+      );
+      host.remove();
+    });
+
+    it('hands focus on when a focused person leaves: to the one below, whose row is all that is left', () => {
+      const host = render(party());
+      document.body.appendChild(host);
+      const remove = find(host, 'staff-visit-remove-client-user-martin');
+      remove?.focus();
+      click(host, 'staff-visit-remove-client-user-martin');
+      expect(find(host, 'staff-visit-client-user-martin-swipe')).toBeNull();
+      // The last person offers no «−»: their row takes the focus.
+      expect(find(host, 'staff-visit-remove-client-user-petar')).toBeNull();
+      expect(document.activeElement).toBe(
+        find(host, 'staff-visit-client-row-user-petar'),
+      );
+      host.remove();
+    });
 
     it('draws no «За кого» menu on a stored seat, and prints whose seat it is', () => {
       const host = render(party());
@@ -7383,12 +7514,32 @@ describe('StaffVisitEditor', () => {
         );
         const remove = find(host, 'staff-visit-remove-client-guest-son');
         expect(nameOf(remove)).toBe('Махни: Синът');
+        // The swipe's act, the row's destructive swipe action: its name
+        // starts with the word it shows.
+        const act = find(host, 'staff-visit-swipe-client-guest-son');
+        expect(act?.getAttribute('data-role')).toBe('destructive');
+        expect(visibleText(act).trim()).toBe('Премахни');
+        expect(act?.getAttribute('aria-label')).toBe('Премахни: Синът');
+        expect(
+          find(host, 'staff-visit-client-guest-son-swipe')?.contains(
+            act ?? null,
+          ),
+        ).toBe(true);
         // The row itself still opens the person's page.
         expect(find(host, 'staff-visit-client-row-guest-son')?.tagName).toBe(
           'BUTTON',
         );
-        remove?.click();
+        // The keyboard path, through the act: focus goes on to the add row,
+        // which takes the last person's place.
+        document.body.appendChild(host);
+        act?.focus();
         fixture.detectChanges();
+        act?.click();
+        fixture.detectChanges();
+        expect(document.activeElement).toBe(
+          find(host, 'staff-visit-add-client'),
+        );
+        host.remove();
         expect(find(host, 'staff-visit-client-row-guest-son')).toBeNull();
         expect(find(host, 'staff-visit-leg-seat-kid')).toBeNull();
         expect(find(host, 'staff-visit-leg-seat-cut')).not.toBeNull();

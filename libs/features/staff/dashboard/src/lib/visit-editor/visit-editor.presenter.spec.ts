@@ -28,6 +28,7 @@ import {
   legRowsVm,
   peerLine,
   photoDoors,
+  removeActionName,
   removeClientName,
   resolutionHeadOf,
   serviceApplyVm,
@@ -606,6 +607,9 @@ describe('the people’s lines', () => {
   it('speaks the controls', () => {
     expect(removeClientName('Мартин', BG)).toBe('Махни от посещението: Мартин');
     expect(removeClientName('Martin', EN)).toBe('Remove from visit: Martin');
+    // The swipe action's name starts with the word the action shows.
+    expect(removeActionName('Мартин', BG)).toBe('Премахни: Мартин');
+    expect(removeActionName('Martin', EN)).toBe('Remove: Martin');
     expect(callName('Мартин', BG)).toBe('Обади се — Мартин');
     expect(callName('Martin', EN)).toBe('Call — Martin');
   });

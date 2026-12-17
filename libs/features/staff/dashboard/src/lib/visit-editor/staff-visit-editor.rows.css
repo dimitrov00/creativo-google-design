@@ -2,13 +2,14 @@
  * THE ROW CONSTRUCTIONS the ladder and its pages are built from — a row
  * that is a menu trigger, the coupon frame, a person row's head and the
  * empty search, a value row's trailing run, a fold's value that steps
- * aside, the shop's map-or-list views, and swipe to delete.
+ * aside, and the shop's map-or-list views. (A row that swipes to delete is
+ * `ui-swipe-actions`'s own: no rule here.)
  *
  * Its own stylesheet for the budget's sake, like
  * `staff-visit-editor.sections.css` before it (warning 10 kB, error 20 kB —
  * recalibrated 2026-09-26; the one file measured 17.07 kB minified).
- * SHARED like the main sheet: the block sheet's menu rows, value rows and
- * swipe-to-delete rows are these.
+ * SHARED like the main sheet: the block sheet's menu rows and value rows
+ * are these.
  *
  * The split is in the file, not in the cascade. This sheet is the original's
  * next run of chapters, cut at a chapter boundary with no rule text changed,
@@ -208,90 +209,6 @@
   .staff-visit__fold-value {
     transition: none;
   }
-}
-
-/* ── SWIPE TO DELETE ────────────────────────────────────────────────────
-   The row's content slides on `--lib-swipe-x` (the directive's), the act
-   waits behind it at the trailing edge. The li clips and rounds as the
-   group's segment would, so the red never shows past the row's corners.
-   The row's chips open popovers from inside this clip, and may: a
-   `ui-menu` surface rides the TOP LAYER (menu.ts, 2026-09-09), out of
-   reach of any clip or stacking context on the page.
-
-   The li is the act's containing block and its clip, so it must stay a
-   box: `display: block`, stated, so nothing that would make it box-less
-   (`display: contents`) can let the act span whatever is positioned above
-   it, which is the sheet.
-
-   The row's name may run to a second line rather than end in an ellipsis:
-   the row says so itself (`uiLabelWraps`, ≙ `.lineLimit(nil)`). */
-.staff-visit__swipe {
-  display: block;
-  position: relative;
-  overflow: hidden;
-  border-radius: var(--control-radius-subtle);
-  corner-shape: var(--sys-corner-shape);
-  touch-action: pan-y;
-}
-
-.staff-visit__group > li.staff-visit__swipe:first-child {
-  border-start-start-radius: var(--control-radius-prominent);
-  border-start-end-radius: var(--control-radius-prominent);
-  corner-shape: var(--sys-corner-shape);
-}
-
-.staff-visit__group > li.staff-visit__swipe:last-child {
-  border-end-start-radius: var(--control-radius-prominent);
-  border-end-end-radius: var(--control-radius-prominent);
-  corner-shape: var(--sys-corner-shape);
-}
-
-.staff-visit__swipe-content {
-  position: relative;
-  z-index: 1;
-  transform: translateX(var(--lib-swipe-x, 0px));
-  transition: transform var(--sys-motion-duration-regular)
-    var(--sys-motion-ease-emphasized);
-  /* The row is a plain `ui-list-row` element here, so it paints its own
-     segment fill; the group's rules give it the corners. A TICKET on the
-     discount card follows the card's segment hook (coupon-card.css) so it
-     stays a step above the raised surface — and stays opaque over the act
-     waiting behind it. */
-  background: var(--ui-coupon-card-surface, var(--sys-color-surface-secondary));
-}
-
-.staff-visit__swipe[data-dragging] .staff-visit__swipe-content {
-  transition: none;
-}
-
-.staff-visit__swipe-action {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-end: 0;
-  inline-size: 5.5rem;
-  display: grid;
-  place-items: center;
-  border: 0;
-  background: var(--sys-color-destructive);
-  color: var(--sys-color-on-destructive);
-  cursor: pointer;
-  /* Painted only while it can be reached: at rest two coincident rounded
-     clips leave a hairline of the red at the row's corners. `opacity`, not
-     `visibility`, so the keyboard path below still finds it. */
-  opacity: 0;
-}
-
-.staff-visit__swipe[data-dragging] .staff-visit__swipe-action,
-.staff-visit__swipe[data-open] .staff-visit__swipe-action,
-.staff-visit__swipe-action:focus-visible {
-  opacity: 1;
-}
-
-/* Off the tab ring while hidden? No — a keyboard user reaches it directly;
-   focusing it slides the content aside so the act is seen. */
-.staff-visit__swipe:has(.staff-visit__swipe-action:focus-visible)
-  .staff-visit__swipe-content {
-  transform: translateX(-5.5rem);
 }
 
 /* The visit's own rows and pages — the catalogue's service rows, a leg's

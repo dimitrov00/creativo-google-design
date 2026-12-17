@@ -86,6 +86,7 @@ class TestTranslationLoader implements TranslocoLoader {
       'staff.block.convert': 'Превърни в час',
       'staff.block.addBarber': 'Добави бръснар',
       'staff.block.removeBarber': 'Премахни бръснаря',
+      'staff.visit.remove': 'Премахни',
       'staff.visit.barbers': 'Бръснари',
       'staff.visit.conflict': 'Застъпва се с {{name}} · {{start}} – {{end}}',
       'staff.visit.exits': 'Отказ или неявяване',
@@ -235,6 +236,23 @@ describe('StaffBlockEditor', () => {
     expect(find(host, 'staff-block-add-barber')).not.toBeNull();
 
     // A chosen chair swipes off like a service row; the last one does not.
+    // The act is the row's swipe action (≙ `.swipeActions` with a
+    // `Button(role: .destructive)`): red behind the trailing edge, a glyph
+    // over «Премахни», named for the chair.
+    const act = find(host, 'staff-block-remove-barber-ivan');
+    expect(act?.tagName).toBe('BUTTON');
+    expect(act?.getAttribute('data-role')).toBe('destructive');
+    expect(act?.getAttribute('data-edge')).toBe('trailing');
+    expect(
+      act?.closest('ui-swipe-actions')?.querySelector('ui-list-row'),
+    ).not.toBeNull();
+    expect(act?.textContent?.trim()).toBe('Премахни');
+    expect(act?.getAttribute('aria-label')).toBe(
+      'Премахни бръснаря: Иван Колев',
+    );
+    expect(find(host, 'staff-block-barber-ivan')?.contains(act ?? null)).toBe(
+      true,
+    );
     click(host, 'staff-block-remove-barber-ivan');
     expect(find(host, 'staff-block-barber-ivan')).toBeNull();
     expect(find(host, 'staff-block-remove-barber-stefan')).toBeNull();
@@ -243,6 +261,58 @@ describe('StaffBlockEditor', () => {
     fixture.componentInstance.committed.subscribe((c) => commits.push(c));
     click(host, 'staff-block-save');
     expect(commits[0]?.barberIds).toEqual(['stefan']);
+  });
+
+  it('opens a chosen chair for its focused act, and Escape puts it back with focus on the row, the sheet untouched', () => {
+    const host = render();
+    document.body.appendChild(host);
+    click(host, 'staff-block-add-barber');
+    click(host, 'staff-block-barber-pick-stefan');
+    const heard: string[] = [];
+    host.addEventListener('keydown', (event) => heard.push(event.key));
+    const act = find(host, 'staff-block-remove-barber-ivan');
+    const swipe = act?.closest<HTMLElement>('ui-swipe-actions');
+
+    act?.focus();
+    fixture.detectChanges();
+    expect(swipe?.getAttribute('data-swipe')).toBe('trailing');
+
+    act?.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    fixture.detectChanges();
+    expect(swipe?.style.getPropertyValue('--ui-swipe-offset')).toBe('0px');
+    expect(heard).toEqual([]);
+    // A chair's row holds no control: the row's wrapper takes the focus,
+    // standing in for the row as a group named by it.
+    expect(document.activeElement).toBe(swipe);
+    expect(swipe?.getAttribute('role')).toBe('group');
+    expect(
+      document.getElementById(swipe?.getAttribute('aria-labelledby') ?? '')
+        ?.textContent,
+    ).toContain('Иван Колев');
+    expect(find(host, 'staff-block-barber-ivan')).not.toBeNull();
+    host.remove();
+  });
+
+  it('hands focus on to the add row when a focused chair’s row leaves', () => {
+    const host = render();
+    document.body.appendChild(host);
+    click(host, 'staff-block-add-barber');
+    click(host, 'staff-block-barber-pick-stefan');
+    // The keyboard path: Tab reaches the act, Return presses it.
+    const act = find(host, 'staff-block-remove-barber-ivan');
+    act?.focus();
+    fixture.detectChanges();
+    act?.click();
+    fixture.detectChanges();
+    expect(find(host, 'staff-block-barber-ivan')).toBeNull();
+    expect(document.activeElement).toBe(find(host, 'staff-block-add-barber'));
+    host.remove();
   });
 
   it('draws an all-day block across the whole axis, in both pictures', () => {

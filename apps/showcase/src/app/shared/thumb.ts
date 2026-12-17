@@ -91,6 +91,7 @@ import {
   type UiStreakPeriod,
   UiStreakTrack,
   UiSwipeAction,
+  UiSwipeActions,
 } from '@creativo/ui/patterns';
 import { LocalDate, Weekday } from '@core/primitives';
 import { PhoneSystem, RichTextSystem } from '@core/systems';
@@ -288,6 +289,7 @@ export function slugOf(path: string): string {
     UiStepper,
     UiStreakTrack,
     UiSwipeAction,
+    UiSwipeActions,
     UiSwitch,
     UiTextDirective,
     UiTextEditor,

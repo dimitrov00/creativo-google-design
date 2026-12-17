@@ -11,3 +11,12 @@
 .swipe-actions__hug {
   align-self: flex-start;
 }
+
+/* The sheet sample's body, on the sheet's own inset. */
+.swipe-actions__sheet-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sys-space-regular);
+  padding-inline: var(--modal-sheet-safe);
+  padding-block: var(--sys-space-comfortable);
+}
