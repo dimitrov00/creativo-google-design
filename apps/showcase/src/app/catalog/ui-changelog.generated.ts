@@ -1945,6 +1945,10 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   'libs/ui/patterns/src/lib/list-group/list-group.ts': [
     {
       date: '2026-12-17',
+      subject: 'test(ui): a two-sheet list row or gauge is read whole',
+    },
+    {
+      date: '2026-12-17',
       subject: 'docs(ui): a bare reference names the list group on either form',
     },
     {
@@ -1974,11 +1978,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-15',
       subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-14',
-      subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
     },
   ],
   'libs/ui/patterns/src/lib/list-row/list-row.ts': [
