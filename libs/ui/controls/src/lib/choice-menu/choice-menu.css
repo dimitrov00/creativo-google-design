@@ -76,6 +76,43 @@
     white-space: nowrap;
   }
 
+  /* AS A ROW'S LABEL (`uiRowLabel`, choice-menu.ts «AS A ROW'S LABEL»; ≙ a
+     menu Picker with `.labelsHidden()` as a row's label): the same capsule
+     and 44 target, standing in the label's place. Its words take the
+     label's ink and face (inherited: the trigger names no ink of its own),
+     the ⌃⌄ the quiet ink it is stamped with (`uiForegroundStyle`, the
+     template). Its LEADING padding hangs into the row's inset instead of
+     its trailing, so the words start on the edge the other rows' labels
+     start on; they read from the start. The row keeps its compact padding
+     round its label (the `--ui-list-row-accessory-padding` the value gives
+     back is the trailing slot's alone: none here), so the face rides into
+     it: the trigger gives back the slop its 44 target reaches past its
+     face (the `::before` above), and the target then spans the row from
+     edge to edge. A `regular` row stays its 44 floor, as the rows round
+     it (≙ a Form row whose label is a Picker keeps the standard row
+     height); a footnote under the title starts where the face ends. */
+  .ui-choice-menu[data-trigger='rowLabel']
+    > .ui-choice-menu__menu
+    > .ui-choice-menu__trigger {
+    margin-block: calc(
+      (var(--control-size-small) - var(--control-size-regular)) / 2
+    );
+    margin-inline: calc(-1 * var(--sys-space-compact)) 0;
+    text-align: start;
+  }
+
+  /* DISABLED (`uiDisabled`, ≙ `.disabled(_:)` on a Picker): the trigger the
+     picker draws reads as a disabled row's value does (list-row.css
+     «DISABLED»): its words and its ⌃⌄ in the tertiary ink, the ink of a
+     disabled control's words, through the quiet channel too, so a label's
+     quiet ⌃⌄ dims with its words. Never by opacity. The press and hover
+     layers stand down by themselves on a disabled control (modifiers.css),
+     and the pointer stays the arrow (R8). */
+  .ui-choice-menu__trigger:disabled {
+    color: var(--sys-color-tertiary-label);
+    --ui-quiet-ink: var(--sys-color-tertiary-label);
+  }
+
   /* A PICKER's leading column, held open by the RUN when portraits are in
      it (`data-rail`, choice-menu.ts): a row WITHOUT a face in a run that
      has them still owes the same rail, or every name below it steps

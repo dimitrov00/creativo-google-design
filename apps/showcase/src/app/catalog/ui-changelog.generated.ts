@@ -122,6 +122,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/modal-sheet/modal-sheet.ts': [
     {
+      date: '2026-12-17',
+      subject:
+        'fix(ui): an icon-only primary keeps its square in the sheet action bar',
+    },
+    {
       date: '2026-12-16',
       subject:
         'fix(ui): only a primary whose words stand in a box gives way and cuts them',
@@ -155,11 +160,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-16',
       subject:
         'feat(ui): badges, avatars, progress and section headers take their context (#224)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): a label shows its icon, its title or both by where it stands (#223)',
     },
   ],
   'libs/ui/controls/src/lib/ambient-video/ambient-video.ts': [
@@ -338,6 +338,15 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/choice-menu/choice-menu.ts': [
     {
+      date: '2026-12-17',
+      subject: "fix(ui): a choice menu as a row's label keeps the row's floor",
+    },
+    {
+      date: '2026-12-17',
+      subject:
+        "feat(ui): the choice menu takes uiDisabled and stands as a row's label",
+    },
+    {
       date: '2026-12-16',
       subject:
         'docs(ui): a choice menu says where its row value ends in an ellipsis',
@@ -365,16 +374,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-15',
       subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-14',
-      subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
   ],
   'libs/ui/controls/src/lib/choice-tiles/choice-tiles.ts': [
@@ -1859,6 +1858,15 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/disclosure-group/disclosure-group.ts': [
     {
+      date: '2026-12-17',
+      subject:
+        "docs(ui): a disclosure group's stacked label keeps its value centred",
+    },
+    {
+      date: '2026-12-17',
+      subject: 'feat(ui): the disclosure group takes a label of its own',
+    },
+    {
       date: '2026-12-16',
       subject:
         'docs(ui): a choice menu says where its row value ends in an ellipsis',
@@ -2469,6 +2477,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/sheet-action-bar/sheet-action-bar.ts': [
     {
+      date: '2026-12-17',
+      subject:
+        'fix(ui): an icon-only primary keeps its square in the sheet action bar',
+    },
+    {
       date: '2026-12-16',
       subject:
         'fix(ui): only a primary whose words stand in a box gives way and cuts them',
@@ -2500,11 +2513,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-15',
       subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-09',
-      subject:
-        'refactor(showcase): button, menu and modal-sheet pages are generated from docs beside the element (#185)',
     },
   ],
   'libs/ui/patterns/src/lib/sheet-header/sheet-header.ts': [

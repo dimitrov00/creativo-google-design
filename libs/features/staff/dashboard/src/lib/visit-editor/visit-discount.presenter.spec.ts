@@ -39,7 +39,6 @@ import {
   promoOfferVm,
   tipPresetsVm,
   tipReadoutOf,
-  tipRowName,
   tipTilesVm,
   voucherLineVm,
 } from './visit-discount.presenter';
@@ -512,11 +511,10 @@ describe('the tip', () => {
     );
   });
 
-  it('reads the row, spoken too', () => {
+  it('reads the row', () => {
     expect(tipReadoutOf(null, BG)).toBe('Без');
     expect(tipReadoutOf(null, EN)).toBe('None');
     expect(plain(tipReadoutOf(cents(200), BG))).toBe('2,00 €');
-    expect(tipRowName('Без', BG.words)).toBe('Бакшиш: Без');
   });
 });
 

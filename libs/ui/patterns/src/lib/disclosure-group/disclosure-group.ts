@@ -13,7 +13,7 @@ import {
   uiLookAt,
 } from '@creativo/ui/environment';
 import { UiIcon } from '@creativo/ui/icons';
-import { UiListRow } from '../list-row/list-row';
+import { UiListRow, type UiListRowAlignment } from '../list-row/list-row';
 import {
   LIST_ROW_LOOKS,
   resolveListRowLook,
@@ -22,7 +22,8 @@ import {
 let nextContentId = 0;
 
 /**
- * Disclosure group (≙ SwiftUI `DisclosureGroup(_:isExpanded:content:)`): a
+ * Disclosure group (≙ SwiftUI `DisclosureGroup(_:isExpanded:content:)`, and
+ * `DisclosureGroup(isExpanded:content:label:)` for a label of its own): a
  * row that shows or hides the content under it. The label row says what is
  * folded away — and, in its trailing slot, the value it comes to — and a
  * press on it unfolds the content beneath it and folds it back.
@@ -34,6 +35,15 @@ let nextContentId = 0;
  *   (`[uiLeading]`) and a trailing value (`[uiTrailing]`) the caller writes
  *   on the group land in the row's own slots, and the value gives way as a
  *   value row's does (`uiTrailingWraps`).
+ * - A LABEL OF ITS OWN (≙ the `label:` view of
+ *   `DisclosureGroup(isExpanded:content:label:)`): what the caller marks
+ *   `[uiDisclosureLabel]` stands in the row's label in place of the
+ *   string — a title over a secondary line («Бакшиш» over what a tip is,
+ *   «Салон» over the shop's name). The row reads it as its name, as
+ *   SwiftUI reads a label view. A label that stacks says so with
+ *   `uiAlignment="leading"`, the row's own (list-row.css): the row then
+ *   pads its lines as a stacked row does, a leading glyph rides the
+ *   title's line, and the value and the chevron stay centred on the row.
  * - THE MARK is the house unfold chevron (`field.expand`, ⌄), after the
  *   value, in the value's quiet ink; it turns to point up while the group
  *   is open (icon.css answers the row's `aria-expanded`). Not the push
@@ -75,17 +85,22 @@ let nextContentId = 0;
  *
  * @uiPurpose Shows or hides the content under a label row, with a chevron that
  *   turns as it opens.
- * @uiSwiftUI `DisclosureGroup(_:isExpanded:content:)`
+ * @uiSwiftUI `DisclosureGroup(_:isExpanded:content:)` /
+ *   `DisclosureGroup(isExpanded:content:label:)`
  * @uiAliases accordion, collapsible, expander, expandable row, fold, details,
  *   show more
  * @uiNotThis A row that opens a page of its own is a router-link `ui-list-row`
  *   (it draws the push chevron); one that opens a sheet is a `button
  *   uiListRow`.
  * @uiSlot [uiLeading] A glyph before the label, in the label row's leading slot.
+ * @uiSlot [uiDisclosureLabel] A label of the caller's own in place of `uiLabel`
+ *   (≙ `label:`): a title over a secondary line. A stacked label wants
+ *   `uiAlignment="leading"`.
  * @uiSlot [uiTrailing] The value the folded content comes to («2 приложени»,
  *   «Няма»), before the chevron; it gives way as a value row's does. A value
- *   shown only while folded is the caller's to drop, under `@if` on the
- *   `uiExpanded` it binds (≙ a label that reads `isExpanded`).
+ *   shown only while folded is the caller's to step aside (≙ a label that
+ *   reads `isExpanded`): a class of its own on it, bound to the
+ *   `uiExpanded` it binds, fades it out and back.
  * @uiSlot default What unfolds under the label, inset as a row's words are.
  * @uiCssVar --ui-list-row-start-radius The segment's top corners in a list,
  *   which the run writes on its first cell (`ui-list-group`); the subtle rung
@@ -100,6 +115,7 @@ let nextContentId = 0;
       uiListRow
       uiTrailingWraps
       class="ui-disclosure-group__label"
+      [uiAlignment]="uiAlignment()"
       [uiInteractive]="true"
       [disabled]="uiDisabled()"
       [attr.aria-expanded]="uiExpanded()"
@@ -108,6 +124,7 @@ let nextContentId = 0;
       (click)="toggle()"
     >
       <ng-content select="[uiLeading]" ngProjectAs="[uiLeading]" />
+      <ng-content select="[uiDisclosureLabel]" />
       {{ uiLabel() }}
       <span uiTrailing class="ui-disclosure-group__trailing">
         <ng-content select="[uiTrailing]" />
@@ -139,8 +156,19 @@ let nextContentId = 0;
   },
 })
 export class UiDisclosureGroup {
-  /** What is folded away: the label row's words. */
-  readonly uiLabel = input.required<string>();
+  /**
+   * What is folded away: the label row's words. Left empty when the caller
+   * writes a label of its own (`[uiDisclosureLabel]`).
+   */
+  readonly uiLabel = input('');
+  /**
+   * How the label row stands round its label: `center`, or `leading` for a
+   * label that stacks (a title over a second line), which pads the lines as
+   * a stacked row does and puts a leading glyph on the title's line; the
+   * value and the chevron stay centred either way. The row's own
+   * `uiAlignment` (list-row.css).
+   */
+  readonly uiAlignment = input<UiListRowAlignment>('center');
   /** ≙ `isExpanded:` — whether the content shows. Two-way: the group
    *  toggles it on a press, and a caller may open or shut it. */
   readonly uiExpanded = model(false);

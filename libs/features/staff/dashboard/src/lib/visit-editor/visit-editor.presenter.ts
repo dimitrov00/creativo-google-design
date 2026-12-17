@@ -90,7 +90,6 @@ export function visitEditorWordsOf(
     achievementsTitle: copy('clientCard.achievements.title'),
     duration: copy('staff.visit.duration'),
     end: copy('staff.visit.end'),
-    shop: copy('staff.visit.shop'),
     shopList: copy('staff.visit.shopList'),
     shopMap: copy('staff.visit.shopMap'),
     shopUnknown: copy('staff.visit.shopUnknown'),
@@ -128,7 +127,6 @@ export function visitEditorWordsOf(
     appliedRow: copy('staff.visit.appliedRow'),
     removeDiscount: copy('staff.visit.removeDiscount'),
     removeVoucher: copy('staff.visit.removeVoucher'),
-    tip: copy('staff.visit.tip'),
     tipNone: copy('staff.visit.tipNone'),
     tipPageAmount: copy('staff.visit.tipPageAmount'),
     forWhom: copy('staff.visit.forWhom'),
@@ -268,11 +266,6 @@ export function shopReadoutOf(
   words: VisitEditorWords,
 ): string {
   return shop?.label ?? words.shopUnknown;
-}
-
-/** The row, spoken: «Салон: Креативо · Център». */
-export function shopRowName(readout: string, words: VisitEditorWords): string {
-  return `${words.shop}: ${readout}`;
 }
 
 /* ── The frame ─────────────────────────────────────────────────────────── */

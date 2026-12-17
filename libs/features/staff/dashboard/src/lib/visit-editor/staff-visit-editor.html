@@ -1668,29 +1668,19 @@
              group and the frame "had too much gap and felt odd"). The leg
              rows' own two-line grammar. -->
         <span class="staff-visit__leg-body">
+          <!-- ≙ a menu Picker as the row's label (`.labelsHidden()`): the
+               picker draws its own trigger in the label's place — the
+               label's ink and edge, the ⌃⌄ quiet (`uiRowLabel`). -->
           <ui-choice-menu
+            uiRowLabel
             class="staff-visit__timing-menu"
-            uiAlignment="leading"
+            uiTestId="staff-visit-timing-mode"
             [uiOptions]="timingOptions()"
             [uiSelectedId]="timingMode()"
             [uiLabel]="t('staff.visit.timingMode')"
             [(uiPresented)]="timingMenu"
             (uiPicked)="setTimingMode($event)"
-          >
-            <button
-              type="button"
-              uiInteractive
-              uiRadius="capsule"
-              uiMenuTrigger
-              class="staff-visit__row-title"
-              data-testid="staff-visit-timing-mode"
-              (click)="timingMenu.set(true)"
-            >
-              {{ t(timingMode() === TimingMode.End ? 'staff.visit.end' :
-              'staff.visit.duration') }}
-              <ui-icon uiName="field.popUp" uiForegroundStyle="secondary" />
-            </button>
-          </ui-choice-menu>
+          />
           @if (visitCatalogNote(); as note) {
           <span
             uiText
@@ -1988,54 +1978,31 @@
       data-testid="staff-visit-shop-group"
     >
       <li>
-        <div
-          class="staff-visit__extend"
-          [attr.data-open]="shopOpen() ? '' : null"
+        <!-- ≙ `DisclosureGroup(isExpanded:content:label:)`: the group
+             paints the segment, unfolds the views inside it and turns its
+             ⌄. Its label is two lines, «Салон» over the shop's NAME
+             (owner, 2026-09-18: "the location name doesn't make sense there
+             — make it the description"), so it stacks (`uiAlignment`);
+             nothing trails but the chevron. The address lives on the
+             list's rows and on the map. Opening it mounts the map. -->
+        <ui-disclosure-group
+          uiAlignment="leading"
+          [uiExpanded]="shopOpen()"
+          (uiExpandedChange)="toggleShop()"
+          uiTestId="staff-visit-shop"
         >
-          <button
-            uiListRow
-            class="staff-visit__extend-row"
-            uiSize="large"
-            uiAlignment="leading"
-            uiTrailingWraps
-            type="button"
-            [uiInteractive]="true"
-            [attr.aria-label]="shopRowName()"
-            [attr.aria-expanded]="shopOpen()"
-            aria-controls="staff-visit-shop-section"
-            data-testid="staff-visit-shop"
-            (click)="toggleShop()"
-          >
-            <!-- The shop's NAME is the row's own second line (owner,
-                 2026-09-18: "the location name doesn't make sense there —
-                 make it the description"); nothing trails but the
-                 disclosure. The address lives on the list's rows and on
-                 the map. -->
-            <ui-stack uiSpacing="none">
-              <span>{{ t('staff.visit.shop') }}</span>
-              <span
-                uiText
-                uiFont="footnote"
-                uiForegroundStyle="secondary"
-                class="staff-visit__row-line"
-                data-testid="staff-visit-shop-value"
-                >{{ shopReadout() }}</span
-              >
-            </ui-stack>
-            <span uiTrailing class="staff-visit__row-value">
-              <ui-icon uiName="field.expand" aria-hidden="true" />
-            </span>
-          </button>
-          <div class="staff-visit__fold">
-            <div
-              class="staff-visit__fold-section"
-              id="staff-visit-shop-section"
-              data-testid="staff-visit-shop-section"
-              [attr.inert]="shopOpen() ? null : ''"
-              [attr.aria-hidden]="shopOpen() ? null : 'true'"
+          <ui-stack uiDisclosureLabel uiSpacing="none">
+            <span>{{ t('staff.visit.shop') }}</span>
+            <span
+              uiText
+              uiFont="footnote"
+              uiForegroundStyle="secondary"
+              class="staff-visit__row-line"
+              data-testid="staff-visit-shop-value"
+              >{{ shopReadout() }}</span
             >
-              <div class="staff-visit__fold-body">
-                <!-- THE VIEWS, one on top of the other, and the VIEW PILL
+          </ui-stack>
+          <!-- THE VIEWS, one on top of the other, and the VIEW PILL
                      OVER them (owner, 2026-09-18: "a segmented control for
                      toggling map or list view — a toolbar pill with two
                      icons … I expected this to overlay over the map"): the
@@ -2044,17 +2011,17 @@
                      reads over tiles (the owner's ruling for chrome over a
                      map). It stays put when the view changes; the list
                      starts beneath it. -->
-                <div class="staff-visit__views" [attr.data-view]="shopView()">
-                  <ui-segmented-control
-                    class="staff-visit__view-pill"
-                    uiMaterial="thick"
-                    [uiSegments]="shopViews()"
-                    [uiSelectedId]="shopView()"
-                    [uiLabel]="t('staff.visit.shopView')"
-                    data-testid="staff-visit-shop-view"
-                    (uiPicked)="setShopView($event)"
-                  />
-                  <!-- THE MAP, by default (owner: "map only", then "a bit
+          <div class="staff-visit__views" [attr.data-view]="shopView()">
+            <ui-segmented-control
+              class="staff-visit__view-pill"
+              uiMaterial="thick"
+              [uiSegments]="shopViews()"
+              [uiSelectedId]="shopView()"
+              [uiLabel]="t('staff.visit.shopView')"
+              data-testid="staff-visit-shop-view"
+              (uiPicked)="setShopView($event)"
+            />
+            <!-- THE MAP, by default (owner: "map only", then "a bit
                      larger / higher") — the booking flow's own `ui-map` in
                      the review card's dress, taller: every shop a pin, the
                      drafted one filled and centred at street level in the
@@ -2065,101 +2032,95 @@
                      mounted behind the list, so a toggle never rebuilds
                      it. Cooperative gestures stay on: this map lives in a
                      scrolling sheet, and a swipe must scroll. -->
-                  <div
-                    class="staff-visit__map"
-                    [hidden]="shopView() !== ShopView.Map"
-                    data-testid="staff-visit-shop-map"
-                  >
-                    @if (shopMapMounted()) {
-                    <ui-map
-                      class="staff-visit__map-view"
-                      [uiPins]="shopPins()"
-                      [uiSelectedPinId]="draft().locationId"
-                      [uiColorScheme]="theme.theme()"
-                      [uiSelectedZoom]="14.5"
-                      [uiTopInsetPx]="mapChromeInset"
-                      (uiPinSelect)="pickShop($event)"
-                    />
-                    }
-                  </div>
-                  <!-- THE PLACE LINE under the map (owner, 2026-09-18: "you
+            <div
+              class="staff-visit__map"
+              [hidden]="shopView() !== ShopView.Map"
+              data-testid="staff-visit-shop-map"
+            >
+              @if (shopMapMounted()) {
+              <ui-map
+                class="staff-visit__map-view"
+                [uiPins]="shopPins()"
+                [uiSelectedPinId]="draft().locationId"
+                [uiColorScheme]="theme.theme()"
+                [uiSelectedZoom]="14.5"
+                [uiTopInsetPx]="mapChromeInset"
+                (uiPinSelect)="pickShop($event)"
+              />
+              }
+            </div>
+            <!-- THE PLACE LINE under the map (owner, 2026-09-18: "you
                      could still include the location under the map when
                      expanded"): the chosen shop's street, with the same
                      storefront the list's rows and the pin wear — the
                      review card's place row, minus the name the row above
                      already says. Map view only; the list has its own. -->
-                  @if (shop(); as chosen) {
-                  <p
-                    class="staff-visit__place"
-                    uiText
-                    uiFont="footnote"
-                    uiForegroundStyle="secondary"
-                    [hidden]="shopView() !== ShopView.Map"
-                    data-testid="staff-visit-shop-place"
-                  >
-                    <ui-icon uiName="location.pin" aria-hidden="true" />
-                    <span>{{ chosen.address }}</span>
-                  </p>
-                  }
-                  <!-- THE LIST: the shops as rows, the location step's own
+            @if (shop(); as chosen) {
+            <p
+              class="staff-visit__place"
+              uiText
+              uiFont="footnote"
+              uiForegroundStyle="secondary"
+              [hidden]="shopView() !== ShopView.Map"
+              data-testid="staff-visit-shop-place"
+            >
+              <ui-icon uiName="location.pin" aria-hidden="true" />
+              <span>{{ chosen.address }}</span>
+            </p>
+            }
+            <!-- THE LIST: the shops as rows, the location step's own
                      grammar — the storefront at the name, the address under
                      it, the accent check on the chosen one. A row IS the
                      answer; the list stays up so the check is seen. -->
-                  @if (shopView() === ShopView.List) {
-                  <ul
-                    uiListGroup
-                    class="staff-visit__shop-list"
-                    role="radiogroup"
-                    [attr.aria-label]="t('staff.visit.shop')"
-                    data-testid="staff-visit-shop-list"
-                  >
-                    @for (shop of uiShops(); track shop.id) {
-                    <li>
-                      <button
-                        uiListRow
-                        uiSize="large"
-                        uiAlignment="leading"
-                        type="button"
-                        role="radio"
-                        [uiInteractive]="true"
-                        [uiSelected]="shop.id === draft().locationId"
-                        [attr.aria-checked]="shop.id === draft().locationId"
-                        [attr.data-testid]="'staff-visit-shop-' + shop.id"
-                        (click)="pickShop(shop.id)"
-                      >
-                        <ui-icon
-                          uiLeading
-                          uiName="location.pin"
-                          [uiForegroundStyle]="
+            @if (shopView() === ShopView.List) {
+            <ul
+              uiListGroup
+              class="staff-visit__shop-list"
+              role="radiogroup"
+              [attr.aria-label]="t('staff.visit.shop')"
+              data-testid="staff-visit-shop-list"
+            >
+              @for (shop of uiShops(); track shop.id) {
+              <li>
+                <button
+                  uiListRow
+                  uiSize="large"
+                  uiAlignment="leading"
+                  type="button"
+                  role="radio"
+                  [uiInteractive]="true"
+                  [uiSelected]="shop.id === draft().locationId"
+                  [attr.aria-checked]="shop.id === draft().locationId"
+                  [attr.data-testid]="'staff-visit-shop-' + shop.id"
+                  (click)="pickShop(shop.id)"
+                >
+                  <ui-icon
+                    uiLeading
+                    uiName="location.pin"
+                    [uiForegroundStyle]="
                           shop.id === draft().locationId ? 'accent' : 'secondary'
                         "
-                        />
-                        <ui-stack uiSpacing="none">
-                          <span uiText uiFont="body">{{ shop.label }}</span>
-                          <span
-                            uiText
-                            uiFont="footnote"
-                            uiForegroundStyle="secondary"
-                            >{{ shop.address }}</span
-                          >
-                        </ui-stack>
-                        @if (shop.id === draft().locationId) {
-                        <ui-icon
-                          uiTrailing
-                          uiName="list.checkmark"
-                          uiForegroundStyle="accent"
-                        />
-                        }
-                      </button>
-                    </li>
-                    }
-                  </ul>
+                  />
+                  <ui-stack uiSpacing="none">
+                    <span uiText uiFont="body">{{ shop.label }}</span>
+                    <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+                      >{{ shop.address }}</span
+                    >
+                  </ui-stack>
+                  @if (shop.id === draft().locationId) {
+                  <ui-icon
+                    uiTrailing
+                    uiName="list.checkmark"
+                    uiForegroundStyle="accent"
+                  />
                   }
-                </div>
-              </div>
-            </div>
+                </button>
+              </li>
+              }
+            </ul>
+            }
           </div>
-        </div>
+        </ui-disclosure-group>
       </li>
     </ul>
     } }
@@ -2371,76 +2332,55 @@
       <!-- THE ROW THAT EXTENDS (owner, 2026-09-17: "the tip body should be
            in a wrapper of the tip row being extended — on click it should
            extend, animate beautifully, the tip body inside the row's own
-           body"): ONE segment holds the row and, beneath it, the section
-           it unfolds — the one line of explanation, the bento of tiles,
-           the sum written large under «Друга сума» — growing out of the
-           row on the tap and folding back into it. The section stays in
-           the tree, inert while folded, so the fold animates too. A tile
-           writes the draft on the tap; Return in the entry folds. -->
+           body"): ≙ `DisclosureGroup(isExpanded:content:label:)` — ONE
+           segment, the group's, holds the row and, beneath it, what it
+           unfolds — the bento of tiles, the sum written large under «Друга
+           сума» — growing out of the row on the tap and folding back into
+           it. The content stays in the tree, inert while folded, so the
+           fold animates too. A tile writes the draft on the tap; Return in
+           the entry folds. -->
       <li>
-        <div
-          class="staff-visit__extend"
-          [attr.data-open]="tipOpen() ? '' : null"
+        <ui-disclosure-group
+          uiAlignment="leading"
+          [uiExpanded]="tipOpen()"
+          (uiExpandedChange)="toggleTip()"
+          uiTestId="staff-visit-tip"
         >
-          <button
-            uiListRow
-            class="staff-visit__extend-row"
-            uiSize="large"
-            uiAlignment="leading"
-            uiTrailingWraps
-            type="button"
-            [uiInteractive]="true"
-            [attr.aria-label]="tipRowName()"
-            [attr.aria-expanded]="tipOpen()"
-            aria-controls="staff-visit-tip-section"
-            data-testid="staff-visit-tip"
-            (click)="toggleTip()"
-          >
-            <!-- The one line of explanation is the ROW'S, under its name
-                 (owner, 2026-09-17: "part of the label itself, under it, in
-                 the whole row") — the discount row's own two-line grammar. -->
-            <ui-stack uiSpacing="none">
-              <span>{{ t('staff.visit.tip') }}</span>
-              <span
-                uiText
-                uiFont="footnote"
-                uiForegroundStyle="secondary"
-                data-testid="staff-visit-tip-description"
-                >{{ t('staff.visit.tipPageDescription') }}</span
-              >
-            </ui-stack>
-            <span uiTrailing class="staff-visit__row-value">
-              <span
-                class="staff-visit__figures staff-visit__fold-value"
-                [class.staff-visit__fold-value--gone]="tipOpen()"
-                [uiForegroundStyle]="tipCents() === null ? 'secondary' : 'success'"
-                data-testid="staff-visit-tip-value"
-                >{{ tipReadout() }}</span
-              >
-              <ui-icon uiName="field.expand" aria-hidden="true" />
-            </span>
-          </button>
-          <!-- The fold: one grid track that goes from nothing to as tall as
-               the section needs, the row above it never in the sum. -->
-          <div class="staff-visit__fold">
-            <div
-              class="staff-visit__fold-section"
-              id="staff-visit-tip-section"
-              data-testid="staff-visit-tip-section"
-              [attr.inert]="tipOpen() ? null : ''"
-              [attr.aria-hidden]="tipOpen() ? null : 'true'"
+          <!-- The one line of explanation is the ROW'S, under its name
+               (owner, 2026-09-17: "part of the label itself, under it, in
+               the whole row") — the discount row's own two-line grammar. -->
+          <ui-stack uiDisclosureLabel uiSpacing="none">
+            <span>{{ t('staff.visit.tip') }}</span>
+            <span
+              uiText
+              uiFont="footnote"
+              uiForegroundStyle="secondary"
+              data-testid="staff-visit-tip-description"
+              >{{ t('staff.visit.tipPageDescription') }}</span
             >
-              <div class="staff-visit__fold-body">
-                <ui-choice-tiles
-                  [uiTiles]="tipTiles()"
-                  [uiSelectedId]="tipTileId()"
-                  [uiColumns]="tipTileColumns"
-                  [uiLabel]="t('staff.visit.tip')"
-                  data-testid="staff-visit-tip-tiles"
-                  (uiPicked)="pickTip($event)"
-                />
-                @if (tipCustomShown()) {
-                <!-- THE SUM, WRITTEN LARGE (owner, 2026-09-16: "in the center a muted
+          </ui-stack>
+          <!-- THE VALUE, ONCE: while open the tiles ARE the value, so the
+               row's own reading steps aside, faded by this sheet's own
+               class (R24), and comes back as it folds. -->
+          <span
+            uiTrailing
+            class="staff-visit__figures staff-visit__fold-value"
+            [class.staff-visit__fold-value--gone]="tipOpen()"
+            [uiForegroundStyle]="tipCents() === null ? 'secondary' : 'success'"
+            data-testid="staff-visit-tip-value"
+            >{{ tipReadout() }}</span
+          >
+          <ui-stack uiSpacing="regular">
+            <ui-choice-tiles
+              [uiTiles]="tipTiles()"
+              [uiSelectedId]="tipTileId()"
+              [uiColumns]="tipTileColumns"
+              [uiLabel]="t('staff.visit.tip')"
+              data-testid="staff-visit-tip-tiles"
+              (uiPicked)="pickTip($event)"
+            />
+            @if (tipCustomShown()) {
+            <!-- THE SUM, WRITTEN LARGE (owner, 2026-09-16: "in the center a muted
                    placeholder 0,00 in a big font, and a stepper for quick add and
                    remove"): the DS amount field — the figure at the large-title tier,
                    its unit beside it, a −/+ pair stepping by a 0,50 € coin, the
@@ -2449,26 +2389,24 @@
                    Its answer is money in minor units; zero and empty both read
                    «Без». The tile keeps its name: the sum is read here, on the dock
                    and on the row. -->
-                <ui-amount-field
-                  uiId="staff-visit-tip"
-                  [uiValue]="tipCustomCents()"
-                  [uiUnit]="currencyUnit()"
-                  uiReserve="00,00"
-                  [uiStep]="50"
-                  [uiLabel]="t('staff.visit.tipPageAmount')"
-                  [uiDecreaseLabel]="t('staff.visit.tipStepDown')"
-                  [uiIncreaseLabel]="t('staff.visit.tipStepUp')"
-                  uiTestId="staff-visit-tip-field"
-                  class="staff-visit__entry"
-                  data-testid="staff-visit-tip-entry"
-                  (uiValueChange)="setTipFromEntry($event)"
-                  (uiSubmit)="foldTip()"
-                />
-                }
-              </div>
-            </div>
-          </div>
-        </div>
+            <ui-amount-field
+              uiId="staff-visit-tip"
+              [uiValue]="tipCustomCents()"
+              [uiUnit]="currencyUnit()"
+              uiReserve="00,00"
+              [uiStep]="50"
+              [uiLabel]="t('staff.visit.tipPageAmount')"
+              [uiDecreaseLabel]="t('staff.visit.tipStepDown')"
+              [uiIncreaseLabel]="t('staff.visit.tipStepUp')"
+              uiTestId="staff-visit-tip-field"
+              class="staff-visit__entry"
+              data-testid="staff-visit-tip-entry"
+              (uiValueChange)="setTipFromEntry($event)"
+              (uiSubmit)="foldTip()"
+            />
+            }
+          </ui-stack>
+        </ui-disclosure-group>
       </li>
       }
     </ul>
@@ -2542,14 +2480,13 @@
          does. It is the page's Done (≙ `.confirmationAction`), the bar's
          one prominent ✓ — the block sheet's own — and so the bar's primary,
          docked on the thumb rail on every page that shows it. A disc with
-         no words to cut never gives way beside a long verb (its own class,
-         `staff-visit__page-done`). -->
+         no words to cut never gives way beside a long verb: the bar holds
+         an icon-only primary at its square (A.11). -->
     <ng-template #pageDone>
       <button
         type="button"
         uiButton
         uiRole="confirm"
-        class="staff-visit__page-done"
         data-testid="staff-visit-page-done"
         (click)="confirmPage()"
       >

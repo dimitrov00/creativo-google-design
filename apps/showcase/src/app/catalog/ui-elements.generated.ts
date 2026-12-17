@@ -1248,6 +1248,24 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: "The test hook of the trigger the picker draws as a row's value: the trigger takes it as its `data-testid`, its value `<id>-value`. Unused where the trigger is the consumer's, which carries its own.",
       },
       {
+        name: 'uiDisabled',
+        apiKind: 'INPUT',
+        valueType: 'boolean',
+        values: '',
+        default: 'false',
+        required: false,
+        doc: '≙ `.disabled(_:)` on the Picker: the trigger it draws takes no press and reads in the tertiary ink; the menu never opens, and one open closes. A trigger the consumer projects says its own `disabled`.',
+      },
+      {
+        name: 'uiRowLabel',
+        apiKind: 'INPUT',
+        valueType: 'boolean',
+        values: '',
+        default: 'false',
+        required: false,
+        doc: "The picker IS its row's label (≙ a menu `Picker` with `.labelsHidden()` as a row's label): it draws its trigger in the label's place — the label's ink, the ⌃⌄ quiet, the words on the other rows' labels' edge — and its menu hangs from its leading edge. Said by the caller: our row gives its label no place of its own to read.",
+      },
+      {
         name: 'uiPresented',
         apiKind: 'MODEL',
         valueType: 'boolean',
@@ -1317,6 +1335,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         values: '',
         inputs: [],
         doc: '',
+      },
+      {
+        name: 'data-trigger',
+        values: '',
+        inputs: [],
+        doc: "The trigger the picker draws itself: `rowValue` as a row's value, `rowLabel` as a row's label (`uiRowLabel`); absent when the trigger is the consumer's.",
       },
     ],
   },
@@ -6869,7 +6893,8 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     file: 'libs/ui/patterns/src/lib/disclosure-group/disclosure-group.ts',
     purpose:
       'Shows or hides the content under a label row, with a chevron that turns as it opens.',
-    swiftUI: '`DisclosureGroup(_:isExpanded:content:)`',
+    swiftUI:
+      '`DisclosureGroup(_:isExpanded:content:)` / `DisclosureGroup(isExpanded:content:label:)`',
     aliases: [
       'accordion',
       'collapsible',
@@ -6888,9 +6913,18 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         apiKind: 'INPUT',
         valueType: 'string',
         values: '',
-        default: null,
-        required: true,
-        doc: "What is folded away: the label row's words.",
+        default: "''",
+        required: false,
+        doc: "What is folded away: the label row's words. Left empty when the caller writes a label of its own (`[uiDisclosureLabel]`).",
+      },
+      {
+        name: 'uiAlignment',
+        apiKind: 'INPUT',
+        valueType: 'UiListRowAlignment',
+        values: '',
+        default: "'center'",
+        required: false,
+        doc: "How the label row stands round its label: `center`, or `leading` for a label that stacks (a title over a second line), which pads the lines as a stacked row does and puts a leading glyph on the title's line; the value and the chevron stay centred either way. The row's own `uiAlignment` (list-row.css).",
       },
       {
         name: 'uiExpanded',
@@ -6926,8 +6960,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: "A glyph before the label, in the label row's leading slot.",
       },
       {
+        select: '[uiDisclosureLabel]',
+        doc: 'A label of the caller\'s own in place of `uiLabel` (≙ `label:`): a title over a secondary line. A stacked label wants `uiAlignment="leading"`.',
+      },
+      {
         select: '[uiTrailing]',
-        doc: "The value the folded content comes to («2 приложени», «Няма»), before the chevron; it gives way as a value row's does. A value shown only while folded is the caller's to drop, under `@if` on the `uiExpanded` it binds (≙ a label that reads `isExpanded`).",
+        doc: "The value the folded content comes to («2 приложени», «Няма»), before the chevron; it gives way as a value row's does. A value shown only while folded is the caller's to step aside (≙ a label that reads `isExpanded`): a class of its own on it, bound to the `uiExpanded` it binds, fades it out and back.",
       },
       {
         select: '',
@@ -9040,7 +9078,7 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
     slots: [
       {
         select: '',
-        doc: 'The actions, as plain controls: the primary one docks at the trailing edge and the rest cluster at the leading one, in the order written. Short of room, a primary whose words stand in a `ui-label` or a `span` gives way and they end in «…» on one line; words written straight in it wrap. A child marked `uiTotal` is the sum of what the sheet holds; it leads, and keeps the primary docked at regular width too.',
+        doc: 'The actions, as plain controls: the primary one docks at the trailing edge and the rest cluster at the leading one, in the order written. Short of room, a primary whose words stand in a `ui-label` or a `span` gives way and they end in «…» on one line; words written straight in it wrap; an icon-only primary keeps its square. A child marked `uiTotal` is the sum of what the sheet holds; it leads, and keeps the primary docked at regular width too.',
       },
     ],
     cssVars: [

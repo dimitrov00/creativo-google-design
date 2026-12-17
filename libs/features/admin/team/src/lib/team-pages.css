@@ -102,43 +102,6 @@
   vertical-align: middle;
 }
 
-/* THE ADD SHEET'S «Копирай от» VALUE, the one choice row that still draws
-   its own trigger: everywhere else the picker draws a row's value itself
-   (`ui-choice-menu` in a row's trailing slot), but this one must stand
-   down while the add is saving, and the picker has no disabled state yet
-   (≙ `.disabled(_:)` on a Picker). Until it does, the same look by hand: a
-   quiet run with the pop-up glyph, the small rung (36) giving back the
-   block padding its `uiTrailingDrops` row keeps round a dropped value, so
-   the row stays 44; a transparent box past its edges answers 44; the
-   trailing padding folded into the row's inset. */
-.team-page__choice {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sys-space-tight);
-  min-block-size: var(--control-size-small);
-  max-inline-size: 100%;
-  margin-block: calc(-1 * var(--sys-space-compact));
-  margin-inline-end: calc(-1 * var(--sys-space-compact));
-  padding-inline: var(--sys-space-compact);
-  border: 0;
-  background: transparent;
-  color: var(--sys-color-secondary-label);
-  font: inherit;
-  font-variant-numeric: tabular-nums;
-  text-align: end;
-  cursor: pointer;
-}
-
-.team-page__choice > span {
-  white-space: nowrap;
-}
-
-.team-page__choice::before {
-  content: '';
-  position: absolute;
-  inset: calc((var(--control-size-small) - var(--control-size-regular)) / 2) 0;
-}
-
 /* ── a form in a sheet ───────────────────────────────────────────────── */
 
 /* The sheet's body: on the sheet's own gutter, its parts 24 apart, and

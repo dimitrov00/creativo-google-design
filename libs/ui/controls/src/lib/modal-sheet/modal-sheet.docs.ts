@@ -94,7 +94,7 @@ export const DOCS: ElementPageDocs = {
       id: 'a-primary-short-of-room',
       title: 'A primary short of room',
       about:
-        'The same docked row at three widths. With room the primary hugs its label; short of room the secondary keeps its box, and the primary gives way and ends its words in «…» on one line (≙ a `Text`’s tail truncation). The cut is on the words’ own box, never the button, so the count lifted onto its corner stays whole. Under each, the same words written straight in the button: with no box of their own there is nothing to cut, so that primary keeps its words’ floor and wraps them inside its capsule. Put a primary’s words in a `ui-label` or a `span` for the cut.',
+        'The same docked row at three widths. With room the primary hugs its label; short of room the secondary keeps its box, and the primary gives way and ends its words in «…» on one line (≙ a `Text`’s tail truncation). The cut is on the words’ own box, never the button, so the count lifted onto its corner stays whole. Under each, the same words written straight in the button: with no box of their own there is nothing to cut, so that primary keeps its words’ floor and wraps them inside its capsule. Put a primary’s words in a `ui-label` or a `span` for the cut. Last, an icon-only primary (a ✓ whose label is `iconOnly`) beside a long verb: it has no words to cut, so it never gives way and keeps its 52 × 52 square; the verb, which says on its own class that it may shrink, wraps instead.',
     },
     {
       id: 'on-a-page',

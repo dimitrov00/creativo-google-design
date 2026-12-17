@@ -1,9 +1,8 @@
 /*
  * THE ROW CONSTRUCTIONS the ladder and its pages are built from — a row
- * that is a menu trigger, a row title that is a menu, the coupon frame, a
- * person row's head and the empty search, a value row's trailing run, the
- * row that extends into a fold, the shop's map-or-list views, and swipe to
- * delete.
+ * that is a menu trigger, the coupon frame, a person row's head and the
+ * empty search, a value row's trailing run, a fold's value that steps
+ * aside, the shop's map-or-list views, and swipe to delete.
  *
  * Its own stylesheet for the budget's sake, like
  * `staff-visit-editor.sections.css` before it (warning 10 kB, error 20 kB —
@@ -24,32 +23,6 @@
  * where the one file's tail did whichever sheet opens first — see the
  * sections sheet's header.
  */
-
-/* ── A ROW TITLE THAT IS A MENU ──────────────────────────────────────────
-   `Времетраене ⌄` reads as the row's label — same colour, same face, same
-   left edge as `Начало` above it — with only the chevron saying it opens,
-   in the secondary ink its glyph names itself (`uiForegroundStyle`).
-   Hit-target height is the row's; the capsule appears on hover/press.
-   STILL THIS SHEET'S OWN TRIGGER (A.1, 2026-12-17): `ui-choice-menu` draws
-   its own trigger only as a row's trailing value, and this one stands in
-   the label's place (≙ a menu `Picker` as the row's label), with the
-   label's ink and a leading hang. When the choice menu can draw a trigger
-   there, this rule goes. */
-.staff-visit__row-title {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sys-space-tight);
-  /* The row is the 44px target; the button itself is a small control so
-     its focus ring fits inside the row instead of being clipped by it. */
-  min-block-size: var(--control-size-small, 36px);
-  margin-inline-start: calc(-1 * var(--sys-space-compact));
-  padding-inline: var(--sys-space-compact);
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
 
 /* THE COUPON FRAME — the DS scroll column, capped at two cards and a half
    (two 112px tickets, two compact gaps, half a ticket): the cut card says
@@ -104,86 +77,12 @@
 
 /* A VALUE ROW'S TRAILING RUN (`span[uiTrailing].staff-visit__row-value`,
    2026-09-17): the value in its own ink, then the mark that says what the
-   row does — «›» for a row that pushes a page, a chevron for the row that
-   unfolds a section beneath it, turned while the section is open. Its
-   layout is the DS row's own `uiTrailingWraps` (≙ LabeledContent's value
-   in a Form: the long value gives way — three fifths of the row, two
-   lines at the trailing edge, then an ellipsis — the label never, the
-   glyph keeps its size); this sheet only moves the value (below). The
-   chevron turns by the house rule for a `field.expand` in a row that
-   reports `aria-expanded` (icon.css), as the disclosure group's does. */
-
-/* THE ROW THAT EXTENDS (owner, 2026-09-17: "on click it should extend,
-   animate beautifully, like the tip row extending itself and the tip body
-   being inside that row"): one segment — the group's own fill and corners,
-   carried here because the group's rules stop one level up — holding the
-   row and, beneath it, the FOLD — a one-track grid whose track goes from
-   nothing to as tall as the section needs, so the segment GROWS out of
-   the row and folds back into it; the section fades with it and settles
-   last. `0fr → 1fr` is the one height animation CSS has for content it
-   has not measured, and it plays everywhere. The row is OUTSIDE the grid:
-   a two-track grid with the row as its `auto` track interpolated both
-   tracks and the row wobbled taller mid-way (measured: 52 → 122 → 52 px).
-   It moves as the design system's disclosure group does — the fold job of
-   «Motion by job» (docs/styling-conventions.md): the track on the
-   deliberate step with the standard ease, the section fading on the same
-   timing and settling on the snappy spring — so the sheet's three folds
-   (the tip's, the shop's, the applied lines' `ui-disclosure-group`) move
-   alike. Hand-built only while the group's label is a string: the tip and
-   the shop carry a second line under their name. */
-.staff-visit__extend {
-  display: flex;
-  flex-direction: column;
-  background: var(--sys-color-surface-secondary);
-  border-radius: var(--control-radius-subtle);
-  corner-shape: var(--sys-corner-shape);
-}
-
-.staff-visit__fold {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows var(--sys-motion-duration-deliberate)
-    var(--sys-motion-ease-standard);
-}
-
-[data-open] > .staff-visit__fold {
-  grid-template-rows: 1fr;
-}
-
-/* The group's outer corners, as the group would give a segment of its own. */
-.staff-visit__group > li:first-child > .staff-visit__extend {
-  border-start-start-radius: var(--control-radius-prominent);
-  border-start-end-radius: var(--control-radius-prominent);
-  corner-shape: var(--sys-corner-shape);
-}
-
-.staff-visit__group > li:last-child > .staff-visit__extend {
-  border-end-start-radius: var(--control-radius-prominent);
-  border-end-end-radius: var(--control-radius-prominent);
-  corner-shape: var(--sys-corner-shape);
-}
-
-/* The row inside carries no fill of its own — the segment's is the one —
-   and its press ink follows the segment's corners: pressed, it keeps the
-   corners it has at rest (the run's, which it reads as the wrapper does),
-   square at the bottom once the section continues beneath it. All the
-   row's own knobs, set on the row (list-row.ts «KNOBS»). */
-.staff-visit__extend-row {
-  --ui-list-row-fill: transparent;
-  --ui-list-row-press-start-radius: var(
-    --ui-list-row-start-radius,
-    var(--control-radius-subtle)
-  );
-  --ui-list-row-press-end-radius: var(
-    --ui-list-row-end-radius,
-    var(--control-radius-subtle)
-  );
-}
-
-.staff-visit__extend[data-open] > .staff-visit__extend-row {
-  --ui-list-row-end-radius: 0;
-  --ui-list-row-press-end-radius: 0;
-}
+   row does — «›» for a row that pushes a page. Its layout is the DS row's
+   own `uiTrailingWraps` (≙ LabeledContent's value in a Form: the long
+   value gives way — three fifths of the row, two lines at the trailing
+   edge, then an ellipsis — the label never, the glyph keeps its size).
+   The rows that unfold a section beneath them are `ui-disclosure-group`s,
+   which draw their own run and chevron. */
 
 /* THE VALUE, ONCE (owner, 2026-09-17: "when expanded you see it a couple of
    times — the row, the selected tile, the bottom toolbar — feels too
@@ -194,8 +93,8 @@
    the disclosure's label says what is hidden. The dock's line stays: it is
    the bill's line item, the payment sheet's own grammar, not a readout.
    The value is this sheet's own span, gone by this sheet's own class while
-   its fold is open (R24) — the tip's hand fold and the applied lines'
-   `ui-disclosure-group` alike. */
+   its fold is open (R24) — the tip's `ui-disclosure-group` and the applied
+   lines' alike. */
 .staff-visit__fold-value {
   transition:
     opacity var(--sys-motion-duration-regular) var(--sys-motion-ease-standard),
@@ -207,42 +106,12 @@
   translate: 0 var(--sys-space-tight);
 }
 
-/* The section: no height of its own until the grid gives it one, and its
-   content clipped meanwhile; it fades on the fold's own timing and settles
-   the last step down on the snappy spring. */
-.staff-visit__fold-section {
-  min-block-size: 0;
-  overflow: hidden;
-  opacity: 0;
-  translate: 0 calc(-1 * var(--sys-space-unit));
-  transition:
-    opacity var(--sys-motion-duration-deliberate)
-      var(--sys-motion-ease-standard),
-    translate var(--sys-motion-spring-snappy);
-}
-
-[data-open] > .staff-visit__fold > .staff-visit__fold-section {
-  opacity: 1;
-  translate: 0 0;
-}
-
-/* The body pads itself — the row's own inset — so the folded section is
-   exactly nothing tall. */
-.staff-visit__fold-body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sys-space-regular);
-  padding: 0 var(--sys-space-regular) var(--sys-space-regular);
-}
-
 /* THE TICKETS INSIDE THE SEGMENT (2026-09-17; owner: "if shown expanded I
    expect the coupon card, not just list rows"): a ticket's own fill is the
    segment's, so inside the fold it would read as a hole — the card's
    surface hook is set a fill step above the segment, the control fill's
-   own strength composed over it, and the badge's ring follows. The tip's
-   hand fold sets it on its body; the applied lines' disclosure group on
-   the tickets' own box. */
-.staff-visit__fold-body,
+   own strength composed over it, and the badge's ring follows: on the
+   tickets' own box, inside the applied lines' disclosure group. */
 .staff-visit__tickets {
   --ui-coupon-card-surface: color-mix(
     in srgb,
@@ -336,8 +205,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .staff-visit__fold,
-  .staff-visit__fold-section,
   .staff-visit__fold-value {
     transition: none;
   }

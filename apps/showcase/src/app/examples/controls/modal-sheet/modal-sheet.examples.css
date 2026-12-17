@@ -104,3 +104,11 @@
   corner-shape: var(--sys-corner-shape);
   background: var(--sys-color-surface);
 }
+
+/* A verb beside an icon-only primary: the bar lays its children at
+   `flex: 0 0 auto`, so a long verb that may give way says so on its own
+   class, and wraps its words (`uiMultiline`) rather than push the ✓ off. */
+.modal-sheet-page__verb {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+}

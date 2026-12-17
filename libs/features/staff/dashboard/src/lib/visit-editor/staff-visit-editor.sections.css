@@ -267,15 +267,6 @@
   min-inline-size: 0;
 }
 
-/* THE PAGE'S ✓ KEEPS ITS DISC. It is the bar's primary (`uiRole="confirm"`),
-   and a primary gives way to its neighbours so its words can end in «…»
-   (A.11); the ✓ has no words to cut, so beside the verb above it would only
-   squeeze into an oval (measured: 52 → 49 wide on a 330 phone). It holds
-   its box as the bar's secondaries do, and the verb is the one that wraps. */
-.staff-visit__dock > .staff-visit__page-done {
-  flex-shrink: 0;
-}
-
 /* ── THE EXITS ──────────────────────────────────────────────────────────
    The sheet's last group. Its destructive rows are the list row's own
    `uiRole="destructive"` (the ink, and the armed weight on `data-armed`),

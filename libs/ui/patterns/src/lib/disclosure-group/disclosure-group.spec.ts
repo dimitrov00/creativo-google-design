@@ -131,6 +131,84 @@ describe('UiDisclosureGroup', () => {
   });
 });
 
+/*
+ * A LABEL OF ITS OWN (≙ `DisclosureGroup(isExpanded:content:label:)`): a
+ * title over a secondary line stands in the row's label in place of the
+ * string, and a label that stacks pads its lines as a stacked row does
+ * (`uiAlignment`, the row's own), the value and the mark centred on it.
+ */
+@Component({
+  imports: [UiDisclosureGroup, UiListGroup],
+  template: `
+    <ui-list-group>
+      <ui-disclosure-group
+        uiAlignment="leading"
+        uiTestId="tip"
+        [(uiExpanded)]="open"
+      >
+        <span uiDisclosureLabel data-testid="label">
+          <span>Бакшиш</span>
+          <span data-testid="line">Оставен от клиента</span>
+        </span>
+        <span uiTrailing data-testid="value">Без</span>
+        <p data-testid="inside">Плочки</p>
+      </ui-disclosure-group>
+      <ui-disclosure-group uiLabel="Бележка" uiTestId="plain" />
+    </ui-list-group>
+  `,
+})
+class WithLabel {
+  readonly open = signal(false);
+}
+
+describe('UiDisclosureGroup · a label of its own', () => {
+  let fixture: ComponentFixture<WithLabel>;
+  const q = (id: string): HTMLElement =>
+    fixture.nativeElement.querySelector(`[data-testid="${id}"]`);
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [WithLabel],
+      errorOnUnknownElements: true,
+      errorOnUnknownProperties: true,
+    }).compileComponents();
+    fixture = TestBed.createComponent(WithLabel);
+    fixture.detectChanges();
+  });
+
+  it('stands the caller’s label in the row’s label, before the value and the mark', () => {
+    const row = q('tip');
+    const label = row.querySelector(':scope > .ui-list-row__label');
+    expect(label?.contains(q('label'))).toBe(true);
+    expect(label?.contains(q('line'))).toBe(true);
+    // No string beside it: the caller's label is the whole of it.
+    expect(label?.textContent?.trim()).toBe(q('label').textContent?.trim());
+    // The value stays in the row's trailing slot, the content in the fold.
+    expect(row.querySelector(':scope > [uitrailing]')?.firstElementChild).toBe(
+      q('value'),
+    );
+    expect(q('tip-content').contains(q('inside'))).toBe(true);
+    expect(row.contains(q('inside'))).toBe(false);
+    // Named by what it holds (≙ a label view), the state its own.
+    expect(row.hasAttribute('aria-label')).toBe(false);
+    expect(row.getAttribute('aria-expanded')).toBe('false');
+    expect(row.getAttribute('aria-controls')).toBe(q('tip-content').id);
+  });
+
+  it('stands a stacked label as a stacked row, and a plain one centred', () => {
+    expect(q('tip').dataset['alignment']).toBe('leading');
+    expect(q('plain').dataset['alignment']).toBe('center');
+  });
+
+  it('opens and shuts as the string-labelled group does', () => {
+    q('tip').click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.open()).toBe(true);
+    expect(q('tip').getAttribute('aria-expanded')).toBe('true');
+    expect(q('tip-content').hasAttribute('inert')).toBe(false);
+  });
+});
+
 describe('disclosure-group.css', () => {
   const css = readFileSync(resolve(__dirname, 'disclosure-group.css'), 'utf8')
     .replace(/\/\*[\s\S]*?\*\//g, '')

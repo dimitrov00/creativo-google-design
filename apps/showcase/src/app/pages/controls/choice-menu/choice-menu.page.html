@@ -94,6 +94,89 @@
     </ui-stack>
   </sc-demo>
 
+  <sc-demo scTitle="Disabled">
+    <ng-container scAbout>
+      Matches <code>.disabled(_:)</code> on the <code>Picker</code>.
+      <code>uiDisabled</code> disables the trigger the picker draws: it still
+      prints its value, in the tertiary ink a disabled row's value takes (its ⌃⌄
+      with it, never by opacity), keeps the arrow cursor, and the menu never
+      opens. A menu open when the picker turns disabled closes, so it does not
+      spring open again when the picker is enabled. Here the copy waits while
+      the sheet saves; flip «Saving» to see it.
+    </ng-container>
+    <ui-stack
+      uiSpacing="comfortable"
+      uiAlignment="stretch"
+      class="choice-menu__column"
+    >
+      <ul uiListGroup aria-label="Copy prices from">
+        <li uiListRow uiSize="regular" uiTrailingDrops>
+          Copy prices from
+          <ui-choice-menu
+            uiTrailing
+            uiLabel="Copy prices from"
+            [uiDisabled]="saving()"
+            [uiOptions]="copyFrom"
+            [uiSelectedId]="copy()"
+            [(uiPresented)]="copyOpen"
+            (uiPicked)="copy.set($event)"
+          />
+        </li>
+        <li uiListRow uiSize="regular">
+          Saving
+          <button
+            uiSwitch
+            uiTrailing
+            aria-label="Saving"
+            [uiOn]="saving()"
+            (uiOnChange)="saving.set($event)"
+          ></button>
+        </li>
+      </ul>
+      <p scCaption scLive>
+        uiDisabled="{{ saving() }}" · uiSelectedId="{{ copy() }}"
+      </p>
+    </ui-stack>
+  </sc-demo>
+
+  <sc-demo scTitle="As a row's label">
+    <ng-container scAbout>
+      Matches a menu <code>Picker</code> with
+      <code>.labelsHidden()</code> written as a row's label (<code
+        >LabeledContent &#123; field &#125; label: &#123; Picker &#125;</code
+      >): the choice says how the row's value is entered. The row cannot tell
+      its label from its value, so the caller says it with
+      <code>uiRowLabel</code>. The picker draws its trigger in the label's
+      place: the chosen words in the label's own ink, the ⌃⌄ quiet, its press
+      capsule hung into the row's leading inset so the words stand on the
+      label's edge. Its menu hangs from its leading edge (<code
+        >uiAlignment</code
+      >
+      still wins). The value is the row's trailing content and follows the
+      choice.
+    </ng-container>
+    <ui-stack
+      uiSpacing="comfortable"
+      uiAlignment="stretch"
+      class="choice-menu__column"
+    >
+      <ul uiListGroup aria-label="Duration or end time">
+        <li uiListRow uiSize="regular">
+          <ui-choice-menu
+            uiRowLabel
+            uiLabel="Duration or end time"
+            [uiOptions]="timings"
+            [uiSelectedId]="timing()"
+            [(uiPresented)]="timingOpen"
+            (uiPicked)="timing.set($event)"
+          />
+          <span uiTrailing>{{ timing() === 'end' ? '10:45' : '45m' }}</span>
+        </li>
+      </ul>
+      <p scCaption scLive>uiSelectedId="{{ timing() }}"</p>
+    </ui-stack>
+  </sc-demo>
+
   <sc-demo scTitle="Your own trigger">
     <ng-container scAbout>
       A trigger the consumer projects with <code>uiMenuTrigger</code> is kept,

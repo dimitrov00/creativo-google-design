@@ -8,6 +8,7 @@ import {
   TemplateRef,
   ViewEncapsulation,
   afterNextRender,
+  booleanAttribute,
   computed,
   contentChild,
   effect,
@@ -40,6 +41,7 @@ import {
   CHOICE_MENU_LOOKS,
   CHOICE_MENU_TRIGGERS,
   resolveChoiceMenuLook,
+  type ChoiceMenuTrigger,
 } from './choice-menu.context';
 import {
   UiForegroundStyleDirective,
@@ -204,6 +206,37 @@ export class UiChoiceLeading {
  * picker is the row: it and its menu take the row's width, so a
  * `uiListRow` trigger fills the run (≙ a Picker in a List).
  *
+ * AS A ROW'S LABEL (`uiRowLabel`; ≙ a menu `Picker` with `.labelsHidden()`
+ * written as a row's label, `LabeledContent { field } label: { Picker }`):
+ * the choice IS the row's title — «Времетраене ⌃⌄» or «Край ⌃⌄» over a
+ * field that takes the duration or the end. SwiftUI draws the picker by
+ * where it stands in the row, but our row gives its label no place of its
+ * own to read (everything it holds stands in `listRow`), so the caller
+ * says it. The picker then draws its trigger in the label's place: the
+ * chosen option's words in the label's own ink and face, the ⌃⌄ after
+ * them in the quiet ink — the only mark that says the title opens — the
+ * same capsule and 44 target as the value's, its leading padding hung
+ * into the row's inset so the words start where the other rows' labels
+ * start. Its face rides into the padding the row keeps round its label, so
+ * the target spans the row and a row with it stays its own floor (44 at
+ * `regular`), as a Form row whose label is a Picker keeps the standard
+ * height. Its menu lines up with its leading edge. Anything under the
+ * title (a footnote) is the caller's, beside the picker in the label:
+ * ```html
+ * <li uiListRow uiSize="regular">
+ *   <ui-choice-menu uiRowLabel uiLabel="Времетраене или край"
+ *     uiTestId="timing" [uiOptions]="modes" [uiSelectedId]="mode()"
+ *     [(uiPresented)]="open" (uiPicked)="mode.set($event)" />
+ *   <ui-unit-field uiTrailing … />
+ * </li>
+ * ```
+ *
+ * DISABLED (`uiDisabled`; ≙ `.disabled(_:)` on the Picker): the trigger it
+ * draws takes no press (`disabled`) and reads in the tertiary ink, the ink
+ * a disabled row's value takes (list-row.css «DISABLED»), the ⌃⌄ with it;
+ * the menu never opens, and one open when the picker turns disabled
+ * closes. A trigger the consumer projects says its own `disabled`.
+ *
  * WHERE ITS CONTENT STANDS (docs/designs/contextual-styling.md § 3.5, § 4):
  * what the consumer writes inside it lands on the menu's surface, so the
  * picker gives it `menu` itself, as its menu does (stamped as
@@ -217,8 +250,10 @@ export class UiChoiceLeading {
  * row's value (a list row, a form row) and with its leading edge elsewhere
  * (`choice-menu.context.ts`); where the menu opens is the menu's own table,
  * read where the picker stands (its own menu stands in the `menu` the
- * picker provides, so the picker hands it the side). The host stamps
- * `data-ui-context` and the resolved `data-alignment`.
+ * picker provides, so the picker hands it the side). As a row's label
+ * (`uiRowLabel`) the menu lines up with its leading edge, where the
+ * trigger stands. The host stamps `data-ui-context`, the resolved
+ * `data-alignment` and the trigger it draws (`data-trigger`).
  *
  * `uiPresented` is a model: the consumer opens it from the trigger's click
  * and may close it when another popover opens; a pick closes it here.
@@ -228,6 +263,9 @@ export class UiChoiceLeading {
  *   value and ⌃⌄ it draws itself.
  * @uiSwiftUI `Picker` with `.pickerStyle(.menu)`
  * @uiAliases select, dropdown, combobox, picker, option list, popover menu
+ * @uiState data-trigger The trigger the picker draws itself: `rowValue` as a
+ *   row's value, `rowLabel` as a row's label (`uiRowLabel`); absent when the
+ *   trigger is the consumer's.
  * @uiNotThis Two to five short answers all worth seeing are
  *   `ui-segmented-control`; a few figures as a grid are `ui-choice-tiles`; a
  *   menu of actions is `ui-menu`.
@@ -259,9 +297,10 @@ export class UiChoiceLeading {
         uiMenuTrigger
         uiInteractive
         class="ui-choice-menu__trigger"
+        [disabled]="uiDisabled()"
         [attr.aria-label]="triggerLabel()"
         [attr.data-testid]="uiTestId()"
-        (click)="uiPresented.set(true)"
+        (click)="present()"
       >
         <span
           class="ui-choice-menu__trigger-value"
@@ -270,19 +309,27 @@ export class UiChoiceLeading {
           "
           >{{ value() }}</span
         >
-        <ui-icon uiName="field.popUp" />
+        <!-- As a row's label the ⌃⌄ alone reads quiet: the words are the
+             label's. As a row's value the slot's quiet ink is the whole
+             trigger's already. -->
+        <ui-icon
+          uiName="field.popUp"
+          [uiForegroundStyle]="
+            drawnTrigger() === 'rowLabel' ? 'secondary' : undefined
+          "
+        />
       </button>
     </ng-template>
     <ui-menu
       class="ui-choice-menu__menu"
       [uiAlignment]="look().alignment"
       [uiPlacement]="placement()"
-      [uiPresented]="uiPresented()"
+      [uiPresented]="uiPresented() && !uiDisabled()"
       [uiLabel]="uiLabel()"
       (uiDismissed)="uiPresented.set(false)"
     >
       <ng-content select="[uiMenuTrigger]" ngProjectAs="[uiMenuTrigger]" />
-      @if (drawsTrigger()) {
+      @if (drawnTrigger() !== null) {
         <ng-container
           ngProjectAs="[uiMenuTrigger]"
           [ngTemplateOutlet]="rowValue"
@@ -575,6 +622,7 @@ export class UiChoiceLeading {
     '[attr.data-ui-provides]': 'environment().context',
     '[attr.data-alignment]': 'look().alignment',
     '[attr.data-placement]': 'placement()',
+    '[attr.data-trigger]': 'drawnTrigger()',
   },
 })
 export class UiChoiceMenu implements UiEnvironmentSource {
@@ -591,6 +639,20 @@ export class UiChoiceMenu implements UiEnvironmentSource {
    * where the trigger is the consumer's, which carries its own.
    */
   readonly uiTestId = input<string | null>(null);
+  /**
+   * ≙ `.disabled(_:)` on the Picker: the trigger it draws takes no press
+   * and reads in the tertiary ink; the menu never opens, and one open
+   * closes. A trigger the consumer projects says its own `disabled`.
+   */
+  readonly uiDisabled = input(false, { transform: booleanAttribute });
+  /**
+   * The picker IS its row's label (≙ a menu `Picker` with `.labelsHidden()`
+   * as a row's label): it draws its trigger in the label's place — the
+   * label's ink, the ⌃⌄ quiet, the words on the other rows' labels' edge —
+   * and its menu hangs from its leading edge. Said by the caller: our row
+   * gives its label no place of its own to read.
+   */
+  readonly uiRowLabel = input(false, { transform: booleanAttribute });
 
   /** Where the picker itself stands (it provides `menu` to its content). */
   protected readonly standing = injectUiEnvironment();
@@ -599,7 +661,7 @@ export class UiChoiceMenu implements UiEnvironmentSource {
   /** The look the picker draws (docs/designs/contextual-styling.md § 3.4). */
   protected readonly look = computed(() =>
     resolveChoiceMenuLook(
-      { alignment: this.uiAlignment() },
+      { alignment: this.uiAlignment(), rowLabel: this.uiRowLabel() },
       uiLookAt(
         CHOICE_MENU_LOOKS,
         this.looks().choiceMenu,
@@ -614,15 +676,16 @@ export class UiChoiceMenu implements UiEnvironmentSource {
   });
 
   /**
-   * Whether the picker draws its trigger itself: where it stands asks for
-   * one (`CHOICE_MENU_TRIGGERS`, a row's value) and the consumer brought
-   * none.
+   * The trigger the picker draws itself, or `null` when it draws none: the
+   * consumer brought none, and the caller said it is its row's label
+   * (`rowLabel`) or where it stands asks for one (`CHOICE_MENU_TRIGGERS`,
+   * a row's value).
    */
-  protected readonly drawsTrigger = computed(
-    () =>
-      CHOICE_MENU_TRIGGERS[this.standing().context] === 'rowValue' &&
-      this.ownTrigger() === undefined,
-  );
+  protected readonly drawnTrigger = computed<ChoiceMenuTrigger>(() => {
+    if (this.ownTrigger() !== undefined) return null;
+    if (this.uiRowLabel()) return 'rowLabel';
+    return CHOICE_MENU_TRIGGERS[this.standing().context];
+  });
 
   /** The chosen option's label: what the row's value reads. */
   protected readonly value = computed(
@@ -711,6 +774,19 @@ export class UiChoiceMenu implements UiEnvironmentSource {
     effect(() => {
       if (!this.uiPresented()) untracked(() => this.page.set(null));
     });
+    // A picker that turns disabled stands its menu down, and the
+    // consumer's model reads closed: the menu does not spring open when
+    // the picker is enabled again.
+    effect(() => {
+      if (this.uiDisabled() && this.uiPresented()) {
+        untracked(() => this.uiPresented.set(false));
+      }
+    });
+  }
+
+  /** The drawn trigger's press: the menu opens, unless the picker is disabled. */
+  protected present(): void {
+    if (!this.uiDisabled()) this.uiPresented.set(true);
   }
 
   /**
