@@ -169,6 +169,12 @@ export function visitEditorWordsOf(
       translate('staff.visit.removeVoucherNamed', { name }),
     pickerName: (label, value) =>
       translate('staff.pickerName', { label, value }),
+    list: (items) =>
+      items.length === 0
+        ? ''
+        : items.reduce((list, item) =>
+            translate('staff.listMore', { list, item }),
+          ),
     showOnMap: (location) => translate('staff.visit.showOnMap', { location }),
   };
 }

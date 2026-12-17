@@ -428,6 +428,23 @@ describe('analyticsVm — the admin and the shop', () => {
         axis.comparison === null ? null : Math.round(axis.comparison),
       ),
     ).toEqual([100, 90, 83, 60, 50]);
+    // The radar's name: the barber, then each axis read out, from the
+    // catalogue's own marks (`staff.pickerName`, `staff.reading`,
+    // `staff.listMore`).
+    expect(ivan?.label).toBe(
+      'Иван Колев: € на час 100, Заетост 100, Връщат се 100, Бакшиши 63, Нови клиенти 100',
+    );
+    expect(
+      bodyOf(
+        inputOf('en', {
+          report: shopReportFixture(),
+          scopeMenu: choices,
+          scheduleBarberId: null,
+        }),
+      ).radars?.radars[0]?.label,
+    ).toBe(
+      'Иван Колев: € an hour 100, Occupancy 100, Come back 100, Tips 63, New clients 100',
+    );
     expect(ivan?.accessibleName).toBe(`Отвори ${NAMES.barberName(IVAN)}`);
     expect(ivan?.testId).toBe('analytics-radar-ivan');
     // The same outline in words, for the table a screen reader reads: the
@@ -464,6 +481,7 @@ describe('analyticsVm — the admin and the shop', () => {
     );
     expect(few.radars?.subtitle).toBe('твърде малко бръснари за сравнение');
     expect(few.radars?.radars[0]?.valueText[3]).toBe('малко данни');
+    expect(few.radars?.radars[0]?.label).toContain(', Бакшиши малко данни, ');
     // A barber's own report carries none; nor does a shop's week.
     expect(bodyOf(inputOf('bg')).radars).toBeNull();
     const week = bodyOf(

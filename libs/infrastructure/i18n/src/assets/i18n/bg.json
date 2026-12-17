@@ -1253,6 +1253,8 @@
   },
   "staff": {
     "pickerName": "{{label}}: {{value}}",
+    "reading": "{{label}} {{value}}",
+    "listMore": "{{list}}, {{item}}",
     "welcome": {
       "headlineNamed": "{{name}}, вече си в екипа",
       "headline": "Вече си в екипа",

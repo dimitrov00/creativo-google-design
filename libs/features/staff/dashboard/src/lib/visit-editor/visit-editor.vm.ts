@@ -146,6 +146,12 @@ export type VisitEditorWords = {
   readonly removeVoucherNamed: (name: string) => string;
   /** «За кого: Георги» — a picker's label and its value, as one name (`staff.pickerName`). */
   readonly pickerName: (label: string, value: string) => string;
+  /**
+   * «Отстъпка: Няма, Има купон: Рожден ден» — words said one after another,
+   * joined by the catalogue's own list step (`staff.listMore`, «{{list}},
+   * {{item}}»), never by a comma written in code.
+   */
+  readonly list: (items: readonly string[]) => string;
   /** «Покажи Център на картата» — the map's edge chip, which shows its shop and picks nothing. */
   readonly showOnMap: (location: string) => string;
 };

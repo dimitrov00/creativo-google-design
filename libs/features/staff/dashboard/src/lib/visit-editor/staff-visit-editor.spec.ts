@@ -313,6 +313,7 @@ class TestTranslationLoader implements TranslocoLoader {
       'staff.visit.removeClient': 'Махни',
       'staff.visit.removeClientNamed': 'Махни: {{name}}',
       'staff.pickerName': '{{label}}: {{value}}',
+      'staff.listMore': '{{list}}, {{item}}',
       'staff.visit.cancelFor': 'Откажи за {{names}}',
       'staff.visit.clientNoteFrom': 'От клиента',
       'staff.visit.notSavedYet': 'Още не се записва.',
