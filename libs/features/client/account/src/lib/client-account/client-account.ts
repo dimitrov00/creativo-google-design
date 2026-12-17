@@ -4,6 +4,7 @@ import {
   computed,
   inject,
   resource,
+  signal,
 } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
@@ -35,7 +36,6 @@ import {
   type UserId,
   type UtcEpochMs,
 } from '@core/primitives';
-import { AccountsErrorCode } from '@core/errors';
 import {
   CatalogListingSystem,
   SameAgainSystem,
@@ -74,6 +74,7 @@ import {
   UiEmptyState,
   UiListGroup,
   UiListRow,
+  UiNotice,
   UiSheetHeadline,
 } from '@creativo/ui/patterns';
 import {
@@ -82,11 +83,7 @@ import {
   UiPaddingDirective,
   UiTextDirective,
 } from '@creativo/ui/modifiers';
-import {
-  translateCodedError,
-  loadedLanguage,
-  pluralForm,
-} from '@creativo/infrastructure/i18n';
+import { loadedLanguage, pluralForm } from '@creativo/infrastructure/i18n';
 import { sameAgainVm } from './same-again.presenter';
 import type { SameAgainVm, SameAgainWords } from './same-again.vm';
 
@@ -198,6 +195,7 @@ const SAME_AGAIN_HISTORY_LIMIT = 10;
     UiIcon,
     UiListGroup,
     UiListRow,
+    UiNotice,
     UiPaddingDirective,
     UiProgressRing,
     UiSheetHeadline,
@@ -330,11 +328,27 @@ export class ClientAccount {
     return progress.complete ? 'complete' : 'open';
   });
 
+  /** Bumped by {@link retry}: each bump is a fresh listener. */
+  private readonly attempt = signal(0);
+
+  /**
+   * What the listener is opened for — the principal, and which attempt. A
+   * new value tears the old listener down and opens a new one.
+   */
+  private readonly reading = computed(() => ({
+    principal: this.accountState.principal(),
+    attempt: this.attempt(),
+  }));
+
   private readonly upcomingResult = toSignal(
-    toObservable(this.accountState.principal).pipe(
-      switchMap((principal) =>
+    toObservable(this.reading).pipe(
+      switchMap(({ principal }) =>
         Principal.isActive(principal)
-          ? this.appointments.observeUpcoming(principal.userId)
+          ? // Loading again until the fresh listener answers: a retry that
+            // kept showing the failure it is retrying would look dead.
+            this.appointments
+              .observeUpcoming(principal.userId)
+              .pipe(startWith(undefined))
           : of(null),
       ),
     ),
@@ -757,9 +771,14 @@ export class ClientAccount {
    * a zone read has no words of its own a client should see (plan DEP-5,
    * integrator ruling).
    */
-  protected translateRepositoryError(): string {
-    return translateCodedError(this.transloco, {
-      errorCode: AccountsErrorCode.RepositoryFailure,
-    });
+  /**
+   * Read the next visit again, from scratch — the card's «Опитай пак» (the
+   * visits list's one retry grammar, `AppointmentsStore.retry`). A live
+   * query that failed for good has stopped listening, so the way back is a
+   * new listener; a shop zone that could not be read is read again too.
+   */
+  protected retry(): void {
+    this.attempt.update((attempt) => attempt + 1);
+    this.cardZones.reload();
   }
 }

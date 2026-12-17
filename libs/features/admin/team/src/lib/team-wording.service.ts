@@ -7,6 +7,7 @@ import {
   DEFAULT_LOCALE,
   loadedLanguage,
   wordPipelineError,
+  wordServerRefusal,
 } from '@creativo/infrastructure/i18n';
 import { type AccountWords, accountWordsOf } from './account.words';
 import {
@@ -124,5 +125,31 @@ export class TeamWording {
       },
       PipelineErrorCode.Unknown,
     );
+  }
+
+  /**
+   * A team read that failed, as the page says it (the stack's one retry
+   * grammar, `ui-notice`): a refusal the server gave a reason for keeps
+   * its reason and its tone («Нямаш право да управляваш екипа.»); any
+   * other failure is a fact — what did not load («Екипът не се зареди.»),
+   * never the generic «Нещо се обърка. Опитай пак.», which only repeats
+   * the button beside it.
+   */
+  loadFailureOf(error: PipelineError): {
+    readonly refused: boolean;
+    readonly line: string;
+  } {
+    const lang = this.locale();
+    const refusal = wordServerRefusal(error, (code, params) => {
+      const key = `errors.${code}`;
+      const worded = this.transloco.translate(key, params, lang);
+      return worded === key ? code : worded;
+    });
+    return refusal === null
+      ? {
+          refused: false,
+          line: this.transloco.translate('admin.team.failed', {}, lang),
+        }
+      : { refused: true, line: refusal };
   }
 }

@@ -257,6 +257,22 @@ export class AdminPrograms {
         }),
   );
 
+  /**
+   * The tab in view could not read its list: said, with «Опитай пак», in
+   * place of a tab that would stand blank (neither a list nor its empty
+   * state — the read never answered with one).
+   */
+  protected readonly readFailed = computed(() => {
+    switch (this.tab()) {
+      case ProgramsTab.Positions:
+        return this.store.positionsFailed();
+      case ProgramsTab.Courses:
+        return this.store.coursesFailed();
+      case ProgramsTab.Events:
+        return this.store.eventsFailed();
+    }
+  });
+
   /** Is there an order to arrange: two or more positions or courses (an event's place is its date). */
   protected readonly canArrange = computed(() => {
     const tab = this.tab();

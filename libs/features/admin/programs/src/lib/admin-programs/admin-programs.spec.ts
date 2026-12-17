@@ -1709,6 +1709,41 @@ describe('AdminPrograms', () => {
       expect(
         host.querySelector('[data-testid="admin-programs-empty"]'),
       ).toBeNull();
+      // Nor a blank tab: it says the list did not load, with its retry.
+      expect(textOf(host, 'admin-programs-failed')).toContain(
+        'The programs did not load.',
+      );
+      expect(
+        host.querySelector('[data-testid="admin-programs-retry"]'),
+      ).not.toBeNull();
+    });
+
+    it('reads the lists again on «Try again» — a fresh listener, not the failed one', async () => {
+      let listeners = 0;
+      const { fixture, host } = await configure(
+        { positions: [] },
+        (double) => ({
+          observePositions: (query) =>
+            listeners++ === 0
+              ? of(Result.err(RepositoryError.unavailable()))
+              : double.observePositions(query),
+        }),
+      );
+      fixture.detectChanges();
+      expect(textOf(host, 'admin-programs-failed')).toContain(
+        'The programs did not load.',
+      );
+
+      click(host, 'admin-programs-retry');
+      await settle(fixture);
+
+      expect(listeners).toBe(2);
+      expect(
+        host.querySelector('[data-testid="admin-programs-failed"]'),
+      ).toBeNull();
+      expect(textOf(host, 'admin-programs-empty')).toContain(
+        'No positions yet',
+      );
     });
   });
 });

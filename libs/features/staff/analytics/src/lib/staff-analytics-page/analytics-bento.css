@@ -106,7 +106,9 @@
    claims no height of its own in a grid row). From 375 the two still sit
    side by side. */
 @container analytics-bento (max-width: 331px) {
-  .analytics-bento__card:not(.analytics-bento__card--wide) {
+  .analytics-bento__card:not(.analytics-bento__card--wide):has(
+      .analytics-bento__ring
+    ) {
     grid-template-areas:
       'title title'
       'value value'
@@ -119,7 +121,9 @@
      `.lineLimit(2, reservesSpace: true)`): beside the ring its height
      held every line, and a bone — worded with none — must stay its
      tile's height (owner ruling R22). */
-  .analytics-bento__card:not(.analytics-bento__card--wide)
+  .analytics-bento__card:not(.analytics-bento__card--wide):has(
+      .analytics-bento__ring
+    )
     .analytics-bento__detail {
     overflow: visible;
     min-block-size: 2lh;

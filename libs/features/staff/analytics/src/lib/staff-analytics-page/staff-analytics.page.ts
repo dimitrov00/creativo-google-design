@@ -132,14 +132,17 @@ export class StaffAnalyticsPage {
   readonly location = input<string | undefined>();
 
   /**
-   * The shop's clock did not load, so there is no home to word: the
-   * failure and its retry, in the screen's own words, until a retry reads
-   * the clock again.
+   * The shop's clock did not load, so there is no home to word: the way
+   * back, the title, then the failure and its retry, in the screen's own
+   * words, until a retry reads the clock again. The page keeps its name
+   * when its figures fail, as every sibling's failed state does.
    */
   protected readonly zoneFailure = computed(() => {
     const words = this.screen.words();
     return words !== null && this.store.zoneFailed()
       ? {
+          title: words.title,
+          back: words.back,
           text: words.freshness.failedNoCache,
           retry: words.freshness.retry,
         }

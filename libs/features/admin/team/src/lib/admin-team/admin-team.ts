@@ -248,7 +248,7 @@ export class AdminTeam {
   /** Why the read failed, in the catalogue's words. */
   protected readonly refusal = computed(() => {
     const error = this.store.refusal();
-    return error === null ? null : this.wording.refusalOf(error);
+    return error === null ? null : this.wording.loadFailureOf(error);
   });
 
   constructor() {

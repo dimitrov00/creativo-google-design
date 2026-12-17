@@ -315,8 +315,28 @@
   } } @else if (zoneFailure(); as failure) {
   <!-- NO CLOCK, NO PERIOD: the shop's zone did not load, so there is no
        "today" to ask the figures for. Said, with its retry, rather than a
-       skeleton that never resolves. -->
-  <div class="staff-analytics__modules">
+       skeleton that never resolves — under the page's way back and its
+       title, which need no clock. -->
+  <div class="staff-analytics__bar">
+    <a
+      uiButton
+      routerLink="/staff/schedule"
+      uiButtonStyle="bordered"
+      uiTint="neutral"
+      [class.staff-analytics__back--tab]="backIsTab()"
+      data-testid="analytics-back"
+    >
+      <ui-label uiIcon="nav.back" uiLabelStyle="iconOnly"
+        >{{ failure.back }}</ui-label
+      >
+    </a>
+  </div>
+  <div class="staff-analytics__modules" uiHeaderProminence="increased">
+    <header class="staff-analytics__module staff-analytics__module--head">
+      <h1 uiText uiFont="largeTitle" data-testid="analytics-title">
+        {{ failure.title }}
+      </h1>
+    </header>
     <ui-notice
       [uiLabel]="failure.text"
       uiAnnounce="polite"

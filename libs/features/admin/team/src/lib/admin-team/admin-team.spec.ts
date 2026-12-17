@@ -7,7 +7,11 @@ import {
   Role,
   TeamMemberNote,
 } from '@core/components';
-import { GovernanceErrorCode, PipelineError } from '@core/errors';
+import {
+  GovernanceErrorCode,
+  PipelineError,
+  PipelineErrorCode,
+} from '@core/errors';
 import { AccessScope, LocalDate, UserId } from '@core/primitives';
 import { ZonedTimeSystem } from '@core/systems';
 import {
@@ -291,6 +295,10 @@ describe('AdminTeam — «Екип»', () => {
     expect(text(piece('admin-team-failed'))).toContain(
       'Нямаш право да управляваш екипа.',
     );
+    // A refusal with a reason keeps its tone.
+    expect(piece('admin-team-failed')?.getAttribute('data-tone')).toBe(
+      'destructive',
+    );
 
     listAnswers(TEAM);
     piece('admin-team-retry')?.click();
@@ -298,6 +306,18 @@ describe('AdminTeam — «Екип»', () => {
     expect(listed).toHaveLength(2);
     expect(piece('admin-team')?.getAttribute('data-load')).toBe('READY');
     expect(piece('admin-team-failed')).toBeNull();
+  });
+
+  it('a read that failed with no reason of its own says what did not load, as a fact, never a line that repeats its button', async () => {
+    const { piece, text } = await render({
+      listRefusal: PipelineError.bare(PipelineErrorCode.Unavailable),
+    });
+
+    const notice = piece('admin-team-failed');
+    expect(notice?.getAttribute('data-tone')).toBe('neutral');
+    expect(text(notice)).toContain('Екипът не се зареди.');
+    expect(text(notice)).not.toContain('Нещо се обърка');
+    expect(piece('admin-team-retry')).not.toBeNull();
   });
 });
 
