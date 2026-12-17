@@ -41,9 +41,9 @@ let nextContentId = 0;
  *   string — a title over a secondary line («Бакшиш» over what a tip is,
  *   «Салон» over the shop's name). The row reads it as its name, as
  *   SwiftUI reads a label view. A label that stacks says so with
- *   `uiAlignment="leading"`, the row's own (≙ `HStack(alignment: .top)`,
- *   list-row.css): the row then pads its lines as a stacked row does, and
- *   the value and the chevron stay centred on it.
+ *   `uiAlignment="leading"`, the row's own (list-row.css): the row then
+ *   pads its lines as a stacked row does, a leading glyph rides the
+ *   title's line, and the value and the chevron stay centred on the row.
  * - THE MARK is the house unfold chevron (`field.expand`, ⌄), after the
  *   value, in the value's quiet ink; it turns to point up while the group
  *   is open (icon.css answers the row's `aria-expanded`). Not the push
@@ -162,9 +162,11 @@ export class UiDisclosureGroup {
    */
   readonly uiLabel = input('');
   /**
-   * How the label row lines its slots up with its label: `center`, or
-   * `leading` for a label that stacks (a title over a second line), the
-   * row's own `uiAlignment` (≙ the label's `HStack(alignment: .top)`).
+   * How the label row stands round its label: `center`, or `leading` for a
+   * label that stacks (a title over a second line), which pads the lines as
+   * a stacked row does and puts a leading glyph on the title's line; the
+   * value and the chevron stay centred either way. The row's own
+   * `uiAlignment` (list-row.css).
    */
   readonly uiAlignment = input<UiListRowAlignment>('center');
   /** ≙ `isExpanded:` — whether the content shows. Two-way: the group

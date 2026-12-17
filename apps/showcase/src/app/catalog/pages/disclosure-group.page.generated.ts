@@ -40,7 +40,7 @@ export const PAGE: ElementPageContent = {
         id: 'a-label-of-its-own',
         title: 'A label of its own',
         about:
-          'Matches `DisclosureGroup(isExpanded:content:label:)`: content written `uiDisclosureLabel` stands in the row’s label in place of `uiLabel`, here the name over a line that says what it is. A label that stacks lines wants `uiAlignment="leading"` (the list row’s own input), so the value and the chevron line up with its top. A value shown only while folded is the caller’s, and steps aside through the caller’s own class bound to `uiExpanded`.',
+          'Matches `DisclosureGroup(isExpanded:content:label:)`: content written `uiDisclosureLabel` stands in the row’s label in place of `uiLabel`, here the name over a line that says what it is. A label that stacks lines wants `uiAlignment="leading"` (the list row’s own input): the row pads its lines as a stacked row does, and the value and the chevron stay centred on it. A value shown only while folded is the caller’s, and steps aside through the caller’s own class bound to `uiExpanded`.',
       },
       {
         id: 'states',

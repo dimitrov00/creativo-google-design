@@ -134,8 +134,8 @@ describe('UiDisclosureGroup', () => {
 /*
  * A LABEL OF ITS OWN (≙ `DisclosureGroup(isExpanded:content:label:)`): a
  * title over a secondary line stands in the row's label in place of the
- * string, and a label that stacks lines the row's slots up with its top
- * (`uiAlignment`, the row's own).
+ * string, and a label that stacks pads its lines as a stacked row does
+ * (`uiAlignment`, the row's own), the value and the mark centred on it.
  */
 @Component({
   imports: [UiDisclosureGroup, UiListGroup],
@@ -195,7 +195,7 @@ describe('UiDisclosureGroup · a label of its own', () => {
     expect(row.getAttribute('aria-controls')).toBe(q('tip-content').id);
   });
 
-  it('lines a stacked label’s row up with its top, and a plain one centred', () => {
+  it('stands a stacked label as a stacked row, and a plain one centred', () => {
     expect(q('tip').dataset['alignment']).toBe('leading');
     expect(q('plain').dataset['alignment']).toBe('center');
   });
