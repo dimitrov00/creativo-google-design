@@ -83,12 +83,20 @@
      the ⌃⌄ the quiet ink it is stamped with (`uiForegroundStyle`, the
      template). Its LEADING padding hangs into the row's inset instead of
      its trailing, so the words start on the edge the other rows' labels
-     start on; they read from the start. No block give-back: a label is no
-     accessory, and the row keeps no padding round it to give back
-     (`--ui-list-row-accessory-padding` is the trailing slot's alone). */
+     start on; they read from the start. The row keeps its compact padding
+     round its label (the `--ui-list-row-accessory-padding` the value gives
+     back is the trailing slot's alone: none here), so the face rides into
+     it: the trigger gives back the slop its 44 target reaches past its
+     face (the `::before` above), and the target then spans the row from
+     edge to edge. A `regular` row stays its 44 floor, as the rows round
+     it (≙ a Form row whose label is a Picker keeps the standard row
+     height); a footnote under the title starts where the face ends. */
   .ui-choice-menu[data-trigger='rowLabel']
     > .ui-choice-menu__menu
     > .ui-choice-menu__trigger {
+    margin-block: calc(
+      (var(--control-size-small) - var(--control-size-regular)) / 2
+    );
     margin-inline: calc(-1 * var(--sys-space-compact)) 0;
     text-align: start;
   }

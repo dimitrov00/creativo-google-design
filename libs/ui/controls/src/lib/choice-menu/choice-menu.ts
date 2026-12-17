@@ -217,7 +217,10 @@ export class UiChoiceLeading {
  * them in the quiet ink — the only mark that says the title opens — the
  * same capsule and 44 target as the value's, its leading padding hung
  * into the row's inset so the words start where the other rows' labels
- * start. Its menu lines up with its leading edge. Anything under the
+ * start. Its face rides into the padding the row keeps round its label, so
+ * the target spans the row and a row with it stays its own floor (44 at
+ * `regular`), as a Form row whose label is a Picker keeps the standard
+ * height. Its menu lines up with its leading edge. Anything under the
  * title (a footnote) is the caller's, beside the picker in the label:
  * ```html
  * <li uiListRow uiSize="regular">

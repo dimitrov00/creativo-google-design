@@ -761,12 +761,15 @@ describe('choice-menu.css', () => {
     );
   });
 
-  it('stands as a row’s label on the label’s edge: its leading padding hung into the row’s inset, its words from the start, no ink of its own', () => {
+  it('stands as a row’s label on the label’s edge: its leading padding hung into the row’s inset, its face inside the row’s floor, its words from the start, no ink of its own', () => {
     const label = rule(
       ".ui-choice-menu[data-trigger='rowLabel'] > .ui-choice-menu__menu > .ui-choice-menu__trigger",
     );
+    // The face gives back the slop its 44 target reaches past it (the
+    // `::before`'s inset), so the target spans a `regular` row's 44 and the
+    // row keeps its floor: a 36 face laid out as 28, in 44 less 8 + 8.
     expect(label).toBe(
-      'margin-inline: calc(-1 * var(--sys-space-compact)) 0; text-align: start;',
+      'margin-block: calc((var(--control-size-small) - var(--control-size-regular)) / 2); margin-inline: calc(-1 * var(--sys-space-compact)) 0; text-align: start;',
     );
   });
 
