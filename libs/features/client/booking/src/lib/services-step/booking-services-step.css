@@ -87,19 +87,6 @@
   max-inline-size: 9rem;
 }
 
-/*
- * ONE count indicator, used twice.
- *
- * The bag's badge and the person's badge answer the same question — "how many
- * does this hold" — so they are the same object: `span[uiBadge]` at increased
- * prominence (the DS's own notification-badge tier) pinned to its host's
- * trailing-top corner. They were two hand-rolled boxes at different sizes with
- * different anchoring, and only one of them looked like a badge.
- *
- * The ring is what makes a badge read as ATTACHED rather than floating, so its
- * colour has to be whatever the host is actually painted on — a page-coloured
- * ring on an opaque chip paints a visible sliver across it. Hosts declare it.
- */
 /* The bar's controls, as one group of the bar (`uiPageActions`): laid out
    as the bar lays its own children out — one row on the controls' shared
    floor, the bar's gap, the secondaries never under their own box. The
@@ -115,6 +102,19 @@
   flex-shrink: 0;
 }
 
+/*
+ * ONE count indicator, used twice.
+ *
+ * The bag's badge and the person's badge answer the same question — "how many
+ * does this hold" — so they are the same object: `span[uiBadge]` at increased
+ * prominence (the DS's own notification-badge tier) pinned to its host's
+ * trailing-top corner. They were two hand-rolled boxes at different sizes with
+ * different anchoring, and only one of them looked like a badge.
+ *
+ * The ring is what makes a badge read as ATTACHED rather than floating, so its
+ * colour has to be whatever the host is actually painted on — a page-coloured
+ * ring on an opaque chip paints a visible sliver across it. Hosts declare it.
+ */
 .booking-count-anchor {
   position: relative;
   display: inline-flex;
