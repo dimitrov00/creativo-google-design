@@ -885,7 +885,14 @@ As built in Phase 4, where it departs from the plan:
   already draws at the medium step. None inside a button was redundant: an
   icon-only button's glyph was `medium` in a `large` button or `small`, both
   of which differ from the button's tier. The tab's `uiScale="large"` went
-  to the icon table.
+  to the icon table. Ten of those `medium` glyphs stood in floating-bar
+  glass buttons (the booking steps' add-guest, bag and today, the watch
+  bell, the visits' today, the schedule's today and ＋, its fields reset,
+  the programs' arrange and ＋) and drew 20 where the visit sheet's and the
+  landing sheet's identical glass buttons draw the bar's 24; they were
+  dropped on 2026-12-17 (the owner: an element takes its place's size), so
+  every floating-bar glyph is the large step. A search field's magnifier
+  keeps its 20, as in every search field.
 - **The icon table (`ICON_LOOKS`, `icon.context.ts`) moves only the tab
   bar** (the filled variant and the large step). The bar's ink, the menu's
   small secondary glyph, the row's medium and the button's tier stay where
@@ -937,13 +944,13 @@ WCAG's job).
 
 ### 5.5 Toggles (`uiSwitch`, `uiChip`)
 
-| Context               | SwiftUI there                             | Creativo look                                                                                                            | Tokens                                          |
-| --------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------- |
-| `listRow`, `form`     | `.switch`: leading label, trailing switch | `uiSwitch` trailing in the row's trailing slot, the row's label naming it (today's composition, now the default)         | `--sys-color-accent` (on), `--sys-color-fill`   |
-| `menu`                | A toggle becomes a checkmark item         | `uiMenuItem [uiChecked]` (exists); a `uiSwitch` inside a menu is a lint error                                            | —                                               |
-| `topBar`, `bottomBar` | (a toggle in a toolbar: not documented)   | `uiChip` → `small`, frosted; `uiButton [uiSelected]` for an icon toggle                                                  | `--control-size-small`, `--ui-control-backdrop` |
-| `floatingBar`         | —                                         | `uiChip` → `regular`, frosted, `accent` tint when on (**new input `uiTint`** on the chip, replacing the raw `data-tint`) | `--sys-color-accent`, `--ui-control-backdrop`   |
-| `content`             | `.switch` default                         | Today's defaults                                                                                                         | —                                               |
+| Context               | SwiftUI there                             | Creativo look                                                                                                                                                           | Tokens                                            |
+| --------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `listRow`, `form`     | `.switch`: leading label, trailing switch | `uiSwitch` trailing in the row's trailing slot, the row's label naming it (today's composition, now the default)                                                        | `--sys-color-accent` (on), `--sys-color-fill`     |
+| `menu`                | A toggle becomes a checkmark item         | `uiMenuItem [uiChecked]` (exists); a `uiSwitch` inside a menu is a lint error                                                                                           | —                                                 |
+| `topBar`, `bottomBar` | (a toggle in a toolbar: not documented)   | `uiChip` → the bar's rung, `regular` (was `small` until 2026-12-17, with R4's revision), frosted; `uiButton [uiSelected]` for an icon toggle                            | `--control-size-regular`, `--ui-control-backdrop` |
+| `floatingBar`         | —                                         | `uiChip` → the bar's rung, `large` (was `regular` until 2026-12-17), frosted, `accent` tint when on (**new input `uiTint`** on the chip, replacing the raw `data-tint`) | `--sys-color-accent`, `--ui-control-backdrop`     |
+| `content`             | `.switch` default                         | Today's defaults                                                                                                                                                        | —                                                 |
 
 ### 5.6 Pickers (`ui-segmented-control`, `ui-choice-menu`, `ui-date-pill`, `ui-date-row`)
 

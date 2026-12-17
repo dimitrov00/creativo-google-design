@@ -1,9 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  HostAttributeToken,
   computed,
-  inject,
   input,
   model,
   signal,
@@ -41,8 +39,8 @@ import { VisitFilter, type VisitPerspective } from '../visit-row.vm';
  * name says to what.
  *
  * PINNED at the pill rail's trailing end (`visitPillsAction`, the staff
- * card's «Посещения») the funnel is the rail's own height, 36, without
- * being asked: it reads the slot's attribute off its host. `controlSize`
+ * card's «Посещения») the funnel is the rail's own height, 44: the pills
+ * stand at the content's rung, as the funnel does anywhere. `controlSize`
  * says it outright where a host wants another rung.
  *
  * The options and their order are the perspective's
@@ -105,18 +103,13 @@ export class VisitFilterMenu {
    */
   readonly offered = input<readonly VisitFilter[] | null>(null);
   /**
-   * The trigger's rung. `null` is the place's own: `small` (36) pinned at
-   * the pill rail's end, `regular` (44) in a bar.
+   * The trigger's rung. `null` is `regular` (44): in a bar and pinned at
+   * the pill rail's end alike, the pills' own height.
    */
   readonly controlSize = input<UiControlSize | null>(null);
 
-  /** Projected into the pill rail's slot: the host wears the slot's attribute. */
-  private readonly pinned =
-    inject(new HostAttributeToken('visitPillsAction'), { optional: true }) !==
-    null;
-
   protected readonly size = computed<UiControlSize>(
-    () => this.controlSize() ?? (this.pinned ? 'small' : 'regular'),
+    () => this.controlSize() ?? 'regular',
   );
 
   protected readonly presented = signal(false);

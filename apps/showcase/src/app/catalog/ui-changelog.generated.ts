@@ -877,6 +877,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/segmented-control/segmented-control.ts': [
     {
+      date: '2026-12-17',
+      subject:
+        "fix(ui): a segmented control in a bar stands as tall as the bar's buttons",
+    },
+    {
       date: '2026-12-16',
       subject: 'feat(ui): a segmented switch in a bar takes the small rung',
     },
@@ -908,11 +913,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-27',
       subject:
         "feat(admin): the programs editor shows one language at a time, and a role's shops are a switch and rows (#151)",
-    },
-    {
-      date: '2026-11-27',
-      subject:
-        'feat(admin): programs are edited in a sheet with the save in the dock, and ordered in the list by a handle (#149)',
     },
   ],
   'libs/ui/controls/src/lib/selection-mark/selection-mark.ts': [

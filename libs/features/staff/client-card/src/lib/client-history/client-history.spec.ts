@@ -299,7 +299,7 @@ describe('lib-client-history — the browser', () => {
     expect(funnel.closest('nav')).toBe(
       must(byId('history-pills')).closest('nav'),
     );
-    expect(funnel.getAttribute('data-control-size')).toBe('small');
+    expect(funnel.getAttribute('data-control-size')).toBe('regular');
     expect(nameOf(funnel)).toBe('Филтър: Всички');
     expect(funnel.hasAttribute('data-filtering')).toBe(false);
     await click('history-filter');
