@@ -379,14 +379,9 @@ export const PATTERNS_WORDS: readonly WordPair[] = [
   ['Премести', 'Reschedule'],
   ['Премести часа', 'Reschedule the appointment'],
   // «Directions» is «Упътвания» everywhere in the product (R32: the maps
-  // apps' Bulgarian word). The quick actions demo still writes the old
-  // «Навигация» (quick-actions.page.ts, which no words file owns): its
-  // pairs stay, second, so its English page keeps its English until it
-  // says «Упътвания» — then they go, with their homonyms.
+  // apps' Bulgarian word), the quick actions demo included.
   ['Упътвания', 'Directions'],
   ['Упътвания до салона', 'Directions to the shop'],
-  ['Навигация', 'Directions'],
-  ['Навигация до салона', 'Directions to the shop'],
   ['Обади се на салона', 'Call the shop'],
   ['Оцветени (по подразбиране)', 'Tinted (default)'],
   ['Връзка, оцветени', 'Contact, tinted'],
