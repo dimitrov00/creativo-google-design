@@ -138,6 +138,12 @@ export class UiChoiceTiles {
    * is drawn smaller, down to the floor. Asked again when the tiles change,
    * when the grid's width does, and when the page's fonts finish loading.
    * All labels are reset, then all read, then all written: one layout.
+   * Transitions are held off while it measures and writes: under reduced
+   * motion the house gives every property a 1 ms transition, and a reset
+   * size read back at once is still the old one, so the words were judged
+   * to fit at the size they were drawn at and a refit (a resize) left
+   * «10,00 €» whole-size and cut. (The segmented control's fit, which
+   * found it, does the same.)
    */
   private fitsTheLabels(): void {
     if (typeof ResizeObserver === 'undefined') return;
@@ -149,15 +155,35 @@ export class UiChoiceTiles {
           '.ui-choice-tile__label',
         ),
       );
-      for (const label of labels) label.style.removeProperty('font-size');
-      const read = labels.map((label) => ({
-        scale: choiceTileScale(label.clientWidth, label.scrollWidth),
-        size: parseFloat(getComputedStyle(label).fontSize),
-      }));
+      for (const label of labels) {
+        label.style.transition = 'none';
+        label.style.removeProperty('font-size');
+      }
+      // Measured to the fraction: `clientWidth` and `scrollWidth` round, and
+      // 52.2 of words in a 51.7 box read as a fit. The words' own width is
+      // a range over them; the room is the label's box.
+      const words = document.createRange();
+      const read = labels.map((label) => {
+        words.selectNodeContents(label);
+        return {
+          scale: choiceTileScale(
+            label.getBoundingClientRect().width,
+            words.getBoundingClientRect().width,
+          ),
+          size: parseFloat(getComputedStyle(label).fontSize),
+        };
+      });
       labels.forEach((label, index) => {
         const { scale, size } = read[index] ?? { scale: 1, size: 0 };
-        if (scale < 1) label.style.fontSize = `${size * scale}px`;
+        // Rounded down to a tenth of a pixel, so the words land inside.
+        if (scale < 1) {
+          label.style.fontSize = `${Math.floor(size * scale * 10) / 10}px`;
+        }
       });
+      // The written sizes take hold (one style read flushes them) before
+      // the transitions come back.
+      if (labels[0] !== undefined) void getComputedStyle(labels[0]).fontSize;
+      for (const label of labels) label.style.removeProperty('transition');
     };
     const ask = (): void => {
       if (frame === 0) frame = requestAnimationFrame(fit);
