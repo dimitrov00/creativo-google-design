@@ -8055,6 +8055,31 @@ describe('StaffDashboard', () => {
     ).not.toBeNull();
   });
 
+  it('draws the ＋ menu’s acts as the menu’s commands, each its glyph then its word, never as rows (R13)', () => {
+    // ≙ a SwiftUI `Menu` of Buttons, each a Label: a popover anchored to
+    // the ＋ is a menu, never a list of rows (which is a sheet of commands).
+    (
+      host().querySelector(
+        '[data-testid="staff-add-trigger"]',
+      ) as HTMLButtonElement
+    ).click();
+    fixture.detectChanges();
+    const booking = host().querySelector<HTMLElement>(
+      '[data-testid="staff-add-booking"]',
+    );
+    const block = host().querySelector<HTMLElement>(
+      '[data-testid="staff-add-block"]',
+    );
+    for (const item of [booking, block]) {
+      expect(item?.dataset['menuItemStyle']).toBe('command');
+      expect(item?.hasAttribute('uilistrow')).toBe(false);
+      expect(item?.querySelector('ui-icon')).not.toBeNull();
+    }
+    const menu = booking?.closest('ui-menu');
+    expect(menu?.querySelector('ui-list-group')).toBeNull();
+    expect(menu?.querySelector('[uilistrow]')).toBeNull();
+  });
+
   it('keeps what the cards carry under the view menu, and the states under the toolbar’s filter', () => {
     // Owner, 2026-11-05: the bar's control filters by status; the card's
     // fields ride with how the day is drawn, under the four readings.
