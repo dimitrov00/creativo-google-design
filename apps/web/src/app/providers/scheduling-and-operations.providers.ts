@@ -22,6 +22,7 @@ import {
   SCHEDULING_READ_PORTS,
   STAFF_PERMISSIONS_PORTS,
   TEAM_BARBER_PORTS,
+  CATALOG_EDITOR_READ_PORTS,
   USER_SEARCH_PORTS,
   WAITLIST_READ_PORTS,
   errorHandlerLogPorts,
@@ -154,6 +155,14 @@ export function provideSchedulingAndOperationsPorts(): (
       methods: {
         loadBusyDaysFrom: LazyMethod.Promise,
         loadBarberDay: LazyMethod.Promise,
+      },
+      onLoadError: dataUnavailable,
+    }),
+    provideLazyPort(CATALOG_EDITOR_READ_PORTS, firebaseData, {
+      factory: (m) => (inj) =>
+        m.firestore.catalogEditorReadPorts(inj.get(FIREBASE_FIRESTORE)),
+      methods: {
+        observeEveryService: LazyMethod.Observable,
       },
       onLoadError: dataUnavailable,
     }),

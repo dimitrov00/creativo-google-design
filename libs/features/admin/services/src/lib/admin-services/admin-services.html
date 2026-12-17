@@ -1,0 +1,390 @@
+<ng-container *transloco="let t">
+  <!-- THE shared site header, as on every signed-in content page: the
+       menu, back and sign-out. -->
+  <cr-site-header [uiOverHero]="false" />
+  <main
+    uiFrame
+    [uiFrameMaxWidth]="'var(--sys-container-content)'"
+    class="lib-admin-services__main"
+  >
+    <ui-stack
+      uiSpacing="loose"
+      uiPaddingHorizontal="regular"
+      class="lib-admin-services__content"
+    >
+      <ui-section-header uiAlignment="leading">
+        <h1 uiTitle>{{ t('admin.services.title') }}</h1>
+        <p uiLede>{{ t('admin.services.lede') }}</p>
+      </ui-section-header>
+
+      @if (arranging()) {
+      <p
+        uiText
+        uiFont="footnote"
+        uiForegroundStyle="secondary"
+        class="lib-admin-services__hint"
+      >
+        {{ t('admin.services.order.hint') }}
+      </p>
+      } @if (orderFailed()) {
+      <ui-notice
+        uiTone="destructive"
+        uiAnnounce="polite"
+        data-testid="services-order-error"
+        >{{ t('admin.services.order.failed') }}</ui-notice
+      >
+      }
+      <span uiVisuallyHidden aria-live="polite">{{ orderAnnouncement() }}</span>
+
+      @if (store.failed()) {
+      <!-- A LIST THAT DID NOT LOAD says so, with «Опитай пак» beside it. -->
+      <ui-notice
+        uiAnnounce="polite"
+        [uiLabel]="t('admin.services.failed')"
+        data-testid="services-failed"
+      >
+        {{ t('admin.services.failed') }}
+        <button
+          uiNoticeActions
+          type="button"
+          uiButton
+          data-testid="services-retry"
+          (click)="store.retry()"
+        >
+          {{ t('visits.retry') }}
+        </button>
+      </ui-notice>
+      } @else if (empty()) {
+      <!-- NOTHING STORED YET says where the first one comes from
+           (≙ ContentUnavailableView): a category, then its services. -->
+      <ui-empty-state
+        [uiTitle]="t('admin.services.empty.title')"
+        role="status"
+        data-testid="services-empty"
+      >
+        <span uiText uiFont="callout" uiForegroundStyle="secondary"
+          >{{ t('admin.services.empty.body') }}</span
+        >
+      </ui-empty-state>
+      } @else {
+      <div uiHeaderProminence="increased" class="lib-admin-services__sections">
+        @if (arranging() && sections().length > 1) {
+        <!-- THE CATEGORIES' ORDER, arranged first: the booking page lists
+             them so. A row while arranged: its leading pop-up mark opens
+             the menu of places, its trailing handle only drags (and steps
+             with the arrow keys) — so a drag is never the only way (WCAG
+             2.5.7), the programs page's grammar. Each row is written in
+             its list: the handle finds the list it moves in through its
+             own element. -->
+        <section class="lib-admin-services__section">
+          <ui-section-header
+            ><h2 uiTitle>
+              {{ t('admin.services.order.categories') }}
+            </h2></ui-section-header
+          >
+          <ui-list-group
+            data-testid="services-order-categories"
+            uiReorderList
+            (uiMoved)="moveRow(CATEGORIES, $event)"
+          >
+            @for (section of sections(); track section.serviceCategoryId; let
+            index = $index; let count = $count) {
+            <ui-list-row
+              [attr.data-testid]="'services-order-row-' + section.serviceCategoryId"
+            >
+              <ui-menu
+                uiLeading
+                uiAlignment="leading"
+                [uiPresented]="placeMenu() === CATEGORIES + ':' + section.serviceCategoryId"
+                [uiLabel]="t('admin.services.order.place', { name: section.name })"
+                (uiDismissed)="placeMenu.set(null)"
+              >
+                <button
+                  uiMenuTrigger
+                  type="button"
+                  uiButton
+                  uiButtonStyle="plain"
+                  uiTint="neutral"
+                  [attr.data-testid]="'services-order-place-' + section.serviceCategoryId"
+                  (click)="
+                    placeMenu.set(
+                      placeMenu() === CATEGORIES + ':' + section.serviceCategoryId ? null : CATEGORIES + ':' + section.serviceCategoryId
+                    )
+                  "
+                >
+                  <ui-label uiIcon="field.popUp" uiLabelStyle="iconOnly"
+                    >{{ t('admin.services.order.place', { name: section.name })
+                    }}</ui-label
+                  >
+                </button>
+                <button
+                  type="button"
+                  uiMenuItem
+                  [disabled]="index === 0"
+                  (click)="placeRow(CATEGORIES, index, RowPlace.Top, count)"
+                >
+                  {{ t('admin.services.order.top') }}
+                </button>
+                <button
+                  type="button"
+                  uiMenuItem
+                  [disabled]="index === 0"
+                  (click)="placeRow(CATEGORIES, index, RowPlace.Up, count)"
+                >
+                  {{ t('admin.services.order.up') }}
+                </button>
+                <button
+                  type="button"
+                  uiMenuItem
+                  [disabled]="index === count - 1"
+                  (click)="placeRow(CATEGORIES, index, RowPlace.Down, count)"
+                >
+                  {{ t('admin.services.order.down') }}
+                </button>
+                <button
+                  type="button"
+                  uiMenuItem
+                  [disabled]="index === count - 1"
+                  (click)="placeRow(CATEGORIES, index, RowPlace.Bottom, count)"
+                >
+                  {{ t('admin.services.order.bottom') }}
+                </button>
+              </ui-menu>
+              <span>{{ section.name }}</span>
+              <button
+                uiTrailing
+                uiReorderHandle
+                type="button"
+                uiButton
+                uiButtonStyle="plain"
+                uiTint="neutral"
+                [attr.data-testid]="'services-order-handle-' + section.serviceCategoryId"
+              >
+                <ui-label uiIcon="list.reorder" uiLabelStyle="iconOnly"
+                  >{{ t('admin.services.order.handle', { name: section.name })
+                  }}</ui-label
+                >
+              </button>
+            </ui-list-row>
+            }
+          </ui-list-group>
+        </section>
+        }
+        <!-- EVERY CATEGORY under its name, its services under it. -->
+        @for (section of sections(); track section.serviceCategoryId) {
+        <section
+          class="lib-admin-services__section"
+          [attr.data-testid]="'services-category-' + section.serviceCategoryId"
+        >
+          <ui-section-header>
+            <h2 uiTitle>{{ section.name }}</h2>
+            @if (!arranging()) {
+            <button
+              uiSectionAction
+              type="button"
+              uiButton
+              [attr.aria-label]="
+                t('admin.services.category.editName', { name: section.name })
+              "
+              [attr.data-testid]="
+                'services-category-edit-' + section.serviceCategoryId
+              "
+              (click)="openCategory(section.serviceCategoryId)"
+            >
+              {{ t('admin.services.category.edit') }}
+            </button>
+            }
+          </ui-section-header>
+          @if (section.rows.length === 0) {
+          <p
+            uiText
+            uiFont="callout"
+            uiForegroundStyle="secondary"
+            class="lib-admin-services__hint"
+          >
+            {{ t('admin.services.category.empty') }}
+          </p>
+          } @else {
+          <ui-list-group
+            uiReorderList
+            (uiMoved)="moveRow(section.serviceCategoryId, $event)"
+          >
+            @for (row of section.rows; track row.serviceId; let index = $index;
+            let count = $count) { @if (arranging()) {
+            <ui-list-row
+              [attr.data-testid]="'services-order-row-' + row.serviceId"
+            >
+              <ui-menu
+                uiLeading
+                uiAlignment="leading"
+                [uiPresented]="placeMenu() === section.serviceCategoryId + ':' + row.serviceId"
+                [uiLabel]="t('admin.services.order.place', { name: row.name })"
+                (uiDismissed)="placeMenu.set(null)"
+              >
+                <button
+                  uiMenuTrigger
+                  type="button"
+                  uiButton
+                  uiButtonStyle="plain"
+                  uiTint="neutral"
+                  [attr.data-testid]="'services-order-place-' + row.serviceId"
+                  (click)="
+                    placeMenu.set(
+                      placeMenu() === section.serviceCategoryId + ':' + row.serviceId ? null : section.serviceCategoryId + ':' + row.serviceId
+                    )
+                  "
+                >
+                  <ui-label uiIcon="field.popUp" uiLabelStyle="iconOnly"
+                    >{{ t('admin.services.order.place', { name: row.name })
+                    }}</ui-label
+                  >
+                </button>
+                <button
+                  type="button"
+                  uiMenuItem
+                  [disabled]="index === 0"
+                  (click)="placeRow(section.serviceCategoryId, index, RowPlace.Top, count)"
+                >
+                  {{ t('admin.services.order.top') }}
+                </button>
+                <button
+                  type="button"
+                  uiMenuItem
+                  [disabled]="index === 0"
+                  (click)="placeRow(section.serviceCategoryId, index, RowPlace.Up, count)"
+                >
+                  {{ t('admin.services.order.up') }}
+                </button>
+                <button
+                  type="button"
+                  uiMenuItem
+                  [disabled]="index === count - 1"
+                  (click)="placeRow(section.serviceCategoryId, index, RowPlace.Down, count)"
+                >
+                  {{ t('admin.services.order.down') }}
+                </button>
+                <button
+                  type="button"
+                  uiMenuItem
+                  [disabled]="index === count - 1"
+                  (click)="placeRow(section.serviceCategoryId, index, RowPlace.Bottom, count)"
+                >
+                  {{ t('admin.services.order.bottom') }}
+                </button>
+              </ui-menu>
+              <span>{{ row.name }}</span>
+              <button
+                uiTrailing
+                uiReorderHandle
+                type="button"
+                uiButton
+                uiButtonStyle="plain"
+                uiTint="neutral"
+                [attr.data-testid]="'services-order-handle-' + row.serviceId"
+              >
+                <ui-label uiIcon="list.reorder" uiLabelStyle="iconOnly"
+                  >{{ t('admin.services.order.handle', { name: row.name })
+                  }}</ui-label
+                >
+              </button>
+            </ui-list-row>
+            } @else {
+            <button
+              type="button"
+              uiListRow
+              [uiInteractive]="true"
+              [attr.data-testid]="'services-row-' + row.serviceId"
+              (click)="openService(row.serviceId)"
+            >
+              <span>{{ row.name }}</span>
+              <span
+                uiTrailing
+                [attr.data-testid]="'services-row-terms-' + row.serviceId"
+                >{{ row.archived ? t('admin.services.archived') : row.terms
+                }}</span
+              >
+            </button>
+            } }
+          </ui-list-group>
+          }
+        </section>
+        }
+      </div>
+      } @if (sheet(); as open) { @if (open.catalogueSheet ===
+      CatalogueSheet.Service) {
+      <lib-service-sheet
+        [service]="open.service"
+        [categories]="store.categories()"
+        [categoryId]="open.categoryId"
+        (closed)="sheetClosed()"
+      />
+      } @else {
+      <lib-category-sheet [category]="open.category" (closed)="sheetClosed()" />
+      } }
+    </ui-stack>
+
+    <!-- THE PAGE'S DOCK, the programs page's: the arrange mark leads (it
+         turns into «Готово» in place), ＋ is the bar's primary on the
+         trailing edge — a menu of the two things it adds. -->
+    <ui-page-action-bar data-testid="services-dock">
+      @if (arranging()) {
+      <button
+        type="button"
+        uiButton
+        data-testid="services-order-done"
+        (click)="stopArranging()"
+      >
+        {{ t('admin.services.order.done') }}
+      </button>
+      } @else if (canArrange()) {
+      <button
+        type="button"
+        uiButton
+        data-testid="services-order-start"
+        (click)="startArranging()"
+      >
+        <ui-label uiLabelStyle="iconOnly"
+          ><ui-icon uiLabelIcon uiName="list.arrange" />{{
+          t('admin.services.order.start') }}</ui-label
+        >
+      </button>
+      }
+      <ui-menu
+        [uiPresented]="addMenu()"
+        [uiLabel]="t('admin.services.add')"
+        (uiDismissed)="addMenu.set(false)"
+      >
+        <button
+          uiMenuTrigger
+          type="button"
+          uiButton
+          uiPrimaryAction
+          data-testid="services-add"
+          (click)="addMenu.set(!addMenu())"
+        >
+          <ui-label uiLabelStyle="iconOnly"
+            ><ui-icon uiLabelIcon uiName="action.add" />{{
+            t('admin.services.add') }}</ui-label
+          >
+        </button>
+        <button
+          type="button"
+          uiMenuItem
+          [disabled]="sections().length === 0"
+          data-testid="services-add-service"
+          (click)="addService()"
+        >
+          {{ t('admin.services.service.new') }}
+        </button>
+        <button
+          type="button"
+          uiMenuItem
+          data-testid="services-add-category"
+          (click)="addCategory()"
+        >
+          {{ t('admin.services.category.new') }}
+        </button>
+      </ui-menu>
+    </ui-page-action-bar>
+  </main>
+</ng-container>

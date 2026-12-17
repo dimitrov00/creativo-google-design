@@ -12,6 +12,8 @@ import type {
   AvatarPorts,
   BarberAheadPorts,
   BookingDraftPorts,
+  CatalogEditorReadPorts,
+  CatalogEditPorts,
   CatalogReadPorts,
   ClientIssuePorts,
   ClientJournalPorts,
@@ -116,6 +118,21 @@ export const AUDIT_READ_PORTS = new InjectionToken<AuditReadPorts>(
 /** The catalogue's four live streams (`CatalogReadPorts`). */
 export const CATALOG_PORTS = new InjectionToken<CatalogReadPorts>(
   'CATALOG_PORTS',
+);
+
+/**
+ * The catalogue editor's list: every service, archived ones too
+ * (`CatalogEditorReadPorts`) — bound to `catalogEditorReadPorts(db)`.
+ */
+export const CATALOG_EDITOR_READ_PORTS =
+  new InjectionToken<CatalogEditorReadPorts>('CATALOG_EDITOR_READ_PORTS');
+
+/**
+ * The catalogue editor's one write, `editCatalog` (`CatalogEditPorts`) —
+ * bound to `catalogEditPorts(gateway)`, over the callable client.
+ */
+export const CATALOG_EDIT_PORTS = new InjectionToken<CatalogEditPorts>(
+  'CATALOG_EDIT_PORTS',
 );
 
 /** The barbers off the public list: the whole team, and records by id (`TeamBarberPorts`). */

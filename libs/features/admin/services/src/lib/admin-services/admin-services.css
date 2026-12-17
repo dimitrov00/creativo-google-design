@@ -1,0 +1,39 @@
+:host {
+  display: block;
+}
+
+/* A COLUMN floored by the dock: the fixed site header's clearance on top,
+   as `/account` keeps it, and the page's bottom bar sticking to the
+   viewport's floor (the bar needs a column parent to do so). */
+.lib-admin-services__main {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-block-size: 100dvh;
+  padding-block-start: var(--landing-header-offset);
+}
+
+/* One clear screen step under the last row, so the dock's scrim never
+   covers it at scroll end. */
+.lib-admin-services__content {
+  padding-block-end: var(--sys-space-spacious);
+}
+
+/* The category sections, a `loose` step apart. */
+.lib-admin-services__sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sys-space-loose);
+  min-inline-size: 0;
+}
+
+.lib-admin-services__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sys-space-compact);
+  min-inline-size: 0;
+}
+
+.lib-admin-services__hint {
+  margin: 0;
+}

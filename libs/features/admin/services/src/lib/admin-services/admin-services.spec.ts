@@ -1,0 +1,354 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {
+  Component,
+  EnvironmentProviders,
+  Injectable,
+  input,
+} from '@angular/core';
+import {
+  Translation,
+  TranslocoLoader,
+  TranslocoService,
+  provideTransloco,
+} from '@jsverse/transloco';
+import { Observable, firstValueFrom, of } from 'rxjs';
+import { By } from '@angular/platform-browser';
+import { CatalogEdit, type CatalogCall, ServiceStatus } from '@core/components';
+import type { Service, ServiceCategory } from '@core/entities';
+import {
+  CatalogErrorCode,
+  PipelineError,
+  PipelineErrorCode,
+  RepositoryError,
+} from '@core/errors';
+import type { CatalogEditorReadPorts } from '@core/ports';
+import {
+  BarberId,
+  Result,
+  ServiceCategoryId,
+  ServiceId,
+} from '@core/primitives';
+import {
+  memoryCatalogEditorReadPorts,
+  memoryCatalogReadPorts,
+  memoryIdPorts,
+  serviceFixture,
+  termsFixture,
+  textFixture,
+} from '@core/testing';
+import { SiteHeaderComponent } from '@creativo/features/shared/shell';
+import {
+  CATALOG_EDIT_PORTS,
+  CATALOG_EDITOR_READ_PORTS,
+  CATALOG_PORTS,
+  ID_PORTS,
+} from '@creativo/infrastructure/port-tokens';
+import { UiModalSheet } from '@creativo/ui/controls';
+import { AdminServices } from './admin-services';
+
+/*
+ * The admin services page over the in-memory catalogue: the list by
+ * category, the two sheets, and every act it sends to `editCatalog` —
+ * recorded here and answered as the case sets. The live lists do not move
+ * when an act lands; the callable's own suite proves the writes.
+ */
+
+const HAIR: ServiceCategory = {
+  id: ServiceCategoryId.of('hair'),
+  name: textFixture('Hair', 'Коса'),
+  sortOrder: 0,
+};
+const BEARD: ServiceCategory = {
+  id: ServiceCategoryId.of('beard'),
+  name: textFixture('Beard', 'Брада'),
+  sortOrder: 1,
+};
+const CUT = serviceFixture({
+  id: ServiceId.of('svc-cut'),
+  categoryId: HAIR.id,
+  sortOrder: 0,
+});
+const FADE = serviceFixture({
+  id: ServiceId.of('svc-fade'),
+  name: textFixture('Skin fade', 'Скин фейд'),
+  categoryId: HAIR.id,
+  ...termsFixture(3250, 45),
+  offerings: [
+    { barberId: BarberId.of('ivan'), overrides: [], ...termsFixture(3250, 45) },
+  ],
+  sortOrder: 1,
+});
+const SHAVE = serviceFixture({
+  id: ServiceId.of('svc-shave'),
+  name: textFixture('Hot towel shave', 'Бръснене с гореща кърпа'),
+  categoryId: BEARD.id,
+  serviceStatus: ServiceStatus.Archived,
+  sortOrder: 2,
+});
+
+/** Every act the page sent, and what the next one is answered with. */
+const calls: {
+  sent: CatalogCall.Edit[];
+  refusal: PipelineError | null;
+} = { sent: [], refusal: null };
+
+beforeEach(() => {
+  calls.sent = [];
+  calls.refusal = null;
+});
+
+function catalogueWords(lang: string): Translation {
+  const file = resolve(
+    __dirname,
+    `../../../../../../infrastructure/i18n/src/assets/i18n/${lang}.json`,
+  );
+  // eslint-disable-next-line security/detect-non-literal-fs-filename -- a fixed path to the app's own catalogue.
+  const catalogue = JSON.parse(readFileSync(file, 'utf8')) as {
+    readonly admin: { readonly services: Translation };
+    readonly visits: { readonly retry: string };
+    readonly landing: { readonly services: { readonly from: string } };
+    readonly errors: Translation;
+  };
+  return {
+    admin: { services: catalogue.admin.services },
+    visits: { retry: catalogue.visits.retry },
+    landing: { services: { from: catalogue.landing.services.from } },
+    errors: catalogue.errors,
+  };
+}
+
+@Injectable()
+class TestTranslationLoader implements TranslocoLoader {
+  getTranslation(lang: string): Observable<Translation> {
+    return of(catalogueWords(lang));
+  }
+}
+
+/** The shared site header, inert: the page's own suite signs nobody in. */
+@Component({
+  // eslint-disable-next-line @angular-eslint/component-selector -- a test double answers to the shell selector it stands in for.
+  selector: 'cr-site-header',
+  template: '',
+})
+class InertSiteHeader {
+  readonly uiOverHero = input(true);
+}
+
+function provideTestI18n(): EnvironmentProviders[] {
+  return provideTransloco({
+    config: {
+      availableLangs: ['bg', 'en'],
+      defaultLang: 'bg',
+      fallbackLang: 'bg',
+      reRenderOnLangChange: true,
+      missingHandler: { logMissingKey: false },
+    },
+    loader: TestTranslationLoader,
+  });
+}
+
+async function configure(
+  services: readonly Service[] = [CUT, FADE, SHAVE],
+  categories: readonly ServiceCategory[] = [HAIR, BEARD],
+  reads: CatalogEditorReadPorts = memoryCatalogEditorReadPorts({ services }),
+): Promise<{ fixture: ComponentFixture<AdminServices>; host: HTMLElement }> {
+  TestBed.overrideComponent(AdminServices, {
+    remove: { imports: [SiteHeaderComponent] },
+    add: { imports: [InertSiteHeader] },
+  });
+  await TestBed.configureTestingModule({
+    imports: [AdminServices],
+    providers: [
+      ...provideTestI18n(),
+      { provide: CATALOG_EDITOR_READ_PORTS, useValue: reads },
+      {
+        provide: CATALOG_PORTS,
+        useValue: memoryCatalogReadPorts({ categories }),
+      },
+      { provide: ID_PORTS, useValue: memoryIdPorts('operation-0123456789') },
+      {
+        provide: CATALOG_EDIT_PORTS,
+        useValue: {
+          editCatalog: async (call: CatalogCall.Edit) => {
+            calls.sent.push(call);
+            return calls.refusal === null
+              ? Result.ok({ catalogEdit: call.catalogEdit })
+              : Result.err(calls.refusal);
+          },
+        },
+      },
+    ],
+  }).compileComponents();
+  const transloco = TestBed.inject(TranslocoService);
+  await firstValueFrom(transloco.load('bg'));
+  const fixture = TestBed.createComponent(AdminServices);
+  await settle(fixture);
+  return { fixture, host: fixture.nativeElement };
+}
+
+/** Renders, lets an answered call land (a promise the zoneless page does not track), renders again. */
+async function settle(fixture: ComponentFixture<AdminServices>): Promise<void> {
+  fixture.detectChanges();
+  await fixture.whenStable();
+  await new Promise((done) => setTimeout(done));
+  fixture.detectChanges();
+}
+
+function byTestId<T extends HTMLElement = HTMLElement>(
+  host: HTMLElement,
+  testId: string,
+): T {
+  const found = host.querySelector<T>(`[data-testid="${testId}"]`);
+  if (found === null) throw new Error(`no [data-testid="${testId}"]`);
+  return found;
+}
+
+function textOf(host: HTMLElement, testId: string): string {
+  return byTestId(host, testId).textContent?.replace(/\s+/g, ' ').trim() ?? '';
+}
+
+function type(host: HTMLElement, testId: string, value: string): void {
+  const field = byTestId<HTMLInputElement>(host, testId);
+  field.value = value;
+  field.dispatchEvent(new Event('input'));
+}
+
+/** A typed figure, committed as the field commits it (on `change`). */
+function commit(host: HTMLElement, testId: string, value: string): void {
+  const field = byTestId<HTMLInputElement>(host, testId);
+  field.value = value;
+  field.dispatchEvent(new Event('change'));
+}
+
+/** Is a sheet up: drawn, and not on its way out (jsdom runs no animation). */
+function sheetOpen(fixture: ComponentFixture<AdminServices>): boolean {
+  const sheet = fixture.debugElement.query(By.directive(UiModalSheet));
+  return sheet !== null && !(sheet.componentInstance as UiModalSheet).closing();
+}
+
+describe('AdminServices', () => {
+  it('lists every category under its name, its services with the terms clients see, an archived one worded so', async () => {
+    const { host } = await configure();
+    const hair = byTestId(host, 'services-category-hair');
+    expect(hair.querySelector('h2')?.textContent?.trim()).toBe('Коса');
+    expect(textOf(host, 'services-row-terms-svc-cut')).toBe('30 мин · 28,00 €');
+    expect(textOf(host, 'services-row-terms-svc-fade')).toBe(
+      '45 мин · 32,50 €',
+    );
+    expect(textOf(host, 'services-row-terms-svc-shave')).toBe('Архивирана');
+    expect(
+      byTestId(host, 'services-category-beard').querySelector('h2')
+        ?.textContent,
+    ).toContain('Брада');
+  });
+
+  it('adds a service: the words in each language and the terms, sent as ADD_SERVICE with an operation id of its own', async () => {
+    const { fixture, host } = await configure();
+    byTestId(host, 'services-add').click();
+    await settle(fixture);
+    byTestId(host, 'services-add-service').click();
+    await settle(fixture);
+    expect(sheetOpen(fixture)).toBe(true);
+
+    type(host, 'services-service-name-bg', 'Детска прическа');
+    byTestId(host, 'services-language-en').click();
+    await settle(fixture);
+    type(host, 'services-service-name-en', 'Kids cut');
+    commit(host, 'services-service-price', '18,50');
+    commit(host, 'services-service-duration', '25');
+    await settle(fixture);
+    byTestId(host, 'services-service-save').click();
+    await settle(fixture);
+
+    expect(calls.sent).toEqual([
+      {
+        catalogEdit: CatalogEdit.AddService,
+        name: { bg: 'Детска прическа', en: 'Kids cut' },
+        description: { bg: '', en: '' },
+        categoryId: HAIR.id,
+        popular: false,
+        priceCents: 1850,
+        currency: 'EUR',
+        durationMinutes: 25,
+        setupMinutes: 0,
+        cleanupMinutes: 0,
+        operationId: expect.stringMatching(/^operation-0123456789/),
+      },
+    ]);
+    expect(sheetOpen(fixture)).toBe(false);
+  });
+
+  it('archives a stored service from its sheet, and restores an archived one', async () => {
+    const { fixture, host } = await configure();
+    byTestId(host, 'services-row-svc-cut').click();
+    await settle(fixture);
+    expect(textOf(host, 'services-service-status')).toBe('Архивирай');
+    byTestId(host, 'services-service-status').click();
+    await settle(fixture);
+    expect(calls.sent.at(-1)).toMatchObject({
+      catalogEdit: CatalogEdit.SetServiceStatus,
+      serviceId: CUT.id,
+      serviceStatus: ServiceStatus.Archived,
+    });
+  });
+
+  it('says why a category is not deleted, in the shop words, and keeps its sheet open', async () => {
+    calls.refusal = PipelineError.of(
+      PipelineErrorCode.InvalidRequest,
+      CatalogErrorCode.CategoryInUse,
+      null,
+      null,
+    );
+    const { fixture, host } = await configure();
+    byTestId(host, 'services-category-edit-hair').click();
+    await settle(fixture);
+    byTestId(host, 'services-category-remove').click();
+    await settle(fixture);
+    expect(calls.sent.at(-1)).toMatchObject({
+      catalogEdit: CatalogEdit.RemoveCategory,
+      serviceCategoryId: HAIR.id,
+    });
+    expect(textOf(host, 'services-category-error')).toBe(
+      'В тази категория още има услуги, и архивирани. Първо ги премести в друга категория.',
+    );
+    expect(sheetOpen(fixture)).toBe(true);
+  });
+
+  it('arranges: a service moved down its category is sent as the category’s new order', async () => {
+    const { fixture, host } = await configure();
+    byTestId(host, 'services-order-start').click();
+    await settle(fixture);
+    byTestId(host, 'services-order-place-svc-cut').click();
+    await settle(fixture);
+    const down = Array.from(
+      byTestId(
+        host,
+        'services-order-row-svc-cut',
+      ).querySelectorAll<HTMLButtonElement>('[uiMenuItem]'),
+    ).find((item) => item.textContent?.trim() === 'Надолу');
+    down?.click();
+    await settle(fixture);
+    expect(calls.sent.at(-1)).toMatchObject({
+      catalogEdit: CatalogEdit.OrderServices,
+      serviceIds: [FADE.id, CUT.id],
+    });
+  });
+
+  it('says so when the list did not load, with «Опитай пак»', async () => {
+    const { host } = await configure(undefined, undefined, {
+      observeEveryService: () =>
+        of(Result.err(RepositoryError.readFailed('services', 'unavailable'))),
+    });
+    expect(textOf(host, 'services-failed')).toContain(
+      'Услугите не се заредиха.',
+    );
+    expect(byTestId(host, 'services-retry')).toBeTruthy();
+  });
+
+  it('says where the first one comes from when nothing is stored', async () => {
+    const { host } = await configure([], []);
+    expect(textOf(host, 'services-empty')).toContain('Още няма услуги');
+  });
+});

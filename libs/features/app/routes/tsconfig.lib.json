@@ -38,6 +38,9 @@
       "path": "../../admin/programs/tsconfig.lib.json"
     },
     {
+      "path": "../../admin/services/tsconfig.lib.json"
+    },
+    {
       "path": "../../admin/team/tsconfig.lib.json"
     },
     {

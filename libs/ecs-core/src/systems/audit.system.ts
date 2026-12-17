@@ -21,6 +21,7 @@ import {
   StaffLink,
   SubjectRelationship,
   type TeamBarberAction,
+  type CatalogAction,
   EditCommand,
   WriteOp,
 } from '@core/components';
@@ -603,6 +604,16 @@ export const AuditSystem = {
       return `permissions-change:${operationId}`;
     },
     /**
+     * A catalogue editor's act (`editCatalog`): its operation id —
+     * required on its wire — beside the document and the verb in the
+     * basis, so an act that writes several documents keeps one row per
+     * document. A replay plans no row: it finds the documents as its own
+     * act left them.
+     */
+    catalog(operationId: OperationId): string {
+      return `catalog-edit:${operationId}`;
+    },
+    /**
      * An owner's own edit through `updateProfile` (4A-16): the account and
      * the instant its transaction stamped — a retried call that re-commits
      * re-stamps, so each landed edit is its own change.
@@ -1145,6 +1156,43 @@ export const AuditSystem = {
         resourceId,
         null,
         AuditSystem.changeKey.teamBarber(operationId),
+      ),
+    };
+  },
+
+  /**
+   * The ONE row `editCatalog` writes per document inside its own commit:
+   * on the service (`services/<id>`) or the category
+   * (`serviceCategories/<id>`), credited to the caller, the verb and the
+   * changed field NAMES (`fields`, ascending — never a name's text or a
+   * price); untargeted. A row naming no field is a programmer defect: an
+   * act that changes nothing writes nothing.
+   */
+  planCatalog(
+    action: CatalogAction,
+    resourceId: AuditResourceId,
+    fields: readonly string[],
+    actor: Actor,
+    recordedAtUtcMs: UtcEpochMs,
+    operationId: OperationId,
+  ): AuditRowPlan {
+    if (fields.length === 0) {
+      return defect('a catalogue act that changed no field writes no row');
+    }
+    return {
+      row: {
+        recordedAtUtcMs,
+        resourceId,
+        auditOperationId: operationId,
+        ...actor,
+        ...AuditContext.catalog(action, fields),
+        ...AuditTargetRef.none(),
+      },
+      idBasis: rowBasis(
+        action,
+        resourceId,
+        null,
+        AuditSystem.changeKey.catalog(operationId),
       ),
     };
   },

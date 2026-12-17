@@ -30,6 +30,7 @@ import { Collections } from '@core/entities';
 import {
   activateBarber,
   addBarber,
+  admitCatalogCaller,
   admitPermissionsCaller,
   admitTeamCaller,
   amendRosterBreaks,
@@ -38,6 +39,7 @@ import {
   deleteDraftBarber,
   editAppointment,
   editBarber,
+  editCatalog,
   listTeam,
   markArrival,
   rebuildBusy,
@@ -519,6 +521,18 @@ export const SHOP_SERVER: ShopServer = {
     if (!admitted.ok) return Result.err(refused(admitted.error));
     return answered(
       await setBarberOfferings(ports)({
+        ...input,
+        ...teamCaller(caller),
+        operationId,
+      }),
+      same,
+    );
+  },
+  [Callables.EditCatalog]: async (input, caller, ports, operationId) => {
+    const admitted = admitCatalogCaller(teamCaller(caller));
+    if (!admitted.ok) return Result.err(refused(admitted.error));
+    return answered(
+      await editCatalog(ports)({
         ...input,
         ...teamCaller(caller),
         operationId,

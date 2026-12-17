@@ -45,6 +45,7 @@ describe('menuRowsVm', () => {
       '/admin/loyalty/rhythm',
     ]);
     expect(linksOf({ managesCatalog: true }).manage).toEqual([
+      '/admin/services',
       '/admin/programs',
     ]);
     expect(linksOf({ runsReadAs: true }).manage).toEqual(['/support']);
@@ -63,6 +64,7 @@ describe('menuRowsVm', () => {
     expect(all.manage).toEqual([
       '/admin/team',
       '/admin/loyalty/rhythm',
+      '/admin/services',
       '/admin/programs',
       '/support',
     ]);

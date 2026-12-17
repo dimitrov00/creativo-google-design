@@ -5,10 +5,16 @@ import {
   GeoAxis,
   MediaDimension,
 } from './catalog.error';
-import { Currency, Locale, LocationId } from '@core/primitives';
+import {
+  Currency,
+  Locale,
+  LocationId,
+  ServiceCategoryId,
+  ServiceId,
+} from '@core/primitives';
 
 describe('CatalogErrorCode', () => {
-  it('keeps the 24 catalog codes, SCREAMING with the CATALOG_ prefix (flatten-spec §4.2; Phase 4a adds the zone refusal; OR-22 drops the two with no producer)', () => {
+  it('keeps the 31 catalog codes, SCREAMING with the CATALOG_ prefix (flatten-spec §4.2; Phase 4a adds the zone refusal; OR-22 drops the two with no producer; the catalogue editor adds seven)', () => {
     expect(Object.values(CatalogErrorCode).sort()).toEqual(
       [
         'CATALOG_ID_EMPTY',
@@ -35,6 +41,13 @@ describe('CatalogErrorCode', () => {
         'CATALOG_LOCATION_INVALID_TIME_OF_DAY',
         'CATALOG_LOCATION_INVALID_HOURS_RANGE',
         'CATALOG_LOCATION_ZONE_UNKNOWN',
+        'CATALOG_EDIT_UNAUTHENTICATED',
+        'CATALOG_EDIT_FORBIDDEN',
+        'CATALOG_EDIT_INVALID_INPUT',
+        'CATALOG_TEXT_TOO_LONG',
+        'CATALOG_SERVICE_NOT_FOUND',
+        'CATALOG_CATEGORY_NOT_FOUND',
+        'CATALOG_CATEGORY_IN_USE',
       ].sort(),
     );
   });
@@ -179,6 +192,35 @@ describe('CatalogError factories', () => {
         {
           errorCode: 'CATALOG_LOCATION_ZONE_UNKNOWN',
           locationId: 'loc-center',
+        },
+      ],
+      [
+        CatalogError.editUnauthenticated(),
+        { errorCode: 'CATALOG_EDIT_UNAUTHENTICATED' },
+      ],
+      [CatalogError.editForbidden(), { errorCode: 'CATALOG_EDIT_FORBIDDEN' }],
+      [
+        CatalogError.editInvalidInput('priceCents'),
+        { errorCode: 'CATALOG_EDIT_INVALID_INPUT', field: 'priceCents' },
+      ],
+      [
+        CatalogError.textTooLong('name', 60),
+        { errorCode: 'CATALOG_TEXT_TOO_LONG', field: 'name', maxLength: 60 },
+      ],
+      [
+        CatalogError.serviceNotFound(ServiceId.of('svc-cut')),
+        { errorCode: 'CATALOG_SERVICE_NOT_FOUND', serviceId: 'svc-cut' },
+      ],
+      [
+        CatalogError.categoryNotFound(ServiceCategoryId.of('hair')),
+        { errorCode: 'CATALOG_CATEGORY_NOT_FOUND', serviceCategoryId: 'hair' },
+      ],
+      [
+        CatalogError.categoryInUse(ServiceCategoryId.of('hair'), 3),
+        {
+          errorCode: 'CATALOG_CATEGORY_IN_USE',
+          serviceCategoryId: 'hair',
+          serviceCount: 3,
         },
       ],
     ];

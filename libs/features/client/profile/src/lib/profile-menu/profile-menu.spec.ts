@@ -204,6 +204,7 @@ describe('ProfileMenu', () => {
         '/account/notifications',
         '/admin/team',
         '/admin/loyalty/rhythm',
+        '/admin/services',
         '/admin/programs',
         '/support',
         '/#team',
@@ -229,6 +230,7 @@ describe('ProfileMenu', () => {
       const links = hrefs(fixture.nativeElement);
 
       expect(links.slice(0, 2)).toEqual(['/staff/analytics', '/book']);
+      expect(links).toContain('/admin/services');
       expect(links).toContain('/admin/programs');
       expect(links).not.toContain('/staff/schedule');
     });
@@ -316,6 +318,7 @@ describe('ProfileMenu', () => {
         '/account/notifications',
         '/admin/team',
         '/admin/loyalty/rhythm',
+        '/admin/services',
         '/admin/programs',
         '/support',
         '/careers',

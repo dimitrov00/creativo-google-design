@@ -738,6 +738,14 @@ const CATALOG_WIRE = uniform(CatalogErrorCode, fields(S.InvalidArgument), {
   // deployment owes, as an event with no zone is. The server pipelines fold
   // it into their store failure before it reaches here (4A-2 (e)).
   [CatalogErrorCode.LocationZoneUnknown]: fields(S.FailedPrecondition),
+  // `editCatalog`: who may act, what was asked, and what the stored
+  // catalogue refuses — a missing document reads as every other does.
+  [CatalogErrorCode.EditUnauthenticated]: fields(S.Unauthenticated),
+  [CatalogErrorCode.EditForbidden]: fields(S.PermissionDenied),
+  [CatalogErrorCode.EditInvalidInput]: withField(S.InvalidArgument),
+  [CatalogErrorCode.ServiceNotFound]: fields(S.NotFound),
+  [CatalogErrorCode.CategoryNotFound]: fields(S.NotFound),
+  [CatalogErrorCode.CategoryInUse]: fields(S.FailedPrecondition),
 });
 const MONEY_WIRE = uniform(MoneyErrorCode, fields(S.InvalidArgument), {});
 const PHONE_WIRE = uniform(PhoneErrorCode, fields(S.InvalidArgument), {});

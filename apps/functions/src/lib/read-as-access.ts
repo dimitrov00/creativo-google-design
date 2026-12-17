@@ -67,4 +67,5 @@ export const CALLABLE_READ_AS_ACCESS: {
   [Callables.ListTeam]: ReadAsAccess.Open,
   [Callables.SetStaffPermissions]: ReadAsAccess.Closed,
   [Callables.AddProgramImage]: ReadAsAccess.Closed,
+  [Callables.EditCatalog]: ReadAsAccess.Closed,
 };

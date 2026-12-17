@@ -672,6 +672,12 @@ const BARBERS = 'barbers';
 /** `Collections.Settings` — restated likewise (spec-checked). */
 const SETTINGS = 'settings';
 
+/** `Collections.Services` — restated likewise (spec-checked). */
+const SERVICES = 'services';
+
+/** `Collections.ServiceCategories` — restated likewise (spec-checked). */
+const SERVICE_CATEGORIES = 'serviceCategories';
+
 /**
  * The resource an audit row names — the one id whose text may hold ONE `/`
  * (`users/{uid}`, `streakDefinitions/{id}`, `impersonationSessions/{id}`,
@@ -729,6 +735,14 @@ export const AuditResourceId = {
   /** A team row names the barber record, `barbers/{id}` (team onboarding D12) — the governed trigger's spelling of the same document. */
   forBarber(id: BarberId): AuditResourceId {
     return `${BARBERS}/${id}` as AuditResourceId;
+  },
+  /** A catalogue row names the service, `services/{id}` (`editCatalog`) — the governed trigger's spelling of the same document. */
+  forService(id: ServiceId): AuditResourceId {
+    return `${SERVICES}/${id}` as AuditResourceId;
+  },
+  /** A catalogue row names the category, `serviceCategories/{id}` (`editCatalog`). */
+  forServiceCategory(id: ServiceCategoryId): AuditResourceId {
+    return `${SERVICE_CATEGORIES}/${id}` as AuditResourceId;
   },
   /** A permissions row names the settings document, `settings/staffPermissions` (staff permissions P11) — the governed trigger's spelling of the same document. */
   forStaffPermissions(id: StaffPermissionsSettingsId): AuditResourceId {

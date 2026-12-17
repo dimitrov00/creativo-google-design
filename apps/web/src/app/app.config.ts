@@ -27,6 +27,7 @@ import {
   BOOKING_DRAFT_PORTS,
   CLIENT_ISSUE_REPORTER,
   CLIENT_PRIVACY_PORTS,
+  CATALOG_EDIT_PORTS,
   CLOCK_PORTS,
   DEFAULT_LOCATION_PORTS,
   GATEWAY_PORTS,
@@ -54,6 +55,7 @@ import {
 import {
   analyticsCallPorts,
   callableClientPorts,
+  catalogEditPorts,
   clientPrivacyPorts,
   programImageCallPorts,
   readAsCallPorts,
@@ -211,6 +213,10 @@ export const appConfig: ApplicationConfig = {
     {
       provide: PROGRAM_IMAGE_CALL_PORTS,
       useFactory: () => programImageCallPorts(inject(GATEWAY_PORTS)),
+    },
+    {
+      provide: CATALOG_EDIT_PORTS,
+      useFactory: () => catalogEditPorts(inject(GATEWAY_PORTS)),
     },
     {
       provide: ANALYTICS_CALL_PORTS,

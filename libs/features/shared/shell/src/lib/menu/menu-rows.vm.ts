@@ -83,6 +83,12 @@ export const MENU_ROWS = {
     glyph: 'admin.loyalty',
     word: 'landing.menu.loyaltyAdmin',
   },
+  services: {
+    id: 'admin-services',
+    link: '/admin/services',
+    glyph: 'admin.services',
+    word: 'landing.menu.services',
+  },
   programs: {
     id: 'admin-programs',
     link: '/admin/programs',

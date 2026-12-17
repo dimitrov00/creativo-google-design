@@ -1096,12 +1096,15 @@ Check it with:
 pnpm run preflight --project "$PROJECT_ID"
 ```
 
-- [ ] **The catalogue:** `serviceCategories`, `services`, `barbers`,
-      `barberSchedules` (the weekly rosters), and any other shops in
-      `locations`. Upload cover images and barber faces under Storage `media/**`
-      with the console or the Admin SDK (no client writer). If the catalogue is
-      empty, `/book` shows nothing.
+- [ ] **The catalogue:** `serviceCategories` and `services` from the app's
+      «Услуги» page (`/admin/services`, the `editCatalog` callable) once an
+      admin can sign in, or the seed before that; `barbers` and
+      `barberSchedules` (the weekly rosters) from «Екип»; any other shops in
+      `locations`. Service cover images have no client writer yet: upload
+      them under Storage `media/**` with the console or the Admin SDK. If the
+      catalogue is empty, `/book` shows nothing.
       Source: `firestore.rules:524-563`; `storage.rules:54-57`;
+      `docs/designs/catalogue-editor.md`;
       `tools/seed/fixtures/catalog.fixtures.ts`, `schedules.fixtures.ts`.
 - [ ] **`settings/bookingPolicy` (optional).** If it is absent,
       `BookingPolicy.withDefaults` applies. Writing it fires

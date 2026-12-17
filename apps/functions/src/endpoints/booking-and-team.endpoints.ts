@@ -13,6 +13,7 @@ import {
   deleteDraftBarber as deleteDraftBarberPipeline,
   editAppointment,
   editBarber as editBarberPipeline,
+  editCatalog as editCatalogPipeline,
   listTeam as listTeamPipeline,
   markArrival,
   recordSeatTip as recordSeatTipPipeline,
@@ -61,6 +62,7 @@ import {
   staffEditedOf,
   transitionAppointmentRefusal,
 } from '../wire/booking.wire';
+import { decodeEditCatalog } from '../wire/catalog.wire';
 import {
   decodeAddProgramImage,
   decodeSweepProgramImagesEvent,
@@ -392,6 +394,23 @@ export function createBookingAndTeamEndpoints() {
     ),
   );
 
+  /**
+   * One act on the catalogue (`docs/designs/catalogue-editor.md`): a
+   * category or a service added, changed, removed, archived or reordered —
+   * only the documents that change, each with its `CATALOG_*` row, in one
+   * commit.
+   */
+  const editCatalog = onCall(
+    LOG_DIGEST_SECRETS,
+    wiredCallable(
+      plain(Callables.EditCatalog, null),
+      root.ports,
+      decodeEditCatalog,
+      (ports, cmd) => editCatalogPipeline(ports)(cmd),
+      refusalOf,
+    ),
+  );
+
   /** A role's description saved or removed — retried: the sweep deletes what is not named, and a second run finds nothing. */
   const sweepPositionImagesOnBodyChange = onDocumentWritten(
     { document: POSITION_BODY_DOC, retry: true },
@@ -476,6 +495,7 @@ export function createBookingAndTeamEndpoints() {
     deleteDraftBarber,
     setBarberPhoto,
     addProgramImage,
+    editCatalog,
     sweepPositionImagesOnBodyChange,
     sweepCourseImagesOnBodyChange,
     sweepEventImagesOnBodyChange,

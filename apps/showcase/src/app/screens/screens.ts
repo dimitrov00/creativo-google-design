@@ -336,6 +336,17 @@ export const SCREENS: readonly Screen[] = [
     data: READS,
   },
   {
+    slug: 'services',
+    route: 'admin/services',
+    url: '/admin/services',
+    name: 'Services',
+    area: ScreenArea.Admin,
+    summary:
+      'The service catalogue: categories, services, prices, times, order.',
+    personas: [Persona.ContentManager, Persona.Owner],
+    data: READS,
+  },
+  {
     slug: 'rhythm',
     route: 'admin/loyalty/rhythm',
     url: '/admin/loyalty/rhythm',

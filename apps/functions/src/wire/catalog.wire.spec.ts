@@ -1,0 +1,149 @@
+import type { CallableRequest } from 'firebase-functions/v2/https';
+import { CatalogErrorCode } from '@core/errors';
+import { decodeEditCatalog } from './catalog.wire';
+
+/*
+ * The catalogue editor's wire: the token gate before the payload, every
+ * act's fields re-read, the first unreadable one named.
+ */
+
+function callable(
+  data: unknown,
+  roles: readonly unknown[] | null = ['content_manager'],
+): CallableRequest<unknown> {
+  return {
+    data,
+    ...(roles === null ? {} : { auth: { uid: 'u-editor', token: { roles } } }),
+  } as unknown as CallableRequest<unknown>;
+}
+
+const OP = 'operation-0123456789ab';
+const CALLER = { callerUserId: 'u-editor', callerRoles: ['content_manager'] };
+
+const DRAFT = {
+  name: { bg: 'Скин фейд', en: 'Skin fade' },
+  description: { bg: '', en: '' },
+  categoryId: 'hair',
+  popular: false,
+  priceCents: 3000,
+  currency: 'EUR',
+  durationMinutes: 40,
+  setupMinutes: 0,
+  cleanupMinutes: 5,
+};
+
+/** The refusal of a decode: its code, and the field it names (or `null`). */
+function refusalOf(decoded: {
+  readonly ok: boolean;
+  readonly error?: { readonly errorCode: string; readonly field?: unknown };
+}): readonly [string, unknown] | null {
+  return decoded.ok || decoded.error === undefined
+    ? null
+    : [decoded.error.errorCode, decoded.error.field ?? null];
+}
+
+describe('decodeEditCatalog', () => {
+  it.each([
+    [{ catalogEdit: 'ADD_CATEGORY', categoryName: { bg: 'Коса', en: 'Hair' } }],
+    [
+      {
+        catalogEdit: 'RENAME_CATEGORY',
+        serviceCategoryId: 'hair',
+        categoryName: { bg: 'Коса', en: 'Hair' },
+      },
+    ],
+    [{ catalogEdit: 'REMOVE_CATEGORY', serviceCategoryId: 'hair' }],
+    [
+      {
+        catalogEdit: 'ORDER_CATEGORIES',
+        serviceCategoryIds: ['beard', 'hair'],
+      },
+    ],
+    [{ catalogEdit: 'ADD_SERVICE', ...DRAFT }],
+    [{ catalogEdit: 'CHANGE_SERVICE', serviceId: 'svc-cut', ...DRAFT }],
+    [
+      {
+        catalogEdit: 'SET_SERVICE_STATUS',
+        serviceId: 'svc-cut',
+        serviceStatus: 'ARCHIVED',
+      },
+    ],
+    [{ catalogEdit: 'ORDER_SERVICES', serviceIds: ['svc-fade', 'svc-cut'] }],
+  ])('reads %o beside the verified caller', (sent) => {
+    expect(decodeEditCatalog(callable({ ...sent, operationId: OP }))).toEqual({
+      ok: true,
+      value: { ...CALLER, ...sent, operationId: OP },
+    });
+  });
+
+  it('refuses a call with no session, then a token with no catalogue role — before reading the payload', () => {
+    expect(refusalOf(decodeEditCatalog(callable(null, null)))).toEqual([
+      CatalogErrorCode.EditUnauthenticated,
+      null,
+    ]);
+    expect(refusalOf(decodeEditCatalog(callable(null, ['barber'])))).toEqual([
+      CatalogErrorCode.EditForbidden,
+      null,
+    ]);
+  });
+
+  it.each([
+    [{ catalogEdit: 'DELETE_SERVICE', operationId: OP }, 'catalogEdit'],
+    [
+      { catalogEdit: 'REMOVE_CATEGORY', serviceCategoryId: 'hair' },
+      'operationId',
+    ],
+    [
+      {
+        catalogEdit: 'REMOVE_CATEGORY',
+        serviceCategoryId: 'a/b',
+        operationId: OP,
+      },
+      'serviceCategoryId',
+    ],
+    [
+      {
+        catalogEdit: 'ADD_CATEGORY',
+        categoryName: { bg: 'Коса' },
+        operationId: OP,
+      },
+      'categoryName',
+    ],
+    [
+      {
+        catalogEdit: 'ORDER_SERVICES',
+        serviceIds: 'svc-cut',
+        operationId: OP,
+      },
+      'serviceIds',
+    ],
+    [
+      {
+        catalogEdit: 'ADD_SERVICE',
+        ...DRAFT,
+        priceCents: '30',
+        operationId: OP,
+      },
+      'priceCents',
+    ],
+    [
+      { catalogEdit: 'ADD_SERVICE', ...DRAFT, popular: 'yes', operationId: OP },
+      'popular',
+    ],
+    [{ catalogEdit: 'CHANGE_SERVICE', ...DRAFT, operationId: OP }, 'serviceId'],
+    [
+      {
+        catalogEdit: 'SET_SERVICE_STATUS',
+        serviceId: 'svc-cut',
+        serviceStatus: 'HIDDEN',
+        operationId: OP,
+      },
+      'serviceStatus',
+    ],
+  ])('names the first unreadable field of %o', (sent, field) => {
+    expect(refusalOf(decodeEditCatalog(callable(sent)))).toEqual([
+      CatalogErrorCode.EditInvalidInput,
+      field,
+    ]);
+  });
+});

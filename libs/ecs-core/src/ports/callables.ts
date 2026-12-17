@@ -4,6 +4,7 @@ import {
   BackfillCall,
   BookingCall,
   CallAnswer,
+  CatalogCall,
   type ClientIssue,
   ClientPrivacyCall,
   DayExceptionsCall,
@@ -48,7 +49,9 @@ import type { PipelineError } from '@core/errors';
  * breaks, and `listTeam`, the Team page's read
  * (`docs/designs/team-onboarding.md`, D5, D6, D8, D9, D10, O4); staff
  * permissions adds `setStaffPermissions`, the owner's save of what a staff
- * level may do (`docs/designs/staff-permissions.md`, P6).
+ * level may do (`docs/designs/staff-permissions.md`, P6); the catalogue
+ * editor adds `editCatalog`, one act on the services and their categories
+ * (`docs/designs/catalogue-editor.md`).
  * Triggers and schedules are never dialled, so they are not here.
  */
 export const Callables = {
@@ -90,6 +93,7 @@ export const Callables = {
   ListTeam: 'listTeam',
   SetStaffPermissions: 'setStaffPermissions',
   AddProgramImage: 'addProgramImage',
+  EditCatalog: 'editCatalog',
 } as const;
 export type CallableName = (typeof Callables)[keyof typeof Callables];
 
@@ -328,6 +332,11 @@ export type CallableWire = {
     readonly input: ProgramImageCall.Add;
     readonly answer: ProgramImageCall.Added;
   };
+  /** One act on the catalogue — the services and their categories. */
+  readonly [Callables.EditCatalog]: {
+    readonly input: CatalogCall.Edit;
+    readonly answer: CatalogCall.Saved;
+  };
 };
 
 /**
@@ -394,6 +403,8 @@ export const OPERATION_ID_FIELD: {
   [Callables.SetStaffPermissions]: 'operationId',
   // The upload names itself: the picture's id is made from it.
   [Callables.AddProgramImage]: 'operationId',
+  // The act names itself: an added document's id is the act's.
+  [Callables.EditCatalog]: 'operationId',
 };
 
 /**
@@ -449,6 +460,7 @@ export const CALLABLE_APP_CHECK_TOKEN: {
   [Callables.ListTeam]: AppCheckTokenUse.Standard,
   [Callables.SetStaffPermissions]: AppCheckTokenUse.LimitedUse,
   [Callables.AddProgramImage]: AppCheckTokenUse.Standard,
+  [Callables.EditCatalog]: AppCheckTokenUse.Standard,
 };
 
 /** One callable's answer decoder — the only way its answer becomes branded data. */
@@ -524,4 +536,5 @@ export const CALLABLE_ANSWER_DECODERS: {
   [Callables.ListTeam]: TeamCall.decodeListed,
   [Callables.SetStaffPermissions]: PermissionsCall.decodeSaved,
   [Callables.AddProgramImage]: ProgramImageCall.decodeAdded,
+  [Callables.EditCatalog]: CatalogCall.decodeSaved,
 };

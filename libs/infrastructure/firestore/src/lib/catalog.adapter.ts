@@ -18,6 +18,7 @@ import {
   type ShopLocation,
 } from '@core/entities';
 import type {
+  CatalogEditorReadPorts,
   CatalogReadPorts,
   LocationLoadPorts,
   TeamBarberPorts,
@@ -76,6 +77,23 @@ export const catalogReadPorts = (db: Firestore): CatalogReadPorts => {
       ),
   };
 };
+
+/**
+ * The catalogue editor's list (`docs/designs/catalogue-editor.md`) — every
+ * service by `sortOrder` (the field's automatic single-field index),
+ * whatever its `serviceStatus`: an archived service stays on the editor's
+ * page, to be restored. Public-read, like the active stream.
+ */
+export const catalogEditorReadPorts = (
+  db: Firestore,
+): CatalogEditorReadPorts => ({
+  observeEveryService: () =>
+    observeQuery<Service>(
+      // unbounded-ok: the shop's own catalogue, which staff write by hand
+      query(collection(db, Collections.Services), orderBy('sortOrder')),
+      Collections.Services,
+    ),
+});
 
 /**
  * The barbers OFF the public list (team onboarding D3) — one factory for

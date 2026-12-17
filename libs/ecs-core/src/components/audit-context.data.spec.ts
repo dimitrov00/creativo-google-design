@@ -44,6 +44,7 @@ import { SessionKind } from './session-kind.data';
 import { StaffEditDelta } from './staff-edit-delta.data';
 import type { StaffEditAction } from './staff-edit-action.data';
 import type { TeamBarberAction } from './team-barber-action.data';
+import type { CatalogAction } from './catalog-action.data';
 import { BarberStatus } from './barber-status.data';
 import type { TipAction } from './tip-action.data';
 import type { TransitionAction } from './transition-action.data';
@@ -68,7 +69,7 @@ describe('AuditAction', () => {
     );
     for (const action of AuditContext.ACTIONS) {
       expect(action).toMatch(
-        /^(BOOKING|LOYALTY|OPS|PROFILE|GOVERNANCE|GOVERNED|IDENTITY|PRIVACY|ANALYTICS|TEAM)_[A-Z_]+$/,
+        /^(BOOKING|LOYALTY|OPS|PROFILE|GOVERNANCE|GOVERNED|IDENTITY|PRIVACY|ANALYTICS|TEAM|CATALOG)_[A-Z_]+$/,
       );
     }
     // Spot-check the upper-snaked spelling of today's stored strings.
@@ -151,6 +152,7 @@ describe('AuditAction', () => {
       GovernedAction,
       ErasureAction,
       TeamBarberAction,
+      CatalogAction,
       Singles,
     ];
     // `tsc` failing on either constant IS the failure.

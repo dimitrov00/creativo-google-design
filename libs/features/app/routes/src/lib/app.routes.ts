@@ -238,6 +238,15 @@ export const appRoutes: Route[] = [
       import('@creativo/features/admin/programs').then((m) => m.AdminPrograms),
   },
   {
+    // «Услуги» (`docs/designs/catalogue-editor.md`): the service catalogue,
+    // behind the same tier as the programs — `Roles.CATALOG`, the twin of
+    // `isCatalogManager()`; `editCatalog` checks the stored account again.
+    path: 'admin/services',
+    canActivate: [activeGuard, rolesGuard(...Roles.CATALOG)],
+    loadComponent: () =>
+      import('@creativo/features/admin/services').then((m) => m.AdminServices),
+  },
+  {
     // «Екип» (team onboarding D8; staff permissions P10): everyone who
     // works here. Behind the capabilities that open it — the owner, and
     // whoever the owner lets manage the team or edit every barber's profile

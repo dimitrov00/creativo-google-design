@@ -180,6 +180,12 @@ export const UI_ICON_REGISTRY = {
    *  `nav.careers`' briefcase: one menu lists both, and «Програми» and
    *  «Отворени позиции» drawn alike read as one place (2026-12-17). */
   'admin.programs': 'list_alt',
+  /** The menu's entry for the service catalogue («Услуги»: categories,
+   *  services, their prices and times) — where it is MANAGED from. The
+   *  scissors the client's usual services and visits already wear; not
+   *  `nav.services`' layers, which the landing's «Услуги» section keeps
+   *  (one menu lists both, 2026-12-17). */
+  'admin.services': 'content_cut',
   /** The menu's entry for support's read-as page («Поддръжка», OR-24): the
    *  account a session is opened for. Shares `manage_accounts` with the
    *  profile intents; this one is where support opens one. */

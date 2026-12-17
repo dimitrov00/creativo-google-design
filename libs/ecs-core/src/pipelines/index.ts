@@ -15,6 +15,7 @@ export * from './continue-analytics-recompute.pipeline';
 export * from './continue-policy-recompute.pipeline';
 export * from './customer-records.pipeline';
 export * from './edit-appointment.pipeline';
+export * from './edit-catalog.pipeline';
 export * from './erase-client.pipeline';
 export * from './end-impersonation.pipeline';
 export * from './ensure-session-ready.pipeline';

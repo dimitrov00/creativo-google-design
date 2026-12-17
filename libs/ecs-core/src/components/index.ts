@@ -64,6 +64,8 @@ export * from './cancellation-reason.data';
 export * from './cancelled-side.data';
 export * from './capacity-entry.data';
 export * from './capacity-trigger.data';
+export * from './catalog-action.data';
+export * from './catalog-call.data';
 export * from './cart-line.data';
 export * from './cart-seat-lines.data';
 export * from './chair-geometry.data';

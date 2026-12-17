@@ -1,0 +1,38 @@
+:host {
+  display: contents;
+}
+
+/* THE SHEET'S FORM — the programs and team sheets' own rhythm: fields a
+   `comfortable` step apart inside the sheet's safe inset, and room under
+   the last one for the docked «Запази». */
+.lib-catalogue-sheet__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sys-space-comfortable);
+  min-inline-size: 0;
+  padding-inline: var(--modal-sheet-safe);
+  padding-block: var(--sys-space-comfortable)
+    var(--ui-sheet-action-bar-clearance);
+}
+
+.lib-catalogue-sheet__form > h2 {
+  margin: 0;
+}
+
+/* A section of the sheet under its heading, its fields the form's step
+   apart. */
+.lib-catalogue-sheet__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sys-space-comfortable);
+  min-inline-size: 0;
+  margin-block-start: var(--sys-space-compact);
+}
+
+/* A caption over its control (and a hint under it), the `tight` step. */
+.lib-catalogue-sheet__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sys-space-tight);
+  min-inline-size: 0;
+}

@@ -110,6 +110,7 @@ const bg: Translation = {
       staffAnalytics: 'Анализи',
       ownProfile: 'Моят профил',
       team: 'Екип',
+      services: 'Услуги',
       programs: 'Програми',
       support: 'Поддръжка',
     },
@@ -1267,6 +1268,32 @@ describe('SiteMenuComponent', () => {
         host.querySelector('[data-testid="menu-admin-loyalty"]'),
       ).toBeNull();
       expect(host.querySelector('[data-testid="menu-admin-team"]')).toBeNull();
+    });
+
+    /** The catalogue, kept by whoever keeps the programs (`Roles.CATALOG`). */
+    it('leads to /admin/services as «Услуги» beside «Програми», with its own glyph', async () => {
+      const fixture = await render({
+        open: true,
+        isAuthed: true,
+        isStaffMember: true,
+        managesCatalog: true,
+      });
+      const host: HTMLElement = fixture.nativeElement;
+
+      const row = host.querySelector<HTMLAnchorElement>(
+        '[data-testid="menu-admin-services"]',
+      );
+      expect(row).not.toBeNull();
+      expect(row!.getAttribute('href')).toBe('/admin/services');
+      expect(row!.textContent).toContain('Услуги');
+      expect(row!.firstElementChild?.getAttribute('data-name')).toBe(
+        'admin.services',
+      );
+      expect(row!.closest('ui-list-group')).toBe(
+        host
+          .querySelector('[data-testid="menu-admin-programs"]')!
+          .closest('ui-list-group'),
+      );
     });
   });
 
