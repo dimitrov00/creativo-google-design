@@ -282,7 +282,7 @@ export const DEMO_SOURCES: Readonly<Record<string, string>> = {
   '/controls/icon#uiimagescale':
     '@for (sample of scales; track sample.scale) {\n  <ui-icon uiName="appointment.book" [uiImageScale]="sample.scale" />\n}',
   '/controls/icon#font-inheritance-unscaled':
-    '@for (font of inheritFonts; track font) {\n  <p uiText [uiFont]="font">\n    Get directions <ui-icon uiName="location.directions" />\n  </p>\n}',
+    '@for (font of inheritFonts; track font) {\n  <p uiText [uiFont]="font">\n    Directions <ui-icon uiName="location.directions" />\n  </p>\n}',
   '/controls/icon#a-delta-s-direction':
     '<p uiText uiFont="callout">\n  <ui-icon uiName="trend.up" uiForegroundStyle="success" /> 12%\n</p>\n\n<p uiText uiFont="callout">\n  <ui-icon uiName="trend.down" uiForegroundStyle="destructive" /> 4%\n</p>\n\n<p uiText uiFont="footnote">\n  <ui-icon uiName="trend.up" uiForegroundStyle="success" /> 12%\n</p>\n\n<ui-stack uiAxis="horizontal" uiSpacing="regular">\n  <ui-icon uiName="trend.up" uiImageScale="large" />\n  <ui-icon uiName="trend.down" uiImageScale="large" />\n</ui-stack>',
   '/controls/list-row#element-forms':

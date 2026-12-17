@@ -56,8 +56,8 @@ export const PATTERNS_WORDS: readonly WordPair[] = [
     'Ada Lovelace, Grace Hopper and Edsger Dijkstra',
   ],
 
-  // Icon
-  ['Маршрут', 'Get directions'],
+  // Icon: «Directions», as the product says it, reads the quick actions'
+  // pair below («Навигация»); a pair of its own would name it twice.
 
   // Async image
   ['Интериор на салона', 'Salon interior'],
