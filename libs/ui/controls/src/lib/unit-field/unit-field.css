@@ -20,8 +20,9 @@
      control. The label holds all of it, so a tap anywhere inside lands in
      the input, and its box reaches past the field's own on every side: to
      the 44 floor on the block axis (the small rung is what shows; the floor
-     is a target, never paint) and across the owner pill's inline padding
-     (`compact`, what every pill that holds a field pads by). The padding
+     is a target, never paint) and across the capsule's inline padding
+     (`compact`: the field's own capsule, `value-field.css`, pads by it, and
+     so does any surface an owner draws round a plain field). The padding
      grows the box and the equal negative margin hands the room back, so the
      field measures and paints exactly as before. A label rather than the house `::before`:
      a pseudo-element here would lie over the input and take the click that
@@ -53,8 +54,8 @@
     padding-inline-end: 0.5ch;
   }
 
-  /* The native control carries no surface of its own — the field's owner
-     (a pill, a row) is the surface. */
+  /* The native control carries no surface of its own — the field's
+     capsule (`bordered`) or, plain, its owner is the surface. */
   .ui-unit-field__native {
     inline-size: 100%;
     min-inline-size: 2ch;
@@ -93,15 +94,14 @@
   }
 
   /* The unit is a word on the figure, quieter by a role — the time field's
-     glyph, in letters. It is never a word on a bare surface: the field
+     glyph, in letters. It is never a word on a bare surface: a plain field
      carries no surface of its own, and its owner is a fill (a bordered form
-     field) or a value pill (the bordered button's rest fill), both of which
-     LIFT the ground under it — so its ink is the on-fill rung, not the plain
-     secondary ink, which read 3.28:1 on a dark pill (axe, the admin page,
-     2026-10-06). An owner that wants the unit at ITS ink — a pill that
-     reads «14 дни» as one figure — sets `--ui-unit-field-unit-ink` (to
-     `currentColor`, say) the way it hands over the ring, and names no DS
-     part. */
+     field) that LIFTS the ground under it — so its ink is the on-fill rung,
+     not the plain secondary ink, which read 3.28:1 on a dark pill (axe, the
+     admin page, 2026-10-06). An owner of a plain field that wants the unit
+     at ITS ink sets `--ui-unit-field-unit-ink` (to `currentColor`, say) the
+     way it hands over the ring, and names no DS part. The field's own
+     capsule takes its unit to its ink itself (below). */
   .ui-unit-field__unit {
     grid-column: 2;
     color: var(
@@ -111,11 +111,42 @@
     white-space: nowrap;
   }
 
+  /* THE UNIT AT THE CAPSULE'S INK: inside its own capsule (`bordered`,
+     `value-field.css`) the unit reads the capsule's ink, so «14 дни» reads
+     as ONE figure, as the time field's value reads with its clock — the
+     plain secondary ink read 3.28:1 on that lift in dark (axe, the rhythm
+     page, 2026-10-06). */
+  .ui-unit-field[data-value-field-style='bordered'] .ui-unit-field__unit {
+    color: currentColor;
+  }
+
+  /* THE PROMPT STAYS A PROMPT: an empty capsule's placeholder is never the
+     capsule's ink, or «0,00 €» would read as a value someone typed (≙ a
+     SwiftUI `TextField`'s prompt, always drawn in the placeholder style).
+     It is the quiet word on a value pill, the on-fill rung — held at 4.6:1
+     on the capsule at rest and on its open wash, over every ground, in both
+     themes (accent-label.spec.ts, accent-rule.spec.ts). The capsule says it
+     itself: the owner's `--ui-unit-field-unit-ink` is a plain field's. */
+  .ui-unit-field[data-value-field-style='bordered']
+    .ui-unit-field__native::placeholder {
+    color: var(--sys-color-secondary-label-on-fill);
+  }
+
+  /* Disabled (`uiDisabled`): the HOST carries the house dimming, once
+     (`[data-disabled]`, modifiers.css), over the capsule, the figure and
+     the unit together. An input that dimmed as well read at 0.4 of 0.4. It
+     says 1 rather than nothing, because iOS Safari's own sheet dims a
+     disabled input and would bring the second dimming back. */
+  .ui-unit-field__native:disabled {
+    opacity: 1;
+  }
+
   /* The same ring the time field wears. */
-  /* The ring is the field's UNLESS its owner draws one: a pill wrapping
-     the field sets `--ui-field-ring: none` and rings itself, so the ring
-     follows the capsule the eye sees, not the box inside it (owner,
-     2026-09-10: "it outlines the input, not its wrapper"). */
+  /* The ring is the field's UNLESS its owner draws one: an owner wrapping
+     a plain field sets `--ui-field-ring: none` and rings itself, so the
+     ring follows the capsule the eye sees, not the box inside it (owner,
+     2026-09-10: "it outlines the input, not its wrapper"). The field's own
+     capsule (`bordered`) is this host, so the ring is round it. */
   .ui-unit-field:has(.ui-unit-field__native:focus-visible) {
     border-radius: var(--control-radius-capsule);
     outline: var(

@@ -9,7 +9,7 @@ import {
 import type { UiIconName } from '@creativo/ui/icons';
 import { contrastRatio, parseHex, UI_THEMES } from '@creativo/ui/tokens';
 import { UiBadge } from './badge';
-import type { UiBadgeTone } from './badge.context';
+import { BADGE_LOOKS, type UiBadgeTone } from './badge.context';
 
 @Component({
   imports: [UiBadge],
@@ -414,6 +414,105 @@ describe('badge.css', () => {
     expect(onSecondary.get('--ui-badge-tint')).toBe('var(--sys-color-fill)');
     expect(onSecondary.get('--ui-badge-solid')).toBe('var(--sys-color-fill)');
     expect(css).not.toContain('.ui-card');
+  });
+});
+
+/*
+ * ITS WORDS ARE ITS OWN FOREGROUND (client card #4, owner ruling R13; ≙
+ * `.badge(_:)`, whose text SwiftUI draws in the badge's own foreground at
+ * each `.badgeProminence`). Decided from the code and held here: every
+ * face says its words' ink on the badge itself, at a class's weight, and
+ * a list row's quiet detail ink — a single type selector's weight — can
+ * never repaint them. Only the quiet words of `decreased` answer to the
+ * place, through the channel every quiet line reads.
+ */
+describe('UiBadge · its words are its own foreground', () => {
+  function folded(path: string): string {
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- the DS's own stylesheets.
+    return readFileSync(path, 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ')
+      .replace(/\(\s/g, '(')
+      .replace(/\s\)/g, ')');
+  }
+  const badgeCss = folded(resolve(__dirname, 'badge.css'));
+  const rowCss = folded(
+    resolve(__dirname, '../../../../patterns/src/lib/list-row/list-row.css'),
+  );
+  /** Every innermost rule of a sheet: its selector and its body. */
+  const rulesOf = (text: string) =>
+    [...text.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((match) => ({
+      selector: (match[1] ?? '').trim(),
+      body: (match[2] ?? '').trim(),
+    }));
+  const colorOf = (body: string): string | undefined =>
+    /(?:^|;)\s*color:\s*([^;]+)/.exec(body)?.[1]?.trim();
+
+  it('says each prominence’s ink on itself: the tone’s on its tint, the solid face’s own, the quiet line’s', () => {
+    const inks = new Map(
+      rulesOf(badgeCss)
+        .filter((rule) => colorOf(rule.body) !== undefined)
+        .map((rule) => [rule.selector, colorOf(rule.body)]),
+    );
+    expect(inks.get('.ui-badge')).toBe('var(--ui-badge-ink)');
+    expect(inks.get(".ui-badge[data-prominence='increased']")).toBe(
+      'var(--ui-badge-on-solid)',
+    );
+    expect(inks.get(".ui-badge[data-prominence='decreased']")).toBe(
+      'var(--ui-quiet-ink, var(--sys-color-secondary-label))',
+    );
+    // Every rule that inks its words names the badge's own class first: a
+    // class's weight at the least, (0,1,0).
+    for (const selector of inks.keys()) {
+      expect(selector.startsWith('.ui-badge')).toBe(true);
+    }
+  });
+
+  it('is never repainted by a list row’s quiet detail: that ink weighs one type selector', () => {
+    const detail = rulesOf(rowCss).filter(
+      (rule) =>
+        colorOf(rule.body) ===
+        'var(--ui-quiet-ink, var(--sys-color-secondary-label))',
+    );
+    expect(detail.length).toBeGreaterThan(0);
+    for (const rule of detail) {
+      // All of it inside `:where()` (no weight) but the `:not(svg)` after
+      // it, which weighs its argument: one type selector, (0,0,1), under
+      // the badge's (0,1,0).
+      expect(rule.selector.startsWith(':where(')).toBe(true);
+      let depth = 0;
+      let end = -1;
+      for (let at = ':where'.length; at < rule.selector.length; at++) {
+        const char = rule.selector[at];
+        if (char === '(') depth++;
+        if (char === ')' && --depth === 0) {
+          end = at;
+          break;
+        }
+      }
+      expect(rule.selector.slice(end + 1)).toBe(':not(svg)');
+    }
+  });
+
+  it('stands in a row as the accent’s tinted capsule, whose words are the primary ink', () => {
+    expect(BADGE_LOOKS.listRow).toMatchObject({
+      prominence: 'standard',
+      tone: 'accent',
+    });
+    const accent = new Map(
+      rulesOf(badgeCss)
+        .filter((rule) => rule.selector === ".ui-badge[data-tone='accent']")
+        .flatMap((rule) =>
+          rule.body.split(';').map((declaration) => {
+            const colon = declaration.indexOf(':');
+            return [
+              declaration.slice(0, colon).trim(),
+              declaration.slice(colon + 1).trim(),
+            ] as const;
+          }),
+        ),
+    );
+    expect(accent.get('--ui-badge-ink')).toBe('var(--sys-color-foreground)');
   });
 });
 

@@ -154,6 +154,7 @@ export const LOOK_STAMPS = new Set([
   'data-button-style',
   'data-label-style',
   'data-text-field-style',
+  'data-value-field-style',
   'data-control-size',
   'data-header-prominence',
   'data-row-background',

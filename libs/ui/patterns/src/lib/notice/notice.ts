@@ -69,12 +69,23 @@ let nextTitleId = 0;
  * Slots: `[uiNoticeTitle]` (the consumer's `h3` or `p`, in its outline —
  * with `tabindex="-1"` when focus may need to land on it), the default
  * slot for the fact lines, `[uiNoticeActions]` for the consumer's
- * `uiButton`s (bordered, neutral, regular: 44, never small — the style the
- * notice writes once inside itself, as a custom SwiftUI view does: SwiftUI
- * has no notice, so it is no context and stands wherever it is put). Without a
- * title the notice is COMPACT — one line of facts, its action beside it —
- * and `uiLabel` names it («Закачена бележка»); with one, the title names
- * it (`aria-labelledby`, the title's own id or one the notice gives it).
+ * `uiButton`s. Without a title the notice is COMPACT — one line of facts,
+ * its action beside it — and `uiLabel` names it («Закачена бележка»); with
+ * one, the title names it (`aria-labelledby`, the title's own id or one the
+ * notice gives it).
+ *
+ * ITS ACTION IS THE ACCENT'S BORDERED BUTTON at the regular size (owner
+ * ruling R11, 2026-12-16; ≙ `.buttonStyle(.bordered)` tinted with the app's
+ * accent, `.controlSize(.regular)`): the accent wash under the primary ink,
+ * 44 and never small, the same «Опитай пак» on every page and module that
+ * failed — an analytics module's, its zone's, the inbox's. The notice
+ * writes that style once inside itself, as a custom SwiftUI view does:
+ * SwiftUI has no notice, so it is no context and stands wherever it is
+ * put. The accent law holds on every tone's wash: the wash is the colour,
+ * the label is ink (`libs/ui/tokens/src/lib/accent-rule.spec.ts`, «3 · the
+ * notice's action», measures it on every ground the notice paints). A
+ * caller writes a style
+ * on the button only to differ on purpose.
  *
  * Its neutral fill is a knob, never a place's (`--ui-notice-fill`): SwiftUI
  * has no notice, so no container restyles one. A caller whose notice
@@ -150,11 +161,12 @@ export class UiNotice implements UiEnvironmentSource {
   );
 
   /** The style it writes for its action, once (≙ `.buttonStyle(.bordered)`,
-   *  `.tint(.neutral)` and `.controlSize(.regular)` inside a custom SwiftUI
-   *  view): where it stands and what is behind it are inherited. */
+   *  `.tint(.accentColor)` and `.controlSize(.regular)` inside a custom
+   *  SwiftUI view; owner ruling R11): where it stands and what is behind it
+   *  are inherited. */
   readonly environment = uiEnvironment(() => ({
     buttonStyle: 'bordered',
-    tint: 'neutral',
+    tint: 'accent',
     controlSize: 'regular',
   }));
 

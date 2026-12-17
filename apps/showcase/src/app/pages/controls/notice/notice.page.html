@@ -27,10 +27,11 @@
         The title and the facts stay in the foreground ink in every tone,
         because a tone's own text cut drops under AA on its own wash.
       </sc-practice>
-      <sc-practice scLead="Give it bordered, neutral, regular buttons.">
+      <sc-practice scLead="Let the notice style its buttons.">
         The buttons in <code>[uiNoticeActions]</code> are the consumer's
-        <code>uiButton</code>s at <code>uiControlSize="regular"</code>: 44,
-        never small.
+        <code>uiButton</code>s, and the notice gives them their look: the
+        accent's bordered button at the regular size, 44 and never small. A
+        retry reads the same on every page and module that failed.
       </sc-practice>
       <sc-practice scLead="Show the facts alone when nothing is left to do.">
         A notice never holds a disabled action.
@@ -50,16 +51,7 @@
           <ui-notice uiTone="warning" uiIcon="loyalty.freeze">
             <h3 uiNoticeTitle>Онлайн записването е спряно</h3>
             <p>до 12.10 · 3 неявявания за 60 дни</p>
-            <button
-              uiNoticeActions
-              uiButton
-              uiButtonStyle="bordered"
-              uiTint="neutral"
-              uiControlSize="regular"
-              type="button"
-            >
-              Промени
-            </button>
+            <button uiNoticeActions uiButton type="button">Промени</button>
           </ui-notice>
         </ng-container>
         <ng-container scDontSample>
@@ -69,8 +61,6 @@
             <button
               uiNoticeActions
               uiButton
-              uiButtonStyle="bordered"
-              uiTint="neutral"
               uiControlSize="small"
               type="button"
             >
@@ -109,32 +99,17 @@
 
   <sc-demo scTitle="With actions">
     <ng-container scAbout>
-      The consumer's buttons are bordered, neutral, regular (44, never small: a
-      barber reads this one-handed mid-cut). A notice with nothing left to do
-      shows its facts alone, never a disabled button.
+      The notice gives the consumer's buttons the accent's bordered style at the
+      regular size (44, never small: a barber reads this one-handed mid-cut),
+      with no input written. A notice with nothing left to do shows its facts
+      alone, never a disabled button.
     </ng-container>
     <div class="notice__column">
       <ui-notice uiTone="warning" uiIcon="loyalty.freeze">
         <h3 uiNoticeTitle tabindex="-1">Онлайн записването е спряно</h3>
         <p>до 12.10 · 3 неявявания за 60 дни</p>
-        <button
-          uiNoticeActions
-          uiButton
-          uiButtonStyle="bordered"
-          uiTint="neutral"
-          uiControlSize="regular"
-          type="button"
-        >
-          Промени
-        </button>
-        <button
-          uiNoticeActions
-          uiButton
-          uiButtonStyle="bordered"
-          uiTint="neutral"
-          uiControlSize="regular"
-          type="button"
-        >
+        <button uiNoticeActions uiButton type="button">Промени</button>
+        <button uiNoticeActions uiButton type="button">
           Възстанови записването
         </button>
       </ui-notice>
@@ -172,15 +147,7 @@
       } @else {
       <ui-notice uiLabel="Лоялността не се зареди">
         <p>Лоялността не се зареди.</p>
-        <button
-          uiNoticeActions
-          uiButton
-          uiButtonStyle="bordered"
-          uiTint="neutral"
-          uiControlSize="regular"
-          type="button"
-          (click)="retry()"
-        >
+        <button uiNoticeActions uiButton type="button" (click)="retry()">
           Опитай пак
         </button>
       </ui-notice>
@@ -231,8 +198,10 @@
     <ng-container scAbout>
       Read from DI inside a real notice. SwiftUI has no notice, so it gives its
       content no context: it writes its action's style once inside itself, the
-      gray chip at the regular size, as a custom SwiftUI view would, and
-      everything else stands where the notice stands.
+      accent's bordered button at the regular size (≙
+      <code>.buttonStyle(.bordered)</code> tinted with the app's accent), as a
+      custom SwiftUI view would, and everything else stands where the notice
+      stands.
     </ng-container>
     <sc-gives-table scLabel="A notice gives">
       <ui-notice><span scGivesProbe></span></ui-notice>

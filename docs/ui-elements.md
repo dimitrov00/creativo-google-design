@@ -588,6 +588,8 @@ styles a native control or builds its own; a new element is added to
 | undo bar                | `ui-toast`                                                         |
 | unit                    | `ui-unit-field`                                                    |
 | user photo              | `ui-avatar`                                                        |
+| value capsule           | `ui-time-field`, `ui-unit-field`                                   |
+| value pill              | `ui-time-field`, `ui-unit-field`                                   |
 | verification code       | `ui-otp-field`                                                     |
 | vertical scroll         | `ui-scroll-column`                                                 |
 | video                   | `ui-ambient-video`                                                 |

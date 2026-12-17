@@ -42,6 +42,23 @@ export type UiBadgeSize = 'regular' | 'large';
  * success, warning and destructive are only ever written by the caller.
  * `data-ui-context` says where it stands.
  *
+ * ITS WORDS ARE ITS OWN FOREGROUND (client card #4, owner ruling R13,
+ * 2026-12-16; ≙ `.badge(_:)`, whose text SwiftUI draws in the badge's own
+ * foreground at each `.badgeProminence`, never in the row's detail style).
+ * Decided from the code: `standard` prints the tone's ink on its tint
+ * (the primary ink on the accent's wash), `increased` the ink made for its
+ * solid face, `decreased` the quiet secondary ink, and nothing around it
+ * repaints them. A list row greys its trailing detail at a single type
+ * selector's weight (list-row.css), under any class an element draws its
+ * ink with, so a row's count keeps the badge's ink on the badge's capsule
+ * (#4 found the row's grey printed on the accent's wash, the row's rule
+ * then outranking the badge's; it no longer does). The quiet words of
+ * `decreased` are the one ink that answers to the place, as any quiet line
+ * does: they read the channel a row writes under them (`--ui-quiet-ink`:
+ * the secondary ink made for a fill on a chosen row's wash or a menu's
+ * glass, the tertiary on a disabled row, which dims everything it holds as
+ * SwiftUI's `\.isEnabled` does), the plain secondary ink elsewhere.
+ *
  * OVER MEDIA (`uiBackdrop="media"` on it or around it; a `ui-media-card`
  * says so itself) it is a LABEL over media — the white capsule in the
  * caption face, the white-on-media pair a `uiButton` wears over media. It

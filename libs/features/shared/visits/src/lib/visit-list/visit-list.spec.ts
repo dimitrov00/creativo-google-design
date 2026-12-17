@@ -348,7 +348,10 @@ describe('VisitList · the staff history (plain, by year)', () => {
     const retry = byId<HTMLButtonElement>('history-retry');
     expect(retry?.hasAttribute('uinoticeactions')).toBe(true);
     expect(retry?.textContent?.trim()).toBe('Опитай пак');
-    expect(retry?.getAttribute('data-tint')).toBe('neutral');
+    // The notice's own action: the accent's bordered button (owner ruling
+    // R11), which stamps no neutral tint.
+    expect(retry?.getAttribute('data-button-style')).toBe('bordered');
+    expect(retry?.hasAttribute('data-tint')).toBe(false);
 
     retry?.click();
     fixture.detectChanges();

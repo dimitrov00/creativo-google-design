@@ -22,6 +22,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/button/src/lib/badge/badge.ts': [
     {
+      date: '2026-12-17',
+      subject:
+        "fix(ui): a badge's words are its own foreground, recorded and held (client card #4)",
+    },
+    {
       date: '2026-12-16',
       subject:
         'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
@@ -980,6 +985,16 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/controls/src/lib/time-field/time-field.ts': [
     {
+      date: '2026-12-17',
+      subject:
+        "fix(ui): the value capsule is the fields' own default, its prompt stays a prompt (A.3, R18)",
+    },
+    {
+      date: '2026-12-17',
+      subject:
+        'feat(ui): the value fields draw their own capsule, one recipe (A.3, R18)',
+    },
+    {
       date: '2026-12-16',
       subject:
         'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
@@ -1009,13 +1024,18 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       subject:
         "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
     },
-    {
-      date: '2026-09-10',
-      subject:
-        'feat(ui): fields with units, choice menus with details, menus in the top layer, tabular figures',
-    },
   ],
   'libs/ui/controls/src/lib/unit-field/unit-field.ts': [
+    {
+      date: '2026-12-17',
+      subject:
+        "fix(ui): the value capsule is the fields' own default, its prompt stays a prompt (A.3, R18)",
+    },
+    {
+      date: '2026-12-17',
+      subject:
+        'feat(ui): the value fields draw their own capsule, one recipe (A.3, R18)',
+    },
     {
       date: '2026-12-16',
       subject:
@@ -1045,11 +1065,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-09-24',
       subject:
         "feat(staff): recurring blocks, the schedule's grid views and the visit sheet's pages; the DS grows to match",
-    },
-    {
-      date: '2026-09-10',
-      subject:
-        'feat(ui): fields with units, choice menus with details, menus in the top layer, tabular figures',
     },
   ],
   'libs/ui/controls/src/lib/weekday-picker/weekday-picker.ts': [
@@ -1117,6 +1132,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/controls/src/lib/person-tile/person-tile.ts': [
+    {
+      date: '2026-12-17',
+      subject:
+        "docs(ui): the person tile's badge is its own, not the selection mark",
+    },
     {
       date: '2026-12-16',
       subject:
@@ -2120,6 +2140,16 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/notice/notice.ts': [
     {
+      date: '2026-12-17',
+      subject:
+        "fix(ui): the notice's accent action is held everywhere it is described (R11)",
+    },
+    {
+      date: '2026-12-17',
+      subject:
+        "feat(ui): a notice's action is the accent's bordered button (R11)",
+    },
+    {
       date: '2026-12-16',
       subject:
         'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
@@ -2146,11 +2176,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-15',
       subject:
         'feat(team): the bookings a last working day leaves behind — dotted on the calendar, counted in a warning, listed and linked; one date row for every form (#92)',
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
     },
   ],
   'libs/ui/patterns/src/lib/coupon-card/occasion-band.ts': [
