@@ -121,6 +121,20 @@ lib-booking-bag-sheet {
   font: inherit;
   text-align: start;
   cursor: pointer;
+  /* The anchor of the hit slop below. */
+  position: relative;
+}
+
+/* THE NAME ANSWERS A THUMB (2026-12-17): a one-line name («Фейд») drew a
+   button 23 tall. The target grows to the 44 floor about the words, drawn
+   nowhere and taking no room, so the row keeps its rhythm; a name of two
+   lines is already taller and grows nothing. Only up and down: across, the
+   remove button stands beside it. */
+.bag-line__name::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block: min(0px, calc((100% - var(--control-size-regular)) / 2));
 }
 
 .bag-line__name:focus-visible {

@@ -1719,9 +1719,11 @@ describe('ClientBooking — a restored day that has gone by', () => {
   });
 });
 
-// The bar is a scrim — the location step's map runs under it — until the
-// schedule step's weekday key rides in it: a bar with a header in it is a
-// header (`pinnedHeader`), as the visits calendar's bar. The collapse is an
+// The bar is a scrim — the location step's map runs under it — until a
+// step's title collapses into it (the schedule step's weekday key with it):
+// a bar with a header in it is a header (`pinnedHeader`), as the visits
+// calendar's bar. The map step keeps its title in its sheet, so its bar
+// never collapses over the map. The collapse is an
 // IntersectionObserver jsdom lacks, so these cases say it through the
 // chrome the steps report to, as the title directive would.
 describe('ClientBooking — the wizard bar’s background', () => {
@@ -1740,16 +1742,18 @@ describe('ClientBooking — the wizard bar’s background', () => {
     fixture.detectChanges();
   }
 
-  it('stays a scrim on a step with no key, collapsed or not', async () => {
+  it('turns a pinned header once a step’s title collapses into it, key or not', async () => {
     const fixture = await render();
     expect(host(fixture).getAttribute('data-state')).toBe('services');
     expect(background(fixture)).toBe('scrim');
 
+    // The compact title stood over the content scrolling under a scrim
+    // (the review's calendar digits); a bar with a title row is solid.
     collapse(fixture);
     expect(
       host(fixture).querySelector('[data-testid="booking-collapsed-title"]'),
     ).not.toBeNull();
-    expect(background(fixture)).toBe('scrim');
+    expect(background(fixture)).toBe('pinnedHeader');
   });
 
   it('turns a pinned header once the schedule step’s weekday key rides in it', async () => {
