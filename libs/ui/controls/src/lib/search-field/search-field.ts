@@ -182,11 +182,13 @@ export class UiSearchDropdown implements UiEnvironmentModifier {
  * modifier for it, the place draws it). In a floating bar the table says
  * `glass` (stamped `data-glass`): the capsule wears the glass button's
  * material and film — the regular material's blur and saturation, the
- * foreground at the interactive alpha mixed into the material's fill — so
- * the field and a glass disc beside it («Нов клиент») are one surface in
- * both themes, at the bar's large rung. Its ✕ (`uiDismissLabel`) is a glass
- * disc there too. Elsewhere it keeps the text field's own fill. No input
- * asks for it; a theme may (`provideUiLooks`).
+ * foreground at the interactive alpha mixed into the material's fill — laid
+ * once: the text inside lays neither its fill nor the bar's frost over it.
+ * So the field and a glass disc beside it («Нов клиент») are one surface in
+ * both themes, at the bar's large rung. Its prompt there is a quiet word on
+ * a fill (the secondary ink for one), and its ✕ (`uiDismissLabel`) a glass
+ * disc. Elsewhere it keeps the text field's own fill. No input asks for it;
+ * a theme may (`provideUiLooks`).
  *
  * WHAT IT DOES NOT DO. It does not fold the page's large title — that is
  * the page's (`ui-sheet-headline`), told by the focus this reports — and it

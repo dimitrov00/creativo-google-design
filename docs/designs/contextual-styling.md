@@ -995,10 +995,15 @@ As built in Phase 6, where it departs from §§ 5.4–5.7:
   the bar's glass buttons). The table's `glass` has no input, as SwiftUI
   has no modifier for it; stamped `data-glass`, it lays the glass button's
   material and film on the capsule's frame (`search-field.css`, read
-  against `button.css` by the spec), so the visit editor's client dock
-  and its «Нов клиент» disc are one surface in dark too. Before, the
-  capsule kept the text field's fill under the bar's thin frost. The ✕
-  beside it (`uiDismissLabel`) is a glass disc there.
+  against `button.css` by the spec), and the text inside it takes off both
+  its fill and the bar's frost: the frame's blur makes it the text's
+  backdrop root, so that frost laid the frame's film a second time (the
+  field a step darker than the disc in light, lighter in dark). So the
+  visit editor's client dock and its «Нов клиент» disc are one surface in
+  both themes. Before, the capsule kept the text field's fill under the
+  bar's thin frost. Its prompt on glass reads the secondary ink for a
+  fill (the plain ink was 3.9:1 there in dark; `accent-label.spec.ts`).
+  The ✕ beside it (`uiDismissLabel`) is a glass disc there.
 - **The value fields share one table**, `VALUE_FIELD_LOOKS` in
   `unit-field.context.ts`, read by `ui-unit-field` and `ui-time-field`:
   `small` in a row and a form, `regular` elsewhere, the environment's
@@ -1115,8 +1120,8 @@ As built in Phase 7, where it departs from § 5.8:
   `[ngTemplateOutletInjector]="menu.contentInjector"`. It is the only
   product template rendered in a menu it was not declared in.
 - **A list group hands an outlet its injector too**
-  (`UiListGroup.contentInjector`, 2026-12-17; `exportAs: 'uiListGroup'`
-  for the `ul[uiListGroup]` form). A row stamped from a template declared
+  (`UiListGroup.contentInjector`, 2026-12-17; a bare `#group` names the
+  group, on `ul[uiListGroup]` too). A row stamped from a template declared
   outside its group stood on the page and drew the `content` look, no
   segment and no chevron (the showcase's team composition, inlined since).
   Passing `[ngTemplateOutletInjector]="group.contentInjector"` stands it in

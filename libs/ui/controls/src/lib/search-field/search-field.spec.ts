@@ -603,9 +603,24 @@ describe('search-field.css', () => {
         declaration(glassButton, property),
       );
     }
-    // The text inside lays no second film over it.
+    // The text inside lays no second film over it: no fill, and no frost.
+    // The frame's blur makes it the text's backdrop root, so the frost the
+    // text field takes from a bar (text-field.css, below) would sample the
+    // frame's film and lay it again: 96% of it where the disc beside lays
+    // 80%, a step darker in light and lighter in dark.
     expect(rule('.ui-search-field[data-glass] .ui-search-field__native')).toBe(
-      'background: transparent;',
+      'background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none;',
+    );
+    const textField = readFileSync(
+      resolve(__dirname, '../text-field/text-field.css'),
+      'utf8',
+    )
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ')
+      .replace(/\(\s/g, '(')
+      .replace(/\s\)/g, ')');
+    expect(textField).toContain(
+      ':where(.ui-text-field) { -webkit-backdrop-filter: var(--ui-control-backdrop, none); backdrop-filter: var(--ui-control-backdrop, none); }',
     );
     // After the tokens' frame, which it overrides at equal specificity.
     expect(
@@ -615,6 +630,14 @@ describe('search-field.css', () => {
         '.ui-search-field[data-has-tokens] .ui-search-field__frame {',
       ),
     );
+  });
+
+  it('words its prompt on glass in the secondary ink for a fill (accent-label.spec.ts measures it)', () => {
+    expect(
+      rule(
+        '.ui-search-field[data-glass] .ui-search-field__native::placeholder',
+      ),
+    ).toBe('color: var(--sys-color-secondary-label-on-fill);');
   });
 
   it('frosts its frame from a bar, at no specificity', () => {

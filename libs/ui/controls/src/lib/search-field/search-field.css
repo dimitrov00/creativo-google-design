@@ -412,9 +412,14 @@
      interactive alpha mixed into the material's fill — so a glass disc
      beside it reads as the same surface in both themes. The FRAME carries
      it (an `<input>`'s own backdrop is not drawn in every engine, the
-     floating chrome's note above), and the text inside lays no fill of its
-     own over it: the film is laid once. After the tokens' frame, at its
-     specificity, so a field with tokens stands on glass too. */
+     floating chrome's note above), and the text inside lays no film of its
+     own over it: no fill, and no frost either. The frame's blur makes it
+     the text's backdrop root, so the bar's frost on the text
+     (`--ui-control-backdrop`, text-field.css) would sample the frame's
+     film and lay it a second time — a field a step darker than the disc
+     in light and lighter in dark. The film is laid once. After the
+     tokens' frame, at its specificity, so a field with tokens stands on
+     glass too. */
   .ui-search-field[data-glass] .ui-search-field__frame {
     background: color-mix(
       in srgb,
@@ -429,6 +434,17 @@
 
   .ui-search-field[data-glass] .ui-search-field__native {
     background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  /* The prompt on glass is a quiet word on a fill, so it takes the
+     secondary ink for one (docs/accessibility-conventions.md «Contrast»;
+     the unit field's prompt does the same): the plain secondary ink read
+     3.9:1 on the glass in dark, under the house 4.6:1 floor
+     (accent-label.spec.ts measures it). */
+  .ui-search-field[data-glass] .ui-search-field__native::placeholder {
+    color: var(--sys-color-secondary-label-on-fill);
   }
 
   /* THE DROPDOWN — the suggestions of a filtered search, hung under the
