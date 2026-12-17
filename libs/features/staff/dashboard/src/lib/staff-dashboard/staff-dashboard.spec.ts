@@ -10945,3 +10945,35 @@ describe('StaffDashboard', () => {
     });
   });
 });
+
+/*
+ * THE BAR'S FLOOR ON A PHONE: a compact breath over the tab bar's top edge
+ * where the tab bar stands (its inset already holds the home indicator's
+ * strip), and the bar's own `max(compact, the safe area)` floor where it
+ * does not (the inset is 0 before the deferred tab bar mounts). A bare
+ * `inset + compact` dropped that floor and stood ＋ a compact step over the
+ * home indicator. The same form as the visits calendar's «Днес».
+ */
+describe('the schedule bar’s floor on a phone', () => {
+  it('stands a compact step over the tab bar, and over the safe area where none stands', () => {
+    const css = readFileSync(
+      resolve(__dirname, 'staff-dashboard.chrome.css'),
+      'utf8',
+    )
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ')
+      .replace(/\( /g, '(')
+      .replace(/ \)/g, ')');
+    const phone = css.slice(css.indexOf('@media (max-width: 760px)'));
+    const at = phone.indexOf('.staff-bar {');
+    expect(at).toBeGreaterThan(-1);
+    const body = phone.slice(
+      phone.indexOf('{', at) + 1,
+      phone.indexOf('}', at),
+    );
+
+    expect(body.trim()).toBe(
+      'padding-block-end: calc(var(--cr-tab-bar-inset, 0px) + max(var(--sys-space-compact), env(safe-area-inset-bottom, 0px) - var(--cr-tab-bar-inset, 0px)));',
+    );
+  });
+});

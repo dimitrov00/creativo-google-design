@@ -1025,8 +1025,12 @@
            for a right thumb: the menu is the rare act, the pen the common
            one. Never beside the top bar's filter, which shows WHOSE DAY this
            is. On a phone the tab bar's «Профил» holds this menu, and the face
-           is hidden (2026-12-14). -->
-      <cr-account-menu size="large" />
+           is hidden (2026-12-14). It writes nothing about its look: the
+           floating bar hands its controls the large rung, as a container's
+           `.controlSize` flows down to what it holds in SwiftUI, and the
+           face is an opaque disc with no chrome of its own
+           (`.sharedBackgroundVisibility(.hidden)`, account-menu.ts). -->
+      <cr-account-menu />
       <!-- Back to today, in the bar rather than the header — the same
            anatomy and the same glyph the appointments calendar uses, so the
            two calendars answer "take me back" identically. Leading, because
