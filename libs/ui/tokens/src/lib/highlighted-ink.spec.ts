@@ -891,6 +891,31 @@ describe('a card, a row and a tile under the grammar', () => {
   });
 
   /**
+   * A row's disclosure (R2) is a mark in the tertiary ink, said as the knob
+   * a chevron reads (`--ui-disclosure-ink`, list-row.slots.css → icon.css).
+   * The knob names the token, which the grammar re-points on the hovered or
+   * pressed row above the slot that says it, so the chevron steps with every
+   * tertiary mark.
+   */
+  it('a row’s disclosure reads the mark’s ink the grammar steps, through the knob its chevron reads', () => {
+    expect(
+      said(
+        LIST_ROW_SLOTS,
+        ":where(.ui-list-row:not([data-variant='prominent'])) > .ui-list-row__disclosure, :where(.ui-list-row:not([data-variant='prominent']) > [uitrailing])",
+        '--ui-disclosure-ink',
+      ),
+    ).toBe(`var(${MARK})`);
+    expect(
+      said(
+        'libs/ui/icons/src/lib/icon/icon.css',
+        "ui-icon:where([data-name='nav.disclosure']):not(svg)",
+        'color',
+      ),
+    ).toBe('var(--ui-disclosure-ink, var(--ui-icon-ink, currentColor))');
+    expect(STEPPED).toContain(MARK);
+  });
+
+  /**
    * A status line's detail carries no stamp, so it reads the quiet channel
    * the chosen row writes, as the stamp does. Without it the detail stood
    * on the wash in the ink cut for a bare ground.

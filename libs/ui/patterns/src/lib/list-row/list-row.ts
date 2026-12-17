@@ -162,13 +162,17 @@ export type UiListRowIndicatorVisibility = 'automatic' | 'hidden';
  * do not hides it with `uiLinkIndicatorVisibility="hidden"` (≙
  * `.navigationLinkIndicatorVisibility(.hidden)`).
  *
- * THE DISCLOSURE'S INK (≙ the tertiary ink iOS draws a cell's disclosure
- * indicator in): every `nav.disclosure` a row ends in — its own, and one a
+ * THE DISCLOSURE'S INK (R2; ≙ the tertiary ink iOS draws a cell's
+ * disclosure indicator in, which UIKit has the cell tint through the
+ * accessory's own option, `UICellAccessory.DisclosureIndicatorOptions
+ * .tintColor`): every `nav.disclosure` a row ends in — its own, and one a
  * caller wrote as the trailing slot or directly in it — is a mark, in the
  * tertiary ink, on a plain, a chosen and a disabled row alike, stepped
- * under the hover and press layer as every tertiary mark is. A prominent
- * row keeps its on-primary ink; a glyph a caller inks itself
- * (`uiForegroundStyle`) keeps its own.
+ * under the hover and press layer as every tertiary mark is. The row says
+ * it as `--ui-disclosure-ink` on its trailing slot and its own disclosure,
+ * the knob `ui-icon` reads on a chevron (one level only, as the glyph box
+ * is): the row names no glyph. A prominent row keeps its on-primary ink;
+ * a glyph a caller inks itself (`uiForegroundStyle`) keeps its own.
  *
  * DISABLED (≙ `.disabled(true)` on a row's Button): a disabled `button`
  * row, or one marked `aria-disabled="true"`, draws its words in the

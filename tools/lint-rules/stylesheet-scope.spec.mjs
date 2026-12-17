@@ -3,6 +3,8 @@ import { join } from 'node:path';
 import stylelint from 'stylelint';
 import { APP_STYLESHEETS } from './stylesheet-paths.mjs';
 import {
+  DESIGN_SYSTEM_STAMPED_BY,
+  ICON_INTENT,
   LOOK_STAMPS,
   ROOT,
   STAMPED_BY,
@@ -164,6 +166,53 @@ describe('creativo/ds-sheet-scope', () => {
     }
   });
 
+  /*
+   * A glyph's intent is `ui-icon`'s stamp (`data-name`): a row's sheet that
+   * inked its chevron by it reached into the glyph, and the bare attribute
+   * passed where `.ui-icon[data-name]` was refused (2026-12-17). The row
+   * says a knob the glyph reads instead (`--ui-disclosure-ink`).
+   */
+  it("reports a glyph's intent keyed outside the glyph's own sheet", async () => {
+    const row = new Set(['ui-list-row']);
+    expect(DESIGN_SYSTEM_STAMPED_BY['data-name']).toEqual(['ui-icon']);
+    for (const selector of [
+      ".ui-list-row > [uitrailing] > [data-name='nav.disclosure']",
+      ":where(.ui-list-row > [uitrailing])[data-name='nav.disclosure']",
+      '.ui-list-row [data-name]',
+      ".ui-list-row [DATA-NAME='status.check']",
+    ]) {
+      expect(designSystemReach(selector, row)).toEqual([
+        expect.stringMatching(/^\[data-name\]$/i),
+      ]);
+    }
+    // The glyph keys its own intent freely: its bearing, its disclosure ink.
+    const glyph = new Set(['ui-icon']);
+    expect(
+      designSystemReach(
+        ".ui-icon[data-name='nav.disclosure'] > .ui-icon__glyph",
+        glyph,
+      ),
+    ).toEqual([]);
+    expect(
+      designSystemReach(
+        "ui-icon:where([data-name='nav.disclosure']):not(svg)",
+        glyph,
+      ),
+    ).toEqual([]);
+    const found = await reports(
+      LIST_ROW,
+      `.ui-list-row > [uitrailing] > [data-name='nav.disclosure'] { color: red; }`,
+    );
+    expect(found.map(({ rule }) => rule)).toEqual(['creativo/ds-sheet-scope']);
+    expect(found[0].text).toContain('reaches [data-name]');
+    expect(
+      await reports(
+        'libs/ui/icons/src/lib/icon/icon.css',
+        `ui-icon:where([data-name='nav.disclosure']):not(svg) { color: red; }`,
+      ),
+    ).toEqual([]);
+  });
+
   it('reads a class attribute selector as the classes it matches', () => {
     const own = new Set(['ui-list-row']);
     expect(designSystemReach(".ui-list-row [class~='ui-icon']", own)).toEqual([
@@ -298,6 +347,40 @@ describe('creativo/feature-sheet-scope', () => {
     ]);
     // Its own host's attribute is still the feature's to key.
     expect(featureReach(':host([data-active]) .x__head')).toEqual([]);
+  });
+
+  /*
+   * `data-name` is `ui-icon`'s intent, and the staff time grid's own word
+   * for which of its column names shows (`full`, `short`, `initial`). A
+   * feature sheet is refused the glyph's intent, a registry key with its
+   * dot (`nav.disclosure`), and keeps its own names.
+   */
+  it("refuses a feature sheet keyed on a glyph's intent, and leaves it its own `data-name`", async () => {
+    expect(STAMPED_BY['data-name']).toBeUndefined();
+    expect(ICON_INTENT.test('nav.disclosure')).toBe(true);
+    expect(ICON_INTENT.test('full')).toBe(false);
+    for (const selector of [
+      ".x__row > [data-name='nav.disclosure']",
+      ".x__row [data-name^='nav.']",
+      ".x__row [data-name~='field.popUp']",
+    ]) {
+      expect(featureReach(selector)).toEqual(['[data-name]']);
+    }
+    for (const selector of [
+      ".staff-grid__column-name > [data-name='full']",
+      '.staff-grid__column-name > [data-name]',
+      ":host([data-name='nav.disclosure'])",
+    ]) {
+      expect(featureReach(selector)).toEqual([]);
+    }
+    const found = await reports(
+      FEATURE,
+      `.bag-line > [data-name='nav.disclosure'] { color: red; }
+       .bag-line > [data-name='short'] { display: none; }`,
+    );
+    expect(found.map(({ rule }) => rule)).toEqual([
+      'creativo/feature-sheet-scope',
+    ]);
   });
 
   it('leaves `data-expanded` to the features that stamp it on their own markup', () => {

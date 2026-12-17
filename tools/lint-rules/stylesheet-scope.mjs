@@ -18,14 +18,18 @@
  *   another element's class (`.ui-icon`, `.ui-list-row__label`, or by a
  *   class attribute selector, `[class~='ui-icon']`) or tag (`ui-sheet`), an
  *   attribute only other elements stamp (`STAMPED_BY`: the popover's
- *   `[data-popover-surface]` outside the two elements that stamp it), or
- *   when its subject is what stands around the element (`:has(> .ui-own)`).
+ *   `[data-popover-surface]` outside the two elements that stamp it), an
+ *   attribute another element stamps that features stamp too
+ *   (`DESIGN_SYSTEM_STAMPED_BY`: `ui-icon`'s `[data-name]` outside its own
+ *   sheet), or when its subject is what stands around the element
+ *   (`:has(> .ui-own)`).
  * - `creativo/feature-sheet-scope` (`libs/features/**`, `apps/web/**`): no
  *   selector names a design-system element — its class (by name, or by a
  *   `[class…]` selector that matches it), its tag, a `[ui…]` directive or
  *   input attribute, a look it stamps (`LOOK_STAMPS`: `data-button-style`,
- *   `data-ui-context`, …) or a state only design-system elements stamp
- *   (`STAMPED_BY`: `data-collapsed`, `data-presented`, …) — except an
+ *   `data-ui-context`, …), a state only design-system elements stamp
+ *   (`STAMPED_BY`: `data-collapsed`, `data-presented`, …) or a glyph's
+ *   intent (`[data-name='nav.disclosure']`, a registry key) — except an
  *   attribute the feature component's own host carries (`:host([data-…])`,
  *   its own inputs; not `:host(:has(…))`, which keys what the host holds,
  *   nor `:host-context()`, which keys what stands around it). And no
@@ -156,6 +160,35 @@ export const STAMPED_BY = {
   'data-unavailable': ['ui-coupon-card', 'ui-selection-mark'],
   'data-active': ['ui-list-row', 'ui-map', 'ui-search-field'],
 };
+
+/**
+ * An attribute a design-system element stamps that a feature's own markup
+ * stamps too, and the elements that stamp it: only another design-system
+ * sheet that keys on it reaches into them. `data-name` is the intent
+ * `ui-icon` stamps (icon.css keys a glyph's bearing and the disclosure's ink
+ * on it); a row that keyed a chevron by it styled the glyph from outside,
+ * where the bare attribute passed and `.ui-icon[data-name]` did not
+ * (2026-12-17: the row says `--ui-disclosure-ink` instead, which the glyph
+ * reads). The staff time grid writes `data-name` on its own column names,
+ * so a feature sheet is refused only a glyph's intent (`featureReach`,
+ * `ICON_INTENT`), and keeps its own names.
+ */
+export const DESIGN_SYSTEM_STAMPED_BY = {
+  'data-name': ['ui-icon'],
+};
+
+/**
+ * A value `ui-icon` stamps as its `data-name`: a registry key,
+ * `domain.intent` (`nav.disclosure`, `field.popUp`), or the start of one
+ * (`[data-name^='nav.']`). A feature's own names carry no dot.
+ */
+export const ICON_INTENT = /^[a-z][a-zA-Z0-9]*\./;
+
+/** Whether an attribute selector keys a glyph's intent: `[data-name='nav.x']`. */
+const keysIconIntent = (node) =>
+  node.attribute.toLowerCase() === 'data-name' &&
+  node.operator !== undefined &&
+  ICON_INTENT.test(String(node.value ?? ''));
 
 /**
  * What a design-system element stamps to say how it looks: a feature sheet
@@ -418,6 +451,16 @@ function pickedThroughHas(compound, own) {
   });
 }
 
+/** Who stamps each attribute another design-system sheet may not key on. */
+const STAMPERS = new Map([
+  ...Object.entries(STAMPED_BY),
+  ...Object.entries(DESIGN_SYSTEM_STAMPED_BY),
+]);
+
+/** The elements that stamp an attribute another design-system sheet may
+ *  not key on, or undefined (an HTML attribute's name, any case). */
+const stampersOf = (attribute) => STAMPERS.get(attribute.toLowerCase());
+
 /**
  * What a design-system selector reaches beyond its own element, as words
  * (`.ui-icon`, `[data-popover-surface]`, `what stands around it`); empty
@@ -434,7 +477,7 @@ export function designSystemReach(selector, own) {
       }
     }
     if (node.type === 'attribute') {
-      const by = STAMPED_BY[node.attribute];
+      const by = stampersOf(node.attribute);
       if (by !== undefined && !by.some((block) => own.has(block))) {
         reached.add(`[${node.attribute}]`);
       }
@@ -509,7 +552,8 @@ export function featureReach(selector) {
       if (named !== null) reached.add(named.word);
       if (
         !onHost(node) &&
-        designSystemAttribute(node.attribute.toLowerCase())
+        (designSystemAttribute(node.attribute.toLowerCase()) ||
+          keysIconIntent(node))
       ) {
         reached.add(`[${node.attribute}]`);
       }

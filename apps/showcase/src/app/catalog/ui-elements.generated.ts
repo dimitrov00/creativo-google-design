@@ -12050,6 +12050,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         value: 'currentColor',
         doc: "The glyph's ink, in place of the words' (`currentColor`). Set on the element that holds the glyph, for a glyph whose ink differs from its words (a bordered button's glyph beside its label, an accent chip's leading glyph).",
       },
+      {
+        name: '--ui-disclosure-ink',
+        cssVarAccess: 'SET',
+        value: 'var(--ui-icon-ink, currentColor)',
+        doc: "A disclosure chevron's ink (`nav.disclosure`), in place of the glyph's: a list row sets the tertiary ink on its trailing slot and on its own disclosure, so a › that is the slot or stands directly in it reads it (≙ a cell's disclosure indicator). Inherited; other glyphs never read it, and a `uiForegroundStyle` on the chevron wins.",
+      },
     ],
     hostAttrs: [
       {
