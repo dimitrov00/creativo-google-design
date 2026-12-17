@@ -387,7 +387,6 @@
               >
               <ui-unit-field
                 uiTrailing
-                uiValueFieldStyle="bordered"
                 uiInputMode="numeric"
                 [uiValue]="text(draft.bookingHoldMaxDaysPastDue)"
                 [uiUnit]="units()?.days(draft.bookingHoldMaxDaysPastDue) ?? ''"
@@ -405,7 +404,6 @@
               >
               <ui-unit-field
                 uiTrailing
-                uiValueFieldStyle="bordered"
                 uiInputMode="numeric"
                 [uiValue]="text(draft.minGapDays)"
                 [uiUnit]="units()?.days(draft.minGapDays) ?? ''"
@@ -498,7 +496,6 @@
               <span>{{ t('admin.rhythm.interval.min') }}</span>
               <ui-unit-field
                 uiTrailing
-                uiValueFieldStyle="bordered"
                 uiInputMode="numeric"
                 [uiValue]="text(weeksOf(personal.intervalMinDays))"
                 [uiUnit]="units()?.weeks(weeksOf(personal.intervalMinDays)) ?? ''"
@@ -512,7 +509,6 @@
               <span>{{ t('admin.rhythm.interval.max') }}</span>
               <ui-unit-field
                 uiTrailing
-                uiValueFieldStyle="bordered"
                 uiInputMode="numeric"
                 [uiValue]="text(weeksOf(personal.intervalMaxDays))"
                 [uiUnit]="units()?.weeks(weeksOf(personal.intervalMaxDays)) ?? ''"
@@ -526,7 +522,6 @@
               <span>{{ t('admin.rhythm.interval.fallback') }}</span>
               <ui-unit-field
                 uiTrailing
-                uiValueFieldStyle="bordered"
                 uiInputMode="numeric"
                 [uiValue]="text(weeksOf(personal.intervalFallbackDays))"
                 [uiUnit]="units()?.weeks(weeksOf(personal.intervalFallbackDays)) ?? ''"

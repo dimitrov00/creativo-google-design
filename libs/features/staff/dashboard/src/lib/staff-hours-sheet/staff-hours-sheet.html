@@ -168,7 +168,6 @@
         <li uiListRow uiSize="regular" uiLabelWraps>
           <span class="staff-hours__range">
             <ui-time-field
-              uiValueFieldStyle="bordered"
               [uiValue]="clock(range.startMinutes)"
               [uiLabel]="t('staff.hours.start')"
               [uiTestId]="'staff-hours-' + at + '-start'"
@@ -176,7 +175,6 @@
             />
             <span aria-hidden="true">–</span>
             <ui-time-field
-              uiValueFieldStyle="bordered"
               [uiValue]="clock(range.endMinutes)"
               [uiLabel]="t('staff.hours.end')"
               [uiTestId]="'staff-hours-' + at + '-end'"

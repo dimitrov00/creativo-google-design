@@ -620,6 +620,42 @@ const CONTROLS = 'libs/ui/controls/src/lib';
 const asBoolean = (value) => value !== 'false';
 
 /**
+ * What a value field (`ui-unit-field`, `ui-time-field`) draws round its value
+ * when `uiValueFieldStyle` is unset: the capsule, `bordered`, in every place
+ * (≙ the capsule a compact `DatePicker` draws round its value wherever it
+ * stands; R18). Its element's own default (`unit-field.ts`, `time-field.ts`;
+ * the spec pins the two together): no context picks it, so a written
+ * `bordered` restates the field everywhere and only `plain` differs.
+ */
+export const VALUE_FIELD_STYLE_UNSET = 'bordered';
+
+/**
+ * A value field's entry: its rung from the table where it stands, and its
+ * style, which no place changes (`VALUE_FIELD_STYLE_UNSET`, the same before
+ * Phase 6 and after).
+ */
+function valueFieldContext(label) {
+  return {
+    label,
+    file: `${CONTROLS}/unit-field/unit-field.context.ts`,
+    table: 'VALUE_FIELD_LOOKS',
+    inputs: {
+      uiControlSize: 'controlSize',
+      uiValueFieldStyle: 'valueFieldStyle',
+    },
+    unset: { valueFieldStyle: VALUE_FIELD_STYLE_UNSET },
+    resolve: (m, inputs, environment, look) => ({
+      ...m.resolveValueFieldLook(inputs.controlSize, environment, look),
+      valueFieldStyle: inputs.valueFieldStyle,
+    }),
+    before: {
+      controlSize: 'regular',
+      valueFieldStyle: VALUE_FIELD_STYLE_UNSET,
+    },
+  };
+}
+
+/**
  * How each contextual element but the button resolves its look, from its own
  * `*.context.ts`:
  * - `table` and `resolve`, the table and the resolver it exports: a name,
@@ -687,24 +723,8 @@ export const ELEMENT_CONTEXTS = Object.freeze({
     resolve: 'resolveSearchFieldLook',
     before: { controlSize: 'regular', fill: false },
   },
-  unitField: {
-    label: 'ui-unit-field',
-    file: `${CONTROLS}/unit-field/unit-field.context.ts`,
-    table: 'VALUE_FIELD_LOOKS',
-    inputs: { uiControlSize: 'controlSize' },
-    resolve: (m, inputs, environment, look) =>
-      m.resolveValueFieldLook(inputs.controlSize, environment, look),
-    before: { controlSize: 'regular' },
-  },
-  timeField: {
-    label: 'ui-time-field',
-    file: `${CONTROLS}/unit-field/unit-field.context.ts`,
-    table: 'VALUE_FIELD_LOOKS',
-    inputs: { uiControlSize: 'controlSize' },
-    resolve: (m, inputs, environment, look) =>
-      m.resolveValueFieldLook(inputs.controlSize, environment, look),
-    before: { controlSize: 'regular' },
-  },
+  unitField: valueFieldContext('ui-unit-field'),
+  timeField: valueFieldContext('ui-time-field'),
   switch: {
     label: 'uiSwitch',
     file: `${CONTROLS}/switch/switch.context.ts`,
