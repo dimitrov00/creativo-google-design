@@ -38,10 +38,6 @@ thead th {
   background: var(--sys-color-surface-secondary);
   white-space: nowrap;
 }
-tbody th {
-  font-weight: 400;
-  white-space: nowrap;
-}
 /* 13px on the table's 14px callout, as the token table sets its code. */
 code {
   font-family: var(--sys-font-family-mono);
@@ -51,34 +47,37 @@ code {
   font-weight: 700;
   color: var(--sys-color-foreground);
 }
-.sc-api__kind {
-  margin-inline-start: var(--sys-space-compact);
-  vertical-align: middle;
+/* EVERY TABLE FITS ITS COLUMN. The API table once asked for 52rem in a
+   46rem column, and a reference table kept each name and value on one
+   line, so «What it does» and «What it means» stood past the box's edge,
+   and a long type (`Exclude<UiSheetPresentationSizing, 'fitted'>`) pushed
+   them out whole. Now code wraps where it may break (`sc-code-breaks`:
+   after `<`, `,`, `|`, inside a long word at its humps, and at a name's
+   hyphens) and the columns share the row: a description keeps its 15rem
+   and a name its floor, so a short one never breaks, and a table scrolls
+   inside its box only where even the broken code cannot fit (a phone).
+   A member's name (`uiPresentationSizing`) breaks only at its humps, so
+   it keeps 10rem; an attribute's or a property's
+   (`data-presentation-sizing`) breaks at its hyphens, between whole
+   words, so it keeps 9rem. From 1024px up every table fits its column. */
+tbody th {
+  min-inline-size: 9rem;
+  font-weight: 400;
 }
-
-/* THE API TABLE FITS ITS COLUMN (`sc-api-table`). Its four columns of code
-   and prose once asked for 52rem in a 46rem column, so «What it does» stood
-   past the box's edge on every page, and a long type
-   (`Exclude<UiSheetPresentationSizing, 'fitted'>`) pushed it out whole.
-   Now the code wraps where it may break (`codeBreaks`: after `<`, `,`,
-   `|`, inside a long word at its humps) and the columns share the row:
-   the description keeps its 16rem, a name keeps 10rem, so a short one
-   never breaks, and the table scrolls inside its box only where even the
-   broken code cannot fit. */
 .sc-api__table--api tbody th {
   min-inline-size: 10rem;
-  white-space: normal;
 }
 
-/* The description takes the row's room left after the code, never less
-   than its 16rem. Its words could fill any width, and a table shares its
-   room out by what each column could fill: the description took nearly all
-   of it, and the code beside it broke on every line. Measured as empty,
-   it asks for its 16rem only, and a name or a type reads whole where the
-   row has room for it. */
-.sc-api__table--api .sc-api__doc > sc-inline {
+/* A description reads at a measure: its lines stop at 28rem (about 65
+   characters), however wide the row. The cap is also what it asks of the
+   row, and a table shares its room out by what each column asks: uncapped,
+   the description took nearly all of it and the code beside it broke on
+   every line; sized as empty, it stood at its floor at every width
+   while the code kept room it did not use. Capped, it grows from its floor
+   toward its measure as the code grows toward one line. */
+.sc-api__doc > sc-inline {
   display: block;
-  contain: inline-size;
+  max-inline-size: 28rem;
 }
 
 /* What kind of member it is, under its name: in a column this narrow a
@@ -102,14 +101,16 @@ code {
 .sc-api__none {
   color: var(--sys-color-tertiary-label);
 }
+/* A description: a cell with no words keeps no floor, so a column of
+   dashes (an attribute no docblock explains) leaves its room to the code. */
 .sc-api__doc {
-  min-inline-size: 16rem;
+  min-inline-size: 15rem;
   color: var(--sys-color-secondary-label);
 }
 
 /* A reference table (`sc-reference-table`): two to four columns that
-   take their content's width, a name and a value whole, and scroll in
-   their box when they need more than the column has. */
+   take their content's width. It keeps 36rem, and scrolls in its box on
+   a column narrower than that (a phone). */
 .sc-api__table--fitted {
   min-inline-size: 36rem;
 }

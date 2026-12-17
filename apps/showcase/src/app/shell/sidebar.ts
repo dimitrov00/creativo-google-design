@@ -231,18 +231,38 @@ export class ScSidebar {
     // The tree scrolls in its own box, which is shorter than the tree in
     // most windows: the page being read is kept in that box, so a page
     // opened from an address (Medal, deep in Components) is not marked
-    // under the fold.
-    afterRenderEffect(() => {
+    // under the fold. A page opened from another chapter folds that chapter
+    // shut and its own open (`.sc-side__fold`, a transition that runs under
+    // reduced motion too): the row's place is known only once the folds
+    // settle, so it is kept again then.
+    afterRenderEffect((onCleanup) => {
       this.current();
       const nav = this.nav().nativeElement;
-      const row = nav.querySelector('[data-current]');
-      if (row === null) return;
-      const to = keptInView(
-        nav.getBoundingClientRect(),
-        row.getBoundingClientRect(),
-        nav.scrollTop,
-      );
-      if (to !== nav.scrollTop) nav.scrollTop = to;
+      const keep = () => {
+        const row = nav.querySelector('[data-current]');
+        if (row === null) return;
+        const to = keptInView(
+          nav.getBoundingClientRect(),
+          row.getBoundingClientRect(),
+          nav.scrollTop,
+        );
+        if (to !== nav.scrollTop) nav.scrollTop = to;
+      };
+      keep();
+      if (typeof nav.getAnimations !== 'function') return;
+      const folds = nav
+        .getAnimations({ subtree: true })
+        .filter(
+          (animation) =>
+            (animation as CSSTransition).transitionProperty ===
+            'grid-template-rows',
+        );
+      if (folds.length === 0) return;
+      let moved = false;
+      onCleanup(() => (moved = true));
+      void Promise.allSettled(folds.map((fold) => fold.finished)).then(() => {
+        if (!moved) keep();
+      });
     });
     this.router.events
       .pipe(

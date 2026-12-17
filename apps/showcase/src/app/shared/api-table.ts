@@ -1,4 +1,3 @@
-import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -50,13 +49,26 @@ export function codeBreaks(code: string): readonly string[] {
   return pieces;
 }
 
-/** One row of the table, its code already cut where it may wrap. */
-interface ApiRow {
-  readonly row: UiElementApi;
-  readonly name: readonly string[];
-  readonly valueType: readonly string[];
-  readonly values: readonly string[];
-  readonly fallback: readonly string[] | null;
+/**
+ * A piece of code that wraps only where `codeBreaks` lets it: its own text,
+ * with a `<wbr>` (a place to wrap, and no character) at each cut, so it
+ * reads and copies as written. The pieces are bare text, not a span each,
+ * so a screen reader meets one run of code. `sc-api-table` and
+ * `sc-reference-table` set their names, types and values through it.
+ */
+@Component({
+  selector: 'sc-code-breaks',
+  // One line on purpose: a line break between the pieces would print as a
+  // space inside the code.
+  template: `
+    <!-- prettier-ignore -->
+    @for (piece of pieces(); track $index) {@if (!$first) {<wbr />}{{ piece }}}
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ScCodeBreaks {
+  readonly scCode = input.required<string>();
+  protected readonly pieces = computed(() => codeBreaks(this.scCode()));
 }
 
 /**
@@ -71,16 +83,8 @@ interface ApiRow {
  */
 @Component({
   selector: 'sc-api-table',
-  imports: [NgTemplateOutlet, ScInline, UiBadge, UiTextDirective],
+  imports: [ScCodeBreaks, ScInline, UiBadge, UiTextDirective],
   template: `
-    <ng-template #broken let-pieces>
-      @for (piece of pieces; track $index) {
-        @if (!$first) {
-          <wbr />
-        }
-        <span>{{ piece }}</span>
-      }
-    </ng-template>
     @if (scApi().length === 0) {
       <p uiText uiFont="callout" uiForegroundStyle="secondary">
         No inputs or outputs: it is set up by its selector and by what is
@@ -103,69 +107,49 @@ interface ApiRow {
             </tr>
           </thead>
           <tbody>
-            @for (entry of rows(); track entry.row.name) {
+            @for (row of scApi(); track row.name) {
               <tr>
                 <th scope="row">
                   <code class="sc-api__name"
-                    ><ng-container
-                      *ngTemplateOutlet="
-                        broken;
-                        context: { $implicit: entry.name }
-                      "
+                    ><sc-code-breaks [scCode]="row.name"
                   /></code>
-                  @if (
-                    entry.row.apiKind !== ApiKind.Input || entry.row.required
-                  ) {
+                  @if (row.apiKind !== ApiKind.Input || row.required) {
                     <span class="sc-api__kinds">
-                      @if (entry.row.apiKind !== ApiKind.Input) {
+                      @if (row.apiKind !== ApiKind.Input) {
                         <span uiBadge>{{
-                          entry.row.apiKind === ApiKind.Model
-                            ? 'model'
-                            : 'output'
+                          row.apiKind === ApiKind.Model ? 'model' : 'output'
                         }}</span>
                       }
-                      @if (entry.row.required) {
+                      @if (row.required) {
                         <span uiBadge uiTone="accent">required</span>
                       }
                     </span>
                   }
                 </th>
                 <td>
-                  @if (entry.valueType.length > 0) {
+                  @if (row.valueType) {
                     <code class="sc-api__type"
-                      ><ng-container
-                        *ngTemplateOutlet="
-                          broken;
-                          context: { $implicit: entry.valueType }
-                        "
+                      ><sc-code-breaks [scCode]="row.valueType"
                     /></code>
                   }
-                  @if (entry.values.length > 0) {
+                  @if (row.values) {
                     <code class="sc-api__values"
-                      ><ng-container
-                        *ngTemplateOutlet="
-                          broken;
-                          context: { $implicit: entry.values }
-                        "
+                      ><sc-code-breaks [scCode]="row.values"
                     /></code>
                   }
                 </td>
                 <td>
-                  @if (entry.fallback; as fallback) {
+                  @if (row.default !== null) {
                     <code class="sc-api__type"
-                      ><ng-container
-                        *ngTemplateOutlet="
-                          broken;
-                          context: { $implicit: fallback }
-                        "
+                      ><sc-code-breaks [scCode]="row.default"
                     /></code>
                   } @else {
                     <span class="sc-api__none" aria-label="none">–</span>
                   }
                 </td>
-                <td class="sc-api__doc">
-                  @if (entry.row.doc) {
-                    <sc-inline [scText]="entry.row.doc" />
+                <td [class.sc-api__doc]="!!row.doc">
+                  @if (row.doc) {
+                    <sc-inline [scText]="row.doc" />
                   }
                 </td>
               </tr>
@@ -183,14 +167,4 @@ export class ScApiTable {
   protected readonly ApiKind = ApiKind;
   /** The table's accessible name: «uiButton API». */
   readonly scLabel = input('API');
-
-  protected readonly rows = computed<readonly ApiRow[]>(() =>
-    this.scApi().map((row) => ({
-      row,
-      name: codeBreaks(row.name),
-      valueType: codeBreaks(row.valueType),
-      values: codeBreaks(row.values),
-      fallback: row.default === null ? null : codeBreaks(row.default),
-    })),
-  );
 }
