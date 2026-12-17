@@ -5,12 +5,15 @@
 }
 
 /* A narrow row, as wide as a figure's column at its narrowest: the name,
-   then its sum on the trailing edge. */
+   then its sum on the trailing edge. A fixed width, not `min(100%, …)`:
+   a percentage counts as `auto` when the column sizes itself, and a line
+   that never wraps would then widen the column to the whole name. */
 .sc-line-limit-row {
   display: flex;
   align-items: baseline;
   gap: var(--sys-space-compact);
-  inline-size: min(100%, 9rem);
+  inline-size: 9rem;
+  max-inline-size: 100%;
   text-align: start;
 }
 

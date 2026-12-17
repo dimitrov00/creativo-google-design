@@ -15,7 +15,7 @@ import { ScFigure, ScFigures } from '@showcase/shared/figure';
     <sc-figures>
       <sc-figure scCaption="One line · the tail" scCode='uiLineLimit="1"'>
         <span class="sc-line-limit-row">
-          <span uiText uiFont="headline" uiLineLimit="1"
+          <span uiText uiFont="body" uiLineLimit="1"
             >Мария Иванова-Петрова</span
           >
           <span uiText uiFont="callout" uiForegroundStyle="secondary"
@@ -25,7 +25,7 @@ import { ScFigure, ScFigures } from '@showcase/shared/figure';
       </sc-figure>
       <sc-figure scCaption="Two lines" scCode='uiLineLimit="2"'>
         <span class="sc-line-limit-row">
-          <span uiText uiFont="headline" uiLineLimit="2"
+          <span uiText uiFont="body" uiLineLimit="2"
             >Мария Иванова-Петрова</span
           >
           <span uiText uiFont="callout" uiForegroundStyle="secondary"

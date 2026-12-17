@@ -31,7 +31,7 @@ export const DOCS: ElementPageDocs = {
       id: 'one-line-at-its-tail',
       title: 'One line, at its tail',
       about:
-        'At one line the text never wraps and is cut where the box ends, mid-word if it must, as `.lineLimit(1)` cuts with the default `.truncationMode(.tail)`: «Мария Иванова-Пет…». Two lines or more wrap between words and end the last one in the ellipsis.',
+        'At one line the text never wraps and is cut where the box ends, mid-word if it must, as `.lineLimit(1)` cuts with the default `.truncationMode(.tail)`. Two lines or more wrap between words and end the last one in the ellipsis.',
     },
   ],
 };
