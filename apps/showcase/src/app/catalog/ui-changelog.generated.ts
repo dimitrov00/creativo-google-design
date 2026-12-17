@@ -55,6 +55,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-17',
       subject:
+        "docs(ui): the button's placement sheet names the alert ring's tie",
+    },
+    {
+      date: '2026-12-17',
+      subject:
         'refactor(ui): the button keeps where it stands and its file picker in sheets of their own',
     },
     {
@@ -83,11 +88,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-16',
       subject:
         'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        'feat(ui): finish contextual styling — roles draw themselves, slots and controls provide their context (#229)',
     },
   ],
   'libs/ui/controls/src/lib/detail-sheet/detail-sheet.ts': [
@@ -827,6 +827,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-17',
       subject:
+        "fix(ui): the search field's glass is laid once, and its prompt reads the ink for a fill",
+    },
+    {
+      date: '2026-12-17',
+      subject:
         "test(ui): the search field's glass specs say why they index and build a pattern",
     },
     {
@@ -857,10 +862,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-15',
       subject:
         'feat(ui): an environment that containers provide and elements read (#219)',
-    },
-    {
-      date: '2026-12-06',
-      subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
     },
   ],
   'libs/ui/controls/src/lib/segmented-control/segmented-control.ts': [
@@ -1933,6 +1934,10 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   'libs/ui/patterns/src/lib/list-group/list-group.ts': [
     {
       date: '2026-12-17',
+      subject: 'docs(ui): a bare reference names the list group on either form',
+    },
+    {
+      date: '2026-12-17',
       subject:
         'feat(ui): a list group hands an outlet its injector, so a stamped row stands in the group',
     },
@@ -1963,10 +1968,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-14',
       subject:
         'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
-    },
-    {
-      date: '2026-12-08',
-      subject: 'fix: defects the rulings audit found (#178)',
     },
   ],
   'libs/ui/patterns/src/lib/list-row/list-row.ts': [
