@@ -15,6 +15,7 @@ import { UiStack } from '@creativo/ui/layout';
 import {
   UiForegroundStyleDirective,
   UiInteractiveDirective,
+  UiLineLimitDirective,
   UiRadiusDirective,
   UiTextDirective,
 } from '@creativo/ui/modifiers';
@@ -41,6 +42,7 @@ import type { ServiceVm } from '../content/catalog.vm';
     UiIcon,
     UiForegroundStyleDirective,
     UiInteractiveDirective,
+    UiLineLimitDirective,
     UiListRow,
     UiRadiusDirective,
     UiStack,
@@ -77,9 +79,16 @@ import type { ServiceVm } from '../content/catalog.vm';
         </ui-async-image>
 
         <ui-stack uiSpacing="tight" class="service-row__identity">
-          <span uiText uiFont="headline" class="service-row__name">{{
-            content.text(service().name)
-          }}</span>
+          <!-- Two lines before it ellipsizes (≙ .lineLimit(2), as the
+               bag's line names): at 320 one line cut «Класическо
+               подстригване» to «Класич…», which named nothing. -->
+          <span
+            uiText
+            uiFont="headline"
+            uiLineLimit="2"
+            class="service-row__name"
+            >{{ content.text(service().name) }}</span
+          >
           <!-- ONE metadata subtitle, dot-separated (the performer-row
                grammar). A bundle is called out HERE rather than with a
                corner chip like the carousel tile: at a 36px thumbnail a

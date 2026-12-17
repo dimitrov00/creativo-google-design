@@ -42,14 +42,6 @@ cr-service-row {
   gap: 2px;
 }
 
-/* The primary label ellipsizes rather than wrapping — the row keeps a
-   fixed rhythm and gives way to the trailing value column. */
-.service-row__name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 /* The row's ONE trailing value. Full ink (the trailing slot defaults
    to secondary) and tabular figures so prices align down the run. */
 .service-row__price {
