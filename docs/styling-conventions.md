@@ -370,7 +370,6 @@ comment.
     - In the visit and block editors, each snappy:
       - the disclosure chevron (`rotate` on `-regular`);
       - a row's figures stepping aside (`translate` on `-regular`);
-      - the swipe-to-delete row (`transform` on `-regular`);
       - the dock's ＋ and a new bill line rising in
         (`staff-visit-editor.sections.css`, `translate` on `-regular`).
     - The extending row's fold (`staff-visit-editor.rows.css`,
