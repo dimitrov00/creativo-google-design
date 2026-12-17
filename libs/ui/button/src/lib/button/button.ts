@@ -132,10 +132,11 @@ export type UiButtonSharedBackground = 'automatic' | 'hidden';
  * fill frosts from the bar's `--ui-control-backdrop`
  * (control-backdrop.ts, `@creativo/ui/environment`); none elsewhere.
  * The page and sheet action bars (`floatingBar`) stand their buttons on
- * glass at the large rung (≙ iOS 26: an item of a bottom bar or a floating
- * bar is Liquid Glass, `.buttonStyle(.glass)`), the primary filled and
- * trailing (≙ a toolbar's `.confirmationAction`), so a bar's secondary
- * names no style.
+ * glass at the large rung (≙ iOS 26: the controls of a bar that floats over
+ * content, `.safeAreaInset(edge: .bottom)`, drawn `.buttonStyle(.glass)`),
+ * the primary filled and trailing (≙ a toolbar's `.confirmationAction`), so
+ * a bar's secondary names no style. Only these bars: a top or bottom bar
+ * (`topBar`, `bottomBar`) keeps its frosted gray chip.
  *
  * ITS TARGET (≙ HIG: a control answers at least 44 × 44 pt). A small button
  * shows 36 and answers 44: a transparent box past its edges, on the block

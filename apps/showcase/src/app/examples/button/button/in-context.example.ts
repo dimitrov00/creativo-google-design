@@ -21,7 +21,8 @@ import { ScFigure, ScFigures } from '@showcase/shared/figure';
  * `.tint(.accentColor)`. Nothing here names a style or a size.
  *
  * The action bar stands its secondary on glass and its primary filled, at
- * the large rung (≙ iOS 26's bottom-bar items). The section header's
+ * the large rung (≙ iOS 26's `.buttonStyle(.glass)` on a bar that floats
+ * over content, `.safeAreaInset(edge: .bottom)`). The section header's
  * icon-only action paints 36 and answers 44 × 44, its target grown on the
  * leading side only, so nothing passes the column's trailing edge.
  */
