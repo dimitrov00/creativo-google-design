@@ -24,6 +24,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-17',
       subject:
+        'refactor(ui): the list row and the gauge each keep two sheets, inside the budget',
+    },
+    {
+      date: '2026-12-17',
+      subject:
         "fix(ui): a badge's words are its own foreground, recorded and held (client card #4)",
     },
     {
@@ -339,6 +344,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   'libs/ui/controls/src/lib/choice-menu/choice-menu.ts': [
     {
       date: '2026-12-17',
+      subject:
+        'fix(ui): a menu opens from the keyboard onto its items, under Reduce Motion too',
+    },
+    {
+      date: '2026-12-17',
       subject: "fix(ui): a choice menu as a row's label keeps the row's floor",
     },
     {
@@ -370,10 +380,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-16',
       subject:
         'feat(ui): fields, toggles, pickers and menus take their context, and forms are a context (#222)',
-    },
-    {
-      date: '2026-12-15',
-      subject: 'feat(ui): every container says where its content stands (#220)',
     },
   ],
   'libs/ui/controls/src/lib/choice-tiles/choice-tiles.ts': [
@@ -827,6 +833,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-17',
       subject:
+        "fix(ui): a pinned search band frosts once under a bar's backdrop",
+    },
+    {
+      date: '2026-12-17',
+      subject:
         "fix(ui): the search field's glass is laid once, and its prompt reads the ink for a fill",
     },
     {
@@ -857,11 +868,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-16',
       subject:
         'feat(ui): a label shows its icon, its title or both by where it stands (#223)',
-    },
-    {
-      date: '2026-12-15',
-      subject:
-        'feat(ui): an environment that containers provide and elements read (#219)',
     },
   ],
   'libs/ui/controls/src/lib/segmented-control/segmented-control.ts': [
@@ -1902,6 +1908,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/gauge/gauge.ts': [
     {
+      date: '2026-12-17',
+      subject:
+        'refactor(ui): the list row and the gauge each keep two sheets, inside the budget',
+    },
+    {
       date: '2026-12-16',
       subject:
         'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
@@ -1972,6 +1983,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/list-row/list-row.ts': [
     {
+      date: '2026-12-17',
+      subject:
+        'refactor(ui): the list row and the gauge each keep two sheets, inside the budget',
+    },
+    {
       date: '2026-12-16',
       subject:
         'feat(ui): a row that pushes draws its chevron in a form too, never on a menu, and may hide it',
@@ -2003,11 +2019,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-    {
-      date: '2026-12-02',
-      subject:
-        'fix(ui): cards lift without greying, and list rows press as one surface (#168)',
     },
   ],
   'libs/ui/patterns/src/lib/mark-scale/mark-scale.ts': [
@@ -2046,6 +2057,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/medal/medal.ts': [
     {
+      date: '2026-12-17',
+      subject:
+        'refactor(ui): the list row and the gauge each keep two sheets, inside the budget',
+    },
+    {
       date: '2026-12-16',
       subject:
         'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
@@ -2082,6 +2098,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/menu/menu.ts': [
     {
+      date: '2026-12-17',
+      subject:
+        'fix(ui): a menu opens from the keyboard onto its items, under Reduce Motion too',
+    },
+    {
       date: '2026-12-16',
       subject:
         'feat(ui): contextual styling only where SwiftUI has it, icons from the environment, the stylesheet ratchet retired (#230)',
@@ -2113,11 +2134,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
   ],
   'libs/ui/patterns/src/lib/metric/metric.ts': [
@@ -2564,6 +2580,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/sheet-headline/sheet-headline.ts': [
     {
+      date: '2026-12-17',
+      subject:
+        'refactor(ui): the list row and the gauge each keep two sheets, inside the budget',
+    },
+    {
       date: '2026-12-16',
       subject:
         'chore(ui): regenerate the element index, the docs pages and the demo sources',
@@ -2596,11 +2617,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-11-26',
       subject:
         'feat(ui): an element index says which design-system element to use (#138)',
-    },
-    {
-      date: '2026-10-07',
-      subject:
-        'feat(ui): the accent law and the client-card design language — one orange, words are ink',
     },
   ],
   'libs/ui/patterns/src/lib/status-indicator/status-indicator.ts': [
