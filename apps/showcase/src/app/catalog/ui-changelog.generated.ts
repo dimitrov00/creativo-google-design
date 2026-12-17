@@ -54,6 +54,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   'libs/ui/button/src/lib/button/button.ts': [
     {
       date: '2026-12-17',
+      subject:
+        'refactor(ui): the button keeps where it stands and its file picker in sheets of their own',
+    },
+    {
+      date: '2026-12-17',
       subject: "docs(ui): the action bar's glass is cited for that bar alone",
     },
     {
@@ -83,11 +88,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-16',
       subject:
         'feat(ui): finish contextual styling — roles draw themselves, slots and controls provide their context (#229)',
-    },
-    {
-      date: '2026-12-16',
-      subject:
-        "chore(ui): the environment's guards are on and the old inputs are gone (#226)",
     },
   ],
   'libs/ui/controls/src/lib/detail-sheet/detail-sheet.ts': [
@@ -826,6 +826,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   'libs/ui/controls/src/lib/search-field/search-field.ts': [
     {
       date: '2026-12-17',
+      subject:
+        "test(ui): the search field's glass specs say why they index and build a pattern",
+    },
+    {
+      date: '2026-12-17',
       subject: 'feat(ui): the search field stands on glass in a floating bar',
     },
     {
@@ -856,11 +861,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-06',
       subject: 'feat(ui): squircle corners on every rounded rectangle (#174)',
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
   ],
   'libs/ui/controls/src/lib/segmented-control/segmented-control.ts': [
@@ -1540,6 +1540,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     },
   ],
   'libs/ui/patterns/src/lib/alert/alert.ts': [
+    {
+      date: '2026-12-17',
+      subject:
+        'refactor(ui): the button keeps where it stands and its file picker in sheets of their own',
+    },
     {
       date: '2026-12-16',
       subject:
@@ -2437,6 +2442,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
   ],
   'libs/ui/patterns/src/lib/section-header/section-header.ts': [
     {
+      date: '2026-12-17',
+      subject:
+        'refactor(ui): the button keeps where it stands and its file picker in sheets of their own',
+    },
+    {
       date: '2026-12-16',
       subject:
         'feat(ui): a section footer part, and a section header title that wraps',
@@ -2468,11 +2478,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
       date: '2026-12-15',
       subject:
         'feat(ui): an environment that containers provide and elements read (#219)',
-    },
-    {
-      date: '2026-12-01',
-      subject:
-        "feat(ui): the design system takes an accessibility pass, and the showcase documents every element after Apple's HIG (#166)",
     },
   ],
   'libs/ui/patterns/src/lib/sheet-action-bar/sheet-action-bar.ts': [
@@ -2802,6 +2807,11 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-17',
       subject:
+        'refactor(ui): the button keeps where it stands and its file picker in sheets of their own',
+    },
+    {
+      date: '2026-12-17',
+      subject:
         "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
     },
     {
@@ -2831,17 +2841,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-15',
       subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-14',
-      subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
     },
   ],
   'libs/ui/modifiers/src/lib/foreground.directive.ts': [
     {
       date: '2026-12-17',
       subject:
+        'refactor(ui): the button keeps where it stands and its file picker in sheets of their own',
+    },
+    {
+      date: '2026-12-17',
+      subject:
         "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
     },
     {
@@ -2871,17 +2881,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-15',
       subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-14',
-      subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
     },
   ],
   'libs/ui/modifiers/src/lib/frame.directive.ts': [
     {
       date: '2026-12-17',
       subject:
+        'refactor(ui): the button keeps where it stands and its file picker in sheets of their own',
+    },
+    {
+      date: '2026-12-17',
+      subject:
         "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
     },
     {
@@ -2911,17 +2921,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-15',
       subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-14',
-      subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
     },
   ],
   'libs/ui/modifiers/src/lib/interactive.directive.ts': [
     {
       date: '2026-12-17',
       subject:
+        'refactor(ui): the button keeps where it stands and its file picker in sheets of their own',
+    },
+    {
+      date: '2026-12-17',
+      subject:
         "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
     },
     {
@@ -2951,17 +2961,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-15',
       subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-14',
-      subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
     },
   ],
   'libs/ui/modifiers/src/lib/line-limit.directive.ts': [
     {
       date: '2026-12-17',
       subject:
+        'refactor(ui): the button keeps where it stands and its file picker in sheets of their own',
+    },
+    {
+      date: '2026-12-17',
+      subject:
         "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
     },
     {
@@ -2991,17 +3001,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-15',
       subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-14',
-      subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
     },
   ],
   'libs/ui/modifiers/src/lib/link.directive.ts': [
     {
       date: '2026-12-17',
       subject:
+        'refactor(ui): the button keeps where it stands and its file picker in sheets of their own',
+    },
+    {
+      date: '2026-12-17',
+      subject:
         "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
     },
     {
@@ -3031,17 +3041,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-15',
       subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-14',
-      subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
     },
   ],
   'libs/ui/modifiers/src/lib/material.directive.ts': [
     {
       date: '2026-12-17',
       subject:
+        'refactor(ui): the button keeps where it stands and its file picker in sheets of their own',
+    },
+    {
+      date: '2026-12-17',
+      subject:
         "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
     },
     {
@@ -3071,17 +3081,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-15',
       subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-14',
-      subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
     },
   ],
   'libs/ui/modifiers/src/lib/multiline-text-alignment.directive.ts': [
     {
       date: '2026-12-17',
       subject:
+        'refactor(ui): the button keeps where it stands and its file picker in sheets of their own',
+    },
+    {
+      date: '2026-12-17',
+      subject:
         "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
     },
     {
@@ -3111,17 +3121,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-15',
       subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-14',
-      subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
     },
   ],
   'libs/ui/modifiers/src/lib/overlay.directive.ts': [
     {
       date: '2026-12-17',
       subject:
+        'refactor(ui): the button keeps where it stands and its file picker in sheets of their own',
+    },
+    {
+      date: '2026-12-17',
+      subject:
         "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
     },
     {
@@ -3151,17 +3161,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-15',
       subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-14',
-      subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
     },
   ],
   'libs/ui/modifiers/src/lib/padding.directive.ts': [
     {
       date: '2026-12-17',
       subject:
+        'refactor(ui): the button keeps where it stands and its file picker in sheets of their own',
+    },
+    {
+      date: '2026-12-17',
+      subject:
         "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
     },
     {
@@ -3191,17 +3201,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-15',
       subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-14',
-      subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
     },
   ],
   'libs/ui/modifiers/src/lib/radius.directive.ts': [
     {
       date: '2026-12-17',
       subject:
+        'refactor(ui): the button keeps where it stands and its file picker in sheets of their own',
+    },
+    {
+      date: '2026-12-17',
+      subject:
         "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
     },
     {
@@ -3231,17 +3241,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-15',
       subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-14',
-      subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
     },
   ],
   'libs/ui/modifiers/src/lib/reorder.directive.ts': [
     {
       date: '2026-12-17',
       subject:
+        'refactor(ui): the button keeps where it stands and its file picker in sheets of their own',
+    },
+    {
+      date: '2026-12-17',
+      subject:
         "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
     },
     {
@@ -3271,17 +3281,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-15',
       subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-14',
-      subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
     },
   ],
   'libs/ui/modifiers/src/lib/reveal.directive.ts': [
     {
       date: '2026-12-17',
       subject:
+        'refactor(ui): the button keeps where it stands and its file picker in sheets of their own',
+    },
+    {
+      date: '2026-12-17',
+      subject:
         "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
     },
     {
@@ -3311,17 +3321,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-15',
       subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-14',
-      subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
     },
   ],
   'libs/ui/modifiers/src/lib/text.directive.ts': [
     {
       date: '2026-12-17',
       subject:
+        'refactor(ui): the button keeps where it stands and its file picker in sheets of their own',
+    },
+    {
+      date: '2026-12-17',
+      subject:
         "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
     },
     {
@@ -3351,17 +3361,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-15',
       subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-14',
-      subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
     },
   ],
   'libs/ui/modifiers/src/lib/visually-hidden.directive.ts': [
     {
       date: '2026-12-17',
       subject:
+        'refactor(ui): the button keeps where it stands and its file picker in sheets of their own',
+    },
+    {
+      date: '2026-12-17',
+      subject:
         "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
     },
     {
@@ -3391,17 +3401,17 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-15',
       subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-14',
-      subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
     },
   ],
   'libs/ui/modifiers/src/lib/weight.directive.ts': [
     {
       date: '2026-12-17',
       subject:
+        'refactor(ui): the button keeps where it stands and its file picker in sheets of their own',
+    },
+    {
+      date: '2026-12-17',
+      subject:
         "docs(ui): the line-limit demo cuts mid-word at a figure's narrowest",
     },
     {
@@ -3431,11 +3441,6 @@ export const UI_CHANGELOG: Readonly<Record<string, readonly UiChange[]>> = {
     {
       date: '2026-12-15',
       subject: 'feat(ui): every container says where its content stands (#220)',
-    },
-    {
-      date: '2026-12-14',
-      subject:
-        'feat(ui): in dark an interactive card shows its states by alpha instead of a shadow, and quiet and tone words keep 4.5:1 under the state layer (#210)',
     },
   ],
   'libs/ui/charts/src/lib/bar-chart/bar-chart.ts': [
