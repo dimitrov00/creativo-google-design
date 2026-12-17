@@ -6,6 +6,7 @@ import {
   EnvironmentProviders,
   Injectable,
   input,
+  signal,
 } from '@angular/core';
 import {
   Translation,
@@ -26,24 +27,30 @@ import {
 import type { CatalogEditorReadPorts } from '@core/ports';
 import {
   BarberId,
+  MediaRefId,
   Result,
   ServiceCategoryId,
   ServiceId,
+  UserId,
 } from '@core/primitives';
 import {
   memoryCatalogEditorReadPorts,
   memoryCatalogReadPorts,
   memoryIdPorts,
+  memoryMediaResolvePorts,
   serviceFixture,
   termsFixture,
   textFixture,
 } from '@core/testing';
+import { AccountStateService } from '@creativo/features/client/account-state';
 import { SiteHeaderComponent } from '@creativo/features/shared/shell';
 import {
   CATALOG_EDIT_PORTS,
   CATALOG_EDITOR_READ_PORTS,
   CATALOG_PORTS,
   ID_PORTS,
+  MEDIA_RESOLVE_PORTS,
+  STAGED_UPLOAD_PORTS,
 } from '@creativo/infrastructure/port-tokens';
 import { UiModalSheet } from '@creativo/ui/controls';
 import { AdminServices } from './admin-services';
@@ -88,14 +95,16 @@ const SHAVE = serviceFixture({
   sortOrder: 2,
 });
 
-/** Every act the page sent, and what the next one is answered with. */
+/** Every act the page sent, the pictures it staged, and what the next act is answered with. */
 const calls: {
   sent: CatalogCall.Edit[];
+  staged: string[];
   refusal: PipelineError | null;
-} = { sent: [], refusal: null };
+} = { sent: [], staged: [], refusal: null };
 
 beforeEach(() => {
   calls.sent = [];
+  calls.staged = [];
   calls.refusal = null;
 });
 
@@ -168,6 +177,20 @@ async function configure(
         useValue: memoryCatalogReadPorts({ categories }),
       },
       { provide: ID_PORTS, useValue: memoryIdPorts('operation-0123456789') },
+      { provide: MEDIA_RESOLVE_PORTS, useValue: memoryMediaResolvePorts() },
+      {
+        provide: AccountStateService,
+        useValue: { userId: signal(UserId.of('u-editor')) },
+      },
+      {
+        provide: STAGED_UPLOAD_PORTS,
+        useValue: {
+          stageUpload: async (userId: string, stagedName: string) => {
+            calls.staged.push(`${userId}/${stagedName}`);
+            return Result.ok(undefined);
+          },
+        },
+      },
       {
         provide: CATALOG_EDIT_PORTS,
         useValue: {
@@ -291,6 +314,109 @@ describe('AdminServices', () => {
       catalogEdit: CatalogEdit.SetServiceStatus,
       serviceId: CUT.id,
       serviceStatus: ServiceStatus.Archived,
+    });
+  });
+
+  describe('a service’s cover', () => {
+    const COVER_PATH = 'media/services/svc-cut/operation-0123456789-9';
+    const COVERED = serviceFixture({
+      id: CUT.id,
+      categoryId: HAIR.id,
+      sortOrder: 0,
+      coverMediaId: MediaRefId.of('operation-0123456789-9'),
+      coverMediaPath: COVER_PATH,
+      coverMediaWidth: 1600,
+      coverMediaHeight: 900,
+      coverMediaBlurhash: null,
+      coverMediaFocalX: 0.5,
+      coverMediaFocalY: 0.5,
+    });
+    const JPEG = new File([new Uint8Array(2048)], 'cut.jpg', {
+      type: 'image/jpeg',
+    });
+
+    function pick(host: HTMLElement, file: File): void {
+      const picker = byTestId<HTMLInputElement>(host, 'services-cover-input');
+      Object.defineProperty(picker, 'files', { value: [file] });
+      picker.dispatchEvent(new Event('change'));
+    }
+
+    beforeEach(() => {
+      // The browser's own picture reading, which jsdom has none of.
+      vi.stubGlobal('createImageBitmap', async () => ({
+        width: 1600,
+        height: 900,
+        close: () => undefined,
+      }));
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it('sets one from the sheet: staged under the signed-in account, named to SET_SERVICE_COVER, the sheet left open', async () => {
+      const { fixture, host } = await configure();
+      byTestId(host, 'services-row-svc-cut').click();
+      await settle(fixture);
+      expect(textOf(host, 'services-cover-pick')).toBe('Добави снимка');
+
+      pick(host, JPEG);
+      await settle(fixture);
+
+      expect(calls.staged).toEqual(['u-editor/operation-0123456789-1']);
+      expect(calls.sent).toEqual([
+        {
+          catalogEdit: CatalogEdit.SetServiceCover,
+          serviceId: CUT.id,
+          stagedName: 'operation-0123456789-1',
+          mediaWidth: 1600,
+          mediaHeight: 900,
+          operationId: 'operation-0123456789-2',
+        },
+      ]);
+      expect(sheetOpen(fixture)).toBe(true);
+    });
+
+    it('shows a stored one, and «Премахни снимката» sends REMOVE_SERVICE_COVER', async () => {
+      const { fixture, host } = await configure([COVERED, FADE, SHAVE]);
+      byTestId(host, 'services-row-svc-cut').click();
+      await settle(fixture);
+
+      expect(
+        byTestId(host, 'services-cover-preview')
+          .querySelector('img')
+          ?.getAttribute('src'),
+      ).toBe(`https://media.test/${COVER_PATH}`);
+      expect(textOf(host, 'services-cover-change')).toBe('Промени снимката');
+
+      byTestId(host, 'services-cover-change').click();
+      await settle(fixture);
+      byTestId(host, 'services-cover-remove').click();
+      await settle(fixture);
+
+      expect(calls.sent.at(-1)).toMatchObject({
+        catalogEdit: CatalogEdit.RemoveServiceCover,
+        serviceId: CUT.id,
+      });
+      expect(sheetOpen(fixture)).toBe(true);
+    });
+
+    it('refuses a picture the browser cannot measure in the shop’s words, and uploads nothing', async () => {
+      vi.stubGlobal('createImageBitmap', async () => {
+        throw new Error('unreadable');
+      });
+      const { fixture, host } = await configure();
+      byTestId(host, 'services-row-svc-cut').click();
+      await settle(fixture);
+
+      pick(host, JPEG);
+      await settle(fixture);
+
+      expect(calls.staged).toEqual([]);
+      expect(calls.sent).toEqual([]);
+      expect(textOf(host, 'services-save-error')).toBe(
+        'Тази снимка не става. Избери изображение до 5 MB.',
+      );
     });
   });
 

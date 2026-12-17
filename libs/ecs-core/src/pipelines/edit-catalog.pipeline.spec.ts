@@ -6,16 +6,29 @@ import {
   CatalogEdit,
   Role,
   ServiceStatus,
+  StoredObjectFacts,
 } from '@core/components';
 import {
+  LogEvent,
+  MediaRefId,
   OperationId,
   Result,
   ServiceCategoryId,
   ServiceId,
   UserId,
 } from '@core/primitives';
-import { AccessErrorCode, CatalogErrorCode } from '@core/errors';
-import { Collections, type ServiceCategory, type User } from '@core/entities';
+import {
+  AccessErrorCode,
+  CatalogErrorCode,
+  RepositoryError,
+} from '@core/errors';
+import {
+  Collections,
+  type Service,
+  type ServiceCategory,
+  type User,
+} from '@core/entities';
+import type { CommitPlan } from '@core/ports';
 import {
   auditRowsOf,
   bodyOf,
@@ -37,7 +50,8 @@ import {
  * `editCatalog`: the token gate, then ONE commit that reads the caller,
  * every service and every category, asks again of the STORED account, and
  * writes what `CatalogEditSystem.plan` decided — the documents and their
- * rows, together or not at all.
+ * rows, together or not at all. A cover's bytes are placed first, from the
+ * caller's staged upload, and what it leaves behind is deleted after.
  */
 
 const OWNER = UserId.of('u-owner');
@@ -56,7 +70,33 @@ const HAIR_CATEGORY: ServiceCategory = {
   sortOrder: 0,
 };
 
-function rig(caller: User | null = STORED_OWNER) {
+const STAGED_NAME = 'a1b2c3d4-staged';
+const STAGED = `pending/${OWNER}/${STAGED_NAME}`;
+const COVER = `media/services/${CUT}/${OP}`;
+const OLDER = `media/services/${CUT}/op-catalog-older`;
+const JPEG = StoredObjectFacts.unmeasured(90_000, 'image/jpeg');
+
+/** The seven cover fields of an object under `path`, 1200 × 1500, a centred crop. */
+const coverAt = (path: string, mediaId: string) => ({
+  coverMediaId: MediaRefId.of(mediaId),
+  coverMediaPath: path,
+  coverMediaWidth: 1200,
+  coverMediaHeight: 1500,
+  coverMediaBlurhash: null,
+  coverMediaFocalX: 0.5,
+  coverMediaFocalY: 0.5,
+});
+
+type RigOptions = {
+  readonly service?: Service;
+  /** The objects in Storage, by path; the staged JPEG unless told. */
+  readonly objects?: Readonly<Record<string, StoredObjectFacts>>;
+  /** The paths whose copy or delete fails. */
+  readonly failing?: readonly string[];
+  readonly commit?: (commit: CommitPlan) => CommitPlan;
+};
+
+function rig(caller: User | null = STORED_OWNER, options: RigOptions = {}) {
   const store = memoryStore([
     ...(caller === null
       ? []
@@ -67,12 +107,71 @@ function rig(caller: User | null = STORED_OWNER) {
     },
     {
       path: [Collections.Services, CUT],
-      body: bodyOf(serviceFixture({ id: CUT, categoryId: HAIR })),
+      body: bodyOf(
+        options.service ?? serviceFixture({ id: CUT, categoryId: HAIR }),
+      ),
     },
   ]);
+  const objects = new Map<string, StoredObjectFacts>(
+    Object.entries(options.objects ?? { [STAGED]: JPEG }),
+  );
+  const failing = options.failing ?? [];
+  /** Every Storage call, in order: `stat:<path>`, `copy:<from>→<to>`, `delete:<path>`. */
+  const storage: string[] = [];
+  const logged: { level: string; msg: string; fields: unknown }[] = [];
   const tx = memoryTxPorts(store);
-  return { store, tx, run: editCatalog(tx) };
+  const commit = options.commit ? options.commit(tx.commit) : tx.commit;
+  const failed = (path: string) =>
+    Result.err(RepositoryError.writeFailed(path, 'storage/internal'));
+  return {
+    store,
+    tx,
+    objects,
+    storage,
+    logged,
+    run: editCatalog({
+      ...tx,
+      commit,
+      statStoredObject: async (path) => {
+        storage.push(`stat:${path}`);
+        return Result.ok(objects.get(path) ?? null);
+      },
+      copyStoredObject: async (fromPath, toPath) => {
+        storage.push(`copy:${fromPath}→${toPath}`);
+        const source = objects.get(fromPath);
+        if (source === undefined || failing.includes(toPath)) {
+          return failed(toPath);
+        }
+        objects.set(toPath, source);
+        return Result.ok(undefined);
+      },
+      deleteStoredObject: async (path) => {
+        storage.push(`delete:${path}`);
+        if (failing.includes(path)) return failed(path);
+        objects.delete(path);
+        return Result.ok(undefined);
+      },
+      log: (level, msg, fields) => logged.push({ level, msg, fields }),
+    }),
+  };
 }
+
+const SET_COVER: CatalogCall.Request = {
+  catalogEdit: CatalogEdit.SetServiceCover,
+  serviceId: CUT,
+  stagedName: STAGED_NAME,
+  mediaWidth: 1200,
+  mediaHeight: 1500,
+};
+
+const REMOVE_COVER: CatalogCall.Request = {
+  catalogEdit: CatalogEdit.RemoveServiceCover,
+  serviceId: CUT,
+};
+
+/** The plans that wrote something: a cover's first commit only asks. */
+const written = (plans: readonly (readonly unknown[])[]) =>
+  plans.filter((plan) => plan.length > 0);
 
 const ARCHIVE_CUT: CatalogCall.Request = {
   catalogEdit: CatalogEdit.SetServiceStatus,
@@ -196,6 +295,204 @@ describe('editCatalog', () => {
         errorCode: AccessErrorCode.NotStaff,
       });
       expect(tx.plans.flat()).toEqual([]);
+    });
+  });
+  describe('a cover', () => {
+    it('places the staged picture under the service’s folder, names it on the service beside ONE row, and deletes the staged file', async () => {
+      const { store, tx, objects, storage, logged, run } = rig();
+      expect(await run(call(SET_COVER))).toEqual(
+        Result.ok({ catalogEdit: CatalogEdit.SetServiceCover }),
+      );
+      expect(storage).toEqual([
+        `stat:${COVER}`,
+        `stat:${STAGED}`,
+        `copy:${STAGED}→${COVER}`,
+        `delete:${STAGED}`,
+      ]);
+      expect(store.get(`${Collections.Services}/${CUT}`)).toMatchObject({
+        ...coverAt(COVER, OP),
+        writeOperationId: OP,
+      });
+      expect(written(tx.plans)).toHaveLength(1);
+      expect(auditRowsOf(tx.plans)).toEqual([
+        expect.objectContaining({
+          auditAction: 'CATALOG_SERVICE_CHANGED',
+          catalogFields: [
+            'coverMediaFocalX',
+            'coverMediaFocalY',
+            'coverMediaHeight',
+            'coverMediaId',
+            'coverMediaPath',
+            'coverMediaWidth',
+          ],
+        }),
+      ]);
+      expect([...objects.keys()]).toEqual([COVER]);
+      expect(logged).toEqual([]);
+    });
+
+    it('a replaced cover of the service’s own is deleted after the commit; a picture kept elsewhere is not', async () => {
+      const own = rig(STORED_OWNER, {
+        service: serviceFixture({
+          id: CUT,
+          categoryId: HAIR,
+          ...coverAt(OLDER, 'op-catalog-older'),
+        }),
+        objects: { [STAGED]: JPEG, [OLDER]: JPEG },
+      });
+      unwrapOk(await own.run(call(SET_COVER)));
+      expect(own.storage.slice(-2)).toEqual([
+        `delete:${STAGED}`,
+        `delete:${OLDER}`,
+      ]);
+      expect([...own.objects.keys()]).toEqual([COVER]);
+
+      const seeded = rig(STORED_OWNER, {
+        service: serviceFixture({
+          id: CUT,
+          categoryId: HAIR,
+          ...coverAt('services/cut.jpg', 'cut'),
+        }),
+      });
+      unwrapOk(await seeded.run(call(SET_COVER)));
+      expect(seeded.storage).not.toContain('delete:services/cut.jpg');
+    });
+
+    it('a replay finds the cover it set and answers at once — no object touched, nothing written', async () => {
+      const { tx, storage, run } = rig(STORED_OWNER, {
+        service: serviceFixture({
+          id: CUT,
+          categoryId: HAIR,
+          ...coverAt(COVER, OP),
+        }),
+        objects: { [COVER]: JPEG },
+      });
+      expect(await run(call(SET_COVER))).toEqual(
+        Result.ok({ catalogEdit: CatalogEdit.SetServiceCover }),
+      );
+      expect(storage).toEqual([]);
+      expect(written(tx.plans)).toEqual([]);
+    });
+
+    it('an object the act already copied is named without the staged upload — a retry, or a replay on another device', async () => {
+      const { store, storage, run } = rig(STORED_OWNER, {
+        objects: { [COVER]: JPEG },
+      });
+      unwrapOk(await run(call(SET_COVER)));
+      expect(storage).toEqual([`stat:${COVER}`, `delete:${STAGED}`]);
+      expect(store.get(`${Collections.Services}/${CUT}`)).toMatchObject(
+        coverAt(COVER, OP),
+      );
+    });
+
+    it('a staged upload that is not there, or no picture the shop shows, is refused — nothing copied, nothing written', async () => {
+      const missing = rig(STORED_OWNER, { objects: {} });
+      expect(unwrapErr(await missing.run(call(SET_COVER)))).toEqual({
+        errorCode: CatalogErrorCode.ServiceCoverMissing,
+      });
+      expect(written(missing.tx.plans)).toEqual([]);
+
+      const pdf = rig(STORED_OWNER, {
+        objects: {
+          [STAGED]: StoredObjectFacts.unmeasured(90_000, 'application/pdf'),
+        },
+      });
+      expect(unwrapErr(await pdf.run(call(SET_COVER)))).toEqual({
+        errorCode: CatalogErrorCode.ServiceCoverInvalid,
+      });
+      expect(pdf.storage).not.toContain(`copy:${STAGED}→${COVER}`);
+      expect(written(pdf.tx.plans)).toEqual([]);
+    });
+
+    it('who may and a service that is gone are answered before any object is touched', async () => {
+      const barber = registeredUserFixture({ id: OWNER, roles: [Role.Barber] });
+      const demoted = rig(barber);
+      expect(unwrapErr(await demoted.run(call(SET_COVER)))).toEqual({
+        errorCode: CatalogErrorCode.EditForbidden,
+      });
+      expect(demoted.storage).toEqual([]);
+
+      const gone = rig();
+      expect(
+        unwrapErr(
+          await gone.run(
+            call({ ...SET_COVER, serviceId: ServiceId.of('gone') }),
+          ),
+        ).errorCode,
+      ).toBe(CatalogErrorCode.ServiceNotFound);
+      expect(gone.storage).toEqual([]);
+
+      const badName = rig();
+      expect(
+        unwrapErr(
+          await badName.run(call({ ...SET_COVER, stagedName: '../avatars' })),
+        ),
+      ).toEqual({
+        errorCode: CatalogErrorCode.EditInvalidInput,
+        field: 'stagedName',
+      });
+      expect(badName.tx.transactions).toHaveLength(0);
+    });
+
+    it('a commit refused after the copy deletes the copy — the staged upload stays for the next try', async () => {
+      let commits = 0;
+      const { store, objects, storage, run } = rig(STORED_OWNER, {
+        commit: (commit) => (read, decide) => {
+          commits++;
+          // The service is deleted between the question and the write.
+          if (commits === 2) store.delete(`${Collections.Services}/${CUT}`);
+          return commit(read, decide);
+        },
+      });
+      expect(unwrapErr(await run(call(SET_COVER))).errorCode).toBe(
+        CatalogErrorCode.ServiceNotFound,
+      );
+      expect(storage).toContain(`delete:${COVER}`);
+      expect(objects.has(COVER)).toBe(false);
+      expect(objects.has(STAGED)).toBe(true);
+    });
+
+    it('a cleanup that fails is logged, never the answer', async () => {
+      const { logged, run } = rig(STORED_OWNER, { failing: [STAGED] });
+      expect((await run(call(SET_COVER))).ok).toBe(true);
+      expect(logged).toEqual([
+        {
+          level: 'warn',
+          msg: LogEvent.CatalogCoverCleanupFailed,
+          fields: expect.objectContaining({ path: STAGED, operationId: OP }),
+        },
+      ]);
+    });
+
+    it('removes a cover: the seven fields null beside ONE row, its object deleted after; none to remove writes nothing', async () => {
+      const { store, tx, objects, storage, run } = rig(STORED_OWNER, {
+        service: serviceFixture({
+          id: CUT,
+          categoryId: HAIR,
+          ...coverAt(OLDER, 'op-catalog-older'),
+        }),
+        objects: { [OLDER]: JPEG },
+      });
+      expect(await run(call(REMOVE_COVER))).toEqual(
+        Result.ok({ catalogEdit: CatalogEdit.RemoveServiceCover }),
+      );
+      expect(store.get(`${Collections.Services}/${CUT}`)).toMatchObject({
+        coverMediaId: null,
+        coverMediaPath: null,
+        coverMediaWidth: null,
+        coverMediaHeight: null,
+        coverMediaFocalX: null,
+        coverMediaFocalY: null,
+        writeOperationId: OP,
+      });
+      expect(auditRowsOf(tx.plans)).toHaveLength(1);
+      expect(storage).toEqual([`delete:${OLDER}`]);
+      expect(objects.size).toBe(0);
+
+      const bare = rig(STORED_OWNER, { objects: {} });
+      unwrapOk(await bare.run(call(REMOVE_COVER)));
+      expect(written(bare.tx.plans)).toEqual([]);
+      expect(bare.storage).toEqual([]);
     });
   });
 });

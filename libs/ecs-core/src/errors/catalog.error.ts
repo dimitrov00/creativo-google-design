@@ -103,6 +103,10 @@ export const CatalogErrorCode = {
   CategoryNotFound: 'CATALOG_CATEGORY_NOT_FOUND',
   /** A category still holds services (archived ones too), so it is not removed. */
   CategoryInUse: 'CATALOG_CATEGORY_IN_USE',
+  /** A service's cover names a staged upload that is not there (never sent, or already taken). */
+  ServiceCoverMissing: 'CATALOG_SERVICE_COVER_MISSING',
+  /** A service's cover is no picture the shop shows: not an image, empty, too large, or unmeasured. */
+  ServiceCoverInvalid: 'CATALOG_SERVICE_COVER_INVALID',
 } as const;
 export type CatalogErrorCode =
   (typeof CatalogErrorCode)[keyof typeof CatalogErrorCode];
@@ -153,7 +157,9 @@ export type CatalogError =
   | CatalogError.TextTooLong
   | CatalogError.ServiceNotFound
   | CatalogError.CategoryNotFound
-  | CatalogError.CategoryInUse;
+  | CatalogError.CategoryInUse
+  | CatalogError.ServiceCoverMissing
+  | CatalogError.ServiceCoverInvalid;
 
 export const CatalogError = {
   idEmpty(idType: string): CatalogError.IdEmpty {
@@ -343,6 +349,12 @@ export const CatalogError = {
       serviceCount,
     };
   },
+  serviceCoverMissing(): CatalogError.ServiceCoverMissing {
+    return { errorCode: CatalogErrorCode.ServiceCoverMissing };
+  },
+  serviceCoverInvalid(): CatalogError.ServiceCoverInvalid {
+    return { errorCode: CatalogErrorCode.ServiceCoverInvalid };
+  },
 
   /** Narrows an error to one code — `CatalogError.is(e, CatalogErrorCode.IdEmpty)`. */
   is<C extends CatalogErrorCode>(
@@ -485,6 +497,12 @@ export namespace CatalogError {
     readonly errorCode: typeof CatalogErrorCode.CategoryInUse;
     readonly serviceCategoryId: ServiceCategoryId;
     readonly serviceCount: number;
+  };
+  export type ServiceCoverMissing = {
+    readonly errorCode: typeof CatalogErrorCode.ServiceCoverMissing;
+  };
+  export type ServiceCoverInvalid = {
+    readonly errorCode: typeof CatalogErrorCode.ServiceCoverInvalid;
   };
   /**
    * Every way a raw terms struct can fail its edge guard

@@ -76,6 +76,7 @@ import {
   pinnedNowUtcMs,
   sequentialIds,
 } from '@core/testing';
+import { ShopBucket } from './shop-bucket';
 import { SHOWCASE_CLOCK } from './showcase-clock';
 
 /**
@@ -107,6 +108,8 @@ export type ShopCaller = {
  * its ids come from the act's own name (`<operation>-1`, …), so the same
  * act replayed on another phone mints the same seat ids. The server's "now"
  * is the screens' own: 09:00 on the showcase's day (`showcase-clock.ts`).
+ * Its Cloud Storage is the tab's pictures (`shop-bucket.ts`), which every
+ * phone shares.
  */
 function serverPorts(
   store: MemoryStore,
@@ -123,6 +126,7 @@ function serverPorts(
   };
   return {
     ...tx,
+    ...ShopBucket.serverPorts(sessionStorage),
     ...memoryDefaultLocationPorts(),
     log: () => undefined,
     trackError: (error: unknown) => console.error(error),
@@ -565,7 +569,7 @@ export const SHOP_SERVER: ShopServer = {
     );
   },
   [Callables.SetBarberPhoto]: {
-    notKept: 'A photo is an upload; the showcase stores no pictures.',
+    notKept: 'A photo is an upload; the showcase keeps only service covers.',
   },
   [Callables.SetStaffPermissions]: async (
     input,
@@ -627,7 +631,7 @@ export const SHOP_SERVER: ShopServer = {
     notKept: 'The rhythm editor publishes through its own in-memory port.',
   },
   [Callables.AddProgramImage]: {
-    notKept: 'A picture is an upload; the showcase stores no pictures.',
+    notKept: 'A picture is an upload; the showcase keeps only service covers.',
   },
 };
 

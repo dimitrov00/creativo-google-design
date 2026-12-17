@@ -13,9 +13,10 @@ import type { ServiceTermsInput } from './service-terms-input.data';
 /**
  * Which act an `editCatalog` call makes — the ONLY source of these strings,
  * the field `catalogEdit` (`docs/designs/catalogue-editor.md`). One
- * callable, eight acts, as `editBarber` is one callable of six: the
+ * callable, ten acts, as `editBarber` is one callable of six: the
  * categories added, renamed, removed and ordered; the services added,
- * changed, archived or restored, and ordered.
+ * changed, archived or restored, and ordered; a service's cover set or
+ * removed.
  */
 export const CatalogEdit = {
   /** A new category, at the end of the order. */
@@ -34,6 +35,10 @@ export const CatalogEdit = {
   SetServiceStatus: 'SET_SERVICE_STATUS',
   /** The services named, put in the order sent. */
   OrderServices: 'ORDER_SERVICES',
+  /** A service's cover, set or replaced from a picture the caller staged. */
+  SetServiceCover: 'SET_SERVICE_COVER',
+  /** A service's cover taken away: the booking page draws its placeholder. */
+  RemoveServiceCover: 'REMOVE_SERVICE_COVER',
 } as const;
 export type CatalogEdit = (typeof CatalogEdit)[keyof typeof CatalogEdit];
 
@@ -102,6 +107,24 @@ export namespace CatalogCall {
     /** The services to reorder, in their new order: they take the places they hold between them. */
     readonly serviceIds: readonly ServiceId[];
   };
+  /**
+   * A service's cover from a picture the caller staged under their own
+   * account (`pending/{caller}/{stagedName}`, `StagedUploadPorts`): the
+   * bytes never ride the call. The act's name is the new object's.
+   */
+  export type SetServiceCover = {
+    readonly catalogEdit: typeof CatalogEdit.SetServiceCover;
+    readonly serviceId: ServiceId;
+    /** The staged file's name under `pending/{caller}/`. */
+    readonly stagedName: string;
+    /** The picture's pixel size, as the browser measured it. */
+    readonly mediaWidth: number;
+    readonly mediaHeight: number;
+  };
+  export type RemoveServiceCover = {
+    readonly catalogEdit: typeof CatalogEdit.RemoveServiceCover;
+    readonly serviceId: ServiceId;
+  };
   /** What one `editCatalog` call asks — flat variants on `catalogEdit`. */
   export type Request =
     | AddCategory
@@ -111,7 +134,9 @@ export namespace CatalogCall {
     | AddService
     | ChangeService
     | SetServiceStatus
-    | OrderServices;
+    | OrderServices
+    | SetServiceCover
+    | RemoveServiceCover;
   /** `editCatalog` on the wire: the act and its name — an added document's id is the act's. */
   export type Edit = Request & {
     /** The act's name — the web mints one per save. */
