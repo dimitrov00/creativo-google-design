@@ -3,8 +3,9 @@
     <code>ui-map</code> matches SwiftUI's <code>Map</code> with
     <code>Marker</code>s: an interactive map with pins, one of which can be
     selected. Each pin is a button named by its place, and the chosen one is
-    filled with the accent. The map fails soft, to an empty pane, so it never
-    stands alone: the same places are always listed beside it.
+    filled with the accent. A map with nothing to choose draws its pins as
+    pictures instead. The map fails soft, to an empty pane, so it never stands
+    alone: the same places are always listed beside it.
   </ng-container>
 
   <sc-section scTitle="Best practices">
@@ -18,8 +19,11 @@
       </sc-practice>
       <sc-practice scLead="Hold the selection in the owner.">
         <code>uiSelectedPinId</code> drives which pin is filled and where the
-        camera sits. A tap on a pin only reports <code>uiPinSelect</code>, and
-        the owner decides. Nothing is selected implicitly.
+        camera sits, as <code>Map(selection:)</code> with a camera bound to the
+        choice. A tap on a pin reports <code>uiPinSelect</code>, and the owner
+        decides. Nothing is selected implicitly. A map built with a choice
+        already made opens on it, with no flight. A tap on the chosen pin after
+        a pan brings the camera back to it.
       </sc-practice>
       <sc-practice scLead="Clear the selection to show every pin.">
         Selecting a pin flies in to it, and clearing the selection pulls back
@@ -44,12 +48,28 @@
       <sc-practice scLead="Keep the edge chips where the person can pan.">
         <code>uiOffscreenIndicators</code> draws an arrow chip on the edge for
         each pin the viewport has cut off, on the bearing of its pin. A tap on
-        one brings the pin back.
+        one moves the camera to its pin and chooses nothing, as
+        <code>MapUserLocationButton</code> moves the camera and leaves the
+        selection alone. Choosing stays the pin's.
+      </sc-practice>
+      <sc-practice scLead="Draw a picture when there is nothing to choose.">
+        A place card's map of the one place it is about has no choice to make.
+        Set <code>uiSelectable</code> to false, as a <code>Map</code> of
+        <code>Marker</code>s with no <code>selection:</code>. Each pin is then
+        an image named by its place, not a button, and takes no tab stop.
+        <code>uiSelectedPinId</code> still names the place the map is of: its
+        pin is filled and the camera sits on it.
+      </sc-practice>
+      <sc-practice scLead="Say how close a frame may come.">
+        With no choice, the camera frames every pin, no closer than
+        <code>uiFitMaxZoom</code> (15 unless the owner says otherwise). Pins a
+        few metres apart, or one alone, have no extent to frame, so this zoom is
+        what they open at.
       </sc-practice>
       <sc-practice scLead="Give every pin a label.">
-        A pin's <code>label</code> is announced on its button. The accent fill
-        is for the eye, and a screen reader hears the same choice as
-        <code>aria-pressed</code>.
+        A pin's <code>label</code> is announced on its button, or on its image
+        when the pins are pictures. The accent fill is for the eye, and a screen
+        reader hears the same choice as <code>aria-pressed</code>.
       </sc-practice>
       <sc-practice scLead="Bind the basemap to the theme.">
         <code>uiColorScheme</code> picks one of two basemaps, a light one and a
@@ -70,7 +90,8 @@
       sets <code>uiSelectedPinId</code>, the pin fills and the camera flies in.
       Picking the chosen shop again clears the choice, and the camera pulls back
       to frame both. While a pin is out of view an arrow chip on the edge points
-      at it. The basemap follows this site's theme through
+      at it, and a tap on the chip brings the pin back into view without
+      choosing it. The basemap follows this site's theme through
       <code>uiColorScheme</code>.
     </ng-container>
     <ui-stack uiSpacing="regular" uiAlignment="stretch" class="map__column">
@@ -168,13 +189,44 @@
     </ui-stack>
   </sc-demo>
 
+  <sc-demo scTitle="A picture of one place">
+    <ng-container scAbout>
+      A place card's map of the one shop it is about, as the booking flow's
+      review step draws it. Nothing is chosen here, so
+      <code>uiSelectable</code> is false: the pin is an image named by its
+      place, with no button and no tab stop. <code>uiSelectedPinId</code> names
+      the shop, so its pin is filled and the camera sits on it. Pan away with
+      two fingers and the edge chip brings it back.
+    </ng-container>
+    <ui-stack uiSpacing="compact" uiAlignment="stretch" class="map__column">
+      <ui-map
+        uiFrame
+        uiFrameHeight="12rem"
+        uiRadius="prominent"
+        [uiPins]="placePins"
+        [uiSelectedPinId]="place.id"
+        [uiSelectable]="false"
+        [uiColorScheme]="scheme()"
+        [uiSelectedZoom]="14.5"
+      />
+      <ui-stack uiSpacing="none">
+        <span uiText uiFont="body" uiWeight="semibold">{{ place.name }}</span>
+        <span uiText uiFont="footnote" uiForegroundStyle="secondary"
+          >{{ place.address }}</span
+        >
+      </ui-stack>
+    </ui-stack>
+  </sc-demo>
+
   <sc-section scTitle="Keyboard">
     <ng-container scAbout>
       Each pin is a native <code>button</code>, so it is a tab stop and takes a
-      button's keys. An edge chip is a tab stop only while its pin is out of
-      view: while the pin shows, its chip is out of the tab order and hidden
-      from a screen reader. A chip that is pressed brings its pin back and
-      leaves, and focus is handed to the pin it pointed at.
+      button's keys. A pin that is a picture (<code>uiSelectable</code> false)
+      is no control and takes no tab stop. An edge chip is a tab stop only while
+      its pin is out of view: while the pin shows, its chip is out of the tab
+      order and hidden from a screen reader. A chip that is pressed brings its
+      pin back and leaves, and focus is handed to the pin it pointed at, or to
+      the map when the pin is a picture.
     </ng-container>
     <sc-keys [scKeys]="keys" scLabel="Map keys" />
   </sc-section>

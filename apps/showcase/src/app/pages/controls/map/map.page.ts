@@ -95,6 +95,10 @@ export class MapPage {
     label: shop.name,
   }));
 
+  /** A picture of one place: the first shop, alone, its pin no control. */
+  protected readonly place = SHOPS[0] as Shop;
+  protected readonly placePins: readonly UiMapPin[] = this.pins.slice(0, 1);
+
   /** Usage: the chosen shop, held by the page. */
   protected readonly chosen = signal<string | null>(null);
 
@@ -116,7 +120,7 @@ export class MapPage {
     },
     {
       keys: ['Space', 'Return'],
-      does: 'Press the focused pin or chip. Its id is reported through uiPinSelect.',
+      does: 'Press the focused pin: its id is reported through uiPinSelect, and the chosen pin brings the camera back. Press a chip: the camera brings its pin into view.',
     },
   ];
 

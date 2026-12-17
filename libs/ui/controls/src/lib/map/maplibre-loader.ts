@@ -97,8 +97,8 @@ export const MAPLIBRE_STYLESHEET_ATTRIBUTE = 'data-maplibre-stylesheet';
 /**
  * THE way to get MapLibre — the library AND its stylesheet, or neither.
  *
- * Every map in the app (`ui-map`, and the landing's locations section) loads
- * through here, so "a map without its CSS" cannot be written: MapLibre without
+ * Every map in the app is a `ui-map`, and `ui-map` loads through here, so "a
+ * map without its CSS" cannot be written: MapLibre without
  * `maplibre-gl.css` renders its markers un-positioned (invisible), its canvas
  * container unsized and its attribution unstyled. The namespace resolves only
  * once the stylesheet is in the document, and `maplibre-loader.spec.ts` fails
@@ -141,8 +141,8 @@ export class MapLibreLoader {
  * `styles.css`, ahead of every rule the app writes. MapLibre's sheet is
  * unlayered, so it already beats every `@layer` rule regardless of position;
  * what position decides is a TIE between it and the app's own unlayered
- * rules (`map.css`'s canvas box and stacking containment, the landing's
- * `locations-map.css`). Appended last it would win those ties; inserted
+ * rules (`map.css`'s canvas box, stacking containment and attribution).
+ * Appended last it would win those ties; inserted
  * first it loses them, exactly as it always did — so every map draws as it
  * did when the sheet shipped at boot.
  *
