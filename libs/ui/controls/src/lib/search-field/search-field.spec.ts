@@ -576,6 +576,7 @@ describe('search-field.css', () => {
       button.indexOf('}', start),
     );
     const declaration = (body: string, property: string) =>
+      // eslint-disable-next-line security/detect-non-literal-regexp -- a property name this spec writes, over the DS's own sheets.
       new RegExp(`(?:^|;)\\s*${property}:\\s*([^;]+);`).exec(body)?.[1];
 
     const frame = rule('.ui-search-field[data-glass] .ui-search-field__frame');

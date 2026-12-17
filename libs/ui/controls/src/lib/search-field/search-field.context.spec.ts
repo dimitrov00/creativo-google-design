@@ -69,6 +69,7 @@ describe('ui-search-field · where it stands', () => {
     for (const context of matrix.contexts) {
       const host = matrix.at(context);
       const glass = context === 'floatingBar';
+      // eslint-disable-next-line security/detect-object-injection -- a context from the matrix, a key of the table.
       expect(SEARCH_FIELD_LOOKS[context].glass).toBe(glass);
       expect(host.hasAttribute('data-glass')).toBe(glass);
       const dismiss = host.querySelector(
