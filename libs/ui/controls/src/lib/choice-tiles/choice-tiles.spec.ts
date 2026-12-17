@@ -3,7 +3,12 @@ import { resolve } from 'node:path';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
-import { UiChoiceTiles, type UiChoiceTile } from './choice-tiles';
+import {
+  UI_CHOICE_TILE_MIN_SCALE,
+  UiChoiceTiles,
+  choiceTileScale,
+  type UiChoiceTile,
+} from './choice-tiles';
 
 @Component({
   imports: [UiChoiceTiles],
@@ -97,6 +102,27 @@ describe('UiChoiceTiles', () => {
     const tile = /\.ui-choice-tile\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
     expect(tile).toContain('border-radius: var(--control-radius-regular)');
     expect(tile).toContain('background: var(--sys-color-fill)');
+  });
+
+  it('never breaks a figure from its unit: a label breaks where its words do, and a piece too wide is drawn smaller', () => {
+    const css = readFileSync(resolve(__dirname, 'choice-tiles.css'), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ');
+    const label =
+      /[{}] \.ui-choice-tile__label \{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(label).not.toContain('overflow-wrap');
+    expect(label).toContain('max-inline-size: 100%');
+    const tile = /[{}] \.ui-choice-tile \{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(tile).toContain(
+      'padding: var(--sys-space-compact) var(--sys-space-tight)',
+    );
+    // «10,00 €» is 62 px at its own size: whole in 67, smaller in 49,
+    // and never under the floor however short the tile.
+    expect(choiceTileScale(67, 62)).toBe(1);
+    expect(choiceTileScale(49, 62)).toBeCloseTo(49 / 62);
+    expect(choiceTileScale(20, 62)).toBe(UI_CHOICE_TILE_MIN_SCALE);
+    // A tile not laid out (0 px) is not a tile too short.
+    expect(choiceTileScale(0, 62)).toBe(1);
   });
 
   it('moves the check with the arrow keys, like native radios, skipping what is disabled', async () => {

@@ -1,8 +1,12 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
+  Injector,
   ViewEncapsulation,
+  afterNextRender,
+  afterRenderEffect,
   computed,
   inject,
   input,
@@ -178,6 +182,73 @@ export class UiSegmentedControl {
   protected readonly thumbIndex = computed(() =>
     Math.max(0, this.selectedIndex()),
   );
+
+  constructor() {
+    this.followsTheChosenSegment();
+  }
+
+  /**
+   * THE THUMB ON THE CHOSEN SEGMENT'S OWN BOX (≙ UIKit's
+   * `apportionsSegmentWidthsByContent`, taken only where it is needed).
+   * Segments share the track equally while every word fits its share; a
+   * word that would be cut keeps its width and the others give it the
+   * room (segmented-control.css, «a word keeps its width») — «МАКС» read
+   * «МА…» on a 320px card. So the slots are no longer equal by
+   * construction, and the thumb is placed from the chosen segment's
+   * measured box: its offset and its width, written on the host as
+   * `--ui-segmented-thumb-x` / `--ui-segmented-thumb-size`. Measured after
+   * a layout the browser did anyway (a `ResizeObserver` on the track and
+   * every segment, and on each change of choice), and the glide waits for
+   * the first measure, so the thumb never travels from the equal slot it
+   * was drawn in before. Where the API is absent the equal slot stands.
+   */
+  private followsTheChosenSegment(): void {
+    if (typeof ResizeObserver === 'undefined') return;
+    const injector = inject(Injector);
+    const place = (): void => {
+      const host = this.host.nativeElement;
+      const track = host.querySelector<HTMLElement>(
+        '.ui-segmented-control__track',
+      );
+      const chosen = host.querySelectorAll<HTMLElement>(
+        '.ui-segmented-control__segment',
+      )[this.thumbIndex()];
+      if (track === null || chosen === undefined) return;
+      const style = getComputedStyle(track);
+      const inset = parseFloat(style.paddingInlineStart) || 0;
+      const x =
+        style.direction === 'rtl'
+          ? -(
+              track.clientWidth -
+              inset -
+              (chosen.offsetLeft + chosen.offsetWidth)
+            )
+          : chosen.offsetLeft - inset;
+      host.style.setProperty('--ui-segmented-thumb-x', `${x}px`);
+      host.style.setProperty(
+        '--ui-segmented-thumb-size',
+        `${chosen.offsetWidth}px`,
+      );
+      if (!host.hasAttribute('data-measured'))
+        requestAnimationFrame(() => host.setAttribute('data-measured', ''));
+    };
+    const observer = new ResizeObserver(place);
+    afterRenderEffect(
+      () => {
+        this.thumbIndex();
+        this.uiSegments();
+        const host = this.host.nativeElement;
+        for (const box of host.querySelectorAll<HTMLElement>(
+          '.ui-segmented-control__track, .ui-segmented-control__segment',
+        ))
+          observer.observe(box);
+        place();
+      },
+      { injector },
+    );
+    afterNextRender(place, { injector });
+    inject(DestroyRef).onDestroy(() => observer.disconnect());
+  }
 
   /** One tab stop: the chosen segment, else the first that can be. */
   protected readonly tabStop = computed(() =>

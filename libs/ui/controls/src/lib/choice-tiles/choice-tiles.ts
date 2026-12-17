@@ -1,8 +1,10 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   ViewEncapsulation,
+  afterRenderEffect,
   computed,
   inject,
   input,
@@ -32,6 +34,23 @@ export interface UiChoiceTile {
   readonly disabled?: boolean;
   /** The tile's `data-testid`, when a test needs to find it. */
   readonly testId?: string;
+}
+
+/**
+ * The least a tile's label is drawn at, of its own size, to keep its widest
+ * piece whole (≙ `.lineLimit(1).minimumScaleFactor(0.75)`): «10,00 €» in a
+ * quarter of a 320px sheet. A label breaks only where its words do; a
+ * figure and its unit (a no-break space apart) never break.
+ */
+export const UI_CHOICE_TILE_MIN_SCALE = 0.75;
+
+/**
+ * The scale a label is drawn at: whole while its widest piece (`needed`)
+ * fits the tile's room, else what fits, never under the floor.
+ */
+export function choiceTileScale(room: number, needed: number): number {
+  if (room <= 0 || needed <= room) return 1;
+  return Math.max(UI_CHOICE_TILE_MIN_SCALE, room / needed);
 }
 
 /**
@@ -108,6 +127,55 @@ export class UiChoiceTiles {
   /** Cells across. Three for a plain grid; four makes room for a bento of large and regular tiles. */
   readonly uiColumns = input(3);
   readonly uiPicked = output<string>();
+
+  constructor() {
+    this.fitsTheLabels();
+  }
+
+  /**
+   * THE LABELS AT THE SIZE THAT FITS (`choiceTileScale`). Each label is laid
+   * out at its own size first; one whose widest piece runs past its tile
+   * is drawn smaller, down to the floor. Asked again when the tiles change,
+   * when the grid's width does, and when the page's fonts finish loading.
+   * All labels are reset, then all read, then all written: one layout.
+   */
+  private fitsTheLabels(): void {
+    if (typeof ResizeObserver === 'undefined') return;
+    let frame = 0;
+    const fit = (): void => {
+      frame = 0;
+      const labels = Array.from(
+        this.host.nativeElement.querySelectorAll<HTMLElement>(
+          '.ui-choice-tile__label',
+        ),
+      );
+      for (const label of labels) label.style.removeProperty('font-size');
+      const read = labels.map((label) => ({
+        scale: choiceTileScale(label.clientWidth, label.scrollWidth),
+        size: parseFloat(getComputedStyle(label).fontSize),
+      }));
+      labels.forEach((label, index) => {
+        const { scale, size } = read[index] ?? { scale: 1, size: 0 };
+        if (scale < 1) label.style.fontSize = `${size * scale}px`;
+      });
+    };
+    const ask = (): void => {
+      if (frame === 0) frame = requestAnimationFrame(fit);
+    };
+    const observer = new ResizeObserver(ask);
+    observer.observe(this.host.nativeElement);
+    const fonts = typeof document === 'undefined' ? undefined : document.fonts;
+    fonts?.addEventListener('loadingdone', ask);
+    afterRenderEffect(() => {
+      this.uiTiles();
+      ask();
+    });
+    inject(DestroyRef).onDestroy(() => {
+      observer.disconnect();
+      fonts?.removeEventListener('loadingdone', ask);
+      if (frame !== 0) cancelAnimationFrame(frame);
+    });
+  }
 
   /** One tab stop: the chosen tile, else the first that can be. */
   protected readonly tabStop = computed(() =>

@@ -192,6 +192,17 @@ describe('segmented-control.css', () => {
     ).toContain('--ui-segmented-size: var(--control-size-regular);');
   });
 
+  it('gives a glyph segment the 44 floor across, its own box at either rung', () => {
+    expect(rule('.ui-segmented-control__segment[data-icon-only]')).toContain(
+      'min-inline-size: var(--control-size-regular);',
+    );
+    expect(
+      rule(
+        ".ui-segmented-control[data-control-size='regular'] .ui-segmented-control__segment[data-icon-only]",
+      ),
+    ).not.toContain('min-inline-size');
+  });
+
   it('frosts its track from a bar, at no specificity', () => {
     expect(rule(':where(.ui-segmented-control__track)')).toBe(
       '-webkit-backdrop-filter: var(--ui-control-backdrop, none); backdrop-filter: var(--ui-control-backdrop, none);',
