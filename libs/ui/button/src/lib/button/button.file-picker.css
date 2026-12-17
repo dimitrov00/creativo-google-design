@@ -1,0 +1,54 @@
+/* THE BUTTON AS A FILE PICKER — the button's third sheet (`styleUrls` in
+   button.ts, after button.css and button.placement.css; a sheet of its own
+   for the per-sheet `anyComponentStyle` budget, as button.placement.css
+   says). Nothing after it in button.css ties a rule of it. */
+@layer sys-components {
+  /* THE FILE PICKER (≙ `PhotosPicker`, or a `Button` that presents
+     `.fileImporter`): inside a `<label>`, a `span[uiButton]` may hold the
+     `<input type="file">` it opens, so a press on the pill, or on anything
+     else the label wraps, opens the picker with no script. The button
+     hides the input, which still takes the focus and the keys, and draws
+     the input's state as its own: the ink ring (over media, the white one)
+     while it has keyboard focus, and the disabled look while it is
+     disabled — never while busy, which the BUSY ruling in button.css keeps
+     undimmed whatever `disabled` says. The input is anchored inside the
+     pill, so focusing it scrolls the pill into view; a busy pill refuses
+     the label's click like any busy button (button.ts).
+
+     Disabled, the pill also takes no pointer (≙ `.disabled(_:)`, which
+     shows no highlight): a span never matches `:disabled`, so the hover
+     and press rules of button.css, gated on it, would still light and shrink it.
+     The pointer lands on the label, which opens nothing while its input
+     is disabled.
+
+     A small pill answers 44 like any small button (THE 44 FLOOR in button.css):
+     it is the face of a real control, not a decorative span, and its slop
+     is inside the label, so the label's target grows with it. */
+  :where(.ui-button:has(> input[type='file'])) {
+    position: relative;
+  }
+  .ui-button > input[type='file'] {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .ui-button:has(> input[type='file']:focus-visible) {
+    outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);
+    outline-offset: var(--sys-focus-ring-offset);
+  }
+  .ui-button[data-on-media]:has(> input[type='file']:focus-visible) {
+    outline-color: var(--sys-color-on-media);
+  }
+  .ui-button:not([data-state='loading']):has(> input[type='file']:disabled) {
+    opacity: var(--sys-opacity-disabled);
+    pointer-events: none;
+  }
+  .ui-button[data-control-size='small']:has(> input[type='file'])::before {
+    content: '';
+    position: absolute;
+    inset: calc((var(--control-size-small) - var(--control-size-regular)) / 2) 0;
+  }
+}

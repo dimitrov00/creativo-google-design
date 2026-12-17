@@ -86,6 +86,13 @@ const unitFieldCss = at('libs/ui/controls/src/lib/unit-field/unit-field.css');
 const valueFieldCss = at('libs/ui/controls/src/lib/unit-field/value-field.css');
 const VALUE_CAPSULE = ".ui-value-field[data-value-field-style='bordered']";
 
+const searchFieldCss = at(
+  'libs/ui/controls/src/lib/search-field/search-field.css',
+);
+/** The search field's capsule on glass, as its frame paints it. */
+const GLASS_CAPSULE =
+  'color-mix(in srgb, var(--sys-color-foreground) var(--sys-alpha-interactive), var(--sys-material-fill))';
+
 const CHOSEN_DAY = ".ui-date-badge[data-state='selected']";
 const PICKER_TODAY = ".ui-date-badge[data-today]:not([data-state='selected'])";
 const STRIP_TODAY = '.staff-weeks__day[data-today] .staff-weeks__number';
@@ -405,7 +412,11 @@ describe('the schedule’s marks', () => {
  * quarter of the way to the foreground still read 4.43 — axe on the admin
  * page. `--sys-color-secondary-label-on-fill` is held to the floor on BOTH
  * lifts over every ground a filled mark or a pill is placed on, and the
- * marks that print words on either are read from their rules.
+ * marks that print words on either are read from their rules. A THIRD LIFT
+ * since 2026-12-17: the search field's glass capsule in a floating bar
+ * (the glass button's film over the material), where the plain ink read
+ * 3.9:1 as the prompt in dark (the review of the visit editor's client
+ * dock).
  */
 describe.each(THEMES)(
   '--sys-color-secondary-label-on-fill, %s theme',
@@ -425,9 +436,12 @@ describe.each(THEMES)(
       'grouped segment': segment,
       'elevated card': elevated,
     };
+    /** A search field's capsule on glass — search-field.css, `data-glass`. */
+    const glass = paint(GLASS_CAPSULE, tokens);
     const lifts: Readonly<Record<string, Paint>> = {
       'the fill': fill,
       'a value pill': pill,
+      'a search field’s glass capsule': glass,
     };
     const cases = Object.entries(lifts).flatMap(([lift, top]) =>
       Object.entries(grounds).map(([ground, under]) => ({
@@ -474,6 +488,10 @@ describe.each(THEMES)(
           WCAG_AA_TEXT,
         );
         expect(contrastRatio(plain, over(pill, segment))).toBeLessThan(
+          WCAG_AA_TEXT,
+        );
+        // The glass search field's prompt read it over the page.
+        expect(contrastRatio(plain, over(glass, page))).toBeLessThan(
           WCAG_AA_TEXT,
         );
       });
@@ -537,6 +555,26 @@ describe('the words printed on a fill read the fill’s ink', () => {
           ".ui-unit-field[data-value-field-style='bordered'] .ui-unit-field__native::placeholder",
         ),
         'color',
+      ),
+    ).toBe('var(--sys-color-secondary-label-on-fill)');
+  });
+
+  it('a search field on glass paints the capsule measured above and words its prompt in the fill’s ink', () => {
+    expect(
+      foldSelector(
+        declared(
+          ruleBody(
+            searchFieldCss,
+            '.ui-search-field[data-glass] .ui-search-field__frame',
+          ),
+          'background',
+        ) ?? '',
+      ),
+    ).toBe(GLASS_CAPSULE);
+    expect(
+      color(
+        searchFieldCss,
+        '.ui-search-field[data-glass] .ui-search-field__native::placeholder',
       ),
     ).toBe('var(--sys-color-secondary-label-on-fill)');
   });

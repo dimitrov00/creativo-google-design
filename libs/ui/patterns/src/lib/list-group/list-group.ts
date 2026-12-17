@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   Directive,
+  Injector,
   ViewEncapsulation,
   inject,
 } from '@angular/core';
@@ -61,6 +62,23 @@ import { UI_POPOVER_SURFACE } from '../menu/popover-surface';
  *   (`backdrop: 'surfaceSecondary'`), or a menu's material in a menu.
  * - `ul[uiListGroup]` keeps semantic-list groups (`li[uiListRow]` rows)
  *   real lists for AT counts, same recipe.
+ * - A row stamped from a template declared OUTSIDE the group
+ *   (`ngTemplateOutlet`) stands where the template was written, not in the
+ *   group: Angular's DI follows the declaration, so it would draw the
+ *   `content` look — no segment fill, no chevron. Hand the outlet the
+ *   group's `contentInjector` (≙ SwiftUI: a view a `@ViewBuilder` returns
+ *   takes the environment of the container it is placed in, never of where
+ *   it was written) and the row stands in the group, as a row written
+ *   inside it does (a bare `#group` names the group on either form):
+ *   ```html
+ *   <ui-list-group #group>
+ *     <ng-container
+ *       [ngTemplateOutlet]="personRow"
+ *       [ngTemplateOutletInjector]="group.contentInjector"
+ *     />
+ *   </ui-list-group>
+ *   <ng-template #personRow><a uiListRow …>…</a></ng-template>
+ *   ```
  * ```html
  * <ui-list-group>
  *   <a uiListRow [uiInteractive]="true">…</a>
@@ -85,6 +103,7 @@ import { UI_POPOVER_SURFACE } from '../menu/popover-surface';
   // contract and must reach projected children (see list-row.ts).
   encapsulation: ViewEncapsulation.None,
   providers: [provideUiEnvironment(UiListGroup)],
+  exportAs: 'uiListGroup',
   host: {
     class: 'ui-list-group',
     '[attr.data-ui-context]': 'standsIn().context',
@@ -94,6 +113,17 @@ import { UI_POPOVER_SURFACE } from '../menu/popover-surface';
 export class UiListGroup implements UiEnvironmentSource {
   /** Where the group itself stands (stamped as `data-ui-context`). */
   protected readonly standsIn = injectUiEnvironment();
+
+  /**
+   * For an `ngTemplateOutlet` in the group whose template is declared
+   * outside it (`[ngTemplateOutletInjector]="group.contentInjector"`): DI
+   * follows the declaration, so without it the template's rows stand where
+   * it was written — the page's `content` — not in the group. It is the
+   * group's own injector, so the template's rows stand where rows written
+   * inside the group do (≙ a `@ViewBuilder`'s view taking the environment
+   * of where it is placed). `ui-menu` hands its own the same way.
+   */
+  readonly contentInjector: Injector = inject(Injector);
 
   constructor() {
     // A run standing in a menu tells the surface it stands on, so the

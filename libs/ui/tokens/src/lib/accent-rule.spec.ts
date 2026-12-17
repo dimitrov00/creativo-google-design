@@ -595,7 +595,7 @@ describe('5 · the accent as `color`', () => {
 
   it('reads a glyph by the END of its selector, whatever state follows the name', () => {
     for (const glyph of [
-      '.staff-sheet__pill[aria-expanded="true"] .ui-icon',
+      '.x-trigger[aria-expanded="true"] .ui-icon',
       ".ui-chip[data-tint='accent'][data-selected] > .ui-icon:first-child",
       ".ui-badge[data-tone='accent']:not([data-on-media]) .ui-badge__glyph",
       '.booking-pick__check',

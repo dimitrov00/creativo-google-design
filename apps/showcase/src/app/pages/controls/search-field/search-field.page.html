@@ -149,6 +149,34 @@
     </div>
   </sc-demo>
 
+  <sc-demo scTitle="On glass, in a floating bar">
+    <ng-container scAbout>
+      In a bar that floats over content (<code>ui-page-action-bar</code>,
+      <code>ui-sheet-action-bar</code>) the field stands on glass by its place,
+      as iOS 26 draws a <code>.searchable</code> field in the bottom toolbar:
+      the glass button's material and film, at the bar's large rung, filling the
+      room between. Its ✕ and the glass disc beside it are the same surface.
+      Nothing is written for the look; no input turns the glass off.
+    </ng-container>
+    <div class="search-field__bar-floor">
+      <ui-page-action-bar>
+        <ui-search-field
+          uiPlaceholder="Търси…"
+          uiClearLabel="Изчисти търсенето"
+          uiDismissLabel="Затвори"
+          [uiValue]="onGlass()"
+          (uiInput)="onGlass.set($event)"
+          (uiDismiss)="onGlass.set('')"
+        />
+        <button type="button" uiButton>
+          <ui-label uiIcon="action.filter" uiLabelStyle="iconOnly"
+            >Филтри</ui-label
+          >
+        </button>
+      </ui-page-action-bar>
+    </div>
+  </sc-demo>
+
   <sc-demo scTitle="With a dropdown">
     <ng-container scAbout>
       Content projected with <code>uiSearchDropdown</code> hangs under the field
@@ -178,9 +206,10 @@
   <sc-section scTitle="In context">
     <ng-container scAbout>
       With no size written, a search field takes the size of the place it stands
-      in. A size written on it wins, and so does one set on a container around
-      it. The table is the field’s own (<code>search-field.context.ts</code>);
-      the Contexts page draws it in every place.
+      in, and in a floating bar the glass. A size written on it wins, and so
+      does one set on a container around it; the glass is the place's alone. The
+      table is the field’s own (<code>search-field.context.ts</code>); the
+      Contexts page draws it in every place.
     </ng-container>
     <sc-context-table
       [scLooks]="contextLooks"

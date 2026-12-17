@@ -176,6 +176,20 @@ export class UiSearchDropdown implements UiEnvironmentModifier {
  * `--ui-control-backdrop` (control-backdrop.ts, `@creativo/ui/environment`); none
  * elsewhere, and none in its dropdown, a surface of its own.
  *
+ * ON GLASS (2026-12-17, ≙ iOS 26: a `.searchable` field in the bottom
+ * toolbar, `DefaultToolbarItem(kind: .search, placement: .bottomBar)`, is a
+ * Liquid Glass capsule beside the bar's glass buttons; SwiftUI has no
+ * modifier for it, the place draws it). In a floating bar the table says
+ * `glass` (stamped `data-glass`): the capsule wears the glass button's
+ * material and film — the regular material's blur and saturation, the
+ * foreground at the interactive alpha mixed into the material's fill — laid
+ * once: the text inside lays neither its fill nor the bar's frost over it.
+ * So the field and a glass disc beside it («Нов клиент») are one surface in
+ * both themes, at the bar's large rung. Its prompt there is a quiet word on
+ * a fill (the secondary ink for one), and its ✕ (`uiDismissLabel`) a glass
+ * disc. Elsewhere it keeps the text field's own fill. No input asks for it;
+ * a theme may (`provideUiLooks`).
+ *
  * WHAT IT DOES NOT DO. It does not fold the page's large title — that is
  * the page's (`ui-sheet-headline`), told by the focus this reports — and it
  * holds no query of its own: the owner's value is the value.
@@ -319,10 +333,12 @@ export class UiSearchDropdown implements UiEnvironmentModifier {
     </span>
     @if (uiDismissLabel()) {
       <!-- Ends the search, beside the field (Mail's ✕). -->
+      <!-- On glass, the glass disc the bar's other controls are (≙ Mail's
+           ✕ in the iOS 26 bottom toolbar); elsewhere the gray chip. -->
       <button
         type="button"
         uiButton
-        uiButtonStyle="bordered"
+        [uiButtonStyle]="look().glass ? 'glass' : 'bordered'"
         uiTint="neutral"
         [uiControlSize]="look().controlSize"
         class="ui-search-field__dismiss"
@@ -364,6 +380,7 @@ export class UiSearchDropdown implements UiEnvironmentModifier {
     '[attr.data-ui-context]': 'environment().context',
     '[attr.data-control-size]': 'look().controlSize',
     '[attr.data-fill]': 'look().fill ? "" : null',
+    '[attr.data-glass]': 'look().glass ? "" : null',
     '[attr.data-dropdown-placement]': 'uiDropdownPlacement()',
     '[attr.data-has-dismiss]': 'uiDismissLabel() ? "" : null',
     '[attr.data-has-value]': 'uiValue() ? "" : null',

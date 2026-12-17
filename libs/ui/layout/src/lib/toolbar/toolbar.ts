@@ -30,9 +30,10 @@ export type UiToolbarPlacement = 'top' | 'bottom';
  * `pinnedHeader` is a scrim bar that carries a pinned header row (a month's
  * weekday key): a bar with a header in it is a header, and a header is
  * solid, so its own box stands on the page ground and the same ramp hangs
- * off its bottom edge, 3 rem tall, where the content scrolling up dissolves
- * under it instead of being cut (≙ `.toolbarBackgroundVisibility(.visible)`
- * over the soft scroll edge; iOS Calendar's month view).
+ * off its bottom edge, 3 rem tall (`--ui-toolbar-fade-clearance`), where the
+ * content scrolling up dissolves under it instead of being cut
+ * (≙ `.toolbarBackgroundVisibility(.visible)` over the soft scroll edge;
+ * iOS Calendar's month view).
  */
 export type UiToolbarBackground =
   'automatic' | 'hidden' | 'scrim' | 'pinnedHeader';
@@ -56,12 +57,23 @@ export type UiToolbarBackground =
  * .principal)`) is centred on the bar whatever the items before and after
  * it weigh.
  *
+ * WHAT A PAGE READS OFF ITS BAR (2026-12-17). `--ui-toolbar-fade-clearance`
+ * (on `:root`): the depth of the fade a `scrim` or `pinnedHeader` bar hangs
+ * below its edge (≙ iOS 26's soft scroll edge under a bar). A page that
+ * scrolls something to the top under a sticky bar adds it to the bar's
+ * height in that thing's `scroll-margin-block-start`, so it lands where the
+ * ramp has ended, never in its near-opaque top. The bar publishes the fade
+ * only: its height is its content's (a collapsed title, a weekday key) and
+ * the caller measures it — unlike `ui-sheet-header`, whose height its own
+ * items fix and whose `--ui-sheet-header-clearance` is the whole room.
+ *
  * @uiPurpose A horizontal bar for a page header or a bottom action bar that
  *   holds its title and actions.
  * @uiSwiftUI `.toolbar` with `ToolbarItem`
  * @uiAliases toolbar, app bar, header bar, navbar, action bar
  * @uiNotThis A sheet's own top bar is `ui-sheet-header`; a page's docked
  *   actions are `ui-page-action-bar`.
+ * @uiCssVar --ui-toolbar-fade-clearance The depth of the fade a `scrim` or `pinnedHeader` bar hangs below its edge (3rem): what a page scrolls to under the bar adds it to the bar's height in its `scroll-margin-block-start`, so it lands past the ramp. Published on `:root`; the bar's own height is the caller's to measure.
  */
 @Component({
   selector: 'ui-toolbar',

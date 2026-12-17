@@ -32,7 +32,7 @@ import type { UiEnvironment } from './environment';
  * of its own, and a backdrop root.
  *
  * WHO READS IT. The translucent fill controls, each in its own sheet at
- * zero specificity (`:where(…)`): button.css, chip.css, text-field.css,
+ * zero specificity (`:where(…)`): button.placement.css, chip.css, text-field.css,
  * segmented-control.css and search-field.css. Nothing else names the
  * variable, and no shared sheet lists the readers.
  *

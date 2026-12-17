@@ -600,7 +600,11 @@ section header's action keeps a 44-pixel target around its 36-pixel paint
 and stands above the card below it (`section-header.css:128-157`). Rules
 like those move from the container's sheet into the element's own, keyed
 on the element's `data-ui-context` (§ 6.2's stylesheet lint), and the
-context sheet holds only knobs.
+context sheet holds only knobs. The button's stand in a second sheet of its
+own, `button.placement.css`, listed after `button.css` in `styleUrls` so the
+cascade is the one sheet's (_2026-12-17_: Angular holds each component sheet
+to the 10 kB budget by itself, and one `button.css` passed it); the lint
+reads `<element>.<part>.css` as that element's own.
 
 **Two attributes.** Rule 1 needs an element to say where it stands, and a
 list row is both an element and a provider, so the two get different
@@ -917,14 +921,14 @@ item. Creativo's badge today is one capsule, styled per use.
 
 ### 5.4 Text fields (`uiTextField`, `ui-search-field`, the typed fields)
 
-| Context                            | SwiftUI there                                                                               | Creativo look                                                                                                                         | Size       | Tokens                                          |
-| ---------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ----------------------------------------------- |
-| `content`, sheet body              | `.automatic`: plain on iOS unless a container styles it                                     | The bordered field, today's default                                                                                                   | `regular`  | `--sys-color-fill`, `--control-size-regular`    |
-| `form` row                         | Grouped form: label leading, the field plain in the row; the label or prompt as placeholder | **new**: plain (no frame) inside the row, trailing-aligned value fields (`ui-unit-field`, `ui-time-field`); the row draws the segment | the row's  | `--sys-color-secondary-label` (placeholder)     |
-| `listRow`                          | A `TextField` in a `List` row is plain; the row is the frame                                | plain, as in a form row: the row draws the segment                                                                                    | `regular`  | `--sys-color-secondary-label` (placeholder)     |
-| `floatingBar`                      | Search in the bottom toolbar on iPhone (iOS 26), may minimise to a button                   | `ui-search-field` `large`, fills the room between (`uiFill` resolved), frosted                                                        | `large` 52 | `--control-size-large`, `--ui-control-backdrop` |
-| `topBar`                           | Search top-trailing on iPad and Mac                                                         | `ui-search-field` `regular`, material frame (`uiPinned`'s look)                                                                       | `regular`  | `--sys-material-regular-blur`                   |
-| `menu` (a search inside a popover) | —                                                                                           | No backdrop (reset)                                                                                                                   | `regular`  | —                                               |
+| Context                            | SwiftUI there                                                                                     | Creativo look                                                                                                                                            | Size       | Tokens                                                                                                  |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------- |
+| `content`, sheet body              | `.automatic`: plain on iOS unless a container styles it                                           | The bordered field, today's default                                                                                                                      | `regular`  | `--sys-color-fill`, `--control-size-regular`                                                            |
+| `form` row                         | Grouped form: label leading, the field plain in the row; the label or prompt as placeholder       | **new**: plain (no frame) inside the row, trailing-aligned value fields (`ui-unit-field`, `ui-time-field`); the row draws the segment                    | the row's  | `--sys-color-secondary-label` (placeholder)                                                             |
+| `listRow`                          | A `TextField` in a `List` row is plain; the row is the frame                                      | plain, as in a form row: the row draws the segment                                                                                                       | `regular`  | `--sys-color-secondary-label` (placeholder)                                                             |
+| `floatingBar`                      | Search in the bottom toolbar on iPhone (iOS 26), a Liquid Glass capsule, may minimise to a button | `ui-search-field` `large`, fills the room between (`uiFill` resolved), on glass (`data-glass`: the glass button's material and film; its ✕ a glass disc) | `large` 52 | `--control-size-large`, `--sys-material-fill`, `--sys-material-regular-blur`, `--sys-alpha-interactive` |
+| `topBar`                           | Search top-trailing on iPad and Mac                                                               | `ui-search-field` `regular`, material frame (`uiPinned`'s look)                                                                                          | `regular`  | `--sys-material-regular-blur`                                                                           |
+| `menu` (a search inside a popover) | —                                                                                                 | No backdrop (reset)                                                                                                                                      | `regular`  | —                                                                                                       |
 
 `uiInvalid`, labels and errors stay bound by the caller (meaning, and
 WCAG's job).
@@ -986,6 +990,20 @@ As built in Phase 6, where it departs from §§ 5.4–5.7:
   sticky scrim toolbar writes, so a field in one would frost; it draws
   `regular` there. In a menu it draws `regular`, with no backdrop to
   reset.
+- **The floating bar's search stands on glass** (_2026-12-17_; ≙ iOS 26's
+  `.searchable` field in the bottom toolbar, a Liquid Glass capsule beside
+  the bar's glass buttons). The table's `glass` has no input, as SwiftUI
+  has no modifier for it; stamped `data-glass`, it lays the glass button's
+  material and film on the capsule's frame (`search-field.css`, read
+  against `button.css` by the spec), and the text inside it takes off both
+  its fill and the bar's frost: the frame's blur makes it the text's
+  backdrop root, so that frost laid the frame's film a second time (the
+  field a step darker than the disc in light, lighter in dark). So the
+  visit editor's client dock and its «Нов клиент» disc are one surface in
+  both themes. Before, the capsule kept the text field's fill under the
+  bar's thin frost. Its prompt on glass reads the secondary ink for a
+  fill (the plain ink was 3.9:1 there in dark; `accent-label.spec.ts`).
+  The ✕ beside it (`uiDismissLabel`) is a glass disc there.
 - **The value fields share one table**, `VALUE_FIELD_LOOKS` in
   `unit-field.context.ts`, read by `ui-unit-field` and `ui-time-field`:
   `small` in a row and a form, `regular` elsewhere, the environment's
@@ -1101,6 +1119,16 @@ As built in Phase 7, where it departs from § 5.8:
   `[data-popover-surface]` rule had drawn glass. Each outlet now passes
   `[ngTemplateOutletInjector]="menu.contentInjector"`. It is the only
   product template rendered in a menu it was not declared in.
+- **A list group hands an outlet its injector too**
+  (`UiListGroup.contentInjector`, 2026-12-17; a bare `#group` names the
+  group, on `ul[uiListGroup]` too). A row stamped from a template declared
+  outside its group stood on the page and drew the `content` look, no
+  segment and no chevron (the showcase's team composition, inlined since).
+  Passing `[ngTemplateOutletInjector]="group.contentInjector"` stands it in
+  the group (≙ a `@ViewBuilder`'s view taking the environment of where it
+  is placed). No product row is stamped that way today: the two product
+  outlets in a group (the visit editor's `clientLines`, the bag sheet's
+  `pulldown`) stamp a row's content, not a row.
 - **`uiPageActions`** (`@uiPartOf ui-page-action-bar`, ≙ `ToolbarItemGroup`)
   retires two of the three docking copies. A caller's own group of the
   bar's controls stands them in `floatingBar`, and the bar's dock reaches

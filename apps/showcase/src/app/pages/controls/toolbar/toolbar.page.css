@@ -48,3 +48,11 @@
   padding: var(--control-size-large) var(--sys-space-regular)
     var(--sys-space-regular);
 }
+
+/* A line a jump brings to the top lands past the bar AND its fade: the
+   bar's height plus the depth of the ramp it publishes. */
+.toolbar__frame-line {
+  scroll-margin-block-start: calc(
+    var(--control-size-large) + var(--ui-toolbar-fade-clearance)
+  );
+}

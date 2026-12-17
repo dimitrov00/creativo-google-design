@@ -387,26 +387,33 @@ describe('section-header.css · sheet headings', () => {
   /*
    * THE ACTION'S OWN RULES (contextual-styling Phase 3): what holds the
    * action together in a heading is the button's, keyed on the context it
-   * stands in here (`button.css`, `data-ui-context='sectionHeader'`); its
-   * face is the context sheet's (`theme-contexts.css`). The heading's sheet
-   * keeps only its row.
+   * stands in here (`button.placement.css`, `data-ui-context='sectionHeader'`);
+   * its face is the context sheet's (`theme-contexts.css`). The heading's
+   * sheet keeps only its row. The button's sheets are read as Angular
+   * appends them, in `styleUrls` order (button.css first), so «after» is
+   * an index.
    */
-  const buttonCss = readFileSync(
-    resolve(__dirname, '../../../../button/src/lib/button/button.css'),
-    'utf8',
-  )
+  const buttonCss = ['button.css', 'button.placement.css']
+    .map((name) =>
+      // eslint-disable-next-line security/detect-non-literal-fs-filename -- the button's own sheets, named here.
+      readFileSync(
+        resolve(__dirname, '../../../../button/src/lib/button', name),
+        'utf8',
+      ),
+    )
+    .join('\n')
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/\s+/g, ' ')
     .replace(/\(\s/g, '(')
     .replace(/\s\)/g, ')');
-  /** One rule of button.css, as `rule` reads this sheet. */
+  /** One rule of the button's sheets, as `rule` reads this sheet. */
   function buttonRule(selector: string): Map<string, string> {
     const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     // eslint-disable-next-line security/detect-non-literal-regexp -- an escaped selector from this spec, over the DS's own stylesheet.
     const match = new RegExp(
       `(?:^|[{};])\\s*${escaped}\\s*\\{([^{}]*)\\}`,
     ).exec(buttonCss);
-    if (!match) throw new Error(`no rule «${selector}» in button.css`);
+    if (!match) throw new Error(`no rule «${selector}» in the button's sheets`);
     const found = new Map<string, string>();
     for (const declaration of (match[1] as string).split(';')) {
       const colon = declaration.indexOf(':');

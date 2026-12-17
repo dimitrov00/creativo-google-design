@@ -64,6 +64,26 @@ export class ToolbarPage {
 
   protected readonly scrollLines = Array.from({ length: 10 }, (_, i) => i + 1);
 
+  /**
+   * «Today»: brings a line to the top of the framed box, under the bar, as
+   * `scrollIntoView({ block: 'start' })` would — its `scroll-margin` keeps
+   * it clear of the bar and its fade — without scrolling the page around
+   * the frame.
+   */
+  protected jumpTo(scroller: HTMLElement, line: number): void {
+    const target = scroller.querySelector<HTMLElement>(`[data-line="${line}"]`);
+    if (target === null) return;
+    const margin = parseFloat(getComputedStyle(target).scrollMarginBlockStart);
+    scroller.scrollTo({
+      top:
+        target.getBoundingClientRect().top -
+        scroller.getBoundingClientRect().top +
+        scroller.scrollTop -
+        margin,
+      behavior: 'smooth',
+    });
+  }
+
   /** The item group's view menu: the reading, and whether its menu is open. */
   protected readonly view = signal('day');
   protected readonly viewMenuOpen = signal(false);

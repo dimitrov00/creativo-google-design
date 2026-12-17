@@ -3729,6 +3729,12 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
       {
+        name: 'data-glass',
+        values: '',
+        inputs: [],
+        doc: '',
+      },
+      {
         name: 'data-dropdown-placement',
         values: "'below' | 'above'",
         inputs: ['uiDropdownPlacement'],
@@ -5871,7 +5877,14 @@ export const UI_ELEMENTS: readonly UiElementDoc[] = [
         doc: '',
       },
     ],
-    cssVars: [],
+    cssVars: [
+      {
+        name: '--ui-toolbar-fade-clearance',
+        cssVarAccess: 'READ',
+        value: '3rem',
+        doc: "The depth of the fade a `scrim` or `pinnedHeader` bar hangs below its edge (3rem): what a page scrolls to under the bar adds it to the bar's height in its `scroll-margin-block-start`, so it lands past the ramp. Published on `:root`; the bar's own height is the caller's to measure.",
+      },
+    ],
     hostAttrs: [
       {
         name: 'data-ui-provides',

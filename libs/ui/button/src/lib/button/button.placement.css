@@ -1,0 +1,125 @@
+/* THE BUTTON, WHERE IT STANDS — the button's second sheet (`styleUrls`
+   in button.ts: button.css, then this, then button.file-picker.css).
+   What holds the button together in a place lives here: the frost a
+   floating bar writes under the bordered fill, the structure it keeps in
+   a section header and in an alert (keyed on its own `data-ui-context`),
+   and the shared chrome a toolbar's item group takes off it. How it LOOKS
+   there is the knobs the context sheet sets (theme-contexts.css).
+
+   A sheet of its own because Angular holds each component sheet to the
+   `anyComponentStyle` budget by itself (10 kB, project.json), and one
+   button.css passed it (2026-12-17). The cascade is the one sheet's:
+   Angular appends a component's sheets in `styleUrls` order, so every
+   rule here comes after every rule of button.css. These rules stood in
+   its middle before; of the rules that followed them there, two tie one
+   of them (same specificity, same pseudo-element, the same property or
+   a shorthand of it):
+   - `position: relative` (the loading, dot-badge and count rules), which
+     both write, so no winner changed;
+   - the alert's ring, `.ui-button[data-ui-context='alert']:focus-visible`
+     (its `outline` shorthand), against the on-media ring's colour,
+     `.ui-button[data-on-media]:focus-visible` (`outline-color`), both
+     0-3-0. The alert's now wins: a focused answer on media would ring in
+     the ring's colour, not the media's. No alert answer stands on media:
+     the alert gives its answers the `material` backdrop (alert.ts), and a
+     button is on media only where the backdrop is `media`
+     (button.context.ts), so nothing draws differently. */
+@layer sys-components {
+  /* FLOATING CHROME (iOS 26: a control in a toolbar or a bottom bar is
+     glass). The bordered style's translucent fill frosts from what stands
+     behind it: a bar that content scrolls under writes
+     `--ui-control-backdrop` (control-backdrop.ts, `@creativo/ui/environment`), and it
+     is none in a menu or anywhere unset. Zero specificity, so `glass` and
+     `uiMaterial` keep their own backdrop. */
+  :where(.ui-button[data-button-style='bordered']) {
+    -webkit-backdrop-filter: var(--ui-control-backdrop, none);
+    backdrop-filter: var(--ui-control-backdrop, none);
+  }
+
+  /* WHERE IT STANDS — structure, not look (§ 3.6: «structure stays with
+     the element»). What holds the button together in a context lives
+     here, keyed on its own `data-ui-context`; how it looks there is the
+     knobs the context sheet sets.
+
+     In a section header (the heading's action, `plain` + `small` by the
+     table): the 44 floor is a TARGET, never paint, and it stays inside
+     the column — nothing of it passes the column's trailing edge, so the
+     hover, the press and the ring never hang into the gutter (owner,
+     2026-09-29, at «Всички ›»). A labelled action is wide enough: its
+     slop is on the block axis only. An ICON-ONLY one is 36 wide, and the
+     block axis alone left it a 36 × 44 target (the booking review's
+     pencils, 2026-12-17), under HIG's 44 × 44: it makes up its width on
+     the LEADING side only, into the heading's own row, so its trailing
+     edge stays where the ink ends (logical, so RTL grows it the other
+     way). The button anchors its slop and
+     paints above what follows the heading: its focus ring reaches into
+     the compact rung under the row, and the card there must not cover
+     it. A plain action hugs its label inside the column: the accessory
+     it ends with (its `[uiTrailing]` slot, the › of «Всички ›») takes no
+     trailing padding, and its bounds hug its ink (icon.css, ≙ an SF
+     Symbol), so the ink and the capsule end on the edge the cards end
+     on — busy too, when the ring is appended after it. Words alone keep
+     both paddings. The icon-only twin of the slop rule ties the small
+     icon-only one in button.css and wins by order; the leading growth after it
+     ties both and wins by order again. */
+  .ui-button[data-ui-context='sectionHeader'] {
+    position: relative;
+    z-index: 1;
+  }
+  .ui-button[data-ui-context='sectionHeader']::before,
+  .ui-button[data-ui-context='sectionHeader'][data-icon-only]::before {
+    content: '';
+    position: absolute;
+    inset: calc((var(--control-size-small) - var(--control-size-regular)) / 2) 0;
+  }
+  .ui-button[data-ui-context='sectionHeader'][data-icon-only]::before {
+    inset-inline-start: calc(
+      var(--control-size-small) - var(--control-size-regular)
+    );
+  }
+  .ui-button[data-ui-context='sectionHeader'][data-button-style='plain']:has(
+      > [uitrailing]
+    ) {
+    padding-inline-end: 0;
+  }
+
+  /* In an alert (its answers, `plain` + `large` by the table): a cell of
+     the alert's grid, not a pill — the label at the exact centre whatever
+     its weight, a stacked answer free to wrap (`min-inline-size: 0`, the
+     alert's sheet says where), figures tabular. A row of an alert does
+     not shrink on press, whatever the surface beside it does, and its
+     ring sits inside the cell, where the card's clip cannot cut it. The
+     cell's hover and press are the shared state layer (`uiInteractive`).
+     Each rule out-ranks the press and ring rules of button.css and of
+     `modifiers.css` (same layer) by one attribute. */
+  .ui-button[data-ui-context='alert'] {
+    display: grid;
+    place-items: center;
+    min-inline-size: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .ui-button[data-ui-context='alert']:active:not(:disabled) {
+    transform: none;
+  }
+  .ui-button[data-ui-context='alert']:focus-visible {
+    outline: var(--sys-focus-ring-width) solid var(--sys-color-ring);
+    outline-offset: calc(-1 * var(--sys-focus-ring-width));
+  }
+}
+
+/* NO SHARED CHROME (`uiSharedBackgroundVisibility="hidden"`, ≙
+   `.sharedBackgroundVisibility(.hidden)`): an item whose content is its own
+   surface (a face that IS the button) draws none of the button's chrome, in
+   every state — rest, hover, press, selected, on media. An invariant over
+   every state rule of button.css, so it stands in `sys-overrides`, the layer for
+   what must survive the component rules (docs/styling-conventions.md
+   «Layers»), rather than outranking each by specificity. The box, the
+   target, the press scale and the focus ring are untouched. */
+@layer sys-overrides {
+  .ui-button[data-shared-background='hidden'] {
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

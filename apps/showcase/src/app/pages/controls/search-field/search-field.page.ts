@@ -1,11 +1,14 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { UiButton } from '@creativo/ui/button';
 import {
   UiChip,
   UiSearchDropdown,
   UiSearchField,
   type UiSearchFieldToken,
 } from '@creativo/ui/controls';
+import { UiLabel } from '@creativo/ui/icons';
 import { UiScrollRow, UiStack } from '@creativo/ui/layout';
+import { UiPageActionBar } from '@creativo/ui/patterns';
 import { ScDemo } from '@showcase/shared/demo';
 import {
   ScAnatomy,
@@ -16,7 +19,30 @@ import { ScPage } from '@showcase/shared/page';
 import { ScPractice } from '@showcase/shared/practice';
 import { ScSection } from '@showcase/shared/section';
 import { SEARCH_FIELD_LOOKS } from '@creativo/ui/controls';
-import { ScContextTable } from '@showcase/shared/context-table';
+import {
+  ScContextTable,
+  type ScContextLooks,
+} from '@showcase/shared/context-table';
+
+/**
+ * The field's context table with each flag it sets said by its name: the
+ * table prints a value as it is, and «true · true» names neither the fill
+ * nor the glass. A flag that is off says nothing, so a place that sets
+ * none shows a dash.
+ */
+function flagsByName(looks: ScContextLooks): ScContextLooks {
+  return Object.fromEntries(
+    Object.entries(looks).map(([context, look]) => [
+      context,
+      Object.fromEntries(
+        Object.entries(look).map(([key, value]) => [
+          key,
+          typeof value === 'boolean' ? (value ? key : null) : value,
+        ]),
+      ),
+    ]),
+  ) as ScContextLooks;
+}
 
 /** A keyed token, as the schedule search words one. */
 function token(
@@ -45,7 +71,10 @@ function token(
     ScPage,
     ScPractice,
     ScSection,
+    UiButton,
     UiChip,
+    UiLabel,
+    UiPageActionBar,
     UiScrollRow,
     UiSearchDropdown,
     UiSearchField,
@@ -55,8 +84,8 @@ function token(
   styleUrl: './search-field.page.css',
 })
 export class SearchFieldPage {
-  /** Its context table, as the element resolves with it. */
-  protected readonly contextLooks = SEARCH_FIELD_LOOKS;
+  /** Its context table, as the element resolves with it, flags by name. */
+  protected readonly contextLooks = flagsByName(SEARCH_FIELD_LOOKS);
 
   /** The element's pieces, found on the live element by selector. */
   protected readonly anatomyParts: readonly ScAnatomyPart[] = [
@@ -87,6 +116,7 @@ export class SearchFieldPage {
   protected readonly many = signal('');
   protected readonly dropped = signal('');
   protected readonly docked = signal('');
+  protected readonly onGlass = signal('');
   protected readonly dockedFocused = signal(false);
 
   private readonly all: readonly UiSearchFieldToken[] = [
