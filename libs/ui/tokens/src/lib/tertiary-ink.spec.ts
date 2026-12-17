@@ -53,7 +53,7 @@ interface TertiaryAllowed {
 
 /**
  * The rules that may ink in tertiary: six marks that set `color`, the
- * stamp's own rule, and three inactive controls' words. Matched on the file
+ * stamp's own rule, and four inactive controls' words. Matched on the file
  * and the folded selector.
  */
 const TERTIARY_ALLOWED: readonly TertiaryAllowed[] = [
@@ -104,6 +104,12 @@ const TERTIARY_ALLOWED: readonly TertiaryAllowed[] = [
       ".ui-list-row:not([data-ui-context='menu'], [data-row-background='glass'], [data-variant='prominent']):is(:disabled, [aria-disabled='true'])",
     reason:
       'An inactive control’s words: a disabled List row Button (≙ `.disabled(true)`), its quiet lines with it.',
+  },
+  {
+    file: 'libs/ui/controls/src/lib/choice-menu/choice-menu.css',
+    selector: '.ui-choice-menu__trigger:disabled',
+    reason:
+      'An inactive control’s words: a disabled picker’s value and its ⌃⌄ (≙ `.disabled(true)` on a Picker), its quiet ⌃⌄ with them.',
   },
   {
     file: 'libs/ui/patterns/src/lib/date-badge/date-badge.css',

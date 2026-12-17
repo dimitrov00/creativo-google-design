@@ -686,6 +686,18 @@ const MEDIA_CARD = 'libs/ui/controls/src/lib/media-card/media-card.css';
 const OVER_MEDIA_WRITERS: readonly (readonly [string, string])[] = [
   [MEDIA_CARD, '.ui-media-card__caption'],
 ];
+/**
+ * A disabled picker's trigger (≙ `.disabled(true)` on a Picker): like the
+ * disabled row it points the channel at its own tertiary words, so the
+ * quiet ⌃⌄ of a label-position picker dims with them. It paints no fill
+ * and wears no layer, so it declares no highlighted twin.
+ */
+const DISABLED_WRITERS: readonly (readonly [string, string])[] = [
+  [
+    'libs/ui/controls/src/lib/choice-menu/choice-menu.css',
+    '.ui-choice-menu__trigger:disabled',
+  ],
+];
 /** A declaration that only resets the channel at a run's start. */
 const resets = (body: string, name: string): boolean =>
   declared(body, name) === 'initial';
@@ -2488,7 +2500,9 @@ describe('list-row.css · a glass segment gives a quiet line the ink for a fill'
         ...[...QUIET_WRITERS, DISABLED_ROW].map(
           (selector) => `${LIST_ROW} ${foldSelector(selector)}`,
         ),
-        ...OVER_MEDIA_WRITERS.map(([file, selector]) => `${file} ${selector}`),
+        ...[...OVER_MEDIA_WRITERS, ...DISABLED_WRITERS].map(
+          ([file, selector]) => `${file} ${selector}`,
+        ),
       ].sort(),
     );
     const inks = lawRules()
