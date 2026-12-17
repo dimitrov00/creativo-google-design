@@ -105,6 +105,17 @@ export const CatalogPricingSystem = {
   },
 
   /**
+   * Whether clients are quoted the service's OWN terms (or, with variants,
+   * each variant's own): true while nobody performs it. Once a barber is
+   * given it, clients book that barber's terms, and the service's own are
+   * only what the next barber given it starts from — what the catalogue
+   * editor tells the owner under the price.
+   */
+  quotesOwnTerms(service: Pick<CatalogPriced, 'offerings'>): boolean {
+    return service.offerings.length === 0;
+  },
+
+  /**
    * The card's tag over EVERY bookable terms, not just the base ones — a
    * card that folded only the bases quoted a cheapest price the sheet it
    * opens could contradict one tap later. `spread` is false when every

@@ -39,7 +39,6 @@ export type ServiceMeta = {
   readonly conflictsWith: readonly ServiceId[];
   /** Offered only as an add-on to another service, never on its own. */
   readonly upsellOnly: boolean;
-  readonly popular: boolean;
   readonly serviceStatus: ServiceStatus;
   readonly sortOrder: number;
 };

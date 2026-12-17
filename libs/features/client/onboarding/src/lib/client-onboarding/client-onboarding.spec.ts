@@ -200,7 +200,6 @@ const FADE: Service = serviceFixture({
   ...termsFixture(1750, 50),
   offerings: [],
   locationIds: [],
-  popular: true,
   sortOrder: 1,
   coverMediaId: MediaRefId.of('media-fade'),
   coverMediaPath: COVER.path,

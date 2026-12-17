@@ -147,9 +147,16 @@ describe('CatalogPricingSystem', () => {
     );
   });
 
+  it('quotes the service its own terms only while nobody performs it', () => {
+    expect(S.quotesOwnTerms(unclaimed)).toBe(true);
+    expect(S.quotesOwnTerms(fixed)).toBe(false);
+    expect(S.quotesOwnTerms(cut)).toBe(false);
+  });
+
   it('is pure: same input → same output, inputs untouched', () => {
     const service = deepFreeze(cut);
     const run = () => ({
+      own: S.quotesOwnTerms(service),
       from: S.priceFrom(service),
       tag: S.cardPrice(service),
       range: S.durationRange(service),

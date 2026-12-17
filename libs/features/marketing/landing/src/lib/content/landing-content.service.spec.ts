@@ -41,7 +41,6 @@ const avatar = { path: 'barbers/ivan.jpg', width: 1200 } as const;
 const fade: Service = serviceFixture({
   id: ServiceId.of('svc-fade'),
   name: { en: 'Skin fade', bg: 'Фейд' },
-  popular: true,
   sortOrder: 1,
   coverMediaId: MediaRefId.of('media-fade'),
   coverMediaPath: cover.path,

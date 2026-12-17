@@ -34,7 +34,7 @@ and the callable all ask the same set.
 | `RENAME_CATEGORY`      | A category's name.                                                                                    |
 | `REMOVE_CATEGORY`      | Deletes an empty category. Refused while any service sits in it, an archived one included.            |
 | `ORDER_CATEGORIES`     | The categories' order.                                                                                |
-| `ADD_SERVICE`          | A new single service: name, description, category, price, duration, preparation, clean-up, popular.   |
+| `ADD_SERVICE`          | A new single service: name, description, category, price, duration, preparation, clean-up.            |
 | `CHANGE_SERVICE`       | The same fields of a stored service. Everything else on it (offerings, variants, cover) is untouched. |
 | `SET_SERVICE_STATUS`   | Archives a service (it leaves the booking page; its visits stay) or puts it back.                     |
 | `ORDER_SERVICES`       | One category's services in a new order.                                                               |
@@ -125,9 +125,33 @@ and what a barber starts from when given it.
 So the page lists each service with the terms clients see, worded by the
 booking page's own function (`formatServiceMeta` over
 `CatalogPricingSystem.cardPrice` and `durationRange`, e.g.
-«30 – 45 мин · от 28,00 €»). The sheet's terms section is titled «Начална
-цена и време» and its footer says whose price it is. Changing it does not
-reprice barbers who already have their own.
+«30 – 45 мин · от 28,00 €»). The sheet's price section's footer says whose
+price it is. Changing it does not reprice barbers who already have their
+own.
+
+### The service sheet (2026-12-17)
+
+The sheet's title names the task («Нова услуга», «Промяна на услугата»,
+≙ Calendar's «Edit Event»), never the service's name: the name is a field
+being typed. Under it stands the service **as clients see it**, the
+booking card itself (cover, name, price tag), redrawn from what the sheet
+holds as the owner types: the tag is `servicePreviewVm` over
+`CatalogPricingSystem.cardPrice` of the typed terms and the stored
+variants and offerings. There is no separate preview mode. Then one group
+per kind of fact:
+
+1. **What it is**: the name and description, one language at a time. The
+   section stands on the large rung (`uiControlSize="large"`), so the
+   language switch is as tall as the fields it switches.
+2. **Category**: one picker row, alone.
+3. **Price**: written large, typed or stepped a euro at a time
+   (`ui-amount-field`, the visit sheet's tip and discount control).
+4. **Time**: the duration row, and preparation and clean-up folded under
+   one disclosure row whose value says what the chair is held for («Няма»,
+   «5 + 10 мин»). Few services set them (HIG: progressive disclosure).
+
+Whether a service reads as popular is counted from bookings, never set by
+hand: the stored `popular` flag is gone (owner, 2026-12-17).
 
 ### Variants
 

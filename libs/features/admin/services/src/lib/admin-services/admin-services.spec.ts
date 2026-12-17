@@ -334,6 +334,43 @@ describe('AdminServices', () => {
     ).toContain('Брада');
   });
 
+  it('shows a new service as its booking card, redrawn as the name and the price are typed', async () => {
+    const { fixture, host } = await configure();
+    byTestId(host, 'services-add').click();
+    await settle(fixture);
+    byTestId(host, 'services-add-service').click();
+    await settle(fixture);
+
+    expect(textOf(host, 'services-preview-name')).toBe('Нова услуга');
+    type(host, 'services-service-name-bg', 'Детска прическа');
+    commit(host, 'services-service-price', '18,50');
+    await settle(fixture);
+
+    expect(textOf(host, 'services-preview-name')).toBe('Детска прическа');
+    expect(textOf(host, 'services-preview-price')).toBe('18,50 €');
+  });
+
+  it('folds preparation and clean-up away, its value what the chair is held for', async () => {
+    const { fixture, host } = await configure();
+    byTestId(host, 'services-row-svc-cut').click();
+    await settle(fixture);
+
+    expect(textOf(host, 'services-service-chair-value')).toBe('Няма');
+    expect(
+      byTestId(host, 'services-service-chair').getAttribute('aria-expanded'),
+    ).toBe('false');
+    byTestId(host, 'services-service-chair').click();
+    await settle(fixture);
+    commit(host, 'services-service-setup', '5');
+    commit(host, 'services-service-cleanup', '10');
+    await settle(fixture);
+
+    expect(
+      byTestId(host, 'services-service-chair').getAttribute('aria-expanded'),
+    ).toBe('true');
+    expect(textOf(host, 'services-service-chair-value')).toBe('5 + 10 мин');
+  });
+
   it('adds a service: the words in each language and the terms, sent as ADD_SERVICE with an operation id of its own', async () => {
     const { fixture, host } = await configure();
     byTestId(host, 'services-add').click();
@@ -358,7 +395,6 @@ describe('AdminServices', () => {
         name: { bg: 'Детска прическа', en: 'Kids cut' },
         description: { bg: '', en: '' },
         categoryId: HAIR.id,
-        popular: false,
         priceCents: 1850,
         currency: 'EUR',
         durationMinutes: 25,
@@ -450,7 +486,7 @@ describe('AdminServices', () => {
       await settle(fixture);
 
       expect(
-        byTestId(host, 'services-cover-preview')
+        byTestId(host, 'services-preview')
           .querySelector('img')
           ?.getAttribute('src'),
       ).toBe(`https://media.test/${COVER_PATH}`);

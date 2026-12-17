@@ -163,7 +163,6 @@ function serviceFromVm(vm: AuthoredService): Service {
     conflictsWith: [],
     ...composition,
     upsellOnly: vm.upsellOnly,
-    popular: false,
     serviceStatus: ServiceStatus.Active,
     sortOrder: 0,
     ...coverOf(vm),

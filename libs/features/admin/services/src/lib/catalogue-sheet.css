@@ -68,3 +68,40 @@
 .lib-catalogue-sheet__picker:has(input:disabled) {
   cursor: default;
 }
+
+/* THE FOLD'S VALUE, while it is closed: what the chair is held for. Open,
+   the figures under it ARE the value, so it steps aside and comes back as
+   the fold closes (the visit sheet's fold, R24). */
+.lib-catalogue-sheet__fold-value {
+  transition:
+    opacity var(--sys-motion-duration-regular) var(--sys-motion-ease-standard),
+    translate var(--sys-motion-duration-regular) var(--sys-motion-ease-standard);
+}
+
+.lib-catalogue-sheet__fold-value--gone {
+  opacity: 0;
+  translate: 0 var(--sys-space-tight);
+}
+
+/* WHAT UNFOLDS: one line per figure, its words leading and its field
+   trailing — a value row's own layout, inside the row's segment. */
+.lib-catalogue-sheet__fold {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sys-space-tight);
+  padding-block-end: var(--sys-space-compact);
+}
+
+.lib-catalogue-sheet__fold-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sys-space-regular);
+  min-block-size: var(--control-size-regular);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lib-catalogue-sheet__fold-value {
+    transition: none;
+  }
+}

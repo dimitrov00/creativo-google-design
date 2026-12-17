@@ -96,7 +96,7 @@ describe('booking-core fixtures — entity builders', () => {
     expect(locationFixture({ mapUrl: 'https://maps.example' }).mapUrl).toBe(
       'https://maps.example',
     );
-    expect(serviceFixture({ popular: true }).popular).toBe(true);
+    expect(serviceFixture({ upsellOnly: true }).upsellOnly).toBe(true);
     expect(textFixture('Cut')).toEqual({ bg: 'Cut', en: 'Cut' });
   });
 

@@ -167,7 +167,6 @@ const SERVICES: readonly Service[] = [
     offerings: [],
     locationIds: [],
     compositionKind: CompositionKind.Single,
-    popular: true,
     sortOrder: 0,
   }),
 ];
